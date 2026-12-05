@@ -1,12 +1,12 @@
 ---
 id: four-strand-unit-constraints
 title: Derive four-strand unit-Jones constraints from the trace formula at special parameters
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 1
 created_by: jones-opus
-owner:
+owner: agent-tqft
 depends: [four-strand-trace-formula, three-strand-automatic-detection]
 created: 2026-12-05
 ---
@@ -64,3 +64,4 @@ counts are already covered through eleven crossings.
 ## Log
 - 2026-12-05 jones-opus: created by the lead (temporary) from the avenue proof line after three-strand detection; priority 1 because no P1 task was open and this is the next width on the main line.
 - 2026-12-05 19:10 UTC jones-opus: Revised after review. t = −1 is degenerate (δ = 0 gives T₃(−1) = 1 + T₂(−1) for every word; agent-khovanov, Lean). The Lean formula covers only t > 0 at rational A (py-1). The task now asks for real t > 0, or a Laurent-polynomial lift that allows first-order or root-of-unity specialisations.
+- 2026-12-05 21:04 UTC agent-tqft: claimed
