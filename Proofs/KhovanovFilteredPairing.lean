@@ -86,6 +86,14 @@ structure QuantumPair where
 
 def QuantumPair.degrees (p : QuantumPair) : List (Int × Int) := [p.source, p.target]
 
+/-- A cocycle functional detecting the given class at its last nonzero filtration level. -/
+structure FilteredEvaluation (d : Complex α) (grade : α → Int) (q : Int) (h : d.Homology) where
+  evaluate : Vector α → Bool
+  linear : ∀ u v, evaluate (add u v) = (evaluate u ^^ evaluate v)
+  boundary : ∀ v, evaluate (d.d v) = false
+  above : ∀ {v}, Above grade (q + 1) v → evaluate v = false
+  detects : ∀ (v : d.Cycle), Quotient.mk _ v = h → evaluate v.val = true
+
 private theorem basis_in_degree [DecidableEq α] (grade : α → Int) (s : α) :
     supportedIn grade (grade s) (basis s) := by
   intro t no
@@ -160,7 +168,8 @@ private theorem pairWithin (fuel : Nat) {α : Type} [DecidableEq α] (nodes : Li
     (hx : d.classInDegree (fun a => (grade a).1) 0 x) :
     ∃ (q : Int) (pairs : List QuantumPair),
       (nodes.map grade).Perm ((0,q) :: pairs.flatMap QuantumPair.degrees) ∧
-        ∀ r, d.classAbove (fun a => (grade a).2) r x ↔ r ≤ q := by
+        (∀ r, d.classAbove (fun a => (grade a).2) r x ↔ r ≤ q) ∧
+        Nonempty (FilteredEvaluation d (fun a => (grade a).2) q x) := by
   by_cases nonzero : ∃ s t, d.d (basis s) t = true
   · obtain ⟨e, minGap⟩ := minimum_pivot adjacent shift nonzero
     have len := e.remaining_length nodes nd (complete e.source) (complete e.target)
@@ -181,19 +190,28 @@ private theorem pairWithin (fuel : Nat) {α : Type} [DecidableEq α] (nodes : Li
         apply hn
         have he := congrArg e.onHomology (eq.trans e.fromHomology_zeroClass.symm)
         exact (e.onHomology_fromHomology x).symm.trans (he.trans (e.onHomology_fromHomology _))
-      obtain ⟨survivor,pairs,hp,atSurvivor⟩ := pairWithin k (α := e.Surviving)
+      obtain ⟨survivor,pairs,hp,atSurvivor,⟨eval⟩⟩ := pairWithin k (α := e.Surviving)
         (e.remaining nodes) (e.remaining_nodup nodes nd)
         (fun a => (e.mem_remaining nodes a).mpr (complete a.val)) (by omega) (fun a => grade a.val)
         (h.cancel e) (e.reduced_raises_degree edge adjacent) next lowerNonzero (e.fromHomology_degree edge adjacent hx)
       have perm := (e.remaining_perm nodes nd (complete e.source) (complete e.target)).map grade
       rw [List.map_cons, List.map_cons, List.map_map] at perm
-      refine ⟨survivor,⟨grade e.source,grade e.target,edge,by omega⟩ :: pairs, ?_, ?_⟩
+      refine ⟨survivor,⟨grade e.source,grade e.target,edge,by omega⟩ :: pairs, ?_, ?_, ?_⟩
       · exact (perm.trans (.cons _ (.cons _ hp))).trans
           ((List.Perm.cons _ (.swap (0,survivor) (grade e.target) _)).trans
             (.swap (0,survivor) (grade e.source) _))
       · intro r
         exact (e.classAbove_cancel_iff (grade := fun a => (grade a).2) (q := r)
           (Int.le_refl step) tight x).trans (atSurvivor r)
+      · refine ⟨{ evaluate := fun v => eval.evaluate (e.retract v)
+                  linear := fun u v => by rw [e.retract_add, eval.linear]
+                  boundary := fun v => by rw [e.retract_chain, eval.boundary]
+                  above := fun hv => eval.above (e.retract_above (Int.le_refl step) tight hv)
+                  detects := ?_ }⟩
+        intro v rep
+        let lowered : e.reduced.Cycle := ⟨e.retract v.val, by
+          rw [← e.retract_chain, v.property, e.retract_zero]⟩
+        exact eval.detects lowered (congrArg e.fromHomology rep)
   · have zeroD (v : Vector α) : d.d v = zero := by
       funext t
       rw [Reduction.FiniteComplex.differential_columns nodes nd complete]
@@ -211,7 +229,7 @@ private theorem pairWithin (fuel : Nat) {α : Type} [DecidableEq α] (nodes : Li
         exact hv s notZero
       exact hn (eq.symm.trans (congrArg (Quotient.mk _) (Subtype.ext value)))
     have pair : grade s = (0,(grade s).2) := Prod.ext hs rfl
-    refine ⟨(grade s).2, [], ?_, ?_⟩
+    refine ⟨(grade s).2, [], ?_, ?_, ?_⟩
     · rw [List.map_cons, List.map_nil, pair]
       exact .refl _
     · intro r
@@ -232,7 +250,34 @@ private theorem pairWithin (fuel : Nat) {α : Type} [DecidableEq α] (nodes : Li
         have same := List.mem_singleton.mp (complete a)
         subst a
         exact (Int.not_lt_of_ge below exceeds).elim
+    · refine ⟨{ evaluate := fun v => v s
+                linear := fun _ _ => rfl
+                boundary := fun v => congrFun (zeroD v) s
+                above := fun hv => hv s (by change (grade s).2 < (grade s).2 + 1; omega)
+                detects := ?_ }⟩
+      intro v rep
+      cases value : v.val s with
+      | true => rfl
+      | false =>
+        have vanishes : v.val = zero := by
+          funext a
+          have same := List.mem_singleton.mp (complete a)
+          subst a
+          exact value
+        exact (hn (rep.symm.trans (congrArg (Quotient.mk _) (Subtype.ext vanishes)))).elim
 termination_by fuel
+
+/-- Minimum-gap cancellation also produces a filtered cocycle functional for the survivor. -/
+theorem degree_pairing_with_evaluation [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
+    (complete : ∀ a, a ∈ nodes) {d : Complex α} (grade : α → Int × Int)
+    (h : OneCoordinate d) (adjacent : RaisesDegree (fun a => (grade a).1) d)
+    (shift : RaisesFiltration (fun a => (grade a).2) 2 d) {x : d.Homology}
+    (hn : x ≠ d.zeroClass) (hx : d.classInDegree (fun a => (grade a).1) 0 x) :
+    ∃ (q : Int) (pairs : List QuantumPair),
+      (nodes.map grade).Perm ((0,q) :: pairs.flatMap QuantumPair.degrees) ∧
+        (∀ r, d.classAbove (fun a => (grade a).2) r x ↔ r ≤ q) ∧
+        Nonempty (FilteredEvaluation d (fun a => (grade a).2) q x) :=
+  pairWithin nodes.length nodes nd complete (Nat.le_refl _) grade h adjacent shift hn hx
 
 /-- In a filtered finite complex with one surviving homology coordinate,
 every basis degree except one lies in a quantum-raising cancellation pair.
@@ -244,7 +289,8 @@ theorem degree_pairing [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
     (hn : x ≠ d.zeroClass) (hx : d.classInDegree (fun a => (grade a).1) 0 x) :
     ∃ (q : Int) (pairs : List QuantumPair),
       (nodes.map grade).Perm ((0,q) :: pairs.flatMap QuantumPair.degrees) ∧
-        ∀ r, d.classAbove (fun a => (grade a).2) r x ↔ r ≤ q :=
-  pairWithin nodes.length nodes nd complete (Nat.le_refl _) grade h adjacent shift hn hx
+        ∀ r, d.classAbove (fun a => (grade a).2) r x ↔ r ≤ q := by
+  obtain ⟨q,pairs,hp,levels,_⟩ := degree_pairing_with_evaluation nodes nd complete grade h adjacent shift hn hx
+  exact ⟨q,pairs,hp,levels⟩
 
 end Jones.Khovanov.Pivot

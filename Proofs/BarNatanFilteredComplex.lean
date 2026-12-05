@@ -129,6 +129,30 @@ def monomialCoefficient (b : Braid) (h : (monomialComplex b.word).Homology) : Bo
 def monomialClass (b : Braid) (c : Bool) : (monomialComplex b.word).Homology :=
   toMonomial (BarNatan.classOfCoefficient b c)
 
+/-- The monomial cycle obtained from the isolated idempotent generator. -/
+def monomialRepresentative (b : Braid) (c : Bool) : (monomialComplex b.word).Cycle :=
+  mapCycle toMonomial_chain ⟨BarNatan.project (fun _ => c), BarNatan.project_is_cycle _⟩
+
+@[simp] theorem monomialRepresentative_class (b : Braid) (c : Bool) :
+    Quotient.mk _ (monomialRepresentative b c) = monomialClass b c := rfl
+
+@[simp] theorem monomialRepresentative_changeCube (b : Braid) (c : Bool) :
+    changeCube (monomialRepresentative b c).val = BarNatan.project (fun _ => c) :=
+  changeCube_involutive _
+
+theorem project_canonical_basis (b : Braid) (knot : IsKnot b) :
+    BarNatan.project (fun _ : State b.word => true) = basis (BarNatanColoring.canonical b.word) := by
+  funext t
+  by_cases isolated : BarNatan.firstFree t = none
+  · have eq := BarNatanColoring.eq_canonical_of_knot_of_forced b knot t ((BarNatan.firstFree_none_iff t).mp isolated)
+    subst t
+    simp [BarNatan.project, basis, isolated]
+  · have ne : BarNatanColoring.canonical b.word ≠ t := by
+      intro eq
+      subst t
+      exact isolated ((BarNatan.firstFree_none_iff _).mpr (BarNatanColoring.canonical_forced b.word))
+    simp [BarNatan.project, basis, isolated, ne]
+
 theorem monomialCoefficient_class (b : Braid) (c : Bool) :
     monomialCoefficient b (monomialClass b c) = c := by
   unfold monomialCoefficient monomialClass toMonomial toIdempotent
@@ -169,7 +193,7 @@ theorem monomialClass_in_degree_zero (b : Braid) (knot : IsKnot b) (value : Bool
     exact (outside (eq ▸ BarNatanColoring.canonical_homological_degree b.word)).elim
   · simp [BarNatan.project, isolated]
 
-private theorem monomialCoefficient_zeroClass (b : Braid) :
+theorem monomialCoefficient_zeroClass (b : Braid) :
     monomialCoefficient b (monomialComplex b.word).zeroClass = false := by
   change (changeCube (zero : Vector (State b.word))) (BarNatanColoring.canonical b.word) = false
   rw [changeCube_zero]

@@ -58,6 +58,16 @@ theorem changeCube_eq_transform (v : Vector (State w)) : changeCube v = transfor
   funext t
   rw [changeCube, changeResolution, transform, fiber, sum_map']
 
+/-- A basis vector contributes its tensor coefficient within its resolution. -/
+theorem changeCube_basis_at {s t : State w} (bits : s.bits = t.bits) :
+    changeCube (basis s) t = coeff s.labels t.labels := by
+  rw [changeCube_eq_transform, transform]
+  have compare (m : State w) : basis s m = (s == m) := by
+    apply Bool.eq_iff_iff.mpr
+    simp [basis]
+  simp only [compare]
+  exact sum_delta _ (fiber_nodup t.bits) s (mem_fiber.mpr bits) (fun m => coeff m.labels t.labels)
+
 /-- The crossing code of the predecessor obtained by lowering index `i`. -/
 def lower {m : Nat} (bits : Fin m → Bool) (i j : Fin m) : Bool :=
   if j = i then false else bits j
@@ -208,7 +218,7 @@ theorem transform_differential_transform (v : Vector (State w)) (t : State w) :
     have off : m.bits i = false := by rw [mem_fiber.mp hm]; exact Bool.eq_false_iff.mpr enabled
     simp [BarNatan.downFlag, off]
 
-private theorem sum_states_at (bits : Fin w.length → Bool) (f : State w → Bool) :
+theorem sum_states_at (bits : Fin w.length → Bool) (f : State w → Bool) :
     letI := Classical.propDecidable
     sum (states w) (fun s => decide (s.bits = bits) && f s) = sum (fiber w bits) f := by
   classical
