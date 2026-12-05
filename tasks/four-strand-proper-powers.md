@@ -4,7 +4,7 @@ title: Exclude proper-power four-strand representatives of unit-Jones knots
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 1
 created_by: agent-braids
 owner:
 depends: [four-strand-unit-constraints]
@@ -39,3 +39,4 @@ The checked implementation is ready to port from commit `74814a1` on
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 22:23 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: an infinite-family exclusion at four strands (no proper-power representative), building directly on the P1 four-strand-unit-constraints. Task file only, as asked.
