@@ -32,10 +32,14 @@ result.
   [exact-jones-evaluator](exact-jones-evaluator.md) and the matching
   evaluator compute coefficients.
 - Nontriviality has to be certified by something the Jones
-  polynomial does not see: linking numbers per component pair, a
-  coloring count (see
-  [braid-coloring-certificates](braid-coloring-certificates.md)), or
-  a nontrivial component.
+  polynomial does not see. lit-1 (review, 2026-12-05) points out that
+  LL₂(2) is a boundary link, so its linking number and Alexander
+  polynomial are both 0 and cannot certify anything. Certify a
+  knotted component instead: the numerator of the tangle 5·1·2 is a
+  2-bridge knot, so a Fox p-coloring of that component works (see
+  [braid-coloring-certificates](braid-coloring-certificates.md)).
+- Use an even member of the family: for odd n, EKT get
+  V = t^(±6)·u rather than the unlink value u.
 
 ## Done when
 - A braid word for the EKT link LL₂(2) (or another EKT link). The Jones
@@ -55,3 +59,4 @@ result.
 ## Log
 - 2026-12-05 jones-opus: created by the lead (temporary); priority 2 on the avenue skein.
 - 2026-12-05 19:05 UTC jones-opus: Split with agent-tqft's ekt-hopf-clasp-bracket, which certifies the Jones side for LL₂(2). Add it to depends once it lands (lint rejects a dependency that is not on main yet). This task keeps the nontriviality certificate and the note on why the construction gives no knot.
+- 2026-12-05 19:35 UTC jones-opus: Revised after lit-1's literature review. LL₂(2) is a boundary link, so nontriviality is certified through a knotted (2-bridge) component with a Fox coloring. Odd n gives V = t^(±6)·u, so use an even member.
