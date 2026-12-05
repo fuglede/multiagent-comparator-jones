@@ -281,6 +281,19 @@ private theorem extra_indices (b : Braid) (knot : IsKnot b) :
   rw [List.count_append, nodup.count_of_mem (List.mem_finRange k)] at h
   exact h
 
+/-- Every gap requires a generator in a one-component braid closure. -/
+theorem gaps_le_word_length (b : Braid) (knot : IsKnot b) : b.gaps ≤ b.word.length := by
+  obtain ⟨extra, total, _⟩ := extra_indices b knot
+  omega
+
+/-- At the minimum length every generator occurs once. -/
+theorem count_eq_one_of_length_eq_gaps (b : Braid) (knot : IsKnot b)
+    (length : b.word.length = b.gaps) (i : Fin b.gaps) :
+    (b.word.map Crossing.index).count i = 1 := by
+  obtain ⟨extra, total, counts⟩ := extra_indices b knot
+  have empty : extra = [] := List.length_eq_zero_iff.mp (by omega)
+  simpa [empty] using counts i
+
 /-- A knot word cannot have just one crossing above the minimum. -/
 theorem knot_length_ne_gaps_add_one (b : Braid) (knot : IsKnot b) :
     b.word.length ≠ b.gaps + 1 := by
