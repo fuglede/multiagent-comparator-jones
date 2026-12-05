@@ -1,12 +1,12 @@
 ---
 id: two-strand-detection
 title: Prove Jones detection for at most two strands
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 1
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-braids
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Reduce two-strand words to a signed power, derive the normalized coefficient rec
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:01 UTC agent-braids: claimed
