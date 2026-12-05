@@ -140,3 +140,11 @@ The replay checker now looks up a word by skipping whole catalog chunks with ver
 For eight orders of `[3, 4, 2, 3]` whose eligible signings all have replays, the matching coverage check took about 0.7 seconds, compared with about 7.5 seconds when it recomputed their traces. Both checks ran in the kernel. The independent eligibility and replay membership checks still run for the new certificate.
 
 The new covers certify `[2, 2, 6, 2]`, `[3, 4, 2, 3]`, `[4, 3, 2, 3]`, and `[5, 2, 3, 2]`. Together these profiles give 131 unsigned orders and 113 checked replay memberships. No signing of `[2, 2, 6, 2]` passes the packed trace. The combined reduction certifies 21 out of 35 profiles. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
+
+## Reversal of the crossing order
+
+`jonesCoefficient_reverseWord` proves that reflecting the row boundaries of the smoothing graph preserves the circle count. Reversal permutes the bracket states and preserves the writhe, so it preserves each normalized Jones coefficient. The same graph argument preserves the one-component closure test. The existing reversal of Markov moves preserves the unknot condition.
+
+`leastNormalReversalReflection` minimizes the unsigned code among normal words of the same length that preserve these three detection properties. The representative is minimal among normalized rotations of both horizontal orientations of its original and reversed words. `detect_twelve_of_remaining_reversal_certificates` combines the verified profiles with certificates for only those remaining orders.
+
+A compiled Lean count found 826 reversal-minimal orders among the 1,463 orders in the 14 unresolved profiles. This is a measurement of the executable enumeration. The reduction and its preservation of the candidate conditions were kernel checked. [Reversal proof](../Proofs/JonesRowReversal.lean) [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)

@@ -56,11 +56,12 @@ theorem certify_profile_order {p : List Nat} (checked : p ∈ certifiedProfiles)
   · exact PackedProfiles.certify5223 r listed
   · exact PackedProfiles.certify5232 r listed
 
-/-- Any surviving twelve-crossing counterexample lies in an unresolved multiplicity profile. -/
-theorem reduce_twelve_to_uncertified_profiles
+/-- Any surviving twelve-crossing counterexample lies in an unresolved profile
+and has a reversal-minimal unsigned order. -/
+theorem reduce_twelve_to_uncertified_reversal_orders
     (b : Braid) (length : b.word.length ≤ 12) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) :
-    IsUnknot b ∨ ∃ p ∈ profiles, p ∉ certifiedProfiles ∧ ∃ r ∈ ordersFor p,
+    IsUnknot b ∨ ∃ p ∈ profiles, p ∉ certifiedProfiles ∧ ∃ r ∈ ordersFor p, reversalMinimum 4 r = true ∧
       ∃ w ∈ candidatesWithHints r [],
         IsKnot ⟨4,w⟩ ∧ jonesCoefficient ⟨4,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨4,w⟩) := by
   classical
@@ -77,9 +78,9 @@ theorem reduce_twelve_to_uncertified_profiles
     by_cases done : ∃ p ∈ certifiedProfiles, r ∈ ordersFor p
     · simpa only [hints, dite_eq_left done] using (certified r done).choose_spec.1
     · simp [hints,done]
-  rcases reduce_twelve_using_hints hints (fun r _ => hintsValid r)
+  rcases reduce_twelve_using_hints_with_reversal hints (fun r _ => hintsValid r)
       FourStrandEleven.detects_for_word_length_le_eleven b length knot unit with found |
-    ⟨r, order, w, listed, wKnot, wUnit, equivalent⟩
+    ⟨r, order, reversal, w, listed, wKnot, wUnit, equivalent⟩
   · exact .inl found
   · by_cases done : ∃ p ∈ certifiedProfiles, r ∈ ordersFor p
     · have h : w ∈ candidatesWithHints r (certified r done).choose := by
@@ -89,6 +90,35 @@ theorem reduce_twelve_to_uncertified_profiles
       have outside : p ∉ certifiedProfiles := fun hp' => done ⟨p,hp',hr⟩
       have listed' : w ∈ candidatesWithHints r [] := by
         simpa only [hints, dite_eq_right done] using listed
-      exact .inr ⟨p,hp,outside,r,hr,w,listed',wKnot,wUnit,equivalent⟩
+      exact .inr ⟨p,hp,outside,r,hr,reversal,w,listed',wKnot,wUnit,equivalent⟩
+
+/-- Any surviving twelve-crossing counterexample lies in an unresolved multiplicity profile. -/
+theorem reduce_twelve_to_uncertified_profiles
+    (b : Braid) (length : b.word.length ≤ 12) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ p ∈ profiles, p ∉ certifiedProfiles ∧ ∃ r ∈ ordersFor p,
+      ∃ w ∈ candidatesWithHints r [],
+        IsKnot ⟨4,w⟩ ∧ jonesCoefficient ⟨4,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨4,w⟩) := by
+  rcases reduce_twelve_to_uncertified_reversal_orders b length knot unit with done |
+    ⟨p,profile,unresolved,r,order,_,rest⟩
+  · exact .inl done
+  · exact .inr ⟨p,profile,unresolved,r,order,rest⟩
+
+/-- Checked certificates for the remaining reversal-minimal orders would
+complete detection through twelve crossings. -/
+theorem detect_twelve_of_remaining_reversal_certificates
+    (certify : ∀ p ∈ profiles, p ∉ certifiedProfiles → ∀ r ∈ reversalOrdersFor p,
+      ∃ hints : List LoweringHint,
+        hints.all (checkLoweringHint (decodeIndices 4 r)) = true ∧
+        ∀ w ∈ candidatesWithHints r hints, IsKnot ⟨4,w⟩ →
+          jonesCoefficient ⟨4,w⟩ = oneCoefficient → IsUnknot ⟨4,w⟩)
+    (b : Braid) (length : b.word.length ≤ 12) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
+  refine detect_twelve_of_reversal_certificates FourStrandEleven.detects_for_word_length_le_eleven
+    (fun r listed reversal => ?_) b length knot unit
+  obtain ⟨p,profile,order⟩ := List.mem_flatMap.mp listed
+  by_cases checked : p ∈ certifiedProfiles
+  · exact certify_profile_order checked r order
+  · exact certify p profile checked r (List.mem_filter.mpr ⟨order,reversal⟩)
 
 end Jones.TwelveCrossing
