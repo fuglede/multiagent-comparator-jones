@@ -168,7 +168,8 @@ theorem sixGap_pass_representative (order : Order) (once : ∀ i : Fin 6, order.
   pass_representative sixGapOrders signature_coverage (by decide +kernel)
     sixGapOrders_count order once first last
 
-private theorem fiveGapOrders_count (order : List (Fin 5)) (listed : order ∈ fiveGapOrders) (i : Fin 5) :
+/-- Every five-gap order visits each gap once. -/
+theorem fiveGapOrders_count (order : List (Fin 5)) (listed : order ∈ fiveGapOrders) (i : Fin 5) :
     order.count i = 1 := by
   have check : fiveGapOrders.all (fun order => (List.finRange 5).all (fun i => order.count i == 1)) = true := by
     decide +kernel
