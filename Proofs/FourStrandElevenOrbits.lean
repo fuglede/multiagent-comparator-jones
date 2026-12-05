@@ -176,6 +176,14 @@ private theorem batches_verifiedOrbit (batch : List OrbitEntry) (listed : batch 
 /-- All eleven-crossing words explicitly covered by the symmetry certificates. -/
 def orbitSources : List Word := batches.flatten.map fun entry => decodeSignedWord 11 entry.1
 
+/-- The base-six codes of the words covered by the symmetry table. -/
+def orbitSourceCodes : List Nat := batches.flatten.map Prod.fst
+
+theorem decode_mem_orbitSources (code : Nat) (listed : code ∈ orbitSourceCodes) :
+    decodeSignedWord 11 code ∈ orbitSources := by
+  obtain ⟨entry,member,rfl⟩ := List.mem_map.mp listed
+  exact List.mem_map_of_mem member
+
 /-- The possible representatives for words in the symmetry table. -/
 def orbitRepresentatives : List Word := representatives.toList.map (decodeSignedWord 11)
 

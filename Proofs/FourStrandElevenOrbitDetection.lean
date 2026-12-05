@@ -214,10 +214,25 @@ theorem certifiedRepresentative_isUnknot (w : Word) (listed : w ∈ certifiedRep
   have good := List.all_eq_true.mp certificates_verified _ member
   exact BraidMarkovReplay.checkUnknot_sound (by simpa [verifiedUnknot,equal] using good)
 
-def remainingRepresentatives : List Word :=
-  orbitRepresentatives.filter (!certifiedRepresentatives.contains ·)
+private def exchangeSource : Word := orbitRepresentatives[23]!
+private def exchangeTarget : Word := orbitRepresentatives[22]!
 
-theorem remainingRepresentatives_length : remainingRepresentatives.length = 4 := by
+private theorem exchange_remaining : MarkovEquivalent ⟨3,exchangeSource⟩ ⟨3,exchangeTarget⟩ := by
+  let replay := BraidExchange.exchangeAt exchangeSource 4 9
+  have reached : replay.map (·.val) = some exchangeTarget := by decide +kernel
+  cases h : replay with
+  | none => simp [h] at reached
+  | some result =>
+    have same : result.val = exchangeTarget := by simpa [h] using reached
+    exact same ▸ result.property
+
+def remainingRepresentatives : List Word :=
+  orbitRepresentatives.filter fun w => !certifiedRepresentatives.contains w && w != exchangeSource
+
+theorem remainingRepresentatives_length : remainingRepresentatives.length = 3 := by
+  decide +kernel
+
+private theorem exchangeTarget_remaining : exchangeTarget ∈ remainingRepresentatives := by
   decide +kernel
 
 /-- Remove the orbit representatives with a checked Markov sequence to the unknot. -/
@@ -232,7 +247,12 @@ theorem reduce_eleven_crossings_to_remaining (b : Braid) (length : b.word.length
   · obtain ⟨v,listed,equiv⟩ := rep
     by_cases solved : v ∈ certifiedRepresentatives
     · exact .inl (equiv.mpr (certifiedRepresentative_isUnknot v solved))
-    · exact .inr (.inl ⟨v,List.mem_filter.mpr ⟨listed,by simpa using solved⟩,equiv⟩)
+    · by_cases exchange : v = exchangeSource
+      · subst v
+        have transfer : IsUnknot ⟨3,exchangeSource⟩ ↔ IsUnknot ⟨3,exchangeTarget⟩ :=
+          ⟨fun h => exchange_remaining.symm.trans h, fun h => exchange_remaining.trans h⟩
+        exact .inr (.inl ⟨exchangeTarget,exchangeTarget_remaining,equiv.trans transfer⟩)
+      · exact .inr (.inl ⟨v,List.mem_filter.mpr ⟨listed,by simp [solved,exchange]⟩,equiv⟩)
   · exact .inr (.inr outside)
 
 end Jones.FourStrandEleven

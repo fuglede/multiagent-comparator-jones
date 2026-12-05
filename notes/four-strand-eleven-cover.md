@@ -23,7 +23,8 @@ Exchanging opposite outer crossings is a special case. Reflecting the
 gap indices gives the corresponding left moves.
 
 Twenty-one representatives have kernel-checked sequences to the
-one-strand braid. Four remain. The search used bounded queues and stored
+one-strand braid. A checked exchange identifies two of the other four,
+leaving three representatives. The search used bounded queues and stored
 only the successful move lists in the checked module. The generators
 and diagnostics are in this worktree's `.lake` directory.
 
@@ -34,6 +35,15 @@ exhaustiveness. The orbit and unknot replay tables themselves are checked
 by kernel reduction.
 
 For the coverage check, the unsigned enumeration evaluates to 927
-roots. A kernel smoke test checked eight explicit roots, spread across
-that list, against the union of the shortening and orbit tables. The
-full exhaustion proof still needs a scalable check of the signed cover.
+roots. The packed checker compares base-six codes and decodes each
+successful lookup once to establish word equality. Its soundness and the
+conditional reduction to the three representatives replay in the kernel.
+Evaluation gives `true` for the whole cover. Kernel reduction checked
+eight sample roots, taking about seven seconds. A suffix trace cache did
+not speed up that sample and was discarded. The full packed cover still
+needs kernel verification.
+
+The fast Laurent evaluator returns one on all three representatives.
+The current proof still requires Markov reductions for these three
+words. Bounded searches including flypes, exchanges and singleton
+collapses found no such paths.

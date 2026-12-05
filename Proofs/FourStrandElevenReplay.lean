@@ -151,6 +151,14 @@ private theorem batches_verified (batch : List (Nat × Nat)) (listed : batch ∈
 /-- Braid words with kernel-checked Markov shortening certificates. -/
 def recordedWords : List Word := batches.flatten.map (fun entry => decodeSignedWord 11 entry.1)
 
+/-- The base-six codes of the words covered by the shortening table. -/
+def recordedCodes : List Nat := batches.flatten.map Prod.fst
+
+theorem decode_mem_recordedWords (code : Nat) (listed : code ∈ recordedCodes) :
+    decodeSignedWord 11 code ∈ recordedWords := by
+  obtain ⟨entry,member,rfl⟩ := List.mem_map.mp listed
+  exact List.mem_map_of_mem member
+
 theorem recordedWords_length : recordedWords.length = 286 := by
   decide +kernel
 
