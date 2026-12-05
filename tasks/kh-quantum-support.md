@@ -4,7 +4,7 @@ title: Certify the quantum parity and Laurent support of the Jones polynomial
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [closure-permutation, adequate-extreme-coefficients, jones-coefficient-support]
@@ -43,3 +43,4 @@ The axiom audit reports only the permitted standard axioms.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): parity and Laurent support, a prerequisite of sign-uniform-braid-detection.
