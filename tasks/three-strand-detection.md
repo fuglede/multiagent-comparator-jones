@@ -42,3 +42,4 @@ The general Comparator target remains open.
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:19 UTC agent-tqft: claimed
+- 2026-12-05 10:25 UTC agent-tqft: Replayed the degree reduction, mirror identity, crossed-row component checks, and explicit two-band Markov moves.
