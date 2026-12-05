@@ -36,7 +36,8 @@ gives `Challenge.HasCounterexample` on acceptance.
 A failed cutoff produces a packed row mask. Its binary dot product
 with each incoming column is zero and its dot product with the target
 is one. A successful cutoff admits a list of source indices whose
-columns xor to the target. Each certificate has a separate checker.
+columns xor to the target. The positive certificate checker builds
+only the columns named by those indices.
 An exclusion at cutoff zero or a boundary at cutoff one proves
 nontriviality. Either certificate, together with the knot and exact
 unit-Jones hypotheses, proves the counterexample statement.

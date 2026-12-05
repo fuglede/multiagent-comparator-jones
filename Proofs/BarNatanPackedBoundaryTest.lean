@@ -576,11 +576,13 @@ private theorem containsWhenNeeded_eq (target : BitVec width) (build : Unit → 
 private def degreeBlockRows (b : Braid) (cutoff : Int) : List (ConcreteCube.State b.word) :=
   (ConcreteCube.statesAtDegree b.word 0).filter fun s => decide (s.bidegree.2 < cutoff)
 
+private def degreeBlockSources (b : Braid) (cutoff : Int) : List (ConcreteCube.State b.word) :=
+  (ConcreteCube.statesAtDegree b.word (-1)).filter fun s => decide (s.bidegree.2 < cutoff)
+
 private def degreeBlockColumns (b : Braid) (cutoff : Int) (rows : List (ConcreteCube.State b.word)) :
     List (BitVec rows.length) :=
-  let sources := (ConcreteCube.statesAtDegree b.word (-1)).filter fun s => decide (s.bidegree.2 < cutoff)
   let table := rowsByResolution (indexedRows rows)
-  sources.map (sparseMonomialColumn table)
+  (degreeBlockSources b cutoff).map (sparseMonomialColumn table)
 
 private def degreeBlockTarget (b : Braid) (rows : List (ConcreteCube.State b.word)) : BitVec rows.length :=
   pack rows (canonicalTensorCoordinate (BarNatanColoring.canonical b.word))
@@ -722,12 +724,22 @@ theorem exists_counterexample_of_checkDegreeBlockZeroObstruction {b : Braid} (kn
 /-- Verify a boundary below the cutoff by xoring the listed source columns. -/
 def checkDegreeBlockBoundary (b : Braid) (cutoff : Int) (indices : List Nat) : Bool :=
   let rows := degreeBlockRows b cutoff
-  PackedColumnSpan.checkCombination (degreeBlockColumns b cutoff rows) (degreeBlockTarget b rows) indices
+  let table := rowsByResolution (indexedRows rows)
+  let sources := degreeBlockSources b cutoff
+  PackedColumnSpan.checkCombinationOf (fun i => sources[i]?.map (sparseMonomialColumn table))
+    (degreeBlockTarget b rows) indices
+
+private theorem checkDegreeBlockBoundary_eq_full (b : Braid) (cutoff : Int) (indices : List Nat) :
+    checkDegreeBlockBoundary b cutoff indices =
+      PackedColumnSpan.checkCombination (degreeBlockColumns b cutoff (degreeBlockRows b cutoff))
+        (degreeBlockTarget b (degreeBlockRows b cutoff)) indices := by
+  simp only [checkDegreeBlockBoundary,degreeBlockColumns,PackedColumnSpan.checkCombination,List.getElem?_map]
 
 theorem exists_degreeBlockBoundary_iff (b : Braid) (knot : IsKnot b) (cutoff : Int) :
     (∃ indices, checkDegreeBlockBoundary b cutoff indices = true) ↔ canonicalClassAbove b cutoff := by
   have decision := canonicalClassAboveByDegreeBlock_correct b knot cutoff
   rw [canonicalClassAboveByDegreeBlock,containsWhenNeeded_eq,PackedColumnSpan.contains_correct] at decision
+  simp only [checkDegreeBlockBoundary_eq_full]
   exact (Iff.intro
     (fun ⟨_,verified⟩ => PackedColumnSpan.checkCombination_sound verified)
     PackedColumnSpan.checkCombination_complete).trans decision

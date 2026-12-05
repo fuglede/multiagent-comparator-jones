@@ -338,20 +338,24 @@ theorem findObstruction_isSome (columns : List (BitVec width)) (target : BitVec 
   · simp only [findObstruction,contains,beq_iff_eq,ite_eq_right zero]
     exact obstructionWithin_isSome _ _ _ (outside target) (fun v _ => outside v)
 
-private def combineColumns (columns : List (BitVec width)) : List Nat → Option (BitVec width)
+private def combineColumnsOf (read : Nat → Option (BitVec width)) : List Nat → Option (BitVec width)
   | [] => some 0
   | i :: rest => do
-    let c ← columns[i]?
-    let v ← combineColumns columns rest
+    let c ← read i
+    let v ← combineColumnsOf read rest
     return c ^^^ v
+
+/-- Verify a combination using an accessor for the selected columns. -/
+def checkCombinationOf (read : Nat → Option (BitVec width)) (target : BitVec width) (indices : List Nat) : Bool :=
+  combineColumnsOf read indices == some target
 
 /-- Verify a supplied list of column indices by xoring the referenced
 columns. Index lookup rejects a malformed certificate. -/
 def checkCombination (columns : List (BitVec width)) (target : BitVec width) (indices : List Nat) : Bool :=
-  combineColumns columns indices == some target
+  checkCombinationOf (fun i => columns[i]?) target indices
 
 private theorem combineColumns_sound (columns : List (BitVec width)) (indices : List Nat)
-    {target : BitVec width} (result : combineColumns columns indices = some target) : InSpan columns target := by
+    {target : BitVec width} (result : combineColumnsOf (fun i => columns[i]?) indices = some target) : InSpan columns target := by
   induction indices generalizing target with
   | nil =>
     have eq := Option.some.inj result
@@ -359,13 +363,13 @@ private theorem combineColumns_sound (columns : List (BitVec width)) (indices : 
     exact InSpan.zero
   | cons i rest ih =>
     cases item : columns[i]? with
-    | none => simp [combineColumns,item] at result
+    | none => simp [combineColumnsOf,item] at result
     | some col =>
       have member := List.mem_of_getElem? item
-      cases rem : combineColumns columns rest with
-      | none => simp [combineColumns,item,rem] at result
+      cases rem : combineColumnsOf (fun i => columns[i]?) rest with
+      | none => simp [combineColumnsOf,item,rem] at result
       | some v =>
-        have eq : col ^^^ v = target := by simpa [combineColumns,item,rem] using result
+        have eq : col ^^^ v = target := by simpa [combineColumnsOf,item,rem] using result
         exact eq ▸ InSpan.add member (ih rem)
 
 theorem checkCombination_sound {columns : List (BitVec width)} {target : BitVec width} {indices : List Nat}
@@ -381,7 +385,7 @@ theorem checkCombination_complete {columns : List (BitVec width)} {target : BitV
     obtain ⟨rest,works⟩ := ih
     have item := List.getElem?_eq_some_iff.mpr ⟨valid,atIndex⟩
     have combined := beq_iff_eq.mp works
-    exact ⟨i :: rest,by simp [checkCombination,combineColumns,item,combined]⟩
+    exact ⟨i :: rest,by simp [checkCombination,checkCombinationOf,combineColumnsOf,item,combined]⟩
 
 
 end Jones.Khovanov.PackedColumnSpan
