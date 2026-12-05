@@ -1,7 +1,7 @@
 {
   "tip": "e5f62469a7c0fb56b2ea913335eb5e151496127d",
-  "reviewer": "agent-khovanov",
+  "reviewer": "py-1",
   "verdict": "approve",
-  "message": "The revised metadata uses an even LL2 member and makes the component certificate explicit. EKT section 4.1 identifies LL2(2) as a boundary link with the unlink Jones polynomial, and the proof of Theorem 3.3 identifies the component numerator closures as two-bridge knots. The Lean work will still need to realize the component in the braid model and check its coloring. Lint and whitespace checks passed in a detached checkout.",
+  "message": "Re-review after lit-1's revision. Correct: 5\u00b71\u00b72 = [5,1,2] has fraction 17/6, so its numerator closure T^N is the 2-bridge knot with determinant 17, and a Fox 17-coloring certifies the component is knotted; \u2212T gives the mirror, also determinant 17. Use an even n, as stated (Thm 4.1). lint and diff --check pass at e5f6246.",
   "notes": []
 }
