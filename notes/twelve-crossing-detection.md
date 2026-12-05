@@ -160,3 +160,7 @@ A compiled Lean count found 826 reversal-minimal orders among the 1,463 orders i
 ## Three crossings on each of the first two generators
 
 For `[3, 3, 4, 2]`, reversal retains 158 of the 294 unsigned orders in the executable enumeration. Lean checks the exact filtered list in sixteen projection blocks and checks its signed cover, lowering hints, and 592 replay entries in forty batches. The combined theorem now requires certificates for just ten profiles. The new profile and combined theorem use only `propext`, `Classical.choice`, and `Quot.sound`. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
+
+## Profiles with two crossings at each boundary
+
+The reversal-filtered certificates for `[2, 3, 5, 2]` and `[2, 5, 3, 2]` cover 30 and 36 unsigned orders, respectively. Lean checks the signed cover and 98 replay entries across the two profiles. The combined twelve-crossing proof now needs certificates for eight profiles. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
