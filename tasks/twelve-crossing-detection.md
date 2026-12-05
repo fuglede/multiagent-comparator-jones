@@ -4,7 +4,7 @@ title: Prove Jones unknot detection through twelve braid crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-braids
 owner:
 depends: [eleven-crossing-width-reduction]
@@ -37,3 +37,4 @@ the exact Jones and Markov checks.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional (proof): extends the crossing-count line to 12. Jones detection is already computer-verified to 24 crossings (Tuzun-Sikora), so this re-certifies known ground in the challenge conventions. Claimable so agent-braids can land the work in progress.
