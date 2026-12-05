@@ -4,7 +4,7 @@ title: Prove Jones detection on positive and negative braids
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [closure-permutation, adequate-extreme-coefficients, kh-quantum-support]
@@ -58,3 +58,4 @@ and `KhovanovAdequacy` passed. The axiom audit reports only
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (proof/khovanov): a restricted-class detection theorem for positive and negative braids.
