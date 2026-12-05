@@ -183,4 +183,84 @@ theorem count_capCup (low : List (SmoothRow left)) (high : List (SmoothRow right
     componentCount (rows .vertical (low.map toRouting) (high.map toRouting)) at smaller
   exact smaller.trans (count_vertical _ _)
 
+private def joinedAtCut (low : Rows left) (high : Rows right) : List Edge :=
+  closedEdges (rows .vertical low high) ++ [((0,left),(0,left+1))]
+
+private theorem crossed_edge_in_joined (low : Rows left) (high : Rows right) (e : Edge)
+    (he : e ∈ closedEdges (rows .crossed low high)) :
+    Connected (joinedAtCut low high) e.1 e.2 := by
+  have old {e : Edge} (he : e ∈ closedEdges (rows .vertical low high)) :
+      Connected (joinedAtCut low high) e.1 e.2 := .edge (List.mem_append_left _ he)
+  rcases (closed_edge_cases _).mp he with ⟨r, hr, hRow⟩ | ⟨c, hc, rfl⟩
+  · cases r with
+    | zero =>
+      change e ∈ rowEdges 0 (seam left right) .crossed at hRow
+      have vertical (c : Nat) (h : through 0 c ∈ rowEdges 0 (seam left right) .vertical) :
+          Connected (joinedAtCut low high) (0,c) (1,c) :=
+        old (has_row_edge _ (r := 0) (by simp [rows]) h)
+      have join : Connected (joinedAtCut low high) (0,left) (0,left+1) :=
+        .edge (List.mem_append_right _ List.mem_cons_self)
+      rcases (row_mem_iff _ _ _).mp hRow with pair | ⟨c, hc, n₁, n₂, rfl⟩
+      · simp only [localPair, seam, List.mem_cons, List.not_mem_nil, or_false] at pair
+        rcases pair with rfl | rfl
+        · exact join.trans (vertical (left+1) ((row_mem_iff _ _ _).mpr (.inl (by simp [localPair, seam]))))
+        · exact join.symm.trans (vertical left ((row_mem_iff _ _ _).mpr (.inl (by simp [localPair, seam]))))
+      · exact vertical c ((row_mem_iff _ _ _).mpr (.inr ⟨c,hc,n₁,n₂,rfl⟩))
+    | succ r =>
+      have hr' : r + 1 < (rows .vertical low high).length := hr
+      have hRow' : e ∈ rowEdges (r+1) (rows .vertical low high)[r+1].1 (rows .vertical low high)[r+1].2 := hRow
+      exact old (has_row_edge _ hr' hRow')
+  · exact old (has_closure _ hc)
+
+private theorem closed_connected_of_count_one (rows : Rows n) (single : componentCount rows = 1)
+    {x y : Vertex} (hx : x ∈ closedVertices n rows.length) (hy : y ∈ closedVertices n rows.length) :
+    Connected (closedEdges rows) x y := by
+  obtain ⟨b, singleton⟩ := List.length_eq_one_iff.mp ((closedComponents_length rows).trans single)
+  have covers (v : Vertex) : v ∈ (closedComponents rows).flatten ↔ v ∈ closedVertices n rows.length :=
+    (closedComponents_flatten_perm rows).mem_iff
+  have hx' : x ∈ b := by simpa [singleton] using (covers x).mpr hx
+  have hy' : y ∈ b := by simpa [singleton] using (covers y).mpr hy
+  exact (closedComponents_connected rows hx).mp ⟨b, by simp [singleton], hx', hy'⟩
+
+/-- If the closed diagram at a crossed seam has just one component, then
+each of the two interval closures has just one component. -/
+theorem counts_one_of_crossed (low : Rows left) (high : Rows right)
+    (single : componentCount (rows .crossed low high) = 1) :
+    componentCount low = 1 ∧ componentCount high = 1 := by
+  let vs := closedVertices (left+right+1) (rows .vertical low high).length
+  have a : (0,left) ∈ vs := mem_closedVertices.mpr ⟨by omega, by omega⟩
+  have b : (0,left+1) ∈ vs := mem_closedVertices.mpr ⟨by omega, by omega⟩
+  have q : ∀ x ∈ vs, ∀ y ∈ vs, Connected (joinedAtCut low high) x y := by
+    intro x hx y hy
+    exact Connected.map id _ _ (crossed_edge_in_joined low high)
+      (closed_connected_of_count_one _ single hx hy)
+  have valid (e : Edge) (he : e ∈ joinedAtCut low high) : e.1 ∈ vs ∧ e.2 ∈ vs := by
+    rcases List.mem_append.mp he with edge | bridge
+    · exact closedEdges_endpoints edge
+    · cases List.mem_singleton.mp bridge
+      exact ⟨a,b⟩
+  have count : graphComponentCount vs (joinedAtCut low high) = 1 := by
+    change graphComponentCount vs (joinedAtCut low high) = graphComponentCount [(0,left)] []
+    apply graphComponentCount_eq_of_projection _ _ _ _ (closedVertices_nodup _ _) (by simp)
+      valid (by simp) (fun _ => (0,left))
+    · simp
+    · intro y hy
+      obtain rfl := List.mem_singleton.mp hy
+      exact ⟨_, a, rfl⟩
+    · intro x hx y hy _
+      exact q x hx y hy
+    · intros
+      exact .refl _
+    · simp
+  have bridge := graphComponentCount_append_bridge vs (closedEdges (rows .vertical low high))
+    (closedVertices_nodup _ _) (fun _ => closedEdges_endpoints) a b (separated low high 0 0)
+  change graphComponentCount vs (joinedAtCut low high) + 1 =
+    (closedComponents (rows .vertical low high)).length at bridge
+  rw [count, closedComponents_length, count_vertical] at bridge
+  obtain ⟨u, hu, _⟩ := marked_vertex_unique_block low
+  obtain ⟨v, hv, _⟩ := marked_vertex_unique_block high
+  have positiveLow : 0 < componentCount low := (closedComponents_length low) ▸ List.length_pos_of_mem hu
+  have positiveHigh : 0 < componentCount high := (closedComponents_length high) ▸ List.length_pos_of_mem hv
+  omega
+
 end Jones.SingletonCut

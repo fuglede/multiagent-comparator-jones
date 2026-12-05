@@ -91,17 +91,24 @@ private theorem exists_preimage (f : Crossing a → Crossing b) (w : BraidWord b
     obtain ⟨w', hw⟩ := ih (fun d hd => all d (List.mem_cons_of_mem _ hd))
     exact ⟨x :: w', by rw [List.map_cons, hx, hw]⟩
 
-/-- A generator occurring exactly once factors every Jones coefficient
-of the original word through the two generator intervals. -/
-theorem jonesCoefficient_product_of_singleton (front back : BraidWord (left + right + 1)) (s : Sign)
+private theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord right) :
+    (word s low high).map (fun c => (c.index, .crossed)) =
+      rows .crossed (low.map fun c => (c.index, .crossed)) (high.map fun c => (c.index, .crossed)) := by
+  simp only [word, rows, List.map_cons, List.map_append, List.map_map]
+  rfl
+
+private theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
     (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
     ∃ low : BraidWord left, ∃ high : BraidWord right,
       MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
         ⟨left + right + 1, word s low high⟩ ∧
+      (IsKnot ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ →
+        IsKnot ⟨left,low⟩ ∧ IsKnot ⟨right,high⟩) ∧
       ∀ e, jonesCoefficient ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ e =
         convolution (referencePolynomial ⟨left,low⟩) (referencePolynomial ⟨right,high⟩) e := by
   have grouped := GeneratorCut.group_singleton front back ⟨seam left right,s⟩ unique
-  dsimp only [seam] at grouped
+  have counts := GeneratorCut.componentCount_group_singleton front back ⟨seam left right,s⟩ unique
+  dsimp only [seam] at grouped counts
   obtain ⟨low, hl⟩ := exists_preimage (liftCrossing 0 (by omega : 0+left ≤ left+right+1))
     (GeneratorCut.lower left (back ++ front)) (by
       intro c hc
@@ -119,9 +126,26 @@ theorem jonesCoefficient_product_of_singleton (front back : BraidWord (left + ri
       have offset : i.val - (left+1) + (left+1) = i.val := by omega
       simp only [liftCrossing, ResolutionColumnInterval.liftRow, Crossing.mk.injEq, and_true]
       exact Fin.ext offset)
-  rw [← hl, ← hh] at grouped
-  refine ⟨low, high, grouped.1, fun e => ?_⟩
-  exact congrFun grouped.2 e |>.trans (jonesCoefficient_product s low high e)
+  rw [← hl, ← hh] at grouped counts
+  refine ⟨low, high, grouped.1, ?_, fun e => ?_⟩
+  · intro knot
+    have single := counts.symm.trans knot
+    change componentCount ((word s low high).map fun c => (c.index,.crossed)) = 1 at single
+    rw [crossed_word] at single
+    exact counts_one_of_crossed _ _ single
+  · exact (congrFun grouped.2 e).trans (jonesCoefficient_product s low high e)
+
+/-- A generator occurring exactly once factors every Jones coefficient
+of the original word through the two generator intervals. -/
+theorem jonesCoefficient_product_of_singleton (front back : BraidWord (left + right + 1)) (s : Sign)
+    (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
+    ∃ low : BraidWord left, ∃ high : BraidWord right,
+      MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
+        ⟨left + right + 1, word s low high⟩ ∧
+      ∀ e, jonesCoefficient ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ e =
+        convolution (referencePolynomial ⟨left,low⟩) (referencePolynomial ⟨right,high⟩) e := by
+  obtain ⟨low, high, markov, _, coefficients⟩ := factor front back s unique
+  exact ⟨low, high, markov, coefficients⟩
 
 /-- Factor the coefficients at a singleton generator given by any valid
 index, with each smaller word written on its own interval of strands. -/
@@ -138,5 +162,23 @@ theorem jonesCoefficient_product_at (front back : BraidWord n) (c : Crossing n)
   subst n
   obtain ⟨low, high, _, coefficients⟩ := jonesCoefficient_product_of_singleton front back s unique
   exact ⟨low, high, coefficients⟩
+
+/-- The factorization of a knot closure at a singleton generator
+has two knot closures as its factors. -/
+theorem jonesCoefficient_product_at_knot (front back : BraidWord n) (c : Crossing n)
+    (unique : ∀ d ∈ back ++ front, d.index.val ≠ c.index.val)
+    (knot : IsKnot ⟨n, front ++ c :: back⟩) :
+    ∃ low : BraidWord c.index.val, ∃ high : BraidWord (n - (c.index.val+1)),
+      IsKnot ⟨c.index.val,low⟩ ∧ IsKnot ⟨n-(c.index.val+1),high⟩ ∧
+      ∀ e, jonesCoefficient ⟨n, front ++ c :: back⟩ e =
+        convolution (referencePolynomial ⟨c.index.val,low⟩)
+          (referencePolynomial ⟨n-(c.index.val+1),high⟩) e := by
+  obtain ⟨⟨cut, bound⟩, s⟩ := c
+  dsimp only at unique ⊢
+  generalize size : n - (cut+1) = width
+  have total : n = cut + width + 1 := by omega
+  subst n
+  obtain ⟨low, high, _, both, coefficients⟩ := factor front back s unique
+  exact ⟨low, high, (both knot).1, (both knot).2, coefficients⟩
 
 end Jones.SingletonCut
