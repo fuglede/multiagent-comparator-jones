@@ -1,4 +1,5 @@
 import Proofs.ProjectionOrderSymmetry
+import Proofs.CyclicRunBound
 
 /-! Use the first adjacent projection to compare the initial runs of the
 leftmost generator before constructing a full five-strand normal order. -/
@@ -487,22 +488,71 @@ theorem reversalMinimumByPrefix_eq (n : Nat) (w : List Nat) (bounded : ∀ i ∈
     rfl
   next _ => rfl
 
+private theorem rotationBounds_of_cycleOrderByPrefix (n : Nat) (base other : List Nat)
+    (cycles : cycleOrderByPrefix n base other = true) :
+    ∀ k ∈ List.range other.length, firstPairPrefix (other.drop k ++ other.take k) ≤ zeroPrefix base := by
+  intro k member
+  have comparison := List.all_eq_true.mp cycles k member
+  apply Nat.le_of_not_gt
+  intro tooLong
+  simp [compareByPrefix,tooLong] at comparison
+
 theorem firstTraceHasMaximalRun_of_symmetryMinimumByPrefix (n : Nat) (width : 2 ≤ n)
     (w : List Nat) (accepted : symmetryMinimumByPrefix n w = true) :
     initialZeroRunIsMaximal (unsignedAdjacentTrace 1 w) = true := by
   have cycles : cycleOrderByPrefix n w w = true := by
     simp only [symmetryMinimumByPrefix,ite_eq_left width,Bool.and_eq_true] at accepted
     exact accepted.1
-  have fits (k : Nat) (member : k ∈ List.range w.length) :
-      firstPairPrefix (w.drop k ++ w.take k) ≤ zeroPrefix w := by
-    have comparison := List.all_eq_true.mp cycles k member
-    apply Nat.le_of_not_gt
-    intro tooLong
-    simp [compareByPrefix,tooLong] at comparison
+  have fits := rotationBounds_of_cycleOrderByPrefix n w w cycles
   have leading : zeroPrefix w ≤ ((unsignedAdjacentTrace 1 w).takeWhile (! ·)).length :=
     (prefix_eq_trace w) ▸ zeroPrefix_le_firstPairPrefix w
   apply List.all_eq_true.mpr
   intro k member
   exact decide_eq_true (Nat.le_trans (rotatedTracePrefix_le_of_rotationBounds rfl fits member) leading)
+
+private theorem count_reflected (n target : Nat) (w : List Nat) (within : target < n)
+    (bounded : ∀ i ∈ w, i < n) :
+    (w.map (fun i => n - (i+1))).count target = w.count (n - (target+1)) := by
+  rw [List.count_eq_countP,List.countP_map,List.count_eq_countP]
+  apply List.countP_congr
+  intro i member
+  have inside := bounded i member
+  simp only [Function.comp_def,beq_iff_eq]
+  omega
+
+/-- In the reflected projection, each occurrence of the neighboring gap
+can separate at most one run of the rightmost gap. Symmetry minimality
+bounds those cyclic runs by the leading zero run of the original word. -/
+theorem reflectionCountBound_of_symmetryMinimum (n : Nat) (width : 2 ≤ n) (w : List Nat)
+    (bounded : ∀ i ∈ w, i < n) (neighbor : 0 < w.count (n-2))
+    (accepted : symmetryMinimum n w = true) :
+    w.count (n-1) ≤ w.count (n-2) * (w.takeWhile (· == 0)).length := by
+  let reflected := w.map fun i => n - (i+1)
+  have fast := (symmetryMinimumByPrefix_eq n w bounded).trans accepted
+  have cycles : cycleOrderByPrefix n w reflected = true := by
+    simp only [symmetryMinimumByPrefix,ite_eq_left width,Bool.and_eq_true] at fast
+    exact fast.2
+  have low : (unsignedAdjacentTrace 1 reflected).count false = w.count (n-1) := by
+    rw [(adjacentTrace_counts 0 reflected).1]
+    exact count_reflected n 0 w (by omega) bounded
+  have high : (unsignedAdjacentTrace 1 reflected).count true = w.count (n-2) := by
+    rw [(adjacentTrace_counts 0 reflected).2]
+    exact count_reflected n 1 w (by omega) bounded
+  have fits := rotationBounds_of_cycleOrderByPrefix n w reflected cycles
+  have cyclic := CyclicRunBound.count_false_le (unsignedAdjacentTrace 1 reflected) (zeroPrefix w)
+    (high.symm ▸ neighbor) (fun _ member => rotatedTracePrefix_le_of_rotationBounds rfl fits member)
+  simpa only [low,high,zeroPrefix] using cyclic
+
+/-- If the first projection is unsorted, at least one zero lies outside
+the initial run of the unsigned word. -/
+theorem leadingZeros_lt_of_unsorted_firstTrace (w : List Nat)
+    (unsorted : ¬ (unsignedAdjacentTrace 1 w).Pairwise (fun a b => a = false ∨ b = true)) :
+    (w.takeWhile (· == 0)).length < w.count 0 := by
+  apply Nat.lt_of_not_ge
+  intro allLeading
+  apply unsorted
+  apply CyclicRunBound.sorted_of_all_false_leading
+  rw [(adjacentTrace_counts 0 w).1,← prefix_eq_trace]
+  exact Nat.le_trans allLeading (zeroPrefix_le_firstPairPrefix w)
 
 end Jones.AdjacentProjection

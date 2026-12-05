@@ -174,4 +174,45 @@ theorem ordersFor_eq_maximalRunSeeds (n start : Nat) (p : List Nat)
   rw [ordersFor_eq_ordersFromSeeds n start p (by omega) within]
   exact ordersFromSeeds_filter_maximalRun n start p width within (profileSeeds p start)
 
+/-- Compare the count on the rightmost gap with the longest run the
+left edge can support before its first projection becomes separated. -/
+def reflectionProfilePass (n : Nat) (p : List Nat) : Bool :=
+  if 2 ≤ n ∧ 0 < countAt p 0 ∧ 0 < countAt p (n-2) then
+    decide (countAt p (n-1) ≤ countAt p (n-2) * (countAt p 0-1))
+  else true
+
+theorem reflectionProfilePass_of_order (n : Nat) (p : List Nat) (w : List Nat)
+    (listed : w ∈ ordersFor n p) : reflectionProfilePass n p = true := by
+  unfold reflectionProfilePass
+  split
+  next preconditions =>
+    obtain ⟨width,left,neighbor⟩ := preconditions
+    obtain ⟨assembled,accepted⟩ := List.mem_filter.mp listed
+    simp only [Bool.and_eq_true] at accepted
+    have sized (k : Nat) (_positive : 0 < k) (bits : List Bool) (member : bits ∈ profileTraces p k) :
+        bits.count false = countAt p (k-1) ∧ bits.count true = countAt p k :=
+      TwelveCrossing.unseparatedTraceOrders_counts member
+    obtain ⟨counts,traces⟩ := assembly_counts_and_traces (countAt p) (profileTraces p) sized n assembled
+    let first := unsignedAdjacentTrace 1 w
+    have hasZero : 0 < first.count false := by
+      rw [(adjacentTrace_counts 0 w).1,counts 0 (by omega)]
+      exact left
+    have unsorted : ¬ first.Pairwise (fun a b => a = false ∨ b = true) :=
+      TwelveCrossing.unseparatedTraceOrders_not_sorted (traces 1 (by omega) (by omega))
+        (List.length_pos_of_mem (List.count_pos_iff.mp hasZero))
+    have leading := leadingZeros_lt_of_unsorted_firstTrace w unsorted
+    have bound := reflectionCountBound_of_symmetryMinimum n width w
+      (assembleWords_bounded (countAt p) (profileTraces p) n assembled)
+      (by rwa [counts (n-2) (by omega)]) accepted.1.2
+    rw [counts (n-1) (by omega),counts (n-2) (by omega)] at bound
+    rw [counts 0 (by omega)] at leading
+    exact decide_eq_true (Nat.le_trans bound (Nat.mul_le_mul_left _ (by omega)))
+  next _ => rfl
+
+theorem ordersFor_eq_nil_of_reflectionProfile (n : Nat) (p : List Nat)
+    (rejected : reflectionProfilePass n p = false) : ordersFor n p = [] := by
+  apply List.eq_nil_iff_forall_not_mem.mpr
+  intro w listed
+  exact Bool.noConfusion (rejected.symm.trans (reflectionProfilePass_of_order n p w listed))
+
 end Jones.ThirteenCrossing

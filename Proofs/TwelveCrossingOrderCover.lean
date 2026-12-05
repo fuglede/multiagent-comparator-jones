@@ -402,4 +402,20 @@ theorem reduce_twelve_to_orders
   · exact .inl done
   · exact .inr ⟨w,size,order,rest⟩
 
+theorem unseparatedTraceOrders_counts {lo hi : Nat} {trace : List Bool}
+    (listed : trace ∈ unseparatedTraceOrders lo hi) : trace.count false = lo ∧ trace.count true = hi := by
+  unfold unseparatedTraceOrders traceOrders at listed
+  have tested := (List.mem_filter.mp listed).2
+  simp only [Bool.and_eq_true,beq_iff_eq] at tested
+  exact tested.1
+
+theorem unseparatedTraceOrders_not_sorted {lo hi : Nat} {trace : List Bool}
+    (listed : trace ∈ unseparatedTraceOrders lo hi) (positive : 0 < trace.length) :
+    ¬ trace.Pairwise (fun a b => a = false ∨ b = true) := by
+  unfold unseparatedTraceOrders traceOrders at listed
+  have tested := (List.mem_filter.mp listed).2
+  simp only [Bool.and_eq_true] at tested
+  have atZero := List.all_eq_true.mp tested.2 0 (List.mem_range.mpr positive)
+  simpa only [List.drop_zero,List.take_zero,List.append_nil,Bool.not_eq_true',decide_eq_false_iff_not] using atZero
+
 end Jones.TwelveCrossing

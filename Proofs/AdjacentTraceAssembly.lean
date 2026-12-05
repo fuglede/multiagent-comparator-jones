@@ -279,4 +279,52 @@ theorem adjacentTrace_extend_below (k j : Nat) (lower : j ≤ k) (w : List Nat) 
     · simp only [trace_append,discarded,List.nil_append,trace_cons,ih]
     · simp only [trace_cons,ih]
 
+/-- The two counts of an adjacent projection are the counts of its gaps. -/
+theorem adjacentTrace_counts (k : Nat) (w : List Nat) :
+    (unsignedAdjacentTrace (k+1) w).count false = w.count k ∧
+    (unsignedAdjacentTrace (k+1) w).count true = w.count (k+1) := trace_counts k w
+
+/-- Well-sized prescribed projections produce exactly the prescribed counts
+and no adjacent projections outside the supplied trace lists. -/
+theorem assembly_counts_and_traces (counts : Nat → Nat) (allowed : Nat → List (List Bool))
+    (sized : ∀ k, 0 < k → ∀ bits ∈ allowed k,
+      bits.count false = counts (k-1) ∧ bits.count true = counts k)
+    (n : Nat) {w : List Nat} (listed : w ∈ assembleWords counts allowed n) :
+    (∀ i < n, w.count i = counts i) ∧
+    ∀ k, 0 < k → k < n → unsignedAdjacentTrace k w ∈ allowed k := by
+  induction n generalizing w with
+  | zero => exact ⟨by omega,by omega⟩
+  | succ n ih =>
+    cases n with
+    | zero =>
+      obtain rfl := List.mem_singleton.mp listed
+      refine ⟨?_,by omega⟩
+      intro i bound
+      have eq : i = 0 := by omega
+      subst i
+      simp
+    | succ k =>
+      obtain ⟨stem,member,ways⟩ := List.mem_flatMap.mp listed
+      obtain ⟨bits,allowedBits,rfl⟩ := List.mem_map.mp ways
+      have within := assembleWords_bounded counts allowed (k+1) member
+      obtain ⟨countsStem,tracesStem⟩ := ih member
+      obtain ⟨low,high⟩ := sized (k+1) (by omega) bits allowedBits
+      have top : unsignedAdjacentTrace (k+1) (extendTrace k stem bits) = bits :=
+        extend_top k stem bits within (by rw [countsStem k (by omega),low]; rfl)
+      constructor
+      · intro i bound
+        by_cases last : i = k+1
+        · subst i
+          rw [← (trace_counts k (extendTrace k stem bits)).2,top,high]
+        · have kept : (decide (i < k+1)) = true := decide_eq_true (by omega)
+          rw [← List.count_filter (p := fun j => decide (j < k+1))
+              (l := extendTrace k stem bits) kept, extend_lower k stem bits within]
+          exact countsStem i (by omega)
+      · intro i positive bound
+        by_cases last : i = k+1
+        · subst i
+          rwa [top]
+        · rw [adjacentTrace_extend_below k i (by omega)]
+          exact tracesStem i positive (by omega)
+
 end Jones.OverlapPartition
