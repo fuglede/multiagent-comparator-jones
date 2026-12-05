@@ -1,0 +1,194 @@
+import Proofs.SixExcessUnsignedCover
+import Proofs.BraidReductionCertificate
+
+/-! Enumerate the signings of the checked unsigned representatives,
+using the proved boundary constraints and mirroring. -/
+
+namespace Jones.OverlapPartition
+
+open AdjacentProjection
+
+private def signWord (n : Nat) : List Nat → List (BraidWord n)
+  | [] => [[]]
+  | i :: rest =>
+    if h : i < n then
+      (signWord n rest).flatMap fun w => [⟨⟨i,h⟩,.positive⟩ :: w,⟨⟨i,h⟩,.negative⟩ :: w]
+    else []
+
+private theorem signWord_covers (w : BraidWord n) : w ∈ signWord n (unsigned w) := by
+  induction w with
+  | nil => exact List.mem_cons_self
+  | cons c w ih =>
+    obtain ⟨⟨i,bound⟩,s⟩ := c
+    change ⟨⟨i,bound⟩,s⟩ :: w ∈ signWord n (i :: unsigned w)
+    rw [signWord,dite_eq_left bound]
+    exact List.mem_flatMap.mpr ⟨w,ih,by cases s <;> simp⟩
+
+private def firstPositive : BraidWord n → Bool
+  | [] => true
+  | c :: _ => c.sign = .positive
+
+private def uniform (w : BraidWord n) (i : Fin n) (s : Sign) : Bool :=
+  w.all fun c => c.index != i || c.sign == s
+
+private theorem uniform_of_signs (w : BraidWord n) (i : Fin n) (s : Sign)
+    (signs : ∀ c ∈ w, c.index = i → c.sign = s) : uniform w i s = true := by
+  apply List.all_eq_true.mpr
+  intro c hc
+  by_cases same : c.index = i
+  · simp [signs c hc same]
+  · simp [same]
+
+private def checkEnd (w : BraidWord n) (i j : Fin n) : Bool :=
+  let is := w.map Crossing.index
+  if is.count i = 2 ∧ is.count j ≤ 3 then
+    [Sign.positive,.negative].any fun s =>
+      uniform w i s && (is.count j != 2 || uniform w j s.flip)
+  else true
+
+private theorem checkEnd_of_constraints (w : BraidWord n) (i j : Fin n)
+    (constraints : ShortBoundarySigns ⟨n,w⟩)
+    (adjacent : i.val+1 = j.val ∨ j.val+1 = i.val)
+    (unique : ∀ k : Fin n, i.val+1 = k.val ∨ k.val+1 = i.val → k = j) :
+    checkEnd w i j = true := by
+  unfold checkEnd
+  dsimp only
+  split
+  next conditions =>
+    obtain ⟨s,signI,signJ⟩ := constraints i j adjacent unique conditions.1 conditions.2
+    apply List.any_eq_true.mpr
+    refine ⟨s,by cases s <;> simp,?_⟩
+    rw [uniform_of_signs w i s signI]
+    by_cases double : (w.map Crossing.index).count j = 2
+    · simp [double,uniform_of_signs w j s.flip (signJ double)]
+    · simp [double]
+  next => rfl
+
+private def checkEnds (w : BraidWord n) : Bool :=
+  if width : 2 ≤ n then
+    checkEnd w ⟨0,by omega⟩ ⟨1,by omega⟩ &&
+      checkEnd w ⟨n-1,by omega⟩ ⟨n-2,by omega⟩
+  else true
+
+private theorem checkEnds_of_constraints (w : BraidWord n) (constraints : ShortBoundarySigns ⟨n,w⟩) :
+    checkEnds w = true := by
+  unfold checkEnds
+  split
+  next width =>
+    rw [Bool.and_eq_true]
+    constructor
+    · apply checkEnd_of_constraints w _ _ constraints (.inl rfl)
+      intro k adjacent
+      apply Fin.ext
+      change 0+1 = k.val ∨ k.val+1 = 0 at adjacent
+      change k.val = 1
+      omega
+    · apply checkEnd_of_constraints w _ _ constraints
+      · right
+        change n-2+1 = n-1
+        omega
+      · intro k adjacent
+        apply Fin.ext
+        have inside := k.isLt
+        change n-1+1 = k.val ∨ k.val+1 = n-1 at adjacent
+        change k.val = n-2
+        omega
+  next => rfl
+
+private def signedProfiles (n : Nat) : List (BraidWord n) :=
+  (sixExcessUnsignedOrders n).flatMap fun order =>
+    (signWord n order).filter fun w => firstPositive w && checkEnds w
+
+private theorem signed_membership (w : BraidWord n) (order : unsigned w ∈ sixExcessUnsignedOrders n)
+    (positive : firstPositive w = true) (constraints : ShortBoundarySigns ⟨n,w⟩) :
+    w ∈ signedProfiles n :=
+  List.mem_flatMap.mpr ⟨unsigned w,order,List.mem_filter.mpr
+    ⟨signWord_covers w,by rw [positive,checkEnds_of_constraints w constraints]; decide⟩⟩
+
+private theorem unsigned_mirror (b : Braid) : unsigned b.mirror.word = unsigned b.word := by
+  calc
+    unsigned b.mirror.word = (b.mirror.word.map Crossing.index).map Fin.val := List.map_map.symm
+    _ = (b.word.map Crossing.index).map Fin.val := congrArg (List.map Fin.val) (Braid.indices_mirror b)
+    _ = unsigned b.word := List.map_map
+
+private theorem boundary_mirror (b : Braid) (constraints : ShortBoundarySigns b) :
+    ShortBoundarySigns b.mirror := by
+  intro i j adjacent unique double few
+  have indices := Braid.indices_mirror b
+  rw [indices] at double few
+  obtain ⟨s,signI,signJ⟩ := constraints i j adjacent unique double few
+  refine ⟨s.flip,?_,?_⟩
+  · intro c member atI
+    obtain ⟨d,hd,rfl⟩ := List.mem_map.mp member
+    change d.index = i at atI
+    exact congrArg Sign.flip (signI d hd atI)
+  · intro two c member atJ
+    obtain ⟨d,hd,rfl⟩ := List.mem_map.mp member
+    change d.index = j at atJ
+    exact congrArg Sign.flip (signJ (by rwa [indices] at two) d hd atJ)
+
+private def detectedClass (b : Braid) : Bool := b.word.length ≤ 9 || b.gaps ≤ 2
+
+private def quickReduction (w : BraidWord n) :=
+  BraidReduction.reduceTo detectedClass 2 0 ⟨n,w⟩
+
+/-- Signings of the checked orders with a positive first sign and the
+boundary constraints, omitting words resolved by quick shortening. -/
+def sixExcessSignedWords (n : Nat) : List (BraidWord n) :=
+  (signedProfiles n).filter fun w => !(quickReduction w).isSome
+
+private theorem quick_or_member (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (listed : b.word ∈ signedProfiles b.gaps) :
+    IsUnknot b ∨ b.word ∈ sixExcessSignedWords b.gaps := by
+  cases h : quickReduction b.word with
+  | none => exact .inr (List.mem_filter.mpr ⟨listed,by simp [h]⟩)
+  | some cert =>
+    have smallKnot := SingletonCut.isKnot_of_markov cert.sound knot
+    have smallUnit := (jonesCoefficient_markov cert.sound).symm.trans unit
+    have accepted := cert.accept
+    simp only [detectedClass,Bool.or_eq_true,decide_eq_true_eq] at accepted
+    rcases accepted with short | narrow
+    · exact .inl (cert.sound.trans (detectsUnknot_of_word_length_le_nine cert.reached smallKnot smallUnit short))
+    · exact .inl (cert.sound.trans (TL₃.detectsUnknot_of_gaps_le_two cert.reached narrow smallUnit))
+
+/-- It suffices to decide the listed signed representatives to prove
+Jones unknot detection at crossing excess at most six. -/
+theorem reduce_six_excess_to_signed_words (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
+    IsUnknot b ∨ ∃ small : Braid, small.word ∈ sixExcessSignedWords small.gaps ∧ IsKnot small ∧
+      jonesCoefficient small = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot small) := by
+  rcases reduce_six_excess_to_unsigned_orders b knot unit length with solved |
+    ⟨small,move,smallKnot,smallUnit,_,order,boundary⟩
+  · exact .inl solved
+  have finish (a : Braid) (listed : a.word ∈ signedProfiles a.gaps) (aKnot : IsKnot a)
+      (aUnit : jonesCoefficient a = oneCoefficient) (iffUnknot : IsUnknot b ↔ IsUnknot a) :
+      IsUnknot b ∨ ∃ next : Braid, next.word ∈ sixExcessSignedWords next.gaps ∧ IsKnot next ∧
+        jonesCoefficient next = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot next) := by
+    rcases quick_or_member a aKnot aUnit listed with solved | pending
+    · exact .inl (iffUnknot.mpr solved)
+    · exact .inr ⟨a,pending,aKnot,aUnit,iffUnknot⟩
+  have unknot : IsUnknot b ↔ IsUnknot small := ⟨move.symm.trans,move.trans⟩
+  by_cases positive : firstPositive small.word = true
+  · exact finish small (signed_membership small.word order positive boundary) smallKnot smallUnit unknot
+  have mirroredPositive : firstPositive small.mirror.word = true := by
+    obtain ⟨n,w⟩ := small
+    cases w with
+    | nil => simp [firstPositive] at positive
+    | cons c tail => cases h : c.sign <;>
+      simp_all [firstPositive,Braid.mirror,Crossing.mirror,Sign.flip]
+  have mirroredOrder : unsigned small.mirror.word ∈ sixExcessUnsignedOrders small.mirror.gaps := by
+    have same := unsigned_mirror small
+    exact same.symm ▸ order
+  have mirroredKnot : IsKnot small.mirror := by
+    rw [CoxeterBraid.isKnot_iff_closureCount,Braid.indices_mirror]
+    exact (CoxeterBraid.isKnot_iff_closureCount _).mp smallKnot
+  have mirroredUnit : jonesCoefficient small.mirror = oneCoefficient := by
+    funext e
+    rw [show jonesCoefficient small.mirror e = jonesCoefficient small (-e) from
+      ThreeStrand.jonesCoefficient_mirror small.word e]
+    simp [smallUnit,oneCoefficient]
+  exact finish small.mirror
+    (signed_membership _ mirroredOrder mirroredPositive (boundary_mirror small boundary))
+    mirroredKnot mirroredUnit (unknot.trans (isUnknot_mirror_iff small).symm)
+
+end Jones.OverlapPartition

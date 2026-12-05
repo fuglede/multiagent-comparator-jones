@@ -18,6 +18,15 @@ generator. All other crossings are dropped. -/
 def adjacentTrace (split : Nat) (w : BraidWord n) : List Bool :=
   w.filterMap (boundaryTag split)
 
+/-- The same two-symbol projection on a word of natural-number indices. -/
+def unsignedAdjacentTrace (split : Nat) (w : List Nat) : List Bool :=
+  w.filterMap fun i => if i = split then some true else if i+1 = split then some false else none
+
+theorem adjacentTrace_eq_unsigned (split : Nat) (w : BraidWord n) :
+    adjacentTrace split w = unsignedAdjacentTrace split (w.map (·.index.val)) := by
+  rw [adjacentTrace,unsignedAdjacentTrace,List.filterMap_map]
+  rfl
+
 /-- The two generators occur alternately in the cyclic word. -/
 def InterleavesAt (split : Nat) (w : BraidWord n) : Prop :=
   adjacentTrace split w = [false,true,false,true] ∨ adjacentTrace split w = [true,false,true,false]
