@@ -1,0 +1,150 @@
+import Proofs.BoundaryMatchingTransfer
+import Proofs.TwoPassJonesEvaluation
+import Proofs.SparseLaurentSeparation
+
+/-!
+# Exact Laurent evaluation from a checked matching model
+
+The backward transfer combines terms with the same boundary matching.
+Each state carries a sparse Laurent polynomial, so the resulting Jones
+polynomial is computed without a separate transfer for each exponent.
+-/
+
+namespace Jones.BoundaryMatchingTransfer
+
+open SparseLaurent ExactEvaluator
+
+private def smoothingStates : BraidWord n → List (List (Smoothing n) × Int)
+  | [] => [([], 0)]
+  | c :: w => (smoothingStates w).flatMap fun (rs, e) =>
+      [((c.index,false) :: rs, e + c.sign.exponent),
+       ((c.index,true) :: rs, e - c.sign.exponent)]
+
+private theorem bracketStates_eq (w : BraidWord n) :
+    bracketStates w = (smoothingStates w).map fun (rs,e) => (smoothingRows rs,e) := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    rw [bracketStates, ih, smoothingStates, List.flatMap_map, List.map_flatMap]
+    rfl
+
+private theorem count_pos (model : Model n M) (positive : ∀ m, 0 < model.closes m)
+    (m : M) (ss : List (Smoothing n)) : 0 < model.count m ss := by
+  induction ss generalizing m with
+  | nil => exact positive m
+  | cons s ss ih =>
+    exact Nat.lt_of_lt_of_le (ih (model.appendSmoothing m s).2) (Nat.le_add_left _ _)
+
+private def stateValue (model : Model n M) (a : Rat) (m : M)
+    (state : List (Smoothing n) × Int) : Rat :=
+  a ^ state.2 * TwoPassTrace.loopValue a ^ (model.count m state.1 - 1)
+
+private def weightedSum (model : Model n M) (a : Rat) (m : M) (w : BraidWord n) : Rat :=
+  ((smoothingStates w).map (stateValue model a m)).sum
+
+private theorem stateValue_vertical (model : Model n M) (a : Rat) (ha : a ≠ 0)
+    (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
+    (m : M) (c : Crossing n) (rs : List (Smoothing n)) (e : Int) :
+    stateValue model a m ((c.index,false) :: rs, e + c.sign.exponent) =
+      a ^ c.sign.exponent * stateValue model a m (rs,e) := by
+  simp only [stateValue, Model.count, vertical, Nat.zero_add, Rat.zpow_add ha]
+  grind
+
+private theorem stateValue_cap (model : Model n M) (a : Rat) (ha : a ≠ 0)
+    (positive : ∀ m, 0 < model.closes m)
+    (m : M) (c : Crossing n) (rs : List (Smoothing n)) (e : Int) :
+    stateValue model a m ((c.index,true) :: rs, e - c.sign.exponent) =
+      let (loops,target) := model.appendSmoothing m (c.index,true)
+      a ^ (-c.sign.exponent) * TwoPassTrace.loopValue a ^ loops *
+        stateValue model a target (rs,e) := by
+  let step := model.appendSmoothing m (c.index,true)
+  have nonempty := count_pos model positive step.2 rs
+  have split : step.1 + model.count step.2 rs - 1 = step.1 + (model.count step.2 rs - 1) := by
+    omega
+  change a ^ (e - c.sign.exponent) *
+      TwoPassTrace.loopValue a ^ (step.1 + model.count step.2 rs - 1) = _
+  rw [Int.sub_eq_add_neg, Rat.zpow_add ha, split, Lean.Grind.Semiring.pow_add]
+  unfold stateValue
+  grind
+
+private theorem weightedSum_cons (model : Model n M) (a : Rat) (ha : a ≠ 0)
+    (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
+    (positive : ∀ m, 0 < model.closes m)
+    (m : M) (c : Crossing n) (w : BraidWord n) :
+    weightedSum model a m (c :: w) =
+      let (loops,target) := model.appendSmoothing m (c.index,true)
+      a ^ c.sign.exponent * weightedSum model a m w +
+        a ^ (-c.sign.exponent) * TwoPassTrace.loopValue a ^ loops * weightedSum model a target w := by
+  simp only [weightedSum, smoothingStates, List.map_flatMap]
+  induction smoothingStates w with
+  | nil => simp [Rat.mul_zero, Rat.add_zero]
+  | cons state states ih =>
+    obtain ⟨rs,e⟩ := state
+    simp only [List.flatMap_cons, List.map_cons, List.map_nil, List.cons_append, List.nil_append,
+      List.sum_cons, stateValue_vertical model a ha vertical, stateValue_cap model a ha positive] at ih ⊢
+    grind
+
+private theorem evaluate_timesLoopPower (a : Rat) (ha : a ≠ 0) (p : Polynomial) (loops : Nat) :
+    evaluate a (timesLoopPower p loops) = TwoPassTrace.loopValue a ^ loops * evaluate a p := by
+  induction loops with
+  | zero => simp [timesLoopPower, Rat.pow_zero, Rat.one_mul]
+  | succ k ih =>
+    rw [timesLoopPower, timesLoop, evaluate_addShift _ ha, evaluate_addShift _ ha, ih,
+      Rat.pow_succ]
+    simp only [show evaluate a [] = 0 from rfl, Rat.zero_add, Rat.intCast_neg, Rat.intCast_one,
+      TwoPassTrace.loopValue]
+    grind
+
+private def transfer (model : Model n (Fin size)) (c : Crossing n)
+    (tail : Array Polynomial) : Array Polynomial :=
+  Array.ofFn fun m =>
+    let (loops,target) := model.appendSmoothing m (c.index,true)
+    addShift (addShift [] tail[m.val]! c.sign.exponent 1)
+      (timesLoopPower tail[target.val]! loops) (-c.sign.exponent) 1
+
+private def trace (model : Model n (Fin size)) (w : BraidWord n) : Array Polynomial :=
+  w.foldr (transfer model) (Array.ofFn fun m => loopPolynomial (model.closes m - 1))
+
+private theorem lookup_ofFn (f : Fin size → Polynomial) (m : Fin size) :
+    (Array.ofFn f)[m.val]! = f m := by
+  rw [getElem!_pos _ _ (by simp), Array.getElem_ofFn]
+
+private theorem evaluate_trace (model : Model n (Fin size)) (a : Rat) (ha : a ≠ 0)
+    (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
+    (positive : ∀ m, 0 < model.closes m) (m : Fin size) (w : BraidWord n) :
+    evaluate a (trace model w)[m.val]! = weightedSum model a m w := by
+  induction w generalizing m with
+  | nil =>
+    rw [trace, List.foldr_nil, lookup_ofFn, loopPolynomial, evaluate_timesLoopPower a ha]
+    simp [weightedSum, smoothingStates, stateValue, Model.count, evaluate,
+      Rat.zpow_zero, Rat.one_mul, Rat.mul_one, Rat.add_zero]
+  | cons c w ih =>
+    simp only [trace, List.foldr_cons, transfer, lookup_ofFn]
+    let step := model.appendSmoothing m (c.index,true)
+    change evaluate a (addShift (addShift [] (trace model w)[m.val]! c.sign.exponent 1)
+      (timesLoopPower (trace model w)[step.2.val]! step.1) (-c.sign.exponent) 1) = _
+    rw [evaluate_addShift _ ha, evaluate_addShift _ ha, evaluate_timesLoopPower a ha,
+      ih, ih, weightedSum_cons model a ha vertical positive]
+    simp only [show evaluate a [] = 0 from rfl, Rat.zero_add, Rat.intCast_one, Rat.one_mul]
+    grind
+
+/-- Compute the normalized Jones polynomial with the boundary matching transfer. -/
+def matchingPolynomial (model : Model n (Fin size)) (w : BraidWord n) : Polynomial :=
+  addShift [] (trace model w)[model.identity.val]! (-3 * Khovanov.writhe w)
+    (Khovanov.paritySign (Khovanov.writhe w))
+
+/-- Every coefficient of the matching polynomial equals the challenge coefficient. -/
+theorem matchingPolynomial_correct (model : Model n (Fin size))
+    (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
+    (positive : ∀ m, 0 < model.closes m) (w : BraidWord n) (e : Int) :
+    coefficient (matchingPolynomial model w) e = jonesCoefficient ⟨n,w⟩ e := by
+  rw [← referencePolynomial_correct]
+  refine congrFun (coefficient_eq_of_evaluations _ _ ?_) e
+  intro a ha
+  rw [matchingPolynomial, evaluate_addShift _ ha, evaluate_trace model a ha vertical positive,
+    TwoPassTrace.evaluate_reference a ha, bracketStates_eq]
+  simp only [show evaluate a [] = 0 from rfl, Rat.zero_add, TwoPassTrace.normalize, weightedSum,
+    List.map_map, Function.comp_def, model.componentCount_eq]
+  rfl
+
+end Jones.BoundaryMatchingTransfer

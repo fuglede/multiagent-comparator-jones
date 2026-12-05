@@ -42,9 +42,18 @@ private def m (i : Fin n) : Crossing n := ⟨i, .negative⟩
 
 private def flipCrossing (c : Crossing n) : Crossing n := ⟨c.index, c.sign.flip⟩
 
-private def inverse : BraidWord n → BraidWord n
+/-- Reverse a word and change every crossing sign. -/
+def inverse : BraidWord n → BraidWord n
   | [] => []
   | c :: tail => inverse tail ++ [flipCrossing c]
+
+theorem inverse_map_widen (word : BraidWord n) :
+    inverse (word.map Crossing.widen) = (inverse word).map Crossing.widen := by
+  induction word with
+  | nil => rfl
+  | cons c tail ih =>
+    simp only [List.map_cons, List.map_append, List.map_nil, inverse, ih]
+    rfl
 
 private theorem cancel_pair (front back : BraidWord n) (c : Crossing n) :
     front ++ [c, flipCrossing c] ++ back ≈ₐ front ++ back := by
@@ -59,7 +68,7 @@ private theorem cancel_pair_rev (front back : BraidWord n) (c : Crossing n) :
   · exact cancel_pair front back ⟨i, .negative⟩
   · exact cancel_pair front back ⟨i, .positive⟩
 
-private theorem append_inverse_cancel (word : BraidWord n) : word ++ inverse word ≈ₐ [] := by
+theorem append_inverse_cancel (word : BraidWord n) : word ++ inverse word ≈ₐ [] := by
   induction word with
   | nil => exact .refl _
   | cons c tail ih =>
@@ -69,7 +78,7 @@ private theorem append_inverse_cancel (word : BraidWord n) : word ++ inverse wor
       c :: (tail ++ (inverse tail ++ [flipCrossing c])) ≈ₐ [c, flipCrossing c]).trans
         (cancel_pair [] [] c)
 
-private theorem inverse_append_cancel (word : BraidWord n) : inverse word ++ word ≈ₐ [] := by
+theorem inverse_append_cancel (word : BraidWord n) : inverse word ++ word ≈ₐ [] := by
   induction word with
   | nil => exact .refl _
   | cons c tail ih =>
@@ -122,6 +131,12 @@ private theorem braid_positive (i j : Fin n)
   · exact .step (.braid i j h)
   · exact (.step (.braid j i h) : [p j, p i, p j] ≈ₐ [p i, p j, p i]).symm
 
+/-- Inverting the positive braid relation gives the negative relation. -/
+theorem braid_negative (i j : Fin n) (adjacent : i.val + 1 = j.val) :
+    [⟨i,.negative⟩,⟨j,.negative⟩,⟨i,.negative⟩] ≈ₐ
+      [⟨j,.negative⟩,⟨i,.negative⟩,⟨j,.negative⟩] :=
+  (braid_positive i j (.inl adjacent)).invert
+
 private theorem braid_mixed (i j : Fin n)
     (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val) :
     [m i, p j, p i] ≈ₐ [p j, p i, m j] := by
@@ -131,6 +146,29 @@ private theorem braid_mixed (i j : Fin n)
         [m i, p j, p i, p j, m j] ≈ₐ [m i, p j, p i]).symm
     _ ≈ₐ [m i, p i, p j, p i, m j] := (braid_positive i j adjacent).symm.context [m i] [m j]
     _ ≈ₐ [p j, p i, m j] := .step (.context [] [p j, p i, m j] (.cancel i .negative))
+
+/-- The signed braid relation that moves the last generator of the
+three-letter block to the front with its index shifted. -/
+theorem braid_signed_right (i j : Fin n) (s t : Sign)
+    (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val) :
+    [⟨i,s⟩,⟨j,s⟩,⟨i,t⟩] ≈ₐ [⟨j,t⟩,⟨i,s⟩,⟨j,s⟩] := by
+  cases s <;> cases t
+  · exact braid_positive i j adjacent
+  · exact (braid_mixed j i adjacent.symm).symm
+  · exact (braid_mixed i j adjacent).invert
+  · exact (braid_positive i j adjacent).invert
+
+/-- Slide the signed upper generator through the two positive neighbors. -/
+theorem slide_adjacent (i j : Fin n) (s : Sign) (adjacent : i.val + 1 = j.val) :
+    [⟨j, .positive⟩, ⟨i, .positive⟩, ⟨j, s⟩] ≈ₐ [⟨i, s⟩, ⟨j, .positive⟩, ⟨i, .positive⟩] := by
+  exact braid_signed_right j i .positive s (.inr adjacent)
+
+/-- Move a signed crossing between adjacent generators by conjugation. -/
+theorem conjugate_adjacent (i j : Fin n) (s : Sign) (adjacent : i.val + 1 = j.val) :
+    [⟨j, .positive⟩, ⟨i, s⟩, ⟨j, .negative⟩] ≈ₐ [⟨i, .negative⟩, ⟨j, s⟩, ⟨i, .positive⟩] := by
+  cases s
+  · exact (braid_mixed i j (.inl adjacent)).symm
+  · exact (braid_mixed i j (.inl adjacent)).invert.symm
 
 /-- When applicable, a length-three Artin rewrite with the specified signs. -/
 def braidReplacement (i j : Fin n) (left middle right : Sign)

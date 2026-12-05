@@ -17,6 +17,24 @@ def lower (cut : Nat) (w : BraidWord n) : BraidWord n :=
 def upper (cut : Nat) (w : BraidWord n) : BraidWord n :=
   w.filter fun c => cut < c.index.val
 
+/-- Removing the cut generator partitions the other crossings into the
+two intervals without changing their total number. -/
+theorem length_partition (cut : Nat) (w : BraidWord n)
+    (absent : ∀ c ∈ w, c.index.val ≠ cut) :
+    (lower cut w).length + (upper cut w).length = w.length := by
+  have complement : upper cut w = w.filter (fun c => !decide (c.index.val < cut)) := by
+    apply List.filter_congr
+    intro c hc
+    change decide (cut < c.index.val) = !decide (c.index.val < cut)
+    have h := absent c hc
+    by_cases low : c.index.val < cut
+    · have high : ¬ cut < c.index.val := by omega
+      simp [low,high]
+    · have high : cut < c.index.val := by omega
+      simp [low,high]
+  rw [complement, ← List.length_append]
+  exact (List.filter_append_perm (fun c => decide (c.index.val < cut)) w).length_eq
+
 private def closureCount (w : BraidWord n) : Nat :=
   componentCount (w.map fun c => (c.index, .crossed))
 
@@ -123,5 +141,23 @@ theorem componentCount_group_singleton (front back : BraidWord n) (c : Crossing 
     componentCount ((front ++ c :: back).map fun d => (d.index, .crossed)) =
       componentCount (grouped.map fun d => (d.index, .crossed)) :=
   (group_singleton_preserves front back c unique).2.2
+
+/-- Split a word at the unique crossing of a generator of multiplicity one. -/
+theorem split_of_count_one (w : BraidWord n) (i : Fin n)
+    (once : (w.map Crossing.index).count i = 1) :
+    ∃ (front : BraidWord n) (c : Crossing n) (back : BraidWord n),
+      w = front ++ c :: back ∧ c.index = i ∧
+        ∀ d ∈ back ++ front, d.index.val ≠ c.index.val := by
+  have member : i ∈ w.map Crossing.index := List.count_pos_iff.mp (by simp [once])
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp member
+  obtain ⟨front, back, rfl⟩ := List.append_of_mem hc
+  simp only [List.map_append, List.map_cons, List.count_append, List.count_cons_self] at once
+  refine ⟨front,c,back,rfl,rfl,?_⟩
+  intro d hd equal
+  have same : d.index = c.index := Fin.ext equal
+  have found : c.index ∈ (back ++ front).map Crossing.index := List.mem_map.mpr ⟨d,hd,same⟩
+  have positive := List.count_pos_iff.mpr found
+  simp only [List.map_append, List.count_append] at positive
+  omega
 
 end Jones.GeneratorCut

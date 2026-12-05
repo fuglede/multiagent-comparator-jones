@@ -6,7 +6,7 @@ import Proofs.ResolutionLabelDegree
 namespace Jones.SmoothingBlockReduction
 
 open ComponentGraph ResolutionComponents
-open DirectedCutComponents (graphComponentCount)
+open DirectedCutComponents (graphComponentCount graphComponentCount_congr)
 
 /-- Straight boundary paths in all columns. -/
 def identityDiagram (n : Nat) : List Edge :=
@@ -173,5 +173,49 @@ theorem lowerRow_totalWeight (i : Fin n) (tail : Rows n) (u v : Vertex → Bool)
   totalWeight_projection _ _ _ _ (closedVertices_nodup _ _) (closedVertices_nodup _ _)
     (fun _ => closedEdges_endpoints) (fun _ => closedEdges_endpoints) lowerRow (fun _ => lowerRow_mem)
     (lowerRow_onto n tail.length) (fun _ hx _ hy => lowerRow_connected_iff i tail hx hy) u v color agrees
+
+private theorem mem_vertical_row (i : Fin n) (e : Edge) :
+    e ∈ rowEdges 0 i .vertical ↔ e ∈ identityDiagram n := by
+  have bound := i.isLt
+  constructor
+  · intro hm
+    rcases List.mem_append.mp hm with localPair | other
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at localPair
+      rcases localPair with rfl | rfl
+      · exact List.mem_map.mpr ⟨i.val, List.mem_range.mpr (by omega), rfl⟩
+      · exact List.mem_map.mpr ⟨i.val+1, List.mem_range.mpr (by omega), rfl⟩
+    · obtain ⟨c,hc,rfl⟩ := List.mem_map.mp other
+      exact List.mem_map.mpr ⟨c,(List.mem_filter.mp hc).1,rfl⟩
+  · intro hm
+    obtain ⟨c,hc,rfl⟩ := List.mem_map.mp hm
+    by_cases first : c = i.val
+    · subst c
+      exact List.mem_append_left _ List.mem_cons_self
+    by_cases second : c = i.val+1
+    · subst c
+      exact List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self)
+    exact List.mem_append_right _ (List.mem_map.mpr
+      ⟨c,List.mem_filter.mpr ⟨hc,by simp [first,second]⟩,rfl⟩)
+
+/-- Inserting a vertical smoothing at the front preserves the closure count. -/
+theorem componentCount_vertical_cons (i : Fin n) (tail : Rows n) :
+    componentCount ((i,.vertical) :: tail) = componentCount tail := by
+  rw [← identityDiagram_count tail, ← closedComponents_length]
+  change graphComponentCount (closedVertices n (tail.length + 1))
+      ((rowEdges 0 i .vertical ++ openEdges 1 tail) ++ closeEdges n (tail.length + 1)) =
+    graphComponentCount (closedVertices n (1+tail.length))
+      (identityDiagram n ++ Reduction.contextEdges tail)
+  rw [Nat.add_comm tail.length 1, List.append_assoc]
+  change graphComponentCount _ (rowEdges 0 i .vertical ++ Reduction.contextEdges tail) = _
+  have same (e : Edge) : e ∈ rowEdges 0 i .vertical ++ Reduction.contextEdges tail ↔
+      e ∈ identityDiagram n ++ Reduction.contextEdges tail := by
+    simp only [List.mem_append,mem_vertical_row]
+  have valid (e : Edge) (he : e ∈ identityDiagram n ++ Reduction.contextEdges tail) :
+      e.1 ∈ closedVertices n (1+tail.length) ∧ e.2 ∈ closedVertices n (1+tail.length) :=
+    (List.mem_append.mp he).elim (identityEdge_valid n _ e) (contextEdge_valid tail e)
+  refine graphComponentCount_congr _ _ _ (closedVertices_nodup _ _)
+    (fun e he => valid e ((same e).mp he)) valid (fun _ _ => ?_)
+  exact ⟨Connected.map id _ _ (fun e he => .edge ((same e).mp he)),
+    Connected.map id _ _ (fun e he => .edge ((same e).mpr he))⟩
 
 end Jones.SmoothingBlockReduction

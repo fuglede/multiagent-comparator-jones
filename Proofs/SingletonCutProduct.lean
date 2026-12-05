@@ -91,13 +91,47 @@ private theorem exists_preimage (f : Crossing a → Crossing b) (w : BraidWord b
     obtain ⟨w', hw⟩ := ih (fun d hd => all d (List.mem_cons_of_mem _ hd))
     exact ⟨x :: w', by rw [List.map_cons, hx, hw]⟩
 
-private theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord right) :
+/-- The crossed rows of the grouped word use the crossed seam. -/
+theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord right) :
     (word s low high).map (fun c => (c.index, .crossed)) =
       rows .crossed (low.map fun c => (c.index, .crossed)) (high.map fun c => (c.index, .crossed)) := by
   simp only [word, rows, List.map_cons, List.map_append, List.map_map]
   rfl
 
-private theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
+/-- Recover a narrow word from crossings lying in one lifted interval. -/
+theorem exists_unlift (first width : Nat) (fits : first + width ≤ n) (w : BraidWord n)
+    (bounds : ∀ c ∈ w, first ≤ c.index.val ∧ c.index.val < first + width) :
+    ∃ narrow : BraidWord width, narrow.map (liftCrossing first fits) = w := by
+  apply exists_preimage (liftCrossing first fits)
+  intro c hc
+  obtain ⟨lower,upper⟩ := bounds c hc
+  obtain ⟨i,s⟩ := c
+  change first ≤ i.val at lower
+  change i.val < first + width at upper
+  refine ⟨⟨⟨i.val-first,by omega⟩,s⟩,?_⟩
+  have offset : i.val-first+first = i.val := by omega
+  simp only [liftCrossing, ResolutionColumnInterval.liftRow, Crossing.mk.injEq, and_true]
+  exact Fin.ext offset
+
+/-- Recover the two interval words in their own generator coordinates. -/
+theorem unshift_intervals (rest : BraidWord (left+right+1)) :
+    ∃ low : BraidWord left, ∃ high : BraidWord right,
+      low.map (liftCrossing 0 (by omega)) = GeneratorCut.lower left rest ∧
+        high.map (liftCrossing (left+1) (by omega)) = GeneratorCut.upper left rest := by
+  obtain ⟨low,hl⟩ := exists_unlift 0 left (by omega) (GeneratorCut.lower left rest) (by
+    intro c hc
+    have below : c.index.val < left := of_decide_eq_true (List.mem_filter.mp hc).2
+    exact ⟨Nat.zero_le _, by omega⟩)
+  obtain ⟨high,hh⟩ := exists_unlift (left+1) right (by omega) (GeneratorCut.upper left rest) (by
+    intro c hc
+    have low : left < c.index.val := of_decide_eq_true (List.mem_filter.mp hc).2
+    exact ⟨low, by have := c.index.isLt; omega⟩)
+  exact ⟨low,high,hl,hh⟩
+
+/-- Unshift the two generator intervals after singleton grouping, retaining
+the word relation, the knot property, and the coefficient product for the
+same pair of narrower words. -/
+theorem factor_with_markov (front back : BraidWord (left + right + 1)) (s : Sign)
     (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
     ∃ low : BraidWord left, ∃ high : BraidWord right,
       MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
@@ -109,23 +143,7 @@ private theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
   have grouped := GeneratorCut.group_singleton front back ⟨seam left right,s⟩ unique
   have counts := GeneratorCut.componentCount_group_singleton front back ⟨seam left right,s⟩ unique
   dsimp only [seam] at grouped counts
-  obtain ⟨low, hl⟩ := exists_preimage (liftCrossing 0 (by omega : 0+left ≤ left+right+1))
-    (GeneratorCut.lower left (back ++ front)) (by
-      intro c hc
-      have below : c.index.val < left := of_decide_eq_true (List.mem_filter.mp hc).2
-      obtain ⟨i,s'⟩ := c
-      exact ⟨⟨⟨i.val,below⟩,s'⟩, rfl⟩)
-  obtain ⟨high, hh⟩ := exists_preimage (liftCrossing (left+1) (by omega : left+1+right ≤ left+right+1))
-    (GeneratorCut.upper left (back ++ front)) (by
-      intro c hc
-      have above : left < c.index.val := of_decide_eq_true (List.mem_filter.mp hc).2
-      obtain ⟨i,s'⟩ := c
-      have total := i.isLt
-      change left < i.val at above
-      refine ⟨⟨⟨i.val-(left+1), by omega⟩,s'⟩, ?_⟩
-      have offset : i.val - (left+1) + (left+1) = i.val := by omega
-      simp only [liftCrossing, ResolutionColumnInterval.liftRow, Crossing.mk.injEq, and_true]
-      exact Fin.ext offset)
+  obtain ⟨low, high, hl, hh⟩ := unshift_intervals (left := left) (right := right) (back ++ front)
   rw [← hl, ← hh] at grouped counts
   refine ⟨low, high, grouped.1, ?_, fun e => ?_⟩
   · intro knot
@@ -134,6 +152,18 @@ private theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
     rw [crossed_word] at single
     exact counts_one_of_crossed _ _ single
   · exact (congrFun grouped.2 e).trans (jonesCoefficient_product s low high e)
+
+/-- Group a singleton crossing and retain the factor knot and coefficient facts. -/
+theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
+    (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
+    ∃ low : BraidWord left, ∃ high : BraidWord right,
+      MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
+        ⟨left + right + 1, word s low high⟩ ∧
+      (IsKnot ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ →
+        IsKnot ⟨left,low⟩ ∧ IsKnot ⟨right,high⟩) ∧
+      ∀ e, jonesCoefficient ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ e =
+        convolution (referencePolynomial ⟨left,low⟩) (referencePolynomial ⟨right,high⟩) e :=
+  factor_with_markov front back s unique
 
 /-- A generator occurring exactly once factors every Jones coefficient
 of the original word through the two generator intervals. -/
@@ -144,7 +174,7 @@ theorem jonesCoefficient_product_of_singleton (front back : BraidWord (left + ri
         ⟨left + right + 1, word s low high⟩ ∧
       ∀ e, jonesCoefficient ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ e =
         convolution (referencePolynomial ⟨left,low⟩) (referencePolynomial ⟨right,high⟩) e := by
-  obtain ⟨low, high, markov, _, coefficients⟩ := factor front back s unique
+  obtain ⟨low, high, markov, _, coefficients⟩ := factor_with_markov front back s unique
   exact ⟨low, high, markov, coefficients⟩
 
 /-- Factor the coefficients at a singleton generator given by any valid
@@ -178,7 +208,7 @@ theorem jonesCoefficient_product_at_knot (front back : BraidWord n) (c : Crossin
   generalize size : n - (cut+1) = width
   have total : n = cut + width + 1 := by omega
   subst n
-  obtain ⟨low, high, _, both, coefficients⟩ := factor front back s unique
+  obtain ⟨low, high, _, both, coefficients⟩ := factor_with_markov front back s unique
   exact ⟨low, high, (both knot).1, (both knot).2, coefficients⟩
 
 end Jones.SingletonCut
