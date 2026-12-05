@@ -336,4 +336,102 @@ theorem mem_unitSigningsAtTwo (model : Model n (Fin size)) (w : BraidWord n)
   rw [unitSigningsAtTwo_eq_filter]
   exact List.mem_filter.mpr ⟨mem_signings w, pass⟩
 
+/-- The residue at bracket parameter two after removing one closure loop.
+Smoothing paths with another loop contribute zero modulo seventeen. -/
+private def singleLoopStep (model : Model n (Fin size)) (c : Crossing n) (tail : Array Int) :
+    Array Int :=
+  Array.ofFn fun m =>
+    let (loops,target) := model.appendSmoothing m (c.index,true)
+    16 * tail[m.val]! + if loops = 0 then scaledCup c.sign 0 * tail[target.val]! else 0
+
+private def singleLoopVector (model : Model n (Fin size)) (w : BraidWord n) : Array Int :=
+  w.foldr (singleLoopStep model)
+    (Array.ofFn fun m => if model.closes m = 1 then (4 : Int)^n else 0)
+
+private theorem scaledClose_mod_two_loops (n circles : Nat) (positive : 0 < circles) :
+    scaledClose n circles % 289 = (-17 * (if circles = 1 then (4 : Int)^n else 0)) % 289 := by
+  by_cases one : circles = 1
+  · subst circles
+    simp [scaledClose]
+  · have power : (-17 : Int)^circles = (-17 : Int)^(circles-2) * 289 := by
+      calc
+        (-17 : Int)^circles = (-17 : Int)^((circles-2)+2) := by
+          congr 1
+          omega
+        _ = _ := by rw [Lean.Grind.Semiring.pow_add]; rfl
+    simp only [one,ite_false,Int.mul_zero,Int.zero_emod,scaledClose,power]
+    rw [Int.mul_right_comm,Int.mul_emod_left]
+
+private theorem mod_step (loopCount : Nat) (bound : loopCount ≤ 1) (s : Sign)
+    (x y a b : Int) (hx : x % 289 = (-17*a) % 289) (hy : y % 289 = (-17*b) % 289) :
+    (16*x + scaledCup s loopCount*y) % 289 =
+      (-17*(16*a + if loopCount = 0 then scaledCup s 0*b else 0)) % 289 := by
+  calc
+    (16*x + scaledCup s loopCount*y) % 289 =
+        (16*(-17*a) + scaledCup s loopCount*(-17*b)) % 289 := by
+      rw [Int.add_emod,Int.mul_emod 16 x,Int.mul_emod (scaledCup s loopCount) y,hx,hy]
+      rw [← Int.mul_emod,← Int.mul_emod,← Int.add_emod]
+    _ = _ := by
+      have casesLoop : loopCount = 0 ∨ loopCount = 1 := by omega
+      rcases casesLoop with rfl | rfl <;> cases s <;> simp [scaledCup] <;> omega
+
+private theorem traceVector_mod_two_loops (model : Model n (Fin size))
+    (positive : ∀ m, 0 < model.closes m)
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (w : BraidWord n) (m : Fin size) :
+    (traceVector model w)[m.val]! % 289 =
+      (-17 * (singleLoopVector model w)[m.val]!) % 289 := by
+  induction w generalizing m with
+  | nil =>
+    simp only [traceVector,singleLoopVector,List.foldr_nil,lookup_ofFn]
+    exact scaledClose_mod_two_loops n _ (positive m)
+  | cons c w ih =>
+    simp only [traceVector,singleLoopVector,List.foldr_cons,vectorStep,singleLoopStep,lookup_ofFn]
+    exact mod_step _ (loopsBound m c.index) c.sign _ _ _ _ (ih m)
+      (ih (model.appendSmoothing m (c.index,true)).2)
+
+/-- The integer contribution of paths with one final loop and no earlier loops. -/
+def singleLoopEntry (model : Model n (Fin size)) (w : BraidWord n) (m : Fin size) : Int :=
+  (singleLoopVector model w)[m.val]!
+
+def singleLoopWeight (s : Sign) : Int := scaledCup s 0
+
+@[simp] theorem singleLoopEntry_nil (model : Model n (Fin size)) (m : Fin size) :
+    singleLoopEntry model [] m = if model.closes m = 1 then (4 : Int)^n else 0 := by
+  simp only [singleLoopEntry,singleLoopVector,List.foldr_nil,lookup_ofFn]
+
+theorem singleLoopEntry_cons (model : Model n (Fin size)) (c : Crossing n)
+    (w : BraidWord n) (m : Fin size) :
+    singleLoopEntry model (c :: w) m =
+      16 * singleLoopEntry model w m +
+        if (model.appendSmoothing m (c.index,true)).1 = 0 then
+          singleLoopWeight c.sign * singleLoopEntry model w (model.appendSmoothing m (c.index,true)).2
+        else 0 := by
+  simp only [singleLoopEntry,singleLoopVector,List.foldr_cons,singleLoopStep,
+    lookup_ofFn,singleLoopWeight]
+
+/-- Compare the single-loop contribution to the normalization modulo seventeen. -/
+def checkSingleLoop (w : BraidWord n) (value : Int) : Bool :=
+  value % 17 == ((4 : Int)^n * denominator w) % 17
+
+/-- A necessary Jones test at bracket parameter two that only keeps smoothing
+paths with one loop in total. -/
+def unitAtTwoMod17 (model : Model n (Fin size)) (w : BraidWord n) : Bool :=
+  checkSingleLoop w (singleLoopEntry model w model.identity)
+
+theorem unitAtTwoMod17_of_unitAtTwo (model : Model n (Fin size))
+    (positive : ∀ m, 0 < model.closes m)
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (w : BraidWord n) (unit : unitAtTwo model w = true) : unitAtTwoMod17 model w = true := by
+  have equation : (traceVector model w)[model.identity.val]! =
+      -17 * ((4 : Int)^n * denominator w) := by
+    have := beq_iff_eq.mp (show ((traceVector model w)[model.identity.val]! ==
+      -17 * (4 : Int)^n * denominator w) = true from unit)
+    rwa [Int.mul_assoc] at this
+  have congruence := traceVector_mod_two_loops model positive loopsBound w model.identity
+  rw [equation] at congruence
+  apply beq_iff_eq.mpr
+  unfold singleLoopEntry
+  omega
+
 end Jones.BoundaryMatchingTransfer
