@@ -92,6 +92,24 @@ theorem coverageChecked_of_checkedSignings {rows : List SigningEntry}
   exact coverageChecked_of_signings
     (beq_iff_eq.mp (List.all_eq_true.mp eligible _ listed)) (List.all_eq_true.mp cover _ listed)
 
+/-- Test whether the replay list covers every eligible signing for this order. -/
+def allSigningsReplayed (row : SigningEntry) : Bool :=
+  (signingWords row).all (survivorWords row.1).contains
+
+/-- A batch whose eligible signings all have replays needs no matching trace check. -/
+theorem coverageChecked_of_allSigningsReplayed {rows : List SigningEntry}
+    (eligible : rows.all signingsChecked = true)
+    (replayed : rows.all allSigningsReplayed = true) :
+    (rows.map Prod.fst).all coverageChecked = true := by
+  apply coverageChecked_of_checkedSignings eligible
+  apply List.all_eq_true.mpr
+  intro row listed
+  apply List.all_eq_true.mpr
+  intro word member
+  obtain ⟨entry, present, rfl⟩ := List.mem_map.mp member
+  exact List.all_eq_true.mp (List.all_eq_true.mp replayed row listed) entry.1
+    (List.fst_mem_of_mem_zipIdx (List.mem_filter.mp present).1)
+
 def replayWordsChecked (entry : Entry) : Bool :=
   entry.2.2.all fun (code,idx) => modularReplayedAt idx == some (replayWord (code,[]))
 
