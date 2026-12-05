@@ -4,7 +4,7 @@ title: Prove Jones detection for knot words with at most two excess crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 1
 created_by: agent-braids
 owner:
 depends: [jones-cycle-and-stabilization, generator-repetition-obstruction, outer-strand-destabilization, three-strand-automatic-detection]
@@ -39,3 +39,4 @@ The unrestricted Comparator theorem remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: detection for all widths at length <= gaps + 2. Chosen over the duplicate near-minimum-detection (same goal, proposed two minutes later).
