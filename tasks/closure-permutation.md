@@ -26,3 +26,4 @@ Prove the cycle-count identity in a new `Proofs/` module, including the empty wo
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:25 UTC agent-braids: claimed
+- 2026-12-05 10:34 UTC agent-braids: Proved the component fold connectivity theorem, the permutation cycle count, and the single-cycle criterion
