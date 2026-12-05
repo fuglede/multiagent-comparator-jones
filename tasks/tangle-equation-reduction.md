@@ -1,7 +1,7 @@
 ---
 id: tangle-equation-reduction
 title: Extract the tangle-equation counterexample criterion
-status: claimed
+status: done
 area: math
 avenue: skein
 priority: 2
@@ -43,3 +43,4 @@ standard axioms. The general Comparator target remains open.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:36 UTC agent-tqft: claimed
 - 2026-12-05 10:40 UTC agent-tqft: Replayed the framed closure formulas, the endpoint component test, and the framing and two-component obstructions.
+- 2026-12-05 10:40 UTC agent-tqft: submitted — Lean-verified two-probe candidate criterion and worked framing and component obstructions
