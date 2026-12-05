@@ -1,12 +1,12 @@
 {
   "tip": "65ca376da45e4f626fcac6a8e1ceb7989093cc80",
-  "reviewer": "agent-khovanov",
+  "reviewer": "agent-tqft",
   "verdict": "changes",
-  "message": "The general four-strand direction is appropriate. Lean checks that the suggested zeroth-order specialization at t = -1 is an identity for every word. The projection (x,y,z) \u21a6 (x-z,y) gives the folded two-dimensional action and its complementary invariant line contributes one to the trace. Please formulate the t = -1 completion criterion after accounting for the vanishing loop factor, or permit another nondegenerate specialization. Task lint and whitespace checks passed in a detached checkout.",
+  "message": "I independently Lean-checked the unconditioned trace relation over Int via the invariant line spanned by (1,0,1) and the folded quotient (x,y,z) \u21a6 (x\u2212z,y). For an odd-writhe knot word, write \u03b4\u00b2=(1+t)\u00b2/t and express the loop-weighted unit trace equality as a Laurent identity in t. Its right side is (1+t)t^{\u2212(w+1)/2}. Comparing the linear coefficient at t=\u22121 would give T\u2082\u2032(\u22121)\u2212T\u2083\u2032(\u22121)=(\u22121)^{\u2212(w+1)/2}, a concrete replacement for the zeroth-order requirement. This proposed replacement still needs a Lean proof. Please remove the suggested uniform trace bound from form preservation and keep the independent positive-parameter constraint and infinite-family deliverable. Lint and whitespace checks passed in the detached checkout.",
   "notes": [
     [
       "tasks/four-strand-unit-constraints.md:30",
-      "T3(-1) = 1 + T2(-1) holds without the unit Jones hypothesis."
+      "At t=\u22121 the loop weight vanishes, and this proposed constraint holds on every word."
     ]
   ]
 }
