@@ -145,7 +145,9 @@ private theorem fold_sound (edges all : List Edge) (cs : Components)
     exact ih _ (fun _ hm => sub (List.mem_cons_of_mem _ hm))
       (join_sound cs all e (sub List.mem_cons_self) h)
 
-private theorem connected_vertices {es : List Edge} {vs : List Vertex}
+/-- A path that starts in a vertex list containing all edge endpoints
+also ends in that list. -/
+theorem connected_vertices {es : List Edge} {vs : List Vertex}
     (valid : ∀ e ∈ es, e.1 ∈ vs ∧ e.2 ∈ vs) {x y : Vertex}
     (h : Connected es x y) : x ∈ vs ↔ y ∈ vs := by
   induction h with

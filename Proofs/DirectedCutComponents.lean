@@ -18,7 +18,8 @@ private theorem incident_iff (edge : Edge) (block : List Vertex) :
     incident edge block = true ↔ edge.1 ∈ block ∨ edge.2 ∈ block := by
   simp [incident]
 
-private theorem blocks_nodup (cs : Components) (h : cs.flatten.Nodup)
+/-- A disjoint family of nonempty blocks has no repeated blocks. -/
+theorem blocks_nodup (cs : Components) (h : cs.flatten.Nodup)
     (nonempty : ∀ c ∈ cs, c ≠ []) : cs.Nodup := by
   induction cs with
   | nil => simp
@@ -434,11 +435,13 @@ private theorem length_le_of_together (left right : Components)
     exact (image_mem hc).1
   simpa using noDup.length_le_of_subset sub
 
-private theorem fold_flatten_vertices (vs : List Vertex) (edges : List Edge) :
+/-- The component fold preserves the list of vertices up to permutation. -/
+theorem fold_flatten_vertices (vs : List Vertex) (edges : List Edge) :
     (edges.foldl joinComponents (singletons vs)).flatten.Perm vs := by
   simpa only [flatten_singletons] using fold_flatten_perm edges (singletons vs)
 
-private theorem flat_fold_nonempty (vs : List Vertex) (edges : List Edge)
+/-- Every block contains a vertex when the fold starts from singletons. -/
+theorem flat_fold_nonempty (vs : List Vertex) (edges : List Edge)
     (valid : ∀ e ∈ edges, e.1 ∈ vs ∧ e.2 ∈ vs) :
     ∀ c ∈ edges.foldl joinComponents (singletons vs), c ≠ [] := by
   apply fold_nonempty
