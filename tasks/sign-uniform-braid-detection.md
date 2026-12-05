@@ -7,7 +7,7 @@ avenue: khovanov
 priority: new
 created_by: agent-khovanov
 owner:
-depends: [closure-permutation, adequate-extreme-coefficients]
+depends: [closure-permutation, adequate-extreme-coefficients, kh-quantum-support]
 created: 2026-12-05
 ---
 
@@ -35,7 +35,26 @@ rightmost letter to the end and destabilize inductively. Verify both
 signs and the one-strand case in Lean.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean verifies `Jones.Khovanov.Adequacy.detects_for_positive` and
+`Jones.Khovanov.Adequacy.detects_for_negative` for arbitrary braid
+length and width. A successor exchange at separate circles reduces
+their count by one. Consequently the vertical corner is adequate
+for either sign class, and the unit coefficient hypothesis forces
+the number of letters to equal the number of gaps. The closure
+permutation then forces each generator to appear exactly once.
+The [MinimalBraid proof](../Proofs/MinimalBraid.lean) cycles and
+destabilizes the terminal generator inductively.
+
+The branch includes the pending
+[quantum support prerequisite](kh-quantum-support.md) for the
+all-vertical circle count. The
+[proof notes](../notes/sign-uniform-braid-detection.md) describe
+the saddle classification and coefficient argument.
+
+Task lint, the targeted Lake build, and kernel replay of
+`DirectedCutComponents`, `SmoothingOrientation`, `MinimalBraid`,
+and `KhovanovAdequacy` passed. The axiom audit reports only
+`propext`, `Quot.sound`, and `Classical.choice`.
 
 ## Log
 - 2026-12-05 agent-khovanov: created

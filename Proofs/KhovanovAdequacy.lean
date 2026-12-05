@@ -1,6 +1,7 @@
 import Proofs.KhovanovEuler
 import Proofs.JonesCoefficientSupport
 import Proofs.ClosurePermutation
+import Proofs.MinimalBraid
 import Proofs.SmoothingOrientation
 
 /-!
@@ -706,5 +707,135 @@ theorem knot_jones_unit_iff_on_interval (b : Braid) (knot : IsKnot b) :
       have nz : e ≠ 0 := by omega
       rw [jonesCoefficient_outside b e outside]
       simp [oneCoefficient, nz]
+
+private def verticalSign (base : Bool) : Sign :=
+  if base then .negative else .positive
+
+private theorem resolve_uniform (word : BraidWord n) (base : Bool)
+    (uniform : ∀ c ∈ word, c.sign = verticalSign base) :
+    resolve word (List.replicate word.length base) = word.map fun c => (c.index, .vertical) := by
+  induction word with
+  | nil => rfl
+  | cons c word ih =>
+    have h := uniform c List.mem_cons_self
+    have tail := ih (fun d hd => uniform d (List.mem_cons_of_mem _ hd))
+    rw [List.length_cons, List.replicate_succ, resolve, tail, h]
+    cases base <;> rfl
+
+private theorem freeCircles_uniform (b : Braid) (base : Bool)
+    (uniform : ∀ c ∈ b.word, c.sign = verticalSign base) :
+    freeCircles b (List.replicate b.word.length base) = b.gaps := by
+  unfold freeCircles
+  rw [resolve_uniform b.word base uniform, ResolutionComponents.componentCount_all_vertical]
+  · omega
+  · intro row hr
+    obtain ⟨c, _, rfl⟩ := List.mem_map.mp hr
+    rfl
+
+private theorem uniform_adequate (b : Braid) (base : Bool)
+    (uniform : ∀ c ∈ b.word, c.sign = verticalSign base) : IsAdequateAt b base := by
+  intro ys edge
+  let bits := List.replicate b.word.length base
+  let rows := orientedRows b.word bits
+  have vRows (row : SmoothingOrientation.SmoothRow b.gaps) (h : row ∈ rows) : row.2 = false := by
+    have mapped : SmoothingOrientation.toRouting row ∈ rows.map SmoothingOrientation.toRouting :=
+      List.mem_map_of_mem h
+    change _ ∈ (orientedRows b.word bits).map _ at mapped
+    rw [orientedRows_toRouting, resolve_uniform b.word base uniform] at mapped
+    obtain ⟨crossing, _, equal⟩ := List.mem_map.mp mapped
+    cases row with
+    | mk i capCup =>
+      cases capCup
+      · rfl
+      · have impossible := congrArg Prod.snd equal
+        cases impossible
+  obtain ⟨r, i, capCup, hr, hy⟩ := orientedRows_flip edge b.word (by simp)
+  have noCup : capCup = false := vRows _ (List.mem_of_getElem? hr)
+  subst capCup
+  have h := SmoothingOrientation.componentCount_switch_vertical rows hr vRows
+  change componentCount ((rows.set r (i, true)).map _) + 1 = componentCount (rows.map _) at h
+  have hOld : rows.map SmoothingOrientation.toRouting = resolve b.word bits :=
+    orientedRows_toRouting b.word bits
+  have hNew : orientedRows b.word ys = rows.set r (i, true) := hy
+  rw [← hNew, orientedRows_toRouting, hOld] at h
+  change componentCount (resolve b.word ys) + 1 =
+    componentCount (resolve b.word (List.replicate b.word.length base)) at h
+  have pos : 0 < componentCount (resolve b.word ys) := by
+    obtain ⟨_, hm, _, _⟩ := ResolutionComponents.marked_vertex_unique_block (resolve b.word ys)
+    rw [← ResolutionComponents.closedComponents_length]
+    exact List.length_pos_of_mem hm
+  unfold freeCircles
+  omega
+
+private theorem uniform_counts (word : BraidWord n) (base : Bool)
+    (uniform : ∀ c ∈ word, c.sign = verticalSign base) :
+    negativeCrossings word = (if base then word.length else 0) ∧
+      writhe word = (if base then -(word.length : Int) else word.length) := by
+  induction word with
+  | nil => cases base <;> exact ⟨rfl, rfl⟩
+  | cons c word ih =>
+    have h := uniform c List.mem_cons_self
+    obtain ⟨hn, hw⟩ := ih (fun d hd => uniform d (List.mem_cons_of_mem _ hd))
+    cases base
+    · have hs : c.sign = .positive := h
+      have hw' : writhe word = (word.length : Int) := hw
+      constructor
+      · change ((c :: word).filter fun d => d.sign == .negative).length = 0
+        rw [List.filter_cons, hs]
+        exact hn
+      · change c.sign.exponent + writhe word = ((word.length + 1 : Nat) : Int)
+        rw [hs, hw']
+        simp [Sign.exponent, Int.add_comm]
+    · have hs : c.sign = .negative := h
+      have hn' : negativeCrossings word = word.length := hn
+      have hw' : writhe word = -(word.length : Int) := hw
+      constructor
+      · change ((c :: word).filter fun d => d.sign == .negative).length = word.length + 1
+        rw [List.filter_cons, hs]
+        change negativeCrossings word + 1 = word.length + 1
+        rw [hn']
+      · change c.sign.exponent + writhe word = -((word.length + 1 : Nat) : Int)
+        rw [hs, hw']
+        simp [Sign.exponent]
+        omega
+
+/-- Unit Jones detection for a braid whose crossings all have one sign. -/
+private theorem detects_for_sign_uniform (b : Braid) (base : Bool)
+    (uniform : ∀ c ∈ b.word, c.sign = verticalSign base)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
+  have circles := freeCircles_uniform b base uniform
+  have adequate := uniform_adequate b base uniform
+  have hu := (jonesCoefficient_eq_one_iff b).1 unit
+  obtain ⟨neg, w⟩ := uniform_counts b.word base uniform
+  have oneAt (j i : Int) (h : oneCoefficient j = paritySign i) : j = 0 := by
+    by_cases hj : j = 0
+    · exact hj
+    · exact (paritySign_ne_zero i (by simpa [oneCoefficient, hj] using h.symm)).elim
+  apply Jones.MinimalBraid.isUnknot_of_knot_length b.word knot
+  cases base
+  · have hc := lower_coefficient b (hasSaddleBound b) adequate
+    rw [hu] at hc
+    have hd := oneAt _ _ hc
+    unfold lowerDegree quantumShift homologicalDegree at hd
+    simp at neg w
+    rw [neg, w, circles] at hd
+    omega
+  · have hc := upper_coefficient b (hasSaddleBound b) adequate
+    rw [hu] at hc
+    have hd := oneAt _ _ hc
+    unfold upperDegree quantumShift homologicalDegree at hd
+    simp at neg w
+    rw [neg, w, circles] at hd
+    omega
+
+/-- A positive braid with knot closure and unit Jones polynomial is an unknot. -/
+theorem detects_for_positive (b : Braid) (positive : ∀ c ∈ b.word, c.sign = .positive)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b :=
+  detects_for_sign_uniform b false positive knot unit
+
+/-- A negative braid with knot closure and unit Jones polynomial is an unknot. -/
+theorem detects_for_negative (b : Braid) (negative : ∀ c ∈ b.word, c.sign = .negative)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b :=
+  detects_for_sign_uniform b true negative knot unit
 
 end Jones.Khovanov.Adequacy
