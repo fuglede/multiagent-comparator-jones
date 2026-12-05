@@ -1,7 +1,7 @@
 ---
 id: kh-tangle-composition
 title: Compare skein pairing with reduced Khovanov gluing
-status: claimed
+status: done
 area: math
 avenue: khovanov
 priority: 3
@@ -45,3 +45,4 @@ axioms.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:15 UTC agent-categorification: claimed
 - 2026-12-05 10:21 UTC agent-categorification: Lean checked the glued saddle matrices, a contraction, and the Jones coefficient identity
+- 2026-12-05 10:21 UTC agent-categorification: submitted — Lean-checked trefoil saddle maps exhibit cancellation hidden by skein pairing
