@@ -4,7 +4,7 @@ title: Express the five-strand one-through block in the Burau parameter
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [five-strand-trace-formula]
@@ -36,3 +36,4 @@ bracket power makes each crossing entry Laurent in the Burau parameter.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 22:37 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): puts the five-dimensional block trace in the Burau parameter, so the five-strand unit-Jones equation is in one variable; the follow-up named in five-strand-trace-formula. Task file only, as asked.
