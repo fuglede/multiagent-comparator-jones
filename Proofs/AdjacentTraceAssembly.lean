@@ -244,4 +244,39 @@ theorem assembly_cover (counts : Nat → Nat) (allowed : Nat → List (List Bool
           · have lt : i < k+1 := by omega
             rw [← low_filter (k+1) v i lt,restricted,tracesU i positive lt,low_filter (k+1) w i lt]
 
+/-- Assembly never introduces a gap outside the requested width. -/
+theorem assembleWords_bounded (counts : Nat → Nat) (allowed : Nat → List (List Bool))
+    (n : Nat) {w : List Nat} (member : w ∈ assembleWords counts allowed n) :
+    ∀ i ∈ w, i < n := by
+  induction n generalizing w with
+  | zero =>
+    have empty : w = [] := List.mem_singleton.mp member
+    simp [empty]
+  | succ n ih =>
+    cases n with
+    | zero =>
+      obtain rfl := List.mem_singleton.mp member
+      intro i hi
+      exact (List.eq_of_mem_replicate hi) ▸ Nat.zero_lt_succ 0
+    | succ k =>
+      obtain ⟨prior,listed,extension⟩ := List.mem_flatMap.mp member
+      obtain ⟨trace,_,rfl⟩ := List.mem_map.mp extension
+      exact extend_bounded k prior trace (ih listed)
+
+/-- Extending at gap `k+1` preserves each lower adjacent projection. -/
+theorem adjacentTrace_extend_below (k j : Nat) (lower : j ≤ k) (w : List Nat) (bits : List Bool) :
+    unsignedAdjacentTrace j (extendTrace k w bits) = unsignedAdjacentTrace j w := by
+  have discarded (length : Nat) : unsignedAdjacentTrace j (List.replicate length (k+1)) = [] := by
+    induction length with
+    | zero => rfl
+    | succ length ih =>
+      simp [List.replicate_succ,trace_cons,ih,show k+1 ≠ j by omega,show k+1+1 ≠ j by omega]
+  induction w generalizing bits with
+  | nil => exact discarded _
+  | cons i w ih =>
+    unfold extendTrace
+    split
+    · simp only [trace_append,discarded,List.nil_append,trace_cons,ih]
+    · simp only [trace_cons,ih]
+
 end Jones.OverlapPartition

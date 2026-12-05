@@ -65,4 +65,113 @@ theorem reduce_thirteen_to_unsigned_orders
       member_unsignedOrders a.word extra size counts normal aKnot symmetry reversal joined,
       least,aKnot,aUnit,ends,equiv⟩
 
+private def profileTraces (p : List Nat) (k : Nat) : List (List Bool) :=
+  TwelveCrossing.unseparatedTraceOrders (countAt p (k-1)) (countAt p k)
+
+/-- Assemble just the leading gaps before splitting their words into batches. -/
+def profileSeeds (p : List Nat) (start : Nat) : List (List Nat) :=
+  assembleWords (countAt p) (profileTraces p) start
+
+private def extendSeeds (allowed : Nat → List (List Bool)) (start : Nat)
+    (seeds : List (List Nat)) : Nat → List (List Nat)
+  | 0 => seeds
+  | steps+1 => (extendSeeds allowed start seeds steps).flatMap fun w =>
+      (allowed (start+steps)).map (extendTrace (start+steps-1) w)
+
+private theorem extendSeeds_from_assembly (counts : Nat → Nat) (allowed : Nat → List (List Bool))
+    (start steps : Nat) (positive : 0 < start) :
+    extendSeeds allowed start (assembleWords counts allowed start) steps =
+      assembleWords counts allowed (start+steps) := by
+  induction steps with
+  | zero => rfl
+  | succ steps ih =>
+    rw [extendSeeds, ih, show start+(steps+1) = (start+steps-1)+2 by omega, assembleWords]
+    rw [show (start+steps-1)+1 = start+steps by omega]
+
+private theorem extendSeeds_append (allowed : Nat → List (List Bool)) (start : Nat)
+    (left right : List (List Nat)) (steps : Nat) :
+    extendSeeds allowed start (left ++ right) steps =
+      extendSeeds allowed start left steps ++ extendSeeds allowed start right steps := by
+  induction steps with
+  | zero => rfl
+  | succ steps ih => simp only [extendSeeds,ih,List.flatMap_append]
+
+/-- Complete a batch of seed words and apply the closure and symmetry checks. -/
+def ordersFromSeeds (n start : Nat) (p : List Nat) (seeds : List (List Nat)) : List (List Nat) :=
+  (extendSeeds (profileTraces p) start seeds (n-start)).filter fun r =>
+    ClosurePermutation.cycleCount (decodeIndices n r) == 1 &&
+      symmetryMinimumByPrefix n r && reversalMinimumByPrefix n r
+
+@[simp] theorem ordersFromSeeds_nil (n start : Nat) (p : List Nat) :
+    ordersFromSeeds n start p [] = [] := by
+  have empty (steps : Nat) : extendSeeds (profileTraces p) start [] steps = [] := by
+    induction steps with
+    | zero => rfl
+    | succ steps ih => simp only [extendSeeds,ih,List.flatMap_nil]
+  simp [ordersFromSeeds,empty]
+
+theorem ordersFromSeeds_append (n start : Nat) (p : List Nat) (left right : List (List Nat)) :
+    ordersFromSeeds n start p (left ++ right) =
+      ordersFromSeeds n start p left ++ ordersFromSeeds n start p right := by
+  simp only [ordersFromSeeds,extendSeeds_append,List.filter_append]
+
+theorem ordersFor_eq_ordersFromSeeds (n start : Nat) (p : List Nat)
+    (positive : 0 < start) (within : start ≤ n) :
+    ordersFor n p = ordersFromSeeds n start p (profileSeeds p start) := by
+  unfold ordersFromSeeds profileSeeds
+  rw [extendSeeds_from_assembly _ _ _ _ positive, Nat.add_sub_of_le within]
+  unfold ordersFor
+  apply List.filter_congr
+  intro r member
+  have bounded := assembleWords_bounded (countAt p) (profileTraces p) n member
+  rw [symmetryMinimumByPrefix_eq n r bounded,reversalMinimumByPrefix_eq n r bounded]
+
+private def hasMaximalFirstRun (seed : List Nat) : Bool :=
+  initialZeroRunIsMaximal (unsignedAdjacentTrace 1 seed)
+
+/-- Choose seed words whose first adjacent projection has a maximal
+leading run of the leftmost generator. -/
+def maximalRunSeeds (p : List Nat) (start : Nat) : List (List Nat) :=
+  (profileSeeds p start).filter hasMaximalFirstRun
+
+private theorem firstTrace_of_extendedSingleton (allowed : Nat → List (List Bool))
+    (start : Nat) (width : 2 ≤ start) (seed : List Nat) (steps : Nat)
+    {w : List Nat} (listed : w ∈ extendSeeds allowed start [seed] steps) :
+    unsignedAdjacentTrace 1 w = unsignedAdjacentTrace 1 seed := by
+  induction steps generalizing w with
+  | zero => obtain rfl := List.mem_singleton.mp listed; rfl
+  | succ steps ih =>
+    obtain ⟨stem,member,ways⟩ := List.mem_flatMap.mp listed
+    obtain ⟨trace,_,rfl⟩ := List.mem_map.mp ways
+    rw [adjacentTrace_extend_below _ 1 (by omega), ih member]
+
+private theorem noOrders_of_shortRun (n start : Nat) (p : List Nat) (width : 2 ≤ start)
+    (within : start ≤ n) (seed : List Nat) (short : hasMaximalFirstRun seed = false) :
+    ordersFromSeeds n start p [seed] = [] := by
+  apply List.eq_nil_iff_forall_not_mem.mpr
+  intro q hq
+  obtain ⟨listed,accepted⟩ := List.mem_filter.mp hq
+  simp only [Bool.and_eq_true] at accepted
+  have longest := firstTraceHasMaximalRun_of_symmetryMinimumByPrefix n (by omega) q accepted.1.2
+  rw [firstTrace_of_extendedSingleton (profileTraces p) start width seed _ listed] at longest
+  exact Bool.noConfusion (short.symm.trans longest)
+
+private theorem ordersFromSeeds_filter_maximalRun (n start : Nat) (p : List Nat)
+    (width : 2 ≤ start) (within : start ≤ n) (seeds : List (List Nat)) :
+    ordersFromSeeds n start p seeds = ordersFromSeeds n start p (seeds.filter hasMaximalFirstRun) := by
+  induction seeds with
+  | nil => rfl
+  | cons seed rest ih =>
+    rw [show seed :: rest = [seed] ++ rest from rfl,ordersFromSeeds_append,ih]
+    cases accepted : hasMaximalFirstRun seed
+    · simp [noOrders_of_shortRun n start p width within seed accepted,accepted]
+    · rw [List.filter_append,List.filter_cons,List.filter_nil,accepted]
+      simp only [ite_true,ordersFromSeeds_append]
+
+theorem ordersFor_eq_maximalRunSeeds (n start : Nat) (p : List Nat)
+    (width : 2 ≤ start) (within : start ≤ n) :
+    ordersFor n p = ordersFromSeeds n start p (maximalRunSeeds p start) := by
+  rw [ordersFor_eq_ordersFromSeeds n start p (by omega) within]
+  exact ordersFromSeeds_filter_maximalRun n start p width within (profileSeeds p start)
+
 end Jones.ThirteenCrossing

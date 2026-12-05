@@ -287,8 +287,9 @@ private theorem takeWhile_map_not_length (trace : List Bool) :
   | nil => rfl
   | cons bit trace ih => cases bit <;> simp [ih]
 
-private theorem rotatedTracePrefix_le {base r : List Nat} {trace : List Bool}
-    (traceEq : unsignedAdjacentTrace 1 r = trace) (cycle : cycleOrderFour base r = true)
+private theorem rotatedTracePrefix_le_of_rotationBounds {base r : List Nat} {trace : List Bool}
+    (traceEq : unsignedAdjacentTrace 1 r = trace)
+    (bounds : ∀ k ∈ List.range r.length, firstPairPrefix (r.drop k ++ r.take k) ≤ zeroPrefix base)
     {cut : Nat} (member : cut ∈ List.range trace.length) :
     ((trace.drop cut ++ trace.take cut).takeWhile (! ·)).length ≤ zeroPrefix base := by
   have cutBound : cut < trace.length := List.mem_range.mp member
@@ -306,17 +307,22 @@ private theorem rotatedTracePrefix_le {base r : List Nat} {trace : List Bool}
     omega
   have rotated : r.drop stem.length ++ r.take stem.length = suffix ++ stem := by
     simp [splitWord]
-  have comparison := List.all_eq_true.mp cycle stem.length cutMember
-  change compareFour base (r.drop stem.length ++ r.take stem.length) = true at comparison
-  rw [rotated] at comparison
-  have fit : firstPairPrefix (suffix ++ stem) ≤ zeroPrefix base := by
-    by_cases tooLong : zeroPrefix base < firstPairPrefix (suffix ++ stem)
-    · simp [compareFour, tooLong] at comparison
-    · exact Nat.le_of_not_gt tooLong
+  have fit : firstPairPrefix (suffix ++ stem) ≤ zeroPrefix base := rotated ▸ bounds stem.length cutMember
   have rotatedTrace : unsignedAdjacentTrace 1 (suffix ++ stem) = trace.drop cut ++ trace.take cut := by
     change (suffix ++ stem).filterMap project = _
     rw [List.filterMap_append, suffixTrace, stemTrace]
   rwa [prefix_eq_trace, rotatedTrace] at fit
+
+private theorem rotatedTracePrefix_le {base r : List Nat} {trace : List Bool}
+    (traceEq : unsignedAdjacentTrace 1 r = trace) (cycle : cycleOrderFour base r = true)
+    {cut : Nat} (member : cut ∈ List.range trace.length) :
+    ((trace.drop cut ++ trace.take cut).takeWhile (! ·)).length ≤ zeroPrefix base := by
+  apply rotatedTracePrefix_le_of_rotationBounds traceEq ?_ member
+  intro k hk
+  have comparison := List.all_eq_true.mp cycle k hk
+  apply Nat.le_of_not_gt
+  intro tooLong
+  simp [compareFour,tooLong] at comparison
 
 /-- No reflected rotation can put a longer run of generator zero first. -/
 def reflectedRunsFit (first last : List Bool) : Bool :=
@@ -373,5 +379,130 @@ theorem initialZeroRunIsMaximal_of_symmetryMinimumFour (w : List Nat)
   apply List.all_eq_true.mpr
   intro cut member
   exact decide_eq_true (Nat.le_trans (rotatedTracePrefix_le rfl cycle member) leading)
+
+private theorem prefix_normal_by_width (k : Nat) (w : List Nat) :
+    zeroPrefix (normalOrder (k+2) w) = firstPairPrefix w := by
+  induction k with
+  | zero =>
+    rw [normalOrder_add_gap]
+    change zeroPrefix (extendTrace 0 (List.replicate (w.count 0) 0) (unsignedAdjacentTrace 1 w)) = _
+    rw [← trace_count_false w,prefix_extend_zero,prefix_eq_trace]
+  | succ k ih =>
+    rw [normalOrder_add_gap,prefix_extend_high (k+1) (by omega),← ih]
+
+private theorem normal_length_bounded (n : Nat) (w : List Nat) (within : ∀ a ∈ w, a < n) :
+    (normalOrder n w).length = w.length := by
+  let positive : BraidWord n := (decodeIndices n w).map fun i => ⟨i,.positive⟩
+  have unsignedEq : unsigned positive = w := by
+    simpa only [positive,unsigned,List.map_map,Function.comp_def] using val_decodeIndices n w within
+  obtain ⟨v,indices,perm,_⟩ := normalOrder_lift positive
+  have sameLength : (unsigned v).length = (unsigned positive).length := by
+    simpa only [unsigned,List.length_map] using perm.length_eq
+  simpa only [indices,unsignedEq] using sameLength
+
+private def compareByPrefix (n : Nat) (base target : List Nat) : Bool :=
+  if zeroPrefix base < firstPairPrefix target then false
+  else if firstPairPrefix target < zeroPrefix base then true
+  else decide (orderCode n base ≤ orderCode n (normalOrder n target))
+
+private theorem compareByPrefix_eq (n : Nat) (width : 2 ≤ n) (base target : List Nat)
+    (length : base.length = target.length) (baseWithin : ∀ i ∈ base, i < n)
+    (targetWithin : ∀ i ∈ target, i < n) :
+    compareByPrefix n base target = decide (orderCode n base ≤ orderCode n (normalOrder n target)) := by
+  have size := normal_length_bounded n target targetWithin
+  have normWithin := (normalOrder_realizes n target targetWithin).1
+  have leading : zeroPrefix (normalOrder n target) = firstPairPrefix target := by
+    rw [show n = (n-2)+2 by omega, prefix_normal_by_width]
+  unfold compareByPrefix
+  split
+  next greater =>
+    have inequality : orderCode n (normalOrder n target) < orderCode n base :=
+      code_lt_of_prefix n _ _ (size.trans length.symm) normWithin (by rwa [leading])
+    exact (decide_eq_false (Nat.not_le_of_lt inequality)).symm
+  next _ =>
+    split
+    next less =>
+      have inequality : orderCode n base < orderCode n (normalOrder n target) :=
+        code_lt_of_prefix n _ _ (length.trans size.symm) baseWithin (by rwa [leading])
+      exact (decide_eq_true (Nat.le_of_lt inequality)).symm
+    next _ => rfl
+
+private def cycleOrderByPrefix (n : Nat) (base other : List Nat) : Bool :=
+  (List.range other.length).all fun k => compareByPrefix n base (other.drop k ++ other.take k)
+
+private theorem cycleOrderByPrefix_eq (n : Nat) (width : 2 ≤ n) (base other : List Nat)
+    (length : base.length = other.length) (baseWithin : ∀ i ∈ base, i < n)
+    (otherWithin : ∀ i ∈ other, i < n) :
+    cycleOrderByPrefix n base other = (List.range other.length).all (fun k =>
+      decide (orderCode n base ≤ orderCode n (normalOrder n (other.drop k ++ other.take k)))) := by
+  unfold cycleOrderByPrefix
+  apply congrArg (List.all (List.range other.length))
+  funext k
+  refine compareByPrefix_eq n width _ _ ?_ baseWithin ?_
+  · simp only [List.length_append,List.length_drop,List.length_take]
+    omega
+  · intro i member
+    rcases List.mem_append.mp member with drop | take
+    · exact otherWithin i (List.mem_of_mem_drop drop)
+    · exact otherWithin i (List.mem_of_mem_take take)
+
+/-- Compare normalized rotations at any width, using the initial zero run
+to decide when normalizing a rotation is unnecessary. -/
+def symmetryMinimumByPrefix (n : Nat) (w : List Nat) : Bool :=
+  if 2 ≤ n then cycleOrderByPrefix n w w && cycleOrderByPrefix n w (w.map fun i => n - (i+1))
+  else symmetryMinimum n w
+
+theorem symmetryMinimumByPrefix_eq (n : Nat) (w : List Nat) (bounded : ∀ i ∈ w, i < n) :
+    symmetryMinimumByPrefix n w = symmetryMinimum n w := by
+  unfold symmetryMinimumByPrefix
+  split
+  next width =>
+    have reflected : ∀ i ∈ w.map (fun j => n - (j+1)), i < n := by
+      intro i member
+      obtain ⟨j,_,rfl⟩ := List.mem_map.mp member
+      omega
+    rw [cycleOrderByPrefix_eq n width w w rfl bounded bounded,
+      cycleOrderByPrefix_eq n width w _ (by simp) bounded reflected]
+    rfl
+  next _ => rfl
+
+/-- The same leading-run comparison for reversed rotations. -/
+def reversalMinimumByPrefix (n : Nat) (w : List Nat) : Bool :=
+  if 2 ≤ n then cycleOrderByPrefix n w w.reverse &&
+    cycleOrderByPrefix n w (w.reverse.map fun i => n - (i+1))
+  else reversalMinimum n w
+
+theorem reversalMinimumByPrefix_eq (n : Nat) (w : List Nat) (bounded : ∀ i ∈ w, i < n) :
+    reversalMinimumByPrefix n w = reversalMinimum n w := by
+  unfold reversalMinimumByPrefix
+  split
+  next width =>
+    have reversed : ∀ i ∈ w.reverse, i < n := fun i member => bounded i (List.mem_reverse.mp member)
+    have reflected : ∀ i ∈ w.reverse.map (fun j => n - (j+1)), i < n := by
+      intro i member
+      obtain ⟨j,_,rfl⟩ := List.mem_map.mp member
+      omega
+    rw [cycleOrderByPrefix_eq n width w w.reverse (by simp) bounded reversed,
+      cycleOrderByPrefix_eq n width w _ (by simp) bounded reflected]
+    rfl
+  next _ => rfl
+
+theorem firstTraceHasMaximalRun_of_symmetryMinimumByPrefix (n : Nat) (width : 2 ≤ n)
+    (w : List Nat) (accepted : symmetryMinimumByPrefix n w = true) :
+    initialZeroRunIsMaximal (unsignedAdjacentTrace 1 w) = true := by
+  have cycles : cycleOrderByPrefix n w w = true := by
+    simp only [symmetryMinimumByPrefix,ite_eq_left width,Bool.and_eq_true] at accepted
+    exact accepted.1
+  have fits (k : Nat) (member : k ∈ List.range w.length) :
+      firstPairPrefix (w.drop k ++ w.take k) ≤ zeroPrefix w := by
+    have comparison := List.all_eq_true.mp cycles k member
+    apply Nat.le_of_not_gt
+    intro tooLong
+    simp [compareByPrefix,tooLong] at comparison
+  have leading : zeroPrefix w ≤ ((unsignedAdjacentTrace 1 w).takeWhile (! ·)).length :=
+    (prefix_eq_trace w) ▸ zeroPrefix_le_firstPairPrefix w
+  apply List.all_eq_true.mpr
+  intro k member
+  exact decide_eq_true (Nat.le_trans (rotatedTracePrefix_le_of_rotationBounds rfl fits member) leading)
 
 end Jones.AdjacentProjection
