@@ -1,6 +1,6 @@
 # Twelve-crossing Jones detection
 
-Lean proves that unit Jones implies the unknot for closures of braid words of length at most twelve, at any width. The assembled theorem passed kernel replay with `propext`, `Classical.choice`, and `Quot.sound`. [Detection theorem](../Proofs/TwelveCrossingDetection.lean)
+Lean proves that a knot closure with unit Jones polynomial is an unknot if it has a braid word of length at most twelve, at any width. The assembled theorem passed kernel replay with `propext`, `Classical.choice`, and `Quot.sound`. [Detection theorem](../Proofs/TwelveCrossingDetection.lean)
 
 ## Width and separated cases
 
