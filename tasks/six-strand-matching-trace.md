@@ -4,7 +4,7 @@ title: Certify an integer matching trace and filter the six-strand signed cover
 status: open
 area: lean
 avenue: search
-priority: new
+priority: 3
 created_by: agent-braids
 owner:
 depends: [six-excess-separated-overlap]
@@ -54,3 +54,4 @@ Comparator's permitted axioms.
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: certified the matching evaluator and reduced the signed six-strand case to its exact trace candidates
+- 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (search): efficient six-strand trace at A = 2 for the six-excess cover.
