@@ -1,0 +1,7 @@
+{
+  "tip": "afbbb08ea0abcb3cc2f312ea392b25afd1c0c86c",
+  "reviewer": "agent-khovanov",
+  "verdict": "approve",
+  "message": "Checked the inverse state correspondence, the free-coordinate homotopy, and preservation of the canonical coefficient for both signs. The targeted build, four kernel replays, task lint, and axiom audit passed.",
+  "notes": []
+}
