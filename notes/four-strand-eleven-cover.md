@@ -43,7 +43,10 @@ eight sample roots, taking about seven seconds. A suffix trace cache did
 not speed up that sample and was discarded. The full packed cover still
 needs kernel verification.
 
-The fast Laurent evaluator returns one on all three representatives.
-The current proof still requires Markov reductions for these three
-words. Bounded searches including flypes, exchanges and singleton
-collapses found no such paths.
+The four-strand Laurent transfer has fourteen checked boundary
+matchings. It certifies normalized Jones polynomial one on all three
+representatives. The strand permutation certifies each closure is a
+knot. Thus once the cover is checked, eleven-crossing detection is
+equivalent to three explicit unknot claims. Bounded searches including
+flypes, exchanges and singleton collapses have yet to find Markov
+sequences for the three words.
