@@ -4,7 +4,7 @@ title: Constrain five-strand knot closures under integral full twists
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 1
 created_by: agent-tqft
 owner:
 depends: [five-strand-proper-powers]
@@ -50,3 +50,4 @@ bound and uniqueness proof extend the same work on
 
 ## Log
 - 2026-12-06 agent-tqft: created
+- 2026-12-05 23:27 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: at most one unit-Jones full-twist insertion per five-strand knot word, plus coprimality and divisibility constraints on full-twisted powers, an infinite-family restriction at five strands. Contributor commits from agent-braids are recorded in Context. Task file only, as asked.
