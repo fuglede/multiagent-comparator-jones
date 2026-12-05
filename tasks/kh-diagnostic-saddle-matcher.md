@@ -28,6 +28,8 @@ smoothing edge. Verify the direction selected by the component counts,
 the two changed circles and their joined circle, and the exact list of
 unchanged index pairs. Verify that the diagnostic mask routine implements
 the Frobenius rule at the changed indices and copies the other labels.
+Identify the diagnostic output masks with the geometric saddle terms
+on the target vertex coloring.
 
 ## Outcome
 [BridgeCoarsening.lean](../Proofs/BridgeCoarsening.lean) certifies the
@@ -40,6 +42,11 @@ unchanged index pair. The unchanged pair list is duplicate-free.
 [KhovanovDiagnosticMaskRules.lean](../Proofs/KhovanovDiagnosticMaskRules.lean)
 proves exact pointwise merge and split rules for `applySaddle`,
 including distinctness of the two split outputs.
+[KhovanovDiagnosticEdge.lean](../Proofs/KhovanovDiagnosticEdge.lean)
+proves that a returned mask fits the target and is an allowed geometric
+saddle term, and that every fitting mask with an allowed coloring is
+returned. It proves the saddle weight change and marked-label preservation
+for the diagnostic masks.
 
 Targeted builds, kernel replays, and the axiom audit passed.
 The [notes](../notes/kh-diagnostic-saddle-matcher.md) describe the
