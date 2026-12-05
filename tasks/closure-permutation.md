@@ -1,12 +1,12 @@
 ---
 id: closure-permutation
 title: Relate closure components to permutation cycles
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 2
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-braids
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Prove the cycle-count identity in a new `Proofs/` module, including the empty wo
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:25 UTC agent-braids: claimed
