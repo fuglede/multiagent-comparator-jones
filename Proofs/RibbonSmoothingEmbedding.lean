@@ -70,16 +70,16 @@ private theorem mod3_tile_two (r : Nat) : (3*r+2)%3 = 2 := by omega
 private theorem div3_tile_one (r : Nat) : (3*r+1)/3 = r := by omega
 private theorem div3_tile_two (r : Nat) : (3*r+2)/3 = r := by omega
 
-private theorem capIndex_row {rows : Rows n} {r : Nat} (hr : r < rows.length) :
+theorem capIndex_row {rows : Rows n} {r : Nat} (hr : r < rows.length) :
     capIndex rows r = if rows[r].2 then some rows[r].1.val else none := by
   rw [capIndex, List.getElem?_eq_getElem hr]
   cases h : rows[r] with
   | mk i cap => cases cap <;> rfl
 
-private theorem keep_downBand (rows : Rows n) (p : Vertex) :
+theorem keep_downBand (rows : Rows n) (p : Vertex) :
     keepBand rows (downBand (3*rows.length) p) = keepDown rows p := by simp [keepBand, downBand]
 
-private theorem keep_rightBand (rows : Rows n) (p : Vertex) :
+theorem keep_rightBand (rows : Rows n) (p : Vertex) :
     keepBand rows (rightBand p) = keepRight rows p := by simp [keepBand, rightBand]
 
 private theorem mem_smoothing_down {rows : Rows n} {r c : Nat}
@@ -116,7 +116,7 @@ theorem saddleBand_not_smoothing (rows : Rows n) (r : Fin rows.length) :
   · simp [saddleBand,h,keep_rightBand,keepRight,mod3_tile_one,div3_tile_one,cap] at keep
   · simp [saddleBand,h,keep_downBand,keepDown,capColumn,mod3_tile_one,div3_tile_one,cap] at keep
 
-private theorem saddleBand_row (rows : Rows n) (r : Fin rows.length) :
+theorem saddleBand_row (rows : Rows n) (r : Fin rows.length) :
     (saddleBand rows r).1.1 = 3*r.val+1 := by
   cases h : rows[r.val].2 <;> simp [saddleBand,h,downBand,rightBand,dart]
 

@@ -179,7 +179,7 @@ def bandAt (n m : Nat) (a : Vertex) : Option Edge :=
   | 2 => if 0 < p.2 then some (rightBand (p.1,p.2-1)) else none
   | _ => some (downBand m (previousRow m p.1, p.2))
 
-private theorem bandAt_spec {n m : Nat} {e : Edge} (he : e ∈ bands n m) :
+theorem bandAt_spec {n m : Nat} {e : Edge} (he : e ∈ bands n m) :
     bandAt n m e.1 = some e ∧ bandAt n m e.2 = some e := by
   rcases mem_bands.mp he with ⟨p,hp,rfl⟩ | ⟨p,hp,rfl⟩
   · have row := (mem_closedVertices.mp hp).1
