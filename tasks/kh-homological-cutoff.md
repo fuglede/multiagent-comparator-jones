@@ -40,7 +40,27 @@ combined level-zero, knot, and unit-Jones check gives
 proof and small examples and audit the axiom dependencies.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+[BarNatanHomologicalCutoff.lean](../Proofs/BarNatanHomologicalCutoff.lean)
+proves that the signed homological prefix counts incoming pairs and
+bounds the upper-quantum ranks. Its finite scan detects any violating
+integer cutoff on a knot. A greedy converse shows that passing the
+scan is equivalent to feasibility of an abstract degree pairing with
+the proposed survivor. For a knot, two quantum bounds compute the
+same survivor list as the full scan. A singleton list determines the
+canonical filtration level.
+
+At proposed level zero, a failing scan proves nontriviality. The exact
+knot and unit-Jones checks combine with this test to certify a witness
+of `Challenge.HasCounterexample` whenever the checker accepts.
+[The verification script](../scripts/kh-homological-cutoff.lean) checks
+the named statement and the unknot, trefoil, and synthetic cases.
+
+Targeted Lean compilation, kernel replay, the verification script,
+the permitted-axiom audit, task lint, and whitespace checks passed.
+The Lake dependency rebuild reached its time cap, so the targeted
+compilation and replay used previously built main-branch dependencies.
+The [notes](../notes/kh-homological-cutoff.md) describe the checks.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
