@@ -1,6 +1,7 @@
 import Proofs.KhovanovEuler
 import Proofs.JonesCoefficientSupport
 import Proofs.ClosurePermutation
+import Proofs.KhovanovConcreteCube
 import Proofs.MinimalBraid
 import Proofs.SmoothingOrientation
 
@@ -161,6 +162,22 @@ private theorem sum_choices_eq_corner (n : Nat) (base : Bool) (f : List Bool →
 def freeCircles (b : Braid) (bits : List Bool) : Nat :=
   componentCount (resolve b.word bits) - 1
 
+private theorem resolve_ofFn (word : BraidWord n) (bits : Fin word.length → Bool) :
+    resolve word (List.ofFn bits) = ConcreteCube.rows word bits := by
+  induction word with
+  | nil => rfl
+  | cons c word ih =>
+    have tail := ih (fun i => bits i.succ)
+    simp only [List.ofFn_succ, resolve, ConcreteCube.rows, ConcreteCube.orientedRows, List.map_cons]
+    change _ :: resolve word (List.ofFn fun i => bits i.succ) = _ :: ConcreteCube.rows word _
+    rw [tail]
+    cases hs : c.sign <;> cases hb : bits 0 <;>
+      simp [ConcreteCube.atCrossing, SmoothingOrientation.toRouting, hs, hb]
+
+theorem freeCircles_ofFn (b : Braid) (bits : Fin b.word.length → Bool) :
+    freeCircles b (List.ofFn bits) = componentCount (ConcreteCube.rows b.word bits) - 1 := by
+  rw [freeCircles, resolve_ofFn]
+
 def HasSaddleBound (b : Braid) : Prop := SaddleBound b.word.length (freeCircles b)
 
 private def orientedRows :
@@ -261,7 +278,40 @@ theorem hasSaddleBound (b : Braid) : HasSaddleBound b := by
 def IsAdequateAt (b : Braid) (base : Bool) : Prop :=
   AdequateAt b.word.length (freeCircles b) base
 
-private theorem labelCoefficient_outside (m : Nat) (d : Int)
+private theorem ofFn_const_eq_replicate (len : Nat) (base : Bool) :
+    List.ofFn (fun _ : Fin len => base) = List.replicate len base := by
+  induction len with
+  | zero => rfl
+  | succ len ih => simp [List.ofFn_succ, List.replicate_succ, ih]
+
+theorem freeCircles_const_code (b : Braid) (base : Bool) :
+    freeCircles b (List.replicate b.word.length base) =
+      componentCount (ConcreteCube.rows b.word (fun _ => base)) - 1 := by
+  rw [← ofFn_const_eq_replicate, freeCircles_ofFn]
+
+private theorem flip_const_ofFn (base : Bool) {len : Nat} (i : Fin len) :
+    FlipFrom base (List.replicate len base) (List.ofFn fun j : Fin len => if j = i then !base else base) := by
+  induction len with
+  | zero => exact Fin.elim0 i
+  | succ len ih =>
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simpa [List.ofFn_succ, List.replicate_succ, Fin.succ_ne_zero, ofFn_const_eq_replicate] using
+        (FlipFrom.here (base := base) (List.replicate len base))
+    · have distinct : (0 : Fin (len+1)) ≠ j.succ := (Fin.succ_ne_zero j).symm
+      simpa [List.ofFn_succ, List.replicate_succ, distinct] using FlipFrom.there base (ih j)
+
+/-- Adequacy gives a component drop for every one-bit change from
+the corresponding constant concrete cube code. -/
+theorem concrete_corner_switch_lt (b : Braid) (base : Bool) (adequate : IsAdequateAt b base)
+    (i : Fin b.word.length) :
+    componentCount (ConcreteCube.rows b.word (fun j => if j = i then !base else base)) <
+      componentCount (ConcreteCube.rows b.word (fun _ => base)) := by
+  have lt := adequate _ (flip_const_ofFn base i)
+  have constant := (ofFn_const_eq_replicate b.word.length base).symm
+  rw [constant, freeCircles_ofFn, freeCircles_ofFn] at lt
+  omega
+
+theorem labelCoefficient_outside (m : Nat) (d : Int)
     (h : d < -(m : Int) ∨ (m : Int) < d) : labelCoefficient m d = 0 := by
   induction m generalizing d with
   | zero =>
@@ -271,7 +321,7 @@ private theorem labelCoefficient_outside (m : Nat) (d : Int)
     rw [labelCoefficient, ih (d - 1) (by omega), ih (d + 1) (by omega)]
     rfl
 
-private theorem labelCoefficient_endpoints (m : Nat) :
+theorem labelCoefficient_endpoints (m : Nat) :
     labelCoefficient m (-(m : Int)) = 1 ∧ labelCoefficient m (m : Int) = 1 := by
   induction m with
   | zero => decide

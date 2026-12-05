@@ -18,7 +18,8 @@ def cornerRows (word : BraidWord n) (base : Bool) : ResolvedRows n :=
 @[simp] theorem cornerRows_length (word : BraidWord n) (base : Bool) :
     (cornerRows word base).length = word.length := by simp [cornerRows, rows, orientedRows]
 
-private def circleRepresentative (rs : ResolvedRows n) (x : Vertex) : Vertex :=
+/-- Choose the head of the circle containing a closure vertex. -/
+def circleRepresentative (rs : ResolvedRows n) (x : Vertex) : Vertex :=
   (((closedComponents rs).find? fun c => c.contains x).getD [x]).headD mark
 
 private theorem circleRepresentative_of_mem (rs : ResolvedRows n) {x : Vertex} {c : List Vertex}
@@ -43,6 +44,35 @@ def cornerEdge (word : BraidWord n) (base : Bool) (i : Fin word.length) : Edge :
   let a := word[i.val].index.val
   let rs := cornerRows word base
   (circleRepresentative rs (i.val,a), circleRepresentative rs (i.val+1,a+1))
+
+/-- The representatives agree exactly when the vertices are on the
+same resolution circle. -/
+theorem connected_iff_circleRepresentative_eq (rs : ResolvedRows n) {a b : Vertex}
+    (ha : a ∈ closedVertices n rs.length) (hb : b ∈ closedVertices n rs.length) :
+    Connected (closedEdges rs) a b ↔ circleRepresentative rs a = circleRepresentative rs b := by
+  rw [← closedComponents_connected rs ha]
+  constructor
+  · rintro ⟨c, hc, inA, inB⟩
+    rw [circleRepresentative_of_mem rs hc inA, circleRepresentative_of_mem rs hc inB]
+  · intro same
+    obtain ⟨c, hc, inA, _⟩ := closedComponents_unique_block rs ha
+    obtain ⟨d, hd, inB, _⟩ := closedComponents_unique_block rs hb
+    have nodup := (closedComponents_flatten_perm rs).nodup_iff.mpr (closedVertices_nodup n rs.length)
+    have head_mem (block : List Vertex) (hm : block ∈ closedComponents rs) : block.headD mark ∈ block := by
+      have nonempty := closedComponents_nonempty hm
+      cases block <;> simp_all
+    rw [circleRepresentative_of_mem rs hc inA, circleRepresentative_of_mem rs hd inB] at same
+    have eq := component_eq_of_mem _ nodup hc hd (head_mem c hc) (same ▸ head_mem d hd)
+    exact ⟨c, hc, inA, eq.symm ▸ inB⟩
+
+theorem corner_diagonal_connected_iff (word : BraidWord n) (base : Bool) (i : Fin word.length) :
+    Connected (closedEdges (cornerRows word base)) (i.val, word[i.val].index.val)
+      (i.val+1, word[i.val].index.val+1) ↔ (cornerEdge word base i).1 = (cornerEdge word base i).2 := by
+  apply connected_iff_circleRepresentative_eq
+  · rw [cornerRows_length]
+    exact mem_closedVertices.mpr ⟨Nat.le_of_lt i.isLt, Nat.le_of_lt word[i.val].index.isLt⟩
+  · rw [cornerRows_length]
+    exact mem_closedVertices.mpr ⟨i.isLt, word[i.val].index.isLt⟩
 
 /-- Fix the orientation of an undirected edge by ordering its endpoints. -/
 def orderEdge (e : Edge) : Edge :=
@@ -223,7 +253,9 @@ private theorem cornerEdge_colored (word : BraidWord n) (base : Bool)
     color (cornerEdge word base i).1 ≠ color (cornerEdge word base i).2 := by
   exact cornerEdge_relation word base (fun x y => color x ≠ color y) Ne.symm proper i
 
-private theorem corner_state_of_colors (word : BraidWord n) (base : Bool) (color : Vertex → Bool) :
+/-- Lift any data on the state circles to an idempotent corner state,
+normalizing the color of the marked circle. -/
+theorem corner_state_of_colors (word : BraidWord n) (base : Bool) (color : Vertex → Bool) :
     ∃ s : State word, (∀ i, s.bits i = base) ∧
       ∀ v ∈ closedVertices n word.length,
         s.color v = (color (circleRepresentative (cornerRows word base) v) ==
@@ -246,7 +278,7 @@ private theorem corner_state_of_colors (word : BraidWord n) (base : Bool) (color
   rw [circleRepresentative_of_mem rs hc hm]
   exact vertexColor_of_circle rs valid (List.mem_map_of_mem hc) hm
 
-private theorem corner_colored_crossing (word : BraidWord n) (base : Bool) (color : Vertex → Bool)
+theorem corner_colored_crossing (word : BraidWord n) (base : Bool) (color : Vertex → Bool)
     {s : State word} (represented : ∀ v ∈ closedVertices n word.length,
       s.color v = (color (circleRepresentative (cornerRows word base) v) ==
         color (circleRepresentative (cornerRows word base) mark))) (i : Fin word.length) :
