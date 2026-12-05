@@ -4,7 +4,7 @@ title: Verify cyclic and stabilization invariance of Jones coefficients
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [closure-permutation]
@@ -39,3 +39,4 @@ modules passed. The three coefficient theorems use only `propext`,
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): Markov invariance lemmas for the defining coefficient function; a prerequisite of near-minimum-jones-detection.
