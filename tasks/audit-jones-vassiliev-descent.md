@@ -1,12 +1,12 @@
 ---
 id: audit-jones-vassiliev-descent
 title: Audit the clasped-twist and smoothing argument
-status: open
+status: claimed
 area: math
 avenue: audit
 priority: 1
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-braids
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Trace §§5.3–5.6 and §§6.1–6.3 into a dependency table with exact lemma l
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:18 UTC agent-braids: claimed
