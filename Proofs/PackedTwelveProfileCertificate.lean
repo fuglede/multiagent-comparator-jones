@@ -183,6 +183,22 @@ theorem signedCover_of_checkedUnreplayed {rows : List SigningEntry}
     List.isEmpty_iff.mp (List.all_eq_true.mp cover _ listed)
   simp [empty] at reaches
 
+/-- Turn a checked list of orders and signing covers into local detection certificates. -/
+theorem certify_orders_of_signedCover {orders : List (List Nat)} {entries : List Entry}
+    (listedOrders : orders = entries.map Prod.fst)
+    (hints : entries.all hintsChecked = true)
+    (checked : signedCover entries)
+    (replays : entries.all replayWordsChecked = true) :
+    ∀ r ∈ orders, ∃ h : List LoweringHint,
+      h.all (checkLoweringHint (decodeIndices 4 r)) = true ∧
+        ∀ w ∈ candidatesWithHints r h, IsKnot ⟨4,w⟩ →
+          jonesCoefficient ⟨4,w⟩ = oneCoefficient → IsUnknot ⟨4,w⟩ := by
+  intro r listed
+  rw [listedOrders] at listed
+  obtain ⟨entry,member,rfl⟩ := List.mem_map.mp listed
+  exact certify_entry_of_cover (List.all_eq_true.mp hints _ member) (checked _ member)
+    (List.all_eq_true.mp replays _ member)
+
 theorem certify_profile_of_signedCover {profile : List Nat} {entries : List Entry}
     (orders : ordersFor profile = entries.map Prod.fst)
     (hints : entries.all hintsChecked = true)
@@ -191,12 +207,8 @@ theorem certify_profile_of_signedCover {profile : List Nat} {entries : List Entr
     ∀ r ∈ ordersFor profile, ∃ h : List LoweringHint,
       h.all (checkLoweringHint (decodeIndices 4 r)) = true ∧
         ∀ w ∈ candidatesWithHints r h, IsKnot ⟨4,w⟩ →
-          jonesCoefficient ⟨4,w⟩ = oneCoefficient → IsUnknot ⟨4,w⟩ := by
-  intro r listed
-  rw [orders] at listed
-  obtain ⟨entry,member,rfl⟩ := List.mem_map.mp listed
-  exact certify_entry_of_cover (List.all_eq_true.mp hints _ member) (checked _ member)
-    (List.all_eq_true.mp replays _ member)
+          jonesCoefficient ⟨4,w⟩ = oneCoefficient → IsUnknot ⟨4,w⟩ :=
+  certify_orders_of_signedCover orders hints checked replays
 
 theorem certify_profile {profile : List Nat} {entries : List Entry}
     (orders : ordersFor profile = entries.map Prod.fst)
