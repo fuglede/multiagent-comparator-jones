@@ -4,7 +4,7 @@ title: Compute canonical Bar–Natan certificates for unit-Jones candidates
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-canonical-markov-invariance]
@@ -47,3 +47,4 @@ trefoils, and the figure-eight knot.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov/search): exact nontriviality certificate from the canonical filtration for unit-Jones closures.
