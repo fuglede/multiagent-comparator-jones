@@ -10,10 +10,10 @@ namespace Jones.Khovanov.Adequacy
 
 open ConcreteCube ComponentGraph SmoothingOrientation ResolutionComponents
 
-private def toggle {m : Nat} (bits : Fin m → Bool) (i : Fin m) (j : Fin m) : Bool :=
+def toggle {m : Nat} (bits : Fin m → Bool) (i : Fin m) (j : Fin m) : Bool :=
   if j = i then !bits j else bits j
 
-private theorem rows_toggle (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
+theorem rows_toggle (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
     orientedRows word (toggle bits i) =
       (orientedRows word bits).set i.val (word[i.val].index, !(atCrossing word bits i).2) := by
   apply List.ext_getElem?
@@ -79,7 +79,7 @@ private theorem toggle_count_cases (word : BraidWord n) (bits : Fin word.length 
 def switchedCode {m : Nat} (base : Bool) (chosen : List (Fin m)) (i : Fin m) : Bool :=
   if i ∈ chosen then !base else base
 
-private theorem switchedCode_cons {m : Nat} (base : Bool) (chosen : List (Fin m)) (i : Fin m)
+theorem switchedCode_cons {m : Nat} (base : Bool) (chosen : List (Fin m)) (i : Fin m)
     (fresh : i ∉ chosen) : switchedCode base (i :: chosen) = toggle (switchedCode base chosen) i := by
   funext j
   by_cases same : j = i

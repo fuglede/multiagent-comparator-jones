@@ -109,13 +109,16 @@ private theorem connected_rebase {edges : List Edge} {a b x y : Vertex}
     Connected edges a b ↔ Connected edges x y :=
   ⟨fun h => first.symm.trans (h.trans second), fun h => first.trans (h.trans second.symm)⟩
 
-private theorem source_connected_iff_diagonal (rows : List (SmoothRow n))
+/-- The two sources lie on the two diagonal arcs, in one of the two orders. -/
+theorem sources_match_diagonal (rows : List (SmoothRow n))
     {r : Nat} {i : Fin n} {p : Bool} (spec : rows[r]? = some (i,p)) :
-    Connected (graph rows) (source r i.val) (source r (i.val+1)) ↔
-      Connected (graph rows) (r,i.val) (r+1,i.val+1) := by
+    (Connected (graph rows) (source r i.val) (r,i.val) ∧
+      Connected (graph rows) (source r (i.val+1)) (r+1,i.val+1)) ∨
+    (Connected (graph rows) (source r i.val) (r+1,i.val+1) ∧
+      Connected (graph rows) (source r (i.val+1)) (r,i.val)) := by
   by_cases even : i.val % 2 = 0
   · have odd : (i.val+1) % 2 ≠ 0 := by omega
-    simp [source, even, odd]
+    simpa [source, even, odd] using Or.inl ⟨Connected.refl _, Connected.refl _⟩
   · have nextEven : (i.val+1) % 2 = 0 := by omega
     simp only [source, even, nextEven, ite_true, ite_false]
     cases p with
@@ -124,13 +127,21 @@ private theorem source_connected_iff_diagonal (rows : List (SmoothRow n))
         row_connected rows spec (by simp [toRouting, rowEdges])
       have b : Connected (graph rows) (r,i.val+1) (r+1,i.val+1) :=
         row_connected rows spec (by simp [toRouting, rowEdges])
-      exact connected_rebase a.symm b
+      exact .inl ⟨a.symm,b⟩
     | true =>
       have a : Connected (graph rows) (r,i.val) (r,i.val+1) :=
         row_connected rows spec (by simp [toRouting, rowEdges])
       have b : Connected (graph rows) (r+1,i.val) (r+1,i.val+1) :=
         row_connected rows spec (by simp [toRouting, rowEdges])
-      exact (connected_rebase b a.symm).trans ⟨Connected.symm, Connected.symm⟩
+      exact .inr ⟨b,a.symm⟩
+
+private theorem source_connected_iff_diagonal (rows : List (SmoothRow n))
+    {r : Nat} {i : Fin n} {p : Bool} (spec : rows[r]? = some (i,p)) :
+    Connected (graph rows) (source r i.val) (source r (i.val+1)) ↔
+      Connected (graph rows) (r,i.val) (r+1,i.val+1) := by
+  rcases sources_match_diagonal rows spec with ⟨a,b⟩ | ⟨a,b⟩
+  · exact connected_rebase a b
+  · exact (connected_rebase a b).trans ⟨Connected.symm, Connected.symm⟩
 
 private theorem graph_count (rows : List (SmoothRow n)) :
     graphComponentCount (closedVertices n rows.length) (graph rows) =
