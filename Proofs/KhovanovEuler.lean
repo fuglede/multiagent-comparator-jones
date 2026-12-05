@@ -60,7 +60,7 @@ private theorem paritySign_add (a b : Int) :
   unfold paritySign
   split <;> split <;> split <;> first | rfl | omega
 
-private theorem paritySign_add_one (a : Int) : paritySign (a + 1) = -paritySign a := by
+theorem paritySign_add_one (a : Int) : paritySign (a + 1) = -paritySign a := by
   rw [paritySign_add]
   simp [paritySign]
 
