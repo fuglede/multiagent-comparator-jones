@@ -161,7 +161,7 @@ private theorem writhe_mod_two (w : BraidWord 4) : writhe w % 2 = (w.length : In
     rw [Int.natCast_succ]
     cases c.sign <;> simp only [Sign.exponent] <;> omega
 
-private theorem writhe_even_of_knot (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩) :
+theorem writhe_even_of_knot (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩) :
     writhe w % 2 = 0 := by
   have length := ClosurePermutation.word_length_parity_of_isKnot ⟨4,w⟩ knot
   change w.length % 2 = 4 % 2 at length
