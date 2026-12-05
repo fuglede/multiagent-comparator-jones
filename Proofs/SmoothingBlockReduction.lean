@@ -103,13 +103,13 @@ namespace Reduction
 variable {rows : Rows n} {diagram : List Edge} {circles : Nat}
 variable (red : Reduction rows diagram circles)
 
-private def extended (v : Vertex) : Vertex :=
+def extended (v : Vertex) : Vertex :=
   if v.1 ≤ rows.length then red.project v else (v.1 - rows.length + 1, v.2)
 
 private theorem extended_early (v : Vertex) (hv : v.1 ≤ rows.length) : red.extended v = red.project v := by
   simp [extended, hv]
 
-private theorem extended_late (r c : Nat) (hr : rows.length ≤ r) (hc : c ≤ n) :
+theorem extended_late (r c : Nat) (hr : rows.length ≤ r) (hc : c ≤ n) :
     red.extended (r,c) = (r - rows.length + 1,c) := by
   by_cases same : r = rows.length
   · subst r
@@ -117,7 +117,7 @@ private theorem extended_late (r c : Nat) (hr : rows.length ≤ r) (hc : c ≤ n
   · have high : ¬ r ≤ rows.length := by omega
     simp [extended, high]
 
-private theorem extended_vertices (tail : Rows n) (v : Vertex)
+theorem extended_vertices (tail : Rows n) (v : Vertex)
     (hv : v ∈ closedVertices n (rows.length + tail.length)) :
     red.extended v ∈ closedVertices n (1 + tail.length) ++ circleVertices n circles := by
   obtain ⟨r,c⟩ := v
@@ -132,7 +132,7 @@ private theorem extended_vertices (tail : Rows n) (v : Vertex)
   · rw [red.extended_late r c (by omega) hc]
     exact List.mem_append_left _ (mem_closedVertices.mpr ⟨by dsimp; omega,hc⟩)
 
-private theorem extended_onto (tail : Rows n) (v : Vertex)
+theorem extended_onto (tail : Rows n) (v : Vertex)
     (hv : v ∈ closedVertices n (1 + tail.length) ++ circleVertices n circles) :
     ∃ u ∈ closedVertices n (rows.length + tail.length), red.extended u = v := by
   have early (hy : v ∈ closedVertices n 1 ++ circleVertices n circles) :
@@ -257,6 +257,72 @@ private theorem extended_context (tail : Rows n) :
   rw [contextEdges, List.map_append, red.extended_closeEdges]
   simpa only [Nat.add_zero] using congrArg (· ++ closeEdges n (1 + tail.length)) (red.extended_openEdges tail 0)
 
+theorem extended_top (c : Nat) (hc : c ≤ n) : red.extended (0,c) = (0,c) :=
+  (red.extended_early _ (Nat.zero_le _)).trans (red.top c hc)
+
+private theorem closed_valid (tail : Rows n) (e : Edge) (he : e ∈ closedEdges (rows ++ tail)) :
+    e.1 ∈ closedVertices n (rows.length + tail.length) ∧
+      e.2 ∈ closedVertices n (rows.length + tail.length) := by
+  simpa only [List.length_append] using closedEdges_endpoints he
+
+private theorem context_in_source (tail : Rows n) (e : Edge)
+    (hm : e ∈ openEdges rows.length tail ++ closeEdges n (rows.length + tail.length)) :
+    e ∈ closedEdges (rows ++ tail) := by
+  rw [closedEdges_append, List.append_assoc]
+  exact List.mem_append_right _ hm
+
+include red in
+theorem extended_valid (tail : Rows n) (e : Edge) (he : e ∈ diagram ++ contextEdges tail) :
+    e.1 ∈ closedVertices n (1+tail.length) ++ circleVertices n circles ∧
+      e.2 ∈ closedVertices n (1+tail.length) ++ circleVertices n circles := by
+  rcases List.mem_append.mp he with blockEdge | context
+  · obtain ⟨hx,hy⟩ := red.diagram_valid e blockEdge
+    have includeVertex (v : Vertex) (hv : v ∈ closedVertices n 1) :
+        v ∈ closedVertices n (1 + tail.length) ++ circleVertices n circles := by
+      obtain ⟨hr,hc⟩ := mem_closedVertices.mp hv
+      exact List.mem_append_left _ (mem_closedVertices.mpr ⟨by omega,hc⟩)
+    exact ⟨includeVertex _ hx,includeVertex _ hy⟩
+  · rw [← red.extended_context tail] at context
+    obtain ⟨f,hf,rfl⟩ := List.mem_map.mp context
+    obtain ⟨hx,hy⟩ := closed_valid tail _ (context_in_source tail f hf)
+    exact ⟨red.extended_vertices tail _ hx,red.extended_vertices tail _ hy⟩
+
+private theorem extended_edges (tail : Rows n) (e : Edge) (he : e ∈ closedEdges (rows ++ tail)) :
+    Connected (diagram ++ contextEdges tail) (red.extended e.1) (red.extended e.2) := by
+  rw [closedEdges_append, List.append_assoc] at he
+  rcases List.mem_append.mp he with blockEdge | context
+  · obtain ⟨hx,hy⟩ := openEdges_valid rows e blockEdge
+    rw [red.extended_early _ (mem_closedVertices.mp hx).1, red.extended_early _ (mem_closedVertices.mp hy).1]
+    exact connected_left _ _ (red.edges e blockEdge)
+  · have h := List.mem_map_of_mem (f := mapEdge red.extended) context
+    rw [red.extended_context tail] at h
+    exact .edge (List.mem_append_right _ h)
+
+private theorem extended_lifts (tail : Rows n) (e : Edge) (he : e ∈ diagram ++ contextEdges tail) :
+    ∃ x ∈ closedVertices n (rows.length + tail.length), ∃ y ∈ closedVertices n (rows.length + tail.length),
+      red.extended x = e.1 ∧ red.extended y = e.2 ∧ Connected (closedEdges (rows ++ tail)) x y := by
+  rcases List.mem_append.mp he with blockEdge | context
+  · obtain ⟨x,hx,y,hy,eqx,eqy,path⟩ := red.lifts e blockEdge
+    obtain ⟨rx,cx⟩ := mem_closedVertices.mp hx
+    obtain ⟨ry,cy⟩ := mem_closedVertices.mp hy
+    refine ⟨x, mem_closedVertices.mpr ⟨by omega,cx⟩,
+      y, mem_closedVertices.mpr ⟨by omega,cy⟩,
+      (red.extended_early x rx).trans eqx, (red.extended_early y ry).trans eqy, ?_⟩
+    rw [closedEdges_append]
+    exact connected_left _ _ (connected_left _ _ path)
+  · rw [← red.extended_context tail] at context
+    obtain ⟨f,hf,rfl⟩ := List.mem_map.mp context
+    obtain ⟨hx,hy⟩ := closed_valid tail _ (context_in_source tail f hf)
+    exact ⟨f.1,hx,f.2,hy,rfl,rfl,.edge (context_in_source tail f hf)⟩
+
+/-- The prefix projection identifies connectivity after any suffix is attached. -/
+theorem extended_connected_iff (tail : Rows n) {x y : Vertex}
+    (hx : x ∈ closedVertices n (rows.length + tail.length)) (hy : y ∈ closedVertices n (rows.length + tail.length)) :
+    Connected (closedEdges (rows ++ tail)) x y ↔ Connected (diagram ++ contextEdges tail) (red.extended x) (red.extended y) :=
+  ⟨fun path => path.map red.extended _ _ (red.extended_edges tail),
+    connected_of_projected _ _ _ _ red.extended (red.extended_valid tail) (red.extended_vertices tail)
+      (red.extended_onto tail) (fun x hx y hy => red.extended_fiber tail x y hx hy) (red.extended_lifts tail) hx hy⟩
+
 include red in
 /-- The count of the closed resolution with this prefix equals the count
 after contracting the prefix to its boundary diagram and circle markers. -/
@@ -265,54 +331,10 @@ theorem componentCount_eq_reduced (tail : Rows n) :
       graphComponentCount (closedVertices n (1 + tail.length) ++ circleVertices n circles)
         (diagram ++ contextEdges tail) := by
   rw [← closedComponents_length, closedComponents, List.length_append]
-  have sourceValid (e : Edge) (he : e ∈ closedEdges (rows ++ tail)) :
-      e.1 ∈ closedVertices n (rows.length + tail.length) ∧
-        e.2 ∈ closedVertices n (rows.length + tail.length) := by
-    simpa only [List.length_append] using closedEdges_endpoints he
-  have ctx : contextEdges tail =
-      (openEdges rows.length tail ++ closeEdges n (rows.length + tail.length)).map (mapEdge red.extended) :=
-    (red.extended_context tail).symm
-  have inSource (e : Edge) (hm : e ∈ openEdges rows.length tail ++ closeEdges n (rows.length + tail.length)) :
-      e ∈ closedEdges (rows ++ tail) := by
-    rw [closedEdges_append, List.append_assoc]
-    exact List.mem_append_right _ hm
-  apply graphComponentCount_eq_of_projection _ _ _ _ (closedVertices_nodup _ _) (reducedVertices_nodup _ _ _)
-    sourceValid ?_ red.extended (red.extended_vertices tail) (red.extended_onto tail) (fun x hx y hy => red.extended_fiber tail x y hx hy) ?_ ?_
-  · intro e he
-    rcases List.mem_append.mp he with blockEdge | context
-    · obtain ⟨hx,hy⟩ := red.diagram_valid e blockEdge
-      have includeVertex (v : Vertex) (hv : v ∈ closedVertices n 1) :
-          v ∈ closedVertices n (1 + tail.length) ++ circleVertices n circles := by
-        obtain ⟨hr,hc⟩ := mem_closedVertices.mp hv
-        exact List.mem_append_left _ (mem_closedVertices.mpr ⟨by omega,hc⟩)
-      exact ⟨includeVertex _ hx, includeVertex _ hy⟩
-    · rw [ctx] at context
-      obtain ⟨f,hf,rfl⟩ := List.mem_map.mp context
-      obtain ⟨hx,hy⟩ := sourceValid f (inSource f hf)
-      exact ⟨red.extended_vertices tail _ hx,red.extended_vertices tail _ hy⟩
-  · intro e he
-    rw [closedEdges_append, List.append_assoc] at he
-    rcases List.mem_append.mp he with blockEdge | context
-    · obtain ⟨hx,hy⟩ := openEdges_valid rows e blockEdge
-      rw [red.extended_early _ (mem_closedVertices.mp hx).1, red.extended_early _ (mem_closedVertices.mp hy).1]
-      exact connected_left _ _ (red.edges e blockEdge)
-    · have h := List.mem_map_of_mem (f := mapEdge red.extended) context
-      rw [← ctx] at h
-      exact .edge (List.mem_append_right _ h)
-  · intro e he
-    rcases List.mem_append.mp he with blockEdge | context
-    · obtain ⟨x,hx,y,hy,eqx,eqy,path⟩ := red.lifts e blockEdge
-      obtain ⟨rx,cx⟩ := mem_closedVertices.mp hx
-      obtain ⟨ry,cy⟩ := mem_closedVertices.mp hy
-      refine ⟨x, mem_closedVertices.mpr ⟨by omega,cx⟩,
-        y, mem_closedVertices.mpr ⟨by omega,cy⟩,
-        (red.extended_early x rx).trans eqx, (red.extended_early y ry).trans eqy, ?_⟩
-      rw [closedEdges_append]
-      exact connected_left _ _ (connected_left _ _ path)
-    · rw [ctx] at context
-      obtain ⟨f,hf,rfl⟩ := List.mem_map.mp context
-      obtain ⟨hx,hy⟩ := sourceValid f (inSource f hf)
-      exact ⟨f.1,hx,f.2,hy,rfl,rfl,.edge (inSource f hf)⟩
+  exact graphComponentCount_eq_of_projection _ _ _ _ (closedVertices_nodup _ _) (reducedVertices_nodup _ _ _)
+    (closed_valid tail) (red.extended_valid tail) red.extended (red.extended_vertices tail)
+    (red.extended_onto tail) (fun x hx y hy => red.extended_fiber tail x y hx hy)
+    (red.extended_edges tail) (red.extended_lifts tail)
 
 end Reduction
 

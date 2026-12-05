@@ -21,6 +21,28 @@ theorem Connected.map (f : Vertex → Vertex) (es fs : List Edge)
   | symm _ ih => exact ih.symm
   | trans _ _ left right => exact left.trans right
 
+/-- Lift connectivity through a surjective vertex map with connected
+fibers and lifts of target edges. -/
+theorem connected_of_projected (xs ys : List Vertex) (es fs : List Edge) (f : Vertex → Vertex)
+    (valid : ∀ e ∈ fs, e.1 ∈ ys ∧ e.2 ∈ ys)
+    (maps : ∀ x ∈ xs, f x ∈ ys) (onto : ∀ y ∈ ys, ∃ x ∈ xs, f x = y)
+    (fiber : ∀ x ∈ xs, ∀ y ∈ xs, f x = f y → Connected es x y)
+    (lifts : ∀ e ∈ fs, ∃ x ∈ xs, ∃ y ∈ xs, f x = e.1 ∧ f y = e.2 ∧ Connected es x y)
+    {x y : Vertex} (hx : x ∈ xs) (hy : y ∈ xs) (path : Connected fs (f x) (f y)) : Connected es x y := by
+  classical
+  let preimage (z : Vertex) : Vertex := if h : z ∈ ys then (onto z h).choose else (0,0)
+  have pre (z : Vertex) (hz : z ∈ ys) : preimage z ∈ xs ∧ f (preimage z) = z := by
+    simp only [preimage, dite_eq_left hz]
+    exact (onto z hz).choose_spec
+  have edge (e : Edge) (he : e ∈ fs) : Connected es (preimage e.1) (preimage e.2) := by
+    obtain ⟨a,ha,b,hb,ea,eb,conn⟩ := lifts e he
+    obtain ⟨pa,fa⟩ := pre _ (valid e he).1
+    obtain ⟨pb,fb⟩ := pre _ (valid e he).2
+    exact (fiber _ pa a ha (fa.trans ea.symm)).trans (conn.trans (fiber b hb _ pb (eb.trans fb.symm)))
+  have ⟨px,ex⟩ := pre _ (maps x hx)
+  have ⟨py,ey⟩ := pre _ (maps y hy)
+  exact (fiber x hx _ px ex.symm).trans ((path.map preimage fs es edge).trans (fiber _ py y hy ey))
+
 private theorem partition_nodup (cs : Components) (nd : cs.flatten.Nodup)
     (nonempty : ∀ c ∈ cs, c ≠ []) : cs.Nodup := by
   induction cs with
@@ -99,19 +121,9 @@ theorem graphComponentCount_eq_of_projection (xs ys : List Vertex) (es fs : List
   have preimage (y : Vertex) (hy : y ∈ ys) : representative y ∈ xs ∧ f (representative y) = y := by
     simp only [representative, dite_eq_left hy]
     exact (onto y hy).choose_spec
-  have edgesBack (e : Edge) (he : e ∈ fs) : Connected es (representative e.1) (representative e.2) := by
-    obtain ⟨x, hx, y, hy, eqx, eqy, path⟩ := lifts e he
-    have ⟨s₁, eq₁⟩ := preimage _ (ey e he).1
-    have ⟨s₂, eq₂⟩ := preimage _ (ey e he).2
-    exact (fiber _ s₁ _ hx (eq₁.trans eqx.symm)).trans
-      (path.trans (fiber _ hy _ s₂ (eqy.trans eq₂.symm)))
   apply Nat.le_antisymm
-  · apply length_le_of_map xs ys es fs nx ny ex ey f maps
-    intro x hx y hy path
-    have ⟨sx, ex⟩ := preimage _ (maps x hx)
-    have ⟨sy, ey⟩ := preimage _ (maps y hy)
-    exact (fiber x hx _ sx ex.symm).trans
-      ((path.map representative fs es edgesBack).trans (fiber _ sy y hy ey))
+  · exact length_le_of_map xs ys es fs nx ny ex ey f maps
+      (fun _ hx _ hy => connected_of_projected xs ys es fs f ey maps onto fiber lifts hx hy)
   · apply length_le_of_map ys xs fs es ny nx ey ex representative (fun y hy => (preimage y hy).1)
     intro x hx y hy path
     simpa only [(preimage x hx).2, (preimage y hy).2] using path.map f es fs edges
