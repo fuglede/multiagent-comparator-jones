@@ -1,3 +1,4 @@
+import Proofs.JonesFirstMoment
 import Proofs.LaurentUnits
 import Proofs.SingletonCutProduct
 
@@ -54,5 +55,18 @@ theorem monomial_factors_of_unit_at (b : Braid) (i : Fin b.gaps)
     simp only [List.map_append, List.count_append] at positive
     omega
   exact monomial_factors_of_unit front back c unique knot unit
+
+/-- Cutting a unit-Jones knot at a generator of multiplicity one
+gives two knots whose Jones polynomials are both one. -/
+theorem unitJones_factors_at (b : Braid) (i : Fin b.gaps)
+    (once : (b.word.map Crossing.index).count i = 1) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    ∃ low : BraidWord i.val, ∃ high : BraidWord (b.gaps - (i.val+1)),
+      IsKnot ⟨i.val,low⟩ ∧ IsKnot ⟨b.gaps-(i.val+1),high⟩ ∧
+        jonesCoefficient ⟨i.val,low⟩ = oneCoefficient ∧
+        jonesCoefficient ⟨b.gaps-(i.val+1),high⟩ = oneCoefficient := by
+  obtain ⟨low, high, kl, kh, d, a, _, bl, bh⟩ := monomial_factors_of_unit_at b i once knot unit
+  exact ⟨low, high, kl, kh, jonesCoefficient_eq_one_of_monomial _ kl d a bl,
+    jonesCoefficient_eq_one_of_monomial _ kh (-d) a bh⟩
 
 end Jones.SingletonCut

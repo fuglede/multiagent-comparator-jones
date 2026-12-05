@@ -95,7 +95,8 @@ private theorem loopPowerCoefficient_odd (m : Nat) (e : Int) (h : e % 2 ≠ 0) :
     rw [loopPowerCoefficient, ih (e - 2) (by omega), ih (e + 2) (by omega)]
     rfl
 
-private theorem length_eq_writhe_add (word : BraidWord n) :
+/-- The crossing count is the writhe plus twice the number of negative crossings. -/
+theorem length_eq_writhe_add (word : BraidWord n) :
     (word.length : Int) = writhe word + 2 * negativeCrossings word := by
   induction word with
   | nil => rfl
