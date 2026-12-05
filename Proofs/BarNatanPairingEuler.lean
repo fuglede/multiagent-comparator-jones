@@ -34,7 +34,24 @@ private theorem weightedEuler_pairs (pairs : List RisingPair) (w : Int → Int) 
       p.weightedEuler_degrees, ih]
 
 /-- Against every quantum weight, the signed pair contributions
-account for the difference between degree zero and the survivor. -/
+account for the difference between degree zero and the canonical survivor. -/
+theorem unitJones_pairing_canonical_balance (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    ∃ q : Int,
+      (homologyDegrees b).Perm ((braidPairing b).pairs.flatMap RisingPair.degrees ++ [(0,q)]) ∧
+      (∀ cut, (BarNatanFiltered.complex b.word).classFiltered (fun s => s.bidegree.2) cut
+        (BarNatanFiltered.classOfCoefficient b true) ↔ cut ≤ q) ∧
+      ∀ w : Int → Int, ((braidPairing b).pairs.map fun p => p.weightedContribution w).sum =
+        w 0 - w q := by
+  obtain ⟨q, perm, filtered⟩ := homologyDegrees_pairing_canonical b knot
+  have unitEuler : rankEulerCoefficient (homologyDegrees b) = oneCoefficient :=
+    (funext (homology_euler b)).trans ((jonesCoefficient_eq_one_iff b).mp unit)
+  refine ⟨q, perm, filtered, fun w => ?_⟩
+  have eq := (weightedEuler_perm perm w).symm.trans (weightedEuler_unit (homologyDegrees b) unitEuler w)
+  rw [weightedEuler_append, weightedEuler_pairs] at eq
+  simp [weightedEuler, paritySign] at eq
+  omega
+
 theorem unitJones_pairing_weighted_balance (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) :
     ∃ survivor : Int × Int, survivor.1 % 2 = 0 ∧
@@ -42,34 +59,8 @@ theorem unitJones_pairing_weighted_balance (b : Braid) (knot : IsKnot b)
         (BarNatanFiltered.classOfCoefficient b true) ↔ cut ≤ survivor.2) ∧
       ∀ w : Int → Int, ((braidPairing b).pairs.map fun p => p.weightedContribution w).sum =
         w 0 - w survivor.2 := by
-  obtain ⟨survivor, perm, filtered⟩ := homologyDegrees_pairing_filtered b knot
-  have unitEuler : rankEulerCoefficient (homologyDegrees b) = oneCoefficient :=
-    (funext (homology_euler b)).trans ((jonesCoefficient_eq_one_iff b).mp unit)
-  have withSurvivor (w : Int → Int) :
-      ((braidPairing b).pairs.map fun p => p.weightedContribution w).sum +
-        paritySign survivor.1 * w survivor.2 = w 0 := by
-    have eq := (weightedEuler_perm perm w).symm.trans (weightedEuler_unit (homologyDegrees b) unitEuler w)
-    rw [weightedEuler_append, weightedEuler_pairs] at eq
-    simpa [weightedEuler] using eq
-  have constant (pairs : List RisingPair) :
-      (pairs.map fun p => p.weightedContribution (fun _ => 1)).sum = 0 := by
-    induction pairs with
-    | nil => rfl
-    | cons p rest ih =>
-      change p.weightedContribution (fun _ => 1) + (rest.map fun p => p.weightedContribution (fun _ => 1)).sum = 0
-      rw [ih]
-      simp [RisingPair.weightedContribution]
-  have sign : paritySign survivor.1 = 1 := by
-    simpa [constant] using withSurvivor (fun _ => 1)
-  have even : survivor.1 % 2 = 0 := by
-    unfold paritySign at sign
-    split at sign
-    · assumption
-    · contradiction
-  refine ⟨survivor, even, filtered, fun w => ?_⟩
-  have eq := withSurvivor w
-  rw [sign, Int.one_mul] at eq
-  omega
+  obtain ⟨q, _, filtered, balance⟩ := unitJones_pairing_canonical_balance b knot unit
+  exact ⟨(0,q), rfl, filtered, balance⟩
 
 /-- Signed contribution of a single pivot crossing a quantum cutoff. -/
 def RisingPair.cutContribution (p : RisingPair) (cut : Int) : Int :=

@@ -98,13 +98,13 @@ private theorem singleton_classFiltered [DecidableEq α] (d : Complex α) (degre
     refine Quotient.inductionOn h (fun v => ?_)
     exact ⟨v, rfl, fun a below => False.elim (by rw [only a] at below; omega)⟩
 
-/-- The survivor's quantum degree is the filtration degree of the
-nonzero Bar–Natan class for the given braid. -/
-theorem homologyDegrees_pairing_filtered (b : Braid) (knot : IsKnot b) :
-    ∃ survivor : Int × Int,
-      (homologyDegrees b).Perm ((braidPairing b).pairs.flatMap RisingPair.degrees ++ [survivor]) ∧
-      ∀ q, (BarNatanFiltered.complex b.word).classFiltered (fun s => s.bidegree.2) q
-        (BarNatanFiltered.classOfCoefficient b true) ↔ q ≤ survivor.2 := by
+/-- The remaining generator is in homological degree zero. Its
+quantum degree is the canonical Bar–Natan filtration threshold. -/
+theorem homologyDegrees_pairing_canonical (b : Braid) (knot : IsKnot b) :
+    ∃ q : Int,
+      (homologyDegrees b).Perm ((braidPairing b).pairs.flatMap RisingPair.degrees ++ [(0,q)]) ∧
+      ∀ cutoff, (BarNatanFiltered.complex b.word).classFiltered (fun s => s.bidegree.2) cutoff
+        (BarNatanFiltered.classOfCoefficient b true) ↔ cutoff ≤ q := by
   let transfer := braidTransfer b
   let reduction := braidPairing b
   let terminal := reduction.terminal
@@ -132,14 +132,25 @@ theorem homologyDegrees_pairing_filtered (b : Braid) (knot : IsKnot b) :
     apply different
     exact (invert canonical).symm.trans ((congrArg (fun v => transfer.lift (reduction.lift v))
       (he.trans imageZero.symm)).trans (invert _))
-  refine ⟨terminal.degree s, ?_, ?_⟩
+  have homologicalBound (weight : Int) : 0 ≤ weight * (terminal.degree s).1 := by
+    apply (singleton_classFiltered terminal.total (fun t => weight * (terminal.degree t).1)
+      s only imageNonzero 0).mp
+    exact reduction.lower_homological weight (transfer.lower_homological weight
+      (BarNatanFiltered.canonical_class_homologicalFiltered b knot weight))
+  have homologicalZero : (terminal.degree s).1 = 0 := by
+    have lower := homologicalBound 1
+    have upper := homologicalBound (-1)
+    simp only [Int.one_mul, Int.neg_mul] at lower upper
+    omega
+  refine ⟨(terminal.degree s).2, ?_, ?_⟩
   · have perm := reduction.degrees
     change (homologyDegrees b).Perm (reduction.pairs.flatMap RisingPair.degrees ++ terminal.degreeTable) at perm
     have hdegrees : terminal.degreeTable = [terminal.degree s] := by
       unfold RisingComplex.degreeTable
       rw [singleton]
       rfl
-    exact hdegrees ▸ perm
+    have survivor : terminal.degree s = (0, (terminal.degree s).2) := Prod.ext homologicalZero rfl
+    rwa [hdegrees, survivor] at perm
   · intro q
     rw [← singleton_classFiltered terminal.total (fun t => (terminal.degree t).2) s only imageNonzero q]
     constructor
@@ -148,6 +159,16 @@ theorem homologyDegrees_pairing_filtered (b : Braid) (knot : IsKnot b) :
       have atStart := transfer.lift_filtered (reduction.lift_filtered h)
       exact (congrArg ((braidDeformation b).total.classFiltered (fun s => s.bidegree.2) q)
         (invert canonical)).mp atStart
+
+/-- The survivor's quantum degree is the filtration degree of the
+nonzero Bar–Natan class for the given braid. -/
+theorem homologyDegrees_pairing_filtered (b : Braid) (knot : IsKnot b) :
+    ∃ survivor : Int × Int,
+      (homologyDegrees b).Perm ((braidPairing b).pairs.flatMap RisingPair.degrees ++ [survivor]) ∧
+      ∀ q, (BarNatanFiltered.complex b.word).classFiltered (fun s => s.bidegree.2) q
+        (BarNatanFiltered.classOfCoefficient b true) ↔ q ≤ survivor.2 := by
+  obtain ⟨q, perm, filtered⟩ := homologyDegrees_pairing_canonical b knot
+  exact ⟨(0,q), perm, filtered⟩
 
 private theorem flatMap_degrees_length (pairs : List RisingPair) :
     (pairs.flatMap RisingPair.degrees).length = 2 * pairs.length := by

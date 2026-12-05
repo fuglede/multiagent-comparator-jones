@@ -88,6 +88,21 @@ theorem fromHomology_filtered (shift : Int) (atPivot : degree e.target = degree 
   exact ⟨⟨e.retract v.val, by rw [← e.retract_chain, v.property, e.retract_zero]⟩,
     rfl, fun s below => e.project_filtered degree shift atPivot raises hv s.val below⟩
 
+/-- A degree-one differential preserves both homological filtrations
+through its pivot comparison. The weight may be negative. -/
+theorem fromHomology_homologicalFiltered (nodes : List α) (nd : nodes.Nodup)
+    (complete : ∀ s, s ∈ nodes)
+    (degreeOne : ∀ s t, d.d (basis s) t = true → degree t = degree s + 1)
+    (weight : Int) {q : Int} {x : d.Homology}
+    (hx : d.classFiltered (fun s => weight * degree s) q x) :
+    e.reduced.classFiltered (fun s => weight * degree s.val) q (e.fromHomology x) := by
+  have rise (s t) (h : d.d (basis s) t = true) :
+      weight * degree t = weight * degree s + weight := by
+    rw [degreeOne s t h, Int.mul_add, Int.mul_one]
+  exact e.fromHomology_filtered (fun s => weight * degree s) weight (rise _ _ e.nonzero)
+    (fun h => differential_filtered nodes nd complete d _ weight
+      (fun s t nonzero => by simpa only [rise s t nonzero] using Int.le_refl _) h) hx
+
 @[simp] theorem fromHomology_zero : e.fromHomology d.zeroClass = e.reduced.zeroClass := by
   change Quotient.mk e.reduced.homologySetoid ⟨e.retract zero, _⟩ =
     Quotient.mk e.reduced.homologySetoid ⟨zero, _⟩

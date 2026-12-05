@@ -1,4 +1,5 @@
 import Proofs.BarNatanIntertwining
+import Proofs.KhovanovPivotFiltration
 
 /-!
 # The quantum-filtered Bar–Natan complex
@@ -137,6 +138,31 @@ def classOfCoefficient (b : Braid) (value : Bool) : (complex b.word).Homology :=
 theorem canonicalCoefficient_classOfCoefficient (b : Braid) (value : Bool) :
     canonicalCoefficient b (classOfCoefficient b value) = value := by
   simp [canonicalCoefficient, classOfCoefficient, BarNatan.canonicalCoefficient_classOfCoefficient]
+
+/-- The usual circle basis represents the canonical class in
+homological degree zero, since change of basis fixes the smoothing. -/
+theorem canonical_class_homologicalFiltered (b : Braid) (knot : IsKnot b) (weight : Int) :
+    (complex b.word).classFiltered (fun s => weight * s.bidegree.1) 0 (classOfCoefficient b true) := by
+  let v : Vector (State b.word) := BarNatan.project (fun _ => true)
+  have cycle : (BarNatan.complex b.word).d v = zero := BarNatan.project_is_cycle _
+  refine ⟨⟨changeCube v, by rw [← chain_backward, cycle, changeCube_zero]⟩, rfl, ?_⟩
+  intro t below
+  change changeCube v t = false
+  unfold changeCube changeResolution
+  rw [Linearization.sum_congr (g := fun _ => false), Linearization.sum_false]
+  intro s _
+  let source : State b.word := ⟨t.bits, s.val, s.property⟩
+  have eq : source.bidegree.1 = t.bidegree.1 := rfl
+  have notForced : BarNatan.firstFree source ≠ none := by
+    intro forced
+    have same := BarNatanColoring.eq_canonical_of_knot_of_forced b knot source
+      ((BarNatan.firstFree_none_iff source).mp forced)
+    rw [same, BarNatanColoring.canonical_homological_degree] at eq
+    change weight * t.bidegree.1 < 0 at below
+    rw [← eq, Int.mul_zero] at below
+    omega
+  change (v source && _) = false
+  simp [v, BarNatan.project, notForced]
 
 /-- A knot closure has exactly one homology coordinate in the filtered
 deformation, expressed in the ordinary circle basis. -/

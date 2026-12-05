@@ -183,6 +183,9 @@ structure NormalForm (input : RisingComplex) where
     input.total.classFiltered (fun s => (input.degree s).2) q (lift h)
   lower_filtered : ∀ {q h}, input.total.classFiltered (fun s => (input.degree s).2) q h →
     terminal.total.classFiltered (fun s => (terminal.degree s).2) q (lower h)
+  lower_homological : ∀ (weight : Int) {q h},
+    input.total.classFiltered (fun s => weight * (input.degree s).1) q h →
+    terminal.total.classFiltered (fun s => weight * (terminal.degree s).1) q (lower h)
   lower_zero : lower input.total.zeroClass = terminal.total.zeroClass
 
 private def reduceWithin (fuel : Nat) (c : RisingComplex) (bound : c.nodes.length ≤ fuel) : NormalForm c :=
@@ -200,6 +203,7 @@ private def reduceWithin (fuel : Nat) (c : RisingComplex) (bound : c.nodes.lengt
       lower_lift := fun _ => rfl
       lift_filtered := fun h => h
       lower_filtered := fun h => h
+      lower_homological := fun _ {_ _} h => h
       lower_zero := rfl }
   | some e =>
     have smaller : (c.remove e h).nodes.length + 2 = c.nodes.length :=
@@ -233,6 +237,9 @@ private def reduceWithin (fuel : Nat) (c : RisingComplex) (bound : c.nodes.lengt
         lower_filtered := fun support => rest.lower_filtered
           (e.fromHomology_filtered (fun s => (c.degree s).2) (c.gap e)
             (c.gap_at_pivot e) (fun support => c.filtered_at_minimum h support) support)
+        lower_homological := fun weight {_ _} support => rest.lower_homological weight
+          (e.fromHomology_homologicalFiltered (fun s => (c.degree s).1) c.nodes c.nodup c.complete
+            (fun s t nonzero => (c.rises s t nonzero).1) weight support)
         lower_zero := (congrArg rest.lower e.fromHomology_zero).trans rest.lower_zero }
 termination_by structural fuel
 

@@ -138,13 +138,16 @@ structure Transfer {c : FiniteComplex} (initial : Deformation c) (terminal : Fin
     initial.total.classFiltered (fun s => (c.degree s).2) q (lift h)
   lower_filtered : ∀ {q h}, initial.total.classFiltered (fun s => (c.degree s).2) q h →
     result.total.classFiltered (fun s => (terminal.degree s).2) q (lower h)
+  lower_homological : ∀ (weight : Int) {q h},
+    initial.total.classFiltered (fun s => weight * (c.degree s).1) q h →
+    result.total.classFiltered (fun s => weight * (terminal.degree s).1) q (lower h)
   lower_zero : lower initial.total.zeroClass = result.total.zeroClass
 
 /-- Follow the original exact reducer's pivots on the filtered deformation. -/
 def transfer {initial terminal : FiniteComplex} : (path : PivotPath initial terminal) →
     (deformation : Deformation initial) → Transfer deformation terminal
   | .refl _, deformation => ⟨deformation, id, id, fun _ => rfl, fun _ => rfl,
-      fun h => h, fun h => h, rfl⟩
+      fun h => h, fun h => h, fun _ {_ _} h => h, rfl⟩
   | .step e tail, deformation =>
     let pivot := deformation.liftPivot e
     let rest := transfer tail (deformation.remove e)
@@ -162,6 +165,9 @@ def transfer {initial terminal : FiniteComplex} : (path : PivotPath initial term
       lower_filtered := fun h => rest.lower_filtered (pivot.fromHomology_filtered (fun s => (initial.degree s).2) 0
         (by rw [Int.add_zero]; exact pivot_quantum e)
         (fun h => by simpa only [Int.add_zero] using deformation.filtered h) h)
+      lower_homological := fun weight {_ _} h => rest.lower_homological weight
+        (pivot.fromHomology_homologicalFiltered (fun s => (initial.degree s).1)
+          initial.nodes initial.nodup initial.complete deformation.homological weight h)
       lower_zero := (congrArg rest.lower pivot.fromHomology_zero).trans rest.lower_zero }
 termination_by structural path => path
 
