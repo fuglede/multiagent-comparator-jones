@@ -73,17 +73,16 @@ private theorem applicable_sound (w : BraidWord n) (recipe : List (Edit n))
       _ :: _ :: _ :: _ =>
     simp [applicable] at works
 
-private theorem not_lower {w v : BraidWord n} (least : IsLeastNormal w)
-    (move : MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩) (yes : lower w v = true) : False := by
-  obtain ⟨sizes,cutProof⟩ := Bool.and_eq_true_iff.mp yes
-  obtain ⟨cut,_,smaller⟩ := List.any_eq_true.mp cutProof
+private theorem not_lower_at {w v : BraidWord n} (least : IsLeastNormal w)
+    (move : MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩) (size : w.length = v.length) (cut : Nat)
+    (smaller : orderCode n (normalOrder n (rotate (unsigned v) cut)) < orderCode n (unsigned w)) :
+    False := by
   let r := rotate v cut
   have cycle : MarkovEquivalent ⟨n,v⟩ ⟨n,r⟩ := by
     have step := MarkovStep.cycle (v.take cut) (v.drop cut)
     rw [List.take_append_drop] at step
     exact .step step
   have length : r.length = w.length := by
-    have same := beq_iff_eq.mp sizes
     simp only [r,rotate,List.length_append,List.length_drop,List.length_take]
     omega
   have bounded : ∀ i ∈ unsigned r, i < n := by
@@ -97,8 +96,14 @@ private theorem not_lower {w v : BraidWord n} (least : IsLeastNormal w)
   have bound := least z (move.trans (cycle.trans normalize.markov)) (perm.length_eq.trans length) normal
   have ordering : orderCode n (unsigned z) < orderCode n (unsigned w) := by
     rw [indices]
-    simpa only [r,rotate,unsigned,List.map_append,List.map_drop,List.map_take] using of_decide_eq_true smaller
+    simpa only [r,rotate,unsigned,List.map_append,List.map_drop,List.map_take] using smaller
   omega
+
+private theorem not_lower {w v : BraidWord n} (least : IsLeastNormal w)
+    (move : MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩) (yes : lower w v = true) : False := by
+  obtain ⟨sizes,cutProof⟩ := Bool.and_eq_true_iff.mp yes
+  obtain ⟨cut,_,smaller⟩ := List.any_eq_true.mp cutProof
+  exact not_lower_at least move (beq_iff_eq.mp sizes) cut (of_decide_eq_true smaller)
 
 theorem noApplicableRecipe_of_least (w : BraidWord n) (least : IsLeastNormal w) :
     noApplicableRecipe w (loweringRecipes (w.map Crossing.index)) = true := by
@@ -108,5 +113,73 @@ theorem noApplicableRecipe_of_least (w : BraidWord n) (least : IsLeastNormal w) 
   · rfl
   · obtain ⟨v,move,goal⟩ := checkTo_sound (applicable_sound w recipe listed works)
     exact False.elim (not_lower least move goal)
+
+/-- A downward braid move and a rotation witnessing the lower target code. -/
+structure LoweringHint where
+  cut : Nat
+  first : Nat
+  second : Nat
+  third : Nat
+  targetCut : Nat
+  deriving Repr
+
+private def lowerAt (source target : BraidWord n) (cut : Nat) : Bool :=
+  source.length == target.length &&
+    decide (orderCode n (normalOrder n (rotate (unsigned target) cut)) < orderCode n (unsigned source))
+
+private def LoweringHint.edits (h : LoweringHint) : List (Edit n) :=
+  [.cycle h.cut,.braid h.first h.second h.third]
+
+/-- Check only the supplied rotation, braid move and lower target. -/
+def checkLoweringHint (order : List (Fin n)) (hint : LoweringHint) : Bool :=
+  let positive : BraidWord n := order.map fun i => ⟨i,.positive⟩
+  checkTo positive (fun target => lowerAt positive target hint.targetCut) hint.edits
+
+def noApplicableHints (w : BraidWord n) (hints : List LoweringHint) : Bool :=
+  hints.all fun h => !(braidSigns (rotate w h.cut) h.first h.second h.third)
+
+private theorem lowerAt_congr {u v p q : BraidWord n} (cut : Nat)
+    (source : u.map Crossing.index = v.map Crossing.index)
+    (target : p.map Crossing.index = q.map Crossing.index) :
+    lowerAt u p cut = lowerAt v q cut := by
+  have sourceSize : u.length = v.length := by simpa using congrArg List.length source
+  have targetSize : p.length = q.length := by simpa using congrArg List.length target
+  have sourceCode : unsigned u = unsigned v := by
+    simpa only [unsigned,List.map_map,Function.comp_def] using congrArg (List.map Fin.val) source
+  have targetCode : unsigned p = unsigned q := by
+    simpa only [unsigned,List.map_map,Function.comp_def] using congrArg (List.map Fin.val) target
+  simp only [lowerAt,sourceSize,targetSize,sourceCode,targetCode]
+
+/-- The signed test uses only three sign lookups for each checked hint. -/
+theorem noApplicableHints_of_least (w : BraidWord n) (least : IsLeastNormal w)
+    (hints : List LoweringHint) (checked : hints.all (checkLoweringHint (w.map Crossing.index)) = true) :
+    noApplicableHints w hints = true := by
+  apply List.all_eq_true.mpr
+  intro h listed
+  cases signs : braidSigns (rotate w h.cut) h.first h.second h.third
+  · rfl
+  · let positive : BraidWord n := (w.map Crossing.index).map fun i => ⟨i,.positive⟩
+    have indices : positive.map Crossing.index = w.map Crossing.index := by
+      simp [positive,List.map_map,Function.comp_def]
+    have accepted : checkTo positive (fun v => lowerAt positive v h.targetCut) h.edits = true :=
+      List.all_eq_true.mp checked h listed
+    have lifted := checkTo_cycle_braid_of_signs indices h.cut h.first h.second h.third
+      (fun _ _ same => lowerAt_congr h.targetCut indices same) accepted signs
+    obtain ⟨v,move,goal⟩ := checkTo_sound lifted
+    obtain ⟨size,smaller⟩ := Bool.and_eq_true_iff.mp goal
+    exact False.elim (not_lower_at least move (beq_iff_eq.mp size) h.targetCut
+      (of_decide_eq_true smaller))
+
+/-- Discover hints for later checking against the same unsigned order. -/
+def loweringHints (order : List (Fin n)) : List LoweringHint :=
+  let positive : BraidWord n := order.map fun i => ⟨i,.positive⟩
+  ((List.range order.length).flatMap fun cut =>
+    (possibleBraids (rotate order cut)).filterMap fun edit =>
+      match edit with
+      | .braid i j k => do
+        let result ← BraidReduction.replay positive [.cycle cut,edit]
+        let targetCut ← (List.range result.target.length).find? fun r => lowerAt positive result.target r
+        return ⟨cut,i,j,k,targetCut⟩
+      | _ => none)
 
 end Jones.AdjacentProjection

@@ -86,53 +86,5 @@ It proves detection for all knot braids of word length at most eleven.
 The final axiom audit reports only `propext`, `Classical.choice`, and
 `Quot.sound`.
 
-## Twelve crossings
-
-`Proofs/TwelveCrossingReduction.lean` uses eleven-crossing detection as
-a premise to reduce twelve crossings to five strands. Every generator
-must occur at least twice, with four additional occurrences distributed
-among the generators. The existing doubled-boundary sign restrictions
-still apply.
-
-A separated five-strand word at this bound with every generator repeated
-can always be resolved. The balanced split gives two six-crossing,
-three-strand factors. `Proofs/SixCrossingOverlapFactor.lean` checks all
-4,096 signed words of that length after two necessary Burau tests for
-unit Jones coefficients. Each accepted replay uses local Artin moves
-and cycles only crossings disjoint from the seam with the other factor.
-It exposes a singleton that can be destabilized in the full braid.
-The remaining factor is detected by the three-strand theorem. Lean's
-kernel replay passed and the axiom audit reported only the permitted
-trio.
-
-A diagnostic for the nonseparated core assembled 26,108 unsigned
-orders from the three neighboring traces in 35 multiplicity profiles.
-The cyclic and horizontal reflection comparison leaves 1,677 orders
-in the diagnostic. `TwelveCrossing.reduce_twelve_to_orders` proves that
-these enumeration rules cover the unseparated case. The signed
-reduction uses the short-boundary restrictions, run-constant signs, and
-a signed braid-rewrite test that rejects any word with a lower unsigned
-representative. It retains the full unit Jones hypothesis.
-
-The first 64 orders have 16 survivors under the integer evaluation.
-A bounded shortening search found reductions for eight of them.
-These are run results. The exhaustive signed check and the claims for
-the outstanding representatives remain open.
-
-`unitAtTwoMod17_of_unitAtTwo` establishes a second necessary test.
-After one closure loop is removed, terms with an additional loop
-vanish modulo seventeen at bracket parameter two. The matching
-recurrence proves the resulting congruence.
-
-The exterior-operator table checks all 42 matchings, including every
-cup transition and each supertrace modulo seventeen. The matching
-recurrence and `Strands5.Exterior.exteriorTest_of_unit` certify this
-representation as a necessary condition for unit Jones coefficients.
-
-A separate Lean diagnostic evaluated the determinant of one minus
-the reduced Burau matrix at parameter minus one. The determinant test
-agreed with the checked matching residue on all 1,512 eligible signings
-of the first 64 orders, keeping 83 signings. Its correspondence with the
-exterior supertrace is still a proof obligation. Both matching-based
-checks of six sample orders reached the 20-second kernel limit, so this
-experiment does not establish a faster exhaustive check.
+The follow-up at twelve crossings is tracked in
+[the twelve-crossing notes](twelve-crossing-detection.md).
