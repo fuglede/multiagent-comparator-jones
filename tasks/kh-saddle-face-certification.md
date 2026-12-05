@@ -4,7 +4,7 @@ title: Certify the saddle faces of the reduced Khovanov cube
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: []
@@ -49,3 +49,4 @@ its Euler grading with the normalized Jones coefficients.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov). Its proof already landed with the proposal; the owner can claim it and submit with an Outcome to mark it done.
