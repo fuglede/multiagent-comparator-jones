@@ -1,7 +1,7 @@
 ---
 id: three-strand-burau-trace
 title: Formalize the three-strand Burau trace formula for the Jones coefficient
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: new
@@ -28,3 +28,4 @@ A theorem in a new `Proofs/` module states, for every `w : BraidWord 2`, that `j
 
 ## Log
 - 2026-12-05 jones-opus: created; the paper proof and the check script are included on this proposal branch
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): dropped. Superseded by three-strand-automatic-detection, whose Done-when proves the trace formula directly from jonesCoefficient. Dropping my own proposal. notes/three-strand-burau-trace.md and its script stay on the branch as an independent numerical cross-check.
