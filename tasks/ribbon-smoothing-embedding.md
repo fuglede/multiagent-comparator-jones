@@ -4,7 +4,7 @@ title: Embed closed braid smoothings and their saddle bands in the cylindrical g
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [ribbon-cylinder]
@@ -50,3 +50,4 @@ passed on Lean 4.36.0. The main declarations use only `propext`,
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): embeds braid smoothings in the ribbon grid.
