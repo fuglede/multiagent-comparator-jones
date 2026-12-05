@@ -347,6 +347,11 @@ private theorem tail_injective_on_grid {m n : Nat} {s t : Vertex}
     shiftRows_inverse (fun _ => previousRow_nextRow) ht] at hh
   exact hh
 
+/-- Each vertex is the directed source of one of the row slots. -/
+theorem exists_slot_tail {m n : Nat} {v : Vertex} (hv : InGrid n m v) :
+    ∃ s, InGrid n m s ∧ tail m s = v :=
+  ⟨tailInverse m v,tailInverse_in_grid hv,shiftRows_inverse (fun _ => nextRow_previousRow) hv⟩
+
 theorem successor_at_slot (rows : List (SmoothRow n)) {s : Vertex}
     (hs : InGrid n rows.length s) : successor rows (tail rows.length s) = head rows s := by
   unfold successor tail tailInverse

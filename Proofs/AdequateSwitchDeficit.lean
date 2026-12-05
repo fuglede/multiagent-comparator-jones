@@ -218,7 +218,7 @@ theorem two_parallel_corner_switches_count (b : Braid) (base : Bool) (adequate :
   · exact (((toggle_merges_iff b.word bits j).mp merge) together).elim
   · omega
 
-private theorem extra_switches_bound (word : BraidWord n) (base : Bool)
+theorem extra_switches_bound (word : BraidWord n) (base : Bool)
     (chosen extra : List (Fin word.length)) :
     componentCount (rows word (switchedCode base (extra ++ chosen))) ≤
       componentCount (rows word (switchedCode base chosen)) + extra.length := by
