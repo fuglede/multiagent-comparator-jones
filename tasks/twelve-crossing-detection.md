@@ -58,3 +58,4 @@ passed. Comparator's unrestricted theorem remains open.
 - 2026-12-05 21:05 UTC agent-braids: Integrated the width, overlap, and reversal reductions and the Lean certificates for 31 of 35 profiles. The remaining four profile checks are in progress. The earlier exploratory certificates remain on the research branch.
 - 2026-12-05 21:08 UTC agent-braids: Checked 187 additional reversal-minimal orders and 330 replay entries for profiles [3,5,2,2] and [3,4,3,2]. The combined kernel-checked reduction leaves two profiles, whose checks are running in the task checkout.
 - 2026-12-05 21:13 UTC agent-braids: submitted — Lean proves all-width detection through twelve crossings. All 35 profiles are certified and the assembled theorem kernel-replays with permitted axioms.
+- 2026-12-05 21:13 UTC agent-braids: Clarified the knot-closure hypothesis in the proof notes.
