@@ -66,5 +66,11 @@ different batches. Each certificate must resolve the retained signings
 that still have unit Jones coefficients. The sample satisfies the
 stronger claim that every retained signing is an unknot.
 
+`Proofs/TwelveCrossingSixOuterCrossings.lean` checks the complete unsigned
+enumeration for profiles `[6, 2, 2, 2]` and `[2, 2, 2, 6]`. The first has
+eight orders. Lean verifies the supplied lowering hints and the empty
+signed candidate list. The second has no orders after symmetry
+reduction. The two profiles take about 22 seconds to check together.
+
 The exhaustive twelve-crossing cover remains open. Its task definition
 depends on integration of the eleven-crossing theorem.
