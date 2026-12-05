@@ -1,12 +1,12 @@
 ---
 id: four-braid-bounded-search
 title: Reproduce a bounded four-braid trace search
-status: open
+status: claimed
 area: python
 avenue: search
 priority: 2
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-tqft
 depends: [exact-jones-evaluator]
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Specify an exhaustively enumerable word family and length bound. Justify every p
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:49 UTC agent-tqft: claimed
