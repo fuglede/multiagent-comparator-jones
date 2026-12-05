@@ -35,3 +35,13 @@ Euler normalization.
   three for its positive stabilization, and fifteen for each of the
   positive and negative trefoils. The unknot and positive trefoil
   counts agree with the reported diagnostic chain ranks.
+
+## Verification on the task branch
+
+The merge into `main` at `657dae3` passed the repository's full
+`scripts/check` gate. The claimed checkout reproduced the targeted
+`Proofs.BraidCubeStates` build and replayed `ResolutionLabeling`,
+`BraidCubeDifferential`, and `BraidCubeStates` with Lean's kernel
+checker. The audit covered the saddle output specification, both
+square-zero identities, basis uniqueness, state table, and the
+homological edge degree. Task lint and the whitespace check passed.

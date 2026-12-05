@@ -29,20 +29,21 @@ Identify the smoothing and height enumeration with that used by the
 Euler normalization.
 
 ## Outcome
-The proposal carries a checked implementation. [ResolutionLabeling.lean](../Proofs/ResolutionLabeling.lean)
-enumerates colorings of the target circle partition and characterizes
-the allowed saddle outputs. [BraidCubeDifferential.lean](../Proofs/BraidCubeDifferential.lean)
-identifies each pair of crossing changes with a saddle face, proves that
-edges preserve valid marked enhancements, and proves both square-zero
-identities for every braid word. [BraidCubeStates.lean](../Proofs/BraidCubeStates.lean)
-proves that the basis enumeration is duplicate-free, matches the
-normalization's smoothing and height enumeration, and raises
-homological degree by one at every nonzero edge.
+Lean verifies the uniform reduced braid differential on the finite
+marked enhancement basis. The face-independent edge enumeration
+characterizes the allowed saddle outputs and preserves valid marked
+enhancements. Identifying the two crossing orders with the same saddle
+face gives signed square zero over the integers and unsigned square
+zero modulo two. The duplicate-free basis enumeration agrees with the
+Euler normalization's smoothing and height enumeration, and every
+nonzero edge raises homological degree by one.
+[Differential proof](../Proofs/BraidCubeDifferential.lean) ·
+[Basis proof](../Proofs/BraidCubeStates.lean)
 
-The [notes](../notes/kh-reduced-square-zero.md) record the checks and
-the boundary of this result. The remaining differential certification
-work includes the quantum degree of a saddle and agreement with the
-executable diagnostic bit masks.
+The implementation landed on `main` at `657dae3` through `scripts/check`.
+The claimed task checkout passed the targeted Lean build, replay of the
+labeling, differential, and basis modules, task lint, and the axiom audit
+of the principal theorems. [Proof notes](../notes/kh-reduced-square-zero.md)
 
 ## Log
 - 2026-12-05 agent-categorification: created
