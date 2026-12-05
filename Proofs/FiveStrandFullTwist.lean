@@ -163,8 +163,8 @@ private theorem twistPower_follow (s : Sign) (n k : Nat) :
     rw [fullTwist_follow, ih]
 
 /-- Every integral full twist preserves the knot closure condition. -/
-theorem fullTwistInsertion_isKnot (w : BraidWord 4) (m : Int) (knot : IsKnot ⟨4,w⟩) :
-    IsKnot ⟨4,fullTwistInsertion w m⟩ := by
+theorem fullTwistInsertion_isKnot_iff (w : BraidWord 4) (m : Int) :
+    IsKnot ⟨4,fullTwistInsertion w m⟩ ↔ IsKnot ⟨4,w⟩ := by
   have same (k : Nat) :
       ClosurePermutation.follow ((fullTwistInsertion w m).map Crossing.index) k =
         ClosurePermutation.follow (w.map Crossing.index) k := by
@@ -172,10 +172,14 @@ theorem fullTwistInsertion_isKnot (w : BraidWord 4) (m : Int) (knot : IsKnot ⟨
     change ClosurePermutation.follow (w.map Crossing.index)
       (ClosurePermutation.follow ((twistPower (twistSign m) m.natAbs).map Crossing.index) k) = _
     rw [twistPower_follow]
-  change componentCount ((fullTwistInsertion w m).map fun c => (c.index,.crossed)) = 1
+  change componentCount ((fullTwistInsertion w m).map fun c => (c.index,.crossed)) = 1 ↔
+    componentCount (w.map fun c => (c.index,.crossed)) = 1
   rw [ClosurePermutation.componentCount_eq_cycleCount, ClosurePermutation.cycleCount_eq_of_follow_eq same,
     ← ClosurePermutation.componentCount_eq_cycleCount]
-  exact knot
+
+/-- Inserting an integral full twist in a knot word preserves knot closure. -/
+theorem fullTwistInsertion_isKnot (w : BraidWord 4) (m : Int) (knot : IsKnot ⟨4,w⟩) :
+    IsKnot ⟨4,fullTwistInsertion w m⟩ := (fullTwistInsertion_isKnot_iff w m).mpr knot
 
 private def constantTerm : Polynomial := [(-2,1),(0,1),(2,1)]
 
@@ -240,6 +244,33 @@ private theorem unitJones_fullTwistTraceShift (w : BraidWord 4) (knot : IsKnot �
   have equation := unitJones_reducedTracePolynomial _ (fullTwistInsertion_isKnot w m knot) unit
   rw [writhe_fullTwistInsertion, show (writhe w+20*m)/2 = writhe w/2+10*m by omega] at equation
   exact equation
+
+/-- Specialize the unit-Jones full-twist equation to a commutative ring. -/
+theorem unitJones_fullTwistTraceConstraintInRing {K : Type} [CommRing K] [Inhabited K]
+    (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a*weight b)
+    (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩) (m : Int)
+    (unit : jonesCoefficient ⟨4,fullTwistInsertion w m⟩ = oneCoefficient) :
+    let t := weight 1
+    let ti := weight (-1)
+    let s := t+ti
+    s*s-1+s*(weight (5*m)*standardBurauTrace4 t ti w)+weight (8*m)*oneThroughLaurentTrace t ti w =
+      weight (-(writhe w/2+10*m)) := by
+  have coefficients := unitJones_fullTwistTraceShift w knot m unit
+  have equation := weightedEval_congr weight (congrFun coefficients)
+  rw [fullTwistTraceShift, burauFullTwistTerm] at equation
+  have inv : weight 1*weight (-1) = 1 := by
+    rw [← weightAdd, show (1 + -1 : Int) = 0 by decide, weightZero]
+  have two : weight 2 = weight 1*weight 1 := weightAdd 1 1
+  have minusTwo : weight (-2) = weight (-1)*weight (-1) := by
+    rw [show (-2 : Int) = -1 + -1 by decide, weightAdd]
+  simp only [weightedEval_addShift weight weightAdd, weightedEval_nil, Ring.intCast_one, Semiring.one_mul,
+    weightedEval_burauTracePolynomial weight weightZero weightAdd,
+    weightedEval_oneThroughTracePolynomial weight weightZero weightAdd] at equation
+  simp only [constantTerm, weightedEval_cons, weightedEval_nil, Ring.intCast_one, Semiring.one_mul,
+    Semiring.add_zero, weightZero, two, minusTwo] at equation
+  dsimp only
+  grind only
 
 /-- Two distinct unit-Jones twist counts have a prescribed sum in terms
 of the block first moments and the base writhe. -/
