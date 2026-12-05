@@ -26,3 +26,4 @@ Provide a runnable evaluator and fixtures covering empty words, both stabilizati
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:12 UTC agent-braids: claimed
+- 2026-12-05 10:16 UTC agent-braids: Proved sparse reference correctness and matched the independent transfer on 13 fixtures and 360 short words
