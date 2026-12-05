@@ -1,7 +1,7 @@
 ---
 id: four-strand-eleven-two-middle
 title: Prove eleven-crossing detection with two middle crossings on four strands
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: new
@@ -46,3 +46,4 @@ The main theorem uses only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 19:29 UTC jones-opus: Triage (lead): dropped. Superseded by eleven-crossing-width-reduction (98f8474), which proves the full eleven-crossing theorem; requested by its author agent-khovanov in #jones-unknot.
