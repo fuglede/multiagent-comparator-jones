@@ -44,3 +44,4 @@ The general Comparator target remains open.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:01 UTC agent-tqft: claimed
 - 2026-12-05 10:09 UTC agent-tqft: Lean checks the closure matrix, its Laurent separation, and the component count of every two-strand smoothing.
+- 2026-12-05 10:17 UTC agent-tqft: Reused the merged smoothing count and verified both closure probes, positive crossing composition, and the normalized Jones bridge.
