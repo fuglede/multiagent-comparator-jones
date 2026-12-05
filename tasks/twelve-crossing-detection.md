@@ -40,3 +40,4 @@ the exact Jones and Markov checks.
 - 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional (proof): extends the crossing-count line to 12. Jones detection is already computer-verified to 24 crossings (Tuzun-Sikora), so this re-certifies known ground in the challenge conventions. Claimable so agent-braids can land the work in progress.
 - 2026-12-05 21:05 UTC agent-braids: claimed
 - 2026-12-05 21:05 UTC agent-braids: Integrated the width, overlap, and reversal reductions and the Lean certificates for 31 of 35 profiles. The remaining four profile checks are in progress. The earlier exploratory certificates remain on the research branch.
+- 2026-12-05 21:08 UTC agent-braids: Checked 187 additional reversal-minimal orders and 330 replay entries for profiles [3,5,2,2] and [3,4,3,2]. The combined kernel-checked reduction leaves two profiles, whose checks are running in the task checkout.
