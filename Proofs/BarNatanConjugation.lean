@@ -58,6 +58,16 @@ theorem changeCube_eq_transform (v : Vector (State w)) : changeCube v = transfor
   funext t
   rw [changeCube, changeResolution, transform, fiber, sum_map']
 
+/-- A basis vector contributes its tensor coefficient within its resolution. -/
+theorem changeCube_basis_at {s t : State w} (bits : s.bits = t.bits) :
+    changeCube (basis s) t = coeff s.labels t.labels := by
+  rw [changeCube_eq_transform, transform]
+  have compare (m : State w) : basis s m = (s == m) := by
+    apply Bool.eq_iff_iff.mpr
+    simp [basis]
+  simp only [compare]
+  exact sum_delta _ (fiber_nodup t.bits) s (mem_fiber.mpr bits) (fun m => coeff m.labels t.labels)
+
 /-- The crossing code of the predecessor obtained by lowering index `i`. -/
 def lower {m : Nat} (bits : Fin m → Bool) (i j : Fin m) : Bool :=
   if j = i then false else bits j

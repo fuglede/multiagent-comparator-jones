@@ -100,7 +100,7 @@ def filteredModel (c : FiniteComplex) (d : Complex c.Index)
     FilteredModel (reduce c) d :=
   modelWithin _ c (Nat.le_refl _) d keepOrdinary keepDeformed agree shift
 
-private theorem monomial_raises_homological (b : Braid) :
+theorem monomial_raises_homological (b : Braid) :
     RaisesDegree (fun s : ConcreteCube.State b.word => s.bidegree.1) (monomialComplex b.word) := by
   intro p v support
   change supportedIn _ (p + 1) (BarNatanConcreteSaddles.extendWith _ v)

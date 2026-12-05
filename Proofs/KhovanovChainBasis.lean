@@ -100,7 +100,8 @@ private theorem closedComponents_nodup (rows : ResolvedRows n) :
   obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil a (closedComponents_nonempty ha)
   exact separate v hv v hv rfl
 
-private theorem markedCount_closedComponents (rows : ResolvedRows n) :
+/-- Exactly one closed circle contains the reduction mark. -/
+theorem markedCount_closedComponents (rows : ResolvedRows n) :
     (closedComponents rows).countP (·.contains mark) = 1 := by
   let cs := closedComponents rows
   obtain ⟨c, hc, hm, only⟩ := marked_vertex_unique_block rows
