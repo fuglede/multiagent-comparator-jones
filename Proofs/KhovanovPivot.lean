@@ -358,5 +358,20 @@ theorem reduced_apply (w : Vector e.Surviving) :
   simp only [e.restrict_add, e.restrict_h, add_zero]
   simp [h, d.map_scale]
 
+theorem extend_basis (s : e.Surviving) : e.extend (basis s) = basis s.val := by
+  funext t
+  by_cases ht : t ≠ e.source ∧ t ≠ e.target
+  · simp [extend, basis, ht, Subtype.ext_iff]
+  · have ne : s.val ≠ t := fun h => ht (h ▸ s.property)
+    simp [extend, basis, ht, ne]
+
+/-- A surviving matrix entry changes by the product of the two entries
+incident to the canceled pair. -/
+theorem reduced_coefficient (s t : e.Surviving) :
+    e.reduced.d (basis s) t = (d.d (basis s.val) t.val ^^
+      (d.d (basis s.val) e.target && d.d (basis e.source) t.val)) := by
+  rw [e.reduced_apply, e.extend_basis]
+  rfl
+
 end Entry
 end Jones.Khovanov.Pivot

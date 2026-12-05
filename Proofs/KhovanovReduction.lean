@@ -92,7 +92,7 @@ theorem coefficient_eq (c : FiniteComplex) (s t : c.Index) :
     c.coefficient s t = c.differential.d (basis s) t :=
   c.columns_correct s t
 
-private theorem basis_supported [DecidableEq α] (grade : α → γ) (s : α) :
+theorem basis_supported [DecidableEq α] (grade : α → γ) (s : α) :
     supportedIn grade (grade s) (basis s) := by
   intro t h
   have ne : s ≠ t := fun ht => h (congrArg grade ht.symm)
@@ -142,10 +142,11 @@ private theorem differential_sumVectors (d : Complex β) (nodes : List α) (term
   | nil => exact d.map_zero
   | cons s rest ih => rw [sumVectors_cons, sumVectors_cons, d.map_add, ih]
 
-private theorem sum_of_basis (c : FiniteComplex) (v : Vector c.Index) :
-    sumVectors c.nodes (fun s => scale (v s) (basis s)) = v := by
+private theorem sum_of_basis [DecidableEq α] (nodes : List α) (nodup : nodes.Nodup)
+    (complete : ∀ s, s ∈ nodes) (v : Vector α) :
+    sumVectors nodes (fun s => scale (v s) (basis s)) = v := by
   funext t
-  have term (s : c.Index) :
+  have term (s : α) :
       scale (v s) (basis s) t = (Linearization.coefficient [t] s && v s) := by
     change (v s && decide (s = t)) = _
     by_cases h : s = t
@@ -155,22 +156,33 @@ private theorem sum_of_basis (c : FiniteComplex) (v : Vector c.Index) :
       simp [Linearization.coefficient, h, cmp]
   unfold sumVectors
   rw [Linearization.sum_congr (fun s _ => term s),
-    Linearization.sum_coefficient c.nodes c.nodup c.complete]
+    Linearization.sum_coefficient nodes nodup complete]
   simp
 
-/-- A linear differential is determined by its columns. -/
+/-- A square-zero map on the same basis is determined by its columns. -/
+theorem differential_from_basis [DecidableEq α] (nodes : List α) (nodup : nodes.Nodup)
+    (complete : ∀ s, s ∈ nodes) (d : Complex α) (v : Vector α) (t : α) :
+    d.d v t = sum nodes (fun s => v s && d.d (basis s) t) := by
+  have matrix : d.d v = sumVectors nodes (fun s => d.d (scale (v s) (basis s))) := by
+    rw [← differential_sumVectors, sum_of_basis nodes nodup complete v]
+  rw [matrix]
+  unfold sumVectors
+  apply Linearization.sum_congr
+  intro s _
+  change d.d (scale (v s) (basis s)) t = _
+  rw [d.map_scale]
+  rfl
+
+theorem differential_eq_zero_of_columns_zero (c : FiniteComplex) (d : Complex c.Index)
+    (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by
+  funext t
+  simp [differential_from_basis c.nodes c.nodup c.complete d v t, columns, zero]
+
 theorem differential_eq_zero_of_no_pivot (c : FiniteComplex) (noneFound : c.findPivot = none)
     (v : Vector c.Index) : c.differential.d v = zero := by
-  rw [← sum_of_basis c v, differential_sumVectors]
-  funext t
-  unfold sumVectors
-  have ht (s : c.Index) : c.differential.d (scale (v s) (basis s)) t = false := by
-    rw [c.differential.map_scale]
-    change (v s && c.differential.d (basis s) t) = false
-    rw [← c.coefficient_eq, c.coefficient_zero_of_no_pivot noneFound]
-    simp
-  rw [Linearization.sum_congr (fun s _ => ht s), Linearization.sum_false]
-  rfl
+  apply c.differential_eq_zero_of_columns_zero c.differential _ v
+  intro s t
+  rw [← c.coefficient_eq, c.coefficient_zero_of_no_pivot noneFound]
 
 private theorem lookup_map_present [DecidableEq α] (nodes : List α) (f : α → β)
     {x : α} (member : x ∈ nodes) :
@@ -197,14 +209,6 @@ theorem cache_correct [DecidableEq α] (nodes : List α) (entry : α → α → 
   rw [lookup_map_present nodes _ (complete s), Option.getD_some,
     lookup_map_present nodes _ (complete t), Option.getD_some]
 
-private theorem extend_basis_of_survivor (c : FiniteComplex) (e : Entry c.differential)
-    (s : e.Surviving) : e.extend (basis s) = basis s.val := by
-  funext t
-  by_cases ht : t ≠ e.source ∧ t ≠ e.target
-  · simp [Entry.extend, basis, ht, Subtype.ext_iff]
-  · have ne : s.val ≠ t := fun h => ht (h ▸ s.property)
-    simp [Entry.extend, basis, ht, ne]
-
 private theorem pivot_degree (c : FiniteComplex) (e : Entry c.differential) :
     c.degree e.target = up (c.degree e.source) :=
   c.degree_of_nonzero ((c.coefficient_eq e.source e.target).trans e.nonzero)
@@ -216,9 +220,9 @@ private def updatedEntry (c : FiniteComplex) (e : Entry c.differential)
 private theorem updatedEntry_correct (c : FiniteComplex) (e : Entry c.differential)
     (s t : e.Surviving) :
     updatedEntry c e s t = e.reduced.d (basis s) t := by
-  rw [e.reduced_apply, extend_basis_of_survivor c e]
+  rw [e.reduced_coefficient]
   unfold updatedEntry
-  simp only [Entry.restrict, add, scale, c.coefficient_eq]
+  simp only [c.coefficient_eq]
 
 /-- Take the certified pivot step and cache the rank-one matrix update on
 the retained basis. -/
@@ -244,6 +248,11 @@ def remove (c : FiniteComplex) (e : Entry c.differential) : FiniteComplex where
 theorem remove_length (c : FiniteComplex) (e : Entry c.differential) :
     (c.remove e).nodes.length + 2 = c.nodes.length :=
   e.remaining_length c.nodes c.nodup (c.complete e.source) (c.complete e.target)
+
+theorem remove_coefficient (c : FiniteComplex) (e : Entry c.differential) (s t : e.Surviving) :
+    (c.remove e).coefficient s t = (c.coefficient s.val t.val ^^
+      (c.coefficient s.val e.target && c.coefficient e.source t.val)) :=
+  (c.remove e).coefficient_eq s t |>.trans (updatedEntry_correct c e s t).symm
 
 theorem remove_euler (c : FiniteComplex) (e : Entry c.differential) (q : Int) :
     rankEulerCoefficient (c.remove e).degreeTable q = rankEulerCoefficient c.degreeTable q :=
@@ -278,10 +287,17 @@ theorem fromHomology_preserves_degree (c : FiniteComplex) (e : Entry c.different
 
 end FiniteComplex
 
+/-- The sequence of pivots used to reach a reduced finite complex. -/
+inductive PivotPath : FiniteComplex → FiniteComplex → Type 1 where
+  | refl (c : FiniteComplex) : PivotPath c c
+  | step {c rest : FiniteComplex} (e : Entry c.differential) (tail : PivotPath (c.remove e) rest) :
+      PivotPath c rest
+
 /-- A zero-differential complex equipped with the graded homology
 comparison and Euler certificate for the original complex. -/
 structure NormalForm (input : FiniteComplex) where
   terminal : FiniteComplex
+  path : PivotPath input terminal
   zeroDifferential : ∀ v, terminal.differential.d v = zero
   lift : terminal.differential.Homology → input.differential.Homology
   lower : input.differential.Homology → terminal.differential.Homology
@@ -302,6 +318,7 @@ private def reduceWithin (fuel : Nat) (c : FiniteComplex)
   match h : c.findPivot with
   | none =>
     { terminal := c
+      path := .refl c
       zeroDifferential := c.differential_eq_zero_of_no_pivot h
       lift := id
       lower := id
@@ -320,6 +337,7 @@ private def reduceWithin (fuel : Nat) (c : FiniteComplex)
     | k + 1 =>
       let tail := reduceWithin k (c.remove e) (by have size := c.remove_length e; omega)
       { terminal := tail.terminal
+        path := .step e tail.path
         zeroDifferential := tail.zeroDifferential
         lift := fun x => e.onHomology (tail.lift x)
         lower := fun x => tail.lower (e.fromHomology x)
