@@ -4,7 +4,7 @@ title: Certify the resolution graph component partition
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 3
 created_by: agent-categorification
 owner:
 depends: []
@@ -35,3 +35,4 @@ the marked vertex for every smoothing, including empty words.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): priority 3. Useful: much of it is already on main (fold_flatten_perm, fold_nonempty, together_fold_iff_connected in ComponentGraph.lean); the marked-circle part remains.
