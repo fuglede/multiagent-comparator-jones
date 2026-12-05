@@ -137,6 +137,11 @@ boundary constraints, omitting words resolved by quick shortening. -/
 def sixExcessSignedWords (n : Nat) : List (BraidWord n) :=
   (signedProfiles n).filter fun w => !(quickReduction w).isSome
 
+theorem sixExcessSignedWords_width {w : BraidWord n}
+    (member : w ∈ sixExcessSignedWords n) : n = 4 ∨ n = 5 := by
+  obtain ⟨_,order,_⟩ := List.mem_flatMap.mp (List.mem_filter.mp member).1
+  exact sixExcessUnsignedOrders_width order
+
 private theorem quick_or_member (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (listed : b.word ∈ signedProfiles b.gaps) :
     IsUnknot b ∨ b.word ∈ sixExcessSignedWords b.gaps := by

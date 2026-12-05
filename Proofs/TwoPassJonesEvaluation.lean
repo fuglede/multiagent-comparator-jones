@@ -98,7 +98,8 @@ private theorem evaluate_fold (a : Rat) (ha : a ≠ 0) (states : List (Rows n ×
 def normalize (a : Rat) (word : BraidWord n) : Rat :=
   (Khovanov.paritySign (Khovanov.writhe word) : Rat) * a ^ (-3 * Khovanov.writhe word)
 
-private theorem evaluate_reference (a : Rat) (ha : a ≠ 0) (w : BraidWord n) :
+/-- Evaluate the reference Laurent polynomial by the normalized bracket state sum. -/
+theorem evaluate_reference (a : Rat) (ha : a ≠ 0) (w : BraidWord n) :
     evaluate a (referencePolynomial ⟨n,w⟩) =
       normalize a w * ((bracketStates w).map (fun (rows,s) =>
         a ^ s * loopValue a ^ (componentCount rows - 1))).sum := by

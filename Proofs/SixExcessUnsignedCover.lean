@@ -392,6 +392,13 @@ indexed by gap count. -/
 def sixExcessUnsignedOrders (n : Nat) : List (List Nat) :=
   (batches n).flatMap Batch.representatives
 
+theorem sixExcessUnsignedOrders_width {n : Nat} {order : List Nat}
+    (member : order ∈ sixExcessUnsignedOrders n) : n = 4 ∨ n = 5 := by
+  match n with
+  | 4 => exact .inl rfl
+  | 5 => exact .inr rfl
+  | 0 | 1 | 2 | 3 | k+6 => simp [sixExcessUnsignedOrders,batches] at member
+
 theorem six_excess_unsigned_orders_four : (sixExcessUnsignedOrders 4).length = 46 := by decide +kernel
 
 theorem six_excess_unsigned_orders_five : (sixExcessUnsignedOrders 5).length = 9 := by decide +kernel
