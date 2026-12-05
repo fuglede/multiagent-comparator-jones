@@ -12,29 +12,26 @@ Markov replays. The checker compares the reached word and the source
 after sorting commuting outer generators. Lean proves every row yields
 an equivalence of unknot status.
 
-The width-changing replay checks the usual Markov stabilization and its
-derived left-hand version. Before a destabilization, it re-embeds the
-purported smaller word and checks equality with the rotated larger word.
-Six representatives have checked sequences ending at the one-strand
-braid, leaving 19 representatives in the table.
+The width-changing replay checks right and left Markov stabilizations,
+destabilizations, exchange moves and flypes. Before a destabilization, it
+re-embeds the smaller word and checks equality with the rotated larger
+word. The flype proof works for a block of crossings at one generator
+and one additional crossing at that generator. It uses the stabilization
+sequence in Lipshitz, Ng and Sarkar, [*On transverse invariants from
+Khovanov homology*, equation (2.1)](https://sites.math.duke.edu/~ng/math/papers/olga.pdf#page=5).
+Exchanging opposite outer crossings is a special case. Reflecting the
+gap indices gives the corresponding left moves.
+
+Twenty-one representatives have kernel-checked sequences to the
+one-strand braid. Four remain. The search used bounded queues and stored
+only the successful move lists in the checked module. The generators
+and diagnostics are in this worktree's `.lake` directory.
 
 Evaluating the computed cover gives 98 words after the first shortening
 table and zero words outside the symmetry table. The reduction theorem
 retains a case for words outside that table pending a kernel proof of
 exhaustiveness. The orbit and unknot replay tables themselves are checked
 by kernel reduction.
-
-The search generators and diagnostics are in this worktree's `.lake`
-directory. The mixed-width search bounded the word length by 14 and
-popped at most 460 states per representative. A separate search found
-the rest of each successful sequence. The proof consumes the resulting
-move lists and does not run either search.
-
-A bounded exchange-move probe reached nine crossings for representatives
-6, 9, 14, and 24, using zero-based indices in the orbit list. Those paths
-are exploratory. The exchange step still needs a Markov certificate in
-the repository's presentation. The remaining representative count
-includes all four.
 
 For the coverage check, the unsigned enumeration evaluates to 927
 roots. A kernel smoke test checked eight explicit roots, spread across

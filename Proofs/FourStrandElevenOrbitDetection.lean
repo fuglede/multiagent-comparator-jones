@@ -1,7 +1,7 @@
 import Proofs.FourStrandElevenOrbits
 import Proofs.BraidMarkovReplay
 
-/-! Explicit Markov sequences to the unknot for six orbit representatives. -/
+/-! Explicit Markov sequences to the unknot for twenty-one orbit representatives. -/
 
 namespace Jones.FourStrandEleven
 
@@ -69,6 +69,125 @@ private def certificates : List (Nat × List BraidMarkovReplay.Edit) := [
     .trim 6 true,
     .fixed 2 [.cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 0],
     .trim 0 false,
+    .trim 0 false]),
+  (6, [.exchange 6 10 false,
+    .fixed 3 [.cycle 5, .braid 0 0 0, .cycle 4, .braid 0 0 0, .cycle 9, .cancel 0 1, .braid 0 0 1, .cycle 8, .cancel 0 0, .braid 0 0 1, .cycle 1, .braid 0 0 1],
+    .trim 1 true,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 3, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (9, [.exchange 6 10 false,
+    .fixed 3 [.cycle 5, .braid 0 0 0, .cycle 4, .braid 0 0 0, .cycle 9, .cancel 0 1, .braid 0 0 1, .cycle 8, .cancel 0 0, .braid 0 0 1, .cycle 2, .braid 0 0 0, .cycle 2, .cancel 0 1],
+    .trim 3 false,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (14, [.exchange 6 10 false,
+    .fixed 3 [.cycle 9, .braid 0 0 0, .cycle 8, .braid 0 0 1, .cycle 2, .braid 0 0 0, .cycle 7, .braid 0 0 0, .cycle 2, .cancel 0 1, .cycle 5, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .stabilize 3 true .negative,
+    .fixed 4 [.cycle 6, .braid 0 0 1, .cycle 2, .braid 1 1 2],
+    .trim 1 false,
+    .fixed 3 [.cycle 1, .braid 0 0 1],
+    .trim 1 true,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (24, [.fixed 3 [.cycle 1, .braid 0 0 0, .cycle 5, .braid 0 0 0],
+    .exchange 3 9 false,
+    .fixed 3 [.cycle 2, .braid 0 0 0, .cycle 6, .braid 0 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 1, .cycle 1, .braid 0 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 1, .exposeCycle 1, .braid 0 0 0],
+    .trim 1 true,
+    .fixed 2 [.cycle 5, .cancel 0 0, .cycle 3, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false]),
+  (1, [.flype 1 3 4 true,
+    .fixed 3 [.braid 0 0 0, .cycle 10, .cancel 0 0, .cycle 6, .braid 0 0 0],
+    .flype 8 2 3 false,
+    .fixed 3 [.braid 0 0 0, .cycle 8, .cancel 0 0, .cycle 5, .exposeCycle 2, .cycle 1, .braid 0 0 1, .cycle 2, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 3 false,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (4, [.flype 1 3 4 true,
+    .fixed 3 [.braid 0 0 0, .cycle 10, .cancel 0 0],
+    .flype 2 2 7 true,
+    .stabilize 7 true .negative,
+    .fixed 4 [.cycle 6, .braid 2 2 2, .cycle 4, .braid 0 0 1, .cycle 6, .braid 0 0 0],
+    .trim 1 true,
+    .fixed 3 [.cycle 1, .braid 0 0 0],
+    .trim 1 false,
+    .fixed 2 [.cycle 7, .cancel 0 0, .braid 0 0 0, .cycle 5, .cancel 0 0, .braid 0 0 0, .cycle 3, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false]),
+  (5, [.flype 9 2 8 false,
+    .fixed 3 [.cycle 10, .braid 0 0 0, .cycle 9, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .flype 1 3 4 true,
+    .fixed 3 [.cycle 2, .exposeCycle 3, .cycle 2, .braid 0 0 2, .cycle 4, .braid 0 0 0, .cycle 7, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 5 false,
+    .fixed 2 [.cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (7, [.fixed 3 [.cycle 4, .braid 0 0 0],
+    .flype 8 2 4 true,
+    .fixed 3 [.cycle 10, .braid 0 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 7, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 6, .exposeCycle 1, .exposeCycle 1, .braid 0 0 1],
+    .trim 1 true,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false]),
+  (8, [.fixed 3 [.cycle 6, .braid 0 0 0],
+    .flype 2 2 9 false,
+    .fixed 3 [.cycle 9, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 5, .braid 0 0 0],
+    .flype 2 2 7 false,
+    .fixed 3 [.cycle 7, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .flype 0 2 3 true,
+    .fixed 3 [.cycle 2, .exposeCycle 2, .cycle 1, .braid 0 0 1, .cycle 2, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 3 false,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (10, [.flype 1 2 3 true,
+    .fixed 3 [.braid 0 0 0, .cycle 10, .cancel 0 0],
+    .flype 4 2 4 false,
+    .fixed 3 [.cycle 8, .braid 0 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 0, .exposeCycle 1, .braid 0 0 1, .cycle 1, .braid 0 0 1],
+    .trim 1 false,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 3, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false]),
+  (11, [.flype 1 2 3 true,
+    .fixed 3 [.braid 0 0 0, .cycle 10, .cancel 0 0, .cycle 7, .exposeCycle 2, .cycle 1, .braid 0 0 1, .cycle 8, .braid 0 0 0],
+    .trim 1 false,
+    .fixed 2 [.cycle 7, .cancel 0 0, .braid 0 0 0, .cycle 5, .cancel 0 0, .cycle 3, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (12, [.flype 9 2 7 false,
+    .fixed 3 [.cycle 10, .braid 0 0 0, .cycle 10, .braid 0 0 0, .cycle 9, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .flype 2 2 3 true,
+    .fixed 3 [.cycle 2, .exposeCycle 2, .cycle 1, .braid 0 0 3, .cycle 8, .braid 0 0 0],
+    .trim 1 true,
+    .fixed 2 [.cycle 4, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false]),
+  (13, [.flype 1 2 3 true,
+    .fixed 3 [.braid 0 0 0, .cycle 10, .cancel 0 0, .cycle 8, .exposeCycle 1, .braid 0 0 1],
+    .exchange 1 6 false,
+    .fixed 3 [.braid 0 0 0, .cycle 5, .braid 0 0 0, .cycle 2, .cancel 0 1, .braid 0 0 1, .cycle 6, .cancel 0 0],
+    .trim 0 true,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false]),
+  (15, [.flype 9 2 8 false,
+    .fixed 3 [.cycle 10, .braid 0 0 0, .cycle 9, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 5, .exposeCycle 1, .braid 0 0 2, .cycle 1, .braid 0 0 2],
+    .trim 1 true,
+    .fixed 2 [.cycle 7, .cancel 0 0, .cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (19, [.fixed 3 [.insert 2 .positive, .cycle 1, .braid 0 0 2, .cycle 10, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .flype 10 2 8 false,
+    .fixed 3 [.cycle 10, .braid 0 0 0, .cycle 9, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .flype 1 2 4 true,
+    .fixed 3 [.cycle 3, .exposeCycle 2, .cycle 1, .braid 0 0 2, .cycle 8, .braid 0 0 0],
+    .trim 1 true,
+    .fixed 2 [.cycle 7, .cancel 0 0, .cycle 4, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 0 false,
     .trim 0 false])
 ]
 
@@ -85,7 +204,7 @@ private theorem certificates_verified : certificates.all verifiedUnknot = true :
 def certifiedRepresentatives : List Word :=
   certificates.filterMap fun entry => orbitRepresentatives[entry.1]?
 
-theorem certifiedRepresentatives_length : certifiedRepresentatives.length = 6 := by
+theorem certifiedRepresentatives_length : certifiedRepresentatives.length = 21 := by
   decide +kernel
 
 theorem certifiedRepresentative_isUnknot (w : Word) (listed : w ∈ certifiedRepresentatives) :
@@ -98,7 +217,7 @@ theorem certifiedRepresentative_isUnknot (w : Word) (listed : w ∈ certifiedRep
 def remainingRepresentatives : List Word :=
   orbitRepresentatives.filter (!certifiedRepresentatives.contains ·)
 
-theorem remainingRepresentatives_length : remainingRepresentatives.length = 19 := by
+theorem remainingRepresentatives_length : remainingRepresentatives.length = 4 := by
   decide +kernel
 
 /-- Remove the orbit representatives with a checked Markov sequence to the unknot. -/

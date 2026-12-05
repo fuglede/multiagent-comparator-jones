@@ -52,10 +52,20 @@ theorem isUnknot_reverseWord_iff (b : Braid) : IsUnknot (reverseWord b) ↔ IsUn
 /-- Reflect the gap indices without changing row order. -/
 def reflectWord (b : Braid) : Braid := ⟨b.gaps, b.word.map HorizontalReflection.reflectCrossing⟩
 
+private theorem reflectWord_eq (b : Braid) : reflectWord b = reverseReflect (reverseWord b) := by
+  cases b
+  simp [reflectWord, reverseReflect, reverseWord]
+
+@[simp] theorem reflectWord_twice (b : Braid) : reflectWord (reflectWord b) = b := by
+  cases b
+  simp [reflectWord, HorizontalReflection.reflectCrossing, List.map_map, Function.comp_def]
+
+theorem markov_reflectWord {a b : Braid} (move : MarkovEquivalent a b) :
+    MarkovEquivalent (reflectWord a) (reflectWord b) := by
+  rw [reflectWord_eq, reflectWord_eq]
+  exact markov_reverseReflect (markov_reverse move)
+
 theorem isUnknot_reflectWord_iff (b : Braid) : IsUnknot (reflectWord b) ↔ IsUnknot b := by
-  have same : reflectWord b = reverseReflect (reverseWord b) := by
-    cases b
-    simp [reflectWord, reverseReflect, reverseWord]
-  rw [same, isUnknot_reverseReflect_iff, isUnknot_reverseWord_iff]
+  rw [reflectWord_eq, isUnknot_reverseReflect_iff, isUnknot_reverseWord_iff]
 
 end Jones.BraidOrderSymmetry

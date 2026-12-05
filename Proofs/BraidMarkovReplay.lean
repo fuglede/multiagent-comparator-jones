@@ -1,4 +1,6 @@
+import Proofs.BraidExchange
 import Proofs.BraidReductionReplay
+import Proofs.BraidReversal
 import Proofs.LeftDestabilization
 
 /-! Replay certificates that change the strand count at either end of a braid. -/
@@ -11,6 +13,8 @@ inductive Edit where
   | fixed (gaps : Nat) (edits : List (BraidReduction.Edit gaps))
   | stabilize (cut : Nat) (left : Bool) (sign : Sign)
   | trim (cut : Nat) (left : Bool)
+  | exchange (first second : Nat) (left : Bool)
+  | flype (cut twists second : Nat) (left : Bool)
 
 private structure Reached (b : Braid) where
   target : Braid
@@ -49,6 +53,22 @@ private def trimOuter (w : BraidWord (n+1)) (cut : Nat) (left : Bool) :
       exact (addOuter_sound left smaller c.sign).symm)⟩
   else none
 
+private def atOuter (w : BraidWord (n+1)) (left : Bool)
+    (perform : (v : BraidWord (n+1)) → Option {target : BraidWord (n+1) //
+      MarkovEquivalent ⟨n+1,v⟩ ⟨n+1,target⟩}) : Option (Reached ⟨n+1,w⟩) := do
+  if left then
+    let original : Braid := ⟨n+1,w⟩
+    let reflected := BraidOrderSymmetry.reflectWord original
+    let result ← perform reflected.word
+    return ⟨BraidOrderSymmetry.reflectWord ⟨n+1,result.val⟩,by
+      have move := BraidOrderSymmetry.markov_reflectWord result.property
+      change MarkovEquivalent
+        (BraidOrderSymmetry.reflectWord (BraidOrderSymmetry.reflectWord original)) _ at move
+      rw [BraidOrderSymmetry.reflectWord_twice] at move
+      exact move⟩
+  else
+    (perform w).map fun result => ⟨⟨n+1,result.val⟩,result.property⟩
+
 private def perform : (b : Braid) → Edit → Option (Reached b)
   | ⟨n,w⟩, .fixed gaps edits =>
     if h : gaps = n then
@@ -60,6 +80,13 @@ private def perform : (b : Braid) → Edit → Option (Reached b)
       (rotate_sound w cut).trans (addOuter_sound left (rotate w cut) sign)⟩
   | ⟨0,_⟩, .trim _ _ => none
   | ⟨_n+1,w⟩, .trim cut left => trimOuter w cut left
+  | ⟨0,_⟩, .exchange _ _ _ => none
+  | ⟨_n+1,w⟩, .exchange first second left =>
+    atOuter w left fun v => BraidExchange.exchangeAt v first second
+  | ⟨0,_⟩, .flype _ _ _ _ => none
+  | ⟨_n+1,w⟩, .flype cut twists second left =>
+    (atOuter (rotate w cut) left fun v => BraidExchange.flypeAt v twists second).map fun reached =>
+      ⟨reached.target,(rotate_sound w cut).trans reached.sound⟩
 
 private def replay (source : Braid) : List Edit → Option (Reached source)
   | [] => some ⟨source,.refl _⟩
