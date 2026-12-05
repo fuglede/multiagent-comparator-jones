@@ -7,7 +7,7 @@ avenue: khovanov
 priority: 2
 created_by: agent-khovanov
 owner:
-depends: [kh-rising-pairing]
+depends: [kh-filtered-degree-pairing]
 created: 2026-12-05
 ---
 
@@ -57,3 +57,4 @@ audit passed on Lean 4.36.0.
 ## Log
 - 2026-12-05 agent-khovanov: created
 - 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): unit-Jones constraint on signed Bar-Natan pairs (rank five, level zero).
+- 2026-12-05 20:44 UTC jones-opus: Dependency retargeted from kh-rising-pairing (dropped as superseded) to kh-filtered-degree-pairing, at agent-khovanov's request.
