@@ -1,5 +1,5 @@
 import Proofs.KhovanovChainBasis
-import Proofs.BraidFaceDifferential
+import Proofs.ResolutionLabeling
 
 namespace Jones.Khovanov.SaddleEnumeration
 
@@ -114,91 +114,21 @@ theorem mem_edgeColors_iff (rows next : ResolvedRows n) {u v : Vertex}
     rw [he]
     exact (allowed_iff rows hu hv pad).mpr step
 
-namespace Face
-
-variable (face : Face n)
-
-private theorem rowLength (corner : Face.Corner) :
-    (face.rowsAt corner).length = face.rows.length := by
-  cases corner <;> simp [Face.rowsAt, Face.firstCorner, Face.secondCorner, Face.finalCorner]
-
-private theorem portMem (corner : Face.Corner) (p : Port) :
-    face.tailVertex p ∈ closedVertices n ((face.rowsAt corner).map toRouting).length := by
-  rw [List.length_map, rowLength face]
-  exact mem_closedVertices.mpr (face.tailVertex_in_grid p)
-
-/-- The executable target enumeration agrees with the reduced face lists. -/
-theorem edgeColors_perm_reducedStepImages (corner next : Face.Corner) (s : Saddle)
-    (perm : face.permutationAt next = switch (face.permutationAt corner) s)
-    {input : Vertex → Bool} (colored : Coloring (face.graph corner) input) (marked : input mark = true)
-    (padding : ∀ x ∉ closedVertices n face.rows.length, input x = false) :
-    (edgeColors ((face.rowsAt corner).map toRouting) ((face.rowsAt next).map toRouting)
-      (face.tailVertex s.left) (face.tailVertex s.right) input).Perm
-      (face.reducedStepImages corner s mark input) := by
-  rw [face.reducedStepImages_eq corner s mark colored marked]
-  apply (List.perm_ext_iff_of_nodup (edgeColors_nodup _ _ _ _ _) (face.stepImages_nodup _ _ _)).mpr
+/-- The finite predicate gives the same eligible marked colorings as the
+reference saddle relation, with each coloring appearing once. -/
+theorem edgeColors_perm_markedSaddleImages (rows next : ResolvedRows n) {u v : Vertex}
+    (hu : u ∈ closedVertices n rows.length) (hv : v ∈ closedVertices n rows.length)
+    (len : next.length = rows.length) {input : Vertex → Bool}
+    (padding : ∀ x ∉ closedVertices n rows.length, input x = false) :
+    (edgeColors rows next u v input).Perm
+      ((ResolutionLabeling.saddleImages rows next u v input).filter (· mark)) := by
+  have hn : ((ResolutionLabeling.saddleImages rows next u v input).filter (· mark)).Nodup :=
+    (ResolutionLabeling.saddleImages_nodup _ _ _ _ _).filter _
+  apply (List.perm_ext_iff_of_nodup (edgeColors_nodup _ _ _ _ _) hn).mpr
   intro output
-  have len : ((face.rowsAt next).map toRouting).length = ((face.rowsAt corner).map toRouting).length := by
-    simp [rowLength face]
-  rw [mem_edgeColors_iff _ _ (portMem face _ _) (portMem face _ _) len
-    (by simpa only [List.length_map, rowLength face] using padding)]
-  constructor
-  · rintro ⟨constant, _, step⟩
-    exact (face.mem_stepImages s perm colored).mpr ⟨constant, step⟩
-  · intro h
-    obtain ⟨constant, step⟩ := (face.mem_stepImages s perm colored).mp h
-    exact ⟨constant, face.step_preserves_mark corner s h colored marked, step⟩
+  rw [mem_edgeColors_iff rows next hu hv len padding, List.mem_filter,
+    ResolutionLabeling.mem_saddleImages rows next u v len hu hv input output]
+  exact ⟨fun ⟨colored, marked, step⟩ => ⟨⟨colored, step⟩, marked⟩,
+    fun ⟨⟨colored, step⟩, marked⟩ => ⟨colored, marked, step⟩⟩
 
-def faceEdgeColors (corner next : Face.Corner) (s : Saddle) (input : Vertex → Bool) :
-    List (Vertex → Bool) :=
-  edgeColors ((face.rowsAt corner).map toRouting) ((face.rowsAt next).map toRouting)
-    (face.tailVertex s.left) (face.tailVertex s.right) input
-
-private theorem comparePath (mid : Face.Corner) (s t : Saddle)
-    (first : face.permutationAt mid = switch (face.permutationAt .start) s)
-    (second : face.permutationAt .finish = switch (face.permutationAt mid) t)
-    {input : Vertex → Bool} (colored : Coloring (face.graph .start) input)
-    (marked : input mark = true)
-    (padding : ∀ x ∉ closedVertices n face.rows.length, input x = false) :
-    ((faceEdgeColors face .start mid s input).flatMap (faceEdgeColors face mid .finish t)).Perm
-      ((face.reducedStepImages .start s mark input).flatMap
-        (face.reducedStepImages mid t mark)) := by
-  have compareFirst := edgeColors_perm_reducedStepImages face .start mid s first colored marked padding
-  refine (compareFirst.flatMap_right _).trans ?_
-  have compareNext (l : Vertex → Bool) (hl : l ∈ face.reducedStepImages .start s mark input) :
-      (faceEdgeColors face mid .finish t l).Perm (face.reducedStepImages mid t mark l) := by
-    have h := compareFirst.mem_iff.mpr hl
-    change l ∈ (edgeLabels _ _ _ _ _).map vertexColor at h
-    obtain ⟨labels, hm, rfl⟩ := (List.mem_map (f := vertexColor)).mp h
-    have hLabels := (List.mem_filter.mp hm).1
-    apply edgeColors_perm_reducedStepImages face mid .finish t second
-    · exact fun ⦃_ _⦄ path => vertexColor_constant _ hLabels path
-    · exact vertexColor_mark _ hLabels
-    · intro x hx
-      exact vertexColor_outside _ hLabels (by simpa only [List.length_map, rowLength face])
-  generalize hs : face.reducedStepImages .start s mark input = ls
-  have inside (l : Vertex → Bool) (hl : l ∈ ls) :
-      l ∈ face.reducedStepImages .start s mark input := hs ▸ hl
-  clear hs
-  induction ls with
-  | nil => rfl
-  | cons l rest ih =>
-    rw [List.flatMap_cons, List.flatMap_cons]
-    exact (compareNext l (inside l List.mem_cons_self)).append
-      (ih (fun l hl => inside l (List.mem_cons_of_mem _ hl)))
-
-/-- The two paths on a braid face agree with multiplicities for the
-finite target enumeration. -/
-theorem edgeColors_face_commutes {input : Vertex → Bool}
-    (colored : Coloring (face.graph .start) input) (marked : input mark = true)
-    (padding : ∀ x ∉ closedVertices n face.rows.length, input x = false) :
-    ((faceEdgeColors face .start .first .first input).flatMap
-      (faceEdgeColors face .first .finish .second)).Perm
-      ((faceEdgeColors face .start .second .second input).flatMap
-        (faceEdgeColors face .second .finish .first)) :=
-  (comparePath face .first .first .second rfl rfl colored marked padding).trans
-    ((face.full_reduced_face_commutes mark colored).trans
-      (comparePath face .second .second .first rfl rfl colored marked padding).symm)
-
-end Face
 end Jones.Khovanov.SaddleEnumeration

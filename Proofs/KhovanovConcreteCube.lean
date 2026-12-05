@@ -1,5 +1,5 @@
 import Proofs.KhovanovSaddleEnumeration
-import Proofs.CubeDifferential
+import Proofs.BraidCubeStates
 import Init.Data.List.Nat.Count
 
 namespace Jones.Khovanov.ConcreteCube
@@ -108,28 +108,6 @@ def raise {m : Nat} (bits : Fin m → Bool) (i : Fin m) (j : Fin m) : Bool :=
 theorem raise_other {m : Nat} (bits : Fin m → Bool) {i j : Fin m} (ne : j ≠ i) :
     raise bits i j = bits j := by simp [raise, ne]
 
-theorem raise_comm {m : Nat} (bits : Fin m → Bool) (i j : Fin m) :
-    raise (raise bits i) j = raise (raise bits j) i := by
-  funext k
-  by_cases hi : k = i <;> by_cases hj : k = j <;> simp [raise, hi, hj]
-
-theorem orientedRows_raise (word : BraidWord n) (bits : Fin word.length → Bool)
-    (i : Fin word.length) (enabled : bits i = false) :
-    orientedRows word (raise bits i) =
-      (orientedRows word bits).set i.val ((atCrossing word bits i).1, !(atCrossing word bits i).2) := by
-  apply List.ext_getElem (by simp)
-  intro j hj hj'
-  rw [List.getElem_set]
-  simp only [orientedRows, List.getElem_ofFn]
-  split
-  · rename_i h
-    subst j
-    simp only [atCrossing, raise_same, enabled]
-    cases (word[i.val]).sign <;> rfl
-  · rename_i h
-    have ne : (⟨j, by simpa using hj⟩ : Fin word.length) ≠ i := fun e => h (congrArg Fin.val e).symm
-    simp [atCrossing, raise_other _ ne]
-
 /-- A cube basis element consists of its crossing choices and a valid
 enhancement of the resulting closed smoothing graph. -/
 structure State (word : BraidWord n) where
@@ -217,6 +195,60 @@ theorem exists_generator (b : Braid) {g : Generator b.gaps} (h : g ∈ generator
 
 end State
 
+/-- Enumerate all enhanced states using the reference cube coordinates and
+the executable reduced labelings of each resulting graph. -/
+def states (word : BraidWord n) : List (State word) :=
+  (BraidCubeStates.bitVectors word.length).flatMap fun bits =>
+    (labelings (closedComponents (rows word bits))).attach.map fun t =>
+      ⟨bits, t.val, t.property⟩
+
+theorem mem_states {word : BraidWord n} (s : State word) : s ∈ states word :=
+  List.mem_flatMap.mpr ⟨s.bits, BraidCubeStates.mem_bitVectors _ _, List.mem_map.mpr
+    ⟨⟨s.labels, s.valid⟩, List.mem_attach _ _, rfl⟩⟩
+
+theorem states_nodup (word : BraidWord n) : (states word).Nodup := by
+  rw [states, List.Nodup, List.pairwise_flatMap]
+  constructor
+  · intro bits _
+    let ls := labelings (closedComponents (rows word bits))
+    have nd : (ls.attach.map Subtype.val).Nodup := by
+      rw [show (ls.attach.map Subtype.val) = ls from
+        (List.attach_map_val (f := id) (l := ls)).trans (List.map_id _)]
+      exact labelings_nodup _
+    apply List.pairwise_map.mpr
+    refine List.Pairwise.imp ?_ (List.pairwise_map.mp nd)
+    intro a b ne eq
+    exact ne (congrArg State.labels eq)
+  · refine (BraidCubeStates.bitVectors_nodup _).imp ?_
+    intro a b ne x hx y hy eq
+    obtain ⟨l, _, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨m, _, rfl⟩ := List.mem_map.mp hy
+    exact ne (congrArg State.bits eq)
+
+theorem stateGenerators_perm (b : Braid) :
+    ((states b.word).map State.generator).Perm (generators b) := by
+  have nd : ((states b.word).map State.generator).Nodup :=
+    List.pairwise_map.mpr ((states_nodup _).imp
+      fun ne eq => ne (State.generator_injective eq))
+  apply (List.perm_ext_iff_of_nodup nd (generators_nodup b)).mpr
+  intro g
+  constructor
+  · intro h
+    obtain ⟨s, _, rfl⟩ := List.mem_map.mp h
+    exact State.generator_mem b s
+  · intro h
+    obtain ⟨s, rfl⟩ := State.exists_generator b h
+    exact List.mem_map.mpr ⟨s, mem_states s, rfl⟩
+
+theorem states_euler (b : Braid) (q : Int) :
+    rankEulerCoefficient ((states b.word).map State.bidegree) q = reducedChainEulerCoefficient b q := by
+  have p := (stateGenerators_perm b).map (Generator.bidegree b.word)
+  simp only [List.map_map, Function.comp_def, State.generator_bidegree] at p
+  rw [← gradedBasis_euler b q]
+  unfold rankEulerCoefficient parityRank
+  rw [p.countP_eq, p.countP_eq]
+  rfl
+
 private def outputs {word : BraidWord n} (i : Fin word.length) (s : State word) : List Labeling :=
   let j := (atCrossing word s.bits i).1.val
   edgeLabels (rows word s.bits) (rows word (raise s.bits i))
@@ -273,152 +305,115 @@ theorem edge_colors {word : BraidWord n} (i : Fin word.length) (s : State word)
   simp only [edge, enabled, Bool.false_eq_true, ite_false, List.map_map,
     Function.comp_def, State.color, List.attach_map_val, outputs, edgeColors]
 
-open BraidFaceQuotient SaddleEnumeration.Face
-
-private def cubeFace {word : BraidWord n} (bits : Fin word.length → Bool)
-    (i j : Fin word.length) (ne : i ≠ j) : Face n where
-  rows := orientedRows word bits
-  firstRow := i.val
-  secondRow := j.val
-  firstIndex := (atCrossing word bits i).1
-  secondIndex := (atCrossing word bits j).1
-  firstBit := (atCrossing word bits i).2
-  secondBit := (atCrossing word bits j).2
-  rows_ne := fun h => ne (Fin.ext h)
-  first_spec := rowAt_spec word bits i
-  second_spec := rowAt_spec word bits j
-
-private theorem atCrossing_index_raise (word : BraidWord n) (bits : Fin word.length → Bool)
-    (i j : Fin word.length) :
-    (atCrossing word (raise bits i) j).1 = (atCrossing word bits j).1 := rfl
-
-private theorem atCrossing_other_raise (word : BraidWord n) (bits : Fin word.length → Bool)
-    {i j : Fin word.length} (ne : j ≠ i) :
-    atCrossing word (raise bits i) j = atCrossing word bits j := by
-  simp [atCrossing, raise_other _ ne]
 
 variable {word : BraidWord n}
 
-private theorem firstCorner_eq (bits : Fin word.length → Bool)
-    {i j : Fin word.length} (ne : i ≠ j) (hi : bits i = false) :
-    (cubeFace bits i j ne).firstCorner = orientedRows word (raise bits i) :=
-  (orientedRows_raise word bits i hi).symm
+namespace State
 
-private theorem secondCorner_eq (bits : Fin word.length → Bool)
-    {i j : Fin word.length} (ne : i ≠ j) (hj : bits j = false) :
-    (cubeFace bits i j ne).secondCorner = orientedRows word (raise bits j) :=
-  (orientedRows_raise word bits j hj).symm
+def toEnhancement (s : State word) : BraidCubeDifferential.Enhancement word :=
+  (s.bits, s.color)
 
-private theorem finishCorner_eq (bits : Fin word.length → Bool) {i j : Fin word.length}
-    (ne : i ≠ j) (hi : bits i = false) (hj : bits j = false) :
-    (cubeFace bits i j ne).finalCorner = orientedRows word (raise (raise bits i) j) := by
-  have hj' : raise bits i j = false := (raise_other _ ne.symm).trans hj
-  rw [orientedRows_raise word (raise bits i) j hj', atCrossing_other_raise word bits ne.symm]
-  change ((cubeFace bits i j ne).firstCorner).set _ _ = _
-  rw [firstCorner_eq bits ne hi]
-  rfl
+theorem toEnhancement_valid (s : State word) :
+    BraidCubeDifferential.Valid word s.toEnhancement :=
+  ⟨s.colored, s.marked, s.padding⟩
 
-private theorem edge_path_first_colors (s : State word) {i j : Fin word.length}
-    (ne : i ≠ j) (hi : s.bits i = false) (hj : s.bits j = false) :
-    (((edge i s).flatMap (edge j)).map State.color) =
-      let f := cubeFace s.bits i j ne
-      (faceEdgeColors f .start .first .first s.color).flatMap
-        (faceEdgeColors f .first .finish .second) := by
-  let f := cubeFace s.bits i j ne
-  have first : (edge i s).map State.color = faceEdgeColors f .start .first .first s.color := by
-    rw [edge_colors i s hi]
-    unfold faceEdgeColors rows
-    change _ = edgeColors _ (f.firstCorner.map toRouting) _ _ _
-    rw [show f.firstCorner = _ from firstCorner_eq s.bits ne hi]
-    rfl
-  change _ = (faceEdgeColors f .start .first .first s.color).flatMap _
-  rw [← first, List.map_flatMap, List.flatMap_map]
-  rw [List.flatMap_def, List.flatMap_def]
-  apply congrArg List.flatten
-  apply List.map_congr_left
-  intro t ht
-  have hBits := target_bits i ht
-  have hEnabled : t.bits j = false := by rw [hBits, raise_other _ ne.symm, hj]
-  rw [edge_colors j t hEnabled, hBits, atCrossing_index_raise]
-  unfold faceEdgeColors rows
-  change _ = edgeColors (f.firstCorner.map toRouting) (f.finalCorner.map toRouting) _ _ _
-  rw [show f.firstCorner = _ from firstCorner_eq s.bits ne hi,
-    show f.finalCorner = _ from finishCorner_eq s.bits ne hi hj]
-  rfl
+theorem toEnhancement_injective : Function.Injective (toEnhancement (word := word)) := by
+  intro s t same
+  exact ext_by_bits_color (congrArg Prod.fst same) (congrArg Prod.snd same)
 
-private theorem edge_path_second_colors (s : State word) {i j : Fin word.length}
-    (ne : i ≠ j) (hi : s.bits i = false) (hj : s.bits j = false) :
-    (((edge j s).flatMap (edge i)).map State.color) =
-      let f := cubeFace s.bits i j ne
-      (faceEdgeColors f .start .second .second s.color).flatMap
-        (faceEdgeColors f .second .finish .first) := by
-  let f := cubeFace s.bits i j ne
-  have first : (edge j s).map State.color = faceEdgeColors f .start .second .second s.color := by
-    rw [edge_colors j s hj]
-    unfold faceEdgeColors rows
-    change _ = edgeColors _ (f.secondCorner.map toRouting) _ _ _
-    rw [show f.secondCorner = _ from secondCorner_eq s.bits ne hj]
-    rfl
-  change _ = (faceEdgeColors f .start .second .second s.color).flatMap _
-  rw [← first, List.map_flatMap, List.flatMap_map]
-  rw [List.flatMap_def, List.flatMap_def]
-  apply congrArg List.flatten
-  apply List.map_congr_left
-  intro t ht
-  have hBits := target_bits j ht
-  have hEnabled : t.bits i = false := by rw [hBits, raise_other _ ne, hi]
-  rw [edge_colors i t hEnabled, hBits, atCrossing_index_raise]
-  unfold faceEdgeColors rows
-  change _ = edgeColors (f.secondCorner.map toRouting) (f.finalCorner.map toRouting) _ _ _
-  rw [show f.secondCorner = _ from secondCorner_eq s.bits ne hj,
-    show f.finalCorner = _ from finishCorner_eq s.bits ne hi hj, raise_comm]
-  rfl
-
-private theorem path_target_bits (s : State word) {i j : Fin word.length} {t : State word}
-    (ht : t ∈ (edge i s).flatMap (edge j)) : t.bits = raise (raise s.bits i) j := by
-  obtain ⟨mid, hs, hmid⟩ := List.mem_flatMap.mp ht
-  rw [target_bits j hmid, target_bits i hs]
-
-private def readState (fallback : State word) (bits : Fin word.length → Bool) (color : Vertex → Bool) :
+private def ofEnhancement (fallback : State word) (x : BraidCubeDifferential.Enhancement word) :
     State word :=
-  let labels := readColor (closedComponents (rows word bits)) color
-  if valid : labels ∈ labelings (closedComponents (rows word bits)) then ⟨bits, labels, valid⟩
+  let labels := readColor (closedComponents (rows word x.1)) x.2
+  if valid : labels ∈ labelings (closedComponents (rows word x.1)) then ⟨x.1, labels, valid⟩
   else fallback
 
-private theorem readState_color (fallback s : State word) :
-    readState fallback s.bits s.color = s := by
+theorem toEnhancement_surjective_valid (x : BraidCubeDifferential.Enhancement word)
+    (valid : BraidCubeDifferential.Valid word x) :
+    ∃ s : State word, s.toEnhancement = x := by
+  let l := readColor (closedComponents (rows word x.1)) x.2
+  have connected : ∀ {a b}, Connected (closedEdges (rows word x.1)) a b → x.2 a = x.2 b :=
+    fun path => valid.1 path
+  have present := readColor_mem (rows word x.1) connected valid.2.1
+  refine ⟨⟨x.1, l, present⟩, Prod.ext rfl ?_⟩
+  exact vertexColor_readColor _ connected valid.2.1 (by simpa [rows] using valid.2.2)
+
+private theorem ofEnhancement_toEnhancement (fallback s : State word) :
+    ofEnhancement fallback s.toEnhancement = s := by
   have he : readColor (closedComponents (rows word s.bits)) s.color = s.labels :=
     readColor_vertexColor _ s.valid
-  unfold readState
-  simp only [he, s.valid, dite_true]
+  unfold ofEnhancement
+  simp only [toEnhancement, he, s.valid, dite_true]
 
-/-- The two paths agree on the concrete enhanced states, including all
-multiplicities arising from a pair of saddles. -/
+end State
+
+private theorem leftSource_mem (word : BraidWord n) (bits : Fin word.length → Bool)
+    (i : Fin word.length) :
+    BraidCubeDifferential.leftSource word i ∈ closedVertices n (rows word bits).length := by
+  have hr := i.isLt
+  have hc := word[i.val].index.isLt
+  simp only [rows, List.length_map, orientedRows_length, BraidCubeDifferential.leftSource,
+    mem_closedVertices, source]
+  split <;> (constructor <;> dsimp <;> omega)
+
+private theorem rightSource_mem (word : BraidWord n) (bits : Fin word.length → Bool)
+    (i : Fin word.length) :
+    BraidCubeDifferential.rightSource word i ∈ closedVertices n (rows word bits).length := by
+  have hr := i.isLt
+  have hc := word[i.val].index.isLt
+  simp only [rows, List.length_map, orientedRows_length, BraidCubeDifferential.rightSource,
+    mem_closedVertices, source]
+  split <;> (constructor <;> dsimp <;> omega)
+
+/-- Encoding the executable outputs gives the reference outputs with the
+same multiplicity at each enhancement. -/
+theorem toEnhancement_edge (i : Fin word.length) (s : State word) :
+    ((edge i s).map State.toEnhancement).Perm
+      (BraidCubeDifferential.edge word i s.toEnhancement) := by
+  classical
+  by_cases enabled : s.bits i = false
+  · have disabled : ¬s.bits i = true := by simp [enabled]
+    have targetTable :
+        (edge i s).map State.toEnhancement =
+          ((edge i s).map State.color).map (fun c => (raise s.bits i, c)) := by
+      rw [List.map_map]
+      apply List.map_congr_left
+      intro t ht
+      exact Prod.ext (target_bits i ht) rfl
+    rw [targetTable, edge_colors i s enabled]
+    unfold BraidCubeDifferential.edge
+    change List.Perm _ (if s.bits i = true then [] else if BraidCubeDifferential.Valid word
+      s.toEnhancement then _ else [])
+    rw [ite_eq_right disabled, ite_eq_left s.toEnhancement_valid]
+    apply List.Perm.map
+    exact edgeColors_perm_markedSaddleImages (rows word s.bits) (rows word (raise s.bits i))
+      (leftSource_mem word s.bits i) (rightSource_mem word s.bits i)
+      (by simp [rows]) (by simpa [rows] using s.padding)
+  · have h : s.bits i = true := by cases hb : s.bits i <;> simp_all
+    simp [edge, BraidCubeDifferential.edge, State.toEnhancement, h]
+
+private theorem toEnhancement_path (i j : Fin word.length) (s : State word) :
+    (((edge i s).flatMap (edge j)).map State.toEnhancement).Perm
+      ((BraidCubeDifferential.edge word i s.toEnhancement).flatMap
+        (BraidCubeDifferential.edge word j)) := by
+  rw [List.map_flatMap]
+  have first := (toEnhancement_edge i s).flatMap_right (BraidCubeDifferential.edge word j)
+  rw [List.flatMap_map] at first
+  refine List.Perm.trans ?_ first
+  generalize edge i s = targets
+  induction targets with
+  | nil => rfl
+  | cons t rest ih =>
+    rw [List.flatMap_cons, List.flatMap_cons]
+    exact (toEnhancement_edge j t).append ih
+
+/-- The executable edge inherits the face law of the reference differential. -/
 theorem edge_face (s : State word) {i j : Fin word.length}
     (ne : i ≠ j) (hi : s.bits i = false) (hj : s.bits j = false) :
     ((edge i s).flatMap (edge j)).Perm ((edge j s).flatMap (edge i)) := by
-  let f := cubeFace s.bits i j ne
-  have hp := edgeColors_face_commutes f s.colored s.marked
-    (by simpa only [f, cubeFace, orientedRows_length] using s.padding)
-  have hc : (((edge i s).flatMap (edge j)).map State.color).Perm
-      (((edge j s).flatMap (edge i)).map State.color) := by
-    rw [edge_path_first_colors s ne hi hj, edge_path_second_colors s ne hi hj]
-    exact hp
-  have decoded := hc.map (readState s (raise (raise s.bits i) j))
-  simp only [List.map_map, Function.comp_def] at decoded
-  have decode (l : List (State word))
-      (bits : ∀ t ∈ l, t.bits = raise (raise s.bits i) j) :
-      l.map (fun x => readState s (raise (raise s.bits i) j) x.color) = l := by
-    calc
-      _ = l.map id := by
-        apply List.map_congr_left
-        intro t ht
-        rw [← bits t ht, readState_color]
-        rfl
-      _ = l := List.map_id l
-  rw [decode _ (fun t ht => path_target_bits s ht),
-    decode _ (fun t ht => (path_target_bits s ht).trans (raise_comm s.bits j i))] at decoded
-  exact decoded
+  have refFace := BraidCubeDifferential.braid_face word i j s.toEnhancement ne hi hj
+  have h := (toEnhancement_path i j s).trans (refFace.trans (toEnhancement_path j i s).symm)
+  have decoded := h.map (State.ofEnhancement s)
+  simpa only [List.map_map, Function.comp_def, State.ofEnhancement_toEnhancement, List.map_id'] using decoded
 
 /-- The reduced braid edge algorithm satisfies the generic cube hypotheses. -/
 def cubeSteps (word : BraidWord n) : CubeSteps word.length (State word) where

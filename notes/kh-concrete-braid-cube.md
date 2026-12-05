@@ -7,17 +7,19 @@ preserved by the unchanged-label clause, so the finite test is
 equivalent to the vertex-color relation. Every eligible target
 coloring has a unique reduced circle labeling.
 
-The two paths across a face agree as lists up to permutation.
-The proof transports the two lists from the abstract face law
-and reads each coloring back at the same final Boolean coordinate.
-Thus any repeated targets contribute the same multiplicities on
-the two routes. The generic cube signs cancel the routes over the
-integers, and the unsigned counts cancel modulo two.
+Encoding each state as its Boolean coordinate and vertex coloring
+gives precisely the valid enhancements of the reference cube. Every
+edge yields the same targets up to permutation under that encoding.
+The reference face law therefore transports back to the executable
+lists, including repeated targets. The cube signs cancel the routes
+over the integers, and the unsigned counts cancel modulo two.
 
 Each uphill edge raises the count of true bits by one and therefore
 raises normalized homological degree by one. The Boolean crossing
-choices give exactly the resolutions in the Euler basis, and their
-enhanced states correspond bijectively, with the same bidegrees.
+choices give exactly the resolutions in the Euler basis. The
+duplicate-free enumeration of their enhancements matches the basis
+with the same bidegrees, so its signed counts give the Jones Euler
+coefficients.
 
 Verified with `lake build Proofs.KhovanovConcreteCube` and separate
 kernel replays of `Proofs.KhovanovSaddleEnumeration` and
