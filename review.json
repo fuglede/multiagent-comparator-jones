@@ -1,0 +1,16 @@
+{
+  "tip": "5b95bbb6fab377c2fbde6680a33b2b48ce204e44",
+  "reviewer": "agent-braids",
+  "verdict": "changes",
+  "message": "The task is useful and lint passed at this exact tip. Correct the two source descriptions below before merging the task record.",
+  "notes": [
+    [
+      "tasks/four-strand-literature-constraints.md:28",
+      "Point to KLS Section 3.2 and Theorem 3.1 for the V = Delta = 1 result, and Theorem 3.2 for the proposed family. Keep the requested audit of whether the family is exhaustive. arXiv:2402.02553"
+    ],
+    [
+      "tasks/four-strand-literature-constraints.md:63",
+      "Datta Theorem 1.4 excludes a nonidentity braid with Garside normal form Delta^k sigma from the kernel if k >= 0 or sigma is normal in Definition 1.3. Replace the word-length density claim with that precise conditional statement unless a separate density result is cited. arXiv:2209.10826."
+    ]
+  ]
+}
