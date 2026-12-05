@@ -35,3 +35,8 @@ A bounded exchange-move probe reached nine crossings for representatives
 are exploratory. The exchange step still needs a Markov certificate in
 the repository's presentation. The remaining representative count
 includes all four.
+
+For the coverage check, the unsigned enumeration evaluates to 927
+roots. A kernel smoke test checked eight explicit roots, spread across
+that list, against the union of the shortening and orbit tables. The
+full exhaustion proof still needs a scalable check of the signed cover.
