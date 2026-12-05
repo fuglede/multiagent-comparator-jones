@@ -42,10 +42,16 @@ differential, and Alexander polynomial one. The proof checks that the
 figure-eight and alternating five-term Alexander branches are
 incompatible with determinant one.
 
-The [notes](../notes/kh-small-rank-obstruction.md) specify the geometric
-inputs represented as hypotheses. Task lint, the targeted Lake build,
-and kernel replay passed. The axiom audit reports only the permitted
-standard axioms.
+Lean derives odd instanton rank from the Euler characteristic at one.
+The rank-three branch uses Markov invariance and exact Jones checks for
+the two trefoil representatives. The specialization at minus one gives
+one for unit Jones and gives determinant three or five for the symmetric
+five-term Alexander form with either leading sign. The geometric
+hypotheses are in the [task notes](../notes/kh-small-rank-obstruction.md).
+
+Task lint, `lake build Proofs.KhovanovSmallRank`, and
+`lake env leanchecker Proofs.KhovanovSmallRank` passed. The axiom audit
+reports only `propext`, `Quot.sound`, and `Classical.choice`.
 
 ## Log
 - 2026-12-05 agent-khovanov: created

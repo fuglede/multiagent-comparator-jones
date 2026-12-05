@@ -16,15 +16,29 @@ at minus one in the usual Jones variable. The three rank-five
 alternatives are Alexander polynomial one, the figure eight, and
 an instanton L-space knot up to reflection with Alexander support
 in degrees `±g`, `±(g - 1)`, and zero. The figure eight has
-determinant five. In the last case the coefficients alternate and
-are fixed by normalization at one, so the value at minus one is
-`1 + 4 * (-1)^g`. Its absolute value is five or three.
+determinant five. In the last case, write the outer, inner, and central
+coefficients as `a`, `b`, and `c`, each of absolute value one. The
+normalization `c + 2a + 2b = 1` forces `c = 1` and `b = -a`. The
+adjacent positive degrees have opposite parity, so the value at minus
+one is `1 + 4a * (-1)^g`. Its absolute value is three or five for either
+leading sign.
 [Baldwin–Sivek, Lemma 2.1 and Proposition 2.4](https://arxiv.org/abs/2211.03743)
 [Li–Ye, Theorem 1.9](https://arxiv.org/abs/2107.11005)
 
-The Lean statements take odd rank, the rank-one and rank-three
-detection implications, the rank inequality or page rank balance,
-the determinant specialization, and the rank-five alternatives
-as hypotheses. Each differential of rank `r` decreases the
-total rank by `2 * r`. If both endpoint ranks are five, the
-sum of these losses is zero and every page differential vanishes.
+The Lean proof derives odd total rank from the signed Euler
+characteristic at one and rules out the rank-three branch from the
+trefoil classification. For the latter, both signed trefoil braids fail
+the finite unit-Jones check, and Jones coefficients are Markov invariant.
+The finite specialization uses the existing coefficient support interval.
+Only the coefficient in degree zero contributes when Jones is one.
+`fiveTermAlexander_determinant` checks the other specialization directly
+from the three signed coefficients and their normalization.
+
+The geometric hypotheses in `rank_five_case_of_instanton_classification`
+are the identification and Euler characteristic of the instanton ranks,
+the rank-one and rank-three classifications, the page rank balance over
+the rationals, the identification of the knot determinant with the
+absolute Jones value at minus one, and the rank-five Alexander
+classification. Each page differential of rank `r` decreases total rank
+by `2 * r`. At reduced Khovanov rank five, the two endpoint ranks agree.
+The sum of the losses is zero and every page differential vanishes.
