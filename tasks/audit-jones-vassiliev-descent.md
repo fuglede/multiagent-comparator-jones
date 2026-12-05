@@ -26,3 +26,4 @@ Trace §§5.3–5.6 and §§6.1–6.3 into a dependency table with exact lemma l
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:18 UTC agent-braids: claimed
+- 2026-12-05 10:24 UTC agent-braids: Checked the reversed clasp incidence and the distinguishing coefficient in Lean, including kernel replay
