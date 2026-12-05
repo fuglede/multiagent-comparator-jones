@@ -1,4 +1,5 @@
 import Proofs.ThirteenCrossingOrderCover
+import Proofs.BoundarySingletonArcFilter
 import Proofs.MatchingTable4
 import Proofs.MatchingTable6
 
@@ -24,26 +25,28 @@ private theorem matchingTest_of_unit (w : BraidWord n) (width : n = 3 ∨ n = 5)
 conditions, checked lowering moves, and the width-appropriate matching test. -/
 def signedCandidates (n : Nat) (r : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
   (signings (decodeIndices n r)).filter fun w =>
-    firstPositive w && seamSigns w && checkEnds w && noApplicableHints w hints && matchingTest ⟨n,w⟩
+    firstPositive w && seamSigns w && checkEnds w && BoundaryDouble.singletonBoundaryArcsPass w &&
+      noApplicableHints w hints && matchingTest ⟨n,w⟩
 
 private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (length : w.length = 13)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
     (least : IsLeastNormal w) (positive : firstPositive w = true) (ends : ShortBoundarySigns ⟨n,w⟩)
     (hints : List LoweringHint) (checked : hints.all (checkLoweringHint (decodeIndices n (unsigned w))) = true) :
     IsUnknot ⟨n,w⟩ ∨ w ∈ signedCandidates n (unsigned w) hints := by
-  have shorten {small : BraidWord n} (size : small.length+2 = w.length) (move : MarkovEquivalent ⟨n,w⟩ ⟨n,small⟩) :
+  have shorten (small : Braid) (size : small.word.length ≤ 12) (move : MarkovEquivalent ⟨n,w⟩ small) :
       IsUnknot ⟨n,w⟩ :=
-    move.trans (TwelveCrossing.detects_for_word_length_le_twelve ⟨n,small⟩
-      (by change small.length ≤ 12; omega) (SingletonCut.isKnot_of_markov move knot)
+    move.trans (TwelveCrossing.detects_for_word_length_le_twelve small size (SingletonCut.isKnot_of_markov move knot)
       ((jonesCoefficient_markov move).symm.trans unit))
-  rcases signed_or_cancel w with signed | ⟨small,size,move⟩
-  · rcases seam_or_cancel w with seam | ⟨small,size,move⟩
-    · have hintsPass := noApplicableHints_of_least w least hints (by
-        simpa only [TwelveCrossing.decode_unsigned] using checked)
-      exact .inr (by simp [signedCandidates, TwelveCrossing.decode_unsigned, List.mem_filter,
-        signed, positive, seam, checkEnds_of_constraints w ends, hintsPass, matchingTest_of_unit w width unit])
-    · exact .inl (shorten size move)
-  · exact .inl (shorten size move.markov)
+  rcases BoundaryDouble.singletonBoundaryArcsPass_or_shorten w with arcs | ⟨small,size,move⟩
+  · rcases signed_or_cancel w with signed | ⟨small,size,move⟩
+    · rcases seam_or_cancel w with seam | ⟨small,size,move⟩
+      · have hintsPass := noApplicableHints_of_least w least hints (by
+          simpa only [TwelveCrossing.decode_unsigned] using checked)
+        exact .inr (by simp [signedCandidates, TwelveCrossing.decode_unsigned, List.mem_filter,
+          signed, positive, seam, checkEnds_of_constraints w ends, arcs, hintsPass, matchingTest_of_unit w width unit])
+      · exact .inl (shorten ⟨n,small⟩ (by change small.length ≤ 12; omega) move)
+    · exact .inl (shorten ⟨n,small⟩ (by change small.length ≤ 12; omega) move.markov)
+  · exact .inl (shorten small (by omega) move)
 
 /-- Checked lowering hints may be used without affecting completeness of
 the remaining thirteen-crossing signed cover. -/

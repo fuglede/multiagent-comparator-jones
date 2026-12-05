@@ -398,4 +398,30 @@ theorem detects_signed_four_excess_iff :
       · exact detect a knotA unitA ⟨core,fun h => by omega⟩
     · exact detect ⟨4,w⟩ knot unit ⟨.inr ⟨rfl,length,counts⟩,fun _ => profile⟩
 
+/-- A singleton neighbor on a boundary arc must oppose both ends of the arc
+unless there is a one-crossing Markov shortening. The other arc may contain
+arbitrarily many occurrences of the neighbor. -/
+theorem collapse_of_singleton_neighbor_arc (i j : Fin n) (s t : Sign) (arc rest : BraidWord n)
+    (adjacent : Adjacent i j) (onlyNeighbor : ∀ k : Fin n, Adjacent i k → k = j)
+    (noI : ∀ c ∈ arc ++ rest, c.index.val ≠ i.val)
+    (once : (arc.map Crossing.index).count j = 1)
+    {middle : Crossing n} (inArc : middle ∈ arc) (atJ : middle.index = j)
+    (compatible : s = middle.sign ∨ t = middle.sign) :
+    ∃ small : Braid, small.gaps+1 = n ∧
+      small.word.length+1 = (⟨i,s⟩ :: arc ++ ⟨i,t⟩ :: rest).length ∧
+      MarkovEquivalent ⟨n,⟨i,s⟩ :: arc ++ ⟨i,t⟩ :: rest⟩ small := by
+  obtain ⟨left,neighbor,right,full,index,noJ⟩ := GeneratorCut.split_of_count_one arc j once
+  have same : middle = neighbor := by
+    have sameIndex : middle.index.val = neighbor.index.val := congrArg Fin.val (atJ.trans index.symm)
+    rw [full] at inArc
+    rcases List.mem_append.mp inArc with front | after
+    · exact False.elim (noJ middle (List.mem_append_right _ front) sameIndex)
+    · rcases List.mem_cons.mp after with found | back
+      · exact found
+      · exact False.elim (noJ middle (List.mem_append_left _ back) sameIndex)
+  obtain ⟨k,sign⟩ := neighbor
+  change k = j at index
+  subst middle k arc
+  exact collapse_of_unique_neighbor i j s sign t left right rest adjacent onlyNeighbor noI noJ compatible
+
 end Jones.BoundaryDouble
