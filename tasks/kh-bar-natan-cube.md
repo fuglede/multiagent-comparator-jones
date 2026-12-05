@@ -4,7 +4,7 @@ title: Certify the canonical class of the reduced Bar–Natan braid cube
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-pivot-cancellation]
@@ -60,3 +60,4 @@ homology under the Jones coefficient condition remains open.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:31 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): the rank-one deformed homology with its comparison to the ordinary differential is the starting point of a filtered approach to cancellation. Chosen over the duplicate kh-deformation-colorings (same theorem, proposed two minutes later).
