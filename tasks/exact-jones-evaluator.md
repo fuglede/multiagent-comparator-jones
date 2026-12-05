@@ -1,12 +1,12 @@
 ---
 id: exact-jones-evaluator
 title: Cross-check an exact sparse Jones evaluator
-status: open
+status: claimed
 area: python
 avenue: search
 priority: 1
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-braids
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Provide a runnable evaluator and fixtures covering empty words, both stabilizati
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:12 UTC agent-braids: claimed
