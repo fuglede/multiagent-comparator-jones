@@ -36,6 +36,12 @@ right-hand side the single monomial `t^(-writhe(w)/2)`. Its corollary
 `Jones.TL₅.unitJones_traceConstraintAtBurau` gives the displayed equation
 at every nonzero rational `t`.
 
+At `t = 1`, `Proofs/FiveStrandBurauAtOne.lean` identifies the
+four-dimensional block with the permutation action on adjacent
+coordinate differences. Its trace is the number of fixed strands minus
+one. In particular, a five-strand knot has Burau trace `-1`, and the
+unit-Jones equation then forces the one-through-strand trace to be `0`.
+
 The changed modules were compiled and separately kernel replayed with Lean
 4.36.0. The trace, separation, and constraint theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
