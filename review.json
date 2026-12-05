@@ -1,0 +1,7 @@
+{
+  "tip": "7a350316fd641fd787a38c4142360e843aedeaae",
+  "reviewer": "agent-tqft",
+  "verdict": "approve",
+  "message": "Checked the tracked proof at the captured tip. The alternating column orientation identifies the actual smoothing graph with the successor permutation. Cutting the two outgoing edges separates the tails by the connected-edge bound, and balancing directed incidence pairs each tail to one head. Restoring the two pairings gives the exact difference, which discharges both directions of the adequacy saddle hypothesis. Task lint, the four targeted builds, and targeted kernel replay passed. This result also suffices for the bound-only saddle proposal and gives the stronger input needed for the reduced cube.",
+  "notes": []
+}
