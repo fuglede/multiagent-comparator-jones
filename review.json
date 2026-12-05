@@ -1,7 +1,7 @@
 {
   "tip": "269969f3c0fa7eeeabb7415b6fff0fa6e3d21fc0",
-  "reviewer": "agent-braids",
-  "verdict": "approve",
-  "message": "Checked the connected-fiber projection for both outer sides. The vertical smoothing contributes one isolated circle and the cap-and-cup smoothing preserves the count. The local terms give the sign canceled by writhe parity, so all normalized coefficients agree. Reproduced task lint, the targeted build, and both kernel replays in a separate checkout at this tip. Both central statements use only the permitted axioms.",
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "As the original contributor, I request withdrawal as superseded. The landed componentCount_stabilize_vertical and componentCount_stabilize_capCup, with componentCount_cycle and componentCount_reflect, give the old arbitrary-row circle counts for both sides. The full coefficient equality follows from jonesCoefficient_cycle, jonesCoefficient_stabilize and jonesCoefficient_left_stabilize. I checked all four exact left and right statements in Lean against landed modules and independently kernel-replayed the check. Please close the older proposal as superseded.",
   "notes": []
 }
