@@ -14,9 +14,12 @@ The reference face law therefore transports back to the executable
 lists, including repeated targets. The cube signs cancel the routes
 over the integers, and the unsigned counts cancel modulo two.
 
-Each uphill edge raises the count of true bits by one and therefore
-raises normalized homological degree by one. The Boolean crossing
-choices give exactly the resolutions in the Euler basis. The
+Each uphill edge raises the count of true bits by one, so the
+homological and quantum shifts each rise by one. The single-saddle
+grading theorem decreases the sum of circle label weights by one.
+The reduced weight differs from that sum by the same marked-label
+shift at both endpoints, so the quantum degree is preserved. The
+Boolean crossing choices give exactly the resolutions in the Euler basis. The
 duplicate-free enumeration of their enhancements matches the basis
 with the same bidegrees, so its signed counts give the Jones Euler
 coefficients.

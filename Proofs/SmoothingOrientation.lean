@@ -519,7 +519,8 @@ private theorem successorEdges_valid (rows : List (SmoothRow n)) (e : Edge)
   obtain ⟨v,hv,rfl⟩ := List.mem_map.mp he
   exact ⟨hv, mem_closedVertices.mpr (successor_in_grid rows (mem_closedVertices.mp hv))⟩
 
-private theorem successor_vertices_perm (rows : List (SmoothRow n)) :
+/-- The oriented successors permute the vertices of the full closure grid. -/
+theorem successor_vertices_perm (rows : List (SmoothRow n)) :
     ((closedVertices n rows.length).map (successor rows)).Perm (closedVertices n rows.length) := by
   let vs := closedVertices n rows.length
   have hn := closedVertices_nodup n rows.length

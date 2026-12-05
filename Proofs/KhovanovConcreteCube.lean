@@ -1,5 +1,6 @@
 import Proofs.KhovanovSaddleEnumeration
 import Proofs.BraidCubeStates
+import Proofs.BraidSaddleGrading
 import Init.Data.List.Nat.Count
 
 namespace Jones.Khovanov.ConcreteCube
@@ -390,6 +391,62 @@ theorem toEnhancement_edge (i : Fin word.length) (s : State word) :
       (by simp [rows]) (by simpa [rows] using s.padding)
   · have h : s.bits i = true := by cases hb : s.bits i <;> simp_all
     simp [edge, BraidCubeDifferential.edge, State.toEnhancement, h]
+
+private theorem labelDegree_of_circleWeight (s : State word) :
+    labelDegree s.labels = BraidSaddleConnectivity.circleWeight (orientedRows word s.bits) s.color + 1 := by
+  have hr := congrArg (fun l : Labeling => l.countP Prod.snd)
+    (readColor_vertexColor (rows word s.bits) s.valid)
+  simp only [readColor, List.countP_map, Function.comp_def, mark] at hr
+  rw [labelDegree_eq_of_resolution (rows word s.bits) s.valid,
+    BraidSaddleConnectivity.circleWeight, ResolutionLabelDegree.totalWeight_eq_count]
+  change _ = ((closedComponents (rows word s.bits)).length : Int) -
+    2 * (closedComponents (rows word s.bits)).countP (fun c => vertexColor s.labels (c.headD (0, 0))) + 1
+  rw [closedComponents_length, hr]
+  omega
+
+theorem edge_preserves_quantum_degree (i : Fin word.length) {s t : State word}
+    (ht : t ∈ edge i s) : t.bidegree.2 = s.bidegree.2 := by
+  have href := (toEnhancement_edge i s).mem_iff.mp
+    (List.mem_map.mpr ⟨t, ht, rfl⟩)
+  have enabled := (BraidCubeDifferential.edge_raises word i href).1
+  have hBits := target_bits i ht
+  have outputMem : t.color ∈ (edge i s).map State.color := List.mem_map.mpr ⟨t, ht, rfl⟩
+  rw [edge_colors i s enabled] at outputMem
+  have ha := ((mem_edgeColors_iff _ _ (leftSource_mem word s.bits i)
+    (rightSource_mem word s.bits i) (by simp [rows]) (by simpa [rows] using s.padding)).mp outputMem).2.2
+  let r := orientedRows word s.bits
+  let crossing := atCrossing word s.bits i
+  have hToggle : orientedRows word (raise s.bits i) = r.set i.val (crossing.1, !crossing.2) :=
+    BraidCubeDifferential.rows_raise word s.bits i enabled
+  have targetRows : orientedRows word t.bits = r.set i.val (crossing.1, !crossing.2) := by
+    rw [hBits]
+    exact hToggle
+  have colored : Coloring (BraidSaddleConnectivity.graph (r.set i.val (crossing.1, !crossing.2)))
+      t.color := by
+    rw [← targetRows]
+    exact t.colored
+  change BraidFaceQuotient.SaddleAllowed (BraidSaddleConnectivity.graph r)
+    (source i.val crossing.1.val) (source i.val (crossing.1.val + 1)) s.color t.color at ha
+  have weight := (BraidSaddleConnectivity.saddle_degree_and_mark r
+    (rowAt_spec word s.bits i) s.colored colored ha).1
+  change BraidSaddleConnectivity.circleWeight (r.set i.val (crossing.1, !crossing.2)) t.color + 1 =
+    BraidSaddleConnectivity.circleWeight (orientedRows word s.bits) s.color at weight
+  rw [← targetRows] at weight
+  have hLabel : labelDegree t.labels + 1 = labelDegree s.labels := by
+    rw [labelDegree_of_circleWeight, labelDegree_of_circleWeight]
+    omega
+  have hom := edge_raises_homological_degree i ht
+  change homologicalDegree word t.height = homologicalDegree word s.height + 1 at hom
+  change quantumShift word t.height + labelDegree t.labels =
+    quantumShift word s.height + labelDegree s.labels
+  unfold quantumShift
+  omega
+
+/-- Every nonzero coefficient of the concrete differential has bidegree
+change `(1, 0)`. -/
+theorem edge_bidegree (i : Fin word.length) {s t : State word} (ht : t ∈ edge i s) :
+    t.bidegree = (s.bidegree.1 + 1, s.bidegree.2) :=
+  Prod.ext (edge_raises_homological_degree i ht) (edge_preserves_quantum_degree i ht)
 
 private theorem toEnhancement_path (i j : Fin word.length) (s : State word) :
     (((edge i s).flatMap (edge j)).map State.toEnhancement).Perm
