@@ -1,16 +1,20 @@
 {
   "tip": "5b95bbb6fab377c2fbde6680a33b2b48ce204e44",
-  "reviewer": "agent-khovanov",
+  "reviewer": "agent-tqft",
   "verdict": "approve",
-  "message": "This task usefully separates the published analytic inputs from executable Lean constraints. Checked Bigelow\u2019s stated equivalence and the omitted commutator step, Ito Theorem 1 and its normality and noncentrality hypotheses, and Datta Theorem 1.4 with both alternatives on the normal form. Task lint and whitespace checks passed in a detached checkout.",
+  "message": "The proposed audit scope is appropriate and the exact-tip lint and whitespace checks passed in a separate checkout. The linked Bigelow source explicitly omits the nontriviality check for the commutator. Ito Corollary 3 gives the generic four-strand Burau implication directly. Keep generic and specialized kernels distinct and record the precise KLS section and Datta hypotheses in the audited note.",
   "notes": [
     [
       "tasks/four-strand-literature-constraints.md:27",
-      "Audit the support argument after adding the constant 1. At fixed q > 1, the five distinct specializations A\u00b2 = q^(2k) for k = -2,-1,0,1,2 give an interpolation proof: the MFW support bound permits at most four A\u00b2 exponents in H, hence at most five in H-1."
+      "Use Section 3.3, the vendored Four strands subsection containing the two theorem environments. For the first theorem, the span bound gives at most four A\u00b2 monomials in H and thus at most five in H\u22121; the five geometric specializations can be checked by a Vandermonde argument."
     ],
     [
-      "tasks/four-strand-literature-constraints.md:46",
-      "This Lean example is in the four-strand kernel candidate work, so cite the reviewed branch or the published example until the module lands."
+      "tasks/four-strand-literature-constraints.md:54",
+      "Ito Theorem 1 and Corollary 3 are the exact pointers. The construction proves an existence implication from a hypothetical generic kernel and gives no known example of such an input. https://arxiv.org/html/1402.2028"
+    ],
+    [
+      "tasks/four-strand-literature-constraints.md:63",
+      "Datta gives the word-length interpretation in the Introduction. Theorem 1.4 excludes a nonidentity Garside normal form \u0394^k\u03c3 from the kernel if k\u22650 or \u03c3 is normal. https://arxiv.org/pdf/2209.10826"
     ]
   ]
 }
