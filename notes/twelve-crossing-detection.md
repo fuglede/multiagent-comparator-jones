@@ -70,7 +70,8 @@ stronger claim that every retained signing is an unknot.
 enumeration for profiles `[6, 2, 2, 2]` and `[2, 2, 2, 6]`. The first has
 eight orders. Lean verifies the supplied lowering hints and the empty
 signed candidate list. The second has no orders after symmetry
-reduction. The two profiles take about 22 seconds to check together.
+reduction. The revised symmetry test brought the joint check from
+about 22 seconds to 15 seconds.
 
 `ordersFor_eq_flatMap_firstTraces` factors each profile into batches by
 its first two adjacent projections. For `[2, 4, 3, 3]`, the batch with
@@ -84,6 +85,19 @@ the form `d σ₁^±1 d⁻¹`. All other bands use higher generators. Cycling to
 put `σ₁^±1` last permits a direct left destabilization. The conjugators
 then meet by cycling and cancel freely. This gives shorter checked
 replays for both the new batch and the six-order sample.
+
+`symmetryMinimumFour_eq` checks a faster symmetry test against the
+original test for every word with indices below four. The initial
+zero run of a normalized rotation comes from the leading false bits
+of its first adjacent projection. Different run lengths settle the
+base-four comparison. Equal run lengths use the full normal order.
+
+For words containing generator zero, `ordersForFirstTrace_true_eq_empty`
+rules out an entire projection batch if that projection starts with
+generator one. On one empty `[2, 4, 3, 3]` batch, the older executable
+test exceeded 15 seconds and the revised test took about 3.3 seconds.
+The structural theorem resolves that batch directly. The whole-profile
+check still exceeded a 30-second limit.
 
 The exhaustive twelve-crossing cover remains open. Its task definition
 depends on integration of the eleven-crossing theorem.

@@ -1,6 +1,6 @@
 import Proofs.TwelveCrossingReduction
 import Proofs.ClosureOrbitTest
-import Proofs.ProjectionOrderSymmetry
+import Proofs.FiveStrandProjectionSymmetry
 
 /-! Unsigned orders for the unseparated five-strand core at twelve crossings. -/
 
@@ -71,7 +71,7 @@ private theorem trace_member (w : BraidWord 4) (split : Nat) (inside : 0 < split
   exact unseparated ((separated_iff_trace_order split w).mpr ⟨cut,sorted⟩)
 
 private def selectedOrder (w : List Nat) : Bool :=
-  ClosurePermutation.fiveCycleTest (decodeIndices 4 w) && symmetryMinimum 4 w
+  ClosurePermutation.fiveCycleTest (decodeIndices 4 w) && symmetryMinimumFour w
 
 /-- The assembled orders for one profile, restricted by the closure and symmetry tests. -/
 def ordersFor (p : List Nat) : List (List Nat) :=
@@ -101,6 +101,58 @@ theorem ordersFor_eq_flatMap_firstTraces (p : List Nat) :
   simp only [ordersFor, firstTraces, assembleWords, List.flatMap_cons,
     List.flatMap_nil, List.append_nil, List.flatMap_assoc, List.flatMap_map, List.filter_flatMap]
   rfl
+
+private theorem mem_extendTrace (k i : Nat) (w : List Nat) (trace : List Bool)
+    (member : i ∈ w) : i ∈ extendTrace k w trace := by
+  induction w generalizing trace with
+  | nil => simp at member
+  | cons a w ih =>
+    have retained (rest : List Bool) : i ∈ a :: extendTrace k w rest := by
+      rcases List.mem_cons.mp member with rfl | tail
+      · exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (ih _ tail)
+    unfold extendTrace
+    split
+    · exact List.mem_append_right _ (retained _)
+    · exact retained _
+
+private theorem head_extendTrace_ne_zero (k : Nat) (w : List Nat) (trace : List Bool)
+    (head : w.head? ≠ some 0) : (extendTrace k w trace).head? ≠ some 0 := by
+  cases w with
+  | nil =>
+    unfold extendTrace
+    cases trace.count true <;> simp [List.replicate_succ]
+  | cons i w =>
+    have nonzero : i ≠ 0 := by simpa using head
+    unfold extendTrace
+    split
+    · cases (trace.takeWhile id).length <;> simp [List.replicate_succ, nonzero]
+    · simp [nonzero]
+
+/-- When generator zero is present, a first projection starting with
+generator one cannot give a symmetry-minimal order. -/
+theorem ordersForFirstTrace_true_eq_empty (p : List Nat) (tail : List Bool)
+    (positive : 0 < p[0]?.getD 0) : ordersForFirstTrace p (true :: tail) = [] := by
+  apply List.flatMap_eq_nil_iff.mpr
+  intro second _
+  unfold ordersForFirstTwoTraces
+  apply List.filter_eq_nil_iff.mpr
+  intro w member
+  obtain ⟨third, _, rfl⟩ := List.mem_map.mp member
+  let base : List Nat := List.replicate (multiplicity p 0) 0
+  let seed := extendTrace 0 base (true :: tail)
+  let withThird := extendTrace 1 seed second
+  have zero : 0 ∈ base := by simp [base, multiplicity, List.mem_replicate, Nat.ne_of_gt positive]
+  have seedHead : seed.head? ≠ some 0 := by
+    have count : 0 < multiplicity p 0 := positive
+    obtain ⟨n, digits⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt count)
+    simp [seed, base, digits, List.replicate_succ, extendTrace]
+  have head := head_extendTrace_ne_zero 2 withThird third
+    (head_extendTrace_ne_zero 1 seed second seedHead)
+  have present := mem_extendTrace 2 0 withThird third
+    (mem_extendTrace 1 0 seed second (mem_extendTrace 0 0 base _ zero))
+  change ¬ selectedOrder (extendTrace 2 withThird third) = true
+  simp [selectedOrder, symmetryMinimumFour_false_of_head_ne_zero _ head present]
 
 def unsignedOrders : List (List Nat) := profiles.flatMap ordersFor
 
@@ -137,8 +189,13 @@ theorem member_unsignedOrders (w : BraidWord 4) (extra : List (Fin 4)) (extraSiz
   have connected : ClosurePermutation.cycleCount (decodeIndices 4 (unsigned w)) = 1 := by
     rw [decode_unsigned,← ClosurePermutation.componentCount_eq_cycleCount]
     exact knot
+  have bounded : ∀ i ∈ unsigned w, i < 4 := by
+    intro i member
+    obtain ⟨c, _, rfl⟩ := List.mem_map.mp member
+    exact c.index.isLt
+  have minimumFour := (symmetryMinimumFour_eq (unsigned w) bounded).trans minimum
   exact List.mem_flatMap.mpr ⟨_,prof,List.mem_filter.mpr ⟨order,
-    Bool.and_eq_true_iff.mpr ⟨ClosurePermutation.fiveCycleTest_of_cycleCount_one _ connected,minimum⟩⟩⟩
+    Bool.and_eq_true_iff.mpr ⟨ClosurePermutation.fiveCycleTest_of_cycleCount_one _ connected,minimumFour⟩⟩⟩
 
 /-- After the eleven-crossing bound, detection through twelve crossings reduces
 to the listed unsigned five-strand orders. -/

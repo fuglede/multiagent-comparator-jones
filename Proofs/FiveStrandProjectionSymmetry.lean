@@ -1,0 +1,255 @@
+import Proofs.ProjectionOrderSymmetry
+
+/-! Use the first adjacent projection to compare the initial runs of the
+leftmost generator before constructing a full five-strand normal order. -/
+
+namespace Jones.AdjacentProjection
+open OverlapPartition
+
+private def zeroPrefix (w : List Nat) : Nat := (w.takeWhile (· == 0)).length
+
+private def firstPairPrefix : List Nat → Nat
+  | [] => 0
+  | 0 :: w => firstPairPrefix w + 1
+  | 1 :: _ => 0
+  | (_+2) :: w => firstPairPrefix w
+
+private theorem prefix_eq_trace (w : List Nat) :
+    firstPairPrefix w = ((unsignedAdjacentTrace 1 w).takeWhile (! ·)).length := by
+  induction w with
+  | nil => rfl
+  | cons i w ih =>
+    match i with
+    | 0 => simp [firstPairPrefix, unsignedAdjacentTrace, ih]
+    | 1 => simp [firstPairPrefix, unsignedAdjacentTrace]
+    | j+2 =>
+      simp only [firstPairPrefix, unsignedAdjacentTrace, List.filterMap_cons] at *
+      rw [ite_eq_right (show j+2 ≠ 1 by omega),
+        ite_eq_right (show j+2+1 ≠ 1 by omega)]
+      exact ih
+
+private theorem zeroPrefix_replicate_succ (n k : Nat) :
+    zeroPrefix (List.replicate n (k+1)) = 0 := by
+  cases n <;> simp [zeroPrefix, List.replicate_succ]
+
+private theorem prefix_extend_high (k : Nat) (positive : 0 < k) (w : List Nat)
+    (trace : List Bool) : zeroPrefix (extendTrace k w trace) = zeroPrefix w := by
+  induction w generalizing trace with
+  | nil => exact zeroPrefix_replicate_succ _ _
+  | cons i w ih =>
+    by_cases same : i = k
+    · subst i
+      unfold extendTrace
+      rw [ite_eq_left rfl]
+      have nonzero : k ≠ 0 := by omega
+      cases ((trace.takeWhile id).length) with
+      | zero => simp [zeroPrefix, nonzero]
+      | succ count => simp [zeroPrefix, List.replicate_succ, nonzero]
+    · rw [extendTrace, ite_eq_right same]
+      by_cases zero : i = 0
+      · subst i
+        exact congrArg (· + 1) (ih trace)
+      · simp [zeroPrefix, zero]
+
+private theorem trace_count_false (w : List Nat) :
+    (unsignedAdjacentTrace 1 w).count false = w.count 0 := by
+  induction w with
+  | nil => rfl
+  | cons i w ih =>
+    rw [show unsignedAdjacentTrace 1 (i :: w) =
+        if i = 1 then true :: unsignedAdjacentTrace 1 w
+        else if i+1 = 1 then false :: unsignedAdjacentTrace 1 w
+        else unsignedAdjacentTrace 1 w by
+          unfold unsignedAdjacentTrace
+          rw [List.filterMap_cons]
+          by_cases hi : i = 1 <;> by_cases hj : i+1 = 1 <;>
+            simp only [hi, hj, ite_true, ite_false]]
+    match i with
+    | 0 => simp only [Nat.zero_ne_one, ite_false, ite_true, List.count_cons_self, ih]
+    | 1 => simp [ih]
+    | j+2 => simp [ih, show j+2 ≠ 1 by omega]
+
+private theorem prefix_extend_zero (trace : List Bool) :
+    zeroPrefix (extendTrace 0 (List.replicate (trace.count false) 0) trace) =
+      (trace.takeWhile (! ·)).length := by
+  induction trace with
+  | nil => rfl
+  | cons b trace ih =>
+    cases b
+    · simp only [List.count_cons_self, List.replicate_succ, extendTrace, ite_true,
+        List.takeWhile_cons, id_eq, Bool.false_eq_true, ite_false, List.length_nil,
+        List.replicate_zero, List.nil_append, List.dropWhile_cons, List.drop_succ_cons,
+        List.drop_zero, zeroPrefix, beq_self_eq_true, Bool.not_false, List.length_cons] at *
+      exact congrArg Nat.succ ih
+    · have step : (true :: trace).count false = trace.count false := by simp
+      rw [step]
+      cases n : trace.count false with
+      | zero =>
+        change zeroPrefix (List.replicate ((true :: trace).count true) 1) = 0
+        exact zeroPrefix_replicate_succ _ _
+      | succ n =>
+        simp [List.replicate_succ, extendTrace, zeroPrefix]
+
+-- Inserting generators two and three cannot interrupt the initial zero run.
+private theorem prefix_normal_four (w : List Nat) :
+    zeroPrefix (normalOrder 4 w) = firstPairPrefix w := by
+  have shape : normalOrder 4 w =
+      extendTrace 2 (extendTrace 1 (extendTrace 0 (List.replicate (w.count 0) 0)
+        (unsignedAdjacentTrace 1 w)) (unsignedAdjacentTrace 2 w))
+        (unsignedAdjacentTrace 3 w) := rfl
+  rw [shape, prefix_extend_high 2 (by decide), prefix_extend_high 1 (by decide),
+    ← trace_count_false w, prefix_extend_zero, prefix_eq_trace]
+
+private theorem fold_code (n a : Nat) (w : List Nat) :
+    w.foldl (fun c i => n*c+i) a = a * n ^ w.length + orderCode n w := by
+  induction w generalizing a with
+  | nil => simp [orderCode]
+  | cons i w ih =>
+    simp only [List.foldl_cons, List.length_cons, orderCode, Nat.mul_zero, Nat.zero_add]
+    rw [ih (n*a+i), ih i, Nat.pow_succ, Nat.add_mul]
+    ac_rfl
+
+private theorem code_cons (n a : Nat) (w : List Nat) :
+    orderCode n (a :: w) = a * n ^ w.length + orderCode n w := by
+  simpa only [orderCode, List.foldl_cons, Nat.mul_zero, Nat.zero_add] using fold_code n a w
+
+private theorem code_lt_pow (n : Nat) (w : List Nat) (bound : ∀ a ∈ w, a < n) :
+    orderCode n w < n ^ w.length := by
+  induction w with
+  | nil => simp [orderCode]
+  | cons a w ih =>
+    have head := bound a List.mem_cons_self
+    have tail := ih (fun b member => bound b (List.mem_cons_of_mem _ member))
+    rw [code_cons, List.length_cons, Nat.pow_succ]
+    calc
+      _ < a * n ^ w.length + n ^ w.length := Nat.add_lt_add_left tail _
+      _ = (a+1) * n ^ w.length := by rw [Nat.add_mul, Nat.one_mul]
+      _ ≤ n ^ w.length * n := by
+        rw [Nat.mul_comm (n ^ w.length) n]
+        exact Nat.mul_le_mul_right _ (Nat.succ_le_of_lt head)
+
+-- Among bounded digits in equal-length words, a longer zero run wins the comparison.
+private theorem code_lt_of_prefix (n : Nat) (u v : List Nat) (size : u.length = v.length)
+    (within : ∀ a ∈ u, a < n) (longer : zeroPrefix v < zeroPrefix u) :
+    orderCode n u < orderCode n v := by
+  induction u generalizing v with
+  | nil => simp [zeroPrefix] at longer
+  | cons a u ih =>
+    cases v with
+    | nil => simp at size
+    | cons b v =>
+      have az : a = 0 := by
+        by_cases h : a = 0
+        · exact h
+        · simp [zeroPrefix, h] at longer
+      subst a
+      have uSize : u.length = v.length := by simpa using size
+      have uWithin : ∀ a ∈ u, a < n := fun a hm => within a (List.mem_cons_of_mem _ hm)
+      rw [code_cons, code_cons, Nat.zero_mul, Nat.zero_add]
+      by_cases bz : b = 0
+      · subst b
+        simp only [Nat.zero_mul, Nat.zero_add]
+        apply ih v uSize uWithin
+        simpa [zeroPrefix, List.takeWhile_cons] using longer
+      · have tail := code_lt_pow n u uWithin
+        rw [uSize] at tail
+        exact Nat.lt_of_lt_of_le tail
+          (Nat.le_trans (by have h := Nat.mul_le_mul_right (n ^ v.length) (show 1 ≤ b by omega)
+                            simpa using h) (Nat.le_add_right ..))
+
+private theorem normal_length_four (w : List Nat) (within : ∀ a ∈ w, a < 4) :
+    (normalOrder 4 w).length = w.length := by
+  let positive : BraidWord 4 := (decodeIndices 4 w).map fun i => ⟨i, .positive⟩
+  have unsignedEq : unsigned positive = w := by
+    simpa only [positive, unsigned, List.map_map, Function.comp_def] using val_decodeIndices 4 w within
+  obtain ⟨v, indices, perm, _⟩ := normalOrder_lift positive
+  have sameLength : (unsigned v).length = (unsigned positive).length := by
+    simpa only [unsigned, List.length_map] using perm.length_eq
+  simpa only [indices, unsignedEq] using sameLength
+
+private def compareFour (base target : List Nat) : Bool :=
+  if zeroPrefix base < firstPairPrefix target then false
+  else if firstPairPrefix target < zeroPrefix base then true
+  else decide (orderCode 4 base ≤ orderCode 4 (normalOrder 4 target))
+
+private theorem compareFour_eq (base target : List Nat) (length : base.length = target.length)
+    (baseWithin : ∀ i ∈ base, i < 4) (targetWithin : ∀ i ∈ target, i < 4) :
+    compareFour base target = decide (orderCode 4 base ≤ orderCode 4 (normalOrder 4 target)) := by
+  have size := normal_length_four target targetWithin
+  have normWithin := (normalOrder_realizes 4 target targetWithin).1
+  unfold compareFour
+  split
+  next greater =>
+    have inequality : orderCode 4 (normalOrder 4 target) < orderCode 4 base := by
+      apply code_lt_of_prefix 4 _ _ (size.trans length.symm) normWithin
+      rwa [prefix_normal_four]
+    exact (decide_eq_false (Nat.not_le_of_lt inequality)).symm
+  next _ =>
+    split
+    next less =>
+      have inequality : orderCode 4 base < orderCode 4 (normalOrder 4 target) := by
+        apply code_lt_of_prefix 4 _ _ (length.trans size.symm) baseWithin
+        rwa [prefix_normal_four]
+      exact (decide_eq_true (Nat.le_of_lt inequality)).symm
+    next _ => rfl
+
+private def cycleOrderFour (base other : List Nat) : Bool :=
+  (List.range other.length).all fun k => compareFour base (other.drop k ++ other.take k)
+
+private theorem cycleOrderFour_false_of_zero_later (w : List Nat) (empty : zeroPrefix w = 0)
+    (zero : 0 ∈ w) : cycleOrderFour w w = false := by
+  apply Bool.eq_false_iff.mpr
+  intro accepted
+  obtain ⟨front, back, rfl⟩ := List.append_of_mem zero
+  have cut : front.length ∈ List.range (front ++ 0 :: back).length := by simp
+  have rotated := List.all_eq_true.mp accepted front.length cut
+  simp [compareFour, firstPairPrefix, empty] at rotated
+
+private theorem cycleOrderFour_eq (base other : List Nat) (length : base.length = other.length)
+    (baseWithin : ∀ i ∈ base, i < 4) (otherWithin : ∀ i ∈ other, i < 4) :
+    cycleOrderFour base other = (List.range other.length).all (fun k =>
+      decide (orderCode 4 base ≤ orderCode 4 (normalOrder 4 (other.drop k ++ other.take k)))) := by
+  unfold cycleOrderFour
+  apply congrArg (List.all (List.range other.length))
+  funext k
+  refine compareFour_eq _ _ ?_ baseWithin ?_
+  · simp only [List.length_append, List.length_drop, List.length_take]
+    omega
+  · intro i member
+    rcases List.mem_append.mp member with drop | take
+    · exact otherWithin i (List.mem_of_mem_drop drop)
+    · exact otherWithin i (List.mem_of_mem_take take)
+
+/-- Compare leading zero runs before normalizing the entire rotated word. -/
+def symmetryMinimumFour (w : List Nat) : Bool :=
+  if zeroPrefix w = 0 ∧ 0 ∈ w then false
+  else cycleOrderFour w w && cycleOrderFour w (w.map fun i => 4 - (i+1))
+
+/-- A word that uses generator zero must start there to be symmetry-minimal. -/
+theorem symmetryMinimumFour_false_of_head_ne_zero (w : List Nat)
+    (head : w.head? ≠ some 0) (zero : 0 ∈ w) : symmetryMinimumFour w = false := by
+  have empty : zeroPrefix w = 0 := by
+    cases w with
+    | nil => rfl
+    | cons i w => simp [zeroPrefix, show i ≠ 0 from fun eq => head (by simp [eq])]
+  simp [symmetryMinimumFour, empty, zero]
+
+theorem symmetryMinimumFour_eq (w : List Nat) (bounded : ∀ i ∈ w, i < 4) :
+    symmetryMinimumFour w = symmetryMinimum 4 w := by
+  have reflected : ∀ i ∈ w.map (fun j => 4 - (j+1)), i < 4 := by
+    intro i member
+    obtain ⟨j, _, rfl⟩ := List.mem_map.mp member
+    omega
+  have remaining : (cycleOrderFour w w && cycleOrderFour w (w.map fun i => 4 - (i+1))) =
+      symmetryMinimum 4 w := by
+    rw [cycleOrderFour_eq w w rfl bounded bounded,
+      cycleOrderFour_eq w _ (by simp) bounded reflected]
+    rfl
+  unfold symmetryMinimumFour
+  split
+  next rejected =>
+    rw [← remaining, cycleOrderFour_false_of_zero_later w rejected.1 rejected.2]
+    rfl
+  next _ => exact remaining
+
+end Jones.AdjacentProjection
