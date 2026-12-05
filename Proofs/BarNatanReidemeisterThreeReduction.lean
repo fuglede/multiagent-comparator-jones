@@ -444,4 +444,76 @@ theorem Model.compare_above (left : Model o a b p r) (right : Model o b a r p) (
   obtain ⟨h0, hu, hv, hp, hr⟩ := left.project_above g leftSquare leftFiltered support
   exact ⟨h0, hv, hu, hr, hp⟩
 
+open Khovanov.Pivot (supportedIn)
+
+/-- Homological support of sector cochains, using the degrees of the
+retained states and the local height offsets of the discarded states. -/
+def Grades.homological (g : Grades o a b p r) (h : Int) (v : Cochains o a b p r) : Prop :=
+  supportedIn g.origin h v.origin ∧ supportedIn g.first h v.first ∧ supportedIn g.middle h v.middle ∧
+  supportedIn g.first h v.last ∧ supportedIn g.firstMiddle h v.firstMiddle ∧
+  supportedIn (fun x => g.first x + 1) h v.circleX ∧ supportedIn (fun x => g.first x + 1) h v.circleOne ∧
+  supportedIn g.middleLast h v.middleLast ∧ supportedIn g.shiftedFirst h v.top
+
+def Grades.retainedHomological (g : Grades o a b p r) (h : Int) (v : Retained o a b p r) : Prop :=
+  supportedIn g.origin h v.origin ∧ supportedIn g.first h v.first ∧ supportedIn g.middle h v.middle ∧
+  supportedIn g.firstMiddle h v.firstMiddle ∧ supportedIn g.middleLast h v.middleLast
+
+private theorem Grades.homological_add {g : Grades o a b p r} {h : Int} {u v : Cochains o a b p r}
+    (hu : g.homological h u) (hv : g.homological h v) : g.homological h (u.add v) := by
+  obtain ⟨h0, hf, hm, hl, hp, hx, hc, hr, ht⟩ := hu
+  obtain ⟨k0, kf, km, kl, kp, kx, kc, kr, kt⟩ := hv
+  exact ⟨h0.add k0, hf.add kf, hm.add km, hl.add kl, hp.add kp, hx.add kx, hc.add kc, hr.add kr, ht.add kt⟩
+
+private theorem supported_zero (grade : Type) (f : grade → Int) (h : Int) :
+    supportedIn f h zero := fun _ _ => rfl
+
+theorem Cochains.contraction_homological {g : Grades o a b p r} {h : Int} {v : Cochains o a b p r}
+    (support : g.homological h v) : g.homological (h - 1) v.contraction := by
+  obtain ⟨_, _, _, _, _, hx, _, _, ht⟩ := support
+  refine ⟨supported_zero _ _ _, supported_zero _ _ _, supported_zero _ _ _, ?_, supported_zero _ _ _,
+    supported_zero _ _ _, ?_, supported_zero _ _ _, supported_zero _ _ _⟩
+  · intro x outside
+    exact hx x (fun equal => outside (by change g.first x + 1 = h at equal; omega))
+  · intro x outside
+    change g.first x + 1 ≠ h - 1 at outside
+    exact ht x (fun equal => outside (by unfold Grades.shiftedFirst at equal; omega))
+
+theorem Model.embed_homological (m : Model o a b p r) (g : Grades o a b p r)
+    (raises : ∀ {h v}, g.homological h v → g.homological (h + 1) (m.d v))
+    {h : Int} {v : Retained o a b p r} (support : g.retainedHomological h v) :
+    g.homological h (m.embed v) := by
+  obtain ⟨h0, hf, hm, hp, hr⟩ := support
+  have partialSupport : g.homological h v.partial :=
+    ⟨h0, hf, hm, hf, hp, supported_zero _ _ _, supported_zero _ _ _, hr, supported_zero _ _ _⟩
+  have top := (raises partialSupport).2.2.2.2.2.2.2.2
+  refine ⟨h0, hf, hm, hf, hp, supported_zero _ _ _, ?_, hr, supported_zero _ _ _⟩
+  intro x outside
+  change g.first x + 1 ≠ h at outside
+  exact top x (fun equal => outside (by unfold Grades.shiftedFirst at equal; omega))
+
+theorem Model.project_homological (m : Model o a b p r) (g : Grades o a b p r)
+    (square : ∀ v, m.d (m.d v) = Cochains.zero)
+    (raises : ∀ {h v}, g.homological h v → g.homological (h + 1) (m.d v))
+    {h : Int} {v : Cochains o a b p r} (support : g.homological h v) :
+    g.retainedHomological h (m.project v) := by
+  have normalized : g.homological h (m.embed (m.project v)) := by
+    rw [m.embed_project square]
+    have dh := raises (Cochains.contraction_homological support)
+    have hd := Cochains.contraction_homological (raises support)
+    rw [Int.sub_add_cancel] at dh
+    rw [Int.add_sub_cancel] at hd
+    exact Grades.homological_add support (Grades.homological_add dh hd)
+  obtain ⟨h0, hf, hm, _, hp, _, _, hr, _⟩ := normalized
+  exact ⟨h0, hf, hm, hp, hr⟩
+
+theorem Model.compare_homological (left : Model o a b p r) (right : Model o b a r p)
+    (g : Grades o a b p r) (leftSquare : ∀ v, left.d (left.d v) = Cochains.zero)
+    (leftRaises : ∀ {h v}, g.homological h v → g.homological (h + 1) (left.d v))
+    (rightRaises : ∀ {h v}, g.flip.homological h v → g.flip.homological (h + 1) (right.d v))
+    {h : Int} {v : Cochains o a b p r} (support : g.homological h v) :
+    g.flip.homological h (left.compare right v) := by
+  apply right.embed_homological g.flip rightRaises
+  obtain ⟨h0, hf, hm, hp, hr⟩ := left.project_homological g leftSquare leftRaises support
+  exact ⟨h0, hm, hf, hr, hp⟩
+
 end Jones.BarNatan.ReidemeisterThree

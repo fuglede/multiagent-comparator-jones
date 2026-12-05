@@ -1,5 +1,6 @@
 import Proofs.KhovanovGradedHomologyInvariance
 import Proofs.KhovanovFilteredPivot
+import Proofs.BarNatanFilteredComplex
 
 /-! Passing from a filtered differential to its quantum-degree-preserving part. -/
 
@@ -53,6 +54,12 @@ structure FilteredLift (c : FiniteComplex) where
   filtered : Preserves (quantum c) complex
   agrees : ∀ {q v}, Above (quantum c) q v → ∀ t, quantum c t = q →
     complex.d v t = c.differential.d v t
+
+/-- The monomial Bar–Natan differential lifts the ordinary braid cube. -/
+def FilteredLift.monomial (b : Braid) : FilteredLift (ofBraid b) where
+  complex := BarNatanConjugation.monomialComplex b.word
+  filtered := BarNatanConjugation.monomial_filtered
+  agrees := BarNatanConjugation.associated_graded_coefficient
 
 variable {c d e : FiniteComplex} {shift shift' : Int}
 

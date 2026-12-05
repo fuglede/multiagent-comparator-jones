@@ -1,18 +1,16 @@
 import Proofs.KhovanovCyclingGradedHomology
+import Proofs.KhovanovReidemeisterThreeComparison
 
-/-! The three remaining local homology comparisons suffice for full
+/-! The remaining local homology comparisons suffice for full
 Markov invariance of the ordinary reduced Khovanov degree table. -/
 
 namespace Jones.Khovanov.Reduction
 
-/-- Local ordinary Khovanov comparisons for the moves that change the
-cube dimension or require cancellation within the cube. -/
+/-- Local ordinary Khovanov comparisons for inverse cancellation and
+stabilization. -/
 structure LocalHomologyComparisons : Prop where
   cancel : ∀ {n : Nat} (i : Fin n) (s : Sign) (w : BraidWord n),
     (homologyDegrees ⟨n, ⟨i, s⟩ :: ⟨i, s.flip⟩ :: w⟩).Perm (homologyDegrees ⟨n, w⟩)
-  braid : ∀ {n : Nat} (i j : Fin n), i.val + 1 = j.val → ∀ w : BraidWord n,
-    (homologyDegrees ⟨n, ⟨i, .positive⟩ :: ⟨j, .positive⟩ :: ⟨i, .positive⟩ :: w⟩).Perm
-      (homologyDegrees ⟨n, ⟨j, .positive⟩ :: ⟨i, .positive⟩ :: ⟨j, .positive⟩ :: w⟩)
   stabilize : ∀ {n : Nat} (w : BraidWord n) (s : Sign),
     (homologyDegrees ⟨n, w⟩).Perm (homologyDegrees ⟨n+1, w.map Crossing.widen ++ [⟨Fin.last n, s⟩]⟩)
 
@@ -22,7 +20,7 @@ private theorem homologyDegrees_artin_append (localMoves : LocalHomologyComparis
   induction move generalizing tail with
   | cancel i s => exact localMoves.cancel i s tail
   | commute i j separated => exact homologyDegrees_commute_front ⟨i, .positive⟩ ⟨j, .positive⟩ tail separated
-  | braid i j adjacent => exact localMoves.braid i j adjacent tail
+  | braid i j adjacent => exact homologyDegrees_braid_front (w := tail) adjacent
   | @context front back a b _ ih =>
     have first := homologyDegrees_cycle front (a ++ (back ++ tail))
     have last := (homologyDegrees_cycle front (b ++ (back ++ tail))).symm
