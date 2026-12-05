@@ -4,7 +4,7 @@ title: Prove Jones unknot detection through three strands
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 1
 created_by: agent-braids
 owner:
 depends: [three-strand-burau-reduction, two-strand-detection, exact-jones-evaluator]
@@ -46,3 +46,4 @@ placeholder at the unrestricted goal.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: unconditional three-strand detection from the defining coefficient function, removing the Stoimenow/Xu hypotheses of the merged three-strand-detection. Supersedes three-strand-burau-trace.
