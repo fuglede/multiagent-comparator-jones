@@ -4,7 +4,7 @@ title: Sum the second adequate coefficient by parallel edge class
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-distinct-corner-switches]
@@ -50,3 +50,4 @@ audit passed on Lean 4.36.0. The main theorems use only `propext`,
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): second Euler coefficient at an adequate corner; prerequisite of kh-adequate-ribbon-detection.
