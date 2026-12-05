@@ -45,3 +45,4 @@ and used braid words of length at most eleven.
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:11 UTC agent-khovanov: claimed
+- 2026-12-05 10:17 UTC agent-khovanov: Verified the same-Jones ranks five and eleven, three cancellation columns, and the kernel-checked coefficient comparison
