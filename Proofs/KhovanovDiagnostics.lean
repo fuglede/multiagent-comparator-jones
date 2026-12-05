@@ -13,7 +13,7 @@ namespace Jones.Khovanov.Diagnostics
 abbrev Degree := Int × Int
 
 /-- The actual vertex sets used internally by the statement's component counter. -/
-private def circleVertices (rows : List (Fin n × Routing)) : List (List Vertex) :=
+def circleVertices (rows : List (Fin n × Routing)) : List (List Vertex) :=
   let columns := List.range (n + 1)
   let singletons := (List.range (rows.length + 1)).flatMap fun row =>
     columns.map fun col => [(row, col)]
@@ -30,7 +30,7 @@ private def smoothing (c : Crossing n) (one : Bool) : Fin n × Routing :=
     | .negative => one
   (c.index, if vertical then .vertical else .capCup)
 
-private structure Resolution where
+structure Resolution where
   circles : Array (List Vertex)
   /-- A label mask indicates precisely the circles labeled `X`. Its map value
   indexes the corresponding basis element in the whole cube. -/
@@ -71,17 +71,17 @@ private def makeCube (b : Braid) : Except String Cube := do
     states := states.push ⟨circles, basis⟩
   return ⟨states, degrees⟩
 
-private inductive Saddle where
+inductive Saddle where
   | merge (source₁ source₂ target : Nat)
   | split (source target₁ target₂ : Nat)
 
-private structure SaddleMap where
+structure SaddleMap where
   unchanged : List (Nat × Nat)
   saddle : Saddle
 
 /-- Each circle of the finer resolution sits in a unique circle of the coarser
 one. Exactly one coarse circle contains two fine circles. -/
-private def coarsening (fine coarse : Resolution) :
+def coarsening (fine coarse : Resolution) :
     Except String (List (Nat × Nat) × Nat × Nat × Nat) := do
   let mut owners := Array.replicate coarse.circles.size ([] : List Nat)
   for i in [:fine.circles.size] do
@@ -103,7 +103,7 @@ private def coarsening (fine coarse : Resolution) :
   let some (i, k, j) := double | throw "The saddle changes no circle pair."
   return (unchanged, i, k, j)
 
-private def makeSaddle (source target : Resolution) : Except String SaddleMap := do
+def makeSaddle (source target : Resolution) : Except String SaddleMap := do
   if source.circles.size == target.circles.size + 1 then
     let (unchanged, i, k, j) ← coarsening source target
     return ⟨unchanged, .merge i k j⟩
@@ -115,7 +115,7 @@ private def makeSaddle (source target : Resolution) : Except String SaddleMap :=
 
 /-- Apply the Frobenius saddle over `𝔽₂[X]/(X²)`. The unchanged label
 coordinates are renumbered to the target resolution. -/
-private def applySaddle (edge : SaddleMap) (mask : Nat) : List Nat :=
+def applySaddle (edge : SaddleMap) (mask : Nat) : List Nat :=
   let kept := edge.unchanged.foldl (fun acc (i, j) =>
     if mask.testBit i then acc ||| (1 <<< j) else acc) 0
   match edge.saddle with
