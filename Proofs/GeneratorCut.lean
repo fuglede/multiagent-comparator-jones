@@ -17,6 +17,23 @@ def lower (cut : Nat) (w : BraidWord n) : BraidWord n :=
 def upper (cut : Nat) (w : BraidWord n) : BraidWord n :=
   w.filter fun c => cut < c.index.val
 
+/-- The two filtered subwords partition a word that misses the cut. -/
+theorem partition_perm (cut : Nat) (rest : BraidWord n)
+    (missing : ∀ c ∈ rest, c.index.val ≠ cut) :
+    rest.Perm (lower cut rest ++ upper cut rest) := by
+  unfold lower upper
+  have complement := List.filter_congr (l := rest) (p := fun c => decide (cut < c.index.val))
+    (q := fun c => !decide (c.index.val < cut)) (by
+      intro c hc
+      have ne := missing c hc
+      by_cases small : c.index.val < cut
+      · have large : ¬ cut < c.index.val := by omega
+        simp [small,large]
+      · have large : cut < c.index.val := by omega
+        simp [small,large])
+  rw [complement]
+  exact (List.filter_append_perm _ _).symm
+
 private def closureCount (w : BraidWord n) : Nat :=
   componentCount (w.map fun c => (c.index, .crossed))
 

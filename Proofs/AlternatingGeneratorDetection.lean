@@ -43,22 +43,6 @@ private theorem lift_nodup (offset : Nat) (fits : offset+k ≤ n) (v : BraidWord
     simp only [lift_val] at eq
     exact different (Fin.ext (by omega)))
 
-private theorem partition_perm (cut : Nat) (rest : BraidWord n)
-    (missing : ∀ c ∈ rest, c.index.val ≠ cut) :
-    rest.Perm (GeneratorCut.lower cut rest ++ GeneratorCut.upper cut rest) := by
-  induction rest with
-  | nil => exact .nil
-  | cons c rest ih =>
-    have grouped := ih (fun d hd => missing d (List.mem_cons_of_mem _ hd))
-    by_cases lower : c.index.val < cut
-    · have notUpper : ¬ cut < c.index.val := by omega
-      simpa [GeneratorCut.lower,GeneratorCut.upper,lower,notUpper] using grouped.cons c
-    · have ne := missing c List.mem_cons_self
-      have upper : cut < c.index.val := by omega
-      simpa [GeneratorCut.lower,GeneratorCut.upper,lower,upper] using
-        (grouped.cons c).trans (List.perm_middle
-          (a := c) (l₁ := GeneratorCut.lower cut rest) (l₂ := GeneratorCut.upper cut rest)).symm
-
 private theorem grouped_nodup (s : Sign) (low : BraidWord left) (high : BraidWord right)
     (lowDistinct : (low.map Crossing.index).Nodup) (highDistinct : (high.map Crossing.index).Nodup) :
     ((word s low high).map Crossing.index).Nodup := by
@@ -128,7 +112,7 @@ private theorem distinct_at_cut (front back : BraidWord (left+right+1)) (s : Sig
   let c : Crossing (left+right+1) := ⟨seam left right,s⟩
   have cut : (front ++ c :: back).Perm (c :: (back ++ front)) := by
     simpa only [List.cons_append] using (List.perm_append_comm (l₁ := front) (l₂ := c :: back))
-  have partition := (partition_perm left (back ++ front) unique).cons c
+  have partition := (GeneratorCut.partition_perm left (back ++ front) unique).cons c
   have grouped : (front ++ c :: back).Perm (word s low high) := by
     simpa only [word,c,lowPart,highPart] using cut.trans partition
   exact (grouped.map Crossing.index).nodup_iff.mpr
