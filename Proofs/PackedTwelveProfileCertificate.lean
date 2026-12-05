@@ -93,7 +93,7 @@ theorem coverageChecked_of_checkedSignings {rows : List SigningEntry}
     (beq_iff_eq.mp (List.all_eq_true.mp eligible _ listed)) (List.all_eq_true.mp cover _ listed)
 
 def replayWordsChecked (entry : Entry) : Bool :=
-  entry.2.2.all fun (code,idx) => modularReplayed[idx]? == some (replayWord (code,[]))
+  entry.2.2.all fun (code,idx) => modularReplayedAt idx == some (replayWord (code,[]))
 
 theorem certify_entry {entry : Entry}
     (hints : hintsChecked entry = true) (cover : coverageChecked entry = true)
@@ -108,8 +108,9 @@ theorem certify_entry {entry : Entry}
   have inSmall : w ∈ survivorWords entry :=
     List.contains_iff_mem.mp (List.all_eq_true.mp cover _ packed)
   obtain ⟨⟨code,idx⟩,member,rfl⟩ := List.mem_map.mp inSmall
-  have found : modularReplayed[idx]? = some (replayWord (code,[])) :=
+  have found : modularReplayedAt idx = some (replayWord (code,[])) :=
     beq_iff_eq.mp (List.all_eq_true.mp replays _ member)
+  rw [modularReplayedAt_eq] at found
   exact isUnknot_of_modularReplay (List.mem_of_getElem? found) knot unit
 
 theorem certify_profile {profile : List Nat} {entries : List Entry}
