@@ -20,6 +20,16 @@ private def capMonomial (i : Fin 4) (j : Fin 5) : Option (Nat × Fin 5) :=
   (diagramMonomial step.2 j).bind fun (a,k) =>
     if h : k < 5 then some (step.1+a, ⟨k,h⟩) else none
 
+/-- The monomial exponent and destination basis vector of a cap. -/
+def oneThroughCapData (i : Fin 4) (j : Fin 5) : Nat × Fin 5 :=
+  (capMonomial i j).getD (0,0)
+
+private theorem capMonomial_total (i : Fin 4) (j : Fin 5) :
+    capMonomial i j = some (oneThroughCapData i j) := by
+  rcases fin_four i with rfl | rfl | rfl | rfl <;>
+    (have choices : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by omega
+     rcases choices with rfl | rfl | rfl | rfl | rfl <;> decide +kernel)
+
 private def composedMonomial (m : State) (i : Fin 4) (j : Fin 5) : Option (Nat × Nat) :=
   (capMonomial i j).bind fun (a,k) =>
     (diagramMonomial m k).map fun (b,r) => (a+b,r)
@@ -108,6 +118,13 @@ def block1RowAdvance [Inhabited K] (d : K) (weight : Sign → K)
     (u : Array K) (c : Crossing 4) : Array K :=
   Array.ofFn fun j : Fin 5 =>
     u[j.val]!+weight c.sign*capRow d c.index (fun k => u[k.val]!) j
+
+/-- The entrywise row update in terms of the cap monomial. -/
+theorem block1RowAdvance_entry [Inhabited K] (d : K) (weight : Sign → K)
+    (u : Array K) (c : Crossing 4) (j : Fin 5) :
+    (block1RowAdvance d weight u c)[j.val]! =
+      u[j.val]!+weight c.sign*d^(oneThroughCapData c.index j).1*u[(oneThroughCapData c.index j).2.val]! := by
+  simp only [block1RowAdvance, rowLookup, capRow, capMonomial_total, Semiring.mul_assoc]
 
 private theorem block1RowAdvance_add_scaled [Inhabited K] (d s : K) (weight : Sign → K)
     (c : Crossing 4) (u v z : Array K)
@@ -217,6 +234,21 @@ private theorem diagramRow_identity [Inhabited K] (d : K) (i j : Fin 5) :
   rw [diagramRow, rowLookup, entry, data, diagonal]
   simp [Semiring.pow_zero, Fin.ext_iff]
 
+/-- A row of the word matrix is the word action on the corresponding basis row. -/
+theorem block1WordMatrix_basisRow [Inhabited K] (d : K) (weight : Sign → K)
+    (w : BraidWord 4) (i j : Fin 5) :
+    ((block1WordMatrix d weight w)[i.val]!)[j.val]! =
+      (block1ApplyRow d weight (Array.ofFn fun k : Fin 5 => if k=i then 1 else 0) w)[j.val]! := by
+  let row : Array K := Array.ofFn fun k : Fin 5 => if k=i then 1 else 0
+  simp only [block1WordMatrix, rowLookup]
+  change (block1ApplyRow d weight (diagramRow d model.identity i.val) w)[j.val]! =
+    (block1ApplyRow d weight row w)[j.val]!
+  have start (k : Fin 5) : (diagramRow d model.identity i.val)[k.val]! =
+      row[k.val]!+(0 : K)*row[k.val]! := by
+    simp only [diagramRow_identity, Semiring.zero_mul, AddCommMonoid.add_zero, row, rowLookup]
+  rw [block1ApplyRow_add_scaled d 0 weight w row row _ start,
+    Semiring.zero_mul, AddCommMonoid.add_zero]
+
 private theorem combineRows_basis [Inhabited K] (d : K) (u : Array K) (j : Fin 5) :
     (combineRows (fun i => diagramRow d model.identity i.val) (fun i => u[i.val]!)
       (List.finRange 5))[j.val]! = u[j.val]! := by
@@ -253,6 +285,16 @@ theorem block1WordMatrix_append [Inhabited K] (d : K) (weight : Sign → K)
   rw [List.foldl_append]
   exact applyRow_mul_entries d weight v _ j
 
+/-- The trace of the direct row product equals the transfer trace. -/
+theorem block1WordMatrix_trace [Inhabited K] (d : K) (weight : Sign → K) (w : BraidWord 4) :
+    ((List.finRange 5).map fun j => ((block1WordMatrix d weight w)[j.val]!)[j.val]!).sum =
+      trace block1 5 d weight model.identity w := by
+  unfold trace
+  simp only [block1WordMatrix_row]
+  have range : (List.finRange 5).map Fin.val = List.range 5 := by decide +kernel
+  rw [← range, List.map_map]
+  rfl
+
 /-- Compute the five-dimensional trace using one forward update per row
 and crossing. -/
 def fastFiveBlockTrace (a : Rat) (w : BraidWord 4) : Rat :=
@@ -261,11 +303,7 @@ def fastFiveBlockTrace (a : Rat) (w : BraidWord 4) : Rat :=
 
 /-- The direct matrix evaluator agrees with the trace in the Jones formula. -/
 theorem fastFiveBlockTrace_eq (a : Rat) (w : BraidWord 4) :
-    fastFiveBlockTrace a w = fiveBlockTrace a w := by
-  unfold fastFiveBlockTrace fiveBlockTrace trace
-  simp only [block1WordMatrix_row]
-  have range : (List.finRange 5).map Fin.val = List.range 5 := by decide +kernel
-  rw [← range, List.map_map]
-  rfl
+    fastFiveBlockTrace a w = fiveBlockTrace a w :=
+  block1WordMatrix_trace (loopValue a) (cupWeight a) w
 
 end Jones.TL₅
