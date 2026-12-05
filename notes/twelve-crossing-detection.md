@@ -130,3 +130,7 @@ The combined reduction excludes these two profiles, the eight empty profiles, th
 The new certificates cover the nine unsigned orders in `[2, 2, 5, 3]`, the 25 in `[2, 6, 2, 2]`, and the 20 in `[5, 2, 2, 3]`. The packed trace retains seven, zero, and four signings, respectively. Lean checks membership of all eleven in the Markov replay catalog. This brings the combined reduction to 16 certified profiles out of 35. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
 
 The three new profile certificates and the combined reduction were rebuilt with Lean 4.36 and admitted again by the kernel. The combined reduction uses only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Five occurrences of the first generator
+
+The certificate for `[5, 2, 3, 2]` covers 28 unsigned orders and checks the ten retained signings against the Markov replay catalog. Seven groups of four orders keep the signed checks bounded. The combined reduction now excludes 17 of the 35 profiles. [Profile certificate](../Proofs/TwelveCrossingPacked5232.lean)
