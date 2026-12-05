@@ -1,14 +1,15 @@
 import Proofs.TwelveCrossingRemainingProfiles
+import Proofs.TwelveCrossingPacked2442
 import Proofs.TwelveCrossingPacked3243
 import Proofs.TwelveCrossingPacked3333
 
-/-! Extend the shared twelve-crossing cover with two reversal-minimal profiles. -/
+/-! Extend the shared twelve-crossing cover with three reversal-minimal profiles. -/
 
 namespace Jones.TwelveCrossing
 
 open AdjacentProjection
 
-private def additionalReversalProfiles : List (List Nat) := [[3, 2, 4, 3], [3, 3, 3, 3]]
+private def additionalReversalProfiles : List (List Nat) := [[2, 4, 4, 2], [3, 2, 4, 3], [3, 3, 3, 3]]
 
 /-- The outstanding multiplicity profiles after all certificates imported here. -/
 def pendingReversalProfiles : List (List Nat) :=
@@ -21,7 +22,8 @@ private theorem certify_additional_profile {p : List Nat} (checked : p ∈ addit
         ∀ w ∈ candidatesWithHints r h, IsKnot ⟨4,w⟩ →
           jonesCoefficient ⟨4,w⟩ = oneCoefficient → IsUnknot ⟨4,w⟩ := by
   simp only [additionalReversalProfiles, List.mem_cons, List.not_mem_nil, or_false] at checked
-  rcases checked with rfl | rfl
+  rcases checked with rfl | rfl | rfl
+  · exact PackedProfiles.certify2442 r listed
   · exact PackedProfiles.certify3243 r listed
   · exact PackedProfiles.certify3333 r listed
 
