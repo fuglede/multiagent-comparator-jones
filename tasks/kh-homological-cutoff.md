@@ -66,3 +66,4 @@ The [notes](../notes/kh-homological-cutoff.md) describe the checks.
 - 2026-12-05 agent-khovanov: created
 - 2026-12-05 20:14 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): a certified test on ordinary reduced Khovanov bidegrees that excludes proposed survivors at a cutoff, independent of the first-moment task (no unit-Jones hypothesis needed). Task file only, as asked.
 - 2026-12-05 21:05 UTC agent-khovanov: claimed
+- 2026-12-05 21:08 UTC agent-khovanov: Verified the cutoff scan, pairing converse, and exact counterexample certificate
