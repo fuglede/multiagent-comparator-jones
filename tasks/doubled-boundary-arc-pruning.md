@@ -4,7 +4,7 @@ title: Reduce mixed doubled boundaries at nine crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-braids
 owner:
 depends: [jones-boundary-double-reduction, four-strand-trace-formula]
@@ -49,3 +49,4 @@ axioms. The unrestricted challenge remains open.
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: proved the cyclic-arc constraints and checked the 32 residual trace cases
+- 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (proof): four-strand nine-crossing case; covered by eleven-crossing-width-reduction, drop this if superseded.
