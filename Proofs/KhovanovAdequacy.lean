@@ -83,7 +83,8 @@ private theorem circle_deficit (base : Bool) (bits : List Bool) (loops : List Bo
         change loops (base :: tail) + 2 ≤ loops (base :: const) + distance base tail at hbound
         omega
 
-private def choices : Nat → List (List Bool)
+/-- All Boolean smoothing choices of the given length. -/
+def choices : Nat → List (List Bool)
   | 0 => [[]]
   | n + 1 => (choices n).flatMap fun ys => [false :: ys, true :: ys]
 
@@ -103,7 +104,7 @@ private theorem distance_true (bits : List Bool) : distance true bits + height b
   | cons head tail ih =>
     cases head <;> simp [distance, height] at ih ⊢ <;> omega
 
-private theorem choices_length {n : Nat} {bits : List Bool} (h : bits ∈ choices n) :
+theorem choices_length {n : Nat} {bits : List Bool} (h : bits ∈ choices n) :
     bits.length = n := by
   induction n generalizing bits with
   | zero => simpa [choices] using congrArg List.length (by simpa [choices] using h : bits = [])
@@ -124,7 +125,7 @@ private theorem cubeStates_eq (word : BraidWord n) :
     cases c with
     | mk index sign => cases sign <;> simp [resolve, height, distance]
 
-private theorem sum_map_flatMap (xs : List α) (f : α → List β) (g : β → Int) :
+theorem sum_map_flatMap (xs : List α) (f : α → List β) (g : β → Int) :
     ((xs.flatMap f).map g).sum = (xs.map fun x => ((f x).map g).sum).sum := by
   induction xs with
   | nil => rfl
@@ -334,6 +335,23 @@ theorem labelCoefficient_endpoints (m : Nat) :
         show ((m + 1 : Nat) : Int) - 1 = (m : Int) by omega, ih.2]
       rfl
 
+theorem labelCoefficient_second_endpoints (m : Nat) :
+    labelCoefficient m (-(m : Int) + 2) = m ∧ labelCoefficient m ((m : Int) - 2) = m := by
+  induction m with
+  | zero => decide
+  | succ m ih =>
+    constructor
+    · rw [labelCoefficient,
+        show -((m + 1 : Nat) : Int) + 2 - 1 = -(m : Int) by omega,
+        show -((m + 1 : Nat) : Int) + 2 + 1 = -(m : Int) + 2 by omega,
+        (labelCoefficient_endpoints _).1, ih.1]
+      omega
+    · rw [labelCoefficient,
+        show ((m + 1 : Nat) : Int) - 2 - 1 = (m : Int) - 2 by omega,
+        show ((m + 1 : Nat) : Int) - 2 + 1 = (m : Int) by omega,
+        ih.2, (labelCoefficient_endpoints _).2]
+      omega
+
 private theorem height_corner_false (n : Nat) : height (List.replicate n false) = 0 :=
   (distance_eq_zero false _).2 (by simp)
 
@@ -410,6 +428,39 @@ private theorem expand_euler (b : Braid) (j : Int) :
         labelCoefficient (freeCircles b bits) (j - quantumShift b.word (height bits))).sum := by
   unfold reducedChainEulerCoefficient
   rw [cubeStates_eq, List.map_map]
+  rfl
+
+def codeOfChoice {m : Nat} (choice : {bits // bits ∈ choices m}) (i : Fin m) : Bool :=
+  choice.val[i.val]'(by rw [choices_length choice.property]; exact i.isLt)
+
+@[simp] theorem ofFn_codeOfChoice {m : Nat} (choice : {bits // bits ∈ choices m}) :
+    List.ofFn (codeOfChoice choice) = choice.val := by
+  apply List.ext_getElem (by simp [choices_length choice.property])
+  intro i hi hj
+  simp [codeOfChoice]
+
+def cubeEulerTerm (word : BraidWord n) (q : Int) (bits : Fin word.length → Bool) : Int :=
+  paritySign (homologicalDegree word (ConcreteCube.codeHeight bits)) *
+    labelCoefficient (componentCount (ConcreteCube.rows word bits) - 1)
+      (q - quantumShift word (ConcreteCube.codeHeight bits))
+
+/-- The Euler sum over list choices, with each choice read by its
+concrete cube code. -/
+theorem reducedEuler_sum_codes (b : Braid) (q : Int) :
+    reducedChainEulerCoefficient b q = ((choices b.word.length).attach.map
+      (fun c => cubeEulerTerm b.word q (codeOfChoice c))).sum := by
+  rw [expand_euler]
+  have attach := List.attach_map_val (l := choices b.word.length)
+    (f := fun bits => paritySign (homologicalDegree b.word (height bits)) *
+      labelCoefficient (freeCircles b bits) (q - quantumShift b.word (height bits)))
+  rw [← attach]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro c _
+  change paritySign (homologicalDegree b.word (height c.val)) *
+    labelCoefficient (freeCircles b c.val) (q - quantumShift b.word (height c.val)) = _
+  rw [← ofFn_codeOfChoice c, freeCircles_ofFn]
+  simp [cubeEulerTerm, height, distance, ConcreteCube.codeHeight]
   rfl
 
 private theorem below_eq_corner (b : Braid) (saddle : HasSaddleBound b)

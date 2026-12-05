@@ -103,6 +103,16 @@ private theorem corner_switch_merges (b : Braid) (base : Bool) (adequate : IsAde
   · change componentCount (cornerRows b.word base) + 1 = _ at split
     omega
 
+theorem single_corner_switch_count (b : Braid) (base : Bool) (adequate : IsAdequateAt b base)
+    (i : Fin b.word.length) : componentCount (rows b.word (switchedCode base [i])) + 1 =
+      componentCount (cornerRows b.word base) := by
+  rw [switchedCode_cons base [] i (by simp)]
+  have empty : switchedCode base ([] : List (Fin b.word.length)) = fun _ => base := by
+    funext j
+    simp [switchedCode]
+  rw [empty]
+  exact corner_switch_merges b base adequate i
+
 /-- An adequate corner has no loop at any crossing. -/
 theorem cornerEdge_ne_of_adequate (b : Braid) (base : Bool) (adequate : IsAdequateAt b base)
     (i : Fin b.word.length) : (cornerEdge b.word base i).1 ≠ (cornerEdge b.word base i).2 := by
@@ -287,7 +297,7 @@ private theorem componentCount_positive (rs : ResolvedRows n) : 0 < componentCou
   rw [← closedComponents_length]
   exact List.length_pos_of_mem member
 
-private theorem codeHeight_le {m : Nat} (bits : Fin m → Bool) : codeHeight bits ≤ m := by
+theorem codeHeight_le {m : Nat} (bits : Fin m → Bool) : codeHeight bits ≤ m := by
   unfold codeHeight
   simpa only [List.length_ofFn] using (List.countP_le_length (l := List.ofFn bits) (p := id))
 
