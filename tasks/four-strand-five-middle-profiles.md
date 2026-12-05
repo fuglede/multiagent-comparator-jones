@@ -4,7 +4,7 @@ title: Certify selected four-strand profiles with five middle crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-braids
 owner:
 depends: [doubled-boundary-arc-pruning, jones-seven-strand-markov-certificate]
@@ -45,3 +45,4 @@ five middle crossings to this family remains open.
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: checked all displayed profiles by exact trace or fixed Markov replay
+- 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (proof): four-strand profiles; covered by eleven-crossing-width-reduction, drop this if superseded.
