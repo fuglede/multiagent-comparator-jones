@@ -1,7 +1,7 @@
 import Proofs.TwelveCrossingSignedCover
 import Proofs.BraidMarkovReplay
 
-/-! A projection batch of the twelve-crossing profile with multiplicities `[2, 4, 3, 3]`. -/
+/-! The complete twelve-crossing profile with multiplicities `[2, 4, 3, 3]`. -/
 
 namespace Jones.TwelveCrossing.TwoFourThreeThree
 
@@ -18,10 +18,7 @@ private def entries : List (List Nat × List LoweringHint) := [
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch_orders :
-    ordersForFirstTwoTraces profile [false, true, false, true, true, true]
-      [false, false, true, false, true, false, true] =
-      entries.map Prod.fst := by
+private theorem profile_orders : ordersFor profile = entries.map Prod.fst := by
   decide +kernel
 
 private def survivor : BraidWord 4 :=
@@ -65,15 +62,13 @@ private theorem candidates_eq :
     entries.flatMap (fun (r, h) => candidatesWithHints r h) = [survivor] := by
   decide +kernel
 
-/-- All signings retained by this projection batch have checked unknot replays. -/
-theorem certify_order (r : List Nat)
-    (listed : r ∈ ordersForFirstTwoTraces [2, 4, 3, 3] [false, true, false, true, true, true]
-      [false, false, true, false, true, false, true]) :
+/-- All signings retained by this profile have checked unknot replays. -/
+theorem certify_order (r : List Nat) (listed : r ∈ ordersFor [2, 4, 3, 3]) :
     ∃ hints : List LoweringHint,
       hints.all (checkLoweringHint (decodeIndices 4 r)) = true ∧
         ∀ w ∈ candidatesWithHints r hints, IsUnknot ⟨4, w⟩ := by
-  change r ∈ ordersForFirstTwoTraces profile _ _ at listed
-  rw [batch_orders] at listed
+  change r ∈ ordersFor profile at listed
+  rw [profile_orders] at listed
   obtain ⟨⟨order, hints⟩, member, rfl⟩ := List.mem_map.mp listed
   refine ⟨hints, List.all_eq_true.mp hints_valid _ member, ?_⟩
   intro w retained

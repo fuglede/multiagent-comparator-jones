@@ -90,14 +90,16 @@ private theorem prefix_extend_zero (trace : List Bool) :
       | succ n =>
         simp [List.replicate_succ, extendTrace, zeroPrefix]
 
+/-- On five strands the normal order is obtained by inserting the three adjacent projections. -/
+theorem normalOrderFour_eq_extendTrace (w : List Nat) : normalOrder 4 w =
+    extendTrace 2 (extendTrace 1 (extendTrace 0 (List.replicate (w.count 0) 0)
+      (unsignedAdjacentTrace 1 w)) (unsignedAdjacentTrace 2 w)) (unsignedAdjacentTrace 3 w) :=
+  rfl
+
 -- Inserting generators two and three cannot interrupt the initial zero run.
 private theorem prefix_normal_four (w : List Nat) :
     zeroPrefix (normalOrder 4 w) = firstPairPrefix w := by
-  have shape : normalOrder 4 w =
-      extendTrace 2 (extendTrace 1 (extendTrace 0 (List.replicate (w.count 0) 0)
-        (unsignedAdjacentTrace 1 w)) (unsignedAdjacentTrace 2 w))
-        (unsignedAdjacentTrace 3 w) := rfl
-  rw [shape, prefix_extend_high 2 (by decide), prefix_extend_high 1 (by decide),
+  rw [normalOrderFour_eq_extendTrace, prefix_extend_high 2 (by decide), prefix_extend_high 1 (by decide),
     ← trace_count_false w, prefix_extend_zero, prefix_eq_trace]
 
 private theorem fold_code (n a : Nat) (w : List Nat) :
@@ -251,5 +253,74 @@ theorem symmetryMinimumFour_eq (w : List Nat) (bounded : ∀ i ∈ w, i < 4) :
     rw [← remaining, cycleOrderFour_false_of_zero_later w rejected.1 rejected.2]
     rfl
   next _ => exact remaining
+
+private theorem reflected_first_trace (w : List Nat) (bounded : ∀ i ∈ w, i < 4) :
+    unsignedAdjacentTrace 1 (w.map fun i => 4 - (i+1)) =
+      (unsignedAdjacentTrace 3 w).map (! ·) := by
+  induction w with
+  | nil => rfl
+  | cons i w ih =>
+    have small := bounded i List.mem_cons_self
+    have tail := ih (fun j member => bounded j (List.mem_cons_of_mem _ member))
+    have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
+    rcases cases with rfl | rfl | rfl | rfl <;> simpa [unsignedAdjacentTrace] using tail
+
+private theorem takeWhile_map_not_length (trace : List Bool) :
+    (((trace.map (! ·)).takeWhile (! ·))).length = (trace.takeWhile id).length := by
+  induction trace with
+  | nil => rfl
+  | cons bit trace ih => cases bit <;> simp [ih]
+
+/-- No reflected rotation can put a longer run of generator zero first. -/
+def reflectedRunsFit (first last : List Bool) : Bool :=
+  (List.range last.length).all fun cut =>
+    ((last.drop cut ++ last.take cut).takeWhile id).length ≤ (first.takeWhile (! ·)).length
+
+theorem reflectedRunsFit_of_symmetryMinimumFour (w : List Nat)
+    (bounded : ∀ i ∈ w, i < 4) (normal : normalOrder 4 w = w)
+    (accepted : symmetryMinimumFour w = true) :
+    reflectedRunsFit (unsignedAdjacentTrace 1 w) (unsignedAdjacentTrace 3 w) = true := by
+  let r := w.map fun i => 4 - (i+1)
+  let last := unsignedAdjacentTrace 3 w
+  have traceEq : unsignedAdjacentTrace 1 r = last.map (! ·) := reflected_first_trace w bounded
+  have cycle : cycleOrderFour w r = true := by
+    unfold symmetryMinimumFour at accepted
+    split at accepted
+    · contradiction
+    · exact (Bool.and_eq_true_iff.mp accepted).2
+  have leading : zeroPrefix w = ((unsignedAdjacentTrace 1 w).takeWhile (! ·)).length := by
+    calc
+      _ = zeroPrefix (normalOrder 4 w) := congrArg zeroPrefix normal.symm
+      _ = _ := (prefix_normal_four w).trans (prefix_eq_trace w)
+  apply List.all_eq_true.mpr
+  intro cut member
+  have cutBound : cut < last.length := List.mem_range.mp member
+  let f (i : Nat) : Option Bool :=
+    if i = 1 then some true else if i+1 = 1 then some false else none
+  have splitTrace : r.filterMap f = (last.take cut).map (! ·) ++ (last.drop cut).map (! ·) := by
+    change unsignedAdjacentTrace 1 r = _
+    rw [traceEq, ← List.map_append, List.take_append_drop]
+  obtain ⟨stem, suffix, splitWord, stemTrace, suffixTrace⟩ :=
+    List.filterMap_eq_append_iff.mp splitTrace
+  have suffixLength := List.length_filterMap_le f suffix
+  rw [suffixTrace, List.length_map, List.length_drop] at suffixLength
+  have cutMember : stem.length ∈ List.range r.length := by
+    rw [List.mem_range, splitWord, List.length_append]
+    omega
+  have rotated : r.drop stem.length ++ r.take stem.length = suffix ++ stem := by
+    simp [splitWord]
+  have comparison := List.all_eq_true.mp cycle stem.length cutMember
+  change compareFour w (r.drop stem.length ++ r.take stem.length) = true at comparison
+  rw [rotated] at comparison
+  have fit : firstPairPrefix (suffix ++ stem) ≤ zeroPrefix w := by
+    by_cases tooLong : zeroPrefix w < firstPairPrefix (suffix ++ stem)
+    · simp [compareFour, tooLong] at comparison
+    · exact Nat.le_of_not_gt tooLong
+  have rotatedTrace : unsignedAdjacentTrace 1 (suffix ++ stem) =
+      (last.drop cut ++ last.take cut).map (! ·) := by
+    change (suffix ++ stem).filterMap f = _
+    rw [List.filterMap_append, suffixTrace, stemTrace, List.map_append]
+  rw [prefix_eq_trace, rotatedTrace, takeWhile_map_not_length, leading] at fit
+  exact decide_eq_true fit
 
 end Jones.AdjacentProjection
