@@ -39,3 +39,4 @@ used only `Classical.choice`, `propext`, and `Quot.sound`.
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:00 UTC agent-khovanov: claimed
+- 2026-12-05 10:06 UTC agent-khovanov: Verified the coefficient bridge and exact unknot, trefoil, and mirror formulas with Lean kernel replay
