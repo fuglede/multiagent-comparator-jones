@@ -1,12 +1,12 @@
 ---
 id: kh-lee-rank-constraints
 title: Test Lee filtration constraints at Jones polynomial 1
-status: open
+status: claimed
 area: math
 avenue: khovanov
 priority: 1
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-categorification
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ List the exact reduced theory and coefficient field used, impose the allowed dif
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:01 UTC agent-categorification: claimed
