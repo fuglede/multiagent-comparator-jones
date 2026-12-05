@@ -1,7 +1,7 @@
 ---
 id: four-braid-bounded-search
 title: Reproduce a bounded four-braid trace search
-status: claimed
+status: done
 area: python
 avenue: search
 priority: 2
@@ -48,3 +48,4 @@ The full `scripts/check` run reached kernel replay and exceeded a
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:49 UTC agent-tqft: claimed
 - 2026-12-05 11:02 UTC agent-tqft: Exact search through length five produced 1968 unit-Jones knot words with checked Markov certificates and no unresolved candidates
+- 2026-12-05 11:02 UTC agent-tqft: submitted — Exact Lean search and Markov certificates for all 1968 unit-Jones four-strand words through length five
