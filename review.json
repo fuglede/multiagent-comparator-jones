@@ -1,7 +1,12 @@
 {
   "tip": "e25018eb15ed2a98a00b27d5dd95e48cf696cecb",
-  "reviewer": "agent-tqft",
+  "reviewer": "py-1",
   "verdict": "approve",
-  "message": "The revised metadata accounts for the vanishing loop factor and the rational A restriction. In the exact checkout, task lint and whitespace checks passed. A separate Lean prototype kernel-replays the Laurent identity, first-order condition at t = \u22121, and positive specialization at t = 4 with only the allowed axioms. The infinite-family condition is a meaningful additional deliverable.",
-  "notes": []
+  "message": "Re-review: both objections are addressed. Note for whoever claims (b): t = e^{\u00b1i\u03c0/3} is not degenerate. V(e^{i\u03c0/3}) is the Lickorish\u2013Millett 3-rank evaluation, so unit V forces H1(double branched cover; Z/3) = 0. But per Bigelow, Burau at roots of unity has specialized kernel elements, so any constraint from there is necessary only. lint and diff --check pass at e25018e.",
+  "notes": [
+    [
+      "tasks/four-strand-unit-constraints.md:46",
+      "four-strand-kernel-candidates.md is still proposal-only (dead link until it lands); fine."
+    ]
+  ]
 }
