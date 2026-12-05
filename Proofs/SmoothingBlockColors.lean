@@ -73,6 +73,20 @@ private theorem boundaryColor_project (red : Reduction left diagram 0) (tail : R
   rw [extended_boundaryLift red (mem_closedVertices.mp grid).2]
   exact .refl _
 
+/-- Without an interior circle, the boundary and suffix determine every color. -/
+theorem eq_on_grid_of_exterior (red : Reduction left diagram 0) (tail : Rows n)
+    {u v : Vertex → Bool} (uColor : Coloring (closedEdges (left ++ tail)) u)
+    (vColor : Coloring (closedEdges (left ++ tail)) v)
+    (agree : ∀ x ∈ closedVertices n (left.length+tail.length),
+      x.1 = 0 ∨ left.length ≤ x.1 → u x = v x)
+    {x : Vertex} (hx : x ∈ closedVertices n (left.length+tail.length)) : u x = v x := by
+  rw [boundaryColor_project red tail uColor hx, boundaryColor_project red tail vColor hx]
+  have valid := extended_mem_zero red tail hx
+  apply agree _ (boundaryLift_mem left tail valid)
+  change (if (red.extended x).1 = 0 then 0 else (red.extended x).1 + left.length - 1) = 0 ∨
+    left.length ≤ (if (red.extended x).1 = 0 then 0 else (red.extended x).1 + left.length - 1)
+  split <;> omega
+
 /-- Read the color in the source closure at the corresponding component
 of a second closure with the same reduced prefix diagram. -/
 def copyColor (left : Rows n) (red : Reduction right diagram 0) (u : Vertex → Bool) (v : Vertex) : Bool :=
