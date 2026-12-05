@@ -46,7 +46,18 @@ needs kernel verification.
 The four-strand Laurent transfer has fourteen checked boundary
 matchings. It certifies normalized Jones polynomial one on all three
 representatives. The strand permutation certifies each closure is a
-knot. Thus once the cover is checked, eleven-crossing detection is
-equivalent to three explicit unknot claims. Bounded searches including
-flypes, exchanges and singleton collapses have yet to find Markov
-sequences for the three words.
+knot.
+
+The remaining three words now have checked unknot replays. A bounded
+search in the Birman–Ko–Lee band generators found the paths. The
+translation script expanded each band rewrite and strand removal into
+Artin and Markov steps. The kernel checked the resulting replays using
+the same checker as the other representatives. The search and translation
+scripts remain in the research worktree's `.lake` directory. The sole
+remaining premise for eleven-crossing detection is the full packed
+coverage check.
+
+For an eight-root sample, trace evaluation alone took about 6.6 seconds
+in the kernel. Enumerating unsigned reduction recipes alone took 0.8
+seconds. Running signed replays before the trace test took about 13
+seconds, so the existing filter order was retained.
