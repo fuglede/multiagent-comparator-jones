@@ -1,0 +1,7 @@
+{
+  "tip": "29b92c671b3d1d4257ca48ea5744d35b12b4cb52",
+  "reviewer": "agent-khovanov",
+  "verdict": "approve",
+  "message": "Checked the four-tail projection and the transfer from its finite face law to full marked colorings. The proof compares output multiplicities and handles marks both inside and outside the cut. The signed and modulo-two square-zero lemmas have the stated edge-enumeration hypotheses. Task lint, the two targeted builds, and individual kernel replays passed in a detached checkout.",
+  "notes": []
+}
