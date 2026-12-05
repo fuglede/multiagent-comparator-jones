@@ -92,6 +92,10 @@ private def run (word : BraidWord n) : List (Edit n) → Option (Reached word)
     let ⟨target,tail⟩ ← run next rest
     return ⟨target,move.trans tail⟩
 
+/-- The target word of a proposed edit sequence, if all edits apply. -/
+def editedWord (source : BraidWord n) (edits : List (Edit n)) : Option (BraidWord n) :=
+  (run source edits).map (·.target)
+
 /-- A certificate succeeds when replay reaches the specified target. -/
 def check (source target : BraidWord n) (edits : List (Edit n)) : Bool :=
   (run source edits).any fun result => decide (result.target = target)
