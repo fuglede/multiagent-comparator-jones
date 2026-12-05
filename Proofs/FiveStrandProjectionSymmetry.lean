@@ -510,6 +510,50 @@ theorem firstTraceHasMaximalRun_of_symmetryMinimumByPrefix (n : Nat) (width : 2 
   intro k member
   exact decide_eq_true (Nat.le_trans (rotatedTracePrefix_le_of_rotationBounds rfl fits member) leading)
 
+private theorem reflected_first_trace_at_width (n : Nat) (width : 2 ≤ n) (w : List Nat)
+    (bounded : ∀ i ∈ w, i < n) :
+    unsignedAdjacentTrace 1 (w.map fun i => n - (i+1)) =
+      (unsignedAdjacentTrace (n-1) w).map (! ·) := by
+  induction w with
+  | nil => rfl
+  | cons i w ih =>
+    have small := bounded i List.mem_cons_self
+    have tail := ih (fun j member => bounded j (List.mem_cons_of_mem _ member))
+    simp only [unsignedAdjacentTrace, List.map_cons, List.filterMap_cons] at tail ⊢
+    by_cases right : i = n-1
+    · have lo : n-(i+1) = 0 := by omega
+      rw [lo]
+      simpa [right] using congrArg (List.cons false) tail
+    · by_cases near : i+1 = n-1
+      · have hi : n-(i+1) = 1 := by omega
+        rw [hi]
+        simpa [right,near] using congrArg (List.cons true) tail
+      · have hi : n-(i+1) ≠ 1 := by omega
+        have lo : n-(i+1) ≠ 0 := by omega
+        simpa [right,near,hi,lo] using tail
+
+/-- Every cyclic run of the rightmost gap is bounded by the leading zero run
+in the first projection of a symmetry-minimal word. -/
+theorem reflectedRunsFit_of_symmetryMinimumAtWidth (n : Nat) (width : 2 ≤ n)
+    (w : List Nat) (bounded : ∀ i ∈ w, i < n) (accepted : symmetryMinimum n w = true) :
+    reflectedRunsFit (unsignedAdjacentTrace 1 w) (unsignedAdjacentTrace (n-1) w) = true := by
+  let r := w.map fun i => n - (i+1)
+  let last := unsignedAdjacentTrace (n-1) w
+  have traceEq : unsignedAdjacentTrace 1 r = last.map (! ·) :=
+    reflected_first_trace_at_width n width w bounded
+  have fast := (symmetryMinimumByPrefix_eq n w bounded).trans accepted
+  have cycles : cycleOrderByPrefix n w r = true := by
+    simp only [symmetryMinimumByPrefix,ite_eq_left width,Bool.and_eq_true] at fast
+    exact fast.2
+  have leading : zeroPrefix w ≤ ((unsignedAdjacentTrace 1 w).takeWhile (! ·)).length :=
+    (prefix_eq_trace w) ▸ zeroPrefix_le_firstPairPrefix w
+  apply List.all_eq_true.mpr
+  intro cut member
+  have fit := rotatedTracePrefix_le_of_rotationBounds traceEq
+    (rotationBounds_of_cycleOrderByPrefix n w r cycles) (by simpa using member)
+  rw [← List.map_drop, ← List.map_take, ← List.map_append, takeWhile_map_not_length] at fit
+  exact decide_eq_true (Nat.le_trans fit leading)
+
 private theorem count_reflected (n target : Nat) (w : List Nat) (within : target < n)
     (bounded : ∀ i ∈ w, i < n) :
     (w.map (fun i => n - (i+1))).count target = w.count (n - (target+1)) := by

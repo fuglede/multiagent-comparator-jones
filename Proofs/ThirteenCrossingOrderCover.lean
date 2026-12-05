@@ -68,6 +68,11 @@ theorem reduce_thirteen_to_unsigned_orders
 private def profileTraces (p : List Nat) (k : Nat) : List (List Bool) :=
   TwelveCrossing.unseparatedTraceOrders (countAt p (k-1)) (countAt p k)
 
+private theorem profileTraces_sizes (p : List Nat) (k : Nat) (_positive : 0 < k)
+    (bits : List Bool) (member : bits ∈ profileTraces p k) :
+    bits.count false = countAt p (k-1) ∧ bits.count true = countAt p k :=
+  TwelveCrossing.unseparatedTraceOrders_counts member
+
 /-- Assemble just the leading gaps before splitting their words into batches. -/
 def profileSeeds (p : List Nat) (start : Nat) : List (List Nat) :=
   assembleWords (countAt p) (profileTraces p) start
@@ -96,11 +101,13 @@ private theorem extendSeeds_append (allowed : Nat → List (List Bool)) (start :
   | zero => rfl
   | succ steps ih => simp only [extendSeeds,ih,List.flatMap_append]
 
+private def seedOrderCheck (n : Nat) (w : List Nat) : Bool :=
+  ClosurePermutation.cycleCount (decodeIndices n w) == 1 &&
+    symmetryMinimumByPrefix n w && reversalMinimumByPrefix n w
+
 /-- Complete a batch of seed words and apply the closure and symmetry checks. -/
 def ordersFromSeeds (n start : Nat) (p : List Nat) (seeds : List (List Nat)) : List (List Nat) :=
-  (extendSeeds (profileTraces p) start seeds (n-start)).filter fun r =>
-    ClosurePermutation.cycleCount (decodeIndices n r) == 1 &&
-      symmetryMinimumByPrefix n r && reversalMinimumByPrefix n r
+  (extendSeeds (profileTraces p) start seeds (n-start)).filter (seedOrderCheck n)
 
 @[simp] theorem ordersFromSeeds_nil (n start : Nat) (p : List Nat) :
     ordersFromSeeds n start p [] = [] := by
@@ -124,7 +131,7 @@ theorem ordersFor_eq_ordersFromSeeds (n start : Nat) (p : List Nat)
   apply List.filter_congr
   intro r member
   have bounded := assembleWords_bounded (countAt p) (profileTraces p) n member
-  rw [symmetryMinimumByPrefix_eq n r bounded,reversalMinimumByPrefix_eq n r bounded]
+  rw [seedOrderCheck,symmetryMinimumByPrefix_eq n r bounded,reversalMinimumByPrefix_eq n r bounded]
 
 private def hasMaximalFirstRun (seed : List Nat) : Bool :=
   initialZeroRunIsMaximal (unsignedAdjacentTrace 1 seed)
@@ -151,7 +158,7 @@ private theorem noOrders_of_shortRun (n start : Nat) (p : List Nat) (width : 2 �
   apply List.eq_nil_iff_forall_not_mem.mpr
   intro q hq
   obtain ⟨listed,accepted⟩ := List.mem_filter.mp hq
-  simp only [Bool.and_eq_true] at accepted
+  simp only [seedOrderCheck, Bool.and_eq_true] at accepted
   have longest := firstTraceHasMaximalRun_of_symmetryMinimumByPrefix n (by omega) q accepted.1.2
   rw [firstTrace_of_extendedSingleton (profileTraces p) start width seed _ listed] at longest
   exact Bool.noConfusion (short.symm.trans longest)
@@ -174,6 +181,69 @@ theorem ordersFor_eq_maximalRunSeeds (n start : Nat) (p : List Nat)
   rw [ordersFor_eq_ordersFromSeeds n start p (by omega) within]
   exact ordersFromSeeds_filter_maximalRun n start p width within (profileSeeds p start)
 
+/-- Reject incompatible boundary runs before inserting the last generator.
+The seeds use the first `n-1` generators. -/
+def ordersFromReflectedLastSeeds (n : Nat) (p : List Nat) (seeds : List (List Nat)) : List (List Nat) :=
+  (seeds.flatMap fun stem =>
+    ((profileTraces p (n-1)).filter (reflectedRunsFit (unsignedAdjacentTrace 1 stem))).map
+      (extendTrace (n-2) stem)).filter (seedOrderCheck n)
+
+theorem ordersFromReflectedLastSeeds_append (n : Nat) (p : List Nat) (left right : List (List Nat)) :
+    ordersFromReflectedLastSeeds n p (left ++ right) =
+      ordersFromReflectedLastSeeds n p left ++ ordersFromReflectedLastSeeds n p right := by
+  simp only [ordersFromReflectedLastSeeds, List.flatMap_append, List.filter_append]
+
+private theorem fittedLastTrace (n : Nat) (width : 3 ≤ n) (p : List Nat) (stem : List Nat)
+    (seed : stem ∈ profileSeeds p (n-1)) (trace : List Bool) (listed : trace ∈ profileTraces p (n-1))
+    (passes : seedOrderCheck n (extendTrace (n-2) stem trace) = true) :
+    reflectedRunsFit (unsignedAdjacentTrace 1 stem) trace = true := by
+  have counts := (assembly_counts_and_traces (countAt p) (profileTraces p)
+    (profileTraces_sizes p) (n-1) seed).1
+  have within := assembleWords_bounded (countAt p) (profileTraces p) (n-1) seed
+  have highest : n-2+1 = n-1 := by omega
+  have top := adjacentTrace_extend_top (n-2) stem trace (by simpa only [highest] using within)
+    (by
+      rw [counts (n-2) (by omega), (profileTraces_sizes p (n-1) (by omega) trace listed).1]
+      congr 1)
+  rw [highest] at top
+  have lower := adjacentTrace_extend_below (n-2) 1 (by omega) stem trace
+  have extended : extendTrace (n-2) stem trace ∈
+      extendSeeds (profileTraces p) (n-1) (profileSeeds p (n-1)) 1 := by
+    simp only [extendSeeds, Nat.add_zero, show (n-1)-1 = n-2 by omega]
+    exact List.mem_flatMap.mpr ⟨stem, seed, List.mem_map.mpr ⟨trace, listed, rfl⟩⟩
+  have assembled : extendTrace (n-2) stem trace ∈ assembleWords (countAt p) (profileTraces p) n := by
+    unfold profileSeeds at extended
+    rw [extendSeeds_from_assembly _ _ _ _ (by omega), show n-1+1 = n by omega] at extended
+    exact extended
+  have bounded := assembleWords_bounded (countAt p) (profileTraces p) n assembled
+  simp only [seedOrderCheck, Bool.and_eq_true] at passes
+  have fit := reflectedRunsFit_of_symmetryMinimumAtWidth n (by omega) _ bounded
+    ((symmetryMinimumByPrefix_eq n _ bounded).symm.trans passes.1.2)
+  simpa only [lower,top] using fit
+
+/-- The early boundary check preserves the full unsigned cover and its order. -/
+theorem ordersFor_eq_reflectedLastSeeds (n : Nat) (width : 3 ≤ n) (p : List Nat) :
+    ordersFor n p = ordersFromReflectedLastSeeds n p (maximalRunSeeds p (n-1)) := by
+  rw [ordersFor_eq_maximalRunSeeds n (n-1) p (by omega) (by omega)]
+  unfold ordersFromSeeds ordersFromReflectedLastSeeds
+  simp only [show n-(n-1) = 1 by omega, extendSeeds, Nat.add_zero,
+    show (n-1)-1 = n-2 by omega]
+  rw [List.filter_flatMap, List.filter_flatMap]
+  simp only [List.flatMap_def]
+  apply congrArg List.flatten
+  apply List.map_congr_left
+  intro stem listed
+  simp only [List.filter_map, List.filter_filter, Function.comp_apply]
+  apply congrArg (List.map (extendTrace (n-2) stem))
+  apply List.filter_congr
+  intro trace member
+  have seed : stem ∈ profileSeeds p (n-1) := (List.mem_filter.mp listed).1
+  cases passes : seedOrderCheck n (extendTrace (n-2) stem trace) with
+  | false => simp [passes]
+  | true =>
+    have fit := fittedLastTrace n width p stem seed trace member passes
+    simp [passes,fit]
+
 /-- Compare the count on the rightmost gap with the longest run the
 left edge can support before its first projection becomes separated. -/
 def reflectionProfilePass (n : Nat) (p : List Nat) : Bool :=
@@ -189,10 +259,8 @@ theorem reflectionProfilePass_of_order (n : Nat) (p : List Nat) (w : List Nat)
     obtain ⟨width,left,neighbor⟩ := preconditions
     obtain ⟨assembled,accepted⟩ := List.mem_filter.mp listed
     simp only [Bool.and_eq_true] at accepted
-    have sized (k : Nat) (_positive : 0 < k) (bits : List Bool) (member : bits ∈ profileTraces p k) :
-        bits.count false = countAt p (k-1) ∧ bits.count true = countAt p k :=
-      TwelveCrossing.unseparatedTraceOrders_counts member
-    obtain ⟨counts,traces⟩ := assembly_counts_and_traces (countAt p) (profileTraces p) sized n assembled
+    obtain ⟨counts,traces⟩ := assembly_counts_and_traces (countAt p) (profileTraces p)
+      (profileTraces_sizes p) n assembled
     let first := unsignedAdjacentTrace 1 w
     have hasZero : 0 < first.count false := by
       rw [(adjacentTrace_counts 0 w).1,counts 0 (by omega)]

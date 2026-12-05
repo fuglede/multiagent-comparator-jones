@@ -129,7 +129,7 @@ private theorem trace_replicate (k length : Nat) :
   | succ length ih =>
     simp [trace_cons,List.replicate_succ,ih]
 
-private theorem extend_top (k : Nat) (w : List Nat) (bits : List Bool)
+theorem adjacentTrace_extend_top (k : Nat) (w : List Nat) (bits : List Bool)
     (bound : ∀ i ∈ w, i < k+1) (count : w.count k = bits.count false) :
     unsignedAdjacentTrace (k+1) (extendTrace k w bits) = bits := by
   induction w generalizing bits with
@@ -180,7 +180,7 @@ theorem firstTrace_of_extensions (count : Nat) (first second third : List Bool)
   change unsignedAdjacentTrace 1 (extendTrace 1 lower second) = first
   rw [← low_filter 2 (extendTrace 1 lower second) 1 (by decide),
     extend_lower 1 lower second lowerBound]
-  exact extend_top 0 seed first seedBound (by simp [seed, countEq])
+  exact adjacentTrace_extend_top 0 seed first seedBound (by simp [seed, countEq])
 
 /-- Enumerate possible words from the multiplicities and lists of
 allowed adjacent traces. The trace list is indexed by the upper gap. -/
@@ -225,7 +225,7 @@ theorem assembly_cover (counts : Nat → Nat) (allowed : Nat → List (List Bool
         let bits := unsignedAdjacentTrace (k+1) w
         let v := extendTrace k u bits
         have accepted : bits ∈ allowed (k+1) := traces _ (by omega) (by omega)
-        have top : unsignedAdjacentTrace (k+1) v = bits := extend_top k u bits under (by
+        have top : unsignedAdjacentTrace (k+1) v = bits := adjacentTrace_extend_top k u bits under (by
           rw [countsU k (by omega), (trace_counts k w).1, multiplicity k (by omega)])
         have restricted : v.filter (· < k+1) = u := extend_lower k u bits under
         refine ⟨v,List.mem_flatMap.mpr ⟨u,listed,List.mem_map_of_mem accepted⟩,extend_bounded k u bits under,?_,?_⟩
@@ -310,7 +310,7 @@ theorem assembly_counts_and_traces (counts : Nat → Nat) (allowed : Nat → Lis
       obtain ⟨countsStem,tracesStem⟩ := ih member
       obtain ⟨low,high⟩ := sized (k+1) (by omega) bits allowedBits
       have top : unsignedAdjacentTrace (k+1) (extendTrace k stem bits) = bits :=
-        extend_top k stem bits within (by rw [countsStem k (by omega),low]; rfl)
+        adjacentTrace_extend_top k stem bits within (by rw [countsStem k (by omega),low]; rfl)
       constructor
       · intro i bound
         by_cases last : i = k+1

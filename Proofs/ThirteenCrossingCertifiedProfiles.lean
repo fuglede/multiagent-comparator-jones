@@ -1,3 +1,4 @@
+import Proofs.ThirteenCrossingEmptyProfiles
 import Proofs.ThirteenCrossingProfile823
 import Proofs.ThirteenCrossingProfile832
 import Proofs.ThirteenCrossingProfile922
@@ -17,11 +18,12 @@ def reflectionExcludedProfiles (n : Nat) : List (List Nat) :=
 
 def certifiedProfiles (n : Nat) : List (List Nat) :=
   (if n = 3 then [[9,2,2],[8,2,3],[8,3,2]]
-    else if n = 5 then [[3,2,2,2,4],[5,2,2,2,2],[2,2,5,2,2]] else []) ++ reflectionExcludedProfiles n
+    else if n = 5 then [[3,2,2,2,4],[5,2,2,2,2],[2,2,5,2,2]] else []) ++
+  (reflectionExcludedProfiles n ++ emptyProfiles n)
 
 theorem certifiedProfiles_covered (n : Nat) (p : List Nat) (member : p ∈ certifiedProfiles n) :
     OrdersCovered n (ordersFor n p) := by
-  rcases List.mem_append.mp member with checked | reflected
+  rcases List.mem_append.mp member with checked | excluded
   · by_cases width : n = 3
     · subst n
       simp only [ite_true,List.mem_cons,List.mem_nil_iff,or_false] at checked
@@ -37,9 +39,13 @@ theorem certifiedProfiles_covered (n : Nat) (p : List Nat) (member : p ∈ certi
         · exact cover52222
         · exact cover22522
       · simp [width,wider] at checked
-  · have rejected := (List.mem_filter.mp reflected).2
-    rw [Bool.not_eq_true'] at rejected
-    rw [ordersFor_eq_nil_of_reflectionProfile n p rejected]
+  · have empty : ordersFor n p = [] := by
+      rcases List.mem_append.mp excluded with reflected | checkedEmpty
+      · have rejected := (List.mem_filter.mp reflected).2
+        rw [Bool.not_eq_true'] at rejected
+        exact ordersFor_eq_nil_of_reflectionProfile n p rejected
+      · exact ordersFor_eq_nil_of_emptyProfile n p checkedEmpty
+    rw [empty]
     intro r listed
     exact (List.not_mem_nil listed).elim
 
