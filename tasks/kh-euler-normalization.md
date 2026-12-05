@@ -21,7 +21,20 @@ Write the normalization bridge from the reduced Khovanov cube to `jonesCoefficie
 Specify the basepoint, smoothing order, grading shifts, variable substitution, writhe and circle factors. Derive coefficient equality by grouping cube states and verify the convention on the unknot, a trefoil and its mirror. State the smallest Lean interface needed to reuse the identity.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+[Lean](../Proofs/KhovanovEuler.lean) proves that after `q = -A⁻²` the
+reduced cube chain Euler coefficients agree with `jonesCoefficient` on
+every closed braid. It proves vanishing at odd `A` exponents and the
+equivalence of the unit conditions. Exact coefficient identities check
+the unknot, positive trefoil, and mirror.
+
+[Notes](../notes/kh-euler-normalization.md) specify the marked circle,
+resolution order, and gradings. The homology-level interface is the
+finite-dimensional Euler–Poincaré equality, explained there. A proof
+about reduced homology and unknot detection remains further work for
+the Khovanov avenue.
+
+`lake build` and `./scripts/check` passed with Lean 4.36.0. Kernel replay
+used only `Classical.choice`, `propext`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
