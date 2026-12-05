@@ -44,7 +44,8 @@ protected def Cochains.zero : Cochains o a b p r :=
   let z (s : Type) : Coefficients s := Khovanov.Pivot.zero
   ⟨z o, z a, z b, z a, z p, z a, z a, z r, z a⟩
 
-private def Cochains.add (v w : Cochains o a b p r) : Cochains o a b p r :=
+/-- Add two sector cochains componentwise. -/
+def Cochains.add (v w : Cochains o a b p r) : Cochains o a b p r :=
   ⟨v.origin +ᵥ w.origin, v.first +ᵥ w.first, v.middle +ᵥ w.middle, v.last +ᵥ w.last,
     v.firstMiddle +ᵥ w.firstMiddle, v.circleX +ᵥ w.circleX, v.circleOne +ᵥ w.circleOne,
     v.middleLast +ᵥ w.middleLast, v.top +ᵥ w.top⟩
@@ -285,5 +286,162 @@ theorem Model.exists_cycle_flip_iff (left : Model o a b p r) (right : Model o b 
   · rintro ⟨v, support, cycle, h⟩
     obtain ⟨below, closed⟩ := flip_retained _ _ support cycle
     exact ⟨v.flip, below, closed, h⟩
+
+/-- Reverse the two unit pivots on the discarded summands. -/
+def Cochains.contraction (v : Cochains o a b p r) : Cochains o a b p r :=
+  { Cochains.zero with last := v.circleX, circleOne := v.top }
+
+@[simp] theorem Cochains.contraction_zero :
+    (Cochains.zero : Cochains o a b p r).contraction = Cochains.zero := rfl
+
+theorem Cochains.contraction_add (u v : Cochains o a b p r) :
+    (u.add v).contraction = u.contraction.add v.contraction := rfl
+
+theorem Cochains.contraction_above {g : Grades o a b p r} {q : Int} {v : Cochains o a b p r}
+    (above : g.above q v) : g.above q v.contraction := by
+  obtain ⟨_, _, _, _, _, circleX, _, _, top⟩ := above
+  exact ⟨above_zero _ _, above_zero _ _, above_zero _ _, circleX, above_zero _ _, above_zero _ _,
+    top, above_zero _ _, above_zero _ _⟩
+
+/-- Take the retained rows after applying the two unit pivots. -/
+def Model.project (m : Model o a b p r) (v : Cochains o a b p r) : Retained o a b p r :=
+  ⟨v.origin, v.first, v.middle, v.firstMiddle, v.middleLast +ᵥ m.firstMiddleLast.map v.circleX⟩
+
+/-- Include the surviving summands with their required circle coefficient. -/
+def Model.embed (m : Model o a b p r) (v : Retained o a b p r) : Cochains o a b p r :=
+  { v.partial with circleOne := (m.d v.partial).top }
+
+@[simp] theorem Model.project_embed (m : Model o a b p r) (v : Retained o a b p r) :
+    m.project (m.embed v) = v := by
+  cases v
+  simp [project, embed, Retained.partial]
+
+/-- The projection followed by inclusion differs from the identity by
+the boundary of the explicit contraction. -/
+theorem Model.embed_project (m : Model o a b p r) (square : ∀ v, m.d (m.d v) = Cochains.zero)
+    (v : Cochains o a b p r) :
+    m.embed (m.project v) = v.add ((m.d v.contraction).add (m.d v).contraction) := by
+  have localRelation := congrArg Cochains.top (square (.onlyLast v.circleX))
+  simp only [d, Cochains.onlyLast, Cochains.zero, Linear.map_zero, add_zero, zero_add] at localRelation
+  have relation : m.middleLastTop.map (m.firstMiddleLast.map v.circleX) =
+      m.circleXTop.map v.circleX +ᵥ m.lastCircleOne.map v.circleX := by
+    apply equal_of_add_eq_zero
+    rw [add_comm]
+    exact localRelation
+  apply Cochains.ext
+  all_goals
+    simp only [embed, project, Retained.partial, Cochains.add, Cochains.contraction, Cochains.zero,
+      d, Linear.map_zero, Linear.map_add, add_zero, zero_add]
+  · have equal : (v.last +ᵥ v.last) +ᵥ (m.dFirst.map v.circleX +ᵥ m.dFirst.map v.circleX) +ᵥ v.first =
+        v.last +ᵥ (m.dFirst.map v.circleX +ᵥ (m.dFirst.map v.circleX +ᵥ v.first +ᵥ v.last)) := by
+      ac_rfl
+    simpa only [add_self, zero_add] using equal
+  · rw [add_self]
+  · rw [relation]
+    let c := m.dFirst.map v.top
+    let z := m.firstMiddleTop.map v.firstMiddle +ᵥ
+      (m.middleLastTop.map v.middleLast +ᵥ (m.circleXTop.map v.circleX +ᵥ m.lastCircleOne.map v.circleX))
+    have equal : (v.circleOne +ᵥ v.circleOne) +ᵥ (c +ᵥ c) +ᵥ z =
+        v.circleOne +ᵥ ((c +ᵥ m.lastCircleOne.map v.circleX) +ᵥ
+          (c +ᵥ m.firstMiddleTop.map v.firstMiddle +ᵥ m.circleXTop.map v.circleX +ᵥ
+            v.circleOne +ᵥ m.middleLastTop.map v.middleLast)) := by
+      dsimp only [c, z]
+      ac_rfl
+    simpa only [add_self, zero_add, z, c] using equal
+  · rw [add_self]
+
+theorem Model.embed_project_chain (m : Model o a b p r) (square : ∀ v, m.d (m.d v) = Cochains.zero)
+    (v : Cochains o a b p r) :
+    m.d (m.embed (m.project v)) = m.embed (m.project (m.d v)) := by
+  rw [m.embed_project square, m.embed_project square, m.d_add, m.d_add, square, square]
+  apply Cochains.ext <;> simp [Cochains.add, Cochains.contraction, Cochains.zero]
+
+/-- The differential on the five surviving summands. -/
+def Core.d (c : Core o a b p r) (v : Retained o a b p r) : Retained o a b p r :=
+  ⟨c.dOrigin.map v.origin, c.dFirst.map v.first +ᵥ c.originFirst.map v.origin,
+    c.dMiddle.map v.middle +ᵥ c.originMiddle.map v.origin,
+    c.dFirstMiddle.map v.firstMiddle +ᵥ c.firstFirstMiddle.map v.first +ᵥ c.middleFirstMiddle.map v.middle,
+    c.dMiddleLast.map v.middleLast +ᵥ c.firstMiddleLast.map v.first +ᵥ c.middleMiddleLast.map v.middle⟩
+
+private theorem Model.project_d_embed (m : Model o a b p r) (v : Retained o a b p r) :
+    m.project (m.d (m.embed v)) = m.toCore.d v := by
+  simp [project, embed, Model.d, Core.d, Retained.partial]
+
+theorem Model.project_chain (m : Model o a b p r) (square : ∀ v, m.d (m.d v) = Cochains.zero)
+    (v : Cochains o a b p r) : m.project (m.d v) = m.toCore.d (m.project v) := by
+  have same := congrArg m.project (m.embed_project_chain square v)
+  simpa only [m.project_embed, m.project_d_embed] using same.symm
+
+theorem Model.embed_chain (m : Model o a b p r) (square : ∀ v, m.d (m.d v) = Cochains.zero)
+    (v : Retained o a b p r) : m.d (m.embed v) = m.embed (m.toCore.d v) := by
+  have same := m.embed_project_chain square (m.embed v)
+  simpa only [m.project_embed, m.project_d_embed] using same
+
+theorem Model.embed_above (m : Model o a b p r) (g : Grades o a b p r)
+    (filtered : ∀ {q v}, g.above q v → g.above q (m.d v))
+    {q : Int} {v : Retained o a b p r} (support : g.retainedAbove q v) : g.above q (m.embed v) := by
+  obtain ⟨h0, hu, hv, hp, hr⟩ := support
+  have above : g.above q v.partial :=
+    ⟨h0, hu, hv, hu, hp, above_zero _ _, above_zero _ _, hr, above_zero _ _⟩
+  exact ⟨h0, hu, hv, hu, hp, above_zero _ _, (filtered above).2.2.2.2.2.2.2.2, hr, above_zero _ _⟩
+
+theorem Model.project_above (m : Model o a b p r) (g : Grades o a b p r)
+    (square : ∀ v, m.d (m.d v) = Cochains.zero)
+    (filtered : ∀ {q v}, g.above q v → g.above q (m.d v))
+    {q : Int} {v : Cochains o a b p r} (support : g.above q v) : g.retainedAbove q (m.project v) := by
+  have normalized : g.above q (m.embed (m.project v)) := by
+    rw [m.embed_project square]
+    exact Grades.add_above support
+      (Grades.add_above (filtered (Cochains.contraction_above support)) (Cochains.contraction_above (filtered support)))
+  obtain ⟨h0, hu, hv, _, hp, _, _, hr, _⟩ := normalized
+  exact ⟨h0, hu, hv, hp, hr⟩
+
+/-- Match two monomial models through the exchanged retained summands. -/
+def Model.compare (left : Model o a b p r) (right : Model o b a r p)
+    (v : Cochains o a b p r) : Cochains o b a r p :=
+  right.embed (left.project v).flip
+
+theorem Model.compare_zero (left : Model o a b p r) (right : Model o b a r p) :
+    left.compare right Cochains.zero = Cochains.zero := by
+  apply Cochains.ext
+  all_goals simp [compare, embed, project, Retained.flip, Retained.partial, d, Cochains.zero]
+
+theorem Model.compare_add (left : Model o a b p r) (right : Model o b a r p)
+    (u v : Cochains o a b p r) :
+    left.compare right (u.add v) = (left.compare right u).add (left.compare right v) := by
+  apply Cochains.ext
+  all_goals
+    simp only [compare, embed, project, Retained.flip, Retained.partial, d, Cochains.add, Linear.map_add,
+      Linear.map_zero, add_zero, zero_add]
+  all_goals ac_rfl
+
+theorem Model.compare_chain (left : Model o a b p r) (right : Model o b a r p)
+    (same : right.toCore = left.toCore.flip)
+    (leftSquare : ∀ v, left.d (left.d v) = Cochains.zero)
+    (rightSquare : ∀ v, right.d (right.d v) = Cochains.zero)
+    (v : Cochains o a b p r) :
+    left.compare right (left.d v) = right.d (left.compare right v) := by
+  rw [compare, compare, left.project_chain leftSquare, right.embed_chain rightSquare]
+  apply congrArg right.embed
+  rw [same]
+  cases left.project v
+  simp [Core.d, Core.flip, Retained.flip, add_assoc, add_comm]
+  constructor <;> ac_rfl
+
+theorem Model.compare_inverse (left : Model o a b p r) (right : Model o b a r p)
+    (leftSquare : ∀ v, left.d (left.d v) = Cochains.zero) (v : Cochains o a b p r) :
+    right.compare left (left.compare right v) =
+      v.add ((left.d v.contraction).add (left.d v).contraction) := by
+  rw [compare, compare, right.project_embed, ← left.embed_project leftSquare]
+  rfl
+
+theorem Model.compare_above (left : Model o a b p r) (right : Model o b a r p) (g : Grades o a b p r)
+    (leftSquare : ∀ v, left.d (left.d v) = Cochains.zero)
+    (leftFiltered : ∀ {q v}, g.above q v → g.above q (left.d v))
+    (rightFiltered : ∀ {q v}, g.flip.above q v → g.flip.above q (right.d v))
+    {q : Int} {v : Cochains o a b p r} (support : g.above q v) : g.flip.above q (left.compare right v) := by
+  apply right.embed_above g.flip rightFiltered
+  obtain ⟨h0, hu, hv, hp, hr⟩ := left.project_above g leftSquare leftFiltered support
+  exact ⟨h0, hv, hu, hr, hp⟩
 
 end Jones.BarNatan.ReidemeisterThree

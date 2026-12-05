@@ -30,6 +30,14 @@ homology comparison for these three moves. Lean verifies the implication
 from those local comparisons to Markov invariance and computes the unknot's
 degree table as the singleton `[(0, 0)]`.
 
+The Reidemeister III monomial model now has explicit projection, inclusion,
+and contraction maps for its two unit pivots. Lean proves that comparison
+through the exchanged surviving summands commutes with the differential,
+preserves the filtration, and has the displayed contraction as its inverse
+homotopy in each direction. Applying this comparison to the concrete
+ordinary braid cubes still requires transporting the maps and checking
+their homological degrees.
+
 The modules were compiled with Lean 4.36.0 and replayed with
 `leanchecker --verbose`. The two move theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
