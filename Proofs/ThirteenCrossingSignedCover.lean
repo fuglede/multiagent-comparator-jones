@@ -21,12 +21,29 @@ private theorem matchingTest_of_unit (w : BraidWord n) (width : n = 3 ∨ n = 5)
   · exact unitAtTwo_of_unit Strands4.model Strands4.vertical Strands4.closes_le Strands4.loops_le_one w unit
   · exact unitAtTwo_of_unit Strands6.model Strands6.vertical Strands6.closes_le Strands6.loops_le_one w unit
 
+private def signingChecks (w : BraidWord n) (hints : List LoweringHint) : Bool :=
+  firstPositive w && seamSigns w && checkEnds w && BoundaryDouble.singletonBoundaryArcsPass w &&
+    noApplicableHints w hints
+
 /-- Signings of a listed order that survive short cancellations, boundary
 conditions, checked lowering moves, and the width-appropriate matching test. -/
 def signedCandidates (n : Nat) (r : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
-  (signings (decodeIndices n r)).filter fun w =>
-    firstPositive w && seamSigns w && checkEnds w && BoundaryDouble.singletonBoundaryArcsPass w &&
-      noApplicableHints w hints && matchingTest ⟨n,w⟩
+  (signings (decodeIndices n r)).filter fun w => signingChecks w hints && matchingTest ⟨n,w⟩
+
+/-- The six-strand superset computed by a packed residue check. -/
+def signedPackedCandidates6 (r : List Nat) (hints : List LoweringHint) : List (BraidWord 5) :=
+  let order := decodeIndices 5 r
+  packedUnitAtTwoForModel Strands6.model order ((signings order).filter fun w => signingChecks w hints)
+
+theorem mem_signedPackedCandidates6_of_mem {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord 5} (member : w ∈ signedCandidates 5 r hints) : w ∈ signedPackedCandidates6 r hints := by
+  obtain ⟨listed,checks⟩ := List.mem_filter.mp member
+  simp only [Bool.and_eq_true] at checks
+  unfold signedPackedCandidates6
+  refine mem_packedUnitAtTwoForModel_of_unitAtTwo Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
+    ?_ (List.mem_filter.mpr ⟨listed,checks.1⟩) checks.2
+  intro v eligible
+  exact signings_indices_at_width (List.mem_filter.mp eligible).1
 
 private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (length : w.length = 13)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
@@ -42,7 +59,7 @@ private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (leng
     · rcases seam_or_cancel w with seam | ⟨small,size,move⟩
       · have hintsPass := noApplicableHints_of_least w least hints (by
           simpa only [TwelveCrossing.decode_unsigned] using checked)
-        exact .inr (by simp [signedCandidates, TwelveCrossing.decode_unsigned, List.mem_filter,
+        exact .inr (by simp [signedCandidates, signingChecks, TwelveCrossing.decode_unsigned, List.mem_filter,
           signed, positive, seam, checkEnds_of_constraints w ends, arcs, hintsPass, matchingTest_of_unit w width unit])
       · exact .inl (shorten ⟨n,small⟩ (by change small.length ≤ 12; omega) move)
     · exact .inl (shorten ⟨n,small⟩ (by change small.length ≤ 12; omega) move.markov)

@@ -521,20 +521,20 @@ theorem unitAtTwoMod65521_of_unitAtTwo (model : Model n (Fin size)) (w : BraidWo
 
 
 open PackedMatchingArithmetic in
-private def batchPositive (w : BraidWord 4) : Bool :=
+private def batchPositive (w : BraidWord n) : Bool :=
   w.head?.any fun c => c.sign == .positive
 
 open PackedMatchingArithmetic in
-private def batchTrace : List (Fin 4) → List (BraidWord 4) → Array Nat
-  | [], words => Array.ofFn fun m : Fin 42 =>
-    lanes words fun _ => residue (scaledClose 4 (Strands5.model.closes m))
+private def batchTrace (model : Model n (Fin size)) : List (Fin n) → List (BraidWord n) → Array Nat
+  | [], words => Array.ofFn fun m : Fin size =>
+    lanes words fun _ => residue (scaledClose n (model.closes m))
   | index :: order, words =>
-    let tail := batchTrace order (words.map List.tail)
+    let tail := batchTrace model order (words.map List.tail)
     let positive := lanes words fun w => mask (batchPositive w)
     let negative := lanes words fun w => mask (!batchPositive w)
     let guards := lanes words fun _ => payload
-    Array.ofFn fun m : Fin 42 =>
-      let (loops, target) := Strands5.model.appendSmoothing m (index, true)
+    Array.ofFn fun m : Fin size =>
+      let (loops, target) := model.appendSmoothing m (index, true)
       if loops = 0 then nonLoop positive negative tail[m.val]! tail[target.val]!
       else PackedMatchingArithmetic.loop guards positive negative tail[m.val]!
 
@@ -549,15 +549,19 @@ private theorem capLoop_target (m : Fin 42) (i : Fin 4)
   exact of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp proof m (List.mem_finRange m))
     i (List.mem_finRange i)) loops
 
-private theorem batchLookup (f : Fin 42 → Nat) (m : Fin 42) :
+private theorem batchLookup (f : Fin size → Nat) (m : Fin size) :
     (Array.ofFn f)[m.val]! = f m := by
   rw [getElem!_pos _ _ (by simp),Array.getElem_ofFn]
 
 open PackedMatchingArithmetic in
-private theorem batchTrace_correct (order : List (Fin 4)) (words : List (BraidWord 4))
-    (conforms : ∀ w ∈ words, w.map Crossing.index = order) (m : Fin 42) :
-    (batchTrace order words)[m.val]! = lanes words fun w =>
-      residue (traceVector Strands5.model w)[m.val]! := by
+private theorem batchTrace_correct (model : Model n (Fin size))
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
+      (model.appendSmoothing m (i,true)).2 = m)
+    (order : List (Fin n)) (words : List (BraidWord n))
+    (conforms : ∀ w ∈ words, w.map Crossing.index = order) (m : Fin size) :
+    (batchTrace model order words)[m.val]! = lanes words fun w =>
+      residue (traceVector model w)[m.val]! := by
   induction order generalizing words m with
   | nil =>
     simp only [batchTrace, batchLookup, lanes]
@@ -576,10 +580,10 @@ private theorem batchTrace_correct (order : List (Fin 4)) (words : List (BraidWo
       | nil => simp at form
       | cons c tail => exact (List.cons.inj (show c.index :: tail.map Crossing.index = index :: rest
           from form)).2
-    let smoothing := Strands5.model.appendSmoothing m (index,true)
-    let val (j : Fin 42) (w : BraidWord 4) : Nat := residue (traceVector Strands5.model w.tail)[j.val]!
-    have foldAt (j : Fin 42) :
-        (batchTrace rest (words.map List.tail))[j.val]! = lanes words (val j) := by
+    let smoothing := model.appendSmoothing m (index,true)
+    let val (j : Fin size) (w : BraidWord n) : Nat := residue (traceVector model w.tail)[j.val]!
+    have foldAt (j : Fin size) :
+        (batchTrace model rest (words.map List.tail))[j.val]! = lanes words (val j) := by
       rw [ih _ tailConforms]
       simp only [lanes,List.map_map,Function.comp_def,val]
     have q j : ∀ w ∈ words, val j w < payload := fun w _ => residue_small _
@@ -608,10 +612,10 @@ private theorem batchTrace_correct (order : List (Fin 4)) (words : List (BraidWo
         simp only [batchPositive, List.head?_cons, Option.any_some, val, List.tail_cons,
           traceVector, List.foldr_cons, vectorStep, lookup_ofFn]
         change nonLoopDigit (s == .positive)
-          (residue (traceVector Strands5.model tail)[m.val]!)
-          (residue (traceVector Strands5.model tail)[smoothing.2.val]!) =
-            residue (16 * (traceVector Strands5.model tail)[m.val]! +
-              scaledCup s smoothing.1 * (traceVector Strands5.model tail)[smoothing.2.val]!)
+          (residue (traceVector model tail)[m.val]!)
+          (residue (traceVector model tail)[smoothing.2.val]!) =
+            residue (16 * (traceVector model tail)[m.val]! +
+              scaledCup s smoothing.1 * (traceVector model tail)[smoothing.2.val]!)
         rw [nonLoopDigit_residue, loopFree]
         cases s <;> rfl
     · change (if smoothing.1 = 0 then
@@ -620,9 +624,9 @@ private theorem batchTrace_correct (order : List (Fin 4)) (words : List (BraidWo
           (lanes words (val smoothing.2))
         else PackedMatchingArithmetic.loop (lanes words fun _ => payload) (lanes words fun w => mask (batchPositive w))
           (lanes words fun w => mask (!batchPositive w)) (lanes words (val m))) = _
-      have endpoint : smoothing.2 = m := capLoop_target m index loopFree
+      have endpoint : smoothing.2 = m := loopEndpoint m index loopFree
       have oneLoop : smoothing.1 = 1 := by
-        have lim : smoothing.1 ≤ 1 := Strands5.loops_le_one m index
+        have lim : smoothing.1 ≤ 1 := loopsBound m index
         omega
       rw [ite_eq_right loopFree, loop_correct _ _ _ (q m)]
       unfold lanes
@@ -640,32 +644,47 @@ private theorem batchTrace_correct (order : List (Fin 4)) (words : List (BraidWo
         subst j
         simp only [batchPositive,List.head?_cons,Option.any_some,val,List.tail_cons,
           traceVector,List.foldr_cons,vectorStep,lookup_ofFn]
-        change loopDigit (s == .positive) (residue (traceVector Strands5.model tail)[m.val]!) =
-          residue (16 * (traceVector Strands5.model tail)[m.val]! +
-            scaledCup s smoothing.1 * (traceVector Strands5.model tail)[smoothing.2.val]!)
+        change loopDigit (s == .positive) (residue (traceVector model tail)[m.val]!) =
+          residue (16 * (traceVector model tail)[m.val]! +
+            scaledCup s smoothing.1 * (traceVector model tail)[smoothing.2.val]!)
         rw [loopDigit_residue, endpoint, oneLoop]
         congr 1
         cases s <;> simp [scaledCup] <;> omega
 
-/-- Filter signings of one five-strand order by checking their mod-two-power
+/-- Filter signings of one order in a finite matching model by checking their mod-two-power
 matching traces in a packed vector. -/
-def packedUnitAtTwoFor (order : List (Fin 4)) (words : List (BraidWord 4)) : List (BraidWord 4) :=
-  let v := (batchTrace order words)[Strands5.model.identity.val]!
+def packedUnitAtTwoForModel (model : Model n (Fin size))
+    (order : List (Fin n)) (words : List (BraidWord n)) : List (BraidWord n) :=
+  let v := (batchTrace model order words)[model.identity.val]!
   (words.zipIdx.filter fun (w,j) => PackedDigits.digit PackedMatchingArithmetic.laneWidth v j ==
-    PackedMatchingArithmetic.residue (-17 * (4 : Int)^4 * denominator w)).map Prod.fst
+    PackedMatchingArithmetic.residue (-17 * (4 : Int)^n * denominator w)).map Prod.fst
 
-theorem mem_packedUnitAtTwoFor_of_unitAtTwo {order : List (Fin 4)} {words : List (BraidWord 4)}
+theorem mem_packedUnitAtTwoForModel_of_unitAtTwo (model : Model n (Fin size))
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
+      (model.appendSmoothing m (i,true)).2 = m)
+    {order : List (Fin n)} {words : List (BraidWord n)}
     (conforms : ∀ w ∈ words, w.map Crossing.index = order)
-    {w : BraidWord 4} (member : w ∈ words) (unit : unitAtTwo Strands5.model w = true) :
-    w ∈ packedUnitAtTwoFor order words := by
+    {w : BraidWord n} (member : w ∈ words) (unit : unitAtTwo model w = true) :
+    w ∈ packedUnitAtTwoForModel model order words := by
   obtain ⟨idx, row⟩ := List.mem_iff_getElem?.mp member
   apply List.mem_map.mpr
   refine ⟨(w,idx),List.mem_filter.mpr ⟨List.mk_mem_zipIdx_iff_getElem?.mpr row,?_⟩,rfl⟩
-  simp only [batchTrace_correct order words conforms, PackedMatchingArithmetic.lanes]
+  simp only [batchTrace_correct model loopsBound loopEndpoint order words conforms, PackedMatchingArithmetic.lanes]
   rw [PackedDigits.digit_pack _ _ (fun x mem => by
     obtain ⟨word,_,rfl⟩ := List.mem_map.mp mem
     exact Nat.lt_trans (PackedMatchingArithmetic.residue_small _) (by decide +kernel))]
   rw [List.getElem?_map,row]
   exact beq_iff_eq.mpr (congrArg PackedMatchingArithmetic.residue (beq_iff_eq.mp unit))
+
+/-- The packed trace for the existing five-strand certificates. -/
+def packedUnitAtTwoFor (order : List (Fin 4)) (words : List (BraidWord 4)) : List (BraidWord 4) :=
+  packedUnitAtTwoForModel Strands5.model order words
+
+theorem mem_packedUnitAtTwoFor_of_unitAtTwo {order : List (Fin 4)} {words : List (BraidWord 4)}
+    (conforms : ∀ w ∈ words, w.map Crossing.index = order)
+    {w : BraidWord 4} (member : w ∈ words) (unit : unitAtTwo Strands5.model w = true) :
+    w ∈ packedUnitAtTwoFor order words :=
+  mem_packedUnitAtTwoForModel_of_unitAtTwo Strands5.model Strands5.loops_le_one capLoop_target conforms member unit
 
 end Jones.BoundaryMatchingTransfer

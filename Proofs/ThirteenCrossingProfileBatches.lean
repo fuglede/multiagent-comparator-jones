@@ -9,6 +9,17 @@ def OrdersCovered (n : Nat) (orders : List (List Nat)) : Prop :=
   ∀ r ∈ orders, ∀ w ∈ signedCandidates n r [], IsKnot ⟨n,w⟩ →
     jonesCoefficient ⟨n,w⟩ = oneCoefficient → IsUnknot ⟨n,w⟩
 
+/-- A checked packed cover suffices because it contains every exact signing. -/
+theorem ordersCovered_of_sixStrandPackedCheck (orders : List (List Nat))
+    (finish : BraidWord 5 → Bool)
+    (checked : (orders.all fun r => (signedPackedCandidates6 r []).all finish) = true)
+    (sound : ∀ w, finish w = true → IsKnot ⟨5,w⟩ →
+      jonesCoefficient ⟨5,w⟩ = oneCoefficient → IsUnknot ⟨5,w⟩) : OrdersCovered 5 orders := by
+  intro r listed w member knot unit
+  have accepted := List.all_eq_true.mp (List.all_eq_true.mp checked r listed) w
+    (mem_signedPackedCandidates6_of_mem member)
+  exact sound w accepted knot unit
+
 def checkProfileBatch (n start : Nat) (p : List Nat) (seeds : List (List Nat))
     (finish : BraidWord n → Bool) : Bool :=
   (ordersFromSeeds n start p seeds).all fun r => (signedCandidates n r []).all finish

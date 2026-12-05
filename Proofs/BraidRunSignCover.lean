@@ -219,8 +219,8 @@ theorem mem_signingsAvoidingSlots {order : List (Fin 4)} {slots : List (Nat × N
     w ∈ signingsAvoidingSlots order slots :=
   prefixPruned_contains input (signed_length input ▸ slotEdges_satisfied passes)
 
-theorem signings_indices {order : List (Fin 4)}
-    {w : BraidWord 4} (signed : w ∈ signings order) :
+theorem signings_indices_at_width {order : List (Fin n)}
+    {w : BraidWord n} (signed : w ∈ signings order) :
     w.map Crossing.index = order := by
   induction order generalizing w with
   | nil =>
@@ -245,6 +245,10 @@ theorem signings_indices {order : List (Fin 4)}
       next =>
         simp only [List.mem_cons, List.not_mem_nil, or_false] at row
         rcases row with rfl | rfl <;> simp [← unchanged]
+
+theorem signings_indices {order : List (Fin 4)}
+    {w : BraidWord 4} (signed : w ∈ signings order) : w.map Crossing.index = order :=
+  signings_indices_at_width signed
 
 theorem signingsAvoidingSlots_indices {order : List (Fin 4)} {slots : List (Nat × Nat × Nat)}
     {w : BraidWord 4} (input : w ∈ signingsAvoidingSlots order slots) :

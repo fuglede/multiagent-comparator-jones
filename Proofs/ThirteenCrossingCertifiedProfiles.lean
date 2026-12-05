@@ -1,6 +1,8 @@
 import Proofs.ThirteenCrossingProfile823
 import Proofs.ThirteenCrossingProfile832
 import Proofs.ThirteenCrossingProfile922
+import Proofs.ThirteenCrossingProfile32224
+import Proofs.ThirteenCrossingProfile52222
 
 /-! The completed thirteen-crossing profiles and the remaining detection statement. -/
 
@@ -10,7 +12,8 @@ def reflectionExcludedProfiles (n : Nat) : List (List Nat) :=
   (TwelveCrossing.multiplicityProfiles n (13-2*n)).filter fun p => !reflectionProfilePass n p
 
 def certifiedProfiles (n : Nat) : List (List Nat) :=
-  (if n = 3 then [[9,2,2],[8,2,3],[8,3,2]] else []) ++ reflectionExcludedProfiles n
+  (if n = 3 then [[9,2,2],[8,2,3],[8,3,2]]
+    else if n = 5 then [[3,2,2,2,4],[5,2,2,2,2]] else []) ++ reflectionExcludedProfiles n
 
 theorem certifiedProfiles_covered (n : Nat) (p : List Nat) (member : p ∈ certifiedProfiles n) :
     OrdersCovered n (ordersFor n p) := by
@@ -22,7 +25,13 @@ theorem certifiedProfiles_covered (n : Nat) (p : List Nat) (member : p ∈ certi
       · exact cover922
       · exact cover823
       · exact cover832
-    · simp [width] at checked
+    · by_cases wider : n = 5
+      · subst n
+        simp only [width,ite_false,ite_true,List.mem_cons,List.mem_nil_iff,or_false] at checked
+        rcases checked with rfl | rfl
+        · exact cover32224
+        · exact cover52222
+      · simp [width,wider] at checked
   · have rejected := (List.mem_filter.mp reflected).2
     rw [Bool.not_eq_true'] at rejected
     rw [ordersFor_eq_nil_of_reflectionProfile n p rejected]
