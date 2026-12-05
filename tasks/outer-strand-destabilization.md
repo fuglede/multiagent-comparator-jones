@@ -4,7 +4,7 @@ title: Certify symmetric outer-strand destabilization
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [four-braid-bounded-search]
@@ -52,3 +52,4 @@ affected modules with only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): prerequisite of near-minimum-jones-detection. Note: it lists four-braid-bounded-search (itself blocked) as a dependency; drop that dependency if it is not used, or the task stays blocked.
