@@ -1,5 +1,5 @@
 import Proofs.KhovanovReduction
-import Proofs.KhovanovFilteredPivot
+import Proofs.KhovanovFilteredPairing
 import Proofs.BarNatanFilteredComplex
 
 /-! Lift the ordinary pivot sequence to the filtered Bar–Natan complex. -/
@@ -22,6 +22,11 @@ structure FilteredModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Compl
   fromOriginal : d.Homology → transferred.Homology
   to_from : ∀ x, toOriginal (fromOriginal x) = x
   from_to : ∀ x, fromOriginal (toOriginal x) = x
+  from_zero : fromOriginal d.zeroClass = transferred.zeroClass
+  from_degree : ∀ {p x}, d.classInDegree (homological c) p x →
+    transferred.classInDegree (homological ordinary.terminal) p (fromOriginal x)
+  classAbove_iff : ∀ {q x}, d.classAbove (quantum c) q x ↔
+    transferred.classAbove (quantum ordinary.terminal) q (fromOriginal x)
 
 private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length ≤ fuel)
     (d : Complex c.Index) (keepOrdinary : Preserves (quantum c) c.differential)
@@ -39,7 +44,10 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
               toOriginal := id
               fromOriginal := id
               to_from := fun _ => rfl
-              from_to := fun _ => rfl }
+              from_to := fun _ => rfl
+              from_zero := rfl
+              from_degree := fun h => h
+              classAbove_iff := Iff.rfl }
     · rename_i other found
       have contra := hf.symm.trans found
       simp at contra
@@ -73,7 +81,16 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                 to_from := fun h => (congrArg lifted.onHomology (tail.to_from (lifted.fromHomology h))).trans
                   (lifted.onHomology_fromHomology h)
                 from_to := fun h => (congrArg tail.fromOriginal (lifted.fromHomology_onHomology (tail.toOriginal h))).trans
-                  (tail.from_to h) }
+                  (tail.from_to h)
+                from_zero := (congrArg tail.fromOriginal lifted.fromHomology_zeroClass).trans tail.from_zero
+                from_degree := fun h => tail.from_degree (lifted.fromHomology_degree adjacent shift h)
+                classAbove_iff := fun {q x} => by
+                  have gap : quantum c lifted.target - quantum c lifted.source ≤ 0 := by
+                    change quantum c e.target - quantum c e.source ≤ 0
+                    omega
+                  have keep : RaisesFiltration (quantum c) 0 d := fun hv => by
+                    simpa only [Int.add_zero] using keepDeformed hv
+                  exact (lifted.classAbove_cancel_iff (q := q) gap keep x).trans tail.classAbove_iff }
 termination_by structural fuel
 
 /-- Replay the ordinary certified cancellation steps on the filtered complex. -/
@@ -163,62 +180,35 @@ private theorem coefficients_have_degrees (b : Braid)
     intro h
     exact Bool.false_ne_true ((m.raises (basis_above (quantum c) s) t h).symm.trans nonzero)
 
+/-- The transferred complex of a knot has one surviving homology coordinate. -/
+def transferredOneCoordinate (b : Braid) (knot : IsKnot b) :
+    OneCoordinate (braidFilteredModel b).transferred where
+  coordinate := transferredCoefficient b
+  representative := transferredClass b
+  coordinate_rep := transferredCoefficient_class b
+  rep_coordinate := transferredClass_coefficient b knot
+
+theorem transferredClass_in_degree_zero (b : Braid) (knot : IsKnot b) (value : Bool) :
+    (braidFilteredModel b).transferred.classInDegree (homological (braidNormalForm b).terminal) 0
+      (transferredClass b value) :=
+  (braidFilteredModel b).from_degree (monomialClass_in_degree_zero b knot value)
+
+theorem transferredClass_nonzero (b : Braid) :
+    transferredClass b true ≠ (braidFilteredModel b).transferred.zeroClass := by
+  intro zero
+  let m := braidFilteredModel b
+  have h : m.fromOriginal (monomialClass b true) = m.fromOriginal (monomialComplex b.word).zeroClass :=
+    zero.trans m.from_zero.symm
+  exact monomialClass_nonzero b ((m.to_from _).symm.trans ((congrArg m.toOriginal h).trans (m.to_from _)))
+
 private theorem terminal_single_of_zero (b : Braid) (knot : IsKnot b)
     (vanishes : ∀ v, (braidFilteredModel b).transferred.d v = zero) :
     (homologyDegrees b).length = 1 := by
   let c := (braidNormalForm b).terminal
-  let d := (braidFilteredModel b).transferred
-  show (c.nodes.map c.degree).length = 1
-  rw [List.length_map]
-  let encode (v : Vector c.Index) : Bool :=
-    transferredCoefficient b (Quotient.mk _ ⟨v, vanishes v⟩)
-  have injective : Function.Injective encode := by
-    intro v w h
-    let hv : d.Homology := Quotient.mk _ ⟨v, vanishes v⟩
-    let hw : d.Homology := Quotient.mk _ ⟨w, vanishes w⟩
-    have eq : hv = hw := (transferredClass_coefficient b knot hv).symm.trans
-      ((congrArg (transferredClass b) h).trans (transferredClass_coefficient b knot hw))
-    obtain ⟨z, boundary⟩ := Quotient.exact eq
-    change d.d z = add v w at boundary
-    rw [vanishes z] at boundary
-    funext x
-    have hx : false = (v x ^^ w x) := congrFun boundary x
-    cases hv : v x <;> cases hw : w x <;> simp_all
-  cases hn : c.nodes with
-  | nil =>
-    have allEqual (x y : d.Cycle) : x = y := by
-      apply Subtype.ext
-      funext a
-      have member := c.complete a
-      simp [hn] at member
-    have equal : transferredClass b false = transferredClass b true := by
-      refine Quotient.inductionOn₂ (transferredClass b false) (transferredClass b true) (fun x y => ?_)
-      exact congrArg (Quotient.mk _) (allEqual x y)
-    have cmp := congrArg (transferredCoefficient b) equal
-    simp only [transferredCoefficient_class] at cmp
-    contradiction
-  | cons s rest =>
-    cases rest with
-    | nil => rfl
-    | cons t rest =>
-      have nd := hn ▸ c.nodup
-      have ne : s ≠ t := fun eq => (List.nodup_cons.mp nd).1 (eq ▸ List.mem_cons_self)
-      have a : zero ≠ (basis s : Vector c.Index) := by
-        intro eq
-        have h := congrFun eq s
-        simp [zero,basis] at h
-      have f : zero ≠ (basis t : Vector c.Index) := by
-        intro eq
-        have h := congrFun eq t
-        simp [zero,basis] at h
-      have g : (basis s : Vector c.Index) ≠ basis t := by
-        intro eq
-        have h := congrFun eq t
-        simp [basis,ne] at h
-      cases hz : encode zero <;> cases hs : encode (basis s) <;> cases ht : encode (basis t) <;>
-        first | exact (a (injective (hz.trans hs.symm))).elim
-              | exact (f (injective (hz.trans ht.symm))).elim
-              | exact (g (injective (hs.trans ht.symm))).elim
+  obtain ⟨a, ha⟩ := (transferredOneCoordinate b knot).singleton_basis c.nodes c.nodup c.complete vanishes
+  change (c.nodes.map c.degree).length = 1
+  rw [ha]
+  rfl
 
 /-- A knot whose ordinary reduced homology has no possible pair for a
 quantum-raising differential has exactly one ordinary homology generator. -/

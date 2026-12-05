@@ -142,10 +142,11 @@ private theorem differential_sumVectors (d : Complex β) (nodes : List α) (term
   | nil => exact d.map_zero
   | cons s rest ih => rw [sumVectors_cons, sumVectors_cons, d.map_add, ih]
 
-private theorem sum_of_basis (c : FiniteComplex) (v : Vector c.Index) :
-    sumVectors c.nodes (fun s => scale (v s) (basis s)) = v := by
+private theorem sum_of_basis [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
+    (complete : ∀ s, s ∈ nodes) (v : Vector α) :
+    sumVectors nodes (fun s => scale (v s) (basis s)) = v := by
   funext t
-  have term (s : c.Index) :
+  have term (s : α) :
       scale (v s) (basis s) t = (Linearization.coefficient [t] s && v s) := by
     change (v s && decide (s = t)) = _
     by_cases h : s = t
@@ -155,22 +156,28 @@ private theorem sum_of_basis (c : FiniteComplex) (v : Vector c.Index) :
       simp [Linearization.coefficient, h, cmp]
   unfold sumVectors
   rw [Linearization.sum_congr (fun s _ => term s),
-    Linearization.sum_coefficient c.nodes c.nodup c.complete]
+    Linearization.sum_coefficient nodes nd complete]
   simp
+
+/-- Matrix multiplication on a finite basis computes the differential. -/
+theorem differential_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
+    (complete : ∀ s, s ∈ nodes) (d : Complex α) (v : Vector α) (t : α) :
+    d.d v t = sum nodes (fun s => v s && d.d (basis s) t) := by
+  have h := (congrArg d.d (sum_of_basis nodes nd complete v)).symm
+  rw [differential_sumVectors] at h
+  rw [congrFun h t]
+  apply Linearization.sum_congr
+  intro s _
+  change d.d (scale (v s) (basis s)) t = _
+  rw [d.map_scale]
+  rfl
 
 /-- A linear differential on this finite basis vanishes if all its columns vanish. -/
 theorem differential_eq_zero_of_zero_columns (c : FiniteComplex) (d : Complex c.Index)
     (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by
-  rw [← sum_of_basis c v, differential_sumVectors]
   funext t
-  unfold sumVectors
-  have ht (s : c.Index) : d.d (scale (v s) (basis s)) t = false := by
-    rw [d.map_scale]
-    change (v s && d.d (basis s) t) = false
-    rw [columns]
-    simp
-  rw [Linearization.sum_congr (fun s _ => ht s), Linearization.sum_false]
-  rfl
+  rw [differential_columns c.nodes c.nodup c.complete]
+  simp [columns, zero]
 
 theorem differential_eq_zero_of_no_pivot (c : FiniteComplex) (noneFound : c.findPivot = none)
     (v : Vector c.Index) : c.differential.d v = zero :=

@@ -1,4 +1,5 @@
 import Proofs.BarNatanConjugation
+import Proofs.KhovanovFilteredPivot
 
 /-! The monomial Bar–Natan complex is filtered by quantum degree. -/
 
@@ -140,5 +141,43 @@ theorem monomialClass_coefficient (b : Braid) (knot : IsKnot b)
   rw [BarNatan.classOfCoefficient_canonicalCoefficient b knot]
   unfold toMonomial toIdempotent
   exact mapHomology_inverse _ _ h
+
+private theorem changeCube_homological {p : Int} {v : Vector (State w)}
+    (h : supportedIn (fun s => s.bidegree.1) p v) :
+    supportedIn (fun s => s.bidegree.1) p (changeCube v) := by
+  intro t outside
+  rw [changeCube_eq_transform]
+  unfold transform
+  rw [← sum_false (fiber w t.bits)]
+  apply sum_congr
+  intro s hs
+  have degree : s.bidegree.1 = t.bidegree.1 := by
+    change homologicalDegree w (codeHeight s.bits) = homologicalDegree w (codeHeight t.bits)
+    rw [mem_fiber.mp hs]
+  rw [h s (fun h => outside (degree.symm.trans h)), Bool.false_and]
+
+theorem monomialClass_in_degree_zero (b : Braid) (knot : IsKnot b) (value : Bool) :
+    (monomialComplex b.word).classInDegree (fun s => s.bidegree.1) 0 (monomialClass b value) := by
+  let v : (BarNatan.complex b.word).Cycle :=
+    ⟨BarNatan.project (fun _ => value), BarNatan.project_is_cycle _⟩
+  refine ⟨mapCycle toMonomial_chain v, changeCube_homological ?_, rfl⟩
+  intro s outside
+  change BarNatan.project (fun _ => value) s = false
+  by_cases isolated : BarNatan.firstFree s = none
+  · have eq := BarNatanColoring.eq_canonical_of_knot_of_forced b knot s
+      ((BarNatan.firstFree_none_iff s).mp isolated)
+    exact (outside (eq ▸ BarNatanColoring.canonical_homological_degree b.word)).elim
+  · simp [BarNatan.project, isolated]
+
+private theorem monomialCoefficient_zeroClass (b : Braid) :
+    monomialCoefficient b (monomialComplex b.word).zeroClass = false := by
+  change (changeCube (zero : Vector (State b.word))) (BarNatanColoring.canonical b.word) = false
+  rw [changeCube_zero]
+  rfl
+
+theorem monomialClass_nonzero (b : Braid) : monomialClass b true ≠ (monomialComplex b.word).zeroClass := by
+  intro eq
+  exact Bool.false_ne_true ((monomialCoefficient_zeroClass b).symm.trans
+    ((congrArg (monomialCoefficient b) eq).symm.trans (monomialCoefficient_class b true)))
 
 end Jones.Khovanov.BarNatanConjugation
