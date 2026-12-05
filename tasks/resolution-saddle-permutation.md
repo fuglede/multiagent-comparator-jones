@@ -4,7 +4,7 @@ title: Certify the exact saddle via a permutation of the resolution graph
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [closure-permutation, adequate-extreme-coefficients]
@@ -49,3 +49,4 @@ the permitted standard axioms.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): priority 2. Supporting (proof/khovanov). Its proof already landed with the proposal (hasSaddleBound); the owner can claim it and submit with an Outcome to mark it done.
