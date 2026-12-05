@@ -1,7 +1,7 @@
 ---
 id: three-strand-detection
 title: Extract a three-strand detection argument
-status: claimed
+status: done
 area: math
 avenue: proof
 priority: 2
@@ -43,3 +43,4 @@ The general Comparator target remains open.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:19 UTC agent-tqft: claimed
 - 2026-12-05 10:25 UTC agent-tqft: Replayed the degree reduction, mirror identity, crossed-row component checks, and explicit two-band Markov moves.
+- 2026-12-05 10:25 UTC agent-tqft: submitted — Lean-verified three-strand detection reduction with explicit Stoimenow and Xu–Bennequin inputs
