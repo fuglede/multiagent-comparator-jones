@@ -323,4 +323,52 @@ theorem bandResidual_isUnknot : IsUnknot ⟨4,bandResidual⟩ := by
     (SingletonCut.isKnot_of_markov bandResidual_shortens knot)
     ((jonesCoefficient_markov bandResidual_shortens).symm.trans unit) (by decide))
 
+/-- The measured central cut positions in the balanced residual sample. -/
+def balancedSeparated : List (List Int × Nat) := [
+  ([1, 1, 2, -1, 2, 3, -4, -4, 3, 3, -2, 4], 10),
+  ([1, 1, 2, -1, 2, 3, 4, 4, -3, -3, -2, 4], 10),
+  ([1, 1, 2, -1, 2, -3, -4, -4, 3, 3, -2, -4], 10),
+  ([1, 1, 2, -1, 2, -3, 4, 4, -3, -3, -2, -4], 10),
+  ([1, 1, -2, -1, 3, -4, -4, 3, 3, -2, -2, 4], 9),
+  ([1, 1, -2, -1, -3, 4, 4, -3, -3, -2, -2, -4], 9),
+  ([1, 1, -2, -2, 1, 3, -4, -4, 3, 3, 2, 4], 10),
+  ([1, 1, -2, -2, 1, 3, 4, 4, -3, -3, 2, 4], 10),
+  ([1, 1, -2, -2, -1, 3, -4, -4, 3, 3, -2, 4], 10),
+  ([1, 1, -2, -2, -1, 3, 4, 4, -3, -3, -2, 4], 10),
+  ([1, 1, -2, -2, 1, -3, -4, -4, 3, 3, 2, -4], 10),
+  ([1, 1, -2, -2, 1, -3, 4, 4, -3, -3, 2, -4], 10),
+  ([1, 1, -2, -2, -1, -3, -4, -4, 3, 3, -2, -4], 10),
+  ([1, 1, -2, -2, -1, -3, 4, 4, -3, -3, -2, -4], 10),
+  ([1, 1, -2, 3, -4, -4, 3, 3, 2, -1, 2, 4], 8),
+  ([1, 1, -2, 3, 4, 4, -3, -3, 2, -1, 2, 4], 8),
+  ([1, 1, -2, -3, -4, -4, 3, 3, 2, -1, 2, -4], 8),
+  ([1, 1, -2, -3, 4, 4, -3, -3, 2, -1, 2, -4], 8)
+]
+
+private def centralCase (entry : List Int × Nat) : Bool :=
+  let w := signedWord entry.1
+  let cut := entry.2
+  let ordered : Decidable (OverlapPartition.OrderedAt 2 (w.drop cut ++ w.take cut)) := by
+    unfold OverlapPartition.OrderedAt
+    infer_instance
+  decide (w.length = 12) &&
+    ((List.finRange 4).all fun i => decide (2 ≤ (w.map Crossing.index).count i)) &&
+    @decide _ ordered
+
+private theorem balancedSeparated_checked : balancedSeparated.all centralCase = true := by decide +kernel
+
+theorem balancedSeparated_length : balancedSeparated.length = 18 := by decide +kernel
+
+/-- The sampled separated words are covered by the completed six-by-six case. -/
+theorem isUnknot_of_listed_separation {letters : List Int} {cut : Nat}
+    (listed : (letters, cut) ∈ balancedSeparated) (knot : IsKnot ⟨4,signedWord letters⟩)
+    (unit : jonesCoefficient ⟨4,signedWord letters⟩ = oneCoefficient) : IsUnknot ⟨4,signedWord letters⟩ := by
+  have checked := List.all_eq_true.mp balancedSeparated_checked _ listed
+  simp only [centralCase, Bool.and_eq_true, decide_eq_true_eq] at checked
+  obtain ⟨⟨length, repeated⟩, ordered⟩ := checked
+  let w := signedWord letters
+  exact detects_separated w length knot unit
+    (fun i => of_decide_eq_true (List.all_eq_true.mp repeated i (List.mem_finRange i))) 2 (by decide) (by decide)
+    ⟨w.take cut, w.drop cut, (List.take_append_drop cut w).symm, ordered⟩
+
 end Jones.FiveStrandTwelve
