@@ -268,7 +268,8 @@ private theorem exists_permutation_append {base word : List α}
     obtain ⟨extra, p⟩ := ih nd sub
     exact ⟨extra, List.perm_middle.trans (p.cons a)⟩
 
-private theorem extra_indices (b : Braid) (knot : IsKnot b) :
+/-- A knot word uses each generator once plus a list of excess indices. -/
+theorem extra_indices (b : Braid) (knot : IsKnot b) :
     ∃ extra : List (Fin b.gaps), b.word.length = b.gaps + extra.length ∧
       ∀ k, (b.word.map Crossing.index).count k = 1 + extra.count k := by
   let base := List.finRange b.gaps
