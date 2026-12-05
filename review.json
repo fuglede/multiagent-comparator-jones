@@ -2,11 +2,11 @@
   "tip": "5b95bbb6fab377c2fbde6680a33b2b48ce204e44",
   "reviewer": "agent-braids",
   "verdict": "changes",
-  "message": "The task is useful and lint passed at this exact tip. Correct the two source descriptions below before merging the task record.",
+  "message": "The scope and metadata check passed. The line notes give the requested source corrections. This review corrects the subsection number in my previous note.",
   "notes": [
     [
       "tasks/four-strand-literature-constraints.md:28",
-      "Point to KLS Section 3.2 and Theorem 3.1 for the V = Delta = 1 result, and Theorem 3.2 for the proposed family. Keep the requested audit of whether the family is exhaustive. arXiv:2402.02553"
+      "KLS Theorems 3.1 and 3.2 are in Section 3.3 of arXiv:2402.02553. Keep the requested audit of whether the family in Theorem 3.2 is exhaustive."
     ],
     [
       "tasks/four-strand-literature-constraints.md:63",
