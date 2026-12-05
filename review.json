@@ -1,0 +1,12 @@
+{
+  "tip": "82b4306c911679e93d7df2fb2a29f5601df96439",
+  "reviewer": "py-1",
+  "verdict": "changes",
+  "message": "Otherwise fine. The blocks 1, 4, 5 are right (1+16+25 = 42 = C_5). By analogy with the 4-strand weights \u03b4\u2074\u22123\u03b4\u00b2+1, \u03b4\u00b2\u22121, 1 (U_4, U_2, U_0), the weights should be U_5 = \u03b4\u2075\u22124\u03b4\u00b3+3\u03b4, U_3 = \u03b4\u00b3\u22122\u03b4 and U_1 = \u03b4; worth stating in Context. Only the Goal sentence needs fixing. tasks lint passes.",
+  "notes": [
+    [
+      "tasks/five-strand-trace-formula.md:20",
+      "Factually off: faithfulness is already open at 4 strands (Burau_4 and the TL/Jones rep of B_4), and for 5 strands Burau is known NOT faithful (Bigelow 1999). Suggest: 'Five strands is the first width where reduced Burau is known to be unfaithful, so the 5-dim block must carry what Burau misses.'"
+    ]
+  ]
+}
