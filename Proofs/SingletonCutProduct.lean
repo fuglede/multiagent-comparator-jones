@@ -91,35 +91,42 @@ private theorem exists_preimage (f : Crossing a → Crossing b) (w : BraidWord b
     obtain ⟨w', hw⟩ := ih (fun d hd => all d (List.mem_cons_of_mem _ hd))
     exact ⟨x :: w', by rw [List.map_cons, hx, hw]⟩
 
-private theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord right) :
+/-- The crossed rows of the grouped word use the crossed seam. -/
+theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord right) :
     (word s low high).map (fun c => (c.index, .crossed)) =
       rows .crossed (low.map fun c => (c.index, .crossed)) (high.map fun c => (c.index, .crossed)) := by
   simp only [word, rows, List.map_cons, List.map_append, List.map_map]
   rfl
+
+/-- Recover a narrow word from crossings lying in one lifted interval. -/
+theorem exists_unlift (first width : Nat) (fits : first + width ≤ n) (w : BraidWord n)
+    (bounds : ∀ c ∈ w, first ≤ c.index.val ∧ c.index.val < first + width) :
+    ∃ narrow : BraidWord width, narrow.map (liftCrossing first fits) = w := by
+  apply exists_preimage (liftCrossing first fits)
+  intro c hc
+  obtain ⟨lower,upper⟩ := bounds c hc
+  obtain ⟨i,s⟩ := c
+  change first ≤ i.val at lower
+  change i.val < first + width at upper
+  refine ⟨⟨⟨i.val-first,by omega⟩,s⟩,?_⟩
+  have offset : i.val-first+first = i.val := by omega
+  simp only [liftCrossing, ResolutionColumnInterval.liftRow, Crossing.mk.injEq, and_true]
+  exact Fin.ext offset
 
 /-- Recover the two interval words in their own generator coordinates. -/
 theorem unshift_intervals (rest : BraidWord (left+right+1)) :
     ∃ low : BraidWord left, ∃ high : BraidWord right,
       low.map (liftCrossing 0 (by omega)) = GeneratorCut.lower left rest ∧
         high.map (liftCrossing (left+1) (by omega)) = GeneratorCut.upper left rest := by
-  obtain ⟨low, hl⟩ := exists_preimage (liftCrossing 0 (by omega : 0+left ≤ left+right+1))
-    (GeneratorCut.lower left rest) (by
-      intro c hc
-      have below : c.index.val < left := of_decide_eq_true (List.mem_filter.mp hc).2
-      obtain ⟨i,s'⟩ := c
-      exact ⟨⟨⟨i.val,below⟩,s'⟩, rfl⟩)
-  obtain ⟨high, hh⟩ := exists_preimage (liftCrossing (left+1) (by omega : left+1+right ≤ left+right+1))
-    (GeneratorCut.upper left rest) (by
-      intro c hc
-      have above : left < c.index.val := of_decide_eq_true (List.mem_filter.mp hc).2
-      obtain ⟨i,s'⟩ := c
-      have total := i.isLt
-      change left < i.val at above
-      refine ⟨⟨⟨i.val-(left+1), by omega⟩,s'⟩, ?_⟩
-      have offset : i.val - (left+1) + (left+1) = i.val := by omega
-      simp only [liftCrossing, ResolutionColumnInterval.liftRow, Crossing.mk.injEq, and_true]
-      exact Fin.ext offset)
-  exact ⟨low, high, hl, hh⟩
+  obtain ⟨low,hl⟩ := exists_unlift 0 left (by omega) (GeneratorCut.lower left rest) (by
+    intro c hc
+    have below : c.index.val < left := of_decide_eq_true (List.mem_filter.mp hc).2
+    exact ⟨Nat.zero_le _, by omega⟩)
+  obtain ⟨high,hh⟩ := exists_unlift (left+1) right (by omega) (GeneratorCut.upper left rest) (by
+    intro c hc
+    have low : left < c.index.val := of_decide_eq_true (List.mem_filter.mp hc).2
+    exact ⟨low, by have := c.index.isLt; omega⟩)
+  exact ⟨low,high,hl,hh⟩
 
 /-- Unshift the two generator intervals after singleton grouping, retaining
 the word relation, the knot property, and the coefficient product for the
