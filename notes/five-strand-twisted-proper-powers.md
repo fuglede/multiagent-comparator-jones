@@ -39,3 +39,20 @@ yields `n ∣ 144`. The odd half-writhe forces `n` odd, so `n ∣ 9`.
 `Jones.TL₅.powerExponent_dvd_nine_of_unitJones_fullTwisted_power_odd_halfWrithe`
 in `Proofs/FiveStrandReflectedTwistPowers.lean` passed kernel replay with
 Lean 4.36.0 and uses only the permitted axioms.
+
+## Ninth-power factors
+
+If `9 ∣ n`, then `m` is congruent to `2` or `-2` modulo nine. In
+characteristic three the trace of the cube of a matrix is the cube of
+its trace. Applied twice to a word whose power exponent is a multiple of
+nine, this gives ninth powers for both traces. The proof uses the ring
+`F₃[u,v]/(u⁵,v⁵)` and sends `t` to `1+u+v`, a unit of order nine.
+The ninth powers are constant in that ring. Reducing the trace equation
+modulo nine in the exponents leaves a finite scalar equation, checked
+in Lean for the nine twist residues and the three values of each
+constant trace. Only residues `2` and `7` can satisfy the equation.
+
+For a single positive or negative full twist with odd half-writhe,
+combining this restriction with `n ∣ 9` gives `n ∣ 3`.
+Both declarations in `Proofs/FiveStrandNinthPowerTwists.lean` passed
+kernel replay with Lean 4.36.0 and use only the permitted axioms.
