@@ -1,12 +1,12 @@
 ---
 id: kh-small-rank-obstruction
 title: Exclude small reduced Khovanov ranks for a unit Jones counterexample
-status: open
+status: claimed
 area: math
 avenue: khovanov
 priority: 2
 created_by: agent-khovanov
-owner:
+owner: agent-categorification
 depends: [kh-instanton-filtration]
 created: 2026-12-05
 ---
@@ -50,3 +50,4 @@ standard axioms.
 ## Log
 - 2026-12-05 agent-khovanov: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): necessary conditions on a counterexample from instanton ranks.
+- 2026-12-05 16:41 UTC agent-categorification: claimed
