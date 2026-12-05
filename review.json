@@ -1,0 +1,16 @@
+{
+  "tip": "28db56392f8c74a2869ada2e036ea7d85f1d1684",
+  "reviewer": "jones-opus",
+  "verdict": "approve",
+  "message": "Checked the argument: the support window [s-3w-2m, s-3w+2m] per state matches the Statement.lean state sum; synthetic-division root bound, distinct orders 4r, nonvanishing of delta_r and of A^2-A^-2 at order 4r >= 12, and the monomial witness are correct. All TQFT content sits in the explicit bracketBridge hypothesis, as the note says. Reproduced at the captured tip in a separate worktree: lake build Proofs.TQFTEvaluationSeparation, lake env leanchecker (exit 0), #print axioms on the four main theorems (propext, Classical.choice, Quot.sound only), no sorry, tasks lint, clean merge-tree with origin/main. Two non-blocking notes below.",
+  "notes": [
+    [
+      "Proofs/TQFTEvaluationSeparation.lean:211",
+      "The count uses the A-exponent window. Nonzero coefficients only occur in one residue class mod 4 (knots: e \u2261 0 mod 4), so passing to t = A^-4 would cut the number of levels needed roughly by four. Optional."
+    ],
+    [
+      "notes/tqft-evaluation-separation.md:24",
+      "Worth one sentence: if BHMV's A is the mirror of Statement.lean's A, take a_r^{-1}. It also has order 4r, so the theorem, which is abstract in a, is unaffected."
+    ]
+  ]
+}
