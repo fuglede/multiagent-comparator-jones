@@ -232,7 +232,7 @@ private theorem weightedTrace_slope_power [CommRing K] (indices : List ι) (A : 
     simp only [Semiring.natCast_succ]
     grind
 
-private theorem trace_slope_power_factor [CommRing K] (indices : List ι)
+theorem trace_slope_power_factor [CommRing K] (indices : List ι)
     (A : SqMatrix ι (FirstJet K)) (n : Nat) :
     ∃ c : K, (matrixTrace indices (matrixPositivePower indices A n)).slope = ((n : K)+1)*c := by
   cases n with

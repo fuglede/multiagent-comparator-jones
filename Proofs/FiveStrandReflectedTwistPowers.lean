@@ -87,7 +87,7 @@ private theorem reflectedTrace_second (b c : SecondJet) (m : Int) :
   change _ - (0 : Int) + _ + _ = _
   grind only [exponentSign]
 
-private theorem dvd_cancel_coprime_factor {n : Nat} {m a : Int}
+theorem dvd_cancel_coprime_factor {n : Nat} {m a : Int}
     (coprime : m.natAbs.Coprime n) (dvd : (n : Int) ∣ m*a) : (n : Int) ∣ a := by
   apply Int.natAbs_dvd_natAbs.mp
   rw [Int.natAbs_natCast]
