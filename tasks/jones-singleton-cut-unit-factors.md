@@ -1,12 +1,12 @@
 ---
 id: jones-singleton-cut-unit-factors
 title: Prove unit Jones factors and detection at a middle singleton cut
-status: open
+status: done
 area: lean
 avenue: skein
 priority: new
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [jones-first-moment, jones-singleton-cut-monomials]
 created: 2026-12-05
 ---
@@ -41,5 +41,8 @@ modules, and axiom audit passed. The exported theorems use only
 `propext`, `Classical.choice`, and `Quot.sound`.
 Unrestricted Jones detection remains open.
 
+The reviewed Lean proof landed at `d167258`. [SingletonCutUnitFactors.lean](../Proofs/SingletonCutUnitFactors.lean), [FourStrandSingletonDetection.lean](../Proofs/FourStrandSingletonDetection.lean)
+
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

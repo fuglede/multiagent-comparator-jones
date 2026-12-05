@@ -1,12 +1,12 @@
 ---
 id: kh-filtered-inverse-cancellation
 title: Prove quantum-filtration invariance under inverse-crossing cancellation
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-filtered-distant-commutation, kh-bar-natan-mirror]
 created: 2026-12-05
 ---
@@ -47,5 +47,8 @@ use only Comparator-permitted axioms. The
 local sector comparisons and checks. The adjacent three-crossing
 relation remains for full Artin invariance.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanFilteredInverseCancellation.lean](../Proofs/BarNatanFilteredInverseCancellation.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

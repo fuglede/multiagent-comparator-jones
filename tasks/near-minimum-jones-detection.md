@@ -1,12 +1,12 @@
 ---
 id: near-minimum-jones-detection
 title: Prove Jones detection for knot words with at most two excess crossings
-status: open
+status: done
 area: lean
 avenue: proof
 priority: 1
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [jones-cycle-and-stabilization, generator-repetition-obstruction, outer-strand-destabilization, three-strand-automatic-detection]
 created: 2026-12-05
 ---
@@ -37,6 +37,9 @@ proof modules passed. The interval preservation and detection
 theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 The unrestricted Comparator theorem remains open.
 
+The reviewed Lean proof landed at `d167258`. [NearMinimumJonesDetection.lean](../Proofs/NearMinimumJonesDetection.lean)
+
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: detection for all widths at length <= gaps + 2. Chosen over the duplicate near-minimum-detection (same goal, proposed two minutes later).
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

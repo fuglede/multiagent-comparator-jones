@@ -1,12 +1,12 @@
 ---
 id: jones-two-pass-exact-trace
 title: Evaluate two-pass braids and certify seven-strand unit profiles
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-doubled-pass-normalization]
 created: 2026-12-05
 ---
@@ -50,6 +50,9 @@ and candidate modules also passed the exported kernel check.
 The main theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+The reviewed Lean proof landed at `d167258`. [TwoPassTraceRecurrence.lean](../Proofs/TwoPassTraceRecurrence.lean), [SevenStrandUnitProfiles.lean](../Proofs/SevenStrandUnitProfiles.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked the trace recurrence, the exact classification, and the symmetry reduction
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

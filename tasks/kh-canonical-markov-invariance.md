@@ -1,12 +1,12 @@
 ---
 id: kh-canonical-markov-invariance
 title: Prove Markov invariance of the canonical reduced Bar–Natan filtration
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-filtered-reidemeister-three, kh-filtered-stabilization]
 created: 2026-12-05
 ---
@@ -42,5 +42,8 @@ The targeted build and kernel replay passed. The main declarations
 use only Comparator-permitted axioms. The [notes](../notes/kh-canonical-markov-invariance.md)
 record the proof and its checks.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanMarkovFiltration.lean](../Proofs/BarNatanMarkovFiltration.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

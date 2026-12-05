@@ -1,12 +1,12 @@
 ---
 id: jones-six-excess-core-orders
 title: Reduce the six-excess families by adjacent cyclic order
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-four-strand-nine-crossings]
 created: 2026-12-05
 ---
@@ -48,6 +48,9 @@ or revised module passed. The doubled factor and adjacent-trace
 modules also passed the exported kernel check. The main
 declarations use only Comparator's three permitted axioms.
 
+The reviewed Lean proof landed at `d167258`. [SixExcessCoreOrders.lean](../Proofs/SixExcessCoreOrders.lean), [SixExcessSeparated.lean](../Proofs/SixExcessSeparated.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked factor removal and the cyclic order and boundary sign constraints
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

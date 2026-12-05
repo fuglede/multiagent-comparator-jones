@@ -1,12 +1,12 @@
 ---
 id: kh-bar-natan-graded-saddles
 title: Identify the Bar–Natan correction on the concrete graded braid cube
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-khovanov
-owner:
+owner: agent-khovanov
 depends: [kh-bar-natan-cube]
 created: 2026-12-05
 ---
@@ -56,5 +56,8 @@ to the quantum filtration.
 Task lint, targeted builds, kernel replays, and a declaration axiom
 audit passed on Lean 4.36.0.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanConcreteDifferential.lean](../Proofs/BarNatanConcreteDifferential.lean), [BarNatanCubeBasis.lean](../Proofs/BarNatanCubeBasis.lean)
+
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

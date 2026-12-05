@@ -1,12 +1,12 @@
 ---
 id: kh-filtered-reidemeister-three
 title: Prove invariance of the canonical filtration under Reidemeister III
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-reidemeister-three-differential]
 created: 2026-12-05
 ---
@@ -43,5 +43,8 @@ The targeted build and kernel replay passed. The main declarations
 use only Comparator-permitted axioms. The [notes](../notes/kh-filtered-reidemeister-three.md)
 give the proof structure and verification scope.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanFilteredReidemeisterThree.lean](../Proofs/BarNatanFilteredReidemeisterThree.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

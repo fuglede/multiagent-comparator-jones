@@ -1,12 +1,12 @@
 ---
 id: jones-first-order-at-one
 title: Evaluate the Jones value and first derivative at one
-status: open
+status: done
 area: lean
 avenue: skein
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-skein-crossing-change, jones-singleton-cut-monomials]
 created: 2026-12-05
 ---
@@ -48,5 +48,8 @@ passed both `leanchecker` replay and `lake check --from-export`.
 The main theorems use only `propext`, `Classical.choice`, and
 `Quot.sound`.
 
+The reviewed Lean proof landed at `d167258`. [JonesFirstMomentAtOne.lean](../Proofs/JonesFirstMomentAtOne.lean), [SingletonCutMonomials.lean](../Proofs/SingletonCutMonomials.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

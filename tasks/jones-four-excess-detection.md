@@ -1,12 +1,12 @@
 ---
 id: jones-four-excess-detection
 title: Certify Jones detection with at most four excess crossings
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-five-strand-excess-adequacy, four-strand-seven-crossings]
 created: 2026-12-05
 ---
@@ -47,5 +47,8 @@ hit its 60-second limit while checking the combined dependency
 chain. The unrestricted challenge target retains its existing
 placeholder.
 
+The reviewed Lean proof landed at `d167258`. [FourExcessDetection.lean](../Proofs/FourExcessDetection.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

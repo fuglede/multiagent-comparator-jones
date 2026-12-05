@@ -1,12 +1,12 @@
 ---
 id: kh-rank-five-initial-minor
 title: Certify the minimum-increase pivots in rank-five unit Jones homology
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-canonical-markov-invariance]
 created: 2026-12-05
 ---
@@ -43,5 +43,8 @@ See the [notes](../notes/kh-rank-five-initial-minor.md) for proof details
 and checks. No new candidate with unit Jones polynomial was identified
 by this task.
 
+The reviewed Lean proof landed at `a975ff1`. [BarNatanRankFiveMinor.lean](../Proofs/BarNatanRankFiveMinor.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at a975ff1

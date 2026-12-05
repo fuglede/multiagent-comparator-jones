@@ -1,12 +1,12 @@
 ---
 id: jones-six-excess-shortening
 title: Reduce the six-excess Jones problem to two braids
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-six-excess-matching-pruning]
 created: 2026-12-05
 ---
@@ -46,6 +46,9 @@ The targeted build and task lint passed. Kernel replay of the generic
 evaluator, the shortening checker, and the final reduction passed.
 The main declarations use only Comparator's permitted axioms.
 
+The reviewed Lean proof landed at `d167258`. [SixExcessShortening.lean](../Proofs/SixExcessShortening.lean), [SixExcessResidual.lean](../Proofs/SixExcessResidual.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: verified the shortening cover and paired the four exceptions by symmetry
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

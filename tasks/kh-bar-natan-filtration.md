@@ -1,12 +1,12 @@
 ---
 id: kh-bar-natan-filtration
 title: Transfer the Bar–Natan contraction to the quantum filtration
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-bar-natan-graded-saddles]
 created: 2026-12-05
 ---
@@ -57,5 +57,8 @@ The checks run in Lean 4.36.0 are recorded in the [notes](../notes/kh-bar-natan-
 Next use this filtered complex for a comparison of the ordinary
 homology with the surviving canonical class.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanConjugation.lean](../Proofs/BarNatanConjugation.lean), [BarNatanFilteredComplex.lean](../Proofs/BarNatanFilteredComplex.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

@@ -1,12 +1,12 @@
 ---
 id: jones-six-excess-matching-pruning
 title: Prune the six-excess signed cover by exact integer Jones evaluation
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-six-excess-signed-cover]
 created: 2026-12-05
 ---
@@ -47,6 +47,9 @@ proof module passed. The exported evaluation theorem passed
 Lake's external kernel check. Task lint passed. The main declarations
 use only Comparator's permitted axioms.
 
+The reviewed Lean proof landed at `d167258`. [SixExcessMatchingPruning.lean](../Proofs/SixExcessMatchingPruning.lean), [MatchingJonesEvaluation.lean](../Proofs/MatchingJonesEvaluation.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: verified the finite matching models and the integer Jones pruning theorem
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

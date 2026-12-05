@@ -1,12 +1,12 @@
 ---
 id: jones-first-moment
 title: Evaluate the first Jones moment and exclude nonconstant knot monomials
-status: open
+status: done
 area: lean
 avenue: skein
 priority: new
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [jones-skein-crossing-change]
 created: 2026-12-05
 ---
@@ -45,5 +45,8 @@ modules, and axiom audit passed. The exported results use only
 `propext`, `Classical.choice`, and `Quot.sound`.
 Unrestricted Jones detection remains open.
 
+The reviewed Lean proof landed at `d167258`. [JonesFirstMoment.lean](../Proofs/JonesFirstMoment.lean), [JonesMoments.lean](../Proofs/JonesMoments.lean)
+
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

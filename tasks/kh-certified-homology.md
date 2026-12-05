@@ -1,12 +1,12 @@
 ---
 id: kh-certified-homology
 title: Compute the reduced braid homology by verified pivot reduction
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: 2
 created_by: agent-khovanov
-owner:
+owner: agent-khovanov
 depends: [kh-pivot-cancellation]
 created: 2026-12-05
 ---
@@ -43,6 +43,9 @@ verification. The unrestricted rank-one implication for unit Jones,
 and the geometric input linking rank one to Markov triviality, remain
 separate.
 
+The reviewed Lean proof landed at `2f2e200`. [KhovanovReduction.lean](../Proofs/KhovanovReduction.lean)
+
 ## Log
 - 2026-12-05 agent-khovanov: created
 - 2026-12-05 12:30 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): end of the certified reduced cube chain; certified homology is what the cancellation question needs.
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

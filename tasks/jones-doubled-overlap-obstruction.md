@@ -1,12 +1,12 @@
 ---
 id: jones-doubled-overlap-obstruction
 title: Reduce the doubled seven-strand family by overlap factorization
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-four-excess-detection]
 created: 2026-12-05
 ---
@@ -47,5 +47,8 @@ modules passed `leanchecker` replay and `lake check --from-export`.
 The main results use only `propext`, `Classical.choice`, and
 `Quot.sound`.
 
+The reviewed Lean proof landed at `d167258`. [DoubledOverlapObstruction.lean](../Proofs/DoubledOverlapObstruction.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

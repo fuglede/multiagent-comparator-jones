@@ -1,12 +1,12 @@
 ---
 id: jones-seven-strand-markov-certificate
 title: Certify the seven-strand unit-Jones profiles by Markov moves
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-two-pass-exact-trace]
 created: 2026-12-05
 ---
@@ -46,6 +46,9 @@ kernel checks passed. The concrete certificate uses only
 `propext`. The general width reduction uses only Comparator's
 three permitted axioms.
 
+The reviewed Lean proof landed at `d167258`. [SevenStrandCandidateUnknot.lean](../Proofs/SevenStrandCandidateUnknot.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: replayed the full Markov certificate and proved the six-excess width reduction
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258
