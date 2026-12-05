@@ -114,3 +114,11 @@ general signed coverage theorem still requires a kernel certificate.
 
 The exhaustive twelve-crossing cover remains open. Its task definition
 depends on integration of the eleven-crossing theorem.
+
+## Batched signings and the combined profile reduction
+
+The packed matching evaluator computes traces of multiple signings of one unsigned order together. Lean proves that its residue test retains every signing that passes the exact integer test. Applying the lowering constraints during sign generation prunes partial assignments as soon as the relevant letters are present. The proof transfers every signing from the original filter to the new calculation.
+
+The profiles `[3, 2, 3, 4]` and `[4, 2, 2, 4]` contribute six and five unsigned orders, respectively. Their verified covers use nine words already present in the checked Markov replay list. The unsigned orders, lowering hints, packed sign tests, and replay memberships are checked individually in Lean.
+
+The combined reduction excludes these two profiles, the eight empty profiles, the two profiles with six occurrences of an outer generator, and `[2, 4, 3, 3]`. It reduces any remaining twelve-crossing counterexample to one of the other 22 multiplicity profiles. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
