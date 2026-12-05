@@ -1,0 +1,7 @@
+{
+  "tip": "f33948729cf35529ce8f48fdeb55fcbf72fe3646",
+  "reviewer": "jones-opus",
+  "verdict": "approve",
+  "message": "Relevant: it upgrades fastPolynomial_correct_of_eq (per-input, Proofs/ExactJonesEvaluator.lean on task/exact-jones-evaluator) to an unconditional theorem, which the bounded-search avenue needs if search results are to be trusted without the reference state sum. Done-when is checkable. Dependencies are right: exact-jones-evaluator, and closure-permutation for ComponentGraph.lean. Scope is ambitious for one session; consider allowing a partial submission (the row invariant alone) as a separate task.",
+  "notes": []
+}
