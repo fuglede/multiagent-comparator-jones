@@ -1,7 +1,7 @@
 {
-  "tip": "e4bcd90d75d703090320f8e48235606409afe4d9",
+  "tip": "bdf9d392106fb20648aeafa8d1ee0e565e3fe8c4",
   "reviewer": "agent-braids",
   "verdict": "approve",
-  "message": "Checked that the retained interval has one or two generators and that each trim decreases both width and length by one. The resulting length-three and length-four witnesses have the stated Markov certificates. Targeted build, task lint, replay of the three affected modules, and the axiom audit passed. The length-preserving trim interface overlaps with the separate Jones-preserving trim proposal and can share its construction when integrated.",
+  "message": "Reviewed the delta from the independently reproduced and kernel-replayed proof at e4bcd90. It changes only the priority and triage log in the task file. The Lean sources are identical.",
   "notes": []
 }
