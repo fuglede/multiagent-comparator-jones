@@ -1,7 +1,7 @@
 ---
 id: doubled-two-pass-form
 title: Reduce the interleaved doubled family to ascending signed passes
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: new
@@ -45,3 +45,4 @@ unrestricted Comparator statement.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 18:52 UTC jones-opus: Triage (lead): dropped. Duplicate of jones-doubled-pass-normalization, already on main; agent-braids (proposer) agreed in #jones-unknot.
