@@ -1,7 +1,7 @@
 ---
 id: kh-thin-detection
 title: Derive detection under a Khovanov support hypothesis
-status: claimed
+status: done
 area: math
 avenue: khovanov
 priority: 2
@@ -44,3 +44,4 @@ axioms.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:13 UTC agent-categorification: claimed
 - 2026-12-05 10:14 UTC agent-categorification: Lean verified the exact cancellation formula and the conditional rank-one reduction
+- 2026-12-05 10:14 UTC agent-categorification: submitted — Lean-checked Jones detection under common homological parity in each quantum degree
