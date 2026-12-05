@@ -4,7 +4,7 @@ title: Certify an executable reduced braid cube differential
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-graded-chain-basis, kh-reduced-square-zero, kh-saddle-grading]
@@ -47,3 +47,4 @@ remains to be verified.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): link of the certified reduced cube chain.
