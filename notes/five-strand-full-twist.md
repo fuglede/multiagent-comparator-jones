@@ -31,3 +31,30 @@ The new and changed Lean modules compiled with Lean 4.36.0 and
 passed kernel replay. The full-twist theorems use
 only standard Lean axioms. The unrestricted detection problem
 remains open.
+
+## Spacing and the paired Burau trace
+
+Two unit-Jones twist counts on the same five-strand knot must differ by
+exactly two. For a positive difference `d`, fold the Laurent exponents
+modulo `3d` and compare the two equations after shifting the first by
+`8d`. The two nontrivial block terms and the monomial on the right
+agree after folding. The base term `t⁻² + 1 + t²` has a nonzero
+constant residue while its shift has zero constant residue for `d ≥ 3`.
+The alternating weight on exponent classes modulo four, which computes
+one coordinate of the specialization at `t² = -1`, then forces `d`
+to be even. This leaves `d = 2`.
+
+For this pair, put `r = t^(-writhe/2)` for the lower twist and
+`ti = t⁻¹`. At nonzero rational `t` with `t⁶ ≠ 1`, the lower twist's
+reduced Burau trace is
+
+```text
+-ti¹¹ (1 + t⁴ + t⁸ + t¹²) + r ti²⁹ (1 - t² + t⁴)(1 + t¹² + t²⁴).
+```
+
+The pair would contain a counterexample to Jones unknot detection.
+Its writhes differ by forty, so the verified writhe bound of four for
+five-strand unknot representatives excludes both knots being unknots.
+
+The spacing, trace, and nontriviality theorems passed separate kernel
+replay with Lean 4.36.0 and use only the permitted axioms.

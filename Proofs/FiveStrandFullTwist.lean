@@ -1,6 +1,7 @@
 import Proofs.FiveStrandLaurentIdentity
 import Proofs.FiveStrandTraceAtOne
 import Proofs.FiveStrandTwistMoments
+import Proofs.BarNatanMarkovFiltration
 
 /-! Integer full twists of a fixed five-strand knot word. -/
 
@@ -261,5 +262,251 @@ theorem fullTwistInsertions_at_most_two_unitJones (w : BraidWord 4) (knot : IsKn
   have a := sum_of_unitJones_fullTwistInsertions w knot m n mn first second
   have b := sum_of_unitJones_fullTwistInsertions w knot m k mk first third
   exact nk (by omega)
+
+private theorem weightedSum_monomial (e : Int) (f : Int → Int) :
+    weightedSum [(e,1)] f = f e := by
+  simp [weightedSum]
+
+private theorem fullTwist_spacing_le_two (p₁ p₂ : Polynomial) (h m n : Int)
+    (first : coefficient (fullTwistTraceShift constantTerm p₁ p₂ m) = coefficient [(-(h+10*m),1)])
+    (second : coefficient (fullTwistTraceShift constantTerm p₁ p₂ n) = coefficient [(-(h+10*n),1)]) :
+    n-m ≤ 2 := by
+  let d := n-m
+  by_cases near : n-m ≤ 2
+  · exact near
+  exfalso
+  have large : 3 ≤ d := by omega
+  let f (e : Int) : Int := if e % (3*d) = 0 then 1 else 0
+  have periodic (e k : Int) : f (e+k*(3*d)) = f e := by
+    simp [f, Int.add_mul_emod_self_right]
+  have burau : (fun e => f (e+5*m+8*d)) = (fun e => f (e+5*n)) := by
+    funext e
+    rw [show e+5*m+8*d = (e+5*n)+1*(3*d) by omega, periodic]
+  have through : (fun e => f (e+8*m+8*d)) = (fun e => f (e+8*n)) := by
+    funext e
+    rw [show e+8*m+8*d = e+8*n by omega]
+  have rhs : f (-(h+10*m)+8*d) = f (-(h+10*n)) := by
+    rw [show -(h+10*m)+8*d = -(h+10*n)+6*(3*d) by omega, periodic]
+  have shifted_zero (e : Int) (lower : -2 ≤ e) (upper : e ≤ 2) : f (e+8*d) = 0 := by
+    rw [show e+8*d = (2*d+e)+2*(3*d) by omega, periodic]
+    have rem := Int.emod_eq_of_lt (by omega : 0 ≤ 2*d+e) (by omega : 2*d+e < 3*d)
+    simp [f, rem, show 2*d+e ≠ 0 by omega]
+  have fneg : f (-2) = 0 := by
+    rw [← periodic (-2) 1, Int.one_mul]
+    have rem := Int.emod_eq_of_lt (by omega : 0 ≤ -2+3*d) (by omega : -2+3*d < 3*d)
+    simp [f, rem, show -2+3*d ≠ 0 by omega]
+  have fzero : f 0 = 1 := by simp [f]
+  have fpos : f 2 = 0 := by
+    have rem := Int.emod_eq_of_lt (by decide : (0 : Int) ≤ 2) (by omega : 2 < 3*d)
+    simp [f, rem]
+  have shifted0 : f (8*d) = 0 := by
+    simpa only [Int.zero_add] using shifted_zero 0 (by decide) (by decide)
+  have c₁ : weightedSum constantTerm (fun e => f (e+8*d)) = 0 := by
+    simp [constantTerm, weightedSum, shifted_zero (-2) (by decide) (by decide),
+      shifted0, shifted_zero 2 (by decide) (by decide)]
+  have c₂ : weightedSum constantTerm f = 1 := by
+    simp [constantTerm, weightedSum, fneg, fzero, fpos]
+  have fm := weightedSum_congr first (fun e => f (e+8*d))
+  have fn := weightedSum_congr second f
+  simp only [fullTwistTraceShift, weightedSum_addShift, Int.one_mul, weightedSum_monomial] at fm fn
+  rw [c₁, burau, through, rhs] at fm
+  rw [c₂] at fn
+  omega
+
+private def quarterWeight (e : Int) : Int :=
+  if e % 4 = 0 then 1 else if e % 4 = 2 then -1 else 0
+
+private theorem quarterWeight_period (e k : Int) : quarterWeight (e+k*4) = quarterWeight e := by
+  simp [quarterWeight, Int.add_mul_emod_self_right]
+
+private theorem quarterWeight_add_two (e : Int) : quarterWeight (e+2) = -quarterWeight e := by
+  have cases : e%4 = 0 ∨ e%4 = 1 ∨ e%4 = 2 ∨ e%4 = 3 := by omega
+  unfold quarterWeight
+  rw [Int.add_emod e 2 4]
+  rcases cases with h | h | h | h <;> rw [h] <;> decide
+
+private theorem weightedSum_neg_weight (p : Polynomial) (f : Int → Int) :
+    weightedSum p (fun e => -f e) = -weightedSum p f := by
+  induction p with
+  | nil => rfl
+  | cons term p ih =>
+    obtain ⟨e, a⟩ := term
+    change a*(-f e)+weightedSum p (fun e => -f e) = -(a*f e+weightedSum p f)
+    rw [ih, Int.mul_neg, Int.neg_add]
+
+private theorem burauFullTwistTerm_quarterWeight (w : BraidWord 4) (offset : Int) :
+    weightedSum (burauFullTwistTerm w) (fun e => quarterWeight (e+offset)) = 0 := by
+  rw [burauFullTwistTerm, weightedSum_addShift, weightedSum_addShift]
+  simp only [Int.one_mul, show weightedSum [] (fun e => quarterWeight (e+offset)) = 0 from rfl, Int.zero_add]
+  have cancel : (fun e => quarterWeight (e+1+offset)) = (fun e => -quarterWeight (e+(-1)+offset)) := by
+    funext e
+    rw [show e+1+offset = (e+(-1)+offset)+2 by omega, quarterWeight_add_two]
+  rw [cancel, weightedSum_neg_weight, Int.add_right_neg]
+
+private theorem fullTwist_spacing_even (w : BraidWord 4) (p₂ : Polynomial) (h m n : Int)
+    (first : coefficient (fullTwistTraceShift constantTerm (burauFullTwistTerm w) p₂ m) =
+      coefficient [(-(h+10*m),1)])
+    (second : coefficient (fullTwistTraceShift constantTerm (burauFullTwistTerm w) p₂ n) =
+      coefficient [(-(h+10*n),1)]) : (n-m) % 2 = 0 := by
+  let f (e : Int) : Int := quarterWeight (e+h+10*m)
+  have fm := weightedSum_congr first f
+  have fn := weightedSum_congr second f
+  simp only [fullTwistTraceShift, weightedSum_addShift, Int.one_mul, weightedSum_monomial] at fm fn
+  have zeroBurau (a : Int) : weightedSum (burauFullTwistTerm w) (fun e => f (e+5*a)) = 0 := by
+    have fshift : (fun e => f (e+5*a)) = (fun e => quarterWeight (e+(5*a+h+10*m))) := by
+      funext e
+      dsimp [f]
+      rw [show e+5*a+h+10*m = e+(5*a+h+10*m) by omega]
+    rw [fshift, burauFullTwistTerm_quarterWeight]
+  have through : (fun e => f (e+8*m)) = (fun e => f (e+8*n)) := by
+    funext e
+    dsimp [f]
+    rw [show e+8*m+h+10*m = (e+8*n+h+10*m)+(2*(m-n))*4 by omega, quarterWeight_period]
+  have fmR : f (-(h+10*m)) = 1 := by
+    dsimp [f]
+    rw [show -(h+10*m)+h+10*m = 0 by omega]
+    rfl
+  rw [zeroBurau, through, fmR] at fm
+  rw [zeroBurau] at fn
+  have fnR : f (-(h+10*n)) = 1 := by omega
+  by_cases even : (n-m) % 2 = 0
+  · exact even
+  exfalso
+  dsimp [f] at fnR
+  rw [show -(h+10*n)+h+10*m = 2+(-5*((n-m)/2)-3)*4 by omega,
+    quarterWeight_period] at fnR
+  exact (by decide : quarterWeight 2 ≠ 1) fnR
+
+/-- If two distinct integral full-twist insertions into a five-strand knot
+both have unit Jones polynomial, their counts differ by exactly two. -/
+theorem unitJones_fullTwistInsertion_spacing (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩)
+    (m n : Int) (ordered : m < n)
+    (first : jonesCoefficient ⟨4,fullTwistInsertion w m⟩ = oneCoefficient)
+    (second : jonesCoefficient ⟨4,fullTwistInsertion w n⟩ = oneCoefficient) : n = m+2 := by
+  have fm := unitJones_fullTwistTraceShift w knot m first
+  have fn := unitJones_fullTwistTraceShift w knot n second
+  have bound := fullTwist_spacing_le_two _ _ _ _ _ fm fn
+  have even := fullTwist_spacing_even w _ _ _ _ fm fn
+  omega
+
+private theorem forced_burauTrace (t ti b c r : Rat) (reciprocal : t*ti = 1)
+    (factor : (t^16-t^10)*(t+ti) ≠ 0)
+    (initial : (t+ti)*(t+ti)-1+(t+ti)*b+c = r)
+    (twisted : (t+ti)*(t+ti)-1+(t+ti)*t^10*b+t^16*c = ti^20*r) :
+    b = -ti^11*(1+t^4+t^8+t^12)+r*ti^29*(1-t^2+t^4)*(1+t^12+t^24) := by
+  let a := (t+ti)*(t+ti)-1
+  let s := t+ti
+  let candidate := -ti^11*(1+t^4+t^8+t^12)+r*ti^29*(1-t^2+t^4)*(1+t^12+t^24)
+  have el : (t^16-t^10)*s*b = (1-t^16)*a+(t^16-ti^20)*r := by
+    clear factor reciprocal
+    change a+s*b+c = r at initial
+    change a+s*t^10*b+t^16*c = ti^20*r at twisted
+    have ceq : c = r-a-s*b := by grind only
+    rw [ceq] at twisted
+    clear initial ceq
+    grind only
+  have value : (t^16-t^10)*s*candidate = (1-t^16)*a+(t^16-ti^20)*r := by
+    clear factor initial twisted el
+    dsimp only [s, a, candidate]
+    grind only
+  have eq : ((t^16-t^10)*s)*(b-candidate) = 0 := by
+    clear reciprocal factor initial twisted
+    have e := el.trans value.symm
+    clear el value
+    grind only
+  have diff := (Field.of_mul_eq_zero eq).resolve_left factor
+  clear reciprocal factor initial twisted el value eq
+  grind only
+
+/-- At every rational parameter where the two trace equations are independent,
+two unit-Jones full twists determine the reduced Burau trace of the first knot. -/
+theorem standardBurauTrace4_of_unitJones_twist_pair (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩)
+    (m n : Int) (ordered : m < n)
+    (first : jonesCoefficient ⟨4,fullTwistInsertion w m⟩ = oneCoefficient)
+    (second : jonesCoefficient ⟨4,fullTwistInsertion w n⟩ = oneCoefficient)
+    (t : Rat) (ht : t ≠ 0) (h6 : t^6 ≠ 1) :
+    let ti := t⁻¹
+    let r := t^(-(writhe w/2+10*m))
+    standardBurauTrace4 t ti (fullTwistInsertion w m) =
+      -ti^11*(1+t^4+t^8+t^12)+r*ti^29*(1-t^2+t^4)*(1+t^12+t^24) := by
+  have spacing := unitJones_fullTwistInsertion_spacing w knot m n ordered first second
+  subst n
+  let ti := t⁻¹
+  let r := t^(-(writhe w/2+10*m))
+  let b := standardBurauTrace4 t ti (fullTwistInsertion w m)
+  let c := oneThroughLaurentTrace t ti (fullTwistInsertion w m)
+  let s := t+ti
+  have reciprocal : t*ti = 1 := Rat.mul_inv_cancel t ht
+  have bShift : standardBurauTrace4 t ti (fullTwistInsertion w (m+2)) = t^10*b := by
+    change standardBurauTrace4 t t⁻¹ (fullTwistInsertion w (m+2)) =
+      t^10 * standardBurauTrace4 t t⁻¹ (fullTwistInsertion w m)
+    rw [standardBurauTrace4_fullTwistInsertion t ht, standardBurauTrace4_fullTwistInsertion t ht,
+      show 5*(m+2) = 10 + 5*m by omega, Rat.zpow_add ht]
+    rw [Rat.mul_assoc]
+    rfl
+  have cShift : oneThroughLaurentTrace t ti (fullTwistInsertion w (m+2)) = t^16*c := by
+    change oneThroughLaurentTrace t t⁻¹ (fullTwistInsertion w (m+2)) =
+      t^16 * oneThroughLaurentTrace t t⁻¹ (fullTwistInsertion w m)
+    rw [oneThroughLaurentTrace_fullTwistInsertion t ht, oneThroughLaurentTrace_fullTwistInsertion t ht,
+      show 8*(m+2) = 16 + 8*m by omega, Rat.zpow_add ht]
+    rw [Rat.mul_assoc]
+    rfl
+  have base := unitJones_traceConstraintAtBurau t ht _ (fullTwistInsertion_isKnot w m knot) first
+  have next := unitJones_traceConstraintAtBurau t ht _ (fullTwistInsertion_isKnot w (m+2) knot) second
+  change s*s-1+s*b+c = _ at base
+  change s*s-1+s*standardBurauTrace4 t ti (fullTwistInsertion w (m+2))+
+    oneThroughLaurentTrace t ti (fullTwistInsertion w (m+2)) = _ at next
+  rw [writhe_fullTwistInsertion, show (writhe w+20*m)/2 = writhe w/2+10*m by omega] at base
+  rw [bShift, cShift, writhe_fullTwistInsertion,
+    show -((writhe w+20*(m+2))/2) = -20 + -(writhe w/2+10*m) by omega, Rat.zpow_add ht] at next
+  have tiPower : t^(-20 : Int) = ti^20 := by
+    rw [show (-20 : Int) = -(20 : Int) by rfl, Rat.zpow_neg]
+    change (t^20)⁻¹ = ti^20
+    exact Field.inv_pow t 20
+  rw [tiPower, ← Rat.mul_assoc s] at next
+  have prod : t^10 * ti^10 = 1 := by rw [← CommSemiring.mul_pow, reciprocal, Semiring.one_pow]
+  have t10 : t^10 ≠ 0 := by
+    intro zero
+    simp [zero, Rat.zero_mul] at prod
+  have polynomialFactor : t^16-t^10 = (t^6-1)*t^10 := by
+    rw [show (16 : Nat) = 6+10 by decide, Semiring.pow_add]
+    grind only
+  have quadratic : 0 ≤ t*t := by
+    by_cases nonnegative : 0 ≤ t
+    · exact Rat.mul_nonneg nonnegative nonnegative
+    · have hneg : 0 ≤ -t := by grind
+      have sq := Rat.mul_nonneg hneg hneg
+      grind
+  have sNonzero : s ≠ 0 := by
+    intro zero
+    have times := congrArg (fun a : Rat => t*a) zero
+    dsimp only [s] at times
+    have eq : t*t = -1 := by grind only
+    grind
+  have factor : (t^16-t^10)*s ≠ 0 := by
+    rw [polynomialFactor]
+    intro zero
+    have p := (Field.of_mul_eq_zero zero).resolve_right sNonzero
+    have q := (Field.of_mul_eq_zero p).resolve_right t10
+    exact h6 (by grind only)
+  exact forced_burauTrace t ti b c r reciprocal factor base next
+
+/-- Two distinct unit-Jones full-twist insertions force a nontrivial unit-Jones knot. -/
+theorem not_isUnknot_of_unitJones_twist_pair (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩)
+    (m n : Int) (ordered : m < n)
+    (first : jonesCoefficient ⟨4,fullTwistInsertion w m⟩ = oneCoefficient)
+    (second : jonesCoefficient ⟨4,fullTwistInsertion w n⟩ = oneCoefficient) :
+    ¬ IsUnknot ⟨4,fullTwistInsertion w m⟩ ∨ ¬ IsUnknot ⟨4,fullTwistInsertion w n⟩ := by
+  by_cases unknot : IsUnknot ⟨4,fullTwistInsertion w m⟩
+  · apply Or.inr
+    intro nextUnknot
+    have low := (Khovanov.Reduction.writhe_bounds_of_isUnknot unknot).1
+    have high := (Khovanov.Reduction.writhe_bounds_of_isUnknot nextUnknot).2
+    change -4 ≤ writhe (fullTwistInsertion w m) at low
+    change writhe (fullTwistInsertion w n) ≤ 4 at high
+    rw [writhe_fullTwistInsertion] at low high
+    have spacing := unitJones_fullTwistInsertion_spacing w knot m n ordered first second
+    omega
+  · exact Or.inl unknot
 
 end Jones.TL₅
