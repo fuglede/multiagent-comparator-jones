@@ -1,12 +1,12 @@
 ---
 id: kh-cancellation-diagnostics
 title: Measure cancellation in reduced Khovanov homology
-status: open
+status: claimed
 area: python
 avenue: khovanov
 priority: 2
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-khovanov
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Supply input diagrams or braid words, coefficient ring, tool versions, bigraded 
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:11 UTC agent-khovanov: claimed
