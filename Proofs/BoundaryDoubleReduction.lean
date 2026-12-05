@@ -253,6 +253,68 @@ theorem collapse_or_opposite_signs (b : Braid) (knot : IsKnot b) (i j : Fin b.ga
     · rfl
     · exact False.elim (noJV c (List.mem_append_left _ inVR) (congrArg Fin.val atJ))
 
+private theorem collapse_or_homogeneous_at_singleton_arc (b : Braid) (i j : Fin b.gaps)
+    (s t : Sign) (u v : BraidWord b.gaps)
+    (perm : b.word.Perm (⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v))
+    (rotate : MarkovEquivalent b ⟨b.gaps,⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v⟩)
+    (noI : ∀ c ∈ u ++ v, c.index.val ≠ i.val)
+    (adjacent : Adjacent i j) (onlyNeighbor : ∀ k : Fin b.gaps, Adjacent i k → k = j)
+    (once : (u.map Crossing.index).count j = 1) :
+    (∃ small : Braid, small.gaps+1 = b.gaps ∧ small.word.length+1 = b.word.length ∧
+      MarkovEquivalent b small) ∨ ∃ a : Sign, ∀ c ∈ b.word, c.index = i → c.sign = a := by
+  obtain ⟨front,⟨k,p⟩,back,full,index,noJ⟩ := GeneratorCut.split_of_count_one u j once
+  change k = j at index
+  subst k
+  subst u
+  by_cases compatible : s = p ∨ t = p
+  · obtain ⟨small,gaps,size,move⟩ := collapse_of_unique_neighbor i j s p t front back v
+      adjacent onlyNeighbor noI noJ compatible
+    exact .inl ⟨small,gaps,size.trans perm.length_eq.symm,rotate.trans move⟩
+  have same : t = s := by cases s <;> cases t <;> cases p <;> simp_all
+  refine .inr ⟨s,?_⟩
+  intro c member atI
+  have mem := perm.mem_iff.mp member
+  rcases List.mem_cons.mp mem with rfl | tail
+  · rfl
+  rcases List.mem_append.mp tail with inside | rest
+  · exact False.elim (noI c (List.mem_append_left _ inside) (congrArg Fin.val atI))
+  rcases List.mem_cons.mp rest with rfl | after
+  · exact same
+  · exact False.elim (noI c (List.mem_append_right _ after) (congrArg Fin.val atI))
+
+/-- If a doubled boundary generator has at most three crossings at
+its neighbor, either the braid narrows preserving excess or the
+boundary generator has constant sign. -/
+theorem collapse_or_homogeneous_of_neighbor_le_three (b : Braid) (knot : IsKnot b)
+    (i j : Fin b.gaps) (adjacent : Adjacent i j)
+    (onlyNeighbor : ∀ k : Fin b.gaps, Adjacent i k → k = j)
+    (double : (b.word.map Crossing.index).count i = 2)
+    (few : (b.word.map Crossing.index).count j ≤ 3) :
+    (∃ small : Braid, small.gaps+1 = b.gaps ∧ small.word.length+1 = b.word.length ∧
+      MarkovEquivalent b small) ∨ ∃ s : Sign, ∀ c ∈ b.word, c.index = i → c.sign = s := by
+  obtain ⟨s,t,u,v,perm,rotate,noI⟩ := rotate_double b.word i double
+  have knot' := SingletonCut.isKnot_of_markov rotate knot
+  obtain ⟨uMem,vMem⟩ := neighbor_in_each_arc i j s t u v onlyNeighbor noI knot'
+  have uPos := List.count_pos_iff.mpr uMem
+  have vPos := List.count_pos_iff.mpr vMem
+  have distinct : i ≠ j := by
+    intro same
+    subst j
+    rcases adjacent with h | h <;> omega
+  have total : ((⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v).map Crossing.index).count j ≤ 3 :=
+    (perm.map Crossing.index).count_eq j ▸ few
+  simp only [List.map_append,List.map_cons,List.count_cons,List.count_append,
+    beq_eq_false_iff_ne.mpr distinct,Bool.false_eq_true,ite_false,Nat.add_zero] at total
+  by_cases first : (u.map Crossing.index).count j = 1
+  · exact collapse_or_homogeneous_at_singleton_arc b i j s t u v perm rotate noI adjacent onlyNeighbor first
+  have second : (v.map Crossing.index).count j = 1 := by omega
+  have swapped := MarkovEquivalent.step (.cycle (⟨i,s⟩ :: u) (⟨i,t⟩ :: v))
+  have reorder := List.perm_append_comm (l₁ := ⟨i,s⟩ :: u) (l₂ := ⟨i,t⟩ :: v)
+  simp only [List.cons_append] at swapped reorder
+  exact collapse_or_homogeneous_at_singleton_arc b i j t s v u (perm.trans reorder)
+    (rotate.trans swapped) (fun c h => noI c (List.mem_append.mpr (List.mem_append.mp h).symm))
+    adjacent onlyNeighbor second
+
 /-- The homogeneous sign profiles forced by the two boundary pairs. -/
 def fiveStrandSign (left right : Sign) (i : Nat) : Sign :=
   if i = 0 then left else if i = 1 then left.flip else if i = 2 then right.flip else right

@@ -1,4 +1,5 @@
 import Proofs.SingletonCutMarkov
+import Proofs.BraidOrderSymmetry
 
 /-!
 # Lifting braid moves to a product on one shared strand
@@ -155,5 +156,71 @@ theorem overlap_empty_high (low : BraidWord left) : overlap low ([] : BraidWord 
   · simp [overlap]
   · simp only [wordData, overlap, List.map_nil, List.append_nil, List.map_map, Function.comp_def,
       liftCrossing, ResolutionColumnInterval.liftRow, Nat.add_zero]
+
+/-- A leftmost singleton of the lower factor can be removed while
+keeping the upper factor attached to the same interval. -/
+theorem overlap_trim_left_low (u v : BraidWord left) (high : BraidWord right) (s : Sign) :
+    overlap (u.map LeftDestabilization.shiftCrossing ++
+      ⟨0,s⟩ :: v.map LeftDestabilization.shiftCrossing) high ≈ₘ overlap (u ++ v) high := by
+  let U := u.map (liftCrossing 0 (by omega : 0+left ≤ left+right))
+  let V := v.map (liftCrossing 0 (by omega : 0+left ≤ left+right))
+  let R := high.map (liftCrossing left (by omega : left+right ≤ left+right))
+  let edge : Crossing (left+right+1) := ⟨0,s⟩
+  let shift := @LeftDestabilization.shiftCrossing (left+right)
+  have shape : overlap (u.map LeftDestabilization.shiftCrossing ++
+        ⟨0,s⟩ :: v.map LeftDestabilization.shiftCrossing) high =
+      ⟨left+right+1,U.map shift ++ edge :: ((V ++ R).map shift)⟩ := by
+    apply eq_of_wordData
+    · simp [overlap]; omega
+    · simp [wordData,overlap,U,V,R,shift,edge,List.map_append,List.map_map,Function.comp_def,
+        liftCrossing,ResolutionColumnInterval.liftRow,LeftDestabilization.shiftCrossing,
+        Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
+  have cycle := MarkovEquivalent.step (.cycle (U.map shift ++ [edge]) ((V ++ R).map shift))
+  have start : MarkovEquivalent ⟨left+right+1,U.map shift ++ edge :: ((V ++ R).map shift)⟩
+      ⟨left+right+1,((V ++ R ++ U).map shift) ++ [edge]⟩ := by
+    simpa only [List.append_assoc,List.cons_append,List.nil_append,List.map_append] using cycle
+  have remove := LeftDestabilization.left_stabilization (V ++ R ++ U) s
+  have finish := MarkovEquivalent.step (.cycle (V ++ R) U)
+  rw [shape]
+  exact start.trans (remove.trans (by
+    simpa only [overlap,U,V,R,List.map_append,List.append_assoc] using finish))
+
+/-- A singleton at the right boundary of the lower factor also
+destabilizes within the overlap. -/
+theorem overlap_trim_right_low (u v : BraidWord left) (high : BraidWord right) (s : Sign) :
+    overlap (u.map Crossing.widen ++ ⟨Fin.last left,s⟩ :: v.map Crossing.widen) high ≈ₘ
+      overlap (v ++ u) high := by
+  have rotate := (overlap_cycle_low (v.map Crossing.widen)
+    (u.map Crossing.widen ++ [⟨Fin.last left,s⟩]) high (by
+      intro c hc
+      obtain ⟨original,_,rfl⟩ := List.mem_map.mp hc
+      exact Nat.succ_lt_succ original.index.isLt)).symm
+  have remove := (overlap_stabilize_low (v ++ u) high s).symm
+  rw [List.map_append,List.append_assoc] at remove
+  simpa only [List.map_append,List.append_assoc,List.cons_append,List.nil_append] using rotate.trans remove
+
+/-- Reversing the row and gap orders reverses the order of the
+overlapping factors and applies the same operation to each factor. -/
+theorem reverseReflect_overlap (low : BraidWord left) (high : BraidWord right) :
+    BraidOrderSymmetry.reverseReflect (overlap low high) =
+      overlap (high.reverse.map HorizontalReflection.reflectCrossing)
+        (low.reverse.map HorizontalReflection.reflectCrossing) := by
+  apply eq_of_wordData
+  · simp [BraidOrderSymmetry.reverseReflect,overlap,Nat.add_comm]
+  · simp only [wordData,BraidOrderSymmetry.reverseReflect,overlap,List.reverse_append,
+      List.map_append,← List.map_reverse,List.map_map,Function.comp_def,
+      HorizontalReflection.reflectCrossing,liftCrossing,ResolutionColumnInterval.liftRow,
+      Fin.val_rev,Nat.add_zero]
+    congr 1
+    · apply List.map_congr_left
+      intro c _
+      have bound := c.index.isLt
+      congr 1
+      omega
+    · apply List.map_congr_left
+      intro c _
+      have bound := c.index.isLt
+      congr 1
+      omega
 
 end Jones.SingletonCut

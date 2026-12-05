@@ -60,7 +60,8 @@ theorem adjacentTrace_eq_filter_map (i j : Fin n) (edge : i.val+1 = j.val) (w : 
         simp [boundaryTag,atI,edge,valsNe,ne,ih]
       · simp [boundaryTag,upper,lower,atI,atJ,ih]
 
-private theorem adjacentTrace_count (split : Nat) (w : BraidWord n) (i : Fin n) (b : Bool)
+/-- Each symbol in the adjacent trace has the multiplicity of its generator. -/
+theorem adjacentTrace_count (split : Nat) (w : BraidWord n) (i : Fin n) (b : Bool)
     (tagValue : if b then i.val = split else i.val+1 = split) :
     (adjacentTrace split w).count b = (w.map Crossing.index).count i := by
   simp only [adjacentTrace, List.count_eq_countP, List.countP_filterMap, List.countP_map]
@@ -112,17 +113,43 @@ private theorem orderedAt_of_trace_order (split : Nat) (w : BraidWord n)
     simp at impossible
   · exact .inl upper
 
+private theorem trace_order_of_orderedAt (split : Nat) (w : BraidWord n)
+    (ordered : OrderedAt split w) :
+    (adjacentTrace split w).Pairwise fun a b => a = false ∨ b = true := by
+  apply List.pairwise_filterMap.mpr
+  apply ordered.imp
+  intro a b localOrder x hx y hy
+  cases x <;> cases y <;> try simp
+  exact localOrder.elim
+    (fun no => False.elim (no ((boundaryTag_true split a).mp hx)))
+    (fun no => False.elim (no ((boundaryTag_false split b).mp hy)))
+
+/-- A pair separates in the braid exactly when its unsigned adjacent
+trace can be cycled to put all false symbols before all true symbols. -/
+theorem separated_iff_trace_order (split : Nat) (w : BraidWord n) :
+    SeparatedAt split w ↔ ∃ cut : Nat,
+      ((adjacentTrace split w).drop cut ++ (adjacentTrace split w).take cut).Pairwise
+        (fun a b => a = false ∨ b = true) := by
+  constructor
+  · rintro ⟨front,back,rfl,ordered⟩
+    refine ⟨(adjacentTrace split front).length,?_⟩
+    simpa [adjacentTrace,List.filterMap_append,List.drop_left,List.take_left] using
+      trace_order_of_orderedAt split (back ++ front) ordered
+  · rintro ⟨cut,ordered⟩
+    let trace := adjacentTrace split w
+    have eq := (List.take_append_drop cut trace).symm
+    obtain ⟨front,back,full,hf,hb⟩ := List.filterMap_eq_append_iff.mp
+      (show adjacentTrace split w = trace.take cut ++ trace.drop cut from eq)
+    refine ⟨front,back,full,orderedAt_of_trace_order split (back ++ front) ?_⟩
+    rw [adjacentTrace,List.filterMap_append,hb,hf]
+    exact ordered
+
 private theorem separated_if_trace_rotates (split : Nat) (w : BraidWord n)
     (cut : Nat)
     (sorted : (adjacentTrace split w).drop cut ++ (adjacentTrace split w).take cut =
       [false,false,true,true]) : SeparatedAt split w := by
-  let trace := adjacentTrace split w
-  have eq := (List.take_append_drop cut trace).symm
-  obtain ⟨front,back,full,hf,hb⟩ := List.filterMap_eq_append_iff.mp
-    (show adjacentTrace split w = trace.take cut ++ trace.drop cut from eq)
-  refine ⟨front,back,full,orderedAt_of_trace_order split (back ++ front) ?_⟩
-  rw [adjacentTrace, List.filterMap_append, hb,hf]
-  rw [show trace.drop cut ++ trace.take cut = [false,false,true,true] from sorted]
+  refine (separated_iff_trace_order split w).mpr ⟨cut,?_⟩
+  rw [sorted]
   decide
 
 private theorem binary_order :
