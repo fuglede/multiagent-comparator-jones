@@ -268,6 +268,8 @@ private theorem exists_permutation_append {base word : List α}
     obtain ⟨extra, p⟩ := ih nd sub
     exact ⟨extra, List.perm_middle.trans (p.cons a)⟩
 
+/-- Split the generator counts of a knot word into one occurrence per gap
+and a list of excess indices. -/
 private theorem extra_indices (b : Braid) (knot : IsKnot b) :
     ∃ extra : List (Fin b.gaps), b.word.length = b.gaps + extra.length ∧
       ∀ k, (b.word.map Crossing.index).count k = 1 + extra.count k := by
@@ -280,6 +282,36 @@ private theorem extra_indices (b : Braid) (knot : IsKnot b) :
   have h := p.count_eq k
   rw [List.count_append, nodup.count_of_mem (List.mem_finRange k)] at h
   exact h
+
+/-- The generator counts of a knot word without singleton generators
+are two occurrences per gap plus a list of the remaining indices. -/
+theorem extra_indices_after_two (b : Braid) (knot : IsKnot b)
+    (noSingleton : ∀ i : Fin b.gaps, (b.word.map Crossing.index).count i ≠ 1) :
+    ∃ residual : List (Fin b.gaps), b.word.length = 2*b.gaps+residual.length ∧
+      ∀ i, (b.word.map Crossing.index).count i = 2 + residual.count i := by
+  obtain ⟨extra, length, counts⟩ := extra_indices b knot
+  have sub : List.finRange b.gaps ⊆ extra := by
+    intro i _
+    have neq := noSingleton i
+    rw [counts i] at neq
+    exact List.count_pos_iff.mp (by omega)
+  obtain ⟨residual, perm⟩ := exists_permutation_append (finRange_nodup b.gaps) sub
+  have size := perm.length_eq
+  simp only [List.length_append, List.length_finRange] at size
+  refine ⟨residual,by omega,?_⟩
+  intro i
+  have extraCount := perm.count_eq i
+  rw [List.count_append, (finRange_nodup _).count_of_mem (List.mem_finRange i)] at extraCount
+  have wordCount := counts i
+  omega
+
+/-- In a knot braid with no singleton generator, there are at least
+two crossings per gap. -/
+theorem length_ge_twice_gaps_of_no_singletons (b : Braid) (knot : IsKnot b)
+    (noSingleton : ∀ i : Fin b.gaps, (b.word.map Crossing.index).count i ≠ 1) :
+    2*b.gaps ≤ b.word.length := by
+  obtain ⟨_, length, _⟩ := extra_indices_after_two b knot noSingleton
+  omega
 
 /-- A knot word cannot have just one crossing above the minimum. -/
 theorem knot_length_ne_gaps_add_one (b : Braid) (knot : IsKnot b) :

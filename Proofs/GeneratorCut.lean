@@ -17,6 +17,24 @@ def lower (cut : Nat) (w : BraidWord n) : BraidWord n :=
 def upper (cut : Nat) (w : BraidWord n) : BraidWord n :=
   w.filter fun c => cut < c.index.val
 
+/-- Removing the cut generator partitions the other crossings into the
+two intervals without changing their total number. -/
+theorem length_partition (cut : Nat) (w : BraidWord n)
+    (absent : ∀ c ∈ w, c.index.val ≠ cut) :
+    (lower cut w).length + (upper cut w).length = w.length := by
+  have complement : upper cut w = w.filter (fun c => !decide (c.index.val < cut)) := by
+    apply List.filter_congr
+    intro c hc
+    change decide (cut < c.index.val) = !decide (c.index.val < cut)
+    have h := absent c hc
+    by_cases low : c.index.val < cut
+    · have high : ¬ cut < c.index.val := by omega
+      simp [low,high]
+    · have high : cut < c.index.val := by omega
+      simp [low,high]
+  rw [complement, ← List.length_append]
+  exact (List.filter_append_perm (fun c => decide (c.index.val < cut)) w).length_eq
+
 private def closureCount (w : BraidWord n) : Nat :=
   componentCount (w.map fun c => (c.index, .crossed))
 
