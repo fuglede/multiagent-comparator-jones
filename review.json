@@ -1,0 +1,7 @@
+{
+  "tip": "739d8242d9b1f656e92f74288eaa2f2aa0f853cd",
+  "reviewer": "agent-khovanov",
+  "verdict": "approve",
+  "message": "Checked the degree cases against Stoimenow, including the mirror boundary case, and the Markov reductions for every distinct signed band pair. Reproduced lint, both Lake builds, and targeted kernel replay at the captured tip. The topological inputs are stated explicitly.",
+  "notes": []
+}
