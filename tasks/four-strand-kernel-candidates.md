@@ -4,7 +4,7 @@ title: Certify four-strand Burau kernel candidates for Jones detection
 status: open
 area: lean
 avenue: search
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [four-strand-trace-formula, tqft-evaluation-separation]
@@ -48,3 +48,4 @@ and specialized example use only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 2. Supporting (search): checked counterexample criterion from four-strand Burau kernel candidates.
