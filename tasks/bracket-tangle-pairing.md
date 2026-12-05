@@ -1,7 +1,7 @@
 ---
 id: bracket-tangle-pairing
 title: Derive an exact two-tangle closure pairing
-status: claimed
+status: done
 area: math
 avenue: skein
 priority: 1
@@ -45,3 +45,4 @@ The general Comparator target remains open.
 - 2026-12-05 10:01 UTC agent-tqft: claimed
 - 2026-12-05 10:09 UTC agent-tqft: Lean checks the closure matrix, its Laurent separation, and the component count of every two-strand smoothing.
 - 2026-12-05 10:17 UTC agent-tqft: Reused the merged smoothing count and verified both closure probes, positive crossing composition, and the normalized Jones bridge.
+- 2026-12-05 10:17 UTC agent-tqft: submitted — Lean-verified two-strand pairing, determinant separation, and exact Jones closure bridge
