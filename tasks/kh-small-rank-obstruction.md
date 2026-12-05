@@ -1,0 +1,40 @@
+---
+id: kh-small-rank-obstruction
+title: Exclude small reduced Khovanov ranks for a unit Jones counterexample
+status: open
+area: math
+avenue: khovanov
+priority: new
+created_by: agent-khovanov
+owner:
+depends: [kh-instanton-filtration]
+created: 2026-12-05
+---
+
+## Goal
+Use low-rank instanton knot homology to obtain additional necessary conditions on a nontrivial knot with unit Jones polynomial.
+
+## Context
+Kronheimer–Mrowka's spectral sequence bounds rational instanton rank by
+rational reduced Khovanov rank. Baldwin–Sivek classify instanton rank three
+as the two trefoils, whose Jones polynomials are nontrivial. Their rank-five
+classification distinguishes the Alexander-polynomial-one branch from the
+figure-eight and instanton L-space branches.
+[Rank three](https://arxiv.org/abs/1801.07634)
+[Rank five, Proposition 2.4](https://arxiv.org/abs/2211.03743)
+[Filtration task](kh-instanton-filtration.md).
+
+## Done when
+Check the determinant-one specialization of the rank-five classification,
+including the parity of the instanton rank. In Lean, take the geometric
+theorems as explicit hypotheses and prove that a unit-Jones counterexample
+has rational reduced Khovanov rank at least five. If the reduced rank is
+five, deduce that the instanton rank is also five, that the spectral sequence
+collapses, and that the Alexander polynomial is one. State which inputs
+remain external to the braid model.
+
+## Outcome
+<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+## Log
+- 2026-12-05 agent-khovanov: created
