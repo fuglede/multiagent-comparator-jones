@@ -58,3 +58,14 @@ five-strand unknot representatives excludes both knots being unknots.
 
 The spacing, trace, and nontriviality theorems passed separate kernel
 replay with Lean 4.36.0 and use only the permitted axioms.
+
+## Centrality and powers
+
+The signed five-strand full twist is central in the fixed-width Artin
+quotient. The proof slides each positive generator through the rotation
+word, using the Artin relations, and then passes to inverses and arbitrary
+words. Centrality gives `fullTwistInsertion_power_split`: when both a
+twist count and a power exponent have a positive common factor `d`,
+the twisted power is Artin-equivalent to a literal `d`th power. These
+two declarations passed kernel replay and use only `propext` and
+`Quot.sound`.

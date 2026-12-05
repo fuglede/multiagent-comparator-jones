@@ -509,4 +509,182 @@ theorem not_isUnknot_of_unitJones_twist_pair (w : BraidWord 4) (knot : IsKnot �
     omega
   · exact Or.inl unknot
 
+open ArtinWord (ofWord)
+
+private def crossing (i : Fin 4) : Crossing 4 := ⟨i,.positive⟩
+private def rotation : BraidWord 4 := [crossing 0, crossing 1, crossing 2, crossing 3]
+
+private theorem rotation_zero : ArtinEq (rotation ++ [crossing 0]) ([crossing 1] ++ rotation) := by
+  have move1 : ArtinEq [crossing 0, crossing 3] [crossing 3, crossing 0] := .ofStep (.commute 0 3 (by decide))
+  have move2 : ArtinEq [crossing 0, crossing 2] [crossing 2, crossing 0] := .ofStep (.commute 0 2 (by decide))
+  have move3 : ArtinEq [crossing 0, crossing 1, crossing 0] [crossing 1, crossing 0, crossing 1] :=
+    .ofStep (.braid 0 1 (by decide))
+  exact (move1.symm.context [crossing 0, crossing 1, crossing 2] []).trans
+    ((move2.symm.context [crossing 0, crossing 1] [crossing 3]).trans (move3.context [] [crossing 2, crossing 3]))
+
+private theorem rotation_one : ArtinEq (rotation ++ [crossing 1]) ([crossing 2] ++ rotation) := by
+  have move1 : ArtinEq [crossing 1, crossing 3] [crossing 3, crossing 1] := .ofStep (.commute 1 3 (by decide))
+  have move2 : ArtinEq [crossing 1, crossing 2, crossing 1] [crossing 2, crossing 1, crossing 2] :=
+    .ofStep (.braid 1 2 (by decide))
+  have move3 : ArtinEq [crossing 0, crossing 2] [crossing 2, crossing 0] := .ofStep (.commute 0 2 (by decide))
+  exact (move1.symm.context [crossing 0, crossing 1, crossing 2] []).trans
+    ((move2.context [crossing 0] [crossing 3]).trans (move3.context [] [crossing 1, crossing 2, crossing 3]))
+
+private theorem rotation_two : ArtinEq (rotation ++ [crossing 2]) ([crossing 3] ++ rotation) := by
+  have move1 : ArtinEq [crossing 2, crossing 3, crossing 2] [crossing 3, crossing 2, crossing 3] :=
+    .ofStep (.braid 2 3 (by decide))
+  have move2 : ArtinEq [crossing 1, crossing 3] [crossing 3, crossing 1] := .ofStep (.commute 1 3 (by decide))
+  have move3 : ArtinEq [crossing 0, crossing 3] [crossing 3, crossing 0] := .ofStep (.commute 0 3 (by decide))
+  exact (move1.context [crossing 0, crossing 1] []).trans
+    ((move2.context [crossing 0] [crossing 2, crossing 3]).trans (move3.context [] [crossing 1, crossing 2, crossing 3]))
+
+private theorem rotation_three : ArtinEq (rotation ++ rotation ++ [crossing 3]) ([crossing 0] ++ rotation ++ rotation) := by
+  exact ((rotation_zero.context [crossing 0] [crossing 1, crossing 2, crossing 3]).trans
+    ((rotation_one.context [crossing 0, crossing 1] [crossing 2, crossing 3]).trans
+      (rotation_two.context [crossing 0, crossing 1, crossing 2] [crossing 3]))).symm
+
+private abbrev D : ArtinWord 4 := ofWord rotation
+private abbrev g (i : Fin 4) : ArtinWord 4 := ofWord [crossing i]
+private abbrev T : ArtinWord 4 := ofWord (fiveStrandFullTwist .positive)
+
+private theorem rotate_zero : D*g 0 = g 1*D := ArtinWord.ofWord_eq_iff.mpr rotation_zero
+private theorem rotate_one : D*g 1 = g 2*D := ArtinWord.ofWord_eq_iff.mpr rotation_one
+private theorem rotate_two : D*g 2 = g 3*D := ArtinWord.ofWord_eq_iff.mpr rotation_two
+private theorem rotate_three : (D*D)*g 3 = (g 0*D)*D := ArtinWord.ofWord_eq_iff.mpr rotation_three
+
+private theorem fullTwist_rotation_form : T = D*(D*(D*(D*D))) := rfl
+
+private theorem fullTwist_central_zero : T*g 0 = g 0*T := by
+  rw [fullTwist_rotation_form]
+  calc
+    _ = D*(D*(D*(D*(D*g 0)))) := by simp only [ArtinWord.mul_assoc]
+    _ = D*(D*(D*((D*g 1)*D))) := by rw [rotate_zero, ArtinWord.mul_assoc]
+    _ = D*(D*(((D*g 2)*D)*D)) := by rw [rotate_one]; simp only [ArtinWord.mul_assoc]
+    _ = (((D*D)*g 3)*D)*D*D := by rw [rotate_two]; simp only [ArtinWord.mul_assoc]
+    _ = _ := by rw [rotate_three]; simp only [ArtinWord.mul_assoc]
+
+private theorem artin_mul_right_cancel {a b d : ArtinWord 4} (eq : a*d = b*d) : a = b := by
+  have h := congrArg (· * d⁻¹) eq
+  simpa only [ArtinWord.mul_assoc, ArtinWord.mul_inv, ArtinWord.mul_one] using h
+
+private theorem central_next {a b : ArtinWord 4} (slide : D*a = b*D) (central : T*a = a*T) :
+    T*b = b*T := by
+  apply artin_mul_right_cancel (d := D)
+  have commute : T*D = D*T := by rw [fullTwist_rotation_form]; simp only [ArtinWord.mul_assoc]
+  calc
+    _ = T*(D*a) := by rw [ArtinWord.mul_assoc, ← slide]
+    _ = D*(a*T) := by rw [← ArtinWord.mul_assoc, commute, ArtinWord.mul_assoc, central]
+    _ = _ := by
+      rw [← ArtinWord.mul_assoc, slide, ArtinWord.mul_assoc, ← commute, ← ArtinWord.mul_assoc]
+
+private theorem fullTwist_positive_commutes (i : Fin 4) : T*g i = g i*T := by
+  have one := central_next rotate_zero fullTwist_central_zero
+  have two := central_next rotate_one one
+  have three := central_next rotate_two two
+  rcases fin_four i with rfl | rfl | rfl | rfl
+  · exact fullTwist_central_zero
+  · exact one
+  · exact two
+  · exact three
+
+private theorem artin_commute_inverse {a b : ArtinWord 4} (h : a*b = b*a) : a*b⁻¹ = b⁻¹*a := by
+  apply artin_mul_right_cancel (d := b)
+  rw [ArtinWord.mul_assoc, ArtinWord.inv_mul, ArtinWord.mul_one,
+    ArtinWord.mul_assoc, h, ← ArtinWord.mul_assoc, ArtinWord.inv_mul, ArtinWord.one_mul]
+
+private theorem fullTwist_commutes_generator (i : Fin 4) (s : Sign) :
+    T*ArtinWord.generator i s = ArtinWord.generator i s*T := by
+  cases s with
+  | positive => exact fullTwist_positive_commutes i
+  | negative => exact artin_commute_inverse (fullTwist_positive_commutes i)
+
+private theorem positive_fullTwist_commutes_word (w : BraidWord 4) :
+    T*ofWord w = ofWord w*T := by
+  induction w with
+  | nil => simp
+  | cons c w ih =>
+    rw [ArtinWord.ofWord_cons, ← ArtinWord.mul_assoc, fullTwist_commutes_generator,
+      ArtinWord.mul_assoc, ih, ← ArtinWord.mul_assoc]
+
+/-- The signed full twist commutes with every fixed-width Artin word. -/
+theorem fiveStrandFullTwist_central (s : Sign) (w : BraidWord 4) :
+    ArtinEq (fiveStrandFullTwist s ++ w) (w ++ fiveStrandFullTwist s) := by
+  apply ArtinWord.ofWord_eq_iff.mp
+  rw [ArtinWord.ofWord_append, ArtinWord.ofWord_append]
+  cases s with
+  | positive => exact positive_fullTwist_commutes_word w
+  | negative => exact (artin_commute_inverse (positive_fullTwist_commutes_word w).symm).symm
+
+private theorem twistPower_eq_replicate (s : Sign) (n : Nat) :
+    twistPower s n = (List.replicate n (fiveStrandFullTwist s)).flatten := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [twistPower, List.replicate_succ, List.flatten_cons, ih]
+
+private theorem flatten_replicate_add {n} (w : BraidWord n) (p q : Nat) :
+    (List.replicate (p+q) w).flatten = (List.replicate p w).flatten ++ (List.replicate q w).flatten := by
+  induction p with
+  | zero => simp
+  | succ p ih => simp only [Nat.succ_add, List.replicate_succ, List.flatten_cons, ih, List.append_assoc]
+
+private theorem flatten_replicate_mul {n} (w : BraidWord n) (p q : Nat) :
+    (List.replicate (p*q) w).flatten = (List.replicate p (List.replicate q w).flatten).flatten := by
+  induction p with
+  | zero => simp
+  | succ p ih =>
+    rw [Nat.succ_mul, Nat.add_comm (p*q), flatten_replicate_add, ih, List.replicate_succ, List.flatten_cons]
+
+private theorem twistPower_commutes_word (s : Sign) (d : Nat) (w : BraidWord 4) :
+    ofWord (twistPower s d)*ofWord w = ofWord w*ofWord (twistPower s d) := by
+  have central : ofWord (fiveStrandFullTwist s)*ofWord w = ofWord w*ofWord (fiveStrandFullTwist s) :=
+    ArtinWord.ofWord_eq_iff.mpr (fiveStrandFullTwist_central s w)
+  induction d with
+  | zero => simp [twistPower]
+  | succ d ih =>
+    simp only [twistPower, ArtinWord.ofWord_append]
+    rw [ArtinWord.mul_assoc, ih, ← ArtinWord.mul_assoc, central, ArtinWord.mul_assoc]
+
+private theorem ofWord_power_append (u v : BraidWord 4) (d : Nat)
+    (commute : ofWord v*ofWord u = ofWord u*ofWord v) :
+    ofWord (List.replicate d (u++v)).flatten =
+      ofWord (List.replicate d u).flatten * ofWord (List.replicate d v).flatten := by
+  have move (d : Nat) : ofWord v * ofWord (List.replicate d u).flatten =
+      ofWord (List.replicate d u).flatten * ofWord v := by
+    induction d with
+    | zero => simp
+    | succ d ih =>
+      simp only [List.replicate_succ, List.flatten_cons, ArtinWord.ofWord_append]
+      rw [← ArtinWord.mul_assoc, commute, ArtinWord.mul_assoc, ih, ← ArtinWord.mul_assoc]
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    simp only [List.replicate_succ, List.flatten_cons, ArtinWord.ofWord_append, ih]
+    rw [ArtinWord.mul_assoc, ← ArtinWord.mul_assoc (ofWord v), move]
+    simp only [ArtinWord.mul_assoc]
+
+/-- A common positive factor of the twist count and power exponent exhibits
+an integral full twist of a five-strand power as a power in the Artin quotient. -/
+theorem fullTwistInsertion_power_split (w : BraidWord 4) (d k : Nat) (m : Int) (positive : 0 < d) :
+    ArtinEq (fullTwistInsertion (List.replicate (d*k) w).flatten ((d : Int)*m))
+      (List.replicate d (fullTwistInsertion (List.replicate k w).flatten m)).flatten := by
+  have sign : twistSign ((d : Int)*m) = twistSign m := by
+    unfold twistSign
+    have dp : 0 < (d : Int) := by omega
+    by_cases hn : m < 0
+    · simp [hn, Int.mul_neg_of_pos_of_neg dp hn]
+    · have hp : 0 ≤ (d : Int)*m := Int.mul_nonneg (by omega) (by omega)
+      simp [hn, show ¬ (d : Int)*m < 0 by omega]
+  let u := twistPower (twistSign m) m.natAbs
+  let v := (List.replicate k w).flatten
+  have size : ((d : Int)*m).natAbs = d*m.natAbs := by rw [Int.natAbs_mul, Int.natAbs_natCast]
+  have twistPrefix : twistPower (twistSign ((d : Int)*m)) ((d : Int)*m).natAbs = (List.replicate d u).flatten := by
+    rw [sign, size, twistPower_eq_replicate, flatten_replicate_mul]
+    rw [show u = (List.replicate m.natAbs (fiveStrandFullTwist (twistSign m))).flatten from
+      twistPower_eq_replicate _ _]
+  apply ArtinWord.ofWord_eq_iff.mp
+  rw [fullTwistInsertion, twistPrefix, flatten_replicate_mul, ArtinWord.ofWord_append]
+  change ofWord (List.replicate d u).flatten * ofWord (List.replicate d v).flatten =
+    ofWord (List.replicate d (u++v)).flatten
+  exact (ofWord_power_append u v d (twistPower_commutes_word _ _ _).symm).symm
+
 end Jones.TL₅
