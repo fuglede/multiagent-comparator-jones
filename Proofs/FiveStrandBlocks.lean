@@ -320,9 +320,9 @@ theorem weightedTrace_nil (d : K) (weight : Sign → K) (m : State) :
   simp only [closureDefect, IntPoly.eval_add, IntPoly.eval_smul, IntPoly.eval_mul,
     IntPoly.eval_monomial, IntPoly.eval_sumMonomials] at zero
   simp only [weightedTrace, trace_nil]
-  have u5 : IntPoly.eval d U₅poly = U₅ d := by simp [IntPoly.eval, U₅poly, U₅, Ring.intCast_ofNat]; grind
-  have u3 : IntPoly.eval d U₃poly = U₃ d := by simp [IntPoly.eval, U₃poly, U₃, Ring.intCast_ofNat]; grind
-  have u1 : IntPoly.eval d U₁poly = U₁ d := by simp [IntPoly.eval, U₁poly, U₁, Ring.intCast_ofNat]; grind
+  have u5 : IntPoly.eval d U₅poly = U₅ d := by simp [IntPoly.eval, U₅poly, U₅]; grind
+  have u3 : IntPoly.eval d U₃poly = U₃ d := by simp [IntPoly.eval, U₃poly, U₃]; grind
+  have u1 : IntPoly.eval d U₁poly = U₁ d := by simp [IntPoly.eval, U₁poly, U₁]; grind
   rw [u5, u3, u1] at zero
   grind
 
