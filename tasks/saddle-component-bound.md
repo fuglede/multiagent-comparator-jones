@@ -1,7 +1,7 @@
 ---
 id: saddle-component-bound
 title: Prove the saddle bound for the braid resolution graph
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: new
@@ -40,3 +40,4 @@ hypothesis discharged. Replay the new module in the Lean kernel.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): dropped. Already done on main: hasSaddleBound for every braid, Proofs/KhovanovAdequacy.lean:237 (landed via resolution-saddle-permutation).
