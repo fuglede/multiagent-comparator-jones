@@ -343,6 +343,16 @@ def cycleRepresentatives (indices : List (Fin n)) : List Nat :=
 def cycleCount (indices : List (Fin n)) : Nat :=
   (cycleRepresentatives indices).length
 
+@[simp] theorem cycleCount_cancel (i : Fin n) (indices : List (Fin n)) :
+    cycleCount (i :: i :: indices) = cycleCount indices := by
+  have edges : cycleEdges (i :: i :: indices) = cycleEdges indices := by
+    unfold cycleEdges
+    apply List.map_congr_left
+    intro x _
+    change ((0,x),(0, follow indices (swap i.val (swap i.val x)))) = ((0,x),(0,follow indices x))
+    rw [swap_involutive]
+  simp only [cycleCount, cycleRepresentatives, sharesCycle, cycleComponents, edges]
+
 private theorem mem_cycleRepresentatives (indices : List (Fin n)) (x : Nat) :
     x ∈ cycleRepresentatives indices ↔ x < n + 1 ∧ IsCycleMinimum indices x := by
   simp only [cycleRepresentatives, List.mem_filter, List.mem_range, List.all_eq_true,

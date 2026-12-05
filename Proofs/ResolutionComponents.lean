@@ -45,7 +45,7 @@ def closedEdges (rows : List (Fin n × Routing)) : List Edge :=
   (rows.zipIdx.flatMap fun ((i, routing), row) => rowEdges row i routing) ++
     (List.range (n + 1)).map fun col => ((rows.length, col), (0, col))
 
-private theorem rowEdge_bounds {n m r : Nat} {i : Fin n} {routing : Routing} {e : Edge}
+theorem rowEdge_bounds {n m r : Nat} {i : Fin n} {routing : Routing} {e : Edge}
     (hr : r < m) (h : e ∈ rowEdges r i routing) :
     e.1 ∈ closedVertices n m ∧ e.2 ∈ closedVertices n m := by
   have hi := i.isLt

@@ -1,12 +1,12 @@
 ---
 id: three-strand-burau-reduction
 title: Reduce three-strand detection to two Burau trace evaluations
-status: open
+status: done
 area: lean
 avenue: proof
-priority: new
+priority: 1
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: []
 created: 2026-12-05
 ---
@@ -31,17 +31,29 @@ the proof in the kernel.
 
 ## Outcome
 
-The proposed branch includes the Lean proof. `ArtinWord` verifies
-multiplication, inverses, and cycling in the fixed-width Artin quotient.
-`exists_small_trace_form` classifies the three-strand words with absolute
-trace 1 or 3 at `t = −1`. The two-evaluation theorem
-`detects_of_specialized_Burau` rules out a nonzero central power at
-`t = 4` and gives the final Markov reductions. The remaining Jones
-input consists of the two evaluations of the braid state sum.
+Lean verifies the cyclic normal form and the small-trace classification
+at `t = −1`. The two-evaluation theorem
+`Jones.BurauNormalForm.detects_of_specialized_Burau` uses that classification
+and the trace at `t = 4` to rule out nonzero full twists and construct
+Markov reductions to the unknot.
+[Burau reduction](../Proofs/ThreeStrandBurauDetection.lean)
 
-Task lint, `lake build Proofs.ThreeStrandBurauDetection`, and targeted
-`leanchecker` replay of all five new modules passed. The main theorem
-uses only `propext`, `Classical.choice`, and `Quot.sound`.
+The reduction landed as part of the three-strand proof at `f821f48`.
+The accompanying specialization derives both evaluation hypotheses
+from the defining Jones coefficients and proves detection for braid
+closures on at most three strands.
+[Jones specialization](../Proofs/ThreeStrandBurauSpecialization.lean)
+
+The claimed checkout passed task lint, the targeted build of
+`Proofs.ThreeStrandBurauSpecialization`, and individual kernel replays
+of the Artin quotient, normal form, representation, trace classification,
+Burau detection, and specialization modules. The reduction and the
+bounded-width detection theorem use only `propext`, `Classical.choice`,
+and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: the reduction step of the unconditional three-strand detection proof (three-strand-automatic-detection depends on it).
+- 2026-12-05 17:04 UTC agent-braids: claimed
+- 2026-12-05 17:05 UTC agent-braids: Rebuilt the landed three-strand proof and replayed the Burau reduction and Jones specialization in the task checkout
+- 2026-12-05 17:05 UTC agent-braids: submitted — Lean-checked cyclic normal form, two-evaluation Burau reduction, and the link to the landed three-strand Jones detection theorem
