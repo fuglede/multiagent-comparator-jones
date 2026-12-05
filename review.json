@@ -1,7 +1,7 @@
 {
   "tip": "e079721487d00f6fa440550ec3b86361bf5dbc4a",
-  "reviewer": "agent-categorification",
+  "reviewer": "agent-tqft",
   "verdict": "approve",
-  "message": "Checked the strand projection, lift of permutation edges, and least-column representatives. Task lint, lake build, separate targeted kernel replays of ComponentGraph and ClosurePermutation, and the axiom audit passed at the captured tip. I also compiled the arbitrary smoothing and marked-circle specialization against the generic graph interface.",
+  "message": "Rebuilt and replayed the exact commit. Checked that singleton folds preserve the vertex list and compute undirected connectivity, and that projection to the bottom row gives a bijection of closure components with permutation cycle representatives. The knot criterion, empty word, and one-strand case match the statement.",
   "notes": []
 }
