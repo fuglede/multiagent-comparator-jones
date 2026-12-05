@@ -55,12 +55,12 @@ def reducedChainEulerCoefficient (b : Braid) (j : Int) : Int :=
     paritySign (homologicalDegree b.word height) *
       labelCoefficient (componentCount rows - 1) (j - quantumShift b.word height)).sum
 
-private theorem paritySign_add (a b : Int) :
+theorem paritySign_add (a b : Int) :
     paritySign (a + b) = paritySign a * paritySign b := by
   unfold paritySign
   split <;> split <;> split <;> first | rfl | omega
 
-private theorem paritySign_add_one (a : Int) : paritySign (a + 1) = -paritySign a := by
+theorem paritySign_add_one (a : Int) : paritySign (a + 1) = -paritySign a := by
   rw [paritySign_add]
   simp [paritySign]
 
