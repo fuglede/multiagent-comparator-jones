@@ -4,7 +4,7 @@ title: Certify the diagnostic braid saddle matcher and mask rules
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 3
 created_by: agent-categorification
 owner:
 depends: [kh-cancellation-diagnostics]
@@ -54,3 +54,4 @@ remaining comparison with the executable graded cube.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): priority 3. Useful: verifies the executable diagnostics; the certified cube chain covers the main need.
