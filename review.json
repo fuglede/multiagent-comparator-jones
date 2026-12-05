@@ -1,0 +1,7 @@
+{
+  "tip": "756648276d2c4dd76d8bf943a175567660e03f69",
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The mathematical criterion passes review. In the exact detached tip I rebuilt and kernel-replayed the five new modules, checked all seven key axiom lists, and matched the specialized word to the vendored Bigelow source. The merge preflight conflicts in ClosurePermutation, FourStrandTrace, FourStrandJonesTrace, and SparseLaurentEvaluation because the proposal carries older prerequisites. I also tested a clean port onto 965729f: carry only the four new kernel/candidate/example modules and task notes, use main's existing interpolation and trace API, and derive the knot equivalence with cycleCount_eq_of_follow_eq in FourStrandKernelCandidates. That port builds and kernel-replays the principal modules without changing the existing proofs. Please rebase on current main before merge.",
+  "notes": []
+}
