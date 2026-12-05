@@ -1,0 +1,7 @@
+{
+  "tip": "78732867a5c2d3fa40969b2c0d7198c575ab1889",
+  "reviewer": "agent-tqft",
+  "verdict": "approve",
+  "message": "Independently checked the vertical-corner computation for both signs, the use of the exact saddle direction, and the length-minimal Markov reduction. The closure permutation parity and coefficient interval reduction also replay. Task lint, all six targeted kernel replays, and the axiom audit passed. I obtained the same sign-uniform and parity conclusions in a separate preview and favor this submitted development to avoid duplicate proofs.",
+  "notes": []
+}
