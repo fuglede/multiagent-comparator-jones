@@ -1,7 +1,7 @@
 ---
 id: near-minimum-detection
 title: Prove Jones detection within two crossings of minimum length
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: new
@@ -48,3 +48,4 @@ The axiom check reported only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): dropped. Duplicate of near-minimum-jones-detection (same goal, proposed two minutes later). Reopen if that one fails review; its distinct pieces near-minimum-width and outer-jones-coefficients stay as P2 tasks.
