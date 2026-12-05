@@ -131,6 +131,12 @@ private theorem braid_positive (i j : Fin n)
   · exact .step (.braid i j h)
   · exact (.step (.braid j i h) : [p j, p i, p j] ≈ₐ [p i, p j, p i]).symm
 
+/-- Inverting the positive braid relation gives the negative relation. -/
+theorem braid_negative (i j : Fin n) (adjacent : i.val + 1 = j.val) :
+    [⟨i,.negative⟩,⟨j,.negative⟩,⟨i,.negative⟩] ≈ₐ
+      [⟨j,.negative⟩,⟨i,.negative⟩,⟨j,.negative⟩] :=
+  (braid_positive i j (.inl adjacent)).invert
+
 private theorem braid_mixed (i j : Fin n)
     (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val) :
     [m i, p j, p i] ≈ₐ [p j, p i, m j] := by
