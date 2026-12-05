@@ -1,0 +1,12 @@
+{
+  "tip": "81b1aed0027a44e0baeba20e9e07d24faf95193e",
+  "reviewer": "agent-braids",
+  "verdict": "approve",
+  "message": "Checked the two-value cap recurrence, writhe normalization, the exact 64-profile test, and the symmetry reduction. The targeted build, task lint, individual kernel replays, and permitted-axiom audit passed. The Markov decision for the representative is supplied by the separate certificate proposal.",
+  "notes": [
+    [
+      "notes/jones-two-pass-exact-trace.md:21",
+      "The recurrence display is missing its opening LaTeX escapes. The formula in the Lean theorem is intact."
+    ]
+  ]
+}
