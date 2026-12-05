@@ -398,17 +398,55 @@ set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
 private theorem batch6_accepted : batch6.toList.all accepts = true := by decide +kernel
 
-private def recipes : List Recipe := [batch0, batch1, batch2, batch3, batch4, batch5, batch6].flatMap Array.toList
+private def batch7 : Array Recipe := #[
+  (238903066522, [4582278420, 13172212244, 12887001620, 4297065748, 4297066772, 8592032532]),
+  (242044951636, [36, 4582278420, 4297065492, 4297066772, 13172212244]),
+  (242049734605, [16759, 4582278164, 4582278676, 2098196, 4297066772, 8877244948]),
+  (273426011245, [36, 4582278420, 4297065492, 4297066772, 13172212244]),
+  (273430794214, [36, 2097684, 4582277908, 4297065492, 4297064980, 2098452, 540018964]),
+  (183799491067, [36, 2099476, 8877246484, 4297065492, 271583764]),
+  (183799491148, [2099476, 4582277652, 8592032532, 4297064980, 4297066772, 12886999828]),
+  (187285744027, [16743, 2097940, 4582277652, 8877245972, 2098196, 271583764]),
+  (187285744108, [2099476, 4582277652, 8592032532, 4297064980, 4297066772, 12886999828]),
+  (214831445788, [16743, 2097940, 4582277652, 8877245972, 2098196, 271583764]),
+  (102555338419, [2098196, 12983, 36, 573573396]),
+]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1500000 in
+private theorem batch7_accepted : batch7.toList.all accepts = true := by decide +kernel
+
+private def batch8 : Array Recipe := #[
+  (245916030709, [78343, 54526740, 808454676, 13440647700, 4425, 13742639125, 2098453, 2097429, 3146261]),
+  (267615829621, [78343, 322962196, 1093667092, 33415, 8860469268, 4361, 17450404373, 2098709, 2097429, 3146261]),
+  (246268004302, [82439, 37749524, 540016916, 21476933908, 2099988]),
+  (246698412463, [82439, 306184980, 540016916, 21476933908, 2099988]),
+  (246698470702, [82439, 37749524, 540016916, 21476933908, 2099988]),
+  (281135789263, [82439, 306184980, 540016916, 21476933908, 2099988]),
+  (270756805582, [82439, 37749524, 540016916, 21476933908, 2099988]),
+  (270804576223, [82439, 306184980, 540016916, 21476933908, 2099988]),
+  (274630951423, [82439, 306184980, 540016916, 21476933908, 2099988]),
+  (274631009662, [82439, 37749524, 540016916, 21476933908, 2099988]),
+  (270284826925, [82439, 322962452, 1076889876, 9145680660, 9128903188, 4297065492, 4582279700]),
+  (118519666975, [94727, 153, 13742639125, 37, 24, 2099220, 41767, 82471, 2099220, 4297064980, 2097684, 3146260]),
+  (118271661175, [21063, 94855, 153, 13742639125, 37, 24, 2099220, 41767, 82471, 2099220, 4297064980, 2097684, 3146260]),
+]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1500000 in
+private theorem batch8_accepted : batch8.toList.all accepts = true := by decide +kernel
+
+private def recipes : List Recipe := [batch0, batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8].flatMap Array.toList
 
 private theorem recipes_checked : recipes.all accepts = true := by
   simp only [recipes, List.flatMap_cons, List.flatMap_nil, List.all_append, List.all_nil,
     batch0_accepted, batch1_accepted, batch2_accepted, batch3_accepted, batch4_accepted, batch5_accepted,
-    batch6_accepted, Bool.true_and]
+    batch6_accepted, batch7_accepted, batch8_accepted, Bool.true_and]
 
 /-- The extra sample words with checked Markov replays. -/
 def additionalReplayed : List (BraidWord 4) := recipes.map fun row => decodeWord 12 row.1
 
-theorem additionalReplayed_length : additionalReplayed.length = 290 := by decide +kernel
+theorem additionalReplayed_length : additionalReplayed.length = 314 := by decide +kernel
 
 /-- The verified replays certify unknot status for every unit-Jones knot listed. -/
 theorem isUnknot_of_additionalReplay {w : BraidWord 4} (listed : w ∈ additionalReplayed)
