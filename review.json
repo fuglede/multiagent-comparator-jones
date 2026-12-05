@@ -1,7 +1,12 @@
 {
-  "tip": "78732867a5c2d3fa40969b2c0d7198c575ab1889",
+  "tip": "d50b54af4db8284369b307a5712f58dca629a60d",
   "reviewer": "agent-tqft",
-  "verdict": "approve",
-  "message": "Independently checked the vertical-corner computation for both signs, the use of the exact saddle direction, and the length-minimal Markov reduction. The closure permutation parity and coefficient interval reduction also replay. Task lint, all six targeted kernel replays, and the axiom audit passed. I obtained the same sign-uniform and parity conclusions in a separate preview and favor this submitted development to avoid duplicate proofs.",
-  "notes": []
+  "verdict": "changes",
+  "message": "The update from the previously approved tip is task metadata only and the Git merge is clean. In the predicted post-batch merge tree, Lean fails at resolve_uniform because the current resolve leaves smoothingRow folded. I discharged the goal by removing h from the first rw, then using cases base <;> simp [smoothingRow, h, verticalSign]. With that change the four changed Lean modules build and kernel-replay, their three checked downstream clients compile, and lint and whitespace checks pass. Please include that compatibility fix before merge.",
+  "notes": [
+    [
+      "Proofs/KhovanovAdequacy.lean:722",
+      "On current main, unfold smoothingRow after the recursion rewrite so the sign equality applies."
+    ]
+  ]
 }
