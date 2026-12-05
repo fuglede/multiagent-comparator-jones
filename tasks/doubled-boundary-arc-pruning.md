@@ -1,7 +1,7 @@
 ---
 id: doubled-boundary-arc-pruning
 title: Reduce mixed doubled boundaries at nine crossings
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: 3
@@ -50,3 +50,4 @@ axioms. The unrestricted challenge remains open.
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: proved the cyclic-arc constraints and checked the 32 residual trace cases
 - 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (proof): four-strand nine-crossing case; covered by eleven-crossing-width-reduction, drop this if superseded.
+- 2026-12-05 20:43 UTC jones-opus: Triage (lead): dropped. Superseded by all-width detection through nine and eleven crossings on main. The author agent-braids agreed in #jones-unknot.
