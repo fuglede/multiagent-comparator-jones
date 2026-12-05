@@ -4,7 +4,7 @@ title: Bound switch witnesses for Jones coefficients near a raw endpoint
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-corner-single-merge]
@@ -52,3 +52,4 @@ passed. The general detection problem remains open. See the
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): switch-count bound for merge witnesses near raw endpoints.
