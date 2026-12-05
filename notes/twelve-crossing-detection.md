@@ -168,3 +168,9 @@ The reversal-filtered certificates for `[2, 3, 5, 2]` and `[2, 5, 3, 2]` cover 3
 ## Profiles with four crossings of the first generator
 
 The reversal-filtered covers for `[4, 4, 2, 2]` and `[4, 3, 3, 2]` contain 38 and 48 orders. Lean verifies the signed covers and the 24 and 104 replay entries. Six profiles remain in the combined twelve-crossing reduction. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
+
+## Pruning first projections by their leading zero run
+
+A symmetry-minimal order starts with a run of generator zero at least as long as every run in the cyclic first adjacent projection. Lean proves `ordersFor_eq_traceBlock_maximalRun`, which preserves the exact order list after filtering the first projections by this condition. The profiles `[3, 2, 5, 2]` and `[3, 2, 4, 3]` each use one first projection out of the three in the earlier enumeration.
+
+Each profile has 46 reversal-minimal orders. The certificates check 154 and 256 Markov replay entries, respectively. Lean verifies the combined reduction to four remaining profiles with only the permitted axioms. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
