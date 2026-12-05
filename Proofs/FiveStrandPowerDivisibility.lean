@@ -51,6 +51,14 @@ private theorem writhe_power (w : BraidWord 4) (m : Nat) :
     rw [List.replicate_succ, List.flatten_cons, writhe_append, ih, Int.natCast_succ,
       Int.add_mul, Int.one_mul, Int.add_comm]
 
+/-- The normalized Jones writhe exponent scales with a power that closes to a knot. -/
+theorem negativeHalfWrithe_power (w : BraidWord 4) (m : Nat)
+    (knot : IsKnot ⟨4,(List.replicate m w).flatten⟩) :
+    -(writhe (List.replicate m w).flatten/2) = (m : Int)*(-(writhe w/2)) := by
+  have writheEven := writhe_even_of_knot w (ClosurePermutation.isKnot_of_power w m knot)
+  have even : (2 : Int) ∣ writhe w := Int.dvd_of_emod_eq_zero writheEven
+  rw [writhe_power, Int.mul_ediv_assoc _ even, Int.neg_mul_eq_mul_neg]
+
 /-- The power exponent of a five-strand unit-Jones knot divides six. -/
 theorem powerExponent_dvd_six_of_unitJones (w : BraidWord 4) (m : Nat)
     (knot : IsKnot ⟨4,(List.replicate m w).flatten⟩)
@@ -64,13 +72,8 @@ theorem powerExponent_dvd_six_of_unitJones (w : BraidWord 4) (m : Nat)
     let b := standardBurauTrace4 (monomialAtOne 1) (monomialAtOne (-1)) power
     let c := oneThroughLaurentTrace (monomialAtOne 1) (monomialAtOne (-1)) power
     let exponent := -(writhe power/2)
-    have writheEven := writhe_even_of_knot w (ClosurePermutation.isKnot_of_power w (m+1) knot)
-    have even : (2 : Int) ∣ writhe w := Int.dvd_of_emod_eq_zero writheEven
-    have exponent_dvd : (m+1 : Int) ∣ exponent := by
-      change (m+1 : Int) ∣ -(writhe power/2)
-      rw [show writhe power = (m+1 : Int)*writhe w by simpa [power] using writhe_power w (m+1),
-        Int.mul_ediv_assoc _ even, Int.neg_mul_eq_mul_neg]
-      exact ⟨-(writhe w/2), rfl⟩
+    have exponent_dvd : (m+1 : Int) ∣ exponent :=
+      ⟨-(writhe w/2), negativeHalfWrithe_power w (m+1) knot⟩
     have base := unitJones_traceConstraintInRing monomialAtOne rfl monomialAtOne_add power knot unit
     have difference : 8+2*b.slope.slope+2*b.value.value+c.slope.slope = exponent*(exponent-1) := by
       have equality := congrArg (fun x : SecondJet => x.slope.slope) base
