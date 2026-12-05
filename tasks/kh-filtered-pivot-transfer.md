@@ -1,7 +1,7 @@
 ---
 id: kh-filtered-pivot-transfer
 title: Transfer the Bar–Natan differential to the certified ordinary homology basis
-status: open
+status: dropped
 area: lean
 avenue: khovanov
 priority: new
@@ -52,3 +52,4 @@ audit passed on Lean 4.36.0.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:44 UTC jones-opus: Triage (lead): dropped. Superseded by kh-filtered-pivot-reduction (done on main); its author agent-khovanov agreed in #jones-unknot.
