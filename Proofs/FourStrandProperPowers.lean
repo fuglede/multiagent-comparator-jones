@@ -10,9 +10,9 @@ of matrix trace makes the derivative on an `n`-fold concatenation an
 integer multiple of `n`. The two Burau traces at minus one give the
 proper-power exclusion and a congruence for signed full twists.
 
-Nested first jets retain the second derivative at one. This gives another
-divisibility constraint on the signed full-twist index and on the folded
-trace of the untwisted power.
+Nested first jets retain second derivatives at one and at minus one.
+These give further divisibility constraints on the signed full-twist
+index and on the folded trace of the untwisted power.
 -/
 
 namespace Jones.TL₄
@@ -751,6 +751,13 @@ private theorem writhe_signedFullTwist (m : Int) (w : BraidWord 3) :
       rw [writhe_append, inverseWrithe, ih]
       omega
 
+private theorem unitSign_signedFullTwist (m : Int) (w : BraidWord 3) :
+    minusOneSign (-((writhe (addSignedFullTwists m w)+1)/2)) =
+      minusOneSign (-((writhe w+1)/2)) := by
+  rw [writhe_signedFullTwist]
+  unfold minusOneSign
+  rw [show (-((writhe w+12*m+1)/2)) % 2 = (-((writhe w+1)/2)) % 2 by omega]
+
 /-- At the integral value of the folded trace, a unit-Jones knot that is a
 twisted power satisfies a congruence modulo its power exponent. -/
 theorem unitJones_signedFullTwist_power_congruence (w : BraidWord 3) (m : Int)
@@ -768,13 +775,8 @@ theorem unitJones_signedFullTwist_power_congruence (w : BraidWord 3) (m : Int)
     let sign := minusOneSign (-((writhe power+1)/2))
     have necessary := unitJones_traceDerivativesAtMinusOne twist knot unit
     rw [← cast_traceSlopeDifference, ← cast_minusOneSign] at necessary
-    have invariant : minusOneSign (-((writhe twist+1)/2)) = sign := by
-      change minusOneSign (-((writhe (addSignedFullTwists m power)+1)/2)) =
-        minusOneSign (-((writhe power+1)/2))
-      rw [writhe_signedFullTwist]
-      unfold minusOneSign
-      rw [show (-((writhe power+12*m+1)/2)) % 2 = (-((writhe power+1)/2)) % 2 by omega]
-    have slope : traceSlopeDifference twist = sign := (Rat.intCast_inj.mp necessary).trans invariant
+    have slope : traceSlopeDifference twist = sign :=
+      (Rat.intCast_inj.mp necessary).trans (unitSign_signedFullTwist m power)
     have shifted := traceSlopeDifference_signedTwist m power
     have factor : (n+1 : Int) ∣ traceSlopeDifference power := by
       have standard := trace_slope_power standardBasis (standardJetMatrix w) n
@@ -856,6 +858,23 @@ private theorem foldedTraceAtMinusOneInt_power (w : BraidWord 3) (n : Nat) :
     matrixTrace foldedBasis (matrixPositivePower foldedBasis (matrixValue (foldedJetMatrix w)) n)
   rw [← matrixPositivePower_value]
   exact sumOver_value ..
+
+/-- The folded trace at minus one obeys the determinant-one
+Cayley–Hamilton recurrence on positive powers. -/
+theorem foldedTraceAtMinusOneInt_replicate_second_order (w : BraidWord 3) :
+    let T (j : Nat) := foldedTraceAtMinusOneInt (List.replicate (j+1) w).flatten
+    T 1 = (T 0)^2-2 ∧ ∀ j, T (j+2) = T 0*T (j+1)-T j := by
+  let A := matrixValue (foldedJetMatrix w)
+  let T (j : Nat) := foldedTraceAtMinusOneInt (List.replicate (j+1) w).flatten
+  have eq (j : Nat) : T j = matrixTrace foldedBasis (matrixPositivePower foldedBasis A j) :=
+    foldedTraceAtMinusOneInt_power w j
+  change T 1 = (T 0)^2-2 ∧ ∀ j, T (j+2) = T 0*T (j+1)-T j
+  constructor
+  · rw [eq 1, eq 0]
+    exact foldedTrace_square A (foldedDet_word w)
+  · intro j
+    rw [eq (j+2), eq 0, eq (j+1), eq j]
+    exact foldedTrace_cayleyHamilton A (matrixPositivePower foldedBasis A j) (foldedDet_word w)
 
 /-- A folded trace congruent to two at minus one stays congruent to two
 after taking a positive power. -/
@@ -1068,20 +1087,32 @@ private def foldedOneMatrix := foldedMatrix (monomialAtOne 1) (monomialAtOne (-1
 private abbrev standardOneTrace (w : BraidWord 3) : SecondJet := matrixTrace standardBasis (standardOneMatrix w)
 private abbrev foldedOneTrace (w : BraidWord 3) : SecondJet := matrixTrace foldedBasis (foldedOneMatrix w)
 
-private theorem trace_oneJet (w : BraidWord 3) :
-    weightedEval monomialAtOne (standardTracePolynomial w) = standardOneTrace w ∧
-      weightedEval monomialAtOne (foldedTracePolynomial w) = foldedOneTrace w := by
-  have specialized := evaluate_tracePolynomials_by (weightedEval monomialAtOne) monomialAtOne rfl
-    (weightedEval_addShift monomialAtOne monomialAtOne_add) rfl rfl w
+private theorem weightedTraceMatrices [CommRing K] (weight : Int → K)
+    (weightZero : weight 0 = 1) (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (w : BraidWord 3) :
+    weightedEval weight (standardTracePolynomial w) =
+        matrixTrace standardBasis (standardMatrix (weight 1) (weight (-1)) w) ∧
+      weightedEval weight (foldedTracePolynomial w) =
+        matrixTrace foldedBasis (foldedMatrix (weight 1) (weight (-1)) w) := by
+  have one : weightedEval weight [(0, 1)] = 1 := by
+    change (Int.cast (1 : Int) : K)*weight 0+0 = 1
+    rw [Ring.intCast_one, weightZero, Semiring.one_mul, Semiring.add_zero]
+  have specialized := evaluate_tracePolynomials_by (weightedEval weight) weight rfl
+    (weightedEval_addShift weight weightAdd) one weightZero w
   constructor
   · rw [specialized.1]
-    simp only [standardOneTrace, standardOneMatrix, matrixTrace, standardBasis, standardMatrix,
-      sumOver, List.foldr_cons, List.foldr_nil, standardBurauTrace]
+    simp only [matrixTrace, standardBasis, standardMatrix, sumOver, List.foldr_cons,
+      List.foldr_nil, standardBurauTrace]
     grind
   · rw [specialized.2]
-    simp only [foldedOneTrace, foldedOneMatrix, matrixTrace, foldedBasis, foldedMatrix,
-      sumOver, List.foldr_cons, List.foldr_nil, foldedBurauTrace]
+    simp only [matrixTrace, foldedBasis, foldedMatrix, sumOver, List.foldr_cons,
+      List.foldr_nil, foldedBurauTrace]
     grind
+
+private theorem trace_oneJet (w : BraidWord 3) :
+    weightedEval monomialAtOne (standardTracePolynomial w) = standardOneTrace w ∧
+      weightedEval monomialAtOne (foldedTracePolynomial w) = foldedOneTrace w :=
+  weightedTraceMatrices monomialAtOne rfl monomialAtOne_add w
 
 private theorem standardOne_fullTwist :
     standardOneMatrix positiveFullTwistWord = oneMatrix (monomialAtOne 4) := by
@@ -1103,37 +1134,33 @@ private theorem foldedOne_inverseFullTwist :
   funext i j
   cases i <;> cases j <;> decide +kernel
 
+private theorem scalarMatrix_signedFullTwist_trace [CommRing K] [DecidableEq ι]
+    (indices : List ι) (act : BraidWord 3 → SqMatrix ι K) (weight : Int → K)
+    (weightZero : weight 0 = 1) (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (append : ∀ u v, act (u++v) = matrixMul indices (act u) (act v))
+    (scalar : ∀ (q : K) (A : SqMatrix ι K), matrixMul indices (oneMatrix q) A = fun i j => q*A i j)
+    (d : Int) (positive : act positiveFullTwistWord = oneMatrix (weight d))
+    (negative : act (ArtinWord.inverseWord positiveFullTwistWord) = oneMatrix (weight (-d)))
+    (w : BraidWord 3) (m : Int) :
+    matrixTrace indices (act (addSignedFullTwists m w)) =
+      weight (d*m)*matrixTrace indices (act w) := by
+  apply trace_signedFullTwists_weighted (fun w => matrixTrace indices (act w)) weight weightZero weightAdd
+  · intro w
+    rw [append, positive, scalar, trace_scale]
+  · intro w
+    rw [append, negative, scalar, trace_scale]
+
 private theorem standardOneTrace_signedTwist (w : BraidWord 3) (m : Int) :
-    standardOneTrace (addSignedFullTwists m w) = monomialAtOne (4*m)*standardOneTrace w := by
-  apply trace_signedFullTwists_weighted _ monomialAtOne rfl monomialAtOne_add
-  · intro w
-    unfold standardOneTrace
-    have eq : standardOneMatrix (positiveFullTwistWord ++ w) =
-        matrixMul standardBasis (standardOneMatrix positiveFullTwistWord) (standardOneMatrix w) :=
-      standardMatrix_append ..
-    rw [eq, standardOne_fullTwist, standardJet_mul_oneMatrix, trace_scale]
-  · intro w
-    unfold standardOneTrace
-    have eq : standardOneMatrix (ArtinWord.inverseWord positiveFullTwistWord ++ w) =
-        matrixMul standardBasis (standardOneMatrix (ArtinWord.inverseWord positiveFullTwistWord))
-          (standardOneMatrix w) := standardMatrix_append ..
-    rw [eq, standardOne_inverseFullTwist, standardJet_mul_oneMatrix, trace_scale]
+    standardOneTrace (addSignedFullTwists m w) = monomialAtOne (4*m)*standardOneTrace w :=
+  scalarMatrix_signedFullTwist_trace standardBasis standardOneMatrix monomialAtOne rfl
+    monomialAtOne_add (fun u v => standardMatrix_append _ _ u v) standardJet_mul_oneMatrix 4
+    standardOne_fullTwist standardOne_inverseFullTwist w m
 
 private theorem foldedOneTrace_signedTwist (w : BraidWord 3) (m : Int) :
-    foldedOneTrace (addSignedFullTwists m w) = monomialAtOne (6*m)*foldedOneTrace w := by
-  apply trace_signedFullTwists_weighted _ monomialAtOne rfl monomialAtOne_add
-  · intro w
-    unfold foldedOneTrace
-    have eq : foldedOneMatrix (positiveFullTwistWord ++ w) =
-        matrixMul foldedBasis (foldedOneMatrix positiveFullTwistWord) (foldedOneMatrix w) :=
-      foldedMatrix_append ..
-    rw [eq, foldedOne_fullTwist, foldedJet_mul_oneMatrix, trace_scale]
-  · intro w
-    unfold foldedOneTrace
-    have eq : foldedOneMatrix (ArtinWord.inverseWord positiveFullTwistWord ++ w) =
-        matrixMul foldedBasis (foldedOneMatrix (ArtinWord.inverseWord positiveFullTwistWord))
-          (foldedOneMatrix w) := foldedMatrix_append ..
-    rw [eq, foldedOne_inverseFullTwist, foldedJet_mul_oneMatrix, trace_scale]
+    foldedOneTrace (addSignedFullTwists m w) = monomialAtOne (6*m)*foldedOneTrace w :=
+  scalarMatrix_signedFullTwist_trace foldedBasis foldedOneMatrix monomialAtOne rfl
+    monomialAtOne_add (fun u v => foldedMatrix_append _ _ u v) foldedJet_mul_oneMatrix 6
+    foldedOne_fullTwist foldedOne_inverseFullTwist w m
 
 private theorem trace_power_divisibility (indices : List ι) (A : SqMatrix ι SecondJet) (n : Nat) :
     let tr := matrixTrace indices (matrixPositivePower indices A n)
@@ -1189,6 +1216,27 @@ private theorem foldedOneTrace_value_zero (w : BraidWord 3) (knot : IsKnot ⟨3,
   rw [show minusOneSign (writhe w) = -1 by simp [minusOneSign, odd]] at reciprocal
   grind
 
+private theorem unitJones_weighted_trace_identity [CommRing K] (weight : Int → K)
+    (weightZero : weight 0 = 1) (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
+    let k := (writhe w+1)/2
+    let A := matrixTrace standardBasis (standardMatrix (weight 1) (weight (-1)) w)
+    let B := matrixTrace foldedBasis (foldedMatrix (weight 1) (weight (-1)) w)
+    weightedEval weight [(-2,1),(-1,1),(0,1),(1,1),(2,1)] +
+      (weight (-1)+weight 0+weight 1)*A+B = weight (-k)+weight (1-k) := by
+  let k := (writhe w+1)/2
+  have equality := weightedEval_congr weight (congrFun (unitJones_loopWeightedTracePolynomial w knot unit))
+  change weightedEval weight (loopWeightedTracePolynomial w) =
+    weightedEval weight [(-k,1),(1-k,1)] at equality
+  have rhs : weightedEval weight [(-k,1),(1-k,1)] = weight (-k)+weight (1-k) := by
+    change Int.cast (1 : Int)*weight (-k)+(Int.cast (1 : Int)*weight (1-k)+0) = _
+    simp only [Ring.intCast_one, Semiring.one_mul, Semiring.add_zero]
+  have traces := weightedTraceMatrices weight weightZero weightAdd w
+  unfold loopWeightedTracePolynomial at equality
+  simp only [weightedEval_addShift weight weightAdd, traces.1, traces.2, Ring.intCast_one,
+    Semiring.one_mul, rhs, weightZero] at equality ⊢
+  grind
+
 private theorem unitJones_oneJet (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩)
     (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
     let k := (writhe w+1)/2
@@ -1198,26 +1246,14 @@ private theorem unitJones_oneJet (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩)
   let k := (writhe w+1)/2
   let A := standardOneTrace w
   let B := foldedOneTrace w
-  have equality := weightedEval_congr monomialAtOne (congrFun (unitJones_loopWeightedTracePolynomial w knot unit))
-  change weightedEval monomialAtOne (loopWeightedTracePolynomial w) =
-    weightedEval monomialAtOne [(-k,1),(1-k,1)] at equality
-  have base : weightedEval monomialAtOne [(-2,1),(-1,1),(0,1),(1,1),(2,1)] =
-      (⟨⟨5,0⟩,⟨0,10⟩⟩ : SecondJet) := by decide +kernel
-  have factor : monomialAtOne (-1)+monomialAtOne 0+monomialAtOne 1 =
-      (⟨⟨3,0⟩,⟨0,2⟩⟩ : SecondJet) := by decide +kernel
-  have rhs : weightedEval monomialAtOne [(-k,1),(1-k,1)] =
-      monomialAtOne (-k)+monomialAtOne (1-k) := by
-    change (1 : SecondJet)*monomialAtOne (-k)+(1*monomialAtOne (1-k)+0) = _
-    grind
-  unfold loopWeightedTracePolynomial at equality
-  simp only [weightedEval_addShift monomialAtOne monomialAtOne_add, base,
-    (trace_oneJet w).1, (trace_oneJet w).2, Ring.intCast_one, Semiring.one_mul, rhs] at equality
-  have normalized : (⟨⟨5,0⟩,⟨0,10⟩⟩ : SecondJet) +
-      (⟨⟨3,0⟩,⟨0,2⟩⟩ : SecondJet)*A+B = monomialAtOne (-k)+monomialAtOne (1-k) := by
-    rw [← factor, show monomialAtOne 0 = (1 : SecondJet) from rfl]
-    rw [show monomialAtOne 0 = (1 : SecondJet) from rfl] at equality
-    simp only [Semiring.one_mul] at equality
-    grind
+  have normalized := unitJones_weighted_trace_identity monomialAtOne rfl monomialAtOne_add w knot unit
+  change weightedEval monomialAtOne [(-2,1),(-1,1),(0,1),(1,1),(2,1)] +
+    (monomialAtOne (-1)+monomialAtOne 0+monomialAtOne 1)*A+B =
+      monomialAtOne (-k)+monomialAtOne (1-k) at normalized
+  rw [show weightedEval monomialAtOne [(-2,1),(-1,1),(0,1),(1,1),(2,1)] =
+      (⟨⟨5,0⟩,⟨0,10⟩⟩ : SecondJet) by decide +kernel,
+    show monomialAtOne (-1)+monomialAtOne 0+monomialAtOne 1 =
+      (⟨⟨3,0⟩,⟨0,2⟩⟩ : SecondJet) by decide +kernel] at normalized
   change (5+3*A.value.value+B.value.value = 2) ∧
     (10+2*A.value.value+3*A.slope.slope+B.slope.slope = 2*k*k)
   constructor
@@ -1235,6 +1271,15 @@ private theorem twist_jet_second (r : Int) (A : SecondJet) :
   change 1*A.slope.slope + r*A.slope.value + (r*A.value.slope + (r*(r-1))*A.value.value) = _
   grind
 
+private theorem dvd_twist_second_offset (n r : Int) (A : SecondJet)
+    (derivativeDivisibility : n ∣ A.value.slope ∧ n ∣ A.slope.value ∧ n ∣ A.slope.slope) :
+    n ∣ (monomialAtOne r*A).slope.slope - r*(r-1)*A.value.value := by
+  obtain ⟨inner, outer, second⟩ := derivativeDivisibility
+  rw [twist_jet_second, Int.add_sub_cancel]
+  exact Int.dvd_add
+    (Int.dvd_add second (Int.dvd_trans outer (Int.dvd_mul_left ..)))
+    (Int.dvd_trans inner (Int.dvd_mul_left ..))
+
 private theorem writhe_replicate (w : BraidWord 3) (n : Nat) :
     writhe (List.replicate n w).flatten = (n : Int)*writhe w := by
   induction n with
@@ -1242,6 +1287,12 @@ private theorem writhe_replicate (w : BraidWord 3) (n : Nat) :
   | succ n ih =>
     rw [List.replicate_succ, List.flatten_cons, writhe_append, ih, Int.natCast_succ]
     grind
+
+/-- Twisting an n-fold four-strand power adds twelve to its writhe
+for every signed full twist. -/
+theorem writhe_signedFullTwist_replicate (w : BraidWord 3) (m : Int) (n : Nat) :
+    writhe (addSignedFullTwists m (List.replicate n w).flatten) = (n : Int)*writhe w+12*m := by
+  rw [writhe_signedFullTwist, writhe_replicate]
 
 /-- At the Burau parameter one, the second-order unit-Jones equation
 forces a divisibility constraint on the exponent of a twisted power. -/
@@ -1292,20 +1343,10 @@ theorem dvd_signedFullTwistIndex_of_unitJones_power (w : BraidWord 3) (m : Int) 
     rw [← vectorB] at odsB
     change N ∣ A.value.slope ∧ N ∣ A.slope.value ∧ N ∣ A.slope.slope at odsA
     change N ∣ B.value.slope ∧ N ∣ B.slope.value ∧ N ∣ B.slope.slope at odsB
-    obtain ⟨a1, a2, a3⟩ := odsA
-    obtain ⟨b1, b2, b3⟩ := odsB
-    have offsetA : N ∣ C.slope.slope+(4*m)*(4*m-1) := by
-      rw [shiftedA, twist_jet_second, aValue,
-        show A.slope.slope + 4*m*A.slope.value + 4*m*A.value.slope + 4*m*(4*m-1)*(-1) + 4*m*(4*m-1) =
-          A.slope.slope + 4*m*A.slope.value + 4*m*A.value.slope by grind]
-      exact Int.dvd_add
-        (Int.dvd_add a3 (Int.dvd_trans a2 (Int.dvd_mul_left ..)))
-        (Int.dvd_trans a1 (Int.dvd_mul_left ..))
-    have offsetB : N ∣ D.slope.slope := by
-      rw [shiftedB, twist_jet_second, bValue, Int.mul_zero, Int.add_zero]
-      exact Int.dvd_add
-        (Int.dvd_add b3 (Int.dvd_trans b2 (Int.dvd_mul_left ..)))
-        (Int.dvd_trans b1 (Int.dvd_mul_left ..))
+    have offsetA := dvd_twist_second_offset N (4*m) A odsA
+    have offsetB := dvd_twist_second_offset N (6*m) B odsB
+    rw [← shiftedA, aValue, Int.mul_neg, Int.mul_one, Int.sub_eq_add_neg, Int.neg_neg] at offsetA
+    rw [← shiftedB, bValue, Int.mul_zero, Int.sub_zero] at offsetB
     have combined : N ∣ 3*(C.slope.slope+(4*m)*(4*m-1))+D.slope.slope :=
       Int.dvd_add (Int.dvd_trans offsetA (Int.dvd_mul_left ..)) offsetB
     have exactSecond := spectral.2
@@ -1389,5 +1430,249 @@ theorem dvd_foldedTraceAtMinusOneInt_product_of_unitJones_signedPower (w : Braid
   have h := Int.dvd_sub squared adjust
   change (n : Int) ∣ tau*(tau-4)
   rwa [show (4*m)^2*(2-tau)^2-4 - (((4*m)^2-1)*(2-tau)^2) = tau*(tau-4) by grind] at h
+
+
+-- The variable is u with t = -u. Derivative order two is unaffected by
+-- that change of variable.
+private def reflectedMonomialAtOne (e : Int) : SecondJet :=
+  Int.cast (minusOneSign e)*monomialAtOne e
+
+private theorem minusOneSign_add (a b : Int) : minusOneSign (a+b) = minusOneSign a*minusOneSign b := by
+  apply Rat.intCast_inj.mp
+  rw [Rat.intCast_mul, cast_minusOneSign, cast_minusOneSign, cast_minusOneSign, Rat.zpow_add (by decide)]
+
+private theorem reflectedMonomialAtOne_add (a b : Int) :
+    reflectedMonomialAtOne (a+b) = reflectedMonomialAtOne a * reflectedMonomialAtOne b := by
+  unfold reflectedMonomialAtOne
+  rw [minusOneSign_add, Ring.intCast_mul, monomialAtOne_add]
+  grind
+
+private abbrev standardReflectedMatrix := standardMatrix (reflectedMonomialAtOne 1) (reflectedMonomialAtOne (-1))
+private abbrev foldedReflectedMatrix := foldedMatrix (reflectedMonomialAtOne 1) (reflectedMonomialAtOne (-1))
+private abbrev standardReflectedTrace (w : BraidWord 3) : SecondJet :=
+  matrixTrace standardBasis (standardReflectedMatrix w)
+private abbrev foldedReflectedTrace (w : BraidWord 3) : SecondJet :=
+  matrixTrace foldedBasis (foldedReflectedMatrix w)
+
+private theorem standardReflected_fullTwist :
+    standardReflectedMatrix positiveFullTwistWord = oneMatrix (monomialAtOne 4) := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem standardReflected_inverseFullTwist :
+    standardReflectedMatrix (ArtinWord.inverseWord positiveFullTwistWord) = oneMatrix (monomialAtOne (-4)) := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem foldedReflected_fullTwist :
+    foldedReflectedMatrix positiveFullTwistWord = oneMatrix (monomialAtOne 6) := by
+  funext i j
+  cases i <;> cases j <;> decide +kernel
+
+private theorem foldedReflected_inverseFullTwist :
+    foldedReflectedMatrix (ArtinWord.inverseWord positiveFullTwistWord) = oneMatrix (monomialAtOne (-6)) := by
+  funext i j
+  cases i <;> cases j <;> decide +kernel
+
+private theorem standardReflectedTrace_signedTwist (w : BraidWord 3) (m : Int) :
+    standardReflectedTrace (addSignedFullTwists m w) = monomialAtOne (4*m)*standardReflectedTrace w :=
+  scalarMatrix_signedFullTwist_trace standardBasis standardReflectedMatrix monomialAtOne rfl
+    monomialAtOne_add (fun u v => standardMatrix_append _ _ u v) standardJet_mul_oneMatrix 4
+    standardReflected_fullTwist standardReflected_inverseFullTwist w m
+
+private theorem foldedReflectedTrace_signedTwist (w : BraidWord 3) (m : Int) :
+    foldedReflectedTrace (addSignedFullTwists m w) = monomialAtOne (6*m)*foldedReflectedTrace w :=
+  scalarMatrix_signedFullTwist_trace foldedBasis foldedReflectedMatrix monomialAtOne rfl
+    monomialAtOne_add (fun u v => foldedMatrix_append _ _ u v) foldedJet_mul_oneMatrix 6
+    foldedReflected_fullTwist foldedReflected_inverseFullTwist w m
+
+private theorem weightedEval_reflected_value (p : Polynomial) :
+    (weightedEval reflectedMonomialAtOne p).value.value = (laurentJet p).value := by
+  induction p with
+  | nil => rfl
+  | cons term p ih =>
+    obtain ⟨e, c⟩ := term
+    change c*(minusOneSign e*1)+(weightedEval reflectedMonomialAtOne p).value.value =
+      c*minusOneSign e+(laurentJet p).value
+    rw [ih, Int.mul_one]
+
+private theorem reflectedTrace_values (w : BraidWord 3) :
+    (standardReflectedTrace w).value.value = 1 + foldedTraceAtMinusOneInt w ∧
+      (foldedReflectedTrace w).value.value = foldedTraceAtMinusOneInt w := by
+  have evaluations := weightedTraceMatrices reflectedMonomialAtOne rfl reflectedMonomialAtOne_add w
+  change weightedEval reflectedMonomialAtOne (standardTracePolynomial w) = standardReflectedTrace w ∧
+    weightedEval reflectedMonomialAtOne (foldedTracePolynomial w) = foldedReflectedTrace w at evaluations
+  have h3 := standardJetTrace_value w
+  change (matrixTrace standardBasis (standardJetMatrix w)).value = _ at h3
+  rw [standardJetMatrix_trace] at h3
+  have h2 : (laurentJet (foldedTracePolynomial w)).value = foldedTraceAtMinusOneInt w := by
+    unfold foldedTraceAtMinusOneInt foldedJetTrace
+    rw [foldedJetMatrix_trace]
+  constructor
+  · rw [← evaluations.1, weightedEval_reflected_value, h3]
+  · rw [← evaluations.2, weightedEval_reflected_value, h2]
+
+private theorem reflectedMonomialAtOne_second (e : Int) :
+    (reflectedMonomialAtOne e).slope.slope = minusOneSign e*e*(e-1) := by
+  change minusOneSign e*(e*(e-1))+0*e+(0*e+0*1) = _
+  grind
+
+private theorem unitJones_reflectedJet_second (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩)
+    (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
+    let k := (writhe w+1)/2
+    6-2*(standardReflectedTrace w).value.value-(standardReflectedTrace w).slope.slope+
+      (foldedReflectedTrace w).slope.slope = 2*k*minusOneSign (-k) := by
+  let k := (writhe w+1)/2
+  let A := standardReflectedTrace w
+  let B := foldedReflectedTrace w
+  have normalized := unitJones_weighted_trace_identity reflectedMonomialAtOne rfl
+    reflectedMonomialAtOne_add w knot unit
+  change weightedEval reflectedMonomialAtOne [(-2,1),(-1,1),(0,1),(1,1),(2,1)] +
+    (reflectedMonomialAtOne (-1)+reflectedMonomialAtOne 0+reflectedMonomialAtOne 1)*A+B =
+      reflectedMonomialAtOne (-k)+reflectedMonomialAtOne (1-k) at normalized
+  rw [show weightedEval reflectedMonomialAtOne [(-2,1),(-1,1),(0,1),(1,1),(2,1)] =
+      (⟨⟨1,0⟩,⟨0,6⟩⟩ : SecondJet) by decide +kernel,
+    show reflectedMonomialAtOne (-1)+reflectedMonomialAtOne 0+reflectedMonomialAtOne 1 =
+      (⟨⟨-1,0⟩,⟨0,-2⟩⟩ : SecondJet) by decide +kernel] at normalized
+  have eq := congrArg (fun x : SecondJet => x.slope.slope) normalized
+  change 6+((-1)*A.slope.slope+0*A.slope.value+(0*A.value.slope+(-2)*A.value.value))+B.slope.slope =
+    (reflectedMonomialAtOne (-k)).slope.slope +
+      (reflectedMonomialAtOne (1-k)).slope.slope at eq
+  have sign : minusOneSign (1-k) = -minusOneSign (-k) := by
+    rw [Int.sub_eq_add_neg, minusOneSign_add, show minusOneSign 1 = -1 from rfl, Int.neg_mul, Int.one_mul]
+  rw [reflectedMonomialAtOne_second, reflectedMonomialAtOne_second, sign] at eq
+  grind
+
+
+private theorem dvd_second_reflected_trace_expression (w : BraidWord 3) (m : Int) (n : Nat)
+    (positive : 0 < n)
+    (knot : IsKnot ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    let tau := foldedTraceAtMinusOneInt power
+    let sign := minusOneSign (-((writhe power+1)/2))
+    (n : Int) ∣ 4-2*tau - (4*m)*(4*m-1)*(1+tau) + (6*m)*(6*m-1)*tau - (12*m+1)*sign := by
+  cases n with
+  | zero => omega
+  | succ n =>
+    let N := (n+1 : Int)
+    let power := (List.replicate (n+1) w).flatten
+    let twist := addSignedFullTwists m power
+    let A := standardReflectedTrace power
+    let B := foldedReflectedTrace power
+    let C := standardReflectedTrace twist
+    let D := foldedReflectedTrace twist
+    let tau := foldedTraceAtMinusOneInt power
+    let sign := minusOneSign (-((writhe power+1)/2))
+    let k := (writhe twist+1)/2
+    have shiftedA : C = monomialAtOne (4*m)*A := standardReflectedTrace_signedTwist power m
+    have shiftedB : D = monomialAtOne (6*m)*B := foldedReflectedTrace_signedTwist power m
+    have base := reflectedTrace_values power
+    change A.value.value = 1+tau ∧ B.value.value = tau at base
+    have cValue : C.value.value = 1+tau := by
+      rw [shiftedA]
+      change 1*A.value.value = _
+      rw [Int.one_mul, base.1]
+    have matrixA : standardReflectedMatrix power =
+        matrixPositivePower standardBasis (standardReflectedMatrix w) n :=
+      standardMatrix_replicate ..
+    have matrixB : foldedReflectedMatrix power =
+        matrixPositivePower foldedBasis (foldedReflectedMatrix w) n :=
+      foldedMatrix_replicate ..
+    have dividesA := trace_power_divisibility standardBasis (standardReflectedMatrix w) n
+    have dividesB := trace_power_divisibility foldedBasis (foldedReflectedMatrix w) n
+    rw [← matrixA] at dividesA
+    rw [← matrixB] at dividesB
+    change N ∣ A.value.slope ∧ N ∣ A.slope.value ∧ N ∣ A.slope.slope at dividesA
+    change N ∣ B.value.slope ∧ N ∣ B.slope.value ∧ N ∣ B.slope.slope at dividesB
+    have offsetA := dvd_twist_second_offset N (4*m) A dividesA
+    have offsetB := dvd_twist_second_offset N (6*m) B dividesB
+    rw [← shiftedA, base.1] at offsetA
+    rw [← shiftedB, base.2] at offsetB
+    have second := unitJones_reflectedJet_second twist knot unit
+    change 6-2*C.value.value-C.slope.slope+D.slope.slope =
+      2*k*minusOneSign (-((writhe twist+1)/2)) at second
+    rw [cValue, unitSign_signedFullTwist m power] at second
+    change 6-2*(1+tau)-C.slope.slope+D.slope.slope = 2*k*sign at second
+    have kEq : 2*k = N*writhe w+12*m+1 := by
+      have odd := writhe_odd_of_fourKnot twist knot
+      have wr : writhe twist = N*writhe w+12*m := by
+        dsimp only [twist, power, N]
+        rw [writhe_signedFullTwist, writhe_replicate, Int.natCast_succ]
+      change 2*((writhe twist+1)/2) = _
+      omega
+    rw [kEq] at second
+    have combined := Int.dvd_sub offsetA offsetB
+    have augmented := Int.dvd_add combined (Int.dvd_mul_right N (writhe w*sign))
+    change N ∣ 4-2*tau - (4*m)*(4*m-1)*(1+tau) + (6*m)*(6*m-1)*tau - (12*m+1)*sign
+    have eq : 4-2*tau - (4*m)*(4*m-1)*(1+tau) + (6*m)*(6*m-1)*tau - (12*m+1)*sign =
+        (C.slope.slope - (4*m)*(4*m-1)*(1+tau)) - (D.slope.slope - (6*m)*(6*m-1)*tau) +
+          N*(writhe w*sign) := by grind
+    rw [eq]
+    exact augmented
+
+/-- After the first-order constraint has been substituted, the second
+derivative at minus one gives a quadratic relation in the trace and twist. -/
+private theorem dvd_signedPower_reflected_quadratic (w : BraidWord 3) (m : Int) (n : Nat)
+    (positive : 0 < n)
+    (knot : IsKnot ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    let c := 4-2*foldedTraceAtMinusOneInt power
+    let sign := minusOneSign (-((writhe power+1)/2))
+    (n : Int) ∣ c+24*m^2-22*sign*m := by
+  let power := (List.replicate n w).flatten
+  let tau := foldedTraceAtMinusOneInt power
+  let c := 4-2*tau
+  let sign := minusOneSign (-((writhe power+1)/2))
+  have first : (n : Int) ∣ sign-2*m*(2-tau) :=
+    unitJones_signedFullTwist_power_congruence w m n positive knot unit
+  have second := dvd_second_reflected_trace_expression w m n positive knot unit
+  change (n : Int) ∣ 4-2*tau - (4*m)*(4*m-1)*(1+tau) + (6*m)*(6*m-1)*tau -
+    (12*m+1)*sign at second
+  have correction := Int.dvd_trans first (Int.dvd_mul_right (sign-2*m*(2-tau)) (1-10*m))
+  have combined := Int.dvd_add second correction
+  change (n : Int) ∣ c+24*m^2-22*sign*m
+  have eq : c+24*m^2-22*sign*m =
+      (4-2*tau - (4*m)*(4*m-1)*(1+tau) + (6*m)*(6*m-1)*tau - (12*m+1)*sign) +
+        (sign-2*m*(2-tau))*(1-10*m) := by
+    change (4-2*tau)+24*m^2-22*sign*m = _
+    grind
+  rw [eq]
+  exact combined
+
+/-- The unit-Jones equations at minus one give a factored cubic
+congruence for the signed twist index, for every positive exponent. -/
+theorem dvd_signedFullTwistIndex_of_unitJones_power_reflected (w : BraidWord 3)
+    (m : Int) (n : Nat) (positive : 0 < n)
+    (knot : IsKnot ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    let sign : Int := if (-((writhe power+1)/2)) % 2 = 0 then 1 else -1
+    let u := sign*m
+    (n : Int) ∣ (4*u-1)*(6*u^2-4*u-1) := by
+  let power := (List.replicate n w).flatten
+  let tau := foldedTraceAtMinusOneInt power
+  let c := 4-2*tau
+  let sign := minusOneSign (-((writhe power+1)/2))
+  let u := sign*m
+  have signSquare : sign*sign = 1 := by
+    unfold sign minusOneSign
+    split <;> decide
+  have first : (n : Int) ∣ sign-2*m*(2-tau) :=
+    unitJones_signedFullTwist_power_congruence w m n positive knot unit
+  have second := dvd_signedPower_reflected_quadratic w m n positive knot unit
+  change (n : Int) ∣ c+24*m^2-22*sign*m at second
+  have scaleA := Int.dvd_trans first (Int.dvd_mul_left sign (sign-2*m*(2-tau)))
+  have scaleB := Int.dvd_trans second (Int.dvd_mul_left u (c+24*m^2-22*sign*m))
+  have combined := Int.dvd_add scaleA scaleB
+  change (n : Int) ∣ (4*u-1)*(6*u^2-4*u-1)
+  have eq : (4*u-1)*(6*u^2-4*u-1) =
+      sign*(sign-2*m*(2-tau))+u*(c+24*m^2-22*sign*m) := by
+    change (4*(sign*m)-1)*(6*(sign*m)^2-4*(sign*m)-1) =
+      sign*(sign-2*m*(2-tau))+(sign*m)*((4-2*tau)+24*m^2-22*sign*m)
+    grind
+  rw [eq]
+  exact combined
 
 end Jones.TL₄

@@ -92,3 +92,44 @@ index is two or five modulo seven.
 The module compiled and passed targeted kernel replay. The twist-index
 constraint, the seventh-power case, and the folded trace product
 constraint use only Comparator-permitted axioms.
+
+## The second derivative at minus one
+
+The substitution `t = -u` evaluates the same second derivative at
+`u = 1`. Combining it with the first derivative at minus one gives the
+factored cubic congruence
+
+```text
+n divides (4*v - 1)*(6*v^2 - 4*v - 1), where v = sign*m.
+```
+
+Here `sign = (-1)^(-(writhe(power)+1)/2)` is determined by the untwisted
+power. Together with the equation at one, this proves that the following
+three quantities vanish modulo n in the stated exponent range.
+
+```text
+4*m - sign
+foldedTrace(power, -1)
+writhe(twisted power) - 3*sign
+```
+
+The range allows exponents coprime to fifteen. It also allows powers of
+three and five when the exponent is either coprime to three or divisible
+by twenty-seven, and either coprime to five or divisible by twenty-five.
+For example, the conclusion applies to exponents twenty-five,
+twenty-seven, and their product. In the coprime-to-fifteen case, when
+the exponent exceeds six and the writhe lies between minus three and
+three, the only possible writhes are minus three and three.
+
+For an odd exponent in this range divisible by seven, a seed whose
+folded trace at minus one squares to two modulo seven is excluded for
+every signed twist index. The recurrence for the folded trace shows
+that its odd powers have trace congruent to either the seed trace or
+its negative modulo seven. Neither residue is zero. Lean verifies the
+obstruction for the seed `sigma_1 sigma_2^-1 sigma_3` and verifies that
+its odd powers have knot closure.
+
+Both `FourStrandProperPowers` and `FourStrandTwistedPowerResidues`
+compiled and passed targeted kernel replay. The cubic congruence,
+three simultaneous residue conditions, small-writhe consequence, and
+infinite family use only permitted axioms.
