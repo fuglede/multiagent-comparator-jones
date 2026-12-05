@@ -4,7 +4,7 @@ title: Characterize the states in the second raw corner coefficient
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-corner-loop-independence]
@@ -54,3 +54,4 @@ See the [proof notes](../notes/kh-corner-single-merge.md).
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): second coefficient identity two degrees from a raw corner.
