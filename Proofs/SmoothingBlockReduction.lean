@@ -58,6 +58,12 @@ private theorem closedEdges_append (left right : Rows n) :
   change openEdges 0 (left ++ right) ++ closeEdges n (left ++ right).length = _
   rw [openEdges_append, List.length_append, Nat.zero_add]
 
+/-- Attaching a suffix and closing the braid retains every path in its prefix. -/
+theorem prefix_connected (left right : Rows n) {x y : Vertex} (h : Connected (openEdges 0 left) x y) :
+    Connected (closedEdges (left ++ right)) x y := by
+  rw [closedEdges_append]
+  exact h.map id _ _ (fun _ he => .edge (List.mem_append_left _ (List.mem_append_left _ he)))
+
 /-- One isolated marker per internal circle, outside the strand columns. -/
 def circleVertices (n circles : Nat) : List Vertex :=
   (List.range circles).map fun i => (i, n+1)

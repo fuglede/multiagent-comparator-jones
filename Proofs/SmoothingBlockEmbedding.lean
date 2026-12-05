@@ -190,6 +190,18 @@ private theorem inactive_vertical (c : Nat) (hc : c ≤ n) (missing : ¬ emb.act
   | succ r ih =>
     exact (ih (by omega)).trans (.edge ((emb.openEdge_iff _).2 (.inr ⟨r,by omega,c,hc,missing,rfl⟩)))
 
+/-- A path in the local grid lifts to the same rows on the embedded columns. -/
+theorem connected_embedded {x y : Vertex} (h : Connected (openEdges 0 rows) x y) :
+    Connected (openEdges 0 emb.widen) (x.1,emb.column x.2) (y.1,emb.column y.2) :=
+  emb.path_lift h
+
+/-- A column outside the embedding is connected straight through the local block. -/
+theorem connected_unoccupied (r c : Nat) (hr : r ≤ rows.length) (hc : c ≤ n)
+    (missing : ∀ i ≤ k, emb.column i ≠ c) : Connected (openEdges 0 emb.widen) (0,c) (r,c) := by
+  apply emb.inactive_vertical c hc _ r hr
+  rintro ⟨i,hi,eq⟩
+  exact missing i hi eq
+
 private noncomputable def lower (c : Nat) (h : emb.active c) : Nat := Classical.choose h
 private theorem lower_bound (c : Nat) (h : emb.active c) : emb.lower c h ≤ k := (Classical.choose_spec h).1
 private theorem lower_value (c : Nat) (h : emb.active c) : emb.column (emb.lower c h) = c :=
