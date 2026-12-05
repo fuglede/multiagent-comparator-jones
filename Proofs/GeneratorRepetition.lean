@@ -281,7 +281,7 @@ private theorem exists_permutation_append {base word : List α}
 
 /-- Split the generator counts of a knot word into one occurrence per gap
 and a list of excess indices. -/
-private theorem extra_indices (b : Braid) (knot : IsKnot b) :
+theorem extra_indices (b : Braid) (knot : IsKnot b) :
     ∃ extra : List (Fin b.gaps), b.word.length = b.gaps + extra.length ∧
       ∀ k, (b.word.map Crossing.index).count k = 1 + extra.count k := by
   let base := List.finRange b.gaps

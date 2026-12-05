@@ -146,6 +146,18 @@ theorem factor_with_markov (front back : BraidWord (left + right + 1)) (s : Sign
     exact counts_one_of_crossed _ _ single
   · exact (congrFun grouped.2 e).trans (jonesCoefficient_product s low high e)
 
+/-- Group a singleton crossing and retain the factor knot and coefficient facts. -/
+theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
+    (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
+    ∃ low : BraidWord left, ∃ high : BraidWord right,
+      MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
+        ⟨left + right + 1, word s low high⟩ ∧
+      (IsKnot ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ →
+        IsKnot ⟨left,low⟩ ∧ IsKnot ⟨right,high⟩) ∧
+      ∀ e, jonesCoefficient ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ e =
+        convolution (referencePolynomial ⟨left,low⟩) (referencePolynomial ⟨right,high⟩) e :=
+  factor_with_markov front back s unique
+
 /-- A generator occurring exactly once factors every Jones coefficient
 of the original word through the two generator intervals. -/
 theorem jonesCoefficient_product_of_singleton (front back : BraidWord (left + right + 1)) (s : Sign)
