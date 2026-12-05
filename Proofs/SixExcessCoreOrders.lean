@@ -75,15 +75,31 @@ def ShortBoundarySigns (b : Braid) : Prop :=
     ∃ s : Sign, (∀ c ∈ b.word, c.index = i → c.sign = s) ∧
       ((b.word.map Crossing.index).count j = 2 → ∀ c ∈ b.word, c.index = j → c.sign = s.flip)
 
+/-- At excess six, no Markov-equivalent representative is narrower. -/
+def WidthMinimalAtSix (b : Braid) : Prop :=
+  ∀ a : Braid, MarkovEquivalent b a → a.word.length = a.gaps+6 → b.gaps ≤ a.gaps
+
+theorem WidthMinimalAtSix.of_same_width {b c : Braid}
+    (minimal : WidthMinimalAtSix b) (move : MarkovEquivalent b c) (width : c.gaps = b.gaps) :
+    WidthMinimalAtSix c := by
+  intro a next length
+  exact width.symm ▸ minimal a (move.trans next) length
+
+theorem WidthMinimalAtSix.mirror {b : Braid} (minimal : WidthMinimalAtSix b) :
+    WidthMinimalAtSix b.mirror := by
+  intro a move length
+  have reflected : MarkovEquivalent b a.mirror := by simpa using move.mirror
+  exact minimal a.mirror reflected (by simpa [Braid.mirror] using length)
+
 /-- The remaining six-excess representatives have listed adjacent
 cyclic orders and the sign constraints for doubled boundary generators. -/
-theorem reduce_six_excess_to_core_orders (b : Braid) (knot : IsKnot b)
+theorem reduce_six_excess_to_core_orders_minimal (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
     IsUnknot b ∨ ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
       jonesCoefficient small = oneCoefficient ∧ 4 ≤ small.gaps ∧ small.gaps ≤ 5 ∧
       small.word.length = small.gaps+6 ∧
       (∀ i : Fin small.gaps, (small.word.map Crossing.index).count i ≥ 2) ∧
-      ShortBoundarySigns small ∧
+      ShortBoundarySigns small ∧ WidthMinimalAtSix small ∧
       ∀ (split : Nat) (inside : 0 < split ∧ split < small.gaps),
         ∃ cut : Nat, let trace := adjacentTrace split small.word
           trace.drop cut ++ trace.take cut ∈
@@ -125,9 +141,28 @@ theorem reduce_six_excess_to_core_orders (b : Braid) (knot : IsKnot b)
       · have impossible := minimal next collapse (by omega)
         omega
       · exact ⟨s,signI,fun h => False.elim (twiceJ h)⟩
-  refine .inr ⟨small,move',smallKnot,smallUnit,by omega,by omega,smallLetters,repeated,boundary,?_⟩
+  refine .inr ⟨small,move',smallKnot,smallUnit,by omega,by omega,smallLetters,repeated,boundary,?_,?_⟩
+  · intro next move length
+    exact minimal next move (by omega)
   intro split inside
   exact trace_orders_of_six_excess_core small smallKnot (by omega) (Nat.le_of_eq smallLetters)
     repeated split inside (fun cut => hasCut ⟨split,inside,cut⟩)
+
+theorem reduce_six_excess_to_core_orders (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
+    IsUnknot b ∨ ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
+      jonesCoefficient small = oneCoefficient ∧ 4 ≤ small.gaps ∧ small.gaps ≤ 5 ∧
+      small.word.length = small.gaps+6 ∧
+      (∀ i : Fin small.gaps, (small.word.map Crossing.index).count i ≥ 2) ∧
+      ShortBoundarySigns small ∧
+      ∀ (split : Nat) (inside : 0 < split ∧ split < small.gaps),
+        ∃ cut : Nat, let trace := adjacentTrace split small.word
+          trace.drop cut ++ trace.take cut ∈
+            sixExcessTraceOrders ((small.word.map Crossing.index).count ⟨split-1,by omega⟩)
+              ((small.word.map Crossing.index).count ⟨split,inside.2⟩) := by
+  rcases reduce_six_excess_to_core_orders_minimal b knot unit length with solved |
+    ⟨small,move,smallKnot,smallUnit,lower,upper,letters,repeated,boundary,_,orders⟩
+  · exact .inl solved
+  · exact .inr ⟨small,move,smallKnot,smallUnit,lower,upper,letters,repeated,boundary,orders⟩
 
 end Jones.OverlapPartition

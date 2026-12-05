@@ -137,6 +137,39 @@ boundary constraints, omitting words resolved by quick shortening. -/
 def sixExcessSignedWords (n : Nat) : List (BraidWord n) :=
   (signedProfiles n).filter fun w => !(quickReduction w).isSome
 
+/-- The sign and quick-shortening filters for a representative in the
+six-excess signed cover. -/
+def retainSixExcessSigning (w : BraidWord n) : Bool :=
+  firstPositive w && checkEnds w && !(quickReduction w).isSome
+
+private theorem unsigned_of_mem_signWord {n : Nat} {w : BraidWord n} {order : List Nat}
+    (member : w ∈ signWord n order) : unsigned w = order := by
+  induction order generalizing w with
+  | nil =>
+    have empty : w = [] := by simpa [signWord] using member
+    simp [empty, unsigned]
+  | cons i is ih =>
+    by_cases inside : i < n
+    · simp only [signWord, dite_eq_left inside, List.mem_flatMap, List.mem_cons,
+        List.not_mem_nil, or_false] at member
+      obtain ⟨suffix, known, rfl | rfl⟩ := member
+      all_goals
+        change i :: unsigned suffix = i :: is
+        rw [ih known]
+    · simp [signWord,inside] at member
+
+/-- Membership separates into the unsigned order and the filters on its signing. -/
+theorem mem_sixExcessSignedWords_iff (w : BraidWord n) :
+    w ∈ sixExcessSignedWords n ↔ unsigned w ∈ sixExcessUnsignedOrders n ∧
+      retainSixExcessSigning w = true := by
+  simp only [sixExcessSignedWords, signedProfiles, List.mem_filter, List.mem_flatMap,
+    retainSixExcessSigning, Bool.and_eq_true]
+  constructor
+  · intro ⟨⟨order,listed,signed,signs⟩,quick⟩
+    exact ⟨unsigned_of_mem_signWord signed ▸ listed,signs,quick⟩
+  · intro ⟨listed,signs,quick⟩
+    exact ⟨⟨unsigned w,listed,signWord_covers w,signs⟩,quick⟩
+
 theorem sixExcessSignedWords_width {w : BraidWord n}
     (member : w ∈ sixExcessSignedWords n) : n = 4 ∨ n = 5 := by
   obtain ⟨_,order,_⟩ := List.mem_flatMap.mp (List.mem_filter.mp member).1
@@ -158,23 +191,23 @@ private theorem quick_or_member (b : Braid) (knot : IsKnot b)
 
 /-- It suffices to decide the listed signed representatives to prove
 Jones unknot detection at crossing excess at most six. -/
-theorem reduce_six_excess_to_signed_words (b : Braid) (knot : IsKnot b)
+theorem reduce_six_excess_to_signed_words_minimal (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
     IsUnknot b ∨ ∃ small : Braid, small.word ∈ sixExcessSignedWords small.gaps ∧ IsKnot small ∧
-      jonesCoefficient small = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot small) := by
-  rcases reduce_six_excess_to_unsigned_orders b knot unit length with solved |
-    ⟨small,move,smallKnot,smallUnit,_,order,boundary⟩
+      jonesCoefficient small = oneCoefficient ∧ WidthMinimalAtSix small ∧ (IsUnknot b ↔ IsUnknot small) := by
+  rcases reduce_six_excess_to_unsigned_orders_minimal b knot unit length with solved |
+    ⟨small,move,smallKnot,smallUnit,_,order,boundary,minimal⟩
   · exact .inl solved
   have finish (a : Braid) (listed : a.word ∈ signedProfiles a.gaps) (aKnot : IsKnot a)
-      (aUnit : jonesCoefficient a = oneCoefficient) (iffUnknot : IsUnknot b ↔ IsUnknot a) :
+      (aUnit : jonesCoefficient a = oneCoefficient) (minimal : WidthMinimalAtSix a) (iffUnknot : IsUnknot b ↔ IsUnknot a) :
       IsUnknot b ∨ ∃ next : Braid, next.word ∈ sixExcessSignedWords next.gaps ∧ IsKnot next ∧
-        jonesCoefficient next = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot next) := by
+        jonesCoefficient next = oneCoefficient ∧ WidthMinimalAtSix next ∧ (IsUnknot b ↔ IsUnknot next) := by
     rcases quick_or_member a aKnot aUnit listed with solved | pending
     · exact .inl (iffUnknot.mpr solved)
-    · exact .inr ⟨a,pending,aKnot,aUnit,iffUnknot⟩
+    · exact .inr ⟨a,pending,aKnot,aUnit,minimal,iffUnknot⟩
   have unknot : IsUnknot b ↔ IsUnknot small := ⟨move.symm.trans,move.trans⟩
   by_cases positive : firstPositive small.word = true
-  · exact finish small (signed_membership small.word order positive boundary) smallKnot smallUnit unknot
+  · exact finish small (signed_membership small.word order positive boundary) smallKnot smallUnit minimal unknot
   have mirroredPositive : firstPositive small.mirror.word = true := by
     obtain ⟨n,w⟩ := small
     cases w with
@@ -194,6 +227,15 @@ theorem reduce_six_excess_to_signed_words (b : Braid) (knot : IsKnot b)
     simp [smallUnit,oneCoefficient]
   exact finish small.mirror
     (signed_membership _ mirroredOrder mirroredPositive (boundary_mirror small boundary))
-    mirroredKnot mirroredUnit (unknot.trans (isUnknot_mirror_iff small).symm)
+    mirroredKnot mirroredUnit minimal.mirror (unknot.trans (isUnknot_mirror_iff small).symm)
+
+theorem reduce_six_excess_to_signed_words (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
+    IsUnknot b ∨ ∃ small : Braid, small.word ∈ sixExcessSignedWords small.gaps ∧ IsKnot small ∧
+      jonesCoefficient small = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot small) := by
+  rcases reduce_six_excess_to_signed_words_minimal b knot unit length with solved |
+    ⟨small,member,smallKnot,smallUnit,_,equiv⟩
+  · exact .inl solved
+  · exact .inr ⟨small,member,smallKnot,smallUnit,equiv⟩
 
 end Jones.OverlapPartition

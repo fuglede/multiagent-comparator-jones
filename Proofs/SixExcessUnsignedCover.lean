@@ -508,13 +508,13 @@ private theorem boundarySigns_perm {u v : BraidWord n} (perm : v.Perm u)
 
 /-- Six-excess unit-Jones knots reduce to the unknot or to signed
 words on one of the checked unsigned representatives. -/
-theorem reduce_six_excess_to_unsigned_orders (b : Braid) (knot : IsKnot b)
+theorem reduce_six_excess_to_unsigned_orders_minimal (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
     IsUnknot b ∨ ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
       jonesCoefficient small = oneCoefficient ∧ (small.gaps = 4 ∨ small.gaps = 5) ∧
-      unsigned small.word ∈ sixExcessUnsignedOrders small.gaps ∧ ShortBoundarySigns small := by
-  rcases reduce_six_excess_to_core_orders b knot unit length with solved |
-    ⟨a,move,aKnot,_,lower,upper,letters,repeated,boundary,orders⟩
+      unsigned small.word ∈ sixExcessUnsignedOrders small.gaps ∧ ShortBoundarySigns small ∧ WidthMinimalAtSix small := by
+  rcases reduce_six_excess_to_core_orders_minimal b knot unit length with solved |
+    ⟨a,move,aKnot,_,lower,upper,letters,repeated,boundary,minimal,orders⟩
   · exact .inl solved
   obtain ⟨extra,profile,w,assembled,permutation,artin⟩ :=
     six_excess_assembly_cover a aKnot ⟨lower,upper⟩ letters repeated orders
@@ -522,6 +522,17 @@ theorem reduce_six_excess_to_unsigned_orders (b : Braid) (knot : IsKnot b)
   obtain ⟨word,root,perm,cycle⟩ := core_cycle_cover w width extra profile assembled
   have total : MarkovEquivalent b ⟨a.gaps,word⟩ := move.trans (artin.markov.trans cycle)
   exact .inr ⟨⟨a.gaps,word⟩,total,SingletonCut.isKnot_of_markov total knot,
-    (jonesCoefficient_markov total).symm.trans unit,width,root,boundarySigns_perm (perm.trans permutation) boundary⟩
+    (jonesCoefficient_markov total).symm.trans unit,width,root,boundarySigns_perm (perm.trans permutation) boundary,
+    minimal.of_same_width (artin.markov.trans cycle) rfl⟩
+
+theorem reduce_six_excess_to_unsigned_orders (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
+    IsUnknot b ∨ ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
+      jonesCoefficient small = oneCoefficient ∧ (small.gaps = 4 ∨ small.gaps = 5) ∧
+      unsigned small.word ∈ sixExcessUnsignedOrders small.gaps ∧ ShortBoundarySigns small := by
+  rcases reduce_six_excess_to_unsigned_orders_minimal b knot unit length with solved |
+    ⟨small,move,smallKnot,smallUnit,width,order,signs,_⟩
+  · exact .inl solved
+  · exact .inr ⟨small,move,smallKnot,smallUnit,width,order,signs⟩
 
 end Jones.OverlapPartition
