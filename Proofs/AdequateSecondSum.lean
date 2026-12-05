@@ -13,11 +13,11 @@ namespace Jones.Khovanov.Adequacy
 
 open ConcreteCube
 
-private def chosenEntries (base : Bool) : List α → List Bool → List α
+def chosenEntries (base : Bool) : List α → List Bool → List α
   | a :: as, bit :: bits => if bit = base then chosenEntries base as bits else a :: chosenEntries base as bits
   | _, _ => []
 
-private def classContribution [DecidableEq α] (a : α) (selected : List α) : Int :=
+def classContribution [DecidableEq α] (a : α) (selected : List α) : Int :=
   if selected.all (· == a) then paritySign (selected.length : Int) else 0
 
 private def secondWeight [DecidableEq α] (corner : Int) (selected : List α) : Int :=
@@ -59,7 +59,7 @@ private theorem chosenEntries_pair [DecidableEq α] (base : Bool) (a : α) (xs :
 
 /-- Restricting the flag sum to one class, including the empty choice,
 gives zero if that class occurs. -/
-private theorem sum_classContribution [DecidableEq α] (base : Bool) (a : α) (entries : List α) :
+theorem sum_classContribution [DecidableEq α] (base : Bool) (a : α) (entries : List α) :
     ((choices entries.length).map fun bits => classContribution a (chosenEntries base entries bits)).sum =
       if a ∈ entries then 0 else 1 := by
   induction entries with
@@ -152,7 +152,7 @@ def ParallelCountSaturated (b : Braid) (base : Bool) : Prop :=
     componentCount (rows b.word bits) + 2 =
       componentCount (cornerRows b.word base) + (selectedCrossings base bits).length
 
-private theorem chosenEntries_map (base : Bool) (indices : List ι) (entry : ι → α) (bits : ι → Bool) :
+theorem chosenEntries_map (base : Bool) (indices : List ι) (entry : ι → α) (bits : ι → Bool) :
     chosenEntries base (indices.map entry) (indices.map bits) =
       (indices.filter fun i => bits i != base).map entry := by
   induction indices with
@@ -162,7 +162,7 @@ private theorem chosenEntries_map (base : Bool) (indices : List ι) (entry : ι 
     · simp [chosenEntries, same, ih]
     · simp [chosenEntries, same, bne_iff_ne, ih]
 
-private theorem corner_term_sign (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
+theorem corner_term_sign (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
     paritySign (homologicalDegree b.word (codeHeight bits)) =
       cornerSign b base * paritySign ((selectedCrossings base bits).length : Int) := by
   unfold cornerSign
@@ -249,7 +249,7 @@ private theorem second_term_weight (b : Braid) (base : Bool) (adequate : IsAdequ
       rw [secondQuantum, vanish]
       simp [secondWeight, classContribution, notAll]
 
-private theorem count_map_mul (xs : List α) (c : Int) (f : α → Int) :
+theorem count_map_mul (xs : List α) (c : Int) (f : α → Int) :
     (xs.map fun x => c * f x).sum = c * (xs.map f).sum := by
   induction xs with
   | nil => simp

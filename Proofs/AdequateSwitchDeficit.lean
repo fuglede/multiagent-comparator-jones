@@ -10,7 +10,7 @@ namespace Jones.Khovanov.Adequacy
 
 open ConcreteCube ComponentGraph SmoothingOrientation ResolutionComponents
 
-private def toggle {m : Nat} (bits : Fin m → Bool) (i : Fin m) (j : Fin m) : Bool :=
+def toggle {m : Nat} (bits : Fin m → Bool) (i : Fin m) (j : Fin m) : Bool :=
   if j = i then !bits j else bits j
 
 private theorem rows_toggle (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
@@ -38,7 +38,7 @@ private theorem rows_toggle (word : BraidWord n) (bits : Fin word.length → Boo
     apply List.getElem?_eq_none_iff.mpr
     simpa using Nat.le_of_not_gt hk
 
-private theorem toggle_merges_iff (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
+theorem toggle_merges_iff (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
     componentCount (rows word (toggle bits i)) + 1 = componentCount (rows word bits) ↔
       ¬ Connected (closedEdges (rows word bits)) (i.val, word[i.val].index.val)
         (i.val+1, word[i.val].index.val+1) := by
@@ -79,7 +79,7 @@ private theorem toggle_count_cases (word : BraidWord n) (bits : Fin word.length 
 def switchedCode {m : Nat} (base : Bool) (chosen : List (Fin m)) (i : Fin m) : Bool :=
   if i ∈ chosen then !base else base
 
-private theorem switchedCode_cons {m : Nat} (base : Bool) (chosen : List (Fin m)) (i : Fin m)
+theorem switchedCode_cons {m : Nat} (base : Bool) (chosen : List (Fin m)) (i : Fin m)
     (fresh : i ∉ chosen) : switchedCode base (i :: chosen) = toggle (switchedCode base chosen) i := by
   funext j
   by_cases same : j = i
@@ -292,7 +292,7 @@ theorem selectedCrossings_length {m : Nat} (base : Bool) (bits : Fin m → Bool)
     simp only [selectedCrossings, same, ite_true]
     omega
 
-private theorem componentCount_positive (rs : ResolvedRows n) : 0 < componentCount rs := by
+theorem componentCount_positive (rs : ResolvedRows n) : 0 < componentCount rs := by
   obtain ⟨_, member, _, _⟩ := marked_vertex_unique_block rs
   rw [← closedComponents_length]
   exact List.length_pos_of_mem member

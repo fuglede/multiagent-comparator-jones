@@ -220,7 +220,7 @@ private theorem project_right {rows : Rows n} {r c : Nat}
   · have level : (r+1)/3 = r/3+1 := by omega
     simpa [collapse,level] using (Connected.edge cup)
 
-private theorem project_edge {rows : Rows n} {e : Edge} (he : e ∈ smoothingGraph rows) :
+theorem project_edge {rows : Rows n} {e : Edge} (he : e ∈ smoothingGraph rows) :
     Connected (closedEdges (routed rows)) (project e.1) (project e.2) := by
   rcases List.mem_append.mp he with around | along
   · obtain ⟨x,_,rfl⟩ := List.mem_map.mp around
@@ -373,17 +373,17 @@ theorem connected_iff {rows : Rows n} {u v : Vertex} (hu : u ∈ darts n (3*rows
   refine ⟨project_connected, fun path => ?_⟩
   exact (dart_to_lift hu).trans ((lift_connected path).trans (dart_to_lift hv).symm)
 
-private theorem projection_valid {rows : Rows n} {a : Vertex} (ha : a ∈ darts n (3*rows.length)) :
+theorem projection_valid {rows : Rows n} {a : Vertex} (ha : a ∈ darts n (3*rows.length)) :
     project a ∈ closedVertices n rows.length := by
   obtain ⟨row,col⟩ := Cylinder.mem_darts.mp ha
   exact mem_closedVertices.mpr ⟨by unfold project collapse; omega,col⟩
 
-private theorem lift_valid {rows : Rows n} {p : Vertex} (hp : p ∈ closedVertices n rows.length) :
+theorem lift_valid {rows : Rows n} {p : Vertex} (hp : p ∈ closedVertices n rows.length) :
     lift p ∈ darts n (3*rows.length) := by
   obtain ⟨row,col⟩ := mem_closedVertices.mp hp
   exact Cylinder.dart_mem (by omega) col (by decide)
 
-private theorem smoothing_edge_valid {rows : Rows n} {e : Edge} (he : e ∈ smoothingGraph rows) :
+theorem smoothing_edge_valid {rows : Rows n} {e : Edge} (he : e ∈ smoothingGraph rows) :
     e.1 ∈ darts n (3*rows.length) ∧ e.2 ∈ darts n (3*rows.length) := by
   rcases List.mem_append.mp he with rot | raw
   · obtain ⟨a,ha,rfl⟩ := List.mem_map.mp rot
@@ -444,14 +444,14 @@ def diagonalCorner (rows : Rows n) (r : Fin rows.length) (last : Bool) : Vertex 
 def saddleEnd (rows : Rows n) (r : Fin rows.length) (last : Bool) : Vertex :=
   if last then (saddleBand rows r).2 else (saddleBand rows r).1
 
-private theorem saddleEnd_valid (rows : Rows n) (r : Fin rows.length) (last : Bool) :
+theorem saddleEnd_valid (rows : Rows n) (r : Fin rows.length) (last : Bool) :
     saddleEnd rows r last ∈ darts n (3*rows.length) := by
   obtain ⟨left,right⟩ := (Cylinder.bands_matching n (3*rows.length)).ends _ (saddleBand_mem rows r)
   cases last
   · exact left
   · exact right
 
-private theorem projected_end_connected (rows : Rows n) (r : Fin rows.length) (last : Bool) :
+theorem projected_end_connected (rows : Rows n) (r : Fin rows.length) (last : Bool) :
     Connected (closedEdges (routed rows)) (project (saddleEnd rows r last)) (diagonalCorner rows r last) := by
   obtain ⟨left,right⟩ := saddle_projects_diagonal rows r
   cases last

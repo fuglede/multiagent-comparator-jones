@@ -11,21 +11,21 @@ open ConcreteCube ComponentGraph ResolutionComponents SmoothingOrientation
 open RibbonGraph.SaddleTile
 open RibbonGraph.SmoothingEmbedding (routed diagonalCorner parallel_saddle_face_count)
 
-private def cornerOriented (b : Braid) (base : Bool) := orientedRows b.word (fun _ => base)
+def cornerOriented (b : Braid) (base : Bool) := orientedRows b.word (fun _ => base)
 
-private def rowIndex (b : Braid) (base : Bool) (i : Fin b.word.length) : Fin (cornerOriented b base).length :=
+def rowIndex (b : Braid) (base : Bool) (i : Fin b.word.length) : Fin (cornerOriented b base).length :=
   i.cast (orientedRows_length b.word (fun _ => base)).symm
 
-private theorem rowIndex_injective (b : Braid) (base : Bool) : Function.Injective (rowIndex b base) :=
+theorem rowIndex_injective (b : Braid) (base : Bool) : Function.Injective (rowIndex b base) :=
   fun _ _ h => Fin.ext (congrArg (fun j : Fin (cornerOriented b base).length => j.val) h)
 
-private def crossingTag (b : Braid) (base : Bool) (i : Fin b.word.length) : Bool :=
+def crossingTag (b : Braid) (base : Bool) (i : Fin b.word.length) : Bool :=
   switchTag b.word[i.val].index.val (atCrossing b.word (fun _ => base) i).2
 
 private def layerSelection (b : Braid) (base : Bool) (chosen : List (Fin b.word.length)) (tag : Bool) :=
   chosen.filter fun i => crossingTag b base i == tag
 
-private theorem cornerOriented_at (b : Braid) (base : Bool) (i : Fin b.word.length) :
+theorem cornerOriented_at (b : Braid) (base : Bool) (i : Fin b.word.length) :
     (cornerOriented b base)[(rowIndex b base i).val] = atCrossing b.word (fun _ => base) i :=
   (List.getElem?_eq_some_iff.mp (rowAt_spec b.word (fun _ => base) i)).2
 
@@ -64,7 +64,7 @@ private theorem diagonal_word (b : Braid) (base : Bool) (i : Fin b.word.length) 
   rw [diagonalCorner,cornerOriented_at]
   simp [rowIndex,atCrossing] <;> cases last <;> rfl
 
-private theorem diagonal_rel (b : Braid) (base : Bool) (i j : Fin b.word.length) (left right : Bool) :
+theorem diagonal_rel (b : Braid) (base : Bool) (i j : Fin b.word.length) (left right : Bool) :
     Connected (closedEdges (routed (cornerOriented b base)))
       (diagonalCorner (cornerOriented b base) (rowIndex b base i) left)
       (diagonalCorner (cornerOriented b base) (rowIndex b base j) right) ↔
@@ -150,7 +150,7 @@ private theorem switched_empty {m : Nat} (base : Bool) :
   funext i
   simp [switchedCode]
 
-private theorem switched_of_perm {m : Nat} (base : Bool) {left right : List (Fin m)} (h : left.Perm right) :
+theorem switched_of_perm {m : Nat} (base : Bool) {left right : List (Fin m)} (h : left.Perm right) :
     switchedCode base left = switchedCode base right := by
   funext i
   simp only [switchedCode,h.mem_iff]

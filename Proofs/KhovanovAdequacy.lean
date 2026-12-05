@@ -279,7 +279,7 @@ theorem hasSaddleBound (b : Braid) : HasSaddleBound b := by
 def IsAdequateAt (b : Braid) (base : Bool) : Prop :=
   AdequateAt b.word.length (freeCircles b) base
 
-private theorem ofFn_const_eq_replicate (len : Nat) (base : Bool) :
+theorem ofFn_const_eq_replicate (len : Nat) (base : Bool) :
     List.ofFn (fun _ : Fin len => base) = List.replicate len base := by
   induction len with
   | zero => rfl
