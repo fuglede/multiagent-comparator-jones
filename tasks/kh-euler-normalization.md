@@ -1,12 +1,12 @@
 ---
 id: kh-euler-normalization
 title: Match reduced Khovanov Euler characteristic to Lean Jones
-status: open
+status: claimed
 area: math
 avenue: khovanov
 priority: 1
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-khovanov
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Specify the basepoint, smoothing order, grading shifts, variable substitution, w
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:00 UTC agent-khovanov: claimed
