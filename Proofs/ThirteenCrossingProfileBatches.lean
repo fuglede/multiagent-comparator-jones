@@ -4,10 +4,32 @@ import Proofs.ThirteenCrossingSignedCover
 
 namespace Jones.ThirteenCrossing
 
+/-- Every signing that survives the hints and matching test is detected. -/
+def OrdersCoveredWithHints (n : Nat) (orders : List (List Nat))
+    (hints : List Nat → List AdjacentProjection.LoweringHint) : Prop :=
+  ∀ r ∈ orders, ∀ w ∈ signedCandidates n r (hints r), IsKnot ⟨n,w⟩ →
+    jonesCoefficient ⟨n,w⟩ = oneCoefficient → IsUnknot ⟨n,w⟩
+
 /-- Every surviving signing of the supplied orders is detected. -/
 def OrdersCovered (n : Nat) (orders : List (List Nat)) : Prop :=
-  ∀ r ∈ orders, ∀ w ∈ signedCandidates n r [], IsKnot ⟨n,w⟩ →
-    jonesCoefficient ⟨n,w⟩ = oneCoefficient → IsUnknot ⟨n,w⟩
+  OrdersCoveredWithHints n orders (fun _ => [])
+
+theorem OrdersCovered.withHints {n : Nat} {orders : List (List Nat)} (cover : OrdersCovered n orders)
+    (hints : List Nat → List AdjacentProjection.LoweringHint) : OrdersCoveredWithHints n orders hints := by
+  intro r listed w member knot unit
+  exact cover r listed w (mem_signedCandidates_withoutHints member) knot unit
+
+/-- Check a hinted cover using the six-strand packed evaluator with early sign pruning. -/
+theorem ordersCovered_of_sixStrandSlotCheck (orders : List (List Nat))
+    (hints : List Nat → List AdjacentProjection.LoweringHint) (finish : BraidWord 5 → Bool)
+    (checked : (orders.all fun r => (signedPackedCandidates6WithSlots r (hints r)).all finish) = true)
+    (sound : ∀ w, finish w = true → IsKnot ⟨5,w⟩ →
+      jonesCoefficient ⟨5,w⟩ = oneCoefficient → IsUnknot ⟨5,w⟩) :
+    OrdersCoveredWithHints 5 orders hints := by
+  intro r listed w member knot unit
+  have accepted := List.all_eq_true.mp (List.all_eq_true.mp checked r listed) w
+    (mem_signedPackedCandidates6WithSlots_of_mem member)
+  exact sound w accepted knot unit
 
 /-- A checked packed cover suffices because it contains every exact signing. -/
 theorem ordersCovered_of_sixStrandPackedCheck (orders : List (List Nat))
@@ -68,6 +90,26 @@ theorem checkShortening_sound (fuel edits : Nat) (w : BraidWord n)
       (of_decide_eq_true certificate.accept) (SingletonCut.isKnot_of_markov certificate.sound knot)
       ((jonesCoefficient_markov certificate.sound).symm.trans unit))
 
+/-- Remove covered profiles while retaining a checked set of lowering hints for each order. -/
+theorem reduce_thirteen_to_uncovered_profiles_withHints (covered : Nat → List (List Nat))
+    (hints : Nat → List Nat → List AdjacentProjection.LoweringHint)
+    (checked : ∀ n, (n = 3 ∨ n = 5) → ∀ r ∈ unsignedOrders n (13-2*n),
+      (hints n r).all (AdjacentProjection.checkLoweringHint (AdjacentProjection.decodeIndices n r)) = true)
+    (certified : ∀ n p, p ∈ covered n → OrdersCoveredWithHints n (ordersFor n p) (hints n))
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n), p ∉ covered n ∧
+        ∃ r ∈ ordersFor n p, ∃ w ∈ signedCandidates n r (hints n r), IsKnot ⟨n,w⟩ ∧
+          jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_thirteen_using_hints hints checked b length knot unit with done |
+    ⟨n,width,r,order,w,eligible,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · obtain ⟨p,profile,listed⟩ := List.mem_flatMap.mp order
+    by_cases ready : p ∈ covered n
+    · exact .inl (equiv.mpr (certified n p ready r listed w eligible wKnot wUnit))
+    · exact .inr ⟨n,width,p,profile,ready,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+
 /-- Checked profiles can be removed from the remaining detection statement. -/
 theorem reduce_thirteen_to_uncovered_profiles (covered : Nat → List (List Nat))
     (certified : ∀ n p, p ∈ covered n → OrdersCovered n (ordersFor n p))
@@ -76,13 +118,7 @@ theorem reduce_thirteen_to_uncovered_profiles (covered : Nat → List (List Nat)
     IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧
       ∃ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n), p ∉ covered n ∧
         ∃ r ∈ ordersFor n p, ∃ w ∈ signedCandidates n r [], IsKnot ⟨n,w⟩ ∧
-          jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
-  rcases reduce_thirteen_using_hints (fun _ _ => []) (by simp) b length knot unit with done |
-    ⟨n,width,r,order,w,eligible,wKnot,wUnit,equiv⟩
-  · exact .inl done
-  · obtain ⟨p,profile,listed⟩ := List.mem_flatMap.mp order
-    by_cases ready : p ∈ covered n
-    · exact .inl (equiv.mpr (certified n p ready r listed w eligible wKnot wUnit))
-    · exact .inr ⟨n,width,p,profile,ready,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+          jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) :=
+  reduce_thirteen_to_uncovered_profiles_withHints covered (fun _ _ => []) (by simp) certified b length knot unit
 
 end Jones.ThirteenCrossing

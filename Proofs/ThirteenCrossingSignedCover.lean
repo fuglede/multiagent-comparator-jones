@@ -47,6 +47,68 @@ theorem mem_signedPackedCandidates6_of_mem {r : List Nat} {hints : List Lowering
   intro v eligible
   exact signings_indices_at_width (List.mem_filter.mp eligible).1
 
+theorem mem_signedCandidates_withoutHints {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord n} (member : w ∈ signedCandidates n r hints) :
+    w ∈ signedCandidates n r [] := by
+  obtain ⟨listed,checks⟩ := List.mem_filter.mp member
+  simp only [signingChecks, Bool.and_eq_true] at checks
+  exact List.mem_filter.mpr ⟨listed, by
+    simpa only [signingChecks, noApplicableHints, List.all_nil, Bool.and_true, Bool.and_eq_true]
+      using And.intro checks.1.1 checks.2⟩
+
+private def hintSlots (length : Nat) (hints : List LoweringHint) : List (Nat × Nat × Nat) :=
+  hints.filterMap fun h => BraidReduction.braidSlots length h.cut h.first h.second h.third
+
+private theorem hintSlots_pass {w : BraidWord n} {hints : List LoweringHint}
+    (pass : noApplicableHints w hints = true) :
+    (hintSlots w.length hints).all (fun ps => !(BraidReduction.signsAtSlots w ps)) = true := by
+  apply List.all_eq_true.mpr
+  intro ps member
+  obtain ⟨h,listed,computed⟩ := List.mem_filterMap.mp member
+  rw [BraidReduction.signsAtSlots_correct _ _ _ _ _ _ computed]
+  exact List.all_eq_true.mp pass h listed
+
+private def signingInputsWithSlots (n : Nat) (r : List Nat) (hints : List LoweringHint) :
+    List (BraidWord n) :=
+  let order := decodeIndices n r
+  let words := signingsAvoidingSlots order (hintSlots order.length hints)
+  words.filter fun w => signingChecks w hints
+
+private theorem mem_signingInputsWithSlots {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord n} (member : w ∈ signedCandidates n r hints) :
+    w ∈ signingInputsWithSlots n r hints ∧ matchingTest ⟨n,w⟩ = true := by
+  obtain ⟨listed,checks⟩ := List.mem_filter.mp member
+  obtain ⟨signCheck, unit⟩ := Bool.and_eq_true_iff.mp checks
+  have hintPass : noApplicableHints w hints = true := (Bool.and_eq_true_iff.mp signCheck).2
+  have length : w.length = (decodeIndices n r).length := by
+    simpa only [List.length_map] using congrArg List.length (signings_indices_at_width listed)
+  have pruned := mem_signingsAvoidingSlots listed (length ▸ hintSlots_pass hintPass)
+  exact ⟨List.mem_filter.mpr ⟨pruned,signCheck⟩,unit⟩
+
+/-- Apply the sign constraints of the hints while generating the signings. -/
+def signedCandidatesWithSlots (n : Nat) (r : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
+  (signingInputsWithSlots n r hints).filter fun w => matchingTest ⟨n,w⟩
+
+theorem mem_signedCandidatesWithSlots_of_mem {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord n} (member : w ∈ signedCandidates n r hints) :
+    w ∈ signedCandidatesWithSlots n r hints :=
+  List.mem_filter.mpr (mem_signingInputsWithSlots member)
+
+/-- Use the same early sign constraints with the packed six-strand evaluator. -/
+def signedPackedCandidates6WithSlots (r : List Nat) (hints : List LoweringHint) : List (BraidWord 5) :=
+  packedUnitAtTwoForModelSparse Strands6.model (decodeIndices 5 r) (signingInputsWithSlots 5 r hints)
+
+theorem mem_signedPackedCandidates6WithSlots_of_mem {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord 5} (member : w ∈ signedCandidates 5 r hints) :
+    w ∈ signedPackedCandidates6WithSlots r hints := by
+  obtain ⟨eligible,unit⟩ := mem_signingInputsWithSlots member
+  unfold signedPackedCandidates6WithSlots
+  rw [packedUnitAtTwoForModelSparse_eq]
+  refine mem_packedUnitAtTwoForModel_of_unitAtTwo Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
+    ?_ eligible unit
+  intro v listed
+  exact signingsAvoidingSlots_indices (List.mem_filter.mp listed).1
+
 private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (length : w.length = 13)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
     (least : IsLeastNormal w) (positive : firstPositive w = true) (ends : ShortBoundarySigns ⟨n,w⟩)

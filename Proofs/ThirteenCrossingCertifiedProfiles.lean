@@ -4,6 +4,9 @@ import Proofs.ThirteenCrossingProfile922
 import Proofs.ThirteenCrossingProfile22522
 import Proofs.ThirteenCrossingProfile32224
 import Proofs.ThirteenCrossingProfile52222
+import Proofs.ThirteenCrossingHintedProfiles.Profile436
+import Proofs.ThirteenCrossingHintedProfiles.Profile526
+import Proofs.ThirteenCrossingHintedProfiles.Profile724
 
 /-! The completed thirteen-crossing profiles and the remaining detection statement. -/
 
@@ -49,5 +52,37 @@ theorem reduce_thirteen_to_remaining_profiles
         ∃ r ∈ ordersFor n p, ∃ w ∈ signedCandidates n r [], IsKnot ⟨n,w⟩ ∧
           jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
   exact reduce_thirteen_to_uncovered_profiles certifiedProfiles certifiedProfiles_covered b length knot unit
+
+/-- The four-strand profiles checked with lowering hints, together with the existing cover. -/
+def certifiedHintedProfiles (n : Nat) : List (List Nat) :=
+  (if n = 3 then [[4,3,6],[5,2,6],[7,2,4]] else []) ++ certifiedProfiles n
+
+open HintedProfiles in
+theorem certifiedHintedProfiles_covered (n : Nat) (p : List Nat)
+    (member : p ∈ certifiedHintedProfiles n) :
+    OrdersCoveredWithHints n (ordersFor n p) (profileLoweringHints n) := by
+  rcases List.mem_append.mp member with checked | existing
+  · by_cases width : n = 3
+    · subst n
+      simp only [ite_true, List.mem_cons, List.mem_nil_iff, or_false] at checked
+      rcases checked with rfl | rfl | rfl
+      · exact cover436
+      · exact cover526
+      · exact cover724
+    · simp [width] at checked
+  · exact (certifiedProfiles_covered n p existing).withHints _
+
+open HintedProfiles in
+/-- Generate and apply sound lowering hints for every remaining unsigned order. -/
+theorem reduce_thirteen_with_computed_hints
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n), p ∉ certifiedHintedProfiles n ∧
+        ∃ r ∈ ordersFor n p,
+          ∃ w ∈ signedCandidates n r (profileLoweringHints n r), IsKnot ⟨n,w⟩ ∧
+            jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) :=
+  reduce_thirteen_to_uncovered_profiles_withHints certifiedHintedProfiles profileLoweringHints
+    (fun n _ r _ => profileLoweringHints_checked n r) certifiedHintedProfiles_covered b length knot unit
 
 end Jones.ThirteenCrossing

@@ -182,4 +182,32 @@ def loweringHints (order : List (Fin n)) : List LoweringHint :=
         return ⟨cut,i,j,k,targetCut⟩
       | _ => none)
 
+theorem loweringHints_checked (order : List (Fin n)) :
+    (loweringHints order).all (checkLoweringHint order) = true := by
+  apply List.all_eq_true.mpr
+  intro hint listed
+  obtain ⟨cut,_,atCut⟩ := List.mem_flatMap.mp listed
+  obtain ⟨edit,_,built⟩ := List.mem_filterMap.mp atCut
+  cases edit with
+  | braid i j k =>
+    let positive : BraidWord n := order.map fun index => ⟨index,.positive⟩
+    change (do
+      let result ← BraidReduction.replay positive [.cycle cut,.braid i j k]
+      let targetCut ← (List.range result.target.length).find? (lowerAt positive result.target)
+      return ⟨cut,i,j,k,targetCut⟩) = some hint at built
+    cases replayed : BraidReduction.replay positive [.cycle cut,.braid i j k] with
+    | none => simp [replayed] at built
+    | some result =>
+      simp only [replayed, bind, Option.bind] at built
+      cases target : (List.range result.target.length).find? (lowerAt positive result.target) with
+      | none => simp [target] at built
+      | some targetCut =>
+        simp only [target, Pure.pure, Option.some.injEq] at built
+        subst hint
+        change (BraidReduction.replay positive [.cycle cut,.braid i j k]).any
+          (fun reached => lowerAt positive reached.target targetCut) = true
+        rw [replayed, Option.any_some]
+        exact List.find?_some target
+  | cycle _ | exposeCycle _ | cancel _ _ | insert _ _ => simp at built
+
 end Jones.AdjacentProjection
