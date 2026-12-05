@@ -4,7 +4,7 @@ title: Prove Jones detection using clear cyclic arcs between repeated crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [adjacent-twist-adequacy]
@@ -44,3 +44,4 @@ state-sum search. The unrestricted Comparator statement remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): extends twist detection to caps separated by clear arcs.
