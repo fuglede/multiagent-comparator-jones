@@ -113,17 +113,34 @@ private def terminal (b : Braid) : Option (Certificate b) :=
     some ⟨[], eq_unknot_of_no_gaps b h ▸ MarkovEquivalent.refl unknot⟩
   else none
 
-/-- Search up to `fuel` steps, allowing at most `edits` length-preserving
-Artin rewrites along each branch. Each step can start with a cyclic permutation. -/
-def certify : (fuel edits : Nat) → (b : Braid) → Option (Certificate b)
-  | 0, _, b => terminal b
-  | k + 1, edits, b => (terminal b).orElse fun _ =>
-    let extend (remaining : Nat) (move : Move b) : Option (Certificate b) :=
-      (certify k remaining move.next).map fun tail =>
-        ⟨move.via ++ move.next :: tail.trace, .trans move.sound tail.sound⟩
+private def search {Finish : Braid → Type}
+    (stop : (b : Braid) → Option (Finish b))
+    (prepend : {b : Braid} → (move : Move b) → Finish move.next → Finish b) :
+    (fuel edits : Nat) → (b : Braid) → Option (Finish b)
+  | 0, _, b => stop b
+  | k + 1, edits, b => (stop b).orElse fun _ =>
+    let extend (remaining : Nat) (move : Move b) : Option (Finish b) :=
+      (search stop prepend k remaining move.next).map (prepend move)
     ((atCuts b fun word => [tryCancel word, tryDestabilize word]).findSome? (extend edits)).orElse
       fun _ => match edits with
         | 0 => none
         | extra + 1 => (atCuts b fun word => [tryCommute word, tryBraid word]).findSome? (extend extra)
+
+/-- Search up to `fuel` steps, allowing at most `edits` length-preserving
+Artin rewrites along each branch. Each step can start with a cyclic permutation. -/
+def certify : (fuel edits : Nat) → (b : Braid) → Option (Certificate b) :=
+  search terminal fun move tail =>
+    ⟨move.via ++ move.next :: tail.trace, .trans move.sound tail.sound⟩
+
+/-- A verified reduction to a braid satisfying a supplied Boolean test. -/
+structure ReductionTo (goal : Braid → Bool) (b : Braid) where
+  reached : Braid
+  sound : MarkovEquivalent b reached
+  accept : goal reached = true
+
+/-- Search for a representative that passes the supplied test. -/
+def reduceTo (goal : Braid → Bool) : (fuel edits : Nat) → (b : Braid) → Option (ReductionTo goal b) :=
+  search (fun b => if h : goal b = true then some ⟨b,.refl b,h⟩ else none)
+    (fun move tail => ⟨tail.reached,.trans move.sound tail.sound,tail.accept⟩)
 
 end Jones.BraidReduction

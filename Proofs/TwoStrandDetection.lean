@@ -319,6 +319,11 @@ theorem artin_single_of_unit (w : BraidWord 1)
   subst n
   exact ⟨s, reduce.artin⟩
 
+/-- Reduce a two-strand unit-Jones word to a single signed crossing. -/
+theorem single_of_unit (w : BraidWord 1) (h : jonesCoefficient ⟨1, w⟩ = oneCoefficient) :
+    ∃ s : Sign, SignedArtin.Equivalent w [⟨0,s⟩] :=
+  artin_single_of_unit w h
+
 private theorem detects_two_strands (w : BraidWord 1)
     (h : jonesCoefficient ⟨1, w⟩ = oneCoefficient) : IsUnknot ⟨1, w⟩ := by
   obtain ⟨s, reduce⟩ := artin_single_of_unit w h
