@@ -64,7 +64,8 @@ theorem representative_without_singletons (b : Braid) :
   · exact ⟨b,.refl _,Nat.le_refl _,rfl,fun i h => hasSingleton ⟨i,h⟩⟩
 termination_by b.gaps
 
-private theorem knot_of_markov {a b : Braid} (move : MarkovEquivalent a b) (knot : IsKnot a) : IsKnot b := by
+/-- Knot closure is preserved by Markov equivalence. -/
+theorem isKnot_of_markov {a b : Braid} (move : MarkovEquivalent a b) (knot : IsKnot a) : IsKnot b := by
   have same := jonesCoefficient_markov move
   have coefficients : coefficient (referencePolynomial a) = coefficient (referencePolynomial b) := by
     funext e
@@ -90,7 +91,7 @@ theorem reduce_width_by_excess (b : Braid) (knot : IsKnot b) :
       small.word.length + b.gaps = b.word.length + small.gaps ∧
       ∀ i : Fin small.gaps, (small.word.map Crossing.index).count i ≥ 2 := by
   obtain ⟨small,move,lower,extra,none⟩ := representative_without_singletons b
-  have smallKnot := knot_of_markov move knot
+  have smallKnot := isKnot_of_markov move knot
   obtain ⟨residual,length,counts⟩ := GeneratorRepetition.extra_indices_after_two small smallKnot none
   refine ⟨small,move,smallKnot,lower,by omega,extra,?_⟩
   intro i

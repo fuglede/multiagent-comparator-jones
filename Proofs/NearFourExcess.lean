@@ -22,12 +22,12 @@ def fourExcessCore (b : Braid) : Prop :=
 representative with no singleton generators. Above three strands,
 the only remaining width and length pairs are four strands and seven
 crossings, or five strands and eight crossings. -/
-theorem four_excess_cases (b : Braid) (knot : IsKnot b)
+theorem four_excess_cases_bounded (b : Braid) (knot : IsKnot b)
     (length : b.word.length ≤ b.gaps+4) :
-    ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
+    ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧ small.gaps ≤ b.gaps ∧
       (small.gaps ≤ 2 ∨ fourExcessCore small) := by
-  obtain ⟨small,move,smallKnot,_,bound,slack,repeated⟩ := reduce_width_by_excess b knot
-  refine ⟨small,move,smallKnot,?_⟩
+  obtain ⟨small,move,smallKnot,narrower,bound,slack,repeated⟩ := reduce_width_by_excess b knot
+  refine ⟨small,move,smallKnot,narrower,?_⟩
   have widths : small.gaps ≤ 4 := by omega
   have shorter : small.word.length ≤ small.gaps+4 := by omega
   obtain ⟨residual, size, counts⟩ := GeneratorRepetition.extra_indices_after_two small smallKnot (fun i eq => by
@@ -48,6 +48,15 @@ theorem four_excess_cases (b : Braid) (knot : IsKnot b)
   · have empty : residual = [] := List.eq_nil_of_length_eq_zero (by omega)
     rw [empty] at counts
     exact .inr (.inr ⟨gaps,len,counts⟩)
+
+/-- The two remaining multiplicity families exhaust the cases above
+three strands at crossing excess at most four. -/
+theorem four_excess_cases (b : Braid) (knot : IsKnot b)
+    (length : b.word.length ≤ b.gaps+4) :
+    ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
+      (small.gaps ≤ 2 ∨ fourExcessCore small) := by
+  obtain ⟨small,move,smallKnot,_,casesWidths⟩ := four_excess_cases_bounded b knot length
+  exact ⟨small,move,smallKnot,casesWidths⟩
 
 /-- Detection with excess at most four is equivalent to detection in
 the two remaining families after singleton collapse. -/

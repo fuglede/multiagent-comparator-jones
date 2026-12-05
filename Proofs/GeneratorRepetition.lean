@@ -164,6 +164,17 @@ private theorem split_first [DecidableEq α] (a : α) (word : List α) (member :
       obtain ⟨before, after, rfl, missing⟩ := ih hm
       exact ⟨c :: before, after, rfl, by simp [Ne.symm h, missing]⟩
 
+/-- If neither neighbor of a double generator occurs in both cyclic arcs,
+the braid permutation cannot be a single cycle. -/
+theorem cycleCount_ne_one_of_double_arcs (i : Fin n) (middle suffix : List (Fin n))
+    (hmid : i ∉ middle) (hsuf : i ∉ suffix)
+    (left : (∀ j ∈ middle, j.val + 1 ≠ i.val) ∨ ∀ j ∈ suffix, j.val + 1 ≠ i.val)
+    (right : (∀ j ∈ middle, j.val ≠ i.val + 1) ∨ ∀ j ∈ suffix, j.val ≠ i.val + 1) :
+    cycleCount (i :: middle ++ i :: suffix) ≠ 1 := by
+  obtain ⟨predicate, invariant, a, b, ha, hb, yes, no⟩ :=
+    rotated_obstruction i middle suffix hmid hsuf left right
+  exact no_single_cycle _ predicate invariant ha hb yes no
+
 private theorem neighbor_misses_arc (i : Fin n) (before middle after : List (Fin n))
     (near : Fin n → Prop) (unique : ∀ a b, near a → near b → a = b)
     (bound : ∀ j, near j → (before ++ i :: (middle ++ i :: after)).count j ≤ 1) :
