@@ -1,7 +1,7 @@
 ---
 id: five-strand-trace-formula
 title: Prove the five-strand Jones trace formula through Temperley-Lieb blocks
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 2
@@ -88,3 +88,4 @@ four-strand-unit-constraints.
 - 2026-12-05 21:04 UTC jones-opus: claimed
 - 2026-12-05 21:07 UTC jones-opus: Numerical (exact over Q, 1875 evaluations, 0 mismatches): sum over states = U5(d) + U3(d)*T4 + U1(d)*T5, with T4 = reduced Burau trace at t = A^-4 (unscaled; generator 1 + A^-2s e_i) and T5 = 5-dim standard module. Script: scripts/five-strand-trace-check.py. Lean plan: reuse Strands5.model (42 verified states). Block actions of the 42 diagrams on V3 (dim 4) and V1 (dim 5) as monomial data checked by decide; one generic lemma lifts them to the weighted-trace recurrence, as in FourStrandTrace.
 - 2026-12-05 21:13 UTC jones-opus: Lean (no sorry, standard axioms): FiveStrandBlocks.lean (block data checked by decide; weightedTrace_cons, and weightedTrace_nil = Markov trace on all 42 diagrams) and FiveStrandJonesTrace.evaluate_jones_trace: d V(A) = (-1)^w A^(-2w) (U5 + U3 tr3 + U1 tr1) for every 5-strand word at every nonzero rational A. Next: tr3 = reduced Burau trace at t = A^-4, then the unit-Jones corollary.
+- 2026-12-05 22:17 UTC jones-opus: submitted

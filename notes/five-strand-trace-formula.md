@@ -50,16 +50,16 @@ All public theorems use only `propext`, `Classical.choice` and `Quot.sound`. Eac
 
 `scripts/five-strand-trace-check.py` reimplements the state sum independently. It confirms the formula exactly over ℚ:
 - at `A = 2`, `3/2` and `−5/3`;
-- for all 625 words of length at most 3, plus 40 random words of length 5 to 9;
+- for all 585 words of length at most 3, plus 40 random words of length 5 to 9 (625 words);
 - 1875 evaluations in total, with no mismatches.
 
 It also confirms that the V₃ trace is the reduced Burau trace with no rescaling.
 
 ## What it gives
 
-Five strands is the first width where the reduced Burau representation is known to be unfaithful (Bigelow 1999). Caveat from lit-1: a Burau kernel element is not known to give trivial Jones polynomial, because the 5-dimensional block must also act trivially. In Jones' formula above, a five-strand counterexample must satisfy:
-- the unit equation at every `A`;
-- that equation couples the Burau trace to `T₅`.
+Five strands is the first width where the reduced Burau representation is known to be unfaithful (Bigelow 1999). Caveat from lit-1: a Burau kernel element is not known to give trivial Jones polynomial. What the Lean theorem gives is an identity of traces, not of block matrices. So it yields only a necessary trace condition: if a five-strand knot word has unit Jones polynomial, then
+- `d = (−1)^e A^(−2e) [U₅(d) + U₃(d) tr Bur(t) + U₁(d) T₅(A)]` holds at every nonzero rational `A` (`unitJones_trace_constraint`);
+- equivalently, the writhe and `T₅` determine `tr Bur` (`unitJones_burauTrace`). A statement about the full block matrices, such as whether a Burau kernel element forces trivial Jones, would need a separate argument.
 
 **Follow-ups:**
 - Identify `T₅` with a named representation: the 5-dimensional summand of the Jones representation of `B₅`, at `t = A⁻⁴`.
