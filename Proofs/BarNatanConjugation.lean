@@ -46,7 +46,7 @@ private theorem sum_map' (xs : List α) (g : α → β) (f : β → Bool) :
     sum (xs.map g) f = sum xs (fun x => f (g x)) := by
   induction xs <;> simp_all
 
-private theorem sum_fiber (bits : Fin w.length → Bool) (f : Labeling → Bool) :
+theorem sum_fiber (bits : Fin w.length → Bool) (f : Labeling → Bool) :
     sum (fiber w bits) (fun s => f s.labels) = sum (labelings (closedComponents (rows w bits))) f := by
   rw [fiber, sum_map', ← sum_map' _ Subtype.val f, attach_values]
 
@@ -218,7 +218,7 @@ theorem transform_differential_transform (v : Vector (State w)) (t : State w) :
     have off : m.bits i = false := by rw [mem_fiber.mp hm]; exact Bool.eq_false_iff.mpr enabled
     simp [BarNatan.downFlag, off]
 
-private theorem sum_states_at (bits : Fin w.length → Bool) (f : State w → Bool) :
+theorem sum_states_at (bits : Fin w.length → Bool) (f : State w → Bool) :
     letI := Classical.propDecidable
     sum (states w) (fun s => decide (s.bits = bits) && f s) = sum (fiber w bits) f := by
   classical

@@ -27,6 +27,14 @@ structure FilteredModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Compl
     transferred.classInDegree (homological ordinary.terminal) p (fromOriginal x)
   classAbove_iff : ∀ {q x}, d.classAbove (quantum c) q x ↔
     transferred.classAbove (quantum ordinary.terminal) q (fromOriginal x)
+  lowerVector : Vector c.Index → Vector ordinary.terminal.Index
+  lower_add : ∀ u v, lowerVector (add u v) = add (lowerVector u) (lowerVector v)
+  lower_zero : lowerVector zero = zero
+  lower_chain : ∀ v, lowerVector (d.d v) = transferred.d (lowerVector v)
+  lower_above : ∀ {q v}, Above (quantum c) q v → Above (quantum ordinary.terminal) q (lowerVector v)
+  lower_representative : ∀ v : d.Cycle,
+    Quotient.mk _ ⟨lowerVector v.val, by rw [← lower_chain, v.property, lower_zero]⟩ =
+      fromOriginal (Quotient.mk _ v)
 
 private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length ≤ fuel)
     (d : Complex c.Index) (keepOrdinary : Preserves (quantum c) c.differential)
@@ -47,7 +55,13 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
               from_to := fun _ => rfl
               from_zero := rfl
               from_degree := fun h => h
-              classAbove_iff := Iff.rfl }
+              classAbove_iff := Iff.rfl
+              lowerVector := id
+              lower_add := fun _ _ => rfl
+              lower_zero := rfl
+              lower_chain := fun _ => rfl
+              lower_above := fun h => h
+              lower_representative := fun _ => rfl }
     · rename_i other found
       have contra := hf.symm.trans found
       simp at contra
@@ -65,6 +79,11 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
         (e.reduced_preserves same keepOrdinary) (lifted.reduced_preserves same keepDeformed)
         (e.reduced_agree same keepOrdinary keepDeformed agree)
         (lifted.reduced_raises_degree adjacent shift)
+      have gap : quantum c lifted.target - quantum c lifted.source ≤ 0 := by
+        change quantum c e.target - quantum c e.source ≤ 0
+        omega
+      have keep : RaisesFiltration (quantum c) 0 d := fun hv => by
+        simpa only [Int.add_zero] using keepDeformed hv
       unfold reduceWithin
       split
       · rename_i absent
@@ -84,13 +103,15 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                   (tail.from_to h)
                 from_zero := (congrArg tail.fromOriginal lifted.fromHomology_zeroClass).trans tail.from_zero
                 from_degree := fun h => tail.from_degree (lifted.fromHomology_degree adjacent shift h)
-                classAbove_iff := fun {q x} => by
-                  have gap : quantum c lifted.target - quantum c lifted.source ≤ 0 := by
-                    change quantum c e.target - quantum c e.source ≤ 0
-                    omega
-                  have keep : RaisesFiltration (quantum c) 0 d := fun hv => by
-                    simpa only [Int.add_zero] using keepDeformed hv
-                  exact (lifted.classAbove_cancel_iff (q := q) gap keep x).trans tail.classAbove_iff }
+                classAbove_iff := fun {q x} => (lifted.classAbove_cancel_iff (q := q) gap keep x).trans tail.classAbove_iff
+                lowerVector := fun v => tail.lowerVector (lifted.retract v)
+                lower_add := fun u v => (congrArg tail.lowerVector (lifted.retract_add u v)).trans (tail.lower_add _ _)
+                lower_zero := (congrArg tail.lowerVector lifted.retract_zero).trans tail.lower_zero
+                lower_chain := fun v => (congrArg tail.lowerVector (lifted.retract_chain v)).trans (tail.lower_chain _)
+                lower_above := fun h => tail.lower_above (lifted.retract_above gap keep h)
+                lower_representative := fun v => tail.lower_representative
+                  ⟨lifted.retract v.val, (lifted.retract_chain v.val).symm.trans
+                    ((congrArg lifted.retract v.property).trans lifted.retract_zero)⟩ }
 termination_by structural fuel
 
 /-- Replay the ordinary certified cancellation steps on the filtered complex. -/

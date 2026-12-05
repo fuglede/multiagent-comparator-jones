@@ -27,6 +27,13 @@ theorem sum_congr {l : List α} {f g : α → Bool} (agree : ∀ a ∈ l, f a = 
     rw [sum_cons, sum_cons, agree a List.mem_cons_self,
       ih (fun x hx => agree x (List.mem_cons_of_mem _ hx))]
 
+theorem sum_map_eq (xs : List α) (g : α → β) (f : β → Bool) :
+    sum (xs.map g) f = sum xs (fun x => f (g x)) := by
+  induction xs <;> simp_all
+
+theorem sum_perm {xs ys : List α} (perm : xs.Perm ys) (f : α → Bool) : sum xs f = sum ys f :=
+  perm.foldr_eq' (fun a _ b _ c => Bool.xor_left_comm (f b) (f a) c) false
+
 @[simp] theorem sum_false (xs : List α) : sum xs (fun _ => false) = false := by
   induction xs <;> simp_all
 

@@ -263,19 +263,6 @@ private theorem free_coefficient (w : BraidWord n) :
   · rw [vertexColor_outside rs (endState w false).valid hx, vertexColor_outside rs (canonical w).valid hx]
     rfl
 
-private theorem project_is_basis (b : Braid) (knot : IsKnot b) :
-    BarNatan.project (fun _ : State b.word => true) = basis (canonical b.word) := by
-  funext t
-  by_cases isolated : BarNatan.firstFree t = none
-  · have eq := eq_canonical_of_knot_of_forced b knot t ((BarNatan.firstFree_none_iff t).mp isolated)
-    subst t
-    simp [BarNatan.project, basis, isolated]
-  · have ne : canonical b.word ≠ t := by
-      intro eq
-      subst t
-      exact isolated ((BarNatan.firstFree_none_iff _).mpr (canonical_forced b.word))
-    simp [BarNatan.project, basis, isolated, ne]
-
 private theorem basis_homological {w : BraidWord n} (s : State w) :
     supportedIn (fun t : State w => t.bidegree.1) s.bidegree.1 (basis s) := by
   intro t outside
@@ -328,7 +315,7 @@ theorem canonical_positive (b : Braid) (knot : IsKnot b) (positive : ∀ c ∈ b
     have uRep : Quotient.mk _ u = monomialClass b true := rfl
     have on : u.val target = true := by
       change changeCube (BarNatan.project (fun _ => true)) target = true
-      rw [project_is_basis b knot]
+      rw [project_canonical_basis b knot]
       exact (changeCube_basis_at (s := canonical b.word) (t := target) rfl).trans (full_coefficient b.word)
     obtain ⟨z,boundary⟩ := Quotient.exact (rep.trans uRep.symm)
     have eq : (monomialComplex b.word).d z target = (v.val target ^^ u.val target) := congrFun boundary target

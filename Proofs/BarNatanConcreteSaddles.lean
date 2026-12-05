@@ -74,7 +74,7 @@ private theorem orientedRows_raised (i : Fin word.length) (s t : State word)
   rw [raised]
   exact BraidCubeDifferential.rows_raise word s.bits i enabled
 
-private theorem diagonal_iff_color (i : Fin word.length) (s t : State word)
+theorem diagonal_iff_color (i : Fin word.length) (s t : State word)
     (enabled : s.bits i = false) (raised : t.bits = raise s.bits i) :
     localCoefficient idempotentRule i s t = true ↔ s.color = t.color := by
   have nextColor : Coloring (graph ((orientedRows word s.bits).set i.val

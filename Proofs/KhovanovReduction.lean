@@ -172,6 +172,25 @@ theorem differential_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodu
   rw [d.map_scale]
   rfl
 
+/-- An additive Boolean-valued functional is determined by its values on the basis. -/
+theorem evaluate_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
+    (complete : ∀ s, s ∈ nodes) (evaluate : Vector α → Bool)
+    (linear : ∀ u v, evaluate (add u v) = (evaluate u ^^ evaluate v)) (v : Vector α) :
+    evaluate v = sum nodes (fun s => v s && evaluate (basis s)) := by
+  have onZero : evaluate zero = false := by
+    have h := linear zero zero
+    simpa using h
+  have sums (list : List α) (f : α → Vector α) :
+      evaluate (sumVectors list f) = sum list (fun s => evaluate (f s)) := by
+    induction list with
+    | nil => exact onZero
+    | cons s list ih => rw [sumVectors_cons, linear, ih, Linearization.sum_cons]
+  have h := congrArg evaluate (sum_of_basis nodes nd complete v).symm
+  rw [h, sums]
+  apply Linearization.sum_congr
+  intro s _
+  cases eq : v s <;> simp [onZero]
+
 /-- A linear differential on this finite basis vanishes if all its columns vanish. -/
 theorem differential_eq_zero_of_zero_columns (c : FiniteComplex) (d : Complex c.Index)
     (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by

@@ -114,6 +114,11 @@ private theorem project_above {q step : Int} {v : Vector α}
   intro a below
   simp [Entry.project, add, support a below, left a below, right a below]
 
+theorem retract_above {q step : Int} {v : Vector α}
+    (gap : grade e.target - grade e.source ≤ step) (shift : RaisesFiltration grade step d₀)
+    (support : Above grade q v) : Above (fun a : e.Surviving => grade a.val) q (e.retract v) :=
+  fun a ha => e.project_above gap shift support a.val ha
+
 /-- Cancellation at the least available filtration increase induces a filtered map on homology. -/
 theorem fromHomology_above {step q : Int} (gap : grade e.target - grade e.source ≤ step)
     (shift : RaisesFiltration grade step d₀) {h : d₀.Homology} (support : d₀.classAbove grade q h) :
