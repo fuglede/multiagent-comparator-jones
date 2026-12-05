@@ -262,13 +262,43 @@ def edge {word : BraidWord n} (i : Fin word.length) (s : State word) : List (Sta
   else (outputs i s).attach.map fun t =>
     ⟨raise s.bits i, t.val, (List.mem_filter.mp t.property).1⟩
 
+theorem edge_nodup {word : BraidWord n} (i : Fin word.length) (s : State word) :
+    (edge i s).Nodup := by
+  unfold edge
+  split
+  · simp
+  · have hn : (outputs i s).Nodup := (labelings_nodup _).filter _
+    have nd : ((outputs i s).attach.map Subtype.val).Nodup := by
+      rw [show (outputs i s).attach.map Subtype.val = outputs i s from
+        (List.attach_map_val (f := id) (l := outputs i s)).trans (List.map_id _)]
+      exact hn
+    apply List.pairwise_map.mpr
+    refine List.Pairwise.imp ?_ (List.pairwise_map.mp nd)
+    intro a b ne eq
+    exact ne (congrArg State.labels eq)
+
+theorem mem_edge_iff {word : BraidWord n} (i : Fin word.length) (s t : State word) :
+    t ∈ edge i s ↔ s.bits i = false ∧ t.bits = raise s.bits i ∧
+      allowed (rows word s.bits) (source i.val (atCrossing word s.bits i).1.val)
+        (source i.val ((atCrossing word s.bits i).1.val + 1)) s.color t.color = true := by
+  cases h : s.bits i
+  · rw [edge, ite_eq_right (by simp [h])]
+    constructor
+    · intro ht
+      obtain ⟨a, _, rfl⟩ := List.mem_map.mp ht
+      exact ⟨rfl, rfl, (List.mem_filter.mp a.property).2⟩
+    · rintro ⟨_, bits, rule⟩
+      have valid : t.labels ∈ labelings (closedComponents (rows word (raise s.bits i))) :=
+        bits ▸ t.valid
+      have hLabels : t.labels ∈ outputs i s := List.mem_filter.mpr ⟨valid, rule⟩
+      refine List.mem_map.mpr ⟨⟨t.labels, hLabels⟩, List.mem_attach _ _, ?_⟩
+      apply State.ext_by_bits_color bits.symm
+      rfl
+  · simp [edge, h]
+
 private theorem target_bits {word : BraidWord n} (i : Fin word.length)
-    {s t : State word} (ht : t ∈ edge i s) : t.bits = raise s.bits i := by
-  by_cases h : s.bits i = true
-  · simp [edge, h] at ht
-  · rw [edge, ite_eq_right h] at ht
-    obtain ⟨a, _, rfl⟩ := List.mem_map.mp ht
-    rfl
+    {s t : State word} (ht : t ∈ edge i s) : t.bits = raise s.bits i :=
+  ((mem_edge_iff i s t).mp ht).2.1
 
 private theorem ofFn_raise {m : Nat} (bits : Fin m → Bool) (i : Fin m) :
     List.ofFn (raise bits i) = (List.ofFn bits).set i.val true := by
@@ -281,14 +311,16 @@ private theorem ofFn_raise {m : Nat} (bits : Fin m → Bool) (i : Fin m) :
   · have ne : (⟨j, by simpa using hj⟩ : Fin m) ≠ i := fun e => h (congrArg Fin.val e).symm
     simp [h, raise_other _ ne]
 
+theorem codeHeight_raise {m : Nat} (bits : Fin m → Bool) (i : Fin m) (enabled : bits i = false) :
+    codeHeight (raise bits i) = codeHeight bits + 1 := by
+  rw [codeHeight, ofFn_raise, List.countP_set (by simp), List.getElem_ofFn]
+  simp [enabled, codeHeight]
+
 theorem edge_height {word : BraidWord n} (i : Fin word.length) {s t : State word}
     (ht : t ∈ edge i s) : t.height = s.height + 1 := by
-  by_cases hi : s.bits i = true
-  · simp [edge, hi] at ht
-  · have hFalse : s.bits i = false := Bool.eq_false_iff.mpr hi
-    unfold State.height codeHeight
-    rw [target_bits i ht, ofFn_raise, List.countP_set (by simp), List.getElem_ofFn]
-    simp [hFalse]
+  obtain ⟨enabled, bits, _⟩ := (mem_edge_iff i s t).mp ht
+  change codeHeight t.bits = codeHeight s.bits + 1
+  rw [bits, codeHeight_raise _ _ enabled]
 
 theorem edge_raises_homological_degree {word : BraidWord n} (i : Fin word.length) {s t : State word}
     (ht : t ∈ edge i s) : t.bidegree.1 = s.bidegree.1 + 1 := by
@@ -347,7 +379,7 @@ private theorem ofEnhancement_toEnhancement (fallback s : State word) :
 
 end State
 
-private theorem leftSource_mem (word : BraidWord n) (bits : Fin word.length → Bool)
+theorem leftSource_mem (word : BraidWord n) (bits : Fin word.length → Bool)
     (i : Fin word.length) :
     BraidCubeDifferential.leftSource word i ∈ closedVertices n (rows word bits).length := by
   have hr := i.isLt
@@ -356,7 +388,7 @@ private theorem leftSource_mem (word : BraidWord n) (bits : Fin word.length → 
     mem_closedVertices, source]
   split <;> (constructor <;> dsimp <;> omega)
 
-private theorem rightSource_mem (word : BraidWord n) (bits : Fin word.length → Bool)
+theorem rightSource_mem (word : BraidWord n) (bits : Fin word.length → Bool)
     (i : Fin word.length) :
     BraidCubeDifferential.rightSource word i ∈ closedVertices n (rows word bits).length := by
   have hr := i.isLt
@@ -392,7 +424,7 @@ theorem toEnhancement_edge (i : Fin word.length) (s : State word) :
   · have h : s.bits i = true := by cases hb : s.bits i <;> simp_all
     simp [edge, BraidCubeDifferential.edge, State.toEnhancement, h]
 
-private theorem labelDegree_of_circleWeight (s : State word) :
+theorem labelDegree_of_circleWeight (s : State word) :
     labelDegree s.labels = BraidSaddleConnectivity.circleWeight (orientedRows word s.bits) s.color + 1 := by
   have hr := congrArg (fun l : Labeling => l.countP Prod.snd)
     (readColor_vertexColor (rows word s.bits) s.valid)
