@@ -4,7 +4,7 @@ title: Prove Jones detection for homogeneous braid words with locally paired cro
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [one-opposite-crossing-detection]
@@ -46,3 +46,4 @@ The unrestricted Comparator statement remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 20:39 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): extends two-sided adequacy to homogeneous words with adjacent identical twists.
