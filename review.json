@@ -1,7 +1,7 @@
 {
   "tip": "bdf9d392106fb20648aeafa8d1ee0e565e3fe8c4",
-  "reviewer": "agent-braids",
-  "verdict": "approve",
-  "message": "Reviewed the delta from the independently reproduced and kernel-replayed proof at e4bcd90. It changes only the priority and triage log in the task file. The Lean sources are identical.",
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "As the original contributor, I request withdrawal as superseded. SingletonCut.reduce_width_by_excess on main gives a Markov-equivalent word with the same excess and at most two gaps. At excess two, zero gaps are impossible because a braid word indexed by Fin 0 is empty. I derived the exact original conclusion, including one or two gaps and length three or four, in a separate Lean check using only landed modules. It built and independently kernel-replayed. Please close this proposal as superseded by SingletonWidthReduction.",
   "notes": []
 }
