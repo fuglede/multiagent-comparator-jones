@@ -171,6 +171,154 @@ private theorem collapse_of_unique_neighbor (i j : Fin n) (s t u : Sign)
     collapse_of_signed_arc i j s t u left right other adjacent compatible farLeft farRight
       (fun c hc same => noI c (List.mem_append_right _ hc) (congrArg Fin.val same))
 
+/-- A singleton neighbor in a cyclic arc forces opposite signs when a
+one-crossing width reduction is unavailable. -/
+private theorem signs_of_singleton_arc (i j : Fin n) (s t : Sign) (u v : BraidWord n)
+    (adjacent : Adjacent i j) (onlyNeighbor : ∀ k : Fin n, Adjacent i k → k = j)
+    (noI : ∀ c ∈ u ++ v, c.index.val ≠ i.val)
+    (noReduction : ¬ ∃ small : Braid, small.gaps+1 = n ∧
+      small.word.length+1 = (⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v).length ∧
+      MarkovEquivalent ⟨n,⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v⟩ small)
+    (once : (u.map Crossing.index).count j = 1) :
+    t = s ∧ ∀ c ∈ u, c.index = j → c.sign = s.flip := by
+  obtain ⟨left,⟨k,p⟩,right,rfl,hk,noJ⟩ := GeneratorCut.split_of_count_one u j once
+  change k = j at hk
+  subst k
+  have incompatible : ¬ (s = p ∨ t = p) :=
+    fun signs => noReduction
+      (collapse_of_unique_neighbor i j s p t left right v adjacent onlyNeighbor noI noJ signs)
+  have ⟨same, opposite⟩ : t = s ∧ p = s.flip := by
+    cases s <;> cases t <;> cases p <;> simp_all [Sign.flip]
+  refine ⟨same, fun c member atJ => ?_⟩
+  rcases List.mem_append.mp member with before | tail
+  · exact False.elim (noJ c (List.mem_append_right _ before) (congrArg Fin.val atJ))
+  rcases List.mem_cons.mp tail with rfl | after
+  · exact opposite
+  · exact False.elim (noJ c (List.mem_append_left _ after) (congrArg Fin.val atJ))
+
+/-- Rotate a doubled boundary generator to the start of the word. Both
+intervening arcs contain its neighbor. If a single adjacent crossing lies
+in either arc, the boundary signs agree and that crossing has the
+opposite sign. -/
+theorem arcs_of_double_boundary (b : Braid) (knot : IsKnot b) (i j : Fin b.gaps)
+    (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val)
+    (onlyNeighbor : ∀ k : Fin b.gaps, i.val + 1 = k.val ∨ k.val + 1 = i.val → k = j)
+    (doubleI : (b.word.map Crossing.index).count i = 2)
+    (noReduction : ¬ ∃ small : Braid, small.gaps+1 = b.gaps ∧
+      small.word.length+1 = b.word.length ∧ MarkovEquivalent b small) :
+    ∃ (s t : Sign) (u v : BraidWord b.gaps),
+      b.word.Perm (⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v) ∧
+      MarkovEquivalent b ⟨b.gaps,⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v⟩ ∧
+      (∀ c ∈ u ++ v, c.index ≠ i) ∧
+      (u.map Crossing.index).count j + (v.map Crossing.index).count j =
+        (b.word.map Crossing.index).count j ∧
+      ∀ arc ∈ [u,v], 0 < (arc.map Crossing.index).count j ∧
+        ((arc.map Crossing.index).count j = 1 →
+          t = s ∧ ∀ c ∈ arc, c.index = j → c.sign = s.flip) := by
+  obtain ⟨n,w⟩ := b
+  obtain ⟨s,t,u,v,perm,rotate,noI⟩ := rotate_double w i doubleI
+  have knot' := SingletonCut.isKnot_of_markov rotate knot
+  obtain ⟨uMem,vMem⟩ := neighbor_in_each_arc i j s t u v onlyNeighbor noI knot'
+  have distinct : i ≠ j := by
+    rintro rfl
+    rcases adjacent with h | h <;> omega
+  have total := ((perm.map Crossing.index).count_eq j).symm
+  simp only [List.map_append, List.map_cons, List.count_cons, List.count_append,
+    beq_eq_false_iff_ne.mpr distinct, Bool.false_eq_true, ite_false, Nat.add_zero] at total
+  have swapped : MarkovEquivalent ⟨n,⟨i,s⟩ :: u ++ ⟨i,t⟩ :: v⟩
+      ⟨n,⟨i,t⟩ :: v ++ ⟨i,s⟩ :: u⟩ := by
+    simpa only [List.cons_append, List.append_assoc] using
+      (MarkovEquivalent.step (.cycle (⟨i,s⟩ :: u) (⟨i,t⟩ :: v)))
+  refine ⟨s,t,u,v,perm,rotate,fun c hc h => noI c hc (congrArg Fin.val h),total,?_⟩
+  intro arc member
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl
+  · refine ⟨List.count_pos_iff.mpr uMem, ?_⟩
+    apply signs_of_singleton_arc i j s t _ _ adjacent onlyNeighbor noI
+    rintro ⟨small,gaps,size,move⟩
+    exact noReduction ⟨small,gaps,size.trans perm.length_eq.symm,rotate.trans move⟩
+  · refine ⟨List.count_pos_iff.mpr vMem, fun once => ?_⟩
+    obtain ⟨same, signs⟩ := signs_of_singleton_arc i j t s _ _ adjacent onlyNeighbor
+      (fun c hc => noI c (List.mem_append.mpr (List.mem_append.mp hc).symm)) (by
+        rintro ⟨small,gaps,size,move⟩
+        refine noReduction ⟨small,gaps,?_,rotate.trans (swapped.trans move)⟩
+        rw [perm.length_eq, size]
+        simp only [List.length_append, List.length_cons]
+        omega) once
+    exact ⟨same.symm, by simpa only [same] using signs⟩
+
+private theorem homogeneous_of_same_double {i : Fin n} {s : Sign} {w u v : BraidWord n}
+    (perm : w.Perm (⟨i,s⟩ :: u ++ ⟨i,s⟩ :: v))
+    (noI : ∀ c ∈ u ++ v, c.index ≠ i) :
+    ∀ c ∈ w, c.index = i → c.sign = s := by
+  intro c member atI
+  rcases List.mem_cons.mp (perm.mem_iff.mp member) with rfl | tail
+  · rfl
+  rcases List.mem_append.mp tail with inU | rest
+  · exact False.elim (noI c (List.mem_append_left _ inU) atI)
+  rcases List.mem_cons.mp rest with rfl | inV
+  · rfl
+  · exact False.elim (noI c (List.mem_append_right _ inV) atI)
+
+/-- Opposite signs on a doubled boundary force at least two neighboring
+crossings in each cyclic arc if one-crossing width reduction fails. -/
+theorem arcs_of_mixed_double_boundary (b : Braid) (knot : IsKnot b) (i j : Fin b.gaps)
+    (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val)
+    (onlyNeighbor : ∀ k : Fin b.gaps, i.val + 1 = k.val ∨ k.val + 1 = i.val → k = j)
+    (doubleI : (b.word.map Crossing.index).count i = 2)
+    (mixed : ¬ ∃ s : Sign, ∀ c ∈ b.word, c.index = i → c.sign = s)
+    (noReduction : ¬ ∃ small : Braid, small.gaps+1 = b.gaps ∧
+      small.word.length+1 = b.word.length ∧ MarkovEquivalent b small) :
+    ∃ (s : Sign) (u v : BraidWord b.gaps),
+      b.word.Perm (⟨i,s⟩ :: u ++ ⟨i,s.flip⟩ :: v) ∧
+      MarkovEquivalent b ⟨b.gaps,⟨i,s⟩ :: u ++ ⟨i,s.flip⟩ :: v⟩ ∧
+      (∀ c ∈ u ++ v, c.index ≠ i) ∧
+      (u.map Crossing.index).count j + (v.map Crossing.index).count j =
+        (b.word.map Crossing.index).count j ∧
+      2 ≤ (u.map Crossing.index).count j ∧ 2 ≤ (v.map Crossing.index).count j := by
+  obtain ⟨s,t,u,v,perm,rotate,noI,total,arcs⟩ :=
+    arcs_of_double_boundary b knot i j adjacent onlyNeighbor doubleI noReduction
+  have different : t ≠ s := fun h => mixed ⟨s, homogeneous_of_same_double (h ▸ perm) noI⟩
+  have opposite : t = s.flip := by cases s <;> cases t <;> simp_all [Sign.flip]
+  have two (arc : BraidWord b.gaps) (member : arc ∈ [u,v]) :
+      2 ≤ (arc.map Crossing.index).count j := by
+    obtain ⟨pos,sign⟩ := arcs arc member
+    have notOnce : (arc.map Crossing.index).count j ≠ 1 :=
+      fun once => different (sign once).1
+    omega
+  exact ⟨s,u,v,opposite ▸ perm,opposite ▸ rotate,noI,total,two u (by simp),two v (by simp)⟩
+
+/-- A doubled boundary with a neighbor occurring at most three times
+reduces in width or has constant sign, and one cyclic arc contains a
+single neighbor of the opposite sign. -/
+theorem collapse_or_single_opposite_neighbor (b : Braid) (knot : IsKnot b) (i j : Fin b.gaps)
+    (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val)
+    (onlyNeighbor : ∀ k : Fin b.gaps, i.val + 1 = k.val ∨ k.val + 1 = i.val → k = j)
+    (doubleI : (b.word.map Crossing.index).count i = 2)
+    (fewJ : (b.word.map Crossing.index).count j ≤ 3) :
+    (∃ small : Braid, small.gaps+1 = b.gaps ∧ small.word.length+1 = b.word.length ∧
+      MarkovEquivalent b small) ∨
+    ∃ (s : Sign) (u v : BraidWord b.gaps),
+      b.word.Perm (⟨i,s⟩ :: u ++ ⟨i,s⟩ :: v) ∧
+      (∀ c ∈ u ++ v, c.index ≠ i) ∧
+      ∃ arc ∈ [u,v], (arc.map Crossing.index).count j = 1 ∧
+        ∀ c ∈ arc, c.index = j → c.sign = s.flip := by
+  by_cases reduction : ∃ small : Braid, small.gaps+1 = b.gaps ∧
+      small.word.length+1 = b.word.length ∧ MarkovEquivalent b small
+  · exact .inl reduction
+  obtain ⟨s,t,u,v,perm,_,noI,total,arcs⟩ :=
+    arcs_of_double_boundary b knot i j adjacent onlyNeighbor doubleI reduction
+  have uPos := (arcs u (by simp)).1
+  have vPos := (arcs v (by simp)).1
+  have singleton : ∃ arc ∈ [u,v], (arc.map Crossing.index).count j = 1 := by
+    by_cases uOnce : (u.map Crossing.index).count j = 1
+    · exact ⟨u,by simp,uOnce⟩
+    · exact ⟨v,by simp,by omega⟩
+  obtain ⟨arc,member,once⟩ := singleton
+  obtain ⟨same, opposite⟩ := (arcs arc member).2 once
+  subst t
+  exact .inr ⟨s,u,v,perm,noI,arc,member,once,opposite⟩
+
 /-- If a doubled boundary generator has a doubled neighbor, either the
 braid can lose one strand and one crossing, or the two generators
 occur with constant and opposite signs. -/
@@ -183,75 +331,29 @@ theorem collapse_or_opposite_signs (b : Braid) (knot : IsKnot b) (i j : Fin b.ga
       MarkovEquivalent b small) ∨
     ∃ s : Sign, (∀ c ∈ b.word, c.index = i → c.sign = s) ∧
       ∀ c ∈ b.word, c.index = j → c.sign = s.flip := by
-  obtain ⟨n,w⟩ := b
-  obtain ⟨s,t,u,v,perm,rotate,noI⟩ := rotate_double w i doubleI
-  have knot' := SingletonCut.isKnot_of_markov rotate knot
-  obtain ⟨uMem,vMem⟩ := neighbor_in_each_arc i j s t u v onlyNeighbor noI knot'
-  have uPos := List.count_pos_iff.mpr uMem
-  have vPos := List.count_pos_iff.mpr vMem
-  have distinct : i ≠ j := by
-    intro same
-    subst j
-    rcases adjacent with h | h <;> omega
-  have total := ((perm.map Crossing.index).count_eq j).symm.trans doubleJ
-  simp only [List.map_append, List.map_cons, List.count_cons, List.count_append,
-    beq_eq_false_iff_ne.mpr distinct, Bool.false_eq_true, ite_false, Nat.add_zero] at total
+  by_cases reduction : ∃ small : Braid, small.gaps+1 = b.gaps ∧
+      small.word.length+1 = b.word.length ∧ MarkovEquivalent b small
+  · exact .inl reduction
+  obtain ⟨s,t,u,v,perm,_,noI,total,arcs⟩ :=
+    arcs_of_double_boundary b knot i j adjacent onlyNeighbor doubleI reduction
+  obtain ⟨uPos,uSign⟩ := arcs u (by simp)
+  obtain ⟨vPos,vSign⟩ := arcs v (by simp)
   have uOnce : (u.map Crossing.index).count j = 1 := by omega
   have vOnce : (v.map Crossing.index).count j = 1 := by omega
-  obtain ⟨ul,⟨a,p⟩,ur,decompU,ha,noJU⟩ := GeneratorCut.split_of_count_one u j uOnce
-  obtain ⟨vl,⟨d,q⟩,vr,decompV,hd,noJV⟩ := GeneratorCut.split_of_count_one v j vOnce
-  change a = j at ha
-  change d = j at hd
-  subst a d
-  subst u v
-  by_cases first : s = p ∨ t = p
-  · obtain ⟨small,gaps,size,move⟩ := collapse_of_unique_neighbor i j s p t ul ur
-      (vl ++ ⟨j,q⟩ :: vr) adjacent onlyNeighbor noI noJU first
-    exact .inl ⟨small,gaps,size.trans perm.length_eq.symm,rotate.trans move⟩
-  by_cases second : t = q ∨ s = q
-  · have swapped : MarkovEquivalent ⟨n,⟨i,s⟩ :: (ul ++ ⟨j,p⟩ :: ur) ++ ⟨i,t⟩ :: (vl ++ ⟨j,q⟩ :: vr)⟩
-        ⟨n,⟨i,t⟩ :: (vl ++ ⟨j,q⟩ :: vr) ++ ⟨i,s⟩ :: (ul ++ ⟨j,p⟩ :: ur)⟩ := by
-      simpa only [List.cons_append, List.append_assoc] using
-        (MarkovEquivalent.step (.cycle (⟨i,s⟩ :: (ul ++ ⟨j,p⟩ :: ur)) (⟨i,t⟩ :: (vl ++ ⟨j,q⟩ :: vr))))
-    obtain ⟨small,gaps,size,move⟩ := collapse_of_unique_neighbor i j t q s vl vr
-      (ul ++ ⟨j,p⟩ :: ur) adjacent onlyNeighbor
-      (fun c hc => noI c (List.mem_append.mpr (List.mem_append.mp hc).symm)) noJV second
-    refine .inl ⟨small,gaps,?_,rotate.trans (swapped.trans move)⟩
-    rw [perm.length_eq, size]
-    simp only [List.length_append, List.length_cons]
-    omega
-  have signs : t = s ∧ p = s.flip ∧ q = s.flip := by
-    cases s <;> cases t <;> cases p <;> cases q <;> simp_all [Sign.flip]
-  obtain ⟨eqT,eqP,eqQ⟩ := signs
-  subst t p q
-  refine .inr ⟨s,?_,?_⟩
-  · intro c member atI
-    have mem := perm.mem_iff.mp member
-    rcases List.mem_cons.mp mem with rfl | tail
-    · rfl
-    rcases List.mem_append.mp tail with inside | rest
-    · exact False.elim (noI c (List.mem_append_left _ inside) (congrArg Fin.val atI))
-    rcases List.mem_cons.mp rest with rfl | inside
-    · rfl
-    · exact False.elim (noI c (List.mem_append_right _ inside) (congrArg Fin.val atI))
-  · intro c member atJ
-    have mem := perm.mem_iff.mp member
-    have notI : c.index ≠ i := fun same => distinct (same.symm.trans atJ)
-    rcases List.mem_cons.mp mem with eq | tail
-    · exact False.elim (notI (congrArg Crossing.index eq))
-    rcases List.mem_append.mp tail with left | rest
-    · rcases List.mem_append.mp left with inUL | near
-      · exact False.elim (noJU c (List.mem_append_right _ inUL) (congrArg Fin.val atJ))
-      rcases List.mem_cons.mp near with rfl | inUR
-      · rfl
-      · exact False.elim (noJU c (List.mem_append_left _ inUR) (congrArg Fin.val atJ))
-    rcases List.mem_cons.mp rest with eq | right
-    · exact False.elim (notI (congrArg Crossing.index eq))
-    rcases List.mem_append.mp right with inVL | near
-    · exact False.elim (noJV c (List.mem_append_right _ inVL) (congrArg Fin.val atJ))
-    rcases List.mem_cons.mp near with rfl | inVR
-    · rfl
-    · exact False.elim (noJV c (List.mem_append_left _ inVR) (congrArg Fin.val atJ))
+  obtain ⟨same, oppositeU⟩ := uSign uOnce
+  have oppositeV := (vSign vOnce).2
+  subst t
+  have distinct : i ≠ j := by
+    rintro rfl
+    rcases adjacent with h | h <;> omega
+  refine .inr ⟨s,homogeneous_of_same_double perm noI,fun c member atJ => ?_⟩
+  rcases List.mem_cons.mp (perm.mem_iff.mp member) with rfl | tail
+  · exact False.elim (distinct atJ)
+  rcases List.mem_append.mp tail with inU | rest
+  · exact oppositeU c inU atJ
+  rcases List.mem_cons.mp rest with rfl | inV
+  · exact False.elim (distinct atJ)
+  · exact oppositeV c inV atJ
 
 /-- The homogeneous sign profiles forced by the two boundary pairs. -/
 def fiveStrandSign (left right : Sign) (i : Nat) : Sign :=

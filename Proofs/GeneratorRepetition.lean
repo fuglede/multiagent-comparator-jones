@@ -45,19 +45,6 @@ private theorem follow_fixes_if_avoids (indices : List (Fin n)) (x : Nat)
     rw [show swap j.val x = x by simp [swap, a.symm, b.symm]]
     exact ih fun i hi => avoid i (List.mem_cons_of_mem _ hi)
 
-private theorem follow_commutes_if_far (indices : List (Fin n)) (i : Fin n)
-    (far : ∀ j ∈ indices, j.val + 1 < i.val ∨ i.val + 1 < j.val) (x : Nat) :
-    follow indices (swap i.val x) = swap i.val (follow indices x) := by
-  induction indices generalizing x with
-  | nil => rfl
-  | cons j tail ih =>
-    have gap := far j List.mem_cons_self
-    have commute (y : Nat) : swap j.val (swap i.val y) = swap i.val (swap j.val y) := by
-      unfold swap
-      repeat' first | omega | split
-    change follow tail (swap j.val (swap i.val x)) = swap i.val (follow tail (swap j.val x))
-    rw [commute, ih (fun k hk => far k (List.mem_cons_of_mem _ hk))]
-
 private theorem no_single_cycle (indices : List (Fin n)) (p : Nat → Prop)
     (invariant : ∀ x, p (follow indices x) ↔ p x)
     {a b : Nat} (ha : a ≤ n) (hb : b ≤ n) (inside : p a) (outside : ¬ p b) :
@@ -86,15 +73,6 @@ private abbrev NoLeft (i : Fin n) (word : List (Fin n)) : Prop :=
 private abbrev NoRight (i : Fin n) (word : List (Fin n)) : Prop :=
   ∀ j ∈ word, j.val ≠ i.val + 1
 
-private theorem far_of_no_neighbors (word : List (Fin n)) (i : Fin n)
-    (missing : i ∉ word) (left : NoLeft i word) (right : NoRight i word) :
-    ∀ j ∈ word, j.val + 1 < i.val ∨ i.val + 1 < j.val := by
-  intro j hj
-  have ne : j.val ≠ i.val := fun h => missing ((Fin.ext h) ▸ hj)
-  have low := left j hj
-  have high := right j hj
-  omega
-
 private theorem fixes_left (word : List (Fin n)) (i : Fin n)
     (missing : i ∉ word) (left : NoLeft i word) : follow word i.val = i.val :=
   follow_fixes_if_avoids word i.val fun j hj => ⟨fun h => missing ((Fin.ext h) ▸ hj), left j hj⟩
@@ -115,10 +93,23 @@ private theorem fixed_invariant (indices : List (Fin n)) (a : Nat)
   · rintro rfl
     exact fixed
 
+private theorem follow_commutes_of_fixed (indices : List (Fin n)) (i x : Nat)
+    (left : follow indices i = i) (right : follow indices (i+1) = i+1) :
+    follow indices (swap i x) = swap i (follow indices x) := by
+  by_cases atLeft : x = i
+  · subst x
+    simp [swap, left, right]
+  by_cases atRight : x = i+1
+  · subst x
+    simp [swap, left, right]
+  have movedLeft : follow indices x ≠ i := fun h => atLeft ((fixed_invariant _ _ left _).mp h)
+  have movedRight : follow indices x ≠ i+1 := fun h => atRight ((fixed_invariant _ _ right _).mp h)
+  simp [swap, atLeft, atRight, movedLeft, movedRight]
+
 private theorem rotated_obstruction (i : Fin n) (middle suffix : List (Fin n))
     (hmid : i ∉ middle) (hsuf : i ∉ suffix)
-    (left : NoLeft i middle ∨ NoLeft i suffix)
-    (right : NoRight i middle ∨ NoRight i suffix) :
+    (left : follow middle i.val = i.val ∨ follow suffix i.val = i.val)
+    (right : follow middle (i.val+1) = i.val+1 ∨ follow suffix (i.val+1) = i.val+1) :
     ∃ (p : Nat → Prop), (∀ x, p (follow (i :: middle ++ i :: suffix) x) ↔ p x) ∧
       ∃ a b : Nat, a ≤ n ∧ b ≤ n ∧ p a ∧ ¬ p b := by
   have hi := i.isLt
@@ -132,16 +123,16 @@ private theorem rotated_obstruction (i : Fin n) (middle suffix : List (Fin n))
   · refine ⟨(· ≤ i.val), ?_, i.val, i.val + 1, by omega, by omega, by omega, by omega⟩
     intro x
     change follow (i :: middle ++ i :: suffix) x ≤ i.val ↔ x ≤ i.val
-    rw [cycle, follow_commutes_if_far middle i (far_of_no_neighbors middle i hmid leftM rightM),
+    rw [cycle, follow_commutes_of_fixed middle i.val _ leftM rightM,
       swap_involutive, follow_cut suffix i hsuf, follow_cut middle i hmid]
   · have fixed : follow (i :: middle ++ i :: suffix) (i.val + 1) = i.val + 1 := by
-      rw [cycle, show swap i.val (i.val + 1) = i.val by simp [swap], fixes_left middle i hmid leftM,
-        show swap i.val i.val = i.val + 1 by simp [swap], fixes_right suffix i hsuf rightS]
+      rw [cycle, show swap i.val (i.val + 1) = i.val by simp [swap], leftM,
+        show swap i.val i.val = i.val + 1 by simp [swap], rightS]
     exact ⟨(· = i.val + 1), fixed_invariant _ _ fixed, i.val + 1, i.val,
       by omega, by omega, rfl, by omega⟩
   · have fixed : follow (i :: middle ++ i :: suffix) i.val = i.val := by
-      rw [cycle, show swap i.val i.val = i.val + 1 by simp [swap], fixes_right middle i hmid rightM,
-        show swap i.val (i.val + 1) = i.val by simp [swap], fixes_left suffix i hsuf leftS]
+      rw [cycle, show swap i.val i.val = i.val + 1 by simp [swap], rightM,
+        show swap i.val (i.val + 1) = i.val by simp [swap], leftS]
     exact ⟨(· = i.val), fixed_invariant _ _ fixed, i.val, i.val + 1,
       by omega, by omega, rfl, by omega⟩
   · refine ⟨(fun x => swap i.val x ≤ i.val), ?_, i.val + 1, i.val,
@@ -149,7 +140,7 @@ private theorem rotated_obstruction (i : Fin n) (middle suffix : List (Fin n))
     intro x
     change swap i.val (follow (i :: middle ++ i :: suffix) x) ≤ i.val ↔
       swap i.val x ≤ i.val
-    rw [cycle, ← follow_commutes_if_far suffix i (far_of_no_neighbors suffix i hsuf leftS rightS),
+    rw [cycle, ← follow_commutes_of_fixed suffix i.val _ leftS rightS,
       swap_involutive, follow_cut suffix i hsuf, follow_cut middle i hmid]
 
 private theorem split_first [DecidableEq α] (a : α) (word : List α) (member : a ∈ word) :
@@ -164,16 +155,52 @@ private theorem split_first [DecidableEq α] (a : α) (word : List α) (member :
       obtain ⟨before, after, rfl, missing⟩ := ih hm
       exact ⟨c :: before, after, rfl, by simp [Ne.symm h, missing]⟩
 
+/-- If each endpoint of a doubled generator is fixed by at least one of
+the two intervening permutations, the closure has more than one component. -/
+theorem cycleCount_ne_one_of_double_arcs_fixed (i : Fin n) (middle suffix : List (Fin n))
+    (hmid : i ∉ middle) (hsuf : i ∉ suffix)
+    (left : follow middle i.val = i.val ∨ follow suffix i.val = i.val)
+    (right : follow middle (i.val+1) = i.val+1 ∨ follow suffix (i.val+1) = i.val+1) :
+    cycleCount (i :: middle ++ i :: suffix) ≠ 1 := by
+  obtain ⟨predicate, invariant, a, b, ha, hb, yes, no⟩ :=
+    rotated_obstruction i middle suffix hmid hsuf left right
+  exact no_single_cycle _ predicate invariant ha hb yes no
+
 /-- If neither neighbor of a double generator occurs in both cyclic arcs,
 the braid permutation cannot be a single cycle. -/
 theorem cycleCount_ne_one_of_double_arcs (i : Fin n) (middle suffix : List (Fin n))
     (hmid : i ∉ middle) (hsuf : i ∉ suffix)
     (left : (∀ j ∈ middle, j.val + 1 ≠ i.val) ∨ ∀ j ∈ suffix, j.val + 1 ≠ i.val)
     (right : (∀ j ∈ middle, j.val ≠ i.val + 1) ∨ ∀ j ∈ suffix, j.val ≠ i.val + 1) :
-    cycleCount (i :: middle ++ i :: suffix) ≠ 1 := by
-  obtain ⟨predicate, invariant, a, b, ha, hb, yes, no⟩ :=
-    rotated_obstruction i middle suffix hmid hsuf left right
-  exact no_single_cycle _ predicate invariant ha hb yes no
+    cycleCount (i :: middle ++ i :: suffix) ≠ 1 :=
+  cycleCount_ne_one_of_double_arcs_fixed i middle suffix hmid hsuf
+    (left.imp (fixes_left middle i hmid) (fixes_left suffix i hsuf))
+    (right.imp (fixes_right middle i hmid) (fixes_right suffix i hsuf))
+
+/-- In a knot, both cyclic arcs of a doubled boundary generator move
+its inner endpoint. -/
+theorem double_boundary_arcs_move_inner_endpoint (i : Fin n) (u v : List (Fin n))
+    (missingU : i ∉ u) (missingV : i ∉ v)
+    (singleCycle : cycleCount (i :: u ++ i :: v) = 1) :
+    (i.val = 0 → ∀ arc ∈ [u,v], follow arc (i.val+1) ≠ i.val+1) ∧
+    (i.val+1 = n → ∀ arc ∈ [u,v], follow arc i.val ≠ i.val) := by
+  have pair {P : List (Fin n) → Prop} (arc : List (Fin n)) (member : arc ∈ [u,v])
+      (holds : P arc) : P u ∨ P v := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with h | h
+    · exact .inl (h ▸ holds)
+    · exact .inr (h ▸ holds)
+  constructor
+  · intro edge arc member fixed
+    have outer := fixes_left u i missingU (fun j _ h => by omega)
+    exact cycleCount_ne_one_of_double_arcs_fixed i u v missingU missingV
+      (.inl outer) (pair (P := fun w => follow w (i.val+1) = i.val+1) arc member fixed)
+      singleCycle
+  · intro edge arc member fixed
+    have outer := fixes_right u i missingU (fun j _ h => by have := j.isLt; omega)
+    exact cycleCount_ne_one_of_double_arcs_fixed i u v missingU missingV
+      (pair (P := fun w => follow w i.val = i.val) arc member fixed) (.inl outer)
+      singleCycle
 
 private theorem neighbor_misses_arc (i : Fin n) (before middle after : List (Fin n))
     (near : Fin n → Prop) (unique : ∀ a b, near a → near b → a = b)
@@ -219,7 +246,9 @@ theorem cycleCount_ne_one_of_isolated_double {indices : List (Fin n)} (i : Fin n
     neighbor_misses_arc i before middle after (fun j => j.val = i.val + 1)
       (fun a b ha hb => Fin.ext (by omega)) (fun j h => isolated j (.inr h))
   obtain ⟨predicate, invariant, a, b, ha, hb, yes, no⟩ :=
-    rotated_obstruction i middle (after ++ before) midMissing sideMissing noLeft noRight
+    rotated_obstruction i middle (after ++ before) midMissing sideMissing
+      (noLeft.imp (fixes_left middle i midMissing) (fixes_left _ i sideMissing))
+      (noRight.imp (fixes_right middle i midMissing) (fixes_right _ i sideMissing))
   have rotated (x : Nat) : predicate (follow ((i :: middle ++ i :: after) ++ before) x) ↔
       predicate x := by
     simpa only [List.cons_append, List.append_assoc] using invariant x
