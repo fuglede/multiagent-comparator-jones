@@ -70,10 +70,37 @@ private theorem trace_member (w : BraidWord 4) (split : Nat) (inside : 0 < split
   intro sorted
   exact unseparated ((separated_iff_trace_order split w).mpr ⟨cut,sorted⟩)
 
+private def selectedOrder (w : List Nat) : Bool :=
+  ClosurePermutation.fiveCycleTest (decodeIndices 4 w) && symmetryMinimum 4 w
+
 /-- The assembled orders for one profile, restricted by the closure and symmetry tests. -/
 def ordersFor (p : List Nat) : List (List Nat) :=
   (assembleWords (multiplicity p) (fun k => traceOrders (multiplicity p (k-1)) (multiplicity p k)) 4)
-    |>.filter fun w => ClosurePermutation.fiveCycleTest (decodeIndices 4 w) && symmetryMinimum 4 w
+    |>.filter selectedOrder
+
+/-- The possible projections onto the first two generators of a profile. -/
+def firstTraces (p : List Nat) : List (List Bool) :=
+  traceOrders (multiplicity p 0) (multiplicity p 1)
+
+/-- The possible projections onto the second and third generators. -/
+def secondTraces (p : List Nat) : List (List Bool) :=
+  traceOrders (multiplicity p 1) (multiplicity p 2)
+
+/-- Enumerate one batch after prescribing the first two adjacent projections. -/
+def ordersForFirstTwoTraces (p : List Nat) (first second : List Bool) : List (List Nat) :=
+  let seed := extendTrace 0 (List.replicate (multiplicity p 0) 0) first
+  let withThird := extendTrace 1 seed second
+  ((traceOrders (multiplicity p 2) (multiplicity p 3)).map (extendTrace 2 withThird)).filter selectedOrder
+
+/-- Enumerate one batch of the profile with its first projection prescribed. -/
+def ordersForFirstTrace (p : List Nat) (first : List Bool) : List (List Nat) :=
+  (secondTraces p).flatMap (ordersForFirstTwoTraces p first)
+
+theorem ordersFor_eq_flatMap_firstTraces (p : List Nat) :
+    ordersFor p = (firstTraces p).flatMap (ordersForFirstTrace p) := by
+  simp only [ordersFor, firstTraces, assembleWords, List.flatMap_cons,
+    List.flatMap_nil, List.append_nil, List.flatMap_assoc, List.flatMap_map, List.filter_flatMap]
+  rfl
 
 def unsignedOrders : List (List Nat) := profiles.flatMap ordersFor
 

@@ -72,5 +72,18 @@ eight orders. Lean verifies the supplied lowering hints and the empty
 signed candidate list. The second has no orders after symmetry
 reduction. The two profiles take about 22 seconds to check together.
 
+`ordersFor_eq_flatMap_firstTraces` factors each profile into batches by
+its first two adjacent projections. For `[2, 4, 3, 3]`, the batch with
+projections `010111` and `0010101` has two unsigned orders. Its signed
+cover has one survivor, which Lean checked by a direct Markov replay.
+Checking this batch took about 19 seconds. The whole-profile check
+exceeded its time limit.
+
+When a band joining the first strand is a singleton, its Artin word has
+the form `d σ₁^±1 d⁻¹`. All other bands use higher generators. Cycling to
+put `σ₁^±1` last permits a direct left destabilization. The conjugators
+then meet by cycling and cancel freely. This gives shorter checked
+replays for both the new batch and the six-order sample.
+
 The exhaustive twelve-crossing cover remains open. Its task definition
 depends on integration of the eleven-crossing theorem.
