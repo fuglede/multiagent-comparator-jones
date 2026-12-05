@@ -4,7 +4,7 @@ title: Prove Jones detection with at most one crossing of the minority sign
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [alternating-generator-detection, four-strand-seven-crossings]
@@ -41,3 +41,4 @@ statement remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 20:39 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): extends sign-uniform detection to one minority-sign crossing.
