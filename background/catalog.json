@@ -362,29 +362,6 @@
   },
   {
     "category": "Braids",
-    "id": "2607.05283v2",
-    "slug": "four-strand-burau-faithfulness",
-    "relevance": "Recent preprint claiming generic four-strand Burau faithfulness. Read alongside Bigelow’s conditional construction.",
-    "title": "The Burau representation of the braid group is faithful for n = 4",
-    "authors": [
-      "Bharathram, Vasudha",
-      "Birman, Joan S.",
-      "Brendle, Tara E."
-    ],
-    "landing": "https://arxiv.org/abs/2607.05283v2",
-    "version": "2607.05283v2",
-    "source_url": "https://arxiv.org/src/2607.05283v2",
-    "format": "TeX",
-    "tex": [
-      "Burau4-final.tex"
-    ],
-    "sha256": "cb4ef56324e7f0400daf2ce869b0f5b737be334b1ef68a3d20361f22ac73b259",
-    "local_paths": [
-      "papers/four-strand-burau-faithfulness/source/Burau4-final.tex"
-    ]
-  },
-  {
-    "category": "Braids",
     "id": "1304.7923",
     "slug": "four-strand-burau-free-subgroup",
     "relevance": "Free subgroup and explicit coordinates in the four-strand Burau image.",
