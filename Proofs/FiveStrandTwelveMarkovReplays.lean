@@ -1,4 +1,4 @@
-import Proofs.FourStrandElevenDetection
+import Proofs.FiveStrandTwelveReplayEncoding
 import Proofs.MatchingTable5
 import Proofs.MatchingLaurentEvaluation
 
@@ -6,60 +6,7 @@ import Proofs.MatchingLaurentEvaluation
 
 namespace Jones.FiveStrandTwelve
 
-private abbrev Recipe := Nat × List Nat
-
-private def decodeWord : Nat → Nat → BraidWord 4
-  | 0, _ => []
-  | fuel+1, code =>
-    let digit := code % 9
-    ⟨Fin.ofNat 4 ((digit-1)/2), if digit % 2 == 1 then .positive else .negative⟩ ::
-      decodeWord fuel (code/9)
-
-private def digit (code index : Nat) : Nat := code / 16 ^ index % 16
-
-private def decodeArtin (n code : Nat) : BraidReduction.Edit n :=
-  match digit code 0 with
-  | 1 => .cycle (digit code 1)
-  | 2 => .braid (digit code 1) (digit code 2) (digit code 3)
-  | 3 => .cancel (digit code 1) (digit code 2)
-  | _ =>
-    if valid : digit code 1 < n then
-      .insert ⟨digit code 1,valid⟩ (if digit code 2 == 1 then .positive else .negative)
-    else .cycle 0
-
-private def decodeFixed (n : Nat) : Nat → Nat → List (BraidReduction.Edit n)
-  | 0, _ => []
-  | fuel+1, code => if code == 0 then [] else
-      decodeArtin n (code % 65536) :: decodeFixed n fuel (code / 65536)
-
-private def decodeMove (code : Nat) : BraidMarkovReplay.Edit :=
-  match digit code 0 with
-  | 7 => .flype (digit code 1) (digit code 2) (digit code 3) (digit code 4 == 1)
-  | 8 => .trim (digit code 1) (digit code 2 == 1)
-  | 9 => .stabilize (digit code 1) (digit code 2 == 1)
-      (if digit code 3 == 1 then .positive else .negative)
-  | n => .fixed n (decodeFixed n 32 (code/16))
-
-private def covered (b : Braid) : Bool :=
-  decide (b.word.length ≤ 11) || decide (b.gaps ≤ 2) || decide (b.word.length ≤ b.gaps+6) ||
-    (b.word.length == 12 && (List.finRange b.gaps).any fun i => (b.word.map Crossing.index).count i == 1)
-
-private theorem covered_detects {b : Braid} (pass : covered b = true) (knot : IsKnot b)
-    (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
-  simp only [covered, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at pass
-  rcases pass with ((short | narrow) | limited) | ⟨length, single⟩
-  · exact FourStrandEleven.detects_for_word_length_le_eleven b short knot unit
-  · exact TL₃.detectsUnknot_of_gaps_le_two b narrow unit
-  · exact detectsUnknot_of_excess_le_six b knot unit limited
-  · obtain ⟨i, _, once⟩ := List.any_eq_true.mp single
-    obtain ⟨small, _, shorter, move⟩ := SingletonCut.collapse_singleton_at b i (beq_iff_eq.mp once)
-    exact move.trans (FourStrandEleven.detects_for_word_length_le_eleven small (by omega)
-      (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit))
-
-private def accepts (p : Recipe) : Bool :=
-  BraidMarkovReplay.checkTo ⟨4,decodeWord 12 p.1⟩ covered (p.2.map decodeMove)
-
-private def batch0 : Array Recipe := #[
+private def batch0 : Array ReplayRecipe := #[
   (243627712102, [19680741435446919444]),
   (246267910990, [39352463508289618196]),
   (246697787710, [39352463508289618196]),
@@ -118,9 +65,9 @@ private def batch0 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch0_accepted : batch0.toList.all accepts = true := by decide +kernel
+private theorem batch0_accepted : batch0.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch1 : Array Recipe := #[
+private def batch1 : Array ReplayRecipe := #[
   (246212734438, [316951340775820371421827171348]),
   (215610708286, [316951340775820371421827171348]),
   (271782198757, [714588206747070024523454362011965793146765844]),
@@ -156,9 +103,9 @@ private def batch1 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch1_accepted : batch1.toList.all accepts = true := by decide +kernel
+private theorem batch1_accepted : batch1.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch2 : Array Recipe := #[
+private def batch2 : Array ReplayRecipe := #[
   (219535995583, [41623, 2098708, 2098452, 17319, 36, 3148564]),
   (243297785575, [17015, 2099476, 2097684, 2097428, 3146260]),
   (274630430917, [17015, 2099476, 2097684, 2097428, 3146260]),
@@ -217,9 +164,9 @@ private def batch2 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch2_accepted : batch2.toList.all accepts = true := by decide +kernel
+private theorem batch2_accepted : batch2.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch3 : Array Recipe := #[
+private def batch3 : Array ReplayRecipe := #[
   (236232835165, [78343, 36, 271583764]),
   (149106271861, [78343, 36, 3148564]),
   (236258344333, [78343, 36, 271583764]),
@@ -278,9 +225,9 @@ private def batch3 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch3_accepted : batch3.toList.all accepts = true := by decide +kernel
+private theorem batch3_accepted : batch3.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch4 : Array Recipe := #[
+private def batch4 : Array ReplayRecipe := #[
   (267190614856, [86535, 4565502484, 1076889364]),
   (267615701317, [21095, 2099220, 4565500436, 4297064724, 540017172]),
   (267615708526, [86535, 4565502484, 17467179540, 17181966612]),
@@ -339,9 +286,9 @@ private def batch4 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch4_accepted : batch4.toList.all accepts = true := by decide +kernel
+private theorem batch4_accepted : batch4.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch5 : Array Recipe := #[
+private def batch5 : Array ReplayRecipe := #[
   (232765179805, [94727, 4565502484, 540018964]),
   (118084463533, [94727, 2099988, 808454164]),
   (118088715061, [94727, 2099988, 808454164]),
@@ -374,9 +321,9 @@ private def batch5 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch5_accepted : batch5.toList.all accepts = true := by decide +kernel
+private theorem batch5_accepted : batch5.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch6 : Array Recipe := #[
+private def batch6 : Array ReplayRecipe := #[
   (271739345950, [78343, 322962196, 808454676, 13440647700, 2098452, 540018964]),
   (184219694101, [4377, 13742639125, 37, 280, 4297065236, 94855, 8592034580, 12887000084, 4582279700]),
   (183067530013, [4377, 9162459413, 37, 280, 4297064980, 90775, 4297067284, 17467179540, 17181966612]),
@@ -396,9 +343,9 @@ private def batch6 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch6_accepted : batch6.toList.all accepts = true := by decide +kernel
+private theorem batch6_accepted : batch6.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch7 : Array Recipe := #[
+private def batch7 : Array ReplayRecipe := #[
   (238903066522, [4582278420, 13172212244, 12887001620, 4297065748, 4297066772, 8592032532]),
   (242044951636, [36, 4582278420, 4297065492, 4297066772, 13172212244]),
   (242049734605, [16759, 4582278164, 4582278676, 2098196, 4297066772, 8877244948]),
@@ -414,9 +361,9 @@ private def batch7 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch7_accepted : batch7.toList.all accepts = true := by decide +kernel
+private theorem batch7_accepted : batch7.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def batch8 : Array Recipe := #[
+private def batch8 : Array ReplayRecipe := #[
   (245916030709, [78343, 54526740, 808454676, 13440647700, 4425, 13742639125, 2098453, 2097429, 3146261]),
   (267615829621, [78343, 322962196, 1093667092, 33415, 8860469268, 4361, 17450404373, 2098709, 2097429, 3146261]),
   (246268004302, [82439, 37749524, 540016916, 21476933908, 2099988]),
@@ -434,17 +381,17 @@ private def batch8 : Array Recipe := #[
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-private theorem batch8_accepted : batch8.toList.all accepts = true := by decide +kernel
+private theorem batch8_accepted : batch8.toList.all checkReplayRecipe = true := by decide +kernel
 
-private def recipes : List Recipe := [batch0, batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8].flatMap Array.toList
+private def recipes : List ReplayRecipe := [batch0, batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8].flatMap Array.toList
 
-private theorem recipes_checked : recipes.all accepts = true := by
+private theorem recipes_checked : recipes.all checkReplayRecipe = true := by
   simp only [recipes, List.flatMap_cons, List.flatMap_nil, List.all_append, List.all_nil,
     batch0_accepted, batch1_accepted, batch2_accepted, batch3_accepted, batch4_accepted, batch5_accepted,
     batch6_accepted, batch7_accepted, batch8_accepted, Bool.true_and]
 
 /-- The extra sample words with checked Markov replays. -/
-def additionalReplayed : List (BraidWord 4) := recipes.map fun row => decodeWord 12 row.1
+def additionalReplayed : List (BraidWord 4) := recipes.map replayWord
 
 theorem additionalReplayed_length : additionalReplayed.length = 314 := by decide +kernel
 
@@ -453,26 +400,24 @@ theorem isUnknot_of_additionalReplay {w : BraidWord 4} (listed : w ∈ additiona
     (knot : IsKnot ⟨4,w⟩) (unit : jonesCoefficient ⟨4,w⟩ = oneCoefficient) : IsUnknot ⟨4,w⟩ := by
   obtain ⟨row, mem, rfl⟩ := List.mem_map.mp listed
   have checked := List.all_eq_true.mp recipes_checked row mem
-  obtain ⟨target, move, done⟩ := BraidMarkovReplay.checkTo_sound checked
-  exact move.trans (covered_detects done (SingletonCut.isKnot_of_markov move knot)
-    ((jonesCoefficient_markov move).symm.trans unit))
+  exact isUnknot_of_checkReplayRecipe checked knot unit
 
 open BoundaryMatchingTransfer SparseLaurent in
 private theorem representative_unit :
-    jonesCoefficient ⟨4,decodeWord 12 batch0[0]!.1⟩ = oneCoefficient := by
+    jonesCoefficient ⟨4,replayWord batch0[0]!⟩ = oneCoefficient := by
   have positive : ∀ m : Fin 42, 0 < Strands5.model.closes m := by
     have check : ((List.finRange 42).all fun m => decide (0 < Strands5.model.closes m)) = true := by
       decide +kernel
     intro m
     exact of_decide_eq_true (List.all_eq_true.mp check m (List.mem_finRange m))
-  have exactPolynomial : matchingPolynomial Strands5.model (decodeWord 12 batch0[0]!.1) = [(0,1)] := by
+  have exactPolynomial : matchingPolynomial Strands5.model (replayWord batch0[0]!) = [(0,1)] := by
     decide +kernel
   funext e
   rw [← matchingPolynomial_correct Strands5.model Strands5.vertical positive, exactPolynomial]
   simp [coefficient, oneCoefficient]
 
 /-- The first word in the added replay table has a fully checked unknot proof. -/
-theorem representative_isUnknot : IsUnknot ⟨4,decodeWord 12 batch0[0]!.1⟩ := by
+theorem representative_isUnknot : IsUnknot ⟨4,replayWord batch0[0]!⟩ := by
   apply isUnknot_of_additionalReplay
   · decide +kernel
   · unfold IsKnot
