@@ -63,6 +63,17 @@ private theorem rankEuler_perm {left right : BigradedBasis} (h : left.Perm right
   unfold rankEulerCoefficient parityRank
   rw [h.countP_eq, h.countP_eq]
 
+/-- The signed balance depends only on the degree multiset of the chosen pairs. -/
+theorem unit_jones_pairing_balance (b : Braid) (unit : jonesCoefficient b = oneCoefficient)
+    {survivor : Int} {pairs : List QuantumPair}
+    (h : (homologyDegrees b).Perm ((0,survivor) :: pairs.flatMap QuantumPair.degrees)) (q : Int) :
+    (pairs.map (fun p => p.eulerContribution q)).sum =
+      oneCoefficient q - (if survivor = q then 1 else 0) := by
+  have he := (homology_euler b q).trans (congrFun ((jonesCoefficient_eq_one_iff b).mp unit) q)
+  rw [rankEuler_perm h q, rankEuler_cons, pairs_euler] at he
+  simp only [paritySign, Int.zero_emod, ite_true] at he
+  omega
+
 /-- For a unit Jones knot the signed contributions of the paired generators
 in each quantum degree are exactly the difference between the unit coefficient
 and the survivor's contribution. -/
@@ -74,11 +85,7 @@ theorem unit_jones_degree_pairing (b : Braid) (knot : IsKnot b)
       ∀ q, (pairs.map (fun p => p.eulerContribution q)).sum =
         oneCoefficient q - (if survivor = q then 1 else 0) := by
   obtain ⟨survivor,pairs,h,level⟩ := homology_degree_pairing b knot
-  refine ⟨survivor,pairs,h,level,fun q => ?_⟩
-  have he := (homology_euler b q).trans (congrFun ((jonesCoefficient_eq_one_iff b).mp unit) q)
-  rw [rankEuler_perm h q, rankEuler_cons, pairs_euler] at he
-  simp only [paritySign, Int.zero_emod, ite_true] at he
-  omega
+  exact ⟨survivor,pairs,h,level,unit_jones_pairing_balance b unit h⟩
 
 private theorem pair_degrees_length (pairs : List QuantumPair) :
     (pairs.flatMap QuantumPair.degrees).length = 2 * pairs.length := by
