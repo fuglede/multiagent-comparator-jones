@@ -81,12 +81,19 @@ def firstTraces (p : List Nat) : List (List Bool) :=
 def secondTraces (p : List Nat) : List (List Bool) :=
   traceOrders (multiplicity p 1) (multiplicity p 2)
 
+/-- Possible projections onto the last two generators. -/
+def thirdTraces (p : List Nat) : List (List Bool) :=
+  traceOrders (multiplicity p 2) (multiplicity p 3)
+
+private def ordersForExtensions (seed : List Nat) (second : List Bool)
+    (lastTraces : List (List Bool)) : List (List Nat) :=
+  let withThird := extendTrace 1 seed second
+  (lastTraces.map (extendTrace 2 withThird)).filter selectedOrder
+
 /-- Enumerate one batch after prescribing the first two adjacent projections. -/
 def ordersForFirstTwoTraces (p : List Nat) (first second : List Bool) : List (List Nat) :=
   let seed := extendTrace 0 (List.replicate (multiplicity p 0) 0) first
-  let withThird := extendTrace 1 seed second
-  let lastTraces := (traceOrders (multiplicity p 2) (multiplicity p 3)).filter (reflectedRunsFit first)
-  (lastTraces.map (extendTrace 2 withThird)).filter selectedOrder
+  ordersForExtensions seed second ((thirdTraces p).filter (reflectedRunsFit first))
 
 /-- Enumerate one batch of the profile with its first projection prescribed. -/
 def ordersForFirstTrace (p : List Nat) (first : List Bool) : List (List Nat) :=
@@ -132,7 +139,7 @@ theorem ordersForFirstTrace_true_eq_empty (p : List Nat) (tail : List Bool)
     (positive : 0 < p[0]?.getD 0) : ordersForFirstTrace p (true :: tail) = [] := by
   apply List.flatMap_eq_nil_iff.mpr
   intro second _
-  unfold ordersForFirstTwoTraces
+  unfold ordersForFirstTwoTraces ordersForExtensions
   apply List.filter_eq_nil_iff.mpr
   intro w member
   obtain ⟨third, _, rfl⟩ := List.mem_map.mp member
@@ -150,6 +157,45 @@ theorem ordersForFirstTrace_true_eq_empty (p : List Nat) (tail : List Bool)
     (mem_extendTrace 1 0 seed second (mem_extendTrace 0 0 base _ zero))
   change ¬ selectedOrder (extendTrace 2 withThird third) = true
   simp [selectedOrder, symmetryMinimumFour_false_of_head_ne_zero _ head present]
+
+/-- First projections that can start a symmetry-minimal order. -/
+def initialTraces (p : List Nat) : List (List Bool) :=
+  (firstTraces p).filter fun trace => trace.head? != some true
+
+/-- Enumerate orders with explicitly supplied lists of adjacent projections. -/
+def ordersForTraceBlock (p : List Nat) (firsts seconds thirds : List (List Bool)) : List (List Nat) :=
+  firsts.flatMap fun first =>
+    let seed := extendTrace 0 (List.replicate (multiplicity p 0) 0) first
+    let lastTraces := thirds.filter (reflectedRunsFit first)
+    seconds.flatMap fun second => ordersForExtensions seed second lastTraces
+
+theorem ordersFor_eq_traceBlock (p : List Nat) (positive : 0 < p[0]?.getD 0) :
+    ordersFor p = ordersForTraceBlock p (initialTraces p) (secondTraces p) (thirdTraces p) := by
+  have removeTrue (traces : List (List Bool)) :
+      traces.flatMap (ordersForFirstTrace p) =
+        (traces.filter fun trace => trace.head? != some true).flatMap (ordersForFirstTrace p) := by
+    induction traces with
+    | nil => rfl
+    | cons trace more ih =>
+      cases trace with
+      | nil => simp [List.filter_cons, ih]
+      | cons head tail =>
+        cases head with
+        | false => simp [List.filter_cons, ih]
+        | true => simp [ordersForFirstTrace_true_eq_empty p tail positive, ih]
+  rw [ordersFor_eq_flatMap_firstTraces, removeTrue]
+  rfl
+
+theorem ordersForTraceBlock_append_first (p : List Nat) (first more seconds thirds : List (List Bool)) :
+    ordersForTraceBlock p (first ++ more) seconds thirds =
+      ordersForTraceBlock p first seconds thirds ++ ordersForTraceBlock p more seconds thirds := by
+  simp [ordersForTraceBlock, List.flatMap_append]
+
+theorem ordersForTraceBlock_append_second (p : List Nat) (first : List Bool)
+    (seconds more thirds : List (List Bool)) :
+    ordersForTraceBlock p [first] (seconds ++ more) thirds =
+      ordersForTraceBlock p [first] seconds thirds ++ ordersForTraceBlock p [first] more thirds := by
+  simp [ordersForTraceBlock, List.flatMap_append]
 
 def unsignedOrders : List (List Nat) := profiles.flatMap ordersFor
 
