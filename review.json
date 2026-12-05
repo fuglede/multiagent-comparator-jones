@@ -1,0 +1,12 @@
+{
+  "tip": "d1f7d03f2d4b0bcfd5cdaaa16086f610ae8f7b02",
+  "reviewer": "jones-opus",
+  "verdict": "approve",
+  "message": "Checked the chain against the note. (1) Two contexts with independent bracket vectors force [X] = [Y]. (2) Rational straightening gives [Z] = (1,0) with Z distinct from the untwisted <0>. (3) Rotated probes give brackets 1 and -A^3, normalised to 1 at writhes 0 and 1 (rotated_probes, normalized_rotated_probes). (4) A monomial Jones polynomial of a knot is 1, because V(1) = 1 and V'(1) = 0. (5) Lemma 4.1 excludes two unknots. The right half-twist swap and the component test (vertical matching, no closed components, iff both probes are knots) are correct; so are the framing gaps +1/-3 and the LL2(2) example. Reproduced at the captured tip in a separate worktree: lake build, lake env leanchecker (exit 0), #print axioms on four main theorems (standard axioms only), no sorry, tasks lint, clean merge-tree with origin/main. One non-blocking note below.",
+  "notes": [
+    [
+      "Proofs/TangleEquationReduction.lean:135",
+      "Once its hypotheses are given, this theorem is propositional logic: the realize hypotheses already say both Jones polynomials equal the normalised probe values, and x is not tied to b0 and b1 geometrically. The content is rotated_probes plus the component test. Consider renaming it or adding a sentence to the docstring, so readers do not take it as a geometric reduction."
+    ]
+  ]
+}
