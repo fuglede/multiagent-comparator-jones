@@ -20,7 +20,7 @@ private theorem atOne_weightedEval_value (p : Polynomial) :
     change c*1+(weightedEval monomialAtOne p).value.value = c*1+weightedEval (fun _ => (1 : Int)) p
     rw [ih]
 
-private theorem atOne_burau_value (w : BraidWord 4) :
+theorem atOne_burau_value (w : BraidWord 4) :
     (standardBurauTrace4 (monomialAtOne 1) (monomialAtOne (-1)) w).value.value =
       standardBurauTrace4 (1 : Int) 1 w := by
   rw [← weightedEval_burauTracePolynomial monomialAtOne rfl monomialAtOne_add,
