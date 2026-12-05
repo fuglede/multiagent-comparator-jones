@@ -73,11 +73,6 @@ private theorem trace_member (w : BraidWord 4) (split : Nat) (inside : 0 < split
 private def selectedOrder (w : List Nat) : Bool :=
   ClosurePermutation.fiveCycleTest (decodeIndices 4 w) && symmetryMinimumFour w
 
-/-- The assembled orders for one profile, restricted by the closure and symmetry tests. -/
-def ordersFor (p : List Nat) : List (List Nat) :=
-  (assembleWords (multiplicity p) (fun k => traceOrders (multiplicity p (k-1)) (multiplicity p k)) 4)
-    |>.filter selectedOrder
-
 /-- The possible projections onto the first two generators of a profile. -/
 def firstTraces (p : List Nat) : List (List Bool) :=
   traceOrders (multiplicity p 0) (multiplicity p 1)
@@ -90,17 +85,19 @@ def secondTraces (p : List Nat) : List (List Bool) :=
 def ordersForFirstTwoTraces (p : List Nat) (first second : List Bool) : List (List Nat) :=
   let seed := extendTrace 0 (List.replicate (multiplicity p 0) 0) first
   let withThird := extendTrace 1 seed second
-  ((traceOrders (multiplicity p 2) (multiplicity p 3)).map (extendTrace 2 withThird)).filter selectedOrder
+  let lastTraces := (traceOrders (multiplicity p 2) (multiplicity p 3)).filter (reflectedRunsFit first)
+  (lastTraces.map (extendTrace 2 withThird)).filter selectedOrder
 
 /-- Enumerate one batch of the profile with its first projection prescribed. -/
 def ordersForFirstTrace (p : List Nat) (first : List Bool) : List (List Nat) :=
   (secondTraces p).flatMap (ordersForFirstTwoTraces p first)
 
+/-- The assembled orders for one profile, restricted by the closure and symmetry tests. -/
+def ordersFor (p : List Nat) : List (List Nat) :=
+  (firstTraces p).flatMap (ordersForFirstTrace p)
+
 theorem ordersFor_eq_flatMap_firstTraces (p : List Nat) :
-    ordersFor p = (firstTraces p).flatMap (ordersForFirstTrace p) := by
-  simp only [ordersFor, firstTraces, assembleWords, List.flatMap_cons,
-    List.flatMap_nil, List.append_nil, List.flatMap_assoc, List.flatMap_map, List.filter_flatMap]
-  rfl
+    ordersFor p = (firstTraces p).flatMap (ordersForFirstTrace p) := rfl
 
 private theorem mem_extendTrace (k i : Nat) (w : List Nat) (trace : List Bool)
     (member : i ∈ w) : i ∈ extendTrace k w trace := by
@@ -184,8 +181,6 @@ theorem member_unsignedOrders (w : BraidWord 4) (extra : List (Fin 4)) (extraSiz
     trace_member _ _ ⟨positive,inside⟩ _ _
       ((count_unsigned w ⟨k-1,by omega⟩).symm.trans (count _ (by omega)))
       ((count_unsigned w ⟨k,inside⟩).symm.trans (count _ inside)) (unseparated _ positive inside)
-  have order := normalOrder_mem_assemble 4 (unsigned w) _ _ count traces
-  rw [show normalOrder 4 (unsigned w) = unsigned w from normal] at order
   have connected : ClosurePermutation.cycleCount (decodeIndices 4 (unsigned w)) = 1 := by
     rw [decode_unsigned,← ClosurePermutation.componentCount_eq_cycleCount]
     exact knot
@@ -194,8 +189,15 @@ theorem member_unsignedOrders (w : BraidWord 4) (extra : List (Fin 4)) (extraSiz
     obtain ⟨c, _, rfl⟩ := List.mem_map.mp member
     exact c.index.isLt
   have minimumFour := (symmetryMinimumFour_eq (unsigned w) bounded).trans minimum
-  exact List.mem_flatMap.mpr ⟨_,prof,List.mem_filter.mpr ⟨order,
-    Bool.and_eq_true_iff.mpr ⟨ClosurePermutation.fiveCycleTest_of_cycleCount_one _ connected,minimumFour⟩⟩⟩
+  have reflected := reflectedRunsFit_of_symmetryMinimumFour (unsigned w) bounded normal minimumFour
+  have shape := normalOrderFour_eq_extendTrace (unsigned w)
+  rw [show normalOrder 4 (unsigned w) = unsigned w from normal, count 0 (by decide)] at shape
+  refine List.mem_flatMap.mpr ⟨_, prof, List.mem_flatMap.mpr ⟨_, traces 1 (by decide) (by decide),
+    List.mem_flatMap.mpr ⟨_, traces 2 (by decide) (by decide), List.mem_filter.mpr ⟨?_, ?_⟩⟩⟩⟩
+  · exact List.mem_map.mpr ⟨_, List.mem_filter.mpr ⟨traces 3 (by decide) (by decide), reflected⟩,
+      shape.symm⟩
+  · exact Bool.and_eq_true_iff.mpr
+      ⟨ClosurePermutation.fiveCycleTest_of_cycleCount_one _ connected, minimumFour⟩
 
 /-- After the eleven-crossing bound, detection through twelve crossings reduces
 to the listed unsigned five-strand orders. -/

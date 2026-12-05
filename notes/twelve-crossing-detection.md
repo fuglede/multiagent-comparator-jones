@@ -74,11 +74,9 @@ reduction. The revised symmetry test brought the joint check from
 about 22 seconds to 15 seconds.
 
 `ordersFor_eq_flatMap_firstTraces` factors each profile into batches by
-its first two adjacent projections. For `[2, 4, 3, 3]`, the batch with
-projections `010111` and `0010101` has two unsigned orders. Its signed
-cover has one survivor, which Lean checked by a direct Markov replay.
-Checking this batch took about 19 seconds. The whole-profile check
-exceeded its time limit.
+its first two adjacent projections. For `[2, 4, 3, 3]`, the two unsigned
+orders both have projections `010111` and `0010101`. Its signed cover
+has one survivor, which Lean checked by a direct Markov replay.
 
 When a band joining the first strand is a singleton, its Artin word has
 the form `d σ₁^±1 d⁻¹`. All other bands use higher generators. Cycling to
@@ -96,8 +94,23 @@ For words containing generator zero, `ordersForFirstTrace_true_eq_empty`
 rules out an entire projection batch if that projection starts with
 generator one. On one empty `[2, 4, 3, 3]` batch, the older executable
 test exceeded 15 seconds and the revised test took about 3.3 seconds.
-The structural theorem resolves that batch directly. The whole-profile
-check still exceeded a 30-second limit.
+The structural theorem resolves that batch directly.
+
+A rotation of the reflected word can put any cyclic run of generator
+three before the other crossings of the reflected first pair. Thus
+`reflectedRunsFit_of_symmetryMinimumFour` rules out a third projection
+if its cyclic true run is longer than the initial false run in the
+first projection. The enumerator applies the test before assembling
+the complete word. The full unsigned check for `[2, 4, 3, 3]` now takes
+about 3.3 seconds, and the complete profile certificate takes about
+20 seconds. `Proofs/TwelveCrossingEmptyProfiles.lean` verifies eight
+more empty unsigned covers in about seven seconds.
+
+The updated unsigned executable still returns 1,677 orders across
+35 profiles. Exact evaluation of the first 64 orders returned 16
+signed survivors. All 16 appear in the separately checked replay
+catalog of 3,927 words. This comparison used compiled Lean. The
+general signed coverage theorem still requires a kernel certificate.
 
 The exhaustive twelve-crossing cover remains open. Its task definition
 depends on integration of the eleven-crossing theorem.
