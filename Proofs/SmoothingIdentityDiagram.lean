@@ -1,4 +1,5 @@
 import Proofs.SmoothingBlockReduction
+import Proofs.ResolutionLabelDegree
 
 /-! Inserting a complete row of through strands does not change the closure. -/
 
@@ -11,7 +12,7 @@ open DirectedCutComponents (graphComponentCount)
 def identityDiagram (n : Nat) : List Edge :=
   (List.range (n+1)).map fun c => ((0,c),(1,c))
 
-private def lowerRow (v : Vertex) : Vertex := (v.1 - 1,v.2)
+def lowerRow (v : Vertex) : Vertex := (v.1 - 1,v.2)
 private def lowerEdge (e : Edge) : Edge := (lowerRow e.1,lowerRow e.2)
 
 private theorem lower_rowEdges (r : Nat) (i : Fin n) (route : Routing) :
@@ -90,5 +91,87 @@ theorem identityDiagram_count (tail : Rows n) : diagramCount (identityDiagram n)
     obtain ⟨f,hf,rfl⟩ := List.mem_map.mp he
     obtain ⟨hx,hy⟩ := contextEdge_valid tail f hf
     exact ⟨f.1,hx,f.2,hy,rfl,rfl,.edge (List.mem_append_right _ hf)⟩
+
+open CutPermutation (Coloring)
+open Khovanov.ResolutionLabelDegree (totalWeight totalWeight_projection)
+
+/-- A vertical smoothing gives one through edge in each grid column. -/
+theorem vertical_edge (r : Nat) (i : Fin n) (c : Nat) (within : c ≤ n) :
+    ((r,c),(r+1,c)) ∈ rowEdges r i .vertical := by
+  by_cases lo : c = i.val
+  · subst c; simp [rowEdges]
+  · by_cases hi : c = i.val+1
+    · subst c; simp [rowEdges]
+    · apply List.mem_append_right
+      exact List.mem_map.mpr ⟨c,List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), by simp [lo, hi]⟩,rfl⟩
+
+private theorem closedEdges_vertical (i : Fin n) (tail : Rows n) :
+    closedEdges ((i,.vertical) :: tail) = rowEdges 0 i .vertical ++ Reduction.contextEdges tail := by
+  change (rowEdges 0 i .vertical ++ openEdges 1 tail) ++ closeEdges n (tail.length + 1) = _
+  simp [Reduction.contextEdges, List.append_assoc, Nat.add_comm]
+
+theorem lowerRow_mem {m n : Nat} {x : Vertex} (hx : x ∈ closedVertices n (m+1)) :
+    lowerRow x ∈ closedVertices n m := by
+  have ⟨hr,hc⟩ := mem_closedVertices.mp hx
+  exact mem_closedVertices.mpr ⟨by change x.1-1 ≤ m; omega,hc⟩
+
+private theorem lowerRow_onto (n m : Nat) (x : Vertex) (hx : x ∈ closedVertices n m) :
+    ∃ y ∈ closedVertices n (m+1), lowerRow y = x := by
+  rcases x with ⟨r,c⟩
+  obtain ⟨hr,hc⟩ := mem_closedVertices.mp hx
+  exact ⟨(r+1,c),mem_closedVertices.mpr ⟨Nat.succ_le_succ hr,hc⟩,by simp [lowerRow]⟩
+
+private theorem lowerRow_fiber (i : Fin n) (tail : Rows n) {x y : Vertex}
+    (hx : x ∈ closedVertices n (tail.length+1)) (h : lowerRow x = lowerRow y) :
+    Connected (closedEdges ((i,.vertical) :: tail)) x y := by
+  rw [closedEdges_vertical]
+  rcases x with ⟨r,c⟩
+  rcases y with ⟨s,d⟩
+  obtain ⟨rows,rfl⟩ := Prod.mk.inj h
+  change r - 1 = s - 1 at rows
+  have col := (mem_closedVertices.mp hx).2
+  have which : r = s ∨ (r = 0 ∧ s = 1) ∨ (r = 1 ∧ s = 0) := by omega
+  rcases which with rfl | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  · exact .refl _
+  · exact .edge (List.mem_append_left _ (vertical_edge 0 i c col))
+  · exact (Connected.edge (List.mem_append_left _ (vertical_edge 0 i c col))).symm
+
+private theorem lowerRow_edges (i : Fin n) (tail : Rows n) (e : Edge)
+    (he : e ∈ closedEdges ((i,.vertical) :: tail)) : Connected (closedEdges tail) (lowerRow e.1) (lowerRow e.2) := by
+  rw [closedEdges_vertical] at he
+  rcases List.mem_append.mp he with first | rest
+  · rw [rowEdges] at first
+    rcases List.mem_append.mp first with near | outside
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at near
+      rcases near with rfl | rfl <;> exact .refl _
+    · obtain ⟨c,_,rfl⟩ := List.mem_map.mp outside
+      exact .refl _
+  · exact .edge (lower_contextEdges tail ▸ List.mem_map_of_mem (f := lowerEdge) rest)
+
+private theorem lowerRow_lifts (i : Fin n) (tail : Rows n) (e : Edge) (he : e ∈ closedEdges tail) :
+    ∃ x ∈ closedVertices n (tail.length+1), ∃ y ∈ closedVertices n (tail.length+1),
+      lowerRow x = e.1 ∧ lowerRow y = e.2 ∧ Connected (closedEdges ((i,.vertical) :: tail)) x y := by
+  rw [← lower_contextEdges tail] at he
+  obtain ⟨f,hf,rfl⟩ := List.mem_map.mp he
+  obtain ⟨hx,hy⟩ := contextEdge_valid tail f hf
+  rw [closedEdges_vertical]
+  exact ⟨f.1,by simpa only [Nat.add_comm] using hx,f.2,by simpa only [Nat.add_comm] using hy,
+    rfl,rfl,.edge (List.mem_append_right _ hf)⟩
+
+/-- Removing a vertical prefix row identifies the connected components. -/
+theorem lowerRow_connected_iff (i : Fin n) (tail : Rows n) {x y : Vertex}
+    (hx : x ∈ closedVertices n (tail.length+1)) (hy : y ∈ closedVertices n (tail.length+1)) :
+    Connected (closedEdges ((i,.vertical) :: tail)) x y ↔ Connected (closedEdges tail) (lowerRow x) (lowerRow y) :=
+  ⟨fun path => path.map lowerRow _ _ (lowerRow_edges i tail),
+    connected_of_projected _ _ _ _ lowerRow (fun _ => closedEdges_endpoints) (fun _ => lowerRow_mem)
+      (lowerRow_onto n tail.length) (fun _ ux _ _ => lowerRow_fiber i tail ux) (lowerRow_lifts i tail) hx hy⟩
+
+theorem lowerRow_totalWeight (i : Fin n) (tail : Rows n) (u v : Vertex → Bool)
+    (color : Coloring (closedEdges tail) v)
+    (agrees : ∀ x ∈ closedVertices n (tail.length+1), u x = v (lowerRow x)) :
+    totalWeight (closedComponents ((i,.vertical) :: tail)) u = totalWeight (closedComponents tail) v :=
+  totalWeight_projection _ _ _ _ (closedVertices_nodup _ _) (closedVertices_nodup _ _)
+    (fun _ => closedEdges_endpoints) (fun _ => closedEdges_endpoints) lowerRow (fun _ => lowerRow_mem)
+    (lowerRow_onto n tail.length) (fun _ hx _ hy => lowerRow_connected_iff i tail hx hy) u v color agrees
 
 end Jones.SmoothingBlockReduction
