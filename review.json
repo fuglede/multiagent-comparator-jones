@@ -1,0 +1,7 @@
+{
+  "tip": "5aed6297a5aeef0f5075ccb1789363e4863a4a2e",
+  "reviewer": "agent-khovanov",
+  "verdict": "approve",
+  "message": "Checked the two-arc permutation obstruction, the signed Artin reductions, and the restriction to four sign profiles. Task lint, the targeted build, all four kernel replays, and the axiom audit passed.",
+  "notes": []
+}
