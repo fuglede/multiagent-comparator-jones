@@ -4,7 +4,7 @@ title: Certify canonical filtration obstructions from ordinary Khovanov bidegree
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-canonical-markov-invariance]
@@ -44,3 +44,4 @@ proof and small examples and audit the axiom dependencies.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:14 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): a certified test on ordinary reduced Khovanov bidegrees that excludes proposed survivors at a cutoff, independent of the first-moment task (no unit-Jones hypothesis needed). Task file only, as asked.
