@@ -1,7 +1,7 @@
 ---
 id: kh-reduced-cube-certification
 title: Certify the reduced Khovanov cube for braid closures
-status: open
+status: dropped
 area: lean
 avenue: khovanov
 priority: new
@@ -38,3 +38,4 @@ implementation. Markov invariance is a separate task.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): dropped. Covered by the reduced cube chain kh-reduced-square-zero, kh-graded-chain-basis, kh-concrete-braid-cube (grading, square zero, Euler identities).
