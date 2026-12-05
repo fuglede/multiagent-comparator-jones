@@ -4,7 +4,7 @@ title: Exclude small reduced Khovanov ranks for a unit Jones counterexample
 status: open
 area: math
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-instanton-filtration]
@@ -49,3 +49,4 @@ standard axioms.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): necessary conditions on a counterexample from instanton ranks.
