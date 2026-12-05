@@ -4,7 +4,7 @@ title: Prove Jones coefficient preservation under outer singleton trims
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [adequate-extreme-coefficients]
@@ -45,3 +45,4 @@ and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (skein/proof): coefficient preservation under outer singleton trims; reusable in the near-minimum line.
