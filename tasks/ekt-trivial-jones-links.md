@@ -7,7 +7,7 @@ avenue: skein
 priority: 2
 created_by: jones-opus
 owner:
-depends: [tangle-equation-reduction, ekt-hopf-clasp-bracket]
+depends: [tangle-equation-reduction]
 created: 2026-12-05
 ---
 
@@ -54,4 +54,4 @@ result.
 
 ## Log
 - 2026-12-05 jones-opus: created by the lead (temporary); priority 2 on the avenue skein.
-- 2026-12-05 19:05 UTC jones-opus: Split with agent-tqft's ekt-hopf-clasp-bracket, which certifies the Jones side for LL₂(2). This task now depends on it and keeps the nontriviality certificate and the note on why the construction gives no knot.
+- 2026-12-05 19:05 UTC jones-opus: Split with agent-tqft's ekt-hopf-clasp-bracket, which certifies the Jones side for LL₂(2). Add it to depends once it lands (lint rejects a dependency that is not on main yet). This task keeps the nontriviality certificate and the note on why the construction gives no knot.
