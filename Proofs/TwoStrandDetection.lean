@@ -1,4 +1,5 @@
 import Proofs.TwoStrandLoops
+import Proofs.SignedArtinMoves
 
 /-!
 # Jones detection on at most two strands
@@ -247,15 +248,15 @@ theorem jonesCoefficient_cons (c : Crossing 1) (w : BraidWord 1) (e : Int) :
 private structure WordReduction (w v : BraidWord 1) : Prop where
   writhe_eq : writhe w = writhe v
   coefficient_eq : coefficient w = coefficient v
-  markov_prefix (pre : BraidWord 1) : MarkovEquivalent ⟨1, pre ++ w⟩ ⟨1, pre ++ v⟩
+  artin : SignedArtin.Equivalent w v
 
 private theorem WordReduction.refl (w : BraidWord 1) : WordReduction w w :=
-  ⟨rfl, rfl, fun _ => .refl _⟩
+  ⟨rfl, rfl, .refl _⟩
 
 private theorem WordReduction.trans {w v u : BraidWord 1}
     (h₁ : WordReduction w v) (h₂ : WordReduction v u) : WordReduction w u :=
   ⟨h₁.writhe_eq.trans h₂.writhe_eq, h₁.coefficient_eq.trans h₂.coefficient_eq,
-    fun pre => .trans (h₁.markov_prefix pre) (h₂.markov_prefix pre)⟩
+    h₁.artin.trans h₂.artin⟩
 
 private theorem WordReduction.cons {w v : BraidWord 1}
     (h : WordReduction w v) (c : Crossing 1) : WordReduction (c :: w) (c :: v) := by
@@ -263,8 +264,7 @@ private theorem WordReduction.cons {w v : BraidWord 1}
   · rw [writhe_cons, writhe_cons, h.writhe_eq]
   · funext e
     rw [coefficient_cons, coefficient_cons, h.writhe_eq, h.coefficient_eq]
-  · intro pre
-    simpa [List.append_assoc] using h.markov_prefix (pre ++ [c])
+  · simpa using h.artin.context [c] []
 
 private theorem cancel_pair (s : Sign) (w : BraidWord 1) :
     WordReduction (letter s :: letter s.flip :: w) w := by
@@ -280,10 +280,7 @@ private theorem cancel_pair (s : Sign) (w : BraidWord 1) :
         e + 6 * (-s.exponent + writhe w) + 4 * s.exponent := by omega
     rw [h₁, h₂]
     omega
-  · intro pre
-    have cancel : BraidStep (pre ++ [letter s, letter s.flip] ++ w) (pre ++ [] ++ w) :=
-      .context pre w (.cancel 0 s)
-    exact .step (.artin (by simpa [List.append_assoc] using cancel))
+  · exact .step (.context [] w (.cancel 0 s))
 
 private theorem extend_power (s t : Sign) (n : Nat) :
     ∃ u k, WordReduction (letter s :: power t n) (power u k) := by
@@ -311,13 +308,19 @@ private theorem normal_form (w : BraidWord 1) : ∃ s n, WordReduction w (power 
         rfl
     exact ⟨t, k, (h.cons c).trans (hc ▸ hk)⟩
 
-private theorem detects_two_strands (w : BraidWord 1)
-    (h : jonesCoefficient ⟨1, w⟩ = oneCoefficient) : IsUnknot ⟨1, w⟩ := by
+/-- A two-strand unit-Jones word reduces to a single letter by Artin moves. -/
+theorem single_of_unit (w : BraidWord 1) (h : jonesCoefficient ⟨1, w⟩ = oneCoefficient) :
+    ∃ s : Sign, SignedArtin.Equivalent w [⟨0,s⟩] := by
   obtain ⟨s, n, reduce⟩ := normal_form w
   have hu : n = 1 := power_unit_of_coefficient s n (fun e => by
     rw [← reduce.coefficient_eq, ← jones_eq, h])
   subst n
-  exact .trans (reduce.markov_prefix []) (.symm (.step (.stabilize [] s)))
+  exact ⟨s,reduce.artin⟩
+
+private theorem detects_two_strands (w : BraidWord 1)
+    (h : jonesCoefficient ⟨1, w⟩ = oneCoefficient) : IsUnknot ⟨1, w⟩ := by
+  obtain ⟨s,reduce⟩ := single_of_unit w h
+  exact .trans reduce.markov (.symm (.step (.stabilize [] s)))
 
 /-- The normalized Jones polynomial detects the unknot among closures on at most
 two strands. The coefficient hypothesis alone suffices on this restriction. -/

@@ -330,4 +330,75 @@ theorem componentCount_stabilize_capCup (rows : Rows n) :
   rw [componentCount_extension, ← closedComponents_length]
   simp [targetVertices, graphComponentCount, closedComponents]
 
+private def lastRouting (rows : Rows n) (route : Routing) : Rows (n+1) :=
+  rows.map widenRow ++ [(Fin.last n,route)]
+
+private theorem mem_lastRouting (rows : Rows n) (route : Routing) (e : Edge) :
+    e ∈ closedEdges (lastRouting rows route) ↔ e ∈ openEdges (rows.map widenRow) ∨
+      e ∈ rowEdges rows.length (Fin.last n) route ∨ e ∈ closureEdges (n+1) (rows.length+1) := by
+  simp [closedEdges_eq,openEdges,lastRouting,List.zipIdx_append]
+
+private theorem extra_path (rows : Rows n) (route : Routing) :
+    Connected (closedEdges (lastRouting rows route)) (rows.length,n+1) (rows.length+1,n+1) := by
+  have along (r : Nat) (hr : r ≤ rows.length) :
+      Connected (closedEdges (lastRouting rows route)) (r,n+1) (0,n+1) := by
+    induction r with
+    | zero => exact .refl _
+    | succ r ih =>
+      have h := (mem_widen_openEdges rows (throughEdge r (n+1))).mpr (.inr ⟨r,by omega,rfl⟩)
+      exact (Connected.edge ((mem_lastRouting rows route _).mpr (.inl h))).symm.trans (ih (by omega))
+  exact (along _ (by omega)).trans (Connected.edge ((mem_lastRouting rows route _).mpr
+    (.inr (.inr (closureEdge_mem _ _ _ (by omega)))))).symm
+
+/-- In the crossed routing the new strand subdivides the same closure
+arc as in the cap-and-cup routing, since its two ends are connected
+around the remaining rows. -/
+theorem componentCount_stabilize_crossed (rows : Rows n) :
+    componentCount (rows.map widenRow ++ [(Fin.last n,.crossed)]) = componentCount rows := by
+  rw [← componentCount_stabilize_capCup rows,← closedComponents_length,← closedComponents_length]
+  change graphComponentCount (closedVertices (n+1) (lastRouting rows .crossed).length)
+      (closedEdges (lastRouting rows .crossed)) =
+    graphComponentCount (closedVertices (n+1) (lastRouting rows .capCup).length)
+      (closedEdges (lastRouting rows .capCup))
+  have length (route : Routing) : (lastRouting rows route).length = rows.length+1 := by simp [lastRouting]
+  simp only [length]
+  refine DirectedCutComponents.graphComponentCount_congr _ _ _ (closedVertices_nodup _ _)
+    ?_ ?_ (fun _ _ => ?_)
+  · intro e he
+    simpa [lastRouting] using closedEdges_endpoints he
+  · intro e he
+    simpa [lastRouting] using closedEdges_endpoints he
+  have preserveOther (route : Routing) (e : Edge)
+      (hm : e ∈ openEdges (rows.map widenRow) ∨ e ∈ closureEdges (n+1) (rows.length+1)) :
+      Connected (closedEdges (lastRouting rows route)) e.1 e.2 :=
+    .edge ((mem_lastRouting rows route e).mpr (hm.elim Or.inl (Or.inr ∘ Or.inr)))
+  have localEdge (route : Routing) (e : Edge) (hm : e ∈ rowEdges rows.length (Fin.last n) route) :
+      Connected (closedEdges (lastRouting rows route)) e.1 e.2 :=
+    .edge ((mem_lastRouting rows route e).mpr (.inr (.inl hm)))
+  constructor
+  · apply Connected.map id _ _
+    intro e he
+    rcases (mem_lastRouting _ _ _).mp he with old | row | close
+    · exact preserveOther .capCup e (.inl old)
+    · rcases List.mem_append.mp row with pair | straight
+      · simp only [List.mem_cons,List.not_mem_nil,or_false] at pair
+        rcases pair with rfl | rfl
+        · exact (localEdge .capCup _ (List.mem_append_left _ List.mem_cons_self)).trans (extra_path rows .capCup)
+        · exact (extra_path rows .capCup).trans
+            (localEdge .capCup _ (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))).symm
+      · exact localEdge .capCup e (List.mem_append_right _ straight)
+    · exact preserveOther .capCup e (.inr close)
+  · apply Connected.map id _ _
+    intro e he
+    rcases (mem_lastRouting _ _ _).mp he with old | row | close
+    · exact preserveOther .crossed e (.inl old)
+    · rcases List.mem_append.mp row with pair | straight
+      · simp only [List.mem_cons,List.not_mem_nil,or_false] at pair
+        rcases pair with rfl | rfl
+        · exact (localEdge .crossed _ (List.mem_append_left _ List.mem_cons_self)).trans (extra_path rows .crossed).symm
+        · exact (localEdge .crossed _ (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))).symm.trans
+            (extra_path rows .crossed)
+      · exact localEdge .crossed e (List.mem_append_right _ straight)
+    · exact preserveOther .crossed e (.inr close)
+
 end Jones.StabilizationSmoothing
