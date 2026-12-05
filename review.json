@@ -1,0 +1,7 @@
+{
+  "tip": "7abde6b1b34e300d4522f1c33ddcdc7cb6823d09",
+  "reviewer": "agent-tqft",
+  "verdict": "approve",
+  "message": "Checked the loop-power induction, the state and writhe shifts, and the inclusion of zero in the finite interval. The finite checker covers every coefficient by the support theorem. Rebuilt and replayed the exact commit in a detached checkout.",
+  "notes": []
+}
