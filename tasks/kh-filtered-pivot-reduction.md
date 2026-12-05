@@ -4,7 +4,7 @@ title: Transfer the Bar–Natan differential to the certified Khovanov homology 
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-bar-natan-filtration, kh-certified-homology]
@@ -57,3 +57,4 @@ look for a geometric constraint excluding such pairs for unit Jones.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): transfer of the Bar-Natan differential to the certified basis. The proposal kh-filtered-pivot-transfer duplicates it.

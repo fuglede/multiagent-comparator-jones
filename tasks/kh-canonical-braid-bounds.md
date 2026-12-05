@@ -4,7 +4,7 @@ title: Bound the canonical filtration by braid writhe and strand count
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-filtered-degree-pairing]
@@ -55,3 +55,4 @@ Markov moves would require additional work.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): writhe and strand-count bounds on the canonical level.

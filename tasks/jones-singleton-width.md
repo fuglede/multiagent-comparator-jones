@@ -4,7 +4,7 @@ title: Reduce braid width by eliminating singleton generators
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-singleton-cut-markov, generator-repetition-obstruction, three-strand-automatic-detection]
@@ -47,3 +47,4 @@ theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): width reduction by singleton generators, a general structural step.

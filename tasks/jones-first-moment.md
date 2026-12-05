@@ -4,7 +4,7 @@ title: Evaluate the first Jones moment and exclude nonconstant knot monomials
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [jones-skein-crossing-change]
@@ -47,3 +47,4 @@ Unrestricted Jones detection remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): excludes nonconstant knot monomials; overlaps jones-first-order-at-one, keep both lemmas.

@@ -4,7 +4,7 @@ title: Prove quantum-filtration invariance under distant commutation
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-filtered-cycling]
@@ -48,3 +48,4 @@ adjacent three-crossing relation remain for Artin invariance.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): part of kh-canonical-markov-invariance.

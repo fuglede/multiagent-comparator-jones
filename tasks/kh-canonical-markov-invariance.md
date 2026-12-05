@@ -4,7 +4,7 @@ title: Prove Markov invariance of the canonical reduced Bar–Natan filtration
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-filtered-reidemeister-three, kh-filtered-stabilization]
@@ -44,3 +44,4 @@ record the proof and its checks.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): Markov invariance of the canonical Bar-Natan filtration, the base of any filtration-based constraint.

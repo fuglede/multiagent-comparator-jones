@@ -4,7 +4,7 @@ title: Reduce doubled boundary generators by signed braid moves
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-singleton-width]
@@ -42,3 +42,4 @@ The main theorems use only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: doubled-family step of the excess line.

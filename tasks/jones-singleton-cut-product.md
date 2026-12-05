@@ -4,7 +4,7 @@ title: Factor Jones coefficients at a singleton generator
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-distant-commutation]
@@ -48,3 +48,4 @@ use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): Jones factorisation at a singleton generator.

@@ -4,7 +4,7 @@ title: Identify knot factors of a unit Jones product at a singleton cut
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-singleton-cut-product]
@@ -49,3 +49,4 @@ The main theorems use only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): unit-product factors at a singleton cut.

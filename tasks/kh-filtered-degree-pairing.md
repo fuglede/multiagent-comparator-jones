@@ -4,7 +4,7 @@ title: Pair ordinary Khovanov bidegrees by minimum-gap filtered pivots
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-filtered-pivot-reduction]
@@ -56,3 +56,4 @@ rank one or forces the stated filtration interval.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): degree pairing by filtered pivots. The proposal kh-rising-pairing duplicates it.

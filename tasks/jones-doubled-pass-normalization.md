@@ -4,7 +4,7 @@ title: Normalize doubled braid words into two signed passes
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-doubled-overlap-obstruction]
@@ -45,3 +45,4 @@ The main results use only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: doubled-family step of the excess line.

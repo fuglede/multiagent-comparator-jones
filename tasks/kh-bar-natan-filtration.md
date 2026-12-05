@@ -4,7 +4,7 @@ title: Transfer the Bar–Natan contraction to the quantum filtration
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-bar-natan-graded-saddles]
@@ -59,3 +59,4 @@ homology with the surviving canonical class.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): filtration on the Bar-Natan contraction.

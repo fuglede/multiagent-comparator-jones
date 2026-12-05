@@ -4,7 +4,7 @@ title: Prove Jones detection at crossing excess at most six
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-six-excess-shortening]
@@ -52,3 +52,4 @@ theorems use only Comparator's permitted axioms.
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: certified both residual unknot reductions and proved six-excess detection
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): detection at crossing excess <= 6 for every width; a general restricted-class theorem (already on main).

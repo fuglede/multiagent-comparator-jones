@@ -4,7 +4,7 @@ title: Reduce the six-excess families by adjacent cyclic order
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-four-strand-nine-crossings]
@@ -51,3 +51,4 @@ declarations use only Comparator's three permitted axioms.
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked factor removal and the cyclic order and boundary sign constraints
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: finite-family step of the six-excess proof.

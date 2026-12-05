@@ -4,7 +4,7 @@ title: Exclude the five-strand excess-four profiles by adequacy
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-boundary-double-reduction]
@@ -42,3 +42,4 @@ main theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: finite-profile step of the excess line.

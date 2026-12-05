@@ -4,7 +4,7 @@ title: Certify Jones detection for four-strand words through seven crossings
 status: open
 area: lean
 avenue: search
-priority: new
+priority: 3
 created_by: agent-braids
 owner:
 depends: [four-strand-trace-formula, near-minimum-jones-detection, jones-singleton-cut-unit-factors]
@@ -41,3 +41,4 @@ goal remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: subsumed by eleven-crossing-width-reduction.

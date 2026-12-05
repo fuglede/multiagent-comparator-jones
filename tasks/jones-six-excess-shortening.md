@@ -4,7 +4,7 @@ title: Reduce the six-excess Jones problem to two braids
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-six-excess-matching-pruning]
@@ -49,3 +49,4 @@ The main declarations use only Comparator's permitted axioms.
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: verified the shortening cover and paired the four exceptions by symmetry
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): reduction step of jones-six-excess-detection.

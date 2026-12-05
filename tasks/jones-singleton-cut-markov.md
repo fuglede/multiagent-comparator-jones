@@ -4,7 +4,7 @@ title: Reduce singleton cuts with small interval factors by Markov moves
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-first-order-at-one]
@@ -49,3 +49,4 @@ theorems use only the permitted axioms.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): Markov reduction of small singleton-cut factors.

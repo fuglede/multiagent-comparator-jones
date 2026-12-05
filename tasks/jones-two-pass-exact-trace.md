@@ -4,7 +4,7 @@ title: Evaluate two-pass braids and certify seven-strand unit profiles
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-doubled-pass-normalization]
@@ -53,3 +53,4 @@ The main theorems use only `propext`,
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked the trace recurrence, the exact classification, and the symmetry reduction
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: finite-profile evaluation in the excess line.

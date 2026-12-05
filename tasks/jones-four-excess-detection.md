@@ -4,7 +4,7 @@ title: Certify Jones detection with at most four excess crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-five-strand-excess-adequacy, four-strand-seven-crossings]
@@ -49,3 +49,4 @@ placeholder.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): detection at excess <= 4 (already on main); subsumed by jones-six-excess-detection, kept for its reusable lemmas.

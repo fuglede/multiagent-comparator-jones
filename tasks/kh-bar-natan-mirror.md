@@ -4,7 +4,7 @@ title: Prove mirror duality of the canonical Bar–Natan filtration
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-canonical-braid-bounds]
@@ -58,3 +58,4 @@ requires filtered Markov invariance.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): mirror duality of the canonical filtration.

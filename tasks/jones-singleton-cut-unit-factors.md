@@ -4,7 +4,7 @@ title: Prove unit Jones factors and detection at a middle singleton cut
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [jones-first-moment, jones-singleton-cut-monomials]
@@ -43,3 +43,4 @@ Unrestricted Jones detection remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): detection at a middle singleton cut.

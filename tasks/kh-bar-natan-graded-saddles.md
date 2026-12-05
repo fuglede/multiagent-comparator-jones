@@ -4,7 +4,7 @@ title: Identify the Bar–Natan correction on the concrete graded braid cube
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-bar-natan-cube]
@@ -58,3 +58,4 @@ audit passed on Lean 4.36.0.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): Bar-Natan correction on the graded cube.

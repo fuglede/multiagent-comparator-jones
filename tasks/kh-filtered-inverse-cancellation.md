@@ -4,7 +4,7 @@ title: Prove quantum-filtration invariance under inverse-crossing cancellation
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-filtered-distant-commutation, kh-bar-natan-mirror]
@@ -49,3 +49,4 @@ relation remains for full Artin invariance.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): part of kh-canonical-markov-invariance.

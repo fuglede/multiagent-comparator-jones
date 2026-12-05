@@ -4,7 +4,7 @@ title: Identify the Reidemeister III state charts and circle pivots
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-reidemeister-three-diagrams]
@@ -44,3 +44,4 @@ main declarations and checks.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): Reidemeister III input to filtered invariance.

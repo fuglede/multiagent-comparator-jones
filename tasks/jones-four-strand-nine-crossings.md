@@ -4,7 +4,7 @@ title: Certify Jones detection through nine braid crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-seven-strand-markov-certificate, jones-four-excess-detection, four-strand-seven-crossings]
@@ -52,3 +52,4 @@ the exported kernel check. The main declarations use only `propext`, `Classical.
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked the nine-crossing certificate and the remaining widths at excess six
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: subsumed by eleven-crossing-width-reduction.

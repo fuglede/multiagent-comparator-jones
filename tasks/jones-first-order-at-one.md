@@ -4,7 +4,7 @@ title: Evaluate the Jones value and first derivative at one
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [jones-skein-crossing-change, jones-singleton-cut-monomials]
@@ -50,3 +50,4 @@ The main theorems use only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): V(1) = 1 and V'(1) = 0 in the challenge conventions; reused by monomial arguments.

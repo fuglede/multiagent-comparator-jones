@@ -4,7 +4,7 @@ title: Certify the Jones skein relation and bound unit twist families
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [jones-markov-invariance, kh-quantum-support]
@@ -48,3 +48,4 @@ Unrestricted Jones detection remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (skein): skein relation in the challenge conventions.

@@ -4,7 +4,7 @@ title: Certify the finite signed cover at crossing excess six
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-six-excess-core-orders]
@@ -51,3 +51,4 @@ only Comparator's permitted axioms.
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked the unsigned cycle certificates and the reduced signed cover
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: finite-family step of the six-excess proof.

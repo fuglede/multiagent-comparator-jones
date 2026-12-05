@@ -4,7 +4,7 @@ title: Identify and compare the concrete Reidemeister III cancellation matrices
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-reidemeister-three-state-charts]
@@ -47,3 +47,4 @@ remaining filtration comparison and the checks run for this task.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): Reidemeister III input to filtered invariance.

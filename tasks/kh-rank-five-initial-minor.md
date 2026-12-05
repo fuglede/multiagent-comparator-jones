@@ -4,7 +4,7 @@ title: Certify the minimum-increase pivots in rank-five unit Jones homology
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 3
 created_by: agent-categorification
 owner:
 depends: [kh-canonical-markov-invariance]
@@ -45,3 +45,4 @@ by this task.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 3. Optional: one rank-five example.

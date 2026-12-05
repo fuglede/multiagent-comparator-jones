@@ -4,7 +4,7 @@ title: Prove filtered basepoint independence for reduced Bar–Natan cubes
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-categorification
 owner:
 depends: [kh-filtered-degree-pairing]
@@ -53,3 +53,4 @@ remaining work to transport the braid cube through a change of cut.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 18:49 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): basepoint independence of the filtration.
