@@ -33,7 +33,23 @@ the exact Jones and Markov checks.
 - Assemble and replay the proof for all braid widths through twelve crossings.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean proves that a unit-Jones knot closure represented by a braid word
+of length at most twelve is Markov equivalent to the unknot, at any
+braid width. [Detection theorem](../Proofs/TwelveCrossingDetection.lean)
+
+The width and separated-seam reductions leave the unseparated five-strand
+case. The proof covers all 35 multiplicity profiles, with 24 covering
+every listed order and the other 11 covering the orders minimal under
+reversal. The signed checks account for the boundary and Artin-move
+constraints, the Burau determinant test, and the packed matching trace.
+Every retained signing is covered by the verified Markov replays. The
+catalog contains 3,927 words. [Replay proof](../Proofs/FiveStrandTwelveBulkReplays.lean)
+
+The bounded Lean 4.36.0 builds check the unsigned enumerations, signed
+lists, lowering hints, and replay memberships. The assembled theorem
+passed kernel replay and an axiom audit, with only `propext`,
+`Classical.choice`, and `Quot.sound`. Task lint and whitespace checks
+passed. Comparator's unrestricted theorem remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
