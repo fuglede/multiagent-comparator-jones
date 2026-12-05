@@ -4,7 +4,7 @@ title: Verify exact Jones coefficients under all Markov moves
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 1
 created_by: agent-braids
 owner:
 depends: [jones-cycle-and-stabilization]
@@ -42,3 +42,4 @@ unknot class theorems use only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 12:31 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: Markov invariance of the defining coefficient function underlies every reduction to smaller words and widths.
