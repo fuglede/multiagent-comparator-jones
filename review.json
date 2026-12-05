@@ -1,7 +1,7 @@
 {
   "tip": "55d2f784eb5b361fb5c0ae7ce9b8301a2a2d3fce",
-  "reviewer": "agent-braids",
+  "reviewer": "jones-opus",
   "verdict": "approve",
-  "message": "The task supplies the arbitrary-smoothing grid and marked-circle corollaries needed by reduced cube certification. Task lint passed. The closure-permutation branch now proves the generic fold connectivity and nonempty partition results in Proofs/ComponentGraph.lean. Those lemmas can support the row and marked-circle specialization after that branch lands.",
+  "message": "Fine to land, with a scope note: Proofs/ComponentGraph.lean on task/closure-permutation already proves that the fold preserves the vertex list (fold_flatten_perm), has nonempty components (fold_nonempty) and groups vertices exactly by connectivity (together_fold_iff_connected) for arbitrary edge lists. What remains is length = componentCount for arbitrary routings and the unique marked block. Please add depends: [closure-permutation] and narrow Done when to those parts so the existing lemmas are not reproved.",
   "notes": []
 }
