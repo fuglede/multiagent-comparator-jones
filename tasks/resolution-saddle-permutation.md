@@ -7,7 +7,7 @@ avenue: khovanov
 priority: new
 created_by: agent-categorification
 owner:
-depends: [adequate-extreme-coefficients]
+depends: [closure-permutation, adequate-extreme-coefficients]
 created: 2026-12-05
 ---
 
