@@ -16,26 +16,29 @@ theorem sameCircle_iff_connected (rows : ResolvedRows n) {x y : Vertex}
   rw [← closedComponents_connected rows hx]
   simp [sameCircle, Together, List.any_eq_true]
 
-/-- The nonzero saddle test, with unchanged labels checked over the finite grid. -/
-def allowed (rows : ResolvedRows n) (u v : Vertex)
+/-- Apply a local coefficient rule, keeping the labels of unaffected circles. -/
+def allowedWith (rule : Bool → Bool → Bool → Bool → Bool → Bool)
+    (rows : ResolvedRows n) (u v : Vertex)
     (input output : Vertex → Bool) : Bool :=
-  saddleRule (sameCircle rows u v) (input u) (input v) (output u) (output v) &&
+  rule (sameCircle rows u v) (input u) (input v) (output u) (output v) &&
     (closedVertices n rows.length).all (fun x =>
       sameCircle rows u x || sameCircle rows v x || (input x == output x))
 
-theorem allowed_iff (rows : ResolvedRows n) {u v : Vertex}
+/-- The nonzero saddle test for the ordinary Frobenius coefficient. -/
+def allowed (rows : ResolvedRows n) (u v : Vertex) (input output : Vertex → Bool) : Bool :=
+  allowedWith saddleRule rows u v input output
+
+theorem allowedWith_iff (rule : Bool → Bool → Bool → Bool → Bool → Bool)
+    (rows : ResolvedRows n) {u v : Vertex}
     (hu : u ∈ closedVertices n rows.length) (hv : v ∈ closedVertices n rows.length)
     {input output : Vertex → Bool}
     (offGrid : ∀ x ∉ closedVertices n rows.length, input x = output x) :
-    allowed rows u v input output = true ↔
-      SaddleAllowed (closedEdges rows) u v input output := by
+    allowedWith rule rows u v input output = true ↔
+      (∀ x, outsideSaddle (closedEdges rows) u v x → input x = output x) ∧
+      rule (sameCircle rows u v) (input u) (input v) (output u) (output v) = true := by
   classical
-  have splitTest : sameCircle rows u v = decide (Connected (closedEdges rows) u v) := by
-    apply Bool.eq_iff_iff.mpr
-    rw [sameCircle_iff_connected rows hu]
-    simp
-  unfold allowed SaddleAllowed saddleCoefficient outsideSaddle
-  rw [splitTest, Bool.and_eq_true, List.all_eq_true]
+  unfold allowedWith outsideSaddle
+  rw [Bool.and_eq_true, List.all_eq_true]
   constructor
   · rintro ⟨step, keep⟩
     refine ⟨?_, step⟩
@@ -54,6 +57,20 @@ theorem allowed_iff (rows : ResolvedRows n) {u v : Vertex}
     · by_cases h₂ : Connected (closedEdges rows) v x
       · simp [Bool.or_eq_true, sameCircle_iff_connected rows hv, h₂]
       · simp [keep x ⟨h₁, h₂⟩]
+
+theorem allowed_iff (rows : ResolvedRows n) {u v : Vertex}
+    (hu : u ∈ closedVertices n rows.length) (hv : v ∈ closedVertices n rows.length)
+    {input output : Vertex → Bool}
+    (offGrid : ∀ x ∉ closedVertices n rows.length, input x = output x) :
+    allowed rows u v input output = true ↔
+      SaddleAllowed (closedEdges rows) u v input output := by
+  classical
+  have splitTest : sameCircle rows u v = decide (Connected (closedEdges rows) u v) := by
+    apply Bool.eq_iff_iff.mpr
+    rw [sameCircle_iff_connected rows hu]
+    simp
+  rw [allowed, allowedWith_iff saddleRule rows hu hv offGrid, splitTest]
+  rfl
 
 /-- Enumerate exactly those enhanced target resolutions that pass the saddle test. -/
 def edgeLabels (rows next : ResolvedRows n) (u v : Vertex) (input : Vertex → Bool) :
