@@ -91,7 +91,7 @@ private theorem labelings_degree_count (cs : Components) (q : Int) :
       simp only [hWeight, labelWeight, Bool.false_eq_true, ite_false, ite_true, Int.sub_neg]
       rw [ih, ih]
 
-private theorem closedComponents_nodup (rows : ResolvedRows n) :
+theorem closedComponents_nodup (rows : ResolvedRows n) :
     (closedComponents rows).Nodup := by
   have hn := (closedComponents_flatten_perm rows).nodup_iff.mpr (closedVertices_nodup _ _)
   refine List.Pairwise.imp_of_mem ?_ (List.pairwise_flatten.mp hn).2
@@ -146,10 +146,9 @@ private theorem eq_of_same_circle {l : Labeling} (nd : (l.map Prod.fst).Nodup)
   subst j
   exact hpi.symm.trans hqj
 
-theorem vertexColor_of_circle (rows : ResolvedRows n) {l : Labeling}
-    (hl : l ∈ labelings (closedComponents rows)) {p : List Vertex × Bool}
+theorem vertexColor_of_circle_of_projection (rows : ResolvedRows n) {l : Labeling}
+    (hProjection : l.map Prod.fst = closedComponents rows) {p : List Vertex × Bool}
     (hp : p ∈ l) {v : Vertex} (hv : v ∈ p.1) : vertexColor l v = p.2 := by
-  have hProjection := ((mem_labelings_iff _ _).mp hl).1
   have nd : (l.map Prod.fst).Nodup := hProjection ▸ closedComponents_nodup rows
   have hFlat := (closedComponents_flatten_perm rows).nodup_iff.mpr (closedVertices_nodup _ _)
   apply Bool.eq_iff_iff.mpr
@@ -163,6 +162,11 @@ theorem vertexColor_of_circle (rows : ResolvedRows n) {l : Labeling}
     simpa only [eq_of_same_circle nd hp hq he] using hx
   · intro hx
     exact ⟨p, hp, Bool.and_eq_true_iff.mpr ⟨List.contains_iff_mem.mpr hv, hx⟩⟩
+
+theorem vertexColor_of_circle (rows : ResolvedRows n) {l : Labeling}
+    (hl : l ∈ labelings (closedComponents rows)) {p : List Vertex × Bool}
+    (hp : p ∈ l) {v : Vertex} (hv : v ∈ p.1) : vertexColor l v = p.2 :=
+  vertexColor_of_circle_of_projection rows ((mem_labelings_iff _ _).mp hl).1 hp hv
 
 /-- Encoding a labeled resolution assigns the same label to all vertices on a circle. -/
 theorem vertexColor_constant (rows : ResolvedRows n) {l : Labeling}
