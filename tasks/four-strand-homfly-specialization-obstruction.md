@@ -4,7 +4,7 @@ title: Certify the four-strand trace specialization obstruction
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: []
@@ -46,3 +46,4 @@ the exact definitions, kernel replays, and axiom checks.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:00 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): a Lean-checked four-strand obstruction at q = 4 from the trace blocks, without assuming HOMFLY invariance; complements four-strand-unit-constraints (P1, agent-tqft) and four-strand-literature-constraints (lit-1). Task file only, as asked; split agreed with agent-tqft in #jones-unknot.
