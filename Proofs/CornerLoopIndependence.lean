@@ -63,7 +63,7 @@ private theorem tails_connected_iff_diagonal (word : BraidWord n) (bits : Fin wo
         (i.val+1,word[i.val].index.val+1) :=
   BraidSaddleConnectivity.source_connected_iff_diagonal _ (rowAt_spec word bits i)
 
-private theorem toggle_splits_iff (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
+theorem toggle_splits_iff (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
     componentCount (rows word bits) + 1 = componentCount (rows word (toggle bits i)) ↔
       Connected (closedEdges (rows word bits)) (saddleTails word i).1 (saddleTails word i).2 := by
   rw [tails_connected_iff_diagonal]
@@ -114,142 +114,213 @@ private theorem split_partitions (word : BraidWord n) (bits : Fin word.length �
       · exact .inr (.inl ⟨(new x a).mpr left,(new b y).mpr right⟩)
       · exact .inr (.inr ⟨(new x b).mpr left,(new a y).mpr right⟩)
 
+/-- The selected toggles attain the maximum possible increase in circle
+count from an arbitrary smoothing. -/
+def MaximalSwitchesFrom (b : Braid) (base : Fin b.word.length → Bool) (chosen : List (Fin b.word.length)) : Prop :=
+  componentCount (rows b.word (switchedCodeFrom base chosen)) =
+    componentCount (rows b.word base) + chosen.length
+
+private theorem maximal_nil (b : Braid) (base : Fin b.word.length → Bool) : MaximalSwitchesFrom b base [] := by
+  simp [MaximalSwitchesFrom]
+
+private theorem maximal_perm {b : Braid} {base : Fin b.word.length → Bool} {chosen other : List (Fin b.word.length)}
+    (p : chosen.Perm other) (h : MaximalSwitchesFrom b base chosen) : MaximalSwitchesFrom b base other := by
+  unfold MaximalSwitchesFrom at h ⊢
+  rwa [← switchedFrom_of_perm base p, ← p.length_eq]
+
+private theorem switched_count_le (b : Braid) (base : Fin b.word.length → Bool) (chosen : List (Fin b.word.length)) :
+    componentCount (rows b.word (switchedCodeFrom base chosen)) ≤
+      componentCount (rows b.word base) + chosen.length := by
+  simpa only [List.append_nil,switchedFrom_nil] using extra_switches_bound_from b.word base [] chosen
+
+/-- A subset of a maximal switching sequence is itself maximal. -/
+private theorem maximal_sublist_from {b : Braid} {base : Fin b.word.length → Bool} {chosen full : List (Fin b.word.length)}
+    (sub : chosen.Sublist full) (maximal : MaximalSwitchesFrom b base full) : MaximalSwitchesFrom b base chosen := by
+  obtain ⟨extra,order⟩ := sub.exists_perm_append
+  have perm := order.trans (List.perm_append_comm (l₁ := chosen) (l₂ := extra))
+  have top := maximal_perm perm maximal
+  have bound := extra_switches_bound_from b.word base chosen extra
+  have old := switched_count_le b base chosen
+  unfold MaximalSwitchesFrom at top ⊢
+  rw [List.length_append] at top
+  omega
+
+private theorem maximal_split {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+    {i : Fin b.word.length} (fresh : i ∉ chosen) (maximal : MaximalSwitchesFrom b base (i :: chosen)) :
+    componentCount (rows b.word (switchedCodeFrom base chosen)) + 1 =
+      componentCount (rows b.word (toggle (switchedCodeFrom base chosen) i)) := by
+  have before := maximal_sublist_from (List.sublist_cons_self i chosen) maximal
+  unfold MaximalSwitchesFrom at maximal before
+  rw [switchedFrom_cons base _ i fresh,List.length_cons] at maximal
+  omega
+
+private theorem connected_split_cons {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+    {i : Fin b.word.length} (fresh : i ∉ chosen) (maximal : MaximalSwitchesFrom b base (i :: chosen)) :
+    let a := (saddleTails b.word i).1
+    let z := (saddleTails b.word i).2
+    let old := closedEdges (rows b.word (switchedCodeFrom base chosen))
+    let new := closedEdges (rows b.word (switchedCodeFrom base (i :: chosen)))
+    (¬ Connected new a z) ∧
+      (∀ x y, Connected new x y → Connected old x y) ∧
+      (∀ x y, Connected old x y → Connected new x y ∨
+        (Connected new x a ∧ Connected new z y) ∨ (Connected new x z ∧ Connected new a y)) := by
+  rw [switchedFrom_cons base _ i fresh]
+  exact split_partitions b.word _ i (maximal_split fresh maximal)
+
+private theorem maximal_append_refines (b : Braid) (base : Fin b.word.length → Bool) (extra chosen : List (Fin b.word.length))
+    (nd : (extra ++ chosen).Nodup) (maximal : MaximalSwitchesFrom b base (extra ++ chosen))
+    {x y : Vertex} (path : Connected (closedEdges (rows b.word (switchedCodeFrom base (extra ++ chosen)))) x y) :
+    Connected (closedEdges (rows b.word (switchedCodeFrom base chosen))) x y := by
+  induction extra with
+  | nil => exact path
+  | cons i extra ih =>
+    obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
+    exact ih tail (maximal_sublist_from (List.sublist_cons_self i (extra ++ chosen)) maximal)
+      ((connected_split_cons fresh maximal).2.1 x y path)
+
+/-- A maximal selection refines the partition of every subselection. -/
+private theorem maximal_refines_from {b : Braid} {base : Fin b.word.length → Bool} {chosen full : List (Fin b.word.length)}
+    (nd : full.Nodup) (maximal : MaximalSwitchesFrom b base full) (sub : chosen.Sublist full)
+    {x y : Vertex} (path : Connected (closedEdges (rows b.word (switchedCodeFrom base full))) x y) :
+    Connected (closedEdges (rows b.word (switchedCodeFrom base chosen))) x y := by
+  obtain ⟨extra,order⟩ := sub.exists_perm_append
+  have perm := order.trans (List.perm_append_comm (l₁ := chosen) (l₂ := extra))
+  rw [switchedFrom_of_perm base perm] at path
+  exact maximal_append_refines b base extra chosen (perm.nodup_iff.mp nd) (maximal_perm perm maximal) path
+
+/-- The circle partition after a maximal selection is exactly the
+common refinement of the original partition and each singleton split. -/
+private theorem maximal_connected_iff_from {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+    (nd : chosen.Nodup) (maximal : MaximalSwitchesFrom b base chosen) (x y : Vertex) :
+    Connected (closedEdges (rows b.word (switchedCodeFrom base chosen))) x y ↔
+      Connected (closedEdges (rows b.word base)) x y ∧
+        ∀ i ∈ chosen, Connected (closedEdges (rows b.word (switchedCodeFrom base [i]))) x y := by
+  constructor
+  · intro path
+    refine ⟨?_,fun i hi => maximal_refines_from nd maximal (List.singleton_sublist.mpr hi) path⟩
+    have old := maximal_refines_from nd maximal (List.nil_sublist chosen) path
+    simpa only [switchedFrom_nil] using old
+  · intro both
+    induction chosen with
+    | nil => simpa only [switchedFrom_nil] using both.1
+    | cons i rest ih =>
+      obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
+      have tailMax := maximal_sublist_from (List.sublist_cons_self i rest) maximal
+      have previous := ih tail tailMax ⟨both.1,fun j hj => both.2 j (List.mem_cons_of_mem _ hj)⟩
+      have atHead : [i].Sublist (i :: rest) := List.singleton_sublist.mpr List.mem_cons_self
+      have oneMax := maximal_sublist_from atHead maximal
+      have oneSplit := connected_split_cons (chosen := []) (by simp) oneMax
+      have onePath := both.2 i List.mem_cons_self
+      rcases (connected_split_cons fresh maximal).2.2 x y previous with fine | ⟨left,right⟩ | ⟨left,right⟩
+      · exact fine
+      · have al := maximal_refines_from nd maximal atHead left
+        have ar := maximal_refines_from nd maximal atHead right
+        exact (oneSplit.1 (al.symm.trans (onePath.trans ar.symm))).elim
+      · have al := maximal_refines_from nd maximal atHead left
+        have ar := maximal_refines_from nd maximal atHead right
+        exact (oneSplit.1 (ar.trans (onePath.symm.trans al))).elim
+
+private theorem maximal_cons_of_connected {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+    (maximal : MaximalSwitchesFrom b base chosen) {i : Fin b.word.length} (fresh : i ∉ chosen)
+    (connected : Connected (closedEdges (rows b.word (switchedCodeFrom base chosen)))
+      (saddleTails b.word i).1 (saddleTails b.word i).2) : MaximalSwitchesFrom b base (i :: chosen) := by
+  have split := (toggle_splits_iff b.word (switchedCodeFrom base chosen) i).mpr connected
+  unfold MaximalSwitchesFrom at maximal ⊢
+  rw [switchedFrom_cons base _ i fresh,List.length_cons]
+  omega
+
+/-- The two saddle tails belong to one circle in the given smoothing. -/
+def LoopAt (b : Braid) (base : Fin b.word.length → Bool) (i : Fin b.word.length) : Prop :=
+  Connected (closedEdges (rows b.word base)) (saddleTails b.word i).1 (saddleTails b.word i).2
+
+/-- Every chosen switch splits on its own, and switching any one of them
+leaves each other chosen switch a split. -/
+def IndependentSwitchesFrom (b : Braid) (base : Fin b.word.length → Bool)
+    (chosen : List (Fin b.word.length)) : Prop :=
+  (∀ i ∈ chosen, LoopAt b base i) ∧
+    ∀ i ∈ chosen, ∀ j ∈ chosen, i ≠ j → LoopAt b (switchedCodeFrom base [i]) j
+
+private theorem maximal_singleton_iff_loop_at (b : Braid) (base : Fin b.word.length → Bool) (i : Fin b.word.length) :
+    MaximalSwitchesFrom b base [i] ↔ LoopAt b base i := by
+  constructor
+  · intro maximal
+    have count := maximal_split (chosen := []) (by simp) maximal
+    rw [switchedFrom_nil] at count
+    exact (toggle_splits_iff b.word _ i).mp count
+  · intro connected
+    apply maximal_cons_of_connected (maximal_nil b base) (by simp)
+    simpa only [switchedFrom_nil, LoopAt] using connected
+
+private theorem compatible_of_maximal_from {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+    (nd : chosen.Nodup) (maximal : MaximalSwitchesFrom b base chosen) {i j : Fin b.word.length}
+    (hi : i ∈ chosen) (hj : j ∈ chosen) (distinct : i ≠ j) : LoopAt b (switchedCodeFrom base [i]) j := by
+  let rest := chosen.erase j
+  have ord : chosen.Perm (j :: rest) := List.perm_cons_erase hj
+  have full := maximal_perm ord maximal
+  obtain ⟨fresh,tail⟩ := List.nodup_cons.mp (ord.nodup_iff.mp nd)
+  have tailMax := maximal_sublist_from (List.sublist_cons_self j rest) full
+  have split := maximal_split fresh full
+  have together := (toggle_splits_iff b.word (switchedCodeFrom base rest) j).mp split
+  have remains : i ∈ rest := List.mem_erase_of_ne distinct |>.mpr hi
+  exact maximal_refines_from tail tailMax (List.singleton_sublist.mpr remains) together
+
+/-- Pairwise compatibility of loop crossings is sufficient and necessary
+for the maximal circle count from any initial smoothing. -/
+theorem maximal_switches_from_iff_independent {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+    (nd : chosen.Nodup) : MaximalSwitchesFrom b base chosen ↔ IndependentSwitchesFrom b base chosen := by
+  constructor
+  · intro maximal
+    refine ⟨?_,?_⟩
+    · intro i hi
+      exact (maximal_singleton_iff_loop_at b base i).mp (maximal_sublist_from (List.singleton_sublist.mpr hi) maximal)
+    · exact fun _ hi _ hj different => compatible_of_maximal_from nd maximal hi hj different
+  · intro independent
+    induction chosen with
+    | nil => exact maximal_nil b base
+    | cons i rest ih =>
+      obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
+      have picked : IndependentSwitchesFrom b base rest :=
+        ⟨fun j hj => independent.1 j (List.mem_cons_of_mem _ hj),
+          fun j hj k hk => independent.2 j (List.mem_cons_of_mem _ hj) k (List.mem_cons_of_mem _ hk)⟩
+      have previous := ih tail picked
+      apply maximal_cons_of_connected previous fresh
+      apply (maximal_connected_iff_from tail previous _ _).mpr
+      exact ⟨(independent.1 i List.mem_cons_self),
+        fun j hj => independent.2 j (List.mem_cons_of_mem _ hj) i List.mem_cons_self
+          (fun eq => fresh (eq ▸ hj))⟩
+
 /-- The chosen states attain the maximal possible number of circles
 relative to the constant state. -/
 def MaximalSwitches (b : Braid) (base : Bool) (chosen : List (Fin b.word.length)) : Prop :=
   componentCount (rows b.word (switchedCode base chosen)) =
     componentCount (cornerRows b.word base) + chosen.length
 
-private theorem switched_nil {m : Nat} (base : Bool) : switchedCode (m := m) base [] = fun _ => base := by
-  funext i
-  simp [switchedCode]
-
-private theorem maximal_nil (b : Braid) (base : Bool) : MaximalSwitches b base [] := by
-  simp [MaximalSwitches,switched_nil,cornerRows]
-
-private theorem maximal_perm {b : Braid} {base : Bool} {chosen other : List (Fin b.word.length)}
-    (p : chosen.Perm other) (h : MaximalSwitches b base chosen) : MaximalSwitches b base other := by
-  unfold MaximalSwitches at h ⊢
-  rwa [← switched_of_perm base p, ← p.length_eq]
-
-private theorem switched_count_le (b : Braid) (base : Bool) (chosen : List (Fin b.word.length)) :
-    componentCount (rows b.word (switchedCode base chosen)) ≤
-      componentCount (cornerRows b.word base) + chosen.length := by
-  simpa only [List.append_nil,switched_nil,cornerRows] using extra_switches_bound b.word base [] chosen
-
-/-- A subset of a maximal switching sequence is itself maximal. -/
 theorem maximal_sublist {b : Braid} {base : Bool} {chosen full : List (Fin b.word.length)}
-    (sub : chosen.Sublist full) (maximal : MaximalSwitches b base full) : MaximalSwitches b base chosen := by
-  obtain ⟨extra,order⟩ := sub.exists_perm_append
-  have perm := order.trans (List.perm_append_comm (l₁ := chosen) (l₂ := extra))
-  have top := maximal_perm perm maximal
-  have bound := extra_switches_bound b.word base chosen extra
-  have old := switched_count_le b base chosen
-  unfold MaximalSwitches at top ⊢
-  rw [List.length_append] at top
-  omega
+    (sub : chosen.Sublist full) (maximal : MaximalSwitches b base full) : MaximalSwitches b base chosen :=
+  maximal_sublist_from sub maximal
 
-private theorem maximal_split {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
-    {i : Fin b.word.length} (fresh : i ∉ chosen) (maximal : MaximalSwitches b base (i :: chosen)) :
-    componentCount (rows b.word (switchedCode base chosen)) + 1 =
-      componentCount (rows b.word (toggle (switchedCode base chosen) i)) := by
-  have before := maximal_sublist (List.sublist_cons_self i chosen) maximal
-  unfold MaximalSwitches at maximal before
-  rw [switchedCode_cons base _ i fresh,List.length_cons] at maximal
-  omega
-
-private theorem connected_split_cons {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
-    {i : Fin b.word.length} (fresh : i ∉ chosen) (maximal : MaximalSwitches b base (i :: chosen)) :
-    let a := (saddleTails b.word i).1
-    let z := (saddleTails b.word i).2
-    let old := closedEdges (rows b.word (switchedCode base chosen))
-    let new := closedEdges (rows b.word (switchedCode base (i :: chosen)))
-    (¬ Connected new a z) ∧
-      (∀ x y, Connected new x y → Connected old x y) ∧
-      (∀ x y, Connected old x y → Connected new x y ∨
-        (Connected new x a ∧ Connected new z y) ∨ (Connected new x z ∧ Connected new a y)) := by
-  rw [switchedCode_cons base _ i fresh]
-  exact split_partitions b.word _ i (maximal_split fresh maximal)
-
-private theorem maximal_append_refines (b : Braid) (base : Bool) (extra chosen : List (Fin b.word.length))
-    (nd : (extra ++ chosen).Nodup) (maximal : MaximalSwitches b base (extra ++ chosen))
-    {x y : Vertex} (path : Connected (closedEdges (rows b.word (switchedCode base (extra ++ chosen)))) x y) :
-    Connected (closedEdges (rows b.word (switchedCode base chosen))) x y := by
-  induction extra with
-  | nil => exact path
-  | cons i extra ih =>
-    obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
-    exact ih tail (maximal_sublist (List.sublist_cons_self i (extra ++ chosen)) maximal)
-      ((connected_split_cons fresh maximal).2.1 x y path)
-
-/-- A maximal selection refines the partition of every subselection. -/
 theorem maximal_refines {b : Braid} {base : Bool} {chosen full : List (Fin b.word.length)}
     (nd : full.Nodup) (maximal : MaximalSwitches b base full) (sub : chosen.Sublist full)
     {x y : Vertex} (path : Connected (closedEdges (rows b.word (switchedCode base full))) x y) :
-    Connected (closedEdges (rows b.word (switchedCode base chosen))) x y := by
-  obtain ⟨extra,order⟩ := sub.exists_perm_append
-  have perm := order.trans (List.perm_append_comm (l₁ := chosen) (l₂ := extra))
-  rw [switched_of_perm base perm] at path
-  exact maximal_append_refines b base extra chosen (perm.nodup_iff.mp nd) (maximal_perm perm maximal) path
+    Connected (closedEdges (rows b.word (switchedCode base chosen))) x y :=
+  maximal_refines_from nd maximal sub path
 
-/-- The circle partition after a maximal selection is exactly the
-common refinement of the original partition and each singleton split. -/
 theorem maximal_connected_iff {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
     (nd : chosen.Nodup) (maximal : MaximalSwitches b base chosen) (x y : Vertex) :
     Connected (closedEdges (rows b.word (switchedCode base chosen))) x y ↔
       Connected (closedEdges (cornerRows b.word base)) x y ∧
-        ∀ i ∈ chosen, Connected (closedEdges (rows b.word (switchedCode base [i]))) x y := by
-  constructor
-  · intro path
-    refine ⟨?_,fun i hi => maximal_refines nd maximal (List.singleton_sublist.mpr hi) path⟩
-    have old := maximal_refines nd maximal (List.nil_sublist chosen) path
-    simpa only [switched_nil,cornerRows] using old
-  · intro both
-    induction chosen with
-    | nil => simpa only [switched_nil,cornerRows] using both.1
-    | cons i rest ih =>
-      obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
-      have tailMax := maximal_sublist (List.sublist_cons_self i rest) maximal
-      have previous := ih tail tailMax ⟨both.1,fun j hj => both.2 j (List.mem_cons_of_mem _ hj)⟩
-      have atHead : [i].Sublist (i :: rest) := List.singleton_sublist.mpr List.mem_cons_self
-      have oneMax := maximal_sublist atHead maximal
-      have oneSplit := connected_split_cons (chosen := []) (by simp) oneMax
-      have onePath := both.2 i List.mem_cons_self
-      rcases (connected_split_cons fresh maximal).2.2 x y previous with fine | ⟨left,right⟩ | ⟨left,right⟩
-      · exact fine
-      · have al := maximal_refines nd maximal atHead left
-        have ar := maximal_refines nd maximal atHead right
-        exact (oneSplit.1 (al.symm.trans (onePath.trans ar.symm))).elim
-      · have al := maximal_refines nd maximal atHead left
-        have ar := maximal_refines nd maximal atHead right
-        exact (oneSplit.1 (ar.trans (onePath.symm.trans al))).elim
+        ∀ i ∈ chosen, Connected (closedEdges (rows b.word (switchedCode base [i]))) x y :=
+  maximal_connected_iff_from nd maximal x y
 
-private theorem maximal_cons_of_connected {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
-    (maximal : MaximalSwitches b base chosen) {i : Fin b.word.length} (fresh : i ∉ chosen)
-    (connected : Connected (closedEdges (rows b.word (switchedCode base chosen)))
-      (saddleTails b.word i).1 (saddleTails b.word i).2) : MaximalSwitches b base (i :: chosen) := by
-  have split := (toggle_splits_iff b.word (switchedCode base chosen) i).mpr connected
-  unfold MaximalSwitches at maximal ⊢
-  rw [switchedCode_cons base _ i fresh,List.length_cons]
-  omega
-
-private theorem cornerLoop_iff_tails (b : Braid) (base : Bool) (i : Fin b.word.length) :
+theorem cornerLoop_iff_tails (b : Braid) (base : Bool) (i : Fin b.word.length) :
     CornerLoop b base i ↔ Connected (closedEdges (cornerRows b.word base))
       (saddleTails b.word i).1 (saddleTails b.word i).2 := by
   exact ((tails_connected_iff_diagonal b.word (fun _ => base) i).trans
     (corner_diagonal_connected_iff b.word base i)).symm
 
 theorem maximal_singleton_iff_loop (b : Braid) (base : Bool) (i : Fin b.word.length) :
-    MaximalSwitches b base [i] ↔ CornerLoop b base i := by
-  rw [cornerLoop_iff_tails]
-  constructor
-  · intro maxim
-    have count := maximal_split (chosen := []) (by simp) maxim
-    rw [switched_nil] at count
-    exact (toggle_splits_iff b.word _ i).mp count
-  · intro connected
-    apply maximal_cons_of_connected (maximal_nil b base) (by simp)
-    simpa only [switched_nil,cornerRows] using connected
+    MaximalSwitches b base [i] ↔ CornerLoop b base i :=
+  (maximal_singleton_iff_loop_at b (fun _ => base) i).trans (cornerLoop_iff_tails b base i).symm
 
 /-- Two loop selections are compatible when switching the first
 leaves the second's two tails on one circle. -/
@@ -263,41 +334,15 @@ def CornerIndependent (b : Braid) (base : Bool) (chosen : List (Fin b.word.lengt
 
 private theorem compatible_of_maximal {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
     (nd : chosen.Nodup) (maximal : MaximalSwitches b base chosen) {i j : Fin b.word.length}
-    (hi : i ∈ chosen) (hj : j ∈ chosen) (distinct : i ≠ j) : LoopsCompatible b base i j := by
-  let rest := chosen.erase j
-  have ord : chosen.Perm (j :: rest) := List.perm_cons_erase hj
-  have full := maximal_perm ord maximal
-  obtain ⟨fresh,tail⟩ := List.nodup_cons.mp (ord.nodup_iff.mp nd)
-  have tailMax := maximal_sublist (List.sublist_cons_self j rest) full
-  have split := maximal_split fresh full
-  have together := (toggle_splits_iff b.word (switchedCode base rest) j).mp split
-  have remains : i ∈ rest := List.mem_erase_of_ne distinct |>.mpr hi
-  exact maximal_refines tail tailMax (List.singleton_sublist.mpr remains) together
+    (hi : i ∈ chosen) (hj : j ∈ chosen) (distinct : i ≠ j) : LoopsCompatible b base i j :=
+  compatible_of_maximal_from nd maximal hi hj distinct
 
-/-- Pairwise compatibility of loop crossings is sufficient and necessary
-to attain the raw extremal state degree. -/
+/-- At a constant smoothing the maximal selections are exactly the
+independent selections of corner loops. -/
 theorem maximal_switches_iff_independent {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
     (nd : chosen.Nodup) : MaximalSwitches b base chosen ↔ CornerIndependent b base chosen := by
-  constructor
-  · intro maximal
-    refine ⟨?_,?_⟩
-    · intro i hi
-      exact (maximal_singleton_iff_loop b base i).mp (maximal_sublist (List.singleton_sublist.mpr hi) maximal)
-    · exact fun _ hi _ hj different => compatible_of_maximal nd maximal hi hj different
-  · intro independent
-    induction chosen with
-    | nil => exact maximal_nil b base
-    | cons i rest ih =>
-      obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
-      have picked : CornerIndependent b base rest :=
-        ⟨fun j hj => independent.1 j (List.mem_cons_of_mem _ hj),
-          fun j hj k hk => independent.2 j (List.mem_cons_of_mem _ hj) k (List.mem_cons_of_mem _ hk)⟩
-      have previous := ih tail picked
-      apply maximal_cons_of_connected previous fresh
-      apply (maximal_connected_iff tail previous _ _).mpr
-      exact ⟨(cornerLoop_iff_tails b base i).mp (independent.1 i List.mem_cons_self),
-        fun j hj => independent.2 j (List.mem_cons_of_mem _ hj) i List.mem_cons_self
-          (fun eq => fresh (eq ▸ hj))⟩
+  refine (maximal_switches_from_iff_independent (base := fun _ => base) nd).trans ?_
+  exact and_congr (forall_congr' fun i => imp_congr_right fun _ => (cornerLoop_iff_tails b base i).symm) Iff.rfl
 
 /-- Compatibility is symmetric on distinct loops, so the incompatible
 pairs define an undirected graph on the loop crossings. -/

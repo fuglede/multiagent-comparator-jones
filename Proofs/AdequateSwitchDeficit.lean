@@ -75,6 +75,38 @@ theorem toggle_count_cases (word : BraidWord n) (bits : Fin word.length → Bool
       componentCount ((updated.set i.val (j,true)).map toRouting) + 1 = componentCount (updated.map toRouting) at count
     rwa [restore] at count
 
+/-- Flip a list of coordinates of an arbitrary smoothing. Repeated
+coordinates specify a single flip. -/
+def switchedCodeFrom {m : Nat} (base : Fin m → Bool) (chosen : List (Fin m)) (i : Fin m) : Bool :=
+  if i ∈ chosen then !(base i) else base i
+
+@[simp] theorem switchedFrom_nil {m : Nat} (base : Fin m → Bool) : switchedCodeFrom base [] = base := by
+  funext i
+  simp [switchedCodeFrom]
+
+theorem switchedFrom_cons {m : Nat} (base : Fin m → Bool) (chosen : List (Fin m)) (i : Fin m)
+    (fresh : i ∉ chosen) : switchedCodeFrom base (i :: chosen) = toggle (switchedCodeFrom base chosen) i := by
+  funext j
+  by_cases same : j = i
+  · subst j
+    simp [switchedCodeFrom, toggle, fresh]
+  · simp [switchedCodeFrom, toggle, same]
+
+theorem switchedFrom_of_perm {m : Nat} (base : Fin m → Bool) {left right : List (Fin m)}
+    (perm : left.Perm right) : switchedCodeFrom base left = switchedCodeFrom base right := by
+  funext i
+  simp only [switchedCodeFrom, perm.mem_iff (a := i)]
+
+theorem switchedFrom_append {m : Nat} (base : Fin m → Bool) (extra chosen : List (Fin m))
+    (nd : (extra ++ chosen).Nodup) :
+    switchedCodeFrom base (extra ++ chosen) = switchedCodeFrom (switchedCodeFrom base chosen) extra := by
+  have separate := (List.nodup_append.mp nd).2.2
+  funext i
+  by_cases added : i ∈ extra
+  · have notOld : i ∉ chosen := fun h => separate i added i h rfl
+    simp [switchedCodeFrom, added, notOld]
+  · simp [switchedCodeFrom, added]
+
 /-- Flip the chosen coordinates of a constant smoothing. -/
 def switchedCode {m : Nat} (base : Bool) (chosen : List (Fin m)) (i : Fin m) : Bool :=
   if i ∈ chosen then !base else base
@@ -218,22 +250,29 @@ theorem two_parallel_corner_switches_count (b : Braid) (base : Bool) (adequate :
   · exact (((toggle_merges_iff b.word bits j).mp merge) together).elim
   · omega
 
-theorem extra_switches_bound (word : BraidWord n) (base : Bool)
+/-- Each additional toggle can increase the circle count by at most one. -/
+theorem extra_switches_bound_from (word : BraidWord n) (base : Fin word.length → Bool)
     (chosen extra : List (Fin word.length)) :
-    componentCount (rows word (switchedCode base (extra ++ chosen))) ≤
-      componentCount (rows word (switchedCode base chosen)) + extra.length := by
+    componentCount (rows word (switchedCodeFrom base (extra ++ chosen))) ≤
+      componentCount (rows word (switchedCodeFrom base chosen)) + extra.length := by
   induction extra with
   | nil => simp
   | cons i extra ih =>
-    change componentCount (rows word (switchedCode base (i :: (extra ++ chosen)))) ≤ _
+    change componentCount (rows word (switchedCodeFrom base (i :: (extra ++ chosen)))) ≤ _
     by_cases repeated : i ∈ extra ++ chosen
-    · have eq : switchedCode base (i :: (extra ++ chosen)) = switchedCode base (extra ++ chosen) := by
+    · have eq : switchedCodeFrom base (i :: (extra ++ chosen)) = switchedCodeFrom base (extra ++ chosen) := by
         funext k
-        by_cases same : k = i <;> simp_all [switchedCode]
+        by_cases same : k = i <;> simp_all [switchedCodeFrom]
       rw [eq, List.length_cons]
       omega
-    · rw [switchedCode_cons base _ i repeated, List.length_cons]
-      rcases toggle_count_cases word (switchedCode base (extra ++ chosen)) i with merge | split <;> omega
+    · rw [switchedFrom_cons base _ i repeated, List.length_cons]
+      rcases toggle_count_cases word (switchedCodeFrom base (extra ++ chosen)) i with merge | split <;> omega
+
+theorem extra_switches_bound (word : BraidWord n) (base : Bool)
+    (chosen extra : List (Fin word.length)) :
+    componentCount (rows word (switchedCode base (extra ++ chosen))) ≤
+      componentCount (rows word (switchedCode base chosen)) + extra.length :=
+  extra_switches_bound_from word (fun _ => base) chosen extra
 
 /-- A state switching crossings in two distinct edge classes loses
 four circles relative to the bound obtained by adding one per switch. -/
