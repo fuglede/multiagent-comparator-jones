@@ -435,6 +435,16 @@ private theorem length_le_of_together (left right : Components)
     exact (image_mem hc).1
   simpa using noDup.length_le_of_subset sub
 
+/-- Two duplicate-free component partitions have the same number of
+blocks if they induce the same relation of belonging to a block. -/
+theorem partition_length_congr (left right : Components)
+    (nl : left.flatten.Nodup) (nr : right.flatten.Nodup)
+    (hl : ∀ c ∈ left, c ≠ []) (hr : ∀ c ∈ right, c ≠ [])
+    (rel : ∀ x y, Together left x y ↔ Together right x y) :
+    left.length = right.length :=
+  Nat.le_antisymm (length_le_of_together left right nl hl rel)
+    (length_le_of_together right left nr hr (fun x y => (rel x y).symm))
+
 /-- The component fold preserves the list of vertices up to permutation. -/
 theorem fold_flatten_vertices (vs : List Vertex) (edges : List Edge) :
     (edges.foldl joinComponents (singletons vs)).flatten.Perm vs := by
@@ -455,6 +465,25 @@ theorem flat_fold_nonempty (vs : List Vertex) (edges : List Edge)
 def graphComponentCount (vs : List Vertex) (edges : List Edge) : Nat :=
   (edges.foldl joinComponents (singletons vs)).length
 
+/-- Equivalent connectivity on a common vertex set gives the same
+component membership relation in the two computed partitions. -/
+theorem partition_together_congr (vs : List Vertex) (left right : List Edge)
+    (nodup : vs.Nodup)
+    (vl : ∀ e ∈ left, e.1 ∈ vs ∧ e.2 ∈ vs)
+    (vr : ∀ e ∈ right, e.1 ∈ vs ∧ e.2 ∈ vs)
+    (rel : ∀ x y, Connected left x y ↔ Connected right x y) :
+    ∀ x y, Together (left.foldl joinComponents (singletons vs)) x y ↔
+      Together (right.foldl joinComponents (singletons vs)) x y := by
+  have pl := fold_flatten_vertices vs left
+  have pr := fold_flatten_vertices vs right
+  intro x y
+  by_cases hx : x ∈ vs
+  · exact (together_fold_iff_connected left vs nodup vl hx).trans
+      ((rel x y).trans (together_fold_iff_connected right vs nodup vr hx).symm)
+  · constructor <;> rintro ⟨c, hc, hxc, _⟩
+    · exact (hx (pl.mem_iff.mp (List.mem_flatten.mpr ⟨c,hc,hxc⟩))).elim
+    · exact (hx (pr.mem_iff.mp (List.mem_flatten.mpr ⟨c,hc,hxc⟩))).elim
+
 /-- Equivalent connectivity relations on the same vertices give the same count. -/
 theorem graphComponentCount_congr (vs : List Vertex) (left right : List Edge)
     (nodup : vs.Nodup)
@@ -464,19 +493,9 @@ theorem graphComponentCount_congr (vs : List Vertex) (left right : List Edge)
     graphComponentCount vs left = graphComponentCount vs right := by
   have pl := fold_flatten_vertices vs left
   have pr := fold_flatten_vertices vs right
-  have together (x y : Vertex) :
-      Together (left.foldl joinComponents (singletons vs)) x y ↔
-        Together (right.foldl joinComponents (singletons vs)) x y := by
-    by_cases hx : x ∈ vs
-    · exact (together_fold_iff_connected left vs nodup vl hx).trans
-        ((rel x y).trans (together_fold_iff_connected right vs nodup vr hx).symm)
-    · constructor <;> rintro ⟨c, hc, hxc, _⟩
-      · exact (hx (pl.mem_iff.mp (List.mem_flatten.mpr ⟨c,hc,hxc⟩))).elim
-      · exact (hx (pr.mem_iff.mp (List.mem_flatten.mpr ⟨c,hc,hxc⟩))).elim
-  exact Nat.le_antisymm
-    (length_le_of_together _ _ (pl.nodup_iff.mpr nodup) (flat_fold_nonempty _ _ vl) together)
-    (length_le_of_together _ _ (pr.nodup_iff.mpr nodup) (flat_fold_nonempty _ _ vr)
-      (fun x y => (together x y).symm))
+  exact partition_length_congr _ _ (pl.nodup_iff.mpr nodup) (pr.nodup_iff.mpr nodup)
+    (flat_fold_nonempty _ _ vl) (flat_fold_nonempty _ _ vr)
+    (partition_together_congr vs left right nodup vl vr rel)
 
 private theorem join_length_of_separate (cs : Components) (e : Edge)
     (nodup : cs.flatten.Nodup) (nonempty : ∀ c ∈ cs, c ≠ [])
