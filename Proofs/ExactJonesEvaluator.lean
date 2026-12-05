@@ -1,4 +1,5 @@
-import Proofs.SparseLaurent
+import Proofs.LaurentAtOne
+import Proofs.KhovanovEuler
 import Std.Data.HashMap
 
 /-!
@@ -49,6 +50,26 @@ theorem referencePolynomial_correct (b : Braid) (e : Int) :
     show ∀ k, coefficient [] k = 0 from fun _ => rfl, Int.zero_add]
   have h : e - -3 * writhe b = e + 3 * writhe b := by omega
   rw [h]
+  rfl
+
+private theorem valueAtOne_foldResolved (states : List (List (Fin n × Routing) × Int))
+    (p : Polynomial) :
+    valueAtOne (states.foldl addResolved p) =
+      valueAtOne p + (states.map fun (rows, _) => (-2 : Int) ^ (componentCount rows - 1)).sum := by
+  induction states generalizing p with
+  | nil => simp
+  | cons state states ih =>
+    obtain ⟨rows, exp⟩ := state
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih, addResolved, valueAtOne_addShift,
+      valueAtOne_loopPolynomial, Int.one_mul, Int.add_assoc]
+
+/-- Evaluation of the exact state sum at one, before reducing its
+sum of loop weights using the routing relation. -/
+theorem referencePolynomial_valueAtOne (b : Braid) :
+    valueAtOne (referencePolynomial b) =
+      Khovanov.paritySign (Khovanov.writhe b.word) *
+        ((bracketStates b.word).map fun (rows, _) => (-2 : Int) ^ (componentCount rows - 1)).sum := by
+  simp only [referencePolynomial, normalize, valueAtOne_addShift, valueAtOne_foldResolved, valueAtOne_nil, Int.zero_add]
   rfl
 
 /-- On `n` strands, endpoints `0,…,n-1` are on the top boundary and

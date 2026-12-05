@@ -15,6 +15,16 @@ abbrev Polynomial := List (Int × Int)
 def coefficient (poly : Polynomial) (e : Int) : Int :=
   (poly.map fun (d, a) => if e = d then a else 0).sum
 
+/-- Deduplicating a list of degrees produces a duplicate-free list. -/
+theorem nodup_eraseDups [BEq α] [LawfulBEq α] (ds : List α) : ds.eraseDups.Nodup := by
+  cases ds with
+  | nil => simp
+  | cons d ds =>
+    rw [List.eraseDups_cons, List.nodup_cons]
+    exact ⟨by simp, nodup_eraseDups _⟩
+termination_by ds.length
+decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le _ _)
+
 private def consTerm (d a : Int) (poly : Polynomial) : Polynomial :=
   if a = 0 then poly else (d, a) :: poly
 
