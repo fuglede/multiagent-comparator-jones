@@ -1,5 +1,4 @@
 import Statement
-import Lean
 
 /-!
 # The two-strand Temperley–Lieb closure pairing
@@ -89,6 +88,39 @@ theorem eq_of_basis_pairing_eq (δ : R) (x y : Vector R)
   · apply regular
     change determinant δ * x.capCup = determinant δ * y.capCup
     rw [← recover_capCup, ← recover_capCup, hThrough, hCapCup]
+
+/-- The determinant of the two context probes in the through/cap-cup basis. -/
+def contextDeterminant (δ : R) (a b : Vector R) : R :=
+  pairing δ a through * pairing δ b capCup - pairing δ a capCup * pairing δ b through
+
+theorem contextDeterminant_factor (δ : R) (a b : Vector R) :
+    contextDeterminant δ a b =
+      determinant δ * (a.through * b.capCup - a.capCup * b.through) := by
+  simp [contextDeterminant, pairing_matrix, determinant, through, capCup]
+  grind
+
+/-- Two arbitrary closure contexts determine an open tangle bracket whenever their
+matrix has regular determinant. -/
+theorem eq_of_context_pairing_eq (δ : R) (a b x y : Vector R)
+    (regular : Function.Injective fun r : R => contextDeterminant δ a b * r)
+    (ha : pairing δ a x = pairing δ a y) (hb : pairing δ b x = pairing δ b y) : x = y := by
+  have recoverT (z : Vector R) :
+      pairing δ b capCup * pairing δ a z - pairing δ a capCup * pairing δ b z =
+        contextDeterminant δ a b * z.through := by
+    simp [pairing_matrix, contextDeterminant, through, capCup]
+    grind
+  have recoverC (z : Vector R) :
+      pairing δ a through * pairing δ b z - pairing δ b through * pairing δ a z =
+        contextDeterminant δ a b * z.capCup := by
+    simp [pairing_matrix, contextDeterminant, through, capCup]
+    grind
+  apply Vector.ext
+  · apply regular
+    change contextDeterminant δ a b * x.through = contextDeterminant δ a b * y.through
+    rw [← recoverT, ← recoverT, ha, hb]
+  · apply regular
+    change contextDeterminant δ a b * x.capCup = contextDeterminant δ a b * y.capCup
+    rw [← recoverC, ← recoverC, ha, hb]
 
 end Ring
 
