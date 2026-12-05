@@ -381,5 +381,22 @@ noncomputable def reduction (red : Reduction rows diagram circles) :
         (rows.length,c),mem_closedVertices.mpr ⟨by simp [widen],hc⟩,
         emb.project_top red c,emb.project_bottom red c,emb.inactive_vertical c hc missing _ (Nat.le_refl _)⟩
 
+/-- A vertex sent to an interior-circle marker keeps that marker index
+when extra straight strands are inserted. -/
+theorem reduction_project_marker (red : Reduction rows diagram circles) {v : Vertex}
+    (hv : v ∈ closedVertices k rows.length) {r : Nat} (marker : red.project v = (r,k+1)) :
+    (emb.reduction red).project (v.1,emb.column v.2) = (r,n+1) := by
+  change emb.project red (emb.liftVertex v) = _
+  rw [emb.project_lift red v hv, marker]
+  simp [liftOutput]
+
+/-- An unoccupied column contracts to its top boundary until the bottom row. -/
+theorem reduction_project_unoccupied (red : Reduction rows diagram circles) (r c : Nat)
+    (missing : ∀ i ≤ k, emb.column i ≠ c) :
+    (emb.reduction red).project (r,c) = (if r = rows.length then 1 else 0,c) := by
+  have absent : ¬ emb.active c := by rintro ⟨i,hi,eq⟩; exact missing i hi eq
+  change emb.project red (r,c) = _
+  by_cases last : r = rows.length <;> simp [project, absent, last]
+
 end Embedding
 end Jones.SmoothingBlockReduction

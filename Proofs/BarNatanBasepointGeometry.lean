@@ -78,6 +78,14 @@ theorem ext_by_relabeled {s t : State w} (x : Grid w) (bits : s.bits = t.bits)
     cases h : t.color x.val <;> simpa [h] using eq
   · rw [s.padding y onGrid, t.padding y onGrid]
 
+theorem ext_by_grid {s t : State w} (bits : s.bits = t.bits)
+    (agrees : ∀ x ∈ closedVertices n w.length, s.color x = t.color x) : s = t := by
+  apply State.ext_by_bits_color bits
+  funext x
+  by_cases onGrid : x ∈ closedVertices n w.length
+  · exact agrees x onGrid
+  · rw [s.padding x onGrid, t.padding x onGrid]
+
 private theorem at_weight (marked : List Vertex) (cs : Components) (nd : cs.Nodup) (inCs : marked ∈ cs)
     {l : Labeling} (valid : l ∈ BarNatanBasepointTensor.labelingsAt marked cs) :
     degreeAt marked l = (l.map (fun p => labelWeight p.2)).sum + 1 := by

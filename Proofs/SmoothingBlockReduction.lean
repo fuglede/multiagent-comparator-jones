@@ -338,7 +338,8 @@ theorem componentCount_eq_reduced (tail : Rows n) :
 
 end Reduction
 
-private theorem fold_append_isolated (edges : List Edge) (cs : Components) (isolated : List Vertex)
+/-- Isolated vertices stay in their singleton blocks during the edge fold. -/
+theorem fold_append_isolated (edges : List Edge) (cs : Components) (isolated : List Vertex)
     (miss : ∀ e ∈ edges, e.1 ∉ isolated ∧ e.2 ∉ isolated) :
     edges.foldl joinComponents (cs ++ singletons isolated) =
       edges.foldl joinComponents cs ++ singletons isolated := by
