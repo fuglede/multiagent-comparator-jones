@@ -90,10 +90,13 @@ theorem pair_ne_unit (w : BraidWord 2) (knot : IsKnot ⟨2,w⟩)
 private def Collapses (b : Braid) : Prop :=
   ∃ small : Braid, small.gaps+1 = b.gaps ∧ small.word.length+1 = b.word.length ∧ MarkovEquivalent b small
 
-private theorem collapse_at_lower_pair (low : BraidWord 2) (high : BraidWord right)
+/-- A doubled two-gap lower factor of a unit-Jones knot overlap
+permits one gap and one crossing to be removed from the product. -/
+theorem collapse_at_lower_doubled_pair (low : BraidWord 2) (high : BraidWord right)
     (knot : IsKnot (overlap low high)) (unit : jonesCoefficient (overlap low high) = oneCoefficient)
-    (double : ∀ i : Fin (2+right), ((overlap low high).word.map Crossing.index).count i = 2) :
-    Collapses (overlap low high) := by
+    (double : ∀ i : Fin 2, (low.map Crossing.index).count i = 2) :
+    ∃ small : Braid, small.gaps+1 = 2+right ∧ small.word.length+1 = (overlap low high).word.length ∧
+      MarkovEquivalent (overlap low high) small := by
   let i : Fin (2+right) := ⟨0,by omega⟩
   let j : Fin (2+right) := ⟨1,by omega⟩
   have onlyNeighbor (k : Fin (2+right)) (h : i.val+1 = k.val ∨ k.val+1 = i.val) : k = j := by
@@ -101,11 +104,10 @@ private theorem collapse_at_lower_pair (low : BraidWord 2) (high : BraidWord rig
     dsimp [i,j] at h ⊢
     omega
   rcases BoundaryDouble.collapse_or_opposite_signs (overlap low high) knot i j
-    (.inl rfl) onlyNeighbor (double i) (double j) with narrow | ⟨s,h0,h1⟩
+    (.inl rfl) onlyNeighbor ((overlap_count_lower low high 0).trans (double 0))
+    ((overlap_count_lower low high 1).trans (double 1)) with narrow | ⟨s,h0,h1⟩
   · exact narrow
   obtain ⟨kl,_,lu,_⟩ := overlap_unit_knot_factors low high knot unit
-  have lowDouble (k : Fin 2) : (low.map Crossing.index).count k = 2 :=
-    (overlap_count_lower low high k).symm.trans (double _)
   let lift := liftCrossing 0 (by omega : 0+2 ≤ 2+right)
   have memLift (c : Crossing 2) (hc : c ∈ low) : lift c ∈ (overlap low high).word :=
     List.mem_append_left _ (List.mem_map_of_mem hc)
@@ -113,12 +115,15 @@ private theorem collapse_at_lower_pair (low : BraidWord 2) (high : BraidWord rig
     exact h0 (lift c) (memLift c hc) (Fin.ext (by change c.index.val+0 = 0; omega))
   have atOne (c : Crossing 2) (hc : c ∈ low) (one : c.index.val = 1) : c.sign = s.flip := by
     exact h1 (lift c) (memLift c hc) (Fin.ext (by change c.index.val+0 = 1; omega))
-  exact False.elim (pair_ne_unit low kl lowDouble s atZero atOne lu)
+  exact False.elim (pair_ne_unit low kl double s atZero atOne lu)
 
-private theorem collapse_at_upper_pair (low : BraidWord left) (high : BraidWord 2)
+/-- A doubled two-gap upper factor of a unit-Jones knot overlap
+permits one gap and one crossing to be removed from the product. -/
+theorem collapse_at_upper_doubled_pair (low : BraidWord left) (high : BraidWord 2)
     (knot : IsKnot (overlap low high)) (unit : jonesCoefficient (overlap low high) = oneCoefficient)
-    (double : ∀ i : Fin (left+2), ((overlap low high).word.map Crossing.index).count i = 2) :
-    Collapses (overlap low high) := by
+    (double : ∀ i : Fin 2, (high.map Crossing.index).count i = 2) :
+    ∃ small : Braid, small.gaps+1 = left+2 ∧ small.word.length+1 = (overlap low high).word.length ∧
+      MarkovEquivalent (overlap low high) small := by
   let i : Fin (left+2) := ⟨left+1,by omega⟩
   let j : Fin (left+2) := ⟨left,by omega⟩
   have onlyNeighbor (k : Fin (left+2)) (h : i.val+1 = k.val ∨ k.val+1 = i.val) : k = j := by
@@ -126,12 +131,13 @@ private theorem collapse_at_upper_pair (low : BraidWord left) (high : BraidWord 
     have bound := k.isLt
     dsimp [i,j] at h ⊢
     omega
+  have atI : (Fin.mk (1+left) (by omega) : Fin (left+2)) = i := Fin.ext (by dsimp [i]; omega)
+  have atJ : (Fin.mk (0+left) (by omega) : Fin (left+2)) = j := Fin.ext (by simp [j])
   rcases BoundaryDouble.collapse_or_opposite_signs (overlap low high) knot i j
-    (.inr rfl) onlyNeighbor (double i) (double j) with narrow | ⟨s,h1,h0⟩
+    (.inr rfl) onlyNeighbor (atI ▸ (overlap_count_upper low high 1).trans (double 1))
+    (atJ ▸ (overlap_count_upper low high 0).trans (double 0)) with narrow | ⟨s,h1,h0⟩
   · exact narrow
   obtain ⟨_,kh,_,hu⟩ := overlap_unit_knot_factors low high knot unit
-  have highDouble (k : Fin 2) : (high.map Crossing.index).count k = 2 :=
-    (overlap_count_upper low high k).symm.trans (double _)
   let lift := liftCrossing left (by omega : left+2 ≤ left+2)
   have memLift (c : Crossing 2) (hc : c ∈ high) : lift c ∈ (overlap low high).word :=
     List.mem_append_right _ (List.mem_map_of_mem hc)
@@ -140,7 +146,7 @@ private theorem collapse_at_upper_pair (low : BraidWord left) (high : BraidWord 
   have atOne (c : Crossing 2) (hc : c ∈ high) (one : c.index.val = 1) : c.sign = s.flip.flip := by
     have same := h1 (lift c) (memLift c hc) (Fin.ext (by change c.index.val+left = left+1; omega))
     cases s <;> exact same
-  exact False.elim (pair_ne_unit high kh highDouble s.flip atZero atOne hu)
+  exact False.elim (pair_ne_unit high kh double s.flip atZero atOne hu)
 
 private theorem collapse_through_overlap (low : BraidWord left) (high : BraidWord right)
     (notLeftEmpty : 0 < left) (notRightEmpty : 0 < right) (six : left+right = 6)
@@ -156,8 +162,8 @@ private theorem collapse_through_overlap (low : BraidWord left) (high : BraidWor
   have rightEven := (length_and_parity_of_doubled ⟨right,high⟩ kh highDouble).2
   have pair : left = 2 ∨ right = 2 := by dsimp at leftEven rightEven; omega
   rcases pair with rfl | rfl
-  · exact collapse_at_lower_pair low high knot unit double
-  · exact collapse_at_upper_pair low high knot unit double
+  · exact collapse_at_lower_doubled_pair low high knot unit lowDouble
+  · exact collapse_at_upper_doubled_pair low high knot unit highDouble
 
 /-- A doubled seven-strand unit-Jones knot with a separated interior
 pair admits a Markov reduction removing one gap and one crossing. -/

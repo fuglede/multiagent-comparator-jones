@@ -2,11 +2,12 @@ import Proofs.DoubledPasses
 import Proofs.DoubledOverlapObstruction
 
 /-!
-# Thirty-two generator orders for the doubled seven-strand family
+# Generator orders for two passes on six or seven strands
 
 For a single pass, it suffices to retain the relative order of each
 neighboring pair. The representatives insert each next generator
-at the front or back, giving thirty-two unsigned orders at six gaps.
+at the front or back, giving sixteen orders at five gaps and
+thirty-two at six gaps.
 -/
 
 namespace Jones.AdjacentProjection
@@ -69,7 +70,7 @@ private theorem mem_permutations {u v : List α} (perm : u.Perm v) : v ∈ permu
 
 private abbrev Order := List (Fin 6)
 
-private def register (orders : List Order) (i : Fin 6) : List Order :=
+private def register (orders : List (List (Fin n))) (i : Fin n) : List (List (Fin n)) :=
   orders.flatMap fun order => [i :: order, order ++ [i]]
 
 /-- The order representatives at six gaps, formed by inserting each next
@@ -78,17 +79,21 @@ def sixGapOrders : List Order := ([1,2,3,4,5] : Order).foldl register [[0]]
 
 theorem sixGapOrders_length : sixGapOrders.length = 32 := by decide +kernel
 
-private def adjacentSignature (order : Order) : List Order :=
-  (List.finRange 5).map fun k => projectedIndices k.castSucc k.succ order
+private def adjacentSignature (order : List (Fin (n+1))) : List (List (Fin (n+1))) :=
+  (List.finRange n).map fun k => projectedIndices k.castSucc k.succ order
 
-private def sixGapSignatures : List (List Order) := sixGapOrders.map adjacentSignature
+/-- The sixteen orders at five gaps, obtained by inserting each next
+index at the front or back. -/
+def fiveGapOrders : List (List (Fin 5)) := ([1,2,3,4] : List (Fin 5)).foldl register [[0]]
 
-private theorem base_count : ∀ i : Fin 6, (List.finRange 6).count i = 1 := by
-  decide +kernel
+theorem fiveGapOrders_length : fiveGapOrders.length = 16 := by decide +kernel
+
+private def coversOrders (reps : List (List (Fin (n+1)))) : Bool :=
+  (permutations (List.finRange (n+1))).all fun order =>
+    (reps.map adjacentSignature).contains (adjacentSignature order)
 
 set_option maxHeartbeats 500000 in
-private theorem signature_coverage :
-    (permutations (List.finRange 6)).all (fun order => sixGapSignatures.contains (adjacentSignature order)) = true := by
+private theorem signature_coverage : coversOrders sixGapOrders = true := by
   decide +kernel
 
 private theorem counts_sixGapOrders :
@@ -101,18 +106,23 @@ theorem sixGapOrders_count (order : Order) (listed : order ∈ sixGapOrders) (i 
   beq_iff_eq.mp (List.all_eq_true.mp (List.all_eq_true.mp counts_sixGapOrders order listed)
     i (List.mem_finRange i))
 
-private theorem matching_order (order : Order) (once : ∀ i : Fin 6, order.count i = 1) :
-    ∃ rep ∈ sixGapOrders, ∀ i j : Fin 6, Near i j → projectedIndices i j order = projectedIndices i j rep := by
-  have perm : (List.finRange 6).Perm order := List.perm_iff_count.mpr (fun i => (base_count i).trans (once i).symm)
-  have found := List.all_eq_true.mp signature_coverage order (mem_permutations perm)
+private theorem matching_order (reps : List (List (Fin (n+1)))) (covered : coversOrders reps = true)
+    (baseCount : ∀ i : Fin (n+1), (List.finRange (n+1)).count i = 1)
+    (repCount : ∀ rep ∈ reps, ∀ i : Fin (n+1), rep.count i = 1)
+    (order : List (Fin (n+1))) (once : ∀ i, order.count i = 1) :
+    ∃ rep ∈ reps, ∀ i j : Fin (n+1), Near i j →
+      projectedIndices i j order = projectedIndices i j rep := by
+  have perm : (List.finRange (n+1)).Perm order :=
+    List.perm_iff_count.mpr (fun i => (baseCount i).trans (once i).symm)
+  have found := List.all_eq_true.mp covered order (mem_permutations perm)
   have footprint := List.contains_iff_mem.mp found
   obtain ⟨rep,listed,signature⟩ := List.mem_map.mp footprint
   have pairs := List.map_inj_left.mp signature
-  have onceRep := sixGapOrders_count rep listed
+  have onceRep := repCount rep listed
   refine ⟨rep,listed,?_⟩
-  have adjacent (i j : Fin 6) (edge : i.val+1 = j.val) :
+  have adjacent (i j : Fin (n+1)) (edge : i.val+1 = j.val) :
       projectedIndices i j order = projectedIndices i j rep := by
-    let k : Fin 5 := ⟨i.val,by have := j.isLt; omega⟩
+    let k : Fin n := ⟨i.val,by have := j.isLt; omega⟩
     have low : k.castSucc = i := rfl
     have high : k.succ = j := Fin.ext edge
     simpa only [low,high] using (pairs k (List.mem_finRange k)).symm
@@ -128,6 +138,25 @@ private theorem matching_order (order : Order) (once : ∀ i : Fin 6, order.coun
   · rw [projectedIndices_symm i j order,projectedIndices_symm i j rep]
     exact adjacent j i edge
 
+private theorem pass_representative (reps : List (List (Fin (n+1)))) (covered : coversOrders reps = true)
+    (baseCount : ∀ i : Fin (n+1), (List.finRange (n+1)).count i = 1)
+    (repCount : ∀ rep ∈ reps, ∀ i : Fin (n+1), rep.count i = 1)
+    (order : List (Fin (n+1))) (once : ∀ i, order.count i = 1)
+    (first last : Fin (n+1) → Sign) :
+    ∃ rep ∈ reps,
+      let a := signedWord first order ++ signedWord last order
+      let b := signedWord first rep ++ signedWord last rep
+      (∀ i j : Fin (n+1), Near i j → project i j a = project i j b) ∧ a ≈ₐ b := by
+  obtain ⟨rep,listed,matchOrder⟩ := matching_order reps covered baseCount repCount order once
+  refine ⟨rep,listed,?_⟩
+  have projections (i j : Fin (n+1)) (near : Near i j) :
+      project i j (signedWord first order ++ signedWord last order) =
+        project i j (signedWord first rep ++ signedWord last rep) := by
+    simp only [project_append,project_signedWord]
+    rw [show order.filter (fun k => decide (k = i ∨ k = j)) =
+      rep.filter (fun k => decide (k = i ∨ k = j)) from matchOrder i j near]
+  exact ⟨projections,equivalent_of_projections _ _ projections⟩
+
 /-- Two passes on six gaps can be put in one of the thirty-two orders
 using signed distant commutations, with full signed projections unchanged. -/
 theorem sixGap_pass_representative (order : Order) (once : ∀ i : Fin 6, order.count i = 1)
@@ -135,16 +164,27 @@ theorem sixGap_pass_representative (order : Order) (once : ∀ i : Fin 6, order.
     ∃ rep ∈ sixGapOrders,
       let a := signedWord first order ++ signedWord last order
       let b := signedWord first rep ++ signedWord last rep
-      (∀ i j : Fin 6, Near i j → project i j a = project i j b) ∧ a ≈ₐ b := by
-  obtain ⟨rep,listed,matchOrder⟩ := matching_order order once
-  refine ⟨rep,listed,?_⟩
-  have projections (i j : Fin 6) (near : Near i j) :
-      project i j (signedWord first order ++ signedWord last order) =
-        project i j (signedWord first rep ++ signedWord last rep) := by
-    simp only [project_append,project_signedWord]
-    rw [show order.filter (fun k => decide (k = i ∨ k = j)) =
-      rep.filter (fun k => decide (k = i ∨ k = j)) from matchOrder i j near]
-  exact ⟨projections,equivalent_of_projections _ _ projections⟩
+      (∀ i j : Fin 6, Near i j → project i j a = project i j b) ∧ a ≈ₐ b :=
+  pass_representative sixGapOrders signature_coverage (by decide +kernel)
+    sixGapOrders_count order once first last
+
+private theorem fiveGapOrders_count (order : List (Fin 5)) (listed : order ∈ fiveGapOrders) (i : Fin 5) :
+    order.count i = 1 := by
+  have check : fiveGapOrders.all (fun order => (List.finRange 5).all (fun i => order.count i == 1)) = true := by
+    decide +kernel
+  exact beq_iff_eq.mp (List.all_eq_true.mp (List.all_eq_true.mp check order listed) i (List.mem_finRange i))
+
+/-- Two passes on five gaps can be put in one of the sixteen orders
+using signed distant commutations. -/
+theorem fiveGap_pass_representative (order : List (Fin 5)) (once : ∀ i : Fin 5, order.count i = 1)
+    (first last : Fin 5 → Sign) :
+    ∃ rep ∈ fiveGapOrders,
+      SignedArtin.Equivalent (signedWord first order ++ signedWord last order)
+        (signedWord first rep ++ signedWord last rep) := by
+  obtain ⟨rep,listed,_,move⟩ :=
+    pass_representative fiveGapOrders (by decide +kernel) (by decide +kernel)
+      fiveGapOrders_count order once first last
+  exact ⟨rep,listed,move⟩
 
 /-- A seven-strand word in the doubled unit-Jones knot family either
 narrows or has the two-pass form among the thirty-two unsigned orders.
