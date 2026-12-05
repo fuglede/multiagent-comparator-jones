@@ -342,4 +342,80 @@ theorem evaluate_jones_burau (a : Rat) (ha : a ≠ 0) (w : BraidWord 4) :
   rw [evaluate_jones_trace a ha, weightedTrace, fiveBlockTrace, hid, t3, t5]
   grind
 
+/-- A unit Jones polynomial forces the exact trace equation at every nonzero rational `A`. -/
+theorem unitJones_trace_constraint (a : Rat) (ha : a ≠ 0) (w : BraidWord 4)
+    (unit : jonesCoefficient ⟨4, w⟩ = oneCoefficient) :
+    loopValue a =
+      (parity w : Rat) * a ^ (-2 * writhe w) *
+        (U₅ (loopValue a) +
+          U₃ (loopValue a) * standardBurauTrace4 (a ^ (-4 : Int)) (a ^ (4 : Int)) w +
+          U₁ (loopValue a) * fiveBlockTrace a w) := by
+  have eval := evaluate_jones_burau a ha w
+  have eq : evaluate a (ExactEvaluator.referencePolynomial ⟨4, w⟩) = evaluate a [(0, 1)] := by
+    apply evaluate_congr
+    intro e
+    rw [ExactEvaluator.referencePolynomial_correct, unit]
+    simp [coefficient, oneCoefficient]
+  rw [eq] at eval
+  simpa [evaluate, Rat.one_mul, Rat.add_zero, Rat.mul_one] using eval
+
+/-- The weight of the Burau trace, `U₃(d) = d (d² - 2)`, is nonzero at every nonzero rational `A`. -/
+theorem burauWeight_ne_zero (a : Rat) (ha : a ≠ 0) : U₃ (loopValue a) ≠ 0 := by
+  let q := a ^ (2 : Int)
+  let qi := a ^ (-2 : Int)
+  have inverse : q * qi = 1 := powers_inverse a ha
+  have square : 0 ≤ (q - qi) ^ 2 := Lean.Grind.OrderedRing.sq_nonneg
+  have qpos : 0 < q := by
+    change 0 < a ^ (2 : Int)
+    rw [show (2 : Int) = ((2 : Nat) : Int) from rfl, Rat.zpow_natCast]
+    have := Lean.Grind.OrderedRing.sq_nonneg (a := a)
+    have hne : a ^ 2 ≠ 0 := by
+      intro h
+      exact ha (by grind)
+    grind
+  have qipos : 0 < qi := by
+    have hq : qi = q⁻¹ := by
+      change a ^ (-2 : Int) = (a ^ (2 : Int))⁻¹
+      exact Rat.zpow_neg a 2
+    rw [hq]
+    exact Rat.inv_pos.mpr qpos
+  let s := q + qi
+  have spos : 0 < s := by grind
+  have sq : s ^ 2 = (q - qi) ^ 2 + 4 := by grind
+  have big : 0 < s ^ 2 - 2 := by grind
+  have prod : 0 < s * (s ^ 2 - 2) := Rat.mul_pos spos big
+  change (-q - qi) ^ 3 - 2 * (-q - qi) ≠ 0
+  have form : (-q - qi) ^ 3 - 2 * (-q - qi) = -(s * (s ^ 2 - 2)) := by grind
+  rw [form]
+  grind
+
+/-- For unit Jones polynomial, writhe and the five-dimensional block trace determine the reduced
+Burau trace at every nonzero rational `A`. -/
+theorem unitJones_burauTrace (a : Rat) (ha : a ≠ 0) (w : BraidWord 4)
+    (unit : jonesCoefficient ⟨4, w⟩ = oneCoefficient) :
+    standardBurauTrace4 (a ^ (-4 : Int)) (a ^ (4 : Int)) w =
+      (loopValue a * (parity w : Rat) * a ^ (2 * writhe w) - U₅ (loopValue a) -
+        U₁ (loopValue a) * fiveBlockTrace a w) / U₃ (loopValue a) := by
+  let sign : Rat := parity w
+  have signSq : sign * sign = 1 := by
+    dsimp only [sign, parity]
+    split <;> decide +kernel
+  have powProd : a ^ (-2 * writhe w) * a ^ (2 * writhe w) = 1 := by
+    rw [← Rat.zpow_add ha, show -2 * writhe w + 2 * writhe w = 0 by omega, Rat.zpow_zero]
+  let d := loopValue a
+  let t := standardBurauTrace4 (a ^ (-4 : Int)) (a ^ (4 : Int)) w
+  let f := fiveBlockTrace a w
+  have eq : d = sign * a ^ (-2 * writhe w) * (U₅ d + U₃ d * t + U₁ d * f) :=
+    unitJones_trace_constraint a ha w unit
+  have unscale : d * sign * a ^ (2 * writhe w) = U₅ d + U₃ d * t + U₁ d * f := by
+    calc d * sign * a ^ (2 * writhe w)
+        = (sign * sign) * (a ^ (-2 * writhe w) * a ^ (2 * writhe w)) *
+            (U₅ d + U₃ d * t + U₁ d * f) := by rw [eq]; grind
+      _ = U₅ d + U₃ d * t + U₁ d * f := by rw [signSq, powProd]; grind
+  have ne := burauWeight_ne_zero a ha
+  change t = (d * sign * a ^ (2 * writhe w) - U₅ d - U₁ d * f) / U₃ d
+  have num : d * sign * a ^ (2 * writhe w) - U₅ d - U₁ d * f = t * U₃ d := by
+    rw [unscale]; grind
+  rw [num, Rat.mul_div_cancel ne]
+
 end Jones.TL₅

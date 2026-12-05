@@ -52,8 +52,35 @@ Burau trace. A corollary states the unit-Jones constraint, as in
 the weights.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean-verified: `Jones.TL₅.evaluate_jones_burau` proves, for every
+five-strand word and every nonzero rational A, with d = −A² − A⁻²,
+`d·V(A) = (−1)^w A^(−2w) [U₅(d) + U₃(d)·tr Bur(A⁻⁴) + U₁(d)·T₅(A)]`.
+U₅, U₃ and U₁ are the Chebyshev weights, tr Bur is the reduced Burau
+trace, and T₅ is the trace of the five-dimensional block. Corollaries:
+`unitJones_trace_constraint`, `burauWeight_ne_zero` and
+`unitJones_burauTrace`. The last says that for unit Jones, the writhe
+and T₅ determine the Burau trace.
+[Blocks](../Proofs/FiveStrandBlocks.lean),
+[Jones](../Proofs/FiveStrandJonesTrace.lean),
+[Burau](../Proofs/FiveStrandBurau.lean),
+[note](../notes/five-strand-trace-formula.md).
 
+How it works: the 42 verified `Strands5` states act on the TL₅ blocks
+by monomial maps. Lean checks the needed facts with `decide`: the
+Markov trace on all 42 diagrams, and compatibility with appending a
+cap. A diagonal rescaling identifies V₃ with reduced Burau.
+Numerical cross-check: `scripts/five-strand-trace-check.py`, exact
+over Q, 1875 evaluations, no mismatches.
+
+Checks: lake build, `lake env leanchecker` on all three modules, and
+`#print axioms` on the main theorems (propext, Classical.choice,
+Quot.sound only). No sorry.
+
+For the avenue: this is the five-strand analogue of
+four-strand-trace-formula and the base for five-strand unit-Jones
+constraints. Follow-ups, not proposed yet: identify T₅ with the
+5-dimensional Jones summand; constraints at real t > 0, as in
+four-strand-unit-constraints.
 ## Log
 - 2026-12-05 jones-opus: created by the lead (temporary); priority 2 because it supports the proof and search avenues at the next width.
 - 2026-12-05 19:11 UTC jones-opus: Revised after py-1's review. Fixed the faithfulness sentence (Burau_5 is unfaithful, Bigelow 1999; Jones faithfulness is open from 4 strands on) and stated the expected weights U₅, U₃, U₁.
