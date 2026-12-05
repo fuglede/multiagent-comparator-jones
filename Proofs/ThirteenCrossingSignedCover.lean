@@ -1,0 +1,93 @@
+import Proofs.ThirteenCrossingOrderCover
+import Proofs.MatchingTable4
+import Proofs.MatchingTable6
+
+/-! Signed candidates for the four- and six-strand thirteen-crossing cores. -/
+
+namespace Jones.ThirteenCrossing
+
+open AdjacentProjection OverlapPartition BraidRunSigns BoundaryMatchingTransfer
+
+private def matchingTest (a : Braid) : Bool :=
+  match a with
+  | ⟨3,w⟩ => unitAtTwo Strands4.model w
+  | ⟨5,w⟩ => unitAtTwo Strands6.model w
+  | _ => true
+
+private theorem matchingTest_of_unit (w : BraidWord n) (width : n = 3 ∨ n = 5)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : matchingTest ⟨n,w⟩ = true := by
+  rcases width with rfl | rfl
+  · exact unitAtTwo_of_unit Strands4.model Strands4.vertical Strands4.closes_le Strands4.loops_le_one w unit
+  · exact unitAtTwo_of_unit Strands6.model Strands6.vertical Strands6.closes_le Strands6.loops_le_one w unit
+
+/-- Signings of a listed order that survive short cancellations, boundary
+conditions, checked lowering moves, and the width-appropriate matching test. -/
+def signedCandidates (n : Nat) (r : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
+  (signings (decodeIndices n r)).filter fun w =>
+    firstPositive w && seamSigns w && checkEnds w && noApplicableHints w hints && matchingTest ⟨n,w⟩
+
+private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (length : w.length = 13)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
+    (least : IsLeastNormal w) (positive : firstPositive w = true) (ends : ShortBoundarySigns ⟨n,w⟩)
+    (hints : List LoweringHint) (checked : hints.all (checkLoweringHint (decodeIndices n (unsigned w))) = true) :
+    IsUnknot ⟨n,w⟩ ∨ w ∈ signedCandidates n (unsigned w) hints := by
+  have shorten {small : BraidWord n} (size : small.length+2 = w.length) (move : MarkovEquivalent ⟨n,w⟩ ⟨n,small⟩) :
+      IsUnknot ⟨n,w⟩ :=
+    move.trans (TwelveCrossing.detects_for_word_length_le_twelve ⟨n,small⟩
+      (by change small.length ≤ 12; omega) (SingletonCut.isKnot_of_markov move knot)
+      ((jonesCoefficient_markov move).symm.trans unit))
+  rcases signed_or_cancel w with signed | ⟨small,size,move⟩
+  · rcases seam_or_cancel w with seam | ⟨small,size,move⟩
+    · have hintsPass := noApplicableHints_of_least w least hints (by
+        simpa only [TwelveCrossing.decode_unsigned] using checked)
+      exact .inr (by simp [signedCandidates, TwelveCrossing.decode_unsigned, List.mem_filter,
+        signed, positive, seam, checkEnds_of_constraints w ends, hintsPass, matchingTest_of_unit w width unit])
+    · exact .inl (shorten size move)
+  · exact .inl (shorten size move.markov)
+
+/-- Checked lowering hints may be used without affecting completeness of
+the remaining thirteen-crossing signed cover. -/
+theorem reduce_thirteen_using_hints (hints : Nat → List Nat → List LoweringHint)
+    (checked : ∀ n, (n = 3 ∨ n = 5) → ∀ r ∈ unsignedOrders n (13-2*n),
+      (hints n r).all (checkLoweringHint (decodeIndices n r)) = true)
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧ ∃ r ∈ unsignedOrders n (13-2*n),
+      ∃ w ∈ signedCandidates n r (hints n r), IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_thirteen_to_unsigned_orders b length knot unit with done |
+    ⟨⟨n,w⟩,width,size,order,least,wKnot,wUnit,ends,equiv⟩
+  · exact .inl done
+  · by_cases positive : firstPositive w = true
+    · rcases detect_or_list w width size wKnot wUnit least positive ends (hints n (unsigned w))
+        (checked n width _ order) with done | listed
+      · exact .inl (equiv.mpr done)
+      · exact .inr ⟨n,width,_,order,w,listed,wKnot,wUnit,equiv⟩
+    let a : Braid := ⟨n,w⟩
+    let mirror := w.map Crossing.mirror
+    have sameOrder : unsigned mirror = unsigned w := unsigned_mirror a
+    have mirrorOrder : unsigned mirror ∈ unsignedOrders n (13-2*n) := sameOrder.symm ▸ order
+    have mirrorPositive : firstPositive mirror = true := by
+      cases w with
+      | nil => simp [firstPositive] at positive
+      | cons h tail =>
+        cases hs : h.sign <;> simp_all [mirror, firstPositive, Crossing.mirror, Sign.flip]
+    have mirrorKnot : IsKnot ⟨n,mirror⟩ := by
+      change IsKnot a.mirror
+      rw [CoxeterBraid.isKnot_iff_closureCount, Braid.indices_mirror]
+      exact (CoxeterBraid.isKnot_iff_closureCount a).mp wKnot
+    have mirrorUnit : jonesCoefficient ⟨n,mirror⟩ = oneCoefficient := by
+      funext e
+      rw [show jonesCoefficient ⟨n,mirror⟩ e = jonesCoefficient ⟨n,w⟩ (-e) from
+        ThreeStrand.jonesCoefficient_mirror w e]
+      simp [wUnit,oneCoefficient]
+    have mirrorEquiv : IsUnknot b ↔ IsUnknot ⟨n,mirror⟩ :=
+      equiv.trans (isUnknot_mirror_iff a).symm
+    have mirrorSize : mirror.length = 13 := by simpa only [mirror, List.length_map] using size
+    rcases detect_or_list mirror width mirrorSize mirrorKnot mirrorUnit
+        (TwelveCrossing.least_normal_mirror w least) mirrorPositive (boundary_mirror a ends)
+        (hints n (unsigned mirror)) (checked n width _ mirrorOrder) with done | listed
+    · exact .inl (mirrorEquiv.mpr done)
+    · exact .inr ⟨n,width,_,mirrorOrder,mirror,listed,mirrorKnot,mirrorUnit,mirrorEquiv⟩
+
+end Jones.ThirteenCrossing

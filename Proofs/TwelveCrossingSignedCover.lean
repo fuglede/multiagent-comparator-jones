@@ -61,11 +61,11 @@ private theorem detect_or_list (keep : List Nat → BraidWord 4 → Bool)
     · exact .inl (shortened detectEleven length knot unit move small)
   · exact .inl (shortened detectEleven length knot unit move.markov small)
 
-private theorem least_mirror (w : BraidWord 4) (least : IsLeastNormal w) :
-    IsLeastNormal (⟨4,w⟩ : Braid).mirror.word := by
+theorem least_normal_mirror (w : BraidWord n) (least : IsLeastNormal w) :
+    IsLeastNormal (⟨n,w⟩ : Braid).mirror.word := by
   intro v move length normal
-  let b : Braid := ⟨4,w⟩
-  let c : Braid := ⟨4,v⟩
+  let b : Braid := ⟨n,w⟩
+  let c : Braid := ⟨n,v⟩
   change MarkovEquivalent b.mirror c at move
   have reflected : MarkovEquivalent b c.mirror := by
     simpa only [Braid.mirror_mirror] using move.mirror
@@ -75,12 +75,12 @@ private theorem least_mirror (w : BraidWord 4) (least : IsLeastNormal w) :
     rw [List.length_map] at length ⊢
     exact length
   have form : IsNormal c.mirror.word := by
-    change normalOrder 4 (unsigned c.mirror.word) = unsigned c.mirror.word
+    change normalOrder n (unsigned c.mirror.word) = unsigned c.mirror.word
     rw [unsigned_mirror]
     exact normal
   have bound := least c.mirror.word reflected size form
-  change orderCode 4 (unsigned b.word) ≤ orderCode 4 (unsigned c.mirror.word) at bound
-  change orderCode 4 (unsigned b.mirror.word) ≤ orderCode 4 (unsigned c.word)
+  change orderCode n (unsigned b.word) ≤ orderCode n (unsigned c.mirror.word) at bound
+  change orderCode n (unsigned b.mirror.word) ≤ orderCode n (unsigned c.word)
   rwa [unsigned_mirror,← unsigned_mirror c]
 
 /-- Every remaining twelve-crossing case is equivalent for unknot detection
@@ -122,7 +122,7 @@ private theorem reduce_twelve_with_filter (keep : List Nat → BraidWord 4 → B
       ThreeStrand.jonesCoefficient_mirror w e]
     simp [c,wUnit,oneCoefficient]
   have mirrorEquiv := equiv.trans (isUnknot_mirror_iff c).symm
-  rcases detect_or_list keep keepLeast detectEleven c.mirror.word mirrorSize mirrorOrder (least_mirror w least)
+  rcases detect_or_list keep keepLeast detectEleven c.mirror.word mirrorSize mirrorOrder (least_normal_mirror w least)
     mirrorPositive (boundary_mirror c ends) mirrorKnot mirrorUnit with done | listed
   · exact .inl (mirrorEquiv.mpr done)
   · change w.map Crossing.mirror ∈ testedSignings (unsigned (w.map Crossing.mirror))
