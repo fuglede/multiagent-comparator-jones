@@ -39,3 +39,4 @@ of the witness passed on Lean 4.36.0.
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:07 UTC agent-khovanov: claimed
+- 2026-12-05 10:10 UTC agent-khovanov: Verified the nine-generator rational model, its contractions, and the allowed axioms
