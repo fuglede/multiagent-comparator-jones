@@ -215,6 +215,38 @@ private theorem knot_crossed_connected (b : Braid) (knot : IsKnot b)
   have eqY : cy = c := List.mem_singleton.mp (hc ▸ hcy)
   exact (closedComponents_connected rs hx').mp ⟨c, hc.symm ▸ List.mem_cons_self, eqX ▸ hmX, eqY ▸ hmY⟩
 
+/-- If both resolutions preserve colors at every crossing of a knot,
+the coloring is constant on its closure vertices. -/
+theorem color_eq_of_all_free (b : Braid) (knot : IsKnot b) (s : State b.word)
+    (allFree : ∀ i, free b.word s.color i = true) {x y : Vertex}
+    (hx : x ∈ closedVertices b.gaps b.word.length)
+    (hy : y ∈ closedVertices b.gaps b.word.length) : s.color x = s.color y := by
+  have closure := ((coloring_iff_rows b.word s.bits s.color).mp s.colored).1
+  apply (agrees_iff_coloring _ _).mp _ (knot_crossed_connected b knot hx hy)
+  intro e he
+  rcases List.mem_append.mp he with inRow | inClose
+  · obtain ⟨⟨row,r⟩, hRow, inEdges⟩ := List.mem_flatMap.mp inRow
+    have hr : r < b.word.length := by simpa [crossedRows] using List.snd_lt_of_mem_zipIdx hRow
+    let i : Fin b.word.length := ⟨r, hr⟩
+    have indexed : (crossedRows b.word)[r]? = some (b.word[i.val].index, Routing.crossed) := by
+      simp [crossedRows, List.getElem?_eq_getElem hr, i]
+    have equal := Option.some.inj ((List.mk_mem_zipIdx_iff_getElem?.mp hRow).symm.trans indexed)
+    rw [equal] at inEdges
+    obtain ⟨vert, cup⟩ := (agrees_modes b.word i s.color).mp (allFree i)
+    have ⟨left, right, through⟩ := (rowEdges_agree_vertical s.color i.val b.word[i.val].index).mp vert
+    have top := ((rowEdges_agree_capCup s.color i.val b.word[i.val].index).mp cup).1
+    simp only [rowEdges, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at inEdges
+    rcases inEdges with (rfl | rfl) | other
+    · exact top.trans right
+    · exact top.symm.trans left
+    · obtain ⟨j, hj, rfl⟩ := List.mem_map.mp other
+      obtain ⟨range, differs⟩ := List.mem_filter.mp hj
+      have ⟨ne, ne'⟩ : j ≠ b.word[i.val].index.val ∧ j ≠ b.word[i.val].index.val + 1 := by
+        simpa using differs
+      exact through j (by have := List.mem_range.mp range; omega) ne ne'
+  · obtain ⟨c, hc, rfl⟩ := List.mem_map.mp inClose
+    simpa [crossedRows] using closure c (by have := List.mem_range.mp hc; omega)
+
 /-- The canonical reduced idempotent coloring is X on even columns and
 the other idempotent on odd columns. It is padded with false off-grid. -/
 def canonicalColor (word : BraidWord n) : Color := fun v =>
