@@ -4,7 +4,7 @@ title: Prove Jones detection for alternating generator signs
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [jones-singleton-cut-unit-factors, sign-uniform-braid-detection]
@@ -44,3 +44,4 @@ Unrestricted Jones detection remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 20:39 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): restricted-class detection at arbitrary width (uniform sign per generator, opposite on neighbours).
