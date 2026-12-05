@@ -42,7 +42,28 @@ constraint can be compared with the existing writhe bound. Record
 the exact definitions, kernel replays, and axiom checks.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+[SparseGeometricEvaluation.lean](../Proofs/SparseGeometricEvaluation.lean)
+proves sparse interpolation on a geometric progression and the
+four-sample result for a Laurent window containing exponent zero.
+[FourStrandFoldedParameterInverse.lean](../Proofs/FourStrandFoldedParameterInverse.lean)
+checks the inverse-parameter identity for the folded trace.
+
+[FourStrandTraceCertificate.lean](../Proofs/FourStrandTraceCertificate.lean)
+builds the explicit trace window at `q = 4` and checks its unit values
+at `X = 16`, `1/16`, `256`, and `1/256` for a unit-Jones knot. At
+`X = 1`, let `S = 4^w + 4^(-w)` for writhe `w`. The trace value minus
+one is `(-256/70161) * (S - 17/4) * (S - 4097/64)`.
+
+For every odd writhe between minus three and three, this value is one.
+A nonunit trace value thus certifies nontriviality, and its exclusions
+lie entirely outside the existing unknot writhe bound. These are
+proved statements about the explicit rational trace expression.
+
+All three modules passed targeted compilation, separate kernel
+replays, and a declaration axiom audit on Lean 4.36.0. Task lint and
+whitespace checks passed. The [notes](../notes/four-strand-homfly-specialization-obstruction.md)
+record the definitions and checks.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
