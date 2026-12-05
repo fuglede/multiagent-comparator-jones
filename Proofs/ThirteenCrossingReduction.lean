@@ -1,5 +1,5 @@
 import Proofs.TwelveCrossingReduction
-import Proofs.JonesRowReversal
+import Proofs.ProjectionOrderSymmetry
 
 /-! Conditional reduction of the thirteen-crossing bound to unseparated
 four- and six-strand words. -/
@@ -169,5 +169,36 @@ theorem reduce_thirteen_to_nonseparated_core
       · exact ⟨s,signI,fun h => False.elim (doubleJ h)⟩
   · intro split inside separated
     exact solved (detect_thirteen_separated detectTwelve b.word width length knot unit repeated split inside separated)
+
+open AdjacentProjection in
+/-- Choose a normal representative for the thirteen-crossing core, with
+checked rotation, reflection, and reversal bounds on its unsigned order. -/
+theorem reduce_thirteen_to_normal_core
+    (detectTwelve : ∀ a : Braid, a.word.length ≤ 12 → IsKnot a →
+      jonesCoefficient a = oneCoefficient → IsUnknot a)
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ a : Braid, a.word.length = 13 ∧ (a.gaps = 3 ∨ a.gaps = 5) ∧
+      IsNormal a.word ∧ IsLeastNormal a.word ∧
+      symmetryMinimum a.gaps (unsigned a.word) = true ∧ reversalMinimum a.gaps (unsigned a.word) = true ∧
+      IsKnot a ∧ jonesCoefficient a = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot a) ∧ ShortBoundarySigns a ∧
+      (∀ split : Nat, 0 < split ∧ split < a.gaps → ¬ SeparatedAt split a.word) ∧
+      ∃ extra : List (Fin a.gaps), extra.length = 13 - 2*a.gaps ∧
+        ∀ i : Fin a.gaps, (a.word.map Crossing.index).count i = 2 + extra.count i := by
+  obtain ⟨n,w⟩ := b
+  obtain ⟨v,size,normal,least,symmetry,reversal,vKnot,vJones,equiv⟩ := leastNormalReversalReflection w knot
+  have vUnit := vJones.trans unit
+  have bounded : (⟨n,v⟩ : Braid).word.length ≤ 13 := size ▸ length
+  rcases reduce_thirteen_to_nonseparated_core detectTwelve ⟨n,v⟩ bounded vKnot vUnit with done |
+    ⟨exactSize,width,ends,repeated,unseparated⟩
+  · exact .inl (equiv.mpr done)
+  · obtain ⟨extra,count,each⟩ := GeneratorRepetition.extra_indices_after_two ⟨n,v⟩ vKnot
+      (fun i once => by have h := repeated i; omega)
+    have extraSize : extra.length = 13 - 2*n := by
+      change v.length = 2*n + extra.length at count
+      change v.length = 13 at exactSize
+      omega
+    exact .inr ⟨⟨n,v⟩,exactSize,width,normal,least,symmetry,reversal,vKnot,vUnit,equiv,ends,
+      unseparated,extra,extraSize,each⟩
 
 end Jones
