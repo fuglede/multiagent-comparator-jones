@@ -18,7 +18,8 @@ variable {K : Type} [CommRing K]
 abbrev Column3 (K : Type) := Fin 3 → K
 abbrev Column2 (K : Type) := Pairing → K
 
-private def supported [DecidableEq I] (p : I) (x : K) (j : I) : K :=
+/-- A column supported at a single basis index. -/
+def supported [DecidableEq I] (p : I) (x : K) (j : I) : K :=
   if j = p then x else 0
 
 private def pair3 (d : K) (q : Fin 3) (u : Column3 K) : K :=
@@ -76,7 +77,8 @@ generators of the four-strand braid. -/
 def foldCrossing (c : Crossing 3) : Crossing 2 :=
   ⟨if c.index.val = 1 then 1 else 0, c.sign⟩
 
-private def burauGenerator2 (t ti : K) (c : Crossing 2) (u : Column2 K) : Column2 K :=
+/-- The two-dimensional Burau generator in the fully paired basis. -/
+def burauGenerator2 (t ti : K) (c : Crossing 2) (u : Column2 K) : Column2 K :=
   if c.index.val = 0 then
     match c.sign with
     | .positive => fun j => match j with
@@ -131,7 +133,8 @@ def burauWord (t ti : K) : BraidWord 3 → Column3 K → Column3 K
   | [], u => u
   | c :: w, u => burauGenerator t ti c (burauWord t ti w u)
 
-private def foldedBurauWord (t ti : K) : BraidWord 3 → Column2 K → Column2 K
+/-- The product of two-dimensional Burau generators after folding. -/
+def foldedBurauWord (t ti : K) : BraidWord 3 → Column2 K → Column2 K
   | [], u => u
   | c :: w, u => burauGenerator2 t ti (foldCrossing c) (foldedBurauWord t ti w u)
 

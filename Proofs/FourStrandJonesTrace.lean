@@ -23,7 +23,8 @@ def cupWeight (a : Rat) (s : Sign) : Rat := a ^ (-2 * s.exponent)
 
 def writhe (w : BraidWord 3) : Int := (w.map fun c => c.sign.exponent).sum
 
-private def parity (w : BraidWord 3) : Int := if writhe w % 2 = 0 then 1 else -1
+/-- The sign in the writhe normalization. -/
+def parity (w : BraidWord 3) : Int := if writhe w % 2 = 0 then 1 else -1
 
 private theorem evaluate_timesLoop (a : Rat) (ha : a ≠ 0) (p : Polynomial) :
     evaluate a (timesLoop p) = loopValue a * evaluate a p := by

@@ -106,4 +106,16 @@ theorem check_sound {source target : BraidWord n} {edits : List (Edit n)}
     have same : result.target = target := by simpa [check,h] using accepted
     simpa only [same] using result.sound
 
+/-- Check the result of a fixed-width certificate against a Boolean condition. -/
+def checkTo (source : BraidWord n) (goal : BraidWord n → Bool) (edits : List (Edit n)) : Bool :=
+  (run source edits).any fun result => goal result.target
+
+/-- An accepted certificate reaches a word satisfying the condition. -/
+theorem checkTo_sound {source : BraidWord n} {goal : BraidWord n → Bool} {edits : List (Edit n)}
+    (accepted : checkTo source goal edits = true) :
+    ∃ target : BraidWord n, MarkovEquivalent ⟨n,source⟩ ⟨n,target⟩ ∧ goal target = true := by
+  cases h : run source edits with
+  | none => simp [checkTo,h] at accepted
+  | some result => exact ⟨result.target,result.sound,by simpa [checkTo,h] using accepted⟩
+
 end Jones.BraidReduction
