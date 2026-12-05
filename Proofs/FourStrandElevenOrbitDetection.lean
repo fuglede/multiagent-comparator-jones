@@ -235,6 +235,17 @@ theorem remainingRepresentatives_length : remainingRepresentatives.length = 3 :=
 private theorem exchangeTarget_remaining : exchangeTarget ∈ remainingRepresentatives := by
   decide +kernel
 
+/-- Use a certified replay, or identify the corresponding outstanding leader. -/
+theorem orbitRepresentative_detected (v : Word) (listed : v ∈ orbitRepresentatives) :
+    IsUnknot ⟨3,v⟩ ∨ ∃ w ∈ remainingRepresentatives, IsUnknot ⟨3,v⟩ ↔ IsUnknot ⟨3,w⟩ := by
+  by_cases solved : v ∈ certifiedRepresentatives
+  · exact .inl (certifiedRepresentative_isUnknot v solved)
+  · by_cases exchange : v = exchangeSource
+    · subst v
+      exact .inr ⟨exchangeTarget,exchangeTarget_remaining,
+        ⟨exchange_remaining.symm.trans,exchange_remaining.trans⟩⟩
+    · exact .inr ⟨v,List.mem_filter.mpr ⟨listed,by simp [solved,exchange]⟩,Iff.rfl⟩
+
 /-- Remove the orbit representatives with a checked Markov sequence to the unknot. -/
 theorem reduce_eleven_crossings_to_remaining (b : Braid) (length : b.word.length ≤ 11)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
@@ -245,14 +256,9 @@ theorem reduce_eleven_crossings_to_remaining (b : Braid) (length : b.word.length
   rcases reduce_eleven_crossings_to_orbits b length knot unit with done | rep | outside
   · exact .inl done
   · obtain ⟨v,listed,equiv⟩ := rep
-    by_cases solved : v ∈ certifiedRepresentatives
-    · exact .inl (equiv.mpr (certifiedRepresentative_isUnknot v solved))
-    · by_cases exchange : v = exchangeSource
-      · subst v
-        have transfer : IsUnknot ⟨3,exchangeSource⟩ ↔ IsUnknot ⟨3,exchangeTarget⟩ :=
-          ⟨fun h => exchange_remaining.symm.trans h, fun h => exchange_remaining.trans h⟩
-        exact .inr (.inl ⟨exchangeTarget,exchangeTarget_remaining,equiv.trans transfer⟩)
-      · exact .inr (.inl ⟨v,List.mem_filter.mpr ⟨listed,by simp [solved,exchange]⟩,equiv⟩)
+    rcases orbitRepresentative_detected v listed with solved | ⟨w,remaining,transfer⟩
+    · exact .inl (equiv.mpr solved)
+    · exact .inr (.inl ⟨w,remaining,equiv.trans transfer⟩)
   · exact .inr (.inr outside)
 
 end Jones.FourStrandEleven

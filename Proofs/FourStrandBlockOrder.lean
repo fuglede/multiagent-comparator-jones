@@ -107,4 +107,37 @@ theorem normalize_middle_head (c : Crossing 3) (w : BraidWord 3) (middle : c.ind
     normalize (c :: w) = c :: normalize w := by
   simp [normalize,middle]
 
+private theorem insertOuter_indices_congr {a b : Crossing 3} (index : a.index = b.index)
+    {u v : BraidWord 3} (same : u.map Crossing.index = v.map Crossing.index) :
+    (insertOuter a u).map Crossing.index = (insertOuter b v).map Crossing.index := by
+  induction u generalizing v with
+  | nil => cases v <;> simp_all [insertOuter]
+  | cons c u ih =>
+    cases v with
+    | nil => simp at same
+    | cons d v =>
+      simp only [List.map_cons, List.cons.injEq] at same
+      by_cases left : c.index = 0
+      · have left' := same.1.symm.trans left
+        simp [insertOuter, left, left', ih same.2]
+      · have left' : d.index ≠ 0 := fun h => left (same.1.trans h)
+        simp [insertOuter, left', index, same.1, same.2]
+
+/-- Ordering the commuting blocks depends only on the generator indices. -/
+theorem normalize_indices_congr {u v : BraidWord 3}
+    (same : u.map Crossing.index = v.map Crossing.index) :
+    (normalize u).map Crossing.index = (normalize v).map Crossing.index := by
+  induction u generalizing v with
+  | nil => cases v <;> simp_all [normalize]
+  | cons c u ih =>
+    cases v with
+    | nil => simp at same
+    | cons d v =>
+      simp only [List.map_cons, List.cons.injEq] at same
+      by_cases right : c.index = 2
+      · have right' := same.1.symm.trans right
+        simpa [normalize, right, right'] using insertOuter_indices_congr same.1 (ih same.2)
+      · have right' : d.index ≠ 2 := fun h => right (same.1.trans h)
+        simp [normalize, right', same.1, ih same.2]
+
 end Jones.FourStrandBlockOrder

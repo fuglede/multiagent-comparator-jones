@@ -173,6 +173,49 @@ private def canonical (w : Indices) : Bool :=
 minimal among the eligible cyclic rotations. -/
 def roots : List Indices := ((tails 1 10).map (1 :: ·)).filter fun w => eligible w && canonical w
 
+/-- Substitute a necessary knot test when enumerating the unsigned orders. -/
+def rootsWith (test : Indices → Bool) : List Indices :=
+  ((tails 1 10).map (1 :: ·)).filter fun w =>
+    (List.finRange 3).all (2 ≤ w.count ·) && test w && canonical w
+
+theorem mem_rootsWith_of_mem_roots (test : Indices → Bool)
+    (necessary : ∀ w, ClosurePermutation.cycleCount w = 1 → test w = true)
+    {w : Indices} (member : w ∈ roots) : w ∈ rootsWith test := by
+  obtain ⟨source, counts, knot, order⟩ := by
+    simpa only [roots, eligible, List.mem_filter, Bool.and_eq_true, beq_iff_eq,
+      and_assoc] using member
+  exact List.mem_filter.mpr ⟨source, by simp only [Bool.and_eq_true]; exact ⟨⟨counts,necessary w knot⟩,order⟩⟩
+
+private theorem tails_append (last : Fin 3) (a b : Nat) :
+    tails last (a + b) = (tails last a).flatMap fun front =>
+      (tails (front.getLastD last) b).map (front ++ ·) := by
+  induction a generalizing last with
+  | zero => simp [tails, List.getLastD]
+  | succ a ih =>
+    rw [Nat.succ_add]
+    simp only [tails, List.flatMap_assoc]
+    apply congrArg ((List.finRange 3).flatMap)
+    funext i
+    split <;> rename_i allowed
+    · simp
+    · simp only [List.flatMap_map, List.getLastD_cons]
+      rw [ih i, List.map_flatMap]
+      simp only [List.map_map, Function.comp_def, List.cons_append]
+
+/-- Initial pieces for checking the unsigned cover in independent batches. -/
+def rootPrefixes : List Indices := (tails 1 3).map (1 :: ·)
+
+def rootsFrom (test : Indices → Bool) (front : Indices) : List Indices :=
+  ((tails (front.getLastD 1) 7).map (front ++ ·)).filter fun w =>
+    (List.finRange 3).all (2 ≤ w.count ·) && test w && canonical w
+
+theorem rootsWith_eq_flatMap (test : Indices → Bool) :
+    rootsWith test = rootPrefixes.flatMap (rootsFrom test) := by
+  unfold rootsWith rootPrefixes rootsFrom
+  rw [show (10 : Nat) = 3 + 7 from rfl, tails_append]
+  simp only [List.map_flatMap, List.filter_flatMap, List.flatMap_map, List.getLastD_cons,
+    List.map_map, Function.comp_def, List.cons_append]
+
 theorem member_roots (w : Word) (length : w.length = 11) (normal : Normal w)
     (least : IsMinimal w) (knot : IsKnot ⟨3,w⟩)
     (repeatCrossings : ∀ i : Fin 3, 2 ≤ (w.map Crossing.index).count i) :

@@ -1,4 +1,4 @@
-import Proofs.FourStrandMinimalOrder
+import Proofs.FourStrandRootReflection
 import Proofs.SixExcessDetection
 
 /-!
@@ -95,10 +95,10 @@ private theorem shortest_target (b : Braid) (w : Word) (move : MarkovEquivalent 
   move.trans (detectsUnknot_of_word_length_le_nine ⟨3,w⟩
     (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit) short)
 
-private theorem list_or_detect (w : Word) (length : w.length = 11) (listed : w.map Crossing.index ∈ roots)
+private theorem list_or_detect (w : Word) (length : w.length = 11)
     (least : IsMinimal w) (positive : firstPositive w = true) (knot : IsKnot ⟨3,w⟩)
     (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
-    IsUnknot ⟨3,w⟩ ∨ w ∈ candidates := by
+    IsUnknot ⟨3,w⟩ ∨ w ∈ candidatesFor (w.map Crossing.index) := by
   rcases signed_or_cancel w with signing | ⟨shorter,h,move⟩
   · rcases cyclicSigns_or_cancel w length with seam | ⟨shorter,size,move⟩
     · have kept : (orderRecipes (w.map Crossing.index)).all
@@ -108,7 +108,7 @@ private theorem list_or_detect (w : Word) (length : w.length = 11) (listed : w.m
         simp [checkTo_lower_eq_false w least edits]
       have member : w ∈ candidatesFor (w.map Crossing.index) :=
         List.mem_filter.mpr ⟨signing,by simp [positive,seam,TL₄.unitAtTwo_of_unit w unit,kept]⟩
-      exact .inr (List.mem_flatMap.mpr ⟨_,listed,member⟩)
+      exact .inr member
     · exact .inl (shortest_target _ shorter move (by omega) knot unit)
   · exact .inl (shortest_target _ shorter move.markov (by omega) knot unit)
 
@@ -130,18 +130,18 @@ private theorem least_mirror (w : Word) (least : IsMinimal w) :
   change code ((w.map Crossing.mirror).map Crossing.index) ≤ code (v.map Crossing.index)
   simpa only [mirror_indices] using bound
 
-private theorem four_strand_cover (w : Word) (length : w.length = 11) (knot : IsKnot ⟨3,w⟩)
+private theorem four_strand_reflected_cover (w : Word) (length : w.length = 11) (knot : IsKnot ⟨3,w⟩)
     (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
-    IsUnknot ⟨3,w⟩ ∨ ∃ v ∈ candidates, IsKnot ⟨3,v⟩ ∧
-      jonesCoefficient ⟨3,v⟩ = oneCoefficient ∧ (IsUnknot ⟨3,w⟩ ↔ IsUnknot ⟨3,v⟩) := by
-  obtain ⟨v,move,size,normal,least⟩ := normal_representative w knot
-  have vKnot := SingletonCut.isKnot_of_markov move knot
-  have vUnit := (jonesCoefficient_markov move).symm.trans unit
+    IsUnknot ⟨3,w⟩ ∨ ∃ v : Word, v.map Crossing.index ∈ roots ∧
+      v ∈ candidatesFor (v.map Crossing.index) ∧ IsKnot ⟨3,v⟩ ∧
+      jonesCoefficient ⟨3,v⟩ = oneCoefficient ∧ (IsUnknot ⟨3,w⟩ ↔ IsUnknot ⟨3,v⟩) ∧
+        reflectionMinimal (v.map Crossing.index) = true := by
+  obtain ⟨v,equiv,size,normal,least,reflected,vKnot,vUnit⟩ := normal_representative_reflect w knot unit
   by_cases singleton : ∃ i : Fin 3, (v.map Crossing.index).count i = 1
   · obtain ⟨i,once⟩ := singleton
     obtain ⟨small,gaps,_,collapse⟩ := SingletonCut.collapse_singleton_at ⟨3,v⟩ i once
     have narrow : small.gaps ≤ 2 := by change small.gaps+1 = 3 at gaps; omega
-    exact .inl (move.trans (collapse.trans (TL₃.detectsUnknot_of_gaps_le_two small narrow
+    exact .inl (equiv.mpr (collapse.trans (TL₃.detectsUnknot_of_gaps_le_two small narrow
       ((jonesCoefficient_markov collapse).symm.trans vUnit))))
   obtain ⟨_,_,counts⟩ := GeneratorRepetition.extra_indices ⟨3,v⟩ vKnot
   have repeatCrossings (i : Fin 3) : 2 ≤ (v.map Crossing.index).count i := by
@@ -150,11 +150,10 @@ private theorem four_strand_cover (w : Word) (length : w.length = 11) (knot : Is
     have notOnce : (v.map Crossing.index).count i ≠ 1 := fun h => singleton ⟨i,h⟩
     omega
   have listed := member_roots v (size.trans length) normal least vKnot repeatCrossings
-  have equiv : IsUnknot ⟨3,w⟩ ↔ IsUnknot ⟨3,v⟩ := ⟨move.symm.trans,move.trans⟩
   by_cases positive : firstPositive v = true
-  · rcases list_or_detect v (size.trans length) listed least positive vKnot vUnit with solved | member
+  · rcases list_or_detect v (size.trans length) least positive vKnot vUnit with solved | member
     · exact .inl (equiv.mpr solved)
-    · exact .inr ⟨v,member,vKnot,vUnit,equiv⟩
+    · exact .inr ⟨v,listed,member,vKnot,vUnit,equiv,reflected⟩
   let b : Braid := ⟨3,v⟩
   have mirrorPositive : firstPositive b.mirror.word = true := by
     cases v with
@@ -174,17 +173,21 @@ private theorem four_strand_cover (w : Word) (length : w.length = 11) (knot : Is
     simp [b,vUnit,oneCoefficient]
   have mirrorLength : b.mirror.word.length = 11 := by simpa [Braid.mirror,b] using size.trans length
   have mirrorEquiv := equiv.trans (isUnknot_mirror_iff b).symm
-  rcases list_or_detect b.mirror.word mirrorLength mirrorListed (least_mirror v least)
+  rcases list_or_detect b.mirror.word mirrorLength (least_mirror v least)
     mirrorPositive mirrorKnot mirrorUnit with solved | member
   · exact .inl (mirrorEquiv.mpr solved)
-  · exact .inr ⟨_,member,mirrorKnot,mirrorUnit,mirrorEquiv⟩
+  · refine .inr ⟨_,mirrorListed,member,mirrorKnot,mirrorUnit,mirrorEquiv,?_⟩
+    change reflectionMinimal ((v.map Crossing.mirror).map Crossing.index) = true
+    simpa only [mirror_indices] using reflected
 
-/-- Detection through eleven crossings reduces to the filtered four-strand
-words. -/
-theorem reduce_eleven_crossings_to_candidates (b : Braid) (length : b.word.length ≤ 11)
+/-- Detection through eleven crossings only requires the roots minimal
+in both horizontal orientations. -/
+theorem reduce_eleven_crossings_to_reflected_candidates (b : Braid) (length : b.word.length ≤ 11)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
-    IsUnknot b ∨ ∃ v ∈ candidates, IsKnot ⟨3,v⟩ ∧
-      jonesCoefficient ⟨3,v⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨3,v⟩) := by
+    IsUnknot b ∨ ∃ v : Word, v.map Crossing.index ∈ roots ∧
+      v ∈ candidatesFor (v.map Crossing.index) ∧ IsKnot ⟨3,v⟩ ∧
+      jonesCoefficient ⟨3,v⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨3,v⟩) ∧
+        reflectionMinimal (v.map Crossing.index) = true := by
   by_cases short : b.word.length ≤ 10
   · exact .inl (detectsUnknot_of_word_length_le_ten b knot unit short)
   by_cases wide : 5 ≤ b.gaps
@@ -198,6 +201,16 @@ theorem reduce_eleven_crossings_to_candidates (b : Braid) (length : b.word.lengt
   subst n
   change w.length ≤ 11 at length
   change ¬ w.length ≤ 10 at short
-  exact four_strand_cover w (by omega) knot unit
+  exact four_strand_reflected_cover w (by omega) knot unit
+
+/-- Detection through eleven crossings reduces to the filtered four-strand words. -/
+theorem reduce_eleven_crossings_to_candidates (b : Braid) (length : b.word.length ≤ 11)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ v ∈ candidates, IsKnot ⟨3,v⟩ ∧
+      jonesCoefficient ⟨3,v⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨3,v⟩) := by
+  rcases reduce_eleven_crossings_to_reflected_candidates b length knot unit with done |
+    ⟨v,root,listed,vKnot,vUnit,equiv,_⟩
+  · exact .inl done
+  · exact .inr ⟨v,List.mem_flatMap.mpr ⟨_,root,listed⟩,vKnot,vUnit,equiv⟩
 
 end Jones.FourStrandEleven

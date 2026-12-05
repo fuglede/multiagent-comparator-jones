@@ -46,7 +46,42 @@ needs kernel verification.
 The four-strand Laurent transfer has fourteen checked boundary
 matchings. It certifies normalized Jones polynomial one on all three
 representatives. The strand permutation certifies each closure is a
-knot. Thus once the cover is checked, eleven-crossing detection is
-equivalent to three explicit unknot claims. Bounded searches including
-flypes, exchanges and singleton collapses have yet to find Markov
-sequences for the three words.
+knot.
+
+The remaining three words now have checked unknot replays. A bounded
+search in the Birman–Ko–Lee band generators found the paths. The
+translation script expanded each band rewrite and strand removal into
+Artin and Markov steps. The kernel checked the resulting replays using
+the same checker as the other representatives. The search and translation
+scripts remain in the research worktree's `.lake` directory. The sole
+remaining premise for eleven-crossing detection is the full packed
+coverage check.
+
+For an eight-root sample, trace evaluation alone took about 6.6 seconds
+in the kernel. Enumerating unsigned reduction recipes alone took 0.8
+seconds. Running signed replays before the trace test took about 13
+seconds, so the existing filter order was retained.
+
+## Exhaustive cover under horizontal reflection
+
+A least representative can be chosen from the normal forms of a braid
+and its horizontal reflection. Reflection preserves the smoothing
+component count and the normalized Jones coefficients. The reflected
+rotations are block ordered before their unsigned codes are compared.
+This reduces the computed order list from 927 to 467.
+
+For a cycle followed by a braid rewrite, the all-positive replay
+certifies the exposed indices and the lower target code. For a signing
+of the same indices, three sign lookups suffice: the two alternating
+patterns are the only ones that prevent the signed rewrite. The checker
+applies this test before computing the integer Jones trace. A separate
+four-column orbit test verifies a necessary condition for knot closure
+during unsigned enumeration.
+
+Lean checks the 467 orders in batches. Twenty-one prefix equalities
+identify their concatenation with the full reflection-minimal
+enumeration. The final theorem combines the resulting cover with the
+286 shortening certificates and the checked orbit and band replays.
+It proves detection for all knot braids of word length at most eleven.
+The final axiom audit reports only `propext`, `Classical.choice`, and
+`Quot.sound`.
