@@ -156,3 +156,7 @@ Lean verifies all 53 orders of `[5, 3, 2, 2]` and 54 orders of `[4, 2, 3, 3]`. T
 `leastNormalReversalReflection` minimizes the unsigned code among normal words of the same length that preserve these three detection properties. The representative is minimal among normalized rotations of both horizontal orientations of its original and reversed words. `detect_twelve_of_remaining_reversal_certificates` combines the verified profiles with certificates for only those remaining orders.
 
 A compiled Lean count found 826 reversal-minimal orders among the 1,463 orders in the 14 unresolved profiles. This is a measurement of the executable enumeration. The reduction and its preservation of the candidate conditions were kernel checked. [Reversal proof](../Proofs/JonesRowReversal.lean) [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
+
+## Three crossings on each of the first two generators
+
+For `[3, 3, 4, 2]`, reversal retains 158 of the 294 unsigned orders in the executable enumeration. Lean checks the exact filtered list in sixteen projection blocks and checks its signed cover, lowering hints, and 592 replay entries in forty batches. The combined theorem now requires certificates for just ten profiles. The new profile and combined theorem use only `propext`, `Classical.choice`, and `Quot.sound`. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
