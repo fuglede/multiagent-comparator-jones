@@ -4,7 +4,7 @@ title: Certify the ribbon graph of the cylindrical grid
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [ribbon-euler-deficit]
@@ -49,3 +49,4 @@ passed on Lean 4.36.0. The main declarations use only `propext`,
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): cylindrical grid for the ribbon-graph proof.
