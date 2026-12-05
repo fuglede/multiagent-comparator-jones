@@ -1,0 +1,119 @@
+import Proofs.FourStrandElevenOrbits
+import Proofs.BraidMarkovReplay
+
+/-! Explicit Markov sequences to the unknot for six orbit representatives. -/
+
+namespace Jones.FourStrandEleven
+
+open FourStrandNine (Word)
+
+private def certificates : List (Nat × List BraidMarkovReplay.Edit) := [
+  (0, [.fixed 3 [.cycle 6, .exposeCycle 1],
+    .stabilize 3 false .positive,
+    .fixed 4 [.cycle 10, .braid 0 0 0, .cycle 10, .exposeCycle 2, .cycle 1, .braid 0 0 1, .cycle 9, .braid 0 0 1, .cycle 2, .braid 1 1 3, .cycle 1, .braid 0 0 3, .cycle 1, .braid 0 0 3, .cycle 1, .braid 0 0 3],
+    .trim 1 true,
+    .fixed 3 [.cycle 10, .cancel 0 0],
+    .fixed 3 [.cycle 4, .braid 0 0 3, .cycle 5, .braid 0 0 1, .cycle 2, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 5 false,
+    .fixed 2 [.cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (2, [.stabilize 3 true .positive,
+    .fixed 4 [.cycle 10, .braid 0 0 0, .cycle 11, .braid 0 0 0, .cycle 2, .exposeCycle 2, .cycle 1, .braid 0 0 6, .cycle 11, .braid 0 0 0],
+    .trim 1 true,
+    .fixed 3 [.cycle 2, .braid 0 0 0, .cycle 5, .braid 0 0 0, .cycle 2, .exposeCycle 4, .cycle 3, .braid 0 0 3, .cycle 5, .braid 0 0 0, .cycle 10, .braid 0 0 0, .cycle 10, .braid 0 0 0],
+    .trim 1 false,
+    .fixed 2 [.cycle 9, .cancel 0 0, .cycle 7, .cancel 0 0, .cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 3, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (3, [.stabilize 3 true .positive,
+    .fixed 4 [.cycle 10, .braid 0 0 0, .cycle 11, .braid 0 0 0, .cycle 2, .exposeCycle 2, .cycle 1, .braid 0 0 6, .cycle 11, .braid 0 0 0],
+    .trim 1 true,
+    .stabilize 4 false .negative,
+    .fixed 4 [.cycle 10, .braid 0 0 0, .cycle 5, .exposeCycle 7, .cycle 6, .braid 0 0 1, .cycle 3, .braid 0 0 0],
+    .trim 1 false,
+    .fixed 3 [.cycle 1, .braid 0 0 0, .cycle 2, .exposeCycle 4, .cycle 3, .braid 0 0 3, .cycle 5, .braid 0 0 0, .cycle 10, .braid 0 0 0, .cycle 10, .braid 0 0 0],
+    .trim 1 false,
+    .fixed 2 [.cycle 9, .cancel 0 0, .cycle 7, .cancel 0 0, .cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 3, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (16, [.stabilize 2 true .positive,
+    .fixed 4 [.cycle 10, .braid 0 0 0, .cycle 8, .exposeCycle 4, .cycle 3, .braid 0 0 1, .cycle 1, .braid 0 0 1, .cycle 2, .exposeCycle 2, .cycle 1, .exposeCycle 1, .braid 0 0 0],
+    .trim 1 true,
+    .stabilize 5 true .negative,
+    .fixed 4 [.cycle 9, .braid 1 1 1, .cycle 2, .braid 1 1 1],
+    .trim 1 false,
+    .fixed 3 [.cycle 8, .braid 0 0 2],
+    .fixed 3 [.cycle 3, .cancel 0 0, .cycle 8, .cancel 0 0],
+    .trim 6 true,
+    .fixed 2 [.cycle 4, .braid 0 0 0, .cycle 2, .cancel 0 0, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false]),
+  (17, [.stabilize 10 false .positive,
+    .fixed 4 [.cycle 10, .braid 0 0 0, .cycle 9, .exposeCycle 3, .cycle 2, .braid 0 0 1, .cycle 11, .exposeCycle 1, .braid 0 0 2, .cycle 1, .braid 0 0 2],
+    .trim 1 true,
+    .fixed 3 [.cycle 10, .cancel 0 0],
+    .fixed 3 [.cycle 7, .braid 0 0 0, .cycle 2, .cancel 0 1, .cycle 5, .braid 0 0 1, .cycle 2, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 3 false,
+    .fixed 2 [.braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 1 false,
+    .trim 0 false]),
+  (18, [.stabilize 2 true .positive,
+    .fixed 4 [.cycle 10, .braid 0 0 0, .cycle 9, .exposeCycle 3, .cycle 2, .braid 0 0 1, .cycle 1, .braid 0 0 1, .cycle 2, .exposeCycle 2, .cycle 1, .exposeCycle 1, .exposeCycle 1, .braid 0 0 0],
+    .trim 1 true,
+    .stabilize 4 true .negative,
+    .fixed 4 [.cycle 9, .braid 1 1 1, .cycle 2, .braid 1 1 1],
+    .trim 1 false,
+    .fixed 3 [.cycle 8, .braid 0 0 2],
+    .fixed 3 [.cycle 3, .cancel 0 0, .cycle 8, .cancel 0 0],
+    .trim 6 true,
+    .fixed 2 [.cycle 3, .braid 0 0 0, .cycle 2, .cancel 0 0, .cycle 1, .braid 0 0 0, .cycle 2, .cancel 0 0],
+    .trim 0 false,
+    .trim 0 false])
+]
+
+private def verifiedUnknot (entry : Nat × List BraidMarkovReplay.Edit) : Bool :=
+  orbitRepresentatives[entry.1]?.any fun word =>
+    BraidMarkovReplay.checkUnknot ⟨3,word⟩ entry.2
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1500000 in
+private theorem certificates_verified : certificates.all verifiedUnknot = true := by
+  decide +kernel
+
+/-- Orbit representatives with a checked replay reaching the one-strand unknot. -/
+def certifiedRepresentatives : List Word :=
+  certificates.filterMap fun entry => orbitRepresentatives[entry.1]?
+
+theorem certifiedRepresentatives_length : certifiedRepresentatives.length = 6 := by
+  decide +kernel
+
+theorem certifiedRepresentative_isUnknot (w : Word) (listed : w ∈ certifiedRepresentatives) :
+    IsUnknot ⟨3,w⟩ := by
+  obtain ⟨⟨index,edits⟩,member,equal⟩ := List.mem_filterMap.mp listed
+  change orbitRepresentatives[index]? = some w at equal
+  have good := List.all_eq_true.mp certificates_verified _ member
+  exact BraidMarkovReplay.checkUnknot_sound (by simpa [verifiedUnknot,equal] using good)
+
+def remainingRepresentatives : List Word :=
+  orbitRepresentatives.filter (!certifiedRepresentatives.contains ·)
+
+theorem remainingRepresentatives_length : remainingRepresentatives.length = 19 := by
+  decide +kernel
+
+/-- Remove the orbit representatives with a checked Markov sequence to the unknot. -/
+theorem reduce_eleven_crossings_to_remaining (b : Braid) (length : b.word.length ≤ 11)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨
+      (∃ v ∈ remainingRepresentatives, IsUnknot b ↔ IsUnknot ⟨3,v⟩) ∨
+      ∃ v ∈ unresolvedAfterOrbits, IsKnot ⟨3,v⟩ ∧
+        jonesCoefficient ⟨3,v⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨3,v⟩) := by
+  rcases reduce_eleven_crossings_to_orbits b length knot unit with done | rep | outside
+  · exact .inl done
+  · obtain ⟨v,listed,equiv⟩ := rep
+    by_cases solved : v ∈ certifiedRepresentatives
+    · exact .inl (equiv.mpr (certifiedRepresentative_isUnknot v solved))
+    · exact .inr (.inl ⟨v,List.mem_filter.mpr ⟨listed,by simpa using solved⟩,equiv⟩)
+  · exact .inr (.inr outside)
+
+end Jones.FourStrandEleven

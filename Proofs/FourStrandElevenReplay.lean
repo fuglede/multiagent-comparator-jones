@@ -13,11 +13,12 @@ namespace Jones.FourStrandEleven
 open FourStrandNine (Word)
 open BraidReduction
 
-private def decode : Nat → Nat → Word
+/-- Decode a base-six word of fixed length, including leading zero digits. -/
+def decodeSignedWord : Nat → Nat → Word
   | 0, _ => []
   | k+1, packed =>
     let sign := if packed % 2 = 0 then Sign.positive else Sign.negative
-    decode k (packed / 6) ++ [⟨Fin.ofNat 3 (packed / 2 % 3), sign⟩]
+    decodeSignedWord k (packed / 6) ++ [⟨Fin.ofNat 3 (packed / 2 % 3), sign⟩]
 
 private def replayTarget (w : Word) : Bool :=
   w.length ≤ 9 || (List.finRange 3).any (fun i => (w.map Crossing.index).count i == 1)
@@ -137,7 +138,7 @@ private def batches : List (List (Nat × Nat)) := [
 ]
 
 private def verified (entry : Nat × Nat) : Bool :=
-  recipes[entry.2]?.any fun moves => checkTo (decode 11 entry.1) replayTarget moves
+  recipes[entry.2]?.any fun moves => checkTo (decodeSignedWord 11 entry.1) replayTarget moves
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
@@ -148,7 +149,7 @@ private theorem batches_verified (batch : List (Nat × Nat)) (listed : batch ∈
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 /-- Braid words with kernel-checked Markov shortening certificates. -/
-def recordedWords : List Word := batches.flatten.map (fun entry => decode 11 entry.1)
+def recordedWords : List Word := batches.flatten.map (fun entry => decodeSignedWord 11 entry.1)
 
 theorem recordedWords_length : recordedWords.length = 286 := by
   decide +kernel
@@ -156,7 +157,7 @@ theorem recordedWords_length : recordedWords.length = 286 := by
 theorem recordedWords_detected (w : Word) (recorded : w ∈ recordedWords)
     (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) : IsUnknot ⟨3,w⟩ := by
   obtain ⟨⟨packed,recipe⟩,member,equal⟩ := List.mem_map.mp recorded
-  change decode 11 packed = w at equal
+  change decodeSignedWord 11 packed = w at equal
   obtain ⟨batch,known,entry⟩ := List.mem_flatten.mp member
   have good := List.all_eq_true.mp (batches_verified batch known) _ entry
   cases h : recipes[recipe]? with

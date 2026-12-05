@@ -39,7 +39,8 @@ private def expose (n : Nat) : (position : Nat) → (word : BraidWord n) → Opt
         exact start.trans (swap.context [] rest)⟩
     else none
 
-private structure Reached (word : BraidWord n) where
+/-- The target and soundness proof of a fixed-width replay. -/
+structure Reached (word : BraidWord n) where
   target : BraidWord n
   sound : MarkovEquivalent ⟨n,word⟩ ⟨n,target⟩
 
@@ -85,22 +86,23 @@ private def perform (word : BraidWord n) : Edit n → Option (Reached word)
       have move := MarkovEquivalent.step (.artin (.context [] word (.cancel index sign)))
       simpa only [List.nil_append] using move.symm⟩
 
-private def run (word : BraidWord n) : List (Edit n) → Option (Reached word)
+/-- Execute a fixed-width replay and return the certified target. -/
+def replay (word : BraidWord n) : List (Edit n) → Option (Reached word)
   | [] => some ⟨word,.refl _⟩
   | edit :: rest => do
     let ⟨next,move⟩ ← perform word edit
-    let ⟨target,tail⟩ ← run next rest
+    let ⟨target,tail⟩ ← replay next rest
     return ⟨target,move.trans tail⟩
 
 /-- A certificate succeeds when replay reaches the specified target. -/
 def check (source target : BraidWord n) (edits : List (Edit n)) : Bool :=
-  (run source edits).any fun result => decide (result.target = target)
+  (replay source edits).any fun result => decide (result.target = target)
 
 /-- The checker proves the Markov equivalence whenever it accepts. -/
 theorem check_sound {source target : BraidWord n} {edits : List (Edit n)}
     (accepted : check source target edits = true) :
     MarkovEquivalent ⟨n,source⟩ ⟨n,target⟩ := by
-  cases h : run source edits with
+  cases h : replay source edits with
   | none => simp [check,h] at accepted
   | some result =>
     have same : result.target = target := by simpa [check,h] using accepted
@@ -108,13 +110,13 @@ theorem check_sound {source target : BraidWord n} {edits : List (Edit n)}
 
 /-- Check the result of a fixed-width certificate against a Boolean condition. -/
 def checkTo (source : BraidWord n) (goal : BraidWord n → Bool) (edits : List (Edit n)) : Bool :=
-  (run source edits).any fun result => goal result.target
+  (replay source edits).any fun result => goal result.target
 
 /-- An accepted certificate reaches a word satisfying the condition. -/
 theorem checkTo_sound {source : BraidWord n} {goal : BraidWord n → Bool} {edits : List (Edit n)}
     (accepted : checkTo source goal edits = true) :
     ∃ target : BraidWord n, MarkovEquivalent ⟨n,source⟩ ⟨n,target⟩ ∧ goal target = true := by
-  cases h : run source edits with
+  cases h : replay source edits with
   | none => simp [checkTo,h] at accepted
   | some result => exact ⟨result.target,result.sound,by simpa [checkTo,h] using accepted⟩
 
