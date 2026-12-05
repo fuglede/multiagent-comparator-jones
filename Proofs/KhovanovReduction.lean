@@ -158,19 +158,24 @@ private theorem sum_of_basis (c : FiniteComplex) (v : Vector c.Index) :
     Linearization.sum_coefficient c.nodes c.nodup c.complete]
   simp
 
-/-- A linear differential is determined by its columns. -/
-theorem differential_eq_zero_of_no_pivot (c : FiniteComplex) (noneFound : c.findPivot = none)
-    (v : Vector c.Index) : c.differential.d v = zero := by
+/-- A linear differential on this finite basis vanishes if all its columns vanish. -/
+theorem differential_eq_zero_of_zero_columns (c : FiniteComplex) (d : Complex c.Index)
+    (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by
   rw [← sum_of_basis c v, differential_sumVectors]
   funext t
   unfold sumVectors
-  have ht (s : c.Index) : c.differential.d (scale (v s) (basis s)) t = false := by
-    rw [c.differential.map_scale]
-    change (v s && c.differential.d (basis s) t) = false
-    rw [← c.coefficient_eq, c.coefficient_zero_of_no_pivot noneFound]
+  have ht (s : c.Index) : d.d (scale (v s) (basis s)) t = false := by
+    rw [d.map_scale]
+    change (v s && d.d (basis s) t) = false
+    rw [columns]
     simp
   rw [Linearization.sum_congr (fun s _ => ht s), Linearization.sum_false]
   rfl
+
+theorem differential_eq_zero_of_no_pivot (c : FiniteComplex) (noneFound : c.findPivot = none)
+    (v : Vector c.Index) : c.differential.d v = zero :=
+  c.differential_eq_zero_of_zero_columns c.differential (fun s t =>
+    (c.coefficient_eq s t).symm.trans (c.coefficient_zero_of_no_pivot noneFound s t)) v
 
 private theorem lookup_map_present [DecidableEq α] (nodes : List α) (f : α → β)
     {x : α} (member : x ∈ nodes) :
@@ -297,7 +302,7 @@ structure NormalForm (input : FiniteComplex) where
   pivots : Nat
   basisSize : terminal.nodes.length + 2 * pivots = input.nodes.length
 
-private def reduceWithin (fuel : Nat) (c : FiniteComplex)
+def reduceWithin (fuel : Nat) (c : FiniteComplex)
     (bound : c.nodes.length ≤ fuel) : NormalForm c :=
   match h : c.findPivot with
   | none =>

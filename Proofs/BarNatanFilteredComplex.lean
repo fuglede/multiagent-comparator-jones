@@ -31,7 +31,7 @@ def monomialComplex (w : BraidWord n) : Complex (State w) where
 def quantumFiltered (q : Int) (v : Vector (State w)) : Prop :=
   ∀ s, s.bidegree.2 < q → v s = false
 
-private theorem ordinary_filtered {q : Int} {v : Vector (State w)}
+theorem ordinary_filtered {q : Int} {v : Vector (State w)}
     (support : quantumFiltered q v) : quantumFiltered q ((LinearizedCube.complex w).d v) := by
   intro t below
   change sum (states w) (fun s => v s && coefficient (LinearizedCube.differential w s) t) = false
