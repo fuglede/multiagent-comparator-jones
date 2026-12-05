@@ -246,7 +246,7 @@ private theorem trim_outer (word : BraidWord (n+1)) (edge : Fin (n+1))
     (sound : ∀ (w : BraidWord n) (s : Sign),
       MarkovEquivalent ⟨n+1, w.map (fun c => ⟨embed c.index, c.sign⟩) ++ [⟨edge, s⟩]⟩ ⟨n, w⟩) :
     ∃ smaller : BraidWord n, MarkovEquivalent ⟨n+1, word⟩ ⟨n, smaller⟩ ∧
-      ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count (embed i) := by
+      smaller.length + 1 = word.length ∧ ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count (embed i) := by
   have member : edge ∈ word.map Crossing.index := List.count_pos_iff.mp (by omega)
   obtain ⟨c, hc, index⟩ := List.mem_map.mp member
   obtain ⟨front, back, rfl⟩ := List.append_of_mem hc
@@ -276,10 +276,13 @@ private theorem trim_outer (word : BraidWord (n+1)) (edge : Fin (n+1))
     simp [lift, hi]
   obtain ⟨smaller, reembed⟩ := exists_map_preimage lift rest liftable
   have crossEq : c = ⟨edge, c.sign⟩ := by cases c; simp_all
-  refine ⟨smaller, rotated.trans ?_, ?_⟩
+  refine ⟨smaller, rotated.trans ?_, ?_, ?_⟩
   · have step := sound smaller c.sign
     change MarkovEquivalent ⟨n+1, smaller.map lift ++ [⟨edge, c.sign⟩]⟩ ⟨n, smaller⟩ at step
     rwa [reembed, ← crossEq] at step
+  · have length := congrArg List.length reembed
+    simp only [rest, List.length_map, List.length_append, List.length_cons] at length ⊢
+    omega
   · intro i
     have different : c.index ≠ embed i := fun h =>
       (range (embed i)).2 ⟨i, rfl⟩ (h.symm.trans index)
@@ -295,21 +298,21 @@ private theorem trim_outer (word : BraidWord (n+1)) (edge : Fin (n+1))
           List.count_cons_of_ne different, List.count_nil, Nat.add_zero] using counts (embed i)
 
 /-- A unique crossing of the leftmost generator can be destabilized.
-The narrower word retains all the other generator multiplicities. -/
-theorem trim_left (word : BraidWord (n+1)) (unique : (word.map Crossing.index).count 0 = 1) :
+The narrower word loses one crossing and retains all other generator multiplicities. -/
+theorem trim_left_with_length (word : BraidWord (n+1)) (unique : (word.map Crossing.index).count 0 = 1) :
     ∃ smaller : BraidWord n, MarkovEquivalent ⟨n+1, word⟩ ⟨n, smaller⟩ ∧
-      ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count i.succ := by
+      smaller.length + 1 = word.length ∧ ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count i.succ := by
   refine trim_outer word 0 unique Fin.succ (fun _ _ h => Fin.succ_inj.mp h) ?_ left_stabilization
   intro i
   exact ⟨fun h => ⟨i.pred h, Fin.succ_pred i h⟩,
     fun ⟨j, h⟩ => h ▸ Fin.succ_ne_zero j⟩
 
 /-- A unique crossing of the rightmost generator can be destabilized.
-The narrower word retains all the other generator multiplicities. -/
-theorem trim_right (word : BraidWord (n+1))
+The narrower word loses one crossing and retains all other generator multiplicities. -/
+theorem trim_right_with_length (word : BraidWord (n+1))
     (unique : (word.map Crossing.index).count (Fin.last n) = 1) :
     ∃ smaller : BraidWord n, MarkovEquivalent ⟨n+1, word⟩ ⟨n, smaller⟩ ∧
-      ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count i.castSucc := by
+      smaller.length + 1 = word.length ∧ ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count i.castSucc := by
   refine trim_outer word (Fin.last n) unique Fin.castSucc
     (fun _ _ h => Fin.ext (congrArg (fun i : Fin (n+1) => i.val) h)) ?_ (fun w s => .symm (.step (.stabilize w s)))
   intro i
@@ -327,36 +330,63 @@ theorem trim_right (word : BraidWord (n+1))
 
 /-- If every generator outside an interval occurs once, the closure has a
 Markov-equivalent braid with exactly as many gaps as the interval has indices. -/
-theorem reduce_interval (word : BraidWord n) (start width : Nat) (fits : start + width ≤ n)
+theorem reduce_interval_with_length (word : BraidWord n) (start width : Nat) (fits : start + width ≤ n)
     (unique : ∀ i : Fin n, i.val < start ∨ start + width ≤ i.val →
       (word.map Crossing.index).count i = 1) :
-    ∃ smaller : BraidWord width, MarkovEquivalent ⟨n, word⟩ ⟨width, smaller⟩ := by
+    ∃ smaller : BraidWord width, MarkovEquivalent ⟨n, word⟩ ⟨width, smaller⟩ ∧
+      smaller.length + (n - width) = word.length := by
   induction n generalizing start with
   | zero =>
     have h : width = 0 := by omega
     subst width
-    exact ⟨word, .refl _⟩
+    exact ⟨word, .refl _, by simp⟩
   | succ n ih =>
     by_cases whole : width = n+1
     · subst width
-      exact ⟨word, .refl _⟩
+      exact ⟨word, .refl _, by simp⟩
     by_cases left : start = 0
     · subst start
-      obtain ⟨old, reduction, counts⟩ := trim_right word (unique (Fin.last n) (.inr (by
+      obtain ⟨old, reduction, removed, counts⟩ := trim_right_with_length word (unique (Fin.last n) (.inr (by
         change 0 + width ≤ n
         omega)))
-      obtain ⟨small, rest⟩ := ih old 0 (by omega) (fun i outer => by
+      obtain ⟨small, rest, kept⟩ := ih old 0 (by omega) (fun i outer => by
         rw [counts i]
         exact unique i.castSucc outer)
-      exact ⟨small, reduction.trans rest⟩
-    · obtain ⟨old, reduction, counts⟩ := trim_left word (unique 0 (.inl (by
+      exact ⟨small, reduction.trans rest, by omega⟩
+    · obtain ⟨old, reduction, removed, counts⟩ := trim_left_with_length word (unique 0 (.inl (by
         change 0 < start
         omega)))
-      obtain ⟨small, rest⟩ := ih old (start - 1) (by omega) (fun i outer => by
+      obtain ⟨small, rest, kept⟩ := ih old (start - 1) (by omega) (fun i outer => by
         rw [counts i]
         apply unique
         change i.val + 1 < start ∨ start + width ≤ i.val + 1
         omega)
-      exact ⟨small, reduction.trans rest⟩
+      exact ⟨small, reduction.trans rest, by omega⟩
+
+/-- A unique crossing of the leftmost generator can be destabilized.
+The narrower word retains all the other generator multiplicities. -/
+theorem trim_left (word : BraidWord (n+1)) (unique : (word.map Crossing.index).count 0 = 1) :
+    ∃ smaller : BraidWord n, MarkovEquivalent ⟨n+1, word⟩ ⟨n, smaller⟩ ∧
+      ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count i.succ := by
+  obtain ⟨smaller, reduction, _, counts⟩ := trim_left_with_length word unique
+  exact ⟨smaller, reduction, counts⟩
+
+/-- A unique crossing of the rightmost generator can be destabilized.
+The narrower word retains all the other generator multiplicities. -/
+theorem trim_right (word : BraidWord (n+1))
+    (unique : (word.map Crossing.index).count (Fin.last n) = 1) :
+    ∃ smaller : BraidWord n, MarkovEquivalent ⟨n+1, word⟩ ⟨n, smaller⟩ ∧
+      ∀ i, (smaller.map Crossing.index).count i = (word.map Crossing.index).count i.castSucc := by
+  obtain ⟨smaller, reduction, _, counts⟩ := trim_right_with_length word unique
+  exact ⟨smaller, reduction, counts⟩
+
+/-- If every generator outside an interval occurs once, the closure has a
+Markov-equivalent braid with exactly as many gaps as the interval has indices. -/
+theorem reduce_interval (word : BraidWord n) (start width : Nat) (fits : start + width ≤ n)
+    (unique : ∀ i : Fin n, i.val < start ∨ start + width ≤ i.val →
+      (word.map Crossing.index).count i = 1) :
+    ∃ smaller : BraidWord width, MarkovEquivalent ⟨n, word⟩ ⟨width, smaller⟩ := by
+  obtain ⟨smaller, reduction, _⟩ := reduce_interval_with_length word start width fits unique
+  exact ⟨smaller, reduction⟩
 
 end Jones.LeftDestabilization
