@@ -155,7 +155,7 @@ theorem mem_bands {n m : Nat} {e : Edge} : e ∈ bands n m ↔
     (∃ p ∈ closedVertices n m, downBand m p = e) ∨ (∃ p ∈ cells n m, rightBand p = e) := by
   simp only [bands, List.mem_append, List.mem_map]
 
-private theorem bands_nodup (n m : Nat) : (bands n m).Nodup := by
+theorem bands_nodup (n m : Nat) : (bands n m).Nodup := by
   unfold bands
   refine List.nodup_append.mpr ⟨?_, ?_, ?_⟩
   · refine List.pairwise_map.mpr ((closedVertices_nodup _ _).imp ?_)
@@ -302,7 +302,7 @@ private theorem rotate_step {n m : Nat} {p : Vertex} (row : p.1 ≤ m) (col : p.
     Connected (rotation n m).rotationEdges (dart p k) (dart p ((k+1)%4)) :=
   .edge (List.mem_map.mpr ⟨dart p k,dart_mem row col lt,Prod.ext rfl (turn_dart p lt)⟩)
 
-private theorem rotate_path {n m : Nat} {p : Vertex} (row : p.1 ≤ m) (col : p.2 ≤ n) {k : Nat}
+theorem rotate_path {n m : Nat} {p : Vertex} (row : p.1 ≤ m) (col : p.2 ≤ n) {k : Nat}
     (lt : k < 4) : Connected (rotation n m).rotationEdges (dart p 0) (dart p k) := by
   induction k with
   | zero => exact .refl _
