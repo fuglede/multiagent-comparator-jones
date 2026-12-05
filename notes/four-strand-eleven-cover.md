@@ -61,3 +61,22 @@ For an eight-root sample, trace evaluation alone took about 6.6 seconds
 in the kernel. Enumerating unsigned reduction recipes alone took 0.8
 seconds. Running signed replays before the trace test took about 13
 seconds, so the existing filter order was retained.
+
+A checked prototype compares signs at the three precomputed positions
+of a downward recipe before running the integer trace. Over all 927
+unsigned orders, this leaves 13,472 of the 124,524 signings that pass
+first-sign and seam checks. The eight-root kernel sample took 4.7
+seconds with computed positions. Checking the folded trace modulo 273
+first took 4.5 seconds on the same sample. The experimental proofs and
+measurements remain under `.lake`. The full reflected cover is being
+checked in a separate worktree.
+
+`Proofs/TwelveCrossingReduction.lean` uses eleven-crossing detection as
+a premise to reduce twelve crossings to five strands. Every generator
+must occur at least twice, with four additional occurrences distributed
+among the generators. The existing doubled-boundary sign restrictions still
+apply. Independently of the eleven-crossing premise, a separated
+five-strand word at this bound with every generator repeated is detected
+unless it is Markov equivalent to an overlap of two six-crossing,
+three-strand unit-Jones knot words. The remaining balanced case and the
+nonseparated five-strand core still need checked reductions.
