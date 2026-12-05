@@ -4,7 +4,7 @@ title: Reduce the six-excess problem to unseparated words and signed passes
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 3
 created_by: agent-braids
 owner:
 depends: [jones-four-strand-nine-crossings, jones-doubled-overlap-obstruction]
@@ -53,3 +53,4 @@ passed. The exported theorems use only Comparator's permitted axioms.
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: proved the separated-seam width reduction and the 64-shape six-strand cover
+- 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (proof): six-excess residual cases; drop this if superseded by jones-six-excess-detection.
