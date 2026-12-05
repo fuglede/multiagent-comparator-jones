@@ -1,12 +1,12 @@
 ---
 id: outer-strand-destabilization
 title: Certify symmetric outer-strand destabilization
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [four-braid-bounded-search]
 created: 2026-12-05
 ---
@@ -50,5 +50,8 @@ Task lint, `lake build`, `lake build Challenge`, and targeted
 affected modules with only `propext`, `Classical.choice`, and
 `Quot.sound`.
 
+The reviewed Lean proof landed at `d167258`. [LeftDestabilization.lean](../Proofs/LeftDestabilization.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

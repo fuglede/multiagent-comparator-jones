@@ -1,12 +1,12 @@
 ---
 id: jones-six-excess-signed-cover
 title: Certify the finite signed cover at crossing excess six
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-six-excess-core-orders]
 created: 2026-12-05
 ---
@@ -48,6 +48,9 @@ or revised module passed. Trace assembly and cycle replay both
 passed the exported kernel check. The main declarations use
 only Comparator's permitted axioms.
 
+The reviewed Lean proof landed at `d167258`. [SixExcessUnsignedCover.lean](../Proofs/SixExcessUnsignedCover.lean), [SixExcessSignedCover.lean](../Proofs/SixExcessSignedCover.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked the unsigned cycle certificates and the reduced signed cover
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

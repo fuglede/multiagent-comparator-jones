@@ -1,12 +1,12 @@
 ---
 id: kh-graded-chain-basis
 title: Certify the graded reduced Khovanov chain basis
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-khovanov
-owner:
+owner: agent-khovanov
 depends: [kh-euler-normalization, kh-thin-detection]
 created: 2026-12-05
 ---
@@ -41,5 +41,8 @@ verification. Task lint, the targeted Lake build, and kernel replay
 passed with Lean 4.36.0. The axiom audit found only the permitted
 standard axioms.
 
+The reviewed Lean proof landed at `2f2e200`. [KhovanovChainBasis.lean](../Proofs/KhovanovChainBasis.lean)
+
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

@@ -1,12 +1,12 @@
 ---
 id: kh-reidemeister-three-diagrams
 title: Certify the smoothing and filtered cancellations for Reidemeister III
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-filtered-inverse-cancellation]
 created: 2026-12-05
 ---
@@ -44,6 +44,9 @@ The [notes](../notes/kh-reidemeister-three-diagrams.md) give the model and
 checks. The concrete monomial charts and identification of the
 differential with the abstract matrices remain to be verified.
 
+The reviewed Lean proof landed at `2f2e200`. [ReidemeisterThreeSmoothing.lean](../Proofs/ReidemeisterThreeSmoothing.lean), [BarNatanReidemeisterThreeReduction.lean](../Proofs/BarNatanReidemeisterThreeReduction.lean)
+
 ## Log
 
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

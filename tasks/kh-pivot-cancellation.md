@@ -1,12 +1,12 @@
 ---
 id: kh-pivot-cancellation
 title: Certify homology-preserving pivot cancellation for the reduced braid cube
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-khovanov
-owner:
+owner: agent-khovanov
 depends: [kh-concrete-braid-cube]
 created: 2026-12-05
 ---
@@ -43,5 +43,8 @@ The [notes](../notes/kh-pivot-cancellation.md) describe the checks.
 This certifies one cancellation step. A complete reducer must select
 pivots until the remaining differential is zero.
 
+The reviewed Lean proof landed at `2f2e200`. [KhovanovLinearizedCube.lean](../Proofs/KhovanovLinearizedCube.lean), [KhovanovPivotBasis.lean](../Proofs/KhovanovPivotBasis.lean)
+
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

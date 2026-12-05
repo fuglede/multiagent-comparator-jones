@@ -1,12 +1,12 @@
 ---
 id: kh-saddle-face-certification
 title: Certify the saddle faces of the reduced Khovanov cube
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: []
 created: 2026-12-05
 ---
@@ -47,5 +47,8 @@ bounded checks. The remaining braid-cube work is to instantiate the generic
 cube with the diagnostic edge enumeration, certify its grading, and compare
 its Euler grading with the normalized Jones coefficients.
 
+The reviewed Lean proof landed at `52afff7`. [BraidFaceDifferential.lean](../Proofs/BraidFaceDifferential.lean), [CubeDifferential.lean](../Proofs/CubeDifferential.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 52afff7

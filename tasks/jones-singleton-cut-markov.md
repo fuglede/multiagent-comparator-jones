@@ -1,12 +1,12 @@
 ---
 id: jones-singleton-cut-markov
 title: Reduce singleton cuts with small interval factors by Markov moves
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-first-order-at-one]
 created: 2026-12-05
 ---
@@ -47,5 +47,8 @@ with its existing placeholder. All nine new or revised modules passed
 both `leanchecker` replay and `lake check --from-export`. The main
 theorems use only the permitted axioms.
 
+The reviewed Lean proof landed at `d167258`. [SingletonCutMarkov.lean](../Proofs/SingletonCutMarkov.lean), [SingletonCutSmallFactor.lean](../Proofs/SingletonCutSmallFactor.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

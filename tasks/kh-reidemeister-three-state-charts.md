@@ -1,12 +1,12 @@
 ---
 id: kh-reidemeister-three-state-charts
 title: Identify the Reidemeister III state charts and circle pivots
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-reidemeister-three-diagrams]
 created: 2026-12-05
 ---
@@ -42,5 +42,8 @@ cochain model comparison remain to be assembled.
 The [notes](../notes/kh-reidemeister-three-state-charts.md) give the
 main declarations and checks.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanReidemeisterThreeStates.lean](../Proofs/BarNatanReidemeisterThreeStates.lean), [BarNatanReidemeisterThreeCircleEdges.lean](../Proofs/BarNatanReidemeisterThreeCircleEdges.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

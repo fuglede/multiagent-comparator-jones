@@ -1,12 +1,12 @@
 ---
 id: kh-filtered-cycling
 title: Prove quantum-filtration invariance under braid cycling
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-filtered-basepoint]
 created: 2026-12-05
 ---
@@ -45,5 +45,8 @@ use only Comparator-permitted axioms. The
 [notes](../notes/kh-filtered-cycling.md) describe the comparisons and
 checks. The Artin moves remain for full Markov invariance.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanFilteredCycling.lean](../Proofs/BarNatanFilteredCycling.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

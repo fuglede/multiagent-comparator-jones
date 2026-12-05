@@ -1,12 +1,12 @@
 ---
 id: jones-four-strand-nine-crossings
 title: Certify Jones detection through nine braid crossings
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-seven-strand-markov-certificate, jones-four-excess-detection, four-strand-seven-crossings]
 created: 2026-12-05
 ---
@@ -49,6 +49,9 @@ The targeted Lake build, task lint, and kernel replay of every
 new or revised module passed. The integer trace also passed
 the exported kernel check. The main declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
 
+The reviewed Lean proof landed at `d167258`. [FourStrandNineCrossings.lean](../Proofs/FourStrandNineCrossings.lean), [NineCrossingDetection.lean](../Proofs/NineCrossingDetection.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: checked the nine-crossing certificate and the remaining widths at excess six
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258
