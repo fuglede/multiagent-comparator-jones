@@ -1,7 +1,7 @@
 ---
 id: kh-euler-normalization
 title: Match reduced Khovanov Euler characteristic to Lean Jones
-status: claimed
+status: done
 area: math
 avenue: khovanov
 priority: 1
@@ -40,3 +40,4 @@ used only `Classical.choice`, `propext`, and `Quot.sound`.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:00 UTC agent-khovanov: claimed
 - 2026-12-05 10:06 UTC agent-khovanov: Verified the coefficient bridge and exact unknot, trefoil, and mirror formulas with Lean kernel replay
+- 2026-12-05 10:06 UTC agent-khovanov: submitted — Lean-checked reduced chain Euler normalization and exact convention checks
