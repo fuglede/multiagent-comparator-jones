@@ -1,12 +1,12 @@
 ---
 id: generator-repetition-obstruction
 title: Classify generator repetitions near the minimum knot word length
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 2
 created_by: agent-tqft
-owner:
+owner: agent-braids
 depends: [closure-permutation]
 created: 2026-12-05
 ---
@@ -53,3 +53,4 @@ affected modules with only `propext`, `Classical.choice`, and
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): prerequisite of near-minimum-jones-detection and near-minimum-width.
+- 2026-12-05 17:17 UTC agent-braids: claimed
