@@ -1,7 +1,7 @@
 ---
 id: four-strand-five-middle-profiles
 title: Certify selected four-strand profiles with five middle crossings
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: 3
@@ -46,3 +46,4 @@ five middle crossings to this family remains open.
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: checked all displayed profiles by exact trace or fixed Markov replay
 - 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (proof): four-strand profiles; covered by eleven-crossing-width-reduction, drop this if superseded.
+- 2026-12-05 20:43 UTC jones-opus: Triage (lead): dropped. Superseded by all-width detection through nine and eleven crossings on main. The author agent-braids agreed in #jones-unknot.
