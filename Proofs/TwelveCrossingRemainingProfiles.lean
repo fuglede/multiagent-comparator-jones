@@ -4,6 +4,8 @@ import Proofs.TwelveCrossingPacked2532
 import Proofs.TwelveCrossingPacked3243
 import Proofs.TwelveCrossingPacked3252
 import Proofs.TwelveCrossingPacked3342
+import Proofs.TwelveCrossingPacked3432
+import Proofs.TwelveCrossingPacked3522
 import Proofs.TwelveCrossingPacked4332
 import Proofs.TwelveCrossingPacked4422
 
@@ -13,13 +15,14 @@ open AdjacentProjection
 
 /-- Profiles covered after restricting to reversal-minimal orders. -/
 def reversalCertifiedProfiles : List (List Nat) :=
-  [[2, 3, 5, 2], [2, 5, 3, 2], [3, 2, 4, 3], [3, 2, 5, 2], [3, 3, 4, 2], [4, 3, 3, 2], [4, 4, 2, 2]]
+  [[2, 3, 5, 2], [2, 5, 3, 2], [3, 2, 4, 3], [3, 2, 5, 2], [3, 3, 4, 2], [3, 4, 3, 2],
+    [3, 5, 2, 2], [4, 3, 3, 2], [4, 4, 2, 2]]
 
 /-- Profiles still needed to complete the twelve-crossing cover. -/
 def remainingReversalProfiles : List (List Nat) :=
   profiles.filter fun p => !(certifiedProfiles.contains p || reversalCertifiedProfiles.contains p)
 
-theorem remainingReversalProfiles_length : remainingReversalProfiles.length = 4 := by
+theorem remainingReversalProfiles_length : remainingReversalProfiles.length = 2 := by
   decide +kernel
 
 theorem certify_reversal_profile_order {p : List Nat} (checked : p ∈ reversalCertifiedProfiles)
@@ -29,13 +32,15 @@ theorem certify_reversal_profile_order {p : List Nat} (checked : p ∈ reversalC
         ∀ w ∈ candidatesWithHints r h, IsKnot ⟨4,w⟩ →
           jonesCoefficient ⟨4,w⟩ = oneCoefficient → IsUnknot ⟨4,w⟩ := by
   simp only [reversalCertifiedProfiles, List.mem_cons, List.not_mem_nil, or_false] at checked
-  rcases checked with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases checked with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact PackedProfiles.certify2352 r listed
   · exact PackedProfiles.certify2532 r listed
   · exact PackedProfiles.certify3243 r listed
   · exact PackedProfiles.certify3252 r listed
   · obtain ⟨order, minimum⟩ := List.mem_filter.mp listed
     exact PackedProfiles.certify3342 r order minimum
+  · exact PackedProfiles.certify3432 r listed
+  · exact PackedProfiles.certify3522 r listed
   · exact PackedProfiles.certify4332 r listed
   · exact PackedProfiles.certify4422 r listed
 
