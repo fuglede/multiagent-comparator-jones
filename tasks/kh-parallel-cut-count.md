@@ -4,7 +4,7 @@ title: Reduce the parallel circle count to the cut permutation
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-adequate-second-sum, jones-cycle-and-stabilization]
@@ -51,3 +51,4 @@ passed on Lean 4.36.0. The main theorems use only `propext`,
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): circle-count formula for parallel selections; conditional detection at adequate corners.
