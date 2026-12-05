@@ -100,14 +100,16 @@ private theorem basis_in_degree [DecidableEq α] (grade : α → Int) (s : α) :
   have ne : s ≠ t := fun eq => no (congrArg grade eq.symm)
   simp [basis, ne]
 
-private theorem degree_nonzero [DecidableEq α] {d : Complex α} {grade : α → Int}
+/-- A nonzero homogeneous differential entry joins consecutive homological degrees. -/
+theorem degree_nonzero [DecidableEq α] {d : Complex α} {grade : α → Int}
     (shift : RaisesDegree grade d) {s t : α} (nonzero : d.d (basis s) t = true) :
     grade t = grade s + 1 := by
   apply Classical.byContradiction
   intro no
   exact Bool.false_ne_true ((shift (basis_in_degree grade s) t no).symm.trans nonzero)
 
-private theorem gap_nonzero [DecidableEq α] {d : Complex α} {grade : α → Int} {step : Int}
+/-- A nonzero entry respects the lower bound on filtration increase. -/
+theorem gap_nonzero [DecidableEq α] {d : Complex α} {grade : α → Int} {step : Int}
     (shift : RaisesFiltration grade step d) {s t : α} (nonzero : d.d (basis s) t = true) :
     step ≤ grade t - grade s := by
   apply Int.le_of_not_gt
@@ -144,7 +146,8 @@ private theorem minimum_pivot [DecidableEq α] {d : Complex α} {grade : α → 
   change (grade t).2 - (grade s).2 ≤ (grade b).2 - (grade a).2
   omega
 
-private theorem differential_raises_from_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
+/-- Columnwise bounds on a finite basis give the same bound on the differential. -/
+theorem differential_raises_from_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
     (complete : ∀ a, a ∈ nodes) {d : Complex α} {grade : α → Int} {step : Int}
     (columns : ∀ s t, d.d (basis s) t = true → step ≤ grade t - grade s) :
     RaisesFiltration grade step d := by
