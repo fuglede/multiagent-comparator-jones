@@ -4,7 +4,7 @@ title: Reduce the first nonminimal knot length class to three strands
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [generator-repetition-obstruction, outer-strand-destabilization]
@@ -50,3 +50,4 @@ width theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): width reduction for the first nonminimal length class; reusable beyond near-minimum-jones-detection.
