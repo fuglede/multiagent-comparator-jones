@@ -1,4 +1,7 @@
 import Proofs.KhovanovEuler
+import Proofs.JonesCoefficientSupport
+import Proofs.ClosurePermutation
+import Proofs.SmoothingOrientation
 
 /-!
 # Extreme Euler coefficients under two-sided adequacy
@@ -158,6 +161,101 @@ def freeCircles (b : Braid) (bits : List Bool) : Nat :=
   componentCount (resolve b.word bits) - 1
 
 def HasSaddleBound (b : Braid) : Prop := SaddleBound b.word.length (freeCircles b)
+
+private def orientedRows :
+    BraidWord n → List Bool → List (SmoothingOrientation.SmoothRow n)
+  | c :: word, bit :: bits =>
+    (c.index, match c.sign with
+      | .positive => bit
+      | .negative => !bit) :: orientedRows word bits
+  | _, _ => []
+
+private theorem orientedRows_toRouting (word : BraidWord n) (bits : List Bool) :
+    (orientedRows word bits).map SmoothingOrientation.toRouting = resolve word bits := by
+  induction word generalizing bits with
+  | nil => rfl
+  | cons c word ih =>
+    cases bits with
+    | nil => rfl
+    | cons bit bits =>
+      have tail := ih bits
+      cases c with
+      | mk index sign =>
+        cases sign <;> cases bit <;>
+          simp [orientedRows, SmoothingOrientation.toRouting,
+            resolve, tail]
+
+private theorem orientedRows_flip {base : Bool} {xs ys : List Bool} (flip : FlipFrom base xs ys)
+    (word : BraidWord n) (length : xs.length = word.length) :
+    ∃ (r : Nat) (i : Fin n) (p : Bool), (orientedRows word xs)[r]? = some (i, p) ∧
+      orientedRows word ys = (orientedRows word xs).set r (i, !p) := by
+  induction flip generalizing word with
+  | here tail =>
+    cases word with
+    | nil => simp at length
+    | cons c word =>
+      cases c with
+      | mk i sign =>
+        cases sign <;> cases base
+        · exact ⟨0, i, false, rfl, rfl⟩
+        · exact ⟨0, i, true, rfl, rfl⟩
+        · exact ⟨0, i, true, rfl, rfl⟩
+        · exact ⟨0, i, false, rfl, rfl⟩
+  | there head edge ih =>
+    cases word with
+    | nil => simp at length
+    | cons c word =>
+      have len : _ := Nat.succ.inj length
+      obtain ⟨r,i,p,hr,he⟩ := ih word len
+      refine ⟨r + 1, i, p, ?_, ?_⟩
+      · simpa only [orientedRows, List.getElem?_cons_succ] using hr
+      · simp only [orientedRows, List.set_cons_succ, he]
+
+/-- Every cube edge on a braid resolution changes the number of circles by
+exactly one. Both signs use the same local vertical-to-cap-and-cup exchange. -/
+private theorem resolution_circles_change_by_one (b : Braid) (base : Bool) (xs ys : List Bool)
+    (length : xs.length = b.word.length) (edge : FlipFrom base xs ys) :
+    componentCount (resolve b.word xs) + 1 = componentCount (resolve b.word ys) ∨
+      componentCount (resolve b.word ys) + 1 = componentCount (resolve b.word xs) := by
+  obtain ⟨r,i,p,hr,he⟩ := orientedRows_flip edge b.word length
+  rw [← orientedRows_toRouting, ← orientedRows_toRouting, he]
+  cases p
+  · exact SmoothingOrientation.componentCount_switch _ hr
+  · let rs := orientedRows b.word xs
+    change rs[r]? = some (i, true) at hr
+    obtain ⟨hlt, hs⟩ := List.getElem?_eq_some_iff.mp hr
+    have hr' : (rs.set r (i,false))[r]? = some (i,false) := List.getElem?_set_self hlt
+    have h := SmoothingOrientation.componentCount_switch _ hr'
+    change componentCount ((rs.set r (i,false)).map SmoothingOrientation.toRouting) + 1 =
+        componentCount (((rs.set r (i,false)).set r (i,true)).map SmoothingOrientation.toRouting) ∨
+      componentCount (((rs.set r (i,false)).set r (i,true)).map SmoothingOrientation.toRouting) + 1 =
+        componentCount ((rs.set r (i,false)).map SmoothingOrientation.toRouting) at h
+    have restore : (rs.set r (i,false)).set r (i,true) = rs := by
+      rw [List.set_set, ← hs, List.set_getElem_self hlt]
+    rw [restore] at h
+    exact h.symm
+
+/-- Along an edge of the reduced cube, the number of unmarked circles
+changes by exactly one. -/
+theorem freeCircles_switch_exact (b : Braid) (base : Bool) {xs ys : List Bool}
+    (length : xs.length = b.word.length) (edge : FlipFrom base xs ys) :
+    freeCircles b ys + 1 = freeCircles b xs ∨ freeCircles b xs + 1 = freeCircles b ys := by
+  have countPos (bits : List Bool) : 0 < componentCount (resolve b.word bits) := by
+    obtain ⟨block, member, _, _⟩ :=
+      ResolutionComponents.marked_vertex_unique_block (resolve b.word bits)
+    rw [← ResolutionComponents.closedComponents_length]
+    exact List.length_pos_of_mem member
+  have px := countPos xs
+  have py := countPos ys
+  have h := resolution_circles_change_by_one b base xs ys length edge
+  unfold freeCircles
+  omega
+
+/-- All braids satisfy the saddle bound in the adequacy theorem. -/
+theorem hasSaddleBound (b : Braid) : HasSaddleBound b := by
+  intro base xs ys length edge
+  have h := freeCircles_switch_exact b base length edge
+  omega
 
 def IsAdequateAt (b : Braid) (base : Bool) : Prop :=
   AdequateAt b.word.length (freeCircles b) base
@@ -395,6 +493,13 @@ theorem isUnknot_of_jones_unit (b : Braid) (knot : IsKnot b) (saddle : HasSaddle
   subst gaps
   exact MarkovEquivalent.refl unknot
 
+/-- The adequacy criterion requires only the knot and the two adequate
+corner hypotheses. The saddle bound follows from the smoothing graph. -/
+theorem isUnknot_of_jones_unit_of_adequate (b : Braid) (knot : IsKnot b)
+    (zero : IsAdequateAt b false) (one : IsAdequateAt b true)
+    (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b :=
+  isUnknot_of_jones_unit b knot (hasSaddleBound b) zero one unit
+
 private def positiveStabilization : Braid := ⟨1, [⟨0, .positive⟩]⟩
 
 private theorem flip_singleton {base : Bool} {xs ys : List Bool}
@@ -437,5 +542,169 @@ example : jonesCoefficient positiveStabilization = oneCoefficient := by
   simp [labelCoefficient]
   rw [show j - 1 - 1 = j - 2 by omega]
   omega
+
+private theorem flip_height {xs ys : List Bool} (edge : FlipFrom false xs ys) :
+    height ys = height xs + 1 := by
+  induction edge with
+  | here tail => simp [height, distance, Nat.add_comm]
+  | there first edge ih =>
+    cases first <;> simp [height, distance] at ih ⊢ <;> omega
+
+private theorem equality_from_false (bits : List Bool) (f : List Bool → Int)
+    (inv : ∀ a b, a.length = bits.length → FlipFrom false a b → f a = f b) :
+    f bits = f (List.replicate bits.length false) := by
+  induction bits generalizing f with
+  | nil => rfl
+  | cons x xs ih =>
+    have h := ih (fun bits => f (false :: bits)) (by
+      intro a b hl step
+      exact inv _ _ (by simpa using hl) (.there false step))
+    cases x
+    · exact h
+    · exact (inv (false :: xs) (true :: xs) rfl (.here xs)).symm.trans h
+
+/-- All reduced chain generators in a diagram have one quantum parity.
+It is enough to read the parity from the constant zero resolution. -/
+def quantumParity (b : Braid) : Int :=
+  (quantumShift b.word 0 + freeCircles b (List.replicate b.word.length false)) % 2
+
+theorem every_vertex_quantumParity (b : Braid) (bits : List Bool)
+    (length : bits.length = b.word.length) :
+    (quantumShift b.word (height bits) + freeCircles b bits) % 2 = quantumParity b := by
+  let f (z : List Bool) : Int := (quantumShift b.word (height z) + freeCircles b z) % 2
+  have eq := equality_from_false bits f (by
+    intro xs ys len edge
+    have hh := flip_height edge
+    have hc := freeCircles_switch_exact b false (len.trans length) edge
+    unfold f
+    rw [shift_eq b.word (height xs), shift_eq b.word (height ys), hh]
+    omega)
+  unfold f at eq
+  rw [length, height_corner_false] at eq
+  exact eq
+
+private theorem labelCoefficient_zero_of_parity (m : Nat) (d : Int)
+    (mismatch : d % 2 ≠ (m : Int) % 2) : labelCoefficient m d = 0 := by
+  induction m generalizing d with
+  | zero =>
+    have hz : d ≠ 0 := by omega
+    simp [labelCoefficient, oneCoefficient, hz]
+  | succ m ih =>
+    rw [labelCoefficient, ih (d - 1) (by omega), ih (d + 1) (by omega)]
+    rfl
+
+private theorem sum_zero_of_terms {α : Type} (xs : List α) (f : α → Int)
+    (zero : ∀ x ∈ xs, f x = 0) : (xs.map f).sum = 0 := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [List.map_cons, List.sum_cons, zero x List.mem_cons_self,
+      ih (fun y hy => zero y (List.mem_cons_of_mem _ hy))]
+    rfl
+
+theorem chainEulerCoefficient_zero_outside_parity (b : Braid) (j : Int)
+    (mismatch : j % 2 ≠ quantumParity b) : reducedChainEulerCoefficient b j = 0 := by
+  rw [expand_euler]
+  apply sum_zero_of_terms
+  intro bits mem
+  have hp := every_vertex_quantumParity b bits (choices_length mem)
+  rw [labelCoefficient_zero_of_parity, Int.mul_zero]
+  omega
+
+/-- The Laurent support uses a single residue class modulo four. -/
+theorem jonesCoefficient_zero_outside_residue (b : Braid) (e : Int)
+    (mismatch : e % 4 ≠ 2 * quantumParity b) : jonesCoefficient b e = 0 := by
+  by_cases even : e % 2 = 0
+  · let j := -(e / 2)
+    have hE : e = -2 * j := by omega
+    have hpar : 0 ≤ quantumParity b ∧ quantumParity b < 2 := by
+      unfold quantumParity
+      omega
+    rw [hE, jonesCoefficient_at_quantumDegree, chainEulerCoefficient_zero_outside_parity, Int.mul_zero]
+    omega
+  · exact jonesCoefficient_eq_zero_of_odd b e even
+
+private def seifertChoices (word : BraidWord n) : List Bool :=
+  word.map fun c => c.sign == .negative
+
+private theorem seifert_is_vertical (word : BraidWord n) :
+    resolve word (seifertChoices word) = word.map fun c => (c.index, .vertical) := by
+  induction word with
+  | nil => rfl
+  | cons c word ih =>
+    rw [seifertChoices, List.map_cons, resolve]
+    change (c.index, _) :: resolve word (seifertChoices word) = _
+    rw [ih]
+    cases c.sign <;> rfl
+
+private theorem seifert_height (word : BraidWord n) :
+    height (seifertChoices word) = negativeCrossings word := by
+  induction word with
+  | nil => rfl
+  | cons c word ih =>
+    change height ((c.sign == .negative) :: seifertChoices word) = negativeCrossings (c :: word)
+    simp only [height, distance, List.countP_cons] at ih ⊢
+    rw [ih]
+    cases hc : c.sign <;> simp [negativeCrossings, hc]
+
+/-- At the oriented resolution the homological shift cancels the height and
+the free circles are exactly the braid gaps. -/
+theorem quantumParity_writhe_gaps (b : Braid) : quantumParity b = (writhe b.word + b.gaps) % 2 := by
+  have circ : freeCircles b (seifertChoices b.word) = b.gaps := by
+    unfold freeCircles
+    rw [seifert_is_vertical, ResolutionComponents.componentCount_all_vertical]
+    · omega
+    · intro row hm
+      obtain ⟨_,_,rfl⟩ := List.mem_map.mp hm
+      rfl
+  have hp := every_vertex_quantumParity b (seifertChoices b.word) (by simp [seifertChoices])
+  rw [circ, seifert_height] at hp
+  simpa [quantumShift, homologicalDegree] using hp.symm
+
+private theorem writhe_congr_length (word : BraidWord n) :
+    writhe word % 2 = (word.length : Int) % 2 := by
+  induction word with
+  | nil => rfl
+  | cons c word ih =>
+    change (c.sign.exponent + writhe word) % 2 = ((word.length + 1 : Nat) : Int) % 2
+    cases c.sign <;> simp only [Sign.exponent] <;> omega
+
+theorem quantumParity_knot (b : Braid) (knot : IsKnot b) : quantumParity b = 0 := by
+  have h := ClosurePermutation.word_length_parity_of_isKnot b knot
+  have hw := writhe_congr_length b.word
+  rw [quantumParity_writhe_gaps]
+  omega
+
+/-- In the challenge variable `A`, the Jones polynomial of a knot is
+supported on powers of `A⁴`. -/
+theorem jonesCoefficient_eq_zero_of_not_multiple_of_four (b : Braid) (knot : IsKnot b) (e : Int)
+    (divisibility : e % 4 ≠ 0) : jonesCoefficient b e = 0 := by
+  apply jonesCoefficient_zero_outside_residue b e
+  simpa [quantumParity_knot b knot] using divisibility
+
+open CoefficientSupport in
+/-- For a knot, the unit-polynomial condition only checks the multiples of
+four in the certified exponent interval. -/
+theorem knot_jones_unit_iff_on_interval (b : Braid) (knot : IsKnot b) :
+    jonesCoefficient b = oneCoefficient ↔
+      ∀ k : Int, (exponentInterval b).1 ≤ 4 * k → 4 * k ≤ (exponentInterval b).2 →
+        jonesCoefficient b (4 * k) = oneCoefficient (4 * k) := by
+  constructor
+  · intro unit k _ _
+    rw [unit]
+  · intro check
+    funext e
+    have ⟨hlo, hhi⟩ := exponentInterval_has_zero b
+    by_cases inside : (exponentInterval b).1 ≤ e ∧ e ≤ (exponentInterval b).2
+    · by_cases multiple : e % 4 = 0
+      · have exponent : 4 * (e / 4) = e := by omega
+        simpa only [exponent] using check (e / 4) (by omega) (by omega)
+      · have nz : e ≠ 0 := by omega
+        rw [jonesCoefficient_eq_zero_of_not_multiple_of_four b knot e multiple]
+        simp [oneCoefficient, nz]
+    · have outside : e < (exponentInterval b).1 ∨ (exponentInterval b).2 < e := by omega
+      have nz : e ≠ 0 := by omega
+      rw [jonesCoefficient_outside b e outside]
+      simp [oneCoefficient, nz]
 
 end Jones.Khovanov.Adequacy
