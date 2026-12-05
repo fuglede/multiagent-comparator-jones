@@ -260,6 +260,56 @@ theorem unitAtTwo_of_unit (model : Model n (Fin size))
   rw [value]
   decide +kernel
 
+/-- The right boundary vector for the scaled trace at bracket parameter
+two, with each entry reduced modulo `p`. -/
+def traceAtTwoModBase (p : Int) (model : Model n (Fin size)) : Array Int :=
+  Array.ofFn fun m => scaledClose n (model.closes m) % p
+
+/-- Prepend a crossing to a scaled trace vector modulo `p`. -/
+def traceAtTwoModStep (p : Int) (model : Model n (Fin size))
+    (c : Crossing n) (tail : Array Int) : Array Int :=
+  Array.ofFn fun m =>
+    let (loops, target) := model.appendSmoothing m (c.index, true)
+    (16 * tail[m.val]! + scaledCup c.sign loops * tail[target.val]!) % p
+
+/-- The scaled trace vector can be evaluated using residue arithmetic. -/
+def traceAtTwoMod (p : Int) (model : Model n (Fin size)) (w : BraidWord n) : Array Int :=
+  w.foldr (traceAtTwoModStep p model) (traceAtTwoModBase p model)
+
+private theorem add_mul_mod (a x b y p : Int) :
+    (a * (x % p) + b * (y % p)) % p = (a*x+b*y) % p := by
+  calc
+    _ = (a*(x % p)%p + b*(y % p)%p)%p := Int.add_emod _ _ _
+    _ = (a*x%p + b*y%p)%p := by
+      congr 2
+      · rw [Int.mul_emod a, Int.mul_emod a x, Int.emod_emod]
+      · rw [Int.mul_emod b, Int.mul_emod b y, Int.emod_emod]
+    _ = _ := (Int.add_emod _ _ _).symm
+
+private theorem traceAtTwoMod_correct (p : Int) (model : Model n (Fin size))
+    (w : BraidWord n) (i : Fin size) :
+    (traceAtTwoMod p model w)[i.val]! = (traceVector model w)[i.val]! % p := by
+  induction w generalizing i with
+  | nil => simp only [traceAtTwoMod, traceVector, List.foldr_nil, traceAtTwoModBase, lookup_ofFn]
+  | cons c w ih =>
+    change (traceAtTwoModStep p model c (traceAtTwoMod p model w))[i.val]! =
+      (vectorStep model c (traceVector model w))[i.val]! % p
+    simp only [traceAtTwoModStep, vectorStep, lookup_ofFn, ih]
+    exact add_mul_mod _ _ _ _ _
+
+/-- The unit target for the scaled trace at bracket parameter two. -/
+def unitTraceAtTwoMod (p : Int) (w : BraidWord n) : Int :=
+  (-17 * (4 : Int)^n * denominator w) % p
+
+/-- The scaled trace and the unit target have the same residue whenever
+the exact unit test passes. -/
+theorem traceAtTwoMod_eq_of_unitAtTwo (p : Int) (model : Model n (Fin size))
+    (w : BraidWord n) (pass : unitAtTwo model w = true) :
+    (traceAtTwoMod p model w)[model.identity.val]! = unitTraceAtTwoMod p w := by
+  have equal := beq_iff_eq.mp pass
+  rw [traceAtTwoMod_correct, unitTraceAtTwoMod]
+  exact congrArg (· % p) equal
+
 private def signings : List (Fin n) → List (BraidWord n)
   | [] => [[]]
   | i :: is => (signings is).flatMap fun w => [⟨i,.positive⟩ :: w, ⟨i,.negative⟩ :: w]
