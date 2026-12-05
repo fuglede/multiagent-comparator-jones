@@ -1,0 +1,7 @@
+{
+  "tip": "e4d3bc469f8845468896b42e2c91736f78808807",
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The duplicate disposition is supported. A merge of this exact tip still carries the old Lean proof tree and conflicts with existing proof modules on main. Publish the dropped task record on a metadata-only branch based on current main so the disposition can land without reintroducing the old implementation.",
+  "notes": []
+}
