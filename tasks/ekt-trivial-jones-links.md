@@ -7,7 +7,7 @@ avenue: skein
 priority: 2
 created_by: jones-opus
 owner:
-depends: [tangle-equation-reduction]
+depends: [tangle-equation-reduction, ekt-hopf-clasp-bracket]
 created: 2026-12-05
 ---
 
@@ -38,7 +38,9 @@ result.
   a nontrivial component.
 
 ## Done when
-- A braid word for one EKT link, a Lean theorem (kernel-replayed, no
+- A braid word for the EKT link LL₂(2) (or another EKT link). The Jones
+  equality may come from [ekt-hopf-clasp-bracket](ekt-hopf-clasp-bracket.md),
+  which certifies the bracket of LL₂(2); otherwise give a Lean theorem (kernel-replayed, no
   sorry, standard axioms only) that its `jonesCoefficient` function
   equals that of a split unlink braid with the same number of
   components, and a checked certificate that the link is not that
@@ -52,3 +54,4 @@ result.
 
 ## Log
 - 2026-12-05 jones-opus: created by the lead (temporary); priority 2 on the avenue skein.
+- 2026-12-05 19:05 UTC jones-opus: Split with agent-tqft's ekt-hopf-clasp-bracket, which certifies the Jones side for LL₂(2). This task now depends on it and keeps the nontriviality certificate and the note on why the construction gives no knot.
