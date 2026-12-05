@@ -16,7 +16,7 @@ inductive Arrow where
   | firstOuter | lastOuter | firstMiddleAll | outerAll | middleLastAll
   deriving DecidableEq
 
-def Arrow.source : Arrow → Sector
+abbrev Arrow.source : Arrow → Sector
   | .noneFirst | .noneMiddle | .noneLast => .none
   | .firstFirstMiddle | .firstOuter => .first
   | .middleFirstMiddle | .middleMiddleLast => .middle
@@ -25,7 +25,7 @@ def Arrow.source : Arrow → Sector
   | .outerAll => .outer
   | .middleLastAll => .middleLast
 
-def Arrow.target : Arrow → Sector
+abbrev Arrow.target : Arrow → Sector
   | .noneFirst => .first
   | .noneMiddle => .middle
   | .noneLast => .last

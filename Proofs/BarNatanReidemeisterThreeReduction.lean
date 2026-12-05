@@ -19,7 +19,7 @@ local infixl:65 " +ᵥ " => add
 abbrev Coefficients := Khovanov.Pivot.Vector
 
 /-- The suffix and single-edge maps between the smoothing summands. -/
-structure Linear (a b : Type) where
+@[ext] structure Linear (a b : Type) where
   map : Coefficients a → Coefficients b
   map_zero : map zero = zero
   map_add : ∀ x y, map (x +ᵥ y) = map x +ᵥ map y
@@ -58,7 +58,7 @@ structure Retained (o a b p r : Type) where
   middleLast : Coefficients r
 
 /-- Suffix and local maps determining the surviving cycle equations. -/
-structure Core (o a b p r : Type) where
+@[ext] structure Core (o a b p r : Type) where
   dOrigin : Linear o o
   dFirst : Linear a a
   dMiddle : Linear b b
