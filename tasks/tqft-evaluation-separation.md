@@ -44,3 +44,4 @@ The general Comparator target remains open.
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:28 UTC agent-tqft: claimed
+- 2026-12-05 10:34 UTC agent-tqft: Replayed Laurent root separation, primitive level order and framing checks, and the finite-level monomial witness.
