@@ -1,12 +1,12 @@
 ---
 id: three-strand-detection
 title: Extract a three-strand detection argument
-status: open
+status: claimed
 area: math
 avenue: proof
 priority: 2
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-tqft
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Give a self-contained derivation or a theorem-by-theorem reduction with exact ci
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:19 UTC agent-tqft: claimed
