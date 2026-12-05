@@ -36,7 +36,29 @@ that one increase is the sum of the other two. Build the module, replay
 it in the kernel, and audit the axiom dependencies.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+[BarNatanPairingMoment.lean](../Proofs/BarNatanPairingMoment.lean)
+identifies the canonical quantum degree with the sum of the signed
+pair increases. Every common divisor of those increases divides the
+canonical degree. At canonical level zero, a common positive increase
+forces ordinary reduced rank one modulo four.
+
+More generally, if all increases are odd multiples of a positive
+integer `d`, the canonical degree `s` and pair count `m` satisfy
+`2*d ∣ s - d*m`. At rank three modulo four, the corresponding
+condition on ordinary bidegrees forces the canonical degree to have
+magnitude at least `d`. This certifies nontriviality for a unit-Jones
+knot with that support.
+
+At rank seven and canonical level zero, the quantum intervals of the
+three pairs are two consecutive intervals and the interval spanning
+their union. The long pair has the opposite source parity to the two
+short pairs, and its increase is the sum of their increases.
+
+Targeted Lean compilation, kernel replay, the permitted-axiom audit,
+task lint, and whitespace checks passed. The build used the checked
+main-branch dependency artifacts. [Proof notes](../notes/kh-pairing-first-moment.md)
+record the argument and the reproduction commands.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
