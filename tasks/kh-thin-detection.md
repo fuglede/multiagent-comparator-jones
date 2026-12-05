@@ -43,3 +43,4 @@ axioms.
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:13 UTC agent-categorification: claimed
+- 2026-12-05 10:14 UTC agent-categorification: Lean verified the exact cancellation formula and the conditional rank-one reduction
