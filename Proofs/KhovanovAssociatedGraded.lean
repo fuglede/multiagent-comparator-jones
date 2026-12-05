@@ -54,18 +54,18 @@ structure FilteredLift (c : FiniteComplex) where
   agrees : ∀ {q v}, Above (quantum c) q v → ∀ t, quantum c t = q →
     complex.d v t = c.differential.d v t
 
-variable {c d e : FiniteComplex}
+variable {c d e : FiniteComplex} {shift shift' : Int}
 
-/-- Additive filtered maps that preserve the homological degree. -/
-structure FilteredMap (c d : FiniteComplex) where
+/-- Additive filtered maps of a specified homological degree. -/
+structure FilteredMap (c d : FiniteComplex) (shift : Int := 0) where
   map : Vector c.Index → Vector d.Index
   zeroMap : map zero = zero
   addMap : ∀ u v, map (add u v) = add (map u) (map v)
   filtered : ∀ {q v}, Above (quantum c) q v → Above (quantum d) q (map v)
   homological : ∀ {h v}, supportedIn (fun s => (c.degree s).1) h v →
-    supportedIn (fun t => (d.degree t).1) h (map v)
+    supportedIn (fun t => (d.degree t).1) (h + shift) (map v)
 
-private theorem slice_map (f : FilteredMap c d) {q : Int} {v : Vector c.Index}
+private theorem slice_map (f : FilteredMap c d shift) {q : Int} {v : Vector c.Index}
     (above : Above (quantum c) q v) : slice d q (f.map (slice c q v)) = slice d q (f.map v) := by
   have higher : Above (quantum c) (q + 1) (add (slice c q v) v) := by
     intro a below
@@ -81,22 +81,22 @@ private theorem slice_map (f : FilteredMap c d) {q : Int} {v : Vector c.Index}
     simpa [add] using mapped t (by omega)
   · simp [slice, same]
 
-private def graded (f : FilteredMap c d) (v : Vector c.Index) : Vector d.Index :=
+private def graded (f : FilteredMap c d shift) (v : Vector c.Index) : Vector d.Index :=
   fun t => f.map (slice c (quantum d t) v) t
 
-private theorem slice_graded (f : FilteredMap c d) (q : Int) (v : Vector c.Index) :
+private theorem slice_graded (f : FilteredMap c d shift) (q : Int) (v : Vector c.Index) :
     slice d q (graded f v) = slice d q (f.map (slice c q v)) := by
   funext t
   by_cases same : quantum d t = q <;> simp [slice, graded, same]
 
-private theorem graded_zero (f : FilteredMap c d) : graded f zero = zero := by
+private theorem graded_zero (f : FilteredMap c d shift) : graded f zero = zero := by
   funext t
   have zero_slice : slice c (quantum d t) zero = zero := by
     funext a
     simp [slice, zero]
   exact congrFun (congrArg f.map zero_slice |>.trans f.zeroMap) t
 
-private theorem graded_add (f : FilteredMap c d) (u v : Vector c.Index) :
+private theorem graded_add (f : FilteredMap c d shift) (u v : Vector c.Index) :
     graded f (add u v) = add (graded f u) (graded f v) := by
   funext t
   simp only [graded, slice_add, f.addMap, add]
@@ -108,7 +108,7 @@ private theorem graded_degree (f : FilteredMap c d) {q : Int × Int} {v : Vector
   · have support : supportedIn (fun s => (c.degree s).1) q.1 (slice c (quantum d t) v) := by
       intro a different
       simp [slice, supported a (fun eq => different (congrArg Prod.fst eq))]
-    exact f.homological support t (fun eq => outside (Prod.ext eq same))
+    exact f.homological support t (fun eq => outside (Prod.ext (eq.trans (Int.add_zero _)) same))
   · have zero_slice : slice c (quantum d t) v = zero := by
       funext a
       by_cases source : quantum c a = quantum d t
@@ -124,6 +124,13 @@ private theorem slice_eq_of_agrees (lift : FilteredLift c) {q : Int} {v : Vector
   · simpa only [slice, same, ite_true] using lift.agrees support t same
   · simp [slice, same]
 
+private theorem slice_filtered_differential (lift : FilteredLift c) (q : Int) (v : Vector c.Index) :
+    slice c q (lift.complex.d (slice c q v)) = slice c q (c.differential.d v) := by
+  have twice : slice c q (slice c q v) = slice c q v := by
+    funext a
+    by_cases same : quantum c a = q <;> simp [slice, same]
+  rw [slice_eq_of_agrees lift (slice_above c q v), differential_slice, differential_slice, twice]
+
 private theorem graded_chain (lc : FilteredLift c) (ld : FilteredLift d) (f : FilteredMap c d)
     (chain : ∀ v, f.map (lc.complex.d v) = ld.complex.d (f.map v)) (v : Vector c.Index) :
     graded f (c.differential.d v) = d.differential.d (graded f v) := by
@@ -133,11 +140,7 @@ private theorem graded_chain (lc : FilteredLift c) (ld : FilteredLift d) (f : Fi
     have support := slice_above c q v
     calc
       _ = slice d q (f.map (slice c q (lc.complex.d (slice c q v)))) := by
-        rw [slice_graded, slice_eq_of_agrees lc support, differential_slice, differential_slice]
-        have twice : slice c q (slice c q v) = slice c q v := by
-          funext a
-          by_cases same : quantum c a = q <;> simp [slice, same]
-        rw [twice]
+        rw [slice_graded, slice_filtered_differential]
       _ = slice d q (ld.complex.d (f.map (slice c q v))) := by
         rw [slice_map f (lc.filtered support), chain]
       _ = slice d q (d.differential.d (f.map (slice c q v))) :=
@@ -146,14 +149,40 @@ private theorem graded_chain (lc : FilteredLift c) (ld : FilteredLift d) (f : Fi
   funext t
   simpa [slice] using congrFun (atSlice (quantum d t)) t
 
+private theorem graded_comp_apply (f : FilteredMap c d shift) (g : FilteredMap d e shift')
+    (v : Vector c.Index) (t : e.Index) :
+    graded g (graded f v) t = g.map (f.map (slice c (quantum e t) v)) t := by
+  have same := congrFun (slice_map g (f.filtered (slice_above c (quantum e t) v))) t
+  change g.map (slice d (quantum e t) (graded f v)) t = _
+  rw [slice_graded]
+  simpa [slice] using same
+
 private theorem graded_inverse (f : FilteredMap c d) (g : FilteredMap d c)
     (inverse : ∀ v, g.map (f.map v) = v) (v : Vector c.Index) :
     graded g (graded f v) = v := by
   funext t
-  have same := congrFun (slice_map g (f.filtered (slice_above c (quantum c t) v))) t
-  change g.map (slice d (quantum c t) (graded f v)) t = v t
-  rw [slice_graded]
-  simpa [slice, inverse] using same
+  rw [graded_comp_apply, inverse]
+  simp [slice]
+
+private theorem graded_homotopy (lift : FilteredLift c) (f : FilteredMap c d) (g : FilteredMap d c)
+    (h : FilteredMap c c (-1))
+    (identity : ∀ v, add (lift.complex.d (h.map v)) (h.map (lift.complex.d v)) = add (g.map (f.map v)) v)
+    (v : Vector c.Index) :
+    add (c.differential.d (graded h v)) (graded h (c.differential.d v)) = add (graded g (graded f v)) v := by
+  funext t
+  let q := quantum c t
+  have first : c.differential.d (graded h v) t = lift.complex.d (h.map (slice c q v)) t := by
+    have same : slice c q (c.differential.d (graded h v)) =
+        slice c q (lift.complex.d (h.map (slice c q v))) := by
+      rw [differential_slice, slice_graded, ← differential_slice,
+        slice_eq_of_agrees lift (h.filtered (slice_above c q v))]
+    simpa [slice, q] using congrFun same t
+  have second : graded h (c.differential.d v) t = h.map (lift.complex.d (slice c q v)) t := by
+    change h.map (slice c q (c.differential.d v)) t = _
+    rw [← slice_filtered_differential lift q v]
+    simpa [slice, q] using congrFun (slice_map h (lift.filtered (slice_above c q v))) t
+  simp only [add, first, second, graded_comp_apply]
+  simpa [add, slice, q] using congrFun (identity (slice c q v)) t
 
 /-- An invertible filtered chain map in both directions induces a graded
 ordinary homology equivalence. -/
@@ -166,5 +195,22 @@ def GradedHomologyEquivalence.ofFilteredMaps (lc : FilteredLift c) (ld : Filtere
   .ofChainMaps c d (graded f) (graded g) (graded_zero f) (graded_zero g) (graded_add f) (graded_add g)
     (graded_chain lc ld f fChain) (graded_chain ld lc g gChain)
     (graded_inverse f g gf) (graded_inverse g f fg) (graded_degree f) (graded_degree g)
+
+/-- Inverse filtered chain maps up to filtered homotopy induce a graded
+ordinary homology equivalence. -/
+def GradedHomologyEquivalence.ofFilteredHomotopy (lc : FilteredLift c) (ld : FilteredLift d)
+    (f : FilteredMap c d) (g : FilteredMap d c)
+    (fChain : ∀ v, f.map (lc.complex.d v) = ld.complex.d (f.map v))
+    (gChain : ∀ v, g.map (ld.complex.d v) = lc.complex.d (g.map v))
+    (hc : FilteredMap c c (-1)) (hd : FilteredMap d d (-1))
+    (gf : ∀ v, add (lc.complex.d (hc.map v)) (hc.map (lc.complex.d v)) = add (g.map (f.map v)) v)
+    (fg : ∀ v, add (ld.complex.d (hd.map v)) (hd.map (ld.complex.d v)) = add (f.map (g.map v)) v) :
+    GradedHomologyEquivalence c d :=
+  .ofBoundaryWitnesses c d (graded f) (graded g) (graded_zero f) (graded_zero g) (graded_add f) (graded_add g)
+    (graded_chain lc ld f fChain) (graded_chain ld lc g gChain)
+    (fun u => graded hc u.val) (fun u => graded hd u.val)
+    (fun u => by rw [← graded_homotopy lc f g hc gf, u.property, graded_zero, add_zero])
+    (fun u => by rw [← graded_homotopy ld g f hd fg, u.property, graded_zero, add_zero])
+    (graded_degree f) (graded_degree g)
 
 end Jones.Khovanov.Reduction

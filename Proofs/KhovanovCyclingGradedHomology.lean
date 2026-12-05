@@ -74,6 +74,7 @@ private noncomputable def cycleForward : FilteredMap
     have moved := rebase_filtered (original (Before c w)) (sourceMark c w) marked
     simpa only [Above, quantumDegreeAt_original] using nextVector_filtered c w moved
   homological support := by
+    rw [Int.add_zero]
     have moved := changeAt_homological (sourceMark c w) (changeAt_homological (original _) support)
     intro t outside
     have same : homological (t : State (After c w)) = homological (prevState c w t) :=
@@ -100,6 +101,7 @@ private noncomputable def cycleBackward : FilteredMap
     simpa only [Above, quantumDegreeAt_original] using rebase_filtered (sourceMark c w) (original _) moved
   homological := by
     intro h v support
+    rw [Int.add_zero]
     have moved : supportedIn homological h (prevVector c w v) := by
       intro s outside
       exact support (nextState c w s) (fun same => outside ((nextState_homological c w s).symm.trans same))

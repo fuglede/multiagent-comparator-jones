@@ -151,6 +151,41 @@ private def homologyMap {α β : Type} {c : Complex α} {d : Complex β} (f : Ve
     change d.d (f w) = add (f u.val) (f v.val)
     rw [← chain,relation,addMap])
 
+private theorem homologyMap_homotopy_inverse {α β : Type} {c : Complex α} {d : Complex β}
+    (f : Vector α → Vector β) (g : Vector β → Vector α)
+    (fZero : f zero = zero) (gZero : g zero = zero)
+    (fAdd : ∀ u v, f (add u v) = add (f u) (f v)) (gAdd : ∀ u v, g (add u v) = add (g u) (g v))
+    (fChain : ∀ v, f (c.d v) = d.d (f v)) (gChain : ∀ v, g (d.d v) = c.d (g v))
+    (witness : c.Cycle → Vector α) (boundary : ∀ u : c.Cycle, c.d (witness u) = add (g (f u.val)) u.val)
+    (x : c.Homology) : homologyMap g gZero gAdd gChain (homologyMap f fZero fAdd fChain x) = x := by
+  refine Quotient.inductionOn x (fun cycle => ?_)
+  apply Quotient.sound
+  exact ⟨witness cycle,boundary cycle⟩
+
+/-- Inverse graded maps on cycle classes identify the ordinary graded homology. -/
+def GradedHomologyEquivalence.ofBoundaryWitnesses (c d : FiniteComplex)
+    (f : Vector c.Index → Vector d.Index) (g : Vector d.Index → Vector c.Index)
+    (fZero : f zero = zero) (gZero : g zero = zero)
+    (fAdd : ∀ u v, f (add u v) = add (f u) (f v)) (gAdd : ∀ u v, g (add u v) = add (g u) (g v))
+    (fChain : ∀ v, f (c.differential.d v) = d.differential.d (f v))
+    (gChain : ∀ v, g (d.differential.d v) = c.differential.d (g v))
+    (hc : c.differential.Cycle → Vector c.Index) (hd : d.differential.Cycle → Vector d.Index)
+    (gf : ∀ u : c.differential.Cycle, c.differential.d (hc u) = add (g (f u.val)) u.val)
+    (fg : ∀ u : d.differential.Cycle, d.differential.d (hd u) = add (f (g u.val)) u.val)
+    (fDegree : ∀ {q v}, supportedIn c.degree q v → supportedIn d.degree q (f v))
+    (gDegree : ∀ {q v}, supportedIn d.degree q v → supportedIn c.degree q (g v)) :
+    GradedHomologyEquivalence c d where
+  forward := homologyMap f fZero fAdd fChain
+  backward := homologyMap g gZero gAdd gChain
+  backward_forward := homologyMap_homotopy_inverse f g fZero gZero fAdd gAdd fChain gChain hc gf
+  forward_backward := homologyMap_homotopy_inverse g f gZero fZero gAdd fAdd gChain fChain hd fg
+  forward_degree := by
+    rintro q x ⟨cycle,representative,support⟩
+    exact ⟨mapCycle f fZero fChain cycle,congrArg (homologyMap f fZero fAdd fChain) representative,fDegree support⟩
+  backward_degree := by
+    rintro q y ⟨cycle,representative,support⟩
+    exact ⟨mapCycle g gZero gChain cycle,congrArg (homologyMap g gZero gAdd gChain) representative,gDegree support⟩
+
 /-- Inverse graded chain maps identify the whole graded homology, including
 the multiplicities recorded by finite cancellation. -/
 def GradedHomologyEquivalence.ofChainMaps (c d : FiniteComplex)
@@ -162,19 +197,10 @@ def GradedHomologyEquivalence.ofChainMaps (c d : FiniteComplex)
     (gf : ∀ v, g (f v) = v) (fg : ∀ v, f (g v) = v)
     (fDegree : ∀ {q v}, supportedIn c.degree q v → supportedIn d.degree q (f v))
     (gDegree : ∀ {q v}, supportedIn d.degree q v → supportedIn c.degree q (g v)) :
-    GradedHomologyEquivalence c d where
-  forward := homologyMap f fZero fAdd fChain
-  backward := homologyMap g gZero gAdd gChain
-  backward_forward x := Quotient.inductionOn x (fun cycle =>
-    congrArg (Quotient.mk _) (Subtype.ext (gf cycle.val)))
-  forward_backward y := Quotient.inductionOn y (fun cycle =>
-    congrArg (Quotient.mk _) (Subtype.ext (fg cycle.val)))
-  forward_degree := by
-    rintro q x ⟨cycle,representative,support⟩
-    exact ⟨mapCycle f fZero fChain cycle,congrArg (homologyMap f fZero fAdd fChain) representative,fDegree support⟩
-  backward_degree := by
-    rintro q y ⟨cycle,representative,support⟩
-    exact ⟨mapCycle g gZero gChain cycle,congrArg (homologyMap g gZero gAdd gChain) representative,gDegree support⟩
+    GradedHomologyEquivalence c d :=
+  .ofBoundaryWitnesses c d f g fZero gZero fAdd gAdd fChain gChain (fun _ => zero) (fun _ => zero)
+    (fun u => by rw [c.differential.map_zero,gf,add_self])
+    (fun u => by rw [d.differential.map_zero,fg,add_self]) fDegree gDegree
 
 open Linearization in
 private theorem chainMapOfBasisReindexing (c d : FiniteComplex)

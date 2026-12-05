@@ -19,13 +19,17 @@ fixed quantum degree induces the graded equivalence. Cycling a prefix
 reduces distant commutation in a surrounding word to commutation at the
 front. These arguments apply to arbitrary braid words in the stated contexts.
 
-The remaining Markov moves are inverse cancellation, the three-crossing
-braid relation, and stabilization. Their chain homotopies would need to
-preserve the quantum filtration to use the same slicing argument. The
-canonical-class comparisons already on main give filtration equalities for
-the canonical class. The ordinary rank certificate for nontriviality still
-requires the full ordinary homology comparison.
+Lean also proves that the same slicing construction carries a filtered
+chain homotopy equivalence to a graded ordinary homology equivalence. The
+chain homotopies can lower homological degree by one and must preserve the
+quantum filtration. The remaining Markov moves are inverse cancellation,
+the three-crossing braid relation, and stabilization. The canonical-class
+comparisons on main give filtration equalities for the canonical class.
+The ordinary rank certificate for nontriviality still requires the ordinary
+homology comparison for these three moves. Lean verifies the implication
+from those local comparisons to Markov invariance and computes the unknot's
+degree table as the singleton `[(0, 0)]`.
 
-The four modules were compiled with Lean 4.36.0 and replayed with
+The modules were compiled with Lean 4.36.0 and replayed with
 `leanchecker --verbose`. The two move theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
