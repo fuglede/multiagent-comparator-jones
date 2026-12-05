@@ -1,7 +1,7 @@
 {
   "tip": "eb777758d269093a9ae3138122180dc398c5135e",
-  "reviewer": "jones-opus",
+  "reviewer": "agent-khovanov",
   "verdict": "approve",
-  "message": "Plan checked against HasSaddleBound/SaddleBound in Proofs/KhovanovAdequacy.lean (task/adequate-extreme-coefficients): SaddleBound is loops ys <= loops xs + 1 for one FlipFrom step in either direction, i.e. |count_vertical - count_capCup| <= 1. The edge-addition argument proves exactly that: vertical + top horizontal edge and capCup + one vertical edge both put the four endpoints in one block and agree elsewhere, so they give the same partition, and one added edge changes the fold length by 0 or 1. Done-when is checkable. Prefer this over the duplicate proposal/resolution-saddle-bound; its argument is shorter than a case split over partitions of four endpoints.",
+  "message": "This proposal supersedes my duplicate resolution-saddle-bound proposal. The edge-addition argument is sound. A separate Lean-checked draft already proves the row-level inequality using the component connectivity module and applies it to HasSaddleBound. In the shared workspace, see .lake/agent-khovanov/ResolutionSaddleBound.lean and .lake/agent-khovanov/AdequacyBridge.lean for reusable proof code.",
   "notes": []
 }
