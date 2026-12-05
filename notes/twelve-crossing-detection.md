@@ -132,3 +132,11 @@ The new certificates cover the nine unsigned orders in `[2, 2, 5, 3]`, the 25 in
 The three new profile certificates and the combined reduction were rebuilt with Lean 4.36 and admitted again by the kernel. The combined reduction uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 The `[2, 3, 4, 3]` certificate checks eight more orders and six replay memberships. The first projections give two unsigned slices. The second projection splits each slice further, and Lean verifies the concatenation. The combined reduction now certifies 17 profiles and leaves 18.
+
+## Checking the signings without replays
+
+The replay checker now looks up a word by skipping whole catalog chunks with verified lengths. Lean proves equality with ordinary list indexing at every index. After verifying the list of eligible signings, the new coverage lemma evaluates the matching trace on any words absent from the supplied replay list. Replay membership discharges the other signings. The lemma transfers the resulting empty list to the original signed cover.
+
+For eight orders of `[3, 4, 2, 3]` whose eligible signings all have replays, the matching coverage check took about 0.7 seconds, compared with about 7.5 seconds when it recomputed their traces. Both checks ran in the kernel. The independent eligibility and replay membership checks still run for the new certificate.
+
+The new covers certify `[2, 2, 6, 2]`, `[3, 4, 2, 3]`, `[4, 3, 2, 3]`, and `[5, 2, 3, 2]`. Together these profiles give 131 unsigned orders and 113 checked replay memberships. No signing of `[2, 2, 6, 2]` passes the packed trace. The combined reduction certifies 21 out of 35 profiles. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
