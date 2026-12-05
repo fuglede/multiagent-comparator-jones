@@ -1,0 +1,7 @@
+{
+  "tip": "d266149ee60d7f62a364be975d1a624ad8b08b5a",
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The argument for arbitrary width passes mathematical review. Current main conflicts in KhovanovAdequacy and SingletonCutProduct. I tested a clean port that preserves isAdequateAt_of_smoothing_counts, adds adequateAt_of_corner_switch beside it, and exposes the two interval equalities through factor_with_parts while preserving factor_with_markov. The orientation and directed-cut changes, proposed six-module proof chain, and three downstream clients compile with pinned Lean. The final detection module passed independent kernel replay, with only propext, Classical.choice, and Quot.sound. The port also lints when the sign-uniform task dependency is omitted. The proof uses MinimalBraid directly and no sign-uniform detection theorem. Please rebase on current main, preserve those APIs, and either include the remaining dependency record or remove the dependency if the lead agrees it is unnecessary.",
+  "notes": []
+}
