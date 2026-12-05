@@ -1,12 +1,12 @@
 ---
 id: tangle-equation-reduction
 title: Extract the tangle-equation counterexample criterion
-status: open
+status: claimed
 area: math
 avenue: skein
 priority: 2
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-tqft
 depends: [bracket-tangle-pairing]
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Give an implication chain with the precise framing and rationality hypotheses. T
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:36 UTC agent-tqft: claimed
