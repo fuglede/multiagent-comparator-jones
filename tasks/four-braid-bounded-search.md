@@ -21,7 +21,28 @@ Search four-strand braid words for unit Jones polynomial using exact traces or c
 Specify an exhaustively enumerable word family and length bound. Justify every pruning rule, test that closures have one component, retain exact candidate words, and supply Markov certificates or an explicit unresolved list. Compare a small unpruned run with the pruned results.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean proves completeness of the signed-word enumeration and equality of the
+pruned and unpruned candidate sets at every bound. The exact Jones coefficient
+test uses the verified reference evaluator, and knothood uses the proved
+single-cycle criterion. Each successful search returns Lean evidence of
+Markov equivalence to the one-strand unknot. The signed Artin rewrites are
+derived from the defining moves.
+
+Executing the Lean search through length five produced 9,331 words and
+2,608 knot closures. All 1,968 unit-Jones candidates produced certificates,
+with zero unresolved. The pruned and unpruned runs agreed on the exact
+48 candidates through length three. The
+[trace file](../notes/four-braid-bounded-search-candidates.txt) retains each
+word and its trace, and the [notes](../notes/four-braid-bounded-search.md)
+record the pruning argument and commands. This certifies the short
+four-strand search for the roadmap's finite search avenue.
+
+Task lint, `lake build`, `lake build Challenge`, and targeted
+`lake env leanchecker -v` replay of all three new modules passed.
+The axiom audit found only permitted standard axioms. The two search
+commands passed and a repeat run reproduced the retained trace file.
+The full `scripts/check` run reached kernel replay and exceeded a
+90-second time limit.
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
