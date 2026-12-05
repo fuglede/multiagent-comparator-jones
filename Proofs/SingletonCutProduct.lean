@@ -97,7 +97,9 @@ private theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord
   simp only [word, rows, List.map_cons, List.map_append, List.map_map]
   rfl
 
-private theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
+/-- Group a singleton cut into its two interval words, recording the Markov
+equivalence, the knot condition on the factors, and the coefficient product. -/
+theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
     (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
     ∃ low : BraidWord left, ∃ high : BraidWord right,
       MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩

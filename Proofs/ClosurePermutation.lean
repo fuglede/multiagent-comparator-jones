@@ -1,4 +1,6 @@
-import Proofs.ComponentGraph
+import Proofs.DirectedCutComponents
+import Proofs.ResolutionComponents
+import Proofs.GraphComponentProjection
 import Init.Data.List.Nat.Range
 import Init.Data.List.Nat.TakeDrop
 
@@ -469,5 +471,223 @@ theorem one_strand_isKnot (w : BraidWord 0) : IsKnot ⟨0, w⟩ := by
     omega
   subst y
   exact .refl _
+
+open DirectedCutComponents ResolutionComponents
+
+private def cycleSuccessor (indices : List (Fin n)) (v : Vertex) : Vertex :=
+  (0, follow indices v.2)
+
+private theorem cycleVertices_map (indices : List (Fin n)) :
+    ((closedVertices n 0).map (cycleSuccessor indices)).Perm (closedVertices n 0) := by
+  apply (List.perm_ext_iff_of_nodup _ (closedVertices_nodup _ _)).mpr
+  · intro v
+    constructor
+    · intro h
+      obtain ⟨x, hx, rfl⟩ := List.mem_map.mp h
+      have hcol := (mem_closedVertices.mp hx).2
+      exact mem_closedVertices.mpr ⟨Nat.le_refl _, by
+        have := follow_valid indices x.2 (by omega)
+        simpa [cycleSuccessor] using Nat.lt_succ_iff.mp this⟩
+    · intro h
+      obtain ⟨r, c⟩ := v
+      obtain ⟨hr, hc⟩ := mem_closedVertices.mp h
+      change r ≤ 0 at hr
+      have hr' : r = 0 := by omega
+      subst r
+      refine List.mem_map.mpr ⟨(0, follow indices.reverse c),
+        mem_closedVertices.mpr ⟨Nat.le_refl _, ?_⟩, ?_⟩
+      · exact Nat.lt_succ_iff.mp (follow_valid _ _ (by simpa using Nat.lt_succ_of_le hc))
+      · simpa [cycleSuccessor] using
+          congrArg (fun x : Nat => ((0 : Nat), x)) (follow_reverse indices.reverse c)
+  · apply List.pairwise_map.mpr
+    refine List.Pairwise.imp_of_mem (l := closedVertices n 0) ?_ (closedVertices_nodup n 0)
+    intro x y hx hy ne eq
+    have hc := congrArg (fun v : Vertex => follow indices.reverse v.2) eq
+    simp only [cycleSuccessor, follow_reverse] at hc
+    have hrx := (mem_closedVertices.mp hx).1
+    have hry := (mem_closedVertices.mp hy).1
+    exact ne (Prod.ext (by omega) hc)
+
+private theorem cycleEdges_eq (indices : List (Fin n)) :
+    cycleEdges indices = (closedVertices n 0).map (fun v => (v, cycleSuccessor indices v)) := by
+  simp [cycleEdges, cycleSuccessor, closedVertices]
+
+private theorem cycleEdges_valid (indices : List (Fin n)) :
+    ∀ e ∈ cycleEdges indices, e.1 ∈ closedVertices n 0 ∧ e.2 ∈ closedVertices n 0 := by
+  rw [cycleEdges_eq]
+  intro e h
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp h
+  exact ⟨hx, (cycleVertices_map indices).mem_iff.mp (List.mem_map_of_mem hx)⟩
+
+private theorem cycleGraphCount_cons (i : Fin n) (indices : List (Fin n)) :
+    let count := graphComponentCount (closedVertices n 0)
+    count (cycleEdges (i :: indices)) + 1 = count (cycleEdges indices) ∨
+      count (cycleEdges indices) + 1 = count (cycleEdges (i :: indices)) := by
+  let vs := closedVertices n 0
+  let a : Vertex := (0, i.val)
+  let b : Vertex := (0, i.val + 1)
+  let f := cycleSuccessor indices
+  let g := cycleSuccessor (i :: indices)
+  have ha : a ∈ vs := mem_closedVertices.mpr ⟨Nat.le_refl _, Nat.le_of_lt i.isLt⟩
+  have hb : b ∈ vs := mem_closedVertices.mpr ⟨Nat.le_refl _, i.isLt⟩
+  have ne : a ≠ b := by simp [a, b]
+  have nodup := closedVertices_nodup n 0
+  have hOld := restore_edges_perm vs f f a b nodup ha hb ne (by intros; rfl)
+  have agree (x : Vertex) (hx : x ∈ vs) (h1 : x ≠ a) (h2 : x ≠ b) : f x = g x := by
+    have hrow := (mem_closedVertices.mp hx).1
+    have hr : x.1 = 0 := by omega
+    have hxa : x.2 ≠ i.val := fun h => h1 (Prod.ext hr h)
+    have hxb : x.2 ≠ i.val + 1 := fun h => h2 (Prod.ext hr h)
+    simp [f, g, cycleSuccessor, follow, swap, hxa, hxb]
+  have hGA : g a = f b := by simp [g, a, f, b, cycleSuccessor, follow, swap]
+  have hGB : g b = f a := by simp [g, b, f, a, cycleSuccessor, follow, swap]
+  have hNew := restore_edges_perm vs f g a b nodup ha hb ne agree
+  rw [hGA, hGB] at hNew
+  rw [← cycleEdges_eq] at hOld hNew
+  have hCountOld := graphComponentCount_perm vs nodup (cycleEdges_valid indices) hOld.symm
+  have hCountNew := graphComponentCount_perm vs nodup (cycleEdges_valid (i :: indices)) hNew.symm
+  dsimp only
+  change graphComponentCount vs (cycleEdges (i :: indices)) + 1 =
+      graphComponentCount vs (cycleEdges indices) ∨
+    graphComponentCount vs (cycleEdges indices) + 1 =
+      graphComponentCount vs (cycleEdges (i :: indices))
+  rw [hCountOld, hCountNew]
+  exact (swap_componentCount vs f a b nodup (cycleVertices_map indices) ha hb ne).symm
+
+private theorem cycleCount_eq_cycleGraphCount (indices : List (Fin n)) :
+    cycleCount indices = graphComponentCount (closedVertices n 0) (cycleEdges indices) := by
+  rw [← components_length_eq_cycleCount]
+  change graphComponentCount (vertices indices) (graphEdges indices) = _
+  let project (v : Vertex) : Vertex := (0,bottom indices v)
+  refine graphComponentCount_eq_of_projection _ _ _ _ (grid_nodup _ _) (closedVertices_nodup _ _)
+    (graphEdge_valid indices) (cycleEdges_valid indices) project ?_ ?_ ?_ ?_ ?_
+  · intro v hv
+    have col := (mem_grid.mp hv).2
+    exact mem_closedVertices.mpr ⟨Nat.zero_le _,Nat.le_of_lt_succ (follow_valid _ _ col)⟩
+  · rintro ⟨r,c⟩ hv
+    obtain ⟨row,col⟩ := mem_closedVertices.mp hv
+    have zero : r = 0 := by omega
+    subst r
+    exact ⟨(indices.length,c),mem_grid.mpr ⟨by dsimp; omega,by omega⟩,by
+      simp [project,(bottom_at_ends indices c).1]⟩
+  · rintro ⟨r,c⟩ hx ⟨s,d⟩ hy same
+    have eq := congrArg Prod.snd same
+    have ⟨hr,hc⟩ := mem_grid.mp hx
+    have ⟨hs,hd⟩ := mem_grid.mp hy
+    have x := vertex_to_bottom indices r c (by omega) hc
+    have y := vertex_to_bottom indices s d (by omega) hd
+    change bottom indices (r,c) = bottom indices (s,d) at eq
+    rw [eq] at x
+    exact x.trans y.symm
+  · intro e he
+    exact connected_projects indices (.edge he)
+  · intro e he
+    obtain ⟨c,hc,rfl⟩ := List.mem_map.mp he
+    have col := List.mem_range.mp hc
+    refine ⟨(indices.length,c),mem_grid.mpr ⟨by dsimp; omega,col⟩,
+      (indices.length,follow indices c),mem_grid.mpr ⟨by dsimp; omega,follow_valid _ _ col⟩,
+      by simp [project,(bottom_at_ends indices c).1],
+      by simp [project,(bottom_at_ends indices (follow indices c)).1],?_⟩
+    exact cycle_lifts indices (Connected.edge (List.mem_map.mpr ⟨c,hc,rfl⟩))
+
+/-- Inserting an initial transposition changes the cycle count by one. -/
+theorem cycleCount_cons_changes_one (i : Fin n) (indices : List (Fin n)) :
+    cycleCount (i :: indices) + 1 = cycleCount indices ∨
+      cycleCount indices + 1 = cycleCount (i :: indices) := by
+  rw [cycleCount_eq_cycleGraphCount,cycleCount_eq_cycleGraphCount]
+  exact cycleGraphCount_cons i indices
+
+/-- Equal permutations have equal cycle counts. -/
+theorem cycleCount_eq_of_follow_eq {u v : List (Fin n)} (same : ∀ c, follow u c = follow v c) :
+    cycleCount u = cycleCount v := by
+  rw [cycleCount_eq_cycleGraphCount,cycleCount_eq_cycleGraphCount]
+  simp only [cycleEdges,same]
+
+theorem cycleCount_positive (indices : List (Fin n)) : 0 < cycleCount indices := by
+  obtain ⟨_,mem,_⟩ := exists_minimum_in_cycle indices (x := 0) (by omega)
+  exact List.length_pos_of_mem mem
+
+private theorem cycleGraphCount_parity (indices : List (Fin n)) :
+    graphComponentCount (closedVertices n 0) (cycleEdges indices) % 2 =
+      (n + 1 + indices.length) % 2 := by
+  induction indices with
+  | nil =>
+    have h := graphComponentCount_congr (closedVertices n 0) (cycleEdges ([] : List (Fin n))) []
+        (closedVertices_nodup _ _) (cycleEdges_valid _) (by simp) (by
+          intro x y
+          constructor
+          · intro path
+            induction path with
+            | refl => exact .refl _
+            | symm _ ih => exact ih.symm
+            | trans _ _ ih ih' => exact ih.trans ih'
+            | @edge a b h =>
+              obtain ⟨_, _, eq⟩ := List.mem_map.mp h
+              have he : a = b := (congrArg Prod.fst eq).symm.trans (congrArg Prod.snd eq)
+              subst b
+              exact .refl _
+          · intro path
+            induction path with
+            | refl => exact .refl _
+            | symm _ ih => exact ih.symm
+            | trans _ _ ih ih' => exact ih.trans ih'
+            | edge h => cases h)
+    rw [h]
+    simp [graphComponentCount, singletons, closedVertices]
+  | cons i indices ih =>
+    have h := cycleGraphCount_cons i indices
+    simp only [List.length_cons]
+    omega
+
+/-- A braid with knot closure has crossing count congruent to its gap count
+modulo two. Each adjacent transposition switches the parity of the number
+of cycles, from one per strand to a single cycle. -/
+theorem word_length_parity_of_isKnot (b : Braid) (knot : IsKnot b) :
+    b.word.length % 2 = b.gaps % 2 := by
+  let indices := b.word.map Crossing.index
+  let vs := closedVertices b.gaps 0
+  let edges := cycleEdges indices
+  let cs := edges.foldl joinComponents (singletons vs)
+  have flat : cs.flatten.Perm vs := by
+    simpa only [cs, flatten_singletons] using fold_flatten_perm edges (singletons vs)
+  have nodup := flat.nodup_iff.mpr (closedVertices_nodup b.gaps 0)
+  have valid := cycleEdges_valid indices
+  have singletons_nonempty : ∀ c ∈ singletons vs, c ≠ [] := by
+    intro c hc
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hc
+    simp
+  have nz : ∀ c ∈ cs, c ≠ [] :=
+    fold_nonempty _ _ singletons_nonempty
+      (fun e he => by simpa only [flatten_singletons] using (valid e he).1)
+  have single := (isKnot_iff_singleCycle b).mp knot
+  have h0 : (0, 0) ∈ vs := mem_closedVertices.mpr ⟨Nat.le_refl _, Nat.zero_le _⟩
+  obtain ⟨block, hb, hmem⟩ := List.mem_flatten.mp (flat.mem_iff.mpr h0)
+  have same (c : List Vertex) (hc : c ∈ cs) : c = block := by
+    obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil c (nz c hc)
+    have hv' := flat.mem_iff.mp (List.mem_flatten.mpr ⟨c, hc, hv⟩)
+    obtain ⟨hr, hcol⟩ := mem_closedVertices.mp hv'
+    have hrow : v.1 = 0 := by omega
+    have path : Connected edges v (0, 0) := by
+      have h := single ⟨v.2, Nat.lt_succ_of_le hcol⟩ 0
+      change Connected edges (0, v.2) (0, 0) at h
+      rw [show v = (0, v.2) from Prod.ext hrow rfl]
+      exact h
+    obtain ⟨d, hd, hdv, hd0⟩ := (together_fold_iff_connected edges vs
+      (closedVertices_nodup _ _) valid hv').mpr path
+    exact (component_eq_of_mem _ nodup hc hd hv hdv).trans
+      (component_eq_of_mem _ nodup hd hb hd0 hmem)
+  have csNodup : cs.Nodup := by
+    refine List.Pairwise.imp_of_mem ?_ (List.pairwise_flatten.mp nodup).2
+    intro c d hc _ separate eq
+    subst d
+    obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil c (nz c hc)
+    exact separate v hv v hv rfl
+  have hc : cs.length = 1 :=
+    Nat.le_antisymm (csNodup.length_le_of_subset (fun c hm => List.mem_singleton.mpr (same c hm)))
+      (List.length_pos_of_mem hb)
+  have h := cycleGraphCount_parity indices
+  change cs.length % 2 = (b.gaps + 1 + indices.length) % 2 at h
+  rw [hc, show indices.length = b.word.length from List.length_map _] at h
+  omega
 
 end Jones.ClosurePermutation

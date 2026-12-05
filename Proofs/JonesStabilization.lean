@@ -14,7 +14,7 @@ namespace Jones
 
 open StabilizationSmoothing
 
-private theorem bracketStates_widen (word : BraidWord n) :
+theorem bracketStates_widen (word : BraidWord n) :
     bracketStates (word.map Crossing.widen) =
       (bracketStates word).map fun (rows, s) => (rows.map widenRow, s) := by
   induction word with
@@ -23,7 +23,7 @@ private theorem bracketStates_widen (word : BraidWord n) :
     simp only [List.map_cons, bracketStates, ih, List.flatMap_map, List.map_flatMap,
       List.map_nil, Crossing.widen, widenRow]
 
-private theorem componentCount_positive (rows : Rows n) : 0 < componentCount rows := by
+theorem componentCount_positive (rows : Rows n) : 0 < componentCount rows := by
   obtain ⟨block, member, _, _⟩ := ResolutionComponents.marked_vertex_unique_block rows
   rw [← ResolutionComponents.closedComponents_length]
   exact List.length_pos_of_mem member

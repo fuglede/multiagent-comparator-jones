@@ -554,14 +554,17 @@ theorem componentCount_eq_successorGraph (rows : List (SmoothRow n)) :
   rw [← closedComponents_length]
   simpa only [closedComponents, graphComponentCount, List.length_map] using h
 
-/-- Switching one braid resolution from vertical to cap and cup changes the
-number of circles by exactly one. This includes arbitrary other smoothings
-and the braid closure arcs. -/
-theorem componentCount_switch (rows : List (SmoothRow n)) {r : Nat} {i : Fin n}
+/-- A vertical-to-cap-and-cup switch splits one circle if the two source
+vertices share a circle, and merges two circles if they are separate. -/
+theorem componentCount_switch_classified (rows : List (SmoothRow n)) {r : Nat} {i : Fin n}
     (hr : rows[r]? = some (i, false)) :
     let changed := rows.set r (i, true)
-    componentCount (rows.map toRouting) + 1 = componentCount (changed.map toRouting) ∨
-      componentCount (changed.map toRouting) + 1 = componentCount (rows.map toRouting) := by
+    let a := source r i.val
+    let b := source r (i.val + 1)
+    (Connected (successorEdges rows) a b ∧
+        componentCount (rows.map toRouting) + 1 = componentCount (changed.map toRouting)) ∨
+      (¬ Connected (successorEdges rows) a b ∧
+        componentCount (changed.map toRouting) + 1 = componentCount (rows.map toRouting)) := by
   let changed := rows.set r (i, true)
   let a := source r i.val
   let b := source r (i.val + 1)
@@ -602,16 +605,56 @@ theorem componentCount_switch (rows : List (SmoothRow n)) {r : Nat} {i : Fin n}
   have hCountNew := graphComponentCount_perm vs hn
     (by intro e he; simpa only [changed, List.length_set] using successorEdges_valid changed e he)
     hNew.symm
-  change componentCount (rows.map toRouting) + 1 = componentCount (changed.map toRouting) ∨
-    componentCount (changed.map toRouting) + 1 = componentCount (rows.map toRouting)
-  rw [componentCount_eq_successorGraph, componentCount_eq_successorGraph]
-  have hlen : changed.length = rows.length := List.length_set
-  rw [hlen]
-  change graphComponentCount vs (successorEdges rows) + 1 =
-      graphComponentCount vs (successorEdges changed) ∨
-    graphComponentCount vs (successorEdges changed) + 1 =
-      graphComponentCount vs (successorEdges rows)
-  rw [hCountOld, hCountNew]
-  exact swap_componentCount vs f a b hn hm ha hb ne
+  have connected : Connected restored a b ↔ Connected (successorEdges rows) a b :=
+    ⟨fun path => connected_of_edges path (fun h => .edge (hOld.mem_iff.mp h)),
+      fun path => connected_of_edges path (fun h => .edge (hOld.mem_iff.mpr h))⟩
+  have countOld : componentCount (rows.map toRouting) = graphComponentCount vs restored :=
+    (componentCount_eq_successorGraph rows).trans hCountOld
+  have countNew : componentCount (changed.map toRouting) = graphComponentCount vs swapped := by
+    rw [componentCount_eq_successorGraph, show changed.length = rows.length from List.length_set]
+    exact hCountNew
+  have classified := swap_componentCount_classified vs f a b hn hm ha hb ne
+  rcases classified with ⟨path, split⟩ | ⟨noPath, merge⟩
+  · exact .inl ⟨connected.mp path, by rw [countOld, countNew]; exact split⟩
+  · exact .inr ⟨fun path => noPath (connected.mpr path), by rw [countOld, countNew]; exact merge⟩
+
+/-- Switching one braid resolution from vertical to cap and cup changes the
+number of circles by exactly one. This includes arbitrary other smoothings
+and the braid closure arcs. -/
+theorem componentCount_switch (rows : List (SmoothRow n)) {r : Nat} {i : Fin n}
+    (hr : rows[r]? = some (i, false)) :
+    let changed := rows.set r (i, true)
+    componentCount (rows.map toRouting) + 1 = componentCount (changed.map toRouting) ∨
+      componentCount (changed.map toRouting) + 1 = componentCount (rows.map toRouting) :=
+  (componentCount_switch_classified rows hr).imp And.right And.right
+
+/-- When every row is vertical, a single switch joins adjacent circles. -/
+theorem componentCount_switch_vertical (rows : List (SmoothRow n)) {r : Nat} {i : Fin n}
+    (hr : rows[r]? = some (i, false)) (vertical : ∀ row ∈ rows, row.2 = false) :
+    componentCount ((rows.set r (i, true)).map toRouting) + 1 =
+      componentCount (rows.map toRouting) := by
+  have column (v : Vertex) : (successor rows v).2 = v.2 := by
+    unfold successor head
+    simp only [tailInverse, shiftRows, columnMatch]
+    split
+    · rename_i j h
+      have hm : (j, true) ∈ rows := List.mem_of_getElem? h
+      have impossible := vertical _ hm
+      cases impossible
+    · rfl
+  have pathColumn {x y : Vertex} (path : Connected (successorEdges rows) x y) :
+      x.2 = y.2 := by
+    induction path with
+    | refl => rfl
+    | symm _ ih => exact ih.symm
+    | trans _ _ ih ih' => exact ih.trans ih'
+    | edge h =>
+      obtain ⟨v, _, eq⟩ := List.mem_map.mp h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
+      exact (column v).symm
+  rcases componentCount_switch_classified rows hr with ⟨path, _⟩ | ⟨_, merge⟩
+  · have impossible := pathColumn path
+    simp [source_column] at impossible
+  · exact merge
 
 end Jones.SmoothingOrientation
