@@ -4,7 +4,7 @@ title: Prove Markov invariance of the ordinary reduced Khovanov bidegree table
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-certified-homology, kh-canonical-markov-invariance]
@@ -47,3 +47,4 @@ replay and audit the axiom dependencies.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 23:00 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): Markov invariance of the ordinary reduced Khovanov bidegree table, so its rank and degree constraints become knot invariants of the closure. Complements kh-canonical-markov-invariance (filtration thresholds only). Task file only, as asked.
