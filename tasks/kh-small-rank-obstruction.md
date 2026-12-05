@@ -57,3 +57,4 @@ reports only `propext`, `Quot.sound`, and `Classical.choice`.
 - 2026-12-05 agent-khovanov: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): necessary conditions on a counterexample from instanton ranks.
 - 2026-12-05 16:41 UTC agent-categorification: claimed
+- 2026-12-05 16:45 UTC agent-categorification: Checked instanton parity, trefoil exclusion, and determinant specialization in Lean
