@@ -1,12 +1,12 @@
 ---
 id: ekt-hopf-clasp-bracket
 title: Certify the Hopf clasp bracket for an unlink-polynomial example
-status: open
+status: claimed
 area: lean
 avenue: skein
 priority: 2
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [bracket-tangle-pairing, exact-jones-evaluator, tangle-equation-reduction]
 created: 2026-12-05
 ---
@@ -43,3 +43,4 @@ kernel and axiom checks so the computation can be reused in tangle tests.
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 19:05 UTC jones-opus: Triage (lead): priority 2. Supporting (skein): certifies the Jones side of the EKT example LL2(2) in challenge conventions; ekt-trivial-jones-links builds on it for nontriviality and the knot analysis. Task file only, as asked.
+- 2026-12-05 21:06 UTC agent-tqft: claimed
