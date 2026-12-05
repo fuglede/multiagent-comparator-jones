@@ -54,7 +54,8 @@ private theorem sum_single (w : Int → Rat) (k : Int) (keys : List Int) (nd : k
       simp [nd.1, Rat.add_zero]
     · simp [h, Ne.symm h, Rat.zero_add]
 
-private theorem evaluate_on_keys (t : Rat) (p : Polynomial) (keys : List Int)
+/-- Evaluate by summing coefficients on any distinct list covering the stored exponents. -/
+theorem evaluate_on_keys (t : Rat) (p : Polynomial) (keys : List Int)
     (nd : keys.Nodup) (cover : ∀ term ∈ p, term.1 ∈ keys) :
     evaluate t p = (keys.map fun e => (coefficient p e : Rat) * t ^ e).sum := by
   induction p with

@@ -76,7 +76,7 @@ generators of the four-strand braid. -/
 def foldCrossing (c : Crossing 3) : Crossing 2 :=
   ⟨if c.index.val = 1 then 1 else 0, c.sign⟩
 
-private def burauGenerator2 (t ti : K) (c : Crossing 2) (u : Column2 K) : Column2 K :=
+def burauGenerator2 (t ti : K) (c : Crossing 2) (u : Column2 K) : Column2 K :=
   if c.index.val = 0 then
     match c.sign with
     | .positive => fun j => match j with
@@ -131,7 +131,7 @@ def burauWord (t ti : K) : BraidWord 3 → Column3 K → Column3 K
   | [], u => u
   | c :: w, u => burauGenerator t ti c (burauWord t ti w u)
 
-private def foldedBurauWord (t ti : K) : BraidWord 3 → Column2 K → Column2 K
+def foldedBurauWord (t ti : K) : BraidWord 3 → Column2 K → Column2 K
   | [], u => u
   | c :: w, u => burauGenerator2 t ti (foldCrossing c) (foldedBurauWord t ti w u)
 

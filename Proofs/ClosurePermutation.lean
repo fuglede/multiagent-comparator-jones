@@ -36,7 +36,7 @@ private theorem follow_valid (indices : List (Fin n)) (x : Nat) (hx : x < n + 1)
   | nil => exact hx
   | cons i indices ih => exact ih _ (swap_valid i x hx)
 
-private theorem follow_reverse (indices : List (Fin n)) (x : Nat) :
+theorem follow_reverse (indices : List (Fin n)) (x : Nat) :
     follow indices.reverse (follow indices x) = x := by
   induction indices generalizing x with
   | nil => rfl
@@ -437,6 +437,18 @@ theorem isKnot_iff_singleCycle (b : Braid) :
     IsKnot b ↔ ∀ (x y : Fin (b.gaps + 1)),
       SameCycle (b.word.map Crossing.index) x.val y.val := by
   rw [IsKnot, componentCount_eq_cycleCount, cycleCount_one_iff]
+
+/-- The knot test depends only on the strand permutation. -/
+theorem isKnot_iff_of_strandPermutation_eq (u v : BraidWord n)
+    (same : strandPermutation u = strandPermutation v) :
+    IsKnot ⟨n, u⟩ ↔ IsKnot ⟨n, v⟩ := by
+  have edges : cycleEdges (u.map Crossing.index) = cycleEdges (v.map Crossing.index) := by
+    unfold cycleEdges
+    apply List.map_congr_left
+    intro x hx
+    have h := congrArg Fin.val (congrFun same ⟨x, List.mem_range.mp hx⟩)
+    exact congrArg (fun y : Nat => ((0, x), (0, y))) h
+  simp only [isKnot_iff_singleCycle, SameCycle, edges]
 
 private theorem sameCycle_nil_eq {x y : Nat} (h : SameCycle ([] : List (Fin n)) x y) : x = y := by
   have aux {a b : Vertex} (h : Connected (cycleEdges ([] : List (Fin n))) a b) : a = b := by
