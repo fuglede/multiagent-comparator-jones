@@ -4,7 +4,7 @@ title: Exclude states switching distinct adequate edge classes from the second J
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-corner-state-graph]
@@ -53,3 +53,4 @@ selections and the coefficient sum remain to be formalized.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): second-coefficient contributions at a one-sided adequate corner.
