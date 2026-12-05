@@ -224,30 +224,6 @@ theorem secondSwap_at_port (i : Port) :
     simp [secondSwap, exchangeSources, tailVertex, Quad.get, flipPort, Saddle.left, Saddle.right,
       cd.symm, ac, ad, bc, bd]
 
-private theorem successor_map_perm :
-    ((closedVertices n face.rows.length).map (successor face.rows)).Perm
-      (closedVertices n face.rows.length) := by
-  let vs := closedVertices n face.rows.length
-  have hn := closedVertices_nodup n face.rows.length
-  have hnMap : (vs.map (successor face.rows)).Nodup := by
-    apply List.pairwise_map.mpr
-    apply hn.imp_of_mem
-    intro x y hx hy ne eq
-    have hh := congrArg (predecessor face.rows) eq
-    rw [predecessor_successor face.rows (mem_closedVertices.mp hx),
-      predecessor_successor face.rows (mem_closedVertices.mp hy)] at hh
-    exact ne hh
-  apply (List.perm_ext_iff_of_nodup hnMap hn).mpr
-  intro v
-  constructor
-  · intro hm
-    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hm
-    exact mem_closedVertices.mpr (successor_in_grid face.rows (mem_closedVertices.mp hx))
-  · intro hm
-    exact List.mem_map.mpr ⟨predecessor face.rows v,
-      mem_closedVertices.mpr (predecessor_in_grid face.rows (mem_closedVertices.mp hm)),
-      successor_predecessor face.rows (mem_closedVertices.mp hm)⟩
-
 /-- Cut the four outgoing edges at the sources of the chosen saddle pair. -/
 def cut : CutGraph where
   vertices := closedVertices n face.rows.length
@@ -262,7 +238,7 @@ def cut : CutGraph where
     intro v hv
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp hv
     exact mem_closedVertices.mpr (face.tailVertex_in_grid i)
-  permutes := face.successor_map_perm
+  permutes := successor_vertices_perm face.rows
 
 def ofPort (i : Port) : face.cut.Tail :=
   ⟨face.tailVertex i, List.mem_map.mpr ⟨i, mem_ports i, rfl⟩⟩
@@ -421,7 +397,7 @@ private theorem transport {es fs : List Edge} (map : Vertex → Vertex)
   | symm _ ih => exact ih.symm
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
-private theorem connected_perm {es fs : List Edge} (p : es.Perm fs) (x y : Vertex) :
+theorem connected_perm {es fs : List Edge} (p : es.Perm fs) (x y : Vertex) :
     Connected es x y ↔ Connected fs x y :=
   ⟨transport id (fun hm => .edge (p.mem_iff.mp hm)),
     transport id (fun hm => .edge (p.mem_iff.mpr hm))⟩
