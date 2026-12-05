@@ -34,7 +34,18 @@ collapses, and that the Alexander polynomial is one. State which inputs
 remain external to the braid model.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+The [Lean proof](../Proofs/KhovanovSmallRank.lean) gives a conditional
+lower bound of five on both instanton rank and rational reduced
+Khovanov rank for a unit-Jones counterexample. At reduced rank five it
+forces equality of ranks, zero rank for every spectral sequence
+differential, and Alexander polynomial one. The proof checks that the
+figure-eight and alternating five-term Alexander branches are
+incompatible with determinant one.
+
+The [notes](../notes/kh-small-rank-obstruction.md) specify the geometric
+inputs represented as hypotheses. Task lint, the targeted Lake build,
+and kernel replay passed. The axiom audit reports only the permitted
+standard axioms.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
