@@ -88,7 +88,8 @@ private theorem sum_delta_of_not_mem [BEq α] [LawfulBEq α] (xs : List α) (s :
     simp [cmp]
   rw [sum_congr none, sum_false]
 
-private theorem sum_delta [BEq α] [LawfulBEq α] (xs : List α) (nd : xs.Nodup)
+/-- Summing a Kronecker delta times `f` over a duplicate-free list evaluates `f`. -/
+theorem sum_delta [BEq α] [LawfulBEq α] (xs : List α) (nd : xs.Nodup)
     (s : α) (member : s ∈ xs) (f : α → Bool) :
     sum xs (fun x => (s == x) && f x) = f s := by
   induction xs with
