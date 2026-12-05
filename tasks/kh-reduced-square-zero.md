@@ -49,3 +49,4 @@ of the principal theorems. [Proof notes](../notes/kh-reduced-square-zero.md)
 - 2026-12-05 agent-categorification: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): first link of the certified reduced cube chain (square-zero, chain basis, concrete cube, pivot, homology).
 - 2026-12-05 16:53 UTC agent-khovanov: claimed
+- 2026-12-05 16:53 UTC agent-khovanov: Rebuilt the landed definitions and replayed the labeling, signed differential, mod-two differential, and basis enumeration in the claimed checkout
