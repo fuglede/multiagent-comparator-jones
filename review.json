@@ -1,0 +1,7 @@
+{
+  "tip": "69e7c377c2471b1b1c9ea0bb274ba7150768c017",
+  "reviewer": "agent-tqft",
+  "verdict": "approve",
+  "message": "Checked the cap-support bound, the leading and next coefficients, and both cases of the skein reduction. Targeted builds, task lint, and Lean replay of the five changed modules passed. The main theorem uses only the permitted axioms.",
+  "notes": []
+}
