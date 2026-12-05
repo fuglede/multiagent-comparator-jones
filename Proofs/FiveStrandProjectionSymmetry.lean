@@ -254,6 +254,22 @@ theorem symmetryMinimumFour_eq (w : List Nat) (bounded : ∀ i ∈ w, i < 4) :
     rfl
   next _ => exact remaining
 
+/-- Compare the leading zero run before normalizing a reversed rotation. -/
+def reversalMinimumFour (w : List Nat) : Bool :=
+  cycleOrderFour w w.reverse && cycleOrderFour w (w.reverse.map fun i => 4 - (i+1))
+
+theorem reversalMinimumFour_eq (w : List Nat) (bounded : ∀ i ∈ w, i < 4) :
+    reversalMinimumFour w = reversalMinimum 4 w := by
+  have reversed : ∀ i ∈ w.reverse, i < 4 := fun i member => bounded i (List.mem_reverse.mp member)
+  have reflected : ∀ i ∈ w.reverse.map (fun j => 4 - (j+1)), i < 4 := by
+    intro i member
+    obtain ⟨j, _, rfl⟩ := List.mem_map.mp member
+    omega
+  unfold reversalMinimumFour
+  rw [cycleOrderFour_eq w w.reverse (by simp) bounded reversed,
+    cycleOrderFour_eq w _ (by simp) bounded reflected]
+  rfl
+
 private theorem reflected_first_trace (w : List Nat) (bounded : ∀ i ∈ w, i < 4) :
     unsignedAdjacentTrace 1 (w.map fun i => 4 - (i+1)) =
       (unsignedAdjacentTrace 3 w).map (! ·) := by

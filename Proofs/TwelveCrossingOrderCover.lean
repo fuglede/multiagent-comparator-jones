@@ -201,6 +201,45 @@ theorem ordersForTraceBlock_append_second (p : List Nat) (first : List Bool)
       ordersForTraceBlock p [first] seconds thirds ++ ordersForTraceBlock p [first] more thirds := by
   simp [ordersForTraceBlock, List.flatMap_append]
 
+private theorem extendTrace_bounded {width k : Nat} (high : k+1 < width)
+    {w : List Nat} (bounded : ∀ i ∈ w, i < width) (trace : List Bool) :
+    ∀ i ∈ extendTrace k w trace, i < width := by
+  induction w generalizing trace with
+  | nil =>
+    intro i member
+    change i ∈ List.replicate (trace.count true) (k+1) at member
+    exact (List.eq_of_mem_replicate member) ▸ high
+  | cons a w ih =>
+    have tail (rest : List Bool) : ∀ i ∈ a :: extendTrace k w rest, i < width := by
+      intro i member
+      rcases List.mem_cons.mp member with rfl | retained
+      · exact bounded _ List.mem_cons_self
+      · exact ih (fun j hm => bounded j (List.mem_cons_of_mem _ hm)) rest i retained
+    intro i member
+    unfold extendTrace at member
+    split at member
+    · rcases List.mem_append.mp member with new | old
+      · exact (List.eq_of_mem_replicate new) ▸ high
+      · exact tail _ i old
+    · exact tail _ i member
+
+theorem ordersForTraceBlock_filter_reversalFour (p : List Nat)
+    (firsts seconds thirds : List (List Bool)) :
+    (ordersForTraceBlock p firsts seconds thirds).filter (reversalMinimum 4) =
+      (ordersForTraceBlock p firsts seconds thirds).filter reversalMinimumFour := by
+  apply List.filter_congr
+  intro w member
+  apply (reversalMinimumFour_eq w ?_).symm
+  unfold ordersForTraceBlock at member
+  obtain ⟨first,_,firstBatch⟩ := List.mem_flatMap.mp member
+  obtain ⟨second,_,secondBatch⟩ := List.mem_flatMap.mp firstBatch
+  unfold ordersForExtensions at secondBatch
+  obtain ⟨third,_,rfl⟩ := List.mem_map.mp (List.mem_filter.mp secondBatch).1
+  refine extendTrace_bounded (k := 2) (by decide)
+    (extendTrace_bounded (k := 1) (by decide) (extendTrace_bounded (k := 0) (by decide) ?_ first) second) third
+  intro i listed
+  exact (List.eq_of_mem_replicate listed) ▸ (by decide : 0 < 4)
+
 def unsignedOrders : List (List Nat) := profiles.flatMap ordersFor
 
 theorem decode_unsigned (w : BraidWord n) :
