@@ -271,6 +271,14 @@ noncomputable def moveCoefficients (m : OrdinaryMatch left s right t) :
   forward_backward v := by funext z; exact congrArg v (move_reverse adjacent m.reverse z)
   backward_forward v := by funext z; exact congrArg v (move_reverse adjacent m z)
 
+theorem moveCoefficients_forward (m : OrdinaryMatch left s right t)
+    (v : Vector (S i j left w s)) :
+    (moveCoefficients i j adjacent w m).forward.map v = v ∘ move adjacent m.reverse := rfl
+
+theorem moveCoefficients_backward (m : OrdinaryMatch left s right t)
+    (v : Vector (S i j right w t)) :
+    (moveCoefficients i j adjacent w m).backward.map v = v ∘ move adjacent m := rfl
+
 private theorem match_comp (m : OrdinaryMatch left s right t) (k : OrdinaryMatch right t next u) :
     OrdinaryMatch left s next u :=
   ⟨m.same.trans k.same, m.source, k.target⟩

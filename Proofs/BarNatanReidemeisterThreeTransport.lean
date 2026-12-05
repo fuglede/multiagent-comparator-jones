@@ -9,7 +9,7 @@ open Khovanov.Pivot (add)
 variable {o a b p r O A B P R : Type}
 
 /-- An invertible linear change of coordinates on the coefficient vectors. -/
-structure LinearEquiv (s t : Type) where
+@[ext] structure LinearEquiv (s t : Type) where
   forward : Linear s t
   backward : Linear t s
   forward_backward : ∀ v, forward.map (backward.map v) = v
@@ -20,6 +20,19 @@ attribute [simp] LinearEquiv.forward_backward LinearEquiv.backward_forward
 def LinearEquiv.reverse {s t : Type} (e : LinearEquiv s t) : LinearEquiv t s :=
   ⟨e.backward, e.forward, e.backward_forward, e.forward_backward⟩
 
+/-- Apply the first change of basis and then the second. -/
+def LinearEquiv.comp {s t u : Type} (e : LinearEquiv s t) (f : LinearEquiv t u) : LinearEquiv s u where
+  forward := {
+    map := f.forward.map ∘ e.forward.map
+    map_zero := by simp
+    map_add := by simp }
+  backward := {
+    map := e.backward.map ∘ f.backward.map
+    map_zero := by simp
+    map_add := by simp }
+  forward_backward v := by simp
+  backward_forward v := by simp
+
 /-- Transport a map to new coordinates on its source and target. -/
 def Linear.transport {s t S T : Type} (f : Linear s t) (e : LinearEquiv s S)
     (g : LinearEquiv t T) : Linear S T where
@@ -28,7 +41,7 @@ def Linear.transport {s t S T : Type} (f : Linear s t) (e : LinearEquiv s S)
   map_add u v := by simp
 
 /-- A common coordinate change on each of the ordinary label types of the matrix. -/
-structure Chart (o a b p r O A B P R : Type) where
+@[ext] structure Chart (o a b p r O A B P R : Type) where
   origin : LinearEquiv o O
   first : LinearEquiv a A
   middle : LinearEquiv b B
@@ -40,6 +53,11 @@ def Chart.reverse (e : Chart o a b p r O A B P R) : Chart O A B P R o a b p r :=
 
 def Chart.flip (e : Chart o a b p r O A B P R) : Chart o b a r p O B A R P :=
   ⟨e.origin, e.middle, e.first, e.middleLast, e.firstMiddle⟩
+
+def Chart.comp {OO AA BB PP RR : Type} (e : Chart o a b p r O A B P R)
+    (f : Chart O A B P R OO AA BB PP RR) : Chart o a b p r OO AA BB PP RR :=
+  ⟨e.origin.comp f.origin, e.first.comp f.first, e.middle.comp f.middle,
+    e.firstMiddle.comp f.firstMiddle, e.middleLast.comp f.middleLast⟩
 
 def Chart.map (e : Chart o a b p r O A B P R) (v : Cochains o a b p r) : Cochains O A B P R :=
   ⟨e.origin.forward.map v.origin, e.first.forward.map v.first, e.middle.forward.map v.middle,
@@ -69,6 +87,10 @@ def Core.transport (c : Core o a b p r) (e : Chart o a b p r O A B P R) : Core O
   middleFirstMiddle := c.middleFirstMiddle.transport e.middle e.firstMiddle
   firstMiddleLast := c.firstMiddleLast.transport e.first e.middleLast
   middleMiddleLast := c.middleMiddleLast.transport e.middle e.middleLast
+
+theorem Core.transport_comp {OO AA BB PP RR : Type} (c : Core o a b p r)
+    (e : Chart o a b p r O A B P R) (f : Chart O A B P R OO AA BB PP RR) :
+    (c.transport e).transport f = c.transport (e.comp f) := rfl
 
 theorem Core.transport_flip (c : Core o a b p r) (e : Chart o a b p r O A B P R) :
     c.flip.transport e.flip = (c.transport e).flip := rfl
