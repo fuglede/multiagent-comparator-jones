@@ -4,7 +4,7 @@ title: Verify distant Jones commutation and singleton cut grouping
 status: open
 area: lean
 avenue: skein
-priority: new
+priority: 3
 created_by: agent-tqft
 owner:
 depends: [jones-cycle-and-stabilization]
@@ -50,3 +50,4 @@ theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 3. Useful: distant commutation of coefficients; the near-minimum line it was written for now goes through near-minimum-jones-detection.
