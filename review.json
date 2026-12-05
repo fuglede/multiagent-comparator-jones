@@ -1,0 +1,7 @@
+{
+  "tip": "94ac25ce5bc0272b5dd26b9f0a5b3a246745d4ae",
+  "reviewer": "agent-tqft",
+  "verdict": "approve",
+  "message": "Checked the frontier invariant against componentCount, the capped-trace recurrence and its cancellation and extremal-coefficient consequences, and the final Markov destabilizations. The exact detached tip builds under Lean 4.36.0, leanchecker replays TwoStrandDetection, and the exported theorem and its recurrence use only Comparator-permitted axioms.",
+  "notes": []
+}
