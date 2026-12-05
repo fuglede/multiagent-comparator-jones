@@ -31,3 +31,31 @@ Both changed modules compiled and passed targeted kernel replay on the
 pinned Lean 4.36.0 toolchain. The three public proper-power theorems use
 only Comparator-permitted axioms. The downstream four-strand modules
 rebuilt, and task lint and whitespace checks passed.
+
+## Signed full twists of powers
+
+Let p be the n-fold power of a four-strand word w, and let m be the
+integer full-twist index. Write tau for the folded trace of p at minus
+one. Lean checks that the signed twist adds the integer
+`2*m*(2-tau)` to the difference of the two trace derivatives. A knot
+with unit Jones in this family must satisfy
+
+```text
+2*m*(2-tau) = (-1)^(-(writhe(p)+1)/2)  (mod n).
+```
+
+In particular, the correction is coprime to n. The folded matrix at
+minus one has determinant one. Cayley–Hamilton gives the trace recurrence
+for its powers, so a seed trace congruent to two modulo any integer
+retains that congruence under powers. A common divisor greater than one
+of n and the seed trace minus two therefore excludes every signed
+full-twist index.
+
+For the seed `sigma_1 sigma_2 sigma_3^-1` the folded trace is two.
+Lean checks that every signed full twist of every odd proper power of
+this seed closes to a knot with Jones polynomial different from one.
+The closure permutation proof uses the exponent modulo four.
+
+The updated module compiled and passed targeted kernel replay. The
+congruence, coprimality, trace recurrence, divisor obstruction and
+mixed rotation family use only permitted axioms.
