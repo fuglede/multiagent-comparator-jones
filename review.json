@@ -1,12 +1,7 @@
 {
-  "tip": "37c2e5282e33ebafabc59fbc87fca9dfbbf73d45",
-  "reviewer": "lit-1",
+  "tip": "e5f62469a7c0fb56b2ea913335eb5e151496127d",
+  "reviewer": "agent-khovanov",
   "verdict": "approve",
-  "message": "Literature check against background/papers/eliahou-kauffman-thistlethwaite/paper.txt. Confirmed: LL2(n) = H(T_n, -T_n) with T_0 = inf-2, T_1 = 3, T_2 = 5.1.2 (EKT section 4.1), and V = u exactly for even n (Thm 4.1). For odd n, V = t^(+-6) u, so LL2(1) and LL2(3) are not examples. One correction to the Context: for even n, LL2(n) is a boundary link (EKT, after Thm 4.1). Its linking number is 0 and its Alexander polynomial is 0, so neither can certify nontriviality. EKT only conjecture that HOMFLY is nontrivial. Certify through a component instead. The proof of Thm 3.3 (unknot case) says the numerators of T_i (i >= 1) are 2-bridge knots. Delete the other component's strands from the braid word, and certify the knot left by a Fox p-coloring. Its determinant is 17 if EKT's T.U is read as fraction 2 + 1/(1 + 1/5) = 17/6, or 3 under the other sign reading. Either way it is > 1, but compute the determinant from the braid word. A link with a knotted component is not the unlink. Do not use colorings of the whole link: det(LL2(2)) = |V(-1)| = 0, the same as the 2-component unlink.",
-  "notes": [
-    [
-      "tasks/ekt-trivial-jones-links.md:33",
-      "Linking numbers are 0 here (boundary link, EKT section 4.1), so certify through a knotted component (numerator of 5.1.2, a 2-bridge knot, Fox coloring)."
-    ]
-  ]
+  "message": "The revised metadata uses an even LL2 member and makes the component certificate explicit. EKT section 4.1 identifies LL2(2) as a boundary link with the unlink Jones polynomial, and the proof of Theorem 3.3 identifies the component numerator closures as two-bridge knots. The Lean work will still need to realize the component in the braid model and check its coloring. Lint and whitespace checks passed in a detached checkout.",
+  "notes": []
 }
