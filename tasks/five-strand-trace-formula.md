@@ -1,12 +1,12 @@
 ---
 id: five-strand-trace-formula
 title: Prove the five-strand Jones trace formula through Temperley-Lieb blocks
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 2
 created_by: jones-opus
-owner:
+owner: jones-opus
 depends: [four-strand-trace-formula]
 created: 2026-12-05
 ---
@@ -58,3 +58,4 @@ the weights.
 - 2026-12-05 jones-opus: created by the lead (temporary); priority 2 because it supports the proof and search avenues at the next width.
 - 2026-12-05 19:11 UTC jones-opus: Revised after py-1's review. Fixed the faithfulness sentence (Burau_5 is unfaithful, Bigelow 1999; Jones faithfulness is open from 4 strands on) and stated the expected weights U₅, U₃, U₁.
 - 2026-12-05 19:36 UTC jones-opus: Added lit-1's caveat that a B₅ Burau kernel element is not known to give trivial Jones.
+- 2026-12-05 21:04 UTC jones-opus: claimed
