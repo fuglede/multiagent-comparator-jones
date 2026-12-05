@@ -651,13 +651,76 @@ private theorem batchTrace_correct (model : Model n (Fin size))
         congr 1
         cases s <;> simp [scaledCup] <;> omega
 
+private def filterPackedUnitAtTwo (words : List (BraidWord n)) (v : Nat) : List (BraidWord n) :=
+  (words.zipIdx.filter fun (w,j) => PackedDigits.digit PackedMatchingArithmetic.laneWidth v j ==
+    PackedMatchingArithmetic.residue (-17 * (4 : Int)^n * denominator w)).map Prod.fst
+
 /-- Filter signings of one order in a finite matching model by checking their mod-two-power
 matching traces in a packed vector. -/
 def packedUnitAtTwoForModel (model : Model n (Fin size))
     (order : List (Fin n)) (words : List (BraidWord n)) : List (BraidWord n) :=
-  let v := (batchTrace model order words)[model.identity.val]!
-  (words.zipIdx.filter fun (w,j) => PackedDigits.digit PackedMatchingArithmetic.laneWidth v j ==
-    PackedMatchingArithmetic.residue (-17 * (4 : Int)^n * denominator w)).map Prod.fst
+  filterPackedUnitAtTwo words (batchTrace model order words)[model.identity.val]!
+
+private def nextBatchStates (model : Model n (Fin size)) (index : Fin n)
+    (states : List (Fin size)) : List (Fin size) :=
+  (states ++ states.map (fun m => (model.appendSmoothing m (index, true)).2)).eraseDups
+
+open PackedMatchingArithmetic in
+private def sparseBatchTrace (model : Model n (Fin size)) :
+    List (Fin n) → List (BraidWord n) → List (Fin size) → List (Fin size × Nat)
+  | [], words, states => states.map fun m =>
+    (m, lanes words fun _ => residue (scaledClose n (model.closes m)))
+  | index :: order, words, states =>
+    let tail := sparseBatchTrace model order (words.map List.tail) (nextBatchStates model index states)
+    let positive := lanes words fun w => mask (batchPositive w)
+    let negative := lanes words fun w => mask (!batchPositive w)
+    let guards := lanes words fun _ => payload
+    states.map fun m =>
+      let (loops, target) := model.appendSmoothing m (index, true)
+      let vertical := (tail.lookup m).getD 0
+      (m, if loops = 0 then nonLoop positive negative vertical ((tail.lookup target).getD 0)
+          else PackedMatchingArithmetic.loop guards positive negative vertical)
+
+private theorem sparseBatchLookup (f : Fin size → Nat) (states : List (Fin size))
+    (m : Fin size) (member : m ∈ states) :
+    ((states.map fun j => (j, f j)).lookup m).getD 0 = f m := by
+  induction states with
+  | nil => simp at member
+  | cons j states ih =>
+    by_cases same : m = j
+    · subst j
+      simp
+    · have off : (m == j) = false := Bool.eq_false_iff.mpr (fun equal => same (beq_iff_eq.mp equal))
+      simpa only [List.map_cons, List.lookup, off] using
+        ih ((List.mem_cons.mp member).resolve_left same)
+
+private theorem sparseBatchTrace_eq (model : Model n (Fin size)) (order : List (Fin n))
+    (words : List (BraidWord n)) (states : List (Fin size)) (m : Fin size)
+    (member : m ∈ states) :
+    ((sparseBatchTrace model order words states).lookup m).getD 0 =
+      (batchTrace model order words)[m.val]! := by
+  induction order generalizing words states m with
+  | nil => simp only [sparseBatchTrace, sparseBatchLookup _ _ _ member, batchTrace, batchLookup]
+  | cons index order ih =>
+    have vertical : m ∈ nextBatchStates model index states := by
+      exact List.mem_eraseDups.mpr (List.mem_append_left _ member)
+    have horizontal : (model.appendSmoothing m (index, true)).2 ∈
+        nextBatchStates model index states := by
+      exact List.mem_eraseDups.mpr (List.mem_append_right _ (List.mem_map_of_mem member))
+    simp only [sparseBatchTrace, sparseBatchLookup _ _ _ member, batchTrace, batchLookup,
+      ih _ _ _ vertical, ih _ _ _ horizontal]
+
+/-- Check the packed trace using the matching states reachable from the identity. -/
+def packedUnitAtTwoForModelSparse (model : Model n (Fin size))
+    (order : List (Fin n)) (words : List (BraidWord n)) : List (BraidWord n) :=
+  let v := ((sparseBatchTrace model order words [model.identity]).lookup model.identity).getD 0
+  filterPackedUnitAtTwo words v
+
+theorem packedUnitAtTwoForModelSparse_eq (model : Model n (Fin size))
+    (order : List (Fin n)) (words : List (BraidWord n)) :
+    packedUnitAtTwoForModelSparse model order words = packedUnitAtTwoForModel model order words := by
+  simp only [packedUnitAtTwoForModelSparse, packedUnitAtTwoForModel,
+    sparseBatchTrace_eq model order words [model.identity] model.identity (by simp)]
 
 theorem mem_packedUnitAtTwoForModel_of_unitAtTwo (model : Model n (Fin size))
     (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)

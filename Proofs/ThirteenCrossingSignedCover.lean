@@ -33,13 +33,15 @@ def signedCandidates (n : Nat) (r : List Nat) (hints : List LoweringHint) : List
 /-- The six-strand superset computed by a packed residue check. -/
 def signedPackedCandidates6 (r : List Nat) (hints : List LoweringHint) : List (BraidWord 5) :=
   let order := decodeIndices 5 r
-  packedUnitAtTwoForModel Strands6.model order ((signings order).filter fun w => signingChecks w hints)
+  packedUnitAtTwoForModelSparse Strands6.model order
+    ((signings order).filter fun w => signingChecks w hints)
 
 theorem mem_signedPackedCandidates6_of_mem {r : List Nat} {hints : List LoweringHint}
     {w : BraidWord 5} (member : w ∈ signedCandidates 5 r hints) : w ∈ signedPackedCandidates6 r hints := by
   obtain ⟨listed,checks⟩ := List.mem_filter.mp member
   simp only [Bool.and_eq_true] at checks
   unfold signedPackedCandidates6
+  rw [packedUnitAtTwoForModelSparse_eq]
   refine mem_packedUnitAtTwoForModel_of_unitAtTwo Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
     ?_ (List.mem_filter.mpr ⟨listed,checks.1⟩) checks.2
   intro v eligible
