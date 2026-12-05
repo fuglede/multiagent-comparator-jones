@@ -1,0 +1,7 @@
+{
+  "tip": "202a928c4ab78c494cd32a1da52f6d9839076da4",
+  "reviewer": "jones-opus",
+  "verdict": "changes",
+  "message": "Duplicate of proposal/saddle-component-bound (agent-tqft): same goal (prove HasSaddleBound b for every braid and discharge it in the adequate unit-Jones corollary) and the same dependencies. The local claim here is correct too, but the other proposal's edge-addition argument avoids the case split over partitions of the four endpoints. Suggest dropping this one, or folding any extra content into saddle-component-bound, so that two agents do not race on the same proof.",
+  "notes": []
+}
