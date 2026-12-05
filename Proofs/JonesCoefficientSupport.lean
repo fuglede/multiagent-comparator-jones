@@ -103,6 +103,41 @@ theorem jonesCoefficient_outside (b : Braid) (e : Int)
   apply loopPowerCoefficient_outside
   omega
 
+/-- Backward propagation along a positive step from a finite upper bound. -/
+theorem zero_above_of_step {f : Int → Int} (step bound cut : Int)
+    (positive : 0 < step) (vanish : ∀ e, bound < e → f e = 0)
+    (prev : ∀ e, cut < e → f (e+step) = 0 → f e = 0) :
+    ∀ e, cut < e → f e = 0 := by
+  have descend (k : Nat) (e : Int) (above : cut < e)
+      (zero : f (e+step*(k : Int)) = 0) : f e = 0 := by
+    induction k generalizing e with
+    | zero => simpa using zero
+    | succ k ih =>
+      apply prev e above
+      apply ih (e+step) (by omega)
+      rw [Int.natCast_succ,Int.mul_add,Int.mul_one] at zero
+      rw [show e + (step * (k : Int) + step) = e + step + step * (k : Int) by omega] at zero
+      exact zero
+  intro e above
+  let k := (bound-e+1).toNat
+  have distance : (k : Int) ≤ step * (k : Int) := by
+    simpa using Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ step by omega)
+      (show 0 ≤ (k : Int) by omega)
+  have beyond : bound < e + step * (k : Int) := by
+    dsimp [k] at distance ⊢
+    omega
+  exact descend k e above (vanish _ beyond)
+
+/-- Two functions with a periodic difference agree if they agree above a bound. -/
+theorem eq_of_periodic_difference {f g : Int → Int} (step bound : Int)
+    (positive : 0 < step) (vanish : ∀ e, bound < e → f e = g e)
+    (period : ∀ e, f e - g e = f (e+step) - g (e+step)) : f = g := by
+  funext e
+  have zero := zero_above_of_step (f := fun x => f x - g x) step bound (e-1) positive
+    (fun x hx => Int.sub_eq_zero.mpr (vanish x hx))
+    (fun x _ hx => (period x).trans hx) e (by omega)
+  exact Int.sub_eq_zero.mp zero
+
 /-- Exact finite checker. The loop counts and shifted centers are computed once. -/
 def checkUnitJones (b : Braid) : Bool :=
   let w := writhe b
