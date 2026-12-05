@@ -4,7 +4,7 @@ title: Prove unit-Jones detection at either adequate corner
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [ribbon-saddle-tile, kh-adequate-second-sum]
@@ -52,3 +52,4 @@ passed on Lean 4.36.0. The main declarations use only `propext`,
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov/proof): detection for closures adequate at either constant smoothing, arbitrary parallel multiplicity; a strong restricted-class theorem.
