@@ -180,6 +180,17 @@ private theorem trim_singleton_high (low : BraidWord left) (w : BraidWord 2) (i 
     simp [List.map_reverse,List.map_map,Function.comp_def,HorizontalReflection.reflectCrossing]
   rwa [twice] at turned
 
+/-- A unit-Jones lower factor on three strands can be removed once it has
+an index that occurs exactly once. -/
+theorem overlap_remove_singleton_low (low : BraidWord 2) (high : BraidWord right)
+    (knot : IsKnot (overlap low high)) (unit : jonesCoefficient (overlap low high) = oneCoefficient)
+    (i : Fin 2) (once : (low.map Crossing.index).count i = 1) :
+    MarkovEquivalent (overlap low high) ⟨right,high⟩ := by
+  obtain ⟨small,trim⟩ := trim_singleton_low low high i once
+  obtain ⟨_,_,smallUnit,_⟩ := overlap_unit_knot_factors small high (isKnot_of_markov trim knot)
+    ((jonesCoefficient_markov trim).symm.trans unit)
+  exact trim.trans (overlap_remove_small_low small high (by decide) smallUnit)
+
 /-- Remove a doubled, unit-Jones three-strand factor on the lower side. -/
 theorem overlap_remove_doubled_low (low : BraidWord 2) (high : BraidWord right)
     (knot : IsKnot (overlap low high)) (unit : jonesCoefficient (overlap low high) = oneCoefficient)
@@ -187,11 +198,9 @@ theorem overlap_remove_doubled_low (low : BraidWord 2) (high : BraidWord right)
     MarkovEquivalent (overlap low high) ⟨right,high⟩ := by
   obtain ⟨kl,_,ul,_⟩ := overlap_unit_knot_factors low high knot unit
   obtain ⟨word,artin,i,once⟩ := singleton_of_doubled_unit_factor low kl ul double
-  obtain ⟨small,trim⟩ := trim_singleton_low word high i once
-  have move := (overlap_artin_low artin high).trans trim
-  obtain ⟨_,_,smallUnit,_⟩ := overlap_unit_knot_factors small high (isKnot_of_markov move knot)
-    ((jonesCoefficient_markov move).symm.trans unit)
-  exact move.trans (overlap_remove_small_low small high (by decide) smallUnit)
+  have move := overlap_artin_low artin high
+  exact move.trans (overlap_remove_singleton_low word high (isKnot_of_markov move knot)
+    ((jonesCoefficient_markov move).symm.trans unit) i once)
 
 /-- Remove a doubled, unit-Jones three-strand factor on the upper side. -/
 theorem overlap_remove_doubled_high (low : BraidWord left) (high : BraidWord 2)
