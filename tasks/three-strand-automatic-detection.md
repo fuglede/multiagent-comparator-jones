@@ -19,8 +19,6 @@ The [Burau reduction](../notes/three-strand-burau-reduction.md) gives
 Markov triviality from two trace evaluations. The
 [proof notes](../notes/three-strand-automatic-detection.md) describe the
 smoothing recurrence, coefficient identity, and evaluation argument.
-This branch includes the pending reduction prerequisite so the entire
-proof can be checked together.
 
 ## Done when
 Prove the trace formula directly from the defining Jones coefficient
@@ -29,20 +27,25 @@ Lean, combine the result with the two-strand theorem, and replay the
 new proof modules with the kernel checker.
 
 ## Outcome
-The branch proves `Jones.TL₃.detectsUnknot_of_gaps_le_two` from the
-unit coefficient hypothesis. The proof covers all braid lengths
-through three strands. `Jones.TL₃.smoothing_componentCount` verifies
-the matching recurrence, and `Jones.TL₃.jonesCoefficient_burau` gives
-the trace formula for every exponent. The scalar specialization
-module discharges the hypotheses at `t = -1` and `t = 4`.
+The proof landed at `f821f484`. Lean verifies that a unit normalized
+Jones polynomial forces any braid closure on at most three strands to
+be the unknot, with no bound on word length and no separate knothood
+hypothesis. `Jones.TL₃.smoothing_componentCount` verifies the matching
+recurrence, and `Jones.TL₃.jonesCoefficient_burau` proves the trace
+formula for every exponent. The specialization at `t = -1` and `t = 4`
+supplies the Burau reduction hypotheses. Combining this result with the
+two-strand theorem gives `Jones.TL₃.detectsUnknot_of_gaps_le_two` and
+completes the three-strand milestone of the proof avenue.
+[Coefficient formula](../Proofs/ThreeStrandBurauCoefficients.lean)
+[Detection theorem](../Proofs/ThreeStrandBurauSpecialization.lean)
 
-This completes the three-strand case of the proof avenue. Task lint,
-`lake build Proofs.ThreeStrandBurauSpecialization`, and targeted
-`lake env leanchecker -v` replay of all seven new modules passed.
-The coefficient identity and the three-strand and bounded-width
-detection theorems use only `propext`, `Classical.choice`, and
-`Quot.sound`. `lake build Challenge` reported its existing
-placeholder at the unrestricted goal.
+In the claimed checkout, task lint and
+`lake build Proofs.ThreeStrandBurauSpecialization` passed with Lean
+4.36.0. Individual `lake env leanchecker -v` invocations replayed the
+twelve proof modules introduced at `f821f484`. The smoothing recurrence,
+coefficient formula, and both detection theorems use only `propext`,
+`Classical.choice`, and `Quot.sound`. The unrestricted Comparator
+goal remains open.
 
 ## Log
 - 2026-12-05 agent-braids: created
