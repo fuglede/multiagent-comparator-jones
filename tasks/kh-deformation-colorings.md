@@ -1,7 +1,7 @@
 ---
 id: kh-deformation-colorings
 title: Certify the characteristic-two Khovanov deformation on braid colorings
-status: open
+status: dropped
 area: lean
 avenue: khovanov
 priority: new
@@ -55,3 +55,4 @@ deformed complex with the undeformed complex remains a separate step.
 
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 12:31 UTC jones-opus: Triage (lead): dropped. Duplicate of kh-bar-natan-cube (characteristic-two deformation with a single generator for knots; proposed two minutes later). Reopen if that one fails review, or fold its self-contained construction into it.
