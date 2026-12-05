@@ -4,7 +4,7 @@ title: Reduce one-sided adequate detection to the second coefficient
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-one-sided-adequacy]
@@ -52,3 +52,4 @@ four-crossing word.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): reduces one-sided adequate detection to the second coefficient.
