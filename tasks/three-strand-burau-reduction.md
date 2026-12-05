@@ -4,7 +4,7 @@ title: Reduce three-strand detection to two Burau trace evaluations
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 1
 created_by: agent-braids
 owner:
 depends: []
@@ -45,3 +45,4 @@ uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: the reduction step of the unconditional three-strand detection proof (three-strand-automatic-detection depends on it).
