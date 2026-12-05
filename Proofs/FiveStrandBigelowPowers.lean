@@ -2,10 +2,11 @@ import Proofs.FiveStrandBlockAction
 import Proofs.FiveStrandBigelowInsertion
 
 /-!
-# Positive powers of the Bigelow insertion
+# Nonzero integral powers of the Bigelow insertion
 
 The five-dimensional block at bracket parameter two has an exact
-order-five recurrence. The signed traces grow away from zero.
+order-five recurrence for either direction of the power. The signed
+traces grow away from zero.
 -/
 
 namespace Jones.TL₅.BigelowPower
@@ -188,7 +189,11 @@ private theorem wordMatrix_trace (w : BraidWord 4) :
   rw [← fastFiveBlockTrace_eq]
   exact (sum5_eq _).symm
 
-private def betaData : Dense :=
+private def seed : Sign → BraidWord 4
+  | .positive => bigelowWord
+  | .negative => ArtinWord.inverseWord bigelowWord
+
+private def positiveData : Dense :=
   #[#[(227066136482844880418492150503764059102121871644183187607508869989594202448276065909041 : Rat)/22300745198530623141535718272648361505980416,
     (-3682252585644390524928913471400765050254237751397932497909749286057084478969154625 : Rat)/89202980794122492566142873090593446023921664,
     (-14380069913455775908127897089163597471550224520967224169369406046280902358173375 : Rat)/332306998946228968225951765070086144,
@@ -215,6 +220,37 @@ private def betaData : Dense :=
     (15421222254626482212996189077547855600364052905620115124433404120289686625 : Rat)/20769187434139310514121985316880384,
     (-14267961625953789782230129533751006025736612992568231716600958736472776649482049 : Rat)/1329227995784915872903807060280344576]]
 
+private def inverseData : Dense :=
+  #[#[(955112611644914427550709734832647647110155368432051396558384795027174347246401 : Rat)/1393796574908163946345982392040522594123776,
+    (-245352012269036698754661815293394279393702627007311456333470805134057880413346625 : Rat)/348449143727040986586495598010130648530944,
+    (11784295297492980271874139134977304650354584029631290405948144154015933375 : Rat)/5575186299632655785383929568162090376495104,
+    (244396886969307376861946700145803514031287486868127803152249825089183170501282625 : Rat)/1393796574908163946345982392040522594123776,
+    (-60044952809505642105626798368193395035086276919117274007290878190796625 : Rat)/5575186299632655785383929568162090376495104],
+  #[(62549610606972516523703616172153676200831434090722887072848749508460018413242648625 : Rat)/348449143727040986586495598010130648530944,
+    (-16067919784490161882010878017217917136844923610379850621336883717552020104337432483889 : Rat)/87112285931760246646623899502532662132736,
+    (771744685546827090308269051556398252007593209809409896367983511099830711367375 : Rat)/1393796574908163946345982392040522594123776,
+    (16005369342950030951337762931003668194477597796724539522337241315340385452810078488625 : Rat)/348449143727040986586495598010130648530944,
+    (-3932299051815810160367375831370967822368208388628861350217294005653322402625 : Rat)/1393796574908163946345982392040522594123776],
+  #[(14382873294217673551545463020251657684993486626635496185201116968155796156034625 : Rat)/89202980794122492566142873090593446023921664,
+    (-3694712918583923141875775166161856071704471247431875239487604161948684650936450625 : Rat)/22300745198530623141535718272648361505980416,
+    (177457635946806392852439702287663791016657859619077818627008333829951652031 : Rat)/356811923176489970264571492362373784095686656,
+    (3680329854222067836966316676938519421363912246139443995892673380618786315513474625 : Rat)/89202980794122492566142873090593446023921664,
+    (-904206412612494974514861840449380562215955171868345146366287092823724625 : Rat)/356811923176489970264571492362373784095686656],
+  #[(941923607179583290435955225629381722013274520014142625859677980247730070361610882625 : Rat)/22300745198530623141535718272648361505980416,
+    (-241963983730892610330168985874392217511266127319627961771242373177961658644739449986625 : Rat)/5575186299632655785383929568162090376495104,
+    (11621567760022298488754675346474472308248204013257778439657359528998050896093375 : Rat)/89202980794122492566142873090593446023921664,
+    (241022047610836443099281030779963833210334088540108491815470185813013656726294204223041 : Rat)/22300745198530623141535718272648361505980416,
+    (-59215801208877867197769915073578283321910123313572453748755634249486590636625 : Rat)/89202980794122492566142873090593446023921664],
+  #[(124965326798652736279674287439174464234275741684373778735082538455874625 : Rat)/5575186299632655785383929568162090376495104,
+    (-32101444395235290424778054267953305326372655170591194624533726869429570625 : Rat)/1393796574908163946345982392040522594123776,
+    (1541837365563141675062845185131387743300542234196418660210384925375 : Rat)/22300745198530623141535718272648361505980416,
+    (31976477408349025915932287524781495158934676979239802895255175391662914625 : Rat)/5575186299632655785383929568162090376495104,
+    (-7856180579090690422111130100836868539514634601424589891383984209 : Rat)/22300745198530623141535718272648361505980416]]
+
+private def betaData : Sign → Dense
+  | .positive => positiveData
+  | .negative => inverseData
+
 private def baseData : Dense :=
   #[#[0, 0, 0, (-1 : Rat)/256, 0], #[0, 0, 0, 0, (-1 : Rat)/256], #[0, (-1 : Rat)/256, 0, 0, 0],
   #[(1 : Rat)/16, (-1 : Rat)/64, 0, 0, (-1 : Rat)/64], #[0, 0, (1 : Rat)/16, (-1 : Rat)/64, 0]]
@@ -226,17 +262,17 @@ private def coefficients : Array Rat :=
   (-512754072727918566349504495857542797887555005113856588419536439804394007491782727440681261515640656201546011781991404385 : Rat)/1606938044258990275541962092341162602522202993782792835301376,
   (61957846430989313940394145305559888155338130145564954689380208371473344097893215483457345 : Rat)/356811923176489970264571492362373784095686656]
 
-set_option maxHeartbeats 1500000 in
-private theorem betaMatrix_eq :
-    block1WordMatrix (loopValue 2) (cupWeight 2) bigelowWord = betaData := by
-  decide +kernel
+set_option maxHeartbeats 2000000 in
+private theorem betaMatrix_eq (d : Sign) :
+    block1WordMatrix (loopValue 2) (cupWeight 2) (seed d) = betaData d := by
+  cases d <;> decide +kernel
 
 private theorem baseMatrix_eq :
     block1WordMatrix (loopValue 2) (cupWeight 2) fiveStrandUnknotWord = baseData := by
   decide +kernel
 
-private def negBeta : Dense := pack (scale (-1) (unpack betaData))
-private def nmat : Mat := unpack negBeta
+private def negBeta (d : Sign) : Dense := pack (scale (-1) (unpack (betaData d)))
+private def nmat (d : Sign) : Mat := unpack (negBeta d)
 private def amat : Mat := unpack baseData
 
 private def recurrenceRhs (a : Dense) : Mat :=
@@ -247,55 +283,65 @@ private def recurrenceRhs (a : Dense) : Mat :=
     coefficients[4]! (unpack (densePower a 4))
 
 set_option maxHeartbeats 1800000 in
-private theorem checkedMatrixRecurrence :
-    densePower negBeta 5 = pack (recurrenceRhs negBeta) := by
-  decide +kernel
+private theorem checkedMatrixRecurrence (d : Sign) :
+    densePower (negBeta d) 5 = pack (recurrenceRhs (negBeta d)) := by
+  cases d <;> decide +kernel
 
-private theorem matrixRecurrence :
-    power nmat 5 = addScaled (addScaled (addScaled (addScaled (scale coefficients[0]! one)
-      coefficients[1]! (power nmat 1)) coefficients[2]! (power nmat 2))
-      coefficients[3]! (power nmat 3)) coefficients[4]! (power nmat 4) := by
-  have h := congrArg unpack checkedMatrixRecurrence
+private theorem matrixRecurrence (d : Sign) :
+    power (nmat d) 5 = addScaled (addScaled (addScaled (addScaled (scale coefficients[0]! one)
+      coefficients[1]! (power (nmat d) 1)) coefficients[2]! (power (nmat d) 2))
+      coefficients[3]! (power (nmat d) 3)) coefficients[4]! (power (nmat d) 4) := by
+  have h := congrArg unpack (checkedMatrixRecurrence d)
   simpa only [densePower_eq, unpack_pack, recurrenceRhs, nmat] using h
 
-private def values : Nat → Rat := fun k => tr (mul amat (power nmat k))
+private def values (d : Sign) (k : Nat) : Rat := tr (mul amat (power (nmat d) k))
 
-private theorem values_rec (k : Nat) :
-    values (k+5) = coefficients[0]!*values k + coefficients[1]!*values (k+1) +
-      coefficients[2]!*values (k+2) + coefficients[3]!*values (k+3) +
-      coefficients[4]!*values (k+4) := by
+private theorem values_rec (d : Sign) (k : Nat) :
+    values d (k+5) = coefficients[0]!*values d k + coefficients[1]!*values d (k+1) +
+      coefficients[2]!*values d (k+2) + coefficients[3]!*values d (k+3) +
+      coefficients[4]!*values d (k+4) := by
   unfold values
   rw [power_add, ← mul_assoc, matrixRecurrence]
   simp only [trace_mul_addScaled, mul_scale, trace_scale, mul_one]
   simp only [mul_assoc, ← power_add]
 
-private def denseValues (k : Nat) : Rat := tr (mul amat (unpack (densePower negBeta k)))
+private def denseValues (d : Sign) (k : Nat) : Rat :=
+  tr (mul amat (unpack (densePower (negBeta d) k)))
 
-private theorem denseValues_eq (k : Nat) : denseValues k = values k := by
+private theorem denseValues_eq (d : Sign) (k : Nat) : denseValues d k = values d k := by
   simp only [denseValues, values, nmat, densePower_eq]
 
-private theorem values_pos (n : Nat) : 0 < values (n+1) := by
+private theorem values_pos (d : Sign) (n : Nat) : 0 < values d (n+1) := by
   let bound : Rat := 2^(100 : Nat)
   have last : 5*bound ≤ coefficients[4]! := by decide +kernel
   have lower₀ : -(bound*bound) ≤ coefficients[0]! := by decide +kernel
   have lower₁ : -(bound*bound) ≤ coefficients[1]! := by decide +kernel
   have lower₂ : -(bound*bound) ≤ coefficients[2]! := by decide +kernel
   have lower₃ : -(bound*bound) ≤ coefficients[3]! := by decide +kernel
-  have zero : 0 ≤ denseValues 0 := by decide +kernel
-  have first : 0 < denseValues 1 := by decide +kernel
-  have starts (i : Fin 4) : bound*denseValues i.val ≤ denseValues (i.val+1) := by
-    rcases fin_four i with rfl | rfl | rfl | rfl <;> decide +kernel
+  have zero : 0 ≤ denseValues d 0 := by cases d <;> decide +kernel
+  have first : 0 < denseValues d 1 := by cases d <;> decide +kernel
+  have starts (i : Fin 4) : bound*denseValues d i.val ≤ denseValues d (i.val+1) := by
+    cases d <;> rcases fin_four i with rfl | rfl | rfl | rfl <;> decide +kernel
   simp only [denseValues_eq] at zero first starts
-  exact pos_of_dominant_orderFive_recurrence values bound _ _ _ _ _
-    (by decide +kernel) last lower₀ lower₁ lower₂ lower₃ zero first starts values_rec n
+  exact pos_of_dominant_orderFive_recurrence (values d) bound _ _ _ _ _
+    (by decide +kernel) last lower₀ lower₁ lower₂ lower₃ zero first starts (values_rec d) n
 
-private def wordPower : Nat → BraidWord 4
+private def wordPower (d : Sign) : Nat → BraidWord 4
   | 0 => []
-  | n+1 => wordPower n ++ bigelowWord
+  | n+1 => wordPower d n ++ seed d
 
 /-- The standard five-strand unknot followed by a power of Bigelow's
-commutator. -/
-def insertion (n : Nat) : BraidWord 4 := fiveStrandUnknotWord ++ wordPower n
+commutator or its inverse. -/
+def signedInsertion (d : Sign) (n : Nat) : BraidWord 4 := fiveStrandUnknotWord ++ wordPower d n
+
+/-- The standard five-strand unknot followed by a nonnegative power of
+Bigelow's commutator. -/
+def insertion (n : Nat) : BraidWord 4 := signedInsertion .positive n
+
+/-- The standard five-strand unknot followed by an integral power of
+Bigelow's commutator. -/
+def exponentInsertion (k : Int) : BraidWord 4 :=
+  signedInsertion (if k < 0 then .negative else .positive) k.natAbs
 
 private theorem follow_outside (indices : List (Fin 4)) (k : Nat) (outside : 5 ≤ k) :
     ClosurePermutation.follow indices k = k := by
@@ -308,48 +354,56 @@ private theorem follow_outside (indices : List (Fin 4)) (k : Nat) (outside : 5 �
     change ClosurePermutation.follow indices (ClosurePermutation.swap i.val k) = k
     rw [swap, ih k outside]
 
-private theorem beta_follow (k : Nat) :
-    ClosurePermutation.follow (bigelowWord.map Crossing.index) k = k := by
+private theorem seed_follow (d : Sign) (k : Nat) :
+    ClosurePermutation.follow ((seed d).map Crossing.index) k = k := by
   by_cases inside : k < 5
   · have values : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 := by omega
-    rcases values with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
+    cases d <;> rcases values with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
   · exact follow_outside _ _ (by omega)
 
-private theorem power_follow (n k : Nat) :
-    ClosurePermutation.follow ((wordPower n).map Crossing.index) k = k := by
+private theorem power_follow (d : Sign) (n k : Nat) :
+    ClosurePermutation.follow ((wordPower d n).map Crossing.index) k = k := by
   induction n generalizing k with
   | zero => rfl
   | succ n ih =>
     rw [wordPower, List.map_append, ClosurePermutation.follow, List.foldl_append]
-    change ClosurePermutation.follow (bigelowWord.map Crossing.index)
-      (ClosurePermutation.follow ((wordPower n).map Crossing.index) k) = k
-    rw [beta_follow, ih]
+    change ClosurePermutation.follow ((seed d).map Crossing.index)
+      (ClosurePermutation.follow ((wordPower d n).map Crossing.index) k) = k
+    rw [seed_follow, ih]
 
 /-- Every power insertion has a one-component closure. -/
-theorem insertion_isKnot (n : Nat) : IsKnot ⟨4,insertion n⟩ := by
+theorem signedInsertion_isKnot (d : Sign) (n : Nat) : IsKnot ⟨4,signedInsertion d n⟩ := by
   have same (k : Nat) :
-      ClosurePermutation.follow ((insertion n).map Crossing.index) k =
+      ClosurePermutation.follow ((signedInsertion d n).map Crossing.index) k =
         ClosurePermutation.follow (fiveStrandUnknotWord.map Crossing.index) k := by
-    rw [insertion, List.map_append, ClosurePermutation.follow, List.foldl_append]
-    exact power_follow n _
-  change componentCount ((insertion n).map fun c => (c.index, .crossed)) = 1
+    rw [signedInsertion, List.map_append, ClosurePermutation.follow, List.foldl_append]
+    exact power_follow d n _
+  change componentCount ((signedInsertion d n).map fun c => (c.index, .crossed)) = 1
   rw [ClosurePermutation.componentCount_eq_cycleCount, ClosurePermutation.cycleCount_eq_of_follow_eq same]
   decide +kernel
 
-private theorem wordMatrix_wordPower (n : Nat) :
-    wordMatrix (wordPower n) = power (wordMatrix bigelowWord) n := by
+/-- Every nonnegative power insertion has a one-component closure. -/
+theorem insertion_isKnot (n : Nat) : IsKnot ⟨4,insertion n⟩ :=
+  signedInsertion_isKnot .positive n
+
+/-- Every integral power insertion has a one-component closure. -/
+theorem exponentInsertion_isKnot (k : Int) : IsKnot ⟨4,exponentInsertion k⟩ :=
+  signedInsertion_isKnot _ _
+
+private theorem wordMatrix_wordPower (d : Sign) (n : Nat) :
+    wordMatrix (wordPower d n) = power (wordMatrix (seed d)) n := by
   induction n with
   | zero => exact wordMatrix_nil
   | succ n ih => rw [wordPower, wordMatrix_append, ih, power]
 
-private theorem values_trace (n : Nat) :
-    values n = (-1 : Rat)^n*fiveBlockTrace 2 (insertion n) := by
-  have beta : unpack betaData = wordMatrix bigelowWord :=
-    congrArg unpack betaMatrix_eq.symm
+private theorem values_trace (d : Sign) (n : Nat) :
+    values d n = (-1 : Rat)^n*fiveBlockTrace 2 (signedInsertion d n) := by
+  have beta : unpack (betaData d) = wordMatrix (seed d) :=
+    congrArg unpack (betaMatrix_eq d).symm
   have base : amat = wordMatrix fiveStrandUnknotWord :=
     congrArg unpack baseMatrix_eq.symm
   rw [values, nmat, negBeta, unpack_pack, beta, base, power_neg, mul_scale, trace_scale,
-    ← wordMatrix_wordPower, ← wordMatrix_append, wordMatrix_trace, insertion]
+    ← wordMatrix_wordPower, ← wordMatrix_append, wordMatrix_trace, signedInsertion]
 
 private theorem burau_append (t ti : Rat) (u v : BraidWord 4) (x : Column4 Rat) :
     burauWord4 t ti (u ++ v) x = burauWord4 t ti u (burauWord4 t ti v x) := by
@@ -357,38 +411,70 @@ private theorem burau_append (t ti : Rat) (u v : BraidWord 4) (x : Column4 Rat) 
   | nil => rfl
   | cons c u ih => simp only [List.cons_append, burauWord4, ih]
 
-private theorem burau_wordPower (t : Rat) (ht : t ≠ 0) (n : Nat) (i : Fin 4) :
-    burauWord4 t t⁻¹ (wordPower n) (supported i 1) = supported i 1 := by
+private theorem burauGenerator_inverse (t : Rat) (ht : t ≠ 0) (c : Crossing 4)
+    (u : Column4 Rat) :
+    burauGenerator4 t t⁻¹ ⟨c.index,c.sign.flip⟩ (burauGenerator4 t t⁻¹ c u) = u := by
+  have inv : t*t⁻¹ = 1 := Rat.mul_inv_cancel _ ht
+  obtain ⟨index,sign⟩ := c
+  funext j
+  rcases fin_four index with rfl | rfl | rfl | rfl <;>
+    rcases fin_four j with rfl | rfl | rfl | rfl <;> cases sign <;>
+    simp [burauGenerator4, Sign.flip] <;> grind
+
+private theorem burau_inverse_left (t : Rat) (ht : t ≠ 0) (w : BraidWord 4)
+    (u : Column4 Rat) :
+    burauWord4 t t⁻¹ (ArtinWord.inverseWord w) (burauWord4 t t⁻¹ w u) = u := by
+  induction w generalizing u with
+  | nil => rfl
+  | cons c w ih =>
+    rw [ArtinWord.inverseWord, burau_append]
+    simp only [burauWord4, burauGenerator_inverse t ht]
+    exact ih u
+
+private theorem burau_seed (t : Rat) (ht : t ≠ 0) (d : Sign) (i : Fin 4) :
+    burauWord4 t t⁻¹ (seed d) (supported i 1) = supported i 1 := by
+  cases d with
+  | positive => exact bigelowWord_reducedBurau_identity t ht i
+  | negative =>
+    have h := burau_inverse_left t ht bigelowWord (supported i 1)
+    rw [bigelowWord_reducedBurau_identity t ht] at h
+    exact h
+
+private theorem burau_wordPower (t : Rat) (ht : t ≠ 0) (d : Sign) (n : Nat) (i : Fin 4) :
+    burauWord4 t t⁻¹ (wordPower d n) (supported i 1) = supported i 1 := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [wordPower, burau_append, bigelowWord_reducedBurau_identity t ht, ih]
+  | succ n ih => rw [wordPower, burau_append, burau_seed t ht, ih]
 
 private theorem writhe_append (u v : BraidWord 4) : writhe (u ++ v) = writhe u + writhe v := by
   simp [writhe, List.map_append, List.sum_append]
 
-private theorem writhe_wordPower (n : Nat) : writhe (wordPower n) = 0 := by
+private theorem seed_writhe (d : Sign) : writhe (seed d) = 0 := by
+  cases d <;> decide +kernel
+
+private theorem writhe_wordPower (d : Sign) (n : Nat) : writhe (wordPower d n) = 0 := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [wordPower, writhe_append, ih, show writhe bigelowWord = 0 by decide +kernel, Int.add_zero]
+    rw [wordPower, writhe_append, ih, seed_writhe d, Int.add_zero]
 
-private theorem trace_zero_of_unit (n : Nat) (unit : jonesCoefficient ⟨4,insertion n⟩ = oneCoefficient) :
-    fiveBlockTrace 2 (insertion n) = 0 := by
-  have sameWrithe : writhe (insertion n) = writhe fiveStrandUnknotWord := by
-    rw [insertion, writhe_append, writhe_wordPower, Int.add_zero]
-  have sameParity : parity (insertion n) = parity fiveStrandUnknotWord := by simp [parity, sameWrithe]
+private theorem trace_zero_of_unit (d : Sign) (n : Nat) (unit : jonesCoefficient ⟨4,signedInsertion d n⟩ = oneCoefficient) :
+    fiveBlockTrace 2 (signedInsertion d n) = 0 := by
+  have sameWrithe : writhe (signedInsertion d n) = writhe fiveStrandUnknotWord := by
+    rw [signedInsertion, writhe_append, writhe_wordPower, Int.add_zero]
+  have sameParity : parity (signedInsertion d n) = parity fiveStrandUnknotWord := by simp [parity, sameWrithe]
   have inverse : ((2 : Rat)^(-4 : Int))⁻¹ = (2 : Rat)^(4 : Int) := by decide +kernel
   have row (i : Fin 4) :
-      burauWord4 ((2 : Rat)^(-4 : Int)) ((2 : Rat)^(4 : Int)) (insertion n) (supported i 1) =
+      burauWord4 ((2 : Rat)^(-4 : Int)) ((2 : Rat)^(4 : Int)) (signedInsertion d n) (supported i 1) =
         burauWord4 ((2 : Rat)^(-4 : Int)) ((2 : Rat)^(4 : Int)) fiveStrandUnknotWord (supported i 1) := by
-    rw [insertion, burau_append, ← inverse, burau_wordPower _ (by decide +kernel)]
-  have sameTrace : standardBurauTrace4 ((2 : Rat)^(-4 : Int)) ((2 : Rat)^(4 : Int)) (insertion n) =
+    rw [signedInsertion, burau_append, ← inverse, burau_wordPower _ (by decide +kernel)]
+  have sameTrace : standardBurauTrace4 ((2 : Rat)^(-4 : Int)) ((2 : Rat)^(4 : Int)) (signedInsertion d n) =
       standardBurauTrace4 ((2 : Rat)^(-4 : Int)) ((2 : Rat)^(4 : Int)) fiveStrandUnknotWord := by
     simp only [standardBurauTrace4, row]
   have traceBase : fiveBlockTrace 2 fiveStrandUnknotWord = 0 := by
     rw [← fastFiveBlockTrace_eq]
     decide +kernel
-  have constraint := unitJones_trace_constraint 2 (by decide) (insertion n) unit
+  have constraint := unitJones_trace_constraint 2 (by decide) (signedInsertion d n) unit
   have start := unitJones_trace_constraint 2 (by decide) fiveStrandUnknotWord
     fiveStrandUnknotWord_unitJones
   rw [sameWrithe, sameParity, sameTrace] at constraint
@@ -397,19 +483,47 @@ private theorem trace_zero_of_unit (n : Nat) (unit : jonesCoefficient ⟨4,inser
   have factor_ne : factor * U₁ (loopValue 2) ≠ 0 := by decide +kernel
   change loopValue 2 = factor *
     (U₅ (loopValue 2)+U₃ (loopValue 2)*standardBurauTrace4 _ _ fiveStrandUnknotWord+
-      U₁ (loopValue 2)*fiveBlockTrace 2 (insertion n)) at constraint
+      U₁ (loopValue 2)*fiveBlockTrace 2 (signedInsertion d n)) at constraint
   change loopValue 2 = factor *
     (U₅ (loopValue 2)+U₃ (loopValue 2)*standardBurauTrace4 _ _ fiveStrandUnknotWord+
       U₁ (loopValue 2)*0) at start
   grind only
 
+/-- Every positive power of Bigelow's commutator or its inverse changes
+the Jones polynomial of the standard five-strand unknot. -/
+theorem signedInsertion_nonunit (d : Sign) (n : Nat) :
+    jonesCoefficient ⟨4,signedInsertion d (n+1)⟩ ≠ oneCoefficient := by
+  intro unit
+  have positive := values_pos d n
+  rw [values_trace, trace_zero_of_unit _ _ unit, Rat.mul_zero] at positive
+  exact (by decide : ¬ (0 : Rat) < 0) positive
+
 /-- Every positive power of Bigelow's commutator changes the Jones
 polynomial of the standard five-strand unknot. -/
 theorem insertion_nonunit (n : Nat) :
-    jonesCoefficient ⟨4,insertion (n+1)⟩ ≠ oneCoefficient := by
-  intro unit
-  have positive := values_pos n
-  rw [values_trace, trace_zero_of_unit _ unit, Rat.mul_zero] at positive
-  exact (by decide : ¬ (0 : Rat) < 0) positive
+    jonesCoefficient ⟨4,insertion (n+1)⟩ ≠ oneCoefficient :=
+  signedInsertion_nonunit .positive n
+
+/-- Every nonzero integral power of Bigelow's commutator changes the
+Jones polynomial of the standard five-strand unknot. -/
+theorem exponentInsertion_nonunit (k : Int) (nonzero : k ≠ 0) :
+    jonesCoefficient ⟨4,exponentInsertion k⟩ ≠ oneCoefficient := by
+  have positive : 0 < k.natAbs := Int.natAbs_pos.mpr nonzero
+  obtain ⟨n, magnitude⟩ : ∃ n : Nat, k.natAbs = n+1 :=
+    ⟨k.natAbs-1, by omega⟩
+  rw [exponentInsertion, magnitude]
+  exact signedInsertion_nonunit _ n
+
+/-- The zero exponent is the unique unit-Jones member of the integral
+power family. -/
+theorem exponentInsertion_unit_iff (k : Int) :
+    jonesCoefficient ⟨4,exponentInsertion k⟩ = oneCoefficient ↔ k = 0 := by
+  constructor
+  · intro unit
+    by_cases zero : k = 0
+    · exact zero
+    · exact False.elim (exponentInsertion_nonunit k zero unit)
+  · rintro rfl
+    exact fiveStrandUnknotWord_unitJones
 
 end Jones.TL₅.BigelowPower
