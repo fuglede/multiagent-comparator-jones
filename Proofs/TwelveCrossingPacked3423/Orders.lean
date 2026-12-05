@@ -1,37 +1,30 @@
-import Proofs.TwelveCrossingPacked3423.Data
+import Proofs.TwelveCrossingPacked3423.OrderBlocks1
+import Proofs.TwelveCrossingPacked3423.OrderBlocks2
+import Proofs.TwelveCrossingPacked3423.OrderBlocks3
+import Proofs.TwelveCrossingPacked3423.OrderBlocks4
 
 namespace Jones.TwelveCrossing.PackedProfiles.P3423
 
-open AdjacentProjection
-
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 0
 set_option maxRecDepth 8192
 
-private def firsts3423 : List (List Bool) := [[false, true, true, true, false, true, false], [false, true, true, false, true, true, false], [false, true, false, true, true, true, false], [false, true, true, true, false, false, true], [false, true, true, false, true, false, true], [false, true, false, true, true, false, true], [false, false, true, true, true, false, true], [false, true, true, false, false, true, true], [false, true, false, true, false, true, true], [false, false, true, true, false, true, true], [false, true, false, false, true, true, true], [false, false, true, false, true, true, true]]
-
-private theorem firstsChecked3423 :
-    initialTraces profile3423 = firsts3423 := by
+private theorem firstsChecked : initialTraces profile3423 = firsts := by
   decide +kernel
 
-private def seconds3423 : List (List Bool) := [[true, false, true, false, false, false], [true, false, false, true, false, false], [false, true, false, true, false, false], [true, false, false, false, true, false], [false, true, false, false, true, false], [false, false, true, false, true, false], [false, true, false, false, false, true], [false, false, true, false, false, true], [false, false, false, true, false, true]]
-
-private theorem secondsChecked3423 :
-    secondTraces profile3423 = seconds3423 := by
+private theorem secondsChecked : secondTraces profile3423 = seconds := by
   decide +kernel
 
-private def thirds3423 : List (List Bool) := [[true, true, false, true, false], [true, false, true, true, false], [true, false, true, false, true], [false, true, true, false, true], [false, true, false, true, true]]
-
-private theorem thirdsChecked3423 :
-    thirdTraces profile3423 = thirds3423 := by
-  decide +kernel
-
-private theorem traceBlock3423 :
-    ordersForTraceBlock profile3423 firsts3423 seconds3423 thirds3423 = entries3423.map Prod.fst := by
+private theorem thirdsChecked : thirdTraces profile3423 = thirds := by
   decide +kernel
 
 theorem orders3423 : ordersFor profile3423 = entries3423.map Prod.fst := by
-  rw [ordersFor_eq_traceBlock profile3423 (by decide +kernel), firstsChecked3423,
-    secondsChecked3423, thirdsChecked3423]
-  exact traceBlock3423
+  rw [ordersFor_eq_traceBlock profile3423 (by decide +kernel), firstsChecked,
+    secondsChecked, thirdsChecked]
+  unfold firsts seconds
+  simp only [ordersForTraceBlock_append_first,
+    ordersBlock0_0, ordersBlock1_0, ordersBlock2_0, ordersBlock3_0, ordersBlock4_0,
+    ordersBlock5_0, ordersBlock6_0, ordersBlock7_0, ordersBlock8_0, ordersBlock9_0,
+    ordersBlock10_0, ordersBlock11_0, List.nil_append, List.append_nil]
+  rfl
 
 end Jones.TwelveCrossing.PackedProfiles.P3423

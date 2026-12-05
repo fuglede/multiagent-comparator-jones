@@ -4,7 +4,7 @@ namespace Jones.TwelveCrossing.PackedProfiles.P3423
 
 open AdjacentProjection
 
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 0
 set_option maxRecDepth 8192
 
 theorem hints3423 :

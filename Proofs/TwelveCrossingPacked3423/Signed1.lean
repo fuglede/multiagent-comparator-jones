@@ -4,7 +4,7 @@ namespace Jones.TwelveCrossing.PackedProfiles.P3423
 
 open AdjacentProjection
 
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 0
 set_option maxRecDepth 8192
 
 private theorem signings0 :
@@ -12,10 +12,10 @@ private theorem signings0 :
   decide +kernel
 
 private theorem matching0 :
-    batch0.all coverageCheckedWithSignings = true := by
+    batch0.all unreplayedChecked = true := by
   decide +kernel
 
-theorem coverage3423Batch0 : (batch0.map Prod.fst).all coverageChecked = true :=
-  coverageChecked_of_checkedSignings signings0 matching0
+theorem coverage3423Batch0 : signedCover (batch0.map Prod.fst) :=
+  signedCover_of_checkedUnreplayed signings0 matching0
 
 end Jones.TwelveCrossing.PackedProfiles.P3423

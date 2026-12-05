@@ -4,12 +4,11 @@ namespace Jones.TwelveCrossing.PackedProfiles.P5232
 
 open AdjacentProjection
 
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 0
 set_option maxRecDepth 8192
 
 def profile5232 : List Nat := [5, 2, 3, 2]
 
-/-- The unsigned orders, lowering hints, catalog indices, and eligible signing codes. -/
 def batch0 : List SigningEntry := [
   (([0, 0, 0, 3, 2, 3, 2, 1, 0, 0, 2, 1], [⟨0, 3, 3, 3, 0⟩, ⟨6, 0, 0, 2, 6⟩], []), [115942815109, 143410874635]),
   (([0, 0, 0, 2, 3, 2, 1, 0, 0, 3, 2, 1], [⟨0, 3, 3, 3, 1⟩], []), [117873487045]),

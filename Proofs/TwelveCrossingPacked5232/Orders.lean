@@ -1,37 +1,30 @@
-import Proofs.TwelveCrossingPacked5232.Data
+import Proofs.TwelveCrossingPacked5232.OrderBlocks1
+import Proofs.TwelveCrossingPacked5232.OrderBlocks2
+import Proofs.TwelveCrossingPacked5232.OrderBlocks3
+import Proofs.TwelveCrossingPacked5232.OrderBlocks4
 
 namespace Jones.TwelveCrossing.PackedProfiles.P5232
 
-open AdjacentProjection
-
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 0
 set_option maxRecDepth 8192
 
-private def firsts5232 : List (List Bool) := [[false, true, false, true, false, false, false], [false, true, false, false, true, false, false], [false, false, true, false, true, false, false], [false, true, false, false, false, true, false], [false, false, true, false, false, true, false], [false, false, false, true, false, true, false], [false, true, false, false, false, false, true], [false, false, true, false, false, false, true], [false, false, false, true, false, false, true], [false, false, false, false, true, false, true]]
-
-private theorem firstsChecked5232 :
-    initialTraces profile5232 = firsts5232 := by
+private theorem firstsChecked : initialTraces profile5232 = firsts := by
   decide +kernel
 
-private def seconds5232 : List (List Bool) := [[true, true, false, true, false], [true, false, true, true, false], [true, false, true, false, true], [false, true, true, false, true], [false, true, false, true, true]]
-
-private theorem secondsChecked5232 :
-    secondTraces profile5232 = seconds5232 := by
+private theorem secondsChecked : secondTraces profile5232 = seconds := by
   decide +kernel
 
-private def thirds5232 : List (List Bool) := [[true, false, true, false, false], [true, false, false, true, false], [false, true, false, true, false], [false, true, false, false, true], [false, false, true, false, true]]
-
-private theorem thirdsChecked5232 :
-    thirdTraces profile5232 = thirds5232 := by
-  decide +kernel
-
-private theorem traceBlock5232 :
-    ordersForTraceBlock profile5232 firsts5232 seconds5232 thirds5232 = entries5232.map Prod.fst := by
+private theorem thirdsChecked : thirdTraces profile5232 = thirds := by
   decide +kernel
 
 theorem orders5232 : ordersFor profile5232 = entries5232.map Prod.fst := by
-  rw [ordersFor_eq_traceBlock profile5232 (by decide +kernel), firstsChecked5232,
-    secondsChecked5232, thirdsChecked5232]
-  exact traceBlock5232
+  rw [ordersFor_eq_traceBlock profile5232 (by decide +kernel), firstsChecked,
+    secondsChecked, thirdsChecked]
+  unfold firsts seconds
+  simp only [ordersForTraceBlock_append_first,
+    ordersBlock0_0, ordersBlock1_0, ordersBlock2_0, ordersBlock3_0, ordersBlock4_0,
+    ordersBlock5_0, ordersBlock6_0, ordersBlock7_0, ordersBlock8_0, ordersBlock9_0,
+    List.nil_append, List.append_nil]
+  rfl
 
 end Jones.TwelveCrossing.PackedProfiles.P5232

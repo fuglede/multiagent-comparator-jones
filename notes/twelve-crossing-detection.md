@@ -133,10 +133,14 @@ The three new profile certificates and the combined reduction were rebuilt with 
 
 The `[2, 3, 4, 3]` certificate checks eight more orders and six replay memberships. The first projections give two unsigned slices. The second projection splits each slice further, and Lean verifies the concatenation. The combined reduction now certifies 17 profiles and leaves 18.
 
-## The profiles with multiplicities `[5, 2, 3, 2]` and `[3, 4, 2, 3]`
+## Checking the signings without replays
 
-Lean checks 28 unsigned orders and ten Markov replay entries for `[5, 2, 3, 2]`, and 33 orders and 44 replay entries for `[3, 4, 2, 3]`. The signed checks run in groups of at most four orders. The combined reduction excludes 19 of the 35 profiles, including `[2, 3, 4, 3]`. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
+The replay checker now looks up a word by skipping whole catalog chunks with verified lengths. Lean proves equality with ordinary list indexing at every index. After verifying the list of eligible signings, the new coverage lemma evaluates the matching trace on any words absent from the supplied replay list. Replay membership discharges the other signings. The lemma transfers the resulting empty list to the original signed cover.
 
-The certificate for `[4, 2, 4, 2]` covers 47 unsigned orders and verifies all 68 replay entries retained by the packed trace. Each of the twelve signed batches checked in under twelve seconds. The combined reduction now excludes 20 of the 35 profiles. [Profile certificate](../Proofs/TwelveCrossingPacked4242.lean)
+For eight orders of `[3, 4, 2, 3]` whose eligible signings all have replays, the matching coverage check took about 0.7 seconds, compared with about 7.5 seconds when it recomputed their traces. Both checks ran in the kernel. The independent eligibility and replay membership checks still run for the new certificate.
+
+The new covers certify `[2, 2, 6, 2]`, `[3, 4, 2, 3]`, `[4, 3, 2, 3]`, and `[5, 2, 3, 2]`. Together these profiles give 131 unsigned orders and 113 checked replay memberships. No signing of `[2, 2, 6, 2]` passes the packed trace. The combined reduction certifies 21 out of 35 profiles. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
+
+The certificate for `[4, 2, 4, 2]` covers 47 unsigned orders and verifies all 68 replay entries retained by the packed trace. Each of the twelve signed batches checked in under twelve seconds. The combined reduction now excludes 22 of the 35 profiles. [Profile certificate](../Proofs/TwelveCrossingPacked4242.lean)
 
 `coverageChecked_of_allSigningsReplayed` uses the full eligible signing list whenever every entry in it has a replay. The packed trace can only discard words from that list. On eight `[4, 2, 4, 2]` orders, the direct inclusion check took 87 milliseconds of kernel time, compared with about six seconds for the trace check. Ten of this profile's twelve batches now use the direct proof.
