@@ -240,6 +240,57 @@ theorem ordersForTraceBlock_filter_reversalFour (p : List Nat)
   intro i listed
   exact (List.eq_of_mem_replicate listed) ▸ (by decide : 0 < 4)
 
+private theorem ordersForTraceBlock_eq_nil_of_short_first (p : List Nat) (first : List Bool)
+    (seconds thirds : List (List Bool)) (countEq : first.count false = multiplicity p 0)
+    (short : initialZeroRunIsMaximal first = false) : ordersForTraceBlock p [first] seconds thirds = [] := by
+  apply List.eq_nil_iff_forall_not_mem.mpr
+  intro w member
+  simp only [ordersForTraceBlock, List.flatMap_cons, List.flatMap_nil, List.append_nil] at member
+  obtain ⟨second, _, row⟩ := List.mem_flatMap.mp member
+  unfold ordersForExtensions at row
+  obtain ⟨listed, passes⟩ := List.mem_filter.mp row
+  obtain ⟨third, _, rfl⟩ := List.mem_map.mp listed
+  simp only [selectedOrder, Bool.and_eq_true] at passes
+  have maximal := initialZeroRunIsMaximal_of_symmetryMinimumFour _ passes.2
+  rw [firstTrace_of_extensions (multiplicity p 0) first second third countEq, short] at maximal
+  contradiction
+
+/-- First projections whose leading zero run is maximal under rotation. -/
+def initialTracesWithMaximalRun (p : List Nat) : List (List Bool) :=
+  (initialTraces p).filter initialZeroRunIsMaximal
+
+private theorem initialTrace_count_false {p : List Nat} {first : List Bool}
+    (member : first ∈ initialTraces p) : first.count false = multiplicity p 0 := by
+  have listed := (List.mem_filter.mp member).1
+  unfold firstTraces traceOrders at listed
+  have tested := (List.mem_filter.mp listed).2
+  simp only [Bool.and_eq_true, beq_iff_eq] at tested
+  exact tested.1.1
+
+private theorem ordersForTraceBlock_remove_short_first (p : List Nat)
+    (firsts seconds thirds : List (List Bool))
+    (counts : ∀ first ∈ firsts, first.count false = multiplicity p 0) :
+    ordersForTraceBlock p firsts seconds thirds =
+      ordersForTraceBlock p (firsts.filter initialZeroRunIsMaximal) seconds thirds := by
+  induction firsts with
+  | nil => rfl
+  | cons first rest ih =>
+    have countFirst := counts first List.mem_cons_self
+    have countRest : ∀ a ∈ rest, a.count false = multiplicity p 0 :=
+      fun a member => counts a (List.mem_cons_of_mem _ member)
+    rw [show first :: rest = [first] ++ rest from rfl, ordersForTraceBlock_append_first, ih countRest]
+    cases maximal : initialZeroRunIsMaximal first
+    · rw [ordersForTraceBlock_eq_nil_of_short_first p first seconds thirds countFirst maximal]
+      simp [maximal]
+    · simp only [List.singleton_append, List.filter_cons, maximal, ite_true]
+      exact (ordersForTraceBlock_append_first p [first] _ seconds thirds).symm
+
+theorem ordersFor_eq_traceBlock_maximalRun (p : List Nat) (positive : 0 < p[0]?.getD 0) :
+    ordersFor p = ordersForTraceBlock p (initialTracesWithMaximalRun p) (secondTraces p) (thirdTraces p) := by
+  rw [ordersFor_eq_traceBlock p positive, initialTracesWithMaximalRun]
+  exact ordersForTraceBlock_remove_short_first p _ _ _
+    (fun _ member => initialTrace_count_false member)
+
 def unsignedOrders : List (List Nat) := profiles.flatMap ordersFor
 
 theorem decode_unsigned (w : BraidWord n) :

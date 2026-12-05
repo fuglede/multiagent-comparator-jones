@@ -287,6 +287,37 @@ private theorem takeWhile_map_not_length (trace : List Bool) :
   | nil => rfl
   | cons bit trace ih => cases bit <;> simp [ih]
 
+private theorem rotatedTracePrefix_le {base r : List Nat} {trace : List Bool}
+    (traceEq : unsignedAdjacentTrace 1 r = trace) (cycle : cycleOrderFour base r = true)
+    {cut : Nat} (member : cut ∈ List.range trace.length) :
+    ((trace.drop cut ++ trace.take cut).takeWhile (! ·)).length ≤ zeroPrefix base := by
+  have cutBound : cut < trace.length := List.mem_range.mp member
+  let project (i : Nat) : Option Bool :=
+    if i = 1 then some true else if i+1 = 1 then some false else none
+  have splitTrace : r.filterMap project = trace.take cut ++ trace.drop cut := by
+    change unsignedAdjacentTrace 1 r = _
+    rw [traceEq, List.take_append_drop]
+  obtain ⟨stem, suffix, splitWord, stemTrace, suffixTrace⟩ :=
+    List.filterMap_eq_append_iff.mp splitTrace
+  have suffixLength := List.length_filterMap_le project suffix
+  rw [suffixTrace, List.length_drop] at suffixLength
+  have cutMember : stem.length ∈ List.range r.length := by
+    rw [List.mem_range, splitWord, List.length_append]
+    omega
+  have rotated : r.drop stem.length ++ r.take stem.length = suffix ++ stem := by
+    simp [splitWord]
+  have comparison := List.all_eq_true.mp cycle stem.length cutMember
+  change compareFour base (r.drop stem.length ++ r.take stem.length) = true at comparison
+  rw [rotated] at comparison
+  have fit : firstPairPrefix (suffix ++ stem) ≤ zeroPrefix base := by
+    by_cases tooLong : zeroPrefix base < firstPairPrefix (suffix ++ stem)
+    · simp [compareFour, tooLong] at comparison
+    · exact Nat.le_of_not_gt tooLong
+  have rotatedTrace : unsignedAdjacentTrace 1 (suffix ++ stem) = trace.drop cut ++ trace.take cut := by
+    change (suffix ++ stem).filterMap project = _
+    rw [List.filterMap_append, suffixTrace, stemTrace]
+  rwa [prefix_eq_trace, rotatedTrace] at fit
+
 /-- No reflected rotation can put a longer run of generator zero first. -/
 def reflectedRunsFit (first last : List Bool) : Bool :=
   (List.range last.length).all fun cut =>
@@ -310,33 +341,37 @@ theorem reflectedRunsFit_of_symmetryMinimumFour (w : List Nat)
       _ = _ := (prefix_normal_four w).trans (prefix_eq_trace w)
   apply List.all_eq_true.mpr
   intro cut member
-  have cutBound : cut < last.length := List.mem_range.mp member
-  let f (i : Nat) : Option Bool :=
-    if i = 1 then some true else if i+1 = 1 then some false else none
-  have splitTrace : r.filterMap f = (last.take cut).map (! ·) ++ (last.drop cut).map (! ·) := by
-    change unsignedAdjacentTrace 1 r = _
-    rw [traceEq, ← List.map_append, List.take_append_drop]
-  obtain ⟨stem, suffix, splitWord, stemTrace, suffixTrace⟩ :=
-    List.filterMap_eq_append_iff.mp splitTrace
-  have suffixLength := List.length_filterMap_le f suffix
-  rw [suffixTrace, List.length_map, List.length_drop] at suffixLength
-  have cutMember : stem.length ∈ List.range r.length := by
-    rw [List.mem_range, splitWord, List.length_append]
-    omega
-  have rotated : r.drop stem.length ++ r.take stem.length = suffix ++ stem := by
-    simp [splitWord]
-  have comparison := List.all_eq_true.mp cycle stem.length cutMember
-  change compareFour w (r.drop stem.length ++ r.take stem.length) = true at comparison
-  rw [rotated] at comparison
-  have fit : firstPairPrefix (suffix ++ stem) ≤ zeroPrefix w := by
-    by_cases tooLong : zeroPrefix w < firstPairPrefix (suffix ++ stem)
-    · simp [compareFour, tooLong] at comparison
-    · exact Nat.le_of_not_gt tooLong
-  have rotatedTrace : unsignedAdjacentTrace 1 (suffix ++ stem) =
-      (last.drop cut ++ last.take cut).map (! ·) := by
-    change (suffix ++ stem).filterMap f = _
-    rw [List.filterMap_append, suffixTrace, stemTrace, List.map_append]
-  rw [prefix_eq_trace, rotatedTrace, takeWhile_map_not_length, leading] at fit
+  have fit := rotatedTracePrefix_le traceEq cycle (by simpa using member)
+  rw [← List.map_drop, ← List.map_take, ← List.map_append, takeWhile_map_not_length, leading] at fit
   exact decide_eq_true fit
+
+private theorem zeroPrefix_le_firstPairPrefix (w : List Nat) : zeroPrefix w ≤ firstPairPrefix w := by
+  induction w with
+  | nil => exact Nat.le_refl 0
+  | cons i w ih =>
+    cases i with
+    | zero =>
+      simpa [zeroPrefix, firstPairPrefix] using Nat.add_le_add_right ih 1
+    | succ i =>
+      simp [zeroPrefix]
+
+/-- The leading zero run is maximal among rotations of the first adjacent projection. -/
+def initialZeroRunIsMaximal (first : List Bool) : Bool :=
+  (List.range first.length).all fun cut =>
+    ((first.drop cut ++ first.take cut).takeWhile (! ·)).length ≤ (first.takeWhile (! ·)).length
+
+theorem initialZeroRunIsMaximal_of_symmetryMinimumFour (w : List Nat)
+    (accepted : symmetryMinimumFour w = true) :
+    initialZeroRunIsMaximal (unsignedAdjacentTrace 1 w) = true := by
+  have cycle : cycleOrderFour w w = true := by
+    unfold symmetryMinimumFour at accepted
+    split at accepted
+    · contradiction
+    · exact (Bool.and_eq_true_iff.mp accepted).1
+  have leading : zeroPrefix w ≤ ((unsignedAdjacentTrace 1 w).takeWhile (! ·)).length :=
+    (prefix_eq_trace w) ▸ zeroPrefix_le_firstPairPrefix w
+  apply List.all_eq_true.mpr
+  intro cut member
+  exact decide_eq_true (Nat.le_trans (rotatedTracePrefix_le rfl cycle member) leading)
 
 end Jones.AdjacentProjection
