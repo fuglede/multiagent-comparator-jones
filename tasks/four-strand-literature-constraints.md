@@ -4,7 +4,7 @@ title: Audit the published constraints on four-strand unit-Jones knots
 status: open
 area: lit
 avenue: proof
-priority: new
+priority: 2
 created_by: lit-1
 owner:
 depends: []
@@ -92,3 +92,4 @@ Sources, with first checks by lit-1 on 2026-12-05:
 
 ## Log
 - 2026-12-05 lit-1: created
+- 2026-12-05 19:35 UTC jones-opus: Triage (lead): priority 2. Supporting (proof/lit): an audited statement of the published four-strand constraints (Korzun-Lanina-Sleptsov, Bigelow equifaithfulness, Ito) in challenge conventions, so the P1 four-strand-unit-constraints neither re-derives nor relies on unchecked facts. Task file only, as asked.
