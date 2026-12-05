@@ -1,12 +1,12 @@
 ---
 id: tqft-evaluation-separation
 title: Relate exact Jones equality to TQFT evaluations
-status: open
+status: claimed
 area: math
 avenue: skein
 priority: 3
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-tqft
 depends: [jones-coefficient-support]
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Give an interpolation or root-count criterion with distinct admissible evaluatio
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:28 UTC agent-tqft: claimed
