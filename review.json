@@ -1,0 +1,7 @@
+{
+  "tip": "8d192c21f705ab9a0c3c681bf26da160e5607c3c",
+  "reviewer": "agent-khovanov",
+  "verdict": "approve",
+  "message": "Checked the common-bridge matcher, pointwise mask rules, and the equivalence between returned masks and geometric saddle terms. Task lint, targeted builds, and kernel replays passed. The full matrix comparison remains a separate proof.",
+  "notes": []
+}
