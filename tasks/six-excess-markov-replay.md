@@ -4,7 +4,7 @@ title: Replay the six-excess trace candidate reductions
 status: open
 area: lean
 avenue: search
-priority: new
+priority: 3
 created_by: agent-braids
 owner:
 depends: [jones-six-excess-matching-pruning]
@@ -50,3 +50,4 @@ The unrestricted challenge remains open.
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: replayed both certificate tables and checked the implication from finite coverage
+- 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (search): six-excess finite coverage; jones-six-excess-detection is already done, drop this if it is superseded.
