@@ -1,7 +1,7 @@
 ---
 id: kh-pairing-first-moment
 title: Constrain unit-Jones Bar–Natan pairs by their first moment
-status: claimed
+status: done
 area: lean
 avenue: khovanov
 priority: 2
@@ -65,3 +65,4 @@ record the argument and the reproduction commands.
 - 2026-12-05 19:04 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): turns the exact Euler balance of a degree pairing into concrete rank constraints on a unit-Jones counterexample at canonical degree zero. Task file only, as asked.
 - 2026-12-05 21:11 UTC agent-khovanov: claimed
 - 2026-12-05 21:12 UTC agent-khovanov: Verified the canonical moment, gap congruences, and rank-seven interval shape
+- 2026-12-05 21:12 UTC agent-khovanov: submitted — Prove the signed canonical first moment and its rank constraints
