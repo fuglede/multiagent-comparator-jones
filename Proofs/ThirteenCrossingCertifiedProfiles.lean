@@ -5,6 +5,9 @@ import Proofs.ThirteenCrossingProfile922
 import Proofs.ThirteenCrossingProfile22522
 import Proofs.ThirteenCrossingProfile32224
 import Proofs.ThirteenCrossingProfile52222
+import Proofs.ThirteenCrossingHintedProfiles.Profile22252
+import Proofs.ThirteenCrossingHintedProfiles.Profile23242
+import Proofs.ThirteenCrossingHintedProfiles.Profile25222
 import Proofs.ThirteenCrossingHintedProfiles.Profile283
 import Proofs.ThirteenCrossingHintedProfiles.Profile292
 import Proofs.ThirteenCrossingHintedProfiles.Profile355
@@ -69,10 +72,11 @@ theorem reduce_thirteen_to_remaining_profiles
           jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
   exact reduce_thirteen_to_uncovered_profiles certifiedProfiles certifiedProfiles_covered b length knot unit
 
-/-- The four-strand profiles checked with lowering hints, together with the existing cover. -/
+/-- Profiles checked with lowering hints, together with the existing cover. -/
 def certifiedHintedProfiles (n : Nat) : List (List Nat) :=
   (if n = 3 then [[2,8,3],[2,9,2],[3,5,5],[4,3,6],[4,4,5],[5,2,6],
-    [5,3,5],[6,2,5],[6,3,4],[6,5,2],[7,2,4],[7,3,3],[7,4,2]] else []) ++
+    [5,3,5],[6,2,5],[6,3,4],[6,5,2],[7,2,4],[7,3,3],[7,4,2]]
+    else if n = 5 then [[2,2,2,5,2],[2,3,2,4,2],[2,5,2,2,2]] else []) ++
   certifiedProfiles n
 
 open HintedProfiles in
@@ -97,7 +101,14 @@ theorem certifiedHintedProfiles_covered (n : Nat) (p : List Nat)
       · exact cover724
       · exact cover733
       · exact cover742
-    · simp [width] at checked
+    · by_cases wider : n = 5
+      · subst n
+        simp only [width, ite_false, ite_true, List.mem_cons, List.mem_nil_iff, or_false] at checked
+        rcases checked with rfl | rfl | rfl
+        · exact cover22252
+        · exact cover23242
+        · exact cover25222
+      · simp [width,wider] at checked
   · exact (certifiedProfiles_covered n p existing).withHints _
 
 open HintedProfiles in

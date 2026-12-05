@@ -249,6 +249,50 @@ theorem ordersFor_eq_reflectedLastSeeds (n : Nat) (width : 3 ≤ n) (p : List Na
     have fit := fittedLastTrace n width p stem seed trace member passes
     simp [passes,fit]
 
+private theorem extendSeeds_filter_maximalRun (p : List Nat) (start : Nat) (width : 2 ≤ start)
+    (seeds : List (List Nat)) (steps : Nat) :
+    extendSeeds (profileTraces p) start (seeds.filter hasMaximalFirstRun) steps =
+      (extendSeeds (profileTraces p) start seeds steps).filter hasMaximalFirstRun := by
+  have empty : extendSeeds (profileTraces p) start [] steps = [] := by
+    induction steps with
+    | zero => rfl
+    | succ steps ih => simp only [extendSeeds, ih, List.flatMap_nil]
+  induction seeds with
+  | nil => simp [empty]
+  | cons seed rest ih =>
+    rw [show seed :: rest = [seed] ++ rest from rfl, List.filter_append,
+      extendSeeds_append, extendSeeds_append, List.filter_append, ih]
+    congr 1
+    have same (w : List Nat) (member : w ∈ extendSeeds (profileTraces p) start [seed] steps) :
+        hasMaximalFirstRun w = hasMaximalFirstRun seed := by
+      unfold hasMaximalFirstRun
+      rw [firstTrace_of_extendedSingleton (profileTraces p) start width seed steps member]
+    by_cases fit : hasMaximalFirstRun seed = true
+    · rw [List.filter_cons, List.filter_nil, fit, ite_eq_left rfl]
+      exact (List.filter_eq_self.mpr (fun w h => (same w h).trans fit)).symm
+    · have rejected := Bool.eq_false_iff.mpr fit
+      rw [List.filter_cons, List.filter_nil, rejected, ite_eq_right (by decide), empty]
+      exact (List.filter_eq_nil_iff.mpr (fun w h => Bool.eq_false_iff.mp ((same w h).trans rejected))).symm
+
+/-- Assemble a batch from a lower starting width and apply the early reflection
+check before inserting its last generator. -/
+def ordersFromReflectedSeeds (n start : Nat) (p : List Nat) (seeds : List (List Nat)) :
+    List (List Nat) :=
+  ordersFromReflectedLastSeeds n p (extendSeeds (profileTraces p) start seeds (n-1-start))
+
+theorem ordersFromReflectedSeeds_append (n start : Nat) (p : List Nat) (left right : List (List Nat)) :
+    ordersFromReflectedSeeds n start p (left ++ right) =
+      ordersFromReflectedSeeds n start p left ++ ordersFromReflectedSeeds n start p right := by
+  simp only [ordersFromReflectedSeeds, extendSeeds_append, ordersFromReflectedLastSeeds_append]
+
+theorem ordersFor_eq_reflectedSeeds (n start : Nat) (p : List Nat) (width : 2 ≤ start)
+    (within : start < n) :
+    ordersFor n p = ordersFromReflectedSeeds n start p (maximalRunSeeds p start) := by
+  rw [ordersFor_eq_reflectedLastSeeds n (by omega) p]
+  unfold ordersFromReflectedSeeds maximalRunSeeds profileSeeds
+  rw [extendSeeds_filter_maximalRun p start width,
+    extendSeeds_from_assembly _ _ _ _ (by omega), Nat.add_sub_of_le (by omega : start ≤ n-1)]
+
 /-- Compare the count on the rightmost gap with the longest run the
 left edge can support before its first projection becomes separated. -/
 def reflectionProfilePass (n : Nat) (p : List Nat) : Bool :=

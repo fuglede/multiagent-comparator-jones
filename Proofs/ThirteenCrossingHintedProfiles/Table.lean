@@ -1,4 +1,7 @@
 import Proofs.ThirteenCrossingProfileBatches
+import Proofs.ThirteenCrossingHintedProfiles.Profile22252Rows
+import Proofs.ThirteenCrossingHintedProfiles.Profile23242Rows
+import Proofs.ThirteenCrossingHintedProfiles.Profile25222Rows
 import Proofs.ThirteenCrossingHintedProfiles.Profile634Rows
 import Proofs.ThirteenCrossingHintedProfiles.Profile652Rows
 import Proofs.ThirteenCrossingHintedProfiles.Profile733Rows
@@ -6,7 +9,7 @@ import Proofs.ThirteenCrossingHintedProfiles.Profile742Rows
 import Proofs.ThirteenCrossingHintedProfiles.Profile445Rows
 import Proofs.ThirteenCrossingHintedProfiles.Profile535Rows
 
-/-! Lowering hints for the certified four-strand profiles. -/
+/-! Lowering hints for the certified four- and six-strand profiles. -/
 
 namespace Jones.ThirteenCrossing.HintedProfiles
 
@@ -252,25 +255,43 @@ private theorem table_checked :
     table.all (fun (r,hints) => hints.all (checkLoweringHint (decodeIndices 3 r))) = true := by
   decide +kernel
 
+private def sixStrandTable : List (List Nat × List LoweringHint) :=
+  rows25222 ++ rows22252 ++ rows23242
+
+private theorem sixStrandTable_checked :
+    sixStrandTable.all (fun (r,hints) => hints.all (checkLoweringHint (decodeIndices 5 r))) = true := by
+  decide +kernel
+
 /-- Use the checked table when available and discover hints on other orders. -/
 def profileLoweringHints (n : Nat) (r : List Nat) : List LoweringHint :=
   if n = 3 then (table.lookup r).getD (loweringHints (decodeIndices n r))
+  else if n = 5 then (sixStrandTable.lookup r).getD (loweringHints (decodeIndices n r))
   else loweringHints (decodeIndices n r)
+
+private theorem lookupHints_checked (n : Nat) (entries : List (List Nat × List LoweringHint))
+    (checked : entries.all (fun (r,hints) => hints.all (checkLoweringHint (decodeIndices n r))) = true)
+    (r : List Nat) :
+    ((entries.lookup r).getD (loweringHints (decodeIndices n r))).all
+      (checkLoweringHint (decodeIndices n r)) = true := by
+  cases found : entries.lookup r with
+  | none => exact loweringHints_checked (decodeIndices n r)
+  | some hints =>
+    obtain ⟨before,_,split,_⟩ := List.lookup_eq_some_iff.mp found
+    have listed : (r,hints) ∈ entries := split ▸ List.mem_append_right before List.mem_cons_self
+    exact List.all_eq_true.mp checked (r,hints) listed
 
 theorem profileLoweringHints_checked (n : Nat) (r : List Nat) :
     (profileLoweringHints n r).all (checkLoweringHint (decodeIndices n r)) = true := by
   unfold profileLoweringHints
   by_cases width : n = 3
   · subst n
-    simp only [ite_true]
-    cases found : table.lookup r with
-    | none => exact loweringHints_checked (decodeIndices 3 r)
-    | some hints =>
-      obtain ⟨before,after,split,_⟩ := List.lookup_eq_some_iff.mp found
-      have listed : (r,hints) ∈ table := split ▸ List.mem_append_right _ List.mem_cons_self
-      exact List.all_eq_true.mp table_checked (r,hints) listed
-  · rw [ite_eq_right width]
-    exact loweringHints_checked (decodeIndices n r)
+    simpa only [ite_true] using lookupHints_checked 3 table table_checked r
+  · by_cases wider : n = 5
+    · subst n
+      simpa only [width,ite_false,ite_true] using
+        lookupHints_checked 5 sixStrandTable sixStrandTable_checked r
+    · rw [ite_eq_right width,ite_eq_right wider]
+      exact loweringHints_checked (decodeIndices n r)
 
 theorem ordersCovered_of_emptyCandidates (orders : List (List Nat))
     (checked : (orders.all fun r => (signedCandidatesWithSlots 3 r (profileLoweringHints 3 r)).isEmpty) = true) :
