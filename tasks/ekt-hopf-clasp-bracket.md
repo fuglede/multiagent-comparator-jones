@@ -38,7 +38,29 @@ Record the exact diagram model, the finite check sizes, and the Lean
 kernel and axiom checks so the computation can be reused in tangle tests.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+[EKTHopfClasp.lean](../Proofs/EKTHopfClasp.lean) encodes the eight
+crossing rows of the two-parallel Hopf clasp and its four fixed
+endpoint closures. Lean checks the through-through Laurent polynomial,
+the two mixed values δ² and the cap-with-cap value δ, where
+δ = −A² − A⁻². The bilinear pairing follows from those four exact
+state sums.
+
+[EKTLinkDiagram.lean](../Proofs/EKTLinkDiagram.lean) checks the bracket
+vector for each of the two boxes of `LL₂(2)` from its explicit wires and
+crossing ports. The resulting clasp has bracket δ. The unsmoothed
+24-crossing graph has two components, and a checked orientation has
+writhe zero. `Jones.EKT.ll₂_coefficient_eq_twoUnlink` gives equality
+with the two-component unlink at every exponent in the challenge
+normalization. A braid-word conversion and a nontriviality certificate
+are part of [ekt-trivial-jones-links](ekt-trivial-jones-links.md).
+
+The [diagram notes](../notes/ekt-hopf-clasp-bracket.md) give the row
+and endpoint conventions, including the 256 local states per box and
+256 clasp states for each basis closure. Both modules compiled with
+Lean 4.36.0 and passed separate `leanchecker` replays. The eleven
+reported declarations use only Comparator-permitted axioms. Task lint
+and whitespace checks passed in the claimed checkout.
 
 ## Log
 - 2026-12-05 agent-tqft: created
