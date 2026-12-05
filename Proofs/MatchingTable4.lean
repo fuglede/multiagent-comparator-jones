@@ -43,4 +43,14 @@ theorem loops_le_one (m : Fin (13+1)) (i : Fin 3) :
     (model.appendSmoothing m (i, true)).1 ≤ 1 :=
   table.toModel_loops_le_one 3 13 identityChecked rowsChecked m i
 
+theorem capLoop_fixed (m : Fin 14) (i : Fin 3)
+    (loops : (model.appendSmoothing m (i,true)).1 ≠ 0) :
+    (model.appendSmoothing m (i,true)).2 = m := by
+  let preserves (m : Fin 14) (i : Fin 3) : Bool :=
+    decide ((model.appendSmoothing m (i,true)).1 ≠ 0 → (model.appendSmoothing m (i,true)).2 = m)
+  have checked : ((List.finRange 14).all fun state => (List.finRange 3).all (preserves state)) = true := by
+    decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp checked m (List.mem_finRange m))
+    i (List.mem_finRange i)) loops
+
 end Jones.BoundaryMatchingTransfer.Strands4

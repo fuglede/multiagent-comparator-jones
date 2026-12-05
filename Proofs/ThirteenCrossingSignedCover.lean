@@ -94,6 +94,29 @@ theorem mem_signedCandidatesWithSlots_of_mem {r : List Nat} {hints : List Loweri
     w ∈ signedCandidatesWithSlots n r hints :=
   List.mem_filter.mpr (mem_signingInputsWithSlots member)
 
+private theorem mem_packedSigningInputsForModel (model : Model n (Fin size))
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
+      (model.appendSmoothing m (i,true)).2 = m)
+    {r : List Nat} {hints : List LoweringHint} {w : BraidWord n}
+    (eligible : w ∈ signingInputsWithSlots n r hints) (unit : unitAtTwo model w = true) :
+    w ∈ packedUnitAtTwoForModelSparse model (decodeIndices n r) (signingInputsWithSlots n r hints) := by
+  rw [packedUnitAtTwoForModelSparse_eq]
+  refine mem_packedUnitAtTwoForModel_of_unitAtTwo model loopsBound loopEndpoint ?_ eligible unit
+  intro v listed
+  exact signingsAvoidingSlots_indices (List.mem_filter.mp listed).1
+
+/-- Use the packed four-strand evaluator after pruning sign slots from the hints. -/
+def signedPackedCandidates4WithSlots (r : List Nat) (hints : List LoweringHint) : List (BraidWord 3) :=
+  packedUnitAtTwoForModelSparse Strands4.model (decodeIndices 3 r) (signingInputsWithSlots 3 r hints)
+
+theorem mem_signedPackedCandidates4WithSlots_of_mem {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord 3} (member : w ∈ signedCandidates 3 r hints) :
+    w ∈ signedPackedCandidates4WithSlots r hints := by
+  obtain ⟨eligible,unit⟩ := mem_signingInputsWithSlots member
+  exact mem_packedSigningInputsForModel Strands4.model Strands4.loops_le_one Strands4.capLoop_fixed
+    eligible unit
+
 /-- Use the same early sign constraints with the packed six-strand evaluator. -/
 def signedPackedCandidates6WithSlots (r : List Nat) (hints : List LoweringHint) : List (BraidWord 5) :=
   packedUnitAtTwoForModelSparse Strands6.model (decodeIndices 5 r) (signingInputsWithSlots 5 r hints)
@@ -102,12 +125,8 @@ theorem mem_signedPackedCandidates6WithSlots_of_mem {r : List Nat} {hints : List
     {w : BraidWord 5} (member : w ∈ signedCandidates 5 r hints) :
     w ∈ signedPackedCandidates6WithSlots r hints := by
   obtain ⟨eligible,unit⟩ := mem_signingInputsWithSlots member
-  unfold signedPackedCandidates6WithSlots
-  rw [packedUnitAtTwoForModelSparse_eq]
-  refine mem_packedUnitAtTwoForModel_of_unitAtTwo Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
-    ?_ eligible unit
-  intro v listed
-  exact signingsAvoidingSlots_indices (List.mem_filter.mp listed).1
+  exact mem_packedSigningInputsForModel Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
+    eligible unit
 
 private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (length : w.length = 13)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)

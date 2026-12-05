@@ -31,6 +31,18 @@ theorem ordersCovered_of_slotCheck (n : Nat) (orders : List (List Nat))
     (mem_signedCandidatesWithSlots_of_mem member)
   exact sound w accepted knot unit
 
+/-- Check a hinted cover with packed four-strand matching evaluations. -/
+theorem ordersCovered_of_fourStrandSlotCheck (orders : List (List Nat))
+    (hints : List Nat → List AdjacentProjection.LoweringHint) (finish : BraidWord 3 → Bool)
+    (checked : (orders.all fun r => (signedPackedCandidates4WithSlots r (hints r)).all finish) = true)
+    (sound : ∀ w, finish w = true → IsKnot ⟨3,w⟩ →
+      jonesCoefficient ⟨3,w⟩ = oneCoefficient → IsUnknot ⟨3,w⟩) :
+    OrdersCoveredWithHints 3 orders hints := by
+  intro r listed w member knot unit
+  have accepted := List.all_eq_true.mp (List.all_eq_true.mp checked r listed) w
+    (mem_signedPackedCandidates4WithSlots_of_mem member)
+  exact sound w accepted knot unit
+
 /-- Check a hinted cover using the six-strand packed evaluator with early sign pruning. -/
 theorem ordersCovered_of_sixStrandSlotCheck (orders : List (List Nat))
     (hints : List Nat → List AdjacentProjection.LoweringHint) (finish : BraidWord 5 → Bool)
