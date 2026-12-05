@@ -27,17 +27,27 @@ private theorem passesAtTwo_of_unit (b : Braid) (width : b.gaps = 4 ∨ b.gaps =
 def sixExcessWordsAtTwo (n : Nat) : List (BraidWord n) :=
   (sixExcessSignedWords n).filter passesAtTwo
 
+/-- Exact evaluation filters the signed cover without increasing width. -/
+theorem reduce_six_excess_to_words_at_two_with_width (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
+    IsUnknot b ∨ ∃ small : Braid, small.word ∈ sixExcessWordsAtTwo small.gaps ∧ IsKnot small ∧
+      jonesCoefficient small = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot small) ∧ small.gaps ≤ b.gaps := by
+  rcases reduce_six_excess_to_signed_words_with_width b knot unit length with solved |
+    ⟨small,member,smallKnot,smallUnit,equiv,bounded⟩
+  · exact .inl solved
+  · have width := sixExcessSignedWords_width member
+    have passed := passesAtTwo_of_unit small width smallUnit
+    exact .inr ⟨small,List.mem_filter.mpr ⟨member,passed⟩,smallKnot,smallUnit,equiv,bounded⟩
+
 /-- At crossing excess at most six, it suffices to decide the listed words
 whose Jones polynomial evaluates to one at bracket parameter two. -/
 theorem reduce_six_excess_to_words_at_two (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
     IsUnknot b ∨ ∃ small : Braid, small.word ∈ sixExcessWordsAtTwo small.gaps ∧ IsKnot small ∧
       jonesCoefficient small = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot small) := by
-  rcases reduce_six_excess_to_signed_words b knot unit length with solved |
-    ⟨small, member, smallKnot, smallUnit, equiv⟩
+  rcases reduce_six_excess_to_words_at_two_with_width b knot unit length with solved |
+    ⟨small,member,smallKnot,smallUnit,equiv,_⟩
   · exact .inl solved
-  · have width := sixExcessSignedWords_width member
-    have passed := passesAtTwo_of_unit small width smallUnit
-    exact .inr ⟨small, List.mem_filter.mpr ⟨member, passed⟩, smallKnot, smallUnit, equiv⟩
+  · exact .inr ⟨small,member,smallKnot,smallUnit,equiv⟩
 
 end Jones.OverlapPartition

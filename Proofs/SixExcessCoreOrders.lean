@@ -75,22 +75,30 @@ def ShortBoundarySigns (b : Braid) : Prop :=
     ∃ s : Sign, (∀ c ∈ b.word, c.index = i → c.sign = s) ∧
       ((b.word.map Crossing.index).count j = 2 → ∀ c ∈ b.word, c.index = j → c.sign = s.flip)
 
-/-- The remaining six-excess representatives have listed adjacent
-cyclic orders and the sign constraints for doubled boundary generators. -/
-theorem reduce_six_excess_to_core_orders (b : Braid) (knot : IsKnot b)
+/-- The core order reduction never increases the starting width. -/
+theorem reduce_six_excess_to_core_orders_with_width (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
     IsUnknot b ∨ ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
       jonesCoefficient small = oneCoefficient ∧ 4 ≤ small.gaps ∧ small.gaps ≤ 5 ∧
       small.word.length = small.gaps+6 ∧
       (∀ i : Fin small.gaps, (small.word.map Crossing.index).count i ≥ 2) ∧
       ShortBoundarySigns small ∧
-      ∀ (split : Nat) (inside : 0 < split ∧ split < small.gaps),
+      (∀ (split : Nat) (inside : 0 < split ∧ split < small.gaps),
         ∃ cut : Nat, let trace := adjacentTrace split small.word
           trace.drop cut ++ trace.take cut ∈
             sixExcessTraceOrders ((small.word.map Crossing.index).count ⟨split-1,by omega⟩)
-              ((small.word.map Crossing.index).count ⟨split,inside.2⟩) := by
-  rcases reduce_six_excess_to_five_or_six_strands b knot unit length with solved |
-    ⟨a,move,_,_,_,upper,letters,_⟩
+              ((small.word.map Crossing.index).count ⟨split,inside.2⟩)) ∧ small.gaps ≤ b.gaps := by
+  have initial : IsUnknot b ∨ ∃ a : Braid, MarkovEquivalent b a ∧
+      a.gaps ≤ 5 ∧ a.gaps ≤ b.gaps ∧ a.word.length = a.gaps+6 := by
+    by_cases bounded : b.gaps ≤ 5
+    · by_cases short : b.word.length ≤ b.gaps+5
+      · exact .inl (detectsUnknot_of_excess_le_five b knot unit short)
+      · exact .inr ⟨b,.refl _,bounded,Nat.le_refl _,by omega⟩
+    · rcases reduce_six_excess_to_five_or_six_strands b knot unit length with solved |
+        ⟨a,move,_,_,_,upper,letters,_⟩
+      · exact .inl solved
+      · exact .inr ⟨a,move,upper,by omega,letters⟩
+  rcases initial with solved | ⟨a,move,upper,bounded,letters⟩
   · exact .inl solved
   obtain ⟨small,last,narrower,same,minimal⟩ := minimize_width_at_same_excess a
   have move' := move.trans last
@@ -125,9 +133,28 @@ theorem reduce_six_excess_to_core_orders (b : Braid) (knot : IsKnot b)
       · have impossible := minimal next collapse (by omega)
         omega
       · exact ⟨s,signI,fun h => False.elim (twiceJ h)⟩
-  refine .inr ⟨small,move',smallKnot,smallUnit,by omega,by omega,smallLetters,repeated,boundary,?_⟩
+  refine .inr ⟨small,move',smallKnot,smallUnit,by omega,by omega,smallLetters,repeated,boundary,?_,by omega⟩
   intro split inside
   exact trace_orders_of_six_excess_core small smallKnot (by omega) (Nat.le_of_eq smallLetters)
     repeated split inside (fun cut => hasCut ⟨split,inside,cut⟩)
+
+/-- The remaining six-excess representatives have listed adjacent
+cyclic orders and the sign constraints for doubled boundary generators. -/
+theorem reduce_six_excess_to_core_orders (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (length : b.word.length ≤ b.gaps+6) :
+    IsUnknot b ∨ ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧
+      jonesCoefficient small = oneCoefficient ∧ 4 ≤ small.gaps ∧ small.gaps ≤ 5 ∧
+      small.word.length = small.gaps+6 ∧
+      (∀ i : Fin small.gaps, (small.word.map Crossing.index).count i ≥ 2) ∧
+      ShortBoundarySigns small ∧
+      ∀ (split : Nat) (inside : 0 < split ∧ split < small.gaps),
+        ∃ cut : Nat, let trace := adjacentTrace split small.word
+          trace.drop cut ++ trace.take cut ∈
+            sixExcessTraceOrders ((small.word.map Crossing.index).count ⟨split-1,by omega⟩)
+              ((small.word.map Crossing.index).count ⟨split,inside.2⟩) := by
+  rcases reduce_six_excess_to_core_orders_with_width b knot unit length with solved |
+    ⟨small,move,smallKnot,smallUnit,four,five,size,repeated,signs,orders,_⟩
+  · exact .inl solved
+  · exact .inr ⟨small,move,smallKnot,smallUnit,four,five,size,repeated,signs,orders⟩
 
 end Jones.OverlapPartition
