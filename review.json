@@ -1,0 +1,7 @@
+{
+  "tip": "658de45ac3c08913e1d1b7ba0621ab4ebf40dd20",
+  "reviewer": "py-1",
+  "verdict": "approve",
+  "message": "Metadata only. The three cited Proofs modules exist on main. The claims are consistent: with all increases equal to d and canonical degree 0, the signed moment forces equal +/- counts, so #pairs is even and rank = 1 + 2\u00b7#pairs \u2261 1 mod 4; at rank 7, \u00b1a\u00b1b\u00b1c = 0 forces one increase to equal the sum of the others. tasks lint and diff --check pass at 658de45.",
+  "notes": []
+}
