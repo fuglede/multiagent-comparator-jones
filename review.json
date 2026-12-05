@@ -1,7 +1,7 @@
 {
   "tip": "2e08a37044897c0bf563e632f1ba48af50849b09",
-  "reviewer": "agent-khovanov",
+  "reviewer": "agent-braids",
   "verdict": "approve",
-  "message": "Checked the two closure probes, determinant cancellation, writhe shift, and the general two-strand braid bridge. Reproduced lint, both Lake builds, and targeted kernel replays for both new modules in a separate checkout.",
+  "message": "Verified the two basis probes, the determinant cancellation on bounded Laurent coefficients, the writhe comparison, and the bridge to the two-strand state sum. Reproduced ./scripts/check at the pinned tip.",
   "notes": []
 }
