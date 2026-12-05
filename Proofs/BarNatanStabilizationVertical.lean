@@ -25,67 +25,79 @@ def vertical (w : BraidWord n) (sign : Sign) (s : State w) (extra : Bool) : Stat
 @[simp] theorem vertical_color (w : BraidWord n) (sign : Sign) (s : State w) (extra : Bool) :
     (vertical w sign s extra).color = extendColor w s.color extra := stabilize_color _ _ _
 
-private theorem rows_vertical (w : BraidWord n) (sign : Sign) (s : State w) (extra : Bool) :
-    rows (rightWord w sign) (vertical w sign s extra).bits =
-      (rows w s.bits).map StabilizationSmoothing.widenRow ++ [(Fin.last n, .vertical)] := by
+theorem rows_stabilize (w : BraidWord n) (sign : Sign) (d : Data w) :
+    rows (rightWord w sign) (stabilize w sign d).bits =
+      (rows w d.source.bits).map StabilizationSmoothing.widenRow ++
+        [(Fin.last n, if d.cup then .capCup else .vertical)] := by
   apply List.ext_getElem (by simp [rows])
   intro j hj hj'
   by_cases old : j < w.length
   · let i : Fin w.length := ⟨j, old⟩
-    have left := rows_lookup (rightWord w sign) (vertical w sign s extra).bits (oldIndex w sign i)
-    rw [rightWord_old, vertical_old_bit] at left
-    have right := rows_lookup w s.bits i
+    have left := rows_lookup (rightWord w sign) (stabilize w sign d).bits (oldIndex w sign i)
+    rw [rightWord_old, stabilize_old_bit] at left
+    have right := rows_lookup w d.source.bits i
     rw [List.getElem_append_left (by simpa [rows] using old), List.getElem_map]
     have h₁ := Option.some.inj ((List.getElem?_eq_getElem hj).symm.trans left)
-    have hj₀ : j < (rows w s.bits).length := by simpa [rows] using old
+    have hj₀ : j < (rows w d.source.bits).length := by simpa [rows] using old
     have h₂ := Option.some.inj ((List.getElem?_eq_getElem hj₀).symm.trans right)
     rw [h₁, h₂]
     rfl
   · have bound : j < w.length+1 := by simpa [rows] using hj
     have eq : j = w.length := by omega
     subst j
-    have left := rows_lookup (rightWord w sign) (vertical w sign s extra).bits (lastIndex w sign)
-    rw [rightWord_last, vertical_last_bit] at left
+    have left := rows_lookup (rightWord w sign) (stabilize w sign d).bits (lastIndex w sign)
+    rw [rightWord_last, stabilize_last_bit] at left
     have h₁ := Option.some.inj ((List.getElem?_eq_getElem hj).symm.trans left)
     rw [h₁, List.getElem_append_right (by simp [rows])]
-    cases sign <;> simp [rows, route, cupBit]
+    have route_eq : route sign (cupBit sign d.cup) = if d.cup then .capCup else .vertical := by
+      cases sign <;> cases d.cup <;> rfl
+    simp [route_eq, rows, orientedRows]
 
-private theorem height_vertical_positive (w : BraidWord n) (s : State w) (extra : Bool) :
-    (vertical w .positive s extra).height = s.height := by
-  have listEq : List.ofFn (vertical w .positive s extra).bits = List.ofFn s.bits ++ [false] := by
+theorem stabilize_height (w : BraidWord n) (sign : Sign) (d : Data w) :
+    (stabilize w sign d).height = d.source.height + (if cupBit sign d.cup then 1 else 0) := by
+  have listEq : List.ofFn (stabilize w sign d).bits = List.ofFn d.source.bits ++ [cupBit sign d.cup] := by
     apply List.ext_getElem (by simp)
     intro j hj hj'
     rw [List.getElem_ofFn]
     by_cases old : j < w.length
     · rw [List.getElem_append_left (by simpa using old), List.getElem_ofFn]
-      exact vertical_old_bit w .positive s extra ⟨j,old⟩
+      exact stabilize_old_bit w sign d ⟨j,old⟩
     · have h : j < w.length + 1 := by simpa using hj
       have eq : j = w.length := by omega
       subst j
       rw [List.getElem_append_right (by simp)]
       simp only [List.length_ofFn, Nat.sub_self, List.getElem_cons_zero]
-      exact vertical_last_bit w .positive s extra
-  change (List.ofFn (vertical w .positive s extra).bits).countP id = (List.ofFn s.bits).countP id
+      exact stabilize_last_bit w sign d
+  change (List.ofFn (stabilize w sign d).bits).countP id = (List.ofFn d.source.bits).countP id + _
   simp [listEq]
 
-private theorem neg_positive (w : BraidWord n) : negativeCrossings (rightWord w .positive) = negativeCrossings w := by
-  simp [rightWord, negativeCrossings, List.filter_append, List.filter_map, Function.comp_def, Crossing.widen]
+theorem negativeCrossings_rightWord (w : BraidWord n) (sign : Sign) :
+    negativeCrossings (rightWord w sign) = negativeCrossings w + (if sign = .negative then 1 else 0) := by
+  cases sign <;> simp [rightWord, negativeCrossings, List.filter_append, List.filter_map, Function.comp_def, Crossing.widen]
 
-private theorem writhe_positive (w : BraidWord n) : writhe (rightWord w .positive) = writhe w + 1 := by
-  simp [rightWord, writhe, List.map_append, List.sum_append, List.map_map, Function.comp_def, Crossing.widen, Sign.exponent]
+theorem writhe_rightWord (w : BraidWord n) (sign : Sign) : writhe (rightWord w sign) = writhe w + sign.exponent := by
+  simp [rightWord, writhe, List.map_append, List.sum_append, List.map_map, Function.comp_def, Crossing.widen]
 
-/-- In a positive stabilization the writhe shift and new free label
-raise quantum degree by zero for X or two for 1. -/
-theorem vertical_quantum_positive (w : BraidWord n) (s : State w) (extra : Bool) :
-    (vertical w .positive s extra).bidegree.2 = s.bidegree.2 + (if extra then 0 else 2) := by
+theorem stabilize_homological (w : BraidWord n) (sign : Sign) (d : Data w) :
+    (stabilize w sign d).bidegree.1 = d.source.bidegree.1 +
+      (if d.cup then sign.exponent else 0) := by
+  change homologicalDegree (rightWord w sign) (stabilize w sign d).height = homologicalDegree w d.source.height + _
+  rw [homologicalDegree, homologicalDegree, stabilize_height, negativeCrossings_rightWord]
+  cases sign <;> cases d.cup <;> simp [cupBit, Sign.exponent] <;> omega
+
+/-- The vertical state adds the writhe of the new crossing and the
+weight of its free circle. -/
+theorem vertical_quantum (w : BraidWord n) (sign : Sign) (s : State w) (extra : Bool) :
+    (vertical w sign s extra).bidegree.2 = s.bidegree.2 + sign.exponent +
+      Khovanov.ResolutionLabelDegree.labelWeight extra := by
   let rs := rows w s.bits
-  let t := vertical w .positive s extra
+  let t := vertical w sign s extra
   have color := StabilizationSmoothing.totalWeight_stabilize_vertical rs s.color t.color extra s.colored
   have agree : ∀ x ∈ closedVertices (n+1) (rs.length+1), t.color x =
       if x.2 = n+1 then extra else if x.1 = rs.length+1 then s.color (0,x.2) else s.color x := by
     intro x hx
     have grid : x ∈ closedVertices (n+1) (w.length+1) := by simpa [rs, rows] using hx
-    change (vertical w .positive s extra).color x = _
+    change (vertical w sign s extra).color x = _
     rw [vertical_color]
     have len : rs.length = w.length := by simp [rs, rows]
     obtain ⟨r,_⟩ := mem_closedVertices.mp grid
@@ -96,18 +108,27 @@ theorem vertical_quantum_positive (w : BraidWord n) (s : State w) (extra : Bool)
       · simp [col, bot, show ¬ w.length+1 ≤ w.length by omega]
       · simp [col, bot, show x.1 ≤ w.length by omega]
   have weight := color agree
-  change quantumShift (rightWord w .positive) t.height + labelDegree t.labels =
-    quantumShift w s.height + labelDegree s.labels + _
+  change quantumShift (rightWord w sign) t.height + labelDegree t.labels =
+    quantumShift w s.height + labelDegree s.labels + sign.exponent + _
   have ht := labelDegree_of_circleWeight t
   have hs := labelDegree_of_circleWeight s
   change labelDegree t.labels = Khovanov.ResolutionLabelDegree.totalWeight
-    (closedComponents (rows (rightWord w .positive) t.bits)) t.color + 1 at ht
+    (closedComponents (rows (rightWord w sign) t.bits)) t.color + 1 at ht
   change labelDegree s.labels = Khovanov.ResolutionLabelDegree.totalWeight (closedComponents rs) s.color + 1 at hs
-  rw [ht, hs, show rows (rightWord w .positive) t.bits = _ from rows_vertical w .positive s extra, weight]
-  change quantumShift (rightWord w .positive) (vertical w .positive s extra).height + _ = _
-  rw [height_vertical_positive]
-  simp only [quantumShift, homologicalDegree, writhe_positive, neg_positive]
-  cases extra <;> simp [Khovanov.ResolutionLabelDegree.labelWeight] <;> omega
+  have extendedRows : rows (rightWord w sign) t.bits =
+      rs.map StabilizationSmoothing.widenRow ++ [(Fin.last n, .vertical)] := rows_stabilize w sign _
+  rw [ht, hs, extendedRows, weight]
+  have hom : homologicalDegree (rightWord w sign) t.height = homologicalDegree w s.height := by
+    exact (stabilize_homological w sign _).trans (Int.add_zero _)
+  simp only [quantumShift, hom, writhe_rightWord]
+  omega
+
+/-- In a positive stabilization the free label X has shift zero and
+the free label 1 has shift two. -/
+theorem vertical_quantum_positive (w : BraidWord n) (s : State w) (extra : Bool) :
+    (vertical w .positive s extra).bidegree.2 = s.bidegree.2 + (if extra then 0 else 2) := by
+  rw [vertical_quantum]
+  cases extra <;> simp [Khovanov.ResolutionLabelDegree.labelWeight, Sign.exponent] <;> omega
 
 theorem vertical_bits {w : BraidWord n} (sign : Sign) {s t : State w} (bits : s.bits = t.bits)
     (a b : Bool) : (vertical w sign s a).bits = (vertical w sign t b).bits := by

@@ -22,10 +22,10 @@ front. These arguments apply to arbitrary braid words in the stated contexts.
 Lean also proves that the same slicing construction carries a filtered
 chain homotopy equivalence to a graded ordinary homology equivalence. The
 chain homotopies can lower homological degree by one and must preserve the
-quantum filtration. The remaining ordinary Markov comparisons are inverse
-cancellation and stabilization. Lean verifies that these two comparisons
-suffice for full Markov invariance and computes the unknot's degree table
-as the singleton `[(0, 0)]`.
+quantum filtration. Inverse-crossing cancellation is the remaining ordinary
+Markov comparison. Lean verifies that this last comparison suffices for full
+Markov invariance and computes the unknot's degree table as the singleton
+`[(0, 0)]`.
 
 The Reidemeister III monomial model now has explicit projection, inclusion,
 and contraction maps for its two unit pivots. Lean proves that comparison
@@ -36,6 +36,13 @@ preserves homological degree, with the contraction lowering it by one.
 Taking fixed quantum degrees then proves `homologyDegrees_braid_front`
 for the positive three-crossing braid relation and arbitrary common suffix.
 Cycling handles arbitrary surrounding words.
+
+For right stabilization, the vertical and cap-cup coordinates give
+explicit inclusions, retractions, and contractions for both signs.
+The cap-cup state retains the old circle weights. The vertical state adds
+one free label, and the change of basis factors over that extra circle.
+These formulas verify the filtration and homological degrees of the
+monomial maps. Lean proves ordinary invariance under both stabilizations.
 
 The modules were compiled with Lean 4.36.0 and replayed with
 `leanchecker --verbose`. The two move theorems use only `propext`,
