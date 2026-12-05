@@ -43,47 +43,60 @@ private theorem count_corner_pair (w : BraidWord n) (uniform : HomogeneousGenera
   · intro same
     exact ⟨same,by rw [uniform b inWord a member same,cup]⟩
 
+/-- On a homogeneous word, switching a vertical row of a constant state
+merges two circles. It suffices to check switches at cap rows. -/
+theorem adequate_corner_of_cap_merges (w : BraidWord n) (uniform : HomogeneousGenerators w) (base : Bool)
+    (merges : ∀ r i, (cornerRows base w)[r]? = some (i,true) →
+      componentCount (((cornerRows base w).set r (i,false)).map SmoothingOrientation.toRouting) + 1 =
+        componentCount ((cornerRows base w).map SmoothingOrientation.toRouting)) :
+    IsAdequateAt ⟨n,w⟩ base := by
+  apply adequateAt_of_corner_switch
+  intro r i cup hr
+  change (cornerRows base w)[r]? = some (i,cup) at hr
+  cases cup
+  · apply merge_if_no_cap _ hr
+    intro found
+    obtain ⟨c,hc,ec⟩ := List.mem_map.mp (List.mem_of_getElem? hr)
+    obtain ⟨d,hd,ed⟩ := List.mem_map.mp found
+    have same : d.index = c.index := (congrArg Prod.fst ed).trans (congrArg Prod.fst ec).symm
+    have cap : cornerCup base d.sign = true := congrArg Prod.snd ed
+    have vert : cornerCup base c.sign = false := congrArg Prod.snd ec
+    rw [uniform d hd c hc same,vert] at cap
+    contradiction
+  · exact merges r i hr
+
 /-- A constant smoothing state is adequate if every cap row has a matching
 neighbor or is repeated at a gap whose column pair is isolated among the caps. -/
 theorem adequate_corner (w : BraidWord n) (uniform : HomogeneousGenerators w) (base : Bool)
     (localCover : ∀ r c, w[r]? = some c → cornerCup base c.sign = true →
       HasNeighbor w r c ∨ (2 ≤ (w.map Crossing.index).count c.index ∧ Isolated w c)) :
     IsAdequateAt ⟨n,w⟩ base := by
-  apply adequateAt_of_corner_switch
-  intro r i cup hr
-  change (cornerRows base w)[r]? = some (i,cup) at hr
+  apply adequate_corner_of_cap_merges w uniform base
+  intro r i hr
   obtain ⟨c,atCrossing⟩ : ∃ c, w[r]? = some c := by
-    change (w.map _)[r]? = some (i,cup) at hr
+    change (w.map _)[r]? = some (i,true) at hr
     rw [List.getElem?_map] at hr
     cases eq : w[r]? with
     | none => simp [eq] at hr
     | some c => exact ⟨c,rfl⟩
-  have he : (c.index,cornerCup base c.sign) = (i,cup) := by
+  have he : (c.index,cornerCup base c.sign) = (i,true) := by
     simpa [cornerRows,List.getElem?_map,atCrossing] using hr
   have index : c.index = i := congrArg Prod.fst he
-  have flag : cornerCup base c.sign = cup := congrArg Prod.snd he
+  have flag : cornerCup base c.sign = true := congrArg Prod.snd he
   have hc := List.mem_of_getElem? atCrossing
-  cases cup
-  · apply merge_if_no_cap _ hr
-    intro found
-    obtain ⟨d,hd,ed⟩ := List.mem_map.mp found
-    have same : d.index = i := congrArg Prod.fst ed
+  rcases localCover r c atCrossing flag with ⟨j,adjacent,atNeighbor⟩ | ⟨repeated,isolated⟩
+  · have neighbor : (cornerRows base w)[j]? = some (i,true) := by
+      simp [cornerRows,List.getElem?_map,atNeighbor,index,flag]
+    exact merge_if_neighbor_cap _ hr neighbor adjacent
+  · have count := count_corner_pair w uniform base c hc flag
+    rw [index] at count
+    apply merge_if_repeated_isolated_cap _ hr _ (by rwa [count,← index])
+    intro j hj distinct
+    obtain ⟨d,hd,ed⟩ := List.mem_map.mp hj
+    have dj : d.index = j := congrArg Prod.fst ed
     have cap : cornerCup base d.sign = true := congrArg Prod.snd ed
-    rw [uniform d hd c hc (same.trans index.symm),flag] at cap
-    contradiction
-  · rcases localCover r c atCrossing flag with ⟨j,adjacent,atNeighbor⟩ | ⟨repeated,isolated⟩
-    · have neighbor : (cornerRows base w)[j]? = some (i,true) := by
-        simp [cornerRows,List.getElem?_map,atNeighbor,index,flag]
-      exact merge_if_neighbor_cap _ hr neighbor adjacent
-    · have count := count_corner_pair w uniform base c hc flag
-      rw [index] at count
-      apply merge_if_repeated_isolated_cap _ hr _ (by rwa [count,← index])
-      intro j hj distinct
-      obtain ⟨d,hd,ed⟩ := List.mem_map.mp hj
-      have dj : d.index = j := congrArg Prod.fst ed
-      have cap : cornerCup base d.sign = true := congrArg Prod.snd ed
-      simpa only [dj,index] using isolated d hd (cap_flag_injective base cap flag)
-        (by simpa only [dj,index] using distinct)
+    simpa only [dj,index] using isolated d hd (cap_flag_injective base cap flag)
+      (by simpa only [dj,index] using distinct)
 
 /-- A nonempty homogeneous braid cannot have unit Jones coefficients if each
 crossing either has a matching neighbor or repeats at an isolated gap. -/

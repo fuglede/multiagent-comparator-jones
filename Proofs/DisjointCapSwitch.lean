@@ -83,6 +83,46 @@ private theorem through_of_disjoint (r : Nat) (j : Fin n) (c : Nat) (bound : c �
     through r c ∈ rowEdges r j .capCup :=
   (row_mem_iff _ _ _).mpr (.inr ⟨c,bound,first,second,rfl⟩)
 
+/-- The row has a vertical edge on both columns of the given gap. -/
+def PassesGap (i : Fin n) (row : SmoothRow n) : Prop :=
+  row.2 = false ∨ i.val+1 < row.1.val ∨ row.1.val+1 < i.val
+
+private theorem pair_through_row (rows : List (SmoothRow n)) (i : Fin n) {r : Nat}
+    (hr : r < rows.length) (clear : PassesGap i rows[r]) :
+    Connected (closedEdges (rows.map toRouting)) (r,i.val) (r,i.val+1) ↔
+      Connected (closedEdges (rows.map toRouting)) (r+1,i.val) (r+1,i.val+1) := by
+  have atColumn (c : Nat) (endpoint : c = i.val ∨ c = i.val+1) :
+      Connected (closedEdges (rows.map toRouting)) (r,c) (r+1,c) := by
+    have bound := i.isLt
+    have col : c ≤ n := by omega
+    apply Connected.edge
+    apply rowEdge rows hr
+    rcases eq : rows[r] with ⟨j,b⟩
+    rw [eq] at clear
+    rcases clear with vertical | far
+    · have h : b = false := vertical
+      subst b
+      exact through_of_vertical _ _ _ col
+    · cases b
+      · exact through_of_vertical _ _ _ col
+      · change i.val+1 < j.val ∨ j.val+1 < i.val at far
+        exact through_of_disjoint r j c col (by omega) (by omega)
+  have first := atColumn i.val (.inl rfl)
+  have second := atColumn (i.val+1) (.inr rfl)
+  exact ⟨fun h => first.symm.trans (h.trans second),fun h => first.trans (h.trans second.symm)⟩
+
+private theorem pair_through_interval (rows : List (SmoothRow n)) (i : Fin n) (first distance : Nat)
+    (bound : first+distance ≤ rows.length)
+    (clear : ∀ r (hr : r < rows.length), first ≤ r → r < first+distance → PassesGap i rows[r]) :
+    Connected (closedEdges (rows.map toRouting)) (first,i.val) (first,i.val+1) ↔
+      Connected (closedEdges (rows.map toRouting)) (first+distance,i.val) (first+distance,i.val+1) := by
+  induction distance with
+  | zero => rfl
+  | succ distance ih =>
+    exact (ih (by omega) (fun r hr start stop => clear r hr start (by omega))).trans
+      (pair_through_row rows i (r := first+distance) (by omega)
+        (clear (first+distance) (by omega) (by omega) (by omega)))
+
 private theorem paired_of_cap (rows : List (SmoothRow n)) {r : Nat} {i : Fin n}
     (cap : rows[r]? = some (i,true)) :
     Connected (closedEdges (rows.map toRouting)) (r,i.val) (r,i.val+1) ∧
@@ -110,22 +150,13 @@ private theorem pair_at_every_height (rows : List (SmoothRow n)) (i : Fin n)
   have step (k : Nat) (hk : k < rows.length) : paired (k+1) ↔ paired k := by
     by_cases cap : rows[k] = (i,true)
     · exact ⟨fun _ => (pairAtCap k hk cap).1,fun _ => (pairAtCap k hk cap).2⟩
-    have vert (c : Nat) (endPoint : c = i.val ∨ c = i.val+1) :
-        Connected es (k,c) (k+1,c) := by
-      have size := i.isLt
-      have col : c ≤ n := by omega
-      apply Connected.edge
-      apply rowEdge rows hk
-      rcases eq : rows[k] with ⟨j,b⟩
-      cases b
-      · exact through_of_vertical k j c col
-      · have diff : j ≠ i := fun h => cap (by simpa [h] using eq)
-        have member : (j,true) ∈ rows := eq ▸ List.getElem_mem hk
-        have far := apart j member diff
-        exact through_of_disjoint k j c col (by omega) (by omega)
-    have x := vert i.val (.inl rfl)
-    have y := vert (i.val+1) (.inr rfl)
-    exact ⟨fun p => x.trans (p.trans y.symm), fun p => x.symm.trans (p.trans y)⟩
+    apply (pair_through_row rows i hk ?_).symm
+    rcases eq : rows[k] with ⟨j,b⟩
+    cases b
+    · exact .inl rfl
+    · have diff : j ≠ i := fun h => cap (by simpa [h] using eq)
+      have member : (j,true) ∈ rows := eq ▸ List.getElem_mem hk
+      exact .inr (apart j member diff)
   have toFirst (k : Nat) (hk : k ≤ rows.length) : paired k ↔ paired 0 := by
     induction k with
     | zero => rfl
@@ -166,33 +197,52 @@ theorem split_if_cap (rows : List (SmoothRow n)) {r : Nat} {i : Fin n}
   exact split_if_paired_at_height rows vert
     (pair_at_every_height rows i (fun j hj diff => disjoint i j present hj diff.symm) present r (by omega))
 
+/-- Removing a repeated cap loses a circle if the two occurrences are
+separated only by rows that leave both columns vertical. -/
+theorem merge_if_cap_across_interval (rows : List (SmoothRow n)) {r j : Nat} {i : Fin n}
+    (atCap : rows[r]? = some (i,true)) (witness : rows[j]? = some (i,true)) (different : r ≠ j)
+    (clear : ∀ k (hk : k < rows.length), (r < k ∧ k < j ∨ j < k ∧ k < r) → PassesGap i rows[k]) :
+    componentCount ((rows.set r (i,false)).map toRouting) + 1 = componentCount (rows.map toRouting) := by
+  obtain ⟨hr,old⟩ := List.getElem?_eq_some_iff.mp atCap
+  obtain ⟨hj,_⟩ := List.getElem?_eq_some_iff.mp witness
+  let after := rows.set r (i,false)
+  have len : after.length = rows.length := List.length_set
+  have vert : after[r]? = some (i,false) := List.getElem?_set_self hr
+  have cap : after[j]? = some (i,true) := by
+    simpa [after,List.getElem?_set,different,Ne.symm different] using witness
+  have pair := paired_of_cap after cap
+  have clearAfter (k : Nat) (hk : k < after.length) (h : r < k ∧ k < j ∨ j < k ∧ k < r) :
+      PassesGap i after[k] := by
+    have ne : r ≠ k := by omega
+    simpa only [after,List.getElem_set_ne ne] using clear k (by omega) h
+  have atHeight : Connected (closedEdges (after.map toRouting)) (r,i.val) (r,i.val+1) := by
+    by_cases earlier : j < r
+    · have endRow : j+1+(r-(j+1)) = r := by omega
+      have propagate := pair_through_interval after i (j+1) (r-(j+1)) (by omega) (by
+        intro k hk start stop
+        exact clearAfter k hk (.inr ⟨by omega,by omega⟩))
+      rw [endRow] at propagate
+      exact propagate.mp pair.2
+    · have endRow : r+(j-r) = j := by omega
+      have propagate := pair_through_interval after i r (j-r) (by omega) (by
+        intro k hk start stop
+        by_cases same : k = r
+        · subst k
+          have atRow := (List.getElem?_eq_some_iff.mp vert).2
+          exact .inl (congrArg Prod.snd atRow)
+        · exact clearAfter k hk (.inl ⟨by omega,by omega⟩))
+      rw [endRow] at propagate
+      exact propagate.mpr pair.1
+  have restore : after.set r (i,true) = rows := by simp [after,← old]
+  simpa only [restore] using split_if_paired_at_height after vert atHeight
+
 /-- An immediate repeat of a cap at the same gap produces a circle, even
 when other caps overlap its columns. -/
 theorem merge_if_neighbor_cap (rows : List (SmoothRow n)) {r j : Nat} {i : Fin n}
     (atCap : rows[r]? = some (i,true)) (neighbor : rows[j]? = some (i,true))
     (adjacent : j+1 = r ∨ r+1 = j) :
-    componentCount ((rows.set r (i,false)).map toRouting) + 1 = componentCount (rows.map toRouting) := by
-  obtain ⟨hr,old⟩ := List.getElem?_eq_some_iff.mp atCap
-  let after := rows.set r (i,false)
-  have vert : after[r]? = some (i,false) := List.getElem?_set_self hr
-  have diff : r ≠ j := by omega
-  have cap : after[j]? = some (i,true) := by simpa [after,List.getElem?_set,diff,Ne.symm diff] using neighbor
-  have pair := paired_of_cap after cap
-  have atHeight : Connected (closedEdges (after.map toRouting)) (r,i.val) (r,i.val+1) := by
-    rcases adjacent with prev | next
-    · exact prev ▸ pair.2
-    · have ⟨within,atRow⟩ := List.getElem?_eq_some_iff.mp vert
-      have throughAt (c : Nat) (bound : c ≤ n) :
-          Connected (closedEdges (after.map toRouting)) (r,c) (r+1,c) := by
-        apply Connected.edge
-        apply rowEdge after within
-        rw [atRow]
-        exact through_of_vertical r i c bound
-      have hi := i.isLt
-      exact (throughAt i.val (by omega)).trans
-        ((next.symm ▸ pair.1).trans (throughAt (i.val+1) (by omega)).symm)
-  have restore : after.set r (i,true) = rows := by simp [after,← old]
-  simpa only [restore] using split_if_paired_at_height after vert atHeight
+    componentCount ((rows.set r (i,false)).map toRouting) + 1 = componentCount (rows.map toRouting) :=
+  merge_if_cap_across_interval rows atCap neighbor (by omega) (by intro k hk between; omega)
 
 /-- Removing a repeated cap loses a circle when no other cap gap
 shares either of its columns. -/
