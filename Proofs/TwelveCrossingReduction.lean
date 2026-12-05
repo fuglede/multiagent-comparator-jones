@@ -1,4 +1,5 @@
 import Proofs.SixExcessDetection
+import Proofs.SixCrossingOverlapFactor
 
 /-! A five-strand core for the next crossing bound. -/
 namespace Jones
@@ -64,15 +65,13 @@ private theorem double_of_length_four (w : BraidWord 2) (knot : IsKnot ⟨2,w⟩
   intro i
   simpa [empty] using each i
 
-/-- The only separated five-strand core still requiring a check has two
-six-crossing, three-strand factors. -/
-theorem detect_five_strand_separated_or_balanced (w : BraidWord n) (four : n = 4)
+/-- A separated five-strand word at this bound with every generator repeated
+is detected by reducing one of its two overlapping factors. -/
+theorem detects_five_strand_separated (w : BraidWord n) (four : n = 4)
     (length : w.length ≤ 12) (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
     (repeated : ∀ i : Fin n, 2 ≤ (w.map Crossing.index).count i)
     (cut : Nat) (inside : 0 < cut ∧ cut < n) (separated : SeparatedAt cut w) :
-    IsUnknot ⟨n,w⟩ ∨ ∃ low high : BraidWord 2, low.length = 6 ∧ high.length = 6 ∧
-      MarkovEquivalent ⟨n,w⟩ (overlap low high) ∧ IsKnot ⟨2,low⟩ ∧ IsKnot ⟨2,high⟩ ∧
-      jonesCoefficient ⟨2,low⟩ = oneCoefficient ∧ jonesCoefficient ⟨2,high⟩ = oneCoefficient := by
+    IsUnknot ⟨n,w⟩ := by
   generalize difference : n - cut = right
   have width : cut + right = 4 := by omega
   have lower (low : BraidWord cut) (high : BraidWord right)
@@ -80,9 +79,7 @@ theorem detect_five_strand_separated_or_balanced (w : BraidWord n) (four : n = 4
       (length : low.length + high.length ≤ 12)
       (repeated : ∀ i : Fin (cut + right),
         2 ≤ ((overlap low high).word.map Crossing.index).count i) :
-      IsUnknot (overlap low high) ∨ ∃ l r : BraidWord 2, l.length = 6 ∧ r.length = 6 ∧
-        MarkovEquivalent (overlap low high) (overlap l r) ∧ IsKnot ⟨2,l⟩ ∧ IsKnot ⟨2,r⟩ ∧
-        jonesCoefficient ⟨2,l⟩ = oneCoefficient ∧ jonesCoefficient ⟨2,r⟩ = oneCoefficient := by
+      IsUnknot (overlap low high) := by
     obtain ⟨kl,kh,ul,uh⟩ := overlap_unit_knot_factors low high knot unit
     have lowRepeated (i : Fin cut) : 2 ≤ (low.map Crossing.index).count i :=
       overlap_count_lower low high i ▸ repeated _
@@ -95,27 +92,28 @@ theorem detect_five_strand_separated_or_balanced (w : BraidWord n) (four : n = 4
     change 2*cut ≤ low.length at lowSize
     change 2*right ≤ high.length at highSize
     by_cases smallL : cut = 1
-    · exact .inl ((overlap_remove_small_low low high (by omega) ul).trans
-        (detectsUnknot_of_word_length_le_ten ⟨right,high⟩ kh uh (by change high.length ≤ 10; omega)))
+    · exact (overlap_remove_small_low low high (by omega) ul).trans
+        (detectsUnknot_of_word_length_le_ten ⟨right,high⟩ kh uh (by change high.length ≤ 10; omega))
     by_cases smallR : right = 1
-    · exact .inl ((overlap_remove_small_high low high (by omega) uh).trans
-        (detectsUnknot_of_word_length_le_ten ⟨cut,low⟩ kl ul (by change low.length ≤ 10; omega)))
+    · exact (overlap_remove_small_high low high (by omega) uh).trans
+        (detectsUnknot_of_word_length_le_ten ⟨cut,low⟩ kl ul (by change low.length ≤ 10; omega))
     have leftTwo : cut = 2 := by omega
     have rightTwo : right = 2 := by omega
     subst cut right
     by_cases fourL : low.length = 4
-    · exact .inl ((overlap_remove_doubled_low low high knot unit
+    · exact (overlap_remove_doubled_low low high knot unit
         (double_of_length_four low kl lowRepeated fourL)).trans
-        (TL₃.threeStrand_detects_unknot high uh))
+        (TL₃.threeStrand_detects_unknot high uh)
     by_cases fourR : high.length = 4
-    · exact .inl ((overlap_remove_doubled_high low high knot unit
+    · exact (overlap_remove_doubled_high low high knot unit
         (double_of_length_four high kh highRepeated fourR)).trans
-        (TL₃.threeStrand_detects_unknot low ul))
+        (TL₃.threeStrand_detects_unknot low ul)
     have parityL := ClosurePermutation.word_length_parity_of_isKnot ⟨2,low⟩ kl
     have parityR := ClosurePermutation.word_length_parity_of_isKnot ⟨2,high⟩ kh
     change low.length % 2 = 2 % 2 at parityL
     change high.length % 2 = 2 % 2 at parityR
-    exact .inr ⟨low,high,by omega,by omega,.refl _,kl,kh,ul,uh⟩
+    exact (overlap_remove_six_low low high (by omega) knot unit).trans
+      (TL₃.threeStrand_detects_unknot high uh)
   have nWidth : n = cut + right := by omega
   cases nWidth
   obtain ⟨low,high,move,perm⟩ := group_separated (left := cut) (right := right) w separated
@@ -124,9 +122,28 @@ theorem detect_five_strand_separated_or_balanced (w : BraidWord n) (four : n = 4
   have repeated' (i : Fin (cut + right)) :
       2 ≤ ((overlap low high).word.map Crossing.index).count i :=
     ((perm.map (fun c : Crossing (cut + right) => c.index)).count_eq i).symm ▸ repeated i
-  rcases lower low high (isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit)
-    (size.symm ▸ length) repeated' with solved | ⟨l,r,ls,rs,last,kl,kh,ul,uh⟩
-  · exact .inl (move.trans solved)
-  · exact .inr ⟨l,r,ls,rs,move.trans last,kl,kh,ul,uh⟩
+  exact move.trans (lower low high (isKnot_of_markov move knot)
+    ((jonesCoefficient_markov move).symm.trans unit) (size.symm ▸ length) repeated')
+
+/-- At the next crossing bound every undetected five-strand core has no
+separated pair of neighboring generators. -/
+theorem reduce_twelve_to_nonseparated_core
+    (detectEleven : ∀ a : Braid, a.word.length ≤ 11 → IsKnot a →
+      jonesCoefficient a = oneCoefficient → IsUnknot a)
+    (b : Braid) (length : b.word.length ≤ 12) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ (b.gaps = 4 ∧ b.word.length = 12 ∧ ShortBoundarySigns b ∧
+      (∀ split : Nat, 0 < split ∧ split < b.gaps → ¬ SeparatedAt split b.word) ∧
+      ∃ extra : List (Fin b.gaps), extra.length = 4 ∧
+        ∀ i : Fin b.gaps, (b.word.map Crossing.index).count i = 2 + extra.count i) := by
+  rcases reduce_twelve_to_five_strand_core detectEleven b length knot unit with done |
+    ⟨width,size,signs,extra,extras,counts⟩
+  · exact .inl done
+  classical
+  by_cases separated : ∃ split : Nat, (0 < split ∧ split < b.gaps) ∧ SeparatedAt split b.word
+  · obtain ⟨split,inside,ordered⟩ := separated
+    exact .inl (detects_five_strand_separated b.word width length knot unit
+      (fun i => by rw [counts i]; omega) split inside ordered)
+  · exact .inr ⟨width,size,signs,fun split inside cut => separated ⟨split,inside,cut⟩,extra,extras,counts⟩
 
 end Jones

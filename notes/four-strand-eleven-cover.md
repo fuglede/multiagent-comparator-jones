@@ -74,9 +74,22 @@ checked in a separate worktree.
 `Proofs/TwelveCrossingReduction.lean` uses eleven-crossing detection as
 a premise to reduce twelve crossings to five strands. Every generator
 must occur at least twice, with four additional occurrences distributed
-among the generators. The existing doubled-boundary sign restrictions still
-apply. Independently of the eleven-crossing premise, a separated
-five-strand word at this bound with every generator repeated is detected
-unless it is Markov equivalent to an overlap of two six-crossing,
-three-strand unit-Jones knot words. The remaining balanced case and the
-nonseparated five-strand core still need checked reductions.
+among the generators. The existing doubled-boundary sign restrictions
+still apply.
+
+A separated five-strand word at this bound with every generator repeated
+can always be resolved. The balanced split gives two six-crossing,
+three-strand factors. `Proofs/SixCrossingOverlapFactor.lean` checks all
+4,096 signed words of that length after two necessary Burau tests for
+unit Jones coefficients. Each accepted replay uses local Artin moves
+and cycles only crossings disjoint from the seam with the other factor.
+It exposes a singleton that can be destabilized in the full braid.
+The remaining factor is detected by the three-strand theorem. Lean's
+kernel replay passed and the axiom audit reported only the permitted
+trio.
+
+A diagnostic for the nonseparated core assembled 26,108 unsigned
+orders from the three neighboring traces in 35 multiplicity profiles.
+The cyclic and horizontal reflection comparison leaves 1,677 orders
+in the diagnostic. Exhaustiveness of this smaller list and detection
+of its signings remain to be shown.

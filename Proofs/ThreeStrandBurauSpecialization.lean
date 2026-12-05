@@ -264,13 +264,20 @@ private theorem atMinusOne_eq_one (w : BraidWord 2) (k : Int) (hk : writhe w = 2
   have even : BurauNormalForm.writhe (ofWord w) % 2 = 0 := by rw [hw, hk]; omega
   simpa only [BurauNormalForm.burauClosureSquareAtMinusOne, even, ↓reduceIte, Int.one_mul] using square
 
+/-- Unit Jones coefficients give both of the specialized Burau tests. -/
+theorem specializedBurau_of_unit (w : BraidWord 2)
+    (unit : jonesCoefficient ⟨2,w⟩ = oneCoefficient) :
+    BurauNormalForm.burauClosureSquareAtMinusOne (ofWord w) = 1 ∧
+      BurauNormalForm.burauClosureAtFour (ofWord w) = 1 := by
+  obtain ⟨k, even, mono⟩ := unit_bracketTrace w unit
+  exact ⟨atMinusOne_eq_one w k even mono, atFour_eq_one w k even mono⟩
+
 /-- The Jones coefficient function detects the unknot among all three-strand
 braid closures. The proof uses the defining bracket states and Artin moves. -/
 theorem threeStrand_detects_unknot (w : BraidWord 2)
     (unit : jonesCoefficient ⟨2, w⟩ = oneCoefficient) : IsUnknot ⟨2, w⟩ := by
-  obtain ⟨k, hk, mono⟩ := unit_bracketTrace w unit
-  exact BurauNormalForm.detects_of_specialized_Burau w (atMinusOne_eq_one w k hk mono)
-    (atFour_eq_one w k hk mono)
+  obtain ⟨minusOne, four⟩ := specializedBurau_of_unit w unit
+  exact BurauNormalForm.detects_of_specialized_Burau w minusOne four
 
 /-- A unit Jones polynomial forces any braid closure on at most three strands
 to be the unknot. -/
