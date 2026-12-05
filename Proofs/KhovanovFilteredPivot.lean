@@ -1,4 +1,4 @@
-import Proofs.KhovanovReduction
+import Proofs.KhovanovPivotFiltration
 
 /-!
 # Transfer a filtered deformation through the ordinary pivots
@@ -43,6 +43,18 @@ private theorem ordinary_zero_below (s t : c.Index) (below : (c.degree t).2 < (c
 theorem zero_below (s t : c.Index) (below : (c.degree t).2 < (c.degree s).2) :
     deformation.total.d (basis s) t = false := by
   rw [deformation.leading s t (by omega), ordinary_zero_below s t below]
+
+private theorem filtered {q : Int} {v : Vector c.Index}
+    (hv : FilteredIn (fun s => (c.degree s).2) q v) :
+    FilteredIn (fun s => (c.degree s).2) q (deformation.total.d v) := by
+  have next := differential_filtered c.nodes c.nodup c.complete deformation.total
+    (fun s => (c.degree s).2) 0 (fun s t nonzero => by
+      by_cases h : (c.degree s).2 ≤ (c.degree t).2
+      · simpa using h
+      · have zero := deformation.zero_below s t (by omega)
+        rw [zero] at nonzero
+        contradiction) hv
+  simpa using next
 
 private theorem pivot_quantum (e : Entry c.differential) :
     (c.degree e.target).2 = (c.degree e.source).2 := by
@@ -122,11 +134,17 @@ structure Transfer {c : FiniteComplex} (initial : Deformation c) (terminal : Fin
   lower : initial.total.Homology → result.total.Homology
   lift_lower : ∀ h, lift (lower h) = h
   lower_lift : ∀ h, lower (lift h) = h
+  lift_filtered : ∀ {q h}, result.total.classFiltered (fun s => (terminal.degree s).2) q h →
+    initial.total.classFiltered (fun s => (c.degree s).2) q (lift h)
+  lower_filtered : ∀ {q h}, initial.total.classFiltered (fun s => (c.degree s).2) q h →
+    result.total.classFiltered (fun s => (terminal.degree s).2) q (lower h)
+  lower_zero : lower initial.total.zeroClass = result.total.zeroClass
 
 /-- Follow the original exact reducer's pivots on the filtered deformation. -/
 def transfer {initial terminal : FiniteComplex} : (path : PivotPath initial terminal) →
     (deformation : Deformation initial) → Transfer deformation terminal
-  | .refl _, deformation => ⟨deformation, id, id, fun _ => rfl, fun _ => rfl⟩
+  | .refl _, deformation => ⟨deformation, id, id, fun _ => rfl, fun _ => rfl,
+      fun h => h, fun h => h, rfl⟩
   | .step e tail, deformation =>
     let pivot := deformation.liftPivot e
     let rest := transfer tail (deformation.remove e)
@@ -137,7 +155,14 @@ def transfer {initial terminal : FiniteComplex} : (path : PivotPath initial term
         (congrArg pivot.onHomology (rest.lift_lower (pivot.fromHomology x))).trans
           (pivot.onHomology_fromHomology x)
       lower_lift := fun x =>
-        (congrArg rest.lower (pivot.fromHomology_onHomology (rest.lift x))).trans (rest.lower_lift x) }
+        (congrArg rest.lower (pivot.fromHomology_onHomology (rest.lift x))).trans (rest.lower_lift x)
+      lift_filtered := fun h => pivot.onHomology_filtered (fun s => (initial.degree s).2) 0
+        (by rw [Int.add_zero]; exact pivot_quantum e)
+        (fun h => by simpa only [Int.add_zero] using deformation.filtered h) (rest.lift_filtered h)
+      lower_filtered := fun h => rest.lower_filtered (pivot.fromHomology_filtered (fun s => (initial.degree s).2) 0
+        (by rw [Int.add_zero]; exact pivot_quantum e)
+        (fun h => by simpa only [Int.add_zero] using deformation.filtered h) h)
+      lower_zero := (congrArg rest.lower pivot.fromHomology_zero).trans rest.lower_zero }
 termination_by structural path => path
 
 /-- Once the ordinary differential vanishes, every nonzero surviving

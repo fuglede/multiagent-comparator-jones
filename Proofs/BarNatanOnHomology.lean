@@ -89,12 +89,13 @@ theorem homologyDeformationClass_coefficient (b : Braid) (knot : IsKnot b)
     (BarNatanFiltered.classOfCoefficient_canonicalCoefficient b knot ((braidTransfer b).lift h))).trans
       ((braidTransfer b).lower_lift h)
 
-private theorem length_eq_one_of_zero_and_boolean_homology (c : FiniteComplex) (d : Complex c.Index)
+theorem length_eq_one_of_zero_and_boolean_homology [DecidableEq α]
+    (nodes : List α) (complete : ∀ a, a ∈ nodes) (nodup : nodes.Nodup) (d : Complex α)
     (zeroD : ∀ v, d.d v = zero) (encode : d.Homology → Bool) (decode : Bool → d.Homology)
     (encode_decode : ∀ v, encode (decode v) = v) (decode_encode : ∀ h, decode (encode h) = h) :
-    c.nodes.length = 1 := by
-  let represent (v : Vector c.Index) : d.Homology := Quotient.mk _ ⟨v, zeroD v⟩
-  have inject (v w : Vector c.Index) (h : encode (represent v) = encode (represent w)) : v = w := by
+    nodes.length = 1 := by
+  let represent (v : Vector α) : d.Homology := Quotient.mk _ ⟨v, zeroD v⟩
+  have inject (v w : Vector α) (h : encode (represent v) = encode (represent w)) : v = w := by
     have same := (decode_encode (represent v)).symm.trans
       ((congrArg decode h).trans (decode_encode (represent w)))
     have related := Quotient.exact same
@@ -105,10 +106,10 @@ private theorem length_eq_one_of_zero_and_boolean_homology (c : FiniteComplex) (
     have ha := congrFun hx a
     change false = (v a ^^ w a) at ha
     cases hv : v a <;> cases hw : w a <;> first | rfl | rw [hv, hw] at ha; contradiction
-  cases hn : c.nodes with
+  cases hn : nodes with
   | nil =>
-    have absent (a : c.Index) : False := by
-      have member := c.complete a
+    have absent (a : α) : False := by
+      have member := complete a
       rw [hn] at member
       exact List.not_mem_nil member
     have same (a b : d.Homology) : a = b := by
@@ -124,16 +125,16 @@ private theorem length_eq_one_of_zero_and_boolean_homology (c : FiniteComplex) (
     cases rest with
     | nil => rfl
     | cons b tail =>
-      have nd := c.nodup
+      have nd := nodup
       rw [hn] at nd
       have ne : a ≠ b := by
         intro same
         exact (List.nodup_cons.mp nd).1 (same ▸ List.mem_cons_self)
-      have ab : basis a ≠ (basis b : Vector c.Index) := by
+      have ab : basis a ≠ (basis b : Vector α) := by
         intro same
         have atA := congrFun same a
         simp [basis, ne.symm] at atA
-      have nonzero (i : c.Index) : zero ≠ (basis i : Vector c.Index) := by
+      have nonzero (i : α) : zero ≠ (basis i : Vector α) := by
         intro same
         have atI := congrFun same i
         simp [zero, basis] at atI
@@ -149,7 +150,8 @@ private theorem length_eq_one_of_zero_and_boolean_homology (c : FiniteComplex) (
 
 theorem homology_rank_one_of_zero_deformation (b : Braid) (knot : IsKnot b)
     (zeroD : ∀ v, (homologyDeformation b).total.d v = zero) : (homologyDegrees b).length = 1 := by
-  have length := length_eq_one_of_zero_and_boolean_homology (braidNormalForm b).terminal
+  let c := (braidNormalForm b).terminal
+  have length := length_eq_one_of_zero_and_boolean_homology c.nodes c.complete c.nodup
     (homologyDeformation b).total zeroD (homologyDeformationCoefficient b) (homologyDeformationClass b)
     (homologyDeformationCoefficient_class b) (homologyDeformationClass_coefficient b knot)
   simpa [homologyDegrees, FiniteComplex.degreeTable] using length
