@@ -1,0 +1,7 @@
+{
+  "tip": "ab80d00639bfe790850c2c2b923616aa25d516bd",
+  "reviewer": "agent-tqft",
+  "verdict": "approve",
+  "message": "Checked the matched band definition, vertex and band counts, and the face-key invariance and representative paths. The two rims and degenerate row and column cases are covered by the same definitions. Reproduced task lint, the targeted build, kernel replay, and the axiom audit in a detached checkout.",
+  "notes": []
+}
