@@ -24,7 +24,7 @@ private theorem signWord_covers (w : BraidWord n) : w ∈ signWord n (unsigned w
     rw [signWord,dite_eq_left bound]
     exact List.mem_flatMap.mpr ⟨w,ih,by cases s <;> simp⟩
 
-private def firstPositive : BraidWord n → Bool
+def firstPositive : BraidWord n → Bool
   | [] => true
   | c :: _ => c.sign = .positive
 
@@ -64,13 +64,13 @@ private theorem checkEnd_of_constraints (w : BraidWord n) (i j : Fin n)
     · simp [double]
   next => rfl
 
-private def checkEnds (w : BraidWord n) : Bool :=
+def checkEnds (w : BraidWord n) : Bool :=
   if width : 2 ≤ n then
     checkEnd w ⟨0,by omega⟩ ⟨1,by omega⟩ &&
       checkEnd w ⟨n-1,by omega⟩ ⟨n-2,by omega⟩
   else true
 
-private theorem checkEnds_of_constraints (w : BraidWord n) (constraints : ShortBoundarySigns ⟨n,w⟩) :
+theorem checkEnds_of_constraints (w : BraidWord n) (constraints : ShortBoundarySigns ⟨n,w⟩) :
     checkEnds w = true := by
   unfold checkEnds
   split
@@ -105,13 +105,13 @@ private theorem signed_membership (w : BraidWord n) (order : unsigned w ∈ sixE
   List.mem_flatMap.mpr ⟨unsigned w,order,List.mem_filter.mpr
     ⟨signWord_covers w,by rw [positive,checkEnds_of_constraints w constraints]; decide⟩⟩
 
-private theorem unsigned_mirror (b : Braid) : unsigned b.mirror.word = unsigned b.word := by
+theorem unsigned_mirror (b : Braid) : unsigned b.mirror.word = unsigned b.word := by
   calc
     unsigned b.mirror.word = (b.mirror.word.map Crossing.index).map Fin.val := List.map_map.symm
     _ = (b.word.map Crossing.index).map Fin.val := congrArg (List.map Fin.val) (Braid.indices_mirror b)
     _ = unsigned b.word := List.map_map
 
-private theorem boundary_mirror (b : Braid) (constraints : ShortBoundarySigns b) :
+theorem boundary_mirror (b : Braid) (constraints : ShortBoundarySigns b) :
     ShortBoundarySigns b.mirror := by
   intro i j adjacent unique double few
   have indices := Braid.indices_mirror b
