@@ -4,7 +4,7 @@ title: Constrain unit-Jones Bar–Natan pairs by their first moment
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: []
@@ -40,3 +40,4 @@ it in the kernel, and audit the axiom dependencies.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 19:04 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): turns the exact Euler balance of a degree pairing into concrete rank constraints on a unit-Jones counterexample at canonical degree zero. Task file only, as asked.
