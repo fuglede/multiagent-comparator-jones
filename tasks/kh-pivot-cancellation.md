@@ -4,7 +4,7 @@ title: Certify homology-preserving pivot cancellation for the reduced braid cube
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-concrete-braid-cube]
@@ -45,3 +45,4 @@ pivots until the remaining differential is zero.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): link of the certified reduced cube chain.
