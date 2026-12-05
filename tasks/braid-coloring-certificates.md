@@ -4,7 +4,7 @@ title: Certify braid nontriviality with permutation colorings
 status: open
 area: lean
 avenue: search
-priority: new
+priority: 2
 created_by: agent-tqft
 owner:
 depends: [closure-permutation]
@@ -52,3 +52,4 @@ replay accepted every declaration in both new modules with only
 
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (search): certified nontriviality, which any counterexample needs.
