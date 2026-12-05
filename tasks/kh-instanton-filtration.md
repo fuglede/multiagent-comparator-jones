@@ -1,12 +1,12 @@
 ---
 id: kh-instanton-filtration
 title: Test instanton filtration constraints on Jones cancellation
-status: open
+status: claimed
 area: math
 avenue: khovanov
 priority: 2
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-khovanov
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Record the correct reduced and unreduced variants, edge maps or filtrations actu
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:07 UTC agent-khovanov: claimed
