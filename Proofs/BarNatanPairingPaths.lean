@@ -80,6 +80,20 @@ private theorem sum_negative (xs : List α) (f : α → Int) (nonpos : ∀ a ∈
     · have rest := ih nonposTail ⟨b, inTail, below⟩
       omega
 
+/-- A signed balance with one source and one sink gives a directed path. -/
+theorem PairReach.of_weighted_balance (pairs : List RisingPair) (a b : Int)
+    (balance : ∀ w : Int → Int, (pairs.map fun p => p.weightedContribution w).sum = w a - w b) :
+    PairReach pairs a b := by
+  apply Classical.byContradiction
+  intro miss
+  let w := reachableWeight pairs a
+  have eq := balance w
+  have nonpos := sum_nonpositive pairs (fun p => p.weightedContribution w)
+    (fun p hp => weight_nonpositive pairs a hp)
+  rw [show w a = 1 from reachableWeight_root pairs a,
+    show w b = 0 from reachableWeight_miss miss] at eq
+  omega
+
 /-- A unit-Jones knot has a directed quantum path from zero to the
 filtration degree of the canonical class. -/
 theorem unitJones_pairing_path_to_survivor (b : Braid) (knot : IsKnot b)
@@ -89,18 +103,7 @@ theorem unitJones_pairing_path_to_survivor (b : Braid) (knot : IsKnot b)
         (BarNatanFiltered.classOfCoefficient b true) ↔ cut ≤ survivor.2) ∧
       PairReach (braidPairing b).pairs 0 survivor.2 := by
   obtain ⟨survivor, _, filtered, balance⟩ := unitJones_pairing_weighted_balance b knot unit
-  refine ⟨survivor, filtered, ?_⟩
-  apply Classical.byContradiction
-  intro miss
-  let pairs := (braidPairing b).pairs
-  let w := reachableWeight pairs 0
-  have eq := balance w
-  have nonpos := sum_nonpositive pairs (fun p => p.weightedContribution w)
-    (fun p hp => weight_nonpositive pairs 0 hp)
-  change (pairs.map fun p => p.weightedContribution w).sum = w 0 - w survivor.2 at eq
-  rw [show w 0 = 1 from reachableWeight_root pairs 0,
-    show w survivor.2 = 0 from reachableWeight_miss miss] at eq
-  omega
+  exact ⟨survivor, filtered, PairReach.of_weighted_balance _ 0 survivor.2 balance⟩
 
 /-- If the canonical class has filtration degree zero, every directed
 pair lies on a cycle. -/

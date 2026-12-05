@@ -583,6 +583,14 @@ theorem every_vertex_quantumParity (b : Braid) (bits : List Bool)
   rw [length, height_corner_false] at eq
   exact eq
 
+theorem every_cubeState_quantumParity (b : Braid) {rs : ResolvedRows b.gaps} {r : Nat}
+    (state : (rs,r) ∈ cubeStates b.word) :
+    (quantumShift b.word r + ((componentCount rs - 1 : Nat) : Int)) % 2 = quantumParity b := by
+  rw [cubeStates_eq] at state
+  obtain ⟨bits, mem, eq⟩ := List.mem_map.mp state
+  cases eq
+  exact every_vertex_quantumParity b bits (choices_length mem)
+
 private theorem labelCoefficient_zero_of_parity (m : Nat) (d : Int)
     (mismatch : d % 2 ≠ (m : Int) % 2) : labelCoefficient m d = 0 := by
   induction m generalizing d with
