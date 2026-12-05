@@ -1,0 +1,112 @@
+import Proofs.ProjectionNormalOrder
+import Proofs.BraidReductionReplay
+
+/-! A least unsigned order cannot admit a signed braid move whose
+normalized result has a lower code. -/
+
+namespace Jones.AdjacentProjection
+
+open BraidReduction SignedArtin
+
+private def distant (i j : Fin n) : Bool := i.val+1 < j.val || j.val+1 < i.val
+
+private def peel : List (Fin n) → List (Nat × Fin n × List (Fin n))
+  | [] => []
+  | i :: is => (0,i,is) :: (peel is).filterMap fun (k,j,rest) =>
+      if distant i j then some (k+1,j,i :: rest) else none
+
+private def possibleBraids (order : List (Fin n)) : List (Edit n) :=
+  (peel order).flatMap fun (i,a,afterA) =>
+    (peel afterA).flatMap fun (j,b,afterB) =>
+      if a.val+1 = b.val ∨ b.val+1 = a.val then
+        (peel afterB).filterMap fun (k,c,_) => if c = a then some (.braid i j k) else none
+      else []
+
+private def rotate (w : List α) (cut : Nat) : List α := w.drop cut ++ w.take cut
+
+private def lower (source target : BraidWord n) : Bool :=
+  source.length == target.length &&
+    (List.range target.length).any fun cut =>
+      orderCode n (normalOrder n (rotate (unsigned target) cut)) < orderCode n (unsigned source)
+
+/-- Check potential downward moves once, with every crossing positive. -/
+def loweringRecipes (order : List (Fin n)) : List (List (Edit n)) :=
+  let positive : BraidWord n := order.map fun i => ⟨i,.positive⟩
+  ((List.range order.length).flatMap fun cut =>
+    (possibleBraids (rotate order cut)).map fun edit => [.cycle cut,edit]).filter fun recipe =>
+      checkTo positive (lower positive) recipe
+
+private def applicable (w : BraidWord n) : List (Edit n) → Bool
+  | [.cycle cut,.braid i j k] => braidSigns (rotate w cut) i j k
+  | _ => false
+
+/-- Only three sign lookups are needed for a prechecked downward move. -/
+def noApplicableRecipe (w : BraidWord n) (recipes : List (List (Edit n))) : Bool :=
+  recipes.all fun recipe => !(applicable w recipe)
+
+private theorem lower_congr {u v p q : BraidWord n}
+    (source : u.map Crossing.index = v.map Crossing.index)
+    (target : p.map Crossing.index = q.map Crossing.index) :
+    lower u p = lower v q := by
+  have sourceSize : u.length = v.length := by simpa using congrArg List.length source
+  have targetSize : p.length = q.length := by simpa using congrArg List.length target
+  have sourceCode : unsigned u = unsigned v := by
+    simpa only [unsigned,List.map_map,Function.comp_def] using congrArg (List.map Fin.val) source
+  have targetCode : unsigned p = unsigned q := by
+    simpa only [unsigned,List.map_map,Function.comp_def] using congrArg (List.map Fin.val) target
+  simp only [lower,sourceSize,targetSize,sourceCode,targetCode]
+
+private theorem applicable_sound (w : BraidWord n) (recipe : List (Edit n))
+    (listed : recipe ∈ loweringRecipes (w.map Crossing.index)) (works : applicable w recipe = true) :
+    checkTo w (lower w) recipe = true := by
+  let positive : BraidWord n := (w.map Crossing.index).map fun i => ⟨i,.positive⟩
+  have positiveChecked : checkTo positive (lower positive) recipe = true := (List.mem_filter.mp listed).2
+  have indices : positive.map Crossing.index = w.map Crossing.index := by
+    simp [positive,List.map_map,Function.comp_def]
+  match recipe with
+  | [.cycle cut,.braid i j k] =>
+    exact checkTo_cycle_braid_of_signs indices cut i j k
+      (fun _ _ h => lower_congr indices h) positiveChecked works
+  | [] | [_] | [.cycle _, .cycle _] | [.cycle _, .exposeCycle _] |
+      [.cycle _, .cancel _ _] | [.cycle _, .insert _ _] |
+      [.exposeCycle _, _] | [.braid _ _ _, _] | [.cancel _ _, _] | [.insert _ _, _] |
+      _ :: _ :: _ :: _ =>
+    simp [applicable] at works
+
+private theorem not_lower {w v : BraidWord n} (least : IsLeastNormal w)
+    (move : MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩) (yes : lower w v = true) : False := by
+  obtain ⟨sizes,cutProof⟩ := Bool.and_eq_true_iff.mp yes
+  obtain ⟨cut,_,smaller⟩ := List.any_eq_true.mp cutProof
+  let r := rotate v cut
+  have cycle : MarkovEquivalent ⟨n,v⟩ ⟨n,r⟩ := by
+    have step := MarkovStep.cycle (v.take cut) (v.drop cut)
+    rw [List.take_append_drop] at step
+    exact .step step
+  have length : r.length = w.length := by
+    have same := beq_iff_eq.mp sizes
+    simp only [r,rotate,List.length_append,List.length_drop,List.length_take]
+    omega
+  have bounded : ∀ i ∈ unsigned r, i < n := by
+    intro i member
+    obtain ⟨c,_,rfl⟩ := List.mem_map.mp member
+    exact c.index.isLt
+  obtain ⟨z,indices,perm,normalize⟩ := normalOrder_lift r
+  have normal : IsNormal z := by
+    unfold IsNormal
+    rw [indices,normalOrder_idem n _ bounded]
+  have bound := least z (move.trans (cycle.trans normalize.markov)) (perm.length_eq.trans length) normal
+  have ordering : orderCode n (unsigned z) < orderCode n (unsigned w) := by
+    rw [indices]
+    simpa only [r,rotate,unsigned,List.map_append,List.map_drop,List.map_take] using of_decide_eq_true smaller
+  omega
+
+theorem noApplicableRecipe_of_least (w : BraidWord n) (least : IsLeastNormal w) :
+    noApplicableRecipe w (loweringRecipes (w.map Crossing.index)) = true := by
+  apply List.all_eq_true.mpr
+  intro recipe listed
+  cases works : applicable w recipe
+  · rfl
+  · obtain ⟨v,move,goal⟩ := checkTo_sound (applicable_sound w recipe listed works)
+    exact False.elim (not_lower least move goal)
+
+end Jones.AdjacentProjection

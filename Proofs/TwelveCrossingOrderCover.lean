@@ -1,0 +1,141 @@
+import Proofs.TwelveCrossingReduction
+import Proofs.ClosureOrbitTest
+import Proofs.ProjectionOrderSymmetry
+
+/-! Unsigned orders for the unseparated five-strand core at twelve crossings. -/
+
+namespace Jones.TwelveCrossing
+
+open OverlapPartition AdjacentProjection
+
+private def wordsOn (alphabet : List α) : Nat → List (List α)
+  | 0 => [[]]
+  | k+1 => (wordsOn alphabet k).flatMap fun w => alphabet.map (· :: w)
+
+private theorem mem_wordsOn (alphabet : List α) (w : List α) (within : ∀ a ∈ w, a ∈ alphabet) :
+    w ∈ wordsOn alphabet w.length := by
+  induction w with
+  | nil => exact List.mem_cons_self
+  | cons a w ih =>
+    exact List.mem_flatMap.mpr ⟨w,ih (fun b mem => within b (List.mem_cons_of_mem _ mem)),
+      List.mem_map.mpr ⟨a,within a List.mem_cons_self,rfl⟩⟩
+
+private def profile (extra : List (Fin 4)) : List Nat :=
+  (List.finRange 4).map fun i => 2 + extra.count i
+
+/-- All profiles with two occurrences per gap and four extra crossings. -/
+def profiles : List (List Nat) :=
+  ((wordsOn (List.finRange 4) 4).map profile).eraseDups
+
+private def multiplicity (p : List Nat) (i : Nat) : Nat := p[i]?.getD 0
+
+private theorem multiplicity_profile (extra : List (Fin 4)) (i : Fin 4) :
+    multiplicity (profile extra) i.val = 2 + extra.count i := by
+  simp [multiplicity,profile]
+
+private def traceOrders (lo hi : Nat) : List (List Bool) :=
+  (wordsOn [false,true] (lo+hi)).filter fun w =>
+    w.count false == lo && w.count true == hi &&
+    (List.range w.length).all (fun k =>
+      !decide ((w.drop k ++ w.take k).Pairwise fun a b => a = false ∨ b = true))
+
+private theorem trace_length (w : List Bool) : w.count false + w.count true = w.length := by
+  induction w with
+  | nil => rfl
+  | cons b w ih => cases b <;> simp <;> omega
+
+private theorem trace_member (w : BraidWord 4) (split : Nat) (inside : 0 < split ∧ split < 4)
+    (lo hi : Nat) (low : (w.map Crossing.index).count ⟨split-1,by omega⟩ = lo)
+    (high : (w.map Crossing.index).count ⟨split,inside.2⟩ = hi)
+    (unseparated : ¬ SeparatedAt split w) :
+    unsignedAdjacentTrace split (unsigned w) ∈ traceOrders lo hi := by
+  let trace := adjacentTrace split w
+  rw [unsigned,← adjacentTrace_eq_unsigned]
+  have lowCount : trace.count false = lo :=
+    (adjacentTrace_count _ _ ⟨split-1,by omega⟩ false (by change split-1+1 = split; omega)).trans low
+  have highCount : trace.count true = hi :=
+    (adjacentTrace_count _ _ ⟨split,inside.2⟩ true rfl).trans high
+  have size := trace_length trace
+  have exactLength : trace.length = lo+hi := by omega
+  have listed := mem_wordsOn [false,true] trace (by intro a _; cases a <;> simp)
+  rw [exactLength] at listed
+  refine List.mem_filter.mpr ⟨listed,?_⟩
+  change (trace.count false == lo && trace.count true == hi &&
+    (List.range trace.length).all (fun k =>
+      !decide ((trace.drop k ++ trace.take k).Pairwise fun a b => a = false ∨ b = true))) = true
+  simp only [lowCount,highCount,beq_self_eq_true,Bool.true_and]
+  apply List.all_eq_true.mpr
+  intro cut _
+  simp only [Bool.not_eq_true',decide_eq_false_iff_not]
+  intro sorted
+  exact unseparated ((separated_iff_trace_order split w).mpr ⟨cut,sorted⟩)
+
+/-- The assembled orders for one profile, restricted by the closure and symmetry tests. -/
+def ordersFor (p : List Nat) : List (List Nat) :=
+  (assembleWords (multiplicity p) (fun k => traceOrders (multiplicity p (k-1)) (multiplicity p k)) 4)
+    |>.filter fun w => ClosurePermutation.fiveCycleTest (decodeIndices 4 w) && symmetryMinimum 4 w
+
+def unsignedOrders : List (List Nat) := profiles.flatMap ordersFor
+
+theorem decode_unsigned (w : BraidWord n) :
+    decodeIndices n (unsigned w) = w.map Crossing.index := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    have step : decodeIndices n (unsigned (c :: w)) = c.index :: decodeIndices n (unsigned w) := by
+      simp [decodeIndices,unsigned,c.index.isLt]
+    rw [step,List.map_cons,ih]
+
+theorem member_unsignedOrders (w : BraidWord 4) (extra : List (Fin 4)) (extraSize : extra.length = 4)
+    (counts : ∀ i, (w.map Crossing.index).count i = 2 + extra.count i)
+    (normal : IsNormal w) (minimum : symmetryMinimum 4 (unsigned w) = true)
+    (knot : IsKnot ⟨4,w⟩)
+    (unseparated : ∀ cut, 0 < cut → cut < 4 → ¬ SeparatedAt cut w) :
+    unsigned w ∈ unsignedOrders := by
+  have prof : profile extra ∈ profiles := by
+    apply List.mem_eraseDups.mpr
+    apply List.mem_map_of_mem
+    simpa only [extraSize] using mem_wordsOn (List.finRange 4) extra (fun x _ => List.mem_finRange x)
+  have count (i : Nat) (hi : i < 4) :
+      (unsigned w).count i = multiplicity (profile extra) i :=
+    (count_unsigned w ⟨i,hi⟩).trans ((counts ⟨i,hi⟩).trans (multiplicity_profile extra ⟨i,hi⟩).symm)
+  have traces (k : Nat) (positive : 0 < k) (inside : k < 4) :
+      unsignedAdjacentTrace k (unsigned w) ∈
+        traceOrders (multiplicity (profile extra) (k-1)) (multiplicity (profile extra) k) :=
+    trace_member _ _ ⟨positive,inside⟩ _ _
+      ((count_unsigned w ⟨k-1,by omega⟩).symm.trans (count _ (by omega)))
+      ((count_unsigned w ⟨k,inside⟩).symm.trans (count _ inside)) (unseparated _ positive inside)
+  have order := normalOrder_mem_assemble 4 (unsigned w) _ _ count traces
+  rw [show normalOrder 4 (unsigned w) = unsigned w from normal] at order
+  have connected : ClosurePermutation.cycleCount (decodeIndices 4 (unsigned w)) = 1 := by
+    rw [decode_unsigned,← ClosurePermutation.componentCount_eq_cycleCount]
+    exact knot
+  exact List.mem_flatMap.mpr ⟨_,prof,List.mem_filter.mpr ⟨order,
+    Bool.and_eq_true_iff.mpr ⟨ClosurePermutation.fiveCycleTest_of_cycleCount_one _ connected,minimum⟩⟩⟩
+
+/-- After the eleven-crossing bound, detection through twelve crossings reduces
+to the listed unsigned five-strand orders. -/
+theorem reduce_twelve_to_orders
+    (detectEleven : ∀ a : Braid, a.word.length ≤ 11 → IsKnot a →
+      jonesCoefficient a = oneCoefficient → IsUnknot a)
+    (b : Braid) (length : b.word.length ≤ 12) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨
+      ∃ w : BraidWord 4, w.length = 12 ∧ unsigned w ∈ unsignedOrders ∧ IsLeastNormal w ∧
+        IsKnot ⟨4,w⟩ ∧ ShortBoundarySigns ⟨4,w⟩ ∧ jonesCoefficient ⟨4,w⟩ = oneCoefficient ∧
+        (IsUnknot b ↔ IsUnknot ⟨4,w⟩) := by
+  rcases reduce_twelve_to_five_strand_core detectEleven b length knot unit with done | ⟨width,_,_⟩
+  · exact .inl done
+  obtain ⟨n,w⟩ := b
+  change n = 4 at width
+  subst n
+  obtain ⟨v,size,normal,minimal,least,vKnot,vUnit,equiv⟩ := leastNormalReflection w knot
+  have vUnit := vUnit.trans unit
+  rcases reduce_twelve_to_nonseparated_core detectEleven ⟨4,v⟩ (size ▸ length) vKnot vUnit with
+    done | ⟨_,vSize,ends,joined,extra,extraSize,counts⟩
+  · exact .inl (equiv.mpr done)
+  · have member := member_unsignedOrders v extra extraSize counts normal least vKnot
+      (fun cut pos inside => joined cut ⟨pos,inside⟩)
+    exact .inr ⟨v,vSize,member,minimal,vKnot,ends,vUnit,equiv⟩
+
+end Jones.TwelveCrossing
