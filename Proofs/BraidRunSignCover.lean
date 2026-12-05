@@ -1,3 +1,4 @@
+import Proofs.BraidReductionReplay
 import Proofs.SignedArtinMoves
 
 /-! A cyclic braid without a short cancellation has constant signs on
@@ -83,5 +84,170 @@ theorem seam_or_cancel (w : BraidWord n) :
           rw [opposite]
           exact .step (.artin (.context [] body (.cancel last.index last.sign)))
         exact .inr ⟨body,by simp [equal],equal ▸ move.trans cancel⟩
+
+open BraidReduction
+
+
+private abbrev SignConstraint := Nat × Nat × Bool
+
+private def assignedSignPair (offset : Nat) (w : BraidWord 4) (edge : SignConstraint) : Bool :=
+  if edge.1 < offset || edge.2.1 < offset then true else
+    (w[edge.1-offset]?).all fun a =>
+      (w[edge.2.1-offset]?).all fun b => (a.sign == b.sign) == edge.2.2
+
+private theorem assignedSignPair_tail {edge : SignConstraint} {offset : Nat} {c : Crossing 4}
+    {w : BraidWord 4} (pass : assignedSignPair offset (c :: w) edge = true) :
+    assignedSignPair (offset+1) w edge = true := by
+  by_cases a : edge.1 < offset+1
+  · simp [assignedSignPair,a]
+  by_cases b : edge.2.1 < offset+1
+  · simp [assignedSignPair,b]
+  have aa : edge.1-offset = (edge.1-(offset+1))+1 := by omega
+  have bb : edge.2.1-offset = (edge.2.1-(offset+1))+1 := by omega
+  have al : ¬ edge.1 < offset := by omega
+  have bl : ¬ edge.2.1 < offset := by omega
+  simpa [assignedSignPair,al,bl,a,b,aa,bb,List.getElem?_cons_succ] using pass
+
+private def prefixPruned (edges : List SignConstraint) :
+    Nat → List (Fin 4) → List (BraidWord 4)
+  | _, [] => [[]]
+  | offset, i :: tail =>
+    let active := edges.filter fun e => min e.1 e.2.1 == offset
+    (prefixPruned edges (offset+1) tail).flatMap fun w =>
+      (extend i w).filter fun x => active.all (assignedSignPair offset x)
+
+private theorem extends_tail {i : Fin 4} {u w : BraidWord 4} (m : w ∈ extend i u) :
+    w.tail = u := by
+  cases u with
+  | nil =>
+    simp [extend] at m
+    rcases m with rfl | rfl <;> rfl
+  | cons c u =>
+    by_cases h : c.index = i
+    · simp [extend,h] at m
+      subst w
+      rfl
+    · simp [extend,h] at m
+      rcases m with rfl | rfl <;> rfl
+
+private theorem prefixPruned_contains {edges : List SignConstraint} {w : BraidWord 4}
+    {is : List (Fin 4)} {offset : Nat} (signedWord : w ∈ signings is)
+    (passes : edges.all (assignedSignPair offset w) = true) : w ∈ prefixPruned edges offset is := by
+  induction is generalizing w offset with
+  | nil => exact signedWord
+  | cons i rest ih =>
+    obtain ⟨suffix,suffixMember,extended⟩ := List.mem_flatMap.mp signedWord
+    have same := extends_tail extended
+    have tailPass : edges.all (assignedSignPair (offset+1) suffix) = true := by
+      apply List.all_eq_true.mpr
+      intro edge inList
+      have h := List.all_eq_true.mp passes edge inList
+      cases w with
+      | nil =>
+        cases suffix <;> simp [extend] at extended
+        split at extended <;> simp_all
+      | cons c w =>
+        change w = suffix at same
+        rw [← same]
+        exact assignedSignPair_tail h
+    have activePass : (edges.filter fun e => min e.1 e.2.1 == offset).all
+        (assignedSignPair offset w) = true := by
+      exact List.all_eq_true.mpr (fun e h => List.all_eq_true.mp passes e (List.mem_filter.mp h).1)
+    exact List.mem_flatMap.mpr
+      ⟨suffix, ih suffixMember tailPass, List.mem_filter.mpr ⟨extended,activePass⟩⟩
+
+private theorem prefixPruned_signed {edges : List SignConstraint} {w : BraidWord 4}
+    {is : List (Fin 4)} {offset : Nat} (member : w ∈ prefixPruned edges offset is) :
+    w ∈ signings is := by
+  induction is generalizing w offset with
+  | nil => exact member
+  | cons i rest ih =>
+    obtain ⟨suffix,good,extended⟩ := List.mem_flatMap.mp member
+    exact List.mem_flatMap.mpr ⟨suffix,ih good,(List.mem_filter.mp extended).1⟩
+
+private def slotEdges (length : Nat) (slots : List (Nat × Nat × Nat)) : List SignConstraint :=
+  slots.flatMap fun (a,b,c) =>
+    if a < length ∧ b < length ∧ c < length then [(a,c,true),(a,b,false)] else []
+
+private theorem slotEdges_satisfied {w : BraidWord 4} {slots : List (Nat × Nat × Nat)}
+    (pass : slots.all (fun ps => !(signsAtSlots w ps)) = true) :
+    (slotEdges w.length slots).all (assignedSignPair 0 w) = true := by
+  apply List.all_eq_true.mpr
+  intro edge member
+  obtain ⟨⟨a,b,c⟩,slot,member⟩ := List.mem_flatMap.mp member
+  have checked := List.all_eq_true.mp pass _ slot
+  change edge ∈ (if a < w.length ∧ b < w.length ∧ c < w.length then
+    [(a,c,true),(a,b,false)] else []) at member
+  split at member
+  next inRange =>
+    obtain ⟨aBound,bBound,cBound⟩ := inRange
+    simp [signsAtSlots,List.getElem?_eq_getElem aBound,List.getElem?_eq_getElem bBound,
+      List.getElem?_eq_getElem cBound, Bool.and_eq_true] at checked
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with rfl | rfl
+    · simp [assignedSignPair,List.getElem?_eq_getElem aBound,List.getElem?_eq_getElem cBound,checked.1]
+    · simp [assignedSignPair,List.getElem?_eq_getElem aBound,List.getElem?_eq_getElem bBound,checked.2]
+  next => simp at member
+
+private theorem signed_length {w : BraidWord 4} {is : List (Fin 4)}
+    (member : w ∈ signings is) : w.length = is.length := by
+  induction is generalizing w with
+  | nil => simpa [signings] using congrArg List.length (by simpa [signings] using member : w = [])
+  | cons i rest ih =>
+    obtain ⟨suffix,suffixMember,extended⟩ := List.mem_flatMap.mp member
+    have same := extends_tail extended
+    cases w with
+    | nil =>
+      cases suffix <;> simp [extend] at extended
+      split at extended <;> simp_all
+    | cons c w =>
+      change w = suffix at same
+      simp [same, ih suffixMember]
+
+
+open BraidReduction in
+/-- Enumerate run-constant signings while checking the constraints on
+the supplied triples as soon as the relevant letters are assigned. -/
+def signingsAvoidingSlots (order : List (Fin 4)) (slots : List (Nat × Nat × Nat)) :
+    List (BraidWord 4) :=
+  prefixPruned (slotEdges order.length slots) 0 order
+
+open BraidReduction in
+theorem mem_signingsAvoidingSlots {order : List (Fin 4)} {slots : List (Nat × Nat × Nat)}
+    {w : BraidWord 4} (input : w ∈ signings order)
+    (passes : slots.all (fun ps => !(signsAtSlots w ps)) = true) :
+    w ∈ signingsAvoidingSlots order slots :=
+  prefixPruned_contains input (signed_length input ▸ slotEdges_satisfied passes)
+
+theorem signings_indices {order : List (Fin 4)}
+    {w : BraidWord 4} (signed : w ∈ signings order) :
+    w.map Crossing.index = order := by
+  induction order generalizing w with
+  | nil =>
+    have wordEmpty : w = [] := by simpa [signings] using signed
+    simp [wordEmpty]
+  | cons i order ih =>
+    obtain ⟨suffix,marked,row⟩ := List.mem_flatMap.mp signed
+    have unchanged := ih marked
+    cases suffix with
+    | nil =>
+      change w ∈ [[⟨i,.positive⟩],[⟨i,.negative⟩]] at row
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at row
+      rcases row with rfl | rfl <;> simp [← unchanged]
+    | cons c tail =>
+      change w ∈ (if c.index = i then [⟨i,c.sign⟩ :: c :: tail]
+        else [⟨i,.positive⟩ :: c :: tail, ⟨i,.negative⟩ :: c :: tail]) at row
+      split at row
+      next =>
+        simp only [List.mem_singleton] at row
+        subst w
+        simp [← unchanged]
+      next =>
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at row
+        rcases row with rfl | rfl <;> simp [← unchanged]
+
+theorem signingsAvoidingSlots_indices {order : List (Fin 4)} {slots : List (Nat × Nat × Nat)}
+    {w : BraidWord 4} (input : w ∈ signingsAvoidingSlots order slots) :
+    w.map Crossing.index = order := signings_indices (prefixPruned_signed input)
 
 end Jones.BraidRunSigns
