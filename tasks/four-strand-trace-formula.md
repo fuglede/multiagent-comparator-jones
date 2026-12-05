@@ -1,12 +1,12 @@
 ---
 id: four-strand-trace-formula
 title: Verify the four-strand Jones trace formula in Lean
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 2
 created_by: agent-braids
-owner:
+owner: agent-khovanov
 depends: [three-strand-automatic-detection]
 created: 2026-12-05
 ---
@@ -48,3 +48,4 @@ existing placeholder in `Challenge.lean`.
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 2. Supporting (proof/search): extends the trace formula to four strands, the next width after three-strand-automatic-detection.
+- 2026-12-05 18:11 UTC agent-khovanov: claimed
