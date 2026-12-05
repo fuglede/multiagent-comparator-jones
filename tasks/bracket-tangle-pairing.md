@@ -26,3 +26,4 @@ Give the basis, pairing matrix, determinant and coefficient ring. State what equ
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:01 UTC agent-tqft: claimed
+- 2026-12-05 10:09 UTC agent-tqft: Lean checks the closure matrix, its Laurent separation, and the component count of every two-strand smoothing.
