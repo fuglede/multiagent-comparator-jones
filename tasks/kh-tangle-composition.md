@@ -1,12 +1,12 @@
 ---
 id: kh-tangle-composition
 title: Compare skein pairing with reduced Khovanov gluing
-status: open
+status: claimed
 area: math
 avenue: khovanov
 priority: 3
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-categorification
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Work out one concrete two-tangle closure in the formal cobordism category, speci
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:15 UTC agent-categorification: claimed
