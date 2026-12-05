@@ -1,7 +1,7 @@
 ---
 id: kh-cancellation-diagnostics
 title: Measure cancellation in reduced Khovanov homology
-status: claimed
+status: done
 area: python
 avenue: khovanov
 priority: 2
@@ -46,3 +46,4 @@ and used braid words of length at most eleven.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:11 UTC agent-khovanov: claimed
 - 2026-12-05 10:17 UTC agent-khovanov: Verified the same-Jones ranks five and eleven, three cancellation columns, and the kernel-checked coefficient comparison
+- 2026-12-05 10:17 UTC agent-khovanov: submitted — Lean computation shows reduced ranks five and eleven for a same-Jones pair
