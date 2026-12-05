@@ -4,7 +4,7 @@ title: Evaluate extremal corner coefficients by signed conflict covers
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-corner-loop-independence]
@@ -51,3 +51,4 @@ open. See the [proof notes](../notes/kh-corner-conflict-covers.md).
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): sign and conflict constraints at a zero raw endpoint.
