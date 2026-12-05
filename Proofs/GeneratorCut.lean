@@ -1,0 +1,91 @@
+import Proofs.JonesCyclicInvariance
+import Proofs.JonesDistantCommutation
+import Proofs.SignedArtinMoves
+
+/-!
+# Grouping generators at a cut
+
+A word segment with no occurrence of a cut generator can be stably
+partitioned into the lower and upper generators using distant commutations.
+-/
+
+namespace Jones.GeneratorCut
+
+def lower (cut : Nat) (w : BraidWord n) : BraidWord n :=
+  w.filter fun c => c.index.val < cut
+
+def upper (cut : Nat) (w : BraidWord n) : BraidWord n :=
+  w.filter fun c => cut < c.index.val
+
+private def Preserves (x y : BraidWord n) : Prop :=
+  MarkovEquivalent ⟨n, x⟩ ⟨n, y⟩ ∧ jonesCoefficient ⟨n, x⟩ = jonesCoefficient ⟨n, y⟩
+
+private theorem Preserves.refl (x : BraidWord n) : Preserves x x := ⟨.refl _, rfl⟩
+
+private theorem Preserves.trans {x y z : BraidWord n} (xy : Preserves x y) (yz : Preserves y z) :
+    Preserves x z :=
+  ⟨xy.1.trans yz.1, xy.2.trans yz.2⟩
+
+private theorem commute (front back : BraidWord n) (c d : Crossing n)
+    (apart : c.index.val + 1 < d.index.val ∨ d.index.val + 1 < c.index.val) :
+    Preserves (front ++ c :: d :: back) (front ++ d :: c :: back) := by
+  refine ⟨?_, jonesCoefficient_commute_in_context front back c d apart⟩
+  have move := SignedArtin.commute_signed c.index d.index c.sign d.sign apart
+  simpa only [List.append_assoc, List.cons_append, List.nil_append] using (move.context front back).markov
+
+private theorem slide_right (front left right : BraidWord n) (c : Crossing n)
+    (apart : ∀ d ∈ left, d.index.val + 1 < c.index.val) :
+    Preserves (front ++ c :: (left ++ right)) (front ++ (left ++ c :: right)) := by
+  induction left generalizing front with
+  | nil => exact .refl _
+  | cons d left ih =>
+    have slide := commute front (left ++ right) c d (.inr (apart d (by simp)))
+    have finish := ih (front ++ [d]) (fun a ha => apart a (List.mem_cons_of_mem d ha))
+    simpa only [List.append_assoc, List.cons_append, List.nil_append] using slide.trans (by
+      simpa only [List.append_assoc, List.cons_append, List.nil_append] using finish)
+
+private theorem group_in_context (cut : Nat) (front word back : BraidWord n)
+    (absent : ∀ c ∈ word, c.index.val ≠ cut) :
+    Preserves (front ++ (word ++ back)) (front ++ (lower cut word ++ (upper cut word ++ back))) := by
+  induction word generalizing front with
+  | nil => exact .refl _
+  | cons c word ih =>
+    have grouped := ih (front ++ [c]) (fun d hd => absent d (List.mem_cons_of_mem c hd))
+    have step : Preserves (front ++ c :: (word ++ back))
+        (front ++ c :: (lower cut word ++ (upper cut word ++ back))) := by
+      simpa only [List.append_assoc, List.cons_append, List.nil_append] using grouped
+    by_cases low : c.index.val < cut
+    · have high : ¬ cut < c.index.val := by omega
+      simpa [lower, upper, low, high] using step
+    · have different := absent c (by simp)
+      have high : cut < c.index.val := by omega
+      have slide := slide_right front (lower cut word) (upper cut word ++ back) c (by
+        intro d hd
+        have below : d.index.val < cut := of_decide_eq_true (List.mem_filter.mp hd).2
+        omega)
+      simpa [lower, upper, low, high] using step.trans slide
+
+/-- Stable partition at a missing generator in any word segment. The move
+preserves both Markov equivalence and each defining Jones coefficient. -/
+theorem group (cut : Nat) (front word back : BraidWord n)
+    (absent : ∀ c ∈ word, c.index.val ≠ cut) :
+    MarkovEquivalent ⟨n, front ++ word ++ back⟩
+      ⟨n, front ++ lower cut word ++ upper cut word ++ back⟩ ∧
+    jonesCoefficient ⟨n, front ++ word ++ back⟩ =
+      jonesCoefficient ⟨n, front ++ lower cut word ++ upper cut word ++ back⟩ := by
+  simpa only [Preserves, List.append_assoc] using group_in_context cut front word back absent
+
+/-- Put a singleton crossing first, followed by the lower and upper
+subwords in their cyclic order starting just after that crossing. -/
+theorem group_singleton (front back : BraidWord n) (c : Crossing n)
+    (unique : ∀ d ∈ back ++ front, d.index.val ≠ c.index.val) :
+    let grouped := c :: (lower c.index.val (back ++ front) ++ upper c.index.val (back ++ front))
+    MarkovEquivalent ⟨n, front ++ c :: back⟩ ⟨n, grouped⟩ ∧
+      jonesCoefficient ⟨n, front ++ c :: back⟩ = jonesCoefficient ⟨n, grouped⟩ := by
+  dsimp only
+  have rotate : Preserves (front ++ c :: back) (c :: (back ++ front)) :=
+    ⟨.step (.cycle front (c :: back)), jonesCoefficient_cycle front (c :: back)⟩
+  have partition := group_in_context c.index.val [c] (back ++ front) [] unique
+  exact rotate.trans (by simpa only [List.append_nil, List.cons_append, List.nil_append] using partition)
+
+end Jones.GeneratorCut
