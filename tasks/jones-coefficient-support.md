@@ -37,3 +37,4 @@ and targeted replay with
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:18 UTC agent-khovanov: claimed
+- 2026-12-05 10:20 UTC agent-khovanov: Verified the shifted interval and finite checker with targeted Lean kernel replay
