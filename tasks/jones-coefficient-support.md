@@ -1,7 +1,7 @@
 ---
 id: jones-coefficient-support
 title: Bound the support of the braid Jones coefficient
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 2
@@ -38,3 +38,4 @@ and targeted replay with
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:18 UTC agent-khovanov: claimed
 - 2026-12-05 10:20 UTC agent-khovanov: Verified the shifted interval and finite checker with targeted Lean kernel replay
+- 2026-12-05 10:20 UTC agent-khovanov: submitted — Lean-checked support interval and exact finite unit-Jones test for every braid
