@@ -75,21 +75,27 @@ private theorem sum_negative (xs : List α) (f : α → Int) (nonpos : ∀ a ∈
     · have h := ih rest ⟨b,inTail,below⟩
       omega
 
+/-- The sink of a weighted balance is reachable from its source. -/
+theorem PairReach.of_weighted_balance (pairs : List QuantumPair) (source sink : Int)
+    (balance : ∀ w : Int → Int, (pairs.map fun p => p.weightedContribution w).sum =
+      w source - w sink) : PairReach pairs source sink := by
+  apply Classical.byContradiction
+  intro miss
+  let w := reachableWeight pairs source
+  have eq := balance w
+  have nonpos := sum_nonpositive pairs (fun p => p.weightedContribution w)
+    (fun p hp => weight_nonpositive pairs source hp)
+  rw [show w source = 1 from reachableWeight_root pairs source,
+    show w sink = 0 from reachableWeight_miss miss] at eq
+  omega
+
 /-- A degree pairing of a unit-Jones knot has a directed quantum path
 from zero to its survivor's quantum degree. -/
 theorem unitJones_pairing_path_to_survivor (b : Braid) (unit : jonesCoefficient b = oneCoefficient)
     {survivor : Int} {pairs : List QuantumPair}
     (shape : (homologyDegrees b).Perm ((0,survivor) :: pairs.flatMap QuantumPair.degrees)) :
-    PairReach pairs 0 survivor := by
-  apply Classical.byContradiction
-  intro miss
-  let w := reachableWeight pairs 0
-  have eq := unitJones_pairing_weighted_balance b unit shape w
-  have nonpos := sum_nonpositive pairs (fun p => p.weightedContribution w)
-    (fun p hp => weight_nonpositive pairs 0 hp)
-  rw [show w 0 = 1 from reachableWeight_root pairs 0,
-    show w survivor = 0 from reachableWeight_miss miss] at eq
-  omega
+    PairReach pairs 0 survivor :=
+  PairReach.of_weighted_balance pairs 0 survivor (unitJones_pairing_weighted_balance b unit shape)
 
 /-- With survivor zero, each oriented pair has a return path. -/
 theorem unitJones_pairing_cycles_at_zero (b : Braid) (unit : jonesCoefficient b = oneCoefficient)
