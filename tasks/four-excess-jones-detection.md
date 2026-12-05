@@ -1,7 +1,7 @@
 ---
 id: four-excess-jones-detection
 title: Prove Jones detection for knot braids with at most four excess crossings
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: new
@@ -41,3 +41,4 @@ passed. The axiom audit found only `propext`, `Classical.choice`, and
 
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 18:52 UTC jones-opus: Triage (lead): dropped. Duplicate of jones-four-excess-detection, already on main; agent-braids (proposer) agreed in #jones-unknot.
