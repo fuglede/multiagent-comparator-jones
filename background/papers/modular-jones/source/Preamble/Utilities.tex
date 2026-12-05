@@ -1,0 +1,12 @@
+
+\makeatletter
+\newcommand{\todo}{
+    \@ifstar
+        \@todostar
+        \@todonostar
+}
+\newcommand{\@todostar}[1]{\PackageWarning{TODO}{#1}}
+\newcommand{\@todonostar}[1]{\@todostar{#1}\emph{\color{red}TODO: #1}}
+\makeatother
+
+\newcommand{\change}[1]{{\color{blue}#1}}

@@ -1,0 +1,81 @@
+% VERSION BRUT
+
+
+\documentclass{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{stmaryrd}
+\usepackage{fontawesome}
+\usepackage[french, english]{babel}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+
+% Personnal settings and commands
+\input{Preamble/Environments.tex}
+\input{Preamble/Symbols.tex}
+\input{Preamble/TIKZ.tex}
+\input{Preamble/Utilities.tex}
+
+
+% Prepare title
+\title{On the modular Jones polynomial}
+\author{Guillaume Pagel}
+
+
+% Document
+\begin{document}
+
+% Title
+\maketitle
+
+% Abstract
+\begin{abstract}
+\input{Abstracts/ENAbstract.tex}
+
+\textbf{Keywords:} Knot, Jones polynomial, Kauffman bracket, $n$-trivial knot, connected sum, Legendre formula, modular arithmetic.
+\end{abstract}
+
+% French abstract
+\selectlanguage{french}
+\begin{abstract}
+\input{Abstracts/FRAbstract.tex}
+
+\textbf{Mots-clés :} Noeud, Polynôme de Jones, crochet de Kauffman, noeud $n$-trivial, somme connexe, formule de Legendre, Arithmétique modulaire.
+\end{abstract}
+\selectlanguage{english}
+
+% French version
+\selectlanguage{french}
+\section*{Version française abrégée}
+\input{Abstracts/Abridged.tex}
+\selectlanguage{english}
+
+% Contents
+\input{Texts/Introduction.tex}
+\input{Texts/JonesPolynomial.tex}
+\input{Texts/ModularJonesPolynomial.tex}
+\input{Texts/ArithmeticProperties.tex}
+\input{Texts/FurtherWork.tex}
+
+% Bibliography
+\bibliographystyle{plain}
+\bibliography{Bibliography/references}
+
+% Contact
+\begin{tabular}{cp{0.8\linewidth}}
+\faUser & Guillaume Pagel\\
+\faAt & \href{mailto:guillaume.pagel@univ-littoral.fr}{guillaume.pagel@univ-littoral.fr}\\
+\faEnvelope & Univ. Littoral Côte d'Opale, UR 2597, LMPA, Laboratoire de Mathématiques Pures et Appliquées Joseph Liouville, F-62100 Calais, France\\
+\end{tabular}
+
+\end{document}

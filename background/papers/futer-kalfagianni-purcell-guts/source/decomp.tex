@@ -1,0 +1,1069 @@
+In this chapter, we start with a connected link diagram and explain
+how to construct state graphs and state surfaces.  We cut the link
+complement in $S^3$ along the state surface, and then describe how to
+decompose the result into a collection of topological balls whose boundaries have a
+checkerboard coloring.  There are two steps to this decomposition; the
+first is explained in Section \ref{subsec:decomp-balls}, and the
+second in Section \ref{subsec:primeness}.
+Finally, in Section \ref{subsec:generalization}, we briefly describe how to generalize
+the decomposition to a broader class of links considered by Ozawa in \cite{ozawa}.
+
+The combinatorics of the decomposition will be used heavily in later
+chapters to prove our results.  Consequently, in this chapter we will
+define terminology that will allow us to refer to these combinatorial
+properties efficiently.  Thus the terminology and results of this chapter
+are important for all the following chapters.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{State circles and state surfaces} 
+
+Let $D$ be a connected link diagram, and $x$ a crossing of $D$.
+Recall that associated to $D$ and $x$ are two link diagrams, each with
+one fewer crossing than $D$, called the \emph{$A$--resolution} and
+\emph{$B$--resolution} of the crossing.  See Figure
+\ref{fig:splicing} on page \pageref{fig:splicing}.
+
+A \emph{state}\index{state} of $D$ is a choice of $A$-- or $B$--resolution for each
+crossing.  Applying a state to the diagram, we obtain a crossing free
+diagram consisting of a disjoint collection of simple closed curves on
+the projection plane.  We call these curves \emph{state
+  circles}\index{state circle}.  The
+\emph{all--$A$ state}\index{state!all--$A$ state}\index{all--$A$ state} of the diagram $D$ chooses the $A$--resolution
+at each crossing.  We denote the union of corresponding state circles by
+$s_A(D)$\index{$s_A = s_A(D)$}, or simply $s_A$.  Similarly, one can define an all--$B$
+state\index{state!all--$B$ state}\index{all--$B$ state} and state
+circles $s_B = s_B(D)$\index{$s_B = s_B(D)$}.
+
+Start with the all--$A$ state of a diagram.  From this, we may form a
+connected graph in the plane.
+
+\begin{define}\label{def:HA}
+Let $s_A$ be the union of state circles in the all--$A$ state of a diagram $D$. To this union of circles, we attach one edge for each crossing, which records the location of the crossing. (These edges are dashed in Figure \ref{fig:splicing} on page
+\pageref{fig:splicing}.)  The resulting graph is trivalent, with edges
+coming from crossings of the original diagram and from state circles.
+To distinguish between these two, we will refer to edges coming from
+state circles just as state circles, and edges from crossings as
+\emph{segments}\index{segment}.  This graph will be important in the
+arguments below.  We will call it \emph{the graph of the
+  $A$--resolution}\index{graph of the $A$--resolution, $H_A$}, and denote it by $H_A$\index{$H_A$, graph of the $A$--resolution}.
+\end{define}
+
+In the introduction, we introduced the \emph{$A$--state graph} $\GA$.
+This will factor into our calculations in later chapters.  For
+now, note that $\GA$ is obtained from $H_A$ by collapsing state
+circles to single vertices.
+
+We may similarly define the graph of the $B$--resolution, $H_B$, and the
+$B$--state graph $\GB$.  Indeed, every construction that follows will work with
+only minor modifications (involving handedness) if we replace $A$--resolutions
+with $B$--resolutions.  For ease of exposition, we will mostly
+consider $A$--resolutions.
+
+
+We now construct a surface related to a state $\sigma$.  First, draw
+the circles of the $\sigma$--resolution, $s_\sigma$.  These state circles
+bound disjoint disks in the $3$--ball below the projection plane.  
+Form the state surface\index{state surface} $S_\sigma$\index{$S_\sigma$, state surface of $\sigma$} by
+ taking this disjoint collection of disks bounded by state circles,
+and attaching a twisted band for each crossing.
+The result is a surface whose boundary is the link.  A well--known example of a state surface is the Seifert surface constructed from a diagram, where the state $\sigma$
+is chosen following an orientation on $K$.
+
+See Figure \ref{fig:statesurface} for a state surface $S_A$\index{$S_A$, all--$A$ state surface}
+corresponding to the all--$A$ state.
+
+\begin{figure}
+\includegraphics{figures/state-surface.eps}
+\caption{Left to right:  A diagram.  The graph
+  $H_A$\index{$H_A$, graph of the $A$--resolution!example}.  The state surface $S_A$\index{$S_A$, all--$A$ state surface!example}.}
+\label{fig:statesurface}
+\end{figure}
+
+\begin{lemma}\label{lemma:ga-spine}
+The graph $\mathbb{G}_\sigma$ is a spine for the surface $S_\sigma$.
+\end{lemma}
+
+\begin{proof}
+By construction, $\mathbb{G}_\sigma$ has one vertex for every circle of
+$s_\sigma$ (hence every disk in $S_\sigma$), and one edge for every
+half--twisted band in $S_\sigma$. This gives a natural embedding of
+$\mathbb{G}_\sigma$ into the surface, where every vertex is embedded
+into the corresponding disk, and every edge runs through the
+corresponding half-twisted band. This gives a spine for $S_\sigma$.
+\end{proof}
+
+
+\begin{lemma}
+\label{lemma:sa-orientable}
+The surface $S_\sigma$ is orientable if and only if
+$\mathbb{G}_\sigma$ is bipartite.
+\end{lemma}
+
+\begin{proof}
+It is well--known that a graph is bipartite if and only if all loops
+have even length.
+
+For the ``if'' direction, assume that $\mathbb{G}_\sigma$ is
+bipartite. Then, we may construct a (transverse) orientation on
+$S_\sigma$, as follows. First, pick a normal direction to one disk
+(corresponding to one vertex of $\mathbb{G}_\sigma$). Then, extend
+over half--twisted bands to orient every adjacent disk, and continue
+inductively. This inductive construction of a tranverse orientation on
+$S_\sigma$ will never run into a contradiction, precisely because
+every loop in $\mathbb{G}_\sigma$ has even length. Thus $S_\sigma$ is
+a two--sided surface in $S^3$, hence orientable.
+
+For the ``only if'' direction, suppose $\mathbb{G}_\sigma$ is not
+bipartite, hence contains a loop of odd length. By embedding
+$\mathbb{G}_\sigma$ as a spine of $S_\sigma$, as in Lemma
+\ref{lemma:ga-spine}, we see that this loop of odd length is
+orientation--reversing on $S_\sigma$.
+\end{proof}
+
+
+
+Our primary focus will be on the all $A$--state and the $A$--state
+surface $S_A$.  It will be helpful to isotope the state surface $S_A$
+into a topologically convenient position.  Recall that by construction, the 
+disks used to construct $S_A$ lie in the $3$--ball below the projection plane.  
+Each of these disks can be thought of as
+consisting of a thin annulus with outside boundary attached to the
+state circle, and then a \emph{soup can}\index{soup can} attached to the inside
+boundary of the annulus.  That is, a long cylinder runs deep under the
+projection plane, with a disk at the bottom.  These soup cans will be
+nested, with outer state circles bounding deeper, wider soup cans.
+Finally, isotope the state circles and bands of the diagram onto the
+projection plane, except at crossings of the diagram in which the
+rectangular band runs through a small crossing ball coming out of the
+projection plane.  When we have finished, aside from crossing balls,
+the link diagram sits on the plane of projection, and the surface
+$S_A$ lies below.
+
+Consider the manifold created by cutting $S^3$ cut along (a regular neighborhood of) $S_A$.  We 
+will refer to this manifold as $S^3 \cut S_A$\index{$S^3 \cut S_A$, or $S^3$ cut along $S_A$}, or $M_A$\index{$M_A = S^3 \cut S_A$} for short.  With $S_A$
+isotoped into the position above, it now is a straightforward matter
+to prove various topological conditions on $M_A$.
+
+
+
+\begin{lemma}
+  \label{lemma:handlebody}
+  The manifold $M_A = S^3\cut S_A$ is homeomorphic to a handlebody.
+\end{lemma}
+
+\begin{proof}
+By definition, the manifold $M_A$ is the complement of a regular
+neighborhood of $S_A$ in $S^3$.  A regular neighborhood of $S_A$
+consists of the union of a regular neighborhood of the link and a
+regular neighborhood of the twisted rectangles, as well as regular
+neighborhoods of each of the soup cans.  Note first that the union of
+the regular neighborhood of the link and the rectangular bands deformation 
+retracts to the projection graph of
+the diagram, which is a planar graph, and so its complement is a
+handlebody.  Next, when we attach to this a regular neighborhood of a
+soup can, we are cutting the complement along a 2--handle.  Since the
+result of cutting a handlebody along a finite number of non-separating 2--handles is
+still a handlebody, the lemma follows.
+\end{proof}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Decomposition into topological balls}\label{subsec:decomp-balls}
+
+We will cut $M_A$ along a collection of disks, to obtain a
+decomposition of the manifold into a collection of topological balls.
+In fact, we will eventually show this decomposition is actually a
+decomposition of $M_A$ into ideal polyhedra, in the sense of the
+following definition.
+
+\begin{define}\label{def:polyhedra}
+An \emph{ideal polyhedron}\index{ideal polyhedron} is a 3--ball with a
+graph on its boundary, such that complementary regions of the graph on
+the boundary are simply connected, and the vertices have been removed
+(i.e. lie at infinity).
+\end{define}
+
+\begin{remark}
+Menasco's work \cite{menasco:polyhedra} gives a decomposition of any
+link complement into ideal polyhedra.  When the link is alternating,
+the resulting polyhedra have several nice properties.  In particular,
+they are checkerboard colored, with 4--valent vertices.  However, when
+the link is not alternating, these properties no longer hold.  For alternating diagrams, our polyhedra will be exactly the same as Menasco's. More generally, we will
+see that our polyhedral decomposition of $M_A$ also has a checkerboard coloring
+and 4--valent vertices.
+\end{remark}
+
+
+There are two stages of the cutting.  For the first stage, we will take one disk for each
+complementary region in the complement of the projection graph in $S^2$, with the boundary of the disk lying on $S_A$ and the link.  (Here we are using the assumption that our
+diagram is connected when we assert that the complementary regions of its
+projection graph are disks.)  Note that each region of the projection
+graph corresponds to exactly one region of $H_A$, the graph of the
+$A$--resolution.  Thus we may also refer to these disks as
+corresponding to regions of the complement of $H_A$ in the projection
+plane.
+
+To form the disk that we cut along, we isotope the disk of the given
+region by pushing it under the projection plane slightly, keeping its
+boundary on the state surface $S_A$, so that it meets the link a
+minimal number of times.  Since $S_A$ itself lies on or below the projection
+plane, except in the crossing balls, we know we can push the disk
+below the projection plane everywhere except possibly along the half-twisted rectangles at the crossings.  At each crossing met by the particular
+region of $H_A$, the boundary of the region either runs past the
+twisted rectangular band without entering it, in which case it can be
+isotoped out of the crossing ball, or the boundary of the region runs
+along the attached band.  In the latter case, the boundary comes into
+the crossing from below the projection plane.  The crossing twists it
+such that if it continued to follow the band through the state
+surface, it would come out lying above the projection plane.  To avoid
+this, isotope such that the boundary of the disk runs over the link
+inside the crossing ball, and so exits the crossing ball with the disk
+still under the projection plane.
+
+After this isotopy, the result is one of the disks we cut along.  We
+call such a disk a \emph{white disk}, %\index{white disk} 
+ or \emph{white face}\index{white face}, indicative
+of a checkerboard coloring we will give our polyhedral decomposition.
+Notice the above construction immediately gives the following lemma.
+
+\begin{lemma}
+White disks meet the link only in crossing balls, and then only at
+under-crossings. Additionally, white disks lie slightly under the
+projection plane everywhere. \qed
+\label{lemma:white-disk}
+\end{lemma}
+
+See Figure \ref{fig:disk} for an example.
+
+\begin{figure}
+	\includegraphics{figures/white-face.eps}
+	\caption{A white disk\index{white face!example} lying just below the
+    projection plane, with boundary (dashed line) on underside of
+    shaded surface.  Note this disk meets the link in exactly two
+    points.}
+\label{fig:disk}
+\end{figure}
+
+Now, some of the white disks will not meet the link at all.  These
+disks are those corresponding to regions of the projection graph whose
+boundaries never run through a crossing band.  Therefore, the
+boundaries of such disks are isotopic to a state circle of $s_A$.
+Hence they are isotopic to soup cans attached to form the state
+surface.  We call these particular soup cans \emph{innermost
+  disks}\index{innermost disk},
+since they will not have any additional soup cans nested inside them.
+Remove all white disks isotopic to innermost disks from consideration,
+since they are isotopic into the boundary of $M_A$.
+
+
+We are left with a collection of disks $\CalD$\index{$\CalD$, collection of white disks (faces)}, each
+lying in $S^3$ with boundary on the state surface $S_A$ and on the
+link $K$.  Cut along these disks.
+
+\begin{lemma}
+\label{lemma:3-ball}
+Each component of $M_A \cut \CalD$ is homeomorphic to a 3--ball.
+\end{lemma}
+
+\begin{proof}
+Notice there will be a single component above the projection plane.
+Since we have cut along each region of the projection graph, either by
+cutting along a soup can or along one of the disks in $\CalD$, this
+component must be homeomorphic to a ball.
+
+Next, consider components which lie below the projection plane.  These
+lie between soup can disks.  Since any disk cuts the 3--ball below the
+projection plane into 3--balls, these components must also each be
+homeomorphic to 3--balls. 
+\end{proof}
+
+\begin{define}
+The single 3--ball of the decomposition which lies above the plane of
+projection we call the \emph{upper 3--ball}\index{upper polyhedron}\index{upper 3--ball}.  All
+3--balls below the 
+plane of projection will be called \emph{lower 3--balls}\index{lower polyhedra}.
+  \label{def:upper-lower}
+
+\end{define}
+
+%	  
+%	One of our goals, in this chapter in the next, is to show that the $3$--balls are ideal polyhedra, in the sense of Definition \ref{def:polyhedra}. For the lower $3$--balls, this is Lemma \ref{lemma:lower-alt}; for the upper $3$--ball, this will be completed in Theorem \ref{thm:simply-connected}.
+
+We now build up a combinatorial description of the upper and lower
+3--balls.  The boundary of any 3--ball will be marked by
+2--dimensional regions separated by edges and ideal vertices.  The
+regions (faces) come from white disks and portions of the surface
+$S_A$, which we shade.\index{shaded face}
+
+\begin{notation}
+In the sequel, we will use a variety of colors to label and distinguish the different shaded regions
+on the boundary of the $3$--balls. All of these colored regions come from the surface $S_A$, and all of them are considered shaded. 
+%	Throughout the remainder of the paper, we will be coloring these
+%	shaded portions, coming from the surface $S_A$, using different
+%	colors.  This will help us distinguish between them.  
+See, for
+example, Figure \ref{fig:lower-schematic} on page
+\pageref{fig:lower-schematic}.
+\end{notation}
+
+Continuing the combinatorial description of the upper and lower
+3--balls, edges on a 3--ball are components of intersection of white
+disks in $\CalD$ with  (the boundary of a regular neighborhood of) $S_A$.  Each edge runs between strands of the
+link.  As usual, each ideal vertex lies on the torus boundary of the tubular neighborhood of a link component (see
+e.g. Menasco \cite{menasco:polyhedra}).
+
+Note each edge bounds a white disk in $\CalD$ on one side, and a
+portion of the shaded surface $S_A$ on the other side.  Thus, by
+construction, we have a checkerboard coloring of the
+2--dimensional regions of our decomposition.  Since the white regions
+are known to be disks, showing that our 3--balls are actually
+polyhedra amounts to showing that the shaded regions are also simply
+connected.
+
+In the process of showing these regions are simply connected, we will
+build up a combinatorial description of how the white and shaded faces are super-imposed on 
+the projection plane, and how these faces interact with the
+planar graph $H_A$.  This combinatorial description will be useful in
+proving the main results.
+
+\begin{notation}\index{shaded face}
+From here on, we will refer to both white and shaded regions of our
+decomposition as \emph{faces}.  We do not assume that the shaded faces
+are simply connected until we prove they are, in Theorem
+\ref{thm:simply-connected}.
+\end{notation}
+
+
+Consider first the lower 3--balls.
+
+\begin{lemma}
+Let $R$ be a non-trivial component of the complement of $s_A$ in the projection plane. Then there is exactly one lower 3--ball corresponding to $R$.
+The white faces of this 3--ball correspond to the regions in the complement of $H_A$ that are contained in $R$.
+\label{lemma:lower-circles}
+\end{lemma}
+
+Here, by a non-trivial component of the complement of $s_A$, we mean a
+component which is not itself an innermost disk. 
+
+\begin{proof}
+The soup cans attached to the circles $s_A$ when forming $S_A$ cut the
+3--ball under the projection plane into the lower 3--balls of the
+decomposition.  We will have exactly one such component for each
+non-trivial region of $s_A$.  Faces are as claimed, by construction.
+\end{proof}
+
+\begin{lemma}
+Each lower 3--ball is an ideal polyhedron, identical to the
+checkerboard polyhedron obtained by restricting to the alternating
+diagram given by the subgraph of $H_A$ contained in a non-trivial
+region of $s_A$.
+\label{lemma:lower-alt}\index{lower polyhedra}
+\end{lemma}
+
+\begin{proof}
+Ideal edges of a lower 3--ball stretch from the link, across the state
+surface $S_A$, to the link again, and bound a disk of $\CalD$ on one
+side.  The disks in $\CalD$, along which we cut, block portions of the
+link from view from inside the lower 3--ball.  In particular, because
+each disk of $\CalD$ lies below the projection plane except at
+crossings, and the link lies on the projection plane except at
+crossings, the only parts of the link visible from inside a lower
+3--ball correspond to crossings of the diagram.  That is, only small
+segments of under-crossings of the link are visible from inside a lower
+3--ball.  Since edges meet at the same ideal vertex if and only if
+they meet the same strand of the link visible from below, edges of the
+lower 3--ball will meet other edges at under-crossings of the link.
+Notice that the only relevant under-crossings will be those which
+correspond to segments of $H_A$ which lie inside the region $R$ in the
+complement of $s_A$, as in Lemma \ref{lemma:lower-circles}.  All other
+crossings are contained outside our 3--ball.
+
+For each such under-crossing, note two disks of $\CalD$ meet at the
+under-crossing.  These disks correspond to the two regions of $H_A$
+adjacent to the segment of $H_A$ at that crossing, and they both meet
+in two edges.  Thus each vertex is 4--valent.  Finally, the graph
+formed by edges and ideal vertices must be connected, since the region
+of the complement of $s_A$ is connected.  Hence we have a 4--valent,
+connected graph on the plane, corresponding to a non-trivial subgraph
+of $H_A$ contained in a single component of the complement of $s_A$.
+
+Any connected, 4--valent graph on the plane corresponds to an
+alternating link, and gives the checkerboard decomposition of such a
+link.  Thus it is an honest polyhedron.  The vertices of the 4--valent
+graph correspond to crossings of the alternating diagram.  Notice the
+vertices of the 4--valent graph also came from crossings of our link
+diagram.  Thus we have a correspondance between a lower polyhedron and
+an alternating link with exactly the same crossings as in our subgraph
+of $H_A$.
+\end{proof}
+
+By Lemma \ref{lemma:lower-alt}, we think of the lower polyhedra as
+corresponding to the largest alternating pieces of our knot or link
+diagram.
+
+Schematically, to sketch a lower polyhedron, start by drawing a
+portion of $H_A$ which lies inside a non-trivial region of the
+complement of $s_A$.  Mark an ideal vertex at the center of
+each segment of $H_A$.  Connect these dots by edges bounding white
+disks, as in Figure \ref{fig:lower-schematic}.
+
+\begin{figure}
+	\includegraphics{figures/bottom-schematic}
+\caption{Left to right:  An example graph $H_A$.  A subgraph
+	corresponding to a region of the complement of $s_A$.  White and
+	shaded faces of the corresponding lower polyhedron\index{lower polyhedra!example}.}
+\label{fig:lower-schematic}
+\end{figure}
+
+\vskip 0.04in
+
+Now we consider the upper 3--ball, or the single 3--ball lying above
+the plane of projection.  Again, ideal edges on this 3--ball will meet
+at ideal vertices corresponding to strands of the link visible from
+inside the 3--ball.  However, the identification no longer occurs only at single crossings.  Still, we obtain the following.
+
+\begin{lemma}
+The upper 3--ball admits a checkerboard coloring, and all ideal
+vertices are 4--valent.
+\label{lemma:top}
+\end{lemma}
+
+\begin{proof}
+By shading the surface $S_A$ gray and disks of $\CalD$ white, we
+obtain the checkerboard coloring.
+
+Ideal vertices are strands of the link visible from inside the
+3--ball.  Each strand of the link is cut off as it enters an
+under-crossing.  Thus visible portions of the link from above will lie
+between two under-crossings.  At each under-crossing, two edges bounding
+a single disk meet the link on each side, as illustrated in Figure
+\ref{fig:under-crossing}.  Thus these two edges will share an ideal
+vertex with the two edges bounding a disk at the next under-crossing.
+Since no other edges meet the link strand between under-crossings, the
+vertex must be 4--valent.
+\end{proof}
+
+\begin{figure}
+  \begin{center}
+    \input{figures/undercrossing.pstex_t}
+  \end{center}
+  \caption{Shown are portions of four ideal edges, terminating at
+    under-crossings on a single crossing.  Ideal edges $e_1$ and $e_2$
+    bound the same white disk and terminate at the ideal vertex $v_1$.
+    Ideal edges $e_3$ and $e_4$ bound the same white disk and
+    terminate at the ideal vertex $v_2$.}
+  \label{fig:under-crossing}
+\end{figure}
+
+
+We give a description of the upper 3--ball by drawing the faces, ideal
+edges, and ideal vertices of its boundary 
+superimposed upon $H_A$, the graph of the $A$--resolution.  We will see
+that the combinatorics of $H_A$ determine the combinatorics of this
+upper 3--ball.  We will continue referring to it as the ``upper 3--ball'' until we prove in Theorem \ref{thm:simply-connected} that it is indeed a polyhedron. 
+
+
+\begin{notation}\label{notation:top-right}
+The combinatorial picture of the upper 3--ball superimposed on the graph of
+$H_A$ will be described by putting together local moves that occur at
+each segment.  In order to describe a particular move at a particular
+segment $s$, we will assume that the diagram has been rotated so that
+$s$ is vertical.  Now there are two state circles meeting $s$, one at
+the top of $s$ and one at the bottom of $s$.  Note the choice of top
+and bottom is not well--defined, but depends on how we rotated $s$ to
+be vertical.  However, the pair of edges of $H_A$, coming from state
+circles, which meet the segment at the top--right and at the
+bottom--left, is a well--defined pair.
+
+Moreover, note that each crossing of the link diagram meets two shaded
+faces, one on the top and one on the bottom of the crossing, when the
+crossing is rotated to be as in Figure \ref{fig:splicing}.  See also
+Figure \ref{fig:under-crossing}.  Given a choice of shaded face, and a
+choice of crossing which that shaded face meets, this shaded face will
+determine a well--defined state circle meeting the segment $s$ of
+$H_A$ corresponding to that crossing.  We may rotate $H_A$ so that the
+segment $s$ is vertical, and the state circle corresponding to our
+chosen shaded face is on the top, as in Figure \ref{fig:tentacle}.
+Once we have performed this rotation, the state circle on top of $s$,
+as well as that on the bottom, and the four edges top--left,
+top--right, bottom--left, and bottom--right, are now completely
+well--defined.  
+\end{notation}
+
+The following description of the upper 3--ball, superimposed on the
+graph $H_A$, is illustrated in Figures \ref{fig:tentacle},
+\ref{fig:undercr-tentacles}, and \ref{fig:tentacle-mult}.
+
+\begin{figure}
+\includegraphics{figures/edge-crossing.eps}
+\caption{Left: A tentacle\index{tentacle}\index{shaded face!tentacle} continues a shaded face in
+the upper $3$--ball. Right: visualization of the tentacle on the graph
+  $H_A$.}
+\label{fig:tentacle}
+\end{figure}
+
+First, we discuss ideal vertices\index{upper 3--ball!ideal vertex} of
+the upper 3--ball and how these 
+appear on the graph $H_A$.  Each ideal vertex corresponds to a strand of
+the diagram between two under-crossings, running over a (possibly
+empty) sequence of over-crossings.  In terms of the graph $H_A$, for
+any given segment $s$, rotate $H_A$ so that $s$ is vertical, as in
+Notation \ref{notation:top-right}.  Now, draw two dots on the graph
+$H_A$ on the edges at the top--right and bottom--left of $s$, near $s$.
+Erase a tiny bit of state circle between the segment $s$ and each dot.
+After this erasure is performed at all segments of $H_A$, the connected components that remain 
+(which are piecewise linear arcs between a pair of dots), correspond to
+ideal vertices. 
+%	 In particular, with this erasing, connected
+%	components remaining from $H_A$ are ideal vertices. 
+ This erasing has
+been done on the top--right of Figure \ref{fig:tentacle}, and for all
+edges shown in the right side of Figure \ref{fig:tentacle-mult}.  It
+has also been done on the top--right and bottom--left of Figure
+\ref{fig:undercr-tentacles}.  
+
+\begin{figure}
+  \input{figures/undercr-tentacles.pstex_t}
+  \caption{The shaded faces around the crossing of Figure
+    \ref{fig:under-crossing}. (Note: For grayscale
+    versions of this monograph, green faces will appear as dark gray,
+    orange faces as lighter gray.)}
+  \label{fig:undercr-tentacles}
+\end{figure}
+
+Every ideal edge of the upper $3$--ball\index{upper 3--ball!ideal edge} 
+bounds a white disk on one side, and a shaded face on the other, and
+starts and ends at under-crossings.  This ideal edge runs through a
+crossing, for which we may assume the orientation is as in Figure
+\ref{fig:splicing}, with the shaded face at the top of the crossing. Then, following
+Notation \ref{notation:top-right},  this ideal edge
+will run from the top--right of a crossing, through the crossing, and continues parallel to the link strand on the bottom--right. 
+%	
+%	Now, the crossing corresponds to a segment $s$ in the graph $H_A$,
+%	which we may assume is vertical, with the corresponding shaded face at
+%	the top of the segment $s$, as in Notation \ref{notation:top-right}.
+Superimposed on $H_A$, the ideal edge will start at the top--right of a segment
+$s$, run adjacent to $s$, and then continue horizontally parallel to the state circle at
+the bottom of $s$.  
+%
+This is shown for a single edge in Figure
+\ref{fig:tentacle}.  Thus the white face adjacent to this ideal edge
+of the decomposition corresponds to the region of the complement of
+$H_A$ to the right of this particular segment of $H_A$.
+
+Note the shaded face\index{upper 3--ball!shaded face} adjacent to
+this ideal edge is the same shaded face on top of the segment of
+$H_A$, or from the top of the crossing.  It runs between the link and
+the ideal edge, adjacent to the white face, until the ideal edge
+terminates at another under-crossing.  We draw it on the graph $H_A$ as
+shown in the right panel of Figure \ref{fig:tentacle}.  Figure \ref{fig:tentacle-mult}
+shows multiple ideal edges.  Figure \ref{fig:undercr-tentacles} shows
+a single segment with the two ideal edges that are adjacent to it.
+Notice in that figure that when the green\footnote{Note: For
+grayscale versions of this monograph, green will refer to the darker
+gray shaded face, orange to the lighter gray.} 
+shaded face is rotated to be 
+on top, the green ideal edge runs from the top--right to the
+bottom--right of the segment.  However, rotated as shown, the green
+runs from the bottom--left to the top--left.  These are symmetric.
+
+\begin{define}
+A \emph{tentacle}\index{tentacle}\index{shaded face!tentacle} is defined to be the strip of shaded
+face running from the top right of a segment of $H_A$, adjacent to the
+link, along the bottom right state circle of the edge of $H_A$, as
+illustrated in Figure \ref{fig:tentacle}.  Notice that a tentacle is
+bounded on one side by a portion of the graph $H_A$, and on the other
+side by exactly one ideal edge.
+\label{def:tentacle}
+\end{define}
+
+Note that a tentacle will continue past segments of $H_A$ on the
+opposite side of the state circle without terminating, spawning new
+tentacles, but will terminate at a segment on the same side of the
+state surface.  This is shown in Figure \ref{fig:tentacle-mult}.
+
+\begin{figure}
+  \begin{center}
+    \input{figures/tentacle-mult.pstex_t}
+  \end{center}
+  \caption{Left: part of a shaded face in an upper $3$--ball. Right: the
+    corresponding picture, superimposed on $H_A$.  The tentacle next to the ideal
+    edge $e_0$ terminates at a segment on the same side of the state
+    circle on $H_A$.  It runs past segments on the opposite side of
+    the state circle, spawning new tentacles associated to ideal edges
+    $e_1$, $e_2$, $e_3$.}
+  \label{fig:tentacle-mult}
+\end{figure}
+
+%	Also note that a tentacle (or the ideal edge adjacent to a tentacle)
+%	has a direction.
+
+\begin{define}
+A given tentacle is adjacent to a segment of $H_A$.  Rotate the
+segment to be vertical, so that the tentacle lies to the right of this segment.  The
+\emph{head}\index{head!of tentacle}\index{tentacle!head} of a tentacle
+is the portion attached to the top right of the segment of $H_A$.  The
+\emph{tail}\index{tail (of tentacle)}\index{tentacle!tail} is the part adjacent to
+the lower right of the state circle. We think of the tentacle as directed from head to tail.
+
+Alternately, if we think of ideal edges of the decomposition as
+beginning at the top--right of a crossing, rotated as in Notation
+\ref{notation:top-right}, and ending at the bottom--left, this orients each ideal edge.  Since each tentacle is bounded by an ideal
+edge on one side, this in turn orients the tentacle. See Figure \ref{fig:tentacle-mult}.
+\label{def:tentacle-direct}
+\end{define}
+
+Notice that for any segment, we will see the head of some tentacle at
+the top right of the segment, and the head of another tentacle at the
+bottom left of the segment.  In Figure \ref{fig:undercr-tentacles}, we
+see the heads of two tentacles.  The orange
+%	\footnote{Note: For
+%	grayscale versions of this monograph, green will refer to the darker
+%	gray shaded face, orange to the lighter.} 
+one is on the top--right,
+the green one on the bottom--left.  In addition, the tails of two
+other tentacles are shown in gray in that figure.
+
+
+%	\begin{lemma}
+%	For every link diagram, the shaded faces of the upper 3--ball of the
+%	above decomposition are in one--to--one correspondence with trivial
+%	regions of the complement of $s_A$ (i.e., innermost disks).
+%	\label{lemma:top-innermost}
+%	\end{lemma}
+%	
+%	\begin{proof}
+%	First, note that any trivial region (innermost circle) of $s_A$ bounds
+%	a soup can disk (innermost disk) which forms a portion of some shaded
+%	face of the upper 3--ball in the decomposition.  Because it is
+%	innermost, the corresponding circle of $s_A$ meets segments of
+%	$H_A$ only on one side, hence each link strand that meets this circle of
+%	$s_A$ does so in an alternating way.  See Figure \ref{fig:innermost-alt}.
+%	
+%	\begin{figure}
+%	\includegraphics{figures/innermost-alt.eps}
+%	\caption{Any innermost disk meets crossings in an alternating way.}
+%	\label{fig:innermost-alt}
+%	\end{figure}
+%	
+%	
+%	Notice that each segment of $H_A$ adjacent to this innermost disk
+%	gives a tentacle.  Attaching these tentacles, and then attaching
+%	tentacles to these tentacles, and so on, as explained in the above
+%	discussion, we form a shaded face of the upper 3--ball.  We show all
+%	such shaded faces arise in this way.
+%	
+%	Given any shaded face, we know the shaded face must meet some crossing
+%	of the diagram, by connectivity of the diagram.  This crossing
+%	corresponds to a segment, and the shaded face corresponds to a state
+%	circle meeting that segment, which we say meets the segment at the
+%	top, as in Notation \ref{notation:top-right}.  The shaded face will
+%	run over the top of the state circle.  
+%	
+%	Now, in the shaded face on the top of a given state circle, move to
+%	the left.  That is, follow the shaded face along the state circle to
+%	the left.  If it meets a segment $s'$ coming out of the top of the
+%	state circle, then we are on a tentacle, running in the head
+%	direction.  This tentacle $s'$ attaches to a shaded face on top of
+%	$s'$.  Start over inside this shaded face on the top.
+%	
+%	If the state circle meets no segment coming out on the top, then the
+%	shaded face completely surrounds a single state circle.  This must be
+%	innermost.  Hence by following any tentacle in the head direction, we
+%	must eventually reach an innermost disk.  Thus each shaded face gives
+%	an innermost disk.
+%	\end{proof}
+%	
+%	We don't use this fact here, but notice also that attaching tentacles
+%	to innermost disks yields simply connected shaded faces.  Thus at
+%	this stage in the decomposition above, we have split $M_A$
+%	into checkerboard ideal polyhedra.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Primeness}\label{subsec:primeness}
+
+Near the beginning of the last section, we stated that there were
+two stages to our polyhedral decomposition.  The first stage is that
+explained above, given by cutting along white disks corresponding to
+complementary regions of $H_A$ in the projection plane.  This may not
+cut $M_A$ into sufficiently simple pieces.  In many cases, we may
+have to do some additional cutting to obtain polyhedra with the
+correct properties.  This additional cutting is described in this
+section.
+
+Recall from Definition \ref{primetwist} that a link diagram is
+\emph{prime}\index{prime!diagram} if any simple closed curve that
+meets the diagram transversely in two points bounds a region of the
+projection plane with no crossings.  By Lemma \ref{lemma:lower-alt}, the
+polyhedra in our decomposition that lie below the projection plane
+correspond to alternating link diagrams.  At this stage, these
+diagrams may not all be prime.  We need to modify the polyhedral
+decomposition so that polyhedra below the projection plane do, in
+fact, correspond to prime alternating diagrams.
+
+\begin{define}
+The graph $H_A$ is \emph{non-prime}\index{non-prime!graph} if
+there exists a state circle $C$ of $s_A$ and an arc $\alpha$ with both
+endpoints on $C$ such that the interior of $\alpha$ is disjoint from
+$H_A$ and $\alpha$ cuts off two non-trivial subgraphs when restricted
+to the subgraph of $H_A$ corresponding to the region of $s_A$
+containing $\alpha$.  The arc $\alpha$ is defined to be a
+\emph{non-prime arc}\index{non-prime!arc}.
+
+More generally, define a non-prime arc inductively as follows.
+Suppose $\alpha_1, \dots, \alpha_n$ are non-prime arcs with endpoints
+on the same state circle $C$.  Suppose there is a region $R$ of the
+complement of $H_A \cup (\cup_{i=1}^n \alpha_i)$ and an arc $\beta$
+embedded in that region with both endpoints on $C$ such that $\beta$
+splits $R$ into two new regions, both containing state circles of
+$s_A$.  Then $H_A \cup (\cup_{i=1}^n \alpha_i)$ is
+\emph{non-prime}\index{non-prime!graph},
+and $\beta$ is defined to be a \emph{non-prime arc}\index{non-prime!arc}.
+\label{def:non-prime}
+\end{define}
+
+Figure \ref{fig:nonprime-ex} gives an example of a collection of
+non-prime arcs.
+
+\begin{figure}
+  \begin{center}
+    \input{figures/nonprime-example.pstex_t}
+  \end{center}
+  \caption{Arcs $\alpha_1$, $\alpha_2$, and $\alpha_3$ are all
+    non-prime arcs.  However, $\alpha_4$ is not non-prime in $H_A \cup
+    (\alpha_1 \cup \alpha_2 \cup \alpha_3)$, since there is a region
+    in the complement of $H_A \cup (\alpha_1 \cup \dots \cup
+    \alpha_4)$ which contains no state circles\index{non-prime!arc}.}
+  \label{fig:nonprime-ex}
+\end{figure}
+
+We call this non-prime because the corresponding alternating diagram
+of the polyhedron below the projection plane will no longer be a prime
+alternating diagram in the presence of such an arc.
+
+The arc $\alpha$ meets two ideal edges of a polyhedron below the
+projection plane, and two ideal edges of the $3$--ball above the
+projection plane.  Modify the polyhedral decomposition as follows: we
+take our finger and push the arc $\alpha$ down against the soup can
+corresponding to the state circle $C$\index{prime decomposition}.
+That is, we surger along the disk bounded by $\alpha$ and an arc
+parallel to $\alpha$ running along the soup can.  Topologically, this
+divides the corresponding lower polyhedron into two, replacing two
+shaded faces by one, and one white face by two.  No new ideal vertices
+are added, but the two ideal edges met by the non-prime arc are
+modified so that each runs from its original head to a neighborhood of
+the non-prime arc, then parallel to the non-prime arc, then along the
+tail of the other original ideal edge to where that ideal edge
+terminates.
+
+Combinatorially, this does the following.  In the lower polyhedron,
+under the projection plane, cut the polyhedron into two polyhedra by
+joining the ideal edges attached by the non-prime arc.  See Figure
+\ref{fig:nonprime-lower}.  The lower polyhedra now correspond to
+alternating links whose state circles contain $\alpha$.
+
+\begin{figure}
+\includegraphics{figures/nonprime-bottom.eps}
+\caption{Splitting a lower polyhedron\index{prime decomposition!example} into two along a non-prime arc.
+  These give two polyhedral regions, defined in Definition
+  \ref{def:polyhedral-region} on page \pageref{def:polyhedral-region}.}
+\label{fig:nonprime-lower}
+\end{figure}
+
+On the boundary of the upper $3$--ball, connect tentacles at both endpoints of the
+non-prime arc $\alpha$ by attaching a small regular neighborhood of
+$\alpha$, for example as in Figure \ref{fig:nonprime-top}.  We call
+this neighborhood of $\alpha$ connecting tentacles a \emph{non-prime
+  switch}\index{non-prime!switch}\index{shaded face!non-prime switch}.  A priori, a non-prime switch might join two 
+shaded faces into one, or else connect a shaded face to itself. (In fact, we will show in the next chapter that it does the former.)  A non-prime switch also reroutes ideal edges adjacent to the
+connected tentacles to run adjacent to the non-prime arc.  Notice that
+these two edges still have well defined orientations, although unlike
+the case of tentacles, this does not give a direction to the non-prime
+switch.
+
+\begin{figure}
+\includegraphics{figures/nonprime-top.eps}
+\caption{Splitting the upper $3$--ball along a non-prime
+  arc\index{prime decomposition!example}.}
+\label{fig:nonprime-top}
+\end{figure}
+
+\begin{define}
+Let $D$ be a diagram of a link, with $H_A$ the corresponding graph of
+its $A$--resolution.  Let $\alpha_1, \dots, \alpha_n$ be a collection
+of non-prime arcs for $H_A$ that is maximal, in the sense that each
+$\alpha_i$ is a non-prime arc in $H_A \cup (\cup_{j=1}^{i-1}\alpha_j)$
+and there are no non-prime arcs in $H_A \cup (\cup_{j=1}^n\alpha_j)$.
+Cut $M_A$ into upper and lower 3--balls along disks $\CalD$, as in
+Lemma \ref{lemma:3-ball}.  Then modify the decomposition by cutting
+lower polyhedra along each non-prime arc $\alpha_i$, $i=1, \dots, n$,
+as described above.  This decomposes $M_A$ into 3--balls, which we
+continue to call upper and lower 3--balls.  We refer to the
+decomposition as a \emph{prime decomposition} of $M_A$.\index{prime decomposition}
+  \label{def:max-nonprime}
+\end{define}
+
+Notice that the choice of a maximal collection of non-prime arcs may
+not be unique.  In fact, by appealing to certain results about
+orbifolds, one can show that the pieces of the prime decomposition are
+unique.  While we do not need this for our applications, the argument
+is outlined in Remark
+\ref{rem:prime-uniqueness} on page \pageref{rem:prime-uniqueness}.
+
+
+\begin{define}
+\label{def:prime}
+We say a polyhedron is \emph{prime}\index{prime!polyhedron} if every pair of faces
+meet along at most one edge.
+
+Equivalently, we will see that any prime polyhedron admits no normal
+bigons, as in Definition \ref{def:normal-bigon}.
+\end{define}
+
+
+In our situation, we also have the following equivalent notion of
+\emph{prime}.  Recall that, by Lemma \ref{lemma:lower-alt}, each lower polyhedron corresponds to an alternating link diagram (which can be recovered from a sub-graph of $H_A$). The $4$--valent graph of the polyhedron is identical to the $4$--valent graph of the alternating diagram. Then the polyhedron will be prime if and only if the corresponding alternating diagram is prime, in the sense of Definition \ref{primetwist}. This is one motivation for the notion of prime polyhedra.
+
+%	Notice that the lower polyhedra we are considering have 4--valent
+%	ideal vertices, which gives a 4--valent graph on the boundary of the
+%	3--ball corresponding to the polyhedron.  Any planar graph with 4--valent
+%	vertices determines an alternating link diagram, by assigning
+%	over/under crossing information appropriately at each vertex, and this
+%	in turn determines a checkerboard ideal polyhedron whose edges and
+%	ideal vertices come from edges and vertices of the original graph.
+%	That is, the polyhedron of the alternating link diagram is identical
+%	to the original lower polyhedron.  The diagram of the alternating link will
+%	be prime if and only if the polyhedron is prime.  This is the
+%	motivation for the term \emph{prime}.
+
+
+The effect of the prime decomposition of $M_A$ is summarized in the
+following lemma.
+
+\begin{lemma}
+A prime decomposition of $M_A$, along a maximal collection of
+non-prime arcs $\alpha_1, \dots, \alpha_n$, has the following
+properties:
+\begin{enumerate}
+\item\label{item:upper-lower} It decomposes $M_A$ into one upper and at least one lower
+  3--ball.
+\item\label{item:4-valent} Each 3--ball is checkerboard colored with 4--valent vertices.
+\item\label{item:poly-regions} Lower 3--balls are in one to one correspondence with non-trivial
+  complementary regions of $s_A \cup (\cup_{i=1}^n\alpha_i)$.
+\item\label{item:poly-alt} All lower 3--balls are ideal polyhedra identical to the
+  checkerboard polyhedra of an alternating link\index{lower polyhedra}, where the alternating
+  link is obtained by taking the restriction of $H_A \cup
+  (\cup_{i=1}^n\alpha_i)$ to the corresponding region of $s_A \cup
+  (\cup_{i=1}^n\alpha_i)$, and replacing segments of $H_A$ with
+  crossings (using the $A$--resolution).  
+\item\label{item:lower-prime} The alternating diagram corresponding to each lower polyhedron is prime. Consequently, each lower polyhedron is itself prime.
+\item\label{item:white-regions} White faces of the 3--balls correspond to regions of the
+  complement of $H_A \cup (\cup_{i=1}^n\alpha_i)$.
+\end{enumerate}
+\label{lemma:nonprime-3balls}
+\end{lemma}
+
+\begin{proof}
+Cutting along non-prime arcs may slice lower 3--balls into multiple
+pieces, but it will not subdivide the upper 3--ball.  Hence we still
+have one upper and at least one lower 3--ball after a prime
+decomposition, giving item \eqref{item:upper-lower}.
+
+Note that ideal edges are modified by the prime decomposition, but each ideal edge
+still bounds a white face on one side and a shaded face on the
+other.  Hence the 3--balls are still checkerboard colored.  Moreover,
+the prime decomposition does not affect any ideal vertices, and so
+these remain 4--valent, as in Lemmas \ref{lemma:lower-alt} and
+\ref{lemma:top}.  This gives item \eqref{item:4-valent}.
+
+For item \eqref{item:poly-regions}, recall that before cutting along non-prime arcs, lower
+3--balls corresponded to non-trivial regions of the complement of the
+state circles $s_A$.  Now we cut these along non-prime arcs, splitting
+them into regions corresponding to components of the complement of $s_A \cup
+(\cup_{i=1}^n\alpha_i)$, as in Figure \ref{fig:nonprime-lower}.
+
+Item \eqref{item:poly-alt} follows from Lemma \ref{lemma:lower-alt} and from the fact
+that we cut along a maximal collection of non-prime arcs.  Lower
+3--balls were known to be ideal polyhedra corresponding to alternating
+links.  When we cut along non-prime arcs, we modify the diagrams of
+these links by splitting into two along the non-prime arc.  Because
+the collection of non-prime arcs is maximal, in the final result all
+such diagrams will be prime, proving \eqref{item:lower-prime}.
+
+Finally, before cutting along non-prime arcs, white faces corresponded
+to non-trivial regions in the complement of $H_A$.  A non-prime arc
+will run through such a region, with its endpoints on the same state
+circle in the boundary of such a region.  Hence after cutting along a
+non-prime arc, we have separated such a region into two.  Item \eqref{item:white-regions}
+follows.
+\end{proof}
+
+At this stage, we have quite a bit of information about the lower $3$--balls: we know that each lower ball is an ideal polyhedron, and that it is prime. The same statements are true for the upper $3$--ball as well, although they are harder to prove. Proving these results for the upper $3$--ball is one of the main goals of the next chapter.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Generalizations to other states}  \label{subsec:generalization} 
+So far, we have described how to decompose the surface complement $M_A = S^3 \cut S_A$ into $3$--balls. By reflecting a $B$--adequate diagram to make it $A$--adequate, one could apply the same decomposition to $S^3 \cut S_B$.  In this section, we briefly describe how to generalize the
+decomposition into $3$--balls to the much broader class
+of $\sigma$--homogeneous states considered by Ozawa in \cite{ozawa}.
+
+Given a state $\sigma$ of a link diagram $D(K)$, recall that $s_\sigma$
+is a collection of disjointly embedded circles on the projection
+plane.  We obtain a trivalent graph $H_\sigma$ by attaching
+edges, one for each crossing of the original diagram $D(K)$. The edges
+of $H_\sigma$ that come from crossings of the diagram are referred to
+as \emph{segments}, and the other edges are portions of state circles.
+
+\begin{figure}
+  \includegraphics{figures/sigma-homo}
+  \caption{An example of a $\sigma$--homogeneous diagram (on the
+    right) and its graph $H_\sigma$ (left).  Blue segments represent
+    the $B$--resolution, red segments the $A$--resolution.  Note
+    $\sigma$--homogeneity means each component in the complement of
+    the state circles (black circles on left) has all segments of the
+    same color.}
+  \label{fig:sigma-homo}
+\end{figure}
+
+
+\begin{define}\label{def:sigma-homo}
+ Given  a  state $\sigma$ of a link diagram $D(K)$, the
+circles of $s_\sigma$ divide the projection plane
+into components.  Within each such component, we have a collection of
+segments coming from crossings of the diagram.  Label each segment $A$
+or $B$, depending on whether the corresponding crossing is given an $A$ or
+$B$--resolution in the state $\sigma$.  If all edges within each component have the same $A$ or $B$ label, we say that $\sigma$ is a \emph{homogeneous} state, and the diagram $D$ is
+\emph{$\sigma$--homogeneous}\index{$\sigma$--homogeneous}.
+%	A link admitting a
+%	$\sigma$--homogeneous diagram is also called \emph{$\sigma$--homogeneous}  
+See Fig. \ref{fig:sigma-homo} for an example.
+
+Let $G_\sigma$ be the graph obtained by collapsing the circles of
+$H_\sigma$ into vertices. If $G_\sigma$ contains no loop edges, we say that $\sigma$ is an \emph{adequate} state, and the diagram that gave rise to this state is  \emph{$\sigma$--adequate}\index{$\sigma$--adequate}. 
+\end{define}
+
+
+Let $\sigma$ be a homogeneous state of a link diagram $D(K)$, and let
+$S_{\sigma}$ denote the corresponding state surface.  We let $M = S^3 \setminus K$
+denote the link complement, and let
+$M_\sigma := M\cut S_\sigma$ denote the path--metric closure of $M
+\setminus S_\sigma$.  Note that $M_\sigma = (S^3\setminus K)\cut
+S_\sigma$ is homeomorphic to $S^3\cut S_\sigma$, obtained by removing
+a regular neighborhood of $S_\sigma$ from $S^3$.
+As above, we will refer to $P=\bdy M_\sigma \cap \bdy M$ as the \emph{parabolic
+  locus} of $M_\sigma$; it consists of annuli. 
+%	  The remaining,
+%	non-parabolic boundary $\bdy M_\sigma \setminus \bdy M$ is the unit
+%	normal bundle of $S_\sigma$.
+
+We cut $M_\sigma = S^3 \cut S_\sigma$ along disks, one for each region
+of the complement of $H_\sigma$, excepting innermost circles of
+$s_\sigma$.  We refer to these disks as \emph{white disks}, and we
+denote the collection of such disks by $\CalD$.  This cuts $M_\sigma$
+into 3--balls:  one \emph{upper} 3--ball lying above the plane of
+projection, and multiple \emph{lower} 3--balls, one for each component
+of $s_\sigma$.  On the surface of each 3--ball is a graph, with edges
+coming from intersections of white disks and the surface $S_\sigma$,
+dividing the surface of the 3--ball into regions:  \emph{white faces},
+coming from the white disks, and \emph{shaded regions}, coming from
+portions of the state surface $S_\sigma$.
+
+%In fact, this decomposition into 3--balls has not used
+%$\sigma$--homogeneity.  We can do the cutting for any state surface of
+%any state $\sigma$.  However, we need $\sigma$--homogeneity to prove
+%that the result gives ideal polyhedra: that the shaded regions are
+%simply connected.
+
+%Now we describe the combinatorics of these 3--balls.
+
+Because the diagram $D(K)$ is $\sigma$--homogeneous, each lower 3--ball comes
+from a sub-diagram of $D$ that consists of only $A$-- or only
+$B$--resolutions.  Because this sub-diagram is contained in a single
+non-trivial component of the complement of the state circles
+$s_\sigma$, it is alternating. The proofs of Lemmas \ref{lemma:lower-circles} and \ref{lemma:lower-alt}
+go through in the $\sigma$--homogeneous
+setting, and we  immediately obtain analogous results for the lower
+3--balls in this case.
+
+\begin{lemma}\label{lemma:lower3ball}
+Let $\sigma$ be a homogeneous state of a diagram $D(K)$. 
+Let  $R$ be a non-trivial component of the
+complement of $s_\sigma$ in the projection plane.  Then:
+\begin{enumerate}
+\item There is exactly one lower 3--ball corresponding to $R$.  Its
+  white faces correspond to the regions in the complement of
+  $H_\sigma$ that are contained in $R$.
+\item Each lower 3--ball is an ideal polyhedron, identical to the
+  checkerboard polyhedron obtained by restricting to the alternating
+  diagram given by the subgraph of $H_\sigma$ contained in a
+  non-trivial region of $s_\sigma$.  \qed
+\end{enumerate}
+\end{lemma} 
+
+As above, we call $R$ a \emph{polyhedral region}.
+
+
+The ideal edges of the upper 3--ball are given
+by the intersection of white disks with the surface $S_\sigma$.  Since
+each white disk is contained in a single polyhedral region $R$ in the
+complement of the state circles $s_\sigma$, each crossing that the
+white disk borders has been assigned the same resolution, $A$ or $B$,
+by $\sigma$.  Thus the local description of these ideal edges is
+identical to that in the all--$A$ or all--$B$ case.  In particular,
+obtain the analogue of  Lemma \ref{lemma:top}: the upper 3--ball is
+checkerboard colored, and all ideal vertices are 4-valent.  In the $\sigma$--homogeneous setting, 
+the definitions of \emph{tentacles} and their \emph{head} and
+\emph{tail} directions in the $\sigma$--homogeneous case, are completely analogous to
+Definitions and \ref{def:tentacle} and  \ref{def:tentacle-direct}.
+
+\begin{define}\label{def:tentacleh}
+  For any segment of $H_\sigma$, rotate $H_\sigma$ so that the segment
+  is vertical.  A \emph{tentacle} is defined to be the strip of shaded
+  face running from the top of the segment, adjacent to the link,
+  along the bottom state circle adjacent to this segment.  When the
+  segment comes from a crossing with the $A$--resolution, the tentacle
+  runs from the top to the right.  When the segment comes from a
+  crossing with the $B$--resolution, the tentacle runs from the top
+  and to the left.  A tentacle is bounded on one side by a portion of
+  the graph $H_\sigma$, and on the other side by exactly one ideal
+  edge.
+
+  The \emph{head} of the tentacle is the portion attached to the top
+  of the segment.  The tail is adjacent to the state circle.  We think
+  of a tentacle as directed from head to tail.  
+\end{define}
+
+In the $\sigma$--homogeneous setting, some tentacles run in the
+right--down direction (corresponding to the $A$--resolution) and some
+in the left--down direction (corresponding to the $B$--resolution).
+However, within any component of the complement of $s_\sigma$, all tentacles run in the
+same direction.  Thus the only way to switch from right--down to
+left--down, or vice versa, is to cross over a circle of $s_\sigma$.
+
+In the upper 3--ball, we attach tentacles to tentacles across state
+circles as shown in Figure \ref{fig:tentacle-mult}.  However, if the
+state circle separates $A$--resolutions from $B$--resolutions, we attach
+left--down tentacles to right--down tentacles, or vice-versa.  See Figure
+\ref{fig:tentacles-homo}.
+
+\begin{figure}
+\input{figures/tentacle-mult-homo.pstex_t}
+\caption{Analogue of Figure \ref{fig:tentacle-mult}.  When resolutions
+switch from all--$A$ to all--$B$ across a separating state circle of
+$s_\sigma$, we attach left--down tentacles rather than right--down.}
+\label{fig:tentacles-homo}
+\end{figure}
+
+
+Finally, to complete the decomposition, just as in the all--$A$ or
+all--$B$ case we need to ensure primeness of the polyhedra.  To do so,
+we add a maximal collection of non-prime arcs, defined exactly as in
+Section \ref{subsec:primeness}, and then surger our polyhedra along
+disks bounded by these arcs.  Because non-prime arcs connect a state
+circle to itself, and therefore separate only all--$A$ or all--$B$
+resolutions (by $\sigma$--homogeneity), all the discussion in Section
+\ref{subsec:primeness} goes through without modification in the
+$\sigma$--homogeneous case (except to replace all $A$'s with all $B$'s
+if necessary, which does not affect the argument).  
+

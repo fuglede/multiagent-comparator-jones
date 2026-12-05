@@ -1,0 +1,94 @@
+\section{Skein moves and branched double covers}  
+\label{sec:BranchedCovers}
+
+Let $K$ be a framed knot in a three-manifold $Y$ (i.e. a knot with a
+choice of longitude $\lambda$). Let $Y_0=Y_0(K)$ denote the
+three-manifold obtained from $\lambda$-framed surgery on $Y$ along
+$K$, and let $Y_1=Y_1(K)$ denote the three-manifold obtained from
+$\lambda+\mu$-framed surgery on $Y$ along $K$ (where here $\mu$
+denotes the canonical meridian for the knot $K$). We call the ordered 
+triple $(Y,Y_0,Y_1)$ a {\em triad} of three-manifolds.
+
+This relationship between $Y$, $Y_0$, and $Y_1$ is symmetric under a
+cyclic permutation of the the three three-manifolds. Indeed, it is not
+difficult to see that $(Y,Y_0,Y_1)$ fit into a triad if and only if
+there is a single oriented three-manifold $M$ with torus boundary, and
+three simple, closed curves $\gamma$, $\gamma_0$, and $\gamma_1$ in
+$\partial M$ with 
+\begin{equation}
+\label{eq:TriadRelation}
+\#(\gamma\cap \gamma_0)=\#(\gamma_0 \cap \gamma_1)
+=\#(\gamma_1\cap \gamma) = -1
+\end{equation} (where here the algebraic intersection
+number is calculated in $\partial M$, oriented as the boundary of
+$M$), so that $Y$ resp. $Y_0$ resp. $Y_1$ are obtained from $M$ by
+attaching a solid torus along the boundary with meridian $\gamma$
+resp. $\gamma_0$ resp. $\gamma_1$.
+
+In~\cite{HolDiskTwo}, we established a long exact sequence connecting
+$\HFa$ for any three three-manifolds which fit into a triad: $$
+\begin{CD}
+...@>>>\HFa(Y)@>>>\HFa(Y_0)@>>>\HFa(Y_1)@>>>...
+\end{CD}
+$$
+
+The skein exact sequence for $\HFa(\Sigma(L))$
+(Equation~\eqref{eq:DCSkeinExactSeq}) follows readily:
+
+\begin{prop}
+\label{prop:DCSkeinExactSeq}
+Fix a crossing for a projection of a link $L\subset S^3$,
+and $L_0$ and $L_1$ be the two resolutions of that crossing as in Figure~\ref{fig:Skein}. Then, the three-manifolds $(\Sigma(L), \Sigma(L_0), \Sigma(L_1))$
+form a triad. In particular, there is an induced long exact sequence
+$$\begin{CD}
+...@>>> \HFa(\DC(L_0)) @>>> \HFa(\DC(L_1)) @>>> \HFa(\DC(L)) @>>> ...
+\end{CD}$$
+\end{prop}
+
+\begin{proof}
+Fix a sphere $S$ meeting the link $L$ in four points, containing a
+ball $B$ which contains two arcs of $L$, and in whose complement $L$,
+$L_0$, and $L_1$ agree. Clearly, letting $M$ be the branched
+double-cover of $S^3-B$ branched along $L-(L\cap B)$, we see that
+$\Sigma(L)$, $\Sigma(L_0)$, and $\Sigma(L_1)$ are all obtained from
+$M$ by attaching the branched double cover of $B$ branched along two
+arcs. 
+
+Now, it is easy to see that the branched double-cover of $B$ branched
+along two standard, unknotted arcs is a solid torus. Indeed, a
+meridian for this solid torus can be realized by pushing either of the
+two arcs out to the boundary, and taking its branched
+double-cover. Thus, letting letting
+$\gamma$, $\gamma_0$, and $\gamma_1$
+denote curves obtained by pushing arcs out into the boundary torus
+for the $L$ and its resolutions $L_0$ and $L_1$, it is straightforward to
+verify that these curves satisfy Equation~\eqref{eq:TriadRelation}.
+
+Thus, $(\Sigma(L), \Sigma(L_0),\Sigma(L_1))$ form a triad of
+three-manifolds.  The exact sequence now is a direct consequence of
+the aformentioned surgery long exact sequence
+(Theorem~\ref{HolDiskTwo:thm:GeneralSurgery} of~\cite{HolDiskTwo};
+see Theorem~\ref{thm:KnotCase} below for another proof).
+\end{proof}
+
+In particular, we have seen that $\Sigma(L)$ is obtained as surgery on
+a knot in $\Sigma(L_1)$. This knot can be explicitly seen as the
+branched double cover of a standard arc inside the three-ball $B$
+containing the two resolved arcs in $L_1$. In turn, this arc can be
+pictured in a knot projection of $L_1$ as an arc $A$ which meets $L_1$
+in exactly two points, both of which are on the boundary of $A$, and
+which connect the two resolved strands in $L_1$, as pictured in
+Figure~\ref{fig:CoveringTwoHandle}.
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{CoveringTwoHandle.eps}}}
+\caption{\label{fig:CoveringTwoHandle}
+{\bf{Obtaining $\Sigma(L)$ from $\Sigma(L_1)$.}} 
+The three-manifold $\Sigma(L)$ (the corresponding
+to the branched double cover of a link with
+the a crossing as illustrated on the right)
+is obtained from $\Sigma(L_1)$
+by surgery on the knot obtained as a branched double cover 
+of the dashed arc indicated in the picture on the left.}
+\end{figure}
+

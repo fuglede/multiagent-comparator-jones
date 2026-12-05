@@ -1,0 +1,797 @@
+%&biglatex
+\documentclass[12pt]{amsart}
+\usepackage{graphicx,dbnsymb,amssymb,picins,floatflt,color,epic,eepic}
+\usepackage[all]{xy}
+
+\input macros.tex
+\input defs.tex
+
+\begin{document}
+\newdimen\captionwidth\captionwidth=\hsize
+
+\title{Fast Khovanov Homology Computations}
+
+\author{Dror~Bar-Natan}
+\address{
+  Department of Mathematics\\
+  University of Toronto\\
+  Toronto Ontario M5S 3G3\\
+  Canada
+}
+\email{drorbn@math.toronto.edu}
+\urladdr{http://www.math.toronto.edu/\~{}drorbn}
+
+\date{
+  First edition: Jun.{} 13, 2006.
+  This edition: Jun.~13,~2006
+}
+
+\subjclass{57M25}
+\keywords{
+  Categorification,
+  Cobordism,
+  Divide and Conquer,
+  Jones Polynomial,
+  Kauffman Bracket,
+  Khovanov,
+  Knot Invariants,
+  Tangles.
+}
+
+\thanks{This work was partially supported by NSERC grant RGPIN 262178.
+  Electronic version: {\tt
+  http://\linebreak[0]www.math.toronto.edu/\linebreak[0]$\sim$drorbn/\linebreak[0]papers/\linebreak[0]FastKh/} and arXiv:math.GT/0606318.
+}
+
+\begin{abstract}
+  We introduce a {\em local} algorithm for Khovanov Homology
+  computations --- that is, we explain how it is possible to ``cancel''
+  terms in the Khovanov complex associated with a (``local'') tangle,
+  hence canceling the many associated ``global'' terms in one swoosh
+  early on. This leads to a dramatic improvement in computational
+  efficiency.  Thus our program can rapidly compute certain Khovanov
+  homology groups that otherwise would have taken centuries to evaluate.
+\end{abstract}
+
+\dedicatory{To Lou Kauffman, who gave us $\slashoverback\mapsto
+A\,\smoothing+A^{-1}\hsmoothing$.}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction} \label{sec:intro}
+
+%\begin{floatingfigure}[r]{60mm}
+%\hspace{-5mm}\includegraphics[width=60mm]{figs/SusanWilliamsShirtPin_640.ps}
+%\caption{A knot cut in two~\cite{Bar-Natan:ShirtPin}.} \label{fig:ShirtPin}
+%\end{floatingfigure}
+
+\parpic[r]{$\begin{array}{r}
+  \includegraphics[width=45mm]{figs/SusanWilliamsShirtPin_640.ps} \\
+  \text{\tiny Image source:~\cite{Bar-Natan:ShirtPin}.}
+\end{array}$}
+The ``divide and conquer'' approach to computation, as applied to
+knot theory, goes roughly as follows. Suppose a certain knot invariant
+takes an exponential amount of time to compute, so on a knot with $n$
+crossings ($n=14$ on the right), it takes roughly $C_1^n$ operations,
+where $C_1$ is some constant. Suppose also that that same knot invariant
+can also be computed ``in halves''; i.e., it makes sense to compute a
+``partial'' invariant of the left half of the knot, consisting of just
+$n/2$ crossings, and likewise for the right half of the knot. Then, with
+some luck, it takes just $C_1^{n/2}$ operations to do each half and if
+the assembly of the half-computations into the full one is cheap then
+the whole computation takes $2C_1^{n/2}$ operations, a lot less than the
+original $C_1^n$ operations.  Of course, by iterating this procedure
+one can save even more and carry out the computation in $4C_1^{n/4}$
+operations, or even just $8C_1^{n/8}$ operations. At the limit the
+computation time becomes linear linear in $n$, at least if one ignores
+the costs of cutting and of assembly.
+
+In reality, cutting is indeed cheap but assembly isn't. Often the
+invariant of each half knot has to be quite complicated in order to
+allow for its pairing with every conceivable ``other half''. This often
+means that each half-knot invariant must take value in a space whose
+dimension grows exponentially in the number of strands $b$ that connect the
+two halves ($b=4$ in Figure~\ref{fig:ShirtPin}). Thus each half
+computation takes at least $C_2^b$ operations and if luck strikes, it
+doesn't take much longer. Typically we can expect $b$ to be roughly the
+``width'' of the knot and since we are in the plane, we can expect $b$
+to be around $\sqrt{n}$. Thus realistically divide and conquer may
+reduce $C_1^n$ to $C_2^{\sqrt{n}}$. The latter is still very big, but
+it is a lot smaller than the former.
+
+In fact, the advantage of ``divide and conquer'' is so big that it is
+worthwhile to try this approach even if the assembly cost is more than
+$C_2^b$ or even if no good estimates for the assembly cost at all exist, as
+is the case at hand in this paper.
+
+This paper applies the ``divide and conquer'' approach to the
+computation of Khovanov homology~\cite{Khovanov:Categorification,
+Bar-Natan:Categorification}. We start in Section~\ref{sec:QuickReview}
+with a quick review of the local Khovanov theory
+of~\cite{Bar-Natan:Cobordisms}, which amounts to a definition of
+``Khovanov homology'' for half-knots (i.e., for tangles), along with
+the ``horizontal composition'' technique necessary for the assembly of
+the invariants of two tangles into the invariant of their side-by-side
+composition.
+
+In Section~\ref{sec:Tools} we introduce two simple tools, delooping and
+Gaussian elimination, that allow us to ``simplify'' the invariants of
+tangles. These tools are the keys to the whole paper, as they reduce
+the complexity of the Khovanov complex associated with a tangle and
+thus allow for much easier horizontal composition assembly.  For the
+impatient reader, delooping and Gaussian elimination are depicted in
+Figures~\ref{fig:Delooping} and~\ref{fig:GaussianElimination} here. If
+you understand these sketches you've understood the whole paper.
+
+\begin{figure}
+\[ \includegraphics[height=1.0in]{figs/Delooping.eps} \]
+\caption{Delooping.} \label{fig:Delooping}
+\end{figure}
+
+\begin{figure}
+\[ \begin{array}{c}
+  \xymatrix@C=2cm{
+    \left[C\right]
+    \ar[r]^{\begin{pmatrix}\alpha \\ \beta\end{pmatrix}} &
+    {\begin{bmatrix}b_1 \\ D\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix} \phi & \delta \\ \gamma & \epsilon \end{pmatrix}} &
+    {\begin{bmatrix}b_2 \\ E\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix} \mu & \nu \end{pmatrix}} &
+    \left[F\right]
+  } \\
+  \text{is isomorphic to the (direct sum) complex} \\
+  \xymatrix@C=3cm{
+    \left[C\right]
+    \ar[r]^{\begin{pmatrix}0 \\ \beta\end{pmatrix}} &
+    {\begin{bmatrix}b_1 \\ D\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix}
+      \phi & 0 \\ 0 & \epsilon-\gamma\phi^{-1}\delta
+    \end{pmatrix}} &
+    {\begin{bmatrix}b_2 \\ E\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix} 0 & \nu \end{pmatrix}} &
+    \left[F\right]
+  }
+\end{array} \]
+\caption{Gaussian elimination.} \label{fig:GaussianElimination}
+\end{figure}
+
+In Section~\ref{sec:Algorithm} we describe our algorithm. As an
+illustration, in Section~\ref{sec:FigureEight} we ``run'' the algorithm
+on the figure eight knot. Then in Section~\ref{sec:Faster} we describe
+in even faster variant of the algorithm and in
+Section~\ref{sec:ComputerPrograms} we mention the two available
+implementations and exhibit a sample computation.  The final
+Section~\ref{sec:Reidemeister} quickly explains how the tools used in
+this paper lead to a completely automated proof of the invariance of
+Khovanov homology under Reidemeister moves.
+
+\section{History and Acknowledgement} When I did the research for my
+paper~\cite{Bar-Natan:Cobordisms} part of my motivation was to set up
+the framework allowing for ``divide and conquer'' computations as
+described in Section~\ref{sec:intro}. But by the time I finished
+writing~\cite{Bar-Natan:Cobordisms} I completely forgot about that part
+of my motivation. I wish to thank Marco Mackaay for reminding me!
+Further thanks to Jeremy Green for implementing the algorithm described
+here and to Louis Leung and Gad Naot for some comments and suggestions.
+
+\section{A quick review of the local Khovanov theory}
+\label{sec:QuickReview}
+
+\parpic[r]{$\begin{array}{c}
+  \input figs/Main2.pstex_t
+  %\includegraphics[width=3in]{figs/Main2.eps}
+\end{array}$}
+Let us briefly recall the definition of the Khovanov complex for tangles,
+following \cite{Bar-Natan:Cobordisms}. Given an $n$-crossing tangle $T$
+with boundary $\partial T$, such as the 2-crossing tangle displayed on the
+right, one constructs an $n$-dimensional ``cube'' of smoothings and
+cobordisms between them (as illustrated on the right). This cube is
+then ``flattened'' to a ``formal complex'' $\llbracket T\rrbracket$ in
+the additive category $\Cobdl^3(\partial T)$ whose objects are
+formally graded smoothings with boundary $\partial T$ and whose
+morphisms are formal linear combinations of cobordisms whose tops and
+bottoms are smoothings and whose side boundaries are $I\times\partial
+T$, modulo some local relations.
+
+The Khovanov complex $\Kh(T)$ of $T$ is obtained from $\llbracket
+T\rrbracket$ by some minor further degree and height shifts depending only
+of the numbers $n_\pm$ of over- and under-crossings in $T$
+(see~\cite[Definition~6.4]{Bar-Natan:Cobordisms}). It is a member
+in the category $\Kom(\Mat(\Cobdl^3(\partial T)))$ of complexes of formal
+direct sums of objects in $\Cobdl^3(\partial T)$ and it is invariant up to
+(formal) homotopies.
+
+For simplicity we are using as the basis to our story one of the
+simpler cobordism categories $\Cobdl^3$ that appear
+in~\cite{Bar-Natan:Cobordisms}, rather than the most general one,
+$\Cobl^3$ (a fuller treatment appears in~\cite{Naot}). It is worthwhile
+to repeat here the local relations that appear in the definition of
+$\Cobdl^3$ (see~\cite[Section 11.2]{Bar-Natan:Cobordisms}):
+
+\begin{equation} \label{eq:LocalRelations}
+\begin{array}{c}
+  \begin{array}{c}
+    \includegraphics[height=1cm]{figs/S.eps}
+  \end{array}\hspace{-2mm}=0,
+  \qquad\qquad
+  \begin{array}{c}
+    \includegraphics[height=1cm]{figs/Sd.eps}
+  \end{array}\hspace{-2mm}=1,
+  \qquad\qquad
+  \begin{array}{c}\includegraphics[height=10mm]{figs/ddot.eps}\end{array}
+  \hspace{-4mm}=0,
+\\
+  \text{and}\qquad
+  \begin{array}{c}\includegraphics[height=10mm]{figs/CNN.eps}\end{array}
+  =\begin{array}{c}\includegraphics[height=10mm]{figs/dCNL.eps}\end{array}
+  +\begin{array}{c}\includegraphics[height=10mm]{figs/dCNR.eps}\end{array}.
+\end{array}
+\end{equation}
+
+Also recall from~\cite[Section 5]{Bar-Natan:Cobordisms} that
+$\llbracket\cdot\rrbracket$, and hence $\Kh(\cdot)$, are planar algebra
+morphisms. That is, if $T_1$ and $T_2$ are tangles and $D(T_1,T_2)$
+denotes one of their side-by-side compositions (a side by side
+placement of $T_1$ and $T_2$ while joining some of their ends in a
+certain way prescribed by a planar arc diagram $D$), then $\llbracket
+D(T_1,T_2)\rrbracket=D(\llbracket T_1\rrbracket,\llbracket
+T_2\rrbracket)$. Here as in~\cite[Section 5]{Bar-Natan:Cobordisms}
+$D(\llbracket T_1\rrbracket,\llbracket T_2\rrbracket)$ is the ``tensor
+product'' operation induced on formal complexes by the horizontal
+composition operation $D$ on the canopoly $\Cobdl^3$. In exactly the same
+sense we also have that $\Kh(D(T_1,T_2))=D(\Kh(T_1),\Kh(T_2))$.
+
+Thus Khovanov homology is ready for a divide and conquer computation.
+It makes sense for half-knots (tangles) and there is a composition rule
+that takes the invariants of the halves and produces the invariant of
+the whole.  But as it stands there is no advantage (yet) for this
+computation method.  If $T_i$ (for $i=1,2$) has $n_i$ crossings, the
+Khovanov cube for $T_i$ consists of $2^{n_i}$ vertices, thus $\llbracket
+T_i\rrbracket$ involves $2^{n_i}$ objects and thus $D(\llbracket
+T_1\rrbracket,\llbracket T_2\rrbracket)$ involves $2^{n_1}\cdot
+2^{n_2}=2^{n_1+n_2}$ objects, exactly as many as in $\llbracket
+D(T_1,T_2)\rrbracket$, and nothing has been saved.
+
+\section{The tools: delooping and Gaussian elimination} \label{sec:Tools}
+
+To overcome the difficulty from the previous paragraph we need to learn
+how to simplify $\llbracket T_1\rrbracket$ and $\llbracket T_2\rrbracket$
+(modulo homotopy) {\em before} taking their tensor product and thus before
+the biggest number ($2^{n_1+n_2}$) is encountered. For this we need tools
+for simplifying complexes over the category $\Cobdl^3$. These tools are
+Lemma~\ref{lem:Delooping} and Lemma~\ref{lem:GaussianElimination} below.
+
+\begin{lemma} \label{lem:Delooping} (Delooping) If an object $S$ in $\Cobdl^3$
+contains a closed loop $\ell$, then it is isomorphic (in
+$\Mat(\Cobdl^3)$) to the direct sum of two copies $S'\{+1\}$ and $S'\{-1\}$
+of $S$ in which $\ell$ is removed, one taken with a degree shift of
+$+1$ and one with a degree shift of $-1$. Symbolically, this reads
+$\bigcirc\equiv\emptyset\{+1\}\oplus\emptyset\{-1\}$.
+\end{lemma}
+
+\begin{proof} Here are the isomorphisms:
+\begin{equation} \label{eq:Delooping}
+  \begin{array}{c}
+    \includegraphics[height=1.0in]{figs/Delooping.eps}
+  \end{array}
+\end{equation}
+It is easy to verify using (all!) the relations
+in~\eqref{eq:LocalRelations} that the two possible compositions of the
+morphisms above are both equal to the identity morphisms of the
+relevant objects.  (This is the only place in this paper where the
+relations in~\eqref{eq:LocalRelations} are used). \qed
+\end{proof}
+
+\begin{lemma} \label{lem:GaussianElimination} (Gaussian elimination, made
+abstract) If $\phi:b_1\to b_2$ is an isomorphism (in some additive
+category $\calC$), then the four term complex segment in $\Mat(\calC)$
+\begin{equation} \label{eq:BeforeGE}
+  \xymatrix@C=2cm{
+    \cdots\ 
+    \left[C\right]
+    \ar[r]^{\begin{pmatrix}\alpha \\ \beta\end{pmatrix}} &
+    {\begin{bmatrix}b_1 \\ D\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix}
+      \phi & \delta \\ \gamma & \epsilon
+    \end{pmatrix}} &
+    {\begin{bmatrix}b_2 \\ E\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix} \mu & \nu \end{pmatrix}} &
+    \left[F\right] \  \cdots
+  }
+\end{equation}
+is isomorphic to the (direct sum) complex segment
+\begin{equation} \label{eq:DuringGE}
+  \xymatrix@C=3cm{
+    \cdots\ 
+    \left[C\right]
+    \ar[r]^{\begin{pmatrix}0 \\ \beta\end{pmatrix}} &
+    {\begin{bmatrix}b_1 \\ D\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix}
+      \phi & 0 \\ 0 & \epsilon-\gamma\phi^{-1}\delta
+    \end{pmatrix}} &
+    {\begin{bmatrix}b_2 \\ E\end{bmatrix}}
+    \ar[r]^{\begin{pmatrix} 0 & \nu \end{pmatrix}} &
+    \left[F\right] \  \cdots
+  }.
+\end{equation}
+Both these complexes are homotopy equivalent to the (simpler) complex
+segment
+\begin{equation} \label{eq:AfterGE}
+  \xymatrix@C=3cm{
+    \cdots\ 
+    \left[C\right]
+    \ar[r]^{\left(\beta\right)} &
+    {\left[D\right]}
+    \ar[r]^{\left(\epsilon-\gamma\phi^{-1}\delta\right)} &
+    {\left[E\right]}
+    \ar[r]^{\left(\nu\right)} &
+    \left[F\right] \  \cdots
+  }.
+\end{equation}
+Here $C$, $D$, $E$ and $F$ are arbitrary columns of objects in $\calC$
+and all Greek letters (other than $\phi$) represent arbitrary matrices
+of morphisms in $\calC$ (having the appropriate dimensions, domains
+and ranges); all matrices appearing in these complexes are block-matrices
+with blocks as specified. $b_1$ and $b_2$ are billed here as individual
+objects of $\calC$, but they can equally well be taken to be columns of
+objects provided (the morphism matrix) $\phi$ remains invertible.
+\end{lemma}
+
+\begin{proof} The two $2\times 2$ (block) matrices in~\eqref{eq:BeforeGE}
+and~\eqref{eq:DuringGE} differ by invertible row and column operations
+(i.e., by a ``change of basis''). When the corresponding column and row
+operations are performed on $\begin{pmatrix} \mu & \nu \end{pmatrix}$
+and on $\begin{pmatrix}\alpha \\ \beta\end{pmatrix}$, the results are
+$\begin{pmatrix}\mu-\nu\gamma\phi^{-1}&\nu\end{pmatrix}=\begin{pmatrix}
+0 & \nu \end{pmatrix}$ and $\begin{pmatrix}\alpha-\phi^{-1}\delta\beta\\
+\beta\end{pmatrix}=\begin{pmatrix} 0 \\ \beta\end{pmatrix}$ respectively
+(note that $\mu\phi-\nu\gamma=0$ and $\phi\alpha-\delta\beta=0$ as
+in the original complex the differential squares to $0$). Hence the complexes
+in~\eqref{eq:BeforeGE} and~\eqref{eq:DuringGE} are isomorphic.
+
+The complexes in~\eqref{eq:DuringGE} and~\eqref{eq:AfterGE} differ by the
+removal of a contractible direct summand
+$\xymatrix{0\ar[r]&b_1\ar[r]^\phi&b_2\ar[r]&0}$ (remember that $\phi$ is
+invertible). Hence they are homotopy equivalent. \qed
+\end{proof}
+
+\section{The algorithm} \label{sec:Algorithm}
+
+We thus have a procedure for simplifying complexes $\Omega$ with objects in
+$\Cobdl$ (and thus, along with ``divide and conquer'', we have a
+potentially fast way of computing Khovanov homologies):
+
+\begin{itemize}
+\item Whenever an object in $\Omega$ contains a closed loop, double it up
+using Lemma~\ref{lem:Delooping}, removing the closed loop and inserting
+$\pm 1$ degree shifts. This done, $\Omega$ becomes $\Omega'$.
+\item $\Omega'$ is ``bigger'' than $\Omega$, but it is made up of many
+fewer possible objects. Thus it is likely that many morphisms in $\Omega'$
+are isomorphisms. Whenever you find one, cancel it using
+Lemma~\ref{lem:GaussianElimination}. Call the result of doing this
+iteratively $\Omega''$.
+\end{itemize}
+
+A priori, we cannot guarantee that $\Omega''$ will be simpler than
+$\Omega$. But experimentation shows that it is, as seen in the next few
+sections.
+
+\section{The figure eight knot} \label{sec:FigureEight}
+
+\parpic[r]{$\eepic{figs/FigureEight}{0.75}$}
+Our first example is the figure eight knot, cut in half into two
+tangles $T_L$ and $T_R$ as shown on the right. $T_L$ is the tangle
+$\se{TL}$. Its Khovanov complex is the complex $\Omega_1=\Kh(\se{TL})$
+appearing below. Here and later we use the same notational conventions
+as in~\cite{Bar-Natan:Cobordisms}. Thus the height zero object in the
+complex is underlined, and $\se{s}$ is the saddle cobordism whose domain
+is $\se{0}$ and whose range is $\se{1}$:
+
+\[ \Omega_1:\qquad\eepic{figs/Omega1}{0.75} \]
+
+Only one of the objects in $\Omega_1$ contains a loop --- the last
+one. Delooping it using Lemma~\ref{lem:Delooping} we get the complex
+$\Omega_2$, which is isomorphic to $\Omega_1$ (we've also replaced some of
+the smoothings and cobordisms appearing in $\Omega_1$ with isotopic ones):
+
+\[ \Omega_2:\qquad\eepic{figs/Omega2}{0.75} \]
+
+The symbol $\se{1}$ here, when appearing as a cobordism, denotes the
+identity automorphism of the smoothing $\se{1}$. Likewise $\se{1l}$ 
+and $\se{1r}$ denote that same cobordism, with an extra dot on the left
+(or right) ``curtain''.
+
+The upper left entry in the differential $d^{-1}$ in $\Omega_2$ is
+an isomorphism (so is the upper right entry, but one is enough). So
+we can apply the first part of Lemma~\ref{lem:GaussianElimination}
+taking $\phi$ to be that upper left entry.  The result is the
+complex $\Omega_3$ below, which is isomorphic to $\Omega_2$ and
+$\Omega_1$. Note that in this case we have no ``$\begin{pmatrix}
+\mu & \nu \end{pmatrix}$'' term, and that in this case,
+$-\gamma\phi^{-1}\delta=-\se{1l}\circ\se{1}\circ(-\se{1})=+\se{1l}$:
+
+\[ \Omega_3:\qquad\eepic{figs/Omega3}{0.75} \]
+
+Dropping the contractible summand as in the second part of
+Lemma~\ref{lem:GaussianElimination} we get the complex $\Omega_4$:
+
+\[ \Omega_4:\qquad\eepic{figs/Omega4}{0.75} \]
+
+The complex $\Omega_4$ contains fewer objects than $\Omega_1$, hence
+from a computational perspective it is indeed simpler. The savings, about
+25\%, may not appear to be much, but remember ---
+\begin{itemize}
+\item This 25\% will be compounded with whatever savings we will incur
+later in the computation.
+\item This is just a sample. In real life the savings are greater.
+\end{itemize}
+
+In a similar manner we can compute and simplify the Khovanov complex of the
+right half of the Figure Eight knot, the tangle $T_R$. The result is the
+complex $\Psi_4$:
+
+\[ \Psi_4:\qquad\eepic{figs/Psi4}{0.75} \]
+
+Next we have to take the ``tensor product'' of $\Omega_4$ with $\Psi_4$
+using the same side-by-side composition used to make the Figure Eight knot
+out of $T_L$ and $T_R$. The result is the double complex $\Upsilon_1$ below.
+To prevent clutter we've done away with the vector and matrix brackets;
+also, notice the signs in the middle row, sprinkled as commonly practiced
+on tensor products.
+
+\[ \eepic{figs/Upsilon1}{0.75} \]
+
+$\Upsilon_1$ may seem monstrous, but yet, it contains just 9 objects, as
+compared to the 16 objects one sees in a direct computation of the Khovanov
+complex of a 4-crossing knot. Anyway, it is best to re-write $\Upsilon_1$ a
+bit before proceeding. The smoothings and cobordisms can be smoothed out,
+and dots can be moved around cobordisms so as to cancel the four
+differences on the lower left of the $\Upsilon_1$ diagram. The result is
+$\Upsilon_2$ below.
+
+\[ \Upsilon_2:\qquad\eepic{figs/Upsilon2}{0.75} \]
+
+If we were a computer program we would have now ``flattened'' the double
+complex $\Upsilon_2$ to a single complex of the schematic form
+$(\cdot)\to(:)\to(\vdots)\to(:)\to(\cdot)$. Such ``single'' complexes are
+more easily manipulated on a computer. But it is unlikely this paper will
+ever be appreciated by anything but humans. So we'll stick to the more
+readable double complex form while remembering that we really have just one
+differential going south and east.
+
+Anyway, the next step is to replace every loop in every object in
+$\Upsilon_2$ with a pair of (degree-shifted) empty sets, as in
+Lemma~\ref{lem:Delooping}, while replacing the differentials with their
+compositions with the explicit isomorphisms of~\eqref{eq:Delooping}. But
+there's nothing but loops in $\Upsilon_2$, so we are left with a complex
+$\Upsilon_3$ in which all the objects are degree-shifted empty sets and all
+the morphisms are (matrices of) scalar multiples of the empty cobordism
+(note that modulo the relations in~\eqref{eq:LocalRelations} all closed
+surfaces reduce to scalars):
+
+\[
+  \def\s{\scriptstyle}
+  \Upsilon_3:\qquad\xymatrix@C=25mm@R=22mm{
+    \left[{\begin{matrix}
+      \emptyset\{-5\} \\ \emptyset\{-3\} \\ \emptyset\{-3\} \\ \emptyset\{-1\}
+    \end{matrix}}\right]
+    \ar[r]^{\s\left({\begin{matrix}
+      \s 0 &\s 1 &\s -1 &\s 0 \\\s 0 &\s 0 &\s 0 &\s -1 \\
+      \s 0 &\s 0 &\s 0 &\s 1 \\\s 0 &\s 0 &\s 0 &\s 0 
+    \end{matrix}}\right)}
+    \ar[d]^{\s\left({\begin{matrix}
+      \s 0 &\s 1 &\s 1 &\s 0 \\\s 0 &\s 0 &\s 0 &\s 1
+    \end{matrix}}\right)}_m
+  &
+    \left[{\begin{matrix}
+      \emptyset\{-3\} \\ \emptyset\{-1\} \\ \emptyset\{-1\} \\ \emptyset\{1\}
+    \end{matrix}}\right]
+    \ar[r]^{\s\left({\begin{matrix}
+      \s 0 &\s 1 &\s 1 &\s 0 \\\s 0 &\s 0 &\s 0 &\s 1
+    \end{matrix}}\right)}_m
+    \ar[d]^(0.4){\s\left({\begin{matrix}
+      \s 0 &\s 1 &\s 1 &\s 0 \\\s 0 &\s 0 &\s 0 &\s 1
+    \end{matrix}}\right)}_(0.4)m
+  &
+    \underline{\left[{\begin{matrix}
+      \emptyset\{-1\} \\ \emptyset\{1\}
+    \end{matrix}}\right]}
+    \ar[d]^{\s\left({\begin{matrix}
+      \s 1 &\s 0 \\\s 0 &\s 1 \\\s 0 &\s 1 \\\s 0 &\s 0
+    \end{matrix}}\right)}_\Delta
+  \\
+    \left[{\begin{matrix}
+      \emptyset\{-3\} \\ \emptyset\{-1\}
+    \end{matrix}}\right]
+    \ar[r]^0 \ar[d]^0
+  &
+    \underline{\left[{\begin{matrix}
+      \emptyset\{-1\} \\ \emptyset\{1\}
+    \end{matrix}}\right]}
+    \ar[r]^{\s\left({\begin{matrix}
+      \s -1 &\s 0 \\\s 0 &\s -1 \\\s 0 &\s -1 \\\s 0 &\s 0
+    \end{matrix}}\right)}_{-\Delta}
+    \ar[d]^0
+  &
+    \left[{\begin{matrix}
+      \emptyset\{-1\} \\ \emptyset\{1\} \\ \emptyset\{1\} \\ \emptyset\{3\}
+    \end{matrix}}\right]
+    \ar[d]^{\s\left({\begin{matrix}
+      \s 0 &\s 1 &\s -1 &\s 0 \\\s 0 &\s 0 &\s 0 &\s -1 \\
+      \s 0 &\s 0 &\s 0 &\s 1 \\\s 0 &\s 0 &\s 0 &\s 0
+    \end{matrix}}\right)}
+  \\
+    \underline{\left[{\begin{matrix}
+      \emptyset\{-1\} \\ \emptyset\{1\}
+    \end{matrix}}\right]}
+    \ar[r]^0
+  & 
+    \left[{\begin{matrix}
+      \emptyset\{1\} \\ \emptyset\{3\}
+    \end{matrix}}\right]
+    \ar[r]^{\s\left({\begin{matrix}
+      \s 1 &\s 0 \\\s 0 &\s 1 \\\s 0 &\s 1 \\\s 0 &\s 0
+    \end{matrix}}\right)}_\Delta
+  &
+    \left[{\begin{matrix}
+      \emptyset\{1\} \\ \emptyset\{3\} \\ \emptyset\{3\} \\ \emptyset\{5\}
+    \end{matrix}}\right]
+  }
+\]
+
+Note in passing that the matrices $m$ and $\Delta$ appearing
+here are the matrices representing the product and the
+co-product of~\cite{Khovanov:Categorification} relative to
+the basis $(X,1)$ used there (or the basis $(v_-, v_+)$ used
+in~\cite{Bar-Natan:Categorification}). This is essentially the content
+of~\cite[Section~9.1]{Bar-Natan:Cobordisms}.
+
+\parpic[r]{$\displaystyle
+  \xymatrix{
+    \left[\emptyset\{-5\}\right] \ar[r]^0 \ar[d]^0
+  &
+    \left[\emptyset\{-1\}\right] \ar[r]^0 \ar[d]^0
+  &
+    \underline{\left[\right]} \ar[d]^0
+  \\
+    \left[\right] \ar[r]^0 \ar[d]^0
+  &
+    \underline{\left[\right]} \ar[r]^0 \ar[d]^0
+  &
+    \left[\emptyset\{1\}\right] \ar[d]^0
+  \\
+    \underline{\left[{\begin{matrix}
+      \emptyset\{-1\} \\ \emptyset\{1\}
+    \end{matrix}}\right]}
+    \ar[r]^0
+  & 
+    \left[\right] \ar[r]^0
+  &
+    \left[\emptyset\{5\}\right]
+  }
+$}
+We can now apply Lemma~\ref{lem:GaussianElimination} repeatedly to
+$\Upsilon_3$, until no invertible entries remain in any of the matrices.
+Over $\bbQ$ any non-zero number is invertible so our process stops
+when all matrices are $0$. Thus a lengthy iterated application of
+Lemma~\ref{lem:GaussianElimination} stops at the complex $\Upsilon_4$
+shown on the right (a human could save quite a lot by being clever,
+but that's not our point here).
+
+Belatedly flattening the double complex $\Upsilon_4$ we arrive at our final
+answer, the complex 
+\picskip{0}
+\begin{equation} \label{eq:Upsilon5}
+  \Upsilon_5:\qquad\xymatrix{
+    \left[\emptyset\{-5\}\right] \ar[r]^0 &
+    \left[\emptyset\{-1\}\right] \ar[r]^0 &
+    \underline{\left[{\begin{matrix}
+        \emptyset\{-1\} \\ \emptyset\{1\}
+      \end{matrix}}\right]}
+      \ar[r]^0 &
+    \left[\emptyset\{1\}\right] \ar[r]^0 &
+    \left[\emptyset\{5\}\right]
+  }.
+\end{equation}
+
+To recover homology groups out of $\Upsilon_5$ we need to apply to it
+some functor $\calF$ taking $\Cobdl^3$ to graded vector spaces, and
+then take homology. The latter step (computing the homology) is the do
+nothing operation as all differentials are $0$. Typically (e.g., as
+in~\cite[Section 11.2]{Bar-Natan:Cobordisms}) the functor $\calF$ maps
+the empty smoothing to the one dimensional vector space (call it
+$\bbQ$) at degree $0$. And so we can read directly from~\eqref{eq:Upsilon5}
+that the ``conventional'' Khovanov homology over $\bbQ$ of the figure
+eight knot is $6$-dimensional with generators at bidegrees $(-2,-5)$,
+$(-1,-1)$, $(0,-1)$, $(0,1)$, $(1,1)$ and $(2,5)$.
+
+\section{A faster algorithm} \label{sec:Faster}
+
+%\begin{floatingfigure}[r]{60mm}
+%\hspace{-5mm}\includegraphics[width=60mm]{figs/L11n424Scan.ps}
+%\vskip -2mm
+%\caption{
+%  Scanning a knot
+%} \label{fig:L11n424Scan}
+%\end{floatingfigure}
+\parpic[l]{$\includegraphics[width=60mm]{figs/L11n424Scan.ps}$}
+It turns out that there is a somewhat better way to assemble our two main
+tools into a running algorithm. Instead of computing each ``half knot'' and
+combining the result, ``scan'' the knot from left to right (or top to bottom,
+as in the picture on the left), adding one crossing at a time. After
+each crossing is added, use delooping (Lemma~\ref{lem:Delooping}) and
+Gaussian elimination (Lemma~\ref{lem:GaussianElimination}) to simplify the
+result.
+
+Since we have no rigorous estimate, we have to settle with a possibly
+naive estimation of the complexity of the ``divide an conquer''
+algorithm and of the new ``scanning'' algorithm. In both cases the
+bottleneck ought to be where the knot is widest; if the width at the
+widest cut is $W$, we expect the complex corresponding to either half
+of the knot to be of size $C^W$ for some $C$. In the ``divide an conquer''
+algorithm we need to ``tensor multiply'' two such complexes so for a little
+while we have to hold a double complex of total size of about
+$(C^W)^2=C^{2W}$ (compare with the complex $\Upsilon_1$ above). In the
+``scanning'' algorithm we only need to tensor multiply the complex for the
+left half-knot with the complex of a single crossing, whose size is $2$. So
+we only see a double complex of size $2C^W$ before we get the chance
+to simplify again.
+
+\vskip 4mm
+
+\section{Computer programs} \label{sec:ComputerPrograms}
+
+%\begin{floatingfigure}[r]{60mm}
+%\hspace{-5mm}\includegraphics[width=60mm]{figs/T87.ps}
+%\vskip -2mm
+%\caption{
+%  The $(8,7)$ torus knot $T_{8,7}$
+%} \label{fig:L11n424Scan}
+%\end{floatingfigure}
+\parpic[r]{$\includegraphics[width=40mm]{figs/T87.ps}\hspace{-5mm}T_{8,7}$}
+Two implementations of the ``scanning'' algorithm are available, both
+as a part of the knot theory package {\tt
+KnotTheory`}~\cite{KnotTheory}. The first one, {\tt FastKh}, was
+written by the author just to test the principle, with no attempt at
+optimization. Yet for example, it was able to compute the Khovanov
+homology of the $35$-crossing $(7,6)$ torus knot $T_{7,6}$ in about one
+day of work; a task that would have taken about a $1,000$ years without
+the use of tangles. The second one, {\tt JavaKh} was written by Jeremy
+Green, a summer student of the author's at the University of Toronto,
+in the summer of 2005. The computation leading to
+Table~\ref{table:T87}, for example, of the Khovanov homology of the
+$48$-crossing $(8,7)$ torus knot $T_{8,7}$, takes a few minutes using
+{\tt JavaKh}. The $(r,j)$ entry of that table contains the degree
+$2r+j$ piece of the $r$th integral Khovanov homology
+$\calG_{2r+j}H^r(T_{8,7})$ of $T_{8,7}$.
+
+\begin{table}
+\def\s{\scriptstyle}
+\begin{center} \begin{tabular}{|c||c|c|c|c|c|c|c|c|c|c|c|}
+ \hline
+ &$\s j=23$ & $\s j=25$ & $\s j=27$ & $\s j=29$ & $\s j=31$ & $\s j=33$ &
+$\s \
+j=35$ & $\s j=37$ & $\s j=39$ & $\s j=41$ & $\s j=43$ \\
+ \hline\hline
+  $\s r=0$ & & & & & & & & & & $\s\bbZ$ & $\s\bbZ$ \\
+  \hline
+  $\s r=1$ & & & & & & & & & & & \\
+  \hline
+  $\s r=2$ & & & & & & & & & & $\s\bbZ$ & \\
+  \hline
+  $\s r=3$ & & & & & & & & & & $\s\bbZ_2$ & $\s\bbZ$ \\
+  \hline
+  $\s r=4$ & & & & & & & & & $\s\bbZ$ & $\s\bbZ$ & \\
+  \hline
+  $\s r=5$ & & & & & & & & & & $\s\bbZ$ & $\s\bbZ$ \\
+  \hline
+  $\s r=6$ & & & & & & & & $\s\bbZ$ & $\s\bbZ$ & & \\
+  \hline
+  $\s r=7$ & & & & & & & & $\s\bbZ_2$ & $\s\bbZ\oplus\bbZ_2$ & $\s\bbZ$ &
+\\
+  \hline
+  $\s r=8$ & & & & & & & $\s\bbZ$ & $\s\bbZ^2$ & & & \\
+  \hline
+  $\s r=9$ & & & & & & & & $\s\bbZ\oplus\bbZ_2$ & $\s\bbZ^2$ & & \\
+  \hline
+  $\s r=10$ & & & & & & $\s\bbZ$ & $\s\bbZ^2$ & $\s\bbZ_2$ & $\s\bbZ_2$ & &
+\
+\\
+  \hline
+  $\s r=11$ & & & & & & $\s\bbZ_2$ & $\s\bbZ\oplus\bbZ_2^2$ & $\s\bbZ^3$ &
+& \
+& \\
+  \hline
+  $\s r=12$ & & & & & $\s\bbZ$ & $\s\bbZ^3$ & $\s\bbZ$ & \
+$\s\bbZ_2\oplus\bbZ_5$ & $\s\bbZ$ & & \\
+  \hline
+  $\s r=13$ & & & & & & $\s\bbZ\oplus\bbZ_2^2$ & $\s\bbZ^4\oplus\bbZ_2$ &
+$\s\
+\bbZ$ & & & \\
+  \hline
+  $\s r=14$ & & & & & $\s\bbZ^2$ & $\s\bbZ\oplus\bbZ_2$ & $\s\bbZ_2^2$ & \
+$\s\bbZ$ & & & \\
+  \hline
+  $\s r=15$ & & & & & $\s\bbZ_2^2\oplus\bbZ_7$ & $\s\bbZ^4\oplus\bbZ_2$ &
+$\s\
+\bbZ^2$ & & & & \\
+  \hline
+  $\s r=16$ & & & & $\s\bbZ^2$ & $\s\bbZ^2$ & $\s\bbZ_2^2$ & \
+$\s\bbZ^2\oplus\bbZ_2$ & $\s\bbZ$ & & & \\
+  \hline
+  $\s r=17$ & & & & $\s\bbZ_2$ & $\s\bbZ^3\oplus\bbZ_2$ & $\s\bbZ^3$ & & &
+& \
+& \\
+  \hline
+  $\s r=18$ & & & $\s\bbZ$ & $\s\bbZ^2\oplus\bbZ_2$ & $\s\bbZ_2^2$ & \
+$\s\bbZ\oplus\bbZ_4$ & $\s\bbZ$ & & & & \\
+  \hline
+  $\s r=19$ & & & $\s\bbZ_2$ & $\s\bbZ^2\oplus\bbZ_2^2$ & $\s\bbZ^3$ & & &
+& \
+& & \\
+  \hline
+  $\s r=20$ & & $\s\bbZ$ & $\s\bbZ^2$ & $\s\bbZ_2^2$ &
+$\s\bbZ\oplus\bbZ_2^2$ \
+& $\s\bbZ$ & & & & & \\
+  \hline
+  $\s r=21$ & & & $\s\bbZ\oplus\bbZ_4\oplus\bbZ_7$ & $\s\bbZ^3\oplus\bbZ_2$
+& \
+$\s\bbZ_2$ & & & & & & \\
+  \hline
+  $\s r=22$ & & $\s\bbZ$ & $\s\bbZ_2$ & \
+$\s\bbZ_2\oplus\bbZ_4\oplus\bbZ_5\oplus\bbZ_7$ & $\s\bbZ$ & & & & & & \\
+  \hline
+  $\s r=23$ & & $\s\bbZ_2\oplus\bbZ_7$ & $\s\bbZ^2$ & $\s\bbZ_2$ &
+$\s\bbZ_2$ \
+& & & & & & \\
+  \hline
+  $\s r=24$ & $\s\bbZ$ & $\s\bbZ$ & $\s\bbZ_2\oplus\bbZ_5\oplus\bbZ_7$ & \
+$\s\bbZ$ & & & & & & & \\
+  \hline
+  $\s r=25$ & & $\s\bbZ$ & $\s\bbZ$ & $\s\bbZ_5$ & & & & & & & \\
+  \hline
+  $\s r=26$ & & & $\s\bbZ_2\oplus\bbZ_3$ & $\s\bbZ_2$ & & & & & & & \\
+  \hline
+\end{tabular} \end{center}
+\caption{The integral Khovanov homology groups $\calG_{2r+j}H^r(T_{8,7})$.}
+\label{table:T87}
+\end{table}
+
+\section{The Reidemeister moves} \label{sec:Reidemeister}
+
+One further advantage of the ability to compute with tangles is that
+the proof of up-to-homotopy invariance of the Khovanov complex under
+Reidemeister move becomes mechanical. All that one has to do is to
+compute and simplify the complexes corresponding to each side of each
+Reidemeister move. One gets the same result for both sides of any given
+Reidemeister move and hence invariance is proven\footnote{In fact, the
+computer programs discussed above can carry out these computations,
+turning them literally mechanical. Though the presently available
+front ends for those programs are only configured to take knots as
+inputs.}.
+
+As an example, Figure~\ref{fig:R2} proves invariance under the second
+Reidemeister move $R2$ in summary form. Start on the upper left, where
+the ``hard side'' of $R2$ is presented as the side-by-side product of
+two single-crossing tangles. Move on to the right where the
+corresponding double complex is shown, and back to the bottom left
+where that complex is flattened, delooped and the two isomorphisms that
+appear in the result are canceled out. What remains is a single-entry
+complex equal to the ``easy side'' of $R2$.  For simplicity degree
+shifts are ignored in Figure~\ref{fig:R2}.
+
+\begin{figure}
+\[ \includegraphics[width=6.5in]{figs/R2.eps} \]
+\caption{Proof of invariance under $R2$.}
+\label{fig:R2}
+\end{figure}
+
+\input refs.tex
+
+\[ \eepic{figs/toolbox}{0.5} \]
+
+\end{document}
+\endinput
+

@@ -1,0 +1,239 @@
+\documentclass[11pt]{amsbook}
+%\documentstyle[12pt]{amsart}
+
+
+
+\usepackage{amsfonts, amstext, amsmath, amsthm, amscd, amssymb}
+\usepackage{epsfig, graphics, psfrag, overpic, color}
+\usepackage{enumerate}
+ \usepackage[
+ pdfborderstyle={},
+ pdfborder={0 0 0},
+ pagebackref]{hyperref}
+ \renewcommand{\backreftwosep}{\backrefsep}
+ \renewcommand{\backreflastsep}{\backrefsep}
+ \renewcommand*{\backref}[1]{}
+ \renewcommand*{\backrefalt}[4]{
+   \ifcase #1 %
+    [No citations.]%
+   \or
+    [#2]%
+   \else
+    [#2]%
+   \fi
+ }
+
+%%  If the following line is uncommented, we see the labels of theorems, 
+%% figures, etc. in the margins.
+%\usepackage[notref,notcite]{showkeys}
+
+%% \usepackage{makeidx}
+
+%% JSP: To fix marginpar
+\setlength{\marginparwidth}{0.8in}
+\let\oldmarginpar\marginpar
+\renewcommand\marginpar[1]{\oldmarginpar[\raggedleft\footnotesize #1]%
+{\raggedright\footnotesize #1}}
+
+% margin specifications
+ \textwidth 5.18in 
+ \textheight 8.16in
+ %\oddsidemargin 0.20in
+% \evensidemargin 0.20in
+% \topmargin -0.07in
+
+% \textwidth 5.80in 
+% \textheight 7.60in 
+% \oddsidemargin 0.22in
+% \evensidemargin 0.25in
+ %\topmargin -0.09in
+
+\renewcommand{\setminus}{{\smallsetminus}}
+
+%%% Symbols %%%
+\newcommand{\HH}{{\mathbb{H}}}
+\newcommand{\RR}{{\mathbb{R}}}
+\newcommand{\ZZ}{{\mathbb{Z}}}
+\newcommand{\NN}{{\mathbb{N}}}
+\newcommand{\CC}{{\mathbb{C}}}
+\newcommand{\QQ}{{\mathbb{Q}}}
+\newcommand{\CalD}{{\mathcal{W}}}
+\newcommand{\D}{{\partial}}
+\newcommand{\bdy}{{\partial}}
+\newcommand{\guts}{{\rm guts}}
+\newcommand{\cut}{{\backslash \backslash}}
+\newcommand{\clock}{{\phi}}
+\newcommand{\vol}{{\rm vol}}
+\newcommand{\area}{{\rm area}}
+\newcommand{\pitos}{{PITOS}}
+\newcommand{\nsep}{{n_{\rm sep}}}
+\newcommand{\negeul}{{\chi_{-}}}
+\newcommand{\lam}{{\lambda_1}}
+\newcommand{\longitude}{{\rm longitude}}
+\newcommand{\abs}[1]{{\left\vert #1 \right\vert}}
+\newcommand{\lmin}{{\ell_{\rm min}}}
+\newcommand{\GA}{{\mathbb{G}_A}}
+\newcommand{\GB}{{\mathbb{G}_B}}
+\newcommand{\GRA}{{\mathbb{G}'_A}}
+\newcommand{\GRB}{{\mathbb{G}'_B}}
+\newcommand{\G}{{\mathbb{G}}}
+
+\def\co{\colon\thinspace}
+\def\dfr{double coil }
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}%[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{sublemma}[theorem]{Sublemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+%\newtheorem{example}{example}{Example}
+% \newtheorem*{no-num-theorem}{Theorem}
+
+\newtheorem*{namedtheorem}{\theoremname}
+\newcommand{\theoremname}{testing}
+\newenvironment{named}[1]{\renewcommand{\theoremname}{#1}\begin{namedtheorem}}{\end{namedtheorem}}
+
+
+\theoremstyle{definition}
+%\newtheorem{define}{Definition}[section]
+\newtheorem{define}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{notation}[theorem]{Notation}
+%\newtheorem*{example}{Example}
+%\newtheorem*{question}{Question}
+%\newtheorem*{algorithm}{Algorithm}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+%% For figures
+\numberwithin{figure}{chapter}
+\numberwithin{theorem}{chapter}
+\numberwithin{section}{chapter}
+\makeindex
+%\makeindexinteractive
+
+%% ------------------------------------------------------------
+
+
+\begin{document}
+
+
+\title[Guts of surfaces and the colored Jones polynomial]{Guts of surfaces and \\ the colored Jones polynomial}
+\author[D. Futer]{David Futer}
+\author[E. Kalfagianni]{Efstratia Kalfagianni}
+\author[J. Purcell]{Jessica S. Purcell}
+%\date{ \today}
+
+\maketitle
+
+\centerline{ \bf \Large{Authors}}
+\vspace {0.8in}
+
+\noindent David Futer \\
+Department of Mathematics \\
+Temple University \\
+1805 North Broad Street \\
+Philadelphia, PA 19122 \\
+USA	\\
+\email{ Email: {\tt dfuter@temple.edu}} \\
+%% \href{http://www.math.temple.edu/\%7Edfuter}{http://www.math.temple.edu/$\sim$dfuter} \\
+% {Supported in part by NSF grant DMS--1007221. }
+
+
+\vspace{0.4in}
+
+\noindent Efstratia Kalfagianni \\
+Department of Mathematics\\ 
+Michigan State University\\ 
+619 Red Cedar Road\\
+East Lansing, MI 48824\\
+USA \\
+ \email{Email: {\tt kalfagia@math.msu.edu}}\\
+ %% \href{http://www.math.msu.edu/\%7Ekalfagia}{http://www.math.msu.edu/$\sim$kalfagia} \\
+
+% {Supported in part by NSF grants DMS--0805942 and DMS--1105843.}
+
+\vspace{0.4in}
+
+
+\noindent Jessica S. Purcell \\
+Department of Mathematics \\ 
+275 TMCB\\
+ Brigham Young  University \\ 
+Provo, UT 84602 \\
+USA	\\
+\email{ Email: {\tt  jpurcell@math.byu.edu}}\\
+%%\href{http://www.math.byu.edu/\%7Ejpurcell}{http://www.math.byu.edu/$\sim$jpurcell}
+%%\\
+% {Supported in part by NSF grant DMS--1007437 and a Sloan Research Fellowship.}
+
+\newpage
+  
+\centerline{ \bf \Large{Preface}}
+	
+\vspace{0.6in}
+	
+%\bigskip
+
+
+%%Preface
+%chapter{Preface}\label{preface}
+
+\input{preface.tex}
+
+%\newpage
+ 
+ 
+\tableofcontents
+
+%% 1
+\chapter{Introduction}\label{sec:intro}
+\input{intro.tex}
+
+%% 2
+\chapter{Decomposition into 3--balls}\label{sec:decomp}
+\input{decomp.tex}
+
+%% 3
+\chapter{Ideal Polyhedra}\label{sec:polyhedra}
+\input{poly.tex}
+
+%% 4
+\chapter{$I$--bundles and essential product disks}\label{sec:ibundle}
+\input{ibundle.tex}
+
+%% 5
+\chapter{Guts and fibers}\label{sec:spanning}
+\input{spanning.tex}
+
+%% 6
+\chapter{Recognizing essential product disks}\label{sec:epds}
+\input{epd}
+
+%% 7
+\chapter{Diagrams without non-prime arcs}\label{sec:nononprime}
+\input{prime-guts.tex}
+
+%% 8
+\chapter{Montesinos links}\label{sec:montesinos}
+\input{montesinos}
+
+%% 9
+\chapter{Applications}\label{sec:applications}
+\input{applications}
+
+%% 10
+\chapter{Discussion and questions}\label{sec:questions}
+\input{questions}
+
+
+\bibliographystyle{hamsplain}
+\bibliography{biblio}
+\printindex
+\end{document}
+
+
+

@@ -1,0 +1,1414 @@
+In this chapter, we study state surfaces of Montesinos links, and
+calculuate their guts.  Our main result is
+Theorem \ref{thm:monteguts}.  In that theorem, we show that for every
+sufficiently complicated Montesinos link $K$, either $K$ or its mirror
+image admits an $A$--adequate diagram $D$ such that the quantity $|| E_c||$ of
+Definition \ref{def:ec} vanishes. Then, it will follow
+that $\negeul( \guts(M_A))= \negeul(\GRA)$.
+
+\section{Preliminaries}
+We begin by reviewing some classically known facts. A reference for
+this material is, for example, Burde--Zieschang \cite[Chapter
+12]{burde-zieschang:knots}.
+A \emph{rational tangle}\index{rational tangle}\index{tangle!rational} is a pair $(B,L)$
+where $B$ is a $3$--ball and $L$ is a pair of arcs in $B$ that are
+isotopic to $\bdy B$, with the isotopies following disjoint disks in
+$B$. Note that a rational tangle is unique up to homeomorphism of
+pairs. Also, a rational tangle $(B,L)$ contains a unique compression
+disk that separates the two arcs of $L$.
+
+A \emph{marked}\index{rational tangle!marked}\index{marked rational tangle} rational tangle is an embedding of $(B,L)$ into $\RR^3$, with
+$B$ being embedded into the regular neighborhood of a unit square in
+$\RR^2$ (called a \emph{pillowcase}) and the four
+endpoints of $L$ sent to the four corners of the pillow. For
+concreteness, we label these four corners NW, NE, SE, and SW.  A marked
+rational tangle specifies a planar projection of $K$ to the unit
+square, uniquely up to Reidemeister moves in the square.
+
+Marked rational tangles are in 1--1 correspondence with
+\emph{slopes}\index{slope of rational tangle} in $\QQ \cup \{ \infty \}$. This can be
+seen in several ways. First, it is well--known that isotopy classes of
+essential simple closed curves in a $4$--punctured sphere are
+parametrized by $\QQ \cup \{\infty \}$. Thus a rational number
+determines the slope of a compression disk in the tangle, and this
+disk determines an embedding of the tangle up to isotopy. A more
+concrete way to specify the correspondence is to picture the the
+pillowcase boundary of $B$ as constructed from the union of two
+Euclidean squares. Then, a rational slope $q$ specifies a Euclidean
+geodesic that starts from a corner and travels with Euclidean slope
+$q$. There are exactly two disjoint arcs with this slope; their union
+is $L$.
+
+We adopt the standard convention that rational tangles of slope $0$
+and $\infty$ have crossing--free diagrams, and a rational tangle of
+slope $1$ projects to a single positive crossing. See Figure
+\ref{fig:tangles}.
+
+\begin{figure}%[bh]
+\psfrag{1}{$1$}
+\psfrag{0}{$0$}
+\psfrag{i}{$\infty$}
+\begin{center}
+\includegraphics{figures/Fig_basic-tangles.eps}
+\end{center}
+\caption{Marked rational tangles of slope $0$, $\infty$, and $1$.}
+\label{fig:tangles}
+\end{figure}
+
+Given marked rational tangles $T_1, T_2$ of slope $q_1, q_2$, one may
+form a new tangle, called the \emph{sum}\index{sum of tangles} of
+$T_1$ and $T_2$, by joining the NE corner of $T_1$ to the NW corner of
+$T_2$ and the SE corner of $T_1$ to the SW corner of $T_2$. One may
+check that if $q_i \in \ZZ$ for either $i=1$ or $i=2$, the result is
+again a rational tangle of slope $q_1 + q_2$. This is called a
+\emph{trivial}\index{sum of tangles!trivial} sum. Otherwise, if $q_i
+\notin \ZZ$, the sum tangle will not be rational.
+
+\begin{define}\label{def:num-denom}
+For any tangle diagram $T$ with corners labeled NW, NE, SE, and SW,
+the \emph{numerator closure}\index{numerator closure} of $T$ is
+defined to be the link diagram obtained by connecting NW to NE and SW
+to SE by simple arcs with no crossings. The \emph{denominator
+  closure}\index{denominator closure} of $T$ is defined to be the
+diagram obtained by connecting NW to SW, and NE to SE by simple arcs
+with no crossings.
+
+
+Given marked rational tangles $T_1, \ldots, T_r$, a \emph{Montesinos
+  link}\index{Montesinos link} is constructed by taking the numerator
+closure of the sum $T_1 + \ldots + T_r$. We also call this the
+\emph{cyclic sum}\index{cyclic sum} of $T_1, \ldots, T_r$. See Figure
+\ref{fig:Montesinos}. In particular, if $r$ is the number of rational
+tangles used, then the Montesinos link $K$ is determined by an
+$r$--tuple of slopes $q_1, \ldots, q_r \in \QQ \cup \{ \infty \}$. To
+avoid trivial sums, we always assume $q_i \notin \ZZ$ for all $i$.
+\end{define}
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics{figures/Fig_Montesinos.eps}
+\end{center}
+\caption{A Montesinos knot constructed from rational tangles of slope
+  $4/3$, $1/2$, $4/7$, $-1/3$. This diagram is not reduced, according
+  to Definition \ref{def:monte-reduced}.}
+\label{fig:Montesinos}
+\end{figure}
+
+A cyclic sum of two rational tangles is a two--bridge link. Since
+two--bridge links are alternating, the guts of the checkerboard
+surfaces in this case are known by Lackenby's work
+\cite{lackenby:volume-alt}, or equivalently by Corollary \ref{cor:onlybigons}.  Thus we assume that $r \geq 3$. In
+addition, since summing with a tangle of slope $\infty$ produces a
+composite or split link, and we are interested in prime links, we also
+prohibit tangles of slope $\infty$.
+
+Note, in Figure \ref{fig:Montesinos}, that a cyclic permutation of the
+tangles $T_1, \ldots, T_r$ produces the same diagram, up to isotopy in
+$S^2$. Furthermore, because every rational tangle admits a
+rotationally symmetric diagram (Figure \ref{fig:euc-algorithm}, left),
+reversing the order of $T_1, \ldots, T_r$ also does not affect the
+link. The following theorem of Bonahon and Siebenmann \cite[Theorem
+  12.28]{burde-zieschang:knots} implies that the converse is also
+true: dihedral permutations of the tangles are essentially the only
+moves that will produce the same link.
+
+
+\begin{theorem}[Theorem 12.28 of  \cite{burde-zieschang:knots}]
+\label{thm:monte-classification}
+Let $K$ be a Montesinos link obtained as a cyclic sum of $r \geq 3$
+rational tangles whose slopes are $q_1, \ldots, q_r \in \QQ \setminus
+\ZZ$. Then $K$ is determined up to isomorphism by the the rational
+number $\sum_{i=1}^r q_i$ and the vector $((q_1 \mod 1), \ldots, (q_r
+\mod 1))$, up to dihedral permutation.
+\end{theorem}
+
+Once consequence of Theorem \ref{thm:monte-classification} is that
+$r$, the number of rational tangles used to construct $K$, is a link
+invariant. This number is called the \emph{length}\index{length (of a Montesinos link)}\index{Montesinos link!length} of $K$. In this
+framework, two--bridge links are Montesinos links of length $2$.
+
+For a rational number $q$, the integer vector $[a_0, a_1, \ldots,
+  a_n]$ is called a \emph{continued fraction expansion}
+\index{continued fraction expansion} of $q$ if
+$$ q \: = \: a_0 + 
+\cfrac{1}{a_1 + 
+\cfrac{1}{a_2 +
+\cfrac{1}{\ddots + 
+\cfrac{1}{a_n}}}} \:.$$
+This continued fraction expansion specifies a tangle diagram, as
+follows. Moving from the outside of the unit square toward the inside,
+place $a_0$ positive crossings in a horizontal band, followed by $a_1$
+crossings in a vertical band, etc., until the final $a_n$ crossings in
+a (vertical or horizontal) band connect all four strands of the
+braid. The convention is that positive integers correspond to positive
+crossings and negative integers to negative crossings. The integer
+$a_0$ will be $0$ if $\abs{q}<1$, but all subsequent $a_i$ are
+required to be nonzero.
+A continued fraction expansion where all nonzero $a_j$ have the same
+sign as $q$ determines an alternating diagram of the tangle. See
+Figure \ref{fig:euc-algorithm}, where both the alternating diagram and
+the continued fraction are constructed via a Euclidean algorithm.
+
+\begin{figure}
+\psfrag{35}{$ \cfrac{3}{5} $}
+\psfrag{123}{$= \cfrac{1}{1 + \cfrac{2}{3}} $}
+\psfrag{112}{$= \cfrac{1}{1 + \cfrac{1}{1 + \cfrac{1}{2}}} \, . $}
+\begin{center}
+\includegraphics{figures/Fig_rational-tangle.eps}
+\end{center}
+\caption{Performing the Euclidean algorithm on $p/q$ produces a
+  continued fraction expansion and an alternating tangle
+  diagram. Here, $3/5 = [0,1,1,2]$.}
+\label{fig:euc-algorithm}
+\end{figure}
+
+
+\begin{define}\label{def:monte-reduced}
+Let $K$ be a Montesinos link of length $r \geq 3$, obtained as the
+cyclic sum of tangles $T_1, \ldots, T_r$ of slope $q_1, \ldots,
+q_r$. A diagram $D(K)$ is called a \emph{reduced Montesinos diagram}\index{reduced Montesinos diagram}\index{Montesinos link!reduced diagram}
+if it is a cyclic sum of diagrams of the $T_i$, and both of the
+following hold:
+\begin{enumerate}
+\item Either all $q_i$ have the same sign, or $0 < \abs{q_i} < 1$ for
+  all $i$.
+\item The diagram of $T_i$ comes from a constant--sign continued
+  fraction expansion of $q_i$.  If the sign is positive, we say $T_i$
+  is a \emph{positive tangle}.\index{positive tangle}\index{tangle!positive, negative}
+  Otherwise, $T_i$ is
+  a \emph{negative tangle}.\index{negative tangle}
+\end{enumerate}
+Note that $D(K)$ will be an alternating diagram iff all $q_i$ have the
+same sign.
+\end{define}
+
+It is an easy consequence of Theorem \ref{thm:monte-classification}
+that every (prime, non-split, non-2--bridge) Montesinos link has a
+reduced diagram. For example, if $q_i <0$ while $q_j > 1$, one may add
+$1$ to $q_i$ while subtracting $1$ from $q_j$. By Theorem
+\ref{thm:monte-classification}, this does not change the link
+type. Continuing in this fashion will eventually satisfy condition
+$(1)$ of the definition.
+
+The significance of reduced diagrams lies in the result, due to
+Lickorish and Thistlethwaite, that for prime, non-split Montesinos
+links of length $r \geq 3$ the crossing number of $K$ is realized by a
+reduced diagram \cite{lick-thistle}.  The proof of this result makes
+extensive use of adequacy. In particular, they make the following
+observation.
+
+\begin{lemma}[Lickorish--Thistlethwaite \cite{lick-thistle}]\label{lemma:monte-adequate}
+Let $D(K)$ be a reduced Montesinos diagram with $r>0$ positive tangles
+and $s>0$ negative tangles. Then $D(K)$ is $A$--adequate iff $r \geq
+2$ and $B$--adequate iff $s \geq 2$. Since $r+s \geq 3$ in a reduced
+diagram, $D$ must be either $A$--adequate or $B$--adequate.
+\end{lemma}
+
+Note that if $r=0$ or $s=0$, then $D(K)$ is an alternating diagram,
+which is both $A$-- and $B$--adequate. Thus it follows from Lemma
+\ref{lemma:monte-adequate} that every Montesinos link is $A$-- or
+$B$--adequate. This turns out to be enough to determine the crossing
+number of $K$.
+
+In constructing an alternating tangle diagram from a continued
+fraction, we had a number of choices, as follows. The integer $a_1$
+corresponds to $a_1$ positive crossings in a vertical band --- which
+can be at the top or bottom of the band. Similarly, the second integer
+$a_2$ corresponds to crossings in a horizontal band --- which can be
+at the left or right of the band. For example, in Figure
+\ref{fig:euc-algorithm}, the first crossing was chosen to go on the
+top of the tangle, and the second crossing was chosen on the left side
+of the horizontal band. Reversing these choices still produces a
+reduced diagram. However, for our analysis of $I$--bundles and guts,
+we will prefer a particular choice.
+
+\begin{define}\label{def:admissible-tangle}
+Let $T$ be a rational tangle of slope $q$, where $0 < \abs{q} < 1$. If
+$q>0$, we say that an alternating diagram $D(T)$ is
+\emph{admissible}\index{admissible} if all the crossings in a vertical
+band are at the top of the band, and all the crossings in a horizontal
+band are on the right of the band. If $q<0$, we say that an
+alternating diagram $D(T)$ is \emph{admissible}\index{admissible} if
+all the crossings in a vertical band are at the top of the band, and
+all the crossings in a horizontal band are on the left of the
+band. For example, the diagram in Figure \ref{fig:euc-algorithm} is
+admissible.
+
+A reduced Montesinos diagram $D(K)$ is called
+\emph{admissible}\index{admissible}\index{Montesinos link!admissible diagram}
+if the sub-diagram $D(T_i)$ is admissible for every tangle of slope $0
+< \abs{q_i} < 1$.
+\end{define}
+
+
+
+For the rest of this chapter, we will assume that $D(K)$ is a reduced,
+admissible, Montesinos diagram. This assumption does not restrict the
+class of links under consideration, because every reduced diagram can
+be made admissible by a sequence of flypes.  We also remark that the
+placement of crossings in vertical and horizontal bands implies that
+every reduced, admissible diagram is also twist--reduced (see
+Definition \ref{primetwist} on page \pageref{primetwist}).
+
+Our goal is to understand the guts of $M_A = S^3
+\cut S_A$ corresponding to a reduced, admissible diagram.
+
+\begin{theorem}\label{thm:monteguts}\index{Montesinos link!guts of state surface}\index{guts!for Montesinos links}\index{$\GRA$, $\GRB$: reduced state graph!relation to guts}
+Suppose $K$ is a Montesinos link with a reduced admissible diagram
+$D(K)$ that contains at least three tangles of positive slope.  Then
+$D$ is $A$--adequate, and
+$$\negeul( \guts(M_A))=\negeul(\GRA).$$
+\end{theorem}
+
+Note that the $A$--adequacy of $D$ follows immediately from Lemma
+\ref{lemma:monte-adequate}.  Similarly, if $D(K)$ contains at least
+three tangles of negative slope, then it is $B$--adequate and
+$$\negeul( \guts(M_B))=\negeul(\GRB).$$
+
+Recall that in Theorem \ref{thm:guts-general} on page
+\pageref{thm:guts-general}, we have expressed $\negeul( \guts(M_A))$
+in terms of the negative Euler characteristic $\negeul(\GRA)$ and the
+number $||E_c||$ of complex disks required to span the $I$--bundle 
+of the upper polyhedron.
+% cardinality of a certain spanning set $E_c$ of complex disks in the
+% upper polyhedron of the decomposition of $M_A$. 
+ Thus, to prove
+Theorem \ref{thm:monteguts}, it will suffice to show that $||E_c|| = 0$.  
+If $D(K)$ is alternating and twist--reduced, all
+$2$--edge loops in $\GA$ belong to twist regions, hence the result
+follows by Corollary \ref{cor:onlybigons}. Thus, for the rest of the
+chapter, we will assume that $D(K)$ is non-alternating; that is,
+$D(K)$ contains at least three tangles of positive slope and at least
+one tangle of negative slope.
+
+We will prove the desired statement at the end of the chapter, in
+Proposition \ref{prop:monte-main}.  In turn, Proposition
+\ref{prop:monte-main} relies on knowing a lot of detailed information
+about the structure of shaded faces in the upper polyhedron, along
+with their tentacles.  The next section is devoted to compiling this
+information.
+
+
+
+\section{Polyhedral decomposition}
+In this section we will describe the polyhedral decomposition of
+$M_A$, in the case of Montesinos diagrams.  Then, we prove several
+tentacle--chasing lemmas about the shape of shaded faces in the upper
+polyhedron.
+
+\begin{lemma}\label{lemma:monte-poly-regions}
+Suppose that a non-alternating diagram $D(K)$ is the cyclic sum of
+positive slope tangles $P_1, \ldots, P_r$ and negative slope tangles
+$N_1, \ldots, N_s$. Here, the order of the indices indicates that
+$P_1$ is clockwise (i.e. west) of $P_2$, but does not give any
+information about the position of $P_i$ relative to any $N_j$. Then
+the polyhedral regions of the projection plane are as follows:
+\begin{enumerate}
+\item There is one polyhedral region containing all of the positive
+  tangles. The lower polyhedron of this region corresponds to the
+  alternating diagram obtained from a cyclic sum of $P_1, \ldots,
+  P_r$.
+\item Every negative tangle $N_j$ corresponds to its own polyhedral
+  region. The lower polyhedron of this region has a diagram coinciding
+  with the alternating diagram of the denominator closure of $N_j$.
+\end{enumerate}
+\end{lemma}
+
+Recall that the numerator and denominator closures of a tangle, as
+well as the cyclic sum of several tangles, are defined in Definition
+\ref{def:num-denom}.
+
+\begin{proof}
+Consider the way in which the state circles of $s_A$ intersect the
+individual tangles. For each tangle $T$, its intersection with $s_A$
+will contain some number of closed circles, along with exactly two
+arcs that connect to the four corners of $T$. When $T$ is a rational
+tangle, one can easily check that the non-closed arcs of $s_A \cap T$
+will run along the north and south sides of $T$ if its slope is
+positive, and along the east and west sides of $T$ if its slope is
+negative. See Figure \ref{fig:tangle-resolutions}.
+
+\begin{figure}
+\begin{center}
+\includegraphics{figures/Fig_tangle-resolutions.eps}
+\end{center}
+\caption{Left: A positive tangle and its $A$--resolution. Right: A
+  negative tangle and its $A$--resolution.}
+\label{fig:tangle-resolutions}
+\end{figure}
+
+
+Now, recall that the polyhedral decomposition described in Chapter
+\ref{sec:decomp} proceeds in two steps. In the first step, we cut
+$M_A$ along white faces; the resulting polyhedra correspond to the
+(non-trivial) regions in the complement of the state circles $s_A$.
+Here, all of the positive tangles are grouped into the same
+complementary region. On the other hand, every maximal consecutive
+sequence of negative tangles $N_i, \ldots, N_{i+k}$ defines its own
+complementary region.  See Figure \ref{fig:tangle-decomp}. We call
+such a maximal string of negative tangles a \emph{negative
+  block}\index{negative block}.
+
+\begin{figure}
+\begin{center}
+\psfrag{p}{$\oplus$}
+\psfrag{m}{$\ominus$}
+\includegraphics[width=5in]{figures/Fig_tangle-decomp.eps}
+\end{center}
+\caption{Polyhedral regions of $D$ correspond to individual negative
+  tangles, as well as the sum of all positive tangles. Dashed lines
+  are non-prime arcs. A maximal string of consecutive negative
+  tangles, called a \emph{negative block}\index{negative block!example}, is
+  shown on the left.}
+\label{fig:tangle-decomp}
+\end{figure}
+
+The second step of the polyhedral decomposition is the cutting along
+non-prime arcs. The region containing all the positive tangles is
+prime, and does not need to be cut further. On the other hand, if
+negative tangles $N_i$ and $N_{i+1}$ are adjacent in $D$, they will be
+separated by a non-prime arc $\alpha$. Thus, at the end of this second
+step, every negative tangle corresponds to its own lower polyhedron.
+
+The claimed correspondence between these lower polyhedra and
+alternating link diagrams is a direct consequence of Lemma
+\ref{lemma:nonprime-3balls} on page \pageref{lemma:nonprime-3balls}.
+\end{proof}
+
+\begin{remark}
+Examining Figure \ref{fig:tangle-decomp}, along with the shape of
+individual positive tangles in Figure \ref{fig:tangle-resolutions},
+gives a quick proof of Lemma \ref{lemma:monte-adequate}.
+\end{remark}
+
+
+\begin{lemma}\label{lemma:monte-tentacle}
+Let $D(K)$ be a reduced, admissible, non-alternating, $A$--adequate
+Montesinos diagram.  Let $s$ be a segment of the graph $H_A$
+constructed from $D$. Consider the two tentacles that run along
+$s$. Then
+\begin{enumerate}
+\item\label{item:terminate-now} At least one of these two tentacles
+  will terminate immediately downstream from $s$.
+\item\label{item:terminate-corner} Both tentacles terminate
+  immediately downstream from $s$, unless $s$ is adjacent to the NE or
+  SW corner of a positive tangle, or the NW or SE corner of a negative
+  tangle.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $C$ and $C'$ be state circles connected by $s$. Note that $s$ is
+contained in some rational tangle $T$. Suppose, as a warm-up, that
+that $C$ is an innermost circle entirely contained in $T$. Then the
+tentacle that runs downstream toward $C$ will terminate immediately
+after reaching $C$, and conclusion \eqref{item:terminate-now} is
+satisfied. We store this observation for later.
+
+To prove the lemma, we consider three cases, conditioned on whether
+$C$ and/or $C'$ are entirely contained in $T$.
+
+\smallskip
+
+\noindent \underline{Case 1:} $C$ and $C'$ are entirely contained in
+$T$.  Then, by the above observation, the tentacles that run
+downstream to both $C$ and $C'$ terminate immediately. Thus
+\eqref{item:terminate-now} and \eqref{item:terminate-corner} both
+hold, proving the lemma in this case.
+
+\smallskip
+
+\noindent \underline{Case 2:} $C$ is entirely contained in $T$ but
+$C'$ is not. By the above observation, the tentacle that runs
+downstream toward $C$ will terminate immediately.  Also, Figure
+\ref{fig:tangle-resolutions} shows that a state circle $C'$ that is
+not entirely contained in $T$ must constitute the north or south side
+of a negative tangle, or else the east or west side of a positive
+tangle.
+
+Suppose, for example, that $T$ is a positive tangle and that $C'$
+forms the east side of it. Then the tentacle running from $s$ toward
+$C'$ will turn north along $C'$. Hence, if there is another segment of
+$H_A$ that meets the east side of $T$, further north than $s$, then
+the tentacle will need to terminate immediately downstream from
+$s$. The only way that this tentacle can continue running downstream
+along $C'$ is if $s$ is adjacent to the NE corner of the tangle.
+
+By the same argument, if $T$ is a positive tangle and $C'$ is the west
+side of $T$, then the tentacle that runs downstream toward $C'$ will
+have to terminate immediately after $s$, unless $s$ is adjacent to the
+SW corner of the tangle. Similarly, if $T$ is a negative tangle and
+$C'$ is its north or south side, then the tentacle that runs
+downstream toward $C'$ will have to terminate immediately after $s$,
+unless $s$ is adjacent to the NW or SE corner of the tangle. This
+proves the lemma in Case 2.
+
+\smallskip
+
+\noindent \underline{Case 3:} neither $C$ nor $C'$ are contained in
+$T$. Then, by the hypotheses of the lemma, these sides of the tangle
+must be connected by a segment $s$ of $H_A$. If $T$ is a negative
+tangle, then the north and south sides of $T$ belong to the same state
+circle. Thus any segment $s$ spanning $T$ north to south would violate
+$A$--adequacy. So $T$ must be a positive tangle, whose west side is
+$C$ and whose east side is $C'$.
+
+If $s$ is not adjacent to the NE corner of tangle $T$, then the
+argument above implies that the tentacle running downstream toward
+$C'$ will terminate immediately downstream from $s$. Similarly, the
+tentacle running downstream toward $C$ will terminate, unless $s$ is
+adjacent to the SW corner of $T$. The only situation in which neither
+of these tentacles terminate immediately after $s$ is the one where
+$s$ is simultaneously adjacent to the NE and SW corners of the
+tangle. But then the tangle $T$ contains a single crossing, and has
+slope $+1$, violating Definition \ref{def:monte-reduced} of a reduced
+diagram. This proves the lemma.
+\end{proof}
+
+\begin{lemma}\label{lemma:monte-stair-length}
+Let $D(K)$ be as in Lemma \ref{lemma:monte-tentacle} and let $\gamma$
+be a simple arc in a shaded face that starts in an innermost disk of
+$H_A$. (See Definition \ref{def:simple-face} on page
+\pageref{def:simple-face}.) Then the course of $\gamma$ must satisfy
+one of the following:
+\begin{enumerate}
+\item\label{item:terminate-2steps} $\gamma$ terminates after running
+  downstream along 2 or fewer segments of $H_A$.
+\item\label{item:terminate-3steps} $\gamma$ terminates after running
+  downstream along 3 segments of $H_A$, where the middle segment spans
+  a positive tangle east to west.
+\item\label{item:run-into-head} $\gamma$ runs downstream along one
+  tentacle, through a non-prime switch, and then upstream along one
+  tentacle into another innermost disk. In this case, both innermost
+  disks belong to consecutive negative tangles.
+\end{enumerate}
+\end{lemma}
+
+See Figure \ref{fig:directed-spine} on page
+\pageref{fig:directed-spine} for a review of tentacles and non-prime
+switches. One way to summarize the conclusion of the lemma is that, in
+the special case of admissible Montesinos diagrams, right--down
+staircases in $H_A$ have at most 3 stairs.
+
+
+\begin{proof}
+By hypothesis, $\gamma$ starts in an innermost disk of $H_A$. Let
+$s_1$ be the segment of $H_A$ along which $\gamma$ runs out of this
+innermost disk. If $s_1$ is not adjacent to the NE or SW corner of a
+positive tangle, or the NW or SE corner of a negative tangle, then
+Lemma \ref{lemma:monte-tentacle} implies $\gamma$ must terminate
+immediately, and conclusion \eqref{item:terminate-2steps} holds.
+
+Suppose $s_1$ belongs to a positive tangle $T_1$, and is adjacent to
+its NE corner. By Lemma \ref{lemma:monte-poly-regions}, the polyhedral
+region containing $T_1$ does not have any non-prime arcs, hence
+$\gamma$ cannot enter a non-prime switch. Thus the only way $\gamma$
+can continue running downstream is by entering a negative tangle $T_2$
+along a segment $s_2$ on the north side of $T_2$. As we have already
+seen, a negative tangle cannot be spanned north to south by a single
+segment (otherwise, it would have integer slope and violate Definition
+\ref{def:admissible-tangle}). Thus $s_2$ connects to an innermost
+circle, and $\gamma$ must terminate after two segments.
+
+Similarly, if $s_1$ is adjacent to the SW corner of a positive tangle
+$T_1$, then $\gamma$ can only continue running downstream by entering
+a negative tangle $T_2$ along a segment $s_2$ in on the south side of
+$T_2$. After this, $\gamma$ must terminate after two segments, and
+conclusion \eqref{item:terminate-2steps} holds.
+
+Suppose $s_1$ belongs to a negative tangle $T_1$, and is adjacent to
+its SE corner. After running along $s_1$, $\gamma$ can enter a
+non-prime switch, or continue running downstream through tentacles.
+Suppose, first, that $\gamma$ enters a non-prime switch.  All the
+non-prime arcs of $D(K)$ separate consecutive negative tangles, as in
+Figure \ref{fig:tangle-decomp}.  After entering a non-prime switch
+from the SE corner of $T_1$, $\gamma$ can run downstream to the NE
+corner of $T_1$ and terminate, run downstream to the SW corner of the
+next negative tangle $T_2$ and terminate, or run upstream to the NW
+corner of the negative tangle $T_2$.  After this, $\gamma$ is forced
+to run upstream into an innermost disk, as in conclusion
+\eqref{item:run-into-head}.
+
+Next, suppose that after running along $s_1$, $\gamma$ continues
+downstream through tentacles.  Thus $\gamma$ must enter a positive
+tangle $T_2$ through a segment $s_2$ on the west side of $T_2$.  If
+$s_2$ leads to an innermost disk, then $\gamma$ must terminate after
+two steps.  Alternately, if $s_2$ spans the positive tangle $T_2$ east
+to west but is not adjacent to the NE corner of $T_2$, then $\gamma$
+must also terminate after two steps.  Finally, if $s_2$ spans the
+positive tangle $T_2$ east to west and is adjacent to the NE corner of
+$T_2$, then we can repeat the analysis of positive tangles at the
+beginning of the proof (with $s_2$ playing the role of $s_1$).  In
+this case, $\gamma$ must terminate after at most three steps.  If
+there are indeed 3 steps, then the middle segment $s_2$ spans a
+positive tangle from west to east, and conclusion
+\eqref{item:terminate-3steps} holds.
+
+Finally, suppose $s_1$ belongs to a negative tangle $T_1$, and is
+adjacent to its NW corner.  Then we argue as above, with all the
+compass directions reversed, and reach the same conclusions.
+\end{proof}
+
+
+
+
+\begin{lemma}[Head locator\index{Head locator lemma}]\label{lemma:head-locator}
+Let $D(K)$ be a reduced, admissible, $A$--adequate Montesinos diagram
+that is non-alternating.  If a shaded face in the upper polyhedron of
+the polyhedral decomposition of $M_A$ meets an innermost disk (has a
+head) in a positive tangle, then it meets no other innermost disks
+elsewhere.  If a shaded face meets an innermost disk in a negative
+tangle, then it may meet another innermost disk in the same negative
+block, but it will not meet any innermost disk in any other negative
+block.
+\end{lemma}
+
+See Figure \ref{fig:tangle-decomp} for the notion of a negative
+block. Recall as well that a \emph{head}\index{head!of shaded face}\index{shaded face!head}\index{shaded face!innermost disk} of a shaded face
+is an innermost disk, as in Figure \ref{fig:shaded-pieces} on page
+\pageref{fig:shaded-pieces}.
+
+\begin{proof}
+A shaded face meets more than one innermost disk only when it runs
+through a non-prime switch.  Since all non-prime arcs in our diagrams
+lie inside of negative blocks, only innermost disks inside the same
+negative block can belong to the same shaded face.
+\end{proof}
+
+
+\begin{lemma}\label{lemma:mont-topandbottom}
+Let $D(K)$ be a reduced, admissible, non-alternating Montesinos
+diagram with at least three positive tangles.  Then tentacles of the
+same shaded face in the upper polyhedron of the polyhedral
+decomposition of $M_A$ cannot run across the north and the south of
+the outside of a single negative block.
+\end{lemma}
+
+\begin{proof}
+Note that by Lemma \ref{lemma:monte-adequate} $D(K)$ is $A$--adequate.
+The tentacle across the north of the outside of a negative block runs
+from a segment in the positive tangle directly to the west of that
+negative block. See Figure \ref{fig:tangle-decomp}. Hence, by Lemma
+\ref{lemma:head-locator} (Head locator), its head is either inside
+that positive tangle, or, if it came from a segment running east to
+west in that positive tangle, its head will be inside the negative
+block directly to the west.
+
+Similarly, the tentacle across the south of the outside of a negative
+block runs from a segment in the negative tangle directly to the east
+of that negative block, hence has its head inside the positive tangle
+directly to the east, or the negative block directly to the east.
+
+Note that the positive tangles directly to the east and west cannot
+agree, by the assumption that our diagram has at least three positive
+tangles. Similarly, the negative blocks to the east or west cannot
+agree.  Hence the conclusion follows.
+\end{proof}
+
+
+\begin{lemma}\label{lemma:mont-outsidenegative}
+Suppose that $D(K)$ is a reduced, admissible Montesinos diagram with
+at least three positive tangles that is not alternating.  Any tentacle
+in the polyhedral decomposition of $M_A$ running over the outside of a
+negative block cannot have a head inside that negative block.
+\end{lemma}
+
+\begin{proof}
+The head of a tentacle running over the outside of a negative block
+lies in the positive tangle or the negative block directly to the
+west, in case the tentacle runs across the north, or in the positive
+tangle or negative block directly to the east, in case the tentacle
+runs across the south.  Then the result follows from Lemma
+\ref{lemma:head-locator} (Head locator).
+\end{proof}
+
+\section{Two-edge loops and essential product disks}
+Next, we study EPDs in the upper polyhedron of the polyhedral
+decomposition of $M_A$.  Recall that, by Corollary \ref{cor:epd-loop},
+every EPD in the upper polyhedron $P$ must run through tentacles
+adjacent to a 2--edge loop in $\GA$.  In Lemma
+\ref{lemma:monte-2edge-loop} below, we show that these 2--edge loops
+can be classified into three different types.  Most of our attention
+will be devoted to particular type of 2--edge loop, depicted in Figure
+\ref{fig:neg-tangle}.
+
+
+
+\begin{lemma}\label{lemma:monte-2edge-loop}
+Let $D(K)$ be a reduced, admissible, $A$--adequate, non-alternating  
+Montesinos diagram. Let $C, C'$ be a pair of state circles of
+$s_A$. These circles are connected by multiple segments of $H_A$
+(corresponding to a two-edge loop of $\GA$) if and only if one of the
+following happens:
+\begin{enumerate}
+\item\label{item:bigon-loop} $C$ and $C'$ co-bound one or more bigons
+  in the short resolution of a twist region, which is entirely
+  contained in a tangle. See Figure \ref{fig:twist-resolutions}.
+\item\label{item:neg-loop} $C$ is contained inside a negative tangle
+  $N_i$ of slope $-1 < q \leq -1/2$, and is connected by segments of
+  $H_A$ to the state circle $C'$ that runs along the north and south
+  of $N_i$. See Figure \ref{fig:neg-tangle}.
+\item\label{item:pos-loop} There are exactly two positive tangles
+  $P_1$ and $P_2$, and $C,C'$ are the state circles that run along the
+  east and west sides of these tangles.
+\end{enumerate}
+\end{lemma}
+
+
+\begin{proof}
+If the circles $C,C'$ satisfy one of the conditions of the lemma, it
+is easy to see that they will be connected by two or more segments of
+$H_A$. To prove the converse, suppose that $C$ and $C'$ are connected
+by two segments of $H_A$. Each of these segments corresponds to a
+crossing of the diagram $D$, and belongs to a particular rational
+tangle. We consider several cases, conditioned on how $C$ and $C'$
+intersect this common tangle.
+
+First, suppose that $C$ and $C'$ are both closed loops inside a tangle
+$T$.  Since the tangle diagram is alternating, each of these state
+circles is innermost. Thus there is a loop in the projection plane
+that runs through the regions bounded by $C$ and $C'$, and intersects
+the projection of $K$ exactly at the two crossings where $C$ meets
+$C'$. Then these crossings are twist--equivalent. Since a reduced,
+admissible Montesinos diagram must be twist--reduced, the two
+crossings are connected by one or more bigons. Thus conclusion
+\eqref{item:bigon-loop} holds.
+
+Next, suppose that $C$ is entirely contained in a tangle $T$, and that
+$C' \cap T$ consists of one or two arcs.  If the two segments of $H_A$
+connect $C$ to the same arc on the side of a tangle, then again the
+corresponding two crossings are twist--equivalent, and must be
+connected by one or more bigons.  Thus conclusion
+\eqref{item:bigon-loop} holds.  If the two segments of $H_A$ connect
+$C$ to opposite sides of the tangle, then $C'$ must contain both of
+those arcs (east and west in the case of a positive tangle, north and
+south in the case of a negative tangle).  We investigate this
+possibility further.
+
+If $T = P_i$ is a positive tangle, then Figure \ref{fig:tangle-decomp}
+shows that the state circle on the east side of $P_i$ also runs along
+the west side $P_{i+1}$, but is disjoint from every other positive
+tangle. Thus the east and west sides of $P_i$ belong to the same state
+circle only if there is exactly one positive tangle --- but this
+violates $A$--adequacy, by Lemma \ref{lemma:monte-adequate}.
+
+If $T$ is a negative tangle, then Figure \ref{fig:tangle-decomp} shows
+that the north and south sides of $T$ will indeed belong to the same
+state circle $C'$. Now, let $q<0$ be the slope of $T$, and let
+$[a_0,a_1, \ldots, a_n]$ be the continued fraction expansion of
+$q$. Since the diagram $D$ is reduced, we have $q \in (-1,0)$, hence
+$a_0 = 0$. Moving from the boundary of the tangle inward, the first
+crossings will be $\abs{a_1}$ negative crossings in a vertical band.
+If $\abs{a_1} \geq 3$, or if $\abs{a_1} = 2$ and $\abs{a_2} > 0$, then
+the north and south sides of $T$ will not connect to the same state
+circle in $T$.  Note that these conditions on $a_1$ and $a_2$ are
+describing exactly the rational numbers $\abs{q} < 1/2$. On the other
+hand, if $-1 < q \leq -1/2$, there is exactly one circle $C$ that
+connects to the north and south sides of the tangle. This state circle
+is the boundary of an innermost disk $I$ depicted in Figure
+\ref{fig:neg-tangle}. Thus conclusion \eqref{item:neg-loop} holds.
+
+\begin{figure}
+ \input{figures/neg-tangle.pstex_t}
+ \caption{The form of a negative tangle with a 2--edge loop of type
+   \eqref{item:neg-loop} of Lemma \ref{lemma:monte-2edge-loop}.  There
+   is exactly one segment at the north, and one or more parallel
+   segments on the south--west.  The south--east of the tangle may or
+   may not have additional segments and state circles.
+   %
+  The segment on the north of innermost disk $I$, plus a segment on the south $I$, forms a \emph{bridge}\index{bridge} from the north to the south of the tangle.}
+ \label{fig:neg-tangle}
+\end{figure}
+
+
+Finally, suppose that neither $C$ nor $C'$ is entirely contained in a
+single tangle. Then each segment of $H_A$ that connects $C$ to $C'$
+must span all the way from the north to the south sides of a tangle,
+or from the east to the west. Since the diagram $D(K)$ is reduced and
+non-alternating, every tangle has slope $\abs{q_i} < 1$, hence no
+single edge of $H_A$ can span a tangle from north to south. The
+remaining possibility is that each segment of $H_A$ that connects $C$
+to $C'$ spans a positive tangle east to west. If these two segments
+lie in the same tangle $T$, the corresponding crossings are
+twist--equivalent, hence conclusion \eqref{item:bigon-loop} holds. If
+these two segments lie in two different positive tangles $P_1$ and
+$P_2$, and the east and west sides of these tangles belong to the same
+state circles $C, C'$, then $P_1$ and $P_2$ must be the only positive
+tangles in the diagram. Thus conclusion \eqref{item:pos-loop} holds.
+\end{proof}
+
+Lemma \ref{lemma:monte-2edge-loop}, combined with Corollary
+\ref{cor:epd-loop}, will allow us to find and classify EPDs in the
+polyhedral decomposition for Montesinos links. Looking over the
+conclusions of Lemma \ref{lemma:monte-2edge-loop}, we find that
+two-edge loops of type \eqref{item:bigon-loop} are very standard, and
+easy to deal with using Lemma \ref{lemma:remove-bigon}. Loops of type
+\eqref{item:pos-loop} will be ruled out once we assume that $D(K)$ has
+at least three positive tangles. Thus most of our effort is devoted to
+studying EPDs that run over a two-edge loop of type
+\eqref{item:neg-loop}.
+
+It is worth taking a closer look at negative tangles that support a
+two-edge loop of \eqref{item:neg-loop}.  The $A$--resolution of such a
+negative tangle is illustrated in Figure \ref{fig:neg-tangle}.  Note
+in particular that there is exactly one segment connecting the
+innermost disk $I$ to the outside of the negative block at the north
+of the tangle.  On the south, one or more parallel segments connects
+the innermost disk to the outside of the negative block on the south,
+and these segments are all at the south--west of the diagram.  The
+portion of the diagram on the south--east can have additional state
+circles and edges, or not.  The 2--edge loop runs over the single
+segment in the north and one of the parallel strands in the
+south--west.
+
+
+\begin{lemma}\label{lemma:mont-innermost-color}
+Let $N_i$ be a negative tangle in a reduced, $A$--adequate, Montesinos
+diagram $D(K)$, with at least three positive tangles. Let $E$ be an
+essential product disk in the upper polyhedron, which runs over a
+2--edge loop of that spans $N_i$ north to south, as in Figure
+\ref{fig:neg-tangle}. Then $\bdy E$ must run through the innermost
+disk $I$ shown in Figure \ref{fig:neg-tangle}. Furthermore, $\bdy E$
+must run adjacent to the 2--edge loop through at least one tentacle
+whose head is the innermost disk $I$.
+\end{lemma}
+
+\begin{proof}
+By Lemma \ref{lemma:monte-tentacle}, all tentacles that run downstream
+toward $I$ must terminate upon reaching $I$. Thus, each time $\bdy E$
+runs along a segment that connects $I$ to the north or south sides of
+the tangle, it must either pass through the tentacle that runs
+downstream out of $I$ (hence, through the innermost disk $I$), or
+through a tentacle that runs downstream toward $I$ (hence, into
+$I$). In either case, the disk $E$ must run through $I$.
+
+Next, suppose for a contradiction that on both the north and south
+sides of the tangle, $\bdy E$ runs in tentacles that terminate at
+$I$. Since $\bdy E$ intersects only two shaded faces, one of which has
+a head at $I$, the two tentacles running toward $I$ from the north and
+south must belong to the same shaded face. But then the heads of these
+two tentacles are both attached to the outside of the negative block,
+one on the north and one on the south, and so the negative block must
+have tentacles of this same color both on the north and on the south.
+This contradicts Lemma \ref{lemma:mont-topandbottom}.  Therefore,
+$\bdy E$ must run downstream out of $I$, either on the north or on the
+south (or both).
+\end{proof}
+
+\section{Excluding complex disks}
+
+We are now ready to prove the following proposition. As remarked
+earlier, the statement that $||E_c || = 0$ and the upper polyhedron
+contains no complex disks, combined with Theorem
+\ref{thm:guts-general}, immediately implies the non-alternating case
+of Theorem \ref{thm:monteguts}.
+
+\begin{prop}\label{prop:monte-main}
+Suppose that $D(K)$ is a reduced, admissible, non-alter\-nating
+Montesinos link diagram with at least three positive tangles.  Then
+every EPD in the upper polyhedron is either parallel to a white bigon
+face (simple), or parabolically compresses to bigon faces
+(semi-simple). In particular, in the terminology of Lemma
+\ref{lemma:spanning-upper}, $E_c = \emptyset$.
+\end{prop}
+
+
+
+\begin{proof}
+Let $E$ be an essential product disk in the upper polyhedron. By
+Corollary \ref{cor:epd-loop}, $\bdy E$ must run over tentacles
+adjacent to a 2--edge loop in $\GA$. With the hypothesis that $D(K)$
+has at least three positive tangles, Lemma
+\ref{lemma:monte-2edge-loop} implies that every 2--edge loop in $\GA$
+is of type \eqref{item:bigon-loop} or \eqref{item:neg-loop}.
+
+Type \eqref{item:bigon-loop} loops correspond to crossings in a single
+twist region, in which the all--$A$ resolution is the short resolution
+(see Figure \ref{fig:twist-resolutions} on page
+\pageref{fig:twist-resolutions}). Note that by Lemma
+\ref{lemma:remove-bigon}, removing all the bigons in the $A$--twist
+regions does not affect the number $|| E_c ||$ of complex disks in the
+spanning set of the upper polyhedron. But if all bigons in
+$A$--regions are removed, the only remaining two--edge loops will be
+of type \eqref{item:neg-loop}, spanning a negative tangle north to
+south. Thus, if we can show that every EPD running over a type
+\eqref{item:neg-loop} loop is simple or semi-simple, it will follow
+that the same conclusion holds for type \eqref{item:bigon-loop} loops
+as well.
+
+For the remainder of the proof, we assume that $E$ is an essential
+product disk, such that $\bdy E$ runs over tentacles adjacent to a
+2--edge loop that spans a negative tangle north to south, as in Figure
+\ref{fig:neg-tangle}. Then, by Lemma \ref{lemma:mont-innermost-color},
+$\bdy E$ must run through an innermost disk $I$, as in Figure
+\ref{fig:neg-tangle}. We will show that $E$ is either parallel to a
+bigon face, or parabolically compressible to a collection of bigon
+faces.
+
+Following the setup of Chapter \ref{sec:epds}, color the shaded faces
+met by $E$ orange and green,\footnote{Note: For versions of the
+  monograph in grayscale, orange faces will appear in the figures as
+  light gray, green as darker gray.} so that the shaded face containing the
+innermost disk $I$ is green. As in Lemma \ref{lemma:EPDtoSquare} (EPD
+to oriented square), we may pull $\bdy E$ off the shaded faces,
+forming a normal square. Note that under the orientation convention of
+Lemma \ref{lemma:EPDtoSquare} (EPD to oriented square), any arc of the
+normal square on a white face cuts off a vertex at the head of a green
+tentacle and at the tail of an orange tentacle.
+
+We consider the possible locations of the ideal vertices of
+$E$. Equivalently, we consider the possible white faces into which
+$\bdy E$ has been pulled.  Using Lemma \ref{lemma:monte-stair-length},
+we may enumerate the possible locations for an ideal vertex of $E$.
+These are shown in Figures \ref{fig:green-enumerate123},
+\ref{fig:green-enumerate4}, and \ref{fig:green-enumerate5}.
+
+
+\begin{enumerate}
+\item\label{green-monte:case1} An ideal vertex of $\bdy E$ may appear
+  on the innermost disk of Figure \ref{fig:neg-tangle} itself. This
+  means the vertex is at the head of a tentacle running north or south
+  out of the innermost disk $I$.
+  
+  \smallskip
+  
+\item\label{green-monte:case2} An ideal vertex of $\bdy E$ may appear
+  at the head of a tentacle running out of the negative block
+  containing $I$, if $\bdy E$ runs downstream from $I$ to the next
+  adjacent positive tangle.
+  
+  \smallskip
+
+
+\begin{figure}
+ \begin{center}
+ \begin{tabular}{lcl}
+   \eqref{green-monte:case1} & \hspace{.2in} & \eqref{green-monte:case2} \\
+ \input{figures/neg-tangle-green1.pstex_t} & &
+ \input{figures/neg-tangle-green2.pstex_t} \\
+ \multicolumn{3}{l}{\eqref{green-monte:case3}} \\
+ \multicolumn{3}{l}{\input{figures/neg-tangle-green3.pstex_t}}
+ \end{tabular}
+ \end{center}
+
+ \caption{Ideal vertices of an EPD, of types
+   \eqref{green-monte:case1}, \eqref{green-monte:case2}, and
+   \eqref{green-monte:case3}.  In each type, the boundary of the EPD,
+   shown in red, and can run north or south from the innermost disk.
+   Both cases are shown.}
+ \label{fig:green-enumerate123}
+\end{figure}
+
+\item\label{green-monte:case3} If $\bdy E$ runs downstream from $I$ to
+  the next adjacent positive tangle, then across a segment spanning
+  the positive tangle east to west, and then downstream across the
+  outer state circle of the next negative block, the vertex may appear
+  on the next adjacent negative block.
+
+\smallskip
+
+\begin{figure}
+ \begin{tabular}{l}
+ \eqref{green-monte:case4} \\
+ \input{figures/neg-tangle-green4.pstex_t}
+ \end{tabular}
+ \caption{Ideal vertices of an EPD, of type \eqref{green-monte:case4}.
+   Note the boundary of the EPD, shown in red, can run north or south.
+   The orange tentacle it meets can either come from an innermost
+   disk, from the south, or from the north of the negative block.  All
+   possibilities are shown.}
+ \label{fig:green-enumerate4}
+\end{figure}
+
+\item\label{green-monte:case4} If $\bdy E$ runs downstream from $I$,
+  across a non-prime arc, and then upstream, then it will run through
+  an innermost disk in the next adjacent negative tangle.  The vertex
+  may appear on this innermost disk.  Note the corresponding orange
+  tentacle will either come from an innermost disk inside the negative
+  tangle, or from a tentacle across the north or south of the negative
+  block.  All three of these possibilities are shown in Figure
+  \ref{fig:green-enumerate4}.
+
+\begin{figure}
+ \begin{tabular}{l}
+   \eqref{green-monte:case5} \\
+   \input{figures/neg-tangle-green5.pstex_t}
+ \end{tabular}
+ \caption{Ideal vertices of an EPD, of type \eqref{green-monte:case5}.
+   The boundary of the EPD, shown in red, can run north or south.
+   Both cases are shown.}
+ \label{fig:green-enumerate5}
+\end{figure}
+
+\smallskip
+
+\item\label{green-monte:case5} If $\bdy E$ runs across a non-prime
+  arc, then upstream into an innermost disk $J$, and the vertex does
+  not appear on this innermost disk, then $\bdy E$ must run downstream
+  again from $J$. In fact, to obtain the correct orientation near an
+  ideal vertex of $E$, its boundary must run downstream for at least
+  two stairs in a staircase starting at $J$. Thus, by Lemma
+  \ref{lemma:monte-stair-length}, $\bdy E$ runs along a second 2--edge
+  loop, with an innermost disk at $J$. (See Figure
+  \ref{fig:green-enumerate5}.) Exiting this 2--edge loop, one of the
+  vertices of types (\ref{green-monte:case2}),
+  (\ref{green-monte:case3}), (\ref{green-monte:case4}), or
+  (\ref{green-monte:case5}) must occur.  Note that between the pairs
+  of 2--edge loops is a collection of bigons.  We will handle this
+  last type by induction on the number of negative tangles in a
+  negative block.
+\end{enumerate}
+
+Now, each EPD has two vertices.  From the green innermost disk $I$,
+$\bdy E$ runs through the green shaded face in two directions (north
+and south) toward these two vertices.  Each must be one of the above
+enumerated types.  We consider all the combinations of these types of
+vertices.
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case1}) and type
+    (\ref{green-monte:case1})}:} This combination cannot happen. For
+if both vertices lie on the given innermost disk, then $\bdy E$ does
+not run through any green tentacles exiting the innermost disk, which
+contradicts Lemma \ref{lemma:mont-innermost-color}.
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case1}) and type
+    (\ref{green-monte:case2})}:} In this case, type
+(\ref{green-monte:case2}) implies the negative tangle containing the
+innermost disk $I$ is to the far west or far east of the negative
+block, and the green tentacle leaves this negative tangle and wraps
+around to the side of the adjacent positive tangle.  Note that
+although $\bdy E$ meets a vertex here, the tentacle itself must
+continue until it terminates at the same negative tangle, forming a
+white bigon face. See Figure \ref{fig:case1-2}.
+
+Next, note that since one of the vertices is of type
+(\ref{green-monte:case1}), a tentacle across the outside of the given
+negative block must be orange (either top or bottom, depending on
+whether the EPD runs through an orange tentacle of the 2--edge loop on
+the north or south).  Since the other vertex, which lies on the
+outside of the negative block, must also meet an orange tentacle,
+Lemma \ref{lemma:head-locator} (Head Locator) implies the only
+possibility is that the other vertex meets the same orange tentacle,
+and $\bdy E$ runs through this orange tentacle connecting the
+vertices.  In this case, $\bdy E$ bounds only bigon(s), and $E$ is
+parabolically compressible to bigons.
+
+\begin{figure}
+ \input{figures/green-monte-1and2.pstex_t}
+ \caption{Combining vertices of type \eqref{green-monte:case1} and
+   \eqref{green-monte:case2}. Left: type \eqref{green-monte:case1}
+   north and \eqref{green-monte:case2} south; right: type
+   \eqref{green-monte:case1} south and \eqref{green-monte:case2}
+   north.}
+ \label{fig:case1-2}
+\end{figure}
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case1}) and type
+    (\ref{green-monte:case3})}:} This case cannot occur by the Head
+Locator Lemma \ref{lemma:head-locator}; for, the head of the orange in
+type (\ref{green-monte:case1}) would lie in the positive tangle or
+negative block adjacent to one side, and the head of the orange in
+type (\ref{green-monte:case3}) would lie in the negative block to the
+opposite side.
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case2}) and type
+    (\ref{green-monte:case2})}:} In this case, tentacles from the
+north and south of the negative tangle run along the sides of the
+positive tangles to the east and west of the negative block.  Lemma
+\ref{lemma:head-locator} (Head Locator) puts serious restrictions on
+the diagram from here. (See Figure \ref{fig:case2-2}.)  In particular,
+by Lemma \ref{lemma:head-locator}, any head(s) of the orange face must
+lie in the same positive tangle, or in the same negative block.  Note
+that when the vertex on the west of the negative block is of this
+type, then the orange tentacle it meets must either
+
+\begin{enumerate}[(a)]
+\item run across the south of the given negative block, if the vertex
+  is at the very south-east of the positive tangle, and have its head
+  in the positive tangle or negative block to the east, or
+\item come from an innermost disk in that positive tangle to the west
+  of our negative block, or
+\item come from an innermost disk inside the negative block to the
+  west of our original negative block.
+\end{enumerate}
+
+Three similar options hold for the east.  Lemma
+\ref{lemma:head-locator} (Head locator) implies that only one of two
+possibilities may occur: on the west, the vertex lies at the
+south--east tip of the positive tangle, and the orange head(s) are in
+the positive tangle or negative block to the east, or on the east the
+vertex lies at the north--west tip of the positive tangle, and all
+orange head(s) are in the positive tangle or negative block to the
+west.  We argue that $E$ parabolically compresses to bigons.  Both
+cases are similar; we go through the case that the head of the orange
+lies to the east (Figure \ref{fig:case2-2}, left).
+
+First, note that since each innermost disk of a positive tangle has a
+distinct color, the two segments attached to orange tentacles that
+meet vertices of $\bdy E$ must have a head in the same orange
+innermost disk in the positive tangle.  Thus the segment at the
+south--west of the positive tangle to the east, which must have orange
+on one side, must be attached to the same state circles as the segment
+near the vertex on the east of the negative block.  Then these
+segments are twist--equivalent, hence bound a chain of bigons Hence,
+$\bdy E$ must run from the vertex on the west of the negative block,
+through the tentacle across the south, up the segment at the
+south--west of the positive tangle to the east, then encircle bigons,
+and connect to the vertex on the east of the negative block.  The
+diagram must be as shown in Figure \ref{fig:case2-2}, and the EPD is
+parabolically compressible to bigons.
+
+\begin{figure}
+ \input{figures/green-monte-2and2.pstex_t}
+ \caption{Possibilities for type \eqref{green-monte:case2} and
+   \eqref{green-monte:case2}.}
+ \label{fig:case2-2}
+\end{figure}
+
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case2}) and type
+    (\ref{green-monte:case3})}:} The appearance of a type
+(\ref{green-monte:case3}) vertex forces the head(s) of the orange
+shaded face to lie in the negative block adjacent to one side, which,
+just as above in the case (\ref{green-monte:case2}) and
+(\ref{green-monte:case2}), puts restrictions on the portion of the
+diagram with the vertex of type (\ref{green-monte:case2}).  The
+argument is similar if the orange innermost lies to the east or to the
+west.  For ease of explanation, we go through the case that the orange
+lies to the east.  The result is illustrated in Figure
+\ref{fig:case2-3}.
+
+\begin{figure}
+\begin{center}
+\input{figures/green-monte-2and3.pstex_t}\\
+\vskip 0.1in
+\input{figures/green-monte-2and3long.pstex_t}
+\end{center}
+\caption{Possibilities for types \eqref{green-monte:case2} north and
+ \eqref{green-monte:case3} south.  Note there are similar
+ possibilities for \eqref{green-monte:case2} south and
+ \eqref{green-monte:case3} north.}
+\label{fig:case2-3}
+\end{figure}
+
+
+In particular, in this case the orange tentacle of vertex
+(\ref{green-monte:case2}) must run across the south of the outside of
+the negative block, and across a segment spanning the next (eastward)
+positive tangle from east to west.  Further, there must be an orange
+tentacle just inside the adjacent negative block to the east, adjacent
+to this positive tangle.  This tentacle comes from an innermost disk
+$J$ in the first negative tangle in this negative block.  The other
+vertex, of type (\ref{green-monte:case3}) meets a tail of another
+orange tentacle inside this negative block, at the top. Thus, the
+innermost disk at the head of this other tentacle either agrees with
+$J$, or is connected to $J$ by a sequence of non-prime switches.  If
+$J$ is the head of both tentacles, then they must bound bigons between
+them, and $E$ parabolically compresses to bigons, as in Figure
+\ref{fig:case2-3}.  If $J$ is not the head of both tentacles, then
+there is a sequence of 2--edge loops of the type shown in Figure
+\ref{fig:green-enumerate5}, this time with an orange innermost disk,
+and $E$ running across each loop in a string separated by non-prime
+arcs.  Again this bounds bigons, and parabolically compresses to
+bigons.
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case3}) and type
+    (\ref{green-monte:case3})}:} This case cannot occur.
+%	For, the
+%	vertex of type (\ref{green-monte:case3}) meets an orange tentacle with
+%	its head inside the negative block immediately adjacent to one side or
+%	the other, depending on whether the boundary of the EPD runs from the
+%	given green innermost disk toward the north or south of the negative
+%	tangle when running toward the vertex.  
+Two vertices of this type would require orange heads in both negative
+blocks to the east and west of the given negative block, contradicting
+Lemma \ref{lemma:head-locator} (Head locator).
+
+\medskip
+
+Next, consider vertices of type (\ref{green-monte:case4}): the vertex
+lies on an innermost disk in the adjacent negative tangle.  Again we
+analyze the possible locations for orange heads from the other vertex,
+using Lemma \ref{lemma:head-locator} (Head Locator).
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case1}) and type
+    (\ref{green-monte:case4})}:} In this case, an orange tentacle
+meeting a vertex of type (\ref{green-monte:case1}) must run over the
+outside of the negative block, so Lemmas \ref{lemma:mont-topandbottom}
+and \ref{lemma:mont-outsidenegative} imply that the innermost disk in
+the adjacent negative tangle must meet an orange tentacle connected to
+the same side of the outside of the given negative block.  This
+implies $\bdy E$ will bound a sequence of bigons, and hence $E$
+parabolically compresses to bigons.  See Figure
+\ref{fig:case4-innermostv}, left.
+
+\begin{figure}
+% \input{figures/green-monte-4and1.pstex_t}
+ \begin{center}
+   \begin{tabular}{ccc}
+     \input{figures/green-monte-4and2a.pstex_t} & \hspace{.3in} &
+     \input{figures/green-monte-4and2b.pstex_t} \\
+   \end{tabular}
+ \end{center}
+ \input{figures/green-monte-4and3.pstex_t} \\
+ \vskip 0.15in
+ \input{figures/green-monte-4and4.pstex_t}
+ \caption{All possibilities for type (\ref{green-monte:case4}) north.}
+ \label{fig:case4-innermostv}
+\end{figure}
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case2}) and type
+    (\ref{green-monte:case4})}:} Here, the vertex of type
+(\ref{green-monte:case2}) meets an orange tentacle on the outside of
+the negative block. Thus Lemmas \ref{lemma:mont-topandbottom} and
+\ref{lemma:mont-outsidenegative} imply that the orange tentacle
+meeting the vertex of type (\ref{green-monte:case4}) must have its
+head attached to the outside of the negative block.  Then, $\bdy E$
+must run through this outside tentacle toward the vertex of type
+(\ref{green-monte:case2}).  If the tentacle terminates at the vertex
+of type (\ref{green-monte:case2}), then $\bdy E$ encloses only
+bigons. Otherwise, the tentacle has its head attached to another state
+circle.  In this case, the argument is the same as the one in case
+(\ref{green-monte:case2}) and (\ref{green-monte:case2}) above.  The
+orange tentacle meeting the other vertex is also attached to this
+state circle, and we have a parabolic compression to bigons.
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case3}) and type
+    (\ref{green-monte:case4})}:} In this case, the head of an orange
+tentacle meeting the vertex of type (\ref{green-monte:case3}) must be
+in the next adjacent negative block. Thus, by the Head Locator Lemma
+\ref{lemma:head-locator}, the orange tentacle meeting the vertex of
+type (\ref{green-monte:case4}) must have its head inside the same
+adjacent negative block.  Then, an argument similar to that in case
+(\ref{green-monte:case2}) and (\ref{green-monte:case3}) implies that
+$\bdy E$ encircles only bigons. Compare Figure \ref{fig:case2-3} to
+Figure \ref{fig:case4-innermostv}.
+
+\smallskip
+
+{\underline{ Type (\ref{green-monte:case4}) and type
+    (\ref{green-monte:case4})}:} Here, Lemmas
+\ref{lemma:mont-topandbottom}, and \ref{lemma:mont-outsidenegative}
+imply that the orange tentacles meeting the two vertices cannot come
+from the north on one side and the south on the other, or the north or
+south on one side and an innermost disk on the other.  Neither can
+both orange tentacles come from innermost disks in distinct negative
+tangles, for those tangles will be separated by green non-prime
+switches, not orange connecting switches.  The only remaining
+possibility is that the orange tentacles come from outside the
+negative block on the same side.  In this case, $\bdy E$ bounds
+bigons, as desired.  See Figure \ref{fig:case4-innermostv}.
+
+\medskip
+
+{\underline{ Type (\ref{green-monte:case5}) cases:}} Recall that in
+type (\ref{green-monte:case5}), an arc of $\bdy E$ runs over a
+non-prime arc and upstream, but the next vertex does not lie on an
+innermost disk in this negative tangle.  Then $\bdy E$ must continue
+downstream out of this innermost disk. Thus we have another 2--edge
+loop as in Figure \ref{fig:neg-tangle}, and the options from Lemma
+\ref{lemma:monte-stair-length} imply that from here, $\bdy E$ cannot
+meet a vertex immediately, so its path toward a vertex is one of type
+(\ref{green-monte:case2}), (\ref{green-monte:case3}),
+(\ref{green-monte:case4}), or (\ref{green-monte:case5}).  By induction
+on the number of negative tangles in a negative block, there will be
+some finite number of consecutive 2--edge loops corresponding to
+instances of case (\ref{green-monte:case5}), but eventually $\bdy E$
+will run to a vertex of types (\ref{green-monte:case2}),
+(\ref{green-monte:case3}), or (\ref{green-monte:case4}).  Note that
+between these 2--edge loops from type (\ref{green-monte:case5}), we
+have only bigon faces.  Combining the above arguments with these
+additional bigon faces, we find that in all cases $\bdy E$ encloses
+only bigons.
+
+This phenomenon is illustrated in the bottom panel in Figure
+\ref{fig:case4-innermostv}.  Thinking of the middle green innermost
+disk $I$ as the innermost disk of the representative 2--edge loop, we
+argued that this figure arose by combining vertices of type
+(\ref{green-monte:case4}) and (\ref{green-monte:case4}).  However, if
+we think of the right--most innermost green disk as the innermost disk
+of our representative 2--edge loop, then this figure illustrates a
+vertex of type (\ref{green-monte:case1}) (bottom right), from which
+$\bdy E$ runs over a second 2--edge loop to the west, which is type
+(\ref{green-monte:case5}), followed by a vertex of type
+(\ref{green-monte:case4}).  More generally, we could have $n$ negative
+tangles as in the middle of the bottom panel of Figure
+\ref{fig:case4-innermostv}, strung end to end.  Between such tangles,
+$\bdy E$ bounds only bigons.
+
+\smallskip
+
+This completes the enumeration of cases. For every combination of
+ideal vertices, $E$ parabolically compresses to bigons. Thus there are
+no complex EPDs in the upper polyhedron. This completes the proof of
+Proposition \ref{prop:monte-main}, hence also the proof of Theorem
+\ref{thm:monteguts}.
+\end{proof}
+
+%	\vskip 0.07in
+
+%	\underline{Case 2}.  Suppose the innermost disk is orange.  Since
+%	vertices appear only at the tail of orange tentacles, and since the
+%	boundary of the EPD must run through this innermost disk, we know that
+%	top and bottom, the boundary of the EPD runs through orange
+%	tentacles.  We determine all possibilities where the boundary of the
+%	EPD meets a vertex by following orange tentacles downstream.
+%	
+%	\begin{figure}
+%	  \input{figures/neg-tangle-orange.pstex_t}
+%	  \caption{Cases for orange innermost disk.}
+%	  \label{fig:orange-monte-cases}
+%	\end{figure}
+%	
+%	
+%	Again Lemma \ref{lemma:monte-stair-length} implies that the
+%	possibilities are as follows.  These are illustrated in Figure
+%	\ref{fig:orange-monte-cases}.  
+%	\begin{enumerate}
+%	\item\label{orange-monte:case1} Orange tentacle terminates immediately
+%	  at a next segment, and vertex lies on the outside state circle of
+%	  the negative tangle.  Note in this case the tentacle on the outside
+%	  of the negative block on this side must be green.
+%	\item\label{orange-monte:case2} Tentacle runs around the end of the
+%	  negative block, or over a non-prime switch without intersecting the
+%	  corresponding non-prime arc, to terminate at the opposite side of
+%	  the given negative tangle.  Again a tentacle on the outside of the
+%	  negative block is green.
+%	\item\label{orange-monte:case3} Boundary of EPD runs downstream into
+%	  an adjacent positive tangle, then terminates in a vertex in that
+%	  positive tangle.
+%	\item\label{orange-monte:case4} Boundary of EPD runs downstream into
+%	  an adjacent positive tangle, then through that positive tangle, to
+%	  terminate in a vertex either on the outside of the adjacent negative
+%	  block, or inside the adjacent negative block.
+%	\item\label{orange-monte:case5} The boundary of the EPD runs across a
+%	  nonprime switch and then upstream, then immediately downstream to
+%	  terminate in the adjacent negative tangle.  Note the green tentacle
+%	  meeting the vertex might come from an innermost disk in the adjacent
+%	  negative tangle, from the top on the outside (in which case there is
+%	  another 2--edge loop of the form of Figure \ref{fig:neg-tangle}), or
+%	  from the bottom on the outside.  Only the first of these
+%	  possibilities is illustrated in Figure
+%	  \ref{fig:orange-monte-cases}.  
+%	\item\label{orange-monte:case6} The boundary of the EPD runs across a
+%	  nonprime switch and then upstream, then downstream again, but does
+%	  not immediately terminate in this negative tangle.  In this case,
+%	  the boundary of the EPD runs over a second 2--edge loop of the form
+%	  of Figure \ref{fig:neg-tangle}.
+%	\end{enumerate}
+%	
+%	As above, the boundary of the EPD runs over two segments coming out of
+%	the innermost disk, and in each direction one of the above
+%	possibilities must occur.  We analyze pairs of possibilities,
+%	enumerating those that give rise to bigons and those that cannot
+%	occur.  Because the argument is very similar to the argument above, we
+%	omit details and only record the results.
+%	
+%	\underline{ Type (\ref{orange-monte:case1}) and type (\ref{orange-monte:case1}): } In
+%	this case, the green shaded face must have a tentacle running across
+%	the top and bottom of the outside, which is impossible by Lemma
+%	\ref{lemma:mont-topandbottom}.
+%	
+%	\underline{Type (\ref{orange-monte:case1}) and type
+%	(\ref{orange-monte:case2}):} The EPD parabolically compresses to
+%	bigons.  See Figure \ref{fig:orange-monte-combos}.
+%	
+%	\begin{figure}
+%	\begin{center}
+%	\input{figures/orange-monte-1and2.pstex_t} \hspace{.4in}
+%	\input{figures/orange-monte-2and3.pstex_t}
+%	\end{center}
+%	  \caption{Left: Type (\ref{orange-monte:case1}) and
+%	    (\ref{orange-monte:case2}); right: type (\ref{orange-monte:case2}) and
+%	    (\ref{orange-monte:case3})}
+%	\label{fig:orange-monte-combos}
+%	\end{figure}
+%	
+%	\underline{Type (\ref{orange-monte:case2}) and type (\ref{orange-monte:case2}):}
+%	This case is  impossible by Lemma \ref{lemma:mont-topandbottom}.
+%	
+%	\underline{Type (\ref{orange-monte:case1}) and type (\ref{orange-monte:case3}):}
+%	This case is impossible. For, green heads will come from different positive tangles or
+%	negative blocks, contradicting Lemma \ref{lemma:head-locator}.
+%	
+%	\underline{Type (\ref{orange-monte:case2}) and type  (\ref{orange-monte:case3}):}
+%	The EPD parabolically compress to bigons in positive tangle, plus one in
+%	negative block.  See Figure \ref{fig:orange-monte-combos}.
+%	
+%	\underline{ Type (\ref{orange-monte:case3}) and type (\ref{orange-monte:case3}):}
+%	This case is impossible by Lemma \ref{lemma:head-locator}.
+%	
+%	\underline{Type (\ref{orange-monte:case1}) and type (\ref{orange-monte:case4}):}
+%	Impossible, by same reasoning as (\ref{orange-monte:case1}) and
+%	(\ref{orange-monte:case3}).
+%	
+%	\underline{Type (\ref{orange-monte:case2}) and type
+%	(\ref{orange-monte:case4}):} In case the boundary of the EPD enters
+%	the adjacent negative block and terminates on an innermost disk in a
+%	negative tangle, the result must parabolically compress to bigons.  If
+%	it does not enter the negative block, but terminates on the outside,
+%	then there must be green tentacles on either side of that negative
+%	block.  Thus the adjacent negative block is either a solid green
+%	innermost disk itself (in the case that there are two positive tangles
+%	in a row and no negative tangles), or a string of one or more 2--edge
+%	loops in a row, separated by non-prime switches.  In any case, the
+%	result parabolically compresses to bigons.  See Figure
+%	\ref{fig:orange-monte-combos24}.
+%	
+%	\begin{figure}
+%	 \includegraphics{figures/orange-monte-2and4.eps}
+%	\caption{Type (\ref{orange-monte:case2}) and
+%	(\ref{orange-monte:case4}).  Left:  case that the vertex is inside the
+%	adjacent negative block.  Right:  case that the vertex is outside the
+%	adjacent negative block.  In this case, there may be zero or more
+%	green 2--edge loops of the form shown in the adjacent negative block.}
+%	\label{fig:orange-monte-combos24}
+%	\end{figure}
+%	
+%	\underline{Type (\ref{orange-monte:case3}) and type  (\ref{orange-monte:case4}):} This case  is impossible
+%	by Lemma \ref{lemma:head-locator}.
+%	
+%	
+%	\underline{ Type (\ref{orange-monte:case4}) and type (\ref{orange-monte:case4}): } This case  is impossible
+%	by Lemma \ref{lemma:head-locator}.
+%	
+%	
+%	\underline{Type (\ref{orange-monte:case1}) and type (\ref{orange-monte:case5}):}  This case is impossible by Lemma \ref{lemma:mont-outsidenegative}.
+%	
+%	
+%	\underline{Type (\ref{orange-monte:case2}) and type  (\ref{orange-monte:case5}):} This case is impossible by Lemma \ref{lemma:mont-outsidenegative}.
+%	
+%	
+%	\underline{Type (\ref{orange-monte:case3}) and type (\ref{orange-monte:case5}):} This case is impossible by Lemma \ref{lemma:head-locator}.
+%	
+%	\underline{Type (\ref{orange-monte:case4}) and type  (\ref{orange-monte:case5})}:This case is impossible by Lemma \ref{lemma:head-locator}.
+%	
+%	
+%	\underline{Type (\ref{orange-monte:case5}) and (\ref{orange-monte:case5})}:
+%	This case is impossible, because green heads in negative tangles are separated by
+%	orange non-prime switches.
+%	
+%	\underline{Type (\ref{orange-monte:case6}) cases:} These may occur, but an induction argument similar to this used in Case 1 (\ref{green-monte:case5})
+%	will show that the EPDs in question will parabolically compress to a string of bigons.
+%	
+%	This concludes the proof of Case 2 and that of the theorem.
+
+

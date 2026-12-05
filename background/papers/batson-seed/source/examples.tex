@@ -1,0 +1,114 @@
+The combinatorial definition of the spectral sequence makes it amenable to computer calculation. We use {\tt knotkit}, a C++ software package for knot
+homology computations written by the second author, to compute the spectral sequence for thousands of links \cite{knotkit}.
+
+These computations show that the spectral sequence is not determined by the Khovanov homology of the links involved. The links ${}^2n^{12}_{1705}$ and ${}^2n^{14}_{65798}$ have the same Khovanov homology, and each as two unknot components (see Figure~\ref{strongerex2fig}).  Yet the spectral sequences collapse on different pages ($E_2$ vs $E_3$).
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[scale=0.3]{L12n1705.png}
+    \includegraphics[scale=0.3]{L14n65798.png}
+  \end{center}
+  \caption{Links ${}^2n^{12}_{1705}$ (left) and ${}^2n^{14}_{65798}$
+    (right). \label{strongerex2fig}}
+\end{figure}
+
+\footnotesize % \tiny \scriptsize \footnotesize \small
+\begin{center}
+\begin{longtable}{p{0.15\textwidth}@{}p{0.03\textwidth}p{0.07\textwidth}p{0.75\textwidth}}
+\caption{The link splitting spectral sequence $E_k(L)$ over $R =
+  \Z_2(x_1, \dotsc, x_m)$ with weight function $w_c = x_c$ for
+  examples in this section.  $E_1(L) = Kh(L)$
+  omitted.}\label{strongerexsstab}\\*
+\toprule
+Link $L$ & $E_k$ & $\rank E_k$ & $P_k(q, t) = \sum_{i,j} (\rank E_k^{ij})t^iq^j$ \\
+\midrule
+${}^2n^{12}_{1705}$ & $E_2$ & 4 & $q^{-2} + 2 + q^{2}$ \\
+${}^2n^{14}_{65798}$ & $E_2$ & 68 & $t^{-5}q^{-10} + t^{-5}q^{-8} + 2t^{-4}q^{-8} + 2t^{-4}q^{-6} + 2t^{-3}q^{-6} + 2t^{-3}q^{-4} + t^{-2}q^{-6} + 4t^{-2}q^{-4} + 3t^{-2}q^{-2} + 2t^{-1}q^{-4} + 5t^{-1}q^{-2} + 3t^{-1} + 3q^{-2} + 6 + 3q^{2} + 3t^{1} + 5t^{1}q^{2} + 2t^{1}q^{4} + 3t^{2}q^{2} + 4t^{2}q^{4} + t^{2}q^{6} + 2t^{3}q^{4} + 2t^{3}q^{6} + 2t^{4}q^{6} + 2t^{4}q^{8} + t^{5}q^{8} + t^{5}q^{10}$ \\
+ & $E_3$ & 4 & $q^{-2} + 2 + q^{2}$ \\
+\bottomrule
+\end{longtable}
+\end{center}
+\normalsize
+
+We have computed splitting number bounds for all links with 12 or fewer
+crossings in the Morwen hyperbolic link tables from
+SnapPy \cite{snappy}. Some choices and approximations must be made, which we 
+describe before giving the results.
+
+We use two coefficient rings, $\PP = \Z/2(x)$ and $\Q$. For the former, we weight
+component $c$ by $w_c = x^c$, and for the latter, we weight component $c$ by the
+integer $c$ itself.
+
+Since {\tt knotkit} is not currently able to detect split links, we need
+an approximation to the bound coming from the linking number, $b_\text{lk}$.
+The link table contains only non-split links, there is no problem for
+two-component links. But non-split links with more than two components, such
+as the Borromean rings, may have split sublinks. We define $b'_{lk}$ as follows:  If $L$ has two components and is known to
+be non-split, we set $b'_{lk}(L) = b_\text{lk}(L)$.  If $L
+= K_1\cup K_2$ may be split, then we define
+\[ b'_{lk}(L) = \begin{cases}
+   |lk(K_1, K_2)| & lk(K_1, K_2)\neq 0 \\
+   2 & Kh(L; \Z/2) \not\cong Kh(K_1\amalg K_2; \Z/2) \\
+   0 & \text{otherwise} \\
+ \end{cases}.
+\]
+If $L$ has more than two components and is non-split, we define
+\[ b'_{lk}(L) = \max\Bigl(\sum_{i < j} b'_{lk}(L_{ij}), 2\Bigr), \]
+where $L_{ij}$ is the sublink of $L$ consisting of the $i^\text{th}$
+and $j^\text{th}$ components.
+
+Any diagram $D$ for a link $L$ gives an upper bound on the splitting number. 
+Number the components of $L$ from $1$ to $m$.
+Let $\sigma\in S_m$ be a permutation of the components.  We can
+produce a diagram $D'$ for a split link by swapping the
+$u(D, \sigma)$ crossings of $D$ where $\sigma(c_\text{upper})
+< \sigma(c_\text{lower})$.  Let $u(D)$ be the minimum of
+$u(D, \sigma)$ over all $\sigma$, so  $u(D)$ is a upper bound for
+$\Sp(L)$.
+
+We computed
+\[ b'_{lk}(L), b^\Q(L, w^\Q), b^\PP(L, w^\PP), u(D), \]
+for all 5698 links in the Morwen link table with 12 or fewer crossings, where $D$ is the tabulated minimal diagram.  Of those
+links, 4770 (83.7\%) have non-trivial lower bounds for $\Sp(L)$ and the lower bound
+is known to be tight for 3587 (63\%) links.  Our upper bound is very rough, so the
+lower bound is likely to be tight in many more cases.  The bound coming
+from the spectral sequence is stronger than the linking number bound for 17 of those
+links and equal to it for 2421.  The examples with $b >
+b'_{lk}$ are shown Table~\ref{bstrongerextab}.  For those 17 examples,
+we verified by hand that $b'_{lk} = b_{lk}$.
+
+We have also tabulated in Table~\ref{spboundcomptab} in the appendix
+all links with 10 or fewer crossings for which any of $b'_{lk}, b^\Q$
+or $b^\PP$ give a nontrivial lower bound on $\Sp(L)$, .
+
+\footnotesize % \tiny \scriptsize \footnotesize \small
+\begin{center}
+\begin{longtable}{p{0.15\textwidth}p{0.10\textwidth}p{0.10\textwidth}p{0.10\textwidth}}
+\caption{Knots with 12 of fewer crossings for which $b'_{lk}(L) < b(L)$.  $u(D)$ gives the upper bound on $\Sp(L)$.}
+\label{bstrongerextab}\\*
+\toprule
+Link $L$ & $b_\text{lk}(L)$ & $b(L)$ & $\Sp(L)$ \\
+\midrule
+ ${}^{2}n^{12}_{5538}$  & 1 & 3 & 3 \\
+ ${}^{2}n^{12}_{5546}$  & 1 & 3 & 3 \\
+ ${}^{2}n^{12}_{5553}$  & 1 & 3 & 3 \\
+ ${}^{2}n^{12}_{5559}$  & 1 & 3 & 3 \\
+ ${}^{2}n^{12}_{5563}$  & 1 & 3 & 3 \\
+ ${}^{2}n^{12}_{5570}$  & 1 & 3 & 3 \\
+ ${}^{2}n^{12}_{5600}$  & 1 & 3 & 3 \\
+ ${}^{2}a^{11}_{739}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}a^{12}_{2521}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}a^{12}_{2552}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}a^{12}_{2672}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}n^{12}_{5515}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}n^{12}_{5516}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}n^{12}_{5517}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}n^{12}_{5519}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{2}n^{12}_{5522}$  & 1 & 3 & $3$--$5$ \\
+ ${}^{3}a^{12}_{2910}$  & 1 & 3 & $3$--$5$ \\
+\bottomrule
+\end{longtable}
+\end{center}
+\normalsize
+
+

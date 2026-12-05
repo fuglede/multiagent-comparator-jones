@@ -1,0 +1,1180 @@
+                                                                Communications in
+Commun. Math. Phys. 127, 1-26 (1990)                            Mathematical
+                                                                    Physics
+                                                                9 Springer-Verlag 1990
+
+
+
+
+Ribbon Graphs and Their Invariants Derived
+from Quantum Groups
+N. Yu. Reshetikhin and V. G. Turaev
+L.O.M.I., Fontanka 27, SU-191011 Leningrad, USSR
+
+
+
+   Abstract. The generalization of Jones polynomial of links to the case of graphs
+   in R 3 is presented. It is constructed as the functor from the category of graphs to
+   the category of representations of the quantum group.
+
+1. Introduction
+The present paper is intended to generalize the Jones polynomial of links and the
+related Jones-Conway and Kauffman polynomials to the case of graphs in R 3.
+     Originally the Jones polynomial was defined for links of circles in R 3 via an
+astonishing use of yon Neumann algebras (see [Jo]). Later on it was understood
+that this and related polynomials may be constructed using the quantum
+R-matrices (see, for instance, [Tul]). This approach enables one to construct
+similar invariants for coloured links, i.e. links each of whose components is
+provided with a module over a fixed algebra (see IRes], where the role of the
+algebra is played by the quantized universal enveloping algebra Uq(G) of a
+semisimple Lie algebra G).
+    The Jones polynomial has been also generalized in another direction: in
+generalization of links of circles one considers the so-called tangles which are links
+of circles and segments in the 3-ball, where it is assumed that ends of segments lie
+on the boundary of the ball. Technically it is convenient to replace the ball by the
+strip R 2 x [0, 1], which enables one to distinguish the top and bottom endpoints of
+the tangle. The corresponding "Jones polynomial" of a coloured tanlge is a linear
+operator VI|174174174                  e where V1,...,Vk (respectively VIQ...| ~)
+are the modules associated with the segments incident to bottom (respectively top)
+endpoints of the tangle. Here the language of categories turns out to be very
+fruitful. The tangles considered up to isotopy are treated as morphisms of the
+"category of tangles." The generalized Jones polynomial is a covariant functor
+from this category to the category of modules (see [Tuz, Re2] ).
+    Definitions of Jones-type polynomials for embedded graphs in R 3 have been
+given by several authors [KV, Ye] but the subject still remains open. It was clear
+from the very beginning that the graph should be provided with thickening, i.e.
+2                                                     N. Yu. Reshetikhin and V. G. Turaev
+
+with a surface containing the graph and contracting to it (cf. Sect. 4). Another
+related problem is what should be understood by colours of the vertices.
+    The theory of the Jones-type polynomials has proved to be closely related to
+the conformal field theories [KT, Wi]. In this connection one should mention
+Witten's paper [Wi], where it is shown that the Jones polynomial and its
+generalizations are related to the topological Chern-Simons action.
+    In the present paper we introduce the so-called coloured ribbon graphs in
+R 2 x [0, 1] and define for them Jones-type isotopy invariants. Ribboness means
+that the role of vertices of graphs is played by small plane squares with two
+distinguished opposite bases, the role of edges is played by thin strips (or bands)
+whose short bases are glued either to distinguished bases of the squares or to
+8(R 2 x [0, 1])=R 2 x {0, 1}.
+    Our approach to colouring is based on the Drinfel'd notion of a quasitrian-
+gular Hopf algebra (see [Dr, RS, R%]). For each quasitriangular Hopf algebra A
+we define A-coloured (ribbon) graphs. The colour of an edge is an A-module. The
+colour of a vertex is an A-linear homomorphism intertwining the modules which
+correspond to edges incident to this vertex. The category of an A-coloured ribbon
+graph happens to be a compact braided strict monoidal category in the sense of
+[JS].
+    If A satisfies a minor additional condition, then we construct a canonical
+covariant functor from the category of A-coloured ribbon graphs into the category
+of A-modules. In the case A = Uq(sl2) this functor generalizes the Jones polynomial
+of links.
+    We would like to emphasize that coloured ribbon graphs are not merely
+topological objects but rather mixed objects of topology and representation
+theory. For some algebras a purely combinatorial description of A-modules and
+A-homomorphisms is available (via Young tableaux, Young diagrams, etc.). Note
+also that for 3-valent graphs the colours of vertices are nothing else but the
+Clebsch-Gordan projectors and their linear combinations (cf. Sect. 7.2).
+Plan of the Paper. In Sect. 2 we recall the notion of a braided monoidal category
+and related notions. In Sect. 3 we discuss quasitriangular and ribbon Hopf
+algebras. In Sect. 4 we introduce A-coloured ribbon graphs. In Sect. 5 we state and
+prove our main theorem on the functor from the category of graphs in the category
+of modules. In Sect. 6 we collect some applications and variations of the theorem.
+Section 7 is concerned with examples and further comments on the theorem.
+
+
+2. Compact Braided Categories
+2.1. Monoidal Categories (see [Ma, JS]). A monoidal category C = (C o, |
+                                                               I, a, r, •)
+consists of a category Co, a covariant functor (the tensor product)
+| : C o x Co-~C o, an object I of Co, and natural isomorphisms
+
+                       a   =   avvw : (U | V) | W--* U |174   W),
+                       r=rv: V|                 E=dv:I|
+Ribbon Graphs Derivedfrom Their Invariants                                                                 3
+             t~
+(where U, V, W are arbitrary objects of Co) so that the following two diagrams
+commute:
+                            )/(u|174174
+                  ((U| V)| W ) |                                 U|174174                            (2.1.1)
+                                                                      J,|
+                        (u|174174                   ~ >u | 1 7 4 1 7 4
+
+                                 (U|          V         > U@(I| V)
+                                         ~| ~'-~.       ///~ |                                       (2.1.2)
+                                                 U|
+    The diagram (2.1.1) is called the pentagon for associativity and the diagram
+(2.1.2) is called the triangle for identities. C is called strift if each avvw, rv, Yv is an
+identity morphism in C.
+    A braiding for C consists of a natural family of isomorphisms
+                                     c=Cvv: U | 1 7 4
+in C such that the following two diagrams commute:
+                                 u|174              ~ , (v|174
+                                 /
+                       (u| v)| w                                 v|174            u),                (2.1.3)
+
+                             (v|174                 ~    v|174
+
+                             (u|174                 ~ , w|174
+                             o- j                                        ,
+                       U Q ( V | w)                              (w| u)| v.                          (2.1.4)
+                            1|       a                           /|
+                                 u|174             a-, ( U | 1 7 4
+
+As noted in [JS] (2.1.4) amounts to (2.1.3) with Cvv replaced by Cvv1. A monoidal
+category together with a braiding is called a braided monoidal category. Below (in
+Sects. 3 and 4) we give two fundamental examples of braided categories; for further
+examples see [JS].
+    We call a monoidal category C compact if for all objects V there exists an object
+V* and arrows ev: V| V * ~ I , nv:I---,V*| V such that the following composites
+are identity morphisms:
+       V ~-', V@I ~+'+ V | 1 7 4                  - ~-'
+                                                    - +(V|174                ~|    I|       + , V,
+  V* ------,I|
+      ~-~      V*-'|       (V*QV)|                 a , V*|                              V*@l--~      V*.
+Remark that we do not require V**= V.
+4                                                         N. Yu. Reshetikhin and V. G. Turaev
+
+2.2. Functors of Monoidal Categories. Let C, C' be two compact braided strict
+monoidal categories. Recall that a covariant functor F: C ~ C' associates with each
+object (respectively morphism) X of C an object (respectively morphism) F(X) of C'
+so that F(idx)=idv(x) for any X ~ Ob(C) and F ( f o g)=F(f)o F(g) for any two
+morphisms g: U--* V, f : V ~ W of C. We say that F preserves the tensor product if
+F(Ic)=Ic. and for any two objects (respectively morphisms X, Y of C F(X| Y)
+=F(X)|           We say that F preserves braiding if F(cvv)= cF(v)r(v) for any two
+objects U, V of C. We say that F commutes with the compact structures if one can
+associate with each object V of C an isomorphism Vv : (F(V))*---,F(V*) so that F(nv)
+= (Vv|         o nF(V) and ev(v) = f(ev) o (idv(v) | Vv).
+2.3. Strict Extension of Monoidal Categories. Each monoidal category C is
+equivalent to a strict monoidal category C[] (cf. [Ma]). The objects of C[] are finite
+sequences V1..... Vk (including the empty sequence 0) of objects of C. The
+morphisms from (V1, ..., Vk) into (W1, ..., W~) are just C-morphisms
+
+          (...(vl | v~.)|    | v~_j)| v~-,.(...(wl | w2)|             | w,_ 1)| w,.
+
+(Here if k = 0 then V1|      | Vk= I). The tensor product in C[] is defined for objects
+by the rule
+                  (171, ..., V~)|     ..., W~) = (V~ ..... V~, W , . . . , ~ )
+
+ and for morphisms by the evident application of the tensor product in C. It is easy
+ to check that C D is a strict monoidal category with I G --0.
+      There are two natural covariant functors relating C and C[]: the inclusion
+i : C ~ C D and the projection p : C D ~ C . The inclusion i sends Ve Ob(C) into the
+  1-term sequence V and sends f : V ~ W into the same morphism f considered in the
+ category C D. The projection p transforms each object (Vt ..... Vk) of CD into
+ (...(V1 | V2)|     | Vk- 1)| Vk and transforms each morphism of C [] in its obvious
+ counterpart in C. Clearly, p o i = ido Both i and p are equivalences of categories.
+ (Recall that a covariant functor G: C ~ C ' is called an equivalence of categories C,
+  C' if for any objects V, W of C, G maps Morf(V, W) bijectively onto Mor f(G(V),
+  G(W)) and each object of C' is isomorphic to G(V) for someV~ Ob(C).
+      Speaking non-formally one may say that C 9 has the same morphisms as C but
+ more objects: each decomposition V = (...(V1 | V2)|         | Vk- 1)| Vk of V ~ Ob(C)
+ gives rise to an object (V1, ..., Vk) of Cry-
+      It is not difficult to show that each braiding in C (respectively a compact
+  structure in C) extends naturally to a braiding (respectively a compact structure) in
+  C[]. In particular, (V, ..., Vk)*= (Vk*, ..., 1/1").
+
+
+3. Quasitriangular and Ribbon Hopf Algebras
+3.1. Quasitriangular HopfAlgebras (see [Dr]). Let A be a Hopf algebra with the
+comultiplication A, counit ~ and antipodal mapping s. Let R be an invertible
+element    of A | 1 7 4        Denote     the permutation         homomorphism
+a|174        :A | 1 7 4    by P. The pair (A, R) is called a quasitriangular Hopf
+Ribbon Graphs Derived from Their Invariants
+
+algebra if for any a ~ A,
+                                                A'(a)=RA(a)R -~ ,                                                (3.1.1)
+                                             (A |             (R) -- R 13R23,                                    (3.1.2)
+                                             (id a|           (R) = R 13R12.                                     (3.1.3)
+Here A ' = Po A, R12 ~- R@ I s A | Rls =Od@ P)(R~2), R23 =-1 |         Note that ifR
+is a (finite) sum ~ ai|  with @, fli ~ A, then R, 2 = ~ ~|174 1, R ~s = ~ ai| 1|
+                      i                                                     i                          i
+R23--- ~ 1 |174
+       i
+   The element R is called the universal R-matrix of A. This element satisfies the
+Yang-Baxter equation
+                                         R12R13R23 = R2aR13R12.                                                  (3.1.4)
+Indeed, it follows from (3.1.1) and (3.1.2) that
+
+             R,2R13R23 = Rlz(A|174                                                    = R23R13R12 .
+Let us note the following important equalities:
+
+                                        (eNid)(R)= (idN~)(R)= 1,                                                 (3.1.5)
+                                   (s |    (R) = (id | s- 1) (R) = R - l ,                                       (3.1.6)
+                                                      (s| s) (R) = R.                                            (3.1.7)
+Indeed, from the axiom of counit we have (e|                                     =id =(id|         Therefore
+           R = (e |174            (A |                    (e|174                3R23) = (e |               R,
+           R = (id|       |       (A |         (R) = (id| e |                         = (id| e) (R)" R.
+Since R is invertible, these equalities imply (3.1.5). To prove (3.1.6) note that if
+m:A|         is the algebra multiplication then the axiom of antipode states that
+
+                                m(s |         (A(a)) = m(id | s) (A(a)) = e(a) 1a                                (3.1.8)
+for any a cA. Put m12 =m|174174                                   and m23 = i d | 1 7 4                |    We have
+                          m~2((s|174                      |           ---(eNid)(R) = 1,
+               m2s((idQid |                  ~) (id@ A')(R)) = (id|              1) (id| e) (R) = 1.
+
+(Note that s-1 and s are antiautomorphism of A.) On the other hand (3.1.2, 3.1.3)
+imply that
+                              m~z((s|174               (A |       (R)) ---(s|       (R). R,                      (3.1.9)
+                      m23((id|           |           1)(id | A')(R)) ---n . (id |        ~)(R).                 (3.1.10)
+
+Clearly, (3.19), (3.1.10) imply (3.1.6). Also, (3.1.6) implies (3.1.7).
+   With each quasitriangular Hopf algebra (A, R) we associate the element u = ua
+= ~ s(fl~)ei, where as above R = ~ ei@fli. This element is invertible and satisfies the
+   i                                             i
+6                                                          N. Yu. Reshetikhin and V. G. Turaev
+
+following identities (see [Dr]):
+                            sZ(a)=uau -1         for all     a~A,                     (3.1.11)
+                                  us(u) ~ (centre of A),                              (3.1.12)
+                   A(u) = (R21Rlz)- 1(u|            (u|                -1 ,           (3.1.13)
+                                    U - i = 2 fiiS2((~i) "                            (3.1.14)
+                                             i
+
+Remark. One may more generally define topological quasitriangular Hopf
+algebras so that the comultiplication A takes values not in A |     but rather in its
+certain completion A ~ A . One also has to assume that R ~ A Q A . The properties of
+quasitriangular Hopf algebras mentioned above may be extended to the
+topological case (cf. [Dr]).
+3.2. Category RepA. With each algebra A one associates the category RepA of its
+finite dimensional linear representations. The objects of RepA are left A-modules
+finitely generated over the ground field. The morphisms of RepA are A-linear
+homomorphisms. Note that the action of A in A-module V induces an algebra
+homomorphism A--*End V, denoted by ~v.
+    Let (A, R) be a quasitriangular Hopf algebra. We shall provide RepA with a
+structure of compact braided monoidal category. The comultiplication A in A
+induces the tensor product in RepA: for objects V, W their tensor product is the
+ordinary tensor product V| W of vector spaces equipped with the (left) A-action
+by the formula Qv|       = (~v|      (A(a)) for a ~ A. The unit object I of RepA is the
+ground field equipped with the action of A by means of the counit of A. The
+homomorphisms a, r, # (see Sect. 2.1) are given respectively by the formulas
+(x|174174174            x|          j|           Thus RepA is a monoidal category.
+    It follows from (3.1.1) that for any A-modules V, W the mapping
+                    Cv, w = pV, w o (ffv|        (R): V| W ~ W| V,
+where P is the permutation homomorphism x|174             is an A-linear homo-
+morphism, i.e. a morphism of RepA. The formulas (3.1.2), (3.1.3) imply the
+commutativity of the diagrams (2.1.3), (2.1.4) so that RepA becomes a braided
+monoidal category.
+   For any A-module V we provide the dual linear space V*with the (left) action of
+A by the formula
+                          Qvv(a) = (Qv(s(a)))* E End Vv                     (3.2.1)
+for a ~ A. Denote by e v the canonical pairing (x, y)~-+y(x) : V | VV~I. Denote by nv
+the homomorphism I ~ V v |          which sends 1 into ~ei|          where {ei} is an
+                                                            i
+arbitrary basis in V and {e~} is the dual basis in Vv. It is easy to deduce from
+definitions that ev, nv are A-linear and that the conditions of the compact category
+are fulfilled.
+    Therefore, RepA is a compact braided monoidal category. Its strict extension
+(RepA)[] will be denoted by Repn(A).
+Remark. All objects of Rep A are reflexive up to a canonical isomorphism. Indeed,
+Qwv(a) = Ov(sZ(a)) = UvQv(a)Uv 1, where we have identified the vector spaces V"" and
+Ribbon Graphs Derived from Their Invariants                                                        7
+
+V and where Uv = Or(U). Therefore, the composition of the canonical identification
+V ~ V and the homomorphism x~--~Uv ~x:V--+ V is an A-isomorphism.
+3.3. Ribbon H o p f Algebras. Let (A, R) be a quasitriangular Hopf algebra with the
+comultiplication A, counit e and antipode s. Put u = UA ~ A. We call the triple (A, R,
+a central element v e A) a ribbon Hopf algebra if
+                              v 2 =- us(u),    s(v) = v,     e(v) = 1,                       (3.3.1)
+                                   A(v) = (R21R12)- 1(/)@ v),                                (3.3.2)
+where R12 = R and R21 =Perm(R). Since u is invertible, v is also invertible in A.
+    There exist quasitriangular Hopf algebras which do not contain v as above. If v
+exists it may be non-unique. To describe non-uniqueness ofv we define the abelian
+group E(A)C A consisting of central elements E e A such that
+                   E 2 = 1,      s(E) = E,       e(E) = 1,     A(E) = E |                    (3.3.3)
+It is obvious that for any ribbon Hopf algebra (A, R, v) and any E e A the triple
+(A, R, Ev) is a ribbon Hopf algebra iff E ~ E(A).
+     Each quasitriangular Hopf algebra (A, R) canonically extends to a ribbon Hopf
+algebra (7t, R,/)). Namely, let A be the module whose elements are formal
+expressions a + b/) with a, b ~ A. We provide A with the Hopf algebra structure by
+the formulas
+                     (a + by) (a' + b' /)) = (aa' + bb' us(u)) + (ab' + ba')/),
+                        A (a + b/)) = A (a) + A (b) (R2 aR a2)- x(v |
+                     s(a + by) = s(a) + s(b)v,       e(a + by) = e(a) + e(b).
+We identify A with a subset of A by the formula a = a + O v . Clearly, R e A |
+CA|
+
+3.4. Theorem. (A, R, v) is a ribbon H o p f algebra containing A as a H o p f subatgebra.
+Proof. The equalities (3.1.1-3.1.3, 3.3.1, 3.3.2) follow directly from definitions. Thus
+we have to check only the axioms of Hopf algebra for ,4. The associativity of .4
+follows from (3.1.12). Clearly, v ~ (centre of ,4). Let us show that A : A--+,4 |   is an
+algebra h o m o m o r p h i s m . It follows from (3.1.1) that for any a s A,
+                            (R2xR12)- XA(a)--- A(a) ( R z x R l z ) - 1.
+
+Since s is a coalgebra antihomomorphism,
+              A(s(u)) = Perm((s|         (A(u))) = (s(u)|       (s |       (RzlR ~2) -1
+                      = (s(u)|         (R 2~R12)-1.
+[The last equality follows from (3.1.7).3 Therefore,
+    A (us(u)) = (R 2 ~R 12) - 1(us(u ) | us(u)) (R 2j.R 12) - i _ (R 21R 12) - Z(us(u) | us(u)).
+Now we can prove that for any a, b, a', b'G A,
+                        3((a + by) (a' + b'v)) = d(a + bv)A(a' + b'v).
+ 8                                                                                        N. Yu. Reshetikhin and V. G. Turaev
+
+Indeed
+                   A((a + by) (a" + b'v))
+                       = A(aa' + bb'us(u)) + A(ab' + ba') (R 21R 12)- ~(v| v)
+                       = A(aa') + A(bb') (R2 tR12)- 2(us(u)| us(u))
+                           + A(ab') (R z aR 12)- l(v| v) + A(b) (R 2 ~R a2)- l(v|                             a' )
+                       = A(a)A(a') + A(b) (R 21R12)- ~(v|       (R21R12)- l(v| v)
+                         + A(a)A(b'v) + A(bv)A(a') = A(a + bv)A(a'+ b'v).
+The eounit axiom for .4 follows from (3.1.5). It is easy to verify (using 3.1.11) and the
+fact that the antipode of A is an antiautomorphism of the algebra structure) that s
+is an antiautomorphism of A. Therefore, to check the axiom of antipode (3.1.8) it
+suffices to consider the case a=v. Let R = ~ cq|               In view of (3.1.6) R~-21
+                                                                                      i
+= ~ s(~)|             i and R2( = ~ fljNs(ei). Therefore,
+     i                                       j
+
+ m(id|            (A(v)) = m(id |                          1) (v|        = v 2 2. s(~i)fljs2(eJ)s(fli)
+                                                                                    t,J
+
+     = v~ E s(~3u- ~s(l~,) = v ~ Y " - Is~(~,)s(/~,)
+              i                                  i
+
+     = v 2 u - 1 s ( u - l) = v 2 ( s ( u ) u ) - ~ = v 2 ( u s ( u ) ) - ~ = 1 .
+
+H e r e we have used (3.1.11) and (3.1.14). A similar argument shows that
+ m(s|     (A(v))= I. Here one should use the equalities Z sa(~i)//i =s(u-t) (which
+follows from 3.1.7 and 3.1.14) and v 2 ~ s(~iu-1/3i)= 1 (which follows from 3.1.11).
+
+3.5. Remark. If(A, R, w) is a ribbon Hopf algebra then w e A C A, so that v = Ew for
+some EEA, E # I . In view of (3.3.3) E generates a two-dimensional Hopf
+subalgebra, say,/~ of A with the basis {1, E}. Clearly, .4 = A | E in the class of Hopf
+algebras.
+
+
+4. Coloured Ribbon Graphs
+4.1. Bands and Annuli. A band is the image of the square [0, 1] x [0, 1] under its
+(smooth) imbedding in R 3. The images of the segments [0,1] x 0 and [0, I] x 1
+under this imbedding are called bases of the band. The image of the segment (1/2)
+ x [0, 1] is called the core of the band.
+    An annulus is the image of the cylinder S 1 • [0,1] under an imbedding in R 3.
+The image of the circle S 1 x (1/2) under this imbedding is called the core of the
+annulus.
+ 4.2. Ribbon Graphs. Let k, ~ be non-negative integers. A ribbon (k, ~)-graph is an
+ oriented surface S imbedded in R 2 x [0,1] and decomposed as the union of finite
+ collection of bands and annuli, each band being provided with a "type" 1 or 2, so
+ that the following conditions hold:
+     (a) annuli do not meet each other and do not meet bands;
+     (b) bands of the same type never meet each other;
+     (c) bands of different types may meet only in the points of their bases;
+Ribbon Graphs Derived from Their lnvariants                                             9
+
+    (d) S meets RZx {0,1} exactly in bases of certain type 2 bands and the
+collection of these bases is the collection of segments
+{[i_~      .  1
+         ~,l+~] x 0 x 0 [ i = l .... ,k}tu{[j-88188                                (4.2.1)
+    (e) the remaining bases of type 2 bands are contained in the bases of type 1
+bands.
+    The surface S is called the surface of the graph. The type 1 bands are called
+coupons, the type 2 bands are called ribbons. Those ribbons which are incident to
+the segments (4.2.1) are called border ribbons. Some examples of ribbon graphs are
+given in Figs. 1-3.
+    Note that the choice of orientation for S is equivalent to a choice of one side of
+S. The chosen side will be depicted white, the opposite side will be shaded. Note
+that when we rotate an annulus around its core to the angle 180~ we get the same
+annulus with the opposite orientation. Thus, orientations of annuli are insignifi-
+cant when one considers ribbon graphs up to isotopy (see Sect. 4.3).
+
+
+
+
+Fig. 1
+
+
+
+
+                                  vI
+                         Iv:l~,    Iv                Xv,w= X~.w             X~.w
+
+
+                       2% f t
+                         C',, v         'r       v            k--:v         ~v
+                                             vl~ 1            vl~ I
+
+
+
+
+Fig. 2                                       V1,~ I           V~,s K
+
+
+
+
+Fig. 3
+                                  I vl vl vl
+                                  J~            IV                K~   K~
+10                                                    N. Yu. Reshetikhin and V. G. Turaev
+
+    A ribbon graph is called homogeneous if in a neighbor hood of the segments
+(4.2.1) the white side of the graph surface is turned upwards (i.e. to the reader). For
+instance, the graphs in Figs. 1 and 2 are homogeneous, and those in Fig. 3 are not
+homogeneous.
+4.3. Directed Graphs. A ribbon graph is called directed if the cores of its bands and
+annuli are provided with directions. Note that the directed core of a band leads
+from one base to another one. The former base of the band is called initial, the
+latter one is called final.
+     Two directed ribbon graphs F, F' are called isotopic if there exists a (smooth)
+isotopy ht : R z x [0, 1] ~ R2 x [0, 1] of the identity mapping h o = id so that each ht is
+a self-diffeomorphism of R 2 x [0, 1] fixing the boundary pointwise, and hi
+transforms F onto F' preserving the decomposition into coupons, ribbons and
+annuli, and preserving the directions of cores and the orientation of the graph
+surface. Isotopy is clearly an equivalence relation.
+    With each directed ribbon (k,f)-graph F we associate two sequences
+~I(F),..., ek(C) and el(F),..., d(F) consisting of + 1. Here ei(F) = - 1 if the segment
+[i-(1/4), i + (1/4)] x 0 x 0 is the initial base of the incident ribbon, and ~i(F)= + 1
+otherwise. Similarly, d ( F ) = - 1 if the segment [j-(1/4), j+(1/4)] x 0 x 1 is the
+final base of the incident ribbon and d(F) = 1 otherwise.
+     Let Q be a coupon of a directed ribbon graph F. Denote by a=a(Q)
+(respectively by b = b(Q)) the number of ribbons of F incident to the initial
+(respectively final) base of Q. A small neighborhood of Q in R z x (0, 1) looks as in
+Fig. 4 where we assue that the white side of Q is turned upwards. Denote the
+ribbons of C incident to Q by BI(Q),..., Ba(Q) and BI(Q), ..., Bb(Q) in the order
+shown in Fig. 4. The directions of B ~, Bj are characterized by numbers e~(Q),
+ej(Q) e {1, - 1 } . Namely, ~i(Q)_= _ 1 if the base of B i depicted in Fig. 4 is its initial
+base; otherwise el(Q)- 1. Similarly, ej(Q) -- - 1 if the base of Bj depicted in Fig. 4 is
+its final base; otherwise ~j(Q)--1.
+
+                                   BI         Ba
+
+
+
+
+Fig. 4                             B~         gb
+
+
+4.4. Colourings of Ribbon Graphs. Fix a Hopf algebra A. Denote by A = A(A) the
+class of A-modules of finite dimension over the ground field. Denote by N = N(A)
+the class of finite sequences (V1,~1), ...,(Vk, ek) where V1, ..., VkeA and 51, "",~k
+= + 1. With such a sequence t/=((V1, ct) .... ,(Vk, ~k)) we associate the A-module
+V(q) = V~~|     | Vdk, where V 1 = V, V- 1 = VV, the tensor product is taken over the
+ground field, and the A-module structure in V(t/) is determined by the comulti-
+plication in A.
+    A colouring (or an A-colouring) of a directed ribbon graph F is a mapping 2
+which associates with each ribbon B of F its "colour" 2(B) ~ A and associates with
+Ribbon Graphs Derived from Their Invariants                                                           It
+
+each coupon Q of r its "colour" 2(Q)e Homa(V(r/) , V(~/')), where
+                        t/= ((2(BI(Q)), el(Q)),... , (2(Bb(Q)), eb(Q))) e N ,
+                       q' ---((2(Bl(O)), e ~(Q)).... , (2(B"(Q)), e"(Q))) e N.
+    There is a natural isotopy relation in the class of coloured directed ribbon
+graphs, defined as in Sect. 4.3 with the additional condition of preservation of
+colouring. By a CDR-graph we shall mean a coloured directed ribbon graph
+considered up to isotopy. By a HCDR-graph we shall mean a homogeneous CDR-
+graph (see Sect. 4.2).
+    Some examples of CDR-graphs and the notation for these graphs are presented
+in Figs. 2 and 3. The homogeneous (k, ~~            with one coupon of colour f
+presented in Fig. 2 will be denoted by F(f, q, q'); here q =((V~, el) .... , (Vk,ek))~ N,
+q'=((Vl, e 1).... ,(V~,eO)~N, where V/, Vj are the colours of the corresponding
+ribbons and ei, gJ are directions of their cores: + 1 means down, - 1 means up.
+4.5. Category HCDR(A). Let A be a H o p f algebra. We define the category of
+homogeneous A-coloured directed ribbon graphs W - - H C D R ( A ) . Its objects are
+elements of N(A) (see Sect. 4.4). If q, q'e N(A) then a morphism t/~q' is a H C D R -
+graph such that the sequence of colours 2 and directions e of the top (respectively
+bottom) border ribbons is equal to ~/' (respectively ~). The composition F' o F of two
+such morphisms F :t/~/', F' : t / ' ~ / " is defined as follows: shift F' by the vector
+(0,0, l) into R a x [1,2]; glue the bottom ends of F' with the top ends of F (this
+glueing preserves colours and directions of ribbons since they are determined by
+q'); reduce twice the size along the line 0 x 0 x R. This gives a well-defined
+composition law for morphisms. The identity morphism t/~t/is the HCDR-graph
+consisting of plane rectangular ribbons whose directions and colouring are
+determined by ~/.
+    We provide ~ with the tensor product | : ~ x ~---,~4 ~ as follows. The tensor
+product of objects ((V1, e0,..., (Vk,~k)) and ((W1, v0,..., (We, ve)) is their conjuction
+                           ((v~, ~0,..., (v~, sk), (w~, v0 .... , (We, v~)).
+The tensor product of two morphisms (i.e. graphs) F, F' is obtained by positioning
+F' to the right o f f so that there is no mutual linking or intersection (see Fig. 5). It is
+obvious that Jt ~ is strict monoidal. [Here I e N(A) is the empty sequence, id, is the
+empty graph.]
+
+  ig.s                                             : [] []
+
+    The category x4~ is provided with a natural braiding
+                           {%o : tl|174           l rl, Oe Ob(Jt~)= N(A)}
+(see Sect. 2.1). We take the HCDR-graphs representing id,, id0 and form the
+HCDR-graph % 0 as in Fig. 6. (This idea is borrowed from [JS].) It is a pleasant
+exercise for the reader to check that we do have a braiding.
+    Finally, we provide ~ with a structure of a compact category. For an object
+q = ((V1, cO,..., (Vk, ek)) put q* = ((Vk, -- ek), (Vk_ i, - - • k - 1 ) . . . . , (V1, - el)). The con-
+struction of the homomorphisms % n~ should be clear from Fig. 7.
+12                                                  N. Yu. Reshetikhin and V. G. Turaev
+
+
+
+
+Fig. 6
+                                    q           0
+
+
+
+
+Fig. 7
+                               eq                             nq
+
+
+4.6. Theorem. ~ = HCDR(A) is a compact braided strict monoidal category.
+Proof Obvious.
+   We may similarly introduce the category CDR(A) of CDR-graphs. In contrast
+to HCDR(A) the objects of CDR(A) are sequences (V1, ~1, vl) ..... (Vk, ek, Vk), where
+V1,..., Vk e A(A) and el, vi = + 1. The numbers {vi} are responsible for the up/down
+position of the white side of the border ribbons near the border segments.
+Theorem 4.6 may be easily extended to the case of CDR(A).
+
+
+5. The Main Theorem
+5.1. Theorem. Let (A, R, v) be a ribbon Hopf algebra over the field I. There exists a
+unique covariant functor F = F A : H C D R ( A ) ~ RepDA which has the following
+properties:
+      (i) F preserves the tensor product;
+     (ii) For any A-module V of finite dimension over I the functor F transforms the
+object (V,e) into V ~, where V I = V and V - I = V V ;
+    (aft) F transforms the CDR-graphs r'. v, r v, Xv, w (see Fig. 2) respectively in
+the canonical pairing
+                         (x, y)~-~(x, y) = x(y): W x V-+I,                      (5.1.1)
+in the pairing
+                          (y, x)~-,(x, v- luy) : V| W--,I ,                     (5.~.2)
+and in the homomorphism
+                        xNy~    S fliyNeix : V| W--~ W | V,                     (5.~.3)
+
+where
+                                R = ~ ~i|174
+                                        i
+Ribbon Graphs Derived from Their Invariants                                         13
+
+    (iv) F transforms each CDR-graph F ( f tl, rf) (see Fig. 2) into the homomor-
+phism f : V(t/)~ V(t/') (cf Sect. 4.4.).
+   Note that according to (i, ii) F transforms each object (Vl, el), ...,(Vk, ek) of
+HCDR(A) into the object V~I, ..., V{~ ofRepq A. The action of F on morphisms of
+HCDR(A) (i.e. on HCDR-graphs) is more subtle. Using the identities F(F o F')
+=F(F) o F(F') and F(F|174                   one reduces the calculation of F(F) to
+"building blocks" of F. Roughly speaking, the functor F associates with local
+maximums of ribbons the homomorphisms 5./.1, 5.1.2; with positive crossings of
+ribbons where the ribbons are directed downwards F associates the action 5.1.3 of
+R, and with coupons F associates their colours. Theorem 5.1 implies that these
+assignments are consistent and give a well-defined isotopy invariant for each
+HCDR-graph F.
+    Let us show how to compute the value o f F for the graphs ~ v , ~--Jv.Since Iv, Iv
+are identity morphisms, F(Iv)= idv, F(Iv)= idw. It is easy to deduce from the
+equality (r'~v| Iv) o (I ~.| ,1 = Iv that F(~.~V) is the homomorphism I ~ V | W
+which transforms 1 into ~ ei| i, where {ei} is a basis in V and {ei} is the dual basis
+in Vv. Similarly, F(~,Jv) is the homomorphism 1 ~ W@ V which transforms 1 into
+Z ei| u- avei.
+ i
+      It follows easily from Theorem 5.1 and definitions that the functor F preserves
+braiding. The composition o f f and the functor of forgetting the A-linear structure
+may be shown to commute with the compact structure (here for X=((Vt, et),
+.... (V~,e~)) the isomorphism Vv:(F(X))*~F(X*) is the tensor product of isomor-
+phisms (V~)v~V -~, where for e = - 1 V~-~V is the (non A-linear) canonical
+identification, and for e = / Vv-, Vv is the multiplication by v-~u).
+     To prove Theorem 5.1 we need the notion of generators of HCDR(A). We say
+that certain HCDR-graphs {Xi} generate HCDR(A) if each HCDR-graph may be
+obtained from {X~} and {lv, lv }WA(~) using composition o and tensor product |
+This notion is very similar to the notion of generators of a group.
+5.2. Lemma. The graphs {r-~v, ~-~v, r             '~v, Xv, w, Xv.wIV, W~A(A)} and
+{F(f tl, tl')ltl, tl' ~ N(A), f ~ HomA(V(q), V(~'))} generate HCDR(A).
+    This lemma follows from the obvious fact that each graph (considered up to
+isotopy) may be drawn so that it lies in a standard position with respect to some
+square lattice in the plane of the picture. The words "standard position" mean that
+in each square of the lattice the picture looks as in Fig. 2.
+    Following the lines of group theory we may consider relations between
+generators. The following lemma provides us with a "generating set" of relations
+which meansn that all possible relations between our generators follow from the
+given ones. We shall present the relations in a pictorial form.
+5.3. Lemma. Figure 8 presents a generating set of relations for the generators of
+HCDR(A) given by Lemma 5.2.
+    Note that all the relations Rel~-Rel~3 of Fig. 8 may be written purely
+algebraically. For example, the first relation Rel~ means that
+                             ( ~ v | Iv) ~(Iv|     = Iv.
+14                                      N. Yu. Reshetikhin and V. G. Turaev
+
+
+
+
+     Ret I   Ret 2                          ReL~   Ret~
+
+
+
+
+                     Rets           Rei 6
+
+
+
+
+                            Rat 7
+
+
+
+
+                            Ret e
+
+
+
+
+               Ret 9                RB[IO
+
+
+
+
+                            Re111
+Ribbon Graphs Derived from Their Invariants                                                   15
+
+
+
+
+                                              Re112
+
+                                    W1 Wb                          W~      Wb
+
+
+
+
+Fig. 8
+                           V1 V a
+
+
+    The main point in the proof of Lemma 5.3 is to show that if two isotropic
+graphs are expressed via our generators then these two expressions are equivalent
+modulo our relations. In the case of graphs with no coupons this is known (see
+[FY, Tu2]). To handle coupons note that each graph may be positioned so that all
+coupons are parallel to the plane of the page. This condition may be violated in the
+course of isotopy. However we may always assume that in the course of isotopy
+each coupon moves as a solid rectangle. Thus isotopy of a coupon gives rise to a
+path in SO(3) starting in ] and finishing in SO(2) (since in the end all coupons are
+again parallel to the fixed plane). All such paths may be deformed to SO(2). This
+enables one to change isotopy so that in its course all coupons are always parallel
+to the plane of the page. Now it is easy to see that in a neighbourhood of a coupon
+such isotopy changes the picture as in Fig. 8, Rell 1-Rell 3. This implies Lemma 5.3.
+5.4. Proof of Theorem 5.1. Uniqueness o f F follows from Lemma 5.2. Indeed, the
+values o f f on ~ v , ~ v , Cv, w, F ( f ~1,q') are given in (iii, iv); the values o f f on ~ v ,
+~ v are computable from the relations Rell-Rel 4 (cf. the remark in Sect. 5.1);
+finally, because of relation Rels, Rel 6 F(Xv, w) = (F(Xw, v))- 1. Thus we know F for
+generators. This implies uniqueness.
+    To prove existence it suffices to check that our operators F for generators
+satisfy all the relations of Lemma 5.3. Rel~-Rel 6 are straightforward. Rel 7 follows
+from (3.1.4). Let us prove Rels. Let
+                              R = Z                   u= Z
+                                    i                    i
+
+Set
+             q~~+= (id v | F(c-~v)) o (F(X~, v) |            o (idv | F(~_Jv)): V--, V.
+16                                                               N. Yu. Reshetikhin and V. G. Turaev
+
+The operator counterpart ofRel 8 states that q0- o ~p+ =idv. We shall prove that (p+
+is the multiplication by v • 1. This would imply Rel s. Let {@ be a basis of V.A direct
+computation shows that
+                                    F(go+)(ej)--(~fliv-~uaOe j
+and
+                               F(~o-)(Q)=(~s(ai)v-~ufli)ej.
+We have
+              E fli v - [UO~i-~" 2 fiilXO~iu - lul) - 1 : 2 fliS2((Xi) u v - 1 = l) - I ,
+               i                  i                        1,
+
+
+
+
+    To prove the equalities corresponding to Rel9, Rel~o fix bases {e~}, {fj}
+respectively in V, W and dual bases {d}, {f~} respectively in Vv and IV'. The left-
+hand side of Rel 9 gives rise to an operator p : VV| W--* W | W which is computed
+to act as follows:
+
+             lP(e/|             E       er |             " ek(uaq u- lee) "(flqfip)(fJ)
+                              k,d,p,q
+                         =       ~    ek(s2(O~q)er     ei(S(~p)ek)et|
+                              k,d,p,q
+
+                         = E eZ(s(%)s:(aq)e~)ee|                        (fJ) = ei| fJ"
+                              p,q,d
+
+The last equality follows from the fact that
+                 Z s(ap)s2(c~q)|               = (s|      ((s|              R) = 1.
+                 P,q
+Thus ~p= id which proves the operator version of Rel9. Similarly, the operator
+by': V| W ' ~ V| W' corresponding to the right-hand side of Rel lo is the identity:
+
+             ~'(ei|    j) =      y~
+                              k,g,p,q
+                                        fk(s(O~q)f~)"fJ(s2(o~v)fk)(fiqflp)(ei)| f e
+                          = Y fJ(s~(~ps%)f~)(~,,)(e,)|                        = e~|         ~.
+                              p,q,t
+
+    The operator counterparts of Rell 1, Rell 2 follow directly from the assumption
+that the colour of the coupon is A-linear.
+    Let us check the operator equality corresponding to Rella. Fix a bases {ei} in
+V1|     | Vb and a bases {fj} in W1|     | W~. The operator
+                               O: Vl | 1 7 4    vb ~ wl | 1 7 4      ~
+corresponding to the left-hand side of Re113 acts as follows:
+                       O(e~)= Z ek(u- %e~)" fJ(f(ek) ) (uv- 1)(fj)
+                                  j,k
+                               = (uv- 1)(f(u- %)(e,)) = f(ei).
+Here we have used our assumption that the colour f of the coupon is A-linear.
+Ribbon Graphs Derived from Their Invariants                                         17
+
+6. Applications and Generalizations of Theorem 5.1
+6.1. Isotopy lnvariants of Coloured Links. A link in R 3 is a finite set of disjoint
+oriented smooth circles imbedded in R 3. The circles are called the components of
+the link. Fix a ribbon Hopf algebra A. An A-colouring of the link is a function
+associating with each component an A-module of finite dimension over the ground
+field. A link is called framed if each component is provided with an integer. As
+usual, one introduces the isotopy relation for coloured framed links [Re2].
+    Each framed link L determines a ribbon (0, 0)-graph FL, consisting of several
+annuli. Namely, let L~..... L k be the components of L and let rex, ...,mk be the
+associated integers. Let A i be the.annulus in R 3 with the oriented core L~ and such
+that the linking number of two circles making 0Ai is equal to m~. Assume that the
+annuli A1,..., A~ are disjoint. Compressing ? A~ into R 2 x (0, 1) we get the desired
+ribbon (0, 0)-graph F L. Each colouring of L gives rise to a colouring of FL in the
+obvious fashion. The formula L~--~FL defines a bijective correspondence between
+the isotopy types of coloured framed links and the isotopy types of HCDR-graphs
+which consist of annuli.
+    Note that for an arbitrary HCDR-graph F which has zero number of border
+ribbons the operator F(F) is a linear endomorphism of the ground field, i.e. the
+multiplication by an element of this field. This element is an isotopy invariant of F.
+    In particular, with each framed coloured link L we may associate its isotopy
+invariant F(FL) which is an element of the ground field. For instance, if
+A = Uh(SI,(~) ), (cf. Sect. 7), if all integers which determine the framing of L are
+chosen to be zero, and if the colours of all components of L are chosen to be the
+vector representation of A in C" then the invariant F(FL) depends on q = eh as a
+polynomial. Up to a reparametrization this polynomial equals PL(q",q--q-1),
+where PL is the 2-variable Jones-Conway polynomial of L. In the case n --2 we get
+the Jones polynomial of L. For A = UhG, G = so(n), sp(2k) a similar construction
+gives an infinite set of l-variable reductions of the 2-variable Kauffman
+polynomial of L (see [Tu~]). The invariants corresponding to the exceptional Lie
+algebras and to the spinor representation of UhSO(n) seem to be new (see IRe1] ).
+6.2. Even Graphs. A HCDR-graph is called even if it may be obtained from graphs
+              _+
+~ v , r-~v, Xv, w, F ( f q, tf) and the graphs Z~, w shown in Fig. 9 by applications of
+the operations | and o.
+     There is a simple necessary and sufficient criteria which enables one to decide if
+a given HCDR-graph is even. Draw a picture of this graph so that all coupons are
+represented by rectangles with horizontal bases (as in Figs. 1, 2 and 4). The bases of
+ribbons will be automatically horizontal. Assume also that white sides of the
+coupons are turned up and that all ribbons lie "parallel" to the plane of the picture,
+i.e. have no twists (cf. Fig. 1). Now, moving along the directed core of a ribbon or an
+annulus one meets a certain number of local extremums ,'-,~,r ~_~,~ of the height
+function. Compute the number of left oriented extremums ~..J, r lying on the
+
+
+
+Fig. 9
+                      Z,~,w        Zv.w         Y~.w          Yv,w
+18                                                      N. Yu. Reshetikhin and V. G. Turaev
+
+ribbon (respectively the annulus). It is a simple topological exercise to show that a
+HCDR-graph is even if and only if these numbers are even for all ribbons and
+annuli of the graph. For example, the 1-ribbon graphs r ~_J do not satisfy this
+criteria and therefore they are not even. The HCDR-graph F L corresponding to a
+framed coloured link L is even if and only if all framing numbers of L are odd.
+    Let (A,R,v) and (A,R,v') be two ribbon Hopf algebras with the same
+underlying quasitriangular Hopf algebras. Let F, F' be the corresponding functors
+HCDR(A)-*RepD A. It follows directly from definitions that the values ofF, F' on
+                 +
+~-.~v, r-'~v, X f . w, F(f, rl, tl') are the same. Using the assumption that v, v' lie in the
+centre of A one easily shows that F(Zv,-+w) = F '(Zv,+ w). This  ' implies that on the set of
+even graphs we have F = F'. In other words, for even graphs the functor F does not
+depend on the choice of v.
+    Moreover, for even A-coloured HCDR-graphs we can define operators F
+without any use of v, i.e. for such graphs we may use an arbitrary quasitriangular
+Hopf algebra (A, R). Here is a sketch of the construction. First, extent the ground
+field to an algebraically closed field. Note that each representation of A may be
+extended to a representation of A (see Sect. 3.3); we use that for any finite-
+dimensional operator N over an algebraically closed field there exists an operator
+d acting in the same vector space such that d2= N and d commutes with all
+operators commuting with 9). Thus A-colouring giver rise (non-uniquely) to an
+~-colouring. Apply now the functor F = Fa and the reduction homomorphism
+RepD .4--,RepD A. The composition restricted to even graphs does not depend on
+the choice of square roots.
+6.3. Theorem. (An extension of Theorem 5.1). Let (A,R,v) be a ribbon I-Iopf
+algebra. Assume that for each A-module V we have fixed two invertible A-linear
+operators 0~, 0 v : V--,V. There exists a unique eovariant functor Fo:CDR(A)
+~Rep[] A which has the following properties: (i) on the subcategory HCDR(A) of
+CDR(A) Fo equals F; (ii) Fo preserves the tensor product; (iii) for any A-module V
+                            Vo(J~)=O ~      and   Fo(Jv)=Ov.
+     We give here a construction of F o. Note that an arbitrary CDR-graph T with k
+bottom ends and E top ends may be uniquely represented in the form
+(11@... | ~) o ig o (It |  Q/k), where iF is a homogeneous CDR-graph and each 11
+is either 19 or J), ~= +_1, each 1i is either I} or K}, e-- + 1 (see Figs. 2 and 3). Put
+F0(J~) = 0}z, Fo(K~) = (0~)- 1, Fo(i~) = idw, where V + = V, V- = V~. Put
+
+             F(/') = (F0(I 1)|    | Fo(i~)) o F(F) o (F o(11)@... @ F o(&)) .
+
+All the properties of Fo easily follows.
+
+6.4. Remarks. 1. It is obvious that the operator invariant F(F, 2) of a directed
+ribbon graph F with a colouring 2 is additive with respect to the colours of the
+coupons of F. This invariant is also additive with respect to the colours of those
+ribbons which connect 2 distinct coupons. More exactly, if the colour of such a
+ribbon B is a direct sum of A-modules, V, W then we split the colours of the
+coupons incident to B and obtain thus two A-colourings, say, 2' and 2" of F. Here,
+)7 and 2" coincide outside B and the incident coupons and )J(B)---V, ,V'(B)= W.
+Ribbon Graphs Derived from Their Invariants                                          19
+
+Then F(F,2)=F(F,2')+F(F, 2"). This follows from the isotopy invariance of
+F(F, ~), since B is isotopic to a standard plane vertical ribbon for which the
+assertion is obvious. Similarly, the invariant F(F, 2) is additive with respect to the
+colours of annuli and of those ribbons which connect a coupon with one of the
+border segments (4.2.1). Note also that each annulus of F may be replaced by two
+coupons and two ribbons without changing F(F, 2) (see Fig. 10).
+     2. Let F be a HCDR-graph and let the colour of a ribbon B of F is the tensor
+product V| Woftwo A-modules, V, W. Cutting out B alongits core we get two new
+ribbons which make together with F\B another DR-graph, say, F'. The colouring
+o f f obviously induces a colouring of F'. Note that looking on B from its white side
+we see one of the new ribbons to lie to the left of the directed core orB, the other one
+lying to the right; we colour them respectively by V and W. It turns out that F(F')
+ =F(F). This follows from 3.1.2, 3.1.3; these equalities directly imply equalities
+presented in Fig. 11. A similar assertion holds for each annulus coloured by a
+tensor product V|            We may replace such an annulus by two subannuli,
+obtained by cutting along the core, and coloured V and W. Such a replacement
+does not change F(F).
+     3. The functor F:HCDR(A)~Repc~A is surjective since each morphism
+f " ~--~t/' of RepD A is the image of the graph F(f, t/, t/'). Moreover, f may be always
+presented by a 3-valent HCDR-graph, i.e. a graph whose coupons are all incident
+to =<3 ribbons. This follows from the fact that the local operation on the HCDR-
+graphs depicted in Fig. 12 preserves the image of the graph in Rep[]A and
+decreases the valence of the coupon by I by virtue of introducing an additional
+coupon of valence 3. Note that in Fig. 12d is the identical endomorphism of
+ Vk-1@ Vk and the colours f, f' are equal.
+
+
+
+
+Fig. 10
+
+
+
+
+Fig. 11
+             V    V     W      V         VeW      V       W      V    V~W   V
+
+
+
+
+                                    VK
+                                                   VK-2
+
+Fig. 12
+                                                              VK- 1   VK
+20                                                           N. Yu. Reshetikhin and V. G. Turaev
+
+    4. To colour a directed ribbon graph is a problem in itself. It is natural to
+colour such a graph F in two steps: first ribbons and then coupons. The second
+step is somewhat more complicated as it is not easy to describe the
+A-homomorphisms in a combinatorial language. The following construction gives
+a useful method of colouring coupons.
+    Assume that the ribbons of F are coloured. Assume that with each coupon Q of
+F we have associated a DR-graph F e with coloured ribbons so that the border
+ribbons of F a have the same directions, colours, and orientations (white/black) as
+the ribbons of F incident to Q. Gluing F e instead of Q we get a "simpler" directed
+ribbon graph with coloured ribbons. This in principle enables us to reduce the
+problem of colouring coupons of F to the same problem for simpler graphs {Fo}.
+For instance, in many cases we may take FQ without any coupons at all. (Ribbon
+graphs without coupons are called ribbon tangles.) This construction suggests a
+specific point of view on coupons: one may think that coupons are black boxes
+hiding inside some blocks {Fo}.
+
+7. Examples
+7.1. Algebra Uh15. The theory of quantum groups developed in [Dr1, J] gives
+nontrivial examples of (topological) ribbon Hopf algebras. We mean the quantized
+universal enveloping algebras of simple Lie algebras, called also briefly quantized
+Lie algebras.
+    Let 15 be a simple Lie algebra. The quantized Lie algebra Uh15 is the associative
+algebra over the ring of formal power series ll2~h~ generated (as an algebra
+complete in the h-adic topology) by elements H~, X~+, X~-, i= 1.... , r = rank 15
+subject to the following relations:
+                       [Hi, Hj] = O,        [Hi, X f- ] = +__(c~io~j)Xf ,
+
+
+
+
+                            (Xi ) Xj (Xi )            -0,     i:t=j,    n = l - A u,
+               k=0
+
+where {ei}~=1 are the simple roots of 15; (ei, ~j) is the value of the canonical bilinear
+form in the root space and
+                                   sh(h;)sh( )
+     Put U Uh(~). The algebra U is provided with the structure of (topological)
+           =
+
+
+ribbon Hopf algebra as follows. The antipodal mapping S: U--, U and the counit
+e : U--,(E are defined by the formulas
+                                     -   (~i~)
+                                     +h~--        +
+                       S(X+) = --e               XC ,       S(HI)=-H~,
+                                   ~(x~) = ~(H~) = O.
+Ribbon Graphs Derived from Their Invariants                                           21
+
+Denote by U(~U the completion of UNr           in the h-adic topology. The
+comultiplication A:U-~ U@ U is given on generators by the formulas
+
+                 A(X~)=X~|                    +exp ( - ~ H i ) |
+
+                               A(Hi) =Hi@l        d- 1 @ H i .
+
+The universal R-matrix Re U@U is described in [Dr1] as an infinite sum
+Y o~i| where ei, fli ~ U are determined via a recurrent procedure. It is not
+ i
+difficult to show that the infinite sum u = Y, s(fli)c~~gives a well-defined element of
+                                              i
+tr h].
+     Let q be the half-sum (1/2) ~ e of positive roots of 15. Let ~ be the
+                                    ~A+
+coordinates of O in the basis ca,..,, e~ so that ~ = ~ 0iei. Put
+                                                            i
+
+
+
+
+It is straightforward to show that v satisfies relations 3.3.1, 3.3.2 so that the triple
+(U, R, v) is a (topological) ribbon Hopf algebra.
+7.2. Representations of U and U-Colourings of Graphs. There exists an isomor,
+phism of e[h~-algebras U = Uh15~(U15) ~h~ identical an the Cartan subalgebra f
+generated by H~, ..., H, (see [Dr1]). This implies that i.h.w. (irreducible highest
+weight finite dimensional) U-modules have the same structure as the correspond-
+ing N-modules, i.e. they are identical as linear spaces and have the same weight
+decompositions with respect to f (see [L, Ro]). Finite dimensional representations
+of U are completely reducible. In particular for any i.h.w. U-modules Va, Vu we
+have
+
+                              V~| V"= @ (V~| W~u),                               (7.2.1)
+                                          v
+
+
+where W~" is a vector space over q?, V'| W,zu is the primary component of V~ in
+V~| V" with multiplicity dim W~".
+   For the algebra U = Uh15 we have a more or less satisfactory combinatorial
+description of U-colourings of ribbon graphs. The i.h.w. U-modules are para-
+metrized by the highest weights of 15. Thus we can colour ribbons by associating
+with them some highest weights 2, #, v.... of 15. Remark 6.4.3 show that the process
+
+
+
+                            vvf
+ofcolouring coupons may be reduced to the case of 3-valent coupons. Consider the
+
+
+
+
+                                      v                V~        V~
+Fig. 13
+22                                                           N. Yu. Reshetikhin and V. G. Turaev
+
+3-valent coupons with coloured ribbons depicted in Fig. 13. The colours of such
+coupons are linear mappings respectively.
+
+                       f : V~ ~ V a |     ~,        g: Va|              ~.
+Such homomorphisms bijeetive!y correspond to elements of W~u (respectively
+(Wff")*). There are rather explicit parametrizations of the elements of Wff". In the
+case IB = sl, the simplest parametrization is given by the Young tableaux.
+
+7.3. Homomorphism w a. Let Va be the finite dimensional i.h.w, representation of
+U = Uh~ with the highest weight. Let (Va)Ybe the dual representation (3.2./). Put
+;~* = - wo()0, where wo is the element of the Well group of maximal length with
+respect to the Bruhat order. There is an U-linear isomorphism
+                                    w~ : (W) v--, W*,
+Thus for any a e U,
+                              w-~ 1Qa,(a)wz = (~a(S(a)))*.
+Since w~ = 1 we have (2*)* = 1.
+    For representations Va with multiplicity free weights acts in the weight basis by
+the formula [Rel],
+                                  hcz h
+                      w~e~u = e      e         ~.ewou,        (~uz) 2 = 1 .
+
+                                  ca = (2, 2) + 2(0, 2).
+The action of wa in arbitrary Vz may be defined using imbeddings of Va in the
+tensor powers of the vector representation of (5. (For the ease IB = sl 2 see [KR]).
+   Assume that we have a HCDR-graph F without coupons and that F' is the
+same graph in which the directions of several ribbons and annuli have been
+reversed and their colours have been changed by the rule 2~--~)o*= -Wo(2). Then
+one may use w to compute from F(F). In particular, for generators of the
+subcategory of HCDR(U) consisting of graphs without coupons we have
+                            F(~,..J~,)= (w~-,1| wz) o F ( ~ a ) ,
+                           F(r a*)= F(c>a) o (w; 1| Wa,) '
+                        F(Ya~) = (1 |          ~)F(X~,,u)(Wa| 1),
+                        F(Z~,u) = (wu J | I)F(X~u, ) (1 @wu).
+
+It is easy to extend these formulas to all generators of HCDR(U) if one agrees to
+change not only the colours of ribbons and annuli but also conjugate by wa the
+colours of coupons.
+Remark. The homomorphisms {w).} suggest the extension L~h~ of U h ~ , generated
+by a certain element w subject to relations
+
+                                    Hiw = _ wHo(i),
+                                             (~)_
+
+
+
+
+                         w X { w - 1 = X~oq +-W-,              q= eh '
+Ribbon Graphs Derived from Their Invariants                                                     23
+
+where 0 is the non-trivial involution of the Dynkin diagram. The formulas
+                      A(w) = R- I(W(~W) ,            8(W) = 1,       S(W) = blW- 1
+
+make 0 a Hopf algebra containing U as a Hopf subalgebra. One may show that
+                          (W@W)R=R2a(w@w),                       wu=S(u)w.
+Using these formulas it is not difficult to show that (U, R, w2) is a ribbon Hopf
+algebra. According to results of Sect. 3.3 the element v given by (7.1.1) and w2 are
+related by the formula w2= rE, where E satisfies (3.3.3).
+
+7.4. The Case {5 ~-sl 2. The Hopf algebra U = UhSl 2 is the simplest among the
+quantized Lie algebras. It has been extensively studied in [KR]. The finite
+dimensional i.h.w, representations { VJ}j of U = Uhsl2 are parametrized by integers
+and half-integers j = 0, 1/2, 1, 3/2,... where dime Vj = 2j + 1. In the weight basis
+  J J_j of Vj the action of H, X -+e U is given by the following formulas:
+{e,,}
+                         QJ(x +)e~m= ([j T- m]q [j +_m + 1]q)1/2 e~ +1,
+                                      oJ(H)eJ= 2me j,
+where
+                             [n]q=sh(h~)/sh(~),                     q=e h.
+
+The universal R-matrix R e U#)U is computed as follows:
+
+
+
+                        R=exp(~H|
+                                                         .h(h:) s (t)
+                            X eh n ( H |       |       + ) n @ ( x -)n
+
+It is not difficult to compute the matrix elements of R j~j2= (0J~| 0J2)R in the weight
+basis:
+
+                   R jlJ2 (e,,l|
+                            Jl   J2 __ Y,~(Rjzj2]ml +n, m2-neJ~
+                                                Jm~,,~             ~aJl
+                                                              ,,~+,"~'~m2-,"
+                                           n
+
+Here the non-zero matrix elements may be expressed as follows:
+
+             ilnlm2
+          -- (j __q-1)n ([Jl --/111]! []1 -I-m1 -l-HI' []2 + m2"l' [J2 "-[-/'I-- rn2] .I~ i/2
+                In]q!      \U,-m,-n]!              U1-}-ml]! [J2+m2-n]        ! [j2--m2]
+                ?1
+             X q2- (n1- n2 + 2n)
+
+
+
+   The tensor product Vjl | Vj2 is decomposable into the direct sum of irreducible
+summands Vj by the formula (7.2.1) where all multiplicity spaces are 1-dimen-
+24                                                                                      N. Yu. Reshetikhin and V. G. Turaev
+
+sional for [Jl-Jfl <-_J<Ja+J2 and are equal to zero for other j. In other words
+                                       vJ~@vJ2=                            @                 V j.                   (7.4.1)
+                                                               IJl - J21 <-J <=J~+ J2
+                                                              2 j = 2 j i + 2jz(mod 2)
+
+Therefore, the Vhslz-colouring of 3-valent ribbon graphs is extremely similar. It
+suffices to associate with each ribbon and integer or half-integer j and with each
+coupon a complex number. Of course, the invariant F of the graph may be non-
+zero only if for every coupon the'colours j~, Jz,J of the adjacent ribbons satisfy the
+inequalities IJ1 -J21 ~ J --<Jl +J2, 2j = 2j~ + 2j2(2 ).
+    The modules V j are self-dual: (VJ)V~ V j. This implies that the corresponding
+invariants of coloured ribbon tangles do not depend on the choice of directions of
+ribbon cores and annuli cores. This generalizes the fact that the Jones polynomial
+of a framed link L does not depend on the choice of orientation. Indeed, if all annuli
+of the graph FL (see Sect. 6.1) are coloured by V 1/2 we get exactly the Jones
+polynomial. Also,'if one colours all the annuli of FL by V 1 one gets a one-variable
+reduction of the Kauffman polynomial.
+    Since the modules {V j} have the preferred bases one may study the
+transformation matrix of (7.4.1). For any Jl, J2, J3 and m~, m 2, m 3 with 1 < m~
+< 2ji + 1, put
+
+
+ mlmzm_Jq
+                                           --(jE(j2 + 1 ) - j r ( j 1 + 1 ) - j ( j +   1))4- m l ( m l + 1)
+      = ~       + m~,.,( - 1) j~ - " ~ q                                                            2
+
+                  [ j + m ] ! [ j _ m ] l [ j l _ m l ] l [ j z _ m 2 ] l U l +j2_j]![2j+ l ] ~1/2
+        X   [[Jl -~-ml]! [J2 + m2]! [Jl --J2 +J]! [J2--Jl +J] ! [J2 +J2 +J + 1]!3
+
+        • 2 (1-)rq 89                                           [jl +mt +r]l [j2 + j - m l - r ] !
+            r                                   [r]! [ j - m - r ] ! [ j l - m t - r ] ! [_jz-j +mx + r ] ! "
+
+These numbers are called q - 3 j - s y m b o l s (see [KR, K]). They constitute the
+transformation matrix for (7.4.1): for IJ~ - J2[ < J < J~ + J2 and m = - j, ..., j, we have
+
+                                   9                  V JlJ2J ] j ~ J2
+                                  e~= - j ~ <=m~
+                                             F. <=j~, [m~m2mJe,,,~e,,~ 9
+                                             2ml = 2ji(2)
+
+For UhSI2,
+                                                    h                                               hm
+                                   i       _-~j(i+1)(                  l)j_mbm,_m,e                 2
+                                 lMmm, - - e
+
+
+7.5. Remark. In this paper we have constructed a functorF : HCDR(A)--+RepD A.
+Let p:RepDA~RepA be the standard projection (see Sect. 2.3). Let w be the
+forgetting functor which transforms each A-module into the underlying vector
+space. Let C(A) be the image of Rep(A) under r This is a "generalized Tannakian
+category" (cf. [D]). The commutativity and associativity morphisms in C(A) are
+induced by the corresponding morphisms in Rep(A). For this it is convenient to
+Ribbon Graphs Derived from Their Invariants                                                             25
+
+choose in R e p A a "multiplicative bases" consisting of finite dimensional irredu-
+cible A - m o d u l e s {V~}x. T h e c o m m u t a t i v i t y m o r p h i s m V~| V u ~ Vu| V z and the
+associativity m o r p h i s m ( V x | 1 7 4 1 7 4 1 7 4                       v) are given by a calculus
+generalizing the R a c a h - W i g n e r calculus for groups. T h e c o m p o s i t i o n
+i o co o p o F : H C D R ( A ) - - * C [ ] ( A ) is a representation of H C D R ( A ) in C D ( A ) realized
+via R a c a h - W i g n e r q-coefficients (the case A = Uhsl 2 was treated in [KR]).
+     A functor similar to i o co o p o F was constructed in [ M S ] using fusion rule
+constants in the conformal field theory. This similarity once m o r e suggests a close
+relationship between the conformal field theory and the theory of q u a n t u m
+groups.
+
+
+
+References
+ 1. [Br] Breliariaer, M.R., Moody, R.V., Patera, J.: Tables of dominant weight multiplicities for
+    representation of simple Lie groups. New York: Dekker 1984
+ 2. FD] Deling, P., Milne, J.S.: Tannakian Categories in Hodge cicles, motives and simura
+    varieties. Lecture Notes in Mathematics, vol. 900. Berlin, Heidelberg, New York: Springer
+    1982
+ 3. [Drl] Drinfeld, V.G.: Proceedings of the International Congress of Mathematicians, vol. 1,
+    p. 798-820. Berkeley, California: New York: Academic Press 1986
+ 4. [Dr2] Drinfeld, V.G.: Quasicommutative Hopf algebras. Algebra and Anal. 1, (1989)
+ 5. [FRT] Faddeev, L., Reshetikhin, N., Takhtajan, L.: Quantized Lie groups and Lie algebras.
+    LOMI-preprint, E-14-87, 1987, Leningrad
+ 6. [FY] Freyd, P.J., Yetter, D.N.: Braided compact closed categories with applications to low
+    dimensional topology. Preprint (1987)
+ 7. [JS] Joyal, A., Street, R.: Braided Manoidal categories. Macquarie Math. Reports. Report
+    No. 860081 (1986)
+ 8. [JO] Jones, V.F.R.: A polynomial invariant of Knots via yon Neumann algebras. Bull. Am.
+    Math. Soc. 12, 103-111 (1985)
+ 9. [KT] Tsuchiya, A., Kanlie, Y.: Vertex operators in the conformal field theory on PI and
+    monodromy representations of the braid group. In: Conformal field theory and solvable
+    lattice models. Lett. Math. Phys. 13, 303 (1987)
+10. [KV] Kauffman, L.H., Vogel, P.: Link polynomials and a graphical calculus. Preprint (1987)
+11. [K] Kirillov, A.N.: q-analog of Clebsch-Gordon coefficients for slz. Zap. Nauch. Semin.
+    LOMI, 170, 1988
+12. [KR] Kirillov, A.N., Reshetikhin, N.Yu.: Representation of the algebra Uq(sl2), q-
+    orthogonal polynomials and invariants of links. LOMI-preprints, E-9-88, Leningrad 1988
+13. [L] Luztig, G.: Quantum deformations of certain simple modules over enveloping algebras.
+    M.I.T. Preprint, December 1987
+14. [Ma] MacLane, S.: Natural associativity and commutativity. Rice Univ. Studies 49, 28~46
+    (1963)
+15. [MS] Moore, G., Seiberg, N.: Classical and quantum conformal field theory. Commun.
+    Math. Phys. 123, 177 254 (1989)
+16. IRe1] Reshetikhin, N.Yu.: Quantized universal enveloping algebras, the Yang-Baxter
+    equation and invariants of links. I. LOMI-preprint E-4-87 (1988), II. LOMI-preprint E-17-87
+    (1988)
+17. [Re2] Reshetikhin, N.Yu.: Quasitriangular Hopfalgebras and invariants of Tangles. Algebra
+    and Anal. 1, (1988) (in Russian)
+18. [RS] Reshetikhin, N.Yu., Semenov:Tian-Shansky, M.A.: Quantum R-matrices and factori-
+    zation problem in quantum groups. J. Geom. Phys. v. V (1988)
+26                                                          N. Yu. Reshetikhin and V. G. Turaev
+
+19. [RO] Rosso, M.: Repr6sentations irr6ductibels de dimension finie du q-analogue de l'alg6bre
+    enveloppante d'une alg+bre de Lie simple. C.R. Acad. Sci. Paris, t. 305, Se'rie 1,587-590 (1987)
+20. [Tul] Turaev, V.G.: The Yang-Baxter equation and invariants of links. Invent. Math. 92,
+    527 553 (1988)
+21. [Tu2] Turaev, V.G.: The Conway and Kauffman modules of the solid torus with an appendix
+    on the operator invariants of tangles. LOMI Preprint E-6-88. Leningrad (1988)
+    Turaev, V.G.: Operator invariants of tangles and R-matrices. To appear in Izv. An SSSR
+22. [Ye] Yetter, D.N.: Category theoretic representations of Knotted graphs in Sa, Preprint
+23. [Wi] Witten, E.: Quantum field theory and the Jones polynomial. Commun. Math. Phys. (in
+    press)
+
+
+Communicated by A. Jaffe
+
+Received March 21, 1989
+

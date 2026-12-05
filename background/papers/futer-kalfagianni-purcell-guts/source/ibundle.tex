@@ -1,0 +1,1344 @@
+Recall that we are trying to relate geometric and topological aspects
+of the knot complement $S^3\setminus K$ to quantum invariants and
+diagrammatic properties.  So far, we have identified an
+essential state surface $S_A$, and we
+have found a polyhedral decomposition of $M_A = S^3\cut S_A$.  On the
+one hand, the surface $S_A$ is known to have relations to 
+ the Jones and colored Jones polynomials \cite{dasbach-futer...,
+  dasbach-lin:head-tail, fkp:PAMS}.  On the other hand, the Euler characteristic
+of the \emph{guts} of $M_A$, whose definition is recalled immediately
+below, is known to have relations to the volume \cite{ast}.  As
+mentioned in the introduction, we will see in Chapter
+\ref{sec:applications} that the Euler characteristic of the guts of
+$M_A$ forms a bridge between geometric and quantum invariants.
+In this chapter, we take a first step toward computing this
+Euler characteristic, using the polyhedral decomposition from Chapter
+\ref{sec:polyhedra}.
+
+By the annulus version of the JSJ decomposition\index{JSJ decomposition!characteristic submanifold}, there is a canonical
+way to decompose $M_A= S^3\cut S_A$ along a collection of essential
+annuli that are disjoint from the parabolic locus.  (In our case,
+recall from Definition
+\ref{def:cut} that the parabolic locus of $M_A$ will be the remnant of the
+boundary of a regular neighborhood of $K$ in $M_A$.)  The JSJ decomposition yields two kinds of pieces: the
+\emph{characteristic submanifold}\index{characteristic submanifold},
+consisting of $I$--bundles\index{$I$--bundle} and Seifert fibered
+pieces, and the \emph{guts}\index{guts}, which admit a hyperbolic
+metric with totally geodesic boundary.  We consider the components of
+the characteristic submanifold of $M_A$ which affect Euler
+characteristic.  In this chapter, we show that such components
+decompose into well--behaved pieces.  In particular, we show that they
+are spanned by essential product disks (Definition \ref{def:epd})
+which are each embedded in a single polyhedron of the polyhedral
+decomposition of $M_A$ from Chapter \ref{sec:polyhedra}.  This is the
+content of Theorem \ref{thm:epd-span}, which is the main result of the
+chapter.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Maximal $I$--bundles}\label{sec:Ibdls}
+Let $B$ be a component of the characteristic submanifold of $M_A$; so
+$B$ is either a Seifert fibered component or an $I$--bundle.  Our
+first observation implies that only $I$--bundles can have non-trivial
+Euler characteristic.
+
+\begin{lemma}  \label{lemma:Ibdl}
+Let $B$ be a component of the the characteristic submanifold of
+$M_A$. Then $\chi(B) \leq 0$, and $B$ can come in one of two flavors:
+\begin{enumerate}
+\item If $\chi(B)<0$, then $B$ is an $I$--bundle. We call such
+  components
+\emph{non-trivial}\index{$I$--bundle!non-trivial component}\index{non-trivial component of $I$--bundle}.
+
+\item If $\chi(B)=0$, then $B$ is a solid torus.
+  We call these solid tori \emph{trivial}.
+\end{enumerate}
+\end{lemma}
+
+The reason for this terminology is that removing a solid torus $B$
+does not affect the Euler characteristic of what remains. Thus, for
+computing the Euler characteristic of the guts, one only needs to
+worry non-trivial $I$--bundles.
+
+
+\begin{proof}
+Recall that by Lemma  \ref{lemma:handlebody}, $M_A$ is topologically a handlebody, 
+with non-positive Euler characteristic. To find the characteristic submanifold, we cut $M_A$ along essential annuli. Thus every component of the complement of these annuli will again have non-positive Euler characteristic.
+
+The component $B$ is either an $I$--bundle or a Seifert fibered
+piece. If $B$ is an $I$--bundle, then $\chi(B)$ will vanish if and
+only if $B$ is a solid torus (viewed as an $I$--bundle over an annulus
+or M\"obius band).
+
+Next, suppose $B$ is a Seifert fibered component.  Since $M_A$
+is a handlebody, its fundamental group is free, and
+ cannot contain a $\ZZ \times \ZZ$ subgroup.  On
+the other hand, $B$ is a Seifert fibered $3$--manifold with boundary.
+Its base orbifold $O$ must be an orbifold with boundary.  But $B$
+cannot contain any essential tori, hence the orbifold $O$ cannot
+contain any essential loops.  This is possible only if $O$ a disk with
+at most one cone point, and $B$ is a solid torus, with zero Euler
+characteristic.
+\end{proof}
+
+The main result of this chapter is that all the non-trivial components
+of $I$--bundle can be found by studying \emph{essential product
+  disks}.
+
+
+\begin{define}  \label{def:epd}
+An \emph{essential product disk}\index{essential product disk (EPD)}\index{EPD} (EPD for short) is a properly
+embedded essential disk in $M_A$, whose boundary meets the parabolic
+locus of $M_A$ twice. See Figure \ref{fig:EPD}.
+\end{define}
+
+\begin{figure}
+\psfrag{S}{$S_A$}
+\psfrag{P}{$P$}
+ \includegraphics{figures/Fig_EPD.eps}
+\caption{Left: an EPD in $M_A$. 
+Center: the product structure of the EPD. Right: the corresponding subgraph of $H_A$  contains  a 2-edge loop. In this example, the two segments come from different twist regions in the link diagram.}
+\label{fig:EPD}
+\end{figure}
+
+
+Essential product disks play an important role in computing guts in
+Lackenby's volume estimates for alternating
+links \cite{lackenby:volume-alt}.  They will play an important role in
+our setting as well.
+
+Recall that $M_A$ is a handlebody, so certainly it admits a number of
+compression disks. However, a compression disk for $M_A$ that is
+disjoint from the parabolic locus would be a compression disk for
+$S_A$; by Theorem \ref{thm:incompress}, such disks cannot exist.
+Similarly, a compression disk for $M_A$ that meets the parabolic locus
+only once would be a boundary compression disk for $S_A$; by Theorem
+\ref{thm:incompress}, such disks also cannot exist.  Thus essential
+product disks can be seen as the simplest compression disks for $M_A$.
+
+Notice that a regular neighborhood of an essential product disk is an
+$I$--bundle, and is thus contained in the characteristic submanifold  of
+$M_A$. 
+
+
+\begin{define}\label{def:span}
+Let $B$ be an $I$--bundle in the characteristic submanifold of $M_A$.
+We say that a finite collection of disjoint essential product disks
+$\{D_1, \dots, D_n \}$ \emph{spans}\index{spans} $B$ if $B \setminus
+(D_1 \cup \dots \cup D_n)$ is a finite collection of prisms (which are
+$I$--bundles over a polygon) and solid tori (which are $I$--bundles
+over an annulus or M\"obius band).
+\end{define}
+
+Our main result in this chapter is the following theorem, which
+reduces the problem of understanding the $I$--bundle in the
+characteristic submanifold of $M_A$ to the problem of understanding
+and counting EPDs in individual polyhedra. For instance, the EPD of Figure \ref{fig:EPD} is embedded in a lower polyhedron. In the following chapters
+we will study such EPDs.
+
+
+\begin{theorem}\label{thm:epd-span}\index{$I$--bundle!is spanned by EPDs}
+Let $B$ be a non-trivial component of the characteristic submanifold
+of $M_A$. Then $B$ is spanned by a collection of essential product
+disks $D_1, \dots, D_n$, with the property that each $D_i$ is embedded
+in a single polyhedron in the polyhedral decomposition of $M_A$.
+\end{theorem}
+
+The proof of the theorem will occupy the remainder of this
+chapter. Before we give an outline of the proof, we need the following
+definition. %, which appears in \cite{lackenby:volume-alt}.
+
+\begin{define}
+  A surface $S$ in $M_A$ is \emph{parabolically
+    compressible}\index{parabolically compressible} if there
+  is an embedded disk $E$ in $M_A$ such that:
+  \begin{enumerate}
+    \item[(i)] $E \cap S$ is a single arc in $\bdy E$;
+    \item[(ii)] the rest of $\bdy E$ is an arc in $\bdy M_A$ that has
+      endpoints disjoint from the parabolic locus $P$ of $M_A$ and
+      that intersects $P$ in at most one transverse arc;
+    \item[(iii)] 
+ $E$ is not parallel into $S$ under an isotopy that keeps $E \cap S$ fixed and keeps $E \cap P$ on the parabolic locus.   
+%	    $E \cap S$ is not parallel in $S$ to an arc in $\bdy
+%	      S$ that contains at most one component of $S\cap P$.
+  \end{enumerate}
+  We say $E$ is a
+  \emph{parabolic compression disk}\index{parabolic compression disk}.
+  (See \cite[Figure 5]{lackenby:volume-alt}.) 
+  \label{def:para-compress}
+\end{define}
+
+Definition \ref{def:para-compress} differs slightly from the corresponding definition in Lackenby's work \cite[Page 209]{lackenby:volume-alt}. Conditions (i) and (ii) are exactly the same, while our condition (iii) is slightly less restrictive.
+
+If $D$ is an essential product disk and $E$ is a parabolic compression
+for $D$, then compressing $D$ to the parabolic locus along $E$ will produce
+a pair of new essential product disks, $D'$ and $D''$. See Figure
+\ref{fig:para-compression}. Observe that if $D, D_1, \ldots, D_n$ span
+an $I$--bundle $B$, then $D', D'', D_1, \ldots, D_n$ will span $B$ as
+well. Thus we may perform parabolic compressions at will, without
+losing the property that the disks in question span $B$.
+
+\begin{figure}
+  \includegraphics{figures/twist-EPD2.eps}
+  \hspace{.2in}
+  \includegraphics{figures/twist-sfce.eps}
+  \hspace{.2in}
+  \includegraphics{figures/twist-EPD1.eps}
+  \caption{The EPD shown in the left panel parabolically compresses
+  to the EPDs shown in the right panel.}
+  \label{fig:para-compression}
+\end{figure}
+
+\begin{proof}[Top-level proof of Theorem  \ref{thm:epd-span}]
+
+The argument has three main steps:
+
+\begin{enumerate}
+\item[{\underline {Step 1}:}]
+Given a non-trivial component $B$ of the characteristic submanifold
+of $M_A$ we show $B$ meets the parabolic locus
+(Proposition \ref{prop:Ibdl-parabolic}).
+
+\item[{\underline {Step 2}:}]
+We show that if a component $B$ as above meets the parabolic locus, it is
+spanned by essential product disks
+(Proposition \ref{prop:some-epds-span}).
+
+\item[{\underline {Step 3}:}]
+We show that every essential product disk in $M_A$ parabolically
+compresses to a collection of essential product disks, each of which
+is embedded in a single polyhedron (Proposition \ref{prop:epds-poly}).
+\end{enumerate}
+
+Step 2 will be completed by straightforward topological argument.  On
+the other hand, Steps 1 and 3 require a number of technical tools that
+we will develop in the next sections.  Thus we postpone the proofs
+of all three propositions until the end of the chapter.  Modulo these
+propositions, the proof of Theorem \ref{thm:epd-span} is
+complete.
+\end{proof}
+
+Here is the outline of the rest of the chapter.  Section
+\ref{sec:normal-squares} uses normal surface theory to examine pieces
+of the boundaries of $I$--bundles.  Section \ref{sec:para-compress}
+uses tentacle chasing arguments to force parabolic compressions.  In
+Section \ref{subsec:pfthmepd-span}, we put it all together to
+finish the proof of Steps 1--3. In Section \ref{sec:gensigmahomo}, we discuss the (straightforward) 
+extension to $\sigma$--adequate, $\sigma$--homogeneous diagrams.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Normal squares and gluings}\label{sec:normal-squares}
+
+In this section, we will consider properties of normal squares\index{normal!square}
+(i.e. normal disks with four sides; see Definitions \ref{def:normal} and \ref{def:normal-disk}).
+In Lemma \ref{lemma:squares}, we will see that normal squares arise
+naturally as intersections of annuli, boundary components of our
+characteristic submanifold, and our ideal polyhedra.  With this in
+mind, we need to examine how normal squares glue across white faces of
+the ideal polyhedra.  The results of this section, which are of a
+somewhat technical nature, will be used to examine this gluing.
+
+
+\begin{lemma}
+Let $B_0$ be a component of the maximal $I$--bundle for $M_A$ with
+negative Euler characteristic.  Then $B_0$ contains a product bundle
+$Y=Q \times I$, where $Q$ is a pair of pants.  Moreover, when put into
+normal form in a prime decomposition of $M_A$, the three annuli of
+$\bdy Y$ are composed of disjointly embedded normal squares.
+\label{lemma:squares}
+\end{lemma}
+
+The proof of Lemma \ref{lemma:squares} should be compared to that of
+\cite[Lemma 7.1]{agol:guts}.
+
+\begin{proof}
+Since $B_0$ is a $3$--dimensional submanifold of $S^3$, it must be
+orientable.  Thus $B_0$ is either the product $I$--bundle over an
+orientable surface $F$, or the twisted $I$--bundle over a
+non-orientable surface $F$.  In either case, since $\chi(B_0) =
+\chi(F) < 0$, $F$ contains a pair of pants $Q$. (In a non-orientable
+surface, cutting a once--punctured M\"obius band along an
+orientation--reversing closed curve produces a pair of pants.) The
+$I$--bundle over the pair of pants $Q$ must be trivial, so $B_0$
+contains a product bundle $Y = Q \times I$.
+
+Consider the three annuli of $\bdy Y$.  We view the union of these
+three annuli as a single embedded surface.  Move this surface into
+normal form in the polyhedral decomposition of $M_A$, keeping the
+surface embedded.  The annuli of $\bdy Y$ stay disjoint.  The
+intersection of the annuli with the faces of the polyhedra cuts the
+annuli into polygons, each of which must have an even number of edges
+due to the checkerboard coloring of the polyhedra.
+
+Consider an arc of intersection between the white faces and an annulus
+$A \subset \bdy Y$. If this arc $\alpha$ starts and ends on the same
+boundary circle of $A$, then $A$ cuts off a bigon disk. An outermost
+such arc would cut off a normal bigon in a single polyhedron -- but by
+Proposition \ref{prop:no-normal-bigons}, there are no normal
+bigons. Thus the arc $\alpha$ must run from one boundary circle of $A$
+to the other boundary circle. Because every arc of intersection
+between $\bdy Y$ and the white faces is of this form, every normal
+disk must be a square.
+\end{proof}
+
+While studying the checkerboard surfaces of alternating links,
+Lackenby has obtained useful results by super-imposing normal squares in the
+upper polyhedron onto normal squares in the lower polyhedron
+\cite{lackenby:volume-alt}.  For alternating knots and links, the
+$1$--skeleton of each polyhedron is the $4$--valent graph of the link
+projection; thus there is a natural ``identity map'' from one
+polyhedron to the other. Lackenby's method will also be useful for our
+results, although we need to take some care defining maps between the
+upper and lower polyhedra.
+
+
+For each white face $W$, the disk $W$ appears as a face of the upper
+polyhedron and exactly one lower polyhedron.  These two faces are
+glued via the gluing map\index{gluing map}, which is just the reverse
+of the cutting moves we did in Chapter \ref{sec:decomp} to form the
+polyhedra.
+
+\begin{define} \label{def:clockwise}
+Let $W$ be a white face of the upper polyhedron $P$, and suppose that
+$W$ has $n$ sides. For the purpose of defining continuous functions,
+picture $W$ as a regular $n$--gon in $\RR^2$.  Let $W'$ be the face of
+a lower polyhedron that is glued to $W$ in the polyhedral
+decomposition.  Then we define a \emph{clockwise map}\index{clockwise map}
+$\clock\co W \to W'$ to be the composition of the gluing map with a
+$2\pi/n$ clockwise rotation. In other words, both the gluing map and
+the clockwise map send $W$ to $W'$, but the two maps differ by one
+side of the polygon.
+\end{define}
+
+Combinatorially, in the upper polyhedron, white faces are sketched
+with edges on tentacles and non-prime switches, and with vertices
+adjacent to a state circle at the top--right (bottom--left) at a
+crossing, or segment of $H_A$, as in the right of Figure
+\ref{fig:nonprime-top} on page \pageref{fig:nonprime-top}.  However in
+the lower polyhedron, white faces are drawn with vertices in the
+center of segments of $H_A$, as in Figure \ref{fig:nonprime-lower} on
+page \pageref{fig:nonprime-lower}.  The gluing map gives the white
+faces on the upper polyhedron a slight rotation counterclockwise,
+moving a vertex adjacent to a segment of $H_A$ to lie at the center of
+that same segment, and then maps the region on the upper polyhedron to
+the corresponding region on the lower polyhedron by the identity.  See
+Figure \ref{fig:clockwise}.  On the other hand, instead of rotating
+counterclockwise in the upper polyhedron to put vertices at the
+centers of segments of $H_A$, $\clock$ rotates clockwise to the
+nearest adjacent edge in the clockwise direction.
+
+
+\begin{figure}
+  \input{figures/clockwise-example.pstex_t}
+  \caption{An example showing the image of an arc $\beta$ under (a) the gluing
+    map, and (b) the clockwise map\index{clockwise map!example}.}
+  \label{fig:clockwise}
+\end{figure}
+
+It is instructive to compare our setting with Menasco's polyhedral
+decomposition of alternating links \cite{menasco:polyhedra}. In an
+alternating diagram $D(K)$, the state surface $S_A$ is a (shaded)
+checkerboard surface for $K$, and the union of all the white faces of
+the polyhedra is the other (white) checkerboard surface $S_B$. If the
+$1$--skeleta of both the top polyhedron and the bottom polyhedron are
+identified with the $4$--valent graph of $D(K)$, then the gluing map
+rotates all white faces counterclockwise and all shaded faces
+clockwise. In other words, on all the white faces, the identity map
+differs from the gluing map by a clockwise rotation. Furthermore, the
+identity map is of course defined on the entire polyhedron, not just on
+the white faces.
+
+In our case, the clockwise map $\clock$ is an analogue of the identity
+map, and also differs from the gluing map by a $2\pi/n$ clockwise
+rotation. In keeping with the analogy, the domain of definition of
+$\clock$ can be extended beyond the white faces (although not all the
+way to the entire top polyhedron).
+
+\begin{lemma}
+\label{lemma:clockwise}
+Let $U$ be a polyhedral region of the projection plane, that is, a
+region of the complement of $s_A \cup (\cup_i \alpha_i)$. Let $W_1,
+\ldots, W_n$ be the white faces in $U$, and let $P'$ be the lower
+polyhedron associated to $U$. Then the clockwise map $\clock: W_1 \cup
+\ldots \cup W_n \to P'$ has the following properties:
+\begin{enumerate}
+\item\label{cws:item1} If $x$ and $y$ are points on the boundary of
+  white faces in $U$ that belong to the same shaded face of the upper
+  polyhedron $P$, then $\clock(x)$ and $\clock(y)$ belong to the same
+  shaded face of $P'$.
+
+\item\label{cws:item2} Let $S \subset P$ be a normal square in the upper
+  polyhedron, such that the white faces $V$, $W$ intersected by $S$
+  belong to $U$. Let $\beta_v = S \cap V$ and $\beta_w = S \cap W$.
+  Then the arcs $\clock(\beta_v)$ and $\clock(\beta_w)$ can be joined
+  along shaded faces to give a normal square $S' \subset P'$, defined
+  uniquely up to normal isotopy. We write $S' = \clock(S)$.
+
+\item\label{cws:item3} If $S_1$ and $S_2$ are disjoint normal squares
+  in $P$, all of whose white faces belong to $U$, then $S'_1$ and
+  $S'_2$ are disjoint normal squares in $P'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For conclusion \eqref{cws:item1}, let $F$ be a shaded face of the
+upper polyhedron $P$, and let $x$ and $y$ be points on $(\bdy F) \cap
+U$.  Then $x$ and $y$ can be connected by an arc $\gamma$ running
+through $F$, and we can make $\gamma$ simple with respect to $F$
+(Definition \ref{def:simple-face}).  If the arc $\gamma$ is parallel
+to an ideal edge $e$ of the upper polyhedron, then $x,y \in e$, hence
+$\clock(x), \clock(y) \in \clock(e)$, and the conclusion holds.
+Otherwise, the arc $\gamma$ must cross some state circle $C$, hence is
+non-trivial.  Because both of its endpoints are in the same polyhedral
+region, in fact $\gamma$ must cross $C$ twice, first running upstream
+and then downstream by Lemma \ref{lemma:utility}.  Thus we can split
+$\gamma$ into two disjoint arcs beginning at $C$, running downstream,
+and terminating in the same polyhedral region.  By Lemma
+\ref{lemma:parallel-stairs} (Parallel stairs), $\gamma$ must run up
+and down a pair of right--down staircases, and by part
+\eqref{i:same-steps} of that lemma, the first state circle $C_1$ that
+$\gamma$ crosses when running from $x$ to $y$ must be the same as the
+last state circle $C_1$.  Now $C_1 \subset \bdy U$ corresponds to a
+shaded face $F'$ of the lower polyhedron $P'$ (see Figure
+\ref{fig:nonprime-lower} on page \pageref{fig:nonprime-lower}). Thus
+both $\clock(x)$ and $\clock(y)$ must lie on the boundary of $F'$.
+
+For \eqref{cws:item2}, let $S \subset P$ be a normal square, such that
+the white faces $V$, $W$ intersected by $S$ belong to $U$. Let
+$u,x,y,z$ be the four points of intersection between $S$ and the edges
+of $P$, such that $u,x \in \bdy V$ and $y,z \in \bdy W$. Then $x,y$
+lie on the boundary of the same shaded face $F$. By conclusion
+\eqref{cws:item1}, $\clock(x), \clock(y)$ belong to the same shaded
+face $F' \subset P'$. Since $F'$ is simply connected by Theorem
+\ref{thm:simply-connected}, $\clock(x)$ and $\clock(y)$ can be
+connected by a unique isotopy class of arc in $F'$. Similarly,
+$\clock(z)$ and $\clock(u)$ can be connected by a unique isotopy class
+of arc in a shaded face of $P'$. These normal arcs in shaded faces
+combine with the arcs $\clock(\beta_v) \subset \clock(V)$ and
+$\clock(\beta_w) \subset \clock(W)$ to form a normal square $S'
+\subset P'$, which is unique up to normal isotopy.
+ 
+For conclusion \eqref{cws:item3}, let $S_1$ and $S_2$ be disjoint
+normal squares in $P$, all of whose white faces belong to $U$. The
+arcs of $S_1$ and $S_2$ that lie in white faces of $U$ are mapped
+homeomorphically (hence disjointly) to white faces in $P'$. Thus it
+remains to check that the arcs of $S_1'$ and $S_2'$ are also disjoint
+in the shaded faces. Suppose that both $S_1$ and $S_2$ pass
+through a shaded face $F$, disjointly. Then we can label points
+$w,x,y,z$, in clockwise order around $\bdy F$, such that $S_1$
+intersects $\bdy F$ at points $w,x$ and $S_2$ intersects $F$ at points
+$y,z$. Then the four points $\clock(w), \clock(x), \clock(y),
+\clock(z)$ are also arranged in clockwise order around a shaded face
+$F'$ of $P'$. Thus $S_1'$ and $S_2'$ are disjoint in $F'$.
+\end{proof}
+
+
+One part of proving the main result in this chapter is to show that
+certain normal squares in the upper polyhedron are parabolically
+compressible. For that, we will map them to squares in the lower
+polyhedra, using the clockwise map and Lemma \ref{lemma:clockwise},
+and consider their intersections with certain normal squares in the
+lower polyhedra.  We use the following lemma, which is due to Lackenby
+\cite[Lemma 7]{lackenby:volume-alt}. We include the proof for
+completeness.
+
+\begin{lemma}
+  \label{lemma:marcs}
+  Let $P$ be a prime, checkerboard--colored polyhedron with 4--valent
+  vertices. Let $S$ and $T$ be normal squares in $P$, which have been 
+  moved by normal isotopy into a position that minimizes their
+intersection number. Then $S$ and
+  $T$ are either disjoint, or they have an
+  essential intersection in two faces of the same color.
+\end{lemma}
+
+Recall, from Definition \ref{def:prime} on page \pageref{def:prime}, that a polyhedron $P$ is
+prime if it contains no normal bigons. By Proposition
+\ref{prop:no-normal-bigons} on page \pageref{prop:no-normal-bigons}, our polyhedra are all prime.
+
+\begin{proof}
+The four sides of $S$ run through four distinct faces of the
+polyhedron, as do the four sides of $T$.  A side of $S$ intersects a
+side of $T$ at most once.  If all four sides of $S$ intersect sides of
+$T$, then $S$ and $T$ are isotopic and can be isotoped off each other.
+So $S$ and $T$ intersect at most three times.  However, $\bdy S$ and
+$\bdy T$ form closed curves on the boundary of the polyhedron, hence
+$S$ intersects $T$ an even number of times, so $0$ or $2$ times.  If
+twice, suppose $S$ and $T$ intersect in faces of opposite color.  Then
+each arc of $S\setminus T$ and $T\setminus S$ intersects the edges of
+the polyhedron an odd number of times.  Hence one of the four
+complementary regions of $S\cup T$ has two points of intersection with
+the edges of the polyhedron in its boundary.  Because the polyhedron
+is prime, this gives a bigon which cannot be normal, hence $S$ and $T$
+can be isotoped off each other.
+\end{proof}
+
+
+This lemma has the following useful consequence, illustrated in Figure
+\ref{fig:squares-int}.
+
+
+\begin{lemma}
+\label{lemma:squares-int} 
+Let $P$ be a prime, checkerboard--colored polyhedron with 4--valent
+vertices. Let $S$ and $T$ be normal squares in $P$, moved by normal
+isotopy to minimize their intersection number.  Suppose that $S$ and
+$T$ pass through the same white face $W$, and that the edges $S \cap
+W$ and $T \cap W$ differ by a single rotation of $W$ (clockwise or
+counterclockwise).  Then exactly one of the following two conclusions
+holds:
+\begin{enumerate}
+\item\label{squares-int:1} Each of $S$ and $T$ cuts off a single ideal
+  vertex in $W$, and $S$ and $T$ are disjoint.
+\item\label{squares-int:2} Neither $S$ nor $T$ cuts off a single
+  vertex in $W$. The two normal squares intersect in $W$ and in
+  another white face $W'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{figure}
+  \begin{center}
+    \begin{tabular}{ccccc}
+      \eqref{squares-int:1} & \includegraphics{figures/squares-noint}
+      & \hspace{.2in} & \eqref{squares-int:2} &
+      \includegraphics{figures/squares-int}
+    \end{tabular}
+  \end{center}
+  \caption{Cases \eqref{squares-int:1} and \eqref{squares-int:2} of
+    Lemma \ref{lemma:squares-int} are illustrated for an example.
+    Note if \eqref{squares-int:2} happens, $S$ and $T$ intersect in
+    two white faces.}
+  \label{fig:squares-int}
+\end{figure}
+
+
+\begin{proof}
+First, suppose that $S$ cuts off a single ideal vertex in $W$.  Then
+so does $T$.  Hence $S$ and $T$ do not intersect in $W$.  By Lemma
+\ref{lemma:marcs}, we can conclude that if $S$ and $T$ intersect at
+all, they intersect in two shaded faces, $F$ and $G$.  Since $W$ meets
+each shaded face at only one edge, $S \cap W$ and $T \cap W$ must run
+in parallel through $W$.  Thus their intersections in $F$ and $G$ can
+be isotoped away, and $S$ and $T$ are disjoint.  This proves
+\eqref{squares-int:1}.
+
+Next, suppose that $S$ does not cut off a single ideal vertex in $W$.
+Then neither does $T$.  Thus, since $S \cap W$ and $T \cap W$ differ
+by a clockwise or counterclockwise rotation of $W$, they must have an
+essential intersection.  By Lemma \ref{lemma:marcs}, they must also
+intersect in another white face $W'$. This proves
+\eqref{squares-int:2}.
+\end{proof}
+
+
+When case \eqref{squares-int:1} of Lemma \ref{lemma:squares-int}
+holds, note that there is a parabolic compression of $S$, through $W$,
+to the single ideal vertex of $W$ that it cuts off.  Similarly for
+$T$.
+
+\begin{define}
+  Let $P$ be a truncated, checkerboard--colored ideal polyhedron. Then
+  a \emph{normal trapezoid}\index{normal!trapezoid} in $P$ is a normal
+  disk that passes through two shaded faces, one white face, and one
+  truncated ideal vertex.
+\label{def:trapezoid}
+\end{define}
+
+Trapezoids give the following analogue of Lemma \ref{lemma:squares-int}.
+
+\begin{lemma}\label{lemma:trapezoid}
+  Let $P$ be a prime, checkerboard--colored polyhedron with 4--valent
+  vertices. Let $S$ be a normal square in $P$, and $T$ a normal
+  trapezoid. Suppose that $S$ and $T$ pass through the same white face
+  $W$, and that their arcs of intersections with $W$ differ by a
+  single rotation (clockwise or counterclockwise). Then $S$ and $T$
+  are disjoint, and each of $S$ and $T$ is parabolically compressible
+  to an ideal vertex of $W$.
+\end{lemma}
+
+\begin{proof}
+Let $T'$ be a normal square obtained by pulling $T$ off an ideal
+vertex, into a white face $W'$. Then $S$ and $T'$ are normal squares
+that satisfy the hypotheses of Lemma \ref{lemma:squares-int}.  Because
+$T'$ cuts off a single ideal vertex of $W'$, $S$ and $T'$ cannot
+intersect in that white face.  Thus conclusion \eqref{squares-int:1}
+of Lemma \ref{lemma:squares-int} holds: $S$ and $T'$ are disjoint, and
+each one cuts off a single ideal vertex in $W$. Thus $S$ and $T$ are
+also disjoint, and each one is parabolically compressible to an ideal
+vertex of $W$.
+\end{proof}
+
+By applying Lemmas \ref{lemma:squares-int} and \ref{lemma:trapezoid}, we will show that many normal
+squares are also parabolically compressible. See e.g.\  the proof of Lemma \ref{lemma:trap-compress} for a preview of the argument.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Parabolically compressing normal
+  squares}\label{sec:para-compress}
+
+Results of Section \ref{sec:normal-squares} are enough to handle normal
+squares with sides in the same polyhedral region.   Note this is all
+that occurs for alternating knots, as in \cite{lackenby:volume-alt}.
+In this section, we will use tentacle chasing arguments\index{tentacle chasing} to extend our
+tools, so that we can deal with normal squares with their sides in
+different polyhedral regions.  This is the content of the next
+proposition, which is the main result in this section.
+
+\begin{prop}
+  \label{prop:square-compress}
+  Let $S$ be a normal square in the upper polyhedron, with boundary
+  consisting of arcs $\beta_v$, $\beta_w$ on white faces $V$ and $W$,
+  and arcs $\sigma_1$, $\sigma_2$ on shaded faces.  Suppose that $V$
+  and $W$ are in different polyhedral regions.  Finally, suppose that
+  $S$ is glued to a normal square $T$ at $W$.  Then $S$ cuts off a
+  single ideal vertex in $W$, hence is parabolically
+  compressible at $W$.
+\end{prop}
+
+Proposition \ref{prop:square-compress} is a crucial ingredient for the
+proof of the main result of the chapter, Theorem \ref{thm:epd-span},
+which is given in the next section.  Before we give the proof of the
+proposition, we need to establish some technical lemmas.  We advise the
+reader that only the statement of Proposition
+\ref{prop:square-compress}, and not those of the intermediate
+technical lemmas, are required for the proof of Theorem
+\ref{thm:epd-span}.  Thus readers eager to get to the proof of the
+main result of the chapter may, at this point, move to the next
+section, on page \pageref{subsec:pfthmepd-span}, without loss of
+continuity.  However, several of the technical lemmas in the remainder
+of this section are repeatedly used in Chapter \ref{sec:epds}.
+
+
+
+\begin{lemma}[Opposite sides\index{Opposite sides lemma}]
+Let $S$ be a normal square with boundary arcs $\beta_v$ and $\beta_w$
+on white faces $V$ and $W$, and arcs $\sigma_1$ and $\sigma_2$ on
+distinct shaded faces.  Suppose $\sigma_1$ and $\sigma_2$ intersect
+the same state circle $C$.  Then the intersections are in tentacles
+attached to edges on opposite sides of $C$, and $C$ must separate $V$
+and $W$.  
+\label{lemma:opp-sides}
+\end{lemma}
+
+Recall again that arcs in a shaded face can only intersect state circles
+at the heads of tentacles, adjacent to segments of $H_A$. (See Definitions
+\ref{def:tentacle} and
+\ref{def:tentacle-direct}, as well as  Figure \ref{fig:tentacle-mult}, on page
+\pageref{fig:tentacle-mult}.)  Lemma \ref{lemma:opp-sides} (Opposite
+sides) asserts that under the given hypotheses, $\sigma_1$ and
+$\sigma_2$ run adjacent to heads of tentacles attached to $C$, but
+adjacent to segments on opposite sides of $C$.
+
+\begin{proof}
+We will first show that $C$ must separate $W$ and $V$, and then that
+when we direct $\sigma_1$ and $\sigma_2$ to run across $C$ away from
+$V$ and toward $W$, one of $\sigma_1$, $\sigma_2$ runs upstream and
+one runs downstream.  This will imply the result.
+
+Suppose, by way of contradiction, that $C$ does not separate $V$ and
+$W$, but that both lie on the same side of $C$.  Then both $\sigma_1$
+and $\sigma_2$ must intersect $C$ twice.  Direct $\sigma_1$ and
+$\sigma_2$ away from $V$.  We may assume each is simple with respect
+to its shaded face.  Now Lemma \ref{lemma:utility} (Utility lemma)
+implies that both arcs cross $C$ first running upstream, then running
+downstream.  Consider the portion of the arcs running downstream.
+These are both running downstream from $C$, connected at their ends by
+$\beta_w$.  This contradicts part \eqref{i:no-white-face} of Lemma
+\ref{lemma:parallel-stairs} (Parallel stairs).
+
+Now, suppose $C$ separates $V$ and $W$, but $\sigma_1$ and $\sigma_2$
+run in the same direction across $C$.  Then, switching $V$ and $W$ if
+necessary, we may assume that both $\sigma_1$ and $\sigma_2$ run away
+from $V$ across $C$ in the downstream direction.  Again we have arcs
+$\sigma_1$ and $\sigma_2$ running downstream from $C$, connected at
+their ends by $\beta_w$.  Again this contradicts Lemma
+\ref{lemma:parallel-stairs} (Parallel stairs).  
+\end{proof}
+
+
+\begin{lemma}[Entering polyhedral region\index{Entering polyhedral region lemma}]
+Let $S$ be a normal square with boundary consisting of arcs $\beta_v$
+and $\beta_w$ on white faces $V$ and $W$, and arcs $\sigma_1$ and
+$\sigma_2$ on shaded faces.  Suppose also that $V$ and $W$ are in
+distinct polyhedral regions $R_V$ and $R_W$.  Then (up to relabeling),
+when $\sigma_1$ and $\sigma_2$ are directed away from $V$ towards $W$,
+we have the following: 
+\begin{enumerate}
+\item The arc $\sigma_1$ first enters $R_W$ through a state circle $C$
+  running in the downstream direction, and immediately connects to
+  $\beta_w$ (i.e., without intersecting any additional state circles
+  or non-prime arcs).
+\item The arc $\sigma_2$ first enters $R_W$ either through $C$ running
+  upstream, or through a non-prime arc with both endpoints on $C$.  In
+  any case, if $\sigma_2$ crosses $C$, then it must do so only once,
+  running upstream.
+\end{enumerate}
+\label{lemma:enter-RW}
+\end{lemma}
+
+\begin{proof}
+Since $V$ and $W$ are in distinct polyhedral regions, they are either
+on opposite sides of some state circle, or if they are not on opposite
+sides of any state circle, they are separated by a non-prime arc
+$\alpha$ with both endpoints on a state circle $C$.  In the latter
+case, $C$ does not separate $V$ and $W$, nor does any state circle
+contained inside the non-prime half-disk bounded by $\alpha$ and $C$
+separate $V$ and $W$. We distinguish two cases.
+
+\smallskip
+
+{\underline{Case 1:}} Suppose that $V$ and $W$ are separated by a
+non-prime arc $\alpha$ with both endpoints on some state circle $C$,
+but that $C$ does not separate $V$ and $W$.  Suppose also that within
+the non-prime half-disk bounded by $\alpha$ and $C$ that contains
+$W$, no other state circle separates $V$ and $W$.  Without loss of
+generality, we may suppose that $\alpha$ is innermost with this
+property with respect to $W$, that is, that $\alpha$ is the non-prime
+arc with this property closest to $W$.
+
+Notice that one of $\sigma_1$, $\sigma_2$ must cross $C$, since the
+arcs are on distinct shaded faces.  After relabeling, we may assume
+$\sigma_1$ crosses $C$.  Since $V$ and $W$ are on the same side of
+$C$, $\sigma_1$ must actually cross $C$ twice.  But then Lemma
+\ref{lemma:utility} (Utility lemma) implies that it crosses $C$ first
+running upstream, then running downstream.  So $\sigma_1$ crosses
+running downstream when it enters $R_W$.
+
+Since $\sigma_1$ is running downstream, it will be adjacent to some
+state circle $C_4$ attached to $C$ by a segment of the graph $H_A$.
+By assumption, $C_4$ does not separate $V$ and $W$.
+
+Since $\sigma_1$ is going downstream, Lemma \ref{lemma:downstream}
+(Downstream continues down) implies that it can only continue
+downstream next, or cross a non-prime arc with $W$ inside, or exit the
+shaded face immediately to $\beta_w$.  The first of these three
+possibilities cannot happen: $\sigma_1$ cannot continue downstream,
+else it crosses into $C_4$, and must cross back out, which is
+impossible by Lemma \ref{lemma:utility} (Utility lemma).  The second
+possibility also cannot hold by assumption:  $\alpha$ was assumed to
+be innermost with respect to $W$.  Thus the only possibility is that
+$\sigma_1$ exits the shaded face immediately to $\beta_w$.
+
+If $\sigma_2$ also crosses $C$, then it must do so twice, since its
+endpoints are not separated by $C$.  Lemma \ref{lemma:utility}
+(Utility lemma) implies that $\sigma_2$ first crosses $C$ running
+upstream, then crosses running downstream.  But now $\sigma_1$ and
+$\sigma_2$ both cross $C$ running downstream, then have endpoints
+attached at $\beta_w$.  This contradicts Lemma
+\ref{lemma:parallel-stairs} (Parallel stairs).  So $\sigma_2$ does
+not cross $C$, which implies it enters $W$ across a non-prime arc, as
+desired.
+
+\smallskip
+
+{\underline{Case 2:}} Suppose that $V$ and $W$ are on opposite sides
+of some state circle.  Then there is some such state circle which is
+closest to $W$.  Call this state circle $C_W$.  The arcs $\sigma_1$
+and $\sigma_2$ must both intersect $C_W$.  By Lemma
+\ref{lemma:opp-sides} (Opposite sides), the intersections are in
+opposite directions, when $\sigma_1$ and $\sigma_2$ are both directed
+toward $W$.  Relabel, if necessary, so that $\sigma_1$ is the arc
+running downstream toward $W$ across $C_W$.
+  
+Since $\sigma_1$ is running downstream, it will be adjacent to some
+state circle $C_4$ attached to $C_W$ by a segment of the graph $H_A$.
+Again since $\sigma_1$ is running downstream, Lemma
+\ref{lemma:downstream} (Downstream continues down) implies that it can
+only go downstream next, or cross a non-prime arc with $W$ inside, or
+exit the shaded face to $\beta_w$.  The first possibility cannot
+happen: $\sigma_1$ cannot continue downstream, else it crosses into
+$C_4$, and must cross back out, which is impossible by Lemma
+\ref{lemma:utility} (Utility lemma).  Suppose the second possibility
+holds, that is that $\sigma_1$ crosses a non-prime arc $\alpha$ with
+$W$ inside.  This non-prime arc $\alpha$ has both endpoints on $C_4$,
+and $C_4$ does not separate $V$ and $W$ by choice of $C_W$.  Moreover,
+within the non-prime half-disk bounded by $\alpha$ and $C_4$ which
+contains $W$, no state circle can separate $V$ and $W$, again by
+choice of $C_W$.  Thus if this second possibility holds, we are in
+Case 1, with $C_4$ playing the role of $C$, and the lemma is true
+(after relabeling $\sigma_1$ and $\sigma_2$ again).
+
+The only remaining possibility is that $\sigma_1$ exits the shaded
+face immediately to $\beta_w$ after crossing $C_W$.  This proves
+statement (1) of the Lemma, with $C= C_W$.
+
+Finally, the fact that $\sigma_2$ must cross $C$ running upstream, if
+it crosses $C$ at all, follows immediately from the fact that
+$\sigma_1$ crosses $C$ running downstream, and Lemma
+\ref{lemma:opp-sides} (Opposite sides).
+\end{proof}
+
+
+\begin{lemma}
+Let $S$ be a normal square with boundary arcs $\beta_v$ and $\beta_w$
+on white faces $V$ and $W$, and arcs $\sigma_1$ and $\sigma_2$ on
+shaded faces.  Suppose $V$ and $W$ are in distinct polyhedral regions
+$R_V$ and $R_W$.  Let $C_W$ be the state circle in the conclusion of
+Lemma \ref{lemma:enter-RW} (Entering polyhedral region), and relabel
+if necessary so that $\sigma_1$ and $\sigma_2$ are as in the
+conclusion of that Lemma, when directed away from $V$ towards $W$.
+Suppose, moreover, that arc $\sigma_2$ does not immediately connect to
+$\beta_w$ after it first enters $R_W$. Then, $\sigma_2$ runs across a
+state circle $C_2$ running upstream, then eventually crosses $C_2$
+again into $R_W$ running downstream, at which point it immediately
+connects to $\beta_w$ (i.e. without crossing any other state circles).
+\label{lemma:sigma_2-connect}
+\end{lemma}
+
+Note that Lemmas \ref{lemma:enter-RW} and
+\ref{lemma:sigma_2-connect} imply that if $\sigma_2$ does not
+immediately connect to $\beta_w$, the region $R_W$ is of the form
+shown in Figure \ref{fig:w-picture}.
+
+Essentially, what these two lemmas say is that $\sigma_1$ only enters
+the region $R_W$ once, to connect to $\beta_W$.  The arc $\sigma_2$,
+on the other hand, may enter $R_W$, then leave and travel elsewhere,
+but when it returns it will not leave again, but connect immediately
+to $\beta_W$.
+
+
+\begin{figure}
+  \begin{center}
+    \input{figures/w-picture.pstex_t}
+    \hspace{.2in}
+    \input{figures/non-prime-wpicture.pstex_t}
+  \end{center}
+  \caption{The region $R_W$ in the case that $\sigma_2$ does not
+    immediately connect to $\beta_w$.  Left: Initially $\sigma_2$
+    enters $R_W$ by running upstream.  Right: Initially $\sigma_2$
+    enters $R_W$ along a non-prime arc.  In both cases, $\sigma_2$
+    runs across a state circle $C_2$ and eventually re-enters $R_W$.}
+  \label{fig:w-picture}
+\end{figure}
+
+\begin{proof}
+If after entering $R_W$, $\sigma_2$ does not immediately meet
+$\beta_w$, then it must cross a state circle or non-prime arc first.
+It does not cross a non-prime arc, for if so, it would enter a
+non-prime half-disk bounded by the non-prime arc and some state
+circle $C$, so must exit this non-prime half-disk along $C$, and by
+Lemma \ref{lemma:np-shortcut} (Shortcut lemma), must do so running
+downstream.  Then $\sigma_2$ must cross $C$ again, to re-enter $R_W$,
+but then Lemma \ref{lemma:utility} (Utility lemma) implies it must
+first cross running upstream.  This is impossible.  So $\sigma_2$ does
+not cross a non-prime arc on the boundary of $R_W$ between entering
+$R_W$ and connecting to $\beta_w$.
+
+Similarly, $\sigma_2$ cannot follow a tentacle downstream after
+crossing into $R_W$, or as above it would not be able to re-enter
+$R_W$.  The only other possibility is that $\sigma_2$ follows a
+tentacle upstream, crossing into a state circle $C_2$.  Then
+$\sigma_2$ must exit out of $C_2$.  Lemma \ref{lemma:utility} (Utility
+lemma) implies that $\sigma_2$ exits $C_2$ in the downstream
+direction.
+
+Now $\sigma_2$ is running downstream, so will be on the tail of a
+tentacle adjacent to a state circle $C_3$, attached to $C_2$ by a
+segment of $H_A$.  Since $\sigma_2$ is running downstream, Lemma
+\ref{lemma:downstream} (Downstream) implies it either continues
+running downstream, crossing into $C_3$, or crosses a non-prime arc
+$\alpha$ with $W$ on the opposite side, or exits the shaded face to
+$\beta_w$.  The first possibility cannot hold: $\sigma_2$ cannot cross
+$C_3$ running downstream, since it must cross out again to meet
+$\beta_w$, and this condradicts Lemma \ref{lemma:utility} (Utility
+lemma).
+
+The seccond possibility will also lead to a contradiction.  If
+$\sigma_2$ crosses a non-prime arc $\alpha$ with $W$ on the opposite
+side, then $\alpha$ would have both endpoints on the state circle
+$C_3$.  The non-prime half-disk containing $W$ bounded by $\alpha$
+and $C_3$ is therefore separated from the region containing $C_W$.
+But this is impossible: $C_W$ meets the boundary of $R_W$.  So the
+second possibility cannot hold either.
+
+The only remaining possibility is that $\sigma_2$ immediately connects
+to $\beta_w$, as desired.
+\end{proof}
+
+We are now ready to give the proof of Proposition
+\ref{prop:square-compress}: a normal square $S$ whose white faces are
+in different polyhedral regions, which is glued to a normal square in
+a lower polyhedron, must parabolically compress.
+
+
+
+
+
+
+
+
+
+\begin{proof}[Proof of Proposition \ref{prop:square-compress}]
+As usual, let $\sigma_1$ and $\sigma_2$ be the arcs of the square $S$
+on the shaded faces.  By Lemma \ref{lemma:enter-RW} (Entering
+polyhedral region), we may assume that $\sigma_1$ enters $R_W$, the
+polyhedral region containing $W$, by crossing a state circle $C_W$ in
+the downstream direction, and then immediately connects to $\beta_w$.
+We may also assume that $\sigma_2$ enters either in the upstream
+direction or across a non-prime arc.
+
+\smallskip
+
+\underline{Case 1:} Suppose first that $\sigma_2$ also meets $\beta_w$
+immediately, without meeting any other boundary components of $R_W$.
+Then the region $R_W$ and the arc $\beta_w$ will have the form of one
+of the two graphs shown in Figure \ref{fig:head-nonprime},
+corresponding to the two possibilities for $\sigma_2$.
+
+\begin{figure}[h]
+	\input{figures/head-nonprime.pstex_t}
+  \caption{Regions $R_W$ in the case $\sigma_2$ connects immediately
+    to $\beta_W$.}
+  \label{fig:head-nonprime}
+\end{figure}
+
+If the region marked $X$ in the diagrams of Figure
+\ref{fig:head-nonprime} contains state circles, then if we push the
+endpoints of the arc $\beta_w$ to the state circle on the outside in
+each diagram, we form a non-prime arc $\alpha$, bounding state circles
+on either side.  This contradicts the maximality of our prime
+decomposition, Definition \ref{def:max-nonprime}.  
+Thus the diagrams in Figure \ref{fig:head-nonprime} must contain no
+state circles in the regions marked $X$.  Then in both cases, the
+tentacle running through $X$ around the interior of the outermost
+state circle will terminate at the top of the tentacle where $\beta_w$
+has its other endpoint, as illustrated.  Thus $\beta_w$ cuts off a
+single ideal vertex of the white face $W$.  But then the portion of
+the white disk bounded by these two shaded faces and the arc $\beta_w$
+forms a parabolic compression disk for $S$, as desired.
+
+\smallskip
+
+\underline{Case 2:} Now suppose that $\sigma_2$ does not immediately
+connect to $W$ after crossing $C_W$.  Then Lemma
+\ref{lemma:sigma_2-connect} implies that the region $R_W$ is as shown
+in Figure \ref{fig:w-picture}.
+ Recall that by assumption, $S$ is glued to a square $T$ in the lower
+polyhedron at $W$.  Apply the clockwise map to $\beta_w$, sending it
+to an arc which differs from the arc of $T$ lying in $W$ by a
+clockwise rotation.  The image of $\beta_w$ is shown in Figure
+\ref{fig:beta-image}.
+
+\begin{figure}
+  \input{figures/beta-image.pstex_t}
+  \caption{Image of $\beta_w$ under clockwise map $\phi\co W \to W$.
+    Note there is an arc (dotted red) running through two state
+    circles and a single segment of $H_A$ connecting its endpoints.
+    All red arcs shown form a normal trapezoid in the lower
+    polyhedron}
+    \label{fig:beta-image}
+\end{figure}
+
+Notice in the lower polyhedron that there exists an arc through two
+innermost disks (boundary components of $R_W$) adjacent to a single
+segment of $H_A$ which connects the endpoints of the image of
+$\beta_w$ under the clockwise map; see Figure \ref{fig:beta-image}.
+In fact, this gives a normal trapezoid $S'$ contained in the lower
+polyhedron with one of its sides on $W$, two sides on the two shaded
+faces corresponding to the two innermost disks, and a side running
+over the ideal vertex of the polyhedron corresponding to the center of
+this edge of $H_A$.
+
+Recall that we have the normal square $T$ in the lower polyhedron
+with one side on the white face $W$, differing from the side of $S'$
+on $W$ by a single clockwise rotation.  Lemma \ref{lemma:trapezoid}
+implies that  $S'$ and $T$ are  parabolically compressible to an
+ideal vertex of $W$. Thus, $S$ is parabolically compressible at
+$W$.
+\end{proof}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{$I$--bundles are spanned by essential product
+  disks}\label{subsec:pfthmepd-span}
+
+We can now complete the proof of Theorem \ref{thm:epd-span}.  Recall
+from the beginning of the chapter that the proof of Theorem
+\ref{thm:epd-span} required three steps, whose proofs we have
+postponed until now.  The first step, Proposition
+\ref{prop:Ibdl-parabolic}, relies on the following general lemma, which will also be needed in Chapter \ref{sec:spanning}.
+
+\begin{lemma}[Product rectangle in white face]\label{lemma:product-in-face}\index{Product rectangle in white face lemma}
+Let $B$ be an $I$--bundle in $M_A$, whose vertical boundary is
+incompressible. Suppose that $B$ has been moved by isotopy to minimize
+its intersections with the white faces. Then, for any white face $W$,
+the intersection $B \cap W$ is a union of product rectangles whose
+product structure comes from the $I$--bundle structure of $B$. In
+other words, each component of $B \cap W$ has the form
+$$D = \alpha \times I,$$
+where $\alpha \times \{0 \}$ and $\alpha \times \{1 \}$ are sub-arcs
+of ideal edges of $W$. 
+\end{lemma}
+
+\begin{proof}
+Suppose, first, that $B = Q \times I$ is a product $I$--bundle over an
+orientable base $Q$. At the end of the proof, we will consider the
+case of a non-orientable base.
+
+Let $D$ be a component of $B \cap W$. Notice that $\bdy D$ cannot
+contain any simple closed curves in the interior of $W$, because an
+innermost such curve would bound a compression disk for $\bdy B$, and
+can be removed by isotopy. Similarly, $\bdy D$ cannot contain an arc
+from an ideal edge of $W$ to the same ideal edge, since an outermost
+such arc can be removed by isotopy.
+
+Truncate the ideal vertices of $W$, so that every ideal vertex becomes
+an arc (parallel to the parabolic locus). Abusing notation slightly,
+the portion of $D$ in this truncated face is still denoted $D$. Then,
+by the above paragraph, $D$ must be a $2n$--gon, with sides $\alpha_1,
+\beta_1, \ldots, \alpha_n, \beta_n$. Here, every $\alpha_i$ is a
+sub-arc of an ideal edge of $W$ (and comes from the horizontal
+boundary of $B$), while every $\beta_i$ is a normal arc that connects
+distinct ideal edges of $W$ (and comes from the vertical boundary of
+$B$).
+
+We claim that every $\beta_i$ spans the product bundle $B = Q \times
+I$ top to bottom. For, suppose for concreteness that both endpoints of
+$\beta_1$ are on $Q \times \{ 1 \}$. Then $\beta_1 \subset W$ is
+parallel to $Q \times \{ 1 \}$ through $Q \times I$, which gives a
+boundary compression disk for the white face $W$. This contradicts
+Lemma \ref{lemma:white-incompress} on page
+\pageref{lemma:white-incompress}, proving the claim. Note that this
+implies $n$ is even.
+
+Next, we claim that $n = 2$. For, suppose for a contradiction that $n
+> 2$. Then the sides $\alpha_1$ and $\alpha_3$ belong to the same (top
+or bottom) boundary of $B$, say $Q \times \{ 1 \}$. There is an arc
+$\gamma$ through the polygon $D \subset W$ that connects $\alpha_1$ to
+$\alpha_3$. This arc is parallel to $Q \times \{ 1 \}$ through $Q
+\times I$, which again gives a boundary compression disk,
+contradicting Lemma \ref{lemma:white-incompress}.
+We conclude that $D$ is a rectangle, with $\alpha_1, \alpha_2$
+horizontal and $\beta_1, \beta_2$ vertical. Thus, after an appropriate
+isotopy, $D$ is a vertical rectangle in the product structure on $B$.
+
+\smallskip
+
+Now, suppose that $B = Q \widetilde{\times} I$, where $Q$ is
+non-orientable. Let $\gamma_1, \ldots, \gamma_n$ be a maximal
+collection of disjoint, embedded, orientation--reversing loops in
+$Q$. Then the $I$--bundle over each $\gamma_i$ is a M\"obius band
+$A_i$. Furthermore, $Q \setminus (\cup \gamma_i)$ is an orientable
+surface $Q_0$, such that $B_0 = B \setminus (\cup A_i)$ is a product
+$I$--bundle over $Q_0$.
+Let $W$ be a white face, and let $D$ be a component of $B \cap W$. By
+the orientable case already considered, every component of $B_0 \cap
+W$ is a product rectangle $\alpha \times I$. Also, $A_i \cap W$ is a
+union of arcs, hence the regular neighborhood of each vertical
+M\"obius band $A_i$ intersects $W$ in rectangular product strips. Each
+of these strips respects the $I$--bundle structure of $B$. Thus $D$ is
+constructed by joining together several product rectangles of $B_0
+\cap W$, along product rectangles in the neighborhood of $A_i \cap
+W$. Therefore, all of $D$ is a product rectangle, as desired.
+\end{proof}
+
+
+%	Each of these steps is complete in one of the
+%	following three propositions.
+
+\begin{prop}  \label{prop:Ibdl-parabolic}{\rm [Step 1]}
+  Let $B$ be a non-trivial $I$--bundle of the characteristic
+  submanifold of $M_A$.  Then $B$ meets the parabolic locus of $M_A$.
+\end{prop}
+
+\begin{proof}
+Recall that since $B$ be is non-trivial we have $\chi(B)<0$.  By Lemma
+\ref{lemma:squares}, $B$ contains a product bundle $Y=Q \times I$,
+where $Q$ is a pair of pants.  Moreover, when put into normal form in
+a prime decomposition of $M_A$, the three annuli of $\bdy Y$ are
+composed of disjointly embedded normal squares.  Label the squares
+$S_1, \dots, S_n$.  Observe each has the form of a product $S_i =
+\gamma_i \times I$, where $\gamma_i$ is a sub-arc of $\partial Q$.
+
+If some $S_i$ is parabolically compressible, observe that the
+parabolic compression disk $E$ that connects $S_i$ to the parabolic
+locus is itself a product $I$--bundle, which can be homotoped to have
+product structure matching that of $S_i$.  Hence $E \subset B$, and
+$B$ borders the parabolic locus, as desired.
+
+If $Y$ passes through more than one lower polyhedron, some square
+$S_i$ must pass through white faces in different polyhedral
+regions. Thus, by Proposition \ref{prop:square-compress}, $S_i$ is
+parabolically compressible. Hence, as above, $B$ borders the parabolic
+locus.
+
+For the rest of the proof, assume that every $S_i$ is parabolically
+incompressible, and so $Y$ is entirely contained in the upper
+polyhedron and exactly one lower polyhedron $P$.  This assumption will
+lead to a contradiction.
+
+Consider the intersections between $Y = Q \times I$ and the white faces.
+By Lemma \ref{lemma:product-in-face}, each component of intersection 
+is a product rectangle $\alpha \times I$, where $\alpha$
+is an arc through the interior of $Q$.
+%
+Thus $Y$ intersects the individual polyhedra in a finite number of
+prisms, each of which is the product of a polygon with an interval.
+Vertical faces of the prism alternate between product rectangles on
+white faces and normal squares $S_i$.  Let $Y_0 = Q_0 \times I$ be the
+prism whose base polygon has the greatest number of sides.  Since $Q$
+is a pair of pants, and has negative Euler characteristic, $Q_0$ must
+have at least six sides, half of which lie on normal squares $S_i$.
+See Figure \ref{fig:pants-prism}.
+
+\begin{figure}
+\begin{overpic}{figures/Fig_pants-prism.eps}
+\put(66, 12){$T_0$}
+\put(78, 26){$T_1$}
+\put(85, 9){$T_2$}
+\put(93, 26){$T_3$}
+\put(75.7, 15){$V$}
+\put(95, 15){$W$}
+\put(16, 18){$Q_0$}
+\end{overpic}
+\caption{Left: the product bundle $Q \times I$ for a pair of pants
+  $Q$. Right: the prism $Q_0 \times I$.}
+    \label{fig:pants-prism}
+\end{figure}
+
+Let $T_1, \dots, T_k$ denote the normal squares that bound $Y_0$,
+listed in order.  By the above, $k\geq 3$.  Let $V$ be the white face
+containing the rectangle of $Y_0$ between $T_1$ and $T_2$, and let $W$
+be the white face containing the rectangle between $T_2$ and $T_3$.
+Finally, let $T_0$ denote the normal square of $\bdy Y$ glued to $T_2$
+at the white face $V$.  Thus each $T_j$ is one of the $S_i$,
+relabeled.  Note that if $Y_0$ is contained in the upper polyhedron,
+then so are $T_1, \dots, T_k$, but $T_0$ is contained in the lower
+polyhedron.  Similarly, if $Y_0$ is in the lower polyhedron, then so
+are $T_1, \dots, T_k$, but $T_0$ is in the upper polyhedron.
+
+Using Lemma \ref{lemma:clockwise}, map all the $T_j$ to the lower
+polyhedron, by the clockwise map.  If $T_0$ is in the upper polyhedron,
+let $T_0'$ be its image under the clockwise map.  Otherwise, if $T_0$
+is in the lower polyhedron, let $T_0' = T_0$.  Similarly, if $T_i$,
+$1\leq i\leq k$ is in the upper polyhedron, let $T_i'$ be its image
+under the clockwise map.  Otherwise, let $T_i' = T_i$.  Notice that
+because $T_1, \dots, T_k$ are pairwise disjoint, Lemma
+\ref{lemma:clockwise}(3) implies that $T_1', \dots, T_k'$ must also be
+disjointly embedded in the lower polyhedron $P$.
+
+Now, since $T_0$ is glued to $T_2$ across the white face $V$, $T_0'$
+must differ from $T_2'$ by a single rotation of $V$.  Since we are
+assuming that $T_0'$ and $T_2'$ cannot be parabolically compressible
+at $V$, Lemma \ref{lemma:squares-int} implies $T_0'$ and $T_2'$ must
+intersect, both in $V$ and in the other white face met by $T_2'$,
+which recall is the face $W$.
+
+\begin{figure}
+  \input{figures/stripes.pstex_t}
+  \caption{Normal squares in the lower polyhedron that occur in the
+    proof of Proposition \ref{prop:Ibdl-parabolic}. }
+  \label{fig:stripes}
+\end{figure}
+
+Now, $T_1'$ runs parallel to $T_2'$ through $V$.  Thus $T_0'$ must
+also intersect $T_1'$, and again Lemma \ref{lemma:squares-int} implies
+that $T_0'$ and $T_1'$ intersect in $W$.  Similarly, $T_3'$ runs
+parallel to $T_2'$ through $W$, so Lemma \ref{lemma:squares-int}
+implies that $T_0'$ intersects $T_3'$ in $W$ and in $V$.  But now,
+$T_1'$, $T_2'$, and $T_3'$ are disjoint normal squares through $V$ and
+$W$, so must be parallel, and in particular, $T_2'$ must separate
+$T_1'$ and $T_3'$.  See Figure \ref{fig:stripes}.  On the other hand,
+$T_1'$, $T_2'$ and $T_3'$ are all lateral faces of the same
+contractible prismatic block $Y_0$.  This is a contradiction.
+\end{proof}
+
+The following proposition supplies Step 2 of the proof. We note that
+the proof of the proposition is a straightforward topological argument
+that doesn't use any of the machinery we have built.
+
+
+\begin{prop}  \label{prop:some-epds-span}{\rm [Step 2]}
+  Suppose $B$ is a non-trivial connected component of the maximal
+  $I$--bundle of $M_A$, which meets the parabolic locus.  Then $B$ is
+  spanned by essential product disks.
+\end{prop}
+
+\begin{proof}
+Since $B$ is a $3$--dimensional submanifold of $S^3$, it is
+orientable.  Hence $B$ is either the product $I$--bundle over an
+orientable surface $F$, or the twisted $I$--bundle over a
+non-orientable surface $F$.  In either case, $\chi(F)<0$.  Since $B$
+meets the parabolic locus of $M_A$, so does $F$.
+  
+We may fill $F$ with disjoint edges with endpoints on the parabolic
+locus of $F$, subdividing $F$ into disjoint triangles.  Now consider
+the set of points lying over any such edge of the triangulation.  This
+will be an essential product disk, meeting the parabolic locus of
+$M_A$ at those points that lie over the endpoints of the edge, and
+meeting $S_A$ elsewhere.  Remove all such essential product disks from
+$B$.
+
+In $F$, removing such arcs gives a finite collection of open disks.
+The $I$--bundle over such a disk is a prism over a triangle, so we
+have satisfied the definition of spanning, Definition \ref{def:span}.
+\end{proof}
+
+
+
+To complete the third and  final step of the proof of Theorem
+\ref{thm:epd-span}, we need the following lemma.
+
+\begin{lemma}  \label{lemma:trap-compress}
+  Suppose $S$ is a normal disk in the upper polyhedron, glued to a
+  normal disk $T$ in the lower polyhedron along a white face $W$.  If
+  one of $S$ or $T$ is a normal trapezoid and the other is either a
+  normal trapezoid or a normal square, then both $S$ and $T$
+  parabolically compress at $W$.
+\end{lemma}
+
+
+\begin{proof}
+For each of $S$ and $T$, define normal squares $S'$ and $T'$ in the
+following way. If $S$ is a normal square, then let $S'=S$. If $S$ is a
+trapezoid, then let $S'$ be the normal square obtained by pulling $S$
+off the parabolic locus, and into a white face $V$. Similarly, if $T$
+is a normal square, we let $T'=T$; otherwise, if $T$ is a trapezoid,
+we define $T'$ to be the normal square obtained by pulling $T$ off the
+parabolic locus.
+
+Notice that the resulting squares $S'$ and $T'$ are glued to each
+other at $W$.  By Proposition \ref{prop:square-compress}, if $V$ and
+$W$ do not belong to the same region of $s_A \cup (\cup_i \alpha_i)$,
+$S'$ is parabolically compressible at $W$.  If $S'$ parabolically
+compresses at $W$, then so does $T'$ (because it is glued to $S'$ at
+$W$).
+
+Thus, we may assume that $V$ and $W$ belong to the same region of the
+complement of $s_A \cup (\cup_i \alpha_i)$.  Then the entire boundary
+of $S'$ can be mapped to the boundary of a square $S''$ in the lower
+polyhedron containing $T'$, via the clockwise map of Definition
+\ref{def:clockwise} and Lemma \ref{lemma:clockwise}.
+
+By hypothesis, either $S$ or $T$ (or both) is a trapezoid. Thus either
+$S''$ or $T'$ cuts off a single ideal vertex in a white face other
+than $W$, hence $S''$ and $T$ do not intersect in any white face other
+than $W$.  This means we must have conclusion \eqref{squares-int:1} of
+Lemma \ref{lemma:squares-int}: $S''$ and $T'$ do not intersect at all,
+and each of them cuts off an ideal vertex of $W$.  Therefore, both $S$
+and $T$ are parabolically compressible at $W$.
+\end{proof}
+
+
+
+\begin{prop}  \label{prop:epds-poly} {\rm [Step 3]}
+  Let $D$ be an essential product disk in $M_A$.  Then $D$
+  parabolically compresses to a collection of essential product disks,
+  each of which is embedded in a single polyhedron.
+\end{prop}
+
+
+\begin{proof}
+Let $D$ be an essential product disk in $M_A$.  If $D$ is disjoint
+from all white faces, then we are done: $D$ is contained in a single
+polyhedron.
+
+If $D$ meets white faces, then they split it into disks $S_1, \dots,
+S_n$.  Because our polyhedra cannot contain any normal bigons (Lemma
+\ref{prop:no-normal-bigons}), every arc of intersection between $D$
+and a white face must run from one side of $D$ to the opposite side.
+Thus $S_1$ and $S_n$ are normal trapezoids, and $S_2, \dots, S_{n-1}$
+are normal squares.
+Consider $S_1$ and $S_2$.  One of these is in the upper polyhedron,
+and one in the lower.  They meet at a white face $W$.  Lemma
+\ref{lemma:trap-compress} implies that both $S_1$ and $S_2$ must
+parabolically compress at $W$.  So $D$ compresses to essential product
+disks $D_1$ and $D_2$, where $D_1$ is the compressed image of $S_1$
+and $D_2$ is the compressed image of $S_2\cup \dots \cup S_n$.  Repeat
+this argument for the essential product disk $D_2$.  Continuing in
+this manner, we see that $D$ parabolically compresses to essential
+product disks, each in a single polyhedron.
+\end{proof}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{The $\sigma$--adequate, $\sigma$--homogeneous
+  setting}\label{sec:gensigmahomo}
+
+All the results of this chapter also hold in the setting of the
+ideal polyhedral decomposition for $\sigma$--adequate,
+$\sigma$--homogeneous diagrams.  Here, we briefly discuss this
+generalized setting.
+
+Lemma \ref{lemma:squares} holds, and the proof requires no changes.
+Hence in the characteristic $I$--bundle, we may find a product bundle
+$Y=Q\times I$, where $Q$ is a pair of pants and the annuli of
+$\partial Y$ are composed of embedded normal squares.
+
+ 
+In Definition \ref{def:clockwise}, the \emph{clockwise map} was defined
+to map faces of the upper polyhedron to faces of the lower.  Each of
+our white faces in the $\sigma$--homogeneous case is contained in an
+all--$B$ or all--$A$ polyhedral region.  In the latter case, we use
+the same clockwise map as before.  As the map is identical, all the
+results in that section hold.  In the all--$B$ case, rather than
+mapping by one rotation in the clockwise direction, we need to map by one
+rotation in the counter-clockwise direction.  However, the properties
+in Lemma \ref{lemma:clockwise} will still hold in the all--$B$ case,
+and the proof goes through without change.
+
+We then have Lemma \ref{lemma:marcs}, which discusses the intersections of normal
+squares in a checkerboard polyhedron. This lemma is due to Lackenby \cite[Lemma
+  7]{lackenby:volume-alt}, and holds in complete generality. This
+immediately implies Lemma \ref{lemma:squares-int}: two normal squares
+with arcs in the same white face which differ by a single rotation,
+will either each cut off a single ideal vertex in that face and not
+intersect at all, or intersect nontrivially in both of their
+corresponding white faces.  We also obtain Lemma
+\ref{lemma:trapezoid}.
+
+The results of Section \ref{sec:para-compress} will hold as
+well.  A check through their proofs indicates that they require
+the named lemmas from Chapter \ref{sec:polyhedra}, which we have shown to hold
+in the $\sigma$--adequate, $\sigma$--homogeneous case.  In particular,
+Proposition \ref{prop:square-compress} holds: A normal square whose
+white faces are in different polyhedral regions, glued to a normal
+square in a lower polyhedron, must parabolically compress.  More
+particularly, it will cut off a single ideal vertex in the white face.
+The proof of the proposition uses Lemmas \ref{lemma:enter-RW} and
+\ref{lemma:sigma_2-connect}, as well as Lemma \ref{lemma:trapezoid},
+which continue to hold.  There are two cases of the proof.  The second
+uses the clockwise map.  In the case that the polyhedral region is
+all--$B$, we must use the ``counter-clockwise map'' instead.
+This requires reflecting the figures that illustrate the proof, but 
+ the combinatorics of the situation will remain unchanged.
+
+
+Finally, we step through the results of Section
+\ref{subsec:pfthmepd-span}.  Lemma \ref{lemma:product-in-face}
+(Product rectangle in white face) 
+requires only Lemma \ref{lemma:white-incompress}, which follows
+immediately from Proposition \ref{prop:no-normal-bigons-hom} (No
+normal bigons) in the $\sigma$--adequate, $\sigma$--homogeneous case.
+Hence it continues to hold in this setting.  Similarly, Proposition
+\ref{prop:Ibdl-parabolic} holds. The proof applies verbatim, with the
+sole modification that the ``clockwise map'' must be replaced by the 
+``counter-clockwise map'' in an all--$B$ polyhedral region.
+
+Proposition \ref{prop:some-epds-span} holds without change.
+Lemma \ref{lemma:trap-compress} holds after replacing ``clockwise''
+with ``clockwise or counter-clockwise'' in the proof. Finally, Proposition
+\ref{prop:epds-poly} holds without change.
+
+Thus all the results of this chapter hold for $\sigma$--adequate,
+$\sigma$--homogeneous diagrams.  In particular, the following generalization of
+Theorem \ref{thm:epd-span} 
+reduces the problem of understanding the $I$--bundle 
+of the characteristic submanifold of  $M_{\sigma}=S^3\cut S_{\sigma}$
+to the problem of understanding
+and counting EPDs in individual polyhedra.  
+
+\begin{theorem}\label{thm:sigma-epd-span}
+Let $D$ be a (connected) diagram of a link $K$, 
+and let $\sigma$ be an adequate, homogeneous state of $D$.
+Let $B$ be a non-trivial component of the characteristic submanifold
+of $M_{\sigma} =S^3\cut S_{\sigma}$. Then $B$ is spanned by a collection of essential product
+disks $D_1, \dots, D_n$, with the property that each $D_i$ is embedded
+in a single polyhedron in the polyhedral decomposition of $M_{\sigma}$. \qed
+\end{theorem}
+

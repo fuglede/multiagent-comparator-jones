@@ -1,0 +1,459 @@
+\section{Alternating links}
+\label{sec:AltLink}
+
+Let $Y$ be an oriented three-manifold. Let $|H^2(Y;\Z)|$ denote
+the number of elements in $H^2(Y;\Z)$ provided that $b_1(Y)=0$,
+and let $|H^2(Y;\Z)|=0$ if $b_1(Y)>0$.
+Now, if $L$ is a link in $S^3$,  the determinant of $L$ is defined
+by $\det(L)=|\Delta_{L}(-1)|$, where here $\Delta_L(T)$ denotes the
+Alexander polynomial of $L$. It is well-known (see for
+example~\cite{Lickorish}) that $\det(L)=|H^2(\Sigma(L);\Z)|$.
+
+Recall that the Euler characteristic of $\HFa(Y)$ is given by
+$|H^2(Y;\Z)|$ (c.f. Proposition~\ref{HolDiskTwo:prop:EulerHFa} of~\cite{HolDiskTwo}); in particular,
+$|H^2(Y;\Z)|\leq \rk \HFa(Y)$.  Three-manifolds with $b_1(Y)=0$ for
+which $|H^2(Y;\Z)|=\rk \HFa(Y)$ are called $L$-spaces
+(c.f.~\cite{NoteLens}).  This special class of three-manifolds is
+closed under connected sums and includes all lens spaces and, more
+generally, all Seifert fibered spaces with finite fundamental group;
+other examples are given in~\cite{SomePlumb} and~\cite{NoteLens}.  We
+will prove that if $L$ is a non-split, alternating link, then
+$\Sigma(L)$ is an $L$-space. Indeed, the class of links we work with
+here is wider. To this end, we have the following:
+
+\begin{defn}
+The set ${\mathcal Q}$ of {\em quasi-alternating links} is
+the smallest set of links which satisfies the following properties:
+\begin{enumerate}
+\item the unknot is in ${\mathcal Q}$
+\item the set ${\mathcal Q}$ is closed under the following operation.
+Suppose $L$ is any link which admits a projection
+with a crossing with the following properties:
+\begin{itemize}
+\item both resolutions $L_0, L_1\in {\mathcal Q}$, 
+\item $\det(L_0), \det(L_1)\neq 0$, 
+\item $\det(L)=\det(L_0)+\det(L_1)$;
+\end{itemize}
+then $L\in {\mathcal Q}$.
+\end{enumerate}
+\end{defn}
+
+Note that quasi-alternating in this sense is different from the notion
+of almost-alternating, which appears in the literature (c.f.~\cite{AlmostAlternating}).
+
+\begin{lemma}
+Every link which admits a connected, alternating
+projection  is quasi-alternating.
+\end{lemma}
+
+\begin{proof}
+Recall that a complement of a knot projection in the plane admits a
+checkerboard coloring.  The collection of black regions can be given
+the structure of a planar graph $\Black(L)$, whose vertices correspond to
+black regions and edges correspond to vertices which are corners of
+pairs of black regions.  It is a classical result~\cite{Crowell}
+that if $L$ admits an alternating projection, then the
+determinant of $L$ is the total number of maximal subtrees of the
+black graph of $L$. To fix orientation conventions, when coloring an
+alternating link, we always use the coloring scheme indicated in
+Figure~\ref{fig:ColorConventions}. (Although this choice is irrelevant
+to the present discussion, it becomes vital in pinning down signs in 
+our later statements, especially in Theorem~\ref{thm:AbsGradeAlt}
+and Equation~\eqref{eq:GoLi} below.)
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{ColorConventions.eps}}}
+\caption{\label{fig:ColorConventions}
+{\bf{Coloring conventions for alternating knots.}} 
+We adopt the pictured convention when coloring an alternating projection.}
+\end{figure}
+
+
+We now induct on the determinant of the link.  In the basic case where
+the determinant is one, it follows at once that there is only one
+maximal subtree, and hence that the knot is the unknot.  
+
+For the inductive step,
+it is easy to see that for a reduced alternating projection of $L$, if
+we choose any crossing $x$, both resolutions $L_0$ and $L_1$ at $x$
+are connected, alternating projections of links. Moreover, it is easy
+to see that $\det(L)=\det(L_0)+\det(L_1)$: maximal subtrees of the
+black graph of $L$ which contain, resp. do not contain, the edge
+corresponding to $x$ are in one-to-one correspondence with the maximal
+subtrees of the black graph of $L_i$, resp $L_j$, where here $i,j\in
+\{0,1\}$ and $i\neq j$. Thus, by the inductive hypothesis, 
+the theorem has been established for both $L_0$ and $L_1$; and hence,
+the inductive step follows.
+\end{proof}
+
+Of course, there are quasi-alternating links which are not alternating.
+For a picture of one, see Figure~\ref{fig:Nine47}.
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{Nine47.eps}}}
+\caption{\label{fig:Nine47}
+{\bf A quasi-alternating, but not alternating, knot.}
+The pictured knot $9_{47}$ is quasi alternating: its determinant is $29$,
+and if we resolve the indicated crossing either way, we obtain
+(non-split) alternating links with determinants $5$ and $24$.}
+\end{figure}
+
+\begin{prop}
+\label{prop:AltLink}
+If $L$ is a quasi-alternating link, $\Sigma(L)$ is an $L$-space, i.e.
+$$\HFa(\Sigma(L))\cong
+\Z^{\det(L)}.$$
+\end{prop}
+
+\begin{proof}
+The proposition is now established by induction on the determinant of $L$.
+In the basic case where the determinant is one, it follows at once that
+there is only one maximal subtree, and hence that the knot is the unknot,
+so $\HFa(\Sigma(L))=\HFa(S^3)\cong \Z$.
+
+The bound $\det(L)\leq \rk \HFa(\Sigma(L))$ combined with the long
+exact sequence Proposition~\ref{prop:DCSkeinExactSeq} readily provides
+the inductive step (c.f. Proposition~\ref{NoteLens:prop:LSpaces}
+of~\cite{NoteLens}).
+\end{proof}
+
+When $L$ is quasi-alternating, it is not difficult to calculate the
+absolute gradings of $\HFa(\Sigma(L))$.  To this end, we find it
+convenient to restrict attention to the case where $L$ is a 
+non-split, alternating link.
+
+Let $L$ be a link with a connected, alternating projection, and choose
+a maximal subtree $T$ of the black graph $\Black(L)$, and let
+$\{e_i\}_{i=1}^m$ denote the edges in $Z_T=\Black(L)-T$. Let $V$ denote the
+lattice generated by these edges. We can equip $V$ with a bilinear
+form $$Q\colon V\otimes V \longrightarrow \Z$$ 
+as follows.
+Choose orientations for each edge $e_i\in Z_T$, let $C_i$ denote
+the oriented circuit in $T\cup \{e_i\}$; 
+and if $X$ is any subgraph of $\Black(L)$,
+let $E(X)$ denote the number of edges in $X$. Note that the
+orientation on $e_i$ induces an orientation on the circuit $C_i$.
+Given a pair of
+distinct edges $e_i, e_j\in Z_T$ with the property that $C_i\cap
+C_j\neq \emptyset$, we let
+$$Q(e_i\otimes e_j)= \epsilon(i,j) \cm E(C_i\cap C_j),$$
+where here $\epsilon(i,j)$ is given by
+$$\epsilon(i,j)= 
+\left\{\begin{array}{ll}
++1 &{\text{if the orientation on $C_i\cap C_j$ induced from $C_i$}} \\
+& {\text{is opposite to the one induced from $C_j$;}} \\
+-1 & {\text{otherwise.}}
+\end{array}
+\right.
+$$
+In particular, $Q(e_i\otimes e_i)=-E(C_i)$.
+
+We will realize $Q$ as the intersection
+form of a four-manifold which bounds $\Sigma(L)$ in the proof of
+Theorem~\ref{thm:AbsGradeAlt} below.
+
+A characteristic vector for $M$ is a vector in the lattice $K\in
+V^*$ with $\langle K, v\rangle + Q(v,v)\equiv 0 \pmod{2}$ for
+each $v\in V$. Two characteristic vectors $K$ and $K'$ are said to 
+be equivalent if $K-K'=2Q(v\otimes \cdot)$ for some $v\in V$.
+
+\begin{theorem}
+\label{thm:AbsGradeAlt}
+There is an identification $i$ 
+equivalence classes of characteristic vectors for $Q$
+with $\SpinC$ structures over $\Sigma(L)$.
+Moreover, given an equivalence class of characteristic
+vectors ${\Xi}$, 
+$\HFa(\Sigma(L),i({\Xi}))\cong \Z$ is supported in dimension
+$$d(\Xi)=\frac{\max_{K\in{\Xi}}K^2+b}{4},$$
+where here $K^2$ is the length of $K$ with respect to the inner product on
+$V^*$ induced from $Q$, and $b$ is the number of edges in $Z_T$
+(or, more invariantly, the rank of $H_1(\Black(L);\Z)$).
+\end{theorem}
+
+\begin{remark}
+We emphasize that we are using the coloring conventions pictured in
+Figure~\ref{fig:ColorConventions}, which breaks the apparent symmetry
+between the ``white'' and ``black'' graphs. In fact, using the white
+graph in place of the black graph to construct the form analogous to
+$Q$, it is not difficult to see that we obtain the dimensions of the
+generators for $\HFa(-\Sigma(L))$, whose sign is opposite to those for
+$\HFa(\Sigma(L))$.
+\end{remark}
+
+We break the proof into several pieces. First, we construct a
+four-manifold $X_L$ which bounds $\Sigma(L)$.  To construct $X_L$, fix
+a projection for the link $L$, and let $n$ denote its number of
+crossings. If we form $1$-resolutions at each intersection, we obtain
+a $k$-component unlink. The branched double cover of this manifold is
+$Y_0=\#^{k-1}(S^2\times S^1)$.  Attaching one two-handle for each
+crossing to ``unresolve'' the crossing (as in
+Proposition~\ref{prop:DCSkeinExactSeq}), we obtain a cobordism from
+$Y_0$ to $\Sigma(L)$. Indeed, by filling $Y_0$ by the boundary
+connected sum of $k-1$ copies of $B^3\times S^1$, we obtain a
+four-manifold $X_L$ which bounds $Y$. 
+
+\begin{lemma}
+\label{lemma:IntFormFour}
+If $L$ is a non-split alternating link, the four-manifold $X_L$
+described above is negative-definite. Indeed, there is an
+identification of the form $Q$ on the vector space $V$ described above
+with the intersection form on the two-dimensional homology of $X_L$.
+\end{lemma}
+
+\begin{proof}
+As we have described it, $X_L$ is built from one zero-handle, $k-1$
+one-handles, and $n$ two-handles. In fact, the tree $T$ specifies
+$k-1$ two-handles which cancel the one-handles; i.e. after attaching the
+two-handles from the tree, we obtain the branched double cover of a
+single unknot, which is $S^3$. Now, $X_L$ is obtained from the four-ball
+by surgery on a link in $S^3$ (the branched double cover of the unknot)
+whose components correspond to the remaining edges 
+in $\Black(L)-T$ (i.e. the link components
+are the branched double covers of the arcs with boundary 
+in the unknot, which are associated
+to the edges in $\Black(L)-T$).
+We claim that a choice of orientation on each edge
+$e_i$ simultaneously orients all the components of this link, up to 
+an overall sign.
+
+To see this, we proceed as follows. Let $U$ denote the unknot as
+specified by the tree $T$. Let $\phi$ be a vector field normal to $U$
+which is orthogonal to the kernel of the projection map used in
+describing the knot projection. This vector field $\phi$, of course,
+specifies the blackboard framing of $U$.  The vector field $\phi$ has
+two possible lifts in the branched double cover of the unknot
+(in the sense that there are two lifts in the branched double cover
+of the knot obtained by displacing
+$U$ by $\phi$).  Choose
+one, and denote it ${\widetilde \phi}$ (while the other is denoted
+${\widetilde\phi}'$). Then, the knot corresponding to $e_i$ (thought
+of as an arc connecting $x$ to $y$ in the unknot) is oriented so that
+its tangent vector at $x$ agrees with ${\widetilde \phi}_x$ (as
+opposed to ${\widetilde \phi}'_x$). We denote the oriented knot
+associated to $e_i$ with its orientation by $k_i$.  (Note that the
+other lift of the blackboard framing has the effect of reversing the
+induced orinetations on all the knots $k_i$ simulatneously.)
+
+Next, we argue that the intersection form of $X_L$ is
+negative-definite. We prove this by induction on the number of
+crossings.  The basic case is obvious. Next, recall that
+$$\Big|H^2(\Sigma(L);\Z)\Big|=\Big|H^2(\Sigma(L_0);\Z)\Big|+
+\Big|H^2(\Sigma(L_1);\Z)\Big|,$$  
+so it readily follows that the two-handle from $\Sigma(L_1)$ to
+$\Sigma(L)$ (and also the one from $\Sigma(L)$ to $\Sigma(L_0)$) is
+negative-definite.  Now, it is easily seen that $X_L$ is obtained by
+attaching this negative-definite two-handle to $X_{L_1}$. 
+
+We show that the intersection form on $H_2(X_L;\Z)$ is given by
+$Q$. To this end, observe that if we attach $m$ of the remaining two
+handles $\{e_i\}_{i=1}^m$, to $S^3$, the number of elements in $H^2$
+of the boundary three-manifold (with $\Z$ coefficients) is given by
+the determinant of the matrix $(Q(e_i\otimes e_j))_{i,j\in
+\{1,...,n\}}$, which in turn is obtained from the number of maximal
+subtrees in $T\cup\{e_i\}_{i=1,...,m}$.
+
+In particular, since $X_L$ is negative-definite, it follows at once
+that if we choose a basis for $H_2(X_L;\Z)$ given by the two-handles
+in $X_L$ (with any set of orientations), then if $[e_i]$ the homology
+class corresponding to an edge $e_i$, then
+$\#[e_i]\cap[e_i]=-E(C_{i})$ (since the number of maximal subtrees of
+a circuit is the length of the circuit, and the sign is forced by the
+negative-definiteness). 
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{StandardPicture.eps}}}
+\caption{\label{fig:StandardPicture}
+{\bf{Standard picture for two crossings.}}  If $e_1$ and $e_2$
+correspond to two closed circuits with $m=E(C_1\cap C_2)$ edges in
+common, then the unknot corresponding to the tree $T$, together with
+the two arcs associated to $e_1$ and $e_2$, is isotopic to the picture
+on the left (which depicts a projection of the unknot with $m$
+right-handed half-twists in it, of which two have already been drawn,
+together with two arcs which meet the
+unknot in the specified manner). Passing to the branched double cover
+of the unknot (which in turn is best visualized by unwinding the
+twists on the unknot, at the expense of twisting the arcs
+corresponding to $e_1$ and $e_2$, and then taking the branched double
+cover of these edges to obtain knots $k_1$ and $k_2$, we obtain the picture shown on the right, where the solid line
+indicates the branched locus.}
+\end{figure}
+
+
+When $i\neq j$, $\#[e_i]\cap [e_j]$ is given by the linking number of
+$k_i$ with $k_j$. This in turn is calculated in a model case:
+consider the unknot corresponding to the tree $T$, together with the
+two arcs corresponding $e_i$ and $e_j$. This is easily seen to be
+isotopic to an unknot with two arcs attached, in a manner which has a
+standard projection depending only on the integer $E(C_i\cap C_j)$, as
+pictured in Figure~\ref{fig:StandardPicture}.  Unwinding the unknot
+and taking the branched double cover, we see that the branched double
+covers of the original arcs become circles which are linked
+$|E(C_i\cap C_j)|$ times. It is then straightforward to see that the
+sign of this linking number is the one stated (once we choose a lift
+of the blackboard framing for the unknot). 
+\end{proof}
+
+\vskip.3cm
+\noindent{\bf{Proof of Theorem~\ref{thm:AbsGradeAlt}.}}
+With Lemma~\ref{lemma:IntFormFour}, the proof of the theorem now
+follows along the lines of Section~\ref{SomePlumb:sec:Proof}
+of~\cite{SomePlumb}. We sketch here the main points.
+Let $\Char(X_L)$ denote the set of
+characteristic vectors for the intersection form $H^2(X_L;\Z)$.  We
+write $K\sim K'$ if there is an element $v\in H^2(X_L,\partial X_L)$
+with the property that $K=K'+2v$.  Next (compare~\cite{SomePlumb}),
+consider the subgroup $$\Formal(X_L) \subset \Hom(\Char(X_L),\Z),$$
+consisting of maps $\phi$ with the properties that
+\begin{itemize}
+\item $\phi(K)=\phi(K')$ if $K\sim K'$ and $Q(K,K)=Q(K',K')$
+\item $\phi(K)=0$ if there is some $K'\sim K$ with $Q(K',K')> Q(K,K)$.
+\end{itemize}
+Viewing $X_L$ as a cobordism from $-\Sigma(L)$ to $S^3$, we obtain a 
+naturally induced map
+(c.f.~\cite{HolDiskFour})
+$$T_{X_L}\colon \HFa(-\Sigma(L)) \longrightarrow \Hom(\Char(X_L),\Z),$$
+in view of the fact that $\HFa(S^3)\cong \Z$. 
+
+Unless the diagram of $L$ represents the unknot, we can always find
+a double-point $p$ whose two resolutions are connected diagrams. 
+This gives the following commutative diagram:
+\begin{equation}
+\label{eq:FormalDiag}
+\begin{CD}
+0@>>> \HFa(-\Sigma(L_0)) @>>>\HFa(-\Sigma(L))
+@>>>\HFa(-\Sigma(L_1))@>>> 0 \\ 
+&& @V{T_{X_{L_0}\#\mCP}}VV  @V{T_L}VV  @V{T_{L_1}}VV \\ 
+&&\Hom(\Char(X_{L_0}\#\mCP),\Z) @>{\mathbb A}>>\Hom(\Char(X_L),\Z)
+@>{\mathbb B}>>\Hom(\Char(X_{L_1}),\Z)), \\
+\end{CD}
+\end{equation}
+where the top row is exact, the squares commute, the maps ${\mathbb A}$
+and ${\mathbb B}$ are given by
+\begin{eqnarray*}
+{\mathbb A}(\phi_0)(K)&=& \sum_{\{K_0\in\Char(X_{L_0}\#\mCP)\big|K_0|_{H^2(X_L;\Z)}=K\}} \phi_0(K_0) \\
+{\mathbb B}(\phi)(K)&=& \sum_{\{K_1\in\Char(X_{L_1})\big|K_1|_{H^2(X_{L_1};\Z)}=K\}} \phi(K_1). \\
+\end{eqnarray*}
+A straightforward induction on the number of crossings in the diagram
+shows that the image of $T_{X_L}$ is contained in $\Formal(X_L)$.  The
+sphere with square $-1$ contained in the composite cobordism from
+$\Sigma(L_0)$ to $\Sigma(L_1)$ through $\Sigma(L)$ is used to show
+that ${\mathbb B}\circ {\mathbb A}=0$, and also that ${\mathbb A}$ is
+injective. Straightforward homological algebra then shows that $T_L$
+is an isomorphism, again, by induction on the number of crossings,
+together with Diagram~\ref{eq:FormalDiag}, and an identification
+$\Formal(X_{L_0}) \cong \Formal(X_{L_0}\#\mCP)$.
+(For a more detailed argument establishing an analogous result, 
+see the proof of Lemma~\ref{SomePlumb:lemma:NearlyExact} of~\cite{SomePlumb}.)
+
+Endow $\Formal(X_L)$ with a grading, by declaring an element to be
+homogeneous of degree $d$ if it supported on those $K\in\Char(X_L)$
+with $$-\left(\frac{K^2+\rk H^2(X_L)}{4}\right)=d.$$ Clearly, $T_{X_L}$ carries
+$\HFa_d(-\Sigma(L))$ to $\Formal_d(X_L)$ (c.f.~\cite{AbsGraded}).
+Since $\HFa_d(-\Sigma(L))\cong \HFa^{-d}(\Sigma(L))$ (c.f.~\cite{AbsGraded}),
+the result now follows. \qed
+\vskip.3cm
+
+Note that the long exact sequence can be pushed slightly further than
+we have done in the above discussion. For example, recall that if $W$
+is a cobordism between two spaces $L$-spaces with $b_2^+>0$, then the
+induced map on $\HFp$ is trivial (c.f.~\cite{HolDiskFour}). This gives
+at once the result that if $L$ differs from an alternating (or indeed
+quasi-alternating) knot by at a single crossing, then all the elements
+of $\HFpRed(\Sigma(L))$ have the same $\Zmod{2}$-grading.  Indeed, the
+map induced by a two-handle from $\Sigma(L_0)$ to $\Sigma(L_1)$, where
+$L_0$ and $L_1$ are both quasi-alternating, determined purely by
+homological information. This can be used to give information about
+the Heegaard Floer homology of $\Sigma(L)$ when its two resolutions
+are quasi-alternating. We do not pursue this any further here,
+contenting ourselves instead with a sample calculation illustrating
+Theorem~\ref{thm:AbsGradeAlt}.
+
+
+\subsection{An example: $9_{40}$}
+
+To illustrate Theorem~\ref{thm:AbsGradeAlt}, we calculate
+$\HFa(\Sigma(L))$ where $L$ is the alternating knot with nine
+crossings $9_{40}$, pictured in Figure~\ref{fig:Nine40}.  
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{Nine40.eps}}}
+\caption{\label{fig:Nine40}
+{\bf The knot $9_{40}$.}.}
+\end{figure}
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{Nine40w.eps}}}
+\caption{\label{fig:Nine40w}
+{\bf Black graph for the knot $9_{40}$.} 
+All edges (including those which are dashed) are inlcuded in the graph.
+The solid edges constitute the tree $T$ used for the matrix given in the text.
+The dashed edges, when oriented, give rise to the matrix in the text.}
+\end{figure}
+
+The black graph of this knot is illustrated in
+Figure~\ref{fig:Nine40w}.  Using as our base tree $T$ the solid edges
+pictured in the figure, and the orientations of the remaining edges
+indicated, the intersection form of $X_L$ takes the form $$Q_L=
+\left(
+\begin{array}{rrrr}
+-3	&-2	&-1	&-1\\
+-2	&-5	&-2	&-3\\
+-1	&-2	&-4	&-3\\
+-1	&-3	&-3	&-5
+\end{array}
+\right).$$
+
+It is a straightforward if tedious 
+matter to find the maximal lengths of the
+characteristic vectors for $Q$ in its equivalence classes. Note that
+this is a finite search: it is easy to see that all maximal
+characteristic vectors have the property that $|\langle
+K,v\rangle|\leq |Q(v\otimes v)|$, and hence to determine the absolute
+gradings of the generators of $\HFa(\Sigma(L))$
+(this and the further calculations in this section were all done
+with the help of Mathematica~\cite{Mathematica}). We display the
+results below. The numbers are ordered as suggested by the group
+structure of $H^2(\Sigma(L);\Z)\cong \Zmod{5}\oplus\Zmod{15}$;
+i.e. having chosen such an isomorphism, we have a naturally induced
+identification $\SpinC(\Sigma(L))\cong \Zmod{15}\oplus\Zmod{5}$
+(where we choose as the origin the spin structure on $\Sigma(L)$; since
+$H_1$ has no two-torsion, this structure is uniquely determined); i.e.
+the element in the $i^{th}$ row (counting from $0$ to $4$)
+and $j^{th}$ column (counting from $0$ to $14$)
+is the absolute grading 
+of the element in the $\SpinC$ structure corresponding to $(i,j)\in \Zmod{5}\oplus \Zmod{15}$.
+
+
+$$
+\begin{array}{rrrrrrrrrrrrrrrrrrrrrrrrr}
+  - \frac{1}{2}&  \frac{13}{30} &
+    - \frac{23}{30}&  - \frac{9}{10}&  
+    - \frac{11}{30}&  \frac{1}{30}&- \frac{1}{10}&  
+    \frac{1}{30}&\frac{1}{30}&- \frac{1}{10}&  
+    - \frac{11}{30}&  - \frac{23}{30}&  
+    - \frac{9}{10}&  \frac{13}{30}&
+    - \frac{11}{30}  \\ \\
+   \frac{7}{10}&- \frac{11}{30}&  \frac{13}{30}&
+    - \frac{1}{10}&  \frac{13}{30}&\frac{5}{6}&\frac{3}{10}&
+    \frac{13}{30}&\frac{13}{30}&- \frac{1}{10}&  
+    - \frac{11}{30}&  - \frac{23}{30}&  
+    \frac{7}{10}&\frac{1}{30}&- \frac{23}{30}  \\ \\ 
+   \frac{3}{10}&- \frac{23}{30}&  \frac{1}{30}&
+    - \frac{9}{10}&  - \frac{11}{30}&  \frac{1}{30}&
+    - \frac{9}{10}&  - \frac{23}{30}&  
+    - \frac{23}{30}&  \frac{3}{10}&\frac{1}{30}&
+    - \frac{11}{30}&  \frac{7}{10}&\frac{1}{30}&
+    - \frac{23}{30}  \\ \\ 
+   \frac{3}{10}&- \frac{23}{30}&  \frac{1}{30}&\frac{7}{10}&
+    - \frac{23}{30}&  - \frac{11}{30}&  
+    \frac{3}{10}&\frac{13}{30}&\frac{13}{30}&- \frac{9}{10}&  
+    \frac{5}{6}&\frac{13}{30}&- \frac{9}{10}&  \frac{13}{30}&
+    - \frac{11}{30}  \\ \\ 
+   \frac{7}{10}&- \frac{11}{30}&  \frac{13}{30}&\frac{7}{10}&
+    - \frac{23}{30}&  - \frac{11}{30}&  
+    - \frac{1}{10}&  \frac{1}{30}&\frac{1}{30}&\frac{3}{10}&
+    \frac{1}{30}&- \frac{11}{30}&  - \frac{1}{10}&  
+    - \frac{23}{30}&  \frac{13}{30}  \\   \\
+\end{array}
+$$

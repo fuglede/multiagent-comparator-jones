@@ -1,0 +1,171 @@
+\begin{thebibliography}{Man14b}
+
+\bibitem[AD17]{alishahi2017lee}
+Akram Alishahi and Nathan Dowlin.
+\newblock The {L}ee spectral sequence, unknotting number, and the knight move
+  conjecture.
+\newblock {\em arXiv preprint arXiv:1710.07875}, 2017.
+
+\bibitem[AD18]{alishahi2018link}
+Akram Alishahi and Nathan Dowlin.
+\newblock A link invariant related to {K}hovanov homology and knot {F}loer
+  homology.
+\newblock {\em arXiv preprint arXiv:1810.13406}, 2018.
+
+\bibitem[AE15]{Akram}
+Akram Alishahi and Eaman Eftekhary.
+\newblock {A refinement of sutured Floer homology}.
+\newblock {\em Journal of Symplectic Geometry}, 13(3), 2015.
+
+\bibitem[Blo10]{BloomMutation}
+Jonathan~M. Bloom.
+\newblock Odd {K}hovanov homology is mutation invariant.
+\newblock {\em Math. Res. Lett.}, 17(1):1--10, 2010.
+
+\bibitem[BLS15]{BLS}
+John Baldwin, Adam Levine, and Sucharit Sarkar.
+\newblock {Khovanov homology and knot Floer homology for pointed links}.
+\newblock {\em Preprint arXiv:1512.05422}, 2015.
+
+\bibitem[BS15]{batson2015link}
+Joshua Batson and Cotton Seed.
+\newblock A link-splitting spectral sequence in khovanov homology.
+\newblock {\em Duke Mathematical Journal}, 164(5):801--841, 2015.
+
+\bibitem[BS18]{baldwin2018khovanov}
+John~A Baldwin and Steven Sivek.
+\newblock Khovanov homology detects the trefoils.
+\newblock {\em arXiv preprint arXiv:1801.07634}, 2018.
+
+\bibitem[BSX18]{baldwin2018khovanov2}
+John~A Baldwin, Steven Sivek, and Yi~Xie.
+\newblock Khovanov homology detects the hopf links.
+\newblock {\em arXiv preprint arXiv:1810.05040}, 2018.
+
+\bibitem[DGR06]{Gukov}
+N.~Dunfield, S.~Gukov, and J.~Rasmussen.
+\newblock {The superpolynomial for knot homologies}.
+\newblock {\em Experimental Math}, 15(2):129--160, 2006.
+
+\bibitem[Dow17]{Me2}
+Nathan Dowlin.
+\newblock {Knot Floer homology and Khovanov-Rozansky homology for singular
+  links}.
+\newblock {\em Preprint arXiv:1511.08953}, 2017.
+
+\bibitem[Dow18]{Dowlin}
+Nathan Dowlin.
+\newblock {A family of sln-like invariants in knot Floer homology}.
+\newblock {\em Preprint arXiv:1804.03165}, 2018.
+
+\bibitem[Ghi08]{ghiggini2008knot}
+Paolo Ghiggini.
+\newblock Knot floer homology detects genus-one fibred knots.
+\newblock {\em American journal of mathematics}, 130(5):1151--1169, 2008.
+
+\bibitem[Hug14]{Hughes}
+Mark~C. Hughes.
+\newblock {A note on Khovanov-Rozansky $sl_{2}$-homology and ordinary Khovanov
+  homology}.
+\newblock {\em Journal of Knot Theory and its Ramifications}, 23:1387--1425,
+  2014.
+
+\bibitem[Kho00]{Khov1}
+Mikhail Khovanov.
+\newblock {A categorification of the Jones polynomial}.
+\newblock {\em Duke Mathematical Journal}, 101:359--426, 2000.
+
+\bibitem[KM11]{unknotdetector}
+Peter~B Kronheimer and Tomasz~S Mrowka.
+\newblock Khovanov homology is an unknot-detector.
+\newblock {\em Publications math{\'e}matiques de l'IH{\'E}S}, 113(1):97--208,
+  2011.
+
+\bibitem[KR08]{KR}
+Mikhail Khovanov and Lev Rozansky.
+\newblock {Matrix factorizations and link homology}.
+\newblock {\em Fundamenta Mathematicae}, 199:1--99, 2008.
+
+\bibitem[LZ13]{lobb2013spectral}
+Andrew Lobb and Raphael Zentner.
+\newblock On spectral sequences from {K}hovanov homology.
+\newblock {\em arXiv preprint arXiv:1310.7909}, 2013.
+
+\bibitem[Man14a]{Manolescu}
+Ciprian Manolescu.
+\newblock {An untwisted cube of resolutions for knot Floer homology}.
+\newblock {\em Quantum Topology}, 5:185--223, 2014.
+
+\bibitem[Man14b]{manolescu2014introduction}
+Ciprian Manolescu.
+\newblock An introduction to knot {F}loer homology.
+\newblock Technical report, 2014.
+
+\bibitem[McC85]{SSBook}
+John McCleary.
+\newblock {\em A User's Guide to Spectral Sequences}.
+\newblock Publish or Perish, Inc., 1985.
+
+\bibitem[Ni07]{ni2007knot}
+Yi~Ni.
+\newblock Knot floer homology detects fibred knots.
+\newblock {\em Inventiones mathematicae}, 170(3):577--608, 2007.
+
+\bibitem[OS04a]{OS1}
+Peter Ozsv\'{a}th and Zolt\'{an} Szab\'{o}.
+\newblock {Holomorphic discs and knot invariants}.
+\newblock {\em Advances in Mathematics}, pages 58--116, 2004.
+
+\bibitem[OS04b]{ozsvath2004holomorphic}
+Peter Ozsv{\'a}th and Zolt{\'a}n Szab{\'o}.
+\newblock Holomorphic disks and genus bounds.
+\newblock {\em Geometry \& Topology}, 8(1):311--334, 2004.
+
+\bibitem[OS09]{Szabo}
+Peter Ozsv\'{a}th and Zolt\'{an} Szab\'{o}.
+\newblock {A cube of resolutions for knot Floer homology}.
+\newblock {\em Journal of Topology}, 2009.
+
+\bibitem[OSS09]{OSS}
+Peter {Ozsv\'ath}, Andr\'as {Stipsicz}, and Zolt\'an {Szab\'o}.
+\newblock {Floer homology and singular knots.}
+\newblock {\em {J. Topol.}}, 2(2):380--404, 2009.
+
+\bibitem[Ras03]{Rasmussen2}
+Jacob Rasmussen.
+\newblock {Floer homology and knot complements}.
+\newblock {\em PhD Thesis, Harvard University}, 2003.
+
+\bibitem[Ras05]{Rasmussen3}
+Jacob Rasmussen.
+\newblock {Knot polynomials and knot homologies}.
+\newblock {\em Geometry and Topology of Manifolds (Fields Institute
+  Communications)}, 47:261--280, 2005.
+
+\bibitem[Ras15]{Rasmussen}
+Jacob Rasmussen.
+\newblock Some differentials on {K}hovanov-{R}ozansky homology.
+\newblock {\em Geom. Topol.}, 19(6):3031--3104, 2015.
+
+\bibitem[Sar11]{SucharitSign}
+Sucharit Sarkar.
+\newblock A note on sign conventions in link {F}loer homology.
+\newblock {\em Quantum Topol.}, 2(3):217--239, 2011.
+
+\bibitem[Weh10]{WehrliMutation}
+Stephan~M. Wehrli.
+\newblock Mutation invariance of {K}hovanov homology over {$\Bbb F_2$}.
+\newblock {\em Quantum Topol.}, 1(2):111--128, 2010.
+
+\bibitem[Xie18]{xie2018earrings}
+Yi~Xie.
+\newblock Earrings, sutures and pointed links.
+\newblock {\em arXiv preprint arXiv:1809.09254}, 2018.
+
+\bibitem[Zem17]{Zemke}
+Ian Zemke.
+\newblock Quasi-stabilization and basepoint moving maps in link {F}loer
+  homology.
+\newblock {\em Algebraic \& Geometric Topology}, 17(6):3461--3518, 2017.
+
+\end{thebibliography}

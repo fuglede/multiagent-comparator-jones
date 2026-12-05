@@ -1,0 +1,52 @@
+\begin{thebibliography}{1}
+
+\bibitem{boros2004irresistible}
+George Boros and Victor Moll.
+\newblock {\em Irresistible integrals: symbolics, analysis and experiments in
+  the evaluation of integrals}.
+\newblock Cambridge University Press, 2004.
+
+\bibitem{cha2011knotinfo}
+Jae~Choon Cha and Charles Livingston.
+\newblock Knotinfo: Table of knot invariants, 2011.
+
+\bibitem{eliahou2017remarkable}
+Shalom Eliahou and Jean Fromentin.
+\newblock A remarkable 20-crossing tangle.
+\newblock {\em Journal of Knot Theory and Its Ramifications}, 26(14):1750091,
+  2017.
+
+\bibitem{eliahou2003infinite}
+Shalom Eliahou, Louis~H. Kauffman, and Morwen~B. Thistlethwaite.
+\newblock Infinite families of links with trivial jones polynomial.
+\newblock {\em Topology}, 42(1):155--169, 2003.
+
+\bibitem{jones1985polynomial}
+Vaughan F.~R. Jones.
+\newblock A polynomial invariant for knots via von neumann algebras.
+\newblock {\em Bulletin of the American Mathematical Society}, 12(1):103--112,
+  1985.
+
+\bibitem{kauffman1990state}
+Louis~H. Kauffman.
+\newblock State models and the jones polynomial.
+\newblock {\em New developments in the theory of knots}, 11:162, 1990.
+
+\bibitem{legendre1808essai}
+Adrien-Marie Legendre.
+\newblock {\em Essai sur la théorie des nombres}.
+\newblock Courcier, 1808.
+
+\bibitem{kohno_jones_1990}
+H.~R. Morton and P.~Traczyk.
+\newblock The jones polynomial of satellite links around mutants.
+\newblock In {\em Advanced Series in Mathematical Physics}, volume~11, pages
+  625--630. World Scientific, 1990.
+
+\bibitem{thistlethwaite2001links}
+Morwen Thistlethwaite.
+\newblock Links with trivial jones polynomial.
+\newblock {\em Journal of Knot Theory and Its Ramifications}, 10(4):641--643,
+  2001.
+
+\end{thebibliography}

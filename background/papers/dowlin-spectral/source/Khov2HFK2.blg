@@ -1,0 +1,46 @@
+This is BibTeX, Version 0.99d (TeX Live 2017)
+Capacity: max_strings=100000, hash_size=100000, hash_prime=85009
+The top-level auxiliary file: Khov2HFK2.aux
+The style file: plain.bst
+Database file #1: TriplyGradedHomology.bib
+You've used 30 entries,
+            2118 wiz_defined-function locations,
+            671 strings with 7596 characters,
+and the built_in function-call counts, 8607 in all, are:
+= -- 869
+> -- 337
+< -- 2
++ -- 138
+- -- 104
+* -- 554
+:= -- 1493
+add.period$ -- 90
+call.type$ -- 30
+change.case$ -- 140
+chr.to.int$ -- 0
+cite$ -- 30
+duplicate$ -- 332
+empty$ -- 695
+format.name$ -- 104
+if$ -- 1771
+int.to.chr$ -- 0
+int.to.str$ -- 30
+missing$ -- 31
+newline$ -- 153
+num.names$ -- 60
+pop$ -- 111
+preamble$ -- 1
+purify$ -- 111
+quote$ -- 0
+skip$ -- 237
+stack$ -- 0
+substring$ -- 578
+swap$ -- 42
+text.length$ -- 2
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 118
+warning$ -- 0
+while$ -- 91
+width$ -- 32
+write$ -- 321

@@ -1,0 +1,88 @@
+\documentclass[12pt]{amsart}
+\font\emailfont=cmtt10
+
+
+\headheight=7pt         \topmargin=14pt
+\textheight=574pt       \textwidth=445pt
+\oddsidemargin=18pt     \evensidemargin=18pt 
+
+\usepackage{amsmath,amsthm,amsfonts,amscd,flafter,epsf}
+
+\input{basmac}
+\input{macinv}
+
+\input{macf}
+\input{macnew}
+
+
+
+\commentable{
+
+\title[{On the Heegaard Floer homology of branched double-covers}]
+{On the Heegaard Floer homology of branched double-covers}
+
+\author[Peter Ozsv{\'a}th]{Peter Ozsv\'ath}
+\address{Department of
+Mathematics, Columbia University, New York 10027 \newline
+\indent{\emailfont{petero@math.columbia.edu}}}
+\thanks{PSO was supported by NSF grant number DMS 9971950 and a Sloan 
+Research Fellowship}
+
+\author[Zolt{\'a}n Szab{\'o}]{Zolt{\'a}n Szab{\'o}} 
+\address{Department of
+Mathematics, Princeton University, New Jersey 08540 \newline
+\indent{\emailfont{szabo@math.princeton.edu}}}}
+\thanks{ZSz was supported by NSF grant number DMS 0107792
+and a Packard Fellowship}
+
+% labels from other papers
+
+\newlabel{HolDisk:sec:HolTriangles}{{8}{59}}
+\newlabel{HolDisk:subsec:Admissibility}{{4.2.2}{37}}
+\newlabel{HolDiskFour:thm:OneHandles}{{4.10}{36}}
+
+\newlabel{HolDiskTwo:subsec:GenusOne}{{3.1}{10}}
+\newlabel{HolDiskTwo:prop:EulerHFa}{{5.1}{25}}
+\newlabel{HolDiskTwo:prop:HoClassesCancel}{{9.5}{56}}
+\newlabel{HolDiskTwo:thm:GeneralSurgery}{{9.12}{63}}
+
+\newlabel{HolDiskFour:sec:ECobord}{{4}{28}}
+
+\newlabel{NoteLens:prop:LSpaces}{{2.1}{9}}
+
+\newlabel{SomePlumb:lemma:NearlyExact}{{2.10}{14}}
+\newlabel{SomePlumb:sec:Proof}{{2}{7}}
+\newlabel{AbsGraded:thm:IntFormQSphere}{{9.6}{66}}
+
+%\includeonly{ngons}
+
+\begin{document}
+
+\begin{abstract}  
+        Let $L\subset S^3$ be a link.  We study the Heegaard Floer
+        homology of the branched double-cover $\Sigma(L)$ of $S^3$,
+        branched along $L$. When $L$ is an alternating link, $\HFa$ of
+        its branched double-cover has a particularly simple form,
+        determined entirely by the determinant of the link. For the
+        general case, we derive a spectral sequence whose $E^2$ term
+        is a suitable variant of Khovanov's homology for the link $L$,
+        converging to the Heegaard Floer homology of $\Sigma(L)$.
+\end{abstract}
+
+\keywords{Heegaard Floer homology, branched double-covers,
+Khovanov's homology, alternating links, four-ball genus}
+
+\include{introkh}
+\include{dcov}
+\include{altlink}
+\include{ngons}
+\include{khov}
+\include{khdc}
+\commentable{
+\bibliographystyle{plain}
+\bibliography{biblio}
+}
+
+
+\end{document}
+

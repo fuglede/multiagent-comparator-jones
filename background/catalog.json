@@ -1,0 +1,1696 @@
+[
+  {
+    "category": "Direct",
+    "id": "math/0012086",
+    "slug": "bigelow-jones-unknot",
+    "relevance": "Historical conditional construction using the four-strand Burau kernel.",
+    "title": "Does the Jones polynomial detect the unknot?",
+    "authors": [
+      "Bigelow, Stephen J."
+    ],
+    "landing": "https://arxiv.org/abs/math/0012086",
+    "version": "math/0012086",
+    "source_url": "https://arxiv.org/src/math/0012086",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "49f15b7ffceca18f675a3e65b2a324528f8a32564c7a5dd41eda2292e7c797ab",
+    "local_paths": [
+      "papers/bigelow-jones-unknot/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "2606.22410v1",
+    "slug": "carmi-cohen-jones-vassiliev",
+    "relevance": "Unverified preprint claiming general detection via finite-type coefficient descent, clasped twists, and a smoothing component-count argument.",
+    "title": "On trivial Jones--Vassiliev polynomials",
+    "authors": [
+      "Carmi, Avishy",
+      "Cohen, Eliahu"
+    ],
+    "landing": "https://arxiv.org/abs/2606.22410v1",
+    "version": "2606.22410v1",
+    "source_url": "https://arxiv.org/src/2606.22410v1",
+    "format": "TeX",
+    "tex": [
+      "main_machines_21_06_26_final.tex"
+    ],
+    "sha256": "621386229b7c2872085499a7275f4c0d068a53468ea8b46bbb6860a9154d710e",
+    "local_paths": [
+      "papers/carmi-cohen-jones-vassiliev/source/main_machines_21_06_26_final.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "2402.02553",
+    "slug": "closed-four-braids",
+    "relevance": "Trace constraints and search for four-braid closures with trivial Jones and nontrivial HOMFLY-PT.",
+    "title": "Closed 4-braids and the Jones unknot conjecture",
+    "authors": [
+      "Korzun, Dmitriy",
+      "Lanina, Elena",
+      "Sleptsov, Alexey"
+    ],
+    "landing": "https://arxiv.org/abs/2402.02553",
+    "version": "2402.02553v1",
+    "source_url": "https://arxiv.org/src/2402.02553v1",
+    "format": "TeX",
+    "tex": [
+      "main-7.tex"
+    ],
+    "sha256": "66c73dab41432409446e2593f5bfc288510b5121176e9c362b21fc97082dc2c1",
+    "local_paths": [
+      "papers/closed-four-braids/source/main-7.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "https://emis.de/ft/51950",
+    "slug": "dasbach-hougardy",
+    "relevance": "Historical computational exclusion through 17 crossings.",
+    "title": "Does the Jones polynomial detect unknottedness?",
+    "authors": [
+      "Oliver T. Dasbach",
+      "Stefan Hougardy"
+    ],
+    "landing": "https://emis.de/ft/51950",
+    "version": "",
+    "source_url": "https://emis.de/ft/51950",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "c0a62706ea50c5327a5e3e7c166d51297ca9b4d934ef98e0fcf4f9af1c5959ff",
+    "local_paths": [
+      "papers/dasbach-hougardy/paper.txt",
+      "papers/dasbach-hougardy/paper.pdf"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "1610.05560",
+    "slug": "eliahou-fromentin-tangle",
+    "relevance": "Tangle construction for congruences modulo powers of two.",
+    "title": "A remarkable 20-crossing tangle",
+    "authors": [
+      "Eliahou, Shalom",
+      "Fromentin, Jean"
+    ],
+    "landing": "https://arxiv.org/abs/1610.05560",
+    "version": "1610.05560v1",
+    "source_url": "https://arxiv.org/src/1610.05560v1",
+    "format": "TeX",
+    "tex": [
+      "article-soumis.tex"
+    ],
+    "sha256": "7dd121faaf217151c31379b347d687cdf11ff4251f437205adb52d19dcff9f31",
+    "local_paths": [
+      "papers/eliahou-fromentin-tangle/source/article-soumis.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "https://homepages.math.uic.edu/~kauffman/ekt.pdf",
+    "slug": "eliahou-kauffman-thistlethwaite",
+    "relevance": "Prime multicomponent links with the unlink Jones polynomial.",
+    "title": "Infinite families of links with trivial Jones polynomial",
+    "authors": [
+      "Shalom Eliahou",
+      "Louis H. Kauffman",
+      "Morwen B. Thistlethwaite"
+    ],
+    "landing": "https://homepages.math.uic.edu/~kauffman/ekt.pdf",
+    "version": "",
+    "source_url": "https://homepages.math.uic.edu/~kauffman/ekt.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "8540d8d9bc727f3d1b2f71663542f7c8a57c3d66cbe5b214dcc0ffefb9638778",
+    "local_paths": [
+      "papers/eliahou-kauffman-thistlethwaite/paper.txt",
+      "papers/eliahou-kauffman-thistlethwaite/paper.pdf"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "2008.00716",
+    "slug": "modular-jones",
+    "relevance": "Trivial Jones polynomial modulo powers of three via tangle constructions.",
+    "title": "On the modular Jones polynomial",
+    "authors": [
+      "Pagel, Guillaume"
+    ],
+    "landing": "https://arxiv.org/abs/2008.00716",
+    "version": "2008.00716",
+    "source_url": "https://arxiv.org/src/2008.00716",
+    "format": "TeX",
+    "tex": [
+      "Abstracts/Abridged.tex",
+      "Abstracts/ENAbstract.tex",
+      "Abstracts/FRAbstract.tex",
+      "Figures/Crossing.tex",
+      "Figures/ISplitting.tex",
+      "Figures/NegativeCrossing.tex",
+      "Figures/PositiveCrossing.tex",
+      "Figures/USplitting.tex",
+      "Figures/Unknot.tex",
+      "Preamble/Environments.tex",
+      "Preamble/Symbols.tex",
+      "Preamble/TIKZ.tex",
+      "Preamble/Utilities.tex",
+      "Texts/ArithmeticProperties.tex",
+      "Texts/FurtherWork.tex",
+      "Texts/Introduction.tex",
+      "Texts/JonesPolynomial.tex",
+      "Texts/ModularJonesPolynomial.tex",
+      "main.tex"
+    ],
+    "sha256": "50274502a13455645b68946e553b8539dfe7b240f267f17b3be70587b418f874",
+    "local_paths": [
+      "papers/modular-jones/source/Abstracts/Abridged.tex",
+      "papers/modular-jones/source/Abstracts/ENAbstract.tex",
+      "papers/modular-jones/source/Abstracts/FRAbstract.tex",
+      "papers/modular-jones/source/Figures/Crossing.tex",
+      "papers/modular-jones/source/Figures/ISplitting.tex",
+      "papers/modular-jones/source/Figures/NegativeCrossing.tex",
+      "papers/modular-jones/source/Figures/PositiveCrossing.tex",
+      "papers/modular-jones/source/Figures/USplitting.tex",
+      "papers/modular-jones/source/Figures/Unknot.tex",
+      "papers/modular-jones/source/Preamble/Environments.tex",
+      "papers/modular-jones/source/Preamble/Symbols.tex",
+      "papers/modular-jones/source/Preamble/TIKZ.tex",
+      "papers/modular-jones/source/Preamble/Utilities.tex",
+      "papers/modular-jones/source/Texts/ArithmeticProperties.tex",
+      "papers/modular-jones/source/Texts/FurtherWork.tex",
+      "papers/modular-jones/source/Texts/Introduction.tex",
+      "papers/modular-jones/source/Texts/JonesPolynomial.tex",
+      "papers/modular-jones/source/Texts/ModularJonesPolynomial.tex",
+      "papers/modular-jones/source/main.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "2005.08162",
+    "slug": "sikora-tangle-equations",
+    "relevance": "Rational tangle uniqueness conditional on Jones detection and connections to cosmetic surgery.",
+    "title": "Tangle Equations, the Jones conjecture, slopes of surfaces in tangle complements, and q-deformed rationals",
+    "authors": [
+      "Sikora, Adam S."
+    ],
+    "landing": "https://arxiv.org/abs/2005.08162",
+    "version": "2005.08162v1",
+    "source_url": "https://arxiv.org/src/2005.08162v1",
+    "format": "TeX",
+    "tex": [
+      "tangleEqns.tex"
+    ],
+    "sha256": "043292620e16f77ef590a2fc5d55064abe9dbce8acf93246822d2e54632ddd84",
+    "local_paths": [
+      "papers/sikora-tangle-equations/source/tangleEqns.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "1606.06671",
+    "slug": "tuzun-sikora-22",
+    "relevance": "Conway polyhedra, algebraic tangles, pruning, and candidate recognition.",
+    "title": "Verification Of The Jones Unknot Conjecture Up To 22 Crossings",
+    "authors": [
+      "Tuzun, Robert E.",
+      "Sikora, Adam S."
+    ],
+    "landing": "https://arxiv.org/abs/1606.06671",
+    "version": "1606.06671v6",
+    "source_url": "https://arxiv.org/src/1606.06671v6",
+    "format": "TeX",
+    "tex": [
+      "jones22final_arxiv.tex"
+    ],
+    "sha256": "aa2b6ca8297dc983890ec436fc350c629c2f0ffdd82a2be4bd7a3b0fe9c2cf52",
+    "local_paths": [
+      "papers/tuzun-sikora-22/source/jones22final_arxiv.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "1809.02285",
+    "slug": "tuzun-sikora-23",
+    "relevance": "Intermediate enumeration milestone.",
+    "title": "Verification Of The Jones Unknot Conjecture Up To 23 Crossings",
+    "authors": [
+      "Tuzun, Robert E.",
+      "Sikora, Adam S."
+    ],
+    "landing": "https://arxiv.org/abs/1809.02285",
+    "version": "1809.02285",
+    "source_url": "https://arxiv.org/src/1809.02285",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "3b40dbf7b018eb9b7e6f83f510365d87da47c7d99ee85ec87fee3759314de77e",
+    "local_paths": [
+      "papers/tuzun-sikora-23/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Direct",
+    "id": "2003.06724",
+    "slug": "tuzun-sikora-24",
+    "relevance": "Computational verification through 24 crossings and complexity breakdown.",
+    "title": "Verification Of The Jones Unknot Conjecture Up To 24 Crossings",
+    "authors": [
+      "Tuzun, Robert E.",
+      "Sikora, Adam S."
+    ],
+    "landing": "https://arxiv.org/abs/2003.06724",
+    "version": "2003.06724v1",
+    "source_url": "https://arxiv.org/src/2003.06724v1",
+    "format": "TeX",
+    "tex": [
+      "jones24.tex"
+    ],
+    "sha256": "feae419ce69af72c4874c4bdf8f243cc459d2c2080856c930c6763740a2692bf",
+    "local_paths": [
+      "papers/tuzun-sikora-24/source/jones24.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "1409.4074",
+    "slug": "bigelow-bowling-ball",
+    "relevance": "Combinatorial representations of positive braids and Hecke and Temperley–Lieb algebra.",
+    "title": "Bowling ball representations of braid groups",
+    "authors": [
+      "Bigelow, Stephen"
+    ],
+    "landing": "https://arxiv.org/abs/1409.4074",
+    "version": "1409.4074",
+    "source_url": "https://arxiv.org/src/1409.4074",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "ab4db8e8f96c8b61026eb5e29cd45b9273853515edb6ccd8cc57d00829683f12",
+    "local_paths": [
+      "papers/bigelow-bowling-ball/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "math/0204057",
+    "slug": "bigelow-lawrence-krammer",
+    "relevance": "Relations between Lawrence–Krammer and Temperley–Lieb representations.",
+    "title": "The Lawrence-Krammer representation",
+    "authors": [
+      "Bigelow, Stephen"
+    ],
+    "landing": "https://arxiv.org/abs/math/0204057",
+    "version": "math/0204057",
+    "source_url": "https://arxiv.org/src/math/0204057",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "cf664faf048dbf468ef20d41bb5da95d4f45cda3273d9d050b2d152d607982c7",
+    "local_paths": [
+      "papers/bigelow-lawrence-krammer/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "2309.04240",
+    "slug": "burau-q-rationals",
+    "relevance": "Specializations of the three-strand Burau representation via q-rationals.",
+    "title": "Burau representation of braid groups and $q$-rationals",
+    "authors": [
+      "Morier-Genoud, Sophie",
+      "Ovsienko, Valentin",
+      "Veselov, Alexander"
+    ],
+    "landing": "https://arxiv.org/abs/2309.04240",
+    "version": "2309.04240",
+    "source_url": "https://arxiv.org/src/2309.04240",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "e49c8fabada885ab299d7ed34d945ade07784de38d1658b66efb37f41eb77747",
+    "local_paths": [
+      "papers/burau-q-rationals/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "1411.4223",
+    "slug": "everywhere-equivalent-three-braids",
+    "relevance": "Braid word constraints, crossing changes and adequacy.",
+    "title": "Everywhere Equivalent 3-Braids",
+    "authors": [
+      "Stoimenow, Alexander"
+    ],
+    "landing": "https://arxiv.org/abs/1411.4223",
+    "version": "1411.4223",
+    "source_url": "https://arxiv.org/src/1411.4223",
+    "format": "TeX",
+    "tex": [
+      "sigma14-105.tex"
+    ],
+    "sha256": "aa15b2548238054e046f6a0f95949ad1d5b7db11a78f78e093e84d1b0c385e23",
+    "local_paths": [
+      "papers/everywhere-equivalent-three-braids/source/sigma14-105.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "2607.05283v2",
+    "slug": "four-strand-burau-faithfulness",
+    "relevance": "Recent preprint claiming generic four-strand Burau faithfulness. Read alongside Bigelow’s conditional construction.",
+    "title": "The Burau representation of the braid group is faithful for n = 4",
+    "authors": [
+      "Bharathram, Vasudha",
+      "Birman, Joan S.",
+      "Brendle, Tara E."
+    ],
+    "landing": "https://arxiv.org/abs/2607.05283v2",
+    "version": "2607.05283v2",
+    "source_url": "https://arxiv.org/src/2607.05283v2",
+    "format": "TeX",
+    "tex": [
+      "Burau4-final.tex"
+    ],
+    "sha256": "cb4ef56324e7f0400daf2ce869b0f5b737be334b1ef68a3d20361f22ac73b259",
+    "local_paths": [
+      "papers/four-strand-burau-faithfulness/source/Burau4-final.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "1304.7923",
+    "slug": "four-strand-burau-free-subgroup",
+    "relevance": "Free subgroup and explicit coordinates in the four-strand Burau image.",
+    "title": "A free subgroup in the image of the 4-strand Burau representation",
+    "authors": [
+      "Witzel, Stefan",
+      "Zaremsky, Matthew C. B."
+    ],
+    "landing": "https://arxiv.org/abs/1304.7923",
+    "version": "1304.7923",
+    "source_url": "https://arxiv.org/src/1304.7923",
+    "format": "TeX",
+    "tex": [
+      "building_pong.tex"
+    ],
+    "sha256": "88cbb3d92dbd30683d651ca31d900aff0623a92a4b76b43ca97e5e662afeb7d2",
+    "local_paths": [
+      "papers/four-strand-burau-free-subgroup/source/building_pong.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "2403.17227",
+    "slug": "jones-matrix-elements",
+    "relevance": "Matrix-element computation for tangles and braid closures.",
+    "title": "Jones polynomials from matrix elements of tangles in a pseudounitary representation",
+    "authors": [
+      "Melnikov, Dmitry"
+    ],
+    "landing": "https://arxiv.org/abs/2403.17227",
+    "version": "2403.17227",
+    "source_url": "https://arxiv.org/src/2403.17227",
+    "format": "TeX",
+    "tex": [
+      "matelems.tex"
+    ],
+    "sha256": "b6ec745bb8b0a022501ce71573eb87b0a37b87d5344c09e432fa49225fac86ca",
+    "local_paths": [
+      "papers/jones-matrix-elements/source/matelems.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "1110.6388",
+    "slug": "jones-volume-surfaces",
+    "relevance": "State graphs, adequacy, colored Jones coefficients and essential surfaces.",
+    "title": "Jones polynomials, volume, and essential knot surfaces: a survey",
+    "authors": [
+      "Futer, David",
+      "Kalfagianni, Efstratia",
+      "Purcell, Jessica S."
+    ],
+    "landing": "https://arxiv.org/abs/1110.6388",
+    "version": "1110.6388",
+    "source_url": "https://arxiv.org/src/1110.6388",
+    "format": "TeX",
+    "tex": [
+      "survey.tex"
+    ],
+    "sha256": "8c7c5fd18f0082a5443f0ab1f8a44881cb9e421be85f6a08335fb34e422e0303",
+    "local_paths": [
+      "papers/jones-volume-surfaces/source/survey.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "2407.20645",
+    "slug": "jouteur-burau",
+    "relevance": "Projective coordinates for the four-strand Burau action.",
+    "title": "Burau representation of $B_4$ and quantization of the rational projective plane",
+    "authors": [
+      "Jouteur, Perrine"
+    ],
+    "landing": "https://arxiv.org/abs/2407.20645",
+    "version": "2407.20645",
+    "source_url": "https://arxiv.org/src/2407.20645",
+    "format": "TeX",
+    "tex": [
+      "B4ra7.tex"
+    ],
+    "sha256": "b8ce6e2ed71ce2c35d6dfc916fd067aed6396dc488512498f4d2518f5ff785ac",
+    "local_paths": [
+      "papers/jouteur-burau/source/B4ra7.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "math/0606435",
+    "slug": "stoimenow-closed-three-braids",
+    "relevance": "Finite enumeration for prescribed Jones polynomial among closed three-braids.",
+    "title": "Properties of closed 3-braids",
+    "authors": [
+      "Stoimenow, A."
+    ],
+    "landing": "https://arxiv.org/abs/math/0606435",
+    "version": "math/0606435v1",
+    "source_url": "https://arxiv.org/src/math/0606435v1",
+    "format": "TeX",
+    "tex": [
+      "mwf.tex",
+      "myeqn.tex"
+    ],
+    "sha256": "f4c64949038a8ce4c1bf1b57debfe0f1916e230b2d3629a722e3584bdf1952ee",
+    "local_paths": [
+      "papers/stoimenow-closed-three-braids/source/mwf.tex",
+      "papers/stoimenow-closed-three-braids/source/myeqn.tex"
+    ]
+  },
+  {
+    "category": "Braids",
+    "id": "https://www.numdam.org/item/ASNSP_2003_5_2_2_237_0.pdf",
+    "slug": "stoimenow-positive-knots",
+    "relevance": "Polynomial nontriviality for nontrivial positive knots.",
+    "title": "Positive knots, closed braids and the Jones polynomial",
+    "authors": [
+      "Alexander Stoimenow"
+    ],
+    "landing": "https://www.numdam.org/item/ASNSP_2003_5_2_2_237_0.pdf",
+    "version": "",
+    "source_url": "https://www.numdam.org/item/ASNSP_2003_5_2_2_237_0.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "e96077322f8feb32f8f57c67fac372e7e007e755c08e98399232ab7e4e99e50b",
+    "local_paths": [
+      "papers/stoimenow-positive-knots/paper.txt",
+      "papers/stoimenow-positive-knots/paper.pdf"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "1707.05443",
+    "slug": "almost-alternating-jones",
+    "relevance": "Constraints on extremal coefficients and consequences for detection.",
+    "title": "The Jones polynomial of an almost alternating link",
+    "authors": [
+      "Lowrance, Adam M.",
+      "Spyropoulos, Dean"
+    ],
+    "landing": "https://arxiv.org/abs/1707.05443",
+    "version": "1707.05443",
+    "source_url": "https://arxiv.org/src/1707.05443",
+    "format": "TeX",
+    "tex": [
+      "JonesAAarXiv2.tex"
+    ],
+    "sha256": "690b1a4714933639d68b1a50080545d537e8e31e513ba50594e8768ec1797588",
+    "local_paths": [
+      "papers/almost-alternating-jones/source/JonesAAarXiv2.tex"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "https://www.math.columbia.edu/~jb/Handbook-21.pdf",
+    "slug": "birman-brendle-braids",
+    "relevance": "Braid groups, Markov moves, representations and algorithmic tools.",
+    "title": "Braids: A survey",
+    "authors": [
+      "Joan S. Birman",
+      "Tara E. Brendle"
+    ],
+    "landing": "https://www.math.columbia.edu/~jb/Handbook-21.pdf",
+    "version": "",
+    "source_url": "https://www.math.columbia.edu/~jb/Handbook-21.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "22f52d9961a3f0fcdfb94760122d40b41fe8998bfb3ab5c81b0b7860c795c8a2",
+    "local_paths": [
+      "papers/birman-brendle-braids/paper.txt",
+      "papers/birman-brendle-braids/paper.pdf"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "math/0604230",
+    "slug": "dasbach-lin-head-tail",
+    "relevance": "Stability of extremal colored Jones coefficients for alternating knots.",
+    "title": "On the Head and the Tail of the Colored Jones Polynomial",
+    "authors": [
+      "Dasbach, Oliver T.",
+      "Lin, Xiao-Song"
+    ],
+    "landing": "https://arxiv.org/abs/math/0604230",
+    "version": "math/0604230",
+    "source_url": "https://arxiv.org/src/math/0604230",
+    "format": "TeX",
+    "tex": [
+      "HeadAndTail.tex"
+    ],
+    "sha256": "d0939c228851555d694989b5bb076251629f68c545a312904e25963f918f6b79",
+    "local_paths": [
+      "papers/dasbach-lin-head-tail/source/HeadAndTail.tex"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "math/0403448",
+    "slug": "dasbach-lin-volumish",
+    "relevance": "Graph formulas and coefficient bounds for alternating knots.",
+    "title": "A volume-ish theorem for the Jones polynomial of alternating knots",
+    "authors": [
+      "Dasbach, Oliver",
+      "Lin, Xiao-Song"
+    ],
+    "landing": "https://arxiv.org/abs/math/0403448",
+    "version": "math/0403448",
+    "source_url": "https://arxiv.org/src/math/0403448",
+    "format": "TeX",
+    "tex": [
+      "JonesVolume.tex"
+    ],
+    "sha256": "bb0a02badbb1348e9f46f5155ca66cb2f8ed1c198cb622a26e0e835b3007304f",
+    "local_paths": [
+      "papers/dasbach-lin-volumish/source/JonesVolume.tex"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "1108.3370",
+    "slug": "futer-kalfagianni-purcell-guts",
+    "relevance": "Essential surfaces, adequacy and colored Jones degree growth.",
+    "title": "Guts of surfaces and the colored Jones polynomial",
+    "authors": [
+      "Futer, David",
+      "Kalfagianni, Efstratia",
+      "Purcell, Jessica S."
+    ],
+    "landing": "https://arxiv.org/abs/1108.3370",
+    "version": "1108.3370",
+    "source_url": "https://arxiv.org/src/1108.3370",
+    "format": "TeX",
+    "tex": [
+      "applications.tex",
+      "decomp.tex",
+      "epd.tex",
+      "guts-cJP.tex",
+      "ibundle.tex",
+      "intro.tex",
+      "montesinos.tex",
+      "poly.tex",
+      "preface.tex",
+      "prime-guts.tex",
+      "questions.tex",
+      "spanning.tex"
+    ],
+    "sha256": "86fc9141f9fe38d2f29683c02745a4eb32a27b34638dce2736ca611eb54addc3",
+    "local_paths": [
+      "papers/futer-kalfagianni-purcell-guts/source/applications.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/decomp.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/epd.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/guts-cJP.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/ibundle.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/intro.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/montesinos.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/poly.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/preface.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/prime-guts.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/questions.tex",
+      "papers/futer-kalfagianni-purcell-guts/source/spanning.tex"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "https://ymsc.tsinghua.edu.cn/__local/3/3F/62/1293A0A1D1BE2BC710A48385251_F41A5764_34E7A6.pdf",
+    "slug": "jones-hecke",
+    "relevance": "Hecke algebra representations and the Markov trace.",
+    "title": "Hecke algebra representations of braid groups and link polynomials",
+    "authors": [
+      "Vaughan F. R. Jones"
+    ],
+    "landing": "https://ymsc.tsinghua.edu.cn/__local/3/3F/62/1293A0A1D1BE2BC710A48385251_F41A5764_34E7A6.pdf",
+    "version": "",
+    "source_url": "https://ymsc.tsinghua.edu.cn/__local/3/3F/62/1293A0A1D1BE2BC710A48385251_F41A5764_34E7A6.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "e4b3ac1abf52a99bc79cc34920c2e967f3e646b41d3e07dd9943a5dcec4ff11c",
+    "local_paths": [
+      "papers/jones-hecke/paper.txt",
+      "papers/jones-hecke/paper.pdf"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "https://www.ams.org/bull/1985-12-01/S0273-0979-1985-15304-2/S0273-0979-1985-15304-2.pdf",
+    "slug": "jones-von-neumann",
+    "relevance": "Original construction from braid representations and a trace identity.",
+    "title": "A polynomial invariant for knots via von Neumann algebras",
+    "authors": [
+      "Vaughan F. R. Jones"
+    ],
+    "landing": "https://doi.org/10.1090/S0273-0979-1985-15304-2",
+    "version": "",
+    "source_url": "https://www.ams.org/bull/1985-12-01/S0273-0979-1985-15304-2/S0273-0979-1985-15304-2.pdf",
+    "format": "link only",
+    "tex": [],
+    "sha256": null,
+    "local_paths": []
+  },
+  {
+    "category": "Foundations",
+    "id": "2204.12104",
+    "slug": "kauffman-diagrams-categories",
+    "relevance": "Survey of diagrammatic, algebraic and categorical interpretations.",
+    "title": "Combinatorial Knot Theory and the Jones Polynomial",
+    "authors": [
+      "Kauffman, Louis H"
+    ],
+    "landing": "https://arxiv.org/abs/2204.12104",
+    "version": "2204.12104",
+    "source_url": "https://arxiv.org/src/2204.12104",
+    "format": "TeX",
+    "tex": [
+      "CombKnotJones.tex"
+    ],
+    "sha256": "7776cd64f854431e6a43383d329902e07f5e3cc587100b247f20ff5345ccd546",
+    "local_paths": [
+      "papers/kauffman-diagrams-categories/source/CombKnotJones.tex"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kauffmanjones.pdf",
+    "slug": "kauffman-state-models",
+    "relevance": "Bracket state sum, writhe normalization and braid state algebra.",
+    "title": "State models and the Jones polynomial",
+    "authors": [
+      "Louis H. Kauffman"
+    ],
+    "landing": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kauffmanjones.pdf",
+    "version": "",
+    "source_url": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kauffmanjones.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "dfbbafce008a5368967849b82609ccfa8eaa610db9b9ee3822dbb5da8e12aa77",
+    "local_paths": [
+      "papers/kauffman-state-models/paper.txt",
+      "papers/kauffman-state-models/paper.pdf"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "1211.6075",
+    "slug": "knot-homology-quantum-curves",
+    "relevance": "Lectures on knot homology, colored invariants and quantum curves.",
+    "title": "Lectures on Knot Homology and Quantum Curves",
+    "authors": [
+      "Gukov, Sergei",
+      "Saberi, Ingmar"
+    ],
+    "landing": "https://arxiv.org/abs/1211.6075",
+    "version": "1211.6075",
+    "source_url": "https://arxiv.org/src/1211.6075",
+    "format": "TeX",
+    "tex": [
+      "preamble.tex",
+      "quant-cat-notes.tex"
+    ],
+    "sha256": "1ea916527f1496e7964c1a8de022e66d45125c661b1e9c5d3e6e197007226d51",
+    "local_paths": [
+      "papers/knot-homology-quantum-curves/source/preamble.tex",
+      "papers/knot-homology-quantum-curves/source/quant-cat-notes.tex"
+    ]
+  },
+  {
+    "category": "Foundations",
+    "id": "math/9905075",
+    "slug": "murakami-volume",
+    "relevance": "Volume conjecture and the role of the full colored family.",
+    "title": "The colored Jones polynomials and the simplicial volume of a knot",
+    "authors": [
+      "Murakami, Hitoshi",
+      "Murakami, Jun"
+    ],
+    "landing": "https://arxiv.org/abs/math/9905075",
+    "version": "math/9905075",
+    "source_url": "https://arxiv.org/src/math/9905075",
+    "format": "TeX",
+    "tex": [
+      "kashaev.tex"
+    ],
+    "sha256": "4d4c9e549dc84dc80bdada6a33e206b01859b344422fea0e189eec7c96b4e6e8",
+    "local_paths": [
+      "papers/murakami-volume/source/kashaev.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1504.01230",
+    "slug": "abouzaid-smith",
+    "relevance": "Comparison between symplectic and combinatorial Khovanov homology.",
+    "title": "Khovanov homology from Floer cohomology",
+    "authors": [
+      "Abouzaid, Mohammed",
+      "Smith, Ivan"
+    ],
+    "landing": "https://arxiv.org/abs/1504.01230",
+    "version": "1504.01230",
+    "source_url": "https://arxiv.org/src/1504.01230",
+    "format": "TeX",
+    "tex": [
+      "Kh=Floer-Dec-2017.tex",
+      "LES.tex"
+    ],
+    "sha256": "432785afba0a9f4aba33038a8c055e45363dde4d498da5aab80af0a40455c7d6",
+    "local_paths": [
+      "papers/abouzaid-smith/source/Kh=Floer-Dec-2017.tex",
+      "papers/abouzaid-smith/source/LES.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1801.07634",
+    "slug": "baldwin-sivek-trefoils",
+    "relevance": "Instanton methods and detection beyond the unknot.",
+    "title": "Khovanov homology detects the trefoils",
+    "authors": [
+      "Baldwin, John A.",
+      "Sivek, Steven"
+    ],
+    "landing": "https://arxiv.org/abs/1801.07634",
+    "version": "1801.07634",
+    "source_url": "https://arxiv.org/src/1801.07634",
+    "format": "TeX",
+    "tex": [
+      "TrefoilDetection.tex"
+    ],
+    "sha256": "ee755dae2a7d7eca75ecd070bac27dcaae33fb057590d7afe37542c6dcb77204",
+    "local_paths": [
+      "papers/baldwin-sivek-trefoils/source/TrefoilDetection.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0606318",
+    "slug": "bar-natan-fast-khovanov",
+    "relevance": "Local computation and Gaussian elimination in complexes.",
+    "title": "Fast Khovanov Homology Computations",
+    "authors": [
+      "Bar-Natan, Dror"
+    ],
+    "landing": "https://arxiv.org/abs/math/0606318",
+    "version": "math/0606318",
+    "source_url": "https://arxiv.org/src/math/0606318",
+    "format": "TeX",
+    "tex": [
+      "FastKh.tex",
+      "defs.tex",
+      "macros.tex",
+      "refs.tex"
+    ],
+    "sha256": "8fae21565c77613ad6cd9ce0fbb3e561c1f7e9c021865488a73543346a5718a0",
+    "local_paths": [
+      "papers/bar-natan-fast-khovanov/source/FastKh.tex",
+      "papers/bar-natan-fast-khovanov/source/defs.tex",
+      "papers/bar-natan-fast-khovanov/source/macros.tex",
+      "papers/bar-natan-fast-khovanov/source/refs.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0201043",
+    "slug": "bar-natan-khovanov",
+    "relevance": "Computable introduction, grading conventions and examples.",
+    "title": "On Khovanov's categorification of the Jones polynomial",
+    "authors": [
+      "Bar-Natan, Dror"
+    ],
+    "landing": "https://arxiv.org/abs/math/0201043",
+    "version": "math/0201043v2",
+    "source_url": "https://arxiv.org/src/math/0201043v2",
+    "format": "TeX",
+    "tex": [
+      "defs.tex",
+      "figs/D.tex",
+      "figs/D0.tex",
+      "figs/D000.tex",
+      "figs/D001.tex",
+      "figs/D010.tex",
+      "figs/D011.tex",
+      "figs/D1.tex",
+      "figs/D100.tex",
+      "figs/D101.tex",
+      "figs/D110.tex",
+      "figs/D111.tex",
+      "figs/Du.tex",
+      "figs/RT.tex",
+      "figs/RT0.tex",
+      "figs/RT1.tex",
+      "figs/RTResolved.tex",
+      "figs/TM.tex",
+      "figs/TM00.tex",
+      "figs/TM01.tex",
+      "figs/TM10.tex",
+      "figs/TM11.tex",
+      "figs/TMExtra.tex",
+      "figs/TMResolved.tex",
+      "figs/U.tex",
+      "figs/U0.tex",
+      "figs/U000.tex",
+      "figs/U001.tex",
+      "figs/U010.tex",
+      "figs/U011.tex",
+      "figs/U1.tex",
+      "figs/U100.tex",
+      "figs/U101.tex",
+      "figs/U110.tex",
+      "figs/U111.tex",
+      "figs/Uu.tex",
+      "macros.tex",
+      "main.tex",
+      "qrg.tex",
+      "tables.tex"
+    ],
+    "sha256": "abec24299cb28e78ac7dfe4b438605b2c3f6e3ec358e44728c8a0a2ac66a251f",
+    "local_paths": [
+      "papers/bar-natan-khovanov/source/defs.tex",
+      "papers/bar-natan-khovanov/source/figs/D.tex",
+      "papers/bar-natan-khovanov/source/figs/D0.tex",
+      "papers/bar-natan-khovanov/source/figs/D000.tex",
+      "papers/bar-natan-khovanov/source/figs/D001.tex",
+      "papers/bar-natan-khovanov/source/figs/D010.tex",
+      "papers/bar-natan-khovanov/source/figs/D011.tex",
+      "papers/bar-natan-khovanov/source/figs/D1.tex",
+      "papers/bar-natan-khovanov/source/figs/D100.tex",
+      "papers/bar-natan-khovanov/source/figs/D101.tex",
+      "papers/bar-natan-khovanov/source/figs/D110.tex",
+      "papers/bar-natan-khovanov/source/figs/D111.tex",
+      "papers/bar-natan-khovanov/source/figs/Du.tex",
+      "papers/bar-natan-khovanov/source/figs/RT.tex",
+      "papers/bar-natan-khovanov/source/figs/RT0.tex",
+      "papers/bar-natan-khovanov/source/figs/RT1.tex",
+      "papers/bar-natan-khovanov/source/figs/RTResolved.tex",
+      "papers/bar-natan-khovanov/source/figs/TM.tex",
+      "papers/bar-natan-khovanov/source/figs/TM00.tex",
+      "papers/bar-natan-khovanov/source/figs/TM01.tex",
+      "papers/bar-natan-khovanov/source/figs/TM10.tex",
+      "papers/bar-natan-khovanov/source/figs/TM11.tex",
+      "papers/bar-natan-khovanov/source/figs/TMExtra.tex",
+      "papers/bar-natan-khovanov/source/figs/TMResolved.tex",
+      "papers/bar-natan-khovanov/source/figs/U.tex",
+      "papers/bar-natan-khovanov/source/figs/U0.tex",
+      "papers/bar-natan-khovanov/source/figs/U000.tex",
+      "papers/bar-natan-khovanov/source/figs/U001.tex",
+      "papers/bar-natan-khovanov/source/figs/U010.tex",
+      "papers/bar-natan-khovanov/source/figs/U011.tex",
+      "papers/bar-natan-khovanov/source/figs/U1.tex",
+      "papers/bar-natan-khovanov/source/figs/U100.tex",
+      "papers/bar-natan-khovanov/source/figs/U101.tex",
+      "papers/bar-natan-khovanov/source/figs/U110.tex",
+      "papers/bar-natan-khovanov/source/figs/U111.tex",
+      "papers/bar-natan-khovanov/source/figs/Uu.tex",
+      "papers/bar-natan-khovanov/source/macros.tex",
+      "papers/bar-natan-khovanov/source/main.tex",
+      "papers/bar-natan-khovanov/source/qrg.tex",
+      "papers/bar-natan-khovanov/source/tables.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0410495",
+    "slug": "bar-natan-tangles",
+    "relevance": "Cobordism category, formal tangle complexes and gluing.",
+    "title": "Khovanov's homology for tangles and cobordisms",
+    "authors": [
+      "Bar-Natan, Dror"
+    ],
+    "landing": "https://arxiv.org/abs/math/0410495",
+    "version": "math/0410495v1",
+    "source_url": "https://arxiv.org/src/math/0410495v1",
+    "format": "TeX",
+    "tex": [
+      "Cobordism.tex",
+      "defs.tex",
+      "glossary.tex",
+      "macros.tex",
+      "refs.tex"
+    ],
+    "sha256": "2a79a959303f9bfd2e2ffef750e6789969eed46f24c2f01fca2106476a7286f1",
+    "local_paths": [
+      "papers/bar-natan-tangles/source/Cobordism.tex",
+      "papers/bar-natan-tangles/source/defs.tex",
+      "papers/bar-natan-tangles/source/glossary.tex",
+      "papers/bar-natan-tangles/source/macros.tex",
+      "papers/bar-natan-tangles/source/refs.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1303.6240",
+    "slug": "batson-seed",
+    "relevance": "Link-splitting spectral sequence and rank constraints.",
+    "title": "A Link Splitting Spectral Sequence in Khovanov Homology",
+    "authors": [
+      "Batson, Joshua",
+      "Seed, Cotton"
+    ],
+    "landing": "https://arxiv.org/abs/1303.6240",
+    "version": "1303.6240",
+    "source_url": "https://arxiv.org/src/1303.6240",
+    "format": "TeX",
+    "tex": [
+      "R-invariance.tex",
+      "abstract.tex",
+      "acknowledgements.tex",
+      "biblio.tex",
+      "bulk-cancellation.tex",
+      "change-of-sign.tex",
+      "computations.tex",
+      "d2-zero.tex",
+      "examples.tex",
+      "forgetful.tex",
+      "intro2.tex",
+      "inv-total-homology.tex",
+      "invariance-intro.tex",
+      "kh-mod.tex",
+      "kh-review.tex",
+      "notation.tex",
+      "our-const-intro.tex",
+      "our-construction.tex",
+      "prop-unknot-comp.tex",
+      "splitting-bound.tex",
+      "ss-review.tex",
+      "symplectic.tex",
+      "total-homology.tex",
+      "unlink-intro.tex",
+      "unlink-proof.tex"
+    ],
+    "sha256": "f137bdfcc119acdfb649e2b192c32ddf05250011e0fc8539ca665780458f9480",
+    "local_paths": [
+      "papers/batson-seed/source/R-invariance.tex",
+      "papers/batson-seed/source/abstract.tex",
+      "papers/batson-seed/source/acknowledgements.tex",
+      "papers/batson-seed/source/biblio.tex",
+      "papers/batson-seed/source/bulk-cancellation.tex",
+      "papers/batson-seed/source/change-of-sign.tex",
+      "papers/batson-seed/source/computations.tex",
+      "papers/batson-seed/source/d2-zero.tex",
+      "papers/batson-seed/source/examples.tex",
+      "papers/batson-seed/source/forgetful.tex",
+      "papers/batson-seed/source/intro2.tex",
+      "papers/batson-seed/source/inv-total-homology.tex",
+      "papers/batson-seed/source/invariance-intro.tex",
+      "papers/batson-seed/source/kh-mod.tex",
+      "papers/batson-seed/source/kh-review.tex",
+      "papers/batson-seed/source/notation.tex",
+      "papers/batson-seed/source/our-const-intro.tex",
+      "papers/batson-seed/source/our-construction.tex",
+      "papers/batson-seed/source/prop-unknot-comp.tex",
+      "papers/batson-seed/source/splitting-bound.tex",
+      "papers/batson-seed/source/ss-review.tex",
+      "papers/batson-seed/source/symplectic.tex",
+      "papers/batson-seed/source/total-homology.tex",
+      "papers/batson-seed/source/unlink-intro.tex",
+      "papers/batson-seed/source/unlink-proof.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1811.07848",
+    "slug": "dowlin-spectral",
+    "relevance": "Spectral sequence relating reduced Khovanov homology and knot Floer homology.",
+    "title": "A spectral sequence from Khovanov homology to knot Floer homology",
+    "authors": [
+      "Dowlin, Nathan"
+    ],
+    "landing": "https://arxiv.org/abs/1811.07848",
+    "version": "1811.07848",
+    "source_url": "https://arxiv.org/src/1811.07848",
+    "format": "TeX",
+    "tex": [
+      "KhovanovtoKnotFloer.tex",
+      "SII.tex",
+      "SIII.tex"
+    ],
+    "sha256": "717073603c85a33f074c885e06a3b6d16e476d49060fb74b126b0e18648d5b39",
+    "local_paths": [
+      "papers/dowlin-spectral/source/KhovanovtoKnotFloer.tex",
+      "papers/dowlin-spectral/source/SII.tex",
+      "papers/dowlin-spectral/source/SIII.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1204.0960",
+    "slug": "hedden-ni-unlinks",
+    "relevance": "Module structures in Khovanov homology and detection of unlinks.",
+    "title": "Khovanov module and the detection of unlinks",
+    "authors": [
+      "Hedden, Matthew",
+      "Ni, Yi"
+    ],
+    "landing": "https://arxiv.org/abs/1204.0960",
+    "version": "1204.0960",
+    "source_url": "https://arxiv.org/src/1204.0960",
+    "format": "TeX",
+    "tex": [
+      "HomoActFinal2.tex",
+      "mac.tex"
+    ],
+    "sha256": "143502e411721b79fe05fd0c5a644c6088d7ff3ae56e21ac880462b12c6759d2",
+    "local_paths": [
+      "papers/hedden-ni-unlinks/source/HomoActFinal2.tex",
+      "papers/hedden-ni-unlinks/source/mac.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/9908171",
+    "slug": "khovanov-categorification",
+    "relevance": "Original categorification and graded Euler characteristic.",
+    "title": "A categorification of the Jones polynomial",
+    "authors": [
+      "Khovanov, Mikhail"
+    ],
+    "landing": "https://arxiv.org/abs/math/9908171",
+    "version": "math/9908171v1",
+    "source_url": "https://arxiv.org/src/math/9908171v1",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "fee8c1b10562cac69be865f80a0ed7388b45f93222690ba1341f760923a6af82",
+    "local_paths": [
+      "papers/khovanov-categorification/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0411447",
+    "slug": "khovanov-frobenius",
+    "relevance": "Frobenius extensions underlying the two-dimensional TQFT construction.",
+    "title": "Link homology and Frobenius extensions",
+    "authors": [
+      "Khovanov, Mikhail"
+    ],
+    "landing": "https://arxiv.org/abs/math/0411447",
+    "version": "math/0411447v1",
+    "source_url": "https://arxiv.org/src/math/0411447v1",
+    "format": "TeX",
+    "tex": [
+      "rankt.tex"
+    ],
+    "sha256": "9abf46589b5a61235280304f8732f768e76d9637e5274893bc21ddbd3dfb1762",
+    "local_paths": [
+      "papers/khovanov-frobenius/source/rankt.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "2202.02473",
+    "slug": "khovanov-lipshitz-survey",
+    "relevance": "Map of constructions, spectral sequences, refinements and detection results.",
+    "title": "Categorical lifting of the Jones polynomial: a survey",
+    "authors": [
+      "Khovanov, Mikhail",
+      "Lipshitz, Robert"
+    ],
+    "landing": "https://arxiv.org/abs/2202.02473",
+    "version": "2202.02473v1",
+    "source_url": "https://arxiv.org/src/2202.02473v1",
+    "format": "TeX",
+    "tex": [
+      "main.tex"
+    ],
+    "sha256": "3a4831cae76e739de66659578233b6140fa779db6054460a2c0f7768e7675288",
+    "local_paths": [
+      "papers/khovanov-lipshitz-survey/source/main.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1110.1290",
+    "slug": "kronheimer-mrowka-filtrations",
+    "relevance": "Quantum and homological filtrations on instanton knot homology.",
+    "title": "Filtrations on instanton homology",
+    "authors": [
+      "Kronheimer, P. B.",
+      "Mrowka, T. S."
+    ],
+    "landing": "https://arxiv.org/abs/1110.1290",
+    "version": "1110.1290",
+    "source_url": "https://arxiv.org/src/1110.1290",
+    "format": "TeX",
+    "tex": [
+      "q-grading_paper.tex"
+    ],
+    "sha256": "38e0514ae632c638976d9d18f165be982440c5016c469b93c281e1468dcb6608",
+    "local_paths": [
+      "papers/kronheimer-mrowka-filtrations/source/q-grading_paper.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1110.1297",
+    "slug": "kronheimer-mrowka-rasmussen",
+    "relevance": "Gauge-theoretic analogue of Rasmussen’s concordance invariant.",
+    "title": "Gauge theory and Rasmussen's invariant",
+    "authors": [
+      "Kronheimer, P. B.",
+      "Mrowka, T. S."
+    ],
+    "landing": "https://arxiv.org/abs/1110.1297",
+    "version": "1110.1297",
+    "source_url": "https://arxiv.org/src/1110.1297",
+    "format": "TeX",
+    "tex": [
+      "s-invariant_corrigendum.tex",
+      "s-invariant_paper.tex"
+    ],
+    "sha256": "b1327e2847e395b7cf3d93ea2b0ca11063e1a7016ff674e0c8cac8ce5b79ccfe",
+    "local_paths": [
+      "papers/kronheimer-mrowka-rasmussen/source/s-invariant_corrigendum.tex",
+      "papers/kronheimer-mrowka-rasmussen/source/s-invariant_paper.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "0806.1053",
+    "slug": "kronheimer-mrowka-sutures",
+    "relevance": "Sutured instanton and monopole Floer invariants.",
+    "title": "Knot homology groups from instantons",
+    "authors": [
+      "Kronheimer, P. B.",
+      "Mrowka, T. S."
+    ],
+    "landing": "https://arxiv.org/abs/0806.1053",
+    "version": "0806.1053v1",
+    "source_url": "https://arxiv.org/src/0806.1053v1",
+    "format": "TeX",
+    "tex": [
+      "yaft.tex"
+    ],
+    "sha256": "4028f7c94b8fed6df4786e3033049135b66c3dd31d847cc0eced9faee1c34c0d",
+    "local_paths": [
+      "papers/kronheimer-mrowka-sutures/source/yaft.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1005.4346",
+    "slug": "kronheimer-mrowka-unknot",
+    "relevance": "Reduced Khovanov unknot detection through singular instantons and sutured theory.",
+    "title": "Khovanov homology is an unknot-detector",
+    "authors": [
+      "Kronheimer, P. B.",
+      "Mrowka, T. S."
+    ],
+    "landing": "https://arxiv.org/abs/1005.4346",
+    "version": "1005.4346",
+    "source_url": "https://arxiv.org/src/1005.4346",
+    "format": "TeX",
+    "tex": [
+      "khovanov-unknot_paper.tex"
+    ],
+    "sha256": "c67886e27e21c29b870172da744164af2a8e94c6dbf3b19f2c986be261e93ab0",
+    "local_paths": [
+      "papers/kronheimer-mrowka-unknot/source/khovanov-unknot_paper.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0210213",
+    "slug": "lee-khovanov",
+    "relevance": "Lee deformation and thinness for alternating knots.",
+    "title": "An endomorphism of the Khovanov invariant",
+    "authors": [
+      "Lee, Eun Soo"
+    ],
+    "landing": "https://arxiv.org/abs/math/0210213",
+    "version": "math/0210213v2",
+    "source_url": "https://arxiv.org/src/math/0210213v2",
+    "format": "TeX",
+    "tex": [
+      "1.tex"
+    ],
+    "sha256": "a948513dd713253c596982411f8d2164572835bb7260b2a4183e92e1084cc7b1",
+    "local_paths": [
+      "papers/lee-khovanov/source/1.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "1112.3932",
+    "slug": "lipshitz-sarkar",
+    "relevance": "Khovanov stable homotopy type and additional structure.",
+    "title": "A Khovanov stable homotopy type",
+    "authors": [
+      "Lipshitz, Robert",
+      "Sarkar, Sucharit"
+    ],
+    "landing": "https://arxiv.org/abs/1112.3932",
+    "version": "1112.3932",
+    "source_url": "https://arxiv.org/src/1112.3932",
+    "format": "TeX",
+    "tex": [
+      "KhSpace.tex",
+      "draws/RIIIcube.tex"
+    ],
+    "sha256": "fdc2f40e55200f1cbd9dff9e95dee94d4265849966553a2395f803d739248208",
+    "local_paths": [
+      "papers/lipshitz-sarkar/source/KhSpace.tex",
+      "papers/lipshitz-sarkar/source/draws/RIIIcube.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0309170",
+    "slug": "ozsvath-szabo-branched",
+    "relevance": "Branched-double-cover spectral sequence from reduced Khovanov homology.",
+    "title": "On the Heegaard Floer homology of branched double-covers",
+    "authors": [
+      "Ozsvath, Peter",
+      "Szabo, Zoltan"
+    ],
+    "landing": "https://arxiv.org/abs/math/0309170",
+    "version": "math/0309170",
+    "source_url": "https://arxiv.org/src/math/0309170",
+    "format": "TeX",
+    "tex": [
+      "altlink.tex",
+      "basmac.tex",
+      "dcov.tex",
+      "introkh.tex",
+      "khdc.tex",
+      "khov.tex",
+      "macf.tex",
+      "macinv.tex",
+      "macnew.tex",
+      "ngons.tex",
+      "paper.tex"
+    ],
+    "sha256": "32c6119e482c956104a93d37c15865ad215f0f8f79c44bb8cc6980a7daaf3d81",
+    "local_paths": [
+      "papers/ozsvath-szabo-branched/source/altlink.tex",
+      "papers/ozsvath-szabo-branched/source/basmac.tex",
+      "papers/ozsvath-szabo-branched/source/dcov.tex",
+      "papers/ozsvath-szabo-branched/source/introkh.tex",
+      "papers/ozsvath-szabo-branched/source/khdc.tex",
+      "papers/ozsvath-szabo-branched/source/khov.tex",
+      "papers/ozsvath-szabo-branched/source/macf.tex",
+      "papers/ozsvath-szabo-branched/source/macinv.tex",
+      "papers/ozsvath-szabo-branched/source/macnew.tex",
+      "papers/ozsvath-szabo-branched/source/ngons.tex",
+      "papers/ozsvath-szabo-branched/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0402131",
+    "slug": "rasmussen-s",
+    "relevance": "Filtered deformation and concordance invariant.",
+    "title": "Khovanov homology and the slice genus",
+    "authors": [
+      "Rasmussen, Jacob A."
+    ],
+    "landing": "https://arxiv.org/abs/math/0402131",
+    "version": "math/0402131",
+    "source_url": "https://arxiv.org/src/math/0402131",
+    "format": "TeX",
+    "tex": [
+      "khg.tex",
+      "macros.tex"
+    ],
+    "sha256": "1cac3668247f9b5ee68e5a0676a9c4e752c5ebd007bb4a3626d01b3a89140264",
+    "local_paths": [
+      "papers/rasmussen-s/source/khg.tex",
+      "papers/rasmussen-s/source/macros.tex"
+    ]
+  },
+  {
+    "category": "Categorification",
+    "id": "math/0405089",
+    "slug": "seidel-smith",
+    "relevance": "Symplectic construction related to Khovanov homology.",
+    "title": "A link invariant from the symplectic geometry of nilpotent slices",
+    "authors": [
+      "Seidel, Paul",
+      "Smith, Ivan"
+    ],
+    "landing": "https://arxiv.org/abs/math/0405089",
+    "version": "math/0405089",
+    "source_url": "https://arxiv.org/src/math/0405089",
+    "format": "TeX",
+    "tex": [
+      "referee.tex"
+    ],
+    "sha256": "9b6e06d99534b54d49c7c6da3d9afc858411a961ec7e89575e793baff88ecac4",
+    "local_paths": [
+      "papers/seidel-smith/source/referee.tex"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "quant-ph/0511096",
+    "slug": "aharonov-jones-landau",
+    "relevance": "Path-model representation and quantum approximation at roots of unity.",
+    "title": "A Polynomial Quantum Algorithm for Approximating the Jones Polynomial",
+    "authors": [
+      "Aharonov, Dorit",
+      "Jones, Vaughan",
+      "Landau, Zeph"
+    ],
+    "landing": "https://arxiv.org/abs/quant-ph/0511096",
+    "version": "quant-ph/0511096v1",
+    "source_url": "https://arxiv.org/src/quant-ph/0511096v1",
+    "format": "TeX",
+    "tex": [
+      "quant.tex"
+    ],
+    "sha256": "7ef72c60e65964ac8090aec674380e286714e5ef2e5fd91d8f8e9d3916c03071",
+    "local_paths": [
+      "papers/aharonov-jones-landau/source/quant.tex"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "https://www.numdam.org/item/PMIHES_1988__68__175_0.pdf",
+    "slug": "atiyah-tqft",
+    "relevance": "Axioms for topological quantum field theory.",
+    "title": "Topological quantum field theory",
+    "authors": [
+      "Michael Atiyah"
+    ],
+    "landing": "https://www.numdam.org/item/PMIHES_1988__68__175_0.pdf",
+    "version": "",
+    "source_url": "https://www.numdam.org/item/PMIHES_1988__68__175_0.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "fb8d7170ef629d41172a1b0aa0e62d00e40c4511bc86c853429b2c0f27b31fd4",
+    "local_paths": [
+      "papers/atiyah-tqft/paper.txt",
+      "papers/atiyah-tqft/paper.pdf"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/bhmv.pdf",
+    "slug": "bhmv-kauffman-bracket",
+    "relevance": "Skein-theoretic construction of three-dimensional TQFTs.",
+    "title": "Topological quantum field theories derived from the Kauffman bracket",
+    "authors": [
+      "Christian Blanchet",
+      "Nathan Habegger",
+      "Gregor Masbaum",
+      "Pierre Vogel"
+    ],
+    "landing": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/bhmv.pdf",
+    "version": "",
+    "source_url": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/bhmv.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "e3795eb41bc54f73f60d7c7110f6ca2600ef1bcd91a06aa034105e7346a16d35",
+    "local_paths": [
+      "papers/bhmv-kauffman-bracket/paper.txt",
+      "papers/bhmv-kauffman-bracket/paper.pdf"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "1001.0354",
+    "slug": "kauffman-quantum-information",
+    "relevance": "Quantum statistical interpretation of the bracket and links to Khovanov theory.",
+    "title": "Topological Quantum Information, Khovanov Homology and the Jones Polynomial",
+    "authors": [
+      "Kauffman, Louis H."
+    ],
+    "landing": "https://arxiv.org/abs/1001.0354",
+    "version": "1001.0354v2",
+    "source_url": "https://arxiv.org/src/1001.0354v2",
+    "format": "TeX",
+    "tex": [
+      "KhoJonesQuanta.tex"
+    ],
+    "sha256": "9795f687c63ed77d4792dc4c13c29120008c845067b57e7a3c7a1b2161b6019f",
+    "local_paths": [
+      "papers/kauffman-quantum-information/source/KhoJonesQuanta.tex"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "https://pmelvin.blogs.brynmawr.edu/files/2021/09/1991KirbyMelvin2.pdf",
+    "slug": "kirby-melvin",
+    "relevance": "Relates surgery, colored Jones polynomials and three-manifold invariants.",
+    "title": "The 3-manifold invariants of Witten and Reshetikhin–Turaev for sl(2,C)",
+    "authors": [
+      "Robion Kirby",
+      "Paul Melvin"
+    ],
+    "landing": "https://pmelvin.blogs.brynmawr.edu/files/2021/09/1991KirbyMelvin2.pdf",
+    "version": "",
+    "source_url": "https://pmelvin.blogs.brynmawr.edu/files/2021/09/1991KirbyMelvin2.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "d34d1a4f8642591cc5492afa4e3a0315fac806711e0748c5b7ab7ac756ba7b61",
+    "local_paths": [
+      "papers/kirby-melvin/paper.txt",
+      "papers/kirby-melvin/paper.pdf"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "https://people.math.harvard.edu/~opie/Reshetikhin_Turaev.pdf",
+    "slug": "reshetikhin-turaev-ribbon",
+    "relevance": "Ribbon graph functor and quantum group invariants.",
+    "title": "Ribbon graphs and their invariants derived from quantum groups",
+    "authors": [
+      "Nicolai Reshetikhin",
+      "Vladimir G. Turaev"
+    ],
+    "landing": "https://people.math.harvard.edu/~opie/Reshetikhin_Turaev.pdf",
+    "version": "",
+    "source_url": "https://people.math.harvard.edu/~opie/Reshetikhin_Turaev.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "7ead97555a25d357e952ba0ede5147f9e1a252e5fbcaa2e4de31d2b91edc0171",
+    "local_paths": [
+      "papers/reshetikhin-turaev-ribbon/paper.txt",
+      "papers/reshetikhin-turaev-ribbon/paper.pdf"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/witten.pdf",
+    "slug": "witten-chern-simons",
+    "relevance": "Chern–Simons theory, Wilson loops and Jones evaluations.",
+    "title": "Quantum field theory and the Jones polynomial",
+    "authors": [
+      "Edward Witten"
+    ],
+    "landing": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/witten.pdf",
+    "version": "",
+    "source_url": "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/witten.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "3e33b0ca5c5c04c0d1ecd842c5cc8b5f074c9956c5da33f39b31a8e17071540d",
+    "local_paths": [
+      "papers/witten-chern-simons/paper.txt",
+      "papers/witten-chern-simons/paper.pdf"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "1101.3216",
+    "slug": "witten-fivebranes",
+    "relevance": "Gauge-theoretic framework for Jones and Khovanov invariants.",
+    "title": "Fivebranes and Knots",
+    "authors": [
+      "Witten, Edward"
+    ],
+    "landing": "https://arxiv.org/abs/1101.3216",
+    "version": "1101.3216v1",
+    "source_url": "https://arxiv.org/src/1101.3216v1",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "b4d40d7d2197d7d70dc3321f68243c96a02ef13c4313e4bfd72ec95fbd5f6f33",
+    "local_paths": [
+      "papers/witten-fivebranes/source/paper.tex"
+    ]
+  },
+  {
+    "category": "TQFT",
+    "id": "1401.6996",
+    "slug": "witten-lectures",
+    "relevance": "Entry point for gauge-theoretic interpretations of Jones and Khovanov.",
+    "title": "Two Lectures On The Jones Polynomial And Khovanov Homology",
+    "authors": [
+      "Witten, Edward"
+    ],
+    "landing": "https://arxiv.org/abs/1401.6996",
+    "version": "1401.6996",
+    "source_url": "https://arxiv.org/src/1401.6996",
+    "format": "TeX",
+    "tex": [
+      "Klectures.tex"
+    ],
+    "sha256": "407faefa34145ceca7bc7cd44a2d1fdff85929612f73a56478b8ab8ff8e29856",
+    "local_paths": [
+      "papers/witten-lectures/source/Klectures.tex"
+    ]
+  },
+  {
+    "category": "Recognition",
+    "id": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol164-socg2020/LIPIcs.SoCG.2020.25/LIPIcs.SoCG.2020.25.pdf",
+    "slug": "burton-knots-19",
+    "relevance": "Large-scale knot tabulation and computational methods.",
+    "title": "The next 350 million knots",
+    "authors": [
+      "Benjamin A. Burton"
+    ],
+    "landing": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol164-socg2020/LIPIcs.SoCG.2020.25/LIPIcs.SoCG.2020.25.pdf",
+    "version": "",
+    "source_url": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol164-socg2020/LIPIcs.SoCG.2020.25/LIPIcs.SoCG.2020.25.pdf",
+    "format": "PDF + text",
+    "tex": [],
+    "sha256": "171c71e99079f247386845a60100a1c92a2fbe11ffbc8e2d1e78e0e487e7fda9",
+    "local_paths": [
+      "papers/burton-knots-19/paper.txt",
+      "papers/burton-knots-19/paper.pdf"
+    ]
+  },
+  {
+    "category": "Recognition",
+    "id": "math/0208153",
+    "slug": "dynnikov-arc-presentations",
+    "relevance": "Monotone simplification using arc presentations.",
+    "title": "Arc-presentations of links. Monotonic simplification",
+    "authors": [
+      "Dynnikov, Ivan"
+    ],
+    "landing": "https://arxiv.org/abs/math/0208153",
+    "version": "math/0208153v2",
+    "source_url": "https://arxiv.org/src/math/0208153v2",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "216bc61903afd8aa53bbb57da315678412aab5d6fd1eef965f3b6184fc5a87c0",
+    "local_paths": [
+      "papers/dynnikov-arc-presentations/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Recognition",
+    "id": "math/9807016",
+    "slug": "hass-lagarias-pippenger",
+    "relevance": "Normal-surface certificates and complexity of recognizing the unknot.",
+    "title": "The Computational Complexity of Knot and Link Problems",
+    "authors": [
+      "Hass, Joel",
+      "Lagarias, Jeffrey C.",
+      "Pippenger, Nicholas"
+    ],
+    "landing": "https://arxiv.org/abs/math/9807016",
+    "version": "math/9807016",
+    "source_url": "https://arxiv.org/src/math/9807016",
+    "format": "TeX",
+    "tex": [
+      "hlp.tex"
+    ],
+    "sha256": "0d87a3d1048b50d54f594f97132b1205555f42b6faf302ac726add1319005129",
+    "local_paths": [
+      "papers/hass-lagarias-pippenger/source/hlp.tex"
+    ]
+  },
+  {
+    "category": "Recognition",
+    "id": "1112.0845",
+    "slug": "kuperberg-knottedness",
+    "relevance": "Conditional short certificates using finite quotients of knot groups.",
+    "title": "Knottedness is in NP, modulo GRH",
+    "authors": [
+      "Kuperberg, Greg"
+    ],
+    "landing": "https://arxiv.org/abs/1112.0845",
+    "version": "1112.0845v1",
+    "source_url": "https://arxiv.org/src/1112.0845v1",
+    "format": "TeX",
+    "tex": [
+      "paper.tex"
+    ],
+    "sha256": "35ff0c39bc803ac7f51daae233f92cd367fcdc4d03cc6f714b9458818253096c",
+    "local_paths": [
+      "papers/kuperberg-knottedness/source/paper.tex"
+    ]
+  },
+  {
+    "category": "Recognition",
+    "id": "1604.00290",
+    "slug": "lackenby-certification",
+    "relevance": "Certification using incompressible surfaces and sutured hierarchies.",
+    "title": "The efficient certification of knottedness and Thurston norm",
+    "authors": [
+      "Lackenby, Marc"
+    ],
+    "landing": "https://arxiv.org/abs/1604.00290",
+    "version": "1604.00290v2",
+    "source_url": "https://arxiv.org/src/1604.00290v2",
+    "format": "TeX",
+    "tex": [
+      "knp02719-arxiv.tex"
+    ],
+    "sha256": "d4d16f25105c8fcababf5042c5aa074c99d06bca2b896f8966de0e6ed7373794",
+    "local_paths": [
+      "papers/lackenby-certification/source/knp02719-arxiv.tex"
+    ]
+  },
+  {
+    "category": "Recognition",
+    "id": "1302.0180",
+    "slug": "lackenby-reidemeister",
+    "relevance": "Polynomial bound on Reidemeister moves for unknot diagrams.",
+    "title": "A polynomial upper bound on Reidemeister moves",
+    "authors": [
+      "Lackenby, Marc"
+    ],
+    "landing": "https://arxiv.org/abs/1302.0180",
+    "version": "1302.0180v1",
+    "source_url": "https://arxiv.org/src/1302.0180v1",
+    "format": "TeX",
+    "tex": [
+      "pol23113-arxiv.tex"
+    ],
+    "sha256": "1451ac6af8572be8f24e4410c279cfe70ac4899aeca8b73f89fdca6d0f3b48b3",
+    "local_paths": [
+      "papers/lackenby-reidemeister/source/pol23113-arxiv.tex"
+    ]
+  }
+]

@@ -1,0 +1,45 @@
+\begin{thebibliography}{1}
+
+\bibitem{Baldwin}
+J.~A. Baldwin.
+\newblock On the spectral sequence from {K}hovanov homology to {H}eegaard floer
+  homology.
+\newblock to appear, 2011.
+
+\bibitem{Jacobsson}
+M.~Jacobsson.
+\newblock An invariant of link cobordisms from {K}hovanov homology.
+\newblock {\em Algebr. Geom. Topol.}, 4:1211--1251 (electronic), 2004.
+
+\bibitem{Khovanov}
+M.~Khovanov.
+\newblock A categorification of the {J}ones polynomial.
+\newblock {\em Duke Math. J.}, 101(3):359--426, 2000.
+
+\bibitem{KM-alexander}
+P.~Kronheimer and T.~Mrowka.
+\newblock Instanton {F}loer homology and the {A}lexander polynomial.
+\newblock {\em Algebr. Geom. Topol.}, 10(3):1715--1738, 2010.
+
+\bibitem{KM-unknot}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Khovoanov homology is an unknot-detector.
+\newblock {\em Publ. Math. IHES}, 2012.
+
+\bibitem{Maclane}
+S.~MacLane.
+\newblock {\em Homology}.
+\newblock Die Grundlehren der mathematischen Wissenschaften, Bd. 114. Academic
+  Press Inc., Publishers, New York, 1963.
+
+\bibitem{Massey}
+W.~S. Massey.
+\newblock Proof of a conjecture of {W}hitney.
+\newblock {\em Pacific J. Math.}, 31:143--156, 1969.
+
+\bibitem{OS-double-covers}
+P.~Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock On the {H}eegaard {F}loer homology of branched double-covers.
+\newblock {\em Adv. Math.}, 194(1):1--33, 2005.
+
+\end{thebibliography}

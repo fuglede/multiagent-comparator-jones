@@ -1,0 +1,29 @@
+
+Kronheimer and Mrowka have shown that Khovanov homology detects the unknot. That is, if a knot $K$ has $Kh(K)$ of rank $2$, then $K$ is the unknot.
+
+Corollary~\ref{CorRankBounds} provides an immediate upgrade.
+
+\begin{proposition}\label{PropUnknotComp}
+Let $L$ be an $m$-component link, and suppose that the rank of $Kh(L)$ is $2^m$. Then each component of $L$ is an unknot.
+\end{proposition}
+\begin{proof}
+Let $K_1,\dots,K_m$ be the components of $L$. By Corollary~\ref{CorRankBounds}, we have a rank inequality 
+$$\rank Kh(L) \geq \rank Kh(K_1)\times \rank Kh(K_2) \times \cdots \times \rank Kh(K_m).$$
+The left-hand-side is $2^m$. Since every knot has Khovanov homology of rank at least two, the right-hand side is at least $2^m$. Hence every one of the components $K_i$ must have $\rank (Kh(K_i))=2$. By Kronheimer and Mrowka's result, each of those components is an unknot.
+\end{proof}
+
+Equality is possible: the Hopf link has rank four, just like the two-component unlink. This generates a family of such examples: iterated connect-sums and disjoint unions of Hopf links and unknots. The resulting links can be described as forests of unknots: given a (planar) forest $F$, form a link $L_F$ by placing an unknot at each vertex then clasping them together along each edge (Figure ~\ref{ForestOfUnknotsFig}). By \cite{shum}, we have $\rank Kh(L_F) = \rank Kh(U^m)$.
+
+\begin{question}
+Are forests of unknots the only $m$-component links with Khovanov
+homology of rank $2^m$ over $\F_2$?
+\end{question}
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{ForestOfUnknots.pdf}
+  \end{center}
+  \caption{A forest $F$ gives rise a link $L_F$ whose Khovanov homology has the same rank as that of the unlink. \label{ForestOfUnknotsFig}}
+\end{figure}
+
+None of these nontrivial links have the same bigradings at the unlink. As we will show later, this is no coincidence.

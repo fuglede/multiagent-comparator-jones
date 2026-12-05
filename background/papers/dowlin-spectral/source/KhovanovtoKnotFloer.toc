@@ -1,0 +1,31 @@
+\contentsline {section}{\tocsection {}{1}{Introduction}}{1}
+\contentsline {section}{\tocsection {}{2}{Construction of the complex $\setbox \z@ \hbox {\frozen@everymath \@emptytoks \mathsurround \z@ $\textstyle C$}\mathaccent "0362{C}_{2}(D)$}}{5}
+\contentsline {subsection}{\tocsubsection {}{2.1}{The cube of resolutions}}{5}
+\contentsline {subsection}{\tocsubsection {}{2.2}{The ground ring and the non-local ideal}}{6}
+\contentsline {subsection}{\tocsubsection {}{2.3}{The family of diagrams $\mathcal {D^{R}}$}}{6}
+\contentsline {subsection}{\tocsubsection {}{2.4}{Definition of $\setbox \z@ \hbox {\frozen@everymath \@emptytoks \mathsurround \z@ $\textstyle C$}\mathaccent "0362{C}_{2}(D)$}}{7}
+\contentsline {section}{\tocsection {}{3}{Background}}{9}
+\contentsline {subsection}{\tocsubsection {}{3.1}{Khovanov homology}}{9}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.1.1}{The Khovanov complex}}{9}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.1.2}{Various versions of Khovanov homology}}{11}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.1.3}{Moving to the ground ring $R$}}{11}
+\contentsline {subsection}{\tocsubsection {}{3.2}{Knot Floer homology}}{12}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.2.1}{Planar Heegaard Diagrams}}{12}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.2.2}{Knot Floer Chain Complexes}}{13}
+\contentsline {subsection}{\tocsubsection {}{3.3}{The oriented cube of resolutions for knot Floer homology}}{14}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.3.1}{The Negative Crossing}}{15}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.3.2}{The Positive Crossing}}{18}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.3.3}{Reduced and Unreduced Versions}}{19}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.3.4}{Complete Resolutions and the Non-Local Ideal}}{20}
+\contentsline {subsubsection}{\tocsubsubsection {}{3.3.5}{The Non-local Ideal}}{20}
+\contentsline {subsection}{\tocsubsection {}{3.4}{The homology theory $\mathit {HFK}_{2}(L)$}}{21}
+\contentsline {subsection}{\tocsubsection {}{3.5}{Extension of $\mathit {HFK}_{2}$ to singular links}}{22}
+\contentsline {section}{\tocsection {}{4}{The homology $\mathit {HFK}_{2}^{-}(S)$ as an $R$-module}}{23}
+\contentsline {section}{\tocsection {}{5}{Relationship with Khovanov homology}}{29}
+\contentsline {subsection}{\tocsubsection {}{5.1}{Some algebraic lemmas}}{30}
+\contentsline {subsection}{\tocsubsection {}{5.2}{Khovanov homology and $\setbox \z@ \hbox {\frozen@everymath \@emptytoks \mathsurround \z@ $\textstyle C$}\mathaccent "055B{C}_{2}(D)$}}{30}
+\contentsline {section}{\tocsection {}{6}{Relationship with $\setbox \z@ \hbox {\frozen@everymath \@emptytoks \mathsurround \z@ $\textstyle \mathit {HFK}$}\mathaccent "055B{\mathit {HFK}}(L)$}}{32}
+\contentsline {subsection}{\tocsubsection {}{6.1}{$\setbox \z@ \hbox {\frozen@everymath \@emptytoks \mathsurround \z@ $\textstyle \mathit {CFK}$}\mathaccent "055B{\mathit {CFK}}_{2}(D)$ and $\setbox \z@ \hbox {\frozen@everymath \@emptytoks \mathsurround \z@ $\textstyle \mathit {CFK}$}\mathaccent "055B{\mathit {CFK}}(\mathsf {sm}(D))$.}}{32}
+\contentsline {subsection}{\tocsubsection {}{6.2}{ $C^{-}_{2}(S)$ and $\mathit {CFK}^{-}_{2}(S)$}}{33}
+\contentsline {section}{\tocsection {}{7}{Constructing the spectral sequence}}{39}
+\contentsline {section}{\tocsection {}{}{References}}{41}

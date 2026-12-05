@@ -1,0 +1,180 @@
+\begin{thebibliography}{10}
+
+\bibitem{Akbulut-Mrowka-Ruan}
+S.~Akbulut, T.~Mrowka, and Y.~Ruan.
+\newblock Torsion classes and a universal constraint on {D}onaldson invariants
+  for odd manifolds.
+\newblock {\em Trans. Amer. Math. Soc.}, 347(1):63--76, 1995.
+
+\bibitem{Baldwin}
+J.~A. Baldwin.
+\newblock On the spectral sequence from {K}hovanov homology to {H}eegaard floer
+  homology.
+\newblock Prepint, 2008.
+
+\bibitem{Bloom}
+J.~Bloom.
+\newblock A link surgery spectral sequence in monopole {F}loer homology.
+\newblock Prepint, 2009.
+
+\bibitem{Braam-Donaldson}
+P.~J. Braam and S.~K. Donaldson.
+\newblock Floer's work on instanton homology, knots and surgery.
+\newblock In {\em The Floer memorial volume}, volume 133 of {\em Progr. Math.},
+  pages 195--256. Birkh\"auser, Basel, 1995.
+
+\bibitem{Dold-Whitney}
+A.~Dold and H.~Whitney.
+\newblock Classification of oriented sphere bundles over a {$4$}-complex.
+\newblock {\em Ann. of Math. (2)}, 69:667--677, 1959.
+
+\bibitem{Donaldson-orientations}
+S.~K. Donaldson.
+\newblock The orientation of {Y}ang-{M}ills moduli spaces and {$4$}-manifold
+  topology.
+\newblock {\em J. Differential Geom.}, 26(3):397--428, 1987.
+
+\bibitem{Donaldson-Kronheimer}
+S.~K. Donaldson and P.~B. Kronheimer.
+\newblock {\em The geometry of four-manifolds}.
+\newblock Oxford University Press, New York, 1990.
+
+\bibitem{Floer-instanton}
+A.~Floer.
+\newblock An instanton-invariant for {$3$}-manifolds.
+\newblock {\em Comm. Math. Phys.}, 118(2):215--240, 1988.
+
+\bibitem{Floer-Durham}
+A.~Floer.
+\newblock Instanton homology, surgery, and knots.
+\newblock In {\em Geometry of low-dimensional manifolds, 1 (Durham, 1989)},
+  volume 150 of {\em London Math. Soc. Lecture Note Ser.}, pages 97--114.
+  Cambridge Univ. Press, Cambridge, 1990.
+
+\bibitem{Grigsby-Wehrli}
+J.~E. Grigsby and S.~Wehrli.
+\newblock On the colored {J}ones polynomial, sutured floer homology, and knot
+  floer homology.
+\newblock {\em Adv. in Math.}, 223:2114--2165, 2010.
+
+\bibitem{Hedden-2-cable}
+M.~Hedden.
+\newblock Khovanov homology of the 2-cable detects the unknot.
+\newblock {\em Math. Res. Lett.}, 16(6):991--994, 2009.
+
+\bibitem{Hedden-Watson}
+M.~Hedden and L.~Watson.
+\newblock Does {K}hovanov homology detect the unknot?
+\newblock {Preprint}, 2008.
+
+\bibitem{Juhasz-1}
+A.~Juh{\'a}sz.
+\newblock Holomorphic discs and sutured manifolds.
+\newblock {\em Algebr. Geom. Topol.}, 6:1429--1457 (electronic), 2006.
+
+\bibitem{Juhasz-2}
+A.~Juh{\'a}sz.
+\newblock Floer homology and surface decompositions.
+\newblock {\em Geom. Topol.}, 12(1):299--350, 2008.
+
+\bibitem{KawaskiindVmfld}
+T.~Kawasaki.
+\newblock The index of elliptic operators over {$V$}-manifolds.
+\newblock {\em Nagoya Math. J.}, 84:135--157, 1981.
+
+\bibitem{Khovanov}
+M.~Khovanov.
+\newblock A categorification of the {J}ones polynomial.
+\newblock {\em Duke Math. J.}, 101(3):359--426, 2000.
+
+\bibitem{KMOS}
+P.~Kronheimer, T.~Mrowka, P.~Ozsv{\'a}th, and Z.~Szab{\'o}.
+\newblock Monopoles and lens space surgeries.
+\newblock {\em Ann. of Math. (2)}, 165(2):457--546, 2007.
+
+\bibitem{K-obstruction}
+P.~B. Kronheimer.
+\newblock An obstruction to removing intersection points in immersed surfaces.
+\newblock {\em Topology}, 36(4):931--962, 1997.
+
+\bibitem{KM-alexander}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Instanton {F}loer homology and the {A}lexander polynomial.
+\newblock {To appear in Algebraic and Geometric Topology}.
+
+\bibitem{KM-gtes-I}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Gauge theory for embedded surfaces. {I}.
+\newblock {\em Topology}, 32(4):773--826, 1993.
+
+\bibitem{KM-gtes-II}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Gauge theory for embedded surfaces. {II}.
+\newblock {\em Topology}, 34(1):37--97, 1995.
+
+\bibitem{KM-book}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock {\em Monopoles and three-manifolds}.
+\newblock New Mathematical Monographs. Cambridge University Press, Cambridge,
+  2007.
+
+\bibitem{KM-knot-singular}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Knot homology groups from instantons.
+\newblock Preprint, 2008.
+
+\bibitem{KM-sutures}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Knots, sutures and excision.
+\newblock Preprint, 2008.
+
+\bibitem{Lee}
+E.~S. Lee.
+\newblock An endomorphism of the {K}hovanov invariant.
+\newblock {\em Adv. Math.}, 197(2):554--586, 2005.
+
+\bibitem{Manolescu-skein}
+C.~Manolescu.
+\newblock An unoriented skein exact triangle for knot {F}loer homology.
+\newblock {\em Math. Res. Lett.}, 14(5):839--852, 2007.
+
+\bibitem{Manolescu-Ozsvath}
+C.~Manolescu and P.~Ozsv{\'a}th.
+\newblock On the {K}hovanov and knot {F}loer homologies of quasi-alternating
+  links.
+\newblock In {\em Proceedings of {G}\"okova {G}eometry-{T}opology {C}onference
+  2007}, pages 60--81. G\"okova Geometry/Topology Conference (GGT), G\"okova,
+  2008.
+
+\bibitem{OS-knot-hf}
+P.~Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock Holomorphic disks and knot invariants.
+\newblock {\em Adv. Math.}, 186(1):58--116, 2004.
+
+\bibitem{OS-double-covers}
+P.~Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock On the {H}eegaard {F}loer homology of branched double-covers.
+\newblock {\em Adv. Math.}, 194(1):1--33, 2005.
+
+\bibitem{Rasmussen-slice}
+J.~Rasmussen.
+\newblock Khovanov homology and the slice genus.
+\newblock {To appear in \emph{Inventiones Math.}}
+
+\bibitem{Rasmussen-thesis}
+J.~Rasmussen.
+\newblock {\em Floer homology and knot complements}.
+\newblock PhD thesis, Harvard University, 2003.
+
+\bibitem{Rasmussen-knot-homologies}
+J.~Rasmussen.
+\newblock Knot polynomials and knot homologies.
+\newblock In {\em Geometry and topology of manifolds}, volume~47 of {\em Fields
+  Inst. Commun.}, pages 261--280. Amer. Math. Soc., Providence, RI, 2005.
+
+\bibitem{Taubes-Casson}
+C.~H. Taubes.
+\newblock Casson's invariant and gauge theory.
+\newblock {\em J. Differential Geom.}, 31(2):547--599, 1990.
+
+\end{thebibliography}

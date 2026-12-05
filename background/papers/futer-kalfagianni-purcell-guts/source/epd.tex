@@ -1,0 +1,1224 @@
+Theorem \ref{thm:guts-general} reduces the problem of computing the
+Euler characteristic of the guts of $M_A$ to counting how many complex
+EPDs are required to span the $I$--bundle of the upper polyhedron. Our
+purpose in this chapter is to recognize such EPDs from the structure
+of the all--$A$ state graph $\GA$.  The main result is Theorem
+\ref{thm:2edgeloop}, which describes the basic building blocks for
+such EPDs.  Each corresponds to a 2--edge loop of the graph $\GA$.
+
+The proofs of this chapter require detailed tentacle chasing
+arguments, and some are quite technical.  To assist the reader, we
+break the proof of Theorem \ref{thm:2edgeloop} into four steps, and
+keep a running outline of what has been accomplished, and what still
+needs to be accomplished.  The tentacle chasing does pay off, for by
+the end of the chapter we obtain a mapping from any EPD to one of only
+seven possible sub-graphs of $H_A$.  By investigating the occurrence
+of such subgraphs, we are able to count complex EPDs in large classes
+of link complements.  Two such classes are studied in detail in
+Chapters \ref{sec:nononprime} (links with diagrams without non-prime
+arcs) and \ref{sec:montesinos} (Montesinos links).  Together with the
+results of Chapter \ref{sec:spanning}, these give applications to
+guts, volumes, and coefficients of the colored Jones polynomials.
+
+\section{$2$--edge loops and  essential product disks}
+
+To find essential product disks in the upper polyhedron, we will
+convert any EPD into a normal square and use machinery developed
+in Chapter \ref{sec:ibundle}.
+
+\begin{lemma}[EPD to oriented square\index{EPD to oriented square lemma}]
+Let $D$ be a prime, $A$--adequate diagram of a link in $S^3$, with
+prime polyhedral decomposition of $M_A = S^3\cut S_A$.  Suppose there
+is an EPD embedded in $M_A$ in the upper polyhedron.  Then the
+boundary of the EPD can be pulled off the ideal vertices to give a
+normal square in the polyhedron with the following properties.
+\begin{enumerate}
+\item Two opposite edges of the square run through shaded faces, which
+  we label green and orange.\footnote{Note: For grayscale versions of
+    this chapter, the figures will show green faces as darker gray,
+    orange faces as lighter gray.}
+\item The other two opposite edges run through white faces, each
+  cutting off a single vertex of the white face.
+\item The single vertex of the white face, cut off by the white edge,
+  is a triangle, oriented such that in counter--clockwise order, the
+  edges of the triangle are colored orange--green--white.
+\end{enumerate}
+With this convention, the two white edges of the normal square cannot
+lie on the same white face of the polyhedron.
+\label{lemma:EPDtoSquare}
+\end{lemma}
+
+\begin{proof}
+The EPD runs through two shaded faces, green and orange, and two ideal
+vertices. Any ideal vertex meets two white faces.  Thus we may push an
+arc running over an ideal vertex slightly off the vertex to run
+through one of the adjacent white faces instead.  Note that there are
+two choices of white face into which we may push the arc, giving
+oppositely oriented triangles.  For each vertex, we choose to push in
+the direction that gives the triangle oriented as in the statement of
+the lemma.
+
+Finally, to see that the two white edges of the normal square do not
+lie on the same white face, we argue by contradiction.  Suppose the
+two white edges do lie on the same white face.  Then white faces are
+simply connected, so we may run an arc from one to the other through
+the white face.  Since the shaded faces are simply connected, we may
+run an arc through the green face meeting the white edges of the
+square at their boundaries.  Then the union of these two arcs gives a
+closed curve which separates the two ideal vertices.  This contradicts
+Proposition \ref{prop:no-normal-bigons} (No normal bigons).
+\end{proof}
+
+As in Chapter \ref{sec:ibundle}, call the arcs of the normal square
+which lie on white faces $\beta_W$ and $\beta_V$.
+
+
+We will use Lemma \ref{lemma:EPDtoSquare} (EPD to oriented square) to
+prove Theorem \ref{thm:2edgeloop}, which is the main result of this
+chapter.  Before we state the theorem we need two definitions.  For
+the first, note that the portion of a tentacle adjacent to a segment
+has a natural product structure, homeomorphic to the product of the
+segment and an interval.  In particular, the center point $p$ of the
+segment defines a line $p \times I$ running across the tentacle.
+
+\begin{define} 
+We say that an arc through the tentacle runs
+\emph{adjacent}\index{adjacent arc (to segment)} to a segment $s$ if
+it runs transversely exactly once through the line $p \times I$, where
+$p$ is the center of the segment, and the portion of the tentacle
+adjacent to the segment is homeomorphic to $s \times I$.
+\label{def:tentacle-adjacent}
+\end{define}
+
+\begin{define}\label{def:zig-zag}
+Recall that an ideal vertex in the upper polyhedron is described on
+the graph $H_A$ by a connected component of the knot, between two
+undercrossings.  Such vertices will be right--down staircases,
+containing zero or more segments of $H_A$.  A
+\emph{zig-zag}\index{zig-zag} is defined to be one of these ideal
+vertices.
+\end{define}
+
+\begin{theorem} \label{thm:2edgeloop}\index{two-edge loop}\index{EPD!determines two-edge loop}
+Let $D(K)$ be a prime, $A$--adequate diagram of a link $K$ in $S^3$,
+with prime polyhedral decomposition of $M_A = S^3\cut S_A$.  Suppose
+there is an essential product disk embedded in $M_A$ in the upper
+polyhedron, with associated normal square of Lemma
+\ref{lemma:EPDtoSquare} (EPD to oriented square).  Then there is a
+2--edge loop in $\GA$ so that the normal square runs over tentacles
+adjacent to segments of the 2--edge loop.
+
+Moreover, the normal square has one of the types $\mathcal{A}$ through
+$\mathcal{G}$ shown in Figure \ref{fig:casesABCDEFG}.
+\end{theorem}
+
+\begin{figure}
+  \begin{tabular}{l}
+    $\mathcal{A}$ \\
+    \includegraphics{figures/type-A.eps} \\
+    $\mathcal{B}$ \\
+    \includegraphics{figures/type-B.eps} \\
+  \end{tabular}
+
+  \vspace{.1in}
+
+  \begin{tabular}{ll}
+    $\mathcal{C}$ & $\mathcal{D}$ \\
+  \includegraphics{figures/type-C.eps} &
+  \includegraphics{figures/type-D.eps} \\
+  \end{tabular}
+
+  \vspace{.1in}
+
+  \begin{tabular}{l}
+    $\mathcal{E}$ \\
+  \includegraphics{figures/type-E.eps}  \\
+  \begin{tabular}{ll}
+    $\mathcal{F}$ & $\mathcal{G}$ \\
+  \includegraphics{figures/type-F.eps} &
+  \includegraphics{figures/type-G.eps} \\
+  \end{tabular}
+  \end{tabular}
+  \caption{Building blocks of EPDs in top polyhedron.  (Note: For grayscale
+    versions of this monograph, green faces will appear as dark gray,
+    orange faces as lighter gray.)
+    \index{EPD!Types $\mathcal{A}$ through $\mathcal{G}$}
+    \index{Types $\mathcal{A}$ through $\mathcal{G}$ (of EPDs)}
+    }
+  \label{fig:casesABCDEFG}
+\end{figure}
+
+Before we proceed with the proof of Theorem \ref{thm:2edgeloop}, which
+will occupy the remainder of this chapter, we describe the properties
+and features of the types $\mathcal{A}$ through $\mathcal{G}$ in some
+detail.  We want to emphasize that the colors have been selected so
+that colors and orientations at vertices must be exactly as described,
+or exactly as shown in Figure \ref{fig:casesABCDEFG}.  This is a
+consequence of the choice of orientation in Lemma
+\ref{lemma:EPDtoSquare} (EPD to oriented square).
+
+\begin{enumerate}
+\item[$\mathcal{A}$]\label{typeA}
+%	   \index{EPD!Types $\mathcal{A}$ through $\mathcal{G}$}
+%	    \index{Types $\mathcal{A}$ through $\mathcal{G}$ (of EPDs)}
+  The square runs through distinct shaded faces adjacent to the two
+  segments. One vertex of the EPD is a zig-zag (possibly without
+  segments) with one end on one of the state circles met by the two
+  segments of the loop, and the arcs of the normal square both run
+  adjacent to this zig-zag along its length, meeting at a white face
+  at its end.
+
+\item[$\mathcal{B}$]\label{typeB} The square runs through the same
+  (orange) shaded face adjacent to the two segments.  One vertex of
+  the EPD is a zig-zag with one end on one of the state circles met by
+  the two segments as before, with the arcs of the normal square
+  running adjacent to this zig-zag along its length, meeting at a
+  white face at its end.
+  
+\item[$\mathcal{C}$]\label{typeC} The boundary of the EPD runs through
+  distinct shaded faces adjacent to two segments, as in type
+  $\mathcal{A}$ above, and as in that case the vertex has an end on
+  one of the two state circles met by the two segments.  However, in
+  this case the vertex is on the opposite side of the 2--edge loop,
+  and so the boundary of the EPD at the vertex does not run adjacent
+  to the zig-zag of the vertex, but immediately runs into a white
+  face.
+
+\item[$\mathcal{D}$]\label{typeD} The boundary of the EPD runs through
+  the same shaded face adjacent to the two segments, as in type
+  $\mathcal{B}$ above, and meets a vertex on one of the two state
+  circles, but the vertex is on the opposite side as that in type
+  $\mathcal{B}$.  With colors and orientations chosen, this forces the
+  square to run through two green tentacles, whereas in type
+  $\mathcal{B}$ it must run through two orange tentacles.
+
+\item[$\mathcal{E}$]\label{typeE} The boundary of the EPD runs through
+  distinct shaded faces adjacent to two segments, which are separated
+  from one of the vertices by a non-prime arc.
+
+  After running downstream adjacent to one of the segments (inside
+  non-prime arc in figure shown), the boundary of the EPD immediately
+  crosses at least one non-prime arc with endpoints on the same state
+  circle as the segment.  On the other side of these separating
+  non-prime arcs, the boundary of the EPD runs directly to one of the
+  vertices.
+
+\item[$\mathcal{F}$]\label{typeF} Identical to type $\mathcal{E}$,
+  only the 2--edge loop runs through two green faces rather than
+  distinct colors.
+
+\item[$\mathcal{G}$]\label{typeG} Similar to type $\mathcal{F}$, only
+  the 2--edge loop runs through two orange faces.  Because the faces
+  are orange, the zig-zag vertex (which still may contain no
+  segments), is adjacent to the opposite side of a state circle
+  meeting both segments of the 2--edge loop.
+%	   \index{EPD!Types $\mathcal{A}$ through $\mathcal{G}$}
+%	    \index{Types $\mathcal{A}$ through $\mathcal{G}$ (of EPDs)}
+\end{enumerate}
+
+
+\begin{remark}
+In the statement of Theorem \ref{thm:2edgeloop}, we require the
+diagram to be prime, as in Definition \ref{def:prime-diagram}. We have not used the hypothesis of prime diagrams until now, but it will be crucial going forward.  In
+fact, Theorem \ref{thm:2edgeloop} does not hold for diagrams that are not prime.
+\index{prime!diagram}  For
+example, the connected sum of two left--handed trefoils is not prime,
+and its all--$A$ state graph $\GA$ has no 2--edge loops. See Figure
+\ref{fig:connsum-trefoil}.  But, if $\Sigma$ is the sphere along which
+we performed the connect sum, then $\Sigma \cut S_A$ is an essential
+product disk in $S^3 \cut S_A$.  One may check that this EPD is
+isotopic into the upper polyhedron (indeed, by Lemma
+\ref{lemma:EPDlower} on page \pageref{lemma:EPDlower}, there are no
+EPDs in the lower polyhedra).
+\end{remark}
+
+\begin{figure}
+  \includegraphics{figures/conn-sum-trefoil.eps}
+  \caption{Left: The connect sum of two left--handed trefoils.
+    Middle: The all--$A$ state.  Note there are no 2--edge loops.
+    Right: The state surface $S_A$ with EPD shown in red.}
+  \label{fig:connsum-trefoil}
+\end{figure}
+
+
+Before embarking on the proof of Theorem \ref{thm:2edgeloop}, we
+record the following corollary of the theorem, which removes the
+dependence on the pulling--off procedure of Lemma
+\ref{lemma:EPDtoSquare}.
+
+\begin{corollary}\label{cor:epd-loop}
+%% \marginpar{DF: this (not Theorem \ref{thm:2edgeloop}) is the result we should be stating in the intro.}
+  Let $D(K)$ be a prime, $A$--adequate diagram of a link $K$ in $S^3$,
+  with prime polyhedral decomposition of $M_A = S^3\cut S_A$. Let $E$
+  be an essential product disk embedded in the upper polyhedron of
+  $M_A$. Then $\bdy E$ runs over tentacles adjacent to segments of a
+  2--edge loop, of one of the types $\mathcal{A}$ through
+  $\mathcal{G}$ shown in Figure \ref{fig:casesABCDEFG}.
+\end{corollary}
+ 
+\begin{proof}
+The essential product disk $E$ may be pulled off the ideal vertices of
+the upper polyhedron $P$, as in Lemma \ref{lemma:EPDtoSquare} (EPD to
+oriented square). By Theorem \ref{thm:2edgeloop}, the resulting normal
+square $S$ must run over a $2$--edge loop, as in Figure
+\ref{fig:casesABCDEFG}. We may recover $E$ from $S$ by pulling the
+segments of $\bdy S$ in the white faces back onto the idea vertices of
+the polyhedron $P$.
+  
+Recall, from Definition \ref{def:zig-zag}, that an ideal vertex of $P$
+is seen as a zig-zag (right--down staircase) on the graph $H_A$. Thus,
+after we pull $\bdy S$ back onto the ideal vertices, the disk $E$ will
+cross from one shaded face into the other at some point of the
+zigzag. Performing this operation in panels $\mathcal{A}$ through
+$\mathcal{G}$ in Figure \ref{fig:casesABCDEFG}, we see that $\bdy E$
+still runs over tentacles adjacent to segments of a 2--edge loop.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Outline and first step of proof}
+
+As mentioned above, the proof of Theorem \ref{thm:2edgeloop} requires
+a significant amount of tentacle chasing\index{tentacle chasing}, which is done in the
+remainder of this chapter.  The reader who wishes to avoid tentacle
+chasing for now may move on to Chapter \ref{sec:montesinos} and
+continue reading from there.  Chapter \ref{sec:nononprime}, which is
+independent from Chapters \ref{sec:montesinos},
+\ref{sec:applications}, and \ref{sec:questions}, will also involve
+tentacle chasing, and requires results from Section
+\ref{subsec:near-vertices} below.
+
+In addition to tentacle chasing, the proof of Theorem
+\ref{thm:2edgeloop} requires the analysis of several cases.  In each
+case, we show either there is a 2--edge loop of the proper form, or
+that we can further restrict the diagram.  Thus as the proof
+progresses, we are left with more and more restrictions on the
+diagram, until we analyze a handful of special cases to finish the
+proof of the theorem.  The proof follows four basic steps, which we
+summarize as follows.
+\begin{enumerate}
+\item[{\underline {Step 1}:}] Prove Theorem \ref{thm:2edgeloop} holds
+  if $\beta_V$ and $\beta_W$ lie in the same polyhedral region, where
+  recall $\beta_V$ and $\beta_W$ denote the sides of the normal square
+  which lie on white faces.
+\item[{\underline {Step 2}:}] If $\beta_V$ and $\beta_W$ are not in
+  the same polyhedral region, then prove the theorem holds, or
+  $\beta_V$ and $\beta_W$ run through a portion of the diagram of one
+  of two particular forms near $\beta_V$, $\beta_W$.  These are
+  illustrated in Figure \ref{fig:VW-forms} on page
+  \pageref{fig:VW-forms}.
+\item[{\underline {Step 3}:}] Prove the theorem holds, or the normal
+  square runs along both sides of a zig-zag --- one of the vertices of
+  the EPD --- and then into a non-prime arc separating $\beta_V$ and
+  $\beta_W$.
+\item[{\underline {Step 4}:}] Analyze behavior inside a first
+  separating non-prime arc.
+\end{enumerate}
+\smallskip
+
+Step 1 of the proof is treated in the next lemma, which shows that
+Theorem \ref{thm:2edgeloop} holds if $\beta_V$ and $\beta_W$ lie in
+the same polyhedral region.
+
+\begin{lemma}[Step 1]
+  Suppose we have a prime, $A$--adequate diagram with prime polyhedral
+  decomposition, and an EPD intersecting white faces $V$ and $W$ in
+  arcs $\beta_v$ and $\beta_w$, respectively.  If $V$ and $W$ are in
+  the same polyhedral region, then there is a 2--edge loop of type
+  $\mathcal{B}$.  In particular, Theorem \ref{thm:2edgeloop} holds in
+  this case.
+\label{lemma:VW-samepoly}
+\end{lemma}
+
+\begin{proof} 
+Apply the clockwise map.  Lemma \ref{lemma:clockwise} implies that we
+may join the images of $\beta_v$ and $\beta_w$ into a square $S'$ in
+the lower polyhedron.  Because each of $\beta_v$, $\beta_w$ cuts off a
+single ideal vertex in the upper polyhedron, each will cut off a
+single ideal vertex in the lower polyhedron, with the same orientation
+as in the upper polyhedron, and thus this new square $S'$ either is
+inessential, or can be isotoped to an essential product disk.
+We will treat the two cases separately.
+
+\smallskip
+
+
+{\underline{Case 1:}}
+$S'$ is isotoped to an essential product disk in a lower polyhedron.
+Then Lemma \ref{lemma:EPDlower} implies that the disk runs over two
+segments of $H_A$ corresponding to a 2--edge loop in the lower
+polyhedron. This loop must come from a 2--edge loop in the upper
+polyhedron.  In the lower polyhedron, the image of the arc $\beta_W$
+must be the arc on the left of Figure \ref{fig:VW-samepoly-1},
+adjacent to the segment on the left.  Similarly, the image of
+$\beta_V$ must be adjacent to the segment on the right.  The preimages
+of these arcs are shown on the right of Figure
+\ref{fig:VW-samepoly-1}.  Note that the dashed lines on the portion of
+the graph of $H_A$ on the right are to indicate that the ideal edge
+may run over non-prime switches between its head and tail, which will
+not affect the argument.
+
+For both vertices, there is an (orange) tentacle shown whose tail
+meets the vertex, which runs upstream adjacent to a segment.  We will
+show that $\sigma_1$ and $\sigma_2$ run upstream through these
+tentacles, and so the 2--edge loop is of type $\mathcal{B}$ of Theorem
+\ref{thm:2edgeloop}.
+
+\begin{figure}
+  \includegraphics{figures/epd-samepoly-1or}
+  \caption{Left: Red (dotted and dashed) arcs show images of $\beta_w$
+    under the clockwise map.  Right: preimages of arcs on left.}
+  \label{fig:VW-samepoly-1}
+\end{figure}
+
+
+Suppose first that $\sigma_1$ or $\sigma_2$ crosses a state circle
+running downstream.  Because its other endpoint is on the opposite
+side of that state circle, it must cross the state circle again.  But
+this contradicts Lemma \ref{lemma:utility} (Utility lemma), as it
+first crossed running downstream.
+
+Next suppose that $\sigma_1$ (or $\sigma_2$) crosses a non-prime arc.
+Again since its other endpoint is on the opposite side of the half-disk
+bounded by the non-prime arc and the segment of state circle between
+its endpoints, $\sigma_1$ (or $\sigma_2$) must cross back out of this
+non-prime half-disk.  Since $\sigma_1$ ($\sigma_2$) is assumed to be simple, it may
+only exit the region by running downstream across the state circle.
+As in the previous paragraph, this leads to a contradiction to the
+Utility lemma.
+
+Thus the arcs $\sigma_1$ and $\sigma_2$ must run adjacent to the
+segment of the 2--edge loop, as desired. This finishes the proof Case
+1.
+
+\smallskip
+
+{\underline{Case 2:}} $S'$ is inessential in the lower polyhedron.  By
+choice of orientation on our vertices, the only way $S'$ can be
+inessential is if both of its white arcs cut off the same vertex with
+opposite orientation.  Thus one of the arcs, say $\beta_V$, cuts off
+vertices to both sides, and thus lies in a bigon face.  Hence there is
+a 2--edge loop in the upper polyhedron, and tracing back through the
+clockwise map as above, we conclude that the boundary of the EPD
+encircles the bigon, and the 2--edge loop is of type $\mathcal{B}$
+again. 
+\end{proof}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Step 2
+\section{Step 2: Analysis near vertices}\label{subsec:near-vertices}
+In this section, we will complete Step 2 of the outline given
+earlier.  The main result here is Proposition \ref{prop:step2}, which
+shows that either Theorem \ref{thm:2edgeloop} holds, or the polyhedral
+region near the arcs $\beta_W$ and $\beta_V$ have a very particular
+form.  Before we can state this result, we need two auxiliary lemmas
+concerning directed arcs in shaded faces.
+
+
+\begin{lemma}[Adjacent loop\index{Adjacent loop lemma}]
+  Let $\sigma$ be a directed simple arc contained in a single shaded
+  face, adjacent to a state circle $C$ at a point $p$ on $C$.  Suppose
+  $\sigma$ runs upstream across a state circle $C'$ after leaving $p$,
+  but then eventually continues on to be adjacent to $C$ again at a
+  new point $p'$.  Then $\sigma$ must run adjacent to two distinct
+  segments of $H_A$ connecting $C$ to $C'$.
+  \label{lemma:adjacent-loop}
+\end{lemma}
+
+Lemma \ref{lemma:adjacent-loop} is illustrated in Figure
+\ref{fig:adjacent-loop}.
+
+\begin{figure}
+  \begin{center}
+    \input{figures/lemma5-6-hypoth.pstex_t}
+    \hspace{.2in}
+    \input{figures/lemma5-6-conclusion.pstex_t}
+  \end{center}
+  \caption{Left:  Hypothesis of Lemma \ref{lemma:adjacent-loop}.
+    Right:  Conclusion of the lemma:  There is a 2--edge loop and
+    $\sigma$ runs adjacent to both segments of the loop.}
+  \label{fig:adjacent-loop}
+\end{figure}
+
+\begin{proof}
+Since $\sigma$ runs from $C$, through $C'$, and eventually back to
+$C$, it must cross $C'$ twice.  Lemma \ref{lemma:utility} (Utility
+lemma) implies it first crosses $C'$ running upstream, adjacent to
+some segment connecting $C$ and $C'$, then runs downstream.  When it
+runs downstream, it must run adjacent to a segment connecting $C'$ to
+some state circle $C''$.  We show $C''$ must be $C$.  Then, since
+$\sigma$ is simple, the two segments connecting $C$ to $C'$ must be
+distinct, and we have the result.
+
+Suppose $C''$ is not $C$.  Because $\sigma$ must run adjacent to $C$
+further down the directed arc, $\sigma$ must leave $C''$.  Recall that
+the only possibilities are that $\sigma$ runs over a non-prime switch
+or runs downstream across $C''$.  If downstream across $C''$, then it
+must cross $C''$ again.  Lemma \ref{lemma:utility} (Utility lemma)
+implies this is impossible, as it is running downstream for the first
+crossing.  If $\sigma$ runs over a non-prime switch without crossing
+into the half-disk bounded by the non-prime arc, then on the opposite
+side it is adjacent to $C''$ again, and we have no change.  If it
+crosses into the non-prime half-disk bounded by $C''$ and the non-prime arc and
+exits out again, then Lemma \ref{lemma:np-shortcut} (Shortcut) implies
+that it exits running downstream across $C''$, which again gives a
+contradiction.
+
+So the only remaining possibility is that $\sigma$ crosses into the
+non-prime half-disk 
+%bounded by $C''$ and a non-prime arc 
+and does not exit out
+again.  This means $C$ must be contained in this half-disk.  But $C'$ is
+on the opposite side, since $\sigma$ leaves the region containing $C'$
+when crossing the non-prime arc.  This is impossible: A segment
+connects $C$ to $C'$, hence $C$ and $C'$ must be on the same side of
+the non-prime arc.  So $C''$ must equal $C$.
+\end{proof}
+
+\begin{lemma}
+Suppose there are arcs $\sigma_1$ and $\sigma_2$ in distinct shaded
+faces in the upper polyhedron, but that each runs adjacent to points
+(in a neighborhood of points) $p_1$ and $p_2$ on the same state circle
+$C$.  Then either
+\begin{enumerate}
+\item at least one of $\sigma_1$ or $\sigma_2$ runs upstream across
+  some other state circle and Lemma \ref{lemma:adjacent-loop} applies;
+  or
+\item both arcs remain adjacent to the same portion of $C$ between
+  $p_1$ and $p_2$.
+\end{enumerate}
+\label{lemma:adjacent-smooth}
+\end{lemma}
+
+In other words, Lemma \ref{lemma:adjacent-smooth} says that if neither
+$\sigma_1$ nor $\sigma_2$ cross a state circle between $p_1$ and
+$p_2$, then they cannot run over non-prime switches, either.  They
+can, in fact, intersect a single endpoint of a non-prime arc.  But
+they cannot run adjacent to both endpoints of a non-prime arc.
+
+\begin{proof}
+If one of $\sigma_1$, $\sigma_2$ crosses another state circle between
+points $p_1$ and $p_2$ there is nothing to prove.  Suppose that
+neither $\sigma_1$ nor $\sigma_2$ cross another state circle between
+points $p_1$ and $p_2$; then each is embedded in the complement of the
+graph $H_A$.  Form a simple closed curve meeting $H_A$ exactly twice
+by connecting the portions of $\sigma_1$ and $\sigma_2$ between $p_1$
+and $p_2$ with small arcs crossing $C$ at $p_1$ and $p_2$.  Replacing
+segments of $H_A$ with crossings, this gives a simple closed curve in
+the diagram of the link meeting the link transversely exactly twice.
+Because the diagram is assumed to be prime, the curve must contain no
+crossings on one of its sides.  Since each side contains a portion of
+$C$ between $p_1$ and $p_2$ in $H_A$, one of those portions must not
+be connected to any segments of $H_A$.  Because non-prime arcs are
+required to bound segments on both sides, this means there are no
+non-prime arcs attached to this portion of $C$ as well.  Then a single
+tentacle runs adjacent to each side of this portion of $C$, and
+because shaded faces are simply connected, $\sigma_1$ must run through
+one, and $\sigma_2$ must run through the other.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+We are now ready to state and prove the main result of this
+section.
+
+
+\begin{prop} 
+With the hypotheses of Theorem \ref{thm:2edgeloop}, either 
+\begin{enumerate}
+\item the conclusion of the theorem is true and we have a 2--edge loop
+  of type $\mathcal{A}$, $\mathcal{B}$, $\mathcal{C}$, or
+  $\mathcal{D}$, or
+\item the polyhedral regions containing $\beta_V$ and $\beta_W$ are of
+  one of two forms, shown in Figure \ref{fig:VW-forms}.
+\end{enumerate}
+In both cases in the figure, $\sigma_2$ immediately leaves the
+polyhedral region, either through a non-prime arc, or by crossing some
+state circle.
+\label{prop:step2}
+\end{prop}
+
+\begin{proof}
+By Lemma \ref{lemma:VW-samepoly}, we may assume that $\beta_V$ and
+$\beta_W$, in white faces $V$ and $W$ respectively, are in distinct
+polyhedral regions.  Then Lemma \ref{lemma:enter-RW} (Entering
+polyhedral region) implies that if we direct $\sigma_1$ toward
+$\beta_W$, it first enters the region containing $W$ running
+downstream across a state circle, which we denote $C_W$, while
+$\sigma_2$ enters the region of $W$ either running upstream across
+$C_W$, or across a non-prime arc.  In either case, $\sigma_1$ connects
+immediately to $\beta_w$, that is, without crossing any additional
+state circles or non-prime arcs.
+
+\begin{figure}
+  \begin{center}
+    \input{figures/hE2-tE1-s2indirect-2.pstex_t}
+    \hspace{.5in}
+    \input{figures/hE1-tE2-s2direct.pstex_t}
+  \end{center}
+  \caption{Conclusion of step 2 in the proof of Theorem
+    \ref{thm:2edgeloop}: Either there is a 2--edge loop, or each
+    polyhedral region containing $\beta_V$, $\beta_W$ is one of these
+    two forms, with the specified colors.}
+\label{fig:VW-forms}
+\end{figure}
+
+Let $E_1$ be the ideal edge of the polyhedral decomposition on which
+$\sigma_1$ meets $\beta_w$.  Note $E_1$ is a directed edge, with its
+head on $C_W$ and tail on some other state circle connected to $C_W$ by a
+segment.  Let $E_2$ denote the ideal edge on which $\sigma_2$ meets
+$\beta_w$.  Since $\beta_w$ cuts off a single ideal vertex, either the
+head of $E_2$ meets the tail of $E_1$, or vice versa.  We must
+consider both cases.
+\smallskip
+
+{\underline{Case 1:}} Suppose $\sigma_2$ connects immediately to
+$\beta_W$ upon entering the polyhedral region of $W$, that is, without
+crossing any additional state circles.  As noted above, the ideal edge
+$E_1$ has its head on $C_W$, runs adjacent to a segment which we
+denote $s_1$ connecting $C_W$ to a state circle $C_1$, then has its
+tail on $C_1$.  The arc $\sigma_1$ runs across $C_W$ and adjacent to
+$s_1$. There are two subcases to consider.
+
+\smallskip
+
+{\underline{Subcase 1a:}} The head of $E_2$ meets the tail of $E_1$.
+Then the head of $E_2$ must also lie on the state circle $C_1$.  Since
+$\sigma_2$ connects immediately to $\beta_w$ by assumption, and since
+$\sigma_2$ is adjacent to $C_W$ when it enters the region of $W$ (by
+Lemma \ref{lemma:enter-RW} (Entering polyhedral region)), $E_2$ has
+its tail on $C_W$ and thus $E_2$ runs adjacent to a segment $s_2$
+connecting $C_1$ and $C_W$.  We may isotope $\beta_w$ to cut off a
+very small portion of the white face $W$, forcing $\sigma_2$ to run
+adjacent to $s_2$.  See Figure \ref{fig:hE2-tE1-s2direct}, left.
+
+\begin{figure}
+  \begin{center}
+  \input{figures/hE2-tE1-s2direct.pstex_t}
+  \end{center}
+  \caption{Case: Head of $E_2$ meets tail of $E_1$, $\sigma_2$ runs
+    directly to $\beta_w$.  On left: obvious 2--edge loop.  Right:
+    nugatory crossing contradicts prime.  The dashed line on the state
+    circle indicates that there may be non-prime switches.}
+  \label{fig:hE2-tE1-s2direct}
+\end{figure}
+
+Now, provided $s_1 \neq s_2$, we have found two segments connecting
+$C_W$ and $C_1$ with the boundary of the EPD running adjacent to both,
+through distinct shaded faces on the segments.  Note that in this
+case, the boundary of the EPD is of type $\mathcal{A}$ of the
+statement of the theorem.  Thus option (1) in the statement of the
+proposition holds.
+
+So suppose $s_1=s_2$, so that we don't pick up this 2--edge loop.  We
+will now show this leads to a contradiction to the fact that the
+diagram is prime.  See Figure \ref{fig:hE2-tE1-s2direct}, right.  Form
+a loop in $H_A$ by following $\sigma_1$ from the point where it is
+adjacent to the segment $s_1$ to $\beta_w$, then following $\beta_w$
+to $\sigma_2$, then following $\sigma_2$ to the point where it is
+adjacent to the segment $s_2$.  Since $s_1=s_2$, connect these into a
+loop by drawing a line through this segment connecting the endpoints.
+Call the loop $\gamma$.  Because $\sigma_1$ connects immediately to
+$\beta_w$ without running through additional state circles, $\gamma$
+is embedded in the complement of $H_A$, except where it crosses the
+segment $s_1=s_2$.  Replace all segments of $H_A$ with crossings of
+the diagram, and push $\gamma$ slightly off the crossing of the
+segment.  The result is a loop meeting the diagram twice transversely
+with crossings on both sides, contradicting the fact that the diagram
+is prime.  
+
+\smallskip
+
+{\underline{Subcase 1b:}} The head of $E_1$ meets the tail of $E_2$.
+The head of $E_1$ lies on $C_W$.  Hence the tail of $E_2$ must also
+lie on $C_W$.  The general form of $\beta_w$ and the ends of the arcs
+$\sigma_1$ and $\sigma_2$ where they connect to $\beta_w$ is on the
+right of Figure \ref{fig:VW-forms}.  Thus option (2) in the statement
+of the proposition holds for $W$.
+
+\smallskip
+
+{\underline{Case 2:}} Suppose that $\sigma_2$ does not immediately
+connect to $\beta_w$.  Lemma \ref{lemma:sigma_2-connect} implies that
+$\sigma_2$ crosses upstream into some state circle $C_2$, hence
+adjacent to some segment $s_2$ connecting $C_W$ and $C_2$, then out of
+$C_2$ again running downstream, hence adjacent to some segment $s_3$
+connecting $C_2$ and some state circle $C_3$, as in Figure
+\ref{fig:w-picture}, on page \pageref{fig:w-picture}.  At this point,
+$\sigma_2$ immediately meets $\beta_w$, without crossing any
+additional state circles or non-prime arcs.  Hence the edge $E_2$ has
+its head on $C_2$ and its tail on $C_3$.
+
+\begin{figure}
+  \begin{center}
+    \input{figures/c=c3.pstex_t}
+    \hspace{.1in}
+    \input{figures/c4=c2.pstex_t}
+  \end{center}
+  \caption{Possibilities for $R_W$ when met by an essential product
+    disk.}
+  \label{fig:ci=cj}
+\end{figure}
+
+\smallskip
+
+{\underline{Subcase 2a:}} The head of $E_1$ meets the tail of $E_2$.
+Recall that the head of $E_1$ is on $C_W$, and the tail of $E_2$ is on
+$C_3$.  In order for these edges to meet in this way, we must have
+$C_W=C_3$.  But now, we have a segment $s_2$ connecting $C_W$ to
+$C_2$, and $\sigma_2$ runs adjacent to this segment as it runs
+upstream into $C_2$.  We also have a segment $s_3$ connecting $C_2$ to
+$C_3=C_W$, and $\sigma_2$ runs adjacent to this segment as it runs
+downstream out of $C_2$ to meet $\beta_w$.  In this case, $s_2$ cannot
+equal $s_3$, since $\sigma_2$ is assumed to be simple.  So $s_2$ and
+$s_3$ form the two segments giving the desired 2--edge loop.  This
+case is shown on the left of Figure \ref{fig:ci=cj}, where again the
+dashed line on the state circle $C_3=C_W$ indicates that there may be
+non-prime switches.  Note this is of type $\mathcal{B}$ in Theorem
+\ref{thm:2edgeloop}. Thus option (1) in the statement of the proposition
+holds for $W$.
+
+\smallskip
+
+{\underline{Subcase 2b:}} The head of $E_2$ meets the tail of $E_1$.
+The tail of $E_1$ is on some state circle $C_4$ connected to $C_W$ by
+a segment $s_1$, which $\sigma_1$ runs adjacent to.  Since the head of
+$E_2$ is on $C_2$, $C_2$ must equal $C_4$.  Then we have a segment
+$s_1$ connecting $C$ to $C_4=C_2$, with $\sigma_1$ adjacent to $s_1$,
+and a segment $s_2$ connecting $C_W$ to $C_2=C_4$, with $\sigma_2$
+adjacent to $s_2$.  Provided $s_1 \neq s_2$, this gives the desired
+result.  This is shown on the right in Figure \ref{fig:ci=cj}.  Note
+in this case our loop is of type $\mathcal{A}$ in the statement of
+Theorem \ref{thm:2edgeloop}.
+
+Suppose $s_1 = s_2$.  In this case, we will find a 2--edge loop of
+type $\mathcal{D}$ stacked on the opposite side of $C_2=C_4$ from the arc
+$\beta_W$, or show that our diagram is as on the right of Figure
+\ref{fig:VW-forms}.  
+
+Now, we are assuming $s_1=s_2$.  Consider the circle $C_2=C_4$.  Both
+$\sigma_1$ and $\sigma_2$ are adjacent to this state circle at the
+point where the segment $s_1=s_2$ meets it.  Additionally, by
+shrinking $\beta_w$, we see that both $\sigma_1$ and $\sigma_2$ are
+adjacent again to it at the point where $E_1$ meets $E_2$.  So Lemmas
+\ref{lemma:adjacent-smooth} and \ref{lemma:adjacent-loop} imply either
+that $\sigma_2$ runs adjacent to distinct segments forming a 2--edge
+loop in $\GA$ --- note such a loop will be of type $\mathcal{D}$,
+since the arc $\beta_W$ is on the opposite side of a state circle
+meeting both segments of the loop --- or there are no segments
+attached to $C_2=C_4$ between these points of adjacency, and
+$\sigma_1$ and $\sigma_2$ run through tentacles adjacent to the state
+circle.  In this latter case, we are on the left in Figure
+\ref{fig:VW-forms}.
+
+\smallskip
+
+In all cases we have shown that either (1) or (2) of the statement of
+the proposition is true for $W$. Since the argument is symmetric with
+respect to the two faces $V$ and $W$, the proposition follows.
+\end{proof}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Step 3:  Staircases.
+\section{Step 3: Building staircases}
+By Proposition \ref{prop:step2}, we may assume the polyhedral regions
+containing $V$ and $W$ each look like one of the diagrams of Figure
+\ref{fig:VW-forms}.  We have two vertices, with corresponding arcs
+$\beta_V$ and $\beta_W$, and two corresponding state circles $C_V$ and
+$C_W$, respectively, with $C$ playing the role of $C_V$, $C_W$, in
+Figure \ref{fig:VW-forms}.  (Note that we may have $C_V=C_W$.)
+Consider first $\beta_W$.  In Figure \ref{fig:VW-forms}, the arc
+$\sigma_1$ crosses $C_W$ running downstream toward $\beta_W$.  The arc
+$\sigma_2$, if it crosses $C_W$ at all, must do so running upstream
+toward $\beta_W$.
+
+Now direct $\sigma_2$ away from $\beta_W$.  If it crosses $C_W$, it
+does so running downstream.  We will use Lemma \ref{lemma:downstream}
+(Downstream) to build a staircase of $\sigma_2$ away from $\beta_W$.
+
+\begin{lemma}[Building the first stair of a zig-zag]
+Suppose $C_W \neq C_V$, and that $\sigma_2$, directed away from $C_W$,
+crosses $C_W$ running downstream.  Then either
+\begin{enumerate}
+\item the conclusion of Theorem \ref{thm:2edgeloop} holds and we have
+  a 2--edge loop, or
+%%  of type
+%% A, B, C, D or F; or
+\item $\beta_W$ is as on the left of Figure \ref{fig:VW-forms}, and
+  $\sigma_1$ and $\sigma_2$ run parallel to the same two segments on
+  either side of $C_W$, both of which are part of the same vertex, cut
+  off by $\beta_W$.
+\end{enumerate}
+\label{lemma:first-stair}
+\end{lemma}
+
+\begin{proof}
+The arc $\sigma_2$ runs downstream across $C_W$, through a tentacle
+which is then adjacent to some state circle $C$.  Say the tentacle has
+its head adjacent to a segment $s_2$ connecting $C_W$ and $C$.  Note
+that $C$ might equal $C_V$.
+
+\smallskip
+
+\textbf{Claim:} The arc $\sigma_1$ must cross $C$ running upstream,
+when running from $\beta_W$ to $\beta_V$.
+
+{\em{Proof of Claim:}} If $C$ separates $\beta_W$ and $\beta_V$, then
+$\sigma_2$ and $\sigma_1$ must cross $C$.  Lemma
+\ref{lemma:downstream} (Downstream) implies that $\sigma_2$ crosses in
+the downstream direction.  Lemma \ref{lemma:opp-sides} (Opposite
+sides) implies that $\sigma_1$ must cross $C$ in the upstream
+direction, as claimed.
+
+Now suppose $C$ does not separate $\beta_W$ and $\beta_V$.  Because
+$\sigma_2$ is running downstream, if it crosses $C$ it does so running
+downstream, and Lemma \ref{lemma:utility} (Utility) implies it cannot
+cross back, contradicting the fact that $C$ does not separate.  So in
+this case, $\sigma_2$ does not cross $C$.  
+
+Hence, either $\sigma_2$ terminates in the arc $\beta_V$, without
+crossing any non-prime arcs, or $\sigma_2$ must cross into a non-prime
+half-disk through a non-prime arc with endpoints on $C$, without exiting the half-disk.  In
+the first case, the region of $V$ is as on the right of Figure
+\ref{fig:VW-forms}, with $\sigma_2$ matching the labels in that
+figure, since $C_V \neq C_W$.  Then notice $\sigma_1$ crosses $C$.
+Similarly, in the case that $\sigma_2$ enters a non-prime half-disk without exiting,
+$\beta_V$ is inside the half-disk bounded by $C$ and the non-prime arc,
+and so $\sigma_1$ must cross into this half-disk as well, and because the
+non-prime tentacle belongs to the shaded face of $\sigma_2$,
+$\sigma_1$ must cross through a tentacle running through $C$.  In
+either case, $\sigma_1$ crosses $C$.  Since $C$ does not separate
+$\beta_V$ and $\beta_W$, in fact $\sigma_1$ must cross $C$ twice,
+first running upstream, then running downstream, by Lemma
+\ref{lemma:utility} (Utility). This finishes the proof of the claim.
+
+\smallskip
+
+
+To continue with the proof of the lemma, we change the direction of
+$\sigma_1$, so it is running across $C$ in the downstream direction,
+when oriented from $\beta_V$ to $\beta_W$.  We may then apply Lemma
+\ref{lemma:downstream} (Downstream) to $\sigma_1$, directed toward
+$\beta_W$, for note it will run downstream across $C$, and eventually
+downstream across $C_W$, exiting out of every non-prime half-disk
+along the way.  Hence Lemma \ref{lemma:staircase} (Staircase extension)
+implies that $\sigma_1$ defines a right--down staircase between $C$
+and $C_W$, with $\sigma_1$ running adjacent to each connecting
+staircase in the segment.
+
+Arguing by A--adequacy of the diagram, similar to the proof of Lemma
+\ref{lemma:parallel-stairs}, the staircase of $\sigma_1$ consists of a
+single segment $s_1$, connecting $C$ and $C_W$.  Recall that
+$\sigma_2$ runs adjacent to a segment $s_2$, also connecting $C$ and
+$C_W$.  We will argue that either $s_1\neq s_2$ and option (1) holds,
+or $s_1=s_2$ and we are in option (2).
+
+\smallskip
+
+{{\underline {Case 1:}}} Suppose that $\beta_W$ is as on the right of
+Figure \ref{fig:VW-forms}.  Direct $\sigma_2$ away from $\beta_W$.  If
+$\sigma_2$ runs upstream across any other state circle before running
+downstream across $C_W$, then Lemma \ref{lemma:adjacent-loop} will
+imply that there is a 2--edge loop of type $\mathcal{B}$.  Hence we
+assume $\sigma_2$ does not run upstream across another state circle
+from the point where it leaves $\beta_W$ to the point where it crosses
+$C_W$.
+
+Similarly, consider $\sigma_1$ running (downstream) towards $\beta_W$
+from $s_1$ to cross $C_W$: If it runs upstream between $s_1$ and
+$C_W$, then Lemma \ref{lemma:adjacent-loop} implies that there is a
+2--edge loop of type $\mathcal{D}$.
+
+So suppose $\sigma_2$ does not run upstream between $\beta_W$ and
+crossing $C_W$, and suppose that $\sigma_1$ does not run upstream
+between leaving $s_1$ and crossing $C_W$.  Then $\sigma_1$ and
+$\sigma_2$ are both adjacent to $C_W$ at $\beta_W$.  We claim that
+$s_1$ cannot equal $s_2$.  In this case, $s_1$ and $s_2$ and the
+portions of the boundary of the EPD adjacent to them form a 2--edge
+loop of type $\mathcal{C}$ and we are in option (1) of the statement
+of the lemma.  Suppose, on the contrary, that $s_1 = s_2$.  Then $s_1,
+s_2$ are also adjacent to $C_W$ where this segment attaches to $C_W$.
+Lemma \ref{lemma:adjacent-smooth} implies that both $\sigma_1$ and
+$\sigma_2$ must run along $C_W$ between these two points.  But note
+that $\sigma_1$ and $\sigma_2$ must run in opposite directions.  Hence
+the loop following $\sigma_2$ on one side of $C_W$, following
+$\sigma_1$ on the other side, connecting where these are adjacent into
+a loop, becomes a loop in the diagram meeting the diagram twice,
+bounding crossings on either side.  This contradicts the fact that the
+diagram is prime.  Thus $s_1\neq s_2$ as desired.
+
+\smallskip
+
+{{\underline {Case 2:}}} Suppose that $\beta_W$ is as on the left of
+Figure \ref{fig:VW-forms}.  If $\sigma_2$, directed from $W$ to $V$,
+runs upstream before crossing $C_W$, then Lemma
+\ref{lemma:adjacent-loop} implies there is a 2--edge loop of type
+$\mathcal{F}$.  If $\sigma_1$, directed from $V$ to $W$, runs upstream
+between leaving $s_1$ and crossing $C_W$, then there is a 2--edge loop
+of type $\mathcal{D}$.  If $s_1 \neq s_2$, then there is a 2--edge
+loop of type $\mathcal{A}$.  If none of these three things happen,
+then $s_1=s_2$, and as before, Lemma \ref{lemma:adjacent-smooth}
+implies that $\sigma_1$ and $\sigma_2$ both run adjacent to $C_W$
+between the point where $s_1=s_2$ and the segment on the opposite side
+of $C_W$ where the two arcs run adjacent on opposite sides.  In this
+case, the segment $s_1=s_2$ is part of the same vertex as $\beta_W$,
+as claimed in the statement of the lemma.
+\end{proof}
+
+The previous lemma is the first step in creating a maximal right--down
+staircase for the vertex corresponding to $\beta_W$.  The next lemma
+gives the full staircase of a zig-zag.
+
+\begin{lemma}[Full staircase\index{Full staircase lemma}]
+Suppose $C_W \neq C_V$, and $\sigma_1$ and $\sigma_2$ are directed
+from $\beta_W$ to $\beta_V$, and that $\sigma_2$ crosses $C_W$ running
+downstream.  Then, either
+\begin{enumerate}
+\item the conclusion of Theorem \ref{thm:2edgeloop} holds; or
+\item $\beta_W$ is as on the left of Figure \ref{fig:VW-forms}, and
+  the vertex of $\beta_W$ forms a right--down staircase, with
+  $\sigma_1$ and $\sigma_2$ adjacent on either side.
+\end{enumerate}
+In case (2) the staircase is maximal, in the sense that at the
+bottom of the right--down staircase, $\sigma_2$ either crosses $C_V$,
+or crosses over a non-prime arc $\alpha$ with endpoints on some state
+circle $C$, and does not exit the corresponding half-disk.  In the latter
+case, the arc $\sigma_1$ also crosses into this half-disk, first running
+upstream across $C$ then running downstream into the half-disk bounded by
+$\alpha$ and $C$.  Additionally, $\sigma_1$ does not cross any other
+state circles between its two crossings of $C$.
+\label{lemma:next-steps}
+\end{lemma}
+
+The form of the graph $H_A$ in case (2) of Lemma
+\ref{lemma:next-steps} (Full staircase) is illustrated in Figure
+\ref{fig:stair-enter-nonprime}.
+
+\begin{figure}
+  \input{figures/stair-enter-nonprime.pstex_t}
+  \caption{Lemma \ref{lemma:next-steps}: either we have desired
+    2--edge loop, or the graph $H_A$ is as shown.}
+  \label{fig:stair-enter-nonprime}
+\end{figure}
+
+\begin{proof}
+By Lemma \ref{lemma:first-stair}, we may assume that $\beta_W$ is as
+on the left of Figure \ref{fig:VW-forms}, and $\sigma_1$ and
+$\sigma_2$ run parallel to the same segments on either side of
+$\beta_W$, which are both part of the vertex at $\beta_W$.
+
+\smallskip
+
+\textbf{Claim:}  For $i=1,2$,
+ $\sigma_i$ defines a right--down staircase,
+with $\sigma_i$ running adjacent to each segment of the staircase.
+
+
+{\em{Proof of Claim:}} We may apply Lemma \ref{lemma:downstream}
+(Downstream) to the arc $\sigma_2$, directed away from $\beta_W$.
+This lemma implies that $\sigma_2$ defines a right--down staircase,
+with $\sigma_2$ running adjacent to each segment of the staircase in a
+downstream direction, either until $\sigma_2$ crosses a non-prime arc
+without exiting the half-disk it bounds with a state circle $C$, or
+crosses $C_V$ and runs to $\beta_V$.
+
+If $\sigma_2$ crosses $C_V$, then $C_V$ separates $V$ and $W$, so
+$\sigma_1$ must also cross $C_V$, running upstream when directed to
+$V$.  If $\sigma_2$ crosses a non-prime arc without exiting the half-disk
+it bounds with $C$, then note $V$ must lie inside this half-disk, so
+$\sigma_1$ must cross into this half-disk.  Moreover, $C$ cannot separate
+$V$ and $W$, so $\sigma_1$ actually must cross $C$ twice, by Lemma
+\ref{lemma:utility} (Utility), first running upstream, then downstream
+when directed toward $V$.
+
+In either case, $\sigma_1$ crosses the last state circle $C$ of the
+staircase of $\sigma_2$ running upstream, directed toward $V$.  Change
+the direction on $\sigma_1$.  It runs downstream across $C$, and
+downstream across $C_W$, and must cross out of any non-prime half-disks 
+between these.  So Lemma \ref{lemma:downstream}
+(Downstream) implies that $\sigma_1$ defines a right--down staircase,
+with $\sigma_1$ running adjacent to each segment of the
+staircase. This finishes the proof of the claim.
+
+\smallskip
+
+To continue with the proof of the lemma we note that adequacy implies
+that the segments of the staircases defined by $\sigma_1$ and by
+$\sigma_2$ must actually run between the same sequence of state
+circles.
+
+
+Recall that we know that the first segment of the staircase, on the
+other side of $C_W$ from $\beta_W$ , is shared by both $\sigma_1$ and
+$\sigma_2$.  Suppose we have shown that $\sigma_1$ and $\sigma_2$ run
+adjacent to the first $k$ stairs of a right--down staircase forming
+the vertex of $\beta_W$, and that $\sigma_2$ runs to a $(k+1)$-st
+step.  We will show the theorem holds at this step.
+
+The arc $\sigma_2$ runs from the top of the $(k+1)$-st step,
+somewhere, then downstream adjacent to the segment of the step.  If
+$\sigma_2$ runs upstream first, before running downstream, then Lemma
+\ref{lemma:adjacent-loop} implies that a 2--edge loop of type
+$\mathcal{F}$ occurs.  Similarly, when directed downstream, the arc
+$\sigma_1$ runs adjacent to the segment of the $(k+1)$-st step,
+somewhere, and then downstream adjacent to the $k$-th step.  If it
+runs upstream between the two segments, then Lemma
+\ref{lemma:adjacent-loop} will imply there is a 2--edge loop, this
+time of type $\mathcal{G}$.  In both cases option (1) holds.
+
+Now assume neither $\sigma_1$ nor $\sigma_2$ runs upstream between the
+segments of these steps.  
+
+If the segments of $\sigma_1$ and $\sigma_2$ at this $(k+1)$-st step
+are distinct, then we have a 2--edge loop of type $\mathcal{A}$; again
+option (1) holds.
+
+If the segments are not distinct, then Lemma
+\ref{lemma:adjacent-smooth} implies that $\sigma_1$ and $\sigma_2$
+both run adjacent to the state circle of this step between the two
+segments of the step.  Thus this step is a continuation of the same
+vertex corresponding to $\beta_W$.
+
+By induction, either (1) holds or $\sigma_1$, $\sigma_2$ share every
+segment of the staircase.
+
+Finally, suppose the staircase ends with $\sigma_2$ entering into the
+non-prime half-disk bounded by a non-prime arc and the state circle $C$, without
+exiting.  We have already seen that $\sigma_1$ must also cross $C$ in
+this case, first upstream and then downstream.  Suppose $\sigma_1$
+crosses additional state circles between these two crossings of $C$.
+Then Lemma \ref{lemma:adjacent-loop} implies that there is a 2--edge
+loop of type $\mathcal{B}$ on the underside of the state circle $C$.
+\end{proof}
+
+\begin{lemma}
+  Suppose $\sigma_2$ runs across $C_W$ in the downstream direction,
+  out of every non-prime half-disk that it enters, and
+  terminates with $\sigma_2$ crossing $C_V$.  Then the conclusion of
+  Theorem \ref{thm:2edgeloop} holds.
+\label{lemma:staircase-to-vertex}
+\end{lemma}
+
+\begin{proof}
+By Proposition \ref{prop:step2} we reduce to the case
+that $\beta_W$ and $\beta_V$ are as in Figure \ref{fig:VW-forms}.  The
+colors on these figures are fixed, given our choice of direction in
+which to pull $\beta_W$ and $\beta_V$ off their corresponding vertices
+(Lemma \ref{lemma:EPDtoSquare}, EPD to oriented square).
+
+This means that both vertices cannot be of the same form in that
+figure, or a green\footnote{In grayscale versions of this
+  monograph, green will appear darker gray, orange lighter gray.}
+shaded face would lie adjacent to both sides of the 
+same state circle, which is impossible by Lemma
+\ref{lemma:escher} (Escher stairs).
+
+Thus one vertex, $\beta_W$ say, is as on the left of Figure
+\ref{fig:VW-forms}, and the other vertex, $\beta_V$, is as on the
+right.  Relabel so $\sigma_1$ runs through the orange face and
+$\sigma_2$ runs through the green.
+
+By Lemma \ref{lemma:next-steps}, we reduce to the case that either
+$C_W = C_V$, or both $\sigma_1$ and $\sigma_2$ run adjacent to either
+side of a maximal right--down staircase from $C_W$ to $C_V$,
+corresponding to the vertex of $\beta_W$.
+In both cases, when $\sigma_1$ and $\sigma_2$
+are directed toward $C_V$, they run adjacent to the same segment which
+meets $C_V$ on the opposite side of that containing $\beta_V$: if
+$C_W=C_V$, then $\sigma_1$ and $\sigma_2$ are adjacent to the segment shown
+on the left in Figure \ref{fig:VW-forms}; otherwise they are adjacent to
+the last segment of the staircase from $C_W$ to $C_V$.
+
+After leaving this segment, $\sigma_1$ and $\sigma_2$
+split up and run to $\beta_V$.  Thus the two are adjacent
+to each other and to $C_V$ in two distinct points: at a segment on one
+side of $C_V$, and at $\beta_V$ on the other side.
+
+If $\sigma_1$ crosses $C_V$ (running upstream) then runs upstream
+again before meeting $\beta_V$, Lemma \ref{lemma:adjacent-loop}
+implies there will be a 2--edge loop of type $\mathcal{B}$.
+Similarly, if $\sigma_2$ runs upstream before crossing $C_V$, then
+there will be a 2--edge loop, and this must be of type $\mathcal{F}$,
+as $\sigma_2$ is running downstream to $C_V$, so must pass through a
+non-prime switch to run upstream.
+
+If neither $\sigma_1$ nor $\sigma_2$ run upstream between the point
+where they leave the segment of the zig-zag of $\beta_W$ and the point
+where they meet again at $\beta_V$, then a simple closed curve crosses
+the knot diagram at the base of the zig-zag and at $\beta_V$, and
+nowhere else, following $\sigma_1$ on one side and $\sigma_2$ on the
+other, and encircles crossings on both sides.  This contradicts the
+hypothesis that the diagram is prime.
+\end{proof}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Step 4:  Non-prime arcs.
+\section{Step 4: Inside non-prime arcs}
+At this point in the proof of Theorem \ref{thm:2edgeloop}, we either
+have the conclusion of the theorem, or we have specialized to cases
+where the form of the graph $H_A$ is very restricted.  In particular,
+\begin{itemize}
+\item  $\beta_V$ and $\beta_W$ must be in distinct polyhedral
+regions (Step 1);
+
+\item the graph near $\beta_W$ and $\beta_V$ must be of one of the two
+  forms shown in Figure \ref{fig:VW-forms} (Step 2);
+
+\item $\sigma_2$ runs down a (possibly empty) maximal right--down
+  staircase and across a non-prime arc, as in Figure
+  \ref{fig:stair-enter-nonprime} (Step 3).
+\end{itemize}
+
+To finish the proof, we need to analyze what happens to the EPD when
+$\beta_V$ and $\beta_W$ are separated by a non-prime arc $\alpha$.
+
+%% \begin{lemma}
+%%   Suppose $\beta_V$ and $\beta_W$ are separated by a non-prime arc
+%%   $\alpha$, with the arc $\sigma_2$, say, crossing $\alpha$.  Suppose
+%%   $\alpha$ is outermost of all such arcs, with respect to $\beta_W$.
+%%   That is, $\alpha$ is the first such non-prime arc crossed by
+%%   $\sigma_2$ when directed toward $\beta_V$.  Finally, suppose after
+%%   crossing $\alpha$ that $\sigma_2$ does not run upstream.  Then we
+%%   have the conclusion of Theorem \ref{thm:2edgeloop}.
+%% \label{lemma:nonprime-noupstream}
+%% \end{lemma}
+
+\begin{lemma}
+Suppose $\beta_V$ and $\beta_W$ are separated by a non-prime arc
+$\alpha$, with the arc $\sigma_2$, say, crossing $\alpha$.  Suppose
+$\alpha$ is outermost\index{outermost non-prime arc} among all such arcs, with respect to $\beta_W$.
+That is, $\alpha$ is the first such non-prime arc crossed by
+$\sigma_2$ when directed toward $\beta_V$.  Then we have the
+conclusion of Theorem 
+\ref{thm:2edgeloop}.
+\label{lemma:nonprime-inside}
+\end{lemma}
+
+\begin{proof}
+We break the proof into two cases:  first, that $\sigma_2$ does not
+run upstream after crossing $\alpha$, and second, that it does run
+upstream.
+
+\smallskip
+
+{\underline{Case 1:}} Suppose $\sigma_2$ does not run upstream after
+crossing $\alpha$.  Now suppose, by way of contradiction, that the
+conclusion of Theorem \ref{thm:2edgeloop} is not true.  We will find a
+contradiction to primeness of the diagram.
+
+Since $\sigma_2$ does not run upstream after crossing $\alpha$, it
+will not run downstream either, for to run downstream would be to
+cross the state circle $C$ out of the non-prime half-disk bounded by  
+$\alpha$, contradicting the hypotheses.  
+Therefore, after crossing $\alpha$, $\sigma_2$ must run directly to
+$\beta_V$ without crossing any additional state circles.  We know the
+graph $H_A$ must have one of the forms of Figure \ref{fig:VW-forms},
+and that $\sigma_2$ cannot cross an additional state circle after
+entering the region of $\beta_V$, hence $\beta_V$ must be as on the
+right of that figure, so $\alpha$ is an arc in an orange
+face.
+% \footnote{Recall that in grayscale versions of this monograph,
+%  orange will appear lighter gray, green darker gray.} 
+
+Next, Lemma \ref{lemma:next-steps} (full staircase) implies that on
+the opposite side of $\alpha$, in the region containing $\beta_W$,
+$\sigma_1$ and $\sigma_2$ run adjacent to the same (possibly empty)
+right--down staircase corresponding to the vertex of $\beta_W$.
+However, notice that if the staircase is non-empty, then $\beta_W$
+must have the form of the left of Figure \ref{fig:VW-forms}, and the
+colors must be as in Figure \ref{fig:stair-enter-nonprime}.  That is,
+$\alpha$ is an arc in a green face.  But in the previous paragraph, we
+argued that $\alpha$ is in an orange face.  This is a contradiction.
+So the zig-zag of $\beta_W$ must be empty, and $\beta_W$ must have the
+form of the right of Figure \ref{fig:VW-forms}.  Note that this
+implies that $\sigma_2$ meets no state circles on either side of the
+non-prime arc $\alpha$.  See Figure \ref{fig:CW=CV-nosep1}.
+
+\begin{figure}
+  \includegraphics{figures/CW=CV-nosep1.eps}
+  \caption{The contradiction in Lemma \ref{lemma:nonprime-inside},
+    Case 1:  $\beta_W$ and $\beta_V$ both have the form of the right
+    of Figure \ref{fig:VW-forms}, and $\sigma_2$ meets no state circles.}
+  \label{fig:CW=CV-nosep1}
+\end{figure}
+
+By Lemma \ref{lemma:next-steps}, $\sigma_1$ crosses $C$ twice, but
+meets no state circles between these crossings.  Then the boundary of
+the EPD gives a simple closed curve in the diagram which meets the
+diagram exactly twice, once each time $\sigma_1$ crosses $C$.  This
+contradicts the fact that the diagram is prime.
+
+%% \begin{lemma}
+%% As in the statement of Lemma \ref{lemma:nonprime-noupstream}, suppose
+%% $\beta_V$ and $\beta_W$ are separated by a non-prime arc $\alpha$,
+%% which is outermost with respect to $\beta_W$.  Then we have the
+%% conclusion of Theorem \ref{thm:2edgeloop}.
+%% \label{lemma:nonprime-inside}
+%% \end{lemma}
+
+\smallskip
+
+%% \begin{proof}
+{\underline{Case 2:}}  The arc $\sigma_2$ does run upstream after
+crossing $\alpha$, say across some state circle $C_1$.
+
+If $\sigma_2$ runs back to $C$ from $C_1$, then Lemma
+\ref{lemma:adjacent-loop} (Adjacent loop) implies there is a 2--edge
+loop of type $\mathcal{F}$.
+
+If not, then we claim that the theorem holds or $\sigma_1$ must also
+run adjacent to a segment connecting $C$ and $C_1$.  This can be seen
+as follows.  First, if $C_1$ separates $\beta_V$ and $\beta_W$, then
+$\sigma_1$ must also cross $C_1$.  Since $\sigma_1$ is running
+downstream (by Lemma \ref{lemma:opp-sides} (Opposite sides)),
+Lemma \ref{lemma:downstream} (Downstream) implies that it must run
+adjacent to a segment from $C$ to $C_1$, as desired.  If $C_1$ does
+not separate, then $\sigma_2$ must cross it twice, the second time
+running downstream to some $C''$.  If $C''=C$, then we must have a
+2--edge loop of type $\mathcal{F}$.  If $C'' \neq C$, consider
+$\sigma_1$.  It runs downstream across $C$, along a segment connecting
+$C$ to some $C'$.  If $C'\neq C_1$, then $C'=C''$, else we could not
+connect ends of $\sigma_1$ and $\sigma_2$ at $\beta_V$. But now,
+$\sigma_1$ and $\sigma_2$ cannot cross $C'=C''$, or we would build two
+staircases from $C'$ contradicting Lemma \ref{lemma:parallel-stairs}
+(Parallel stairs).  On the other hand, $\beta_V$ cannot lie on
+$C'=C''$, since it would lie at the tails of two tentacles, which do
+not meet at a vertex.  The only possibility is $C_1=C'$, as desired.
+
+
+Thus $\sigma_1$ and $\sigma_2$ both run adjacent to segments from $C$
+to $C_1$ inside $\alpha$.  If these segments are distinct, we have a
+2--edge loop of type $\mathcal{E}$.
+
+If not, we will show we have a contradiction to the fact that the
+diagram is prime.  By assumption, $\sigma_1$ and $\sigma_2$ are
+adjacent to the vertex corresponding to $\beta_W$ just outside
+$\alpha$ on $C$, and they meet no additional state circles outside
+$\alpha$.  If they are also adjacent to the same segment inside
+$\alpha$, then we may form a loop in the diagram meeting $C$ twice,
+meeting no other state circles, by following $\sigma_1$ on one side
+and $\sigma_2$ on the other.  This will descend to a loop in the
+diagram enclosing curves on both sides, meeting the diagram just
+twice, contradicting the fact that the diagram is prime.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem \ref{thm:2edgeloop}]
+As discussed in the begin\-ning of this section, Steps 1 through 3
+imply the theorem in all cases where $\beta_W$, $\beta_V$ are not
+separated by a non-prime arc.  Recall that by Step 3, either
+$\sigma_2$ runs directly from $\beta_W$ across a non-prime arc
+separating $V$ and $W$, or we have $\sigma_1$ and $\sigma_2$ adjacent
+to a maximal right--down staircase of the vertex of $\beta_W$, as in
+Figure \ref{fig:stair-enter-nonprime}. By Lemma
+\ref{lemma:next-steps}, in the latter case $\sigma_2$ must also cross
+a non-prime arc separating the $\beta_W$ and $\beta_V$.  Hence, in all
+cases, there is a non-prime arc that separates $\beta_W$, $\beta_V$.
+Now we pass to an outermost such non-prime arc, and apply Lemma
+\ref{lemma:nonprime-inside} to obtain the conclusion.
+\end{proof}
+

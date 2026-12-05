@@ -1,0 +1,63 @@
+\section{Arithmetic properties}\label{sec:arithmeticproperties}
+
+To reach theorem~\ref{thm:nktrivial}, we used some arithmetic properties, in particular lemma~\ref{lem:powerpolynomialmodular}. The aim of this section is to prove this result.
+\begin{nt}
+For $p$ a prime number, we denote by $v_p(n)$ the $p$-adic valuation of an integer $n$.
+\end{nt}
+
+With this notation, the prime factor decomposition of an integer $n$ is $n=\prod_{i=0}^kp_i^{v_{p_i}(n)}$. We start by showing the following:
+\begin{pro}\label{pro:pvaluation}
+For $p$ a prime number and $k$ a positive integer, the $p$-valuation of $k!$ is smaller than or equal to $k-1$. 
+\end{pro}
+\begin{proof}
+We denote by $s_p(k)$ the sum of the digits of $k$ written in the base-$p$ expansion. The alternate form of Legendre's formula \cite[theorem~1.2.3 p.~6]{boros2004irresistible} (see \cite[XVI p.~8]{legendre1808essai} for the original) immediately gives:
+\[
+v_p(k!) = \frac{k-s_p(k)}{p-1}
+\]
+It remains to establish the desired bound. As $k\geq 1$ we have $s_p(k)\geq1$ and as $p>1$ the expected result is obvious.
+\end{proof}
+
+The previous proposition allow us to establish the following divisibility result involving binomial coefficients at powers of $n$:
+\begin{pro}\label{pro:binome}
+For $n,k\geq2$ integers and $i\in\intent{1,k-1}$, we have that $n^{k-i}$ divide $\binom{n^{k-1}}{i}$.
+\end{pro}
+\begin{proof}
+For $p$ a prime number dividing $n$, we study the $p$-valuation of $\frac{n^{k-1}}{\gcd\left(n^{k-1},i!\right)}$. By proposition~\ref{pro:pvaluation}, we know that $v_p(i!)\leq i-1\leq v_p(n)(i-1)$ as $v_p(n)\geq1$, thus:
+\[
+v_p\left(\frac{n^{k-1}}{\gcd\left(n^{k-1},i!\right)}\right)=v_p(n)(k-1)-v_p\left(\gcd\left(n^{k-1},i!\right)\right)\geq v_p(n)(k-1)-v_p(i!)\geq v_p(n)(k-i)
+\]
+We conclude that $n^{k-i}$ divides $\frac{n^{k-1}}{\gcd\left(n^{k-1},i!\right)}$, so it divides $\binom{n^{k-1}}{i}$ too.
+\end{proof}
+
+Proposition~\ref{pro:binome} has an interesting consequence on powers of specific polynomials. Let us prove now lemma~\ref{lem:powerpolynomialmodular}:
+\begin{proof}[Proof of lemma~\ref{lem:powerpolynomialmodular}]
+The case $n\leq 1$ is trivial. Assuming $n\geq 2$, we develop the product:
+\[
+P^{n^{k-1}} = (1+nQ)^{n^{k-1}} = \sum_{i=0}^{n^{k-1}}\left[\binom{n^{k-1}}{i}(nQ)^{i}\right] = 1 + \sum_{i=1}^{k-1}\left[\binom{n^{k-1}}{i}(nQ)^{i}\right] + n^kR_0
+\]
+with $R_0$ a remainder polynomial. The only thing left to do is to take enough power of $n$ from the combinatorial coefficient to have a factor $n^k$ appear. However, by proposition~\ref{pro:binome}, we know that $\binom{n^{k-1}}{i}$ is divisible by $n^{k-i}$ for~$i$ in $\intent{1,k-1}$, so:
+\[
+    1 + \sum_{i=1}^{k-1}\left[\binom{n^{k-1}}{i}(nQ)^{j}\right] + n^kR_0 = 1 + \sum_{i=1}^{k-1}\left[n^kR_i\right] + n^kR_0 \equiv 1 \left[n^k\right]
+\]
+where $R_i$ are some polynomials.
+\end{proof}
+
+If we take for example a polynomial of the form $P=1+3Q$, a direct computation gives $P^3=1+9Q+9Q^2+27Q^3$ which is congruent to $1$ modulo $9$.
+\begin{rem}
+We can generalize lemma~\ref{lem:powerpolynomialmodular} for any ring $R$. In fact for any $A=I+nB$ living in $R$, since the neutral element $I$ commutes with all elements, the binomial expansion works even if this ring is not commutative.
+\end{rem}
+
+The following proposition explains why we can't generalize directly the proof of theorem~\ref{thm:nktrivial}.
+\begin{pro}\label{pro:nmproduct}
+Let $P_1$ and $P_2$ be two polynomials of the form $P_1=1+nQ_1$, $P_2=1+mQ_2$ where $Q_1$ and $Q_2$ are some polynomials with at least two coprime coefficients and $n$, $m$ are different integers. Then:
+\[\forall a,b\geq0, P_1^aP_2^b\not\equiv1 [nm]\]
+\end{pro}
+\begin{proof}
+We expand using the binomial formula:
+\begin{align*}
+    P_1^aP_2^b &=\left(\sum_{i=0}^a\binom{a}{i}(nQ_1)^i\right)\left(\sum_{j=0}^b\binom{b}{j}(mQ_2)^b\right)\\
+    &= 1 + \underbrace{\sum_{i=1}^a\binom{a}{i}(nQ_1)^i}_{=n^aQ_1^a+R_1} + \underbrace{\sum_{j=1}^b\binom{b}{j}(nQ_2)^j}_{=m^bQ_2^b+R_2} + \underbrace{\sum_{i=1}^a\sum_{j=1}^b\binom{a}{i}\binom{b}{j}(nQ_1)^i(mQ_2)^j}_{=nmR}\\
+    &= 1 + n^aQ_1^a + m^bQ_2^b + R_1 + R_2 + nmR
+\end{align*}
+Here $R_1$, $R_2$ and $R$ are some polynomials. We clearly see that the terms $n^aQ_1^a$ and $m^bQ_2^b$ are not $0$ modulo $nm$, hence $P_1^aP_2^b$ is not equivalent to $1$ modulo $nm$.
+\end{proof}

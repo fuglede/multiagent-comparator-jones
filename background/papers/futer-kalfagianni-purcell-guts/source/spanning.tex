@@ -1,0 +1,1177 @@
+This chapter contains one of the main results of the manuscript, namely a
+calculation of the Euler characteristic of the guts of $M_A$  in Theorem \ref{thm:guts-general}.  The calculation will
+be in terms of the number of essential product disks (EPDs) for $M_A$
+which are \emph{complex}, as in Definition \ref{def:simple}, below.
+In subsequent chapters, we will find bounds on the number of such EPDs
+in terms of a diagram, for general and particular types of diagrams
+(Chapters \ref{sec:epds}, \ref{sec:nononprime}, and
+\ref{sec:montesinos}), and use this information to bound volumes, and
+relate other topological information to coefficients of the colored
+Jones polynomial (Chapter \ref{sec:applications}).
+
+Recall that we have shown in Theorem \ref{thm:epd-span} that the
+$I$--bundle of $M_A$ is spanned by EPDs, each of which is embedded in a single
+polyhedron of the polyhedral decomposition.  (See Definitions
+\ref{def:epd} and \ref{def:span} on page
+\pageref{def:span} to recall the terminology.)  Thus to calculate the
+Euler characteristic of the guts, we calculate the minimal number of
+such a collection of spanning EPDs.  We will do this by explicitly
+constructing a spanning set of EPDs with desirable properties (Lemmas
+\ref{lemma:spanning-lower} and \ref{lemma:spanning-upper}).  In
+Proposition \ref{prop:spanningset}, we will compute exactly how
+redundant the spanning set is.  This leads to the Euler characteristic
+computation in Theorem \ref{thm:guts-general}.  Along the way, we also
+give a characterization of when the link complement fibers over $S^1$
+with fiber the state surface $S_A$, in terms of the reduced state
+graph $\GRA$, in Theorem \ref{thm:fiber-tree}.
+
+
+
+\section{Simple and non-simple disks}
+
+By Theorem \ref{thm:epd-span}, every non-trivial component in the
+characteristic submanifold of $M_A$ is spanned by essential product
+disks in individual polyhedra. Our goal is to find and count these
+disks, starting with the lower polyhedra.
+
+\begin{lemma} \label{lemma:EPDlower}
+Let $D$ be an $A$--adequate diagram of a link in $S^3$.
+Consider a prime polyhedral decomposition of $M_A = S^3\cut S_A$.  The
+essential product disks embedded in the lower polyhedra are in
+one--to--one correspondence with the 2--edge loops in the graph $\GA$.
+\end{lemma}
+
+\begin{proof}
+By definition, an EPD in a lower polyhedron must run over a pair of
+shaded faces $F$ and $F'$.  By Lemma \ref{lemma:nonprime-3balls} on
+page \pageref{lemma:nonprime-3balls}, these shaded faces correspond to
+state circles $C$ and $C'$.  Furthermore, every ideal vertex shared by
+$F$ and $F'$ corresponds to a segment of $H_A$ between $C$ and $C'$,
+or equivalently, to an edge of $\GA$ between $C$ and $C'$.  Since an
+EPD must run over two ideal vertices between $F$ and $F'$, it
+naturally defines a $2$--edge loop in $\GA$, whose vertices are the
+state circles $C$ and $C'$.  In the other direction, the two edges of
+a $2$--edge loop in $\GA$ define a pair of ideal vertices shared by
+$F$ and $F'$, hence an EPD. Thus we have a bijection.
+\end{proof}
+
+Typically, we do not need \emph{all} the disks in the lower polyhedra
+to span the $I$--bundle. We will focus on choosing disks that are as
+simple as possible.
+
+
+\begin{define}
+\label{def:simple}
+Let $P$ be a checkerboard--colored ideal polyhedron. An essential
+product disk $D \subset P$ is called
+\begin{enumerate}
+\item \emph{simple}\index{simple EPD}\index{EPD!simple} if $D$ is the
+  boundary of a regular neighborhood of a white bigon face of $P$,
+\item \emph{semi-simple}\index{semi-simple EPD}\index{EPD!semi-simple}
+  if $D$ parabolically compresses to a union of simple disks (but is
+  not itself simple),
+\item \emph{complex}\index{complex EPD}\index{EPD!complex} if $D$ is
+  neither simple nor semi-simple.
+\end{enumerate}
+For example, in Figure \ref{fig:para-compression} on page
+\pageref{fig:para-compression}, the disk on the left is semi-simple,
+and the disks on the right are simple.
+\end{define}
+
+In certain special situations (for example, alternating diagrams
+studied by Lackenby \cite{lackenby:volume-alt} and Montesinos diagrams
+studied in Chapter \ref{sec:montesinos}), simple disks suffice to span
+the $I$--bundle of $M_A$. In general, however, we may need to use
+complex disks.
+
+\begin{example}\label{example:bad}
+Consider the $A$--adequate link diagram shown in Figure \ref{fig:bad},
+left. The graph $H_A$ for the diagram is shown in the center of the
+figure. Note that there are exactly $3$ polyhedral regions, hence
+exactly $3$ lower polyhedra. In each polyhedral region, there is
+exactly one 2--edge loop of $\GA$. Thus, by Lemma
+\ref{lemma:EPDlower}, there are exactly $3$ EPDs in the lower
+polyhedra. Two of these (in the innermost and outermost polyhedral
+regions) are simple by Definition \ref{def:simple}, and may be
+isotoped through bigon faces into the upper polyhedron.  However, the
+green and orange\footnote{Note: For grayscale versions of this
+monograph, green will refer to the darker gray shaded face, orange to
+the lighter one.} shaded faces of the upper polyhedron shown in the
+right panel of Figure \ref{fig:bad} meet in a total of $5$ ideal
+vertices. Thus a minimum of $4$ EPDs are required to span the part of
+the $I$--bundle contained in the upper polyhedron. This requires using
+complex EPDs, for example the ones shown in red in Figure
+\ref{fig:bad}.
+
+\begin{figure}
+\includegraphics[width=1.5in]{figures/SFcex-knotdiagram.eps}
+\hspace{0.1in}
+\includegraphics[width=1.5in]{figures/SFcex-stategraph.eps}
+\hspace{0.1in}
+\includegraphics[width=1.5in]{figures/SFthm-cexample.eps}
+\caption{Left: an $A$--adequate link diagram. Center: its graph
+$H_A$. Right: shaded faces in the upper polyhedron, with two complex
+EPDs shown in red.} 
+\label{fig:bad}
+\end{figure}
+
+
+
+\begin{figure}
+\includegraphics{figures/SF-knotmodified.eps}
+\hspace{0.1in}
+\includegraphics{figures/SF-knotmodified-sgraph.eps}
+\caption{Left: an alternate $A$--adequate diagram of the link in
+Figure \ref{fig:bad}. Right: the graph $H_A$ for this diagram.} 
+\label{fig:bad-fix}
+\end{figure}
+
+
+One feature of this example is that modifying the link diagram fixes
+the problem. The modified link diagram in Figure \ref{fig:bad-fix} is
+still $A$--adequate. This time, all the EPDs in the lower polyhedra
+are simple or semi-simple. Furthermore, simple EPDs (isotoped across
+bigon faces from the lower polyhedra into the upper) account for all
+the ideal vertices in the upper polyhedron where an EPD may cross from
+one shaded face into another. Thus, in the modified diagram, simple
+EPDs suffice to span the $I$--bundle. This phenomenon of modifying a
+diagram to remove complex EPDs is discussed again in
+Chapter \ref{sec:questions}.
+\end{example}
+
+\begin{define}\label{def:pitos}
+Let $D$ be an essential product disk in a polyhedron $P$. Since $P$ is
+a ball, $D$ separates $P$ into two sides. We say that $D$ is
+\emph{parabolically incompressible to one side}\index{parabolically incompressible to one side (\pitos)} (or \emph{\pitos} for
+short) if all parabolic compression disks for $D$ lie on the same side
+of $D$.
+
+Note that simple disks, which have a bigon face to one side, are
+automatically \pitos.
+\end{define}
+
+A convenient way to characterize \pitos \ disks is via the following
+lemma.
+
+\begin{lemma}\label{lemma:pitos}
+Let $P$ be a checkerboard--colored ideal polyhedron, and let $F$ and
+$G$ be shaded faces of $P$. Let $v_1, \ldots, v_n$ be the ideal
+vertices at which $F$ meets $G$. Then
+\begin{enumerate}
+\item\label{item:vertex-ordering} If we label $v_1, \ldots, v_n$ such
+  that the vertices are ordered consecutively around the boundary of
+  $F$, for example according to a clockwise orientation on $\bdy F =
+  S^1$, then $v_1, \ldots, v_n$ will also be ordered consecutively on
+  $\bdy G$, but with the reverse orientation (counterclockwise).
+\item\label{item:pitos-consec} With the consecutive ordering of
+  \eqref{item:vertex-ordering}, an essential product disk, running
+  through faces $F$ and $G$ and ideal vertices $v_i$ and $v_j$, is
+  \pitos \ if and only if $j = i \pm 1 \pmod n$.
+\item\label{item:pitos-simple} If $n \geq 3$ and every \pitos \ disk
+  through faces $F$ and $G$ is simple, then $F$ and $G$ are the only
+  shaded faces of $P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We may identify $\bdy P$ with $S^2 \cong \RR^2 \cup \{ \infty \}$, in
+such a way that $\infty$ falls in the interior of a white face. Then
+the orientation on $\RR^2$ induces a (clockwise) orientation on the
+boundary of every shaded face of $P$.
+
+Let $n$ be the number of ideal vertices at which $F$ meets $G$. If $n
+< 2$, then there are no EPDs through the pair of faces $F, G$, and the
+claims of the lemma are trivial. Thus we may assume $n \geq 2$.
+
+Order these vertices $v_1, \ldots, v_n$, clockwise around the boundary
+of $F$.  For conclusion \eqref{item:vertex-ordering}, we claim that
+the ideal vertices $v_1, \ldots, v_n$ are ordered counterclockwise
+around the boundary of $G$.
+
+Let $v_i$ and $v_{i+1}$ be vertices that are consecutive on $\bdy
+F$. Then there is an essential product disk that runs through $F$ and
+$G$, and meets exactly these ideal vertices. Let $\gamma$ be the
+boundary of this disk. By the Jordan curve theorem, $\gamma$ cuts
+$\RR^2$ into an inside and an outside region. Let $\alpha_F$ be the
+oriented (clockwise) arc of $\bdy F$ from $v_i$ to $v_{i+1}$. Without
+loss of generality, $\alpha_F$ lies inside $\gamma$.
+
+Now, consider the portion of $G$ that lies inside $\gamma$. If this
+portion of $G$ has any ideal vertices meeting $F$, they would have to
+meet $F$ inside $\gamma$. But, by construction, the portion of $\bdy
+F$ inside $\gamma$ is a single arc $\alpha_F$, without any additional
+ideal vertices. Therefore, inside $\gamma$, $G$ has no vertices
+meeting $F$. Hence, $v_i$ and $v_{i+1}$ must be consecutive from the
+point of view of $G$. The orientation on the plane means that the
+clockwise arc $\alpha_G \subset \bdy G$ that lies inside $\gamma$ must
+run from $v_{i+1}$ to $v_i$. Thus the vertices $v_1, \ldots, v_n$ are
+in counterclockwise order around $\bdy G$,
+proving \eqref{item:vertex-ordering}.
+
+\smallskip
+
+For \eqref{item:pitos-consec}, observe that if an essential $D$ runs
+through consecutive vertices $v_i$ and $v_{i+1}$, then all other
+vertices shared by $F$ and $G$ are on the same side. Thus all
+parabolic compressions of $D$ are on the same side, and $D$
+is \pitos. Conversely, if $v_i$ and $v_j$ are not consecutive, then
+there are parabolic compressions on both sides, and $D$ is not \pitos.
+
+
+\smallskip
+
+
+It remains to show \eqref{item:pitos-simple}.  By
+Definition \ref{def:simple}, any simple disk $D$ through $F$ and $G$
+is parallel to a white bigon face of $P$.  When $n \geq 3$, one
+component of $P \setminus \bdy D$ contains an extra ideal vertex,
+hence cannot be a bigon.  The bigon face must be on the other side,
+which we call the \emph{inside} of $D$.  Thus, when $n \geq 3$ and
+all \pitos \ disks through $F$ and $G$ are simple, the insides of
+these disks are disjoint.
+
+Under these hypotheses, we have mapped out the entire polyhedron $P$.
+Inside each of the $n$ essential product disk is a white bigon face,
+with no extra vertices.  Each essential product disk meets $F$ in an
+arc and $G$ in an arc.  Thus outside all these disks, there is an
+$n$--gon in $F$ containing no additional ideal vertices, meeting an
+$n$--gon in $G$ containing no additional ideal vertices, where the
+$n$--gons meet at their vertices.  Since there are no additional
+vertices, there can be no additional faces, white or shaded.  Thus $F$
+and $G$ are the only shaded faces in the polyhedron $P$.
+\end{proof}
+
+
+
+\section{Choosing a spanning set}
+Next, we will construct a spanning set for the part of the $I$--bundle
+that is contained in each individual polyhedron.  By
+Definition \ref{def:span}, a collection of EPDs span the $I$--bundle
+of $M_A$ if the complement of these disks in the $I$--bundle is a
+union of prisms and solid tori.  Because our goal is to count the
+Euler characteristic of the $I$--bundle, prisms and solid tori are
+counted differently.  As we construct the spanning set, we will keep
+track of the number of prisms created.
+
+Recall that a lower polyhedron $P$ corresponds to a polyhedral region
+of the diagram.  Let $e_A(P)$ be the number of segments of $H_A$
+(equivalently, the number of edges of $\GA$) in this polyhedral
+region, and $e'_A(P)$ be the number of reduced edges (after duplicates
+are removed).  We may now choose a spanning set of EPDs for the
+polyhedron $P$.
+
+\begin{lemma}\label{lemma:spanning-lower}
+Let $P$ be a lower polyhedron in the polyhedral decomposition of
+$M_A$.  Then all the essential product disks in $P$ are spanned by a
+particular spanning set $E_l(P)$\index{$E_l(P)$}, with the following properties:
+\begin{enumerate}
+\item\label{item:simple-belongs} Every simple disk in $P$ belongs to
+  the spanning set $E_l(P)$.
+\item\label{item:no-semi-simple} No disks in $E_l(P)$ are semi-simple.
+  (Recall semi-simple disks are not simple by definition.)
+\item\label{item:cardinality} The cardinality of $E_l(P)$ is
+  $||E_l(P)|| = e_A(P) - e'_A(P) + \varepsilon_P$, where
+  $\varepsilon_P$ is either $0$ or $1$.
+
+\item\label{item:equivalences} The following are equivalent:
+  \begin{enumerate}
+  \item $P$ has exactly two shaded faces.
+  \item All white faces of $P$ are bigons.
+  \item $P \cut E_l(P)$ contains a prism over an ideal $n$--gon. 
+  \item $e'_A(P) = 1$, and this single edge separates the graph $\GRA$. 
+  \item $\varepsilon_P = 1$.
+  \end{enumerate}
+  
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We construct the spanning set as follows. For every pair of shaded
+faces $F,G$ of the polyhedron $P$, let $E_{F,G}$ be the set of
+all \pitos \ essential product disks that run through $F$ and $G$. If
+the number of ideal vertices shared by $F$ and $G$ is $n$, then
+$E_{F,G}$ will be non-empty precisely when $n \geq 2$.  By
+Lemma \ref{lemma:pitos}, these disks are in 1--1 correspondence with
+consecutive pairs of vertices $v_i, v_{i+1}$ shared by $F$ and $G$.
+
+Now, we consider two cases.
+
+\smallskip
+
+\underline{Case 1:} $F$ and $G$ are the only shaded faces in $P$. In this
+case, we let $E_l(P) = E_{F,G}$. 
+
+Let us check the conclusions of the lemma.  Note that every simple
+disk is \pitos, hence must belong to $E_l(P) = E_{F,G}$.  Conversely,
+every disk in $E_{F,G}$ is \pitos, hence contains no vertices between
+$F$ and $G$ on one side, hence contains no vertices at all on that
+side, and thus can only be simple.  
+
+Recall that the shaded faces $F$ and $G$ correspond to state circles
+$C_F$ and $C_G$. Since these are the only shaded faces of $P$, then
+$C_F$ and $C_G$ are the only state circles in the polyhedral region of
+$P$.  All the edges of $\GA$ in the polyhedral region must connect
+$C_F$ and $C_G$; there are $n = e_A(P)$ such edges total.  In the
+reduced graph $\GRA$, these $n$ edges are identified to one, hence
+$e'_A(P) = 1$.  Thus
+$$||E_l(P)|| = n = e_A(P) - e'_A(P) + \varepsilon_P, \quad \mbox{where} \quad \varepsilon_P = 1.$$
+
+In Case 1, all the conditions of \eqref{item:equivalences} will be
+true.  The polyhedron $P$ has exactly two shaded faces $F$ and $G$,
+and all the white faces are bigons parallel to the simple disks.
+Cutting $P$ along the disks of $E_l(P)$ produces a prism over an ideal
+$n$--gon.  We have already seen that $\varepsilon_P = e'_A(P) = 1$.
+Finally, because every state circle in $S^2$ is separating, any path
+in $H_A$ between state circles $C_F$ and $C_G$ must pass through the
+polyhedral region of $P$, hence must use one of the $n$ edges that are
+identified to one in $\GRA$.
+
+\smallskip
+\underline{Case 2:} $F$ and $G$ are not the only shaded faces in
+$P$.
+
+When $F$ and $G$ share $n$ vertices with $n\geq 2$, we will see that
+we may remove one of the $n$ disks in $E_{F,G}$ to obtain a set
+$E'_{F,G}$ of $(n-1)$ disks, which still span all the EPDs through
+faces $F$ and $G$.  We make the choices as follows.  If $n=2$, then
+the two disks $E_{F,G}$ both run through vertices $v_1$ and $v_2$, and
+are parallel. So we may omit one.  If $n \geq 3$, then
+Lemma \ref{lemma:pitos} implies that one of the disks in $E_{F,G}$ is
+non-simple.  Thus we omit a non-simple disk.  Note that by
+construction, one copy of each simple disk through faces $F$ and $G$
+remains in $E'_{F,G}$.  Note further that there is a prism between all
+disks of $E'_{F,G}$, so the removed disk is spanned by the remaining
+ones.  Since all EPDs through faces $F$ and $G$ are spanned
+by \pitos \ ones, the remaining set of $(n-1)$ disks spans all EPDs
+through $F$ and $G$, as claimed.
+
+When $F$ and $G$ share less than $2$ ideal vertices, $E_{F,G}$ is
+empty, and for notational convenience we set $E'_{F,G}$ to be empty.  
+
+Let us check that in the non-trivial cases, all disks in $E'_{F,G}$
+satisfy conclusion \eqref{item:no-semi-simple}: that is, none of them
+is semi-simple.  If $n=2$, there is nothing to check, because no
+parabolic compressions are possible.  Thus, suppose that $n \geq 3$,
+and we obtained $E'_{F,G}$ by omitting a non-simple disk in $E_{F,G}$.
+
+Suppose for a contradiction that $D \in E'_{F,G}$ is not simple, but
+parabolically compresses to simple disks.  Because the ideal vertices
+$v_i, v_{i+1}$ met by $D$ are consecutive, the parabolic compression
+must be to the \emph{outside} of $D$ --- that is, away from the arc of
+$\bdy F$ that runs from $v_i$ to $v_{i+1}$. Any simple disks to which
+$D$ compresses must be \pitos, hence belong to $E_{F,G}$. But one of
+the disks to the outside of $D$ is not simple, contradicting the
+hypothesis that $D$ compresses to simple disks to its outside.
+
+Now, let $E_l(P)$ be the union of all the sets $E'_{F,G}$, as $(F,G)$
+ranges over all unordered pairs of shaded faces in $P$.  We have
+already checked that this spanning set satisfies
+conclusions \eqref{item:simple-belongs}
+and \eqref{item:no-semi-simple}.
+
+Observe that the shaded faces $F$ and $G$ correspond to state circles
+$C_F$ and $C_G$. If there are two or more edges of $\GA$ connecting
+$C_F$ to $C_G$ (i.e., if $n \geq 2$), then some of these edges will be
+removed as we pass to the reduced graph $\GRA$.  The number of edges
+removed is exactly $n-1$, which is equal to the cardinality of
+$E'_{F,G}$.  Thus
+$$||E_l(P)|| = \sum_{(F,G)} || E'_{F,G}|| = 
+e_A(P) - e'_A(P)
++ \varepsilon_P, \quad \mbox{where} \quad \varepsilon_P = 0.$$ 
+The sum is over unordered pairs of shaded faces $(F,G)$.
+
+In Case 2, all the conditions of \eqref{item:equivalences} will be
+false.  By hypothesis, the polyhedron $P$ has more than two shaded
+faces, hence some white face is not a bigon.  Since the polyhedral
+region of $P$ has more than two state circles and is connected, this
+region must contain more than one edge of $\GRA$.  The one non-trivial
+statement in \eqref{item:equivalences} is that $P \cut E_l(P)$ cannot
+contain a prism.
+
+Suppose, for a contradiction, that $P \cut E_l(P)$ contains a prism
+over an $n$--gon.  Then the top and bottom faces of this prism are on
+shaded faces $F$ and $G$ of $P$, and the lateral faces are EPDs in
+$E_l(P)$.  By construction, these lateral faces must belong to
+$E'_{F,G}$.  But then one of these lateral EPDs must parabolically
+compress to the remaining $(n-1)$ EPDs --- which is impossible, since
+we removed the one redundancy in $E_{F,G}$ when constructing the set
+$E'_{F,G}$.
+\end{proof}
+
+Lemma \ref{lemma:spanning-lower} has the following immediate
+consequence.
+
+\begin{lemma}\label{lemma:lower-combined}
+Let $E_l$\index{$E_l$} be the union of all the spanning sets $E_l(P)$,
+as $P$ ranges over all the lower polyhedra. Then every essential
+product disk in one of the lower polyhedra is spanned by the disks in
+$E_l$. The set $E_l$ contains all simple disks in the lower
+polyhedra. Furthermore,
+$$|| E_l || = e_A - e'_A + \nsep,$$
+where $\nsep$\index{$n_{\rm sep}$} is the number of separating edges in
+$\GRA$, and $\nsep$ is also equal to the number of prisms in the lower
+polyhedra in the complement of $E_l$.
+\end{lemma} 
+
+\begin{proof}
+The properties that $E_l$ contains all simple disks and spans all the
+EPDs in the lower polyhedra follow immediately from the same
+properties of the constituent sets $E_l(P)$. To compute the
+cardinality of $E_l$, it suffices to observe that the total number of
+edges removed as we pass from $\GA$ to $\GRA$ is
+$$e_A - e'_A = \sum_P e_A(P) - e'_A(P),$$
+and the the total
+contribution of the terms $\varepsilon_P$ in
+Lemma \ref{lemma:spanning-lower} is exactly $\nsep$. By
+Lemma \ref{lemma:spanning-lower}, these $\nsep$ edges are in one-to-one
+correspondence with prisms in the lower polyhedra in the complement of
+$E_l$.
+\end{proof}
+
+
+Finally, we choose a spanning set of EPDs for the upper polyhedron.
+
+\begin{lemma}\label{lemma:spanning-upper}
+Let $P$ denote the upper polyhedron in the decomposition of $M_A$.  Then
+there exists a set $E_s \cup E_c$ of essential products disks embedded
+in $P$, such that the following hold:
+\begin{enumerate}
+\item\label{item:all-simple} $E_s$\index{$E_s$} is the set of all
+  simple disks in $P$.
+\item\label{item:min-complex} $E_c$\index{$E_c$} consists of complex
+  disks. Furthermore, $E_c$ is minimal, in the sense that no disk in
+  $E_c$ parabolically compresses to a subcollection of $E_s \cup E_c$.
+\item\label{item:sc-spans} The set $E_s \cup E_c$ spans the essential
+  product disks in $P$.
+\item\label{item:top-prism} The following are equivalent:
+  \begin{enumerate}
+  \item \label{ii:tree} $\GRA$ is a tree.
+  \item \label{ii:bigons} Every white face is a bigon.
+  \item  \label{ii:prism} $P \cut (E_s \cup E_c)$ contains exactly one prism.
+  \item \label{ii:all-prisms} Every (upper or lower) polyhedron is a
+    prism, with horizontal faces shaded and lateral faces white.
+  \end{enumerate}
+%	
+%	\item\label{item:tentacle} For every pair of shaded faces in $P$,
+%	denoted $F$ and $G$, and for every tentacle of $F$, at most two disks
+%	of $E_s \cup E_c$ run through $F$ and $G$ and intersect this
+%	tentacle. 
+
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The construction is identical to the construction in Lemma
+\ref{lemma:spanning-lower}. For every pair of shaded faces $F$ and
+$G$, we let $E_{F,G}$ be the set of all \pitos\ disks that run through
+$F$ and $G$. If $F$ and $G$ are the only shaded faces of the upper
+polyhedron $P$, we let $E_s = E_{F,G}$. In this case, all white faces
+of $P$ are bigons, and all disks in $E_{F,G}$ are simple. Hence, $E_c
+= \emptyset$.
+
+Alternately, if $F$ and $G$ are not the only shaded faces of $P$, we
+proceed as in Case 2 of Lemma \ref{lemma:spanning-lower}. We prune the
+set $E_{F,G}$ by one disk, while keeping all simple disks, to obtain
+$E'_{F,G}$. As in the proof of Lemma \ref{lemma:spanning-lower}, no
+disk in $E'_{F,G}$ is semi-simple. Then, we let $E_s \cup E_c$ be the
+union of all sets $E'_{F,G}$ as $F,G$ range over the shaded faces of the
+polyhedron $P$. This combined set is composed of simple disks in $E_s$
+and complex disks in $E_c$.
+
+In either case, we have constructed a set $E_s \cup E_c$ that
+satisfies conclusions \eqref{item:all-simple} and
+\eqref{item:sc-spans}.
+
+To prove \eqref{item:min-complex}, observe that by construction, each
+disk in $E_c$ is complex and \pitos.  Suppose, for a contradiction,
+that some disk $D \in E_c$ parabolically compresses to other disks in
+$E_s \cup E_c$. Then, $D$ would need to compress to the remaining
+$(n-1)$ \pitos \ disks that share the same shaded faces $F$ and $G$
+(where $n$ is the number of vertices at which $F$ and $G$ meet). But
+by construction, the only scenario in which all $n$ disks of $E_{F,G}$
+remain in $E_s \cup E_c$ is when all of these disks are simple, hence
+$E_c = \emptyset$, which is a contradiction.
+
+
+\smallskip 
+
+It remains to prove the equivalent conditions of \eqref{item:top-prism}.
+
+$\eqref{ii:tree} \Leftrightarrow \eqref{ii:bigons}$: The connected
+graph $\GRA$ is a tree if and only if every edge separates. Hence,
+this equivalence is immediate from Lemma
+\ref{lemma:spanning-lower}\eqref{item:equivalences}.
+
+\smallskip
+
+$\eqref{ii:bigons} \Rightarrow \eqref{ii:all-prisms}$: Let $P_0$ be
+any polyhedron in the decomposition, and suppose that every white face
+of $P_0$ is a bigon. Then the white faces of $P_0$ must line up
+cyclically end to end, and there are exactly two shaded faces. Since a
+bigon shaded face is the product of an ideal edge with $I$, this
+product structure extends over the entire polyhedron. Thus $P_0$ is a
+prism whose horizontal faces are shaded and whose lateral faces are
+white bigons.
+
+\smallskip
+
+$\eqref{ii:all-prisms} \Rightarrow \eqref{ii:prism}$: Suppose the top
+polyhedron $P$ is a prism, whose lateral faces are white
+bigons. Parallel to every bigon face of $P$ is a simple essential
+product disk, and by property \eqref{item:all-simple}, each of these
+simple EPDs is in the spanning set $E_s$. Thus $P \cut E_s$ consists
+of a product region parallel to each white face, as well as a prism
+component separated from all white faces.
+%	This is a prism over an $n$--gon, where $n$ is
+%	the number of white faces in $P$.
+
+%	We remark that in this case, there are exactly two shaded faces in
+%	$P$, hence $E_c = \emptyset$, and $P \cut (E_s \cup E_c) = P \cut E_s$
+%	contains exactly one prism.
+ 
+\smallskip
+
+$\eqref{ii:prism} \Rightarrow \eqref{ii:bigons}$: Suppose that $P \cut
+(E_s \cup E_c)$ contains a prism over an $n$--gon. Then the top and
+bottom faces of this prism are on shaded faces $F$ and $G$ of $P$, and
+the lateral faces are EPDs in $E_{F,G}$. Notice that one of these
+lateral EPDs must parabolically compress to the remaining $(n-1)$
+EPDs. This would be impossible if we removed one of the $n$ disks in
+$E_{F,G}$ while passing to the reduced set $E'_{F,G}$. Thus every disk
+of $E_{F,G}$ must belong to $E_s \cup E_c$, which means that $F$ and
+$G$ are the only shaded faces in polyhedron $P$. Therefore, every
+white face of $P$ is a bigon.  But since every white face of a lower
+polyhedron is glued to $P$, all white faces must be bigons.
+\end{proof}
+ 
+\begin{define}\label{def:ec}\index{$E_c$}
+The spanning set $E_c$ is defined in the statement of Lemma \ref{lemma:spanning-upper}. Equivalently, we may define its cardinality $||E_c||$ as follows: $||E_c||$ is the smallest number of complex disks required to span the $I$--bundle of the upper polyhedron. 
+
+The equivalence of this alternative definition is proved in Lemma \ref{lemma:spanning-upper}\eqref{item:min-complex}.
+\end{define}
+
+Since the polyhedral decomposition is uniquely specified by the diagram $D(K)$ (see Chapter \ref{sec:decomp} and Remark \ref{rem:prime-uniqueness}), $||E_c||$ is a diagrammatic quantity, albeit one that is not easy to eyeball. In Chapter \ref{sec:nononprime}, we will bound the quantity $||E_c||$ in terms of simpler diagrammatic quantities, and in Chapter \ref{sec:montesinos}, we will prove that for most Montesinos links, $||E_c|| = 0$.
+
+ 
+We also record the following property of the spanning set $E_s \cup
+E_c$, which will be needed in Chapter \ref{sec:nononprime}.
+
+\begin{lemma}\label{lemma:ec-tentacle}
+Let $F$ and $G$ be shaded faces of the upper polyhedron $P$, and let
+$E_s \cup E_c$ be the spanning set of Lemma \ref{lemma:spanning-upper}.
+Then, for every tentacle of $F$, at most two disks of $E_s \cup E_c$
+run through $F$ and $G$ and intersect this tentacle.
+\end{lemma}
+
+\begin{proof}
+Let $\alpha$ be an arc that
+cuts across a tentacle of $F$. Thus, from the point of view of $P$,
+$\alpha$ is an arc from an ideal vertex $w$ to a point $x$ in the
+interior of a side of $P$. 
+
+Let $v_1, \ldots, v_n$ be the ideal vertices shared by $F$ and $G$,
+labeled in order, as in
+Lemma \ref{lemma:pitos}\eqref{item:vertex-ordering}.  The point
+$x \in \bdy F \cap \alpha$ falls between a consecutive pair of
+vertices $v_i$ that connect $F$ to $G$. Then no generality is lost in
+assuming that $x$ lies on the oriented arc from $v_n$ to $v_1$.
+
+Recall that all disks in $E_s \cup E_c$ are \pitos, and that by Lemma
+\ref{lemma:pitos}, \pitos\ disks through $F$ and $G$ must meet
+consecutive ideal vertices. The proof will be complete once we show
+that $\alpha$ can only meet at most two such disks (up to isotopy).
+
+If $w$ is not one of the vertices at which $F$ meets $G$, then it lies
+between vertices $v_i$ and $v_{i+1}$. In this case, $\alpha$
+partitions $\{v_1, \ldots, v_n\}$ into two subsets: namely, $\{v_1,
+\ldots, v_i\}$ and $\{v_{i+1}, \ldots, v_n\}$. Any disk through $F$
+and $G$ whose vertices belong to the same subset will be disjoint from
+$\alpha$ (up to isotopy). Thus $\alpha$ can only intersect the two
+disks that run from $v_i$ to $v_{i+1}$ and from $v_n$ to $v_1$.
+
+If $w$ is one of the vertices $v_i$, then the argument is the same. In
+this case, $\alpha$ can only intersect the disk that runs from $v_n$
+to $v_1$.
+\end{proof}
+
+\section{Detecting fibers}
+
+In this section, we prove that the Euler characteristic $\chi(\GRA)$
+%% and hence the stabilized coefficient $\beta'_K$ of colored Jones
+%% polynomials $J^n_K(t)$
+detects whether $S_A$ is a fiber. See also Corollary
+\ref{cor:beta-fiber} on page \pageref{cor:beta-fiber}.
+
+\begin{theorem}\label{thm:fiber-tree}\index{fiber!detected by reduced graph $\GRA$}\index{$\GRA$, $\GRB$: reduced state graph!detects fiber surfaces}
+Let $D(K)$ be any link diagram, and let $S_A$ be the spanning surface
+determined by the all--$A$ state of this diagram. Then the following
+are equivalent:
+\begin{enumerate}
+\item\label{item:tree} The reduced graph $\GRA$ is a tree.
+\item\label{item:fiber} $S^3 \setminus K$ fibers over $S^1$, with fiber $S_A$.
+\item\label{item:semi-fiber} $M_A = S^3 \cut S_A$ is an $I$--bundle over $S_A$.
+\end{enumerate}
+\end{theorem}
+
+We would like to emphasize that the theorem applies to \emph{all}
+diagrams. It turns out that each of \eqref{item:tree},
+\eqref{item:fiber}, and \eqref{item:semi-fiber} implies that $D$ is
+connected and $A$--adequate. The point of including condition
+\eqref{item:semi-fiber} is that $S_A$ is never a \emph{semi-fiber}:
+that is, $S_A$ cannot be a non-orientable surface that lifts to a
+fiber in a double cover of $S^3 \setminus K$.
+
+\begin{proof}
+For $\eqref{item:tree} \Rightarrow \eqref{item:fiber}$, suppose that
+$\GRA$ is a tree. Then $D$ must be connected because $\GRA$ is
+connected. Also, since $\GRA$ contains no loops, $\GA$ must contain no
+$1$--edge loops, hence $D$ is $A$--adequate. In particular, we have a
+polyhedral decomposition of $M_A = S^3 \cut S_A$, and all the results
+of the previous chapters apply to this polyhedral decomposition.
+
+Since $\GRA$ is a tree, Lemma
+\ref{lemma:spanning-upper}\eqref{item:top-prism} implies that every
+polyhedron of the polyhedral decomposition is a prism, and every white
+face is a bigon. Observe that a prism is an $I$--bundle over its base
+polygon, and a white bigon face is also an $I$--bundle with the same
+product structure. Thus the $I$--bundle structures of the individual
+polyhedra can be glued along the bigon faces to obtain an $I$--bundle
+structure on all of $M_A$.
+
+Finally, since $\GRA$ is a tree, it is bipartite, hence $\GA$ is also
+bipartite. Thus, by Lemma \ref{lemma:sa-orientable} on page
+\pageref{lemma:sa-orientable}, $S_A$ is orientable. Since $S_A$ is an
+orientable surface whose complement is an $I$--bundle, it must be a
+fiber in a fibration over $S^1$.
+
+\smallskip
+
+The implication $\eqref{item:fiber} \Rightarrow
+\eqref{item:semi-fiber}$ is trivial.
+
+\smallskip
+
+For $\eqref{item:semi-fiber} \Rightarrow \eqref{item:tree}$, suppose
+that $M_A$ is an $I$--bundle over $S_A$. Thus, in particular, $S_A$ is
+connected, hence $D$ is connected. Also, $S_A$ must be essential
+% incompressible and boundary--incompressible 
+in $S^3 \setminus K$. Thus, by Theorem
+\ref{thm:incompress}, $D$ is $A$--adequate, and all of our polyhedral
+techniques apply.
+
+All white faces of the polyhedral decomposition are contained in
+$M_A$. Thus, by Lemma \ref{lemma:product-in-face} (Product rectangle in white face), each white face is a product $\alpha
+\times I$, where $\alpha \times \{0, 1\}$ are ideal edges. In other
+words, every white face is a bigon. Thus, by Lemma
+\ref{lemma:spanning-upper}, $\GRA$ is a tree.
+\end{proof}
+
+
+
+\begin{remark}
+We have seen in Lemma \ref{lemma:nonprime-3balls} that each polyhedral
+region corresponds to an alternating link diagram, whose all--$A$
+surface is a checkerboard surface. Ozawa has observed that the state
+surface $S_A$ is a Murasugi sum of these individual checkerboard
+surfaces \cite{ozawa}; this was the basis of his proof that $S_A$ 
+is essential (Theorem \ref{thm:incompress}). Now, a
+theorem of Gabai \cite{gabai:natural, gabai:fibered} states that the
+Murasugi sum of several surfaces is a fiber if and only if the
+individual summands are fibers. Thus an alternate proof of Theorem
+\ref{thm:fiber-tree} would argue by induction: here, the base case is
+that of prime, alternating diagrams, and Gabai's result gives the
+inductive step.
+
+Restricted to prime, alternating diagrams, Theorem
+\ref{thm:fiber-tree} says that the checkerboard surface $S_A$ is a
+fiber if and only if $D(K)$ is a negative $2$--braid. (We are using
+the convention that positive braid generators are as depicted in
+Figure \ref{fig:3braid-generators} on page
+\pageref{fig:3braid-generators}.)  This special case follows quickly
+from a theorem of Adams \cite[Theorem 1.9]{adams:quasi-fuchsian}, and
+can also be proved by applying Lemma \ref{lemma:product-in-face}  
+ to Menasco's polyhedral
+decomposition of alternating link complements
+\cite{menasco:polyhedra}.
+
+In fact, this line of argument extends to give a version of Theorem \ref{thm:fiber-tree} for state surfaces of $\sigma$--homogeneous states. See the recent paper by Futer \cite{futer} for a proof from this point of view.
+\end{remark}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Computing the guts}\label{sec:compute-guts}
+
+To compute the guts of $M_A = S^3 \cut
+S_A$, it suffices to take the spanning sets of the previous section,
+count the EPDs in the spanning sets, and also count how many prisms
+will occur in the complement of these disks. The counts work as
+follows. 
+
+\begin{prop}\label{prop:spanningset}
+Every non-trivial component of the the characteristic submanifold of
+$M_A$ is spanned by a collection $E_l \cup E_c$ of essential product
+disks, such that
+\begin{enumerate}
+\item\label{item:el-count} The disks of $E_l$\index{$E_l$} are
+  embedded in lower polyhedra, and $||E_l || = e_A - e'_A + \nsep$,
+  where $\nsep$\index{$n_{\rm sep}$} is the number of separating edges in
+  $\GRA$.
+
+\item\label{item:ec-count} The disks of $E_c$\index{$E_c$} are
+  embedded in the upper polyhedron. All these disks are
+  complex. Furthermore, no disk in $E_c$ parabolically compresses to
+  bigon faces and other disks in $E_c$.
+
+\item\label{item:prism-count} After the characteristic submanifold is
+  cut along $E_l \cup E_c$, the total number of prism pieces will be
+  $\nsep + \chi_+(\GRA)$, where $\nsep$ is the number of separating
+  edges in $\GRA$ and $\chi_+(\GRA) = \max \{ 0, \chi(\GRA) \}$ equals
+  $1$ if $\GRA$ is a tree and $0$ otherwise.
+
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+By Theorem \ref{thm:epd-span}, every non-trivial component of the
+characteristic submanifold is spanned by EPDs in individual
+polyhedra. We have constructed spanning sets for the individual
+polyhedra in Lemmas \ref{lemma:spanning-lower} and
+\ref{lemma:spanning-upper}; these sets are denoted $E_l$ in the lower
+polyhedra and $E_s \cup E_c$ in the upper polyhedron. Note that by
+construction, every white bigon face in the polyhedral decomposition
+has a disk in $E_l$ parallel to it, as well as a disk in $E_s$
+parallel to it. We do not need both of these parallel disks to span
+the characteristic submanifold. Thus we may discard $E_s$, and
+conclude that $E_l \cup E_c$ spans the characteristic submanifold.
+
+Conclusion \eqref{item:el-count}, which counts the cardinality of
+$E_l$, is a restatement of Lemma \ref{lemma:lower-combined}.
+Conclusion \eqref{item:ec-count} is a restatement of Lemma
+\ref{lemma:spanning-upper}\eqref{item:min-complex}.
+
+%\smallskip
+
+It remains to count the prism components cut off by $E_l \cup E_c$.
+Recall that every white bigon face in the polyhedral decomposition has
+a disk in $E_l$ parallel to it, as well as a disk in $E_s$ parallel to
+it. Thus every prism cut off by $E_l \cup E_c$ is isotopic (through
+white bigon faces) to a prism cut off by $E_l \cup (E_c \cup E_s)$. By
+Lemma \ref{lemma:lower-combined}, the number of these prisms in the
+lower polyhedra is equal to $\nsep$. By Lemma
+\ref{lemma:spanning-upper}\eqref{item:top-prism}, the number of these
+prisms in the upper polyhedron is $0$ or $1$, and is equal to
+$\chi_+(\GRA)$. Thus the proof will be complete once we show that
+every prism cut off by $E_l \cup E_c$ is isotopic into a single
+polyhedron.
+
+
+\begin{figure}
+\psfrag{W}{$W$}
+\psfrag{b}{$\bdy M_A$}
+\psfrag{e}{EPD}
+\includegraphics{figures/ideal-prism.eps}
+\caption{A prism $R$, whose lateral faces are EPDs in the spanning
+set.  The parabolic locus is in bold.  Any white face $W$ that
+intersects $R$ must respect the product structure of $R$, hence is a
+bigon face.}
+\label{fig:ideal-prism}
+\end{figure}
+
+Let $R$ be a prism over an $n$--gon, cut off by $E_l \cup
+E_c$. Suppose that there is a white face $W$ of the polyhedral
+decomposition that intersects $R$ (otherwise we are done).  By Lemma
+\ref{lemma:product-in-face}  (Product rectangle in white face), 
+each component of $R \cap W$ is a product
+rectangle $\alpha \times I$, whose top and bottom sides $\alpha \times
+\{0,1 \}$ are sub-arcs of edges of $W$. But by construction, each
+lateral face of $R$ is an EPD belonging to $E_l \cup E_c$, hence lies
+in a single polyhedron and is disjoint from $W$. Thus $\alpha \times
+\{0,1\}$ must be disjoint from the lateral EPDs, and must run from the
+parabolic locus to the parabolic locus.  In other words, $\alpha
+\times I$ fills up the entirety of the white face $W$, hence $W$ is a
+bigon.  See Figure \ref{fig:ideal-prism}.
+
+Recall that by Lemma \ref{lemma:lower-combined}, every simple disk in
+the lower polyhedra belongs to $E_l$. Thus $W$ is parallel to a disk
+of $E_l$, hence to a lateral face of the prism $R$. By isotoping $R$
+through this white face $W$, we move a lateral face of $R$ from a disk
+of $E_l$ to a parallel disk of $E_s$, while removing a component of
+intersection with the white faces. Continuing inductively in this
+fashion, we conclude that if $R$ was not already in a single
+polyhedron, it can be isotoped into the top polyhedron. Thus $R$ was
+already accounted for in the count of $\nsep + \chi_+(\GRA)$ prisms,
+and the proof is complete.
+\end{proof}
+
+We can now prove the main theorem.
+   
+\begin{theorem} \label{thm:guts-general}\index{guts!in terms of $\chi(\GRA)$}\index{$\GRA$, $\GRB$: reduced state graph!relation to guts}\index{$E_c$!role in computing guts}
+Let $D(K)$ be an $A$--adequate diagram, and let $S_A$ be the
+essential spanning surface determined by this diagram. Then
+$$\negeul( \guts(S^3 \cut S_A))= \negeul (\GRA) - || E_c||,$$
+where $\negeul(\cdot)$ is the negative Euler characteristic as in
+Definition \ref{def:neg-euler}, and where $|| E_c||$ is the smallest number of complex disks required to span the $I$--bundle of the upper polyhedron, as in Definition \ref{def:ec}.
+
+%	 $|| \cdot ||$ denotes cardinality, and
+%	$E_c$ is the set of complex disks in the upper polyhedron, as in Lemma
+%	\ref{lemma:spanning-upper} and Proposition \ref{prop:spanningset}.
+
+In particular, if every essential product disk in the upper polyhedron
+is simple or semi-simple, then
+  $$\negeul( \guts(S^3 \cut S_A))= \negeul(\GRA).$$
+\end{theorem}
+  
+  
+\begin{proof}
+% By Lemma \ref{lemma:primelinkadequate}, the diagram $D(K)$ must be prime. 
+Recall that the graph $\GA$ embeds as a spine for the surface
+$S_A$. Thus, by Alexander duality, $M_A = S^3 \cut S_A$ has Euler
+characteristic
+\begin{equation}\label{eq:alexander}
+\chi( M_A) \: = \:  \chi(S_A) \: = \: \chi(\GA).
+\end{equation}
+
+Recall that $M_A =
+\guts(M_A) \cup CS(M_A)$, where $CS(M_A)$ is the characteristic submanifold of $M_A$, and the intersection $\guts(M_A) \cap
+CS(M_A)$ consists of annuli. Thus their Euler characteristics sum to
+the Euler characteristic of $M_A$.  Furthermore, by Lemma
+\ref{lemma:Ibdl}, all the trivial components of the $I$--bundle are
+solid tori glued along annuli, which do not contribute to the Euler
+characteristic count. Therefore, if $B$ denotes the maximal
+$I$--bundle in the characteristic submanifold,
+\begin{equation}\label{eq:euler-submanifold}
+\chi(\GA) \: = \:  \chi(M_A) \: = \: \chi(\guts(M_A)) + \chi(B).
+\end{equation}  
+
+By Proposition \ref{prop:spanningset}, the maximal $I$--bundle $B$ is
+spanned by a collection $E_l \cup E_c$ of essential product
+disks. Notice that cutting $B$ along a disk increases its Euler
+characteristic by $1$. By Definition \ref{def:span}, we know that $B
+\cut (E_l \cup E_c)$ consists of solid tori (Euler characteristic $0$)
+and prisms (Euler characteristic $1$). Thus, by Proposition
+\ref{prop:spanningset},
+\begin{equation}\label{eq:euler-ibundle}
+\begin{array}{r c l c l}
+\chi(B)
+& = & - || E_l \cup E_c || &+& (\mbox{number of prisms}) \\
+& = & - (e_A - e'_A) - \nsep - || E_c || &+& (\nsep + \chi_+(\GRA)) \\
+& = & \chi(\GA) - \chi(\GRA) - || E_c || &+& \chi_+(\GRA) \\
+& =  &   \chi(\GA) + \negeul(\GRA) - || E_c ||. & & 
+\end{array}
+\end{equation}
+
+Since every component of $\guts(M_A)$ is bounded by a hyperbolic
+surface, we have $\negeul(\guts(M_A)) = - \chi(\guts(M_A))$. Thus
+plugging the conclusion of \eqref{eq:euler-ibundle} into
+equation \eqref{eq:euler-submanifold} gives
+$$\negeul(\guts(M_A)) \: = \: - \chi(\guts(M_A)) \: = \: \negeul(\GRA) - || E_c ||,$$
+which completes the proof.
+\end{proof}
+
+\begin{remark}\label{negative}
+The reliance on the notation $\negeul(\cdot)$ in Theorem
+\ref{thm:guts-general} is only necessary in the special case when
+$\GRA$ is a tree and $\guts(M_A)$ is empty. On the other hand, when
+$\guts(M_A) \neq \emptyset$, every component of it will have negative
+Euler characteristic. Thus, when $\guts(M_A) \neq \emptyset$, the
+conclusion of the theorem can be rephrased as
+       $$\chi( \guts(M_A))= \chi (\GRA) - || E_c|| < 0.$$
+\end{remark}
+ \smallskip
+ 
+\section{Modifications of the diagram}\label{sec:mod-diagram}
+
+In this section we use Theorem \ref{thm:guts-general} to study the
+effect on the guts of two well know link diagrammatic moves:
+adding/removing crossings to a twist region, and taking planar cables.
+Lemma \ref{lemma:remove-bigon} characterizes the effect on the guts of
+adding/removing crossings to a twist region.  Planar cables, which are
+of particular significance to us since they are used in the
+calculation of the colored Jones polynomials \cite{lickorish:book},
+are discussed in Corollary \ref{cor:cable}.
+
+\begin{define}\label{def:long-short}
+Let $R$ be a twist region of the diagram $D$, and suppose that $R$
+contains $c_R > 1$ crossings. Consider the all--$A$ and all--$B$
+resolutions of $R$.  One of the graphs associated to $D$, say $\GB$,
+will inherit $c_R -1$ vertices from the $c_R -1$ bigons contained in
+$R$. We say that this is the \emph{long resolution}\index{long resolution} of the twist 
+region $R$. The other graph, say $\GA$, contains $c_R$ parallel edges
+(only one of which survives in $\GRA$). This is the \emph{short
+  resolution} of $R$. \index{short resolution}\index{twist region!long and short resolutions} See Figure \ref{fig:twist-resolutions}.
+  
+We say that the twist region $R$ is an \emph{$A$--region}\index{$A$--region} if the
+all--$A$ resolution is the short resolution of $R$. In other words,
+$R$ is an $A$--region if it contributes exactly one edge to $\GRA$.
+\end{define}
+
+\begin{figure}[ht]
+\begin{center}
+\input{figures/contribution.pstex_t}
+\end{center}
+\caption{Resolutions of a twist region $R$.
+  \index{long resolution!example}\index{short resolution!example}
+  This twist region is an $A$--region\index{$A$--region!example},
+  because the all--$A$ resolution is short.}
+\label{fig:twist-resolutions}
+\end{figure}
+
+\begin{lemma}\label{lemma:remove-bigon}
+Let $D$ be an $A$--adequate link diagram, with spanning surface
+$S_A(D)$ and the associated prime polyhedral decomposition of $S^3
+\cut S_A(D)$. Let $\widehat{D}$ be the $A$--adequate diagram obtained
+by removing one crossing in an $A$--region of $D$. (Note that this
+operation very likely changes the link type.)
+
+Then the effect of removing one crossing from an $A$--region is as
+follows:
+\begin{enumerate}
+\item\label{item:GRA-isomorphic} The reduced graphs $\GRA(D)$ and
+  $\GRA(\widehat{D})$ are isomorphic.
+\item\label{item:EC-isomorphic} In the upper polyhedra of the
+  respective diagrams, the spanning sets $E_c(D)$ and
+  $E_c(\widehat{D})$ have the same cardinality.
+\item\label{item:guts-isomorphic} The complements of the spanning
+  surfaces $S_A(D)$ and $S_A(\widehat{D})$ have the same guts:
+$$\negeul \,  \guts(S^3 \cut S_A(D)) = \negeul \, \guts(S^3 \cut
+  S_A(\widehat{D})).$$
+\end{enumerate}
+\end{lemma}
+
+
+\begin{proof}
+Following Definition \ref{def:long-short}, let $R$ be a twist region
+of the diagram $D$ which has at least two crossings, and in which the
+all--$A$ resolution is short. Then, removing one crossing from twist
+region $R$ amounts to removing one segment from the graph
+$H_A(D)$. All the state circles are unaffected, and the other segments
+of $H_A$ are also unaffected. See Figure \ref{fig:remove-crossing}.
+
+Recall that the vertices of $\GA$ are the state circles of $H_A$, and
+the edges of $\GA$ are the segments of $H_A$. Thus the graphs $\GA(D)$
+and $\GA(\widehat{D})$ have exactly the same vertex set, with $\GA(D)$
+having one more edge in the short resolution of the twist region
+$R$. Because duplicate edges of $\GA$ are identified together in
+$\GRA$, the two reduced graphs $\GRA(D)$ and $\GRA(\widehat{D})$ are
+isomorphic, proving \eqref{item:GRA-isomorphic}.
+
+\smallskip
+
+
+\begin{figure}
+\includegraphics{figures/collapse-bigon.eps}
+\caption{The effect of removing a crossing from an $A$--region of $D$
+  on the graph $H_A$ and the polyhedral decomposition. In the upper
+  polyhedron, a bigon face $B$ between two shaded faces becomes
+  collapsed to a single ideal vertex. }
+\label{fig:remove-crossing}
+\end{figure}
+
+Now, consider the effect of removing a crossing from $R$ on the
+polyhedral decomposition. A bigon in the twist region $R$ corresponds
+to a white bigon face of the upper polyhedron in the polyhedral
+decomposition of $D$. Let $F$ and $G$ be the two shaded faces that are
+adjacent to this bigon $B$. As Figure \ref{fig:remove-crossing} shows,
+removing one crossing from $R$ amounts to collapsing the bigon face
+$B$ to a single ideal vertex.
+
+Next, consider the essential product disks through faces $F$ and $G$
+that form part of the spanning set $E_s(D) \cup E_c(D)$. By Lemma
+\ref{lemma:spanning-upper}\eqref{item:all-simple}, the simple disk
+parallel to bigon $B$ is part of the spanning set
+$E_s(D)$. Furthermore, by Lemma \ref{lemma:pitos}, all other
+\pitos\ disks through faces $F$ and $G$ remain \pitos\ if we collapse
+$B$ to a single ideal vertex.
+
+Recall that in the proof of Lemma \ref{lemma:spanning-upper}, we
+considered two cases. If $F$ and $G$ are the only shaded faces in the
+upper polyhedron, then $E_c = \emptyset$. This will remain true after
+we remove one bigon face. Alternately, if $F$ and $G$ are not the only
+shaded faces, then the contribution of these shaded faces to $E_s(D)
+\cup E_c(D)$ consists of all \pitos\ disks through $F$ and $G$. The
+property that a \pitos\ disk is complex will not change as we collapse
+the bigon $B$. Thus $|| E_c(D) || = ||E_c (\widehat{D}) ||$, proving
+\eqref{item:EC-isomorphic}.
+
+\smallskip
+
+Finally, \eqref{item:guts-isomorphic} follows immediately from
+\eqref{item:GRA-isomorphic}, \eqref{item:EC-isomorphic}, and Theorem
+\ref{thm:guts-general}.
+\end{proof}
+  
+\begin{remark}
+For alternating diagrams, Lackenby observed that there
+is actually a homeomorphism from $\guts(S^3 \cut S_A(D))$ to
+$\guts(S^3 \cut S_A(\widehat{D}))$, which carries parabolic locus to
+parabolic locus. See \cite[Page 215]{lackenby:volume-alt}. This
+statement holds in complete generality, including in our
+setting. However, we will only need the equality of Euler
+characteristics in Lemma
+\ref{lemma:remove-bigon}\eqref{item:guts-isomorphic}.
+\end{remark}
+  
+  
+By combining Theorem \ref{thm:guts-general} and Lemma
+\ref{lemma:remove-bigon} with Theorem \ref{thm:2edgeloop} on page
+\pageref{thm:2edgeloop} (which will be proved in the next chapter), we
+obtain the following corollary.
+
+\begin{corollary}\label{cor:onlybigons}\index{guts!in terms of $\chi(\GRA)$}\index{$\GRA$, $\GRB$: reduced state graph!relation to guts}
+Suppose that $D(K)$ is a prime, $A$--adequate diagram, such that for
+each 2-edge loop in $\GA$ the edges belong to the same twist region of
+$D(K)$.  Then
+$$\negeul( \guts(M_A))=\negeul(\GRA).$$
+\end{corollary}
+
+\begin{proof}
+Let $D$ be as in the statement of the corollary, and let $\widehat{D}$
+be the diagram that results from removing \emph{all} bigons in the
+$A$--regions of the diagram $D$. Applying Lemma
+\ref{lemma:remove-bigon} inductively, we conclude that this removal of
+bigons does not affect either the reduced graph $\GRA$ or spanning set
+$E_c$. Also, since every 2-edge loop of $\GA(D)$ belongs to a single
+twist region, the removal of bigons also removes all 2-edge
+loops. Thus $\GRA(D) = \GRA(\widehat{D}) = \GA(\widehat{D})$.
+
+By Theorem \ref{thm:2edgeloop}, every essential product disk in the
+upper polyhedron of $\widehat{D}$ must run over tentacles adjacent to
+the segments of a 2-edge loop of $\GA(\widehat{D})$. But by
+construction, there are no 2-edge loops in $\GA(\widehat{D})$. Thus,
+by Lemma \ref{lemma:remove-bigon}, $E_c(D) = E_c(\widehat{D}) =
+\emptyset$.  Therefore, according to the formula of Theorem
+\ref{thm:guts-general}, $\negeul( \guts(M_A))=\negeul(\GRA).$
+\end{proof}
+
+Given a diagram $D=D(K)$ of a link $K$, and a number $n\in {\NN}$, let
+$D^n$\index{$D^n$, the $n$--cabling of a diagram} denote the the
+$n$--cabling\index{cabling} of $D$ using the
+blackboard framing.  If $D$ is $A$--adequate then $D^n$ is
+$A$--adequate for all $n\in {\NN}$.  Furthermore, the Euler
+characteristic of the reduced all--$A$ graph corresponding to $D^n$,
+is the same as that of the reduced all--$A$ graph corresponding to
+$D$. That is,
+$$\chi(\GRA (D^n)) =\chi(\GRA(D)),$$
+for all $n\geq 1$ \cite[Chapter 5]{lickorish:book}.
+We have  the following:
+
+
+\begin{corollary} \label{cor:cable}
+Let $D:=D(K)$ be an $A$--adequate diagram, of a link $K$. Let
+$D^n$ denote the $n$--cabling of $D$ using the blackboard framing, and
+let $S^n_A$ be the all--$A$ state surface determined by $D^n$. Then
+$$\negeul (\guts(S^3 \cut S^n_A))+ || E_c(D^n)||= \negeul (\GRA(D)),$$
+for every $n\geq 1$.  Here $\negeul(\cdot)$, $|| \cdot ||$ and
+$E_c(D^n)$ are the quantities of the statement of Theorem
+\ref{thm:guts-general} corresponding to $D^{n}$.
+\end{corollary}
+
+\begin{proof}
+% Since $D$ is prime, $D^n$ is prime. 
+By Theorem \ref{thm:guts-general}, 
+we have
+$$\negeul(\guts(S^3 \cut S^n_A))+ || E_c(D^n)||= \negeul
+(\GRA(D^n)).$$ Since $\chi(\GRA (D^n)) = \chi(\GRA(D))$, for all
+$n\geq 1$, the result follows.
+\end{proof}
+ 
+
+It is worth observing that by Corollary \ref{cor:cable} and Theorem \ref{thm:guts-general},
+\begin{eqnarray*}
+\negeul (\guts(S^3 \cut S^n_A))+ || E_c(D^n)|| & = &
+\negeul( \guts(S^3 \cut S_A))+ || E_c(D)|| \\
+& = & \negeul (\GRA(D)),
+\end{eqnarray*}
+for every $n\geq 1$. Thus the left-hand side is independent of $n$. It is worth asking whether the summands $\negeul (\guts(S^3 \cut S^n_A))$ and $|| E_c(D^n)||$ are also independent of $n$; see Question \ref{quest:cableques} in Chapter \ref{sec:questions}.\index{guts!stability under cabling}\index{cabling!effect on guts}
+
+In fact, by Lemma \ref{lemma:stabilized} on page \pageref{lemma:stabilized}, the quantity $\negeul (\GRA(D))$ is
+actually an invariant of the link $K$; it is independent of the
+$A$--adequate diagram.  However, Example
+\ref{example:bad} on page \pageref{example:bad} demonstrates that
+$||E_c(D)||$ (and thus $\negeul (\guts(S^3 \cut S_A))$) does, in
+general, depend on the diagram used: Figure \ref{fig:bad} shows a diagram $D$ with $|| E_c(D)||\neq 0$, while
+Figure \ref{fig:bad-fix} shows a
+different diagram $D'$ of the same link with $|| E_c(D')||= 0$.  We
+will revisit this discussion in Chapter \ref{sec:questions}.\index{$E_c$!dependence on diagram}
+  
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The $\sigma$--adequate, $\sigma$--homogeneous setting}\label{subsec:spanningsigma}
+
+The results of this chapter extend immediately to $\sigma$--adequate,
+$\sigma$--homo\-geneous states, using only the fact that the polyhedral
+decomposition in this case cuts $M_\sigma$ into checkerboard polyhedra 
+(Theorem
+\ref{thm:sigma-homo-poly}).  This is because the proofs in this
+section use only normal surface theory specific to checkerboard
+polyhedra, and nothing dependent on tentacles or choice of
+resolution.  
+
+In particular, Lemma \ref{lemma:EPDlower} holds, and its proof needs
+no change, using the fact that lower polyhedra still correspond to
+checkerboard polyhedra of alternating links.  Definitions
+\ref{def:simple} and \ref{def:pitos}, as well as Lemma
+\ref{lemma:pitos}, are all stated (and proved) for any checkerboard
+colored ideal polyhedron.  Lemmas \ref{lemma:spanning-lower} and
+\ref{lemma:lower-combined} concern only lower polyhedra, which we know
+correspond to ideal polyhedra of alternating links in the
+$\sigma$--homogeneous case.  Hence their proofs will hold in this 
+general setting.  Lemmas \ref{lemma:spanning-upper} and
+\ref{lemma:ec-tentacle}, concerning upper polyhedra, use only
+properties of checkerboard ideal polyhedra, hence these lemmas still hold if we replace $\GRA$
+with $G_\sigma'$.  Similarly, Theorem
+\ref{thm:fiber-tree} will immediately generalize to the
+$\sigma$--adequate, $\sigma$--homogeneous setting. The proof uses Lemma \ref{lemma:spanning-upper} and Proposition \ref{lemma:product-in-face} (Product rectangle in white face), and we have seen that these results hold in the $\sigma$--adequate, $\sigma$--homogeneous case. Thus the proof of Theorem \ref{thm:fiber-tree} applies verbatim to give the following general result.
+
+\begin{theorem}\label{thm:fibers-homo}
+Let $D(K)$ be a link diagram, and let $S_\sigma$ be the state surface
+of a homogeneous state $\sigma$.  Then the following are equivalent.
+\begin{enumerate}
+\item\label{item:tree-homo} The reduced graph $G_\sigma'$ is a tree.
+\item\label{item:fiber-homo} $S^3 \setminus K$ fibers over $S^1$ with fiber
+$S_\sigma$. 
+\item\label{item:Ibdl-homo} $M_\sigma = S^3 \cut S_\sigma$ is an $I$--bundle over
+$S_\sigma$. \qed
+\end{enumerate}
+\end{theorem}
+
+In particular, Theorem \ref{thm:fibers-homo} implies the classical result, due to Stallings \cite{stallings:fibered}, that homogeneous closed braids are fibered, with fiber the Seifert surface $S_\sigma$ associated to the Seifert state $\sigma$.
+
+The results of Section \ref{sec:compute-guts} will also extend
+immediately to the
+$\sigma$--adequate, $\sigma$--homogeneous setting.  In particular, every non-trivial
+component of the characteristic submanifold of $M_\sigma$ is spanned
+by a collection $E_l \cup E_c$ of EPDs, with the properties of
+Proposition \ref{prop:spanningset}, with $\sigma$ replacing $A$ in the
+appropriate places.  In the proof of Proposition \ref{prop:spanningset}, one would need to use
+Theorem \ref{thm:sigma-epd-span} in place of Theorem \ref{thm:epd-span}.
+Theorem \ref{thm:guts-general} also generalizes to this setting, and
+we obtain
+$$\chi_{-}(\guts(S^3 \cut S_\sigma)) = \chi_{-}(\G'_\sigma)-||E_c||.$$
+
+As for Section \ref{sec:mod-diagram}, in the case of a
+$\sigma$--adequate, $\sigma$--homogeneous diagram, analogous to an
+$A$--region, we define a twist region $R$ to be a $\sigma$--region if
+its $\sigma$--resolution gives the short resolution of $R$.  In other
+words, $R$ contributes exactly one edge to $\G'_\sigma$.  With this
+modification, Lemma \ref{lemma:remove-bigon} will hold, with the same
+proof, replacing $A$--adequate with $\sigma$--adequate,
+$\sigma$--homogeneous in the statement, as well as $S_A$ with
+$S_\sigma$, $A$--region with $\sigma$--region, and $\GRA$ with
+$\G'_\sigma$.
+
+However, this is where we stop.  Corollary \ref{cor:onlybigons}
+requires results from Chapter \ref{sec:epds}, which we have not analyzed
+in the $\sigma$--adequate, $\sigma$--homogeneous case.  
+It is entirely possible that the results of Chapter \ref{sec:epds} will generalize, 
+but we leave this analysis for a future time.
+
+%	Corollary
+%	\ref{cor:cable} uses the fact that the Euler characteristic of the
+%	reduced all--$A$ graph corresponding to a cable is the same as that of
+%	the reduced all--$A$ graph corresponding to the original diagram.
+%	This fact is not necessarily true for a general state
+%	$\sigma$.  
+% 
+%	JSP: Is this true? I made it up.
+%	DF: I think the cabling will work, but it's fine to stop here.

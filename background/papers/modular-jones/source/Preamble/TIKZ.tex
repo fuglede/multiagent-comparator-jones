@@ -1,0 +1,20 @@
+\usepackage{tikz}
+\usetikzlibrary{arrows, decorations}
+
+% Styles
+\tikzstyle{mini diagram line} = [line width=0.75]
+\tikzstyle{diagram line} = [line width=2]
+\tikzstyle{diagram arrow} = [diagram line,->,>=stealth]
+
+% Decoration
+\tikzset{
+    undercrossing/.style args={at #1}{
+        decorate,
+        decoration={
+            moveto,
+            pre=curveto, pre length=(#1*\pgfmetadecoratedpathlength-2.5*\pgflinewidth),
+            post=curveto, post length=((1-#1)*\pgfmetadecoratedpathlength-2.5*\pgflinewidth)
+        }
+    },
+    undercrossing/.default={at 0.5}
+}

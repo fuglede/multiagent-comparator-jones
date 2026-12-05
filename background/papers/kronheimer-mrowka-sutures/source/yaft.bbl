@@ -1,0 +1,237 @@
+\begin{thebibliography}{10}
+
+\bibitem{Akbulut-McCarthy}
+S.~Akbulut and J.~D. McCarthy.
+\newblock {\em Casson's invariant for oriented homology {$3$}-spheres},
+  volume~36 of {\em Mathematical Notes}.
+\newblock Princeton University Press, Princeton, NJ, 1990.
+
+\bibitem{AHS}
+M.~F. Atiyah, N.~J. Hitchin, and I.~M. Singer.
+\newblock Self-duality in four-dimensional {R}iemannian geometry.
+\newblock {\em Proc. Roy. Soc. London Ser. A}, 362(1711):425--461, 1978.
+
+\bibitem{Besse}
+A.~L. Besse.
+\newblock {\em Einstein manifolds}, volume~10 of {\em Ergebnisse der Mathematik
+  und ihrer Grenzgebiete (3) [Results in Mathematics and Related Areas (3)]}.
+\newblock Springer-Verlag, Berlin, 1987.
+
+\bibitem{Biquard}
+O.~Biquard.
+\newblock Sur les fibr\'es paraboliques sur une surface complexe.
+\newblock {\em J. London Math. Soc. (2)}, 53(2):302--316, 1996.
+
+\bibitem{Collin-Steer}
+O.~Collin and B.~Steer.
+\newblock Instanton {F}loer homology for knots via {$3$}-orbifolds.
+\newblock {\em J. Differential Geom.}, 51(1):149--202, 1999.
+
+\bibitem{Donaldson-omega-argument}
+S.~K. Donaldson.
+\newblock Connections, cohomology and the intersection forms of
+  {$4$}-manifolds.
+\newblock {\em J. Differential Geom.}, 24(3):275--341, 1986.
+
+\bibitem{Donaldson-orientations}
+S.~K. Donaldson.
+\newblock The orientation of {Y}ang-{M}ills moduli spaces and {$4$}-manifold
+  topology.
+\newblock {\em J. Differential Geom.}, 26(3):397--428, 1987.
+
+\bibitem{Donaldson-book}
+S.~K. Donaldson.
+\newblock {\em Floer homology groups in {Y}ang-{M}ills theory}, volume 147 of
+  {\em Cambridge Tracts in Mathematics}.
+\newblock Cambridge University Press, Cambridge, 2002.
+\newblock With the assistance of M. Furuta and D. Kotschick.
+
+\bibitem{Donaldson-Kronheimer}
+S.~K. Donaldson and P.~B. Kronheimer.
+\newblock {\em The geometry of four-manifolds}.
+\newblock Oxford Mathematical Monographs. The Clarendon Press Oxford University
+  Press, New York, 1990.
+\newblock Oxford Science Publications.
+
+\bibitem{Dunfield-Gukov-Rasmussen}
+N.~M. Dunfield, S.~Gukov, and J.~Rasmussen.
+\newblock The superpolynomial for knot homologies.
+\newblock {\em Experiment. Math.}, 15(2):129--159, 2006.
+
+\bibitem{Dynkin}
+E.~B. Dynkin.
+\newblock Semisimple subalgebras of semisimple {L}ie algebras.
+\newblock {\em Mat. Sbornik N.S.}, 30(72):349--462, 1952.
+
+\bibitem{Eftekhary}
+E.~Eftekhary.
+\newblock Longitude {F}loer homology and the {W}hitehead double.
+\newblock {\em Algebr. Geom. Topol.}, 5:1389--1418 (electronic), 2005.
+
+\bibitem{Floer-original}
+A.~Floer.
+\newblock An instanton-invariant for {$3$}-manifolds.
+\newblock {\em Comm. Math. Phys.}, 118(2):215--240, 1988.
+
+\bibitem{Freedman-Quinn}
+M.~H. Freedman and F.~Quinn.
+\newblock {\em Topology of 4-manifolds}, volume~39 of {\em Princeton
+  Mathematical Series}.
+\newblock Princeton University Press, Princeton, NJ, 1990.
+
+\bibitem{Khovanov-1}
+M.~Khovanov.
+\newblock A categorification of the {J}ones polynomial.
+\newblock {\em Duke Math. J.}, 101(3):359--426, 2000.
+
+\bibitem{Khovanov-Rozansky}
+M.~Khovanov and L.~Rozansky.
+\newblock Matrix factorizations and link homology.
+\newblock (Preprint, 2004).
+
+\bibitem{KMOS}
+P.~Kronheimer, T.~Mrowka, P.~Ozsv{\'a}th, and Z.~Szab{\'o}.
+\newblock Monopoles and lens space surgeries.
+\newblock {\em Ann. of Math. (2)}, 165(2):457--546, 2007.
+
+\bibitem{K-obstruction}
+P.~B. Kronheimer.
+\newblock An obstruction to removing intersection points in immersed surfaces.
+\newblock {\em Topology}, 36(4):931--962, 1997.
+
+\bibitem{K-higherrank}
+P.~B. Kronheimer.
+\newblock Four-manifold invariants from higher-rank bundles.
+\newblock {\em J. Differential Geom.}, 70(1):59--112, 2005.
+
+\bibitem{KM-gtes-I}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Gauge theory for embedded surfaces. {I}.
+\newblock {\em Topology}, 32(4):773--826, 1993.
+
+\bibitem{KM-gtes-II}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Gauge theory for embedded surfaces. {II}.
+\newblock {\em Topology}, 34(1):37--97, 1995.
+
+\bibitem{KM-dehn}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Dehn surgery, the fundamental group and {SU{$(2)$}}.
+\newblock {\em Math. Res. Lett.}, 11(5-6):741--754, 2004.
+
+\bibitem{KM-wittenp}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Witten's conjecture and property {P}.
+\newblock {\em Geom. Topol.}, 8:295--310 (electronic), 2004.
+
+\bibitem{KM-book}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock {\em Monopoles and three-manifolds}.
+\newblock New Mathematical Monographs. Cambridge University Press, Cambridge,
+  2007.
+
+\bibitem{Lewallen}
+S.~Lewallen.
+\newblock (Unpublished).
+
+\bibitem{Lobb}
+A.~Lobb.
+\newblock {A slice genus lower bound from $sl(n)$ Khovanov-Rozansky homology}.
+\newblock Preprint, 2007.
+
+\bibitem{Munari}
+A.~Munari.
+\newblock {\em Singular instantons and parabolic bundles over complex
+  surfaces}.
+\newblock PhD thesis, Oxford University, 1993.
+
+\bibitem{Murray-1}
+M.~K. Murray.
+\newblock Monopoles and spectral curves for arbitrary {L}ie groups.
+\newblock {\em Comm. Math. Phys.}, 90(2):263--271, 1983.
+
+\bibitem{Murray-Singer}
+M.~K. Murray and M.~A. Singer.
+\newblock A note on monopole moduli spaces.
+\newblock {\em J. Math. Phys.}, 44(8):3517--3531, 2003.
+\newblock Integrability, topological solitons and beyond.
+
+\bibitem{Novikov}
+S.~P. Novikov.
+\newblock Multivalued functions and functionals. {A}n analogue of the {M}orse
+  theory.
+\newblock {\em Dokl. Akad. Nauk SSSR}, 260(1):31--35, 1981.
+
+\bibitem{OS-tau}
+P.~Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock Knot {F}loer homology and the four-ball genus.
+\newblock {\em Geom. Topol.}, 7:615--639 (electronic), 2003.
+
+\bibitem{OS-knot-hf}
+P.~Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock Holomorphic disks and knot invariants.
+\newblock {\em Adv. Math.}, 186(1):58--116, 2004.
+
+\bibitem{OS-spectral}
+P.~Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock On the {H}eegaard {F}loer homology of branched double-covers.
+\newblock {\em Adv. Math.}, 194(1):1--33, 2005.
+
+\bibitem{Ramanathan-1975}
+A.~Ramanathan.
+\newblock Stable principal bundles on a compact {R}iemann surface.
+\newblock {\em Math. Ann.}, 213:129--152, 1975.
+
+\bibitem{Rasmussen-slice}
+J.~Rasmussen.
+\newblock Khovanov homology and the slice genus.
+\newblock {To appear in \emph{Inventiones Math.}}
+
+\bibitem{Rasmussen-differentials}
+J.~Rasmussen.
+\newblock Some differentials on {K}hovanov-{R}ozansky homology.
+\newblock {Preprint, 2006}.
+
+\bibitem{Rasmussen-knot-hf}
+J.~Rasmussen.
+\newblock {\em Floer homology and knot complements}.
+\newblock PhD thesis, Harvard University, 2003.
+
+\bibitem{Rasmussen-observations}
+J.~Rasmussen.
+\newblock Knot polynomials and knot homologies.
+\newblock In {\em Geometry and topology of manifolds}, volume~47 of {\em Fields
+  Inst. Commun.}, pages 261--280. Amer. Math. Soc., Providence, RI, 2005.
+
+\bibitem{Seidel-Smith}
+P.~Seidel and I.~Smith.
+\newblock A link invariant from the symplectic geometry of nilpotent slices.
+\newblock {\em Duke Math. J.}, 134(3):453--514, 2006.
+
+\bibitem{Taubes-casson}
+C.~H. Taubes.
+\newblock Casson's invariant and gauge theory.
+\newblock {\em J. Differential Geom.}, 31(2):547--599, 1990.
+
+\bibitem{Wasserman}
+A.~Wasserman.
+\newblock Morse theory for {$G$}-manifolds.
+\newblock {\em Bull. Amer. Math. Soc.}, 71:384--388, 1965.
+
+\bibitem{Wehrheim-Woodward}
+K.~Wehrheim and C.~T. Woodward.
+\newblock Functoriality for lagrangian correspondences in floer theory.
+\newblock {Preprint, 2007}.
+
+\bibitem{Weinberg}
+E.~Weinberg.
+\newblock Fundamental monopoles and multimonopole solutions for arbitrary
+  simple groups.
+\newblock {\em Nucl. Phys. B}, 167:500, 1980.
+
+\bibitem{Witten-jones-tqft}
+E.~Witten.
+\newblock Quantum field theory and the {J}ones polynomial.
+\newblock {\em Comm. Math. Phys.}, 121(3):351--399, 1989.
+
+\end{thebibliography}

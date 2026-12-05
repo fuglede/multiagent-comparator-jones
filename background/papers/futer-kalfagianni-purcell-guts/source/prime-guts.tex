@@ -1,0 +1,692 @@
+In this chapter, which is independent from the remaining chapters, we
+will restrict ourselves to $A$--adequate diagrams $D(K)$ for which the
+polyhedral decomposition includes no non-prime arcs or switches.  In
+this case, one can simplify the statement of Theorem
+\ref{thm:guts-general} and give an easier combinatorial estimate for
+the guts of $M_A$.  This is done in Theorem \ref{thm:guts-nononprime},
+whose proof takes up the bulk of the chapter.  
+
+\begin{define}\label{def:ma}
+In the $A$--adequate diagram $D(K)$, let $b_A$\index{$b_A$: number of bigons in $A$--regions} denote the
+number of bigons in the $A$--regions of the diagram. (Recall Definition \ref{def:long-short} on page \pageref{def:long-short} for the notion of an $A$--region.) In other words,
+in Figure \ref{fig:twist-resolutions}, $b_A$ is the number of bigons
+in twist regions where the $A$--resolution is short.
+Define \index{$m_A$}\index{$A$--region}\index{short resolution}
+$$m_A = e_A - (e'_A + b_A).$$
+
+Since each bigon of $b_A$ corresponds to a redundant edge of the graph
+$G_A$, the quantity $m_A$ is always non-negative.
+\end{define}
+
+
+Note that the quantity $m_A$ counts the number of distinct segments of
+$H_A$ that connect the same state circles, excepting those segments
+that come from twist regions and bound simple rectangles in $H_A$. In other words, $m_A = 0$ precisely when every $2$--edge loop in $\GA$ has edges belonging to the same twist region, as in Corollary \ref{cor:onlybigons} on page \pageref{cor:onlybigons}.
+
+The main result of this chapter extends the simple diagrammatic statement of Corollary \ref{cor:onlybigons} to a context where the corollary does not directly apply.
+
+\begin{theorem} \label{thm:guts-nononprime}\index{guts!in terms of $\chi(\GRA)$}\index{$\GRA$, $\GRB$: reduced state graph!relation to guts}\index{$m_A$!role in estimating guts}
+Let $D(K)$ be a prime, $A$--adequate diagram, and let $S_A$ be the
+essential spanning surface determined by this diagram. Suppose
+that the polyhedral decomposition of $M_A = S^3\cut S_A$ includes no
+non-prime arcs; that is, no further cutting was required in
+Section \ref{subsec:primeness}.  Then
+$$ \negeul (\GRA) - 8 m_A \: \leq \: \negeul ( \guts(M_A)) \: \leq \: \negeul(\GRA),$$
+where the lower bound is an equality if and only if $m_A = 0$.
+\end{theorem}
+
+
+To derive Theorem \ref{thm:guts-nononprime} from Theorem
+\ref{thm:guts-general} on page \pageref{thm:guts-general}, it suffices
+to bound the number $|| E_c ||$ of complex disks required to span the 
+$I$--bundle of the upper polyhedron. (See Definition \ref{def:ec} on page \pageref{def:ec}.)
+%	
+%	, where $E_c$ is the set of
+%	complex EPDs in the upper polyhedron, chosen in Lemma
+%	\ref{lemma:spanning-upper} on page \pageref{lemma:spanning-upper}.
+%
+Note that by Theorem \ref{thm:2edgeloop} on page
+\pageref{thm:2edgeloop}, each disk $D \in E_c$ must run along a
+$2$--edge loop of $\GA$. If this loop corresponds to a single twist
+region, as in Corollary \ref{cor:onlybigons} on page
+\pageref{cor:onlybigons}, then a disk corresponding to this loop
+cannot be complex. In the following argument, we will bound $|| E_c
+||$ in terms of $m_A$, where $m_A$ accounts for the loops that
+\emph{do not} correspond to twist regions.
+
+Before diving into the proof of Theorem \ref{thm:guts-nononprime}, we give a sample application. 
+
+\begin{example}
+Lickorish and Thistlethwaite introduced the notion of a \emph{strongly alternating tangle} \index{strongly alternating tangle} \cite{lick-thistle}. This is an alternating tangle $T$, such
+that both its numerator and denominator closures are alternating,
+prime, reduced diagrams. 
+(See  Definition
+\ref{def:num-denom} on page \pageref{def:num-denom} for the notions of numerator, denominator, and tangle sum.)\index{numerator closure}\index{denominator closure}
+ A \emph{semi-alternating diagram}\index{semi-alternating diagram} $D$ is the numerator closure of the tangle sum $T_1 + T_2$, where each $T_i$ is strongly alternating but their sum $T_1 + T_2$ is non-alternating.
+Lickorish and Thistlethwaite observed that these diagrams are both $A$-- and $B$--adequate.
+
+
+If $D$ is a twist-reduced, strongly alternating diagram, there is exactly one state circle $C$ of $s_A(D)$ that runs through both tangles $T_1$ and $T_2$. In the all--$A$ resolution of $T_1$ (resp. $T_2$), this state circle appears as a pair of arcs along the north and south (resp. east and west) of the tangle. Then,
+a $2$--edge loop in $\GA(D)$ can take one of two forms. The two edges of this loop either belong to a single twist region (in which case they do not contribute to $m_A$), or else they form a \emph{bridge}\index{bridge} of two edges that spans the tangle north to south, or east to west. (See Figure \ref{fig:neg-tangle} on page
+\pageref{fig:neg-tangle} for an example.) The quantity $m_A$ is then exactly equal to the number of bridges in the tangles. Thus, applied to a semi-alternating diagram, Theorem \ref{thm:guts-nononprime} has the simpler formulation
+$$\negeul (\GRA) - 8 \, (\mbox{number of bridges in $\GA$}) \: \leq \: \negeul ( \guts(M_A)) \: \leq \: \negeul(\GRA).$$
+%	
+%	Recall that a \emph{strongly alternating tangle} \index{strongly alternating tangle} is an alternating tangle $T$ such
+%	that both its numerator and denominator closures (Definition
+%	\ref{def:num-denom}, page \pageref{def:num-denom}) are alternating,
+%	prime, reduced diagrams.  In the terminology of \cite{fkp:conway}, a
+%	\emph{bridge} in the all $A$--resolution of $T$ is a state circle
+%	together with two edges running West--East or North--South.  The
+%	situation is illustrated in Figure \ref{fig:tangle-resolutions} on
+%	page \pageref{fig:tangle-resolutions}: in the left panel we have two
+%	West--East bridges while in the right panel we have one North--South
+%	bridge.
+%	
+%	Let $T_1$ be a strongly alternating tangle whose $A$--resolution has
+%	$b_1$ North--South bridges and let $T_2$ be a strongly alternating
+%	tangle whose $A$--resolution has no West--East bridges. Consider the
+%	$A$--adequate diagram $D$ obtained as the numerator closure of the sum
+%	$T_1+T_2$.  For ease of exposition suppose that $D$ represents a
+%	knot. Then the 2--edge loops of $\GA$ with edges not belonging to the
+%	same twist region of $D$ are in one--to--one correspondence with the
+%	bridges of $T_1$.  Compare Figure \ref{fig:neg-tangle} on page
+%	\pageref{fig:neg-tangle}.  In this case we have
+%	$m_A=e_A- e_A - (e'_A + b_A)=(2b_1+b_A)-(b_1+b_A)=b_1$,
+%	and Theorem \ref{thm:guts-nononprime} gives
+%	$$\negeul ( \guts(M_A)) \geq \negeul (\GRA) - 8 b_1.$$
+\end{example}
+
+
+
+\section{Mapping EPDs to $2$--edge loops}
+
+Recall that Theorem \ref{thm:2edgeloop} shows that every EPD in the
+upper polyhedron determines a normal square of one of seven types
+($\mathcal{A}$ through $\mathcal{G}$), as shown in Figure
+\ref{fig:casesABCDEFG}.  Under the hypothesis that the polyhedral
+decomposition includes no non-prime arcs or switches, we will simplify
+these seven cases to three (see Figure \ref{fig:nononprime-types}).
+
+
+\begin{define}
+A \emph{brick}\index{brick} is a pair of segments $s, s'$ of the graph
+$H_A$ that connect the same state circles $C_0$ and $C_1$.
+
+Note that a closed curve in the projection plane consisting of
+segments $s$ and $s'$, as well as parallel arcs of $C_0$ and $C_1$
+from $s$ to $s'$, is topologically a rectangle. This is the origin of
+the term \emph{brick}. We will always depict bricks with state circles
+horizontal and segments of $H_A$ vertical, as in Figure
+\ref{fig:nononprime-types}.
+
+Note as well that the segments $s$ and $s'$ split the annular region
+between $C_0$ and $C_1$ into two rectangular components. We will say
+that tentacles adjacent to $s$ and $s'$ are on the \emph{same
+  side}\index{same side (of a brick)} of
+the brick if these tentacles lie in the same rectangular component,
+and that these tentacles are on \emph{opposite sides}
+\index{opposite sides (of a brick)} of the brick if they belong to
+different components.
+\end{define}
+
+\begin{define}
+Any EPD meets exactly two distinct shaded faces.  We assign each
+shaded face a unique color.
+A \emph{color pair}\index{color pair (of an EPD)} of an EPD is a
+choice of two distinct shaded faces met by a single EPD.
+\end{define}
+
+By Lemma \ref{lemma:spanning-upper} on page
+\pageref{lemma:spanning-upper}, any tentacle caries at most two EPDs
+with the same color pair.
+
+\begin{prop}\label{prop:2edgeloop-nononprime}\index{EPD!determines two-edge loop}
+Let $D(K)$ be a prime, $A$--adequate diagram of a link in $S^3$ with
+prime polyhedral decomposition of $S^3\cut S_A$ such that the
+polyhedral decomposition contains no non-prime arcs.  Let $E$ be an
+EPD embedded in the upper polyhedron, with associated normal square of
+Lemma \ref{lemma:EPDtoSquare} (EPD to oriented square), and denote the
+color pair of $E$ by orange--green\footnote{Note: For grayscale
+  versions of this monograph, orange faces in the figures will appear
+  light gray, and green ones will appear darker gray.}, with the
+orientation convention of Lemma \ref{lemma:EPDtoSquare} (EPD to
+oriented square).  Then we may associate $E$ with a brick in $H_A$ of
+one of the following forms.
+\begin{enumerate}
+\item\label{type:nononprime-1} The normal square of $E$ runs through
+  distinctly colored tentacles adjacent to the segments of the brick
+  (hence one orange, one green tentacle), with these tentacles lying
+  on the same side of the brick.
+\item\label{type:nononprime-2} The normal square of $E$ runs through
+  two orange colored tentacles adjacent to the segments of the brick,
+  necessarily on opposite sides of the brick, and in addition, a green
+  tentacle is adjacent to one of the two segments.
+\item\label{type:nononprime-3} The normal square of $E$ runs through
+  two orange colored tentacles adjacent to the segments of the brick,
+  necessarily on opposite sides of the brick.  Moreover, the arcs of
+  $\bdy E$ in these orange tentacles run to the tail of the orange
+  tentacles on the state circle $C_0$ of the brick, there meet a
+  vertex, and then run into green tentacles and across the state
+  circle $C_0$.
+\end{enumerate}
+\end{prop}
+
+The three possibilities are illustrated in Figure
+\ref{fig:nononprime-types}.
+
+\begin{figure}
+  \begin{tabular}{ccc}
+  \includegraphics{figures/nononprime-type1.eps}
+  & \hspace{.2in} & \includegraphics{figures/nononprime-type2.eps} \\
+  Type \eqref{type:nononprime-1}, inside or outside & &
+  Type \eqref{type:nononprime-2}\\
+
+  \vspace{.1in} & & \\
+  
+  \input{figures/nononprime-type3.pstex_t} & & \\
+  Type \eqref{type:nononprime-3} & &
+  \end{tabular}
+  \caption{When there are no nonprime arcs, each EPD can be associated
+  with a 2--edge loop of
+  type \eqref{type:nononprime-1}, \eqref{type:nononprime-2},
+  or \eqref{type:nononprime-3}, illustrated.}
+\label{fig:nononprime-types}
+\end{figure}
+
+\begin{proof}
+This follows from an analysis of the normal squares of types
+$\mathcal{A}$ through $\mathcal{G}$ in the conclusion of Theorem
+\ref{thm:2edgeloop}.  Notice that the normal squares in types
+$\mathcal{E}$, $\mathcal{F}$, and $\mathcal{G}$ include non-prime arcs
+as essential portions of the diagram, so none of these can occur in
+the setting at hand.
+
+Consider first the normal squares of types $\mathcal{A}$ and
+$\mathcal{C}$, illustrated in Figure \ref{fig:casesABCDEFG} on page
+\pageref{fig:casesABCDEFG}.  Note that the boundary of the EPD in
+these cases runs in tentacles of distinct colors adjacent to the
+2--edge loop.  Moreover, note that when we close off the 2--edge loop
+to form a brick, these two distinguished tentacles are on the same
+side of the brick.  Hence we have type \eqref{type:nononprime-1} in
+these cases.
+
+\smallskip
+
+Next consider type $\mathcal{B}$.  The zig-zag at the top left of the
+figure showing type $\mathcal{B}$ in Figure \ref{fig:casesABCDEFG} is
+schematic, to represent the fact that there may be 0 or more segments
+in that zig-zag.  If there are 0 segments in the zig-zag, the arc of
+the EPD in the green face may run either upstream or downstream from
+the top left.  To prove this proposition, when we have a 2--edge loop
+of type $\mathcal{B}$, we need to condition on whether the arc of the
+EPD in the green, top left, runs upstream or downstream from this
+point.
+
+Suppose first that it runs downstream.  Then by Lemma
+\ref{lemma:downstream} (Downstream), it must run downstream until it
+terminates.  Notice that by our orientation convention (Lemma
+\ref{lemma:EPDtoSquare}, EPD to oriented square), the arc cannot
+terminate in the tail of a green tentacle.  Hence the arc $\sigma_1$
+in the green must cross the top state circle $C_0$ in the brick of the
+2--edge loop before it terminates.  However, notice $\sigma_1$ cannot
+cross $C_0$ to the left of the left--most segment of our 2--edge loop,
+else it would force the orange segment to terminate, cutting off the
+arc in the orange.  Thus the green terminates to the right of that
+left--most segment.  This means that the tentacle adjacent to the
+right of that left--most segment must be green, and our brick is of
+type \eqref{type:nononprime-2} in the statement of the proposition.
+
+Next suppose that we have a 2--edge loop of type $\mathcal{B}$, but
+our arc in the top left in the green runs upstream rather than down,
+adjacent to a segment $s_1$.  Then we have zero segments in the
+zig-zag vertex at the top left of type $\mathcal{B}$, and the state
+circle at the top of the brick, call it $C_0$, is connected by $s_1$
+to some other state circle $C'$.  Now, consider the arc $\sigma_2$ of
+the EPD in the orange tentacle on the right, oriented so that it is
+running downstream toward $C_0$.  Either $\sigma_2$ must run
+downstream across $C_0$, adjacent to a segment $s_2$ connecting $C_0$
+and $C'$, or the arc $\sigma_1$ in the green tentacle must eventually
+run downstream to meet $C_0$.  In the first case, we obtain a brick
+between $C_0$ and $C'$, with the EPD running over distinctly colored
+tentacles on the same side of the brick, and we have a brick of type
+\eqref{type:nononprime-1} in the statement of the proposition.  In the
+second case, the arc $\sigma_2$ terminates at a vertex on $C_0$, and
+we have a brick of type \eqref{type:nononprime-3}.  This finishes the
+proof in the case that our 2--edge loop coming from Theorem
+\ref{thm:2edgeloop} is of type $\mathcal{B}$.
+
+\smallskip
+
+It remains to show that the proposition holds when our 2--edge loop
+is of type $\mathcal{D}$, shown in Figure \ref{fig:casesABCDEFG} on
+page \pageref{fig:casesABCDEFG}.  The argument in this case requires
+three steps, illustrated in Figure \ref{fig:new-d}.
+
+\begin{figure}
+\input{figures/new-type-D.pstex_t}
+\caption{Tentacles of an EPD of type $\mathcal{D}$, in the absence of
+  non-prime arcs.}
+\label{fig:new-d}
+\end{figure}
+
+\smallskip
+
+\noindent \underline{Step 1:} Consider the arc $\sigma_2$ that lies in
+an orange tentacle at the bottom of Figure \ref{fig:new-d}. We claim
+that $\sigma_2$ runs upstream.  To prove this claim, we need to show
+that $\sigma_2$ cannot run downstream, or terminate.
+
+
+Suppose $\sigma_2$ runs downstream, across the state circle $C_0$ in
+the bottom of Figure \ref{fig:new-d}. Then, observe that the arc
+$\sigma_1$ in the green tentacle on the right of the figure is running
+downstream, on the opposite sides of $C_0$.  Since $\sigma_1$ can only
+continue downstream until it terminates (by Lemma
+\ref{lemma:downstream} (Downstream)), it must terminate immediately
+and connect to $\sigma_2$ at an ideal vertex.  But such a vertex would
+be oriented green--orange--white (counter--clockwise), contradicting
+the orientation convention of Lemma \ref{lemma:EPDtoSquare} (EPD to
+oriented square).
+
+Next, suppose that $\sigma_2$ terminates immediately, rather than
+running upstream.  In that case, the arc $\sigma_1$ must run
+downstream across $C_0$ and immediately connect to meet the tail of
+$\sigma_2$ at a vertex.  But this is impossible: the orange tentacle
+has only one tail, and this tail already forms a portion of the other
+vertex of the EPD, as illustrated in the figure.  This proves the
+claim: $\sigma_2$ must run upstream, adjacent to some segment $s_1$
+connecting $C_0$ to a state circle $C_1$.
+
+\smallskip
+
+\noindent \underline{Step 2:} Now, consider the arc $\sigma_1$ lying
+in the green tentacle on the right of Figure \ref{fig:new-d}.  This
+arc must run downstream across $C_0$ by orientation reasons, but it
+might either terminate immediately on the opposite side of $C_0$, or
+continue adjacent to a segment running to $C_1$.
+
+If $\sigma_1$ terminates, then it meets an orange arc just on the
+opposite side of $C_1$.  Lemma \ref{lemma:adjacent-loop} (Adjacent
+loop) implies that $\sigma_2$ runs adjacent to some segment $s_2$
+connecting $C_0$ to $C_1$, and $s_1$ and $s_2$ form a 2--edge loop of
+type \eqref{type:nononprime-3} of the proposition.
+
+Next, suppose that the arc $\sigma_1$ runs downstream.  Then Lemma
+\ref{lemma:utility} (Utility) implies that it runs adjacent to a
+segment $s_2$ connecting $C_0$ to $C_1$.  If $s_1$ and $s_2$ are
+distinct segments, then they form a 2--edge loop of type
+\eqref{type:nononprime-1} as in the statement of the proposition, with
+arcs of the normal square running on the same side of the brick, in
+tentacles of distinct color. This proves the proposition in the case
+where $s_1$ and $s_2$ are distinct segments.
+
+\smallskip
+
+\noindent \underline{Step 3:} Suppose that $s_1$ and $s_2$ are the
+same segment. Then we will repeat the argument as above and eventually
+end up with a brick of type \eqref{type:nononprime-1} or
+\eqref{type:nononprime-2}, using induction and finiteness of the graph
+$H_A$, as well as primeness.
+
+First, we claim the arc in the orange must again run upstream, for if
+it runs downstream we pick up a vertex of the wrong orientation, and
+if it terminates, then we get a contradiction to primeness: the arc in
+the orange connects across the bottom state circle to the arc in the
+green, and they form a loop meeting that state circle just once more,
+which gives a loop meeting the diagram twice with crossings on each
+side.  Hence the orange arc runs upstream, say adjacent to a segment
+$s$.
+
+The green arc either runs downstream, or terminates.  If it
+terminates, it meets the tail of another orange tentacle, and 
+Lemma \ref{lemma:adjacent-loop} (Adjacent loop) implies that the
+orange runs down this tentacle, adjacent to some other segment $s'$.
+The segments $s$ and $s'$ form a 2--edge loop.  Notice in this case
+that the green must terminate to the right of the segment $s$, else
+would cut off the orange tentacle.  Thus the segment $s$ must have a
+green tentacle adjacent to it on its right, and we have type
+\eqref{type:nononprime-2}.  
+
+Suppose the green arc runs downstream rather than terminating.  Then
+it does so by running adjacent to a segment $s'$.  Again $s$ and $s'$
+form the desired brick of the proposition, of type
+\eqref{type:nononprime-1} if they are distinct.  If not, repeat
+verbatim the argument above, starting from the beginning of Step 3.
+By induction, we eventually get the brick given by the proposition.
+\end{proof}
+
+\section{A four--to--one mapping}
+
+For each essential product disk $E$ in the upper polyhedron,
+Proposition \ref{prop:2edgeloop-nononprime} gives a mapping from $E$
+to some brick of $H_A$, with the $E$ running through tentacles as in
+type \eqref{type:nononprime-1}, \eqref{type:nononprime-2}, or
+\eqref{type:nononprime-3}.  Thus, when the EPDs are selected from the
+spanning set $E_c$ of Lemma \ref{lemma:spanning-upper} on page
+\pageref{lemma:spanning-upper}, Proposition
+\ref{prop:2edgeloop-nononprime} gives a function
+\begin{equation*}
+f: E_c \to \{ \mbox{bricks of type \eqref{type:nononprime-1},
+\eqref{type:nononprime-2}, or \eqref{type:nononprime-3}} \}.
+\end{equation*}
+The goal of this section is to show that the function $f$ is at most
+four--to--one.
+
+\begin{define}\label{def:brick-support}
+We say that a brick (a pair of segments between the same state circles
+of $H_A$) \emph{supports}\index{support (of brick)} an essential
+product disk $E \in E_c$ if the function $f$ above maps $E$ to the
+given brick.
+ \end{define}
+
+\begin{lemma}\label{lemma:nononprime-3not1}
+A single brick of $H_A$ cannot support both an EPD of type
+\eqref{type:nononprime-1} in one color pair and an EPD of type
+\eqref{type:nononprime-3} in a different color pair.
+\end{lemma}
+
+\begin{proof}
+Let $s$, $s'$ be the segments of the brick. Let $E_3$ be the EPD of
+type \eqref{type:nononprime-3}.  For ease of exposition, we will
+assume that the shaded faces of $E_3$ are colored green and orange,
+with the orientation given by Lemma \ref{lemma:EPDtoSquare} (EPD to
+oriented square). Hence, the tentacles of $E_3$ look identical to
+those in Figure \ref{fig:nononprime-types}, type \eqref{type:nononprime-3}.
+
+Let $E_1$ be the EPD of type \eqref{type:nononprime-1}, also supported
+by the brick of $s$ and $s'$. Note that since each of $s$ and $s'$ is
+adjacent to an orange tentacle, one of the shaded faces through which
+$E_1$ runs must be orange. Say that the color pair of $E_1$ is
+orange--blue, with the blue tentacle adjacent to segment $s'$.
+
+Now, the orange tentacles adjacent to $s, s'$ terminate with their
+tails on the heads of green tentacles on the state circle $C_0$.
+Since $E_1$ does not meet a green face, the arc $\sigma_1$ of $E_1$
+running through the orange tentacle adjacent to $s$ must run
+downstream across $C_0$ at a segment attached to $C_0$, to the right
+of the point where the orange tentacle terminates in a tail.  Since
+the EPD $E_3$ runs through the tail of this tentacle, the arc of $E_1$
+running through the same tentacle as the arc of $E_3$ must cross $C_0$
+to the right of the point where that arc of $E_3$ crosses it.
+
+On the other hand, the blue tentacle that $E_1$ runs through, adjacent
+to a segment $s'$, must be on the right of $s'$.  Hence the arc
+$\tau_1$ of $E_1$ running through the blue tentacle crosses $C_0$ to
+the right of the arc of $E_3$ running adjacent to that same segment
+$s'$. See Figure \ref{fig:3not1}.
+
+\begin{figure}
+\input{figures/interleaving.pstex_t}
+\caption{When a single brick supports both a disk $E_1$ of type
+  \eqref{type:nononprime-1} and a disk $E_3$ of type
+  \eqref{type:nononprime-3}, their intersections with a state circle
+  $C_0$ must interleave. This will imply that $E_1$ must cut across
+  the green (darker shaded) face containing $E_3$, which is a
+  contradiction.}
+\label{fig:3not1}
+\end{figure}
+
+We conclude that $E_1$ and $E_3$ intersect state circle $C_0$ at
+interleaving points. We will see that this interleaving implies that
+the orange--blue disk $E_1$ must intersect the green shaded face,
+which will give a contradiction.
+
+Let $\rho$ be the arc of $E_3$ in the green face. We know, from Figure
+\ref{fig:nononprime-types} \eqref{type:nononprime-3}, that $\rho$
+crosses $C_0$ at two places, adjacent to segments $s$ and $s'$. If we
+orient $\rho$ from $s$ to $s'$, then it crosses $C_0$ first going
+upstream, then going downstream. By the Utility Lemma
+\ref{lemma:utility}, these are the only intersections of $\rho$ with
+$C_0$. Thus the green face separates the two tentacles of $E_1$
+adjacent to segments $s$ and $s'$.
+ 
+Now, consider the intersections between state circle $C_0$ and arcs
+$\sigma_1, \tau_1$ of $E_1$.  As we have seen, the arc $\sigma_1$ of
+$E_1$ crosses $C_0$ running downstream.  By Lemma
+\ref{lemma:downstream} (Downstream), $\sigma_1$ keeps running
+downstream until it meets a white face $W$. Now, orient $\tau_1$
+toward face $W$, and consider the last time that it crosses $C_0$
+before reaching face $W$. By Lemma \ref{lemma:parallel-stairs} 
+(Parallel stairs), $\tau_1$ must cross $C_0$ running upstream.  But
+we already know a place where $\tau_1$ crosses $C_0$, namely in the
+tentacle to the right of segment $s'$. By the Utility Lemma
+\ref{lemma:utility}, $\tau_1$ cannot cross $C_0$ twice running
+upstream. Thus $\tau_1$ must cross $C_0$ to the right of $s'$ and
+continue to white face $W$. This is a contradiction, since $W$ lies on
+the other side of the green face from $s'$.
+\end{proof}
+
+
+\begin{lemma}\label{lemma:nononprime-3not2}
+Suppose that a brick formed by segments $s$ and $s'$ supports an EPD
+$E_2$ of type \eqref{type:nononprime-2}, as well as an EPD $E_3$ of
+type \eqref{type:nononprime-3} in a different color pair than that of
+$E_2$.  Then $E_2$ and $E_3$ must run through all four tentacles
+adjacent to the brick.  In particular, this will happen only if the
+two segments are adjacent to tentacles of the same two colors.
+\end{lemma}
+
+\begin{proof}
+As in the proof of Lemma \ref{lemma:nononprime-3not1}, we will assume
+that the color pair of $E_3$ is green--orange, and that the brick of
+$E_3$ is positioned exactly like the brick of Figure
+\ref{fig:nononprime-types} \eqref{type:nononprime-3}, with identical
+colors.
+
+Suppose for a contradiction that $E_2$ also runs through orange
+tentacles in that brick, but the color pair of $E_2$ is blue--orange.
+Consider the state circle $C_0$.  Each orange tentacle of the brick
+terminates with its tail at a green tentacle on $C_0$.  Because $E_2$
+does not meet the green face, each of the arcs of $\bdy E_2$ in the
+orange tentacles must run downstream across $C_0$, to the right of the
+point where the orange tentacle terminates.  Thus, as in the proof of
+Lemma \ref{lemma:nononprime-3not1}, we conclude that the intersection
+points of $\bdy E_2 \cap C_0$ must interleave with the points of of
+$\bdy E_3 \cap C_0$.
+
+Let $\sigma$ be the arc of $E_3$ in the orange face. The interleaving
+intersections with $C_0$ mean that two points of $E_1 \cap C_0$ lie on
+opposite sides of $\sigma$. Thus the arc of $E_1$ in the orange face
+must intersect $\sigma \subset E_3$. By Lemma \ref{lemma:marcs} on
+page \pageref{lemma:marcs}, it follows that (the normal square of)
+$E_1$ must also intersect (the normal square of) $E_3$ in another
+shaded face. This contradicts the hypothesis that $E_1$ is
+orange--blue while $E_3$ is orange--green.
+\end{proof}
+
+\begin{lemma}\label{lemma:atmost4}
+Let $D(K)$ be a prime, $A$--adequate diagram with polyhedral
+decomposition with no non-prime arcs.  Then any 2--edge loop in $H_A$
+supports at most four EPDs in the spanning set $E_c$, from at most two
+color pairs.
+\end{lemma}
+
+\begin{proof}
+Any EPD involves a color pair.  Recall that Lemma
+\ref{lemma:ec-tentacle} on page \pageref{lemma:ec-tentacle} implies
+that for a fixed color pair, at most two EPDs in $E_c$ between those
+colors run over a given segment.  We will show that any brick of $H_A$
+can support EPDs in at most two color pairs. Then, the result will
+follow from Lemma \ref{lemma:ec-tentacle}.
+
+Denote the segments of the 2--edge loop by $s_1, s_2$.  Note that if
+$s_1, s_2$ support EPDs of types \eqref{type:nononprime-1} or
+\eqref{type:nononprime-2}, then the color pairs of these EPDs are
+determined by the colors of the tentacles adjacent to $s_1$ and $s_2$.
+For type \eqref{type:nononprime-3}, the colors of adjacent tentacles
+determine one of the two colors in the pair, and the other is
+determined by the color of the tentacles meeting the tails of the
+tentacles of the first color.
+
+Consider the tentacles adjacent to $s_1, s_2$.  There are four such
+tentacles --- one on each side of each segment.  There may be two,
+three, or four distinct colors for these tentacles.
+
+Suppose first there are four distinct colors.  Then the 2--edge
+loop may only support EPDs of type \eqref{type:nononprime-1} (not
+\eqref{type:nononprime-2}, not \eqref{type:nononprime-3}).  Since a
+normal square of type \eqref{type:nononprime-1} lies on one side of a
+brick of $s_1$ and $s_2$, and since any such brick separates the
+tentacles into the same pairs inside/outside, there are at most two
+color pairs in this case.
+
+Now suppose there are three distinctly colored tentacles adjacent to
+$s_1$ and $s_2$.  We may have an EPD of type \eqref{type:nononprime-2}
+or \eqref{type:nononprime-3}, but not both in distinct color pairs, by
+Lemma \ref{lemma:nononprime-3not2}.  If there is an EPD of type
+\eqref{type:nononprime-3}, then Lemma \ref{lemma:nononprime-3not1}
+implies there are none of type \eqref{type:nononprime-1} of distinct
+color pairs, hence the only EPDs possible are of the same color pair
+of the EPD of type \eqref{type:nononprime-3}.
+
+If there are three distinctly colored tentacles adjacent to $s_1$ and
+$s_2$, and we have an EPD of type \eqref{type:nononprime-2}, then all
+color pairs must come from the colors adjacent to the two segments.
+Label these colors orange, green, and blue, with the colors of the
+pair of tentacles of the same color labeled orange.  Potentially, we
+might have three color pairs: green--orange, blue--orange, and
+green--blue.  However, note that green and blue tentacles must be on
+opposite sides of the brick of $s_1$ and $s_2$.  Since they are
+distinct colors, only and EPD of type \eqref{type:nononprime-1} could
+run through them, but since they are not on the same side of the
+brick, that is impossible.  Thus there are only two color pairs in
+this case.
+
+Finally, suppose there are only two distinct colors of tentacles
+adjacent to $s_1$ and $s_2$, say green and orange.
+
+If there is an EPD of type \eqref{type:nononprime-3}, then it
+determines a color pair and there can be no EPD of type
+\eqref{type:nononprime-1} with a distinct color pair by Lemma
+\ref{lemma:nononprime-3not1}, nor of type \eqref{type:nononprime-2}
+through the same tentacles adjacent to $s_1$ and $s_2$ but with a
+distinct color pair, by Lemma \ref{lemma:nononprime-3not2}.  There
+might be an EPD of type \eqref{type:nononprime-2} and a distinct color
+pair which uses the other tentacles, but in that case, Lemma
+\ref{lemma:nononprime-3not2} implies there cannot be another of type
+\eqref{type:nononprime-3}, hence there are only two possible color
+pairs.
+
+Similarly, if we have two EPDs of type \eqref{type:nononprime-3} and
+distinct color pairs, then they must use distinct tentacles of the
+brick, and there can be no other types of EPDs with distinct color
+pairs.
+
+If there is no EPD of type \eqref{type:nononprime-3}, then all EPDs
+must be of types \eqref{type:nononprime-1} and
+\eqref{type:nononprime-2}, for which the colors in the color pair are
+the colors adjacent to the segments $s_1$ and $s_2$.  Hence in this
+case, there is just one color pair. 
+\end{proof}
+
+\section{Estimating the size of $E_c$}
+
+Now we complete the proof of Theorem \ref{thm:guts-nononprime}.
+Lemma \ref{lemma:atmost4} has the following immediate consequence.
+
+\begin{lemma}\label{lemma:atmost4-twist}
+Let $e_1, \ldots, e_n$ and $f_1, \ldots f_m$ be edges of $\GA$
+(equivalently, segments of the graph $H_A$), all of which connect the
+same pair of state circles $C$ and $C'$. Suppose that the $e_i$ belong
+to the same twist region, and that the $f_j$ belong to the same twist
+region.  Then the collection of \emph{all} $2$--edge loops of the form
+$\{ e_i, f_j \}$ supports a total of at most four EPDs in the spanning
+set $E_c$.
+\end{lemma}
+
+
+\begin{proof}
+Let $\widehat{D}$ be the diagram obtained from $D$ by removing all but
+one crossing from every $A$--region of $D$. Under this operation,
+$e_1, \ldots, e_n$ become the same edge $e$ of $\GA(\widehat{D})$, and
+$f_1, \ldots f_m$ become the same edge $f$ of
+$\GA(\widehat{D})$. Furthermore, by Lemma \ref{lemma:remove-bigon} on
+page \pageref{lemma:remove-bigon}, there is a one--to--one
+correspondence between complex disks of $E_c(D)$ and the complex disks
+of $E_c(\widehat{D})$. In particular, a complex EPD in
+$E_c(\widehat{D})$ that runs through a tentacle adjacent to the single
+edge $e$ corresponds to a complex EPD in $E_c(\widehat{D})$ that runs
+through a tentacle adjacent to one of the $e_i$, and similarly for the
+$f_j$.
+
+Thus, applying Lemma \ref{lemma:atmost4} to the diagram $\widehat{D}$
+gives the desired result for $E_c(D)$.
+\end{proof}
+
+
+Now Theorem \ref{thm:guts-nononprime} will follow immediately from
+Theorem \ref{thm:guts-general} on page \pageref{thm:guts-general} and
+the following lemma.
+
+\begin{lemma}\index{$m_A$!role in estimating guts}
+Let $E_c$ be the spanning set of Lemma \ref{lemma:spanning-upper} on
+page \pageref{lemma:spanning-upper}, and let $m_A$ be the diagramatic
+quantity defined in Definition \ref{def:ma} on page
+\pageref{def:ma}. Then, in the absence of non-prime arcs,
+$$0 \: \leq \: ||E_c|| \: \leq \: 8 \, m_A,$$
+with equality if and only if $m_A = 0$.
+\end{lemma}
+
+\begin{proof}
+Consider a pair of state circles $C, C'$ of $\GA$, which are connected
+by at least one edge. There are $e(C,C')$ edges of $\GA$ connecting
+these circles, which belong to $m(C, C')$ twist regions. Then the
+number of bigons between $C$ and $C'$ is $b_A(C,C')$, where
+\begin{equation}\label{eq:bigon-count}
+b_A(C, C') = e(C, C') - m(C, C').
+\end{equation}
+
+Associated to the pair of circles $C$ and $C'$, we construct a planar
+surface $S(C,C')$, contained in the projection sphere $S^2$. Take the
+disjoint disks in $D^2$ whose boundaries are $C$ and $C'$, and connect
+these disks by $m(C, C')$ rectangular bands --- with each band
+containing the segments of the corresponding twist
+region. Topologically, $S(C,C')$ is a sphere with $m(C,C')$ holes.
+
+Let $D \in E_c$ be an essential product disk that runs through
+tentacles between $C$ and $C'$. Then $\bdy D$ is a simple closed curve
+in $S(C, C')$. Now, the conclusion of Lemma \ref{lemma:atmost4-twist}
+can be rephrased to say that at most four distinct EPDs of $E_c$
+running through tentacles between $C$ and $C'$ can have boundaries
+that are isotopic in $S(C,C')$. This is because isotopy in $S(C,C')$
+is exactly the same equivalence relation as running through tentacles
+in the same pair of twist regions.
+
+Recall that a sphere with $m(C,C')$ holes contains at most
+$2m(C,C')-3$ isotopy classes of disjoint essential simple closed
+curves. Since the disks in $E_c$ are disjoint, and since at most four
+of these disks can can have boundaries that are isotopic in $S(C,C')$,
+we conclude that there are at most
+\begin{equation}\label{eq:sphere-curves}
+4 (2m(C, C')-3) \: < \: 8 ( m(C,C') - 1)
+\end{equation}
+disks in $E_c$ that run through tentacles between $C$ and $C'$. (Note
+that if $m(C,C') = 1$, i.e.\ all segments between $C$ and $C'$ belong
+to the same twist region, then the left side of
+\eqref{eq:sphere-curves} is negative.  But in this case, all EPDs
+running through tentacles between $C$ and $C'$ must be simple or
+semi-simple, and cannot belong to $E_c$. Thus the estimate is
+meaningful precisely when a 2--edge loop between $C$ and $C'$
+contributes to $E_c$.  Meanwhile, the right side of
+\eqref{eq:sphere-curves} is always non-negative when $C$ and $C'$ are
+connected in $\GA$.)
+
+Summing over all pairs of state circles $C, C'$ that are connected by
+at least one edge of $\GA$, we obtain
+
+$$
+\begin{array}{r c l l}
+|| E_c ||
+& \leq & 8 \sum_{C,C'} ( m(C,C') - 1) & \mbox{ by \eqref{eq:sphere-curves}} \\
+& = & 8 \sum_{C,C'} ( e(C,C') - b_A(C,C') - 1) & \mbox{ by \eqref{eq:bigon-count} } \\
+& = & 8 \left( \sum_{C,C'}  e(C,C') - \sum_{C,C'} b_A(C,C') - \sum_{C,C'} 1  \right) & \\
+& = & 8 \left( e_A - b_A - e'_A \right) \\
+& = & 8\, m_A & \mbox{ by Def \ref{def:ma}}.
+\end{array}
+$$
+
+Notice that the inequality is sharp precisely when the estimate of
+\eqref{eq:sphere-curves} applies at least once in a non-trivial way,
+i.e.\ when $m_A > 0$.
+\end{proof}
+

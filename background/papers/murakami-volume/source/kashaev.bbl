@@ -1,0 +1,124 @@
+\ifx\undefined\bysame
+\newcommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\,}
+\fi
+\begin{thebibliography}{10}
+
+\bibitem{Akutsu/Deguchi/Ohtsuki:JKNOT92}
+Y.~Akutsu, T.~Deguchi, and T.~Ohtsuki, {\em Invariants of colored links}, J.
+  Knot Theory Ramifications {\bf 1} (1992), no.~2, 161--184.
+
+\bibitem{BarNatan/Garoufalidis:INVEM96}
+D.~Bar-Natan and S.~Garoufalidis, {\em On the {M}elvin--{M}orton--{R}ozansky
+  conjecture}, Invent. Math. {\bf 125} (1996), 103--133.
+
+\bibitem{Burau:ABHMS32}
+W.~Burau, {\em {Kennzeichnung der Schlauchknoten.}}, Abh. Math. Sem. Univ.
+  Hamburg {\bf 9} (1932), 125--133 ({German}).
+
+\bibitem{Burde/Zieschang:1985}
+G.~Burde and H.~Zieschang, {\em Knots}, Walter de Gruyter \& Co., Berlin, 1985.
+
+\bibitem{Deguchi:JPHYS191}
+T.~Deguchi, {\em On the new hierarchy of the colored braid matrices}, J. Phys.
+  Soc. Japan {\bf 60} (1991), no.~11, 3978--3979.
+
+\bibitem{Deguchi:1994}
+\bysame, {\em Multivariable invariants of colored links generalizing the
+  {A}lexander polynomial}, Proceedings of the Conference on Quantum Topology
+  (Manhattan, KS, 1993) (River Edge, NJ), World Sci. Publishing, 1994,
+  pp.~67--85.
+
+\bibitem{Drinfeld:ICM86}
+V.~G. Drinfel'd, {\em Quantum groups}, Proceedings of the International
+  Congress of Mathematicians, Vol. 1, 2 (Berkeley, Calif., 1986) (Providence,
+  RI), Amer. Math. Soc., 1987, pp.~798--820.
+
+\bibitem{Gordon:TRAAM83}
+C.~McA. Gordon, {\em Dehn surgery and satellite knots}, Trans. Amer. Math. Soc.
+  {\bf 275} (1983), no.~2, 687--708.
+
+\bibitem{Gradshteyn/Ryzhik:1980}
+I.~S. Gradshteyn and I.~M. Ryzhik, {\em Table of integrals, series, and
+  products}, Academic Press [Harcourt Brace Jovanovich Publishers], New York,
+  1980, Corrected and enlarged edition edited by Alan Jeffrey, Incorporating
+  the fourth edition edited by Yu. V. Geronimus [Yu. V. Geronimus]\ and M. Yu.
+  Tseytlin [M. Yu. Tse\u \i tlin], Translated from the Russian.
+
+\bibitem{Gromov:INSHE82}
+M.~Gromov, {\em Volume and bounded cohomology}, Inst. Hautes \'Etudes Sci.
+  Publ. Math. (1982), no.~56, 5--99 (1983).
+
+\bibitem{Jaco/Shalen:MEMAM79}
+W.~H. Jaco and P.~B. Shalen, {\em Seifert fibered spaces in $3$-manifolds},
+  Mem. Amer. Math. Soc. {\bf 21} (1979), no.~220, viii+192.
+
+\bibitem{Johannson:1979}
+K.~Johannson, {\em Homotopy equivalences of $3$-manifolds with boundaries},
+  Springer, Berlin, 1979.
+
+\bibitem{Kashaev:MODPLA95}
+R.~M. Kashaev, {\em A link invariant from quantum dilogarithm}, Modern Phys.
+  Lett. A {\bf 10} (1995), no.~19, 1409--1418.
+
+\bibitem{Kashaev:LETMP97}
+\bysame, {\em The hyperbolic volume of knots from the quantum dilogarithm},
+  Lett. Math. Phys. {\bf 39} (1997), no.~3, 269--275.
+
+\bibitem{Kassel:quantum_groups}
+C.~Kassel, {\em Quantum {Groups}}, Graduate Texts in Mathematics, vol. 155,
+  Springer-Verlag, 1995.
+
+\bibitem{Kirby:problems}
+R.~Kirby, {\em Problems in low-dimensional topology}, Geometric topology
+  (Athens, GA, 1993) (Providence, RI) (R.~Kirby, ed.), Amer. Math. Soc., 1997,
+  pp.~35--473.
+
+\bibitem{Kirby/Melvin:INVEM91}
+R.~Kirby and P.~Melvin, {\em The 3-manifold invariants of {W}itten and
+  {R}eshetikhin--{T}uraev for {$sl(2,\mathbb C)$}}, Invent. Math. {\bf 105}
+  (1991), 473--545.
+
+\bibitem{Melvin/Morton:COMMP95}
+P.~M. Melvin and H.~R. Morton, {\em The coloured {J}ones function}, Comm. Math.
+  Phys. {\bf 169} (1995), 501--520.
+
+\bibitem{Morton:MATPC95}
+H.~R. Morton, {\em The coloured {J}ones function and {A}lexander polynomial for
+  torus knots}, Math. Proc. Cambridge Philos. Soc. {\bf 117} (1995), no.~1,
+  129--135.
+
+\bibitem{Jun:ORSJM89}
+J.~Murakami, {\em The parallel version of polynomial invariants of links},
+  Osaka J. Math. {\bf 26} (1989), no.~1, 1--55.
+
+\bibitem{Jun:PACJM93}
+\bysame, {\em A state model for the multi-variable {A}lexander polynomial},
+  Pacific J. Math. {\bf 157} (1993), 109--135.
+
+\bibitem{Rosso/Jones:JKNOT93}
+M.~Rosso and V.~Jones, {\em On the invariants of torus knots derived from
+  quantum groups}, J. Knot Theory Ramifications {\bf 2} (1993), no.~1, 97--112.
+
+\bibitem{Rozansky:COMMP96}
+L.~Rozansky, {\em A contribution of the trivial connection to the {J}ones
+  polynomial and {W}itten's invariant of $3$d manifolds. {I}, {I}{I}}, Comm.
+  Math. Phys. {\bf 175} (1996), no.~2, 275--296, 297--318.
+
+\bibitem{Ruberman:INVEM87}
+D.~Ruberman, {\em Mutation and volumes of knots in ${S}\sp 3$}, Invent. Math.
+  {\bf 90} (1987), no.~1, 189--215.
+
+\bibitem{Soma:INVEM81}
+T.~Soma, {\em The {G}romov invariant of links}, Invent. Math. {\bf 64} (1981),
+  no.~3, 445--454.
+
+\bibitem{Turaev:INVEM88}
+V.~G. Turaev, {\em The {Y}ang-{B}axter equation and invariants of links},
+  Invent. Math. {\bf 92} (1988), 527--553.
+
+\bibitem{Vassiliev:1990}
+V.~A. Vassiliev, {\em Cohomology of knot spaces}, Theory of Singularities and
+  Its Applications (V.I. Arnold, ed.), Advances in Soviet Math., vol.~1, Amer.
+  Math. Soc., Providence, 1990.
+
+\end{thebibliography}

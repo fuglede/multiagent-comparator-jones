@@ -1,0 +1,18 @@
+\begin{picture}(0,0)%
+\includegraphics{figs/Main2.pstex}%
+\end{picture}%
+%
+%  pstex_opts: -m 0.65 
+%
+\setlength{\unitlength}{2565sp}%
+%
+\begingroup\makeatletter\ifx\SetFigFont\undefined%
+\gdef\SetFigFont#1#2#3#4#5{%
+  \reset@font\fontsize{#1}{#2pt}%
+  \fontfamily{#3}\fontseries{#4}\fontshape{#5}%
+  \selectfont}%
+\fi\endgroup%
+\begin{picture}(5894,4144)(1189,-3968)
+\put(1801,-1186){\makebox(0,0)[b]{\smash{\SetFigFont{8}{9.6}{\rmdefault}{\mddefault}{\updefault}{\color[rgb]{0,0,0}$(n_+,n_-)=(2,0)$}%
+}}}
+\end{picture}

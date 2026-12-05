@@ -1,0 +1,16 @@
+\begin{lemma}
+Let $(C,d)$ be a chain complex. Suppose that $C$, viewed as an $R$-module, splits as a direct sum $V \oplus W \oplus C'$. Let $d_{WV}$ denote the component mapping of $d$ mapping to $V$ from $W$, and similarly for other components.  If $d_{WV}$ is an isomorphism, then $(C,d)$ is chain homotopy equivalent to $(C',d')$ with $$d' = d_{C'C'}-d_{C'V}d_{WV}^{-1}d_{WC'}.$$
+\end{lemma}
+\begin{proof}
+Let $f: C' \rightarrow C$, $g: C \rightarrow C'$, and $h: C \rightarrow C$ be defined by
+
+$$f = \iota_{C'} - d_{WV}^{-1} d_{WC'}, \qquad g = \pi_{C'} -  d_{C'V} d_{WV}^{-1}, \mbox{\;\;\;and\;\;\;} h = d_{WV}^{-1}, $$
+where $\iota$ and $\pi$ denote inclusion and projection with respect to the direct sum decomposition of $C$. The map $f$ is an isomorphism onto its image, since the second term in $f$ merely adds a $V$-component. The image of $f$ turns out to be a subcomplex, and the new differential $d'$ is merely the pullback of $d$ along $f$.
+
+We claim that  $f$ and $g$ are mutually inverse chain homotopy equivalences between $(C,d)$ and $(C',d')$. Specifically, the following four equations hold:
+$$f d' = d f \qquad g d = d' g \qquad \mathbb{I}_{C'} = gf  \qquad \mathbb{I}_C = fg  + hd + dh$$
+Verifying these is a routine exercise in applying the identities contained in the equation $d^2 = 0$, such as
+\[ d_{WV}d_{VV} + d_{WC'}d_{C'V}+d_{WW}d_{WV} = 0. \qedhere \]
+\end{proof}
+
+If the complex $(C,d)$ is filtered and the cancelled map, $d_{WV}$ above, preserves filtration degree, then $d'$ will respect the induced filtration on $C'$ and the maps $f$ and $g$ will be filtered chain homotopy equivalences. This will be our situation in each of the Reidemeister moves below.

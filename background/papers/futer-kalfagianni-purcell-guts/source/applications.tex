@@ -1,0 +1,926 @@
+In this chapter, we will use the calculations of $ \guts(S^3\cut S_A)$
+obtained in earlier chapters to relate the geometry of $A$--adequate
+links to diagrammatic quantities and to Jones polynomials. In Section
+\ref{sec:volume-apps}, we combine Theorem \ref{thm:guts-general} with
+results of Agol, Storm, and Thurston \cite{ast} to obtain bounds on
+the volumes of hyperbolic $A$--adequate links. A sample result is
+Theorem \ref{thm:positive-volume}, which gives tight diagrammatic
+estimates on the volumes of positive braids with at least $3$
+crossings per twist region. The gap between the upper and lower bounds
+on volume is a factor of about $4.15$.
+ 
+In Section \ref{sec:monte-volume}, we apply these ideas to Montesinos
+links, and obtain diagrammatic estimates for the volume of those
+links. Again, the bounds are fairly tight, with a factor of $8$
+between the upper and lower bounds.
+ 
+In Section \ref{sec:jones-apps}, we relate the quantity
+$\negeul(\guts(S^3\cut S_A))$ to coefficients of the Jones and colored
+Jones polynomials of the link $K = \partial S_A$. One sample
+application here is Corollary \ref{cor:beta-fiber}: for $A$--adequate
+links, the next-to-last coefficient $\beta'_K$ detects whether a
+state surface is a fiber in $S^3 \setminus K$.  Finally, in Section
+\ref{sec:jones-volume}, we synthesize these ideas to obtain relations
+between the Jones polynomial and volume. As a result, the volumes of
+both positive braids and Montesinos links can be bounded above and
+below in terms of these coefficients.
+
+
+\section{Volume bounds for hyperbolic links}\label{sec:volume-apps}
+
+Using Perelman's estimates for volume change under Ricci flow with
+surgery, Agol, Storm, and Thurston \cite{ast} have obtained a
+relationship between the guts of an essential surface $S \subset M$
+and the hyperbolic volume of the ambient $3$--manifold $M$.  The
+following result is an immediate consequence of \cite[Theorem
+  9.1]{ast}, combined with work of Miyamoto \cite[Proposition 1.1 and
+  Lemma 4.1]{miyamoto}.\index{hyperbolic volume}\index{volume|see{hyperbolic volume}}
+
+\begin{theorem}\label{thm:ast-estimate}\index{guts!give volume estimates}\index{hyperbolic volume!bounded below by guts}
+Let $M$ be finite--volume hyperbolic $3$--manifold, and let $S \subset
+M$ be a properly embedded essential surface.  Then
+$$\vol(M) \:\geq \: v_8\, \negeul(\guts(M\cut S)),$$
+where $v_8 = 3.6638...$ is the volume of a regular ideal octahedron.
+\end{theorem}
+
+\begin{remark}
+By \cite{ast} and work of Calegari, Freedman and Walker \cite{cfw},
+the inequality of Theorem \ref{thm:ast-estimate} is an equality
+precisely when $S$ is \emph{totally geodesic} and $M \cut S$ is a
+union of regular ideal octahedra. We will not need this stronger
+statement.
+\end{remark}
+
+In general, it is hard to effectively compute the quantity
+$\negeul(\guts(M\cut S))$ for infinitely many pairs $(M, S)$.  To 
+date, there have only been a handful of results  computing the
+guts of essential surfaces in an infinite family of manifolds: see e.g.\ 
+\cite{agol:guts, kuessner:guts, lackenby:volume-alt}.
+In particular, Lackenby's computation of the guts of checkerboard surfaces
+of alternating links  \cite[Theorem 5]{lackenby:volume-alt}
+enabled him to estimate the volumes of these link
+complements directly from a diagram. See \cite[Theorem
+  1]{lackenby:volume-alt} and \cite[Theorem 2.2]{ast}.
+
+In the $A$--adequate setting, we have the following volume estimate.
+
+\begin{theorem}\label{thm:volume}\index{hyperbolic volume!in terms of $\chi(\GRA)$}
+\index{$\GRA$, $\GRB$: reduced state graph!relation to volume}
+ Let $D=D(K)$ be a prime
+$A$--adequate diagram of a hyperbolic link $K$.  Then
+$$\vol(S^3 \setminus K) \: \geq \: v_8\, (\negeul(\GRA)-|| E_c||),$$
+where $\negeul(\GRA)$ and 
+$|| E_c||$  are as in the statement of Theorem \ref{thm:guts-general}
+and  $v_8 = 3.6638...$ is the volume of a regular ideal octahedron.
+\end{theorem}
+
+\begin{proof}
+We will apply Theorem \ref{thm:ast-estimate} to the essential surface
+$S_A$ and the 3--manifold $S^3\setminus K$. Since $S^3\cut S_A$ is
+homeomorphic to $(S^3\setminus K)\cut S_A$, we have
+$$\vol(S^3 \setminus K) \: \geq \: v_8\, \negeul(\guts(S^3\cut S_A)) \: =\: \negeul(\GRA)-|| E_c||,$$
+where the equality comes from Theorem \ref{thm:guts-general}.
+The result now follows.
+\end{proof}
+
+Theorem \ref{thm:volume} becomes particularly effective in the case
+where $|| E_c||=0$. For example, this will happen when every $2$--edge
+loop in the state graph $\GA$ comes from a single twist region of the
+diagram $D$.
+
+
+\begin{corollary}\label{cor:no2edge-volume}
+Let $D(K)$ be a prime, $A$--adequate diagram of a hyperbolic link $K$,
+such that for each 2--edge loop in $\GA$, the edges belong to the same
+twist region of $D(K)$.  Then
+$$\vol(S^3 \setminus K) \: \geq \: v_8 \, (\negeul(\GRA)).$$
+\end{corollary}
+
+\begin{proof}
+This follows immediately from Theorem \ref{thm:volume}
+and Corollary \ref{cor:onlybigons}.
+\end{proof}
+
+\begin{remark}
+If $D=D(K)$ is a prime reduced alternating link diagram, then the
+hypotheses of Corollary \ref{cor:no2edge-volume} are satisfied by both
+the state graphs $\GA$ and $\GB$. Thus Corollary
+\ref{cor:no2edge-volume} gives lower bounds on volume in terms of both
+$\negeul(\GRA)$ and $\negeul(\GRB)$. By averaging these two lower
+bounds, one recovers Lackenby's lower bound on the volume of
+hyperbolic alternating links, in terms of the twist number $t(D)$
+\cite[Theorem 2.2]{ast}.
+\end{remark}
+
+\begin{figure}%[h]
+\psfrag{s}{$\sigma_1$}
+\psfrag{t}{$\sigma_2$}
+\begin{center}
+\includegraphics{figures/Fig_braid-generators.eps}
+\end{center}
+\caption{The generators $\sigma_1$ and $\sigma_2$ of the 3--string braid group.\index{braid!generators ($\sigma_1, \ldots, \sigma_{n-1}$)}}
+\label{fig:3braid-generators}
+\end{figure}
+
+Corollary \ref{cor:no2edge-volume} also applies to certain closed
+braids\index{braid}.
+
+\begin{define}\label{def:positive-braid}
+Let $B_n$ denote the braid group on $n$ strings. The elementary braid 
+generators are denoted $\sigma_1,
+\ldots, \sigma_{n-1}$ (see
+Figure \ref{fig:3braid-generators} for the case $n=3$).  A braid
+$b=\sigma_{i_1}^{r_1}\sigma_{i_2}^{r_2} \cdots \sigma_{i_k}^{r_k}$ is
+called \emph{positive}\index{braid!positive, negative}\index{positive braid} if
+all the exponents $r_j $ are positive, and
+\emph{negative} if all the exponents $r_j$ are negative.
+\end{define}
+
+Suppose that $D_b$ is the closure of a positive braid $b\in B_n$. Then
+it follows immediately that the diagram $D_b$ is $B$--adequate. In
+fact, the reduced graph $\GRB$ is a line segment with $n$
+vertices. Thus, by Theorem \ref{thm:fiber-tree}, the state surface
+$S_B$ is a fiber for $S^3 \setminus K$. (This recovers a classical
+result of Stallings \cite{stallings:fibered} and Gabai
+\cite{gabai:fibered}.) In particular, $S^3 \cut S_B$ is an
+$I$--bundle, and does not contain any guts. On the other hand, under
+stronger hypotheses about the exponents $r_j$, one can get non-trivial
+volume estimates from the guts of the other state surface $S_A$.
+
+
+\begin{theorem}\label{thm:positive-volume}\index{hyperbolic volume!of positive braids}\index{positive braid!hyperbolic volume}\index{braid!hyperbolic volume}\index{hyperbolic volume!in terms of twist number}\index{twist number!and hyperbolic volume}
+Let $D = D_b$ be a diagram of a hyperbolic link $K$, obtained as the
+closure of a positive braid $b=\sigma_{i_1}^{r_1}\sigma_{i_2}^{r_2}
+\cdots \sigma_{i_k}^{r_k}$. Suppose that $r_j \geq 3$ for all $1\leq
+j\leq k$; in other words, each of the $k$ twist regions in $D$
+contains at least $3$ crossings.  Then
+$$\frac{2 v_8}{3} \, t(D) \: \leq \:\vol(S^3 \setminus K) \: < \: 10v_3(t(D)-1),$$ 
+where $v_3 = 1.0149...$ is the volume of a regular ideal tetrahedron  
+and $v_8 = 3.6638...$ is the volume of a regular ideal octahedron. 
+\end{theorem}
+
+Recall that $t(D)$\index{$t(D)$|see{twist number}} denotes the \emph{twist
+  number}\index{twist number}: the number of twist regions\index{twist region} in the diagram $D$.  Observe that the multiplicative
+constants in the upper and lower bounds differ by a rather small
+factor of $4.155...$ .
+
+The proof of Theorem \ref{thm:positive-volume} will require two lemmas.
+
+\begin{lemma}\label{lemma:prime-hyp-braid}
+$D = D_b$ be a diagram of a hyperbolic link $K$, obtained as the
+  closure of the positive braid $b =
+  \sigma_{i_1}^{r_1}\sigma_{i_2}^{r_2} \cdots \sigma_{i_k}^{r_k}$,
+  where $k \geq 2$. Then
+\begin{enumerate} 
+\item\label{item:hyp-prime} If $K$ is hyperbolic and $r_j \geq 2$ for all $j$, then $D$ is a prime, $A$--adequate diagram.
+\item\label{item:prime-hyp} If $D$ is a prime diagram and $r_j \geq 6$, for all $j$, then $K$ is hyperbolic.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First, suppose that $r_j \geq 2$ for all $j$. Since $b$ is a positive
+braid, the $A$--resolution of every twist region is the long
+resolution (see Figure \ref{fig:twist-resolutions} on page
+\pageref{fig:twist-resolutions}). Thus every edge of $\GA$ connects to
+a bigon on at least one end, and no edge of $\GA$ is a loop. Thus $D$
+is $A$--adequate.
+
+If $K$ is hyperbolic, it must be prime and non-split. Thus, by
+Corollary \ref{cor:primelinkadequate} on page
+\pageref{cor:primelinkadequate}, either $D$ is prime or contains
+nugatory crossings. But a nugatory crossing in a braid diagram can
+only be created by stabilization, which would imply there is a term
+$\sigma_i^1$, contradicting the hypothesis that $r_j \geq 2$ for all
+$j$. This proves \eqref{item:hyp-prime}.
+
+Statement \eqref{item:prime-hyp} follows immediately from
+\cite[Theorem 1.4]{fp:twisted}, once one knows that $D$ is
+twist--reduced. As we will not need conclusion \eqref{item:prime-hyp}
+in the sequel (it was mainly included as a pleasant quasi-converse to
+\eqref{item:hyp-prime}), we leave it to the reader to show that $D$ is
+twist--reduced.
+\end{proof}
+
+\begin{lemma}\label{lemma:positive-twist}\index{twist number!in terms of $\chi(\GRA)$}\index{$\GRA$, $\GRB$: reduced state graph!relation to twist number}
+Let $D = D_b$ be a diagram of a hyperbolic link $K$, obtained as the
+closure positive braid $b=\sigma_{i_1}^{r_1}\sigma_{i_2}^{r_2} \cdots
+\sigma_{i_k}^{r_k}$. Suppose that $r_j \geq 3$ for all $j$. Then $D$
+is $A$--adequate, and
+$$\chi(\GRA) \: = \: \chi(\GA) \: \leq \: -2k/3 \: = \: -2t(D)/3 \:<  \: 0.$$ 
+\end{lemma}
+
+\begin{proof}
+The diagram $D$ is $A$--adequate by Lemma
+\ref{lemma:prime-hyp-braid}. Since the $A$--resolution is the long
+resolution, every loop in $\GA$ has length at least $3$. Thus $\GA =
+\GRA$. It remains to count the vertices and edges of $\GA$.
+
+Recall that the edges of $\GA$ are in one--to--one correspondence with
+the crossings in $D_b$; thus there are a total of $\sum r_j$ edges of
+$\GA$. The vertices of $\GA$ are in one--to--one correspondence with
+the state circles in the $A$--resolution of $D_b$. In a twist region
+with $r_j$ crossings, there are $(r_j - 1)$ bigon circles in the long
+resolution; thus there are a total of $(\sum r_j) - k$ bigon state
+circles.  It remains to count the non-bigon state circles of the
+$A$--resolution. We call these the \emph{wandering}\index{state circle!wandering} state circles, as
+they wander through multiple twist regions.
+
+Consider the $S^1$--valued height function on $D(K)$ that arises from
+the braid position of the diagram. Relative to this height function,
+all segments of $H_A$ are vertical, and connect two critical points of
+state circles. Thus the number of critical points on a state circle
+$C$ equals the number of segments of $H_A$ (equivalently, edges of
+$G_A$) met by $C$. To complete the proof of the lemma we need the
+following.
+
+\smallskip
+
+\textbf{Claim:} Every wandering state circle $C$ has at least $6$
+critical points.
+
+\smallskip
+
+\emph{Proof of claim:} Since $C$ has the same number of minima as
+maxima, the total number of critical points on $C$ must be even. Also,
+note that between critical points, $C$ runs directly along one of the
+$n$ strands of the braid. At a critical point, it crosses from the
+$j$-th to the $(j \pm 1)$-st strand.
+
+Consider the number of distinct strands that $C$ runs along. If $C$
+only runs along one strand of the braid, with no critical points, then
+that strand is a link component with no crossings: absurd. If $C$ only
+runs along the $i$-th and $(i+1)$-st strands of the braid, then it
+must have exactly $2$ critical points, and is a bigon. This
+contradicts the hypothesis that $C$ is wandering.
+
+If $C$ runs along four or more strands of the braid, then it needs at
+least $6$ critical points (to get from the $i$-th to the $(i+3)$-rd
+strand, and back), hence we are done.  The remaining possibility is
+that $C$ runs along exactly three strands of the braid. This means
+that $C$ must have at least $4$ critical points. If it has more than
+$4$, then we are done.
+
+\begin{figure}
+\psfrag{C}{$C$}
+\includegraphics{figures/Fig_braid-contradiction.eps}
+\caption{A wandering state circle $C$ with exactly $4$ critical
+  points. The rectangular boxes are twist regions. The dashed arcs are
+  strands of the braid, which may run through other twist regions. The
+  red dotted loop provides a contradiction to primeness.}
+\label{fig:braid-contradiction}
+\end{figure}
+
+Suppose, for a contradiction, that $C$ runs along exactly three
+strands and has exactly $4$ critical points. Then, with some choice of
+orientation along $C$, it must run from the $i$-th to the $(i+1)$-st
+strand at a maximum, then to the $(i+2)$-nd at a minimum, then to the
+$(i+1)$-st strand at a maximum, then finally back to the $i$-th at a
+minimum. In other words, $C$ must look exactly like the state circle
+of Figure \ref{fig:braid-contradiction}. But the figure reveals an
+essential loop (dotted, red) meeting $D(K)$ twice, which contradicts
+primeness. Since $D$ is prime by Lemma \ref{lemma:prime-hyp-braid},
+this finishes the proof of the claim.
+
+\smallskip
+
+To continue with the proof of the lemma, observe that every twist
+region contains two critical points of wandering state circles; these
+are the ends of the long resolution in Figure
+\ref{fig:twist-resolutions} on page \pageref{fig:twist-resolutions}.
+On the other hand, by the claim, each wandering circle has at least
+$6$ critical points. Thus there must be at least three times as many
+twist regions as wandering circles. We may now compute:
+\begin{eqnarray*}
+\chi(\GRA) = \chi(\GA) &=&
+(\mbox{bigon circles}) + (\mbox{wandering circles}) - (\mbox{crossings}) \\
+& \leq & \left(\sum r_j \: - k \right) + (k/3) - \left( \sum r_j \right) \\
+& = & - \frac{2k}{3} \: = \: - \frac{2t(D)}{3}.  
+\end{eqnarray*}
+
+\vspace{-3ex}
+\end{proof}
+
+We can now complete the proof of Theorem \ref{thm:positive-volume}.
+
+\begin{proof}[Proof of Theorem \ref{thm:positive-volume}]
+The upper bound on volume is due to Agol and D.\ Thurston
+\cite[Appendix]{lackenby:volume-alt}, and holds for all diagrams.
+
+To prove the lower bound on volume, recall that $D$ must be prime by
+Lemma \ref{lemma:prime-hyp-braid}. By Lemma
+\ref{lemma:positive-twist}, we know that $\GA = \GRA$, hence $\GA$ has
+no $2$--edge loops. Thus Corollary \ref{cor:no2edge-volume} applies.
+Plugging the estimate
+$$\negeul(\GRA) \: = \: - \chi(\GRA)  \: \geq \: 2 t(D) / 3$$ 
+into Corollary \ref{cor:no2edge-volume} completes the proof. 
+\end{proof}
+
+
+Similar relations between volume and twist number are known for
+alternating links, links that admit diagrams with at least seven
+crossings in each twist region, and closed 3--braids \cite{ast,
+  fkp:filling, fkp:farey}.  To this list, we may add a result about
+the volumes of Montesinos links.
+
+\section{Volumes of Montesinos links}\label{sec:monte-volume}
+
+In this section, we will prove Theorem \ref{thm:monte-volume}, which
+estimates the volume of Montesinos links.  We begin with a pair of
+lemmas.  For the statement of the lemmas, recall Definition
+\ref{def:monte-reduced} on page \pageref{def:monte-reduced} and
+Definition \ref{def:admissible-tangle} on page
+\pageref{def:admissible-tangle}.
+
+
+
+\begin{lemma}\label{lemma:monte-twist-tangle}
+Let $D(K)$ be a reduced, admissible Montesinos diagram with at least
+three positive tangles and at least three negative tangles.  Let
+$\GRA$ and $\GRB$ be the reduced all--$A$ and all--$B$ graphs
+associated to $D$. Then
+$$ - \chi(\GRA) - \chi(\GRB) \: = \: t(D) - Q_{1/2}(D),$$
+where $Q_{1/2}(D)$ is the number of rational tangles in $D$ whose
+slope has absolute value $\abs{q} \in [1/2, 1).$
+\end{lemma}
+
+\begin{proof}
+The link diagram $D$ can be used to construct a \emph{Turaev
+  surface}\index{Turaev surface} $T$: this is a closed, unknotted
+surface in $S^3$, onto which $K$ has an alternating projection. The
+graphs $\GA$ and $\GB$ naturally embed in $T$ as checkerboard graphs
+of the alternating projection, and are dual to one another.
+Furthermore, because $D$ is constructed as a cyclic sum of alternating
+tangles, the Turaev surface is a torus. See \cite[Section
+  4]{dasbach-futer...} for more details.
+
+Recall that $\chi(\GRA) = v_A - e'_A$, where $v_A$ is the number of
+vertices and $e_A$ is the number of edges, and similarly for
+$\chi(\GRB)$. We can use the topology of $T$ to get a handle on these
+quantities.  Because $\GA$ and $\GB$ are dual, the number of vertices
+of $\GB$ equals the number of regions in the complement of $\GA$.
+Thus, since $T$ is a torus, we have
+$$v_A - e_A + v_B = \chi(T) = 0.$$
+
+Now, consider the number of edges of $\GA$ that are discarded when we
+pass to $\GRA$. Because $D$ has at least three positive tangles, Lemma
+\ref{lemma:monte-2edge-loop} on page \pageref{lemma:monte-2edge-loop}
+implies that edges can be lost in one of two ways:
+\begin{enumerate}
+\item If $r$ is an $A$--region with $c(r)>1$ crossings, hence $c(r) >
+  1$ parallel edges in $\GA$, then $c(r) -1$ of these edges will be
+  discarded as we pass to $\GRA$. See Definition \ref{def:long-short}
+  and Figure \ref{fig:twist-resolutions} on page
+  \pageref{fig:twist-resolutions}. \smallskip
+
+\item If $N_i$ is a negative tangle of slope $q_i \in (-1, -1/2]$,
+then one edge of $\GA$ will be lost from the two-edge loop that spans
+$N_i$ north to south. See Figure \ref{fig:neg-tangle} on page \pageref{fig:neg-tangle}.
+\end{enumerate}
+The same principle holds for the $B$--graph $\GB$, with $B$--regions
+replacing $A$--regions and positive tangles replacing negative ones.
+
+Combining these facts gives
+\begin{eqnarray*}
+(e_A - e'_A) + (e_B - e'_B) &=& \sum_{\mbox{twist regions}} (c(r) - 1)
+  \: \:+ \#\{ i: \abs{q_i} \in [1/2, 1) \} \\
+    &=& c(D) - t(D) + Q_{1/2}(D).
+\end{eqnarray*}
+Finally, since the edges of $\GB$ are in one-to-one correspondence
+with the crossings of $D$,
+\begin{eqnarray*}
+ -  \chi(\GRA) - \chi(\GRB) 
+ &=& e'_A + e'_B - v_A - v_B \\
+ &=& (e'_A + e'_B - e_A - e_B) \qquad + e_B \quad + (e_A - v_A - v_B) \\
+ &=& - c(D) + t(D) - Q_{1/2} \quad + c(D) \quad + 0 \\
+ &=&  t(D) - Q_{1/2}(D).
+\end{eqnarray*}
+
+\vspace{-3ex}
+\end{proof}
+
+\begin{lemma}\label{lemma:monte-twist}\index{twist number!in terms of $\chi(\GRA)$}\index{$\GRA$, $\GRB$: reduced state graph!relation to twist number}
+Let $D(K)$ be a reduced, admissible Montesinos diagram with at least
+three positive tangles and at least three negative tangles.  Then
+$$ - \chi(\GRA) - \chi(\GRB) \: \geq \: \frac{t(D) -\# K}{2}. $$
+where $\# K$ is the number of link components of $K$.
+\end{lemma}
+
+\begin{proof}
+By Lemma \ref{lemma:monte-twist-tangle}, it will suffice to estimate
+the quanity $Q_{1/2}(D)$.  Consider a rational tangle $R_i$ whose
+slope satisfies $\abs{q_i} \in [1/2, 1)$. Each such tangle contributes
+one unit to the count $Q_{1/2}(D)$. If $\abs{q_i} > 1/2$, then the
+continued fraction expansion of $q_i$ has at least two terms, hence
+$R_i$ has at least two twist regions. Only one of those twist
+regions will be lost to the count $Q_{1/2}(D)$.
+
+Alternately, suppose $q_i = \pm 1/2$. In this case, one strand of $K$
+in this tangle runs from the NW to the SW corner of the tangle, and
+another strand runs from the NE to the SE corner. In other words, the
+number of link components of $K$ will remain unchanged if we replace
+$R_i$ by a tangle of slope $\infty$. See Figure \ref{fig:tangles} on
+page \pageref{fig:tangles}.
+
+Let $n$ be the number of tangles of slope $\pm 1/2$ in the diagram
+$D$. If we replace each such tangle by one of slope $\infty$, the
+number $\# K$ of link components is unchanged. But after this
+replacement, there are $n$ ``breaks'' in the diagram, hence $K$ is a
+link of at least $n$ components. This proves that $n \leq \# K$. In
+other words, there is a one--to--one mapping from tangles of slope $\pm
+1/2$ to link components.
+%
+We conclude that 
+\begin{eqnarray*}
+Q_{1/2}(D) &=&
+\sum_{i \colon \abs{q_i} > 1/2} 1 \: \: + \sum_{i \colon \abs{q_i} = 1/2} 1 \\
+& \leq & \sum_{i \colon \abs{q_i} > 1/2} \frac{t(R_i)}{2} \: \: + \sum_{i \colon \abs{q_i} = 1/2} \frac{t(R_i) + 1}{2} \\
+& \leq & \frac{t(D) + \# K}{2},
+\end{eqnarray*}
+and the result follows by Lemma \ref{lemma:monte-twist-tangle}.
+\end{proof}
+
+
+
+\begin{theorem}\label{thm:monte-volume}\index{hyperbolic volume!of Montesinos links}\index{Montesinos link!hyperbolic volume}\index{hyperbolic volume!in terms of twist number}\index{twist number!and hyperbolic volume}
+Let $K \subset S^3$ be a Montesinos link with a reduced Montesinos
+diagram $D(K)$.  Suppose that $D(K)$ contains at least three positive
+tangles and at least three negative tangles.  Then $K$ is a hyperbolic
+link, satisfying
+$$ \frac{v_8}{4} \, \left( t(D) - \#K \right) 
+ \: \leq \: 
+\vol(S^3  \setminus K) \: < \: 2 v_8 \, t(D),$$
+where $v_8 = 3.6638...$ is the volume of a regular ideal octahedron
+and $\# K$ is the number of link components of $K$.
+The upper bound on volume is sharp.
+\end{theorem}
+
+We note that the upper bound on volume applies to all Montesinos links, without any restriction on the number of positive and negative tangles.
+
+The lower bound on volume is proved using Lemma
+\ref{lemma:monte-twist}.  In fact, using Lemma
+\ref{lemma:monte-twist-tangle} instead of Lemma
+\ref{lemma:monte-twist}, one can obtain the sharper estimate
+$$\vol(S^3 \setminus K) \geq \frac{v_8}{2} \, \left( t(D) - Q_{1/2}(D) \right),$$
+where $Q_{1/2}(D)$ is the number of rational tangles of slope
+$\abs{q_i} \in [1/2, 1)$. 
+
+
+
+\begin{proof}[Proof of Theorem \ref{thm:monte-volume}]
+Let $D(K)$ be a reduced Montesinos diagram that contains at least
+three positive tangles and at least three negative tangles. As we have
+observed following Definition \ref{def:admissible-tangle} on page
+\pageref{def:admissible-tangle}, any reduced diagram can be made
+admissible by a sequence of flypes. Since flyping does not change the
+twist number of $D$, we may also assume that $D$ is admissible. Thus
+Theorem \ref{thm:monteguts} and Lemmas \ref{lemma:monte-twist-tangle}
+and \ref{lemma:monte-twist} all apply to $D(K)$.
+
+The hyperbolicity of $K$ follows from Bonahon and Siebenmann's
+enumeration of non-hyperbolic arborescent links
+\cite{bonsieb:monograph}. See also Futer and Gu\'eritaud \cite[Theorem
+  1.5]{fg:arborescent}.
+	
+The lower bound on volume follows quickly by applying Theorem
+\ref{thm:ast-estimate} to both the all--$A$ and all--$B$ state
+surfaces:
+\begin{eqnarray*}
+ \vol(S^3 \setminus K)
+& \geq & v_8 /2  \, \left( \negeul \guts(S^3 \cut S_A)  + \negeul \guts(S^3 \cut S_B) \right) \\
+& = & v_8 /2 \, \left(\negeul(\GRA) + \negeul(\GRB) \right) \\
+& \geq & v_8 /4 \, \left( t(D) - \#K \right)  ,
+\end{eqnarray*}
+where the last two lines used Theorem \ref{thm:monteguts} and Lemma
+\ref{lemma:monte-twist}.
+
+\smallskip
+
+
+\begin{figure}[h]
+\input{figures/beltsum.pstex_t}
+\caption{A belted sum\index{belted sum}\index{sum of tangles!belted} of tangles $T_1$ and
+  $T_2$. The twice--punctured disks bounded by $B_1$ and $B_2$ are
+  glued to form the twice--punctured disk bounded by the belt $B$.}
+\label{fig:beltsum}
+\end{figure}
+
+
+The upper bound on volume will follow from a standard Dehn filling
+argument. Add a link component $B$ to $K$, which encircles the two
+eastern ends of some rational tangle $T_i$. Note that $B$ can be moved
+by isotopy to lie between any pair of consecutive tangles. Thus the
+longitude of $B$ forms (part of) the boundary of $n$ different
+twice-punctured disks in $S^3 \setminus (K \cup B)$, with one disk
+between every pair of consecutive tangles.
+
+The link $K \cup B$ is arborescent, hence also hyperbolic by
+\cite{fg:arborescent}. Each twice--punctured disk bounded by $B$ will
+be totally geodesic in this hyperbolic metric, by a theorem of Adams
+\cite{adams:3-punct}.
+
+Let $L_i$ be the link obtained by taking the numerator closure\index{numerator closure} 
+of
+tangle $T_i$, and adding an extra circle $B_i$ about the eastern ends
+of the tangle. Then $(K \cup B)$ is a \emph{belted sum}\index{belted sum}\index{sum of tangles!belted} of the tangles $T_1, \ldots, T_n$: it is obtained by cutting
+each $S^3 \setminus L_i$ along the twice--punctured disk bounded by
+$B_i$, and gluing these manifolds cyclically along the
+twice--punctured disks. (See Figure \ref{fig:beltsum}, and see Adams
+\cite{adams:3-punct} for more information about belted sums.)
+
+Since the numerator closure of each rational tangle $T_i$ is a
+$2$--bridge link, the link $L_i$ is an augmented $2$--bridge
+link. Thus each $L_i$ is hyperbolic. Furthermore, if tangle $T_i$
+contains $t(T_i)$ twist regions, then $L_i$ is the augmentation of a
+$2$--bridge link with at most $t(T_i) + 1$ twist regions. Therefore,
+\cite[Theorem B.3]{gf:two-bridge} implies that
+$$\vol(S^3 \setminus L_i) \: < \: 2 v_8 \, t(T_i).$$
+
+When we perform the belted sum to obtain $K \cup B$, we cut and reglue
+along totally geodesic twice--punctured disks. Volume is additive
+under this operation \cite{adams:3-punct}. This gives the estimate
+$$\vol(S^3 \setminus (K \cup B)) \: < \: 2 v_8 \, t(D).$$
+Since volume goes down when we Dehn fill the meridian of $B$, the
+upper bound on $\vol(S^3 \setminus K)$ follows. 
+
+\smallskip
+
+To prove the sharpness of the upper bound, consider the following
+sequence of examples. Let $n$ be an even number, and let $K_n$ be a
+Montesinos link with $n$ rational tangles, where the slope of the
+$j$-th tangle is $(-1)^j / n$. 
+This is a $(n, -n, \ldots, n, -n)$ pretzel link.
+Then every rational tangle has slope $\pm
+1/n$, with alternating signs. The diagram $D_n$ has exactly $n$ twist
+regions, with exactly $n$ crossings in each region.
+
+Let $J_n$ be a link obtained by adding a crossing circle about every
+twist region, as well as the belt component $B$ of Figure
+\ref{fig:beltsum}.  Then, by the above discussion, $J_n$ is a belted
+sum of $n$ copies of the Borromean rings, hence
+$$\vol(S^3 \setminus J_n) \: = \: 2v_8 \, n \: = \: 2v_8 \, t(D_n).$$
+Furthermore, $K_n$ can be recovered from $J_n$ by $(\pm 1, n/2)$ Dehn
+filling on the crossing circles and meridional Dehn filling on the
+belt component $B$.
+ 
+By \cite[Theorem 3.8]{fp:twisted}, there is an embedded horospherical
+neighborhood of the cusps of $J_n$, such that in each of the many
+$3$--punctured spheres in $S^3 \setminus J_n$, the cusp neighborhoods
+of the $3$ punctures are pairwise tangent. Then, by \cite[Corollary
+  3.9 and Theorem 3.10]{fp:twisted}, the Dehn filling curves have the
+following length on the horospherical tori:
+\begin{itemize}
+\item The meridian of the belt $B$ has length $\ell(\mu) \geq n$,
+\item The $(\pm 1, n/2)$ curves on the crossing circles have length  $\ell \geq \sqrt{n^2 + 1}$.
+\end{itemize}
+In particular, each filling curve has length at least $n$.
+
+Now, we may use \cite[Theorem 1.1]{fkp:filling} to bound the change in
+volume under Dehn filling. As a corollary of that theorem, it follows
+that when several cusps of a manifold $M$ are filled along slopes of
+length at least $\ell_{\min} > 2\pi$, the additive change in volume
+satisfies
+$$\Delta V \: \leq \: \frac{6 \pi \cdot \vol(M)}{\ell_{\min}^2 } .$$
+(Deriving this corollary requires expanding the Taylor series for
+$(1-x)^{3/2}$; see \cite[Section 2.3]{fkp:filling}.) 
+In our setting, $\vol(S^3 \setminus J_n) = 2v_8 \, n$, and all the
+filling curves also have length at least $n$. Thus 
+$$2v_8 \, t(D_n) - \vol(S^3 \setminus K_n) \: = \: \Delta V \: \leq \:  (6 \pi \cdot 2 v_8 \cdot n)  / n^2,$$
+which becomes arbitrarily small as $n \to \infty$. Thus the upper
+bound on volume is sharp.
+\end{proof}
+
+\begin{remark}	
+The bounds on the change of volume under Dehn filling, obtained in
+\cite{fkp:filling}, can be fruitfully combined with the results of
+this chapter. This combination results in relations between simple
+diagrammatic quantities (such as the twist number of an $A$--adequate
+knot) and the hyperbolic volume of 3--manifolds obtained by Dehn
+surgery on a that knot.  For example, one may combine Theorem
+\ref{thm:monte-volume} with \cite[Theorem 3.4]{fkp:filling} and obtain
+the following: Let $K \subset S^3$ be a Montesinos knot as in Theorem
+\ref{thm:monte-volume}, and let $N$ be a hyperbolic manifold obtained
+by $p/q$--Dehn surgery along $K$, where $\abs{q} \geq 12$. Then
+$$\frac{v_8}{4} \left(1-\frac{127}{q^2}\right)^{3/2} \: (t(D)-1) \: <\: \vol(N) \: < \: 2 v_8 \, t(D).$$
+\end{remark}
+\smallskip
+
+
+\section{Essential surfaces and colored Jones polynomials}\label{sec:jones-apps}
+For a knot $K$ let
+$$J^n_K(t)= \alpha_n t^{m_n}+ \beta_n t^{m_n-1}+ \ldots + \beta'_n
+t^{r_n+1}+ \alpha'_n t^{r_n},$$ denote its $n$-th \emph{colored Jones
+  polynomial}\index{colored Jones polynomial}.  One recently observed
+relation between the colored Jones polynomials and classical topology is the \emph{slope conjecture}\index{slope conjecture} of
+Garoufalidis \cite{garoufalidis:jones-slopes}, which postulates that
+the sequence of degrees of the colored Jones polynomials detects
+certain boundary slopes of a knot $K$. This conjecture has been proved
+for several classes of knots \cite{dunfield-garoufalidis:2fusion,
+  fkp:PAMS, garoufalidis:jones-slopes}, including a proof by the
+authors for the family of adequate knots \cite{fkp:PAMS}. See Theorem
+\ref{thm:slopes} in the Introduction for a precise statement.
+
+
+In the same spirit, we can now show that certain coefficients of
+$J^n_K(t)$ measure how far the surface $S_A$ is from being a fiber.
+We need the following lemma; a similar statement holds for
+$B$--adequate diagrams.
+
+\begin{lemma}\label{lemma:stabilized}\index{$\GRA$, $\GRB$: reduced state graph!relation to Jones coefficients}\index{$\beta_K$, $\beta_K'$!in terms of $\chi(\GRA)$ or $\chi(\GRB)$}
+Let $D=D(K)$ be an $A$--adequate diagram with reduced all--$A$ state
+graph $\GRA$.  Then for every $n>1$
+\begin{enumerate}
+\item $\abs{\alpha'_n}=1 $; and
+\item $\abs{\beta'_n}= 1 -\chi(\GRA)$,
+\end{enumerate}
+where as above $ \alpha'_n$, $\beta'_n$ are the last and next-to-last coefficients of $J^n_K(t)$.
+\end{lemma}
+
+\begin{proof}
+Part (1) is proved in \cite{lickorish:book}; part (2) is proved in
+\cite{dasbach-lin:head-tail}. See \cite{dfkls:determinant} for an alternate proof of both results.
+\end{proof}
+
+\begin{define}\label{def:stablevalue}\index{stable value}
+With the setting and notation of Lemma \ref{lemma:stabilized}, we
+define the \emph{stable penultimate coefficient}\index{colored Jones polynomial!stable coefficients}\index{stable coefficients} of $J^n_K(t)$ to be
+$\beta'_K:=\abs{\beta'_n}$\index{$\beta_K$, $\beta_K'$}, for $n>1$. For
+completeness we define the \emph{stable last
+  coefficient} to be
+$\alpha'_K:=\abs{ \alpha'_n}=1 $.
+
+We also define $\epsilon'_K=1$\index{$\epsilon_K$, $\epsilon'_K$} if $\beta'_K=0$
+and 0 otherwise.
+
+Similarly, for a $B$--adequate knot $K$, we define the \emph{stable
+  second coefficient}\index{colored Jones polynomial!stable coefficients}\index{stable coefficients} of $J^n_K(t)$ to be
+$\beta_K:=\abs{\beta_n}$, for $n>1$, and the
+\emph{stable first coefficient} to be
+$\alpha_K:=\abs{ \alpha_n}=1 $.  We also define
+$\epsilon_K=1$ if $\beta_K=0$ and 0 otherwise.
+\end{define}
+
+The next result, which is a corollary of Theorem \ref{thm:fiber-tree},
+shows that the stable coefficients $\beta'_K$, $\beta_K$ are exactly
+the obstructions to $S_A$ or $S_B$ being fibers. We only state the
+result for $A$--adequate links.
+
+
+\begin{corollary}\label{cor:beta-fiber}\index{fiber!detected by Jones coefficient}\index{$\beta_K$, $\beta_K'$!detects fiber surfaces}
+For an $A$--adequate link $K$, the following are equivalent:
+\begin{enumerate}
+\item\label{item:beta=0} $\beta'_K=0$. 
+\item\label{item:fiber-every} For \emph{every} $A$--adequate diagram of $D(K)$,  $S^3 \setminus K$ fibers over $S^1$ with fiber the corresponding state surface $S_A = S_A(D)$. 
+\item\label{item:ibundle-some} For \emph{some} $A$--adequate diagram $D(K)$,  $M_A = S^3 \cut S_A$ is an $I$--bundle over $S_A(D)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By Lemma \ref{lemma:stabilized}, $\beta'_K=0$ precisely when $\GRA$ is
+a tree, for every $A$--adequate diagram of $K$. Thus $\eqref{item:beta=0} \Rightarrow \eqref{item:fiber-every}$ follows immediately from Theorem
+\ref{thm:fiber-tree} on page \pageref{thm:fiber-tree}. The implication $\eqref{item:fiber-every} \Rightarrow \eqref{item:ibundle-some}$ is trivial, by specializing to a particular $A$--adequate diagram. Finally, $\eqref{item:ibundle-some} \Rightarrow \eqref{item:beta=0}$ is again immediate from Theorem
+\ref{thm:fiber-tree}  and Lemma \ref{lemma:stabilized}.
+\end{proof}
+
+\begin{remark}\label{rem:genus-detect}
+Given a knot $K$, the \emph{Seifert genus}\index{Seifert genus} $g(K)$
+is defined to be the smallest genus over all orientable surfaces
+spanned by $K$.  Since a fiber realizes the genus of a knot
+\cite{burde-zieschang:knots}, Corollary \ref{cor:beta-fiber} implies
+that $g(K)$ can be read off from any $A$--adequate diagram of $K$ when
+$\beta'_K = 0$.  Since $\GA$ is a spine for $S_A$ (Lemma
+\ref{lemma:ga-spine}), in this case we have
+$$g(K)=\frac{1 - \chi(\GA)}{2}.$$
+\end{remark}
+
+
+
+Note that $\abs{\beta_K'}-1+\epsilon'_K=0$ precisely when
+$\abs{\beta_K'} \in \{0, 1\}$.  By Corollary \ref{cor:beta-fiber}, having $\beta'_K=0$ corresponds to $S_A$ being a fiber. Our next result is that $\abs{\beta_K'} = 1$ precisely when $M_A$ is a book of $I$--bundles (hence, $S_A$ is a fibroid) of a particular type.
+
+\begin{theorem}\label{thm:fibroid-detect}\index{book of $I$--bundles!detected by Jones coefficient}\index{fibroid!detected by Jones coefficient}\index{$\beta_K$, $\beta_K'$!detects book of $I$--bundles}
+Let $K$ be an $A$--adequate link, and let $\beta'_K$ be as in
+Definition \ref{def:stablevalue}.  Then the following are equivalent:
+\begin{enumerate}
+\item\label{item:beta=1} $\abs{\beta'_K}=1$.
+\item\label{item:fibroid-every} For \emph{every} $A$--adequate diagram of $K$, the 
+corresponding 3--manifold $M_A$ is a book of
+  $I$--bundles, with $\chi(M_A)= \chi(\GA) - \chi(\GRA)$, and is not a
+  trivial $I$--bundle over the state surface $S_A$.
+\item\label{item:fibroid-some} For  \emph{some} $A$--adequate diagram of $K$, the 
+corresponding 3--manifold $M_A$ is a book of
+  $I$--bundles, with $\chi(M_A)= \chi(\GA) - \chi(\GRA)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $\eqref{item:beta=1} \Rightarrow \eqref{item:fibroid-every}$, suppose that $\abs{\beta_K'}=1$, and let $D$ be an $A$--adequate diagram. Then, by Theorem \ref{thm:guts-general} and Lemma \ref{lemma:stabilized}, 
+$$\negeul(\guts(M_A)) \: =\: \negeul(\GRA) - ||E_c|| \: = \:  1 - \abs{\beta_K'}  - ||E_c|| \: \leq \: 0.$$ 
+Since $\negeul(\cdot) \geq 0$ by definition, it follows that $\chi(\guts(M_A)) = 0$, hence $\guts(M_A) = \emptyset$. In other words, if there are no guts, all of $M_A$ is a book of $I$--bundles. But, by Corollary \ref{cor:beta-fiber}, $M_A$ cannot be an $I$--bundle over $S_A$, because $\abs{\beta'_K} \neq 0$.
+
+\smallskip
+
+$\eqref{item:fibroid-every} \Rightarrow \eqref{item:fibroid-some}$ is trivial.
+
+\smallskip
+
+For $\eqref{item:fibroid-some} \Rightarrow \eqref{item:beta=1}$, suppose that for some $A$--adequate diagram, $M_A$ is a book of $I$--bundles, satisfying $\chi(M_A)= \chi(\GA) - \chi(\GRA)$. 
+By equation \eqref{eq:alexander} on page \pageref{eq:alexander}, this means $\chi(\GRA) = 0$. Thus, by Lemma \ref{lemma:stabilized}, $\abs{\beta_K'} = 1$.
+\end{proof}
+
+
+
+One of the main results in this manuscript is the following theorem, which
+shows that $\beta'_K$ monitors the topology of $M_A$ quite effectively.
+
+\begin{theorem} \label{thm:jonesguts}\index{guts!in terms of Jones coefficients}\index{$\beta_K$, $\beta_K'$!relation to guts}
+Let $D=D(K)$ be a prime $A$--adequate diagram of a link $K$ with prime
+polyhedral decomposition of $M_A = S^3\cut S_A$ and let $\beta'_K$ and
+and $\epsilon'_K$ be as in Definition \ref{def:stablevalue}. Then we
+have
+$$|| E_c||\: + \: \negeul( \guts(M_A))= \:
+\abs{\beta'_K}-1+\epsilon'_K,$$ where $||E_c||$ is as in Definition \ref{def:ec}, on page \pageref{def:ec}.
+\end{theorem}
+
+There is a similar statement for the stable second coefficient of
+$J^n_K(t)$ of $B$--adequate links. If $D=D(K)$ be a prime
+$B$--adequate diagram of a link $K$, then
+$$|| E_c||\: + \: \negeul( \guts(M_B))= \:
+\abs{\beta_K}-1+\epsilon_K,$$ where again $||E_c||$ is the smallest number of complex disks required to span the $I$--bundle of the upper polyhedron, as in Definition \ref{def:ec} on page \pageref{def:ec}.
+
+
+\smallskip
+
+
+\begin{proof}
+By Theorem \ref{thm:guts-general}, page \pageref{thm:guts-general}, we
+have
+$$\negeul(\guts(M_A))\: + \: || E_c||=\: \negeul(\GRA).$$
+By Definition \ref{def:neg-euler} on page
+\pageref{def:neg-euler},
+$$ \negeul(\GRA)=\: -\chi(\GRA)\: + \:  \chi_{+}(\GRA),$$
+where $ \chi_{+}(\GRA)=1$ if $\GRA$ is tree and 0 otherwise.
+By Lemma \ref{lemma:stabilized}(2)
+$$\abs{\beta'_K}-1=-\chi(\GRA),$$ which implies that
+$\abs{\beta'_K}=0$ if and only if $\GRA$ is a tree. This in turn
+implies that $\abs{\beta'_K}=0$ if and only if $ \chi_{+}(\GRA)=1$.
+Combining all these we see that the quantity
+$$\epsilon'_K:=\negeul(\guts(M_A))\: + \: || E_c||-\abs{\beta'_K}+
+1,$$ is equal to 1 if $\abs{\beta'_K}=0$ and 0 otherwise. This proves
+the equation in the statement of the theorem.
+\end{proof}
+
+A simpler version of Theorem \ref{thm:jonesguts} is
+Theorem \ref{thm:no2loops}, which was stated in the
+introduction. 
+
+\begin{theorem}\label{thm:no2loops}
+Suppose $K$ is an $A$--adequate link whose stable penultimate coefficient is $\beta_K' \neq 0$.
+Then, for every $A$--adequate diagram $D(K)$,
+$$\negeul( \guts(M_A)) + || E_c ||\: = \: \abs{\beta'_K} - 1, $$
+where $|| E_c|| \geq 0$ is as in Definition \ref{def:ec}.
+Furthermore, if $D$ is prime and every 2--edge loop in $\GA$ has edges belonging to
+the same twist region, then $||E_c|| = 0$ and 
+$$\negeul( \guts(M_A)) \: = \: \abs{\beta'_K}- 1. $$
+\end{theorem}
+
+
+\begin{proof}
+The first equation of the theorem follows immediately from Theorem \ref{thm:jonesguts}, since $\epsilon_K' = 0$ when $\beta_K' \neq 0$. The second equation of the theorem follows by combining Corollary \ref{cor:onlybigons} with Lemma \ref{lemma:stabilized}, since $|| E_c || =0$ when the edges of each 
+ 2--edge loop in $\GA$ the
+edges belong in the same twist region of the diagram.
+\end{proof}
+
+
+
+When $|| E_c||=0$, Theorem \ref{thm:jonesguts} provides particularly
+striking evidence that coefficients of the Jones polynomials measure
+something quite geometric: when $\abs{\beta'_K}$ is large, the link
+complement $S^3 \setminus K$ contains essential surfaces that are
+correspondingly far from being fibroids.  As a result, if $K$ is
+hyperbolic, $S^3 \setminus K$ is forced to have large volume.  As
+noted earlier, classes of links with $|| E_c||=0$ include alternating
+knots and Montesinos links.  In this case we have the following.
+
+\begin{corollary}\label{cor:monte-exact}\index{guts!for Montesinos links}\index{Montesinos link!guts of state surface}
+Suppose $K$ is a Montesinos link with a reduced admissible diagram
+$D(K)$ that contains at least three tangles of positive slope.  Then
+$$\negeul( \guts(M_A))= \abs{\beta'_K}-1.$$
+Similarly, if $D(K)$ contains at least three tangles of negative
+slope, then 
+ $$\negeul( \guts(M_B))=\abs{\beta_K}-1.$$
+\end{corollary}
+
+\begin{proof}
+Suppose that $D(K)$ has $r \geq 3$ tangles of positive slope.  Then
+Theorem \ref{thm:monteguts} on page \pageref{thm:monteguts} implies
+that $\negeul( \guts(M_A)) = \negeul (\GRA)$. Furthermore, observe in
+Figure \ref{fig:tangle-decomp} on page \pageref{fig:tangle-decomp}
+that the graph $\GA$ contains at least one loop of length $r \geq 3$;
+this is the loop that spans every positive tangle west to east.  All
+the edges of this loop are distinct in $\GRA$. Thus $\GRA$ contains at
+least one non-trivial loop, and is not a tree. Therefore, by Lemma
+\ref{lemma:stabilized} on page \pageref{lemma:stabilized},
+$$\negeul( \guts(M_A)) \: = \: \negeul(\GRA) \: = \:  - \chi(\GA) \: = \: \abs{\beta'_K}-1.$$
+
+The argument for three negative tangles is identical.
+\end{proof}
+
+\section{Hyperbolic volume and colored Jones polynomials}\label{sec:jones-volume}
+
+If the volume conjecture is true, then for large $n$, it would imply a
+relation between the volume of a knot complement $S^3 \setminus K$ and coefficients of
+$J^n_K(t)$.  For example, for $ n \gg 0$ one would have
+$\vol(S^3\setminus K) < C || J^n_K||$, where $|| J^n_K||$ denotes the
+$L^1$--norm of the coefficients of $J_K^n(t)$ and $C$ is an
+appropriate constant.  A series of articles
+written in recent years \cite{dasbach-lin:head-tail, fkp:filling, fkp:conway, fkp:farey}
+ has established such relations for several
+classes of knots. In fact, in all the known cases the upper bounds on
+volume are paired with similar lower bounds. In several cases, our results here
+provide an intrinsic and satisfactory explanation for the existence of
+the lower bounds.
+
+To illustrate this, let us look at the example of hyperbolic links $K$
+that have diagrams $D=D(K)$ that are positive closed braids, such that
+each twist region has at least seven crossings.  As before, let
+$\beta_K, \beta'_K$ denote the stable second and penultimate
+coefficients of of $J^n_K(t)$ (Definition \ref{def:stablevalue}).
+Corollary 1.6 of \cite{fkp:filling} states that the quantity
+$\abs{\beta_K} + \abs{\beta'_K}$ provides two--sided bounds for the
+volume $\vol(S^3 \setminus K)$.  As we saw in the the discussion
+before Theorem \ref{thm:positive-volume}, the graph $\GRB$ is a tree,
+hence $\beta_K = 0$. Thus the two--sided bound on volume is in terms
+of $\abs{\beta'_K}$ alone. However, since the argument of
+\cite{fkp:filling} is somewhat indirect (requiring twist number as an intermediate quantity), 
+the upper and lower bounds
+differ by a factor of about $86$.
+
+Our results in this monograph (Corollary \ref{cor:onlybigons}) reveal
+that the quantity $\abs{\beta'_K}-1$ realizes the guts of the
+incompressible surface $S_A$; hence, in the light of Theorem
+\ref{thm:ast-estimate}, we expect it to show up as a lower bound on
+the volume of $S^3\setminus K$. In fact we can now show that
+$\abs{\beta'_K}-1$ gives two--sided bounds on the volume of positive
+braids that have only three crossings per twist region, rather than
+seven. Furthermore, because the argument using guts is more direct and
+intrinsic, the factor between the upper and lower bounds is now about
+$4.15$.
+
+
+\begin{corollary}\label{cor:positive-vol-jones}\index{hyperbolic volume!of positive braids}\index{positive braid!hyperbolic volume}\index{braid!hyperbolic volume}\index{hyperbolic volume!in terms of Jones coefficients}\index{$\beta_K$, $\beta_K'$!relation to volume}
+Suppose that a hyperbolic link $K$ is the closure of a positive braid
+$b=\sigma_{i_1}^{r_1}\sigma_{i_2}^{r_2} \cdots \sigma_{i_k}^{r_k}$,
+where $r_j \geq 3$ for all $1\leq j\leq k$. Then
+$$v_8 \, ( \abs{\beta'_K}-1 )\: \leq \:\vol(S^3 \setminus K) \: < \: 15 v_3 \, (\abs{\beta'_K}-1) - 10 v_3,$$ 
+where $v_3 = 1.0149...$ is the volume of a regular ideal tetrahedron  
+and $v_8 = 3.6638...$ is the volume of a regular ideal octahedron.
+\end{corollary}
+
+\begin{proof}
+By Lemma \ref{lemma:positive-twist}, the graph $\GA$ has no $2$--edge
+loops, and $\chi(\GA) = \chi(\GRA) < 0$. Thus, by Corollary
+\ref{cor:no2edge-volume},
+$$\vol(S^3 \setminus K) \: \geq \: -v_8 \,  \chi(\GRA) \: = \: v_8 (\abs{\beta'_K} -1).$$
+
+For the upper bound on volume, we also use Lemma
+\ref{lemma:positive-twist}.  The estimate of that lemma implies that
+$$t(D) \: \leq \: - \tfrac{3}{2} \, \chi(\GRA) \: = \: \tfrac{3}{2}
+\abs{\beta'_K} - \tfrac{3}{2}.$$
+Combined with Agol and D.\ Thurston's bound $\vol(S^3 \setminus K) < 10v_3
+(t(D) -1)$, this completes the proof.
+\end{proof}
+
+
+A second result in this vein concerns Montesinos knots and links.
+
+\begin{corollary}\label{cor:jones-volumemonte}\index{hyperbolic volume!of Montesinos links}\index{Montesinos link!hyperbolic volume}\index{hyperbolic volume!in terms of Jones coefficients}\index{$\beta_K$, $\beta_K'$!relation to volume}
+Let $K \subset S^3$ be a Montesinos link with a reduced Montesinos
+diagram $D(K)$.  Suppose that $D(K)$ contains at least three positive
+tangles and at least three negative tangles.  Then $K$ is a hyperbolic
+link, satisfying
+$$ v_8 \left( \max \{ \abs{\beta_K}, \abs{\beta'_K} \} -1 \right) \:
+\leq \: \vol(S^3 \setminus K) \: < \: 4 v_8 \left( \abs{\beta_K} +
+\abs{\beta'_K} -2 \right) + 2 v_8 \, (\# K),$$
+where $\#K$ is the number of link components of $K$.
+\end{corollary}
+
+We remark that the number of link components $\# K$ is recoverable
+from the Jones polynomial evaluated at $1$: $J_K(1) = (-2)^{\#K-1}$.
+See \cite{jones:announce}.
+
+
+\begin{proof}
+The lower bound on volume is Theorem \ref{thm:ast-estimate} combined
+with Corollary \ref{cor:monte-exact}. For the upper bound on volume,
+we combine the upper bound of Theorem \ref{thm:monte-volume} with the
+estimate of Lemma \ref{lemma:monte-twist}:
+\begin{eqnarray*}
+\vol(S^3 \setminus K) & < & 2 v_8 \, t(D) \\
+& \leq & 2 v_8 \left(  -2 \chi(\GRA) -2 \chi(\GRA) + \# K \right) \\
+& = & 4 v_8  \left(  \abs{\beta_K} + \abs{\beta'_K} -2 \right) + 2 v_8 \, (\# K).
+\end{eqnarray*}
+
+\vspace{-3ex}
+\end{proof}
+
+

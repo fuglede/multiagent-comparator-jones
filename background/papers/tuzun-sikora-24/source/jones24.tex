@@ -1,0 +1,334 @@
+% Latex file.
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,hyperref}
+%eg. \parbox{0.3in}{\includegraphics[height=0.3in]{pic.pdf}}
+\usepackage{graphicx,float,hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows}
+%\usepackage{refcheck}
+
+%%%%%  ENVIRONMENT DEFINITIONS %%%%%%%%%%%%%%%%
+
+\newtheorem{theorem}{Theorem}%[section] %needed first because it defines the counter
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{examples}[theorem]{Examples}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{remarks}[theorem]{Remarks}
+ 
+\newcommand{\bcon}{\begin{conjecture}}
+\newcommand{\econ}{\end{conjecture}}
+\newcommand{\bcor}{\begin{corollary}}
+\newcommand{\ecor}{\end{corollary}}
+\newcommand{\bdf}{\begin{definition}}
+\newcommand{\edf}{\end{definition}}
+\newcommand{\beq}{\begin{equation}}
+\newcommand{\eeq}{\end{equation}}
+\newcommand{\bexa}{\begin{example}}
+\newcommand{\eexa}{\end{example}}
+\newcommand{\bexe}{\begin{exercise}}
+\newcommand{\eexe}{\end{exercise}}
+\newcommand{\bfac}{\begin{fact}}
+\newcommand{\efac}{\end{fact}}
+\newcommand{\bite}{\begin{itemize}}
+\newcommand{\eite}{\end{itemize}}
+\newcommand{\blem}{\begin{lemma}}
+\newcommand{\elem}{\end{lemma}}
+\newcommand{\bprb}{\begin{problem}}
+\newcommand{\eprb}{\end{problem}}
+\newcommand{\bpro}{\begin{proposition}}
+\newcommand{\epro}{\end{proposition}}
+\newcommand{\bprof}[1]{\noindent{\it Proof of #1:}}
+\newcommand{\bque}{\begin{question}}
+\newcommand{\eque}{\end{question}}
+\newcommand{\brem}{\begin{remark}}
+\newcommand{\erem}{\end{remark}}
+\newcommand{\bthm}{\begin{theorem}}
+\newcommand{\ethm}{\end{theorem}}
+\newcommand{\bmat}{\begin{matrix}}
+\newcommand{\emat}{\end{matrix}}
+\renewcommand{\mp}{\marginpar}
+\newcommand{\rfill}{\mbox{}~\hfill}
+
+\newcommand{\be}{\begin}
+\newcommand{\en}{\end}
+\newcommand{\bpr}{\begin{proof}}
+\newcommand{\epr}{\end{proof}}
+
+%%%%% SYMBOL DEFINITIONS %%%%%%%%%%
+
+\newcommand{\xra}{\xrightarrow}
+\newcommand{\hra}{\hookrightarrow}
+\newcommand{\lb}{\label}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\comment}[1]{\,}
+\newcommand{\wh}{\widehat}
+\newcommand{\cal}{\mathcal}
+\newcommand{\p}{\partial}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+
+\newcommand{\X}{\mathcal X}
+\renewcommand{\L}{\mathcal L}
+\newcommand{\h}{\mathfrak h}
+\newcommand{\g}{\mathfrak g}
+\renewcommand{\u}{\mathfrak u}
+\renewcommand{\t}{\mathfrak t}
+
+\newcommand{\B}{\mathbb B}
+\newcommand{\T}{\mathbb T}
+\newcommand{\K}{\mathbb K}
+
+\newcommand{\inft}{
+\begin{tikzpicture}[scale=0.03528, baseline={([yshift=-.5ex]current bounding box.center)}]
+\draw (0,-13) arc [radius=9, start angle=-45, end angle=45];
+\draw (10,0) arc [radius=9, start angle=135, end angle=225];
+\end{tikzpicture}}
+\newcommand{\zerot}{
+\begin{tikzpicture}[scale=0.03528,baseline={([yshift=-.5ex]current bounding box.center)}]
+\draw (0,-4) arc [radius=9, start angle=135, end angle=45];
+\draw (12,6) arc [radius=9, start angle=-45, end angle=-135];
+\end{tikzpicture}}
+
+
+\newcommand{\ve}{\varepsilon}
+\newcommand{\bu}{$\bullet$}
+\setlength{\unitlength}{1in}
+\newcommand{\vs}{\vspace*{.1in}}
+\newcommand{\pmo}{{\pm 1}}
+
+\newcommand{\diag}[2]{\parbox{#2}{\includegraphics[width=#2]{#1}}} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% TITLE, AUTHORS, ABSTRACT
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Verification Of The Jones Unknot Conjecture Up To 24 Crossings}
+
+\author{Robert E. Tuzun, Adam S. Sikora}
+
+%\thanks{The author acknowledges support from U.S. National Science Foundation grants DMS 1107452, 1107263, 1107367 "RNMS: GEometric structures And Representation varieties" (the GEAR Network).}
+
+%\date{}
+
+%\keywords{character variety}
+%\subjclass[2010]{
+%14D20, %Algebraic moduli problems, moduli of vector bundles
+%14L30, %Group actions on varieties or schemes (quotients) [See also 13A50, 14L24, 14M17
+%20C15, %Ordinary representations and characters
+%13A50, %Actions of groups on commutative rings; invariant theory
+%14L24 % Geom Inv Theory
+%}
+
+
+\begin{document}
+
+\thispagestyle{empty}
+
+\begin{abstract}
+Extending upon our previous work, we verify the Jones Unknot Conjecture for all knots up to $24$ crossings. 
+We describe the method of our approach and analyze the growth of the computational complexity of its different components. 
+\end{abstract}
+
+\address{244 Math Bldg, University at Buffalo, SUNY, Buffalo, NY 14260}
+\email{retuzun@buffalo.edu, asikora@buffalo.edu}
+
+\pagestyle{myheadings}
+
+\maketitle
+
+%\markboth{\hfil{\sc ADAM S. SIKORA}\hfil}
+%{\hfil{\sc SHORT TITLE}\hfil}
+
+\section{Introduction}
+
+The Jones conjecture states that the Jones polynomial distinguishes all non-trivial knots from the trivial one. 
+It is a striking statement implying that the Jones polynomial which is a quantum-physics inspired and still mysterious invariant of knots contains a very strong topological information. Jones proposed it as one of the challenges for mathematics in the 21st century in \cite{Jo}.
+
+The main result of this paper is:
+
+\begin{theorem}%\lb{}
+The Jones polynomial distinguishes all knots with diagrams up to 24 crossings from the unknot. 
+\end{theorem}
+
+This is an extension of our earlier work \cite{TS}. That paper includes also references to other people's work on this conjecture.
+
+\section{Description of the method}
+
+By a {\em $2$-tangle} is a $1$-manifold $T$ embedded into a $3$-ball $B^3$ with endpoints at distinguished points $b_1,...,b_4\in \p B^{3}$.  Tangles are considered up to isotopy in $B^3$ fixing $\partial B^3.$
+
+Tangles obtained from the zero tangle $\zerot$ by a sequence of operations below are called {\em algebraic,}  \cite{Co}.
+
+\begin{figure}[h]
+\begin{center}
+\diag{tangleoperations.pdf}{2.5in}
+\end{center}
+\caption{Tangle addition, multiplication, and twists}
+%\lb{f-internal-v}
+\end{figure}
+
+A closure of an algebraic tangle is an {\em algebraic} or {\em arborescent link}.
+
+A {\em Conway polyhedron} is an edge-connected 4-valent simple planar graph with no regions with just two vertices. %bisection width $4.$ 
+(Such polyhedra are called simple polyhedra in \cite{Co}.)
+An important observation of Conway is that each knot is either algebraic or has a diagram obtained by filling the 4-valent vertices of a Conway polyhedron with algebraic tangles. Roughly speaking we use that approach to generate all necessary knot diagrams. 
+
+The notion of the Kauffman bracket can be extended to framed tangles, since each of them can be expressed as\vspace*{.1in} 
+
+\centerline{$T=p\cdot \zerot+ q\cdot \inft$\ ,}\vspace*{.1in} 
+
+where $p,q\in \Z[A^{\pmo}]$ are uniquely defined.
+We call $[T]=(p,q)$ the {\em Kauffman bracket} of $T.$
+
+%We first define a few terms.
+A tangle $T$ is {\em algebraically trivializable} if its Kauffman bracket $[T]=(p(A),q(A))$ is such that 
+$p(A)r(A) + q(A)s(A) = 1$ for some $r(A),s(A)\in \Z[A^{\pm 1}]$.
+For example, $T$ with $[T]=(3A, 2)$ is algebraically trivializable since $3A \cdot A^{-1} - 2 \cdot 1 = 1$,
+but $T$ with $[T]=(4A, 2)$ is not. 
+
+The importance of this  property stems from the fact that any potential counterexample to Jones conjecture
+is either a closure of an algebraically trivializable algebraic tangle or can be obtained by filling vertices of a Conway polyhedron with algebraically trivializable algebraic tangles. Additionally, we can assume that these tangles have no internal loops, like for example the (2,2)-pretzel tangle, since such tangles cannot be completed to a knot.
+
+The method used in this work was that of \cite{TS} with further optimizations implemented. It involved the following steps:
+\begin{enumerate} 
+\item Generation of knot diagrams of 24 crossings, by (a) considering all possible insertions of algebraically-trivializable algebraic tangles into Conway polyhedra resulting in 24 crossing diagrams and by (b) considering closures of all 24-crossing algebraic tangles. 
+\item Elimination of knot diagrams allowing a pass move which reduces either the number of crossings or the number of vertices in the corresponding Conway polyhedron.
+\item Computation of the determinants of the remaining knot diagrams by a divide-and-conquer method.
+\item Computation of the Kauffman bracket polynomials of determinant $1$ knot diagrams by a similar divide-and-conquer method. The diagrams with monomial Kauffman brackets are called \underline{candidates}.
+\item  Computation of the knot group presentations for the candidates $K$ using the computer program SnapPy \cite{Sn}. This program is higly efficient in finding finding the cyclic $\langle a \rangle$ presentation of $\pi_1(S^3-K)$, does confirming the triviality of $K.$ (This step is repeated if necessary, as SnapPy algorithm is non-deterministic.)
+\item Using other methods for knot diagrams for which SnapPy did not find the cyclic presentation. 
+%In a very few complicated knot diagrams of the unknot, SnapPy cannot
+%reduce the knot group presentation to its simplest form.
+\end{enumerate}
+
+Among the optimizations introduced for the 23 and 24 crossing knot testing was the analysis of mutations among Conway polyhedra and elimination of those related by mutation to other polyhedra already one the list and related to
+$4$-valent graphs which contain a bigon.
+
+\section{Computational Complexity}
+
+Computational complexity depend in part on the growth of number of Conway polyhedra with number
+of vertices (roughly between $3^{v}$ and $4^{v}$, as indicated in Table 1),
+and the number of trivializable algebraic tangles with number of crossings (roughly about
+$3^{n}$, as indicated
+in Table \ref{algtang_table}).  It should be noted that algebraic tangles with internal
+loops, such as the (2,2)-pretzel tangle, are not allowed since they would result in
+multi-component links.
+
+\begin{table}[H]
+\label{polyh_table}
+\title{Table 1.  Numbers of Conway polyhedra with $v$ vertices\\.}
+
+{\begin{tabular}{|rr|rr|}
+\hline
+$v$ & Total & $v$ & Total \\ \hline
+ 6 &      1 & 16 &     499 \\
+ 8 &      1 & 17 &    1473 \\
+ 9 &      1 & 18 &    4974 \\
+10 &      3 & 19 &   16296 \\
+11 &      3 & 20 &   56102 \\
+12 &     12 & 21 &  192899 \\
+13 &     19 & 22 &  674678 \\
+14 &     63 & 23 & 2381395 \\
+15 &    153 & 24 & 8468424 \\
+\hline
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\label{algtang_table}
+\title{Table 2.  Numbers of algebraic tangles (total and trivializable) with $c$ crossings (and no internal loops).}
+
+{\begin{tabular}{|rrr|rrr|}
+\hline
+$c$ & Total & Triv & $c$ & Total & Triv \\
+\hline
+1  &         1 &       1 & 10 &      4334 &     2589 \\
+2  &         1 &       1 & 11 &     15076 &     7754 \\
+3  &         2 &       2 & 12 &     53648 &    23572 \\
+4  &         4 &       4 & 13 &    193029 &    71124 \\
+5  &        12 &      12 & 14 &    698590 &   211562 \\
+6  &        36 &      30 & 15 &   2560119 &   633059 \\
+7  &       113 &      94 & 16 &   9422500 &  1866458 \\
+8  &       374 &     288 & 17 &  34935283 &  5478404 \\
+9  &      1242 &     836 & 18 & 130250565 & 15674910 \\ \hline
+\end{tabular}}
+\end{table}
+
+Although the number of $v$ vertex Conway polyhedra grows with $v$, Conway polyhedra with the larger number of vertices admit fewer knot diagrams with a given crossing number.
+The overall effect of these two patterns on determinant computation times is shown in Figure
+\ref{times}.  The sudden jump in the computation times between 21 and 22 crossings
+appears to be due to the relative speed of two different CPU types (i7-4790 for
+calculations for 21 or fewer crossings, and Intel Xeon L5520 for 22 or more crossings).
+The overall computation time for a $c$ crossing calculation is exponential in $c$, somewhere between
+$5^{c}$ and $7^{c}$.  Similar trends occur for number of diagrams tested (Figure
+\ref{num_tested}) and number of diagrams with monomial Kauffman brackets (Figure
+\ref{num_cand}). 
+
+\begin{figure}[H]
+\includegraphics[width=0.90\textwidth]{jonesxx5times.pdf} \\
+\caption{CPU times for non-algebraic knot diagrams generation and determinant testing.}
+\label{times}
+\end{figure}
+
+\begin{figure}[h]
+\includegraphics[width=0.90\textwidth]{jonesxx5nt.pdf}
+\caption{Number of non-algebraic knot diagrams tested for determinant. ``nc'' is the total crossing number.}
+\label{num_tested}
+\end{figure}
+
+\begin{figure}[H]
+\includegraphics[width=0.95\textwidth]{jonesxx5nc.pdf}
+\caption{Number of diagrams with monomial Kauffman bracket tested for unknottedness.}
+\label{num_cand}
+\end{figure}
+
+\section{Summary}
+
+The verification for 24 crossings required testing 59,361,435,729,041 non-algebraic knot diagrams and 185,317,928,640 algebraic knot diagrams, for a total of
+59,546,753,657,681 knot diagrams -- approximately 6 times the number of knot
+diagrams for 23 crossings.
+
+Computations for 24 crossings were performed on 8-core Intel Xeon L5520 processors operated by the Center for Computational Research at the University at Buffalo for a total of 41.8 core-years of wall-clock time.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+\begin{thebibliography}{9999}
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibitem[Co]{Co} J. H. Conway, An enumeration of knots and links and some of their algebraic properties,
+ In J. Leech (editor), Computational Problems in Abstract Algebra. Oxford, England. Pergamon Press, (1970) 329--358, \url{http://www.maths.ed.ac.uk/~aar/papers/conway.pdf}
+
+\bibitem[Ga]{Ga} S. Ganzell, Local moves and restrictions on the Jones polynomial, {\em J. Knot Theory
+and its Ramifications} {\bf 23} (2014) 1450011.
+
+\bibitem[Jo]{Jo} V.F.R. Jones, Ten problems, in Mathematics: Frontiers and Perspectives (American Mathematical Society Providence, 2000), pp. 79--91.
+
+\bibitem[Sn]{Sn} SnapPy, program for studying the topology and geometry of 3-manifolds, \url{www.math.uic.edu/t3m/SnapPy}
+
+\bibitem[TS]{TS} R. E. Tuzun and A. S. Sikora, Verification of the Jones unknot
+conjecture to 22 crossings, {\it J. Knot Theory and its Ramifications}
+{\bf 27} 1840009 (2018).
+
+%\bibitem[TS2]{TS2} R. E. Tuzun and A. S. Sikora, Verification of the Jones unknot conjecture up to 23 crossings, arXiv:1809.02285
+
+%\bibitem[B1]{B1} A. Borel, Sous-groupes commutatifs et torsion des groupes de Lie compacts connexes, {\em Tohoku Math. J.} {\bf 13} (1961), no. 2, 216--240.
+
+\end{thebibliography}
+
+\end{document} 

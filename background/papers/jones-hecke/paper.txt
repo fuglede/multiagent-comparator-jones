@@ -1,0 +1,2981 @@
+Hecke Algebra Representations of Braid Groups and Link Polynomials
+Author(s): V. F. R. Jones
+Source: Annals of Mathematics , Sep., 1987, Second Series, Vol. 126, No. 2 (Sep., 1987),
+pp. 335-388
+Published by: Mathematics Department, Princeton University
+
+Stable URL: https://www.jstor.org/stable/1971403
+
+JSTOR is a not-for-profit service that helps scholars, researchers, and students discover, use, and build upon a wide
+range of content in a trusted digital archive. We use information technology and tools to increase productivity and
+facilitate new forms of scholarship. For more information about JSTOR, please contact support@jstor.org.
+
+Your use of the JSTOR archive indicates your acceptance of the Terms & Conditions of Use, available at
+https://about.jstor.org/terms
+
+
+
+
+            is collaborating with JSTOR to digitize, preserve and extend access to Annals of Mathematics
+
+
+
+
+                                                    This content downloaded from
+                                  64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                                            All use subject to https://about.jstor.org/terms
+                            Annals of Mathematics, 126 (1987), 335-388
+
+
+
+
+                Hecke algebra representations
+                   of braid groups and link
+                         polynomials
+
+                                       By V. F. R. JONES
+
+
+                                             Abstract
+
+     By studying representations of the braid group satisfying a certain quadratic
+relation we obtain a polynomial invariant in two variables for oriented links. It is
+expressed using a trace, discovered by Ocneanu, on the Hecke algebras of type
+A. A certain specialization of the polynomial, whose discovery predated and
+inspired the two-variable one, is seen to come in two inequivalent ways, from a
+Hecke algebra quotient and a linear functional on it which has already been used
+in statistical mechanics. The two-variable polynomial was first discovered by
+Freyd-Yetter, Lickorish-Millet, Ocneanu, Hoste, and Przytycki-Traczyk.
+
+
+
+                                        0. Introduction
+
+     This paper initiates the detailed study of representations of Artin's braid
+groups Bn which arise from the Hecke algebras of type An -. There appears
+be no direct understanding of these representations so our approach will be via
+generators and relations. The braid group Bn has a presentation
+( 1 ... n - 1 1 aiai + la=ai + lai ai + 1 i = 1, 2, ..., n-2, 2 iaj = agi', i-j
+and the Hecke algebra H(q, n) of type An-, has a presentation
+(gl) * gn-1190 I (qlg ,i= ,.,n1 igi+igi = gi+lgigi+i,
+i = 1,2,...,n - 2, gig; = gjgi, Ii ? 2), where q is a parameter. Our
+attitude will be that q is a complex number which may take any value. Thus
+for each q # 0, Bn has a representation inside H(q, n) obtained by sending
+ai to gi.
+     There seems to be no a priori reason why these representations should be of
+interest but we shall show that in fact they are. For generic q it is possible that
+they are faithful.
+     The geometric picture of braids gives relations with links in 3-space. We
+shall see how two such relations are connected with linear functionals on the
+Hecke algebras. The first is a trace defined, by Ocneanu, inductively from the
+relations tr(ab) = tr(ba), tr(1) = 1, and tr(xgn) = z tr(x) where x e H(q, n)
+
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 336         V.      F.       R.        JONES
+
+
+and H(q, n) is embedded in H(q, n + 1) by identifying the gi's. The parameter
+z is another complex number independent of q. The trace will be a two-variable
+polynomial invariant of oriented links discovered independently by Lickorish and
+Millet, Freyd and Yetter, Ocneanu, and Hoste ([14]). One of its specializations is
+the classical Alexander polynomial of [2]. We refer to [22] for a treatment of it
+from a different point of view.
+     The other linear functional is more difficult to define and lives on a quotient
+of the Hecke algebra in which the relation
+
+
+                gigi+lgi + gigi+l + gi+lgi + gj + gi+l + 1 = 0
+
+is satisfied. It corresponds to unoriented links via the theory of plats ([7]).
+Remarkably, the invariant so defined is a specialization of the one coming from
+the trace and was discovered first as an invariant of oriented links in [16]. This
+second linear functional occurs in statistical mechanics as the partition function
+in the Potts and "ice-type" models (see [4], [42]).
+     A topological interpretation of these invariants is lacking at present. In this
+direction it would seem very important to understand the representations of the
+braid groups in H( q, n) in a more intrinsic manner, in particular the meaning of
+the parameters q and z. This might also show how to use the other Hecke
+algebras (not of type A,,-), and their rich representation theory, in some fi
+related to knots.
+     While very few of our results will use the theory of von Neumann algebras,
+it should be pointed out that they were the starting point of this work and
+continue to motivate many of the results. A deeper understanding of subfactors
+of finite index (see [17], [18]) will almost certainly clarify many of the topological
+questions.
+     The author would like to single out Joan Birman among the many recipients
+of his thanks. Her contribution to this new topic has been of inestimable
+importance.
+
+
+                                          1. Braids and links
+
+     Braids are formed when n points on a horizontal plane are connected by n
+strings to n points on another horizontal plane directly below the first n points.
+The strings are not allowed to go back upwards at any point in their travel. The
+braid group Bn on n strings is the group formed by appropriate isotopy classes of
+braids with the obvious concatenation operation. The n points may be supposed
+to lie on a single straight line which gives rise to an obvious preferred embedding
+of Bn in Bn+1 and to a preferred set of generators called al. 2) ) An-l given
+
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+                              HECKE ALGEBRA REPRESENTATIONS 337
+
+
+
+by the following picture:
+
+                                         1    2   i   i+     1    n
+
+
+
+
+                                U. = I S I
+                                               FIcuRE 1.1
+
+
+     One may easily convince oneself that the av's satisfy
+
+    (1.2)                                 =
+ (1.3) aiaj = a Gi if Ii - j ? 2.
+That (1.2) and (1.3) give a presentation of Bn was proved by E. Artin. The
+importance of Artin's result for us is that, to construct a representation of Bn it
+suffices to find matrices satisfying (1.2) and (1.3). As a general reference on
+braids, see [6].
+     Given a braid a E Bn one may form the oriented link a, called the closure
+of a, in a manner adequately described by the following diagram:
+
+
+
+
+                                    a E B3
+
+                                                          & = closure of a
+
+                                               FIcuRE 1.4
+
+
+
+A result of J. Alexander asserts that any (tame) oriented link is isotopic to t
+closure of some braid, but attempts to exploit braids to study knots run into
+following serious problem: The representation of a link L as a closed braid is
+highly non-unique. Fortunately, A. A. Markov found purely algebraic necessary
+and sufficient conditions for braids a E Bn and /3 E Bm to have isotopic closures.
+This is stated in terms of "Markov moves" as follows. A Markov move of type I
+is changing a E Bn to fgag- 1 E Bn for any /3 E Bn) and a Markov move of type
+II is changing a E Bn to aa?+-1 E Bn+1, or the inverse of this operation.
+Markov's theorem, whose first published proof appears in [6], is that if a E Bn
+and /3 E Bm have isotopic closures then there is a finite sequence of Markov
+moves of types I and II which takes a to /3. Unfortunately, Markov's theorem is
+
+
+                                     This content downloaded from
+                   64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                             All use subject to https://about.jstor.org/terms
+  338           V.        F.       R.         JONES
+
+
+not easy to apply directly as the sequence of moves may be long and go through
+several different braid groups.
+        There are more ways to obtain links from braids than by closing them as
+ above. The plat method is discussed in detail in Section 14 and recently more
+general closures are being considered (see [11]).
+
+
+                                       2. The Burau representation
+
+        If t is a non-zero complex number let fPi, for 1 < i < n - 1, be the n X n
+matrix
+                                                                          0
+
+
+
+
+                                                           1-t t
+                                                               1      0
+                                                                               1
+                                          0
+
+where 1 - t is the i - i entry. One may easily check that f3+f3+ 1fi = f3 ?J33f3i +
+and Pi3 fj = 3j Bi if I i - i I ? 2. Sending ai to fPi defines the (non-reduced) Burau
+representation of Bn. It clearly leaves invariant the subspace of Cn of all vectors
+whose entries add up to 0 and on the quotient by this subspace a convenient
+(n - 1) X (n - 1) expression is
+                           -t                      0                1
+                                                                 0                    0
+
+
+
+
+                       -1              11                                             1 -t0t
+                                 0               10                           0       -t
+
+                   1
+
+                              1 -t 0
+             bi ~ 0 -t 0
+                              0 -1 1
+
+
+
+2 < i < n - 2 where the diagonal - t is in the i - i position.
+        These are the most simple non-trivial representations of the braid groups
+and are of fundamental importance. Except when n = 2 or 3, it is unknown at
+the time of writing if these representations are faithful, even for t = 2.
+        Burau recognized that his represention was related to closed braids.
+He knew that if a E Bn and A is the reduced Burau representation then
+
+
+                                          This content downloaded from
+                        64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                                  All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 339
+
+
+
+det(1 - A(a)) is (1 + t + . +?tn-I) times the Alexander polynomial of the
+link a. He showed this by connecting the matrix A (a) with a known way of
+calculating the Alexander polynomial from a presentation of the fundamental
+group of the complement of the link. In Section 7 we give a new proof of this
+result from an entirely different definition of the Alexander polynomial.
+     For positive braids there is also a mechanical interpretation of the Burau
+matrix: Lay the braid out flat and make it into a bowling alley with n lanes, the
+lanes going over each other according to the braid. If a ball travelling along a
+lane has probability t of falling off the top lane (and continuing in the lane
+below) at every crossing then the (i, j) entry of the (non-reduced) Burau matrix
+is the probability that a ball bowled in the ith lane will end up in the jth. Thus
+in particular every polynomial entry of the Burau matrix of a positive braid will
+be nonnegative for 0 < t < 1.
+     One should think of the (reduced) Burau representation of Bn as deforming
+the fundamental representation of the Coxeter group of type An-1 to a pseudo
+reflection, since the Burau matrices of the generators ai have eigenvalues - t
+with multiplicity 1 and 1 with multiplicity n - 2.
+
+
+
+                      3. Representations of symmetric groups
+
+     A braid a defines in an obvious way a permutation on its end points. This
+homomorphism from Bn to Sn simply corresponds to adding the relation ai2 = 1
+to (1.2) and (1.3). Thus it is to be expected that some family of representations of
+Bn will be related to representations of symmetric groups. (Note in particular
+that putting t = 1 in the (non-reduced) Burau representation gives the represen-
+tation of Sn as permutations of basis vectors of an n-dimensional space.) For this
+reason we devote this section to a discussion of some features of the representa-
+tion theory of the symmetric groups.
+     As always for a finite group, irreducible representations (called irreps) are in
+one-to-one correspondence with conjugacy classes of the group, though not in a
+natural way. Conjugacy classes of S, are indexed by partitions of n correspond-
+ing to the periods of the disjoint cycles of the permutation. These can be
+represented diagrammatically as follows.
+
+
+
+
+                             partition: 3 + 2 + 1 + 1 = 7
+                             diagram:
+
+
+
+                                             FIGuRE 3.1
+
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 340       V.      F.       R.        JONES
+
+
+ The        length                      of          the            rows       in   the   dia
+such a diagram a Young diagram.
+     Thus irreps of Sn are indexed by Young diagrams. An explicit expression of
+the representation coming from a diagram is possible but will not be useful in
+this paper. What we shall describe is how a given irrep of Sn decomposes when it
+is restricted to Sn- 1. In fact with some thought this rule suffices to construct the
+representation inductively. It is very simple: Given an irrep 7T of Sn with Young
+diagram Y, its restriction to S,_ is the direct sum of (one copy of) each
+representation of Sn-1 obtained from Y by removing a node so as to obtain a
+Young diagram.
+
+    Example 3.2. The representation of S8 restricts to the direct sum
+
+  of Ll and and of S7.
+
+
+     We can now build up by induction all the irreps of all the symmetric
+groups. As this will be extremely important let us record the picture up to
+
+                       SI
+
+
+
+
+                            S3        A        g
+
+
+
+
+                                   S5 H LiH ~w ~l
+
+                                                FicuRE 3.3
+
+
+One is to imagine this diagram continuing indefinitely downwards. The lines
+connecting different rows represent the restrictions of representations. Several
+remarks are in order:
+
+     Remark 3.4. There is an ambiguity in assigning diagrams to representations
+created by the obvious row-column symmetry of Figure 3.3. To fix this problem
+it suffices to do it for S2. We use = to represent the trivial representation of S2
+and 0 the parity. On the representation level the row-column symmetry
+corresponds to tensoring by the one-dimensional parity irrep of Sn.
+
+     Remark 3.5. The dimension of the representation associated with a given
+diagram is, by induction, given by the number of descending paths from the
+initial Cl to the diagram in question. But there is a closed formula for the
+dimension known as the "hook length" formula. We will need this procedure,
+
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+                               HECKE ALGEBRA REPRESENTATIONS 341
+
+
+
+so here is how it works: record in each box its hook length, i.e. the number of
+boxes horizontally to the right and vertically below the box in question, e.g.
+for I the box marked x has hook length 3. The dimension of the re-
+
+
+
+presentation is then n! divided by the product of the hook lengths, e.g.
+
+
+                            5           2           1           5!
+
+                           2 dimension = 2 2 5 =6
+                       1
+
+
+
+     Remark 3.7. The characters of non-trivial conjugacy classes may also be
+calculated from the Young diagram. We record here the following fact which
+was known to Frobenius: in an irrep of S. the trace of an n-cycle is non-zero if
+and only if the diagram has at most one corner, i.e. is of the form and
+then it is(- 1)a.
+
+     Remark 3.8. An irrep of Sn corresponding to a rectangular tableau
+property that, when restricted to Sn-1 it remains irreducible.
+
+    Remark 3.9. Every representation of Sn extends uniquely to a repr
+tion of the complex group algebra CSSn which is, like any complex fin
+algebra, semisimple. Thus Figure 3.3 can equivalently be considered as a
+description of the group algebras CSn and the inclusions between them i
+by the inclusions of the symmetric groups. For instance,
+
+
+                                    CS3 -C X M2(C) X C.
+                                                T T 11
+The irreps of Sn define the simple components of CSn and the lines of Figure 3.3
+show how the simple components of CSn fit inside those of CSn1 .
+
+
+
+                                          4. Hecke algebras
+
+     The various generators ai of the braid groups are all conjugate, so that
+one-dimensional representations of a braid group are classified by non-zero
+scalars. One could obtain all two-dimensional representations but we will see that
+a much richer structure emerges if we try to describe all representations of Bn in
+which the av's have at most two eigenvalues. Writing gi for the image of vi,
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+ 342         V.    F.       R.        JONES
+
+
+ under                 such                 a       representation                     we
+- 0 where a and b are scalars. It seems that two constants are involved but by
+modifying gi by a fixed constant we may eliminate one. It is convenient to
+express the relation as g2 = (q - I)gi + q (q a scalar). Let us call such a
+representation quadratic.
+        Thus knowledge of representations of Bn in which the g 's have < two
+eigenvalues is the same as knowledge of the algebra H(q, n) with presentation
+on generators g1, g2,..., gn-1, and relations
+ (4.1) g2 = (q - I)gi + q,
+(4.2) gigi+lgi = gi+lgigi+i,
+(4.3) gigi = gigi if Ii - ji 2 2.
+    Now recall that the symmetric group Sn has a p
+s2=1 ss1s Si = s s ss = s s if Ii- j I 2. Imagine trying to re-
+duce words on the gi's and si's to words of minimal length. The p
+relation (4.1) is as good as S2 = 1 for this purpose. Thus a system of reduced
+words on the s 's for S, will furnish a basis for H(q, n), by simply writing gi for
+si. A convenient such basis is
+
+(4.4) (gilgil-i ... gil-k)(gi* gi2-k2) ... (gigp1 **... gi-k
+
+                                                 1< i < i2 < ... < ip < n- 1.
+We see that the dimension of H(q, n) is n!. (In fact one must also show that the
+algebra does not collapse, but this is well established (see [12]). It would suffice
+to find an expression for the multiplication law in this basis and prove associativ-
+ity.)
+        But we can do much better than this. For if we put q = 1 in (4.1) we see
+that H(1, n) is the group algebra CSn which, as we noted before, is semisimple
+Now semisimplicity is an open condition; so if we change q slightly from 1,
+H( q, n) will remain semisimple. Not only this, but the whole structure of
+H(q, n) and the inclusions H(q, n) c H(q, n + 1) (defined from (4.4) in the
+obvious way) must remain the same under this deformation, at least for n not too
+large, depending on how far q is from 1. We conclude:
+
+
+        THEOREM 4.5. For q close to 1, the simple H(q, n) modules (or quadratic
+irreps of B) are in one-to-one correspondence with Young diagrams. Their
+decomposition rule and hence their dimensions are the same as for Sn.
+
+        The above arguments are somewhat imprecise but can be made good
+without too much trouble. See [12], pages 54, 55 and 56.
+        In the same way that Figure 3.3 determines the representations of Sw, so it
+determines the representations of H(q, n). Wenzl in [46] has written down
+explicit and demonstrably irreducible representations of H(q, n) for each Young
+
+                                    This content downloaded from
+                  64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                            All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 343
+
+
+diagram. Once equipped with these formulae one may dispense with all the
+subtleties of the proof of Theorem 4.5, as there are sufficient representations to
+show that dimc(H(q, n)) = n!. One is also able to make precise "sufficiently
+close to 1", for the formulae of [46] only require one to be able to invert q and
+1 - qP for the appropriate p. Thus the conclusion of Theorem 4.5 is true
+provided q is not a root of unity or zero. We do not wish to imply that the roots
+of unity are uninteresting. In fact they are probably of more importance than
+other values and will occur often later.
+     The algebra defined by (4.1), (4.2) and (4.3) is called the Hecke algebra of
+
+type A._1 since the defining relations fit into the Coxeter-Dynkin picture. Th
+arise in the study of representations of GL(n, q) where they define the central-
+izer of the natural representation on the set of flags. Other Hecke algebras exist
+for other Coxeter-Dynkin diagrams and it would be nice to know if any of the
+ideas of this paper can be suitably modified for them.
+     We will always consider H(q, n) as embedded in H(q, n + 1) via (4.4) and
+the representation of Bn inside H(q, n) will be denoted 7T, so that 7T(ai)
+We will often abbreviate H( q, n) to Hn.
+
+     Note 4.6. The symmetry of Figure 3.3 corresponds to the automorphism
+
+gi - qg7 1 of the Hecke algebra in the obvious way.
+     Note 4.7. We decided in Remark 3.4 to let a Young diagram with one row
+correspond to the trivial irrep of Sn and a diagram with one column to the par
+irrep. When this convention is extended to q 0 1, we find that the "trivial" irrep
+of H( q, n) must be defined by gi |-> q and the " parity" irrep by g i -1. This
+agrees with note 4.6.
+
+
+                              5. Ocneanu's trace on H( q, n)
+
+     The following theorem is inspired directly from von Neumann algebras
+where normalized traces are building blocks of the theory.
+
+     THEOREM 5.1 (Ocneanu [14]). For every z E C there is a linear trace tr on
+U?? ,H( q, n) uniquely defined by
+     1) tr(ab) = tr(ba).
+     2) tr(1) = 1.
+     3) tr(xg) = z tr(x) for x e H(q, n).
+
+   Proof The first thing to observe is that the map C: Hn ED Hn ? H H
+Hn+1 given by C(x E Y1 ?& Y2) = x ED Y1gny2 is an isomorphism of H
+bimodules. This follows by considering the set (4.4) and noting that any wo
+H(q, n + 1) contains gn at most once. Surjectivity is immediate and inje
+follows from a dimension count.
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+ 344       V.       F.      R.      JONES
+
+
+       Now             we           are          free              to           define   a   li
+tr(1) = 1 and tr(xgny) = z tr(xy) for x, y e H(q, n). The problem is then to
+show property 1). By induction we may suppose it for a, b E Hn. Now if S i
+subset of an algebra A which generates it as an algebra, then to show that a
+linear functional is a trace it suffices to show f(xs) = f(sx) for all s e S and
+x E A. Applying this where S = Hn U {tg}, we see that the only case which
+does not follow trivially from the definition of tr is tr(gnXgny) = tr(xgnygn) fo
+x, y E Hn. But by the remark at the beginning of the proof it suffices to conside
+the four cases:
+
+      a) x E Hn-, y e Hn-P
+      b) x =agn-lb where a, b E Hn-1 and y E Hn- ,
+      c) same as b) with the roles of x and y reversed,
+    d) x = agnlb, y = cgn-ld where a, b, c, d E Hn-l
+Case a) is trivial since gn commutes with Hn-1 so that we need only consider
+cases b) and d).
+
+b) tr(gnagn_1bgny) = tr(agngn-1gnby)
+                               = tr(agn-1ngn-glby)
+                               = z tr(ag2_ by) (definition of tr)
+                               = (q - 1)z tr(agn- by) + qz tr(aby)
+and
+
+         tr(agnlbgnygn) = tr(agn- lbgny)
+                               = (q - 1)tr(ag~nbgny) + q tr(agn-lby)
+                               = z(q - I)tr(agn-1by) + qz tr(aby).
+
+d) tr( gnag bgncgn-ld) = z tr(ag2 Ibcgnd) (as above)
+                                 = z(q - 1)tr(agn-1bCg~n-d) + z2q tr(abcd)
+and
+
+  tr(agn-1bgncgn-1dgn) = z tr(agn-lbg2_ d)
+                               = z(q - 1)tr(agn_1bCg nd) + z2tr(abcd). Q.E.D.
+
+      Remark 5.2. This proof differs from Ocneanu's original proof. He used a
+different basis for H(q, n) corresponding to a different section for the natural
+homomorphism from Bn to Sw, which he called "layered" braids. The trace of a
+layered braid is a very simple expression but it is more difficult to prove property
+1). On the other hand, we have used the basis (4.4) and the expression for the
+trace of one of these basis elements is quite complicated. It would be interesting
+to develop the theory using the basis { CQ } of [20].
+      It should be apparent from the proof that properties 1), 2), and 3) suffice to
+calculate the trace of any element of H(q, n). To emphasize this let us do a
+
+                                     This content downloaded from
+                   64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC 12:34:56 UTC
+                             All use subject to https://about.jstor.org/terms
+                               HECKE ALGEBRA REPRESENTATIONS 345
+
+
+
+sample calculation, that of the trace of g2g1
+the braid group:
+
+                     tr(g2g1g3g2) = tr( gg1g3) (property 1)
+
+                                          = z tr(g 2g 1) (property 3)
+
+                                          = z(q - 1)tr(g2g1) + zq tr(gl)
+
+                                          = (z2(q - 1) + zq)tr(gl)
+
+                                          = Z3(q - 1) + z2q (properties 3 and 2).
+
+     But another method of calculating tr is available. We know that the Hecke
+algebra is a direct product of matrix algebras, indexed by Young diagrams. The
+trace of Theorem 5.1 will be determined by its restrictions to these matrix
+algebras and a trace on a matrix algebra is necessarily a multiple of the usual
+trace. Thus if we know the scaling factors, called "weights", associated with
+each diagram we may calculate the trace of any element of the Hecke algebra by
+decomposing it according to the matrix algebras and taking the weighted sum of
+the traces.
+     The weights have been calculated by Ocneanu. They are Schur functions as
+we shall now describe (see [27]). Note that, given the solution, one only has to
+verify two things: first that the weights do indeed give a well-defined trace, i.e.
+the restriction to H(q, n) of the trace defined on H(q, n + 1) by the weights is
+correct, and second, that it satisfies the Markov property tr( wg ) = z tr(w) for
+w E H(q, n). For this see [46]. We shall content ourselves simply to give the
+answer.
+     If Y is a Young diagram let 7Ty denote the ensuing irreducible braid group
+representation. We must start with a Young diagram Y and specify a function
+WY of q and z which gives the trace of a minimal idempotent in the simple
+component of H(q, n) specified by that Young diagram. First of all, define
+S(q, z) as follows (where w = 1 - q + z): superimpose the Young diagram on
+the following diagram
+
+
+
+                        w - z w - qz w-q2z . ...-
+                       qw - z qw - qz qw - q z ... ...
+                                2                    2
+                      qw -z q2w - qz ... ._ . _._.
+
+
+
+
+                                               FiGuRE 5.3
+
+
+                                     This content downloaded from
+                   64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                             All use subject to https://about.jstor.org/terms
+ 346          V.       F.      R.        JONES
+
+
+and let S(q, z) be the product of the terms covered by Y. For instance, if
+Y = then
+
+
+
+                    S(q, z) = (w - z)(w - qz)(w - q2z)(w - q3z)
+
+                                    X(qw - z)(qw - qz)(q2w - z).
+     Now define Q(q) as follows: First fill in the hook lengths as if calculating
+the dimension of the irrep of Sn corresponding to Y. Now replace each integer
+appearing, say m, by 1 - qm. Then Q(q) is the product of these terms. For
+instance if Y is as before we form
+
+
+                                                6 4 2 11
+
+                                                3 1
+
+
+
+
+and Q(q) = (1 - q)(1 - q2)(1 - q4)(1 - q6)(1 - q)(1 - q3)(1 - q). The
+promised formula is then
+
+ (5.4) Wy(q, z) = S(q, z)/Q(q).
+  If Y is a Young diagram let try be the trace on
+by evaluating the usual trace (sum of the diagonal
+Hecke algebra element in the representation ry. T
+the "Fourier transform" formula:
+
+ (5.5) tr(x) = EWy(q, z)try(x).
+                                                Y
+
+
+        Thus to calculate Ocneanu's trace of a word on the gi's in this fashion we
+need only explicit matrices representing the gi's for each ry. The explicit
+formulae of [46] are not well adapted for calculations as they involve square roots
+of certain polynomials. Much better from this point of view is the paper of
+Kazhdan and Lusztig ([20]) which gives a method of calculating, in principle, an
+extremely simple form of the gi's in terms of what they call W-graphs. But a
+simple way to go from a Young diagram to a W-graph seems to be lacking.
+        There should be analogues of Ocneanu's trace for Hecke algebras other than
+those of type An. Some work has been done in this direction by B. Seifert in
+[39].
+        For knot theory it will be more convenient to change variables. We
+will use X = (1 - q + z)/qz = w/qz, so that z = - (1 - q)/(l - Xq), w =
+- Xq(l - q)/(l - Xq). The only change to the formula is that S(q, z) becomes
+
+
+                                       This content downloaded from
+                     64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                               All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 347
+
+
+
+S(q, - (1 - q)/(l - Xq)) and is obtained by superimposing the Young di-
+agram on the following version of Figure 5.3:
+
+
+                       1-Xq q - Xq q2 X q
+                       IXq2 q - Xq2 q2 - Xq2
+                         1-Xq3 q - Xq3 q - Xq3 ...
+                         -Xq4
+
+
+                                             FiGuRE 5.6
+
+
+
+and then multiplying by ((1 - q)/(l - Xq))n, there being n nodes in the Young
+diagram. Let Ry(q, X) be the product of the relevant terms in Figure 5.6, before
+multiplying by ((1 - q)/(l - Xq))0.
+
+    Note 5.7. A final note is in order. Let us relate this section to Section 2.
+If 4(au) are the reduced Burau matrices it is easy to check that (- 4(Gi))2 =
+(t - 1)(- 4,(ai)) + t so that sending gi to - 4(au) gives a representation of
+the Hecke algebra with q = t. Since the reduced Burau representation is
+irreducible for generic t, this Hecke algebra representation must correspond to
+one of those already defined. Either by looking at q 1 or by counting
+eigenvalues (see Lemma 9.1) we deduce that, for the n-string braid group, the
+representation has the following Young diagram: - ods
+                                                                   (n nodes)
+
+
+
+
+                          6. A two-variable knot polynomial
+
+    The key observation here is the similarity between condition 3) of Theorem
+5.1 and the Markov moves of type II of Section 2. We call such traces Markov
+traces. The most natural way to obtain the invariant is to normalize the gi's so
+that both type II Markov moves affect the trace in the same way; so let 0 satisfy
+tr(0gi) = tr((0g)-<'). Then
+
+     02 = tr(g7-)/tr(gj) = tr(gi/q - (1 - 1/q))/z = (1 - q + z)/qz.
+This is the quantity we have called X. Thus tr(v'gi) = tr((v'gj)-') and
+tr(A/g ) = zVK = - r'K(1 - q)/(l - Xq).
+     It is now immediate that if we represent Bn by 7TX, 7TA(i) = ig e
+H(q, n), then the function of q and X given by
+
+             (- (1 - Xq)//K(I - q)) n-tr( a)), for a E B,
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 348       V.       F.       R.       JONES
+
+
+depends only on the link a. The representation 77 (7r(ai) = gi) has the ad-
+vantage of only involving the variable q; so we define:
+
+
+
+     Definition 6.1. The two-variable invariant XL(q, X) of the oriented link L
+is the function
+
+
+
+
+                   XL(q, X) = -) (A ) 'trX X (a))
+
+where a E Bn is any braid with a = L, e being the exponent sum of a as a
+word on the ai's and 77 the representation of Bn in H(q, n), vi '-' gi.
+
+
+     PROPOSITION 6.2. To each oriented link L (up to isotopy) there is a Laurent
+polynomial PL(t, x) in the two variables t and x such that, if X and q satisfy
+t = Aq, x = (Aq - 1/ q) then PL(t, x) = XL(q, X). Moreover, PL(t, x) is
+uniquely defined by the "Skein rule ": If L+, L_ and Lo are links that have
+projections identical, except in one crossing where they are as in Figure 6.3:
+
+
+
+
+                                          L+        L      Lo
+
+                                              FiGuRE 6.3
+
+
+then t PL - tPL XPL.
+
+
+
+     (Note: This two-variable knot polynomial was discovered by Lickorish and
+Millett, Freyd and Yetter, Ocneanu, and Hoste in [14]. Another common choice
+of variables is 1 = it-1, m = ix where i2 = - 1.)
+
+
+     Proof. We begin by investigating the behavior of X under skein moves (see
+Figure 6.3). Note that if one chooses a single crossing of an oriented link
+projection one may turn it into braid form so that the crossing becomes a ter
+(or vi- depending on whether it is a positive or negative crossing) in an
+expression of the braid as a word on the ai 's. Thus after a Markov move of ty
+we may assume L+ = a(.i2 L_ = a and Lo = aui for some a E Bn. By (4.
+see tr(7T(aui 2)) - q tr(g(a)) = (q - I)tr((7Tfai)). Let the exponent sum of a
+
+
+                                    This content downloaded from
+                  64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                            All use subject to https://about.jstor.org/terms
+                                HECKE ALGEBRA REPRESENTATIONS 349
+
+
+e and multiply this equation by T(VK)e 'I/ q with
+
+                               T= (- (1- q)/FX/(I - q))
+Then
+
+                      T
+                     q (x/)e?2tr(7g(au2)) - Fq VX T(IKtr(7T(a))
+
+                          = (Fq - I/ q)T( K)e+ tr(7T(a i));
+so by the definition of X, t 'XL - tXL = XXLO.
+       That the skein relation suffices to calculate PL(t, x) uniquely follows from
+an induction implicit in [13] (see also [22]). This induction associates a Laurent
+polynomial in t and x with any skein decomposition of L. But provided we can
+find A and q with t= V/ Fqand x= q-1/q,thevalueof PL(t,x)can
+only depend on L since, as we have seen, XL(q, X) is a link invariant and by
+induction they are equal. There is an open set of values of x and t for which A
+and q exist; so since PL(x, t) is a Laurent polynomial, it can only depend on L
+and not on the skein decomposition.
+
+       Notes. 1) It is interesting that the values of t and x which do not admit
+corresponding q and X values define precisely the specialization of PL which is
+the Alexander-Conway polynomial. See Section 7.
+       2) We have deliberately chosen to use the notation A rather than defining
+things in terms of another variable whose square would replace X. This is
+because XL is more than a Laurent polynomial in K -it is a power of v/K time
+a Laurent polynomial in X. So if L has an odd number of components the squa
+root disappears.
+
+       Example 6.4. The (right-handed) trefoil is given by the closure of the braid
+e B2. Thus
+
+
+                           XL(q, X) = 1 ((K)3 tr(g3).
+ But by (4.1), g, = (q2 - q + I)gl + q(q - 1) so that
+               X ~~X (I - Xq) ~(q2 -q+I(I -q)qq-
+              XL(q, X) = -1 q - (q - q +X1); Xq q(q -1))
+                           = x(1 + q2 - Xq2)
+
+                            = (q) - 1/ )2 + 2 - Xq)
+                           = (2t2 - t4) + t2X2.
+
+
+
+
+                                       This content downloaded from
+                     64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                               All use subject to https://about.jstor.org/terms
+ 350      V.     F.       R.        JONES
+
+
+    Example 6.5. The figure-8 knot is given by the closure of the braid
+G (Y-1(y (Y 1 B3. So
+
+
+  XL 2 q ' (3-X)2 / 1 111
+
+
+                           q) 2\q
+             = 2(I ) trI -jglg2glg2 ? qk- -
+
+
+                     1 q) ?I(itr)
+                           /2 (1- glg2g1 + (q -)2 )
+                       q2X~l-                     q)       (1        2q
+                 - 1 ,tr glg2-2( tr(gl) ? (1-q)2tr(g2))
+
+
+
+          - q~X, (- tr(gl) Jq + (1- Xq)(1 - Xq-2)tr(gl))
+
+
+
+
+               = q~( ? q l 1 +(q2 _q2)
+
+
+
+
+                    12/                                               1
+
+
+          - q2x(1 + q2qA
+                      Xq2- (1 + Xq)(2~
+                                     - q + q2~
+                                             - Xq2))~                        ~   ~
+
+
+
+           - - ( q ? q2) ? X2q2)
+
+          - - t2(X2 + 1) + t2) =-1-x2 + 2 + t2.
+                         t
+
+
+                 Exam
+1 Bn so that
+
+
+                            XL(q, X) =I -
+                                        ( (1 q ) )
+
+and
+                                                 t - t n-1
+                             PL(t, X) =
+
+
+The above calculations are probably no simpler than those of a skein in
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 351
+
+
+
+but they illustrate an important point. If one is interested in closed braids for a
+fixed Bn, the invariants can be computed quite rapidly no matter how many
+crossings there are. Just write the braid as a word on the vi's and expand the
+product in terms of the basis (4.4). The number of algebraic operations will be
+proportional to the length of the word. In practice the space required for the
+basis elements is quite large and 7 or 8 strings seems to be as far as one can go on
+a present-day average-sized computer. But this already allows one to compute
+the invariant for many knots and links whose computation is impossible by the
+direct skein theoretic method for which calculation time grows exponentially
+with the number of crossings. A program such as the one outlined above has
+been implemented by Morton and Short who have thus been able to answer in
+the negative the important question: Is the invariant of a determined by the
+characteristic polynomial of the Burau matrix of a?
+
+
+     Example 6.7. Connected sums. We claim that if L1 and L2 are oriented
+
+links then XL1#L2(q, X) = XL(q, X)XL2(q, X). This is regardless of which co
+ponents of L1 and L2 one chooses to perform the connected sum.
+     The claim follows trivially from two facts: (i) If L1 a a, a1l E Bn and
+L2 =2, a2 E Bin, then L1#L2 = aE n- '(a2) @ Br where E is the shift m
+on the inductive limit of the Bn's, E( ui) = ui+ . For instance, the connected
+sum of the figure-8 and the trefoil is a where a = ua 2j-1a 2j- a3 E B4 (see [6]).
+(ii) If w1 is a word on 1, 1, g.I.., gn and w2 is a word on 1, gn1., gn+m then
+tr(wlw2) = tr(wj)tr(w2). The easiest way to prove this is to note that x p->
+tr(xw2) defines a non-normalized Markov trace on Hn+i(q). Normalizing it one
+obtains the result by the uniqueness of a Markov trace. See [22] for the skein
+theoretical proof.
+
+
+     Example 6.8. Reversing the orientation. Reversing all the arrows in Figure
+6.3 preserves the diagram; so by (6.2) we may conclude that PL = PL' if L' is the
+oriented link obtained from L by reversing all the orientations. Note though that
+if the orientations of individual components are reversed, PL may change
+drastically. Compare this with Corollary 13.16.
+     The result PL = PL, can be seen on the Hecke algebra level as well. The
+symmetry of the presentation of the braid group (1.2) and (1.3) implies the
+existence of an antiautomorphism 0 of B. which sends vi to ai. It is geometri-
+cally trivial that @(a)= (a)'. By formulae (4.1), (4.2) and (4.3), 0 also defines an
+antiautomorphism of H(q, n) which preserves the trace (uniqueness of a Markov
+trace). Thus XL = XL1'
+     This result may be construed as a negative result about the polynomial: It
+cannot detect (at least in any simple way) the difference between two orienta-
+
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+ 352           v.    F.       R.        JONES
+
+
+tions of a knot. But it is to be expected that a more refined analysis of the
+Markov relation in the Hecke algebra will be more successful. One might try, for
+instance, to let q and z be elements of a finite field so that g"(B) is finite for
+all n.
+
+         Example 6.9. Mirror images. One of the useful features of PL is that it is
+very sensitive to taking the mirror image of a link.
+         If L is an oriented link let L be the oriented link obtained by viewing L in
+a mirror or equivalently, reversing all the crossings in some projection of L. It is
+obvious from Figure 6.3 that PL(t, x) = PL(t - "-x). We shall show this using
+the Hecke algebra. Although this method is less easy, it is quite revealing. If
+a E Bn then the mirror image of a is O(a'-) E Bn but as we have seen we may
+take a' E Bn. Thus if L = a' and e is the exponent sum of a then
+
+                                           V(I - q)n1
+                  XL(q, A) ( (1-Xq) (VK)-etr(,( ))
+
+
+         PROPOSITION 6.10. Xi(q, A) = XL(l/q, 1/A).
+
+   Proof Let f(q, X) be tr('7r(a)). Write g(a) as a p
+ written (q + I)ei - 1 where ei = (1 + gi)/(I + q). Th
+  (6.11)                      e2            =e
+
+    (6.12)                                    eiei+lei                           -        q/
+ (6.13) eie, = ejei if li-il ? 2
+
+ (6.14) tr(ei) = q(1 - ) A
+Then 1(a-1) will be the same expression on the e 's simply with q replaced by
+q-1 Both the expressions q/(l + q)2 and q(l - X)/(1 + q)(l - Aq) are in-
+variant under the change of variables q l- /q, A -> 1/A. Moreover, re
+(6.11), (6.12) and (6.13) are equivalent, for q # - 1, to (4.1), (4.2) and (4.3), so
+they suffice to calculate the trace of any word on the ei's, which will be a sum of
+powers of q times powers of q(l - A)/(1 + q)(l - Aq). Thus tr(7(a)-<) =
+f(l/q, X) = f(l/q, 1/X). Finally, (1 - Xq)/ A/(1 - q) is invariant under the
+change of variables and (V)e becomes (1K)-e, which completes the proof.
+                                                                                 Q.E.D.
+
+         Scholium 6.15 (Morton, Franks-Williams [28], [47]). If IeI > n - 1, a is
+not amphicheral (a E Bn)
+
+         Proof We saw in the proof of Proposition 6.10 that tr( g(a)), as a function
+of q and X, has a finite limit, for fixed q 0 0, when X -* 0 (relation (6.14)).
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 353
+
+
+
+Suppose e> 0 and e> n - 1. Then as X -* 0 we see that XL(q, A) -* 0. But
+since XL is a Laurent polynomial in 1K, this means that only strictly positive
+powers of X can occur; hence XL # XL. If e < 0, use the same formula for
+     XL.                                     Q.E.D.
+    Note 6.16. L. Rudolph has used this result to show that the figure-8 knot
+cannot be represented by a quasi-positive braid, i.e., one which is a product of
+conjugates of vi's ([38]).
+
+    Note 6.17. Bennequin had shown in [5] that a is non-trivial whenever
+e > n - 1. Scholium 6.15 gives a rather different proof of this.
+
+    Scholium 6.18. Let a E Bn and let q+ and q be the orders of the p
+infinity and zero respectively in P,(q, A). Let e+ be the sum of the p
+exponents of the ai's in a and e be the sum of the negative ones. Then
+implies q+ < e+ - 1, and e <0 implies q ?e- + 1.
+
+     Proof. Fix X and let q x-* o. The expression (1 - Aq)/ A'(I - q
+Definition 6.1 has a finite limit as q x-* o. Each of the terms in tr( g(a)) is eith
+1 or of the form qatr(w) where w is a product of the e 's and a < e+.
+Calculating the trace of w using the usual inductive procedure will yield
+a sum of non-empty products of traces of e 's multiplied by various powers of
+q/(1 + q)2 using (6.10)-(6.13). All such terms will go to zero as q x-* o at le
+as rapidly as 1/q. Thus the most rapid growth possible at infinity in q is q e+ -1
+(e + ? 0) provided e+ > 0. The same argument applied to a1 yields the full
+    result.                                                 Q.E.D.
+
+
+                              7. The Alexander polynomial
+
+     The Alexander polynomial of a link L will, for the purposes of this paper, be
+defined as the specialization AL(t) = XL(t, '/t) = PL(1, IF - 1/ vrF). That such
+a polynomial exists follows from Proposition 6.2. From Definition 6.1 of XL(q, A)
+it would appear that one cannot calculate the Alexander polynomial using the
+trace of Hecke algebra representations. Indeed for these values of the parameters
+tr(gi) does not make sense. But we will show that if one uses the weighted sum
+of the traces as in Section 4, the singularity at X = 1/q disappears and one may
+evaluate AL. A bonus of this approach is an alternative proof of the fact that A is
+given by the Burau matrix.
+
+     If Y is a Young diagram, the contribution of Y to XL(q, A) (for I q I 1,
+A 1/q) is
+
+
+               (F)e_ 4) ( Y ) , ace (, y (Ta))
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+     354   V.      F.      R.        JONES
+
+
+     where              Ry(q,                    A)          is        as     calculated
+ sum of the diagonal elements. Since the term in the top left corner of Figure 5.6
+
+ is 1- q, the limit exists as X -* I/q; so we may evaluate AL. (Here a E B
+ = L, e = exponent sum of a.) But we also see from Figure 5.6 that if Y is not
+ of the form of Figure 7.1
+
+                                                        Ii?
+
+
+
+
+                                              FiGURE 7.1
+
+
+with 3 + ?y + 1 = n, the contribution is zero since the (2, 2) position of Figure
+5.6 is q - q2X. We find that for Y as in Figure 7.1, the term
+
+                           (1 - q/1 - Xq)Ry(q, A)/Qy(X)
+is
+
+
+                     (I - q)(I - q 2) ... (I - q0)(I - q) ... (I - qa)
+                  (1-q) . .. (I - q0) (I - q 2)(I - q 3) ..(I - qO)(I - q n)
+
+                = (_1) 1 -q)
+                         (1 q)
+
+Thus we obtain the formula
+
+                               n1 (e-n+l)/2 I - t n-1
+     (7.2) E -L(t) = ( )nl ( ) - 1)3trace( y(a))
+
+       We shall now identify the representations styl, up to sign, with
+ powers of g which we shall call gj. Consider f I = (- 1)'.-
+ 71(aj) has eigenvalues q and - 1, f does also; so i= (q - 1)f ?
+ assignment p(gi) = f defines a representation of H(q, n). To see how many
+irreducible representations it contains it suffices to look at the case q = 1, i.e.
+ representations of the symmetric groups. But then we know that 7T1 is the tensor
+ product of the signature representation of Sn with the (n - 1)-dimensional irrep
+ of S . contained in the n-dimensional permutation representation. But it is well
+ known that the 13th exterior powers of this representation are irreducible and
+have Young diagram YB' for some /3'. So p is irreducible and corresponds to a
+ Young diagram Y,. To find out the value of /3' it suffices to count the
+multiplicities of the eigenvalues q and - 1. One deduces that p is equivalent to
+ ays (see Lemma 9.1).
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 355
+
+
+
+      Thus we can rewrite (7.2) as
+
+                                         I (e-n+l1)/2
+ (7.3) AL(t) = ( n-1 (
+
+
+
+                           xI t LE-_),I(_ )e(,I 1)trace(A
+
+ But by (5.7), up to equivalence of represent
+the reduced Burau representation. So (7.3) becomes
+
+                                          I (e-n+l1)/2 -t
+ (7.4) AL(t) = (-n1)en+?1() ( 1 tn)E(_ 1)k trace(A(a))
+or
+
+
+                AL(t) = (_ 1/viy n+1( t n)det(I -(a)).
+
+This also makes clear the normalization of the Alexander polynomial as calcu-
+lated from the Burau representation. For this see also [8].
+
+
+                    8. Special formulae for closed 3 and 4 braids
+
+      For 3 and 4 braids, Figure 3.3 and Notes 4.6 and 5.6 show that almost all
+the Hecke algebra representations are essentially Burau representations. (Indeed,
+even the two-dimensional irrep of B4 corresponding to the Young diagram w is
+the composition of the irrep HD of B3 with the map a, a,, U2 -* 23 - a of
+B4 onto B3). Thus by Section 7 we expect close relationships for closed 3 and 4
+braids between the polynomials of Section 6 and the Alexander polynomial. We
+shall derive these relations for knots only, leaving the case of links up to the
+reader.
+
+      8.1. Closed 3-braids. The Hecke algebra H(q, 3) is, for generic q, the
+ direct sum of three components corresponding to Young diagrams uzrF, and
+     So (5.5) becomes, for x E H(q,3),
+
+
+
+ (8.2) tr(x) ( )I (1 - Xq)(q - Xq)(q 2 ) )tr, (X)
+                  Xq (1I q) (I - q2)(1 - q3 )
+                                          (1- Xq)(1 - Aq 2)(q - Xq)
+                                             (1 - q)(1 - q)(1 - q3) trHE (x)
+
+                                           (I - Xq)(1 -Xq 2)(1 _ Xq 3)
+                                               ?~   ~ -q)(
+                                                (1-q)(1 ~~2(    tr ()]
+                                                           - q 3)
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+356       V.     F.       R.        JONES
+
+
+Now if a E B3 has exponent sum e, and a is a knot, then e is even. Also the
+reduced Burau representation A is two-dimensional, so that we have
+
+(8.3) det(I - p (a)) = 1 - trace(4 (a)) + det(A (a)) .
+
+Moreover, det 4(a) = (- q)e so that by (7.4), trace(4+(a)) = 1 + qe
+qe/2(1 + q + q )L&(q). Combining (8.3), (8.2), (5.7), (4.7) and (6.1) we obtain
+
+                                       2 _e_2_(I ________X (I - X)(i - /Xq2)
+           (84 A,) /) e- q[ (1 2)(1q 3) (1-q)(1-q3)
+
+
+                                     x (I + q e qe/2(1 + q + q? )Aa(q))
+
+                                         (I - Xq2)(1 - Xq3)
+                                           (1 - q2)(1 -q3) J
+
+     In particular A& and e determine Xj(q, A) and hence P&(t, x). Birm
+shows in [8] that A&. and e do not suffice to determine the type of the kn
+We invite the reader to try out (8.4) on a few test cases.
+
+
+     8.5. Closed 4-braids. For closed 4-braids, P, is no longer determined by e
+and the Alexander polynomial but there is a relation for knots which is some-
+times useful. Note now that for a E B4, e will be odd and there will be a sign
+difference between A(a) and 'g7 (a)
+
+     Let w1,...,w5 be the weights for Y= X j, HI, , J and
+, respectively, using (4.6), (4.7), (5.7) and (5.5), and (6.1) becomes, after
+multiplication by X(l -e)/2,
+
+
+
+ (8.6) () (e )/ (q, =) (qewi + qeTr( (al))w2)
+
+                                      + Tr(,g (a))W3 - Tr(4(a))W4 - W5.
+
+Doing the same for a-1 and using Proposition 6.9 we obtain
+
+
+ (8.7) (X )(e )/2X j)
+
+
+                                        x (q-ew, + q-eTr(4(a))w2 + Tr(7W (a))W3
+
+                                                                             -Tr(4(a'-))w4 - W5).
+
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 357
+
+
+
+Multiplying (8.7) by qe and adding we get
+
+
+(8.8) (-) Xj(q, A) + (X)(e+l)/2 X( S)
+
+
+             = - ;.( I ) [(1 + qe)wl + (W2 -w4)Tr(4(a) + qep(a l))
+
+
+                                     + w3Tr(7T W] (a) + qe,, (a -1)) - W
+But the coefficient of w3 vanishes since '7 is two-imensional and one may
+
+easily check that det(r (av)) = - q so that det( W (a)) = ( q) e- And forany
+
+2 X 2 invertible matrix A, Tr(A) = det(A)Tr(A-).
+     Also for any invertible 3 X 3 matrix A we have det(1 - A) = 1 -
+Tr(A) + det(A)Tr(A-1) - det A, so that we may rewrite the right-hand side of
+(8.8) using (7.4) as (remember e is odd and det A(au) = -q),
+
+
+(8.9) - A{ l )[(Wl-W5)( + qe) + (W2-W4)
+
+                                X (I + qe - (1 + q + q2 + q3)q(e-3)/2 (q))]
+
+Finally, using Figure 5.6 we obtain, for a 4-braid knot a, a E B4,
+
+(8.10) ( X)( x(q, ) + X(e+l)/2qex( - A )
+
+
+
+             X(1 - q2)(1 - q3)(1 - q4)
+
+             X[{ q3(1 - X)(q - X)(q2 - A) - (1 - Xq2)(1 - Xq3)(1 - Xq4)}(1 + qe)
+                +q(1 + q + q2)(1 - Xq2)(1 - X)(q2 _ 1)(1 + Aq)
+                X {1 + qe (1 + q + q2 + q3)q(e-3)/2A, (q)}].
+
+This rather complicated formula has a more manageable form in certain special-
+izations (see ?12).
+     Formulae (8.4) and (8.10) lend some weight to the possibility that the
+exponent sum in a minimal braid representation is a knot invariant.
+
+
+                                          9. Torus knots
+
+     We shall calculate XL(q, A) for torus knots. It will be clear from the
+calculation how one can also write down a formula for torus links but the answer
+is already rather complicated for knots, so we shall content ourselves with that.
+
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+ 358          V.     F.       R.        JONES
+
+
+        A     torus                     link                of          type       (m,   n)   is
+(by various symmetries we may suppose m, n E N). The link is a knot if and
+only if m and n are relatively prime. A torus link of type (n, n) is represented
+
+by z2 = (g1l2... a E-n)n E B . The calculation of the polynomial for torus kno
+relies heavily on the easy fact that A2 is in the center of Bn.
+       Let us assume that q e R'. This allows us to use the structure of H(q, n)
+outlined in Section 4. If Y is a Young diagram with n nodes, let sy be as usual,
+let hi = gy(ai) and ei = (1 + hi)/(1 + q) and let d = dim gTy.
+
+       LEMMA 9.1. We have e 2 = ei and the rank of the idempotent ei is the
+number of descending paths on Figure 3.3 from the diagram CD to Y. In
+particular, for Y/q of Figure 7.1,
+
+
+                                     rank(ei) = (+3 -1).
+
+       Proof. Al the generators ai e Bn are conjugate in Bn which means tha
+the e 's have the same rank (= trace) in 7ny. So it suffices to calculate the rank
+el. But the lines in Figure 3.3 denote the restriction of the representation Bn
+Bn-l. Thus the assertion about rank(ei) as the number of descending path
+follows by induction and our convention that co corresponds to the representa-
+
+tion s7E(al) = q so that -7,,(el) = 1. The explicit formula is obtain
+  by                counting.                                                    Q.E.D.
+
+       LEMMA 9.2.
+
+
+                                       dim( 7Ty =( A)
+
+       Proof. Use the hook length formula. Q.E.D.
+
+       LEMMA 9.3. If Y is a Young diagram with
+then
+
+                           7TY (( 1l'g2 .. *y *A- I) n) = qrn (n- 1l)d id7T
+
+     Proof. The representation 7Ty is irreducible and (a1a2... n- _)n = A2 is in
+the center of Bn; so its image is a scalar. Moreover, since hi = qei - (1 - ei) it
+follows that det(hi) = ?qr, hence det( 7( A2)) = qrn(n - ) Thus TY (A2) =
+Wqrnf(nfl )/d for some dth root of unity o. But by [46] or [20] we know that one
+may write down explicit formulae for 7Ty( i) which depend continuously on q.
+Thus the root of unity X varies continuously with q; so we may evaluate it by
+putting q = 1. But then eTy is a representation of Sn and iTY(a1 ... An
+ represents an n-cycle, so that X = 1. Q.E.D.
+
+       Remark. It is also clear from the proof of Lemma 9.3 that m(n - 1)/d is
+an integer.
+
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+                             HECKE ALGEBRA REPRESENTATIONS 359
+
+
+     LEMMA 9.4. The matrix q-r(nf-l)/dd y(61 ... On-l) is d
+the same eigenvalues, with the same multiplicities, as an n-cycle in the
+representation of Sn corresponding to Y.
+
+     Proof. By Lemma 9.3 we know that q-r(n- )/1d7y(ul ... onu-1) is an
+root of unity so it is diagonalizable. The multiplicities of the various nth roots of
+unity, w, as eigenvalues, depend continuously on q since they can be expressed
+in the form Trace((1/n)F,' O1?7Ty(a1 ... aun -) i). As before they can be evaluated
+  by putting q = 1. Q.E.D.
+
+       COROLLARY                                                        9.5.               If   m   an
+  for               which                                the                   trace            of
+
+       Proof:                            All                 n-cycles                           in   S
+  n-cycle                                in             the                    irrep            of
+conjugate to a scalar multiple of A. Q.E.D.
+
+     The following formula now follows immediately from Remark 3.7, (5.5) and
+Figure 5.6 (remember (m, n) = 1):
+                                                                               y(y? 1)72
+
+
+(9.6) tr((g ... gn-1)m) = ? ( 1) qfl q
+                                       y+fl+l=n [][](1-qy?13l+)
+                                         a, /320
+
+
+                                       x (H 7;q) n (qi - Xq)
+
+(we have used the fact that the trace of Ty(a1... ani)-m iS ( i 1
+     From (9.6) and Definition 6.1 we get the following:
+
+     THEOREM 9.7. Let K be a torus knot of type m, n. Then
+                              1q A (n- l)(m - 1)/2
+       XK(q, A) = ( 1 qjn X1- q E (- 1)fqflm+?Y(Y+ 1)/2
+                                        q Xq ~y+fl+l=n
+                                                              y, flO0
+
+
+
+                               H (qi _q)
+                         X i=-y
+                              [y]![,B]!
+     Since the formula is so involved, let us do a few explicit checks.
+
+     Check 9.8. The unknot: n = 2, m = 1.
+
+  XK(q, X)
+
+                      1 q(q-l - Xq)(1 - Xq) (1 - Xq)(q - Aq)
+             (1 + q)(I - Xq) 1 - q -q 1-q
+
+             =- I 2
+                  qz (1
+                     (1 -Xqq?Xq)1q
+                         A2 _ 2 + q2) =1
+             1q
+
+                                    This content downloaded from
+                  64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                            All use subject to https://about.jstor.org/terms
+360        v.     F.       R.         JONES
+
+
+     Check 9.9. The trefoil: n = 2, m = 3.
+
+  XK(q, X)
+                    X (q(q-' X)(1 - Xq) q3(1 - Xq)(q - Xq)\
+
+            (1       +        q)(1-                  Xq)                1-q              1-q   )
+
+
+
+           - 2 (1 Xq q? + Xq)X(1 + q Xq
+            1q
+which checks with Example 6.4.
+     Thus we can be confident of the following formula for 3, m torus knots:
+
+(9.10)
+
+
+XK(q, X)  =1 q2) 0- Xq -
+      (X - A)3)( 2 ((i-Xq3)(1 Xq2)
+
+
+                      - qm+l(1 + q)(1 - Xq2)(1 - X) + q2m+2(1
+
+     Note. The formula of (9.7) is not obviously symmetric in m and n.
+However, professor G. Andrews has kindly supplied me with a combinatorial
+proof of this symmetry using the Heine transform.
+
+
+                                   10. Mapping class groups
+
+     The problem of classification of closed 3-manifolds can be reduced
+via Heegard decompositions to the study of the mapping class groups
+(= diffeomorphism groups modulo the connected component of the identity) of
+closed orientable surfaces of arbitrary genus. It would be significant if one could
+find representations of these groups and an invariant via the Reidemeister-Singer
+theorem ([36]) as we have done for links via Markov's theorem. We have not yet
+succeeded but we would like to describe some progress towards that goal.
+     Presentations for the mapping class groups are known (see [6] and [45]). Let
+us at least explain a known set of generators which owe a lot to Lickorish.
+     Figure 10.1 depicts a surface of arbitrary genus n. There are 2n + 1 broken
+curves cl,..., c2n+1 and one exceptional curve, called d. It is known that Dehn
+twists (see [6]) about these curves generate the mapping class groups. Let O
+denote the (isotopy class of a) Dehn twist about ci. It is not hard to see tha
+0i =i + iO+ i1i+ and Oifj= j Oi if i -jj ? 2. Thus the mapping class
+group is generated by a homomorphic image of the 2n + 2-string braid group
+and one further element. An obvious question is whether any of the Hecke
+algebra representations give representations of this homomorphic image. The
+answer is yes as we shall see.
+
+
+                                        This content downloaded from
+                 f:ffff:ffff:ffff:ffff:ffff:ffff:ffff on Thu, 01 Jan 1976 12:34:56 UTC
+                               All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 361
+
+
+
+                   C2        C4
+
+
+
+
+                         A:'~~~~~~~~~~~~~~~ lo
+                                       d             C2n+
+
+                                            FIGURE 10.1
+
+
+
+
+     One may consider the surface of genus n as a branched cover of the
+2-sphere, branched at 2n points, via an obvious involution of the surface. It is a
+result of Birman and Hilden in [9] that this branched cover actually gives rise to
+a homomorphism from the mapping class group generated by the above
+Os's to the mapping class group M(O, 2n) of the sphere minus 2n points. A
+natural presentation of M(O, m) is known. It is (see [6], p. 164)
+
+M(0, m) = (Ko,, ' (0m-i(OWij = Wci if Ji - Il 2 2, Xioi~l6oi =
+Xij~~(Oj(0j~]) + lm + 2**m-2' l_0m-2 ... = 1 (01 2 ... * - 1) m = 1). The
+homomorphism from the subgroup described above is obtained by
+xi. The kernel of this map is of order 2, so a powerful representatio
+will be useful. Now our question becomes: For which Young diagrams on m
+nodes does the corresponding Hecke algebra representation of Bm pass to
+M(O, m) (viewed as a quotient, av Co
+     The clue is that in the braid group Bm one has o1U2r C m2am-1 ?a =
+
+((T1(a2 ... amr)m(a2 ... am-l)-(m-1) so that the relation w1w2 ... co 2 co
+= 1 can be replaced by (C02C03... Cmol)m-l = 1. Now we know tha
+fixed Young diagram Y. sy can be adjusted to st by an appropriate pow
+so that '4(0102 ... am -l)M = 1. This was done explicitly in Section 9. The
+essential observation now is that if Y is rectangular the restriction of sy to Bm
+is still irreducible. This follows immediately from the interpretation of the
+lines on Figure 3.3. But the element (a2a?3.. am - ) M - is in the center of
+Bm - 1 (thought of as the subgroup of Bm generated by a2 a3 ,...,am - i). Thus
+TY ( 02... am - ) M- will be a multiple of the identity. Let us check that in fact
+7T(a2... ami)m1 = 1. By Lemma 9.3 we see that S7T(ai) is q-/dgTy(ai). But r
+and d are the same for sy and its restriction to Bm since Y is rectangular, so
+that 7T(a2... ami)m1 = 1. Now we have the following:
+
+     THEOREM 10.2. Let Y be a Young diagram and let cry be the corresponding
+representation of Bin, adjusted as above so that (a1... r arm)m = 1. Then cr
+defines a representation of M(0, m) via co 4 Y(ai) if and only if Y is
+rectangular.
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+362        v.      F.       R.        JONES
+
+
+     Proof. We have already proved the "if" part. Now if Y is not rectangular,
+
+?TyI B 1 will split as the direct sum of several representations correspondin
+Young diagrams Y of the form Y minus one node. Numbering the Ys from 1 to k,
+let ri and di be the corresponding dimensions. Then d = Lk= di, r= Lk==
+But the only way to have 7T(a2 ... am-J)m = 1 is for ri/di to be r/d for all i. A
+combinatorial argument shows that this is impossible if k > 1. Q.E.D.
+
+
+     Thus for every integer m which is not a prime we have constructed
+non-trivial representations of M(O, m) with a parameter q. The primes seem to
+be more difficult to deal with. Certain special values of q give representations of
+M(O, m) in the context of the (k, 1) tableaux of [46], but their interest is, at this
+stage, unclear. It is entirely possible that the representations with parameter q
+are faithful. This is closely linked to the question of faithfulness of the Burau
+representation.
+     As described above we also get representations of subgroups of mapping
+class groups of closed orientable surfaces, but this begs the important question of
+whether they can be extended in some way to the whole mapping class group.
+     However, in genus two, the group generated by the 6i's is the whole
+mapping class group so that we do obtain representations of this group M(2, 0).
+Up to symmetry there is only one rectangular tableau on 6 nodes, so in fact there
+is really only one representation. Here is a choice of matrices corresponding
+
+to which, when multiplied by q-2/5 give a representation
+
+
+            -1           0        0        0        q        q        0        0       0   0
+                  0     -I         1        0        0        0        q       0       0   0
+      G1: 0 0 q 0 O 02: 0 q - 1 0 0
+                  o     0       1        -       0        1        0           0   -1      0
+                  O      00            0        qj          I      0       0       0   -1
+
+            -1           0        0        q        0        q        0        0       0   0
+                  0    -1          1        0       0       1        -1            0   0   0
+      03. 0 0 q 0 0 04: 0 0 - 1 0 q
+                  0     OO               q       0        1        0           0   -1      0
+                  0    0       1       0       -1          \0            0     0       0   qj
+
+                                       -1        q      0     0      O
+                                          0      q      0      0     O
+                               05. 0 0 q 0 01.
+                                          0      0     1      -1       0
+                                          O 0 1 0 -1
+
+
+                                    This content downloaded from
+                  64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                            All use subject to https://about.jstor.org/terms
+                              HECKE ALGEBRA REPRESENTATIONS 363
+
+
+
+   One could also have written down mat
+ above have the advantage of being defin
+using the Kazhdan-Lusztig formalism of W-graphs.
+         An element of interest in this mapping class group is the Dehn twist about
+the curve in Figure 10.3.
+
+
+
+
+                                              FIGURE 10.3
+
+
+It is represented by the matrix
+
+                  q6                    9               0               0       0
+                  o            q6                       0                0      0
+                  o            0               q6                        0      0
+  -1+ q2 _ q3 + q5 q - q2 + q4 - q5 -1+ q2- q3+ q5 1 q - q2 +q4- q5
+                  0             0               0               0               q6
+
+
+         This                                                shows
+normal closure of the above element. Note that when q =-1 this matrix is the
+identity.
+     Presumably one may use the above representation to settle most questions
+about genus 2 Heegaard splittings rather mechanically by specializing q to be in
+a finite field.
+
+
+                                      11. The V polynomial
+
+     The discovery of PL(1, m) was preceded by the discovery of one of its
+specializations VL(t), different from the Alexander polynomial; see [16]. It
+satisfies the skein relation
+
+(11.1) l/tVL - tVL = (VIi - 1/1V1)VL0
+where L+, L_, and Lo are as in Figure 6.3. Thus,
+
+                   VL(t) = PL(iu', - i(Vt - 1/V4 )) = XL(t t)
+
+However, VL has retained its interest in spite of its more powerful generaliza-
+tion. Ironically, one reason is simply because it only has one variable which
+makes it easier to work with. Different models for it have been recently given by
+Kauffman [19], which have led to solutions of some old problems in knot theory;
+see [19], [32], [43]. It is also shorter to calculate, for reasons that will become
+clear.
+
+
+                                     This content downloaded from
+                   64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                             All use subject to https://about.jstor.org/terms
+ 364        v.    F.       R.        JONES
+
+
+      We will also see in the next section that V has the surprising property of
+being essentially an invariant of unoriented links. There is every indication that a
+topological understanding of P will only be found once V has been understood
+in its own right. For these reasons we would like to devote the next three
+sections to the study of VL from the Hecke algebra point of view. In particular
+we will give full proofs of most of the results of [16].
+      It is unclear from the skein picture why VL (or even ALL for that matter) is
+an interesting specialization. For this we look back to the origins of this work. In
+fact the Hecke algebra relations (4.1), (4.2) and (4.3) were not the author's
+original motivation. In work on type I1 factors we discovered * -algebr
+with generators 1, el, e2,..., en and relations
+
+     (11.2) ei* ei , ei2 ei
+
+ (11.3) eiei + = lei Tei
+
+     (11.4) ei=ej ejei if ji-j I 2
+
+ (where X is a real number related to the Ill factors). The
+ all T, a presentation of An) whose actual structure is dec
+it of a trace (which we will call tr by abuse of notation), for which the associated
+sesquilinear form (a, b) = tr(ab*) is positive definite. This trace is uniquely
+determined by the following Markov property:
+
+
+ (11.5) tr(xen+l) =tr(x) if x c An.
+
+       Now let t be such that Tr1 = 2 + t + t' and set gi = tei - (1 - ei).
+Then e 2 = ei is equivalent to g = (t- 1) ei + t and eiei + e = Tei is equivalen
+to
+
+
+ (11.6) gigi+lgi + gigi+l + gi+lgi + gi + g ?+l 1 = 0.
+
+Thus in particular the gi's satisfy (4.1), (4.2) and (4.3) with t = q. But (11.6)
+does not follow from these relations. Thus the algebra An is a quotient of
+H(t, n + 1). To understand which quotient, it suffices, for generic t, to look at
+the case t = 1. It is well known that the representations of the symmetric group
+
+for which siSi+lSi + SiSi+l + Si+lSi + Si + Si+1 + I = 0 (the s 's are transposi-
+tions as in Section 4) are those whose Young diagrams have at most two columns.
+One obtains the following diagram for An, whose meaning is the same as Figure
+3.3 was for the Hecke algebras, where the Young diagrams are replaced by the
+dimensions of the corresponding representations.
+
+
+
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 365
+
+
+
+
+                          A1          1     1
+
+                           A2            2        1
+
+                          A3            2       3      1
+
+                           A4           5       4          1
+
+                          A5            5      9      5        1
+
+                           A6            14          14          6      1
+
+                                                    etc.
+
+
+                                            FicGuR 11.7
+
+
+
+
+We see that dim An is the Catalan number
+
+                                               1 2n +2
+                                       n + 2 n + I
+
+     When t = e + 27ri/n the Hecke algebra is not semisimple, but a C*-algebra
+must be, so that some collapsing occurs. The l's on the extreme right of each
+level of Figure 11.7 die out, together with their progeny, as explained in
+[17], [18]. This creates representations of mapping class groups as described i
+Section 10.
+     It is clear that the trace of (11.5) is related to the Markov trace of Section 5.
+In fact for only one value of z does the trace of Section 5 pass to the quo-
+tient An. This value may be evaluated in two different ways. The first is to
+take the trace of (11.6). One finds z tr(g 2) + 2z tr(gi) + 2z + 1 = 0 or
+(z(l + t) + 1)(z + 1) = 0. The value z =-1 is of little interest so we have
+z = - 1/(1 + t). This gives tr(e) = t/(1 + t)2 = T. The other way to derive
+this is by noting that the trace must be zero on simple Hecke algebra quotients
+whose Young diagrams have more than two columns. By Figure 5.6 we see
+that this will be the case if q2 - Xq = 0, or X = q, which is the same as z=
+- 17(1 + t).
+     Thus we are led to consider VL(t) = XL(t, t) which satisfies (11.1). Of
+course VL can be defined entirely within the An 's. We will use 7ro to be th
+representation of Bn into An-1 given by 7TO( a) = tei - (1 - el). Then if a E B
+has exponent sum e one has
+
+
+(11.8) VL (t) =ow (t7 t +?1) a
+
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+366       V.        F.       R.        JONES
+
+
+ Relations                            (11.2)-(11.5)                             suffice     to
+                                               I (2n + 20
+                                          (n + 2) n + 1)
+grows more slowly than (n + 1)!, computer calculation of VL, as outlined in
+Section 6, is feasible for closed braids on more strings than for PL.
+     Let us record some specializations to VL of results obtained earlier fo
+
+    PROPOSITION 11.9. Let n and m be relatively prime and let K be an (n, m)
+torus knot. Then
+
+                               t (n n-1)( m- 1)/2
+               VK(t) = (I1_____ _ - tm+l - tn+1 + tn+m
+
+    Proof Putting q = t in the formula of Theorem (9.7) causes the sum to
+collapse to only two terms, those with /3 = 0 and 1. The answer follows by
+  calculation.                                                              Q.E.D.
+
+    Note. It would be possible to avoid the algebraic complexity of the proof of
+(9.7) by rerunning the argument on An alone. The two terms in the sum
+correspond to the two right-hand terms on each line of Figure 11.7. The weights
+are easily obtained from Figure 5.7 and also appear in [17], [18] and [44].
+Moreover, if (9.7) is considered a reasonable formula one could write down a
+formula for VL where L is a general torus link.
+
+     PROPOSITION 11.10 ([16], Theorem 21). If a - B3 is such that a is a knot
+and the exponent sum of a is e then
+
+         V6(t) = te/2(1 + te + t + 1/t - te/2 1(1 + t + t?)Aa(t))
+     Proof Putting q = X = t in (8.4) gives the result. Q.E.D.
+
+     PROPOSITION 11.11 ([16], Theorem 22). With notation as in Proposition
+11.10 except that a E B4e
+
+     UeV&(t) ? teVa(I/t) = (t-3/2 + t-1/2 + t'/2 + t3/2)(te/2 ? ue/2)
+                                          (t-2 + t-1 + 2 + t + t2)Aa(t).
+     Proof Put t = X = q in (8.10), multiply by (1/t)(e+l)/2 and simplify.
+                                                                                   Q.E.D.
+
+     We have discussed various explicit formulae for the irreducible representa-
+tions of the Hecke algebras but there are many other natural representations
+which are not necessarily irreducible. One which plays a prominent role in the
+algebraic theory of the V polynomial was first discovered by Temperley and Lieb
+
+
+                                     This content downloaded from
+                   64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                             All use subject to https://about.jstor.org/terms
+                               HECKE ALGEBRA REPRESENTATIONS 367
+
+
+
+ in [42] in connection with the Potts and
+It was rediscovered by Pimsner and Popa in [34]. We use the Pimsner-Popa
+formalism. The infinite tensor product of 2 X 2 matrices, 0 0? 1M2(C), has an
+obvious shift endomorphism a defined by a(x ? 1 ? 1 ? ...) 1 ? x ? 1 ?
+1.... Let
+
+
+
+ e + te1l ? e22 + (e2l ? e12 + e12 ? e2l) + e22 ? e 1 1
+                       1+t           +       t
+
+
+    where                                                       ei,              are
+then relations (11.2)-(11.4) hold for t E R+ where * is the usual conjugate
+transpose. The ensuing representation, call it 0, of An for all n is faithfu
+generic t. For positive real t this follows easily from [17].
+     It is interesting that the trace tr on An is not given by the restriction of the
+(normalized) trace to O(An). In fact, the relevant linear functional on 0 '1 M2(C
+is the Powers state kt (see [35]) defined by
+
+
+ot(xi 0 x2 0 . OXn 0 1 0 1 ... ) = TR((h 0 h 0 .. h)(xl 0 .. eXn))
+
+where TR is the non-normalized trace (sum of diagonal elements) on M2n(C) and
+h is the 2 x 2 matrix
+
+
+                                      1/(I + t) 0
+                                     (17(? t) (+t)
+
+One may check in fact that (p(xy) = 4o(yx) for
+Markov property kt(O(xen+1)) = t/(1 + t0)240(O
+call this representation (of An+ H(q, n) or Bn)
+     Another representation for T = 1/n, n = 2,3,4,..., can be obtained by
+iterated crossed products. If CZn is the group algebra, then Zn (- Zn) acts on
+in the obvious way. So one may form CZn >X Zn. Iterating this procedure on
+obtains an algebra generated by Uk'S, k = 1,2,... with Un = 1, UkUk+l =
+e2'i/n7Uk+lUk and UkU1 = U1Uk if Ik - j2 ? 2. By Takesaki duality [41] one
+knows that, for even k, the algebra generated by u1,..., Uk is the pk/2 X pk/2
+matrices. Setting
+
+
+
+                                                      In-1
+                                              ek =- ZUk
+                                                      k n =O
+
+
+one obtains a faithful representation of Ak. An explicit matrix form may be
+found in [4]. Here the Markov trace is the usual normalized trace.
+
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+ 368        V.     F.      R.        JONES
+
+
+                   12. The values VL(e2Xi/n), n = 1, 2,3,4,6, 10
+
+     In [17] it was shown that the only values of T for which the trace on An is
+positive definite (tr(a*a) > 0 for a # 0) are the values r= (4 cos27/n) -1,
+n = 3,4,5,.... These values correspond to t = e + 2,Ti/n so it was expected
+these values of VL should be somehow special, as An at these values of T
+provided entirely new examples of subalgebras of von Neumann algebras. We
+remind the reader that these are also values of q (except for n = 1) for which
+the Hecke algebra is not always semisimple.
+     Although many of the following results can be deduced from the skein
+relation, we shall indicate the algebraic proofs as well since the skein relation is
+not very suggestive.
+
+     (12.1) VL(1): When t = 1 the PPTL representation of the braid group
+factors through the symmetric group and is given, up to sign, by permutations of
+the tensor product components of C2 ? C2 ? ... . The Powers state is in this
+case only the normalized trace. Also x/i + 1/ x/t = 2 and tr(gi) = 2. It follow
+immediately that VL(1) = (- 2) C-1 where c is the number of components of the
+link L (Theorem 15 of [16]). Note that the value t = 1 is not allowed in the two
+variable polynomial, VL(1) being the limit of XL(q, X) as (q, X) -> (1, 1) along
+the curve q = X.
+
+     (12.2) d/dt VL(1): Here the skein theoretic proof is much simpler and the
+algebraic proof does not lead to any more understanding. Suffice it to say that
+the following result may be obtained non-inductively (though not easily) by
+differentiating the formula for VL coming from the PPTL representation and the
+Powers state, putting t = 1 and using the permutation method of (12.1). The
+result is
+
+               VL'(1) = - 3(- 2)c 2 (total linking number of L).
+
+(This result was also noticed by Murakami in [30].)
+
+     Proof Differentiating the skein relation and putting t = 1 gives VL' (1) -
+VL (1) = VLO(1) + VL+(1) + VL (1). If the crossing involves only one compo-
+nent of the link VL (1) = VL (1) = - (1/2)VLO(l) by (12.1) so that in this case
+VL(1) = VL (1). If the crossing involves two components, VL (1) = VL_ (1)
+- 2VL (l) = ( 2)C1 so that in this case VL (1) - VL (1) = - 3( - 2)C2.
+ The result follows by induction Q.E.D.
+
+      The higher derivatives of VL at 1 seem
+ the nth derivatives of VL and VL_ wil
+We record here the simple fact that changing a positive crossing of a knot to a
+negative one will change VK'(l) by six times the linking number of the two-com-
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 369
+
+
+ponent link formed by eliminating the crossing. A similar argument with A
+shows VK'(1) = -3A (1).
+
+       (12.3) VL( - 1): The formula VL( - 1) = A - 1) follows immediately from
+their skein relations.
+
+    (12.4) VL(e2,7i/3): Define the representation of An when t = e2 wiI3 ('T = 1)
+by sending ei to 1. The trace on An that this defines satisfies the Markov
+property trivially; so since Viai is sent to - 1 we have, by (11.8), VL(e27i/3) =
+( 1)- C - where L has C components (see 14 of [16]).
+
+       PROPOSITION 12.5. If K is a knot then 1 - VK(t) = WK(t)(l - t)(1 - t3)
+for some Laurent polynomial WK (t).
+
+       Proof By (12.1) and (12.4), 1 - VK is divisible by 1 - t3 and by (12.2) it is
+ further                   divisible                        by          1-     t.   Q.E.D.
+
+       Thus extraneous information is recorded in VK(t). We have chosen to
+record the simplified WK(t) in Table 15.9.
+
+       (12.6) VK(i): It has been shown by Murakami [31] and Lickorish-Millet [23]
+that
+
+                      VL(i) JO unless arf(L) exists
+                    L ( (-2v/) c-1 (_ 1)arf(L) otherwise.
+The author first proved the result for knots by observing that the calculus of
+Lannes in [21] when applied to a braid projection of a knot follows the same
+pattern as calculating the trace of the image of the braid in the iterated crossed
+product representation at the end of Section 11 when n = 2.
+
+       (12.7) VL( e iT/3): This value suggested itself as interesting because of the
+special nature of the algebra An when T = 1/3. It is shown in [18] that the
+image of Bn is finite, and the groups are identified for all n in [10]. Birman
+conjectured that VL(e"/3) = ik(4v)k2 for integers k1 and k2 depending on L.
+The situation is completely clarified in papers by Lickorish-Millet [23] and
+Lipson [26] where VL(eiT>/3) is calculated in terms of a Seifert form for L. A
+braid-representation version is also possible. This has been begun by the author
+and D. Goldschmidt in [15].
+
+       (12.8) VL(ei/5): The values q = e ?i7T/5 have a peculiar feature in the
+Hecke algebra picture: 7T(Bn) is finite when n < 3 but infinite otherwise. In fact,
+it was shown in [18] that r(a 1a2u-1) has infinite order. Thus VL(e iw/5) can be
+used as a test for being a 3-braid-the set of all possible values for closed
+3-braids is finite and could easily be written down.
+       A question posed in [6] is whether every a ( Bn+1 is conjugate to an
+element of the form a1ana2gn-1 with a1 and a2 - Bn. For a of this form we have
+
+                                    This content downloaded from
+                  64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                            All use subject to https://about.jstor.org/terms
+ 370       V.         F.       R.       JONES
+
+
+ ,7TO ca) = -7Oo(a1)((t + 1)en - 1)
+ plifying we find that tr(7O( ca
+ t    =    e    i,/5                we           see          that               the   set   of   V
+so to answer the question in the negative (even with conjugacy replaced by
+Markov equivalence), it suffices to exhibit infinitely many values of VL(e T/5)
+with L = "', a e B4. But in [18] it is established that the Burau matrix of
+u1u2u3 1 has an eigenvalue which is not a root of unity. On the other hand, in the
+representation on the extreme left of the A3 level of Figure 11.7, e1 = e3 so that
+u1u2u3 1 is the same as a1a2a7 1 which has finite order. Thus in the weighted sum
+version of the trace, the contributions of the first and third representations on the
+A3 line are periodic whereas that of the second is aperiodic. So infinitely many
+powers of a1a2ua 1 are not Markov equivalent to 4-braids of the special form.
+     Finally, note that for t = e + 2Xi/n except those above, one cannot expect
+any especially simple behavior. In fact, for each such t, { I VL(t) I IL is a closed
+3-braid) is dense in the interval [0,4 cos27T/n], which we shall prove in Section
+14. For other roots of unity the situation is unclear at this point.
+
+
+                                        13. The plat approach
+
+     A plat is a closed, unoriented link a that is formed when a braid a E B2m is
+closed according to the prescription of Figure 13.1.
+
+
+
+
+                          a    E     B6        the          plata
+
+                                            FicGuR 13.1
+
+
+Any unoriented link is of the form a for some (a, m), a E B2m (see [6]). Birman
+has proved the following analogue of Markov's theorem which is essentially
+contained in [7].
+
+
+     THEOREM 13.2 (Birman). For each m let Cm be the subgroup of B2m
+generated by the set X U Y U Z where
+
+                    X = {U2i-1; i =1,2...,m
+                    y= (u2iu2i-1u2i+ 12i; i= 1,2,...,M - 1),
+
+                    Z = { a2i 2i- 1 2i+ 1'2i 1- 2, , 1 } .
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+                          HECKE ALGEBRA REPRESENTATIONS 371
+
+
+Also let the map Sk: B2k-> B2k?2 be defined by Sk(a)
+     (a) If a E B2m, xay= & for x, y E Cm and Sm (a) =
+     (b) The equivalence relation on HlmB2m generated b
+a- xaay (at E B2m X y E Cm) and a- Sm(a), a EB2m is the same as the
+equivalence relation given by isotopy of the plats.
+
+
+     It is not obvious that the plat closure should be related to the Hecke algebra
+in any way similar to the closure of Section 1. In fact it seems impossible to use
+all the information of the Hecke algebra in the plat picture. But pp. 192-194 of
+[6] and Section 10 give a clue as to how to use the Hecke algebra: the plat
+closure of a E B2m really only depends on the image of a in the mapping
+class group of the 2-sphere minus 2m points. Thus one should look first
+at quadratic representations whose Young diagrams are of the form
+
+
+which we know occur as summands of the representation 7ro of Section 11. The
+following lemma is thus suggestive (An are as in Section 11).
+
+
+      LEMMA 13.3. (i) In A2m-1 the idempotent Pm = eje3 ... e2m-1 is minimal,
+i.e. PmA2m-lPm C CPm
+      (ii) If p y is the irrep of A2m-1 corresponding to the Young diagram (with
+at most two columns) Y then py(Pm) # 0 if and only if Y is rectangular with
+two columns (i.e. as above).
+
+
+     These representations are on the extreme left of Figure 11.7.
+
+
+     Proof. (i) It suffices to prove that if x is a word on the ei's, S =
+1, 2, ... , 2m - 1, then pmXpm E Cpm. But from Lemma 4.1.2 of [17] and (11.2),
+(11.3) and (11.4) we have e2m_ 1xe2ml1 E A2m-3e2m- l The assertion follows
+by induction.
+     (ii) Since Pm is minimal there is at most one Y for which Py(Pm) # 0. By
+induction and Figure 11.7 we see that Y must be either Y1 = or Y2 = - But
+
+
+the Markov trace of Pm is Tm and the weights for Y1 and Y2 are different (use
+Figure 5.4 with q = X), that of Y1 being Tm. Q.E.D.
+
+
+     COROLLARY 13.4. Let Y be the Young diagram [E.
+
+     Proof: Both py(e1) and py(e3) are minimal idem
+dimensional representation py. They both dominate t
+ py(ele3)                          =         PY(P2).                         Q.E.D.
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 372         v.    F.       R.        JONES
+
+
+        Remark 13.5. In general the number of nodes in the second (smaller)
+column of Y is the largest m for which the product of a commuting subset of
+size m of the ei's is non-zero in the corresponding representation of An. For
+instance, ei ej = 0 if I i - > I ? 2 in the Burau representation (tensored w
+parity) which characterizes it among Hecke algebra representations.
+
+
+        Definition 13.6. The linear functional 4: UmA2mi C is defined by
+pmxpm = 4O(x)pm for x E A2m-1l
+
+
+        Note that in order for 4 to be well-defined we need to show that if
+Pm+lXPm+ni = XPm i and PmXPm = 11Pm then X = ft. This is clear from
+definition of pn. Thus 4 is also defined by limM ( *(PMxp - Xm (X)Pm) = 0
+[1]).
+        Note further that the proof of Lemma 13.3(i) was constructive. It gives an
+algorithm for calculating O(x). The following formula will also be useful.
+
+
+        PROPOSITION 13.7. For x E A2m-1, 4(x) = 1/Tm tr(xpm).
+
+
+        Proof: Just take the trace of the defining relation for 4 and use tr( Pm) = m
+                                                                                Q.E.D.
+
+
+        The next result gives the connection of 4 with plats.
+
+
+        LEMMA 13.8. Let gi = tei - (1 - ej) E An. Then
+
+
+  (i) + =I-+Im = t Pm for i = 1,2,..., m.
+(ii) Pm(g2ig2i-ig2i+ig2i) (g2ig2i-1g2i+1g2i)Pm = tpm for i = 1,2... m - 1
+
+(iii) Pm ( g2i g2i-ig~i + g~i) ( g2ig2i-ig~i + g~i)Pm = Pm for i = 1,2 ... m - 1.
+
+
+        Proof: (i) is trivial. For (ii) and (iii) note first that it suffices to co
+case m = 2 since all the ei's except two are irrelevant to the calculation.
+   Let f be the minimal central idempotent of A3 corresponding to E
+Then p3 = p3f by Lemma 13.3 so that p3g2g9g 1g 2 = P3fg2gg3 g =P3
+by Corollary 13.4, which proves (iii).
+    For (ii) note that (g2g1g3g2)g1(g92-g 1g-11g2-1) = g3 follows from the braid
+group relations as does the formula with 1 and 3 interchanged. Thus it is
+immediate that g2g1g3g2 commutes with ele3 = p3. Hence p3g2g1g3g2=
+P3g2fg1g3g2P3 = p3g2g1g2p3 = P(g2g91g2)p3. Now it remains to calculate
+( g2gl~g2) = 1/'i2tr(e1e3g2g 1g2) = 1/T tr(e1g2g1g2). But g2 = (t-1)g1 ? t
+
+                                     This content downloaded from
+                   64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                             All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 373
+
+
+so that
+
+
+              k(g2g g2)= - tr( e192912)=-tr(e1g2
+                              = (t - 1)t2tr(g2) + t tr(( t2 -1)e2 + 1)
+
+                                   -t3 + t2 + t3 + t
+                                                          nd            =t.   Q.E.D.
+                                             I + t
+
+     COROLLARY 13.9. Suppose a E - and x, y E Cm (the group of Theorem
+13.2); then O(xay) = tkp(a) for some k E Z.
+     We now take care of the stabilizing move Sm.
+
+     LEMMA 13.10. Let x E A2m-l Then
+
+
+                                  +(Xg~ = (1 + t) +(X
+
+     Proof: By Proposition 13.7,
+                            11                                               1
+              =m tr(xg2mpme21)
+             (Xg    2) T mm    = tr(g2m)tr(xpm)
+                                    2m? (1?+t) ( x
+                                                                                 Q.E.D.
+
+     Combining Corollary 13.9, Lemma 13.10, and Theorem 13.2 we obtain the
+following:
+
+     THEOREM 13.11. Let a E B2m and /3 E B2n be such that & and /3 are
+isotopic. Then there exists k E Z such that
+
+             ( (t 1)) m-ll(77 (a)) = tk(_ (t + 1)) 4(I70(/3)).
+     Proof By Corollary 13.9 and Theorem 13.2 it suffices to check that
+(-(t + 1))m-k0(7t0(a)) (-(t + 1))m4(v0(S1(a)). But this is Lemma 13.10.
+                                                                                 Q.E.D.
+
+     Thus we have a (potentially) new invariant for unoriented links. We shall
+show that it is in fact only an unnormalized version of V.. The idea of the proo
+is that a closed braid is really a special kind of plat, where the closing scheme is
+changed as in Figure 13.12.
+
+
+
+
+                                          FiGuRE 13.12
+
+
+The two theories corresponding to the different types of closure are equivalent
+under conjugation by an element Q which we shall make explicit below. We
+begin with a simple lemma.
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 374      V.     F.      R.        JONES
+
+
+   LEMMA 13.13. Let A: UnA
+ 4(xen~iy) = Tr(xy) if x, y E
+
+      Proof:                   By             induction                             assume
+ A     n     +    1       spanned                           by              A   n   and   all   e
+   by                  [17].                                   Q.E.D.
+    THEOREM 13.14. Let L be an oriented link and let a E B2m be such that
+a = L as unoriented links. Then there is a k E R, 2k E Z with VL(t) =
+t k( (t + 1))m-1 4(X7(a)).
+
+    Proof: We know there is an n and a /3 E- Bn for which /3 = d. Let
+
+             n= (u233 ... * n - 1) ( 3a4 ... *2n - 2 ) ... (nan +1) E B2nE
+
+As shown in [6], n/03 = /3 = a where /3 is considered as an element of B2n in
+the usual way (equality meaning isotopy as unoriented links). By Theorem 13.11
+and the definition of VX' it suffices to show that 0TO(Un/3ln 1)) = tr(7T0(/3)). In
+fact we claim that if 4 on Un An is defined by
+
+          O/(x) = (70(Qn)X70(Qn) for x C An 15 then 4 = tr.
+    The first thing to check is that 4 is well defined; i.e.
+
+
+      0 '7o(Qn+JX70o(Qn+J )= 70(Qn)X70(Qn) for x An-l
+But the formulae 0 a'0 - = a-)1 2ia2i1 for 1 < i < p - 1 are easily checked
+in the braid groups. They imply
+
+
+(13.15) 7TO( = gie2ig2iU for 1 < i < p - 1.
+So conjugation by 7r0(0Qn+?) has the same effect on A,,- as conjugation by
+TO(Jn)5 and 4 is well-defined.
+    Now 4/(1) = 1 is obvious so by Lemma 13.13 we only have to show that
+4(xeny) = T-(xy) if x, y E An-1. We proceed by induction on n. Using
+Proposition 13.7 we have
+
+4(xeny) 70(Qn+)xenY70(Qn+J)
+
+          - f(7to(0n)X~to(n ' e (by (13.15))
+         - rltr(pon)7O0(on)x7T0(i ) 22n-1(n)Y70(Qn))
+
+
+         -T rn?tr( Pno()Qn)XYo( Qn)) (by (11.5) used twice)
+
+            T - T n( 70 (oxn) ) XY7D (on))
+
+             =TO                       XY)                       .          Q.E.D.
+
+                                 This content downloaded from
+               64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                         All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 375
+
+
+
+
+                                           FiGuRE 13.18
+
+
+
+
+      COROLLARY 13.16 (see [24]). If L and L' are two oriented links which are
+isotopic as unoriented links, there is a k E Z such that
+
+                                       VL(t) = tkVL,(t).
+
+      Note that the value of k is easily determined in terms of linking numbers by
+(12.2).
+
+
+      COROLLARY 13.17 (see [11], [25]). Let L+, L- and L., be unoriented link
+identical except at one crossing where they are as in Figure 13.18. Then there are
+numbers k1 and k2, 2ki E Z, such that
+
+                              VL - t1kVL = tk2(1 - t)VL
+      Proof. Changing a link into a plat is rather easy, being achieved simply by
+threading local maxima and minima through the link. This can be done so as to
+leave alone any portion of the link that already looks like a plat, in particular a
+single crossing. Thus there are braids a,, a2 E B2m such that L- = alaka2,
+L= ?aaka2, Lo= 1a2 (look at Figure 13.18 sideways). But by Eq. (4.1),
+7To(alaka2) - t7To(aala2) = (t - 1)7TO(a1a2). Taking 0 on both sides of the
+equation gives the answer by Theorem 13.14. Q.E.D.
+
+          The values of ki and k2 can be determined by cal
+ and L_ are knots and L., is also a knot, we h
+VL' (1) =- VL(l) so that by (12.1) and (12.2), k1= 1 and VL - tVL =
+tk2(1 - t)VL . Differentiating again gives V"(1) - V"(1) - 2k2 or
+ =2 -(V/'(1) - VL' (1))/2. But by the comments at the end of (12.2), V
+- VL/ (1) is - 6 times the linking number of the oriented link Lo for
+eliminating the crossing according to the orientation. Thus we obtain in the
+above situation VL -tVL = t3lk(LO)(l - t)VL . This is easily checked on th
+right-handed trefoil, where L- and L., are both unknots.
+      We see by induction that VL is determined by certain linking numbers of
+two-component links obtained by successively eliminating crossings of L so as to
+obtain knots. A similar statement is true for links.
+      Corollary 13.16 is somewhat surprising (Lickorish has shown that Corollaries
+13.16 and 13.17 are essentially the same) since the polynomial PLY and even the
+Alexander polynomial, usually change wildly if the orientation of a link is altered.
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+ 376      V.     F.       R.       JONES
+
+
+    Note 13.19. A plat a with a E B2m is called an m-bridge link. By (ii) of
+Lemma 13.3 and Figure 11.7, to calculate VL for an m-bridge link it suffices to
+know a
+
+
+                                                    {2mA
+                                          m + 1 m}
+
+matrix representing a and an expression for the matrix pm. Fo
+one is dealing with 2 X 2 matrices and the representation of B4 is given by
+
+
+
+     a1,5 3 ) _ 12 2 ( 0 ) and PL= (1/1l+t 0)
+
+so that V., for a E B4, is obtained by calculating the 2 X 2 m
+adding up the terms in the first row with weights 1 + t and 1 (the answer is
+correct up to a power of t which must be determined).
+     What is more interesting is that we can give the formula for 3-bridge links,
+
+since the representation in question is for Y = , which appears explicitly (with
+
+q <-* t and Oi <-> Ui) in Section 10. One may easily calculate P2 = e1e3e5 =
+(1 + t)-3(1 + g1)(1 + g3)(1 + g5) and one finds that V. is, up to a power of t,
+obtained by calculating the 5 x 5 matrix representing a and adding up the third
+row, with weights t, 1 + t, (1 + t)2, 1 + t, 1 + t. On a computer this calcula-
+tion is very rapid for indefinitely complicated 3-bridge links.
+
+     Note 13.20. There is a remarkable connection here with statistical mechan-
+ics. In fact, the algebras An had been used by Temperley and Lieb in [42] t
+partially solve a statistical mechanical model known as the Potts model. Indeed
+the linear functional 0 essentially defines the partition function. A solution of the
+Potts model would be an explicit expression for f(x, y) defined as
+
+
+
+          nlim- log(44((1 ? xe1)(1 ? xe3) ... (1 + xen-1)(Y + e2)
+
+                                                       X (y + e4) ... (y + en )) ))
+
+The Potts model is defined for a system of "atoms" arrayed on the vertices of a
+regular lattice in R2. This is how the relation with closed braids (especially
+regular knot projections) comes about. The algebras An are a calculational
+device known as transfer matrices. In [19], Kauffman eliminates the need for
+braids by defining a Potts model on an arbitrary link projection (see also Chapter
+12 of [4] and [42]).
+
+
+                                 This content downloaded from
+               64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                         All use subject to https://about.jstor.org/terms
+                            HECKE ALGEBRA REPRESENTATIONS 377
+
+
+                                14. Positivity considerations
+
+     In the context encountered by the author, the algebras An possessed more
+structure. They themselves were C*-algebras and the trace tr was the data
+necessary to complete UnAn to become a von Neumann algebra. More pr
+for each positive real t and t E { e2 7i/nn = 3,4,5,... } there is a unique
+C*-algebra A (infinite dimensional if t 0 e ? 2Tri/3) generated by non-zero pr
+tions ei (i = 1, 2,... ) satisfying (11.2), (11.3) and (11.4) together with a fa
+trace tr uniquely defined by (11.2). The values t = e ? 2,i/n and t E R+ are
+distinguished on the braid group level by the obvious fact that for t = 1 or
+e ? 2,Ti/n, 7TO(ai) is unitary, but is not unitary otherwise.
+     The G.N.S. construction ([3]) is to make A into a pre-Hilbert space with
+scalar product (a, b) = tr(ab*). Then A itself acts faithfully by left mult
+tion on the Hilbert space completion -ytr and the ei's are realized as proje
+onto closed subspaces. The situation is thus very geometric and relations
+(11.2)-(11.4) can be thought of as defining special configurations of subspaces.
+Note that they are not (for t * 1) the same configurations as those arising in
+Coxeter-Dynkin theory, though there are relations; see [12].
+     The von Neumann algebra in question is the closure of A (on Ytr) in the
+topology of pointwise convergence. Similar considerations apply to the linear
+functional 4.
+
+     PROPOSITION 14.1. For positive real t and t E { e2,7i/nn = 3,4,5,... }, the
+linear functional 0 of Section 13 is a state, i.e. Of(x*x) ? 0, 4(1) = 1.
+     Proof. Elements of the form a*a are positive in a C*-algebra and since
+
+Pm =Pm* PmX *XPm is positive. Q.E.D.
+
+     In fact, it is easy to see that 0 is a pure state; i.e., in the G.N.S.
+representation (as above), A acts irreducibly.
+     While many of the early uses of the C*-structure have been improved upon
+(e.g. Theorem 5 of [16] is much weaker than Scholium 6.15), there are still some
+results that have no other proof and the C*-techniques are often useful in quick
+growth estimates. To illustrate the technique we prove an inequality which,
+while not terribly sharp, is certainly in the right direction.
+
+     PROPOSITION 14.2. Let a E Bn have an exponent sum e and let e + be the
+sum of all positive exponents of ai's in a. Let V+ be the largest power of t in Va.
+Then V+ < (n - 1 + e)/2 + e+.
+
+     Proof: For t E R, t ? 1, IIg i = t (gi = tei - (1 - ei)) and labH < haH
+J1bJ1 so that 11r0(a)J1 < te+ since J1g7-'I = 1. When t * so the result follo
+that from formula (11.8) and Itr(x) I < IIx I . Q.E.D.
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+ 378          V.     F.       R.        JONES
+
+
+          Note            14.3.               One               could            deduce      som
+ part             of         V        from                    Proposition                   14.2
+ shown                   that                this              degree             is   in   fact
+link L. The C*-von Neumann picture is more complicated for the whole Hecke
+algebra but the theory is adequately explained in [14], [46].
+         Positivity might be useful in questions of faithfulness of representations by
+the following results.
+
+
+         PROPOSITION 14.4. If a E Bn then a E kerro for t = ?e2"'i/k, k =
+3,4,5,... if and only if Va(e2ri/k) =(2cos 7/k)'-1 (see Theorem 10 of
+[16]).
+
+         Proof Saying V(e 2i/k) - (- 2 cos 7T/k)n- is the same as saying
+tr(7TO(a)) = 1. But 7TO is unitary, so that by the "equality" part of
+ Cauchy-Schwarz, 7T0(a) = 1. Q.E.D.
+
+     COROLLARY 14.5. If a e B. then a E k
+Va(t) = (- (t + 1)/ ? )
+
+         Proof: All entries in the PPTL representation are rational functions of
+and so are determined by their values at e2,i/k, k = 3,4,55... . Q.E.D.
+
+         Finally we use positivity to prove an assertion of Section 12.
+
+     PROPOSITION 14.6. For each t let At n = { VL(t)I IL = a&, a E Bn }. Then
+for t = e?+21ti/k, k E Z , k 4 {1, 2, 3, 4, 6, 10} and n > 3 At, n
+[0, (2 cos 7r/k)n-1] (where the bar denotes closure).
+
+
+         Proof. That At n C [0, (2 cos 7T/k)- 1] follows from the Cauchy-Schw
+inequality and formula (11.8). Now it is shown in [18] (essentially because of t
+paucity of finite subgroups of SO(3)) that for t of the above form, 4(B3) is
+infinite, 4 being the Burau representation. Thus also A(r) is infinite for F < B3,
+[B3: F] < o0. Now by [40], A may be normalized by changing A(u1), A,(a2) by
+a root of unity so that 4,(B3) _ SU(2), but then if F is the kernel of any map
+from B3 to a finite cyclic group, 4 (F) will be an infinite subgroup of SU(2). Its
+closure must be a Lie group with non-trivial connected sets. In particular the
+connected component of the identity of A (1) must contain - 1. But if F is
+chosen correctly, tr(A( y)) will equal tr(7jEp(y)) for y E F and tr(TU (-y)) = 1.
+Thus using the weights for the third row of Figure 11.7, which are (4 cos2 r/k) - 1
+and 1 - (2 cos 27/k) - 1, we see that the connected component G of the identity
+of 7TO (1) must contain an element of (Markov) trace zero. But then x '-- I tr(x) I
+
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 379
+
+
+is a continuous function from G to [0, 1] which contains 1 and 0. This argument
+proves the assertion for n = 3, but for n ? 4 the only change is in the
+normalization since tr is compatible with the inclusions of the A a's. Q.E.D.
+
+     COROLLARY 14.7. For t as above, {I V(t)I IL a link) is [0, xo).
+
+     Note. The corollary is also true for t = e2qrI70 by a special argument;
+indeed, Proposition 14.6 holds for n ? 4 for t = e `/10.
+
+
+                       15. Braid index; bridge number; tables
+
+     THEOREM 15.1 (Morton, Franks-Williams [28], [47]). Let L be an oriented
+link with polynomial XL(q, A). Let d+ be the degree of the largest power of X
+in XLand d_ be the smallest. If ae Bn has a = L then
+ (MFW)                 n>d+                 -d?+.
+     Proof Let a have exponent sum e. Then
+
+
+                      XL =((\r=-
+                              I Xq) n-i
+                                 ) (VX)etr(v())-
+
+By induction on the Markov property tr('7(a)) is an honest polynomial in
+z = - (1 - q)/(l - Xq). In particular for fixed q it has a finite limit as X
+Thus IXLI < (const) X(n+e-1)/2 as A ---cxc. So d < (n + e - 1)/2. Consid
+a and by Proposition 6.10, - d < (n - e - 1)/2. Thus d + - d_ < n - 1.
+                                                                             Q.E.D.
+
+     The braid index of L is by definition the smallest n for which there is an
+a e Bnwith aA = L.
+     The MFW inequality is a wonderful thing. A careful look at the proof of
+Theorem 16.1 shows that the inequality, viewed as a lower bound for the braid
+index, should be fairly good. But the author was totally unprepared for what he
+found in compiling Table 15.9. Of the more than 270 knots on ten crossings or
+less up to symmetry, the MFW inequality is sharp on all but five (942, 949, 1015
+10132 and 10156) of them! In the Lickorish-Millet variables d+ and d_ are the
+largest and smallest powers of 12. The MFW lower bound can be read im-
+mediately off the tables, for instance, in the notation of [22],
+
+         P922 = (- 1 - 4[ - 4] - 2)(2 6 [6] i)(- 1 - 4[ - 2])(1 [0]),
+so the braid index of 922 is ? 4 since there are four non-zero terms in the first
+(... ). In an interesting improvement of the MFW inequality, Morton shows in
+[29] that the number d + - d _ +1 is in fact a lower bound for the number of
+Seifert circles in any regular projection of L.
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 380       V.     F.      R.        JONES
+
+
+     It is useful to have other tools available in case the MFW inequality fails. A
+convenient one comes from Section 8.
+
+     PROPOSITION 15.2. If K is a knot and IA K (i) I > 3, then K is not a closed
+3-braid (see 23 of [16]).
+
+     Proof. By (12.6), VK(i) = ?1. So by (8.4) and (11.2), 11 + ie - ie/2A (i)I
+- 1 if K is a closed 3-braid; so we would have IAK(i)I < 3. Q.E.D.
+
+     The basic inequality coming from positivity is the following.
+
+     PROPOSITION 15.3. If L is a closed n-braid then
+
+               IVL(e2gi/k) < (2cos v/k)1 k = 3,4,5.
+     Proof: See 14.6.
+
+     COROLLARY 15.4. If a E ker 7To a E Bn for t = e2Ti/k, k 35455... 5,
+then the braid index of a is n.
+
+   Proof: I V&,(e2gi/k) I= (2 cos 7/k)n- 1; so by Proposition 15.3, a^ cannot be a
+ closed p-braid for p < n. Q.E.D.
+
+     COROLLARY 15.5. Suppose                                                      a   E   B
+form a ki with GCD(ki) ? 2. Then the braid index of a^ is n.
+
+    Proof. If GCD(ki) is even then a^ is an n-component link, so obviously has
+braid index < n; otherwise 7TO(a) = ?1. So by 16.3 we are through, as in
+  Corollary                                       15.4.                      Q.E.D.
+
+       By            [6],                  the                   minimal              br
+  is      of       the           form                 &       for                     a
+on the bridge number using V or P but Proposition 14.1 does give results
+formally the same as Proposition 15.3 and Corollaries 15.4, 15.5.
+
+     PROPOSITION 15.6. Suppose L is a plat on 2n strings; then
+
+                            I VL (e g/k ) I < (2 cos 7T/k )n-1
+
+     Proof. Imitate 15.3 using 4 instead of tr. Q.E.D.
+
+     COROLLARY 15.7. If a C B2n is in ker o for t = e 2i
+then the bridge number of & is n.
+
+      Proof: See Corollary 15.4. Q.E.D.
+
+   COROLLARY 15.8. Suppose a E B2
+ the form aiki with GCD(ki) > 2. Th
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 381
+
+
+      Proof            See          Corollary                          15.5.   Q.E.D.
+
+     TABLE 15.9. The following table gives the braid index, a braid expression,
+amphicheirality information, and the W polynomial of Proposition 12.5 for all
+unoriented prime knots up to 10 crossings. The last column may also contain a
+reference number for any special comments, which appear after the table. For
+amphicheirality, the last column is left blank if the knot is not amphicheiral and
+this is detected by V. An entry "A" means the knot is amphicheiral and "N"
+means that it is not, but V fails to detect it (so also does P for knots on < 10
+crossings).
+     Some care was taken to ensure that the braid words are as simple as possible
+but no adequate technique is yet available to give proofs except in special cases.
+Less care was taken with the 10-crossing knots.
+     The knot enumeration is as in [13], [37] with one or two corrections. Either
+the knot drawn in [37] or its mirror image is recorded, chosen according to
+whose V has the least power of t- 1. No confusion need arise as the braid word
+completely specifies the knot. Braid indices come from the MFW inequality
+unless otherwise indicated.
+     All coincidences of V are recorded.
+     The following example explains how to read the table: The knot 88 has W
+polynomial t 3(1 - t + 2t2 - t3 + t4).
+
+
+
+Knot           Braid                Word                    Po(W)             W   A/N
+
+ 31      2   13     0     1
+41 3 12- -112-1 -2 -1
+ 51     2   15      0    1101                                                       4
+52 3 12221- 12 0 101
+61 4 1-121-132-132 - 2 - 10 - 1
+ 62 3 1-121-123 - 1 -11 -                                                    1
+ 63  3  1-1221-22    - 3                                                     1-11   A
+ 71           2  17  0  1111101
+ 72 4         1-1332123-12 0 10101
+ 73       3    1221-124                           0      110201
+ 74      4    1223211-23-12                              0     10201
+ 75 3 1421-122 0 1102 - 11
+ 76 4 12-11-23233 - 1 -12 - 11
+77 4 13-123-121-123-12 - 3 1 - 21 - 1
+81 5 1-1232-11-142324-1 - 2 - 10 - 10 - 1
+82 3 1-1251-12 1 1- 11- 1
+83 5 1-22-114234-12-13 - 4 - 10 - 20 - 1 A
+84 4 1332-13-212-1 -3 - 10 - 21 - 1
+ 85 3 132-1132-1 1 1-21-1
+ 86 4 1-121- 131-2332 -1 -11-21-1
+ 87 3 142-212-1 -2 1-12-11
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+382      V.        F.       R.       JONES
+
+
+
+Knot             Braid               Word                    Po(W)                    W        A/N
+
+88       4   11-2123-1223-2                                        -3         1-12-11              5
+89       3   1-121-323                          -4        -     11            -   21       -   1   A
+8    3   1-1221-223                         -     2     1     -     13        -       11
+81, 4 1-1223-123211-2 - 1 - 12 - 21 - 1
+812 5 12-134-134-1213-12-1 - 4 - 11 - 31 - 1 A
+813 4 1223-121-13-22 - 3 1 - 22 - 11
+814 4 122211-3-123-12 - 1 - 12 - 22 - 1
+815      4   122-1132223                          0    1103            -      22      -   1
+816 3 122-1122-112-1 - 2 1 - 23 - 21
+817 3 1-1211-221-22 - 4 - 12 - 32 - 1 A
+818 3 12-112-112-112-1 - 4 - 13 - 33-1 A
+819          3   12121221                             0      11111
+820          3     1321-32                          -      1      101
+821          3   12-21223                          0      1-        11            -   1
+ 91      2       19            0        1112111101
+92 5 1234334-1213-12-1 0 1010101
+93 3 12- 11622 0 111120201
+94 4 11-32122342-1 0 11020201
+95 5 1221-132-134234-12 0 1020201
+96 3 1222152-1 0 11112 - 12 - 11
+97   4   1323211-233-1                            0    1102           -       12      -   11
+98 5 12-131 -24-132-13243 3 - 11 - 22 - 11
+99   3       132-11422                     0     11112               -     13         -   11
+910 4 1-1212233-1232 0 1103 - 1301
+91 4 1-123-121-12432 1 2 - 13 - 11
+912 5 12-11-23234234-1 - 1 - 12 - 22 - 11
+913 4 1223-121-3223 0 1103 - 13 - 11
+914 5 1423-123-123-111-4-12232-1 - 3 1 - 22 - 21 - 1
+915 5 12-1132-143-1423 - 1 - 12 - 23 - 11
+916 3 122- 11324 0 11112 - 23 - 21
+917 4 1332-112-13-12-112-1 - 3 - 11 - 32 - 21
+918 4 123-121-1223222 0 1103 - 23 - 11
+919 5 12211-3-14-13-123-1243-1 - 4 - 11 - 32 - 21
+92o 4 1223-1211-23-123 1 2 - 23 - 21
+921 5 1-234-132-1134222 - 1 - 13 - 23 - 11
+922 4 12-1332-131-12-132-1 -3 - 11 - 33 - 21
+923 4 12- 11223323-12 0 1103 - 23 - 21
+924 4 1322-1132-3 - 4 - 12 - 33 - 11
+92s 5 1-121-14-13-1242342223-1 - 1 - 12 - 33 - 21
+926 4 1-123321-1211-3-12 - 2 1 - 23 - 32 - 1
+927 4 1-121 -23-121-12232 - 4 - 12 - 33 - 21 6
+928 4 12322-2132-1 -2 1-24-32- 1
+929 4 1-123-121-123-12 2 -3 - 12 - 34 - 21
+93o 4 13-223-11-12123-12 - 4 - 12 - 43 - 21
+931 4 1-1223-1221-1231-12 - 2 1 - 24 - 33 - 1
+932 4 1-1231-121-13223-12 - 2 1 - 34 - 42 - 1
+933 4 1-321-122312-13 - 4 - 13 - 44 - 21
+934 4 12-132-112-1312-1 - 4 - 13 - 54 - 31
+935 5 1324-12-1123223-143-12 0 1020301
+
+
+
+                                   This content downloaded from
+                 64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                           All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 383
+
+
+
+
+Knot        Braid                   Word                    Po(W)                 W       A/N
+
+ 936 4 1-1233-12321-123 1 2 - 23 - 11
+937 5 12-132-131-143- 12- 1432-1 - 4 - 11 - 42 - 21
+938 4 12232221-123-12 0 1104 - 34 - 21
+939 5 1-13-124321- 122342-1 - 1 - 13 - 34 - 21
+940 4 132-1312-1132-1 - 2 1 - 45 - 53 - 1
+941 5 1-1224-134-12-113-1234-132 - 3 1 - 23 - 32 - 1
+ 942 4 1332-131-22-1 -3 -10-1                                                             N,1
+943 4 12122232-112-13-1 1 1 - 11
+944 4 1-121-132-13223-1 - 2 - 11 - 11
+945 4 12-1132332-1 0 1 - 12 - 11
+946 4 1321-13-12132-1 0 - 10 - 1
+947 4 1-1231-121-1232 -2 1-22-2
+948 4 122-13221-13-123-12 - 1 - 13 - 12
+ 949    4   1222321-12232-1                                        0     1103         -   12   1
+101 6 124-15-13-121-1345-1432 - 2 - 10 - 10 - 10 - 1
+102    3    12-l172-1                      0     10101               -       11   -   1
+103 6 13-12-115-2234-15324-1 - 4 - 10 - 20 - 20 - 1
+104 5 124-3232-11-14-132 - 5 - 11 - 20 - 20 - 1
+105 3 1-221-126 - 1 102 - 12 - 11
+106 4 12-131-12-11-1326 1 1 - 22 - 21 - 1
+107 5 13-12-11234-134-1322 - 1 - 12 - 22 - 21 - 1
+108 4 1532-113-22-1 - 2 - 10 - 11 - 21 - 1
+ 109 3 1-321-125 -3 -11-22-21-1
+1010 5 1-13-14322123-124-13-123-1 - 3 1 - 22 - 22 - 11
+1011 5 1-23-12-114332-134 - 3 - 10 - 32 - 31 - 1
+1012 4 1-221-132243-1 - 2 1 - 13 - 23 - 11
+1013 6 123-121-13-1452435-12-2 4-1 - 4 - 11 - 42 - 31 - 1
+1014 4 l-121-132243-12 1 2 - 24 - 32 - 1
+1015 4 1-132-1342-11-22 - 4 1 - 12 - 23 - 11
+1016 5 12-11-232-14-134232 - 3 - 11 - 32 - 31 - 1
+1017        3    142-112-4                            -5        1-12-22-11                     A
+1018 5 132423-12-141-232-1 - 3 - 11 - 33 - 32 - 1
+1019 4 1-22-11342-132-1 - 4 1 - 12 - 33 - 21
+1020 5 1-13-12334234-11-12 - 1 - 11 -21 - 21 - 1
+1021 4 1-121-13223-124 1 2 - 23 - 21 - 1
+1022 4 1-32321-1233-1 - 4 - 11 - 32 - 31 - 1 8
+1023 4 1-121-1233-121-132 - 2 1 - 24 -33 - 11
+1024 5 1-123-12212234-134-1 - 1 - 12 - 33 - 31 - 1
+1025 4 1-132233-1221-12 1 2 - 34 - 42 - 1 7
+1026 4 1223-12-312-11232-1 - 4 - 12 - 43 - 31 - 1
+1027 4 1-223-12341-12 -2 1 - 24 - 44 - 21
+1028 5 1223-121-14-134-232 - 3 1 - 23 - 23 - 11
+1029 5 12-134-132-11-12-132-1433 - 3 - 11 - 43 - 42 - 1
+1030 5 1223-121-13243-123-14-12 - 1 - 13 - 34 - 32 - 1
+1031 5 12221- 143-14-23-123-1 5 1 - 13 - 33 - 21
+1032 4 1-123-12123-322 -4 - 12 - 44 - 32 - 1
+1033 5 12-134-132-11-22-1342 - 5 1 - 23 - 43 - 21 A
+1034 5 1-14-2322124-13-123 - 3 1 - 12 - 12 - 11
+1035 6 1-1231-231-451`45-1121-34-122 - 4 - 11 - 32 - 31 - 1 8
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 384    V.        F.       R.        JONES
+
+
+
+
+Knot            Braid               Word                    Po(W)                    W    A/N
+
+1036 5 123-12234-134-1l-132 - 1 - 12 - 23 - 22 - 1
+1037 5 143-14-223-22122-1 - 5 1 - 13 - 33 - 11 A
+1038 5 1243-12- 233423-11-12 - 1 - 12 - 33 - 32 - 1
+1039 4 1-121-1233-1233 1 2 - 34 - 32 - 1
+1040 4 1221-1223-1213-2 - 2 1 - 25 - 44 - 21
+1041 5 12-132-11-14-132-13432-132 - 3 - 12 - 44 - 42 - 1 9
+1042 5 12- 11 -234-12234-23 - 5 1 - 34 - 54 - 21
+1043 5 1-123-14-123-2123-14-1322 - 5 1-24-44-21 A,10
+1044 5 1-12-132-1342123-12-243 - 3 - 12 - 45 - 43 - 1
+1045 5 13-123-1243-11-123-124-13-12 - 5 1-34-64-31 A
+1046    3   1-1251-123                       0     101         -    11       -   21   -   1
+1047    3   152-1122-2                       -    1     103         -    13      -   11
+1048        3     1-2241-32                           -5        1-13-23-11                        N
+1049    4   14323312-1                      0    11113             -    24       -   32   -   1
+1050 4 1-1223-12321-123 1 2 - 33 - 31 - 1
+1051 4 1223-21-1223-122 - 2 1 - 25 - 34 - 11
+1052 4 1-22-1322-13312-1 - 4 1 - 13 - 34 - 21
+1053 5 12-132421-1322-131-14222 0 1104 - 35 - 32 - 1
+1054 4 1-22-1322-1331-12 - 4 1 - 13 - 23 - 11
+1055 5 1-14342132324-132-1 0 1103 - 24 - 32 - 1
+10; 4 1-122322-131-123 1 2 - 34 - 42 - 1 7
+1057 4 1323-21-1223-12 - 2 1 - 25 - 45 - 21
+1058 6 125-143-123-14-15-112-134 - 4 - 11 - 43 - 42 - 1
+1059 5 12241-23-143-12-13423-1 - 3 - 12 - 45 - 42 - 1 11
+lOw 5 1-22212-134-132-132-143 - 4 - 13 - 55 - 42 - 1 12
+1061 4 12- 11-2332- 133 - 2 - 10 - 21 - 21 - 1
+10( 3 1-2231-124 - 1 103 - 23 - 11
+1063 5 122321-143-12-134232 0 1103 - 24 - 22 - 1
+104 3 1-3231-123 - 3 - 11 - 33 - 31 - 1
+1065 4 132231-12-1331-12-2 - 2 1 - 24 - 34 - 11
+1066 4 1223-12212-1342 0 11113 - 35 - 43 - 1
+1067 5 1-124-13-124- 11232224,3-1 - 1 - 12 - 34 - 32 - 1
+10c8 5 1-123-142122-13224-13-2 - 3 1 - 23 - 33 - 11
+1069 5 13423-142-21-2323 - 2 1 - 35 - 55 - 21
+1070 5 12-1331-2224-134-1 - 3 - 11 - 44 - 42 - 1
+1071 5 124-22-13-1223-14-1231-12 - 5 1-24-54-21 13, N
+1072 4 132-11223-123-12 1 2 - 35 - 43 - 1
+1073 5 12-13214-132-13432-1 - 2 1 - 35 - 54 - 21 14
+1074 5 1-1423-124-13-12124-1322 - 1 - 13 - 34 - 31 - 1
+1075 5 12-1132-13432-134-12-1 - 4 - 13 - 45 - 42 - 1
+1076 4 122-11-1332-112-133 1 1 - 33 - 42 - 1
+1077 4 1-1233-212223-1 - 2 1 - 14 - 34 - 21
+1078 5 1-2432-11324-13233 1 3 - 35 - 32 - 1
+1079        3   132-2122-3                            -     5      1-14-34-11                     A
+1080 4 1223-1221-123322 0 11113 - 35 - 42 - 1
+1081 5 1-22-21-13-1242324 - 5 1-25-55-21 15,A
+1082 3 142-212-112-1 - 3 - 12 - 34 - 32 - 1
+1083 4 1-123-123-221223-1 - 4 - 13 - 55 - 42 - 1 12,2
+1084 4 13223-121-13-123-1 - 2 1 - 25 - 55 - 31
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+                           HECKE ALGEBRA REPRESENTATIONS 385
+
+
+
+
+Knot          Braid                 Word                   Po(W)                 W        A/N
+
+1085 3 1-1221-121-124 - 1 1 - 13 - 33 - 21
+1086 4 1223-1223-121-13-12 - 2 1 - 35 - 54 - 21 2,14
+1087 4 133-123-1l-123-123-1 - 4 - 12 - 45 - 43 - 1
+1088 5 122-14-1312-132-143-1l-123-1 - 5 1 - 35 - 75 - 31 A
+1089 5 123-121-1423-1243-14 - 2 1 - 46 - 65 - 21
+
+1090 4 1232-2122-112-131-12-1 - 4 - 12 - 54 - 42 - 1
+1091    3    132-212-212-1                            -    5    1-24-44-21                N,10
+1092 4 13223-121-123-12 1 3 - 46 - 53 - 1
+1093 4 1-2322-1312-1322-1 - 4 1 - 23 - 44 - 21
+1094 3 132-1122-212-1 - 3 - 12 - 44 - 42 - 1 9
+1095 4 1-223-121-122322 - 2 1 - 36 - 55 - 21
+1096 5 123-142132-13-243-1 - 4 - 13 - 65 - 52 - 1
+1097 5 122-134-1221- 13-12324-12 - 1 - 13 - 46 - 43 - 1
+1098 4 1-1223221-1223-12 1 3 - 45- 52 - 1
+1099 3 1-221-2221-122 - 5 1 - 25 - 45 - 21 A
+10100 3 132-1122-1122-1 - 1 1 - 14 - 34 - 21
+10101 5 1-1322143233243-111-2-1 0 1104 - 36 - 43 - 1
+10102 4 122 3-121-13-1213 -2 - 4 - 12 - 44 - 42 - 1
+10103 4 12223-1223-11-123-1 - 2 1 - 25 - 44 - 21
+10104 3 122-3122-112-1 -5 1-24-54-21 13, N
+10105 5 1-12-132-14132-132423-12-1 - 3 - 12 - 56 - 53 - 1
+10106 3 132-2122-112-1 - 3 - 12 - 45 - 42 - 1 11
+10107 5 1432-13243-12-21-12-132-1 - 5 1 - 35 - 65 - 21
+10108 4 1-2322-11322-132-1 - 4 1 - 23 - 43 - 21
+10109 3 1-2221-2221-12 -5 1-25-55-21 15,A
+10110 5 13-123-14-132312-13-14-12 - 3 - 12 - 55 - 52 - 1
+10111 4 12223-1221-123-12 1 3 - 45 - 42 - 1
+10112 3 13 2-112-112-112-1 - 3 - 13 - 46 - 43 - 1
+10113 4 1323-121-123-123-1 - 2 1 - 36 - 76 - 41
+10114 4 1-12-132-132-2123-1232 - 4 - 13 - 56 - 43 - 1
+10115 5 1-1234-132-11-14342-132-2 - 5 1 - 36 - 76 - 31 A
+10116 3 122-112-112- 1122-1 - 3 - 13 - 56 - 53 - 1
+10117 4 1-123-121223-1223-1 - 2 1 - 36 - 66 - 31
+10118 3 122-112-212-112-1 - 5 1 - 35 - 65 - 31 A
+10119 4 1223-221-13-123-12 - 4 - 13 - 66 - 53 - 1
+10120 5 12234-1132-131-1423223-1 0 1105 - 57 - 53 - 1
+10121 4 1-123-123-121223-12 - 2 1 - 47 - 76 - 31
+10122 4 12-132-132-11-12-1321-122 - 4 - 13 - 57 - 54 - 1
+10123 3 12-112-112-112-112-1 - 5 1 - 46 - 86 - 41 A
+10124           3    125123                      0     1112111
+10125           3    1-12-31-125                                   -     4   10101             N
+10126           3     12-3125                        0        20201
+10127       3   1521-222                    0     11       -    12       -   21   -   1
+10128    4      123223221-                    132         0    1111201
+10129     4     1-232-2322132-1                                -   3     1   -   12   -   11   5
+10130 4 1-123-3212232 - 1 10201
+10131 4 1-123321223-2 0 1 - 12 - 21 - 1
+10132 4 1-123132-332 0 1101 1,4,18
+10133 4 1-132322123-12-113-12 0 101 - 11 - 1
+
+
+
+                                  This content downloaded from
+                64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                          All use subject to https://about.jstor.org/terms
+ 386         v.       F.       R.        JONES
+
+
+
+Knot              Braid                 Word                    PO(W)                     W        A/N
+
+10134 4 122123321-1223-1 0 11112 - 12 - 1
+10135 4 12232-11-32-132 - 3 2 - 23 - 11
+10136 4 1223-121-1223-12-2 - 3 - 11 - 11
+10137 5 1232-112-131-14-132-132-14 - 2 - 11 - 21 - 1 16
+10138 5 1232-112-1341-13-123-124-1 - 3 - 11 - 32 - 2
+10139            3    122312212                        0      111211101
+10140            4     12-113-32332                                 1    101
+10141 3 v-32122-1122 - 2 - 11 - 11 - 1
+10142          4     1-133233122                            0    1111202
+10143         3    1-1221-221222                            0    2      -   12        -   11
+10144 4 1232211-23-212-1 - 1 - 22 - 32 - 1 17
+10145        4     1221-13-1213223                              0    1101101
+10146 4 122-13-22212-1132-1 - 3 1 - 22 - 21
+10147 4 1-12-23222122-111-3-12 - 3 - 11 - 22 - 1
+10148         3      12231-221-12                          0    2    -      13        -   11
+10149          3     1-2231322                     0    11       -      13        -   32   -   1
+10,50 4 1222321-12-1322-1 1 2 - 22 - 1 18
+10151 4 123-122132-23-12 - 2 1 - 24 - 22
+10152          3     12231322                     0    1112111-                       11   -   1
+10153 4 1223-22-213-122 - 4 101101
+10,54 4 12-1322212322 0 111111 - 11 - 1
+10155          3     1321-221-22                          -     2    -      11        -   21   -   1   16
+10156 4 1-1232231-223-12 - 2 1 - 23 - 21 18
+10157 3 1-122122-11222 0 11 - 14 - 33 - 1
+10158 4 12231-12-232-23 - 4 - 12 - 42 - 2
+10159 3 12-112-112312-1 0 2 - 23 - 21
+10160 4 1232122-112-113-1 1 2 - 12
+10161 3 1-121223122 0 11111101                                                                         3
+10163 4 1-232-13212232-1 - 1 - 22 - 31 - 1
+10164 4 12-131-12122-112-11 - 2 1 - 34 - 32
+10165 4 1-123-212-112-1132 -3 2-33-21
+10166 4 1223-121-12321-12 0 1 - 13 - 22 - 1
+
+   Notes:
+    1. MFW braid index inequality not sharp. Answer, if known, from [33].
+    2. These two knots are interchanged from Rolfsen's table, to make the Alexander polynomials correct.
+    3. This is the same as 10162 of [37].
+    4. Compare 51 - 10132 same V, same P.
+    5. Compare 88 - 10129 same V, same P.
+    6. Compare 816 - 10156 same V, same P.
+    7. Compare 1025 - 1056 same V, sameP.
+    8. Compare 1022 - 1035 same V, different A.
+    9. Compare 1041 - 1094 same V, different A.
+   10. Compare 1043 - 109k same V, different i\.
+   11. Compare 1059 - 10106 same V, different i\.
+   12. Compare 1060 - 1083 same V, different i\.
+   13. Compare 1071 - 1004 same V, different i\.
+   14. Compare 1073 - 1086 same V, different A.
+   15. Compare 1081 - 10109 sameV, differenti\.
+   16. Compare 10137 - 10155 same V, different A\.
+   17. The uppermost crossing of [37] has been changed.
+   18. Braid index obtained by Morton by showing braid index of a 2 cable = 8.
+
+
+                                       This content downloaded from
+                     64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                               All use subject to https://about.jstor.org/terms
+                               HECKE ALGEBRA REPRESENTATIONS 387
+
+
+
+    UNIVERSITY OF CALIFORNIA, BERKELEY
+
+
+
+
+                                                REFERENCES
+
+ [1] C. AKEMANN, J. ANDERSON, and G. PEDERSEN, Excising states of C*-algebras, MSRI preprint
+    (1985).
+ [2] J. ALEXANDER, Topological invariants of knots and links, Trans. AMS 30 (1928), 275-306.
+ [3] W. ARVESON, An Invitation to C*-Algebra, Graduate Texts in Mathematics. (Springer-Verlag,
+     1976).
+ [4] R. BAXTER, Exactly Solved Models in Statistical Mechanics, Academic Press, London, 1982.
+ [5] D. BENNEQUIN, Entrelacements et structures de contact, These, Paris (1982).
+ [6] J. BIRMAN, Braids, Links and Mapping Class Groups, Ann. Math. Stud. 82 (1974).
+ [7] , On the stable equivalence of plat representations of knots and links, Can. J. Math.
+     28 (1976), 264-290.
+ [8] , On the Jones polynomial of closed 3-braids, Invent. Math. 81 (1985), 287-294.
+ [9] J. BIRMAN and H. HILDEN, Isotopies of homeomorphisms of Riemann surfaces and a theorem
+     about Artin's braid group, Ann. of Math. 97 (1973), 424-439.
+[10] J. BIRMAN and B. WAJNBYB, Markov classes in certain finite quotients of Artin's braid group,
+     Columbia University preprint (1986).
+[11] J. BIRMAN and T. KANENOBU, Jones' braid-plat formula and a new surgery triple, Columbia
+     University preprint.
+[12] N. BouRBAKi, "Groupes et Algebres de Lie, IV, V, VI," Masson, Paris (1982).
+[13] J. CONWAY, An enumeration of knots and links, in Computational Problems in Abstract
+     Algebra, Pergamon Press, New York (1970), 329-358.
+[14] P. FREYD, D. YETTER, J. HosTE, W. LICKORISH, K. MILLET, and A. OcNEANu, A new
+     polynomial invariant of knots and links, Bull. AMS 12 (1985), 183-312.
+[15] D. GOLDSCHMIDT and V. JONES, The metaplectic invariant of a link, U.C. Berkeley preprint
+     (1986).
+[16] V. JONES, A polynomial invariant for knots via von Neumann algebras, Bull. AMS 12 (1985),
+     103-111.
+[17] , Index for subfactors, Invent. Math. 72 (1983), 1-25.
+[18] , Braid groups, Hecke algebras and type II1 factors, in Geometric Methods in
+     Operator Algebras, Proc. US-Japan Seminar (1986), 242-273.
+[19] L. KAUFFMAN, State models and the Jones polynomial, to appear in Topology.
+[20] D. KAZDAN and G. LUSZTIG, Representations of Coxeter groups and Hecke algebras, Invent.
+     Math. 53 (1979), 165-184.
+[21] J. LANEs, Sur l'invariant de Kervaire pour les noeuds classiques, Ecole Polytechnique,
+     Palaiseu, preprint (1984).
+[22] W. LICKORISH and K. MILLET, A polynomial invariant of knots and links, Topology 26 (1987),
+     107-141.
+[23] ' Some evaluations of link polynomials, Comment. Math. Helv. 61 (1986), 349-359.
+[24] , The reversing result for the Jones polynomial, Pacific J. Math. 124 (1986), 173-176.
+[25] W. LICKORISH, A relationship between link polynomials, Math. Proc. Camb. Phil. Soc. 100
+     (1986), 109-112.
+[26] A. LIPSON, An evaluation of a link polynomial, Proc. Cambridge Philos. Soc. 100 (1986),
+     361-364.
+[27] D. LITTLEWOoD, The Theory of Group Characters, Oxford University Press (1940).
+[28] H. MORTON, Closed braid representations for a link and its 2-variable polynomial, preprint,
+     Liverpool (1985).
+
+
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+ 388           V.       F.     R.        JONES
+
+
+[29] H. MORTON, Seifert circles and knot polynomials, Math. Proc. Cambridge Philos. Soc. 99
+     (1986), 107-110.
+[30] H. MuIRAmi, A note on the first derivative of the Jones polynomial, preprint (1985).
+[31] , A recursive calculation of the Arf invariant of a link, preprint (1985).
+[32] K. MuRAsuGI, Jones polynomials and classical conjectures in knot theory, to appear in
+     Topology.
+[33] , "On Closed 3-braids," Memoirs 151, AMS (1974).
+[34] M. PIMSNER and S. POPA, Entropy and index for subfactors, Ann. Sci. Ec. Norm. Sup. 19
+     (1986), 57-106.
+[35] R. POWERS, Representations of uniformly hyperfinite algebras and the associated
+    von Neumann algebras, Ann. of Math. 86 (1967), 138-171.
+[36] K. REIDEMEISTER, Zur dreidimensionalen topologie, Abh. Math. Sem. Univ. Hamburg 9
+     (1933), 189-194.
+[37] D. ROLFSEN, Knots and Links, Publish or Perish Press, Berkeley (1976).
+[38] L. RUDOLPH, Algebraic functions and closed braids, Topology 22 (1983), 191-202.
+[39] B. SEIFERT, The spherical traces for Hecke algebras associated to type II1 factors, preprint,
+     IHES.
+[40] C. SQUIER, The Burau representation is unitary, preprint (1982).
+[41] M. TAKESAKI, Duality for crossed products and the structure of von Neumann algebras of type
+     III, Acta Math. 131 (1973), 249-310.
+[42] H. TEMPERLEY and E. LIEB, Relations between the percolation and colouring problem...,
+     Proc. Roy. Soc. (London) (1971), 251-280.
+[43] M. THISTLETHWAITE, A spanning tree expansion of the Jones polynomial, to appear in
+     Topology.
+[44] A. WASSERMANN, Automorphic actions of compact groups on operator algebras, Thesis. Univ.
+     of Pennsylvania (1981).
+[45] B. WAJNRYB, A simple presentation for the mapping class group of an orientable surface,
+     preprint (1984).
+[46] H. WENZL, Representations of Hecke algebras and subfactors, Thesis, Univ. of Pennsylvania
+     (1985).
+[47] J. FRANKS and R. WILLIAMS, Braids and the Jones-Conway polynomial, preprint (1985).
+
+                                         (Received April 4, 1986)
+
+
+
+
+                                      This content downloaded from
+                    64.64.225.72 on Wed, 01 Jun 2022 13:29:27 UTC
+                              All use subject to https://about.jstor.org/terms
+

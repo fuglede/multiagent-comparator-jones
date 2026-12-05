@@ -1,0 +1,148 @@
+
+We offer a quick review of spectral sequences, following
+Serre \cite{serre}.  Let $(C,d)$ be a finitely generated chain
+complex. A filtration $\calF$ on $C$ is an assignment to each element
+$x\in C$ a filtration degree $p(x)\in\Z\cup\{-\infty\}$ such that
+$p(x-y)\leq\max(p(x),p(y))$ and $p(dx)\leq p(x)$. We will occasionally
+write $C^k$ for the $k^\text{th}$ piece of the filtration
+$\calF^kC=\{x\in C\vert p(x)\leq k\}$. Homological algebra usually
+concerns cycles and boundaries. The filtration provides notions of
+approximate cycles and early boundaries:
+\begin{eqnarray*}
+Z_{r}^{k}&=&\left\{ x\in C^{k}\vert dx \in C^{k-r} \right \}\\
+B_{r}^{k}&=&\left\{ dy\in C^{k}\vert y\in C^{k+r}  \right\}.
+ \end{eqnarray*}
+The spectral sequence corresponding to the filtration is a sequence
+of chain complexes $\left(E_{r}^{k},d_{r}\right)$, called \emph{pages},
+defined by 
+\[
+E_{r}^{k}=\slfrac{Z_{r}^{k}}{Z_{r-1}^{k-1}+B_{r-1}^{k}}.
+\]
+
+If $x$ is in $Z_{r}^{k}$, then $dx$ is in $Z_{r}^{k-r}$: by definition $dx\in C^{k-r}$, 
+and $d(dx)=0$. The differential on $E_{r}^{k}$
+is then given by taking the equivalence class: $d_{r}[x]:=[dx]$.
+The remarkable property of this sequence is that each page is the
+homology of the previous one: $E_{r+1}^{k}=H_{*}(E_{r}^{k},d_{r})$.
+
+A spectral sequence is said to \emph{collapse on page} $l$ if $d_{r}=0$
+for all $r\geq l$.
+
+Since $C$ is finitely generated, there is some integer $N$ such that,
+for all $r > N$, $Z_{r}^{k}$ just consists of all cycles in degree
+$\leq k$ and $B_{r}^{k}$ consists of all boundaries in degree $\leq k$
+(that is, $Z_{r}^{k}=Z^{k}$ and $B_{r}^{k}=B^{k}$). The quotient
+$\slfrac{Z^{k}}{B^{k}}$ is not the homology of the $k^\text{th}$
+filtered piece $C^{k}$, because $B^{k}$ consists of elements of
+$C^{k}$ which are boundaries in $C$, not just boundaries of elements
+in $C^{k}$. In fact, the quotient is\[
+\slfrac{Z^{k}}{B^{k}}\cong i_{*}H_{*}(C)\]
+where $i:C^{k-1}\hookrightarrow C$ denotes the inclusion of the $k^\text{th}$
+filtered piece into the total complex. For all $r>N$, then, we have
+\begin{eqnarray*}
+E_{r}^{k} & = & \slfrac{Z^{k}}{Z^{k-1}+B^{k}}\\
+ & = & \left(\slfrac{Z^{k}}{B^{k}}\right)\slash\left(\slfrac{Z^{k-1}}{B^{k-1}}\right)\\
+ & = & \slfrac{i_{*}H_{*}(C^{k})}{i_{*}H_{*}(C^{k-1})}.
+\end{eqnarray*}
+
+We denote this stable page by $E_{\infty}^{k}$, and observe that it is
+the associated graded group of the total homology $H_{*}(C)$ by the
+filtration
+\[\mathcal{G}^{k}H_{*}(C)=i_{*}H_{*}(C^{k}).\]
+In particular, the total rank of the $E_{\infty}$ page is independent
+of the choice of filtration: 
+\[ \sum_{k}\rank E_{\infty}^{k}=\rank H_{*}(C).\]
+In contrast, the time of collapse does depend on the choice of filtration,
+though in a controlled way. (We doubt that the following proposition
+is original, but were unable to find it in the literature.)
+
+\begin{proposition}\label{filtrationchangeprop}
+Let $(C,d)$ be a finitely generated chain complex, with two different
+filtrations $\calF$ and $\calF^{\prime}$ which are close in the following
+sense: for any $x\in C$, the difference in filtration degree $p'(x)-p(x)$
+is either $0$ or $1$. Then the $p$-spectral sequence collapses
+at most one page after the $p'$-spectral sequence does.\end{proposition}
+\begin{proof}
+Say that the $p'$-spectral sequence has collapsed by the $(r-1)^{st}$
+page. We want to show that any class $[x]\in E_{r}^{k}$ must have
+$d_{r}[x]=0\in E_{r}^{k-r}$, for then the $p$-spectral sequence will have collapsed
+on page $r$.
+
+Suppose for the sake of contradiction that there is
+some $x\in Z_{r}$ such that $[x]\in E_{r}$ has nonzero differential.
+Without loss of generality, we may take the chain $x$ with minimal
+$p'(x)+p'(dx)$. Let $k$ be the degree $p(x)$, so $x \in Z^k_r$.
+If $p(dx)<k-r$, then $dx\in Z_{r-1}^{k-r-1}$ and
+$[dx]_r$ would represent $0$ in $E_{r}^{k-r}$. Since $d_r[x] = [dx]$ is
+nontrivial, we must have $p(dx) = k - r$.
+
+We now consider the $p'$-degrees of all the elements. Let $k'=p'(x)$
+and $r'=p'(x)-p'(dx)$. Note that \begin{eqnarray*}
+r' & = & p'(x)-p'(dx)\\
+ & = & p'(x)-p(x)-(p'(dx)-p(dx))+p(x)-p(dx)\\
+ & \in & \{0,1\}-\{0,1\}+r\\
+ & \geq & r-1\end{eqnarray*}
+Since the $p'$-spectral sequence, whose pages we will denote $E_{*}^{*}(p')$,
+has collapsed by page $r-1$, it has also collapsed by page $r'$.
+And by construction, $x$ represents a class in $E_{r'}^{k'}(p')$.
+Post-collapse, the differential is identically zero, so $d_{r'}[x]_{p'}$
+must represent zero in $E_{r'}^{k'-r'}(p')$. In terms of chains,
+this means that
+\[ dx=w+dz \]
+for some $w\in Z^{k'-r'-1}_{r'-1}$ with with $p'(w) \leq k' - r' - 1$
+and some $dz\in B^{k'-r'}_{r'-1}$ with $p'(z) \leq k' - 1$.  Since
+$p$-gradings are at most one less than $p'$-gradings, $p(x) \geq k' -
+1$ and $p(dx) \geq k' - r' -1$. Consequently, $p(z)\leq p(x)$ and
+$p(w)\leq p(dx)$.
+
+Since $dw = ddx - ddz = 0$, we have that $w\in Z_r^{k-r}$.
+Since $dz = dx - w$, we have $p(dz) \leq \max(p(dx), p(w))$, and $z \in Z_r^k$.
+
+We break into two cases.
+
+\noindent \textbf{Case 1:} $[w] = 0 \in E_r^{k-r}$.
+
+Set $\overline{x}=z$. Then $[\overline{x}]$ is a class in $E_r^k$ with 
+\[ d_r[\overline{x}]=[dz]=[dz]+[w]=[dx]\neq0. \]
+But $p'(\overline{x})=p'(z)<p'(x)$ and $p'(d\overline{x})=p'(dx-w)=p'(dx)$,
+violating minimality.
+
+\noindent \textbf{Case 2:} $[w] \neq 0 \in E_r^{k-r}$.
+
+Set $\overline{x}=x-z$. Then $[\overline{x}]$ is a class in $E_r^k$ with
+\[ d_r[\overline{x}]=[dx - dz]=[w] \neq 0. \]
+But $p'(\overline{x})=p'(x - z) \leq p'(x)$ and $p'(d\overline{x})=p'(w)<p'(dx)$, violating minimality.
+\end{proof}
+
+\subsection{Endomorphisms of spectral sequences} \label{sseqend}
+
+Suppose that $f$ is an endomorphism of the filtered chain complex
+$C$ which shifts filtration degree by $l$,\[
+p(fx)=p(x)-l\;\;\forall x\in C.\]
+ Then $f$ \emph{acts} on the spectral sequence the following sense
+\begin{enumerate}
+\item There is an endomorphism $f_{r}$ of the $r^\text{th}$ page given by \begin{eqnarray*}
+f_{r}:E_{r}^{k} & \rightarrow & E_{r}^{k-l}\\{}
+[x] & \mapsto & [fx]\end{eqnarray*}
+This is well-defined: since $f$ shifts $p(dx)$ by the same amount
+that it shifts $p(x)$, it takes $Z_{r}^{k}$ into $Z_{r}^{k-l}$
+and $B_{r}^{k}$ into $B_{r}^{k-l}$.
+\item The action of $f_{r+1}$ on $E_{r+1}$ is the same as the one induced
+by $f_{r}$ on the homology of $(E_{r},d_{r})$.
+\item The action of $f_{\infty}$ on $E_{\infty}$ is the associated graded
+action of \[
+f_{*}:H_{*}(C)\rightarrow H_{*}(C)\]
+with respect to the filtration $\mathcal{G}$ above. That is, if $[x]\in\mathcal{G}^{k}=i_{*}H_{*}(C^{k})$
+is represented by $x\in Z^{k}$, then $fx\in Z^{k-l}$ and the image
+$f_{*}[x]=[fx]$ lies in $\mathcal{G}^{k-l}.$ Moreover, $x$ also
+serves as a representative of the equivalence class of $[x]_{\infty}\in E_{\infty}^{k}=\slfrac{\mathcal{G}^{k}}{\mathcal{G}^{k-1}}$
+and $f_{\infty}[x]_{\infty}=[fx]_{\infty}.$
+\end{enumerate}
+We will later encounter a spectral sequence where we know the action
+of an endomorphism $X$ on $H_{*}(C)$ and investigate the possible
+associated graded actions on the $E_{\infty}$ page.
+
+
+
+
+

@@ -1,0 +1,1160 @@
+Recall that $M_A = S^3 \cut S_A$ is $S^3$ cut along the surface $S_A$.
+In the last chapter, starting with a link diagram $D(K)$, we obtained
+a prime decomposition of $M_A$ into 3--balls. One of our goals in this
+chapter is to show that, if $D(K)$ is $A$--adequate (see Definition
+\ref{def:reduced} on page \pageref{def:reduced}), each of these balls
+is a checkerboard colored ideal polyhedron with 4--valent vertices.
+This amounts to showing that the shaded faces on each of the 3--balls
+are simply--connected, and is carried out in Theorem
+\ref{thm:simply-connected}.
+
+Once we have established the fact that our decomposition is into ideal
+polyhedra, as well as a collection of other lemmas concerning the
+combinatorial properties of these polyhedra, two important results
+follow quickly.  The first is Proposition \ref{prop:no-normal-bigons},
+which states that all of the ideal polyhedra in our decomposition are prime.  
+The second is a new proof of Theorem
+\ref{thm:incompress}, originally due to Ozawa \cite{ozawa}, that the
+surface $S_A$ is essential
+in the link complement if and only if the diagram of our link is
+$A$--adequate.
+
+All the results of this chapter generalize to $\sigma$--adequate, $\sigma$--homogeneous diagrams. We discuss this generalization in Section \ref{subsec:idealsigma}.
+
+
+The results of this chapter will be assumed in the sequel.  To prove
+many of these results, we will use the combinatorial structure of the
+polyhedral decomposition of the previous chapter, in a method of proof
+we call \emph{tentacle chasing}\index{tentacle chasing}.  This method
+of proof, as well as many lemmas established here using this method,
+will be used again quite heavily in parts of Chapters
+\ref{sec:ibundle}, \ref{sec:epds}, \ref{sec:nononprime}, and
+\ref{sec:montesinos}.  Therefore, the reader interested in those
+chapters should read the tentacle chasing arguments carefully, to be
+prepared to use such proof techniques later.  In particular, tentacle chasing 
+methods form a crucial component in the proofs of our main results,
+which reside in  Chapters
+\ref{sec:spanning} and \ref{sec:applications} respectively.
+
+However, a reader who is eager to get to the main theorems and their 
+applications, and who seeks only a top-level outline of the proofs, may opt to 
+survey the results of this chapter while taking the proofs on faith. The top-level proofs of the 
+main results in Chapter \ref{sec:spanning} and the applications in Chapter \ref{sec:applications} 
+will not make any direct reference to tentacle chasing.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Building blocks of shaded faces}
+
+To prove the main results of this chapter, first we need to revisit
+our construction of shaded faces for the upper $3$--ball.  Shaded
+faces in the upper $3$--ball are built of one of three pieces:
+innermost disks, tentacles, and non-prime switches.  See Figure
+\ref{fig:shaded-pieces}.  Recall that a tentacle is directed, starting
+at the portion adjacent to the segment of $H_A$ (the head) and ending
+where the tentacle terminates adjacent to the state circle (the tail).
+This direction leads naturally to the definition of a \emph{directed
+spine}\index{directed spine (for shaded face)}\index{shaded face!directed spine} for any shaded face on
+the upper $3$--ball, as follows.  For each tentacle, take a directed
+edge running through the core of the tentacle, with initial vertex on
+the state circle to which the segment of the tentacle is attached, and
+final vertex where the tentacle terminates, adjacent to the state
+circle.  For each innermost disk, take a vertex.  Notice that
+innermost disks are sources of directed edges of the spine, with one
+edge running out for each segment adjacent to the disk, but no
+directed edges running in.  A non-prime arc is also represented as a 
+vertex of the spine, with two incoming edges and two outgoing edges.
+This motivates the term \emph{non-prime switch}. 
+See Figure \ref{fig:directed-spine}.
+
+\begin{figure}
+  \includegraphics{figures/innermost-disk} \hspace{.1in}
+  \includegraphics{figures/tentacle} \hspace{.1in}
+  \includegraphics{figures/nonprime-tentacle}
+  \caption{Building blocks of a shaded face\index{shaded face}: an innermost disk\index{innermost disk}\index{shaded face!innermost disk}, a
+    tentacle\index{tentacle}\index{shaded face!tentacle}, and a non-prime switch\index{non-prime!switch}\index{shaded face!non-prime switch}.}
+  \label{fig:shaded-pieces}
+\end{figure}
+
+In the language of directed spines, the statement that shaded faces are simply connected (Theorem \ref{thm:simply-connected}) can be rephrased to say 
+that the directed spine of each shaded face is, in fact, a
+directed tree.
+
+
+\begin{figure}[h]
+  \includegraphics{figures/directed-tent}
+  \caption{Far left: A directed spine\index{directed spine (for shaded face)} of a
+    tentacle.  Left to right: Shown is how directed tentacles connect
+    to an innermost disk, to another tentacle, across a non-prime
+    switch.}
+  \label{fig:directed-spine}
+\end{figure}
+
+
+
+\begin{define}
+When an oriented arc running through a tentacle in a shaded face is
+running in the same direction as that of the orientation above, or in
+the same direction as the edge of the directed spine, we say the path
+is running \emph{downstream}\index{downstream}.  When the oriented
+path is running opposite the direction on the tentacle, we say the
+path is running \emph{upstream}\index{upstream}.
+\label{def:downstream-upstream}
+\end{define}
+
+Figure \ref{fig:directed-spine}, far left, shows an arc running
+through a single tentacle in the downstream direction.  All the arrows
+in the remainder of that figure point in the downstream direction.
+
+\begin{define}\label{def:simple-face}
+Suppose a directed arc $\gamma$, running through a shaded face of the
+upper $3$--ball, has been homotoped to run monotonically through each
+innermost disk, tentacle, and non-prime switch it meets.  Suppose
+further that $\gamma$ meets any innermost disk, tentacle, and
+non-prime switch at most once.  Then we say that $\gamma$ is \emph{simple
+  with respect to the shaded face}\index{simple with respect to shaded face}.
+
+Note that paths through the spine of a shaded face are simple if and
+only if they are embedded on the spine.
+
+We say that $\gamma$ is \emph{trivial} if it does not cross any state circles.
+
+\end{define}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Stairs and arcs in shaded faces}
+
+The directions given to portions of shaded faces above lead to natural
+directions on subgraphs of $H_A$.  One subgraph of $H_A$ that we will
+see repeatedly 
+is called a
+right--down staircase.  
+
+\begin{define}
+A \emph{right--down staircase}\index{right--down staircase} is a
+connected subgraph of $H_A$ determined by an alternating sequence of
+state circles and segments of $H_A$, oriented so that every turn from
+a state circle to a segment is to the right, and every turn from a
+segment to a state circle is to the left.  (So the portions of state
+circles and edges form a staircase moving down and to the right.)
+
+In fact, right--down staircases could be named left--up, except that
+the down and right follows the convention of Notation \ref{notation:top-right}.
+\label{def:right-down-stair}
+\end{define}
+
+In this section, we present a series of highly useful lemmas that will
+allow us to find particular right--down staircases in the graph $H_A$
+associated with shaded faces.  These lemmas lead to the proof of
+Theorem \ref{thm:simply-connected}, and will be referred to frequently
+in Chapters \ref{sec:ibundle}, \ref{sec:epds}, \ref{sec:nononprime},
+and \ref{sec:montesinos}.  
+
+
+\begin{lemma}[Escher stairs\index{Escher stairs lemma}]
+  In the graph $H_A$ for an $A$--adequate diagram, the following are true:
+  \begin{enumerate}
+    \item\label{item:escher-loop} no right--down staircase forms a loop, and
+    \item\label{item:escher-same} no right--down staircase has its top and bottom on the
+      same state circle.
+  \end{enumerate}
+  \label{lemma:escher}
+\end{lemma}
+
+Cases \eqref{item:escher-loop} and \eqref{item:escher-same} of Lemma \ref{lemma:escher} are illustrated in
+Figure \ref{fig:escher}.
+
+\begin{figure}
+  \begin{center}
+    \begin{tabular}{ccccc}
+      \eqref{item:escher-loop} & \includegraphics{figures/loop1} & \hspace{.2in} &
+      \eqref{item:escher-same} &  \input{figures/loop-stairs.pstex_t}
+    \end{tabular}
+  \end{center}
+  \caption{Left:  a right--down staircase forming a loop.  Right:  A
+    single right--down staircase with its top and bottom connected to
+    the same state circle.}
+  \label{fig:escher}
+\end{figure}
+
+
+\begin{proof}
+Suppose there exists a right--down staircase forming a loop.  Notice
+that the staircase forms a simple closed curve in the projection
+plane.  Each state circle of the staircase intersects that loop.
+Because state circles are also simple closed curves, they must
+intersect the loop an even number of times.  Because state circles
+cannot intersect segments, each state circle within the loop must be
+connected to another state circle within the loop.  There must be an
+outermost such connection.  These two state circles will form adjacent
+stairs, and connect within the loop.  But then the segment between
+them gives a segment with both endpoints on the same state circle,
+contradicting $A$--adequacy of the diagram, Definition
+\ref{def:adequate} (page \pageref{def:adequate}).
+
+Similarly, suppose a right--down staircase has its top and bottom on
+the same state circle.  Then the staircase and this state circle forms
+a loop, as above, and state circles that enter the loop must connect
+to each other.  Again there must be some outermost connected pair.
+This pair will be two adjacent stairs.  Again the segment between them
+will then give a segment with both endpoints on the same state circle,
+contradicting $A$--adequacy.
+\end{proof}
+
+Lemma \ref{lemma:escher} is the first place where we have used $A$--adequacy\index{$A$--adequate}\index{adequate diagram}. In fact, as the following example demonstrates, this hypothesis 
+(or a suitable replacement, such as $\sigma$--adequacy) is crucial for both the lemma and for future results.
+
+\begin{example}\label{ex:two-crossings}
+Consider the unique connected, two-crossing diagram of a two-component unlink. This diagram is not $A$--adequate. Its graph $H_A$ features both a loop staircase (with two steps), and a one-step staircase with its top and bottom on the same state circle, violating both conclusions of Lemma \ref{lemma:escher}. 
+
+The loop staircase also gives rise to a non-trivial loop in the directed spine of the (unique) shaded face. Thus the upper $3$--ball of this diagram is not a polyhedron. Therefore, all the proof techniques requiring a polyhedral decomposition will fail for this inadequate diagram.
+\end{example}
+
+\begin{define}\label{def:nonprime-halfdisk}
+Every non-prime arc $\alpha_i$ has its endpoints on some state circle
+$C$, and cuts a disk in the complement of $C$ into two regions, called
+\emph{non-prime half-disks}\index{non-prime!half-disk}\index{half-disk}. 
+\end{define}
+
+The following lemma will help us deal with combinatorial behavior when
+we encounter non-prime arcs.
+
+\begin{lemma}[Shortcut lemma\index{Shortcut lemma}]
+Let $\alpha$ be a non-prime arc with endpoints on a state circle $C$.
+Suppose a directed arc $\gamma$ lies entirely on a single shaded face,
+and is simple with respect to that shaded face, in the sense of
+Definition \ref{def:simple-face}.  Suppose $\gamma$ runs across
+$\alpha$ into the interior of the non-prime half-disk bounded by
+$\alpha$ and $C$, and then runs upstream.  Finally, suppose that
+$\gamma$ exits the interior of that half-disk across the
+state circle $C$.  Then $\gamma$ must exit by following a tentacle
+downstream (that is, it cannot exit running upstream).
+\label{lemma:np-shortcut}
+\end{lemma}
+
+
+\begin{proof}
+Consider an innermost counterexample.  That is, if there exists a
+counterexample, then there exists one for which $\gamma$ does not
+cross any other non-prime arc and then run upstream when exiting the
+non-prime half-disk bounded by $C$ and $\alpha$.  Consider the subarc
+of $\gamma$ which runs from the point where it crosses $\alpha$ to the
+point where it crosses $C$.  We will abuse notation slightly and call
+this arc $\gamma$.
+
+After crossing $\alpha$, the arc $\gamma$ is running upstream in a
+tentacle adjacent to $C$.  Note that since we are assuming this is a
+counterexample, it will not cross $C$ immediately, for to do so it
+would follow a tentacle running downstream.  Additionally, it cannot
+cross some other non-prime arc $\alpha_1$ with endpoints on $C$, for
+because we are assuming this counterexample is innermost, it would
+then exit the region bounded by $\alpha_1$ and $C$ running downstream,
+contradicting our assumption that it crosses $C$ running upstream.
+Finally, it may reach a non-prime arc $\alpha_1$ and run around it
+without crossing, but then we are still running upstream on a tentacle
+adjacent to $C$, so we may ignore this case.  
+
+Hence the only possibility is that $\gamma$ crosses $\alpha$ and then
+runs up the head of a tentacle with tail on $C$.  The head of this
+tentacle is adjacent to a single step of a right--down stair.
+Consider what $\gamma$ may do at the top of this stair.
+\begin{enumerate}
+\item It may continue upstream, following another tentacle.
+\item It may change direction, following a tentacle downstream, or
+  crossing a non-prime arc $\alpha_1$ with endpoints on $C_1$ and then
+  (eventually) running downstream across $C_1$.
+\item It may run over a non-prime switch without crossing the
+  non-prime arc.
+\end{enumerate}
+By assumption (counterexample is innermost), it cannot run over a
+non-prime arc $\alpha_1$ with endpoints on $C_1$ and (eventually)
+cross $C_1$ running upstream.  Notice that if $\gamma$ enters an
+innermost disk, it must leave the disk running downstream, case (2),
+since an innermost disk is a source for edges of the directed spine.
+Also, in case (3), $\gamma$ remains adjacent to the same state circle
+before and after, and so we ignore this case.
+
+In case (1), we follow $\gamma$ upstream to a new stair, and the same
+options are again available for $\gamma$, so we may repeat the
+argument.
+
+We claim that $\gamma$ is eventually in case (2).  For, suppose not.
+Then since $\gamma$ crosses $C$, and the graph $H_A$ is finite, by
+following tentacles upstream we form a finite right--down staircase
+whose bottom is on $C$, and whose top is on $C$ as well.  This contradicts
+Lemma \ref{lemma:escher} (Escher stairs).
+
+So eventually $\gamma$ must change direction, following a tentacle
+downstream.  After following the tentacle downstream, $\gamma$ will be
+adjacent to another state circle.  At this point, it may do one of two
+things:
+\begin{enumerate}
+\item It may continue downstream through another tentacle, or by
+  running through a non-prime arc first and then continuing
+  downstream.
+\item It may run over a non-prime switch without crossing the non-prime arc.
+\end{enumerate}
+Notice that these are the only options because first, no arc running
+downstream can enter an innermost disk (because such a disk is a
+source).  Second, by assumption (innermost) $\gamma$ cannot cross a
+non-prime arc and then cross the corresponding state circle running
+upstream.  Third, tentacles only connect to tentacles in a downstream
+direction (Figure \ref{fig:directed-spine} center).  Again we ignore
+case (2), as $\gamma$ will be adjacent to the same state circle before
+and after running over the non-prime switch.
+
+But since these are the only possibilities, $\gamma$ must continue
+running downstream, and cannot change direction again to run upstream.
+Thus $\gamma$ must exit $C$ by running over a tentacle in the
+downstream direction.
+\end{proof}
+
+\begin{define}\label{def:tentacle-chasing}
+The proof of the previous lemma involved following arcs through
+oriented tentacles, keeping track of local possibilities.  We call
+this proof technique \emph{tentacle chasing}\index{tentacle chasing}.
+We will use it repeatedly in the sequel.
+\end{define}
+
+
+\begin{lemma}[Staircase extension\index{Staircase extension lemma}]
+Let $\gamma$ be a directed arc lying entirely in a single shaded face,
+such that $\gamma$ is simple with respect to the shaded face
+(Definition \ref{def:simple-face}).  Suppose also that $\gamma$ begins
+by crossing a state circle running downstream.  Suppose that every
+time $\gamma$ crosses a non-prime arc $\alpha$ with endpoints on $C$
+and enters the non-prime half-disk bounded by $\alpha$ and $C$, that
+it exits that half-disk.  Then $\gamma$ defines a
+right--down staircase such that every segment of the staircase is
+adjacent to $\gamma$, with $\gamma$ running downstream. Moreover, the
+endpoints of $\gamma$ lie on tentacles that are adjacent to the first
+and last stairs of the staircase.
+\label{lemma:staircase}
+\end{lemma}
+
+\begin{proof}
+The arc $\gamma$ runs through a tentacle downstream.  The tentacle is
+attached to a state circle at its head, is adjacent to a segment of
+$H_A$, and then adjacent to a second state circle at its tail.  Form
+the first steps of the right--down staircase by including the state
+circle at the head, the segment, and the state circle at the tail.
+
+Now we consider where $\gamma$ may run from here.  Note it cannot run
+into an innermost disk, since each of these is a source (and so is
+entered only running upstream).  Thus it must do one of the following:
+\begin{enumerate}
+\item It runs through another tentacle downstream.
+\item It runs through a non-prime switch, without changing direction.
+\item It runs through a non-prime switch, changing direction.  
+\end{enumerate}
+
+In case (1), we extend the right--down staircase by attaching the
+segment and state circle of the additional tentacle.  If $\gamma$
+continues, we repeat the argument with $\gamma$ adjacent to this new
+state circle.
+
+We ignore case (2), because $\gamma$ will remain adjacent to the same
+state circle in this case, still running in the downstream direction.
+
+In case (3), $\gamma$ is adjacent to a state circle $C$, then enters a
+non-prime half-disk bounded by a non-prime arc and $C$.  By
+hypothesis, $\gamma$ also exits that non-prime half-disk.  Since it
+cannot exit along the non-prime switch, by hypothesis that $\gamma$
+runs monotonically through non-prime switches and meets each at most
+once, $\gamma$ must exit by crossing $C$.  Then Lemma
+\ref{lemma:np-shortcut} implies that $\gamma$ exits by following a
+tentacle downstream.  This tentacle will be adjacent to some segment
+attached to $C$ and a new state circle attached to the other endpoint
+of this segment.  Extend the right--down staircase by attaching this
+segment and state circle to $C$.  See Figure \ref{fig:extend}.  If
+$\gamma$ continues, we may repeat the argument.
+
+\begin{figure}
+  \begin{center}
+    \begin{tabular}{ccc}
+      \includegraphics{figures/case2-simpconn} & $\rightarrow$ &
+      \includegraphics{figures/case2-change}
+    \end{tabular}
+  \end{center}
+  \caption{Extend a right--down staircase over a non-prime switch.}
+  \label{fig:extend}
+\end{figure}
+
+After a finite number of repetitions, $\gamma$ must terminate, and we
+have our extended right--down staircase as claimed in the lemma.
+\end{proof}
+
+The following is an immediate, highly useful consequence.  
+
+\begin{lemma}[Downstream continues down, or Downstream lemma\index{Downstream lemma}]
+Let $\gamma$ be as in Lemma \ref{lemma:staircase}.  Then $\gamma$
+crosses the last state circle of the staircase by running downstream.
+\qed
+\label{lemma:downstream}
+\end{lemma}
+
+We can now prove a result, which is called the Utility lemma because
+we will use it repeatedly in the upcoming arguments.
+
+\begin{lemma}[Utility lemma\index{Utility lemma}]
+\label{lemma:utility}
+Let $\gamma$ be a simple, directed arc in a shaded face, which starts
+and ends on the same state circle $C$. Then $\gamma$ starts by running
+upstream from $C$, and then terminates at $C$ while running
+downstream.
+
+Furthermore, $\gamma$ cannot intersect $C$ more than two times.
+\end{lemma}
+
+
+\begin{proof}
+First, suppose that $\gamma$ runs downstream from its first
+intersection with $C$.  This will lead to a contradiction.
+
+We begin by applying Lemma \ref{lemma:staircase} (Staircase extension)
+to find a right--down staircase starting on $C$, such that $\gamma$
+runs downstream, adjacent to each segment of the staircase. This
+staircase will continue either until the terminal end of $\gamma$, or
+until $\gamma$ crosses a non-prime arc $\alpha$ and enters (but does
+not exit) a half-disk $R$ bounded by $\alpha$ and some
+state circle $C'$.  But any such non-prime half-disk $R$ will not
+contain the initial endpoint of $\gamma$ (else $\gamma$ would have
+crossed $C'$ running downstream earlier, and we would have created a
+right--down staircase from $C'$ to $C'$, contradicting Lemma
+\ref{lemma:escher}), hence $R$ will not contain $C$ unless $C'=C$.
+Because the final endpoint of $\gamma$ is on $C$, either no such
+region $R$ exists, or $\alpha$ has both endpoints on $C$.  In either
+case, we will have constructed a right--down staircase that starts and
+ends on $C$, contradicting Lemma \ref{lemma:escher} (Escher stairs).
+So $\gamma$ cannot run downstream from $C$.
+
+Next, suppose that the terminal end of $\gamma$ meets $C$ running
+upstream. Then we simply reverse the orientation on $\gamma$, and
+repeat the above argument to obtain a contradiction.  Therefore,
+$\gamma$ first runs upstream from $C$, then terminates on $C$ while
+running downstream.
+
+Finally, suppose that $\gamma$ meets $C$ more than twice. Let $x_1,
+\ldots, x_n$ be its points of intersection with $C$. Applying the
+above argument to the sub-arc of $\gamma$ from $x_1$ to $x_2$, we
+conclude that $\gamma$ must arrive at $x_2$ while running
+downstream. But then the sub-arc of $\gamma$ from $x_2$ to $x_3$
+departs $C$ running downstream, which is a contradiction.
+\end{proof}
+
+Given the above tools, we are now ready to show that our decomposition
+is into ideal polyhedra. The following is one of the main results of
+this chapter.
+
+\begin{theorem}
+Let $D(K)$ be an $A$--adequate link diagram. Then, in the prime
+decomposition of $M_A$, shaded faces on the 3--balls are all simply
+connected.  This gives a decomposition of $M_A$ into checkerboard
+colored ideal polyhedra with 4--valent vertices.
+\label{thm:simply-connected}\index{upper 3--ball!actually a polyhedron}\index{directed spine (for shaded face)!is a tree}
+\end{theorem}
+
+
+\begin{proof}
+By Lemma \ref{lemma:nonprime-3balls}, part \eqref{item:poly-alt}, the
+lower $3$--balls are ideal polyhedra, with simply connected faces.
+Hence, we need only consider the shaded faces on the upper $3$--ball.
+
+We have constructed a spine for each shaded face on the upper
+$3$--ball.  The shaded face will be simply connected if and only if
+the spine is a tree.  Hence, we show the spine is a tree.
+
+If the spine is not a tree, then there is a non-trivial embedded loop
+$\gamma$ in the spine for the shaded face.  Since $\gamma$ is embedded
+in the spine, any sub-arc is simple in the sense of Definition
+\ref{def:simple-face}.
+
+Now, suppose $\gamma$ crosses a state circle $C$.  Since $\gamma$ is a
+simple closed curve, as is the state circle, $\gamma$ must actually
+cross $C$ at least twice.  Then we can express $\gamma$ as the union
+of two directed arcs $\gamma_1, \gamma_2$, with endpoints at $C$, such
+that $\gamma_1, \gamma_2$ meet only at their endpoints. Suppose that
+both arcs are directed along a consistent orientation of $\gamma$.
+Then Lemma \ref{lemma:utility} (Utility lemma) says that $\gamma_1$
+terminates at $C$ running downstream. This means that $\gamma_2$
+starts at $C$ by running downstream, which contradicts the Utility
+lemma.
+
+So $\gamma$ never crosses a state circle.  Since $\gamma$ is
+non-trivial, contained in a single shaded face, it must run over a
+sequence of non-prime switches, all with endpoints on the same state
+circle $C$.  When $\gamma$ runs from one non-prime switch into
+another, it cannot meet any segments of $H_A$ coming out of $C$, else
+the tentacle that $\gamma$ runs through would terminate ($\gamma$
+would have to exit the shaded face).  But then $\gamma$ bounds a
+region in the projection plane which contains no state circles, since
+our diagram is assumed to be connected.  This contradicts the
+definition of a collection of non-prime arcs, Definition
+\ref{def:non-prime} on page \pageref{def:non-prime}: the last such arc
+added to our collection divides a region of the complement of $H_A$
+and the other non-prime arcs into two pieces, one of which does not
+contain any state circles.  See Figure \ref{fig:nonprime-loop}.
+
+\begin{figure}
+  \includegraphics{figures/nonprime-loop}
+  \caption{If $\gamma$ runs over a sequence of non-prime arcs, then
+    $\gamma$ bounds a region (shown shaded above) containing no state
+    circles, giving a contradiction.  Compare with Figure
+    \ref{fig:nonprime-ex}.}
+  \label{fig:nonprime-loop}
+\end{figure}
+
+So shaded faces are simply connected.  Since white faces are disks by definition, a prime decomposition
+of $M_A = S^3\cut S_A$ is a decomposition into ideal polyhedra.  The
+fact that it is 4--valent and checkerboard colored follows from Lemma
+\ref{lemma:nonprime-3balls}.
+\end{proof} 
+
+
+
+Recall that lower 3--balls are ideal polyhedra corresponding to
+non-trivial complementary regions of $s_A \cup (\bigcup \alpha_i)$, where
+the $\alpha_i$ form a maximal collection of non-prime arcs.
+
+\begin{define}
+A \emph{polyhedral region}\index{polyhedral region} is a complementary
+region of $s_A \cup(\bigcup \alpha_i)$ on the projection plane. With
+the convention that the ``projection plane'' is a $2$--sphere, it
+follows that each polyhedral region is compact.
+\label{def:polyhedral-region}
+\end{define}
+
+%% A non-prime half-disk may coincide with a polyhedral region, or may
+%% contain multiple polyhedral regions.
+
+\begin{lemma}[Parallel stairs\index{Parallel stairs lemma}]\label{lemma:enter-through-circle}\label{lemma:different-streams}\label{lemma:parallel-stairs}
+Let $\sigma_1$ and $\sigma_2$ be simple, disjoint, directed arcs
+through the spines of shaded faces $F_1$ and $F_2$. (These shaded
+faces are allowed to coincide, so long as the $\sigma_i$ are
+disjoint.) Suppose that both $\sigma_1$ and $\sigma_2$ begin at the
+same state circle $C$, running downstream, and terminate in the same
+polyhedral region $R$. Then the following hold.
+\begin{enumerate}
+\item\label{i:stairs-exist} There are disjoint right--down staircases
+for the $\sigma_i$, such that $\sigma_1$ runs downstream along each
+segment of the first staircase and $\sigma_2$ runs downstream along
+each segment of the second staircase.  
+\item\label{i:alltheway} The terminal endpoint of each $\sigma_i$ is
+adjacent to the last step (state circle) of its staircase. 
+\item\label{i:same-steps} The $j$-th step of the first staircase is on
+the same state circle as the $j$-th step of the second staircase,
+except possibly the very last step.
+\item\label{i:no-white-face} The arcs $\sigma_1$ and $\sigma_2$ cannot
+  terminate on the same white face.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Conclusions \eqref{i:stairs-exist} and \eqref{i:alltheway} will follow
+from Lemma \ref{lemma:staircase} (Staircase extension), as soon as we
+verify that this lemma applies to the entire length of $\sigma_1$ and
+$\sigma_2$. That is, we need to check that each time $\sigma_i$ enters
+a non-prime half-disk through a non-prime arc, it leaves that
+half-disk.
+
+Suppose, for a contradiction, that $\sigma_1$ enters some non-prime
+half-disk through a non-prime arc, and does not leave it. All such
+half-disks are ordered by inclusion.  Let $R_1$ be the
+\emph{largest} such non-prime half-disk. Let $\alpha_1$ be the
+non-prime arc through which $\sigma_1$ enters $R_1$, and let $C_1$ be
+the state circle to which it is attached.  Since $\sigma_2$ also
+terminates inside $R \subset R_1$, and is disjoint from $\sigma_1$, it
+must cross into $R_1$ by crossing $C_1$.
+
+Let $\gamma$ denote the portion of $\sigma_1$ from $C$ to
+$\alpha_1$.  By Lemma \ref{lemma:staircase} (Staircase extension),
+there is a right-down staircase corresponding to $\gamma$. Thus $C$ is
+connected to $C_1$ by a sequence of segments, and adjacent to the last
+such segment is a tentacle that meets the non-prime switch
+corresponding to $\alpha_1$. Since the arc $\alpha_1$ is next to the
+last stair, it is on the same side of $C_1$ as the stair.  It follows
+that $C$ and $\alpha_1$ are on the same side of $C_1$.  Thus
+$\sigma_2$ must actually cross $C_1$ twice, and by Lemma
+\ref{lemma:utility} (Utility lemma), it does so first running
+upstream, then running downstream.
+
+But $\sigma_2$ left $C$ running downstream.  By Lemma
+\ref{lemma:staircase} (Staircase extension),
+% \ref{lemma:downstream} (Downstream), 
+the only way $\sigma_2$ can later cross $C_1$ running upstream is if
+$\sigma_2$ crossed over a non-prime arc $\alpha_2$ with endpoints on
+$C_2$, where $\alpha_2$ separates $C_1$ from $C$.  Let $R_2$ be the
+non-prime half-disk bounded by $\alpha_2$ and $C_2$ and containing $R_1$.  Since
+$R_1 \subset R_2$, $\sigma_1$ must also enter $R_2$, and it must do so
+by crossing $C_2$.  Since $\sigma_1$ enters $R_1$ through non-prime
+arc $\alpha_1$ (and not through a state circle), we conclude that $R_1
+\neq R_2$.
+
+By applying to $\sigma_1$ the argument we used for $\sigma_2$ above,
+we conclude that $\sigma_1$ must cross $C_2$ twice, first running
+upstream and then downstream.  Again, $\sigma_1$ cannot run upstream
+after leaving $C$ in the downstream direction, unless $R_2$ is
+contained in a non-prime half-disk that $\sigma_1$ enters through a
+non-prime arc.  But by construction, $R_1 $ is the largest such
+half-disk, contradicting the strict inclusion $R_1
+\subsetneq R_2$.  This proves
+\eqref{i:stairs-exist}--\eqref{i:alltheway}.
+
+\smallskip
+
+To prove \eqref{i:same-steps}, let $C= C_0, C_1, \ldots, C_m$ be the
+steps of the staircase of $\sigma_1$. Note that $\sigma_1$ runs
+downstream across each $C_i$ (for $i = 0, \ldots, m-1$). Thus, by
+Lemma \ref{lemma:utility} (Utility lemma), once $\sigma_1$ crosses a
+circle $C_i$, it may not cross it again. In other words, $C_0, C_1,
+\ldots, C_m$ are nested, and $\sigma_1$ runs deeper into this chain of
+nested circles.
+
+Similarly, let $C = D_0, D_1, \ldots, D_n$ be the steps of the
+staircase of $\sigma_2$. Again, $\sigma_2$ runs downstream along $D_0,
+\ldots, D_{n-1}$, and cannot cross these circles a second time. Thus
+$D_0, \ldots, D_n$ are also nested.
+
+By hypothesis, the terminal ends of $\sigma_1$ and $\sigma_2$ are in
+the same polyhedral region $R$. By the above work, each $\sigma_i$
+enters this region $R$ by crossing a state circle running
+downstream. (Otherwise, $\sigma_i$ would enter a non-prime half-disk
+across a non-prime arc without exiting, and we have ruled out this
+possibility.)  Thus $\sigma_1$ enters $R$ by crossing $C_{m-1}$, while
+$\sigma_2$ enters $R$ by crossing $D_{n-1}$. Since the $C_i$ are
+nested, as are the $D_j$, the only way this can happen is if $m=n$,
+and the stairs $C_j = D_j$ coincide for $j= 0, \ldots, n-1$.
+
+
+\smallskip
+
+For \eqref{i:no-white-face}, suppose that $\sigma_1$ and $\sigma_2$
+terminate at the same white face $W$.  Then we can draw an arc $\beta$
+entirely contained in $W$ which meets the ends of both $\sigma_1$ and
+$\sigma_2$.  Recall that a white face corresponds to a region of the
+complement of $H_A \cup (\bigcup \alpha_i)$.  Thus the arc $\beta$
+corresponds to an arc, which we still denote $\beta$, in the
+complement of $H_A \cup (\bigcup \alpha_i)$ which meets the final
+segment of each right--down staircase on the right side of that
+segment, when the staircases are in right--down position.  The two
+staircases, the state circle at the top, and the arc $\beta$ form a
+loop in the sphere on which the graph $H_A$ lies.  See Figure
+\ref{fig:prime-stairs}.
+
+\begin{figure}
+  \input{figures/prime-stairs.pstex_t}
+  \caption{There exists a closed curve in $H_A$ of the form of the
+    dotted line above, where the arc with wider dots lies entirely in
+    a region of the complement of $H_A \cup (\cup \alpha_i)$. }
+  \label{fig:prime-stairs}
+\end{figure}
+
+By conclusion \eqref{i:same-steps}, all steps of the staircases,
+except for the last, are on the same state circles.  Note that the
+bottom stair $C_n$ on the left is not inside the shown bounded region
+enclosed by the dotted curve $\beta$, but both ends of the bottom
+stair $D_n$ on the right are inside the region enclosed by
+$\beta$. Since $C_j = D_j$ for $j = 0, \ldots, n-1$, i.e.\ all stairs
+but the last connect from left to right, the two ends of the bottom
+right stair $D_n$ must connect to each other only (and to none of the
+other state circles within the dotted curve), to form a state circle
+that does not intersect the dotted line at all, but lies entirely
+within it.
+
+But then the arc $\beta$ can be pushed to have both endpoints lying on
+the state circle $C_n-1$ just above the bottom segment.  It then gives a
+non-prime arc.  By maximality of our polyhedral decomposition,
+Definition \ref{def:max-nonprime}, there must be a collection of
+non-prime arcs $\alpha_{j_1}, \dots, \alpha_{j_k}$ from our maximal
+decomposition so that the collection $\beta \cup (\cup \alpha_{j_i})$
+bounds no state circles in its interior.  But then one of these
+$\alpha_{j_i}$ must separate the bottom stair on the left from the
+bottom stair on the right.  This non-prime arc would separate the
+bottom stairs into two distinct regions of the complement of $H_A \cup
+(\cup \alpha_i)$, contradicting our assumption that $\beta$ lies in a
+single such region.
+\end{proof}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Bigons and compression disks}
+
+In an ideal polyhedral decomposition, any properly embedded essential
+surface (with or without boundary) can be placed into normal form.
+See, for example, Lackenby \cite{lackenby:volume-alt} or Futer and
+Gu\'eritaud \cite{fg:arborescent}.
+  
+\begin{define}
+A surface in \emph{normal form}\index{normal!form for a surface}
+satisfies five conditions:
+\begin{enumerate}
+\item[(i)] its intersection with ideal polyhedra is a collection of
+  disks;
+\item[(ii)] each disk intersects a boundary edge of a polyhedron at
+  most once;
+\item[(iii)] the boundary of such a disk cannot enter and leave an
+  ideal vertex through the same face of the polyhedron;
+\item[(iv)] the surface intersects any face of the polyhedra in arcs,
+  rather than simple closed curves;
+\item[(v)] no such arc can have endpoints in the same ideal vertex of
+  a polyhedron, nor in a vertex and an adjacent edge.
+\end{enumerate}
+\label{def:normal}
+\end{define}
+
+%	\begin{remark}
+%	It is well--known that any essential, properly embedded surface, with
+%	or without boundary, can be put into normal form.  See, for example,
+%	\cite{fg:arborescent}.
+%	\end{remark}
+
+\begin{define}
+\label{def:normal-disk}
+A disk of intersection between a polyhedron and a normal surface is
+called a \emph{normal disk}\index{normal!disk}. For example, a
+\emph{normal bigon}\index{normal!bigon} is a normal disk with two
+sides, which meets two distinct edges of its ambient polyhedron. Note
+that in a checkerboard colored polyhedron, one face met by a normal
+bigon must be white, and the other shaded.
+\label{def:normal-bigon}
+\end{define}
+
+Recall that, in Definition \ref{def:prime}, we said that a polyhedron
+is prime if each pair of faces meet along at most one edge. This is
+equivalent to the absence of normal bigons.\index{prime!polyhedron}
+
+%	Normal bigons are the simplest normal surfaces that can appear in the
+%	ideal polyhedral decomposition of $M_A$.
+
+Recall as well that our choice of a maximal collection of non-prime arcs may
+not have been unique, as pointed out just after Defintion
+\ref{def:max-nonprime}.  However, using the idea of normal bigons, one
+can show that the prime polyhedral decomposition, obtained in Theorem
+\ref{thm:simply-connected}, is unique.  Because the result is not
+needed for our applications, we only outline the argument in the
+remark below.  We point the reader to Atkinson \cite{atkinson:decomp} for more
+details.
+
+
+\begin{remark} \label{rem:prime-uniqueness}\index{prime decomposition}
+One can see that the pieces of the prime decomposition are unique, as
+follows.  We know, from Lemma \ref{lemma:lower-alt}, that the lower
+$3$--balls are ideal polyhedra with $4$--valent ideal vertices. For
+each lower polyhedron $P$, we may place a dihedral angle of $\pi/2$ on
+each edge, and construct an orbifold $\mathcal{O}_P$ by doubling $P$
+along its boundary.  $\mathcal{O}_P$ is topologically the $3$--sphere,
+with singular locus the planar $1$--skeleton of $P$. Because we have
+doubled a dihedral angle of $\pi/2$, every edge in the singular locus
+has cone angle $\pi$.
+
+There is a version of the prime decomposition for orbifolds, which
+involves cutting $\mathcal{O}_P$ along \emph{orbifold spheres}, namely
+2--dimensional orbifolds with positive Euler characteristic. Let $S$
+be one such orbifold sphere. In our setting, because the singular
+locus is a $4$--valent graph, $S$ must have an even number of cone
+points.  Since the $1$--skeleton of $P$ is connected, the orbifold
+sphere $S$ must intersect the singular locus, hence must have at least
+two cone points, with angle $\pi$. Therefore, since each singular edge
+has angle $\pi$, and $S$ has positive Euler characteristic, it must
+have exactly two cone points.
+
+Recall (e.g. from \cite{atkinson:decomp, petronio:decomp}) that the
+prime decomposition of the orbifold $\mathcal{O}_P$ is equivariant
+with respect to the reflection along $\bdy P$. Thus any orbifold
+sphere $S$ is constructed by doubling a normal bigon in $P$.  Since
+the prime decomposition of $\mathcal{O}_P$ is unique, and corresponds
+to cutting $P$ along normal bigons, it follows that the decomposition
+of $P$ along normal bigons is also unique.
+\end{remark}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The following proposition shows that our earlier definition of
+\emph{prime decomposition} along non-prime arcs actually results in prime polyhedra.   This, in turn, will be important in proving that the state
+surface $S_A$ is essential in the link complement (Theorem
+\ref{thm:incompress}).
+
+\begin{prop}[No normal bigons\index{No normal bigons proposition}]
+Let $D(K)$ be an $A$--adequate link diagram, and let $S_A$ be the all--$A$ state surface of $D$.
+A prime decomposition of $S^3\cut S_A$ into 3--balls, as in Definition
+\ref{def:max-nonprime}, gives polyhedra which contain no normal
+bigons. In other words, every polyhedron is prime.
+\label{prop:no-normal-bigons}
+\end{prop}
+
+
+
+
+\begin{proof}%[Proof of Proposition \ref{prop:no-normal-bigons}]
+Recall that by Lemma \ref{lemma:nonprime-3balls}, part
+\eqref{item:lower-prime}, the lower polyhedra are prime. Since a
+normal bigon is the obstruction to primeness, the lower polyhedra do
+not contain any normal bigons.
+ 
+Suppose, by way of contradiction, that there exists a normal bigon in
+the upper polyhedron.  Then its boundary consists of two arcs, one,
+$\gamma_s$ embedded in a shaded face, and one, $\gamma_w$ embedded on
+a single white disk $W$.  Consider the arc $\gamma_s$ in the shaded face.
+We may homotope this arc to lie on the spine of the shaded face.
+Since the spine is a tree, by Theorem \ref{thm:simply-connected},
+there is a unique embedded path between any pair of points on the
+tree.  Hence $\gamma_s$ is simple with respect to the shaded face.
+
+First, note that $\gamma_s$ must cross some state circle, for if not,
+$\gamma_s$ remains on tentacles and non-prime switches adjacent to the
+same state circle $C_0$, and so $\gamma_w$ contradicts part (ii) of the
+definition of normal, Definition \ref{def:normal}. 
+
+So $\gamma_s$ crosses a state circle $C$.  The endpoints of $\gamma_s$
+are both on $W$, which means $\gamma_s$ crosses $C$ twice. If we cut
+out the middle part of $\gamma_s$ (from $C$ back to $C$), we obtain
+two disjoint sub-arcs from $C$ to $W$. If we orient these sub-arcs
+away from $C$ toward $W$, Lemma \ref{lemma:utility} (Utility lemma)
+implies they run downstream from $C$. Now, part
+\eqref{i:no-white-face} of Lemma \ref{lemma:parallel-stairs} (Parallel
+stairs) says that the ends of $\gamma_s$ cannot both be on $W$, which
+is a contradiction.
+\end{proof}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Recall that the state surface $S_A$ may not be orientable.  In this
+case, Definition \ref{def:essential} on page \pageref{def:essential}
+says that $S_A$ is \emph{essential} if the boundary $\widetilde{S_A}$
+of its regular neighborhood is incompressible and
+boundary--incompressible. Since $S^3 \cut \widetilde{S_A}$ is the
+disjoint union of $M_A = S^3 \cut S_A$ and an $I$--bundle over $S_A$,
+the computation of the guts is not affected by replacing $S_A$ with
+$\widetilde{S_A}$.
+
+
+\begin{theorem}[Ozawa]
+Let $D$ be a (connected) diagram of a link $K$.  The surface $S_A$ is
+essential in $S^3 \setminus K$ if and only if $D$ is $A$--adequate.
+\label{thm:incompress}
+\index{$A$--adequate}\index{$S_A$, all--$A$ state surface!is incompressible}
+\end{theorem}
+
+\begin{proof}
+If $D$ is not $A$--adequate, then there is an edge of $H_A$ meeting
+the same state circle at each of its endpoints.  To form $S_A$, we
+attach a twisted rectangle with opposite sides on a disk bounded by
+that same state circle.  Note in this case, $S_A$ will be
+non-orientable.  The boundary of a disk $E$ runs along $S_A$, over the
+twisted rectangle, meets the knot at the crossing of the rectangle,
+then continues along $S_A$ through the disk bounded by that state
+circle.  This disk $E$ will give a boundary compression disk for
+$\widetilde{S_A}$, as follows.  A regular neighborhood of $S_A$ will
+meet $E$ in a regular neighborhood of $\partial E \cap S_A$.  Hence
+$E \setminus N(\partial E \cap S_A)$ is a compression disk for
+$\widetilde{S_A}$.
+
+
+Now, suppose $D$ is $A$--adequate, and let $\widetilde{S_A}$ be the
+boundary of a regular neighborhood of $S_A$.  This orientable surface
+is the non-parabolic part of the boundary of $M_A$. If
+$\widetilde{S_A}$ is compressible, a compressing disk $E$
+has boundary on $\widetilde{S_A}$.  Since $S^3 \cut \widetilde{S_A}$ is
+the disjoint union of an $I$--bundle over $S_A$ and $M_A$, the disk
+$E$ must be contained either in the $I$--bundle or in $M_A$.  It
+cannot be in the $I$--bundle, or in a neighborhood of
+$\widetilde{S_A}$ it would lift to a horizontal or vertical disk,
+contradicting the fact that it is a compression disk.  Hence $E$ lies
+in $M_A$.
+
+Put the compressing disk $E$ into normal form with respect to the
+polyhedral decomposition of $M_A$.  The intersection of $E$ with white
+faces contains no simple closed curves, so all intersections of $E$
+and the white faces are arcs.  Consider an outermost disk.  This has
+boundary a single arc on a white face, and a single arc on a shaded
+face.  Hence it cuts off a normal bigon, which is a contradiction of
+Proposition \ref{prop:no-normal-bigons} (No normal bigons).  So the
+surface $\widetilde{S_A}$ is incompressible.
+
+If $\widetilde{S_A}$ is boundary compressible, then a boundary
+compression disk $E$ again lies in $M_A$ rather than the $I$--bundle.
+Its boundary consists of two arcs, one on $\widetilde{S_A}$, which we
+denote $\beta$, and one which lies on the boundary of $S^3\setminus K$
+(the parabolic locus), which we denote $\alpha$.  Put $E$ in normal
+form.  First, we claim the arc $\alpha$ on $\bdy (S^3\setminus K)$
+lies in a single polyhedron on a single ideal vertex.  If not, it must
+meet one of the white faces of the polyhedron.  Take an outermost arc
+of intersection of the white faces with $E$ which cuts off a disk $E'$
+whose boundary contains a portion of the arc $\alpha$.  Either $E'$
+has an edge on a white face and an edge on $\alpha$, in which case the
+surface $E$ contradicts the first part of condition (v) of the
+definition of normal, or else $E'$ has an edge on a white face, an
+edge on $\alpha$, and an edge on $S_A$.  In this case, $E$ contradicts
+the second part of condition (v).  Hence $\alpha$ lies entirely within
+one polyhedron.
+
+Consider arcs of intersection of $E$ with white faces.  An outermost
+such arc must contain an ideal vertex, or we get a normal bigon as
+above, which is a contradiction.  But if $E'$ is outermost and $E'$
+contains an ideal vertex, then $E\setminus E'$ is a disk which does
+not contain an ideal vertex.  Again we get a contradiction looking at
+the outermost arc of intersection of $E\setminus E'$ with white faces.
+\end{proof}
+
+%We close this section with two applications of Proposition
+%\ref{prop:no-normal-bigons} and Theorem \ref{thm:incompress}.
+
+\begin{lemma}\label{lemma:white-incompress}
+Every white face of the polyhedral decomposition is boundary
+incompressible in $M_A$.
+\end{lemma}
+
+\begin{proof}
+If $E$ is a boundary compression disk for a white face, it can be
+placed in normal form. Then, as above, $E$ must contain an outermost
+normal bigon, which contradicts Proposition
+\ref{prop:no-normal-bigons} (No normal bigons). 
+\end{proof}
+
+Recall that a link diagram $D$ is \emph{prime}\index{prime!diagram} if
+any simple closed curve which meets the diagram transversely exactly
+twice does not bound crossings on each side.  Theorem
+\ref{thm:incompress} has the following corollary that shows that for
+prime, non-split links, working with prime diagrams is not a
+restriction. Starting in Chapter \ref{sec:epds}, we will restrict to
+prime adequate diagrams.
+ 
+\begin{corollary}\label{cor:primelinkadequate}
+Suppose that $K$ is an $A$--adequate, non-split, prime link.  Then
+every $A$--adequate diagram $D(K)$ without nugatory crossings is
+prime.
+\end{corollary}
+
+\begin{proof}
+Suppose $D(K)$ is an $A$--adequate diagram of $K$ and let $\gamma$
+denote a simple closed curve on the projection plane that intersects
+$D(K)$ at exactly two points.  Now $\gamma$ splits $D(K)$ into a
+connect sum of diagrams $D_1\#D_2$.  Since $K$ is prime, one of them,
+say $D_1$, must be an $A$--adequate diagram of $K$, and $D_2$ must be
+an $A$--adequate diagram of the unknot.  The state surface $S_A$
+splits along an arc of $\gamma$ into surfaces $S_1$ and $S_2$, where
+$S_i$ is the all--$A$ state surface of $D_i$, $i=1, 2$.  By Theorem
+\ref{thm:incompress}, $S_2$ is incompressible, and thus it must be a
+disk.  The graph $\GA(D_2)$ is a spine for $S_2$.  Since $S_2$ is a
+disk, $\GA(D_2)$ is a tree.  But then each edge of $\GA(D_2)$ is
+separating, hence each crossing is nugatory.  Since we assumed that
+$D$ contains no nugatory crossings, $D_2$ must be embedded on the
+projection plane.  Thus $D(K)$ is prime, as desired.
+\end{proof}
+
+The converse to Corollary \ref{cor:primelinkadequate} is open.  See
+Problem \ref{problem:composite} in Chapter \ref{sec:questions}.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Ideal polyhedra for $\sigma$--homogeneous diagrams}\label{subsec:idealsigma}
+
+In this section, we show that the decomposition for
+$\sigma$--homogeneous diagrams discussed in Section
+\ref{subsec:generalization} becomes an ideal polyhedral decomposition
+under the additional hypothesis of $\sigma$--adequacy. The
+arguments are almost identical to the already-discussed case of $A$--adequate links. 
+Thus our exposition here will
+be brief, indicating only the cases where the argument calls for slight
+modifications.
+
+In the $\sigma$--homogeneous setting,
+shaded faces decompose into portions associated with a directed spine.
+An edge of the directed spine lies in each tentacle, and runs
+adjacent to a segment and then along a state circle.  The only
+difference now is that when we are in a polyhedral region for which
+each resolution is the $B$--resolution, these directed edges run
+left--down rather than right--down.  Innermost disks are still
+sources, and non-prime arcs give rise to switches (non-prime
+switches).  The resulting pieces are illustrated in Figure
+\ref{fig:directed-spine-homo}, which should be compared to Figure
+\ref{fig:directed-spine}.
+
+\begin{figure}
+  \includegraphics{figures/directedblocks-homo}
+  \caption{Building blocks of the directed spine of a shaded face, in a $\sigma$--homogeneous diagram.}
+  \label{fig:directed-spine-homo}
+\end{figure}
+
+As before, when an oriented arc in a shaded face runs in the direction
+of the directed spine, we say it is running \emph{downstream}.
+Otherwise, it is running \emph{upstream}.  When such an arc has been
+homotoped to run monotonically through each tentacle, innermost disk,
+and non-prime switch, and to meet each at most once, we say it is
+\emph{simple with respect to the shaded face}.
+
+These definitions agree with Definitions \ref{def:downstream-upstream}
+and \ref{def:simple-face}, modified to accommodate left--down edges.
+Similarly, we have the following definition.
+
+\begin{define}\label{def:staircaseh}
+A \emph{staircase} is an alternating sequence of state circles and
+segments.  The direction of the staircase is determined by the directions
+of tentacles running along those staircases, which are determined by
+the resolution.  Those of the $A$--resolution run ``right--down''.
+Those of the $B$--resolution run ``left--down''.  All stairs in the
+same component of $s_\sigma$ run in the same direction, by
+$\sigma$--homogeneity.
+\end{define}
+
+It turns out that the existence of a directed staircase is all that is
+needed for our main results.  ``Right--down-ness'' and
+``left--down-ness'' are only peripheral, and the theory developed so far in
+this chapter so far goes through without a problem.  Hence we may prove
+the following analogue of Theorem \ref{thm:simply-connected}.
+
+
+\begin{theorem}\label{thm:sigma-homo-poly}
+Let $\sigma$ be an adequate, homogeneous state of a diagram $D$.  
+Then the decomposition described above gives
+a polyhedral decomposition of the surface complement $M_\sigma$ into
+4--valent ideal polyhedra.
+\end{theorem}
+
+\begin{proof}
+By $\sigma$--homogeneity, each lower polyhedron is identical to a
+polyhedron in Menasco's decomposition of an alternating link, which
+corresponds to the subgraph of $H_\sigma$ coming from a polyhedral
+region.  As for the upper polyhedron, ideal vertices are 4--valent,
+and white faces are simply connected.  We need to show that shaded
+faces are simply connected in the $\sigma$--homogeneous case.  Each
+shaded face deformation retracts to a directed spine, and we need to
+show this spine is a tree.  The result follows from a sequence of
+lemmas established in the previous sections concerning how these
+directed graphs may be super-imposed on $H_\sigma$.  The proofs of
+these lemmas work equally well when staircases run ``right--down'' and
+``left--down,'' as they will when $A$ and $B$ resolutions are mixed.
+What is key in all the proofs of these lemmas is that edges of the
+graph corresponding to the shaded faces have a direction, and the
+direction only changes in non--prime switches.  In addition, the
+proofs repeatedly use the hypothesis that the state $\sigma$ defining
+the graph $H_\sigma$ is adequate (recall Example
+\ref{ex:two-crossings}). Hence the following technical lemmas
+generalize without any modification of the proofs, except to remove
+the words ``right--down'' and replace ``$A$--adequate'' with
+``$\sigma$--adequate.''
+
+\smallskip
+
+\underline{Lemma \ref{lemma:escher} (Escher stairs):} No staircase
+forms a loop, and no staircase has its top and bottom on the same
+state circle.
+
+\smallskip
+
+\underline{Lemma \ref{lemma:np-shortcut} (Shortcut lemma):} If a
+directed arc $\gamma$ in a shaded face runs across a non-prime arc
+$\alpha$ with endpoints on a state circle $C$, and then upstream, the
+arc $\gamma$ must exit the non-prime half-disk bounded by $\alpha$
+and $C$ by running downstream across $C$.
+
+\smallskip
+
+\underline{Lemma \ref{lemma:staircase} (Staircase extension):} If
+$\gamma$ runs downstream across a state circle, and every time
+$\gamma$ crosses a non-prime arc with endpoints on a state circle $C$,
+the arc $\gamma$ exits the non-prime half-disk bounded by $\alpha$
+and $C$, then $\gamma$ defines a staircase such that $\gamma$ is
+adjacent to each segment of the staircase, running downstream.
+
+\smallskip
+
+\underline{Lemma \ref{lemma:downstream} (Downstream):} For $\gamma$
+as above, it must cross the last state circle of the staircase running
+downstream.
+
+\smallskip
+
+\underline{Lemma \ref{lemma:utility} (Utility lemma):} Let $\gamma$ be
+a simple, directed arc in a shaded face, which starts and ends on the
+same state circle $C$. Then $\gamma$ starts by running upstream from
+$C$, and then terminates at $C$ while running downstream.
+%
+Furthermore, $\gamma$ cannot intersect $C$ more than two times.
+\smallskip
+
+Now the proof of Theorem \ref{thm:simply-connected}  goes through
+verbatim, only replacing $H_A$ with $H_\sigma$.  Hence the upper
+polyhedron is also a 4--valent ideal polyhedron.
+\end{proof}
+
+Once we have a polyhedral decomposition of $M_\sigma$ for a
+$\sigma$--adequate, $\sigma$--homogeneous diagram, we may use this to
+generalize Proposition \ref{prop:no-normal-bigons} and Theorem
+\ref{thm:incompress} in the setting of $\sigma$--adequate and
+$\sigma$--homogeneous diagrams.
+
+In order to do so, we need Lemma \ref{lemma:parallel-stairs} (Parallel
+stairs). More specifically, we need part \eqref{i:no-white-face} of
+that lemma, but we state the entire lemma for completeness.
+
+\smallskip
+
+\underline{Lemma \ref{lemma:parallel-stairs} (Parallel stairs):} Let
+$\sigma_1$ and $\sigma_2$ be simple, disjoint, directed arcs through
+the spines of shaded faces $F_1$ and $F_2$. (These shaded faces are
+allowed to coincide, so long as the $\sigma_i$ are disjoint.) Suppose
+that both $\sigma_1$ and $\sigma_2$ begin at the same state circle
+$C$, running downstream, and terminate in the same polyhedral region
+$R$. Then
+\begin{enumerate}
+\item There are disjoint staircases for the
+  $\sigma_i$, such that $\sigma_1$ runs downstream along each segment
+  of the first staircase and $\sigma_2$ runs downstream along each
+  segment of the second staircase.
+\item The terminal endpoint of each $\sigma_i$ is
+  adjacent to the last step (state circle) of its staircase.
+\item The $j$-th step of the first staircase is on
+  the same state circle as the $j$-th step of the second staircase,
+  except possibly the very last step. 
+\item The arcs $\sigma_1$ and $\sigma_2$ cannot
+  terminate on the same white face.
+\end{enumerate}
+ 
+\smallskip
+
+As in the case of the $A$--adequate links, the proof constructs
+staircases for $\sigma_1$ and $\sigma_2$, using Lemma
+\ref{lemma:staircase} (Staircase extension).  Furthermore, the proof
+of the (generalized) lemma requires $\sigma$--homogeneity, in that if
+both arcs running downstream along the staircases end in tentacles
+meeting the same white face, then at the bottom the arcs are both
+either running in the right--down or the left--down direction, and we
+obtain a diagram as in Figure \ref{fig:prime-stairs} or its
+reflection.  That is, we obtain a sequence of stairs on the right and
+the left, with bottom segments of the stairs connected by an arc
+$\beta$ in the complement of $H_\sigma \cup (\bigcup \alpha_i)$ which
+runs from the right side of one last segment to the right side of the
+other, or from the left side of one last segment to the left side of
+the other.  In either case, the argument of the proof of that lemma
+will still imply that stairs connect left to right, excepting the two
+bottom stairs, and that the arc $\beta$ can have its endpoints pushed
+to the state circle just above both bottom stairs to give a non-prime
+arc, contradicting maximality of our choice of a system of non-prime
+arcs.  Then the proof of Proposition \ref{prop:no-normal-bigons} goes
+through verbatim to give the following.
+
+\begin{prop}[No Normal Bigons]\label{prop:no-normal-bigons-hom}
+  Let $D(K)$ be a link diagram with an adequate, homogeneous state $\sigma$, and let $S_\sigma$ be the state
+  surface of $\sigma$.  Then thee decomposition of $S^3 \cut S_\sigma$ as above
+  gives polyhedra without normal bigons.  In other words,
+  every polyhedron is prime. \qed
+\end{prop}
+
+Finally, given these pieces, we obtain Theorem \ref{thm:incompress} 
+in this setting, without modification to the proof.  The theorem is
+originally due to Ozawa \cite{ozawa}.
+
+\begin{theorem}[Ozawa]\label{thm:ozawa}
+  Let $D$ be a (connected) diagram of a link $K$, such that $D$ is
+  $\sigma$--homogeneous for some state $\sigma$.  The surface
+  $S_\sigma$ is essential
+%   incompressible and boundary incompressible 
+   in $S^3
+  \setminus K$ if and only if $D$ is $\sigma$--adequate. \qed
+\end{theorem}
+

@@ -1,0 +1,819 @@
+
+\section{The long exact sequence of a twist} \label{Sec:LES_of_twist}
+
+\subsection{The result}
+Let $(E,\omega = d \theta,J)$ be an exact symplectic manifold equipped with a compatible almost complex structure $J$ such that $E$ is geometrically bounded in the sense of Sikorav \cite{Sikorav}. Recall that this means that for some auxiliary Riemannian metric $g$ on $E$, we have that
+\begin{enumerate}
+\item $J$ is uniformly tamed, so there are positive constants $\alpha$ and $\beta$ so that $\omega(X,JX) \geq \alpha \|X\|_g^2$, $\omega(X,Y) \leq \beta \|X\|_g \cdot \|Y\|_g$; 
+\item the Riemannian manifold $(E,g)$ has sectional curvature uniformly bounded above and injectivity radius uniformly bounded below.
+\end{enumerate} 
+The conditions  imply completeness of $g$, as well as the monotonicity Lemma which bounds the diameter of holomorphic curves in terms of their area,  which yields the following a priori estimate:
+\begin{prop} \label{prop:Sikorav}
+Let $K \subset E$ be a compact subset. For each positive real number $A$, there is a compact subset $K(A)$ so that any map from a compact Riemann surface with boundary to $E$, which is $J$-holomorphic outside of $K$ and has geometric energy bounded by $A$, has image contained in $K(A)$. \qed
+\end{prop}
+
+\begin{defn}
+An \emph{exact Landau-Ginzburg model} is a smooth map $W \co E \to \bC$ such that, outside a compact set $K \subset \bC$, $W$ is a $J$-holomorphic submersion, and the symplectic connection defined by $\omega$ over $\bC\backslash K$ is flat.
+\end{defn}
+For convenience, we specify that the compact set is the  disc of radius $1/4$ centered at $(-1/2,0)$, and assume that the triple $(E,\theta,J )$ is trivial over the right half-plane. For the purpose of defining $\bZ$-graded Fukaya categories, we will furthermore assume that $c_1(E)=0$, and fix a trivalisation of the top exterior power of $TE$ as a complex vector bundle.  
+
+
+
+We will find it useful to study  inclusions of Landau-Ginzburg models, in the following set-up.  Recall that a Lefschetz fibration $W \co E \to \bC$ consists of the data of an exact symplectic manifold $E$ with contact boundary, equipped with a map to $\bC$, whose singularities are disjoint from the boundary and are locally modelled after the quadratic map
+\begin{equation}
+  \sum z_i^2 \co \bC^{n} \to \bC.
+\end{equation}
+In addition, we require that $W$ be a symplectic fibration away from the critical points, i.e. that the fibres are symplectic submanifolds of $E$.
+%to a convex domain which is proper over $\bC$.
+%taking $(z_1, \ldots, z_n)$ to $-1/2 + \sum z_i^2$; the smooth fibres are affine quadrics, which are symplectomorphic to the cotangent bundle of $S^{n-1}$.   As in  Seidel \cite{??}, we introduce a codimension $0$ submanifold with contact boundary $E_{st} \subset \bC^{n}$ whose fibre is symplectomorphic to the unit disc bundle; we denote the restriction of $-1/2 +\sum z_i^2  $ to $E_{st}$ the \emph{standard Lefschetz fibration}:
+%\begin{equation}
+%  W_{st} \co E_{st} \to \bC.
+%\end{equation}
+
+Consider the following specific geometric situation: (i) $M$ is a Liouville domain, (ii) $W \co E \to \bC$ is a Lefschetz fibration with a unique critical point, whose smooth fibre we denote $N$, and (iii)  $W' \co E' \to \bC $ is an exact Landau-Ginzburg model with fibre $M'$, equipped with an inclusion
+\begin{equation}
+ M \times E \subset E'
+\end{equation}
+which is compatible with the map to $\bC$, and so that the difference between the chosen Liouville forms is exact. In particular, we have a symplectic embedding $M \times N \subset M'$.
+
+Consider subcategories  $\scrA \subset \scrF_{M} $ and $\scrA' \subset \scrF_{M'}$, and assume that the following technical condition holds:
+\begin{equation}
+  \label{eq:enough_subfibrations}
+  \parbox{38em}{For each object $L'$ of $\scrA'$, there exists a Lefschetz fibration $E_{L'} \to \bC$, with fibre $N_{L'}$,  including $E$ as a subfibration containing all critical points, and an inclusion $M \times E_{L'}  \subset E'$ compatible with the maps to $\bC$ such that $L'$ is contained in  $M \times N_{L'} \subset M'$. }
+\end{equation}
+
+\begin{rem}
+ Note that $M'$ is exact and geometrically bounded, but no Liouville structure is specified, so that it does not directly fall within the purview of Seidel's construction \cite{FCPLT}. Nonetheless, the construction of the category of \emph{compact} exact Lagrangians in $M'$ is standard, as the only issue is to ensure compactness of moduli spaces of (pseudo)-holomorphic curves, which follows under the assumption that all perturbations are compactly supported by Proposition \ref{prop:Sikorav}. 
+\end{rem}
+
+We denote by $\phi \co M' \to M'$ the inverse monodromy of the fibration, i.e. the symplectomorphism obtained by parallel transport along a loop going clockwise once around a circle lying in the region where $W'$ is locally flat. We write $\Delta^{\Tw \scrA'}_{\phi}$ for the graph bimodule over the category of twisted complexes on $\scrA'$ associated to the endo-functor of the Fukaya category induced by $\phi$.
+
+Fix a closed exact Lagrangian $K \subset N$. As in Section \ref{sec:cup-bimodules-are}, let $\cup \co \scrA \to \scrF_{M'}$ denote the functor which assigns to a Lagrangian  $L \in \Ob \scrA $ its product with $K$ (we constructed this indirectly as a representing functor for the bimodule $\scrK$). The following result is proved in  Section \ref{sec:fibred-twist}, at the very end of this Appendix, as a consequence of Theorem \ref{thm:les}; the latter in turn is a special case, sufficient for our purposes, of a more general result which will appear in forthcoming work of the first author and Sheel Ganatra \cite{Abouzaid-Ganatra}.
+
+\begin{prop} \label{prop:what_we_need_of_the_twist}
+Assume that for every object $L'$  of $\scrA'$, there is an object $L$ of $\scrA$ such that either  (i) $L'$ is quasi-equivalent to the product of $L \times K$ or (ii) $L'$ is quasi-equivalent to a Lagrangian which meets $L \times K$ cleanly along a section of the projection to $K$. There is a functor $ \cap \co \Tw \scrA' \to \Tw \scrA$ which is left adjoint to $\cup$. Moreover, the graph bimodule $ \Delta^{\Tw \scrA'}_{\phi}$ is quasi-isomorphic to the cone of the unit:
+\begin{equation}
+ \Delta^{\Tw \scrA'}_{\phi} \ \simeq \ \mathrm{Cone}\left(
+  \Delta^{\Tw \scrA'} \to \Delta^{\Tw \scrA'}_{\cup \circ \cap  } \right).
+\end{equation}
+\end{prop}
+
+
+
+
+The reader may compare with Proposition \ref{prop:inverse_twist_LES} to see how this result is applied. Its assumptions are neither optimal nor natural. Assumption \eqref{eq:enough_subfibrations} would more naturally be replaced by the property of being a fibration with Morse-Bott critical locus and \emph{globally integrable symplectic connection} (yielding global parallel transport maps), and the hypothesis on objects of $\scrA'$ should be dropped. The global properties of parallel transport are unfortunately not well understood in the desired application, because the K\"ahler form on the slice $\Slice_n$ is only known to have well-defined parallel transport maps out of bounded subsets of the critical locus of a generic fibre in the discriminant locus of the adjoint quotient $\chi$.  In a different direction, omitting the conditions (i) or  (ii) on objects of $\scrA'$ in the statement of the Proposition would require additional algebraic machinery, which whilst natural in a general development is not needed for our particular application (this however is undertaken in the forthcoming work of Abouzaid-Ganatra).
+
+%We briefly set this general discussion in the context  of the paper: $W' \co E' \to \bC  $ is a Morse-Bott Lefschetz fibration with critical locus $M = \scrY_{n-1} \subset W^{-1}(0)$ and fibre $M'=\scrY_n$. The categories $\scrA$ and $\scrA'$ are respectively $\scrH_{n} $ and $\scrH_{n-1}$.  The monodromy $\phi$ is taken clockwise, and corresponds to a negative half-twist generator of the braid group acting on $\scrY_n$. The existence of the Lefschetz fibration in Assumption \eqref{eq:enough_subfibrations} follows from the existence of fibred $A_2$ degenerations as in Lemma \ref{lem:local_A2_degeneration}.
+% If parallel transport out of the critical locus is defined on a compact set containing a Lagrangian $K$, then one obtains a global thimble $V(K) \subset E$, and its intersection $V(K) \cap M$ with a generic fibre. Proposition \ref{prop:U=cup} implies that the restriction bimodule $\scrR$ and the cup functor associated to the Morse-Bott degeneration of $\scrY_n$  both act on objects of $\scrF(\scrY_{n-1})$ via $K \mapsto V(K)$.  Informally, $\scrR = \cup$ and $\scrD = \cap$.
+
+
+
+
+
+
+\subsection{The setting}
+The proof of Proposition \ref{prop:what_we_need_of_the_twist} relies on a more abstract adjunction involving the Fukaya category $\scrF_W$ of a Landau Ginzburg potential $W: E \rightarrow \bC$, which we construct in section \ref{sec:fukaya-category-w}. The idea that there should be such a Fukaya category is due to Kontsevich. There are many implementations, some of which are not yet in the literature (see, e.g. \cite{FCPLT,Abouzaid:toric,Seidel:Lefschetz-I,Seidel:Lefschetz-II,BC:Lef,AS:Lef-Wrap}). We shall adopt a viewpoint which is a mixture of Seidel's approach in \cite{Seidel:Lefschetz-I} and Abouzaid-Seidel's approach in \cite{AS:Lef-Wrap}, and where the Lagrangians we consider are similar to those studied by Biran and Cornea in \cite{BC:Cob,BC:Lef}. In particular, the objects of this category satisfy the following geometric condition:
+
+\begin{defn} \label{def:h-admissible}
+An exact Lagrangian in $E$ is \emph{horizontally admissible} if it is proper over $\bC$, and its image under $W$ agrees, outside a compact set, with a finite union of half-lines parallel to the positive real axis.
+\end{defn}
+Note that \cite[Lemmas 16.2 \& 16.3]{FCPLT} show that, over any half-line $\delta: [0,\infty) \rightarrow \bC$ near infinity with $W(E) \supset \im(\delta)$, such an admissible Lagrangian $L$ is smoothly fibred over $\delta$, and the component $L \cap W^{-1}(\im(\delta))$ is obtained by parallel transport along $\delta$ of a smooth Lagrangian submanifold of $W^{-1}(\delta(0))$. 
+
+The \emph{height} $h(L)$ of an admissible Lagrangian $L$ is the collection of real numbers which appear as $y$-coordinates of the corresponding half-lines near infinity. A brane structure on such a Lagrangian consists of a choice of $\Spin$ structure and a real lift of the $S^1$ valued phase.  If $W(L)$ comprises a single half-line near infinity, we say that $L$ has \emph{one end}.
+
+Let $M$ denote a fibre of $W$ over the right half-plane. We denote by $\phi \co M \to M$ the monodromy symplectomorphism obtained by parallel transport along a loop going \emph{clockwise} once around a circle which is sufficiently large that it lies entirely in the region where $W$ is locally flat.  In Section \ref{sec:fukaya-category-m} we construct a particular model for the Fukaya category $\scrF_M$ of this fibre. We write $\Delta_{\phi}$ for the graph bimodule of the endo-functor of the Fukaya category induced by $\phi$.
+
+
+
+
+
+
+
+
+
+
+
+
+In section \ref{sec:orlov-functor}, we  construct a functor $\scrD \co \scrF_M \to \scrF_W$ which the first author first heard described by Dima Orlov.  Let $ _{\scrD} \Delta^{ \scrF_W } _{\scrD}  $ denote the $2$-sided pullback of the diagonal bimodule $\Delta^{\scrF_W}$ of $\scrF_W $ by $\scrD  $. Applying $\scrD$ induces a natural map
+\begin{equation}
+\Delta^{ \scrF_M }  \rightarrow  {_{\scrD} \Delta^{ \scrF_W } _{\scrD}} 
+\end{equation}
+of bimodules which we call the unit.  
+\begin{thm}[Abouzaid-Ganatra]\label{thm:les}
+The cone over the unit  $ \Delta^{\scrF_M} \to  {_{\scrD} \Delta^{ \scrF_W } _{\scrD}}   $ is quasi-isomorphic to the graph bimodule $\Delta_{\phi}$ of the clockwise monodromy.
+\end{thm}
+
+Very schematically, the functor $\scrD$ involves taking the parallel transport of a Lagrangian $L \subset M$ along an arc which has two ends and encircles the origin, cf. Figure \ref{fig:curves_for_cap_functor}.  There is a canonical two-step filtration of Floer complexes for objects in the image of $\scrD$ with objects in the fibre,  coming from the two-ended structure, and the exact triangle arises from that filtration.
+
+
+%The proof of this result relies on a  $\scrF_M$-$\scrF_W$-bimodule denoted $\scrR$, which represents the adjoint of $\scrD$. Because it is technically easier to describe this bimodule, we introduce it in Section  \ref{sec:restr-bimod}. We shall omit the proof of representability of $\scrR$ in the general case, though we do prove the following result (see Lemma \ref{lem:represent_one_end}):
+%\begin{prop}\label{prop:U=cup}
+%  If $T \in \Ob(\scrF_W) $ is a Lagrangian with one end, $\scrR(T, \_)$ is represented by the object of $\scrF_M$  obtained by taking the fibre of $T$ over the end.
+%\end{prop}
+
+
+
+
+%In sections \ref{sec:restr-bimod} and \ref{sec:orlov-functor}, we respectively construct a restriction  $\scrF_M$-$\scrF_W$-bimodule denoted $\scrR$, and a functor $\scrD \co \scrF_M \to \scrF_W$ whose idea was first described to the first author by Orlov.  Let $\scrW$ denote the pullback of $\scrR$ by $\scrD$; this $\scrF_M$-$\scrF_M$ bimodule can alternatively be expressed as the  tensor product, over $\scrF_M$, of $\scrR$ with the bimodule induced by $\scrD$. The main result we prove is (see Corollaries \ref{cor:adjunction_exists} and \ref{cor:twist_cone_adjunction}):
+%\begin{thm} \label{thm:les}
+%$\scrR$ is adjoint to $\scrD$, in the sense that we have an equivalence of bimodules between $\scrR$ and the pullback of the diagonal module of $\scrF_W$ by $\scrD$. Moreover, the cone over the unit of the adjunction  $ \Delta_{\scrF_M} \to \scrW  $ is quasi-isomorphic to the graph bimodule $\Delta_{\phi}$ of the monodromy.
+%\end{thm}
+
+%The bimodule $\scrR$ is representable, i.e. it corresponds to a functor $\scrF_W $ to perfect complexes over $\scrF_M$. We shall omit the proof in the general case, though we do prove the following result (see Lemma \ref{lem:represent_one_end}):
+%\begin{prop}\label{prop:U=cup}
+%  If $T \in \Ob(\scrF_W) $ is a Lagrangian with one end, $\scrR(\_, T)$ is represented by the object of $\scrF_M$  obtained by taking the fibre of $T$ over the end.
+%\end{prop}
+
+\subsection{Floer cochains and operations}
+
+If $h(L)$ is disjoint from $h(L')$, we define the Floer complex $ CF^*(L,L') $
+using the methods of \cite{FCPLT}; i.e. we pick a compactly supported pair $(H,K)$ consisting of a Hamiltonian on $E$ and a perturbation of the complex structure $J$, so that regularity is achieved for all moduli spaces of finite energy solutions to Floer's equation with boundary on $L$ and $L'$. The Floer complex is generated by Hamiltonian chords starting at $L$ and ending on $L'$, and the Floer differential counts solutions to Floer's equation with such ends. The moduli spaces of Floer trajectories are precompact because (i) projection to the base is holomorphic outside a compact set, so that the maximum principle applies, and (ii) Proposition \ref{prop:Sikorav} implies that moduli spaces of pseudo-holomorphic curves of bounded energy whose boundaries are contained in a compact set cannot escape to infinity (exactness provides the necessary energy bound). 
+
+By choosing a proper Morse function $f_L \co L \to [0,\infty)$, and defining
+\begin{equation} \label{eq:Floer=Morse}
+  CF^*(L,L) = CM^*(L; f_L),
+\end{equation}
+we extend this definition to the case $L = L'$. 
+
+
+
+There is a special case in which this complex may be readily computed: we say that $L_{-\epsilon}$ is a  \emph{small negative perturbation}  of $L$ if is obtained by a small Hamiltonian isotopy which  decreases all heights by $-\epsilon < 0$. For an appropriate almost complex structure, the Floer complex $CF^*(L,L_{-\epsilon})$ is isomorphic to the Morse complex of a function on $L$ whose gradient flow points outwards at infinity (see \cite{FukayaOh, Abouzaid:toric}). In particular:
+\begin{lem} \label{lem:degree_0_gen_small}
+There is a canonical degree $0$ generator of $ CF^0(L,L_{-\epsilon}) $ for $-\epsilon$ sufficiently small. \qed
+\end{lem}
+
+We shall need a technical result,  a version of which forms the basis to all approaches to the Fukaya category of $W$.  Consider a half-plane  $H_{a} = [a,\infty) \times \bR $, and two collections of functions $\{ f_i \}_{i \in A}$ and $\{ f'_j \}_{j \in A'} $ on $[a,+\infty)$, which are locally constant on a neighbourhood of $a$ and $\infty$. Let $\Gamma$ and $\Gamma'$ denote the unions of the graphs of these functions; assume that the curves in each of these sets are pairwise disjoint.
+\begin{defn} \label{def:monotone_pair}
+A monotone pair $(\Gamma, \Gamma')$ is a pair which satisfies:
+\begin{equation}
+  \frac{df_i}{dx}(x) \geq \frac{df'_j}{dx}(x) \textrm{ for all } (i,j) \in A \times A', \textrm{ with strict inequality if } f_i(x) = f'_j(x).
+\end{equation}
+\end{defn}
+\begin{figure}
+\centering
+\begin{tikzpicture}
+% scope environment restricts the region that is shown
+\begin{scope}               
+\node[label=right:{$f_1$}] at (2,0) {};
+\draw[line width=\lw, blue] (0,0)--(2,0);
+\node[label=right:{$f_2$}] at (2,-2) {};
+\draw[line width=\lw, blue] (0,-2)--(2,-2);
+\draw[line width=\lw] (0,1)  .. controls (1, 1) and  (1, -3) .. (2, -3);
+\node[label=right:{$f'_2$}] at (2,-3) {};
+\draw[line width=\lw] (0,2)  .. controls (1, 2) and  (1, -1) .. (2, -1);
+\node[label=right:{$f'_1$}] at (2,-1) {};
+\end{scope}
+\end{tikzpicture}
+\caption{}
+\label{fig:monotone_pair}
+\end{figure}
+
+
+Consider Lagrangians $L$ and $L'$ which respectively project to the graphs of $\Gamma$ and $\Gamma'$, and assume that their intersections over $H_{a}$ are transverse.  Assuming that the heights of $L$ and $L'$ are disjoint, let $  CF^*(L,L') $  be defined with respect to a Hamiltonian supported away from $W^{-1}(H_{a})$, and a perturbation of almost complex  structures for which $W$ is holomorphic over $H_a$. Consider $CF^*_{in}(L,L')  \subset CF^*(L,L') $ to be the submodule generated by intersections projecting away from $H_{a}$.  We claim this is a subcomplex:
+\begin{lem} \label{lem:inner_subcomplex}
+The differential preserves $CF^*_{in}(L,L')$, and all holomorphic curves which contribute to the differential on this subcomplex have image which project to $\bC\backslash H_a$.
+\end{lem}
+\begin{proof}
+Let $u$ be a holomorphic strip whose input is a generator of $ CF^*_{in}(L,L') $. After possibly deforming $a$, each component $\Sigma$ of  $(W \circ u)^{-1}(H_a)$ is a surface with corners; we shall show by contradiction that all such components are constant and contained in the vertical line $x=a$. Letting $v$ denote the restriction of $W \circ u $ to such a component we first consider the situation in which this component does not include the outgoing end. In this case, every boundary segment of $\Sigma$ which maps under $v$ to a curve in $\Gamma$ or $\Gamma'$ must have both endpoints at the same point of the vertical line $x=a$. In particular, the intersection number of the boundary of $v (\Sigma)$ with a horizontal half-ray starting at $x=a$ must vanish. This implies invariance of the signed count of pre-images of any point in the plane, which then vanishes because of vanishing at infinity. By the open mapping theorem, we conclude that the image of this component is constant, and contained in the boundary.
+
+In order to extend this argument to the case that $\Sigma$ includes the outgoing end, let $v$ denote the extension of $W \circ u $  to the  compactification $\overline{\Sigma}$, and let $z$ denote the image of the point at infinity. The two segments of $\partial \overline{\Sigma}$ meeting at the point at infinity map to curves $\gamma$ and $\gamma'$ in $\Gamma$ and $\Gamma'$ which meet at $z$.  The situation is summarised in Figure \ref{fig:inner_subcomplex}, and the ordering convention for the output of a Floer differential is such that the degree of $v$ over the unique embedded triangle in that figure must be negative in order for the degree to vanish for large values of the $x$-coordinate. By positivity of degree (and the open mapping theorem) we conclude that such a component cannot exist.
+\end{proof}
+\begin{figure}
+\centering
+\begin{tikzpicture}
+% scope environment restricts the region that is shown
+\begin{scope}               
+\node[label=right:{$\gamma$}] at (2,0) {};
+\draw[line width=\lw, blue] (0,0)--(2,0);
+\draw[line width=\lw] (0,1)  .. controls (1, 1) and  (1, -1) .. (2, -1);
+\node[label=right:{$\gamma'$}] at (2,-1) {};
+\draw[line width=2*\lw, dashed] (0,-1) -- (0, 1.5);
+\end{scope}
+\end{tikzpicture}
+\caption{}
+\label{fig:inner_subcomplex}
+\end{figure}
+
+
+
+The same methods yield a higher product
+\begin{equation} \label{eq:A_oo_operations}
+\mu_{d} \co  CF^*(L_d, L_{d-1}) \otimes \cdots \otimes CF^*(L_0, L_1) \to CF^{*}(L_0, L_d)[2-d]
+\end{equation}
+whenever all Floer complexes are defined. The case in which some of the Lagrangians are equal is handled by counting configurations of holomorphic discs and (perturbed) gradient flow lines, as in \cite{BC:Pearl,Seidel:genus,Sheridan}. Chosen inductively, these products satisfy the $A_{\infty}$ relation. The same argument as in Lemma \ref{lem:inner_subcomplex} shows:
+\begin{lem} \label{lem:inner_subA_oo}
+If $L_0, \cdots, L_d$ project to collections of curves $\Gamma_0, \cdots, \Gamma_d$ such that each pair $(\Gamma_i, \Gamma_j)$ is monotone if $i < j$, then $\mu_d$ preserves  interior Floer cochains. \qed
+\end{lem}
+
+
+
+\subsection{The Fukaya category of $W$} \label{sec:fukaya-category-w}
+
+The collection of horizontally admissible branes forms a partially ordered set, with $L > K$ if and only if $h(L) > h(K)$ as subsets of $\bR$. We define a category $\scrO_{W}$ with objects such branes and morphisms
+\begin{equation}
+\scrO_{W}(L,K) =   \begin{cases} 
+  CF^*(L,K) &  \textrm{ if } L \geq K \\
+0 & \textrm{otherwise.}     
+  \end{cases}
+\end{equation}
+The $A_{\infty}$ operations are given by Equation \eqref{eq:A_oo_operations}.
+
+We shall define the Fukaya category as a localisation of $\scrO_W$, following \cite{AS:Lef-Wrap}. To this end, consider a pair $(L,L')$ such that there is a real number $2 < a$, and a small negative perturbation $L_{-\epsilon}$ of $L$ which projects to straight lines on $H_{a}$ such that (i) $L'$ agrees with $L_{-\epsilon}$ away from $W^{-1}(H_a)$, and (ii) the pair $(L,L')$ projects to a monotone pair of arcs outside a compact set. In that case, Lemma  \ref{lem:inner_subcomplex} implies that we have a subcomplex
+\begin{equation}
+ CF^*(L, L_{-\epsilon})  = CF^*_{in}(L,L')  \subset CF^*(L,L'),
+\end{equation}
+hence Lemma \ref{lem:degree_0_gen_small} yields a class which we call a \emph{quasi-unit}
+\begin{equation}
+  \kappa \in H\scrO_{W}(L,L').
+\end{equation}
+
+
+\begin{Definition}[Abouzaid-Seidel]
+  The Fukaya category $\scrF_W$ is the localisation of $\scrO_W $ with respect to quasi-units.
+\end{Definition}
+
+  The definition of localisation relies on the quotient construction of $A_{\infty}$ categories. Following Drinfeld \cite{Drinfeld} in the differential graded case, a convenient model for such quotients was provided by \cite{LO}. By the universal property of localisations, there is a functor $\scrO_W \to \scrF_W$. The main justification of our definition is the following result:
+\begin{prop}
+  If $L > K$, the localisation map induces an isomorphism on cohomology
+  \begin{equation}
+    H \scrO_{W}(L,K) \cong  H\scrF_{W}(L,K). 
+  \end{equation}
+\end{prop}
+\begin{proof}[Sketch]
+The proof  is completely formal once one shows that multiplication with respect to  quasi-units induces an isomorphism on homology among directed objects, i.e. if $L > K $, and $ \kappa_+ \co L_+ \to L $ and $\kappa_- \co K \to K_-$ are quasi-units, then the maps
+\begin{align}
+\mu_{2}(\_, \kappa_+) \co CF^*(L,K) & \to CF^*(L_+,K) \\
+ \mu_{2}(\kappa_-, \_) \co CF^*(L,K) & \to CF^*(L,K_-) 
+\end{align}
+induce isomorphisms on homology. The essential point is that, in the isotopy between $L$ and $L_+$, no intersections with $K$ at infinity are created or destroyed (and similarly for swapping the roles of $K$ and $L$).  The proof then follows from  invariance of Floer cohomology under continuation maps \cite{Seidel:Lefschetz-I,BC:Cob};  compare to \cite[Lemma 10.7]{Seidel:CatDynamics} for a related localisation construction. 
+\end{proof}
+
+\begin{Remark}
+The category $\scrF_W$ is a ``partially wrapped" category, in the terminology of e.g. \cite{Auroux}.  In constructing any version of the Fukaya category of a Liouville manifold which involves non-compact Lagrangian submanifolds $L$ and perturbations by a Reeb-type flow $\phi_H$  at infinity defined by a Hamiltonian function $H$, one must always contend with the fact that $A_{\infty}$-operations in Hamiltonian Floer cohomology are defined by maps 
+\begin{equation} \label{eq:basicproblem}
+CF^*(L,\phi_{H_1}(L)) \otimes \cdots \otimes CF^*(L, \phi_{H_k}(L)) \longrightarrow CF^*(L, \phi_{H_1+\cdots+H_k}(L))
+\end{equation}
+which involve multiples $H_i = \lambda_i H$ of a given Hamiltonian function, and the fact that the Floer complex on the right of \eqref{eq:basicproblem} is not isomorphic at chain level to the factors on the left.  The ``telescope construction" of \cite{Abouzaid-Seidel} circumvents this for ``fully wrapped" categories, but there are additional complications for compactness of spaces of holomorphic curves, and well-definition of the required continuation maps for direct systems of partially wrapped Floer groups,  when the Hamiltonian flow is degenerate on a subset of the contact boundary (roughly stemming from non-properness of $H$ on the completion).  The localisation construction of \cite{AS:Lef-Wrap}, borrowed above, is designed to circumvent these issues.
+\end{Remark}
+
+
+One-ended Lagrangians, which by definition project to a single arc outside a compact set, play a special role in the theory. In our intended applications, we shall need a more flexible notion: to this end, we say that a Lagrangian $L$ is \emph{weakly one-ended} if there exists a positive real number $x_0 \in \bR$ such that $W(L)$ agrees near the vertical line $x=x_0$ with a horizontal line (say $y=y_0$). Let $\Lambda$ denote the fibre of $L$ over $(x_0,y_0)$, and let $L_{in} \subset L$ be the submanifold of $L$ (with boundary $\Lambda$) defined by the inequality that the real part of $W$ is bounded by $x_0$.  We define $T_L$ be the Lagrangian which agrees with $L_{in}$ to the left of $x=x_0 $, and with the parallel transport of $\Lambda$ along $y=y_0$ to the right of this line. 
+\begin{lem} \label{lem:weakly_one_ended}
+The Lagrangians $L$ and $T_L$ are quasi-isomorphic in $\scrF_W$.  
+\end{lem}
+\begin{proof}[Sketch of proof:]
+To show that $L$ is a summand of $T_L$ in  $\scrF_W$,  it suffices to construct Lagrangians $T^{+}_L$ and $T^-_L$ which are quasi-equivalent to $T_L$ in $\scrF_W$, together with maps $f \in HF^*(T^{+}_L,L)$ and $g \in   HF^*(L, T^{-}_L)$ such that the product
+\begin{equation} \label{eq:product_classes_quasi-unit}
+  \mu^2(g,f) \in HF^*(T^{+}_L,  T^{-}_L) )
+\end{equation}
+is a quasi-unit. 
+
+Pick a $C^2$-small Morse function $h$ on $L$ whose restriction to a neighbourhood of $\Lambda$ agrees with the sum of a Morse function on $\Lambda$ with a small multiple of $(x-x_0)^2 + (y-y_0)^2) $. We can then pick $T^{+}_L$  (respectively $T^-_L$) to agree with Hamiltonian pushoff of $L_{in}$ by $-h$ (respectively $h$) in the region $x\leq x_0$, and with the parallel transport of $\Lambda$ by a line above $y=y_0$ (respectively below $y=y_0$) which does not  intersect $W(L)$. Since all relevant intersection points project to the left of the line $x=x_0$, we have identities of sets
+\[
+L \cap T_L^- = T_L^+ \cap L = T_L^+ \cap T_L- = \mathrm{crit}(h|_{L_{in}});
+\]
+at the level of Floer cochains, these yield isomorphisms of Floer groups
+%This situation is illustrated in Figure ??, and we have:
+\begin{equation}
+HF^*(L, T^{-}_L) \cong HF^*(T^{+}_L,L)  \cong HF^*(T^{+}_L,  T^{-}_L) ) \cong H^*(L_{in}),
+\end{equation}
+since all of the complexes are identified with the Morse complex of $h|_{L_{in}}$. These isomorphisms are compatible with multiplication, hence the quasi-unit in $HF^*(T^{+}_L,  T^{-}_L)$ can be written as a product as in Equation \eqref{eq:product_classes_quasi-unit}.  This completes the proof that $L$ is a summand of $T_L$; the proof that they are quasi-isomorphic follows by reversing their r\^oles in the above argument.
+\end{proof}
+
+
+\subsection{The Fukaya category of $M$} \label{sec:fukaya-category-m}
+
+Let $M$ be the fibre of $W$ at a point in the upper half-plane; by our assumptions on $W$, parallel transport in the right half-plane yields an identification of any pair of such fibres which preserves the primitive $\theta|M$ and the complex structure $J|M$.
+
+To ease comparison with $\scrF_W$, we define a version of the Fukaya category of $M$ by localisation: fix a finite collection of exact Lagrangian branes $\scrL_M$ in $M$. The objects of $\scrO_M$ are pairs $(L,i)$, with $L \in \scrL_M$, and $i$ a negative integer. Choose a sequence of Hamiltonian perturbations $\{ L^i \}$ of $L$ which are uniformly $C^2$-small, so that
+\begin{equation}
+  \parbox{30em}{$L^i$ is transverse to $ K^j  $ whenever $i \neq j$.} 
+\end{equation}
+We obtain a directed category with morphisms
+\begin{equation}
+ \scrO_{M}((L,i),(K,j)) =  \begin{cases}   CF^*(L^i,K^j) &  \textrm{ if } (L,i) \geq (K,j) \\
+0 & \textrm{otherwise,}     
+  \end{cases} 
+\end{equation}
+where we again choose an auxiliary Morse function on each Lagrangian to define self-Floer cohomology, and the partial order is $(L,i) > (K,j)$ if and only if $i>j$.  The definition of the Floer cochains uses perturbed almost complex structures, but we require that the inhomogeneous terms vanish. Given that the Hamiltonian perturbations were assumed to be $C^2$-small, there is a canonical element
+\begin{equation}
+  \kappa_{i,j} \in HF^*(L^i, L^j) 
+\end{equation}
+under the identification of Floer cohomology with Morse cohomology. If $i \geq j$, this represents a morphism in $H\scrO_{M}((L,i),(L,j)) $.
+\begin{defn}
+The Fukaya category $\scrF_M$ of $M$ is the localisation of $\scrO_{M}$ at the continuation elements $\kappa_{i,j}$. 
+\end{defn}
+The objects $ (L,i)$ and $(L,j) $ are quasi-isomorphic in $\scrF_M $, but not identical.  If $\scrF_{M}$ denotes the ``usual" Fukaya category, as constructed in \cite{FCPLT} and used in the body of this paper, one can construct an $A_{\infty}$-functor $\scrO_M \rightarrow \scrF_{M}$ which sends $\kappa_{i,j}$ to a quasi-isomorphism for every $i,j$. From that point, a formal argument based on the properties of localisation again shows that $\scrF_M$ and $\scrF_{M}$ are quasi-equivalent; see \cite{AS:Lef-Wrap} and \cite[Remark 10.8]{Seidel:CatDynamics}. 
+
+
+\subsection{Vertical Lagrangians}
+
+ Pick a monotonically increasing function $g$ on $\bR$ which agrees with $-1$ for $y \ll 0$, with $1$ for $0 \ll y$, and which vanishes with non-zero derivative at the origin. Let $g_i = (1+\frac{1}{i}) g(y)$, as shown on Figure \ref{fig:functions_rescaling}.  For each negative integer $i$, Lagrangian $L \in \scrL_{M}$, and point $p$ in the right half plane,  let $\scrV_p(L,i) $  denote the parallel transport of $L^i$ along the curve  $ p+ (g_n(y),y)$.
+\begin{figure}
+\centering
+\begin{tikzpicture}
+% scope environment restricts the region that is shown
+\begin{scope}               
+  \node[label=right:{$g_{-1}$}] at (2,0) {};
+\draw[line width=\lw] (-2,0)--(2,0);
+\draw[line width=\lw] (-2,-.5)  .. controls (0, -.5) and  (0, .5) .. (2, .5);
+\node[label=right:{$g_{-2}$}] at (2,.5) {};
+\draw[line width=\lw] (-2,-.667)  .. controls (0, -.667) and  (0, .667) .. (2, .667);
+\draw[line width=\lw] (-2,-.75)  .. controls (0, -.75) and  (0, .75) .. (2, .75);
+\draw[line width=\lw] (-2,-1)  .. controls (0, -1) and  (0,1) .. (2,1);
+\node[label=above:{$g$}] at (2,1) {};
+\end{scope}
+\end{tikzpicture}
+\caption{}
+\label{fig:functions_rescaling}
+\end{figure}
+The Lagrangians $\scrV_p(L,i)$ are not horizontally admissible in the sense of Definition \ref{def:h-admissible}, but they are vertically admissible. Extending the choices of almost complex structure on $M$ used to define $CF^*(L^{i_0}_0,L^{i_1}_1)$ to $E$, we obtain a canonical isomorphism
+\begin{equation}
+CF^*(L^{i_0}_0,L^{i_1}_1) \equiv  CF^*(\scrV_p(L_0,i_0), \scrV_p(L_1,i_1))
+\end{equation}
+of free abelian groups given by the inclusion of intersection points. Moreover, given a sequence $(L^{i_0}_0, \cdots , L^{i_d}_d)$, the maximum principle implies that all holomorphic discs in $E$ with boundary on  the sequence obtained by applying $\scrV_p$ are contained in the fibre over $0$, i.e. we have an identification between moduli spaces of holomorphic discs in $E$ and $M$. The following result was proved by Seidel in \cite{FCPLT}:
+\begin{prop} \label{prop:regularity-good-order}
+ If $i_d < \cdots < i_0$, regularity for holomorphic discs with boundary conditions $ (L^{i_0}_0, \cdots , L^{i_d}_d) $  is equivalent to regularity of the corresponding disc with boundary conditions $(\scrV_p(L_0,i_0), \cdots , \scrV_p(L_d,i_d))  $.  \qed
+\end{prop}
+We can extend this discussion to Lagrangians which are equal by choosing the Morse function on $\scrV_{p}(L,i)$ to be the sum of the Morse function on $L^i$ with $(y-p)^2$. With these choices, the $A_{\infty}$-structure on $\scrO_{M}$ can be equivalently defined as a subcategory of a category of vertically admissible Lagrangians in $E$.
+
+
+
+\subsection{The restriction bimodule} \label{sec:restr-bimod}
+Given a horizontally admissible Lagrangian $T$ and a vertically admissible Lagrangian $V$, we define $
+  CF^*(T,V) $ by choosing a compactly supported Hamiltonian on $E$ which maps $T$ to a Lagrangian transverse to $V$. More generally, given sequences $(T_0, \ldots, T_s)$ and $(V_r, \ldots, V_0)$ of horizontally and vertically admissible Lagrangians projecting to arcs which are disjoint outside a compact set, the count of discs with $r+s+2$ boundary marked points defines an operation
+\begin{multline} \label{eq:Floer_bimodule_maps}
+CF^*(V_{r-1}, V_r) \otimes \cdots \otimes CF^*(V_0, V_1) \otimes CF^*(T_s,V_0) \\
+ \otimes  CF^*(T_{s-1},T_s) \otimes \cdots \otimes CF^*(T_{0}, T_{1}) \longrightarrow CF^*(T_{0},  V_r),
+\end{multline}
+which satisfies the equation for an $A_{\infty}$-bimodule.
+
+We now define an $\scrO_{M}$-$\scrO_W$ bimodule $\scrR$, called the restriction bimodule, as follows:  given objects $(L,i)$ of $\scrO_M$ and $T$ of $\scrO_W$, we set
+\begin{equation}
+  \scrR(T,(L,i)) = \begin{cases} CF^*(T,\scrV(L,i))  & \textrm{ if }  2i+1  < h(T)  \\
+0 & \textrm{ otherwise. } 
+ \end{cases}
+\end{equation}
+The structure maps are obtained from Equation \eqref{eq:Floer_bimodule_maps} and the identifications of morphism spaces in $\scrO_M $ with Floer groups among vertical Lagrangians.  The key point is that, given sequences $(T_0, \ldots, T_s)$ and $((L_r,i_r) , \ldots,  (L_0,i_0) )$, the condition $2i_0+1  < h(T_s)  $ implies $2i_r+1  < h(T_0)  $ whenever $i_{k+1} \leq i_{k} $ for all $ 0 \leq k  \leq s-1$ and $h(T_k) \leq h(T_{k+1})  $   for all $0 \leq k \leq r-1$. In particular, given sequences such that $T_k \leq T_{k+1} $ and $(L_{k+1}, i_{k+1}) \leq (L_k, i_k)$, the  Floer complexes between horizontal and vertical Lagrangian appearing in Equation \eqref{eq:Floer_bimodule_maps} are respectively isomorphic to $\scrR(T_s,(L_0,i_0))$ and  $\scrR(T_0,(L_r,i_r))$, and all other complexes are morphism groups in $\scrO_M$ or $\scrO_W$. The $A_{\infty}$ equation for the bimodule $\scrR$ therefore follows from the $A_\infty$ equation satisfied by Equation \eqref{eq:Floer_bimodule_maps}.
+
+
+%To define the structure maps, recall that, given pairs $(T_0,T_1)$ and $((L_0,i_0) , (L_1,i_1) )$, the conditions $h(T_0) > h(T_1)$ and $i_0 > i_1$  imply that $ \scrO_W( T_0,T_1)  $ and $ \scrO_M( (L_0,i_0) , (L_1,i_1)  ) $  are defined as Floer complexes. Assuming in addition that $  2 i_0 +1 < h(T_1)$, we find that all complexes appearing in the structure maps below are given by Floer complexes:
+%\begin{align}
+%  \scrR(T_1,(L_0,i_0))   \otimes \scrO_W( T_0,T_1)  & \to   \scrR(T_0,(L_0,i_0))  \\
+%  \scrO_M( (L_0,i_0) , (L_1,i_1)  ) \otimes  \scrR(T_1,(L_0,i_0))  & \to  \scrR(T_1,(L_1,i_1)) .
+%\end{align}
+
+
+\subsection{The Orlov functor} \label{sec:orlov-functor}
+Fix a point $q \in  \bC$, lying in the region where $W$ is a locally flat symplectic fibration. For concreteness, we also assume that $q$ lies to the left of the line $x=2$, though the entire construction can done without this assumption by changing constants below.  In this section, we build a functor from $\scrO_{M_q}$ to $\scrO_W$; the key input is a careful construction of a sequence of arcs in the plane.
+\begin{figure}
+\centering
+\begin{tikzpicture}[scale =1]
+% scope environment restricts the region that is shown
+\begin{scope}
+\node[label=left:{$q=(-2,0)$}] at (-2,0) {};
+\draw[dashed] (3,-5)--(3,2);
+\node[label=right:{$x=3$}] at (3,1) {};
+\draw[dashed] (2,-5)--(2,2);
+\node[label=left:{$x=2$}] at (2,-4) {};
+
+\fill[black!40!white] (-.5,0) circle (.125);
+
+\node[label=right:{$\gamma_{-1}$}] at (4,0) {};
+\draw[line width=4*\lw] (3,0)--(4,0);
+\draw[line width=4*\lw] (3,-1)--(4,-1);
+\draw[line width=4*\lw] (2,2)  .. controls (2.5, 2) and  (2.5, 0) .. (3,0);
+\draw[line width=4*\lw] (2,-1)  .. controls (2.5, -1) and  (2.5, -1) .. (3,-1);  
+\draw[line width=4*\lw] (-2,0) .. controls (-2, 2) .. (2,2);
+\draw[line width=4*\lw] (-2,0) .. controls (-2, -1) .. (2,-1);
+
+\node[label=right:{$\gamma_{-2}$}] at (4,-2) {};
+\draw[line width=2*\lw] (3,-2)--(4,-2);
+\draw[line width=2*\lw] (3,-3)--(4,-3);
+\draw[line width=2*\lw] (2,1.5)  .. controls (2.5, 1.5) and  (2.5, -2) .. (3,-2);
+\draw[line width=2*\lw] (2,-1.5)  .. controls (2.5, -1.5) and  (2.5, -3) .. (3,-3);  
+\draw[line width=2*\lw] (-2,0) .. controls (-2, 1.5) .. (2,1.5);
+\draw[line width=2*\lw] (-2,0) .. controls (-2, -1.5) .. (2,-1.5);
+
+
+\node[label=right:{$\gamma_{-3}$}] at (4,-4) {};
+\draw[line width=\lw, densely dotted] (3,-4)--(4,-4);
+\draw[line width=\lw, densely dotted] (3,-5)--(4,-5);
+\draw[line width=\lw, densely dotted] (2,1.333)  .. controls (2.5, 1.333) and  (2.5, -4) .. (3,-4);
+\draw[line width=\lw, densely dotted] (2,-1.667)  .. controls (2.5, -1.667) and  (2.5, -5) .. (3,-5);  
+\draw[line width=\lw, densely dotted] (-2,0) .. controls (-2, 1.333) .. (2,1.333);
+\draw[line width=\lw, densely dotted] (-2,0) .. controls (-2, -1.667) .. (2,-1.667);
+\end{scope}
+\end{tikzpicture}
+%\label{fig:curves_for_cap_functor}
+\caption{\label{fig:curves_for_cap_functor}
+}
+
+\end{figure}
+Let $\gamma_i$ be a sequence of arcs as in Figure \ref{fig:curves_for_cap_functor}, indexed by negative integers $i$. More precisely, we first list the properties which only involve one curve at a time:
+\begin{enumerate}
+\item $\gamma_i$ agrees in $[3,+\infty) \times \bR$ with horizontal lines at heights $2i+1$ and $2i+2$.  
+\item $\gamma_i$ intersects $[2,3] \times \bR$ in two components, which are graphs of monotonically decreasing functions with values $1-1/i$ and $-2-1/i$ at $2$.
+\item $\gamma_i$ is disjoint from $ (-1,2) \times ( -1, 1 ) $ .
+\end{enumerate}
+The next conditions are required for all pairs $i > j$:
+\begin{enumerate}
+\item $\gamma_i$ is transverse to $\gamma_j$.
+\item The intersection of the pair $(\gamma_i, \gamma_j)$ with $[2,+\infty) \times \bR$ is monotone (c.f. Definition \ref{def:monotone_pair}.)
+\item $\gamma_i \cap \gamma_j  \cap  (-\infty,2] \times \bR = \{ q \}$.
+\end{enumerate}
+
+
+To define a functor, we set $\scrD(L,i)$ to be the parallel transport of $L^i$ along the curve $\gamma_i$, parametrised monotonically so that $t=0$ maps to the point $q$. If $f_{L^i}$ is the Morse function used to define the self-Floer cochains of $L^i$, the function $  f_{L^{i}} + t^2$ is Morse on $  $ 
+$ \scrD(L,i)$, so we obtain an identification
+\begin{equation}
+  CF^*(L^i, L^i) = CF^*(\scrD(L,i), \scrD(L,i)),
+\end{equation}
+of self-Floer cochains. For pairs, we note that $\scrD(L,i)$ and $\scrD(K,j)$ are transverse if $i \neq j$, so we can define all $A_{\infty}$ operations among such Lagrangians without using inhomogeneous terms. We have an inclusion
+\begin{equation}
+CF^*(L^i, K^j) \subset CF^*(\scrD(L,i), \scrD(K,j)),
+\end{equation}
+corresponding to the intersection points lying over $q \in \bC$. Lemma \ref{lem:inner_subcomplex} implies that this is an inclusion of subcomplexes. Since $j<i$ implies that $ h(\scrD(K,j)) < h(\scrD(L,i))  $, we obtain an inclusion of morphisms in the directed categories:
+\begin{equation}
+  \scrO_{M_q}((L,i), (K,j) ) \subset  \scrO_{W}((L,i), (K,j).
+\end{equation}
+
+This inclusion yields a functor
+\begin{equation}
+\scrD \co \scrO_{M_q} \to \scrO_{W} 
+\end{equation}
+with trivial higher order terms by the generalisation of  Lemma \ref{lem:inner_subcomplex} to multiple Lagrangian boundary conditions. As quasi-units are defined in the same way on $\scrO_{M_q} $ and $\scrO_{W}  $ we obtain, by the universal property of localisation, a functor
+ \begin{equation}
+\scrD \co \scrF_{M_q} \to \scrF_{W}.
+\end{equation}
+
+\subsection{An equivalence of bimodules}
+\label{sec:adjunction}
+The Orlov functor and the restriction bimodule can be compared whenever $p=q$ lies in the right half plane. For concreteness, we set $ q = (1,1)$. In this case, note that $ \scrD(L,i) $ and $\scrV(L,i)$ meet cleanly along a copy of $L^i$ over $q$, as shown in Figure \ref{fig:curves_for_adjunction}. Given any horizontally admissible Lagrangian $T$, the count of holomorphic polygons with corners mapping to this clean intersection defines a map
+\begin{multline}
+CF^*(\scrD(L_{r-1}, i_{r-1}), \scrD(L_r,i_r))  \otimes \cdots \otimes CF^*(\scrD(L_0, i_0), \scrD(L_1,i_1)) \\ \otimes CF^*(T_{s}, \scrD(L_0,i_0)) 
+\otimes CF^*(T_{s-1},T_s) \otimes \cdots \otimes CF^*(T_{0}, T_{1})   \longrightarrow CF^*(T_{0}, \scrV(L,i)).
+\end{multline}
+Using the inclusion of morphism spaces in $\scrO_M$ as subcomplexes of morphism spaces among the images of these Lagrangians under $\scrD$, we obtain a map of $\scrO_M$-$\scrO_W$ bimodules
+\begin{equation} \label{eq:adjunction_map_of_bimodules}
+  _{\scrD} \Delta^{\scrO_W} \to \scrR.
+\end{equation}
+
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[scale =1.5]
+  % scope environment restricts the region that is shown
+\begin{scope}
+\clip (-3,-2.5) rectangle (6,3);
+%\node[label=left:{$q=(1,1)$}] at (1,1) {};
+\draw[dashed] (3,-5)--(3,2);
+%\node[label=right:{$x=3$}] at (3,1) {};
+\draw[dashed] (2,-5)--(2,2);
+\node[label=left:{$x=2$}] at (2,-4) {};
+
+\fill[black!40!white] (-.5,0) circle (.25);
+\node[label=right:{$T$}] at (4,0.5) {};
+\draw[line width=4*\lw,black!40!white] (-.5,0)   .. controls (.5, .25)  ..(1,0.25) -- (4,.25);
+\draw[line width=4*\lw,black!40!white] (-.5,0)   .. controls (.5, .5)  ..(1,0.5) -- (4,.5);
+\draw[line width=4*\lw,black!40!white] (-.5,0)   .. controls (.5, .7)  ..(1,0.7) -- (4,.7);
+
+\node[label=right:{$\scrD(L,-1)$}] at (4,0) {};
+\draw[line width=4*\lw,blue] (3,0)--(4,0);
+\draw[line width=4*\lw,blue] (3,-1)--(4,-1);
+\draw[line width=4*\lw,blue] (2,2)  .. controls (2.5, 2) and  (2.5, 0) .. (3,0);
+\draw[line width=4*\lw,blue] (2,-1)  .. controls (2.5, -1) and  (2.5, -1) .. (3,-1);  
+\draw[line width=4*\lw,blue] (2,2)  .. controls (1.75, 2) and  (1.75, 1) .. (1,1);
+\draw[line width=4*\lw,blue] (1,1)  .. controls (-1, 1) and  (-2, 1) .. (-2,0);  
+\draw[line width=4*\lw,blue] (-2,0) .. controls (-2, -1) .. (2,-1);
+
+\node[label=right:{$\scrD(L,-2)$}] at (4,-2) {};
+\draw[line width=2*\lw,blue] (3,-2)--(4,-2);
+\draw[line width=2*\lw,blue] (3,-3)--(4,-3);
+\draw[line width=2*\lw,blue] (2,1.5)  .. controls (2.5, 1.5) and  (2.5, -2) .. (3,-2);
+\draw[line width=2*\lw,blue] (2,-1.5)  .. controls (2.5, -1.5) and  (2.5, -3) .. (3,-3);  
+
+\draw[line width=2*\lw,blue] (2,1.5) .. controls (1.5, 1.5) and (1.5,.5) .. (1,1);
+\draw[line width=2*\lw,blue] (-2.5,0) .. controls (-2.5, 1.5) and (.5,1.5) .. (1,1);
+\draw[line width=2*\lw,blue] (-2.5,0) .. controls (-2.5, -1.5) .. (2,-1.5);
+
+
+\node[label=right:{$\scrD(L,-3)$}] at (4,-4) {};
+\draw[line width=\lw,blue] (3,-4)--(4,-4);
+\draw[line width=\lw,blue] (3,-5)--(4,-5);
+\draw[line width=\lw,blue] (2,1.333)  .. controls (2.5, 1.333) and  (2.5, -4) .. (3,-4);
+\draw[line width=\lw,blue] (2,-1.667)  .. controls (2.5, -1.667) and  (2.5, -5) .. (3,-5);  
+\draw[line width=\lw,blue] (2,1.333)  .. controls (1.5, 1.333) and  (1.5, .333) .. (1,1);
+\draw[line width=\lw,blue] (-2.667,0) .. controls (-2.667, 1.667) and (.5,1.667) .. (1,1);
+\draw[line width=\lw,blue] (-2.667,0) .. controls (-2.667, -1.667) .. (2,-1.667);
+
+
+
+
+  \node[label=left:{$\scrV(L,-1)$}] at (1,2.5) {};
+\draw[line width=4*\lw, red] (1,-2)--(1,2.5);
+\draw[line width=2*\lw, red] (.5,-2)  .. controls (.5, .5) .. (1, 1) .. controls (1.5,1.5) .. (1.5,2.5);
+\node[label=above:{$\scrV(L,-2)$}] at (1.5,2.5) {};
+\draw[line width=\lw,red ] (.333,-2) .. controls ( .333,.5) .. (1,1) .. controls (1.667,1.5) .. (1.667,2.5);
+
+\node[label=110:{$q$}] at (1,1) {};
+
+
+\end{scope}
+\end{tikzpicture}
+\caption{}
+\label{fig:curves_for_adjunction}
+\end{figure}
+
+\begin{lem} \label{lem:adjunction_map_equivalence}
+  Whenever $2i+2< h(T) $, the induced map
+\begin{equation} 
+\scrO_{W}(T, \scrD(L,i) )   \to \scrR(T,(L,i))
+\end{equation}
+is a chain equivalence.
+\end{lem}
+\begin{proof}
+Up to equivalence, the map is invariant under isotopies of $\scrD(L,i) $ among horizontally admissible Lagrangians of fixed height, and all isotopies of $\scrV(L,i)$ among vertically admissible Lagrangians. By moving the intersection point $q$ so that its $x$ and $y$ coordinate are both much larger than $0$, we may assume that all intersections points of $T$ with $\scrD(L,i)$ and $\scrV(L,i)  $ occur along the ends of $T$, and all these ends have height smaller than the $y$-coordinate of $q$ (see Figure \ref{fig:curves_for_adjunction}). Each end of $T$ projects to an arc which intersects the arcs defining $\scrV(L,i)$ and $\scrD(L,i)$ once, in the second case along the path going from $q$ to the horizontal line of height $2i+2 $ by assumption. The result follows from a straightforward count of holomorphic triangles which are constant in the fibre. 
+\end{proof}
+\begin{cor} \label{cor:adjunction_exists}
+$\scrD$ represents the bimodule $\scrR$, i.e. there is a natural quasi-equivalence of $\scrF_M$-$\scrF_W$-bimodules
+\begin{equation}
+_{\scrD} \Delta^{\scrF_W} \cong \scrR.
+\end{equation} \qed
+\end{cor}
+
+
+%\begin{cor} \label{cor:adjunction_exists}
+%Equation \eqref{eq:adjunction_map_of_bimodules} defines an adjunction between  the functor $\scrD$ and the bimodule  $\scrR$. \qed
+%\end{cor}
+
+\subsection{A two-step filtration}
+\label{sec:two-step-filtration}
+
+
+Consider the right-pullback $\scrW_{q}$ of $\scrR$ by the functor $\scrD$: this is a $\scrO_{M_p}$-$\scrO_{M_q}$-bimodule which assigns to $(L,i) \in \Ob\, \scrO_{M_p}$ and $(K,j) \in \Ob \,\scrO_{M_q}$ the complex
+\begin{equation}
+    \scrW_{q}( (K,j) ,  (L,i)  )  = \begin{cases}  CF^*( \scrD(K,j), \scrV(L,i ) ) & \textrm{ if }  i< j \\
+0 & \textrm{ otherwise.} 
+\end{cases}
+\end{equation}
+The bimodule structure maps arise from the identification of morphisms in $\scrO_{M_p}$ with the Floer complexes among the Lagrangians $ \scrV(L,i )  $, and the inclusion of morphisms in $\scrO_{M_q} $ as the subcomplex of  the Floer complexes among the Lagrangians $ \scrD(K,j) $ corresponding to the intersection points lying over $q$. 
+\begin{figure}
+\centering
+\begin{tikzpicture}[scale =1.5]
+% scope environment restricts the region that is shown
+\begin{scope}
+\node[label=left:{$q$}] at (-2,0) {};
+\node[label=right:{$0$}] at (0,0) {};
+
+\fill[black!40!white] (-.5,0) circle (.125);
+
+\node[label=right:{$\scrD(K,-1)$}] at (2,2) {};
+\draw[line width=4*\lw, blue] (-2,0) .. controls (-2, 2) .. (2,2);
+\draw[line width=4*\lw, blue] (-2,0) .. controls (-2, -1) .. (2,-1);
+
+\node[label=right:{$\scrD(K,-2)$}] at (2,1.5) {};
+\draw[line width=2*\lw, blue] (-2,0) .. controls (-2, 1.5) .. (2,1.5);
+\draw[line width=2*\lw, blue] (-2,0) .. controls (-2, -1.5) .. (2,-1.5);
+
+%\node[label=right:{$\gamma_{-3}$}] at (2,1.333) {};
+\draw[line width=\lw, blue] (-2,0) .. controls (-2, 1.333) .. (2,1.333);
+\draw[line width=\lw, blue] (-2,0) .. controls (-2, -1.667) .. (2,-1.667);
+
+
+
+  \node[label=left:{$\scrV(L,-1)$}] at (0,2.5) {};
+\draw[line width=4*\lw] (0,-2)--(0,2.5);
+\draw[line width=2*\lw] (-.5,-2)  .. controls (-.5, 0) and  (.5, 0) .. (.5, 2.5);
+\node[label=above:{$\scrV(L,-2)$}] at (.5,2.5) {};
+\draw[line width=\lw] (-.667,-2)  .. controls ( -.667,0) and  ( .667,0) .. ( .667,2.5);
+
+
+\draw[line width = \lw, dashed] (2,0) .. controls (0,-.25) .. (-2,-2);
+\end{scope}
+\end{tikzpicture}
+\caption{}
+\label{fig:pullback_bimodule}
+\end{figure}
+
+The definition of $\scrW_q$ is summarised in Figure \ref{fig:pullback_bimodule}: since the generators of all these complexes, as well as the intersection points among the Lagrangians corresponding to $\scrD$ and $\scrV$, take place in the region $x < 2$, we have only illustrated this subset of the base.
+
+The intersection points between  $\scrD(K,j)$  and $ \scrV(L,i )$ which occur over points in the lower half-plane generate a submodule which we denote $\scrW^{+}_q ( (K,j) ,  (L,i)  ) $.
+\begin{lem}
+  The differential preserves $\scrW_q^{+} ( (K,j) ,  (L,i)  )   $.
+\end{lem}
+
+%\marginpar{Don't follow this. Why not same proof as Lemma 7.7 for $CF_{in}$ ?}
+
+\begin{proof}
+We apply the same argument as in Lemma \ref{lem:inner_subcomplex} to the dashed line in Figure \ref{fig:pullback_bimodule}, which separates the intersection points in the lower half plane from the region where the fibration is not flat and which contains the intersection points in the upper half plane. 
+%Assume by contradiction that the differential applied to $\scrW_q^{+} ( (K,j) ,  (L,i)  )  $   has a component not in this submodule. A pseudo-holomorphic map from $[0,1] \times \bR $ to $E$  contributing to the differential on $ \scrW_q( (K,j) ,  (L,i)  )   $ has the boundary arc $  \{ 0 \} \times \bR $ labelled by $\scrD(K,i) $, and converges at $+\infty$ to the intersection point with $ \scrV(L,j ) $ lying in the upper half plane, and at $-\infty$ to the intersection point in the lower half plane. The signed count of inverse images of a point in the plane therefore decreases by one at $q$ when going radially towards infinity. Since the degree at infinity vanishes, this implies that there is an interior point near $q$ at which the degree is negative, contradicting holomorphicity near $q$.
+\end{proof}
+
+Generalising the above argument to the case of holomorphic polygons, we find a sub-bimodule $ \scrW_q^{+}  \subset \scrW_q$, given on pairs by the subcomplex $ \scrW_q^{+} ( (K,j) ,  (L,i)  ) $.    We introduce the quotient complex 
+\begin{equation}
+\scrW^{+}_q \to \scrW_q \to \scrW_q^{-},
+\end{equation}
+whose value on a pair is the Floer complex $\scrW_q^{-} ((K,j) ,  (L,i))$ generated by all intersection points occurring in the lower half plane.
+
+
+
+
+\subsection{Parallel transport and the exact triangle}\label{Sec:Orlov}
+Let us return to the situation considered in the proof of Lemma \ref{lem:adjunction_map_equivalence}, where $p=q$ is a point in the upper right quadrant of the plane. In this case, all intersection points  defining the bimodule $\scrW_q^{+}$  lie over this point and hence so do all holomorphic discs contributing to the bimodule structure maps. Since the Lagrangians $\scrD(K,j)$  and $ \scrV(L,i )$ intersect this fibre along $K^{j} $ and $L^{i}$, the bimodule $\scrW_q^{+}$ therefore represents the diagonal bimodule of $\scrO_{M_q}$. 
+\begin{lem}\label{lem:inclusion_is_unit}
+The inclusion $ \scrW_q^{+} \to \scrW_q $ agrees with the unit $ \scrO_{M_q} \to {}_{\scrD}\Delta^{\scrO_{W}}_{\scrD}  $, i.e. the following diagram commutes:
+\begin{equation}
+  \xymatrix{  \scrO_{M_q} \ar[d] \ar[r] &  \scrW_q^{+} \ar[d] \\ 
+_{\scrD}\Delta^{\scrO_{W}}_{\scrD} \ar[r] & \scrW_q \\
+}
+\end{equation}
+\end{lem}
+\begin{proof}
+The bottom arrow is induced (by pullback under $\scrD$) by the equivalence between $  {}_{\scrD} \Delta^{\scrO_W} \cong \scrR $. Commutativity is implied by the fact that all holomorphic curve counts take place over $q$, as in Lemma \ref{lem:adjunction_map_equivalence}.
+\end{proof}
+
+
+In order to compute $\scrW_q^{-}$, we move $q$ along a path from $(1,1)$ to $(1,-1)$ that moves counterclockwise (e.g. going through $(-2,0)$). Having fixed the isomorphism between the categories $\scrO_{M_{(1,1)}}  $ and  $\scrO_{M_{(1,-1)}}  $ arising from parallel transport in the right half-plane, the above path induces the monodromy symplectomorphism between these fibres; and hence acts correspondingly on Fukaya categories. On the other hand, setting $p=q=(1,-1)$ we have that $  \scrW_{(1,-1)}^{-}$ is isomorphic to diagonal bimodule. Pulling back again to a point in the upper right quadrant, we conclude 
+\begin{lem}
+The bimodule $\scrW_q^{-}$ is quasi-isomorphic to the graph bimodule of the clockwise monodromy. \qed
+\end{lem}
+Combining the triangle $\scrW_q^{+} \to \scrW_q \to \scrW_q^{-}$ with Lemma \ref{lem:inclusion_is_unit}, we obtain Theorem \ref{thm:les}, namely:
+\begin{cor} \label{cor:twist_cone_adjunction-bimod}
+The graph bimodule $\Delta_{\phi}$ is quasi-isomorphic to the cone  $  \Delta^{\scrF_{M}} \to {}_{\scrD}\Delta^{\scrF_{W}}_{\scrD}  $ of the unit. \qed
+\end{cor}
+
+
+
+\subsection{Lefschetz fibrations}
+\label{sec:lefschetz-fibrations}
+
+We now implement some of the above ideas in the setting of a Lefschetz fibration $W \co E \to \bC$ on a total space of dimension $2n$, with a unique critical point (by convention, we can set the value to be $-1/2$ to remain consistent with the previous section). Fix the thimble $T$ which projects to the subset $[-1/2,+\infty)$ of the real axis.  As an object of $\scrF_W$, a thimble $T$ has self-Floer cochains generated by  the critical points of any proper Morse function on $T \cong \bR^{n}$. We fix such a Morse function $f_{\bR^{n}}$ with a unique minimum, which near the unit sphere is the sum of a Morse function on the sphere with $(\|W \|-1)^2 $. Denoting by $\bk$ the category with one object whose endomorphism group is $\bk$, we obtain a functor
+\begin{equation}
+ \scrT \co  \bk  \to   \scrF_W,
+\end{equation}
+which is a fully faithful embedding since the class of the minimum maps to the identity, which generates the self-Floer cohomology of a thimble. We abuse notation and write $\scrT$ either for the functor, or for the corresponding object of $\scrF_W$.
+
+Let $K \subset M = \pi^{-1}(1)$ denote the vanishing cycle. Consider the Yoneda module $\scrK$ of this object of $\scrF_M$; note this $\scrF_M$ module can be equivalently thought of as a $\bk-\scrF_M$ bimodule.
+\begin{Lemma} \label{lem:pullback_restriction}
+The pullback of $\scrR$ by $\scrT$ is quasi-isomorphic to $\scrK$. 
+% is quasi-equivalent to the functor $K$. \qed
+\end{Lemma}
+\begin{proof}
+The Yoneda module assigns to any Lagrangian $L$ the Floer complex with $K$, computed in the fibre $M$, whereas the module ${}_{\scrT} \scrR$ is obtained by taking the Floer complex of the vertically admissible Lagrangian associated to $L$ with the thimble $\scrT$. For $L \neq K$, these agree by the maximum principle, whereas for $L = K$ they agree because our choice of Morse function on $\scrT$ restricts to a Morse function on $K$, which we use to define the self-Floer complex of $K$.
+\end{proof}
+
+Lemma \ref{lem:pullback_restriction} explains the nomenclature \emph{restriction bimodule}: there is a basic link between $\scrR$ and the geometric process of ``restricting" a Lefschetz thimble to a generic fibre. We next consider the functor $\scrD$.
+%Let $T_{\gamma}$ the object of $\scrF_W$ obtained by transport of $K$ by a curve 
+\begin{Lemma} \label{lem:splitting_transport_vanishing}
+There is a quasi-isomorphism $\scrD K \cong \scrT \oplus \scrT[n-1]$.
+\end{Lemma}
+\begin{proof}
+Let $ \scrD ( K)$ be a representative of the image of the Orlov functor with ends at $\pm 1$, and  $\scrT_{\pm} $ be representatives of $\scrT $ in $\scrO_{W}$ with ends at $\pm 2$ (see Figure \ref{fig:direct_sum_orlov}). Note that the product
+\begin{equation} \label{eq:product_to_K}
+  HF^*(\scrD ( K ), \scrT_{-} )  \otimes HF^*(\scrT_{+},\scrD ( K) ) \longrightarrow HF^*(\scrT_{+}  , \scrT_{-}  ) \cong H^*(K)
+\end{equation}
+is in the correct order for computing morphisms in $\scrF_{W}$. The existence of an embedding  of two shifted copies of $\scrT $ as summands in  $  \scrD ( K)$ is equivalent to the existence of classes $p_0, p_1  \in   HF^*(\scrD (K) , \scrT_{-} )  $  and $ \iota_0, \iota_1  \in HF^*(\scrT_{+},\scrD ( K))   $, whose products satisfy
+\begin{equation}
+  \mu_{2} ( p_j, \iota_i) = \delta_{i,j} ,
+\end{equation}
+since, up to shifts, this yields (mutually orthogonal) projections and inclusions of $ \scrT_{\pm}  \to \scrD (K) $.
+\begin{figure}
+\centering
+\begin{tikzpicture}[scale =1]
+% scope environment restricts the region that is shown
+\begin{scope}
+
+\node[label=left:{$\scrT_+ $}] at (-3,1) {};
+\draw[line width=\lw, red] (0,0) .. controls (-1,0) and (-3,0) .. (-3,1) ..  controls (-3,2) and (0,2) .. (4,2);
+\node[label=left:{$\scrT_- $}] at (-3,-1) {};
+\draw[line width=\lw, blue] (0,0) .. controls (-1,0) and (-3,0) .. (-3,-1) ..  controls (-3,-2) and (0,-2) .. (4,-2);
+\draw[radius = 8*\lw, fill] (0,0) circle ;
+
+
+\node[label=below:{$ \scrD \left( K \right)$}] at (2,1) {};
+\draw[line width=4*\lw] (-1,0) .. controls (-1, 1) .. (4,1);
+\draw[line width=4*\lw] (-1,0) .. controls (-1, -1) .. (4,-1);
+
+
+\end{scope}
+\end{tikzpicture}
+\caption{}
+\label{fig:direct_sum_orlov}
+\end{figure}
+By deforming the Lefschetz fibration if necessary, it suffices to prove the result for the standard Lefschetz fibration $\pi: \bC^n \rightarrow \bC$, $\pi: (z_1, \ldots , z_n) \mapsto \sum z_j^2$.  The Lagrangians $ \scrT_\pm$ project to the arcs shown in Figure \ref{fig:direct_sum_orlov}, hence in particular agree with small perturbations of $i \bR^{n}$ in a neighbourhood of the origin in $\bC^{n}$.  We can therefore perform the Floer-theoretic computation in $T^* \bR^{n}$, in which case we have a natural isomorphism $  HF^*(\scrT_+, \scrT_-) \cong H^*_{c}(\bR^{n}) $. Using the fact that $\scrD S^{n-1}$ meets $i \bR^{n}$ cleanly along $S^{n-1}$, we have a commutative diagram
+\begin{equation}
+ \xymatrix{ HF^*(\scrD S^{n-1}, \scrT_-)  \otimes HF^*(\scrT_+, \scrD S^{n-1} ) \ar[r]  \ar[d] &  HF^*(\scrT_+, \scrT_-) \ar[d] \\
+H^*(S^{n-1}) \otimes H^*(\bR^n, \bR^n \setminus S^{n-1}) \ar[r] &  H^*_{c}(\bR^{n}).},
+\end{equation}
+(If $U$ is an open neighbourhood of $S^{n-1} \subset i\bR^n$, the plumbing model for clean intersections is usually stated with morphism groups $C^*(U)$ and $C^*(U,\partial U)$, cf. Proposition  \ref{Prop:plumb}; we have used excision to identify $H^*(U,\partial U) \cong H^*(\bR^n, \bR^n\backslash S^{n-1})$.)  The classes $p_{0}$ and $p_1$ can now be chosen to be generators of the two non-zero graded components of $HF^*(\scrD S^{n-1},\scrT_- ) \cong H^*(S^{n-1})  $, with $\iota_0 $ and $\iota_1$ their Alexander-Lefschetz duals.  
+\end{proof}
+
+Consider now a closed exact Lagrangian  $L \subset M$:
+\begin{Lemma}  \label{lem:lag_transverse_vanishing_one}
+If $L$ meets $K$ at a single point, there is a quasi-isomorphic $\scrD L \cong \scrT$.  
+\end{Lemma}
+\begin{proof}
+Polterovich proved that, if Lagrangian submanifolds $ K, L \subset M$ meet transversely at a single point, there is a Lagrangian cobordism $\Gamma \subset M\times \bC$ between $K \amalg L$ and the Lagrange surgery $K\# L$, fibred over a tripod (figure $Y$, thickened at the vertex) with the surgery lying over a small neighbourhood of the trivalent vertex and the Lagrangians $K,L, K\# L$ lying over the three ends (see \cite{pol,BC:Cob}).   Supposing further that $K \cong S^n \subset M$ is a Lagrangian sphere, this cobordism can be extended inside the Lefschetz fibration $E$ with fibre $M$ and vanishing cycle $K$ by continuing the edge labelled by $K$ into the critical point (this was also used by Biran and Cornea \cite{BC:Lef}). This yields a Lagrangian $T_L \subset E$, which after Hamiltonian isotopy is horizontally admissible with ends fibred by copies of $L$ and the monodromy image $L\# K = \tau_K(L)$. The Lemma will follow from the claim that $L_\gamma$ is Hamiltonian isotopic to $T_L$, together with Lemma \ref{lem:weakly_one_ended}, which asserts the equivalence of $T_L$ with the thimble $\scrT$.
+
+
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[scale =1]
+% scope environment restricts the region that is shown
+\begin{scope}
+\clip (2,-.25) rectangle (2.5,.25);
+\draw[line width=4*\lw, red, fill]  (2,0) .. controls (3,0) and (3,1) .. (4,1) --  (4,-1) ..  controls (3,-1) and (3,0) .. (2,0) ;
+\end{scope}
+\begin{scope}
+\draw[line width=4*\lw, red] (0,0) -- (2,0) .. controls (3,0) and (3,1) .. (4,1);
+\draw[line width=4*\lw, red] (2,0) .. controls (3,0) and (3,-1) .. (4,-1);
+\node[label=left:{$T_L$}] at (0,0) {};
+\draw[radius = 8*\lw, fill] (0,0) circle ;
+
+
+\node[label=left:{$L_{\gamma}$}] at (-2,0) {};
+\draw[line width=4*\lw, blue] (-2,0) .. controls (-2, 1) .. (4,1);
+\draw[line width=4*\lw, blue] (-2,0) .. controls (-2, -1) .. (4,-1);
+
+
+\end{scope}
+\end{tikzpicture}
+\caption{
+\label{fig:lambda-lemma}}
+\end{figure}
+
+
+
+The Hamiltonian isotopy is a consequence of the $\lambda$-Lemma.  Given a hyperbolic critical point $(x,y)=(0,0) \in \bR^k\times \bR^m$ of a flow $(\phi_t)$, with local unstable manifold $W^u = \{0\}\times \bR^m$ and stable manifold $W^s = \bR^k \times \{0\}$, the $\lambda$-Lemma (see e.g. \cite{Deng})  %\cite[Theorem 25]{Banyaga} for the Morse-Bott case) 
+asserts that if $\Delta$ is an $m$-disc transverse to $W^s$, then its image under $\phi_R$, for sufficiently large $R\gg 0$, is the graph of a function $\phi: W^u \rightarrow \bR$ with values and derivatives bound by $e^{\lambda T}$.  (Schematically, although the given flow takes exponential time into the origin, one can consider the flow associated to a system whose critical point is shifted slightly, and then reparametrise the flow-lines to have uniformly bounded time.)  In the Lefschetz fibration, apply the Hamiltonian flow of $\mathrm{Im}(\pi)$, which is the gradient flow of $\mathrm{Re}(\pi)$. This flows the complement of an open  neighbourhood of $-1 \in \gamma$ into the right half-plane, and the $\lambda$-lemma implies that the resulting fibred Lagrangian with boundary can be completed to a piecewise-smooth Lagrangian submanifold which contains a compact subset of the Lefschetz thimble, and which after smoothing is Hamiltonian isotopic to $L_{\gamma}$. That smoothing  yields the surgery $T_L $ presented in fibred position, cf. Figure \ref{fig:lambda-lemma}.
+\end{proof}
+
+
+\subsection{The fibred twist}
+\label{sec:fibred-twist}
+
+It would be natural, next, to consider the generalisation of the discussion of the previous section to the Morse-Bott case; for exact Morse-Bott fibrations with  globally defined parallel transport that is relatively straightforward. However, to obtain a theory  applicable to the geometric setting relevant to symplectic Khovanov cohomology with minimal further technical development, we consider the following setting introduced at the beginning of Appendix \ref{Sec:LES_of_twist}.  Namely, let $M$ be a Liouville domain, $W \co E \to \bC $ an exact Lefschetz fibration with a unique critical point and fibre $N$, and $W' \co E' \to \bC $ an exact Landau-Ginzburg model with fibre $M'$. Assume there is an exact inclusion
+\begin{equation}
+ M \times E \subset E'
+\end{equation}
+compatible with the maps to $\bC$. We now generalise the construction of the previous section to this setting. First, associated to each Lagrangian $L \subset M$, we obtain a thimble $\scrT L$ which is an object of $\scrF_{W'}$, by taking the product with the thimble $\scrT$ of $E$ which projects to the real axis.
+\begin{lem} \label{lem:thimble_embed}
+The assignment $L \to \scrT L$ extends to a fully faithful embedding
+\begin{equation}
+\scrT \co  \scrF_M  \to   \scrF_{W'}.
+\end{equation}
+\end{lem}
+\begin{proof}
+We fix the Morse $ f_{\bR^n} $ on $\bR^{n}$ used in the previous section, with a unique minimum on the unit sphere. This induces an inclusion
+\begin{equation}
+  CF^*(L_0, L_1) \subset  CF^*(L_0 \times K, L_1 \times K),
+\end{equation}
+which defines the $A_{\infty}$-homomorphism $\scrT$. As in Proposition \ref{prop:regularity-good-order}, holomorphic curves in $M$ which are regular are regular as curves in $M \times E$, hence in $E'$.
+%The Lagrangian $\scrT L$ is  diffeomorphic to the product $L \times \bR^n$. We choose a Morse function on this space of the form $f_L + f_{\bR^n} $, where .    The morphism group $\scrO_{W_i}(T_L, T_L) = CM^*(f_{T_L}) = CM^*(f_L)$. All critical points lie over $0\in\bC$, and by maximum principle in $M \times E$ and exactness of the embedding in $E'$, all holomorphic polygons contributing to the $A_{\infty}$-operations amongst any finite collection of submanifolds  in the image of $\scrT$ are also concentrated in the $0$-fibre.    
+\end{proof}
+Let $K \subset N = W^{-1}(1)$ denote the vanishing cycle as before. As in Section \ref{Sec:BimodulesWithoutQuilts}, we assign to $K$ an $\scrF_{M'}$-$\scrF_{M}$-bimodule $\scrK$ by considering Floer theory in $M'$. The proof of the next result is a straightforward generalisation of the proofs of Lemmas  \ref{lem:pullback_restriction} and \ref{lem:splitting_transport_vanishing}, using the fact that products of regular holomorphic curves are regular. 
+
+\begin{Lemma} \label{lem:basic_quasi-isomorphisms-MB} In the setting and notation of Lemma \ref{lem:thimble_embed}:
+  \begin{enumerate}
+  \item The pullback of the bimodule $\scrR$ by $\scrT$ is quasi-isomorphic to $\scrK$.
+\item For each Lagrangian $L \subset M$, there is a quasi-isomorphism
+\[
+  \scrD \left( L \times K \right)  \cong \scrT  L \oplus \scrT L [n-1].
+\]
+  \end{enumerate} \qed
+\end{Lemma}
+
+Consider now a closed exact Lagrangian  $ L' \subset M'$, and a Liouville domain $N_{L'}$ equipped with a Liouville inclusion $N_{L'} \times M \subset M'$, containing the image of $L'$. Moreover, we assume that $N \subset N_{L'}$, and that the inclusion $E \times M \subset E'$ extends to an inclusion
+\begin{equation}
+  E_{L'} \times M \subset E'
+\end{equation}
+where $E_{L'} \to \bC$ is a Lefschetz fibration with fibre $N_{L'}$ all of whose critical points are contained in $E$.
+
+\begin{lem} \label{lem:Morse-bott-lambda}
+If $L'$ meets $K \times L$ cleanly along a section of the projection to $K$, there is a quasi-isomorphic $\scrD L' \cong \scrT L$. 
+\end{lem}
+\begin{proof}
+This is the Morse-Bott version of Lemma \ref{lem:lag_transverse_vanishing_one}; the construction of the sugery and the cobordism takes place in the product of the Lefschetz fibration $E_{L'}$ with $M$, in which the gradient flow of the real part of $W$ is integrable. The result follows by the  Morse-Bott case of the $\lambda$-Lemma (see e.g. the proof of \cite[Theorem 25]{Banyaga}).
+\end{proof}
+
+To conclude, we prove the version of the exact sequence of a twist that we use in the main part of the paper:
+\begin{proof}[Proof of Proposition \ref{prop:what_we_need_of_the_twist}]
+By assumption, every object of $\scrA'$ either satisfies the hypothesis of Lemma \ref{lem:lag_transverse_vanishing_one} or is a product of a Lagrangian in $M$ with $K$. We conclude that the functor $\scrD \co \scrA' \to \scrF_W$  (composed with the inclusion $ \scrF_W \to  \Tw \scrF_W$) is equivalent to a functor which factors through the image of $\scrT$. Since $\scrT$ is a fully faithful embedding, we may therefore fix a functor $\cap \co \Tw \scrA' \to \Tw \scrA$ so that we have a diagram which commutes up to equivalence:
+\begin{equation}
+  \xymatrix{\Tw  \scrA' \ar[r]^{\cap} \ar[dr]^{\scrD} & \Tw \scrA   \ar[d]^{\scrT} \\
+& \Tw \scrF_{W}.}
+\end{equation}
+Theorem \ref{thm:les} therefore implies that the graph bimodule $\Delta^{\Tw A}_{\phi}  $ is quasi-isomorphic to the cone of the unit $ \Delta^{\Tw \scrA} \to  {_{\cap} \Delta^{\Tw  \scrA } _{\cap}} $. It remains to show that we have an equivalence
+\begin{equation} \label{eq:statement_adjunction_cup_cap}
+  {_{\cap} \Delta^{\Tw  \scrA } _{\cap}} \cong  \Delta^{\Tw \scrA'}_{\cup \circ \cap  },
+\end{equation}
+i.e. that $\cap$ is adjoint to $\cup$, where $\cup$ is the  K\"unneth-type functor representing $\scrK$. Observe that the two-sided pullback of $ \Delta^{\scrF_W} $ by $\scrT$ is equivalent to $\Delta^{\scrA}$ because $\scrT$ is a fully faithful embedding, so   $ _{\cap} \Delta^{\scrA} $ is equivalent to $ _{\scrD} \Delta^{\scrF_W}_{\scrT}$. Corollary \ref{cor:adjunction_exists} implies that $\scrR_{\scrT} $ is represented by $ _{\scrD} \Delta^{\scrF_W}_{\scrT}$, but Lemma \ref{lem:basic_quasi-isomorphisms-MB} implies that $\cup$ is represented by $\scrR_{\scrT}$, which proves the existence of the adjunction, hence establishes the equivalence in Equation \eqref{eq:statement_adjunction_cup_cap}.
+\end{proof}
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "Kh=Floer-Dec-2017"
+%%% End: 

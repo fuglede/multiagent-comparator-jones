@@ -1,0 +1,99 @@
+\begin{thebibliography}{AFN02}
+
+\bibitem[AB08]{abramenko08}
+P.~Abramenko and K.~S. Brown.
+\newblock {\em Buildings}, volume 248 of {\em Graduate Texts in Mathematics}.
+\newblock Springer, New York, 2008.
+\newblock Theory and applications.
+
+\bibitem[AFN02]{alperin02}
+R.~C. Alperin, B.~Farb, and G.~A. Noskov.
+\newblock A strong {S}chottky lemma for nonpositively curved singular spaces.
+\newblock {\em Geom. Dedicata}, 92:235--243, 2002.
+\newblock Dedicated to John Stallings on the occasion of his 65th birthday.
+
+\bibitem[BH99]{bridson99}
+M.~R. Bridson and A.~Haefliger.
+\newblock {\em Metric spaces of non-positive curvature}, volume 319 of {\em
+  Grundlehren der Mathematischen Wissenschaften [Fundamental Principles of
+  Mathematical Sciences]}.
+\newblock Springer-Verlag, Berlin, 1999.
+
+\bibitem[Big99]{bigelow99}
+S.~Bigelow.
+\newblock The {B}urau representation is not faithful for {$n=5$}.
+\newblock {\em Geom. Topol.}, 3:397--404, 1999.
+
+\bibitem[Big02]{bigelow02}
+Stephen Bigelow.
+\newblock Does the {J}ones polynomial detect the unknot?
+\newblock {\em J. Knot Theory Ramifications}, 11(4):493--505, 2002.
+\newblock Knots 2000 Korea, Vol. 2 (Yongpyong).
+
+\bibitem[Bir74]{birman74}
+J.~S. Birman.
+\newblock {\em Braids, links, and mapping class groups}.
+\newblock Princeton University Press, Princeton, N.J., 1974.
+\newblock Annals of Mathematics Studies, No. 82.
+
+\bibitem[Bir75]{birman75}
+J.~S. Birman.
+\newblock {\em Erratum: ``{\it {B}raids, links, and mapping class groups}''
+  ({A}nn. of {M}ath. {S}tudies, {N}o. 82, {P}rinceton {U}niv. {P}ress,
+  {P}rinceton, {N}. {J}., 1974)}.
+\newblock Princeton University Press, Princeton, N. J., 1975.
+\newblock Based on lecture notes by James Cannon.
+
+\bibitem[BT72]{bruhat72}
+F.~Bruhat and J.~Tits.
+\newblock Groupes réductifs sur un corps local: {I}. {D}onées radicielles
+  valuées.
+\newblock {\em Inst.\ Hautes Études Sci.\ Publ.\ Math.}, 41:5--251, 1972.
+
+\bibitem[BT84]{bruhat84}
+F.~Bruhat and J.~Tits.
+\newblock Groupes réductifs sur un corps local: {II}. {S}chémas en groupes.
+  {E}xistence d'une donnée radicielle valuée.
+\newblock {\em Inst.\ Hautes Études Sci.\ Publ.\ Math.}, 60:5--184, 1984.
+
+\bibitem[CL97]{cooper97}
+D.~Cooper and D.~D. Long.
+\newblock A presentation for the image of {${\rm Burau}(4)\otimes Z_2$}.
+\newblock {\em Invent. Math.}, 127(3):535--570, 1997.
+
+\bibitem[CL98]{cooper98}
+D.~Cooper and D.~D. Long.
+\newblock On the {B}urau representation modulo a small prime.
+\newblock In {\em The {E}pstein birthday schrift}, volume~1 of {\em Geom.
+  Topol. Monogr.}, pages 127--138 (electronic). Geom. Topol. Publ., Coventry,
+  1998.
+
+\bibitem[KM08]{kapovich08}
+M.~Kapovich and J.~J. Millson.
+\newblock A path model for geodesics in {E}uclidean buildings and its
+  applications to representation theory.
+\newblock {\em Groups Geom. Dyn.}, 2(3):405--480, 2008.
+
+\bibitem[LP93]{long93}
+D.~D. Long and M.~Paton.
+\newblock The {B}urau representation is not faithful for {$n\geq 6$}.
+\newblock {\em Topology}, 32(2):439--447, 1993.
+
+\bibitem[Moo91]{moody91}
+J.~A. Moody.
+\newblock The {B}urau representation of the braid group {$B_n$} is unfaithful
+  for large {$n$}.
+\newblock {\em Bull. Amer. Math. Soc. (N.S.)}, 25(2):379--384, 1991.
+
+\bibitem[MP67]{magnus67}
+W.~Magnus and A.~Peluso.
+\newblock On knot groups.
+\newblock {\em Comm. Pure Appl. Math.}, 20:749--770, 1967.
+
+\bibitem[Ron89]{ronan89}
+M.~Ronan.
+\newblock {\em Lectures on buildings}, volume~7 of {\em Perspectives in
+  Mathematics}.
+\newblock Academic Press Inc., Boston, MA, 1989.
+
+\end{thebibliography}

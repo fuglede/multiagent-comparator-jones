@@ -1,0 +1,241 @@
+%!PS-Adobe-2.0 EPSF-2.0
+%%Title: nonprime-example.fig
+%%Creator: fig2dev Version 3.2 Patchlevel 5
+%%CreationDate: Tue Apr 20 11:39:41 2010
+%%For: jpurcell@DF5KH2D1 (jpurcell,U-DF5KH2D1\jpurcell,S-1-5-21-2875042806-2649245357-2832723273-1006)
+%%BoundingBox: 0 0 107 107
+%Magnification: 1.0000
+%%EndComments
+/$F2psDict 200 dict def
+$F2psDict begin
+$F2psDict /mtrx matrix put
+/col-1 {0 setgray} bind def
+/col0 {0.000 0.000 0.000 srgb} bind def
+/col1 {0.000 0.000 1.000 srgb} bind def
+/col2 {0.000 1.000 0.000 srgb} bind def
+/col3 {0.000 1.000 1.000 srgb} bind def
+/col4 {1.000 0.000 0.000 srgb} bind def
+/col5 {1.000 0.000 1.000 srgb} bind def
+/col6 {1.000 1.000 0.000 srgb} bind def
+/col7 {1.000 1.000 1.000 srgb} bind def
+/col8 {0.000 0.000 0.560 srgb} bind def
+/col9 {0.000 0.000 0.690 srgb} bind def
+/col10 {0.000 0.000 0.820 srgb} bind def
+/col11 {0.530 0.810 1.000 srgb} bind def
+/col12 {0.000 0.560 0.000 srgb} bind def
+/col13 {0.000 0.690 0.000 srgb} bind def
+/col14 {0.000 0.820 0.000 srgb} bind def
+/col15 {0.000 0.560 0.560 srgb} bind def
+/col16 {0.000 0.690 0.690 srgb} bind def
+/col17 {0.000 0.820 0.820 srgb} bind def
+/col18 {0.560 0.000 0.000 srgb} bind def
+/col19 {0.690 0.000 0.000 srgb} bind def
+/col20 {0.820 0.000 0.000 srgb} bind def
+/col21 {0.560 0.000 0.560 srgb} bind def
+/col22 {0.690 0.000 0.690 srgb} bind def
+/col23 {0.820 0.000 0.820 srgb} bind def
+/col24 {0.500 0.190 0.000 srgb} bind def
+/col25 {0.630 0.250 0.000 srgb} bind def
+/col26 {0.750 0.380 0.000 srgb} bind def
+/col27 {1.000 0.500 0.500 srgb} bind def
+/col28 {1.000 0.630 0.630 srgb} bind def
+/col29 {1.000 0.750 0.750 srgb} bind def
+/col30 {1.000 0.880 0.880 srgb} bind def
+/col31 {1.000 0.840 0.000 srgb} bind def
+
+end
+save
+newpath 0 107 moveto 0 0 lineto 107 0 lineto 107 107 lineto closepath clip newpath
+-19.0 116.0 translate
+1 -1 scale
+
+/cp {closepath} bind def
+/ef {eofill} bind def
+/gr {grestore} bind def
+/gs {gsave} bind def
+/sa {save} bind def
+/rs {restore} bind def
+/l {lineto} bind def
+/m {moveto} bind def
+/rm {rmoveto} bind def
+/n {newpath} bind def
+/s {stroke} bind def
+/sh {show} bind def
+/slc {setlinecap} bind def
+/slj {setlinejoin} bind def
+/slw {setlinewidth} bind def
+/srgb {setrgbcolor} bind def
+/rot {rotate} bind def
+/sc {scale} bind def
+/sd {setdash} bind def
+/ff {findfont} bind def
+/sf {setfont} bind def
+/scf {scalefont} bind def
+/sw {stringwidth} bind def
+/tr {translate} bind def
+/tnt {dup dup currentrgbcolor
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add srgb}
+  bind def
+/shd {dup dup currentrgbcolor 4 -2 roll mul 4 -2 roll mul
+  4 -2 roll mul srgb} bind def
+ /DrawEllipse {
+	/endangle exch def
+	/startangle exch def
+	/yrad exch def
+	/xrad exch def
+	/y exch def
+	/x exch def
+	/savematrix mtrx currentmatrix def
+	x y tr xrad yrad sc 0 0 1 startangle endangle arc
+	closepath
+	savematrix setmatrix
+	} def
+
+/$F2psBegin {$F2psDict begin /$F2psEnteredState save def} def
+/$F2psEnd {$F2psEnteredState restore end} def
+
+$F2psBegin
+10 setmiterlimit
+0 slj 0 slc
+ 0.06000 0.06000 sc
+%
+% Fig objects follow
+%
+% 
+% here starts figure with depth 50
+% Ellipse
+7.500 slw
+n 1650 1275 150 150 0 360 DrawEllipse gs col0 s gr
+
+% Ellipse
+n 1087 803 150 150 0 360 DrawEllipse gs col0 s gr
+
+% Ellipse
+n 900 1425 212 212 0 360 DrawEllipse gs col0 s gr
+
+% Ellipse
+n 1584 573 123 123 0 360 DrawEllipse gs col0 s gr
+
+% Polyline
+0 slj
+0 slc
+n 750 1571 m
+ 590 1682 l gs col0 s gr 
+% Polyline
+n 883 1642 m
+ 852 1855 l gs col0 s gr 
+% Polyline
+n 1789 1198 m
+ 2073 1141 l gs col0 s gr 
+% Polyline
+n 1775 1376 m
+ 1940 1505 l gs col0 s gr 
+% Polyline
+n 1048 653 m
+ 1087 182 l gs col0 s gr 
+% Polyline
+n 559 457 m
+ 950 732 l gs col0 s gr 
+% Polyline
+n 1576 448 m
+ 1584 266 l gs col0 s gr 
+% Polyline
+n 1704 524 m
+ 1864 488 l gs col0 s gr 
+% Polyline
+2 slj
+ [30] 0 sd
+n 366 1312 m 367 1312 l 371 1310 l 380 1305 l 395 1298 l 413 1289 l
+ 433 1280 l 452 1271 l 469 1262 l 485 1255 l 500 1248 l
+ 515 1242 l 530 1236 l 543 1230 l 557 1224 l 571 1218 l
+ 587 1212 l 604 1206 l 621 1200 l 639 1193 l 657 1187 l
+ 675 1181 l 693 1176 l 710 1171 l 727 1166 l 744 1162 l
+ 760 1159 l 776 1155 l 793 1152 l 809 1150 l 827 1147 l
+ 845 1145 l 863 1144 l 881 1143 l 899 1142 l 916 1142 l
+ 933 1143 l 948 1144 l 963 1145 l 977 1147 l 991 1150 l
+ 1006 1153 l 1021 1157 l 1036 1162 l 1050 1169 l 1065 1176 l
+ 1080 1184 l 1094 1193 l 1107 1203 l 1120 1214 l 1131 1225 l
+ 1142 1236 l 1152 1249 l 1160 1260 l 1169 1272 l 1177 1285 l
+ 1186 1299 l 1194 1314 l 1202 1330 l 1210 1347 l 1218 1365 l
+ 1225 1383 l 1232 1402 l 1238 1420 l 1244 1438 l 1249 1456 l
+ 1254 1474 l 1258 1491 l 1262 1507 l 1265 1525 l 1268 1543 l
+ 1272 1562 l 1275 1581 l 1278 1600 l 1280 1620 l 1282 1639 l
+ 1284 1658 l 1286 1676 l 1288 1693 l 1289 1710 l 1290 1725 l
+ 1291 1739 l 1291 1753 l 1291 1770 l 1291 1786 l 1291 1802 l
+ 1290 1819 l 1289 1837 l 1287 1855 l 1285 1874 l 1283 1891 l
+ 1282 1905 l 1281 1914 l 1280 1918 l
+ 1280 1919 l gs col0 s gr  [] 0 sd
+% Polyline
+ [30] 0 sd
+n 340 899 m 341 899 l 344 900 l 352 902 l 366 906 l 384 911 l
+ 405 916 l 427 922 l 447 927 l 467 932 l 485 937 l
+ 501 941 l 517 944 l 532 948 l 548 951 l 561 954 l
+ 576 957 l 590 960 l 606 963 l 623 966 l 640 969 l
+ 658 972 l 677 975 l 695 978 l 714 981 l 733 984 l
+ 752 986 l 770 989 l 788 991 l 806 993 l 824 996 l
+ 842 998 l 861 1000 l 880 1001 l 900 1003 l 921 1005 l
+ 942 1007 l 963 1008 l 985 1009 l 1006 1010 l 1028 1011 l
+ 1048 1012 l 1068 1012 l 1086 1012 l 1104 1011 l 1121 1011 l
+ 1138 1010 l 1156 1008 l 1174 1006 l 1191 1004 l 1209 1000 l
+ 1226 997 l 1243 992 l 1259 987 l 1274 981 l 1288 975 l
+ 1301 969 l 1313 962 l 1324 954 l 1333 947 l 1341 939 l
+ 1348 930 l 1354 921 l 1360 910 l 1365 899 l 1369 886 l
+ 1373 872 l 1375 857 l 1377 841 l 1378 825 l 1378 807 l
+ 1377 790 l 1375 771 l 1373 753 l 1370 733 l 1367 717 l
+ 1364 701 l 1360 683 l 1356 665 l 1352 646 l 1347 626 l
+ 1342 605 l 1337 584 l 1332 562 l 1326 541 l 1321 520 l
+ 1315 499 l 1310 479 l 1305 460 l 1300 441 l 1295 424 l
+ 1291 408 l 1286 392 l 1281 373 l 1277 355 l 1272 336 l
+ 1267 318 l 1263 299 l 1258 279 l 1253 257 l 1248 236 l
+ 1243 215 l 1239 197 l 1236 184 l 1234 176 l 1233 173 l
+
+ 1233 172 l gs col0 s gr  [] 0 sd
+% Polyline
+ [30] 0 sd
+n 1400 199 m 1400 200 l 1400 204 l 1400 215 l 1400 231 l 1400 251 l
+ 1400 272 l 1400 293 l 1400 312 l 1400 329 l 1401 346 l
+ 1401 362 l 1401 378 l 1401 392 l 1401 408 l 1402 424 l
+ 1402 441 l 1403 459 l 1404 477 l 1404 496 l 1405 515 l
+ 1407 534 l 1408 552 l 1409 570 l 1411 586 l 1413 602 l
+ 1415 618 l 1418 635 l 1421 652 l 1425 670 l 1429 687 l
+ 1434 704 l 1440 720 l 1446 735 l 1453 750 l 1460 763 l
+ 1468 774 l 1476 784 l 1485 793 l 1494 801 l 1505 809 l
+ 1516 815 l 1528 821 l 1541 826 l 1555 830 l 1569 833 l
+ 1583 836 l 1597 838 l 1611 839 l 1624 839 l 1637 839 l
+ 1649 838 l 1662 837 l 1675 835 l 1689 832 l 1703 830 l
+ 1718 826 l 1733 823 l 1747 819 l 1762 815 l 1777 811 l
+ 1791 807 l 1805 803 l 1818 799 l 1831 796 l 1846 792 l
+ 1862 787 l 1880 782 l 1901 777 l 1923 771 l 1947 764 l
+ 1970 758 l 1990 753 l 2006 749 l 2015 746 l 2019 745 l
+
+ 2020 745 l gs col0 s gr  [] 0 sd
+% Polyline
+ [30] 0 sd
+n 1600 1825 m 1598 1821 l 1595 1814 l 1589 1802 l 1581 1785 l 1572 1767 l
+ 1563 1747 l 1554 1728 l 1546 1709 l 1538 1692 l 1530 1675 l
+ 1523 1659 l 1516 1643 l 1509 1626 l 1503 1612 l 1497 1597 l
+ 1491 1582 l 1484 1565 l 1477 1548 l 1471 1530 l 1464 1512 l
+ 1458 1493 l 1451 1473 l 1445 1454 l 1440 1434 l 1435 1415 l
+ 1430 1396 l 1427 1378 l 1424 1360 l 1421 1343 l 1420 1326 l
+ 1419 1310 l 1419 1294 l 1419 1278 l 1421 1263 l 1423 1247 l
+ 1426 1231 l 1430 1215 l 1436 1199 l 1442 1184 l 1449 1168 l
+ 1457 1154 l 1465 1139 l 1475 1126 l 1484 1113 l 1495 1101 l
+ 1506 1090 l 1518 1080 l 1530 1070 l 1542 1061 l 1557 1051 l
+ 1573 1042 l 1590 1033 l 1609 1025 l 1628 1016 l 1649 1009 l
+ 1670 1001 l 1692 995 l 1713 988 l 1735 982 l 1756 977 l
+ 1776 973 l 1796 969 l 1814 965 l 1832 962 l 1849 960 l
+ 1867 957 l 1885 955 l 1903 953 l 1921 951 l 1941 950 l
+ 1962 949 l 1984 947 l 2006 947 l 2027 946 l 2046 946 l
+ 2060 945 l 2069 945 l 2072 945 l
+ 2073 945 l gs col0 s gr  [] 0 sd
+% Ellipse
+n 1200 1050 875 875 0 360 DrawEllipse gs col0 s gr
+
+% here ends figure;
+$F2psEnd
+rs
+showpage
+%%Trailer
+%EOF

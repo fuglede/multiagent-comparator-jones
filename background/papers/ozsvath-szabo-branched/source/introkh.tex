@@ -1,0 +1,245 @@
+\maketitle
+
+\section{Introduction}
+
+Given a link $L\subset S^3$, we can form its branched double cover, a
+new three-manifold which we denote by $\DC(L)$. In this paper, we
+study the Heegaard Floer homology of this three-manifold
+$\HFa(\DC(L))$ (c.f.~\cite{HolDisk}).
+
+The starting point for these investigations is a skein exact sequence
+which this link invariant $L\mapsto \HFa(\DC(L))$
+satisfies. Specifically, fix a projection of $L$, and let $L_0$ and
+$L_1$ denote the two resolutions of $L$ at a crossing for the
+projection, as illustrated in Figure~\ref{fig:Skein}.  It is a quick
+consequence of the surgery long exact sequence for $\HFa$ that for any
+link $L\subset S^3$, the groups $\HFa(L)$, $\HFa(L_0)$, and
+$\HFa(L_1)$ fit into a long exact sequence
+\begin{equation}
+\label{eq:DCSkeinExactSeq}
+\begin{CD} ...@>>> \HFa(\Sigma(L_0)) @>>> \HFa(\Sigma(L_1)) @>>> \HFa(\Sigma(L))@>>> ...
+\end{CD}
+\end{equation}
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{Skein.eps}}}
+\caption{\label{fig:Skein}
+{\bf{Skein moves.}}
+Given a link with a crossing as labelled in $L$ above, we have two
+``resolutions'' $L_0$ and $L_1$, obtained by replacing the crossing by
+the two simplifications pictured above.}
+\end{figure}
+
+This skein exact sequence leads readily to a complete calculation of
+$\HFa(\Sigma(L))$, where $L$ is any alternating link, explained in
+Section~\ref{sec:AltLink}. In particular, it is shown there that if
+$L$ is a link which admits a connected, alternating projection, then
+the rank of $\HFa(\Sigma(L))$ agrees with the number of elements in
+$H^2(\Sigma(L);\Z)$, i.e. that $\Sigma(L)$ is what might be called an
+``ungraded Heegaard Floer homology lens space'' or, in the terminology
+of~\cite{NoteLens}, an $L$-space. (Note that this argument applies to
+a larger class of links which includes all alternating links as a
+special case.)
+
+When $Y$ is an arbitrary three-manifold, $\HFa(Y)$ has the structure
+of a $\Zmod{2}$-graded Abelian group, and that is the structure we
+will be concerned with throughout most of this paper.  But in general,
+$\HFa(Y)$ also comes with a natural splitting into summands indexed by
+$\SpinC$ structures on $Y$~\cite{HolDisk}. Indeed, when $Y$ is a
+rational homology three-sphere, the groups are further endowed with an
+absolute $\Q$-grading~\cite{AbsGraded}.
+
+By further elaborating on the calculations for $\Sigma(L)$ when $L$ is
+alternating, we are able to determine this extra structure explicitly
+from the alternating diagram for $L$, as explained in
+Section~\ref{sec:AltLink}. As explained in~\cite{AbsGraded} (compare
+also~\cite{Froyshov}), this structure gives constraints on the
+intersection forms of negative-definite four-manifolds which bound
+$\Sigma(L)$. 
+
+Turning back to the case of a general link $L$, it is suggestive to
+compare the Exact Sequence~\eqref{eq:DCSkeinExactSeq} with the work of
+Khovanov, c.f.~\cite{Khovanov} (for the reader's convenience, we
+briefly review the construction in Section~\ref{sec:Khovanov}).
+Specifically, Khovanov introduces an invariant for links in $S^3$
+whose Euler characteristic, in a suitable sense, is the Jones
+polynomial (c.f.~\cite{Jones}, see also~\cite{Kauffman}).  By
+construction, his invariants satisfy a ``skein exact sequence''
+inspired by the skein relation for the Jones polynomial.  In
+particular, just like $\HFa(\Sigma(L))$, Khovanov's invariants fit
+into a long exact sequence relating the invariant for a link and its
+two resolutions:
+\begin{equation}
+\label{eq:KhSkeinExactSeq}
+\begin{CD} ...@>>> \Kh(r(L_0)) @>>> \Kh(r(L_1)) @>>> \Kh(r(L))@>>> ...,
+\end{CD}
+\end{equation}
+where here $r(L)$ denotes the mirror of $L$. (Note that our
+conventions on $L_0$ and $L_1$ are opposite to Khovanov's; this is
+why we use the mirror.)
+But unlike $\HFa(\Sigma(L))$, Khovanov's theory comes with extra
+gradings (which the maps in the exact sequence respect), which allow
+one to extract the Jones polynomial from the Betti numbers. (Note that
+we are using Khovanov's homology, rather than cohomology, and hence
+our conventions on $L_0$ and $L_1$ are opposite to those
+of~\cite{Khovanov}.)
+
+The connection between the two link invariants is provided by the
+following result. 
+
+
+\begin{theorem}
+\label{intro:DCovSpecSeq}
+Let $L\subset S^3$ be a link.  There is a spectral sequence whose
+$E^2$ term consists of Khovanov's reduced homology of the mirror
+of $L$ with
+coefficients in $\Zmod{2}$, and which converges to $\HFa(\Sigma(L);\Zmod{2})$.
+\end{theorem}
+
+See Section~\ref{sec:DCovSpecSeq} for a precise statement, and also
+the proof.  Note that in the above statement, we use here a
+``reduced'' version of Khovanov's homology, which he introduced
+in~\cite{KhovTwo}, with coefficents in $\Zmod{2}$.
+
+
+We have the following quick corollary (whose proof is spelled out in
+Section~\ref{sec:DCovSpecSeq}):
+
+\begin{cor}
+\label{cor:DetKhovBounds}
+Let $L\subset S^3$ be a link, and let $\rk \Khred(L)$ denote the rank of its
+reduced Khovanov homology with $\Zmod{2}$ coefficients. Then, we have 
+the inequality
+$$\det(L)\leq \rk_{\Zmod{2}}\HFa(\Sigma(L);\Zmod{2}) \leq \rk_{\Zmod{2}}\Khred(L),$$
+where here $\det(L)$ denotes the determinant of the knot (i.e.
+th
+\end{cor}
+
+Theorem~\ref{intro:DCovSpecSeq} is seen as a consequence of a ``link
+surgeries spectral sequence'' established in
+Section~\ref{sec:LinkSurgeries}, which holds in a more general setting
+(c.f. Theorem~\ref{thm:LinkSpecSeq}). To place this result in context,
+recall that if $K\subset Y$ is a framed knot in a three-manifold,
+in~\cite{HolDiskTwo}, it is shown that if $Y_0$, $Y_1$ denote the
+result of surgeries on $Y$ along $K$ (here, as usual, $Y_0$ denotes surgery
+along $K$ in $Y$ with respect to the given framing, while $Y_1$
+denotes surgery along $K$ in $Y$ with respect to the framing obtained
+by adding a meridian to the given framing), then there is a long exact
+sequence relating $\HFa(Y)$, $\HFa(Y_0)$, and $\HFa(Y_1)$, compare
+also~\cite{FloerTriangles}. When the knot is replaced by a
+multi-component link, the corresponding object is a spectral sequence
+relating the various surgeries on the various components of the
+link. This spectral sequence, in turn, is established with the help of
+the associativity properties of the pseudo-holomorphic polygon
+construction, see also~\cite{FOOO},
+\cite{QAssoc}, \cite{Silva}.
+
+To establish Theorem~\ref{intro:DCovSpecSeq} we specialize the link
+surgeries spectral sequence of Section~\ref{sec:LinkSurgeries} to the
+case arising from the branched double cover of a link projection.
+Given a projection of $L$, $\Sigma(L)$ comes equipped with a link,
+whose components correspond to crossings in the projection, framed so
+that surgeries on these components give branched double-covers of the
+resolutions of $L$ (this is the topological input for establishing
+Equation~\eqref{eq:DCSkeinExactSeq}).  With this said, the key
+observation leading to Theorem~\ref{intro:DCovSpecSeq} is the
+following.  Consider the the branched double cover of a collection of
+unlinks in the plane, connected by cobordisms induced from the
+connected sums among (and within) the circles. Applying $\HFa$ (with
+coefficients in $\Zmod{2}$) to these objects and morphisms (as
+required in the $E^1$ term coming from the link surgery spectral
+sequence), one recaptures the $(1+1)$-dimensional topological quantum
+field theory which underpins Khovanov's invariants. Armed with this
+observation, Theorem~\ref{intro:DCovSpecSeq} follows quickly.
+
+
+\subsection{Further remarks and speculation}
+
+It is interesting to note that the results from
+Section~\ref{sec:AltLink} on non-split alternating links, can be interpreted as
+saying that the spectral sequence of Theorem~\ref{intro:DCovSpecSeq}
+(c.f. Theorem~\ref{thm:DCovSpecSeq} for the precise statement)
+collapses at the $E^2$ stage. (Note that it
+is clear from the more precise statement that if $L$ is an
+$n$-crossing link, then the spectral sequence always collapses after
+the $E^n$ stage.)
+
+A rather striking example where there
+are non-trivial differentials beyond the $E^2$ stage
+is illustrated for torus knots. For example,
+let $T_{p,q}$ denotes the $(p,q)$ torus knot. When both
+$p$ and $q$ are odd, $\Sigma(T_{p,q})$ is the Brieskorn homology sphere with
+multiplicities $2$, $p$, and $q$. In particular,
+$\Sigma(T_{3,5})$ is the Poincar\'e homology sphere, so
+$\HFa(\Sigma(T_{3,5};\Zmod{2}))\cong \Zmod{2}$ (c.f.~\cite{AbsGraded}
+or~\cite{SomePlumb}), while its reduced
+Khovanov homology clearly has larger rank, as its Jones polynomial 
+has three non-zero coefficients.
+
+Results from this paper raise a number of further questions, which
+further link Khovanov's essentially combinatorial theory with problems
+involving holomorphic disks.
+
+As a first point, observe that the link surgeries spectral sequence
+works with $\Z$, rather than $\Zmod{2}$ coefficients. This suggests an
+$E^2$ term whose $\Zmod{2}$ reduction agrees with Khovanov's reduced
+theory, but which differs from the sign conventions as defined by
+Khovanov. It would be interesting to pin down the new sign conventions
+of this theory, not only from the point of view of applications to
+Heegaard Floer homology (i.e. to give information about $\HFa$ over
+$\Z$ of the branched cover), but also from the point of view of
+Khovanov's theory, as it would give a link invariant with $\Z$-coefficients
+whose Euler
+characteristic is the normalized Jones polynomial.
+
+In another direction, it is reasonable to expect that the induced
+filtered quasi-isomorphism type associated to the branched double
+cover spectral sequence from Theorem~\ref{intro:DCovSpecSeq} is also a
+link invariant, i.e. that is independent of the projection used in its
+definition. This would give a countable sequence of link invariants,
+starting with Khovanov's homology, and ending with $\HFa$ of the
+branched double cover.
+
+This also raises the question of finding a combinatorial
+description of the higher differentials for the spectral
+sequence. Although finding a combinatorial description of the Heegaard
+Floer homology in general is a very interesting, if difficult problem,
+it is perhaps easier when one specializes to the case of
+branched double covers of links in the three-sphere.
+
+Another question concerns naturality properties of Khovanov's
+homology. On the one hand, Khovanov~\cite{Khovanov} shows that a knot
+cobordism $X$ from $L_1$ to $L_2$ induces a (combinatorially defined)
+map between Khovanov homologies. Now, the branched double-cover of
+$X$ inside $[1,2]\times S^3$
+is a four-manifold $\Sigma(X)$ which gives a cobordism from
+$\Sigma(L_1)$ to $\Sigma(L_2)$, and correspondingly induces a map on
+$\HFa$ (c.f.~\cite{HolDiskFour}), defined by counting holomorphic
+triangles. This map, in general, can be quite difficult to compute. It
+is reasonable to expect that there is a well-defined map between the
+filtered complexes which give rise to 
+Theorem~\ref{intro:DCovSpecSeq} and hence between spectral sequences
+which at the $E^2$ stage induces Khovanov's map,
+and  at the $E^\infty$ stage induces the map on $\HFa$ induced by
+$\Sigma(X)$.
+
+
+\subsection{Organization}
+The skein exact sequence for $\HFa(\Sigma(L))$ is established in
+Section~\ref{sec:BranchedCovers}; the results for alternating links
+(with a sample calculation) are explained in
+Section~\ref{sec:AltLink}.  The link surgeries spectral sequence is
+established in Section~\ref{sec:LinkSurgeries} (note that this general
+result applies not only to branched double covers, considered in the
+rest of the paper). In Section~\ref{sec:Khovanov}, we review
+Khovanov's link invariant (with $\Zmod{2}$ coefficients), setting up
+the notation for Section~\ref{sec:DCovSpecSeq}, where we establish
+the precise form of Theorem~\ref{intro:DCovSpecSeq}.
+
+\subsection{Acknowledgements}
+Similarities between Khovanov's reduced theory and $\HFa$ of a
+branched double cover were first noticed by Jacob Rasmussen and
+Ciprian Manolescu.  We would like to thank Jacob Rasmussen for some
+very helpful discussions on Khovanov's homology, and also Paul Seidel
+for some very helpful discussions on homological algebra. 
+

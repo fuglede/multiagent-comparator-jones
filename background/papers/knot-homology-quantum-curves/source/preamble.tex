@@ -1,0 +1,203 @@
+%%                BEGIN PREAMBLE
+
+%%%%%% PACKAGE INPUTS
+%\usepackage{fullpage}
+%\usepackage[bindingoffset=0.5in,textwidth=6in]{geometry}
+%\usepackage{natbib}
+
+\usepackage{setspace}
+\usepackage{mathrsfs}
+\usepackage{amssymb}
+\usepackage{amsmath}
+
+
+
+%%%% 		NUMBERING CONTROLS
+%\newcounter{cosection}
+%\def\mychap#1{%
+%	\setcounter{cosection}{\value{section}}
+%	\chapter{#1}
+%	\setcounter{section}{\value{cosection}}}
+%%%%%% 	use \S when numbering sections
+%\renewcommand{\thesection}{\S\arabic{section}}
+
+%\numberwithin{equation}{section}
+%\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+
+%\usepackage{mathabx}
+
+%%%%%%%% FONT PACKAGES (turn on at most 1)
+%\usepackage{mathptmx}
+%\usepackage{fouriernc}
+%\usepackage{fourier}
+%\usepackage{newcent}
+% \usepackage[T1]{fontenc}
+% \usepackage{gfsdidot}
+% \usepackage{bookman}
+% \usepackage{tgschola}
+
+%%%%%%%%%%% HYPHENATION
+
+\hyphenation{sym-plec-tic}
+\hyphenation{La-gran-gian}
+
+%%%%%%%%% COMMUTING DIAGRAMS AND GRAPHICS
+\usepackage[all,cmtip,knot]{xy}
+\entrymodifiers={+!!<0pt,\fontdimen22\textfont2>}
+
+\usepackage{tikz}
+
+%%%%%%% NOTATIONAL SHORTHAND
+
+\def\ctb{T^*\!} 		% cotangent bundle
+
+\def\beq{\begin{equation}}
+\def\eeq{\end{equation}}
+
+\def\inprod{\imath}	% interior product
+
+\def\htc{\simeq}
+
+\def\sect#1{\mathfrak{s}_{#1}}	%section of a one-form
+
+\def\lie{\mathcal{L}}		% Lie derivative
+
+\def\Ct{\mathscr{C}}
+\def\Cinf{C^\infty}
+\def\R{\mathbb{R}}
+\def\C{\mathbb{C}}
+\def\Z{\mathbb{Z}}
+\def\Q{\mathbb{Q}}
+\def\T{\mathbb{T}}
+\def\HH{\mathbb{H}}
+\def\F{\mathscr{F}}
+\def\L{\mathscr{L}}		% left action
+\def\Ra{\mathscr{R}}		% right action
+\def\X{\mathscr{X}\!}	% space of vector fields
+\def\Xsymp{\X_\omega}	%symplectic vector fields
+
+\def\LS{\Lambda}	% Lagrangian subspace
+\def\LG{\mathscr{L}}
+\def\SLG{\mathrm{S}\mathscr{L}}	% ``special'' Lagrangian subspaces
+
+\def\mi{\mu} % Maslov index
+\def\lmi{\mu}	% Lagrangian maslov index
+\def\tr{^T}		%transpose (NOT trace)
+
+\providecommand{\G}{\mathscr{G}}			% space of inner products  on a vector space
+
+
+\providecommand{\idmatx}{\mathbb{I}}
+\def\Gprod{\mathrel{\times_G}}		% balanced G product
+\providecommand{\sym}{\mu}
+
+\def\Rn{\R^n}
+\def\RP{\mathbb{R}\mathrm{P}}
+\def\CP{\mathbb{C}\mathrm{P}}
+
+\def\del{\nabla}
+
+\def\grassalg{\Lambda^*}
+
+% from FRED GITTES
+\newcommand{\undertxt}[2] {\underset{\txt{{#1}}} {\underbrace{{#2}}}}
+
+
+%\newcommand{\nullset}{\varnothing}
+%\def\normsg{\vartriangleleft}
+%\def\thus{\Rightarrow}
+%\def\implies{\Rightarrow}
+%\def\div{\setminus}
+%\def\ndiv{\mathrel{{\kern1pt\not\kern1pt{\setminus}\kern1pt}}}
+%\def\div{\mid}
+%\def\Gal#1{{\mathrm{Gal}(#1)}}
+\def\grad{%\overrightarrow
+{\mathbf{grad}}}
+\def\span{\qopname \relax o{span}}
+\def\Sym{\qopname \relax o{Sym}}
+%\def\dim{\qopname \relax o{dim}}
+\def\id{\qopname \relax o{id}}
+%\def\isom{\simeq}
+\def\im{\qopname \relax o{im}}
+\def\inj{\hookrightarrow}
+\def\surj{\twoheadrightarrow}
+\def\goesto{\rightarrow}
+\def\isomto%{\stackrel{\sim}{\longrightarrow}}
+{\mathrel{\tilde{\rightarrow}}}
+\def\isom{\mathrel{\widetilde{=}}}
+
+\DeclareMathOperator{\spec}{Spec}
+\DeclareMathOperator{\gr}{Graph}
+\DeclareMathOperator{\pr}{pr}
+\DeclareMathOperator{\proj}{proj}
+\DeclareMathOperator{\Tr}{Tr} 		%trace, NOT transpose
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Diff}{Diff}		% diffeomorphism group
+\DeclareMathOperator{\Symp}{Symp}	% symplectomorphism group
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Map}{Map}
+
+\def\GL(#1,#2){{\mathrm{GL}_{#1}#2}}
+\def\SL(#1,#2){{\mathrm{SL}_{#1}#2}}
+\def\Sp(#1){\mathrm{Sp}(#1)}
+\def\sp(#1){\mathfrak{sp}(#1)}	% Lie algebra of Sp(2n)
+\def\U{\mathrm{U}}
+\def\SU{\mathrm{SU}}
+\def\O{\mathrm{O}}
+\def\SO{\mathrm{SO}}
+\def\GLtwo{\GL(2n,\R)}
+
+\def\SM{\Sigma} 		% "symplectic matrix"
+
+\def\Wedge{\bigwedge}
+%\def\defeq{\mathrel{\hat{=}}}
+\def\defeq{\mathrel{:=}}
+
+\providecommand{\Det}{\mathrm{Det}}
+\providecommand{\J}{\!\mathscr{J}\!}		% space of complex structures
+\def\Jc#1{\J({#1},\omega)}
+
+\newcommand{\QED}{\textsquare}
+
+
+%%%%%% THEOREM ENVIRONMENTS
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newtheorem{exercise}{Exercise}
+\newtheorem{remark}{Remark}
+\newtheorem{theorem}{Theorem}
+
+
+%%%%%% INDEXED KEYWORDS
+\def\kw#1{\textsl{#1}\index{#1}}
+%\newcommand{\kw}[2][#2]{{\textsl{#2}\index{#1}}}
+
+%%%%%% INDEXING
+
+% \makeindex		% \printindex command is commented at end of file
+
+
+%%%%%%%% NEW FOR QUANT/CAT NOTES
+
+
+\usepackage{graphicx,graphics}
+\usetikzlibrary{intersections}
+
+\def\Surf{\Sigma}
+\def\lie{\mathfrak}
+\DeclareMathOperator{\rank}{rank}
+\def\bdy{\partial}
+\def\op{\hat}
+\def\E{\mathscr{E}}
+\def\Hil{\mathscr{H}}
+\def\moduli{\mathscr{M}}
+\def\Khom{H_{i,j}}
+\DeclareMathOperator{\Kh}{Kh}
+\def\rep#1{\mathbf{#1}}
+
+
+
+
+
+%%%%%        END PREAMBLE

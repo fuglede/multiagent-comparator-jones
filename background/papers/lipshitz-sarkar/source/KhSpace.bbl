@@ -1,0 +1,154 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{Man07}
+
+\bibitem[AB95]{AB-gauge-morsebott}
+D.~M. Austin and P.~J. Braam, \emph{Morse-{B}ott theory and equivariant
+  cohomology}, The {F}loer memorial volume, Progr. Math., vol. 133,
+  Birkh\"auser, Basel, 1995, pp.~123--183. \MR{1362827 (96i:57037)}
+
+\bibitem[Bal10]{Baldwin-hf-s-seq}
+John~A. Baldwin, \emph{On the spectral sequence from {K}hovanov homology to
+  {H}eegaard {F}loer homology}, International Mathematics Research Notices
+  (2010).
+
+\bibitem[Blo11]{Blo-gauge-spectralsequence}
+Jonathan~M. Bloom, \emph{A link surgery spectral sequence in monopole {F}loer
+  homology}, Adv. Math. \textbf{226} (2011), no.~4, 3216--3281. \MR{2764887}
+
+\bibitem[BN02]{Bar-kh-khovanovs}
+Dror Bar-Natan, \emph{On {K}hovanov's categorification of the {J}ones
+  polynomial}, Algebr. Geom. Topol. \textbf{2} (2002), 337--370 (electronic).
+  \MR{1917056 (2003h:57014)}
+
+\bibitem[BW03]{BW-other-corings}
+Tomasz Brzezinski and Robert Wisbauer, \emph{Corings and comodules}, London
+  Mathematical Society Lecture Note Series, vol. 309, Cambridge University
+  Press, Cambridge, 2003. \MR{2012570 (2004k:16093)}
+
+\bibitem[CJS95]{CJS-gauge-floerhomotopy}
+R.~L. Cohen, J.~D.~S. Jones, and G.~B. Segal, \emph{Floer's
+  infinite-dimensional {M}orse theory and homotopy theory}, The {F}loer
+  memorial volume, Progr. Math., vol. 133, Birkh\"auser, Basel, 1995,
+  pp.~297--325. \MR{1362832 (96i:55012)}
+
+\bibitem[Coh10]{Cohen10:Floer-htpy-cotangent}
+Ralph~L. Cohen, \emph{The {F}loer homotopy type of the cotangent bundle}, Pure
+  Appl. Math. Q. \textbf{6} (2010), no.~2, Special Issue: In honor of Michael
+  Atiyah and Isadore Singer, 391--438. \MR{2761853}
+
+\bibitem[Cor00]{Cornea-top-dual}
+Octavian Cornea, \emph{Homotopical dynamics: suspension and duality}, Ergodic
+  Theory Dynam. Systems \textbf{20} (2000), no.~2, 379--391. \MR{1756976
+  (2002b:37017)}
+
+\bibitem[ELST]{ELST-trivial}
+Brent Everitt, Robert Lipshitz, Sucharit Sarkar, and Paul Turner,
+  \emph{{K}hovanov homotopy types and the {D}old-{T}hom functor},
+  arXiv:1202.1856.
+
+\bibitem[ET]{ET-kh-spectrum}
+Brent Everitt and Paul Turner, \emph{The homotopy theory of {K}hovanov
+  homology}, arXiv:1112.3460.
+
+\bibitem[Fra79]{Franks-top-Morse}
+John~M. Franks, \emph{Morse-{S}male flows and homotopy theory}, Topology
+  \textbf{18} (1979), no.~3, 199--215. \MR{546790 (80k:58063)}
+
+\bibitem[Hat02]{Hatcher-top-book}
+Allen Hatcher, \emph{Algebraic topology}, Cambridge University Press,
+  Cambridge, 2002. \MR{1867354 (2002k:55001)}
+
+\bibitem[HKK]{HKK-Kh-htpy}
+Po~Hu, Daniel Kriz, and Igor Kriz, \emph{Field theories, stable homotopy theory
+  and {K}hovanov homology}, arXiv:1203.4773.
+
+\bibitem[J{\"a}n68]{Jan-top-o(n)manifolds}
+Klaus J{\"a}nich, \emph{On the classification of {$O(n)$}-manifolds}, Math.
+  Ann. \textbf{176} (1968), 53--76. \MR{0226674 (37 \#2261)}
+
+\bibitem[Kho00]{Kho-kh-categorification}
+Mikhail Khovanov, \emph{A categorification of the {J}ones polynomial}, Duke
+  Math. J. \textbf{101} (2000), no.~3, 359--426. \MR{1740682 (2002j:57025)}
+
+\bibitem[Kho03]{Kho-kh-patterns}
+\bysame, \emph{Patterns in knot cohomology. {I}}, Experiment. Math. \textbf{12}
+  (2003), no.~3, 365--374. \MR{2034399 (2004m:57022)}
+
+\bibitem[KM]{KM-gauge-swspectrum}
+Peter Kronheimer and Ciprian Manolescu, \emph{Periodic {F}loer pro-spectra from
+  the {S}eiberg-{W}itten equations}, arXiv:math/0203243.
+
+\bibitem[Kra]{Kragh:transfer-spectra}
+Thomas Kragh, \emph{The {V}iterbo transfer as a map of spectra},
+  arXiv:0712.2533.
+
+\bibitem[Lau00]{Lau-top-cobordismcorners}
+Gerd Laures, \emph{On cobordism of manifolds with corners}, Trans. Amer. Math.
+  Soc. \textbf{352} (2000), no.~12, 5667--5688 (electronic). \MR{1781277
+  (2001i:55007)}
+
+\bibitem[Lee05]{Lee-kh-endomorphism}
+Eun~Soo Lee, \emph{An endomorphism of the {K}hovanov invariant}, Adv. Math.
+  \textbf{197} (2005), no.~2, 554--586. \MR{2173845 (2006g:57024)}
+
+\bibitem[LSa]{RS-s-invariant}
+Robert Lipshitz and Sucharit Sarkar, \emph{A refinement of {R}asmussen's
+  s-invariant}, arXiv:1206:3532.
+
+\bibitem[LSb]{RS-steenrod}
+\bysame, \emph{A {S}teenrod square on {K}hovanov homology}, arXiv:1204.5776.
+
+\bibitem[Man03]{Man-gauge-swspectrum}
+Ciprian Manolescu, \emph{Seiberg-{W}itten-{F}loer stable homotopy type of
+  three-manifolds with {$b_1=0$}}, Geom. Topol. \textbf{7} (2003), 889--932
+  (electronic). \MR{2026550 (2005b:57060)}
+
+\bibitem[Man07]{Man-gauge-gluing}
+\bysame, \emph{A gluing theorem for the relative {B}auer-{F}uruta invariants},
+  J. Differential Geom. \textbf{76} (2007), no.~1, 117--153. \MR{2312050
+  (2008e:57033)}
+
+\bibitem[MO08]{MO-hf-quasialternating}
+Ciprian Manolescu and Peter Ozsv{\'a}th, \emph{On the {K}hovanov and knot
+  {F}loer homologies of quasi-alternating links}, Proceedings of {G}\"okova
+  {G}eometry-{T}opology {C}onference 2007, G\"okova Geometry/Topology
+  Conference (GGT), G\"okova, 2008, pp.~60--81. \MR{2509750 (2010k:57029)}
+
+\bibitem[ORSz]{OSzR-kh-oddkhovanov}
+Peter Ozsv\'{a}th, Jacob Rasmussen, and Zolt\'{a}n Szab\'{o}, \emph{Odd
+  {K}hovanov homology}, arXiv:0710.4300.
+
+\bibitem[Ras05]{Ras-kh-survey}
+Jacob Rasmussen, \emph{Knot polynomials and knot homologies}, Geometry and
+  topology of manifolds, Fields Inst. Commun., vol.~47, Amer. Math. Soc.,
+  Providence, RI, 2005, pp.~261--280. \MR{2189938 (2006i:57029)}
+
+\bibitem[Ras10]{Ras-kh-slice}
+\bysame, \emph{Khovanov homology and the slice genus}, Invent. Math.
+  \textbf{182} (2010), no.~2, 419--447. \MR{2729272 (2011k:57020)}
+
+\bibitem[See]{See-kh-squares}
+Cotton Seed, \emph{Computations of the {L}ipshitz-{S}arkar {S}teenrod square on
+  {K}hovanov homology}, arXiv:1210.1882.
+
+\bibitem[Spa59]{Spanier-top-dual}
+E.~H. Spanier, \emph{Function spaces and duality}, Ann. of Math. (2)
+  \textbf{70} (1959), 338--378. \MR{0107862 (21 \#6584)}
+
+\bibitem[Swi75]{Switzer-top-book-old}
+Robert~M. Switzer, \emph{Algebraic topology---homotopy and homology},
+  Springer-Verlag, New York, 1975, Die Grundlehren der mathematischen
+  Wissenschaften, Band 212. \MR{0385836 (52 \#6695)}
+
+\bibitem[Zie95]{Zie-top-polytopes}
+G{\"u}nter~M. Ziegler, \emph{Lectures on polytopes}, Graduate Texts in
+  Mathematics, vol. 152, Springer-Verlag, New York, 1995. \MR{1311028
+  (96a:52011)}
+
+\end{thebibliography}

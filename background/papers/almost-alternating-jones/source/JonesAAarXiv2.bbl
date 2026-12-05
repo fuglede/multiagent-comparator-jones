@@ -1,0 +1,186 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{DFK{\etalchar{+}}08}
+
+\bibitem[ABB{\etalchar{+}}92]{Adams:Almost}
+Colin~C. Adams, Jeffrey~F. Brock, John Bugbee, Timothy~D. Comar, Keith~A.
+  Faigin, Amy~M. Huston, Anne~M. Joseph, and David Pesikoff, \emph{Almost
+  alternating links}, Topology Appl. \textbf{46} (1992), no.~2, 151--165.
+
+\bibitem[AL17]{ArmLow:Turaev}
+Cody~W. Armond and Adam~M. Lowrance, \emph{Turaev genus and alternating
+  decompositions}, Algebr. Geom. Topol. \textbf{17} (2017), no.~2, 793--830.
+
+\bibitem[APR89]{APR:Mutation}
+R.~P. Anstee, J.~H. Przytycki, and D.~Rolfsen, \emph{Knot polynomials and
+  generalized mutation}, Topology Appl. \textbf{32} (1989), no.~3, 237--249.
+
+\bibitem[Big02]{Bigelow:JonesUnknot}
+Stephen Bigelow, \emph{Does the {J}ones polynomial detect the unknot?}, J. Knot
+  Theory Ramifications \textbf{11} (2002), no.~4, 493--505, Knots 2000 Korea,
+  Vol. 2 (Yongpyong).
+
+\bibitem[BNMea]{knotatlas}
+Dror Bar-Natan, Scott Morrison, and et~al., \emph{The {K}not {A}tlas},
+  http://katlas.org.
+
+\bibitem[CEZK16]{CEK:Random}
+Moshe Cohen, Chaim Even-Zohar, and Sunder~Ram Krishnan, \emph{Crossing numbers
+  of random two-bridge knots}, arXiv:1606.00277, 2016.
+
+\bibitem[CK14]{CK:Survey}
+Abhijit Champanerkar and Ilya Kofman, \emph{A survey on the {T}uraev genus of
+  knots}, Acta Math. Vietnam. \textbf{39} (2014), no.~4, 497--514.
+
+\bibitem[CK15]{CohenKrishnan:Jones}
+Moshe Cohen and Sunder~Ram Krishnan, \emph{Random knots using {C}hebyshev
+  billiard table diagrams}, Topology Appl. \textbf{194} (2015), 4--21.
+
+\bibitem[CL]{knotinfo}
+Jae~Choon Cha and Charles Livingston, \emph{Knotinfo: Table of knot
+  invariants}, http://www.indiana.edu/~knotinfo.
+
+\bibitem[DFK{\etalchar{+}}08]{DFKLS:Jones}
+Oliver~T. Dasbach, David Futer, Efstratia Kalfagianni, Xiao-Song Lin, and
+  Neal~W. Stoltzfus, \emph{The {J}ones polynomial and graphs on surfaces}, J.
+  Combin. Theory Ser. B \textbf{98} (2008), no.~2, 384--399.
+
+\bibitem[DH97]{DH:JonesUnknot}
+Oliver~T. Dasbach and Stefan Hougardy, \emph{Does the {J}ones polynomial detect
+  unknottedness?}, Experiment. Math. \textbf{6} (1997), no.~1, 51--56.
+
+\bibitem[DL06]{DL:Colored}
+Oliver~T. Dasbach and Xiao-Song Lin, \emph{On the head and the tail of the
+  colored {J}ones polynomial}, Compos. Math. \textbf{142} (2006), no.~5,
+  1332--1342.
+
+\bibitem[DL07]{DL:Volumish}
+\bysame, \emph{A volumish theorem for the {J}ones polynomial of alternating
+  knots}, Pacific J. Math. \textbf{231} (2007), no.~2, 279--291.
+
+\bibitem[DL16]{DasLow:TuraevJones}
+Oliver~T. Dasbach and Adam~M. Lowrance, \emph{Invariants of {T}uraev genus one
+  links}, arXiv:1604.03501. To appear in Comm. Anal. Geom., 2016.
+
+\bibitem[EKT03]{EKT:TrivialLink}
+Shalom Eliahou, Louis~H. Kauffman, and Morwen~B. Thistlethwaite, \emph{Infinite
+  families of links with trivial {J}ones polynomial}, Topology \textbf{42}
+  (2003), no.~1, 155--169.
+
+\bibitem[Gre17]{Greene:Alternating}
+Joshua~Evan Green, \emph{Alternating links and definite surfaces}, Duke Math.
+  J. (2017), no.~3, 19 pages.
+
+\bibitem[How17]{Howie:Alternating}
+Joshua Howie, \emph{A characterisation of alternating knot exteriors}, Geom.
+  Topol. \textbf{21} (2017), no.~4, 2353--2371.
+
+\bibitem[HTW98]{HTW:Tables}
+Jim Hoste, Morwen Thistlethwaite, and Jeff Weeks, \emph{The first 1,701,936
+  knots}, Math. Intelligencer \textbf{20} (1998), no.~4, 33--48.
+
+\bibitem[Ito15]{Ito:Braid}
+Tetsuya Ito, \emph{A kernel of a braid group representation yields a knot with
+  trivial knot polynomials}, Math. Z. \textbf{280} (2015), no.~1-2, 347--353.
+
+\bibitem[Ito16]{Ito:AlmostAlt}
+\bysame, \emph{A characterization of almost alternating knot},
+  arXiv:1606.00558, 2016.
+
+\bibitem[Jon85]{Jones:Polynomial}
+Vaughan F.~R. Jones, \emph{A polynomial invariant for knots via von {N}eumann
+  algebras}, Bull. Amer. Math. Soc. (N.S.) \textbf{12} (1985), no.~1, 103--111.
+
+\bibitem[Jon00]{Jones:Ten}
+V.~F.~R. Jones, \emph{Ten problems}, Mathematics: frontiers and perspectives,
+  Amer. Math. Soc., Providence, RI, 2000, pp.~79--91.
+
+\bibitem[JR94]{Jones:Mutation}
+Vaughan F.~R. Jones and Dale P.~O. Rolfsen, \emph{A theorem regarding
+  {$4$}-braids and the {$V=1$} problem}, Proceedings of the {C}onference on
+  {Q}uantum {T}opology ({M}anhattan, {KS}, 1993), World Sci. Publ., River Edge,
+  NJ, 1994, pp.~127--135.
+
+\bibitem[Kau87]{Kauffman:StateModels}
+Louis~H. Kauffman, \emph{State models and the {J}ones polynomial}, Topology
+  \textbf{26} (1987), no.~3, 395--407.
+
+\bibitem[Kau99]{Kauffman:Virtual}
+\bysame, \emph{Virtual knot theory}, European J. Combin. \textbf{20} (1999),
+  no.~7, 663--690.
+
+\bibitem[Kim15]{Kim:TuraevClassification}
+Seungwon Kim, \emph{Link diagrams with low {T}uraev genus}, arXiv:1507.02918,
+  2015.
+
+\bibitem[Kim16]{Kim:Toroidally}
+\bysame, \emph{A topological characterization of toroidally alternating knots},
+  arXiv:1608.00521, 2016.
+
+\bibitem[Lic97]{Lickorish:Book}
+W.~B.~Raymond Lickorish, \emph{An introduction to knot theory}, Graduate Texts
+  in Mathematics, vol. 175, Springer-Verlag, New York, 1997.
+
+\bibitem[Low15]{Lowrance:AltDist}
+Adam~M. Lowrance, \emph{Alternating distances of knots and links}, Topology
+  Appl. \textbf{182} (2015), 53--70.
+
+\bibitem[LT88]{LT:Adequate}
+W.~B.~R. Lickorish and M.~B. Thistlethwaite, \emph{Some links with nontrivial
+  polynomials and their crossing-numbers}, Comment. Math. Helv. \textbf{63}
+  (1988), no.~4, 527--539.
+
+\bibitem[Men84]{Menasco:AltHyp}
+W.~Menasco, \emph{Closed incompressible surfaces in alternating knot and link
+  complements}, Topology \textbf{23} (1984), no.~1, 37--44.
+
+\bibitem[Mur87]{Murasugi:Jones}
+Kunio Murasugi, \emph{Jones polynomials and classical conjectures in knot
+  theory}, Topology \textbf{26} (1987), no.~2, 187--194.
+
+\bibitem[Prz95]{Przytycki:Mutation}
+J\'ozef~H. Przytycki, \emph{Search for different links with the same {J}ones'
+  type polynomials: ideas from graph theory and statistical mechanics},
+  Panoramas of mathematics ({W}arsaw, 1992/1994), Banach Center Publ., vol.~34,
+  Polish Acad. Sci. Inst. Math., Warsaw, 1995, pp.~121--148.
+
+\bibitem[Rol93]{Rolfsen:Mutation}
+Dale Rolfsen, \emph{The quest for a knot with trivial {J}ones polynomial:
+  diagram surgery and the {T}emperley-{L}ieb algebra}, Topics in knot theory
+  ({E}rzurum, 1992), NATO Adv. Sci. Inst. Ser. C Math. Phys. Sci., vol. 399,
+  Kluwer Acad. Publ., Dordrecht, 1993, pp.~195--210.
+
+\bibitem[Sto11]{Stoimenow:Semi}
+Alexander Stoimenow, \emph{Coefficients and non-triviality of the {J}ones
+  polynomial}, J. Reine Angew. Math. \textbf{657} (2011), 1--55.
+
+\bibitem[Thi88]{Thistlethwaite:Jones}
+Morwen~B. Thistlethwaite, \emph{An upper bound for the breadth of the {J}ones
+  polynomial}, Math. Proc. Cambridge Philos. Soc. \textbf{103} (1988), no.~3,
+  451--456.
+
+\bibitem[Thi01]{Thistlethwaite:TrivialLink}
+Morwen Thistlethwaite, \emph{Links with trivial {J}ones polynomial}, J. Knot
+  Theory Ramifications \textbf{10} (2001), no.~4, 641--643.
+
+\bibitem[TS16]{TS:JonesUnknot}
+Robert~E. Tuzun and Adam~S. Sikora, \emph{Verification of the {J}ones unknot
+  conjecture up to 22 crossings}, arXiv:1606.06671. To appear in J. Knot Theory
+  Ramifications, 2016.
+
+\bibitem[Tur87]{Turaev:Jones}
+V.~G. Turaev, \emph{A simple proof of the {M}urasugi and {K}auffman theorems on
+  alternating links}, Enseign. Math. (2) \textbf{33} (1987), no.~3-4, 203--225.
+
+\bibitem[Yam00]{Yamada:JonesUnknot}
+S.~Yamada, \emph{How to find knots with unit {J}ones polynomials}, Knot Theory:
+  Dedicated to Professor Kunio Murasugi for His 70th Birthday Toronto July
+  13th-17th, 1999, University of Toronto, 2000.
+
+\end{thebibliography}

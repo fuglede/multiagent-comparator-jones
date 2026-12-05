@@ -1,0 +1,239 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{AVqdef}
+Mina Aganagic and Cumrun Vafa, \emph{{Large N Duality, Mirror Symmetry, and a
+  Q-deformed A-polynomial for Knots}},  (2012).
+
+\bibitem{Mironov}
+A.~S. Alexandrov, A.~Mironov, and A.~Morozov, \emph{{M-theory of matrix
+  models}}, Teor. Mat. Fiz. \textbf{150} (2007), 179--192.
+
+\bibitem{AB}
+M.~Atiyah and R.~Bott, \emph{The yang-mills equations over riemann surfaces},
+  Phil. Trans. R. Soc. London A \textbf{308} (1982), 523--615.
+
+\bibitem{atiyah}
+Michael Atiyah, \emph{The geometry and physics of knots}, Cambridge University
+  Press, 1990.
+
+\bibitem{BorotE}
+Gaetan Borot and Bertrand Eynard, \emph{{All-order asymptotics of hyperbolic
+  knot invariants from non-perturbative topological recursion of
+  A-polynomials}},  (2012).
+
+\bibitem{BKMP}
+Vincent Bouchard, Albrecht Klemm, Marcos Marino, and Sara Pasquetti,
+  \emph{Remodeling the b-model}, Commun. Math. Phys. \textbf{287} (2009),
+  117--178.
+
+\bibitem{CGbook}
+Neil Chriss and Victor Ginzburg, \emph{Representation theory and complex
+  geometry}, Birkhauser, 1997.
+
+\bibitem{CKrushkal}
+B.~Cooper and V.~Krushkal, \emph{{Categorification of the Jones-Wenzl
+  Projectors}},  (2010).
+
+\bibitem{cooper}
+D.~Cooper, M.~Culler, H.~Gillet, D.~D. Long, and P.~B. Shalen, \emph{Plane
+  curves associated to character varieties of 3-manifolds}, Inventiones
+  Mathematicae \textbf{118} (1994), 47--84, 10.1007/BF01231526.
+
+\bibitem{CFrenkel}
+L.~Crane and I.~Frenkel, \emph{{Four-dimensional topological quantum field
+  theory, Hopf categories, and the canonical bases}}, J. Math. Phys.
+  \textbf{35} (1994), 5136.
+
+\bibitem{DijkgraafFuji-2}
+Robbert Dijkgraaf, Hiroyuki Fuji, and Masahide Manabe, \emph{{The Volume
+  Conjecture, Perturbative Knot Invariants, and Recursion Relations for
+  Topological Strings}},  (2010).
+
+\bibitem{Tudor}
+Tudor Dimofte, \emph{{Quantum Riemann Surfaces in Chern-Simons Theory}},
+  (2011).
+
+\bibitem{DGGindex}
+Tudor Dimofte, Davide Gaiotto, and Sergei Gukov, \emph{{3-Manifolds and 3d
+  Indices}},  (2011).
+
+\bibitem{dimofte}
+Tudor Dimofte and Sergei Gukov, \emph{{Quantum Field Theory and the Volume
+  Conjecture}}, Contemp.Math. \textbf{541} (2011), 41--67.
+
+\bibitem{DGH}
+Tudor Dimofte, Sergei Gukov, and Lotte Hollands, \emph{{Vortex Counting and
+  Lagrangian 3-manifolds}}, Lett.Math.Phys. \textbf{98} (2011), 225--287.
+
+\bibitem{DGLZ}
+Tudor Dimofte, Sergei Gukov, Jonatan Lenells, and Don Zagier, \emph{Exact
+  results for perturbative chern-simons theory with complex gauge group}, Comm.
+  Num. Thy. and Phys. \textbf{3} (2009), no.~2, 363--443.
+
+\bibitem{DGR}
+Nathan~M. Dunfield, Sergei Gukov, and Jacob Rasmussen, \emph{{The
+  Superpolynomial for knot homologies}},  (2005).
+
+\bibitem{EENS}
+T.~Ekholm, J.~Etnyre, L.~Ng, and M.~Sullivan, \emph{{Filtrations on the knot
+  contact homology of transverse knots,}}.
+
+\bibitem{eyn-or}
+Bertrand Eynard and Nicolas Orantin, \emph{{Invariants of algebraic curves and
+  topological expansion}},  (2007).
+
+\bibitem{Stroppel}
+I.~Frenkel, C.~Stroppel, and J.~Sussan, \emph{{Categorifying fractional Euler
+  characteristics, Jones-Wenzl projector and $3j$-symbols}},  (2010).
+
+\bibitem{HOMFLY}
+P.~Freyd, D.~Yetter, J.~Hoste, W.~B.~R. Lickorish, K.~Millett, and
+  A.~A.~Ocneanu, \emph{A new polynomial invariant of knots and links}, Bull.
+  Am. Math. Soc. \textbf{12} (1985), 239--246.
+
+\bibitem{FGSS}
+Hiroyuki Fuji, Sergei Gukov, Marko Stosic, and Piotr Sulkowski, \emph{{3d
+  analogs of Argyres-Douglas theories and knot homologies}},  (2012).
+
+\bibitem{superA}
+Hiroyuki Fuji, Sergei Gukov, and Piotr Su{\l}kowski, \emph{{Super-A-polynomial
+  for knots and BPS states}},  (2012).
+
+\bibitem{FGS}
+\bysame, \emph{{Volume Conjecture: Refined and Categorified {\rm (with an
+  appendix by Hidetoshi Awata)}}},  (2012).
+
+\bibitem{garoufalidis}
+Stavros Garoufalidis, \emph{On the characteristic and deformation varieties of
+  a knot}, Geometry and Topology Monographs \textbf{7} (2004), 291--304.
+
+\bibitem{gukov}
+Sergei Gukov, \emph{{Three-dimensional quantum gravity, Chern-Simons theory,
+  and the A polynomial}}, Commun.Math.Phys. \textbf{255} (2005), 577--627.
+
+\bibitem{gukovRTN}
+\bysame, \emph{{Gauge theory and knot homologies}}, Fortsch.Phys. \textbf{55}
+  (2007), 473--490.
+
+\bibitem{GSV}
+Sergei Gukov, Albert Schwarz, and Cumrun Vafa, \emph{Khovanov-rozansky homology
+  and topological strings}, Lett. Math. Phys. \textbf{74} (2005), 53--74.
+
+\bibitem{GS}
+Sergei Gukov and Marko Stosic, \emph{{Homological algebra of knots and BPS
+  states}},  (2011).
+
+\bibitem{abmodel}
+Sergei Gukov and Piotr Su{\l}kowski, \emph{{A-polynomial, B-model, and
+  Quantization}}, JHEP \textbf{1202} (2012), 070.
+
+\bibitem{branequant}
+Sergei Gukov and Edward Witten, \emph{{Branes and Quantization}}, Adv. Theor.
+  Math. Phys. \textbf{13} (2009).
+
+\bibitem{jones}
+V.~F.~R. Jones, \emph{A polynomial invariant for knots via von neumann
+  algebras}, no.~12, 1985.
+
+\bibitem{khovanov}
+Mikhail Khovanov, \emph{A categorification of the jones polynomial}, Duke
+  Mathematical Journal (2000), no.~101, 359--426.
+
+\bibitem{KhR1}
+Mikhail Khovanov and Lev Rozansky, \emph{{Matrix factorizations and link
+  homology}}.
+
+\bibitem{KhR2}
+\bysame, \emph{{Matrix factorizations and link homology II}}.
+
+\bibitem{kohno}
+Toshitake Kohno, \emph{Conformal field theory and topology}, Iwanami Series in
+  Modern Mathematics, American Mathematical Society, 1998.
+
+\bibitem{Marino:2006hs}
+Marcos Marino, \emph{{Open string amplitudes and large order behavior in
+  topological string theory}}, JHEP \textbf{0803} (2008), 060.
+
+\bibitem{Morton}
+H.~R. Morton and P.~R. Cromwell, \emph{Distinguishing mutants by knot
+  polynomials}, J. Knot Theory Ramif. \textbf{5} (1996), 225--238.
+
+\bibitem{Nawata}
+Satoshi Nawata, P.~Ramadevi, Zodinmawia, and Xinyu Sun,
+  \emph{{Super-A-polynomials for Twist Knots}},  (2012).
+
+\bibitem{NZ}
+W.~D. Neumann and Don Zagier, \emph{Volumes of hyperbolic three-manifolds},
+  Topology \textbf{24} (1985), no.~3, 307--332.
+
+\bibitem{NgFramed}
+Lenhard Ng, \emph{{Framed knot contact homology}}, Duke Math. J. \textbf{141}
+  (2008), 365--406.
+
+\bibitem{Ng}
+\bysame, \emph{{Combinatorial knot contact homology and transverse knots}},
+  Adv. Math. \textbf{227} (2011), 2189--2219.
+
+\bibitem{OSmutants}
+Peter Ozsvath and Zoltan Szabo, \emph{{Knot Floer homology, genus bounds, and
+  mutation}},  (2003).
+
+\bibitem{OShfk}
+\bysame, \emph{{Holomorphic disks and knot invariants}}, Adv. Math.
+  \textbf{186} (2004), 58--116.
+
+\bibitem{inprogress}
+The power~of refinement, \emph{{to appear}}.
+
+\bibitem{RasmussenHFK}
+Jacob Rasmussen, \emph{{Floer homology and knot complements}},  (2003).
+
+\bibitem{RT}
+N.~Reshetikhin and V.~Turaev, \emph{{Invariants of 3-manifolds via link
+  polynomials and quantum groups}}, Invent. Math. \textbf{103} (1991), no.~1,
+  547--597.
+
+\bibitem{Webster}
+B.~Webster, \emph{{Knot invariants and higher representation theory II: the
+  categorification of quantum knot invariants}},  (2010).
+
+\bibitem{Wehrli}
+Stephan Wehrli, \emph{{Khovanov Homology and Conway Mutation}}.
+
+\bibitem{WittenDonaldson}
+Edward Witten, \emph{{Topological Quantum Field Theory}}, Commun.Math.Phys.
+  \textbf{117} (1988), 353.
+
+\bibitem{WittenCS}
+Edward Witten, \emph{{Quantum Field Theory and the Jones Polynomial}}, Comm.
+  Math. Phys. \textbf{121} (1989), no.~3, 351--399.
+
+\bibitem{WittenMonopoles}
+Edward Witten, \emph{{Monopoles and four manifolds}}, Math.Res.Lett. \textbf{1}
+  (1994), 769--796.
+
+\bibitem{Wit-anal}
+Edward Witten, \emph{Analytic continuation of chern-simons theory},  (2010).
+
+\bibitem{fiveknots}
+Edward Witten, \emph{{Fivebranes and Knots}},  (2011).
+
+\bibitem{woodhouse}
+N~Woodhouse, \emph{Geometric quantization}, New York: Oxford Univ. Press
+  (1992).
+
+\bibitem{Wu}
+H.~Wu, \emph{{A colored $sl(N)$-homology for links in $S^3$}},  (2009).
+
+\bibitem{Yonezawa}
+Y.~Yonezawa, \emph{{Quantum $(sl_n, \wedge V_n)$ link invariant and matrix
+  factorizations}},  (2009).
+
+\end{thebibliography}

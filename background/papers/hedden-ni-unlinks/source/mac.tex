@@ -1,0 +1,514 @@
+
+%stuff from basmac.tex
+
+\hyphenation{ho-mol-o-gous}
+\newcommand\commentable[1]{#1}
+\newcommand\Rk{\mathrm{rk}}
+\newcommand\Id{\mathrm{Id}}
+%\newcommand\commentable[1]{}
+
+\newcommand{\Tors}{\mathrm{Tors}}
+\newcommand\sd{\mbox{-}}
+\newcommand{\lbra}{{\em (}}
+\newcommand{\rbra}{{\em )}}
+\newcommand{\etab}{\mbox{\boldmath${\eta}$}}
+\newcommand{\HF}{HF}
+\def\proofof{\vspace{2ex}\noindent{\bf Proof of } }
+
+\def\endproofof{\relax\ifmmode\expandafter\endproofmath\else
+  \unskip\nobreak\hfil\penalty50\hskip.75em\hbox{}\nobreak\hfil\bull
+  {\parfillskip=0pt \finalhyphendemerits=0 \bigbreak}\fi}
+\def\endproofofmath$${\eqno\bull$$\bigbreak}
+
+\def\proof{\vspace{2ex}\noindent{\bf Proof.} }
+\def\endproof{\relax\ifmmode\expandafter\endproofmath\else
+  \unskip\nobreak\hfil\penalty50\hskip.75em\hbox{}\nobreak\hfil\bull
+  {\parfillskip=0pt \finalhyphendemerits=0 \bigbreak}\fi}
+\def\endproofmath$${\eqno\bull$$\bigbreak}
+\def\bull{\vbox{\hrule\hbox{\vrule\kern3pt\vbox{\kern6pt}\kern3pt\vrule}\hrule}}
+\newcommand{\smargin}[1]{\marginpar{\tiny{#1}}}
+%\newcommand{\smargin}[1]{}
+
+\newcounter{bean}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Quat}{\mathbb{H}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\newcommand{\OneHalf}{\frac{1}{2}}
+\newcommand{\ThreeHalves}{\frac{3}{2}}
+\newcommand{\OneQuarter}{\frac{1}{4}}
+\newcommand{\CP}[1]{{\mathbb{CP}}^{#1}}
+\newcommand{\CPbar}{{\overline{\mathbb{CP}}}^2}
+\newcommand{\Zmod}[1]{\Z/{#1}\Z}
+
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Ker}{\mathrm{Ker}}
+\newcommand{\CoKer}{\mathrm{Coker}}
+\newcommand{\Coker}{\mathrm{Coker}}
+\newcommand{\ind}{\mathrm{ind}}
+\newcommand{\Image}{\mathrm{Im}}
+\newcommand{\Span}{\mathrm{Span}}
+\newcommand{\Spec}{\mathrm{Spec}}
+
+\newcommand{\grad}{\vec\nabla}
+
+
+\newcommand{\cm}{\cdot}
+
+
+
+
+
+
+
+
+%stuff from macinv.tex
+
+\newcommand\Laurent{\mathbb L}
+\newcommand\renEuler{\widehat\chi}
+\newcommand\spinccanf{k}
+\newcommand\spinccan{\ell}
+
+
+\newcommand\mCP{{\overline{\mathbb{CP}}}^2}
+
+\newcommand\HFpRed{\HFp_{\red}}
+\newcommand\HFpRedEv{\HFp_{\red, \ev}}
+\newcommand\HFpRedOdd{\HFp_{\red,\odd}}
+\newcommand\HFmRed{\HFm_{\red}}
+\newcommand\mix{\mathrm{mix}}
+
+\newcommand\RP[1]{{\mathbb{RP}}^{#1}}
+
+\newcommand\liftGr{\widetilde\gr}
+\newcommand\chiTrunc{\chi^{\mathrm{trunc}}}
+\newcommand\chiRen{\widehat\chi}
+\newcommand\Fred[1]{F^{\mathrm{red}}_{#1}}
+\newcommand\SpinC{\mathrm{Spin}^c}
+\newcommand{\F}{\mathbb F}
+\newcommand\SpinCz{\mathfrak S}
+\newcommand\interior{\mathrm{int}}
+
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\odd}{\mathrm{odd}}
+\newcommand\sRelSpinC{\underline\spinc}
+\newcommand\RelSpinC{\underline{\SpinC}}
+\newcommand\relspinc{\underline{\spinc}}
+\newcommand\ThreeCurveComp{\Sigma-\alpha_{1}-\ldots-\alpha_{g}-\beta_{1}-\ldots-\beta_{g}-\gamma_1-...-\gamma_g}
+\newcommand\SpanA{{\mathrm{Span}}([\alpha_i]_{i=1}^g)}
+\newcommand\SpanB{{\mathrm{Span}}([\beta_i]_{i=1}^g)}
+\newcommand\SpanC{{\mathrm{Span}}([\gamma_i]_{i=1}^g)}
+\newcommand\Filt{\mathcal F}
+\newcommand\HFinfty{\HFinf}
+\newcommand\CFinfty{\CFinf}
+\newcommand\Tai{{\mathbb T}_{\alpha}^i}
+\newcommand\Tbj{{\mathbb T}_{\beta}^j}
+\newcommand\RightFp{R^+}
+\newcommand\LeftFp{L^+}
+\newcommand\RightFinf{R^\infty}
+\newcommand\LeftFinf{L^\infty}
+\newcommand\Area{\mathcal A}
+\newcommand\PhiIn{\phi^{\mathrm{in}}}
+\newcommand\PhiOut{\phi^{\mathrm{out}}}
+\newcommand\g{\mathbf g}
+\newcommand\x{\mathbf x}
+\newcommand\rr{\mathbf r}
+\newcommand\s{\mathbf s}
+
+\newcommand\w{\mathbf w}
+\newcommand\z{\mathbf z}
+\newcommand\p{\mathbf p}
+\newcommand\q{\mathbf q}
+\newcommand\y{\mathbf y}
+\newcommand\Harm{\mathcal H}
+%\newcommand\ext{\mathrm{ext}}
+\newcommand\sS{\mathcal S}
+\newcommand\sW{\mathcal W}
+\newcommand\sX{\mathcal X}
+\newcommand\sY{\mathcal Y}
+\newcommand\sZ{\mathcal Z}
+\newcommand\cent{\mathrm{cent}}
+%\newcommand\ext{\mathrm{ext}}
+
+\newcommand\BigO{O}
+\newcommand\ModFlowMod{\ModFlow^{*}}
+\newcommand\ModCent{\ModFlow^{\mathrm{cent}}
+\left({\mathbb S}\longrightarrow \Sym^{g-1}(\Sigma_{1})\times 
+\Sym^2(\Sigma_{2})\right)}
+\newcommand\ModSphere{\ModFlow\left({\mathbb S}\longrightarrow 
+\Sym^{g-1}(\Sigma_{1})\times \Sym^2(\Sigma_{2})\right)}
+\newcommand\ModSpheres\ModSphere
+\newcommand\CF{CF}
+\newcommand\cyl{\mathrm{cyl}}
+\newcommand\CFa{\widehat{CF}}
+\newcommand\CFp{\CFb}
+\newcommand\CFm{\CF^-}
+\newcommand\CFleq{\CF^{\leq 0}}
+\newcommand\HFleq{\HF^{\leq 0}}
+\newcommand\CFmeq{\CFleq}
+\newcommand\CFme{\CFleq}
+\newcommand\HFme{\HFleq}
+\newcommand\HFpred{\HFp_{\rm red}}
+\newcommand\HFpEv{\HFp_{\mathrm{ev}}}
+\newcommand\HFpOdd{\HFp_{\mathrm{odd}}}
+\newcommand\HFmred{\HFm_{\rm red}}
+\newcommand\HFred{\HF_{\rm red}}
+\newcommand\coHFm{\HF_-}
+\newcommand\coHFp{\HF_+}
+\newcommand\coHFinf{\HF_\infty}
+\newcommand{\red}{\mathrm{red}}
+\newcommand\ZFa{\widehat{ZF}}
+\newcommand\ZFp{ZF^+}
+\newcommand\BFp{BF^+}
+\newcommand\BFinf{BF^\infty}
+\newcommand\HFp{\HFb}
+\newcommand\HFpm{HF^{\pm}}
+\newcommand\HFm{\HF^-}
+\newcommand\CFinf{CF^\infty}
+\newcommand\HFinf{HF^\infty}
+\newcommand\CFb{CF^+}
+\newcommand\HFa{\widehat{HF}}
+\newcommand\HFb{HF^+}
+\newcommand\gr{\mathrm{gr}}
+\newcommand\Mas{\mu}
+\newcommand\UnparModSp{\widehat \ModSp}
+\newcommand\UnparModFlow\UnparModSp
+\newcommand\Mod\ModSp
+\newcommand{\cpl}{{\mathcal C}^+}
+\newcommand{\cmi}{{\mathcal C}^-}
+\newcommand{\cplm}{{\mathcal C}^\pm}
+\newcommand{\cald}{{\mathcal D}}
+
+\newcommand\PD{\mathrm{PD}}
+\newcommand\dist{\mathrm{dist}}
+\newcommand\Paths{\mathcal{B}}
+\newcommand\Met{\mathfrak{Met}}
+\newcommand\Lk{\mathrm{Lk}}
+\newcommand\Jac{\mathfrak{J}}
+\newcommand\spin{\mathfrak s}
+%\newcommand\nbd{\nu}
+
+\newcommand{\xTuple}{\underline x}
+\newcommand{\yTuple}{\underline y}
+\newcommand{\aTuple}{\underline a}
+\newcommand{\bTuple}{\underline b}
+\newcommand{\xiTuple}{\underline \xi}
+\newcommand{\spinc}{\mathfrak s}
+\newcommand{\spincX}{\mathfrak r}
+\newcommand{\spinct}{\mathfrak t}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\etaTuple}{\underline \eta}
+
+\newcommand\Real{\mathrm Re}
+\newcommand\brD{F}
+\newcommand\brDisk{\brD}
+\newcommand\brPhi{\widetilde\phi}
+\newcommand\Perm[1]{S_{#1}}
+\newcommand\BranchData{\mathrm Br}
+\newcommand\ModMaps{\mathcal M}
+\newcommand\ModSp\ModMaps
+\newcommand\ModMapsComp{\overline\ModMaps}
+\newcommand\tsModMaps{\ModMaps^\circ}
+\newcommand\ModCurves{\mathfrak M}
+\newcommand\ModCurvesComp{\overline\ModCurves}
+\newcommand\ModCurvesSmoothInt{\ModCurves_{si}}
+\newcommand\ModCurvesSmoothBoundary{\ModCurves_{sb}}
+\newcommand\BranchMap{\Phi}
+\newcommand\SigmaMap{\Psi}
+\newcommand\ProdSig[1]{\Sigma^{\times{#1}}}
+\newcommand\ProductForm{\omega_0}
+\newcommand\ProdForm{\ProductForm}
+\newcommand\Energy{E}
+
+\newcommand\qTup{\mathfrak q}
+\newcommand\pTup{\mathfrak p}
+
+%\newcommand\Sym{\mathrm{Sym}}
+\newcommand\Cinfty{C^{\infty}}
+\newcommand\Ta{{\mathbb T}_{\alpha}}
+\newcommand\Tb{{\mathbb T}_{\beta}}
+\newcommand\Tc{{\mathbb T}_{\gamma}}
+\newcommand\Td{{\mathbb T}_{\delta}}
+\newcommand\Na{N_{\alpha}}
+\newcommand\Nb{N_{\beta}}
+\newcommand\Torus{\mathbb{T}}
+\newcommand\Diff{\mathrm{Diff}}
+
+\newcommand\dbar{\overline\partial}
+%\newcommand\DBar{\overline\partial}
+\newcommand\Map{\mathrm{Map}}
+%\newcommand\Strip{\R\times i[0,1]}
+\newcommand\Strip{\mathbb{D}}
+
+\newcommand\mpa{p}
+\newcommand\mpb{q}
+\newcommand\Mac{M}
+%\newcommand\PD{\mathrm{PD}}
+
+\newcommand\del{\partial}
+
+\newcommand\alphas{\mbox{\boldmath$\alpha$}}
+\newcommand\mus{\mbox{\boldmath$\mu$}}
+\newcommand\xis{\mbox{\boldmath$\xi$}}
+\newcommand\etas{\mathbf\eta}
+\newcommand\betas{\mbox{\boldmath$\beta$}}
+\newcommand\gammas{\mbox{\boldmath$\gamma$}}
+\newcommand\deltas{\mbox{\boldmath$\delta$}}
+%	\newcommand\alphas{\{\alpha_1,...,\alpha_g\}}
+%	\newcommand\betas{\{\beta_1,...,\beta_g\}}
+%	\newcommand\gammas{\{\gamma_1,...,\gamma_g\}}
+%	\newcommand\deltas{\{\delta_1,...,\delta_g\}}
+\newcommand\HFto{HF _{{\rm to}} ^{SW}}
+\newcommand\CFto{CF _{{\rm to}} ^{SW}}
+\newcommand\HFfrom{HF_{{\rm from}} ^{SW}}
+\newcommand\CFfrom{CF_{{\rm from}} ^{SW}}
+
+\newcommand\NumPts{n}
+\newcommand\Ann{\mathrm{Ann}}
+
+\newcommand\Dom{\mathcal D}
+\newcommand\PerClass[1]{{\PerDom}_{#1}}
+\newcommand\PerClasses[1]{{\Pi}_{#1}}
+\newcommand\PerDom{\mathcal P}
+\newcommand\RenPerDom{\mathcal Q}
+\newcommand\intPerDom{\mathrm{int}\PerDom}
+\newcommand\csum{*}
+\newcommand\CurveComp{\Sigma-\alpha_{1}-\ldots-\alpha_{g}-\beta_{1}-\ldots-\beta_{g}}
+\newcommand\CompA{\Sigma-\alpha_{1}-\ldots-\alpha_{g}}
+\newcommand\CompB{\Sigma-\beta_{1}-\ldots-\beta_{g}}
+\newcommand\ta{t_\alpha}
+\newcommand\tb{t_\beta}
+\newcommand\EmbSurf{Z}
+\newcommand\Mult{m}
+
+\newcommand\NumDoms{m}
+
+\newcommand\uCF{\underline\CF}
+\newcommand\uCFinf{\uCF^\infty}
+\newcommand\uHF{\underline{\HF}}
+\newcommand\uHFp{\underline{\HF}^+}
+\newcommand\uHFmred{\underline{\HF}^-_{\red}}
+\newcommand\uHFpRed{\uHFpred}
+\newcommand\uHFpred{\underline{\HF}^+_{\red}}
+\newcommand\uCFp{\underline{\CFp}}
+\newcommand\uHFm{\underline{\HF}^-}
+\newcommand\uHFa{\underline{\HFa}}
+\newcommand\uCFa{\underline{\CFa}}
+\newcommand\uDel{\underline{\partial}}
+\newcommand\uHFinf{\uHF^\infty}
+
+\newcommand\alphaperps{\{\alpha_1^\perp,...,\alpha_g^\perp\}}
+\newcommand\betaperps{\{\beta_1^\perp,...,\beta_g^\perp\}}
+\newcommand\gammaperps{\{\gamma_1^\perp,...,\gamma_g^\perp\}}
+\newcommand\ufinf{\underline{f^\infty_{\alpha,\beta,\gamma}}}
+\newcommand\uHFleq{\underline{\HFleq}}
+\newcommand\uCFleq{\underline{\CFleq}}
+\newcommand\ufp[1]{\underline{f^+_{#1}}}
+\newcommand\ufleq[1]{\underline{f^{\leq 0}_{#1}}}
+\newcommand\ufa{\underline{{\widehat f}_{\alpha,\beta,\gamma}}}
+\newcommand\uFa[1]{\underline{{\widehat F}_{#1}}}
+\newcommand\uFm[1]{{\underline{F}}^-_{#1}}
+\newcommand\Fstar[1]{F^{*}_{#1}}
+\newcommand\uFp[1]{{\underline{F^+}}_{#1}}
+\newcommand\uFinf[1]{{\underline F}^\infty_{#1}}
+\newcommand\uFleq[1]{{\underline F}^{\leq 0}_{#1}}
+\newcommand\uFstar[1]{{\underline F}^{*}_{#1}}
+\newcommand\Fm[1]{F^{-}_{#1}}
+\newcommand\FmRed[1]{F^{-}_{#1}}
+\newcommand\Fp[1]{F^{+}_{#1}}
+\newcommand\Fpm[1]{F^{\pm}_{#1}}
+\newcommand\Fa[1]{{\widehat F}_{#1}}
+\newcommand\Finf[1]{F^{\infty}_{#1}}
+\newcommand\Fleq[1]{F^{\leq 0}_{#1}}
+\newcommand\Tx{{\mathbb T}_\xi}
+\newcommand\Ty{{\mathbb T}_\eta}
+\newcommand\Ring{\mathbb A}
+\newcommand\HFstar{\HF^*}
+\newcommand\uLeftFinf{{\underline L}^\infty}
+\newcommand\uRightFinf{{\underline R}^\infty}
+\newcommand\orient{\mathfrak o}
+
+%stuff from macnew.tex
+
+
+\newcommand\essarc{\boldmath{E}}
+\newcommand\essarcP{\essarc_+}
+\newcommand\essarcM{\essarc_-}
+
+\newcommand\MarkPt{p}
+
+
+
+
+
+
+
+
+
+\newcommand\CFKlgeq{CFK^{<,\geq}}
+\newcommand\spincrel\relspinc
+\newcommand\relspinct{\underline{\mathfrak t}}
+
+\newcommand\CFKsa{CFK^0}
+\newcommand\bCFKsa{^bCFK^0}
+\newcommand\spincf{\mathfrak r}
+
+\newcommand\Mass{\overline n}
+\newcommand\Vertices{\mathrm{Vert}}
+
+\newcommand\CFB{CFB}
+\newcommand\CFBinf{\CFB^\infty}
+\newcommand\Bouq{\mathbb B}
+\newcommand\zees{\mathbf z}
+%\newcommand\is{\mathbf i}
+
+\newcommand\MCone{M}
+\newcommand\bCFKp{{}^b\CFKp}
+\newcommand\bCFKm{{}^b\CFKm}
+\newcommand\bPhip{{}^b\Phi^+}
+\newcommand\bPhim{{}^b\Phi^-}
+\newcommand\Phip{\Phi^+}
+\newcommand\Phim{\Phi^-}
+\newcommand\bCFKa{{}^b\CFKa}
+\newcommand\CFK{CFK}
+\newcommand\HFK{HFK}
+
+\newcommand\CFKc{\CFK^\circ}
+\newcommand\CFKp{\CFK^+}
+\newcommand\CFKa{\widehat\CFK}
+\newcommand\CFKm{\CFK^-}
+\newcommand\CFKinf{\CFK^{\infty}}
+\newcommand\HFKp{\HFK^+}
+\newcommand\bHFKp{{}^b\HFK^+}
+\newcommand\bHFKm{{}^b\HFK^-}
+\newcommand\HFKa{\widehat\HFK}
+\newcommand\HFKm{\HFK^-}
+\newcommand\HFKinf{\HFK^{\infty}}
+\newcommand\HFKc{\HFK^\circ}
+
+\newcommand\Mark{m}
+\newcommand\Marks{\mathbf{m}}
+
+\newcommand\BasePt{w}
+\newcommand\FiltPt{z}
+
+\newcommand\StartPt{w}
+\newcommand\EndPt{z}
+\newcommand\StartPts{\mathbf{w}}
+\newcommand\EndPts{\mathbf{z}}
+
+\newcommand\is{\mathbf{i}}
+\newcommand\js{\mathbf{j}}
+
+
+\newcommand\bPsip{{}^b\Psi^+}
+\newcommand\bPsia{{}^b{\widehat\Psi}}
+\newcommand\bPsim{{}^b\Psi^-}
+\newcommand\Psip{\Psi^+}
+\newcommand\Psim{\Psi^-}
+
+%stuff from macf.tex
+\newcommand{\divis}{\mathfrak d}
+\newcommand\Dehn{D}
+\newcommand\PiRed{\Pi^\red}
+
+\newcommand\liftalpha{\widetilde\alpha}
+\newcommand\liftbeta{\widetilde\beta}
+\newcommand\sj{\mathfrak j}
+\newcommand\MT{t}
+\newcommand\Jacobi[2]{\left(\begin{array}{c} #1 \\ #2 \end{array}\right)}
+\newcommand\Cobord{{\mathfrak C}(3)}
+\newcommand\KOver{K_+}
+\newcommand\KUnder{K_-}
+\newcommand\Fiber{F}
+\newcommand\prefspinc{\mathfrak u}
+\newcommand\spincu{\mathfrak u}
+\newcommand\SpinCCobord{\theta^c}
+\newcommand\Field{\mathbb F}
+\newcommand\Fmix[1]{F^{\mix}_{#1}}
+\newcommand\ugc[1]{{\underline g}^\circ_{#1}}
+\newcommand\uGc[1]{{\underline G}^\circ_{#1}}
+\newcommand\uginf[1]{{\underline g}^\infty_{#1}}
+\newcommand\uGinf[1]{{\underline G}^\infty_{#1}}
+\newcommand\uec[1]{{\underline e}^\circ_{#1}}
+\newcommand\uEc[1]{{\underline E}^\circ_{#1}}
+\newcommand\Ec[1]{{E}^\circ_{#1}}
+\newcommand\Gc[1]{{G}^\circ_{#1}}
+\newcommand\ueinf[1]{{\underline e}^\infty_{#1}}
+\newcommand\uEinf[1]{{\underline E}^\infty_{#1}}
+\newcommand\rspinc{\underline\spinc}
+\newcommand\Fc{F^\circ}
+\newcommand\fc{f^\circ}
+\newcommand\uFc{{\underline F}^\circ}
+\newcommand\ufc{{\underline f}^\circ}
+\newcommand\uF{{\underline F}^\circ}
+\newcommand\uHFc{\uHF^\circ}
+\newcommand\uCFc{\uCF^\circ}
+\newcommand\HFc{\HF^\circ}
+\newcommand\CFc{\CF^\circ}
+
+\newcommand\Dual{\mathcal D}
+\newcommand\Duality\Dual
+\newcommand\aPrBd{\partail_{\widetilde \alpha}}
+\newcommand\bPrBd{\partail_{\widetilde \beta}}
+\newcommand\cPrBd{\partail_{\widetilde \gamma}}
+
+\newcommand\liftTa{{\widetilde{\mathbb T}}_\alpha}
+\newcommand\liftTb{{\widetilde{\mathbb T}}_\beta}
+\newcommand\liftTc{{\widetilde{\mathbb T}}_\gamma}
+\newcommand\liftTd{{\widetilde{\mathbb T}}_\delta}
+\newcommand\liftTcPr{{\widetilde{\mathbb T}}_\gamma'}
+
+\newcommand\Tor{\mathrm{Tor}}
+\newcommand\TaPr{\Ta'}
+\newcommand\TbPr{\Tb'}
+\newcommand\TcPr{\Tc'}
+\newcommand\TdPr{\Td'}
+\newcommand\alphaprs{\alphas'}
+\newcommand\betaprs{\betas'}
+\newcommand\gammaprs{\gammas'}
+\newcommand\Spider{\sigma}
+\newcommand\EulerMeasure{\widehat\chi}
+
+\newcommand\RelInv{F}
+
+\newcommand\Knot{\mathbb K}
+\newcommand\Link{\mathbb L}
+\newcommand\SubLink{\mathbb K}
+\newcommand\SublinkC{{\SubLink}'}
+\newcommand\liftSym{{\widetilde \Sym}^g(\Sigma)_\xi}
+\newcommand\liftCFinf{\widetilde{CF}^\infty}
+\newcommand\liftz{\widetilde z}
+\newcommand\liftCFp{\widetilde{CF}^+}
+\newcommand\liftCF{\widetilde{CF}}
+\newcommand\liftHFinf{\widetilde{HF}^\infty}
+\newcommand\liftHFp{\widetilde{HF}^+}
+\newcommand\liftx{\widetilde\x}
+\newcommand\lifty{\widetilde\y}
+\newcommand\liftSigma{\widetilde\Sigma}
+\newcommand\liftalphas{\widetilde \alphas}
+\newcommand\liftbetas{\widetilde \betas}
+\newcommand\liftgammas{{\widetilde\gammas}}
+\newcommand\liftdeltas{{\widetilde\deltas}}
+\newcommand\liftgammasPr{\liftgammas'}
+\newcommand\liftGamma{\widetilde{\Gamma}}
+\newcommand\liftdeltasPr{\liftdeltas'}
+\newcommand\Tz{{\widetilde{\mathbb T}}_\zeta}
+\newcommand\liftTheta{\widetilde\Theta}
+
+\newcommand\liftF[1]{{\widetilde F}_{#1}}
+\newcommand\spinck{\mathfrak k}
+
+\newcommand\FiltY{\Filt_\spinc}
+
+\newcommand\Pos{\mathcal{P}}
+
+\newcommand\ons{Ozsv{\'a}th and Szab{\'o}}
+\newcommand\os{{Ozsv{\'a}th--Szab{\'o}}}
+
+
+

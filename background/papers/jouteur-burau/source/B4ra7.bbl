@@ -1,0 +1,107 @@
+\begin{thebibliography}{MGOV24}
+
+\bibitem[BBL22]{Bapat2022}
+Asilata Bapat, Louis Becker, and Anthony~M. Licata.
+\newblock $q$-deformed rational numbers and the $2$-{Calabi–Yau} category of
+  type {$A_2$}.
+\newblock {\em Forum of Mathematics, Sigma}, 11, 2022.
+
+\bibitem[Bir74]{Birman}
+Joan~S. Birman.
+\newblock {\em Braids, Links, and Mapping Class Groups. (AM-82), Volume 82},
+  volume~82.
+\newblock Princeton University Press, 1974.
+
+\bibitem[BMP14]{Brendle_2014}
+Tara Brendle, Dan Margalit, and Andrew Putman.
+\newblock Generators for the hyperelliptic {Torelli} group and the kernel of
+  the {Burau} representation at $t = - 1$.
+\newblock {\em Inventiones mathematicae}, 200(1):263–310, July 2014.
+
+\bibitem[Bur35]{Burau}
+Werner Burau.
+\newblock {\"U}ber zopfgruppen und gleichsinnig verdrillte verkettungen.
+\newblock {\em Abhandlungen aus dem Mathematischen Seminar der Universit{\"a}t
+  Hamburg}, 11:179--186, 1935.
+
+\bibitem[Dlu22]{Dlugie2022}
+Ethan Dlugie.
+\newblock The burau representation and shapes of polyhedra.
+\newblock {\em Algebraic \& Geometric Topology}, 2022.
+
+\bibitem[FK09]{Funar}
+Louis Funar and Toshitake Kohno.
+\newblock On {Burau}’s representations at roots of unity.
+\newblock {\em Geometriae Dedicata}, 169:145--163, 2009.
+
+\bibitem[Kar22]{karpenkov_hermites_2021}
+Oleg Karpenkov.
+\newblock On {Hermite}'s problem, {Jacobi}-{Perron} type algorithms, and
+  {Dirichlet} groups.
+\newblock {\em Acta Arithmetica}, 203:27--48, January 2022.
+
+\bibitem[KT08]{kassel_braid_2008}
+Christian Kassel and Vladimir Turaev.
+\newblock {\em Braid {Groups}}, volume 247 of {\em Graduate {Texts} in
+  {Mathematics}}.
+\newblock Springer New York, New York, NY, 2008.
+
+\bibitem[LM22]{Lynch_2022}
+Peter Lynch and Michael Mackey.
+\newblock Parity and partition of the rational numbers.
+\newblock {\em The College Mathematics Journal}, 2022.
+
+\bibitem[MGO19]{qreals}
+Sophie Morier-Genoud and Valentin Ovsienko.
+\newblock On $q$-deformed real numbers.
+\newblock {\em Experimental Mathematics}, 31:652 -- 660, 2019.
+
+\bibitem[MGO20]{MGO}
+Sophie Morier-Genoud and Valentin Ovsienko.
+\newblock $q$-deformed rationals and $q$-continued fractions.
+\newblock {\em Forum of Mathematics, Sigma}, 8, 2020.
+
+\bibitem[MGOV24]{morier-genoud_burau_2024}
+Sophie Morier-Genoud, Valentin Ovsienko, and Alexander~P Veselov.
+\newblock Burau representation of braid groups and $q$-rationals.
+\newblock {\em International Mathematics Research Notices}, page 318, January
+  2024.
+
+\bibitem[OR23]{oguz_rank_2023}
+Ezgi~Kantarcı Oğuz and Mohan Ravichandran.
+\newblock Rank {Polynomials} of {Fence} {Posets} are {Unimodal}.
+\newblock {\em Discrete Mathematics}, 346(2):113218, February 2023.
+
+\bibitem[Ovs21]{ovsienko_towards_2021}
+Valentin Ovsienko.
+\newblock Towards quantized complex numbers: $q$-deformed {Gaussian} integers
+  and the {Picard} group.
+\newblock {\em Open Communications in Nonlinear Mathematical Physics}, Volume
+  1:7480, July 2021.
+\newblock arXiv:2103.10800 [math].
+
+\bibitem[{\v R}SK24]{rada_periodicity_2024}
+Hanka {\v R}ada, {\v S}těpán Starosta, and Vítězslav Kala.
+\newblock Periodicity of general multidimensional continued fractions using
+  repetend matrix form.
+\newblock {\em Expositiones Mathematicae}, 42(3):125571, May 2024.
+\newblock arXiv:2307.00898 [math].
+
+\bibitem[Sik23]{Sikora_2023}
+Adam~S. Sikora.
+\newblock Tangle equations, the {J}ones conjecture, slopes of surfaces in
+  tangle complements, and $q$-deformed rationals.
+\newblock {\em Canadian Journal of Mathematics}, 76(2):707–727, November
+  2023.
+
+\bibitem[Smy79]{Smythe1979}
+N.~Smythe.
+\newblock The {Burau} representation of the braid group is pairwise free.
+\newblock {\em Archiv der Mathematik}, 32:309--317, 1979.
+
+\bibitem[Squ84]{Squier_1984}
+Craig~C. Squier.
+\newblock The {Burau} representation is unitary.
+\newblock {\em Proceedings of the American Mathematical Society}, 90(2), 1984.
+
+\end{thebibliography}

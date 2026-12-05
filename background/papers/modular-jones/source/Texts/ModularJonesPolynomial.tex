@@ -1,0 +1,52 @@
+\section{Proof and consequences of theorem~\ref{thm:nktrivial}}\label{sec:modularjonespolynomial}
+
+In this section we prove theorem~\ref{thm:nktrivial} and study its consequences. We use a lemma we will prove in the next section.
+\begin{lem}\label{lem:powerpolynomialmodular}
+Let $P$ and $Q$ be two polynomials over the integers such that $P = 1 +nQ$ for some $n\geq2$. Then we have:
+\begin{align*}
+    P &\equiv 1 [n]\\
+    P^{n^{k-1}} &\equiv 1 \left[n^k\right]
+\end{align*}
+\end{lem}
+
+We can now prove theorem~\ref{thm:nktrivial} by construction:
+\begin{proof}[Proof of theorem~\ref{thm:nktrivial}]
+Let $K$ be a $n$-trivial knot. We denote by $V(K) = 1+nP$ the Jones polynomial of $K$. Hence the connected sum of $n^{k-1}$ times the knot $K$ will be:
+\[
+V\left(\#\left(K,n^{k-1}\right)\right) = (V(K))^{n^{k-1}} = (1+nP)^{n^{k-1}}
+\]
+according to proposition~\ref{pro:jonesconnectedsum}. By lemma~\ref{lem:powerpolynomialmodular}, the knot $\#\left(K,n^{k-1}\right)$ is $n^k$-trivial.
+\end{proof}
+
+As an immediate consequence we have the following result:
+\begin{cor}
+For all integers $k\geq 2$ there exist $3^k$-trivial and $2^k$-trivial non-prime knots.
+\end{cor}
+\begin{exe}
+As we saw in example~\ref{exe:3trivial}, the knot $\gamma$ in figure~\ref{fig:knot} is $3$-trivial. We can construct a $9$-trivial knot in the form of $\#(\gamma,3)$ represented in figure~\ref{fig:knot9trivial}. Its Jones polynomial is:
+\[
+-27t^{27}+162t^{26}-567t^{25}+\cdots-41310t^{15}+40257t^{14}+\cdots+45t^2-9t+1.
+\]
+\end{exe}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Figures/Recoll3_12n_659.pdf}
+    \caption{This figure represents the knot $\#(\gamma,3)$. As $\gamma$ (figure~\ref{fig:knot}) is $3$-trivial, this one is $9$-trivial.\\ \selectlanguage{french}\emph{Cette figure représente le noeud $\#(\gamma,3)$. Comme $\gamma$ (figure~\ref{fig:knot}) est $3$-trivial, celui-ci est $9$-trivial.}\selectlanguage{english}}
+    \label{fig:knot9trivial}
+\end{figure}
+
+At the time of writing, $n$-trivial knots are only known for $2^k$ or $3^k$ and $k\geq 1$. It remains an open problem to extend this result to other moduli $n$. The naive approach described in the next proposition shows that we cannot obtain a composite module directly by connected sum.
+\begin{pro}
+Let $K_1$ and $K_2$ be $m_1$-trivial and $m_2$-trivial knots respectively where $m_1\neq m_2$. Then for all $n_1,n_2\geq1$, the connected sum of $\#\left(K_1,n_1\right)$ and $\#\left(K_2,n_2\right)$ is not $m_1m_2$-trivial.
+\end{pro}
+\begin{proof}
+See proposition~\ref{pro:nmproduct}.
+\end{proof}
+
+The best composition we can obtain this way is the greatest common divisor of the moduli involved.
+\begin{cor}
+For $K_1, K_2,\dots, K_n$ knots which are $m_1$-trivial, $\dots$, $m_n$-trivial respectively and $k_1, k_2,\dots, k_n\geq 1$, we have:
+\[
+V\left(\connectsum_{i=1}^n \#\left(K_i,m_i^{k_i-1}\right)\right)\equiv 1 \left[\gcd\left(m_1^{k_1},\dots,m_n^{k_n}\right)\right]
+\]
+\end{cor}

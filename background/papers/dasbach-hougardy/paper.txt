@@ -1,0 +1,279 @@
+Does the Jones Polynomial Detect Unknottedness?
+Oliver T. Dasbach and Stefan Hougardy
+
+
+CONTENTS
+                                                             There have been many attempts to settle the question whether
+1. Introduction                                              there exist nontrivial knots with trivial Jones polynomial. In this
+2. The Jones Polynomial                                      paper we show that such a knot must have crossing number at
+3. Enumeration of Knots                                      least 18. Furthermore we give the number of prime alternat-
+4. Does the Jones Polynomial Detect Unknottedness?           ing knots and an upper bound for the number of prime knots
+5. Projections of the Unknot                                 up to 17 crossings. We also compute the number of different
+                                                             HOMFLY, Jones and Alexander polynomials for knots up to 15
+6. Estimating the Number of Knots
+                                                             crossings.
+References
+
+
+
+                                                             1. INTRODUCTION
+                                                             In 1984 the Jones polynomial came into the world
+                                                             [Jones 1985]. Although this link invariant became
+                                                             an important tool for the proof of various theorems
+                                                             it is no magic potion for knot tabulators. There
+                                                             are many examples of inequivalent knots and links
+                                                             that have the same Jones polynomial. Even the
+                                                             extended versions of the Jones polynomial, such as
+                                                             the HOMFLY polynomial [Freyd et al. 1985] and
+                                                             the Kau man polynomial [Kau man 1987a], are
+                                                             only slightly better in distinguishing inequivalent
+                                                             knots and links.
+                                                                Surprisingly, it is still unknown whether there
+                                                             are nontrivial knots with trivial Jones or related
+                                                             polynomials. For special classes of knots, such as
+                                                             alternating knots [Murasugi 1987], it is known that
+                                                             no such example can occur; see also [Lickorish and
+                                                             Thistlethwaite 1988; Birman 1985].
+                                                                When we started our project we thought that a
+                                                             systematic enumeration (by crossing numbers) of
+                                                             nonalternating knots would lead to an example.
+                                                                Now we can state:
+                                                             Theorem.   Let K be a knot with trivial Jones or
+Dasbach was supported in part by G.I.F. Hougardy was         HOMFLY polynomial . Then K is the unknot or
+supported in part by Studienstiftung des deutschen Volkes.   it has crossing number at least 18.
+
+                                                                                                           c A K Peters, Ltd.
+                                                                                                  1058-6458/97 $0.50 per page
+52    Experimental Mathematics, Vol. 6 (1997), No. 1
+
+
+
+Section 2 summarizes the de nition and some prop-       Proposition 2.1. There is a function (often called the
+erties of the Jones and related polynomials. For de-    HOMFLY polynomial )
+tails see, for example, [Jones 1987; Lickorish 1988;                       P : L ! Z[v 1; z 1 ]
+Kau man 1987b].
+   An algorithm to enumerate all knots of a given       uniquely and well-de ned by P (unknot) = 1 and
+crossing number is brie y described in Section 3.
+This algorithm was used in [Thistlethwaite 1985]                  v 1 P (L+ ) vP (L ) z P (L0 ) = 0:
+to tabulate all prime knots up to 13 crossings. In      Using this polynomial, we may de ne the original
+Sections 4 and 6 we summarize our computational         Jones polynomial and the classical Alexander poly-
+results. We did not try to classify knots with cross-   nomial as a specialization:
+ing number 14, 15, 16 or 17, but we can give lower
+                                                        Definition 2.2. The Jones polynomial V (L) is de-
+and upper bounds for their numbers. The obser-
+vation in Section 5 leads to a simple algorithm to        ned by
+decide whether a knot diagram with at most 17                       V (L)(t) := P (L)(t; (t1=2 t 1=2 ))
+crossings is a projection of the unknot.
+   Furthermore we can give the exact number of          and satis es
+all (unoriented) prime alternating knots up to 17          t 1 V (L+ ) t V (L ) + (t 1=2 t1=2 ) V (L0 ) = 0:
+crossings.
+   The reader is assumed to be familiar with the        The Alexander polynomial (L) is de ned by
+basic concepts of knot theory. For a good account                  (L)(t) := P (L)(1; (t 1=2 t1=2 )):
+see [Burde and Zieschang 1985].
+                                                        We need the following property:
+                                                            Let L1 + L2 be any connected sum, L1 [ L2 the
+2. THE JONES POLYNOMIAL
+                                                        disjoint union of the oriented links L1 and L2 , L
+It is an open question whether all link classes are     the link obtained by reversing the orientation of
+distinguishable by invariants like polynomials. One     all components of L and L the mirror image of L.
+attempt was made by Jones in 1984. We choose a          P denotes the HOMFLY polynomial P with v and
+combinatorial way to de ne the Jones polynomial         v 1 interchanged.
+and the related HOMFLY polynomial. For an al-               Then:
+gebraic approach see [Jones 1987].                      Proposition 2.3. (i) P (L1 + L2 ) = P (L1 ) P (L2 ):
+   Let L+ ; L and L0 be (oriented) links with iden-     (ii) P (L1 [ L2 ) = (v 1 + v ) z 1 P (L1 ) P (L2 ):
+tical diagrams except near a crossing where they        (iii) P (L) = P (L):
+look like Figure 1.                                     (iv) P (L) = P (L  ):
+
+                                                        3. ENUMERATION OF KNOTS
+                                                        A simple (but not simple to compute!) invariant
+                                                        of links is given by the crossing number, i.e., the
+                                                        minimum number of crossings of all diagrams of a
+      L+                L                      L0       link.
+              FIGURE 1. Skein relations                    Now it is possible to enumerate all knots with at
+                                                        most a prescribed crossing number in the following
+  Let L be the class of all oriented links up to        way: Let D be a regular knot projection of the knot
+equivalence. We have:                                   K with n crossings. After choosing a starting point
+                                         Dasbach and Hougardy: Does the Jones Polynomial Detect Unknottedness?   53
+
+
+
+and a direction on K we may label all points of K                                         14
+which project to the n crossings by 1; : : : ; 2n. So                                     7
+we get an involution  (i.e.,  2 = 1) on the set
+1; : : : ; 2n by  (i) := j if i and j are labeling the
+same crossing.                                                                       13        6
+   This involution is completely determined by the
+values on odd numbers (so  (i) is even) and we get
+a sequence of n even numbers, which depends on
+the knot projection, the starting point and the di-                                   5 12
+rection. Now we indicate at each element of the se-
+quence by a sign whether the corresponding cross-
+ing is an over- or an undercrossing. If we order
+all sequences of a given length (for example lexi-
+cographically), we may nd to each knot projec-                           1                             8
+                                                                         4             2 9             11
+tion D a unique standard sequence s(D), which is
+minimal and independent of the starting point and
+the direction. (Notice that for a given sequence it
+is possible to nd the standard sequence without                                       3 10
+constructing the knot or the knot diagram.)
+   Dowker and Thistlethwaite [1983] have shown
+that this sequence determines the knot diagram              FIGURE 2. Knot with standard sequence 4 10 12 14 2 8 6.
+up to homeomorphism of the extended plane. In
+the same work they showed that it is possible to
+  nd algorithmically all sequences arising from knot           We thought that an extensive computer search
+projections and not from diagrams which are con-            would lead to an example. Using the methods de-
+nected sums of two knot diagrams. Such sequences            scribed in Section 3 we enumerated all admissi-
+are called admissible.                                      ble standard sequences of knot diagrams up to 17
+   Thus there exists an algorithm which produces            crossings. We did not try to compile a list of all
+all admissible standard sequences of a given length         (prime) knots on 14, 15, 16 or 17 crossing in which
+and therefore an enumeration of all prime knots.            every equivalence class is represented by just one
+                                                            knot. For knots on 12 and 13 crossings this work
+                                                            was done by Thistlethwaite [1985]. For knots up to
+4. DOES THE JONES POLYNOMIAL DETECT                         eleven crossings see, for example, [Conway 1970].
+   UNKNOTTEDNESS?
+                                                               For a given standard sequence we systematically
+It is well known that the Alexander polynomial              applied all possible combinations of simple equiv-
+cannot decide whether a knot is really knotted or           alence transformations called two-passes and y-
+not. But for the HOMFLY polynomial or even                  pes (Figure 3), which include Reidemeister moves
+for the Jones polynomial no example of a nontriv-           of type II and III. If this procedure did not lead
+ial knot with trivial polynomial is known. Anstee,          to a standard sequence that already occurred we
+Przytycki and Rolfsen [Anstee et al. 1989] have un-         computed the Jones polynomial by using the re-
+successfully tried to construct such an example by          cursion 2.2. (For the computational complexity of
+applying on diagrams of the unknot transforma-              the Jones polynomial see [Jaeger et al. 1990].)
+tions which do not change the Jones polynomial,                Proposition 2.3 and the Jones polynomial def-
+but possibly the equivalence class of the knot.             inition ensure that we only have to regard Jones
+54    Experimental Mathematics, Vol. 6 (1997), No. 1
+
+
+
+polynomials of knots with an admissible diagram             (underpass) 2 connecting the two ends of 1 and
+to get the theorem stated in the introduction.              having n crossings without changing the knot type.
+   The yping conjecture, proved in [Menasco and             In this sense there are \nontrivial projections of the
+Thistlethwaite 1993], gives a method to classify all        trivial knot" [Ochiai 1990].
+alternating knots. So as a by-product to our com-              As outlined above we have chosen another ap-
+putations we are able to give the exact number of           proach to nd out whether a knot is knotted or
+all (unoriented) prime alternating knots up to 17           not. By our computational results we have
+crossings.                                                  Observation 5.1. Let D be a diagram of the unknot
+   A word is in order on possible faults in the source      having at most 17 crossings. Then D may be trans-
+code of our program. The Jones polynomial is an             formed into the canonical diagram of the unknot
+invariant of the equivalence class of a knot and by         by some ypes and two-passes (including Reide-
+applying the transformations outlined above a knot          meister moves of type II and III) and Reidemeister
+stays in its class. So we can use the computation           moves of type I without increasing the number of
+of the Jones polynomial for a veri cation of the            crossings.
+transformations and vice versa.
+   After we did the computations for all knots up
+to 16 crossings a paper of another group was pub-           6. ESTIMATING THE NUMBER OF KNOTS
+lished [Arnold et al. 1994] in which they enumerate         Let k(n) be the number of unoriented prime knot
+all (unoriented) prime alternating knots up to 14           classes with crossing number n, and let l(n) be
+crossings. They obtained the same numbers as we             the number of unoriented link classes with cross-
+did. This gives further evidence for the correctness        ing number n. In these and following de nitions,
+of our program.                                             cheiral pairs (a knot and its mirror image) count
+   To show the complexity of the problem: It took           as one knot.
+about a week on a modern workstation to compute                Ernst and Sumners [1987] have shown that k(n)
+the results for 16 crossings.                               grows exponentially with n. They give the lower
+                                                            bound
+5. PROJECTIONS OF THE UNKNOT
+                                                                           lim inf k(n)1=n  2:68:
+                                                                             n!1
+
+Given a knot diagram it is natural to ask how to            Welsh [1992] obtained an upper and lower bound
+decide in an easy way whether it is a projection            for the growth of l(n):
+of the unknot. Ochiai [1990] has shown that for
+every n there is a diagram of the unknot with no n-              4  lim inf l(n)1=n  lim sup l(n)1=n  272 :
+                                                                       n!1               n!1
+waves. An n-wave is given if in the diagram there
+is an overpass (underpass) 1 with more than n              For low-crossing knots and links the lower bounds
+crossings that may be replaced by another overpass          are far from optimal.
+
+
+
+
+                                    FIGURE 3. Top: a   ype. Bottom: a two-pass.
+                                         Dasbach and Hougardy: Does the Jones Polynomial Detect Unknottedness?     55
+
+
+
+                     n         P (n)         V (n)        (n)             k(n)            a(n)
+                     3           1             1            1               1               1
+                     4           1             1            1               1               1
+                     5           2             2            2               2               2
+                     6           3             3            3               3               3
+                     7           7             7            7               7               7
+                     8          21            21           21              21              18
+                     9          49            49           44              49              41
+                    10         160           151          132             165             123
+                    11         509           452          339             552             367
+                    12        1907          1596         1222            2176            1288
+                    13        7935          6180         3866            9988            4878
+                    14       35395         25074        14557        50345             19536
+                    15      178866        114409        56708        279556            85263
+                    16                                               1608280          379799
+                    17                                               9821800         1769979
+  TABLE 1. For each crossing number n, k (n) is the number of unoriented prime knots with n crossings, a(n) is the
+  number of unoriented prime alternating knots with n crossings, and P (n) is the number of di erent HOMFLY
+  polynomials that occur for knots with crossing number n but not for knots with smaller crossing number. V (n)
+  and (n) are the analogous numbers for the Jones and Alexander polynomials. Cheiral pairs count as one knot.
+   Table 1 lists the value of k(n) for n  13, taken        [Birman 1985] J. S. Birman, \On the Jones polynomial
+from [Thistlethwaite 1985], and an unambitious                 of closed 3-braids", Invent. Math. 81:2 (1985), 287{
+upper bound for k(n) in the range 14  n  17,                 294.
+which we got for free while proving our theorem.            [Burde and Zieschang 1985] G. Burde and H. Zieschang,
+The table also gives the exact number a(n) of (un-             Knots, de Gruyter Studies in Mathematics, Walter de
+oriented) prime alternating knots up to 17 cross-              Gruyter & Co., Berlin, 1985.
+ings, and the number of new polynomials found               [Conway 1970] J. H. Conway, \An enumeration of knots
+for each value of n. A similar table for alternat-             and links, and some of their algebraic properties", pp.
+ing knots may be found in [Dasbach and Hougardy                329{358 in Computational Problems in Abstract Al-
+1993].                                                         gebra (Oxford, 1967), edited by J. Leech, Pergamon,
+   The numbers given shed light on the eciency                Oxford, 1970.
+of the di erent polynomials.                                [Dasbach and Hougardy 1993] O. T. Dasbach and S.
+                                                               Hougardy, \Graph invariants and alternating knot
+                                                               projections", Report 93814-OR, Forschungsinstitut
+REFERENCES                                                     fur Diskrete Mathematik, Bonn, 1993.
+[Anstee et al. 1989] R. P. Anstee, J. H. Przytycki,         [Dowker and Thistlethwaite 1983] C. H. Dowker
+  and D. Rolfsen, \Knot polynomials and generalized            and M. B. Thistlethwaite, \Classi cation of knot
+  mutation", Topology Appl. 32:3 (1989), 237{249.              projections", Topology Appl. 16:1 (1983), 19{31.
+                                                            [Ernst and Sumners 1987] C. Ernst and D. W. Sumners,
+[Arnold et al. 1994] B. Arnold, M. Au, C. Candy, K.            \The growth of the number of prime knots", Math.
+  Erdener, J. Fan, R. Flynn, R. J. Muir, D. Wu, and            Proc. Cambridge Philos. Soc. 102:2 (1987), 303{315.
+  J. Hoste, \Tabulating alternating knots through 14
+  crossings", J. Knot Theory Rami cations 3:4 (1994),       [Freyd et al. 1985] P. Freyd, D. Yetter, J. Hoste,
+  433{437.                                                     W. B. R. Lickorish, K. Millett, and A. Ocneanu, \A
+56    Experimental Mathematics, Vol. 6 (1997), No. 1
+
+
+
+   new polynomial invariant of knots and links", Bull.       ial polynomials and their crossing-numbers", Com-
+   Amer. Math. Soc. (N.S.) 12:2 (1985), 239{246.             ment. Math. Helv. 63:4 (1988), 527{539.
+[Jaeger et al. 1990] F. Jaeger, D. L. Vertigan, and        [Menasco and Thistlethwaite 1993] W. Menasco and
+   D. J. A. Welsh, \On the computational complexity          M. Thistlethwaite, \The classi cation of alternating
+   of the Jones and Tutte polynomials", Math. Proc.          links", Ann. of Math. (2) 138:1 (1993), 113{171.
+   Cambridge Philos. Soc. 108:1 (1990), 35{53.             [Murasugi 1987] K. Murasugi, \Jones polynomials and
+[Jones 1985] V. F. R. Jones, \A polynomial invariant         classical conjectures in knot theory", Topology 26:2
+   for knots via von Neumann algebras", Bull. Amer.          (1987), 187{194.
+   Math. Soc. (N.S.) 12:1 (1985), 103{111.                 [Ochiai 1990] M. Ochiai, \Nontrivial projections of the
+[Jones 1987] V. F. R. Jones, \Hecke algebra represen-        trivial knot", pp. 7{10 in Algorithmique, topologie
+   tations of braid groups and link polynomials", Ann.       et geometrie algebriques (Seville, 1987 and Toulouse,
+   of Math. (2) 126:2 (1987), 335{388.                       1988), edited by C. Hayat-Legrand and F. Sergeraert,
+                                                             Asterisque 192, Soc. math. France, Montrouge, 1990.
+[Kau man 1987a] L. H. Kau man, On knots, Annals            [Thistlethwaite 1985] M. B. Thistlethwaite, \Knot
+   of Mathematics Studies, Princeton University Press,       tabulations and related topics", pp. 1{76 in Aspects
+   Princeton, NJ, 1987.                                      of topology: In memory of Hugh Dowker, 1912{1982,
+[Kau man 1987b] L. H. Kau man, \State models and             edited by I. M. James and E. H. Kronheimer, London
+   the Jones polynomial", Topology 26:3 (1987), 395{         Math. Soc. Lecture Note Ser. 93, Cambridge Univ.
+   407.                                                      Press, Cambridge, 1985.
+[Lickorish 1988] W. B. R. Lickorish, \Polynomials for      [Welsh 1992] D. J. A. Welsh, \On the number of
+   links", Bull. London Math. Soc. 20:6 (1988), 558{         knots and links", pp. 713{718 in Sets, graphs and
+   588.                                                      numbers (Budapest, 1991), edited by D. M. Edited by
+                                                             G. Halasz, L. Lovasz and T. Sz}onyi, Colloq. Math.
+[Lickorish and Thistlethwaite 1988] W. B. R. Lickorish       Soc. Janos Bolyai 60, North-Holland, Amsterdam,
+   and M. B. Thistlethwaite, \Some links with nontriv-       1992.
+
+
+Oliver T. Dasbach, Universitat Dusseldorf, Mathematisches Institut, Abt. M.+D., Universitatsstrae 1, D-40225
+  Dusseldorf, Germany (kasten@math.uni-duesseldorf.de)
+Stefan Hougardy, Humboldt-Universitat zu Berlin, Institut fur Informatik, Unter den Linden 6, D-10099 Berlin,
+  Germany (hougardy@informatik.hu-berlin.de)
+
+
+Received November 3, 1993; revision received July 15, 1996; accepted October 2, 1996
+

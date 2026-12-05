@@ -1,0 +1,13 @@
+%
+\begingroup\makeatletter\ifx\SetFigFont\undefined%
+\gdef\SetFigFont#1#2#3#4#5{%
+  \reset@font\fontsize{#1}{#2pt}%
+  \fontfamily{#3}\fontseries{#4}\fontshape{#5}%
+  \selectfont}%
+\fi\endgroup%
+{\renewcommand{\dashlinestretch}{30}
+\begin{picture}(316,331)(0,-10)
+\put(158.000,420.500){\arc{375.000}{0.6435}{2.4981}}
+\put(158.000,-104.500){\arc{375.000}{3.7851}{5.6397}}
+\end{picture}
+}

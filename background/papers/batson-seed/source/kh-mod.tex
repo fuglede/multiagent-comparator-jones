@@ -1,0 +1,68 @@
+
+Khovanov homology is not just an abelian group: $Kh(L)$ a module over the component algebra
+\[ A_m = \F_2[X_1,\dots,X_m]/(X_1^2, X_2^2, \dotsc, X_m^2), \]
+see \cite{heddenni}.  The module structure is defined by choosing
+marked points $p_c$ on each component $c$ of $L$.  Then $X_c$ acts by
+$X_{p_c}$.
+
+In fact, this module structure extends to all the pages $E_k$.  The
+map $X_{p_c}$ shifts the $g$ gradings by $-1$, so it preserves the
+filtration $\calF^p$.  It remains to show that $X_p$ for a marked
+point $p$ is a chain map with respect to the total differential $d$
+and that the module structure induced on $E_k$ is independent of the
+choice of marked points.
+
+\begin{proposition}
+  Let $p$ be a marked point on $D$ away from the double points.  Then
+  we have that $dX_p = X_pd$.
+\end{proposition}
+\begin{proof}
+  $X_p$ commutes the Khovanov edge maps; this is the standard proof that it commutes
+  with $d_0$.  The deformation $d_1$ is also sum of edge maps, so the
+  proposition follows.
+\end{proof}
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{movepts.pdf}
+  \end{center}
+  \caption{Moving a marked point across a crossing.\label{moveptsfig}}
+\end{figure}
+
+\begin{proposition}
+  Let $p$ and $q$ be marked points on either side of crossing $i$ as
+  shown in Figure~\ref{moveptsfig}.  Then $X_p$ and $X_q$ are chain
+  homotopic.
+\end{proposition}
+\begin{proof}
+  We use the same chain homotopy $H$ as in the proof that the Khovanov
+  module is well-defined \cite{heddenni}:
+  \[ H = \sum_{\substack{\text{resolutions $I$} \\ I(i) = 1}} \calA(J_i, I), \]
+  where $J_i$ differs from $I$ solely at $i$.  Hedden and Ni show $X_p +
+  X_q = Hd_0 + d_0H$.  It remains for us to show that $Hd_1 + d_1H =
+  0$.  This is an immediate consequence of the facts that $H$ and
+  $d_1$ both decrease homological grading and that the reverse edge
+  maps commute.
+\end{proof}
+
+Since we use $\F$ coefficients to define the complex $C(D,w)$, we will first prove results regarding the action of $A^\F_m := A_m \otimes \F$. The Khovanov module of the unknot is just a copy of $A^\F_1$ viewed as a module over itself: $Kh(U)\cong \F[X]/(X^2)$. Disjoint union of links gives tensor products of modules, over the tensor product algebra; in particular, $Kh(U^m) \cong A^\F_m$.
+
+\begin{proposition}\label{totalhomfreerankone}
+Let $L$ be a $m$-component link with $\rank Kh(L) = 2^m$. Then if $D$ is any diagram for $L$, then the total homology $H_*(C(D,w))$ is a free rank-one module over the algebra $A^\F_m$.
+\end{proposition}
+\begin{proof}
+  By Proposition~\ref{PropUnknotComp}, the components of $L$ are all
+  unknots.  Order the components from $1$ to $m$.  Since we are only
+  interested total homology and its module structure, we can ignore
+  the $g$-filtration on $C(D, w)$.  We can produce a diagram $D'$ for
+  $U^m$ by swapping mixed crossings in $D$ so that at each crossing, the under-strand
+  has lower index than the over-strand.  As we saw in the proof of
+  Proposition~\ref{CrossingChangeProp}, $C(D, w)$ and $C(D', w)$
+  differ only by rescaling generators by elements of $\F$.  The action of $X_{c_p}$
+  commutes with rescaling generators. The total homology and $A_m^\F$ action are
+  also invariant under Reidemeister and marked point moves.  By such moves, $D'$ can
+  be transformed into $D''$, the standard diagram for $U^m$ with no
+  crossings: a disjoint collection of circles with marks.  The complex
+  for $D''$ has vanishing differential, and $H_*(C(D'', w))$ is
+  manifestly a free rank-one $A_m^\F$-module, as desired.
+\end{proof}

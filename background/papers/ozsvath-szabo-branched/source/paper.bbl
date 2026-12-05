@@ -1,0 +1,123 @@
+\begin{thebibliography}{10}
+
+\bibitem{AlmostAlternating}
+C.~C. Adams, J.~F. Brock, J.~Bugbee, and et~at.
+\newblock Almost alternating links.
+\newblock {\em Topology Appl.}, 46(2):151--165, 1992.
+
+\bibitem{BarNatan}
+D.~Bar-Natan.
+\newblock On {K}hovanov's categorification of the {J}ones polynomial.
+\newblock {\em Algebraic and Geometric Topology}, 2:337--370, 2002.
+
+\bibitem{Crowell}
+R.~Crowell.
+\newblock Genus of alternating link types.
+\newblock {\em Ann. of Math. (2)}, 69:258--275, 1959.
+
+\bibitem{Silva}
+V.~de~Silva.
+\newblock {\em Products in the symplectic {F}loer homology of {L}agrangian
+  intersections}.
+\newblock PhD thesis, Oxford University, 1999.
+
+\bibitem{FloerMaslov}
+A.~Floer.
+\newblock A relative {M}orse index for the symplectic action.
+\newblock {\em Comm. Pure Appl. Math.}, 41(4):393--407, 1988.
+
+\bibitem{FloerTriangles}
+A.~Floer.
+\newblock Instanton homology and {D}ehn surgery.
+\newblock In H.~Hofer, C.~H. Taubes, A.~Weinstein, and E.~Zehnder, editors,
+  {\em The Floer Memorial Volume}, number 133 in Progress in Mathematics, pages
+  77--97. Birkh{\"a}user, 1995.
+
+\bibitem{Froyshov}
+K.~A. Fr{\o}yshov.
+\newblock The {S}eiberg-{W}itten equations and four-manifolds with boundary.
+\newblock {\em Math. Res. Lett}, 3:373--390, 1996.
+
+\bibitem{FOOO}
+K.~Fukaya, Y-G. Oh, K.~Ono, and H.~Ohta.
+\newblock {\em Lagrangian intersection Floer theory---anomaly and obstruction}.
+\newblock Kyoto University, 2000.
+
+\bibitem{Jones}
+V.~F.~R. Jones.
+\newblock A polynomial invariant for knots via von {N}eumann algebras.
+\newblock {\em Bull. Amer. Math. Soc. (N.S.)}, 12(1):103--111, 1985.
+
+\bibitem{Kauffman}
+L.~H. Kauffman.
+\newblock State models and the {J}ones polynomial.
+\newblock {\em Topology}, 26(3):395--407, 1987.
+
+\bibitem{Khovanov}
+M.~Khovanov.
+\newblock A categorification of the {J}ones polynomial.
+\newblock math.QA/9908171, 1999.
+
+\bibitem{KhovTwo}
+M.~Khovanov.
+\newblock Patterns in knot cohomology {I}.
+\newblock math.QA/0201306, 2002.
+
+\bibitem{Lickorish}
+W.~B.~Raymond Lickorish.
+\newblock {\em An introduction to knot theory}, volume 175 of {\em Graduate
+  Texts in Mathematics}.
+\newblock Springer-Verlag, 1997.
+
+\bibitem{HolDiskTwo}
+P.~S. Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock Holomorphic disks and three-manifold invariants: properties and
+  applications.
+\newblock math.SG/0105202, To appear in {\em Annals of Math.}
+
+\bibitem{HolDiskFour}
+P.~S. Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock Holomorphic triangles and invariants for smooth four-manifolds.
+\newblock math.SG/0110169.
+
+\bibitem{NoteLens}
+P.~S. Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock On knot {F}loer homology and lens space surgeries.
+\newblock math.GT/0303017.
+
+\bibitem{HolDisk}
+P.~S. Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock Holomorphic disks and topological invariants for closed
+  three-manifolds.
+\newblock math.SG/0101206. To appear in {\em Annals of Math.}, 2001.
+
+\bibitem{AbsGraded}
+P.~S. Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock Absolutely graded {F}loer homologies and intersection forms for
+  four-manifolds with boundary.
+\newblock {\em Advances in Mathematics}, 173(2):179--261, 2003.
+
+\bibitem{SomePlumb}
+P.~S. Ozsv{\'a}th and Z.~Szab{\'o}.
+\newblock On the {F}loer homology of plumbed three-manifolds.
+\newblock {\em Geometry and Topology}, 7:185--224, 2003.
+
+\bibitem{SalamonZehnder}
+D.~Salamon and E.~Zehnder.
+\newblock Morse theory for periodic solutions of {H}amiltonian systems and the
+  {M}aslov index.
+\newblock {\em Comm. Pure Appl. Math.}, 45(10):1303--1360, 1992.
+
+\bibitem{QAssoc}
+G.~Tian.
+\newblock Quantum cohomology and its associativity.
+\newblock In R.~Bott, M.~Hopkins, A.~Jaffe, I.~Singer, D.~Stroock, and S-T.
+  Yau, editors, {\em Current Developments in Mathematics, 1995}, pages
+  361--401. Internat. Press, 1994.
+
+\bibitem{Mathematica}
+S.~Wolfram.
+\newblock {\em The Mathematica$\sp ®$ book. Fourth edition.}
+\newblock Wolfram Media, Inc., 1999.
+
+\end{thebibliography}

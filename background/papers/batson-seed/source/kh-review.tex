@@ -1,0 +1,82 @@
+(Following \cite{khovanov} and \cite{bncat}.)
+
+A crossing in a link diagram can be resolved in two ways, called the 0-resolution and 1-resolution in Figure~\ref{resolutionfig}. 
+A (complete) resolution of $D$ is a choice of resolution at each crossing. Order the crossings
+of $D$ from $1$ to $n$ so we can index complete resolutions by vertices in the hypercube $\{0, 1\}^n$.
+An edge in the cube connects a pair of resolutions $(I, J)$, where $J$ is obtained from $I$ by changing the $i^\text{th}$ digit from $0$ to $1$. A complete resolution $I$ yields a finite collection of circles in the plane, which we may also call $I$. An edge $(I,J)$ yields a cobordism from $I$ to $J$, given by the natural saddle cobordism from the $0$- to the $1$-resolution in a neighborhood of the changing crossing and the product cobordism elsewhere.
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{resolution.pdf}
+  \end{center}
+  \caption{The $0$ and $1$ resolutions associated to a
+    crossing.\label{resolutionfig}}
+\end{figure}
+
+A $(1 + 1)$-dimensional TQFT is determined by commutative Frobenius algebra \cite{ko}. We fix a ring of coefficients $R$, and let $\calA$ be the TQFT associated to the Frobenius algebra $V = H^*(S^2;R) = R[x]/(x^2)$. The diagonal map $i: S^2 \hookrightarrow S^2 \times S^2$ induces the multiplication $i^*:H^*(S^2 \times S^2)  \rightarrow H^*(S^2)$. The comultiplication comes from Poincar\'{e} duality, $PD\circ i_* \circ PD: H^*(S^2) \rightarrow H^*(S^2 \times S^2)$. More explicitly, the multiplication $m : V\otimes V\to V$ is given by
+\begin{align*}
+  m(1\otimes 1) &= 1 & m(x\otimes 1) &= x \\
+  m(1\otimes x) &= x & m(x\otimes x) &= 0,
+\end{align*}
+and the comultiplication $\Delta : V\to V\otimes V$ is given by
+\begin{align*}
+  \Delta(1) &= 1 & \Delta(x) &= 1\otimes x + x\otimes 1.
+\end{align*}
+
+The TQFT $\calA$ associates to a circle the $R$-module $V$ and
+ takes disjoint unions to tensor products. The pair of pants cobordism that merges
+two circles into one induces the multiplication map $m$, and the pair of pants cobordism that splits
+one circle into two induces the comultiplication map $\Delta$.
+
+Let $S = (x_1, \dotsc, x_p)$ be a collection of circles.  To simplify
+notation, we note that
+\begin{align*}
+  \calA(S) &= \bigotimes_{i=1}^p V \\
+  &= R[x_1, \dotsc, x_t]/(x_1^2, \dotsc, x_p^2).
+\end{align*}
+We will write elements of $V(S)$ as (commutative) products of
+the circles $x_i$ rather elements of the tensor product.  Such a
+product of circles is called a monomial of $S$.
+
+Applying the TQFT $\calA$ to the cube of resolutions, we obtain a
+cube-graded complex of $R$-modules.  For each resolution $I$, we have
+an $R$-module $\calA(I)$, and for each edge $(I, J)$, we have a
+homomorphism $\calA(I, J) : \calA(I)\to \calA(J)$.  Khovanov's complex
+is obtained by collapsing the cube-graded complex.  We set
+\[ C(D) = \bigoplus_{\text{resolutions $I$}} V(I). \]
+The differential $d_0 : C(D)\to C(D)$ is given by
+\[ d_0 = \sum_{\text{edges $(I, J)$}} (-1)^{n(I, J)} \calA(I, J), \]
+where, if $(I, J)$ differ at $i$,
+\[ n(I, J) = \#\{ I(k) = 1 \,|\, 1\le k < i \}. \]
+
+We define four related gradings on $C(D)$ as follows. Let $x \in V(I)$.
+The homological or $h$ grading is given by
+\[ h(x) = |I| - n_-(D), \]
+where $|I|$ number of 1 digits in $I$ and $n_-(D)$ is
+the number of negative crossings in $D$. Monomials in $V^{\otimes p}$ have a natural degree induced by 
+\[ \deg(1) = 0 \text{ and } \deg(x_i) = 2. \]
+The internal or $\ell$ grading is given by 
+\[ \ell(x) = \deg(x) - p(I) - \mbox{writhe}(D), \]
+where  $p(I)$ is the number of circles in the resolution $I$.
+The quantum or $q$ grading is given by
+\begin{align*}
+  q(x) &= h(x) - \ell(x) \\
+\end{align*}
+Finally, we define the $g$ grading, a normalization of the $q$ grading, by
+\[ g(x) = \frac{q(x) - m}{2}, \]
+where $m$ is the number of components of $L$. (It turns out that $g$ is always an integer \cite[\S 6.1]{khovanov}.)  The $g$ grading will induce the filtration on $C(D)$ in the definition of our spectral sequence.
+
+Khovanov's differential $d_0$ increases both $h$ and $\ell$ by $1$, so it preserves $q$ and $g$. Khovanov homology is
+\[ Kh(L) = H^*(C(D), d_0), \]
+and has a bigrading given by $(h,q)$.
+
+A choice of marked point on the diagram $D$ induces an endomorphism of
+Khovanov homology \cite{khpatterns}:  Let $p$ be a marked point on $L$
+away from the double points.  For a resolution $I$, let $x_p = x_p(I)$
+denote the circle of $I$ meeting $p$.  Define a map $X_p : C(D)\to
+C(D)$ by 
+\[ X_p(x) = x_px \]
+for $x \in V(I)$.
+The map $X_p$ is a chain map and shifts the $(h, q)$ bigrading by $(0,
+-2)$.  The map induced on homology, which we also call $X_p$, depends
+only on the marked component, and not on the choice of marked point.

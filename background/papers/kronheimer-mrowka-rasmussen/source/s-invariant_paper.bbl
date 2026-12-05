@@ -1,0 +1,65 @@
+\begin{thebibliography}{10}
+
+\bibitem{Donaldson-orientations}
+S.~K. Donaldson.
+\newblock The orientation of {Y}ang-{M}ills moduli spaces and {$4$}-manifold
+  topology.
+\newblock {\em J. Differential Geom.}, 26(3):397--428, 1987.
+
+\bibitem{FGMW}
+M.~Freedman, R.~Gompf, S.~Morrison, and K.~Walker.
+\newblock Man and machine thinking about the smooth 4-dimensional {P}oincar\'e
+  conjecture.
+\newblock {\em Quantum Topol.}, 1(2):171--208, 2010.
+
+\bibitem{Khovanov-1}
+M.~Khovanov.
+\newblock A categorification of the {J}ones polynomial.
+\newblock {\em Duke Math. J.}, 101(3):359--426, 2000.
+
+\bibitem{Khovanov-2}
+M.~Khovanov.
+\newblock Link homology and {F}robenius extensions.
+\newblock {\em Fund. Math.}, 190:179--190, 2006.
+
+\bibitem{Obstruction}
+P.~B. Kronheimer.
+\newblock An obstruction to removing intersection points in immersed surfaces.
+\newblock {\em Topology}, 36(4):931--962, 1997.
+
+\bibitem{KM-q-grading}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Filtrations on instanton homology.
+\newblock Preprint.
+
+\bibitem{GTES-II}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Gauge theory for embedded surfaces. {I}.
+\newblock {\em Topology}, 32(4):773--826, 1993.
+
+\bibitem{GTES-I}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Gauge theory for embedded surfaces. {II}.
+\newblock {\em Topology}, 34(1):37--97, 1995.
+
+\bibitem{KM-unknot}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Khovanov homology is an unknot-detector.
+\newblock {\em Publ. Math. IHES}, 113:97--208, 2012.
+
+\bibitem{KM-singular}
+P.~B. Kronheimer and T.~S. Mrowka.
+\newblock Knot homology groups from instantons.
+\newblock Preprint, to appear in Journal of Topology.
+
+\bibitem{Lee}
+E.~S. Lee.
+\newblock An endomorphism of the {K}hovanov invariant.
+\newblock {\em Adv. Math.}, 197(2):554--586, 2005.
+
+\bibitem{Rasmussen}
+J.~Rasmussen.
+\newblock Khovanov homology and the slice genus.
+\newblock {\em Invent. Math.}, 182(2):419--447, 2010.
+
+\end{thebibliography}

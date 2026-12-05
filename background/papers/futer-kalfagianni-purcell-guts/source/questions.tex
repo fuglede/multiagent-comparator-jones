@@ -1,0 +1,384 @@
+In this final chapter, we state some questions that arose from this
+work and speculate about future directions related to this project. In
+Section \ref{sec:efficient}, we discuss modifications of the diagram $D$ 
+that preserve $A$--adequacy. 
+ In Section \ref{sec:control}, we
+speculate about using normal surface theory in our polyhedral
+decomposition of $M_A$ to attack various open problems, for
+example the Cabling Conjecture and the determination of hyperbolic
+$A$--adequate knots.  In Section \ref{sec:other-states}, we discuss
+extending the results of this monograph to states other than the all--$A$
+(or all--$B$) state.  Finally, in Section \ref{sec:coarse}, we discuss
+a coarse form of the hyperbolic volume conjecture.
+
+
+\section{Efficient diagrams}\label{sec:efficient}
+To motivate our discussion of diagrammatic moves,  recall  the well-known \emph{Tait conjectures}\index{Tait conjectures for alternating links}
+for alternating links:
+\begin{enumerate}
+\item\label{i:alt-crossing} Any two reduced alternating projections of the same link have the same number of crossings.
+\item\label{i:alt-minimal} A reduced alternating diagram of  a link has the least number of crossings among all the projections of the link.
+\item\label{i:alt-flyping} Given two reduced, prime alternating  diagrams $D$ and $D'$ of the same link, it is possible to transform $D$ to $D'$ by a finite sequence of \emph{flypes}\index{flyping conjecture}.
+\end{enumerate}
+
+
+
+Statements \eqref{i:alt-crossing} and \eqref{i:alt-minimal} where proved by Kauffman \cite{KaufJones} and Murasugi \cite{murasugitait} using properties of the Jones polynomial.
+A shorter proof along similar lines was given by Turaev \cite{turaevsurface}.
+ Statement \eqref{i:alt-flyping}, which is known as the ``flyping conjecture"\index{flyping conjecture} was proven by Menasco and Thistlethwaite \cite{taitflype}. Note that the Jones polynomial is also used in that proof.
+
+One can ask to what extend the statements above can be generalized to semi-adequate links.
+It is easy to see that statements \eqref{i:alt-crossing} and \eqref{i:alt-minimal} are not true in this case: For instance, the two diagrams 
+in Example \ref{example:bad} on page \pageref{example:bad} are both $A$--adequate, but have different numbers of crossings. Nonetheless, some information is known about crossing numbers of semi-adequate diagrams:
+Stoimenow showed that the number of crossings of any  semi-adequate projection of a link is bounded above by a link invariant
+that is expressed in terms of the 2--variable Kauffman polynomial and the maximal Euler characteristic of the link.
+As a result, he concluded that each semi-adequate link has only finitely many semi-adequate reduced diagrams \cite[Theorem 1.1]{stoimenow}.
+In view of his work, it seems natural to ask for analogue of the flyping conjecture in the setting of semi-adequate links.
+
+\begin{problem}\label{prob:adequate-flypes} Find a set of diagrammatic moves that preserve $A$--adequacy and that suffice to pass between any pair of reduced, $A$--adequate diagrams of a link $K$.
+\end{problem}
+
+
+A solution to Problem \ref{prob:adequate-flypes} would help to clarify to what extent the various quantities introduced in this monograph actually depend on the choice of $A$--adequate diagram $D(K)$. 
+Recall the prime polyhedral decomposition of $M_A = S^3\cut S_A$ introduced above, and let
+$\beta'_K$ and $\epsilon_K$ be as in Definition \ref{def:stablevalue}
+on page \pageref{def:stablevalue}.  Since
+$\abs{\beta'_K}-1+\epsilon'_K$ is an invariant of $K$, Theorem
+\ref{thm:jonesguts} implies that the quantity $||E_c|| +
+\negeul(\guts(M_A))$ is also an invariant of $K$.  As noted earlier,
+$|| E_c||$ and $\negeul( \guts(M_A))$ are not, in general, invariants
+of $K$: they depend on the $A$--adequate diagram used. For instance,
+in Example \ref{example:bad} on page \pageref{example:bad}, we show
+that by modifying the diagram of a particular link, we can eliminate
+the quantity $|| E_c||$.  This example, along with the family of
+Montesinos links (see Theorem \ref{thm:monteguts} on page
+\pageref{thm:monteguts}), prompts the following question.
+
+\begin{question}\label{quest:allequal}\index{$E_c$!dependence on diagram}
+Let $K$ be a non-split, prime $A$--adequate link. Is there an
+$A$--adequate diagram $D(K)$, such that if we consider the
+corresponding prime polyhedral decomposition of $M_A(D) = S^3\cut
+S_A(D)$, we will have $|| E_c||=0$? This would imply that
+$$\negeul( \guts(M_A)) \:= \: \negeul (\GRA) \: = \: \abs{\beta'_K}-1+\epsilon'_K \, .$$
+\end{question}
+
+Among the more accessible special cases of Question
+\ref{quest:allequal} is the following.
+
+\begin{question}\label{quest:montegeneral}
+Does Theorem \ref{thm:monteguts} generalize to {\em all} Montesinos
+links? That is: can we remove the hypothesis that a reduced diagram
+$D(K)$ must contain at least three tangles of positive slope?
+\end{question}
+
+Note that if $D(K)$ has no positive tangles, then it is alternating,
+hence the conclusion of Theorem \ref{thm:monteguts} is known by
+\cite{lackenby:volume-alt}. If $D(K)$ has one positive tangle, then it
+is not $A$--adequate by Lemma \ref{lemma:monte-adequate}. Thus
+Question \ref{quest:montegeneral} is open only in the case where
+$D(K)$ contains exactly two tangles of positive slope.
+
+Another tractable special case of Question \ref{quest:allequal} is the
+following.
+
+\begin{question}\label{quest:tanglesgen}
+Let $K$ be an $A$--adequate link that can be depicted by a diagram  $D(K)$, obtained
+by Conway summation of alternating tangles. Each such link admits a Turaev surface\index{Turaev surface} of genus one \cite{dasbach-futer...}.
+Does there exist a (possibly different) diagram of $K$, for which $|| E_c|| = 0$?
+\end{question}
+
+
+Prior to this manuscript, there have been only a few cases in
+which the $\guts$ of essential surfaces have been explicitly
+understood and calculated for an infinite family of $3$--manifolds
+\cite{agol:guts, kuessner:guts, lackenby:volume-alt}.
+Affirmative answers to Questions \ref{quest:allequal},
+\ref{quest:montegeneral}, and \ref{quest:tanglesgen} would add to the
+list of these results, and could have further applications.  In
+particular, combined with Theorem \ref{thm:ast-estimate}, they would lead to
+new relations between quantum invariants and hyperbolic volume.
+
+\smallskip
+
+Next, recall from the end of Section \ref{sec:mod-diagram}, that given an
+$A$--adequate diagram $D:=D(K)$, we denote by $D^n$ the $n$--cabling of
+$D$ with the blackboard framing.  If $D$ is $A$--adequate then $D^n$
+is $A$--adequate for all $n\in {\NN}$.  Furthermore, we have
+$$\chi(\GRA (D^n)) =\chi(\GRA(D)),$$ for all $n\geq 1$.  In other
+words, the quantity $\chi(\GRA)$ remains invariant under cabling
+\cite[Chapter 5]{lickorish:book}.  Recall, from Corollary \ref{cor:cable} on page
+\pageref{cor:cable}, that the quantity $\negeul \guts(S^3 \cut
+S^n_A)+ || E_c(D^n)||$ is also invariant under planar cabling. This
+prompts the following question.
+
+\begin{question}\label{quest:cableques}\index{cabling}\index{$D^n$, the $n$--cabling of a diagram}\index{guts!stability under cabling}\index{cabling!effect on guts}
+Let $D:=D(K)$ be a prime, $A$--adequate diagram, of a link $K$.  For
+$n \geq 1$, let $D^n$ denote the $n$--cabling of $D$ using the
+blackboard framing.  Is it true that $ || E_c(D^n)||= || E_c(D)||$,
+hence $\negeul ( \guts(S^3 \cut S^n_A)) = \negeul (\guts(S^3 \cut
+S_A))$, for every $n$ as above?
+\end{question}
+
+We note that an affirmative answer to Question \ref{quest:cableques}
+would provide an intrinsic explanation for the fact that the
+coefficient $\beta'_n$ of the colored Jones polynomials stabilizes.
+\smallskip
+
+
+\section{Control over surfaces}\label{sec:control}
+
+In Chapters \ref{sec:ibundle} and \ref{sec:spanning}, we controlled
+pieces of the characteristic submanifold of $M_A$ by putting them in
+normal form with respect to the polyhedral decomposition constructed
+in Chapter \ref{sec:polyhedra}. The powerful tools of normal surface
+theory have been used (sometimes in disguise) to obtain a number of
+results about alternating knots and links: see, for example,
+\cite{lackenby:volume-alt, lackenby:tunnel, menasco:incompress,
+  menasco-thist}. It seems natural to ask what other results in
+this vein can be proved for $A$--adequate knots and links.
+
+One sample open problem that should be accessible using these methods
+is the following the following problem posed by Ozawa \cite{ozawa}.
+
+\begin{problem}\label{problem:composite}\index{prime!diagram}
+Prove that an $A$--adequate knot is prime if and only if \emph{every}
+$A$--adequate diagram without nugatory crossings is prime.
+\end{problem}
+
+Recall that one direction of the problem is Corollary
+\ref{cor:primelinkadequate} on page \pageref{cor:primelinkadequate}:
+if $K$ is prime and $D(K)$ has no nugatory crossings, then $D$ must be
+prime.  To attack the converse direction of the problem, one might try
+showing that if $K$ is not prime, then an $A$--adequate diagram $D(K)$
+cannot be prime.
+
+Suppose that $K$ is not prime, and $\Sigma \subset S^3 \setminus K$ is
+an essential, meridional annulus in the prime decomposition. Then,
+since $S_A$ is also an essential surface, $\Sigma$ can be moved by
+isotopy into a position where it intersects $S_A$ in a collection of
+essential arcs. Thus, after $\Sigma$ is cut along these arcs, it must
+intersect $M_A = S^3 \cut S_A$ in a disjoint union of EPDs. Now, all
+the machinery of Chapter \ref{sec:ibundle} can be used to analyze
+these EPDs, with the aim of proving that $D$ must not be prime.
+
+The same ideas can be used to attack other problems that depend on an
+understanding of ``small'' surfaces in the link complement. For
+example, if $\Sigma \subset S^3 \setminus K$ is an essential torus,
+then $\Sigma \cap S_A$ must consist of simple closed curves that are
+essential on both surfaces. Cutting $\Sigma$ along these curves, we
+conclude that $\Sigma \cap M_A$ is a union of annuli, which are
+contained in the maximal $I$--bundle of $M_A$. Thus once again, the
+machinery of Chapter \ref{sec:ibundle} can be brought to bear: by
+Lemma \ref{lemma:squares}, each annulus intersects the polyhedra in
+normal squares, and so on. This leads to the following question.
+
+\begin{problem}\label{problem:hyperbolic}
+Give characterization of hyperbolic $A$--adequate links in terms of
+their $A$--adequate diagrams.
+\end{problem}
+
+We are aware of only three families of $A$--adequate diagrams that
+depict non-hyperbolic links.  First, the standard diagram of a
+$(p,q)$--torus link (where $p > 0$ and $q < 0$) is a negative braid,
+hence $A$--adequate by the discussion following Definition
+\ref{def:positive-braid} on page \pageref{def:positive-braid}.
+Second, by Corollary \ref{cor:primelinkadequate} on page
+\pageref{cor:primelinkadequate}, a non-prime $A$--adequate diagram
+(without nugatory crossings) must depict a composite link. Third, a
+planar cable of (some of the components of) a link $K$ in an
+$A$--adequate diagram $D$ also produces an $A$--adequate diagram
+$D^n$, but clearly is not hyperbolic. Thus the following na\"ive
+question has a chance of a positive answer:
+
+\begin{question}\label{quest:hyperbolic}
+Suppose $D(K)$ is a prime $A$--adequate diagram that is not a planar
+cable and not the standard diagram of a $(p,q)$--torus link.  Is $K$
+necessarily hyperbolic?
+\end{question}
+
+
+
+A related open problem is the celebrated \emph{Cabling Conjecture},
+which implies that a hyperbolic knot $K$ does not have any reducible
+Dehn surgeries.  While the conjecture has been proved for large
+classes of knots \cite{eudave-munoz:band, luft-zhang:symmetric,
+  menasco-thist, scharlemann:reducible}, including all non-hyperbolic knots, 
+  it is still a major open
+problem.  Note that if a Dehn filling of a knot $K$ does contain an
+essential $2$--sphere, then $S^3 \setminus K$ must contain an
+essential planar surface $\Sigma$, whose boundary is the slope along
+which we perform the Dehn filling.  The Cabling Conjecture asserts
+that $K$ must be a cable knot and $\Sigma$ is the \emph{cabling
+  annulus}. Given existing work \cite{moser:torus-knot-surgery, scharlemann:reducible}, an equivalent formulation is that hyperbolic knots do not have any reducible surgeries.\index{cabling conjecture}
+  
+   If $K$ is an $A$--adequate knot, then our results here
+provide a nice ideal polyhedral decomposition of associated
+3--manifold $M_A$.  It would be interesting to attempt to analyze
+essential planar surfaces in $S^3 \setminus K$ by putting them in
+normal form with respect to this decomposition, to attack the
+following problem.
+
+
+\begin{problem}\label{problem:cabling}
+If $\Sigma$ is an essential planar surface in the complement of an
+$A$--adequate knot $K$, show that either $\partial \Sigma$ consists of
+meridians of $K$, or $\Sigma$ is a cabling annulus.  That is, prove
+the Cabling Conjecture for $A$--adequate knots.
+\end{problem}
+
+Recall that the class of $A$--adequate knots is very large; see Section
+\ref{subsec:largeclass} on page \pageref{subsec:largeclass}.
+Therefore, the resolution of Problem \ref{problem:cabling} would be a
+major step toward a proof of the Cabling Conjecture.
+
+
+\section{Other states}\label{sec:other-states}
+
+As we mentioned in Chapter \ref{sec:decomp}, one may associate many
+states to a link diagram.   Any choice of state $\sigma$ defines a
+state graph ${\G}_{\sigma}$ and a state surface $S_{\sigma}$ (see also
+\cite{fkp:PAMS}).  
+% \marginpar{DF:We partially answer this question, in remarks in various chapters. Revise this discussion accordinly.}
+A natural and interesting question is: to what
+extent do the methods and results of this manuscript generalize to
+states other than the all--$A$ and the all--$B$ state?  For example,
+one can ask the following question.
+\begin{question}\label{quest:find-good-state}\index{$S_\sigma$, state surface of $\sigma$}
+Does every knot $K$ admit a diagram $D(K)$ and a state $\sigma$ so
+that $S_{\sigma}$ is essential in $S^3 \setminus K$?
+\end{question}
+
+
+As we have seen
+in Sections
+\ref{subsec:generalization}, \ref{subsec:idealsigma}, 
+\ref{sec:gensigmahomo}, and \ref{subsec:spanningsigma}, all of our structural results about the polyhedral decomposition  generalize to state surfaces of
+ $\sigma$--homogeneous, $\sigma$--adequate  states. In particular,  the state surface $S_{\sigma}$ of such a state must be essential, recovering Ozawa's Theorem \ref{thm:ozawa}.
+In \cite{dasbach-futer...}, Dasbach, Futer, Kalfagianni, Lin, and
+Stoltzfus show that for any diagram $D(K)$, the entire Jones
+polynomial $J_K(t)$ can be computed from the  Bollob\'as--Riordan polynomial \cite{bo-ri, bo-ri1}
+of the \emph{ribbon graph}
+associated to the all--$A$ graph $\GA$ or the all--$B$ graph
+$\GB$. It is natural to ask whether these results extend to
+other states.
+\begin{question}
+Let $D(K)$ be a link diagram that is  $\sigma$--adequate and
+$\sigma$--homogeneous. Does the
+Bollob\'as--Riordan polynomial of the graph $\G_\sigma$
+associated to $\sigma$ carry all of the information in the Jones
+polynomial of $K$? How do these polynomials relate to the topology of
+the  state surface $S_\sigma$?
+\end{question}
+
+
+\section{A coarse volume conjecture}\label{sec:coarse}
+
+
+Our results here, as well as several recent articles
+\cite{dasbach-lin:head-tail, fkp:filling, fkp:conway, fkp:farey}, have
+established two--sided bounds on the hyperbolic volume of a link
+complement in terms of coefficients of the Jones and colored Jones
+polynomials. These results motivate the following question.
+
+\begin{define}\label{def:coarse}
+Let $f,g : Z \to \RR_+$ be functions from some (infinite) set $Z$ to
+the non-negative reals. We say that $f$ and $g$ are \emph{coarsely
+  related}\index{coarsely related} if there exist universal constants
+$C_1 \geq 1$ and $C_2 \geq 0$ such that
+$$C_1^{-1} f(x) - C_2 \: \leq \: g(x) \: \leq \: C_1 f(x) + C_2 \quad
+\forall x \in Z.$$ This notion is central in coarse geometry. For
+example, a function $\varphi: X \to Y$ between two metric spaces is a
+\emph{quasi-isometric embedding}\index{quasi-isometric embedding} if
+$d_X(x,x')$ is coarsely related to $d_Y(\varphi(x), \varphi(x'))$. Here, $Z = X \times X$.
+\end{define}
+
+\begin{question}[Coarse Volume Conjecture] \label{quest:voljp}\index{coarse volume conjecture}\index{volume conjecture!coarse}\index{hyperbolic volume!coarse volume conjecture}\index{$\beta_K$, $\beta_K'$!relation to volume}
+Does there exist a function $B(K)$ of the coefficients of the colored
+Jones polynomials of a knot $K$, such that for hyperbolic knots,
+$B(K)$ is coarsely related to hyperbolic volume?
+  
+Here, we are thinking of both $\vol : Z \to \RR_+$ and $B : Z \to
+\RR_+$ as functions on the set $Z$ of hyperbolic knots.
+\end{question}
+
+  
+Work of Garoufalidis and Le \cite{garoufalidisLe} implies that for a
+given link $K$, the sequence $\{ J^n_K(t)| n\in \NN \}$ is determined
+by finitely many values of $n$. This implies that the coefficients
+satisfy linear recursive relations with constant coefficients
+\cite{garquasi}.  For $A$--adequate links, the recursive relations
+between coefficients of $J^n_K(t)$ manifest themselves in the
+stabilization properties discussed in Lemma \ref{lemma:stabilized} on
+page \pageref{lemma:stabilized}, and Definition \ref{def:stablevalue}
+on page \pageref{def:stablevalue}.  Lemma \ref{lemma:stabilized} is
+not true for arbitrary knots. However, numerical evidence and
+calculations (by Armond, Dasbach, Garoufalidis, van der Veen, Zagier,
+etc.)
+prompt the question of whether the first and last two coefficients of
+$J^n_K(t)$ ``eventually" become periodic.
+
+\begin{question} \label{quest:periodic}
+Given a knot $K$, do there exist a ``stable'' integer $N = N(K)>0$ and a ``period" $p=p(K)>0$, depending
+on $K$, such that for all $m \geq N$ where $m-N$ is a multiple of $p$,
+$$ \abs{\alpha_m} = \abs{\alpha_N}, \quad \abs{\beta_m}=\abs{\beta_N}, \quad
+\abs{\beta'_m}=\abs{\beta'_N}, \quad  \abs{ \alpha'_m }=\abs{ \alpha'_N} \ ? $$
+\end{question}
+
+As discussed above,  for knots that are both $A$ and $B$--adequate, any integer $N\geq2$ is ``stable" with period $p=1$.
+Examples show that in general, we cannot hope that $p=1$ for arbitrary knots. For example, \cite[Proposition 6.1]{codyoliver} states that for 
+several families of torus knots we have $p=2$.
+In general, 
+if the answer to Question \ref{quest:periodic} is \emph{yes}, then we
+if we take $N$ to be the smallest ``stable" integer then we may consider the $4p$ values
+\begin{equation}\label{eq:periodic}
+ \abs{\alpha_m}, \quad \abs{\beta_m}, \quad  \abs{\beta'_m}, \quad  
+ \abs{\alpha'_m} , \quad {\rm for} \quad  N\leq m\leq N+p-1.
+ \end{equation}
+The results \cite{dasbach-lin:head-tail, fkp:filling, fkp:conway,
+  fkp:farey}, as well as Corollary \ref{cor:jones-volumemonte} in Chapter \ref{sec:applications}, prompt the question of whether this family of coefficients of $J^n_K(t)$ 
+determines the volume of $K$ up to a bounded constant.
+
+%	To illustrate this, assume for notational simplicity that $K$ is a hyperbolic knot
+%	with period $p=1$.
+%	Then we can define the stabilized coefficients
+%	$$ \alpha_K := \abs{\alpha_N}, \quad \beta_K:= \abs{\beta_N}, \quad   \beta'_K :=\abs{\beta'_N}, \quad   \alpha'_K:=
+%	 \abs{\alpha'_N} \, , $$
+%	just as in  Definition \ref{def:stablevalue} on page
+%	\pageref{def:stablevalue}.
+%	
+%	The following question asks whether these stable coefficients of $J^n_K(t)$ 
+%	provide functions $B(K)$ for Question
+%	\ref{quest:voljp}.
+
+	
+\begin{question}\label{quest:volconj-special}\index{stable coefficients!relation to volume}
+Suppose the answer  to Question \ref{quest:periodic} is \emph{yes}, and the stable values 
+$ \abs{\alpha_m}$ $\abs{\beta_m}$, $\abs{\beta'_m}$, $\abs{\alpha'_m}$ of equation \eqref{eq:periodic} are well--defined.
+Is there a function $B(K)$ of these stable coefficients
+that is coarsely related to the hyperbolic volume $\vol(S^3\setminus K)$?
+\end{question}
+
+\begin{remark} If $K$ is an alternating knot then $ \beta_K, \beta'_K $
+are equal to the second and penultimate coefficient  of the ordinary Jones polynomial
+$J_K(t)$, respectively.  Since the quantity $\abs{ \beta_K}+ \abs{\beta'_K }$ provides two sided bounds on the volume of
+hyperbolic alternating links one may wonder whether there is a function of the second and the penultimate coefficient of 
+$J_K(t)$ that controls the volume of all hyperbolic knots $K$. In \cite[Theorem 6.8]{fkp:farey} we show that is is not the case. That is
+there is no single function of the the second and the penultimate coefficient of 
+the Jones polynomial that can control the volume of all hyperbolic knots.
+\end{remark}
+Finally, we note that the quantity on the right-hand side of the
+equation in the statement of Theorem \ref{thm:jonesguts} can be
+rewritten in the form $\abs{\beta'_K}-\abs{\alpha'_K}+\epsilon'_K$.
+In the view of this observation, it is tempting to ask whether
+analogues of Theorem \ref{thm:jonesguts} on page
+\pageref{thm:jonesguts} hold for \emph{all} knots.
+
+\begin{question}\label{quest:jonesguts-analogue}
+Given a knot $K$ for which the stable coefficients of Question \ref{quest:periodic} exist, is there an essential spanning surface $S$ with
+boundary $K$ such that the stable coefficients $\alpha'_K, \beta'_K$
+capture the topology of $S^3\cut S$ in the sense of Theorem
+\ref{thm:jonesguts}, Corollary \ref{cor:beta-fiber}, and Theorem
+\ref{thm:fibroid-detect}?
+\end{question}
+
+	

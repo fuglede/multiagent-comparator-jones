@@ -1,0 +1,344 @@
+\begin{theindex}
+
+  \item $A$--adequate, \hyperpage{12}, \hyperpage{44}, \hyperpage{53}
+  \item $A$--region, \hyperpage{94}, \hyperpage{117}
+    \subitem example, \hyperpage{94}
+  \item $A$--resolution, \hyperpage{10}
+  \item $B$--adequate, \hyperpage{12}
+  \item $B$--resolution, \hyperpage{10}
+  \item $D^n$, the $n$--cabling of a diagram, \hyperpage{96}, 
+		\hyperpage{163}
+  \item $E_c$, \hyperpage{87}, \hyperpage{89}, \hyperpage{91}
+    \subitem dependence on diagram, \hyperpage{96}, \hyperpage{162}
+    \subitem role in computing guts, \hyperpage{92}
+  \item $E_l$, \hyperpage{87}, \hyperpage{91}
+  \item $E_l(P)$, \hyperpage{85}
+  \item $E_s$, \hyperpage{87}
+  \item $H_A$, graph of the $A$--resolution, \hyperpage{23}
+    \subitem example, \hyperpage{24}
+  \item $I$--bundle, \hyperpage{59}
+    \subitem is spanned by EPDs, \hyperpage{61}
+    \subitem non-trivial component, \hyperpage{59}
+  \item $M\cut S_A$, \hyperpage{11}
+  \item $M_A = S^3 \cut S_A$, \hyperpage{11}, \hyperpage{25}
+  \item $S^3 \cut S_A$, or $S^3$ cut along $S_A$, \hyperpage{25}
+  \item $S_A$, all--$A$ state surface, \hyperpage{24}
+    \subitem example, \hyperpage{24}
+    \subitem is incompressible, \hyperpage{53}
+  \item $S_\sigma$, state surface of $\sigma$, \hyperpage{24}, 
+		\hyperpage{164}
+  \item $\CalD$, collection of white disks (faces), \hyperpage{27}
+  \item $\GA$, $\GB$: state graph, \hyperpage{11}
+  \item $\GRA$, $\GRB$: reduced state graph, \hyperpage{11}
+    \subitem detects fiber surfaces, \hyperpage{89}
+    \subitem relation to guts, \hyperpage{92}, \hyperpage{95}, 
+		\hyperpage{117}, \hyperpage{131}
+    \subitem relation to Jones coefficients, \hyperpage{156}
+    \subitem relation to twist number, \hyperpage{150}, \hyperpage{153}
+    \subitem relation to volume, \hyperpage{148}
+  \item $\beta_K$, $\beta_K'$, \hyperpage{16}, \hyperpage{156}
+    \subitem detects book of $I$--bundles, \hyperpage{157}
+    \subitem detects fiber surfaces, \hyperpage{157}
+    \subitem in terms of $\chi(\GRA)$ or $\chi(\GRB)$, \hyperpage{156}
+    \subitem relation to guts, \hyperpage{158}
+    \subitem relation to volume, \hyperpage{160}, \hyperpage{165}
+  \item $\epsilon_K$, $\epsilon'_K$, \hyperpage{156}
+  \item $\sigma$--adequate, \hyperpage{14}, \hyperpage{37}
+  \item $\sigma$--homogeneous, \hyperpage{14}, \hyperpage{37}
+  \item $\negeul(Y)$, $\chi_+(Y)$, \hyperpage{13}
+  \item $b_A$: number of bigons in $A$--regions, \hyperpage{117}
+  \item $m_A$, \hyperpage{117}
+    \subitem role in estimating guts, \hyperpage{117}, \hyperpage{125}
+  \item $n_{\rm sep}$, \hyperpage{87}, \hyperpage{91}
+  \item $s_A = s_A(D)$, \hyperpage{23}
+  \item $s_B = s_B(D)$, \hyperpage{23}
+  \item $t(D)$, \hyperindexformat{\see{twist number}}{149}
+
+  \indexspace
+
+  \item adequate diagram, \hyperpage{12}, \hyperpage{44}
+  \item adjacent arc (to segment), \hyperpage{100}
+  \item Adjacent loop lemma, \hyperpage{105}
+  \item admissible, \hyperpage{130, 131}
+  \item all--$A$ state, \hyperpage{11}, \hyperpage{23}
+  \item all--$B$ state, \hyperpage{11}, \hyperpage{23}
+
+  \indexspace
+
+  \item belted sum, \hyperpage{154}
+  \item book of $I$--bundles, \hyperpage{12}
+    \subitem detected by Jones coefficient, \hyperpage{157}
+  \item boundary slope, \hyperpage{10}, \hyperpage{15}
+  \item braid, \hyperpage{148}
+    \subitem generators ($\sigma _1, \ldots  , \sigma _{n-1}$), 
+		\hyperpage{148}
+    \subitem hyperbolic volume, \hyperpage{149}, \hyperpage{160}
+    \subitem positive, negative, \hyperpage{149}
+  \item brick, \hyperpage{118}
+  \item bridge, \hyperpage{118}, \hyperpage{138}
+
+  \indexspace
+
+  \item cabling, \hyperpage{96}, \hyperpage{163}
+    \subitem effect on guts, \hyperpage{96}, \hyperpage{163}
+  \item cabling conjecture, \hyperpage{164}
+  \item characteristic submanifold, \hyperpage{59}
+  \item clockwise map, \hyperpage{63}
+    \subitem example, \hyperpage{64}
+  \item coarse volume conjecture, \hyperpage{165}
+  \item coarsely related, \hyperpage{165}
+  \item color pair (of an EPD), \hyperpage{118}
+  \item colored Jones polynomial, \hyperpage{15}, \hyperpage{156}
+    \subitem stable coefficients, \hyperpage{156}
+    \subitem volume conjecture, \hyperpage{18}
+  \item complex EPD, \hyperpage{17}, \hyperpage{82}
+  \item continued fraction expansion, \hyperpage{129}
+  \item cyclic sum, \hyperpage{128}
+
+  \indexspace
+
+  \item denominator closure, \hyperpage{118}, \hyperpage{128}
+  \item directed spine (for shaded face), \hyperpage{42}
+    \subitem is a tree, \hyperpage{48}
+  \item downstream, \hyperpage{42}
+  \item Downstream lemma, \hyperpage{47}
+
+  \indexspace
+
+  \item Entering polyhedral region lemma, \hyperpage{69}
+  \item EPD, \hyperpage{17}, \hyperpage{60}
+    \subitem complex, \hyperpage{17}, \hyperpage{82}
+    \subitem determines two-edge loop, \hyperpage{100}, \hyperpage{119}
+    \subitem semi-simple, \hyperpage{82}
+    \subitem simple, \hyperpage{82}
+    \subitem Types $\mathcal  {A}$ through $\mathcal  {G}$, 
+		\hyperpage{101}
+  \item EPD to oriented square lemma, \hyperpage{99}
+  \item Escher stairs lemma, \hyperpage{43}
+  \item essential product disk (EPD), \hyperpage{17}, \hyperpage{60}
+  \item essential surface, \hyperpage{11}
+
+  \indexspace
+
+  \item fiber
+    \subitem detected by Jones coefficient, \hyperpage{157}
+    \subitem detected by reduced graph $\GRA$, \hyperpage{89}
+  \item fibroid, \hyperpage{12}
+    \subitem detected by Jones coefficient, \hyperpage{157}
+  \item flyping conjecture, \hyperpage{161}
+  \item Full staircase lemma, \hyperpage{112}
+
+  \indexspace
+
+  \item gluing map, \hyperpage{63}
+  \item graph of the $A$--resolution, $H_A$, \hyperpage{23}
+  \item Gromov norm, \hyperpage{8}
+  \item guts, \hyperpage{12}, \hyperpage{59}
+    \subitem for Montesinos links, \hyperpage{131}, \hyperpage{159}
+    \subitem give volume estimates, \hyperpage{147}
+    \subitem in terms of $\chi(\GRA)$, \hyperpage{92}, \hyperpage{95}, 
+		\hyperpage{117}
+    \subitem in terms of Jones coefficients, \hyperpage{158}
+    \subitem stability under cabling, \hyperpage{96}, \hyperpage{163}
+
+  \indexspace
+
+  \item half-disk, \hyperpage{44}
+  \item head
+    \subitem of shaded face, \hyperpage{135}
+    \subitem of tentacle, \hyperpage{32}
+  \item Head locator lemma, \hyperpage{135}
+  \item homogeneous state, \hyperpage{14}
+  \item hyperbolic volume, \hyperpage{8}, \hyperpage{147}
+    \subitem bounded below by guts, \hyperpage{147}
+    \subitem coarse volume conjecture, \hyperpage{165}
+    \subitem in terms of $\chi(\GRA)$, \hyperpage{148}
+    \subitem in terms of Jones coefficients, \hyperpage{160}
+    \subitem in terms of twist number, \hyperpage{149}, \hyperpage{153}
+    \subitem of Montesinos links, \hyperpage{153}, \hyperpage{160}
+    \subitem of positive braids, \hyperpage{149}, \hyperpage{160}
+    \subitem volume conjecture, \hyperpage{18}
+
+  \indexspace
+
+  \item ideal polyhedron, \hyperpage{25}
+  \item innermost disk, \hyperpage{26}, \hyperpage{42}
+
+  \indexspace
+
+  \item JSJ decomposition, \hyperpage{7}, \hyperpage{12}
+    \subitem characteristic submanifold, \hyperpage{59}
+
+  \indexspace
+
+  \item length (of a Montesinos link), \hyperpage{129}
+  \item long resolution, \hyperpage{94}
+    \subitem example, \hyperpage{94}
+  \item lower polyhedra, \hyperpage{27, 28}, \hyperpage{36}
+    \subitem example, \hyperpage{29}
+
+  \indexspace
+
+  \item marked rational tangle, \hyperpage{127}
+  \item Montesinos link, \hyperpage{128}
+    \subitem admissible diagram, \hyperpage{131}
+    \subitem guts of state surface, \hyperpage{131}, \hyperpage{159}
+    \subitem hyperbolic volume, \hyperpage{153}, \hyperpage{160}
+    \subitem length, \hyperpage{129}
+    \subitem reduced diagram, \hyperpage{130}
+
+  \indexspace
+
+  \item negative block, \hyperpage{132}
+    \subitem example, \hyperpage{132}
+  \item negative Euler characteristic, \hyperpage{13}
+  \item negative tangle, \hyperpage{130}
+  \item No normal bigons proposition, \hyperpage{52}
+  \item non-prime
+    \subitem arc, \hyperpage{33}
+    \subitem graph, \hyperpage{33}
+    \subitem half-disk, \hyperpage{44}
+    \subitem switch, \hyperpage{34}, \hyperpage{42}
+  \item non-trivial component of $I$--bundle, \hyperpage{59}
+  \item normal
+    \subitem bigon, \hyperpage{51}
+    \subitem disk, \hyperpage{51}
+    \subitem form for a surface, \hyperpage{51}
+    \subitem square, \hyperpage{62}
+    \subitem trapezoid, \hyperpage{67}
+  \item numerator closure, \hyperpage{118}, \hyperpage{128}, 
+		\hyperpage{154}
+
+  \indexspace
+
+  \item opposite sides (of a brick), \hyperpage{118}
+  \item Opposite sides lemma, \hyperpage{68}
+  \item outermost non-prime arc, \hyperpage{115}
+
+  \indexspace
+
+  \item parabolic compression disk, \hyperpage{61}
+  \item parabolic locus, \hyperpage{11}
+  \item parabolically compressible, \hyperpage{61}
+  \item parabolically incompressible to one side (\pitos), 
+		\hyperpage{82}
+  \item Parallel stairs lemma, \hyperpage{49}
+  \item polyhedral region, \hyperpage{49}
+  \item positive braid, \hyperpage{149}
+    \subitem hyperbolic volume, \hyperpage{149}, \hyperpage{160}
+  \item positive tangle, \hyperpage{130}
+  \item prime
+    \subitem diagram, \hyperpage{16}, \hyperpage{33}, \hyperpage{54}, 
+		\hyperpage{102}, \hyperpage{163}
+    \subitem polyhedron, \hyperpage{35}, \hyperpage{51}
+  \item prime decomposition, \hyperpage{34, 35}, \hyperpage{52}
+    \subitem example, \hyperpage{34, 35}
+  \item Product rectangle in white face lemma, \hyperpage{73}
+
+  \indexspace
+
+  \item quasi-isometric embedding, \hyperpage{165}
+
+  \indexspace
+
+  \item rational tangle, \hyperpage{127}
+    \subitem marked, \hyperpage{127}
+  \item reduced Montesinos diagram, \hyperpage{130}
+  \item reduced state graph, \hyperpage{10}
+  \item right--down staircase, \hyperpage{43}
+
+  \indexspace
+
+  \item same side (of a brick), \hyperpage{118}
+  \item segment, \hyperpage{23}
+  \item Seifert genus, \hyperpage{157}
+  \item semi-adequate diagram, \hyperpage{12}
+  \item semi-alternating diagram, \hyperpage{118}
+  \item semi-simple EPD, \hyperpage{82}
+  \item shaded face, \hyperpage{27, 28}, \hyperpage{42}
+    \subitem directed spine, \hyperpage{42}
+    \subitem head, \hyperpage{135}
+    \subitem innermost disk, \hyperpage{42}, \hyperpage{135}
+    \subitem non-prime switch, \hyperpage{34}, \hyperpage{42}
+    \subitem tentacle, \hyperpage{31, 32}, \hyperpage{42}
+  \item short resolution, \hyperpage{94}, \hyperpage{117}
+    \subitem example, \hyperpage{94}
+  \item Shortcut lemma, \hyperpage{44}
+  \item simple EPD, \hyperpage{82}
+  \item simple with respect to shaded face, \hyperpage{43}
+  \item simplicial volume, \hyperpage{8}
+  \item slope conjecture, \hyperpage{15}, \hyperpage{156}
+  \item slope of rational tangle, \hyperpage{127}
+  \item soup can, \hyperpage{25}
+  \item spans, \hyperpage{20}, \hyperpage{61}
+  \item stable coefficients, \hyperpage{156}
+    \subitem relation to volume, \hyperpage{166}
+  \item stable value, \hyperpage{16}, \hyperpage{156}
+  \item Staircase extension lemma, \hyperpage{46}
+  \item state, \hyperpage{10}, \hyperpage{23}
+    \subitem all--$A$ state, \hyperpage{11}, \hyperpage{23}
+    \subitem all--$B$ state, \hyperpage{11}, \hyperpage{23}
+    \subitem homogeneous, \hyperpage{14}
+  \item state circle, \hyperpage{23}
+    \subitem wandering, \hyperpage{150}
+  \item state graph, \hyperpage{10}
+    \subitem reduced, \hyperpage{10}
+  \item state surface, \hyperpage{11}, \hyperpage{24}
+  \item strongly alternating tangle, \hyperpage{118}
+  \item sum of tangles, \hyperpage{127}
+    \subitem belted, \hyperpage{154}
+    \subitem trivial, \hyperpage{128}
+  \item support (of brick), \hyperpage{122}
+
+  \indexspace
+
+  \item tail (of tentacle), \hyperpage{32}
+  \item Tait conjectures for alternating links, \hyperpage{161}
+  \item tangle
+    \subitem positive, negative, \hyperpage{130}
+    \subitem rational, \hyperpage{127}
+  \item tentacle, \hyperpage{31, 32}, \hyperpage{42}
+    \subitem head, \hyperpage{32}
+    \subitem tail, \hyperpage{32}
+  \item tentacle chasing, \hyperpage{21}, \hyperpage{41}, 
+		\hyperpage{46}, \hyperpage{67}, \hyperpage{103}
+  \item topological quantum field theory (TQFT), \hyperpage{8}
+  \item Turaev surface, \hyperpage{9}, \hyperpage{152}, \hyperpage{162}
+  \item twist number, \hyperpage{16}, \hyperpage{149}
+    \subitem and hyperbolic volume, \hyperpage{9}, \hyperpage{149}, 
+		\hyperpage{153}
+    \subitem in terms of $\chi(\GRA)$, \hyperpage{150}, \hyperpage{153}
+  \item twist reduced, \hyperpage{16}
+  \item twist region, \hyperpage{16}, \hyperpage{149}
+    \subitem long and short resolutions, \hyperpage{94}
+  \item two-edge loop, \hyperpage{16}, \hyperpage{100}
+  \item Types $\mathcal  {A}$ through $\mathcal  {G}$ (of EPDs), 
+		\hyperpage{101}
+
+  \indexspace
+
+  \item upper 3--ball, \hyperpage{19}, \hyperpage{27}
+    \subitem actually a polyhedron, \hyperpage{48}
+    \subitem ideal edge, \hyperpage{31}
+    \subitem ideal vertex, \hyperpage{31}
+    \subitem shaded face, \hyperpage{31}
+  \item upper polyhedron, \hyperpage{27}
+  \item upstream, \hyperpage{42}
+  \item Utility lemma, \hyperpage{47}
+
+  \indexspace
+
+  \item volume, \hyperindexformat{\see{hyperbolic volume}}{147}
+  \item volume conjecture, \hyperpage{9}, \hyperpage{18}
+    \subitem coarse, \hyperpage{165}
+
+  \indexspace
+
+  \item white face, \hyperpage{26}
+    \subitem example, \hyperpage{27}
+
+  \indexspace
+
+  \item zig-zag, \hyperpage{100}
+
+\end{theindex}

@@ -1,0 +1,633 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amsthm}
+\usepackage{amssymb}
+\usepackage{euscript}
+
+\input epsf
+
+\setlength{\oddsidemargin}{0.25in}  
+\setlength{\evensidemargin}{0.25in} 
+\setlength{\topmargin}{-0.25in}  
+\setlength{\textwidth}{6.0in}  
+\setlength{\textheight}{9.0in} 
+
+%%% for numbering theorems and equations
+
+\numberwithin{equation}{section} 
+
+%%% The following environments have italized body,
+%%% like in a theorem.
+
+\newtheorem{thm}[equation]{Theorem}
+\newtheorem{prop}[equation]{Proposition}
+\newtheorem{cor}[equation]{Corollary}
+\newtheorem{lemma}[equation]{Lemma}
+
+%%% The following environments have roman body.
+
+\theoremstyle{definition}
+\newtheorem{defn}[equation]{Definition}
+\newtheorem{eg}[equation]{Example}
+\newtheorem{rmk}[equation]{Remark}
+
+%%% user-defined functions
+
+\newcommand{\cn}{\mathcal{C}}
+\newcommand{\bcn}{\overline{\mathcal{C}}}
+\newcommand{\hm}{\mathcal{H}}
+\newcommand{\bhm}{\overline{\mathcal{H}}}
+\newcommand{\nhm}{\textsl{H}}
+\newcommand{\nbhm}{\overline{\textsl{H}}}
+
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\sgn}{sign}
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\Coker}{Coker}
+\DeclareMathOperator{\Img}{Im}
+
+\newcommand{\my}{\Phi}
+\newcommand{\myd}{(\my + d)}
+\newcommand{\mydpr}{(\my' + d')}
+
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\fa}{\mathbf{a}}
+\newcommand{\fb}{\mathbf{b}}
+\newcommand{\A}{\mathbf{A}}
+\newcommand{\M}{\mathbf{M}}
+\newcommand{\indI}{\mathcal{I}}
+\newcommand{\indJ}{\mathcal{J}}
+\newcommand{\isom}{\rho}
+
+\begin{document}
+
+\title{On Khovanov invariant for alternating links}
+\author{Eun Soo Lee}
+
+\begin{abstract}
+We prove the first conjecture of Bar-Natan, Garoufalidis, and Khovanov on the Khovanov invariant for alternating knots.
+\end{abstract}
+
+\date{\today}
+% \subjclass{57M27}
+% \keywords{}
+
+
+\address{Department of Mathematics, MIT, Cambridge, MA 02139, U.S.A.}
+\email{eslee@math.mit.edu}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\renewcommand{\baselinestretch}{1.5}\tiny\normalsize
+
+\section{Introduction}
+
+In \cite{K}, Khovanov constructed an invariant of (relatively) oriented knots and links from the cohomology of a complex over resolutions of a link diagram.
+   His invariant is a sequence of graded abelian groups which specializes to the Jones polynomial by taking Euler characteristic of ranks of those cohomology groups for each grade.
+   In \cite{B} and \cite{B2}, Bar-Natan computed this invariant for the prime knots of up to 11 crossings. From his data, Bar-Natan, Garoufalidis, and Khovanov
+formulated two conjectures on the values of Khovanov
+invariant for alternating knots in \cite{B} and \cite{G}.
+
+Their second conjecture was proved in \cite{L}.
+   
+\begin{thm}[Conjecture 2 in \cite{B} and \cite{G}]
+\label{thm:conj2}
+   For any alternating knot $L$, 
+\[Kh(L)(t,q) \buildrel \textrm{def} \over = \sum t^i q^j \dim \hm^{i,j}(L)\] 
+is supported in two lines $\deg(q) = 2 \deg(t) - \sigma(L) \pm 1 $. In other words,
+\[Kh(L)(t,q) = q^{-\sigma(L)}(q^{-1} \cdot A(tq^2) + q \cdot B(tq^2)) \]
+for some polynomials $A$ and $B$. $\sigma(L)$ is the signature of a knot $L$.
+\end{thm}
+
+$\hm(L)$ denotes the Khovanov invariant of $L$.
+
+Theorem \ref{thm:conj2}, in fact, holds for any (relatively) oriented nonsplit alternating link $L$.
+
+
+\begin{thm}[Conjecture 1 in \cite{B} and \cite{G}]
+\label{thm:conj1}
+For an alternating knot $L$, its Khovanov invariants $\hm^{i,j}(L)$ of degree difference $(1,4)$ are paired except in the 0th cohomology group.
+
+More precisely, in terms of the polynomial $Kh(L)$, the equality 
+\[ Kh(L)(t,q) = q^{-s} (q^{-1} + q) + (q^{-1} + t q^2 \cdot q) \cdot C(t,q) \] 
+holds for some integer $s$ and some polynomial $C$.
+\end{thm}
+
+Theorem \ref{thm:conj1} was extended to (relatively) oriented nonsplit alternating links in theorem \ref{thm:conj1-ext}.
+
+Combining theorems \ref{thm:conj2} and \ref{thm:conj1}, we can write $Kh(L)$ as
+\[ Kh(L)(t,q) = q^{-\sigma(L)} \{ (q^{-1} + q) + (q^{-1} + t q^2 \cdot q) \cdot Kh'(L)(t q^2)\} \] 
+for some polynomial $Kh'(L)$.
+ 
+As it is discussed in \cite{B} and \cite{G}, theorems \ref{thm:conj2} and \ref{thm:conj1} imply that the Khovanov invariant, or equivalently the associated polynomial $Kh(L)$, of an alternating knot $L$ is completely determined by the Jones polynomial and the signature of $L$.
+
+Fortunately, that is not the case for nonalternating knots. A counterexample can be found in \cite{B2}: $10_{136}$ and $11^n_{92}$ both have signature $-2$ and the same Jones polynomial, but their Khovanov invariants do not agree.
+
+For notations and terminologies related to Khovanov invariant, we follow \cite{K} and \cite{L}. We will concentrate only on a specialized case with coefficients in $\mathbb{Q}$. 
+   We only need a relative orientation to define Khovanov invariant, so an orientation and oriented should be read as a relative orientation and relatively oriented from now on.
+
+\bigskip
+\section{The map $\my$}
+
+Theorem \ref{thm:conj1} states that there is an almost pairing of cohomology groups of degree difference (1,4), so it is natural to
+think of a map of degree (1,4) on the cohomology groups.
+
+On chain level, the map $\my$ is defined in the same fashion as
+the coboundary map. Instead of
+\begin{eqnarray*}
+\1 \otimes \1 &\buildrel m \over \longmapsto& \1 \\
+\1 \otimes \x,  \x \otimes \1  &\buildrel m \over \longmapsto& \x \\
+\x \otimes \x &\buildrel m \over \longmapsto& 0 \\
+\1 &\buildrel \Delta \over \longmapsto& \1 \otimes \x  + \x \otimes \1 \\
+\x &\buildrel \Delta \over \longmapsto& \x \otimes \x 
+\end{eqnarray*}
+$\my$'s assignment is as follows.
+\begin{eqnarray*}
+\1 \otimes \1, \1 \otimes \x,  \x \otimes \1  &\buildrel m_{\my} \over \longmapsto& 0 \\
+\x \otimes \x &\buildrel m_{\my} \over \longmapsto& \1 \\
+\1 &\buildrel \Delta_{\my} \over \longmapsto& 0 \\
+\x &\buildrel \Delta_{\my} \over \longmapsto& \1 \otimes \1 
+\end{eqnarray*}
+
+Khovanov's idea of categorification (\cite{K}) ensures that $\my^2=0$ if the following statements are true.
+
+$\bullet$ Multiplication $m_{\my}$ is commutative and associative.
+\[pf: \; m_{\my}(m_{\my}(x \otimes y ) \otimes z) = m_{\my}(x \otimes m_{\my}(y  \otimes z)) = 0 \textrm{ for any } x, y, z \in \A \]
+
+$\bullet$ Comultiplication $\Delta_{\my}$ is also cocommutative and coassociative.
+\[pf: \;  (\Delta_{\my} \otimes id) \circ \Delta_{\my}(z) =   (id \otimes \Delta_{\my}) \circ \Delta_{\my}(z) =  0 \textrm{ for any } z \in \A \]
+
+$\bullet$ They also satisfy the following identity.
+\[ \Delta_{\my} \circ m_{\my} = (m_{\my} \otimes id) \circ (id \otimes \Delta_{\my}) \]
+\[pf: \; \Delta_{\my} \circ m_{\my} (y \otimes z)= (m_{\my} \otimes id) (y \otimes \Delta_{\my}(z)) = 0 \textrm{ for any } y, z \in \A \]
+
+Although $m_{\my}$ and $\Delta_{\my}$ cannot have any compatible unit or counit, $(\A, m_{\my}, \Delta_{\my})$ is isomorphic to $(\A^*, \Delta_{\my}^*, m_{\my}^*)$. 
+
+
+\bigskip
+\section{Invariance of $\my$}
+\label{scn:inv}
+
+We would like to see $\my$ is well defined on $\hm(L)$. For that, $\my$ should (anti)commute with $d$ and be invariant under the Reidemeister moves.
+
+\subsection{Anticommutativity with $d$}
+\label{sbscn:comm}
+
+As is in the previous section, we only need to check the following identities.
+\begin{eqnarray*}
+(1) & m \circ (m_{\my} \otimes id) + m_{\my}  \circ  (m \otimes id) \; = \; m \circ (id \otimes m_{\my}) + m_{\my}  \circ  (id \otimes m) & \\
+(2) & (\Delta \otimes id) \circ \Delta_{\my} + (\Delta_{\my} \otimes id) \circ \Delta \; = \;  (id \otimes \Delta ) \circ \Delta_{\my} + (id \otimes \Delta_{\my}) \circ \Delta &\\
+(3) & \Delta \circ m_{\my} + \Delta_{\my} \circ m \; = \; (m \otimes id) \circ (id \otimes \Delta_{\my}) + (m_{\my} \otimes id) \circ (id \otimes \Delta )&
+\end{eqnarray*}
+
+\begin{proof} 
+The following is a table for (2).
+
+\medskip
+
+\begin{tabular}{cccccc}
+ &  &  $(\Delta \otimes id) \circ \Delta_{\my}$ & $(\Delta_{\my} \otimes id) \circ \Delta$ & $(id \otimes \Delta ) \circ \Delta_{\my}$  & $(id \otimes \Delta_{\my}) \circ \Delta$ \\
+$\1$  & $\mapsto$ & $0$ & $\1 \otimes \1 \otimes \1$ & $0$ & $\1 \otimes \1 \otimes \1$ \\
+$\x$  & $\mapsto$ & $\1 \otimes \x \otimes \1 + \x \otimes \1 \otimes \1$ & $\1 \otimes \1 \otimes \x$ & $\1 \otimes \1 \otimes \x + \1 \otimes \x \otimes \1$ & $\x \otimes \1 \otimes \1 $ 
+\end{tabular}
+
+\medskip
+
+Both $(A, m, \Delta)$ and $(A, m_{\my}, \Delta_{\my})$ are self dual, so (2) implies (1).
+
+A table for (3) follows.
+
+\medskip
+
+\begin{tabular}{cccccc}
+ &  &  $\Delta \circ m_{\my}$ & $\Delta_{\my} \circ m $ & $ (m \otimes id) \circ (id \otimes \Delta_{\my})$ & $ (m_{\my} \otimes id) \circ (id \otimes \Delta )$ \\
+$\1 \otimes \1$  & $\mapsto$ & $0$ & $0$& $0$& $0$\\
+$\1 \otimes \x$  & $\mapsto$ & $0$ & $\1 \otimes \1$& $\1 \otimes \1$& $0$\\
+$\x \otimes \1$  & $\mapsto$ & $0$ & $\1 \otimes \1$& $0$& $\1 \otimes \1$\\
+$\x \otimes \x$  & $\mapsto$ & $\1 \otimes \x  + \x \otimes \1 $ & $0$ & $\x \otimes \1$ & $\1 \otimes \x $ 
+\end{tabular}
+
+\medskip
+
+\end{proof}
+
+
+\subsection{Invariance under the Reidemeister moves}
+\label{sbscn:Reid}
+
+We also want $\my$ to commute with the isomorphisms in chapter 5 of \cite{K}, summarized in the following subsection.
+
+\subsubsection{Isomorphisms}
+\label{sbscn:move}
+
+% Reidemeister moves
+\[ \epsfbox{fig9.ps} \]
+
+\noindent [\emph{Type I}]
+\[ \epsfbox{fig10.ps} \]
+
+Let $a$ be the crossing appear only in $D'$. The crossings of $D'$ and those of $D$ are ordered accordingly and $a$ comes the last. $D'(*0)$ and $D'(*1)$ denote $D'$ with only its last crossing (that is $a$) resolved to its 0- and 1-resolutions, respectively.
+
+As a group, $\bcn(D')$ is a direct sum of $\bcn(D'(*0))$ and $\bcn(D'(*1))[-1]\{-1\}$. Denote the part of coboundary map $d'$ on $\bcn(D')$ that maps from $\bcn(D'(*0))$ to $\bcn(D'(*1))[-1]\{-1\}$ by $d'_{0 \rightarrow 1}$, and coboundary maps of $\bcn(D(*0))$ and $\bcn(D(*1))$ by $d'_0$ and $d'_1$, so that
+\[ d'(y + z) = d'_0 (y) + d'_{0 \rightarrow 1}(y) - d'_1(z) \]
+for $y \in \bcn(D'(*0))$ and $z \in \bcn(D'(*1))[-1]\{-1\}$. Similar notation should be comprehended similarly from now on.
+
+Define 
+\[X_1 = \Ker d'_{0 \rightarrow 1}\] 
+and 
+\[X_2 = \{ y \otimes \1 + z | y \in \bcn(D), z \in \bcn(D'(*1))[-1]\{-1\} \} \textrm{ .}\]
+$\bcn(D'(*0))$ was identified with $\bcn(D) \otimes \A$. 
+ 
+$X_1$ and $X_2$ are subcomplexes of $\bcn(D')$, $\bcn(D')$ is decomposed as $X_1 \oplus X_2$ as a chain complex, $X_2$ is acyclic, and 
+\begin{eqnarray*}
+\isom:& X_1 &\longrightarrow \; \bcn(D)\{1\} \\
+&y \otimes \1 + z \otimes \x &\longmapsto \; z
+\end{eqnarray*}
+induces an isomorphism between $\hm(D')$ and $\hm(D)$.
+
+
+
+\noindent [\emph{Type II}]
+\[ \epsfbox{fig11.ps} \]
+
+As before, the crossings of $D'$ are ordered as the crossings of $D$ are, then followed by $a$ and $b$. 
+
+This time,
+\begin{eqnarray*}
+X_1 &=& \{ z + \alpha(z) | z \in \bcn(D'(*01))[-1]\{-1\} \} \\
+X_2 &=& \{ z + d'y | z, y \in \bcn(D'(*00)) \} \\
+X_3 &=& \{ z + y \otimes \1 | z, y \in \bcn(D'(*11))[-2]\{-2\}\}
+\end{eqnarray*}
+where $\alpha (z) = - d'_{01 \rightarrow 11}(z) \otimes \1 \in \bcn(D'(*10))[-1]\{-1\} \approx \bcn(D'(*11))[-1]\{-1\} \otimes \A$.
+
+Then, $\bcn(D')$ is a direct sum of its subcomplexes $X_1$, $X_2$, and $X_3$, $X_2$ and $X_3$ are acyclic, and
+\begin{eqnarray*}
+\isom: &\bcn^i(D)[-1]\{-1\} \approx \bcn^i(D'(*01))[-1]\{-1\}& \longrightarrow \; X_1 \cap \bcn^i(D') \\
+&z& \longmapsto \; (-1)^i(z + \alpha(z))
+\end{eqnarray*}
+induces an isomorphism between $\hm(D)$ and $\hm(D')$.
+
+\noindent [\emph{Type III}]
+\[ \epsfbox{fig12-1.ps} \]
+\[ \epsfbox{fig12-2.ps} \]
+
+Again, $a, b, c$ and $a', b', c'$ are the last three elements in $\indI$ and $\indI'$, and the others are in the same order.
+
+Define $\alpha, \beta, \alpha', \beta'$ as
+\begin{eqnarray*}
+\alpha: &\bcn(D(*110))[-2]\{-2\}& \longrightarrow \; \bcn(D(*010))[-1]\{-1\} \approx \bcn(D(*110))[-1]\{-1\} \otimes \A \\
+&z& \longmapsto \; z \otimes \1 \\
+\beta: &\bcn(D(*100))[-1]\{-1\}& \longrightarrow \; \bcn(D(*010))[-1]\{-1\} \\
+&z& \longmapsto \; \alpha d_{100 \rightarrow 110} (z) \\  
+\alpha': &\bcn(D'(*110))[-2]\{-2\}& \longrightarrow \; \bcn(D'(*100))[-1]\{-1\} \approx \bcn(D'(*110))[-1]\{-1\} \otimes \A \\
+&z& \longmapsto \; z \otimes \1 \\
+\beta': &\bcn(D'(*010))[-1]\{-1\}& \longrightarrow \; \bcn(D'(*100))[-1]\{-1\} \\
+&z& \longmapsto \; - \alpha' d'_{010 \rightarrow 110} (z) \textrm{ .} \end{eqnarray*}
+
+$\bcn(D)$ and $\bcn(D')$ can be decomposed into their subcomplexes as below.
+\begin{eqnarray*}
+\bcn(D) &=& X_1 \oplus X_2 \oplus X_3 \\
+X_1 &=& \{x + \beta(x) + y | x \in \bcn(D(*100))[-1]\{-1\}, y \in \bcn(D(*1))[-1]\{-1\} \} \\
+X_2 &=& \{x + dy | x,y \in \bcn(D(*000))\} \\
+X_3 &=& \{\alpha (x) + d \alpha (y)| x, y \in  \bcn(D(*110))[-2]\{-2\} \} \\
+\bcn(D') &=& Y_1 \oplus Y_2 \oplus Y_3 \\
+Y_1 &=& \{x + \beta'(x) + y | x \in \bcn(D'(*010))[-1]\{-1\}, y \in \bcn(D'(*1))[-1]\{-1\} \} \\
+Y_2 &=& \{x + d'y | x,y \in \bcn(D'(*000))\} \\
+Y_3 &=& \{\alpha' (x) + d' \alpha' (y)| x, y \in  \bcn(D'(*110))[-2]\{-2\} \} 
+\end{eqnarray*}
+
+As before, $X_2, X_3, Y_2, Y_3$ are acyclic,
+$\bcn(D(*100))[-1]\{-1\}$ and $\bcn(D'(*010))[-1]\{-1\}$,  $\bcn(D(*1))[-1]\{-1\}$ and $\bcn(D'(*1))[-1]\{-1\}$ are naturally isomorphic, and $X_1$ is isomorphic to $Y_1$ via
+\[ \isom:  x + \beta(x) + y \longmapsto x + \beta'(x) + y \textrm{ .}\]
+
+
+\subsubsection{Type I}
+
+The isomorphism was given by
+\begin{eqnarray*} 
+\isom:  &\bcn(D')& \longrightarrow \; \bcn(D)\{1\} \\
+&y \otimes \1 + z \otimes \x + x& \longmapsto \; z
+\end{eqnarray*}
+for $y \otimes \1 + z \otimes \x \in \bcn(D'(*0)) \approx \bcn(D) \otimes \A$ and $x \in \bcn(D'(*1))[-1]\{-1\}$.
+
+Then,
+\begin{eqnarray*}
+(\isom \my' - \my \isom)( y \otimes \1 + z \otimes \x + x) 
+&=& \isom (\my'_0(y) \otimes \1 + \my'_0(z) \otimes \x + \my'_{0 \rightarrow 1}(y \otimes \1 + z \otimes \x) - \my'_1(x)) - \my (z) \\ 
+&=& \my(z) - \my(z) = 0\textrm{ .}
+\end{eqnarray*}
+
+
+\subsubsection{Type II}
+
+Let $d(z)=0, z \in \bcn^i(D)[-1]\{-1\}$.
+\begin{eqnarray*}
+(-1)^i(\isom \my - \my' \isom) (z) &=& (-1)^i \isom \my(z) - \my' (z + \alpha(z)) \\
+&=& -(\my'_{01}(z) + \alpha \my'_{01}(z)) -  (-\my'_{01}(z) - \my'_{10} \alpha(z) + \my'_{01 \rightarrow 11}(z) + \my'_{10 \rightarrow 11} \alpha(z)) \\
+&=& d'_{01 \rightarrow 11} \my'_{01}(z) \otimes \1 - \my'_{11} d'_{01 \rightarrow 11} (z) \otimes \1 - \my'_{01 \rightarrow 11}(z) \\
+&=& -d'(\my'_{01 \rightarrow 11} (z) \otimes \1) \\
+&& - \big( \, \bcn(D'(*11))[-2]\{-2\} \textrm{ component of } (d'\my'+\my'd')(z) \, \big) \otimes \1 \\
+&=& -d'(\my'_{01 \rightarrow 11} (z) \otimes \1) \textrm{ .} 
+\end{eqnarray*}
+
+
+\subsubsection{Type III}
+
+If $d(x+\beta(x)+y)=0$, then $\bcn(D(*100))[-1]\{-1\}$ component of $d(x+\beta(x) +y)$, that is $- d_{100}(x)$, equals $0$.
+
+In $\bcn(D)$,
+\begin{eqnarray*}
+\my (x +\beta(x)+ y) &=& -\my_{100}(x) +\my_{100 \rightarrow 110}(x) + \my_{100 \rightarrow 101}(x) - \my_{010}(d_{100 \rightarrow 110}x \otimes \1) \\
+&& +\my_{010 \rightarrow 110}(d_{100 \rightarrow 110}x \otimes \1)+\my_{010 \rightarrow 011}(d_{100 \rightarrow 110}x \otimes \1) -\my_1 (y) \\
+&=& -\my_{100}(x) +\my_{100 \rightarrow 110}(x) + \my_{100 \rightarrow 101}(x) - \my_{110}d_{100 \rightarrow 110}x \otimes \1  -\my_1 (y) \\
+&\buildrel {(1)} \over =& -\my_{100}(x) + \beta(-\my_{100}(x)) +  d_{110}\my_{100\rightarrow 110} x \otimes \1
++\my_{100 \rightarrow 110}(x) \\
+&& + \my_{100 \rightarrow 101}(x)   -\my_1 (y) \\
+&\buildrel {(2)} \over \sim &   
+-\my_{100}(x) + \beta(-\my_{100}(x)) + \my_{100 \rightarrow 110 \approx 011} x   + \my_{100 \rightarrow 101}(x)   -\my_1 (y) \textrm{ .}
+\end{eqnarray*}
+(1) is from
+\begin{eqnarray*} 
+0&=& \big( \, \bcn(D(*110))[-2]\{-2\} \textrm{ component of } (d\my + \my d)(x) \, \big) \\
+&=& d_{100\rightarrow 110}(-\my_{100}x) + d_{110}\my_{100\rightarrow 110} x + \my_{100\rightarrow 110}(-d_{100}x) + \my_{110}d_{100\rightarrow 110} x \\
+\beta(-\my_{100}(x)) &=& d_{100\rightarrow 110}(-\my_{100}(x)) \otimes \1 \\
+&=& - (d_{110}\my_{100\rightarrow 110} x + \my_{110}d_{100\rightarrow 110} x) \otimes \1  \textrm{ .}
+\end{eqnarray*}
+(2) is from
+\begin{eqnarray*}
+d \alpha(\my_{100 \rightarrow 110} x) &=&
+-d_{010}(\my_{100 \rightarrow 110} x \otimes \1) +d_{010 \rightarrow 110} (\my_{100 \rightarrow 110} x \otimes \1) + d_{010 \rightarrow 011}( \my_{100 \rightarrow 110} x \otimes \1) \\
+&=& -d_{110}(\my_{100 \rightarrow 110} x) \otimes \1 - \my_{100 \rightarrow 110} x + \my_{100 \rightarrow 110 \approx 011} x \textrm{ .} 
+\end{eqnarray*}
+
+Similarly, in $\bcn(D')$,
+\begin{eqnarray*}
+\my' ( x +\beta'(x) +y) &\sim & -\my'_{010}(x) + \beta' (-\my'_{010}(x)) - \my'_{010 \rightarrow 110 \approx 101}(x) +  \my'_{010 \rightarrow 011}(x) - \my'_1 (y)\\
+&=& \isom( -\my_{100}(x) + \beta(-\my_{100}(x))  + \my_{100 \rightarrow 101}(x) + \my_{100 \rightarrow 110 \approx 011} x     -\my_1 (y))\textrm{ .} 
+\end{eqnarray*}
+
+
+\bigskip
+\section{$\my + d$ and change of variables}
+\label{scn:cv}
+
+\subsection{Change of variables}
+
+Let us forget the grading and make a change of variables as follows.
+\[ \fa = \x + \1 \hspace{1in} \fb = \x - \1 \]
+Since ${(\my + d)}^2 = \my^2 + \my d + d \my + d^2 = 0$, we can regard $\my + d$ as a new coboundary map.
+\begin{eqnarray*}
+\fa \otimes \fa & {\buildrel m_{\myd} \over \longmapsto} & 2 \fa \\
+\fa \otimes \fb , \fb \otimes \fa & {\buildrel m_{\myd} \over \longmapsto} & 0 \\
+\fb \otimes \fb & {\buildrel m_{\myd} \over \longmapsto} & -2 \fb \\
+\fa & {\buildrel \Delta_{\myd} \over \longmapsto} & \fa \otimes \fa \\
+\fb & {\buildrel \Delta_{\myd} \over \longmapsto} & \fb \otimes \fb 
+\end{eqnarray*} 
+Denote the cohomology groups of an oriented diagram $D$ arising from this new coboundary map $\my + d$ by $\nbhm (D)$ and $\nhm (D)$.
+
+\subsection{Invariance of $\nhm (D)$ under the Reidemeister moves}
+\label{sbscn:move2}
+
+It would not be interesting if we can define only $\nhm (D)$, but not $\nhm (L)$. Our proof of invariance follows chapter 5 of \cite{K} (summarized in section \ref{sbscn:move}) with only the multiplication and comultiplication maps replaced by those of $\my + d$. Details are left to the reader. See section \ref{sbscn:move} for figures.
+
+\subsubsection{Type I}
+
+Define 
+\[\tilde{X}_1 = \Ker \mydpr_{0 \rightarrow 1}\] 
+and 
+\[\tilde{X}_2 = \{ y \otimes \frac{1}{2}(\fa-\fb) + z | y \in \bcn(D), z \in \bcn(D'(*1))[-1] \} \textrm{ .}\] 
+$\bcn(D')$ is decomposed as $\tilde{X}_1 \oplus \tilde{X}_2$ as chain complexes, $\tilde{X}_2$ is acyclic, and 
+\begin{eqnarray*}
+\tilde{\isom}:& \tilde{X}_1 &\longrightarrow \; \bcn(D) \\
+&y \otimes \fa + z \otimes \fb &\longmapsto \; y + z
+\end{eqnarray*}
+induces an isomorphism between $\nhm(D')$ and $\nhm(D)$.
+
+
+\subsubsection{Type II}
+
+This time,
+\begin{eqnarray*}
+\tilde{X}_1 &=& \{ z + \tilde{\alpha}(z) | z \in \bcn(D'(*01))[-1] \} \\
+\tilde{X}_2 &=& \{ z + \mydpr y | z, y \in \bcn(D'(*00)) \} \\
+\tilde{X}_3 &=& \{ z + y \otimes \frac{1}{2}(\fa-\fb) | z, y \in \bcn(D'(*11))[-2]\}
+\end{eqnarray*}
+where $\tilde{\alpha} (z) = - \mydpr_{01 \rightarrow 11}(z) \otimes \frac{1}{2}(\fa-\fb) \in \bcn(D'(*11))[-1] \otimes \A \approx \bcn(D'(*10))[-1]$.
+
+Then, $\bcn(D') = \tilde{X}_1 \oplus \tilde{X}_2 \oplus \tilde{X}_3$ as chain complexes, $\tilde{X}_2$ and $\tilde{X}_3$ are acyclic, and
+\begin{eqnarray*}
+\tilde{\isom}: &\bcn^i(D)[-1] \approx \bcn^i(D'(*01))[-1]& \longrightarrow \; \tilde{X}_1 \cap \bcn^i(D') \\
+&z& \longmapsto \; (-1)^i(z + \tilde{\alpha}(z))
+\end{eqnarray*}
+induces an isomorphism.
+
+
+\subsubsection{Type III}
+
+Let $\tilde{\alpha}, \tilde{\beta}, \tilde{\alpha}', \tilde{\beta}'$ be maps of complexes given by
+\begin{eqnarray*}
+\tilde{\alpha}: &\bcn(D(*110))[-2]& \longrightarrow \; \bcn(D(*010))[-1] \approx \bcn(D(*110))[-1] \otimes \A \\
+&z& \longmapsto \; z \otimes \frac{1}{2}(\fa-\fb) \\
+\tilde{\beta}: &\bcn(D(*100))[-1]& \longrightarrow \; \bcn(D(*010))[-1] \\
+&z& \longmapsto \; \tilde{\alpha} \myd_{100 \rightarrow 110} (z) \\  
+\tilde{\alpha}': &\bcn(D'(*110))[-2]& \longrightarrow \; \bcn(D'(*100))[-1] \approx \bcn(D'(*110))[-1] \otimes \A \\
+&z& \longmapsto \; z \otimes \frac{1}{2}(\fa-\fb) \\
+\tilde{\beta}': &\bcn(D'(*010))[-1]& \longrightarrow \; \bcn(D'(*100))[-1] \\
+&z& \longmapsto \; - \tilde{\alpha}' \mydpr_{010 \rightarrow 110} (z) \textrm{ .} 
+\end{eqnarray*}
+
+$\bcn(D)$ and $\bcn(D')$ can be decomposed as below.
+\begin{eqnarray*}
+\bcn(D) &=& \tilde{X}_1 \oplus \tilde{X}_2 \oplus \tilde{X}_3 \\
+\tilde{X}_1 &=& \{x + \tilde{\beta}(x) + y | x \in \bcn(D(*100))[-1], y \in \bcn(D(*1))[-1] \} \\
+\tilde{X}_2 &=& \{x + \myd y | x,y \in \bcn(D(*000))\} \\
+\tilde{X}_3 &=& \{\tilde{\alpha} (x) + \myd \tilde{\alpha} (y)| x, y \in  \bcn(D(*110))[-2] \} \\
+\bcn(D') &=& \tilde{Y}_1 \oplus \tilde{Y}_2 \oplus \tilde{Y}_3 \\
+\tilde{Y}_1 &=& \{x + \tilde{\beta}'(x) + y | x \in \bcn(D'(*010))[-1], y \in \bcn(D'(*1))[-1] \} \\
+\tilde{Y}_2 &=& \{x + \mydpr y | x,y \in \bcn(D'(*000))\} \\
+Y_3 &=& \{\tilde{\alpha}' (x) + \mydpr \tilde{\alpha}' (y)| x, y \in  \bcn(D'(*110))[-2] \} 
+\end{eqnarray*}
+
+As before, $\tilde{X}_2, \tilde{X}_3, \tilde{Y}_2, \tilde{Y}_3$ are acyclic,
+$\bcn(D(*100))[-1]$ and $\bcn(D'(*010))[-1]$,  $\bcn(D(*1))[-1]$ and $\bcn(D'(*1))[-1]$ are naturally isomorphic, and $\tilde{X}_1$ is isomorphic to $\tilde{Y}_1$ via
+\[ \tilde{\isom}:  x + \tilde{\beta}(x) + y \longmapsto x + \tilde{\beta}'(x) + y \textrm{ .}\]
+
+
+\bigskip
+\section{Cohomology theory of $\my + d$}
+\label{scn:thy}
+
+\subsection{Resolutions of oriented links in orientation preserving way}
+
+Consider the resolution of an oriented link diagram in orientation preserving way, that is, 0-resolutions for $+$ crossings and 1-resolutions for $-$ crossings. This is the standard way to get a Seifert surface from a diagram of an oriented link. In such a resolution, we can part the components of that resolution into two groups so that each crossing connects one in a group to another in the other group. More explicitly, front, back in back, back in front, etc. are grouped together, and back, front in front, front in back, etc. form the other group. This partition does not depend on the position of $\infty$.   
+
+% partition
+\[ \epsfbox{fig13.ps} \]
+
+\subsection{Hodge theory}
+
+We can give an inner product on a chain complex so that monomials in $\fa, \fb$ form an orthonormal basis, then the adjoint $\myd^*$ of $\my + d$ is defined as follows.
+\begin{eqnarray*}
+\fa \otimes \fa & {\buildrel m_{\myd^*} \over \longmapsto} & \fa \\
+\fa \otimes \fb , \fb \otimes \fa & {\buildrel m_{\myd^*} \over \longmapsto} & 0 \\
+\fb \otimes \fb & {\buildrel m_{\myd^*} \over \longmapsto} & \fb \\
+\fa & {\buildrel \Delta_{\myd^*} \over \longmapsto} & 2 \fa \otimes \fa \\
+\fb & {\buildrel \Delta_{\myd^*} \over \longmapsto} & -2 \fb \otimes \fb 
+\end{eqnarray*} 
+
+By Hodge theory, 
+\[ \nbhm^i (D) \; \thickapprox \; \Ker (\myd: \bcn^i (D) \rightarrow \bcn^{i+1} (D)) \cap \Ker (\myd^*: \bcn^i (D) \rightarrow \bcn^{i-1} (D))\textrm{ .} \]
+
+
+\subsection{Computation of $\nhm$}
+
+For an $n$ component link, there are $2^{n-1}$ different (relative) orientations. Each of them gives a distinct resolution when the link is resolved in orientation preserving way. Since no crossing connects components in the same group in such a resolution, two monomials consist of $\fa$ for the components in one group and $\fb$ for those in the other clearly belong to $\Ker \myd \cap \Ker \myd^*$.
+The claim is that these are all, i.e., others are linear combinations of these.
+
+\begin{thm}
+The dimension of $\nhm (L) = \oplus_{i \in \mathbb{Z}} \nhm^i (L)$ for an oriented link $L$ of $n$ components equals to $2^n$. 
+\end{thm}
+
+\begin{proof}
+As is in \cite{L}, we have a long exact sequence of cohomology groups. 
+\[ \cdots \rightarrow \nbhm^{i-1} (D(*0)) \rightarrow \nbhm^{i-1} (D(*1)) \rightarrow \nbhm^i (D) \rightarrow \nbhm^i (D(*0)) \rightarrow \nbhm^i (D(*1)) \rightarrow \cdots \]
+So, $\dim \nbhm (D)$ does not exceed $\dim \nbhm (D(*0)) + \dim \nbhm (D(*1))$.
+
+Let us prove for knots and two component links first, using induction on the number of crossings.
+
+It clearly holds for the unknot. If we have a knot with a minimal diagram $D$ of $c$ crossings, then one of $D(*0)$, $D(*1)$ is a knot, the other is a two component link, and they have one less crossings. We can choose a (relative) orientation for the two component link according to the (relative) orientation of the knot among $D(*0)$ and $D(*1)$. Then those monomials coming from the chosen orientations kill each other. Hence,
+\[ 2 \leq  \dim \nbhm (D) \leq \dim \nbhm (D(*0)) + \dim \nbhm (D(*1)) - 4 = 2\textrm{ .}\]
+
+Let $D$ be a minimal diagram for a two component link, of $c$ crossings. If $D$ is a disjoint union of two knot diagrams $D_1$ and $D_2$, then those have no greater than $c$ crossings, and $\nbhm (D) = \nbhm (D_1) \otimes \nbhm (D_2)$ , so that
+\[ 4 \leq \dim \nbhm (D) \leq \dim \nbhm (D_1) \cdot \dim \nbhm (D_2) = 4\textrm{ .}\]
+If not, choose a crossing so that $D(*0)$ and $D(*1)$ are knot diagrams. Then,
+\[ 4 \leq \dim \nbhm (D) \leq \dim \nbhm (D(*0)) + \dim \nbhm (D(*1)) = 4\textrm{ .}\]
+
+An $n$ component link diagram $D$ is either a disjoint union of link diagrams of less components or can be resolved to two link diagrams of $n-1$ components. Proof of $\dim \nbhm(D) = 2^n$ goes the same as above.
+\end{proof}
+
+We can tell exactly to which $\nhm^i(L)$ those generating monomials belong.
+
+\begin{prop}
+\label{prop:value-of-H}
+Let $L$ be an oriented $n$ component link, $S_1, \cdots, S_n$ be its components, and $\ell_{jk}$ be the linking number of $S_j$ and $S_k$. Then,
+\[ \dim \nhm^i(L) = 2 \cdot \big| \; \{ \; E \subset \{2,\cdots, n \} \; | \; (\sum_{j \in E, k \not\in E} 2 \ell_{jk}) = i \; \} \; \big| \]
+\end{prop}
+
+\begin{proof}
+Let $O$ be the given (relative) orientation of $L$ with a diagram $D$, and $O'$ be another (relative) orientation obtained by reversing the orientations of $S_j, j \in E \subset \{2,\cdots, n \}$. Let $x(D), y(D)$ be the numbers of positive crossings and negative crossings with respect to $O$, and $x'(D), y'(D)$ be those with respect to $O'$. 
+
+Since a resolution in orientation preserving way is resolving $+$ crossings to its 0-resolutions and $-$ crossings to its 1-resolutions, those two monomials corresponding to $O'$ appear in $\hm^{x'(D) - x(D)}(D)$. 
+
+On the other hand, the number of negative crossings among the crossings between $S_j$ and $S_k$ does not change if none or both of the orientations of $S_j$ and $S_k$ are reversed, and if only one of them is reversed, the number is changed by 
+\begin{eqnarray*}
+2 \cdot \ell_{jk} &=& \big( y - x \textrm{ among the crossings between } S_j \textrm{ and } S_k \big) \\
+& =& \big( x' - x \textrm{ among the crossings between } S_j \textrm{ and } S_k \big) \textrm{ .} 
+\end{eqnarray*}
+Therefore, 
+\[ x'(D) - x(D) = \sum_{j \in E, k \not\in E} 2 \ell_{jk} \textrm{ .} \]
+\end{proof}
+
+\bigskip
+\section{Proof of theorem \ref{thm:conj1}}
+
+In the previous section, we have computed $\nhm (L)$. To prove theorem \ref{thm:conj1}, we are going to relate $\nhm (L)$ to $\frac {\Ker (\my: \hm (L) \rightarrow \hm (L))}{\Img (\my: \hm (L) \rightarrow \hm (L))}$ for oriented nonsplit alternating links $L$.
+
+\begin{thm}
+\label{thm:isom}
+For any oriented nonsplit alternating link $L$,
+\[ \nhm (L) \thickapprox \frac {\Ker (\my: \hm (L) \rightarrow \hm (L))}{\Img (\my: \hm (L) \rightarrow \hm (L))} \textrm{ .} \]
+\end{thm}
+
+\begin{proof}
+An element $z$ in the kernel of $\myd: \bcn^i (D) \rightarrow \bcn^{i+1} (D)$ can be written as a finite sum of homogeneous elements, say $z = z^0 + z^1 + \cdots + z^k$ where $z^j \in \bcn^{i, s + 2j} (D)$ for some $s$.
+
+Since $z$ is in the kernel, 
+\[ 0 = (\my + d) z = d z^0 + d z^1 + (d z^2 + \my z^0) + \cdots + (d z^k + \my z^{k-2}) + \my z^{k-1} + \my z^k\textrm{ .} \]
+  
+Let us say $z^r$ and $z^{r+1}$ are on the two lines where $\bhm$ can possibly be nonzero. (We may assume $r$ is even and $4 \leq r \leq k-1$ by placing some zeros before and after.) We can choose $y^j \in \bcn^{i, s + 2j} (D)$ for $j =0, 1, \cdots, r-1$ so that
+\begin{eqnarray*}
+z^0 &=& d y^0 \\
+z^2 &=& \my y^0 + d y^2 \\
+&\cdots& \\
+z^{r-2} &=& \my y^{r-4} + d y^{r-2} \\ 
+&& \\ 
+z^1 &=& d y^1 \\
+z^3 &=& \my y^1 + d y^3 \\
+&\cdots& \\
+z^{r-1} &=& \my y^{r-3} + d y^{r-1}\textrm{ .}
+\end{eqnarray*}
+
+An isomorphism is given by 
+\begin{eqnarray*} 
+\nbhm^i (D) = \frac{\Ker (\my + d)}{\Img (\my + d)}  &\rightarrow& \frac{\Ker d \cap \my^{-1}(\Img d)}{\Img d + \my(\Ker d)} \thickapprox \frac{\Ker (\my: \bhm^i (D) \rightarrow \bhm^{i+1}(D))}{\Img (\my: \bhm^{i-1} (D) \rightarrow \bhm^i (D))} \\
+z + \Img (\my + d) &\mapsto& z^r - \my y^{r-2} + z^{r+1} - \my y^{r-1} + \Img d + \my(\Ker d) \textrm{ .}
+\end{eqnarray*}
+
+Details are left to the reader. 
+\end{proof}
+
+Therefore, Khovanov's cohomology groups are paired except those coming from the generators found in section \ref{scn:thy}. For a knot $L$, those belong to $\hm^0(L)$. Theorem \ref{thm:conj1} is proved.  
+
+\begin{rmk}
+In the proof of theorem \ref{thm:isom}, we only used the property that $\hm(L)$ is supported in two lines. So, it works for \emph{H-thin} ($\hm^{i,j}$ being supported in two diagonal lines; see \cite{K2}) links as well.  
+\end{rmk}
+
+\begin{rmk}
+As Haynes Miller and Dylan Thurston pointed out 
+$\frac{\Ker ( \my \textrm{ on } \hm)}{\Coker ( \my \textrm{ on } \hm)}$ is the $E_2$ term, $\nhm$ is the $E_{\infty}$ term of the spectral sequence of a double complex $(\cn, d, \my)$. For an H-thin link, $d_2$ collapses so that $E_2 = E_{\infty}$, but in general, $E_2$ is bigger than $E_{\infty}$.
+\end{rmk}
+
+
+\bigskip
+\section{Extension of theorem \ref{thm:conj1} for alternating links}
+
+Theorems \ref{thm:conj2} and \ref{thm:conj1} imply that Khovanov invariant determines the Jones polynomial and the signature, and vice versa, for alternating knots. (See \cite{G} or \cite{B}.) This can be extended to oriented alternating links. 
+
+Let $L$ be a link satisfying the hypothesis in proposition  \ref{prop:value-of-H} and nonsplit alternating. We already know that two monomials corresponding to an orientation $O'$ belong to $\nhm^{\sum_{j \in E, k \not\in E} 2 \ell_{jk}}(L)$.
+
+To find out their degrees, consider $(\fa \otimes \cdots \otimes \fa \otimes \fb \otimes \cdots \otimes \fb) \pm  (\fb \otimes \cdots \otimes \fb \otimes \fa \otimes \cdots \otimes \fa)$.
+\begin{eqnarray*}
+(\fa \otimes \cdots \otimes \fa \otimes \fb \otimes \cdots \otimes \fb) &+&  (\fb \otimes \cdots \otimes \fb \otimes \fa \otimes \cdots \otimes \fa) \\
+&=& 2 \cdot \sum \big( \textrm{monomials in } \1 \textrm{ and } \x \textrm{ with even number of } \1 \big) \\
+(\fa \otimes \cdots \otimes \fa \otimes \fb \otimes \cdots \otimes \fb) &-&  (\fb \otimes \cdots \otimes \fb \otimes \fa \otimes \cdots \otimes \fa) \\
+&=& (-) 2 \cdot \sum \big( \textrm{monomials in } \1 \textrm{ and } \x \textrm{ with odd number of } \1 \big) 
+\end{eqnarray*}
+Degrees of monomials in $\1$ and $\x$ with even numbers of $\1$ are the same in (mod 4), degrees of monomials in $\1$ and $\x$ with odd numbers of $\1$ are also the same in (mod 4), and those two differ by 2 in (mod 4). Therefore, we can conclude that one of $(\fa \otimes \cdots \otimes \fa \otimes \fb \otimes \cdots \otimes \fb) \pm  (\fb \otimes \cdots \otimes \fb \otimes \fa \otimes \cdots \otimes \fa)$ is mapped to upper diagonal, the other to lower diagonal.
+
+Now, theorem \ref{thm:conj1} can be extended as follows.
+
+\begin{thm}
+\label{thm:conj1-ext}
+For an $n$ component oriented nonsplit alternating link $L$ with its components $S_1, \cdots, S_n$ and linking numbers $\ell_{jk}$ of $S_j$ and $S_k$, 
+\[ Kh(L)(t,q) = q^{-\sigma (L)} \big{\{} ( q^{-1} + q) \big( \sum_{E \subset \{2, \cdots, n \}}( t q^2)^{\sum_{j \in E, k \not\in E} 2 \ell_{jk}} \big) + (q^{-1} + t q^2 \cdot q) Kh'(L)(tq^2) \big{\}} \]
+for some polynomial $Kh'(L)$.
+\end{thm}
+
+Hence, with the linking numbers of pairs of components provided, the Khovanov invariant of an oriented nonsplit alternating link determines and is determined by its Jones polynomial and signature.
+
+
+
+\bigskip
+\begin{thebibliography}{99}
+
+\bibitem{B} D. Bar-Natan, \emph{On Khovanov's categorification of the Jones polynomial}, Algebraic and Geometric Topology {\bf 2} (2002), 337-370.
+
+\bibitem{B2} ---------, \emph{Khovanov's invariant for 11 crossing prime knots}, preprint, 2001.
+
+\bibitem{G} S. Garoufalidis, \emph{A conjecture on Khovanov's invariants}, preprint, 2001.
+
+\bibitem{K} M. Khovanov, \emph{A categorification of the Jones polynomial}, Duke Math. J. {\bf 101} (2000), 359-426.
+
+\bibitem{K2} ---------, \emph{Patterns in knot cohomology I}, preprint, 2002.
+%% arXiv:math.QA/0201306
+
+\bibitem{L} E. S. Lee, \emph{The support of the Khovanov's invariants for alternating knots}, preprint, 2002.
+%% arXiv:math.GT/0201105
+
+\end{thebibliography}
+
+\end{document}

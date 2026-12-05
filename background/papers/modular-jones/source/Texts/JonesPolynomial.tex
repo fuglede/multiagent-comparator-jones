@@ -1,0 +1,80 @@
+\section{Knots and the Jones polynomial}\label{sec:jonespolynomial}
+
+We start this section with a formal definition of a \emph{knot}:
+\begin{df}[Knot]
+A \emph{knot} is the image of an embedding of the circle $S^1$ into $\mathbb{R}^3$ up to deformation. The \emph{unknot} is given by the canonical embedding. 
+\end{df}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics{Figures/Noeud_12n_659.pdf}
+    \caption{A representation of $\gamma$, a $3$-trivial prime knot with 12 crossings \cite[knot 12n659]{cha2011knotinfo}.\\ \selectlanguage{french}\emph{Une représentation de $\gamma$, un noeud $3$-trivial premier avec 12 croisements \cite[knot 12n659]{cha2011knotinfo}.}\selectlanguage{english}}
+    \label{fig:knot}
+\end{figure}
+An example of a nontrivial knot can be seen in figure~\ref{fig:knot}. We can consider the embedding of a disjoint union of several circles, in that case we will obtain another object called \emph{link}. The number of circles embedded gives the number of \emph{components} of the link, knots are particular links with one component.
+
+The Jones polynomial discovered by V.F.R. Jones \cite{jones1985polynomial} can be contructed via the \emph{states model} introduced by L.H. Kauffman \cite{kauffman1990state}. After we project the knot on a plane, the main idea is to split each crossing recursively. This operation create new \emph{states} weighted with a coefficient on each step. More precisely, the \emph{Kauffman bracket} follows the rules:
+\begin{equation}
+\left\{
+\begin{array}{rl}\label{eqn:KauffmanBracketRules}\tag{$\ast$}
+    \left\langle\input{Figures/Unknot.tex}\right\rangle &=  1,\\
+    \left\langle K\sqcup\input{Figures/Unknot.tex}\right\rangle &= -(\tau^{-2}+\tau^2)\langle K\rangle,\\
+    \left\langle\input{Figures/Crossing.tex}\right\rangle &= \tau\left\langle\input{Figures/ISplitting.tex}\right\rangle + \tau^{-1}\left\langle\input{Figures/USplitting.tex}\right\rangle.
+\end{array}\right.
+\end{equation}
+The second rule means that if we have a diagram isotopic to a circle next to an other diagram $K$ without any crossing between them, then we can replace this circle by a coefficient. The third rule explains how to split each crossing locally, and the first one treats the case of the unknot. Once the bracket is computed, the only thing left to do is to normalize and change the variable.
+\begin{df}[Jones polynomial]
+For an oriented knot $K$, we can construct the \emph{Jones polynomial} $V(K)$ living in $\Lambda=\mathbb{Z}[t,t^{-1}]$ using the Kauffman bracket as:
+\[
+V(K) = \left((-\tau^3)^{-w(K)}\langle K \rangle\right)_{\tau=t^{-\frac{1}{4}}}
+\]
+where $\langle\cdot\rangle$ denote the Kauffman bracket and $w(K)$ is the \emph{writhe} of $K$, defined as the difference between the number of positive and negative crossings (see figure~\ref{fig:crossingsign}).
+\end{df}
+
+We have to specify that the Jones polynomial naturally lives in $\mathbb{Z}\left[\sqrt{t}, \sqrt{t^{-1}}\right]$, but in the case of knots we can consider the domain $\Lambda$ instead \cite[Theorem~2]{jones1985polynomial}.
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \input{Figures/PositiveCrossing.tex}
+        \caption{Positive crossing\\ \selectlanguage{french}\emph{Croisement positif}\selectlanguage{english}}
+        \label{fig:positivecrossing}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \input{Figures/NegativeCrossing.tex}
+        \caption{Negative crossing\\ \selectlanguage{french}\emph{Croisement négatif}\selectlanguage{english}}
+        \label{fig:negativecrossing}
+    \end{subfigure}
+    \caption{Each crossing of an oriented knot can be identified to one of figure~\ref{fig:positivecrossing} or~\ref{fig:negativecrossing}.\\ \selectlanguage{french}\emph{Tout croisement d'un noeud orienté peut être identifié à l'une des figures~\ref{fig:positivecrossing} ou~\ref{fig:negativecrossing}.}\selectlanguage{english}}
+    \label{fig:crossingsign}
+\end{figure}
+
+The computation by this method is simple but involves $2^l$ terms, with $l$ the number of crossings.
+\begin{exe}\label{exe:3trivial}
+The Jones polynomial of the knot $\gamma$ depictured in figure~\ref{fig:knot} is:
+\[
+V(\gamma) = 1-3t+6t^2-9t^3+12t^4-12t^5+12t^6-9t^7+6t^8-3t^9.
+\]
+We observe that this knot is $3$-trivial.
+\end{exe}
+
+The Jones polynomial has very interesting properties, we recall here a well known one~\cite[Theorem 6]{jones1985polynomial}:
+\begin{pro}\label{pro:jonesconnectedsum}
+For two knots $K_1$ and $K_2$, the Jones polynomial of the connected sum of $K_1$ and $K_2$ is $V_1V_2$ where $V_1$ and $V_2$ are the Jones polynomial of $K_1$ and $K_2$ respectively.
+\end{pro}
+
+The connected sum is the same as the topological one, i.e. we cut each knot in one point and glue the endpoints created on one knot to the other one without crossing. The end result is independent of the cutting points chosen. In the sequel, this operation will be denote by $\#$, and the connected sum of $n$ times the knot $K$ will be denoted as $\#(K,n)$.
+
+As a consequence of proposition~\ref{pro:jonesconnectedsum}, the existence of $p$-trivial knots with $p$ prime leads to the existence of $p$-trivial \emph{prime} knots. We define this property below:
+\begin{df}[Prime knot]\label{df:primeknot}
+A knot is \emph{prime} if it is not trivial and if it cannot be written as a connected sum of two non-trivial knots.
+\end{df}
+
+For example, the knot $\gamma$ represented in figure~\ref{fig:knot} is prime. Now, we can properly state:
+\begin{pro}
+For $p$ a prime number, if there exist a $p$-trivial knot, then there exist a $p$-trivial prime knot.
+\end{pro}
+\begin{proof}
+Suppose that there exists a $p$-trivial non-prime knot $K$. We may assume $K=K_1\#K_2$ with $K_1$, $K_2$ both non-trivial knots and $K_1$ prime. As $K$ is $p$-trivial, its Jones polynomial in the ring $\mathcal{R}=\mathbb{Z}/p\mathbb{Z}\left[\sqrt{t}, \sqrt{t}^{-1}\right]$ is $V\left(K\right)=_{\mathcal{R}}1$. By proposition~\ref{pro:jonesconnectedsum}, we have $V\left(K_1\right)V\left(K_2\right)=_{\mathcal{R}}1$. As $p$ is prime, the ring $\mathcal{R}$ is an integral domain, so we deduce that $V\left(K_1\right)$ and $V\left(K_2\right)$ are constant over $\mathcal{R}$. By~\cite[Theorem~15]{jones1985polynomial}, we know that the Jones polynomial of any knot evaluated at $t=1$ is $1$. It follows here that $V\left(K_1\right)=_{\mathcal{R}}V\left(K_2\right)=_{\mathcal{R}}1$. Hence $K_1$ is a $p$-trivial prime knot, as desired.
+\end{proof}

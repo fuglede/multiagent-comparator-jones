@@ -1,0 +1,25 @@
+While finding a sign assignment $s$ is crucial for defining the
+complex over rings where $2 \neq 0$, different choices produce
+isomorphic complexes. Indeed, consider a connected diagram $D$, weight
+$w$, and sign assignment $s$ producing the complex $(C(D), d = d_0 +
+d_1)$. Then taking the other sign assignment, $-s$, yields the
+differential $d' = d_0 - d_1$ on the same group of chains
+$C(D)$. Since $d_0$ fixes $g$-grading, and $d_1$ lowers it by $1$, the
+endomorphism
+\begin{align*}
+\phi: C(D) &\rightarrow C(D) \\
+x &\mapsto (-1)^{g(x)} x
+\end{align*}
+has the property that $d \phi = \phi d'$. That is, $\phi$ is an
+invertible chain map between $(C(D),d)$ and $(C(D),d')$.
+
+Next, consider the case when $D$ is possibly split and $s$ and $s'$
+are two sign assignments.  Then, since $\calA$ is a monoidal functor,
+the complexes $(C(D), d)$ and $(C(D), d)$ each decomposes into a
+tensor product of complexes indexed over the components of $D$.  The
+above analysis gives a chain equivalence $\phi$ for each component,
+and their tensor product gives an invertible chain map between $(C(D),
+d)$ and $(C(D), d')$.
+
+Henceforth, we will often suppress the choice of a sign assignment,
+writing $C(D,w)$ to indicate one of the two possible complexes.

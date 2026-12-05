@@ -1,0 +1,89 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{HTW98}
+
+\bibitem[Big93]{Biggs:AlgebraicGraphTheory}
+Norman Biggs, \emph{Algebraic graph theory}, second ed., Cambridge Mathematical
+  Library, Cambridge University Press, Cambridge, 1993. \MR{95h:05105}
+
+\bibitem[BNG96]{BN-G:Melvin-Morton}
+D.~Bar-Natan and S.~Garoufalidis, \emph{On the {M}elvin-{M}orton-{R}ozansky
+  conjecture}, Invent. Math. \textbf{125} (1996), no.~1, 103--133.
+  \MR{97i:57004}
+
+\bibitem[Bol98]{Bollobas:Book}
+B{\'e}la Bollob{\'a}s, \emph{Modern graph theory}, Graduate Texts in
+  Mathematics, vol. 184, Springer-Verlag, New York, 1998. \MR{99h:05001}
+
+\bibitem[Chm98]{Chmutov1}
+S.~Chmutov, \emph{A proof of the {M}elvin-{M}orton conjecture and {F}eynman
+  diagrams}, J. Knot Theory Ramifications \textbf{7} (1998), no.~1, 23--40.
+  \MR{99c:57012}
+
+\bibitem[CM01]{CM:MinimalVolume}
+Chun Cao and G.~Robert Meyerhoff, \emph{The orientable cusped hyperbolic
+  {$3$}-manifolds of minimum volume}, Invent. Math. \textbf{146} (2001), no.~3,
+  451--478. \MR{2002i:57016}
+
+\bibitem[CR98]{CR:HyperbolicStructures}
+P.~J. Callahan and A.~W. Reid, \emph{Hyperbolic structures on knot
+  complements}, Chaos Solitons Fractals \textbf{9} (1998), no.~4-5, 705--738,
+  Knot theory and its applications. \MR{99e:57022}
+
+\bibitem[DH97]{DH:DoesThe}
+Oliver~T. Dasbach and Stefan Hougardy, \emph{{Does the Jones Polynomial Detect
+  Unknottedness?}}, Experimental Math. \textbf{6} (1997), no.~1, 51 -- 56.
+
+\bibitem[HTW98]{HTW:Knottabulation}
+Jim Hoste, Morwen Thistlethwaite, and Jeff Weeks, \emph{The first 1,701,936
+  knots}, Math. Intelligencer \textbf{20} (1998), no.~4, 33--48. \MR{99i:57015}
+
+\bibitem[Kau87]{Kauffman:StateModels}
+Louis~H. Kauffman, \emph{State models and the {J}ones polynomial}, Topology
+  \textbf{26} (1987), no.~3, 395--407. \MR{88f:57006}
+
+\bibitem[Lac00]{Lackenby:Volume}
+Marc Lackenby, \emph{The volume of hyperbolic alternating link complements}, to
+  appear in Proc. London Math. Soc., 2000.
+
+\bibitem[LW01]{LW:RandomWalk}
+Xiao-Song Lin and Zhenghan Wang, \emph{Random walk on knot diagrams, colored
+  {J}ones polynomial and {I}hara-{S}elberg zeta function}, Knots, braids, and
+  mapping class groups---papers dedicated to Joan S. Birman (New York, 1998),
+  AMS/IP Stud. Adv. Math., vol.~24, Amer. Math. Soc., Providence, RI, 2001,
+  pp.~107--121. \MR{2003f:57026}
+
+\bibitem[Men84]{Menasco:AlternatingHyperbolic}
+William~W. Menasco, \emph{Closed incompressible surfaces in alternating knot
+  and link complements}, Topology \textbf{23} (1984), no.~1, 37--44.
+  \MR{86b:57004}
+
+\bibitem[MM01]{Murakami:VolumeConjecture}
+Hitoshi Murakami and Jun Murakami, \emph{The colored {J}ones polynomials and
+  the simplicial volume of a knot}, Acta Math. \textbf{186} (2001), no.~1,
+  85--104. \MR{2002b:57005}
+
+\bibitem[MT93]{MT:FlypingConjecture}
+William~W. Menasco and Morwen~B. Thistlethwaite, \emph{The classification of
+  alternating links}, Ann. of Math. (2) \textbf{138} (1993), no.~1, 113--171.
+  \MR{95g:57015}
+
+\bibitem[Mur87]{Murasugi:Alternating}
+Kunio Murasugi, \emph{Jones polynomials and classical conjectures in knot
+  theory}, Topology \textbf{26} (1987), no.~2, 187--194. \MR{88m:57010}
+
+\bibitem[Thi87]{Thistlethwaite:SpanningTreeExpansion}
+Morwen~B. Thistlethwaite, \emph{A spanning tree expansion of the {J}ones
+  polynomial}, Topology \textbf{26} (1987), no.~3, 297--309. \MR{88h:57007}
+
+\bibitem[Vai97]{Vaintrob}
+Arkady Vaintrob, \emph{Melvin-{M}orton conjecture and primitive {F}eynman
+  diagrams}, Internat. J. Math. \textbf{8} (1997), no.~4, 537--553.
+  \MR{99b:57027}
+
+\end{thebibliography}

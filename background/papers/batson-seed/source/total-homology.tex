@@ -1,0 +1,89 @@
+
+We now show that changing a crossing doesn't affect the total homology of $(C(D),d)$, so long as the relevant weight $w_\text{over}-w_\text{under}$ is invertible. Of course, changing the crossing does {\em not} preserve the $g$-filtration on $C$.
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{C.pdf}
+  \end{center}
+  \caption{The crossing change move C.\label{Cfig}}
+\end{figure}
+
+\begin{proposition}\label{CrossingChangeProp}
+  Let $D$ and $D'$ be diagrams for links $L$ and $L'$ related by changing a crossing $i$ between components $c$ and $d$. Let $w$ be a weighting for $L$, and write $w'$ for the induced weighting on $L'$. Then if $w_c - w_d$ is invertible in $R$, the complexes $C(D, w)$ and $C(D', w')$ are isomorphic as relatively $\ell$-graded chain complexes.
+\end{proposition}
+\begin{proof}
+  Let $s$ be a sign assignment for $D$.  A sign assigment $s'$  for $D'$ is given by $s'(j) =
+  s(j)$ for $j\neq i$ and $s'(i) = -s(i)$.  Let $(C,d)$ be the complex $C(D,w,s)$, and let $(C',d')$ be
+  the complex $C(D',w,s')$.  Let $C_0$ be the summand of $C$
+  consisting of complete resolutions which include the $0$ resolution
+  at crossing $i$, and let $C_1$, $C'_0$ and $C'_1$ be defined
+  analgously.  Note that $C_0$ and $C'_1$ are identical as
+  relatively $\ell$-graded complexes; similarly for $C_1$ and $C'_0$. 
+  (The writhes of the diagrams differ by $2$, which will contribute
+  a global shift between their $\ell$-gradings.)
+  
+  The components of $L$ are preserved by the crossing change,
+  except $(w'^i_\text{over} - w'^i_\text{under}) = -(w^i_\text{over} -
+  w^i_\text{under})$, since the upper and lower strands
+  have been exchanged.  This means that
+  \[ s(i)(w^i_\text{over} - w^i_\text{under}) = s'(i)(w'^i_\text{over} - w'^i_\text{under}). \]
+  
+ Before giving the chain map $f : C\to C'$, we must first introduce some notation.  Let $I$ be a resolution of $D$.  We write $I'$ to
+  denote the same element of $\{0, 1\}^n$ interpreted as a resolution
+  of $D'$.  We write $I_i$ for the resolution of $D$ that differs with
+  $I$ solely at crossing $i$.  Note that $I$ and $I'_i$ are
+  canonically isomorphic resolutions.  Let $J$ denote a resolution of
+  $D$ that differs from $I$ at some crossing $j\neq i$.  Finally, let
+\[ a(I, i) = \#\{ I(k) = 1 \,|\, i < k\le n \} \]
+  be the number of one digits in $I$ above $i$.
+  
+  We define the map $f : C\to C'$ as follows.  
+  	
+\[ x \mapsto \begin{cases}
+   & (-1)^{a(I, i)}x \text{ if } x \in V(I) \subset C_0 \\
+   & (-1)^{a(I_1, i)} s(i)(w^i_\text{over} - w^i_\text{under}) \text{ if } x \in V(J) \subset C_1,
+  \end{cases}
+\]  
+  To verify $f$ is a chain map, we use two easily verifiable facts about the signs: 
+  \[(-1)^{a(I, i)} = (-1)^{a(I_i, i)} \] 
+  and
+\[ (-1)^{n(I, J)} (-1)^{a(J, i)} = (-1)^{n(I'_i, J'_i)} (-1)^{a(I, i)}. \]
+  
+  Consider $x\in V(I)\subset C_0$.  The image of
+  $x$ under $fd$ or $d'f$ has components in $V(I')$ and $V(J'_i)$, for the resolutions $J$ differing from $I$ at one crossing.
+  
+  First, consider the $V(I')$-component of the image .  We have
+  \begin{align*}
+    fd(x) &= f((-1)^{n(I,I_i)} \calA(I, I_i)(x)) \\
+    &= (-1)^{a(I_i, i)} (-1)^{n(I,I_i)} s(i)(w^i_\text{over} - w^i_\text{under}) \calA(I,I_i)(x) \\
+    &= (-1)^{a(I, i)} (-1)^{n(I'_i,I')} s'(i)(w'^i_\text{over} - w'^i_\text{under}) \calA(I'_i, I')(x) \\
+    &= d'((-1)^{a(I, i)} x) \\
+    &= d'f(x).
+  \end{align*}
+  
+  Next, consider the image in $V(J'_i)$ for some $J$ which differs from $I$
+  at crossing $j$.  Let
+\[ c(j) = \begin{cases}
+  1 & I(j) = 0 \\
+  s(i)(w^j_\text{over} - w^j_\text{under}) & I(j) = 1
+\end{cases}
+\]
+  denote the coefficient of $\calA(I, J)$ in $d$.  It is the same as
+  the coeffient of $\calA(I'_i, J'_i)$ in $d'$.  We have
+\begin{align*}
+  fd(x) &= f((-1)^{n(I,J)} c(j) \calA(I, J)(x)) \\
+  &= (-1)^{a(J,i)} (-1)^{n(I,J)} c(j) \calA(I, J) \\
+  &= (-1)^{a(I, i)} (-1)^{n(I'_i,J'_i)} c(j) \calA(I'_i, J'_i) \\
+  &= d((-1)^{a(I, i)} x) \\
+  &= df(x).
+\end{align*}
+  
+  A similar analysis shows that $fd(x) = d'f(x)$ for $x\in
+  V(I_1)\subset C_1$.
+  
+  Let $f': C'\to C$ be the chain map produced by reversing the roles of $D$ and $D'$.  The composition  
+  \[ff'
+  = f'f = s(i)(w^i_\text{over} - w^i_\text{under})\]
+  is an isomorphism if $(w^i_\text{over} - w^i_\text{under})$ is invertible for all $i$. In that case,
+  $f$ is a chain homotopy equivalence.
+\end{proof}

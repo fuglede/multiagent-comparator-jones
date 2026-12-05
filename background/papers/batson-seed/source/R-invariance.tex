@@ -1,0 +1,160 @@
+\begin{proposition}\label{ReidInvProp}
+  Let $D$ and $D'$ be two diagrams for a link $L$ related by a Reidemeister move of type I, II, or III. 
+  Fix an $R$-weighting $w$ for $L$ and a sign assignment $s$ for the diagram $D$. 
+  Then there exists a sign assignment $s'$ for the diagram $D'$ which agrees with the sign assignment for $D$ at all crossings uninvolved in 
+  the Reidemeister move, and the complexes $C(D, w,s)$ and $C(D', w,s')$ are chain homotopy
+  equivalent as $\ell$-graded, $q$-filtered complexes.
+\end{proposition}
+
+In Section~\ref{sec:ourconst}, we saw that different sign assignments produce isomorphic complexes. Since any two diagrams for a link are related by a sequence of Reidemeister moves, 
+this proposition implies that that the $\ell$-graded $q$-filtered chain homotopy type of the complex $C(D, w, s)$ is also independent of the choice of planar diagram, and hence an invariant of the $R$-weighted link $(L,w)$. This establishes that the associated spectral sequence, called $E_k(L,w)$ in Theorem~\ref{SseqThm}, is an invariant of $(L,w)$.
+
+\begin{proof}
+
+The proof for each of the three Reidemeister moves is similar. We first decompose the complex into
+ summands sitting over each of the $2^k$ different resolutions of the crossings implicated in the $k$-th move.
+One of these resolutions contains an isolated circle, and we split the complex over that resolution further 
+according to whether or not the monomial contains that circle. We then identify two summands $V$ and $W$ for which
+$d_{WV}$ is a $q$-grading-preserving isomorphism, and apply the cancellation lemma.
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{R1.pdf}
+  \end{center}
+  \caption{Left is the first Reidemeister move R1.  Right is chain complex for the diagram $D$, split into two summands corresponding to the two resolutions of the pictured crossing.\label{R1fig}}
+\end{figure}
+
+\textbf{R1}
+Consider two diagrams $D$ and $D'$ for a link $L$ in Figure~\ref{R1fig}. 
+Let $s$ be a sign assignment for $D$. It can be verified easily that the restriction of $s$ to the
+vertices of the diagram for $D'$ yields a valid sign assignment $s'$.
+
+Let $(C,d)$ be the complex $C(D,w,s)$, and let $(C',d')$ be the complex $C(D',w,s')$. 
+Let $C_0$ be the summand of $C$ corresponding to complete resolutions which include the $0$-resolution at the pictured crossing, and let $C_1$ be the summand of $C$ corresponding to complete resolutions which include the $1$-resolution at the pictured crossing. Let $C_0^-$ and $C_0^+$ be the summands of $C_0$
+  spanned by monomials divisible and not divisible, respectively, by
+  the circle $x_r$ corresponding to the pictured circle.
+  
+ Since the component of $d$ mapping from $C_0^+$ to $C_1$ is just merging in the $1$ on the pictured circle, it is an isomorphism. Hence we may apply the cancellation lemma with with $V = C_0^+$ and $W=C_1$. Since $C_0^+$ and $C_0^-$ have the same resolution at the pictured crossing, there is no component of $d$ mapping from one to the other. Hence the new complex is just $C_0^-$ with the restriction of the original differential. Since extra circle never interacts with the remainder of the diagram for $L$, this complex $(C_0^-,d)$ is isomorphic to the post-move complex $(C',d)$.
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{R2.pdf}
+  \end{center}
+  \caption{Left is the second Reidemeister move R2.  Right is chain complex for the diagram $D$, split into four summands corresponding to the resolutions of the pictured crossings.\label{R2fig}}
+\end{figure}
+
+\textbf{R2}
+Consider two diagrams $D$ and $D'$ for a link $L$ in Figure~\ref{R2fig}. 
+Let $s$ be a sign assignment for $D$. It can be verified easily that the restriction of $s$ to the
+vertices of the diagram for $D'$ yields a valid sign assignment $s'$.
+
+Let $D_{ij}$ with $i, j\in \{0, 1\}$ denote
+  the diagrams obtained by resolving the crossings involved in the
+  Reidemeister move in $D$.  Let $C_{ij} = C(D_{ij}, w,s)$. Let
+  $C_{01}^-$ and $C_{01}^+$ be the summands of $C_{01}$ spanned by
+  generators divisible and not divisible, respectively, by the circle
+  $x_r$ corresponding to the pictured circle. The four
+  summands $C_{00}, C_{11}, C_{01}^+$ and $C_{01}^-$ are all
+  naturally isomorphic, and the summand $C_{10}$ is isomorphic to the post-move complex $C' = C(D',w,s')$.
+  
+ We will apply the cancellation lemma with $V = C_{00}\oplus C_{01}^+$ and 
+  $W = C_{01}^-\oplus C_{11}$. The component of $d$ from $V$ to $W$ is just the original Khovanov differential $d_0$, and it is block diagonal: $C_{01}^+$ maps to $C_{11}$ isomorphically (merging in a $1$) and $C_{00}$ maps to $C_{01}^-$ isomorphically (splitting of an $x$).
+  
+  The cancelled complex is just $C_{10}$, with differential 
+  
+  $$d_{C_{10}C_{10}} - d_{C_{10}V}d_{WV}^{-1}d_{WC_{10}}.$$
+  
+  But $d_{WC_{10}}$ lands on $C_{11}$, which is carried to $C_{01}^+$ by $d_{WV}^{-1}$, and $d$ has no component from $C_{01}^+$ to $C_{10}$. Hence the new differential is just the restriction of the old, and we have
+  
+  $$(C,d) \cong (C_{10}, d \vert_{C_{10}}) \cong (C',d')$$
+  
+\begin{figure}
+  \begin{center}
+    \includegraphics{R3.pdf}
+  \end{center}
+  \caption{Left is the third Reidemeister move R3.  Right is chain complex for the diagram $D$, split into eight summands corresponding to the resolutions of the pictured crossings.\label{R3fig}}
+\end{figure}
+
+\textbf{R3}
+Reidemeister 3 is more complicated, and we must keep track of the signs in Khovanov's cube, the sign assignment $s$, and the weights.
+
+Consider the diagrams $D$ and $D'$ in Figure~\ref{R3fig}. Label the strands $i$, $j$, and $k$, from left to right along the top of $D$. Denote by $w_i, w_j,$ and $w_k$ the weights of their components. Order the crossings up the page $1$, $2$, and $3$. Using Khovanov's sign assignment, the edges in the cube of resolutions for $D$ labeled $-1$ in the figure have a negative sign in the differential: $(-1)^{n(I, J)} = -1$. ($100\leftrightarrow 110, 100\leftrightarrow 101, 010\leftrightarrow 011, 101\leftrightarrow 111$.)
+
+Choose a sign assigment $s$ for $D$ such that
+\[ s(1) = s(3) = 1 \text{ and } s(2) = -1. \]
+A choice of sign at one crossing determines the sign assignment on that component of the diagram by (\ref{SignEq}).  Take the sign assignment $s'$ for $D'$ which agrees with $s$ on the crossings not implicated in the Reidemeister move. Again, (\ref{SignEq}) implies
+\[ s'(1) = s'(3) = -1 \text{ and } s'(2) = 1. \]
+
+Let $(C, d) := C(D, w, s)$ and $(C', d') := C(D', w, s')$.  The weights
+$c(j) = s(j)(w_\text{over} - w_\text{under})$ of the reverse edge maps
+in $d_1$ evaluate to 
+\begin{align*}
+  c(1) &= w_j - w_k \\
+  c(2) &= w_k - w_i \\
+  c(3) &= w_i - w_j,
+\end{align*}
+at the three pictured crossings, and the weights $c'(j)$ in $d'_1$ are
+\begin{align*}
+  c'(1) &= w_j - w_i \\
+  c'(2) &= w_i - w_k \\
+  c'(3) &= w_k - w_j.
+\end{align*}
+
+First, we will simplify the complex $(C,d)$. As in the previous parts, let $C_{010}^-$ and $C_{010}^+$ be the summands of $C_{010}$
+  spanned by monomials divisible and not divisible, respectively, by
+  the circle $x_r$ corresponding to the pictured circle.
+
+We apply the cancellation lemma with
+
+$$V = C_{000} \oplus C_{010}^+ \qquad W = C_{010}^- \oplus C_{011}.$$
+The component of $d$ from $V$ to $W$ is just the Khovanov differential $d_0$, and it is block diagonal: $C_{000}$ maps to $C_{010}^-$ isomorphically (splitting off an $x$) and $C_{010}^+$ maps to $C_{011}$ isomorphically (merging in a $1$, with a minus sign from the cube). The reduced complex will have underlying abelian group 
+
+$$C_{\text{red}} = C_{100}\oplus C_{001} \oplus C_{110} \oplus C_{101} \oplus C_{111}.$$
+
+ After chasing the diagram to find the maps into $V$ and the maps out of $W$, you will find that the correction term $d_{C_{\text{red}}V}d_{WV}^{-1}d_{WC_{\text{red}}}$ has four components.
+
+\begin{eqnarray*}
+C_{001} &\xrightarrow{-1} C_{110} \\
+C_{111} &\xrightarrow{w_k-w_j} C_{110} \\
+C_{110} &\xrightarrow{w_j-w_k} C_{100} \\
+C_{110} &\xrightarrow{w_j-w_k} C_{001}.
+\end{eqnarray*}
+
+Each map is induced by the obvious cobordism relating the resolutions, weighted by some element of $R$. Subtracting these from the restriction of the original differential $d$ to $C_{\text{red}}$ yields the complex pictured in Figure~\ref{R3cancelledfig}.  Here, the edge labels give the total coefficient of the forward or reverse edge maps in $d_{\text{red}}$.  The absence of a label on a forward edge maps the coefficient is $+1$.  The label $i - j$, for example, denotes the coefficient $w_i - w_j$.
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{R3cancelled.pdf}
+  \end{center}
+  \caption{A reduced chain complex for the diagram $D$. \label{R3cancelledfig}}
+\end{figure}
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{R3post.pdf}
+  \end{center}
+  \caption{The chain complex for the post-R3 diagram $D'$. \label{R3postfig}}
+\end{figure}
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{R3postcancelled.pdf}
+  \end{center}
+  \caption{A reduced chain complex for the post-R3 diagram $D'$. \label{R3postcancelledfig}}
+\end{figure}
+
+
+The complex $(C',d')$ can be simplified using a similar cancellation. The relevant resolutions are drawn in Figure~\ref{R3postfig}. Apply the cancellation lemma with
+$$V = C'_{000} \oplus C'^+_{010}  \qquad W = C'^-_{010}  \oplus C'_{011}.$$
+The resulting complex, $C'_{\text{red}}$ is pictured in Figure~\ref{R3postcancelledfig}. It contains all the same resolutions as $C_{\text{red}}$, the only difference is that all of the maps between pictured summands have reversed signs. The map $\phi: C_{\text{red}} \rightarrow C'_{\text{red}}$, defined by
+
+\begin{eqnarray*}
+C_{100} &\xrightarrow{1} C'_{001} \\
+C_{001} &\xrightarrow{1} C'_{100} \\
+C_{110} &\xrightarrow{-1} C'_{101} \\
+C_{101} &\xrightarrow{-1} C'_{110} \\
+C_{111} &\xrightarrow{1} C'_{111}
+\end{eqnarray*}
+
+is an invertible chain map. The sequence $C \cong C_{\text{red}} \cong  C''_{\text{red}} \cong C'$ yields the desired isomorphism for diagrams related by Reidemeister 3.
+\end{proof}

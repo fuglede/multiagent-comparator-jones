@@ -1,0 +1,1907 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%Creator: Adobe Illustrator(TM) 3.2
+%%For: (sofia) (dpmms)
+%%Title: (virtual2)
+%%CreationDate: (7/11/05) (5:01 AM)
+%%BoundingBox: 106 270 506 530
+%%DocumentProcessColors: Black
+%%DocumentFonts: Helvetica
+%%DocumentSuppliedResources: procset Adobe_packedarray 2.0 0
+%%+ procset Adobe_cmykcolor 1.1 0
+%%+ procset Adobe_cshow 1.1 0
+%%+ procset Adobe_customcolor 1.0 0
+%%+ procset Adobe_typography_AI3 1.0 1
+%%+ procset Adobe_IllustratorA_AI3 1.0 1
+%AI3_ColorUsage: Black&White
+%AI3_TemplateBox: 306 396 306 396
+%AI3_TileBox: 0 0 552 728
+%AI3_DocumentPreview: Macintosh_Pic
+%%EndComments
+%%BeginProlog
+%%BeginResource: procset Adobe_packedarray 2.0 0
+%%Title: (Packed Array Operators)
+%%Version: 2.0 
+%%CreationDate: (8/2/90) ()
+%%Copyright: ((C) 1987-1990 Adobe Systems Incorporated All Rights Reserved)
+userdict /Adobe_packedarray 5 dict dup begin put
+/initialize			% - initialize -
+{
+/packedarray where
+	{
+	pop
+	}
+	{
+	Adobe_packedarray begin
+	Adobe_packedarray
+		{
+		dup xcheck
+			{
+			bind
+			} if
+		userdict 3 1 roll put
+		} forall
+	end
+	} ifelse
+} def
+/terminate			% - terminate -
+{
+} def
+/packedarray		% arguments count packedarray array
+{
+array astore readonly
+} def
+/setpacking			% boolean setpacking -
+{
+pop
+} def
+/currentpacking		% - setpacking boolean
+{
+false
+} def
+currentdict readonly pop end
+%%EndResource
+Adobe_packedarray /initialize get exec
+%%BeginResource: procset Adobe_cmykcolor 1.1 0
+%%Title: (CMYK Color Operators)
+%%Version: 1.1 
+%%CreationDate: (1/23/89) ()
+%%Copyright: ((C) 1987-1990 Adobe Systems Incorporated All Rights Reserved)
+currentpacking true setpacking
+userdict /Adobe_cmykcolor 4 dict dup begin put
+/initialize			% - initialize -
+{
+/setcmykcolor where
+	{
+	pop
+	}
+	{
+	userdict /Adobe_cmykcolor_vars 2 dict dup begin put
+	/_setrgbcolor
+		/setrgbcolor load def
+	/_currentrgbcolor
+		/currentrgbcolor load def
+	Adobe_cmykcolor begin
+	Adobe_cmykcolor
+		{
+		dup xcheck
+			{
+			bind
+			} if
+		pop pop
+		} forall
+	end
+	end
+	Adobe_cmykcolor begin
+	} ifelse
+} def
+/terminate			% - terminate -
+{
+currentdict Adobe_cmykcolor eq
+	{
+	end
+	} if
+} def
+/setcmykcolor		% cyan magenta yellow black setcmykcolor -
+{
+1 sub 4 1 roll
+3
+	{
+	3 index add neg dup 0 lt
+		{
+		pop 0
+		} if
+	3 1 roll
+	} repeat
+Adobe_cmykcolor_vars /_setrgbcolor get exec
+pop
+} def 
+/currentcmykcolor	% - currentcmykcolor cyan magenta yellow black
+{
+Adobe_cmykcolor_vars /_currentrgbcolor get exec
+3
+	{
+	1 sub neg 3 1 roll
+	} repeat
+0
+} def
+currentdict readonly pop end
+setpacking
+%%EndResource
+%%BeginResource: procset Adobe_cshow 1.1 0
+%%Title: (cshow Operator)
+%%Version: 1.1 
+%%CreationDate: (1/23/89) ()
+%%Copyright: ((C) 1987-1990 Adobe Systems Incorporated All Rights Reserved)
+currentpacking true setpacking
+userdict /Adobe_cshow 3 dict dup begin put
+/initialize			% - initialize -
+{
+/cshow where
+	{
+	pop
+	}
+	{
+	userdict /Adobe_cshow_vars 1 dict dup begin put
+	/_cshow		% - _cshow proc
+		{} def
+	Adobe_cshow begin
+	Adobe_cshow
+		{
+		dup xcheck
+			{
+			bind
+			} if
+		userdict 3 1 roll put
+		} forall
+	end
+	end
+	} ifelse
+} def
+/terminate			% - terminate -
+{
+} def
+/cshow				% proc string cshow -
+{
+exch
+Adobe_cshow_vars
+	exch /_cshow
+	exch put
+	{
+	0 0 Adobe_cshow_vars /_cshow get exec
+	} forall
+} def
+currentdict readonly pop end
+setpacking
+%%EndResource
+%%BeginResource: procset Adobe_customcolor 1.0 0
+%%Title: (Custom Color Operators)
+%%Version: 1.0 
+%%CreationDate: (5/9/88) ()
+%%Copyright: ((C) 1987-1990 Adobe Systems Incorporated All Rights Reserved)
+currentpacking true setpacking
+userdict /Adobe_customcolor 5 dict dup begin put
+/initialize			% - initialize -
+{
+/setcustomcolor where
+	{
+	pop
+	}
+	{
+	Adobe_customcolor begin
+	Adobe_customcolor
+		{
+		dup xcheck
+			{
+			bind
+			} if
+		pop pop
+		} forall
+	end
+	Adobe_customcolor begin
+	} ifelse
+} def
+/terminate			% - terminate -
+{
+currentdict Adobe_customcolor eq
+	{
+	end
+	} if
+} def
+/findcmykcustomcolor	% cyan magenta yellow black name findcmykcustomcolor object
+{
+5 packedarray
+}  def
+/setcustomcolor		% object tint setcustomcolor -
+{
+exch
+aload pop pop
+4
+	{
+	4 index mul 4 1 roll
+	} repeat
+5 -1 roll pop
+setcmykcolor
+} def
+/setoverprint		% boolean setoverprint -
+{
+pop
+} def
+currentdict readonly pop end
+setpacking
+%%EndResource
+%%BeginResource: procset Adobe_typography_AI3 1.1 0
+%%Title: (Typography Operators)
+%%Version: 1.0 
+%%CreationDate:(5/31/90) ()
+%%Copyright: ((C) 1987-1990 Adobe Systems Incorporated All Rights Reserved)
+currentpacking true setpacking
+userdict /Adobe_typography_AI3 47 dict dup begin put
+/initialize			% - initialize -
+{
+/TZ
+ where
+	{
+	pop
+	}
+	{
+	Adobe_typography_AI3 begin
+	Adobe_typography_AI3
+		{
+		dup xcheck
+			{
+			bind
+			} if
+		pop pop
+		} forall
+	end
+	Adobe_typography_AI3 begin
+	} ifelse
+} def
+/terminate			% - terminate -
+{
+currentdict Adobe_typography_AI3 eq
+	{
+	end
+	} if
+} def
+% [ number value stream [ array for encoding modification ] modifyEncoding ==> [ modified array ]
+/modifyEncoding
+{
+	/_tempEncode exch ddef
+	
+	% pointer for sequential encodings
+	/_pntr 0 ddef
+	
+	{
+		% get bottom object
+		counttomark -1 roll
+		% is it a mark ?
+		dup type dup /marktype eq 		
+		{
+			% exit
+			pop pop exit
+		}
+		{
+			% ... object ... type ....
+			% insert if a nametype
+			/nametype eq
+			{
+				% insert the name at _pntr and increment pointer
+				_tempEncode /_pntr dup load dup 3 1 roll 1 add ddef 3 -1 roll
+				put
+			}
+			{
+				% reset _pntr if it's a number
+				/_pntr exch ddef					
+			}
+			ifelse
+		}
+		ifelse
+	}
+	loop	
+	
+	% return the modified encoding
+	_tempEncode
+}
+def
+/TE	% Set std platform encoding 	% (encoding pairs) TE -
+{
+	StandardEncoding 256 array copy modifyEncoding 
+	/_nativeEncoding exch def
+} def
+% re-define font
+% expected arguments
+% for 'normal fonts : 
+% [ /_Helvetica-Bold/Helvetica-Bold direction fontScript defaultEncoding TZ
+%
+% for cartographic, pictographic, and expert fonts :
+% [ ... number value stream ... /_Symbol/Symbol 
+%	direction fontScript defaultEncoding TZ
+% for blended fonts w/ default encoding :
+% [ /_AdobeSans_20ULig1XCond-Bold/AdobeSans 
+%	direction fontScript defaultEncoding [ w0 w1 ... wn ] TZ
+% for blended fonts w/ special encoding :
+% [ ... number value stream ... /_AdobeSans_20ULig1XCond/AdobeSans 
+%	direction fontScript defaultEncoding [ w0 w1 ... wn ] TZ
+/TZ		
+{
+	% set weight vector (if present)
+	dup type /arraytype eq {/_wv exch def} {/_wv 0 def} ifelse 
+	% platform dependent coding flag
+	/_useNativeEncoding exch def
+	% pop fontScript & direction
+	pop pop
+	
+	% create a new dictionary with length
+	% equal to original dictionary length + 2
+	% copy all the key/value pairs except FID
+	% call makeblended font with the weight values if _wv is an array
+	findfont _wv type /arraytype eq {_wv makeblendedfont} if dup length 2 add dict
+	
+	begin
+	
+		% copy all the values but the FID
+		% into the new dictionary
+		mark exch
+		{
+			1 index /FID ne { def } if cleartomark mark
+		}
+		forall
+		% discard last mark
+		pop
+		
+		% define FontName
+		/FontName exch def
+		
+		% if no re-encoding stream is present
+		% then if the base encoding vector of the font
+		% is the same as StandardEncoding
+		% and the use platform encoding flag is true
+		% then install AI platform encoding
+		% else leave the base encoding in effect
+		counttomark 0 eq
+		{
+			1 _useNativeEncoding eq
+			{
+				/Encoding _nativeEncoding def
+			}
+			if
+			% clean up
+			cleartomark
+		}
+		{	
+			% custom encoding to be done
+			% start off with a copy of the font's standard encoding
+			/Encoding load 256 array copy 
+			modifyEncoding /Encoding exch def
+		}
+		ifelse		
+		FontName currentdict
+	end
+	
+	% register the new font
+	definefont pop
+}
+def
+% text painting operators
+/tr					% string tr ax ay string 
+{
+_ax _ay 3 2 roll
+} def
+/trj				% string trj cx cy fillchar ax ay string 
+{
+_cx _cy _sp _ax _ay 6 5 roll
+} def
+/a0
+{
+/Tx	% text							% textString Tx -
+	{
+	dup 
+	currentpoint 3 2 roll
+	tr _psf
+	newpath moveto
+	tr _ctm _pss
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	dup
+	currentpoint 3 2 roll
+	trj _pjsf
+	newpath moveto
+	trj _ctm _pjss
+	} ddef
+	
+} def
+/a1
+{
+/Tx	% text							% textString Tx -
+	{
+	dup currentpoint 4 2 roll gsave
+	dup currentpoint 3 2 roll
+	tr _psf
+	newpath moveto
+	tr _ctm _pss
+	grestore 3 1 roll moveto tr sp
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	dup currentpoint 4 2 roll gsave
+	dup currentpoint 3 2 roll
+	trj _pjsf
+	newpath moveto
+	trj _ctm _pjss
+	grestore 3 1 roll moveto tr sp
+	} ddef
+	
+} def
+/e0
+{
+/Tx	% text							% textString Tx -
+	{
+	tr _psf
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	trj _pjsf
+	} ddef
+} def
+/e1
+{
+/Tx	% text							% textString Tx -
+	{
+	dup currentpoint 4 2 roll gsave 
+	tr _psf  
+	grestore 3 1 roll moveto tr sp 
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	dup currentpoint 4 2 roll gsave 
+	trj _pjsf
+	grestore 3 1 roll moveto tr sp 
+	} ddef
+} def
+/i0
+{
+/Tx	% text							% textString Tx -
+	{
+	tr sp
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	trj jsp
+	} ddef
+} def
+/i1
+{
+W N
+} def
+/o0
+{
+/Tx	% text							% textString Tx -
+	{
+	tr sw rmoveto
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	trj swj rmoveto
+	} ddef
+} def
+/r0
+{
+/Tx	% text							% textString Tx -
+	{
+	tr _ctm _pss
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	trj _ctm _pjss
+	} ddef
+} def
+/r1
+{
+/Tx	% text							% textString Tx -
+	{
+	dup currentpoint 4 2 roll currentpoint gsave newpath moveto
+	tr _ctm _pss 
+	grestore 3 1 roll moveto tr sp 
+	} ddef
+/Tj	% justified text				% textString Tj -
+	{
+	dup currentpoint 4 2 roll currentpoint gsave newpath moveto
+	trj _ctm _pjss
+	grestore 3 1 roll moveto tr sp 
+	} ddef
+} def
+% font operators
+% Binding
+/To	% begin text 					% bindType To -
+{
+	pop _ctm currentmatrix pop
+} def
+/TO	% end text					% TO -
+{
+	Te _ctm setmatrix newpath
+} def
+% Text paths
+/Tp	% begin text path				% a b c d tx ty startPt Tp -
+{
+	pop _tm astore pop _ctm setmatrix 
+	_tDict begin /W {} def /h {} def
+} def
+/TP	% end text path					% TP -
+{
+	end
+	iTm 0 0 moveto
+} def
+% Render mode & matrix operators
+/Tr	% begin render					% render Tr - 
+{
+	_render 3 le {currentpoint newpath moveto} if
+	dup 8 eq {pop 0} {dup 9 eq {pop 1} if} ifelse
+	dup /_render exch ddef
+	_renderStart exch get load exec
+} def
+/iTm % internal set text matrix		% - iTm -	(uses _tm as implicit argument)
+{
+_ctm setmatrix _tm concat 0 _rise translate _hs 1 scale
+} def
+/Tm % set text matrix				% a b c d tx ty Tm -
+{
+_tm astore pop iTm 0 0 moveto
+} def
+/Td % translate text matrix 		% tx ty Td -
+{
+_mtx translate _tm _tm concatmatrix pop iTm 0 0 moveto
+} def
+/Te	% end render					% - Te -
+{
+	_render -1 eq {} {_renderEnd _render get dup null ne {load exec} {pop} ifelse} ifelse
+	/_render -1 ddef
+} def
+% Attributes
+/Ta	% set alignment					% alignment Ta -
+{
+pop
+} def
+/Tf	% set font name and size		% fontname size Tf -
+{
+dup 1000 div /_fScl exch ddef
+exch findfont exch scalefont setfont
+} def
+/Tl	% set leading					% leading paragraphLeading Tl -
+{
+pop
+0 exch _leading astore pop
+} def
+/Tt	% set user tracking				% userTracking Tt -
+{
+pop
+} def
+/TW % set word spacing				% minSpace optSpace maxSpace TW -
+{
+3 npop
+} def
+/Tw	% set computed word spacing		% wordSpace Tw
+{
+/_cx exch ddef
+} def
+/TC % set character spacing			% minSpace optSpace maxSpace TC -
+{
+3 npop
+} def
+/Tc	% set computed char spacing 	% charSpace Tc -
+{
+/_ax exch ddef
+} def
+/Ts % set super/subscripting (rise)	% rise Ts -
+{
+/_rise exch ddef
+currentpoint
+iTm
+moveto
+} def
+/Ti	% set indentation				% firstStartIndent otherStartIndent stopIndent Ti -
+{
+3 npop
+} def
+/Tz % set horizontal scaling		% scalePercent Tz -
+{
+100 div /_hs exch ddef
+iTm
+} def
+/TA % set pairwise kerning			% autoKern TA -
+									%	autoKern = 0 -> no pair kerning
+									%			 = 1 -> automatic pair kerning
+{
+pop
+} def
+/Tq % set hanging quotes			% hangingQuotes Tq -
+									%	hangingQuotes 	= 0 -> no hanging quotes
+									%			 		= 1 -> hanging quotes
+{
+pop
+} def
+% Text Bodies
+/TX {pop} def
+%/Tx	% non-justified text			% textString Tx -
+%/Tj	% justified text				% textString Tj -
+/Tk	% kern							% autoKern kernValue Tk -
+									%  	autoKern = 0 -> manual kern, = 1 -> auto kern
+									%	kernValue = kern value in em/1000 space
+{
+exch pop _fScl mul neg 0 rmoveto
+} def
+/TK	% non-printing kern				% autoKern kernValue TK -
+{
+2 npop
+} def
+/T* % carriage return & line feed	% - T* -
+{
+_leading aload pop neg Td
+} def
+/T*- % carriage return & negative line feed	% - T*- -
+{
+_leading aload pop Td
+} def
+/T-	% print a discretionary hyphen	% - T- -
+{
+_hyphen Tx
+} def
+/T+	% discretionary hyphen hyphen	% - T+ -
+{} def
+/TR	% reset pattern matrix 			% a b c d tx ty TR -
+{
+_ctm currentmatrix pop 	
+_tm astore pop 
+iTm 0 0 moveto 
+} def
+/TS	% special chars					% textString justified TS -
+{
+0 eq {Tx} {Tj} ifelse
+} def
+currentdict readonly pop end
+setpacking
+%%EndResource
+%%BeginResource: procset Adobe_IllustratorA_AI3 1.0 2
+%%Title: (Adobe Illustrator (R) Version 3.0 Abbreviated Prolog)
+%%Version: 1.0 
+%%CreationDate: (7/22/89) ()
+%%Copyright: ((C) 1987-1990 Adobe Systems Incorporated All Rights Reserved)
+currentpacking true setpacking
+userdict /Adobe_IllustratorA_AI3 61 dict dup begin put
+% initialization
+/initialize				% - initialize -
+{
+% 47 vars, but leave slack of 10 entries for custom Postscript fragments
+userdict /Adobe_IllustratorA_AI3_vars 57 dict dup begin put
+% paint operands
+/_lp /none def
+/_pf {} def
+/_ps {} def
+/_psf {} def
+/_pss {} def
+/_pjsf {} def
+/_pjss {} def
+/_pola 0 def
+/_doClip 0 def
+% paint operators
+/cf	currentflat def	% - cf flatness
+% typography operands
+/_tm matrix def
+/_renderStart [/e0 /r0 /a0 /o0 /e1 /r1 /a1 /i0] def 
+/_renderEnd [null null null null /i1 /i1 /i1 /i1] def
+/_render -1 def
+/_rise 0 def
+/_ax 0 def			% x character spacing	(_ax, _ay, _cx, _cy follows awidthshow naming convention)
+/_ay 0 def			% y character spacing
+/_cx 0 def			% x word spacing
+/_cy 0 def			% y word spacing
+/_leading [0 0] def
+/_ctm matrix def
+/_mtx matrix def
+/_sp 16#020 def
+/_hyphen (-) def
+/_fScl 0 def
+/_cnt 0 def
+/_hs 1 def
+/_nativeEncoding 0 def
+/_useNativeEncoding 0 def
+/_tempEncode 0 def
+/_pntr 0 def
+/_tDict 2 dict def
+% typography operators
+/Tx {} def
+/Tj {} def
+% compound path operators
+/CRender {} def
+% printing
+/_AI3_savepage {} def
+% color operands
+/_gf null def
+/_cf 4 array def
+/_if null def
+/_of false def
+/_fc {} def
+/_gs null def
+/_cs 4 array def
+/_is null def
+/_os false def
+/_sc {} def
+/_i null def
+Adobe_IllustratorA_AI3 begin
+Adobe_IllustratorA_AI3
+	{
+	dup xcheck
+		{
+		bind
+		} if
+	pop pop
+	} forall
+end
+end
+Adobe_IllustratorA_AI3 begin
+Adobe_IllustratorA_AI3_vars begin
+newpath
+} def
+/terminate				% - terminate -
+{
+end
+end
+} def
+% definition operators
+/_					% - _ null
+null def
+/ddef				% key value ddef -
+{
+Adobe_IllustratorA_AI3_vars 3 1 roll put
+} def
+/xput				% key value literal xput -
+{
+dup load dup length exch maxlength eq
+	{
+	dup dup load dup
+	length 2 mul dict copy def
+	} if
+load begin def end
+} def
+/npop				% integer npop -
+{
+	{
+	pop
+	} repeat
+} def
+% marking operators
+/sw					% ax ay string sw x y 
+{
+dup length exch stringwidth
+exch 5 -1 roll 3 index 1 sub mul add
+4 1 roll 3 1 roll 1 sub mul add
+} def
+/swj				% cx cy fillchar ax ay string swj x y
+{
+dup 4 1 roll
+dup length exch stringwidth 
+exch 5 -1 roll 3 index 1 sub mul add
+4 1 roll 3 1 roll 1 sub mul add 
+6 2 roll /_cnt 0 ddef
+{1 index eq {/_cnt _cnt 1 add ddef} if} forall pop
+exch _cnt mul exch _cnt mul 2 index add 4 1 roll 2 index add 4 1 roll pop pop
+} def
+/ss					% ax ay string matrix ss -
+{
+4 1 roll
+	{				% matrix ax ay char 0 0 {proc} -
+	2 npop 
+	(0) exch 2 copy 0 exch put pop
+	gsave
+	false charpath currentpoint
+	4 index setmatrix
+	stroke
+	grestore
+	moveto
+	2 copy rmoveto
+	} exch cshow
+3 npop
+} def
+/jss				% cx cy fillchar ax ay string matrix jss -
+{
+4 1 roll
+	{				% cx cy fillchar matrix ax ay char 0 0 {proc} -   
+	2 npop 
+	(0) exch 2 copy 0 exch put 
+	gsave
+	_sp eq 
+		{
+		exch 6 index 6 index 6 index 5 -1 roll widthshow  
+		currentpoint
+		}
+		{
+		false charpath currentpoint
+		4 index setmatrix stroke
+		}ifelse
+	grestore
+	moveto
+	2 copy rmoveto
+	} exch cshow
+6 npop
+} def
+% path operators
+/sp					% ax ay string sp -
+{
+	{
+	2 npop (0) exch
+	2 copy 0 exch put pop
+	false charpath
+	2 copy rmoveto
+	} exch cshow
+2 npop
+} def
+/jsp					% cx cy fillchar ax ay string jsp -
+{
+	{					% cx cy fillchar ax ay char 0 0 {proc} -
+	2 npop 
+	(0) exch 2 copy 0 exch put 
+	_sp eq 
+		{
+		exch 5 index 5 index 5 index 5 -1 roll widthshow  
+		}
+		{
+		false charpath
+		}ifelse
+	2 copy rmoveto
+	} exch cshow
+5 npop
+} def
+% path construction operators
+/pl				% x y pl x y
+{
+transform
+0.25 sub round 0.25 add exch
+0.25 sub round 0.25 add exch
+itransform
+} def
+/setstrokeadjust where
+	{
+	pop true setstrokeadjust
+	/c				% x1 y1 x2 y2 x3 y3 c -
+	{
+	curveto
+	} def
+	/C
+	/c load def
+	/v				% x2 y2 x3 y3 v -
+	{
+	currentpoint 6 2 roll curveto
+	} def
+	/V
+	/v load def
+	/y				% x1 y1 x2 y2 y -
+	{
+	2 copy curveto
+	} def
+	/Y
+	/y load def
+	/l				% x y l -
+	{
+	lineto
+	} def
+	/L
+	/l load def
+	/m				% x y m -
+	{
+	moveto
+	} def
+	}
+	{%else
+	/c
+	{
+	pl curveto
+	} def
+	/C
+	/c load def
+	/v
+	{
+	currentpoint 6 2 roll pl curveto
+	} def
+	/V
+	/v load def
+	/y
+	{
+	pl 2 copy curveto
+	} def
+	/Y
+	/y load def
+	/l
+	{
+	pl lineto
+	} def
+	/L
+	/l load def
+	/m
+	{
+	pl moveto
+	} def
+	}ifelse
+% graphic state operators
+/d					% array phase d -
+{
+setdash
+} def
+/cf	{} def			% - cf flatness
+/i					% flatness i -
+{
+dup 0 eq
+	{
+	pop cf
+	} if
+setflat
+} def
+/j					% linejoin j -
+{
+setlinejoin
+} def
+/J					% linecap J -
+{
+setlinecap
+} def
+/M					% miterlimit M -
+{
+setmiterlimit
+} def
+/w					% linewidth w -
+{
+setlinewidth
+} def
+% path painting operators
+/H					% - H -
+{} def
+/h					% - h -
+{
+closepath
+} def
+/N					% - N -
+{
+_pola 0 eq 
+	{
+	_doClip 1 eq {clip /_doClip 0 ddef} if 
+	newpath
+	} 
+	{
+	/CRender {N} ddef
+	}ifelse
+} def
+/n					% - n -
+{N} def
+/F					% - F -
+{
+_pola 0 eq 
+	{
+	_doClip 1 eq 
+		{
+		gsave _pf grestore clip newpath /_lp /none ddef _fc 
+		/_doClip 0 ddef
+		}
+		{
+		_pf
+		}ifelse
+	} 
+	{
+	/CRender {F} ddef
+	}ifelse
+} def
+/f					% - f -
+{
+closepath
+F
+} def
+/S					% - S -
+{
+_pola 0 eq 
+	{
+	_doClip 1 eq 
+		{
+		gsave _ps grestore clip newpath /_lp /none ddef _sc 
+		/_doClip 0 ddef
+		}
+		{
+		_ps
+		}ifelse
+	} 
+	{
+	/CRender {S} ddef
+	}ifelse
+} def
+/s					% - s -
+{
+closepath
+S
+} def
+/B					% - B -
+{
+_pola 0 eq 
+	{
+	_doClip 1 eq 	% F clears _doClip
+	gsave F grestore 
+		{
+		gsave S grestore clip newpath /_lp /none ddef _sc
+		/_doClip 0 ddef
+		} 
+		{
+		S
+		}ifelse
+	}
+	{
+	/CRender {B} ddef
+	}ifelse
+} def
+/b					% - b -
+{
+closepath
+B
+} def
+/W					% - W -
+{
+/_doClip 1 ddef
+} def
+/*					% - [string] * -
+{
+count 0 ne 
+	{
+	dup type (stringtype) eq {pop} if
+	} if 
+_pola 0 eq {newpath} if
+} def
+% group operators
+/u					% - u -
+{} def
+/U					% - U -
+{} def
+/q					% - q -
+{
+_pola 0 eq {gsave} if
+} def
+/Q					% - Q -
+{
+_pola 0 eq {grestore} if
+} def
+/*u					% - *u -
+{
+_pola 1 add /_pola exch ddef
+} def
+/*U					% - *U -
+{
+_pola 1 sub /_pola exch ddef 
+_pola 0 eq {CRender} if
+} def
+/D					% polarized D -
+{pop} def
+/*w					% - *w -
+{} def
+/*W					% - *W -
+{} def
+% place operators
+/`					% matrix llx lly urx ury string ` -
+{
+/_i save ddef
+6 1 roll 4 npop
+concat pop
+userdict begin
+/showpage {} def
+0 setgray
+0 setlinecap
+1 setlinewidth
+0 setlinejoin
+10 setmiterlimit
+[] 0 setdash
+newpath
+0 setgray
+false setoverprint
+} def
+/~					% - ~ -
+{
+end
+_i restore
+} def
+% color operators
+/O					% flag O -
+{
+0 ne
+/_of exch ddef
+/_lp /none ddef
+} def
+/R					% flag R -
+{
+0 ne
+/_os exch ddef
+/_lp /none ddef
+} def
+/g					% gray g -
+{
+/_gf exch ddef
+/_fc
+{ 
+_lp /fill ne
+	{
+	_of setoverprint
+	_gf setgray
+	/_lp /fill ddef
+	} if
+} ddef
+/_pf
+{
+_fc
+fill
+} ddef
+/_psf
+{
+_fc
+ashow
+} ddef
+/_pjsf
+{
+_fc
+awidthshow
+} ddef
+/_lp /none ddef
+} def
+/G					% gray G -
+{
+/_gs exch ddef
+/_sc
+{
+_lp /stroke ne
+	{
+	_os setoverprint
+	_gs setgray
+	/_lp /stroke ddef
+	} if
+} ddef
+/_ps
+{
+_sc
+stroke
+} ddef
+/_pss
+{
+_sc
+ss
+} ddef
+/_pjss
+{
+_sc
+jss
+} ddef
+/_lp /none ddef
+} def
+/k					% cyan magenta yellow black k -
+{
+_cf astore pop
+/_fc
+{
+_lp /fill ne
+	{
+	_of setoverprint
+	_cf aload pop setcmykcolor
+	/_lp /fill ddef
+	} if
+} ddef
+/_pf
+{
+_fc
+fill
+} ddef
+/_psf
+{
+_fc
+ashow
+} ddef
+/_pjsf
+{
+_fc
+awidthshow
+} ddef
+/_lp /none ddef
+} def
+/K					% cyan magenta yellow black K -
+{
+_cs astore pop
+/_sc
+{
+_lp /stroke ne
+	{
+	_os setoverprint
+	_cs aload pop setcmykcolor
+	/_lp /stroke ddef
+	} if
+} ddef
+/_ps
+{
+_sc
+stroke
+} ddef
+/_pss
+{
+_sc
+ss
+} ddef
+/_pjss
+{
+_sc
+jss
+} ddef
+/_lp /none ddef
+} def
+/x					% cyan magenta yellow black name gray x -
+{
+/_gf exch ddef
+findcmykcustomcolor
+/_if exch ddef
+/_fc
+{ 
+_lp /fill ne
+	{
+	_of setoverprint
+	_if _gf 1 exch sub setcustomcolor
+	/_lp /fill ddef
+	} if
+} ddef
+/_pf
+{
+_fc
+fill
+} ddef
+/_psf
+{
+_fc
+ashow
+} ddef
+/_pjsf
+{
+_fc
+awidthshow
+} ddef
+/_lp /none ddef
+} def
+/X					% cyan magenta yellow black name gray X -
+{
+/_gs exch ddef
+findcmykcustomcolor
+/_is exch ddef
+/_sc
+{
+_lp /stroke ne
+	{
+	_os setoverprint
+	_is _gs 1 exch sub setcustomcolor
+	/_lp /stroke ddef
+	} if
+} ddef
+/_ps
+{
+_sc
+stroke
+} ddef
+/_pss
+{
+_sc
+ss
+} ddef
+/_pjss
+{
+_sc
+jss
+} ddef
+/_lp /none ddef
+} def
+% locked object operator
+/A					% value A -
+{
+pop
+} def
+currentdict readonly pop end
+setpacking
+% annotate page operator
+/annotatepage
+{
+} def
+%%EndResource
+%%EndProlog
+%%BeginSetup
+%%IncludeFont: Helvetica
+Adobe_cmykcolor /initialize get exec
+Adobe_cshow /initialize get exec
+Adobe_customcolor /initialize get exec
+Adobe_typography_AI3 /initialize get exec
+Adobe_IllustratorA_AI3 /initialize get exec
+[
+39/quotesingle 96/grave 128/Adieresis/Aring/Ccedilla/Eacute/Ntilde/Odieresis
+/Udieresis/aacute/agrave/acircumflex/adieresis/atilde/aring/ccedilla/eacute
+/egrave/ecircumflex/edieresis/iacute/igrave/icircumflex/idieresis/ntilde
+/oacute/ograve/ocircumflex/odieresis/otilde/uacute/ugrave/ucircumflex
+/udieresis/dagger/degree/cent/sterling/section/bullet/paragraph/germandbls
+/registered/copyright/trademark/acute/dieresis/.notdef/AE/Oslash
+/.notdef/plusminus/.notdef/.notdef/yen/mu/.notdef/.notdef
+/.notdef/.notdef/.notdef/ordfeminine/ordmasculine/.notdef/ae/oslash
+/questiondown/exclamdown/logicalnot/.notdef/florin/.notdef/.notdef
+/guillemotleft/guillemotright/ellipsis/.notdef/Agrave/Atilde/Otilde/OE/oe
+/endash/emdash/quotedblleft/quotedblright/quoteleft/quoteright/divide
+/.notdef/ydieresis/Ydieresis/fraction/currency/guilsinglleft/guilsinglright
+/fi/fl/daggerdbl/periodcentered/quotesinglbase/quotedblbase/perthousand
+/Acircumflex/Ecircumflex/Aacute/Edieresis/Egrave/Iacute/Icircumflex
+/Idieresis/Igrave/Oacute/Ocircumflex/.notdef/Ograve/Uacute/Ucircumflex
+/Ugrave/dotlessi/circumflex/tilde/macron/breve/dotaccent/ring/cedilla
+/hungarumlaut/ogonek/caron
+TE
+%AI3_BeginEncoding: _Helvetica Helvetica
+[/_Helvetica/Helvetica 0 0 1 TZ
+%AI3_EndEncoding TrueType
+%%EndSetup
+0 A
+0 R
+0 G
+0 i 0 J 0 j 1 w 4 M []0 d
+%AI3_Note:
+0 D
+318.6513 506.5444 m
+326.1164 508.0543 333.6663 509.1593 339.2887 508.9038 c
+351.9607 508.3278 355.4166 501.4158 354.8406 494.5037 c
+353.8721 482.8809 325.8285 477.1032 328.3446 492.1997 c
+329.0402 496.3734 332.5358 501.1069 337.8548 505.2358 c
+348.1364 511.3119 l
+354.6999 514.215 362.3836 516.0323 370.3926 515.8157 c
+372.6036 515.756 374.6535 515.6281 376.5588 515.4415 c
+S
+420.2169 471.8957 m
+431.7368 471.8957 443.2569 464.9836 444.4089 455.7676 c
+445.5609 446.5516 438.0729 436.7597 423.6729 436.1837 c
+422.8744 436.1517 422.0564 436.1251 421.2219 436.1034 c
+S
+479.901 471.9018 m
+479.3893 471.8978 478.8863 471.8957 478.393 471.8957 c
+466.8729 471.8957 455.3529 464.9836 454.2009 455.7676 c
+453.0489 446.5516 460.5369 436.7597 474.9369 436.1837 c
+476.853 436.107 478.8812 436.0609 480.981 436.04 c
+S
+321.8601 470.2601 m
+324.1448 470.2027 326.3654 470.1677 328.4886 470.1677 c
+340.0086 470.1677 351.5287 463.2557 352.6807 454.0396 c
+353.8327 444.8236 346.3446 435.0317 331.9445 434.4557 c
+328.2968 434.3097 324.2422 434.2747 320.0621 434.3131 c
+S
+366.8428 469.975 m
+360.0139 469.6125 351.8334 468.5682 348.0726 465.5596 c
+341.7366 463.2557 l
+326.7606 453.4636 330.7925 449.4316 341.7366 440.7916 c
+348.6486 437.3356 l
+352.3712 436.2188 359.7023 434.8616 366.9106 434.041 c
+S
+322.9445 420.9016 m
+329.8565 415.1415 369.0246 375.9735 375.3606 369.6375 c
+S
+326.4005 365.0295 m
+344.8325 386.9175 342.5285 383.4615 348.2886 390.3736 c
+353.4726 396.1336 l
+363.2646 406.5015 370.1766 413.9895 375.3606 419.7496 c
+S
+424.3928 423.9255 m
+431.3048 418.1655 470.4729 378.9975 476.8088 372.6614 c
+S
+427.8488 368.0535 m
+446.2808 389.9415 443.9768 386.4855 449.7368 393.3976 c
+454.9208 399.1575 l
+464.7128 409.5255 471.6248 417.0135 476.8088 422.7736 c
+S
+318.7609 396.8515 m
+323.3452 398.9064 327.8484 402.0325 332.1605 405.3495 c
+338.4966 409.9576 l
+345.4085 415.1415 353.4726 415.7175 360.3845 408.8056 c
+365.2723 403.8945 l
+368.8025 400.4594 372.4362 397.4453 377.0901 395.7689 c
+S
+421.1717 395.5518 m
+427.1719 393.7527 432.8186 390.2335 437.9288 385.9095 c
+443.6888 380.7255 l
+448.8728 376.1175 456.3608 373.2375 464.4248 381.3015 c
+469.0328 384.1815 l
+473.3926 387.7487 475.8434 390.2249 480.3261 391.0472 c
+S
+321.0566 338.966 m
+324.374 336.2015 335.1216 325.7415 346.1034 314.9092 c
+S
+352.438 308.6467 m
+362.0593 299.1153 370.7647 290.4099 373.4727 287.7018 c
+S
+324.5127 283.0939 m
+342.9446 304.982 340.6406 301.5259 346.4007 308.438 c
+351.5847 314.1979 l
+361.3767 324.5659 368.2887 332.054 373.4727 337.814 c
+S
+425.655 341.0899 m
+428.9923 338.3089 439.8494 327.7394 450.8999 316.8378 c
+S
+456.0597 311.7378 m
+466.0633 301.8335 475.2716 292.6253 478.071 289.8258 c
+S
+429.111 285.2179 m
+447.543 307.1059 445.239 303.6499 450.999 310.562 c
+456.183 316.3219 l
+465.975 326.6899 472.887 334.178 478.071 339.938 c
+S
+318.6807 315.7819 m
+322.6407 317.7979 326.5287 320.5339 330.2727 323.4139 c
+336.6087 328.0219 l
+343.5206 333.2059 351.5847 333.782 358.4967 326.8699 c
+363.3845 321.9589 l
+366.8111 318.6245 370.3354 315.6868 374.7955 313.9841 c
+S
+422.3546 312.7398 m
+428.3843 310.9481 434.0583 307.4169 439.191 303.0739 c
+444.9509 297.8899 l
+450.135 293.282 457.623 290.4018 465.687 298.4659 c
+470.295 301.3459 l
+474.5555 304.8317 476.9929 307.2758 481.2848 308.1528 c
+S
+127.3915 450.0773 m
+134.7423 451.5509 142.1446 452.6178 147.6791 452.3663 c
+160.3513 451.7903 163.8072 444.8782 163.2312 437.9662 c
+162.2626 426.3434 134.2191 420.5657 136.7351 435.6622 c
+137.4307 439.8358 140.9264 444.5693 146.2453 448.6983 c
+S
+156.527 454.7744 m
+161.8191 457.1152 167.8394 458.7499 174.1714 459.182 c
+S
+279.1095 447.0382 m
+264.7095 448.7663 251.4614 446.4622 236.4854 441.2782 c
+235.4713 440.9272 234.539 440.6025 233.6793 440.3007 c
+S
+220.88 411.0444 m
+221.395 411.0402 221.901 411.0382 222.3975 411.0382 c
+233.9174 411.0382 245.4375 404.1261 246.5895 394.9101 c
+247.7415 385.6941 240.2534 375.902 225.8534 375.3262 c
+224.9435 375.2897 224.0082 375.2602 223.0519 375.2371 c
+S
+283.5201 411.0603 m
+282.5062 411.0459 281.5223 411.0382 280.5735 411.0382 c
+269.0534 411.0382 257.5334 404.1261 256.3814 394.9101 c
+255.2294 385.6941 262.7174 375.902 277.1174 375.3262 c
+279.3598 375.2364 281.7557 375.1886 284.2401 375.1741 c
+S
+127.7384 410.1095 m
+129.8132 410.0597 131.7927 410.0302 133.6392 410.0302 c
+145.1592 410.0302 156.6793 403.1181 157.8313 393.9021 c
+158.9833 384.6861 151.4952 374.8941 137.0951 374.3182 c
+134.0794 374.1975 130.7855 374.1527 127.3727 374.1625 c
+S
+172.3722 409.8569 m
+165.4697 409.5131 157.0538 408.4866 153.2232 405.4221 c
+S
+169.8475 374.1716 m
+163.3896 374.9994 157.1406 376.1956 153.7992 377.1981 c
+S
+146.8872 403.1181 m
+131.9112 393.3261 135.9431 389.2941 146.8872 380.6541 c
+S
+125.8451 350.5941 m
+132.7572 344.8341 171.9252 305.6661 178.2611 299.33 c
+S
+178.2611 349.4421 m
+173.0772 343.6821 166.1651 336.1941 156.3732 325.826 c
+S
+151.1892 320.0661 m
+145.4291 313.154 147.7332 316.61 129.3011 294.7221 c
+S
+230.2634 351.998 m
+237.1753 346.2381 276.3433 307.0701 282.6794 300.734 c
+S
+282.6794 350.846 m
+277.4953 345.0861 270.5834 337.598 260.7914 327.23 c
+S
+255.6074 321.4701 m
+249.8474 314.558 252.1514 318.014 233.7194 296.1261 c
+S
+141.3971 339.6501 m
+148.3091 344.8341 156.3732 345.4101 163.2851 338.4981 c
+S
+168.1729 333.587 m
+171.6946 330.1602 175.3192 327.1525 179.9568 325.4736 c
+S
+224.6664 324.2407 m
+231.5538 322.7335 238.0197 318.8725 243.7993 313.982 c
+S
+249.5594 308.7981 m
+254.7434 304.1901 262.2314 301.31 270.2954 309.3741 c
+S
+274.9034 312.254 m
+279.9984 316.4227 282.4862 319.1015 288.6564 319.3919 c
+S
+137.0026 335.8705 m
+134.8426 333.3505 133.4026 330.1105 126.2027 329.3906 c
+S
+0 To
+0.9 0 0 0.9 287.1222 283.5809 0 Tp
+TP
+0 Tr
+0 O
+0 g
+/_Helvetica 14 Tf
+0 Ts
+100 Tz
+0 Tt
+0 TA
+0 0 5 TC
+100 100 200 TW
+0 0 0 Ti
+0 Ta
+0 Tq
+0 0 Tl
+0 Tc
+0 Tw
+(A) Tx 
+(\r) TX 
+TO
+0 To
+0.9 0 0 0.9 484.2209 356.0304 0 Tp
+TP
+0 Tr
+(B) Tx 
+(\r) TX 
+TO
+0 To
+0.9 0 0 0.9 482.8709 279.0809 0 Tp
+TP
+0 Tr
+(C) Tx 
+(\r) TX 
+TO
+0 R
+0 G
+189.7433 391.2433 m
+208.4256 391.2198 l
+S
+205.2189 393.9225 m
+209.7954 391.362 l
+205.4628 388.5126 l
+S
+192.7808 388.4776 m
+188.2538 391.1712 l
+192.6386 393.8938 l
+S
+190.2433 323.7433 m
+208.9256 323.7198 l
+S
+205.7189 326.4225 m
+210.2954 323.862 l
+205.9628 321.0126 l
+S
+193.2808 320.9776 m
+188.7538 323.6712 l
+193.1386 326.3938 l
+S
+189.7433 442.2433 m
+208.4256 442.2198 l
+S
+205.2189 444.9225 m
+209.7954 442.362 l
+205.4628 439.5126 l
+S
+192.7808 439.4776 m
+188.2538 442.1712 l
+192.6386 444.8938 l
+S
+389.2433 395.2433 m
+407.9256 395.2198 l
+S
+404.7189 397.9225 m
+409.2954 395.362 l
+404.9628 392.5126 l
+S
+392.2808 392.4776 m
+387.7538 395.1712 l
+392.1386 397.8938 l
+S
+388.7433 311.7433 m
+407.4256 311.7198 l
+S
+404.2189 314.4225 m
+408.7954 311.862 l
+404.4628 309.0126 l
+S
+391.7808 308.9776 m
+387.2538 311.6712 l
+391.6386 314.3938 l
+S
+u
+343.3719 503.5098 m
+345.6747 503.5098 347.5414 505.3766 347.5414 507.6793 c
+347.5414 509.9821 345.6747 511.8489 343.3719 511.8489 c
+341.0691 511.8489 339.2023 509.9821 339.2023 507.6793 c
+339.2023 505.3766 341.0691 503.5098 343.3719 503.5098 c
+s
+343.3719 507.6793 m
+S
+U
+u
+345.8469 459.6351 m
+348.1497 459.6351 350.0164 461.5019 350.0164 463.8047 c
+350.0164 466.1074 348.1497 467.9742 345.8469 467.9742 c
+343.5441 467.9742 341.6772 466.1074 341.6772 463.8047 c
+341.6772 461.5019 343.5441 459.6351 345.8469 459.6351 c
+s
+345.8469 463.8047 m
+S
+U
+u
+345.3969 433.9852 m
+347.6997 433.9852 349.5664 435.8521 349.5664 438.1548 c
+349.5664 440.4575 347.6997 442.3244 345.3969 442.3244 c
+343.0941 442.3244 341.2272 440.4575 341.2272 438.1548 c
+341.2272 435.8521 343.0941 433.9852 345.3969 433.9852 c
+s
+345.3969 438.1548 m
+S
+U
+u
+335.947 403.8354 m
+338.2497 403.8354 340.1165 405.7023 340.1165 408.005 c
+340.1165 410.3078 338.2497 412.1746 335.947 412.1746 c
+333.6442 412.1746 331.7773 410.3078 331.7773 408.005 c
+331.7773 405.7023 333.6442 403.8354 335.947 403.8354 c
+s
+335.947 408.005 m
+S
+U
+u
+362.9468 402.0355 m
+365.2495 402.0355 367.1163 403.9023 367.1163 406.205 c
+367.1163 408.5078 365.2495 410.3746 362.9468 410.3746 c
+360.644 410.3746 358.7771 408.5078 358.7771 406.205 c
+358.7771 403.9023 360.644 402.0355 362.9468 402.0355 c
+s
+362.9468 406.205 m
+S
+U
+u
+351.2469 388.9855 m
+353.5496 388.9855 355.4164 390.8524 355.4164 393.1551 c
+355.4164 395.4579 353.5496 397.3247 351.2469 397.3247 c
+348.9441 397.3247 347.0772 395.4579 347.0772 393.1551 c
+347.0772 390.8524 348.9441 388.9855 351.2469 388.9855 c
+s
+351.2469 393.1551 m
+S
+U
+u
+452.4962 392.1355 m
+454.7989 392.1355 456.6657 394.0024 456.6657 396.3051 c
+456.6657 398.6078 454.7989 400.4747 452.4962 400.4747 c
+450.1934 400.4747 448.3265 398.6078 448.3265 396.3051 c
+448.3265 394.0024 450.1934 392.1355 452.4962 392.1355 c
+s
+452.4962 396.3051 m
+S
+U
+u
+441.2463 378.6356 m
+443.549 378.6356 445.4158 380.5025 445.4158 382.8052 c
+445.4158 385.1079 443.549 386.9748 441.2463 386.9748 c
+438.9434 386.9748 437.0766 385.1079 437.0766 382.8052 c
+437.0766 380.5025 438.9434 378.6356 441.2463 378.6356 c
+s
+441.2463 382.8052 m
+S
+U
+u
+466.8961 378.6356 m
+469.1988 378.6356 471.0656 380.5025 471.0656 382.8052 c
+471.0656 385.1079 469.1988 386.9748 466.8961 386.9748 c
+464.5933 386.9748 462.7264 385.1079 462.7264 382.8052 c
+462.7264 380.5025 464.5933 378.6356 466.8961 378.6356 c
+s
+466.8961 382.8052 m
+S
+U
+u
+334.147 321.936 m
+336.4497 321.936 338.3165 323.8029 338.3165 326.1056 c
+338.3165 328.4083 336.4497 330.2752 334.147 330.2752 c
+331.8442 330.2752 329.9773 328.4083 329.9773 326.1056 c
+329.9773 323.8029 331.8442 321.936 334.147 321.936 c
+s
+334.147 326.1056 m
+S
+U
+u
+360.6968 319.686 m
+362.9996 319.686 364.8663 321.5529 364.8663 323.8556 c
+364.8663 326.1583 362.9996 328.0252 360.6968 328.0252 c
+358.394 328.0252 356.5271 326.1583 356.5271 323.8556 c
+356.5271 321.5529 358.394 319.686 360.6968 319.686 c
+s
+360.6968 323.8556 m
+S
+U
+u
+442.1463 295.8362 m
+444.449 295.8362 446.3157 297.703 446.3157 300.0058 c
+446.3157 302.3085 444.449 304.1753 442.1463 304.1753 c
+439.8434 304.1753 437.9766 302.3085 437.9766 300.0058 c
+437.9766 297.703 439.8434 295.8362 442.1463 295.8362 c
+s
+442.1463 300.0058 m
+S
+U
+u
+467.7961 295.3862 m
+470.0988 295.3862 471.9656 297.253 471.9656 299.5558 c
+471.9656 301.8585 470.0988 303.7253 467.7961 303.7253 c
+465.4933 303.7253 463.6264 301.8585 463.6264 299.5558 c
+463.6264 297.253 465.4933 295.3862 467.7961 295.3862 c
+s
+467.7961 299.5558 m
+S
+U
+u
+497.5412 273.5905 m
+497.5412 347.0304 L
+305.1221 347.0304 L
+305.1221 273.5905 L
+497.5412 273.5905 L
+s
+401.3316 310.3104 m
+S
+U
+129.6233 506.7794 m
+131.2977 507.8956 140.7294 518.8863 148.0732 515.7793 c
+159.7731 510.8293 150.7732 491.9295 161.5731 489.6795 c
+171.1946 487.6749 176.873 495.5294 180.023 498.6794 c
+S
+238.6106 505.4591 m
+253.0106 507.1872 266.2587 504.8832 281.2346 499.6991 c
+282.2488 499.3481 283.1811 499.0235 284.0407 498.7216 c
+S
+u
+497.7208 351.0804 m
+497.7208 526.3097 L
+305.3021 526.3097 L
+305.3021 351.0804 L
+497.7208 351.0804 L
+s
+401.5114 438.695 m
+S
+U
+472.0612 505.4591 m
+457.6612 507.1872 444.4131 504.8832 429.4371 499.6991 c
+428.423 499.3481 427.4907 499.0235 426.631 498.7216 c
+S
+u
+301.5 476.8996 m
+301.5 526.3097 L
+109.4627 526.3097 L
+109.4627 476.8996 L
+301.5 476.8996 L
+s
+205.4813 501.6047 m
+S
+U
+u
+109.3513 472.8496 m
+109.3513 273.5009 L
+301.5 273.5009 L
+301.5 472.8496 L
+109.3513 472.8496 L
+s
+205.4257 373.1753 m
+S
+U
+386.9687 452.7933 m
+405.651 452.7698 l
+S
+402.4443 455.4725 m
+407.0208 452.912 l
+402.6882 450.0626 l
+S
+390.0062 450.0276 m
+385.4792 452.7212 l
+389.864 455.4438 l
+S
+384.9687 495.2933 m
+403.651 495.2698 l
+S
+400.4443 497.9725 m
+405.0208 495.412 l
+400.6882 492.5626 l
+S
+388.0062 492.5276 m
+383.4792 495.2212 l
+387.864 497.9438 l
+S
+196.7187 505.7933 m
+215.401 505.7698 l
+S
+212.1943 508.4725 m
+216.7708 505.912 l
+212.4382 503.0626 l
+S
+199.7562 503.0276 m
+195.2292 505.7212 l
+199.614 508.4438 l
+S
+0 To
+1 0 0 1 194 429 0 Tp
+TP
+0 Tr
+0 O
+0 g
+/_Helvetica 10 Tf
+(RI) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 193.2512 377.6501 0 Tp
+TP
+0 Tr
+(RII) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 191.8621 309.6501 0 Tp
+TP
+0 Tr
+(RIII) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 386.7512 481.6501 0 Tp
+TP
+0 Tr
+(vRI) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 387.2512 438.6501 0 Tp
+TP
+0 Tr
+(vRII) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 388.3621 381.6501 0 Tp
+TP
+0 Tr
+(vRIII) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 385.4729 298.1501 0 Tp
+TP
+0 Tr
+(mixed) Tx
+(\r) TX 
+0 -12 Td
+(  RIII) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 192.4033 492.0251 0 Tp
+TP
+0 Tr
+(planar) Tx 
+(\r) TX 
+TO
+0 To
+1 0 0 1 190.9834 482.7751 0 Tp
+TP
+0 Tr
+(isotopy) Tx 
+(\r) TX 
+TO
+%%PageTrailer
+gsave annotatepage grestore showpage
+%%Trailer
+Adobe_IllustratorA_AI3 /terminate get exec
+Adobe_typography_AI3 /terminate get exec
+Adobe_customcolor /terminate get exec
+Adobe_cshow /terminate get exec
+Adobe_cmykcolor /terminate get exec
+Adobe_packedarray /terminate get exec
+%%EOF

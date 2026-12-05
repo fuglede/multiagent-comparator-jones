@@ -1,0 +1,61 @@
+\begin{figure}
+  \begin{center}
+    \includegraphics{marks.pdf}
+  \end{center}
+  \caption{We choose marked points $p_i$ and $q_i$ on the understrands
+    at each crossing $i$ (left) and a marked point $p_e$ on each edge
+    $e$ (right).\label{marksfig}}
+\end{figure}
+
+\begin{proposition}\label{complexprop}
+  We have that $d^2 = 0$.
+\end{proposition}
+\begin{proof}
+  Fix a resolution $I$ and let $x \in V(I)$.  The terms of $d^2(x)$
+  lie in $V(K)$ where $K$ differs from $I$ in exactly two positions or
+  $K = I$ itself.  We study these two cases.
+  
+  \textbf{Case 1}.  Let $K$ be a resolution that differs from $I$ in
+  exactly two positions $i, j$ with $i < j$.  Let $J$ differ from $I$
+  at $i$, and $J'$ differ from $I$ at $j$.  Then $I, J, J'$ and $K$
+  are the four vertices of a face of the hypercube of resolutions.  By
+  functoriality of $\calA$, we have that $\calA(J,K) \calA(I,J) =
+  \calA(J',K)\calA(J',K)$.  The endomorphism $d_1$ uses the usual
+  Khovanov sign assignments, so the two paths around the face have
+  different signs.  Namely, we have that $n(I,J) = n(J',K)$ and
+  $n(J,K) = - n(I,J')$.  The weights on the cobordism maps in
+  $d_0$ and $d_1$ depend only on which crossing is changed, not
+  the edge of the cube.  Denote the weights involved by $c(k)$,
+  where
+  \[ c(k) = \begin{cases}
+    1 & I(k) = 0 \\
+    s(k) (w^k_\text{over} - w^k_\text{under}) & I(k) = 1.
+  \end{cases} \]
+   The terms of
+  $d^2(x)$ in $V(K)$ are
+  \begin{align*}
+    &\quad c(i)c(j) ((-1)^{n(I,J) + n(J,K)} \calA(J,K) \calA(I,J)(x) \\
+    &\qquad \qquad \qquad  + (-1)^{n(I,J') + n(J',K)} \calA(J',K)\calA(I,J')(x) \\
+    &= c(i)c(j) (-1)^{n(I,J) + n(J,K)} (\calA(J,K) \calA(I,J)(x) - \calA(J',K) \calA(I,J')(x)) \\
+    &= 0.
+  \end{align*}
+  
+  \textbf{Case 2}.  The terms of $d^2(x)$ in $V(I)$ are
+  \[ \sum_{i=1}^n s(i)(w_\text{over} - w_\text{under}) \calA(J_i,I)\calA(I,J_i)(x), \]
+  where $J_i$ is the resolution which differs from $I$ solely at the
+  position $i$.  We choose
+  marked points on the under-strands at each crossing and each edge,
+  see Figure~\ref{marksfig}.  Straightforward computation shows that
+  $\calA(J_i,I)\calA(I,J_i) = X_{p_i} + X_{q_i}$.  There is one under-strand
+  edge and one over-strand edge in the circle containing $p_i$, and
+  similarly for $q_i$, so we can rewrite the above sum as
+  \begin{align*}
+    &\sum_{i=1}^n s(i)(w_\text{over} - w_\text{under})(X_{p_i} + X_{q_i}) \\
+    &= \sum_{e\in X^1} s(e(0))h(e,0)w_eX_{p_e} + s(e(1))h(e,1) w_eX_{p_e} \\
+    &= \sum_{e\in X^1} (s(e(0))h(e,0) + s(e(1))h(e,1))w_eX_{p_e} \\
+    &= 0,
+  \end{align*}
+  where $w_e$ denotes the weight of the component containing the edge
+  $e$ and the final equality follows from the definition of a sign
+  assignment.
+\end{proof}

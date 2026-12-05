@@ -1,0 +1,1300 @@
+%&biglatex
+\documentclass[12pt]{amsart}
+\usepackage{
+  fullpage,graphicx,picins,dbnsymb,verbatim,amssymb,longtable,
+  epic,eepic,stmaryrd,slashbox,rotating
+}
+\usepackage[all]{xy}
+\usepackage[bookmarks]{hyperref}
+\input macros.tex
+\input defs.tex
+
+% Null
+
+\begin{document}
+\newdimen\captionwidth\captionwidth=\hsize
+
+\title{On Khovanov's Categorification of the Jones Polynomial}
+
+\author{Dror~Bar-Natan}
+\address{Institute of Mathematics\\
+  The Hebrew University\\
+  Giv'at-Ram, Jerusalem 91904\\
+  Israel}
+\email{drorbn@math.huji.ac.il}
+\urladdr{http://www.ma.huji.ac.il/\~{}drorbn}
+
+\date{
+  First edition: Sep.{} 2001. This edition: \today
+}
+
+\thanks{This paper is available electronically from~\cite{cite:This}.}
+
+\begin{abstract}
+  The working mathematician fears complicated words but loves pictures and
+  diagrams. We thus give a no-fancy-anything picture-rich glimpse into
+  Khovanov's novel construction of ``the categorification of the Jones
+  polynomial''. For the same low cost we also provide some
+  computations, including one that shows that Khovanov's invariant is
+  strictly stronger than the Jones polynomial and including a table of the
+  values of Khovanov's invariant for all prime knots with up to $11$
+  crossings.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\newcounter{In}
+
+\def\In{\stepcounter{In}\vskip 6pt \par\noindent\small
+  In[\theIn]$:=$\tt
+  \catcode`\#=12 \catcode`\&=12 \catcode`\~=12 \catcode`\%=12
+  \catcode`\$=12 \catcode`\^=12 \catcode`\_=12
+  \obeylines\obeyspaces}
+\def\Out{\vskip 6pt \par\noindent\small
+  Out[\theIn]$=$\tt
+  \catcode`\#=12 \catcode`\&=12 \catcode`\~=12 \catcode`\%=12
+  \catcode`\$=12 \catcode`\^=12 \catcode`\_=12 \catcode`\{=12
+  \catcode`\}=12 \obeyspaces
+}
+\def\Print{\vskip 6pt \par\noindent\small\tt
+  \catcode`\#=12 \catcode`\&=12 \catcode`\~=12 \catcode`\%=12
+  \catcode`\$=12 \catcode`\^=12 \catcode`\_=12 \catcode`\{=12
+  \catcode`\}=12 \obeyspaces
+}
+
+\section{Introduction} In the summer of 2001 the author of this
+note spent a week at Harvard University visiting David Kazhdan
+and Dylan Thurston.  Our hope for the week was to understand and
+improve Khovanov's seminal work on the categorification of the Jones
+polynomial~\cite{Khovanov:Categorification, Khovanov:Functor}. We've
+hardly achieved the first goal and certainly not the second; but we
+did convince ourselves that there is something very new and novel in
+Khovanov's work both on the deep conceptual level (not discussed here)
+and on the shallower surface level. For on the surface level Khovanov
+presents invariants of links which contain and generalize the Jones
+polynomial but whose construction is like nothing ever seen in knot theory
+before. Not being able to really digest it we decided to just chew some,
+and then provide our output as a note containing a description of his
+construction, complete and consistent and accompanied by computer code
+and examples but stripped of all philosophy and of all the linguistic
+gymnastics that is necessary for the philosophy but isn't necessary
+for the mere purpose of having a working construction. Such a note may
+be more accessible than the original papers. It may lead more people to
+read Khovanov at the source, and maybe somebody reading such a note will
+figure out what the Khovanov invariants really are. Congratulations! You
+are reading this note right now.
+
+\subsection{Executive summary} \label{subsec:ExecutiveSummary} In
+very brief words, Khovanov's idea is to replace the Kauffman bracket
+$\la L\ra$ of a link projection $L$ by what we call ``the
+Khovanov bracket'' $\llbracket L\rrbracket$, which is a chain complex
+of graded vector spaces whose graded Euler characteristic is $\la
+L\ra$. The Kauffman bracket is defined by the axioms
+\[
+  \la\emptyset\ra=1; \quad
+  \la\bigcirc L\ra = (q+q^{-1})\la L\ra; \quad
+  \la\backoverslash\ra = \la\hsmoothing\ra
+    - q\la\smoothing\ra.
+\]
+Likewise, the definition of the Khovanov bracket can be summarized by the
+axioms
+\[
+  \llbracket\emptyset\rrbracket=0\to\bbZ\to 0;
+  \quad \llbracket\bigcirc L\rrbracket = V\otimes\llbracket L\rrbracket;
+  \quad \llbracket\backoverslash\rrbracket =
+  \calF\left(
+    0\to\llbracket\hsmoothing\rrbracket
+    \overset{d}{\to}\llbracket\smoothing\rrbracket\{1\}
+    \to 0
+  \right).
+\]
+Here $V$ is a vector space of graded dimension $q+q^{-1}$, the operator
+$\{1\}$ is the ``degree shift by 1'' operation, which is the appropriate
+replacement of ``multiplication by $q$'', $\calF$ is the ``flatten''
+operation which takes a double complex to a single complex by taking
+direct sums along diagonals, and a key ingredient, the differential $d$,
+is yet to be defined.
+
+The (unnormalized) Jones polynomial is a minor renormalization of the
+Kauffman bracket, $\hatJ(L) = (-1)^{n_-}q^{n_+-2n_-}\la L\ra$.  The
+Khovanov invariant $\calH(L)$ is the homology of a similar renormalization
+$\llbracket L\rrbracket[-n_-]\{n_+-2n_-\}$ of the Khovanov bracket. The
+``main theorem'' states that the Khovanov invariant is indeed a link
+invariant and that its graded Euler characteristic is $\hatJ(L)$.
+Anything in $\calH(L)$ beyond its Euler characteristic appears to be new,
+and direct computations show that there really is more in $\calH(L)$
+than in its Euler characteristic.
+
+\subsection{Acknowledgement} I wish to thank David Kazhdan and Dylan
+Thurston for the week at Harvard that lead to writing of this note and for
+their help since then. I also wish to thank G.~Bergman, S.~Garoufalidis,
+J.~Hoste, V.~Jones, M.~Khovanov, A.~Kricker, G.~Kuperberg, A.~Stoimenow
+and M.~Thistlethwaite for further assistance, comments and suggestions.
+
+\newpage
+\section{The Jones polynomial}
+
+\parpic[r]{\begin{tabular}{c}
+  \includegraphics[width=0.8in]{figs/Miller.eps} \\
+  \small $n_+=4$; $n_-=2$
+\end{tabular}}
+All of our links are oriented links in an oriented Euclidean space. We
+will present links using their projections to the plane as shown in the
+example on the right. Let $L$ be a link projection, let $\calX$ be the
+set of crossings of $L$, let $n=|\calX|$, let us number the elements of
+$\calX$ from $1$ to $n$ in some arbitrary way and let us write
+$n=n_++n_-$ where $n_+$ ($n_-$) is the number of right-handed
+(left-handed) crossings in $\calX$. (again, look to the right).
+
+Recall that the Kauffman bracket~\cite{Kauffman:OnKnots} of $L$ is
+defined by the formulas\footnote{Our slightly unorthodox conventions
+follow~\cite{Khovanov:Categorification}. At some minor regrading and
+renaming cost, we could have used more standard conventions just as well.}
+$\la\emptyset\ra=1$, $\la\bigcirc L\ra = (q+q^{-1})\la
+L\ra$ and $\la\backoverslash\ra = \la\hsmoothing\ra
+- q\la\smoothing\ra$, that the unnormalized Jones polynomial is
+defined by $\hatJ(L) = (-1)^{n_-}q^{n_+-2n_-}\la L\ra$, and that
+the Jones polynomial of $L$ is simply $J(L):=\hatJ(L)/(q+q^{-1})$.
+
+We name $\hsmoothing$ and $\smoothing$ the 0- and 1-smoothing of
+$\backoverslash$, respectively. With this naming convention each vertex
+$\alpha\in\{0,1\}^\calX$ of the $n$-dimensional cube $\{0,1\}^\calX$
+corresponds in a natural way to a ``complete smoothing'' $S_\alpha$ of $L$
+where all the crossings are smoothed and the result is just a union of
+planar cycles. To compute the unnormalized Jones polynomial, we replace
+each such union $S_\alpha$ of (say) $k$ cycles with a term of the form
+$(-1)^rq^r(q+q^{-1})^k$, where $r$ is the ``height'' of a smoothing, the
+number of 1-smoothings used in it.  We then sum all these terms over all
+$\alpha\in\{0,1\}^\calX$ and multiply by the final normalization term,
+$(-1)^{n_-}q^{n_+-2n_-}$.  Thus the whole procedure (in the case of the
+trefoil knot) can be depicted as in the diagram below. Notice that in this
+diagram we have split the summation over the vertices of $\{0,1\}^\calX$
+to a summation over vertices of a given height followed by a summation
+over the possible heights. This allows us to factor out the $(-1)^r$
+factor and turn the final summation into an alternating summation:
+
+% at unit dimensions - R=Sqrt[2], C=Sqrt[3]/2
+\begin{multline} \label{eq:JCube}
+  \def\S#1#2{\fbox{
+    \!\!\parbox[c]{10mm}{\includegraphics[width=10mm]{figs/#1.eps}}
+    \hspace{-3mm}\raisebox{3.5mm}{${\scriptstyle #2}$}
+    \hspace{-5mm}\raisebox{-3.5mm}{$\scriptscriptstyle #1$} \hspace{-3mm}
+  }}
+  \begin{array}{c} \xymatrix@R=1.414cm@C=0.866cm{
+    \includegraphics[width=0.7in]{figs/Trefoil.eps}
+      & \S{100}{q(q+q^{-1})} \ar@{-}[r] \ar@{-}[rd]|\hole \ar@{.}[d]_+
+      & \S{110}{q^2(q+q^{-1})^2} \ar@{-}[rd] \ar@{.}[d]^+
+      & \\
+    \S{000}{(q+q^{-1})^2} \ar@{-}[ru] \ar@{-}[r] \ar@{-}[rd] \ar@{.>}[dd]
+      & \S{010}{q(q+q^{-1})} \ar@{-}[ru] \ar@{-}[rd] \ar@{.}[d]_+
+      & \S{101}{q^2(q+q^{-1})^2} \ar@{-}[r] \ar@{.}[d]^+
+      & \S{111}{q^3(q+q^{-1})^3} \ar@{.>}[dd] \\
+    & \S{001}{q(q+q^{-1})} \ar@{-}[ru]|\hole \ar@{-}[r] \ar@{.>}[d]
+      & \S{011}{q^2(q+q^{-1})^2} \ar@{-}[ru] \ar@{.>}[d] & \\
+    (q+q^{-1})^2 \ar@{}[r]|{-}
+      & 3q(q+q^{-1}) \ar@{}[r]|{+}
+      & 3q^2(q+q^{-1})^2 \ar@{}[r]|{-}
+      & q^3(q+q^{-1})^3 
+  } \end{array}
+\\
+  = \ q^{-2} + 1 + q^2 - q^6 \ 
+  \xrightarrow[\text{(with $(n_+,n_-)=(3,0)$)}]{\cdot(-1)^{n_-}q^{n_+-2n_-}}
+  \ q + q^3 + q^5 - q^9
+  \ \xrightarrow{\cdot(q+q^{-1})^{-1}} \ 
+  J(\righttrefoil) = q^2+q^6-q^8.
+\end{multline}
+
+\section{Categorification}
+
+\subsection{Spaces}
+
+Khovanov's ``categorification'' idea is to replace polynomials
+by graded vector spaces\footnote{Everything that we do works just
+as well (with some linguistic differences) over $\bbZ$. In fact,
+in~\cite{Khovanov:Categorification} Khovanov works over the even more
+general ground ring $\bbZ[c]$ where $\deg c=2$.} of the appropriate
+``graded dimension'', so as to turn the Jones polynomial into a
+homological object. With the diagram~\eqref{eq:JCube} as the starting
+point the process is straight forward and essentially unique. Let us
+start with a brief on some necessary generalities:
+
+\begin{definition} Let $W=\bigoplus_m W_m$ be a graded vector space
+with homogeneous components $\{W_m\}$.  The graded dimension of $W$ is
+the power series $\qdim W:=\sum_mq^m\dim W_m$.
+\end{definition}
+
+\begin{definition} Let $\cdot\{l\}$ be the ``degree shift'' operation
+on graded vector spaces. That is, if $W=\bigoplus_m W_m$ is a graded
+vector space, we set $W\{l\}_m:=W_{m-l}$, so that $\qdim W\{l\} =
+q^l\qdim W$.
+\end{definition}
+
+\begin{definition} Likewise, let $\cdot[s]$ be the ``height shift''
+operation on chain complexes. That is, if $\bar\calC$ is a chain
+complex $\ldots\to\bar\calC^r\overset{d^r}{\to}\bar\calC^{r+1}\ldots$
+of (possibly graded) vector spaces (we call $r$ the ``height'' of a
+piece $\bar\calC^r$ of that complex), and if $\calC=\bar\calC[s]$, then
+$\calC^r=\bar\calC^{r-s}$ (with all differentials shifted
+accordingly).
+\end{definition}
+
+Armed with these three notions, we can proceed with ease. Let $L$,
+$\calX$, $n$ and $n_\pm$ be as in the previous section. Let $V$ be the
+graded vector space with two basis elements $v_\pm$ whose degrees are
+$\pm 1$ respectively, so that $\qdim V=q+q^{-1}$. With every vertex
+$\alpha\in\{0,1\}^\calX$ of the cube $\{0,1\}^\calX$ we associate
+the graded vector space $V_\alpha(L):=V^{\otimes k}\{r\}$, where $k$
+is the number of cycles in the smoothing of $L$ corresponding to
+$\alpha$ and $r$ is the height $|\alpha|=\sum_i\alpha_i$ of $\alpha$
+(so that $\qdim V_\alpha(L)$ is the polynomial that appears at the
+vertex $\alpha$ in the cube at~\eqref{eq:JCube}). We then set the
+$r$th chain group $\llbracket L\rrbracket^r$ (for $0\leq r\leq n$) to
+be the direct sum of all the vector spaces at height $r$: $\llbracket
+L\rrbracket^r:=\bigoplus_{\alpha:r=|\alpha|}V_\alpha(L)$. Finally
+(for this long paragraph), we gracefully ignore the fact that
+$\llbracket L\rrbracket$ is not yet a complex, for we have not yet
+endowed it with a differential, and we set $\calC(L):=\llbracket
+L\rrbracket[-n_-]\{n_+-2n_-\}$.  Thus the diagram~\eqref{eq:JCube}
+(in the case of the trefoil knot) becomes:
+
+\begin{multline} \label{eq:VCube}
+  \def\S#1#2{\fbox{
+    \!\!\parbox[c]{10mm}{\includegraphics[width=10mm]{figs/#1.eps}}
+    \hspace{-3mm}\raisebox{3.5mm}{${\scriptstyle #2}$}
+    \hspace{-5mm}\raisebox{-3.5mm}{$\scriptscriptstyle #1$} \hspace{-3mm}
+  }}
+  \begin{array}{c} \xymatrix@R=1.414cm@C=0.866cm{
+    \includegraphics[width=0.7in]{figs/Trefoil.eps}
+      & \S{100}{V\{1\}} \ar@{-}[r] \ar@{-}[rd]|\hole \ar@{.}[d]_\oplus
+      & \S{110}{V^{\otimes 2}\{2\}} \ar@{-}[rd] \ar@{.}[d]^\oplus
+      & \\
+    \S{000}{V^{\otimes 2}} \ar@{-}[ru] \ar@{-}[r] \ar@{-}[rd] \ar@{.>}[dd]
+      & \S{010}{V\{1\}} \ar@{-}[ru] \ar@{-}[rd] \ar@{.}[d]_\oplus
+      & \S{101}{V^{\otimes 2}\{2\}} \ar@{-}[r] \ar@{.}[d]^\oplus
+      & \S{111}{V^{\otimes 3}\{3\}} \ar@{.>}[dd] \\
+    & \S{001}{V\{1\}} \ar@{-}[ru]|\hole \ar@{-}[r] \ar@{.>}[d]
+      & \S{011}{V^{\otimes 2}\{2\}} \ar@{-}[ru] \ar@{.>}[d] & \\
+    \Big(\llbracket\righttrefoil\rrbracket^0 \ar@{}|;[r]
+      & \llbracket\righttrefoil\rrbracket^1 \ar@{}|;[r]
+      & \llbracket\righttrefoil\rrbracket^2 \ar@{}|;[r]
+      & \llbracket\righttrefoil\rrbracket^3 \Big)
+  } \end{array}
+\\
+  \qquad\qquad = \quad \llbracket\righttrefoil\rrbracket \quad
+  \xrightarrow[\text{(with $(n_+,n_-)=(3,0)$)}]{\ \cdot[-n_-]\{n_+-2n_-\}\ }
+  \quad \calC(\righttrefoil).
+\end{multline}
+
+The graded Euler characteristic $\chi_q(\calC)$ of a chain complex
+$\calC$ is defined to be the alternating sum of the graded dimensions
+of its homology groups, and, if the degree of the differential $d$ is
+$0$ and all chain groups are finite dimensional, it is also equal to
+the alternating sum of the graded dimensions of the chain groups. A few
+paragraphs down we will endow $\calC(L)$ with a degree $0$ differential.
+This granted and given that the chains of $\calC(L)$ are already
+defined, we can state and prove the following theorem:
+
+\begin{theorem} \label{thm:Euler} The graded Euler characteristic of
+$\calC(L)$ is the unnormalized Jones polynomial of $L$:
+\[ \chi_q(\calC(L)) = \hatJ(L). \]
+\end{theorem}
+
+\begin{proof} The theorem is trivial by design; just compare
+diagrams~\eqref{eq:JCube} and~\eqref{eq:VCube} and all the relevant
+definitions. Thus rather than a proof we comment on the statement and the
+construction preceding it: If one wishes our theorem to hold,
+everything in the construction of diagram~\eqref{eq:VCube} is forced,
+except the height shift $[-n_-]$. The parity of this shift is determined by
+the $(-1)^{n_-}$ factor in the definition of $\hatJ(L)$. The given choice of
+magnitude is dictated within the proof of Theorem~\ref{thm:Main}.
+\end{proof}
+
+\subsection{Maps} \label{subsec:Maps}
+
+Next, we wish to turn the sequence of spaces $\calC(L)$ into a chain
+complex. Let us flash the answer upfront, and only then go through the
+traditional ceremony of formal declarations:
+
+\begin{multline} \label{eq:KCube}
+  \def\S#1#2{\fbox{
+    \!\!\parbox[c]{10mm}{\includegraphics[width=10mm]{figs/#1.eps}}
+    \hspace{-3mm}\raisebox{3.5mm}{${\scriptstyle #2}\,$}
+    \hspace{-6mm}\raisebox{-3.5mm}{$\scriptscriptstyle #1$} \hspace{-3mm}
+  }}
+  \def\C#1{\hspace{-2mm}\includegraphics[width=6mm]{figs/C#1.eps}}
+  \def\neg{\hspace{-2mm}}
+  \begin{array}{c} \xymatrix@R=1.697cm@C=2cm{
+    \includegraphics[width=0.7in]{figs/Trefoil.eps}
+      & \S{100}{V\{1\}}
+        \ar@{o->}[r]^{\C{1S0}}_{d_{1\star 0}}
+        \ar@{o->}[rd]|\hole^(0.36){\C{10S}}_(0.6){d_{10\star}\neg}
+        \ar@{.}[d]_\oplus
+      & \S{110}{V^{\otimes 2}\{2\}}
+        \ar[rd]^{\C{11S}}_{d_{11\star}\neg}
+        \ar@{.}[d]^\oplus
+      & \\
+    \S{000}{V^{\otimes 2}}
+        \ar[ru]^{\C{S00}\neg}_{d_{\star 00}}
+        \ar[r]^{\C{0S0}}_{d_{0\star 0}}
+        \ar[rd]^{\C{00S}}_{d_{00\star}}
+        \ar@{.>}[dd]
+      & \S{010}{V\{1\}}
+        \ar[ru]^(0.3){\C{S10}\neg}_(0.66){d_{\star 10}}
+        \ar@{o->}[rd]^(0.36){\C{01S}}_(0.6){d_{01\star}\neg}
+        \ar@{.}[d]_\oplus
+      & \S{101}{V^{\otimes 2}\{2\}}
+        \ar@{o->}[r]^{\C{1S1}}_{d_{1\star 1}}
+        \ar@{.}[d]^\oplus
+      & \S{111}{V^{\otimes 3}\{3\}}
+        \ar@{.>}[dd] \\
+    \ar@{}[r]_\ ="1"
+      & \S{001}{V\{1\}}
+        \ar[ru]|\hole^(0.3){\C{S01}\neg}_(0.66){d_{\star 01}}
+        \ar[r]^{\C{0S1}}_{d_{0\star 1}}="3"
+        \ar@{.>}[d]
+      & \S{011}{V^{\otimes 2}\{2\}}
+        \ar[ru]^{\C{S11}\neg}_{d_{\star 11}}
+        \ar@{.>}[d]
+        \ar@{}[r]_\ ="5" & \\
+    \llbracket\righttrefoil\rrbracket^0
+        \ar[r]^{d^0}="2"
+      & \llbracket\righttrefoil\rrbracket^1
+        \ar[r]^{d^1}="4"
+      & \llbracket\righttrefoil\rrbracket^2
+        \ar[r]^{d^2}="6"
+      & \llbracket\righttrefoil\rrbracket^3
+    \ar@{.>}"1";"2"|{\underset{|\xi|=0}{\sum}(-1)^\xi d_\xi}
+    \ar@{.>}"3";"4"|{\underset{|\xi|=1}{\sum}(-1)^\xi d_\xi}
+    \ar@{.>}"5";"6"|{\underset{|\xi|=2}{\sum}(-1)^\xi d_\xi}
+  } \end{array}
+\\
+  \qquad\qquad = \quad \llbracket\righttrefoil\rrbracket \quad
+  \xrightarrow[\text{(with $(n_+,n_-)=(3,0)$)}]{\ \cdot[-n_-]\{n_+-2n_-\}\ }
+  \quad \calC(\righttrefoil).
+\end{multline}
+
+This diagram certainly looks threatening, but in fact, it's quite
+harmless.  Just hold on tight for about a page!  The chain groups
+$\llbracket L\rrbracket^r$ are, as we have already seen, direct sums
+of the vector spaces that appear in the vertices of the cube along the
+columns above each one of the $\llbracket L\rrbracket^r$ spaces. We do
+the same for the arrows $d^r$ --- we turn each edge $\xi$ of the cube to
+map between the vector spaces at its ends, and then we add up these maps
+along columns as shown above.  The edges of the cube $\{0,1\}^\calX$ can
+be labeled by sequences in $\{0,1,\star\}^\calX$ with just one $\star$
+(so the tail of such an edge is found by setting $\star\to 0$ and the
+head by setting $\star\to 1$). The height $|\xi|$ of an edge $\xi$
+is defined to be the height of its tail, and hence if the maps on the
+edges are called $d_\xi$ (as in the diagram), then the vertical collapse
+of the cube to a complex becomes $d^r:=\sum_{|\xi|=r}(-1)^\xi d_\xi$.
+
+It remains to explain the signs $(-1)^\xi$ and to define the per-edge
+maps $d_\xi$. The former is easy. To get the differential $d$ to
+satisfy $d\circ d=0$, it is enough that all square faces of the cube
+would anti-commute. But it is easier to arrange the $d_\xi$'s so that
+these faces would (positively) commute; so we do that and then sprinkle
+signs to make the faces anti-commutative. One may verify that this can
+be done by multiplying $d_\xi$ by $(-1)^\xi:=(-1)^{\sum_{i<j}\xi_i}$,
+where $j$ is the location of the $\star$ in $\xi$. In
+diagram~\eqref{eq:KCube} we've indicated the edges $\xi$ for which
+$(-1)^\xi=-1$ with little circles at their tails. The reader is welcome to
+verify that there is an odd number of such circles around each face of the
+cube shown.
+
+It remains to find maps $d_\xi$ that make the cube commutative (when taken
+with no signs) and that
+are of degree $0$ so as not to undermine Theorem~\ref{thm:Euler}. The
+space $V_\alpha$ on each vertex $\alpha$ has as many tensor factors as
+there are cycles in the smoothing $S_\alpha$. Thus we put these tensor
+factors in $V_\alpha$ and cycles in $S_\alpha$ in bijective
+correspondence once and for all. Now for any edge $\xi$, the smoothing
+at the tail of $\xi$ differs from the smoothing at the head of $\xi$ by
+just a little: either two of the cycles merge into one (see say
+$\xi=0\!\star\!0$ above) or one of the cycles splits in two (see say
+$\xi=1\!\star\!1$ above). So for any $\xi$, we set $d_\xi$ to be the
+identity on the tensor factors corresponding to the cycles that don't
+participate, and then we complete the definition of $\xi$ using two
+linear maps $m:V\otimes V\to V$ and $\Delta:V\to V\otimes V$ as
+follows:
+\begin{align} \label{eq:mdef}
+  \Big(\begin{array}{c}
+    \includegraphics[width=1.5in]{figs/JoinRule.eps}
+  \end{array}\Big)
+  & \longrightarrow \big(V\otimes V\overset{m}{\rightarrow}V\big)
+  &\quad& m:\begin{cases}
+    v_+\otimes v_-\mapsto v_- &
+    v_+\otimes v_+\mapsto v_+ \\
+    v_-\otimes v_+\mapsto v_- &
+    v_-\otimes v_-\mapsto 0
+  \end{cases}
+\\ \label{eq:DeltaDef}
+  \Big(\begin{array}{c}
+    \includegraphics[width=1.5in]{figs/SplitRule.eps}
+  \end{array}\Big)
+  & \longrightarrow \big(V\overset{\Delta}{\rightarrow}V\otimes V\big)
+  &\quad& \Delta:\begin{cases}
+    v_+ \mapsto v_+\otimes v_- + v_-\otimes v_+ &\\
+    v_- \mapsto v_-\otimes v_- &
+  \end{cases}
+\end{align}
+
+We note that because of the degree shifts in the definition of the
+$V_\alpha$'s and because we want the $d_\xi$'s to be of degree $0$, the
+maps $m$ and $\Delta$ must be of degree $-1$. Also, as there is no
+canonical order on the cycles in $S_\alpha$ (and hence on the tensor
+factors of $V_\alpha$), $m$ and $\Delta$ must be commutative and
+co-commutative respectively. These requirements force the equality
+$m(v_+\otimes v_-)=m(v_-\otimes v_+)$ and force the values of $m$ and
+$\Delta$ to be as shown above up to scalars.
+
+\begin{remark} It is worthwhile to note, though not strictly necessary to
+the understanding of this note, that the cube in diagram~\eqref{eq:KCube}
+is related to a certain $(1+1)$-dimensional topological quantum field
+theory (TQFT). Indeed, given any $(1+1)$-dimensional TQFT one may assign
+vector spaces to the vertices of $\{0,1\}^\calX$ and maps to the edges ---
+on each vertex we have a union of cycles which is a $1$-manifold that gets
+mapped to a vector space via the TQFT, and on each edge we can place the
+obvious $2$-dimensional saddle-like cobordism between the $1$-manifolds
+on its ends, and then get a map between vector spaces using the TQFT. The
+cube in diagram~\eqref{eq:KCube} comes from this construction if one
+starts from the TQFT corresponding to the Frobenius algebra defined by
+$V$, $m$, $\Delta$, the unit $v_+$ and the co-unit $\epsilon\in V^\star$
+defined by $\epsilon(v_+)=0$, $\epsilon(v_-)=1$. See more
+in~\cite{Khovanov:Categorification}.
+\end{remark}
+
+\begin{exercise} Verify that the definitions given in this section agree
+with the ``executive summary'' (Section~\ref{subsec:ExecutiveSummary}).
+\end{exercise}
+
+\subsection{A notational digression} \label{subsec:Notation}
+
+For notational and computational reasons\footnote{You may skip this
+section if the previous section was clear enough and you don't intend
+to read the computational Section~\ref{sec:ComputerTalk}.} it is
+convenient to also label the edges of $L$. Our convention is to reserve
+separate interval of integers for each component, and then to label the
+edges within this component in an ascending order (except for one jump
+down) --- see Figure~\ref{fig:LinkNotation} in
+Section~\ref{sec:ComputerTalk}. Given $\alpha\in\{0,1\}^\calX$, we
+label every cycle in the smoothing $S_\alpha$ by the minimal edge that
+appears in it, and then we label the tensor factor in $V_\alpha$
+accordingly. So for example (with $L=\righttrefoil$ labeled as in
+Figure~\ref{fig:LinkNotation}), the big and small components of
+$S_{011}=\parbox[c]{10mm}{\includegraphics[width=10mm]{figs/011.eps}}$
+would be labeled $1$ and $3$ respectively, and thus $V_{011}$ would be
+$V_1\otimes V_3\{2\}$. The indices in the latter space have only a
+notational meaning that allows us easier access to its tensor factors.
+Thus $V_1\otimes V_3\cong V\otimes V$, yet the standard basis elements
+of $V_1\otimes V_3$ have nice standard names:  $\{v_+^1v_+^3,
+v_+^1v_-^3, v_-^1v_+^3, v_-^1v_-^3\}$.
+
+With this notation, we can make the cube of Equation~\eqref{eq:KCube} a
+little more explicit. We denote by $\Delta^{ij}$ the map which acts on
+a tensor product of labeled copies of $V$ as the identity on all
+factors except the one labeled $V_{\min(i,j)}$ which gets mapped by
+$\Delta$ of Equation~\eqref{eq:DeltaDef} to $V_i\otimes V_j$. Likewise
+$m_{ij}$ denotes the natural extension by identity maps of
+$m:V_i\otimes V_j\to V_{\min(i,j)}$. All said, the cube in
+diagram~\eqref{eq:KCube} becomes:
+
+\begin{equation} \label{eq:LCube}
+  \def\S#1#2{\fbox{
+    \!\!\parbox[c]{10mm}{\includegraphics[width=10mm]{figs/#1.eps}}
+    \hspace{-3mm}\raisebox{3.5mm}{${\scriptstyle #2}\,$}
+    \hspace{-6mm}\raisebox{-3.5mm}{$\scriptscriptstyle #1$} \hspace{-3mm}
+  }}
+  \def\neg{\hspace{-2mm}}
+  \begin{array}{c} \xymatrix@R=1.697cm@C=1.6cm{
+    \includegraphics[width=0.7in]{figs/LTrefoil.eps}
+      & \S{100}{V_1\{1\}}
+        \ar@{o->}[r]^{\Delta^{12}}_{d_{1\star 0}}
+        \ar@{o->}[rd]|\hole^(0.36){\Delta^{12}}_(0.6){d_{10\star}\neg}
+      & \S{110}{V_1\otimes V_2\{2\}}
+        \ar[rd]^{\Delta^{13}}_{d_{11\star}\neg}
+      & \\
+    \S{000}{V_1\otimes V_2}
+        \ar[ru]^{m_{12}}_{d_{\star 00}}
+        \ar[r]^{m_{12}}_{d_{0\star 0}}
+        \ar[rd]^{m_{12}}_{d_{00\star}}
+      & \S{010}{V_1\{1\}}
+        \ar[ru]^(0.3){\Delta^{12}\neg}_(0.66){d_{\star 10}}
+        \ar@{o->}[rd]^(0.36){\Delta^{13}}_(0.6){d_{01\star}\neg}
+      & \S{101}{V_1\otimes V_2\{2\}}
+        \ar@{o->}[r]^{\Delta^{23}}_{d_{1\star 1}}
+      & \S{111}{V_1\otimes V_2\otimes V_3\{3\}} \\
+    \ar@{}[r]
+      & \S{001}{V_1\{1\}}
+        \ar[ru]|\hole^(0.3){\Delta^{12}\neg}_(0.66){d_{\star 01}}
+        \ar[r]^{\Delta^{13}}_{d_{0\star 1}}
+      & \S{011}{V_1\otimes V_3\{2\}}
+        \ar[ru]^{\Delta^{12}\neg}_{d_{\star 11}}
+        \ar@{}[r] &
+  } \end{array}
+\end{equation}
+
+\subsection{The main theorem}
+
+\begin{claim} The $n$-dimensional cube as in Equation~\eqref{eq:KCube}
+(just as well,~\eqref{eq:LCube}) is commutative (for any $L$, and provided
+all maps are taken with no signs) and hence
+the sequences $\llbracket L\rrbracket$ and $\calC(L)$ are chain complexes.
+\end{claim}
+
+\begin{proof} A routine verification.
+\end{proof}
+
+Let $\calH^r(L)$ denote the $r$th cohomology of the complex $\calC(L)$. It
+is a graded vector space depending on the link projection $L$. Let $\Kh(L)$
+denote the graded Poincar\'e polynomial of the complex $\calC(L)$ in the
+variable $t$; i.e., let
+\[ \Kh(L):=\sum_r t^r\qdim\calH^r(L). \]
+(When we wish to emphasize the ground field $\bbF$, we write
+$\Kh_\bbF(L)$.)
+
+\begin{theorem} \label{thm:Main}
+(Khovanov~\cite{Khovanov:Categorification}) The graded dimensions of the
+homology groups $\calH^r(L)$ are link invariants, and hence $\Kh(L)$,
+a polynomial in the variables $t$ and $q$, is a link invariant that
+specializes to the unnormalized Jones polynomial at $t=-1$.
+\end{theorem}
+
+\subsection{Proof of the main theorem}
+
+To prove Theorem~\ref{thm:Main}, we need to study the behavior of
+$\llbracket L\rrbracket$ under the three Reidemeister moves\footnote{We
+leave it to the reader to confirm that no further variants of
+these moves need to be considered. For example, we check only the
+``right twist'' version of (R1). The left twist
+version follows from it and from (R2).} (R1):
+$\eepic{figs/RT}{0.2}\isotopic\eepic{figs/RTResolved}{0.2}$, (R2):
+$\eepic{figs/TM}{0.2}\isotopic\eepic{figs/TMResolved}{0.2}$ and (R3):
+$\eepic{figs/Du}{0.15}\isotopic\eepic{figs/Uu}{0.15}$. In the case of the
+Kauffman bracket/Jones polynomial, this is done by reducing the Kauffman
+bracket of the ``complicated side'' of each of these moves using the
+rules $\la\backoverslash\ra=\la\hsmoothing\ra-q\la\smoothing\ra$
+and $\la\bigcirc L\ra = (q+q^{-1})\la L\ra$ and then by
+canceling terms until the ``easy side'' is reached. (Example:
+{$\def\KB#1{{\left\la\eepic{figs/#1}{0.2}\right\ra}}\KB{RT}=
+\KB{RT0} - q \KB{RT1}= (q+q^{-1})\KB{RTResolved} - q \KB{RTResolved}=
+q^{-1}\KB{RTResolved}$}). We do nearly the same in the case of the Khovanov
+bracket. We first need to introduce a ``cancellation principle'' for chain
+complexes:
+
+\begin{lemma} \label{lem:Cancellation} Let $\calC$ be a chain complex
+and let $\calC'\subset\calC$ be a sub chain complex.
+\begin{itemize}
+\item If $\calC'$ is acyclic (has no homology), then it can be
+  ``canceled''. That is, in that case the homology $H(\calC)$
+  of $\calC$ is equal to the homology $H(\calC/\calC')$ of
+  $\calC/\calC'$.
+\item Likewise, if $\calC/\calC'$ is acyclic then
+  $H(\calC)=H(\calC')$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof} Both assertions follow easily from the long exact sequence
+\[
+  \ldots\longrightarrow H^r(\calC')\longrightarrow
+  H^r(\calC)\longrightarrow H^r(\calC/\calC')
+  \longrightarrow H^{r+1}(\calC')\longrightarrow\ldots
+\]
+associated with the short exact sequence
+$0\longrightarrow\calC'\longrightarrow\calC
+\longrightarrow\calC/\calC'\longrightarrow 0$. \qed
+\end{proof}
+
+\subsubsection{Invariance under (R1).} In computing
+$\calH(\eepic{figs/RT}{0.2})$ we encounter the complex
+\begin{equation} \label{eq:RTComplex}
+  \calC = \KhB{RT}{0.2} = \left(
+    \KhB{RT0}{0.2}\overset{m}{\longrightarrow}\KhB{RT1}{0.2}\{1\}
+  \right).
+\end{equation}
+(Each of the terms in this complex is itself a complex, coming from a
+whole cube of spaces and maps. We implicitly ``flatten'' such complexes
+of complexes to single complexes as in Section~\ref{subsec:Maps} without
+further comment). The complex in Equation~\eqref{eq:RTComplex} has a natural
+subcomplex
+\[ \calC' = \left(
+    \KhB{RT0}{0.2}_{v_+}\overset{m}{\longrightarrow}\KhB{RT1}{0.2}\{1\}
+  \right)
+\]
+We need to pause to explain the notation. Recall that $\llbracket
+L\rrbracket$ is a direct sum over the smoothings of $L$ of tensor
+powers of $V$, with one tensor factor corresponding to  each cycle
+in any given smoothing. Such tensor powers can be viewed as spaces
+of linear combinations of marked smoothings of $L$, where each
+cycle in any smoothing of $L$ is marked by an element of $V$. For
+$L=\eepic{figs/RT0}{0.2}$ all smoothings have one special cycle, the
+one appearing within the icon $\eepic{figs/RT0}{0.2}$. The subscript
+$v_+$ in $\KhB{RT0}{0.2}_{v_+}$ means ``the subspace of $\KhB{RT0}{0.2}$
+in which the special cycle is always marked $v_+$''.
+
+It is easy to check that $\calC'$ is indeed a subcomplex of $\calC$, and
+as $v_+$ is a unit for the product $m$ (see~\eqref{eq:mdef}), $\calC'$ is
+acyclic. Thus by Lemma~\ref{lem:Cancellation} we are reduced to studying
+the quotient complex
+\[ \calC/\calC' = \left(\KhB{RT0}{0.2}_{/v_+=0}\rightarrow 0\right) \]
+where the subscript ``$/v_+=0$'' means ``mod out (within the
+tensor factor corresponding to the special cycle) by $v_+=0$''. But
+$V/(v_+=0)$ is one dimensional and generated by $v_-$, and hence apart
+from a shift in degrees, $\KhB{RT0}{0.2}_{/v_+=0}$ is isomorphic to
+$\KhB{RTResolved}{0.2}$. The reader may verify that this shift precisely
+gets canceled by the shifts $[-n_-]\{n_+-2n_-\}$ in the definition of
+$\calC(L)$ from $\llbracket L\rrbracket$. \qed
+
+\subsubsection{Invariance under (R2), first proof.} In computing
+$\calH(\eepic{figs/TM}{0.2})$ we encounter the complex $\calC$
+of Figure~1. This complex has a subcomplex $\calC'$ (see
+Figure~1), which is clearly acyclic.  The quotient complex
+$\calC/\calC'$ (see Figure~1) has a subcomplex $\calC''$
+(see Figure~1), and the quotient $(\calC/\calC')/\calC''$ (see
+Figure~1) is acyclic because modulo $v_+=0$, the map $\Delta$
+is an isomorphism. Hence using both parts of Lemma~\ref{lem:Cancellation}
+we find that $H(\calC)=H(\calC/\calC')=H(\calC'')$. But up to shifts in
+degree and height, $\calC''$ is just $\KhB{TMResolved}{0.2}$. Again,
+these shifts get canceled by the shifts $[-n_-]\{n_+-2n_-\}$ in the
+definition of $\calC(L)$ from $\llbracket L\rrbracket$. \qed
+
+\begin{figure}
+\def\entry#1{{\parbox{1.2in}{\centering $#1$}}}
+\begin{eqnarray*}
+  \begin{array}{c}\xymatrix{
+    \entry{\KhB{TM01}{0.2}\{1\}} \ar[r]^m
+      \ar@{}[rd]|{\displaystyle \underset{\text{(start)}}{\calC}}
+    & \entry{\KhB{TM11}{0.2}\{2\}} \\
+    \entry{\KhB{TM00}{0.2}} \ar[u]^\Delta \ar[r]
+    & \entry{\KhB{TM10}{0.2}\{1\}} \ar[u]
+  }\end{array}
+  & \supset & \begin{array}{c}\xymatrix{
+    \entry{\KhB{TM01}{0.2}_{v_+}\{1\}} \ar[r]^m
+      \ar@{}[rd]|{\displaystyle \underset{\text{(acyclic)}}{\calC'}}
+    & \entry{\KhB{TM11}{0.2}\{2\}} \\
+    \entry{0} \ar[u] \ar[r]
+    & \entry{0} \ar[u]
+  }\end{array}
+  \\ \begin{array}{c}\xymatrix{
+    \entry{\KhB{TM01}{0.2}_{/v_+=0}\{1\}} \ar[r]
+      \ar@{}[rd]|{\displaystyle \underset{\text{(middle)}}{\calC/\calC'}}
+    & \entry{0} \\
+    \entry{\KhB{TM00}{0.2}} \ar[u]^\Delta \ar[r]
+    & \entry{\KhB{TM10}{0.2}\{1\}} \ar[u]
+  }\end{array}
+  & \supset & \begin{array}{c}\xymatrix{
+    \entry{0} \ar[r]
+      \ar@{}[rd]|{\displaystyle \underset{\text{(finish)}}{\calC''}}
+    & \entry{0} \\
+    \entry{0} \ar[u] \ar[r]
+    & \entry{\KhB{TM10}{0.2}\{1\}} \ar[u]
+  }\end{array}
+  \\
+  \parbox{3in}{\caption{
+    A picture-only proof of invariance under {\rm(R2)}. The (largely
+    unnecessary) words are in the main text.
+  }}
+  & \quad & \begin{array}{c}\xymatrix{
+    \entry{\KhB{TM01}{0.2}_{/v_+=0}\{1\}} \ar[r]
+      \ar@{}[rd]|{\displaystyle
+        \underset{\text{(acyclic)}}{(\calC/\calC')/\calC''}
+      }
+    & \entry{0} \\
+    \entry{\KhB{TM00}{0.2}} \ar[u]^\Delta \ar[r]
+    & \entry{0} \ar[u]
+  }\end{array}
+\end{eqnarray*}
+\end{figure}
+
+\subsubsection{Invariance under (R3), unsuccessful attempt.} For the
+Kauffman bracket, invariance under (R3) follows from invariance under
+(R2). Indeed, assuming relations of the form $\la\bigcirc L\ra = d\la
+L\ra$ and $\la\backoverslash\ra = A \la\hsmoothing\ra + B\la\smoothing\ra$
+the move (R3) follows from (R2) without imposing any constraints on $A$,
+$B$ and $d$ (beyond those that are necessary for (R2) to hold):
+\[ 
+  \def\sKB#1{{\left\la
+    \hspace{-1mm}\eepic{figs/#1}{0.12}\hspace{-1mm}
+  \right\ra}}
+  \sKB{Du} = A\sKB{D0} + B\sKB{D1} \overset{\text{(R2)}}{=}
+    A \sKB{U0} + B \sKB{U1} = \sKB{Uu}
+\]
+The case of the Khovanov bracket is unfortunately not as lucky. Invariance
+under (R2) does play a key role, but more is needed. Let us see how it
+works.
+
+If we fully smooth the two sides of (R3), we get the following two cubes of
+complexes (to save space we suppress the Khovanov bracket notation
+$\llbracket\cdot\rrbracket$ and the degree shifts $\{\cdot\}$):
+
+\begin{equation} \label{eq:R3Cubes}
+  \def\neg{\hspace{-2mm}}
+  \def\incDU#1{
+    \parbox{10mm}{\includegraphics[width=10mm]{figs/#1.eps}}
+  }
+  \def\D#1{\neg\eepic{figs/D#1}{0.125}\neg}
+  \def\U#1{\neg\eepic{figs/U#1}{0.125}\neg}
+  \begin{array}{c} \xymatrix@R=4mm@C=4mm{
+    \incDU{D} & \D{101} \ar@{->}[rr]^m \ar@{<-}'[d][dd]
+      & & \D{111} \ar@{<-}[dd] \\
+    \D{100} \ar@{->}[ur]^\Delta \ar@{->}[rr] \ar@{<-}[dd] &
+      & \D{110} \ar@{->}[ur] \ar@{<-}[dd] \\
+    & \D{001} \ar@{->}'[r][rr] & & \D{011} \\
+    \D{000} \ar@{->}[rr] \ar@{->}[ur] & & \D{010} \ar@{->}[ur]
+  } \end{array}
+  \qquad
+  \begin{array}{c} \xymatrix@R=4mm@C=4mm{
+    \incDU{U} & \U{101} \ar@{->}[rr] \ar@{<-}'[d][dd]
+      & & \U{111} \ar@{<-}[dd] \\
+    \U{100} \ar@{->}[ur] \ar@{->}[rr]^(0.7)\Delta \ar@{<-}[dd] &
+      & \U{110} \ar@{->}[ur]^m \ar@{<-}[dd] \\
+    & \U{001} \ar@{->}'[r][rr] & & \U{011} \\
+    \U{000} \ar@{->}[rr] \ar@{->}[ur] & & \U{010} \ar@{->}[ur]
+  } \end{array}
+\end{equation}
+
+The bottom layers of these two cubes correspond to the partial smoothings
+$\eepic{figs/D0}{0.12}$ and $\eepic{figs/U0}{0.12}$ and are therefore
+isomorphic.  The top layers correspond to $\eepic{figs/D1}{0.12}$
+and $\eepic{figs/U1}{0.12}$ and it is tempting to use (R2) on both to
+reduce to
+
+\[
+  \def\neg{\hspace{-2mm}}
+  \def\D#1{\neg\eepic{figs/D#1}{0.125}\neg}
+  \def\U#1{\neg\eepic{figs/U#1}{0.125}\neg}
+  \begin{array}{c} \xymatrix@R=4mm@C=4mm{
+    & 0 \ar@{->}[rr] \ar@{<-}'[d][dd]
+      & & 0 \ar@{<-}[dd] \\
+    0 \ar@{->}[ur] \ar@{->}[rr] \ar@{<-}[dd] &
+      & \D{110} \ar@{->}[ur] \ar@{<-}[dd] \\
+    & \D{001} \ar@{->}'[r][rr] & & \D{011} \\
+    \D{000} \ar@{->}[rr] \ar@{->}[ur] & & \D{010} \ar@{->}[ur]
+  } \end{array}
+  \qquad
+  \begin{array}{c} \xymatrix@R=4mm@C=4mm{
+    & \U{101} \ar@{->}[rr] \ar@{<-}'[d][dd]
+      & & 0 \ar@{<-}[dd] \\
+    0 \ar@{->}[ur] \ar@{->}[rr] \ar@{<-}[dd] &
+      & 0 \ar@{->}[ur] \ar@{<-}[dd] \\
+    & \U{001} \ar@{->}'[r][rr] & & \U{011} \\
+    \U{000} \ar@{->}[rr] \ar@{->}[ur] & & \U{010} \ar@{->}[ur]
+  } \end{array}
+\]
+
+But this fails for two reasons. These cubes aren't isomorphic (their
+bottom layers are isomorphic and their top layers are isomorphic, but the
+maps between them are different), and the (R2)-style reduction used to get
+here is invalid, for in the presence of the bottom layers what would be the
+analog of $\calC''$ simply isn't a subcomplex. Fortunately, there is a
+somewhat more complicated proof of invariance under (R2) that does lead to
+a correct argument for invariance under (R3).
+
+\subsubsection{Invariance under (R2), second proof.} We start
+in the same way as in the first proof and reduce to the complex
+$\calC/\calC'$ which is displayed once again in Figure~2 (except
+this time we suppress the $\llbracket\cdot\rrbracket$ brackets
+and the degree shift $\{\cdot\}$ symbols). In $\calC/\calC'$
+the vertical arrow $\Delta$ is a bijection so we can invert it
+and compose with the horizontal arrow $d_{\star 0}$ to get a map
+$\tau:\eepic{figs/TM01}{0.2}\!\!_{/v_+=0}\to\eepic{figs/TM10}{0.2}$. We
+now let $\calC'''$ be the subcomplex of $\calC/\calC'$ containing
+all $\alpha\in\eepic{figs/TM00}{0.2}$ and all pairs of the form
+$(\beta,\tau\beta) \in \eepic{figs/TM01}{0.2}\!\!_{/v_+=0} \oplus
+\eepic{figs/TM10}{0.2}$ (see Figure~2). The map $\Delta$ is bijective
+in $\calC'''$ and hence $\calC'''$ is acyclic and thus it is enough to
+study $(\calC/\calC')/\calC'''$.
+
+\begin{figure}
+\def\entry#1{{\parbox{1in}{\centering $#1$}}}
+\begin{eqnarray*}
+  \begin{array}{c}
+    \xymatrix{
+      \entry{\eepic{figs/TM01}{0.2}\!\!_{/v_+=0}} \ar[r]
+      & \entry{0} \\
+      \entry{\eepic{figs/TM00}{0.2}} \ar[u]^\Delta \ar[r]^{d_{\star 0}}
+      & \entry{\eepic{figs/TM10}{0.2}} \ar[u]
+    } \\
+    \calC/\calC'
+  \end{array}
+  & \supset & \begin{array}{c}
+    \xymatrix{
+      \entry{\beta} \ar[r] \ar[rd]^{\tau=d_{\star 0}\Delta^{-1}}
+      & \entry{0} \\
+      \entry{\alpha} \ar[u]^\Delta \ar[r]^{d_{\star 0}}
+      & \entry{\tau\beta} \ar[u]
+    } \\
+    \calC'''
+  \end{array} \\
+  \parbox{3in}{\caption{
+    A second proof of invariance under {\rm(R2)}.
+  }}
+  & \quad & \begin{array}{c}
+    \xymatrix{
+      \entry{\beta} \ar[r]
+        \ar[rd]^{\beta=\tau\beta}
+      & \entry{0} \\
+      \entry{0} \ar[u] \ar[r]
+      & \entry{\gamma} \ar[u]
+    } \\
+    (\calC/\calC')/\calC'''
+  \end{array}
+\end{eqnarray*}
+\end{figure}
+
+What is $(\calC/\calC')/\calC'''$? Well, the freedom in the choice of
+$\alpha$ kills the lower left corner of $\calC/\calC'$, and the freedom in
+the choice of $\beta$ identifies everything in the upper left corner with
+some things in the lower right corner (this is the relation
+$\beta=\tau\beta$ appearing in Figure~2; in more detail it is
+$(\beta,0)=(0,\tau\beta)$ in $\eepic{figs/TM01}{0.2}\!\!_{/v_+=0} \oplus
+\eepic{figs/TM10}{0.2}$). What remains is just the
+arbitrary choice of $\gamma$ in the lower right corner and hence
+the complex $(\calC/\calC')/\calC'''$ is isomorphic to the complex
+$\calC''$ of Figure~1 and this, as there, is what we wanted to prove. \qed
+
+\subsubsection{Invariance under (R3).} We can now turn back to the
+proof of invariance under (R3). Repeat the definitions of the acyclic
+subcomplexes $\calC'$ and $\calC'''$ as above but within the top layers
+of each of the cubes in Equation~\eqref{eq:R3Cubes}, and then mod out each
+cube by its $\calC'$ and $\calC'''$ (without changing the homology, by
+Lemma~\ref{lem:Cancellation}). The resulting cubes are
+
+\noindent\[
+  \def\neg{\hspace{-2mm}}
+  \def\D#1{\neg\eepic{figs/D#1}{0.125}\neg}
+  \def\U#1{\neg\eepic{figs/U#1}{0.125}\neg}
+  \begin{array}{c} \xymatrix@R=3.5mm@C=3.5mm{
+    & \beta_1\in\D{101}_{/v_+=0} \ar@{->}[rr]
+        \ar@{<-}'[d][dd]^(0.4){d_{1,\star 01}}
+        \ar[dr]^{\beta_1=\tau_1\beta_1}
+      & & 0 \ar@{<-}[dd] \\
+    0 \ar@{->}[ur] \ar@{->}[rr] \ar@{<-}[dd] &
+      & \gamma_1\in\D{110} \ar@{->}[ur] \ar@{<-}[dd]_(0.7){d_{1,\star 10}} \\
+    & \D{001} \ar@{->}'[r][rr] & & \D{011} \\
+    \D{000} \ar@{->}[rr] \ar@{->}[ur] & & \D{010} \ar@{->}[ur]
+  } \end{array}
+  \ \ 
+  \begin{array}{c} \xymatrix@R=4mm@C=4mm{
+    & \gamma_2\in\U{101} \ar@{->}[rr]
+        \ar@{<-}'[d][dd]^(0.4){d_{2,\star 01}}
+      & & 0 \ar@{<-}[dd] \\
+    0 \ar@{->}[ur] \ar@{->}[rr] \ar@{<-}[dd] &
+      & \beta_2\in\U{110}_{/v_+=0} \ar@{->}[ur]
+        \ar@{<-}[dd]_(0.7){d_{2,\star 10}}
+        \ar[lu]^{\tau_2\beta_2=\beta_2} \\
+    & \U{001} \ar@{->}'[r][rr] & & \U{011} \\
+    \U{000} \ar@{->}[rr] \ar@{->}[ur] & & \U{010} \ar@{->}[ur]
+  } \end{array}
+\]
+
+Now these two complexes really are isomorphic, via the map
+$\Upsilon$ that keeps the bottom layers in place and ``transposes''
+the top layers by mapping the pair $(\beta_1,\gamma_1)$ to the pair
+$(\beta_2,\gamma_2)$. The fact that $\Upsilon$ is an isomorphism on
+spaces level is obvious. To see that $\Upsilon$ is an isomorphism of
+complexes we need to know that it commutes with the edge maps, and
+only the vertical edges require a proof. We leave the (easy) proofs
+that $\tau_1\circ d_{1,\star 01} = d_{2,\star 01}$ and $d_{1,\star
+10}=\tau_2\circ d_{2,\star 10}$ as exercises for our readers. \qed
+
+\subsection{Some phenomenological conjectures}
+
+The following conjectures were formulated in parts by the author and by
+M.~Khovanov and S.~Garoufalidis based on computations using the program
+described in the next section:
+
+\begin{conjecture} \label{conj:HRestricted} For any prime knot $L$ there
+exists an even integer $s=s(L)$ and a polynomial $\Kh'(L)$ in $t^{\pm 1}$
+and $q^{\pm 1}$ with only non-negative coefficients so that
+\begin{eqnarray}
+  \Kh_\bbQ(L) &=& q^{s-1}\left(1+q^2 + (1+tq^4)\Kh'(L)\right)
+    \label{eq:QConjecture} \\
+  \Kh_{\bbF_2}(L) &=& q^{s-1}(1+q^2)\left(1+(1+tq^2)\Kh'(L)\right).
+    \label{F2Conjecture}
+\end{eqnarray}
+($\bbF_2$ denotes the field of two elements.)
+\end{conjecture}
+
+\begin{conjecture} \label{conj:HThin} For prime alternating $L$ the integer
+$s(L)$ is equal to the signature of $L$ and the polynomial $\Kh'(L)$
+contains only powers of $tq^2$.
+\end{conjecture}
+
+We have computed $\Kh_\bbQ(L)$ for all prime knots with up to 11 crossings
+and $\Kh_{\bbF_2}(L)$ for all knots with up to 7 crossings and the results
+are in complete agreement with these two conjectures\footnote{Except
+that for 11 crossing prime alternating knots only the absolute values
+of $\sigma$ and $s$ were compared.}.
+
+We note that these conjectures imply that for alternating knots $\Kh'$
+(and hence $\Kh_\bbQ$ and $\Kh_{\bbF_2}$) are determined by the Jones
+polynomial.  As we shall see in the next section, this is not true for
+non-alternating knots.
+
+% data from ~/projects/Categorification/011106.nb
+\parpic[r]{\scriptsize
+  \begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|}
+    \hline
+    \backslashbox{$m$}{$r$} & -7 & -6 & -5 & -4 & -3 & -2 & -1 & 0 & 1 & 2
+      & 3 \\ \hline
+    3 & & & & & & & & & & & 1 \\ \hline
+    1 & & & & & & & & & & 2 & \\ \hline
+    -1 & & & & & & & & & 3 & 1 & \\ \hline
+    -3 & & & & & & & & (4+1) & 2 & & \\ \hline
+    -5 & & & & & & & 5 & (3+1) & & & \\ \hline
+    -7 & & & & & & 6 & 4 & & & & \\ \hline
+    -9 & & & & & 4 & 5 & & & & & \\ \hline
+    -11 & & & & 4 & 6 & & & & & & \\ \hline
+    -13 & & & 2 & 4 & & & & & & & \\ \hline
+    -15 & & 1 & 4 & & & & & & & & \\ \hline
+    -17 & & 2 & & & & & & & & & \\ \hline
+    -19 & 1 & & & & & & & & & & \\ \hline
+  \end{tabular}
+}
+As a graphical illustration of Conjectures~\ref{conj:HRestricted}
+and~\ref{conj:HThin} the table on the right contains
+$\dim\calH^r_m(10_{100})$ (i.e., the coefficients of $t^rq^m$
+in $\Kh(10_{100})$) for all $r$ and $m$ in the relevant range.
+Conjecture~\ref{conj:HRestricted} is the fact that if we subtract 1 from
+two of the entries in the column $r=0$, the remaining entries are arranged
+in pairs of the form {\scriptsize $\begin{array}{|c|c|}\hline&a\\\hline\
+&\\\hline a&\\\hline\end{array}$} with $a>0$. Conjecture~\ref{conj:HThin}
+is the fact that furthermore all nontrivial entries in the table occur
+on just two diagonals that cross the column $r=0$ at $m=\sigma\pm 1$
+where $\sigma=-4$ is the signature of $10_{100}$. Thus after the fix at
+the $r=0$ column, the two nontrivial diagonals are just shifts of each
+other and are thus determined by a single list of entries (1 2 4 4 6 5
+4 3 2 1, in our case). This list of entries is the list of coefficients
+of $\Kh'(10_{100}) = u^{-7} + 2u^{-6} + 4u^{-5} + 4u^{-4} + 6u^{-3} +
+5u^{-2} + 4u^{-1} + 3 + 2u + u^2$ (with $u=tq^4$).
+
+As an aside we note that typically $\dim\calH^r_m(L)$ is much smaller than
+$\dim\calC^r_m(L)$, as illustrated in Table~\ref{table:hc}. We don't know
+why this is so.
+
+% data from ~/projects/Categorification/011106.nb
+\begin{table}
+{\scriptsize
+  \def\c#1{0/#1}
+  \def\hc#1#2{{\textbf{#1/#2}}}
+  \begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|}
+    \hline
+    \backslashbox{$m$}{$r$} & -7 & -6 & -5 & -4 & -3 & -2 & -1 & 0 & 1
+      & 2 & 3 \\ \hline
+    3 & & & & & & & & & & & \hc{1}{1} \\ \hline
+    1 & & & & & & & & \c{1} & \c{5} & \hc{2}{10} & \c{4} \\ \hline
+    -1 & & & & & \c{2} & \c{13} & \c{36} & \c{59} & \hc{3}{60} & 
+      \hc{1}{30} & \c{6} \\ \hline
+    -3 & \c{1} & \c{10} & \c{45} & \c{120} & \c{220} & 
+      \c{304} & \c{318} & \hc{5}{237} & \hc{2}{110} & \c{30} & 
+      \c{4} \\ \hline
+    -5 & \c{8} & \c{70} & \c{270} & \c{600} & \c{862} & 
+      \c{847} & \hc{5}{564} & \hc{4}{237} & \c{60} & \c{10} & 
+      \c{1} \\ \hline
+    -7 & \c{28} & \c{210} & \c{675} & \c{1200} & \c{1288} & 
+      \hc{6}{847} & \hc{4}{318} & \c{59} & \c{5} & & \\ \hline
+    -9 & \c{56} & \c{350} & \c{900} & \c{1200} & \hc{4}{862} & 
+      \hc{5}{304} & \c{36} & \c{1} & & & \\ \hline
+    -11 & \c{70} & \c{350} & \c{675} & \hc{4}{600} & \hc{6}{220} & 
+      \c{13} & & & & & \\ \hline
+    -13 & \c{56} & \c{210} & \hc{2}{270} & \hc{4}{120} & 
+      \c{2} & & & & & & \\ \hline
+    -15 & \c{28} & \hc{1}{70} & \hc{4}{45} & & & & & & & & \\ \hline
+    -17 & \c{8} & \hc{2}{10} & & & & & & & & & \\ \hline
+    -19 & \hc{1}{1} & & & & & & & & & & \\ \hline
+  \end{tabular}
+}
+\caption{
+  $\dim\calH^r_m(10_{100})/\dim\calC^r_m(10_{100})$ for all values of
+  $r$ and $m$ for which $\calC^r_m(10_{100})\neq\emptyset$.
+} \label{table:hc}
+\end{table}
+
+A further phenomenological conjecture is presented
+in~\cite{Garoufalidis:ConjectureOnKhovanov}. This paper's web
+page~\cite{cite:This} will follow further phenomenological developments
+as they will be announced.
+
+\section{And now in computer talk} \label{sec:ComputerTalk}
+
+\begin{figure}
+\[ \includegraphics[width=4in]{figs/LinkNotation.eps} \]
+\caption{
+  The crossing $X_{ijkl}$, the right handed trefoil knot
+  $X_{1524}X_{5362}X_{3146}$ and the Miller Institute knot (aka
+  $\bar{6}_2$)
+  $X_{3,10,4,11}X_{9,4,10,5}X_{5,3,6,2}X_{11,7,12,6}X_{1,9,2,8}X_{7,1,8,12}$
+  (we've used a smaller font and underlining to separate the edge
+  labeling from the vertex labeling).
+} \label{fig:LinkNotation}
+\end{figure}
+
+In computer talk (Mathematica~\cite{Wolfram:Mathematica} dialect) we
+represent every link projection by a list of edges numbered $1,\dots,n$
+with increasing numbers as we go around each component and by a list
+crossings presented as symbols $X_{ijkl}$ where $i,\dots,l$ are the
+edges around that crossing, starting from the incoming lower thread and
+proceeding counterclockwise (see Figure~\ref{fig:LinkNotation}).
+
+\subsection{A demo run} We first start up
+Mathematica~\cite{Wolfram:Mathematica} and load our categorification
+package, \verb$Categorification`$ (available from~\cite{cite:This}):
+
+{\small
+\begin{verbatim}
+Mathematica 4.1 for Linux
+Copyright 1988-2000 Wolfram Research, Inc.
+ -- Motif graphics initialized --
+\end{verbatim}
+}
+{\In << Categorification`}
+% Null
+\begingroup\Print Loading Categorification`...\endgroup
+
+\vskip 2mm
+Next, we type in the trefoil knot:
+
+{\In L = Link[X[1,5,2,4], X[5,3,6,2], X[3,1,4,6]];}
+% Null
+
+\vskip 2mm
+Let us now view the edge $0\!\star\!1$ of the cube of smoothings of the
+trefoil knot (as seen in Section~\ref{subsec:Notation}, this edge begins
+with a single cycle labeled $1$ and ends with two cycles labeled $1$ and
+$3$):
+
+{\In \{S[L, "001"], S[L, "0*1"], S[L, "011"]\}}
+\begingroup\Out {c[1], c[1] -> c[1]*c[3], c[1]*c[3]}\endgroup
+
+\vskip 2mm
+Next, here's a basis of the space $V_{011}$ (again, compare with
+Section~\ref{subsec:Notation}):
+
+{\In V[L, "011"]}
+\begingroup\Out {vm[1]*vm[3], vm[3]*vp[1], vm[1]*vp[3], vp[1]*vp[3]}\endgroup
+
+\vskip 2mm
+And here's a basis of the degree $2$ elements of $V_{111}$ (remember the
+shift in degrees in the definition of $V_\alpha$!):
+
+{\In V[L, "111", 2]}
+\begingroup\Out {vm[2]*vm[3]*vp[1], vm[1]*vm[3]*vp[2], vm[1]*vm[2]*vp[3]}\endgroup
+
+\vskip 2mm
+The per-edge map $d_\xi$ is a list of simple replacement rules,
+sometimes replacing the tensor product of two basis vectors by a single
+basis vector, as in the case of $d_{00\star}=m_{12}$, and sometimes
+the opposite, as in the case of $d_{0\star 1}=\Delta^{13}$:
+
+{\In d[L, "00*"]}
+\begingroup\Out {vp[1]*vp[2] -> vp[1], vm[2]*vp[1] -> vm[1], vm[1]*vp[2] -> vm[1], 
+
+   vm[1]*vm[2] -> 0}\endgroup
+{\In d[L, "0*1"]}
+\begingroup\Out {vp[1] -> vm[3]*vp[1] + vm[1]*vp[3], vm[1] -> vm[1]*vm[3]}\endgroup
+
+\vskip 2mm
+Here's a simple example. Let us compute $d_{1\star 1}$ applied to
+$V_{101}$:
+
+{\In V[L, "101"] /. d[L, "1*1"]}
+\begingroup\Out {vm[1]*vm[2]*vm[3], vm[2]*vm[3]*vp[1], 
+
+   vm[1]*(vm[3]*vp[2] + vm[2]*vp[3]), vp[1]*(vm[3]*vp[2] + \
+vm[2]*vp[3])}\endgroup
+
+\vskip 2mm
+And now a more complicated example. First, we compute the degree $0$
+part of $\llbracket\righttrefoil\rrbracket^1$. Then we apply $d^1$
+to it, and then $d^2$ to the result. The end result better be a
+list of zeros, or else we are in trouble! Notice that each basis
+vector in $\llbracket\righttrefoil\rrbracket^{1,2}$ is tagged with
+a symbol of the form \verb$v[...]$ that indicates the component of
+$\llbracket\righttrefoil\rrbracket^{1,2}$ to which it belongs.
+
+{\In chains = KhBracket[L, 1, 0]}
+\begingroup\Out {v[0, 0, 1]*vm[1], v[0, 1, 0]*vm[1], v[1, 0, 0]*vm[1]}\endgroup
+{\In boundaries = d[L][chains]}
+\begingroup\Out {v[1, 0, 1]*vm[1]*vm[2] + v[0, 1, 1]*vm[1]*vm[3], 
+
+   v[1, 1, 0]*vm[1]*vm[2] - v[0, 1, 1]*vm[1]*vm[3], 
+
+   -(v[1, 0, 1]*vm[1]*vm[2]) - v[1, 1, 0]*vm[1]*vm[2]}\endgroup
+{\In d[L][boundaries]}
+\begingroup\Out {0, 0, 0}\endgroup
+
+\vskip 2mm
+Because of degree shifts, the degree $3$ part of $\calC^1(\righttrefoil)$
+is equal to the degree $0$ part of $\llbracket\righttrefoil\rrbracket^1$:
+
+{\In CC[L, 1, 3] == KhBracket[L, 1, 0]}
+\begingroup\Out True\endgroup
+
+\vskip 2mm
+It seems that $\calH^2(\righttrefoil)$ is one dimensional, and that the
+non trivial class in $\calH^2(\righttrefoil)$ lies in degree $5$ (our
+program defaults to computations over the rational numbers if no other
+modulus is specified):
+
+{\In qBetti[L, 2]}
+\begingroup\Out q^5\endgroup
+
+\vskip 2mm
+Here's Khovanov's invariant of the right handed trefoil along if its
+evaluation at $t=-1$, the unnormalized Jones polynomial
+$\hatJ(\righttrefoil)$:
+
+{\In kh1 = Kh[L]}
+\begingroup\Out q + q^3 + q^5*t^2 + q^9*t^3\endgroup
+{\In kh1 /. t -> -1}
+\begingroup\Out q + q^3 + q^5 - q^9\endgroup
+
+\vskip 2mm
+We can also compute $\Kh_{\bbF_2}(\righttrefoil)$ and use it to compute
+$\hatJ(\righttrefoil)$ again (we leave it to the reader to verify
+Conjecture~\ref{conj:HRestricted} in the case of $L=\righttrefoil$):
+
+{\In kh2 = Kh[L, Modulus -> 2]}
+\begingroup\Out q + q^3 + q^5*t^2 + q^7*t^2 + q^7*t^3 + q^9*t^3\endgroup
+{\In kh2 /. t -> -1}
+\begingroup\Out q + q^3 + q^5 - q^9\endgroup
+
+\vskip 2mm
+\parpic[r]{\begin{tabular}{c}
+  \includegraphics[width=1.8in]{figs/Millett.eps} \\
+  {\small The Millett Unknot}
+\end{tabular}}
+The package \verb$Links`$ (available from~\cite{cite:This}) contains
+the definitions of many interesting knot and link projections including
+Millett's 10 crossing hard-to-simplify unknot and the knots $5_1$ and
+$10_{132}$ (knot numbering as in Rolfsen's~\cite{Rolfsen:KnotsLinks}):
+
+{\In << Links`} % Null
+\begingroup\Print Loading Links`...\endgroup
+{\In MillettUnknot}
+\begingroup\Out Link[X[1, 10, 2, 11], X[9, 2, 10, 3], X[3, 7, 4, 6], X[15, 5, 16, 4], \
+
+ X[5, 17, 6, 16], X[7, 14, 8, 15], X[8, 18, 9, 17], 
+
+   X[11, 18, 12, 19], X[19, 12, 20, 13], X[13, 20, 14, 1]]\endgroup
+{\In Kh[MillettUnknot]}
+\begingroup\Out q^(-1) + q\endgroup
+{\In kh3 = Kh[Knot[5, 1]]}
+\begingroup\Out q^(-5) + q^(-3) + 1/(q^15*t^5) + 1/(q^11*t^4) + 1/(q^11*t^3) + 
+
+   1/(q^7*t^2)\endgroup
+{\In kh4 = Kh[Knot[10, 132]]}
+\begingroup\Out q^(-3) + q^(-1) + 1/(q^15*t^7) + 1/(q^11*t^6) + 1/(q^11*t^5) + 
+
+   1/(q^9*t^4) + 1/(q^7*t^4) + 1/(q^9*t^3) + 1/(q^5*t^3) + 
+
+   2/(q^5*t^2) + 1/(q*t)\endgroup
+{\In (kh3 /. t -> -1) == (kh4 /. t -> -1)}
+\begingroup\Out True\endgroup
+
+\vskip 2mm
+These are excellent news! We have just learned that our program is not
+confused by complicated mess, and even better, we have just learned that
+Khovanov's invariant is strictly stronger than the Jones polynomial, for
+$J(5_1)=J(10_{132})$ whereas $\Kh(5_1)\neq\Kh(10_{132})$.
+
+Here are two further pieces of good news:
+{\In diff1 = Together[Kh[Knot[9, 42]] - Kh[Mirror[Knot[9, 42]]]]}
+\begingroup\Out (1 + q^4*t - t^2 + q^4*t^2 - q^4*t^3 + q^6*t^3 + q^8*t^3 - q^4*t^4 + 
+
+    q^10*t^4 - q^6*t^5 - q^8*t^5 + q^10*t^5 - q^10*t^6 + q^14*t^6 - 
+
+    q^10*t^7 - q^14*t^8)/(q^7*t^4)\endgroup
+{\In diff2 = Together[Kh[Knot[10, 125]] - Kh[Mirror[Knot[10, 125]]]]}
+\begingroup\Out (1 + q^4*t - t^2 + q^4*t^2 - q^4*t^3 + q^6*t^3 + q^8*t^3 - q^4*t^4 + 
+
+    q^10*t^4 - q^6*t^5 - 2*q^8*t^5 + 2*q^10*t^5 + q^12*t^5 - q^8*t^6 \
++ 
+  q^14*t^6 - q^10*t^7 - q^12*t^7 + q^14*t^7 - q^14*t^8 + q^18*t^8 \
+- 
+  q^14*t^9 - q^18*t^10)/(q^9*t^5)\endgroup
+{\In \{diff1, diff2\} /. t -> -1}
+\begingroup\Out {0, 0}\endgroup
+
+\vskip 2mm Thus we see that $\Kh$ detects the facts that
+$9_{42}\neq\overline{9_{42}}$ and $10_{125}\neq\overline{10_{125}}$
+whereas the Jones polynomial doesn't detect that. See also
+Section~\ref{subsec:NewSeparations}.
+
+\subsection{The program}
+
+The program {\tt Categorification.m} and the data file {\tt Links.m}
+demonstrated in this article are available on the web at~\cite{cite:This}.
+Here's a complete listing of {\tt Categorification.m} (the package
+takes up less than 70 lines of code, demonstrating that categorification
+must be quite simple):
+
+{\small \verbatiminput{Categorification.m}}
+
+% \subsection{$\Kh(L)$ for links with up to 11 crossings}
+
+\input tables.tex
+
+\begin{thebibliography}{Kh2}
+
+\renewcommand{\bysame}{--------\,}
+
+\bibitem[1]{cite:This} This paper's web site {\tt
+  http://www.ma.huji.ac.il/$\sim$drorbn/papers/Categorification/} carries
+  the text of the paper and all programs and data mentioned in it. Much
+  of it also at arXiv:math.GT/0201043 (for programs and data load the
+  source).
+
+\bibitem[Ga]{Garoufalidis:ConjectureOnKhovanov} S.~Garoufalidis,
+  {\em A conjecture on Khovanov's invariants,} University of Warwick
+  preprint, October 2001.
+
+\bibitem[HT]{HosteThistlethwaite:Knotscape} J.~Hoste and M.~Thistlethwaite,
+  {\em Knotscape,}
+  {\tt http://dowker.math.utk.edu/knotscape.html}
+
+\bibitem[Ka]{Kauffman:OnKnots} L.~H.~Kauffman,
+  {\em On knots},
+  Princeton Univ. Press, Princeton, 1987.
+
+\bibitem[Kh1]{Khovanov:Categorification} M.~Khovanov,
+  {\em A categorification of the Jones polynomial,}
+  arXiv:math.QA/9908171.
+
+\bibitem[Kh2]{Khovanov:Functor} \bysame,
+  {\em A functor-valued invariant of tangles,}
+  arXiv:math.QA/0103190.
+
+\bibitem[Ro]{Rolfsen:KnotsLinks} D.~Rolfsen,
+  {\em Knots and Links},
+  Publish or Perish, Mathematics Lecture Series {\bf 7}, Wilmington 1976.
+
+\bibitem[Sc]{Scharein:KnotPlot} R.~Scharein,
+  {\em KnotPlot,}
+  {\tt http://\linebreak[0]www.cs.ubc.ca/\linebreak[0]nest/\linebreak[0]imager/\linebreak[0]contributions/\linebreak[0]scharein/\linebreak[0]KnotPlot.html}
+
+\bibitem[St]{Stoimenow:Polynomials} A.~Stoimenow,
+  {\em Polynomials of knots with up to $10$ crossings,}
+  {\tt http://\linebreak[0]guests.mpim-bonn.mpg.de/\linebreak[0]alex/}
+
+\bibitem[Wo]{Wolfram:Mathematica}  S.~Wolfram,
+  {\em The Mathematica Book,}
+  Cambridge University Press, 1999 and
+  {\tt http://\linebreak[0]www.\linebreak[0]wolfram.com/}.
+
+\end{thebibliography}
+
+\begin{figure}[p]
+\centering{\fbox{\resizebox*{!}{8.45in}{\parbox{7.2in}{
+  \input qrg.tex
+}}}}
+\caption{
+  A quick reference guide - cut, fold neatly and place in your wallet.
+}
+\end{figure}
+
+\end{document}
+\endinput
+

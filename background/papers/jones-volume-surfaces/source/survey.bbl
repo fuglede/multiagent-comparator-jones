@@ -1,0 +1,211 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{adams:quasi-fuchsian}
+Colin~C. Adams, \emph{Noncompact {F}uchsian and quasi-{F}uchsian surfaces in
+  hyperbolic 3--manifolds}, Alebr. Geom. Topol. \textbf{7} (2007), 565--582.
+
+\bibitem{ast}
+Ian Agol, Peter~A. Storm, and William~P. Thurston, \emph{{Lower bounds on
+  volumes of hyperbolic Haken 3-manifolds}}, J. Amer. Math. Soc. \textbf{20}
+  (2007), no.~4, 1053--1077, with an appendix by Nathan Dunfield.
+
+\bibitem{codyoliver}
+Cody Armond and Oliver~T. Dasbach, \emph{Rogers--{R}amanujan type identities
+  and the head and tail of the colored {J}ones polynomial},
+  \mbox{arXiv:1106.3948}.
+
+\bibitem{bo-ri}
+B{\'e}la Bollob{\'a}s and Oliver Riordan, \emph{A polynomial invariant of
+  graphs on orientable surfaces}, Proc. London Math. Soc. (3) \textbf{83}
+  (2001), no.~3, 513--531.
+
+\bibitem{bo-ri1}
+\bysame, \emph{A polynomial of graphs on surfaces}, Math. Ann. \textbf{323}
+  (2002), no.~1, 81--96.
+
+\bibitem{ckp:simplest-knots}
+Abhijit Champanerkar, Ilya Kofman, and Eric Patterson, \emph{The next simplest
+  hyperbolic knots}, J. Knot Theory Ramifications \textbf{13} (2004), no.~7,
+  965--987.
+
+\bibitem{culler-shalen}
+Marc Culler and Peter~B. Shalen, \emph{Volumes of hyperbolic {H}aken manifolds.
+  {I}}, Invent. Math. \textbf{118} (1994), no.~2, 285--329.
+
+\bibitem{dasbach-futer...}
+Oliver~T. Dasbach, David Futer, Efstratia Kalfagianni, Xiao-Song Lin, and
+  Neal~W. Stoltzfus, \emph{The {J}ones polynomial and graphs on surfaces},
+  Journal of Combinatorial Theory Ser. B \textbf{98} (2008), no.~2, 384--399.
+
+\bibitem{dfkls:determinant}
+\bysame, \emph{Alternating sum formulae for the determinant and other link
+  invariants}, J. Knot Theory Ramifications \textbf{19} (2010), no.~6,
+  765--782.
+
+\bibitem{dasbach-lin:head-tail}
+Oliver~T. Dasbach and Xiao-Song Lin, \emph{On the head and the tail of the
+  colored {J}ones polynomial}, Compositio Math. \textbf{142} (2006), no.~5,
+  1332--1342.
+
+\bibitem{dasbach-lin:volumish}
+\bysame, \emph{{A volume-ish theorem for the Jones polynomial of alternating
+  knots}}, Pacific J. Math. \textbf{231} (2007), no.~2, 279--291.
+
+\bibitem{gukov:vc}
+Tudor Dimofte and Sergei Gukov, \emph{Quantum field theory and the volume
+  conjecture}, Contemp. Math. \textbf{541} (2011), 41--68.
+
+\bibitem{dunfield-garoufalidis:2fusion}
+Nathan~M. Dunfield and Stavros Garoufalidis, \emph{Incompressibility criteria
+  for spun-normal surfaces}, Trans. Amer. Math. Soc. \textbf{364} (2012),
+  no.~11, 6109--6137.
+
+\bibitem{fkp:filling}
+David Futer, Efstratia Kalfagianni, and Jessica~S. Purcell, \emph{{Dehn
+  filling, volume, and the Jones polynomial}}, J. Differential Geom.
+  \textbf{78} (2008), no.~3, 429--464.
+
+\bibitem{fkp:conway}
+\bysame, \emph{Symmetric links and {C}onway sums: volume and {J}ones
+  polynomial}, Math. Res. Lett. \textbf{16} (2009), no.~2, 233--253.
+
+\bibitem{fkp:farey}
+\bysame, \emph{{Cusp areas of {F}arey manifolds and applications to knot
+  theory}}, Int. Math. Res. Not. IMRN \textbf{2010} (2010), no.~23, 4434--4497.
+
+\bibitem{fkp:coils}
+\bysame, \emph{On diagrammatic bounds of knot volumes and spectral invariants},
+  Geom. Dedicata \textbf{147} (2010), 115--130.
+
+\bibitem{fkp:PAMS}
+\bysame, \emph{Slopes and colored {J}ones polynomials of adequate knots}, Proc.
+  Amer. Math. Soc. \textbf{139} (2011), 1889--1896.
+
+\bibitem{fkp:gutsjp}
+\bysame, \emph{Guts of surfaces and the colored {J}ones polynomial}, Research
+  monograph to appear in Lecture Notes in Mathematics (Springer), vol. 2069, arXiv:1108.3370.
+
+\bibitem{garoufalidis:jones-slopes}
+Stavros Garoufalidis, \emph{The {J}ones slopes of a knot}, Quantum Topol.
+  \textbf{2} (2011), no.~1, 43--69.
+
+\bibitem{garoufalidisLe}
+Stavros Garoufalidis and Thang T.~Q. L{\^e}, \emph{The colored {J}ones function
+  is {$q$}-holonomic}, Geom. Topol. \textbf{9} (2005), 1253--1293 (electronic).
+
+\bibitem{haken:normal}
+Wolfgang Haken, \emph{Theorie der {N}ormalfl\"achen}, Acta Math. \textbf{105}
+  (1961), 245--375.
+
+\bibitem{hatcher}
+Allen~E. Hatcher, \emph{On the boundary curves of incompressible surfaces},
+  Pacific J. Math. \textbf{99} (1982), no.~2, 373--377.
+
+\bibitem{knotscape}
+Jim Hoste and Morwen~B. Thistlethwaite, \emph{Knotscape}, {\tt
+  http://\allowbreak www.math.utk.edu/\allowbreak \~{}morwen}.
+
+\bibitem{jaco-shalen}
+William~H. Jaco and Peter~B. Shalen, \emph{Seifert fibered spaces in
+  {$3$}-manifolds}, Mem. Amer. Math. Soc. \textbf{21} (1979), no.~220,
+  viii+192.
+
+\bibitem{johannson}
+Klaus Johannson, \emph{Homotopy equivalences of {$3$}--manifolds with
+  boundaries}, Lecture Notes in Mathematics, vol. 761, Springer, Berlin, 1979.
+
+\bibitem{jones}
+Vaughan F.~R. Jones, \emph{Hecke algebra representations of braid groups and
+  link polynomials}, Ann. of Math. (2) \textbf{126} (1987), no.~2, 335--388.
+
+\bibitem{kashaev:vol-conj}
+Rinat~M. Kashaev, \emph{The hyperbolic volume of knots from the quantum
+  dilogarithm}, Lett. Math. Phys. \textbf{39} (1997), no.~3, 269--275.
+
+\bibitem{lackenby:volume-alt}
+Marc Lackenby, \emph{The volume of hyperbolic alternating link complements},
+  Proc. London Math. Soc. (3) \textbf{88} (2004), no.~1, 204--224, With an
+  appendix by Ian Agol and Dylan Thurston.
+
+\bibitem{lickorish:book}
+W.~B.~Raymond Lickorish, \emph{An introduction to knot theory}, Graduate Texts
+  in Mathematics, vol. 175, Springer-Verlag, New York, 1997.
+
+\bibitem{lick-thistle}
+W.~B.~Raymond Lickorish and Morwen~B. Thistlethwaite, \emph{Some links with
+  nontrivial polynomials and their crossing-numbers}, Comment. Math. Helv.
+  \textbf{63} (1988), no.~4, 527--539.
+
+\bibitem{menasco:polyhedra}
+William~W. Menasco, \emph{Polyhedra representation of link complements},
+  Low-dimensional topology ({S}an {F}rancisco, {C}alif., 1981), Contemp. Math.,
+  vol.~20, Amer. Math. Soc., Providence, RI, 1983, pp.~305--325.
+
+\bibitem{menasco:incompress}
+\bysame, \emph{Closed incompressible surfaces in alternating knot and link
+  complements}, Topology \textbf{23} (1984), no.~1, 37--44.
+
+\bibitem{miyamoto}
+Yosuke Miyamoto, \emph{Volumes of hyperbolic manifolds with geodesic boundary},
+  Topology \textbf{33} (1994), no.~4, 613--629.
+
+\bibitem{murakami:volconj-survey}
+Hitoshi Murakami, \emph{An introduction to the volume conjecture}, Contemp.
+  Math. \textbf{541} (2011), 1--40.
+
+\bibitem{murakami:vol-conj}
+Hitoshi Murakami and Jun Murakami, \emph{The colored {J}ones polynomials and
+  the simplicial volume of a knot}, Acta Math. \textbf{186} (2001), no.~1,
+  85--104.
+
+\bibitem{ozawa}
+Makoto Ozawa, \emph{Essential state surfaces for knots and links}, J. Aust.
+  Math. Soc. \textbf{91} (2011), no.~3, 391--404.
+
+\bibitem{przytycki-survey}
+J{\'o}zef~H. Przytycki, \emph{From {G}oeritz matrices to quasi-alternating
+  links}, The mathematics of knots, Contrib. Math. Comput. Sci., vol.~1,
+  Springer, Heidelberg, 2011, pp.~257--316.
+
+\bibitem{purcell:volumes}
+Jessica~S. Purcell, \emph{{Volumes of highly twisted knots and links}}, Algebr.
+  Geom. Topol. \textbf{7} (2007), 93--108.
+
+\bibitem{stoimenow}
+Alexander Stoimenow, \emph{On the crossing number of semi-adequate links},
+  Preprint available at {\tt http://\allowbreak stoimenov.net/\allowbreak
+  stoimeno/\allowbreak homepage/\allowbreak papers/\allowbreak adeq2.pdf}.
+
+\bibitem{thi:adequate}
+Morwen~B. Thistlethwaite, \emph{On the {K}auffman polynomial of an adequate
+  link}, Invent. Math. \textbf{93} (1988), no.~2, 285--296.
+
+\bibitem{thurston:bulletin}
+William~P. Thurston, \emph{Three-dimensional manifolds, {K}leinian groups and
+  hyperbolic geometry}, Bull. Amer. Math. Soc. (N.S.) \textbf{6} (1982), no.~3,
+  357--381.
+
+\bibitem{thurston:norm}
+\bysame, \emph{A norm for the homology of {$3$}--manifolds}, Mem. Amer. Math.
+  Soc. \textbf{59} (1986), no.~339, i--vi and 99--130.
+
+\bibitem{turaevs}
+Vladimir~G. Turaev, \emph{A simple proof of the {M}urasugi and {K}auffman
+  theorems on alternating links}, Enseign. Math. (2) \textbf{33} (1987),
+  no.~3-4, 203--225.
+
+\bibitem{Tu}
+\bysame, \emph{The {Y}ang-{B}axter equation and invariants of links}, Invent.
+  Math. \textbf{92} (1988), no.~3, 527--553.
+
+\bibitem{wittengravity}
+Edward Witten, \emph{{$2+1$}-dimensional gravity as an exactly soluble system},
+  Nuclear Phys. B \textbf{311} (1988/89), no.~1, 46--78.
+
+\bibitem{witten}
+\bysame, \emph{Quantum field theory and the {J}ones polynomial}, Comm. Math.
+  Phys. \textbf{121} (1989), no.~3, 351--399.
+
+\end{thebibliography}

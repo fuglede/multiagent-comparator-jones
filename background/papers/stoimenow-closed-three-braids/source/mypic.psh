@@ -1,0 +1,639 @@
+%!PSAdobe2.0
+%% header for TeX macros `mypic.sty'
+%% (c) 1995,1996 by A. Stoimenow
+
+
+userdict begin
+/b{bind def}bind def
+
+
+/MyPiCDict 300 dict def
+
+
+/@picbegin{MyPiCDict begin TmPMyPiCDict begin /ar/array lD /a{p p}b}b
+/@picend{end end}b
+
+
+MyPiCDict begin
+
+[ [ [
+/!     /not
+/"     {72 *} 			% inch
+/#     /idiv
+/$     /cvx
+/&     /and
+/'     {" 2.54 :} 		% cm
+/*     /mul
+/+     /add
+/-     /sub
+/.     /cvr
+/:     /div
+/;     /cvi
+/?     /pstack
+/@     {=string cvs}
+/A     /arc
+/At    /arcto
+/B     /bind
+/C     /count
+/CI    /colorimage
+/CM    {mr concatmatrix}
+/CP    /charpath
+/Cm    /counttomark
+/Cp    /clippath
+/D     /def
+/DB    {dc db}
+/Df    /definefont
+/E     /exec
+/F     /false
+/I     /image
+/Im    /imagemask
+/K     /known
+/L     /length
+/M     /mod
+/N     /neg
+/P     /put
+/R     /repeat
+/S     /scale
+/Sd    {systemdict}
+/Sf    /scalefont
+/Sp    /strokepath
+/St    /string
+/Sw    /stringwidth
+/T     /true
+/Ud    {userdict}
+/W     /where
+/X     /exit
+/^     /exp
+/_     /cvn
+/`     {' 10 :}			% mm
+/a     /array
+/a?    {y ay eq}
+/ah    /ashow
+/al    /aload
+/ar    /array
+/as    /astore
+/at    /atan
+/ay    {/arraytype}
+/b     {B D}
+/c     /copy
+/cD    /currentdash
+/cL    /clear
+/cM    /cleartomark
+/cP    /copypage
+/cc    /concat
+/cd    /currentdict
+/cf    /currentfont
+/cg    /currentgray
+/cl    /clip
+/cm    {mr currentmatrix} 
+/co    /concat
+/cp    /closepath
+/cr    /currentrgbcolor
+/ct    /curveto
+/cw    /currentlinewidth
+/d     /dup
+/d?    {y dy eq}
+/db    /begin
+/dc    /dict
+/dy    {/dicttype}
+/e     /end
+/eP    /erasepage
+/ec    /eoclip
+/ed    {x D}
+/ef    /eofill
+/f     /for
+/fa    /forall
+/ff    /findfont
+/fi    /currentfile
+/fl    /fill
+/g     /get
+/ga    /grestoreall
+/gi    /getinterval
+/gr    /grestore
+/gs    /gsave
+/i     /index
+/i?    {y iy eq}
+/ie    /ifelse
+/im    {mr invertmatrix}
+/iy    {/integertype}
+/kh    /kshow
+/l     /lineto
+/lD    {ld D}
+/ld    /load
+/lp    /loop
+/m     /moveto
+/m?    {y my eq}
+/mf    /makefont
+/ml    /maxlength
+/mr    /matrix
+/my    {/marktype}
+/n?    {y ny eq}
+/np    /newpath
+/ny    {/nametype}
+/o?    {y oy eq}
+/oy    {/operatortype}
+/p     /pop
+/pb    /pathbbox
+/pf    /pathforall
+/pi    /putinterval
+/pr    /print
+/pt    /currentpoint
+/q     /sqrt
+/r     /roll
+/r?    {y ry eq}
+/rL    /readline
+/rc    /rcheck
+/rl    /rlineto
+/rm    /rmoveto
+/ro    /readonly
+/rs    /readstring
+/rt    /rotate
+/rx    /readhexstring
+/ry    {/realtype}
+/s     /stroke
+/s?    {y sy eq}
+/sc    /setrgbcolor
+/sd    /setdash
+/sf    /setfont
+/sg    /setgray
+/sm    /setmatrix
+/sp    /showpage
+/sw    /setlinewidth
+/sy    {/stringtype}
+/t     /translate
+/tc    /token
+/vm    /vmstatus
+/vr    /restore
+/vs    /save
+/wh    /widthshow
+/ws    /writestring
+/wx    /writehexstring
+/x     /exch
+/xc    /xcheck
+/y     /type
+/|     /or
+]
+{ counttomark 2 eq
+  {dup xcheck {bind}{{load}stopped{pop /undefined}if}ifelse def}if
+} bind forall pop
+
+/pic@newtmp{Ud /TmPMyPiCDict 3 2 r P}b
+40 dc pic@newtmp
+
+
+/pic@grsetup{pic@lined al p sd
+pic@linew sw pic@graycol setgraycol}b
+
+
+/pic@grstart { pic@grsetup gs pic@originx pic@originy t
+pic@unitx pic@unity S np 0 0 m }b
+/pic@grend{s gr }b
+
+% /pic@lined [ [] 0 ] D
+% /pic@linew 1 30 : D
+% /pic@graycol [0] D
+% /pic@fillgraycol [1] D
+% /pic@veclength 0.2 D
+% /pic@vecwidth 0.06 D
+% /pic@vecfill F D
+% /pic@sclines F D
+
+/@s{cw 0 gt{pic@sclines{s}{cm pic@matrix sm s sm}ie}{np}ie}b
+/@fl{pic@fillgraycol setgraycol fl}b
+
+/setgraycol{al L 1 eq {sg}{sc}ie}b
+/@strokeproc{ pt @s m }b
+/@fillproc{gs @fl gr @strokeproc}b
+/negate {%[array] ==> - nagate elements at top positions given in array
+{ d 1 + -1 r N x 1 r } fa}b
+
+/@corlw { d 0 lt {pic@linew N *} if }b
+
+/multi@strokeproc %[width1 gray1 width2 gray2 ... ] ==> -
+{ pt [ 4 -1 r { Cm 2 eq
+{ gs sg @corlw sw @strokeproc gr } if } fa p np m } b
+
+
+/@gs{/@strokeproc ld L 0 gt{gs}{/@mtx cm D}ie}D
+/@gr{/@strokeproc ld L 0 gt{gr}{@mtx sm}ie}D
+
+
+
+
+/@boxhead % drawing_proc c1 c2 d1 d2 ==> draw box
+{ @gs 4 2 r t 2 {2 : x} R 3 {2 c} R [3 5 6 8] negate m 3 {l} R
+  cp E @gr
+}D % Achtung !!!!!
+% in \\picshade schalte ich gs und gr aus deswegen k e i n "bind"
+
+/box{/@strokeproc ld 5 1 r @boxhead}b
+/filledbox{/@fillproc ld 5 1 r @boxhead}b
+
+
+/oval@boxhead % drawing_proc cx cy dx dy rad
+{ @gs 5 -2 r t 3 1 r 2 { x 2 : } R 2 c 4 i - m 7 { 2 c } R
+  [1 2 3 6 7 8 12 13] negate 16 -4 4 { i At 4 {p} R } f p E @gr
+}D
+
+/ovalbox{ /@strokeproc ld 6 1 r oval@boxhead}b
+/filledovalbox{ /@fillproc ld 6 1 r oval@boxhead}b
+
+
+% 300 300 90 70 20 filledovalbox
+
+/draw@vector % cx cy @direction length width fill?
+{ pt 8 2 r @gs 6 4 r t 4 -1 r 180 - rt 3 1 r 2 c 2 c
+  [1 4] negate
+  gs np [] 0 sd m rl rl { @fillproc } { @strokeproc } ie s
+  gr 
+  @gr m
+}b
+
+% 100 100 20 30 10 false draw@vector
+
+/@direction{x at}b
+/@vectorproc { @strokeproc pt 3 -1 r pic@veclength
+pic@vecwidth pic@vecfill draw@vector }b
+
+/line{l @strokeproc}b
+/rline{rl @strokeproc}b
+/curve{ct @strokeproc}b
+
+/multiline{l multi@strokeproc}b
+/multirline{rl multi@strokeproc}b
+/multicurve{ct multi@strokeproc}b
+
+% 100 100 moveto
+% [20 0 15 0.6 10 1 5 0] 200 600 multiline
+
+
+
+/vecline % tox toy
+{pt 2 i x - x 3 i x - x @direction 3 1 r l @vectorproc}b
+
+% 0 0 moveto 100 180 line 120 200 vecline
+
+/vecrline{2 c @direction 3 1 r rl @vectorproc}b
+
+
+% 300 160 vecrline
+
+/veccurve
+{ 4 c 4 2 r 3 -1 r - 3 1 r - x N @direction 7 1 r ct @vectorproc}b
+
+% 100 100 120 180 250 20 veccurve
+
+
+
+/multi@vectorproc %[width1 gray1 width2 gray2 ... ] direction ==> -
+{ /@dir ed pt [ 4 -1 r { Cm 2 eq { gs sg @corlw sw @dir @vectorproc gr } if } fa p np m
+} b
+
+
+/multivecline % array x1 y1
+{pt 2 i x - x 3 i x - x @direction 3 1 r l multi@vectorproc}b
+
+/multivecrline{ 2 c @direction 3 1 r rl multi@vectorproc }b
+
+/multiveccurve
+{ 4 c 4 2 r 3 -1 r - 3 1 r - x N @direction 7 1 r ct multi@vectorproc }b
+
+
+% 100 100 m [20 0 10 0.5] 400 400  multivecline
+% [20 0 10 0.5] 100 -100 multivecrline
+% [20 0 10 0.5] 500 500 300 500 300 400 multiveccurve
+% 100 100 m 1 sw 400 400  vecline
+
+
+
+
+/@arcangle{3 c p 7 2 r At 4{p}R l}b
+
+/arcangle{@arcangle @strokeproc}b
+/multiarcangle{@arcangle multi@strokeproc}b
+
+
+/vec@arcangle{5 c p 3 2 r - 3 1 r x - x @direction 6 1 r @arcangle}b
+
+/vecarcangle{vec@arcangle @vectorproc}b
+/multivecarcangle{vec@arcangle multi@vectorproc}b
+
+/@invA{cm 6 1 r 1 -1 S [1 2 4] negate x A sm}b
+% an arc drawn in the reverse direction
+% used in \\piccclip,\\picstroke,\\picfill
+
+
+/@ellipsearchead %draw_proc cx cy dx dy fromdeg todeg inv_tag
+{ /@ia ed cm 7 1 r
+  6 -2 r t 4 2 r % 2 c * q 3 1 r
+  S % cw x : sw 
+  0 0 1 5 -2 r 1 i d cos x sin m
+  1 i 0 lt {gs 5 i sm pt 8 2 r gr} if
+  @ia {A}{@invA} ie sm d xc ! {m} if E
+}b
+
+
+/ellipsearc{/@strokeproc ld 7 1 r T @ellipsearchead}b
+/ellipseinvarc{/@strokeproc ld 7 1 r F @ellipsearchead}b
+/multiellipsearc{/multi@strokeproc ld 7 1 r T @ellipsearchead}b
+
+/ellipse{0 360 ellipsearc}b
+/multiellipse{0 360 multiellipsearc}b
+
+/filledellipse{/@fillproc ld 5 1 r 0 360 T @ellipsearchead}b
+
+% 200 500 50 80 filledellipse
+
+
+/c@head{2 i 3 1 r}b
+/circlearc % cx cy r fd td
+{c@head ellipsearc }b
+
+/circleinvarc % cx cy r fd td
+{c@head ellipseinvarc }b
+
+/multicirclearc % array cx cy r fd td
+{c@head multiellipsearc }b
+
+% [8 0 5 1 2 0 ] 200 200 60 0 230 multicirclearc
+
+/circle{0 360 circlearc}b
+/multicircle{0 360 multicirclearc}b
+
+/filledcircle{d filledellipse}b
+
+% 500 500 155 filledcircle
+
+/ellipsevecarc % args same as ellipsearc
+{ 1 i 0 lt {1 i 90 -}{d 90 +}ie d cos 5 i * x sin 4 i * x at
+  /@vectorproc ld 8 2 r T @ellipsearchead
+}b
+
+/multiellipsevecarc % array cx cy dx dy fromdeg todeg
+{ 1 i 0 lt {1 i 90 -}{d 90 +}ie d cos 5 i * x sin 4 i * x at
+  /multi@vectorproc ld 8 2 r T @ellipsearchead
+} b
+
+
+% 200 500 120 160 220 120 ellipsevecarc
+
+% [8 0.3 5 1 2 0] 300 500 180 110 20 170 multiellipsevecarc
+
+/circlevecarc{c@head ellipsevecarc}b
+
+/multicirclevecarc % array cx cy r fromdeg todeg
+{ c@head multiellipsevecarc } b
+
+% 300 500 180 20 170 circlevecarc
+
+% erasepage
+
+% /@testarcproc{gs 6 c 6 4 r l 4 2 r l l s gr ct s}b
+
+% 100 100 m 100 200 300 250 300 250 @testarcproc
+
+%converts polar coords into plain ones
+/polar{d sin x cos 2 i * 3 1 r *}b
+
+
+%some procs for drawing knots and braids
+%this crap has to be scaled properly !!
+
+
+/case % number [[1 {}] [2 {}]] ==> -
+{{al p x 2 i x d xc{E}{d a?{x in}{eq}ie}ie{x p E 1 X}{p}ie}fa p}b
+/default{{p T}}b
+
+/myparse{
+[ {fi tc {d d /myparse eq x xc & {E} if
+d d /endmyparse eq x xc & {p X}if}{X}ie}lp ] $ 
+}b
+
+/in % [...] el ==> bool
+{F 3 1 r x{1 i eq{p T x X}if}fa p}b
+
+/permstr
+% [{graphel} ...] [ ... ] {lineproc} {curveproc} {arcproc}
+% {linevecproc}{curvevecproc} {arcvecproc} ==> -
+
+{ 10 DB
+  [ /@ar /vecarc /veccurve /vecline /arc /curve /line ] d{ed}fa
+  5 DB
+  [/@s/@fl]{{np}b}fa
+  gs [ [ 4 3 r 
+  { d [[{xc !}{}]
+       [{@ar x in} {pt cm /sm $ /m $ 6 5 r] $ d[x E}]
+       [{d n? x o? |}{E}]
+      ] case
+  }fa cM
+  ] gr e gs x { 1 i x 1 - g [ x E cM } fa p gr e
+} b
+
+
+/conv{d 1 - N d 7 -1 r * 2 i 6 -1 r * + 5 1 r 4 -1 r * 3 1 r * +}b
+% x1 y1 x2 y2 t ==> t*x1+(1-t)x2 t*y1+(1-t)y2
+
+% /putconv{ 5 c conv 5 2 r p}b 
+% % x1 y1 x2 y2 t ==> x1 y1 t*x2+(1-t)x1 t*y2+(1-t)y1 x2 y2
+
+/@C {pt 6 c 12 10 r 4 2 r 12 i conv 6 2 r 10 i conv 8 4 r p p ct}b
+% needed by knot.C for Fiedler invs.
+
+% gs 100 100 m 200 230 l 300 10 l 99 89 109 89 120 130 ct cp [1 4 2 3]
+% {line}{[6 1 3 0] 7 1 r multicurve} permstr gr
+
+
+/@braiddraw
+{ 0 0 m /@brdrm ed
+  {@brdrm 3 1 r multiline }
+  {@brdrm 7 1 r multicurve }
+  {@brdrm 6 1 r multicirclearc }
+  {@brdrm 3 1 r multivecline }
+  {@brdrm 7 1 r multiveccurve }
+  {@brdrm 6 1 r multicirclevecarc }
+  permstr
+} b
+
+/trefoilknot
+{ gs 
+  {
+  2.1 1.3 m 2.7 1.3 3.1 1.8 3.0 2.3 curve
+  2.9 2.8 2.1 2.8 1.7 1.9 curve
+  1.3 1.0 1.5 0.5 2.0 0.5 curve
+  2.5 0.5 2.7 1.0 2.4 1.9 curve
+  2.1 2.8 1.1 2.8 1.0 2.3 curve
+  0.9 1.8 1.3 1.3 2.1 1.3 curve
+  }
+  [1 3 5 2 4 6]
+  braiddraw
+  gr
+} b
+
+% trefoilknot
+
+/figure8knot
+{ gs
+  {
+  1.8 1.3 m 2.2 1.7 line
+  2.7 2.2 2.5 2.7 2.0 2.7 curve
+  1.5 2.7 1.3 2.2 1.8 1.7 curve
+  2.2 1.3 line
+  2.5 1.0 1.5 0.0 0.8 0.7 curve
+  0.1 1.4 0.6 2.1 2.0 2.1 curve
+  3.4 2.1 3.9 1.4 3.2 0.7 curve
+  2.5 0.0 1.5 1.0 1.8 1.3 curve
+  }
+  [2 4 6 8 1 3 5 7]
+  braiddraw
+  gr
+} b
+
+% /b@mul{braid@height * x braid@width * x}b
+/rbraid %cx cy width height 
+{ gs 4 2 r t S 
+  {
+  -0.5 -0.5 m -0.5 -0.1 0.5 0.1  0.5 0.5 curve 
+  0.5 -0.5  m 0.5 -0.1 -0.5 0.1 -0.5 0.5 curve 
+  }
+  [ 1 2 ] braiddraw
+  gr
+} b
+
+/lbraid %cx cy width height 
+{ gs 4 2 r t S 
+  {
+  -0.5 -0.5 m -0.5 -0.1 0.5 0.1  0.5 0.5 curve 
+  0.5 -0.5  m 0.5 -0.1 -0.5 0.1 -0.5 0.5 curve 
+  }
+  [ 2 1 ] braiddraw
+  gr
+} b
+
+/braid %cx cy width height
+{ gs 4 2 r t S
+  -0.5 -0.5 m -0.5 -0.1 0.5 0.1  0.5 0.5 curve
+  0.5 -0.5  m 0.5 -0.1 -0.5 0.1 -0.5 0.5 curve
+  s
+  gr
+} b
+
+/mysl % cx cy scalex scaley ==> -
+{ gs 4 2 r t S
+  {
+   1.0 0.0 m 1.0 1.0 3.7 4.2 3.7 4.2 curve 
+   5.3 6.2 line 
+   5.6 6.6 6.0 6.8 6.5 6.8 curve 
+   7.1 6.8 7.4 6.5 7.4 6.0 curve 
+   7.4 5.5 7.0 5.0 6.5 5.0 curve 
+   5.8 5.0 5.4 5.2 5.2 5.4 curve 
+   3.8 6.8 line 
+   3.0 7.6 2.0 8.7 2.0 10.0 veccurve 
+
+   3.7 0.0 m 3.7 1.5 1.5 3.7 1.5 4.3 veccurve 
+   1.5 5.5 3.8 7.7 3.8 10.0 veccurve 
+
+   5.7 0.0 m 5.8 0.9 7.4 1.4 7.4 1.7 curve 
+   7.4 2.0 6.5 3.1 6.1 4.1 curve 
+   5.9 4.6 5.8 5.2 5.7 5.9 curve 
+   5.7 10.0 vecline 
+
+   8.9 0.0 m 8.9 1.6 6.5 1.5 6.5 2.1 curve 
+   6.5 2.5 8.3 3.3 8.8 4.0 curve 
+   9.5 5.3 8.4 6.8 7.8 6.8 curve 
+   7.5 6.8 6.9 6.5 6.9 6.0 veccurve 
+   6.9 5.5 7.2 5.0 7.7 5.1 curve 
+   8.2 5.2 8.9 7.1 8.9 10.0 veccurve 
+  }
+  [ 1 9 10 8 7 2 3 14 13 6 16 12 11 15 20 17 18 4 5 19 ]
+  braiddraw
+  gr
+} b
+
+/mybr % cx cy scalex scaley ==> -
+{ gs 4 2 r t S
+  {
+   2.3 0.0 m 2.3 2.0 4.0 3.8 5.3 4.8 curve 
+   5.8 5.2 7.2 5.8 7.8 5.8 curve 
+   8.6 5.8 9.4 6.0 9.4 6.5 curve 
+   9.4 7.0 8.0 7.4 7.5 7.5 curve 
+   5.0 8.2 4.7 9.0 4.7 10.0 veccurve 
+   
+   6.7 0.0 m 6.7 0.7 4.7 1.9 4.3 2.3 curve 
+   2.8 3.8 2.3 5.7 2.3 10.0 veccurve 
+   
+   4.7 0.0 m 4.7 0.8 5.5 1.9 6.3 2.6 curve 
+   7.3 3.5 8.0 4.3 8.3 5.0 curve 
+   8.3 5.0 8.7 5.4 8.7 6.5 curve 
+   8.7 10.0 vecline 
+   
+   8.7 0.0 m 8.7 1.2 7.8 2.8 6.5 4.3 curve 
+   6.0 5.0 4.0 6.2 5.7 7.6 curve 
+   5.7 7.6 6.7 8.6 6.7 10.0 veccurve 
+  }
+  [ 1 7 6 8 9 12 13 2 3 10 11 4 5 14 ]
+  braiddraw
+  gr
+} b
+
+/mytangle % cx cy scalex scaley ==> -
+{ gs 4 2 r t S
+  {
+   8.8 0.0 m 8.8 0.0 8.8 1.6 6.8 1.6 curve 
+   6.8 1.6 4.8 1.6 4.8 0.0 veccurve 
+
+   7.0 1.0 m 7.5 1.2 8.1 2.5 7.7 4.0 curve 
+   7.7 4.0 7.2 5.5 6.2 7.0 veccurve 
+   5.2 8.6 3.5 9.0 3.0 8.7 curve 
+   2.3 8.5 2.2 7.5 2.3 7.0 curve 
+   2.5 6.0 2.9 4.6 4.6 2.0 curve 
+   5.2 1.2 6.4 0.6 7.0 1.0 curve 
+
+   1.6 10.0 m 1.6 10.0 1.6 8.4 3.6 8.4 curve 
+   3.6 8.4 5.6 8.4 5.6 10.0 veccurve 
+
+   1.3 0.0 m 1.3 1.0 2.5 3.5 4.8 4.8 curve 
+   7.1 6.1 8.7 9.0 8.7 10.0 veccurve 
+  }
+  [ 3 1 2 8 7 11 12 4 5 10 9 6 ]
+  braiddraw
+  gr
+} b
+
+/mypb % cx cy scalex scaley ==> -
+{ gs 4 2 r t S
+   
+  { 2.0 0.0 m 2.0 1.0 2.5 2.0 3.8 2.8 curve  
+    4.8 3.5 5.7 4.2 5.6 4.5 curve  
+    5.7 4.9 4.6 6.0  4.1 6.6 curve  
+    2.8 7.8 2.0 9.0 2.0 10.0 veccurve  
+
+    3.4 0.0 m 3.4 1.2 1.9 3.5 1.9 4.5 curve  
+    1.9 5.6 3.4 7.9 3.4 10.0 veccurve  
+
+    6.1 0.0 m 6.1 1.7 4.4 4.0 4.4 4.6 curve  
+    4.4 5.4 5.0 5.8 5.8 6.1 curve  
+    6.6 6.4 7.8 6.7 7.8 7.2 curve  
+    7.8 7.6 6.1 8.4 6.1 10.0 veccurve  
+
+    8.0 0.0 m 8.0 5.3 6.3 6.5 6.8 7.0 curve  
+    8.0 8.2 8.0 8.2 8.0 10.0 veccurve  
+  }
+   
+  [ 5 1 4 6 3 8 7 2 11 9 10 12 ]
+  braiddraw
+  gr
+} b
+
+/default@brdrm [-4.5 1 -1 0] D
+/braiddraw{default@brdrm @braiddraw}b
+
+% /pic@matrix cm D
+% /default@brdrm [20 1 4 0]D
+% 10 10 50 50 mybr
+
+e % MyPiCDict
+
+% MyPiCDict readonly pop
+
+end % userdict
+%%EOF

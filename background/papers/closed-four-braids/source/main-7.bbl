@@ -1,0 +1,2030 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated as
+% required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+\datalist[entry]{none/global//global/global}
+  \entry{jones2005jones}{article}{}
+    \name{author}{1}{}{%
+      {{hash=JVF}{%
+         family={Jones},
+         familyi={J\bibinitperiod},
+         given={Vaughan\bibnamedelima FR},
+         giveni={V\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Citeseer}%
+    }
+    \strng{namehash}{JVF1}
+    \strng{fullhash}{JVF1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{275\bibrangedash 277}
+    \field{title}{The jones polynomial}
+    \field{volume}{294}
+    \field{journaltitle}{Discrete Math}
+    \field{year}{2005}
+  \endentry
+
+  \entry{jones1987hecke}{incollection}{}
+    \name{author}{1}{}{%
+      {{hash=JVF}{%
+         family={Jones},
+         familyi={J\bibinitperiod},
+         given={Vaughan\bibnamedelima FR},
+         giveni={V\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{JVF1}
+    \strng{fullhash}{JVF1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{New Developments In The Theory Of Knots}
+    \field{pages}{20\bibrangedash 73}
+    \field{title}{Hecke algebra representations of braid groups and link polynomials}
+    \field{year}{1987}
+  \endentry
+
+  \entry{jones1985polynomial}{article}{}
+    \name{author}{1}{}{%
+      {{hash=JVF}{%
+         family={Jones},
+         familyi={J\bibinitperiod},
+         given={Vaughan\bibnamedelima FR},
+         giveni={V\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{JVF1}
+    \strng{fullhash}{JVF1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{A polynomial invariant for knots via von Neumann algebras}
+    \field{year}{1985}
+  \endentry
+
+  \entry{Witten1988hf}{article}{}
+    \name{author}{1}{}{%
+      {{hash=WE}{%
+         family={Witten},
+         familyi={W\bibinitperiod},
+         given={Edward},
+         giveni={E\bibinitperiod},
+      }}%
+    }
+    \name{editor}{1}{}{%
+      {{hash=MAN}{%
+         family={Mitra},
+         familyi={M\bibinitperiod},
+         given={Asoke\bibnamedelima N.},
+         giveni={A\bibinitperiod\bibinitdelim N\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{WE1}
+    \strng{fullhash}{WE1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1007/BF01217730
+    \endverb
+    \field{pages}{351\bibrangedash 399}
+    \field{volume}{121}
+    \field{journaltitle}{Commun. Math. Phys.}
+    \field{year}{1989}
+  \endentry
+
+  \entry{Chern1974ft}{article}{}
+    \name{author}{2}{}{%
+      {{hash=CSS}{%
+         family={Chern},
+         familyi={C\bibinitperiod},
+         given={Shiin-Shen},
+         giveni={S\bibinithyphendelim S\bibinitperiod},
+      }}%
+      {{hash=SJ}{%
+         family={Simons},
+         familyi={S\bibinitperiod},
+         given={James},
+         giveni={J\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{CSSSJ1}
+    \strng{fullhash}{CSSSJ1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.2307/1971013
+    \endverb
+    \field{pages}{48\bibrangedash 69}
+    \field{volume}{99}
+    \field{journaltitle}{Annals Math.}
+    \field{year}{1974}
+  \endentry
+
+  \entry{Guadagnini:1989kr}{article}{}
+    \name{author}{3}{}{%
+      {{hash=GE}{%
+         family={Guadagnini},
+         familyi={G\bibinitperiod},
+         given={E.},
+         giveni={E\bibinitperiod},
+      }}%
+      {{hash=MM}{%
+         family={Martellini},
+         familyi={M\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=MM}{%
+         family={Mintchev},
+         familyi={M\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{GEMMMM1}
+    \strng{fullhash}{GEMMMM1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/0370-2693(89)91291-4
+    \endverb
+    \field{pages}{111\bibrangedash 117}
+    \field{volume}{227}
+    \field{journaltitle}{Phys. Lett. B}
+    \field{year}{1989}
+  \endentry
+
+  \entry{GUADAGNINI1990575}{article}{}
+    \name{author}{3}{}{%
+      {{hash=GE}{%
+         family={Guadagnini},
+         familyi={G\bibinitperiod},
+         given={E.},
+         giveni={E\bibinitperiod},
+      }}%
+      {{hash=MM}{%
+         family={Martellini},
+         familyi={M\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=MM}{%
+         family={Mintchev},
+         familyi={M\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{GEMMMM1}
+    \strng{fullhash}{GEMMMM1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/0550-3213(90)90124-V
+    \endverb
+    \field{issn}{0550-3213}
+    \field{number}{2}
+    \field{pages}{575\bibrangedash 607}
+    \field{volume}{330}
+    \field{journaltitle}{Nuclear Physics B}
+    \field{year}{1990}
+  \endentry
+
+  \entry{Kaul1991np}{article}{}
+    \name{author}{2}{}{%
+      {{hash=KRK}{%
+         family={Kaul},
+         familyi={K\bibinitperiod},
+         given={R.\bibnamedelima K.},
+         giveni={R\bibinitperiod\bibinitdelim K\bibinitperiod},
+      }}%
+      {{hash=GTR}{%
+         family={Govindarajan},
+         familyi={G\bibinitperiod},
+         given={T.\bibnamedelima R.},
+         giveni={T\bibinitperiod\bibinitdelim R\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{KRKGTR1}
+    \strng{fullhash}{KRKGTR1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/0550-3213(92)90524-F
+    \endverb
+    \verb{eprint}
+    \verb hep-th/9111063
+    \endverb
+    \field{pages}{293\bibrangedash 333}
+    \field{volume}{380}
+    \field{journaltitle}{Nucl. Phys. B}
+    \field{eprinttype}{arXiv}
+    \field{year}{1992}
+  \endentry
+
+  \entry{RamaDevi1992np}{article}{}
+    \name{author}{3}{}{%
+      {{hash=RDP}{%
+         family={Rama\bibnamedelima Devi},
+         familyi={R\bibinitperiod\bibinitdelim D\bibinitperiod},
+         given={P.},
+         giveni={P\bibinitperiod},
+      }}%
+      {{hash=GT}{%
+         family={Govindarajan},
+         familyi={G\bibinitperiod},
+         given={T.R.},
+         giveni={T\bibinitperiod},
+      }}%
+      {{hash=KR}{%
+         family={Kaul},
+         familyi={K\bibinitperiod},
+         given={R.K.},
+         giveni={R\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{RDPGTKR1}
+    \strng{fullhash}{RDPGTKR1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/0550-3213(93)90652-6
+    \endverb
+    \verb{eprint}
+    \verb hep-th/9212110
+    \endverb
+    \field{pages}{548\bibrangedash 566}
+    \field{volume}{402}
+    \field{journaltitle}{Nucl.Phys.B}
+    \field{eprinttype}{arXiv}
+    \field{year}{1993}
+  \endentry
+
+  \entry{Ramadevi1993np}{article}{}
+    \name{author}{3}{}{%
+      {{hash=RP}{%
+         family={Ramadevi},
+         familyi={R\bibinitperiod},
+         given={P.},
+         giveni={P\bibinitperiod},
+      }}%
+      {{hash=GT}{%
+         family={Govindarajan},
+         familyi={G\bibinitperiod},
+         given={T.R.},
+         giveni={T\bibinitperiod},
+      }}%
+      {{hash=KR}{%
+         family={Kaul},
+         familyi={K\bibinitperiod},
+         given={R.K.},
+         giveni={R\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{RPGTKR1}
+    \strng{fullhash}{RPGTKR1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/0550-3213(94)00102-2
+    \endverb
+    \verb{eprint}
+    \verb hep-th/9312215
+    \endverb
+    \field{pages}{291\bibrangedash 306}
+    \field{volume}{422}
+    \field{journaltitle}{Nucl.Phys.B}
+    \field{eprinttype}{arXiv}
+    \field{year}{1994}
+  \endentry
+
+  \entry{Ramadevi1994zb}{article}{}
+    \name{author}{3}{}{%
+      {{hash=RP}{%
+         family={Ramadevi},
+         familyi={R\bibinitperiod},
+         given={P.},
+         giveni={P\bibinitperiod},
+      }}%
+      {{hash=GTR}{%
+         family={Govindarajan},
+         familyi={G\bibinitperiod},
+         given={T.\bibnamedelima R.},
+         giveni={T\bibinitperiod\bibinitdelim R\bibinitperiod},
+      }}%
+      {{hash=KRK}{%
+         family={Kaul},
+         familyi={K\bibinitperiod},
+         given={R.\bibnamedelima K.},
+         giveni={R\bibinitperiod\bibinitdelim K\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{RPGTRKRK1}
+    \strng{fullhash}{RPGTRKRK1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1142/S0217732395001769
+    \endverb
+    \verb{eprint}
+    \verb hep-th/9412084
+    \endverb
+    \field{pages}{1635\bibrangedash 1658}
+    \field{volume}{10}
+    \field{journaltitle}{Mod. Phys. Lett. A}
+    \field{eprinttype}{arXiv}
+    \field{year}{1995}
+  \endentry
+
+  \entry{TURAEV1992865}{article}{}
+    \name{author}{2}{}{%
+      {{hash=TV}{%
+         family={Turaev},
+         familyi={T\bibinitperiod},
+         given={V.G.},
+         giveni={V\bibinitperiod},
+      }}%
+      {{hash=VO}{%
+         family={Viro},
+         familyi={V\bibinitperiod},
+         given={O.Y.},
+         giveni={O\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{TVVO1}
+    \strng{fullhash}{TVVO1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/0040-9383(92)90015-A
+    \endverb
+    \field{issn}{0040-9383}
+    \field{number}{4}
+    \field{pages}{865\bibrangedash 902}
+    \field{volume}{31}
+    \field{journaltitle}{Topology}
+    \field{year}{1992}
+  \endentry
+
+  \entry{Reshetikhin:1990pr}{article}{}
+    \name{author}{2}{}{%
+      {{hash=RN}{%
+         family={Reshetikhin},
+         familyi={R\bibinitperiod},
+         given={N.Yu.},
+         giveni={N\bibinitperiod},
+      }}%
+      {{hash=TV}{%
+         family={Turaev},
+         familyi={T\bibinitperiod},
+         given={V.G.},
+         giveni={V\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{RNTV1}
+    \strng{fullhash}{RNTV1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1007/BF02096491
+    \endverb
+    \field{pages}{1\bibrangedash 26}
+    \field{volume}{127}
+    \field{journaltitle}{Commun.Math.Phys.}
+    \field{year}{1990}
+  \endentry
+
+  \entry{Ooguri1999bv}{article}{}
+    \name{author}{2}{}{%
+      {{hash=OH}{%
+         family={Ooguri},
+         familyi={O\bibinitperiod},
+         given={Hirosi},
+         giveni={H\bibinitperiod},
+      }}%
+      {{hash=VC}{%
+         family={Vafa},
+         familyi={V\bibinitperiod},
+         given={Cumrun},
+         giveni={C\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{OHVC1}
+    \strng{fullhash}{OHVC1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/S0550-3213(00)00118-8
+    \endverb
+    \verb{eprint}
+    \verb hep-th/9912123
+    \endverb
+    \field{pages}{419\bibrangedash 438}
+    \field{volume}{577}
+    \field{journaltitle}{Nucl. Phys. B}
+    \field{eprinttype}{arXiv}
+    \field{year}{2000}
+  \endentry
+
+  \entry{Labastida2000zp}{article}{}
+    \name{author}{2}{}{%
+      {{hash=LJMF}{%
+         family={Labastida},
+         familyi={L\bibinitperiod},
+         given={J.\bibnamedelima M.\bibnamedelima F.},
+         giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+      {{hash=MM}{%
+         family={Marino},
+         familyi={M\bibinitperiod},
+         given={Marcos},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{LJMFMM1}
+    \strng{fullhash}{LJMFMM1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1007/s002200100374
+    \endverb
+    \verb{eprint}
+    \verb hep-th/0004196
+    \endverb
+    \field{pages}{423\bibrangedash 449}
+    \field{volume}{217}
+    \field{journaltitle}{Commun. Math. Phys.}
+    \field{eprinttype}{arXiv}
+    \field{year}{2001}
+  \endentry
+
+  \entry{Labastida2000yw}{article}{}
+    \name{author}{3}{}{%
+      {{hash=LJMF}{%
+         family={Labastida},
+         familyi={L\bibinitperiod},
+         given={J.\bibnamedelima M.\bibnamedelima F.},
+         giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+      {{hash=MM}{%
+         family={Marino},
+         familyi={M\bibinitperiod},
+         given={Marcos},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=VC}{%
+         family={Vafa},
+         familyi={V\bibinitperiod},
+         given={Cumrun},
+         giveni={C\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{LJMFMMVC1}
+    \strng{fullhash}{LJMFMMVC1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1088/1126-6708/2000/11/007
+    \endverb
+    \verb{eprint}
+    \verb hep-th/0010102
+    \endverb
+    \field{pages}{007}
+    \field{volume}{11}
+    \field{journaltitle}{JHEP}
+    \field{eprinttype}{arXiv}
+    \field{year}{2000}
+  \endentry
+
+  \entry{Labastida2001ts}{article}{}
+    \name{author}{2}{}{%
+      {{hash=LJMF}{%
+         family={Labastida},
+         familyi={L\bibinitperiod},
+         given={Jose M.\bibnamedelima F.},
+         giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+      {{hash=MM}{%
+         family={Marino},
+         familyi={M\bibinitperiod},
+         given={Marcos},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{LJMFMM2}
+    \strng{fullhash}{LJMFMM2}
+    \field{labelnamesource}{author}
+    \verb{eprint}
+    \verb math/0104180
+    \endverb
+    \field{eprinttype}{arXiv}
+    \field{month}{04}
+    \field{year}{2001}
+  \endentry
+
+  \entry{Marino2001re}{article}{}
+    \name{author}{2}{}{%
+      {{hash=MM}{%
+         family={Marino},
+         familyi={M\bibinitperiod},
+         given={Marcos},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=VC}{%
+         family={Vafa},
+         familyi={V\bibinitperiod},
+         given={Cumrun},
+         giveni={C\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{MMVC1}
+    \strng{fullhash}{MMVC1}
+    \field{labelnamesource}{author}
+    \verb{eprint}
+    \verb hep-th/0108064
+    \endverb
+    \field{pages}{185\bibrangedash 204}
+    \field{volume}{310}
+    \field{journaltitle}{Contemp. Math.}
+    \field{eprinttype}{arXiv}
+    \field{year}{2002}
+  \endentry
+
+  \entry{Zodinmawia2011oya}{article}{}
+    \name{author}{2}{}{%
+      {{hash=Z}{%
+         family={Zodinmawia},
+         familyi={Z\bibinitperiod},
+      }}%
+      {{hash=RP}{%
+         family={Ramadevi},
+         familyi={R\bibinitperiod},
+         given={P.},
+         giveni={P\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{ZRP1}
+    \strng{fullhash}{ZRP1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/j.nuclphysb.2012.12.020
+    \endverb
+    \verb{eprint}
+    \verb 1107.3918
+    \endverb
+    \field{pages}{205\bibrangedash 242}
+    \field{volume}{870}
+    \field{journaltitle}{Nucl. Phys. B}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2013}
+  \endentry
+
+  \entry{Zodinmawia2012kn}{article}{}
+    \name{author}{2}{}{%
+      {{hash=Z}{%
+         family={Zodinmawia},
+         familyi={Z\bibinitperiod},
+      }}%
+      {{hash=RP}{%
+         family={Ramadevi},
+         familyi={R\bibinitperiod},
+         given={P.},
+         giveni={P\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{ZRP1}
+    \strng{fullhash}{ZRP1}
+    \field{labelnamesource}{author}
+    \verb{eprint}
+    \verb 1209.1346
+    \endverb
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{month}{09}
+    \field{year}{2012}
+  \endentry
+
+  \entry{birman1985jones}{article}{}
+    \name{author}{1}{}{%
+      {{hash=BJS}{%
+         family={Birman},
+         familyi={B\bibinitperiod},
+         given={Joan\bibnamedelima S},
+         giveni={J\bibinitperiod\bibinitdelim S\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer}%
+    }
+    \strng{namehash}{BJS1}
+    \strng{fullhash}{BJS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{2}
+    \field{pages}{287\bibrangedash 294}
+    \field{title}{On the Jones polynomial of closed 3-braids}
+    \field{volume}{81}
+    \field{journaltitle}{Inventiones mathematicae}
+    \field{year}{1985}
+  \endentry
+
+  \entry{lickorish1987linear}{article}{}
+    \name{author}{1}{}{%
+      {{hash=LWR}{%
+         family={Lickorish},
+         familyi={L\bibinitperiod},
+         given={WB\bibnamedelima Raymond},
+         giveni={W\bibinitperiod\bibinitdelim R\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{LWR1}
+    \strng{fullhash}{LWR1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{3}
+    \field{pages}{265\bibrangedash 274}
+    \field{title}{Linear skein theory and link polynomials}
+    \field{volume}{27}
+    \field{journaltitle}{Topology and its Applications}
+    \field{year}{1987}
+  \endentry
+
+  \entry{kanenobu1986examples}{article}{}
+    \name{author}{1}{}{%
+      {{hash=KT}{%
+         family={Kanenobu},
+         familyi={K\bibinitperiod},
+         given={Taizo},
+         giveni={T\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer}%
+    }
+    \strng{namehash}{KT1}
+    \strng{fullhash}{KT1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{555\bibrangedash 572}
+    \field{title}{Examples on polynomial invariants of knots and links}
+    \field{volume}{275}
+    \field{journaltitle}{Mathematische Annalen}
+    \field{year}{1986}
+  \endentry
+
+  \entry{lickorish1987polynomials}{article}{}
+    \name{author}{2}{}{%
+      {{hash=LWR}{%
+         family={Lickorish},
+         familyi={L\bibinitperiod},
+         given={WB\bibnamedelima Raymond},
+         giveni={W\bibinitperiod\bibinitdelim R\bibinitperiod},
+      }}%
+      {{hash=LAS}{%
+         family={Lipson},
+         familyi={L\bibinitperiod},
+         given={Andrew\bibnamedelima S},
+         giveni={A\bibinitperiod\bibinitdelim S\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{LWRLAS1}
+    \strng{fullhash}{LWRLAS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{2}
+    \field{pages}{355\bibrangedash 361}
+    \field{title}{Polynomials of 2-cable-like links}
+    \field{volume}{100}
+    \field{journaltitle}{Proceedings of the American Mathematical Society}
+    \field{year}{1987}
+  \endentry
+
+  \entry{conway1970enumeration}{inproceedings}{}
+    \name{author}{1}{}{%
+      {{hash=CJH}{%
+         family={Conway},
+         familyi={C\bibinitperiod},
+         given={John\bibnamedelima H},
+         giveni={J\bibinitperiod\bibinitdelim H\bibinitperiod},
+      }}%
+    }
+    \list{organization}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{CJH1}
+    \strng{fullhash}{CJH1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Computational problems in abstract algebra}
+    \field{pages}{329\bibrangedash 358}
+    \field{title}{An enumeration of knots and links, and some of their algebraic properties}
+    \field{year}{1970}
+  \endentry
+
+  \entry{morton1996distinguishing}{article}{}
+    \name{author}{2}{}{%
+      {{hash=MHR}{%
+         family={Morton},
+         familyi={M\bibinitperiod},
+         given={Hugh\bibnamedelima R},
+         giveni={H\bibinitperiod\bibinitdelim R\bibinitperiod},
+      }}%
+      {{hash=CPR}{%
+         family={Cromwell},
+         familyi={C\bibinitperiod},
+         given={Peter\bibnamedelima R},
+         giveni={P\bibinitperiod\bibinitdelim R\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{MHRCPR1}
+    \strng{fullhash}{MHRCPR1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{02}
+    \field{pages}{225\bibrangedash 238}
+    \field{title}{Distinguishing mutants by knot polynomials}
+    \field{volume}{5}
+    \field{journaltitle}{Journal of Knot Theory and its Ramifications}
+    \field{year}{1996}
+  \endentry
+
+  \entry{tillmann2000kinoshita}{article}{}
+    \name{author}{1}{}{%
+      {{hash=TS}{%
+         family={Tillmann},
+         familyi={T\bibinitperiod},
+         given={Stephan},
+         giveni={S\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{TS1}
+    \strng{fullhash}{TS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{4}
+    \field{pages}{557\bibrangedash 575}
+    \field{title}{On the Kinoshita-Terasaka knot and generalised Conway mutation}
+    \field{volume}{9}
+    \field{journaltitle}{Journal of Knot Theory and Its Ramifications}
+    \field{year}{2000}
+  \endentry
+
+  \entry{de1992adequate}{inproceedings}{}
+    \name{author}{1}{}{%
+      {{hash=dGW}{%
+         prefix={de},
+         prefixi={d\bibinitperiod},
+         family={Gruyter},
+         familyi={G\bibinitperiod},
+         given={Walter},
+         giveni={W\bibinitperiod},
+      }}%
+    }
+    \list{organization}{1}{%
+      {Walter de Gruyter}%
+    }
+    \strng{namehash}{GWd1}
+    \strng{fullhash}{GWd1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Knots 90: Proceedings of the International Conference on Knot Theory and Related Topics Held in Osaka (Japan), August 15-19, 1990}
+    \field{pages}{185}
+    \field{title}{Adequate links and the Jones polynomial of unlinks}
+    \field{year}{1992}
+  \endentry
+
+  \entry{ganzell2019unoriented}{article}{}
+    \name{author}{5}{}{%
+      {{hash=GS}{%
+         family={Ganzell},
+         familyi={G\bibinitperiod},
+         given={Sandy},
+         giveni={S\bibinitperiod},
+      }}%
+      {{hash=HJ}{%
+         family={Huffman},
+         familyi={H\bibinitperiod},
+         given={Janet},
+         giveni={J\bibinitperiod},
+      }}%
+      {{hash=ML}{%
+         family={Mavrakis},
+         familyi={M\bibinitperiod},
+         given={Leslie},
+         giveni={L\bibinitperiod},
+      }}%
+      {{hash=TK}{%
+         family={Tademy},
+         familyi={T\bibinitperiod},
+         given={Kaitlin},
+         giveni={K\bibinitperiod},
+      }}%
+      {{hash=WG}{%
+         family={Walker},
+         familyi={W\bibinitperiod},
+         given={Griffin},
+         giveni={G\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Mathematical Sciences Publishers}%
+    }
+    \strng{namehash}{GS+1}
+    \strng{fullhash}{GSHJMLTKWG1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{8}
+    \field{pages}{1357\bibrangedash 1367}
+    \field{title}{Unoriented links and the Jones polynomial}
+    \field{volume}{12}
+    \field{journaltitle}{Involve, a Journal of Mathematics}
+    \field{year}{2019}
+  \endentry
+
+  \entry{eliahou2003infinite}{article}{}
+    \name{author}{3}{}{%
+      {{hash=ES}{%
+         family={Eliahou},
+         familyi={E\bibinitperiod},
+         given={Shalom},
+         giveni={S\bibinitperiod},
+      }}%
+      {{hash=KLH}{%
+         family={Kauffman},
+         familyi={K\bibinitperiod},
+         given={Louis\bibnamedelima H},
+         giveni={L\bibinitperiod\bibinitdelim H\bibinitperiod},
+      }}%
+      {{hash=TMB}{%
+         family={Thistlethwaite},
+         familyi={T\bibinitperiod},
+         given={Morwen\bibnamedelima B},
+         giveni={M\bibinitperiod\bibinitdelim B\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{ESKLHTMB1}
+    \strng{fullhash}{ESKLHTMB1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{1}
+    \field{pages}{155\bibrangedash 169}
+    \field{title}{Infinite families of links with trivial Jones polynomial}
+    \field{volume}{42}
+    \field{journaltitle}{Topology}
+    \field{year}{2003}
+  \endentry
+
+  \entry{thistlethwaite2001links}{article}{}
+    \name{author}{1}{}{%
+      {{hash=TM}{%
+         family={Thistlethwaite},
+         familyi={T\bibinitperiod},
+         given={Morwen},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{TM1}
+    \strng{fullhash}{TM1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{4}
+    \field{pages}{641\bibrangedash 643}
+    \field{title}{Links with trivial Jones polynomial}
+    \field{volume}{10}
+    \field{journaltitle}{Journal of Knot Theory and Its Ramifications}
+    \field{year}{2001}
+  \endentry
+
+  \entry{khovanov2000categorification}{article}{}
+    \name{author}{1}{}{%
+      {{hash=KM}{%
+         family={Khovanov},
+         familyi={K\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Duke University Press}%
+    }
+    \strng{namehash}{KM1}
+    \strng{fullhash}{KM1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb math/9908171
+    \endverb
+    \field{number}{3}
+    \field{pages}{359\bibrangedash 426}
+    \field{title}{A categorification of the Jones polynomial}
+    \field{volume}{101}
+    \field{journaltitle}{Duke Mathematical Journal}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{math.QA}
+    \field{year}{2000}
+  \endentry
+
+  \entry{bar2002khovanov}{article}{}
+    \name{author}{1}{}{%
+      {{hash=BND}{%
+         family={Bar-Natan},
+         familyi={B\bibinithyphendelim N\bibinitperiod},
+         given={Dror},
+         giveni={D\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Mathematical Sciences Publishers}%
+    }
+    \strng{namehash}{BND1}
+    \strng{fullhash}{BND1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{1}
+    \field{pages}{337\bibrangedash 370}
+    \field{title}{On Khovanov’s categorification of the Jones polynomial}
+    \field{volume}{2}
+    \field{journaltitle}{Algebraic \& Geometric Topology}
+    \field{year}{2002}
+  \endentry
+
+  \entry{kronheimer2011khovanov}{article}{}
+    \name{author}{2}{}{%
+      {{hash=KPB}{%
+         family={Kronheimer},
+         familyi={K\bibinitperiod},
+         given={Peter\bibnamedelima B},
+         giveni={P\bibinitperiod\bibinitdelim B\bibinitperiod},
+      }}%
+      {{hash=MTS}{%
+         family={Mrowka},
+         familyi={M\bibinitperiod},
+         given={Tomasz\bibnamedelima S},
+         giveni={T\bibinitperiod\bibinitdelim S\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{KPBMTS1}
+    \strng{fullhash}{KPBMTS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{97\bibrangedash 208}
+    \field{title}{Khovanov homology is an unknot-detector}
+    \field{volume}{113}
+    \field{journaltitle}{Publications math{\'e}matiques de l'IH{\'E}S}
+    \field{year}{2011}
+  \endentry
+
+  \entry{jones1994theorem}{inproceedings}{}
+    \name{author}{2}{}{%
+      {{hash=JVF}{%
+         family={Jones},
+         familyi={J\bibinitperiod},
+         given={Vaughan\bibnamedelima FR},
+         giveni={V\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+      {{hash=RDP}{%
+         family={Rolfsen},
+         familyi={R\bibinitperiod},
+         given={Dale\bibnamedelima PO},
+         giveni={D\bibinitperiod\bibinitdelim P\bibinitperiod},
+      }}%
+    }
+    \list{organization}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{JVFRDP1}
+    \strng{fullhash}{JVFRDP1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Proceedings of the Conference on Quantum Topology (Manhattan, KS, 1993)}
+    \field{pages}{127\bibrangedash 135}
+    \field{title}{A theorem regarding 4-braids and the V= 1 problem}
+    \field{year}{1994}
+  \endentry
+
+  \entry{stanford1996braid}{article}{}
+    \name{author}{1}{}{%
+      {{hash=ST}{%
+         family={Stanford},
+         familyi={S\bibinitperiod},
+         given={Theodore},
+         giveni={T\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Mathematical Sciences Publishers}%
+    }
+    \strng{namehash}{ST1}
+    \strng{fullhash}{ST1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{1}
+    \field{pages}{269\bibrangedash 276}
+    \field{title}{Braid commutators and Vassiliev invariants}
+    \field{volume}{174}
+    \field{journaltitle}{Pacific Journal of Mathematics}
+    \field{year}{1996}
+  \endentry
+
+  \entry{stanford1998vassiliev}{article}{}
+    \name{author}{1}{}{%
+      {{hash=STB}{%
+         family={Stanford},
+         familyi={S\bibinitperiod},
+         given={Theodore\bibnamedelima B},
+         giveni={T\bibinitperiod\bibinitdelim B\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{STB1}
+    \strng{fullhash}{STB1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Vassiliev invariants and knots modulo pure braid subgroups}
+    \field{journaltitle}{arXiv preprint math/9805092}
+    \field{year}{1998}
+  \endentry
+
+  \entry{tuzun2021verification}{article}{}
+    \name{author}{2}{}{%
+      {{hash=TRE}{%
+         family={Tuzun},
+         familyi={T\bibinitperiod},
+         given={Robert\bibnamedelima E},
+         giveni={R\bibinitperiod\bibinitdelim E\bibinitperiod},
+      }}%
+      {{hash=SAS}{%
+         family={Sikora},
+         familyi={S\bibinitperiod},
+         given={Adam\bibnamedelima S},
+         giveni={A\bibinitperiod\bibinitdelim S\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{TRESAS1}
+    \strng{fullhash}{TRESAS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{03}
+    \field{pages}{2150020}
+    \field{title}{Verification of the Jones unknot conjecture up to 24 crossings}
+    \field{volume}{30}
+    \field{journaltitle}{Journal of Knot Theory and Its Ramifications}
+    \field{year}{2021}
+  \endentry
+
+  \entry{manturov2018knot}{book}{}
+    \name{author}{1}{}{%
+      {{hash=MVO}{%
+         family={Manturov},
+         familyi={M\bibinitperiod},
+         given={Vassily\bibnamedelima Olegovich},
+         giveni={V\bibinitperiod\bibinitdelim O\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {CRC press}%
+    }
+    \strng{namehash}{MVO1}
+    \strng{fullhash}{MVO1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Knot theory}
+    \field{year}{2018}
+  \endentry
+
+  \entry{freyd1985new}{article}{}
+    \name{author}{6}{}{%
+      {{hash=FP}{%
+         family={Freyd},
+         familyi={F\bibinitperiod},
+         given={P.},
+         giveni={P\bibinitperiod},
+      }}%
+      {{hash=YD}{%
+         family={Yetter},
+         familyi={Y\bibinitperiod},
+         given={D.},
+         giveni={D\bibinitperiod},
+      }}%
+      {{hash=HJ}{%
+         family={Hoste},
+         familyi={H\bibinitperiod},
+         given={J.},
+         giveni={J\bibinitperiod},
+      }}%
+      {{hash=LW}{%
+         family={Lickorish},
+         familyi={L\bibinitperiod},
+         given={W.B.R.},
+         giveni={W\bibinitperiod},
+      }}%
+      {{hash=MK}{%
+         family={Millett},
+         familyi={M\bibinitperiod},
+         given={K.},
+         giveni={K\bibinitperiod},
+      }}%
+      {{hash=OA}{%
+         family={Ocneanu},
+         familyi={O\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {American Mathematical Society}%
+    }
+    \strng{namehash}{FP+1}
+    \strng{fullhash}{FPYDHJLWMKOA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{2}
+    \field{pages}{239\bibrangedash 246}
+    \field{title}{A new polynomial invariant of knots and links}
+    \field{volume}{12}
+    \field{journaltitle}{Bulletin (new series) of the American mathematical society}
+    \field{year}{1985}
+  \endentry
+
+  \entry{przytycki1987kobe}{article}{}
+    \name{author}{2}{}{%
+      {{hash=PJ}{%
+         family={Przytycki},
+         familyi={P\bibinitperiod},
+         given={J.H.},
+         giveni={J\bibinitperiod},
+      }}%
+      {{hash=TK}{%
+         family={Traczyk},
+         familyi={T\bibinitperiod},
+         given={K.P.},
+         giveni={K\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{PJTK1}
+    \strng{fullhash}{PJTK1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 1610.06679
+    \endverb
+    \field{pages}{115\bibrangedash 139}
+    \field{title}{Kobe J. Math.}
+    \field{volume}{4}
+    \field{journaltitle}{Invariants of links of Conway type}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{math.GT}
+    \field{year}{1987}
+  \endentry
+
+  \entry{stoimenow2003positive}{article}{}
+    \name{author}{1}{}{%
+      {{hash=SA}{%
+         family={Stoimenow},
+         familyi={S\bibinitperiod},
+         given={Alexander},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{SA2}
+    \strng{fullhash}{SA2}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{2}
+    \field{pages}{237\bibrangedash 285}
+    \field{title}{Positive knots, closed braids and the Jones polynomial}
+    \field{volume}{2}
+    \field{journaltitle}{Annali della Scuola Normale Superiore di Pisa-Classe di Scienze}
+    \field{year}{2003}
+  \endentry
+
+  \entry{stoimenow2011diagram}{article}{}
+    \name{author}{1}{}{%
+      {{hash=SA}{%
+         family={Stoimenow},
+         familyi={S\bibinitperiod},
+         given={A},
+         giveni={A},
+      }}%
+    }
+    \strng{namehash}{SA1}
+    \strng{fullhash}{SA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Diagram genus, generators and applications}
+    \field{journaltitle}{arXiv preprint arXiv:1101.3390}
+    \field{year}{2011}
+  \endentry
+
+  \entry{stoimenow2017properties}{book}{}
+    \name{author}{1}{}{%
+      {{hash=SA}{%
+         family={Stoimenow},
+         familyi={S\bibinitperiod},
+         given={Alexander},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer}%
+    }
+    \strng{namehash}{SA2}
+    \strng{fullhash}{SA2}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Properties of closed 3-braids and braid representations of links}
+    \field{year}{2017}
+  \endentry
+
+  \entry{bigelow2002does}{article}{}
+    \name{author}{1}{}{%
+      {{hash=BS}{%
+         family={Bigelow},
+         familyi={B\bibinitperiod},
+         given={Stephen},
+         giveni={S\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{BS1}
+    \strng{fullhash}{BS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{04}
+    \field{pages}{493\bibrangedash 505}
+    \field{title}{Does the Jones polynomial detect the unknot?}
+    \field{volume}{11}
+    \field{journaltitle}{Journal of Knot Theory and Its Ramifications}
+    \field{year}{2002}
+  \endentry
+
+  \entry{ito2015kernel}{article}{}
+    \name{author}{1}{}{%
+      {{hash=IT}{%
+         family={Ito},
+         familyi={I\bibinitperiod},
+         given={Tetsuya},
+         giveni={T\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer}%
+    }
+    \strng{namehash}{IT1}
+    \strng{fullhash}{IT1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{1-2}
+    \field{pages}{347\bibrangedash 353}
+    \field{title}{A kernel of a braid group representation yields a knot with trivial knot polynomials}
+    \field{volume}{280}
+    \field{journaltitle}{Mathematische Zeitschrift}
+    \field{year}{2015}
+  \endentry
+
+  \entry{datta2022strong}{article}{}
+    \name{author}{1}{}{%
+      {{hash=DA}{%
+         family={Datta},
+         familyi={D\bibinitperiod},
+         given={Amitesh},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{DA1}
+    \strng{fullhash}{DA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{A strong characterization of the entries of the Burau matrices of $4 $-braids: The Burau representation of the braid group $ B\_4 $ is faithful almost everywhere}
+    \field{journaltitle}{arXiv preprint arXiv:2209.10826}
+    \field{year}{2022}
+  \endentry
+
+  \entry{IMMM}{article}{}
+    \name{author}{4}{}{%
+      {{hash=IH}{%
+         family={Itoyama},
+         familyi={I\bibinitperiod},
+         given={H.},
+         giveni={H\bibinitperiod},
+      }}%
+      {{hash=MA}{%
+         family={Mironov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={An.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{IH+1}
+    \strng{fullhash}{IHMAMAMA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 1203.5978
+    \endverb
+    \field{pages}{131}
+    \field{title}{{HOMFLY and superpolynomials for figure eight knot in all symmetric and antisymmetric representations}}
+    \field{volume}{07}
+    \field{journaltitle}{JHEP}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2012}
+  \endentry
+
+  \entry{Morozov_2016}{article}{}
+    \name{author}{1}{}{%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{2}{%
+      {Springer Science}%
+      {Business Media {LLC}}%
+    }
+    \strng{namehash}{MA1}
+    \strng{fullhash}{MA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 1606.06015
+    \endverb
+    \field{number}{9}
+    \field{title}{Factorization of differential expansion for antiparallel double-braid knots}
+    \field{volume}{2016}
+    \field{journaltitle}{Journal of High Energy Physics}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2016}
+    \warn{\item Invalid format of field 'month'}
+  \endentry
+
+  \entry{Kononov_2016}{article}{}
+    \name{author}{2}{}{%
+      {{hash=KY}{%
+         family={Kononov},
+         familyi={K\bibinitperiod},
+         given={Ya.},
+         giveni={Y\bibinitperiod},
+      }}%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific Pub Co Pte Lt}%
+    }
+    \strng{namehash}{KYMA1}
+    \strng{fullhash}{KYMA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 1610.04778
+    \endverb
+    \field{number}{38}
+    \field{pages}{1650223}
+    \field{title}{On rectangular {HOMFLY} for twist knots}
+    \field{volume}{31}
+    \field{journaltitle}{Modern Physics Letters A}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2016}
+    \warn{\item Invalid format of field 'month'}
+  \endentry
+
+  \entry{Morozov_2018}{article}{}
+    \name{author}{1}{}{%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific Pub Co Pte Lt}%
+    }
+    \strng{namehash}{MA1}
+    \strng{fullhash}{MA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 1612.00422
+    \endverb
+    \field{number}{12}
+    \field{pages}{1850062}
+    \field{title}{Factorization of differential expansion for non-rectangular representations}
+    \field{volume}{33}
+    \field{journaltitle}{Modern Physics Letters A}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2018}
+    \warn{\item Invalid format of field 'month'}
+  \endentry
+
+  \entry{Kameyama_2020}{article}{}
+    \name{author}{4}{}{%
+      {{hash=KM}{%
+         family={Kameyama},
+         familyi={K\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=NS}{%
+         family={Nawata},
+         familyi={N\bibinitperiod},
+         given={S.},
+         giveni={S\bibinitperiod},
+      }}%
+      {{hash=TR}{%
+         family={Tao},
+         familyi={T\bibinitperiod},
+         given={R.},
+         giveni={R\bibinitperiod},
+      }}%
+      {{hash=ZHD}{%
+         family={Zhang},
+         familyi={Z\bibinitperiod},
+         given={H.\bibnamedelima Derrick},
+         giveni={H\bibinitperiod\bibinitdelim D\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{2}{%
+      {Springer Science}%
+      {Business Media {LLC}}%
+    }
+    \strng{namehash}{KM+1}
+    \strng{fullhash}{KMNSTRZHD1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 1902.02275
+    \endverb
+    \field{number}{10}
+    \field{pages}{2573\bibrangedash 2583}
+    \field{title}{Cyclotomic expansions of {HOMFLY}-{PT} colored by rectangular Young diagrams}
+    \field{volume}{110}
+    \field{journaltitle}{Letters in Mathematical Physics}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{math.GT}
+    \field{year}{2020}
+    \warn{\item Invalid format of field 'month'}
+  \endentry
+
+  \entry{Morozov_2019}{article}{}
+    \name{author}{1}{}{%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier {BV}}%
+    }
+    \strng{namehash}{MA1}
+    \strng{fullhash}{MA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 1903.00259
+    \endverb
+    \field{pages}{464\bibrangedash 468}
+    \field{title}{Extension of {KNTZ} trick to non-rectangular representations}
+    \field{volume}{793}
+    \field{journaltitle}{Physics Letters B}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2019}
+    \warn{\item Invalid format of field 'month'}
+  \endentry
+
+  \entry{morozov2020kntz}{article}{}
+    \name{author}{1}{}{%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer}%
+    }
+    \strng{namehash}{MA1}
+    \strng{fullhash}{MA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 2001.10254
+    \endverb
+    \field{number}{2}
+    \field{pages}{993\bibrangedash 1019}
+    \field{title}{The KNTZ trick from arborescent calculus and the structure of the differential expansion}
+    \field{volume}{204}
+    \field{journaltitle}{Theoretical and Mathematical Physics}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2020}
+  \endentry
+
+  \entry{BM1}{article}{}
+    \name{author}{2}{}{%
+      {{hash=BL}{%
+         family={Bishler},
+         familyi={B\bibinitperiod},
+         given={L.},
+         giveni={L\bibinitperiod},
+      }}%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{BLMA1}
+    \strng{fullhash}{BLMA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 2006.01190
+    \endverb
+    \field{pages}{135639}
+    \field{title}{{Perspectives of differential expansion}}
+    \field{volume}{808}
+    \field{journaltitle}{Phys. Lett. B}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2020}
+  \endentry
+
+  \entry{arxiv.2205.12238}{article}{}
+    \name{author}{2}{}{%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A.},
+         giveni={A\bibinitperiod},
+      }}%
+      {{hash=TN}{%
+         family={Tselousov},
+         familyi={T\bibinitperiod},
+         given={N.},
+         giveni={N\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {arXiv}%
+    }
+    \strng{namehash}{MATN1}
+    \strng{fullhash}{MATN1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{eprint}
+    \verb 2205.12238
+    \endverb
+    \field{title}{Differential Expansion for antiparallel triple pretzels: the way the factorization is deformed}
+    \field{eprinttype}{arXiv}
+    \field{eprintclass}{hep-th}
+    \field{year}{2022}
+  \endentry
+
+  \entry{mironov2012character}{article}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{2}{}{%
+      {{hash=MA}{%
+         family={Mironov},
+         familyi={M\bibinitperiod},
+         given={A},
+         giveni={A},
+      }}%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={A},
+         giveni={A},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer}%
+    }
+    \strng{namehash}{MAMA+1}
+    \strng{fullhash}{MAMA+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{3}
+    \field{pages}{1\bibrangedash 34}
+    \field{title}{Character expansion for HOMFLY polynomials. II. Fundamental representation. Up to five strands in braid}
+    \field{volume}{2012}
+    \field{journaltitle}{Journal of High Energy Physics}
+    \field{year}{2012}
+  \endentry
+
+  \entry{Alvarez1994tt}{article}{}
+    \name{author}{2}{}{%
+      {{hash=AM}{%
+         family={Alvarez},
+         familyi={A\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=LJMF}{%
+         family={Labastida},
+         familyi={L\bibinitperiod},
+         given={J.\bibnamedelima M.\bibnamedelima F.},
+         giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{AMLJMF1}
+    \strng{fullhash}{AMLJMF1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1016/0550-3213(94)00430-M
+    \endverb
+    \verb{eprint}
+    \verb hep-th/9407076
+    \endverb
+    \field{pages}{555\bibrangedash 596}
+    \field{volume}{433}
+    \field{journaltitle}{Nucl. Phys. B}
+    \field{eprinttype}{arXiv}
+    \field{year}{1995}
+  \endentry
+
+  \entry{Alvarez_1997}{article}{}
+    \name{author}{2}{}{%
+      {{hash=AM}{%
+         family={Alvarez},
+         familyi={A\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=LJ}{%
+         family={Labastida},
+         familyi={L\bibinitperiod},
+         given={J.M.F.},
+         giveni={J\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{2}{%
+      {Springer Science}%
+      {Business Media LLC}%
+    }
+    \strng{namehash}{AMLJ1}
+    \strng{fullhash}{AMLJ1}
+    \field{labelnamesource}{author}
+    \verb{doi}
+    \verb 10.1007/s002200050222
+    \endverb
+    \field{issn}{1432-0916}
+    \field{number}{3}
+    \field{pages}{641–654}
+    \field{volume}{189}
+    \field{journaltitle}{Communications in Mathematical Physics}
+    \field{year}{1997}
+    \warn{\item Invalid format of field 'month'}
+  \endentry
+
+  \entry{chmutov_duzhin_mostovoy_2012}{book}{}
+    \name{author}{3}{}{%
+      {{hash=CS}{%
+         family={Chmutov},
+         familyi={C\bibinitperiod},
+         given={S.},
+         giveni={S\bibinitperiod},
+      }}%
+      {{hash=DS}{%
+         family={Duzhin},
+         familyi={D\bibinitperiod},
+         given={S.},
+         giveni={S\bibinitperiod},
+      }}%
+      {{hash=MJ}{%
+         family={Mostovoy},
+         familyi={M\bibinitperiod},
+         given={J.},
+         giveni={J\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Cambridge University Press}%
+    }
+    \strng{namehash}{CSDSMJ1}
+    \strng{fullhash}{CSDSMJ1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \verb{doi}
+    \verb 10.1017/CBO9781139107846
+    \endverb
+    \field{title}{Introduction to {Vassiliev} Knot Invariants}
+    \field{year}{2012}
+  \endentry
+
+  \entry{Kontsevich}{article}{}
+    \name{author}{1}{}{%
+      {{hash=KM}{%
+         family={Kontsevich},
+         familyi={K\bibinitperiod},
+         given={Maxim},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{KM2}
+    \strng{fullhash}{KM2}
+    \field{labelnamesource}{author}
+    \field{volume}{16}
+    \field{journaltitle}{Advances in Soviet Mathematics}
+    \field{year}{1993}
+  \endentry
+
+  \entry{bar2004knot}{article}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=BND}{%
+         family={Bar-Natan},
+         familyi={B\bibinithyphendelim N\bibinitperiod},
+         given={Dror},
+         giveni={D\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{BND+1}
+    \strng{fullhash}{BND+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{The knot atlas http://katlas. org/wiki}
+    \field{journaltitle}{Main Page}
+    \field{year}{2004}
+  \endentry
+
+  \entry{klimyk2012quantum}{book}{}
+    \name{author}{2}{}{%
+      {{hash=KA}{%
+         family={Klimyk},
+         familyi={K\bibinitperiod},
+         given={Anatoli},
+         giveni={A\bibinitperiod},
+      }}%
+      {{hash=SK}{%
+         family={Schm{\"u}dgen},
+         familyi={S\bibinitperiod},
+         given={Konrad},
+         giveni={K\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer Science \& Business Media}%
+    }
+    \strng{namehash}{KASK1}
+    \strng{fullhash}{KASK1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Quantum groups and their representations}
+    \field{year}{2012}
+  \endentry
+
+  \entry{lanina2021chern}{article}{}
+    \name{author}{3}{}{%
+      {{hash=LE}{%
+         family={Lanina},
+         familyi={L\bibinitperiod},
+         given={E},
+         giveni={E},
+      }}%
+      {{hash=SA}{%
+         family={Sleptsov},
+         familyi={S\bibinitperiod},
+         given={A},
+         giveni={A},
+      }}%
+      {{hash=TN}{%
+         family={Tselousov},
+         familyi={T\bibinitperiod},
+         given={N},
+         giveni={N},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{LESATN1}
+    \strng{fullhash}{LESATN1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{136727}
+    \field{title}{Chern-Simons perturbative series revisited}
+    \field{volume}{823}
+    \field{journaltitle}{Physics Letters B}
+    \field{year}{2021}
+  \endentry
+
+  \entry{lanina2022implications}{article}{}
+    \name{author}{3}{}{%
+      {{hash=LE}{%
+         family={Lanina},
+         familyi={L\bibinitperiod},
+         given={E},
+         giveni={E},
+      }}%
+      {{hash=SA}{%
+         family={Sleptsov},
+         familyi={S\bibinitperiod},
+         given={A},
+         giveni={A},
+      }}%
+      {{hash=TN}{%
+         family={Tselousov},
+         familyi={T\bibinitperiod},
+         given={N},
+         giveni={N},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{LESATN1}
+    \strng{fullhash}{LESATN1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{115644}
+    \field{title}{Implications for colored HOMFLY polynomials from explicit formulas for group-theoretical structure}
+    \field{volume}{974}
+    \field{journaltitle}{Nuclear Physics B}
+    \field{year}{2022}
+  \endentry
+
+  \entry{morton1986seifert}{inproceedings}{}
+    \name{author}{1}{}{%
+      {{hash=MHR}{%
+         family={Morton},
+         familyi={M\bibinitperiod},
+         given={Hugh\bibnamedelima R},
+         giveni={H\bibinitperiod\bibinitdelim R\bibinitperiod},
+      }}%
+    }
+    \list{organization}{1}{%
+      {Cambridge University Press}%
+    }
+    \strng{namehash}{MHR1}
+    \strng{fullhash}{MHR1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Mathematical Proceedings of the Cambridge Philosophical Society}
+    \field{number}{1}
+    \field{pages}{107\bibrangedash 109}
+    \field{title}{Seifert circles and knot polynomials}
+    \field{volume}{99}
+    \field{year}{1986}
+  \endentry
+
+  \entry{morton1988polynomials}{article}{}
+    \name{author}{1}{}{%
+      {{hash=MH}{%
+         family={Morton},
+         familyi={M\bibinitperiod},
+         given={HR},
+         giveni={H\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {American Mathematical Society}%
+    }
+    \strng{namehash}{MH1}
+    \strng{fullhash}{MH1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Polynomials from braids}
+    \field{year}{1988}
+  \endentry
+
+  \entry{franks1987braids}{article}{}
+    \name{author}{2}{}{%
+      {{hash=FJ}{%
+         family={Franks},
+         familyi={F\bibinitperiod},
+         given={John},
+         giveni={J\bibinitperiod},
+      }}%
+      {{hash=WRF}{%
+         family={Williams},
+         familyi={W\bibinitperiod},
+         given={Robert\bibnamedelima F},
+         giveni={R\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{FJWRF1}
+    \strng{fullhash}{FJWRF1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{1}
+    \field{pages}{97\bibrangedash 108}
+    \field{title}{Braids and the Jones polynomial}
+    \field{volume}{303}
+    \field{journaltitle}{Transactions of the American Mathematical Society}
+    \field{year}{1987}
+  \endentry
+
+  \entry{wenzl1992unitary}{article}{}
+    \name{author}{1}{}{%
+      {{hash=WH}{%
+         family={Wenzl},
+         familyi={W\bibinitperiod},
+         given={Hans},
+         giveni={H\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {World Scientific}%
+    }
+    \strng{namehash}{WH1}
+    \strng{fullhash}{WH1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{supp01b}
+    \field{pages}{985\bibrangedash 1006}
+    \field{title}{Unitary braid representations}
+    \field{volume}{7}
+    \field{journaltitle}{International Journal of Modern Physics A}
+    \field{year}{1992}
+  \endentry
+
+  \entry{kolganov2023large}{article}{}
+    \name{author}{3}{}{%
+      {{hash=KN}{%
+         family={Kolganov},
+         familyi={K\bibinitperiod},
+         given={Nikita},
+         giveni={N\bibinitperiod},
+      }}%
+      {{hash=MS}{%
+         family={Mironov},
+         familyi={M\bibinitperiod},
+         given={Sergey},
+         giveni={S\bibinitperiod},
+      }}%
+      {{hash=MA}{%
+         family={Morozov},
+         familyi={M\bibinitperiod},
+         given={Andrey},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{KNMSMA1}
+    \strng{fullhash}{KNMSMA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{116072}
+    \field{title}{Large k topological quantum computer}
+    \field{volume}{987}
+    \field{journaltitle}{Nuclear Physics B}
+    \field{year}{2023}
+  \endentry
+\enddatalist
+\endinput

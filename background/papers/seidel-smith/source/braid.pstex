@@ -1,0 +1,231 @@
+%!PS-Adobe-2.0 EPSF-2.0
+%%Title: C:\home\2003\maths\slice\braid.fig
+%%Creator: fig2dev.exe Version 3.2 Patchlevel 4
+%%CreationDate: Sun Apr 18 19:26:15 2004
+%%For: paolo@UNIVERSI-9LF0F6 (UNIVERSI-9LF0F6)
+%%BoundingBox: 0 0 134 176
+%%Magnification: 1.0000
+%%EndComments
+/$F2psDict 200 dict def
+$F2psDict begin
+$F2psDict /mtrx matrix put
+/col-1 {0 setgray} bind def
+/col0 {0.000 0.000 0.000 srgb} bind def
+/col1 {0.000 0.000 1.000 srgb} bind def
+/col2 {0.000 1.000 0.000 srgb} bind def
+/col3 {0.000 1.000 1.000 srgb} bind def
+/col4 {1.000 0.000 0.000 srgb} bind def
+/col5 {1.000 0.000 1.000 srgb} bind def
+/col6 {1.000 1.000 0.000 srgb} bind def
+/col7 {1.000 1.000 1.000 srgb} bind def
+/col8 {0.000 0.000 0.560 srgb} bind def
+/col9 {0.000 0.000 0.690 srgb} bind def
+/col10 {0.000 0.000 0.820 srgb} bind def
+/col11 {0.530 0.810 1.000 srgb} bind def
+/col12 {0.000 0.560 0.000 srgb} bind def
+/col13 {0.000 0.690 0.000 srgb} bind def
+/col14 {0.000 0.820 0.000 srgb} bind def
+/col15 {0.000 0.560 0.560 srgb} bind def
+/col16 {0.000 0.690 0.690 srgb} bind def
+/col17 {0.000 0.820 0.820 srgb} bind def
+/col18 {0.560 0.000 0.000 srgb} bind def
+/col19 {0.690 0.000 0.000 srgb} bind def
+/col20 {0.820 0.000 0.000 srgb} bind def
+/col21 {0.560 0.000 0.560 srgb} bind def
+/col22 {0.690 0.000 0.690 srgb} bind def
+/col23 {0.820 0.000 0.820 srgb} bind def
+/col24 {0.500 0.190 0.000 srgb} bind def
+/col25 {0.630 0.250 0.000 srgb} bind def
+/col26 {0.750 0.380 0.000 srgb} bind def
+/col27 {1.000 0.500 0.500 srgb} bind def
+/col28 {1.000 0.630 0.630 srgb} bind def
+/col29 {1.000 0.750 0.750 srgb} bind def
+/col30 {1.000 0.880 0.880 srgb} bind def
+/col31 {1.000 0.840 0.000 srgb} bind def
+
+end
+save
+newpath 0 176 moveto 0 0 lineto 134 0 lineto 134 176 lineto closepath clip newpath
+-18.8 203.9 translate
+1 -1 scale
+
+/cp {closepath} bind def
+/ef {eofill} bind def
+/gr {grestore} bind def
+/gs {gsave} bind def
+/sa {save} bind def
+/rs {restore} bind def
+/l {lineto} bind def
+/m {moveto} bind def
+/rm {rmoveto} bind def
+/n {newpath} bind def
+/s {stroke} bind def
+/sh {show} bind def
+/slc {setlinecap} bind def
+/slj {setlinejoin} bind def
+/slw {setlinewidth} bind def
+/srgb {setrgbcolor} bind def
+/rot {rotate} bind def
+/sc {scale} bind def
+/sd {setdash} bind def
+/ff {findfont} bind def
+/sf {setfont} bind def
+/scf {scalefont} bind def
+/sw {stringwidth} bind def
+/tr {translate} bind def
+/tnt {dup dup currentrgbcolor
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add srgb}
+  bind def
+/shd {dup dup currentrgbcolor 4 -2 roll mul 4 -2 roll mul
+  4 -2 roll mul srgb} bind def
+/$F2psBegin {$F2psDict begin /$F2psEnteredState save def} def
+/$F2psEnd {$F2psEnteredState restore end} def
+
+$F2psBegin
+10 setmiterlimit
+0 slj 0 slc
+ 0.06000 0.06000 sc
+%
+% Fig objects follow
+%
+% 
+% here starts figure with depth 50
+% Arc
+7.500 slw
+n 1609.0 2485.7 232.3 167.7 12.3 arcn
+gs col0 s gr
+
+% Arc
+n 1617.8 2475.6 468.6 172.7 4.5 arcn
+gs col0 s gr
+
+% Arc
+n 1608.4 2488.0 683.0 176.1 2.0 arcn
+gs col0 s gr
+
+% Arc
+n 1582.5 1404.1 921.1 -177.9 -2.1 arc
+gs col0 s gr
+
+% Arc
+n 1588.5 2468.9 921.1 177.9 2.1 arcn
+gs col0 s gr
+
+% Arc
+n 1610.0 1426.0 232.0 -168.1 -11.9 arc
+gs col0 s gr
+
+% Arc
+n 1603.9 1419.5 682.6 -176.0 -2.1 arc
+gs col0 s gr
+
+% Arc
+n 1613.9 1425.5 468.6 -172.7 -4.6 arc
+gs col0 s gr
+
+% Polyline
+gs  clippath
+1859 1362 m 1809 1362 l 1809 1493 l 1834 1393 l 1859 1493 l cp
+eoclip
+n 1834 2535 m
+ 1834 1377 l gs col0 s gr gr
+
+% arrowhead
+n 1859 1493 m 1834 1393 l 1809 1493 l 1859 1493 l  cp gs 0.00 setgray ef gr  col0 s
+% Polyline
+gs  clippath
+2314 1371 m 2264 1371 l 2264 1502 l 2289 1402 l 2314 1502 l cp
+eoclip
+n 2289 2517 m
+ 2289 1386 l gs col0 s gr gr
+
+% arrowhead
+n 2314 1502 m 2289 1402 l 2264 1502 l 2314 1502 l  cp gs 0.00 setgray ef gr  col0 s
+% Polyline
+ [60] 0 sd
+n 463 1384 m 1531 1384 l 1531 2514 l 463 2514 l
+ cp gs col0 s gr  [] 0 sd
+% Polyline
+gs  clippath
+2527 1351 m 2477 1351 l 2477 1482 l 2502 1382 l 2527 1482 l cp
+eoclip
+n 2502 2502 m
+ 2502 1366 l gs col0 s gr gr
+
+% arrowhead
+n 2527 1482 m 2502 1382 l 2477 1482 l 2527 1482 l  cp gs 0.00 setgray ef gr  col0 s
+% Polyline
+gs  clippath
+2103 1361 m 2053 1361 l 2053 1492 l 2078 1392 l 2103 1492 l cp
+eoclip
+n 2078 2507 m
+ 2078 1376 l gs col0 s gr gr
+
+% arrowhead
+n 2103 1492 m 2078 1392 l 2053 1492 l 2103 1492 l  cp gs 0.00 setgray ef gr  col0 s
+% Polyline
+n 1383 1382 m 1383 1382 l 1383 1399 l 1328 1795 l 1278 1928 l
+ 1206 2099 l gs col0 s gr 
+% Polyline
+2 slj
+n 654 1377 m 654 1380 l 655 1385 l 656 1395 l 657 1409 l 659 1428 l
+ 662 1450 l 666 1475 l 670 1501 l 675 1528 l 681 1554 l
+ 687 1580 l 694 1604 l 702 1628 l 711 1651 l 721 1673 l
+ 733 1695 l 745 1718 l 759 1740 l 775 1764 l 789 1783 l
+ 803 1802 l 818 1822 l 835 1843 l 852 1864 l 870 1886 l
+ 889 1909 l 909 1932 l 930 1956 l 952 1980 l 973 2005 l
+ 996 2030 l 1018 2054 l 1040 2079 l 1063 2103 l 1084 2127 l
+ 1106 2150 l 1127 2172 l 1147 2194 l 1166 2215 l 1184 2235 l
+ 1201 2254 l 1218 2272 l 1233 2289 l 1247 2305 l 1261 2320 l
+ 1283 2346 l 1302 2369 l 1318 2391 l 1331 2411 l 1343 2430 l
+ 1353 2449 l 1361 2468 l 1368 2486 l 1374 2503 l 1378 2516 l
+ 1380 2526 l 1381 2532 l
+ 1382 2535 l gs col0 s gr 
+% Polyline
+n 1131 2310 m 1131 2311 l 1131 2315 l 1131 2325 l 1131 2340 l 1132 2358 l
+ 1132 2378 l 1132 2396 l 1133 2413 l 1134 2428 l 1134 2441 l
+ 1135 2453 l 1137 2464 l 1138 2475 l 1140 2487 l 1142 2499 l
+ 1144 2513 l 1148 2528 l 1151 2545 l 1155 2562 l 1159 2579 l
+ 1162 2593 l 1164 2602 l 1165 2605 l
+ 1165 2606 l gs col0 s gr 
+% Polyline
+n 776 1914 m 776 1915 l 774 1918 l 771 1928 l 765 1943 l 758 1962 l
+ 749 1984 l 741 2007 l 733 2029 l 726 2049 l 719 2067 l
+ 714 2083 l 709 2097 l 705 2111 l 701 2124 l 697 2139 l
+ 694 2155 l 690 2170 l 687 2187 l 684 2204 l 681 2221 l
+ 679 2237 l 677 2254 l 675 2271 l 674 2286 l 673 2302 l
+ 672 2317 l 671 2330 l 671 2344 l 670 2358 l 670 2374 l
+ 669 2392 l 669 2412 l 669 2434 l 668 2457 l 668 2479 l
+ 668 2498 l 668 2513 l 668 2523 l 668 2526 l
+ 668 2527 l gs col0 s gr 
+% Polyline
+n 932 2574 m 932 2573 l 932 2570 l 931 2562 l 930 2547 l 928 2528 l
+ 927 2504 l 925 2478 l 923 2452 l 922 2428 l 920 2405 l
+ 919 2384 l 919 2366 l 918 2349 l 918 2334 l 919 2320 l
+ 919 2307 l 920 2290 l 922 2273 l 924 2256 l 927 2237 l
+ 931 2217 l 936 2196 l 941 2173 l 946 2152 l 951 2135 l
+ 954 2125 l 955 2120 l
+ 955 2119 l gs col0 s gr 
+% Polyline
+n 921 1347 m 921 1348 l 921 1351 l 921 1359 l 921 1372 l 921 1391 l
+ 920 1414 l 920 1438 l 919 1463 l 919 1487 l 918 1508 l
+ 917 1528 l 916 1546 l 915 1562 l 914 1577 l 912 1591 l
+ 911 1604 l 909 1619 l 906 1633 l 903 1648 l 900 1664 l
+ 895 1681 l 890 1699 l 885 1719 l 879 1739 l 873 1759 l
+ 868 1776 l 864 1789 l 861 1797 l 860 1800 l
+ 860 1801 l gs col0 s gr 
+% Polyline
+n 1068 1923 m 1068 1922 l 1069 1919 l 1071 1911 l 1075 1897 l 1079 1877 l
+ 1085 1853 l 1091 1828 l 1097 1802 l 1103 1776 l 1108 1753 l
+ 1113 1731 l 1117 1711 l 1121 1693 l 1124 1675 l 1127 1659 l
+ 1129 1642 l 1131 1626 l 1134 1609 l 1135 1591 l 1137 1572 l
+ 1139 1551 l 1141 1528 l 1142 1503 l 1144 1476 l 1146 1448 l
+ 1147 1421 l 1149 1395 l 1150 1374 l 1150 1359 l 1151 1350 l
+ 1151 1347 l
+ 1151 1346 l gs col0 s gr 
+% here ends figure;
+$F2psEnd
+rs
+showpage

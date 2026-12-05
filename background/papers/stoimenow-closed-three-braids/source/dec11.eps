@@ -1,0 +1,236 @@
+%!PS-Adobe-2.0 EPSF-2.0
+%%Title: /home/stoimeno/bitmaps/dec11.ps
+%%Creator: XV Version 3.10a  Rev: 12/29/94  -  by John Bradley
+%%BoundingBox: 124 395 356 530
+%%Pages: 1
+%%DocumentFonts:
+%%EndComments
+%%EndProlog
+
+%%Page: 1 1
+
+% remember original state
+/origstate save def
+
+% build a temporary dictionary
+20 dict begin
+
+% define string to hold a scanline's worth of data
+/pix 29 string def
+
+% define space for color conversions
+/grays 232 string def  % space for gray scale line
+/npixls 0 def
+/rgbindx 0 def
+
+% lower left corner
+124 395 translate
+
+% size of image (on paper, in 1/72inch coords)
+231.98400 135.00000 scale
+
+% define 'colorimage' if it isn't defined
+%   ('colortogray' and 'mergeprocs' come from xwd2ps
+%     via xgrab)
+/colorimage where   % do we know about 'colorimage'?
+  { pop }           % yes: pop off the 'dict' returned
+  {                 % no:  define one
+    /colortogray {  % define an RGB->I function
+      /rgbdata exch store    % call input 'rgbdata'
+      rgbdata length 3 idiv
+      /npixls exch store
+      /rgbindx 0 store
+      0 1 npixls 1 sub {
+        grays exch
+        rgbdata rgbindx       get 20 mul    % Red
+        rgbdata rgbindx 1 add get 32 mul    % Green
+        rgbdata rgbindx 2 add get 12 mul    % Blue
+        add add 64 idiv      % I = .5G + .31R + .18B
+        put
+        /rgbindx rgbindx 3 add store
+      } for
+      grays 0 npixls getinterval
+    } bind def
+
+    % Utility procedure for colorimage operator.
+    % This procedure takes two procedures off the
+    % stack and merges them into a single procedure.
+
+    /mergeprocs { % def
+      dup length
+      3 -1 roll
+      dup
+      length
+      dup
+      5 1 roll
+      3 -1 roll
+      add
+      array cvx
+      dup
+      3 -1 roll
+      0 exch
+      putinterval
+      dup
+      4 2 roll
+      putinterval
+    } bind def
+
+    /colorimage { % def
+      pop pop     % remove 'false 3' operands
+      {colortogray} mergeprocs
+      image
+    } bind def
+  } ifelse          % end of 'false' case
+
+
+
+232 135 false % dimensions of data
+[232 0 0 -135 0 135] % mapping matrix
+{currentfile pix readhexstring pop}
+imagemask
+
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+dffffffffffffffff9ffffffffd00000001dffffffffffffffffffffff
+ffffffffffffc000000000000000aef780000017ffffffffffffffffff
+fffffffffff003fc801ffffeafffffffffffb00006ffffffffffffffff
+ffffffffff01ffffffffffffffffffffffffffff0000ffffffffffffff
+fffffffffc3ffffffffffffffffffffffffffffffff007ffffffffffff
+fffffffff0ffffffffffffffffffffffffffffffffffc03fffffffffff
+ffffffffe3ffffffffffffffffffffffffffffffffffff07ffffffffff
+ffffffffe7ffffffffffffffffffffffffffffffffffffe0ffffffffff
+ffffffffcffffffffffffffffffffffffffffffffffffffc3fffffffff
+ffffffff9fffffffffffffffffffffffffffffffffffffff1fffffffff
+ffffffff3fffffffffffffffffffffffffffffffffffffffc7ffffffff
+fffffffe3fffffffffffffffffffffffffffffffffffffffe1ffffffff
+fffffffe7ffffffffffffffffffffffffffffffffffffffff87fffffff
+fffffffc7ffffffffffffffffffffffffffffffffffffffffe3fffffff
+fffffffcfffffffffffffffffffffffffffee3ffffffffffff1fffffff
+fffffff8fffffffffffe827ffffffffffff874f0ffffffffff87ffffff
+fffffff9ffffffffff000007fffffffe703fffffc3ffffffffe3ffffff
+fffffff1ffffffffc00bfe801ffffff878fffffff1ffffffffe1ffffff
+fffffff3fffffff80ffffffe07fffc7fffffffffff3ffffff1f9ffffff
+fffffff3ffffffe03fffffff80fff1ffffffffffff8ffffffbf9ffffff
+ffffffe7ffffffc3fbfffffff81fffffffffffffffeffffffff8ffffff
+ffffffe7ffffff8ffffffffffe077ffffffffffffffffffffffcffffff
+ffffffcfffffff1fffffffffffc0ffffffffffffff007ffffffc7fffff
+ffffffcffffffe7ffffffffffff0fffffffffffffc000ffffffe7fffff
+ffffff8ffffff8fffffffffffff87ffffffffffff87f87fffffe7fffff
+ffffff9ffffff0ffffffffffffce1ffffffffffff0fff0fffffe3fffff
+ffffff3ffffff1ffffffffffffcf8ffffffffffff3fffc7ffffe3fffff
+ffffff3fffffe7ffffffffffffffc7ffffffffffe3fff80fffff3fffff
+ffffff3fffffe7ffffffffffffffe1ffffffffffe7fdfcc7ffff3fffff
+fffffe3fffffcfffffffffffff7ff8ffffffffffc7fffee3ffff1fffff
+fffffe7fffff8ffffffffffffe7ffc7fffffffff8cfffff1ffff1fffff
+fffffe7fffff9ffffffffffffcfffe3fffff8dff003ffff8ffff9fffff
+fffffc7fffff9ffffffffffff9ffff1fffffc0c1880fff1c7fff8fffff
+fffffcffffff1ffffffffffffbffff8fffffffe01f83ff9e38ff8fffff
+fffffcffffff3fffffffffffffffffe3fffc0ffe3fe3ffbf98ff8fffff
+fffffcffffff3ffffffffffffffffff1fff01ffcfff1ffffc0ffcfffff
+fffff8fffffe7ffffffffffffdfffff8ff83fff8fff8fffc60ffc7ffff
+fffff8fffffe7ffffffffffffe7ffffc7fcffff1fff8ff8c01ffc7ffff
+fffff9fffffcfffffffffffffffffffe33ffffe7fffcffcf81ffc7ffff
+fffff9fffffcffffffffffffffe3ffff01ffffcffffc7ffffcffc7ffff
+fffff9fffffdfffffffffffffff7ffff8fffffcffffe7ffffe7fe7ffff
+fffff9fffff9ffffffffffffffffffffc7ffff8ffffe7fffff3fe7ffff
+fffff9fffff9fffffffffffffffe7ffc23ffff9ffffe3fcfff9fe3ffff
+fffff3fffff9fffffffffffffffe0ff8f1e3ff1ffffe3fcfffc7e7ffff
+fffff1fffff9ffffffffff00ffffdffbfce3ff3fffff3fffffe3e3ffff
+fffff3fffff9fffffffff0201ffff7c3fe23fe3fffff3ffffff9f3ffff
+fffff3fffffbffffffff83ff05fff18bfe03fe7fffff3ffffffce3ffff
+fffff3fffff9ffffffff0fffe87ff8bfff83fc7fffff1f9ffffe73ffff
+fffff3fffff9ffffffff3ffffe3fffffff87fcffffff1f1fffff33ffff
+fffff3fffff9fffffffc7fffff87fffffc03f8ffffff9fffffff83ffff
+ffffe3fffff9fffffff8ffffffe3fffffff0f9ffffff9fffffffc3ffff
+ffffe3fffff9fffffff1fffffff87ffffff871ffffff9e7ffffff3ffff
+ffffe7fffff9fffffff9fffffffe1ffffffe11ffffff9cfffffff3ffff
+ffffe7fffff9fffffff1ffffffff9fffffff13ffffff9dffffff33ffff
+ffffe3fffff9fffffff1ffffffffcfffffff83ffffff1ffffffe33ffff
+ffffe7fffff9fffffff1ffffffffe3ffffffe3ffffff9ffffffff3ffff
+ffffe7fffff9fffffff1fffffffff1ffffffe3ffffff01fffffff3ffff
+ffffe7fffff9fffffff9fffffffff8ffffffe7ffffff03fffffff3ffff
+ffffe7fffffcfffffff1fffffffffc7fffff07ffffff10fffff3e3ffff
+ffffc7fffffcfffffff1fffffffffe3ffffe23ffffff1c3fffe3f3ffff
+ffffe7fffffcfffffff1ffffffffff1ffdfc67ffffff1f1ffff7f3ffff
+ffffc7fffffe7ffffff3ffffffffff8ffff0e7ffffff3f8ffffff3ffff
+ffffe7fffffc7fffffe7ffffffffffc7fffbe3ffffff3fcfff3ff3ffff
+ffffc7fffffe3fffffe7ffffffffffe3ffffe7ffffff3fe7fe7ff3ffff
+ffffc7ffffff1fffffcffffffffffff1ffffe7ffffff3fe3fc7ff3ffff
+ffffc7ffffff1fffff8ffffffffffff9ffffe7fffffe7ff1fcfff3ffff
+ffffc7ffffff8fffff1ffffffffffff8ff7fe3fffffe7ff9fffff3ffff
+ffffc7ffffffc7fffc3ffffffffffffcfe7fe3fffffc7ffcfffff3ffff
+ffffe7ffffffe1fff0fffffffffffffe7cffe3fffffc7ffc7ffff3ffff
+ffffe3fffffff8ffc3ffffffffffffff3ffff3fffffcfffc1ffff1ffff
+ffffc7fffffff8000fffffffffffffff1ffff3fffff8fffe1ffff3ffff
+ffffe7ffffffff803fffce1fffffffff9ffff1fffff9fffe3ffff3ffff
+ffffe7ffffffffffffff8f98ffffffffc7fff1fffff9fffe3ffff3ffff
+fffff3ffffffffffffff1fffffffffffc7fff9fffff3fffe3ffff3ffff
+fffff3fffffffffffffe3ffff1ffffffc3fff9fffff3fff83ffff3ffff
+fffff3fffffffffffffe3ffffffffff0d1fff8ffffe3fff23ffff3ffff
+fffff1ffffffffffffffffffffe7ffc3f8fff8ffffe7fffe3ffff3ffff
+fffffbfffffffffffffbfffffff1e1fffcfffcffffcffffe3ffff3ffff
+fffff1ffffffffffffe3fffffffbc3fffe7ffe7fff8ffffe3ffff3ffff
+fffff9ffffffffffffefffffffffffffff3ffe1fff1fff7c7ffff3ffff
+fffff8ffffffffffffdfffffffffffffff8fff8ffe3ff8fc7fffe3ffff
+fffff9ffffffffffffbfffffffffffffffc7ffc7f87ffffc7ffff3ffff
+fffffcffffffffffffffffffffffffffffe3ffe1e0fffffcfffff3ffff
+fffffcfffffffffffffffffffffffffffff1fff8003e1ff8fffff3ffff
+fffffe7ffffffffffcfffffffffffffffffc7fff0e3cfff9ffffe7ffff
+fffffc7ffffffffff8fffffffffffffffffe1fff8ffffff3ffffe7ffff
+fffffe3ffffffffff1ffffffffffffffffff81ff1ffffff3ffffe7ffff
+fffffe3ffffffffffbffffffffffffffffffe03e3fffffe7ffffc7ffff
+ffffff1ffffffffffffffffffffffffffffffc00ffffffc7ffffc7ffff
+ffffff9ffffffffff3fffffffffffffffffffffbffffff8fffffcfffff
+ffffff8ffffffffff3fffffffffffffffffffffffffffe3fffffcfffff
+ffffffc7fffffffff3fffffffffffffffffffffffffff87fffff8fffff
+ffffffc7fffffffffbfffffffffffffffffffffffffff1ffffff9fffff
+ffffffe3fffffffffffffffffffffffffffffffffc7f83ffffff9fffff
+ffffffe1fffffffffefffffffffffffffffffffffc010fffffff3fffff
+fffffff1fffffffffc7fffffffffffffffffffffff903fffffff3fffff
+fffffff8ffffffffffffffffffffffffffffffffff01fffffffe3fffff
+fffffffc3ffffffffff1ffffffffffffffffffffe009fffffffe7fffff
+fffffffe1ffffffffff8fffffffffffffffffffc01f1fffffffe7fffff
+ffffffff8fffffffffffcfffffffffffffffff801ff3fffffffcffffff
+ffffffffc7ffffffffffeeffffffffffffff8003ffe3fffffffcffffff
+ffffffffe1fffffffffffc2fffffffff800001ffffe7fffffff9ffffff
+fffffffff87fffffffffffc7fffffff8003fffffffc7fffffff3ffffff
+fffffffffe3fffffffffffffffffffc0ffffffffffffffffffc3ffffff
+ffffffffff0fffffffffffff73ffff0fffffffffffffffffff8fffffff
+ffffffffffc3fffffffffffffbfffcbffffffffffffffffffc1fffffff
+fffffffffff8fffffffffffffffffbfffffffffffffffffff87fffffff
+fffffffffffc00ffffffffffffdfffffffffffffffffffff01ffffffff
+ffffffffffff803fffffffffffffffffffffffffffffffc00fffffffff
+fffffffffffff70007bffffffffcffffffffffffffffe0007fffffffff
+fffffffffffffff80000002ffffc7ffffffffffffc80003fffffffffff
+fffffffffffffffffffe8000000000649140040000001fffffffffffff
+ffffffffffffffffffffffffd80000000000000048ffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+fffffffffffffffffffffffffffffffffffffffffffffffffffffff7ff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+fffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+f
+showpage
+
+% stop using temporary dictionary
+end
+
+% restore original state
+origstate restore
+
+%%Trailer

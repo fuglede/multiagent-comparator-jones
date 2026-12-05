@@ -1,0 +1,90 @@
+%
+% A tiny little style file that causes more of the page to be used
+%
+% Richard Furuta
+% Department of Computer Science
+% University of Maryland
+% College Park, MD  20742
+%
+% furuta@mimsy.umd.edu
+% seismo!umcp-cs!furuta
+%
+% October 22, 1986, first release
+%
+% locally modified by A. Rosselet to decrease top margin size/increase
+% page length/increase page offset
+\marginparwidth 0pt
+\marginparsep 0pt
+
+\textwidth   6.5in
+\textheight  9.0 in
+\oddsidemargin 9pt
+\evensidemargin 9pt
+
+\topmargin -.6in
+\headsep .5in
+
+% end of fullpage.sty
+
+\def\llbracket{\left[\!\!\left[}
+\def\rrbracket{\right]\!\!\right]}
+\def\la{\langle}
+\def\ra{\rangle}
+
+\def\bbF{{\mathbb F}}
+\def\bbQ{{\mathbb Q}}
+\def\bbR{{\mathbb R}}
+\def\bbZ{{\mathbb Z}}
+\def\hatJ{{\hat J}}
+\def\calA{{\mathcal A}}
+\def\calC{{\mathcal C}}
+\def\calE{{\mathcal E}}
+\def\calF{{\mathcal F}}
+\def\calG{{\mathcal G}}
+\def\calO{{\mathcal O}}
+\def\calP{{\mathcal P}}
+\def\calS{{\mathcal S}}
+\def\calT{{\mathcal T}}
+\def\calX{{\mathcal X}}
+
+\newcommand{\Alg}{{\mathcal Alg}}
+\newcommand{\FourTu}{{\text{\it 4Tu}}}
+\newcommand{\Cob}{{\mathcal Cob}}
+\newcommand{\Cobd}{{\mathcal Cob}_\bullet}
+\newcommand{\Cobdl}{{\mathcal Cob}_{\bullet/l}}
+\newcommand{\Cobi}{{\mathcal Cob}_{/i}}
+\newcommand{\Cobl}{{\mathcal Cob}_{/l}}
+\newcommand{\Cobz}{{\mathcal Cob}_{0/l}}
+\newcommand{\Kh}{{\text{\it Kh}}}
+\newcommand{\qdim}{\operatorname{{\it q}dim}}
+\newcommand{\Kob}{\operatorname{Kob}}
+\newcommand{\Kobh}{{\operatorname{Kob}_{/h}}}
+\newcommand{\Kom}{\operatorname{Kom}}
+\newcommand{\Komh}{\operatorname{Kom}_{/h}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\Mor}{\operatorname{Mor}}
+\newcommand{\Obj}{\operatorname{Obj}}
+\newcommand{\PKob}{\operatorname{Kob_{/\pm}}}
+\newcommand{\PKobh}{\operatorname{Kob}_{/\pm h}}
+\renewcommand{\qed}{~\hfill$\square$}
+\newcommand{\Top}{{\mathcal T\!op}}
+\newcommand{\TX}{{T\!X}}
+\newcommand{\Vect}{\operatorname{Vect}}
+\newcommand{\ZMod}{{\bbZ\!\operatorname{Mod}}}
+\newcommand{\Ztwo}{{\bbZ_{(2)}}}
+
+\newcommand{\eps}[2]{{\hspace{-3pt}\begin{array}{c}%
+  \raisebox{-2.5pt}{\includegraphics[width=#1]{figs/#2.eps}}%
+\end{array}\hspace{-3pt}}}
+\newcommand{\epsg}[2]{{\hspace{-3pt}\begin{array}{c}%
+  \raisebox{0pt}{\includegraphics[width=#1]{figs/#2.eps}}%
+\end{array}\hspace{-3pt}}}
+
+\newcommand{\se}[1]{
+  \setlength{\unitlength}{0.5\standardunitlength}
+  \begin{array}{c}  \hspace{-2.8mm}
+    \raisebox{-2pt}{\input figs/#1.eepic }
+    \hspace{-4mm}
+  \end{array}
+}

@@ -1,0 +1,17 @@
+%
+\begingroup\makeatletter\ifx\SetFigFont\undefined%
+\gdef\SetFigFont#1#2#3#4#5{%
+  \reset@font\fontsize{#1}{#2pt}%
+  \fontfamily{#3}\fontseries{#4}\fontshape{#5}%
+  \selectfont}%
+\fi\endgroup%
+{\renewcommand{\dashlinestretch}{30}
+\begin{picture}(624,339)(0,-10)
+\path(12,12)(87,87)
+\path(312,312)(237,237)
+\path(12,312)(312,12)
+\path(312,312)(612,12)
+\path(612,312)(537,237)
+\path(312,12)(387,87)
+\end{picture}
+}

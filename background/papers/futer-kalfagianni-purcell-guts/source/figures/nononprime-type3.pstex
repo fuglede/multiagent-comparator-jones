@@ -1,0 +1,289 @@
+%!PS-Adobe-2.0 EPSF-2.0
+%%Title: nononprime-type3.fig
+%%Creator: fig2dev Version 3.2 Patchlevel 5c
+%%CreationDate: Tue May 10 17:47:53 2011
+%%For: Jessica@helmet (Jessica,U-HELMET\Jessica,S-1-5-21-381088023-623160348-42619601-1001)
+%%BoundingBox: 0 0 101 49
+%Magnification: 1.0000
+%%EndComments
+%%BeginProlog
+/$F2psDict 200 dict def
+$F2psDict begin
+$F2psDict /mtrx matrix put
+/col-1 {0 setgray} bind def
+/col0 {0.000 0.000 0.000 srgb} bind def
+/col1 {0.000 0.000 1.000 srgb} bind def
+/col2 {0.000 1.000 0.000 srgb} bind def
+/col3 {0.000 1.000 1.000 srgb} bind def
+/col4 {1.000 0.000 0.000 srgb} bind def
+/col5 {1.000 0.000 1.000 srgb} bind def
+/col6 {1.000 1.000 0.000 srgb} bind def
+/col7 {1.000 1.000 1.000 srgb} bind def
+/col8 {0.000 0.000 0.560 srgb} bind def
+/col9 {0.000 0.000 0.690 srgb} bind def
+/col10 {0.000 0.000 0.820 srgb} bind def
+/col11 {0.530 0.810 1.000 srgb} bind def
+/col12 {0.000 0.560 0.000 srgb} bind def
+/col13 {0.000 0.690 0.000 srgb} bind def
+/col14 {0.000 0.820 0.000 srgb} bind def
+/col15 {0.000 0.560 0.560 srgb} bind def
+/col16 {0.000 0.690 0.690 srgb} bind def
+/col17 {0.000 0.820 0.820 srgb} bind def
+/col18 {0.560 0.000 0.000 srgb} bind def
+/col19 {0.690 0.000 0.000 srgb} bind def
+/col20 {0.820 0.000 0.000 srgb} bind def
+/col21 {0.560 0.000 0.560 srgb} bind def
+/col22 {0.690 0.000 0.690 srgb} bind def
+/col23 {0.820 0.000 0.820 srgb} bind def
+/col24 {0.500 0.190 0.000 srgb} bind def
+/col25 {0.630 0.250 0.000 srgb} bind def
+/col26 {0.750 0.380 0.000 srgb} bind def
+/col27 {1.000 0.500 0.500 srgb} bind def
+/col28 {1.000 0.630 0.630 srgb} bind def
+/col29 {1.000 0.750 0.750 srgb} bind def
+/col30 {1.000 0.880 0.880 srgb} bind def
+/col31 {1.000 0.840 0.000 srgb} bind def
+
+end
+
+/cp {closepath} bind def
+/ef {eofill} bind def
+/gr {grestore} bind def
+/gs {gsave} bind def
+/sa {save} bind def
+/rs {restore} bind def
+/l {lineto} bind def
+/m {moveto} bind def
+/rm {rmoveto} bind def
+/n {newpath} bind def
+/s {stroke} bind def
+/sh {show} bind def
+/slc {setlinecap} bind def
+/slj {setlinejoin} bind def
+/slw {setlinewidth} bind def
+/srgb {setrgbcolor} bind def
+/rot {rotate} bind def
+/sc {scale} bind def
+/sd {setdash} bind def
+/ff {findfont} bind def
+/sf {setfont} bind def
+/scf {scalefont} bind def
+/sw {stringwidth} bind def
+/tr {translate} bind def
+/tnt {dup dup currentrgbcolor
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add srgb}
+  bind def
+/shd {dup dup currentrgbcolor 4 -2 roll mul 4 -2 roll mul
+  4 -2 roll mul srgb} bind def
+/$F2psBegin {$F2psDict begin /$F2psEnteredState save def} def
+/$F2psEnd {$F2psEnteredState restore end} def
+
+/pageheader {
+save
+newpath 0 49 moveto 0 0 lineto 101 0 lineto 101 49 lineto closepath clip newpath
+-12.8 80.3 translate
+1 -1 scale
+$F2psBegin
+10 setmiterlimit
+0 slj 0 slc
+ 0.06000 0.06000 sc
+} bind def
+/pagefooter {
+$F2psEnd
+restore
+} bind def
+%%EndProlog
+pageheader
+%
+% Fig objects follow
+%
+% 
+% here starts figure with depth 1001
+% Grid
+0.5 setgray
+% Vertical
+22.500 slw
+n 0.0 0.0 m 0.0 1339.0 l s
+% Horizontal
+n 0.0 0.0 m 1890.0 0.0 l s
+% here ends figure;
+% 
+% here starts figure with depth 60
+% Polyline
+0 slj
+0 slc
+0.000 slw
+n 300 675 m 450 675 l 450 825 l 300 825 l
+ cp gs col2 0.25 tnt ef gr 
+% Polyline
+2 slj
+n 900 1275 m 900 1274 l 900 1271 l 900 1262 l 900 1246 l 900 1223 l
+ 900 1193 l 900 1158 l 899 1120 l 899 1080 l 899 1041 l
+ 899 1004 l 899 969 l 899 937 l 899 909 l 899 884 l
+ 899 861 l 899 841 l 899 823 l 899 807 l 899 793 l
+ 899 768 l 899 746 l 899 728 l 899 713 l 898 702 l
+ 898 693 l 898 687 l 897 683 l 896 681 l 896 679 l
+ 893 677 l 889 676 l 882 675 l 871 675 l 856 675 l
+ 838 675 l 827 675 l 814 675 l 800 675 l 785 676 l
+ 768 676 l 751 676 l 734 676 l 718 676 l 703 677 l
+ 688 677 l 676 677 l 665 677 l 650 677 l 638 677 l
+ 627 677 l 617 676 l 608 676 l 600 676 l 593 676 l
+ 585 676 l 576 676 l 565 676 l 554 676 l 541 676 l
+ 528 676 l 516 676 l 506 676 l 497 676 l 486 676 l
+ 477 675 l 470 675 l 464 676 l 460 677 l 457 679 l
+ 455 682 l 454 688 l 454 695 l 455 703 l 458 711 l
+ 460 717 l 463 723 l 467 730 l 472 737 l 477 744 l
+ 483 751 l 490 757 l 497 763 l 504 769 l 513 775 l
+ 523 780 l 533 786 l 544 791 l 554 795 l 563 799 l
+ 571 803 l 579 805 l 586 808 l 594 810 l 602 812 l
+ 611 814 l 619 817 l 628 819 l 638 821 l 644 823 l
+ 652 825 l 660 827 l 668 831 l 677 836 l 686 843 l
+ 695 851 l 703 860 l 711 871 l 718 884 l 724 898 l
+ 729 915 l 732 927 l 735 941 l 737 956 l 739 973 l
+ 741 993 l 743 1016 l 744 1041 l 745 1070 l 746 1101 l
+ 747 1133 l 748 1166 l 749 1197 l 749 1224 l 750 1246 l
+ 750 1262 l 750 1271 l 750 1274 l
+ 750 1275 l gs col31 0.50 tnt ef gr 
+% Polyline
+n 1726 1275 m 1726 1274 l 1726 1271 l 1726 1262 l 1726 1246 l 1726 1223 l
+ 1726 1193 l 1726 1158 l 1725 1120 l 1725 1080 l 1725 1041 l
+ 1725 1004 l 1725 969 l 1725 937 l 1725 909 l 1725 884 l
+ 1725 861 l 1725 841 l 1725 823 l 1725 807 l 1725 793 l
+ 1725 768 l 1725 746 l 1725 728 l 1725 713 l 1724 702 l
+ 1724 693 l 1724 687 l 1723 683 l 1722 681 l 1722 679 l
+ 1719 677 l 1715 676 l 1708 675 l 1697 675 l 1682 675 l
+ 1664 675 l 1653 675 l 1640 675 l 1626 675 l 1611 676 l
+ 1594 676 l 1577 676 l 1560 676 l 1544 676 l 1529 677 l
+ 1514 677 l 1502 677 l 1491 677 l 1476 677 l 1464 677 l
+ 1453 677 l 1443 676 l 1434 676 l 1426 676 l 1419 676 l
+ 1411 676 l 1402 676 l 1391 676 l 1380 676 l 1367 676 l
+ 1354 676 l 1342 676 l 1332 676 l 1323 676 l 1312 676 l
+ 1303 675 l 1296 675 l 1290 676 l 1286 677 l 1283 679 l
+ 1281 682 l 1280 688 l 1280 695 l 1281 703 l 1284 711 l
+ 1286 717 l 1289 723 l 1293 730 l 1298 737 l 1303 744 l
+ 1309 751 l 1316 757 l 1323 763 l 1330 769 l 1339 775 l
+ 1349 780 l 1359 786 l 1370 791 l 1380 795 l 1389 799 l
+ 1397 803 l 1405 805 l 1412 808 l 1420 810 l 1428 812 l
+ 1437 814 l 1445 817 l 1454 819 l 1464 821 l 1470 823 l
+ 1478 825 l 1486 827 l 1494 831 l 1503 836 l 1512 843 l
+ 1521 851 l 1529 860 l 1537 871 l 1544 884 l 1550 898 l
+ 1555 915 l 1558 927 l 1561 941 l 1563 956 l 1565 973 l
+ 1567 993 l 1569 1016 l 1570 1041 l 1571 1070 l 1572 1101 l
+ 1573 1133 l 1574 1166 l 1575 1197 l 1575 1224 l 1576 1246 l
+ 1576 1262 l 1576 1271 l 1576 1274 l
+ 1576 1275 l gs col31 0.50 tnt ef gr 
+% Polyline
+0 slj
+n 1125 675 m 1275 675 l 1275 825 l 1125 825 l
+ cp gs col2 0.25 tnt ef gr 
+% here ends figure;
+% 
+% here starts figure with depth 55
+% Polyline
+0 slj
+0 slc
+7.500 slw
+n 1275 675 m
+ 1275 825 l gs col2 s gr 
+% Polyline
+2 slj
+n 1575 1275 m 1575 1274 l 1575 1271 l 1575 1261 l 1575 1245 l 1574 1222 l
+ 1574 1193 l 1573 1160 l 1572 1126 l 1571 1092 l 1569 1060 l
+ 1568 1030 l 1566 1003 l 1564 980 l 1562 959 l 1560 941 l
+ 1557 926 l 1554 912 l 1550 900 l 1545 886 l 1539 874 l
+ 1532 864 l 1524 854 l 1516 846 l 1506 839 l 1497 834 l
+ 1486 829 l 1476 825 l 1465 822 l 1455 819 l 1445 817 l
+ 1435 815 l 1425 813 l 1411 809 l 1397 804 l 1382 799 l
+ 1368 793 l 1353 786 l 1340 779 l 1328 771 l 1317 764 l
+ 1308 757 l 1300 750 l 1292 741 l 1287 732 l 1283 721 l
+ 1279 708 l 1277 694 l 1276 682 l 1275 676 l
+ 1275 675 l gs col31 s gr 
+% Polyline
+n 750 1275 m 750 1274 l 750 1271 l 750 1261 l 750 1245 l 749 1222 l
+ 749 1193 l 748 1160 l 747 1126 l 746 1092 l 744 1060 l
+ 743 1030 l 741 1003 l 739 980 l 737 959 l 735 941 l
+ 732 926 l 729 912 l 725 900 l 720 886 l 714 874 l
+ 707 864 l 699 854 l 691 846 l 681 839 l 672 834 l
+ 661 829 l 651 825 l 640 822 l 630 819 l 620 817 l
+ 610 815 l 600 813 l 586 809 l 572 804 l 557 799 l
+ 543 793 l 528 786 l 515 779 l 503 771 l 492 764 l
+ 483 757 l 475 750 l 467 741 l 462 732 l 458 721 l
+ 454 708 l 452 694 l 451 682 l 450 676 l
+ 450 675 l gs col31 s gr 
+% Polyline
+0 slj
+n 450 675 m
+ 450 825 l gs col2 s gr 
+% here ends figure;
+% 
+% here starts figure with depth 50
+% Polyline
+0 slj
+0 slc
+7.500 slw
+n 1725 675 m
+ 1725 1275 l gs col0 s gr 
+% Polyline
+n 1125 675 m
+ 1125 825 l gs col0 s gr 
+% Polyline
+n 300 675 m
+ 300 825 l gs col0 s gr 
+% Polyline
+n 225 675 m 600 675 l
+ 1800 675 l gs col0 s gr 
+% Polyline
+n 225 1275 m 600 1275 l
+ 1800 1275 l gs col0 s gr 
+% Polyline
+n 900 675 m
+ 900 1275 l gs col0 s gr 
+% here ends figure;
+% 
+% here starts figure with depth 45
+% Polyline
+2 slj
+0 slc
+7.500 slw
+n 1650 1275 m 1650 1274 l 1650 1271 l 1650 1263 l 1650 1248 l 1649 1227 l
+ 1648 1200 l 1648 1168 l 1646 1133 l 1645 1097 l 1644 1061 l
+ 1642 1027 l 1640 996 l 1638 967 l 1635 941 l 1632 918 l
+ 1629 898 l 1626 880 l 1622 864 l 1617 850 l 1613 838 l
+ 1606 823 l 1598 811 l 1589 800 l 1580 790 l 1570 781 l
+ 1559 774 l 1548 768 l 1536 763 l 1525 760 l 1513 757 l
+ 1502 756 l 1491 755 l 1481 755 l 1472 755 l 1463 756 l
+ 1455 758 l 1440 761 l 1427 764 l 1416 769 l 1406 774 l
+ 1398 780 l 1391 786 l 1385 791 l 1381 797 l 1375 805 l
+ 1368 813 l 1361 821 l 1354 827 l 1347 832 l 1339 835 l
+ 1333 835 l 1325 835 l 1317 833 l 1308 831 l 1299 828 l
+ 1291 825 l 1282 821 l 1275 817 l 1268 814 l 1262 811 l
+ 1256 808 l 1250 804 l 1244 799 l 1238 794 l 1233 788 l
+ 1229 781 l 1225 774 l 1222 766 l 1219 757 l 1217 746 l
+ 1215 733 l 1213 716 l 1211 697 l 1210 675 l 1208 655 l
+ 1207 641 l 1207 634 l
+ 1207 633 l gs col4 s gr 
+% Polyline
+n 825 1275 m 825 1274 l 825 1271 l 825 1263 l 825 1248 l 824 1227 l
+ 823 1200 l 823 1168 l 821 1133 l 820 1097 l 819 1061 l
+ 817 1027 l 815 996 l 813 967 l 810 941 l 807 918 l
+ 804 898 l 801 880 l 797 864 l 792 850 l 788 838 l
+ 781 823 l 773 811 l 764 800 l 755 790 l 745 781 l
+ 734 774 l 723 768 l 711 763 l 700 760 l 688 757 l
+ 677 756 l 666 755 l 656 755 l 647 755 l 638 756 l
+ 630 758 l 615 761 l 602 764 l 591 769 l 581 774 l
+ 573 780 l 566 786 l 560 791 l 556 797 l 550 805 l
+ 543 813 l 536 821 l 529 827 l 522 832 l 514 835 l
+ 508 835 l 500 835 l 492 833 l 483 831 l 474 828 l
+ 466 825 l 457 821 l 450 817 l 443 814 l 437 811 l
+ 431 808 l 425 804 l 419 799 l 413 794 l 408 788 l
+ 404 781 l 400 774 l 397 766 l 394 757 l 392 746 l
+ 390 733 l 388 716 l 386 697 l 385 675 l 383 655 l
+ 382 641 l 382 634 l
+ 382 633 l gs col4 s gr 
+% here ends figure;
+pagefooter
+showpage
+%%Trailer
+%EOF

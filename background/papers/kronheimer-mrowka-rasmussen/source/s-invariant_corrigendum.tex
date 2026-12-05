@@ -1,0 +1,80 @@
+\pdfoutput=1 
+
+\documentclass{lms-modified}
+
+    \usepackage{amsmath}
+    \usepackage{amssymb}
+
+    \title  {Corrigendum to: Gauge theory and Rasmussen's invariant}
+
+    \author {P. B. Kronheimer and T. S. Mrowka}
+
+\classno{57R58 (primary),  57M25 (secondary)}
+
+    \extraline{
+            The work of the first author
+            was supported by the National Science Foundation through
+            NSF grant DMS-1707924. The work of the second author was supported by
+        NSF grant DMS-1406348, and by a grant from the Simons Foundation,
+        grant number 503559 TSM.}
+
+\begin{document}
+
+\pagestyle{empty}
+\parskip=8pt
+
+\maketitle
+
+
+The authors' paper \cite{KM:s-invariant} constructs an integer-valued
+invariant, $s^{\sharp}(K)$, for knots $K$ in $S^{3}$, and establishes
+the following properties:
+\begin{enumerate}
+\item $s^{\sharp}(-K) = s^{\sharp}(K)$ if $-K$ is the mirror image of $K$;
+ \item $|s^{\sharp}(K)/2|$ is a lower bound for the slice genus of $K$.
+ \end{enumerate}
+ 
+\noindent
+ As a generalization of (2), the following is also
+established in \cite{KM:s-invariant}.
+
+
+\begin{enumerate}
+    \setcounter{enumi}{2}
+\item Suppose $X$ is a smooth, compact, oriented 4-manifold with boundary
+    $S^{3}$, having negative-definite intersection form and $b_{1}=0$.
+    Suppose $\Sigma\subset X$ is a properly embedded oriented surface with boundary the
+    knot $K \subset S^{3}$, and suppose that the inclusion of $\Sigma$
+    in $X$ is homotopic relative to $K$ to a map to $S^{3}$. Then
+    $$g(\Sigma) \ge |s^{\sharp}(K)/2|.$$
+    In particular, this inequality holds for a surface $\Sigma$
+    embedded in a homotopy 4-ball.
+ \end{enumerate}
+
+
+ These results stand. But
+ the paper also claims, incorrectly, that $s^{\sharp}(K)$ is equal to Rasmussen's
+ invariant $s(K)$, defined in \cite{Rasmussen}. The proof 
+ of Lemma~4.4 in \cite{KM:s-invariant}, on which this claim rests, contains an error.
+ Consequently, it is an open question whether Rasmussen's invariant $s$
+ shares property (3). There remains the possibility (explored in
+ \cite{FGMW}) that one might detect an exotic $4$-ball $X$ by the
+ existence of an embedded surface $\Sigma\subset X$ for which the
+ inequality
+ \[
+       g(\Sigma) \ge |s(K)/2|
+ \]    
+does not hold.
+
+The authors are grateful to Sherry Gong for pointing out that
+$s^{\sharp}$ and $s$ must differ even for the trefoil. It is also
+worth noting here that (unlike $s$) the invariant $s^{\sharp}$ is not
+additive for connected sums of knots. We hope to return to these
+observations in a future paper.
+
+\bibliographystyle{lms-plain}
+\bibliography{s-invariant-corrigendum}
+
+
+
+\end{document}

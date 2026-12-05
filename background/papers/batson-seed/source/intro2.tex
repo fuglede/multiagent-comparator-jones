@@ -1,0 +1,131 @@
+Quantum invariants of knots and $3$-manifolds have been an active area
+of study since the discovery of the Jones polynomial in 1984 \cite{jones}.  Despite the
+attention they have received, the geometric and topological content
+of these invariants is not well understood. A promising turn was the discovery by Khovanov \cite{khovanov} of a homology theory
+assigning bigraded groups to a link $L$ in $S^3$; the Jones polynomial
+can be recovered as their graded Euler characteristic. 
+Rasmussen used a spectral sequence from Khovanov homology to 
+Lee homology to construct the
+$s$-invariant, a lower bound on the slice genus of a knot \cite{ras}.
+
+In this paper we use Khovanov homology to bound a simple topological
+invariant of a link, its splitting number. Roughly, the splitting
+number of a link is the minimum number of times its components must be
+passed through one another in order to completely separate them.  For
+example, the two-component link in Figure~\ref{boundexfig} can be
+split into an unknot and a trefoil by changing three crossings. We
+show that this is best possible.
+
+Our bound comes from a new spectral sequence beginning at the Khovanov
+homology of a link and converging to the Khovanov homology of the disjoint union of its
+components. 
+
+\begin{theorem}\label{SseqThm}
+Let $L$ be a link and $R$ a ring. Choose weights $w_c \in R$ for each component $c$ of $L$. Then
+there is a spectral sequence with pages $E_k(L,w)$, and
+\[E_1(L,w) \cong Kh(L;R).\]
+If the difference $w_c-w_d$ is invertible in $R$ 
+for each pair of components $c$ and $d$ with distinct weights,
+ then the spectral sequence converges to
+\[Kh \left (\coprod_{r\in R} L^{(r)};R \right),\]
+where $L^{(r)}$ denotes the sub-link of $L$ consisting of those components
+with weight $r$.
+\end{theorem}
+
+Each choice of weights for a link $L$ gives a lower bound on the splitting number.
+
+\begin{theorem}\label{SplittingNumThm}
+  Let $L$ be a link and let $w_c\in R$ be a set of component weights such
+  that $w_c - w_d$ is invertible for each pair of components $c$ and $d$. Let $b(L,
+  w)$ be largest $k$ such that $E_k(L, w) \neq E_\infty(L, w)$.
+  Then $b(L, w)\le \Sp(L)$.
+\end{theorem}
+
+We also use the spectral sequence to show that the Poincar\'e polynomial of Khovanov homology detects the unlink. In contrast, there are infinite families of links with the same Jones polynomial as the unlink \cite{ekt, thistle}.
+
+\begin{theorem}\label{ThmUnlinkDetection} 
+  Let $L$ be an $m$-component link, and $U^m$ the $m$-component unlink.  If
+\[ \rank Kh^{i,j}(L;\F_2) = \rank Kh^{i,j}(U^m;\F_2) \]
+  for all $i, j$, then $L$ is the unlink.
+\end{theorem}
+
+The proof of Theorem~\ref{ThmUnlinkDetection} depends on two earlier spectral sequences that relate Khovanov homology to more manifestly geometric invariants coming from Floer homology. The first, constructed by Ozsv\'ath and
+Szab\'o, begins at the Khovanov
+homology of a link and converges to the Heegaard Floer homology of
+its branched double cover \cite{ozsszo}. The second, constructed by Kronheimer and Mrowka, 
+begins at the Khovanov homology of a knot and converges to its instanton knot Floer homology \cite{km}. The latter group is nontrivial for
+nontrivial knots, so:
+\begin{theorem}[Kronheimer-Mrowka]
+Let $K$ be a knot, and $U$ the unknot. If 
+\[ \rank Kh(K) = \rank Kh(U), \]
+then $K$ is the unknot.
+\end{theorem}
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[scale=0.3]{L13n8862.png}
+  \end{center}
+  \caption{The link ${}^2n^{13}_{8862}$ has splitting number $3$.\label{boundexfig}}
+\end{figure}
+
+
+The Khovanov homology groups contain more information than their ranks alone---there
+is a natural action of the algebra
+\[ A_m = \F_2[X_1,\dots,X_m]/(X_1^2, X_2^2, \dotsc, X_m^2)  \]
+on the homology of an $m$-component link.
+Hedden and Ni \cite{heddenni} showed that the entire spectral sequence of  Ozsv\'ath and
+Szab\'o admits a compatible $A_m$ action. They then used of Floer homology
+to detect $S^1 \times S^2$ summands in the branched double cover of the link, and showed:
+\begin{theorem}[Hedden-Ni]\label{HeddenNiThm}
+Let $L$ be an $m$-component link, and $U^m$ the $m$-component unlink. If there
+is an isomorphism of $A_m$ modules
+\[ Kh(L;\F_2) \cong Kh(U^m;\F_2), \]
+then $L$ is the unlink.
+\end{theorem}
+
+To prove Theorem ~\ref{ThmUnlinkDetection}, we apply our spectral sequence with component weights in a suitably large finite field $\F$ of characteristic $2$. We lift the $A_m$-module structure from the abutment of our spectral sequence, which turns out to be isomorphic to $Kh(U^m;\F)$, to the first page, $Kh(L;\F)$, and then to $Kh(L;\F_2)$, where we apply Theorem~\ref{HeddenNiThm}.
+
+\noindent {\bf Deformations.} We construct our spectral sequence by giving a filtration-preserving deformation of the
+differential in Khovanov's cube of resolutions complex. That deformation may have analogues in other flavors of Khovanov homology. 
+
+In \cite{seidelsmith}, Seidel and Smith associate
+to a braid $\beta$ a pair of Lagrangians in an exact symplectic manifold $\mathcal{Y}_{n,t_0}$.
+The Lagrangian Floer homology of that pair is conjectured to be isomorphic to the Khovanov homology
+of the closure of $\beta$ (Abouzaid and Smith have announced a proof \cite{sympkheq}). In \S\ref{sec:symp}, we discuss how a perturbation of the symplectic form away
+from exactness could give a result in symplectic Khovanov homology similar to the rank inequality implied by Theorem~\ref{ThmUnlinkDetection}:
+\begin{corollary}\label{CorRankBounds}
+Let $\F$ be any field, and let $L$ be a link with components $K_1,\dots,K_m$. Then
+\[ \rank Kh^*(L;\F) \geq \rank \otimes_{c=1}^m Kh^*(K_c;\F). \]
+\end{corollary}
+
+Cautis and Kamnitzer have given a description of Khovanov homology in terms
+of derived categories of coherent sheaves \cite{cautkam}, which is mirror
+to symplectic Khovanov homology. It would be interesting
+to see how our deformation manifests in their framework.
+
+There is also a Khovanov homology for tangles \cite{khovanov2}, 
+which associates to a tangle $T$ a complex $Kh(T)$ of bimodules over
+certain rings. In a forthcoming article, we will construct a deformation of
+$Kh(T)$ to a curved complex, analogous to the curved Fukaya category
+of a non-exact symplectic manifold \cite{forgetfultang}. When the
+tangle is a closed link, this will recover the spectral sequence constructed here. 
+We suspect that a similar deformation exists in the
+Khovanov-Rozansky theory of matrix factorizations for
+$\mathfrak{sl}_n$ link homology \cite{khovanovrozansky}.
+
+\noindent {\bf Outline.} In \S\ref{sec:ourconst},
+we recall the construction of the Khovanov complex, define a filtered
+chain complex $C(D, w)$ which induces the spectral sequence $E_k$, 
+ and compute the $E_1$ and $E_\infty$ pages.  
+ In \S\ref{sec:inv}, we verify that our spectral sequence is
+ independent of the choice of link diagram by checking invariance under the Reidemeister moves.
+ In \S\ref{sec:ssreview}, we review how
+endomorphisms of a filtered complex act on the associated spectral
+sequence and discuss the effect of changing the filtration.
+In \S\ref{sec:splitnum}, we prove Theorem \ref{SplittingNumThm} on the 
+splitting number.
+In \S\ref{sec:unlinkdetect}, we give the proof of unlink detection. 
+In \S\ref{sec:symp} we discuss the relationship with symplectic topology.
+Finally, in \S\ref{sec:ex}, we discuss
+computations illustrating the strength of this spectral sequence and
+the splitting number bound.

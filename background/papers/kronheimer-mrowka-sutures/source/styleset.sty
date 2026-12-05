@@ -1,0 +1,217 @@
+\ProvidesPackage{styleset}
+
+\let\MathTimeFonts=N
+\InputIfFileExists{yaft-local.sty}{}{}
+
+
+\RequirePackage{amsmath}
+\RequirePackage{amsthm}
+
+
+\if Y\MathTimeFonts
+    \usepackage{timesmt}
+    \usepackage[subscriptcorrection,mtpcal,mtpfrak,mtphrb]{mtpro2}
+    \let\MATHBF\mbf
+    \let\BOLDSYMBOL\mathbold
+\else
+    \providecommand\hmmax{0}  %% These two lines are to avoid the "too many
+    \providecommand\bmmax{2}  %%       math alphabets" problem with bm.sty.
+    \RequirePackage{bm}       %% bm.sty provides the command \bm
+    \let\MATHBF\mathbf
+    \let\BOLDSYMBOL\bm
+    \RequirePackage{amssymb}
+\fi
+
+%-----------------------------------------------------
+
+\RequirePackage{hyperref}
+    \hypersetup{pdfborder={0 0 0}, pdfstartview=FitH}
+
+        
+% Headings are in Times Bold.
+
+\newcommand{\headfam}{\rmfamily} 
+\newcommand{\headweight}{\bfseries\selectfont}   
+
+% Format section headers
+
+\renewcommand{\section}%
+    {\@startsection {section}{1}{\z@}%
+    {-3.5ex \@plus -1ex \@minus -.2ex}%
+    {2.3ex \@plus.2ex}%
+    {\reset@font\headfam\large\headweight\boldmath}}
+\renewcommand{\subsection}%
+    {\@startsection{subsection}{2}{\z@}%
+    {-3.25ex\@plus -1ex \@minus -.2ex}%
+    {1.5ex \@plus .2ex}%
+    {\reset@font\headfam\normalsize\headweight\boldmath}}
+\renewcommand{\subsubsection}%
+    {\@startsection{subsubsection}{3}{\z@}%
+    {-3.25ex\@plus -1ex \@minus -.2ex}%
+    {1.5ex \@plus .2ex}%
+    {\reset@font\normalsize\itshape}}
+\renewcommand{\paragraph}%
+    {\@startsection{paragraph}{4}{\z@}%
+    {3.25ex \@plus1ex \@minus.2ex}%
+    {-0.44em}%
+    {\reset@font\headfam\normalsize\headweight}}
+\renewcommand{\subparagraph}%
+    {\@startsection{subparagraph}{5}{\z@}%
+    {3.25ex \@plus1ex \@minus .2ex}%
+    {-0.44em}%
+    {\reset@font\normalsize\itshape}}
+
+% Section numbering
+
+\setcounter{secnumdepth}{2}
+% \renewcommand{\thesubsection}{\thesection(\roman{subsection})}
+% \renewcommand{\@seccntformat}[1]{\csname the#1cntformat\endcsname}
+% \newcommand{\thepartcntformat}{\thepart\quad}
+% \newcommand{\thesectioncntformat}{\thesection.\hspace{0.5em}}
+% \newcommand{\thesubsectioncntformat}{(\roman{subsection})\hspace{0.5em}}
+
+% Set Bibliography in small size
+
+
+\renewcommand{\refname}{References}
+\renewenvironment{thebibliography}[1]
+     {\section*{\refname
+        \@mkboth{\MakeUppercase\refname}{\MakeUppercase\refname}}%
+      \begin{small}  
+      \list{\@biblabel{\@arabic\c@enumiv}}%
+           {\settowidth\labelwidth{\@biblabel{#1}}%
+            \leftmargin\labelwidth
+            \advance\leftmargin\labelsep
+            \@openbib@code
+            \usecounter{enumiv}%
+            \let\p@enumiv\@empty
+            \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+      \sloppy\clubpenalty4000\widowpenalty4000%
+      \sfcode`\.\@m}
+     {\def\@noitemerr
+       {\@latex@warning{Empty `thebibliography' environment}}%
+      \end{small}\endlist}
+      
+% Itemize lists with a smaller bullet
+
+\renewcommand\labelitemi{%
+    \raise.25ex\hbox{$\m@th\scriptstyle{\bullet}$}}
+
+% Enumerations begin with (a) etc.
+
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\theenumii}{\roman{enumii}}
+\renewcommand{\labelenumi}{(\theenumi)}
+\renewcommand{\labelenumii}{(\theenumii)}
+\renewcommand{\p@enumi}{}
+\renewcommand{\p@enumii}{(\theenumi)}
+
+%  Set left and right margins equal, regardless of two-sided mode
+
+\setlength\@tempdima        {\paperwidth}
+\addtolength\@tempdima      {-\textwidth}
+\setlength\oddsidemargin    {.5\@tempdima}
+\addtolength\oddsidemargin  {-1in}
+\setlength\marginparwidth   {.5\@tempdima}
+\addtolength\marginparwidth {-0.4in}
+\ifdim \marginparwidth >2in
+    \setlength\marginparwidth{2in}
+\fi
+\@settopoint\oddsidemargin
+\@settopoint\marginparwidth
+\setlength\evensidemargin   {\paperwidth}
+\addtolength\evensidemargin {-2in}
+\addtolength\evensidemargin {-\textwidth}
+\addtolength\evensidemargin {-\oddsidemargin}
+\@settopoint\evensidemargin
+
+% Simple style, with page-numbers in corners
+
+\if@twoside
+  \def\ps@numbered{%
+      \let\@oddfoot\@empty\let\@evenfoot\@empty
+      \def\@evenhead{\headfam\thepage\hfil}%
+      \def\@oddhead{\headfam\hfil\thepage}%
+   }
+\else
+  \def\ps@numbered{%
+    \let\@oddfoot\@empty
+    \def\@oddhead{\hfil\thepage}%
+  }
+\fi
+
+% Try and avoid overfull hbox warnings
+
+\tolerance=500
+\hfuzz=1pt
+
+% Title (not very useful)
+
+\let\address\date 	% Dumb way to do it
+\let\thanks\footnote
+\let\and\relax
+
+\renewcommand\maketitle{\par
+  \begingroup
+    \newpage
+    \global\@topnum\z@   % Prevents figures from going at top of page.
+    \@maketitle
+    \thispagestyle{empty}
+  \endgroup
+  \global\let\thanks\relax
+  \global\let\maketitle\relax
+  \global\let\@maketitle\relax
+  \global\let\@thanks\@empty
+  \global\let\@author\@empty
+  \global\let\@date\@empty
+  \global\let\@title\@empty
+  \global\let\title\relax
+  \global\let\author\relax
+  \global\let\date\relax
+  \global\let\and\relax
+}
+
+\def\@maketitle{%
+  \thispagestyle{empty}
+  \begin{flushleft}
+      \begin{Large}\headfam\headweight
+  	\@title
+          \vskip\baselineskip
+      \end{Large}    
+    \begin{itshape}\headfam
+  	\@author
+    \end{itshape}
+    \vskip\bigskipamount
+    \begin{small}\headfam
+  	\@date
+    \end{small}
+    \vskip 2 cm
+  \end{flushleft}
+}
+
+% Theorem styles.
+
+ \def\th@plain{%
+   \thm@headfont{\bfseries}%
+   \thm@notefont{}% 
+   \itshape % body font
+ }
+ \def\th@definition{%
+   \thm@headfont={\bfseries}% 
+   \thm@notefont={}% 
+   \normalfont % body font
+ }
+
+\renewcommand\theenumi{{\rm (\roman{enumi})}}
+\renewcommand\theenumii{{\rm (\alph{enumii})}}
+\renewcommand\theenumiii{{\rm \arabic{enumiii}.}}
+\renewcommand\theenumiv{{\rm \Alph{enumiv}.}}
+
+\renewcommand\labelenumi{\theenumi}
+\renewcommand\labelenumii{\theenumii}
+\renewcommand\labelenumiii{\theenumiii}
+\renewcommand\labelenumiv{\theenumiv}
+
+\renewcommand\p@enumii{\theenumi}
+\renewcommand\p@enumiii{\theenumi(\theenumii)}
+\renewcommand\p@enumiv{\p@enumiii\theenumiii}

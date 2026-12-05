@@ -1,0 +1,73 @@
+The unknotting number of a knot is the minimum number of times the knot must be passed through itself to untie it. It is an intuitive measure of the complexity of a knot, though strikingly difficult to compute. We would like to suggest a similar number measuring the complexity of the linking \emph{between} the components of a link, unrelated to the knotting of the individual components.
+
+\begin{definition}
+The splitting number of a link $L$, written $\Sp(L)$, is the minimum number of times the different components of the link must be passed through one another to completely split the link. Equivalently, $\Sp(L)$ is the is the minimum over all diagrams for $L$ of the number of between-component crossings changes required to produce a completely split link.
+\end{definition}
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[scale=0.3]{Lwhitehead.png}
+  \end{center}
+  \caption{The Whitehead link has splitting number 2.\label{Lwhitehead}}
+\end{figure}
+
+A completely split link has splitting number $0$. The Hopf link has splitting number $1$, as demonstrated by the standard diagram. In general, any diagram for a link $L$ gives an upper bound on $\Sp(L)$, as one may change crossings until the components of the link are layered one atop the next.
+
+The Whitehead link $L_W$ has splitting number $2$---change two diagonally opposite crossings  in the standard diagram (Figure~\ref{Lwhitehead}). While changeing the crossing in the center would split the link,  that crossing is internal to one component so not allowed. To see that $\Sp(L_W)\neq 1$, note that a crossing change between components $K_c$ and $K_d$ of a link $L$ changes the linking number $\lk(K_c,K_d)$ by $\pm 1$. Since the Whitehead link has linking number $0$, an even number of crossing changes will be required. 
+
+If $L$ is a two-component link with components $K_1$ and $K_2$, then the quantity
+\[b_{lk}(L) := \begin{cases}
+\left \vert \lk(K_1,K_2) \right \vert & \mbox{ if }L\mbox{ is non-split and }\lk(K_1,K_2)>0\\
+2 & \mbox{ if }L\mbox{ is non-split and }\lk(K_1,K_2)=0\\
+0 & \mbox{ if }L\mbox{ is split}\end{cases} \]
+provides a lower bound on $\Sp(L)$. If $L$ has many components, we define
+\[ b_{lk}(L) := \sum_{c<d} b_{lk}(L_{cd}),
+\]
+where $L_{cd}$ denotes the sublink consisting of the $c^\text{th}$ and $d^\text{th}$ components. Since splitting a link certainly requires that one change enough crossings to split each pair of components (and each crossing implicates only one two-component sublink), we conclude that
+\[\Sp(L) \geq b_{lk}(L).
+\]
+
+Our spectral sequence provides less obvious lower bound for the splitting number: the splitting number plus one is at least the index of the page on which the spectral sequence collapses.
+
+\begin{reptheorem}{SplittingNumThm}
+Let $L$ be a link and let $w_c\in R$ be a set of component weights such
+  that $w_c - w_d$ is invertible for each pair of components $c$ and $d$. Let $b(L,
+  w)$ be largest integer $k$ such that $E_k(L, w) \neq E_\infty(L, w)$.
+  Then $b(L, w)\le \Sp(L)$.
+
+\[ \Sp(L) \geq b(L,w) \]
+\end{reptheorem}
+
+\begin{proof}
+We proceed by induction on splitting number. If $L$ is a split link, then there is a diagram in which $d_1 = 0$ so the spectral sequence collapses immediately: $E_1 = E_\infty$ and $b(L) = 0$.
+
+If $L$ is non-split, then there is a diagram $D$ in which changing exactly $k = \Sp(L)$ crossings produces a diagram for a split link. Consider the diagram $D'$ resulting by changing just one of those crossings, say $i$; the link $L'$ depicted will have splitting number $k-1$.
+
+In the proof of Proposition~\ref{CrossingChangeProp}, we saw that the two filtered chain complexes $C(D,w)$ and $C(D',w)$ can actually be viewed as two filtrations $\calF$ and $\calF'$ on, say, $C(D,w)$, after rescaling the generators of $C(D',w)$ by units in $R$. These two filtrations by gradings $g$ and $g'$, differ in a controlled way.
+
+Recall that for a generator $x$ of $C(D,w)$, the relevant gradings are
+\[q(x) = \deg(x) +p(I) + |I| + n_{+} (D) - 2 n_{-} (D) \mbox{\;\;and\;\;} g(x) = \frac{q(x) - |L|}{2}.\]
+The monomial degree $\deg(x)$ and circle count $p(I)$ are the same in both $D$ and $D'$. If $x$ sits over the $0$-resolution of the crossing $i$ in $D$, then it sits over the $1$-resolution of $i$ in $D'$, and vice versa.  So the value of $|I|$ differs by $\pm1$ between the two complexes. Finally, the difference $n_{+} (D) - 2 n_{-} (D)$ decreases (increases) by $3$ if $i$ is a positive (negative) crossing in $D$. Thus the difference in filtration degree $g'(x) - g(x)$ is in $\{-1,-2\}$ if the crossing is positive and $\{1,2\}$ if the crossing is negative.
+
+Since a global shift in filtration degree does not affect the page at which the corresponding spectral sequences collapses, Proposition~\ref{filtrationchangeprop} applies. We conclude that the spectral sequence for $L$ collapses at most one page after the spectral sequence for $L'$, so 
+\[ b(L,w) \leq b(L',w) + 1 \leq \Sp(L') + 1 = \Sp(L).\qedhere \]
+\end{proof}
+
+An interesting example is the link $L = {}^2n^{13}_{8862}$ shown in Figure~\ref{boundexfig}. The two components are a trefoil and the unknot, and they have linking number $1$. There is an obvious way to split the $L$ by changing three crossings, say, pulling the red component on top of the green one. The spectral sequence with the nontrivial $\F_2$ weighting $w$, shown in Table~\ref{boundextab}, collapses on the $E_3$ page, so $\Sp(L) \geq b(L,w) = 2$. Since $\Sp(L)$ must have the same parity as the linking number, we have that $\Sp(L) = 3$.
+
+The calculation of the spectral sequence for ${}^2n^{13}_{8862}$ and many other links is discussed in Section~\ref{sec:ex}.
+
+\footnotesize % \tiny \scriptsize \footnotesize \small
+\begin{center}
+\begin{longtable}{p{0.15\textwidth}@{}p{0.03\textwidth}p{0.07\textwidth}p{0.75\textwidth}}
+\caption{$E_k({}^2n^{13}_{8862}, w)$ over $\F_2$ with non-trivial weight function $w$.  $E_1(L, w) = Kh(L)$
+  omitted.}\label{boundextab}\\*
+\toprule
+Link $L$ & $E_k$ & $\rank E_k$ & $P_k(q, t) = \sum_{i,j} (\rank E_k^{ij})t^iq^j$ \\
+\midrule
+${}^2n^{13}_{8862}$ & $E_2$ & 20 & $t^{-2}q^{-2} + t^{-2} + q^{2} + q^{4} + t^{1}q^{2} + t^{1}q^{4} + t^{2}q^{4} + t^{2}q^{6} + t^{3}q^{6} + t^{3}q^{8} + 2t^{4}q^{8} + 2t^{4}q^{10} + t^{5}q^{10} + t^{5}q^{12} + t^{6}q^{12} + t^{6}q^{14} + t^{7}q^{14} + t^{7}q^{16}$ \\
+ & $E_3$ & 12 & $t^{2}q^{4} + t^{2}q^{6} + 2t^{4}q^{8} + 2t^{4}q^{10} + t^{5}q^{10} + t^{5}q^{12} + t^{6}q^{12} + t^{6}q^{14} + t^{7}q^{14} + t^{7}q^{16}$ \\
+\bottomrule
+\end{longtable}
+\end{center}
+\normalsize

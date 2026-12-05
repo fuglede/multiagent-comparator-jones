@@ -1,0 +1,7066 @@
+message "This is dbnsymb.mf, made on Fri Jan  9 13:03:54 2004";
+
+%%%  First we include the grafbase.mf macro package, from
+%%%  CTAN/graphics/mfpic. Then the font characters in order.
+
+%%%
+%%%  File: grafbase.mf
+%%%
+
+message "mfpic version 0.2.10.2 alfa, Tue 23 Jan 1996";
+message "";
+
+% nonstopmode;
+
+% Don't complain when variables get too large.
+interim warningcheck := 0;
+
+% Determine whether Metafont or MetaPost is being used.
+% MetaPost has colors.
+boolean metapost;
+metapost = if known blue: true else: false fi;
+
+if metapost:
+ % ensure that Plain MetaPost is loaded.
+ if unknown base_name:
+  input mfplain;
+ elseif not string base_name:
+  input mfplain;
+ elseif base_name <> "mfplain":
+  input mfplain;
+ fi
+else:  % METAFONT
+ % ensure that Plain Metafont is loaded.
+ if unknown base_name:
+  input plain;
+ elseif not string base_name:
+  input plain;
+ elseif base_name <> "plain":
+  input plain;
+ fi
+fi
+
+% Only for MetaPost:
+if metapost:
+% Dubious, but one of the most common printer modes.
+  mode = cx;
+fi
+
+% intercept the mode variable, before mode_setup can set proof mode.
+if unknown mode:
+  errhelp ("Please use \mode=localfont; or a mode known on your system.");
+  errmessage ("Unknown METAFONT mode");
+fi
+
+mode_setup;
+
+% Font identifier, and font coding scheme.
+% NB:  These become ALL-CAPITALS in the PL (and TFM) files.
+
+font_identifier := "MFpic graphics";
+font_coding_scheme := "Arbitrary";
+
+% Design size: this is somewhat arbitrary, but it needs to be large.
+
+interim designsize := 128pt#;
+
+%% Global Variables.
+
+if not boolean debug:  boolean debug;   fi
+if not known debug:    debug := false;  fi
+
+% message "DEBUG " & if debug: "ON" else: "OFF" fi;
+
+if debug:
+  message "DEBUG:  pixels_per_inch = " & decimal pixels_per_inch;
+fi
+
+% when the numeric variable `grafbase' is known,
+% then grafbase.mf has been input.
+% (idea taken from DEK's cmbase.mf)
+
+if known grafbase:
+  errhelp ("Please make sure that grafbase.mf is loaded only once.");
+  errmessage ("You have loaded grafbase.mf more than once");
+else:
+  boolean grafbase;
+  grafbase := true;
+fi
+
+% METAFONT title string t, and message t.
+
+vardef mftitle expr t =
+  t;
+  message t;
+enddef;
+
+% character size variables, and their default values.
+
+numeric unitlen, xscale, yscale;
+numeric xneg, xpos, yneg, ypos;
+
+unitlen := 1 pt#;
+xscale := 7.227;  % (xscale * unitlen) = 1/10 inch
+yscale := 7.227;  % (yscale * unitlen) = 1/10 inch
+xneg := 0;
+xpos := 10;
+yneg := 0;
+ypos := 10;
+
+% degrees for angles.  In METAFONT, one degree is the unit of angle.
+
+deg := 1;
+
+% Drawing Pen.
+
+% pen width for drawing, in _pixel_ coordinates.
+newinternal penwd;
+
+% pen for drawing.
+pen drawpen;
+
+% Hatching Pen.
+
+% pen width for hatching, in _pixel_ coordinates.
+numeric hatchwd;
+hatchwd := 1pt;
+
+% pen for hatching.
+pen hatchpen;
+hatchpen := pencircle scaled hatchwd yscaled aspect_ratio;
+
+% Storing a Path.
+
+def store (suffix fs) expr f =
+ hide (
+   if (not path f) and (not pair f) :
+     errhelp ("");
+     errmessage ("Second argument to `store' must be a path or pair expression");
+   fi
+   if not path fs:
+     path fs;
+   fi
+   fs := f;
+ )
+enddef;
+
+% Clipping.
+
+% clipping state.
+boolean ClipOn;
+% clip by default: this helps Metafont and TeX.
+ClipOn := true;
+ClipOn := false;
+
+% clipping paths.
+path ClipPath[];
+numeric ClipPath;
+ClipPath = 0;  % initially no clipping paths, and no candidates known.
+
+%% Frank Michielsen's macros, slightly modified.
+% These are:  list, pathlength, timelist, dashlist, dotlist.
+% Global Parameters:  segmentsplit, dashsize, dashgap, dashstart,
+% dashfinish, dotgap.
+
+def list (suffix v) (text lst) =
+  begingroup
+    v := 0;
+    for item= lst: 
+      incr v;
+      v[v]:= item;
+    endfor;  
+  endgroup
+enddef;
+
+if unknown segmentsplit: segmentsplit:= 5; fi
+
+def pathlength (expr p) =
+  begingroup save l;
+    l:= 0;
+    for i= 1 upto length(p):
+      for j= 1 upto segmentsplit:
+        l:= l + length( (point ((i-1) + j/segmentsplit) of p) - 
+                        (point ((i-1) + (j-1)/segmentsplit) of p) );
+      endfor
+    endfor
+    l
+  endgroup
+enddef;
+
+def timelist (suffix tlst) (suffix llst) (expr p) =
+  begingroup save t,sl,tl,ct;
+  numeric ct,t,t[],sl[],tl[]; 
+    t[0]:= 0;
+    for i= 1 upto length(p):
+      for j= 1 upto segmentsplit:
+        t[ (i-1)*segmentsplit + j ]:= i-1 + j/segmentsplit;
+      endfor
+    endfor;
+    t:= length(p) * segmentsplit;
+% sl = segment-length
+% tl = total-length
+    tl[0]:= 0;  
+    for i= 1 upto t: 
+      sl[i]:= length( point t[i] of p - point t[i-1] of p);
+      tl[i]:= tl[i-1] + sl[i];
+    endfor
+% ct = current time  
+    ct:= 0;
+    for i= 1 upto llst:
+% convert negative lengths to beginning of path
+      if llst[i] <= 0: 
+        tlst[i]:= 0; ct:= 0;
+% convert too large lengths to end of path
+      elseif llst[i] >= tl[t]: 
+        tlst[i]:= t; 
+% find the startpoint [[tc]] of the sub-segment 
+% which contains the specified point and solve by 
+% linear interpolation.
+      elseif llst[i] < tl[ct]: 
+        forever: 
+          ct:= ct - 1;
+          exitif llst[i] >= tl[ct];
+        endfor 
+        tlst[i]:= ct + (llst[i] - tl[ct])/sl[ct+1];  
+      else: % llst[i] >= tl[ct]
+        forever: 
+          ct:= ct + 1;
+          exitif tl[ct] > llst[i];
+        endfor
+        ct:= ct - 1;
+        tlst[i]:= ct + (llst[i] - tl[ct])/sl[ct+1];
+      fi
+      tlst[i]:= tlst[i]/segmentsplit;
+    endfor
+  tlst:= llst;
+  endgroup
+enddef;
+
+if unknown dashsize:     dashsize  := 3pt; fi
+if unknown dashgap:      dashgap := 1dashsize; fi
+if unknown dashfinish:   dashfinish := .5; fi
+if unknown dashstart:    dashstart := .5; fi
+
+def dashlist (suffix dp) (expr p) =
+  begingroup save l,x,n,dsh,spc,scl,llst;
+    numeric lt,n,dsh,spc,scl,llst,llst[],tlst,tlst[];
+
+    lt:= pathlength(p);
+    n:= ( lt - (dashstart + dashfinish -1)*dashsize )/(dashsize+ dashgap);
+
+% if the path is too short, we do not dash it.
+    if n < 1:
+       dp[1]:= p; dp:=1; 
+% otherwise we must adjust the dashsize and dashgap to make it fit
+    else: 
+      n:= round(n);
+      scl:= lt/( (dashstart + dashfinish + n -1)*dashsize + n*dashgap );
+      dsh:= scl*dashsize;
+      spc:= scl*dashgap;
+% and generate a list which contains the subdivision of the path 
+      llst[1]:= 0;
+      llst[2]:= dashstart*dsh;
+      for i=2 upto n:
+        llst[2i-1]:= llst[2i -2] + spc;
+        llst[2i]:= llst[2i-1] + dsh;
+      endfor;
+      llst[2n+1]:= llst[2n] + spc;
+      llst[2n+2]:= llst[2n+1] + dashfinish*dsh;
+      llst:= 2n+2;
+% then convert the list of pathlengths to a list of pathtimes
+      timelist(tlst)(llst)(p);
+% and keep only the subpaths corresponding to the dashes
+      for i=1 upto n+1:
+        dp[i]:= subpath(tlst[2*i-1],tlst[2*i]) of p;
+      endfor  
+      dp:= n+1;
+    fi;  
+  endgroup
+enddef;
+
+if unknown dotgap: dotgap:= 3pt; fi
+
+def dotlist (suffix dp) (expr p) =
+  begingroup save lt,sl,n,tlst,llst;
+    numeric tlst,tlst[],llst,llst[];
+    lt:= pathlength(p);
+    n:= lt/dotgap;
+    n:= round(n);
+    if n = 0:
+      llst[1]:= lt/2;
+      llst:= 1;
+    else:
+      sl:= lt/n;
+      llst[1]:= 0;
+      for i= 2 upto n+1: llst[i]:= llst[i-1] + sl; endfor
+      llst:= n+1;
+    fi
+
+    timelist(tlst)(llst)(p);
+    
+    for i=1 upto n+1: dp[i]:= point tlst[i] of p; endfor
+    dp:= n+1
+ endgroup;
+enddef;
+
+% That was Frank Michielsen's contribution.
+
+%% Utility Macros.
+
+% (Reference for map macro: Abelson & Sussman,
+% _Structure & Interpretation of Computer Programs_,
+% page 250.)
+
+% Generate new text list by applying proc to each item in given
+% text list.  The new list must be separated by commas, since I
+% wish to use it as the list in a `for' loop; this requirement
+% is difficult to reconcile with other needs.
+
+% NOTE WELL:  Text arguments are particularly pernicious,
+% because they can inadvertently include a local name
+% used in the body of the macro.  Also, METAFONT then gives
+% rather uninformative error messages.
+
+def map (text proc) (text list) =
+  for a=list:
+    , proc (a)
+  endfor
+enddef;
+
+% apply procedure proc to each member of array p[] with p members.
+
+def maparr (text proc) (suffix p) =
+  for i=1 upto p:
+    proc (p[i]);
+  endfor
+enddef;
+
+% convert text pairs list t to array p.
+% best used inside a vardef.
+% note:  t must be a comma-separated list,
+% because the `for' needs it.
+
+def textpairs (suffix p) (text t) =
+ save p; pair p[]; p:=0;
+ for a=t:
+   p[incr p] := a;
+ endfor
+enddef;
+
+% chpair : `change pair'.
+% apply macro proc (which maps numeric -> numeric)
+% to each part of pair p, return resultant pair.
+
+vardef chpair (text proc) (expr p) =
+  (proc (xpart p), proc (ypart p))
+enddef;
+
+vardef floorpair (expr p) =
+  chpair (floor) (p)
+enddef;
+
+vardef ceilingpair (expr p) =
+  chpair (ceiling) (p)
+enddef;
+
+vardef hroundpair (expr p) =
+  chpair (hround) (p)
+enddef;
+
+% Return the pair comprising the minimum x and minimum y coordinates
+% of all pairs in the array p[], where p itself is a numeric count of
+% the members in p[].
+
+vardef minpair (suffix p) =
+ save P_; pair P_;
+ save x_, y_; numeric x_, y_;
+ P_ := p1;
+ for i=2 upto p:
+   x_ := min (xpart P_, xpart p[i]);
+   y_ := min (ypart P_, ypart p[i]);
+   P_ := (x_, y_);
+ endfor
+ P_
+enddef;
+
+% Similarly, but for the maximum coordinates.
+
+vardef maxpair (suffix p) =
+ save P_; pair P_;
+ save x_, y_; numeric x_, y_;
+ P_ := p1;
+ for i=2 upto p:
+    x_ := max (xpart P_, xpart p[i]);
+    y_ := max (ypart P_, ypart p[i]);
+    P_ := (x_, y_);
+ endfor
+ P_
+enddef;
+
+
+%% Coordinate Conversion.
+% (affine transformation)
+% graph -> sharp
+% xneg, xpos, yneg, ypos are in _graph_ coordinates.
+% plain MF's beginchar defines the _sharp_ values charwd and charht
+% as well the _pixel_ quantities w and h.
+% (Reference:  _The METAFONTbook_, page 275, definition of beginchar.)
+% _graph_ and _sharp_ coordinates coincide iff ztr is the identity
+% transform.
+
+transform ztr, invztr;
+
+% currenttransform (.t_) takes care of the aspect ratio.
+% (Also, I may try coordinate transformations of currenttransform.
+%  Consider bcoords ... ecoords.)
+
+def setztr =
+ if debug:
+  message " DEBUG ";
+  message "charwd = " & decimal charwd & "pt#";
+  message "charht = " & decimal charht & "pt#";
+  message "w = " & decimal w & " pixels";
+  message "h = " & decimal h & " pixels";
+  message "xneg = " & decimal xneg;
+  message "xneg = " & decimal xpos;
+  message "yneg = " & decimal yneg;
+  message "yneg = " & decimal ypos;
+  message "xscale = " & decimal xscale;
+  message "yscale = " & decimal yscale;
+  message "unitlen = " & decimal unitlen & "pt#";
+  message "hppp = " & decimal hppp;
+  message " GUBED ";
+ fi
+ ztr := identity
+   shifted (-(xneg,yneg))
+   xscaled (xscale*unitlen*hppp)
+   yscaled (yscale*unitlen*hppp);
+ invztr := inverse ztr;
+ if debug:
+   message " DEBUG ";
+   message "ztr: ";
+   show ztr;
+   message " GUBED ";
+ fi
+enddef;
+
+% zconv converts a variety of expressions from graph -> sharp coords.
+% The expressions include pairs, paths, and transforms.
+% This is an affine transform.
+
+% Clipping greatly complicates zconv, because of the many cases.
+% Another disadvantage is that a clipped point distorts paths.
+
+boolean SimpleZconv;
+SimpleZconv = true;
+
+if SimpleZconv:
+
+vardef zconv (expr a) =
+  a transformed ztr
+enddef;
+
+else:  % Complicated zconv.
+
+vardef zconv (expr a) =
+  if ClipOn:  % Clipping on the character boundary, if I know how.
+    if pair a:
+      if (xpart a < xneg) or (xpart a > xpos) or
+         (ypart a < yneg) or (ypart a > ypos):
+        origin
+      else:  % A pair that is within the outer boundary.
+        a transformed ztr
+      fi
+    else:  % Not a pair.  (Paths should also be clipped, but how?)
+      a transformed ztr
+    fi
+  else:  % No clipping.
+    a transformed ztr
+  fi
+enddef;
+
+fi  % SimpleZconv.
+
+% invzconv converts a variety of expressions from sharp -> graph coords.
+% The expressions include pairs, paths, and transforms.
+% This is an affine transform.
+
+vardef invzconv (expr a) =
+ a transformed invztr
+enddef;
+
+% vconv converts a vector v from graph -> sharp coords.
+% This is a linear (ie, vector) transform.
+
+vardef vconv (expr v) =
+ (v transformed ztr) - (origin transformed ztr)
+enddef;
+
+% invvconv converts a vector from sharp -> graph coords.
+% This is a linear (ie, vector) transform.
+
+vardef invvconv (expr v) =
+ (v transformed invztr) - (origin transformed invztr)
+enddef;
+
+%% Initial Setup.
+
+% active_plane is the active drawing plane.
+% currentpicture is unknown at this stage
+% (because it's set in beginchar),
+% so use a def, not a picture assignment.
+
+def active_plane = currentpicture enddef;
+
+def initpic =
+ setztr;
+ def active_plane = currentpicture enddef;
+ % Set drawpen to standard shape and size.
+ interim penwd := 0.5pt;
+ drawpen := pencircle scaled penwd yscaled aspect_ratio;
+ % Sets currentpen to drawpen.
+ pickup drawpen;
+ if ClipOn:
+   ClipPath := 1;
+   % Specified character boundary.
+   ClipPath[1] := rect (origin, (w,h));
+ fi
+ if debug:
+   message " DEBUG ";
+   message "Drawing Nominal Bounding Box Around MF Picture";
+   safedraw rect (origin, (w,h));
+   message " GUBED ";
+ fi
+enddef;
+
+%% Compatibility with older graphbase.mf (for fig2dev's genmf.c)
+
+def mfpicenv = enddef;
+def endmfpicenv = enddef;
+
+def bounds (expr a,b,c,d) =
+ xneg := a;
+ xpos := b;
+ yneg := c;
+ ypos := d;
+enddef;
+
+%% Character Wrapper.
+
+def beginmfpic (expr ch) =
+  beginchar (ch, (xpos-xneg)*xscale*unitlen, (ypos-yneg)*yscale*unitlen, 0);
+  initpic;
+enddef;
+
+def endmfpic =
+ if debug:
+  message " DEBUG ";
+  message "TFM charwd = " & decimal charwd & "pt#";
+  message "TFM charht = " & decimal charht & "pt#";
+  message " GUBED ";
+ fi
+ endchar;
+enddef;
+
+
+%% Extra Trigonometric and Hyperbolic Functions.
+% tand, cotd, acos, asin;
+% exp, ln, cosh, sinh, acosh, asinh.
+% NOTE:  acos and asin return angle in degrees.
+
+def tand (expr x) = (sind (x) / cosd (x)) enddef;
+def cotd (expr x) = (cosd (x) / sind (x)) enddef;
+
+def acos (expr x) = angle ((x, 1+-+x)) enddef;
+def asin (expr y) = angle ((1+-+y, y)) enddef;
+
+def exp primary X = (mexp (256 * X)) enddef;
+def ln  primary X = (mlog (X) / 256) enddef;
+
+vardef cosh primary X =
+  save temp;
+  temp = exp X;
+  (temp + 1/temp) / 2;
+enddef;
+
+vardef sinh primary X =
+  save temp;
+  temp = exp X;
+  (temp - 1/temp) / 2;
+enddef;
+
+def acosh (expr y) = ln (y + (y+-+1)) enddef;
+def asinh (expr y) = ln (y + (y++1)) enddef;
+
+
+%% Coordinate Systems and Transformations.
+
+% Coordinate Nesting.
+% Make this local, by using a (global) transform stack;
+% and transparent to METAFONT syntax, by using hide.
+% (For a primary expression, would use gobble instead of hide.)
+
+transform T_stack[];
+T_stack := 0;
+
+def T_push (expr T) =
+  T_stack[incr T_stack] := T;
+enddef;
+
+def T_pop (suffix $) =
+  if T_stack > 0:
+    $ := T_stack[T_stack];
+    T_stack := T_stack - 1;
+  fi
+enddef;
+
+def bcoords =
+  hide (T_push (ztr))
+enddef;
+
+def ecoords =
+  hide (T_pop (ztr))
+enddef;
+
+% Coordinate Changes.
+% Example:  `apply_t (rotated theta);'
+%   where Transformer is `rotated theta'.
+
+def apply_t (text Transformer) =
+  ztr := identity Transformer transformed ztr;
+%  currenttransform := identity Transformer transformed currenttransform;
+enddef;
+
+let xslant = slanted;  % (x+sy, y).
+
+def yslant primary s =  % (x, y+sx).
+  transformed
+   begingroup
+     transform T_;
+     origin transformed T_ = origin;
+     (1,0)  transformed T_ = (1,s);
+     (0,1)  transformed T_ = (0,1);
+     T_
+   endgroup
+enddef;
+
+def zslant primary p =  % (xu+yv, xv+yu), where p = (u,v).
+  transformed
+    begingroup
+      transform T_;
+      xpart T_ = ypart T_ = 0;
+      xxpart T_ = yypart T_ = xpart p;
+      xypart T_ = yxpart T_ = ypart p;
+      T_
+    endgroup
+enddef;
+
+def xyswap =  % swap X and Y axes.
+  zslant (0,1)
+enddef;
+
+def boost primary X =  % boosts for special relativity.
+  zslant (cosh X, sinh X)
+enddef;
+
+% Path Rotation.
+% Rotate path f about point p by angle th,
+% where f and p are in _graph_ coordinates,
+% and th is in _sharp_ coordinates.
+
+vardef rotatedpath (expr p,th) expr f =
+ f transformed ztr rotatedaround (p transformed ztr, th) transformed invztr
+enddef;
+
+
+%% Bitmaps, Clipping and Rendering.
+
+% Bitmap to Bitmap --- Bitwise Operations.
+
+% NB: `cull' is *unknown* to METAPOST, plain METAPOST, and mfplain.
+
+if metapost:
+  % p being a pair.
+  def keeping p = enddef;
+  % v being a picture.
+  def cull expr v = enddef;
+fi
+
+% Change a picture u to {0,1} (`monochrome') form.
+% Apply this before the other monochrome operations.
+
+def mono (suffix u) =
+  cull u keeping (1, infinity);
+enddef;
+
+% bitwise and.
+
+def andto (suffix u) (expr v) =
+ addto u also v;
+ cull u keeping (2,2);
+enddef;
+ 
+primarydef u picand v =
+ begingroup
+  picture t;
+  t=u+v;
+  cull t keeping (2,2);
+  t
+ endgroup
+enddef;
+
+% inclusive or.
+
+def orto (suffix u) (expr v) =
+ addto u also v;
+ cull u keeping (1,2);
+enddef;
+ 
+primarydef u picor v =
+ begingroup
+  picture t;
+  t=u+v;
+  cull t keeping (1,2);
+  t
+ endgroup
+enddef;
+
+% exclusive or.
+
+def xorto (suffix u) (expr v) =
+ addto u also v;
+ cull u keeping (1,1);
+enddef;
+ 
+primarydef u picxor v =
+ begingroup
+  picture t;
+  t=u+v;
+  cull t keeping (1,1);
+  t
+ endgroup
+enddef;
+ 
+% (nonsymmetric) difference.
+
+def subto (suffix u) (expr v) =
+ addto u also -v;
+ cull u keeping (1,1);
+enddef;
+ 
+primarydef u picsub v =
+ begingroup
+  picture t;
+  t=u-v;
+  cull t keeping (1,1);
+  t
+ endgroup
+enddef;
+ 
+% Contour to Bitmap --- Clipping and Filling.
+
+% (safely filled) interior of contour c,
+% where c is in _pixel_ coordinates;
+% adapted from _The METAFONTbook_'s "safefill".
+
+% plain.mf defines `.t_' as `transformed currenttransform';
+% currenttransform compensates for the aspect ratio of _pixels_,
+% and is set in mode_setup, which is called near the top of
+% grafbase.mf; see above.
+% (Reference:  _The METAFONTbook_, page 269.)
+
+vardef interior expr c =
+  save vs; picture vs; vs=nullpicture;
+  interim turningcheck := 0;
+  addto vs contour (c.t_) withpen nullpen;
+  cull vs dropping (0,0);
+  vs
+enddef;
+
+% (safely filled) interiors of contours cc[],
+% where cc[] are in _pixel_ coordinates;
+
+vardef interiors suffix cc =
+ save vss; picture vss; vss=nullpicture;
+ for i=1 upto cc:
+  orto (vss, interior cc[i]);
+ endfor
+ vss
+enddef;
+
+% derived bitmap operations.
+
+% clip picture vt to interior of cycle c,
+% where c is in _pixel_ coordinates.
+
+def clipto (suffix vt) expr c =
+ mono (vt);
+ andto (vt, interior c);
+enddef;
+
+% clip picture vt to interiors of cycles in path array cc,
+% where c is in _pixel_ coordinates.
+
+def clipsto (suffix vt, cc) =
+ mono (vt);
+ andto (vt, interiors cc);
+enddef;
+
+
+% clip copy of picture vt to interior of cycle c,
+% where c is in _pixel_ coordinates,
+% return result (which is a `subpicture' of vt).
+
+vardef clip (suffix vt) expr c =
+  mono (vt);
+  vt picand (interior c)
+enddef;
+
+% fill region inside c in picture vt,
+% where c is in _pixel_ coordinates.
+
+vardef picfill (suffix vt) expr c =
+  mono (vt);
+  orto (vt, interior c);
+enddef;
+
+% unfill region inside c in picture vt,
+% where c is in _pixel_ coordinates.
+
+vardef picunfill (suffix vt) expr c =
+  mono (vt);
+  subto (vt, interior c);
+enddef;
+
+% (return) reverse video of vt inside c,
+% where c is in _pixel_ coordinates.
+
+vardef picneg (suffix vt) expr c =
+  mono (vt);
+  (interior c) picsub vt
+enddef;
+
+% Rendering Paths --- Drawing and Filling.
+
+% draw path f in picture v using pen q,
+% where f is in _pixel_ coordinates.
+
+def shpath (suffix v) (expr q) (expr f) =
+  interim turningcheck := 0;
+  addto v doublepath (f.t_)
+    withpen q;
+enddef;
+
+% draw path d safely, return picture of drawing,
+% where d is in _pixel_ coordinates.
+% (Courtesy of Uwe Bonnes.)
+
+numeric minpenwd;
+minpenwd := 0.01pt;
+
+vardef picpath expr d =
+ save vs; picture vs; vs=nullpicture;
+ if penwd > minpenwd:
+   shpath (vs, drawpen) (d);
+   mono (vs);
+ fi
+ vs
+enddef;
+
+% drawing a path d safely in picture vt,
+% where d is in _pixel_ coordinates.
+
+def picdraw (suffix vt) expr d =
+ addto vt also (picpath d);
+enddef;
+
+% drawing a path d safely,
+% where d is in _pixel_ coordinates.
+
+def safedraw expr d =
+  picdraw (active_plane) d;
+  if ClipOn:
+    clipsto (active_plane, ClipPath);
+  fi
+enddef;
+
+% filling a region, the interior of c, safely,
+% where c is in _pixel_ coordinates.
+
+def safefill expr c =
+  if cycle c:
+    picfill (active_plane) c;
+    if ClipOn:
+      clipsto (active_plane, ClipPath);
+    fi
+  else:  % so we can see something
+    safedraw c;
+  fi
+enddef;
+
+% erasing a region (the interior of c) safely,
+% where c is in _pixel_ coordinates.
+% - really works this time -
+
+def safeunfill expr c =
+  if cycle c:
+    picunfill (active_plane) c;
+    if ClipOn:
+      clipsto (active_plane, ClipPath);
+    fi
+  else:  % so we can see something
+    safedraw c;
+  fi
+enddef;
+
+% draw path f and return path f,
+% where f is in _graph_ coordinates.
+
+vardef drawn expr f =
+ safedraw zconv (f);
+ f
+enddef;
+
+% fill contour c and return contour c,
+% where c is in _graph_ coordinates.
+
+vardef filled expr c =
+ safefill zconv (c);
+ c
+enddef;
+
+% unfill contour c and return contour c,
+% where c is in _graph_ coordinates.
+
+vardef unfilled expr c =
+ safeunfill zconv (c);
+ c
+enddef;
+
+
+%% Shading and Hatching.
+
+% Shading
+% - expressed mainly in _pixel_ coordinates.
+
+% A closed path representing one dot of unit size
+% (one pixel across is recommended).
+path dotpath;
+
+% Initially, set dotpath to a circle.
+dotpath := fullcircle;
+
+% Return picture that renders specified apath path to specified scale.
+% We use ceiling to ensure visibility.
+
+vardef setdot (expr apath) (expr scale) =
+  if cycle apath:
+    interior
+  else:
+    if debug:
+      errhelp ("I hope you don't mind");
+      errmessage ("setdot with open `boundary', drawing curve instead");
+    fi
+    picpath
+  fi
+  (apath scaled ceiling (scale))
+enddef;
+
+% Picture containing one dot.
+picture onedot;
+
+% Initially, set onedot to picture of initial dotpath scaled 0.5pt.
+onedot := setdot (dotpath, 0.5pt);
+
+% Draw picture w at position p in picture v,
+% where p is in _pixel_ coordinates.
+
+def picdot (suffix v) (expr w) (expr p) =
+  addto v also (w shifted (hroundpair (p.t_)));
+enddef;
+
+% Draw the onedot picture
+% at position p (in _pixel_ coordinates)
+% in active drawing plane.
+
+def pixdot (expr p) =
+  picdot (active_plane, onedot, p);
+enddef;
+
+% Draw the onedot picture
+% at position p (in _graph_ coordinates)
+% in active drawing plane.
+
+def ourdot (expr p) =
+  pixdot (zconv (p));
+enddef;
+
+
+% Whether to show bounding boxes (for debugging purposes).
+
+boolean showbbox;
+showbbox := false;
+
+
+% Calculate tight bounding box points (ll, ur) for path g.
+% g is in _pixel_ coordinates.
+
+vardef tightbbox (expr g) (suffix ll, ur) =
+  % vertical tangent:
+  def vtang (expr x) =
+    (x, -infinity)--(x, infinity)
+  enddef;
+  % horizontal tangent:
+  def htang (expr y) =
+    (-infinity, y)--(infinity, y)
+  enddef;
+  % xlimit(x) = true iff vtang(x) does not intersect path g:
+  vardef xlimit (expr x) =
+    (xpart (g intersectiontimes (vtang(x))) < 0)
+  enddef;
+  % ylimit(y) = true iff htang(y) does not intersect path g:
+  vardef ylimit (expr y) =
+    (xpart (g intersectiontimes (htang(y))) < 0)
+  enddef;
+  save minx, maxx, miny, maxy;
+  numeric minx, maxx, miny, maxy;
+  minx := (solve xlimit (-infinity, xpart point 1 of g));
+  maxx := (solve xlimit ( infinity, xpart point 1 of g));
+  miny := (solve ylimit (-infinity, ypart point 1 of g));
+  maxy := (solve ylimit ( infinity, ypart point 1 of g));
+  ll := (minx, miny);
+  ur := (maxx, maxy);
+  if showbbox:
+    safedraw (rect (ll, ur));
+  fi
+enddef;
+
+% calculate tight bounding box points (ll, ur) for path array g.
+% g is in _pixel_ coordinates.
+
+vardef tbbox (suffix g) (suffix ll, ur) =
+  save gll, gur;
+  pair gll, gur;
+  for i=1 upto g:
+    tightbbox (g[i], gll[i], gur[i]);
+  endfor
+  gll = gur = g;
+  ll := minpair (gll);
+  ur := maxpair (gur);
+  if showbbox:
+    safedraw (rect (ll, ur));
+  fi
+enddef;
+
+% calculate loose bounding box points (ll, ur) for path g.
+% g is in _pixel_ coordinates.
+
+vardef bbox (expr g) (suffix ll, ur) =
+  ur := ll := point 0 of g;
+  save p; pair p[];
+  for i=0 upto length g:
+    p1 := point i of g;
+    p2 := precontrol i of g;
+    p3 := postcontrol i of g;
+    p := 4;
+    p4 := ll;
+    ll := minpair (p);
+    p4 := ur;
+    ur := maxpair (p);
+  endfor
+  if showbbox:
+    safedraw (rect (ll, ur));
+  fi
+enddef;
+
+
+% shade interior of path f with dots,
+% of pre-specified shape and size (see setdot macro),
+% spaced sp apart,
+% where f is in _graph_ coordinates,
+% and sp is in _pixel_ coordinates.
+% Return f.
+
+vardef shade (expr sp) expr f =
+ save g; path g; g := zconv (f);
+ if not cycle g:  % so we can see something
+  safedraw g;
+  message "attempt to shade open curve; drawing curve instead";
+ elseif sp<=0:
+  safefill g;
+ else:
+  save ll, ur; pair ll, ur;
+  bbox (g, ll, ur);
+  ll := sp * (ceilingpair (ll/sp));
+  save mn; pair mn;
+  mn := floorpair ((ur-ll)/sp);
+  m  := xpart mn;
+  n  := ypart mn;
+  twosp := 2*sp;
+  save p; pair p[];
+  p2 := ll;
+  picture v;
+  v := nullpicture;
+  for i=0 upto m:
+   p3 := p2 if odd i: + (0,sp) fi;
+   for j=0 upto n:
+    if (not odd (i+j)):
+     picdot (v, onedot, p3);
+     p3 := p3 + (0,twosp);
+    fi
+   endfor
+   p2:=p2+(sp,0);
+  endfor
+  addto active_plane also
+    clip(v) g;
+ fi
+ f
+enddef;
+
+
+% Given:
+% a picture variable v_c,
+% an affine transform CT,
+% a spacing sp,
+% and an upright box (with edges xa, xb, ya, yb)
+% specified in the coordinate system that CT determines.
+% Then:
+% hatch the interior of the box in the picture,
+% using lines that in that coordinate system are horizontal
+% and spaced sp units apart.
+% Notes:
+% 1.  sp must be strictly positive.
+% 2.  CT, xa, xb, ya, yb, and sp are in _pixel_ coordinates.
+% 3.  xa, xb, ya, and yb are the left, right, bottom and top
+%     edges of the box.
+
+vardef thatchf (suffix v_c) (expr CT, sp, xa, xb, ya, yb) =
+  % Number of hatch lines.
+  save m; numeric m;
+  m := ceiling (abs (yb - ya) / sp);
+  save p; pair p[];  % In Pixel Coords.
+  % Hatch lines have same alignment, spacing and orientation.
+  % Displacement from one hatch line to the next.
+  p1 := sp * up;
+  % Y coordinate of first hatch line.
+  save yc; numeric yc;
+  yc := sp * ceiling (ya/sp);
+  % Endpoints of first hatch line.
+  p2 := (xa, yc);
+  p3 := (xb, yc);
+  for i=1 upto m:
+   % The next source line does all the drawing.
+   shpath (v_c, hatchpen) ((p2--p3) transformed CT);
+   p2 := p2+p1;
+   p3 := p3+p1;
+  endfor
+enddef;
+
+% Hatch interior of path f
+% with lines at angle theta,
+% spaced sp apart.
+% where f is in _graph_ coordinates,
+% and sp is in _pixel_ coordinates.
+
+vardef thatch (expr sp, theta) expr f =
+ % g is in _pixel_ coordinates.
+ save g; path g; g := zconv (f);
+ if not cycle g:  % so we can see something
+  message "attempt to hatch open curve; drawing curve instead";
+  safedraw g;
+ elseif sp<=0:
+  safefill g;
+ else:
+  save v_c; picture v_c;
+  v_c := nullpicture;
+  save CT; transform CT;
+  CT := identity rotated theta;
+  save ll, ur; pair ll, ur;
+  bbox (g transformed inverse CT, ll, ur);
+  save xa, xb, ya, yb; numeric xa, xb, ya, yb;
+  (xa, ya) = ll;
+  (xb, yb) = ur;
+  % Hatch interior of bounding box.
+  thatchf (v_c, CT, sp, xa, xb, ya, yb);
+  % Clip to interior of path g.
+  addto active_plane also
+    clip(v_c) g;
+%    v_c;
+ fi
+ f
+enddef;
+
+
+% Hatch interior of path f with horizontal lines spaced sp apart.
+% where f is in _graph_ coordinates,
+% and sp is in _pixel_ coordinates.
+
+vardef hhatch (expr sp) expr f =
+  thatch (sp, 0 deg) f
+enddef;
+
+% Hatch interior of path f with vertical lines spaced sp apart.
+% where f is in _graph_ coordinates,
+% and sp is in _pixel_ coordinates.
+
+vardef vhatch (expr sp) expr f =
+  thatch (sp, 90 deg) f
+enddef;
+
+% Left-hatch interior of path f with lines spaced sp apart,
+% where f is in _graph_ coordinates,
+% and sp is in _pixel_ coordinates.
+% Return f.
+
+vardef lhatch (expr sp) expr f =
+  thatch (sp, -45 deg) f
+enddef;
+
+% Right-hatch interior of path f with lines spaced sp apart,
+% where f is in _graph_ coordinates,
+% and sp is in _pixel_ coordinates.
+% Return f.
+
+vardef rhatch (expr sp) expr f =
+  thatch (sp, 45 deg) f
+enddef;
+
+% Cross-hatch interior of path f with lines spaced sp apart,
+% where f is in _graph_ coordinates,
+% and sp is in _pixel_ coordinates.
+
+vardef xhatch (expr sp) expr f =
+ lhatch (sp) rhatch (sp) f
+enddef;
+
+
+%% Tiles.
+
+% environment for a tile `atile', drawn with unit length
+% `unit', with width `width' units and height `height' units.
+% If `clipon' is true, clip the drawing to the tile's
+% (width x height) boundary.
+
+def tile (suffix atile) (expr unit, width, height, clipon) =
+ picture atile.pic; atile.pic=nullpicture;
+ % for reference by `tess' macro:
+ numeric atile.wd, atile.ht;
+ atile.wd=width;
+ atile.ht=height;
+ begingroup
+  save active_plane;
+  def active_plane = atile.pic enddef;
+  save wtr; transform wtr;
+  wtr = identity scaled unit;
+  save ClipOn; boolean ClipOn;
+  if clipon:
+   ClipOn := true;
+   save ClipPath; path ClipPath[];
+   ClipPath = 1;
+   ClipPath[1] =
+     ((0,0)--(width,0)--(width,height)--(0,height)--cycle)
+     transformed wtr;
+  else:
+   ClipOn := false;
+  fi
+enddef;
+
+def endtile =
+ endgroup
+enddef;
+
+% test whether atile is really a tile.
+
+def is_tile (suffix atile) =
+  ((picture atile.pic) and
+   (numeric atile.wd) and
+   (numeric atile.ht) and
+   (boolean atile.clipon))
+enddef;
+
+% tesselation of interior of closed path c,
+% using tile `atile'.
+% c is in _graph_ units.
+% return c.
+
+vardef tess (suffix atile) expr c =
+ save g; path g; g := zconv (c);
+ if cycle g:
+  save ll, ur; pair ll, ur;
+  bbox (g, ll, ur);
+  save a, b; numeric a, b;
+  if not is_tile (atile):
+    errhelp ("Please check the faulty definition of the `tile'");
+    errmessage ("tess given invalid tile");
+  fi
+  a = atile.wd;
+  b = atile.ht;
+  save m[], n[];
+  numeric m[], n[];
+  m1 = floor   ((xpart ll) / a);
+  m2 = ceiling ((xpart ur) / a);
+  n1 = floor   ((ypart ll) / b);
+  n2 = ceiling ((ypart ur) / b);
+  save vs;
+  picture vs;
+  vs := nullpicture;
+  % fill vs with rectangular tesselation large enough
+  % to cover interior of g:
+  for i=m1 upto m2:
+   for j=n1 upto n2:
+    addto vs also (atile.pic shifted (i*a, j*b);
+   endfor
+  endfor
+  % trim tesselation to interior of g:
+  clipto (vs) g;
+  addto active_plane also vs;
+ else:  % so we can see something
+  safedraw g;
+  message "attempt to tesselate open curve; drawing curve instead";
+ fi
+ c
+enddef;
+
+%% Dots and Dashes.
+
+% Draw dashed curve along path f;
+% f is in _graph_ coordinates;
+% return f.
+
+vardef dashed (expr dlen, dgap) expr f =
+ save dashsize; numeric dashsize; dashsize := dlen;
+ save dashgap; numeric dashgap; dashgap := dgap;
+ save g; path g; g := zconv (f);
+ save dp; numeric dp; path dp[];
+ dashlist (dp) (g);
+ for i=1 upto dp:
+   safedraw dp[i];
+ endfor
+ f
+enddef;
+
+% Draw dotted curve along path f;
+% f is in _graph_ coordinates;
+% return f.
+
+vardef dotted (expr dsize, dgap) expr f =
+ save dotgap; numeric dotgap; dotgap := dgap;
+ save g; path g; g := zconv (f);
+ save dp; numeric dp; pair dp[];
+ dotlist (dp) (g);
+ onedot := setdot (dotpath, dsize);
+ for i=1 upto dp:
+   pixdot (dp[i]);
+ endfor
+ f
+enddef;
+
+
+%% Points.
+
+% ptwd is a numeric scale factor,
+% b is a pair;
+% return a path representing
+% a point
+% with diameter ptwd
+% located at b.
+% All quantities are in _pixel_ units. 
+
+vardef bpoint (expr ptwd, b) =
+  fullcircle scaled ptwd shifted b
+enddef;
+
+% Draw discs with _pixel_ diameter ptwd
+% at the _graph_ locations listed in the text t.
+% If filled is true, make the discs black,
+% otherwise make them white with a black boundary.
+
+vardef pointd (expr ptwd, filled) (text t) =
+ save f; path f;  % in _graph_ coords.
+ for a=t:
+  f := bpoint (ptwd, zconv (a));
+  if filled:
+    safefill f;
+  else:
+    safeunfill f;
+    safedraw f;
+  fi
+ endfor
+enddef;
+
+%% Arrows.
+% arrowheads are in _pixel_ coordinates.
+
+newinternal hdwdr, hdten;
+interim hdwdr := 1;
+interim hdten := 1;
+
+boolean hfilled;
+hfilled := false;
+
+% wr is in _pixel_ coordinates;
+% tens is a pure number;
+% fil is _boolean_.
+
+def headshape (expr wr, tens, fil) =
+ interim hdwdr := wr;
+ interim hdten := tens;
+ hfilled := fil;
+enddef;
+
+% initial arrowhead shape.
+headshape (1, 1, false);
+
+% front, back and hdwdr are in _pixel_ coords.
+
+vardef head (expr front, back, hdwdr, tens, filled) =
+ save p, side;
+ pair p[], side;
+ side := (hdwdr/2) *
+   ((front-back) rotated 90);
+ p1 := back + side;
+ p2 := back - side;
+ save f; path f;
+ f :=
+   p1..tension tens..{front-back}front{back-front}..tension tens..p2;
+ if filled:
+   safefill (f--cycle);
+ fi
+ safedraw f;
+enddef;
+
+% hlen, hrot and hback are in _pixel_ coords.
+% f is in _graph_ coords.
+% return f.
+
+vardef headpath (expr hlen, hrot, hback) expr f =
+ save g; path g; g := zconv (f);
+ save P; pair P[];
+ P2 := point     (length g) of g;
+ P1 := direction (length g) of g;
+ if P1 <> (0,0) :
+  P3 := ((unitvector (P1)) rotated hrot);
+  P4 := P2 - (hback * P3);
+  P5 := P4 - (hlen  * P3);
+  head (P4, P5, hdwdr, hdten, hfilled);
+  if debug:
+    message " DEBUG ";
+    message "P1 to P5 :";
+    show P1, P2, P3, P4, P5;
+    message " GUBED ";
+  fi
+ fi
+ f
+enddef;
+
+% hlen is in _pixel_ coordinates;
+% f is in _graph_ coords.
+
+def arrowdraw (expr hlen) (expr f) =
+ safedraw zconv (f);
+ store (trash) headpath (hlen, 0, 0pt) f;
+enddef;
+
+
+%% Axes, Axis Tic Marks, and Grid.
+
+% hlen is in _pixel_ coords.
+% axes are described by xneg, xpos, yneg and ypos,
+% which are in _graph_ coords.
+
+def axes (expr hlen) =
+ arrowdraw (hlen) ((0,yneg) .. (0,ypos));
+ arrowdraw (hlen) ((xneg,0) .. (xpos,0));
+enddef;
+
+% Axis Tic Marks are at right angles to axes,
+% and have length len.
+
+% len is in _pixel_ Y coords.
+% t is a list of _graph_ X coords.
+
+vardef xmarks (expr len) (text t) =
+ % P is position on axis, tic is tic mark.
+ save tic, P;
+ pair tic, P;
+ tic := (len/2) * unitvector (vconv (right)) rotated 90;
+ for a=t:
+   P := zconv (a * right);
+   safedraw (((-tic)..tic) shifted P);
+ endfor
+enddef;
+
+% len is in _pixel_ X coords.
+% t is a list of _graph_ Y coords.
+
+vardef ymarks (expr len) (text t) =
+ save tic, P;
+ pair tic, P;
+ tic := (len/2) * unitvector (vconv (up)) rotated 90;
+ for a=t:
+   P := zconv (a * up);
+   safedraw (((-tic)..tic) shifted P);
+ endfor
+enddef;
+
+% Grid.
+
+% Draw dots at each grid coordinate.
+% xspace, yspace = spacings between grid coordinates, in _graph_ coords.
+
+vardef grid (expr xspace, yspace) =
+ for x=xneg step xspace until xpos:
+ for y=yneg step yspace until ypos:
+   ourdot ((x, y));
+ endfor
+ endfor
+enddef;
+
+
+%% Upright Rectangles.
+% coordinate-independent.
+
+vardef rect (expr ll, ur) =
+  ll--(xpart ll,ypart ur)--
+  ur--(xpart ur,ypart ll)--cycle
+enddef;
+
+
+%% Path Construction.
+% coordinate-independent.
+
+% general path construction
+
+vardef mkpath (expr smooth,cyclic) (suffix pts) =
+ if smooth:
+  mksmooth (cyclic, pts)
+ else:
+  mkpoly (cyclic, pts)
+ fi
+enddef;
+
+
+%% Polylines, including Polygons.
+% coordinate-independent.
+
+% polyline construction
+% pts is both an array of pairs or paths,
+% and a count of its members (from 1 to pts). 
+
+vardef mkpoly (expr cyclic) (suffix pts) =
+ for i=1 upto pts-1:
+  pts[i]--
+ endfor
+ pts[pts]
+ if cyclic:
+  --cycle
+ fi
+enddef;
+
+vardef polyline (expr cyclic) (text t) =
+ textpairs (p,t);
+ mkpoly (cyclic, p)
+enddef;
+
+
+%% Smooth Curves.
+% coordinate-independent.
+
+% smooth path construction
+
+vardef mksmooth (expr cyclic) (suffix pts) =
+ if cyclic:
+  pts[1]{pts[2]-pts[pts]}
+ else:
+  pts[1]
+ fi
+ for i=2 upto pts-1:
+  ..pts[i]{pts[i+1]-pts[i-1]}
+ endfor
+ if cyclic:
+  ..pts[pts]{pts[1]-pts[pts-1]}..cycle
+ else:
+  ..pts[pts]
+ fi
+enddef;
+
+vardef curve (expr cyclic) (text t) =
+ textpairs (p,t);
+ mksmooth (cyclic, p)
+enddef;
+
+% quadratic B-splines.
+% p[] == B-spline control points,
+% p in number.
+
+vardef openqbs (text t) =
+  textpairs (p,t);
+  for i=1 upto p-2:
+    0.5[p[i],p[i+1]]
+    ..controls 1/6[p[i+1],p[i]]
+           and 1/6[p[i+1],p[i+2]]..
+  endfor
+  0.5[p[p-1],p[p]]
+enddef;
+
+vardef closedqbs (text t) =
+  textpairs (p,t);
+  p[p+1]:=p1;
+  p[p+2]:=p2;
+  for i=1 upto p:
+    0.5[p[i],p[i+1]]
+    ..controls 1/6[p[i+1],p[i]]
+           and 1/6[p[i+1],p[i+2]]..
+  endfor
+  cycle
+enddef;
+
+% cubic B-splines.
+
+vardef mkopencbs (suffix b) =
+  for i=1 upto b-3:
+    (b[i]+4b[i+1]+b[i+2])/6
+    ..controls 1/3[b[i+1],b[i+2]]
+           and 2/3[b[i+1],b[i+2]]..
+  endfor
+  (b[b-2]+4b[b-1]+b[b])/6
+enddef;
+
+vardef opencbs (text t) =
+  textpairs (b,t);
+  mkopencbs (b)
+enddef;
+
+vardef mkclosedcbs (suffix b) =
+  b[b+1]:=b1;
+  b[b+2]:=b2;
+  for i=1 upto b:
+    (b[i]+4b[i+1]+b[i+2])/6
+    ..controls 1/3[b[i+1],b[i+2]]
+           and 2/3[b[i+1],b[i+2]]..
+  endfor
+  cycle
+enddef;
+
+vardef closedcbs (text t) =
+  textpairs (b,t);
+  mkclosedcbs (b)
+enddef;
+
+
+%% Path Closure.
+% coordinate-independent.
+%% QUESTION:  How to close open paths while retaining their original shape?
+
+% path f closed by line segment.
+
+vardef lclosed expr f =
+ f
+ if not cycle f:
+   --cycle
+ fi
+enddef;
+
+% close path f in manner of mksmooth.
+
+vardef sclosed expr f =
+ if cycle f:
+  f
+ else:
+  save n; numeric n;
+  n := length f;  % number of Bezier segments in f
+  if n <= 1:  % single Bezier segment (n=1), or single point (n=0)
+   f..cycle
+  else:  % (n >= 2)
+   (point 0 of f){(point 1 of f)-(point infinity of f)}
+   ..(subpath (1,n-1) of f)
+   ..(point infinity of f){(point 0 of f)-(point (n-1) of f)}
+   ..cycle
+  fi
+ fi
+enddef;
+
+% path f closed by bezier.
+
+vardef bclosed expr f =
+ f
+ if not cycle f:
+   ..cycle
+ fi
+enddef;
+
+% conversion of Bezier segment key points, z,
+% to cubic B-spline control points, b.
+
+def ztob (suffix z, b) =
+  save b; pair b[];
+  b := 4;
+  b1 = 6z1-7z2+2z3;
+  b2 =     2z2- z3;
+  b3 =    - z2+2z3;
+  b4 =     2z2-7z3+6z4;
+enddef;
+
+% closure of path f by a cubic B-spline.
+
+vardef cbclosed expr f =
+ if cycle f:
+  f
+ else:
+  save p; pair p[];
+  p1 := point 0 of f;
+  p2 := postcontrol 0 of f;
+  p3 := precontrol 1 of f;
+  p4 := point 1 of f;
+  ztob (p,a);
+  n := length f;
+  p1 := point (n-1) of f;
+  p2 := postcontrol (n-1) of f;
+  p3 := precontrol infinity of f;
+  p4 := point infinity of f;
+  ztob (p,b);
+  b1 := b3;
+  b2 := b4;
+  b3 := a1;
+  b4 := a2;
+  f..mkopencbs(b)..cycle
+ fi
+enddef;
+
+
+%% Circles and Ellipses.
+% coordinate-independent.
+
+vardef ellipse (expr center, radx, rady, angle) =
+ save t;
+ transform t;
+ t:=identity xscaled (2*radx)
+   yscaled (2*rady) rotated angle
+   shifted center;
+ fullcircle transformed t
+enddef;
+
+def circle (expr center,rad) =
+ ellipse (center,rad,rad,0)
+enddef;
+
+
+%% Circular Arcs.
+% coordinate-independent.
+
+% center-point-sweep form of arc
+
+vardef arc (expr center, from, sweep) =
+ save f; path f;
+ f := from;
+ if (center<>from) and (sweep<>0):
+   n := ceiling (abs(sweep)/45) + 1;
+   if n<3: n := 3; fi
+   theta := sweep/(n-1);
+   save p,q; pair p,q;
+   p := from;
+   for i=2 upto n:
+     p := p rotatedabout (center, theta);
+     q := (p-center) rotated 90;
+     if theta<0:  q := -q;  fi
+     f := f..p{unitvector q};
+   endfor
+ fi
+ f
+enddef;
+
+% (0.5)[from,to] is mid point of chord across arc.
+% cotd (sweep/2) is the displacement of ...
+
+def arccenter (expr from, to, sweep) =
+ ((0.5)[from,to]
+  if (sweep mod 360) <> 0:
+    + ((cotd (sweep/2)) * ((to-from) rotated 90) / 2)
+  fi)
+enddef;
+
+% point-point-sweep form of arc
+
+vardef arcpps (expr from, to, sweep) =
+ save center; pair center;
+ center := arccenter (from,to,sweep);
+ arc (center, from, sweep)
+enddef;
+
+% modified polar --
+
+% center, angle, angle, radius
+
+vardef arcplr (expr center, frtheta, totheta, rad) =
+ save from; pair from;
+ from:=center+rad*(dir frtheta);
+ arc (center, from, totheta-frtheta)
+enddef;
+
+% center-point-sweep form
+
+def arccps (expr center, from, theta) =
+ (arc (center, from, theta))
+enddef;
+
+% point-point-point form
+
+vardef arcppp (expr first, second, third) =
+ save sweep; numeric sweep;
+ sweep:=2*(angle(third-second)-angle(second-first));
+ sweep:=sweep mod 720;
+ if sweep > 360: sweep:=sweep-720; fi
+ critical:=5;
+ if abs(sweep) <= critical:  % center may blow out
+  save p; pair p[];
+  p:=3;
+  p1:=first;
+  p2:=second;
+  p3:=third;
+  mksmooth (false,p)
+ else:
+  save m, d, center;
+  pair m[], d[], center;
+  m1:=(0.5)[first,second]; d1:=(second-first) rotated 90;
+  m2:=(0.5)[second,third]; d2:=(third-second) rotated 90;
+  center = m1+whatever*d1 = m2+whatever*d2;
+  arc (center,first,sweep)
+ fi
+enddef;
+
+
+%% Polar Coordinates.
+% coordinate-independent.
+
+% polar to rectangular conversion:  (r,th) -> (x,y) = r * dir (th).
+
+vardef polar (expr p) =
+  (xpart p) * dir (ypart p)
+enddef;
+
+
+%% Turtle.
+% coordinate-independent.
+
+% Argument t is a list of graph coord. pairs.
+% First item in list t is starting point,
+% rest are successive moves.
+
+vardef turtle (text t) =
+ save p; pair p[]; p:=0;
+ for a=t:
+  p[incr p] := if p<>1:  p[p-1] +  fi  a;
+ endfor
+ mkpoly (false, p)
+enddef;
+
+
+%% Sectors.
+% coordinate-independent.
+
+vardef sector (expr center, rad, frtheta, totheta) =
+ save from; pair from;
+ if debug:
+   message " DEBUG ";
+   message "sector's center, rad, frtheta, totheta: ";
+   show center, rad, frtheta, totheta;
+   message " GUBED ";
+ fi
+ from:=center+rad*(dir frtheta);
+ if debug:
+   message " DEBUG ";
+   message "sector's from: ";
+   show from;
+   message " GUBED ";
+ fi
+ center -- arc (center,from,totheta-frtheta) -- cycle
+enddef;
+
+
+%% Utility Functions.
+% coordinate-independent.
+
+% the identity function.
+def id (expr x) =
+  x
+enddef;
+
+
+%% Plotting of functions.
+% coordinate-independent.
+
+% In these macros, if the boolean argument `smooth' then the path
+% returned will be a B\'ezier, otherwise it will be a polyline.
+% In mkfcn, for example, the parameter values determining the points
+% through which the path interpolates begin at bmin, and step by bst
+% until bmax is reached or exceeded.
+
+% mkfcn: convert function `pf : (x, y) = pf (t)' to a path.
+% pf : numeric -> pair.
+% domain interpreted as parameter values,
+% codomain as cartesian coordinate pairs.
+
+vardef mkfcn (expr smooth) (expr bmin, bmax, bst) (text pf) =
+ save p; pair p[]; p := 0;
+ for bv = bmin step bst until bmax+(bst/2):
+   p[incr p] := pf (bv);
+ endfor
+ mkpath (smooth, false, p)
+enddef;
+
+let tfcn = mkfcn;
+
+% parafcn: like tfcn, but the text argument is a literal pair
+% expression `(fa(t), fb(t))' in the literal `t'.
+
+vardef parafcn (expr smooth) (expr bmin, bmax, bst) (text pf) =
+ save p; pair p[]; p := 0;
+ for t = bmin step bst until bmax+(bst/2):
+   p[incr p] := pf;
+ endfor
+ mkpath (smooth, false, p)
+enddef;
+
+% xfcn: convert function `fx : y = f (x)' to a path.
+% fx : numeric -> numeric.
+% domain interpreted as X coordinate,
+% codomain as Y coordinate.
+% Return the path.
+
+vardef xfcn (expr smooth) (expr xmin, xmax, st) (text fx) =
+   def fp (expr x) =
+     (x, fx(x))
+   enddef;
+   mkfcn (smooth) (xmin, xmax, st) (fp)
+enddef;
+
+% function: like xfcn, but the text argument is a literal numeric
+% expression `fx(x)' in the literal `x'.
+
+vardef function (expr smooth) (expr xmin, xmax, st) (text fx) =
+   def fp (expr x) =
+     (x, fx)
+   enddef;
+   mkfcn (smooth) (xmin, xmax, st) (fp)
+enddef;
+
+% rfcn: convert function `ft : r = ft (\theta)' to a path.
+% ft : numeric -> numeric.
+% domain interpreted as angle in degrees,
+% codomain as radial distance from origin.
+
+vardef rfcn (expr smooth) (expr tmin, tmax, st) (text ft) =
+   def fq (expr t) =
+     (ft(t) * (dir t))
+   enddef;
+   mkfcn (smooth) (tmin, tmax, st) (fq)
+enddef;
+
+% plrfcn: like rfcn, but the text argument is a literal numeric
+% expression `ft(t)' in the literal `t' which represents the
+% angle \theta.
+
+vardef plrfcn (expr smooth) (expr tmin, tmax, st) (text ft) =
+   def fq (expr t) =
+     (ft * (dir t))
+   enddef;
+   mkfcn (smooth) (tmin, tmax, st) (fq)
+enddef;
+
+%% Overlays - taken from MFbook, p 295.  (Bruce Leban)
+
+picture totalpicture;
+boolean totalnull, currentnull;
+
+def clearit =
+  currentpicture := totalpicture := nullpicture;
+  currentnull := totalnull := true;
+enddef;
+
+def keepit =
+  mono (currentpicture);
+  addto totalpicture also currentpicture;
+  currentpicture := nullpicture;
+  totalnull := currentnull;
+  currentnull := true;
+enddef;
+
+def addto_currentpicture =
+  currentnull := false;
+  addto currentpicture
+enddef;
+
+def mergeit (text do) =
+  if totalnull:
+    do currentpicture
+  elseif currentnull:
+    do totalpicture
+  else:
+    begingroup
+      save v; picture v;
+      v:=currentpicture;
+      mono (v);
+      addto v also totalpicture;
+      do v
+    endgroup
+  fi
+enddef;
+
+def shipit =
+  mergeit (shipout)
+enddef;
+
+def showit_ =
+  mergeit (show_)
+enddef;
+
+def show_ suffix v =
+  display v inwindow currentwindow
+enddef;
+
+%%%
+%%%  end  grafbase.mf
+%%%
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=32;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/032doublepoint.fig (char 33)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (5.000000, 8.292000));
+penwd := 0.29pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  filled circle((3.000000,6.292000),0.500000);
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.250000, 7.292000),
+       (1.000000, 8.292000),
+       (2.000000, 8.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 8.042000),
+       (5.000000, 8.292000),
+       (4.750000, 7.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (5.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=33;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/033overcrossing.fig (char 34)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.500000, 6.792000),
+       (1.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.250000, 7.292000),
+       (1.000000, 8.292000),
+       (2.000000, 8.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (5.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 4.292000),
+       (3.500000, 5.792000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 8.042000),
+       (5.000000, 8.292000),
+       (4.750000, 7.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=34;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/034undercrossing.fig (char 35)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.250000, 7.292000),
+       (1.000000, 8.292000),
+       (2.000000, 8.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (5.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (2.500000, 5.792000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 8.042000),
+       (5.000000, 8.292000),
+       (4.750000, 7.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.500000, 6.792000),
+       (5.000000, 8.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=35;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/035fourwheel.fig (char 36)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.000000, 7.292000),
+       (1.250000, 8.042000));
+  store (curpath)
+  drawn circle((3.000000,6.292000),1.414167);
+  store (curpath)
+  drawn polyline(false)
+      ((2.000000, 5.292000),
+       (1.250000, 4.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 7.292000),
+       (4.750000, 8.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 5.292000),
+       (4.750000, 4.542000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=36;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/036pentagon.fig (char 37)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(true)
+      ((3.000000, 8.104500),
+       (1.097500, 6.722833),
+       (1.824167, 4.486167),
+       (4.175833, 4.486167),
+       (4.902500, 6.722833),
+       (3.000000, 8.104500));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=37;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/037isolatedchord.fig (char 38)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn arcppp((1.687500,5.292000), (3.000000,6.604500), (4.312500,5.292000));
+penwd := 8.77pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 5.292000),
+       (5.000000, 5.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=38;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/038righttrefoil.fig (char 39)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((3.514167, 6.997000),
+       (3.512500, 6.997000),
+       (3.509167, 6.997833),
+       (3.502500, 6.997833),
+       (3.491667, 6.998667),
+       (3.477500, 7.000333),
+       (3.458333, 7.002000),
+       (3.434167, 7.003667),
+       (3.406667, 7.006167),
+       (3.374167, 7.008667),
+       (3.338333, 7.011167),
+       (3.299167, 7.014500),
+       (3.258333, 7.017000),
+       (3.215833, 7.019500),
+       (3.172500, 7.022000),
+       (3.128333, 7.024500),
+       (3.085000, 7.027000),
+       (3.042500, 7.028667),
+       (3.000833, 7.030333),
+       (2.960833, 7.031167),
+       (2.921667, 7.032000),
+       (2.884167, 7.032833),
+       (2.848333, 7.032833),
+       (2.813333, 7.032000),
+       (2.780000, 7.031167),
+       (2.748333, 7.029500),
+       (2.717500, 7.027000),
+       (2.687500, 7.025333),
+       (2.657500, 7.022000),
+       (2.629167, 7.018667),
+       (2.600833, 7.014500),
+       (2.572500, 7.009500),
+       (2.544167, 7.004500),
+       (2.516667, 6.998667),
+       (2.490000, 6.993667),
+       (2.462500, 6.987000),
+       (2.435833, 6.980333),
+       (2.408333, 6.972833),
+       (2.380833, 6.965333),
+       (2.352500, 6.957000),
+       (2.324167, 6.947833),
+       (2.295833, 6.938667),
+       (2.266667, 6.928667),
+       (2.236667, 6.917833),
+       (2.207500, 6.907000),
+       (2.177500, 6.895333),
+       (2.147500, 6.883667),
+       (2.116667, 6.871167),
+       (2.086667, 6.857833),
+       (2.055833, 6.844500),
+       (2.025833, 6.830333),
+       (1.995000, 6.816167),
+       (1.965000, 6.802000),
+       (1.935833, 6.787000),
+       (1.906667, 6.772000),
+       (1.877500, 6.757000),
+       (1.849167, 6.741167),
+       (1.820833, 6.726167),
+       (1.794167, 6.710333),
+       (1.767500, 6.694500),
+       (1.741667, 6.678667),
+       (1.715833, 6.662833),
+       (1.691667, 6.647833),
+       (1.667500, 6.632000),
+       (1.645000, 6.616167),
+       (1.622500, 6.601167),
+       (1.600833, 6.585333),
+       (1.580000, 6.569500),
+       (1.559167, 6.554500),
+       (1.539167, 6.538667),
+       (1.515833, 6.519500),
+       (1.493333, 6.501167),
+       (1.470833, 6.481167),
+       (1.449167, 6.462000),
+       (1.427500, 6.442000),
+       (1.405833, 6.421167),
+       (1.385000, 6.399500),
+       (1.365000, 6.377833),
+       (1.345000, 6.356167),
+       (1.325000, 6.332833),
+       (1.305833, 6.310333),
+       (1.287500, 6.286167),
+       (1.269167, 6.262000),
+       (1.251667, 6.237833),
+       (1.235000, 6.212833),
+       (1.218333, 6.188667),
+       (1.203333, 6.162833),
+       (1.188333, 6.137833),
+       (1.174167, 6.112833),
+       (1.160833, 6.087833),
+       (1.148333, 6.062833),
+       (1.136667, 6.037833),
+       (1.125833, 6.012833),
+       (1.115833, 5.987833),
+       (1.106667, 5.963667),
+       (1.098333, 5.938667),
+       (1.090000, 5.914500),
+       (1.082500, 5.890333),
+       (1.075833, 5.866167),
+       (1.070000, 5.842000),
+       (1.064167, 5.817000),
+       (1.059167, 5.792000),
+       (1.054167, 5.766167),
+       (1.050000, 5.740333),
+       (1.045833, 5.713667),
+       (1.042500, 5.687000),
+       (1.040000, 5.658667),
+       (1.038333, 5.630333),
+       (1.036667, 5.602000),
+       (1.035833, 5.572000),
+       (1.035000, 5.542000),
+       (1.035833, 5.512000),
+       (1.036667, 5.482000),
+       (1.039167, 5.451167),
+       (1.041667, 5.420333),
+       (1.045000, 5.389500),
+       (1.049167, 5.358667),
+       (1.054167, 5.328667),
+       (1.059167, 5.298667),
+       (1.065833, 5.269500),
+       (1.072500, 5.240333),
+       (1.080833, 5.212000),
+       (1.089167, 5.183667),
+       (1.097500, 5.157000),
+       (1.107500, 5.130333),
+       (1.117500, 5.104500),
+       (1.128333, 5.079500),
+       (1.140000, 5.054500),
+       (1.152500, 5.030333),
+       (1.165000, 5.007000),
+       (1.178333, 4.983667),
+       (1.193333, 4.960333),
+       (1.208333, 4.937000),
+       (1.225000, 4.914500),
+       (1.241667, 4.892000),
+       (1.260000, 4.868667),
+       (1.278333, 4.846167),
+       (1.298333, 4.823667),
+       (1.319167, 4.801167),
+       (1.340000, 4.778667),
+       (1.362500, 4.757000),
+       (1.385000, 4.734500),
+       (1.408333, 4.713667),
+       (1.432500, 4.692000),
+       (1.456667, 4.672000),
+       (1.480833, 4.652000),
+       (1.505000, 4.632833),
+       (1.530000, 4.613667),
+       (1.554167, 4.596167),
+       (1.578333, 4.579500),
+       (1.602500, 4.562833),
+       (1.625833, 4.547833),
+       (1.649167, 4.533667),
+       (1.671667, 4.519500),
+       (1.694167, 4.507000),
+       (1.715833, 4.495333),
+       (1.737500, 4.484500),
+       (1.757500, 4.473667),
+       (1.778333, 4.464500),
+       (1.798333, 4.455333),
+       (1.822500, 4.445333),
+       (1.845833, 4.436167),
+       (1.870000, 4.428667),
+       (1.893333, 4.422000),
+       (1.917500, 4.415333),
+       (1.941667, 4.410333),
+       (1.966667, 4.406167),
+       (1.993333, 4.402833),
+       (2.020833, 4.399500),
+       (2.049167, 4.397833),
+       (2.078333, 4.396167),
+       (2.109167, 4.394500),
+       (2.140000, 4.394500),
+       (2.170833, 4.394500),
+       (2.200833, 4.394500),
+       (2.229167, 4.395333),
+       (2.254167, 4.396167),
+       (2.275833, 4.397000),
+       (2.293333, 4.397833),
+       (2.306667, 4.398667),
+       (2.315000, 4.398667),
+       (2.319167, 4.399500),
+       (2.321667, 4.399500));
+  store (curpath)
+  drawn polyline(false)
+      ((1.915833, 6.009500),
+       (1.916667, 6.007833),
+       (1.918333, 6.004500),
+       (1.920833, 5.998667),
+       (1.925000, 5.989500),
+       (1.931667, 5.976167),
+       (1.939167, 5.958667),
+       (1.950000, 5.937000),
+       (1.961667, 5.911167),
+       (1.975833, 5.882000),
+       (1.991667, 5.850333),
+       (2.008333, 5.815333),
+       (2.026667, 5.777833),
+       (2.045000, 5.739500),
+       (2.065000, 5.701167),
+       (2.084167, 5.662000),
+       (2.104167, 5.623667),
+       (2.124167, 5.585333),
+       (2.143333, 5.548667),
+       (2.162500, 5.512833),
+       (2.181667, 5.479500),
+       (2.200000, 5.446167),
+       (2.218333, 5.415333),
+       (2.235833, 5.385333),
+       (2.253333, 5.357833),
+       (2.270833, 5.330333),
+       (2.287500, 5.304500),
+       (2.305000, 5.279500),
+       (2.322500, 5.256167),
+       (2.340000, 5.232833),
+       (2.357500, 5.210333),
+       (2.375833, 5.187833),
+       (2.394167, 5.166167),
+       (2.413333, 5.144500),
+       (2.432500, 5.123667),
+       (2.452500, 5.102000),
+       (2.473333, 5.081167),
+       (2.494167, 5.059500),
+       (2.515833, 5.038667),
+       (2.539167, 5.017000),
+       (2.562500, 4.995333),
+       (2.586667, 4.974500),
+       (2.611667, 4.952833),
+       (2.636667, 4.931167),
+       (2.663333, 4.910333),
+       (2.690000, 4.888667),
+       (2.717500, 4.867000),
+       (2.745833, 4.846167),
+       (2.774167, 4.825333),
+       (2.802500, 4.805333),
+       (2.831667, 4.784500),
+       (2.860833, 4.765333),
+       (2.890000, 4.745333),
+       (2.919167, 4.727000),
+       (2.948333, 4.708667),
+       (2.977500, 4.690333),
+       (3.006667, 4.673667),
+       (3.035000, 4.657000),
+       (3.063333, 4.641167),
+       (3.091667, 4.626167),
+       (3.119167, 4.611167),
+       (3.145833, 4.597833),
+       (3.172500, 4.584500),
+       (3.199167, 4.572000),
+       (3.225000, 4.560333),
+       (3.250000, 4.549500),
+       (3.275000, 4.538667),
+       (3.300000, 4.528667),
+       (3.328333, 4.517833),
+       (3.355833, 4.507000),
+       (3.384167, 4.497833),
+       (3.411667, 4.488667),
+       (3.440000, 4.480333),
+       (3.468333, 4.472000),
+       (3.497500, 4.464500),
+       (3.526667, 4.457833),
+       (3.555833, 4.451167),
+       (3.585000, 4.446167),
+       (3.615000, 4.441167),
+       (3.645000, 4.436167),
+       (3.674167, 4.432833),
+       (3.704167, 4.429500),
+       (3.734167, 4.427833),
+       (3.764167, 4.426167),
+       (3.793333, 4.425333),
+       (3.822500, 4.424500),
+       (3.851667, 4.425333),
+       (3.880000, 4.426167),
+       (3.907500, 4.428667),
+       (3.935000, 4.431167),
+       (3.962500, 4.433667),
+       (3.988333, 4.437833),
+       (4.014167, 4.442000),
+       (4.040000, 4.446167),
+       (4.065000, 4.452000),
+       (4.090000, 4.457833),
+       (4.114167, 4.463667),
+       (4.138333, 4.470333),
+       (4.162500, 4.477833),
+       (4.186667, 4.486167),
+       (4.211667, 4.494500),
+       (4.235833, 4.503667),
+       (4.260833, 4.513667),
+       (4.285833, 4.524500),
+       (4.311667, 4.536167),
+       (4.337500, 4.548667),
+       (4.363333, 4.562000),
+       (4.389167, 4.575333),
+       (4.415000, 4.590333),
+       (4.440833, 4.606167),
+       (4.466667, 4.622000),
+       (4.492500, 4.639500),
+       (4.517500, 4.657000),
+       (4.542500, 4.675333),
+       (4.566667, 4.693667),
+       (4.590833, 4.713667),
+       (4.613333, 4.732833),
+       (4.635833, 4.753667),
+       (4.657500, 4.773667),
+       (4.678333, 4.794500),
+       (4.698333, 4.815333),
+       (4.717500, 4.837000),
+       (4.735833, 4.858667),
+       (4.752500, 4.880333),
+       (4.769167, 4.902833),
+       (4.785000, 4.924500),
+       (4.800000, 4.947000),
+       (4.814167, 4.970333),
+       (4.827500, 4.993667),
+       (4.840000, 5.017833),
+       (4.852500, 5.042833),
+       (4.864167, 5.067833),
+       (4.875000, 5.094500),
+       (4.885833, 5.121167),
+       (4.895833, 5.149500),
+       (4.905833, 5.177833),
+       (4.915000, 5.207000),
+       (4.923333, 5.236167),
+       (4.931667, 5.266167),
+       (4.939167, 5.297000),
+       (4.946667, 5.327833),
+       (4.952500, 5.359500),
+       (4.958333, 5.390333),
+       (4.963333, 5.421167),
+       (4.968333, 5.452000),
+       (4.971667, 5.482833),
+       (4.975000, 5.512833),
+       (4.977500, 5.542000),
+       (4.980000, 5.571167),
+       (4.980833, 5.599500),
+       (4.981667, 5.627000),
+       (4.982500, 5.652833),
+       (4.982500, 5.678667),
+       (4.981667, 5.703667),
+       (4.980833, 5.727000),
+       (4.979167, 5.750333),
+       (4.977500, 5.772833),
+       (4.975000, 5.794500),
+       (4.971667, 5.820333),
+       (4.967500, 5.845333),
+       (4.962500, 5.870333),
+       (4.956667, 5.893667),
+       (4.950000, 5.917833),
+       (4.942500, 5.941167),
+       (4.933333, 5.965333),
+       (4.923333, 5.990333),
+       (4.912500, 6.015333),
+       (4.900000, 6.041167),
+       (4.886667, 6.067000),
+       (4.871667, 6.094500),
+       (4.856667, 6.121167),
+       (4.841667, 6.147833),
+       (4.825833, 6.173667),
+       (4.811667, 6.197833),
+       (4.798333, 6.219500),
+       (4.786667, 6.237833),
+       (4.777500, 6.252833),
+       (4.770000, 6.263667),
+       (4.765833, 6.270333),
+       (4.762500, 6.274500),
+       (4.761667, 6.276167));
+  store (curpath)
+  drawn polyline(false)
+      ((3.570000, 5.119500),
+       (3.570833, 5.121167),
+       (3.573333, 5.123667),
+       (3.576667, 5.129500),
+       (3.582500, 5.137833),
+       (3.590833, 5.149500),
+       (3.602500, 5.165333),
+       (3.615833, 5.185333),
+       (3.631667, 5.208667),
+       (3.650000, 5.235333),
+       (3.670833, 5.264500),
+       (3.692500, 5.297000),
+       (3.715000, 5.331167),
+       (3.739167, 5.366167),
+       (3.763333, 5.402833),
+       (3.786667, 5.439500),
+       (3.810833, 5.475333),
+       (3.833333, 5.512000),
+       (3.855833, 5.547000),
+       (3.876667, 5.581167),
+       (3.896667, 5.614500),
+       (3.915833, 5.647000),
+       (3.933333, 5.677833),
+       (3.950833, 5.708667),
+       (3.966667, 5.737833),
+       (3.980833, 5.766167),
+       (3.995000, 5.793667),
+       (4.007500, 5.821167),
+       (4.020000, 5.847833),
+       (4.030833, 5.875333),
+       (4.041667, 5.901167),
+       (4.051667, 5.928667),
+       (4.061667, 5.955333),
+       (4.070833, 5.982000),
+       (4.079167, 6.007833),
+       (4.087500, 6.034500),
+       (4.095000, 6.061167),
+       (4.102500, 6.088667),
+       (4.109167, 6.117000),
+       (4.115833, 6.145333),
+       (4.122500, 6.173667),
+       (4.129167, 6.203667),
+       (4.135000, 6.233667),
+       (4.140000, 6.264500),
+       (4.145833, 6.296167),
+       (4.150833, 6.327833),
+       (4.155000, 6.359500),
+       (4.159167, 6.392833),
+       (4.163333, 6.425333),
+       (4.166667, 6.458667),
+       (4.170000, 6.492000),
+       (4.173333, 6.525333),
+       (4.175833, 6.557833),
+       (4.177500, 6.591167),
+       (4.179167, 6.624500),
+       (4.180000, 6.657000),
+       (4.181667, 6.689500),
+       (4.181667, 6.721167),
+       (4.181667, 6.752833),
+       (4.181667, 6.783667),
+       (4.180833, 6.813667),
+       (4.180000, 6.843667),
+       (4.178333, 6.872000),
+       (4.176667, 6.901167),
+       (4.175000, 6.928667),
+       (4.172500, 6.956167),
+       (4.170000, 6.982000),
+       (4.167500, 7.008667),
+       (4.164167, 7.033667),
+       (4.160833, 7.058667),
+       (4.155833, 7.088667),
+       (4.150833, 7.117833),
+       (4.145833, 7.147000),
+       (4.139167, 7.175333),
+       (4.132500, 7.204500),
+       (4.125000, 7.232833),
+       (4.117500, 7.262000),
+       (4.109167, 7.290333),
+       (4.100000, 7.318667),
+       (4.090000, 7.347000),
+       (4.079167, 7.375333),
+       (4.068333, 7.402833),
+       (4.056667, 7.431167),
+       (4.044167, 7.458667),
+       (4.030833, 7.485333),
+       (4.017500, 7.512000),
+       (4.003333, 7.537833),
+       (3.989167, 7.562833),
+       (3.974167, 7.587833),
+       (3.959167, 7.612000),
+       (3.943333, 7.635333),
+       (3.927500, 7.657833),
+       (3.911667, 7.679500),
+       (3.895000, 7.700333),
+       (3.879167, 7.721167),
+       (3.861667, 7.740333),
+       (3.845000, 7.759500),
+       (3.827500, 7.777833),
+       (3.810000, 7.796167),
+       (3.791667, 7.813667),
+       (3.773333, 7.831167),
+       (3.754167, 7.847833),
+       (3.734167, 7.865333),
+       (3.714167, 7.882000),
+       (3.693333, 7.898667),
+       (3.670833, 7.914500),
+       (3.648333, 7.931167),
+       (3.625000, 7.947000),
+       (3.600833, 7.962833),
+       (3.575833, 7.977833),
+       (3.550000, 7.993667),
+       (3.523333, 8.007833),
+       (3.496667, 8.022000),
+       (3.469167, 8.036167),
+       (3.440833, 8.048667),
+       (3.412500, 8.061167),
+       (3.384167, 8.072833),
+       (3.355833, 8.083667),
+       (3.326667, 8.094500),
+       (3.298333, 8.103667),
+       (3.269167, 8.112000),
+       (3.240833, 8.119500),
+       (3.212500, 8.126167),
+       (3.185000, 8.132000),
+       (3.156667, 8.137000),
+       (3.129167, 8.141167),
+       (3.102500, 8.144500),
+       (3.075000, 8.147000),
+       (3.048333, 8.147833),
+       (3.021667, 8.148667),
+       (2.994167, 8.148667),
+       (2.966667, 8.147833),
+       (2.939167, 8.146167),
+       (2.911667, 8.143667),
+       (2.883333, 8.140333),
+       (2.854167, 8.135333),
+       (2.825000, 8.130333),
+       (2.795833, 8.124500),
+       (2.765833, 8.118667),
+       (2.735833, 8.111167),
+       (2.705833, 8.102833),
+       (2.675833, 8.093667),
+       (2.645000, 8.084500),
+       (2.615000, 8.074500),
+       (2.585000, 8.063667),
+       (2.555833, 8.052833),
+       (2.526667, 8.041167),
+       (2.498333, 8.029500),
+       (2.470833, 8.017000),
+       (2.444167, 8.004500),
+       (2.418333, 7.992000),
+       (2.393333, 7.978667),
+       (2.369167, 7.966167),
+       (2.345833, 7.952833),
+       (2.323333, 7.940333),
+       (2.302500, 7.927000),
+       (2.282500, 7.914500),
+       (2.263333, 7.902000),
+       (2.245000, 7.888667),
+       (2.227500, 7.876167),
+       (2.205833, 7.860333),
+       (2.186667, 7.843667),
+       (2.167500, 7.827000),
+       (2.150000, 7.810333),
+       (2.132500, 7.792833),
+       (2.115833, 7.773667),
+       (2.100000, 7.754500),
+       (2.083333, 7.733667),
+       (2.067500, 7.711167),
+       (2.050833, 7.687833),
+       (2.035000, 7.662833),
+       (2.019167, 7.637000),
+       (2.003333, 7.610333),
+       (1.987500, 7.583667),
+       (1.972500, 7.557000),
+       (1.959167, 7.532833),
+       (1.947500, 7.510333),
+       (1.937500, 7.491167),
+       (1.929167, 7.475333),
+       (1.923333, 7.463667),
+       (1.920000, 7.456167),
+       (1.917500, 7.452000),
+       (1.916667, 7.450333));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=39;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/039OpenHopfUp.fig (char 40)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(1.000,5.000,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.687500, 7.667000),
+       (3.000000, 8.292000),
+       (3.312500, 7.667000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 5.604500),
+       (3.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 4.292000),
+       (3.000000, 4.667000));
+  store (curpath)
+  drawn polyline(false)
+      ((2.500000, 6.979500),
+       (2.498333, 6.978667),
+       (2.495000, 6.977833),
+       (2.487500, 6.974500),
+       (2.476667, 6.970333),
+       (2.461667, 6.964500),
+       (2.441667, 6.957000),
+       (2.416667, 6.947000),
+       (2.386667, 6.935333),
+       (2.351667, 6.922000),
+       (2.313333, 6.907000),
+       (2.271667, 6.890333),
+       (2.227500, 6.872000),
+       (2.180833, 6.852833),
+       (2.133333, 6.833667),
+       (2.085833, 6.813667),
+       (2.038333, 6.792833),
+       (1.990833, 6.772833),
+       (1.945833, 6.752833),
+       (1.901667, 6.732833),
+       (1.859167, 6.712833),
+       (1.819167, 6.693667),
+       (1.780833, 6.675333),
+       (1.745000, 6.656167),
+       (1.711667, 6.638667),
+       (1.680000, 6.621167),
+       (1.650833, 6.603667),
+       (1.623333, 6.586167),
+       (1.597500, 6.569500),
+       (1.573333, 6.552833),
+       (1.550833, 6.535333),
+       (1.530000, 6.518667),
+       (1.510833, 6.501167),
+       (1.491667, 6.484500),
+       (1.475000, 6.466167),
+       (1.458333, 6.447833),
+       (1.442500, 6.429500),
+       (1.428333, 6.411167),
+       (1.414167, 6.391167),
+       (1.401667, 6.371167),
+       (1.389167, 6.351167),
+       (1.377500, 6.330333),
+       (1.367500, 6.308667),
+       (1.357500, 6.286167),
+       (1.349167, 6.263667),
+       (1.341667, 6.240333),
+       (1.335000, 6.216167),
+       (1.329167, 6.192000),
+       (1.325000, 6.167833),
+       (1.320833, 6.142833),
+       (1.319167, 6.117833),
+       (1.317500, 6.092000),
+       (1.318333, 6.066167),
+       (1.319167, 6.040333),
+       (1.321667, 6.014500),
+       (1.325833, 5.988667),
+       (1.330833, 5.963667),
+       (1.336667, 5.937833),
+       (1.344167, 5.912833),
+       (1.352500, 5.887833),
+       (1.362500, 5.863667),
+       (1.373333, 5.839500),
+       (1.385000, 5.815333),
+       (1.398333, 5.792833),
+       (1.412500, 5.769500),
+       (1.428333, 5.747833),
+       (1.444167, 5.726167),
+       (1.461667, 5.705333),
+       (1.480000, 5.684500),
+       (1.499167, 5.664500),
+       (1.520000, 5.644500),
+       (1.541667, 5.625333),
+       (1.560833, 5.609500),
+       (1.581667, 5.592833),
+       (1.603333, 5.577000),
+       (1.625833, 5.561167),
+       (1.649167, 5.546167),
+       (1.673333, 5.530333),
+       (1.699167, 5.515333),
+       (1.725833, 5.500333),
+       (1.753333, 5.485333),
+       (1.782500, 5.471167),
+       (1.812500, 5.456167),
+       (1.844167, 5.442000),
+       (1.875833, 5.427833),
+       (1.909167, 5.414500),
+       (1.943333, 5.401167),
+       (1.978333, 5.387833),
+       (2.014167, 5.374500),
+       (2.050833, 5.362000),
+       (2.088333, 5.349500),
+       (2.126667, 5.337833),
+       (2.165833, 5.327000),
+       (2.205000, 5.315333),
+       (2.244167, 5.305333),
+       (2.285000, 5.295333),
+       (2.325000, 5.286167),
+       (2.365833, 5.277000),
+       (2.406667, 5.268667),
+       (2.446667, 5.260333),
+       (2.487500, 5.253667),
+       (2.528333, 5.246167),
+       (2.569167, 5.240333),
+       (2.609167, 5.234500),
+       (2.649167, 5.229500),
+       (2.689167, 5.225333),
+       (2.729167, 5.221167),
+       (2.768333, 5.217833),
+       (2.807500, 5.215333),
+       (2.846667, 5.212833),
+       (2.885000, 5.211167),
+       (2.923333, 5.209500),
+       (2.961667, 5.208667),
+       (3.000000, 5.208667),
+       (3.038333, 5.208667),
+       (3.076667, 5.209500),
+       (3.115000, 5.211167),
+       (3.153333, 5.212833),
+       (3.192500, 5.215333),
+       (3.231667, 5.217833),
+       (3.270833, 5.221167),
+       (3.310833, 5.225333),
+       (3.350833, 5.229500),
+       (3.390833, 5.234500),
+       (3.430833, 5.240333),
+       (3.471667, 5.246167),
+       (3.512500, 5.253667),
+       (3.553333, 5.260333),
+       (3.593333, 5.268667),
+       (3.634167, 5.277000),
+       (3.675000, 5.286167),
+       (3.715000, 5.295333),
+       (3.755833, 5.305333),
+       (3.795000, 5.315333),
+       (3.834167, 5.327000),
+       (3.873333, 5.337833),
+       (3.911667, 5.349500),
+       (3.949167, 5.362000),
+       (3.985833, 5.374500),
+       (4.021667, 5.387833),
+       (4.056667, 5.401167),
+       (4.090833, 5.414500),
+       (4.124167, 5.427833),
+       (4.155833, 5.442000),
+       (4.187500, 5.456167),
+       (4.217500, 5.471167),
+       (4.246667, 5.485333),
+       (4.274167, 5.500333),
+       (4.300833, 5.515333),
+       (4.326667, 5.530333),
+       (4.350833, 5.546167),
+       (4.374167, 5.561167),
+       (4.396667, 5.577000),
+       (4.418333, 5.592833),
+       (4.439167, 5.609500),
+       (4.458333, 5.625333),
+       (4.480000, 5.644500),
+       (4.500833, 5.664500),
+       (4.520000, 5.684500),
+       (4.538333, 5.705333),
+       (4.555833, 5.726167),
+       (4.571667, 5.747833),
+       (4.587500, 5.769500),
+       (4.601667, 5.792833),
+       (4.615000, 5.815333),
+       (4.626667, 5.839500),
+       (4.637500, 5.863667),
+       (4.647500, 5.887833),
+       (4.655833, 5.912833),
+       (4.663333, 5.937833),
+       (4.669167, 5.963667),
+       (4.674167, 5.988667),
+       (4.678333, 6.014500),
+       (4.680833, 6.040333),
+       (4.681667, 6.066167),
+       (4.682500, 6.092000),
+       (4.680833, 6.117833),
+       (4.679167, 6.142833),
+       (4.675000, 6.167833),
+       (4.670833, 6.192000),
+       (4.665000, 6.216167),
+       (4.658333, 6.240333),
+       (4.650833, 6.263667),
+       (4.642500, 6.286167),
+       (4.632500, 6.308667),
+       (4.622500, 6.330333),
+       (4.610833, 6.351167),
+       (4.598333, 6.371167),
+       (4.585833, 6.391167),
+       (4.571667, 6.411167),
+       (4.557500, 6.429500),
+       (4.541667, 6.447833),
+       (4.525000, 6.466167),
+       (4.508333, 6.484500),
+       (4.489167, 6.501167),
+       (4.470000, 6.518667),
+       (4.449167, 6.535333),
+       (4.426667, 6.552833),
+       (4.402500, 6.569500),
+       (4.376667, 6.586167),
+       (4.349167, 6.603667),
+       (4.320000, 6.621167),
+       (4.288333, 6.638667),
+       (4.255000, 6.656167),
+       (4.219167, 6.675333),
+       (4.180833, 6.693667),
+       (4.140833, 6.712833),
+       (4.098333, 6.732833),
+       (4.054167, 6.752833),
+       (4.009167, 6.772833),
+       (3.961667, 6.792833),
+       (3.914167, 6.813667),
+       (3.866667, 6.833667),
+       (3.819167, 6.852833),
+       (3.772500, 6.872000),
+       (3.728333, 6.890333),
+       (3.686667, 6.907000),
+       (3.648333, 6.922000),
+       (3.613333, 6.935333),
+       (3.583333, 6.947000),
+       (3.558333, 6.957000),
+       (3.538333, 6.964500),
+       (3.523333, 6.970333),
+       (3.512500, 6.974500),
+       (3.505000, 6.977833),
+       (3.501667, 6.978667),
+       (3.500000, 6.979500));
+  store (curpath)
+  drawn polyline(false)
+      ((4.250000, 6.979500),
+       (3.500000, 6.979500),
+       (3.875000, 6.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=40;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/040dbnframe.fig (char 41)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(true)
+      ((1.000000, 8.292000),
+       (5.000000, 8.292000),
+       (5.000000, 4.292000),
+       (1.000000, 4.292000),
+       (1.000000, 8.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=41;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/041HopfLink.fig (char 42)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,7.900,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 6.43pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn arcppp((4.812500,5.447833), (1.625000,7.417000), (3.500000,4.417000));
+  store (curpath)
+  drawn arcppp((3.687500,6.947833), (6.875000,5.072833), (5.000000,8.072833));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=42;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/042botright.fig (char 43)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.792000),
+       (5.000000, 4.792000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 5.292000),
+       (5.000000, 4.792000),
+       (4.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 7.792000),
+       (3.000000, 4.792000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=43;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/043twowheel.fig (char 44)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn circle((3.000000,6.292000),1.000000);
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 6.292000),
+       (2.000000, 6.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 6.292000),
+       (5.000000, 6.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=44;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/044tetrahedron.fig (char 45)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 8.042000),
+       (3.000000, 5.667000),
+       (1.000000, 4.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 8.042000),
+       (1.000000, 4.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 5.667000),
+       (5.000000, 4.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 8.042000),
+       (5.000000, 4.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.542000),
+       (5.000000, 4.542000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=45;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/045stonehenge.fig (char 46)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(true)
+      ((1.250000, 7.292000),
+       (2.250000, 7.292000),
+       (2.250000, 4.292000),
+       (1.250000, 4.292000),
+       (1.250000, 7.292000));
+  store (curpath)
+  drawn polyline(true)
+      ((1.000000, 8.292000),
+       (5.000000, 8.292000),
+       (5.000000, 7.292000),
+       (1.000000, 7.292000),
+       (1.000000, 8.292000));
+  store (curpath)
+  drawn polyline(true)
+      ((3.750000, 7.292000),
+       (4.750000, 7.292000),
+       (4.750000, 4.292000),
+       (3.750000, 4.292000),
+       (3.750000, 7.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=46;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/046lefttrefoil.fig (char 47)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((4.084167, 6.009500),
+       (4.083333, 6.007833),
+       (4.081667, 6.004500),
+       (4.079167, 5.998667),
+       (4.075000, 5.989500),
+       (4.068333, 5.976167),
+       (4.060833, 5.958667),
+       (4.050000, 5.937000),
+       (4.038333, 5.911167),
+       (4.024167, 5.882000),
+       (4.008333, 5.850333),
+       (3.991667, 5.815333),
+       (3.973333, 5.777833),
+       (3.955000, 5.739500),
+       (3.935000, 5.701167),
+       (3.915833, 5.662000),
+       (3.895833, 5.623667),
+       (3.875833, 5.585333),
+       (3.856667, 5.548667),
+       (3.837500, 5.512833),
+       (3.818333, 5.479500),
+       (3.800000, 5.446167),
+       (3.781667, 5.415333),
+       (3.764167, 5.385333),
+       (3.746667, 5.357833),
+       (3.729167, 5.330333),
+       (3.712500, 5.304500),
+       (3.695000, 5.279500),
+       (3.677500, 5.256167),
+       (3.660000, 5.232833),
+       (3.642500, 5.210333),
+       (3.624167, 5.187833),
+       (3.605833, 5.166167),
+       (3.587500, 5.144500),
+       (3.568333, 5.124500),
+       (3.550000, 5.104500),
+       (3.530833, 5.084500),
+       (3.510833, 5.064500),
+       (3.490000, 5.044500),
+       (3.468333, 5.024500),
+       (3.446667, 5.003667),
+       (3.424167, 4.983667),
+       (3.400833, 4.963667),
+       (3.377500, 4.943667),
+       (3.352500, 4.922833),
+       (3.327500, 4.902833),
+       (3.302500, 4.882833),
+       (3.276667, 4.862833),
+       (3.250000, 4.842833),
+       (3.223333, 4.822833),
+       (3.195833, 4.803667),
+       (3.168333, 4.784500),
+       (3.140833, 4.766167),
+       (3.113333, 4.747833),
+       (3.085833, 4.729500),
+       (3.057500, 4.712000),
+       (3.030000, 4.695333),
+       (3.002500, 4.679500),
+       (2.975833, 4.663667),
+       (2.949167, 4.647833),
+       (2.922500, 4.633667),
+       (2.895833, 4.619500),
+       (2.870000, 4.606167),
+       (2.845000, 4.593667),
+       (2.820000, 4.581167),
+       (2.795000, 4.569500),
+       (2.770833, 4.558667),
+       (2.746667, 4.547833),
+       (2.723333, 4.537833),
+       (2.700000, 4.528667),
+       (2.671667, 4.517833),
+       (2.644167, 4.507000),
+       (2.615833, 4.497833),
+       (2.588333, 4.488667),
+       (2.560000, 4.480333),
+       (2.531667, 4.472000),
+       (2.502500, 4.464500),
+       (2.473333, 4.457833),
+       (2.444167, 4.451167),
+       (2.415000, 4.446167),
+       (2.385000, 4.441167),
+       (2.355000, 4.436167),
+       (2.325833, 4.432833),
+       (2.295833, 4.429500),
+       (2.265833, 4.427833),
+       (2.235833, 4.426167),
+       (2.206667, 4.425333),
+       (2.177500, 4.424500),
+       (2.148333, 4.425333),
+       (2.120000, 4.426167),
+       (2.092500, 4.428667),
+       (2.065000, 4.431167),
+       (2.037500, 4.433667),
+       (2.011667, 4.437833),
+       (1.985833, 4.442000),
+       (1.960000, 4.446167),
+       (1.935000, 4.452000),
+       (1.910000, 4.457833),
+       (1.885833, 4.463667),
+       (1.861667, 4.470333),
+       (1.837500, 4.477833),
+       (1.813333, 4.486167),
+       (1.788333, 4.494500),
+       (1.764167, 4.503667),
+       (1.739167, 4.513667),
+       (1.714167, 4.524500),
+       (1.688333, 4.536167),
+       (1.662500, 4.548667),
+       (1.636667, 4.562000),
+       (1.610833, 4.575333),
+       (1.585000, 4.590333),
+       (1.559167, 4.606167),
+       (1.533333, 4.622000),
+       (1.507500, 4.639500),
+       (1.482500, 4.657000),
+       (1.457500, 4.675333),
+       (1.433333, 4.693667),
+       (1.409167, 4.713667),
+       (1.386667, 4.732833),
+       (1.364167, 4.753667),
+       (1.342500, 4.773667),
+       (1.321667, 4.794500),
+       (1.301667, 4.815333),
+       (1.282500, 4.837000),
+       (1.264167, 4.858667),
+       (1.247500, 4.880333),
+       (1.230833, 4.902833),
+       (1.215000, 4.924500),
+       (1.200000, 4.947000),
+       (1.186667, 4.970333),
+       (1.172500, 4.993667),
+       (1.160000, 5.017833),
+       (1.147500, 5.042833),
+       (1.135833, 5.067833),
+       (1.125000, 5.094500),
+       (1.114167, 5.121167),
+       (1.104167, 5.149500),
+       (1.094167, 5.177833),
+       (1.085000, 5.207000),
+       (1.076667, 5.236167),
+       (1.068333, 5.266167),
+       (1.060833, 5.297000),
+       (1.053333, 5.327833),
+       (1.047500, 5.359500),
+       (1.041667, 5.390333),
+       (1.036667, 5.421167),
+       (1.031667, 5.452000),
+       (1.028333, 5.482833),
+       (1.025000, 5.512833),
+       (1.022500, 5.542000),
+       (1.020000, 5.571167),
+       (1.019167, 5.599500),
+       (1.018333, 5.627000),
+       (1.017500, 5.652833),
+       (1.017500, 5.678667),
+       (1.018333, 5.703667),
+       (1.019167, 5.727000),
+       (1.020833, 5.750333),
+       (1.022500, 5.772833),
+       (1.025000, 5.794500),
+       (1.028333, 5.820333),
+       (1.032500, 5.845333),
+       (1.037500, 5.870333),
+       (1.043333, 5.893667),
+       (1.050000, 5.917833),
+       (1.057500, 5.941167),
+       (1.066667, 5.965333),
+       (1.076667, 5.990333),
+       (1.087500, 6.015333),
+       (1.100000, 6.041167),
+       (1.113333, 6.067000),
+       (1.128333, 6.094500),
+       (1.143333, 6.121167),
+       (1.158333, 6.147833),
+       (1.174167, 6.173667),
+       (1.188333, 6.197833),
+       (1.201667, 6.219500),
+       (1.213333, 6.237833),
+       (1.222500, 6.252833),
+       (1.230000, 6.263667),
+       (1.234167, 6.270333),
+       (1.237500, 6.274500),
+       (1.238333, 6.276167));
+  store (curpath)
+  drawn polyline(false)
+      ((2.430000, 5.119500),
+       (2.429167, 5.121167),
+       (2.426667, 5.123667),
+       (2.423333, 5.129500),
+       (2.417500, 5.137833),
+       (2.409167, 5.149500),
+       (2.397500, 5.165333),
+       (2.384167, 5.185333),
+       (2.368333, 5.208667),
+       (2.350000, 5.235333),
+       (2.329167, 5.264500),
+       (2.307500, 5.297000),
+       (2.285000, 5.331167),
+       (2.260833, 5.366167),
+       (2.236667, 5.402833),
+       (2.213333, 5.439500),
+       (2.189167, 5.475333),
+       (2.166667, 5.512000),
+       (2.144167, 5.547000),
+       (2.123333, 5.581167),
+       (2.103333, 5.614500),
+       (2.084167, 5.647000),
+       (2.066667, 5.677833),
+       (2.049167, 5.708667),
+       (2.033333, 5.737833),
+       (2.019167, 5.766167),
+       (2.005000, 5.793667),
+       (1.992500, 5.821167),
+       (1.980000, 5.847833),
+       (1.969167, 5.875333),
+       (1.958333, 5.901167),
+       (1.948333, 5.928667),
+       (1.938333, 5.955333),
+       (1.929167, 5.982000),
+       (1.920833, 6.007833),
+       (1.912500, 6.034500),
+       (1.905000, 6.061167),
+       (1.897500, 6.088667),
+       (1.890833, 6.117000),
+       (1.884167, 6.145333),
+       (1.877500, 6.173667),
+       (1.870833, 6.203667),
+       (1.865000, 6.233667),
+       (1.860000, 6.264500),
+       (1.854167, 6.296167),
+       (1.849167, 6.327833),
+       (1.845000, 6.359500),
+       (1.840833, 6.392833),
+       (1.836667, 6.425333),
+       (1.833333, 6.458667),
+       (1.830000, 6.492000),
+       (1.826667, 6.525333),
+       (1.824167, 6.557833),
+       (1.822500, 6.591167),
+       (1.820833, 6.624500),
+       (1.820000, 6.657000),
+       (1.818333, 6.689500),
+       (1.818333, 6.721167),
+       (1.818333, 6.752833),
+       (1.818333, 6.783667),
+       (1.819167, 6.813667),
+       (1.820000, 6.843667),
+       (1.821667, 6.872000),
+       (1.823333, 6.901167),
+       (1.825000, 6.928667),
+       (1.827500, 6.956167),
+       (1.830000, 6.982000),
+       (1.832500, 7.008667),
+       (1.835833, 7.033667),
+       (1.839167, 7.058667),
+       (1.844167, 7.088667),
+       (1.849167, 7.117833),
+       (1.854167, 7.147000),
+       (1.860833, 7.175333),
+       (1.867500, 7.204500),
+       (1.875000, 7.232833),
+       (1.882500, 7.262000),
+       (1.890833, 7.290333),
+       (1.900000, 7.318667),
+       (1.910000, 7.347000),
+       (1.920833, 7.375333),
+       (1.931667, 7.402833),
+       (1.943333, 7.431167),
+       (1.955833, 7.458667),
+       (1.969167, 7.485333),
+       (1.982500, 7.512000),
+       (1.996667, 7.537833),
+       (2.010833, 7.562833),
+       (2.025833, 7.587833),
+       (2.040833, 7.612000),
+       (2.056667, 7.635333),
+       (2.072500, 7.657833),
+       (2.088333, 7.679500),
+       (2.105000, 7.700333),
+       (2.120833, 7.721167),
+       (2.138333, 7.740333),
+       (2.155000, 7.759500),
+       (2.172500, 7.777833),
+       (2.190000, 7.796167),
+       (2.208333, 7.813667),
+       (2.226667, 7.831167),
+       (2.245833, 7.847833),
+       (2.265833, 7.865333),
+       (2.285833, 7.882000),
+       (2.306667, 7.898667),
+       (2.329167, 7.914500),
+       (2.351667, 7.931167),
+       (2.375000, 7.947000),
+       (2.399167, 7.962833),
+       (2.424167, 7.977833),
+       (2.450000, 7.993667),
+       (2.476667, 8.007833),
+       (2.503333, 8.022000),
+       (2.530833, 8.036167),
+       (2.559167, 8.048667),
+       (2.587500, 8.061167),
+       (2.615833, 8.072833),
+       (2.644167, 8.083667),
+       (2.673333, 8.094500),
+       (2.701667, 8.103667),
+       (2.730833, 8.112000),
+       (2.759167, 8.119500),
+       (2.787500, 8.126167),
+       (2.815000, 8.132000),
+       (2.843333, 8.137000),
+       (2.870833, 8.141167),
+       (2.897500, 8.144500),
+       (2.925000, 8.147000),
+       (2.951667, 8.147833),
+       (2.979167, 8.148667),
+       (3.005833, 8.148667),
+       (3.033333, 8.147833),
+       (3.060833, 8.146167),
+       (3.088333, 8.143667),
+       (3.116667, 8.140333),
+       (3.145833, 8.135333),
+       (3.175000, 8.130333),
+       (3.204167, 8.124500),
+       (3.234167, 8.118667),
+       (3.264167, 8.111167),
+       (3.294167, 8.102833),
+       (3.324167, 8.093667),
+       (3.355000, 8.084500),
+       (3.385000, 8.074500),
+       (3.415000, 8.063667),
+       (3.444167, 8.052833),
+       (3.473333, 8.041167),
+       (3.501667, 8.029500),
+       (3.529167, 8.017000),
+       (3.555833, 8.004500),
+       (3.581667, 7.992000),
+       (3.606667, 7.978667),
+       (3.630833, 7.966167),
+       (3.654167, 7.952833),
+       (3.676667, 7.940333),
+       (3.697500, 7.927000),
+       (3.717500, 7.914500),
+       (3.736667, 7.902000),
+       (3.755000, 7.888667),
+       (3.773333, 7.876167),
+       (3.794167, 7.860333),
+       (3.813333, 7.843667),
+       (3.832500, 7.827000),
+       (3.850000, 7.810333),
+       (3.867500, 7.792833),
+       (3.884167, 7.773667),
+       (3.900000, 7.754500),
+       (3.916667, 7.733667),
+       (3.932500, 7.711167),
+       (3.949167, 7.687833),
+       (3.965000, 7.662833),
+       (3.980833, 7.637000),
+       (3.996667, 7.610333),
+       (4.012500, 7.583667),
+       (4.027500, 7.557000),
+       (4.040833, 7.532833),
+       (4.052500, 7.510333),
+       (4.062500, 7.491167),
+       (4.070833, 7.475333),
+       (4.076667, 7.463667),
+       (4.080000, 7.456167),
+       (4.082500, 7.452000),
+       (4.083333, 7.450333));
+  store (curpath)
+  drawn polyline(false)
+      ((2.485833, 6.997000),
+       (2.487500, 6.997000),
+       (2.490833, 6.997833),
+       (2.497500, 6.997833),
+       (2.508333, 6.998667),
+       (2.522500, 7.000333),
+       (2.541667, 7.002000),
+       (2.565833, 7.003667),
+       (2.593333, 7.006167),
+       (2.625833, 7.008667),
+       (2.661667, 7.011167),
+       (2.700833, 7.014500),
+       (2.741667, 7.017000),
+       (2.784167, 7.019500),
+       (2.827500, 7.022000),
+       (2.871667, 7.024500),
+       (2.915000, 7.027000),
+       (2.957500, 7.028667),
+       (2.999167, 7.030333),
+       (3.039167, 7.031167),
+       (3.078333, 7.032000),
+       (3.115833, 7.032833),
+       (3.151667, 7.032833),
+       (3.186667, 7.032000),
+       (3.220000, 7.031167),
+       (3.251667, 7.029500),
+       (3.282500, 7.027000),
+       (3.312500, 7.025333),
+       (3.342500, 7.022000),
+       (3.370833, 7.018667),
+       (3.399167, 7.014500),
+       (3.427500, 7.009500),
+       (3.455833, 7.004500),
+       (3.484167, 6.998667),
+       (3.511667, 6.992833),
+       (3.540000, 6.986167),
+       (3.569167, 6.978667),
+       (3.598333, 6.971167),
+       (3.627500, 6.962833),
+       (3.657500, 6.953667),
+       (3.687500, 6.944500),
+       (3.718333, 6.933667),
+       (3.749167, 6.922833),
+       (3.780833, 6.912000),
+       (3.812500, 6.899500),
+       (3.844167, 6.887000),
+       (3.875833, 6.873667),
+       (3.908333, 6.860333),
+       (3.940833, 6.846167),
+       (3.972500, 6.831167),
+       (4.005000, 6.816167),
+       (4.036667, 6.801167),
+       (4.067500, 6.785333),
+       (4.099167, 6.769500),
+       (4.129167, 6.752833),
+       (4.159167, 6.737000),
+       (4.188333, 6.720333),
+       (4.217500, 6.703667),
+       (4.245000, 6.687000),
+       (4.271667, 6.670333),
+       (4.298333, 6.653667),
+       (4.324167, 6.637000),
+       (4.348333, 6.621167),
+       (4.372500, 6.604500),
+       (4.395833, 6.587833),
+       (4.417500, 6.571167),
+       (4.440000, 6.555333),
+       (4.460833, 6.538667),
+       (4.484167, 6.519500),
+       (4.506667, 6.501167),
+       (4.529167, 6.481167),
+       (4.550833, 6.462000),
+       (4.572500, 6.442000),
+       (4.594167, 6.421167),
+       (4.615000, 6.399500),
+       (4.635000, 6.377833),
+       (4.655000, 6.356167),
+       (4.675000, 6.332833),
+       (4.694167, 6.310333),
+       (4.712500, 6.286167),
+       (4.730833, 6.262000),
+       (4.748333, 6.237833),
+       (4.765000, 6.212833),
+       (4.781667, 6.188667),
+       (4.796667, 6.162833),
+       (4.811667, 6.137833),
+       (4.825833, 6.112833),
+       (4.839167, 6.087833),
+       (4.851667, 6.062833),
+       (4.863333, 6.037833),
+       (4.874167, 6.012833),
+       (4.884167, 5.987833),
+       (4.893333, 5.963667),
+       (4.901667, 5.938667),
+       (4.910000, 5.914500),
+       (4.917500, 5.890333),
+       (4.924167, 5.866167),
+       (4.930000, 5.842000),
+       (4.935833, 5.817000),
+       (4.940833, 5.792000),
+       (4.945833, 5.766167),
+       (4.950000, 5.740333),
+       (4.954167, 5.713667),
+       (4.957500, 5.687000),
+       (4.960000, 5.658667),
+       (4.961667, 5.630333),
+       (4.963333, 5.602000),
+       (4.964167, 5.572000),
+       (4.965000, 5.542000),
+       (4.964167, 5.512000),
+       (4.963333, 5.482000),
+       (4.960833, 5.451167),
+       (4.958333, 5.420333),
+       (4.955000, 5.389500),
+       (4.950833, 5.358667),
+       (4.945833, 5.328667),
+       (4.940833, 5.298667),
+       (4.934167, 5.269500),
+       (4.927500, 5.240333),
+       (4.919167, 5.212000),
+       (4.910833, 5.183667),
+       (4.902500, 5.157000),
+       (4.892500, 5.130333),
+       (4.882500, 5.104500),
+       (4.871667, 5.079500),
+       (4.860000, 5.054500),
+       (4.847500, 5.030333),
+       (4.835000, 5.007000),
+       (4.821667, 4.983667),
+       (4.806667, 4.960333),
+       (4.791667, 4.937000),
+       (4.775000, 4.914500),
+       (4.758333, 4.892000),
+       (4.740000, 4.868667),
+       (4.721667, 4.846167),
+       (4.701667, 4.823667),
+       (4.680833, 4.801167),
+       (4.660000, 4.778667),
+       (4.637500, 4.757000),
+       (4.615000, 4.734500),
+       (4.591667, 4.713667),
+       (4.567500, 4.692000),
+       (4.543333, 4.672000),
+       (4.519167, 4.652000),
+       (4.495000, 4.632833),
+       (4.470000, 4.613667),
+       (4.445833, 4.596167),
+       (4.421667, 4.579500),
+       (4.397500, 4.562833),
+       (4.374167, 4.547833),
+       (4.350833, 4.533667),
+       (4.328333, 4.519500),
+       (4.305833, 4.507000),
+       (4.284167, 4.495333),
+       (4.262500, 4.484500),
+       (4.242500, 4.473667),
+       (4.221667, 4.464500),
+       (4.202500, 4.455333),
+       (4.177500, 4.445333),
+       (4.154167, 4.436167),
+       (4.130000, 4.428667),
+       (4.106667, 4.422000),
+       (4.082500, 4.415333),
+       (4.058333, 4.410333),
+       (4.033333, 4.406167),
+       (4.006667, 4.402833),
+       (3.979167, 4.399500),
+       (3.950833, 4.397833),
+       (3.921667, 4.396167),
+       (3.890833, 4.394500),
+       (3.860000, 4.394500),
+       (3.829167, 4.394500),
+       (3.799167, 4.394500),
+       (3.770833, 4.395333),
+       (3.745833, 4.396167),
+       (3.724167, 4.397000),
+       (3.706667, 4.397833),
+       (3.693333, 4.398667),
+       (3.685000, 4.398667),
+       (3.680833, 4.399500),
+       (3.678333, 4.399500));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=47;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/047slashoverback.fig (char 48)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.500000, 6.792000),
+       (1.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (5.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 4.292000),
+       (3.500000, 5.792000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=48;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/048backoverslash.fig (char 49)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (2.500000, 5.792000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (3.562500, 6.854500));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (5.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=49;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/049hsmoothing.fig (char 50)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (1.000833, 4.292833),
+       (1.003333, 4.295333),
+       (1.007500, 4.299500),
+       (1.014167, 4.305333),
+       (1.024167, 4.314500),
+       (1.036667, 4.327000),
+       (1.053333, 4.342000),
+       (1.073333, 4.360333),
+       (1.096667, 4.382000),
+       (1.123333, 4.407000),
+       (1.153333, 4.434500),
+       (1.186667, 4.465333),
+       (1.222500, 4.497833),
+       (1.260000, 4.531167),
+       (1.299167, 4.567000),
+       (1.340000, 4.603667),
+       (1.381667, 4.640333),
+       (1.424167, 4.677000),
+       (1.465833, 4.713667),
+       (1.508333, 4.750333),
+       (1.550000, 4.785333),
+       (1.590833, 4.819500),
+       (1.630833, 4.852833),
+       (1.670000, 4.884500),
+       (1.708333, 4.914500),
+       (1.745833, 4.943667),
+       (1.782500, 4.971167),
+       (1.817500, 4.997000),
+       (1.851667, 5.022000),
+       (1.885833, 5.045333),
+       (1.918333, 5.067000),
+       (1.950833, 5.087833),
+       (1.982500, 5.107833),
+       (2.013333, 5.126167),
+       (2.044167, 5.143667),
+       (2.075000, 5.159500),
+       (2.105833, 5.175333),
+       (2.135833, 5.189500),
+       (2.166667, 5.203667),
+       (2.198333, 5.217000),
+       (2.229167, 5.229500),
+       (2.260833, 5.241167),
+       (2.292500, 5.252833),
+       (2.325000, 5.263667),
+       (2.357500, 5.274500),
+       (2.391667, 5.284500),
+       (2.425000, 5.293667),
+       (2.460000, 5.302000),
+       (2.495000, 5.310333),
+       (2.530833, 5.318667),
+       (2.567500, 5.325333),
+       (2.605000, 5.332000),
+       (2.642500, 5.338667),
+       (2.680833, 5.343667),
+       (2.719167, 5.348667),
+       (2.758333, 5.352833),
+       (2.798333, 5.357000),
+       (2.838333, 5.359500),
+       (2.878333, 5.362000),
+       (2.918333, 5.363667),
+       (2.959167, 5.364500),
+       (3.000000, 5.365333),
+       (3.040833, 5.364500),
+       (3.081667, 5.363667),
+       (3.121667, 5.362000),
+       (3.161667, 5.359500),
+       (3.201667, 5.357000),
+       (3.241667, 5.352833),
+       (3.280833, 5.348667),
+       (3.319167, 5.343667),
+       (3.357500, 5.338667),
+       (3.395000, 5.332000),
+       (3.432500, 5.325333),
+       (3.469167, 5.318667),
+       (3.505000, 5.310333),
+       (3.540000, 5.302000),
+       (3.575000, 5.293667),
+       (3.608333, 5.284500),
+       (3.642500, 5.274500),
+       (3.675000, 5.263667),
+       (3.707500, 5.252833),
+       (3.739167, 5.241167),
+       (3.770833, 5.229500),
+       (3.801667, 5.217000),
+       (3.833333, 5.203667),
+       (3.864167, 5.189500),
+       (3.894167, 5.175333),
+       (3.925000, 5.159500),
+       (3.955833, 5.143667),
+       (3.986667, 5.126167),
+       (4.017500, 5.107833),
+       (4.049167, 5.087833),
+       (4.081667, 5.067000),
+       (4.114167, 5.045333),
+       (4.148333, 5.022000),
+       (4.182500, 4.997000),
+       (4.217500, 4.971167),
+       (4.254167, 4.943667),
+       (4.291667, 4.914500),
+       (4.330000, 4.884500),
+       (4.369167, 4.852833),
+       (4.409167, 4.819500),
+       (4.450000, 4.785333),
+       (4.491667, 4.750333),
+       (4.534167, 4.713667),
+       (4.575833, 4.677000),
+       (4.618333, 4.640333),
+       (4.660000, 4.603667),
+       (4.700833, 4.567000),
+       (4.740000, 4.531167),
+       (4.777500, 4.497833),
+       (4.813333, 4.465333),
+       (4.846667, 4.434500),
+       (4.876667, 4.407000),
+       (4.903333, 4.382000),
+       (4.926667, 4.360333),
+       (4.946667, 4.342000),
+       (4.963333, 4.327000),
+       (4.975833, 4.314500),
+       (4.985833, 4.305333),
+       (4.992500, 4.299500),
+       (4.996667, 4.295333),
+       (4.999167, 4.292833),
+       (5.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (1.000833, 8.291167),
+       (1.003333, 8.288667),
+       (1.007500, 8.284500),
+       (1.014167, 8.278667),
+       (1.024167, 8.269500),
+       (1.036667, 8.257000),
+       (1.053333, 8.242000),
+       (1.073333, 8.223667),
+       (1.096667, 8.202000),
+       (1.123333, 8.177000),
+       (1.153333, 8.149500),
+       (1.186667, 8.118667),
+       (1.222500, 8.086167),
+       (1.260000, 8.052833),
+       (1.299167, 8.017000),
+       (1.340000, 7.980333),
+       (1.381667, 7.943667),
+       (1.424167, 7.907000),
+       (1.465833, 7.870333),
+       (1.508333, 7.833667),
+       (1.550000, 7.798667),
+       (1.590833, 7.764500),
+       (1.630833, 7.731167),
+       (1.670000, 7.699500),
+       (1.708333, 7.669500),
+       (1.745833, 7.640333),
+       (1.782500, 7.612833),
+       (1.817500, 7.587000),
+       (1.851667, 7.562000),
+       (1.885833, 7.538667),
+       (1.918333, 7.517000),
+       (1.950833, 7.496167),
+       (1.982500, 7.476167),
+       (2.013333, 7.457833),
+       (2.044167, 7.440333),
+       (2.075000, 7.424500),
+       (2.105833, 7.408667),
+       (2.135833, 7.394500),
+       (2.166667, 7.380333),
+       (2.198333, 7.367000),
+       (2.229167, 7.354500),
+       (2.260833, 7.342833),
+       (2.292500, 7.331167),
+       (2.325000, 7.320333),
+       (2.357500, 7.309500),
+       (2.391667, 7.299500),
+       (2.425000, 7.290333),
+       (2.460000, 7.282000),
+       (2.495000, 7.273667),
+       (2.530833, 7.265333),
+       (2.567500, 7.258667),
+       (2.605000, 7.252000),
+       (2.642500, 7.245333),
+       (2.680833, 7.240333),
+       (2.719167, 7.235333),
+       (2.758333, 7.231167),
+       (2.798333, 7.227000),
+       (2.838333, 7.224500),
+       (2.878333, 7.222000),
+       (2.918333, 7.220333),
+       (2.959167, 7.219500),
+       (3.000000, 7.218667),
+       (3.040833, 7.219500),
+       (3.081667, 7.220333),
+       (3.121667, 7.222000),
+       (3.161667, 7.224500),
+       (3.201667, 7.227000),
+       (3.241667, 7.231167),
+       (3.280833, 7.235333),
+       (3.319167, 7.240333),
+       (3.357500, 7.245333),
+       (3.395000, 7.252000),
+       (3.432500, 7.258667),
+       (3.469167, 7.265333),
+       (3.505000, 7.273667),
+       (3.540000, 7.282000),
+       (3.575000, 7.290333),
+       (3.608333, 7.299500),
+       (3.642500, 7.309500),
+       (3.675000, 7.320333),
+       (3.707500, 7.331167),
+       (3.739167, 7.342833),
+       (3.770833, 7.354500),
+       (3.801667, 7.367000),
+       (3.833333, 7.380333),
+       (3.864167, 7.394500),
+       (3.894167, 7.408667),
+       (3.925000, 7.424500),
+       (3.955833, 7.440333),
+       (3.986667, 7.457833),
+       (4.017500, 7.476167),
+       (4.049167, 7.496167),
+       (4.081667, 7.517000),
+       (4.114167, 7.538667),
+       (4.148333, 7.562000),
+       (4.182500, 7.587000),
+       (4.217500, 7.612833),
+       (4.254167, 7.640333),
+       (4.291667, 7.669500),
+       (4.330000, 7.699500),
+       (4.369167, 7.731167),
+       (4.409167, 7.764500),
+       (4.450000, 7.798667),
+       (4.491667, 7.833667),
+       (4.534167, 7.870333),
+       (4.575833, 7.907000),
+       (4.618333, 7.943667),
+       (4.660000, 7.980333),
+       (4.700833, 8.017000),
+       (4.740000, 8.052833),
+       (4.777500, 8.086167),
+       (4.813333, 8.118667),
+       (4.846667, 8.149500),
+       (4.876667, 8.177000),
+       (4.903333, 8.202000),
+       (4.926667, 8.223667),
+       (4.946667, 8.242000),
+       (4.963333, 8.257000),
+       (4.975833, 8.269500),
+       (4.985833, 8.278667),
+       (4.992500, 8.284500),
+       (4.996667, 8.288667),
+       (4.999167, 8.291167),
+       (5.000000, 8.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=50;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/050SGraph.fig (char 51)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 8.77pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn arcppp((1.000000,4.792000), (3.000000,4.292000), (5.000000,4.792000));
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.500000, 7.792000),
+       (3.000000, 6.542000),
+       (4.500000, 7.792000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 6.542000),
+       (3.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=51;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/051TGraph.fig (char 52)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 8.77pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn arcppp((1.000000,4.792000), (3.000000,4.292000), (5.000000,4.792000));
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.500000, 7.792000),
+       (2.000000, 4.417000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.500000, 7.792000),
+       (4.000000, 4.479500));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=52;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/052UGraph.fig (char 53)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 8.77pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn arcppp((1.000000,4.792000), (3.000000,4.292000), (5.000000,4.792000));
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.500000, 7.792000),
+       (4.000000, 4.417000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.500000, 7.792000),
+       (2.000000, 4.479500));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=53;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/053righttwist.fig (char 54)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 6.292000),
+       (2.187500, 6.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.750000, 6.292000),
+       (5.000000, 6.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.500000, 7.292000),
+       (1.501667, 7.292000),
+       (1.505833, 7.292000),
+       (1.514167, 7.291167),
+       (1.526667, 7.291167),
+       (1.543333, 7.290333),
+       (1.565833, 7.289500),
+       (1.593333, 7.287833),
+       (1.625000, 7.286167),
+       (1.661667, 7.283667),
+       (1.700833, 7.281167),
+       (1.743333, 7.278667),
+       (1.787500, 7.275333),
+       (1.831667, 7.272000),
+       (1.876667, 7.267833),
+       (1.921667, 7.263667),
+       (1.965000, 7.258667),
+       (2.006667, 7.253667),
+       (2.046667, 7.247833),
+       (2.085000, 7.242000),
+       (2.121667, 7.235333),
+       (2.155833, 7.228667),
+       (2.188333, 7.221167),
+       (2.219167, 7.213667),
+       (2.247500, 7.205333),
+       (2.275000, 7.196167),
+       (2.300833, 7.186167),
+       (2.325833, 7.175333),
+       (2.350000, 7.164500),
+       (2.372500, 7.152000),
+       (2.395000, 7.139500),
+       (2.416667, 7.125333),
+       (2.436667, 7.111167),
+       (2.456667, 7.097000),
+       (2.475833, 7.081167),
+       (2.495000, 7.064500),
+       (2.514167, 7.047000),
+       (2.533333, 7.029500),
+       (2.552500, 7.009500),
+       (2.571667, 6.989500),
+       (2.590833, 6.968667),
+       (2.609167, 6.946167),
+       (2.628333, 6.923667),
+       (2.646667, 6.899500),
+       (2.665833, 6.874500),
+       (2.684167, 6.849500),
+       (2.702500, 6.822833),
+       (2.720833, 6.796167),
+       (2.738333, 6.768667),
+       (2.755833, 6.741167),
+       (2.773333, 6.712833),
+       (2.790833, 6.684500),
+       (2.807500, 6.656167),
+       (2.824167, 6.627000),
+       (2.840833, 6.598667),
+       (2.856667, 6.569500),
+       (2.872500, 6.541167),
+       (2.887500, 6.512833),
+       (2.902500, 6.484500),
+       (2.916667, 6.456167),
+       (2.931667, 6.427833),
+       (2.945000, 6.400333),
+       (2.959167, 6.372833),
+       (2.973333, 6.346167),
+       (2.986667, 6.318667),
+       (3.000000, 6.292000),
+       (3.013333, 6.265333),
+       (3.026667, 6.237833),
+       (3.040833, 6.211167),
+       (3.055000, 6.183667),
+       (3.068333, 6.156167),
+       (3.083333, 6.127833),
+       (3.097500, 6.099500),
+       (3.112500, 6.071167),
+       (3.127500, 6.042833),
+       (3.143333, 6.014500),
+       (3.159167, 5.985333),
+       (3.175833, 5.957000),
+       (3.192500, 5.927833),
+       (3.209167, 5.899500),
+       (3.226667, 5.871167),
+       (3.244167, 5.842833),
+       (3.261667, 5.815333),
+       (3.279167, 5.787833),
+       (3.297500, 5.761167),
+       (3.315833, 5.734500),
+       (3.334167, 5.709500),
+       (3.353333, 5.684500),
+       (3.371667, 5.660333),
+       (3.390833, 5.637833),
+       (3.409167, 5.615333),
+       (3.428333, 5.594500),
+       (3.447500, 5.574500),
+       (3.466667, 5.554500),
+       (3.485833, 5.537000),
+       (3.505000, 5.519500),
+       (3.524167, 5.502833),
+       (3.543333, 5.487000),
+       (3.563333, 5.472833),
+       (3.583333, 5.458667),
+       (3.605000, 5.444500),
+       (3.627500, 5.432000),
+       (3.650000, 5.419500),
+       (3.674167, 5.408667),
+       (3.699167, 5.397833),
+       (3.725000, 5.387833),
+       (3.752500, 5.378667),
+       (3.780833, 5.370333),
+       (3.811667, 5.362833),
+       (3.844167, 5.355333),
+       (3.878333, 5.348667),
+       (3.915000, 5.342000),
+       (3.953333, 5.336167),
+       (3.993333, 5.330333),
+       (4.035000, 5.325333),
+       (4.078333, 5.320333),
+       (4.123333, 5.316167),
+       (4.168333, 5.312000),
+       (4.212500, 5.308667),
+       (4.256667, 5.305333),
+       (4.299167, 5.302833),
+       (4.338333, 5.300333),
+       (4.375000, 5.297833),
+       (4.406667, 5.296167),
+       (4.434167, 5.294500),
+       (4.456667, 5.293667),
+       (4.473333, 5.292833),
+       (4.485833, 5.292833),
+       (4.494167, 5.292000),
+       (4.498333, 5.292000),
+       (4.500000, 5.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=54;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/054lefttwist.fig (char 55)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 6.292000),
+       (2.187500, 6.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.750000, 6.292000),
+       (5.000000, 6.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.500000, 5.292000),
+       (1.501667, 5.292000),
+       (1.505833, 5.292000),
+       (1.514167, 5.292833),
+       (1.526667, 5.292833),
+       (1.543333, 5.293667),
+       (1.565833, 5.294500),
+       (1.593333, 5.296167),
+       (1.625000, 5.297833),
+       (1.661667, 5.300333),
+       (1.700833, 5.302833),
+       (1.743333, 5.305333),
+       (1.787500, 5.308667),
+       (1.831667, 5.312000),
+       (1.876667, 5.316167),
+       (1.921667, 5.320333),
+       (1.965000, 5.325333),
+       (2.006667, 5.330333),
+       (2.046667, 5.336167),
+       (2.085000, 5.342000),
+       (2.121667, 5.348667),
+       (2.155833, 5.355333),
+       (2.188333, 5.362833),
+       (2.219167, 5.370333),
+       (2.247500, 5.378667),
+       (2.275000, 5.387833),
+       (2.300833, 5.397833),
+       (2.325833, 5.408667),
+       (2.350000, 5.419500),
+       (2.372500, 5.432000),
+       (2.395000, 5.444500),
+       (2.416667, 5.458667),
+       (2.436667, 5.472833),
+       (2.456667, 5.487000),
+       (2.475833, 5.502833),
+       (2.495000, 5.519500),
+       (2.514167, 5.537000),
+       (2.533333, 5.554500),
+       (2.552500, 5.574500),
+       (2.571667, 5.594500),
+       (2.590833, 5.615333),
+       (2.609167, 5.637833),
+       (2.628333, 5.660333),
+       (2.646667, 5.684500),
+       (2.665833, 5.709500),
+       (2.684167, 5.734500),
+       (2.702500, 5.761167),
+       (2.720833, 5.787833),
+       (2.738333, 5.815333),
+       (2.755833, 5.842833),
+       (2.773333, 5.871167),
+       (2.790833, 5.899500),
+       (2.807500, 5.927833),
+       (2.824167, 5.957000),
+       (2.840833, 5.985333),
+       (2.856667, 6.014500),
+       (2.872500, 6.042833),
+       (2.887500, 6.071167),
+       (2.902500, 6.099500),
+       (2.916667, 6.127833),
+       (2.931667, 6.156167),
+       (2.945000, 6.183667),
+       (2.959167, 6.211167),
+       (2.973333, 6.237833),
+       (2.986667, 6.265333),
+       (3.000000, 6.292000),
+       (3.013333, 6.318667),
+       (3.026667, 6.346167),
+       (3.040833, 6.372833),
+       (3.055000, 6.400333),
+       (3.068333, 6.427833),
+       (3.083333, 6.456167),
+       (3.097500, 6.484500),
+       (3.112500, 6.512833),
+       (3.127500, 6.541167),
+       (3.143333, 6.569500),
+       (3.159167, 6.598667),
+       (3.175833, 6.627000),
+       (3.192500, 6.656167),
+       (3.209167, 6.684500),
+       (3.226667, 6.712833),
+       (3.244167, 6.741167),
+       (3.261667, 6.768667),
+       (3.279167, 6.796167),
+       (3.297500, 6.822833),
+       (3.315833, 6.849500),
+       (3.334167, 6.874500),
+       (3.353333, 6.899500),
+       (3.371667, 6.923667),
+       (3.390833, 6.946167),
+       (3.409167, 6.968667),
+       (3.428333, 6.989500),
+       (3.447500, 7.009500),
+       (3.466667, 7.029500),
+       (3.485833, 7.047000),
+       (3.505000, 7.064500),
+       (3.524167, 7.081167),
+       (3.543333, 7.097000),
+       (3.563333, 7.111167),
+       (3.583333, 7.125333),
+       (3.605000, 7.139500),
+       (3.627500, 7.152000),
+       (3.650000, 7.164500),
+       (3.674167, 7.175333),
+       (3.699167, 7.186167),
+       (3.725000, 7.196167),
+       (3.752500, 7.205333),
+       (3.780833, 7.213667),
+       (3.811667, 7.221167),
+       (3.844167, 7.228667),
+       (3.878333, 7.235333),
+       (3.915000, 7.242000),
+       (3.953333, 7.247833),
+       (3.993333, 7.253667),
+       (4.035000, 7.258667),
+       (4.078333, 7.263667),
+       (4.123333, 7.267833),
+       (4.168333, 7.272000),
+       (4.212500, 7.275333),
+       (4.256667, 7.278667),
+       (4.299167, 7.281167),
+       (4.338333, 7.283667),
+       (4.375000, 7.286167),
+       (4.406667, 7.287833),
+       (4.434167, 7.289500),
+       (4.456667, 7.290333),
+       (4.473333, 7.291167),
+       (4.485833, 7.291167),
+       (4.494167, 7.292000),
+       (4.498333, 7.292000),
+       (4.500000, 7.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=55;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/055MobiusSymbol.fig (char 56)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn arcppp((4.000000,7.042000), (1.000000,6.292000), (4.000000,5.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.250000, 5.542000),
+       (4.750000, 7.042000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=56;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/056Associator.fig (char 57)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (1.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (5.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.500000, 4.292000),
+       (1.500000, 4.293667),
+       (1.500000, 4.296167),
+       (1.500833, 4.301167),
+       (1.501667, 4.310333),
+       (1.503333, 4.322000),
+       (1.505000, 4.338667),
+       (1.507500, 4.358667),
+       (1.510833, 4.382833),
+       (1.514167, 4.411167),
+       (1.519167, 4.443667),
+       (1.524167, 4.479500),
+       (1.530833, 4.517833),
+       (1.538333, 4.558667),
+       (1.545833, 4.601167),
+       (1.555000, 4.645333),
+       (1.564167, 4.690333),
+       (1.575000, 4.735333),
+       (1.585833, 4.780333),
+       (1.598333, 4.824500),
+       (1.610833, 4.868667),
+       (1.625000, 4.911167),
+       (1.639167, 4.953667),
+       (1.654167, 4.994500),
+       (1.670833, 5.034500),
+       (1.688333, 5.072833),
+       (1.706667, 5.111167),
+       (1.725833, 5.147833),
+       (1.746667, 5.184500),
+       (1.768333, 5.219500),
+       (1.791667, 5.255333),
+       (1.815833, 5.289500),
+       (1.842500, 5.324500),
+       (1.870000, 5.359500),
+       (1.900000, 5.393667),
+       (1.931667, 5.428667),
+       (1.965000, 5.464500),
+       (2.000000, 5.500333),
+       (2.025833, 5.526167),
+       (2.052500, 5.552000),
+       (2.080833, 5.577833),
+       (2.109167, 5.604500),
+       (2.139167, 5.632000),
+       (2.170000, 5.658667),
+       (2.201667, 5.687000),
+       (2.234167, 5.715333),
+       (2.267500, 5.743667),
+       (2.302500, 5.772833),
+       (2.337500, 5.802000),
+       (2.374167, 5.832000),
+       (2.411667, 5.862833),
+       (2.449167, 5.893667),
+       (2.488333, 5.924500),
+       (2.528333, 5.956167),
+       (2.568333, 5.987833),
+       (2.609167, 6.020333),
+       (2.651667, 6.052833),
+       (2.693333, 6.086167),
+       (2.736667, 6.119500),
+       (2.780000, 6.152833),
+       (2.823333, 6.186167),
+       (2.867500, 6.220333),
+       (2.911667, 6.253667),
+       (2.955833, 6.287833),
+       (3.000000, 6.322000),
+       (3.044167, 6.356167),
+       (3.088333, 6.389500),
+       (3.132500, 6.423667),
+       (3.176667, 6.457000),
+       (3.220000, 6.490333),
+       (3.263333, 6.523667),
+       (3.306667, 6.557000),
+       (3.348333, 6.589500),
+       (3.390833, 6.622000),
+       (3.431667, 6.654500),
+       (3.471667, 6.686167),
+       (3.511667, 6.717000),
+       (3.550833, 6.748667),
+       (3.588333, 6.778667),
+       (3.625833, 6.808667),
+       (3.662500, 6.838667),
+       (3.697500, 6.867833),
+       (3.732500, 6.896167),
+       (3.765833, 6.924500),
+       (3.798333, 6.952833),
+       (3.830000, 6.980333),
+       (3.860833, 7.007000),
+       (3.890833, 7.033667),
+       (3.919167, 7.059500),
+       (3.947500, 7.085333),
+       (3.974167, 7.110333),
+       (4.000000, 7.135333),
+       (4.035000, 7.171167),
+       (4.068333, 7.205333),
+       (4.100000, 7.239500),
+       (4.130000, 7.273667),
+       (4.157500, 7.307000),
+       (4.184167, 7.341167),
+       (4.208333, 7.374500),
+       (4.231667, 7.408667),
+       (4.253333, 7.442833),
+       (4.274167, 7.477833),
+       (4.293333, 7.513667),
+       (4.311667, 7.549500),
+       (4.329167, 7.587000),
+       (4.345833, 7.625333),
+       (4.360833, 7.663667),
+       (4.375000, 7.704500),
+       (4.389167, 7.745333),
+       (4.401667, 7.787000),
+       (4.414167, 7.829500),
+       (4.425000, 7.872000),
+       (4.435833, 7.914500),
+       (4.445000, 7.957000),
+       (4.454167, 7.999500),
+       (4.461667, 8.039500),
+       (4.469167, 8.078667),
+       (4.475833, 8.115333),
+       (4.480833, 8.148667),
+       (4.485833, 8.179500),
+       (4.489167, 8.206167),
+       (4.492500, 8.229500),
+       (4.495000, 8.248667),
+       (4.496667, 8.263667),
+       (4.498333, 8.275333),
+       (4.499167, 8.282833),
+       (4.500000, 8.287833),
+       (4.500000, 8.291167),
+       (4.500000, 8.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=57;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/057hexagon.fig (char 58)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(true)
+      ((3.000000, 8.292000),
+       (1.268333, 7.292000),
+       (1.268333, 5.292000),
+       (3.000000, 4.292000),
+       (4.731667, 5.292000),
+       (4.731667, 7.292000),
+       (3.000000, 8.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=58;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/058inup.fig (char 59)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.875000, 5.167000),
+       (2.875000, 7.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.500000, 7.542000),
+       (1.500000, 7.540333),
+       (1.500833, 7.537833),
+       (1.502500, 7.532833),
+       (1.504167, 7.523667),
+       (1.506667, 7.511167),
+       (1.510833, 7.494500),
+       (1.515833, 7.472833),
+       (1.521667, 7.447000),
+       (1.529167, 7.415333),
+       (1.537500, 7.378667),
+       (1.547500, 7.337000),
+       (1.558333, 7.291167),
+       (1.570833, 7.240333),
+       (1.583333, 7.185333),
+       (1.598333, 7.126167),
+       (1.613333, 7.064500),
+       (1.629167, 7.000333),
+       (1.645833, 6.933667),
+       (1.663333, 6.866167),
+       (1.680833, 6.797833),
+       (1.698333, 6.728667),
+       (1.716667, 6.659500),
+       (1.735000, 6.591167),
+       (1.754167, 6.524500),
+       (1.772500, 6.458667),
+       (1.790833, 6.393667),
+       (1.809167, 6.331167),
+       (1.827500, 6.270333),
+       (1.845833, 6.212000),
+       (1.863333, 6.155333),
+       (1.881667, 6.101167),
+       (1.899167, 6.049500),
+       (1.916667, 5.999500),
+       (1.934167, 5.952833),
+       (1.951667, 5.907000),
+       (1.968333, 5.864500),
+       (1.985833, 5.822833),
+       (2.003333, 5.783667),
+       (2.020833, 5.747000),
+       (2.038333, 5.711167),
+       (2.055833, 5.677833),
+       (2.074167, 5.646167),
+       (2.091667, 5.615333),
+       (2.110833, 5.586167),
+       (2.129167, 5.558667),
+       (2.148333, 5.532000),
+       (2.168333, 5.506167),
+       (2.188333, 5.482000),
+       (2.208333, 5.458667),
+       (2.230833, 5.434500),
+       (2.254167, 5.411167),
+       (2.278333, 5.388667),
+       (2.302500, 5.367000),
+       (2.327500, 5.347000),
+       (2.353333, 5.327000),
+       (2.380000, 5.308667),
+       (2.406667, 5.291167),
+       (2.435000, 5.274500),
+       (2.463333, 5.258667),
+       (2.492500, 5.244500),
+       (2.521667, 5.231167),
+       (2.552500, 5.218667),
+       (2.583333, 5.207000),
+       (2.615000, 5.197000),
+       (2.646667, 5.187833),
+       (2.679167, 5.179500),
+       (2.711667, 5.172833),
+       (2.745000, 5.167833),
+       (2.779167, 5.162833),
+       (2.812500, 5.160333),
+       (2.846667, 5.157833),
+       (2.880833, 5.157833),
+       (2.915000, 5.157833),
+       (2.949167, 5.160333),
+       (2.983333, 5.162833),
+       (3.017500, 5.167833),
+       (3.050833, 5.172833),
+       (3.084167, 5.179500),
+       (3.117500, 5.187833),
+       (3.150833, 5.197000),
+       (3.183333, 5.207000),
+       (3.215000, 5.218667),
+       (3.246667, 5.231167),
+       (3.278333, 5.244500),
+       (3.308333, 5.258667),
+       (3.338333, 5.274500),
+       (3.368333, 5.291167),
+       (3.396667, 5.308667),
+       (3.425000, 5.327000),
+       (3.452500, 5.347000),
+       (3.480000, 5.367000),
+       (3.506667, 5.388667),
+       (3.532500, 5.411167),
+       (3.558333, 5.434500),
+       (3.583333, 5.458667),
+       (3.605000, 5.481167),
+       (3.626667, 5.504500),
+       (3.648333, 5.528667),
+       (3.669167, 5.554500),
+       (3.690000, 5.580333),
+       (3.710000, 5.608667),
+       (3.730833, 5.637000),
+       (3.750833, 5.667833),
+       (3.771667, 5.699500),
+       (3.791667, 5.732833),
+       (3.811667, 5.767833),
+       (3.832500, 5.804500),
+       (3.852500, 5.843667),
+       (3.873333, 5.883667),
+       (3.894167, 5.926167),
+       (3.915833, 5.970333),
+       (3.936667, 6.017000),
+       (3.959167, 6.065333),
+       (3.980833, 6.116167),
+       (4.003333, 6.168667),
+       (4.025833, 6.222833),
+       (4.049167, 6.279500),
+       (4.072500, 6.338667),
+       (4.096667, 6.398667),
+       (4.120000, 6.461167),
+       (4.144167, 6.524500),
+       (4.168333, 6.588667),
+       (4.193333, 6.654500),
+       (4.217500, 6.720333),
+       (4.240833, 6.787000),
+       (4.265000, 6.852833),
+       (4.288333, 6.918667),
+       (4.310833, 6.982833),
+       (4.332500, 7.045333),
+       (4.353333, 7.105333),
+       (4.373333, 7.162833),
+       (4.391667, 7.217000),
+       (4.409167, 7.267833),
+       (4.425000, 7.314500),
+       (4.439167, 7.357000),
+       (4.451667, 7.395333),
+       (4.462500, 7.427833),
+       (4.471667, 7.456167),
+       (4.480000, 7.480333),
+       (4.485833, 7.499500),
+       (4.490833, 7.514500),
+       (4.495000, 7.525333),
+       (4.497500, 7.533667),
+       (4.499167, 7.538667),
+       (4.500000, 7.541167),
+       (4.500000, 7.542000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=59;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/059isotopic.fig (char 60)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.000000, 6.792000),
+       (1.000000, 6.292000),
+       (5.000000, 6.292000),
+       (4.000000, 5.792000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=64;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/064dumbbell.fig (char 65)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn circle((1.375000,6.292000),0.875000);
+  store (curpath)
+  drawn circle((4.625000,6.292000),0.875000);
+  store (curpath)
+  drawn polyline(false)
+      ((2.250000, 6.292000),
+       (3.750000, 6.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=65;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/065OpenHopf.fig (char 66)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 5.604500),
+       (3.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 4.292000),
+       (3.000000, 4.667000));
+  store (curpath)
+  drawn polyline(false)
+      ((2.500000, 6.979500),
+       (2.498333, 6.978667),
+       (2.495000, 6.977833),
+       (2.487500, 6.974500),
+       (2.476667, 6.970333),
+       (2.461667, 6.964500),
+       (2.441667, 6.957000),
+       (2.416667, 6.947000),
+       (2.386667, 6.935333),
+       (2.351667, 6.922000),
+       (2.313333, 6.907000),
+       (2.271667, 6.890333),
+       (2.227500, 6.872000),
+       (2.180833, 6.852833),
+       (2.133333, 6.833667),
+       (2.085833, 6.813667),
+       (2.038333, 6.792833),
+       (1.990833, 6.772833),
+       (1.945833, 6.752833),
+       (1.901667, 6.732833),
+       (1.859167, 6.712833),
+       (1.819167, 6.693667),
+       (1.780833, 6.675333),
+       (1.745000, 6.656167),
+       (1.711667, 6.638667),
+       (1.680000, 6.621167),
+       (1.650833, 6.603667),
+       (1.623333, 6.586167),
+       (1.597500, 6.569500),
+       (1.573333, 6.552833),
+       (1.550833, 6.535333),
+       (1.530000, 6.518667),
+       (1.510833, 6.501167),
+       (1.491667, 6.484500),
+       (1.475000, 6.466167),
+       (1.458333, 6.447833),
+       (1.442500, 6.429500),
+       (1.428333, 6.411167),
+       (1.414167, 6.391167),
+       (1.401667, 6.371167),
+       (1.389167, 6.351167),
+       (1.377500, 6.330333),
+       (1.367500, 6.308667),
+       (1.357500, 6.286167),
+       (1.349167, 6.263667),
+       (1.341667, 6.240333),
+       (1.335000, 6.216167),
+       (1.329167, 6.192000),
+       (1.325000, 6.167833),
+       (1.320833, 6.142833),
+       (1.319167, 6.117833),
+       (1.317500, 6.092000),
+       (1.318333, 6.066167),
+       (1.319167, 6.040333),
+       (1.321667, 6.014500),
+       (1.325833, 5.988667),
+       (1.330833, 5.963667),
+       (1.336667, 5.937833),
+       (1.344167, 5.912833),
+       (1.352500, 5.887833),
+       (1.362500, 5.863667),
+       (1.373333, 5.839500),
+       (1.385000, 5.815333),
+       (1.398333, 5.792833),
+       (1.412500, 5.769500),
+       (1.428333, 5.747833),
+       (1.444167, 5.726167),
+       (1.461667, 5.705333),
+       (1.480000, 5.684500),
+       (1.499167, 5.664500),
+       (1.520000, 5.644500),
+       (1.541667, 5.625333),
+       (1.560833, 5.609500),
+       (1.581667, 5.592833),
+       (1.603333, 5.577000),
+       (1.625833, 5.561167),
+       (1.649167, 5.546167),
+       (1.673333, 5.530333),
+       (1.699167, 5.515333),
+       (1.725833, 5.500333),
+       (1.753333, 5.485333),
+       (1.782500, 5.471167),
+       (1.812500, 5.456167),
+       (1.844167, 5.442000),
+       (1.875833, 5.427833),
+       (1.909167, 5.414500),
+       (1.943333, 5.401167),
+       (1.978333, 5.387833),
+       (2.014167, 5.374500),
+       (2.050833, 5.362000),
+       (2.088333, 5.349500),
+       (2.126667, 5.337833),
+       (2.165833, 5.327000),
+       (2.205000, 5.315333),
+       (2.244167, 5.305333),
+       (2.285000, 5.295333),
+       (2.325000, 5.286167),
+       (2.365833, 5.277000),
+       (2.406667, 5.268667),
+       (2.446667, 5.260333),
+       (2.487500, 5.253667),
+       (2.528333, 5.246167),
+       (2.569167, 5.240333),
+       (2.609167, 5.234500),
+       (2.649167, 5.229500),
+       (2.689167, 5.225333),
+       (2.729167, 5.221167),
+       (2.768333, 5.217833),
+       (2.807500, 5.215333),
+       (2.846667, 5.212833),
+       (2.885000, 5.211167),
+       (2.923333, 5.209500),
+       (2.961667, 5.208667),
+       (3.000000, 5.208667),
+       (3.038333, 5.208667),
+       (3.076667, 5.209500),
+       (3.115000, 5.211167),
+       (3.153333, 5.212833),
+       (3.192500, 5.215333),
+       (3.231667, 5.217833),
+       (3.270833, 5.221167),
+       (3.310833, 5.225333),
+       (3.350833, 5.229500),
+       (3.390833, 5.234500),
+       (3.430833, 5.240333),
+       (3.471667, 5.246167),
+       (3.512500, 5.253667),
+       (3.553333, 5.260333),
+       (3.593333, 5.268667),
+       (3.634167, 5.277000),
+       (3.675000, 5.286167),
+       (3.715000, 5.295333),
+       (3.755833, 5.305333),
+       (3.795000, 5.315333),
+       (3.834167, 5.327000),
+       (3.873333, 5.337833),
+       (3.911667, 5.349500),
+       (3.949167, 5.362000),
+       (3.985833, 5.374500),
+       (4.021667, 5.387833),
+       (4.056667, 5.401167),
+       (4.090833, 5.414500),
+       (4.124167, 5.427833),
+       (4.155833, 5.442000),
+       (4.187500, 5.456167),
+       (4.217500, 5.471167),
+       (4.246667, 5.485333),
+       (4.274167, 5.500333),
+       (4.300833, 5.515333),
+       (4.326667, 5.530333),
+       (4.350833, 5.546167),
+       (4.374167, 5.561167),
+       (4.396667, 5.577000),
+       (4.418333, 5.592833),
+       (4.439167, 5.609500),
+       (4.458333, 5.625333),
+       (4.480000, 5.644500),
+       (4.500833, 5.664500),
+       (4.520000, 5.684500),
+       (4.538333, 5.705333),
+       (4.555833, 5.726167),
+       (4.571667, 5.747833),
+       (4.587500, 5.769500),
+       (4.601667, 5.792833),
+       (4.615000, 5.815333),
+       (4.626667, 5.839500),
+       (4.637500, 5.863667),
+       (4.647500, 5.887833),
+       (4.655833, 5.912833),
+       (4.663333, 5.937833),
+       (4.669167, 5.963667),
+       (4.674167, 5.988667),
+       (4.678333, 6.014500),
+       (4.680833, 6.040333),
+       (4.681667, 6.066167),
+       (4.682500, 6.092000),
+       (4.680833, 6.117833),
+       (4.679167, 6.142833),
+       (4.675000, 6.167833),
+       (4.670833, 6.192000),
+       (4.665000, 6.216167),
+       (4.658333, 6.240333),
+       (4.650833, 6.263667),
+       (4.642500, 6.286167),
+       (4.632500, 6.308667),
+       (4.622500, 6.330333),
+       (4.610833, 6.351167),
+       (4.598333, 6.371167),
+       (4.585833, 6.391167),
+       (4.571667, 6.411167),
+       (4.557500, 6.429500),
+       (4.541667, 6.447833),
+       (4.525000, 6.466167),
+       (4.508333, 6.484500),
+       (4.489167, 6.501167),
+       (4.470000, 6.518667),
+       (4.449167, 6.535333),
+       (4.426667, 6.552833),
+       (4.402500, 6.569500),
+       (4.376667, 6.586167),
+       (4.349167, 6.603667),
+       (4.320000, 6.621167),
+       (4.288333, 6.638667),
+       (4.255000, 6.656167),
+       (4.219167, 6.675333),
+       (4.180833, 6.693667),
+       (4.140833, 6.712833),
+       (4.098333, 6.732833),
+       (4.054167, 6.752833),
+       (4.009167, 6.772833),
+       (3.961667, 6.792833),
+       (3.914167, 6.813667),
+       (3.866667, 6.833667),
+       (3.819167, 6.852833),
+       (3.772500, 6.872000),
+       (3.728333, 6.890333),
+       (3.686667, 6.907000),
+       (3.648333, 6.922000),
+       (3.613333, 6.935333),
+       (3.583333, 6.947000),
+       (3.558333, 6.957000),
+       (3.538333, 6.964500),
+       (3.523333, 6.970333),
+       (3.512500, 6.974500),
+       (3.505000, 6.977833),
+       (3.501667, 6.978667),
+       (3.500000, 6.979500));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=66;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/066wiggle.fig (char 67)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (1.000000, 4.293667),
+       (1.000000, 4.296167),
+       (1.000000, 4.302000),
+       (1.000000, 4.310333),
+       (1.000000, 4.322833),
+       (1.000000, 4.340333),
+       (1.000000, 4.361167),
+       (1.000000, 4.387000),
+       (1.000000, 4.417833),
+       (1.000000, 4.452833),
+       (1.000000, 4.491167),
+       (1.000000, 4.534500),
+       (1.000000, 4.580333),
+       (1.000000, 4.628667),
+       (1.000000, 4.679500),
+       (1.000000, 4.732000),
+       (1.000000, 4.785333),
+       (1.000000, 4.838667),
+       (1.000000, 4.892833),
+       (1.000000, 4.945333),
+       (1.000000, 4.997833),
+       (1.000000, 5.049500),
+       (1.000000, 5.099500),
+       (1.000000, 5.148667),
+       (1.000000, 5.196167),
+       (1.000000, 5.242000),
+       (1.000000, 5.286167),
+       (1.000000, 5.328667),
+       (1.000000, 5.369500),
+       (1.000000, 5.409500),
+       (1.000000, 5.448667),
+       (1.000000, 5.486167),
+       (1.000000, 5.522000),
+       (1.000000, 5.557833),
+       (1.000000, 5.592833),
+       (1.000000, 5.627000),
+       (1.000000, 5.660333),
+       (1.000000, 5.693667),
+       (1.000000, 5.726167),
+       (1.000000, 5.759500),
+       (1.000000, 5.792000),
+       (1.000000, 5.827833),
+       (1.000000, 5.864500),
+       (1.000000, 5.901167),
+       (1.000000, 5.937833),
+       (1.000833, 5.974500),
+       (1.001667, 6.012000),
+       (1.001667, 6.049500),
+       (1.003333, 6.087000),
+       (1.004167, 6.125333),
+       (1.005833, 6.162833),
+       (1.008333, 6.202000),
+       (1.010833, 6.240333),
+       (1.013333, 6.278667),
+       (1.017500, 6.317833),
+       (1.020833, 6.356167),
+       (1.025833, 6.394500),
+       (1.030833, 6.432000),
+       (1.036667, 6.470333),
+       (1.043333, 6.507000),
+       (1.050833, 6.543667),
+       (1.058333, 6.580333),
+       (1.066667, 6.615333),
+       (1.076667, 6.650333),
+       (1.086667, 6.683667),
+       (1.097500, 6.716167),
+       (1.109167, 6.747833),
+       (1.121667, 6.778667),
+       (1.134167, 6.808667),
+       (1.148333, 6.837000),
+       (1.163333, 6.863667),
+       (1.178333, 6.890333),
+       (1.195000, 6.915333),
+       (1.212500, 6.938667),
+       (1.230833, 6.962000),
+       (1.249167, 6.983667),
+       (1.269167, 7.003667),
+       (1.290833, 7.023667),
+       (1.312500, 7.042000),
+       (1.334167, 7.058667),
+       (1.357500, 7.074500),
+       (1.381667, 7.090333),
+       (1.406667, 7.104500),
+       (1.433333, 7.117833),
+       (1.460833, 7.131167),
+       (1.489167, 7.143667),
+       (1.519167, 7.155333),
+       (1.550000, 7.166167),
+       (1.581667, 7.176167),
+       (1.614167, 7.185333),
+       (1.648333, 7.194500),
+       (1.682500, 7.202000),
+       (1.718333, 7.208667),
+       (1.754167, 7.215333),
+       (1.790000, 7.220333),
+       (1.827500, 7.225333),
+       (1.865000, 7.229500),
+       (1.902500, 7.232000),
+       (1.940000, 7.234500),
+       (1.978333, 7.235333),
+       (2.015833, 7.236167),
+       (2.053333, 7.236167),
+       (2.090833, 7.234500),
+       (2.128333, 7.232833),
+       (2.164167, 7.230333),
+       (2.200000, 7.227000),
+       (2.235000, 7.222833),
+       (2.269167, 7.217833),
+       (2.303333, 7.212833),
+       (2.335833, 7.206167),
+       (2.367500, 7.199500),
+       (2.397500, 7.192000),
+       (2.427500, 7.184500),
+       (2.455833, 7.176167),
+       (2.483333, 7.167000),
+       (2.510000, 7.157000),
+       (2.535833, 7.147000),
+       (2.560000, 7.136167),
+       (2.583333, 7.125333),
+       (2.610000, 7.111167),
+       (2.635000, 7.097000),
+       (2.658333, 7.081167),
+       (2.681667, 7.064500),
+       (2.703333, 7.047833),
+       (2.724167, 7.029500),
+       (2.744167, 7.010333),
+       (2.763333, 6.989500),
+       (2.781667, 6.968667),
+       (2.799167, 6.947000),
+       (2.815833, 6.923667),
+       (2.831667, 6.900333),
+       (2.845833, 6.876167),
+       (2.860000, 6.851167),
+       (2.873333, 6.825333),
+       (2.885833, 6.798667),
+       (2.896667, 6.772000),
+       (2.907500, 6.744500),
+       (2.917500, 6.717000),
+       (2.926667, 6.689500),
+       (2.935000, 6.661167),
+       (2.943333, 6.633667),
+       (2.950000, 6.605333),
+       (2.956667, 6.577833),
+       (2.962500, 6.549500),
+       (2.968333, 6.522833),
+       (2.973333, 6.495333),
+       (2.977500, 6.468667),
+       (2.981667, 6.442000),
+       (2.985833, 6.415333),
+       (2.990000, 6.389500),
+       (2.993333, 6.363667),
+       (2.996667, 6.337833),
+       (3.000000, 6.312833),
+       (3.003333, 6.287833),
+       (3.006667, 6.262000),
+       (3.010000, 6.237000),
+       (3.014167, 6.212000),
+       (3.018333, 6.186167),
+       (3.022500, 6.160333),
+       (3.026667, 6.134500),
+       (3.031667, 6.108667),
+       (3.037500, 6.082833),
+       (3.043333, 6.057000),
+       (3.050000, 6.031167),
+       (3.056667, 6.005333),
+       (3.065000, 5.978667),
+       (3.073333, 5.952833),
+       (3.082500, 5.927833),
+       (3.092500, 5.902833),
+       (3.103333, 5.877833),
+       (3.114167, 5.852833),
+       (3.126667, 5.829500),
+       (3.140000, 5.806167),
+       (3.154167, 5.783667),
+       (3.168333, 5.761167),
+       (3.184167, 5.740333),
+       (3.200833, 5.720333),
+       (3.218333, 5.700333),
+       (3.236667, 5.682000),
+       (3.255833, 5.664500),
+       (3.275833, 5.647000),
+       (3.296667, 5.631167),
+       (3.318333, 5.616167),
+       (3.341667, 5.601167),
+       (3.365000, 5.587833),
+       (3.390000, 5.575333),
+       (3.416667, 5.562833),
+       (3.440000, 5.552833),
+       (3.464167, 5.543667),
+       (3.490000, 5.535333),
+       (3.516667, 5.527000),
+       (3.544167, 5.518667),
+       (3.572500, 5.512000),
+       (3.602500, 5.504500),
+       (3.632500, 5.498667),
+       (3.664167, 5.493667),
+       (3.696667, 5.488667),
+       (3.730833, 5.484500),
+       (3.765000, 5.481167),
+       (3.800000, 5.478667),
+       (3.835833, 5.476167),
+       (3.871667, 5.475333),
+       (3.909167, 5.475333),
+       (3.946667, 5.476167),
+       (3.984167, 5.477833),
+       (4.021667, 5.480333),
+       (4.060000, 5.483667),
+       (4.097500, 5.487833),
+       (4.135000, 5.492833),
+       (4.172500, 5.499500),
+       (4.210000, 5.507000),
+       (4.245833, 5.514500),
+       (4.281667, 5.523667),
+       (4.317500, 5.534500),
+       (4.351667, 5.545333),
+       (4.385833, 5.557000),
+       (4.418333, 5.570333),
+       (4.450000, 5.583667),
+       (4.480833, 5.598667),
+       (4.510833, 5.614500),
+       (4.539167, 5.631167),
+       (4.566667, 5.648667),
+       (4.593333, 5.667000),
+       (4.618333, 5.686167),
+       (4.642500, 5.707000),
+       (4.665833, 5.727833),
+       (4.687500, 5.750333),
+       (4.707500, 5.772833),
+       (4.726667, 5.796167),
+       (4.745000, 5.820333),
+       (4.762500, 5.846167),
+       (4.779167, 5.872833),
+       (4.795000, 5.900333),
+       (4.810833, 5.929500),
+       (4.825000, 5.959500),
+       (4.839167, 5.990333),
+       (4.852500, 6.022833),
+       (4.865000, 6.056167),
+       (4.876667, 6.091167),
+       (4.888333, 6.126167),
+       (4.899167, 6.162833),
+       (4.909167, 6.199500),
+       (4.918333, 6.237833),
+       (4.927500, 6.277000),
+       (4.935833, 6.316167),
+       (4.943333, 6.356167),
+       (4.950000, 6.396167),
+       (4.956667, 6.437000),
+       (4.962500, 6.478667),
+       (4.968333, 6.519500),
+       (4.972500, 6.560333),
+       (4.977500, 6.602000),
+       (4.980833, 6.642833),
+       (4.984167, 6.683667),
+       (4.987500, 6.724500),
+       (4.990000, 6.764500),
+       (4.992500, 6.804500),
+       (4.994167, 6.843667),
+       (4.995833, 6.882000),
+       (4.996667, 6.919500),
+       (4.997500, 6.957000),
+       (4.998333, 6.993667),
+       (4.999167, 7.029500),
+       (4.999167, 7.064500),
+       (5.000000, 7.098667),
+       (5.000000, 7.132833),
+       (5.000000, 7.165333),
+       (5.000000, 7.197833),
+       (5.000000, 7.229500),
+       (5.000000, 7.267833),
+       (5.000000, 7.305333),
+       (5.000000, 7.342000),
+       (5.000000, 7.378667),
+       (5.000000, 7.414500),
+       (5.000000, 7.450333),
+       (5.000000, 7.486167),
+       (5.000000, 7.522000),
+       (5.000000, 7.558667),
+       (5.000000, 7.595333),
+       (5.000000, 7.633667),
+       (5.000000, 7.672000),
+       (5.000000, 7.711167),
+       (5.000000, 7.752000),
+       (5.000000, 7.793667),
+       (5.000000, 7.835333),
+       (5.000000, 7.878667),
+       (5.000000, 7.921167),
+       (5.000000, 7.964500),
+       (5.000000, 8.007000),
+       (5.000000, 8.048667),
+       (5.000000, 8.087833),
+       (5.000000, 8.125333),
+       (5.000000, 8.159500),
+       (5.000000, 8.190333),
+       (5.000000, 8.217000),
+       (5.000000, 8.239500),
+       (5.000000, 8.257833),
+       (5.000000, 8.271167),
+       (5.000000, 8.281167),
+       (5.000000, 8.287000),
+       (5.000000, 8.290333),
+       (5.000000, 8.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=67;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/067ThetaGraph.fig (char 68)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn circle((3.000000,6.292000),2.000000);
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 6.292000),
+       (1.000000, 6.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=68;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/068IGraph.fig (char 69)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (3.000000, 7.542000),
+       (5.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 7.542000),
+       (3.000000, 5.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (3.000000, 5.042000),
+       (5.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=69;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/069HGraph.fig (char 70)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((4.250000, 6.292000),
+       (1.750000, 6.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (1.750000, 6.292000),
+       (1.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (4.250000, 6.292000),
+       (5.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=70;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/070XGraph.fig (char 71)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (5.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (1.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((2.000000, 5.292000),
+       (4.000000, 5.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=71;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/071crossing.fig (char 72)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (5.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (1.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=72;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/072smoothing.fig (char 73)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (1.000833, 8.291167),
+       (1.003333, 8.288667),
+       (1.007500, 8.284500),
+       (1.013333, 8.277833),
+       (1.022500, 8.267833),
+       (1.035000, 8.255333),
+       (1.050000, 8.238667),
+       (1.068333, 8.218667),
+       (1.090000, 8.195333),
+       (1.115000, 8.168667),
+       (1.142500, 8.138667),
+       (1.173333, 8.105333),
+       (1.205833, 8.069500),
+       (1.239167, 8.032000),
+       (1.275000, 7.992833),
+       (1.311667, 7.952000),
+       (1.348333, 7.910333),
+       (1.385000, 7.867833),
+       (1.421667, 7.826167),
+       (1.458333, 7.783667),
+       (1.493333, 7.742000),
+       (1.527500, 7.701167),
+       (1.560833, 7.661167),
+       (1.592500, 7.622000),
+       (1.622500, 7.583667),
+       (1.651667, 7.546167),
+       (1.679167, 7.509500),
+       (1.705000, 7.474500),
+       (1.730000, 7.440333),
+       (1.753333, 7.406167),
+       (1.775000, 7.373667),
+       (1.795833, 7.341167),
+       (1.815833, 7.309500),
+       (1.834167, 7.278667),
+       (1.851667, 7.247833),
+       (1.867500, 7.217000),
+       (1.883333, 7.186167),
+       (1.897500, 7.156167),
+       (1.911667, 7.125333),
+       (1.925000, 7.093667),
+       (1.937500, 7.062833),
+       (1.949167, 7.031167),
+       (1.960833, 6.999500),
+       (1.971667, 6.967000),
+       (1.982500, 6.934500),
+       (1.992500, 6.900333),
+       (2.001667, 6.867000),
+       (2.010000, 6.832000),
+       (2.018333, 6.797000),
+       (2.026667, 6.761167),
+       (2.033333, 6.724500),
+       (2.040000, 6.687000),
+       (2.046667, 6.649500),
+       (2.051667, 6.611167),
+       (2.056667, 6.572833),
+       (2.060833, 6.533667),
+       (2.065000, 6.493667),
+       (2.067500, 6.453667),
+       (2.070000, 6.413667),
+       (2.071667, 6.373667),
+       (2.072500, 6.332833),
+       (2.073333, 6.292000),
+       (2.072500, 6.251167),
+       (2.071667, 6.210333),
+       (2.070000, 6.170333),
+       (2.067500, 6.130333),
+       (2.065000, 6.090333),
+       (2.060833, 6.050333),
+       (2.056667, 6.011167),
+       (2.051667, 5.972833),
+       (2.046667, 5.934500),
+       (2.040000, 5.897000),
+       (2.033333, 5.859500),
+       (2.026667, 5.822833),
+       (2.018333, 5.787000),
+       (2.010000, 5.752000),
+       (2.001667, 5.717000),
+       (1.992500, 5.683667),
+       (1.982500, 5.649500),
+       (1.971667, 5.617000),
+       (1.960833, 5.584500),
+       (1.949167, 5.552833),
+       (1.937500, 5.521167),
+       (1.925000, 5.490333),
+       (1.911667, 5.458667),
+       (1.897500, 5.427833),
+       (1.883333, 5.397833),
+       (1.867500, 5.367000),
+       (1.851667, 5.336167),
+       (1.834167, 5.305333),
+       (1.815833, 5.274500),
+       (1.795833, 5.242833),
+       (1.775000, 5.210333),
+       (1.753333, 5.177833),
+       (1.730000, 5.143667),
+       (1.705000, 5.109500),
+       (1.679167, 5.074500),
+       (1.651667, 5.037833),
+       (1.622500, 5.000333),
+       (1.592500, 4.962000),
+       (1.560833, 4.922833),
+       (1.527500, 4.882833),
+       (1.493333, 4.842000),
+       (1.458333, 4.800333),
+       (1.421667, 4.757833),
+       (1.385000, 4.716167),
+       (1.348333, 4.673667),
+       (1.311667, 4.632000),
+       (1.275000, 4.591167),
+       (1.239167, 4.552000),
+       (1.205833, 4.514500),
+       (1.173333, 4.478667),
+       (1.142500, 4.445333),
+       (1.115000, 4.415333),
+       (1.090000, 4.388667),
+       (1.068333, 4.365333),
+       (1.050000, 4.345333),
+       (1.035000, 4.328667),
+       (1.022500, 4.316167),
+       (1.013333, 4.306167),
+       (1.007500, 4.299500),
+       (1.003333, 4.295333),
+       (1.000833, 4.292833),
+       (1.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (4.999167, 8.291167),
+       (4.996667, 8.288667),
+       (4.992500, 8.284500),
+       (4.986667, 8.277833),
+       (4.977500, 8.267833),
+       (4.965000, 8.255333),
+       (4.950000, 8.238667),
+       (4.931667, 8.218667),
+       (4.910000, 8.195333),
+       (4.885000, 8.168667),
+       (4.857500, 8.138667),
+       (4.826667, 8.105333),
+       (4.794167, 8.069500),
+       (4.760833, 8.032000),
+       (4.725000, 7.992833),
+       (4.688333, 7.952000),
+       (4.651667, 7.910333),
+       (4.615000, 7.867833),
+       (4.578333, 7.826167),
+       (4.541667, 7.783667),
+       (4.506667, 7.742000),
+       (4.472500, 7.701167),
+       (4.439167, 7.661167),
+       (4.407500, 7.622000),
+       (4.377500, 7.583667),
+       (4.348333, 7.546167),
+       (4.320833, 7.509500),
+       (4.295000, 7.474500),
+       (4.270000, 7.440333),
+       (4.246667, 7.406167),
+       (4.225000, 7.373667),
+       (4.204167, 7.341167),
+       (4.184167, 7.309500),
+       (4.165833, 7.278667),
+       (4.148333, 7.247833),
+       (4.132500, 7.217000),
+       (4.116667, 7.186167),
+       (4.102500, 7.156167),
+       (4.088333, 7.125333),
+       (4.075000, 7.093667),
+       (4.062500, 7.062833),
+       (4.050833, 7.031167),
+       (4.039167, 6.999500),
+       (4.028333, 6.967000),
+       (4.017500, 6.934500),
+       (4.007500, 6.900333),
+       (3.998333, 6.867000),
+       (3.990000, 6.832000),
+       (3.981667, 6.797000),
+       (3.973333, 6.761167),
+       (3.966667, 6.724500),
+       (3.960000, 6.687000),
+       (3.953333, 6.649500),
+       (3.948333, 6.611167),
+       (3.943333, 6.572833),
+       (3.939167, 6.533667),
+       (3.935000, 6.493667),
+       (3.932500, 6.453667),
+       (3.930000, 6.413667),
+       (3.928333, 6.373667),
+       (3.927500, 6.332833),
+       (3.926667, 6.292000),
+       (3.927500, 6.251167),
+       (3.928333, 6.210333),
+       (3.930000, 6.170333),
+       (3.932500, 6.130333),
+       (3.935000, 6.090333),
+       (3.939167, 6.050333),
+       (3.943333, 6.011167),
+       (3.948333, 5.972833),
+       (3.953333, 5.934500),
+       (3.960000, 5.897000),
+       (3.966667, 5.859500),
+       (3.973333, 5.822833),
+       (3.981667, 5.787000),
+       (3.990000, 5.752000),
+       (3.998333, 5.717000),
+       (4.007500, 5.683667),
+       (4.017500, 5.649500),
+       (4.028333, 5.617000),
+       (4.039167, 5.584500),
+       (4.050833, 5.552833),
+       (4.062500, 5.521167),
+       (4.075000, 5.490333),
+       (4.088333, 5.458667),
+       (4.102500, 5.427833),
+       (4.116667, 5.397833),
+       (4.132500, 5.367000),
+       (4.148333, 5.336167),
+       (4.165833, 5.305333),
+       (4.184167, 5.274500),
+       (4.204167, 5.242833),
+       (4.225000, 5.210333),
+       (4.246667, 5.177833),
+       (4.270000, 5.143667),
+       (4.295000, 5.109500),
+       (4.320833, 5.074500),
+       (4.348333, 5.037833),
+       (4.377500, 5.000333),
+       (4.407500, 4.962000),
+       (4.439167, 4.922833),
+       (4.472500, 4.882833),
+       (4.506667, 4.842000),
+       (4.541667, 4.800333),
+       (4.578333, 4.757833),
+       (4.615000, 4.716167),
+       (4.651667, 4.673667),
+       (4.688333, 4.632000),
+       (4.725000, 4.591167),
+       (4.760833, 4.552000),
+       (4.794167, 4.514500),
+       (4.826667, 4.478667),
+       (4.857500, 4.445333),
+       (4.885000, 4.415333),
+       (4.910000, 4.388667),
+       (4.931667, 4.365333),
+       (4.950000, 4.345333),
+       (4.965000, 4.328667),
+       (4.977500, 4.316167),
+       (4.986667, 4.306167),
+       (4.992500, 4.299500),
+       (4.996667, 4.295333),
+       (4.999167, 4.292833),
+       (5.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=73;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/073YGraph.fig (char 74)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 6.729500),
+       (1.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 6.729500),
+       (5.000000, 8.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 6.729500),
+       (3.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=74;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/074TwistedY.fig (char 75)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (4.999167, 8.291167),
+       (4.996667, 8.290333),
+       (4.992500, 8.287833),
+       (4.985833, 8.283667),
+       (4.975833, 8.277833),
+       (4.962500, 8.270333),
+       (4.945000, 8.260333),
+       (4.924167, 8.248667),
+       (4.899167, 8.234500),
+       (4.869167, 8.217000),
+       (4.835833, 8.197833),
+       (4.797500, 8.176167),
+       (4.755833, 8.152833),
+       (4.710833, 8.126167),
+       (4.662500, 8.098667),
+       (4.610833, 8.069500),
+       (4.556667, 8.037833),
+       (4.500833, 8.006167),
+       (4.442500, 7.972833),
+       (4.384167, 7.939500),
+       (4.324167, 7.905333),
+       (4.264167, 7.871167),
+       (4.204167, 7.837000),
+       (4.145000, 7.802833),
+       (4.085833, 7.768667),
+       (4.028333, 7.735333),
+       (3.971667, 7.702833),
+       (3.915833, 7.671167),
+       (3.861667, 7.640333),
+       (3.810000, 7.610333),
+       (3.759167, 7.581167),
+       (3.710000, 7.552833),
+       (3.662500, 7.525333),
+       (3.616667, 7.499500),
+       (3.572500, 7.473667),
+       (3.530000, 7.449500),
+       (3.489167, 7.426167),
+       (3.450000, 7.403667),
+       (3.411667, 7.381167),
+       (3.375000, 7.360333),
+       (3.340000, 7.340333),
+       (3.305833, 7.320333),
+       (3.273333, 7.301167),
+       (3.241667, 7.282833),
+       (3.210833, 7.265333),
+       (3.180833, 7.247833),
+       (3.151667, 7.231167),
+       (3.123333, 7.214500),
+       (3.095833, 7.198667),
+       (3.068333, 7.182833),
+       (3.041667, 7.167000),
+       (3.001667, 7.143667),
+       (2.962500, 7.121167),
+       (2.924167, 7.098667),
+       (2.887500, 7.076167),
+       (2.850833, 7.054500),
+       (2.815000, 7.032833),
+       (2.779167, 7.011167),
+       (2.745000, 6.990333),
+       (2.711667, 6.969500),
+       (2.679167, 6.948667),
+       (2.646667, 6.927833),
+       (2.615833, 6.907833),
+       (2.586667, 6.887000),
+       (2.557500, 6.867000),
+       (2.530833, 6.847833),
+       (2.504167, 6.828667),
+       (2.480000, 6.809500),
+       (2.456667, 6.790333),
+       (2.435000, 6.772000),
+       (2.415000, 6.754500),
+       (2.396667, 6.737000),
+       (2.379167, 6.719500),
+       (2.364167, 6.702833),
+       (2.350833, 6.686167),
+       (2.339167, 6.670333),
+       (2.328333, 6.655333),
+       (2.320000, 6.640333),
+       (2.312500, 6.625333),
+       (2.307500, 6.611167),
+       (2.303333, 6.597000),
+       (2.300833, 6.582833),
+       (2.300000, 6.568667),
+       (2.300000, 6.555333),
+       (2.302500, 6.542000),
+       (2.305833, 6.527833),
+       (2.310833, 6.513667),
+       (2.317500, 6.498667),
+       (2.326667, 6.483667),
+       (2.337500, 6.468667),
+       (2.350833, 6.453667),
+       (2.366667, 6.437833),
+       (2.384167, 6.421167),
+       (2.405000, 6.403667),
+       (2.427500, 6.386167),
+       (2.452500, 6.367000),
+       (2.480833, 6.347000),
+       (2.510833, 6.326167),
+       (2.544167, 6.305333),
+       (2.579167, 6.282833),
+       (2.615833, 6.259500),
+       (2.655000, 6.236167),
+       (2.694167, 6.212833),
+       (2.735000, 6.189500),
+       (2.774167, 6.167000),
+       (2.812500, 6.145333),
+       (2.849167, 6.124500),
+       (2.882500, 6.106167),
+       (2.912500, 6.089500),
+       (2.938333, 6.075333),
+       (2.959167, 6.064500),
+       (2.975000, 6.055333),
+       (2.986667, 6.049500),
+       (2.994167, 6.045333),
+       (2.998333, 6.042833),
+       (3.000000, 6.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (1.000833, 8.291167),
+       (1.003333, 8.290333),
+       (1.007500, 8.287833),
+       (1.014167, 8.283667),
+       (1.024167, 8.277833),
+       (1.037500, 8.270333),
+       (1.055000, 8.260333),
+       (1.075833, 8.248667),
+       (1.100833, 8.234500),
+       (1.130833, 8.217000),
+       (1.164167, 8.197833),
+       (1.202500, 8.176167),
+       (1.244167, 8.152833),
+       (1.289167, 8.126167),
+       (1.337500, 8.098667),
+       (1.389167, 8.069500),
+       (1.443333, 8.037833),
+       (1.499167, 8.006167),
+       (1.557500, 7.972833),
+       (1.615833, 7.939500),
+       (1.675833, 7.905333),
+       (1.735833, 7.871167),
+       (1.795833, 7.837000),
+       (1.855000, 7.802833),
+       (1.914167, 7.768667),
+       (1.971667, 7.735333),
+       (2.028333, 7.702833),
+       (2.084167, 7.671167),
+       (2.138333, 7.640333),
+       (2.190000, 7.610333),
+       (2.240833, 7.581167),
+       (2.290000, 7.552833),
+       (2.337500, 7.525333),
+       (2.383333, 7.499500),
+       (2.427500, 7.473667),
+       (2.470000, 7.449500),
+       (2.510833, 7.426167),
+       (2.550000, 7.403667),
+       (2.588333, 7.381167),
+       (2.625000, 7.360333),
+       (2.660000, 7.340333),
+       (2.694167, 7.320333),
+       (2.726667, 7.301167),
+       (2.758333, 7.282833),
+       (2.789167, 7.265333),
+       (2.819167, 7.247833),
+       (2.848333, 7.231167),
+       (2.876667, 7.214500),
+       (2.904167, 7.198667),
+       (2.931667, 7.182833),
+       (2.958333, 7.167000),
+       (2.998333, 7.143667),
+       (3.037500, 7.121167),
+       (3.075833, 7.098667),
+       (3.112500, 7.076167),
+       (3.149167, 7.054500),
+       (3.185000, 7.032833),
+       (3.220833, 7.011167),
+       (3.255000, 6.990333),
+       (3.288333, 6.969500),
+       (3.320833, 6.948667),
+       (3.353333, 6.927833),
+       (3.384167, 6.907833),
+       (3.413333, 6.887000),
+       (3.442500, 6.867000),
+       (3.469167, 6.847833),
+       (3.495833, 6.828667),
+       (3.520000, 6.809500),
+       (3.543333, 6.790333),
+       (3.565000, 6.772000),
+       (3.585000, 6.754500),
+       (3.603333, 6.737000),
+       (3.620833, 6.719500),
+       (3.635833, 6.702833),
+       (3.649167, 6.686167),
+       (3.660833, 6.670333),
+       (3.671667, 6.655333),
+       (3.680000, 6.640333),
+       (3.687500, 6.625333),
+       (3.692500, 6.611167),
+       (3.696667, 6.597000),
+       (3.699167, 6.582833),
+       (3.700000, 6.568667),
+       (3.700000, 6.555333),
+       (3.698333, 6.542000),
+       (3.694167, 6.527833),
+       (3.689167, 6.513667),
+       (3.682500, 6.498667),
+       (3.673333, 6.483667),
+       (3.662500, 6.468667),
+       (3.649167, 6.453667),
+       (3.633333, 6.437833),
+       (3.615833, 6.421167),
+       (3.595000, 6.403667),
+       (3.572500, 6.386167),
+       (3.547500, 6.367000),
+       (3.519167, 6.347000),
+       (3.489167, 6.326167),
+       (3.455833, 6.305333),
+       (3.420833, 6.282833),
+       (3.384167, 6.259500),
+       (3.345000, 6.236167),
+       (3.305833, 6.212833),
+       (3.265000, 6.189500),
+       (3.225833, 6.167000),
+       (3.187500, 6.145333),
+       (3.150833, 6.124500),
+       (3.117500, 6.106167),
+       (3.087500, 6.089500),
+       (3.061667, 6.075333),
+       (3.040833, 6.064500),
+       (3.025000, 6.055333),
+       (3.013333, 6.049500),
+       (3.005833, 6.045333),
+       (3.001667, 6.042833),
+       (3.000000, 6.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 6.042000),
+       (3.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=75;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/075HSaddleSymbol.fig (char 76)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.125000, 6.292000),
+       (3.937500, 6.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (1.000833, 8.291167),
+       (1.003333, 8.288667),
+       (1.007500, 8.284500),
+       (1.013333, 8.277833),
+       (1.022500, 8.267833),
+       (1.035000, 8.255333),
+       (1.050000, 8.238667),
+       (1.068333, 8.218667),
+       (1.090000, 8.195333),
+       (1.115000, 8.168667),
+       (1.142500, 8.138667),
+       (1.173333, 8.105333),
+       (1.205833, 8.069500),
+       (1.239167, 8.032000),
+       (1.275000, 7.992833),
+       (1.311667, 7.952000),
+       (1.348333, 7.910333),
+       (1.385000, 7.867833),
+       (1.421667, 7.826167),
+       (1.458333, 7.783667),
+       (1.493333, 7.742000),
+       (1.527500, 7.701167),
+       (1.560833, 7.661167),
+       (1.592500, 7.622000),
+       (1.622500, 7.583667),
+       (1.651667, 7.546167),
+       (1.679167, 7.509500),
+       (1.705000, 7.474500),
+       (1.730000, 7.440333),
+       (1.753333, 7.406167),
+       (1.775000, 7.373667),
+       (1.795833, 7.341167),
+       (1.815833, 7.309500),
+       (1.834167, 7.278667),
+       (1.851667, 7.247833),
+       (1.867500, 7.217000),
+       (1.883333, 7.186167),
+       (1.897500, 7.156167),
+       (1.911667, 7.125333),
+       (1.925000, 7.093667),
+       (1.937500, 7.062833),
+       (1.949167, 7.031167),
+       (1.960833, 6.999500),
+       (1.971667, 6.967000),
+       (1.982500, 6.934500),
+       (1.992500, 6.900333),
+       (2.001667, 6.867000),
+       (2.010000, 6.832000),
+       (2.018333, 6.797000),
+       (2.026667, 6.761167),
+       (2.033333, 6.724500),
+       (2.040000, 6.687000),
+       (2.046667, 6.649500),
+       (2.051667, 6.611167),
+       (2.056667, 6.572833),
+       (2.060833, 6.533667),
+       (2.065000, 6.493667),
+       (2.067500, 6.453667),
+       (2.070000, 6.413667),
+       (2.071667, 6.373667),
+       (2.072500, 6.332833),
+       (2.073333, 6.292000),
+       (2.072500, 6.251167),
+       (2.071667, 6.210333),
+       (2.070000, 6.170333),
+       (2.067500, 6.130333),
+       (2.065000, 6.090333),
+       (2.060833, 6.050333),
+       (2.056667, 6.011167),
+       (2.051667, 5.972833),
+       (2.046667, 5.934500),
+       (2.040000, 5.897000),
+       (2.033333, 5.859500),
+       (2.026667, 5.822833),
+       (2.018333, 5.787000),
+       (2.010000, 5.752000),
+       (2.001667, 5.717000),
+       (1.992500, 5.683667),
+       (1.982500, 5.649500),
+       (1.971667, 5.617000),
+       (1.960833, 5.584500),
+       (1.949167, 5.552833),
+       (1.937500, 5.521167),
+       (1.925000, 5.490333),
+       (1.911667, 5.458667),
+       (1.897500, 5.427833),
+       (1.883333, 5.397833),
+       (1.867500, 5.367000),
+       (1.851667, 5.336167),
+       (1.834167, 5.305333),
+       (1.815833, 5.274500),
+       (1.795833, 5.242833),
+       (1.775000, 5.210333),
+       (1.753333, 5.177833),
+       (1.730000, 5.143667),
+       (1.705000, 5.109500),
+       (1.679167, 5.074500),
+       (1.651667, 5.037833),
+       (1.622500, 5.000333),
+       (1.592500, 4.962000),
+       (1.560833, 4.922833),
+       (1.527500, 4.882833),
+       (1.493333, 4.842000),
+       (1.458333, 4.800333),
+       (1.421667, 4.757833),
+       (1.385000, 4.716167),
+       (1.348333, 4.673667),
+       (1.311667, 4.632000),
+       (1.275000, 4.591167),
+       (1.239167, 4.552000),
+       (1.205833, 4.514500),
+       (1.173333, 4.478667),
+       (1.142500, 4.445333),
+       (1.115000, 4.415333),
+       (1.090000, 4.388667),
+       (1.068333, 4.365333),
+       (1.050000, 4.345333),
+       (1.035000, 4.328667),
+       (1.022500, 4.316167),
+       (1.013333, 4.306167),
+       (1.007500, 4.299500),
+       (1.003333, 4.295333),
+       (1.000833, 4.292833),
+       (1.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((5.000000, 8.292000),
+       (4.999167, 8.291167),
+       (4.996667, 8.288667),
+       (4.992500, 8.284500),
+       (4.986667, 8.277833),
+       (4.977500, 8.267833),
+       (4.965000, 8.255333),
+       (4.950000, 8.238667),
+       (4.931667, 8.218667),
+       (4.910000, 8.195333),
+       (4.885000, 8.168667),
+       (4.857500, 8.138667),
+       (4.826667, 8.105333),
+       (4.794167, 8.069500),
+       (4.760833, 8.032000),
+       (4.725000, 7.992833),
+       (4.688333, 7.952000),
+       (4.651667, 7.910333),
+       (4.615000, 7.867833),
+       (4.578333, 7.826167),
+       (4.541667, 7.783667),
+       (4.506667, 7.742000),
+       (4.472500, 7.701167),
+       (4.439167, 7.661167),
+       (4.407500, 7.622000),
+       (4.377500, 7.583667),
+       (4.348333, 7.546167),
+       (4.320833, 7.509500),
+       (4.295000, 7.474500),
+       (4.270000, 7.440333),
+       (4.246667, 7.406167),
+       (4.225000, 7.373667),
+       (4.204167, 7.341167),
+       (4.184167, 7.309500),
+       (4.165833, 7.278667),
+       (4.148333, 7.247833),
+       (4.132500, 7.217000),
+       (4.116667, 7.186167),
+       (4.102500, 7.156167),
+       (4.088333, 7.125333),
+       (4.075000, 7.093667),
+       (4.062500, 7.062833),
+       (4.050833, 7.031167),
+       (4.039167, 6.999500),
+       (4.028333, 6.967000),
+       (4.017500, 6.934500),
+       (4.007500, 6.900333),
+       (3.998333, 6.867000),
+       (3.990000, 6.832000),
+       (3.981667, 6.797000),
+       (3.973333, 6.761167),
+       (3.966667, 6.724500),
+       (3.960000, 6.687000),
+       (3.953333, 6.649500),
+       (3.948333, 6.611167),
+       (3.943333, 6.572833),
+       (3.939167, 6.533667),
+       (3.935000, 6.493667),
+       (3.932500, 6.453667),
+       (3.930000, 6.413667),
+       (3.928333, 6.373667),
+       (3.927500, 6.332833),
+       (3.926667, 6.292000),
+       (3.927500, 6.251167),
+       (3.928333, 6.210333),
+       (3.930000, 6.170333),
+       (3.932500, 6.130333),
+       (3.935000, 6.090333),
+       (3.939167, 6.050333),
+       (3.943333, 6.011167),
+       (3.948333, 5.972833),
+       (3.953333, 5.934500),
+       (3.960000, 5.897000),
+       (3.966667, 5.859500),
+       (3.973333, 5.822833),
+       (3.981667, 5.787000),
+       (3.990000, 5.752000),
+       (3.998333, 5.717000),
+       (4.007500, 5.683667),
+       (4.017500, 5.649500),
+       (4.028333, 5.617000),
+       (4.039167, 5.584500),
+       (4.050833, 5.552833),
+       (4.062500, 5.521167),
+       (4.075000, 5.490333),
+       (4.088333, 5.458667),
+       (4.102500, 5.427833),
+       (4.116667, 5.397833),
+       (4.132500, 5.367000),
+       (4.148333, 5.336167),
+       (4.165833, 5.305333),
+       (4.184167, 5.274500),
+       (4.204167, 5.242833),
+       (4.225000, 5.210333),
+       (4.246667, 5.177833),
+       (4.270000, 5.143667),
+       (4.295000, 5.109500),
+       (4.320833, 5.074500),
+       (4.348333, 5.037833),
+       (4.377500, 5.000333),
+       (4.407500, 4.962000),
+       (4.439167, 4.922833),
+       (4.472500, 4.882833),
+       (4.506667, 4.842000),
+       (4.541667, 4.800333),
+       (4.578333, 4.757833),
+       (4.615000, 4.716167),
+       (4.651667, 4.673667),
+       (4.688333, 4.632000),
+       (4.725000, 4.591167),
+       (4.760833, 4.552000),
+       (4.794167, 4.514500),
+       (4.826667, 4.478667),
+       (4.857500, 4.445333),
+       (4.885000, 4.415333),
+       (4.910000, 4.388667),
+       (4.931667, 4.365333),
+       (4.950000, 4.345333),
+       (4.965000, 4.328667),
+       (4.977500, 4.316167),
+       (4.986667, 4.306167),
+       (4.992500, 4.299500),
+       (4.996667, 4.295333),
+       (4.999167, 4.292833),
+       (5.000000, 4.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=76;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/076ISaddleSymbol.fig (char 77)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((3.000000, 5.417000),
+       (3.000000, 7.229500));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 4.292000),
+       (1.000833, 4.292833),
+       (1.003333, 4.295333),
+       (1.007500, 4.299500),
+       (1.014167, 4.305333),
+       (1.024167, 4.314500),
+       (1.036667, 4.327000),
+       (1.053333, 4.342000),
+       (1.073333, 4.360333),
+       (1.096667, 4.382000),
+       (1.123333, 4.407000),
+       (1.153333, 4.434500),
+       (1.186667, 4.465333),
+       (1.222500, 4.497833),
+       (1.260000, 4.531167),
+       (1.299167, 4.567000),
+       (1.340000, 4.603667),
+       (1.381667, 4.640333),
+       (1.424167, 4.677000),
+       (1.465833, 4.713667),
+       (1.508333, 4.750333),
+       (1.550000, 4.785333),
+       (1.590833, 4.819500),
+       (1.630833, 4.852833),
+       (1.670000, 4.884500),
+       (1.708333, 4.914500),
+       (1.745833, 4.943667),
+       (1.782500, 4.971167),
+       (1.817500, 4.997000),
+       (1.851667, 5.022000),
+       (1.885833, 5.045333),
+       (1.918333, 5.067000),
+       (1.950833, 5.087833),
+       (1.982500, 5.107833),
+       (2.013333, 5.126167),
+       (2.044167, 5.143667),
+       (2.075000, 5.159500),
+       (2.105833, 5.175333),
+       (2.135833, 5.189500),
+       (2.166667, 5.203667),
+       (2.198333, 5.217000),
+       (2.229167, 5.229500),
+       (2.260833, 5.241167),
+       (2.292500, 5.252833),
+       (2.325000, 5.263667),
+       (2.357500, 5.274500),
+       (2.391667, 5.284500),
+       (2.425000, 5.293667),
+       (2.460000, 5.302000),
+       (2.495000, 5.310333),
+       (2.530833, 5.318667),
+       (2.567500, 5.325333),
+       (2.605000, 5.332000),
+       (2.642500, 5.338667),
+       (2.680833, 5.343667),
+       (2.719167, 5.348667),
+       (2.758333, 5.352833),
+       (2.798333, 5.357000),
+       (2.838333, 5.359500),
+       (2.878333, 5.362000),
+       (2.918333, 5.363667),
+       (2.959167, 5.364500),
+       (3.000000, 5.365333),
+       (3.040833, 5.364500),
+       (3.081667, 5.363667),
+       (3.121667, 5.362000),
+       (3.161667, 5.359500),
+       (3.201667, 5.357000),
+       (3.241667, 5.352833),
+       (3.280833, 5.348667),
+       (3.319167, 5.343667),
+       (3.357500, 5.338667),
+       (3.395000, 5.332000),
+       (3.432500, 5.325333),
+       (3.469167, 5.318667),
+       (3.505000, 5.310333),
+       (3.540000, 5.302000),
+       (3.575000, 5.293667),
+       (3.608333, 5.284500),
+       (3.642500, 5.274500),
+       (3.675000, 5.263667),
+       (3.707500, 5.252833),
+       (3.739167, 5.241167),
+       (3.770833, 5.229500),
+       (3.801667, 5.217000),
+       (3.833333, 5.203667),
+       (3.864167, 5.189500),
+       (3.894167, 5.175333),
+       (3.925000, 5.159500),
+       (3.955833, 5.143667),
+       (3.986667, 5.126167),
+       (4.017500, 5.107833),
+       (4.049167, 5.087833),
+       (4.081667, 5.067000),
+       (4.114167, 5.045333),
+       (4.148333, 5.022000),
+       (4.182500, 4.997000),
+       (4.217500, 4.971167),
+       (4.254167, 4.943667),
+       (4.291667, 4.914500),
+       (4.330000, 4.884500),
+       (4.369167, 4.852833),
+       (4.409167, 4.819500),
+       (4.450000, 4.785333),
+       (4.491667, 4.750333),
+       (4.534167, 4.713667),
+       (4.575833, 4.677000),
+       (4.618333, 4.640333),
+       (4.660000, 4.603667),
+       (4.700833, 4.567000),
+       (4.740000, 4.531167),
+       (4.777500, 4.497833),
+       (4.813333, 4.465333),
+       (4.846667, 4.434500),
+       (4.876667, 4.407000),
+       (4.903333, 4.382000),
+       (4.926667, 4.360333),
+       (4.946667, 4.342000),
+       (4.963333, 4.327000),
+       (4.975833, 4.314500),
+       (4.985833, 4.305333),
+       (4.992500, 4.299500),
+       (4.996667, 4.295333),
+       (4.999167, 4.292833),
+       (5.000000, 4.292000));
+  store (curpath)
+  drawn polyline(false)
+      ((1.000000, 8.292000),
+       (1.000833, 8.291167),
+       (1.003333, 8.288667),
+       (1.007500, 8.284500),
+       (1.014167, 8.278667),
+       (1.024167, 8.269500),
+       (1.036667, 8.257000),
+       (1.053333, 8.242000),
+       (1.073333, 8.223667),
+       (1.096667, 8.202000),
+       (1.123333, 8.177000),
+       (1.153333, 8.149500),
+       (1.186667, 8.118667),
+       (1.222500, 8.086167),
+       (1.260000, 8.052833),
+       (1.299167, 8.017000),
+       (1.340000, 7.980333),
+       (1.381667, 7.943667),
+       (1.424167, 7.907000),
+       (1.465833, 7.870333),
+       (1.508333, 7.833667),
+       (1.550000, 7.798667),
+       (1.590833, 7.764500),
+       (1.630833, 7.731167),
+       (1.670000, 7.699500),
+       (1.708333, 7.669500),
+       (1.745833, 7.640333),
+       (1.782500, 7.612833),
+       (1.817500, 7.587000),
+       (1.851667, 7.562000),
+       (1.885833, 7.538667),
+       (1.918333, 7.517000),
+       (1.950833, 7.496167),
+       (1.982500, 7.476167),
+       (2.013333, 7.457833),
+       (2.044167, 7.440333),
+       (2.075000, 7.424500),
+       (2.105833, 7.408667),
+       (2.135833, 7.394500),
+       (2.166667, 7.380333),
+       (2.198333, 7.367000),
+       (2.229167, 7.354500),
+       (2.260833, 7.342833),
+       (2.292500, 7.331167),
+       (2.325000, 7.320333),
+       (2.357500, 7.309500),
+       (2.391667, 7.299500),
+       (2.425000, 7.290333),
+       (2.460000, 7.282000),
+       (2.495000, 7.273667),
+       (2.530833, 7.265333),
+       (2.567500, 7.258667),
+       (2.605000, 7.252000),
+       (2.642500, 7.245333),
+       (2.680833, 7.240333),
+       (2.719167, 7.235333),
+       (2.758333, 7.231167),
+       (2.798333, 7.227000),
+       (2.838333, 7.224500),
+       (2.878333, 7.222000),
+       (2.918333, 7.220333),
+       (2.959167, 7.219500),
+       (3.000000, 7.218667),
+       (3.040833, 7.219500),
+       (3.081667, 7.220333),
+       (3.121667, 7.222000),
+       (3.161667, 7.224500),
+       (3.201667, 7.227000),
+       (3.241667, 7.231167),
+       (3.280833, 7.235333),
+       (3.319167, 7.240333),
+       (3.357500, 7.245333),
+       (3.395000, 7.252000),
+       (3.432500, 7.258667),
+       (3.469167, 7.265333),
+       (3.505000, 7.273667),
+       (3.540000, 7.282000),
+       (3.575000, 7.290333),
+       (3.608333, 7.299500),
+       (3.642500, 7.309500),
+       (3.675000, 7.320333),
+       (3.707500, 7.331167),
+       (3.739167, 7.342833),
+       (3.770833, 7.354500),
+       (3.801667, 7.367000),
+       (3.833333, 7.380333),
+       (3.864167, 7.394500),
+       (3.894167, 7.408667),
+       (3.925000, 7.424500),
+       (3.955833, 7.440333),
+       (3.986667, 7.457833),
+       (4.017500, 7.476167),
+       (4.049167, 7.496167),
+       (4.081667, 7.517000),
+       (4.114167, 7.538667),
+       (4.148333, 7.562000),
+       (4.182500, 7.587000),
+       (4.217500, 7.612833),
+       (4.254167, 7.640333),
+       (4.291667, 7.669500),
+       (4.330000, 7.699500),
+       (4.369167, 7.731167),
+       (4.409167, 7.764500),
+       (4.450000, 7.798667),
+       (4.491667, 7.833667),
+       (4.534167, 7.870333),
+       (4.575833, 7.907000),
+       (4.618333, 7.943667),
+       (4.660000, 7.980333),
+       (4.700833, 8.017000),
+       (4.740000, 8.052833),
+       (4.777500, 8.086167),
+       (4.813333, 8.118667),
+       (4.846667, 8.149500),
+       (4.876667, 8.177000),
+       (4.903333, 8.202000),
+       (4.926667, 8.223667),
+       (4.946667, 8.242000),
+       (4.963333, 8.257000),
+       (4.975833, 8.269500),
+       (4.985833, 8.278667),
+       (4.992500, 8.284500),
+       (4.996667, 8.288667),
+       (4.999167, 8.291167),
+       (5.000000, 8.292000));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+%  Canada 
+%
+%
+% Preamble
+%
+mag:=1; code:=77;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/077CanadianFlag.fig (char 78)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 0.00pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  filled polyline(true)
+      ((3.836667, 4.791167),
+       (4.675000, 4.791167),
+       (4.675000, 3.116167),
+       (3.836667, 3.116167),
+       (3.836667, 4.791167));
+  store (curpath)
+  filled polyline(true)
+      ((1.325000, 4.791167),
+       (2.161667, 4.791167),
+       (2.161667, 3.116167),
+       (1.325000, 3.116167),
+       (1.325000, 4.791167));
+penwd := 0.29pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  filled polyline(true)
+      ((2.994167, 3.904500),
+       (2.970000, 3.225333),
+       (3.020833, 3.225333),
+       (2.994167, 3.880333),
+       (2.994167, 3.904500));
+  store (curpath)
+  filled polyline(true)
+      ((2.994167, 3.617833),
+       (3.335000, 3.565333),
+       (3.306667, 3.697833),
+       (3.698333, 3.904500),
+       (3.620833, 3.956167),
+       (3.673333, 4.192000),
+       (3.515833, 4.165333),
+       (3.440000, 4.245333),
+       (3.255833, 4.058667),
+       (3.306667, 4.479500),
+       (3.177500, 4.399500),
+       (2.994167, 4.633667),
+       (2.812500, 4.399500),
+       (2.680833, 4.479500),
+       (2.734167, 4.058667),
+       (2.550000, 4.245333),
+       (2.475000, 4.165333),
+       (2.317500, 4.192000),
+       (2.369167, 3.956167),
+       (2.290833, 3.904500),
+       (2.680833, 3.697833),
+       (2.655833, 3.565333),
+       (2.994167, 3.617833));
+endmfpic;
+
+%
+% fig2dev -L mf (Version 3.2 Patchlevel 4)
+%
+%
+% Preamble
+%
+mag:=1; code:=78;
+interim hdwdr:=1; interim hdten:=1;
+%
+% figs/078fourinwheel.fig (char 79)
+%
+xscale:=0.292; yscale:=0.292;
+bounds(0.600,5.400,4.200,9.292);
+unitlen:=1.0in#;
+beginmfpic(code);
+penwd := 0.02pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+penwd := 4.38pt;
+drawpen := pencircle scaled penwd yscaled aspect_ratio;
+  store (curpath)
+  drawn polyline(false)
+      ((2.000000, 7.292000),
+       (1.250000, 8.042000));
+  store (curpath)
+  drawn circle((3.000000,6.292000),2.475000);
+  store (curpath)
+  drawn polyline(false)
+      ((2.000000, 5.292000),
+       (1.250000, 4.542000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 7.292000),
+       (4.750000, 8.042000));
+  store (curpath)
+  drawn polyline(false)
+      ((4.000000, 5.292000),
+       (4.750000, 4.542000));
+endmfpic;
+
+end.

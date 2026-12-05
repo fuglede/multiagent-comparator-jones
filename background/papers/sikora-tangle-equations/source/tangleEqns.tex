@@ -1,0 +1,1390 @@
+% Latex file.
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsmath,hyperref,tikz,graphicx,float}
+%eg. \parbox{0.3in}{\includegraphics[height=0.3in]{pic.pdf}}
+%\usepackage{refcheck}
+
+%From https://tex.stackexchange.com/questions/37189/number-subsections-and-subsubsections-but-not-sections
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\makeatletter
+\def\@seccntformat#1{\@ifundefined{#1@cntformat}%
+   {\csname the#1\endcsname\quad}%    default
+   {\csname #1@cntformat\endcsname}}% enable individual control
+\newcommand\section@cntformat{}     % section level 
+\makeatother
+
+%%%%%  ENVIRONMENT DEFINITIONS %%%%%%%%%%%%%%%%
+
+\newtheorem{theorem}{Theorem}%[section] %needed first because it defines the counter
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{examples}[theorem]{Examples}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{remarks}[theorem]{Remarks}
+
+\newcommand{\bcon}{\begin{conjecture}}
+\newcommand{\econ}{\end{conjecture}}
+\newcommand{\bcor}{\begin{corollary}}
+\newcommand{\ecor}{\end{corollary}}
+\newcommand{\bdf}{\begin{definition}}
+\newcommand{\edf}{\end{definition}}
+\newcommand{\benu}{\begin{enumerate}}
+\newcommand{\eenu}{\end{enumerate}}
+\newcommand{\beq}{\begin{equation}}
+\newcommand{\eeq}{\end{equation}}
+\newcommand{\bexa}{\begin{example}}
+\newcommand{\eexa}{\end{example}}
+\newcommand{\bexe}{\begin{exercise}}
+\newcommand{\eexe}{\end{exercise}}
+\newcommand{\bfac}{\begin{fact}}
+\newcommand{\efac}{\end{fact}}
+\newcommand{\bite}{\begin{itemize}}
+\newcommand{\eite}{\end{itemize}}
+\newcommand{\blem}{\begin{lemma}}
+\newcommand{\elem}{\end{lemma}}
+\newcommand{\bmat}{\begin{matrix}}
+\newcommand{\emat}{\end{matrix}}
+\newcommand{\bprb}{\begin{problem}}
+\newcommand{\eprb}{\end{problem}}
+\newcommand{\bpro}{\begin{proposition}}
+\newcommand{\epro}{\end{proposition}}
+\newcommand{\bprof}[1]{\noindent{\it Proof of #1:}}
+\newcommand{\bque}{\begin{question}}
+\newcommand{\eque}{\end{question}}
+\newcommand{\brem}{\begin{remark}}
+\newcommand{\erem}{\end{remark}}
+\newcommand{\bthm}{\begin{theorem}}
+\newcommand{\ethm}{\end{theorem}}
+
+%\renewcommand{\mp}{\marginpar}
+\newcommand{\rfill}{\mbox{}~\hfill}
+
+\newcommand{\be}{\begin}
+\newcommand{\en}{\end}
+\newcommand{\bpr}{\begin{proof}}
+\newcommand{\epr}{\end{proof}}
+
+%%%%% SYMBOL DEFINITIONS %%%%%%%%%%
+
+\newcommand{\xra}{\xrightarrow}
+\newcommand{\hra}{\hookrightarrow}
+\newcommand{\lb}{\label}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\comment}[1]{\,}
+\newcommand{\wh}{\widehat}
+\newcommand{\cal}{\mathcal}
+\newcommand{\p}{\partial}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+
+\newcommand{\SL}{\operatorname{SL(2,\Z)}}
+\newcommand{\PSL}{\operatorname{PSL(2,\Z)}}
+
+\newcommand{\X}{\mathcal X}
+\renewcommand{\L}{\mathcal L}
+\newcommand{\h}{\mathfrak h}
+\newcommand{\g}{\mathfrak g}
+\renewcommand{\u}{\mathfrak u}
+\renewcommand{\t}{\mathfrak t}
+
+\newcommand{\B}{\mathbb B}
+\newcommand{\T}{\mathbb T}
+\newcommand{\K}{\mathbb K}
+
+\newcommand{\ve}{\varepsilon}
+\newcommand{\bu}{$\bullet$}
+\setlength{\unitlength}{1in}
+\newcommand{\vs}{\vspace*{.1in}}
+\newcommand{\pmo}{{\pm 1}}
+
+\newcommand{\diag}[2]{\parbox{#2}{\includegraphics[width=#2]{#1}}} %.pdf}}}
+
+\newcommand{\KP}[1]{%
+  \begin{tikzpicture}[baseline=-\dimexpr\fontdimen22\textfont2\relax]
+  #1
+  \end{tikzpicture}%
+}
+\newcommand{\KPC}{%
+  \KP{\filldraw[color=black, fill=none, thick] circle (0.18);}%
+}
+\newcommand{\KPX}{%
+  \KP{
+    \draw[color=black, thick] (-0.3,-0.3) -- (0.3,0.3);
+    \draw[color=black, thick] (-0.3,0.3) -- (-0.05,0.05);
+    \draw[color=black, thick] (0.05,-0.05) -- (0.3,-0.3);
+  }%
+}
+\newcommand{\KPB}{%
+  \KP{%
+    \draw[color=black, thick] (-0.3,0.3) .. controls (0,-0.02) .. (0.3,0.3);
+    \draw[color=black, thick] (-0.3,-0.3) .. controls (0,0.02) .. (0.3,-0.3);
+  }%
+}
+\newcommand{\KPA}{%
+  \KP{%
+    \draw[color=black, thick] (-0.3,-0.3) .. controls (0.02,0) .. (-0.3,0.3);
+    \draw[color=black, thick] (0.3,-0.3) .. controls (-0.02,0) .. (0.3,0.3);
+  }%
+}
+
+\newcommand{\inftyN}{%
+  \KP{%
+    \draw[thick] plot [smooth cycle] coordinates {(-0.5,-0.5) (-0.2,0) (-0.5,0.5) (0.5,0.5) (.2,0)(0.5,-0.5)};
+  }%
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% TITLE, AUTHORS, ABSTRACT
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Tangle Equations, the Jones conjecture, and quantum continued fractions${}^*$\footnote{{}*I\MakeLowercase{n memory of} J\MakeLowercase{ohn} C\MakeLowercase{onway}, 1937--2020.}}
+
+\author{Adam S. Sikora}
+
+%\thanks{The author acknowledges support from U.S. National Science Foundation grants DMS 1107452, 1107263, 1107367 "RNMS: GEometric structures And Representation varieties" (the GEAR Network).}
+
+%\date{}
+
+\keywords{tangle, rational tangle, algebraic tangle, tangle equation, Jones polynomial, Kauffman bracket, double branched covering, continued expansion, quantum integer, cosmetic surgery}
+\subjclass[2010]{57M25, 57M27}
+
+\begin{document}
+
+\thispagestyle{empty}
+
+\begin{abstract} 
+We study systems of $2$-tangle equations
+$$\begin{cases}
+ N(X+T_1)=L_1\\
+ N(X+T_2)=L_2.
+\end{cases}$$
+which play an important role in the analysis of enzyme actions on DNA strands.
+
+We show the benefits of considering such systems in the context of framed tangles 
+and, in particular, we conjecture that in this setting each such system has at most one solution $X.$  We prove a version of this statement for rational tangles.
+
+More importantly, %we establish a connection between systems of tangle equations and the Jones conjecture. Specifically, 
+we show that the Jones conjecture implies that if a system of tangle equations has a rational solution then that solution is unique among all tangles. This result potentially opens a door to a purely topological line of attack on the Jones conjecture.
+
+Additionally,  we relate systems of tangle equations to the Cosmetic Surgery Conjecture.
+
+Furthermore, we establish a number of properties of the Kauffman bracket $([T]_0,[T]_\infty)$ of $2$-tangles $T$ for the purpose of the proofs of the above results, which are of their own independent interest. In particular, we show that the Kauffman bracket ratio $Q(T)=[T]_\infty/[T]_0$ quantizes continued fraction expansions of rationals.
+Furthermore, we prove that for algebraic tangles $Q(T)$ determines the slope of incompressible surfaces in $D^3\smallsetminus T$. 
+
+\end{abstract}
+\address{244 Math Bldg, University at Buffalo, SUNY, Buffalo, NY 14260}
+\email{asikora@buffalo.edu}
+
+
+\pagestyle{myheadings}
+
+\maketitle
+
+\tableofcontents{}
+
+\markboth{\hfil{\sc ADAM S. SIKORA}\hfil}
+{\hfil{\sc Tangle Equations, the Jones conjecture, quantum continued fractions}\hfil}
+
+\newcommand{\TaddNumer}[2]{%
+  \KP{%
+    \filldraw[color=black, fill=none, thick] circle (0.28);
+    \filldraw[color=black, fill=none, thick] (0.8,0) circle (0.28);
+    \put(-0.07,-0.05){#1} %$T_1$}
+    \put(0.235,-0.05){#2} %$T_2$}
+    %\draw[color=black, thick] (-0.3,-0.3) -- (-0.19,-0.19);
+    %\draw[color=black, thick] (1.1,-0.3) -- (.99,-0.19);
+    \draw[color=black, thick] (-0.19,-0.19) .. controls (-0.7, -0.7) and (1.5,-0.7) .. (0.99,-0.19);
+    %\draw[color=black, thick] (-0.3,0.3) -- (-0.19,0.19);
+    % \draw[color=black, thick] (1.1,0.3) -- (0.99,0.19);
+    \draw[color=black, thick] (-0.19,0.19) .. controls (-0.7, 0.7) and (1.5,0.7) .. (0.99,0.19);
+    \draw[color=black, thick] (0.2,0.19) .. controls (0.4, 0.3)  .. (0.60,0.19);
+    \draw[color=black, thick] (0.2,-0.19) .. controls (0.4,-0.3)  .. (0.60,-0.19);
+  }%
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Introduction}
+
+This paper %considers a number of interrelated topics, all 
+is motivated by the question of uniqueness of solutions of systems of tangle equations:
+\beq\lb{e-tangle0}
+\TaddNumer{$X$}{$T_1$} =L_1\quad \text{and}\quad 
+\TaddNumer{$X$}{$T_2$} =L_2,
+\eeq
+where $T_1\ne T_2$ are rational $2$-tangles, $L_1,L_2$ are links, and $X$ is an unknown tangle. Such systems  play an important role in the analysis of enzyme actions on DNA strands, cf. Sec. \ref{s-tangleEq}. 
+
+We show the benefits of considering equations (\ref{e-tangle0}) in the context of framed tangles 
+and, in particular, we conjecture that (\ref{e-tangle0}) has always at most one solution among all framed $2$-tangles up to certain symmetries. In Theorem \ref{URTS} we prove a version of that conjecture for framed rational tangles.
+
+We study (\ref{e-tangle0}) through $3$-dimensional surgery theory and by developing a theory of the Kauffman bracket 
+$$[T]=([T]_0,[T]_\infty)\in \Z[A^{\pm 1}]^2$$ 
+for framed $2$-tangles $T$.
+In particular, we establish a connection between tangle equations and the Jones conjecture, asserting  that the Jones polynomial distinguishes all non-trivial knots from the trivial one, \cite{Jo}. Specifically, we show in Theorem \ref{JC-UTES} that if the Jones conjecture holds and (\ref{e-tangle0}) has a rational solution then that solution is unique among all tangles. This may be considered the main result of the paper. 
+
+The connections between the Jones polynomials and the topology of the link complements are still obscure, despite much research effort devoted to them in the last decades. Hence, it is pleasing to see a purely topological consequence of the Jones conjecture. In particular, it potentially opens a door to a line of attack on the Jones conjecture through the methods of geometric topology, without
+utilizing any properties of the Jones polynomial itself.
+
+For the purpose of proving the above results, we establish several properties of the Kauffman bracket of tangles, of their own independent interest. In particular, we study the Kauffman bracket ratio, 
+$$Q(T)=[T]_\infty/[T]_0$$ 
+which does not depend on the framing of $T$. We show in Section \ref{s-slope}
+that for algebraic $T$, $Q(T)$ determines the slope of incompressible surfaces in $D^3-T$.
+%We make a further specific conjecture about the Kauffman brackets in Sec. {s-algebraic-t}
+
+In Section \ref{s-JC-for-tan} we prove a number of properties of the Kauffman bracket of $2$-tangles which are equivalent to the Jones conjecture.
+In Section \ref{s-quant}, we show that for rational tangles these ratios are quantized continued expansions of rationals.  
+
+%Furthermore, we formulate a number of properties of the Kauffman bracket of tangles which are equivalent to the Jones conjecture. Finally, we explore nice algebraic properties of $Q(T)$ for rational tangles and show that they form ``quantum continued fractions'' for rational numbers.
+
+Taking double branched covers of tangles and links translates equations (\ref{e-tangle0}) into the language of surgery theory of $3$-manifolds. Apart from the Kauffman bracket considerations, this is the second main source of methods utilized in this paper. In particular, we show that (\ref{e-tangle0}) has no (unframed) algebraic, non-rational solutions when $T_1\ne T_2$ and $L_1=L_2$ is a Montesinos link.  Furthermore, assuming the Cosmetic Surgery
+conjecture, (\ref{e-tangle0}) has no non-rational solutions among all $2$-tangles for any $L_1=L_2$.
+
+Finally, in Section \ref{s-PSL2} and \ref{s-framed-Mob} we construct a tangle model for $\PSL$ and its action on $\Q\cup \{\infty\}$ and a framed tangle model for an infinite cyclic extension of $\PSL.$
+
+\newcommand{\Taddition}[2]{%
+  \KP{%
+    \filldraw[color=black, fill=none, thick] circle (0.28);
+    \filldraw[color=black, fill=none, thick] (0.8,0) circle (0.28);
+    \put(-0.07,-0.05){#1}
+    \put(0.235,-0.05){#2}
+    \draw[color=black, thick] (-0.3,-0.3) -- (-0.19,-0.19);
+    \draw[color=black, thick] (-0.3,0.3) -- (-0.19,0.19);
+    \draw[color=black, thick] (1.1,-0.3) -- (.99,-0.19);
+    \draw[color=black, thick] (1.1,0.3) -- (0.99,0.19);
+    \draw[color=black, thick] (0.2,0.19) .. controls (0.4, 0.3)  .. (0.60,0.19);
+    \draw[color=black, thick] (0.2,-0.19) .. controls (0.4,-0.3)  .. (0.60,-0.19);
+    %\draw[color=black, thick] (0.6,0.3) .. controls (-0.2,-0.8) and (-0.2,0.5) .. (0.1,0.05);
+    %\draw[color=black, thick] (0.3,0.3) -- (-0.2,-1.1) -- (-0.4,0.2) -- (-0.2,0.2) -- (-0.1,0.1);
+  }%
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Rational and Algebraic Tangles and Links}
+
+In order to state the results we will need some preliminaries. Throughout the paper, $2$-tangles will be called \underline{tangles} for brevity. They will be represented by diagrams in round disks $D^2$ with ends at NE, SE, SW, NW points of $\p D^2.$ 
+The $\la-1\ra , \la0\ra , \la1\ra $ and $\la\infty\ra $ tangles and the \underline{tangle addition} are defined in Fig. \ref{f-basictangles}.
+\begin{figure}[h]
+%\begin{center}
+%\centerline{\diag{basictangles.jpg}{4in}}
+\KP{%KPX-1
+   \filldraw[color=black, fill=none, thick] (0,0) circle (0.41);
+    \draw[color=black, thick] (-0.3,0.3) -- (0.3,-0.3);
+    \draw[color=black, thick] (-0.3,-0.3) -- (-0.05,-0.05);
+    \draw[color=black, thick] (0.05,0.05) -- (0.3,0.3);
+    %\put(-0.15,-0.3){$T_{-1}$}
+  }\quad
+  \KP{%KPB
+   \filldraw[color=black, fill=none, thick] (0,0) circle (0.41);
+    \draw[color=black, thick] (-0.3,0.3) .. controls (0,-0.02) .. (0.3,0.3);
+    \draw[color=black, thick] (-0.3,-0.3) .. controls (0,0.02) .. (0.3,-0.3);
+  }\quad
+   \KP{%KPX
+   \filldraw[color=black, fill=none, thick] (0,0) circle (0.41);
+    \draw[color=black, thick] (-0.3,-0.3) -- (0.3,0.3);
+    \draw[color=black, thick] (-0.3,0.3) -- (-0.05,0.05);
+    \draw[color=black, thick] (0.05,-0.05) -- (0.3,-0.3);
+  }\quad
+   \KP{%KPA
+  \filldraw[color=black, fill=none, thick] circle (0.41);
+    \draw[color=black, thick] (-0.3,-0.3) .. controls (0.02,0) .. (-0.3,0.3);
+    \draw[color=black, thick] (0.3,-0.3) .. controls (-0.02,0) .. (0.3,0.3);
+    %\put(-0.15,-0.3){$T_\infty$}
+  }\quad
+  \Taddition{$T$}{$T'$}
+%\end{center}
+\caption{The $-1, 0, 1$ and $\infty$ tangles and the tangle addition.}
+\lb{f-basictangles}
+\end{figure}
+
+The result of adding $n$ tangles $\la 1\ra $ (respectively: $\la -1\ra $) together is denoted by $\la n\ra $ (respectively $\la -n\ra $), for $n=1,2,3...$
+These tangles, together with $\la 0\ra$, are called \underline{integral.}
+
+The \underline{mirror image}  $-T$ of $T$ 
+is obtained by switching all crossings of $T$.
+The \underline{tangle rotation} $R(T)$ %\to T^r$ 
+means the $90^0$ clockwise rotation and the \underline{tangle inversion} %$T\to T^i$ 
+means the tangle rotation followed by the mirror image. 
+
+All tangles obtained from integral ones by operations of addition and rotation are called \underline{algebraic}. (This class is closed under the mirror image and inversion.) Among them are rational tangles defined as follows:
+
+By $\la a_n,..,a_1\ra $ we denote the tangle obtained from $\la 0\ra $ by adding $\la a_1\ra $ followed by the inversion, then by adding $\la a_2\ra $ followed by the inversion, and so on, until this construction is finished by adding $a_n$ at the end, as in Figure \ref{f-rattan-closures}(left). Tangles of this form, for $a_1,...,a_n\in \Z$, are called \underline{rational}  because of the following observation by John Conway:
+
+\bthm[\cite{Co}]\lb{t-co} 
+The continued fraction
+\beq\lb{e-tangle-Q}  
+\la a_n,..,a_1\ra  \to a_n+\frac{1}{a_{n-1}+\frac{1}{\ddots +\frac{1}{a_1}}}
+\eeq
+defines a bijection between rational tangles (up to tangle isotopy) and %rational numbers together with infinity, 
+\mbox{$\Q\cup \{\infty\}=\widehat \Q$.}
+Under this bijection, tangle inversion corresponds to fraction inversion, \mbox{$x\to 1/x,$} and the mirror image operation
+corresponds to the negation, $x\to -x.$
+\ethm
+
+\cite{Co} does not contain a proof of this result. However, it can be found for example in
+\cite{Mo2,BZ,KL}. %ADD BZ p.196, [13] and [15] from \cite{KL}.
+It is important to remember that this map does not preserve addition.
+
+By applying a numerator or denumerator closure (defined in Fig. \ref{f-rattan-closures}) to a rational tangle we obtain a \underline{rational link}, also referred to as a $2$-bridge link or $4$-plat.
+
+\begin{figure}[h]
+%\begin{center}
+%\centerline{\diag{rattan-closures.jpg}{2.5in}}
+\centerline{\diag{rattangle.pdf}{2in}}
+%\end{center}
+\caption{Rational Tangle $\la 2,3,-2\ra$, the numerator and denumerator closures}
+\lb{f-rattan-closures}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Tangle Equations}
+\lb{s-tangleEq}
+
+Prime knots $K$ in $S^3$ are characterized by their complements, \cite{GL}.
+Clearly, that is not the case for tangles. For example the complements of all rational tangles are homeomorphic to the genus $2$ handlebody. However, one might try to characterize a tangle $X$ by the following equation
+\beq\lb{e-tangle}
+ N(X+T)=L
+\eeq
+with a given tangle $T$ and a link $L$. %and an unknown tangle $X$ is called 
+This is a \underline{tangle equation}. We will always assume that $T$ is rational. Often, one assumes that $L$ is rational as well. In that case, the rational solutions $X$ are classified in \cite[Thm. 2.2]{ES}: If $T=\la a_1,...,a_{2n}\ra $ and $L=D(\la c_1,...,c_{2k+1}\ra )$ is not the unlink on 2 components, then
+$$X=\la c_1,...,c_{2k+1},r,-a_1,...,-a_{2n}\ra \quad \text{or}\quad X=\la c_{2k+1},...,c_1,r,-a_1,...,-a_{2n}\ra ,$$
+for some $r\in \Z$. (Hence, there are infinitely many rational solutions).
+For the unlink on $2$-components $L$,  $X=\la -a_1,...,-a_{2n}\ra $ is the unique rational solution. 
+
+Sums of rational tangles $R_1+...+R_k$ are called \underline{Montesinos tangles}.
+Solutions to (\ref{e-tangle}) among such tangles are discussed in \cite{Er1}.
+For example, $X=\la \frac{1}{n}\ra+\la\frac{-1}{n+1}\ra$, for $n\in \Z,$ is an infinite family of non-rational solutions to $N(X+\la 0\ra )$=unknot, cf. Fig. \ref{f-montesinos}. 
+\begin{figure}[h]
+%\begin{center}
+\centerline{\diag{montesinos.pdf}{0.6in}}
+%\end{center}
+\caption{The numerator closures of tangles $\la \frac{1}{n}\ra+\la\frac{-1}{n+1}\ra$ are the unknot.}
+\lb{f-montesinos}
+\end{figure}
+
+More generally, given a tangle $X_0$ such that $N(X_0+T)$ is the unknot, the connected sum, $X=X_0\# L$ is a solution of (\ref{e-tangle}) for any $L$. 
+A tangle $X$ not of this form is called \underline{locally unknotted}. Finding locally unknotted solutions of (\ref{e-tangle}) is a much harder and generally unsolved problem.
+ 
+Tangle equations play a crucial role in the analysis of recombination of DNA molecules.
+The reason for that is that certain enzymes (called recombinase) separate circular DNA substrate molecules into two tangles: $T_1$, consisting of the part of the DNA molecule bound to the enzyme, and the other part, $X$, not bound to the enzyme. Then the enzyme replaces $T_1$ by a tangle $T_2$. That leads to equations:
+\beq\lb{e-tangle2}
+\begin{cases}
+ N(X+T_1)=L_1\\
+ N(X+T_2)=L_2.
+\end{cases} 
+\eeq
+
+The substrate knot $L_1$ is controlled by the experiment. $L_2$ is called the product knot and it is observable in the experiment. The tangles $T_1$ and $T_2$ are known. We will always assume that $T_1\ne T_2$, since otherwise this system has either no solutions or reduces to a single equation. See e.g. \cite{ADV, BM, Da2, DS, ES, Su, SECS, VLNSLDL,Ya} for further discussion of such systems.
+%In order to study enzyme action on DNA, Ernst and Sumners [11] introduced tangle model, which models DNA as a knot/link and regards the enzyme action on the DNA knot/link as a tangle replacement. Fortunately, most of the DNA knot/link belong to the
+%mathematically well-known class of 2-bridge knots/links (4-plat knots/links). 
+
+The necessary and sufficient conditions for the existence and uniqueness of solutions for (\ref{e-tangle2}) are not known.
+However, here are some partial results in that direction:
+\bite
+\item \cite[Thm 3.7]{ES} states necessary conditions for existence of a solution of (\ref{e-tangle2}) for $T_1=\la 0\ra $ or $\la \infty\ra $ and $L_1$ the unknot.
+%$$N(X+\la \infty\ra )=U, N(X+\la a/b\ra )=TB_{p/q}$$
+%DEFINE  $\la a/b\ra , TB_{p/q}$ OR MAKE IT VAGUE.
+%has a solution only if $q=\pm a t^2 $ mod 	$p$ for some $t\in \Z,$ \cite[Thm 3.7]{ES}.
+%(There is a similar formula for when $\la \infty\ra $ is replaced by $\la 0\ra .$)
+\item Any system (\ref{e-tangle2}) has at most two rational solutions $X$, \cite[Cor. 2.3]{ES}.
+\item Solutions of (\ref{e-tangle2}) among Montesinos tangles are discussed in \cite{Er2, Da1}.
+\item Given rational $T_1,L_1,L_2$, computer program TopoICE-R looks for solutions $(X,T_2)$ to (\ref{e-tangle2}) for rational $T_2$ and for $X$ obtained from a Montesinos tangle by integral additions and inversions, \cite{DS}. Another, similar computer program is TangleSolve by \cite{ZGHV}.
+\eite
+
+By taking double branched covers of tangles, in Section \ref{s-geomtop} we relate the question of solutions to (\ref{e-tangle2}) to surgery problems on $3$-manifolds.  In particular, we will relate the existence of solutions to (\ref{e-tangle2}) to the Cosmetic Surgery Conjecture.
+
+In general, both the existence and the uniqueness of solutions of (\ref{e-tangle2}) are difficult problems.
+
+Let consider the following simple example, which will be needed later:
+\beq\lb{e-taneq-eg}
+N(X+\la 1\ra)=U = N(X+\la 0\ra), 
+\eeq
+where $U$ denotes the unknot, is satisfied by $X_1=\la \infty\ra$ and by $X_2=\la -1/2\ra$.
+By \cite[Cor. 2.3]{ES} these are the only rational solutions. However, more generally, we have
+
+\blem(Proof in Sec. \ref{s-proofs})\lb{l-unframed}
+$X=\la \infty\ra$ and $\la -1/2\ra$ are the only unframed solutions to
+$$N(X+\la 0\ra)=U=N(X+\la 1\ra),$$
+where $U$ denotes the unknot as before.
+\elem
+
+Here is a more complicated example:
+\bexa\lb{eg-nonunique}
+$N(X+\la -1\ra)=U,\  \ N(X+\la 0\ra) =$\diag{2b421.pdf}{1in}\\
+has at least four solutions
+$$\la 3/4\ra+\la 1/3\ra, \la 1/3\ra+\la 3/4\ra, \la 3/7\ra+\la 1/2\ra, \la 1/2\ra+\la 3/7\ra.$$ 
+\cite{Er2} shows that these are the only solutions among Montesinos tangles. 
+\eexa
+
+We are going to see soon that the uniqueness of solutions problem becomes more manageable when one considers framed tangles instead.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Framed Tangles}
+
+%OLD: Links can be defined as immersive embeddings of $S^1\cup ...\cup S^1$ into $\R^3$ and tangles as immersive embeddings of $I\cup I\cup S^1\cup ...\cup S^1$ into $D^2\times I$
+%with endpoints at $\{NE, SE, SW, NW\}\times \{1/2\}$. In this approach framed links and tangles are links and tangles with a choice of normal vector field which at the tangle ends is horizontal.
+%Clearly, every link diagram and tangle diagram defines a link or tangle with framing parallel to the page.  We require that every framed link and tangle can be represented in that way. 
+
+Framed links are tame embeddings of annuli\\ 
+\mbox{$S^1\times I\cup ...\cup S^1\times I$} into $\R^3$. Similarly, framed tangles are embeddings 
+$$J_1\times I \cup J_2\times I\cup S^1\times I\cup ...\cup S^1\times I\hookrightarrow D^2\times I,$$
+where $J_1, J_2$ are intervals and the end arcs 
+$\p J_1\times I$, $\p J_2\times I$ are horizontal in $D^2\times I$ at hight $1/2$, each containing a different point from among $(NE,1/2), (SE,1/2), (SW,1/2), (NW,1/2)$ in $\p D^2\times I$.
+Clearly, every link diagram and tangle diagram defines a framed link or tangle with its framing parallel to the page.  We require that every framed link and tangle can be represented in that way. (Hence, components with a half-twist framing are not allowed).
+
+For our purposes it will be convenient to consider framed links and tangles up to \underline{balanced isotopy} given by the balanced Reidemeister moves, as in Fig. \ref{f-balancedisotopy}.
+\begin{figure}[h]
+%\begin{center}
+\centerline{\diag{balancedisotopy.pdf}{3in}}
+%\centerline{\diag{balancedisotopy.jpg}{4in}}
+%\end{center}
+\caption{Balanced Reidemeister moves}
+\lb{f-balancedisotopy}
+\end{figure}
+Note that this is a somewhat more flexible isotopy than the regular one, which allows second and third Reidemester moves only.
+
+A rational tangle with an arbitrary framing is a \underline{framed rational tangle}.
+Given a diagram $D$ of a tangle or a link, we will denote by $D^n$ the framed tangle or diagram obtained from the page framing by adding $|n|$ positive or negative twists, depending on the sign of $n$. Note that location of these twists does not matter up to balanced Reidemeister moves.
+%We will use $U^n$ to denote the unknot with $n$ positive twists.
+
+Definitions of tangle addition and of numerator and denumerator closures generalize immediately to framed tangles. 
+Consequently, systems (\ref{e-tangle2}) can be considered in the context of framed tangles and links as well.
+
+%The \underline{writhe}, $wr(T)$, any rational framed tangle $T$, presented by a diagram with framing parallel to the page, is the sum of the signs of its crossings, with the arcs of the diagram oriented according to Fig. \ref{f-tangle-orient}. (This definition applies, more generally, to any framed tangle without closed loops.) 
+%CAN BE DONE BUT IT DOESNT HAVE GOOD PROPERTIES.
+%\begin{figure}[h]
+%\centerline{\diag{tangle-orient.jpg}{2.5in}}
+%\caption{Left: Tangle components orientations for the three types of connections. Right: Crossing signs}
+%\lb{f-tangle-orient}
+%\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Uniqueness of Tangle Solutions}
+\lb{s-unique}
+
+Framed links and tangles appear more appropriate for modeling DNA strands which are double stranded, as in Fig. \ref{f-dna}.
+\begin{figure}[h]
+%\begin{center}
+%\centerline{\diag{Double_stranded_DNA.png}{1.5in}}
+%\vspace*{-0.6in}
+\centerline{\includegraphics[width=1.6in]{Double_stranded_DNAmine.png}}
+%\vspace*{-0.8in}
+%\end{center}
+\caption{Double stranded DNA with colored bases. Credit: \url{https://commons.wikimedia.org/wiki/File:Double_stranded_DNA_with_coloured_bases.png}} 
+\lb{f-dna}
+\end{figure}
+Furthermore, the setting of framed links turns out to make it possible to prove certain uniqueness results for the solutions of tangle equations. As before, we will always assume that $T_1, T_2$ are  rational and unequal as unframed tangles. (Note that if $T_1$ and $T_2$ in (\ref{e-tangle2}) differ by framing twists only, then by adjusting the framing of $L_2$, one can reduce (\ref{e-tangle2}) to a form in which $T_1=T_2$ as framed tangles. In that form, (\ref{e-tangle2}) is either inconsistent or reduces to a single equation.)
+
+We have seen in Example \ref{eg-nonunique}, that solutions to (\ref{e-tangle2}) are non-unique in general.
+However, for framed tangles we have:
+
+\bthm[Uniqueness of Rational Tangle Solutions, Proof in Sec. \ref{s-proofs}]\lb{URTS}
+A system (\ref{e-tangle2}) has at most one framed rational solution $X$ for any $T_1,T_2, L_1,L_2.$
+\ethm
+
+%\bexa%\lb{}
+Let us consider for example the a framed version of equations of Example \ref{eg-nonunique}(a):
+\beq\lb{e-tangle3}
+N(X)=U^n\ \text{and}\ N(X+\la 1\ra)= U^m,
+\eeq
+for some $n,m\in \Z,$ where as we defined above, $U^n$ denotes the unknot with $|n|$ twists, positive or negative, depending on the sign of $n$.
+
+\blem\lb{l-framed}
+ (1) If $m=n+1$ then the infinity tangle with $n$ kinks, $\la \infty\ra^n$, is the only solution to (\ref{e-tangle3}).\\
+ (2) If $m=n-3$ then $\la -1/2\ra^{n+2}$  is the only solution to (\ref{e-tangle3})\\
+ (3) If $m-n$ is neither $1$ or $-3$ then (\ref{e-tangle3}) has no framed solution.
+\elem
+
+\bpr Suppose that $X$ satisfies the above equations. Then stripped of its framing, it is either 
+$X=\la \infty\ra$ or $\la -1/2\ra$, by Lemma \ref{l-unframed}.
+Since\\ 
+\centerline{\diag{inftyN.pdf}{0.4in} $=U^{f}$ and \diag{inftyPlus1.pdf}{0.4in} $=U^{f+1}$}
+ where the dashed square marks the tangle $\la \infty\ra^f,$ 
+ $X=\la \infty\ra$ yields a solution only iff $m-n=1$ and that solution is $\la \infty\ra^f$, where $f=n$.
+Similarly,
+\centerline{\diag{m12N.pdf}{0.4in} $=U^{f+2}$ and \diag{m12Plus1N.pdf}{0.5in} $=U^{f-1}$}
+shows that $X=\la -1/2\ra$ yields a solution only iff $m-n=-3$ and that solution is $\la \infty\ra^f$, $f=n-2$.
+
+%\begin{figure}[h]
+%\centerline{\diag{framed-sol.jpg}{2.5in}}
+%\caption{}
+%\lb{f-framed-sol}
+%\end{figure}
+
+For $m-n\ne 1, -3$, these equations are contradictory. 
+\epr
+
+One may ask if framed solutions to (\ref{e-tangle2}) are always unique, even among non-rational tangles. There are not known any general bounds on the total number of non-rational solutions of (\ref{e-tangle2}) in the unframed or framed setting.
+However, we know only two types of non-uniqueness (in the framed setting): 
+\bite
+\item  If $X$ is a solution to (\ref{e-tangle2}) then so is $H(X)$ obtained by a $180^0$ rotation along a horizontal axis. (That rotation does not change the crossing signs of $X$.) The reason for it is that $H$ preserves rational tangles and, consequently, if $N(X+T)=L$ then 
+$$N(H(X)+T)=N(H(X)+H(T))=N(H(X+T))=N(X+T)=L.$$
+\item If $X$ is a solution of 
+%\beq%\lb{e-tangle2}
+$$\begin{cases}
+N(X+\la n_1\ra)=L_1\\
+N(X+\la n_2\ra)=L_2,
+\end{cases}$$
+%\eeq
+where $n_1,n_2\in \Z$ are of the same parity, then the image $R^2(X)$ of $X$ under $180^0$ rotation (in page) is a solution as well. Proof: if $L=N(X+\la n\ra)$ then by applying $R^2$, we have 
+$$L= N(R^2(X+\la n\ra))=N(R^2(\la n\ra)+R^2(X))=N(\la n\ra+R^2(X)).$$
+If $n$ is even then $\la n\ra+T=T+\la n\ra$ for any $T$ and the proof is completed.
+If $n$ is odd then $\la n\ra+T=H(T)+\la n\ra$ and, hence $H(R^2(T))$ is a solution. However, the previous discussion of $H$ implies that then $R^2(T)$ is a solution as well.
+\eite
+
+%Aside from Uniqueness of Rational Tangle Solutions Theorem, 
+We propose %a more general 
+the following \underline{Uniqueness of} \underline{Tangle Equations Solutions} \underline{Conjecture}:
+
+\bcon\lb{c-UTES}
+(1) If $T_1=\la n_1\ra$ and $T_2=\la n_2\ra$ where $n_1,n_2$ are of the same parity ($n_1\ne n_2$) then
+ (\ref{e-tangle2}) has at most one framed solution up to the horizontal rotation $H$ and up to $R^2.$\\
+ (2)  Otherwise, (\ref{e-tangle2}) has at most one framed solution up to the horizontal rotation $H$.
+\econ
+
+Note that $H(X)=X=R^2(X)$ for rational $X$. Consequently, this conjecture implies that 
+any rational solution to (\ref{e-tangle2}) is unique (among all tangles).
+Although it may sound unexpected, we claim that this purely topological claim is implied by the Jones conjecture.
+
+Recall that the Jones conjecture asserts that the Jones polynomial distinguishes all non-trivial knots from the trivial one, \cite{Jo}. Up to date, it has been verified for all knots up to 24 crossings, \cite{TS2}.
+
+\bthm(Proof in Sec. \ref{s-proofs}.)\lb{JC-UTES}
+%Let framed rational $T_1, T_2$ be unequal as unframed tangles.
+If the Jones conjecture holds for knots up to $n$ crossings then (\ref{e-tangle2}) cannot have two different framed solutions $X, X'$, at least one of them rational, with the sum of their crossing numbers less than $n.$ (These crossing numbers do not include framing twisting kinks.)
+\ethm
+
+%What is intriguing in this result is that it provides a consequence of the Jones Conjecture of a purely topological nature. In particular, 
+If no topological proof of Theorem \ref{JC-UTES} is found, independent of the Jones conjecture, then this result may be utilized to disprove the Jones conjecture by purely topological means.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Surgery Methods, Relation to Cosmetic Surgery}\lb{s-geomtop}
+
+The methods employed in literature to study tangle equations relay on the following idea: The complement of any rational tangle $T$ in $D^3$ is a genus $2$-handlebody.
+The double cover of $D^3$ branched along $T$, $\Sigma(T),$ is a solid torus. 
+Similarly, the double cover of $D^3$ branched along any tangle $X$,  $\Sigma(X)$, is a $3$-manifold whose boundary is the double cover of $\p D^3$ branched along $4$ points, i.e. a torus.
+
+By the same symbol $\Sigma$ we will denote double branched covers of links in $S^3.$  For $L$ rational,
+ $\Sigma(L)$ is a lens space, since for $L=N(\la x\ra),$ $x\in \wh \Q$, the space $\Sigma(L)$ is a Dehn filling of the solid torus, $\Sigma(\la x\ra)$.
+ 
+Consequently, (\ref{e-tangle}) and (\ref{e-tangle2}) can be studied through the sophisticated methods of surgery theory on $3$-manifolds. (For example, \cite{ES} applies the Cyclic Surgery Theorem, \cite{CGLS}.)
+
+However, we were unable to prove Conjecture \ref{c-UTES} by the methods of surgery theory. Part of the difficulty is that those methods do not take into account the framing and Conjecture \ref{c-UTES} does not hold for unframed tangles.
+Also, most results about tangle equations take advantage of the specific form of $\Sigma(X)$ for rational, or Montesions tangles $X$. Our conjecture lays no restrictions on $X.$
+
+%\bque%\lb{}
+%Does Uniqueness of Tangle Equation Solutions have a topological proof, which does not rely on the Jones Conjecture?
+%\eque
+
+Let us now discuss a relation between systems of tangle equations and the Cosmetic Surgery Conjecture.
+We say that two different surgeries on a knot in an orientable $3$-manifold are \underline{purely cosmetic} if they yield manifolds homeomorphic through a preserving orientation homeomorphism.
+%If $M$ is irreducible then so $M-S$ is and an irreducible $3$-manifold with a torus boundary and the above condition can be alternatively stated as: two different 
+%CHANGE TO A MORE STANDARD?
+
+The following appears as a conjecture in \cite[Conjecture 6.1]{Go} and in  \cite{BHW, NZ} and, as 
+Problem 1.81(A) in Kirby's problem list \cite{Ki}:
+
+\bcon[Cosmetic Surgery Conjecture]%\lb{}
+Suppose $K$ is a knot in a closed oriented $3$-manifold $M$ such that $M\smallsetminus K$ is irreducible and not homeomorphic to the solid torus. If two different Dehn surgeries on $K$ are purely
+cosmetic, then there is a homeomorphism of $M\smallsetminus K$ which takes one slope to the
+other.
+\econ
+
+%We will denote rational (i.e. 2-bridge or 4-plat) links by $\frak b(p/q)$, for coprime $p,q\in \Z$, following the notation of \cite{ES, BZ}. In particular,  $\frak b(p/q)$ is $D(\la p/q\ra)$ for $0<p/q<1$ and $N(\la -p/q\ra)$ for $p/q\geq 1$. Then 
+%$\Sigma(\frak b(p/q))=L(p,q)$ for any $p,q.$
+ 
+\bpro\lb{p-cosmetic-nosol}
+Cosmetic Surgery Conjecture implies that systems (\ref{e-tangle2}) do not have any (unframed) locally unknotted non-rational solutions $X$ for %any $T_1\ne T_2$, and 
+$L_1=L_2.$ 
+\epro
+
+\bpr If system (\ref{e-tangle2}) has an unframed solution $X$ then 
+$\Sigma(N(X+T_1))$ and $\Sigma(N(X+T_2))$ are two different Dehn fillings of $\Sigma(X)$ yielding $\Sigma(L_1)=\Sigma(L_2).$ By  \cite[Thm. 5]{Li}, $\Sigma(X)$ is irreducible. Consequently, $\Sigma(X)$ must be a solid torus, implying that $X$ is rational.
+\epr
+%We show it by contradiction: Suppose that
+%$\Sigma(X)$ contains an incompressible sphere $S^2$. Then its image under the projection $\pi: \Sigma(X)\to D^3$ is an immersed surface $\imath: \Sigma \to D^3.$ The map $S^2\to \imath^{-1}\pi(S^2)$ is a double branched covering, yielding the following relation
+%$$\chi(S^2)=2\chi(S^2-B)+|B|,$$
+%where $B$ is a finite set of branched points. From here we deduce that $|B|=2.$ and, therefore, there is a non-contractible immersed 2-punctured sphere in $D^3-X$.  That contradicts the assumption about $X$ being locally unknotted. WHY?
+
+%\bcor%\lb{}
+Therefore, Cosmetic Surgery Conjecture implies that if 
+$$N(X+T_1)=N(X+T_2)$$ 
+then $X$ must be either rational or not locally unknotted.
+
+It is worth noting that the case $T_1=\la +1\ra, T_2=\la -1\ra$ of this statement is the subject of the Nugatory Crossing Conjecture, which states that in that case the crossing in $T_1,T_2$ is nugatory,
+\cite{BFKP, BK, Ka, LM, To}. Hence, in particular, $X$ is locally knotted then.
+
+Taking advantage of partial results towards the Cosmetic Surgery Conjecture we have a part of the conclusion of Proposition \ref{p-cosmetic-nosol}:
+
+\bpro%\lb{}
+(1) System (\ref{e-tangle2}) does not have any (unframed) non-rational algebraic solutions $X$ for any % $T_1\ne T_2$, and 
+Montesinos links $L_1=L_2.$\\
+(2) It has a rational solution $X$ only if $L_1=L_2$ is a rational knot $\mathfrak b(p,q)$ with $q^2=\pm 1$ mod $p$.
+\epro
+
+\bpr Suppose that an algebraic solution $X$ exists. Then by \cite{Mo1} the double branched cover, $\Sigma(X),$ is a graph manifold, and, hence, it is non-hyperbolic. Furthermore, $\Sigma(L_1)$ is Seifert, \cite{BZ}.
+By \cite[Thm. 1.3]{Ma}, $\Sigma(X)$ may have two different Dehn fillings yielding (in an orientation preserving way) the same lens space only if $\Sigma(X)$ is a solid torus and $\Sigma(L_1)$ is a lens space $L(p,q)$ with $q^2=\pm 1$ mod $p$. The double cover $\Sigma(X)$ can be a solid torus only if $X$ is rational. $\Sigma(L_1)=L(p,q)$ implies that $L_1=\mathfrak b(p,q)$.
+\epr
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Kauffman bracket for tangles and the KB-ratio}
+
+The Kauffman bracket $[L]\in \Z[A^{\pm 1}]$ is an invariant of framed links $L$ up to balanced isotopy, 
+satisfying the skein relations
+$$\KPX = A \KPA +A^{-1}\KPB,\quad \KPC =\delta,$$
+where $\delta=-A^2-A^{-2},$
+normalized so that the bracket of the trivially framed unknot $U^0$ is $[U^0]=1.$ 
+
+The Kauffman bracket can be extended %however 
+to framed tangles, since each of them can be expressed as 
+$$T=[T]_0\cdot \KPB + [T]_\infty\cdot \KPA,$$ 
+where $[T]_0,[T]_\infty\in \Z[A^{\pmo}]$ are uniquely defined. 
+%We call $[T]=([T]_0,[T]_\infty)$ the \underline{Kauffman bracket} of $T.$ 
+We call the vector\\
+$[T]=\begin{pmatrix} [T]_0\\ [T]_\infty\end{pmatrix}$ the \underline{Kauffman bracket} of $T.$ 
+Note that it is preserved by balanced isotopies of $T$.
+
+
+%\newcommand{\KP}[1]{%
+%  \begin{tikzpicture}[baseline=-\dimexpr\fontdimen22\textfont2\relax]
+%  #1
+%  \end{tikzpicture}%
+%}
+%\newcommand{\KPC}{%
+%  \KP{\filldraw[color=black, fill=none, thick] circle (0.18);}%
+%}
+
+
+\newcommand{\KPAKink}{%
+  \KP{%
+    \draw[color=black, thick] (-0.3,-0.3) .. controls (-0.15,0) .. (-0.3,0.3);
+    \draw[color=black, thick] (0.3,-0.3) -- (0.16,-0.08);
+    \draw[color=black, thick] (0.3,0.3) .. controls (-0.2,-0.8) and (-0.2,0.5) .. (0.1,0.05);
+    %\draw[color=black, thick] (0.3,0.3) -- (-0.2,-1.1) -- (-0.4,0.2) -- (-0.2,0.2) -- (-0.1,0.1);
+  }%
+}
+
+\newcommand{\TwithCross}{%
+  \KP{%
+    \filldraw[color=black, fill=none, thick] circle (0.25);
+    \put(-0.05,-0.05){$T$}
+    \draw[color=black, thick] (-0.3,-0.3) -- (-0.19,-0.19);
+    \draw[color=black, thick] (-0.3,0.3) -- (-0.19,0.19);
+    \draw[color=black, thick] (0.6,-0.3) -- (0.52,-0.1);
+    \draw[color=black, thick] (0.19,0.19) .. controls (0.35,0.3) and (0.4,0.3) .. (0.48,0.1);
+    \draw[color=black, thick] (0.6,0.3) .. controls (0.45,-0.3) and (0.35,-0.3) .. (0.19,-0.19);
+    %\draw[color=black, thick] (0.6,0.3) .. controls (-0.2,-0.8) and (-0.2,0.5) .. (0.1,0.05);
+    %\draw[color=black, thick] (0.3,0.3) -- (-0.2,-1.1) -- (-0.4,0.2) -- (-0.2,0.2) -- (-0.1,0.1);
+  }%
+}
+ 
+We call 
+$$Q(T)=[T]_\infty/[T]_0\in \Q(A)\cup \{\infty\}$$ 
+the \underline{Kauffman bracket ratio}, or
+the \underline{KB-ratio} of $T$, for short.
+Note that it is preserved by the first Reidemeister move and, hence, it is an invariant of unframed tangles.
+We will discuss algebraic properties of KB-ratios further in Sec. \ref{s-quant}. In particular, we will observe that
+KB-ratios distinguish all (unframed) rational tangles.
+
+
+\bthm\lb{t-Q}
+For any tangle $T$,\\ 
+(1) $Q(T)\in \Q(t)\cup \{\infty\}$, where $t=A^2.$\\
+(2) $t^{-1}Q(T)\in  \Q(t^2)\cup \{\infty\}$.\\
+(3) The KB-ratio of the mirror image of $T$ is $Q(T)$ with $t^{-1}$ substituted for $t.$\\
+(4) The KB-ratio of the rotation $R$ of $T$ is $1/Q(T)$.\\
+(5) For any tangle $T'$, $Q(T+T')=Q(T)+Q(T')+Q(T)Q(T')\delta.$
+\ethm
+
+\bpr
+(1) It is known that the Kauffman bracket $[D]$ of any link diagram $D$ with $c$ crossings has exponents congruent to $c$ mod $2$.  It is easy to see that this property generalizes to $[T]_0$ and $[T]_\infty$ for any tangle $T.$
+Hence, $Q(T)=[T]_\infty/[T]_0$ is a rational function in $t=A^2$. (For $T$ with odd number of crossings, 
+multiply the numerator and denominator of $Q(T)$ by $A$.)\\
+(2) The Kauffman bracket $[D]$ of any link diagram $D$ has exponents congruent mod $4$.
+That generalizes to $[T]_0$ and $[T]_\infty$. More specifically, we claim that for any tangle $T$:
+\bite
+\item  the exponents of $A$ in $[T]_0$ are congruent mod $4$ and the exponents of $A$ in $[T]_\infty$ are congruent mod $4$.
+\item the exponents of $A$ in $[T]_0$ differ from the exponents of $A$ in $[T]_\infty$ by
+a number congruent to $2$ mod $4$.
+\eite
+
+To see that note that $[T]_0$ and $[T]_\infty$
+are given by sums of states, 
+$$\sum_S A^{a(S)-b(S)}\delta^{l(S)},$$
+where $l(S)$ is the number of loops in a state $S$. Each state is of the $0$- or $\infty$-type.
+A change of smoothing in a state, changes the exponent of $A$ by $2$ and it either changes $l(S)$ by one or it changes the state type (alternating between the $0$- and $\infty$-type). That implies the first bullet point above.
+
+To make the proof complete, note that $T$ either (a) contains a crossing whose two different smoothings yield to two different state types or (b) $T$ contains two non-intersecting arcs and $Q(T)=0$ or $\infty$.
+Both cases imply the second bullet point.
+
+\noindent (3) and (4) are obvious.\\
+(5) %By (\ref{e-tan-add}),
+For tangle sums we have,
+%\beq\lb{e-tan-add}
+$$\Taddition{$T$}{$T'$} = [T]_0[T']_0 \KPB+ ([T]_0[T']_\infty+[T]_\infty[T']_0+ [T]_\infty[T']_\infty\delta) \KPA.$$
+%\eeq
+Hence,
+$$Q(T +T')=\frac{[T]_0[T']_\infty+[T]_\infty[T']_0+ [T]_\infty[T']_\infty\delta}{[T]_0[T']_0}$$
+which leads to the desired equality.
+\epr
+
+In the next sections we will see the utility of the Kauffman bracket for analyzing systems of tangle equations. A general criterion for the existence of solutions of such systems in terms of the Kauffman bracket is formulated in Corollary \ref{c-necessary}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Jones Conjecture for Tangles}
+\lb{s-JC-for-tan}
+
+\blem[Kauffman bracket version of Jones Conjecture]\lb{l-KBJC}\ \\ 
+The Jones conjecture (JC) is equivalent to its Kauffman bracket version (KB-JC), stating that if $[K]=r\cdot A^k$, for some $r,k\in \Z$ then $K=U^n$ (the unknot with framing $n$) for some $n\in \Z.$ In particular, $[K]=(-A^3)^n$. 
+
+\elem
+
+\bpr KB-JC $\Rightarrow$ JC: Suppose that the Jones polynomial 
+of $K$ is $J(K)=1$ for some knot $K$. Then $K$ with some framing
+has its Kauffman bracket equal to $(-A^3)^n$ for some $n\in \Z.$ By KB-JC, $K=U^n$. Hence, $K$ is trivial as an unframed knot.
+
+JC $\Rightarrow$ KB-JC: Suppose that $[K]=r\cdot A^k$, for some $r,k\in \Z$. Then $J(K)=r (-A)^{-3w(K)}A^k.$ By \cite[Cor. 3]{Gan},
+$J(K)=1$. Hence, $K$ is (unframed) trivial, by the Jones conjecture. 
+\epr
+
+Now we can formulate three versions of the Jones conjecture for tangles:
+
+\bthm(Proof in Sec \ref{s-proofs}.)\lb{JC=JCT}
+The Jones conjecture is equivalent to each of the following statements:\\
+(a) For any framed tangle $T$, if $[T]=\begin{pmatrix} 1\\ 0\end{pmatrix}$
+then $T=\la 0\ra.$\\
+(b) If $[T]=\begin{pmatrix} r\cdot A^{n}\\ 0\end{pmatrix}$
+for some $r,n\in \Z$ then $T=\la 0\ra$ as an unframed tangle.\\
+(c) If $[T']=[T]$ and $T$ is rational then $T'=T$ (as framed tangles). 
+
+Furthermore, if the Jones conjecture holds for knots up to $n$ crossings then (a) and (b) hold for tangles with fewer than $n$ crossings (not counting framing twisting kinks.)
+\ethm
+
+The version (c) of the conjecture does not extend to rational knots, since there are examples of distinct rational knots with coinciding Jones polynomials, \cite{Kan}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Slopes of Tangles}
+\lb{s-slope}
+
+We will denote the torus in Fig. \ref{f-torus-cover} by a calligraphic $\cal T$ to distinguish it from the letter $T$ for tangles. Let $r$ be the $180^0$ rotation of $\cal T$ around the horizontal axis intersecting $\cal T$ at 4 points. The quotient of $\cal T$ by the $\Z/2=\la e, r\ra$ group action is a sphere and the quotient map $\cal T\to S^2$ has 4 branching points. Let us call them $SW,NW, NE, SE$ as in Fig. \ref{f-torus-cover}.
+
+\begin{figure}[h]
+%\begin{center}
+\centerline{\diag{torus-cover.pdf}{2.5in}}
+%\end{center}
+\caption{Torus double branched cover of a sphere}
+\lb{f-torus-cover}
+\end{figure}
+
+Consider a surface $S$ properly embedded in $D^3 \smallsetminus T$ with $\p S \subset \p D^3.$
+We can assume that $\p S$ has no contractible components, by capping them off and pushing them inside $D^3$ if necessary.
+Then $\p S$ lifts to a collection of non-trivial parallel loops in $\cal T$. Their slope is called the \underline{slope of $S$}. Given the longitude and meridian of $\cal T$, as in Fig. \ref{f-torus-cover}, that slope is represented by a number in $\wh \Q.$
+
+A surface $S$ properly embedded in $D^3 \smallsetminus T$ is \underline{$m$-essential} (or meridionally essential) if it is incompressible, meridionally incompressible and not boundary-parallel in $D^3 \smallsetminus T,$ cf. \cite{Oz1, Oz2} for details.
+
+Ozawa proves that every algebraic tangle $T$ contains an $m$-essential surface and that all such surfaces have the same slope, \cite{Oz2}. This is the \underline{slope of $T$}, $s(T)\in \wh \Q.$ 
+
+For example, the complement of $\la 0\ra$ has a horizontal disk $S=D^2$ in its complement which is $m$-essential. Since $\p D^2$ lifts to $l\subset \p \cal T$, the slope of $\la 0\ra$ is $0$. One can construct any rational tangle from $\la 0\ra$ by the operations of rotation and addition of $\pm 1$ which modify $S$ accordingly. Consequently, it is easy to see that the slope of any rational tangle $\la x\ra$ is $x.$
+
+%The slope of every rational tangle $\la x\ra$ is $x$.
+
+Ozawa proves that 
+$$s(T_1+T_2)=s(T_1)+s(T_2),\ \text{and}\  s(\la n\ra)= n,$$ 
+for $n\in \Z$. Furthermore, $s(-T)=-s(T)$ and the slope of the rotated tangle $T$ is $s(R(T))= -1/s(T).$
+
+By Theorem \ref{t-Q}(2), $t^{-1}Q(T)$ is a rational function in $q=-t^2$. We will denote it by $\{ T\}_q.$
+We will further abbreviate $\{\la x\ra\}_q$ to $\{x\}_q$ for $x\in \wh\Q.$
+%To accentuate that fact we will also denote it by $(t^{-1}Q(T))_q$ and its value at $q=1$ by $(t^{-1}Q(T))_{q=1}$.
+
+\bthm\lb{t-slope}
+For every algebraic tangle $T$, $\{T\}_1=s(T).$
+\ethm
+
+\bpr By Theorem \ref{t-Q}(5), 
+$$\{T+T'\}_q=\{T\}_q+\{T'\}_q+t^{-1}(-t-t^{-1})Q(T)Q(T')=$$
+$$\{T\}_q+\{T'\}_q-(1-q^{-1})Q(T)Q(T')=\{T\}_1+\{T'\}_1$$
+%\begin{multline}
+%\{T+T')=\{T)+\{T')+t^{-1}(-t-t^{-1})Q(T)Q(T')=\\
+%\{T)+\{T')-(1-q^{-1})Q(T)Q(T') 
+%\end{multline}
+for $q=1.$
+Furthermore, by Theorem \ref{t-Q}(4), 
+$$\{R(T)\}_q=t^{-1}/Q(T)=t^{-2}/\{T\}=-q^{-1}/\{T\},$$
+we have $\{R(T)\}_1=-1/\{T\}_{1},$ for $q=1.$
+Finally, 
+$$\{\la 0\ra\}_1=0,\ \{\la 1\ra\}_1=1,\ \{\la -1\ra\}_1=-1.$$ 
+Since these properties coincide with those of the slope and since all algebraic tangles can be constructed from
+$\la 0\ra$ and $\la \pm 1\ra$ by the operations of addition and reflection, the statement follows.
+\epr
+
+
+Note that $\{T\}_1\in \wh\Q$ for all tangles. We call it the \underline{algebraic slope} of $T$.
+The following provides an interpretation of the algebraic slope in terms of algebraic topology:
+
+\bpro%\lb{}
+$|\{T\}_1|= \det(N(T))/\det(D(T))$
+where $\det$ denotes link determinant and $N(T)$ and $D(T)$ have arbitrary orientations. 
+\epro
+
+\bpr
+The determinant of $N(T)$ is 
+$$|J(N(T),-1)|=|(-A^3)^{-w(N(T))}[N(T)] |=| [N(T)] |,$$ 
+where $A=e^{\pi i/4}$, $w(N(T))$ is the writhe of $N(T),$
+and 
+$$[N(T)]=\diag{inftyN.pdf}{.35in}[T]_\infty+\diag{zeroN.pdf}{.35in}[T]_0=
+[T]_\infty.$$ 
+Taking an analogous formula for $[D(T)]$ we have
+$$\det(N(T))/\det(D(T))=|[T]_\infty/[T]_0|=$$
+$$|Q(T)|=|t\{T\}_1|=|\{T\}_1|,$$
+since $t=i$. (Note that our $t$ is not the usual $t$ of the Jones polynomial.)
+\epr
+
+\bque%\lb{}
+Does Theorem \ref{t-slope} extend to non-algebraic tangles? Specifically,
+are there $m$-essential surfaces in $D^3\smallsetminus T$ with slope other than $\{T\}_1$ for non-algebraic tangles $T$?
+\eque
+
+Note that 
+$$\TaddNumer{$T$}{$S$}\hspace*{-.18in}=[T]_0[S]_0 \diag{00.pdf}{0.32in} + [T]_0[S]_\infty\diag{0infty.pdf}{0.32in} +[T]_\infty[S]_0\rotatebox[origin=c]{180}{\diag{0infty.pdf}{0.32in}}
++[T]_\infty[S]_\infty\KP{\filldraw[color=black, fill=none, thick] circle (0.23);
+\filldraw[color=black, fill=none, thick] circle (0.45);}
+$$
+and, therefore, a tangle $T$ embeds into a link $L$ only if $gcd([T]_0,[T]_\infty)$ divides $[L]$ in $\Z[A^{\pm 1}],$ cf. \cite{TS1}. (Formally, one needs framed tangles and links for that, but since framing affects the bracket by a multiplicative factor of $(-A^3)^n$ which is a unit in $\Z[A^{\pm 1}]$, that statement makes sense in the unframed setting as well.)
+A version of this observation for $A=e^{\pi i/4}$ was discussed in \cite{Kr}.
+
+Note that $|[T]_0|, |[T]_\infty|$ are non-negative integers for that $A$.
+In this context, it is interesting to ask:
+
+\bque%\lb{}
+What is the topological meaning of $gcd( |[T]_0|, |[T]_\infty|)$ for $A=e^{\pi i/4}$?
+\eque
+
+This quantity seems very related to the order of the torsion of the double branched cover of $T$,
+however it is not always equal it, as observed in \cite{Ru}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Quantum Rational Numbers and Continued Fractions}
+\lb{s-quant}
+
+\beq\lb{e-quantum-int}
+[n]_q=\begin{cases} \frac{1-q^n}{1-q}=1+q+...+q^{n-1} & \text{for } n>0\cr
+0 & \text{for } n=0\cr
+\frac{1-q^{-n}}{1-q}=-(q^{-1}+... +q^{-n}) & \text{for } n<0\cr
+\end{cases}
+\eeq
+for $n\in \Z$ are called \underline{quantum integers}.
+They are ubiquitous in the study of quantum groups and in quantum topology, \cite{Kas}, as well as in quantum calculus, \cite{KC}. However, they appear already in the 1808 work of Gauss on binomial coefficients, \cite{Gau}.
+
+\bpro\lb{p-KB-int} 
+$\{n\}_q=[n]_q$ for every $n\in \Z.$
+\epro
+
+\bpr Let us prove it for $n\geq 0$ by induction: For $n=0$ we have $\{0\}_q=0=[0]_q.$ 
+Assume that the statement holds for $n$. Then by Theorem \ref{t-Q}(5), 
+$$\{n+1\}_q=t^{-1}Q(n+1)= t^{-1}Q(n) + t^{-1}\cdot t+ t^{-1}Q(n) t\delta,$$
+which by the inductive assumption equals
+$$ t^{-1}Q(n)(1+t\delta)+1= \frac{1-q^n}{1-q}(1-t^2-1)+1=\frac{1-q^n}{1-q}q+1=$$
+$$\frac{q-q^{n+1}+(1-q)}{1-q}=[n+1]_q.$$
+The proof for $n<0$ is analogous. (It also follows from the discussion below.)
+\epr
+
+For the above reason, one can consider $\{x\}_q$, for $x\in \wh \Q$, as ``quantum rational numbers.'' However, that name was utilized already to denote the values of $[n]_q$ for $q\in \Q$, for example in \cite{LQ,Na}. Note that their quantum $n/m$ belongs to $\Q[q^{1/m}]\cup \{\infty\}$, while our $\{x\}_q$ is in $\Q(q)\cup \{\infty\}.$ (These notions should not to be confused with symmetric quantum integers,  $\frac{q^n-q^{-n}}{q-q^{-1}}$.) 
+
+Let us denote $Q(\la x\ra)$ by $\la x\ra_t$, for $x\in \wh\Q$, for simplicity. (As indicated by the subscript, we consider $\la x\ra_t$ as a function of $t$.) Hence, 
+$$\la \cdot\ra_t: \wh \Q\to \Q(t)\cup \{\infty\},\quad \la x\ra_t=t\{x\}_{-t^2}.$$
+%with $\la x\ra_t=\infty$ iff $x=\infty.$
+
+Note that 
+%\beq\lb{e-negative-i}
+$$[-n]_q=-q^{-1}[n]_{q^{-1}}$$
+%\eeq 
+and that 
+%\beq\lb{e-quant-int-n}
+$\la n\ra_t= t\cdot [n]_q,$ where %t=\sqrt{-q}\ \text{and}\  
+$q=-t^2,$
+%\eeq
+is precisely such normalization of $[n]_q$ that
+$$\la -n\ra_t=\la n\ra_{t^{-1}}.$$
+
+By Theorem \ref{t-Q}, we immediately have
+\beq\lb{e-t-rat}
+\la -x\ra_t=\la x\ra_{t^{-1}},\quad \la 1/x\ra_t= 1/\la -x\ra_t=1/\la x\ra_{t^{-1}}
+\eeq
+for any $x\in \wh\Q$.
+
+Furthermore, we have
+
+\bpro\lb{p-t-rat}
+$\la n+x\ra_t=\la n\ra_t+q^n\la x\ra_t$ for any $n\in \Z$. 
+\epro 
+
+\bpr By Theorem \ref{t-Q}(5) and by Proposition \ref{p-KB-int},
+$$\la n+x\ra_t= \la n\ra_t +\la x\ra_t+ \la n\ra_t \la x\ra_t \delta= \la n\ra_t +\la x\ra_t - t\frac{1-q^n}{1-q} \la x\ra_t(t+t^{-1})=$$
+\[\la n\ra_t +\la x\ra_t - (1-q)\frac{1-q^n}{1-q} \la x\ra_t=\la n\ra_t +q^n\la x\ra_t.\qedhere
+\]
+\epr
+
+Since each rational has a continued fraction expansion, equation (\ref{e-t-rat}) and Proposition \ref{p-t-rat} determine $\la x\ra_t$ uniquely. For example,
+$$\left\la n+\frac{1}{m}\right\ra_t=\la n\ra_t+\frac{q^n}{\la m\ra_{t^{-1}}},$$
+$$\left\la n+\frac{1}{m+\frac{1}{l}}\right\ra_t=\la n\ra_t+\frac{q^n}{\la m\ra_{t^{-1}}+\frac{q^{-m}}{\la l\ra_t}},
+$$
+and so on.
+
+For that reason, we will call $\la x\ra_t$ the \underline{quantum continued fraction} of $x$.
+
+
+As a consequence of Theorem \ref{t-slope} we have:
+
+\bcor\lb{c-qi-1-1}
+$\la \cdot\ra_t: \widehat\Q\to \Q(t)\cup \{\infty\}$ is $1$-$1$. 
+\ecor
+
+By Proposition \ref{p-t-rat} and equation (\ref{e-t-rat}),
+\begin{multline}\lb{e-q-rat}
+\{n+x\}_q=\{n\}_q+q^n\{x\}_q, \quad %\text{for}\ n\in \Z,\ 
+\{-x\}_q=-q^{-1}\cdot \{x\}_{q^{-1}},\\
+%\quad 
+\{1/x\}_q= \frac{-1}{q\{-x\}_q}=\frac{1}{\{x\}_{q^{-1}}}.
+\end{multline}
+and 
+$$\{x\}_{q=1}=x$$
+for any $x\in \wh \Q$ by Theorem \ref{t-slope}. 
+
+As in the case of $\la x\ra_t$, these rules determine $\{\cdot \}_q$ uniquely. 
+
+\brem One can compute power series expansions of $\{x\}_q$ for rationals $x=n+1/m$, 
+%$n\in \Z_{\geq 0}, m\in \Z_{>0},$ 
+and
+for $q=e^h$ using the identities (\ref{e-q-rat}):
+%\begin{verbatim}  
+%In[1] := Q[n_] = (1 - Exp[n h])/(1 - Exp[h])
+%In[2] := Series[Q[x], {h, 0, 1}]
+%In[3] := Series[Q[n] + Exp[n h]/(Q[m] /. (q -> q^{-1})), {h, 0, 1}]
+%\end{verbatim}
+%tells us that
+$$\{x\}_q=x+(x^2-x+1/2-1/2m^2)h+O(h^2),$$
+for $n,m\in \Z_{>0},$ while 
+$$[x]_q=\frac{1-q^x}{1-q}=x+(x^2-x)h+O(h^2).$$
+%This can be done for example, the {\tt Series} command in Mathematica:
+Therefore, our quantum rational number $\{x\}_q$ do not coincide with $[x]_q$.
+\erem
+
+Finally, let us show a further connection between our quantum rationals and continued fractions.
+
+\bthm[\cite{Fr}]%\lb{}
+For any $a_1,...,a_n\in \Z$,
+$$\left(\bmat
+a_1 & 1\\ 1 & 0 
+\emat\right)\cdot \cdot \cdot  \left(\bmat
+a_n & 1\\ 1 & 0 
+\emat\right) = \left(\bmat
+p_n & p_{n-1}\\ q_n & q_{n-1} 
+\emat\right),\quad \text{where}$$ 
+$$p_k/q_k= a_1+\frac{1}{a_2+\frac{1}{\ddots +\frac{1}{a_k}}},\quad p_0=1, q_0=0.$$
+%\quad \text{and}\quad  p_{n-1}/q_{n-1}= a_{n-1}+\frac{1}{a_{n-2}+\frac{1}{\ddots +\frac{1}{a_1}}}.$$
+\ethm
+
+(Note that the indices of $a$ in this statement are increasing rather than decreasing, as in the rest of the paper.)
+Analogously for quantum rational numbers we have:
+
+\bthm%\lb{}
+For any $a_1,...,a_n\in \Z$,
+$$\left(\bmat
+[a_1]_q & q^{a_1}\\ 1 & 0 
+\emat\right)\cdot \cdot \cdot  \left(\bmat
+[a_n]_q & q^{a_n}\\ 1 & 0 
+\emat\right) = \left(\bmat
+P_n & q^{a_n}P_{n-1}\\ Q_n & q^{a_n}Q_{n-1} 
+\emat\right),\quad \text{where}$$ 
+$$P_k/Q_k= \left\{a_1+\frac{1}{a_2+\frac{1}{\ddots +\frac{1}{a_k}}}\right\}_q\quad P_0=1, Q_0=0.$$
+%\ \text{and}\   P_{n-1}/Q_{n-1}= \left[a_{n-1}+\frac{1}{a_{n-2}+\frac{1}{\ddots +\frac{1}{a_1}}}\right]_q.$$ 
+\ethm
+
+%\noindent{\it Proof by induction on $n$}:  
+\bpr Let us define $P_n$ and $Q_n$ as the coefficients of the first column of the product of the matrices above.
+There are two parts of the statement:\\ 
+(1) the second column of the matrix on the right is
+$\left(\bmat
+q^{a_n}P_{n-1}\\ q^{a_n}Q_{n-1}
+\emat\right)$
+and\\ 
+(2) the value of $P_n/Q_n$ is the quantum rational number as above. 
+
+We prove both by induction on $n$:
+The statement is trivial for $n=1.$ Assume that it holds for $n-1$.
+Then 
+$$\left(\bmat
+[a_1]_q & q^{a_1}\\ 1 & 0 
+\emat\right)\cdot \cdot \cdot  \left(\bmat
+[a_n]_q & q^{a_n}\\ 1 & 0 
+\emat\right) = \left(\bmat
+P_{n-1} & \cdot \\%q^{a_{n-1}}P_{n-2}\\ 
+Q_{n-1} & \cdot %q^{a_{n-1}}Q_{n-2} 
+\emat\right)  \left(\bmat [a_n]_q & q^{a_n}\\ 1 & 0 \emat\right)=
+\left(\bmat
+\cdot & q^{a_n}P_{n-1}\\ \cdot & q^{a_n}Q_{n-1} 
+\emat\right),
+$$
+showing the inductive step for first part of the statement. 
+To show the inductive step for the second part of the statement,
+let $$\left(\bmat
+[a_2]_q & q^{a_2}\\ 1 & 0 
+\emat\right)\cdot \cdot \cdot  \left(\bmat
+[a_n]_q & q^{a_n}\\ 1 & 0 
+\emat\right) = \left(\bmat
+u & v\\ w & z\\
+\emat\right).$$
+Then by the inductive assumption, $u/w=\{x\}_q$, where $x=a_2+\frac{1}{a_2+\frac{1}{\ddots +\frac{1}{a_n}}}.$
+Since 
+$$\left(\bmat
+[a_1]_q & q^{a_1}\\ 1 & 0 
+\emat\right)\cdot \cdot \cdot  \left(\bmat
+[a_n]_q & q^{a_n}\\ 1 & 0 
+\emat\right) = \left(\bmat
+[a_1]_qu+q^{a_1}w & [a_1]_qv+q^{a_1}z\\
+u & v\\
+%P_n & q^{a_n}P_{n-1}\\ Q_n & q^{a_n}Q_{n-1} 
+\emat\right),$$
+$$\frac{P_n}{Q_n}=\frac{[a_1]_qu+q^{a_1}w}{u}=[a_1]_q+\frac{q^{a_1}}{\{x\}_q}=\{a_1+1/x\}_q,$$
+by (\ref{e-q-rat}). Hence, we established the inductive step and the proof follows.
+\epr
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Tangle model of $\PSL$-action on $\wh\Q$}
+\lb{s-PSL2}
+
+The group of M\"obius transformations 
+\beq\lb{e-mobius}
+z\to \frac{az+b}{cz+d}
+\eeq 
+for $a,b,c,d\in \Z$, $ad-bc\ne 0,$ acts on $\widehat \Q.$ Assigning $\left(\bmat%
+a & b\\ c & d\\ 
+\emat\right)$ 
+to (\ref{e-mobius}) identifies that group with $\PSL.$
+
+The clockwise $90^0$ rotation, $R,$ and $P(\la x\ra)= \la x\ra +\la 1\ra$ act on the set of rational tangles
+and they correspond to operations 
+$$z\to -1/z\ \ \text{and}\ \ z\to z+1$$ 
+on $\wh \Q$ through the Conway's bijection (\ref{e-tangle-Q}). These two transformations generate $\PSL,$ cf. eg. \cite{Al} and, hence, provide a topological model of the $\PSL$ action on $\widehat \Q.$ 
+
+Note that 
+$$[T+\la 1\ra]=\left[\TwithCross\right]=[T]_0\left[\KPX\right]+[T]_\infty [\KPAKink]=
+[T]_0\left(\bmat A^{-1}\\A \emat\right)+[T]_\infty\left(\bmat 0\\-A^3 \emat\right).$$
+%$$A\cdot M\cdot \left(\bmat [T]_0\\ [T]_\infty \emat\right)$$
+Hence, the operations $R$ and $P$ on tangles induce matrix transformations of the Kauffman brackets:
+\beq\lb{e-PR-KB}
+\begin{aligned}{}
+ [R(T)] = & \left(\bmat 0 &1\\ 1 & 0\emat\right)[T],\\ 
+ [P(T)] = & [T+\la 1\ra]=A\cdot M\cdot [T],
+ \end{aligned}
+\eeq
+where
+%\left(\bmat \\A \emat\right)
+$M=\left(\bmat A^{-2} & 0\\ 1 & -A^2\emat\right)=\left(\bmat t^{-1} & 0\\ 1 & -t\emat\right)$.
+Since for unframed tangles the Kauffman bracket is defined up to scalar multiples only, 
+the above yields a representation 
+\beq\lb{e-rep-psi}
+\psi: \PSL\to \operatorname{PSL}(2,\Q(t)).
+\eeq
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Framed M\"obius Group}
+\lb{s-framed-Mob}
+
+Let us consider framed tangles now and let $\Gamma$ be a subgroup of the symmetric group on all framed tangles generated by $R$ and  $P.$ Forgetting framing operation defines an epimorphism $\phi: \Gamma\to \PSL$. 
+This is not an isomorphism, because $RP^{-1}$ corresponds to the matrix $\left(\bmat%
+0 & 1\\ -1 & 1\\ \emat\right)$ of order $3$ in $\PSL$, but $(RP^{-1})^3$ is not the identity in $\Gamma.$
+As demonstrated in Fig. \ref{f-RPinv}, $F(T)=(RP^{-1})^3(T)$ adds $+1$ framing twist to $T$. 
+%(One can think of it as an addition of the $\la 0\ra $ tangle with a framing twist on one of its arcs.  The choice of the arc does not matter because it can be changed by the balanced 1st Reidemeister move.) 
+\begin{figure}[h]
+\centerline{\diag{RPinv.pdf}{3in}}
+%\centerline{\diag{RPinv.jpg}{4in}}
+\caption{$T$, $RP^{-1}(T)$, $(RP^{-1})^2(T)$, and $(RP^{-1})^3(T)$}
+\lb{f-RPinv}
+\end{figure}
+
+Since the kernel of $\phi$ contains only framing changing operations, 
+$$Ker\, \phi=\la F\ra=\Z.$$
+and this group is central in $\Gamma$. Consequently, $\Gamma$ is an infinite cyclic central extension
+$$\{e\}\to \la F\ra \to \Gamma\to \PSL\to \{e\},$$ 
+with a presentation 
+$$\Gamma=\la R,P \mid R^2, R(RP^{-1})^3=(RP^{-1})^3R\ra.$$
+(The second relation implies that $P(RP^{-1})^3=(RP^{-1})^3P$ and, hence, $(RP^{-1})^3$ is indeed central in $\Gamma.$)
+
+Such central extensions are classified by $H^2(\PSL,\Z)=\Z/6$. One of them is trivial, $\Z\times \PSL$. Another one, called the universal central extension of $\PSL$ is isomorphic with the braid group on three strands, $B_3$. %cf. eg. \cite{Br}.
+Our group $\Gamma$ however is neither of these two. It cannot be the trivial extension because $(RP^{-1})^3\ne e$ in $\Gamma,$ nor can it be $B_3$ because it contains a finite order element $R$.
+%SEE
+%\url{https://mathoverflow.net/questions/224190/in-what-sense-is-the-braid-group-b-3-the-universal-central-extension-of-the-mo}
+
+Finally, observe that the representation (\ref{e-rep-psi}) lifts to
+a representation 
+$$\Gamma\to \operatorname{SL}(2,\Q(t))$$ 
+defined through (\ref{e-PR-KB}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Proofs}\ \\
+\lb{s-proofs}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\noindent{\bf Proof of Lemma \ref{l-unframed}:} Let $\Sigma(X)$ be the double cover of $D^3$ branched along $X$, as in Sec. \ref{s-geomtop}. 
+%Its boundary is a torus.
+The numerator closure $N(\cdot)$ and the operation $N(\cdot +\la 1\ra)$, on the level of the double cover correspond to two different Dehn fillings of $\Sigma(X).$ Each of them yields the double cover of $S^3$ branched along $U$, i.e. $S^3.$ By a theorem of Gordon and Luecke, \cite[Thm. 2]{GL}, $\Sigma(X)$ must be a solid torus. That implies that $X$ must be a rational tangle, $X=\la p/q\ra,$ \cite{Li}.
+
+By a theorem of Schubert, 
+$$N(\la p/q\ra)=U=N(\la 1\ra)$$ 
+only if $p=1$, \cite{KL, Sch}.
+Because $N(\la\frac{1}{q}\ra+\la 1\ra)$ is the unknot, it is easy to see that $q$ is either $0$ or $-1/2.$
+\qed\vspace*{.1in}
+
+\noindent{\bf Proof of Theorem \ref{JC=JCT}:}  JC implies (a): Assume the Jones conjecture holds and that $[T]=(1,0).$ (For convenience, in this proof we will write all vertical vectors horizontally.)
+%\begin{pmatrix} 1\\ 0\end{pmatrix}$. 
+Then $[R(T)]=(0,1)$ %\begin{pmatrix} 0\\ 1\end{pmatrix}$ 
+and it is easy to check that
+$$[N(R(T))]=1\ \text{and}\ [N(R(T)+\la 1\ra)]=-A^3.$$ 
+By Lemma \ref{l-KBJC}, 
+$$N(R(T))=U^0\ \text{and}\ N(R(T)+\la 1\ra)=U^1.$$ 
+Now, by Lemma \ref{l-framed}, $R(T)=\la \infty\ra$ and, hence, $T=\la 0\ra.$
+
+(a) implies JC: Let $K$ be a knot with trivial Jones polynomial. Let us frame it so that $[K]=1.$ Let $K\# \la 0\ra$ be the connected sum of $K$ with the lower strand of $\la 0\ra.$ Then  $[K\# \la 0\ra]=(1,0)$
+%\begin{pmatrix} 1\\ 0\end{pmatrix}$ 
+and $K\#\la 0\ra=\la 0\ra$, by (b), implying that $K$ is trivial.
+
+(b) implies (a): Suppose $[T]=(1,0).$ Then by (b), $T=\la 0\ra$ as an unframed tangle.
+Since $[T]=(1,0)$, the framing of $T$ must be trivial.
+
+(a) implies (c): Suppose that $T$ is rational and $[T']=[T]$.
+Then $T$ can be transformed 
+$$T=T_1\to ... \to T_k=\la 0\ra$$ 
+by the operations of rotation, $R(\cdot),$ and of addition of $\la\pm 1\ra,$ $P^{\pm 1}(\cdot),$ of Sec. \ref{s-PSL2}. Let us apply the same operations to $T':$
+$$T'=T_1'\to ... \to T_k'.$$ 
+By (\ref{e-PR-KB}), $[T_i]=[T_i']$ for every $i$ and, hence, $[T_k']=(0,1).$
+By (a), $T_k'=\la 0\ra$, implying that $T'=T.$
+
+(c) implies (b): Assume that $[T]=(r\cdot A^n,0)$, for some $r,n\in \Z.$ Then $[D(T)]=r\cdot A^n$ and by \cite[Cor 3]{Gan} (as in the proof of Lemma \ref{l-KBJC}), $J(D(T))=1$. That implies that $[T]=((-A^3)^k,0)$ has the bracket of $\la 0\ra$ with some framing $k\in \Z.$
+Hence, by (c), $T=\la 0\ra$, as unframed tangle. That completes the proof of (b).
+\qed\vspace*{.1in}
+
+Consider now any solution $X$ of (\ref{e-tangle2}). 
+Then 
+$$\TaddNumer{$X$}{$T_1$}\hspace*{-.18in}=[X]_0[T_1]_0 \diag{00.pdf}{0.32in} + [X]_0[T_1]_\infty\diag{0infty.pdf}{0.32in} +[X]_\infty[T_1]_0\rotatebox[origin=c]{180}{\diag{0infty.pdf}{0.32in}}
++[X]_\infty[T_1]_\infty\KP{\filldraw[color=black, fill=none, thick] circle (0.23);
+\filldraw[color=black, fill=none, thick] circle (0.45);},
+$$
+and analogously for $T_2.$ Hence,
+%The following calculation 
+%\begin{figure}[h]
+%\centerline{\diag{bracket-calc.jpg}{4in}}
+%\caption{}
+%\lb{f-bracket-calc}
+%\end{figure}
+%%for $T_1$ and $T_2$ shows that
+%\beq%\lb{}
+$$\left(\bmat [N(X+T_1)]\\ [N(X+T_2)] \emat\right)=B\cdot \left(\bmat [X]_0\\ [X]_\infty \emat\right)
+$$
+%\ \text{where}
+%\eeq
+where
+$$B=\left(\bmat [T_1]_0\delta + [T_1]_\infty & [T_1]_0 + [T_1]_\infty\delta\\ 
+[T_2]_0\delta + [T_2]_\infty & [T_2]_0 + [T_2]_\infty\delta\\
+\emat\right).$$
+Note that
+$$\det B=(\delta^2-1)\cdot \det \left(\bmat [T_1]_0 & [T_1]_\infty\\ [T_2]_0 & [T_2]_\infty\emat\right).$$
+
+Given a system of equations (\ref{e-tangle2}),
+let $$q_\mu=\frac{\det \left(\bmat [L_1] &  [T_1]_0+\mu [T_1]_\infty\\ [L_2] &  [T_2]_0+\mu [T_2]_\infty\emat\right)}
+{(\delta-\mu)\cdot \det \left(\bmat [T_1]_0 & [T_1]_\infty\\ [T_2]_0 & [T_2]_\infty\emat\right)}\ \text{for}\ \mu=\pm 1.$$
+
+Then, by Cramer's Rule, one can verify that
+$$[X]_0=\det \left(\bmat [L_1]&  [T_1]_0+[T_1]_\infty \delta\\ [L_2]&  [T_2]_0+ [T_2]_\infty\delta\emat\right)/\det B=
+\frac{1}{2}(q_1-q_{-1})$$
+and 
+$$[X]_\infty=\det \left(\bmat [T_1]_0\delta+[T_1]_\infty & [L_1]\\  [T_2]_0\delta+ [T_2]_\infty & [L_2]\emat\right)/\det B= \frac{1}{2}(q_{1}+q_{-1}).$$
+
+\bcor\lb{c-unique-KB}
+For any rational $T_1$ and $T_2$ (as always, unequal as unframed tangles) and any $L_1$ and $L_2,$ 
+all framed solutions $X$ to (\ref{e-tangle2}) have the same Kauffman bracket $[X]$ (given by the formulas above).
+\ecor
+
+\bpr
+For any rational $T_1$ and $T_2$, unequal as unframed tangles, the slopes of $T_1$ and $T_2$ differ and, hence, their KB ratios are different, by Corollary \ref{c-qi-1-1}. 
+That implies that $\det B\ne 0.$
+\epr
+
+The above equations provide necessary algebraic conditions for the existence of a framed solution of 
+(\ref{e-tangle2}). In particular, we have
+
+\bcor\lb{c-necessary}
+A necessary condition for the existence of a framed solution to (\ref{e-tangle2}) is that  
+$$p_0=\frac{1}{2}(q_1- q_{-1}), p_\infty=\frac{1}{2}(q_1+ q_{-1}) \in \Z[A^{\pm 1}]$$ 
+and that $A^2p_\infty/p_0\in \Q(A^4).$
+\ecor
+
+\noindent{\bf Proof of Theorem \ref{URTS}} follows immediately from Corollary \ref{c-unique-KB} and from
+Corollary \ref{c-qi-1-1}.
+\qed\vspace*{.1in}
+
+\noindent{\bf Proof of Theorem \ref{JC-UTES}:} Suppose $X,X'$ are solutions to (\ref{e-tangle2}) for some $T_1$ and $T_2$, unequal as unframed tangles, and for some $L_1$ and $L_2.$ Then $[X']=[X]$ by Corollary \ref{c-unique-KB}. Suppose that $X$ is rational. Consider a sequence of additions of $\la \pm 1\ra$ and of rotations which reduces $X$ to $\la 0\ra$. It will transform $X'$ to $X''$.
+By (\ref{e-PR-KB}) %Corollary \ref{c-transformations}, 
+$[X'']=[\la 0\ra]=(1,0).$ By the assumption of JC, $X''=\la 0\ra,$ by Theorem \ref{JC=JCT}.
+That implies that $X'=X.$
+
+Note that if $X$ and $X'$ have $c$ and $c'$ crossings, respectively, then $X''$ has at most $c+c'$ crossings. The above argument uses $JC\Rightarrow (a)$ implication of  Theorem \ref{JC=JCT}.
+The proof of that implication assumes that JC holds for knots up to $c+c'+1$ crossings.
+\qed\vspace*{.1in}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+\begin{thebibliography}{9999}
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\bibitem[Ag]{Ag} I. Agol, 
+%\url{https://mathoverflow.net/questions/356776/two-dehn-fillings} 
+%\url{-yielding-a-lens-space}
+
+\bibitem[Al]{Al} R.C. Alperin, $\PSL = Z_2* Z_3$, {\em American Math. Monthly}, {\bf 100}, No. 4 (1993), 385--386.
+
+\bibitem[ADV]{ADV} J. Arsuaga, Y. Diao, M. Vazquez, Mathematical Methods in Dna Topology: Applications to Chromosome Organization and Site-Specific Recombination, in ``Mathematics of DNA Structure, Function and Interactions,''  The IMA Volumes in Mathematics and its Applications book series Vol. 150, Springer, 7--36.
+
+\bibitem[BFKP]{BFKP} C. Balm, S. Friedl, E. Kalfagianni, and M. Powell, Cosmetic crossings and Seifert matrices, {\em Comm. Anal. Geom.} {\bf 20} (2012), no. 2, 235--253,
+
+\bibitem[BK]{BK} C.J. Balm, E. Kalfagianni, Knots without cosmetic crossings, 
+{\em Topology Appl.} {\bf 207} (2016), 33--42, arXiv:1406.1755
+
+\bibitem[BHW]{BHW} S.A. Bleiler, C.D. Hodgson, J.R. Weeks, Cosmetic surgery on knots, 
+{\em Geometry \& Topology Monographs}{\bf 2} (1999) 23--34, arXiv: math.GT/9911247.
+
+\bibitem[BM]{BM} D. Buck, M. Mauricio, Connect sum of lens spaces surgeries: application to Hin recombination, {\em Math. Proc. Camb. Phil. Soc.} (2011) {\bf 150} 505--525.
+
+\bibitem[BZ]{BZ} G. Burde, H. Zieschang, Knots, de Gruyter Studies in Mathematics, 5 (1985).
+
+\bibitem[Co]{Co} J.H. Conway, An enumeration of knots and links, in Computational Problems in Abstract Algebra, J. Leech (ed.), Pergamon Press (1969) 329--358.
+
+\bibitem[CGLS]{CGLS} M.C. Culler, C.M. Gordon, J. Luecke, P.B. Shalen, Dehn Surgery on Knots, {\em Ann. of Math}, {\bf 125} (2) (1987) 237--300.
+
+\bibitem[Da1]{Da1} I.K. Darcy, Solving unoriented tangle equations involving 4-plats, {\em J. Knot Theory Ramif.}, {\bf 14}, No. 08, (2005), 993--1005.
+
+\bibitem[Da2]{Da2} I.K. Darcy, Modeling protein-DNA complexes with tangles, {\em Comput. Math. Appl.} {\bf 55}, no. 5, (2008),  924--937.
+
+\bibitem[DS]{DS} I.K. Darcy, R.G. Scharein, TopoICE-R: 3D visualization modeling the topology of DNA recombination, 
+{\em Bioinformatics,} {\bf 22} no. 14, (2006) 1790--1791.
+
+%\bibitem[DSS]{DSS} I.K. Darcy, R.G. Scharein, A. Stasiak, TopoICE-X: 3D visualization software to analyse topological outcomes of topoisomerase reactions, {\em Nucleic Acids Research} {\bf 36}(11) 2008,  3515--3521.
+%Check out the cover figure
+
+\bibitem[Er1]{Er1} C. Ernst, Tangle Equations, {\em J. Knot Theory Ramif.} {\bf 5}(2) (1996) 145--159.
+
+\bibitem[Er2]{Er2} C. Ernst, Tangle Equations II, {\em J. Knot Theory Ramif.} {\bf 6} (1) (1997), 1--11. 
+
+\bibitem[ES]{ES} C. Ernst, D.W. Sumners, A calculus for rational tangles, {\em Math. Proc. Camb. Phil. Soc.} {\bf 108} (1990) 489--515.  
+
+\bibitem[Fr]{Fr} J.S. Frame, Continued Fractions and Matrices, {\em American Math. Monthly}, {\bf 56} No. 2 (1949),  98--103.
+
+\bibitem[Gan]{Gan} S. Ganzell, Local moves and restrictions on the Jones polynomial, {\em J. Knot Theory and its Ramifications}, {\bf 23} (2014) 1450011.
+
+\bibitem[Gau]{Gau} C.F. Gauss, Summatio quarumdam serierum singularium, 1808, Gottingae,
+\url{http://resolver.sub.uni-goettingen.de/purl?PPN602151724}
+
+\bibitem[GL]{GL} C.McA. Gordon, J. Luecke, Knots are determined by their complements, {\em Bull. Amer. Math. Soc.} {\bf 20}, 1, (1989) 83--87.
+
+\bibitem[Go]{Go} C. Gordon, Dehn surgery on knots, Proceedings of the International
+Congress of Mathematicians, Vol. I, II (Kyoto, 1990), 631–642, Math. Soc.
+Japan, Tokyo, 1991.
+
+\bibitem[HR]{HR} C. Hodgson, J.H. Rubinstein, Involutions and isotopies of lens spaces. In: Knot Theory and Manifolds, D. Rolfsen (ed), Lecture Notes in Mathematics, (1985), vol 1144. Springer, Berlin, Heidelberg.
+
+\bibitem[Jo]{Jo} V.F.R. Jones, Ten problems, in Mathematics: Frontiers and Perspectives, American Mathematical Society Providence, (2000), 79--91.
+
+\bibitem[KC]{KC} V. Kac and P. Cheung, Quantum calculus, Universitext, Springer-Verlag, New York,
+2002.
+
+\bibitem[Ka]{Ka} E. Kalfagianni, Cosmetic crossing changes of fibered knots, {\em J. Reine Angew.
+Math.} {\bf 669} (2012), 151--164.
+
+\bibitem[Kan]{Kan} T. Kanenobu, Examples of Polynomial Invariants of Knots and Links, II, {\em Osaka J. Math}, {\bf 26} (1989) 465--482
+
+\bibitem[Kas]{Kas} C. Kassel, Quantum groups, Graduate Texts in Mathematics, vol. 155, Springer-Verlag,
+New York, 1995.
+
+\bibitem[KL]{KL} L.H. Kauffman, S. Lambropoulou, 
+Classifying and Applying Rational Knots and Rational Tangles, in Physical Knots: Knotting, Linking and Folding Geometric Objects in $\R^3$ (Proc. Conference Las Vegas 2001), J.A. Calvo, et al, eds, Contemporary Math, {\bf 304} American Math. Soc. 2002, 223--259. 
+%On the classification of rational tangles, {\em Advances in Applied Mathematics} {\bf 33} (2004) 199--237.
+
+%\bibitem[Kaw]{Kaw} A. Kawauchi, A survey of knot theory , Birkhäuser (1996)
+
+\bibitem[Kr]{Kr} D. Krebes, An obstruction to embedding $4$-tangles in links, {\em J. Knot Theory Ramif.} {\bf 8} (1999), 321--352.
+
+\bibitem[Ki]{Ki} Problems in Low-Dimensional Topology, edited by R. Kirby, 
+\url{https://math.berkeley.edu/~kirby}
+
+%\bibitem[KS]{KS} Symmetry groups of prime knots up to 10 crossings.
+
+\bibitem[LQ]{LQ} B. Le Stum and Adolfo Quir\'os, On quantum integers and rationals, in Trends in Number Theory, 2013, F. Chamizo et al, eds, Contemporary Mathematics 649, 2015.
+
+\bibitem[Li]{Li} W.B.R. Lickorish, Prime knots and tangles, {\em Trans. Amer. Math. Society}, {\bf 267}, (1981) 321--332.
+
+\bibitem[LM]{LM} T. Lidman, A.H. Moore, Cosmetic Surgery In L-Spaces and Nugatory Crossings,
+{\em Trans. of A.M.S}{\bf 369} No. 5, (2017), 3639--3654.
+
+\bibitem[Oz1]{Oz1} M. Ozawa, Morse position of knots and closed incompressible surfaces, {\em J. Knot Theory and its Ramifications}, {\bf 17} (2008) 377--397.
+
+\bibitem[Oz2]{Oz2} M. Ozawa, Rational structure on algebraic tangles and closed incompressible surfaces in the complements of algebraically alternating knots and links, {\em Topology and its Applications} {\bf 157} no. 12, (2010) 1937--1948.
+
+\bibitem[Ma]{Ma} D. Matignon, On the knot complement problem for non-hyperbolic knots, {\em Topology and its Applications}, {\bf 157} (2010) 1900--1925.
+
+\bibitem[Mo1]{Mo1} J.M. Montesinos, Variedades de Seifert que són recubridores cíclicos de dos hojas, {\em Bol. Soc. Mat. Mexicana} {\bf 18} (1973), 1--32. 
+
+\bibitem[Mo2]{Mo2} J.M. Montesinos, Revetements ramifies des noeuds, Espaces fibres de Seifert et scindements de Heegaard, {\em Publicaciones del Seminario Mathematico Garcia de Galdeano} Serie II, Seccion 3 (1984).
+
+\bibitem[Na]{Na} M.B. Nathanson, Additive number theory and the ring of quantum integers,
+In: R. Ahlswede et al. (eds) General Theory of Information Transfer and Combinatorics, Lecture Notes in Computer Science, vol 4123. Springer, Berlin, Heidelberg,
+arXiv:0204006
+
+\bibitem[NZ]{NZ} Y. Ni, Z. Wu, Cosmetic surgeries on knots in $S^3$, arXiv:1009.4720
+
+\bibitem[Ru]{Ru} D. Ruberman, Embedding tangles in links, 
+{\em J. Knot Theory Ramif.} {\bf 9} No. 4 (2000), 523--530, arXiv: 0001141.
+
+\bibitem[Sch]{Sch} H. Schubert, Knoten mit zwei Br\"ucken, {\em Math. Zeitschrift,} {\bf 65} (1956), 133--170.
+
+%\bibitem[Sn]{Sn} SnapPy, program for studying the topology and geometry of 3-manifolds, \url{www.math.uic.edu/t3m/SnapPy}
+
+\bibitem[Su]{Su} D.W. Sumners, Untangling DNA, {\em Math. Inteligencer}, {\bf 12} No. 3 (1994) 71--80.
+\bibitem[SECS]{SECS} D.W. Sumners, C. Ernst, N.R. Cozzarelli, S.J. Spengler, Mathematical analysis of the mechanisms of DNA recombination using tangles, {\em Quart. Rev. of Biophys.}, {\bf 28} (1995) 253--313.
+
+\bibitem[To]{To} I. Torisu, On nugatory crossings for knots, {\em Topology Appl.} {\bf 92} (1999), no. 2, 119--129.
+
+\bibitem[TS1]{TS1} R. E. Tuzun and A. S. Sikora, Verification of the Jones unknot
+conjecture to 22 crossings, {\it J. Knot Theory and its Ramifications}
+{\bf 27} 1840009 (2018).
+
+\bibitem[TS2]{TS2} R. E. Tuzun, A. S. Sikora, Verification of the Jones unknot
+conjecture to 24 crossings, arXiv: 2003.06724. 
+
+\bibitem[VLNSLDL]{VLNSLDL} A.A. Vetcher, A.Y. Lushnikov, J. Navarra-Madsen, R.G. Scharein, Y.L. Lyubchenko, I.K. Darcy, S.D. Levene, DNA Topology and Geometry in Flp and Cre Recombination, {\em Journal of Molecular Biology,} {\bf 357}(4) (2006) 1089--1104.
+
+\bibitem[ZGHV]{ZGHV} W. Zheng, C. Galloy, B. Hallet, M. Vazquez, The Tangle Model for Site-specific Recombination: A Computer Interface and the TnpI-IRS Recombination System, Knot Theory for Specific Objects, OCAMI studies, {\bf 1}(2) (2007) 251--271.
+
+\bibitem[Ya]{Ya} J. Yang, Non-hyperbolic solutions to tangle equations involving composite links, arXiv: 1709.01785
+
+\end{thebibliography}
+
+\end{document}

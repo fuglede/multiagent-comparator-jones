@@ -1,0 +1,133 @@
+\documentclass[10pt]{amsart}
+
+\usepackage{amsmath, amssymb, amsthm, longtable, booktabs, float, graphicx, url, hyperref, comment}
+\usepackage[all]{xy}
+
+\setcounter{tocdepth}{1}
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\link}{link}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\FF}{\mathcal{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\w}{\omega}
+\newcommand{\iso}{\cong}
+\newcommand{\spl}{\operatorname{split}}
+\newcommand{\Sp}{\operatorname{sp}}
+\newcommand{\lk}{\operatorname{lk}}
+\newcommand{\slfrac}[2]{\left.#1\middle/#2\right.}
+
+\makeatletter
+\newtheorem*{rep@theorem}{\rep@title}
+\newcommand{\newreptheorem}[2]{%
+\newenvironment{rep#1}[1]{%
+ \def\rep@title{#2 \ref{##1}}%
+ \begin{rep@theorem}}%
+ {\end{rep@theorem}}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{corollary}[theorem]{Corollary}
+% \newtheorem{example}[theorem]{Example}
+\newreptheorem{theorem}{Theorem}
+
+
+\title{A Link Splitting Spectral Sequence in Khovanov Homology}
+
+\author[Joshua Batson]{Joshua Batson}
+\address{Department of Mathematics \\ Massachusetts Institute of Technology}
+\email{joshua@math.mit.edu}
+
+\author[Cotton Seed]{Cotton Seed}
+\address{Department of Mathematics \\ Princeton University}
+\email{cseed@math.princeton.edu}
+
+\begin{document}
+\begin{abstract} 
+\input{abstract.tex}
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+\label{sec:intro}
+	\input{intro2.tex}
+	\input{acknowledgements.tex}
+
+\section{Our construction}
+\label{sec:ourconst}
+	\input{our-const-intro.tex}
+	\subsection{A review of Khovanov homology}
+		\input{kh-review.tex}
+
+	\subsection{Our construction}
+		\input{our-construction.tex}
+		\input{d2-zero.tex}
+
+	\subsection{Change of sign assignment}
+		\input{change-of-sign.tex}
+
+	\subsection{Total homology}
+        \label{subsec:totalhom}
+		\input{total-homology.tex}
+
+\section{Reidemeister invariance}
+\label{sec:inv}
+	\input{invariance-intro.tex}
+	\input{bulk-cancellation.tex}
+	\input{R-invariance.tex}
+	\input{inv-total-homology.tex}
+
+\section{Properties of spectral sequences}
+\label{sec:ssreview}
+	\input{ss-review.tex}
+
+\section{The splitting number}
+\label{sec:splitnum}
+	\input{splitting-bound.tex}
+
+\section{Detecting unlinks}
+\label{sec:unlinkdetect}
+	\input{unlink-intro.tex}
+	\input{prop-unknot-comp.tex}
+
+	\subsection{The Khovanov module}
+		\input{kh-mod.tex}
+
+	\subsection{Proof of Theorem~\ref{ThmUnlinkDetection}}
+		\input{unlink-proof.tex}
+
+\section{Connections with symplectic topology}
+\label{sec:symp}
+	\input{symplectic.tex}
+
+\section{Sample computations}
+\label{sec:ex}
+	\input{examples.tex}
+
+\appendix
+\section{Index of notation}
+	\input{notation.tex}
+
+\section{Computations}
+	\input{computations.tex}
+
+\input{biblio.tex}
+
+\end{document}

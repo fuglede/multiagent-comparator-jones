@@ -1,0 +1,18 @@
+\begin{thebibliography}{1}
+\newcommand{\enquote}[1]{`#1'}
+
+\bibitem{FGMW}
+\textsc{M.~Freedman}, \textsc{R.~Gompf}, \textsc{S.~Morrison} and
+  \textsc{K.~Walker}, \enquote{Man and machine thinking about the smooth
+  4-dimensional {P}oincar\'e conjecture}, \emph{Quantum Topol.} 1 (2010)
+  171--208.
+
+\bibitem{KM:s-invariant}
+\textsc{P.~B. Kronheimer} and \textsc{T.~S. Mrowka}, \enquote{Gauge theory and
+  {R}asmussen's invariant}, \emph{J. Topol.} 6 (2013) 659--674.
+
+\bibitem{Rasmussen}
+\textsc{J.~Rasmussen}, \enquote{Khovanov homology and the slice genus},
+  \emph{Invent. Math.} 182 (2010) 419--447.
+
+\end{thebibliography}

@@ -1,0 +1,815 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\providecommand{\eprint}{\begingroup \urlstyle{rm}\Url}
+\begin{thebibliography}{100}
+
+\bibitem{AS16:formal}
+Mohammed Abouzaid and Ivan Smith, \emph{The symplectic arc algebra is formal},
+  Duke Math. J. \textbf{165} (2016), no.~6, 985--1060.
+
+\bibitem{AS19:KhFloer}
+\bysame, \emph{Khovanov homology from {F}loer cohomology}, J. Amer. Math. Soc.
+  \textbf{32} (2019), no.~1, 1--79.
+
+\bibitem{Aganagic:1}
+Mina Aganagic, \emph{Knot categorification from mirror symmetry, part {I}:
+  Coherent sheaves}, 2020, \eprint{arXiv:2004.14518}.
+
+\bibitem{Aganagic:2}
+\bysame, \emph{Knot categorification from mirror symmetry, part {II}:
+  {L}agrangians}, 2021, \eprint{arXiv:2105.06039}.
+
+\bibitem{AKW:sl2-spectrum}
+Rostislav Akhmechet, Vyacheslav Krushkal, and Michael Willis, \emph{Towards an
+  {$\mathfrak{sl}_2$} action on the annular {K}hovanov spectrum}, 2020,
+  \eprint{arXiv:2011.11234}.
+
+\bibitem{Anno:affine}
+Rina Anno, \emph{Affine tangles and irreducible exotic sheaves}, 2008,
+  \eprint{arXiv:0802.1070}.
+
+\bibitem{AnnoNandakumar}
+Rina Anno and Vinoth Nandakumar, \emph{Exotic t-structures for two-block
+  {S}pringer fibers}, 2016, \eprint{arXiv:1602.00768}.
+
+\bibitem{APS04:annular}
+Marta~M. Asaeda, J\'{o}zef~H. Przytycki, and Adam~S. Sikora,
+  \emph{Categorification of the {K}auffman bracket skein module of
+  {$I$}-bundles over surfaces}, Algebr. Geom. Topol. \textbf{4} (2004),
+  1177--1210.
+
+\bibitem{BDLLS}
+John~A. Baldwin, Nathan Dowlin, Adam~Simon Levine, Tye Lidman, and Radmila
+  Sazdanovic, \emph{{K}hovanov homology detects the figure-eight knot}, 2020,
+  \eprint{arXiv:2007.01269}.
+
+\bibitem{BHL19:Kh-Floer}
+John~A. Baldwin, Matthew Hedden, and Andrew Lobb, \emph{On the functoriality of
+  {K}hovanov-{F}loer theories}, Adv. Math. \textbf{345} (2019), 1162--1205.
+
+\bibitem{BHS:cinquefoil}
+John~A. Baldwin, Ying Hu, and Steven Sivek, \emph{{K}hovanov homology and the
+  cinquefoil}, 2018, \eprint{arXiv:2105.12102}.
+
+\bibitem{BS:trefoils}
+John~A. Baldwin and Steven Sivek, \emph{{K}hovanov homology detects the
+  trefoils}, 2018, \eprint{arXiv:1801.07634}.
+
+\bibitem{Ballinger}
+William Ballinger, \emph{A family of concordance homomorphisms from {K}hovanov
+  homology}, 2020, \eprint{arXiv:2012.06030}.
+
+\bibitem{BN02:expository}
+Dror Bar-Natan, \emph{On {K}hovanov's categorification of the {J}ones
+  polynomial}, Algebr. Geom. Topol. \textbf{2} (2002), 337--370.
+
+\bibitem{BN05:TangleCob}
+\bysame, \emph{Khovanov's homology for tangles and cobordisms}, Geom. Topol.
+  \textbf{9} (2005), 1443--1499.
+
+\bibitem{BarNatan07:fast}
+\bysame, \emph{Fast {K}hovanov homology computations}, J. Knot Theory
+  Ramifications \textbf{16} (2007), no.~3, 243--255.
+
+\bibitem{FastKh}
+Dror Bar-Natan, Jeremy Greene, Scott Morrison, et~al., \emph{{FastKh} and the
+  {M}athematica {KnotTheory} package}, 2014, {\url{katlas.org}}.
+
+\bibitem{BS15:splitting}
+Joshua Batson and Cotton Seed, \emph{A link-splitting spectral sequence in
+  {K}hovanov homology}, Duke Math. J. \textbf{164} (2015), no.~5, 801--841.
+
+\bibitem{BLM90:qdeform}
+A.~A. Beilinson, G.~Lusztig, and R.~MacPherson, \emph{A geometric setting for
+  the quantum deformation of {${\rm GL}_n$}}, Duke Math. J. \textbf{61} (1990),
+  no.~2, 655--677.
+
+\bibitem{Bennequin83}
+Daniel Bennequin, \emph{Entrelacements et \'{e}quations de {P}faff}, Third
+  {S}chnepfenried geometry conference, {V}ol. 1 ({S}chnepfenried, 1982),
+  Ast\'{e}risque, vol. 107, Soc. Math. France, Paris, 1983, pp.~87--161.
+
+\bibitem{BFK}
+Joseph Bernstein, Igor Frenkel, and Mikhail Khovanov, \emph{A categorification
+  of the {T}emperley-{L}ieb algebra and {S}chur quotients of {$U(\germ{sl}_2)$}
+  via projective and {Z}uckerman functors}, Selecta Math. (N.S.) \textbf{5}
+  (1999), no.~2, 199--241.
+
+\bibitem{Blanchet10:signs}
+Christian Blanchet, \emph{An oriented model for {K}hovanov homology}, J. Knot
+  Theory Ramifications \textbf{19} (2010), no.~2, 291--312.
+
+\bibitem{Bloom10:mutation}
+Jonathan~M. Bloom, \emph{Odd {K}hovanov homology is mutation invariant}, Math.
+  Res. Lett. \textbf{17} (2010), no.~1, 1--10.
+
+\bibitem{Bloom11:ss}
+\bysame, \emph{A link surgery spectral sequence in monopole {F}loer homology},
+  Adv. Math. \textbf{226} (2011), no.~4, 3216--3281.
+
+\bibitem{BPS:periodic}
+Maciej Borodzik, Wojciech Politarczyk, and Marithania Silvero, \emph{{K}hovanov
+  homotopy type, periodic links and localizations}, 2018,
+  \eprint{arXiv:1807.08795}.
+
+\bibitem{BS11:I}
+Jonathan Brundan and Catharina Stroppel, \emph{Highest weight categories
+  arising from {K}hovanov's diagram algebra {I}: cellularity}, Mosc. Math. J.
+  \textbf{11} (2011), no.~4, 685--722, 821--822.
+
+\bibitem{BS11:III}
+\bysame, \emph{Highest weight categories arising from {K}hovanov's diagram
+  algebra {III}: category {$\mathscr{O}$}}, Represent. Theory \textbf{15}
+  (2011), 170--243.
+
+\bibitem{BS12:IV}
+\bysame, \emph{Highest weight categories arising from {K}hovanov's diagram
+  algebra {IV}: the general linear supergroup}, J. Eur. Math. Soc. (JEMS)
+  \textbf{14} (2012), no.~2, 373--419.
+
+\bibitem{Cantero20:squares}
+Federico Cantero~Mor\'{a}n, \emph{Higher {S}teenrod squares for {K}hovanov
+  homology}, Adv. Math. \textbf{369} (2020), 107153, 79.
+
+\bibitem{Caprau08:signs}
+Carmen~Livia Caprau, \emph{{$\rm sl(2)$} tangle homology with a parameter and
+  singular cobordisms}, Algebr. Geom. Topol. \textbf{8} (2008), no.~2,
+  729--756.
+
+\bibitem{CFS95:6j}
+J.~Scott Carter, Daniel~E. Flath, and Masahico Saito, \emph{The classical and
+  quantum 6{$j$}-symbols}, Mathematical Notes, vol.~43, Princeton University
+  Press, Princeton, NJ, 1995.
+
+\bibitem{CautisKamnitzer08:sl2}
+Sabin Cautis and Joel Kamnitzer, \emph{Knot homology via derived categories of
+  coherent sheaves. {I}. {T}he {${\germ{sl}}(2)$}-case}, Duke Math. J.
+  \textbf{142} (2008), no.~3, 511--588.
+
+\bibitem{ChenKhovanov14}
+Yanfeng Chen and Mikhail Khovanov, \emph{An invariant of tangle cobordisms via
+  subquotients of arc rings}, Fund. Math. \textbf{225} (2014), no.~1, 23--44.
+
+\bibitem{CMW09:signs}
+David Clark, Scott Morrison, and Kevin Walker, \emph{Fixing the functoriality
+  of {K}hovanov homology}, Geom. Topol. \textbf{13} (2009), no.~3, 1499--1582.
+
+\bibitem{Cornish}
+James Cornish, \emph{Sutured annular {K}hovanov homology and two periodic
+  braids}, 2016, \eprint{arXiv:1606.03034}.
+
+\bibitem{CottonClay}
+Andrew Cotton-Clay, \emph{Symplectic {F}loer homology of area-preserving
+  surface diffeomorphisms}, Geom. Topol. \textbf{13} (2009), no.~5, 2619--2674.
+
+\bibitem{CF94:4d}
+Louis Crane and Igor~B. Frenkel, \emph{Four-dimensional topological quantum
+  field theory, {H}opf categories, and the canonical bases}, J. Math. Phys.
+  \textbf{35} (1994), no.~10, 5136--5154, Topology and Physics.
+
+\bibitem{Daemi}
+Aliakbar Daemi, \emph{Abelian gauge theory, knots and odd {K}hovanov homology},
+  2015, \eprint{arXiv:1508.07650}.
+
+\bibitem{DHST:concordance}
+Irving Dai, Jennifer Hom, Matthew Stoffregen, and Linh Truong, \emph{More
+  concordance homomorphisms from knot {F}loer homology}, Geom. Topol.
+  \textbf{25} (2021), no.~1, 275--338.
+
+\bibitem{Dowlin:ss}
+Nathan Dowlin, \emph{A spectral sequence from {K}hovanov homology to knot
+  {F}loer homology}, 2018, \eprint{arXiv:1811.07848}.
+
+\bibitem{DGR06:super}
+Nathan~M. Dunfield, Sergei Gukov, and Jacob Rasmussen, \emph{The
+  superpolynomial for knot homologies}, Experiment. Math. \textbf{15} (2006),
+  no.~2, 129--159.
+
+\bibitem{EKT03:JonesUnlink}
+Shalom Eliahou, Louis~H. Kauffman, and Morwen~B. Thistlethwaite, \emph{Infinite
+  families of links with trivial {J}ones polynomial}, Topology \textbf{42}
+  (2003), no.~1, 155--169.
+
+\bibitem{EllisQi16:odd}
+Alexander~P. Ellis and You Qi, \emph{The differential graded odd nil{H}ecke
+  algebra}, Comm. Math. Phys. \textbf{344} (2016), no.~1, 275--331.
+
+\bibitem{Etnyre05:survey}
+John~B. Etnyre, \emph{Legendrian and transversal knots}, Handbook of knot
+  theory, Elsevier B. V., Amsterdam, 2005, pp.~105--185.
+
+\bibitem{ELST16:trivial}
+Brent Everitt, Robert Lipshitz, Sucharit Sarkar, and Paul Turner,
+  \emph{Khovanov homotopy types and the {D}old-{T}hom functor}, Homology
+  Homotopy Appl. \textbf{18} (2016), no.~2, 177--181.
+
+\bibitem{ET14:htpy}
+Brent Everitt and Paul Turner, \emph{The homotopy theory of {K}hovanov
+  homology}, Algebr. Geom. Topol. \textbf{14} (2014), no.~5, 2747--2781.
+
+\bibitem{Floer95:triangle}
+A.~Floer, \emph{Instanton homology and {D}ehn surgery}, The {F}loer memorial
+  volume, Progr. Math., vol. 133, Birkh\"{a}user, Basel, 1995, pp.~77--97.
+
+\bibitem{Freedman82}
+Michael~H. Freedman, \emph{A surgery sequence in dimension four; the relations
+  with knot concordance}, Invent. Math. \textbf{68} (1982), no.~2, 195--226.
+
+\bibitem{FGMW10:man-and-machine}
+Michael~H. Freedman, Robert Gompf, Scott Morrison, and Kevin Walker, \emph{Man
+  and machine thinking about the smooth 4-dimensional {P}oincar\'{e}
+  conjecture}, Quantum Topol. \textbf{1} (2010), no.~2, 171--208.
+
+\bibitem{FQ90}
+Michael~H. Freedman and Frank Quinn, \emph{Topology of 4-manifolds}, Princeton
+  Mathematical Series, vol.~39, Princeton University Press, Princeton, NJ,
+  1990.
+
+\bibitem{FKS06}
+Igor~B. Frenkel, Mikhail Khovanov, and Catharina Stroppel, \emph{A
+  categorification of finite-dimensional irreducible representations of quantum
+  {$\germ{sl}_2$} and their tensor products}, Selecta Math. (N.S.) \textbf{12}
+  (2006), no.~3-4, 379--431.
+
+\bibitem{FrenkelKhovanov97:bases}
+Igor~B. Frenkel and Mikhail~G. Khovanov, \emph{Canonical bases in tensor
+  products and graphical calculus for {$U_q({\germ s}{\germ l}_2)$}}, Duke
+  Math. J. \textbf{87} (1997), no.~3, 409--480.
+
+\bibitem{Gar04:conjecture}
+Stavros Garoufalidis, \emph{A conjecture on {K}hovanov's invariants}, Fund.
+  Math. \textbf{184} (2004), 99--101.
+
+\bibitem{GK16:trisections}
+David Gay and Robion Kirby, \emph{Trisecting 4-manifolds}, Geom. Topol.
+  \textbf{20} (2016), no.~6, 3097--3132.
+
+\bibitem{Gordon81:ribbon}
+C.~McA. Gordon, \emph{Ribbon concordance of knots in the {$3$}-sphere}, Math.
+  Ann. \textbf{257} (1981), no.~2, 157--170.
+
+\bibitem{Greene13:spanning-tree}
+Joshua~Evan Greene, \emph{A spanning tree model for the {H}eegaard {F}loer
+  homology of a branched double-cover}, J. Topol. \textbf{6} (2013), no.~2,
+  525--567.
+
+\bibitem{GLW18:sl2}
+J.~Elisenda Grigsby, Anthony~M. Licata, and Stephan~M. Wehrli, \emph{Annular
+  {K}hovanov homology and knotted {S}chur-{W}eyl representations}, Compos.
+  Math. \textbf{154} (2018), no.~3, 459--502.
+
+\bibitem{GW10:ss}
+J.~Elisenda Grigsby and Stephan~M. Wehrli, \emph{Khovanov homology, sutured
+  {F}loer homology and annular links}, Algebr. Geom. Topol. \textbf{10} (2010),
+  no.~4, 2009--2039.
+
+\bibitem{GuManion}
+Larry Gu and Andrew Manion, \emph{Evaluations of link polynomials and recent
+  constructions in {H}eegaard {F}loer theory}, 2020, \eprint{arXiv:2101.05789}.
+
+\bibitem{LG:split}
+Onkar~Singh Gujral and Adam~Simon Levine, \emph{{K}hovanov homology and
+  cobordisms between split links}, arXiv:2009.03406.
+
+\bibitem{GPPV20:BPS}
+Sergei Gukov, Du~Pei, Pavel Putrov, and Cumrun Vafa, \emph{B{PS} spectra and
+  3-manifold invariants}, J. Knot Theory Ramifications \textbf{29} (2020),
+  no.~2, 2040003, 85.
+
+\bibitem{GPV17:fivebranes}
+Sergei Gukov, Pavel Putrov, and Cumrun Vafa, \emph{Fivebranes and 3-manifold
+  homology}, J. High Energy Phys. (2017), no.~7, 071, front matter+80.
+
+\bibitem{GSV05:KR}
+Sergei Gukov, Albert Schwarz, and Cumrun Vafa, \emph{Khovanov-{R}ozansky
+  homology and topological strings}, Lett. Math. Phys. \textbf{74} (2005),
+  no.~1, 53--74.
+
+\bibitem{HS:surfaces}
+Kyle Hayden and Isaac Sundberg, \emph{{K}hovanov homology and exotic surfaces
+  in the 4-ball}, 2021, arXiv:2108.04810.
+
+\bibitem{HN13:detection}
+Matthew Hedden and Yi~Ni, \emph{Khovanov module and the detection of unlinks},
+  Geom. Topol. \textbf{17} (2013), no.~5, 3027--3076.
+
+\bibitem{HO08:tau-not-s}
+Matthew Hedden and Philip Ording, \emph{The {O}zsv\'{a}th-{S}zab\'{o} and
+  {R}asmussen concordance invariants are not equal}, Amer. J. Math.
+  \textbf{130} (2008), no.~2, 441--453.
+
+\bibitem{HLS16:equi}
+Kristen Hendricks, Robert Lipshitz, and Sucharit Sarkar, \emph{A flexible
+  construction of equivariant {F}loer homology and applications}, J. Topol.
+  \textbf{9} (2016), no.~4, 1153--1236.
+
+\bibitem{HissLux89:book}
+G.~Hiss and K.~Lux, \emph{Brauer trees of sporadic groups}, Oxford Science
+  Publications, The Clarendon Press, Oxford University Press, New York, 1989.
+
+\bibitem{HKK16:Kh-htpy}
+Po~Hu, Daniel Kriz, and Igor Kriz, \emph{Field theories, stable homotopy theory
+  and {K}hovanov homology}, Topology Proc. \textbf{48} (2016), 327--360.
+
+\bibitem{HKS19:derived}
+Po~Hu, Igor Kriz, and Petr Somberg, \emph{Derived representation theory of
+  {L}ie algebras and stable homotopy categorification of {$sl_k$}}, Adv. Math.
+  \textbf{341} (2019), 367--439.
+
+\bibitem{HS16:transverse}
+Diana Hubbard and Adam Saltz, \emph{An annular refinement of the transverse
+  element in {K}hovanov homology}, Algebr. Geom. Topol. \textbf{16} (2016),
+  no.~4, 2305--2324.
+
+\bibitem{Jacobsson}
+Magnus Jacobsson, \emph{An invariant of link cobordisms from {K}hovanov
+  homology}, Algebr. Geom. Topol. \textbf{4} (2004), 1211--1251.
+
+\bibitem{JLS17:moves}
+Dan Jones, Andrew Lobb, and Dirk Sch\"{u}tz, \emph{Morse moves in flow
+  categories}, Indiana Univ. Math. J. \textbf{66} (2017), no.~5, 1603--1657.
+
+\bibitem{JLS19:matched}
+\bysame, \emph{An {$\germ{sl}_n$} stable homotopy type for matched diagrams},
+  Adv. Math. \textbf{356} (2019), 106816, 70.
+
+\bibitem{Jones83:subfactors}
+Vaughan F.~R. Jones, \emph{Index for subfactors}, Invent. Math. \textbf{72}
+  (1983), no.~1, 1--25.
+
+\bibitem{Jones85:Bulletin}
+\bysame, \emph{A polynomial invariant for knots via von {N}eumann algebras},
+  Bull. Amer. Math. Soc. (N.S.) \textbf{12} (1985), no.~1, 103--111.
+
+\bibitem{Jones83:braid}
+\bysame, \emph{Braid groups, {H}ecke algebras and type {${\rm II}_1$} factors},
+  Geometric methods in operator algebras ({K}yoto, 1983), Pitman Res. Notes
+  Math. Ser., vol. 123, Longman Sci. Tech., Harlow, 1986, pp.~242--273.
+
+\bibitem{Jones87:Hecke}
+\bysame, \emph{Hecke algebra representations of braid groups and link
+  polynomials}, Ann. of Math. (2) \textbf{126} (1987), no.~2, 335--388.
+
+\bibitem{Jones89:statistical}
+\bysame, \emph{On knot invariants related to some statistical mechanical
+  models}, Pacific J. Math. \textbf{137} (1989), no.~2, 311--334.
+
+\bibitem{Jones91:subfactors-book}
+\bysame, \emph{Subfactors and knots}, CBMS Regional Conference Series in
+  Mathematics, vol.~80, Published for the Conference Board of the Mathematical
+  Sciences, Washington, DC; by the American Mathematical Society, Providence,
+  RI, 1991.
+
+\bibitem{Kauffman87:state}
+Louis~H. Kauffman, \emph{State models and the {J}ones polynomial}, Topology
+  \textbf{26} (1987), no.~3, 395--407.
+
+\bibitem{Kauffman88:statistical}
+\bysame, \emph{Statistical mechanics and the {J}ones polynomial}, Braids
+  ({S}anta {C}ruz, {CA}, 1986), Contemp. Math., vol.~78, Amer. Math. Soc.,
+  Providence, RI, 1988, pp.~263--297.
+
+\bibitem{KauffmanLins94}
+Louis~H. Kauffman and S\'{o}stenes~L. Lins, \emph{Temperley-{L}ieb recoupling
+  theory and invariants of {$3$}-manifolds}, Annals of Mathematics Studies,
+  vol. 134, Princeton University Press, Princeton, NJ, 1994.
+
+\bibitem{Khovanov97:thesis}
+Mikhail Khovanov, \emph{Graphical calculus, canonical bases and
+  {K}azhdan-{L}usztig theory}, ProQuest LLC, Ann Arbor, MI, 1997, Thesis
+  (Ph.D.)--Yale University.
+
+\bibitem{Khovanov00:Jones}
+\bysame, \emph{A categorification of the {J}ones polynomial}, Duke Math. J.
+  \textbf{101} (2000), no.~3, 359--426.
+
+\bibitem{Kh02:tangles}
+\bysame, \emph{A functor-valued invariant of tangles}, Algebr. Geom. Topol.
+  \textbf{2} (2002), 665--741.
+
+\bibitem{Khovanov03:patterns}
+\bysame, \emph{Patterns in knot cohomology. {I}}, Experiment. Math. \textbf{12}
+  (2003), no.~3, 365--374.
+
+\bibitem{Kh04:Springer}
+\bysame, \emph{Crossingless matchings and the cohomology of {$(n,n)$}
+  {S}pringer varieties}, Commun. Contemp. Math. \textbf{6} (2004), no.~4,
+  561--577.
+
+\bibitem{Kh06:cobordisms}
+\bysame, \emph{An invariant of tangle cobordisms}, Trans. Amer. Math. Soc.
+  \textbf{358} (2006), no.~1, 315--327.
+
+\bibitem{Khovanov06:Frobenius}
+\bysame, \emph{Link homology and {F}robenius extensions}, Fund. Math.
+  \textbf{190} (2006), 179--190.
+
+\bibitem{KhovanovSeidel02}
+Mikhail Khovanov and Paul Seidel, \emph{Quivers, {F}loer cohomology, and braid
+  group actions}, J. Amer. Math. Soc. \textbf{15} (2002), no.~1, 203--271.
+
+\bibitem{Kitchloo}
+Nitu Kitchloo, \emph{Symmetry breaking and link homologies {I--III}}, 2019,
+  \eprint{arXiv:1910.07443, 1910.07444, and 1910.07516}.
+
+\bibitem{KM93:Milnor1}
+P.~B. Kronheimer and T.~S. Mrowka, \emph{Gauge theory for embedded surfaces.
+  {I}}, Topology \textbf{32} (1993), no.~4, 773--826.
+
+\bibitem{KM94:Thom}
+\bysame, \emph{The genus of embedded surfaces in the projective plane}, Math.
+  Res. Lett. \textbf{1} (1994), no.~6, 797--808.
+
+\bibitem{KM95:Milnor2}
+\bysame, \emph{Gauge theory for embedded surfaces. {II}}, Topology \textbf{34}
+  (1995), no.~1, 37--97.
+
+\bibitem{KM11:unknot}
+\bysame, \emph{Khovanov homology is an unknot-detector}, Publ. Math. Inst.
+  Hautes \'{E}tudes Sci. (2011), no.~113, 97--208.
+
+\bibitem{KLT20:HFHM}
+\c{C}a\u{g}atay Kutluhan, Yi-Jen Lee, and Clifford~Henry Taubes, \emph{{$\rm
+  HF{=}HM$}, {I--V}}, Geom. Topol. \textbf{24} (2020), no.~6, 2829--3748.
+
+\bibitem{LC:symp-Thom}
+Peter Lambert-Cole, \emph{Symplectic trisections and the adjunction
+  inequality}, arXiv:2009.11263.
+
+\bibitem{LC20:Thom}
+\bysame, \emph{Bridge trisections in {$\mathbb{CP}^2$} and the {T}hom
+  conjecture}, Geom. Topol. \textbf{24} (2020), no.~3, 1571--1614.
+
+\bibitem{LaudaRussel14:odd}
+Aaron~D. Lauda and Heather~M. Russell, \emph{Oddification of the cohomology of
+  type {$A$} {S}pringer varieties}, Int. Math. Res. Not. IMRN (2014), no.~17,
+  4822--4854.
+
+\bibitem{LLS-kh-tangles}
+Tyler Lawson, Robert Lipshitz, and Sucharit Sarkar, \emph{Khovanov spectra for
+  tangles}, 2017, arXiv:1706.02346.
+
+\bibitem{LLS20:khovanov-product}
+\bysame, \emph{Khovanov homotopy type, {B}urnside category and products}, Geom.
+  Topol. \textbf{24} (2020), no.~2, 623--745.
+
+\bibitem{Lee05:alternating}
+Eun~Soo Lee, \emph{An endomorphism of the {K}hovanov invariant}, Adv. Math.
+  \textbf{197} (2005), no.~2, 554--586.
+
+\bibitem{LeeTaubes12:periodic}
+Yi-Jen Lee and Clifford~Henry Taubes, \emph{Periodic {F}loer homology and
+  {S}eiberg-{W}itten-{F}loer cohomology}, J. Symplectic Geom. \textbf{10}
+  (2012), no.~1, 81--164.
+
+\bibitem{LZ19:ribbon}
+Adam~Simon Levine and Ian Zemke, \emph{Khovanov homology and ribbon
+  concordances}, Bull. Lond. Math. Soc. \textbf{51} (2019), no.~6, 1099--1103.
+
+\bibitem{LL19:upsilonish}
+Lukas Lewark and Andrew Lobb, \emph{Upsilon-like concordance invariants from
+  {$\mathfrak{sl}_n$} knot cohomology}, Geom. Topol. \textbf{23} (2019), no.~2,
+  745--780.
+
+\bibitem{LNS15:transverse}
+Robert Lipshitz, Lenhard Ng, and Sucharit Sarkar, \emph{On transverse
+  invariants from {K}hovanov homology}, Quantum Topol. \textbf{6} (2015),
+  no.~3, 475--513.
+
+\bibitem{LS14:kh-htpy}
+Robert Lipshitz and Sucharit Sarkar, \emph{A {K}hovanov stable homotopy type},
+  J. Amer. Math. Soc. \textbf{27} (2014), no.~4, 983--1042.
+
+\bibitem{LS14:s}
+\bysame, \emph{A refinement of {R}asmussen's {$s$}-invariant}, Duke Math. J.
+  \textbf{163} (2014), no.~5, 923--952.
+
+\bibitem{LS14:square}
+\bysame, \emph{A {S}teenrod square on {K}hovanov homology}, J. Topol.
+  \textbf{7} (2014), no.~3, 817--848.
+
+\bibitem{Livingston08:s-tau}
+Charles Livingston, \emph{Slice knots with distinct {O}zsv\'{a}th-{S}zab\'{o}
+  and {R}asmussen invariants}, Proc. Amer. Math. Soc. \textbf{136} (2008),
+  no.~1, 347--349.
+
+\bibitem{JLS20:calculus}
+Andrew Lobb, Patrick Orson, and Dirk Sch\"{u}tz, \emph{Khovanov homotopy
+  calculations using flow category calculus}, Exp. Math. \textbf{29} (2020),
+  no.~4, 475--500.
+
+\bibitem{LowSaz17:chromatic}
+Adam~M. Lowrance and Radmila Sazdanovi\'{c}, \emph{Chromatic homology,
+  {K}hovanov homology, and torsion}, Topology Appl. \textbf{222} (2017),
+  77--99.
+
+\bibitem{Lusztig90:bases}
+G.~Lusztig, \emph{Canonical bases arising from quantized enveloping algebras},
+  J. Amer. Math. Soc. \textbf{3} (1990), no.~2, 447--498.
+
+\bibitem{Manolescu03:SW-htpy}
+Ciprian Manolescu, \emph{Seiberg-{W}itten-{F}loer stable homotopy type of
+  three-manifolds with {$b_1=0$}}, Geom. Topol. \textbf{7} (2003), 889--932.
+
+\bibitem{Manolescu06:Hilbert}
+\bysame, \emph{Nilpotent slices, {H}ilbert schemes, and the {J}ones
+  polynomial}, Duke Math. J. \textbf{132} (2006), no.~2, 311--369.
+
+\bibitem{Manolescu14:cube}
+\bysame, \emph{An untwisted cube of resolutions for knot {F}loer homology},
+  Quantum Topol. \textbf{5} (2014), no.~2, 185--223.
+
+\bibitem{MMSW:S1S2}
+Ciprian Manolescu, Marco Marengon, Sucharit Sarkar, and Michael Willis, \emph{A
+  generalization of {R}asmussen's invariant, with applications to surfaces in
+  some four-manifolds}, 2019, arXiv:1010.08195.
+
+\bibitem{MP:exotic-s}
+Ciprian Manolescu and Lisa Piccirillo, \emph{From zero surgeries to candidates
+  for exotic definite four-manifolds}, 2021, arXiv:2102.04391.
+
+\bibitem{Martin:T26}
+Gage Martin, \emph{{K}hovanov homology detects {$T(2,6)$}}, 2020,
+  arXiv:2005.02893.
+
+\bibitem{Milnor68:singular}
+John Milnor, \emph{Singular points of complex hypersurfaces}, Annals of
+  Mathematics Studies, No. 61, Princeton University Press, Princeton, N.J.;
+  University of Tokyo Press, Tokyo, 1968.
+
+\bibitem{Montes}
+Gabriel Montes~de Oca, \emph{An odd analog of {P}lamenevskaya's invariant of
+  transverse knots}, 2020, arXiv:2010.06181.
+
+\bibitem{MST96:Thom}
+John~W. Morgan, Zolt\'{a}n Szab\'{o}, and Clifford~Henry Taubes, \emph{A
+  product formula for the {S}eiberg-{W}itten invariants and the generalized
+  {T}hom conjecture}, J. Differential Geom. \textbf{44} (1996), no.~4,
+  706--788.
+
+\bibitem{MWW:blob}
+Scott Morrison, Kevin Walker, and Paul Wedrich, \emph{Invariants of 4-manifolds
+  from {K}hovanov-{R}ozansky link homology}, 2019, arXiv:1907.12194.
+
+\bibitem{MPSWYY18:torsion}
+Sujoy Mukherjee, J\'{o}zef~H. Przytycki, Marithania Silvero, Xiao Wang, and
+  Seung~Yeop Yang, \emph{Search for torsion in {K}hovanov homology}, Exp. Math.
+  \textbf{27} (2018), no.~4, 488--497.
+
+\bibitem{Murasugi88:JonesPeriodic}
+Kunio Murasugi, \emph{Jones polynomials of periodic links}, Pacific J. Math.
+  \textbf{131} (1988), no.~2, 319--329.
+
+\bibitem{NP:odd}
+Gr{\'e}goire Naisse and Krzysztof Putyra, \emph{Odd {K}hovanov homology for
+  tangles}, 2020, \eprint{arXiv:2003.14290}.
+
+\bibitem{Ng05:TB1}
+Lenhard Ng, \emph{A {L}egendrian {T}hurston-{B}ennequin bound from {K}hovanov
+  homology}, Algebr. Geom. Topol. \textbf{5} (2005), 1637--1653.
+
+\bibitem{Ng08:TB3}
+\bysame, \emph{A skein approach to {B}ennequin-type inequalities}, Int. Math.
+  Res. Not. IMRN (2008), online only, rnn116, 18 pages.
+
+\bibitem{Ng12:TB2}
+\bysame, \emph{On arc index and maximal {T}hurston-{B}ennequin number}, J. Knot
+  Theory Ramifications \textbf{21} (2012), no.~4, 1250031, 11.
+
+\bibitem{OSSz13:odd-kh}
+Peter Ozsv\'{a}th, Jacob Rasmussen, and Zolt\'{a}n Szab\'{o}, \emph{Odd
+  {K}hovanov homology}, Algebr. Geom. Topol. \textbf{13} (2013), no.~3,
+  1465--1488.
+
+\bibitem{OSSz09:singular}
+Peter Ozsv\'{a}th, Andr\'{a}s Stipsicz, and Zolt\'{a}n Szab\'{o}, \emph{Floer
+  homology and singular knots}, J. Topol. \textbf{2} (2009), no.~2, 380--404.
+
+\bibitem{OSS17:upsilon}
+\bysame, \emph{Concordance homomorphisms from knot {F}loer homology}, Adv.
+  Math. \textbf{315} (2017), 366--426.
+
+\bibitem{OS00:symp-Thom}
+Peter Ozsv\'{a}th and Zolt\'{a}n Szab\'{o}, \emph{The symplectic {T}hom
+  conjecture}, Ann. of Math. (2) \textbf{151} (2000), no.~1, 93--124.
+
+\bibitem{OS03:4BallGenus}
+Peter Ozsv{\'a}th and Zolt{\'a}n {\relax Sz}ab{\'o}, \emph{Knot {F}loer
+  homology and the four-ball genus}, Geom. Topol. \textbf{7} (2003), 615--639.
+
+\bibitem{OS04:HolDiskProperties}
+\bysame, \emph{Holomorphic disks and three-manifold invariants: properties and
+  applications}, Ann. of Math. (2) \textbf{159} (2004), no.~3, 1159--1245.
+
+\bibitem{OS04:HolomorphicDisks}
+\bysame, \emph{Holomorphic disks and topological invariants for closed
+  three-manifolds}, Ann. of Math. (2) \textbf{159} (2004), no.~3, 1027--1158.
+
+\bibitem{OS05:dcov}
+\bysame, \emph{On the {H}eegaard {F}loer homology of branched double-covers},
+  Adv. Math. \textbf{194} (2005), no.~1, 1--33.
+
+\bibitem{OSz09:Cube}
+\bysame, \emph{A cube of resolutions for knot {F}loer homology}, J. Topol.
+  \textbf{2} (2009), no.~4, 865--910.
+
+\bibitem{PalaisSmale64}
+R.~S. Palais and S.~Smale, \emph{A generalized {M}orse theory}, Bull. Amer.
+  Math. Soc. \textbf{70} (1964), 165--172.
+
+\bibitem{Piccirillo20:Conway}
+Lisa Piccirillo, \emph{The {C}onway knot is not slice}, Ann. of Math. (2)
+  \textbf{191} (2020), no.~2, 581--591.
+
+\bibitem{Plam06:transverse}
+Olga Plamenevskaya, \emph{Transverse knots and {K}hovanov homology}, Math. Res.
+  Lett. \textbf{13} (2006), no.~4, 571--586.
+
+\bibitem{Putyra14:chronology}
+Krzysztof~K. Putyra, \emph{A 2-category of chronological cobordisms and odd
+  {K}hovanov homology}, Knots in {P}oland {III}. {P}art {III}, Banach Center
+  Publ., vol. 103, Polish Acad. Sci. Inst. Math., Warsaw, 2014, pp.~291--355.
+
+\bibitem{PS16:Bockstein}
+Krzysztof~K. Putyra and Alexander~N. Shumakovitch, \emph{Knot invariants
+  arising from homological operations on {K}hovanov homology}, J. Knot Theory
+  Ramifications \textbf{25} (2016), no.~3, 1640012, 18.
+
+\bibitem{QiSussan:pdg}
+You Qi and Joshua Sussan, \emph{On some {$p$}-differential graded link
+  homologies}, 2020, \eprint{arXiv:2009.06498}.
+
+\bibitem{Rasmussen05:kh-closed}
+Jacob Rasmussen, \emph{{K}hovanov's invariant for closed surfaces}, 2005,
+  arXiv:math/0502527.
+
+\bibitem{Rasmussen10:s}
+\bysame, \emph{Khovanov homology and the slice genus}, Invent. Math.
+  \textbf{182} (2010), no.~2, 419--447.
+
+\bibitem{RT91:3mfld}
+N.~Reshetikhin and V.~G. Turaev, \emph{Invariants of {$3$}-manifolds via link
+  polynomials and quantum groups}, Invent. Math. \textbf{103} (1991), no.~3,
+  547--597.
+
+\bibitem{Roberts13:ss}
+Lawrence~P. Roberts, \emph{On knot {F}loer homology in double branched covers},
+  Geom. Topol. \textbf{17} (2013), no.~1, 413--467.
+
+\bibitem{Roberts13:annular}
+\bysame, \emph{On knot {F}loer homology in double branched covers}, Geom.
+  Topol. \textbf{17} (2013), no.~1, 413--467.
+
+\bibitem{Rozansky:S2S1}
+Lev Rozansky, \emph{A categorification of the stable {$\mathrm{SU}(2)$}
+  {W}itten-{R}eshetikhin-{T}uraev invariant of links in {$S^2 \times S^1$}},
+  2010, \eprint{arXiv:1011.1958}.
+
+\bibitem{Rudolph93:slice-Ben}
+Lee Rudolph, \emph{Quasipositivity as an obstruction to sliceness}, Bull. Amer.
+  Math. Soc. (N.S.) \textbf{29} (1993), no.~1, 51--59.
+
+\bibitem{Sano:signs}
+Taketo Sano, \emph{Fixing the functoriality of khovanov homology: a simple
+  approach}, 2020, \eprint{arXiv:2008.02131}.
+
+\bibitem{SSS20:odd}
+Sucharit Sarkar, Christopher Scaduto, and Matthew Stoffregen, \emph{An odd
+  {K}hovanov homotopy type}, Adv. Math. \textbf{367} (2020), 107112, 51.
+
+\bibitem{SSS17:perturb}
+Sucharit Sarkar, Cotton Seed, and Zolt\'{a}n Szab\'{o}, \emph{A perturbation of
+  the geometric spectral sequence in {K}hovanov homology}, Quantum Topol.
+  \textbf{8} (2017), no.~3, 571--628.
+
+\bibitem{Scaduto15:ss}
+Christopher~W. Scaduto, \emph{Instantons and odd {K}hovanov homology}, J.
+  Topol. \textbf{8} (2015), no.~3, 744--810.
+
+\bibitem{KnotJob}
+Dirk Sch{\"u}tz, \emph{{KnotJob}}, 2021,
+  {\url{www.maths.dur.ac.uk/~dma0ds/knotjob.html}}.
+
+\bibitem{Schwarz77:CS}
+A.~S. Schwarz, \emph{The partition function of degenerate quadratic functional
+  and {R}ay-{S}inger invariants}, Lett. Math. Phys. \textbf{2} (1977/78),
+  no.~3, 247--252.
+
+\bibitem{Seed:square}
+Cotton Seed, \emph{Computations of the {L}ipshitz-{S}arkar {S}teenrod square on
+  {K}hovanov homology}, arXiv:1210.1882.
+
+\bibitem{KnotKit}
+\bysame, \emph{{knotkit}: knot theory and computational algebra software},
+  2014, {\url{github.com/cseed/knotkit}}.
+
+\bibitem{SS06:Kh-symp}
+Paul Seidel and Ivan Smith, \emph{A link invariant from the symplectic geometry
+  of nilpotent slices}, Duke Math. J. \textbf{134} (2006), no.~3, 453--514.
+
+\bibitem{SS10:localization}
+\bysame, \emph{Localization for involutions in {F}loer cohomology}, Geom.
+  Funct. Anal. \textbf{20} (2010), no.~6, 1464--1501.
+
+\bibitem{KhoHo}
+Alexander Shumakovitch, \emph{{KhoHo}: A program for computing and studying
+  {K}hovanov homology}, 2018, {\url{github.com/AShumakovitch/KhoHo}}.
+
+\bibitem{Shumakovitch07:s}
+Alexander~N. Shumakovitch, \emph{Rasmussen invariant, slice-{B}ennequin
+  inequality, and sliceness of knots}, J. Knot Theory Ramifications \textbf{16}
+  (2007), no.~10, 1403--1412.
+
+\bibitem{Shu11:odd}
+\bysame, \emph{Patterns in odd {K}hovanov homology}, J. Knot Theory
+  Ramifications \textbf{20} (2011), no.~1, 203--222.
+
+\bibitem{Shu14:torsion}
+\bysame, \emph{Torsion of {K}hovanov homology}, Fund. Math. \textbf{225}
+  (2014), no.~1, 343--364.
+
+\bibitem{Shu:2torsion}
+\bysame, \emph{Torsion in {K}hovanov homology of homologically thin knots},
+  2018, \eprint{arXiv:1806.05168}.
+
+\bibitem{SZ:periodic}
+Matthew Stoffregen and Melissa Zhang, \emph{Localization in {K}hovanov
+  homology}, 2018, arXiv:1810.04769.
+
+\bibitem{SS:relative}
+Isaac Sundberg and Jonah Swann, \emph{Relative {K}hovanov-{J}acobsson classes},
+  2021, arXiv:2103.01438.
+
+\bibitem{Szabo15:geometric}
+Zolt\'{a}n Szab\'{o}, \emph{A geometric spectral sequence in {K}hovanov
+  homology}, J. Topol. \textbf{8} (2015), no.~4, 1017--1044.
+
+\bibitem{Thistlethwaite01:JonesUnlink}
+Morwen Thistlethwaite, \emph{Links with trivial {J}ones polynomial}, J. Knot
+  Theory Ramifications \textbf{10} (2001), no.~4, 641--643.
+
+\bibitem{Webster16:Grass}
+Ben Webster, \emph{Tensor product algebras, {G}rassmannians and {K}hovanov
+  homology}, Physics and mathematics of link homology, Contemp. Math., vol.
+  680, Amer. Math. Soc., Providence, RI, 2016, pp.~23--58.
+
+\bibitem{Webster17:book}
+\bysame, \emph{Knot invariants and higher representation theory}, Mem. Amer.
+  Math. Soc. \textbf{250} (2017), no.~1191, v+141.
+
+\bibitem{Wehrli:not-mutation}
+Stephan~M. Wehrli, \emph{{K}hovanov homology and {C}onway mutation}, 2003,
+  arXiv:math/0301312.
+
+\bibitem{Willis21:S2S1}
+Michael Willis, \emph{Khovanov homology for links in {$\#^r(S^2\times S^1)$}},
+  Michigan Math. J. \textbf{70} (2021), no.~4, 675--748.
+
+\bibitem{Witten89:Jones}
+Edward Witten, \emph{Quantum field theory and the {J}ones polynomial}, Comm.
+  Math. Phys. \textbf{121} (1989), no.~3, 351--399.
+
+\bibitem{Witten12:Kh}
+\bysame, \emph{Khovanov homology and gauge theory}, Proceedings of the
+  {F}reedman {F}est, Geom. Topol. Monogr., vol.~18, Geom. Topol. Publ.,
+  Coventry, 2012, pp.~291--308.
+
+\bibitem{Wu08:transverse}
+Hao Wu, \emph{Braids, transversal links and the {K}hovanov-{R}ozansky theory},
+  Trans. Amer. Math. Soc. \textbf{360} (2008), no.~7, 3365--3389.
+
+\bibitem{Xie:annular}
+Yi~Xie, \emph{Instantons and annular {K}hovanov homology}, 2018,
+  arXiv:1809.01568.
+
+\bibitem{XZ:link-detect}
+Yi~Xie and Boyu Zhang, \emph{Classification of links with {K}hovanov homology
+  of minimal rank}, 2019, arXiv:1909.10032.
+
+\bibitem{XZ:sut-tan}
+\bysame, \emph{Instanton {F}loer homology for sutured manifolds with tangles},
+  2019, arXiv:1907.00547.
+
+\bibitem{XZ:small}
+\bysame, \emph{On links with {K}hovanov homology of small ranks}, 2020,
+  arXiv:2005.04782.
+
+\bibitem{XZ:L7n1}
+\bysame, \emph{Two detection results of {K}hovanov homology on links}, 2020,
+  arXiv:2005.05897.
+
+\bibitem{Zemke19:ribbon}
+Ian Zemke, \emph{Knot {F}loer homology obstructs ribbon concordance}, Ann. of
+  Math. (2) \textbf{190} (2019), no.~3, 931--947.
+
+\bibitem{Zhang18:periodic}
+Melissa Zhang, \emph{A rank inequality for the annular {K}hovanov homology of
+  2-periodic links}, Algebr. Geom. Topol. \textbf{18} (2018), no.~2,
+  1147--1194.
+
+\end{thebibliography}

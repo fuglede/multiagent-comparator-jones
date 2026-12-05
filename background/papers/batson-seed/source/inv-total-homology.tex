@@ -1,0 +1,34 @@
+We can now prove that the total homology of the complex for a link is just the Khovanov homology of the disjoint union of its components. This completes the proof of Theorem~\ref{SseqThm}
+
+\begin{theorem}
+Let $(L,w)$ be an $R$-weighted link, and suppose that for each pair of components $i$ and $j$ with distinct weights, the difference $w_i - w_j$ is invertible in $R$.  Let $D$ be any diagram for $L$. Let $L^{(r)}$ denote the sublink of $L$  consisting of those components with weight $r$. Then the spectral sequence converges to
+
+  \[ H^*(C(D, w)) \iso Kh^*\left ( \coprod_{r\in R} L^{(r)}; R \right ) \]
+  
+\end{theorem}
+
+\begin{proof}
+Choose an arbitrary ordering $\succ$ on the set ${w_1,\dots,w_n}\subset R$ of weights. By Proposition \ref{CrossingChangeProp}, changing a crossing between components with distinct weights will produce a chain complex $C(D',w)$ with the same $l$-graded total homology. So we may change crossings until each component $i$ lies entirely over component $j$ whenever $w_i \succ w_j$. This produces a diagram $D'$ for some link $L'$, whose sublinks are still the $L^{(r)}$, now completely unlinked from one another. By repeated application of Reidemeister moves 1 and 2, we may slide these components off of one another until we get a diagram $D''$ for $L'$ with no crossings between $L^{(r)}$ and $L^{(r')}$ for $r \neq r'$. The differential for $C(D'',w)$ is the same as Khovanov's differential, since $d_1=0$, and $L'$ is just the disjoint union of the sublinks $L^{(r)}$.
+\end{proof}
+
+We can now give a stronger version of the rank inequality Corollary~\ref{CorRankBounds}.
+
+\begin{corollary}
+Let $\F$ be any field, and let $L$ be a link with components $K_1,\dots,K_m$. Then
+\[ \rank^{\ell} Kh^*(L;\F) \geq \rank^{\ell+t} \otimes_{c=1}^m Kh^*(K_c;\F), \]
+where each side is $\ell$-graded and the shift $t$ is given by
+\[t =  \sum_{c<d}  2 \text{\emph{lk}}(L_c,L_d). \]
+\end{corollary}
+\begin{proof}
+Assume for the moment that the field $\F$ has more elements than $L$ has components, so we
+can weight each component by a different element $w_c\in \F$. Then all differences will be invertible, so the above theorem characterizing the abutment of the spectral sequence applies. That would give an inequality of total ranks. To see the $\ell$-gradings, we need to compute the grading shift in the isomorphism relating $C(D,w)$ and $C(D',w)$. Recall the formula for the $\ell$ grading:
+\[ \ell(x) = \deg(x) - p(I)  -  \mbox{writhe}(D). \] 
+For a fixed monomial $x$ over a fixed resolution $I$, the terms $\deg(x)$ and $p(I)$ are the same before and after a crossing change; only the writhe differs. Each time we change a crossing between components $c$ and $d$, the writhe will shift by $\pm 2$ and the linking number $\mbox{lk}(L_c,L_d)$ will shift by $\pm 1$. (The linking numbers with other components remain unchanged.) Thus
+\[ \ell(x) + \sum_{c<d} 2\mbox{lk}(L_c,L_d) = \ell(x') +  \sum_{c<d}  2\mbox{lk}(L'_c,L'_d), \]
+where $x'$ is the same monomial viewed as a generator of $C(D',w)$, and $L'_c$ is the component of $L'$ which $L_d$ turns into. But the components of $L'$ are unlinked, so we ultimately have
+\[ \ell(x') = \ell(x) +  \sum_{c<d}  2\mbox{lk}(L_c,L_d). \]
+
+Now we address the size of $\F$. Since the differential in the chain complex computing $Kh(L)$ uses only $\pm 1$ coefficients, its rank is the same after a field extension. We may take a suitably large extension $\F'$ of $\F$, run the above argument for some choice of weights, and then note that $\rank_\F' Kh(L;\F') = \rank_\F Kh(L; \F)$.
+\end{proof}
+
+

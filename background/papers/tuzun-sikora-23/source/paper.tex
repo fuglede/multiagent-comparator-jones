@@ -1,0 +1,179 @@
+% Latex file.
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,hyperref}
+%eg. \parbox{0.3in}{\includegraphics[height=0.3in]{pic.pdf}}
+%\usepackage{graphicx,float}
+\usepackage{refcheck}
+
+%%%%%  ENVIRONMENT DEFINITIONS %%%%%%%%%%%%%%%%
+
+\newtheorem*{theorem}{Theorem}%[section] %needed first because it defines the counter
+
+
+\newcommand{\bcon}{\begin{conjecture}}
+\newcommand{\econ}{\end{conjecture}}
+\newcommand{\bcor}{\begin{corollary}}
+\newcommand{\ecor}{\end{corollary}}
+\newcommand{\bdf}{\begin{definition}}
+\newcommand{\edf}{\end{definition}}
+\newcommand{\beq}{\begin{equation}}
+\newcommand{\eeq}{\end{equation}}
+\newcommand{\bexa}{\begin{example}}
+\newcommand{\eexa}{\end{example}}
+\newcommand{\bexe}{\begin{exercise}}
+\newcommand{\eexe}{\end{exercise}}
+\newcommand{\bfac}{\begin{fact}}
+\newcommand{\efac}{\end{fact}}
+\newcommand{\bite}{\begin{itemize}}
+\newcommand{\eite}{\end{itemize}}
+\newcommand{\blem}{\begin{lemma}}
+\newcommand{\elem}{\end{lemma}}
+\newcommand{\bprb}{\begin{problem}}
+\newcommand{\eprb}{\end{problem}}
+\newcommand{\bpro}{\begin{proposition}}
+\newcommand{\epro}{\end{proposition}}
+\newcommand{\bprof}[1]{\noindent{\it Proof of #1:}}
+\newcommand{\bque}{\begin{question}}
+\newcommand{\eque}{\end{question}}
+\newcommand{\brem}{\begin{remark}}
+\newcommand{\erem}{\end{remark}}
+\newcommand{\bthm}{\begin{theorem}}
+\newcommand{\ethm}{\end{theorem}}
+\newcommand{\bmat}{\begin{matrix}}
+\newcommand{\emat}{\end{matrix}}
+\renewcommand{\mp}{\marginpar}
+\newcommand{\rfill}{\mbox{}~\hfill}
+
+\newcommand{\be}{\begin}
+\newcommand{\en}{\end}
+\newcommand{\bpr}{\begin{proof}}
+\newcommand{\epr}{\end{proof}}
+
+%%%%% SYMBOL DEFINITIONS %%%%%%%%%%
+
+\newcommand{\M}[1]{\operatorname{M(#1,\C)}}
+\newcommand{\SL}[1]{\operatorname{SL(#1,\C)}}
+\newcommand{\PSL}[1]{\operatorname{PSL(#1,\C)}}
+\newcommand{\GL}[1]{\operatorname{GL(#1,\C)}}
+\newcommand{\SO}[1]{\operatorname{SO(#1,\C)}}
+\newcommand{\Or}[1]{\operatorname{O(#1,\C)}} %\O already defined.
+\newcommand{\Sp}[1]{\operatorname{Sp(#1,\C)}}
+\newcommand{\Spin}[1]{\operatorname{Spin(#1,\C)}}
+\newcommand{\SU}[1]{\operatorname{SU(#1)}}
+
+\renewcommand{\sl}[1]{\operatorname{sl(#1,\C)}}
+\newcommand{\gl}[1]{\operatorname{gl(#1,\C)}}
+\newcommand{\so}[1]{\operatorname{so(#1,\C)}}
+\renewcommand{\sp}[1]{\operatorname{sp(#1,\C)}}
+
+\newcommand{\xra}{\xrightarrow}
+\newcommand{\hra}{\hookrightarrow}
+\newcommand{\lb}{\label}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\comment}[1]{\,}
+\newcommand{\wh}{\widehat}
+\newcommand{\cal}{\mathcal}
+\newcommand{\p}{\partial}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+
+\newcommand{\X}{\mathcal X}
+\renewcommand{\L}{\mathcal L}
+\newcommand{\h}{\mathfrak h}
+\newcommand{\g}{\mathfrak g}
+\renewcommand{\u}{\mathfrak u}
+\renewcommand{\t}{\mathfrak t}
+
+\newcommand{\B}{\mathbb B}
+\newcommand{\T}{\mathbb T}
+\newcommand{\K}{\mathbb K}
+
+\newcommand{\ve}{\varepsilon}
+\newcommand{\bu}{$\bullet$}
+\setlength{\unitlength}{1in}
+\newcommand{\vs}{\vspace*{.1in}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% TITLE, AUTHORS, ABSTRACT
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Verification Of The Jones Unknot Conjecture Up To 23 Crossings}
+
+\author{Robert E. Tuzun, Adam S. Sikora}
+
+%\thanks{The author acknowledges support from U.S. National Science Foundation grants DMS 1107452, 1107263, 1107367 "RNMS: GEometric structures And Representation varieties" (the GEAR Network).}
+
+%\date{}
+
+%\keywords{character variety}
+%\subjclass[2010]{
+%14D20, %Algebraic moduli problems, moduli of vector bundles
+%14L30, %Group actions on varieties or schemes (quotients) [See also 13A50, 14L24, 14M17
+%20C15, %Ordinary representations and characters
+%13A50, %Actions of groups on commutative rings; invariant theory
+%14L24 % Geom Inv Theory
+%}
+
+
+\begin{document}
+
+\thispagestyle{empty}
+
+%\begin{abstract}
+%\end{abstract}
+\address{244 Math Bldg, University at Buffalo, SUNY, Buffalo, NY 14260}
+\email{retuzun@buffalo.edu, asikora@buffalo.edu}
+
+\pagestyle{myheadings}
+
+\maketitle
+
+%\markboth{\hfil{\sc ADAM S. SIKORA}\hfil}
+%{\hfil{\sc SHORT TITLE}\hfil}
+
+The Jones conjecture states that the Jones polynomial distinguishes all non-trivial knots from the trivial one. Two years ago we confirmed that conjecture for all knots with diagrams up to 22 crossings. We described the details of that project in \cite{TS}. The purpose of this note is to announce an extension of this result:
+
+\begin{theorem}%\lb{}
+The Jones polynomial distinguishes all knots with diagrams up to 23 crossings and all algebraic knots with diagrams up to 24 crossings from the unknot. 
+\end{theorem}
+
+The method of this verification was that of \cite{TS} with further optimizations implemented. It involved the following steps:
+\begin{enumerate} 
+\item Generation of appropriate knot diagrams of 23 crossings, by (a) inserting ``algebraically-trivializable'' algebraic tangles into Conway polyhedra and by (b) considering closures of algebraic tangles.
+\item Elimination of diagrams allowing a pass move which reduces either the number of crossings or the number of vertices in the corresponding Conway polyhedron.
+\item Computation of the determinants of the remaining diagrams.
+\item Computation of the Kauffman bracket polynomials of determinant $1$ diagrams by  the divide-and-conquer method.
+\item  Computation of the knot group for the diagrams with monomial Kauffman brackets using the computer program SnapPy \cite{Sn}.
+\item Checking the diagrams with ``non-trivial'' (non-cyclic) presentation of the knot group by other methods.
+\end{enumerate}
+
+The verification for 23 crossings required testing 10,675,582,685,989 non-algebraic knot diagrams and 43,356,077,900 algebraic knot diagrams, for a total of
+10,718,938,763,889 knot diagrams -- approximately 9 times the number of knot
+diagrams for 22 crossings.
+For 24 crossings, 185,317,928,640 algebraic knot diagrams were tested.
+
+Computations for 23 crossings were performed on 8-core Intel Xeon L5520 processors operated by the Center for Computational Research at the University at Buffalo for the total of 2744 core-days of wall-clock time (7.5 core-years).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+\begin{thebibliography}{9999}
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibitem[Sn]{Sn} SnapPy, program for studying the topology and geometry of 3-manifolds, \url{www.math.uic.edu/t3m/SnapPy}
+
+\bibitem[TS]{TS} R. E. Tuzun and A. S. Sikora, Verification of the Jones unknot
+conjecture to 22 crossings, {\it J. Knot Theory and its Ramifications}
+{\bf 27} 1840009 (2018).
+
+%\bibitem[B1]{B1} A. Borel, Sous-groupes commutatifs et torsion des groupes de Lie compacts connexes, {\em Tohoku Math. J.} {\bf 13} (1961), no. 2, 216--240.
+
+\end{thebibliography}
+
+\end{document} 

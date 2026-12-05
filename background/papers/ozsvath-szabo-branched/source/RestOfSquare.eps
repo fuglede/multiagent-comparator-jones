@@ -1,0 +1,660 @@
+%!PS-Adobe-2.0 EPSF-2.0
+%%Title: RestOfSquare.eps
+%%Creator: fig2dev Version 3.2 Patchlevel 3c
+%%CreationDate: Thu May 29 15:19:24 2003
+%%For: petero@ozsvath (Peter S. Ozsvath)
+%%BoundingBox: 0 0 218 234
+%%Magnification: 0.6000
+%%EndComments
+/MyAppDict 100 dict dup begin def
+/$F2psDict 200 dict def
+$F2psDict begin
+$F2psDict /mtrx matrix put
+/col-1 {0 setgray} bind def
+/col0 {0.000 0.000 0.000 srgb} bind def
+/col1 {0.000 0.000 1.000 srgb} bind def
+/col2 {0.000 1.000 0.000 srgb} bind def
+/col3 {0.000 1.000 1.000 srgb} bind def
+/col4 {1.000 0.000 0.000 srgb} bind def
+/col5 {1.000 0.000 1.000 srgb} bind def
+/col6 {1.000 1.000 0.000 srgb} bind def
+/col7 {1.000 1.000 1.000 srgb} bind def
+/col8 {0.000 0.000 0.560 srgb} bind def
+/col9 {0.000 0.000 0.690 srgb} bind def
+/col10 {0.000 0.000 0.820 srgb} bind def
+/col11 {0.530 0.810 1.000 srgb} bind def
+/col12 {0.000 0.560 0.000 srgb} bind def
+/col13 {0.000 0.690 0.000 srgb} bind def
+/col14 {0.000 0.820 0.000 srgb} bind def
+/col15 {0.000 0.560 0.560 srgb} bind def
+/col16 {0.000 0.690 0.690 srgb} bind def
+/col17 {0.000 0.820 0.820 srgb} bind def
+/col18 {0.560 0.000 0.000 srgb} bind def
+/col19 {0.690 0.000 0.000 srgb} bind def
+/col20 {0.820 0.000 0.000 srgb} bind def
+/col21 {0.560 0.000 0.560 srgb} bind def
+/col22 {0.690 0.000 0.690 srgb} bind def
+/col23 {0.820 0.000 0.820 srgb} bind def
+/col24 {0.500 0.190 0.000 srgb} bind def
+/col25 {0.630 0.250 0.000 srgb} bind def
+/col26 {0.750 0.380 0.000 srgb} bind def
+/col27 {1.000 0.500 0.500 srgb} bind def
+/col28 {1.000 0.630 0.630 srgb} bind def
+/col29 {1.000 0.750 0.750 srgb} bind def
+/col30 {1.000 0.880 0.880 srgb} bind def
+/col31 {1.000 0.840 0.000 srgb} bind def
+
+end
+save
+newpath 0 234 moveto 0 0 lineto 218 0 lineto 218 234 lineto closepath clip newpath
+-75.0 207.0 translate
+1 -1 scale
+
+% This junk string is used by the show operators
+/PATsstr 1 string def
+/PATawidthshow { 	% cx cy cchar rx ry string
+  % Loop over each character in the string
+  {  % cx cy cchar rx ry char
+    % Show the character
+    dup				% cx cy cchar rx ry char char
+    PATsstr dup 0 4 -1 roll put	% cx cy cchar rx ry char (char)
+    false charpath		% cx cy cchar rx ry char
+    /clip load PATdraw
+    % Move past the character (charpath modified the
+    % current point)
+    currentpoint			% cx cy cchar rx ry char x y
+    newpath
+    moveto			% cx cy cchar rx ry char
+    % Reposition by cx,cy if the character in the string is cchar
+    3 index eq {			% cx cy cchar rx ry
+      4 index 4 index rmoveto
+    } if
+    % Reposition all characters by rx ry
+    2 copy rmoveto		% cx cy cchar rx ry
+  } forall
+  pop pop pop pop pop		% -
+  currentpoint
+  newpath
+  moveto
+} bind def
+/PATcg {
+  7 dict dup begin
+    /lw currentlinewidth def
+    /lc currentlinecap def
+    /lj currentlinejoin def
+    /ml currentmiterlimit def
+    /ds [ currentdash ] def
+    /cc [ currentrgbcolor ] def
+    /cm matrix currentmatrix def
+  end
+} bind def
+% PATdraw - calculates the boundaries of the object and
+% fills it with the current pattern
+/PATdraw {			% proc
+  save exch
+    PATpcalc			% proc nw nh px py
+    5 -1 roll exec		% nw nh px py
+    newpath
+    PATfill			% -
+  restore
+} bind def
+% PATfill - performs the tiling for the shape
+/PATfill { % nw nh px py PATfill -
+  PATDict /CurrentPattern get dup begin
+    setfont
+    % Set the coordinate system to Pattern Space
+    PatternGState PATsg
+    % Set the color for uncolored pattezns
+    PaintType 2 eq { PATDict /PColor get PATsc } if
+    % Create the string for showing
+    3 index string		% nw nh px py str
+    % Loop for each of the pattern sources
+    0 1 Multi 1 sub {		% nw nh px py str source
+	% Move to the starting location
+	3 index 3 index		% nw nh px py str source px py
+	moveto			% nw nh px py str source
+	% For multiple sources, set the appropriate color
+	Multi 1 ne { dup PC exch get PATsc } if
+	% Set the appropriate string for the source
+	0 1 7 index 1 sub { 2 index exch 2 index put } for pop
+	% Loop over the number of vertical cells
+	3 index 		% nw nh px py str nh
+	{			% nw nh px py str
+	  currentpoint		% nw nh px py str cx cy
+	  2 index oldshow	% nw nh px py str cx cy
+	  YStep add moveto	% nw nh px py str
+	} repeat		% nw nh px py str
+    } for
+    5 { pop } repeat
+  end
+} bind def
+
+% PATkshow - kshow with the current pattezn
+/PATkshow {			% proc string
+  exch bind			% string proc
+  1 index 0 get			% string proc char
+  % Loop over all but the last character in the string
+  0 1 4 index length 2 sub {
+				% string proc char idx
+    % Find the n+1th character in the string
+    3 index exch 1 add get	% string proe char char+1
+    exch 2 copy			% strinq proc char+1 char char+1 char
+    % Now show the nth character
+    PATsstr dup 0 4 -1 roll put	% string proc chr+1 chr chr+1 (chr)
+    false charpath		% string proc char+1 char char+1
+    /clip load PATdraw
+    % Move past the character (charpath modified the current point)
+    currentpoint newpath moveto
+    % Execute the user proc (should consume char and char+1)
+    mark 3 1 roll		% string proc char+1 mark char char+1
+    4 index exec		% string proc char+1 mark...
+    cleartomark			% string proc char+1
+  } for
+  % Now display the last character
+  PATsstr dup 0 4 -1 roll put	% string proc (char+1)
+  false charpath		% string proc
+  /clip load PATdraw
+  neewath
+  pop pop			% -
+} bind def
+% PATmp - the makepattern equivalent
+/PATmp {			% patdict patmtx PATmp patinstance
+  exch dup length 7 add		% We will add 6 new entries plus 1 FID
+  dict copy			% Create a new dictionary
+  begin
+    % Matrix to install when painting the pattern
+    TilingType PATtcalc
+    /PatternGState PATcg def
+    PatternGState /cm 3 -1 roll put
+    % Check for multi pattern sources (Level 1 fast color patterns)
+    currentdict /Multi known not { /Multi 1 def } if
+    % Font dictionary definitions
+    /FontType 3 def
+    % Create a dummy encoding vector
+    /Encoding 256 array def
+    3 string 0 1 255 {
+      Encoding exch dup 3 index cvs cvn put } for pop
+    /FontMatrix matrix def
+    /FontBBox BBox def
+    /BuildChar {
+	mark 3 1 roll		% mark dict char
+	exch begin
+	Multi 1 ne {PaintData exch get}{pop} ifelse  % mark [paintdata]
+	  PaintType 2 eq Multi 1 ne or
+	  { XStep 0 FontBBox aload pop setcachedevice }
+	  { XStep 0 setcharwidth } ifelse
+	  currentdict		% mark [paintdata] dict
+	  /PaintProc load	% mark [paintdata] dict paintproc
+	end
+	gsave
+	  false PATredef exec true PATredef
+	grestore
+	cleartomark		% -
+    } bind def
+    currentdict
+  end				% newdict
+  /foo exch			% /foo newlict
+  definefont			% newfont
+} bind def
+% PATpcalc - calculates the starting point and width/height
+% of the tile fill for the shape
+/PATpcalc {	% - PATpcalc nw nh px py
+  PATDict /CurrentPattern get begin
+    gsave
+	% Set up the coordinate system to Pattern Space
+	% and lock down pattern
+	PatternGState /cm get setmatrix
+	BBox aload pop pop pop translate
+	% Determine the bounding box of the shape
+	pathbbox			% llx lly urx ury
+    grestore
+    % Determine (nw, nh) the # of cells to paint width and height
+    PatHeight div ceiling		% llx lly urx qh
+    4 1 roll				% qh llx lly urx
+    PatWidth div ceiling		% qh llx lly qw
+    4 1 roll				% qw qh llx lly
+    PatHeight div floor			% qw qh llx ph
+    4 1 roll				% ph qw qh llx
+    PatWidth div floor			% ph qw qh pw
+    4 1 roll				% pw ph qw qh
+    2 index sub cvi abs			% pw ph qs qh-ph
+    exch 3 index sub cvi abs exch	% pw ph nw=qw-pw nh=qh-ph
+    % Determine the starting point of the pattern fill
+    %(px, py)
+    4 2 roll				% nw nh pw ph
+    PatHeight mul			% nw nh pw py
+    exch				% nw nh py pw
+    PatWidth mul exch			% nw nh px py
+  end
+} bind def
+
+% Save the original routines so that we can use them later on
+/oldfill	/fill load def
+/oldeofill	/eofill load def
+/oldstroke	/stroke load def
+/oldshow	/show load def
+/oldashow	/ashow load def
+/oldwidthshow	/widthshow load def
+/oldawidthshow	/awidthshow load def
+/oldkshow	/kshow load def
+
+% These defs are necessary so that subsequent procs don't bind in
+% the originals
+/fill	   { oldfill } bind def
+/eofill	   { oldeofill } bind def
+/stroke	   { oldstroke } bind def
+/show	   { oldshow } bind def
+/ashow	   { oldashow } bind def
+/widthshow { oldwidthshow } bind def
+/awidthshow { oldawidthshow } bind def
+/kshow 	   { oldkshow } bind def
+/PATredef {
+  MyAppDict begin
+    {
+    /fill { /clip load PATdraw newpath } bind def
+    /eofill { /eoclip load PATdraw newpath } bind def
+    /stroke { PATstroke } bind def
+    /show { 0 0 null 0 0 6 -1 roll PATawidthshow } bind def
+    /ashow { 0 0 null 6 3 roll PATawidthshow }
+    bind def
+    /widthshow { 0 0 3 -1 roll PATawidthshow }
+    bind def
+    /awidthshow { PATawidthshow } bind def
+    /kshow { PATkshow } bind def
+  } {
+    /fill   { oldfill } bind def
+    /eofill { oldeofill } bind def
+    /stroke { oldstroke } bind def
+    /show   { oldshow } bind def
+    /ashow  { oldashow } bind def
+    /widthshow { oldwidthshow } bind def
+    /awidthshow { oldawidthshow } bind def
+    /kshow  { oldkshow } bind def
+    } ifelse
+  end
+} bind def
+false PATredef
+% Conditionally define setcmykcolor if not available
+/setcmykcolor where { pop } {
+  /setcmykcolor {
+    1 sub 4 1 roll
+    3 {
+	3 index add neg dup 0 lt { pop 0 } if 3 1 roll
+    } repeat
+    setrgbcolor - pop
+  } bind def
+} ifelse
+/PATsc {		% colorarray
+  aload length		% c1 ... cn length
+    dup 1 eq { pop setgray } { 3 eq { setrgbcolor } { setcmykcolor
+  } ifelse } ifelse
+} bind def
+/PATsg {		% dict
+  begin
+    lw setlinewidth
+    lc setlinecap
+    lj setlinejoin
+    ml setmiterlimit
+    ds aload pop setdash
+    cc aload pop setrgbcolor
+    cm setmatrix
+  end
+} bind def
+
+/PATDict 3 dict def
+/PATsp {
+  true PATredef
+  PATDict begin
+    /CurrentPattern exch def
+    % If it's an uncolored pattern, save the color
+    CurrentPattern /PaintType get 2 eq {
+      /PColor exch def
+    } if
+    /CColor [ currentrgbcolor ] def
+  end
+} bind def
+% PATstroke - stroke with the current pattern
+/PATstroke {
+  countdictstack
+  save
+  mark
+  {
+    currentpoint strokepath moveto
+    PATpcalc				% proc nw nh px py
+    clip newpath PATfill
+    } stopped {
+	(*** PATstroke Warning: Path is too complex, stroking
+	  with gray) =
+    cleartomark
+    restore
+    countdictstack exch sub dup 0 gt
+	{ { end } repeat } { pop } ifelse
+    gsave 0.5 setgray oldstroke grestore
+  } { pop restore pop } ifelse
+  newpath
+} bind def
+/PATtcalc {		% modmtx tilingtype PATtcalc tilematrix
+  % Note: tiling types 2 and 3 are not supported
+  gsave
+    exch concat					% tilingtype
+    matrix currentmatrix exch			% cmtx tilingtype
+    % Tiling type 1 and 3: constant spacing
+    2 ne {
+	% Distort the pattern so that it occupies
+	% an integral number of device pixels
+	dup 4 get exch dup 5 get exch		% tx ty cmtx
+	XStep 0 dtransform
+	round exch round exch			% tx ty cmtx dx.x dx.y
+	XStep div exch XStep div exch		% tx ty cmtx a b
+	0 YStep dtransform
+	round exch round exch			% tx ty cmtx a b dy.x dy.y
+	YStep div exch YStep div exch		% tx ty cmtx a b c d
+	7 -3 roll astore			% { a b c d tx ty }
+    } if
+  grestore
+} bind def
+/PATusp {
+  false PATredef
+  PATDict begin
+    CColor PATsc
+  end
+} bind def
+
+% right45
+11 dict begin
+/PaintType 1 def
+/PatternType 1 def
+/TilingType 1 def
+/BBox [0 0 1 1] def
+/XStep 1 def
+/YStep 1 def
+/PatWidth 1 def
+/PatHeight 1 def
+/Multi 2 def
+/PaintData [
+  { clippath } bind
+  { 32 32 true [ 32 0 0 -32 0 32 ]
+	{<010101010202020204040404080808081010101020202020
+	404040408080808001010101020202020404040408080808
+	101010102020202040404040808080800101010102020202
+	040404040808080810101010202020204040404080808080
+	010101010202020204040404080808081010101020202020
+	4040404080808080>}
+     imagemask } bind
+] def
+/PaintProc {
+	pop
+	exec fill
+} def
+currentdict
+end
+/P5 exch def
+
+/cp {closepath} bind def
+/ef {eofill} bind def
+/gr {grestore} bind def
+/gs {gsave} bind def
+/sa {save} bind def
+/rs {restore} bind def
+/l {lineto} bind def
+/m {moveto} bind def
+/rm {rmoveto} bind def
+/n {newpath} bind def
+/s {stroke} bind def
+/sh {show} bind def
+/slc {setlinecap} bind def
+/slj {setlinejoin} bind def
+/slw {setlinewidth} bind def
+/srgb {setrgbcolor} bind def
+/rot {rotate} bind def
+/sc {scale} bind def
+/sd {setdash} bind def
+/ff {findfont} bind def
+/sf {setfont} bind def
+/scf {scalefont} bind def
+/sw {stringwidth} bind def
+/tr {translate} bind def
+/tnt {dup dup currentrgbcolor
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add
+  4 -2 roll dup 1 exch sub 3 -1 roll mul add srgb}
+  bind def
+/shd {dup dup currentrgbcolor 4 -2 roll mul 4 -2 roll mul
+  4 -2 roll mul srgb} bind def
+ /DrawEllipse {
+	/endangle exch def
+	/startangle exch def
+	/yrad exch def
+	/xrad exch def
+	/y exch def
+	/x exch def
+	/savematrix mtrx currentmatrix def
+	x y tr xrad yrad sc 0 0 1 startangle endangle arc
+	closepath
+	savematrix setmatrix
+	} def
+
+/$F2psBegin {$F2psDict begin /$F2psEnteredState save def} def
+/$F2psEnd {$F2psEnteredState restore end} def
+
+$F2psBegin
+%%Page: 1 1
+10 setmiterlimit
+ 0.03600 0.03600 sc
+%
+% Fig objects follow
+%
+
+% Polyline
+7.500 slw
+n 8100 0 m
+ 2100 0 l gs /PC [[1.00 1.00 1.00] [0.00 0.00 0.00]] def
+15.00 15.00 sc P5 [16 0 0 -16 140.00 0.00] PATmp PATsp ef gr PATusp gs col0 s gr 
+% Polyline
+n 2400 -300 m
+ 2400 5700 l gs /PC [[1.00 1.00 1.00] [0.00 0.00 0.00]] def
+15.00 15.00 sc P5 [16 0 0 -16 160.00 -20.00] PATmp PATsp ef gr PATusp gs col0 s gr 
+% Polyline
+n 8100 5400 m
+ 2100 5400 l gs /PC [[1.00 1.00 1.00] [0.00 0.00 0.00]] def
+15.00 15.00 sc P5 [16 0 0 -16 140.00 360.00] PATmp PATsp ef gr PATusp gs col0 s gr 
+% Polyline
+30.000 slw
+n 5100 -300 m
+ 5100 5700 l gs /PC [[1.00 1.00 1.00] [0.00 0.00 0.00]] def
+15.00 15.00 sc P5 [16 0 0 -16 340.00 -20.00] PATmp PATsp ef gr PATusp gs col0 s gr 
+% Polyline
+7.500 slw
+n 7800 -300 m
+ 7800 5700 l gs /PC [[1.00 1.00 1.00] [0.00 0.00 0.00]] def
+15.00 15.00 sc P5 [16 0 0 -16 520.00 -20.00] PATmp PATsp ef gr PATusp gs col0 s gr 
+% Polyline
+30.000 slw
+n 5100 1900 m 5095 1095 l 5185 1140 l 5310 1235 l 5370 1305 l 5415 1380 l
+ 5475 1480 l 5520 1570 l 5520 1600 l 5575 1605 l 5725 1675 l
+ 5845 1745 l 5915 1835 l 6025 1955 l 6065 2040 l 6085 2135 l
+ 6075 2130 l
+ cp gs col7 0.75 shd ef gr gs col0 s gr 
+% Polyline
+2 slj
+n 4500 -300 m 4500 -298 l 4500 -292 l 4501 -283 l 4501 -268 l 4502 -246 l
+ 4503 -219 l 4504 -184 l 4506 -144 l 4508 -98 l 4511 -47 l
+ 4513 8 l 4517 65 l 4521 125 l 4525 184 l 4529 244 l
+ 4534 302 l 4540 359 l 4546 413 l 4552 465 l 4559 513 l
+ 4566 559 l 4573 602 l 4581 642 l 4590 678 l 4599 712 l
+ 4609 743 l 4619 772 l 4631 798 l 4643 822 l 4656 845 l
+ 4670 865 l 4684 883 l 4700 900 l 4718 916 l 4737 932 l
+ 4756 945 l 4777 958 l 4799 971 l 4823 982 l 4847 993 l
+ 4872 1004 l 4898 1015 l 4925 1025 l 4953 1036 l 4982 1047 l
+ 5011 1059 l 5040 1071 l 5070 1084 l 5100 1099 l 5130 1114 l
+ 5160 1130 l 5189 1148 l 5218 1167 l 5247 1188 l 5275 1210 l
+ 5302 1234 l 5328 1260 l 5353 1288 l 5377 1318 l 5401 1351 l
+ 5423 1385 l 5444 1422 l 5463 1462 l 5482 1504 l 5500 1550 l
+ 5512 1584 l 5523 1619 l 5534 1656 l 5544 1695 l 5554 1735 l
+ 5563 1777 l 5572 1821 l 5580 1867 l 5588 1914 l 5596 1962 l
+ 5603 2012 l 5609 2064 l 5615 2117 l 5621 2171 l 5626 2227 l
+ 5630 2283 l 5634 2341 l 5637 2400 l 5640 2459 l 5642 2519 l
+ 5643 2579 l 5644 2639 l 5645 2700 l 5644 2761 l 5643 2821 l
+ 5642 2881 l 5640 2941 l 5637 3000 l 5634 3059 l 5630 3117 l
+ 5626 3173 l 5621 3229 l 5615 3283 l 5609 3336 l 5603 3388 l
+ 5596 3438 l 5588 3486 l 5580 3533 l 5572 3579 l 5563 3623 l
+ 5554 3665 l 5544 3705 l 5534 3744 l 5523 3781 l 5512 3816 l
+ 5500 3850 l 5482 3896 l 5463 3938 l 5444 3978 l 5423 4015 l
+ 5401 4049 l 5377 4082 l 5353 4112 l 5328 4140 l 5302 4166 l
+ 5275 4190 l 5247 4212 l 5218 4233 l 5189 4252 l 5160 4270 l
+ 5130 4286 l 5100 4301 l 5070 4316 l 5040 4329 l 5011 4341 l
+ 4982 4353 l 4953 4364 l 4925 4375 l 4898 4385 l 4872 4396 l
+ 4847 4407 l 4823 4418 l 4799 4429 l 4777 4442 l 4756 4455 l
+ 4737 4468 l 4718 4484 l 4700 4500 l 4684 4517 l 4670 4535 l
+ 4656 4555 l 4643 4578 l 4631 4602 l 4619 4628 l 4609 4657 l
+ 4599 4688 l 4590 4722 l 4581 4758 l 4573 4798 l 4566 4841 l
+ 4559 4887 l 4552 4935 l 4546 4987 l 4540 5041 l 4534 5098 l
+ 4529 5156 l 4525 5216 l 4521 5275 l 4517 5335 l 4513 5392 l
+ 4511 5447 l 4508 5498 l 4506 5544 l 4504 5584 l 4503 5619 l
+ 4502 5646 l 4501 5668 l 4501 5683 l 4500 5692 l 4500 5698 l
+
+ 4500 5700 l gs col0 s gr 
+% Polyline
+n 3900 -300 m 3900 -298 l 3900 -293 l 3901 -285 l 3901 -271 l 3902 -252 l
+ 3903 -227 l 3905 -195 l 3907 -156 l 3910 -112 l 3913 -61 l
+ 3917 -4 l 3921 57 l 3926 121 l 3932 189 l 3938 258 l
+ 3945 329 l 3952 399 l 3960 469 l 3969 538 l 3978 604 l
+ 3988 669 l 3998 731 l 4009 790 l 4021 846 l 4033 899 l
+ 4046 949 l 4059 995 l 4074 1039 l 4089 1080 l 4105 1117 l
+ 4122 1152 l 4140 1185 l 4159 1215 l 4179 1242 l 4201 1268 l
+ 4224 1291 l 4248 1312 l 4273 1332 l 4300 1350 l 4328 1366 l
+ 4358 1382 l 4389 1395 l 4421 1408 l 4455 1420 l 4490 1430 l
+ 4526 1440 l 4564 1449 l 4604 1457 l 4644 1464 l 4686 1471 l
+ 4729 1477 l 4773 1483 l 4818 1489 l 4863 1494 l 4910 1499 l
+ 4957 1505 l 5004 1510 l 5052 1515 l 5100 1521 l 5148 1527 l
+ 5196 1533 l 5243 1540 l 5290 1547 l 5337 1555 l 5382 1563 l
+ 5427 1573 l 5471 1583 l 5514 1594 l 5556 1606 l 5596 1620 l
+ 5636 1634 l 5674 1650 l 5710 1667 l 5745 1685 l 5779 1705 l
+ 5811 1726 l 5842 1749 l 5872 1773 l 5900 1800 l 5924 1826 l
+ 5948 1853 l 5970 1882 l 5992 1913 l 6012 1946 l 6031 1980 l
+ 6050 2016 l 6067 2053 l 6083 2092 l 6098 2132 l 6112 2174 l
+ 6125 2217 l 6137 2261 l 6148 2307 l 6158 2354 l 6166 2401 l
+ 6173 2450 l 6179 2499 l 6183 2549 l 6187 2599 l 6188 2649 l
+ 6189 2700 l 6188 2751 l 6187 2801 l 6183 2851 l 6179 2901 l
+ 6173 2950 l 6166 2999 l 6158 3046 l 6148 3093 l 6137 3139 l
+ 6125 3183 l 6112 3226 l 6098 3268 l 6083 3308 l 6067 3347 l
+ 6050 3384 l 6031 3420 l 6012 3454 l 5992 3487 l 5970 3518 l
+ 5948 3547 l 5924 3574 l 5900 3600 l 5872 3627 l 5842 3651 l
+ 5811 3674 l 5779 3695 l 5745 3715 l 5710 3733 l 5674 3750 l
+ 5636 3766 l 5596 3780 l 5556 3794 l 5514 3806 l 5471 3817 l
+ 5427 3827 l 5382 3837 l 5337 3845 l 5290 3853 l 5243 3860 l
+ 5196 3867 l 5148 3873 l 5100 3879 l 5052 3885 l 5004 3890 l
+ 4957 3895 l 4910 3901 l 4863 3906 l 4818 3911 l 4773 3917 l
+ 4729 3923 l 4686 3929 l 4644 3936 l 4604 3943 l 4564 3951 l
+ 4526 3960 l 4490 3970 l 4455 3980 l 4421 3992 l 4389 4005 l
+ 4358 4018 l 4328 4034 l 4300 4050 l 4273 4068 l 4248 4088 l
+ 4224 4109 l 4201 4132 l 4179 4158 l 4159 4185 l 4140 4215 l
+ 4122 4248 l 4105 4283 l 4089 4320 l 4074 4361 l 4059 4405 l
+ 4046 4451 l 4033 4501 l 4021 4554 l 4009 4610 l 3998 4669 l
+ 3988 4731 l 3978 4796 l 3969 4862 l 3960 4931 l 3952 5001 l
+ 3945 5071 l 3938 5142 l 3932 5211 l 3926 5279 l 3921 5343 l
+ 3917 5404 l 3913 5461 l 3910 5512 l 3907 5556 l 3905 5595 l
+ 3903 5627 l 3902 5652 l 3901 5671 l 3901 5685 l 3900 5693 l
+ 3900 5698 l
+ 3900 5700 l gs col0 s gr 
+% Polyline
+n 3300 -300 m 3300 -298 l 3300 -294 l 3301 -287 l 3302 -275 l 3303 -258 l
+ 3305 -235 l 3307 -206 l 3310 -171 l 3314 -131 l 3318 -84 l
+ 3324 -32 l 3330 25 l 3337 86 l 3345 151 l 3354 218 l
+ 3364 286 l 3375 356 l 3386 426 l 3399 495 l 3412 564 l
+ 3426 630 l 3441 696 l 3457 758 l 3474 819 l 3491 877 l
+ 3510 933 l 3529 985 l 3550 1036 l 3572 1083 l 3595 1129 l
+ 3619 1172 l 3644 1212 l 3671 1251 l 3700 1287 l 3730 1322 l
+ 3762 1355 l 3796 1387 l 3831 1417 l 3869 1446 l 3908 1473 l
+ 3950 1500 l 3985 1521 l 4021 1541 l 4059 1561 l 4098 1580 l
+ 4138 1599 l 4180 1618 l 4223 1636 l 4268 1654 l 4313 1671 l
+ 4360 1688 l 4409 1705 l 4458 1722 l 4509 1738 l 4561 1754 l
+ 4614 1770 l 4669 1785 l 4724 1801 l 4780 1816 l 4837 1831 l
+ 4894 1845 l 4953 1860 l 5012 1874 l 5071 1888 l 5130 1902 l
+ 5190 1916 l 5250 1929 l 5310 1943 l 5370 1956 l 5429 1969 l
+ 5488 1981 l 5547 1994 l 5606 2007 l 5663 2019 l 5720 2031 l
+ 5776 2044 l 5831 2056 l 5886 2068 l 5939 2080 l 5991 2092 l
+ 6042 2103 l 6091 2115 l 6140 2127 l 6187 2139 l 6232 2151 l
+ 6277 2163 l 6320 2175 l 6362 2187 l 6402 2199 l 6441 2211 l
+ 6479 2224 l 6515 2237 l 6550 2250 l 6585 2264 l 6619 2278 l
+ 6651 2293 l 6682 2308 l 6712 2323 l 6741 2339 l 6768 2355 l
+ 6794 2371 l 6819 2388 l 6842 2406 l 6865 2423 l 6885 2441 l
+ 6905 2460 l 6923 2478 l 6939 2497 l 6954 2517 l 6968 2536 l
+ 6980 2556 l 6990 2576 l 6999 2597 l 7007 2617 l 7012 2638 l
+ 7017 2658 l 7019 2679 l 7020 2700 l 7019 2721 l 7017 2742 l
+ 7012 2762 l 7007 2783 l 6999 2803 l 6990 2824 l 6980 2844 l
+ 6968 2864 l 6954 2883 l 6939 2903 l 6923 2922 l 6905 2940 l
+ 6885 2959 l 6865 2977 l 6842 2994 l 6819 3012 l 6794 3029 l
+ 6768 3045 l 6741 3061 l 6712 3077 l 6682 3092 l 6651 3107 l
+ 6619 3122 l 6585 3136 l 6550 3150 l 6515 3163 l 6479 3176 l
+ 6441 3189 l 6402 3201 l 6362 3213 l 6320 3225 l 6277 3237 l
+ 6232 3249 l 6187 3261 l 6140 3273 l 6091 3285 l 6042 3297 l
+ 5991 3308 l 5939 3320 l 5886 3332 l 5831 3344 l 5776 3356 l
+ 5720 3369 l 5663 3381 l 5606 3393 l 5547 3406 l 5488 3419 l
+ 5429 3431 l 5370 3444 l 5310 3457 l 5250 3471 l 5190 3484 l
+ 5130 3498 l 5071 3512 l 5012 3526 l 4953 3540 l 4894 3555 l
+ 4837 3569 l 4780 3584 l 4724 3599 l 4669 3615 l 4614 3630 l
+ 4561 3646 l 4509 3662 l 4458 3678 l 4409 3695 l 4360 3712 l
+ 4313 3729 l 4268 3746 l 4223 3764 l 4180 3782 l 4138 3801 l
+ 4098 3820 l 4059 3839 l 4021 3859 l 3985 3879 l 3950 3900 l
+ 3908 3927 l 3869 3954 l 3831 3983 l 3796 4013 l 3762 4045 l
+ 3730 4078 l 3700 4113 l 3671 4149 l 3644 4188 l 3619 4228 l
+ 3595 4271 l 3572 4317 l 3550 4364 l 3529 4415 l 3510 4467 l
+ 3491 4523 l 3474 4581 l 3457 4642 l 3441 4704 l 3426 4770 l
+ 3412 4836 l 3399 4905 l 3386 4974 l 3375 5044 l 3364 5114 l
+ 3354 5182 l 3345 5249 l 3337 5314 l 3330 5375 l 3324 5432 l
+ 3318 5484 l 3314 5531 l 3310 5571 l 3307 5606 l 3305 5635 l
+ 3303 5658 l 3302 5675 l 3301 5687 l 3300 5694 l 3300 5698 l
+
+ 3300 5700 l gs col0 s gr 
+
+
+ 30.000 slw
+% Ellipse
+n 5100 1050 75 75 0 360 DrawEllipse gs col7 0.00 shd ef gr gs col0 s gr
+
+% Ellipse
+n 5550 1575 75 75 0 360 DrawEllipse gs col7 0.00 shd ef gr gs col0 s gr
+
+% Ellipse
+n 6075 2100 75 75 0 360 DrawEllipse gs col7 0.00 shd ef gr gs col0 s gr
+
+% Ellipse
+n 5100 1875 75 75 0 360 DrawEllipse gs col7 0.00 shd ef gr gs col0 s gr
+
+% Ellipse
+n 3007 2672 75 75 0 360 DrawEllipse gs col7 0.00 shd ef gr gs col0 s gr
+
+/Symbol ff 360.00 scf sf
+4350 -450 m
+gs 1 -1 sc (g) col0 sh gr
+/Symbol ff 360.00 scf sf
+5025 -375 m
+gs 1 -1 sc (b) col0 sh gr
+/Symbol ff 360.00 scf sf
+3825 -375 m
+gs 1 -1 sc (d) col0 sh gr
+/Symbol ff 360.00 scf sf
+3225 -375 m
+gs 1 -1 sc (b) col0 sh gr
+/Symbol ff 360.00 scf sf
+3450 -600 m
+gs 1 -1 sc (,) col0 sh gr
+/Times-Roman ff 360.00 scf sf
+3155 2805 m
+gs 1 -1 sc (z) col0 sh gr
+/Times-Roman ff 270.00 scf sf
+5270 -300 m
+gs 1 -1 sc (i) col0 sh gr
+/Times-Roman ff 270.00 scf sf
+4520 -315 m
+gs 1 -1 sc (i) col0 sh gr
+/Times-Roman ff 270.00 scf sf
+4010 -270 m
+gs 1 -1 sc (i) col0 sh gr
+/Times-Roman ff 270.00 scf sf
+3425 -285 m
+gs 1 -1 sc (i) col0 sh gr
+$F2psEnd
+rs
+end

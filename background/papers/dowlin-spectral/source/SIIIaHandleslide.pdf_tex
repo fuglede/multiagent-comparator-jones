@@ -1,0 +1,71 @@
+%% Creator: Inkscape inkscape 0.91, www.inkscape.org
+%% PDF/EPS/PS + LaTeX output extension by Johan Engelen, 2010
+%% Accompanies image file 'SIIIaHandleslide.pdf' (pdf, eps, ps)
+%%
+%% To include the image in your LaTeX document, write
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics{<filename>.pdf}
+%% To scale the image, write
+%%   \def\svgwidth{<desired width>}
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics[width=<desired width>]{<filename>.pdf}
+%%
+%% Images with a different path to the parent latex file can
+%% be accessed with the `import' package (which may need to be
+%% installed) using
+%%   \usepackage{import}
+%% in the preamble, and then including the image with
+%%   \import{<path to file>}{<filename>.pdf_tex}
+%% Alternatively, one can specify
+%%   \graphicspath{{<path to file>/}}
+%% 
+%% For more information, please see info/svg-inkscape on CTAN:
+%%   http://tug.ctan.org/tex-archive/info/svg-inkscape
+%%
+\begingroup%
+  \makeatletter%
+  \providecommand\color[2][]{%
+    \errmessage{(Inkscape) Color is used for the text in Inkscape, but the package 'color.sty' is not loaded}%
+    \renewcommand\color[2][]{}%
+  }%
+  \providecommand\transparent[1]{%
+    \errmessage{(Inkscape) Transparency is used (non-zero) for the text in Inkscape, but the package 'transparent.sty' is not loaded}%
+    \renewcommand\transparent[1]{}%
+  }%
+  \providecommand\rotatebox[2]{#2}%
+  \ifx\svgwidth\undefined%
+    \setlength{\unitlength}{729.69910377bp}%
+    \ifx\svgscale\undefined%
+      \relax%
+    \else%
+      \setlength{\unitlength}{\unitlength * \real{\svgscale}}%
+    \fi%
+  \else%
+    \setlength{\unitlength}{\svgwidth}%
+  \fi%
+  \global\let\svgwidth\undefined%
+  \global\let\svgscale\undefined%
+  \makeatother%
+  \begin{picture}(1,1.16434637)%
+    \put(0,0){\includegraphics[width=\unitlength,page=1]{SIIIaHandleslide.pdf}}%
+    \put(0.16662898,1.04112733){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{}}}%
+    \put(0.10525603,1.03005256){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{d}$}}}%
+    \put(0.40538118,1.02673014){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{e}$}}}%
+    \put(0.80100075,0.90499284){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{f}$}}}%
+    \put(0.80628511,0.70719242){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{h}$}}}%
+    \put(0.80183555,0.57247703){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{i}$}}}%
+    \put(0.81591157,0.43084595){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{g}$}}}%
+    \put(0.80277884,0.23367366){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{c}$}}}%
+    \put(0.10744872,0.11528002){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{a}$}}}%
+    \put(0.40092903,0.12081741){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{b}$}}}%
+    \put(0.25365729,1.0654917){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\alpha$}}}%
+    \put(0.87762655,0.39990046){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\alpha$}}}%
+    \put(0.88427125,0.33238913){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\alpha$}}}%
+    \put(0.89421087,0.79343747){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\beta$}}}%
+    \put(0.87569537,0.74109128){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\beta$}}}%
+    \put(0.25472045,0.08768223){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\beta$}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=2]{SIIIaHandleslide.pdf}}%
+  \end{picture}%
+\endgroup%

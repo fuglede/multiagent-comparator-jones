@@ -1,0 +1,68 @@
+%% Creator: Inkscape inkscape 0.91, www.inkscape.org
+%% PDF/EPS/PS + LaTeX output extension by Johan Engelen, 2010
+%% Accompanies image file 'SII2.pdf' (pdf, eps, ps)
+%%
+%% To include the image in your LaTeX document, write
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics{<filename>.pdf}
+%% To scale the image, write
+%%   \def\svgwidth{<desired width>}
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics[width=<desired width>]{<filename>.pdf}
+%%
+%% Images with a different path to the parent latex file can
+%% be accessed with the `import' package (which may need to be
+%% installed) using
+%%   \usepackage{import}
+%% in the preamble, and then including the image with
+%%   \import{<path to file>}{<filename>.pdf_tex}
+%% Alternatively, one can specify
+%%   \graphicspath{{<path to file>/}}
+%% 
+%% For more information, please see info/svg-inkscape on CTAN:
+%%   http://tug.ctan.org/tex-archive/info/svg-inkscape
+%%
+\begingroup%
+  \makeatletter%
+  \providecommand\color[2][]{%
+    \errmessage{(Inkscape) Color is used for the text in Inkscape, but the package 'color.sty' is not loaded}%
+    \renewcommand\color[2][]{}%
+  }%
+  \providecommand\transparent[1]{%
+    \errmessage{(Inkscape) Transparency is used (non-zero) for the text in Inkscape, but the package 'transparent.sty' is not loaded}%
+    \renewcommand\transparent[1]{}%
+  }%
+  \providecommand\rotatebox[2]{#2}%
+  \ifx\svgwidth\undefined%
+    \setlength{\unitlength}{408.11160859bp}%
+    \ifx\svgscale\undefined%
+      \relax%
+    \else%
+      \setlength{\unitlength}{\unitlength * \real{\svgscale}}%
+    \fi%
+  \else%
+    \setlength{\unitlength}{\svgwidth}%
+  \fi%
+  \global\let\svgwidth\undefined%
+  \global\let\svgscale\undefined%
+  \makeatother%
+  \begin{picture}(1,2.06371563)%
+    \put(0,0){\includegraphics[width=\unitlength,page=1]{SII2.pdf}}%
+    \put(0.2979308,1.8615243){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{}}}%
+    \put(0.56640507,1.03188134){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{d}$}}}%
+    \put(0.72481712,1.83186179){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{f}$}}}%
+    \put(0.37582077,1.02979156){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{c}$}}}%
+    \put(0.18427614,0.20219893){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{a}$}}}%
+    \put(0.71293623,0.21209971){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{b}$}}}%
+    \put(0.45353648,1.90900803){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\alpha$}}}%
+    \put(0.45543738,0.14893388){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\beta$}}}%
+    \put(0.20601786,1.83186179){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{e}$}}}%
+    \put(0.21393829,0.70705724){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\alpha$}}}%
+    \put(0.22772033,1.37266631){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\beta$}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=2]{SII2.pdf}}%
+    \put(0.24066557,1.03782185){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$x$}}}%
+    \put(0.73752379,1.03382167){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$y$}}}%
+  \end{picture}%
+\endgroup%

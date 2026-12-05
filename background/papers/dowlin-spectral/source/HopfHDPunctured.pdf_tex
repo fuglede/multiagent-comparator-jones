@@ -1,0 +1,62 @@
+%% Creator: Inkscape inkscape 0.91, www.inkscape.org
+%% PDF/EPS/PS + LaTeX output extension by Johan Engelen, 2010
+%% Accompanies image file 'HopfHDPunctured.pdf' (pdf, eps, ps)
+%%
+%% To include the image in your LaTeX document, write
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics{<filename>.pdf}
+%% To scale the image, write
+%%   \def\svgwidth{<desired width>}
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics[width=<desired width>]{<filename>.pdf}
+%%
+%% Images with a different path to the parent latex file can
+%% be accessed with the `import' package (which may need to be
+%% installed) using
+%%   \usepackage{import}
+%% in the preamble, and then including the image with
+%%   \import{<path to file>}{<filename>.pdf_tex}
+%% Alternatively, one can specify
+%%   \graphicspath{{<path to file>/}}
+%% 
+%% For more information, please see info/svg-inkscape on CTAN:
+%%   http://tug.ctan.org/tex-archive/info/svg-inkscape
+%%
+\begingroup%
+  \makeatletter%
+  \providecommand\color[2][]{%
+    \errmessage{(Inkscape) Color is used for the text in Inkscape, but the package 'color.sty' is not loaded}%
+    \renewcommand\color[2][]{}%
+  }%
+  \providecommand\transparent[1]{%
+    \errmessage{(Inkscape) Transparency is used (non-zero) for the text in Inkscape, but the package 'transparent.sty' is not loaded}%
+    \renewcommand\transparent[1]{}%
+  }%
+  \providecommand\rotatebox[2]{#2}%
+  \ifx\svgwidth\undefined%
+    \setlength{\unitlength}{393.91782684bp}%
+    \ifx\svgscale\undefined%
+      \relax%
+    \else%
+      \setlength{\unitlength}{\unitlength * \real{\svgscale}}%
+    \fi%
+  \else%
+    \setlength{\unitlength}{\svgwidth}%
+  \fi%
+  \global\let\svgwidth\undefined%
+  \global\let\svgscale\undefined%
+  \makeatother%
+  \begin{picture}(1,0.72452388)%
+    \put(0,0){\includegraphics[width=\unitlength,page=1]{HopfHDPunctured.pdf}}%
+    \put(0.02358194,0.3259713){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$X_{1}$}}}%
+    \put(0.58364119,0.34192965){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{1}$}}}%
+    \put(0.3333583,0.34205335){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$X_{2}$}}}%
+    \put(0.86071723,0.34201208){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$O_{2}$}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=2]{HopfHDPunctured.pdf}}%
+    \put(0.04208667,0.61691301){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$p$}}}%
+    \put(0.80725459,0.66200472){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\alpha$}}}%
+    \put(0.8463155,0.02407096){\color[rgb]{0,0,0}\makebox(0,0)[lb]{\smash{$\beta$}}}%
+  \end{picture}%
+\endgroup%

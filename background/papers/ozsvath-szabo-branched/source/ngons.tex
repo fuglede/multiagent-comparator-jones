@@ -1,0 +1,676 @@
+\section{The link surgeries spectral sequence}
+\label{sec:LinkSurgeries}
+
+In this section, we turn our attention away from branched
+double-covers, and consider the case of a general three-manifold $Y$.
+Our aim here is to describe a generalization of the surgery long exact
+sequence for the case of multi-component links in $Y$. In the course
+of making this generalization, we give a quick (and slightly stronger)
+proof of the long exact sequence based on associativity properties of
+the holomorphic polygon construction, combined with some homological
+algebra discussed in Subsection~\ref{sec:MCone}.  But first, we
+introduce some notation.
+
+Let $L=K_1\cup...\cup K_\ell$ be an $\ell$-component, framed link in a
+three-manifold $Y$.  A ``multi-framing'' is a vector
+$\MulFram=(m_1,...,m_\ell)$, where each $m_i\in \{0,1,\infty\}$. For a
+multi-framing, there is a three-manifold $Y(\MulFram)$, which is
+obtained from $Y$ by performing $m_i$-framed surgery on the component
+$K_i$ for $i=1,...,n$. As usual, when $m_i=\infty$, this means no
+surgery, $m_i=0$ this means $\lambda_i$-framed surgery, and when
+$m_i=1$, this is surgery of type $\mu_i+\lambda_i$.
+
+We give the set $\{0,1,\infty\}^\ell$ the lexicographical ordering
+(with the understanding that $0<1<\infty$). If
+$I\in\{0,1,\infty\}^\ell$, we call $I'$ an {\em immediate successor} of
+$I$ if $I=(m_1,...,m_\ell)$ and $I'=(m_1',...,m_\ell')$ if there is
+some $j$ so that for all $i\neq j$, $m_i=m_i'$, while $m_j<m_j'$,
+excluding the case where $m_j=0$ and $m_j'=\infty$. Clearly, if $I'$ is
+an immediate successor of $I$, there is a corresponding map on Floer homology 
+$$\Ga_{I<I'}\colon \HFa(Y) \longrightarrow \HFa(Y')$$
+associated to the single two-handle addition.
+
+We now state the link surgeries spectral sequence alluded to in the
+introduction:
+
+\begin{theorem}
+\label{thm:LinkSpecSeq}
+There is a spectral sequence whose $E^1$ term is $\bigoplus_{I\in
+\{0,1\}^\ell}\HFa(Y(I))$, all of whose differentials 
+respect the filtration given by the dictionary ordering on $\{0,1\}^\ell$,
+and whose $d_1$ differential is obtained by adding all $\Ga_{I<I'}$
+(where $I'$ is an immediate successor of $I$). 
+\end{theorem}
+
+\begin{remark}
+\label{rmk:Flatten}
+It is sometimes convenient to pass from ``cubically filtered''
+complexes as described above to $\Z$-filtered ones. This procedure --
+``flattening'' the cube (c.f.~\cite{Khovanov}) -- is done, for
+example, by letting $E^1_m=
+\bigoplus_{\{I\in\{0,1\}^\ell\big|\sum_{i=1}^\ell I_i=m\}}
+E^1_{I}$. Note that the length of this filtration is one greater
+than the
+number of components of the link.
+\end{remark}
+
+\begin{remark}
+Although we have stated Theorem~\ref{thm:LinkSpecSeq} for $\HFa$,
+the same result can be established for $\HFp$,
+with some notational changes.
+\end{remark}
+
+Before proceeding to the proof, we indulge in a purely
+homological-algebraic digression. The algebraic here was inspired by a
+conversation with Paul Seidel, who communicated to us some version of
+Lemma~\ref{lemma:MCone}.
+
+
+\subsection{Mapping cones}
+\label{sec:MCone}
+
+We begin with some terminology.
+
+Let $A_1$ and $A_2$ be a pair of chain complexes.  A chain map
+$$\phi\colon A_1 \longrightarrow A_2$$ is called a {\em
+quasi-isomorphism} if the induced map on homology is an
+isomorphism. Two chain complexes $A_1$ and $A_2$
+are said to be {\em quasi-isomorphic}
+if there is a third chain complex $B$ and 
+a pair of quasi-isomorphisms $\phi_1\colon A_1 \longrightarrow B$ and 
+$\phi_2\colon A_2 \longrightarrow B$.
+
+Recall that if we have a chain map between chain complexes
+$f_1\colon A_1 \longrightarrow A_2$, we can form its mapping cone
+$\MCone(f_1)$, whose underlying module is the
+direct sum $A_1\oplus A_2$, endowed with the differential 
+$$\partial =
+\left(
+\begin{array}{ll}
+\partial_1 & 0 \\
+f_1 & \partial_2
+\end{array}
+\right),$$
+where here $\partial_i$ denotes the differential for the chain complex
+$A_i$.
+(When working with coeffients in characteristic different from $2$, 
+for the above
+formula to work, we adopt the convention that for a chain map,
+$\partial_2 \circ f_1 + f_1\circ \partial_1=0$.)
+Recall that there is a short exact sequence of chain complexes
+$$
+\begin{CD}
+0@>>> A_2@>{\iota}>> \MCone(f_1) @>{\pi}>> A_1 @>>> 0.
+\end{CD}$$
+This induces a long exact sequence, for which the connecting
+homomorphism is the map on homology induced by $f_1$.
+
+The mapping cylinder is natural in the following sense.
+Suppose that we have a diagram of chain complexes
+$$
+\begin{CD}
+A_1 @>{f_1}>> A_2 \\
+@V{\psi_1}VV @VV{\psi_2}V \\
+B_1 @>{g_1}>> B_2 \\
+\end{CD}
+$$
+which commutes up to homotopy, then there is an induced map 
+$$m(\psi_1,\psi_2)\colon \MCone(f_1) \longrightarrow \MCone(g_1)$$
+which fits into the following diagram, where the rows are exact and
+the squares are homotopy-commutative:
+$$
+\begin{CD}
+0@>>> A_2@>>> \MCone(f_1) @>>> A_1 @>>> 0 \\
+&& @V{\psi_2}VV @V{m(\psi_1,\psi_2)}VV @VV{\psi_1}V \\
+0@>>> B_2@>>> \MCone(g_1) @>>> B_1 @>>> 0.
+\end{CD}
+$$
+
+\begin{lemma}
+\label{lemma:MCone}
+Let $\{A_i\}_{i=1}^\infty$ be a collection of chain maps and let
+$$\{f_i\colon A_i\longrightarrow A_{i+1}\}_{i\in\Z}$$
+be a collection of chain maps  satisfying the following 
+two properties:
+\begin{enumerate}
+\item
+\label{item:NearlyChain}
+$f_{i+1}\circ f_i$ is chain homotopically trivial, by a 
+chain homotopy
+$$H_i\colon A_i\longrightarrow A_{i+2}$$
+\item
+\label{item:Composite}
+the difference
+$$f_{i+2}\circ H_i-H_{i+1}\circ f_i\colon A_i \longrightarrow A_{i+3}$$ 
+is a quasi-isomorphism.
+\end{enumerate}
+Then, $\MCone(f_2)$ is quasi-isomorphic to $A_4$.
+\end{lemma}
+
+\begin{proof}
+Hypothesis~\eqref{item:NearlyChain} shows that the maps induced on
+homology by the $f_i$ fit together to form a chain complex:
+\begin{equation}
+\label{eq:CxHom}
+\begin{CD}
+...H_*(A_1) @>{f_1}>> H_*(A_2)@>{f_2}>> H_*(A_3) @>{f_3}>> H_*(A_4) ...
+\end{CD}
+\end{equation}
+
+Letting $\psi_i=f_{i+2}\circ H_i+H_{i+1}\circ f_i\colon A_i
+\longrightarrow A_{i+3}$, then Hypothesis~\eqref{item:NearlyChain}
+proves that $\psi_i$ is a chain map; and indeed that the square 
+\begin{equation}
+\label{eq:HoSquare}
+\begin{CD}
+A_i@>{f_i}>> A_{i+1} \\
+@V{\psi_i}VV @VV{\psi_{i+1}}V \\
+A_{i+3} @>{f_{i+3}}>> A_{i+4}
+\end{CD}
+\end{equation}
+commutes up to homotopy. 
+
+Next, define 
+$\alpha_i\colon M(f_{i}) \longrightarrow A_{i+2}$ by:
+$$\alpha_i(a_i,a_{i+1})=H_i(a_i)-f_{i+1}(a_{i+1}),$$
+and 
+$\beta_i\colon A_i\longrightarrow M(f_{i+1})$
+by
+$$\beta_i(a_i)=(f_i(a_i),H_i(a_i)).$$
+Now, $$\alpha_{i+1}\circ \beta_i=\psi_i,$$
+which is a quasi-isomorphism. 
+
+Moreover, consider the diagram:
+\begin{equation}
+\label{eq:HoLadder}
+\begin{CD}
+A_2 @>{f_2}>> A_3 @>{\iota_3}>> \MCone(f_2) @>{\pi_3}>> A_2 @>{f_2}>> A_3\\
+@V{=}VV @V{=}VV @V{\alpha_2}VV @V{\psi_2}VV @V{\psi_3}VV \\
+A_2 @>{f_2}>> A_3 @>{f_3}>> 
+A_4 @>{f_4}>> A_5 @>{f_5}>>  A_6\\
+@V{\psi_2}VV @V{\psi_3}VV @V{\beta_4}VV @V{=}VV @V{=}VV \\
+A_5 @>{f_5}>> A_6 @>{\iota_6}>> \MCone(f_5) @>{\pi_5}>> A_5 @>{f_5}>> 
+A_6
+\end{CD}
+\end{equation}
+The map $X\colon M(f_2)\longrightarrow A_5$ defined by
+$$X(a_2,a_3)=H_2(a_2) + f_3(a_3)$$ gives a chain homotopy between
+$\psi_2\circ \pi$ and $f_4\circ \alpha$, while the map $Y \colon A_3
+\longrightarrow M(f_5)$ defined by $$Y(a_3)=(H_3 a_3, 0)$$ gives a
+chain homotopy between $f_3\circ \beta_4$ and $\iota\circ \psi_3$.
+Thus, all the squares in Diagram~\eqref{eq:HoLadder} commute up to
+homotopy, and the maps induced on homology on the top and bottom rows
+are exact.  From the five-lemma, it follows that the map induced on
+homology $\beta_4\circ \alpha_2$ is also an isomorphism. Thus (in view
+of the fact that $\alpha_{5}\circ\beta_4$ is a quasi-isomorphism, we
+conclude $\beta_4$ and hence $\alpha_2$ is a quasi-isomorphism.
+\end{proof}
+
+It is useful to interpret Lemma~\ref{lemma:MCone} in the following
+terms. Under the hypotheses of that lemma,
+we can form an ``iterated mapping cone'' 
+$\MCone(f_1,f_2,f_3)$ whose underlying module is
+$A_1\oplus A_2 \oplus A_3$, and whose differential is given by the matrix
+\begin{equation}
+\label{eq:Reformulate}
+\partial=
+\left(
+\begin{array}{lll}
+\partial_1 & 0 & 0 \\
+f_1 & \partial_2 & 0 \\
+H_1 & f_2 & \partial_3
+\end{array}
+\right).
+\end{equation}
+Indeed, Hypothesis~\eqref{item:NearlyChain} guarantees that 
+$\partial$ determines a differential on
+$\MCone(f_1,f_2,f_3)$.  
+Lemma~\ref{lemma:MCone} can be interpreted as saying that
+$H_*(\MCone(f_1,f_2,f_3))=0$. Now, there is a short exact sequence
+$$
+\begin{CD}
+0@>>> A_3@>>> \MCone(f_1,f_2,f_3) @>>>\MCone(f_1) @>>>0,
+\end{CD}$$
+and the connecting homomorphism $$H_*(\MCone(f_1))\longrightarrow
+H_*(A_3)$$ is the map on homology induced by the map $\alpha_1$ in the
+above lemma.
+
+\subsection{Pseudo-holomorphic $n$-gons}
+\label{sec:NGons}
+
+With the above homological algebra in place, we proceed to the geometrical
+underpinnings of Theorem~\ref{thm:LinkSpecSeq}.
+We will make heavy use of the pseudo-holomorphic polygon construction,
+c.f.~\cite{FOOO}, \cite{QAssoc}, \cite{Silva} and its relationship
+with Heegaard Floer homology, as explained in
+Section~\ref{HolDisk:sec:HolTriangles} of~\cite{HolDisk}. We recall
+this construction very briefly here.
+
+Let $\Sigma$ be a connected, closed, oriented two-manifold of genus $g$,
+and fix $(m+1)$ $g$-tuples of attaching circles $\{\etas^{i}\}_{i=1}^m$.
+Specifically, for each fixed $i$, the set
+$\etas^i=\{\eta^i_j\}_{j=1}^g$ is a collection of $g$
+pairwise disjoint,
+homologically linearly independent, embedded curves in $\Sigma$. We choose
+also a reference point $\Sigma$ disjoint from all the $\eta^i_j$. 
+In the terminology of~\cite{HolDisk}, 
+this data $(\Sigma,\etas^0,...\etas^m,z)$ is called a pointed Heegaard
+$(m+1)$-tuple.
+We have a map of groups 
+$$\fa_{\eta^0,...,\eta^m}\colon
+\bigotimes_{i=1}^m\CFa(Y_{\eta^{i-1},\eta^i}) \longrightarrow
+\CFa(Y_{\eta^0,\eta^m}),$$
+where here $Y_{\eta^i,\eta^j}$ denotes the
+three-manifold described by the Heegaard diagram
+$(\Sigma,\etas^i,\etas^j)$.  This map is obtained by counting
+pseudo-holomorphic $m+1$-gons in $\Sym^g(\Sigma)$ which are disjoint
+from the subvariety $\{z\}\times\Sym^{g-1}(\Sigma)$. 
+
+More precisely, let ${\mathbb T}_{\eta^i}$ denote the $g$-dimensional
+torus $\eta^i_1\times...\times\eta^i_g$ in the $g$-fold symmetric
+product $\Sym^g(\Sigma)$. A {\em Whitney $(m+1)$-gon} is a map
+$u$ from the standard $(m+1)$-gon into $\Sym^g(\Sigma)$
+which maps the $i^{th}$ edge into ${\mathbb T}_{\eta^i}$ (where here the edges are labelled $0,...,m$). Fixing 
+$\x_i\in{\mathbb T}_{\eta^{i-1}}\cap{\mathbb T}_{\eta^{i}}$ and
+$\y\in{\mathbb T}_{\eta^0}\cap{\mathbb T}_{\eta^{m}}$,
+we let $\pi_2(\x_1,...,\x_m,\y)$ denote the set of homotopy classes
+of Whitney $(m+1)$-gons
+which, 
+for $i=1,...m$, map the vertex between the $(i-1)^{st}$ and the $i^{th}$
+edge to $\x_i$ and the vertex between
+$m^{th}$ and $0^{th}$ edges to $\y$.
+
+For fixed $\varphi\in\pi_2(\x_1,...,\x_m,\y)$, we let $\ModFlow(\varphi)$
+denote the set of pseudo-holomorphic representatives for $\varphi$.
+With this notation in place, then, the map $\fa_{\eta^0,...,\eta^m}$ (when $m>1$) is defined by
+$$\fa_{\eta^0,...,\eta^m}(\x_1\otimes...\otimes\x_m)=\sum_{\y\in{\mathbb T}_{\eta^0}\cap{\mathbb
+    T}_{\eta^m}}
+\sum_{\{\varphi\in\pi_2(\x_1,...,\x_m,\y)\big|\Mas(\varphi)=0,n_z(\varphi)=0\}}
+\big(\#\ModFlow(\varphi)\big)\cm\y,$$
+where here $n_z(\varphi)$ denotes the intersection number of $\varphi$
+with the subvariety $\{z\}\times \Sym^{g-1}(\Sigma)\subset
+\Sym^g(\Sigma)$, and $\Mas(\varphi)$ denotes the expected dimension
+of the moduli space $\ModFlow(\varphi)$ (i.e.  the Maslov index of
+$\varphi$, c.f.~\cite{FloerMaslov}, \cite{SalamonZehnder}).  In the
+special case where $m=1$, we sum over homotopy classes wih
+$\Mas(\varphi)=1$, and count points in the quotient space
+$\ModFlow(\varphi)/\R$. Thus, when $m=1$, the map
+$\fa_{\eta^0,\eta^1}$ is simply the differential for the Heegaard Floer
+chain complex for $Y_{\eta^0,\eta^1}$, and when $m=2$,
+$\fa_{\eta^0,\eta^1,\eta^2}$ is the chain map induced from the counts of
+pseudo-holomorphic triangles.
+
+These maps are well-known to satisfy a generalized associativity
+property, c.f.~\cite{FOOO}, \cite{QAssoc}, \cite{Silva}:
+\begin{equation}
+\label{eq:Associativity}
+\sum_{0\leq i < j \leq m}
+\fa_{\eta^{i},\eta^{i+1},...\eta^{j}}\circ
+\fa_{\eta^0,...\eta^{i-1},\eta^i,\eta^j,...,\eta^m} = 0.
+\end{equation}
+For example, when $m=1$, the above associativity statement is the is
+equivalent to the fact that the square of the differential for
+$\CFa(Y_{\eta^0 \eta^1})$
+is trivial.
+When $m=2$, associativity asserts that the maps induced by holomorphic
+triangles are chain maps, and when $m=3$, it states that the triangle
+pairing is associative, up to chain homotopy (hence the name).
+Thinking of the tuples $\etas^0,...,\etas^m$
+as corresponding to edges of an $(m+1)$-gon, we see that
+for any pair of edges, there is
+a corresponding degeneration of the $(m+1)$-gon as a juxtaposition of a 
+pair of $a$- and $b$-gons, with $a+b-3=m$. The above sum a composition
+over all such degenerations of the corresponding composition of maps.
+
+We can construct Heegaard diagrams for the $Y(I)$ as follows.  Given
+$Y$ with the framed link $L$, we can construct a Heegaard triple
+$(\Sigma,\alphas,\betas,\gammas,z)$, where here
+$\beta_{1},...,\beta_\ell$ are meridians for the links,
+$\gamma_1,...,\gamma_\ell$ are corresponding framing curves (and
+$\gamma_{\ell+1},...,\gamma_g$ are exact Hamiltonian translates of
+$\beta_{\ell+1},...,\beta_g$).  (For more on the construction this
+diagram, see Section~\ref{HolDiskFour:sec:ECobord}
+of~\cite{HolDiskFour}. In the terminology of that paper, the Heegaard
+triple we are considering is the Heegaard triple subordinate to some
+bouquet for the framed link $L$.)  We also choose curves
+$\delta_1,...,\delta_\ell$ to be corresponding curves representing the
+framings obtained by adding meridians to the original framings (and
+$\delta_{\ell+1},...,\delta_{g}$ are exact Hamiltonian translates of
+the $\beta_{\ell+1},...,\delta_{g}$).  Given
+$I\in\{0,1,\infty\}^\ell$, let $\etas(I)=\{\eta_1,...,\eta_g\}$ denote
+the $g$-tuple of attaching circles, where here
+$$\eta_i=\left\{\begin{array}{ll} \beta_i & {\text{if $i>n$ or
+$m_i=\infty$}} \\ \gamma_i & {\text{if $m_i=0$}} \\ \delta_i &
+{\text{if $m_i=1$.}}
+\end{array}\right.$$
+Thus, a Heegaard diagram for $Y(\MulFram)$ is given by
+$(\Sigma,\alphas,\etas(\MulFram),z)$.
+
+Given a sequence of multi-framings $\MulFram^0<...<\MulFram^k$,
+there is an induced map
+$$D_{\MulFram^0<...<\MulFram^k}
+\colon \CFa(Y(I^0))\longrightarrow \CFa(Y(I^k))$$
+defined by 
+\begin{equation}
+\label{eq:DefDiff}
+D_{\MulFram^0<...<\MulFram^k}(\xi) =
+\fa_{\alpha,\eta(\MulFram^0),...,\eta(\MulFram^k)}(\xi\otimes
+\Thetaa_1\otimes ...\otimes \Thetaa_k),
+\end{equation}
+where $\Thetaa_i$ are cycles
+representing the canonical top-dimensional
+generators for $\HFa$ of
+$Y_{\eta(I^i),\eta(I^{i+1})}$, which is a connected
+sum of several copies of $(S^2\times S^1)$.
+(We will be lax about distinguishing here between 
+intersection points
+in ${\mathbb T}_{\eta(I^i)}\cap {\mathbb T}_{\eta(I^{i+1})}$
+and generators of the homology groups
+$\HFa(\#^k(S^2\times S^1))$; after all,
+one can equip this three-manifold with a Heegaard diagram for which
+the intersection points all correspond to closed chains, and hence each
+generator is represented by a unique intersection point.)
+
+Let $X=\bigoplus_{I\in \{0,1,\infty\}^\ell} \CFa(Y(I))$, endowed with the map
+$$D \colon X \longrightarrow X,$$ defined by $$D \xi =
+\sum_{J}\sum_{\{I=I^1<...<I^k=J\}} D_{I^1<...<I^k}(\xi),$$
+where here  the
+index set of the inner sum is the set of all increasing sequences
+connecting $I$ to $J$, with the property that for all $i=1,...,k+1$,
+$I^{i+1}$ is an immediate successor of $I^{i}$.
+
+\begin{lemma}
+\label{lemma:ModelCalc}
+Fix $I, J\in \{0,1,\infty\}^\ell$.
+We have that
+$$\sum_{I=I^0<I^1<...<I^k=J}\fa_{\eta(I^0),...,\eta(I^k)}(\Thetaa_1\otimes...\otimes\Thetaa_k)\equiv 0,$$
+where again the sum is taken over sequences with the property that $I^{i+1}$
+is an immediate successor of $I^i$.
+\end{lemma}
+
+\begin{proof}
+We consider the case where $k>2$. In this case, there is a juxtaposition
+of triangles representing
+$$\fa_{\eta(I^0),\eta(I^1)\eta(I^2)}\circ 
+\fa_{\eta(I^0),\eta(I^2),\eta(I^3)}\circ ...
+\circ \fa_{\eta(I^0),\eta(I^i),\eta(I^{i+1})}\circ ... 
+\circ \fa_{\eta(I^0),\eta(I^{k-1}),\eta(I^{k})}.
+$$ This juxtaposition gives rise to an $(k+1)$-gon 
+$\varphi\in\pi_2(\Thetaa_1,...,\Thetaa_k,\Theta)$,
+with $\cald(\varphi)\geq 0$ and $n_z(\varphi)=0$, 
+where here $\Theta\in{\mathbb T}_{\eta(I^0)}\cap {\mathbb
+T}_{\eta(I^k)}$.  By additivity of the Maslov index, this $k+1$-gon has
+$\mu(\varphi)=k-2$; it is also easily seen to have
+$n_z(\phi)=0$. It follows  that there are no $k+1$-gons
+$\varphi'\in \pi_2(\Thetaa_1,...,\Thetaa_k,\Thetaa')$ with
+$\Mas(\varphi')=0$ and $\cald(\phi')\geq 0$. 
+
+Consider now the case where $k = 2$. In this case, $I$ and $J$ differ
+in at least one place, and at most two.
+
+If $I$ and $J$ differ in one place, a direct inspection of the
+Heegaard triple (which leads to the ``blowup formula'' in
+~\cite{HolDiskFour}) shows that the maps cancel in pairs.  This is
+spelled out in Proposition~\ref{HolDiskTwo:prop:HoClassesCancel}
+of~\cite{HolDiskTwo}.
+
+If they differ in two places, there are two choices for $I^1$ with
+$I=I^0<I^1<J=I^2$. For each possible $I^1$, it is the case that
+$$\fa_{\eta(I^0),\eta(I^1),\eta(I^2)}(\Thetaa_1\otimes\Thetaa_2)=\pm \Thetaa_3.$$
+One can see this by explicitly drawing the Heegaard triple, which
+splits into torus summands, as in~\cite{HolDiskFour}. (See also
+Proposition~\ref{prop:STwoSOne} below.)  Since there are two choices,
+they cancel in the sum, modulo two. 
+
+Indeed, it is straightforward to give all triangles orientations so
+that the cancellation takes place with coefficients in $\Z$, as
+well. For example, for fixed $I$ and $J$ which differ in two places,
+and for which we have a sequence of immediate successors of the form
+$I<K<J$; we have exactly one other sequence of immediate successors
+$I<L<J$. Label these two possible intermediate mult-framings so that
+$K<L$. We then define orientations on the triangles (and choose our canonical
+generators for all the $Y_{\eta(I),\eta(I')}$) so that
+$$\fa_{\eta(I),\eta(K),\eta(J)}(\Thetaa_1\otimes\Thetaa_2) =\Thetaa_3,$$
+while $$\fa_{\eta(I),\eta(L),\eta(J)}(\Thetaa_1\otimes\Thetaa_2)
+=-\Thetaa_3.$$
+
+In the case where $k=1$, the stated relation is simply the one that
+$\Thetaa_1$ is a cycle.
+\end{proof}
+
+\begin{prop}
+\label{prop:DisDiff}
+The  map $D$ from Equation~\eqref{eq:DefDiff}
+satisfies $D^2=0$.
+\end{prop}
+
+\begin{proof}
+This follows from the associativity formula (Equation~\eqref{eq:Associativity})
+for the
+Heegaard tuple
+$(\Sigma,\alphas,\etas(I^1), ...., \etas(I^k),z)$,
+together with Lemma~\ref{lemma:ModelCalc}. Specifically, 
+according to that lemma, 
+the only degenerations in Equation~\eqref{eq:Associativity}
+which do not contribute $0$ to the sum
+are the ones which involve $\alphas$ in both polygons.
+Those, in turn, are the various components of $D^2$.
+
+Strictly speaking, for this result to hold over $\Z$ (not just over
+$\Zmod{2}$), note that Lemma~\ref{lemma:ModelCalc} holds for
+particular orientations on the spaces of triangles for
+$$(\Sigma,\eta(I^0),\eta(I^1),\eta(I^2)),$$
+where here $I^0<I^1<I^2$ are immediate
+successors. In fact, it is straightforward to see that such a system
+of orientations can be used to induce a coherent orientation on all
+the polygons, so that associativity still holds, and hence the result holds
+over $\Z$, as well.
+\end{proof}
+
+In view of Proposition~\ref{prop:DisDiff}, we can think of
+$X$ is a chain complex, endowed with the differential $D$.
+We can define some other associated complexes as follows.
+If $S\subset \{0,1,\infty\}^\ell$ is a subset
+with the property that for each $I,J\in S$, for
+all $K\in\{0,1,\infty\}^\ell$ with $I<K<J$, we also have that $K\in S$,
+then we let $X(S)$ denote the group 
+$\bigoplus_{I\in S}\CFa(Y(I))$ endowed with the differential naturally induced by $D$.
+
+
+With all the notational background, we are now ready to prove a strong form
+of the surgery long exact sequence for a single knot in a three-manifold $Y$.
+
+\begin{theorem}
+\label{thm:KnotCase}
+Let $K$ be a framed knot in a three-manifold $Y$, and let 
+$$\fa\colon \CFa(Y_0(K))\longrightarrow \CFa(Y_1(K))$$
+denote the chain map
+induced by the cobordism. Then, the chain complex $\CFa(Y)$ is
+quasi-isomorphic to the
+mapping cone of $\fa$.
+\end{theorem}
+
+\begin{proof}
+  To start, let $(\Sigma,\alphas,\betas,\gammas,\deltas,z)$ denote the
+  associated Heegaard quintuple. In particular, $Y_{\alpha,\beta}$,
+  $Y_{\alpha,\gamma}$ $Y_{\alpha,\delta}$ describe $Y$, $Y_0$, and
+  $Y_1$ respectively, and the remaining three-manifolds on the
+  boundary describe $\#^{g-1}(S^2\times S^1)$.  Indeed, to fit
+  precisely with the hypotheses of that lemma, we choose infinitely
+  many copies of the $g$-tuples $\betas$, $\gammas$, and $\deltas$
+  (denoted $\betas^{(i)}$, $\gammas^{(i)}$, $\deltas^{(i)}$ for
+  $i\in\Z$), all of which are generic exact Hamiltonian perturbations
+  of one another, in the interest of admissibility (in the sense of
+  Subsection~\ref{HolDisk:subsec:Admissibility} of~\cite{HolDisk}).
+  
+  In this case, the chain map we described earlier $X$ splits (as a
+  module) as $\CFa(Y_{0})\oplus \CFa(Y_1)
+  \oplus\CFa(Y)$, and its
+  differential decomposes as \begin{equation} \label{eq:BigDiff}
+  \partial= \left(\begin{array}{lll} D_{0} & 0 & 0 \\ D_{0<1} & D_{1}
+  & 0 \\ D_{0<1<\infty} & D_{1<\infty} & D_{\infty} \end{array} \right).
+  \end{equation}
+  
+  Letting $\CFa(Y)$, $\CFa(Y_0)$, and $\CFa(Y_1)$ play the roles of
+  $A_1$, $A_2$, and $A_3$ respectively, the various components
+  of the differential play the roles of the $f_i$ and $H_i$
+  (compare Equations~\eqref{eq:BigDiff} and~\eqref{eq:Reformulate}),
+
+  Indeed, $A_{3i+1}$, $A_{3i+2}$ and $A_{3i+3}$ all represent
+  $\CFa(Y_0)$, $\CFa(Y_1)$ and $\CFa(Y)$ respectively, only now we use the
+  various translates of the $\betas$, $\gammas$, and $\deltas$;
+  in particular $A_{3i+1}$ is the Floer complex $\CFa(\alphas,\betas^{(i)})$.
+  
+  Hypothesis~\eqref{item:NearlyChain} of Lemma~\ref{lemma:MCone}
+  follows at once from the fact that $D$ is a chain complex
+  (Proposition~\ref{prop:DisDiff}).
+
+
+  It remains to verify Hypothesis~\eqref{item:Composite} of
+  Lemma~\ref{lemma:MCone}.
+
+  Let $\theta_i$ be the chain homotopy equivalences induced by
+  equivalences of Heegaard diagrams; e.g.  $\theta_{3i}$
+  is the chain map $\CFa(\alphas,\betas^{(i)})
+  \longrightarrow\CFa(\alphas,\betas^{(i+1)})$ 
+  obtained by product with the canonical generator
+  $\Thetaa_{\beta^{(i)},\beta^{(i+1)}}$). 
+
+  We claim that $$f_{3}\circ H_1+H_{2}\circ f_1\colon
+  A_1\longrightarrow A_4$$ is chain homotopic to $\theta_1$, and the
+  chain homotopy is given by $$ \x\mapsto
+  f_{\alpha,\beta,\gamma,\delta,\beta^{(i)}}(\x\otimes
+  \Thetaa_{\beta,\gamma}\otimes\Thetaa_{\gamma\delta}\otimes
+  \Thetaa_{\delta,\beta^{(1)}}).  $$ This in turn follows at once from
+  associativity, together with the fact that 
+  \begin{equation}
+        \label{eq:CanonicalSquare}
+  f_{\beta,\gamma,\delta,\beta^{(1)}} (\Thetaa_{\beta,\gamma}\otimes
+  \Thetaa_{\gamma,\delta}\otimes \Thetaa_{\delta,\beta^{(1)}})=
+  \Thetaa_{\beta,\beta^{(1)}}.  
+  \end{equation}
+   This latter equality follows from a
+  direct inspection of the Heegaard diagram for the quadruple
+  $(\Sigma,\betas,\gammas,\deltas,\betas^{(1)},z)$.  (i.e. the count
+  of pseudo-holomorphic pentagons), as illustrated in
+  Figures~\ref{fig:Square} and ~\ref{fig:RestOfSquare}.
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{Square.eps}}}
+\caption{\label{fig:Square}
+{\bf A holomorphic quadrilateral.}
+The shaded quadrilateral has a unique holomorphic representative
+(by the Riemann mapping theorem), while the one indicated with
+the  hatching does not,
+as it has both positive and negative local multiplicities,
+as indicated by the two directions in the hatching.}
+\end{figure}
+
+% export 60%. Move ellipses to end
+
+\begin{figure}
+\mbox{\vbox{\epsfbox{RestOfSquare.eps}}}
+\caption{\label{fig:RestOfSquare}
+  {\bf Other factors of the holomorphic quadrilateral.}  We have
+  illustrated here a Heegaard quadruple (in a genus one surface) whose
+  four boundary components are $S^2\times S^1$. In the homotopy class
+  indicated by the shaded quadrilateral $\varphi_i\in
+  \pi_2(\Thetaa_{\beta_i,\gamma_i},\Thetaa_{\gamma_i,\delta_i},\Thetaa_{\delta_i,\beta_i'},\Thetaa_{\beta_i',\beta_i})$,
+  there is a moduli space of pseudo-holomorphic quadrilaterals which
+  is clearly one-dimensional, parameterized by a cut at the vertex
+  where $\gamma_i$ and $\delta_i$ meet.  We take the connected sum of
+  $g-1$ copies of this picture (at the reference point $z$) with the
+  picture illustrated in Figure~\ref{fig:Square} to obtain the general
+  case of the quadrilateral considered in the proof of
+  Theorem~\ref{thm:KnotCase}.}
+\end{figure}
+
+  In Figure~\ref{fig:Square}, we consider the special case where the
+  genus $g=1$. In the picture, and in the following discussion,
+  $\beta^{(1)}_1$ is denoted $\beta'_1$. The four corners of the
+  shaded quadrilateral are the canonical generators
+  $\Thetaa_{\beta_1,\gamma_1}$, $\Thetaa_{\gamma_1,\delta_1}$,
+  $\Thetaa_{\delta_1,\beta'_1}$, and $\Thetaa_{\beta'_1,\beta_1}$ (read
+  in clockwise order). Indeed, it is straightforward to see (by
+  passing to the universal cover), that the shaded quadrilateral
+  represents the only homotopy class $\varphi_1$ of Whitney
+  quadrilaterals with $n_z(\varphi_1)=0$ and all of whose local
+  multiplicities are non-negative.  By the Riemann mapping theorem,
+  now, this homotopy class $\varphi_1$ has a unique holomorphic
+  representative $u_1$. (By contrast, we have also pictured here 
+  another Whitney quadrilateral with  hatchings, 
+  whose local multiplicities are all
+  $0$, $+1$, and $-1$; $+1$ at the region where the hatchings go in
+  one direction and $-1$ where they go in the other.)
+
+  
+  For the general case ($g>1$), we take the connected sum of the case
+  illustrated in Figure~\ref{fig:Square} with $g-1$ copies of the
+  torus illustrated in Figure~\ref{fig:RestOfSquare}. In this picture,
+  we have illustrated the four curves $\beta_i$, $\gamma_i$,
+  $\delta_i$, $\beta'_i$ for $i>1$, which are Hamiltonian translates
+  of one another.  Now, there is a homotopy class of quadrilateral
+  $\varphi_i\in
+  \pi_2(\Thetaa_{\beta_i,\gamma_i},\Thetaa_{\gamma_i,\delta_i},
+  \Thetaa_{\delta_i,\beta_i'},\Thetaa_{\beta_i',\beta_i})$, and a
+  forgetful map $\ModFlow(\phi)\longrightarrow \ModRect$ which
+  remembers only the conformal class of the domain (where here
+  $\ModRect$ denotes the module space of conformal classes of disks
+  with four marked boundary points, also referred to simply as
+  quadrilaterals). Both moduli spaces are one-dimensional (the first
+  moduli space is parameterized by
+  the length of the cut into the region, while the second is
+  parameterized by the ratio of the length to the width, after the
+  quadrilateral is uniformized to a rectangle). By Gromov's
+  compactness theorem, the forgetful map is proper; and it is easy to
+  see that this it has degree one, and hence for some generic
+  conformal class of quadrilateral, there is a unique
+  pseudo-holomorphic quadrilateral whose domain has the specified
+  conformal class. Now, letting $u_1$ (the pseudo-holomorphic
+  representative of the homotopy class $\varphi_1$ described in the
+  previous paragraph) determine the conformal class of the rectangle,
+  we let $u_i$ for $i>1$ be the pseudo-holomorphic representatives for
+  $\phi_i$ whose domain supports the same conformal class.  Then
+  $u_1\times... \times u_g\in \varphi_1\times...\times\varphi_g$ is
+  easily seen to be the unique holomorphic quadrilateral in
+  $\pi_2(\Thetaa_{\beta,\gamma},\Thetaa_{\gamma,\delta},
+  \Thetaa_{\delta,\beta'},\Thetaa_{\beta',\beta})$, hence proving
+  Equation~\eqref{eq:CanonicalSquare} which, in turn, yields
+  Hypothesis~\eqref{item:Composite} of Lemma~\ref{lemma:MCone}.  The
+  theorem now follows directly from Lemma~\ref{lemma:MCone}.
+\end{proof}
+
+We now turn to Theorem~\ref{thm:LinkSpecSeq}.
+
+\vskip.2cm
+\noindent{\bf Proof of Theorem~\ref{thm:LinkSpecSeq}.}
+The theorem  is established by induction on the number of components
+of the link. The case where the link has a single component is
+a direct consequence of Theorem~\ref{thm:KnotCase}.
+
+We form the chain complex $X$ as before. We claim first that
+$H_*(X)=0$. 
+
+Let $S$ be any subset of $\{0,1,\infty\}^{\ell}$ with the following
+property. For each $\sigma\in S$, there are two other elements $\tau,
+\nu\in S$, with the property that the three subsets $\sigma,\tau,\nu$
+are three distinct elements, and they all differ in a single
+component. It is a straightforward application of
+Theorem~\ref{thm:KnotCase} (or, more precisely, the reformulation of
+the mapping cone lemma, Lemma~\ref{lemma:MCone}, described after its
+proof) that $H_*(X(S))=0$.  In particular, $H_*(X)=0$.
+
+In particular, we can let 
+$$S=\{0,1\}^{\ell-1}\times \{0,1,\infty\}.$$
+By the above criterion, $H_*(X(S))=0$. Indeed, the 
+letting $T=\{0,1\}^\ell$, we have a short exact sequence
+$$
+\begin{CD}
+0@>>> X(T) @>{f}>> X(S) @>{g}>> X(\{0,1\}^{\ell-1}\times\{\infty\})@>>>0
+\end{CD}$$
+from which it follows at once that the connecting homomorphism induces
+an isomorphism in homology
+$$H_*(X(\{0,1\}^{\ell-1}\times\{\infty\}))\stackrel{\cong}\longrightarrow
+H_*(X(\{0,1\}^\ell)).$$ By our inductive hypothesis, it follows that
+$H_*(X\{0,1\}^{\ell-1}\times\{\infty\})\cong\HFa(Y)$, completing the proof.
+\qed

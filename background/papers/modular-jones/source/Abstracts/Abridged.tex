@@ -1,0 +1,61 @@
+\subsection*{Petite introduction}
+L'un des problèmes majeurs de la théorie des noeuds est de développer des méthodes pour déterminer le plus simplement possible si un noeud donné est isotope au noeud trivial ou non. L'une de ces méthodes est l'utilisation d'un invariant, l'un des plus connus étant le polynôme de Jones. Une question encore ouverte à l'heure actuelle est de savoir si celui-ci \emph{détecte} le noeud trivial, c'est-à-dire que seul le noeud trivial ait un polynôme de Jones égal à $1$.
+
+Dans cet article, on propose d'étudier un problème proche, à savoir si il existe des noeuds non-triviaux dont le polynôme de Jones est trivial modulo un entier $n$, que l'on appellera noeuds $n$-triviaux par la suite.
+\begin{frdf}[Noeud $n$-trivial]
+On dit qu'un noeud non-trivial $K$ est \emph{$n$-trivial} si son polynôme de Jones $V(K)$ vérifie $V(K)\equiv1[n]$.
+\end{frdf}
+
+Dans le papier de S.~Eliahou et J.~Fromentin \cite{eliahou2017remarkable}, on a une construction de noeuds premiers\footnote{On dit d'un noeud qu'il est \emph{premier} si il n'est pas trivial et si l'on ne peut pas l'écrire comme somme connexe de deux noeuds non-triviaux.} $n$-triviaux pour $n$ un entier s'écrivant comme une puissance de $2$, ainsi que l'existence de noeuds $3$-triviaux, mais pas d'informations quant aux autres entiers. Afin d'apporter quelques réponses à cette question, on propose de montrer le théorème suivant~:
+\begin{frthm}\label{frthm:nktrivial}
+Si il existe un noeud $n$-trivial pour un certain $n\geq 2$, alors quel que soit $k\geq 1$ il existe des noeuds non-premiers $n^k$-triviaux.
+\end{frthm}
+Dans la sous-section suivante, on donne les étapes clés de la démonstration constructive de ce théorème.
+
+\subsection*{Résumé de la preuve}
+Pour arriver à ce résultat, on aura besoin de quelques propriétés du polynôme de Jones ainsi que des coefficients binômiaux. On commence par rappeler la définition d'un noeud~:
+\begin{frdf}[Noeud]
+On appelle \emph{noeud} l'image du cercle $S^1$ par un plongement dans $\mathbb{R}^3$ à déformation près. Le \emph{noeud trivial} est donné par le plongement canonique.
+\end{frdf}
+
+On peut voir une représentation d'un noeud non-trivial dans la figure~\ref{fig:knot}, que nous appellerons $\gamma$ par la suite. Cette définition peut être généralisée au plongement de plusieurs cercles, ce qui donnera un entrelac.
+
+Lorsque l'on effectue une projection du noeud sur un plan, on crée un \emph{diagramme} du noeud. A partir de celui-ci on peut calculer son polynôme de Jones via le \emph{crochet de Kauffman} suivant le \emph{modèle des états} introduit par L.H.~Kauffman dans \cite{kauffman1990state}. Pour résumer rapidement, il s'agit de couper chaque croisement du noeud selon deux possibilités, ce qui nous donne deux nouveaux diagrammes pondérés chacun par un coefficient, appelé \emph{état} du noeud. On peut résumer formellement ce modèle par trois règles (Voir~(\ref{eqn:KauffmanBracketRules}) en section~\ref{sec:jonespolynomial}).
+\begin{frdf}[Polynôme de Jones]
+Pour $K$ un noeud orienté, on définit le \emph{polynôme de Jones} $V(K)$ appartenant à $\Lambda=\mathbb{Z}[t^{-1}, t]$ en utilisant le crochet de Kauffman comme~:
+\[
+V(K) = \left((-\tau^3)^{-w(K)}\langle K \rangle\right)_{\tau=t^{-\frac{1}{4}}}
+\]
+où $\langle\cdot\rangle$ désigne le crochet de Kauffman et $w(K)$ l'entortillement de $K$, défini comme la différence entre le nombre de croisements positifs et négatifs (voir les figures~\ref{fig:positivecrossing} et~\ref{fig:negativecrossing}).
+\end{frdf}
+
+Il faut préciser qu'en général le polynôme de Jones vit dans $\mathbb{Z}\left[\sqrt{t},\sqrt{t^{-1}}\right]$, mais dans le cas des noeuds nous pouvons considérer $\Lambda$ à la place \cite[Theorem~2]{jones1985polynomial}. Cet invariant possède beaucoup de propriétés, ainsi le calcul du polynôme de Jones de la somme connexe de deux noeuds revient à une multiplication~\cite[Theorem 6]{jones1985polynomial}~:
+\begin{frpro}\label{frpro:sommeconnexe}
+Pour $K_1$ et $K_2$ deux noeuds ayant comme polynôme de Jones $V_1$ et $V_2$ respectivement, le polynôme de Jones de la somme connexe $K_1\# K_2$ est $V_1V_2$.
+\end{frpro}
+
+On utilisera la notation $\#$ pour la somme connexe, et on écrirera $\#(K,n)$ pour la somme connexe de $n$ fois le noeud $K$. Cette propriété est une des deux clés pour montrer le théorème~\ref{frthm:nktrivial}. On a à présent besoin de propriétés d'arithmétique modulaire.
+\begin{frpro}\label{frpro:binome}
+Pour $n,k\geq2$ et $i\in\intent{1,k-1}$, la puissance $n^{k-i}$ divise $\binom{n^{k-1}}{i}$.
+\end{frpro}
+
+La preuve se base d'une part sur la formule de Legendre \cite[theorem~1.2.3 p.~6]{boros2004irresistible} (voir \cite[XVI p.~8]{legendre1808essai} pour l'original) et sur l'étude des $p$-valuations des coefficients binomiaux. Cette propriété donne alors le lemme suivant~:
+\begin{frlem}\label{frlem:puissancepolymodulaire}
+Soient $P$ et $Q$ deux polynômes à coefficients entiers tels que l'on ait $P=1+nQ$ pour un certain $n\in\mathbb{N}$. Alors pour tout $k\geq 1$ on a $P^{n^{k-1}}\equiv 1 \left[n^k\right]$.
+\end{frlem}
+
+La preuve du théorème~\ref{frthm:nktrivial} devient alors une formalité, il suffit de combiner la propriété~\ref{frpro:sommeconnexe} et le lemme~\ref{frlem:puissancepolymodulaire} pour obtenir le résultat souhaité.
+
+\subsection*{Conséquence et poursuites}
+
+La conséquence principale de ce théorème est l'existence quel que soit $k$ de noeuds non-premiers $2^k$-triviaux et $3^k$-triviaux, ce qui vient compléter les premières découvertes de S.~Eliahou et J.~Fromentin dans \cite{eliahou2017remarkable}. On peut voir en exemple le noeud $\#(\gamma,3)$ qui est $9$-trivial (figure~\ref{fig:knot9trivial}).
+
+Cependant on n'a aucune information sur d'autres modules. Découvrir un noeud $6$-trivial serait en particulier très intéressant, étant à la fois $2$-trivial et $3$-trivial il pourrait permettre de déterminer si la propriété $n$-trivial est multiplicative par rapport à $n$.
+
+Cette même propriété est définie sur le polynôme de Jones, on peut imaginer une définition similaire sur le crochet de Kauffman, donnant des résultats certainement plus forts et en lien avec ceux de cet article. Cette approche a déjà été utilisée dans \cite{eliahou2017remarkable}, mais seulement pour des tangles algébriques.
+
+Il reste également à déterminer le nombre minimal de croisements nécessaires pour qu'un noeud puisse être $n$-trivial, et de constater si ces noeuds $n$-triviaux \og{}minimaux\fg{} sont premiers.
+
+%Cependant il ne permet pas de répondre immédiatement pour des puissances d'autres entiers. Un des objectifs de l'auteur est donc d'exhiber d'autre exemples de noeuds $n$-triviaux, en particulier le cas $n=6$ est intéressant. En effet si on peut le décomposer en deux noeuds, l'un $2$-trivial, l'autre $3$-trivial, on pourrait peut-être trouver une opération sur les noeuds qui rendrait multiplicative la propriété d'être $n$-trivial.
+
+%En outre trouver un résultat similaire au théorème~\ref{frthm:nktrivial} mais au niveau du crochet de Kauffman donnerait peut-être d'autres propriétés plus fortes. On peut également se poser la question du ou des plus petits noeuds $n$-triviaux en terme du nombre de croisements, et si ce ou ces noeuds sont premiers ou non.

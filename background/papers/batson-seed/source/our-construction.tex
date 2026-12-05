@@ -1,0 +1,106 @@
+
+We begin by describing our construction in the case of a two-component
+link $L$ with coefficients in $\F_2$. Khovanov's construction 
+assigns a bigraded chain complex $(C(D),d_0)$ to a planar diagram $D$
+for $L$.  We will give an endomorphism $d_1$ of $C(D)$ such that
+\begin{enumerate}
+\item $d:=d_0+d_1$ is a differential, which increases the $\ell$-grading by 1.
+\item $d_1$ lowers the $g$-grading by 1, making $(C(D),d)$ a $g$-filtered complex.
+\item If $i$ is a crossing in $D$ involving strands from different components of $L$ (a \emph{mixed} crossing), and $D'$ is the diagram for a link $L'$ produced by changing over-strand to under-strand at $i$, then $(C(D),d)$ and $(C(D'),d')$ are isomorphic chain complexes (with different $g$-filtrations).
+\end{enumerate}
+
+The new endomorphism is
+\[ d_1 = \sum_{\text{mixed edges $(I, J)$}} \calA(J, I), \label{twocompdiff}\]
+where an edge in the cube of resolutions is mixed if the $I$ and $J$ differ at a mixed crossing, and $(J, I)$ denotes the cobordism $(I, J)$ viewed backwards as a cobordism from $J$ to $I$.
+The total differential
+\[ d = \sum_{\text{non-mixed edges $(I, J)$}} \calA(I, J) + \sum_{\text{mixed edges $(I, J)$}} \calA(I, J) + \calA(J, I)  \]
+is manifestly unchanged if we swap a mixed crossing. The square $d^2$ can have a component from $V(I)$ to $V(J)$ only when $I$ and $J$ differ at $2$ crossings or when $I = J$. The former vanish because they come in commuting squares (all maps are induced by cobordisms, and those commute due to the TQFT). The latter will vanish too, essentially because each circle in a complete resolution must have an even number of mixed crossings.
+
+To define the endomorphism $d_1$ when there are more than two components, or over bigger rings, we need some additional data. First, we must weight each component by an element of the coefficient ring $R$: component $c$ has weight $w_c$. Then we must construct a sign assignment so that $d^2$ will be zero, not just even. As usual, different choices of sign assignment will produce isomorphic complexes.
+
+We now define a sign assignment.  The shadow of the diagram $D$ in the plane
+gives a CW decomposition $X$ of $S^2$: the $0$-cells are the double
+points of the diagram, the $1$-cells are the the $2n$ edges between
+the crossings (oriented by the orientation of the link), and the
+$2$-cells are the remaining regions (with the natural orientation induced from $S^2$).  For a
+$1$-cell $e$, let $e(0)$ denote the initial vertex and $e(1)$ denote
+the final vertex so that $\partial e = e(1) - e(0)$.
+
+Let
+\[ h(e, i) = \begin{cases}
+  1 & \text{$e$ is an upper strand at $e(i)$} \\
+  -1 & \text{$e$ is a lower strand at $e(i)$},
+  \end{cases}
+\]
+where $i\in \{0, 1\}$.  There is a natural $1$-cochain $\beta : X^1\to
+\Z/2$, where $\Z/2 = \{1, -1\}$ is written multiplicatively, given by
+\[ \beta(e) = \begin{cases}
+  -1 & h(e, 0) = h(e, 1) \\
+  1 & \text{otherwise}.
+\end{cases}
+\]
+
+A {\em sign assignment} is a $0$-cochain $s : X^0\to \Z/2$ such that
+\begin{align}\label{SignEq}
+  s(e(0))s(e(1)) = \beta(e),
+\end{align}
+for all $1$-cells $e$.  This is equivalent to $\delta s = \beta$. Note that if $D$ is an alternating diagram, then $s \equiv 1$ is a legal sign assignment.
+In the definition of $d_1$, we will use $s$ to sign the weight of the top strand at each crossing; the bottom strand will get the opposite sign.  The condition $\delta s =
+\beta$ means that at adjacent crossings, connected by a strand in component $c$ of the link, the weight $w_c$ will appear with opposite signs in the contributions from each.
+
+We now define the endomorphism $d_1$ of $C(D)$ as
+\[ d_1 = \sum_{\text{edges (I, J)}} (-1)^{n(I, J)} s(i) (w^i_\text{over} - w^i_\text{under}) \calA(J, I), \]
+where $I$ and $J$ differ at the $i^\text{th}$ crossing, and $w^i_\text{over}$
+and $w^i_\text{under}$ are the weights of the over- and under-strands at
+the $i^\text{th}$ crossing. Only the differences of weights appear, so shifting all
+the weights by some $r\in R$, leaves the complex invariant.
+
+In particular, the complex for a two-component link is determined by the choice of a single value $w_1-w_2 \in R$. If that difference is $1\in \F_2$, then this definition of $d_1$ reduces to \eqref{twocompdiff}.
+
+The complex $(C(D),d = d_0 + d_1)$ now satisfies properties (1) and (2) from the beginning of this section. Both $d_0$ and $d_1$ increase the (internal) $l$-grading by $1$.  The differential $d_0$ preserves the $g$ grading and $d_1$ decreases the $g$ grading by $1$.  So we have a $g$-filtration on $(C(D), d)$ given by
+\[ \calF^pC(D) := \{ x \,|\, x\in C(D), g(x)\le p \}. \]
+Moreover, the spectral sequence associated to this filtration has
+$E_1$ page given by $H^*(C(D),d_0) \cong Kh(L)$.
+
+We now show it is always possible to choose a sign assignment.
+
+\begin{figure}
+  \begin{center}
+    \includegraphics{betacycle.pdf}
+  \end{center}
+  \caption{\label{betacyclefig}}
+\end{figure}
+
+\begin{proposition}
+  Let $D$ be a connected diagram.  There are precisely two sign
+  assignments $s_1$ and $s_2$ for $D$, and $s_1 = -s_2$.
+\end{proposition}
+\begin{proof}
+By (\ref{SignEq}), a choice of sign at one crossing determines the sign assignment for a connected diagram, if one exists.  Existence is a simple cohomological argument. Since a sign assigment is just a cochain $s\in C^0(S^2)$ with $\delta s = \beta $, such an $s$ exists if and only if $\beta \in C^1(S^2)$ is exact, and is unique up to multiplication by an element of $H^2(S^2)=\{\pm 1\}$.  Since $H^1(S^2) = 0$, $\beta$ is exact if and only if it is closed.
+
+  We now show that $\beta$ is closed. Let $f$ be a $2$-cell with the incident $0$- and $1$-cells numbered
+  and counterclockwise $v_1, \dotsc, v_n$ and $e_1, \dotsc, e_n$,
+  respectively; see Figure~\ref{betacyclefig}.  We have $v_i = e_i(0) =
+  e_{i-1}(1)$, where we set $v_{n+1} = v_1$ and $e_{n+1} = e_1$.  Let $t_1 = 1$ and 
+  \[ t_i = \beta(e_1)\beta(e_2)\dotsm \beta(e_{i-1}) \qquad (1 < i\le n). \]
+  We claim
+  \[ t_i = \begin{cases}
+    1 & h(e_1, 0) = h(e_i, 0) \\
+    -1 & \text{otherwise.}
+    \end{cases}
+  \]
+  It is trivial for $i = 1$.  The inductive step follows by $4$-way
+  case analysis on $e_{i-1}$.  Since $h(e_{n+1}, 1) = h(e_1, 0)$, we
+  have that
+  \[ \beta(e_1)\beta(e_2)\dotsm \beta(e_n) = 1. \]
+  Finally,
+  \begin{align*}
+    (\delta\beta)(f) &= \beta(e_1)\beta(e_2)\dotsm \beta(e_n) \\
+    &= 1.\qedhere
+  \end{align*}
+\end{proof}
+
+For a split diagram, sign assignments can be chosen on each connected
+component independently.
+
+Property (3) does not hold on the nose. If $D$ and $D'$ are related by changing a crossing, then the associated differentials $d$ and $d'$ are not identical---they differ by elements of $R$.  We will investigate this in Subsection~\ref{subsec:totalhom} after verifying that our new differential squares to zero and showing the filtered chain homotopy type of the $(C(D), d)$ does not depend on the choice of sign assignment.
