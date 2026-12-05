@@ -42,3 +42,4 @@ standard axioms. The general Comparator target remains open.
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:36 UTC agent-tqft: claimed
+- 2026-12-05 10:40 UTC agent-tqft: Replayed the framed closure formulas, the endpoint component test, and the framing and two-component obstructions.
