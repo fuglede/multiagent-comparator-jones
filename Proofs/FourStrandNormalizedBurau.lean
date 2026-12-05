@@ -556,14 +556,8 @@ theorem normalizedBurauLaurent_extremes (n : Nat) (large : 2 ≤ n) :
   exact ⟨support, below.trans (normalizedBurauPolynomial_degree n large).2,
     above.trans (normalizedBurauPolynomial_degree n large).2⟩
 
-/-- The Laurent polynomial specializes to the same normalized determinant
-at every regular nonzero rational parameter. -/
-theorem unitJones_normalizedBurauLaurent (t : Rat) (ht : t ≠ 0) (regular : t ≠ -1)
-    (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
-    standardBurauDeterminantOfOneSub t t⁻¹ w =
-      (1+t)*(1+t*t)*t^((writhe w-3)/2)*
-        evaluate t (normalizedBurauLaurent ((writhe w).natAbs/2)) := by
-  let n := (writhe w).natAbs/2
+private theorem normalizedBurauLaurent_evaluate (t : Rat) (ht : t ≠ 0) (n : Nat) :
+    evaluate t (normalizedBurauLaurent n) = evaluate (t+t⁻¹) (normalizedBurauPolynomial n) := by
   have cover (e : Int) : coefficient (coefficientWindow (normalizedBurauPolynomial n) (2*n-1)) e =
       coefficient (normalizedBurauPolynomial n) e := by
     rw [coefficientWindow_coefficient]
@@ -571,6 +565,38 @@ theorem unitJones_normalizedBurauLaurent (t : Rat) (ht : t ≠ 0) (regular : t �
     · rfl
     · rw [normalizedBurauPolynomial_support n e (by omega)]
   rw [normalizedBurauLaurent, expandSymmetric_evaluate t ht, evaluate_congr _ cover]
+
+/-- At the Fox coloring parameter, every writhe polynomial evaluates to one. -/
+theorem normalizedBurauLaurent_atMinusOne (n : Nat) : evaluate (-1) (normalizedBurauLaurent n) = 1 := by
+  have nonzero : (-1 : Rat) ≠ 0 := by decide
+  have sum : (-1 : Rat)+(-1 : Rat)⁻¹ = -2 := by decide +kernel
+  have inv : (-1 : Rat)⁻¹ = -1 := by decide +kernel
+  have adjacent (r : Int) : tracePower (-1) (r+1) = -tracePower (-1) r := by
+    unfold tracePower
+    rw [show -(r+1) = -r+(-1) by omega, Rat.zpow_add nonzero, Rat.zpow_add nonzero,
+      Rat.zpow_one, Field.zpow_neg_one, inv]
+    grind
+  have oddPower (r : Int) : (-1 : Rat)^(2*r+1) = -1 := by
+    rw [Rat.zpow_add nonzero, minusOne_evenExponent, Rat.zpow_one, Rat.one_mul]
+  have negativeOddPower (r : Int) : (-1 : Rat)^(-(2*r+1)) = -1 := by
+    rw [Rat.zpow_neg, oddPower, inv]
+  have oddTrace : tracePower (-1) (2*(n : Int)+1) = -2 := by
+    rw [tracePower, oddPower, negativeOddPower]
+    decide +kernel
+  have h := normalizedBurauPolynomial_evaluate (-1) nonzero n
+  dsimp only at h
+  rw [sum, show (↑(n+1) : Int) = (n : Int)+1 by omega, adjacent, oddTrace] at h
+  rw [normalizedBurauLaurent_evaluate (-1) nonzero, sum]
+  grind
+
+/-- The Laurent polynomial specializes to the same normalized determinant
+at every regular nonzero rational parameter. -/
+theorem unitJones_normalizedBurauLaurent (t : Rat) (ht : t ≠ 0) (regular : t ≠ -1)
+    (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
+    standardBurauDeterminantOfOneSub t t⁻¹ w =
+      (1+t)*(1+t*t)*t^((writhe w-3)/2)*
+        evaluate t (normalizedBurauLaurent ((writhe w).natAbs/2)) := by
+  rw [normalizedBurauLaurent_evaluate t ht]
   exact unitJones_normalizedBurauPolynomial t ht regular w knot unit
 
 /-- The two small absolute writhes give the constant Laurent polynomial. -/
