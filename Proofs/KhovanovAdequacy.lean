@@ -261,6 +261,46 @@ theorem hasSaddleBound (b : Braid) : HasSaddleBound b := by
 def IsAdequateAt (b : Braid) (base : Bool) : Prop :=
   AdequateAt b.word.length (freeCircles b) base
 
+/-- The cap flag in a constant corner of the zero/one cube. -/
+def cornerCup (base : Bool) (sign : Sign) : Bool :=
+  match sign with
+  | .positive => base
+  | .negative => !base
+
+/-- The smoothing rows at the constant corner, with cap-and-cup flags. -/
+def cornerRows (base : Bool) (word : BraidWord n) : List (SmoothingOrientation.SmoothRow n) :=
+  word.map fun c => (c.index,cornerCup base c.sign)
+
+private theorem orientedRows_corner (word : BraidWord n) (base : Bool) :
+    orientedRows word (List.replicate word.length base) = cornerRows base word := by
+  induction word with
+  | nil => rfl
+  | cons c word ih => simp only [List.length_cons,List.replicate_succ,orientedRows,ih,cornerRows,cornerCup,List.map_cons]
+
+/-- A corner is adequate if every change to one of its smoothing rows
+decreases the closure component count by one. -/
+theorem adequateAt_of_corner_switch (b : Braid) (base : Bool)
+    (losesCircle : ∀ r i cup, (cornerRows base b.word)[r]? = some (i,cup) →
+      componentCount (((cornerRows base b.word).set r (i,!cup)).map SmoothingOrientation.toRouting)
+        + 1 = componentCount ((cornerRows base b.word).map SmoothingOrientation.toRouting)) :
+    IsAdequateAt b base := by
+  intro ys edge
+  let bits := List.replicate b.word.length base
+  obtain ⟨r,i,cup,hr,hy⟩ := orientedRows_flip edge b.word (by simp)
+  have old := orientedRows_toRouting b.word bits
+  rw [orientedRows_corner b.word base] at hr hy
+  rw [show orientedRows b.word bits = cornerRows base b.word from orientedRows_corner _ _] at old
+  have h := losesCircle r i cup hr
+  have newRows := orientedRows_toRouting b.word ys
+  rw [hy] at newRows
+  rw [old,newRows] at h
+  obtain ⟨_,member,_,_⟩ := ResolutionComponents.marked_vertex_unique_block (resolve b.word ys)
+  have pos : 0 < componentCount (resolve b.word ys) := by
+    rw [← ResolutionComponents.closedComponents_length]
+    exact List.length_pos_of_mem member
+  change componentCount (resolve b.word ys)-1 < componentCount (resolve b.word bits)-1
+  omega
+
 private theorem labelCoefficient_outside (m : Nat) (d : Int)
     (h : d < -(m : Int) ∨ (m : Int) < d) : labelCoefficient m d = 0 := by
   induction m generalizing d with

@@ -97,11 +97,13 @@ private theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord
   simp only [word, rows, List.map_cons, List.map_append, List.map_map]
   rfl
 
-/-- Group a singleton cut into its two interval words, recording the Markov
-equivalence, the knot condition on the factors, and the coefficient product. -/
-theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
+/-- Group a singleton cut, retaining the actual crossings of each
+interval in their cyclic order after the singleton. -/
+theorem factor_with_parts (front back : BraidWord (left + right + 1)) (s : Sign)
     (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
     ∃ low : BraidWord left, ∃ high : BraidWord right,
+      low.map (liftCrossing 0 (by omega)) = GeneratorCut.lower left (back ++ front) ∧
+      high.map (liftCrossing (left+1) (by omega)) = GeneratorCut.upper left (back ++ front) ∧
       MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
         ⟨left + right + 1, word s low high⟩ ∧
       (IsKnot ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ →
@@ -129,13 +131,27 @@ theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
       simp only [liftCrossing, ResolutionColumnInterval.liftRow, Crossing.mk.injEq, and_true]
       exact Fin.ext offset)
   rw [← hl, ← hh] at grouped counts
-  refine ⟨low, high, grouped.1, ?_, fun e => ?_⟩
+  refine ⟨low, high, hl, hh, grouped.1, ?_, fun e => ?_⟩
   · intro knot
     have single := counts.symm.trans knot
     change componentCount ((word s low high).map fun c => (c.index,.crossed)) = 1 at single
     rw [crossed_word] at single
     exact counts_one_of_crossed _ _ single
   · exact (congrFun grouped.2 e).trans (jonesCoefficient_product s low high e)
+
+/-- Group a singleton cut into its two interval words, recording the Markov
+equivalence, the knot condition on the factors, and the coefficient product. -/
+theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
+    (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
+    ∃ low : BraidWord left, ∃ high : BraidWord right,
+      MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
+        ⟨left + right + 1, word s low high⟩ ∧
+      (IsKnot ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ →
+        IsKnot ⟨left,low⟩ ∧ IsKnot ⟨right,high⟩) ∧
+      ∀ e, jonesCoefficient ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ e =
+        convolution (referencePolynomial ⟨left,low⟩) (referencePolynomial ⟨right,high⟩) e := by
+  obtain ⟨low,high,_,_,markov,knot,coefficients⟩ := factor_with_parts front back s unique
+  exact ⟨low,high,markov,knot,coefficients⟩
 
 /-- A generator occurring exactly once factors every Jones coefficient
 of the original word through the two generator intervals. -/

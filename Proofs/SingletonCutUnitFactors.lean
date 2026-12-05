@@ -8,6 +8,15 @@ namespace Jones.SingletonCut
 
 open ExactEvaluator SparseLaurent
 
+/-- Knot factors of a unit coefficient convolution both have unit Jones
+coefficients. The monomial units cannot carry a nonzero Jones degree. -/
+theorem unit_factors_of_convolution_one {a b : Braid} (knotA : IsKnot a) (knotB : IsKnot b)
+    (unit : convolution (referencePolynomial a) (referencePolynomial b) = oneCoefficient) :
+    jonesCoefficient a = oneCoefficient ∧ jonesCoefficient b = oneCoefficient := by
+  obtain ⟨d,k,_,ha,hb⟩ := monomials_of_convolution_one _ _ unit
+  exact ⟨jones_monomial_eq_one knotA d k (fun e => (referencePolynomial_correct _ e).symm.trans (ha e)),
+    jones_monomial_eq_one knotB (-d) k (fun e => (referencePolynomial_correct _ e).symm.trans (hb e))⟩
+
 /-- In the Markov-equivalent grouped word, the two interval closures are
 knots and their polynomials are both unit exactly when the original is. -/
 theorem unit_factors_of_singleton (front back : BraidWord (left+right+1)) (s : Sign)
@@ -27,9 +36,7 @@ theorem unit_factors_of_singleton (front back : BraidWord (left+right+1)) (s : S
     have cancels : convolution (referencePolynomial ⟨left,low⟩)
         (referencePolynomial ⟨right,high⟩) = oneCoefficient :=
       funext fun e => (product e).symm.trans (congrFun unit e)
-    obtain ⟨d,a,_,hl,hh⟩ := monomials_of_convolution_one _ _ cancels
-    exact ⟨jones_monomial_eq_one lowKnot d a (fun e => (referencePolynomial_correct _ e).symm.trans (hl e)),
-      jones_monomial_eq_one highKnot (-d) a (fun e => (referencePolynomial_correct _ e).symm.trans (hh e))⟩
+    exact unit_factors_of_convolution_one lowKnot highKnot cancels
   · rintro ⟨lowUnit,highUnit⟩
     have same {b : Braid} (unit : jonesCoefficient b = oneCoefficient) :
         coefficient (referencePolynomial b) = coefficient [(0,1)] := by
