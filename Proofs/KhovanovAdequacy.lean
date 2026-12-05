@@ -1,4 +1,5 @@
 import Proofs.KhovanovEuler
+import Proofs.SmoothingOrientation
 
 /-!
 # Extreme Euler coefficients under two-sided adequacy
@@ -158,6 +159,86 @@ def freeCircles (b : Braid) (bits : List Bool) : Nat :=
   componentCount (resolve b.word bits) - 1
 
 def HasSaddleBound (b : Braid) : Prop := SaddleBound b.word.length (freeCircles b)
+
+private def orientedRows :
+    BraidWord n → List Bool → List (SmoothingOrientation.SmoothRow n)
+  | c :: word, bit :: bits =>
+    (c.index, match c.sign with
+      | .positive => bit
+      | .negative => !bit) :: orientedRows word bits
+  | _, _ => []
+
+private theorem orientedRows_toRouting (word : BraidWord n) (bits : List Bool) :
+    (orientedRows word bits).map SmoothingOrientation.toRouting = resolve word bits := by
+  induction word generalizing bits with
+  | nil => rfl
+  | cons c word ih =>
+    cases bits with
+    | nil => rfl
+    | cons bit bits =>
+      have tail := ih bits
+      cases c with
+      | mk index sign =>
+        cases sign <;> cases bit <;>
+          simp [orientedRows, SmoothingOrientation.toRouting,
+            resolve, tail]
+
+private theorem orientedRows_flip {base : Bool} {xs ys : List Bool} (flip : FlipFrom base xs ys)
+    (word : BraidWord n) (length : xs.length = word.length) :
+    ∃ (r : Nat) (i : Fin n) (p : Bool), (orientedRows word xs)[r]? = some (i, p) ∧
+      orientedRows word ys = (orientedRows word xs).set r (i, !p) := by
+  induction flip generalizing word with
+  | here tail =>
+    cases word with
+    | nil => simp at length
+    | cons c word =>
+      cases c with
+      | mk i sign =>
+        cases sign <;> cases base
+        · exact ⟨0, i, false, rfl, rfl⟩
+        · exact ⟨0, i, true, rfl, rfl⟩
+        · exact ⟨0, i, true, rfl, rfl⟩
+        · exact ⟨0, i, false, rfl, rfl⟩
+  | there head edge ih =>
+    cases word with
+    | nil => simp at length
+    | cons c word =>
+      have len : _ := Nat.succ.inj length
+      obtain ⟨r,i,p,hr,he⟩ := ih word len
+      refine ⟨r + 1, i, p, ?_, ?_⟩
+      · simpa only [orientedRows, List.getElem?_cons_succ] using hr
+      · simp only [orientedRows, List.set_cons_succ, he]
+
+/-- Every cube edge on a braid resolution changes the number of circles by
+exactly one. Both signs use the same local vertical-to-cap-and-cup exchange. -/
+private theorem resolution_circles_change_by_one (b : Braid) (base : Bool) (xs ys : List Bool)
+    (length : xs.length = b.word.length) (edge : FlipFrom base xs ys) :
+    componentCount (resolve b.word xs) + 1 = componentCount (resolve b.word ys) ∨
+      componentCount (resolve b.word ys) + 1 = componentCount (resolve b.word xs) := by
+  obtain ⟨r,i,p,hr,he⟩ := orientedRows_flip edge b.word length
+  rw [← orientedRows_toRouting, ← orientedRows_toRouting, he]
+  cases p
+  · exact SmoothingOrientation.componentCount_switch _ hr
+  · let rs := orientedRows b.word xs
+    change rs[r]? = some (i, true) at hr
+    obtain ⟨hlt, hs⟩ := List.getElem?_eq_some_iff.mp hr
+    have hr' : (rs.set r (i,false))[r]? = some (i,false) := List.getElem?_set_self hlt
+    have h := SmoothingOrientation.componentCount_switch _ hr'
+    change componentCount ((rs.set r (i,false)).map SmoothingOrientation.toRouting) + 1 =
+        componentCount (((rs.set r (i,false)).set r (i,true)).map SmoothingOrientation.toRouting) ∨
+      componentCount (((rs.set r (i,false)).set r (i,true)).map SmoothingOrientation.toRouting) + 1 =
+        componentCount ((rs.set r (i,false)).map SmoothingOrientation.toRouting) at h
+    have restore : (rs.set r (i,false)).set r (i,true) = rs := by
+      rw [List.set_set, ← hs, List.set_getElem_self hlt]
+    rw [restore] at h
+    exact h.symm
+
+/-- All braids satisfy the saddle bound in the adequacy theorem. -/
+theorem hasSaddleBound (b : Braid) : HasSaddleBound b := by
+  intro base xs ys length edge
+  have h := resolution_circles_change_by_one b base xs ys length edge
+  unfold freeCircles
+  omega
 
 def IsAdequateAt (b : Braid) (base : Bool) : Prop :=
   AdequateAt b.word.length (freeCircles b) base
@@ -394,6 +475,13 @@ theorem isUnknot_of_jones_unit (b : Braid) (knot : IsKnot b) (saddle : HasSaddle
   have hg : gaps = 0 := by omega
   subst gaps
   exact MarkovEquivalent.refl unknot
+
+/-- The adequacy criterion requires only the knot and the two adequate
+corner hypotheses. The saddle bound follows from the smoothing graph. -/
+theorem isUnknot_of_jones_unit_of_adequate (b : Braid) (knot : IsKnot b)
+    (zero : IsAdequateAt b false) (one : IsAdequateAt b true)
+    (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b :=
+  isUnknot_of_jones_unit b knot (hasSaddleBound b) zero one unit
 
 private def positiveStabilization : Braid := ⟨1, [⟨0, .positive⟩]⟩
 
