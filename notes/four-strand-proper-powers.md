@@ -59,3 +59,36 @@ The closure permutation proof uses the exponent modulo four.
 The updated module compiled and passed targeted kernel replay. The
 congruence, coprimality, trace recurrence, divisor obstruction and
 mixed rotation family use only permitted axioms.
+
+## The second derivative at one
+
+Nested first jets check the second derivative of the trace of a power
+without expanding the word. The outer slope is an integer multiple of
+the exponent in the inner jet ring, so its slope is also divisible by
+the exponent. At parameter one, the folded trace of a four-strand knot
+vanishes by reciprocity and odd writhe. The unit-Jones Laurent identity
+then gives standard trace minus one and second-order equation
+`10 + 2*T3(1) + 3*T3''(1) + T2''(1) = 2*k²`, with
+`k = (writhe+1)/2` for the twisted word.
+
+For n repetitions and m signed full twists, the second derivatives of
+the untwisted traces are multiples of n, as are their first derivatives.
+The shift by `t^(4*m)` in the standard block contributes
+`-(4*m)*(4*m-1)` to its second derivative modulo n. The folded shift
+contributes zero since the folded trace at one vanishes. Using the
+writhe of the twisted word in the second-order equation gives
+
+```text
+n divides 15*((4*m)^2 - 1).
+```
+
+If n is coprime to fifteen, Lean cancels the factor fifteen. Combining
+with the first derivative at minus one also gives that n divides
+`tau*(tau-4)`, where tau is the folded trace of the untwisted power at
+minus one. In particular, Lean checks that a seventh power with knot
+closure can have unit Jones after signed full twists only when the twist
+index is two or five modulo seven.
+
+The module compiled and passed targeted kernel replay. The twist-index
+constraint, the seventh-power case, and the folded trace product
+constraint use only Comparator-permitted axioms.

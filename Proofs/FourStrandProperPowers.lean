@@ -5,12 +5,14 @@ import Proofs.SingletonWidthReduction
 /-!
 # Proper powers of four-strand braids
 
-An integer first jet retains a Laurent polynomial's value and derivative at
-minus one. Cyclicity of matrix trace makes the slope of each Burau trace on an
-`n`-fold concatenation an integer multiple of `n`. The unit-Jones slope
-condition compares the traces and requires their difference to be a unit.
-Signed full twists add an explicit correction to that difference, giving
-a congruence and a coprimality condition for twisted powers.
+First jets retain a Laurent polynomial's value and derivative. Cyclicity
+of matrix trace makes the derivative on an `n`-fold concatenation an
+integer multiple of `n`. The two Burau traces at minus one give the
+proper-power exclusion and a congruence for signed full twists.
+
+Nested first jets retain the second derivative at one. This gives another
+divisibility constraint on the signed full-twist index and on the folded
+trace of the untwisted power.
 -/
 
 namespace Jones.TL₄
@@ -18,67 +20,95 @@ namespace Jones.TL₄
 open Lean.Grind
 attribute [local instance] Lean.Grind.Ring.intCast
 
-private structure Jet where
-  value : Int
-  slope : Int
+attribute [local instance] Lean.Grind.Semiring.natCast
+
+private structure FirstJet (K : Type) where
+  value : K
+  slope : K
   deriving DecidableEq
 
-private def jetPow (a : Jet) : Nat → Jet
+private abbrev Jet := FirstJet Int
+private abbrev SecondJet := FirstJet Jet
+
+private def jetPow [CommRing K] (a : FirstJet K) : Nat → FirstJet K
   | 0 => ⟨1, 0⟩
   | n+1 =>
     let b := jetPow a n
     ⟨b.value * a.value, b.value * a.slope + b.slope * a.value⟩
 
-private theorem jet_ext {a b : Jet} (value : a.value = b.value) (slope : a.slope = b.slope) :
+private theorem jet_ext {a b : FirstJet K} (value : a.value = b.value) (slope : a.slope = b.slope) :
     a = b := by cases a; cases b; congr
 
-private instance : CommRing Jet where
+private instance [CommRing K] : CommRing (FirstJet K) where
   add a b := ⟨a.value + b.value, a.slope + b.slope⟩
   mul a b := ⟨a.value * b.value, a.value * b.slope + a.slope * b.value⟩
   neg a := ⟨-a.value, -a.slope⟩
   sub a b := ⟨a.value - b.value, a.slope - b.slope⟩
   natCast := ⟨fun n => ⟨n, 0⟩⟩
-  ofNat := fun n => ⟨⟨n, 0⟩⟩
-  intCast := ⟨fun n => ⟨n, 0⟩⟩
+  ofNat := fun n => ⟨⟨OfNat.ofNat (α := K) n, 0⟩⟩
+  intCast := ⟨fun n => ⟨Int.cast n, 0⟩⟩
   nsmul := ⟨fun n a => ⟨n * a.value, n * a.slope⟩⟩
-  zsmul := ⟨fun n a => ⟨n * a.value, n * a.slope⟩⟩
+  zsmul := ⟨fun n a => ⟨Int.cast n * a.value, Int.cast n * a.slope⟩⟩
   npow := ⟨jetPow⟩
-  add_zero a := jet_ext (Int.add_zero _) (Int.add_zero _)
-  add_comm a b := jet_ext (Int.add_comm ..) (Int.add_comm ..)
-  add_assoc a b c := jet_ext (Int.add_assoc ..) (Int.add_assoc ..)
+  add_zero a := jet_ext (Semiring.add_zero _) (Semiring.add_zero _)
+  add_comm a b := jet_ext (Semiring.add_comm ..) (Semiring.add_comm ..)
+  add_assoc a b c := jet_ext (Semiring.add_assoc ..) (Semiring.add_assoc ..)
   mul_assoc a b c := by
-    apply jet_ext (Int.mul_assoc ..)
+    apply jet_ext (Semiring.mul_assoc ..)
     change a.value*b.value*c.slope+(a.value*b.slope+a.slope*b.value)*c.value =
       a.value*(b.value*c.slope+b.slope*c.value)+a.slope*(b.value*c.value)
     grind
-  mul_one a := jet_ext (Int.mul_one _) (by change a.value*0+a.slope*1 = a.slope; simp)
-  one_mul a := jet_ext (Int.one_mul _) (by change 1*a.slope+0*a.value = a.slope; simp)
+  mul_one a := jet_ext (Semiring.mul_one _) (by
+    change a.value*0+a.slope*1 = a.slope
+    grind)
+  one_mul a := jet_ext (Semiring.one_mul _) (by
+    change 1*a.slope+0*a.value = a.slope
+    grind)
   left_distrib a b c := by
-    apply jet_ext (Int.mul_add ..)
+    apply jet_ext (Semiring.left_distrib ..)
     change a.value*(b.slope+c.slope)+a.slope*(b.value+c.value) =
       a.value*b.slope+a.slope*b.value+(a.value*c.slope+a.slope*c.value)
     grind
   right_distrib a b c := by
-    apply jet_ext (Int.add_mul ..)
+    apply jet_ext (Semiring.right_distrib ..)
     change (a.value+b.value)*c.slope+(a.slope+b.slope)*c.value =
       a.value*c.slope+a.slope*c.value+(b.value*c.slope+b.slope*c.value)
     grind
-  zero_mul a := jet_ext (Int.zero_mul _) (by change 0*a.slope+0*a.value = 0; simp)
-  mul_zero a := jet_ext (Int.mul_zero _) (by change a.value*0+a.slope*0 = 0; simp)
+  zero_mul a := jet_ext (Semiring.zero_mul _) (by
+    change 0*a.slope+0*a.value = 0
+    grind)
+  mul_zero a := jet_ext (Semiring.mul_zero _) (by
+    change a.value*0+a.slope*0 = 0
+    grind)
   pow_zero a := rfl
   pow_succ a n := rfl
-  ofNat_succ n := rfl
-  nsmul_eq_natCast_mul n a := jet_ext rfl (by change (n : Int)*a.slope = n*a.slope+0*a.value; simp)
-  neg_add_cancel a := jet_ext (Int.add_left_neg _) (Int.add_left_neg _)
-  sub_eq_add_neg a b := jet_ext (Int.sub_eq_add_neg ..) (Int.sub_eq_add_neg ..)
-  neg_zsmul n a := jet_ext (Int.neg_mul ..) (Int.neg_mul ..)
-  intCast_neg n := rfl
+  ofNat_succ n := jet_ext (Semiring.ofNat_succ _) (Semiring.add_zero _).symm
+  ofNat_eq_natCast n := jet_ext (Semiring.ofNat_eq_natCast _) rfl
+  nsmul_eq_natCast_mul n a := jet_ext rfl (by change (n : K)*a.slope = n*a.slope+0*a.value; grind)
+  neg_add_cancel a := jet_ext (Ring.neg_add_cancel _) (Ring.neg_add_cancel _)
+  sub_eq_add_neg a b := jet_ext (Ring.sub_eq_add_neg ..) (Ring.sub_eq_add_neg ..)
+  neg_zsmul n a := by
+    apply jet_ext
+    · change (Int.cast (-n) : K)*a.value = -((Int.cast n : K)*a.value)
+      rw [Ring.intCast_neg]
+      grind
+    · change (Int.cast (-n) : K)*a.slope = -((Int.cast n : K)*a.slope)
+      rw [Ring.intCast_neg]
+      grind
+  zsmul_natCast_eq_nsmul n a := by
+    apply jet_ext
+    · change (Int.cast (n : Int) : K)*a.value = (n : K)*a.value
+      rw [Ring.intCast_natCast]
+    · change (Int.cast (n : Int) : K)*a.slope = (n : K)*a.slope
+      rw [Ring.intCast_natCast]
+  intCast_ofNat n := jet_ext (Ring.intCast_ofNat _) rfl
+  intCast_neg n := jet_ext (Ring.intCast_neg _) (by change (0 : K) = -0; grind)
   mul_comm a b := by
-    apply jet_ext (Int.mul_comm ..)
+    apply jet_ext (CommSemiring.mul_comm ..)
     change a.value*b.slope+a.slope*b.value = b.value*a.slope+b.slope*a.value
     grind
 
-private theorem jetSlope_mul (a b : Jet) :
+private theorem jetSlope_mul [CommRing K] (a b : FirstJet K) :
     (a*b).slope = a.value*b.slope+a.slope*b.value := rfl
 
 private def sumOver [CommRing K] (xs : List ι) (f : ι → K) : K :=
@@ -153,7 +183,7 @@ private theorem matrixTrace_mul_comm [CommRing K] (indices : List ι) (A B : SqM
   funext j
   exact CommSemiring.mul_comm ..
 
-private theorem sumOver_value (indices : List ι) (f : ι → Jet) :
+private theorem sumOver_value [CommRing K] (indices : List ι) (f : ι → FirstJet K) :
     (sumOver indices f).value = sumOver indices (fun i => (f i).value) := by
   induction indices with
   | nil => rfl
@@ -162,7 +192,7 @@ private theorem sumOver_value (indices : List ι) (f : ι → Jet) :
     rw [ih]
     rfl
 
-private theorem sumOver_slope (indices : List ι) (f : ι → Jet) :
+private theorem sumOver_slope [CommRing K] (indices : List ι) (f : ι → FirstJet K) :
     (sumOver indices f).slope = sumOver indices (fun i => (f i).slope) := by
   induction indices with
   | nil => rfl
@@ -171,30 +201,30 @@ private theorem sumOver_slope (indices : List ι) (f : ι → Jet) :
     rw [ih]
     rfl
 
-private def matrixValue (A : SqMatrix ι Jet) : SqMatrix ι Int := fun i j => (A i j).value
-private def matrixSlope (A : SqMatrix ι Jet) : SqMatrix ι Int := fun i j => (A i j).slope
+private def matrixValue [CommRing K] (A : SqMatrix ι (FirstJet K)) : SqMatrix ι K := fun i j => (A i j).value
+private def matrixSlope [CommRing K] (A : SqMatrix ι (FirstJet K)) : SqMatrix ι K := fun i j => (A i j).slope
 
-private theorem matrixValue_mul (indices : List ι) (A B : SqMatrix ι Jet) :
+private theorem matrixValue_mul [CommRing K] (indices : List ι) (A B : SqMatrix ι (FirstJet K)) :
     matrixValue (matrixMul indices A B) = matrixMul indices (matrixValue A) (matrixValue B) := by
   funext i j
-  exact sumOver_value ..
+  exact sumOver_value indices (fun k => A i k*B k j)
 
-private def matrixAdd (A B : SqMatrix ι Int) : SqMatrix ι Int := fun i j => A i j+B i j
+private def matrixAdd [CommRing K] (A B : SqMatrix ι K) : SqMatrix ι K := fun i j => A i j+B i j
 
-private theorem matrixSlope_mul (indices : List ι) (A B : SqMatrix ι Jet) :
+private theorem matrixSlope_mul [CommRing K] (indices : List ι) (A B : SqMatrix ι (FirstJet K)) :
     matrixSlope (matrixMul indices A B) =
       matrixAdd (matrixMul indices (matrixValue A) (matrixSlope B))
         (matrixMul indices (matrixSlope A) (matrixValue B)) := by
   funext i j
   simp only [matrixSlope, matrixMul, sumOver_slope, jetSlope_mul, sumOver_add, matrixAdd, matrixValue]
 
-private theorem matrixMul_add (indices : List ι) (A B C : SqMatrix ι Int) :
+private theorem matrixMul_add [CommRing K] (indices : List ι) (A B C : SqMatrix ι K) :
     matrixMul indices A (matrixAdd B C) =
       matrixAdd (matrixMul indices A B) (matrixMul indices A C) := by
   funext i j
-  simp [matrixAdd, matrixMul, Int.mul_add, sumOver_add]
+  simp [matrixAdd, matrixMul, Semiring.left_distrib, sumOver_add]
 
-private theorem matrixTrace_add (indices : List ι) (A B : SqMatrix ι Int) :
+private theorem matrixTrace_add [CommRing K] (indices : List ι) (A B : SqMatrix ι K) :
     matrixTrace indices (matrixAdd A B) = matrixTrace indices A + matrixTrace indices B :=
   sumOver_add ..
 
@@ -216,20 +246,22 @@ private theorem matrixPositivePower_mul [CommRing K] (indices : List ι) (A : Sq
     rw [matrixMul_assoc, ih, show m+1+n+1 = (m+n+1)+1 by omega]
     rfl
 
-private theorem matrixPositivePower_value (indices : List ι) (A : SqMatrix ι Jet) (n : Nat) :
+private theorem matrixPositivePower_value [CommRing K] (indices : List ι) (A : SqMatrix ι (FirstJet K)) (n : Nat) :
     matrixValue (matrixPositivePower indices A n) =
       matrixPositivePower indices (matrixValue A) n := by
   induction n with
   | zero => rfl
   | succ n ih => rw [matrixPositivePower, matrixValue_mul, ih, matrixPositivePower]
 
-private theorem weightedTrace_slope_power (indices : List ι) (A : SqMatrix ι Jet) (m n : Nat) :
+private theorem weightedTrace_slope_power [CommRing K] (indices : List ι) (A : SqMatrix ι (FirstJet K)) (m n : Nat) :
     matrixTrace indices (matrixMul indices (matrixPositivePower indices (matrixValue A) m)
       (matrixSlope (matrixPositivePower indices A n))) =
-      (n+1 : Int) * matrixTrace indices
+      ((n : K)+1) * matrixTrace indices
         (matrixMul indices (matrixPositivePower indices (matrixValue A) (m+n)) (matrixSlope A)) := by
   induction n generalizing m with
-  | zero => simp [matrixPositivePower]
+  | zero =>
+    simp only [matrixPositivePower, Nat.add_zero, Semiring.natCast_zero]
+    grind
   | succ n ih =>
     rw [matrixPositivePower.eq_2 indices A n, matrixSlope_mul, matrixPositivePower_value,
       matrixMul_add, matrixTrace_add, ← matrixMul_assoc]
@@ -242,13 +274,17 @@ private theorem weightedTrace_slope_power (indices : List ι) (A : SqMatrix ι J
       matrixMul_assoc, matrixPositivePower_mul]
     rw [matrixTrace_mul_comm _ (matrixSlope A),
       show n+m+1 = m+(n+1) by omega, show m+1+n = m+(n+1) by omega]
-    simp only [Int.natCast_succ]
+    simp only [Semiring.natCast_succ]
     grind
 
-private theorem trace_slope_power (indices : List ι) (A : SqMatrix ι Jet) (n : Nat) :
-    (n+1 : Int) ∣ (matrixTrace indices (matrixPositivePower indices A n)).slope := by
+private theorem trace_slope_power_factor [CommRing K] (indices : List ι)
+    (A : SqMatrix ι (FirstJet K)) (n : Nat) :
+    ∃ c : K, (matrixTrace indices (matrixPositivePower indices A n)).slope = ((n : K)+1)*c := by
   cases n with
-  | zero => simp
+  | zero =>
+    exact ⟨(matrixTrace indices A).slope, by
+      simp only [matrixPositivePower, Semiring.natCast_zero]
+      grind⟩
   | succ n =>
     refine ⟨matrixTrace indices
       (matrixMul indices (matrixPositivePower indices (matrixValue A) n) (matrixSlope A)), ?_⟩
@@ -259,8 +295,12 @@ private theorem trace_slope_power (indices : List ι) (A : SqMatrix ι Jet) (n :
       (matrixSlope (matrixPositivePower indices A n))) + _ = _
     rw [weightedTrace_slope_power, Nat.zero_add,
       matrixTrace_mul_comm _ (matrixSlope A)]
-    simp only [Int.natCast_succ]
+    simp only [Semiring.natCast_succ]
     grind
+
+private theorem trace_slope_power (indices : List ι) (A : SqMatrix ι Jet) (n : Nat) :
+    (n+1 : Int) ∣ (matrixTrace indices (matrixPositivePower indices A n)).slope :=
+  trace_slope_power_factor indices A n
 
 open SparseLaurent
 
@@ -331,11 +371,14 @@ private theorem trace_jet (w : BraidWord 3) :
 private def standardBasis : List (Fin 3) := [0, 1, 2]
 private def foldedBasis : List Pairing := [.parallel, .nested]
 
-private def standardJetMatrix (w : BraidWord 3) : SqMatrix (Fin 3) Jet :=
-  fun i j => burauWord (monomialJet 1) (monomialJet (-1)) w (supported j 1) i
+private def standardMatrix [CommRing K] (t ti : K) (w : BraidWord 3) : SqMatrix (Fin 3) K :=
+  fun i j => burauWord t ti w (supported j 1) i
 
-private def foldedJetMatrix (w : BraidWord 3) : SqMatrix Pairing Jet :=
-  fun i j => foldedBurauWord (monomialJet 1) (monomialJet (-1)) w (supported j 1) i
+private def foldedMatrix [CommRing K] (t ti : K) (w : BraidWord 3) : SqMatrix Pairing K :=
+  fun i j => foldedBurauWord t ti w (supported j 1) i
+
+private abbrev standardJetMatrix := standardMatrix (monomialJet 1) (monomialJet (-1))
+private abbrev foldedJetMatrix := foldedMatrix (monomialJet 1) (monomialJet (-1))
 
 private theorem burauWord_linear [CommRing K] (t ti : K) (w : BraidWord 3) (a : K)
     (u v : Column3 K) :
@@ -364,11 +407,9 @@ private theorem foldedBurauWord_linear [CommRing K] (t ti : K) (w : BraidWord 3)
     rcases d with ⟨index, sign⟩
     by_cases h : index.val = 0 <;> cases sign <;> cases j <;> simp [burauGenerator2, h] <;> grind
 
-private theorem standardJetMatrix_append (u v : BraidWord 3) :
-    standardJetMatrix (u++v) = matrixMul standardBasis (standardJetMatrix u) (standardJetMatrix v) := by
-  let t := monomialJet 1
-  let ti := monomialJet (-1)
-  have append (u v : BraidWord 3) (a : Column3 Jet) :
+private theorem standardMatrix_append [CommRing K] (t ti : K) (u v : BraidWord 3) :
+    standardMatrix t ti (u++v) = matrixMul standardBasis (standardMatrix t ti u) (standardMatrix t ti v) := by
+  have append (u v : BraidWord 3) (a : Column3 K) :
       burauWord t ti (u++v) a = burauWord t ti u (burauWord t ti v a) := by
     induction u with
     | nil => rfl
@@ -399,11 +440,13 @@ private theorem standardJetMatrix_append (u v : BraidWord 3) :
       congrArg (fun z => burauWord t ti u z i) basis
     _ = _ := by simp only [burauWord_linear, zero]; grind
 
-private theorem foldedJetMatrix_append (u v : BraidWord 3) :
-    foldedJetMatrix (u++v) = matrixMul foldedBasis (foldedJetMatrix u) (foldedJetMatrix v) := by
-  let t := monomialJet 1
-  let ti := monomialJet (-1)
-  have append (u v : BraidWord 3) (a : Column2 Jet) :
+private theorem standardJetMatrix_append (u v : BraidWord 3) :
+    standardJetMatrix (u++v) = matrixMul standardBasis (standardJetMatrix u) (standardJetMatrix v) :=
+  standardMatrix_append ..
+
+private theorem foldedMatrix_append [CommRing K] (t ti : K) (u v : BraidWord 3) :
+    foldedMatrix t ti (u++v) = matrixMul foldedBasis (foldedMatrix t ti u) (foldedMatrix t ti v) := by
+  have append (u v : BraidWord 3) (a : Column2 K) :
       foldedBurauWord t ti (u++v) a = foldedBurauWord t ti u (foldedBurauWord t ti v a) := by
     induction u with
     | nil => rfl
@@ -433,34 +476,48 @@ private theorem foldedJetMatrix_append (u v : BraidWord 3) :
       congrArg (fun z => foldedBurauWord t ti u z i) basis
     _ = _ := by simp only [foldedBurauWord_linear, zero]; grind
 
-private theorem standardJetMatrix_replicate (w : BraidWord 3) (n : Nat) :
-    standardJetMatrix ((List.replicate (n+1) w).flatten) =
-      matrixPositivePower standardBasis (standardJetMatrix w) n := by
+private theorem foldedJetMatrix_append (u v : BraidWord 3) :
+    foldedJetMatrix (u++v) = matrixMul foldedBasis (foldedJetMatrix u) (foldedJetMatrix v) :=
+  foldedMatrix_append ..
+
+private theorem standardMatrix_replicate [CommRing K] (t ti : K) (w : BraidWord 3) (n : Nat) :
+    standardMatrix t ti ((List.replicate (n+1) w).flatten) =
+      matrixPositivePower standardBasis (standardMatrix t ti w) n := by
   induction n with
   | zero => simp [matrixPositivePower]
   | succ n ih =>
-    rw [List.replicate_succ, List.flatten_cons, standardJetMatrix_append, ih, matrixPositivePower]
+    rw [List.replicate_succ, List.flatten_cons, standardMatrix_append, ih, matrixPositivePower]
+
+private theorem standardJetMatrix_replicate (w : BraidWord 3) (n : Nat) :
+    standardJetMatrix ((List.replicate (n+1) w).flatten) =
+      matrixPositivePower standardBasis (standardJetMatrix w) n :=
+  standardMatrix_replicate ..
+
+private theorem foldedMatrix_replicate [CommRing K] (t ti : K) (w : BraidWord 3) (n : Nat) :
+    foldedMatrix t ti ((List.replicate (n+1) w).flatten) =
+      matrixPositivePower foldedBasis (foldedMatrix t ti w) n := by
+  induction n with
+  | zero => simp [matrixPositivePower]
+  | succ n ih =>
+    rw [List.replicate_succ, List.flatten_cons, foldedMatrix_append, ih, matrixPositivePower]
 
 private theorem foldedJetMatrix_replicate (w : BraidWord 3) (n : Nat) :
     foldedJetMatrix ((List.replicate (n+1) w).flatten) =
-      matrixPositivePower foldedBasis (foldedJetMatrix w) n := by
-  induction n with
-  | zero => simp [matrixPositivePower]
-  | succ n ih =>
-    rw [List.replicate_succ, List.flatten_cons, foldedJetMatrix_append, ih, matrixPositivePower]
+      matrixPositivePower foldedBasis (foldedJetMatrix w) n :=
+  foldedMatrix_replicate ..
 
 private theorem standardJetMatrix_trace (w : BraidWord 3) :
     matrixTrace standardBasis (standardJetMatrix w) = laurentJet (standardTracePolynomial w) := by
   rw [(trace_jet w).1]
   simp only [matrixTrace, standardBasis, sumOver, List.foldr_cons, List.foldr_nil,
-    standardJetMatrix, standardBurauTrace]
+    standardJetMatrix, standardMatrix, standardBurauTrace]
   grind
 
 private theorem foldedJetMatrix_trace (w : BraidWord 3) :
     matrixTrace foldedBasis (foldedJetMatrix w) = laurentJet (foldedTracePolynomial w) := by
   rw [(trace_jet w).2]
   simp only [matrixTrace, foldedBasis, sumOver, List.foldr_cons, List.foldr_nil,
-    foldedJetMatrix, foldedBurauTrace]
+    foldedJetMatrix, foldedMatrix, foldedBurauTrace]
   grind
 
 /-- At the Burau parameter minus one, each of the two trace derivatives
@@ -521,7 +578,7 @@ theorem not_markov_proper_power_of_unitJones {b : Braid} (knot : IsKnot b)
 
 private def positiveFullTwistWord : BraidWord 3 := addPositiveFullTwists 1 []
 
-private def oneMatrix [DecidableEq ι] (q : Jet) : SqMatrix ι Jet :=
+private def oneMatrix [CommRing K] [DecidableEq ι] (q : K) : SqMatrix ι K :=
   fun i j => if i = j then q else 0
 
 private theorem standardJet_fullTwist :
@@ -544,13 +601,13 @@ private theorem foldedJet_inverseFullTwist :
   funext i j
   cases i <;> cases j <;> decide +kernel
 
-private theorem standardJet_mul_oneMatrix (q : Jet) (A : SqMatrix (Fin 3) Jet) :
+private theorem standardJet_mul_oneMatrix [CommRing K] (q : K) (A : SqMatrix (Fin 3) K) :
     matrixMul standardBasis (oneMatrix q) A = fun i j => q * A i j := by
   funext i j
   rcases fin_three i with rfl | rfl | rfl <;>
     simp [matrixMul, standardBasis, oneMatrix, sumOver] <;> grind
 
-private theorem foldedJet_mul_oneMatrix (q : Jet) (A : SqMatrix Pairing Jet) :
+private theorem foldedJet_mul_oneMatrix [CommRing K] (q : K) (A : SqMatrix Pairing K) :
     matrixMul foldedBasis (oneMatrix q) A = fun i j => q * A i j := by
   funext i j
   cases i <;> simp [matrixMul, foldedBasis, oneMatrix, sumOver] <;> grind
@@ -563,48 +620,59 @@ private theorem trace_scale [CommRing K] (indices : List ι) (q : K) (A : SqMatr
 private abbrev standardJetTrace (w : BraidWord 3) : Jet := matrixTrace standardBasis (standardJetMatrix w)
 private abbrev foldedJetTrace (w : BraidWord 3) : Jet := matrixTrace foldedBasis (foldedJetMatrix w)
 
+private theorem trace_signedFullTwists_weighted [CommRing K] (trace : BraidWord 3 → K)
+    (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b) (d : Int)
+    (positive : ∀ w, trace (positiveFullTwistWord ++ w) = weight d*trace w)
+    (negative : ∀ w, trace (ArtinWord.inverseWord positiveFullTwistWord ++ w) = weight (-d)*trace w)
+    (w : BraidWord 3) (m : Int) :
+    trace (addSignedFullTwists m w) = weight (d*m)*trace w := by
+  cases m with
+  | ofNat m =>
+    induction m with
+    | zero =>
+      change trace w = weight (d*0)*trace w
+      rw [Int.mul_zero, weightZero, Semiring.one_mul]
+    | succ m ih =>
+      change trace (positiveFullTwistWord ++ addPositiveFullTwists m w) = _
+      rw [positive, show addPositiveFullTwists m w = addSignedFullTwists (Int.ofNat m) w by rfl,
+        ih, ← Semiring.mul_assoc, ← weightAdd]
+      congr 2
+      change d+d*(m : Int) = d*((m+1 : Nat) : Int)
+      rw [Int.natCast_succ]
+      grind
+  | negSucc m =>
+    induction m with
+    | zero =>
+      change trace (ArtinWord.inverseWord positiveFullTwistWord ++ w) = _
+      rw [negative, show d*Int.negSucc 0 = -d by grind]
+    | succ m ih =>
+      change trace (ArtinWord.inverseWord positiveFullTwistWord ++
+        addSignedFullTwists (Int.negSucc m) w) = _
+      rw [negative, ih, ← Semiring.mul_assoc, ← weightAdd]
+      congr 2
+      rw [show Int.negSucc (m+1) = Int.negSucc m - 1 by omega]
+      grind
+
 private theorem trace_signedFullTwists (trace : BraidWord 3 → Jet) (d : Int)
     (positive : ∀ w, trace (positiveFullTwistWord ++ w) = ⟨1, -d⟩*trace w)
     (negative : ∀ w, trace (ArtinWord.inverseWord positiveFullTwistWord ++ w) = ⟨1, d⟩*trace w)
     (w : BraidWord 3) (m : Int) :
     trace (addSignedFullTwists m w) = ⟨1, -d*m⟩*trace w := by
-  cases m with
-  | ofNat m =>
-    induction m with
-    | zero =>
-      change trace w = (⟨1, -d*0⟩ : Jet)*trace w
-      rw [Int.mul_zero]
-      exact (Semiring.one_mul _).symm
-    | succ m ih =>
-      change trace (positiveFullTwistWord ++ addPositiveFullTwists m w) = _
-      rw [positive, show addPositiveFullTwists m w = addSignedFullTwists (Int.ofNat m) w by rfl,
-        ih, ← Semiring.mul_assoc]
-      congr 1
-      apply jet_ext
-      · rfl
-      · change 1*(-d*(m : Int)) + (-d)*1 = -d*((m+1 : Nat) : Int)
-        rw [Int.natCast_succ]
-        grind
-  | negSucc m =>
-    induction m with
-    | zero =>
-      change trace (ArtinWord.inverseWord positiveFullTwistWord ++ w) = _
-      rw [negative]
-      congr 1
-      apply jet_ext
-      · rfl
-      · change d = -d*(-1)
-        grind
-    | succ m ih =>
-      change trace (ArtinWord.inverseWord positiveFullTwistWord ++
-        addSignedFullTwists (Int.negSucc m) w) = _
-      rw [negative, ih, ← Semiring.mul_assoc]
-      congr 1
-      apply jet_ext
-      · rfl
-      · change 1*(-d*Int.negSucc m)+d*1 = -d*Int.negSucc (m+1)
-        rw [show Int.negSucc (m+1) = Int.negSucc m - 1 by omega]
-        grind
+  let weight (e : Int) : Jet := ⟨1, -e⟩
+  have add (a b : Int) : weight (a+b) = weight a * weight b := by
+    apply jet_ext
+    · rfl
+    · change -(a+b) = 1*(-b)+(-a)*1
+      omega
+  have result := trace_signedFullTwists_weighted trace weight rfl add d positive (by
+    intro w
+    change _ = (⟨1, -(-d)⟩ : Jet)*_
+    rw [Int.neg_neg]
+    exact negative w) w m
+  rw [result]
+  change (⟨1, -(d*m)⟩ : Jet)*_ = _
+  rw [Int.neg_mul]
 
 private theorem standardJetTrace_signedTwist (w : BraidWord 3) (m : Int) :
     standardJetTrace (addSignedFullTwists m w) = ⟨1, -4*m⟩ * standardJetTrace w := by
@@ -909,5 +977,417 @@ theorem mixedRotationPower_signedFullTwist_nonunit (m : Int) (n : Nat)
   have knot := (addSignedFullTwists_isKnot_iff m _).mpr (mixedRotationWord_power_isKnot n odd)
   exact ⟨knot, not_unitJones_of_signedFullTwist_power_of_foldedTrace_two
     mixedRotationWord mixedRotationWord_foldedTrace m n proper knot⟩
+
+
+private def weightedEval [CommRing K] (weight : Int → K) (p : Polynomial) : K :=
+  sumOver p (fun (e, c) => Int.cast c * weight e)
+
+private theorem sumOver_single [CommRing K] [DecidableEq ι] (f : ι → K) (i : ι)
+    (indices : List ι) (distinct : indices.Nodup) :
+    sumOver indices (fun j => if j = i then f j else 0) = if i ∈ indices then f i else 0 := by
+  induction indices with
+  | nil => simp [sumOver]
+  | cons j indices ih =>
+    rw [List.nodup_cons] at distinct
+    change (if j = i then f j else 0) + sumOver indices (fun j => if j = i then f j else 0) = _
+    rw [ih distinct.2]
+    by_cases h : j = i
+    · subst j
+      simp [distinct.1, Semiring.add_zero]
+    · simp [h, Ne.symm h, Semiring.add_comm (0 : K), Semiring.add_zero]
+
+private theorem weightedEval_on_keys [CommRing K] (weight : Int → K) (p : Polynomial)
+    (keys : List Int) (distinct : keys.Nodup) (cover : ∀ term ∈ p, term.1 ∈ keys) :
+    weightedEval weight p = sumOver keys (fun i => Int.cast (coefficient p i) * weight i) := by
+  induction p with
+  | nil =>
+    change 0 = sumOver keys (fun i => Int.cast (coefficient [] i) * weight i)
+    simp only [coefficient, List.map_nil, List.sum_nil, Ring.intCast_zero, Semiring.zero_mul, sumOver_zero]
+  | cons term p ih =>
+    obtain ⟨e, c⟩ := term
+    have mem : e ∈ keys := cover (e,c) (by simp)
+    change Int.cast c * weight e + weightedEval weight p = _
+    rw [ih (fun term member => cover term (by simp [member]))]
+    simp only [coefficient, List.map_cons, List.sum_cons, Ring.intCast_add, Semiring.right_distrib]
+    rw [sumOver_add]
+    change Int.cast c * weight e + _ =
+      sumOver keys (fun i => Int.cast (if i = e then c else 0) * weight i) + _
+    have term (i : Int) :
+        Int.cast (if i = e then c else 0) * weight i = if i = e then Int.cast c * weight i else 0 := by
+      split <;> simp [Ring.intCast_zero, Semiring.zero_mul]
+    simp only [term, sumOver_single _ _ _ distinct, mem, ↓reduceIte]
+
+private theorem weightedEval_congr [CommRing K] (weight : Int → K) {p q : Polynomial}
+    (same : ∀ i, coefficient p i = coefficient q i) : weightedEval weight p = weightedEval weight q := by
+  let keys := ((p++q).map Prod.fst).eraseDups
+  have covers (term : Int × Int) (member : term ∈ p++q) : term.1 ∈ keys := by
+    exact List.mem_eraseDups.mpr (List.mem_map_of_mem member)
+  rw [weightedEval_on_keys weight p keys (nodup_eraseDups _) (fun term member => covers term (by simp [member])),
+    weightedEval_on_keys weight q keys (nodup_eraseDups _) (fun term member => covers term (by simp [member]))]
+  simp only [same]
+
+private theorem weightedEval_addTerm [CommRing K] (weight : Int → K) (p : Polynomial) (e c : Int) :
+    weightedEval weight (addTerm e c p) = weightedEval weight p + Int.cast c * weight e := by
+  calc
+    _ = weightedEval weight ((e,c)::p) := by
+      apply weightedEval_congr
+      intro i
+      rw [coefficient_addTerm]
+      exact Int.add_comm ..
+    _ = _ := Semiring.add_comm ..
+
+private theorem weightedEval_addShift [CommRing K] (weight : Int → K)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (p q : Polynomial) (d c : Int) :
+    weightedEval weight (addShift p q d c) =
+      weightedEval weight p + Int.cast c * weight d * weightedEval weight q := by
+  induction q generalizing p with
+  | nil => simp only [addShift, List.foldl_nil, weightedEval, sumOver, List.foldr_nil]; grind
+  | cons term q ih =>
+    obtain ⟨e, a⟩ := term
+    change weightedEval weight (addShift (addTerm (e+d) (c*a) p) q d c) =
+      weightedEval weight p + Int.cast c*weight d*(Int.cast a*weight e + weightedEval weight q)
+    rw [ih, weightedEval_addTerm, Ring.intCast_mul, weightAdd]
+    grind
+
+private def monomialAtOne (e : Int) : SecondJet := ⟨⟨1, e⟩, ⟨e, e*(e-1)⟩⟩
+
+private theorem monomialAtOne_add (a b : Int) :
+    monomialAtOne (a+b) = monomialAtOne a * monomialAtOne b := by
+  apply jet_ext <;> apply jet_ext
+  · rfl
+  · change a+b = 1*b+a*1
+    omega
+  · change a+b = 1*b+a*1
+    omega
+  · change (a+b)*(a+b-1) = (1*(b*(b-1))+a*b)+(a*b+(a*(a-1))*1)
+    grind
+
+private def standardOneMatrix := standardMatrix (monomialAtOne 1) (monomialAtOne (-1))
+private def foldedOneMatrix := foldedMatrix (monomialAtOne 1) (monomialAtOne (-1))
+private abbrev standardOneTrace (w : BraidWord 3) : SecondJet := matrixTrace standardBasis (standardOneMatrix w)
+private abbrev foldedOneTrace (w : BraidWord 3) : SecondJet := matrixTrace foldedBasis (foldedOneMatrix w)
+
+private theorem trace_oneJet (w : BraidWord 3) :
+    weightedEval monomialAtOne (standardTracePolynomial w) = standardOneTrace w ∧
+      weightedEval monomialAtOne (foldedTracePolynomial w) = foldedOneTrace w := by
+  have specialized := evaluate_tracePolynomials_by (weightedEval monomialAtOne) monomialAtOne rfl
+    (weightedEval_addShift monomialAtOne monomialAtOne_add) rfl rfl w
+  constructor
+  · rw [specialized.1]
+    simp only [standardOneTrace, standardOneMatrix, matrixTrace, standardBasis, standardMatrix,
+      sumOver, List.foldr_cons, List.foldr_nil, standardBurauTrace]
+    grind
+  · rw [specialized.2]
+    simp only [foldedOneTrace, foldedOneMatrix, matrixTrace, foldedBasis, foldedMatrix,
+      sumOver, List.foldr_cons, List.foldr_nil, foldedBurauTrace]
+    grind
+
+private theorem standardOne_fullTwist :
+    standardOneMatrix positiveFullTwistWord = oneMatrix (monomialAtOne 4) := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem standardOne_inverseFullTwist :
+    standardOneMatrix (ArtinWord.inverseWord positiveFullTwistWord) = oneMatrix (monomialAtOne (-4)) := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem foldedOne_fullTwist :
+    foldedOneMatrix positiveFullTwistWord = oneMatrix (monomialAtOne 6) := by
+  funext i j
+  cases i <;> cases j <;> decide +kernel
+
+private theorem foldedOne_inverseFullTwist :
+    foldedOneMatrix (ArtinWord.inverseWord positiveFullTwistWord) = oneMatrix (monomialAtOne (-6)) := by
+  funext i j
+  cases i <;> cases j <;> decide +kernel
+
+private theorem standardOneTrace_signedTwist (w : BraidWord 3) (m : Int) :
+    standardOneTrace (addSignedFullTwists m w) = monomialAtOne (4*m)*standardOneTrace w := by
+  apply trace_signedFullTwists_weighted _ monomialAtOne rfl monomialAtOne_add
+  · intro w
+    unfold standardOneTrace
+    have eq : standardOneMatrix (positiveFullTwistWord ++ w) =
+        matrixMul standardBasis (standardOneMatrix positiveFullTwistWord) (standardOneMatrix w) :=
+      standardMatrix_append ..
+    rw [eq, standardOne_fullTwist, standardJet_mul_oneMatrix, trace_scale]
+  · intro w
+    unfold standardOneTrace
+    have eq : standardOneMatrix (ArtinWord.inverseWord positiveFullTwistWord ++ w) =
+        matrixMul standardBasis (standardOneMatrix (ArtinWord.inverseWord positiveFullTwistWord))
+          (standardOneMatrix w) := standardMatrix_append ..
+    rw [eq, standardOne_inverseFullTwist, standardJet_mul_oneMatrix, trace_scale]
+
+private theorem foldedOneTrace_signedTwist (w : BraidWord 3) (m : Int) :
+    foldedOneTrace (addSignedFullTwists m w) = monomialAtOne (6*m)*foldedOneTrace w := by
+  apply trace_signedFullTwists_weighted _ monomialAtOne rfl monomialAtOne_add
+  · intro w
+    unfold foldedOneTrace
+    have eq : foldedOneMatrix (positiveFullTwistWord ++ w) =
+        matrixMul foldedBasis (foldedOneMatrix positiveFullTwistWord) (foldedOneMatrix w) :=
+      foldedMatrix_append ..
+    rw [eq, foldedOne_fullTwist, foldedJet_mul_oneMatrix, trace_scale]
+  · intro w
+    unfold foldedOneTrace
+    have eq : foldedOneMatrix (ArtinWord.inverseWord positiveFullTwistWord ++ w) =
+        matrixMul foldedBasis (foldedOneMatrix (ArtinWord.inverseWord positiveFullTwistWord))
+          (foldedOneMatrix w) := foldedMatrix_append ..
+    rw [eq, foldedOne_inverseFullTwist, foldedJet_mul_oneMatrix, trace_scale]
+
+private theorem trace_power_divisibility (indices : List ι) (A : SqMatrix ι SecondJet) (n : Nat) :
+    let tr := matrixTrace indices (matrixPositivePower indices A n)
+    (n+1 : Int) ∣ tr.value.slope ∧ (n+1 : Int) ∣ tr.slope.value ∧ (n+1 : Int) ∣ tr.slope.slope := by
+  let tr := matrixTrace indices (matrixPositivePower indices A n)
+  have inner : tr.value = matrixTrace indices (matrixPositivePower indices (matrixValue A) n) := by
+    rw [← matrixPositivePower_value]
+    exact sumOver_value ..
+  obtain ⟨q, outer⟩ := trace_slope_power_factor indices A n
+  have first : (n+1 : Int) ∣ tr.value.slope := by
+    rw [inner]
+    exact trace_slope_power indices (matrixValue A) n
+  have second : (n+1 : Int) ∣ tr.slope.value := ⟨q.value, congrArg (fun x : Jet => x.value) outer⟩
+  have third : (n+1 : Int) ∣ tr.slope.slope := ⟨q.slope, by
+    have s := congrArg (fun x : Jet => x.slope) outer
+    change tr.slope.slope = (n+1 : Int)*q.slope+ (0 : Int)*q.value at s
+    simpa using s⟩
+  exact ⟨first, second, third⟩
+
+private theorem one_zpow (e : Int) : (1 : Rat)^e = 1 := by
+  cases e with
+  | ofNat n => exact Semiring.one_pow _
+  | negSucc n =>
+    rw [Int.negSucc_eq, ← Int.natCast_succ, Rat.zpow_neg, Rat.zpow_natCast,
+      Semiring.one_pow, show (1 : Rat)⁻¹ = 1 by decide +kernel]
+
+private theorem weightedEval_atOne_value (p : Polynomial) :
+    ((weightedEval monomialAtOne p).value.value : Rat) = evaluate 1 p := by
+  induction p with
+  | nil => rfl
+  | cons term p ih =>
+    obtain ⟨e, c⟩ := term
+    change ((c*1+(weightedEval monomialAtOne p).value.value : Int) : Rat) =
+      (c : Rat)*(1 : Rat)^e+evaluate 1 p
+    rw [Rat.intCast_add, Rat.intCast_mul, Rat.intCast_one, one_zpow, ih]
+
+private theorem writhe_odd_of_fourKnot (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) :
+    writhe w % 2 = 1 := by
+  have length := ClosurePermutation.word_length_parity_of_isKnot ⟨3,w⟩ knot
+  change w.length % 2 = 3 % 2 at length
+  rw [length_eq_crossingCounts] at length
+  rw [writhe_eq_crossingCounts]
+  omega
+
+private theorem foldedOneTrace_value_zero (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) :
+    (foldedOneTrace w).value.value = 0 := by
+  apply Rat.intCast_eq_zero_iff.mp
+  rw [← (trace_oneJet w).2, weightedEval_atOne_value, evaluate_foldedTracePolynomial _ (by decide),
+    show (1 : Rat)⁻¹ = 1 by decide +kernel]
+  have reciprocal := foldedBurauTrace_reciprocal 1 (by decide) w
+  rw [show (1 : Rat)⁻¹ = 1 by decide +kernel, ← cast_minusOneSign] at reciprocal
+  have odd := writhe_odd_of_fourKnot w knot
+  rw [show minusOneSign (writhe w) = -1 by simp [minusOneSign, odd]] at reciprocal
+  grind
+
+private theorem unitJones_oneJet (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩)
+    (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
+    let k := (writhe w+1)/2
+    (5+3*(standardOneTrace w).value.value + (foldedOneTrace w).value.value = 2) ∧
+      (10+2*(standardOneTrace w).value.value + 3*(standardOneTrace w).slope.slope +
+        (foldedOneTrace w).slope.slope = 2*k*k) := by
+  let k := (writhe w+1)/2
+  let A := standardOneTrace w
+  let B := foldedOneTrace w
+  have equality := weightedEval_congr monomialAtOne (congrFun (unitJones_loopWeightedTracePolynomial w knot unit))
+  change weightedEval monomialAtOne (loopWeightedTracePolynomial w) =
+    weightedEval monomialAtOne [(-k,1),(1-k,1)] at equality
+  have base : weightedEval monomialAtOne [(-2,1),(-1,1),(0,1),(1,1),(2,1)] =
+      (⟨⟨5,0⟩,⟨0,10⟩⟩ : SecondJet) := by decide +kernel
+  have factor : monomialAtOne (-1)+monomialAtOne 0+monomialAtOne 1 =
+      (⟨⟨3,0⟩,⟨0,2⟩⟩ : SecondJet) := by decide +kernel
+  have rhs : weightedEval monomialAtOne [(-k,1),(1-k,1)] =
+      monomialAtOne (-k)+monomialAtOne (1-k) := by
+    change (1 : SecondJet)*monomialAtOne (-k)+(1*monomialAtOne (1-k)+0) = _
+    grind
+  unfold loopWeightedTracePolynomial at equality
+  simp only [weightedEval_addShift monomialAtOne monomialAtOne_add, base,
+    (trace_oneJet w).1, (trace_oneJet w).2, Ring.intCast_one, Semiring.one_mul, rhs] at equality
+  have normalized : (⟨⟨5,0⟩,⟨0,10⟩⟩ : SecondJet) +
+      (⟨⟨3,0⟩,⟨0,2⟩⟩ : SecondJet)*A+B = monomialAtOne (-k)+monomialAtOne (1-k) := by
+    rw [← factor, show monomialAtOne 0 = (1 : SecondJet) from rfl]
+    rw [show monomialAtOne 0 = (1 : SecondJet) from rfl] at equality
+    simp only [Semiring.one_mul] at equality
+    grind
+  change (5+3*A.value.value+B.value.value = 2) ∧
+    (10+2*A.value.value+3*A.slope.slope+B.slope.slope = 2*k*k)
+  constructor
+  · have eq := congrArg (fun x : SecondJet => x.value.value) normalized
+    change 5+3*A.value.value+B.value.value = 1+1 at eq
+    exact eq
+  · have eq := congrArg (fun x : SecondJet => x.slope.slope) normalized
+    change 10+(3*A.slope.slope+0*A.slope.value+(0*A.value.slope+2*A.value.value))+B.slope.slope =
+      (-k)*(-k-1)+(1-k)*(1-k-1) at eq
+    grind
+
+private theorem twist_jet_second (r : Int) (A : SecondJet) :
+    (monomialAtOne r*A).slope.slope = A.slope.slope + r*A.slope.value +
+      r*A.value.slope + r*(r-1)*A.value.value := by
+  change 1*A.slope.slope + r*A.slope.value + (r*A.value.slope + (r*(r-1))*A.value.value) = _
+  grind
+
+private theorem writhe_replicate (w : BraidWord 3) (n : Nat) :
+    writhe (List.replicate n w).flatten = (n : Int)*writhe w := by
+  induction n with
+  | zero => simp [writhe]
+  | succ n ih =>
+    rw [List.replicate_succ, List.flatten_cons, writhe_append, ih, Int.natCast_succ]
+    grind
+
+/-- At the Burau parameter one, the second-order unit-Jones equation
+forces a divisibility constraint on the exponent of a twisted power. -/
+theorem dvd_signedFullTwistIndex_of_unitJones_power (w : BraidWord 3) (m : Int) (n : Nat)
+    (knot : IsKnot ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    (n : Int) ∣ 15*((4*m)^2-1) := by
+  cases n with
+  | zero =>
+    have emptyKnot := (addSignedFullTwists_isKnot_iff m []).mp knot
+    unfold IsKnot at emptyKnot
+    rw [ClosurePermutation.componentCount_eq_cycleCount] at emptyKnot
+    have impossible : ClosurePermutation.cycleCount ([] : List (Fin 3)) ≠ 1 := by decide +kernel
+    exact False.elim (impossible emptyKnot)
+  | succ n =>
+    let N := (n+1 : Int)
+    let power := (List.replicate (n+1) w).flatten
+    let twist := addSignedFullTwists m power
+    let A := standardOneTrace power
+    let B := foldedOneTrace power
+    let C := standardOneTrace twist
+    let D := foldedOneTrace twist
+    let k := (writhe twist+1)/2
+    have spectral := unitJones_oneJet twist knot unit
+    change (5+3*C.value.value+D.value.value = 2) ∧
+      (10+2*C.value.value+3*C.slope.slope+D.slope.slope = 2*k*k) at spectral
+    have dValue : D.value.value = 0 := foldedOneTrace_value_zero twist knot
+    have cValue : C.value.value = -1 := by have v := spectral.1; omega
+    have shiftedA : C = monomialAtOne (4*m)*A := standardOneTrace_signedTwist power m
+    have shiftedB : D = monomialAtOne (6*m)*B := foldedOneTrace_signedTwist power m
+    have aValue : A.value.value = -1 := by
+      rw [shiftedA] at cValue
+      change 1*A.value.value = -1 at cValue
+      simpa using cValue
+    have bValue : B.value.value = 0 := by
+      rw [shiftedB] at dValue
+      change 1*B.value.value = 0 at dValue
+      simpa using dValue
+    have vectorA : standardOneMatrix power =
+        matrixPositivePower standardBasis (standardOneMatrix w) n :=
+      standardMatrix_replicate ..
+    have vectorB : foldedOneMatrix power =
+        matrixPositivePower foldedBasis (foldedOneMatrix w) n :=
+      foldedMatrix_replicate ..
+    have odsA := trace_power_divisibility standardBasis (standardOneMatrix w) n
+    have odsB := trace_power_divisibility foldedBasis (foldedOneMatrix w) n
+    rw [← vectorA] at odsA
+    rw [← vectorB] at odsB
+    change N ∣ A.value.slope ∧ N ∣ A.slope.value ∧ N ∣ A.slope.slope at odsA
+    change N ∣ B.value.slope ∧ N ∣ B.slope.value ∧ N ∣ B.slope.slope at odsB
+    obtain ⟨a1, a2, a3⟩ := odsA
+    obtain ⟨b1, b2, b3⟩ := odsB
+    have offsetA : N ∣ C.slope.slope+(4*m)*(4*m-1) := by
+      rw [shiftedA, twist_jet_second, aValue,
+        show A.slope.slope + 4*m*A.slope.value + 4*m*A.value.slope + 4*m*(4*m-1)*(-1) + 4*m*(4*m-1) =
+          A.slope.slope + 4*m*A.slope.value + 4*m*A.value.slope by grind]
+      exact Int.dvd_add
+        (Int.dvd_add a3 (Int.dvd_trans a2 (Int.dvd_mul_left ..)))
+        (Int.dvd_trans a1 (Int.dvd_mul_left ..))
+    have offsetB : N ∣ D.slope.slope := by
+      rw [shiftedB, twist_jet_second, bValue, Int.mul_zero, Int.add_zero]
+      exact Int.dvd_add
+        (Int.dvd_add b3 (Int.dvd_trans b2 (Int.dvd_mul_left ..)))
+        (Int.dvd_trans b1 (Int.dvd_mul_left ..))
+    have combined : N ∣ 3*(C.slope.slope+(4*m)*(4*m-1))+D.slope.slope :=
+      Int.dvd_add (Int.dvd_trans offsetA (Int.dvd_mul_left ..)) offsetB
+    have exactSecond := spectral.2
+    rw [cValue] at exactSecond
+    have kEq : 2*k = N*writhe w+12*m+1 := by
+      have odd := writhe_odd_of_fourKnot twist knot
+      have wr : writhe twist = N*writhe w+12*m := by
+        dsimp only [twist, power, N]
+        rw [writhe_signedFullTwist, writhe_replicate, Int.natCast_succ]
+      change 2*((writhe twist+1)/2) = _
+      omega
+    have arithmetic :
+        2*(3*(C.slope.slope+(4*m)*(4*m-1))+D.slope.slope) -
+          N*(writhe w*(N*writhe w+2*(12*m+1))) = 15*((4*m)^2-1) := by
+      have square : 4*k*k = (N*writhe w+12*m+1)^2 := by rw [← kEq]; grind
+      grind
+    rw [Int.natCast_succ, ← arithmetic]
+    exact Int.dvd_sub (Int.dvd_trans combined (Int.dvd_mul_left ..)) (Int.dvd_mul_right ..)
+
+/-- If the exponent is coprime to fifteen, the signed twist index satisfies
+`(4*m)^2 = 1` modulo the exponent. -/
+theorem dvd_signedFullTwistIndex_of_unitJones_power_coprime (w : BraidWord 3) (m : Int) (n : Nat)
+    (coprime : Int.gcd (n : Int) 15 = 1)
+    (knot : IsKnot ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    (n : Int) ∣ (4*m)^2-1 := by
+  have d := Int.dvd_gcd_mul_iff_dvd_mul.mpr (dvd_signedFullTwistIndex_of_unitJones_power w m n knot unit)
+  simpa only [coprime, Int.natCast_one, Int.one_mul] using d
+
+/-- For seventh powers, only twist indices congruent to two or five
+can meet the second-order unit-Jones condition. -/
+theorem signedFullTwist_seventhPower_residue (w : BraidWord 3) (m : Int)
+    (knot : IsKnot ⟨3, addSignedFullTwists m (List.replicate 7 w).flatten⟩)
+    (unit : jonesCoefficient ⟨3, addSignedFullTwists m (List.replicate 7 w).flatten⟩ = oneCoefficient) :
+    m % 7 = 2 ∨ m % 7 = 5 := by
+  have dividend := dvd_signedFullTwistIndex_of_unitJones_power_coprime w m 7 (by decide) knot unit
+  let r := m%7
+  let q := m/7
+  have mq : m-r = 7*q := by dsimp [r,q]; omega
+  have difference : (4*m)^2-1 - (4*r)^2+1 = 7*(16*q*(m+r)) := by
+    calc
+      _ = 16*(m-r)*(m+r) := by grind
+      _ = _ := by rw [mq]; grind
+  have subtract : (7 : Int) ∣ (4*m)^2-1 - ((4*r)^2-1) := by
+    have eq : (4*m)^2-1 - ((4*r)^2-1) = (4*m)^2-1 - (4*r)^2+1 := by omega
+    rw [eq, difference]
+    exact Int.dvd_mul_right ..
+  have reduced : (7 : Int) ∣ (4*r)^2-1 := by
+    have h := Int.dvd_sub dividend subtract
+    change (7 : Int) ∣ (4*m)^2-1 - ((4*m)^2-1 - ((4*r)^2-1)) at h
+    simpa only [Int.sub_sub_self] using h
+  have cases : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 5 ∨ r = 6 := by dsimp [r]; omega
+  change r = 2 ∨ r = 5
+  rcases cases with h | h | h | h | h | h | h <;> rw [h] at reduced ⊢ <;> first | decide | omega
+
+/-- For exponents coprime to fifteen, combining the two derivative
+specializations also restricts the folded trace of the untwisted power. -/
+theorem dvd_foldedTraceAtMinusOneInt_product_of_unitJones_signedPower (w : BraidWord 3)
+    (m : Int) (n : Nat) (positive : 0 < n) (coprime : Int.gcd (n : Int) 15 = 1)
+    (knot : IsKnot ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3, addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let tau := foldedTraceAtMinusOneInt (List.replicate n w).flatten
+    (n : Int) ∣ tau*(tau-4) := by
+  let power := (List.replicate n w).flatten
+  let tau := foldedTraceAtMinusOneInt power
+  let sign := minusOneSign (-((writhe power+1)/2))
+  let correction := 2*m*(2-tau)
+  have congruence : (n : Int) ∣ sign-correction :=
+    unitJones_signedFullTwist_power_congruence w m n positive knot unit
+  have squareSign : sign*sign = 1 := by
+    unfold sign minusOneSign
+    split <;> decide
+  have prod := Int.dvd_trans congruence (Int.dvd_mul_right (sign-correction) (sign+correction))
+  have squared := Int.dvd_trans prod (Int.dvd_mul_left (-4) ((sign-correction)*(sign+correction)))
+  have expand : -4*((sign-correction)*(sign+correction)) = (4*m)^2*(2-tau)^2-4 := by
+    show -4*((sign-2*m*(2-tau))*(sign+2*m*(2-tau))) = _
+    grind
+  rw [expand] at squared
+  have index := dvd_signedFullTwistIndex_of_unitJones_power_coprime w m n coprime knot unit
+  have adjust := Int.dvd_trans index (Int.dvd_mul_right ((4*m)^2-1) ((2-tau)^2))
+  have h := Int.dvd_sub squared adjust
+  change (n : Int) ∣ tau*(tau-4)
+  rwa [show (4*m)^2*(2-tau)^2-4 - (((4*m)^2-1)*(2-tau)^2) = tau*(tau-4) by grind] at h
 
 end Jones.TL₄
