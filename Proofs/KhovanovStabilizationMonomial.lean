@@ -8,8 +8,8 @@ namespace Jones.Khovanov.StabilizationColors
 
 open ConcreteCube BarNatan Pivot ComponentGraph ResolutionComponents
 open BarNatanBasisChange (changeCube changeCube_add changeCube_involutive)
-open BarNatanConjugation (fiber mem_fiber changeCube_eq_transform transform
-  monomialComplex quantumFiltered multiplyAt multiplyAt_filtration intertwines_differential)
+open BarNatanConjugation (changeCube_homological monomialComplex quantumFiltered multiplyAt
+  multiplyAt_filtration intertwines_differential)
 
 variable {n : Nat} (w : BraidWord n)
 
@@ -33,8 +33,6 @@ private def changeCoordinates {a : BraidWord n} {m : Nat} {b : BraidWord m}
 def insertMonomial (sign : Sign) := changeCoordinates (insert w sign)
 def deleteMonomial (sign : Sign) := changeCoordinates (delete w sign)
 def contractMonomial (sign : Sign) := changeCoordinates (contract w sign)
-
-theorem insertMonomial_positive : insertMonomial w .positive = extendMonomial w := rfl
 
 private theorem changeCoordinates_add {a : BraidWord n} {m : Nat} {b : BraidWord m}
     (f : Vector (State a) → Vector (State b)) (linear : ∀ u v, f (add u v) = add (f u) (f v))
@@ -269,16 +267,6 @@ private theorem vertical_homological (sign : Sign) (s : State w) (b : Bool) :
 private theorem capCup_homological (sign : Sign) (s : State w) :
     homological (capCup w sign s) = homological s + sign.exponent :=
   stabilize_homological w sign (capCupData w s)
-
-private theorem changeCube_homological {a : BraidWord n} {h : Int} {v : Vector (State a)}
-    (support : supportedIn homological h v) : supportedIn homological h (changeCube v) := by
-  intro t outside
-  rw [changeCube_eq_transform, transform, ← Linearization.sum_false (fiber a t.bits)]
-  apply Linearization.sum_congr
-  intro s member
-  have same : homological s = homological t := congrArg (fun bits => homologicalDegree a (codeHeight bits))
-    (mem_fiber.mp member)
-  rw [support s (same.symm ▸ outside), Bool.false_and]
 
 private theorem insert_homological (sign : Sign) {h : Int} {v : Vector (State w)}
     (support : supportedIn homological h v) : supportedIn homological h (insert w sign v) := by

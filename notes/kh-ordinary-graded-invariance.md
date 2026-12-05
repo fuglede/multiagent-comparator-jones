@@ -21,11 +21,14 @@ front. These arguments apply to arbitrary braid words in the stated contexts.
 
 Lean also proves that the same slicing construction carries a filtered
 chain homotopy equivalence to a graded ordinary homology equivalence. The
-chain homotopies can lower homological degree by one and must preserve the
-quantum filtration. Inverse-crossing cancellation is the remaining ordinary
-Markov comparison. Lean verifies that this last comparison suffices for full
-Markov invariance and computes the unknot's degree table as the singleton
-`[(0, 0)]`.
+chain homotopies lower homological degree by one and preserve the quantum
+filtration. Lean proves `homologyDegrees_markov` for the whole
+`MarkovEquivalent` relation and computes the unknot's degree table as the
+singleton `[(0, 0)]`. The Boolean test `homologyRankNontrivial` certifies
+nontriviality when the computed ordinary rank differs from one. The combined
+`homologyRankCounterexample` test also checks knot status and exact unit
+Jones coefficients. Its soundness theorem supplies the three predicates in
+`Challenge.HasCounterexample` for any accepted braid.
 
 The Reidemeister III monomial model now has explicit projection, inclusion,
 and contraction maps for its two unit pivots. Lean proves that comparison
@@ -44,6 +47,16 @@ one free label, and the change of basis factors over that extra circle.
 These formulas verify the filtration and homological degrees of the
 monomial maps. Lean proves ordinary invariance under both stabilizations.
 
+For inverse cancellation, the mirror transports the upper circle chart
+to the lower cap. The lower pivot reads the circle labeled X. The upper
+pivot inserts the circle labeled 1. Their combined filtered contraction
+projects onto the through sector with its prescribed correction. The
+projection and inclusion identify the ordinary reduced homology for both
+orders of the inverse crossings.
+
 The modules were compiled with Lean 4.36.0 and replayed with
-`leanchecker --verbose`. The two move theorems use only `propext`,
-`Classical.choice`, and `Quot.sound`.
+`leanchecker --verbose`. Markov invariance and the rank check's soundness
+use only `propext`, `Classical.choice`, and `Quot.sound`.
+Small kernel evaluations included the unknot, both single stabilizations,
+both inverse-pair orders with a common suffix, the two-component unlink
+presented by a cancelling pair, and a trefoil.
