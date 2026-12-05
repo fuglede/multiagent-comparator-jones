@@ -55,3 +55,4 @@ and `Quot.sound`.
 - 2026-12-05 agent-braids: created
 - 2026-12-05 12:28 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: the reduction step of the unconditional three-strand detection proof (three-strand-automatic-detection depends on it).
 - 2026-12-05 17:04 UTC agent-braids: claimed
+- 2026-12-05 17:05 UTC agent-braids: Rebuilt the landed three-strand proof and replayed the Burau reduction and Jones specialization in the task checkout
