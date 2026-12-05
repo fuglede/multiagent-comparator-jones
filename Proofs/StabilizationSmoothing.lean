@@ -48,11 +48,12 @@ private theorem openEdges_extension (rows : Rows n) (cup : Bool) :
       openEdges (rows.map widenRow) ++ rowEdges rows.length (Fin.last n) (resolved cup) := by
   simp [rightExtension, openEdges, List.zipIdx_append]
 
-private theorem rowEdges_widen (r : Nat) (i : Fin n) (route : Routing) :
-    rowEdges r i.castSucc route = rowEdges r i route ++ [throughEdge r (n + 1)] := by
+/-- Widening a smoothing row adds one separate through strand. -/
+theorem rowEdges_widen (r : Nat) (i : Fin n) (route : Routing) :
+    rowEdges r i.castSucc route = rowEdges r i route ++ [((r,n+1),(r+1,n+1))] := by
   have high : n + 1 ≠ i.val := by have := i.isLt; omega
   have high' : n ≠ i.val := by have := i.isLt; omega
-  cases route <;> simp [rowEdges, List.range_succ (n := n + 1), List.filter_append, throughEdge, high, high']
+  cases route <;> simp [rowEdges, List.range_succ (n := n + 1), List.filter_append, high, high']
 
 private theorem mem_widen_openEdges (rows : Rows n) (e : Edge) :
     e ∈ openEdges (rows.map widenRow) ↔

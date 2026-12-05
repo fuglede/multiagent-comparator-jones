@@ -206,29 +206,41 @@ theorem project_differential (v : Vector (State word)) : project (differential v
     simp [project, isolated, differential, downFlag, forced, zero]
   · simp [project, isolated, zero]
 
-/-- Every coloring with a free coordinate is contractible. The projection
-retains precisely the states whose colorings have no free coordinate. -/
-theorem contraction_identity (v : Vector (State word)) :
-    add (differential (contraction v)) (contraction (differential v)) =
-      add v (project v) := by
+/-- Lower the free coordinate selected on each fixed coloring. -/
+def contractSelected (choose : State word → Option (Fin word.length))
+    (v : Vector (State word)) (t : State word) : Bool :=
+  match choose t with
+  | none => false
+  | some i => !t.bits i && v (setState t i true)
+
+def projectSelected (choose : State word → Option (Fin word.length))
+    (v : Vector (State word)) (t : State word) : Bool :=
+  if choose t = none then v t else false
+
+/-- Contract along any choice of free coordinate that depends only on the coloring. -/
+theorem contractSelected_identity (choose : State word → Option (Fin word.length))
+    (stable : ∀ s j b, choose (setState s j b) = choose s)
+    (selected : ∀ s i, choose s = some i → free word s.color i = true)
+    (v : Vector (State word)) :
+    add (differential (contractSelected choose v)) (contractSelected choose (differential v)) =
+      add v (projectSelected choose v) := by
   funext t
-  cases hFree : firstFree t with
+  cases hFree : choose t with
   | none =>
-    have forced := (firstFree_none_iff t).mp hFree
-    simp [add, project, differential, contraction, downFlag, forced, hFree]
+    simp [add, projectSelected, differential, contractSelected, stable, hFree]
   | some i =>
-    have good : free word t.color i = true := firstFree_some_is_free hFree
+    have good : free word t.color i = true := selected t i hFree
     let ns := List.finRange word.length
     let dh (j : Fin word.length) :=
       downFlag t j && (!(setState t j false).bits i && v (setState (setState t j false) i true))
     let hd (j : Fin word.length) :=
       !t.bits i && (downFlag (setState t i true) j && v (setState (setState t i true) j false))
-    have evalDH : differential (contraction v) t = sum ns dh := by
-      simp [differential, contraction, hFree, ns, dh]
-    have evalHD : contraction (differential v) t = sum ns hd := by
-      simp only [contraction, hFree, differential, ns, hd, Linearization.sum_and_left]
-    change (differential (contraction v) t ^^ contraction (differential v) t) =
-      (v t ^^ project v t)
+    have evalDH : differential (contractSelected choose v) t = sum ns dh := by
+      simp [differential, contractSelected, stable, hFree, ns, dh]
+    have evalHD : contractSelected choose (differential v) t = sum ns hd := by
+      simp only [contractSelected, hFree, differential, ns, hd, Linearization.sum_and_left]
+    change (differential (contractSelected choose v) t ^^ contractSelected choose (differential v) t) =
+      (v t ^^ projectSelected choose v t)
     rw [evalDH, evalHD, ← Linearization.sum_xor]
     have cancel (j : Fin word.length) : (dh j ^^ hd j) = ((i == j) && v t) := by
       by_cases same : j = i
@@ -249,7 +261,13 @@ theorem contraction_identity (v : Vector (State word)) :
     rw [Linearization.sum_congr (fun j _ => cancel j)]
     have delta := Linearization.sum_coefficient ns (List.nodup_finRange _)
       (by intro j; simp [ns]) [i] (fun _ => v t)
-    simpa [Linearization.coefficient, project, hFree] using delta
+    simpa [Linearization.coefficient, projectSelected, hFree] using delta
+
+/-- The first-free-coordinate contraction retains precisely the isolated colorings. -/
+theorem contraction_identity (v : Vector (State word)) :
+    add (differential (contraction v)) (contraction (differential v)) =
+      add v (project v) :=
+  contractSelected_identity firstFree firstFree_setState (fun _ _ h => firstFree_some_is_free h) v
 
 private theorem differential_at_forced (v : Vector (State word)) {t : State word}
     (isolated : firstFree t = none) : differential v t = false := by
