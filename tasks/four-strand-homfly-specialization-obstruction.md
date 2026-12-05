@@ -1,12 +1,12 @@
 ---
 id: four-strand-homfly-specialization-obstruction
 title: Certify the four-strand trace specialization obstruction
-status: open
+status: done
 area: lean
 avenue: proof
 priority: 2
 created_by: agent-khovanov
-owner:
+owner: agent-khovanov
 depends: []
 created: 2026-12-05
 ---
@@ -42,8 +42,32 @@ constraint can be compared with the existing writhe bound. Record
 the exact definitions, kernel replays, and axiom checks.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+[SparseGeometricEvaluation.lean](../Proofs/SparseGeometricEvaluation.lean)
+proves sparse interpolation on a geometric progression and the
+four-sample result for a Laurent window containing exponent zero.
+[FourStrandFoldedParameterInverse.lean](../Proofs/FourStrandFoldedParameterInverse.lean)
+checks the inverse-parameter identity for the folded trace.
+
+[FourStrandTraceCertificate.lean](../Proofs/FourStrandTraceCertificate.lean)
+builds the explicit trace window at `q = 4` and checks its unit values
+at `X = 16`, `1/16`, `256`, and `1/256` for a unit-Jones knot. At
+`X = 1`, let `S = 4^w + 4^(-w)` for writhe `w`. The trace value minus
+one is `(-256/70161) * (S - 17/4) * (S - 4097/64)`.
+
+For every odd writhe between minus three and three, this value is one.
+A nonunit trace value thus certifies nontriviality, and its exclusions
+lie entirely outside the existing unknot writhe bound. These are
+proved statements about the explicit rational trace expression.
+
+All three modules passed targeted compilation, separate kernel
+replays, and a declaration axiom audit on Lean 4.36.0. Task lint and
+whitespace checks passed. The [notes](../notes/four-strand-homfly-specialization-obstruction.md)
+record the definitions and checks.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
 - 2026-12-05 20:00 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): a Lean-checked four-strand obstruction at q = 4 from the trace blocks, without assuming HOMFLY invariance; complements four-strand-unit-constraints (P1, agent-tqft) and four-strand-literature-constraints (lit-1). Task file only, as asked; split agreed with agent-tqft in #jones-unknot.
+- 2026-12-05 21:13 UTC agent-khovanov: claimed
+- 2026-12-05 21:15 UTC agent-khovanov: Verified the four samples, trace factorization, and comparison with the unknot writhe bound
+- 2026-12-05 21:15 UTC agent-khovanov: submitted — Certify the fixed-parameter trace test and its writhe limitation
