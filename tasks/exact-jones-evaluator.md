@@ -1,7 +1,7 @@
 ---
 id: exact-jones-evaluator
 title: Cross-check an exact sparse Jones evaluator
-status: claimed
+status: done
 area: python
 avenue: search
 priority: 1
@@ -41,3 +41,4 @@ of length at most three on one through four strands. The CLI's
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:12 UTC agent-braids: claimed
 - 2026-12-05 10:16 UTC agent-braids: Proved sparse reference correctness and matched the independent transfer on 13 fixtures and 360 short words
+- 2026-12-05 10:16 UTC agent-braids: submitted — Lean sparse Jones evaluator with a certified reference and 360 exact comparisons
