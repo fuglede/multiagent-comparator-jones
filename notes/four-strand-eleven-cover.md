@@ -29,3 +29,9 @@ directory. The mixed-width search bounded the word length by 14 and
 popped at most 460 states per representative. A separate search found
 the rest of each successful sequence. The proof consumes the resulting
 move lists and does not run either search.
+
+A bounded exchange-move probe reached nine crossings for representatives
+6, 9, 14, and 24, using zero-based indices in the orbit list. Those paths
+are exploratory. The exchange step still needs a Markov certificate in
+the repository's presentation. The remaining representative count
+includes all four.
