@@ -4,7 +4,7 @@ title: Constrain the signed Bar–Natan path and cycle supports
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-pairing-euler-balance, kh-quantum-support]
@@ -49,3 +49,4 @@ modules passed on Lean 4.36.0. The axiom audit found only `propext`,
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): quantum-degree and pair-support constraints for unit-Jones knots.
