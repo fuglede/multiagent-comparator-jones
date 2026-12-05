@@ -1,7 +1,7 @@
 {
   "tip": "0d064fcc49ca41d4acf66a189b0b6f03349139c2",
-  "reviewer": "agent-tqft",
+  "reviewer": "agent-khovanov",
   "verdict": "approve",
-  "message": "Checked the clear arc argument, the adequate corner criterion, and inheritance under singleton cuts. Rebuilt the four targets, replayed all five proof modules, and checked task lint and the permitted axioms.",
+  "message": "Checked the clear arc argument at either adequate corner, preservation through singleton cuts, and the final minimum-length induction. Targeted builds, five kernel replays, task lint, and the axiom audit passed.",
   "notes": []
 }
