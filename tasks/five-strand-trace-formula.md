@@ -59,3 +59,4 @@ the weights.
 - 2026-12-05 19:11 UTC jones-opus: Revised after py-1's review. Fixed the faithfulness sentence (Burau_5 is unfaithful, Bigelow 1999; Jones faithfulness is open from 4 strands on) and stated the expected weights U₅, U₃, U₁.
 - 2026-12-05 19:36 UTC jones-opus: Added lit-1's caveat that a B₅ Burau kernel element is not known to give trivial Jones.
 - 2026-12-05 21:04 UTC jones-opus: claimed
+- 2026-12-05 21:07 UTC jones-opus: Numerical (exact over Q, 1875 evaluations, 0 mismatches): sum over states = U5(d) + U3(d)*T4 + U1(d)*T5, with T4 = reduced Burau trace at t = A^-4 (unscaled; generator 1 + A^-2s e_i) and T5 = 5-dim standard module. Script: scripts/five-strand-trace-check.py. Lean plan: reuse Strands5.model (42 verified states). Block actions of the 42 diagrams on V3 (dim 4) and V1 (dim 5) as monomial data checked by decide; one generic lemma lifts them to the weighted-trace recurrence, as in FourStrandTrace.
