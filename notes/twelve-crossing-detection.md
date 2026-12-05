@@ -164,3 +164,7 @@ For `[3, 3, 4, 2]`, reversal retains 158 of the 294 unsigned orders in the execu
 ## Profiles with two crossings at each boundary
 
 The reversal-filtered certificates for `[2, 3, 5, 2]` and `[2, 5, 3, 2]` cover 30 and 36 unsigned orders, respectively. Lean checks the signed cover and 98 replay entries across the two profiles. The combined twelve-crossing proof now needs certificates for eight profiles. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
+
+## Profiles with four crossings of the first generator
+
+The reversal-filtered covers for `[4, 4, 2, 2]` and `[4, 3, 3, 2]` contain 38 and 48 orders. Lean verifies the signed covers and the 24 and 104 replay entries. Six profiles remain in the combined twelve-crossing reduction. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
