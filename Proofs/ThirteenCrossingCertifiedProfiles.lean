@@ -5,8 +5,12 @@ import Proofs.ThirteenCrossingProfile922
 import Proofs.ThirteenCrossingProfile22522
 import Proofs.ThirteenCrossingProfile32224
 import Proofs.ThirteenCrossingProfile52222
+import Proofs.ThirteenCrossingHintedProfiles.Profile283
+import Proofs.ThirteenCrossingHintedProfiles.Profile292
+import Proofs.ThirteenCrossingHintedProfiles.Profile355
 import Proofs.ThirteenCrossingHintedProfiles.Profile436
 import Proofs.ThirteenCrossingHintedProfiles.Profile526
+import Proofs.ThirteenCrossingHintedProfiles.Profile625
 import Proofs.ThirteenCrossingHintedProfiles.Profile724
 
 /-! The completed thirteen-crossing profiles and the remaining detection statement. -/
@@ -61,7 +65,8 @@ theorem reduce_thirteen_to_remaining_profiles
 
 /-- The four-strand profiles checked with lowering hints, together with the existing cover. -/
 def certifiedHintedProfiles (n : Nat) : List (List Nat) :=
-  (if n = 3 then [[4,3,6],[5,2,6],[7,2,4]] else []) ++ certifiedProfiles n
+  (if n = 3 then [[2,8,3],[2,9,2],[3,5,5],[4,3,6],[5,2,6],[6,2,5],[7,2,4]] else []) ++
+  certifiedProfiles n
 
 open HintedProfiles in
 theorem certifiedHintedProfiles_covered (n : Nat) (p : List Nat)
@@ -71,9 +76,13 @@ theorem certifiedHintedProfiles_covered (n : Nat) (p : List Nat)
   · by_cases width : n = 3
     · subst n
       simp only [ite_true, List.mem_cons, List.mem_nil_iff, or_false] at checked
-      rcases checked with rfl | rfl | rfl
+      rcases checked with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact cover283
+      · exact cover292
+      · exact cover355
       · exact cover436
       · exact cover526
+      · exact cover625
       · exact cover724
     · simp [width] at checked
   · exact (certifiedProfiles_covered n p existing).withHints _

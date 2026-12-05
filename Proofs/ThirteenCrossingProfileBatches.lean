@@ -19,6 +19,18 @@ theorem OrdersCovered.withHints {n : Nat} {orders : List (List Nat)} (cover : Or
   intro r listed w member knot unit
   exact cover r listed w (mem_signedCandidates_withoutHints member) knot unit
 
+/-- Check a hinted cover using the width-appropriate exact matching evaluator. -/
+theorem ordersCovered_of_slotCheck (n : Nat) (orders : List (List Nat))
+    (hints : List Nat → List AdjacentProjection.LoweringHint) (finish : BraidWord n → Bool)
+    (checked : (orders.all fun r => (signedCandidatesWithSlots n r (hints r)).all finish) = true)
+    (sound : ∀ w, finish w = true → IsKnot ⟨n,w⟩ →
+      jonesCoefficient ⟨n,w⟩ = oneCoefficient → IsUnknot ⟨n,w⟩) :
+    OrdersCoveredWithHints n orders hints := by
+  intro r listed w member knot unit
+  have accepted := List.all_eq_true.mp (List.all_eq_true.mp checked r listed) w
+    (mem_signedCandidatesWithSlots_of_mem member)
+  exact sound w accepted knot unit
+
 /-- Check a hinted cover using the six-strand packed evaluator with early sign pruning. -/
 theorem ordersCovered_of_sixStrandSlotCheck (orders : List (List Nat))
     (hints : List Nat → List AdjacentProjection.LoweringHint) (finish : BraidWord 5 → Bool)
