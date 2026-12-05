@@ -1,7 +1,7 @@
 ---
 id: two-strand-detection
 title: Prove Jones detection for at most two strands
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 1
@@ -40,3 +40,4 @@ target in `Challenge.lean` remains open.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:01 UTC agent-braids: claimed
 - 2026-12-05 10:09 UTC agent-braids: Proved the two-strand closure count, Jones recurrence, and Markov reduction in Lean
+- 2026-12-05 10:09 UTC agent-braids: submitted — Lean proof of Jones detection for all braids on at most two strands
