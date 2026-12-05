@@ -91,7 +91,7 @@ private theorem labelings_degree_count (cs : Components) (q : Int) :
       simp only [hWeight, labelWeight, Bool.false_eq_true, ite_false, ite_true, Int.sub_neg]
       rw [ih, ih]
 
-private theorem closedComponents_nodup (rows : ResolvedRows n) :
+theorem closedComponents_nodup (rows : ResolvedRows n) :
     (closedComponents rows).Nodup := by
   have hn := (closedComponents_flatten_perm rows).nodup_iff.mpr (closedVertices_nodup _ _)
   refine List.Pairwise.imp_of_mem ?_ (List.pairwise_flatten.mp hn).2

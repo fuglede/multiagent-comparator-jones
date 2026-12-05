@@ -25,25 +25,25 @@ def oldIndex (w : BraidWord n) (sign : Sign) (i : Fin w.length) : Fin (rightWord
 def lastIndex (w : BraidWord n) (sign : Sign) : Fin (rightWord w sign).length :=
   ⟨w.length, by simp⟩
 
-private theorem newIndex_cases (w : BraidWord n) (sign : Sign) (j : Fin (rightWord w sign).length) :
+theorem newIndex_cases (w : BraidWord n) (sign : Sign) (j : Fin (rightWord w sign).length) :
     j = lastIndex w sign ∨ ∃ i, j = oldIndex w sign i := by
   have hj : j.val < w.length + 1 := by simpa using j.isLt
   by_cases eq : j.val = w.length
   · exact .inl (Fin.ext eq)
   · exact .inr ⟨⟨j.val, by omega⟩, Fin.ext rfl⟩
 
-private theorem rightWord_old (w : BraidWord n) (sign : Sign) (i : Fin w.length) :
+theorem rightWord_old (w : BraidWord n) (sign : Sign) (i : Fin w.length) :
     (rightWord w sign)[(oldIndex w sign i).val] = w[i.val].widen := by
   simp [rightWord, oldIndex, List.getElem_append_left, i.isLt]
 
-private theorem rightWord_last (w : BraidWord n) (sign : Sign) :
+theorem rightWord_last (w : BraidWord n) (sign : Sign) :
     (rightWord w sign)[(lastIndex w sign).val] = ⟨Fin.last n, sign⟩ := by
   simp [rightWord, lastIndex, List.getElem_append_right]
 
 def cupBit (sign : Sign) (cup : Bool) : Bool :=
   match sign with | .positive => cup | .negative => !cup
 
-@[simp] private theorem cupBit_twice (sign : Sign) (cup : Bool) :
+@[simp] theorem cupBit_twice (sign : Sign) (cup : Bool) :
     cupBit sign (cupBit sign cup) = cup := by cases sign <;> simp [cupBit]
 
 private def extendBits (w : BraidWord n) (sign : Sign) (bits : Fin w.length → Bool) (cup : Bool) :
@@ -66,17 +66,17 @@ def extendColor (w : BraidWord n) (u : Color) (extra : Bool) (x : Vertex) : Bool
     if x.2 = n+1 then extra else if x.1 ≤ w.length then u x else u (0,x.2)
   else false
 
-private theorem extendColor_old (w : BraidWord n) (u : Color) (extra : Bool) {x : Vertex}
+theorem extendColor_old (w : BraidWord n) (u : Color) (extra : Bool) {x : Vertex}
     (hx : x ∈ closedVertices n w.length) : extendColor w u extra x = u x := by
   obtain ⟨r,c⟩ := mem_closedVertices.mp hx
   simp [extendColor, mem_closedVertices, r, show x.2 ≠ n+1 by omega, show x.2 ≤ n+1 by omega,
     show x.1 ≤ w.length+1 by omega]
 
-private theorem extendColor_extra (w : BraidWord n) (u : Color) (extra : Bool) {r : Nat}
+theorem extendColor_extra (w : BraidWord n) (u : Color) (extra : Bool) {r : Nat}
     (hr : r ≤ w.length+1) : extendColor w u extra (r,n+1) = extra := by
   simp [extendColor, mem_closedVertices, hr]
 
-private theorem extendColor_bottom (w : BraidWord n) (u : Color) (extra : Bool) {c : Nat}
+theorem extendColor_bottom (w : BraidWord n) (u : Color) (extra : Bool) {c : Nat}
     (hc : c ≤ n) : extendColor w u extra (w.length+1,c) = u (0,c) := by
   simp [extendColor, mem_closedVertices, show c ≠ n+1 by omega, show c ≤ n+1 by omega,
     show ¬w.length+1 ≤ w.length by omega]
@@ -172,7 +172,7 @@ structure Data (w : BraidWord n) where
   cup : Bool
   admissible : cup = true → extra = source.color (0,n)
 
-private theorem data_ext {w : BraidWord n} (a b : Data w) (hs : a.source = b.source)
+theorem data_ext {w : BraidWord n} (a b : Data w) (hs : a.source = b.source)
     (he : a.extra = b.extra) (hc : a.cup = b.cup) : a = b := by
   cases a
   cases b
@@ -374,10 +374,10 @@ def recover (w : BraidWord n) (sign : Sign) (s : State (rightWord w sign)) : Dat
   apply Bool.eq_iff_iff.mpr
   cases sign <;> simp [free, cupBit] at cap vert ⊢ <;> simp [vert,cap]
 
-private def setOld {w : BraidWord n} (d : Data w) (i : Fin w.length) (b : Bool) : Data w :=
+def setOld {w : BraidWord n} (d : Data w) (i : Fin w.length) (b : Bool) : Data w :=
   ⟨setState d.source i b, d.extra, d.cup, by simpa only [setState_color] using d.admissible⟩
 
-private def setLast {w : BraidWord n} (d : Data w) (cup : Bool)
+def setLast {w : BraidWord n} (d : Data w) (cup : Bool)
     (ok : d.extra = d.source.color (0,n)) : Data w :=
   ⟨d.source,d.extra,cup,fun _ => ok⟩
 
@@ -436,7 +436,7 @@ theorem setState_last (w : BraidWord n) (sign : Sign) (d : Data w) (cup : Bool)
       rfl
   · simp [setLast]
 
-private theorem finRange_extension (w : BraidWord n) (sign : Sign) :
+theorem finRange_extension (w : BraidWord n) (sign : Sign) :
     List.finRange (rightWord w sign).length = (List.finRange w.length).map (oldIndex w sign) ++ [lastIndex w sign] := by
   apply List.ext_getElem (by simp)
   intro i hi hj
@@ -520,7 +520,7 @@ theorem canonical_stabilize (w : BraidWord n) (sign : Sign) :
             (mem_closedVertices.mpr ⟨Nat.zero_le _,hc⟩)]
     · simp [extendColor, canonicalColor, inGrid]
 
-private def selected {w : BraidWord n} (d : Data w) : Bool :=
+def selected {w : BraidWord n} (d : Data w) : Bool :=
   !d.cup && (d.extra == !d.source.color (0,n))
 
 private theorem selected_old {w : BraidWord n} (d : Data w) (i : Fin w.length) (b : Bool) :

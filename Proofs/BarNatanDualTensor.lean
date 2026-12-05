@@ -48,7 +48,7 @@ private theorem localPair_degree {inverse a b : Bool}
   cases inverse <;> cases a <;> cases b <;>
     simp_all [localPair, changeBasis, labelWeight]
 
-private theorem head_label {c : List Vertex} {cs : Components} {l : Labeling}
+theorem head_label {c : List Vertex} {cs : Components} {l : Labeling}
     (hl : l ∈ labelings (c :: cs)) : ∃ a s, l = (c,a) :: s ∧ s ∈ labelings cs := by
   obtain ⟨hl,marked⟩ := (mem_labelings_iff _ _).mp hl
   cases l with

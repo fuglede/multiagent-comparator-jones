@@ -47,7 +47,7 @@ def free (word : BraidWord n) (color : Color) (i : Fin word.length) : Bool :=
 def closedColors (w : BraidWord n) (color : Color) : Prop :=
   ∀ c ≤ n, color (w.length, c) = color (0, c)
 
-private theorem rows_lookup (word : BraidWord n) (bits : Fin word.length → Bool)
+theorem rows_lookup (word : BraidWord n) (bits : Fin word.length → Bool)
     (i : Fin word.length) :
     (rows word bits)[i.val]? = some (word[i.val].index, route word[i.val].sign (bits i)) := by
   rw [rows, List.getElem?_map, rowAt_spec]

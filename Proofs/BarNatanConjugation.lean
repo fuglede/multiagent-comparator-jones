@@ -33,7 +33,7 @@ def fiber (w : BraidWord n) (bits : Fin w.length → Bool) : List (State w) :=
 private theorem attach_values (ls : List α) : ls.attach.map Subtype.val = ls :=
   (List.attach_map_val (f := id) (l := ls)).trans (List.map_id _)
 
-private theorem fiber_nodup (bits : Fin w.length → Bool) : (fiber w bits).Nodup := by
+theorem fiber_nodup (bits : Fin w.length → Bool) : (fiber w bits).Nodup := by
   have hn : ((labelings (closedComponents (rows w bits))).attach.map Subtype.val).Nodup := by
     rw [attach_values]
     exact labelings_nodup _
