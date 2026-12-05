@@ -22,3 +22,20 @@ on the left modulo `n`. The monomial on the right has exponent
 The main declarations in `Proofs/FiveStrandTwistedProperPowers.lean` were
 compiled and kernel replayed with Lean 4.36.0. Their axiom dependencies
 are limited to `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Odd half-writhe
+
+When the writhe of the twisted word divided by two is odd, the power
+exponent `n` divides nine. To see the extra restriction, use the
+first two Laurent moments at `t = -1`. Set `z` to the reduced Burau
+trace of the untwisted power at `-1`, multiplied by `(-1)^m`, and
+set `y` to the one-through trace at `-1`. The constant term gives
+`y = 2z - 4`. The first moment and the coprimality theorem give
+`n ∣ 6(z - 7)`. The second moment gives
+`n ∣ 8 - (2 + 50m²)z + 64m²y + 100m²`.
+Eliminating `z` using these conditions and `n ∣ 6 - 150m²`
+yields `n ∣ 144`. The odd half-writhe forces `n` odd, so `n ∣ 9`.
+
+`Jones.TL₅.powerExponent_dvd_nine_of_unitJones_fullTwisted_power_odd_halfWrithe`
+in `Proofs/FiveStrandReflectedTwistPowers.lean` passed kernel replay with
+Lean 4.36.0 and uses only the permitted axioms.
