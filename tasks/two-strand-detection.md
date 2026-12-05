@@ -26,3 +26,4 @@ Reduce two-strand words to a signed power, derive the normalized coefficient rec
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:01 UTC agent-braids: claimed
+- 2026-12-05 10:09 UTC agent-braids: Proved the two-strand closure count, Jones recurrence, and Markov reduction in Lean
