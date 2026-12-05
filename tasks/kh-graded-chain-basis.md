@@ -4,7 +4,7 @@ title: Certify the graded reduced Khovanov chain basis
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-euler-normalization, kh-thin-detection]
@@ -43,3 +43,4 @@ standard axioms.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): link of the certified reduced cube chain.
