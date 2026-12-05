@@ -1,5 +1,6 @@
 import Proofs.FiveStrandBlockAction
 import Proofs.ClosurePermutation
+import Proofs.SparseLaurentRescale
 
 /-!
 # Rescaling the five-strand one-through-strand block
@@ -96,19 +97,24 @@ private theorem laurentApplyRow_scale (t ti s : K) (w : BraidWord 4) (u v : Arra
     simp only [oneThroughLaurentRowAdvance, readRow, related]
     split <;> grind
 
-private def throughBasisRow (i : Fin 5) : Array K :=
+/-- A standard basis row of the one-through-strand block. -/
+def oneThroughBasisRow (i : Fin 5) : Array K :=
   Array.ofFn fun p : Fin 5 => if p=i then 1 else 0
+
+@[simp] theorem oneThroughBasisRow_entry (i j : Fin 5) :
+    (oneThroughBasisRow (K := K) i)[j.val]! = if j=i then 1 else 0 :=
+  readRow _ _
 
 /-- The trace of the one-through-strand block in the reciprocal Burau parameters. -/
 def oneThroughLaurentTrace (t ti : K) (w : BraidWord 4) : K :=
   ((List.finRange 5).map fun j =>
-    (oneThroughLaurentApplyRow t ti (throughBasisRow j) w)[j.val]!).sum
+    (oneThroughLaurentApplyRow t ti (oneThroughBasisRow j) w)[j.val]!).sum
 
 private theorem diagonal_rescaled (q qi : K) (h : q*qi = 1) (w : BraidWord 4) (j : Fin 5) :
     ((block1WordMatrix (-q-qi) (generatorWeight q qi) w)[j.val]!)[j.val]! =
-      (oneThroughLaurentApplyRow (qi^2) (q^2) (throughBasisRow j) w)[j.val]! := by
+      (oneThroughLaurentApplyRow (qi^2) (q^2) (oneThroughBasisRow j) w)[j.val]! := by
   rw [block1WordMatrix_basisRow]
-  let u : Array K := throughBasisRow j
+  let u : Array K := oneThroughBasisRow j
   let e := oneThroughGrade j
   let v : Array K := Array.ofFn fun k : Fin 5 => qi^e*u[k.val]!
   have related (k : Fin 5) : v[k.val]! = qi^oneThroughGrade k*u[k.val]! := by
@@ -116,7 +122,7 @@ private theorem diagonal_rescaled (q qi : K) (h : q*qi = 1) (w : BraidWord 4) (j
     rw [lookup]
     by_cases hk : k=j
     · subst k; rfl
-    · simp [u, throughBasisRow, hk, Semiring.mul_zero]
+    · simp [u, oneThroughBasisRow, hk, Semiring.mul_zero]
   have scaled := rescaled_word_row q qi h w u v related j
   have scale := laurentApplyRow_scale (qi^2) (q^2) (qi^e) w u v (fun k => readRow _ _) j
   rw [scale] at scaled
@@ -162,19 +168,6 @@ private theorem writhe_even_of_knot (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩) 
   rw [writhe_mod_two]
   omega
 
-private theorem rat_zpow_comp (a : Rat) (ha : a ≠ 0) (e n : Int) :
-    (a^e)^n = a^(e*n) := by
-  have natural (j : Nat) : (a^e)^j = a^(e*(j : Int)) := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [Rat.pow_succ, ih, Int.natCast_succ, Int.mul_add, Int.mul_one, Rat.zpow_add ha]
-  cases n with
-  | ofNat j => exact natural j
-  | negSucc j =>
-    rw [show Int.negSucc j = -((j+1 : Nat) : Int) by omega, Rat.zpow_neg, Rat.zpow_natCast,
-      natural, Int.mul_neg, Rat.zpow_neg]
-
 /-- The five-strand unit-Jones equation in the Burau parameter (t=A^{-4})
 and its inverse, after cancelling the common loop factor. -/
 theorem unitJones_oneThroughLaurentConstraint (a : Rat) (ha : a ≠ 0) (w : BraidWord 4)
@@ -217,7 +210,7 @@ theorem unitJones_oneThroughLaurentConstraint (a : Rat) (ha : a ≠ 0) (w : Brai
     rw [← Rat.zpow_add ha, show -2*writhe w+2*writhe w = 0 by omega, Rat.zpow_zero]
   have power : t^(-(writhe w/2)) = a^(2*writhe w) := by
     change (a^(-4 : Int))^(-(writhe w/2)) = _
-    rw [rat_zpow_comp a ha, show (-4)*(-(writhe w/2)) = 2*writhe w by omega]
+    rw [SparseLaurent.rat_zpow_comp a ha, show (-4)*(-(writhe w/2)) = 2*writhe w by omega]
   have unscaled := congrArg (fun r : Rat => r*a^(2*writhe w)) base
   have cancel : d*(expression-t^(-(writhe w/2))) = 0 := by
     rw [power]

@@ -22,10 +22,20 @@ s² - 1 + s · tr(Burau₄(w)) + tr(oneThrough₅(w)) = t^(-writhe(w)/2).
 ```
 
 The proof uses the even writhe of a five-strand knot and cancels the loop
-factor in the verified trace formula. This establishes the equation at the
-rational specializations `t = A⁻⁴` and supplies explicit Laurent generator
-rows for further work on the coefficient identity.
+factor in the verified trace formula. This first establishes the equation
+at the rational specializations `t = A⁻⁴`.
+
+`Proofs/FiveStrandLaurentIdentity.lean` computes both block traces over the
+integer sparse Laurent polynomials. Their evaluations agree with their
+respective rational matrix traces. The separation lemma in
+`Proofs/SparseLaurentRescale.lean` rescales exponents by `-4`, applies
+rational Laurent interpolation, and recovers the original coefficients
+using injectivity of the rescaling. This proves
+`Jones.TL₅.unitJones_reducedTracePolynomial`, the coefficient identity with
+right-hand side the single monomial `t^(-writhe(w)/2)`. Its corollary
+`Jones.TL₅.unitJones_traceConstraintAtBurau` gives the displayed equation
+at every nonzero rational `t`.
 
 The changed modules were compiled and separately kernel replayed with Lean
-4.36.0. The trace and constraint theorems use only `propext`,
+4.36.0. The trace, separation, and constraint theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
