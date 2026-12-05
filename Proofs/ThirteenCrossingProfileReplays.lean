@@ -39,4 +39,25 @@ theorem powerShortens_sound (w : BraidWord n) (checked : powerShortens w = true)
   exact move.trans (TwelveCrossing.detects_for_word_length_le_twelve small (by omega)
     (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit))
 
+private def commutingSpan (w : BraidWord n) : Nat :=
+  match w with
+  | [] => 0
+  | first :: tail =>
+    (tail.takeWhile fun c =>
+      first.index.val+1 < c.index.val || c.index.val+1 < first.index.val).length
+
+/-- Try cancelling each crossing with the first crossing after its commuting span,
+including spans that cross the cyclic seam. -/
+def cyclicCancelShortens (w : BraidWord n) : Bool :=
+  (List.range w.length).any fun cut =>
+    let span := commutingSpan (w.drop cut ++ w.take cut)
+    BraidReduction.checkTo w (fun v => decide (v.length ≤ 12)) [.cycle cut,.cancel 0 span]
+
+theorem cyclicCancelShortens_sound (w : BraidWord n) (checked : cyclicCancelShortens w = true)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : IsUnknot ⟨n,w⟩ := by
+  obtain ⟨_,_,replay⟩ := List.any_eq_true.mp checked
+  obtain ⟨small,move,size⟩ := BraidReduction.checkTo_sound replay
+  exact move.trans (TwelveCrossing.detects_for_word_length_le_twelve _ (of_decide_eq_true size)
+    (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit))
+
 end Jones.ThirteenCrossing

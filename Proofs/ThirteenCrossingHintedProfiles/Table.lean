@@ -1,4 +1,8 @@
 import Proofs.ThirteenCrossingProfileBatches
+import Proofs.ThirteenCrossingHintedProfiles.Profile733Rows
+import Proofs.ThirteenCrossingHintedProfiles.Profile742Rows
+import Proofs.ThirteenCrossingHintedProfiles.Profile445Rows
+import Proofs.ThirteenCrossingHintedProfiles.Profile535Rows
 
 /-! Lowering hints for the certified four-strand profiles. -/
 
@@ -240,7 +244,7 @@ private def table : List (List Nat × List LoweringHint) :=
    (order292_16,[⟨1,0,0,0,11⟩]),
    (order292_17,[⟨1,0,0,0,11⟩]),
    (order292_18,[⟨1,0,0,0,11⟩]),
-   (order292_19,[⟨1,0,0,0,11⟩,⟨10,0,0,0,3⟩])]
+   (order292_19,[⟨1,0,0,0,11⟩,⟨10,0,0,0,3⟩])] ++ rows445 ++ rows535 ++ rows733 ++ rows742
 
 private theorem table_checked :
     table.all (fun (r,hints) => hints.all (checkLoweringHint (decodeIndices 3 r))) = true := by

@@ -1,5 +1,6 @@
 import Proofs.ThirteenCrossingReduction
 import Proofs.TwelveCrossingDetection
+import Proofs.ClosureOrbitTest
 
 /-! A finite unsigned cover for the normal thirteen-crossing cores. -/
 
@@ -102,7 +103,7 @@ private theorem extendSeeds_append (allowed : Nat → List (List Bool)) (start :
   | succ steps ih => simp only [extendSeeds,ih,List.flatMap_append]
 
 private def seedOrderCheck (n : Nat) (w : List Nat) : Bool :=
-  ClosurePermutation.cycleCount (decodeIndices n w) == 1 &&
+  ClosurePermutation.orbitCycleTest (decodeIndices n w) &&
     symmetryMinimumByPrefix n w && reversalMinimumByPrefix n w
 
 /-- Complete a batch of seed words and apply the closure and symmetry checks. -/
@@ -131,7 +132,11 @@ theorem ordersFor_eq_ordersFromSeeds (n start : Nat) (p : List Nat)
   apply List.filter_congr
   intro r member
   have bounded := assembleWords_bounded (countAt p) (profileTraces p) n member
-  rw [seedOrderCheck,symmetryMinimumByPrefix_eq n r bounded,reversalMinimumByPrefix_eq n r bounded]
+  rw [seedOrderCheck,ClosurePermutation.orbitCycleTest_eq,
+    symmetryMinimumByPrefix_eq n r bounded,reversalMinimumByPrefix_eq n r bounded]
+  have compareOne (k : Nat) : decide (k = 1) = (k == 1) :=
+    Bool.eq_iff_iff.mpr (by simp)
+  rw [compareOne]
 
 private def hasMaximalFirstRun (seed : List Nat) : Bool :=
   initialZeroRunIsMaximal (unsignedAdjacentTrace 1 seed)
