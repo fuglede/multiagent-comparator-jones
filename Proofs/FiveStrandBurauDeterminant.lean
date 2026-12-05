@@ -344,4 +344,101 @@ theorem determinant4_burauMinusOne_of_unitJones (w : BraidWord 4)
     SparseLaurent.evaluate_congr (-1) (congrFun (unitJones_reducedTracePolynomial w knot unit))]
   simp [SparseLaurent.evaluate, Rat.add_zero]
 
+open SparseLaurent
+
+/-- The five-strand Laurent trace with the writhe factor restored in the
+Burau parameter. For knot closures it represents the Jones polynomial. -/
+def jonesLaurentInBurauParameter (w : BraidWord 4) : Polynomial :=
+  addShift [] (reducedTracePolynomial w) (writhe w / 2) 1
+
+private theorem evaluate_jones_normalized_trace (a : Rat) (ha : a ≠ 0) (w : BraidWord 4)
+    (knot : IsKnot ⟨4,w⟩) :
+    evaluate a (ExactEvaluator.referencePolynomial ⟨4,w⟩) =
+      evaluate (a^(-4 : Int)) (jonesLaurentInBurauParameter w) := by
+  let t := a^(-4 : Int)
+  let ti := a^(4 : Int)
+  let d := loopValue a
+  let s := t + ti
+  let b := standardBurauTrace4 t ti w
+  let c := oneThroughLaurentTrace t ti w
+  have ht : t ≠ 0 := by
+    have inverse : t*ti = 1 := by
+      change a^(-4 : Int)*a^(4 : Int) = _
+      rw [← Rat.zpow_add ha, show (-4 + 4 : Int) = 0 by decide, Rat.zpow_zero]
+    intro h
+    simp [h] at inverse
+  have inverseT : t⁻¹ = ti := (Rat.zpow_neg a (-4)).symm
+  have even := writhe_even_of_knot w knot
+  have positive : parity w = 1 := by simp [parity, even]
+  have base := evaluate_jones_burau a ha w
+  rw [positive, Rat.intCast_one, Rat.one_mul, fiveBlockTrace_eq_oneThroughLaurentTrace a ha] at base
+  change d * evaluate a (ExactEvaluator.referencePolynomial ⟨4,w⟩) =
+    a^(-2*writhe w)*(U₅ d+U₃ d*b+U₁ d*c) at base
+  have loopSquare : d*d = s+2 := by
+    have inverseA : a^(2 : Int)*a^(-2 : Int) = 1 := by
+      rw [← Rat.zpow_add ha, show (2 + -2 : Int) = 0 by decide, Rat.zpow_zero]
+    have plus : a^(2 : Int)*a^(2 : Int) = ti := by rw [← Rat.zpow_add ha]; rfl
+    have minus : a^(-2 : Int)*a^(-2 : Int) = t := by rw [← Rat.zpow_add ha]; rfl
+    change (-(a^(2 : Int))-a^(-2 : Int))*(-(a^(2 : Int))-a^(-2 : Int)) = t+ti+2
+    grind only
+  have factored : U₅ d+U₃ d*b+U₁ d*c = d*(s*s-1+s*b+c) := by
+    simp only [U₅, U₃, U₁]
+    grind only
+  have nonzero : d ≠ 0 := by
+    intro zero
+    have h := burauWeight_ne_zero a ha
+    change U₃ d ≠ 0 at h
+    rw [zero] at h
+    exact h (by decide +kernel)
+  have power : t^(writhe w/2) = a^(-2*writhe w) := by
+    change (a^(-4 : Int))^(writhe w/2) = _
+    rw [rat_zpow_comp a ha, show (-4)*(writhe w/2) = -2*writhe w by omega]
+  rw [factored, ← power] at base
+  change _ = evaluate t (jonesLaurentInBurauParameter w)
+  rw [jonesLaurentInBurauParameter, evaluate_addShift _ ht, evaluate_reducedTracePolynomial _ ht, inverseT]
+  simp only [evaluate, List.map_nil, List.sum_nil, Rat.zero_add, Rat.intCast_one, Rat.one_mul]
+  change evaluate a (ExactEvaluator.referencePolynomial ⟨4,w⟩) = t^(writhe w/2)*(s*s-1+s*b+c)
+  have cancel : d * (evaluate a (ExactEvaluator.referencePolynomial ⟨4,w⟩) -
+      t^(writhe w/2)*(s*s-1+s*b+c)) = 0 := by grind only
+  have equal := (Field.of_mul_eq_zero cancel).resolve_left nonzero
+  grind only
+
+private def burauToBracketExponents (p : Polynomial) : Polynomial :=
+  p.map fun (e, c) => (-4*e, c)
+
+private theorem evaluate_burauToBracketExponents (a : Rat) (ha : a ≠ 0) (p : Polynomial) :
+    evaluate a (burauToBracketExponents p) = evaluate (a^(-4 : Int)) p := by
+  induction p with
+  | nil => rfl
+  | cons term p ih =>
+    obtain ⟨e, c⟩ := term
+    change (c : Rat)*a^(-4*e) + evaluate a (burauToBracketExponents p) =
+      (c : Rat)*(a^(-4 : Int))^e + evaluate (a^(-4 : Int)) p
+    rw [rat_zpow_comp a ha, ih]
+
+/-- At every exponent, the five-strand normalized trace recovers the
+challenge's Jones coefficient of a knot closure after substituting A⁻⁴. -/
+theorem jonesCoefficient_eq_rescaled_fiveStrandTrace (w : BraidWord 4)
+    (knot : IsKnot ⟨4,w⟩) (e : Int) :
+    jonesCoefficient ⟨4,w⟩ e =
+      coefficient ((jonesLaurentInBurauParameter w).map fun (d, c) => (-4*d, c)) e := by
+  have equal : coefficient (ExactEvaluator.referencePolynomial ⟨4,w⟩) =
+      coefficient (burauToBracketExponents (jonesLaurentInBurauParameter w)) := by
+    apply coefficient_eq_of_evaluations
+    intro a ha
+    rw [evaluate_burauToBracketExponents a ha]
+    exact evaluate_jones_normalized_trace a ha w knot
+  rw [← ExactEvaluator.referencePolynomial_correct]
+  exact congrFun equal e
+
+/-- The Jones value at minus one in the Burau parameter is the reduced
+Burau determinant with its writhe sign. -/
+theorem evaluate_fiveStrandJones_minusOne (w : BraidWord 4) :
+    evaluate (-1) (jonesLaurentInBurauParameter w) =
+      (-1 : Rat)^(writhe w/2) *
+        determinant4 (fun i j => (if i = j then 1 else 0) - burauMinusOne w i j) := by
+  rw [jonesLaurentInBurauParameter, evaluate_addShift _ (by decide +kernel),
+    determinant4_burauMinusOne_eq_reducedTrace]
+  simp [evaluate, Rat.zero_add]
+
 end Jones.TL₅

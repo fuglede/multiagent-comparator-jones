@@ -20,3 +20,12 @@ The targeted module build and independent Lean kernel replay passed.
 The exterior trace, reduced trace comparison, and unit-Jones corollary
 depend only on propext, Classical.choice, and Quot.sound. All generator
 certificates use kernel reduction on fixed matrices. Task lint passed.
+
+## The Jones value for arbitrary knot closures
+
+The normalized trace represents every coefficient of a five-strand
+knot's Jones polynomial after the substitution \(t=A^{-4}\).
+This follows from the trace equation at every nonzero rational bracket
+parameter and separation of rational Laurent evaluations.
+Consequently the value of the Jones polynomial in the Burau parameter
+at minus one is \((-1)^{\mathrm{wr}(w)/2}\det(I-B_w(-1))\).
