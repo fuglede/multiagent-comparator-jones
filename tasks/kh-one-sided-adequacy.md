@@ -4,7 +4,7 @@ title: Constrain the canonical level of one-sided adequate unit-Jones braids
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [sign-uniform-braid-detection]
@@ -51,3 +51,4 @@ remains open.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): canonical-filtration restriction for one-sided adequate unit-Jones braids.
