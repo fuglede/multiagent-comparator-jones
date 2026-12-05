@@ -24,7 +24,10 @@ in these degrees before building the enhanced states. A binary tree
 indexes the rows by resolution code. A source column visits just the
 indexed rows reached by raising a single crossing. The local saddle
 test reuses the source state's labeled circle partition to identify
-the affected circles and check label equality on the unaffected ones.
+the affected circles. A path in an unaffected source circle survives
+the crossing change, so the checker compares labels at one vertex
+per unaffected circle. The ordinary and correction saddle gradings
+restrict possible targets to quantum degree changes of zero or two.
 Lean proves the sparse column equals the packed dense column at every
 row. The right-hand side comes from the tensor coefficient of the
 single canonical idempotent.
@@ -59,3 +62,8 @@ reached its cap during the concurrent repository verification. A
 second profile recorded 1,428 rows and 1,397 columns, with roughly
 2.54 seconds for the target and row enumeration and 7.86 seconds for
 column construction before the twelve-second cap.
+With representative-based label comparisons and quantum tags, the
+cutoff-one profile completed within that cap. It returned false after
+about 2.18 seconds for the target and row enumeration, 7.77 seconds
+for column construction, and 0.29 seconds for elimination. These are
+Lean execution measurements on this particular representative.

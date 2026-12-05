@@ -390,21 +390,22 @@ private theorem RowTrie.lookup_insert (tree : RowTrie α) (row : α) (key query 
     | nil => simp [RowTrie.lookup,RowTrie.insert]
     | cons first tail => cases first <;> simp [RowTrie.lookup,RowTrie.insert,ih]
 
+private abbrev TaggedBoundaryRow (w : BraidWord n) (width : Nat) := Fin width × ConcreteCube.State w × Int
+
 private def rowsByResolution {n : Nat} {w : BraidWord n} {width : Nat} :
-    List (Fin width × ConcreteCube.State w) → RowTrie (Fin width × ConcreteCube.State w)
+    List (TaggedBoundaryRow w width) → RowTrie (TaggedBoundaryRow w width)
   | [] => .empty
   | row :: rest =>
-    (rowsByResolution rest).insert row (List.ofFn row.2.bits)
+    (rowsByResolution rest).insert row (List.ofFn row.2.1.bits)
 
 private theorem mem_rowsByResolution {n : Nat} {w : BraidWord n} {width : Nat}
-    (indexed : List (Fin width × ConcreteCube.State w)) (key : List Bool)
-    (row : Fin width × ConcreteCube.State w) :
-    row ∈ (rowsByResolution indexed).lookup key ↔ row ∈ indexed ∧ List.ofFn row.2.bits = key := by
+    (indexed : List (TaggedBoundaryRow w width)) (key : List Bool) (row : TaggedBoundaryRow w width) :
+    row ∈ (rowsByResolution indexed).lookup key ↔ row ∈ indexed ∧ List.ofFn row.2.1.bits = key := by
   induction indexed with
   | nil => simp [rowsByResolution,RowTrie.lookup]
   | cons first tail ih =>
     simp only [rowsByResolution,RowTrie.lookup_insert]
-    by_cases same : List.ofFn first.2.bits = key
+    by_cases same : List.ofFn first.2.1.bits = key
     · simp only [same,ite_eq_left,List.mem_cons,ih]
       constructor
       · rintro (rfl | member)
@@ -434,12 +435,67 @@ private theorem markedRows_bit (width : Nat) (indices : List (Fin width)) (i : F
       decide_eq_true_eq,j.isLt,true_and,ih,List.mem_cons,Fin.ext_iff]
     exact or_congr eq_comm Iff.rfl
 
-private def indexedRows (rows : List α) : List (Fin rows.length × α) :=
-  (List.finRange rows.length).map fun i => (i,rows[i.val])
+private def indexedRows {w : BraidWord n} (rows : List (ConcreteCube.State w)) :
+    List (TaggedBoundaryRow w rows.length) :=
+  (List.finRange rows.length).map fun i =>
+    let t := rows[i.val]
+    (i,t,t.bidegree.2)
 
-private theorem in_indexedRows (rows : List α) {i : Fin rows.length} {t : α} :
-    (i,t) ∈ indexedRows rows ↔ t = rows[i.val] := by
-  simp [indexedRows,eq_comm]
+private theorem in_indexedRows {w : BraidWord n} (rows : List (ConcreteCube.State w))
+    {i : Fin rows.length} {t : ConcreteCube.State w} {q : Int} :
+    (i,t,q) ∈ indexedRows rows ↔ t = rows[i.val] ∧ q = t.bidegree.2 := by
+  simp only [indexedRows,List.mem_map,Prod.mk.injEq]
+  constructor
+  · rintro ⟨index,_,rfl,rfl,rfl⟩
+    exact ⟨rfl,rfl⟩
+  · rintro ⟨rfl,rfl⟩
+    exact ⟨i,by simp,rfl,rfl,rfl⟩
+
+open ComponentGraph ResolutionLabelDegree in
+private theorem cutPathOutsideBridge (bridge : Bridge) {x y : Vertex}
+    (path : Connected bridge.joined x y) (outside : ¬ bridge.Affected x) :
+    Connected bridge.edges x y := by
+  induction path with
+  | refl => exact .refl _
+  | edge inGraph =>
+    rcases List.mem_append.mp inGraph with inCut | extra
+    · exact .edge inCut
+    · cases List.mem_singleton.mp extra
+      exact (outside (.inl (.refl _))).elim
+  | symm path ih =>
+    exact (ih (fun affected => outside ((bridge.affected_join path).mp affected))).symm
+  | trans left _ ihLeft ihRight =>
+    exact (ihLeft outside).trans (ihRight (fun affected => outside ((bridge.affected_join left).mpr affected)))
+
+open ComponentGraph ResolutionComponents BraidSaddleConnectivity in
+private theorem unaffectedPathSurvives {n : Nat} {w : BraidWord n}
+    (i : Fin w.length) (s t : ConcreteCube.State w)
+    (enabled : s.bits i = false) (raised : t.bits = ConcreteCube.raise s.bits i) {x y : Vertex}
+    (path : Connected (closedEdges (ConcreteCube.rows w s.bits)) x y)
+    (outsideLeft : ¬ Connected (closedEdges (ConcreteCube.rows w s.bits)) (BraidCubeDifferential.leftSource w i) x)
+    (outsideRight : ¬ Connected (closedEdges (ConcreteCube.rows w s.bits)) (BraidCubeDifferential.rightSource w i) x) :
+    Connected (closedEdges (ConcreteCube.rows w t.bits)) x y := by
+  let old := ConcreteCube.orientedRows w s.bits
+  let row := ConcreteCube.atCrossing w s.bits i
+  have position : old[i.val]? = some (row.1,row.2) := ConcreteCube.rowAt_spec w s.bits i
+  let bridge := switchBridge old position
+  have next : ConcreteCube.orientedRows w t.bits = old.set i.val (row.1,!row.2) := by
+    rw [raised]
+    exact BraidCubeDifferential.rows_raise w s.bits i enabled
+  change Connected (graph (ConcreteCube.orientedRows w t.bits)) x y
+  rw [next]
+  rcases switch_connectivity old position with ⟨toCut,toJoined⟩ | ⟨toJoined,toCut⟩
+  · exact (toJoined x y).mpr (bridge.lift ((toCut x y).mp path))
+  · apply (toCut x y).mpr
+    apply cutPathOutsideBridge bridge ((toJoined x y).mp path)
+    rintro (left | right)
+    · exact outsideLeft ((toJoined bridge.a x).mpr (bridge.lift left))
+    · exact outsideRight ((toJoined bridge.b x).mpr (bridge.lift right))
+
+private def matchesRepresentative (part : List Vertex × Bool) (color : Vertex → Bool) : Bool :=
+  match part.1 with
+  | [] => true
+  | x :: _ => part.2 == color x
 
 private def localCoefficientFromLabels {n : Nat} {w : BraidWord n}
     (i : Fin w.length) (s t : ConcreteCube.State w) : Bool :=
@@ -448,11 +504,12 @@ private def localCoefficientFromLabels {n : Nat} {w : BraidWord n}
   let split := s.labels.any fun part => part.1.contains u && part.1.contains v
   BarNatanConcreteSaddles.deformedRule split (s.color u) (s.color v) (t.color u) (t.color v) &&
     s.labels.all fun part => part.1.contains u || part.1.contains v ||
-      part.1.all fun x => part.2 == t.color x
+      matchesRepresentative part t.color
 
 open ChainBasis ResolutionComponents ComponentGraph SaddleEnumeration in
 private theorem localCoefficientFromLabels_correct {n : Nat} {w : BraidWord n}
-    (i : Fin w.length) (s t : ConcreteCube.State w) :
+    (i : Fin w.length) (s t : ConcreteCube.State w) (enabled : s.bits i = false)
+    (raised : t.bits = ConcreteCube.raise s.bits i) :
     localCoefficientFromLabels i s t =
       BarNatanConcreteSaddles.localCoefficient BarNatanConcreteSaddles.deformedRule i s t := by
   let resolved := ConcreteCube.rows w s.bits
@@ -476,8 +533,41 @@ private theorem localCoefficientFromLabels_correct {n : Nat} {w : BraidWord n}
       exact equal.symm ▸ yIn
     · intro yIn
       exact ⟨part.1,labelComponent part member,yIn,inPart⟩
+  have matchesAll (l : List Vertex × Bool) (member : l ∈ s.labels)
+      (outside : ¬ (l.1.contains u = true ∨ l.1.contains v = true)) :
+      matchesRepresentative l t.color = true ↔ ∀ x ∈ l.1, (l.2 == t.color x) = true := by
+    have component := labelComponent l member
+    cases l with
+    | mk vertices value =>
+      cases vertices with
+      | nil => simp [matchesRepresentative]
+      | cons first rest =>
+        have firstMember : first ∈ first :: rest := List.mem_cons_self
+        have onGrid : first ∈ closedVertices n resolved.length := (closedComponents_flatten_perm resolved).mem_iff.mp
+          (List.mem_flatten.mpr ⟨first :: rest,component,firstMember⟩)
+        have noLeft : ¬ Connected (closedEdges resolved) u first := by
+          intro path
+          apply outside
+          left
+          have h := (sameCircle_iff_connected resolved (ConcreteCube.leftSource_mem w s.bits i)).mpr path
+          rwa [sameAt _ member firstMember u] at h
+        have noRight : ¬ Connected (closedEdges resolved) v first := by
+          intro path
+          apply outside
+          right
+          have h := (sameCircle_iff_connected resolved (ConcreteCube.rightSource_mem w s.bits i)).mpr path
+          rwa [sameAt _ member firstMember v] at h
+        constructor
+        · intro stored x present
+          have connected := (closedComponents_connected resolved onGrid).mp
+            ⟨first :: rest,component,firstMember,present⟩
+          have equal := t.colored (unaffectedPathSurvives i s t enabled raised connected noLeft noRight)
+          rw [← equal]
+          exact stored
+        · intro all
+          exact all first firstMember
   have allAt : (s.labels.all fun part => part.1.contains u || part.1.contains v ||
-      part.1.all fun x => part.2 == t.color x) =
+      matchesRepresentative part t.color) =
       ((closedVertices n resolved.length).all fun x =>
         sameCircle resolved u x || sameCircle resolved v x || (s.color x == t.color x)) := by
     apply Bool.eq_iff_iff.mpr
@@ -490,16 +580,16 @@ private theorem localCoefficientFromLabels_correct {n : Nat} {w : BraidWord n}
       have color : s.color x = l.2 := vertexColor_of_circle resolved s.valid member contains
       rw [sameAt l member contains u,sameAt l member contains v,color]
       have keep := checked l member
-      simp only [Bool.or_eq_true,List.all_eq_true] at keep ⊢
-      rcases keep with (left | right) | allChecked
-      · exact Or.inl (Or.inl left)
-      · exact Or.inl (Or.inr right)
-      · exact Or.inr (allChecked x contains)
+      simp only [Bool.or_eq_true] at keep ⊢
+      by_cases incoming : l.1.contains u = true ∨ l.1.contains v = true
+      · exact Or.inl incoming
+      · exact Or.inr ((matchesAll l member incoming).mp (keep.resolve_left incoming) x contains)
     · intro checked l member
-      simp only [Bool.or_eq_true,List.all_eq_true]
+      simp only [Bool.or_eq_true]
       by_cases incoming : l.1.contains u = true ∨ l.1.contains v = true
       · exact Or.inl incoming
       · right
+        apply (matchesAll l member incoming).mpr
         intro x contains
         have onGrid : x ∈ closedVertices n resolved.length := (closedComponents_flatten_perm resolved).mem_iff.mp
           (List.mem_flatten.mpr ⟨l.1,labelComponent l member,contains⟩)
@@ -512,13 +602,30 @@ private theorem localCoefficientFromLabels_correct {n : Nat} {w : BraidWord n}
     SaddleEnumeration.allowedWith BarNatanConcreteSaddles.deformedRule resolved u v s.color t.color
   rw [SaddleEnumeration.allowedWith,split,allAt]
 
+open BarNatanConcreteSaddles in
+private theorem edgeQuantumChange {n : Nat} {w : BraidWord n} (i : Fin w.length)
+    (s t : ConcreteCube.State w) (nonzero : edgeCoefficient deformedRule i s t = true) :
+    t.bidegree.2 = s.bidegree.2 ∨ t.bidegree.2 = s.bidegree.2 + 2 := by
+  rw [deformed_edgeCoefficient] at nonzero
+  by_cases ordinary : edgeCoefficient FourTailFaces.saddleRule i s t = true
+  · obtain ⟨enabled,raised,coefficient⟩ := (edgeCoefficient_iff _ _ _ _).mp ordinary
+    have member : t ∈ ConcreteCube.edge i s := (ConcreteCube.mem_edge_iff i s t).mpr ⟨enabled,raised,coefficient⟩
+    have grade := congrArg (fun g : Int × Int => g.2) (ConcreteCube.edge_bidegree i member)
+    exact .inl grade
+  · have correction : edgeCoefficient correctionRule i s t = true := by
+      have vanishes := Bool.eq_false_iff.mpr ordinary
+      simpa [vanishes] using nonzero
+    obtain ⟨enabled,raised,coefficient⟩ := (edgeCoefficient_iff _ _ _ _).mp correction
+    exact .inr (congrArg Prod.snd (correction_bidegree i s t enabled raised coefficient))
+
 private def sparseMonomialColumn {n : Nat} {w : BraidWord n} {width : Nat}
-    (table : RowTrie (Fin width × ConcreteCube.State w))
+    (table : RowTrie (TaggedBoundaryRow w width))
     (s : ConcreteCube.State w) : BitVec width :=
+  let quantum := s.bidegree.2
   markedRows width ((List.finRange w.length).flatMap fun i =>
     if s.bits i then []
-    else (table.lookup (List.ofFn (ConcreteCube.raise s.bits i))).filterMap fun (j,t) =>
-      if localCoefficientFromLabels i s t then some j else none)
+    else (table.lookup (List.ofFn (ConcreteCube.raise s.bits i))).filterMap fun (j,t,degree) =>
+      if (degree == quantum || degree == quantum + 2) && localCoefficientFromLabels i s t then some j else none)
 
 private theorem sparseMonomialColumn_correct {n : Nat} {w : BraidWord n} (rows : List (ConcreteCube.State w))
     (s : ConcreteCube.State w) :
@@ -538,12 +645,13 @@ private theorem sparseMonomialColumn_correct {n : Nat} {w : BraidWord n} (rows :
     obtain ⟨k,_,atIndex⟩ := List.mem_flatMap.mp hm
     by_cases enabled : s.bits k = false
     · simp only [enabled,Bool.false_eq_true,ite_false,List.mem_filterMap] at atIndex
-      obtain ⟨⟨idx,candidate⟩,bucket,selected⟩ := atIndex
-      by_cases contributes : localCoefficientFromLabels k s candidate = true
+      obtain ⟨⟨idx,candidate,degree⟩,bucket,selected⟩ := atIndex
+      by_cases contributes : ((degree == s.bidegree.2 || degree == s.bidegree.2 + 2) &&
+          localCoefficientFromLabels k s candidate) = true
       · simp only [contributes,ite_true,Option.some.injEq] at selected
         subst idx
         have ⟨member,bits⟩ := (mem_rowsByResolution _ _ _).mp bucket
-        have identity : candidate = t := (in_indexedRows rows).mp member
+        have identity : candidate = t := ((in_indexedRows rows).mp member).1
         subst candidate
         have raised : t.bits = ConcreteCube.raise s.bits k := by
           funext a
@@ -552,16 +660,20 @@ private theorem sparseMonomialColumn_correct {n : Nat} {w : BraidWord n} (rows :
             List.getElem?_eq_some_iff.mpr ⟨by simp, List.getElem_ofFn _⟩
           exact Option.some.inj (by simpa only [get] using atBit)
         exact ⟨k,(BarNatanConcreteSaddles.edgeCoefficient_iff _ _ _ _).mpr
-          ⟨enabled,raised,(localCoefficientFromLabels_correct k s t).symm.trans contributes⟩⟩
+          ⟨enabled,raised,(localCoefficientFromLabels_correct k s t enabled raised).symm.trans
+            (Bool.and_eq_true_iff.mp contributes).2⟩⟩
       · simp [contributes] at selected
     · have disabled : s.bits k = true := by cases req : s.bits k <;> simp_all
       simp [disabled] at atIndex
   · rintro ⟨k,nonzero⟩
     obtain ⟨enabled,raised,contributes⟩ := (BarNatanConcreteSaddles.edgeCoefficient_iff _ _ _ _).mp nonzero
+    have degree : (t.bidegree.2 == s.bidegree.2 || t.bidegree.2 == s.bidegree.2 + 2) = true := by
+      simpa only [Bool.or_eq_true,beq_iff_eq] using edgeQuantumChange k s t nonzero
     refine List.mem_flatMap.mpr ⟨k,by simp,?_⟩
     simp only [enabled,Bool.false_eq_true,ite_false]
-    refine List.mem_filterMap.mpr ⟨(i,t),?_,by simp [localCoefficientFromLabels_correct,contributes]⟩
-    exact (mem_rowsByResolution _ _ _).mpr ⟨(in_indexedRows rows).mpr rfl,congrArg List.ofFn raised⟩
+    refine List.mem_filterMap.mpr ⟨(i,t,t.bidegree.2),?_,?_⟩
+    · exact (mem_rowsByResolution _ _ _).mpr ⟨(in_indexedRows rows).mpr ⟨rfl,rfl⟩,congrArg List.ofFn raised⟩
+    · simp [degree,localCoefficientFromLabels_correct k s t enabled raised,contributes]
 
 private def containsWhenNeeded (target : BitVec width) (build : Unit → List (BitVec width)) : Bool :=
   if target == 0 then true else PackedColumnSpan.contains (build ()) target
