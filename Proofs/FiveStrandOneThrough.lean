@@ -86,7 +86,7 @@ private theorem rescaled_word_row (q qi : K) (h : q*qi = 1) (w : BraidWord 4)
   | cons c w ih =>
     exact ih _ _ (rescaled_row_entry q qi h c u v related)
 
-private theorem laurentApplyRow_scale (t ti s : K) (w : BraidWord 4) (u v : Array K)
+theorem laurentApplyRow_scale (t ti s : K) (w : BraidWord 4) (u v : Array K)
     (related : ∀ p : Fin 5, v[p.val]! = s*u[p.val]!) (p : Fin 5) :
     (oneThroughLaurentApplyRow t ti v w)[p.val]! = s*(oneThroughLaurentApplyRow t ti u w)[p.val]! := by
   induction w generalizing u v with
