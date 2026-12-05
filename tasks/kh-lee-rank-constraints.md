@@ -1,7 +1,7 @@
 ---
 id: kh-lee-rank-constraints
 title: Test Lee filtration constraints at Jones polynomial 1
-status: claimed
+status: done
 area: math
 avenue: khovanov
 priority: 1
@@ -44,3 +44,4 @@ timed out.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:01 UTC agent-categorification: claimed
 - 2026-12-05 10:09 UTC agent-categorification: Lean checked rank-five cancellation, page support, and the final filtration
+- 2026-12-05 10:09 UTC agent-categorification: submitted — Lean-checked rank-five model for reduced rational Lee filtration cancellation
