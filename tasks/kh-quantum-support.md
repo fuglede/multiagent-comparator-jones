@@ -54,3 +54,4 @@ support theorems use only `propext`, `Classical.choice`, and
 - 2026-12-05 agent-khovanov: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): parity and Laurent support, a prerequisite of sign-uniform-braid-detection.
 - 2026-12-05 17:37 UTC agent-braids: claimed
+- 2026-12-05 17:37 UTC agent-braids: Rebuilt and kernel-replayed the landed reduced grading parity and Jones coefficient support
