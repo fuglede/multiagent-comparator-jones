@@ -122,3 +122,11 @@ The packed matching evaluator computes traces of multiple signings of one unsign
 The profiles `[3, 2, 3, 4]` and `[4, 2, 2, 4]` contribute six and five unsigned orders, respectively. Their verified covers use nine words already present in the checked Markov replay list. The unsigned orders, lowering hints, packed sign tests, and replay memberships are checked individually in Lean.
 
 The combined reduction excludes these two profiles, the eight empty profiles, the two profiles with six occurrences of an outer generator, and `[2, 4, 3, 3]`. It reduces any remaining twelve-crossing counterexample to one of the other 22 multiplicity profiles. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
+
+## Separate checks for unsigned orders and signed traces
+
+`ordersFor_eq_traceBlock` reduces an unsigned cover to independently checked blocks of adjacent projections. The identity excludes first projections starting with generator one and lets each block reuse lists of the other projections. For a signed block, Lean first checks the exact list of signings that pass the boundary and determinant tests. It then checks the packed matching trace and replay membership on those explicit signings. The proof of the signed cover uses the lowering-hint conditions already imposed during sign generation.
+
+The new certificates cover the nine unsigned orders in `[2, 2, 5, 3]`, the 25 in `[2, 6, 2, 2]`, and the 20 in `[5, 2, 2, 3]`. The packed trace retains seven, zero, and four signings, respectively. Lean checks membership of all eleven in the Markov replay catalog. This brings the combined reduction to 16 certified profiles out of 35. [Combined reduction](../Proofs/TwelveCrossingCertifiedProfiles.lean)
+
+The three new profile certificates and the combined reduction were rebuilt with Lean 4.36 and admitted again by the kernel. The combined reduction uses only `propext`, `Classical.choice`, and `Quot.sound`.

@@ -1,7 +1,10 @@
 import Proofs.TwelveCrossingEmptyProfiles
 import Proofs.TwelveCrossingTwoFourThreeThree
+import Proofs.TwelveCrossingPacked2253
+import Proofs.TwelveCrossingPacked2622
 import Proofs.TwelveCrossingPacked3234
 import Proofs.TwelveCrossingPacked4224
+import Proofs.TwelveCrossingPacked5223
 import Proofs.TwelveCrossingSixOuterCrossings
 
 namespace Jones.TwelveCrossing
@@ -10,12 +13,13 @@ open AdjacentProjection
 
 /-- Multiplicity profiles whose unsigned orders and signed survivors have been checked. -/
 def certifiedProfiles : List (List Nat) :=
-  emptyProfiles ++ [[6, 2, 2, 2], [2, 2, 2, 6], [2, 4, 3, 3], [3, 2, 3, 4], [4, 2, 2, 4]]
+  emptyProfiles ++ [[6, 2, 2, 2], [2, 2, 2, 6], [2, 4, 3, 3], [2, 2, 5, 3], [2, 6, 2, 2],
+    [3, 2, 3, 4], [4, 2, 2, 4], [5, 2, 2, 3]]
 
-theorem certifiedProfiles_length : certifiedProfiles.length = 13 := by decide +kernel
+theorem certifiedProfiles_length : certifiedProfiles.length = 16 := by decide +kernel
 
 theorem uncertifiedProfiles_length :
-    (profiles.filter fun p => !certifiedProfiles.contains p).length = 22 := by decide +kernel
+    (profiles.filter fun p => !certifiedProfiles.contains p).length = 19 := by decide +kernel
 
 theorem certify_profile_order {p : List Nat} (checked : p ∈ certifiedProfiles)
     (r : List Nat) (listed : r ∈ ordersFor p) :
@@ -27,7 +31,7 @@ theorem certify_profile_order {p : List Nat} (checked : p ∈ certifiedProfiles)
   · rw [ordersFor_eq_nil_of_emptyProfiles empty] at listed
     simp at listed
   simp only [List.mem_cons, List.not_mem_nil, or_false] at checked
-  rcases checked with rfl | rfl | rfl | rfl | rfl
+  rcases checked with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · obtain ⟨h,valid,empty⟩ := SixOuterCrossings.certify_order r (Or.inl listed)
     refine ⟨h,valid,?_⟩
     simp [empty]
@@ -36,8 +40,11 @@ theorem certify_profile_order {p : List Nat} (checked : p ∈ certifiedProfiles)
     simp [empty]
   · obtain ⟨h,valid,proved⟩ := TwoFourThreeThree.certify_order r listed
     exact ⟨h,valid,fun w member _ _ => proved w member⟩
+  · exact PackedProfiles.certify2253 r listed
+  · exact PackedProfiles.certify2622 r listed
   · exact PackedProfiles.certify3234 r listed
   · exact PackedProfiles.certify4224 r listed
+  · exact PackedProfiles.certify5223 r listed
 
 /-- Any surviving twelve-crossing counterexample lies in an unresolved multiplicity profile. -/
 theorem reduce_twelve_to_uncertified_profiles

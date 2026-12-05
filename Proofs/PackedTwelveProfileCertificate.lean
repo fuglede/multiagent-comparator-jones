@@ -19,14 +19,14 @@ private theorem hintSlots_pass {w : BraidWord 4} {hints : List LoweringHint}
   rw [signsAtSlots_correct _ _ _ _ _ _ computed]
   exact List.all_eq_true.mp pass h listed
 
-private def eligible (r : List Nat) (hints : List LoweringHint) : List (BraidWord 4) :=
+/-- Signed inputs to the packed matching calculation for one order. -/
+def packedEligibleSignings (r : List Nat) (hints : List LoweringHint) : List (BraidWord 4) :=
   let ids := decodeIndices 4 r
   (signingsAvoidingSlots ids (hintSlots ids.length hints)).filter fun w =>
-    firstPositive w && seamSigns w && checkEnds w && noApplicableHints w hints &&
-      Strands5.Exterior.determinantTest w
+    firstPositive w && seamSigns w && checkEnds w && Strands5.Exterior.determinantTest w
 
 def packedCandidatesWithHints (r : List Nat) (hints : List LoweringHint) : List (BraidWord 4) :=
-  packedUnitAtTwoFor (decodeIndices 4 r) (eligible r hints)
+  packedUnitAtTwoFor (decodeIndices 4 r) (packedEligibleSignings r hints)
 
 theorem mem_packedCandidatesWithHints {r : List Nat} {hints : List LoweringHint} {w : BraidWord 4}
     (member : w ∈ candidatesWithHints r hints) : w ∈ packedCandidatesWithHints r hints := by
@@ -35,7 +35,8 @@ theorem mem_packedCandidatesWithHints {r : List Nat} {hints : List LoweringHint}
       Strands5.Exterior.determinantTest x && unitAtTwo Strands5.model x) at member
   obtain ⟨signed,test⟩ := List.mem_filter.mp member
   obtain ⟨passes, unit⟩ := Bool.and_eq_true_iff.mp test
-  have noHint := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp passes).1).2
+  obtain ⟨withHint, determinant⟩ := Bool.and_eq_true_iff.mp passes
+  obtain ⟨boundary, noHint⟩ := Bool.and_eq_true_iff.mp withHint
   have length := congrArg List.length (signings_indices signed)
   simp only [List.length_map] at length
   have accelerated : w ∈ signingsAvoidingSlots (decodeIndices 4 r)
@@ -43,13 +44,13 @@ theorem mem_packedCandidatesWithHints {r : List Nat} {hints : List LoweringHint}
     mem_signingsAvoidingSlots signed (length ▸ hintSlots_pass noHint)
   exact mem_packedUnitAtTwoFor_of_unitAtTwo
     (fun _ listed => signingsAvoidingSlots_indices (List.mem_filter.mp listed).1)
-    (List.mem_filter.mpr ⟨accelerated,passes⟩) unit
+    (List.mem_filter.mpr ⟨accelerated,Bool.and_eq_true_iff.mpr ⟨boundary,determinant⟩⟩) unit
 
 end Jones.TwelveCrossing
 
 namespace Jones.TwelveCrossing.PackedProfiles
 
-open AdjacentProjection FiveStrandTwelve
+open AdjacentProjection BoundaryMatchingTransfer FiveStrandTwelve
 
 abbrev Entry := List Nat × List LoweringHint × List (Nat × Nat)
 
@@ -61,6 +62,35 @@ def survivorWords (entry : Entry) : List (BraidWord 4) :=
 
 def coverageChecked (entry : Entry) : Bool :=
   (packedCandidatesWithHints entry.1 entry.2.1).all (survivorWords entry).contains
+
+/-- Check the trace cover using a list of signings whose eligibility has already been checked. -/
+theorem coverageChecked_of_signings {entry : Entry} {words : List (BraidWord 4)}
+    (eligible : packedEligibleSignings entry.1 entry.2.1 = words)
+    (cover : (packedUnitAtTwoFor (decodeIndices 4 entry.1) words).all
+      (survivorWords entry).contains = true) : coverageChecked entry = true := by
+  simpa only [coverageChecked, packedCandidatesWithHints, eligible] using cover
+
+abbrev SigningEntry := Entry × List Nat
+
+private def signingWords (row : SigningEntry) : List (BraidWord 4) :=
+  row.2.map fun code => replayWord (code,[])
+
+def signingsChecked (row : SigningEntry) : Bool :=
+  packedEligibleSignings row.1.1 row.1.2.1 == signingWords row
+
+def coverageCheckedWithSignings (row : SigningEntry) : Bool :=
+  (packedUnitAtTwoFor (decodeIndices 4 row.1.1) (signingWords row)).all
+    (survivorWords row.1).contains
+
+theorem coverageChecked_of_checkedSignings {rows : List SigningEntry}
+    (eligible : rows.all signingsChecked = true)
+    (cover : rows.all coverageCheckedWithSignings = true) :
+    (rows.map Prod.fst).all coverageChecked = true := by
+  apply List.all_eq_true.mpr
+  intro entry member
+  obtain ⟨row, listed, rfl⟩ := List.mem_map.mp member
+  exact coverageChecked_of_signings
+    (beq_iff_eq.mp (List.all_eq_true.mp eligible _ listed)) (List.all_eq_true.mp cover _ listed)
 
 def replayWordsChecked (entry : Entry) : Bool :=
   entry.2.2.all fun (code,idx) => modularReplayedAt idx == some (replayWord (code,[]))
