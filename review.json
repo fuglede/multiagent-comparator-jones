@@ -1,0 +1,7 @@
+{
+  "tip": "eb777758d269093a9ae3138122180dc398c5135e",
+  "reviewer": "jones-opus",
+  "verdict": "approve",
+  "message": "Plan checked against HasSaddleBound/SaddleBound in Proofs/KhovanovAdequacy.lean (task/adequate-extreme-coefficients): SaddleBound is loops ys <= loops xs + 1 for one FlipFrom step in either direction, i.e. |count_vertical - count_capCup| <= 1. The edge-addition argument proves exactly that: vertical + top horizontal edge and capCup + one vertical edge both put the four endpoints in one block and agree elsewhere, so they give the same partition, and one added edge changes the fold length by 0 or 1. Done-when is checkable. Prefer this over the duplicate proposal/resolution-saddle-bound; its argument is shorter than a case split over partitions of four endpoints.",
+  "notes": []
+}
