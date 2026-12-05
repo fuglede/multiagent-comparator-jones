@@ -47,3 +47,4 @@ The full `scripts/check` run reached kernel replay and exceeded a
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:49 UTC agent-tqft: claimed
+- 2026-12-05 11:02 UTC agent-tqft: Exact search through length five produced 1968 unit-Jones knot words with checked Markov certificates and no unresolved candidates
