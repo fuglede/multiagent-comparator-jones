@@ -23,52 +23,50 @@ theorem switchedFrom_deficit_even (b : Braid) (initial : Fin b.word.length → B
     · exact ⟨merges + 1, by omega⟩
     · exact ⟨merges, by omega⟩
 
-/-- A minimal obstruction to an all-split selection is either a
-nonloop crossing or a pair of incompatible loop crossings. -/
-def CornerMergeWitness (b : Braid) (base : Bool) : List (Fin b.word.length) → Prop
-  | [i] => ¬CornerLoop b base i
-  | [i,j] => CornerLoopConflict b base i j
+/-- At any starting smoothing, one merge is witnessed by a singleton
+whose saddle tails lie on different circles or by an incompatible pair
+of individually splitting switches. -/
+def MergeWitnessFrom (b : Braid) (initial : Fin b.word.length → Bool) : List (Fin b.word.length) → Prop
+  | [i] => ¬ LoopAt b initial i
+  | [i,j] => LoopAt b initial i ∧ LoopAt b initial j ∧ i ≠ j ∧
+      ¬ LoopAt b (switchedCodeFrom initial [i]) j
   | _ => False
 
-private theorem witness_count {b : Braid} {base : Bool} {witness : List (Fin b.word.length)}
-    (h : CornerMergeWitness b base witness) :
-    componentCount (rows b.word (switchedCode base witness)) + 2 =
-      componentCount (cornerRows b.word base) + witness.length := by
+theorem mergeWitnessFrom_count {b : Braid} {initial : Fin b.word.length → Bool}
+    {witness : List (Fin b.word.length)} (h : MergeWitnessFrom b initial witness) :
+    componentCount (rows b.word (switchedCodeFrom initial witness)) + 2 =
+      componentCount (rows b.word initial) + witness.length := by
   match witness with
   | [i] =>
-    have no : ¬ MaximalSwitches b base [i] := fun max => h ((maximal_singleton_iff_loop b base i).mp max)
-    rw [switchedCode_cons base [] i (by simp)]
-    have nilCode : switchedCode base [] = fun _ : Fin b.word.length => base := switchedFrom_nil _
-    rw [nilCode]
-    rcases toggle_count_cases b.word (fun _ => base) i with merge | split
-    · change _ + 1 = componentCount (cornerRows b.word base) at merge
-      simp only [List.length_cons, List.length_nil]
-      omega
-    · apply (no ?_).elim
-      unfold MaximalSwitches
-      rw [switchedCode_cons base [] i (by simp), nilCode]
-      exact split.symm
-  | [i,j] =>
-    obtain ⟨loopI,_,different,incompatible⟩ := h
-    have first := (maximal_singleton_iff_loop b base i).mpr loopI
-    change componentCount (rows b.word (switchedCode base [i])) =
-      componentCount (cornerRows b.word base) + 1 at first
-    have code : switchedCode base [i,j] = toggle (switchedCode base [i]) j := by
-      change switchedCodeFrom (fun _ => base) [i,j] = _
-      rw [switchedFrom_of_perm _ (List.Perm.swap j i []), switchedFrom_cons _ [i] j (by simp [different.symm])]
-      rfl
-    rw [code]
-    rcases toggle_count_cases b.word (switchedCode base [i]) j with merge | split
+    rw [switchedFrom_cons initial [] i (by simp), switchedFrom_nil]
+    rcases toggle_count_cases b.word initial i with merge | split
     · simp only [List.length_cons, List.length_nil]
       omega
-    · exact (incompatible ((toggle_splits_iff b.word (switchedCode base [i]) j).mp split)).elim
+    · exact (h ((toggle_splits_iff b.word initial i).mp split)).elim
+  | [i,j] =>
+    obtain ⟨loopI,_,different,incompatible⟩ := h
+    have first := (toggle_splits_iff b.word initial i).mpr loopI
+    rw [switchedFrom_of_perm _ (List.Perm.swap j i []), switchedFrom_cons _ [i] j (by simp [different.symm])]
+    have singleton : switchedCodeFrom initial [i] = toggle initial i := by
+      rw [switchedFrom_cons initial [] i (by simp), switchedFrom_nil]
+    rcases toggle_count_cases b.word (switchedCodeFrom initial [i]) j with merge | split
+    · rw [singleton] at merge ⊢
+      simp only [List.length_cons, List.length_nil]
+      omega
+    · exact (incompatible ((toggle_splits_iff b.word (switchedCodeFrom initial [i]) j).mp split)).elim
   | [] | _ :: _ :: _ :: _ => exact False.elim h
 
-private theorem witness_perm_of_not_independent {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
-    (nonindependent : ¬ CornerIndependent b base chosen) :
-    ∃ witness rest, chosen.Perm (rest ++ witness) ∧ CornerMergeWitness b base witness := by
-  by_cases loops : ∀ i ∈ chosen, CornerLoop b base i
-  · have pair : ∃ i ∈ chosen, ∃ j ∈ chosen, CornerLoopConflict b base i j := by
+theorem mergeWitnessFrom_length_le_two {b : Braid} {initial : Fin b.word.length → Bool}
+    {witness : List (Fin b.word.length)} (h : MergeWitnessFrom b initial witness) : witness.length ≤ 2 := by
+  match witness with
+  | [i] | [i,j] => simp
+  | [] | _ :: _ :: _ :: _ => exact False.elim h
+
+theorem mergeWitnessFrom_of_not_independent {b : Braid} {initial : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+    (nonindependent : ¬ IndependentSwitchesFrom b initial chosen) :
+    ∃ witness rest, chosen.Perm (rest ++ witness) ∧ MergeWitnessFrom b initial witness := by
+  by_cases loops : ∀ i ∈ chosen, LoopAt b initial i
+  · have pair : ∃ i ∈ chosen, ∃ j ∈ chosen, MergeWitnessFrom b initial [i,j] := by
       apply Classical.byContradiction
       intro absent
       apply nonindependent
@@ -86,6 +84,38 @@ private theorem witness_perm_of_not_independent {b : Braid} {base : Bool} {chose
     obtain ⟨i,hi,nonloop⟩ := loops
     have perm : chosen.Perm ([i] ++ chosen.erase i) := List.perm_cons_erase hi
     exact ⟨[i],chosen.erase i,perm.trans List.perm_append_comm,nonloop⟩
+
+/-- A minimal obstruction to an all-split selection is either a
+nonloop crossing or a pair of incompatible loop crossings. -/
+def CornerMergeWitness (b : Braid) (base : Bool) : List (Fin b.word.length) → Prop
+  | [i] => ¬CornerLoop b base i
+  | [i,j] => CornerLoopConflict b base i j
+  | _ => False
+
+private theorem cornerWitness_iff_from (b : Braid) (base : Bool) (witness : List (Fin b.word.length)) :
+    CornerMergeWitness b base witness ↔ MergeWitnessFrom b (fun _ => base) witness := by
+  match witness with
+  | [i] => exact not_congr (cornerLoop_iff_tails b base i)
+  | [i,j] =>
+    change CornerLoopConflict b base i j ↔ _
+    unfold CornerLoopConflict
+    rw [cornerLoop_iff_tails b base i, cornerLoop_iff_tails b base j]
+    rfl
+  | [] | _ :: _ :: _ :: _ => rfl
+
+private theorem witness_count {b : Braid} {base : Bool} {witness : List (Fin b.word.length)}
+    (h : CornerMergeWitness b base witness) :
+    componentCount (rows b.word (switchedCode base witness)) + 2 =
+      componentCount (cornerRows b.word base) + witness.length :=
+  mergeWitnessFrom_count ((cornerWitness_iff_from b base witness).mp h)
+
+private theorem witness_perm_of_not_independent {b : Braid} {base : Bool} {chosen : List (Fin b.word.length)}
+    (nd : chosen.Nodup) (nonindependent : ¬ CornerIndependent b base chosen) :
+    ∃ witness rest, chosen.Perm (rest ++ witness) ∧ CornerMergeWitness b base witness := by
+  have no : ¬ IndependentSwitchesFrom b (fun _ => base) chosen := fun h =>
+    nonindependent ((maximal_switches_iff_independent nd).mp ((maximal_switches_from_iff_independent nd).mpr h))
+  obtain ⟨witness,rest,perm,marked⟩ := mergeWitnessFrom_of_not_independent no
+  exact ⟨witness,rest,perm,(cornerWitness_iff_from b base witness).mpr marked⟩
 
 /-- A selection can be processed by first switching a minimal merge
 witness, then switching pairwise compatible loops in that new smoothing. -/
@@ -123,8 +153,39 @@ theorem cornerSingleMerge_iff_count (b : Braid) (base : Bool) (chosen : List (Fi
       have max := (maximal_switches_iff_independent nd).mpr independent
       unfold MaximalSwitches at max
       omega
-    obtain ⟨witness,rest,perm,marked⟩ := witness_perm_of_not_independent no
+    obtain ⟨witness,rest,perm,marked⟩ := witness_perm_of_not_independent nd no
     exact ⟨witness,rest,perm,marked,(relative perm marked).mp count⟩
+
+/-- The degree `2 * offset` inward from the indicated raw endpoint. -/
+def inwardQuantum (b : Braid) (base : Bool) (offset : Nat) : Int :=
+  cornerQuantum b base + if base then -(2 * (offset : Int)) else 2 * (offset : Int)
+
+def labelDegreeFromMerges (base : Bool) (free merges offset : Nat) : Int :=
+  if base then (free : Int) + 2 * (merges : Int) - 2 * (offset : Int)
+  else -(free : Int) - 2 * (merges : Int) + 2 * (offset : Int)
+
+theorem inward_label_degree (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool)
+    (offset merges : Nat) (count : componentCount (rows b.word bits) + 2 * merges =
+      componentCount (cornerRows b.word base) + (selectedCrossings base bits).length) :
+    inwardQuantum b base offset - quantumShift b.word (codeHeight bits) =
+      labelDegreeFromMerges base (componentCount (rows b.word bits) - 1) merges offset := by
+  rw [selectedCrossings_length] at count
+  have height := codeHeight_le bits
+  have old := componentCount_positive (cornerRows b.word base)
+  have after := componentCount_positive (rows b.word bits)
+  cases base
+  · simp only [inwardQuantum, cornerQuantum, Bool.false_eq_true, ite_false, lowerDegree, freeCircles_const_code,
+      labelDegreeFromMerges, quantumShift, homologicalDegree]
+    change componentCount (rows b.word bits) + 2 * merges =
+      componentCount (rows b.word (fun _ => false)) + codeHeight bits at count
+    change 0 < componentCount (rows b.word (fun _ => false)) at old
+    omega
+  · simp only [inwardQuantum, cornerQuantum, ite_true, upperDegree, freeCircles_const_code,
+      labelDegreeFromMerges, quantumShift, homologicalDegree]
+    change componentCount (rows b.word bits) + 2 * merges =
+      componentCount (rows b.word (fun _ => true)) + (b.word.length - codeHeight bits) at count
+    change 0 < componentCount (rows b.word (fun _ => true)) at old
+    omega
 
 private theorem second_degree_from_merges (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool)
     (merges : Nat) (count : componentCount (rows b.word bits) + 2 * merges =
@@ -132,22 +193,11 @@ private theorem second_degree_from_merges (b : Braid) (base : Bool) (bits : Fin 
     let free := (componentCount (rows b.word bits) - 1 : Nat)
     secondQuantum b base - quantumShift b.word (codeHeight bits) =
       if base then (free : Int) + 2 * (merges : Int) - 2 else -(free : Int) - 2 * (merges : Int) + 2 := by
-  rw [selectedCrossings_length] at count
-  have height := codeHeight_le bits
-  have old := componentCount_positive (cornerRows b.word base)
-  have after := componentCount_positive (rows b.word bits)
-  cases base
-  · simp only [secondQuantum, Bool.false_eq_true, ite_false, lowerDegree, freeCircles_const_code,
-      quantumShift, homologicalDegree]
-    change componentCount (rows b.word bits) + 2 * merges =
-      componentCount (rows b.word (fun _ => false)) + codeHeight bits at count
-    change 0 < componentCount (rows b.word (fun _ => false)) at old
-    omega
-  · simp only [secondQuantum, ite_true, upperDegree, freeCircles_const_code, quantumShift, homologicalDegree]
-    change componentCount (rows b.word bits) + 2 * merges =
-      componentCount (rows b.word (fun _ => true)) + (b.word.length - codeHeight bits) at count
-    change 0 < componentCount (rows b.word (fun _ => true)) at old
-    omega
+  have degree := inward_label_degree b base bits 1 merges count
+  have second : inwardQuantum b base 1 = secondQuantum b base := by
+    cases base <;> simp [inwardQuantum, cornerQuantum, secondQuantum, Int.sub_eq_add_neg]
+  rw [second] at degree
+  simpa [labelDegreeFromMerges] using degree
 
 private theorem second_label_count (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
     let chosen := selectedCrossings base bits
