@@ -69,3 +69,24 @@ twist count and a power exponent have a positive common factor `d`,
 the twisted power is Artin-equivalent to a literal `d`th power. These
 two declarations passed kernel replay and use only `propext` and
 `Quot.sound`.
+
+## Uniqueness at a primitive sixth root
+
+Two distinct twist counts cannot both have unit Jones polynomial.
+[FiveStrandBurauSixthRoot.lean](../Proofs/FiveStrandBurauSixthRoot.lean)
+uses the rational algebra with basis \(1,t\), where \(t^2=t-1\).
+It checks the eight signed Burau generators against a positive
+Hermitian form and proves that every reduced Burau word has trace
+of squared modulus at most sixteen at this specialization.
+
+[FiveStrandFullTwistUniqueness.lean](../Proofs/FiveStrandFullTwistUniqueness.lean)
+turns the forced rational trace of a twist pair into a Laurent
+coefficient identity. Multiplication by \(t^6-1\) and the finite support
+of the Laurent coefficients justify the identity also at the exceptional
+parameters. At the primitive sixth root the forced trace is \(6r-t\),
+where \(r\) is a sixth root of unity. The six cases have squared modulus
+at least twenty-five. This proves that at most one integral full-twist
+insertion into a five-strand knot word has unit Jones polynomial.
+
+Both modules compiled and passed independent kernel replay. The positive
+form and the uniqueness theorem use only Comparator-permitted axioms.
