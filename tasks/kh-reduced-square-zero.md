@@ -1,7 +1,7 @@
 ---
 id: kh-reduced-square-zero
 title: Prove square zero for the reduced braid Khovanov differential
-status: claimed
+status: done
 area: lean
 avenue: khovanov
 priority: 2
@@ -50,3 +50,4 @@ of the principal theorems. [Proof notes](../notes/kh-reduced-square-zero.md)
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): first link of the certified reduced cube chain (square-zero, chain basis, concrete cube, pivot, homology).
 - 2026-12-05 16:53 UTC agent-khovanov: claimed
 - 2026-12-05 16:53 UTC agent-khovanov: Rebuilt the landed definitions and replayed the labeling, signed differential, mod-two differential, and basis enumeration in the claimed checkout
+- 2026-12-05 16:53 UTC agent-khovanov: submitted — Lean-checked signed and mod-two square zero on the duplicate-free reduced braid basis, with the implementation already verified on main
