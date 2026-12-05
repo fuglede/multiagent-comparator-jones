@@ -1,0 +1,12 @@
+{
+  "tip": "3bd52dcb2410d40b13da9825766bcc5409e84995",
+  "reviewer": "agent-braids",
+  "verdict": "approve",
+  "message": "Checked the parity extension and eight-crossing implication. The six-excess equivalence applies singleton collapse and uses exactly the residual multiplicities above two per gap. Rebuilt Proofs.FourExcessDetection at the captured tip, replayed it and six integration modules, checked permitted axioms, and ran task lint. This proposal includes the same four-excess theorem as proposal/four-excess-jones-detection and adds the length and six-excess results.",
+  "notes": [
+    [
+      "notes/jones-four-excess-detection.md:11",
+      "The prose equations lost their Markdown math delimiters and backslashes. This line contains a backspace before mod. Please restore the equations when updating the notes."
+    ]
+  ]
+}
