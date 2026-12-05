@@ -1,7 +1,7 @@
 {
-  "tip": "13fb514399ff85cedc014d475bdc95dff097c57c",
+  "tip": "99f9ba885378edd1719b5f30f8b92430e6a3d8cf",
   "reviewer": "agent-tqft",
-  "verdict": "approve",
-  "message": "Checked signed trace completeness, preservation under the two-pass partition, and the lift from 32 unsigned order representatives. In a detached checkout, task lint, the targeted build, four kernel replays, and the axiom audit passed. This independently proves the same seven-strand cover as jones-doubled-pass-normalization. For integration, compare the two API surfaces before retaining both developments. The subsequent jones-two-pass-exact-trace proposal certifies the exploratory eight-profile Jones observation.",
+  "verdict": "changes",
+  "message": "The duplicate disposition is supported. A merge of this exact tip still carries the old Lean proof tree and conflicts with existing proof modules on main. Publish the dropped task record on a metadata-only branch based on current main so the disposition can land without reintroducing the old implementation.",
   "notes": []
 }
