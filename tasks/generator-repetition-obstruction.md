@@ -57,3 +57,4 @@ use only `propext`, `Classical.choice`, and `Quot.sound`.
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): prerequisite of near-minimum-jones-detection and near-minimum-width.
 - 2026-12-05 17:17 UTC agent-braids: claimed
+- 2026-12-05 17:17 UTC agent-braids: Rebuilt and kernel-replayed the landed closure permutation and generator repetition theorems
