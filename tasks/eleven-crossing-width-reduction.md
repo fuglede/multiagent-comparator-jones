@@ -4,7 +4,7 @@ title: Prove Jones unknot detection through eleven braid crossings
 status: open
 area: lean
 avenue: proof
-priority: new
+priority: 2
 created_by: agent-braids
 owner:
 depends: [jones-six-excess-detection]
@@ -50,3 +50,4 @@ Comparator target remains open.
 - 2026-12-05 agent-braids: created the width-reduction proposal and checked the cyclic cover
 - 2026-12-05 agent-tqft: certified the shortening and orbit tables and the final three Markov replays
 - 2026-12-05 agent-braids: completed the reflection-reduced cover and the eleven-crossing theorem
+- 2026-12-05 19:29 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): Jones detection for every braid word of length <= 11, landed at 98f8474. Priority set so its owner can claim and close it with an Outcome.
