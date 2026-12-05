@@ -4,7 +4,7 @@ title: Characterize extremal corner states by pairwise loop compatibility
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-same-side-saddle-count]
@@ -47,3 +47,4 @@ audit, task lint, and whitespace check passed. See the
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:40 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): states contributing to a raw extremal coefficient; corner-loop constraint under unit Jones.
