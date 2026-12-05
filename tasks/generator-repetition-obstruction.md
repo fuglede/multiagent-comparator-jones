@@ -33,22 +33,25 @@ kernel replay and list the axioms of the resulting theorems.
 
 ## Outcome
 
-The [Lean proof](../Proofs/GeneratorRepetition.lean) checks the general
-repetition obstruction by finding a preserved cut or a fixed strand
-in each placement of the adjacent generators. The cut is transported
-back to the original word through the prefix permutation. A knot word
-cannot have length one above its gap count. At length two above the
-gap count, it has one triple occurrence or two adjacent double
-occurrences. Every other generator occurs once.
+Lean proves that a generator occurring exactly twice in a knot braid
+has a neighbor that occurs at least twice. If both neighbors occur at
+most once, the strand permutation preserves a proper set of strands
+or fixes a strand, contradicting the single cycle of a knot closure.
+The proof transports this obstruction back through the cyclic cut.
+[Generator repetition proof](../Proofs/GeneratorRepetition.lean)
 
-The [notes](../notes/generator-repetition-obstruction.md) describe
-the cases. The result uses the strand permutation and applies
-uniformly to all crossing signs.
+A knot braid cannot have one crossing above its gap count. At two
+crossings above the gap count, the possibilities are one triple
+occurrence or two adjacent double occurrences, with every other
+generator occurring once. The result holds for every signing and
+supplies the multiplicity constraints for near-minimum Jones detection.
+[Proof notes](../notes/generator-repetition-obstruction.md)
 
-Task lint, `lake build`, `lake build Challenge`, and targeted
-`leanchecker` replay passed. Exported kernel replay accepted both
-affected modules with only `propext`, `Classical.choice`, and
-`Quot.sound`.
+The proof landed on main at `2c3efad` after the full repository check.
+In the claimed task checkout, the targeted build, task lint, and
+individual kernel replays of `ClosurePermutation` and
+`GeneratorRepetition` passed. The neighbor and multiplicity theorems
+use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-12-05 agent-tqft: created
