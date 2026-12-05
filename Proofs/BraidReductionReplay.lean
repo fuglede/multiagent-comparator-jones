@@ -39,7 +39,8 @@ private def expose (n : Nat) : (position : Nat) → (word : BraidWord n) → Opt
         exact start.trans (swap.context [] rest)⟩
     else none
 
-private structure Reached (word : BraidWord n) where
+/-- The target and soundness proof of a fixed-width replay. -/
+structure Reached (word : BraidWord n) where
   target : BraidWord n
   sound : MarkovEquivalent ⟨n,word⟩ ⟨n,target⟩
 
@@ -85,22 +86,23 @@ private def perform (word : BraidWord n) : Edit n → Option (Reached word)
       have move := MarkovEquivalent.step (.artin (.context [] word (.cancel index sign)))
       simpa only [List.nil_append] using move.symm⟩
 
-private def run (word : BraidWord n) : List (Edit n) → Option (Reached word)
+/-- Execute a fixed-width replay and return the certified target. -/
+def replay (word : BraidWord n) : List (Edit n) → Option (Reached word)
   | [] => some ⟨word,.refl _⟩
   | edit :: rest => do
     let ⟨next,move⟩ ← perform word edit
-    let ⟨target,tail⟩ ← run next rest
+    let ⟨target,tail⟩ ← replay next rest
     return ⟨target,move.trans tail⟩
 
 /-- A certificate succeeds when replay reaches the specified target. -/
 def check (source target : BraidWord n) (edits : List (Edit n)) : Bool :=
-  (run source edits).any fun result => decide (result.target = target)
+  (replay source edits).any fun result => decide (result.target = target)
 
 /-- The checker proves the Markov equivalence whenever it accepts. -/
 theorem check_sound {source target : BraidWord n} {edits : List (Edit n)}
     (accepted : check source target edits = true) :
     MarkovEquivalent ⟨n,source⟩ ⟨n,target⟩ := by
-  cases h : run source edits with
+  cases h : replay source edits with
   | none => simp [check,h] at accepted
   | some result =>
     have same : result.target = target := by simpa [check,h] using accepted
@@ -108,14 +110,190 @@ theorem check_sound {source target : BraidWord n} {edits : List (Edit n)}
 
 /-- Check the result of a fixed-width certificate against a Boolean condition. -/
 def checkTo (source : BraidWord n) (goal : BraidWord n → Bool) (edits : List (Edit n)) : Bool :=
-  (run source edits).any fun result => goal result.target
+  (replay source edits).any fun result => goal result.target
 
 /-- An accepted certificate reaches a word satisfying the condition. -/
 theorem checkTo_sound {source : BraidWord n} {goal : BraidWord n → Bool} {edits : List (Edit n)}
     (accepted : checkTo source goal edits = true) :
     ∃ target : BraidWord n, MarkovEquivalent ⟨n,source⟩ ⟨n,target⟩ ∧ goal target = true := by
-  cases h : run source edits with
+  cases h : replay source edits with
   | none => simp [checkTo,h] at accepted
   | some result => exact ⟨result.target,result.sound,by simpa [checkTo,h] using accepted⟩
+
+private def exposureIndices {w : BraidWord n} (e : Exposure w) : Fin n × List (Fin n) :=
+  (e.crossing.index, e.rest.map Crossing.index)
+
+private theorem expose_indices {u v : BraidWord n}
+    (same : u.map Crossing.index = v.map Crossing.index) (pos : Nat) :
+    (expose n pos u).map exposureIndices = (expose n pos v).map exposureIndices := by
+  induction pos generalizing u v with
+  | zero =>
+    cases u <;> cases v <;> simp_all [expose, exposureIndices]
+  | succ pos ih =>
+    cases u with
+    | nil => cases v <;> simp_all [expose]
+    | cons a u =>
+      cases v with
+      | nil => simp at same
+      | cons b v =>
+        simp only [List.map_cons, List.cons.injEq] at same
+        have tails := ih same.2
+        cases hu : expose n pos u with
+        | none =>
+          cases hv : expose n pos v with
+          | none => simp [expose, hu, hv]
+          | some e => simp [hu, hv] at tails
+        | some eu =>
+          cases hv : expose n pos v with
+          | none => simp [hu, hv] at tails
+          | some ev =>
+            simp only [hu, hv, Option.map_some, Option.some.injEq, exposureIndices, Prod.mk.injEq] at tails
+            by_cases far : a.index.val + 1 < eu.crossing.index.val ∨ eu.crossing.index.val + 1 < a.index.val
+            · have farV := far
+              rw [same.1, tails.1] at farV
+              simp [expose, hu, hv, farV, exposureIndices, same.1, tails.1, tails.2]
+            · have farV := far
+              rw [same.1, tails.1] at farV
+              simp [expose, hu, hv, far, farV]
+
+private theorem replacement_indices {i j : Fin n} {l m r : Sign}
+    {adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val}
+    {out : {w : BraidWord n // Equivalent [⟨i,l⟩,⟨j,m⟩,⟨i,r⟩] w}}
+    (someOut : braidReplacement i j l m r adjacent = some out) :
+    out.val.map Crossing.index = [j,i,j] := by
+  cases l <;> cases m <;> cases r <;> simp [braidReplacement] at someOut
+  all_goals subst out
+  all_goals rfl
+
+
+private theorem transfer_exposure {u v : BraidWord n} (same : u.map Crossing.index = v.map Crossing.index)
+    {pos : Nat} {e : Exposure u} (found : expose n pos u = some e) :
+    ∃ f : Exposure v, expose n pos v = some f ∧
+      e.crossing.index = f.crossing.index ∧ e.rest.map Crossing.index = f.rest.map Crossing.index := by
+  have projected := expose_indices same pos
+  cases h : expose n pos v with
+  | none => simp [found, h] at projected
+  | some f =>
+    exact ⟨f, rfl, by simpa [found, h, exposureIndices] using projected⟩
+
+private theorem checkTo_cycle_then (w : BraidWord n) (goal : BraidWord n → Bool)
+    (cut : Nat) (edit : Edit n) :
+    checkTo w goal [.cycle cut,edit] =
+      (perform (w.drop cut ++ w.take cut) edit).any (fun result => goal result.target) := by
+  have move : MarkovEquivalent ⟨n,w⟩ ⟨n,w.drop cut ++ w.take cut⟩ := by
+    have step := MarkovStep.cycle (w.take cut) (w.drop cut)
+    rw [List.take_append_drop] at step
+    exact .step step
+  have cycle : perform w (.cycle cut) = some ⟨w.drop cut ++ w.take cut,move⟩ := rfl
+  simp only [checkTo,replay,cycle]
+  cases h : perform (w.drop cut ++ w.take cut) edit <;> simp [h]
+
+private theorem exposure_data {w : BraidWord n} {pos : Nat} {e : Exposure w}
+    (found : expose n pos w = some e) :
+    w[pos]? = some e.crossing ∧ w.eraseIdx pos = e.rest := by
+  induction pos generalizing w with
+  | zero =>
+    cases w <;> simp [expose] at found
+    subst e
+    exact ⟨rfl,rfl⟩
+  | succ pos ih =>
+    cases w with
+    | nil => simp [expose] at found
+    | cons a w =>
+      cases h : expose n pos w with
+      | none => simp [expose, h] at found
+      | some r =>
+        by_cases far : a.index.val + 1 < r.crossing.index.val ∨ r.crossing.index.val + 1 < a.index.val
+        · simp only [expose, h, bind, Option.bind, far, dite_true, Option.some.injEq] at found
+          subst e
+          obtain ⟨index, rest⟩ := ih h
+          simp [List.eraseIdx, index, rest]
+        · simp [expose, h, far] at found
+
+/-- Only the two alternating sign patterns prevent a braid relation
+whose three generator positions were checked in the unsigned word. -/
+def braidSigns (w : BraidWord n) (i j k : Nat) : Bool :=
+  let middle := w.eraseIdx i
+  let tail := middle.eraseIdx j
+  (do
+    let a ← w[i]?
+    let b ← middle[j]?
+    let c ← tail[k]?
+    return !(a.sign == c.sign && a.sign != b.sign)).getD false
+
+private theorem replacement_exists_of_signs (i j : Fin n) (l m r : Sign)
+    (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val)
+    (allowed : (!(l == r && l != m)) = true) :
+    ∃ move, braidReplacement i j l m r adjacent = some move := by
+  cases l <;> cases m <;> cases r <;> first | exact ⟨_,rfl⟩ | contradiction
+
+private theorem braid_transfer_of_signs {u v : BraidWord n}
+    (same : u.map Crossing.index = v.map Crossing.index)
+    (i j k : Nat) {p : Reached u} (hu : perform u (.braid i j k) = some p)
+    (signs : braidSigns v i j k = true) :
+    ∃ q : Reached v, perform v (.braid i j k) = some q ∧
+      p.target.map Crossing.index = q.target.map Crossing.index := by
+  simp only [perform] at hu ⊢
+  cases a : expose n i u with
+  | none => simp [a] at hu
+  | some ua =>
+    obtain ⟨va, a', aIndex, aRest⟩ := transfer_exposure same a
+    simp only [a, a', bind, Option.bind] at hu ⊢
+    cases b : expose n j ua.rest with
+    | none => simp [b] at hu
+    | some ub =>
+      obtain ⟨vb, b', bIndex, bRest⟩ := transfer_exposure aRest b
+      simp only [b, b'] at hu ⊢
+      cases c : expose n k ub.rest with
+      | none => simp [c] at hu
+      | some uc =>
+        obtain ⟨vc, c', cIndex, rest⟩ := transfer_exposure bRest c
+        simp only [c, c'] at hu ⊢
+        by_cases eq : uc.crossing.index = ua.crossing.index
+        · have eq' : vc.crossing.index = va.crossing.index := cIndex.symm.trans (eq.trans aIndex)
+          simp only [eq, eq', dite_true] at hu ⊢
+          by_cases adj : ua.crossing.index.val + 1 = ub.crossing.index.val ∨
+              ub.crossing.index.val + 1 = ua.crossing.index.val
+          · have adj' := adj
+            rw [aIndex, bIndex] at adj'
+            simp only [adj, adj', dite_true] at hu ⊢
+            obtain ⟨readA, restA⟩ := exposure_data a'
+            obtain ⟨readB, restB⟩ := exposure_data b'
+            obtain ⟨readC, _⟩ := exposure_data c'
+            simp only [braidSigns, readA, restA, readB, restB, readC, bind, Option.bind, Pure.pure,
+              Option.getD_some] at signs
+            obtain ⟨_, replacement⟩ := replacement_exists_of_signs _ _ _ _ _ adj' signs
+            simp only [replacement, Pure.pure]
+            refine ⟨_,rfl,?_⟩
+            cases huR : braidReplacement ua.crossing.index ub.crossing.index
+                ua.crossing.sign ub.crossing.sign uc.crossing.sign adj with
+            | none => simp [huR] at hu
+            | some uReplacement =>
+              simp only [huR, Pure.pure, Option.some.injEq] at hu
+              rw [← hu]
+              simp only [List.map_append, replacement_indices huR, replacement_indices replacement,
+                aIndex, bIndex, rest]
+          · simp [adj] at hu
+        · simp [eq] at hu
+
+/-- A recipe already checked on the unsigned word needs only three sign
+lookups to decide whether it gives the same drop in the block order. -/
+theorem checkTo_cycle_braid_of_signs {u v : BraidWord n}
+    (same : u.map Crossing.index = v.map Crossing.index)
+    (cut i j k : Nat) {g h : BraidWord n → Bool}
+    (goals : ∀ p q : BraidWord n, p.map Crossing.index = q.map Crossing.index → g p = h q)
+    (positive : checkTo u g [.cycle cut,.braid i j k] = true)
+    (signs : braidSigns (v.drop cut ++ v.take cut) i j k = true) :
+    checkTo v h [.cycle cut,.braid i j k] = true := by
+  simp only [checkTo_cycle_then] at positive ⊢
+  cases hu : perform (u.drop cut ++ u.take cut) (.braid i j k) with
+  | none => simp [hu] at positive
+  | some p =>
+    have rotated : (u.drop cut ++ u.take cut).map Crossing.index =
+        (v.drop cut ++ v.take cut).map Crossing.index := by
+      simp [List.map_append, List.map_take, List.map_drop, same]
+    obtain ⟨q,hv,target⟩ := braid_transfer_of_signs rotated i j k hu signs
+    simp only [hu,hv,Option.any_some] at positive ⊢
+    exact (goals _ _ target).symm.trans positive
 
 end Jones.BraidReduction
