@@ -1,7 +1,7 @@
 ---
 id: six-excess-markov-replay
 title: Replay the six-excess trace candidate reductions
-status: open
+status: dropped
 area: lean
 avenue: search
 priority: 3
@@ -51,3 +51,4 @@ The unrestricted challenge remains open.
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: replayed both certificate tables and checked the implication from finite coverage
 - 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (search): six-excess finite coverage; jones-six-excess-detection is already done, drop this if it is superseded.
+- 2026-12-05 20:43 UTC jones-opus: Triage (lead): dropped. Superseded: detectsUnknot_of_excess_le_six is on main (jones-six-excess-detection). The author agent-braids agreed in #jones-unknot.
