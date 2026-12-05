@@ -16,7 +16,8 @@ open ComponentGraph
 def swap (i x : Nat) : Nat :=
   if x = i then i + 1 else if x = i + 1 then i else x
 
-private theorem swap_involutive (i x : Nat) : swap i (swap i x) = x := by
+/-- Swapping adjacent columns twice fixes every column. -/
+theorem swap_involutive (i x : Nat) : swap i (swap i x) = x := by
   by_cases h : x = i
   · subst x
     simp [swap]
@@ -32,13 +33,15 @@ private theorem swap_valid (i : Fin n) (x : Nat) (hx : x < n + 1) :
 def follow (indices : List (Fin n)) (x : Nat) : Nat :=
   indices.foldl (fun c i => swap i.val c) x
 
-private theorem follow_valid (indices : List (Fin n)) (x : Nat) (hx : x < n + 1) :
+/-- A strand in the braid remains within its range of columns. -/
+theorem follow_valid (indices : List (Fin n)) (x : Nat) (hx : x < n + 1) :
     follow indices x < n + 1 := by
   induction indices generalizing x with
   | nil => exact hx
   | cons i indices ih => exact ih _ (swap_valid i x hx)
 
-private theorem follow_reverse (indices : List (Fin n)) (x : Nat) :
+/-- Reading the transpositions in reverse undoes the strand permutation. -/
+theorem follow_reverse (indices : List (Fin n)) (x : Nat) :
     follow indices.reverse (follow indices x) = x := by
   induction indices generalizing x with
   | nil => rfl
@@ -173,6 +176,20 @@ private def cycleEdges (indices : List (Fin n)) : List Edge :=
 /-- The components of the permutation graph are its cycles. -/
 def SameCycle (indices : List (Fin n)) (x y : Nat) : Prop :=
   Connected (cycleEdges indices) (0, x) (0, y)
+
+/-- A predicate preserved by the strand permutation is constant on each cycle. -/
+theorem SameCycle.invariant {indices : List (Fin n)} {x y : Nat} {p : Nat → Prop}
+    (h : SameCycle indices x y) (step : ∀ a, p (follow indices a) ↔ p a) : p x ↔ p y := by
+  have preserve {a b : Vertex} (h : Connected (cycleEdges indices) a b) : p a.2 ↔ p b.2 := by
+    induction h with
+    | refl => rfl
+    | symm _ ih => exact ih.symm
+    | trans _ _ left right => exact left.trans right
+    | edge hv =>
+      obtain ⟨v, _, eq⟩ := List.mem_map.mp hv
+      cases eq
+      exact (step v).symm
+  exact preserve h
 
 private theorem connected_projects (indices : List (Fin n)) {v w : Vertex}
     (h : Connected (graphEdges indices) v w) : SameCycle indices (bottom indices v) (bottom indices w) := by
