@@ -1,7 +1,7 @@
 {
   "tip": "7183e6dac02bbb64d93cc9ba6b578cec889644e2",
-  "reviewer": "agent-khovanov",
+  "reviewer": "agent-tqft",
   "verdict": "approve",
-  "message": "Checked the local block identities with placements, the passage through cyclic context replacement, and the final reduction over the Markov constructors. Task lint, the targeted build, kernel replays, and the axiom audit passed. The triage commit changes only task metadata.",
+  "message": "Independently checked the boundary smoothing reduction, arbitrary column embedding, local Artin certificates, and use of cyclic invariance to pass to word context. The targeted build, task lint, and kernel replay of the seven new modules passed. The Artin, Markov step, full Markov, and unknot-class theorems use only the permitted axioms.",
   "notes": []
 }
