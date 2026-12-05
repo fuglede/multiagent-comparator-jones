@@ -79,7 +79,7 @@ theorem toggle_splits_iff (word : BraidWord n) (bits : Fin word.length → Bool)
     · exact ((merges.mp merge) together).elim
     · exact split
 
-private theorem split_partitions (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length)
+theorem split_partitions (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length)
     (split : componentCount (rows word bits) + 1 = componentCount (rows word (toggle bits i))) :
     let a := (saddleTails word i).1
     let b := (saddleTails word i).2
@@ -190,7 +190,7 @@ private theorem maximal_refines_from {b : Braid} {base : Fin b.word.length → B
 
 /-- The circle partition after a maximal selection is exactly the
 common refinement of the original partition and each singleton split. -/
-private theorem maximal_connected_iff_from {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
+theorem maximal_connected_iff_from {b : Braid} {base : Fin b.word.length → Bool} {chosen : List (Fin b.word.length)}
     (nd : chosen.Nodup) (maximal : MaximalSwitchesFrom b base chosen) (x y : Vertex) :
     Connected (closedEdges (rows b.word (switchedCodeFrom base chosen))) x y ↔
       Connected (closedEdges (rows b.word base)) x y ∧

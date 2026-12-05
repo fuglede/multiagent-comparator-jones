@@ -82,11 +82,6 @@ private theorem toggle_cons_selected_perm {m : Nat} (base : Bool) (bits : Fin m 
   · rw [selected_toggle_other base bits eq]
     simp [eq]
 
-private theorem toggle_twice {m : Nat} (bits : Fin m → Bool) (i : Fin m) :
-    toggle (toggle bits i) i = bits := by
-  funext j
-  by_cases eq : j = i <;> simp [toggle,eq]
-
 private theorem isolated_toggle_weight {b : Braid} {base : Bool} {i : Fin b.word.length}
     (isolated : IsolatedCornerLoop b base i) (bits : Fin b.word.length → Bool) :
     cornerIndependentWeight b base (selectedCrossings base (toggle bits i)) =

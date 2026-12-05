@@ -13,6 +13,11 @@ open ConcreteCube ComponentGraph SmoothingOrientation ResolutionComponents
 def toggle {m : Nat} (bits : Fin m → Bool) (i : Fin m) (j : Fin m) : Bool :=
   if j = i then !bits j else bits j
 
+theorem toggle_twice {m : Nat} (bits : Fin m → Bool) (i : Fin m) :
+    toggle (toggle bits i) i = bits := by
+  funext j
+  by_cases eq : j = i <;> simp [toggle,eq]
+
 theorem rows_toggle (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
     orientedRows word (toggle bits i) =
       (orientedRows word bits).set i.val (word[i.val].index, !(atCrossing word bits i).2) := by
