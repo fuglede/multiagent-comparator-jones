@@ -21,7 +21,26 @@ Build a small reproducible set of knot examples showing which homological degree
 Supply input diagrams or braid words, coefficient ring, tool versions, bigraded ranks, and alternating sums. Include thin and thick examples and at least one same-Jones pair if available. Cross-check the Jones outputs and state exactly which prospective rank bound the examples test.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+[Lean diagnostics](../Proofs/KhovanovDiagnostics.lean) compute ordinary
+reduced Khovanov homology over `𝔽₂` for four fixed braid closures. The
+mirror of positive 5₁ and the Knot Atlas 10₁₃₂ share a Jones polynomial
+of coefficient norm five. Their reduced ranks are five and eleven.
+For 10₁₃₂, `j = −8, −6, −2` each hide one opposite-parity pair.
+
+[Notes](../notes/kh-cancellation-diagnostics.md) give the words, bigraded
+ranks, signed sums and the Lean command. The executable verifies the
+differential bidegree and square-zero identity for each input and
+compares every possibly nonzero Jones coefficient with the statement.
+Lean proves the cached coefficient evaluator agrees with
+`jonesCoefficient` and that the comparison window covers its support.
+The rank tables are exact numerical computations. They refute the
+universal upper bound by the coefficient norm and leave the special
+unit-Jones implication open.
+
+`lake build`, `lake build Challenge`, task lint, targeted replay with
+`lake env leanchecker -v Proofs.KhovanovDiagnostics`, and the four-example
+Lean runner passed with Lean 4.36.0. The suite took about four seconds
+and used braid words of length at most eleven.
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
