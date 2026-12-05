@@ -4,7 +4,7 @@ title: Identify two-merge loop selections from pairwise conflicts
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-corner-merge-witnesses]
@@ -50,3 +50,4 @@ See the [proof notes](../notes/kh-corner-four-switches.md).
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): one-versus-two-merge criterion via the loop conflict graph.
