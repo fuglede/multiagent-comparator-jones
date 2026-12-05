@@ -20,6 +20,24 @@ private theorem mem_wordsOn (alphabet : List α) (w : List α) (within : ∀ a �
     exact List.mem_flatMap.mpr ⟨w,ih (fun b mem => within b (List.mem_cons_of_mem _ mem)),
       List.mem_map.mpr ⟨a,within a List.mem_cons_self,rfl⟩⟩
 
+/-- Give each generator two occurrences and add the supplied extra crossings. -/
+def profileFor (extra : List (Fin n)) : List Nat :=
+  (List.finRange n).map fun i => 2 + extra.count i
+
+/-- Candidate multiplicity profiles with a fixed number of extra crossings. -/
+def multiplicityProfiles (n excess : Nat) : List (List Nat) :=
+  ((wordsOn (List.finRange n) excess).map profileFor).eraseDups
+
+theorem mem_multiplicityProfiles (extra : List (Fin n)) (size : extra.length = excess) :
+    profileFor extra ∈ multiplicityProfiles n excess := by
+  apply List.mem_eraseDups.mpr
+  exact List.mem_map_of_mem (by
+    simpa only [size] using mem_wordsOn (List.finRange n) extra (fun x _ => List.mem_finRange x))
+
+theorem profileFor_get (extra : List (Fin n)) (i : Fin n) :
+    (profileFor extra)[i.val]?.getD 0 = 2 + extra.count i := by
+  simp [profileFor]
+
 private def profile (extra : List (Fin 4)) : List Nat :=
   (List.finRange 4).map fun i => 2 + extra.count i
 
@@ -44,11 +62,14 @@ private theorem trace_length (w : List Bool) : w.count false + w.count true = w.
   | nil => rfl
   | cons b w ih => cases b <;> simp <;> omega
 
-private theorem trace_member (w : BraidWord 4) (split : Nat) (inside : 0 < split ∧ split < 4)
+/-- Adjacent projections that remain after the cyclic separation test. -/
+abbrev unseparatedTraceOrders (lo hi : Nat) : List (List Bool) := traceOrders lo hi
+
+theorem unseparatedTraceOrders_member (w : BraidWord n) (split : Nat) (inside : 0 < split ∧ split < n)
     (lo hi : Nat) (low : (w.map Crossing.index).count ⟨split-1,by omega⟩ = lo)
     (high : (w.map Crossing.index).count ⟨split,inside.2⟩ = hi)
     (unseparated : ¬ SeparatedAt split w) :
-    unsignedAdjacentTrace split (unsigned w) ∈ traceOrders lo hi := by
+    unsignedAdjacentTrace split (unsigned w) ∈ unseparatedTraceOrders lo hi := by
   let trace := adjacentTrace split w
   rw [unsigned,← adjacentTrace_eq_unsigned]
   have lowCount : trace.count false = lo :=
@@ -318,7 +339,7 @@ theorem member_unsignedOrders (w : BraidWord 4) (extra : List (Fin 4)) (extraSiz
   have traces (k : Nat) (positive : 0 < k) (inside : k < 4) :
       unsignedAdjacentTrace k (unsigned w) ∈
         traceOrders (multiplicity (profile extra) (k-1)) (multiplicity (profile extra) k) :=
-    trace_member _ _ ⟨positive,inside⟩ _ _
+    unseparatedTraceOrders_member _ _ ⟨positive,inside⟩ _ _
       ((count_unsigned w ⟨k-1,by omega⟩).symm.trans (count _ (by omega)))
       ((count_unsigned w ⟨k,inside⟩).symm.trans (count _ inside)) (unseparated _ positive inside)
   have connected : ClosurePermutation.cycleCount (decodeIndices 4 (unsigned w)) = 1 := by
