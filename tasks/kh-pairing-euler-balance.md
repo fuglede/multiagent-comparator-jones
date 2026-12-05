@@ -4,7 +4,7 @@ title: Constrain Bar–Natan pairs at quantum cutoffs for unit Jones
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-rising-pairing]
@@ -56,3 +56,4 @@ audit passed on Lean 4.36.0.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 20:41 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): unit-Jones constraint on signed Bar-Natan pairs (rank five, level zero).
