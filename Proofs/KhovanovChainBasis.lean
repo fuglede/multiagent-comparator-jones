@@ -221,10 +221,9 @@ theorem readColor_mem (rows : ResolvedRows n) {color : Vertex → Bool}
   have path := (closedComponents_connected rows hcGrid).mp ⟨c, hc, head, hm⟩
   exact (constant path).trans marked
 
-theorem readColor_vertexColor (rows : ResolvedRows n) {l : Labeling}
-    (hl : l ∈ labelings (closedComponents rows)) :
+theorem readColor_vertexColor_of_projection (rows : ResolvedRows n) {l : Labeling}
+    (hp : l.map Prod.fst = closedComponents rows) :
     readColor (closedComponents rows) (vertexColor l) = l := by
-  have hp := ((mem_labelings_iff _ _).mp hl).1
   unfold readColor
   rw [← hp, List.map_map]
   calc
@@ -233,8 +232,13 @@ theorem readColor_vertexColor (rows : ResolvedRows n) {l : Labeling}
       intro p h
       have hc : p.1 ∈ closedComponents rows := hp ▸ List.mem_map_of_mem h
       have head := headD_mem_of_ne_nil (closedComponents_nonempty hc)
-      exact Prod.ext rfl (vertexColor_of_circle rows hl h head)
+      exact Prod.ext rfl (vertexColor_of_circle_of_projection rows hp h head)
     _ = l := List.map_id l
+
+theorem readColor_vertexColor (rows : ResolvedRows n) {l : Labeling}
+    (hl : l ∈ labelings (closedComponents rows)) :
+    readColor (closedComponents rows) (vertexColor l) = l :=
+  readColor_vertexColor_of_projection rows ((mem_labelings_iff _ _).mp hl).1
 
 theorem vertexColor_readColor (rows : ResolvedRows n) {color : Vertex → Bool}
     (constant : ∀ {x y}, Connected (closedEdges rows) x y → color x = color y)
