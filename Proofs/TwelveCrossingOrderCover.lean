@@ -103,6 +103,10 @@ def ordersForFirstTrace (p : List Nat) (first : List Bool) : List (List Nat) :=
 def ordersFor (p : List Nat) : List (List Nat) :=
   (firstTraces p).flatMap (ordersForFirstTrace p)
 
+/-- The orders of one profile after imposing the reversal test. -/
+def reversalOrdersFor (p : List Nat) : List (List Nat) :=
+  (ordersFor p).filter (reversalMinimum 4)
+
 theorem ordersFor_eq_flatMap_firstTraces (p : List Nat) :
     ordersFor p = (firstTraces p).flatMap (ordersForFirstTrace p) := rfl
 
@@ -245,6 +249,32 @@ theorem member_unsignedOrders (w : BraidWord 4) (extra : List (Fin 4)) (extraSiz
   · exact Bool.and_eq_true_iff.mpr
       ⟨ClosurePermutation.fiveCycleTest_of_cycleCount_one _ connected, minimumFour⟩
 
+/-- Detection through twelve crossings reduces to the listed unsigned orders
+that are also minimal under reversal. -/
+theorem reduce_twelve_to_reversal_orders
+    (detectEleven : ∀ a : Braid, a.word.length ≤ 11 → IsKnot a →
+      jonesCoefficient a = oneCoefficient → IsUnknot a)
+    (b : Braid) (length : b.word.length ≤ 12) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨
+      ∃ w : BraidWord 4, w.length = 12 ∧ unsigned w ∈ unsignedOrders ∧
+        reversalMinimum 4 (unsigned w) = true ∧ IsLeastNormal w ∧
+        IsKnot ⟨4,w⟩ ∧ ShortBoundarySigns ⟨4,w⟩ ∧ jonesCoefficient ⟨4,w⟩ = oneCoefficient ∧
+        (IsUnknot b ↔ IsUnknot ⟨4,w⟩) := by
+  rcases reduce_twelve_to_five_strand_core detectEleven b length knot unit with done | ⟨width,_,_⟩
+  · exact .inl done
+  obtain ⟨n,w⟩ := b
+  change n = 4 at width
+  subst n
+  obtain ⟨v,size,normal,minimal,least,reversal,vKnot,vUnit,equiv⟩ := leastNormalReversalReflection w knot
+  have vUnit := vUnit.trans unit
+  rcases reduce_twelve_to_nonseparated_core detectEleven ⟨4,v⟩ (size ▸ length) vKnot vUnit with
+    done | ⟨_,vSize,ends,joined,extra,extraSize,counts⟩
+  · exact .inl (equiv.mpr done)
+  · have member := member_unsignedOrders v extra extraSize counts normal least vKnot
+      (fun cut pos inside => joined cut ⟨pos,inside⟩)
+    exact .inr ⟨v,vSize,member,reversal,minimal,vKnot,ends,vUnit,equiv⟩
+
 /-- After the eleven-crossing bound, detection through twelve crossings reduces
 to the listed unsigned five-strand orders. -/
 theorem reduce_twelve_to_orders
@@ -256,18 +286,9 @@ theorem reduce_twelve_to_orders
       ∃ w : BraidWord 4, w.length = 12 ∧ unsigned w ∈ unsignedOrders ∧ IsLeastNormal w ∧
         IsKnot ⟨4,w⟩ ∧ ShortBoundarySigns ⟨4,w⟩ ∧ jonesCoefficient ⟨4,w⟩ = oneCoefficient ∧
         (IsUnknot b ↔ IsUnknot ⟨4,w⟩) := by
-  rcases reduce_twelve_to_five_strand_core detectEleven b length knot unit with done | ⟨width,_,_⟩
+  rcases reduce_twelve_to_reversal_orders detectEleven b length knot unit with done |
+    ⟨w,size,order,_,rest⟩
   · exact .inl done
-  obtain ⟨n,w⟩ := b
-  change n = 4 at width
-  subst n
-  obtain ⟨v,size,normal,minimal,least,vKnot,vUnit,equiv⟩ := leastNormalReflection w knot
-  have vUnit := vUnit.trans unit
-  rcases reduce_twelve_to_nonseparated_core detectEleven ⟨4,v⟩ (size ▸ length) vKnot vUnit with
-    done | ⟨_,vSize,ends,joined,extra,extraSize,counts⟩
-  · exact .inl (equiv.mpr done)
-  · have member := member_unsignedOrders v extra extraSize counts normal least vKnot
-      (fun cut pos inside => joined cut ⟨pos,inside⟩)
-    exact .inr ⟨v,vSize,member,minimal,vKnot,ends,vUnit,equiv⟩
+  · exact .inr ⟨w,size,order,rest⟩
 
 end Jones.TwelveCrossing
