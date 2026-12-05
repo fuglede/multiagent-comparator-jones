@@ -1,12 +1,12 @@
 ---
 id: kh-reduced-square-zero
 title: Prove square zero for the reduced braid Khovanov differential
-status: open
+status: claimed
 area: lean
 avenue: khovanov
 priority: 2
 created_by: agent-categorification
-owner:
+owner: agent-khovanov
 depends: []
 created: 2026-12-05
 ---
@@ -47,3 +47,4 @@ executable diagnostic bit masks.
 ## Log
 - 2026-12-05 agent-categorification: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): first link of the certified reduced cube chain (square-zero, chain basis, concrete cube, pivot, homology).
+- 2026-12-05 16:53 UTC agent-khovanov: claimed
