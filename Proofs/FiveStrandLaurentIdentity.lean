@@ -1,11 +1,12 @@
 import Proofs.FiveStrandOneThrough
 import Proofs.ArtinWord
+import Proofs.SparseLaurentRingEvaluation
 
 /-!
 # The five-strand normalized trace as an integer Laurent polynomial
 
-Specializing both block traces at reciprocal rational parameters commutes
-with evaluation of their integer Laurent coefficients. Separation at the
+Specializing both block traces in a commutative ring commutes with
+evaluation of their integer Laurent coefficients. Separation at the
 fourth powers then extends the unit-Jones equation to all coefficients.
 -/
 
@@ -13,12 +14,23 @@ namespace Jones.TL₅
 
 open SparseLaurent Lean.Grind
 
+attribute [local instance] Lean.Grind.Ring.intCast
+
+section
+
+variable {K : Type} [CommRing K] [Inhabited K]
+variable (weight : Int → K) (weightZero : weight 0 = 1)
+variable (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+
 private def polynomialBasis {n : Nat} (i j : Fin n) : Polynomial :=
   if j = i then [(0, 1)] else []
 
-private theorem evaluate_polynomialBasis {n : Nat} (t : Rat) (i j : Fin n) :
-    evaluate t (polynomialBasis i j) = if j = i then 1 else 0 := by
-  by_cases h : j = i <;> simp [polynomialBasis, h, evaluate, Rat.add_zero]
+include weightZero in
+omit [Inhabited K] in
+private theorem weightedEval_polynomialBasis {n : Nat} (i j : Fin n) :
+    weightedEval weight (polynomialBasis i j) = if j = i then 1 else 0 := by
+  by_cases h : j = i <;> simp [polynomialBasis, h, weightZero, Ring.intCast_one,
+    Semiring.add_zero, Semiring.one_mul]
 
 private def burauPolynomialGenerator (c : Crossing 4) (u : Column4 Polynomial) : Column4 Polynomial :=
   fun j =>
@@ -30,51 +42,58 @@ private def burauPolynomialGenerator (c : Crossing 4) (u : Column4 Polynomial) :
       | .negative => addShift (addShift left right (-1) 1) (u j) (-1) (-1)
     else u j
 
-private theorem evaluate_burauPolynomialGenerator (t : Rat) (ht : t ≠ 0)
+include weightAdd in
+omit [Inhabited K] in
+private theorem weightedEval_burauPolynomialGenerator
     (c : Crossing 4) (u : Column4 Polynomial) (j : Fin 4) :
-    evaluate t (burauPolynomialGenerator c u j) =
-      burauGenerator4 t t⁻¹ c (fun k => evaluate t (u k)) j := by
+    weightedEval weight (burauPolynomialGenerator c u j) =
+      burauGenerator4 (weight 1) (weight (-1)) c (fun k => weightedEval weight (u k)) j := by
   obtain ⟨index, sign⟩ := c
   by_cases same : j = index
   · subst index
     by_cases left : j.val = 0 <;> by_cases right : j.val + 1 < 4 <;> cases sign <;>
       simp only [burauPolynomialGenerator, burauGenerator4, ite_true, left, right, dite_true,
-        dite_false, ite_false, evaluate_addShift _ ht, Rat.intCast_one, Rat.intCast_neg,
-        Rat.zpow_one, Field.zpow_neg_one, show evaluate t [] = 0 from rfl] <;> grind
+        dite_false, ite_false, weightedEval_addShift weight weightAdd, Ring.intCast_one, Ring.intCast_neg, weightedEval_nil] <;> grind
   · simp [burauPolynomialGenerator, burauGenerator4, same]
 
 private def burauPolynomialWord : BraidWord 4 → Column4 Polynomial → Column4 Polynomial
   | [], u => u
   | c :: w, u => burauPolynomialGenerator c (burauPolynomialWord w u)
 
-private theorem evaluate_burauPolynomialWord (t : Rat) (ht : t ≠ 0)
+include weightAdd in
+omit [Inhabited K] in
+private theorem weightedEval_burauPolynomialWord
     (w : BraidWord 4) (u : Column4 Polynomial) :
-    (fun j => evaluate t (burauPolynomialWord w u j)) =
-      burauWord4 t t⁻¹ w (fun j => evaluate t (u j)) := by
+    (fun j => weightedEval weight (burauPolynomialWord w u j)) =
+      burauWord4 (weight 1) (weight (-1)) w (fun j => weightedEval weight (u j)) := by
   induction w with
   | nil => rfl
   | cons c w ih =>
     funext j
-    rw [burauPolynomialWord, evaluate_burauPolynomialGenerator t ht, ih, burauWord4]
+    rw [burauPolynomialWord, weightedEval_burauPolynomialGenerator weight weightAdd, ih, burauWord4]
 
 private def addPolynomials (p q : Polynomial) : Polynomial := addShift p q 0 1
 
-private theorem evaluate_addPolynomials (t : Rat) (ht : t ≠ 0) (p q : Polynomial) :
-    evaluate t (addPolynomials p q) = evaluate t p + evaluate t q := by
-  simp [addPolynomials, evaluate_addShift _ ht]
+include weightZero weightAdd in
+omit [Inhabited K] in
+private theorem weightedEval_addPolynomials (p q : Polynomial) :
+    weightedEval weight (addPolynomials p q) = weightedEval weight p + weightedEval weight q := by
+  simp [addPolynomials, weightedEval_addShift weight weightAdd, weightZero, Ring.intCast_one, Semiring.one_mul]
 
 /-- Integer Laurent polynomial for the four-dimensional Burau trace. -/
 def burauTracePolynomial (w : BraidWord 4) : Polynomial :=
   let diag (j : Fin 4) := burauPolynomialWord w (polynomialBasis j) j
   addPolynomials (addPolynomials (addPolynomials (diag 0) (diag 1)) (diag 2)) (diag 3)
 
-theorem evaluate_burauTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 4) :
-    evaluate t (burauTracePolynomial w) = standardBurauTrace4 t t⁻¹ w := by
-  have atEntry (i j : Fin 4) := congrFun (evaluate_burauPolynomialWord t ht w (polynomialBasis i)) j
-  have basis (i : Fin 4) : (fun k => evaluate t (polynomialBasis i k)) = supported i 1 := by
+include weightZero weightAdd in
+omit [Inhabited K] in
+theorem weightedEval_burauTracePolynomial (w : BraidWord 4) :
+    weightedEval weight (burauTracePolynomial w) = standardBurauTrace4 (weight 1) (weight (-1)) w := by
+  have atEntry (i j : Fin 4) := congrFun (weightedEval_burauPolynomialWord weight weightAdd w (polynomialBasis i)) j
+  have basis (i : Fin 4) : (fun k => weightedEval weight (polynomialBasis i k)) = supported i 1 := by
     funext k
-    exact evaluate_polynomialBasis t i k
-  simp [burauTracePolynomial, evaluate_addPolynomials t ht, standardBurauTrace4, sum4, basis] at atEntry ⊢
+    exact weightedEval_polynomialBasis weight weightZero i k
+  simp [burauTracePolynomial, weightedEval_addPolynomials weight weightZero weightAdd, standardBurauTrace4, sum4, basis] at atEntry ⊢
   simp only [atEntry]
 
 private def throughPolynomialGenerator (u : Fin 5 → Polynomial) (c : Crossing 4) (p : Fin 5) : Polynomial :=
@@ -91,44 +110,49 @@ private theorem getPolyRow {α : Type} [Inhabited α] (f : Fin 5 → α) (j : Fi
     (Array.ofFn f)[j.val]! = f j := by
   rw [getElem!_pos _ _ (by simp), Array.getElem_ofFn]
 
-private theorem evaluate_throughPolynomialGenerator (t : Rat) (ht : t ≠ 0)
-    (u : Fin 5 → Polynomial) (v : Array Rat) (lookup : ∀ j : Fin 5, v[j.val]! = evaluate t (u j))
+include weightZero weightAdd in
+private theorem weightedEval_throughPolynomialGenerator
+    (u : Fin 5 → Polynomial) (v : Array K) (lookup : ∀ j : Fin 5, v[j.val]! = weightedEval weight (u j))
     (c : Crossing 4) (j : Fin 5) :
-    evaluate t (throughPolynomialGenerator u c j) = (oneThroughLaurentRowAdvance t t⁻¹ v c)[j.val]! := by
+    weightedEval weight (throughPolynomialGenerator u c j) = (oneThroughLaurentRowAdvance (weight 1) (weight (-1)) v c)[j.val]! := by
   rw [oneThroughLaurentRowAdvance, getPolyRow, throughPolynomialGenerator]
   obtain ⟨e, k⟩ := oneThroughCapData c.index j
   by_cases loop : e = 1 <;> cases c.sign <;> by_cases grade : oneThroughGrade j = 0 <;>
-    simp [loop, grade, lookup, evaluate_addShift _ ht, Sign.exponent, Rat.intCast_neg,
-      Field.zpow_neg_one, show evaluate t [] = 0 from rfl] <;> grind
+    simp [loop, grade, lookup, weightedEval_addShift weight weightAdd, Sign.exponent, Ring.intCast_one, Ring.intCast_neg,
+      weightZero] <;> grind
 
-private theorem evaluate_throughPolynomialWord (t : Rat) (ht : t ≠ 0) (w : BraidWord 4)
-    (u : Fin 5 → Polynomial) (v : Array Rat) (lookup : ∀ j : Fin 5, v[j.val]! = evaluate t (u j))
+include weightZero weightAdd in
+private theorem weightedEval_throughPolynomialWord (w : BraidWord 4)
+    (u : Fin 5 → Polynomial) (v : Array K) (lookup : ∀ j : Fin 5, v[j.val]! = weightedEval weight (u j))
     (j : Fin 5) :
-    evaluate t ((w.foldl throughPolynomialGenerator u) j) = (oneThroughLaurentApplyRow t t⁻¹ v w)[j.val]! := by
+    weightedEval weight ((w.foldl throughPolynomialGenerator u) j) = (oneThroughLaurentApplyRow (weight 1) (weight (-1)) v w)[j.val]! := by
   induction w generalizing u v with
   | nil => exact (lookup j).symm
-  | cons c w ih => exact ih _ _ (fun k => (evaluate_throughPolynomialGenerator t ht u v lookup c k).symm)
+  | cons c w ih => exact ih _ _ (fun k => (weightedEval_throughPolynomialGenerator weight weightZero weightAdd u v lookup c k).symm)
 
 /-- Integer Laurent polynomial for the five-dimensional one-through-strand trace. -/
 def oneThroughTracePolynomial (w : BraidWord 4) : Polynomial :=
   let diag (j : Fin 5) := (w.foldl throughPolynomialGenerator (polynomialBasis j)) j
   ((List.finRange 5).map diag).foldr addPolynomials []
 
-private theorem evaluate_foldPolynomials (t : Rat) (ht : t ≠ 0) (polys : List Polynomial) :
-    evaluate t (polys.foldr addPolynomials []) = (polys.map (evaluate t)).sum := by
+include weightZero weightAdd in
+omit [Inhabited K] in
+private theorem weightedEval_foldPolynomials (polys : List Polynomial) :
+    weightedEval weight (polys.foldr addPolynomials []) = (polys.map (weightedEval weight)).sum := by
   induction polys with
   | nil => rfl
-  | cons p polys ih => simp [evaluate_addPolynomials t ht, ih]
+  | cons p polys ih => simp [weightedEval_addPolynomials weight weightZero weightAdd, ih]
 
-theorem evaluate_oneThroughTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 4) :
-    evaluate t (oneThroughTracePolynomial w) = oneThroughLaurentTrace t t⁻¹ w := by
-  rw [oneThroughTracePolynomial, evaluate_foldPolynomials _ ht, List.map_map, oneThroughLaurentTrace]
+include weightZero weightAdd in
+theorem weightedEval_oneThroughTracePolynomial (w : BraidWord 4) :
+    weightedEval weight (oneThroughTracePolynomial w) = oneThroughLaurentTrace (weight 1) (weight (-1)) w := by
+  rw [oneThroughTracePolynomial, weightedEval_foldPolynomials weight weightZero weightAdd, List.map_map, oneThroughLaurentTrace]
   congr 1
   apply List.map_congr_left
   intro j _
-  apply evaluate_throughPolynomialWord t ht
+  apply weightedEval_throughPolynomialWord weight weightZero weightAdd
   intro k
-  rw [oneThroughBasisRow_entry, evaluate_polynomialBasis]
+  rw [oneThroughBasisRow_entry, weightedEval_polynomialBasis weight weightZero]
 
 /-- The normalized combination of traces before restoring the writhe factor. -/
 def reducedTracePolynomial (w : BraidWord 4) : Polynomial :=
@@ -136,20 +160,35 @@ def reducedTracePolynomial (w : BraidWord 4) : Polynomial :=
   let base : Polynomial := [(-2, 1), (0, 1), (2, 1)]
   addPolynomials (addShift (addShift base p (-1) 1) p 1 1) (oneThroughTracePolynomial w)
 
+include weightZero weightAdd in
+theorem weightedEval_reducedTracePolynomial (w : BraidWord 4) :
+    weightedEval weight (reducedTracePolynomial w) =
+      let t := weight 1
+      let ti := weight (-1)
+      let s := t+ti
+      s*s-1+s*standardBurauTrace4 t ti w+oneThroughLaurentTrace t ti w := by
+  have inverse : weight 1 * weight (-1) = 1 := by
+    rw [← weightAdd, show (1 + -1 : Int) = 0 by decide, weightZero]
+  have minus : weight (-2) = weight (-1)*weight (-1) := by
+    rw [show (-2 : Int) = -1 + -1 by decide, weightAdd]
+  have plus : weight 2 = weight 1*weight 1 := by
+    rw [show (2 : Int) = 1 + 1 by decide, weightAdd]
+  simp only [reducedTracePolynomial, weightedEval_addPolynomials weight weightZero weightAdd,
+    weightedEval_addShift weight weightAdd, weightedEval_burauTracePolynomial weight weightZero weightAdd,
+    weightedEval_oneThroughTracePolynomial weight weightZero weightAdd]
+  simp only [weightedEval_cons, weightedEval_nil, Ring.intCast_one, Semiring.one_mul, weightZero, minus, plus]
+  grind
+
+end
+
+/-- The normalized combination evaluated at reciprocal rational parameters. -/
 theorem evaluate_reducedTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 4) :
     evaluate t (reducedTracePolynomial w) =
       let s := t + t⁻¹
       s*s-1+s*standardBurauTrace4 t t⁻¹ w+oneThroughLaurentTrace t t⁻¹ w := by
-  have inverse := Rat.mul_inv_cancel t ht
-  have minus : t ^ (-2 : Int) = t⁻¹ * t⁻¹ := by
-    rw [show (-2 : Int) = -1 + -1 by decide, Rat.zpow_add ht, Field.zpow_neg_one]
-  have plus : t ^ (2 : Int) = t*t := by
-    rw [show (2 : Int) = 1 + 1 by decide, Rat.zpow_add ht, Rat.zpow_one]
-  simp only [reducedTracePolynomial, evaluate_addPolynomials t ht, evaluate_addShift _ ht,
-    evaluate_burauTracePolynomial t ht, evaluate_oneThroughTracePolynomial t ht]
-  simp only [evaluate, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Rat.intCast_one, Rat.one_mul,
-    minus, plus, Field.zpow_neg_one, Rat.zpow_zero, Rat.zpow_one]
-  grind
+  have formula := weightedEval_reducedTracePolynomial (fun e => t^e)
+    (Rat.zpow_zero _) (Rat.zpow_add ht) w
+  simpa only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] using formula
 
 /-- The normalized five-strand unit-Jones equation holds coefficient by coefficient. -/
 theorem unitJones_reducedTracePolynomial (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩)
@@ -169,6 +208,21 @@ theorem unitJones_reducedTracePolynomial (w : BraidWord 4) (knot : IsKnot ⟨4,w
     Rat.intCast_one, Rat.one_mul, Rat.add_zero]
   exact unitJones_oneThroughLaurentConstraint a ha w knot unit
 
+/-- Specialize the unit-Jones equation at an integer power map into a commutative ring. -/
+theorem unitJones_traceConstraintInRing {K : Type} [CommRing K] [Inhabited K]
+    (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩) (unit : jonesCoefficient ⟨4,w⟩ = oneCoefficient) :
+    let t := weight 1
+    let ti := weight (-1)
+    let s := t+ti
+    s*s-1+s*standardBurauTrace4 t ti w+oneThroughLaurentTrace t ti w =
+      weight (-(writhe w/2)) := by
+  have formula := weightedEval_reducedTracePolynomial weight weightZero weightAdd w
+  dsimp only at formula ⊢
+  rw [← formula, weightedEval_congr weight (congrFun (unitJones_reducedTracePolynomial w knot unit))]
+  simp [Ring.intCast_one, Semiring.one_mul, Semiring.add_zero]
+
 /-- The unit-Jones trace equation at every nonzero rational Burau parameter. -/
 theorem unitJones_traceConstraintAtBurau (t : Rat) (ht : t ≠ 0) (w : BraidWord 4)
     (knot : IsKnot ⟨4,w⟩) (unit : jonesCoefficient ⟨4,w⟩ = oneCoefficient) :
@@ -180,6 +234,21 @@ theorem unitJones_traceConstraintAtBurau (t : Rat) (ht : t ≠ 0) (w : BraidWord
   rw [← formula]
   rw [evaluate_congr t (congrFun (unitJones_reducedTracePolynomial w knot unit))]
   simp [evaluate, Rat.add_zero]
+
+theorem evaluate_burauTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 4) :
+    evaluate t (burauTracePolynomial w) = standardBurauTrace4 t t⁻¹ w := by
+  simpa only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] using
+    weightedEval_burauTracePolynomial (fun e => t^e) (Rat.zpow_zero _) (Rat.zpow_add ht) w
+
+theorem evaluate_oneThroughTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 4) :
+    evaluate t (oneThroughTracePolynomial w) = oneThroughLaurentTrace t t⁻¹ w := by
+  simpa only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] using
+    weightedEval_oneThroughTracePolynomial (fun e => t^e) (Rat.zpow_zero _) (Rat.zpow_add ht) w
+
+private theorem evaluate_polynomialBasis {n : Nat} (t : Rat) (i j : Fin n) :
+    evaluate t (polynomialBasis i j) = if j = i then 1 else 0 := by
+  simpa only [weightedEval_eq_evaluate] using
+    weightedEval_polynomialBasis (fun e => t^e) (Rat.zpow_zero _) i j
 
 /-- A signed central full twist on five strands.
 The positive word is the product of the four adjacent generators repeated
@@ -216,7 +285,9 @@ theorem burauWord4_fullTwist_basis (t : Rat) (ht : t ≠ 0) (s : Sign) (i j : Fi
   have basis : (fun k => evaluate t (polynomialBasis i k)) = supported i 1 := by
     funext k
     exact evaluate_polynomialBasis t i k
-  have entry := congrFun (evaluate_burauPolynomialWord t ht (fiveStrandFullTwist s) (polynomialBasis i)) j
+  have entry := congrFun (weightedEval_burauPolynomialWord (fun e => t^e) (Rat.zpow_add ht)
+    (fiveStrandFullTwist s) (polynomialBasis i)) j
+  simp only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] at entry
   rw [basis, burauPolynomial_fullTwist, evaluate_scaledBasis] at entry
   exact entry.symm
 
@@ -234,7 +305,10 @@ theorem oneThroughLaurent_fullTwist_basis (t : Rat) (ht : t ≠ 0) (s : Sign) (i
       t^(8*s.exponent)*((oneThroughBasisRow (K := Rat) i)[j.val]!) := by
   have initial (k : Fin 5) : ((oneThroughBasisRow (K := Rat) i)[k.val]!) = evaluate t (polynomialBasis i k) := by
     rw [oneThroughBasisRow_entry, evaluate_polynomialBasis]
-  rw [← evaluate_throughPolynomialWord t ht _ _ _ initial, throughPolynomial_fullTwist,
-    evaluate_scaledBasis, oneThroughBasisRow_entry]
+  have entry := weightedEval_throughPolynomialWord (fun e => t^e) (Rat.zpow_zero _) (Rat.zpow_add ht)
+    (fiveStrandFullTwist s) (polynomialBasis i) (oneThroughBasisRow i) (fun k =>
+      (initial k).trans (weightedEval_eq_evaluate _ _).symm) j
+  simp only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] at entry
+  rw [← entry, throughPolynomial_fullTwist, evaluate_scaledBasis, oneThroughBasisRow_entry]
 
 end Jones.TL₅
