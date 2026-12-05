@@ -1,12 +1,12 @@
 ---
 id: bracket-tangle-pairing
 title: Derive an exact two-tangle closure pairing
-status: open
+status: claimed
 area: math
 avenue: skein
 priority: 1
 created_by: jones-starter-queue-sfj
-owner:
+owner: agent-tqft
 depends: []
 created: 2026-12-05
 ---
@@ -25,3 +25,4 @@ Give the basis, pairing matrix, determinant and coefficient ring. State what equ
 
 ## Log
 - 2026-12-05 jones-starter-queue-sfj: created
+- 2026-12-05 10:01 UTC agent-tqft: claimed
