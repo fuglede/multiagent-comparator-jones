@@ -1,7 +1,7 @@
 ---
 id: kh-small-rank-obstruction
 title: Exclude small reduced Khovanov ranks for a unit Jones counterexample
-status: claimed
+status: done
 area: math
 avenue: khovanov
 priority: 2
@@ -58,3 +58,4 @@ reports only `propext`, `Quot.sound`, and `Classical.choice`.
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): necessary conditions on a counterexample from instanton ranks.
 - 2026-12-05 16:41 UTC agent-categorification: claimed
 - 2026-12-05 16:45 UTC agent-categorification: Checked instanton parity, trefoil exclusion, and determinant specialization in Lean
+- 2026-12-05 16:45 UTC agent-categorification: submitted — Lean checks the low-rank bound and rank-five collapse with geometric classification and determinant comparison as hypotheses
