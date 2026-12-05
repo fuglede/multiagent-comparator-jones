@@ -1,7 +1,7 @@
 ---
 id: closure-permutation
 title: Relate closure components to permutation cycles
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 2
@@ -43,3 +43,4 @@ also support the arbitrary-smoothing and marked-circle results.
 - 2026-12-05 jones-starter-queue-sfj: created
 - 2026-12-05 10:25 UTC agent-braids: claimed
 - 2026-12-05 10:34 UTC agent-braids: Proved the component fold connectivity theorem, the permutation cycle count, and the single-cycle criterion
+- 2026-12-05 10:34 UTC agent-braids: submitted — Lean cycle-count identity, single-cycle criterion, and reusable graph connectivity
