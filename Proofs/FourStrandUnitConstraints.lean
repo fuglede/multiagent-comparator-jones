@@ -32,24 +32,6 @@ private def polyWord : BraidWord 3 → PolyColumn → PolyColumn
   | [], u => u
   | c :: w, u => polyCrossing c (polyWord w u)
 
-private theorem evaluate_polyCrossing (t : Rat) (ht : t ≠ 0) (c : Crossing 3) (u : PolyColumn) (j : Fin 3) :
-    evaluate t (polyCrossing c u j) = burauGenerator t t⁻¹ c (fun k => evaluate t (u k)) j := by
-  obtain ⟨index, sign⟩ := c
-  by_cases same : j = index
-  · subst index
-    rcases fin_three j with rfl | rfl | rfl <;> cases sign <;>
-      simp [polyCrossing, burauGenerator, evaluate_addShift _ ht, show evaluate t [] = 0 from rfl,
-        Rat.intCast_neg, Rat.one_mul, Lean.Grind.Field.zpow_neg_one] <;> grind
-  · simp [polyCrossing, burauGenerator, same]
-
-private theorem evaluate_polyWord (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) (u : PolyColumn) :
-    (fun j => evaluate t (polyWord w u j)) = burauWord t t⁻¹ w (fun j => evaluate t (u j)) := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    funext j
-    rw [polyWord, evaluate_polyCrossing t ht, ih, burauWord]
-
 private theorem evaluate_polyBasis (t : Rat) (i : Fin 3) :
     (fun j => evaluate t (polyBasis i j)) = supported i (1 : Rat) := by
   funext j
@@ -77,25 +59,6 @@ private def polyWordFolded : BraidWord 3 → Column2 Polynomial → Column2 Poly
   | [], u => u
   | c :: w, u => polyCrossingFolded (foldCrossing c) (polyWordFolded w u)
 
-private theorem evaluate_polyCrossingFolded (t : Rat) (ht : t ≠ 0) (c : Crossing 2)
-    (u : Column2 Polynomial) :
-    (fun j => evaluate t (polyCrossingFolded c u j)) =
-      burauGenerator2 t t⁻¹ c (fun j => evaluate t (u j)) := by
-  obtain ⟨index, sign⟩ := c
-  funext j
-  by_cases z : index.val = 0 <;> cases sign <;> cases j <;>
-    simp [polyCrossingFolded, burauGenerator2, z, evaluate_addShift _ ht,
-      show evaluate t [] = 0 from rfl, Rat.intCast_neg, Rat.one_mul, Lean.Grind.Field.zpow_neg_one] <;> grind
-
-private theorem evaluate_polyWordFolded (t : Rat) (ht : t ≠ 0)
-    (w : BraidWord 3) (u : Column2 Polynomial) :
-    (fun j => evaluate t (polyWordFolded w u j)) =
-      foldedBurauWord t t⁻¹ w (fun j => evaluate t (u j)) := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    rw [polyWordFolded, evaluate_polyCrossingFolded t ht, ih, foldedBurauWord]
-
 /-- Laurent polynomial for the three-dimensional Burau trace. -/
 def standardTracePolynomial (w : BraidWord 3) : Polynomial :=
   addShift (addShift (polyWord w (polyBasis 0) 0) (polyWord w (polyBasis 1) 1) 0 1)
@@ -108,20 +71,98 @@ def foldedTracePolynomial (w : BraidWord 3) : Polynomial :=
   addShift (polyWordFolded w (polyBasis2 .parallel) .parallel)
     (polyWordFolded w (polyBasis2 .nested) .nested) 0 1
 
+section GeneralEvaluation
+attribute [local instance] Lean.Grind.Ring.intCast
+
+open Lean.Grind
+
+variable {K : Type} [CommRing K] (eval : Polynomial → K) (weight : Int → K)
+variable (zeroEval : eval [] = 0)
+variable (shiftEval : ∀ p q d c, eval (addShift p q d c) = eval p + (Int.cast (R := K) c)*weight d*eval q)
+
+include zeroEval shiftEval in
+private theorem evaluate_polyCrossing_by (c : Crossing 3) (u : PolyColumn) (j : Fin 3) :
+    eval (polyCrossing c u j) =
+      burauGenerator (weight 1) (weight (-1)) c (fun k => eval (u k)) j := by
+  obtain ⟨index, sign⟩ := c
+  by_cases same : j = index
+  · subst index
+    rcases fin_three j with rfl | rfl | rfl <;> cases sign <;>
+      simp [polyCrossing, burauGenerator, shiftEval, zeroEval, Ring.intCast_neg, Ring.intCast_one] <;> grind
+  · simp [polyCrossing, burauGenerator, same]
+
+include zeroEval shiftEval in
+private theorem evaluate_polyCrossingFolded_by (c : Crossing 2) (u : Column2 Polynomial) :
+    (fun j => eval (polyCrossingFolded c u j)) =
+      burauGenerator2 (weight 1) (weight (-1)) c (fun j => eval (u j)) := by
+  obtain ⟨index, sign⟩ := c
+  funext j
+  by_cases z : index.val = 0 <;> cases sign <;> cases j <;>
+    simp [polyCrossingFolded, burauGenerator2, z, shiftEval, zeroEval, Ring.intCast_neg,
+      Ring.intCast_one] <;> grind
+
+include zeroEval shiftEval in
+private theorem evaluate_polyWord_by (w : BraidWord 3) (u : PolyColumn) :
+    (fun j => eval (polyWord w u j)) =
+      burauWord (weight 1) (weight (-1)) w (fun j => eval (u j)) := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    funext j
+    rw [polyWord, evaluate_polyCrossing_by eval weight zeroEval shiftEval, ih, burauWord]
+
+include zeroEval shiftEval in
+private theorem evaluate_polyWordFolded_by (w : BraidWord 3) (u : Column2 Polynomial) :
+    (fun j => eval (polyWordFolded w u j)) =
+      foldedBurauWord (weight 1) (weight (-1)) w (fun j => eval (u j)) := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    rw [polyWordFolded, evaluate_polyCrossingFolded_by eval weight zeroEval shiftEval, ih, foldedBurauWord]
+
+include zeroEval shiftEval in
+/-- A Laurent evaluation compatible with monomial shifts specializes both
+Burau trace polynomials over its coefficient ring. -/
+theorem evaluate_tracePolynomials_by (oneEval : eval [(0, 1)] = 1) (weightZero : weight 0 = 1)
+    (w : BraidWord 3) :
+    eval (standardTracePolynomial w) = standardBurauTrace (weight 1) (weight (-1)) w ∧
+      eval (foldedTracePolynomial w) = foldedBurauTrace (weight 1) (weight (-1)) w := by
+  have b3 (i : Fin 3) : (fun j => eval (polyBasis i j)) = supported i 1 := by
+    funext j
+    by_cases h : j = i <;> simp [polyBasis, supported, h, oneEval, zeroEval]
+  have b2 (i : Pairing) : (fun j => eval (polyBasis2 i j)) = supported i 1 := by
+    funext j
+    by_cases h : j = i <;> simp [polyBasis2, supported, h, oneEval, zeroEval]
+  have h3 (i j : Fin 3) := congrFun (evaluate_polyWord_by eval weight zeroEval shiftEval w (polyBasis i)) j
+  have h2 (i j : Pairing) := congrFun (evaluate_polyWordFolded_by eval weight zeroEval shiftEval w (polyBasis2 i)) j
+  simp only [b3] at h3
+  simp only [b2] at h2
+  constructor
+  · simp [standardTracePolynomial, shiftEval, weightZero, h3, standardBurauTrace, Ring.intCast_one, Semiring.one_mul]
+  · simp [foldedTracePolynomial, shiftEval, weightZero, h2, foldedBurauTrace, Ring.intCast_one, Semiring.one_mul]
+
+end GeneralEvaluation
+
+private theorem evaluate_polyWord (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) (u : PolyColumn) :
+    (fun j => evaluate t (polyWord w u j)) = burauWord t t⁻¹ w (fun j => evaluate t (u j)) := by
+  simpa only [Rat.zpow_one, Lean.Grind.Field.zpow_neg_one] using
+    evaluate_polyWord_by (evaluate t) (fun d => t^d) rfl (evaluate_addShift t ht) w u
+
+private theorem evaluate_tracePolynomials (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) :
+    evaluate t (standardTracePolynomial w) = standardBurauTrace t t⁻¹ w ∧
+      evaluate t (foldedTracePolynomial w) = foldedBurauTrace t t⁻¹ w := by
+  have one : evaluate t [(0, 1)] = 1 := by simp [evaluate, Rat.zpow_zero, Rat.mul_one, Rat.add_zero]
+  simpa only [Rat.zpow_one, Lean.Grind.Field.zpow_neg_one] using
+    evaluate_tracePolynomials_by (evaluate t) (fun d => t^d) rfl (evaluate_addShift t ht)
+      one (Rat.zpow_zero t) w
+
 theorem evaluate_standardTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) :
-    evaluate t (standardTracePolynomial w) = standardBurauTrace t t⁻¹ w := by
-  have h (i j : Fin 3) := congrFun (evaluate_polyWord t ht w (polyBasis i)) j
-  simp only [evaluate_polyBasis] at h
-  simp [standardTracePolynomial, evaluate_addShift _ ht, h, standardBurauTrace]
+    evaluate t (standardTracePolynomial w) = standardBurauTrace t t⁻¹ w :=
+  (evaluate_tracePolynomials t ht w).1
 
 theorem evaluate_foldedTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) :
-    evaluate t (foldedTracePolynomial w) = foldedBurauTrace t t⁻¹ w := by
-  have b (i : Pairing) : (fun j => evaluate t (polyBasis2 i j)) = supported i 1 := by
-    funext j
-    by_cases h : j = i <;> simp [polyBasis2, supported, h, evaluate, Rat.add_zero] <;> rfl
-  have h (i j : Pairing) := congrFun (evaluate_polyWordFolded t ht w (polyBasis2 i)) j
-  simp only [b] at h
-  simp [foldedTracePolynomial, evaluate_addShift _ ht, h, foldedBurauTrace]
+    evaluate t (foldedTracePolynomial w) = foldedBurauTrace t t⁻¹ w :=
+  (evaluate_tracePolynomials t ht w).2
 
 /-- The loop-weighted four-strand trace after removing the writhe factor. -/
 def loopWeightedTracePolynomial (w : BraidWord 3) : Polynomial :=
@@ -832,6 +873,13 @@ private theorem evaluate_secondDerivative_addShift (t : Rat) (ht : t ≠ 0)
 
 /-- The formal derivative of a Laurent polynomial at minus one. -/
 def derivativeAtMinusOne (p : Polynomial) : Rat := evaluate (-1) (derivative p)
+
+/-- The first derivative of a shifted Laurent sum at minus one. -/
+theorem derivativeAtMinusOne_addShift (p q : Polynomial) (d c : Int) :
+    derivativeAtMinusOne (addShift p q d c) =
+      derivativeAtMinusOne p + (c : Rat)*(-1 : Rat)^d*derivativeAtMinusOne q +
+        ((c*d : Int) : Rat)*(-1 : Rat)^(d-1)*evaluate (-1) q :=
+  evaluate_derivative_addShift _ (by decide) p q d c
 
 private theorem coefficient_evenShift (p q : Polynomial) (n : Nat)
     (shift : ∀ t : Rat, t ≠ 0 → evaluate t p = t ^ (2*n) * evaluate t q) :
