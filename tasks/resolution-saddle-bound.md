@@ -1,7 +1,7 @@
 ---
 id: resolution-saddle-bound
 title: Prove the loop-count bound across a braid smoothing edge
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: new
@@ -38,3 +38,4 @@ compatible with the existing statement.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): dropped. Already done on main: hasSaddleBound for every braid, Proofs/KhovanovAdequacy.lean:237 (landed via resolution-saddle-permutation).
