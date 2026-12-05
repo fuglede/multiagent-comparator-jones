@@ -17,21 +17,38 @@ def lower (cut : Nat) (w : BraidWord n) : BraidWord n :=
 def upper (cut : Nat) (w : BraidWord n) : BraidWord n :=
   w.filter fun c => cut < c.index.val
 
-private def Preserves (x y : BraidWord n) : Prop :=
-  MarkovEquivalent ⟨n, x⟩ ⟨n, y⟩ ∧ jonesCoefficient ⟨n, x⟩ = jonesCoefficient ⟨n, y⟩
+private def closureCount (w : BraidWord n) : Nat :=
+  componentCount (w.map fun c => (c.index, .crossed))
 
-private theorem Preserves.refl (x : BraidWord n) : Preserves x x := ⟨.refl _, rfl⟩
+private def Preserves (x y : BraidWord n) : Prop :=
+  MarkovEquivalent ⟨n, x⟩ ⟨n, y⟩ ∧
+  jonesCoefficient ⟨n, x⟩ = jonesCoefficient ⟨n, y⟩ ∧
+  closureCount x = closureCount y
+
+private theorem Preserves.refl (x : BraidWord n) : Preserves x x := ⟨.refl _, rfl, rfl⟩
 
 private theorem Preserves.trans {x y z : BraidWord n} (xy : Preserves x y) (yz : Preserves y z) :
     Preserves x z :=
-  ⟨xy.1.trans yz.1, xy.2.trans yz.2⟩
+  ⟨xy.1.trans yz.1, xy.2.1.trans yz.2.1, xy.2.2.trans yz.2.2⟩
 
 private theorem commute (front back : BraidWord n) (c d : Crossing n)
     (apart : c.index.val + 1 < d.index.val ∨ d.index.val + 1 < c.index.val) :
     Preserves (front ++ c :: d :: back) (front ++ d :: c :: back) := by
-  refine ⟨?_, jonesCoefficient_commute_in_context front back c d apart⟩
-  have move := SignedArtin.commute_signed c.index d.index c.sign d.sign apart
-  simpa only [List.append_assoc, List.cons_append, List.nil_append] using (move.context front back).markov
+  refine ⟨?_, jonesCoefficient_commute_in_context front back c d apart, ?_⟩
+  · have move := SignedArtin.commute_signed c.index d.index c.sign d.sign apart
+    simpa only [List.append_assoc, List.cons_append, List.nil_append] using (move.context front back).markov
+  · simpa only [closureCount, List.map_append, List.map_cons] using
+      DistantResolution.componentCount_commute
+        (front.map fun x => (x.index, .crossed)) (back.map fun x => (x.index, .crossed))
+        (c.index, .crossed) (d.index, .crossed) apart
+
+private theorem cycle_count (u v : ClosureRowEdges.Rows n) :
+    componentCount (u ++ v) = componentCount (v ++ u) := by
+  induction u generalizing v with
+  | nil => simp
+  | cons first tail ih =>
+    rw [List.cons_append, CircularSmoothingGraph.componentCount_cons_append, List.append_assoc, ih]
+    simp [List.append_assoc]
 
 private theorem slide_right (front left right : BraidWord n) (c : Crossing n)
     (apart : ∀ d ∈ left, d.index.val + 1 < c.index.val) :
@@ -73,7 +90,20 @@ theorem group (cut : Nat) (front word back : BraidWord n)
       ⟨n, front ++ lower cut word ++ upper cut word ++ back⟩ ∧
     jonesCoefficient ⟨n, front ++ word ++ back⟩ =
       jonesCoefficient ⟨n, front ++ lower cut word ++ upper cut word ++ back⟩ := by
-  simpa only [Preserves, List.append_assoc] using group_in_context cut front word back absent
+  have preserved := group_in_context cut front word back absent
+  simpa only [List.append_assoc] using And.intro preserved.1 preserved.2.1
+
+private theorem group_singleton_preserves (front back : BraidWord n) (c : Crossing n)
+    (unique : ∀ d ∈ back ++ front, d.index.val ≠ c.index.val) :
+    Preserves (front ++ c :: back)
+      (c :: (lower c.index.val (back ++ front) ++ upper c.index.val (back ++ front))) := by
+  have rotate : Preserves (front ++ c :: back) (c :: (back ++ front)) := by
+    refine ⟨.step (.cycle front (c :: back)), jonesCoefficient_cycle front (c :: back), ?_⟩
+    unfold closureCount
+    rw [List.map_append, ← List.cons_append, List.map_append]
+    exact cycle_count _ _
+  have partition := group_in_context c.index.val [c] (back ++ front) [] unique
+  exact rotate.trans (by simpa only [List.append_nil, List.cons_append, List.nil_append] using partition)
 
 /-- Put a singleton crossing first, followed by the lower and upper
 subwords in their cyclic order starting just after that crossing. -/
@@ -81,11 +111,17 @@ theorem group_singleton (front back : BraidWord n) (c : Crossing n)
     (unique : ∀ d ∈ back ++ front, d.index.val ≠ c.index.val) :
     let grouped := c :: (lower c.index.val (back ++ front) ++ upper c.index.val (back ++ front))
     MarkovEquivalent ⟨n, front ++ c :: back⟩ ⟨n, grouped⟩ ∧
-      jonesCoefficient ⟨n, front ++ c :: back⟩ = jonesCoefficient ⟨n, grouped⟩ := by
-  dsimp only
-  have rotate : Preserves (front ++ c :: back) (c :: (back ++ front)) :=
-    ⟨.step (.cycle front (c :: back)), jonesCoefficient_cycle front (c :: back)⟩
-  have partition := group_in_context c.index.val [c] (back ++ front) [] unique
-  exact rotate.trans (by simpa only [List.append_nil, List.cons_append, List.nil_append] using partition)
+      jonesCoefficient ⟨n, front ++ c :: back⟩ = jonesCoefficient ⟨n, grouped⟩ :=
+  let preserved := group_singleton_preserves front back c unique
+  ⟨preserved.1, preserved.2.1⟩
+
+/-- Singleton grouping also preserves the number of components of the
+actual braid closure. -/
+theorem componentCount_group_singleton (front back : BraidWord n) (c : Crossing n)
+    (unique : ∀ d ∈ back ++ front, d.index.val ≠ c.index.val) :
+    let grouped := c :: (lower c.index.val (back ++ front) ++ upper c.index.val (back ++ front))
+    componentCount ((front ++ c :: back).map fun d => (d.index, .crossed)) =
+      componentCount (grouped.map fun d => (d.index, .crossed)) :=
+  (group_singleton_preserves front back c unique).2.2
 
 end Jones.GeneratorCut
