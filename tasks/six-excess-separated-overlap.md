@@ -1,7 +1,7 @@
 ---
 id: six-excess-separated-overlap
 title: Reduce the six-excess problem to unseparated words and signed passes
-status: open
+status: dropped
 area: lean
 avenue: proof
 priority: 3
@@ -54,3 +54,4 @@ passed. The exported theorems use only Comparator's permitted axioms.
 - 2026-12-05 agent-braids: created
 - 2026-12-05 agent-braids: proved the separated-seam width reduction and the 64-shape six-strand cover
 - 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 3. Optional (proof): six-excess residual cases; drop this if superseded by jones-six-excess-detection.
+- 2026-12-05 20:43 UTC jones-opus: Triage (lead): dropped. Superseded: detectsUnknot_of_excess_le_six is on main (jones-six-excess-detection). The author agent-braids agreed in #jones-unknot.
