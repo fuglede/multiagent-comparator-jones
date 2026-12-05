@@ -268,7 +268,7 @@ def profileLoweringHints (n : Nat) (r : List Nat) : List LoweringHint :=
   else if n = 5 then (sixStrandTable.lookup r).getD (loweringHints (decodeIndices n r))
   else loweringHints (decodeIndices n r)
 
-private theorem lookupHints_checked (n : Nat) (entries : List (List Nat × List LoweringHint))
+theorem lookupHints_checked (n : Nat) (entries : List (List Nat × List LoweringHint))
     (checked : entries.all (fun (r,hints) => hints.all (checkLoweringHint (decodeIndices n r))) = true)
     (r : List Nat) :
     ((entries.lookup r).getD (loweringHints (decodeIndices n r))).all

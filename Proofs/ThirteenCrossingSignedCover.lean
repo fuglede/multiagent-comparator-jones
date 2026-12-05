@@ -148,28 +148,28 @@ private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (leng
     · exact .inl (shorten ⟨n,small⟩ (by change small.length ≤ 12; omega) move.markov)
   · exact .inl (shorten small (by omega) move)
 
-/-- Checked lowering hints may be used without affecting completeness of
-the remaining thirteen-crossing signed cover. -/
-theorem reduce_thirteen_using_hints (hints : Nat → List Nat → List LoweringHint)
-    (checked : ∀ n, (n = 3 ∨ n = 5) → ∀ r ∈ unsignedOrders n (13-2*n),
-      (hints n r).all (checkLoweringHint (decodeIndices n r)) = true)
+/-- Choose checked lowering hints for the profile and unsigned order of a core. -/
+theorem reduce_thirteen_using_profile_hints (hints : Nat → List Nat → List Nat → List LoweringHint)
+    (checked : ∀ n, (n = 3 ∨ n = 5) → ∀ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n),
+      ∀ r ∈ ordersFor n p, (hints n p r).all (checkLoweringHint (decodeIndices n r)) = true)
     (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) :
-    IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧ ∃ r ∈ unsignedOrders n (13-2*n),
-      ∃ w ∈ signedCandidates n r (hints n r), IsKnot ⟨n,w⟩ ∧
+    IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧ ∃ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n),
+      ∃ r ∈ ordersFor n p, ∃ w ∈ signedCandidates n r (hints n p r), IsKnot ⟨n,w⟩ ∧
         jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
   rcases reduce_thirteen_to_unsigned_orders b length knot unit with done |
     ⟨⟨n,w⟩,width,size,order,least,wKnot,wUnit,ends,equiv⟩
   · exact .inl done
-  · by_cases positive : firstPositive w = true
-    · rcases detect_or_list w width size wKnot wUnit least positive ends (hints n (unsigned w))
-        (checked n width _ order) with done | listed
+  · obtain ⟨p,profile,order⟩ := List.mem_flatMap.mp order
+    by_cases positive : firstPositive w = true
+    · rcases detect_or_list w width size wKnot wUnit least positive ends (hints n p (unsigned w))
+        (checked n width p profile _ order) with done | listed
       · exact .inl (equiv.mpr done)
-      · exact .inr ⟨n,width,_,order,w,listed,wKnot,wUnit,equiv⟩
+      · exact .inr ⟨n,width,p,profile,_,order,w,listed,wKnot,wUnit,equiv⟩
     let a : Braid := ⟨n,w⟩
     let mirror := w.map Crossing.mirror
     have sameOrder : unsigned mirror = unsigned w := unsigned_mirror a
-    have mirrorOrder : unsigned mirror ∈ unsignedOrders n (13-2*n) := sameOrder.symm ▸ order
+    have mirrorOrder : unsigned mirror ∈ ordersFor n p := sameOrder.symm ▸ order
     have mirrorPositive : firstPositive mirror = true := by
       cases w with
       | nil => simp [firstPositive] at positive
@@ -189,8 +189,23 @@ theorem reduce_thirteen_using_hints (hints : Nat → List Nat → List LoweringH
     have mirrorSize : mirror.length = 13 := by simpa only [mirror, List.length_map] using size
     rcases detect_or_list mirror width mirrorSize mirrorKnot mirrorUnit
         (TwelveCrossing.least_normal_mirror w least) mirrorPositive (boundary_mirror a ends)
-        (hints n (unsigned mirror)) (checked n width _ mirrorOrder) with done | listed
+        (hints n p (unsigned mirror)) (checked n width p profile _ mirrorOrder) with done | listed
     · exact .inl (mirrorEquiv.mpr done)
-    · exact .inr ⟨n,width,_,mirrorOrder,mirror,listed,mirrorKnot,mirrorUnit,mirrorEquiv⟩
+    · exact .inr ⟨n,width,p,profile,_,mirrorOrder,mirror,listed,mirrorKnot,mirrorUnit,mirrorEquiv⟩
+
+/-- Checked lowering hints preserve completeness of the signed cover. -/
+theorem reduce_thirteen_using_hints (hints : Nat → List Nat → List LoweringHint)
+    (checked : ∀ n, (n = 3 ∨ n = 5) → ∀ r ∈ unsignedOrders n (13-2*n),
+      (hints n r).all (checkLoweringHint (decodeIndices n r)) = true)
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧ ∃ r ∈ unsignedOrders n (13-2*n),
+      ∃ w ∈ signedCandidates n r (hints n r), IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_thirteen_using_profile_hints (fun n _ => hints n)
+      (fun n width p profile r order => checked n width r (List.mem_flatMap.mpr ⟨p,profile,order⟩))
+      b length knot unit with done | ⟨n,width,p,profile,r,order,w,eligible,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · exact .inr ⟨n,width,r,List.mem_flatMap.mpr ⟨p,profile,order⟩,w,eligible,wKnot,wUnit,equiv⟩
 
 end Jones.ThirteenCrossing

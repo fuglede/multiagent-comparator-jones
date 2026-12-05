@@ -114,7 +114,27 @@ theorem checkShortening_sound (fuel edits : Nat) (w : BraidWord n)
       (of_decide_eq_true certificate.accept) (SingletonCut.isKnot_of_markov certificate.sound knot)
       ((jonesCoefficient_markov certificate.sound).symm.trans unit))
 
-/-- Remove covered profiles while retaining a checked set of lowering hints for each order. -/
+/-- Remove covered profiles whose lowering hints are checked independently. -/
+theorem reduce_thirteen_to_uncovered_profiles_withProfileHints (covered : Nat → List (List Nat))
+    (hints : Nat → List Nat → List Nat → List AdjacentProjection.LoweringHint)
+    (checked : ∀ n, (n = 3 ∨ n = 5) → ∀ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n),
+      ∀ r ∈ ordersFor n p,
+        (hints n p r).all (AdjacentProjection.checkLoweringHint (AdjacentProjection.decodeIndices n r)) = true)
+    (certified : ∀ n p, p ∈ covered n → OrdersCoveredWithHints n (ordersFor n p) (hints n p))
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n), p ∉ covered n ∧
+        ∃ r ∈ ordersFor n p, ∃ w ∈ signedCandidates n r (hints n p r), IsKnot ⟨n,w⟩ ∧
+          jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_thirteen_using_profile_hints hints checked b length knot unit with done |
+    ⟨n,width,p,profile,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · by_cases ready : p ∈ covered n
+    · exact .inl (equiv.mpr (certified n p ready r listed w eligible wKnot wUnit))
+    · exact .inr ⟨n,width,p,profile,ready,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+
+/-- Remove covered profiles when the lowering hints depend only on width and order. -/
 theorem reduce_thirteen_to_uncovered_profiles_withHints (covered : Nat → List (List Nat))
     (hints : Nat → List Nat → List AdjacentProjection.LoweringHint)
     (checked : ∀ n, (n = 3 ∨ n = 5) → ∀ r ∈ unsignedOrders n (13-2*n),
@@ -125,14 +145,10 @@ theorem reduce_thirteen_to_uncovered_profiles_withHints (covered : Nat → List 
     IsUnknot b ∨ ∃ n, (n = 3 ∨ n = 5) ∧
       ∃ p ∈ TwelveCrossing.multiplicityProfiles n (13-2*n), p ∉ covered n ∧
         ∃ r ∈ ordersFor n p, ∃ w ∈ signedCandidates n r (hints n r), IsKnot ⟨n,w⟩ ∧
-          jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
-  rcases reduce_thirteen_using_hints hints checked b length knot unit with done |
-    ⟨n,width,r,order,w,eligible,wKnot,wUnit,equiv⟩
-  · exact .inl done
-  · obtain ⟨p,profile,listed⟩ := List.mem_flatMap.mp order
-    by_cases ready : p ∈ covered n
-    · exact .inl (equiv.mpr (certified n p ready r listed w eligible wKnot wUnit))
-    · exact .inr ⟨n,width,p,profile,ready,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+          jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) :=
+  reduce_thirteen_to_uncovered_profiles_withProfileHints covered (fun n _ => hints n)
+    (fun n width p profile r order => checked n width r (List.mem_flatMap.mpr ⟨p,profile,order⟩))
+    certified b length knot unit
 
 /-- Checked profiles can be removed from the remaining detection statement. -/
 theorem reduce_thirteen_to_uncovered_profiles (covered : Nat → List (List Nat))
