@@ -190,6 +190,18 @@ private theorem inactive_vertical (c : Nat) (hc : c ≤ n) (missing : ¬ emb.act
   | succ r ih =>
     exact (ih (by omega)).trans (.edge ((emb.openEdge_iff _).2 (.inr ⟨r,by omega,c,hc,missing,rfl⟩)))
 
+/-- A path in the local grid lifts to the same rows on the embedded columns. -/
+theorem connected_embedded {x y : Vertex} (h : Connected (openEdges 0 rows) x y) :
+    Connected (openEdges 0 emb.widen) (x.1,emb.column x.2) (y.1,emb.column y.2) :=
+  emb.path_lift h
+
+/-- A column outside the embedding is connected straight through the local block. -/
+theorem connected_unoccupied (r c : Nat) (hr : r ≤ rows.length) (hc : c ≤ n)
+    (missing : ∀ i ≤ k, emb.column i ≠ c) : Connected (openEdges 0 emb.widen) (0,c) (r,c) := by
+  apply emb.inactive_vertical c hc _ r hr
+  rintro ⟨i,hi,eq⟩
+  exact missing i hi eq
+
 private noncomputable def lower (c : Nat) (h : emb.active c) : Nat := Classical.choose h
 private theorem lower_bound (c : Nat) (h : emb.active c) : emb.lower c h ≤ k := (Classical.choose_spec h).1
 private theorem lower_value (c : Nat) (h : emb.active c) : emb.column (emb.lower c h) = c :=
@@ -380,6 +392,23 @@ noncomputable def reduction (red : Reduction rows diagram circles) :
       refine ⟨(0,c),mem_closedVertices.mpr ⟨by simp,hc⟩,
         (rows.length,c),mem_closedVertices.mpr ⟨by simp [widen],hc⟩,
         emb.project_top red c,emb.project_bottom red c,emb.inactive_vertical c hc missing _ (Nat.le_refl _)⟩
+
+/-- A vertex sent to an interior-circle marker keeps that marker index
+when extra straight strands are inserted. -/
+theorem reduction_project_marker (red : Reduction rows diagram circles) {v : Vertex}
+    (hv : v ∈ closedVertices k rows.length) {r : Nat} (marker : red.project v = (r,k+1)) :
+    (emb.reduction red).project (v.1,emb.column v.2) = (r,n+1) := by
+  change emb.project red (emb.liftVertex v) = _
+  rw [emb.project_lift red v hv, marker]
+  simp [liftOutput]
+
+/-- An unoccupied column contracts to its top boundary until the bottom row. -/
+theorem reduction_project_unoccupied (red : Reduction rows diagram circles) (r c : Nat)
+    (missing : ∀ i ≤ k, emb.column i ≠ c) :
+    (emb.reduction red).project (r,c) = (if r = rows.length then 1 else 0,c) := by
+  have absent : ¬ emb.active c := by rintro ⟨i,hi,eq⟩; exact missing i hi eq
+  change emb.project red (r,c) = _
+  by_cases last : r = rows.length <;> simp [project, absent, last]
 
 end Embedding
 end Jones.SmoothingBlockReduction

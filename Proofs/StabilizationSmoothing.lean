@@ -1,4 +1,5 @@
 import Proofs.GraphComponentProjection
+import Proofs.ResolutionLabelDegree
 import Proofs.ResolutionComponents
 import Init.Data.List.Nat.Range
 
@@ -13,7 +14,8 @@ closure arc. Both statements follow by contracting connected paths.
 namespace Jones.StabilizationSmoothing
 
 open ComponentGraph ResolutionComponents
-open DirectedCutComponents (graphComponentCount)
+open DirectedCutComponents (graphComponentCount graphComponentCount_congr)
+open Khovanov.ResolutionLabelDegree
 
 abbrev Rows (n : Nat) := List (Fin n × Routing)
 
@@ -48,11 +50,12 @@ private theorem openEdges_extension (rows : Rows n) (cup : Bool) :
       openEdges (rows.map widenRow) ++ rowEdges rows.length (Fin.last n) (resolved cup) := by
   simp [rightExtension, openEdges, List.zipIdx_append]
 
-private theorem rowEdges_widen (r : Nat) (i : Fin n) (route : Routing) :
-    rowEdges r i.castSucc route = rowEdges r i route ++ [throughEdge r (n + 1)] := by
+/-- Widening a smoothing row adds one separate through strand. -/
+theorem rowEdges_widen (r : Nat) (i : Fin n) (route : Routing) :
+    rowEdges r i.castSucc route = rowEdges r i route ++ [((r,n+1),(r+1,n+1))] := by
   have high : n + 1 ≠ i.val := by have := i.isLt; omega
   have high' : n ≠ i.val := by have := i.isLt; omega
-  cases route <;> simp [rowEdges, List.range_succ (n := n + 1), List.filter_append, throughEdge, high, high']
+  cases route <;> simp [rowEdges, List.range_succ (n := n + 1), List.filter_append, high, high']
 
 private theorem mem_widen_openEdges (rows : Rows n) (e : Edge) :
     e ∈ openEdges (rows.map widenRow) ↔
@@ -330,75 +333,140 @@ theorem componentCount_stabilize_capCup (rows : Rows n) :
   rw [componentCount_extension, ← closedComponents_length]
   simp [targetVertices, graphComponentCount, closedComponents]
 
-private def lastRouting (rows : Rows n) (route : Routing) : Rows (n+1) :=
-  rows.map widenRow ++ [(Fin.last n,route)]
-
-private theorem mem_lastRouting (rows : Rows n) (route : Routing) (e : Edge) :
-    e ∈ closedEdges (lastRouting rows route) ↔ e ∈ openEdges (rows.map widenRow) ∨
-      e ∈ rowEdges rows.length (Fin.last n) route ∨ e ∈ closureEdges (n+1) (rows.length+1) := by
-  simp [closedEdges_eq,openEdges,lastRouting,List.zipIdx_append]
-
-private theorem extra_path (rows : Rows n) (route : Routing) :
-    Connected (closedEdges (lastRouting rows route)) (rows.length,n+1) (rows.length+1,n+1) := by
-  have along (r : Nat) (hr : r ≤ rows.length) :
-      Connected (closedEdges (lastRouting rows route)) (r,n+1) (0,n+1) := by
+/-- Crossing the added strand once also preserves the closure component count. -/
+theorem componentCount_stabilize_crossed (rows : Rows n) :
+    componentCount (rows.map widenRow ++ [(Fin.last n, .crossed)]) = componentCount rows := by
+  let m := rows.length
+  let a : Vertex := (m,n)
+  let b : Vertex := (m,n+1)
+  let c : Vertex := (m+1,n)
+  let d : Vertex := (m+1,n+1)
+  let rest := ((List.range (n+2)).filter fun j => j != n && j != n+1).map (throughEdge m)
+  let core := openEdges (rows.map widenRow) ++ closureEdges (n+1) (m+1) ++ rest
+  let ext (cross : Bool) : Rows (n+1) :=
+    rows.map widenRow ++ [(Fin.last n, if cross then .crossed else .capCup)]
+  have len (cross : Bool) : (ext cross).length = m+1 := by simp [ext,m]
+  have edges (cross : Bool) (e : Edge) : e ∈ closedEdges (ext cross) ↔
+      e ∈ core ∨ e ∈ (if cross then [(a,d),(b,c)] else [(a,b),(c,d)]) := by
+    have openEq : openEdges (ext cross) = openEdges (rows.map widenRow) ++
+        rowEdges m (Fin.last n) (if cross then .crossed else .capCup) := by
+      simp [openEdges, ext, List.zipIdx_append, m]
+    have row : rowEdges m (Fin.last n) (if cross then .crossed else .capCup) =
+        (if cross then [(a,d),(b,c)] else [(a,b),(c,d)]) ++ rest := by cases cross <;> rfl
+    rw [closedEdges_eq, len, openEq, row]
+    simp only [core, List.mem_append, or_assoc, or_left_comm, or_comm]
+  have throughCore (r : Nat) (hr : r ≤ m) : Connected core (r,n+1) (0,n+1) := by
     induction r with
     | zero => exact .refl _
     | succ r ih =>
-      have h := (mem_widen_openEdges rows (throughEdge r (n+1))).mpr (.inr ⟨r,by omega,rfl⟩)
-      exact (Connected.edge ((mem_lastRouting rows route _).mpr (.inl h))).symm.trans (ih (by omega))
-  exact (along _ (by omega)).trans (Connected.edge ((mem_lastRouting rows route _).mpr
-    (.inr (.inr (closureEdge_mem _ _ _ (by omega)))))).symm
+      have h := (mem_widen_openEdges rows (throughEdge r (n+1))).2 (.inr ⟨r,by omega,rfl⟩)
+      have he : throughEdge r (n+1) ∈ core := List.mem_append_left _ (List.mem_append_left _ h)
+      exact (Connected.edge he).symm.trans (ih (by omega))
+  have sameExtra : Connected core b d := (throughCore m (Nat.le_refl _)).trans
+    (.symm (.edge (List.mem_append_left _
+      (List.mem_append_right _ (closureEdge_mem (n+1) (m+1) (n+1) (Nat.le_refl _))))))
+  let cross := closedEdges (ext true)
+  let cap := closedEdges (ext false)
+  have intoCross {x y : Vertex} (h : Connected core x y) : Connected cross x y :=
+    h.map id _ _ (fun e he => .edge ((edges true e).mpr (.inl he)))
+  have intoCap {x y : Vertex} (h : Connected core x y) : Connected cap x y :=
+    h.map id _ _ (fun e he => .edge ((edges false e).mpr (.inl he)))
+  have crossCap (e : Edge) (he : e ∈ cross) : Connected cap e.1 e.2 := by
+    rcases (edges true e).mp he with common | hx
+    · exact intoCap (.edge common)
+    · simp only [ite_true, List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl
+      · exact (Connected.edge ((edges false (a,b)).mpr (.inr List.mem_cons_self))).trans (intoCap sameExtra)
+      · exact (intoCap sameExtra).trans
+          (Connected.edge ((edges false (c,d)).mpr (.inr (List.mem_cons_of_mem _ List.mem_cons_self)))).symm
+  have capCross (e : Edge) (he : e ∈ cap) : Connected cross e.1 e.2 := by
+    rcases (edges false e).mp he with common | hx
+    · exact intoCross (.edge common)
+    · simp only [Bool.false_eq_true, ite_false, List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl
+      · exact (Connected.edge ((edges true (a,d)).mpr (.inr List.mem_cons_self))).trans (intoCross sameExtra).symm
+      · exact (Connected.edge ((edges true (b,c)).mpr (.inr (List.mem_cons_of_mem _ List.mem_cons_self)))).symm.trans
+          (intoCross sameExtra)
+  change componentCount (ext true) = _
+  rw [← componentCount_stabilize_capCup rows, show rows.map widenRow ++ [(Fin.last n, .capCup)] = ext false from rfl]
+  rw [← closedComponents_length, ← closedComponents_length, closedComponents, closedComponents, len, len]
+  exact graphComponentCount_congr _ _ _ (closedVertices_nodup _ _)
+    (fun _ h => by simpa only [len] using closedEdges_endpoints h)
+    (fun _ h => by simpa only [len] using closedEdges_endpoints h)
+    (fun _ _ => ⟨fun h => h.map id _ _ crossCap, fun h => h.map id _ _ capCross⟩)
 
-/-- In the crossed routing the new strand subdivides the same closure
-arc as in the cap-and-cup routing, since its two ends are connected
-around the remaining rows. -/
-theorem componentCount_stabilize_crossed (rows : Rows n) :
-    componentCount (rows.map widenRow ++ [(Fin.last n,.crossed)]) = componentCount rows := by
-  rw [← componentCount_stabilize_capCup rows,← closedComponents_length,← closedComponents_length]
-  change graphComponentCount (closedVertices (n+1) (lastRouting rows .crossed).length)
-      (closedEdges (lastRouting rows .crossed)) =
-    graphComponentCount (closedVertices (n+1) (lastRouting rows .capCup).length)
-      (closedEdges (lastRouting rows .capCup))
-  have length (route : Routing) : (lastRouting rows route).length = rows.length+1 := by simp [lastRouting]
-  simp only [length]
-  refine DirectedCutComponents.graphComponentCount_congr _ _ _ (closedVertices_nodup _ _)
-    ?_ ?_ (fun _ _ => ?_)
-  · intro e he
-    simpa [lastRouting] using closedEdges_endpoints he
-  · intro e he
-    simpa [lastRouting] using closedEdges_endpoints he
-  have preserveOther (route : Routing) (e : Edge)
-      (hm : e ∈ openEdges (rows.map widenRow) ∨ e ∈ closureEdges (n+1) (rows.length+1)) :
-      Connected (closedEdges (lastRouting rows route)) e.1 e.2 :=
-    .edge ((mem_lastRouting rows route e).mpr (hm.elim Or.inl (Or.inr ∘ Or.inr)))
-  have localEdge (route : Routing) (e : Edge) (hm : e ∈ rowEdges rows.length (Fin.last n) route) :
-      Connected (closedEdges (lastRouting rows route)) e.1 e.2 :=
-    .edge ((mem_lastRouting rows route e).mpr (.inr (.inl hm)))
-  constructor
-  · apply Connected.map id _ _
-    intro e he
-    rcases (mem_lastRouting _ _ _).mp he with old | row | close
-    · exact preserveOther .capCup e (.inl old)
-    · rcases List.mem_append.mp row with pair | straight
-      · simp only [List.mem_cons,List.not_mem_nil,or_false] at pair
-        rcases pair with rfl | rfl
-        · exact (localEdge .capCup _ (List.mem_append_left _ List.mem_cons_self)).trans (extra_path rows .capCup)
-        · exact (extra_path rows .capCup).trans
-            (localEdge .capCup _ (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))).symm
-      · exact localEdge .capCup e (List.mem_append_right _ straight)
-    · exact preserveOther .capCup e (.inr close)
-  · apply Connected.map id _ _
-    intro e he
-    rcases (mem_lastRouting _ _ _).mp he with old | row | close
-    · exact preserveOther .crossed e (.inl old)
-    · rcases List.mem_append.mp row with pair | straight
-      · simp only [List.mem_cons,List.not_mem_nil,or_false] at pair
-        rcases pair with rfl | rfl
-        · exact (localEdge .crossed _ (List.mem_append_left _ List.mem_cons_self)).trans (extra_path rows .crossed).symm
-        · exact (localEdge .crossed _ (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))).symm.trans
-            (extra_path rows .crossed)
-      · exact localEdge .crossed e (List.mem_append_right _ straight)
-    · exact preserveOther .crossed e (.inr close)
+/-- In the vertical stabilization the old circle weights are retained
+and the new free circle contributes one additional label weight. -/
+theorem totalWeight_stabilize_vertical (rows : Rows n) (oldColor newColor : Vertex → Bool) (extra : Bool)
+    (oldColored : CutPermutation.Coloring (closedEdges rows) oldColor)
+    (labels : ∀ x ∈ closedVertices (n+1) (rows.length+1), newColor x =
+      if x.2 = n+1 then extra else if x.1 = rows.length+1 then oldColor (0,x.2) else oldColor x) :
+    totalWeight (closedComponents (rows.map widenRow ++ [(Fin.last n, .vertical)])) newColor =
+      totalWeight (closedComponents rows) oldColor + labelWeight extra := by
+  let es := closedEdges (rightExtension rows false)
+  let fs := closedEdges rows
+  let xs := closedVertices (n+1) (rows.length+1)
+  let ys := targetVertices n rows.length false
+  let f := projection n rows.length false
+  let targetColor : Vertex → Bool := fun x => if x.2 = n+1 then extra else oldColor x
+  have ex (e : Edge) (he : e ∈ es) : e.1 ∈ xs ∧ e.2 ∈ xs := by
+    simpa only [es, xs, extension_length] using closedEdges_endpoints he
+  have ey (e : Edge) (he : e ∈ fs) : e.1 ∈ ys ∧ e.2 ∈ ys :=
+    ⟨(target_mem ..).mpr (.inl (closedEdges_endpoints he).1), (target_mem ..).mpr (.inl (closedEdges_endpoints he).2)⟩
+  have liftEdge (e : Edge) (he : e ∈ fs) : Connected es e.1 e.2 := by
+    obtain ⟨x,hx,y,hy,eqx,eqy,path⟩ := target_edges_lift rows false e he
+    rw [← eqx, ← eqy]
+    exact (connected_projection rows false x hx).symm.trans
+      (path.trans (connected_projection rows false y hy))
+  have rel (x : Vertex) (hx : x ∈ xs) (y : Vertex) (hy : y ∈ xs) :
+      Connected es x y ↔ Connected fs (f x) (f y) :=
+    ⟨fun h => h.map f es fs (extension_to_target_edges rows false),
+      fun h => (connected_projection rows false x hx).trans
+        ((h.map id fs es liftEdge).trans (connected_projection rows false y hy).symm)⟩
+  have targetSame {x : Vertex} (hx : x ∈ closedVertices n rows.length) : targetColor x = oldColor x := by
+    have hc := (mem_closedVertices.mp hx).2
+    exact ite_eq_right (by omega)
+  have targetColored : CutPermutation.Coloring fs targetColor := by
+    intro x y path
+    induction path with
+    | refl => rfl
+    | symm _ ih => exact ih.symm
+    | trans _ _ left right => exact left.trans right
+    | edge h =>
+      obtain ⟨ha,hb⟩ := closedEdges_endpoints h
+      rw [targetSame ha, targetSame hb]
+      exact oldColored (.edge h)
+  have target (x : Vertex) (hx : x ∈ xs) : newColor x = targetColor (f x) := by
+    have hc := (mem_closedVertices.mp hx).2
+    rw [labels x hx]
+    by_cases h : x.2 = n+1
+    · simp [targetColor, f, projection, targetColumn, h]
+    · by_cases hb : x.1 = rows.length+1 <;> simp [targetColor, f, projection, h, hb]
+  have weight := totalWeight_projection xs ys es fs (closedVertices_nodup _ _) (target_nodup _ _ _)
+    ex ey f (projection_vertices _ _ _) (projection_onto _ _ _) rel newColor targetColor targetColored target
+  have separated : componentsOf ys fs = closedComponents rows ++ [[(0,n+1)]] := by
+    simp only [componentsOf, ys, fs, targetVertices, Bool.false_eq_true, ite_false, singletons,
+      List.map_append, List.map_cons, List.map_nil]
+    change (closedEdges rows).foldl joinComponents (singletons (closedVertices n rows.length) ++ [[(0,n+1)]]) = _
+    rw [fold_isolated]
+    · rfl
+    · intro e he
+      obtain ⟨ha,hb⟩ := closedEdges_endpoints he
+      have a := (mem_closedVertices.mp ha).2
+      have b := (mem_closedVertices.mp hb).2
+      exact ⟨fun eq => by have h := congrArg Prod.snd eq; dsimp at h; omega,
+        fun eq => by have h := congrArg Prod.snd eq; dsimp at h; omega⟩
+  rw [separated] at weight
+  change totalWeight (componentsOf (closedVertices (n+1) (rightExtension rows false).length) es) newColor = _
+  rw [extension_length, weight, totalWeight, List.map_append, List.sum_append]
+  have old : (List.map (blockWeight targetColor) (closedComponents rows)) =
+      List.map (blockWeight oldColor) (closedComponents rows) := by
+    apply List.map_congr_left
+    intro c hc
+    have head := block_head_mem (closedComponents_nonempty hc)
+    have grid := (closedComponents_flatten_perm rows).mem_iff.mp (List.mem_flatten.mpr ⟨c,hc,head⟩)
+    exact congrArg labelWeight (targetSame grid)
+  rw [old]
+  simp [totalWeight, blockWeight, targetColor]
 
 end Jones.StabilizationSmoothing
