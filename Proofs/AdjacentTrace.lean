@@ -32,6 +32,34 @@ private theorem boundaryTag_false (split : Nat) (c : Crossing n) :
     boundaryTag split c = some false ↔ c.index.val+1 = split := by
   by_cases upper : c.index.val = split <;> simp [boundaryTag,upper]
 
+/-- The two-symbol projection can be read from the signed subword
+retaining exactly the two neighboring indices. -/
+theorem adjacentTrace_eq_filter_map (i j : Fin n) (edge : i.val+1 = j.val) (w : BraidWord n) :
+    adjacentTrace j.val w =
+      (w.filter fun c => decide (c.index = i ∨ c.index = j)).map (fun c => c.index == j) := by
+  induction w with
+  | nil => rfl
+  | cons c tail ih =>
+    have upper : c.index.val = j.val ↔ c.index = j :=
+      ⟨Fin.ext, fun h => congrArg Fin.val h⟩
+    have lower : c.index.val+1 = j.val ↔ c.index = i := by
+      constructor
+      · intro same
+        exact Fin.ext (by omega)
+      · intro same
+        rw [same,edge]
+    have ne : i ≠ j := by
+      intro same
+      subst j
+      omega
+    unfold adjacentTrace at ih ⊢
+    by_cases atJ : c.index = j
+    · simp [boundaryTag,atJ,ih]
+    · by_cases atI : c.index = i
+      · have valsNe : i.val ≠ j.val := by omega
+        simp [boundaryTag,atI,edge,valsNe,ne,ih]
+      · simp [boundaryTag,upper,lower,atI,atJ,ih]
+
 private theorem adjacentTrace_count (split : Nat) (w : BraidWord n) (i : Fin n) (b : Bool)
     (tagValue : if b then i.val = split else i.val+1 = split) :
     (adjacentTrace split w).count b = (w.map Crossing.index).count i := by
