@@ -97,7 +97,10 @@ private theorem crossed_word (s : Sign) (low : BraidWord left) (high : BraidWord
   simp only [word, rows, List.map_cons, List.map_append, List.map_map]
   rfl
 
-private theorem factor (front back : BraidWord (left + right + 1)) (s : Sign)
+/-- Unshift the two generator intervals after singleton grouping, retaining
+the word relation, the knot property, and the coefficient product for the
+same pair of narrower words. -/
+theorem factor_with_markov (front back : BraidWord (left + right + 1)) (s : Sign)
     (unique : ∀ c ∈ back ++ front, c.index.val ≠ left) :
     ∃ low : BraidWord left, ∃ high : BraidWord right,
       MarkovEquivalent ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩
@@ -144,7 +147,7 @@ theorem jonesCoefficient_product_of_singleton (front back : BraidWord (left + ri
         ⟨left + right + 1, word s low high⟩ ∧
       ∀ e, jonesCoefficient ⟨left + right + 1, front ++ ⟨seam left right,s⟩ :: back⟩ e =
         convolution (referencePolynomial ⟨left,low⟩) (referencePolynomial ⟨right,high⟩) e := by
-  obtain ⟨low, high, markov, _, coefficients⟩ := factor front back s unique
+  obtain ⟨low, high, markov, _, coefficients⟩ := factor_with_markov front back s unique
   exact ⟨low, high, markov, coefficients⟩
 
 /-- Factor the coefficients at a singleton generator given by any valid
@@ -178,7 +181,7 @@ theorem jonesCoefficient_product_at_knot (front back : BraidWord n) (c : Crossin
   generalize size : n - (cut+1) = width
   have total : n = cut + width + 1 := by omega
   subst n
-  obtain ⟨low, high, _, both, coefficients⟩ := factor front back s unique
+  obtain ⟨low, high, _, both, coefficients⟩ := factor_with_markov front back s unique
   exact ⟨low, high, (both knot).1, (both knot).2, coefficients⟩
 
 end Jones.SingletonCut

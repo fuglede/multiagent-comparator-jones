@@ -42,7 +42,8 @@ private def m (i : Fin n) : Crossing n := ⟨i, .negative⟩
 
 private def flipCrossing (c : Crossing n) : Crossing n := ⟨c.index, c.sign.flip⟩
 
-private def inverse : BraidWord n → BraidWord n
+/-- The inverse braid word reverses order and signs. -/
+def inverse : BraidWord n → BraidWord n
   | [] => []
   | c :: tail => inverse tail ++ [flipCrossing c]
 
@@ -59,7 +60,7 @@ private theorem cancel_pair_rev (front back : BraidWord n) (c : Crossing n) :
   · exact cancel_pair front back ⟨i, .negative⟩
   · exact cancel_pair front back ⟨i, .positive⟩
 
-private theorem append_inverse_cancel (word : BraidWord n) : word ++ inverse word ≈ₐ [] := by
+theorem append_inverse_cancel (word : BraidWord n) : word ++ inverse word ≈ₐ [] := by
   induction word with
   | nil => exact .refl _
   | cons c tail ih =>
@@ -69,7 +70,7 @@ private theorem append_inverse_cancel (word : BraidWord n) : word ++ inverse wor
       c :: (tail ++ (inverse tail ++ [flipCrossing c])) ≈ₐ [c, flipCrossing c]).trans
         (cancel_pair [] [] c)
 
-private theorem inverse_append_cancel (word : BraidWord n) : inverse word ++ word ≈ₐ [] := by
+theorem inverse_append_cancel (word : BraidWord n) : inverse word ++ word ≈ₐ [] := by
   induction word with
   | nil => exact .refl _
   | cons c tail ih =>
@@ -131,6 +132,17 @@ private theorem braid_mixed (i j : Fin n)
         [m i, p j, p i, p j, m j] ≈ₐ [m i, p j, p i]).symm
     _ ≈ₐ [m i, p i, p j, p i, m j] := (braid_positive i j adjacent).symm.context [m i] [m j]
     _ ≈ₐ [p j, p i, m j] := .step (.context [] [p j, p i, m j] (.cancel i .negative))
+
+/-- The signed braid relation that moves the last generator of the
+three-letter block to the front with its index shifted. -/
+theorem braid_signed_right (i j : Fin n) (s t : Sign)
+    (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val) :
+    [⟨i,s⟩,⟨j,s⟩,⟨i,t⟩] ≈ₐ [⟨j,t⟩,⟨i,s⟩,⟨j,s⟩] := by
+  cases s <;> cases t
+  · exact braid_positive i j adjacent
+  · exact (braid_mixed j i adjacent.symm).symm
+  · exact (braid_mixed i j adjacent).invert
+  · exact (braid_positive i j adjacent).invert
 
 /-- When applicable, a length-three Artin rewrite with the specified signs. -/
 def braidReplacement (i j : Fin n) (left middle right : Sign)

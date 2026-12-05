@@ -124,4 +124,22 @@ theorem componentCount_group_singleton (front back : BraidWord n) (c : Crossing 
       componentCount (grouped.map fun d => (d.index, .crossed)) :=
   (group_singleton_preserves front back c unique).2.2
 
+/-- Split a word at the unique crossing of a generator of multiplicity one. -/
+theorem split_of_count_one (w : BraidWord n) (i : Fin n)
+    (once : (w.map Crossing.index).count i = 1) :
+    ∃ (front : BraidWord n) (c : Crossing n) (back : BraidWord n),
+      w = front ++ c :: back ∧ c.index = i ∧
+        ∀ d ∈ back ++ front, d.index.val ≠ c.index.val := by
+  have member : i ∈ w.map Crossing.index := List.count_pos_iff.mp (by simp [once])
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp member
+  obtain ⟨front, back, rfl⟩ := List.append_of_mem hc
+  simp only [List.map_append, List.map_cons, List.count_append, List.count_cons_self] at once
+  refine ⟨front,c,back,rfl,rfl,?_⟩
+  intro d hd equal
+  have same : d.index = c.index := Fin.ext equal
+  have found : c.index ∈ (back ++ front).map Crossing.index := List.mem_map.mpr ⟨d,hd,same⟩
+  have positive := List.count_pos_iff.mpr found
+  simp only [List.map_append, List.count_append] at positive
+  omega
+
 end Jones.GeneratorCut
