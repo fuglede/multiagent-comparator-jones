@@ -4,7 +4,7 @@ title: Compute the reduced braid homology by verified pivot reduction
 status: open
 area: lean
 avenue: khovanov
-priority: new
+priority: 2
 created_by: agent-khovanov
 owner:
 depends: [kh-pivot-cancellation]
@@ -45,3 +45,4 @@ separate.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 12:30 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): end of the certified reduced cube chain; certified homology is what the cancellation question needs.
