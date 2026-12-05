@@ -13,7 +13,7 @@ open ConcreteCube ComponentGraph SmoothingOrientation ResolutionComponents
 def toggle {m : Nat} (bits : Fin m → Bool) (i : Fin m) (j : Fin m) : Bool :=
   if j = i then !bits j else bits j
 
-private theorem rows_toggle (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
+theorem rows_toggle (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
     orientedRows word (toggle bits i) =
       (orientedRows word bits).set i.val (word[i.val].index, !(atCrossing word bits i).2) := by
   apply List.ext_getElem?
@@ -46,7 +46,7 @@ theorem toggle_merges_iff (word : BraidWord n) (bits : Fin word.length → Bool)
   rw [rows_toggle]
   exact BraidSaddleConnectivity.switch_merges_iff_separate _ (rowAt_spec word bits i)
 
-private theorem toggle_count_cases (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
+theorem toggle_count_cases (word : BraidWord n) (bits : Fin word.length → Bool) (i : Fin word.length) :
     componentCount (rows word (toggle bits i)) + 1 = componentCount (rows word bits) ∨
       componentCount (rows word bits) + 1 = componentCount (rows word (toggle bits i)) := by
   unfold rows

@@ -25,7 +25,7 @@ private def secondWeight [DecidableEq α] (corner : Int) (selected : List α) : 
   | [] => corner
   | a :: tail => -classContribution a tail
 
-private theorem choices_pair_sum (m : Nat) (base : Bool) (f : List Bool → Int) :
+theorem choices_pair_sum (m : Nat) (base : Bool) (f : List Bool → Int) :
     ((choices (m+1)).map f).sum = ((choices m).map fun bits => f (base :: bits) + f ((!base) :: bits)).sum := by
   rw [choices, sum_map_flatMap]
   apply congrArg List.sum

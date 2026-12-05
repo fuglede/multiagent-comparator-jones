@@ -97,7 +97,7 @@ private theorem nonloop_switch_bound (b : Braid) (base : Bool) (chosen : List (F
 /-- The state-sum endpoint associated to the chosen constant smoothing. -/
 def cornerQuantum (b : Braid) (base : Bool) : Int := if base then upperDegree b else lowerDegree b
 
-private theorem corner_label_one (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool)
+theorem corner_label_one (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool)
     (count : componentCount (rows b.word bits) =
       componentCount (cornerRows b.word base) + (selectedCrossings base bits).length) :
     labelCoefficient (componentCount (rows b.word bits) - 1)
@@ -126,8 +126,8 @@ private theorem corner_label_one (b : Braid) (base : Bool) (bits : Fin b.word.le
   · exact (labelCoefficient_endpoints free).1
   · exact (labelCoefficient_endpoints free).2
 
-private theorem corner_label_zero (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool)
-    (deficit : componentCount (rows b.word bits) + 2 ≤
+theorem corner_label_zero (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool)
+    (deficit : componentCount (rows b.word bits) + 1 ≤
       componentCount (cornerRows b.word base) + (selectedCrossings base bits).length) :
     labelCoefficient (componentCount (rows b.word bits) - 1)
       (cornerQuantum b base - quantumShift b.word (codeHeight bits)) = 0 := by
@@ -139,12 +139,12 @@ private theorem corner_label_zero (b : Braid) (base : Bool) (bits : Fin b.word.l
   cases base
   · left
     simp only [cornerQuantum,Bool.false_eq_true,ite_false,lowerDegree,freeCircles_const_code,quantumShift,homologicalDegree]
-    change componentCount (rows b.word bits) + 2 ≤ componentCount (rows b.word (fun _ => false)) + codeHeight bits at deficit
+    change componentCount (rows b.word bits) + 1 ≤ componentCount (rows b.word (fun _ => false)) + codeHeight bits at deficit
     change 0 < componentCount (rows b.word (fun _ => false)) at old
     omega
   · right
     simp only [cornerQuantum,ite_true,upperDegree,freeCircles_const_code,quantumShift,homologicalDegree]
-    change componentCount (rows b.word bits) + 2 ≤
+    change componentCount (rows b.word bits) + 1 ≤
       componentCount (rows b.word (fun _ => true)) + (b.word.length - codeHeight bits) at deficit
     change 0 < componentCount (rows b.word (fun _ => true)) at old
     omega
@@ -186,7 +186,11 @@ private theorem corner_term_supported_on_loops (b : Braid) (base : Bool) (tag : 
     obtain ⟨i,hi,nonloop⟩ := witness
     have bound := nonloop_switch_bound b base chosen hi nonloop
     rw [switchedCode_selectedCrossings] at bound
-    rw [corner_label_zero b base bits bound,
+    have deficit : componentCount (rows b.word bits) + 1 ≤
+        componentCount (cornerRows b.word base) + (selectedCrossings base bits).length := by
+      dsimp only [chosen] at bound
+      omega
+    rw [corner_label_zero b base bits deficit,
       ite_eq_right (fun test => allLoops (every.mp test)),Int.mul_zero,Int.mul_zero]
 
 /-- At the raw extremal degree, only loop selections contribute.
@@ -240,7 +244,7 @@ theorem corner_endpoint_ne_zero_of_unit_of_same_side_loops (b : Braid) (base : B
   intro zero
   simp [zero,oneCoefficient] at endpoint
 
-private theorem raw_count_bound (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
+theorem raw_count_bound (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
     componentCount (rows b.word bits) ≤ componentCount (cornerRows b.word base) +
       (selectedCrossings base bits).length := by
   have bound := extra_switches_bound b.word base [] (selectedCrossings base bits)

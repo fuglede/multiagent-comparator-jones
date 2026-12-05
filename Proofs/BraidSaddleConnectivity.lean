@@ -109,7 +109,7 @@ private theorem connected_rebase {edges : List Edge} {a b x y : Vertex}
     Connected edges a b ↔ Connected edges x y :=
   ⟨fun h => first.symm.trans (h.trans second), fun h => first.trans (h.trans second.symm)⟩
 
-private theorem source_connected_iff_diagonal (rows : List (SmoothRow n))
+theorem source_connected_iff_diagonal (rows : List (SmoothRow n))
     {r : Nat} {i : Fin n} {p : Bool} (spec : rows[r]? = some (i,p)) :
     Connected (graph rows) (source r i.val) (source r (i.val+1)) ↔
       Connected (graph rows) (r,i.val) (r+1,i.val+1) := by
