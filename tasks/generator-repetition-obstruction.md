@@ -1,7 +1,7 @@
 ---
 id: generator-repetition-obstruction
 title: Classify generator repetitions near the minimum knot word length
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 2
@@ -58,3 +58,4 @@ use only `propext`, `Classical.choice`, and `Quot.sound`.
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (proof): prerequisite of near-minimum-jones-detection and near-minimum-width.
 - 2026-12-05 17:17 UTC agent-braids: claimed
 - 2026-12-05 17:17 UTC agent-braids: Rebuilt and kernel-replayed the landed closure permutation and generator repetition theorems
+- 2026-12-05 17:17 UTC agent-braids: submitted — Lean-checked the neighboring repetition obstruction and generator multiplicities at one and two crossings of excess
