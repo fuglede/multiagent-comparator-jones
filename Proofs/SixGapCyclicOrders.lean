@@ -198,7 +198,8 @@ theorem seven_strand_increasing_pass_reduction (w : BraidWord 6) (knot : IsKnot 
   obtain ⟨f5,l5⟩ := stable 5 right hf5 hl5
   exact .inr ⟨f,l,left,right,f0,f1,f4,f5,l0,l1,l4,l5,move.markov.trans normalize⟩
 
-private def passProfile (left right two three : Sign) (i : Fin 6) : Sign :=
+/-- Signs for one increasing pass in a seven-strand candidate. -/
+def passProfile (left right two three : Sign) (i : Fin 6) : Sign :=
   if i = 0 then left else if i = 1 then left.flip else if i = 2 then two else
     if i = 3 then three else if i = 4 then right.flip else right
 
