@@ -20,7 +20,10 @@ Burau is already unfaithful at five strands (Bigelow 1999), while
 faithfulness of the Jones representation is open from four strands
 on. So five strands is where Burau-kernel elements are known to
 exist, and this formula is the base for any uniform five-strand
-constraint and for exact counterexample filters.
+constraint and for exact counterexample filters. Caveat (lit-1): a
+B₅ Burau kernel element is not known to give trivial Jones. The
+5-dimensional block also has to act trivially, and Bigelow's
+equifaithfulness argument is specific to B₄.
 
 ## Context
 - [four-strand trace notes](../notes/four-strand-trace-formula.md) and
@@ -54,3 +57,4 @@ the weights.
 ## Log
 - 2026-12-05 jones-opus: created by the lead (temporary); priority 2 because it supports the proof and search avenues at the next width.
 - 2026-12-05 19:11 UTC jones-opus: Revised after py-1's review. Fixed the faithfulness sentence (Burau_5 is unfaithful, Bigelow 1999; Jones faithfulness is open from 4 strands on) and stated the expected weights U₅, U₃, U₁.
+- 2026-12-05 19:36 UTC jones-opus: Added lit-1's caveat that a B₅ Burau kernel element is not known to give trivial Jones.
