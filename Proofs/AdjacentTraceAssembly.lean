@@ -160,6 +160,28 @@ private theorem extend_top (k : Nat) (w : List Nat) (bits : List Bool)
       simpa only [trace_cons,notTop,notLower,ite_false] using
         ih bits tail (by simpa [List.count_cons_of_ne eq] using count)
 
+/-- Extending the first adjacent trace twice preserves it when its zero count matches the seed. -/
+theorem firstTrace_of_extensions (count : Nat) (first second third : List Bool)
+    (countEq : first.count false = count) :
+    unsignedAdjacentTrace 1 (extendTrace 2 (extendTrace 1
+      (extendTrace 0 (List.replicate count 0) first) second) third) = first := by
+  let seed := List.replicate count 0
+  let lower := extendTrace 0 seed first
+  let middle := extendTrace 1 lower second
+  have seedBound : ∀ j ∈ seed, j < 1 := by
+    intro j member
+    rw [(List.mem_replicate.mp member).2]
+    decide
+  have lowerBound : ∀ j ∈ lower, j < 2 := extend_bounded 0 seed first seedBound
+  have middleBound : ∀ j ∈ middle, j < 3 := extend_bounded 1 lower second lowerBound
+  change unsignedAdjacentTrace 1 (extendTrace 2 middle third) = first
+  rw [← low_filter 3 (extendTrace 2 middle third) 1 (by decide),
+    extend_lower 2 middle third middleBound]
+  change unsignedAdjacentTrace 1 (extendTrace 1 lower second) = first
+  rw [← low_filter 2 (extendTrace 1 lower second) 1 (by decide),
+    extend_lower 1 lower second lowerBound]
+  exact extend_top 0 seed first seedBound (by simp [seed, countEq])
+
 /-- Enumerate possible words from the multiplicities and lists of
 allowed adjacent traces. The trace list is indexed by the upper gap. -/
 def assembleWords (counts : Nat → Nat) (allowed : Nat → List (List Bool)) : Nat → List (List Nat)

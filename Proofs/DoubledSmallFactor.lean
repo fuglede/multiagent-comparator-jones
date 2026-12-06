@@ -127,7 +127,8 @@ private theorem squeeze_map (w : BraidWord 2) (i : Fin 2) (embed : Crossing 1 �
   change embed ⟨0,c.sign⟩ = c
   rw [applyEmbed,← all c hc]
 
-private theorem trim_singleton_low (w : BraidWord 2) (high : BraidWord right) (i : Fin 2)
+/-- A singleton in a three-strand lower factor can be destabilized in the overlap. -/
+theorem overlap_trim_singleton_low (w : BraidWord 2) (high : BraidWord right) (i : Fin 2)
     (once : (w.map Crossing.index).count i = 1) :
     ∃ small : BraidWord 1, MarkovEquivalent (overlap w high) (overlap small high) := by
   obtain ⟨front,⟨j,s⟩,back,rfl,idx,outside⟩ := GeneratorCut.split_of_count_one w i once
@@ -167,7 +168,7 @@ private theorem trim_singleton_high (low : BraidWord left) (w : BraidWord 2) (i 
     (once : (w.map Crossing.index).count i = 1) :
     ∃ small : BraidWord 1, MarkovEquivalent (overlap low w) (overlap low small) := by
   open BraidOrderSymmetry HorizontalReflection in
-  obtain ⟨small,move⟩ := trim_singleton_low (w.reverse.map reflectCrossing)
+  obtain ⟨small,move⟩ := overlap_trim_singleton_low (w.reverse.map reflectCrossing)
     (low.reverse.map reflectCrossing) i.rev ((turned_count w i).trans once)
   open BraidOrderSymmetry HorizontalReflection in
   refine ⟨small.reverse.map reflectCrossing,?_⟩
@@ -187,7 +188,7 @@ theorem overlap_remove_doubled_low (low : BraidWord 2) (high : BraidWord right)
     MarkovEquivalent (overlap low high) ⟨right,high⟩ := by
   obtain ⟨kl,_,ul,_⟩ := overlap_unit_knot_factors low high knot unit
   obtain ⟨word,artin,i,once⟩ := singleton_of_doubled_unit_factor low kl ul double
-  obtain ⟨small,trim⟩ := trim_singleton_low word high i once
+  obtain ⟨small,trim⟩ := overlap_trim_singleton_low word high i once
   have move := (overlap_artin_low artin high).trans trim
   obtain ⟨_,_,smallUnit,_⟩ := overlap_unit_knot_factors small high (isKnot_of_markov move knot)
     ((jonesCoefficient_markov move).symm.trans unit)
