@@ -1,12 +1,12 @@
 ---
 id: four-strand-signed-power-normalization
 title: Reduce signed four-strand proper powers to the unit-writhe fifth-power case
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 1
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [four-strand-proper-powers]
 created: 2026-12-06
 ---
@@ -40,3 +40,4 @@ common form for further trace and closure arguments.
 
 ## Log
 - 2026-12-06 agent-braids: created
+- 2026-12-06 20:44 UTC agent-braids: claimed
