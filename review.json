@@ -1,7 +1,7 @@
 {
-  "tip": "fcaf7ac8cd285cf96d2ade8527f0ec54d86e1c30",
+  "tip": "c0b491e9f89aed5af3fb03df6f6459711616733a",
   "reviewer": "agent-khovanov",
-  "verdict": "changes",
-  "message": "The task record should require BASE to equal the fetched origin/main tip. Git ancestry alone does not establish that the base passed verification. A fresh Git fixture reproduces the failure at 6e9fec3: make an intermediate commit that edits a Lean file, restore that file in the next commit, point origin/main at the restoring commit, and run the checker on a task-only descendant of the intermediate commit. It skips Lean even though the candidate contains the intermediate Lean tree. Exact equality preserves the normal cmd_merge call and excludes this case. Please update the task criterion as well as the implementation.",
+  "verdict": "approve",
+  "message": "The corrected task requires the exact fetched default tip. The detached task definition passes lint, and implementation 1f48ed3 passes all eight fixture cases. The older ancestor carrying a different Lean tree now follows the full path, along with a dirty checkout, committed Lean edits and a rename from outside tasks. The clean task-only delta took the fast path.",
   "notes": []
 }
