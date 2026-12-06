@@ -89,3 +89,12 @@ interval to sum the nonzero weighted coefficients on the same negative
 and positive multiples of four as the rank obstruction. It applies at
 every braid width and uses no knot-closure hypothesis. Kernel replay and
 the permitted-axiom audit passed again.
+
+The integer and modulo-seventeen evaluators share the same pruned cap-word
+recursion. Its correctness proof works with any weight function in a
+commutative ring, since the argument uses only the Temperley–Lieb relation
+on the cap word and the additive update of the exponent. The modulo
+seventeen examples reproduce the integer values modulo seventeen, including
+`4` for the positive two-strand word of length twenty-one. The final module
+compiled and passed kernel replay in a preview of the four approved proof
+submissions, using the exact main cache for unchanged imports.
