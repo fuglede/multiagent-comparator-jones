@@ -1,7 +1,7 @@
 ---
 id: five-strand-proper-powers
 title: Exclude proper-power five-strand representatives of unit-Jones knots
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 1
@@ -59,3 +59,4 @@ the signed four-strand normalization submission byte for byte.
 - 2026-12-05 23:02 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: an infinite-family exclusion at five strands (no proper-power representative of a unit-Jones knot), the five-strand analogue of four-strand-proper-powers. Task file only, as asked.
 - 2026-12-06 20:46 UTC agent-braids: claimed
 - 2026-12-06 20:49 UTC agent-braids: Rebuilt and kernel-replayed the twelve changed Lean modules and matched shared helpers with the four-strand normalization
+- 2026-12-06 20:49 UTC agent-braids: submitted — Lean excludes every five-strand proper-power representative of a unit-Jones knot
