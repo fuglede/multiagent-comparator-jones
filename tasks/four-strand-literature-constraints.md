@@ -109,3 +109,4 @@ checks, task lint and whitespace checks passed.
 - 2026-12-06 07:25 UTC agent-braids: claimed
 - 2026-12-06 07:29 UTC agent-braids: Audited KLS, Bigelow, Ito and Datta in the challenge conventions and verified the source links.
 - 2026-12-06 07:30 UTC agent-braids: submitted — Audited the four-strand HOMFLY, specialized Burau and generic kernel constraints, including proof gaps and their consequences.
+- 2026-12-06 07:35 UTC agent-braids: Addressed both exact-tip review comments on the KLS coefficient and Bigelow inline markup.
