@@ -940,5 +940,39 @@ rectangular diagram. Scanning columns in cyclic order reads the braid
 by counting active rows crossed during each jump. The executable read
 back the original signed word from the 271-column starting grid. In
 880 exploratory exchanges and trims it reached 216 columns, with a
-337-crossing word on 22 strands. This run still needs a Markov replay
-and did not reach a braid covered by an existing detection theorem.
+337-crossing word on 22 strands.
+
+The next search brought the two ends of a prospective short edge
+together by commuting intervening rows or columns to either side. It
+then removed the resulting three-corner rectangle. This continued
+from the 216-column grid to 22 columns. A bounded walk from there
+found a route to two columns. An executable Lean replay checked all
+10,762 grid edits from the 271-column grid and read the one-strand
+empty word at the end. At 13 columns it read a six-strand word with
+23 crossings.
+
+`BraidWindowReplay.lean` checks signed Artin replacements within a
+word and insertions of inverse pairs around distant crossings.
+`BraidArtinTransport.lean` checks a sequence of Artin identities
+with a braid at each cut. When the initial and final braids at the
+cuts agree, the sequence proves a Markov conjugacy. The bounded
+reversing checker also has a version that keeps its position in the
+word between rewrites.
+
+`EKTClaspGridPrefix.lean` checks the braid changes from the first
+268 grid edits. It starts with `unitCandidateBraid` and uses Artin
+patches followed by 211 interval identities for a row exchange.
+`EKTClaspGridTail.lean` checks 31 edits from the 23-crossing
+checkpoint to `unknot`, using Artin relations, handle expansions,
+and singleton cuts. Both endpoint certificates passed targeted
+kernel replay and the permitted-axiom audit. The link between
+the end of the checked prefix and the 23-crossing checkpoint
+still requires a Markov certificate.
+
+The first unresolved move in the executable Artin scan was the
+898th grid edit. Its two exchanged rows are simultaneously active
+on two disjoint column intervals. Moving the pair to the top by
+13 cyclic row rotations exposes two opposite outer crossings.
+The executable checks found a transport for each rotation on
+both sides and for the remaining conjugacy after exchanging those
+outer crossings. This gives a candidate for the next kernel replay.

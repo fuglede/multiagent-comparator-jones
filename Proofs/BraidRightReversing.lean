@@ -57,6 +57,29 @@ private def reverseBounded (source : BraidWord n) : Nat → Reversed source
       let rest := reverseBounded first.target fuel
       ⟨rest.target,first.sound.trans rest.sound⟩
 
+private def reverseWalk (front rest : BraidWord n) : Nat → Reversed (front.reverse ++ rest)
+  | 0 => ⟨front.reverse ++ rest,.refl _⟩
+  | fuel + 1 =>
+    match rest with
+    | a :: b :: tail =>
+      match reverseTwo a b with
+      | none =>
+        let next := reverseWalk (a :: front) (b :: tail) fuel
+        ⟨next.target,by simpa only [List.reverse_cons,List.append_assoc,List.singleton_append] using next.sound⟩
+      | some edit =>
+        have first := edit.sound.context front.reverse tail
+        match front with
+        | [] =>
+          let next := reverseWalk [] (edit.target ++ tail) fuel
+          ⟨next.target,first.trans next.sound⟩
+        | c :: preceding =>
+          let next := reverseWalk preceding (c :: (edit.target ++ tail)) fuel
+          have second : Equivalent ((c :: preceding).reverse ++ edit.target ++ tail) next.target := by
+            simpa only [List.reverse_cons,List.append_assoc,List.cons_append,List.nil_append] using next.sound
+          ⟨next.target,by simpa only [List.append_assoc,List.cons_append,List.nil_append] using first.trans second⟩
+    | [] => ⟨front.reverse ++ [],.refl _⟩
+    | [a] => ⟨front.reverse ++ [a],.refl _⟩
+
 private theorem cancelCycle {front back : BraidWord n} (cancel : Equivalent (back ++ front) []) :
     Equivalent (front ++ back) [] := by
   have insert : Equivalent (front ++ back) (front ++ (back ++ front) ++ inverse front) := by
@@ -66,13 +89,14 @@ private theorem cancelCycle {front back : BraidWord n} (cancel : Equivalent (bac
     simpa only [List.append_nil] using cancel.context front (inverse front)
   exact insert.trans (remove.trans (append_inverse_cancel front))
 
-private def reverseToEmpty (source : BraidWord n) (fuel : Nat) : Option (PLift (Equivalent source [])) :=
-  let first := reverseBounded source fuel
+private def reverseToEmpty (normalize : (word : BraidWord n) → Nat → Reversed word)
+    (source : BraidWord n) (fuel : Nat) : Option (PLift (Equivalent source [])) :=
+  let first := normalize source fuel
   if empty : first.target = [] then some ⟨empty ▸ first.sound⟩ else
     let cut := (first.target.takeWhile (fun c => c.sign == .positive)).length
     let front := first.target.take cut
     let back := first.target.drop cut
-    let second := reverseBounded (back ++ front) fuel
+    let second := normalize (back ++ front) fuel
     if done : second.target = [] then
       let cycle := cancelCycle (front := front) (back := back) (done ▸ second.sound)
       some ⟨first.sound.trans (by simpa only [front,back,List.take_append_drop] using cycle)⟩
@@ -81,25 +105,36 @@ private def reverseToEmpty (source : BraidWord n) (fuel : Nat) : Option (PLift (
 /-- Try to reverse the quotient of two braid words to the empty word.
 A second pass compares the positive and negative blocks left by the first. -/
 def rightReverseCheck (source target : BraidWord n) (fuel : Nat) : Bool :=
-  (reverseToEmpty (inverse source ++ target) fuel).isSome
+  (reverseToEmpty reverseBounded (inverse source ++ target) fuel).isSome
 
-theorem rightReverseCheck_sound {source target : BraidWord n} {fuel : Nat}
-    (checked : rightReverseCheck source target fuel = true) : Equivalent source target := by
-  have cancel := ((reverseToEmpty (inverse source ++ target) fuel).get checked).down
+private theorem compare_sound {source target : BraidWord n}
+    (cancel : Equivalent (inverse source ++ target) []) : Equivalent source target := by
   have first : Equivalent (source ++ (inverse source ++ target)) target := by
     simpa only [List.nil_append,List.append_assoc] using (append_inverse_cancel source).context [] target
   have second : Equivalent (source ++ (inverse source ++ target)) source := by
     simpa only [List.append_nil] using cancel.context source []
   exact second.symm.trans first
 
+theorem rightReverseCheck_sound {source target : BraidWord n} {fuel : Nat}
+    (checked : rightReverseCheck source target fuel = true) : Equivalent source target :=
+  compare_sound (((reverseToEmpty reverseBounded (inverse source ++ target) fuel).get checked).down)
+
+/-- Check an Artin equality by visiting each rewrite site with a list zipper.
+The fuel counts both rewrites and positions visited. -/
+def rightReverseWalkCheck (source target : BraidWord n) (fuel : Nat) : Bool :=
+  (reverseToEmpty (reverseWalk []) (inverse source ++ target) fuel).isSome
+
+theorem rightReverseWalkCheck_sound {source target : BraidWord n} {fuel : Nat}
+    (checked : rightReverseWalkCheck source target fuel = true) : Equivalent source target :=
+  compare_sound (((reverseToEmpty (reverseWalk []) (inverse source ++ target) fuel).get checked).down)
+
 /-- Check conjugacy by a supplied fixed-width braid word. -/
 def conjugationCheck (source target bridge : BraidWord n) (fuel : Nat) : Bool :=
   rightReverseCheck (source ++ bridge) (bridge ++ target) fuel
 
-theorem conjugationCheck_sound {source target bridge : BraidWord n} {fuel : Nat}
-    (checked : conjugationCheck source target bridge fuel = true) :
+theorem markov_of_intertwines {source target bridge : BraidWord n}
+    (compare : Equivalent (source ++ bridge) (bridge ++ target)) :
     MarkovEquivalent ⟨n,source⟩ ⟨n,target⟩ := by
-  have compare : Equivalent (source ++ bridge) (bridge ++ target) := rightReverseCheck_sound checked
   have start : Equivalent (source ++ bridge ++ inverse bridge) source := by
     simpa only [List.append_nil,List.append_assoc] using (append_inverse_cancel bridge).context source []
   have finish : Equivalent (target ++ inverse bridge ++ bridge) target := by
@@ -108,5 +143,10 @@ theorem conjugationCheck_sound {source target bridge : BraidWord n} {fuel : Nat}
     simpa only [List.nil_append,List.append_assoc] using compare.context [] (inverse bridge)
   have cycle := MarkovEquivalent.step (.cycle bridge (target ++ inverse bridge))
   exact start.symm.markov.trans (middle.markov.trans (cycle.trans finish.markov))
+
+theorem conjugationCheck_sound {source target bridge : BraidWord n} {fuel : Nat}
+    (checked : conjugationCheck source target bridge fuel = true) :
+    MarkovEquivalent ⟨n,source⟩ ⟨n,target⟩ :=
+  markov_of_intertwines (rightReverseCheck_sound checked)
 
 end Jones.SignedArtin
