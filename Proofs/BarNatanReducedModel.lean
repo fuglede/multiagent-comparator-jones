@@ -11,6 +11,26 @@ open Pivot BarNatanConjugation
 private abbrev quantum (c : FiniteComplex) (s : c.Index) : Int := (c.degree s).2
 private abbrev homological (c : FiniteComplex) (s : c.Index) : Int := (c.degree s).1
 
+private theorem filtered_retract_agree (c : FiniteComplex) (e : Entry c.differential)
+    {d : Complex c.Index} (same : quantum c e.source = quantum c e.target)
+    (agree : Agree (quantum c) c.differential d) {q : Int} {v : Vector c.Index}
+    (above : Above (quantum c) q v) (t : e.Surviving) (low : quantum c t.val < q+2) :
+    (e.onFiltered same agree).retract v t = e.retract v t := by
+  let lifted := e.onFiltered same agree
+  have hAbove : Above (quantum c) q (e.h v) := by
+    intro s below
+    by_cases atSource : s = e.source
+    · subst s
+      have atTarget : quantum c e.target < q := same ▸ below
+      simp [Entry.h, scale, above e.target atTarget]
+    · simp [Entry.h, scale, basis, Ne.symm atSource]
+  have noH (u : Vector c.Index) : e.h u t.val = false := by
+    simp [Entry.h, scale, basis, Ne.symm t.property.1]
+  have sameH : lifted.h = e.h := rfl
+  change lifted.retract v t = e.retract v t
+  simp only [Entry.retract, Entry.restrict, Entry.project, add, sameH, noH, Bool.xor_false]
+  rw [← agree hAbove t.val low]
+
 /-- The surviving ordinary homology basis with its transferred filtered
 map and inverse maps on deformed homology. -/
 structure FilteredModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Complex c.Index) where
@@ -36,16 +56,26 @@ structure FilteredModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Compl
     Quotient.mk _ ⟨lowerVector v.val, by rw [← lower_chain, v.property, lower_zero]⟩ =
       fromOriginal (Quotient.mk _ v)
 
+private def LeadingAgrees {c : FiniteComplex} {ordinary : NormalForm c} {d : Complex c.Index}
+    (model : FilteredModel ordinary d) : Prop :=
+  ∀ {q} (v : c.differential.Cycle), Above (quantum c) q v.val →
+    ∀ t, quantum ordinary.terminal t = q →
+      model.lowerVector v.val t = ordinary.homologyCoordinates (Quotient.mk _ v) t
+
+private abbrev LeadingModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Complex c.Index) :=
+  {model : FilteredModel ordinary d // LeadingAgrees model}
+
 private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length ≤ fuel)
     (d : Complex c.Index) (keepOrdinary : Preserves (quantum c) c.differential)
     (keepDeformed : Preserves (quantum c) d) (agree : Agree (quantum c) c.differential d)
     (shift : RaisesDegree (homological c) d) :
-    FilteredModel (reduceWithin fuel c bound) d := by
+    LeadingModel (reduceWithin fuel c bound) d := by
   match hf : c.findPivot with
   | none =>
     unfold reduceWithin
     split
-    · exact { transferred := d
+    · refine ⟨{
+              transferred := d
               raises := fun h a ha => (agree h a ha).symm.trans
                 (congrFun (c.differential_eq_zero_of_no_pivot hf _) a)
               homologicalShift := shift
@@ -61,7 +91,8 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
               lower_zero := rfl
               lower_chain := fun _ => rfl
               lower_above := fun h => h
-              lower_representative := fun _ => rfl }
+              lower_representative := fun _ => rfl }, ?_⟩
+      exact fun _ _ _ _ => rfl
     · rename_i other found
       have contra := hf.symm.trans found
       simp at contra
@@ -75,10 +106,11 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
     | 0 => omega
     | k + 1 =>
       have fewer : (c.remove e).nodes.length ≤ k := by omega
-      have tail := modelWithin k (c.remove e) fewer lifted.reduced
+      let tailWithLeading := modelWithin k (c.remove e) fewer lifted.reduced
         (e.reduced_preserves same keepOrdinary) (lifted.reduced_preserves same keepDeformed)
         (e.reduced_agree same keepOrdinary keepDeformed agree)
         (lifted.reduced_raises_degree adjacent shift)
+      let tail := tailWithLeading.val
       have gap : quantum c lifted.target - quantum c lifted.source ≤ 0 := by
         change quantum c e.target - quantum c e.source ≤ 0
         omega
@@ -92,7 +124,8 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
       · rename_i other found
         have eq := Option.some.inj (found.symm.trans hf)
         subst other
-        exact { transferred := tail.transferred
+        refine ⟨{
+                transferred := tail.transferred
                 raises := tail.raises
                 homologicalShift := tail.homologicalShift
                 toOriginal := fun h => lifted.onHomology (tail.toOriginal h)
@@ -111,7 +144,31 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                 lower_above := fun h => tail.lower_above (lifted.retract_above gap keep h)
                 lower_representative := fun v => tail.lower_representative
                   ⟨lifted.retract v.val, (lifted.retract_chain v.val).symm.trans
-                    ((congrArg lifted.retract v.property).trans lifted.retract_zero)⟩ }
+                    ((congrArg lifted.retract v.property).trans lifted.retract_zero)⟩ }, ?_⟩
+        intro q v above t grade
+        have ordinaryKeep : RaisesFiltration (quantum c) 0 c.differential := fun hv => by
+          simpa only [Int.add_zero] using keepOrdinary hv
+        have ordinaryGap : quantum c e.target - quantum c e.source ≤ 0 := by omega
+        let lowered : (c.remove e).differential.Cycle :=
+          ⟨e.retract v.val, (e.retract_chain v.val).symm.trans
+            ((congrArg e.retract v.property).trans e.retract_zero)⟩
+        have loweredAbove : Above (quantum (c.remove e)) q lowered.val :=
+          e.retract_above ordinaryGap ordinaryKeep above
+        have higher : Above (quantum (c.remove e)) (q+1) (add (lifted.retract v.val) lowered.val) := by
+          intro s low
+          change quantum c s.val < q+1 at low
+          have equality := filtered_retract_agree c e same agree above s (by omega)
+          change (lifted.retract v.val s ^^ e.retract v.val s) = false
+          rw [equality, Bool.xor_self]
+        change quantum (reduceWithin k (c.remove e) fewer).terminal t = q at grade
+        have low : quantum (reduceWithin k (c.remove e) fewer).terminal t < q+1 := by omega
+        have leading := (congrFun (tail.lower_add (lifted.retract v.val) lowered.val) t).symm.trans
+          (tail.lower_above higher t low)
+        have equal : tail.lowerVector (lifted.retract v.val) t = tail.lowerVector lowered.val t := by
+          change (tail.lowerVector (lifted.retract v.val) t ^^ tail.lowerVector lowered.val t) = false at leading
+          cases a : tail.lowerVector (lifted.retract v.val) t <;>
+            cases b : tail.lowerVector lowered.val t <;> simp_all
+        exact equal.trans (tailWithLeading.property lowered loweredAbove t grade)
 termination_by structural fuel
 
 /-- Replay the ordinary certified cancellation steps on the filtered complex. -/
@@ -119,7 +176,7 @@ def filteredModel (c : FiniteComplex) (d : Complex c.Index)
     (keepOrdinary : Preserves (quantum c) c.differential) (keepDeformed : Preserves (quantum c) d)
     (agree : Agree (quantum c) c.differential d) (shift : RaisesDegree (homological c) d) :
     FilteredModel (reduce c) d :=
-  modelWithin _ c (Nat.le_refl _) d keepOrdinary keepDeformed agree shift
+  (modelWithin _ c (Nat.le_refl _) d keepOrdinary keepDeformed agree shift).val
 
 theorem monomial_raises_homological (b : Braid) :
     RaisesDegree (fun s : ConcreteCube.State b.word => s.bidegree.1) (monomialComplex b.word) := by
@@ -160,6 +217,16 @@ def braidFilteredModel (b : Braid) : FilteredModel (braidNormalForm b)
       change (monomialComplex b.word).d v t = (((LinearizedCube.complex b.word).d v t) ^^
         BarNatanConcreteSaddles.extendWith BarNatanConcreteSaddles.correctionRule v t) at atTerm
       rw [atTerm, correction, Bool.xor_false]) (monomial_raises_homological b)
+
+/-- At the lowest quantum degree of an ordinary cycle, filtered reduction
+gives its ordinary homology coordinates. -/
+theorem braidFilteredModel_lower_leading (b : Braid) {q : Int}
+    (v : (ofBraid b).differential.Cycle) (above : Above (quantum (ofBraid b)) q v.val)
+    (t : (braidNormalForm b).terminal.Index) (grade : quantum (braidNormalForm b).terminal t = q) :
+    (braidFilteredModel b).lowerVector v.val t =
+      (braidNormalForm b).homologyCoordinates (Quotient.mk _ v) t := by
+  unfold braidFilteredModel filteredModel
+  exact (modelWithin _ _ _ _ _ _ _ _).property v above t grade
 
 /-- The transferred knot complex has one canonical homology coefficient. -/
 def transferredCoefficient (b : Braid) : (braidFilteredModel b).transferred.Homology → Bool :=

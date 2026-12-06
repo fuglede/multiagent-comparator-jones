@@ -64,3 +64,11 @@ states and the target bidegree. The kernel checks a nonzero differential
 from \((2,6)\) to \((3,8)\) on the positive trefoil. It rejects the empty
 target on the trefoil and the proposed unknot certificate. The soundness
 theorem uses only Comparator-permitted axioms.
+
+The filtered reduction and ordinary reduction give the same leading
+coordinates on ordinary cycles. This is proved during the private
+reduction recursion. It implies that the quantum-rise-two part of the
+transferred Bar–Natan differential is the direct first differential
+in ordinary homology coordinates. Lean proves both directions of the
+nonvanishing comparison. The trefoil certificate yields a nonzero
+transferred entry without evaluating the transferred differential.
