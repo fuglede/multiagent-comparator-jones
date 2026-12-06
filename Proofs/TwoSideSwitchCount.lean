@@ -70,7 +70,7 @@ def singletonSplitSignature (b : Braid) (bits : Fin b.word.length → Bool)
   circleRepresentative (rows b.word bits) x ::
     left.map (fun i => circleRepresentative (rows b.word (switchedCodeFrom bits [i])) x)
 
-private theorem crossingDiagonal_connected_iff_loop (b : Braid) (bits : Fin b.word.length → Bool)
+theorem crossingDiagonal_connected_iff_loop (b : Braid) (bits : Fin b.word.length → Bool)
     (i : Fin b.word.length) :
     Connected (closedEdges (rows b.word bits)) (crossingDiagonal b i).1 (crossingDiagonal b i).2 ↔ LoopAt b bits i := by
   have compare := (BraidSaddleConnectivity.source_connected_iff_diagonal (orientedRows b.word bits)

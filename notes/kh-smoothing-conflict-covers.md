@@ -112,3 +112,29 @@ the two crossings coincide. Thus each reversed diagonal changes exactly
 its own coordinate in the list of single-split circle labels. This
 coordinate calculation passed independent kernel replay and the
 permitted-axiom audit.
+
+## Conflict rank at an all-loop corner
+
+On each original circle, a split at a given crossing divides the
+vertices into two parts. Its Boolean coordinate records whether a
+vertex is on the part containing the first saddle tail. After
+same-side splits, adding the reverse tail edges restores exactly the
+original connectivity. Traversing one reverse edge changes precisely
+its own Boolean coordinate.
+
+Any Boolean test that is constant on the split circles has endpoint
+differences given by a linear combination of these coordinates over
+`GF(2)`. Consequently a diagonal on the other side joins distinct
+components exactly when its endpoint difference is outside the XOR span
+of the earlier diagonals. For original loop crossings, the endpoint
+difference is their column of pairwise loop conflicts.
+[Connectivity proof](../Proofs/SplitConflictParity.lean)
+
+Lean proves that the number of merges in any selection from an all-loop
+corner equals the rank of the selected bipartite conflict submatrix.
+Reordering either side preserves this rank. Every reduced cube Euler
+coefficient then follows by summing the weights given by the ranks and
+the normalization shifts. The initial circle count is one for knot
+closures in this case. All of these results passed targeted builds,
+independent kernel replay, and the permitted-axiom audit.
+[Rank theorem](../Proofs/SplitConflictRank.lean) · [Euler formula](../Proofs/SplitConflictRankEuler.lean)

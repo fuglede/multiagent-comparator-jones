@@ -6,7 +6,7 @@ namespace Jones.Khovanov.Adequacy
 
 open ConcreteCube
 
-private theorem codeHeight_switched_of_nodup {m : Nat} (base : Bool) (chosen : List (Fin m)) (nd : chosen.Nodup) :
+theorem codeHeight_switched_of_nodup {m : Nat} (base : Bool) (chosen : List (Fin m)) (nd : chosen.Nodup) :
     codeHeight (switchedCode base chosen) = if base then m - chosen.length else chosen.length := by
   let selected := selectedCrossings base (switchedCode base chosen)
   have selectedND : selected.Nodup := (List.nodup_finRange _).filter _
