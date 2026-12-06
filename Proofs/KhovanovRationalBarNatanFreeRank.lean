@@ -1,5 +1,6 @@
 import Proofs.KhovanovRationalDecomposedHomology
 import Proofs.BarNatanReducedModel
+import Proofs.KhovanovHomologyQuantumParity
 
 /-! The characteristic-two knot contraction bounds the rational rank
 at H = 1. Parity then gives exactly one free polynomial summand. -/
@@ -188,15 +189,37 @@ private theorem specializedRank_bound (b : Braid) (knot : IsKnot b) {r : Nat}
   rw [modTwoSpecialization_terminalLength b knot] at size
   omega
 
+/-- For a knot the cyclic model has one free summand. The recorded
+pivot degrees give the ordinary signed Euler coefficients in the
+original quantum grading. -/
+theorem exists_cyclicHomologyComparison_with_grading (b : Braid) (knot : IsKnot b) :
+    ∃ (m : Nat) (powers : Fin m → Nat) (grades : RationalFiltration.PolynomialPivotDegrees 1 powers),
+      (∀ q, rankEulerCoefficient grades.table q = reducedChainEulerCoefficient b q) ∧
+      (∀ i, 0 < powers i) ∧ Nonempty (CyclicHomologyComparison b.word powers) := by
+  obtain ⟨r,m,powers,grades,euler,positive,parity,⟨cycles,classes⟩,⟨coordinates⟩⟩ :=
+    exists_polynomialHomologyCoordinates_with_grading b.word
+  obtain ⟨small, odd⟩ := specializedRank_bound b knot cycles classes
+  have one : r = 1 := by omega
+  subst r
+  refine ⟨m,powers,grades,?_,positive,⟨cyclicHomologyComparison_of_one_free coordinates⟩⟩
+  intro q
+  rw [← euler]
+  have quantum : ((ConcreteCube.states b.word).map (fun s => (s.bidegree.1, 2 * sliceWeight s))) =
+      (ConcreteCube.states b.word).map ConcreteCube.State.bidegree := by
+    apply List.map_congr_left
+    intro s _
+    refine Prod.ext rfl ?_
+    change 2 * (s.bidegree.2 / 2) = s.bidegree.2
+    have := Reduction.state_quantum_even b knot s
+    omega
+  rw [quantum, ConcreteCube.states_euler]
+
 /-- The concrete reduced polynomial homology of a knot has one free
 summand and finitely many cyclic summands of positive H-exponent. -/
 theorem exists_cyclicHomologyComparison_of_knot (b : Braid) (knot : IsKnot b) :
     ∃ (m : Nat) (powers : Fin m → Nat), (∀ i, 0 < powers i) ∧ Nonempty (CyclicHomologyComparison b.word powers) := by
-  obtain ⟨r,m,powers,positive,parity,⟨cycles,classes⟩,⟨coordinates⟩⟩ := exists_polynomialHomologyCoordinates b.word
-  obtain ⟨small, odd⟩ := specializedRank_bound b knot cycles classes
-  have one : r = 1 := by omega
-  subst r
-  exact ⟨m,powers,positive,⟨cyclicHomologyComparison_of_one_free coordinates⟩⟩
+  obtain ⟨m,powers,_,_,positive,comparison⟩ := exists_cyclicHomologyComparison_with_grading b knot
+  exact ⟨m,powers,positive,comparison⟩
 
 /-- The concrete rational reduced and unreduced homology ranks of a
 knot are determined by the positive torsion exponents of its

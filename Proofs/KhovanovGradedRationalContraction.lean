@@ -163,6 +163,24 @@ theorem remaining_nodup (basis : List α) (nodup : basis.Nodup) : (e.remaining b
   have pairwise := List.pairwise_map.mp (same ▸ (show (e.remainingFilter basis).Nodup from original))
   exact pairwise.imp (fun ne eq => ne (congrArg Subtype.val eq))
 
+/-- The basis is the pivot pair together with the surviving list. -/
+theorem remaining_perm (basis : List α) (complete : ∀ x, x ∈ basis) (nodup : basis.Nodup) :
+    basis.Perm (e.source :: e.target :: (e.remaining basis).map Subtype.val) := by
+  letI : BEq α := instBEqOfDecidableEq
+  have target : e.target ∈ basis.erase e.source :=
+    nodup.mem_erase_iff.mpr ⟨e.distinct.symm, complete e.target⟩
+  have perm := (List.perm_cons_erase (complete e.source)).trans
+    ((List.perm_cons_erase target).cons e.source)
+  have read : (e.remaining basis).map Subtype.val = (basis.erase e.source).erase e.target := by
+    rw [show (e.remaining basis).map Subtype.val = e.remainingFilter basis by simp [remaining, List.map_pmap]]
+    rw [(nodup.erase e.source).erase_eq_filter, nodup.erase_eq_filter, List.filter_filter]
+    unfold remainingFilter
+    apply List.filter_congr
+    intro x _
+    by_cases atSource : x = e.source <;> by_cases atTarget : x = e.target <;> simp [atSource, atTarget]
+  rw [read]
+  exact perm
+
 theorem remaining_length (basis : List α) (complete : ∀ x, x ∈ basis) (nodup : basis.Nodup) :
     (e.remaining basis).length + 2 = basis.length := by
   letI : BEq α := instBEqOfDecidableEq
