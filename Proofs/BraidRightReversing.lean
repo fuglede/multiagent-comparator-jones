@@ -57,28 +57,44 @@ private def reverseBounded (source : BraidWord n) : Nat → Reversed source
       let rest := reverseBounded first.target fuel
       ⟨rest.target,first.sound.trans rest.sound⟩
 
-private def reverseWalk (front rest : BraidWord n) : Nat → Reversed (front.reverse ++ rest)
-  | 0 => ⟨front.reverse ++ rest,.refl _⟩
+private def walkWord (front rest : BraidWord n) : Nat → BraidWord n
+  | 0 => front.reverse ++ rest
   | fuel + 1 =>
     match rest with
     | a :: b :: tail =>
-      match reverseTwo a b with
-      | none =>
-        let next := reverseWalk (a :: front) (b :: tail) fuel
-        ⟨next.target,by simpa only [List.reverse_cons,List.append_assoc,List.singleton_append] using next.sound⟩
+      match (reverseTwo a b).map Reversed.target with
+      | none => walkWord (a :: front) (b :: tail) fuel
       | some edit =>
-        have first := edit.sound.context front.reverse tail
         match front with
-        | [] =>
-          let next := reverseWalk [] (edit.target ++ tail) fuel
-          ⟨next.target,first.trans next.sound⟩
-        | c :: preceding =>
-          let next := reverseWalk preceding (c :: (edit.target ++ tail)) fuel
-          have second : Equivalent ((c :: preceding).reverse ++ edit.target ++ tail) next.target := by
-            simpa only [List.reverse_cons,List.append_assoc,List.cons_append,List.nil_append] using next.sound
-          ⟨next.target,by simpa only [List.append_assoc,List.cons_append,List.nil_append] using first.trans second⟩
-    | [] => ⟨front.reverse ++ [],.refl _⟩
-    | [a] => ⟨front.reverse ++ [a],.refl _⟩
+        | [] => walkWord [] (edit ++ tail) fuel
+        | c :: preceding => walkWord preceding (c :: (edit ++ tail)) fuel
+    | _ => front.reverse ++ rest
+
+private theorem walkWord_sound (front rest : BraidWord n) (fuel : Nat) :
+    Equivalent (front.reverse ++ rest) (walkWord front rest fuel) := by
+  induction fuel generalizing front rest with
+  | zero => exact .refl _
+  | succ fuel ih =>
+    rcases rest with _ | ⟨a,u⟩
+    · exact .refl _
+    rcases u with _ | ⟨b,tail⟩
+    · exact .refl _
+    cases step : reverseTwo a b with
+    | none =>
+      simp only [walkWord,step,Option.map_none]
+      simpa only [List.reverse_cons,List.append_assoc,List.singleton_append] using
+        ih (a :: front) (b :: tail)
+    | some edit =>
+      simp only [walkWord,step,Option.map_some]
+      have first := edit.sound.context front.reverse tail
+      cases front with
+      | nil => exact first.trans (ih [] (edit.target ++ tail))
+      | cons c preceding =>
+        have second : Equivalent ((c :: preceding).reverse ++ edit.target ++ tail)
+            (walkWord preceding (c :: (edit.target ++ tail)) fuel) := by
+          simpa only [List.reverse_cons,List.append_assoc,List.cons_append,List.nil_append] using
+            ih preceding (c :: (edit.target ++ tail))
+        simpa only [List.append_assoc,List.cons_append,List.nil_append] using first.trans second
 
 private theorem cancelCycle {front back : BraidWord n} (cancel : Equivalent (back ++ front) []) :
     Equivalent (front ++ back) [] := by
@@ -122,11 +138,29 @@ theorem rightReverseCheck_sound {source target : BraidWord n} {fuel : Nat}
 /-- Check an Artin equality by visiting each rewrite site with a list zipper.
 The fuel counts both rewrites and positions visited. -/
 def rightReverseWalkCheck (source target : BraidWord n) (fuel : Nat) : Bool :=
-  (reverseToEmpty (reverseWalk []) (inverse source ++ target) fuel).isSome
+  let first := walkWord [] (inverse source ++ target) fuel
+  if first.isEmpty then true else
+    let cut := (first.takeWhile (fun c => c.sign == .positive)).length
+    (walkWord [] (first.drop cut ++ first.take cut) fuel).isEmpty
 
 theorem rightReverseWalkCheck_sound {source target : BraidWord n} {fuel : Nat}
-    (checked : rightReverseWalkCheck source target fuel = true) : Equivalent source target :=
-  compare_sound (((reverseToEmpty (reverseWalk []) (inverse source ++ target) fuel).get checked).down)
+    (checked : rightReverseWalkCheck source target fuel = true) : Equivalent source target := by
+  apply compare_sound
+  let first := walkWord [] (inverse source ++ target) fuel
+  have move : Equivalent (inverse source ++ target) first := walkWord_sound [] (inverse source ++ target) fuel
+  change (if first.isEmpty then true else
+    let cut := (first.takeWhile (fun c => c.sign == .positive)).length
+    (walkWord [] (first.drop cut ++ first.take cut) fuel).isEmpty) = true at checked
+  by_cases empty : first.isEmpty = true
+  · have eq := List.isEmpty_iff.mp empty
+    exact eq ▸ move
+  · simp only [empty] at checked
+    let cut := (first.takeWhile (fun c => c.sign == .positive)).length
+    have after : Equivalent (first.drop cut ++ first.take cut) [] :=
+      (List.isEmpty_iff.mp checked) ▸ walkWord_sound [] (first.drop cut ++ first.take cut) fuel
+    have cancel := cancelCycle (front := first.take cut) (back := first.drop cut) after
+    rw [List.take_append_drop] at cancel
+    exact move.trans cancel
 
 /-- Check conjugacy by a supplied fixed-width braid word. -/
 def conjugationCheck (source target bridge : BraidWord n) (fuel : Nat) : Bool :=

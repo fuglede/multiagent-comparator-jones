@@ -996,3 +996,31 @@ for the other moves. A separate cyclic-cut calculation identified
 all 21 width reductions through the empty one-strand word. This
 scan supplies candidate braid certificates for the intervening
 moves. The full sequence has yet to pass kernel replay.
+
+## Word-by-word Markov tape
+
+`BraidMarkovTape.lean` checks a sequence of instructions while
+carrying the current braid word. Unchanged windows in a transport
+are specified by length. A row transfer in either direction uses
+the two checked endpoint stairs. The packed format records signed
+integers and is decoded before checking the instructions.
+
+The tape runs from the word after grid edit 268 to the
+seven-strand, 34-crossing word immediately before grid edit 10,706.
+The Lean interpreter executed all 8,136 instructions and matched
+all 212 checkpoint words. The archive and interpreter can be run
+from the checkout after the imported proof modules are built.
+
+```sh
+gzip -dc notes/ekt-grid-tape.txt.gz | lake env lean --run scripts/check-ekt-grid-tape.lean
+```
+
+`EKTClaspGridTapePrefix.lean` checks 388 of those instructions
+in 16 blocks. It proves that the original EKT braid is Markov
+equivalent to the word after grid edit 898. The other end of the
+tape is checked in `EKTClaspGridTapeTail.lean`. Its 381 instructions
+and the earlier tail certificate prove that the nine-strand word
+at the 18-column checkpoint after grid edit 10,552 is an unknot.
+Both theorems passed targeted kernel replay and the permitted-axiom
+audit. Kernel replay of the tape between grid edits 898 and 10,552
+remains to be completed.

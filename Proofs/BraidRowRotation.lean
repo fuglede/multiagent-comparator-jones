@@ -77,20 +77,33 @@ structure Edit where
   exit : Nat
   restore : Nat
 
+private def cycle (word : BraidWord n) (cut : Nat) : BraidReduction.Reached word :=
+  ⟨word.drop cut ++ word.take cut, by
+    have moved := MarkovEquivalent.step (.cycle (word.take cut) (word.drop cut))
+    rw [List.take_append_drop] at moved
+    exact moved⟩
+
 private def moveAtBeginning (word : BraidWord n) (e : Edit) :
     Option (BraidReduction.Reached word) := do
   if eFits : e.enter ≤ n then
     if xFits : e.exit ≤ n then
-      let inner := (word.drop e.enter).take e.middle
-      let rest := word.drop (e.enter+e.middle+e.exit)
-      if shape : word = low e.enter eFits ++ inner ++ inverse (low e.exit xFits) ++ rest then
-        if good : inner.all (fun c => decide (0 < c.index.val)) = true then
-          let reach := rotateInterval e.enter e.exit eFits xFits inner
-            (fun c hc => of_decide_eq_true (List.all_eq_true.mp good c hc))
-          return ⟨inverse (high e.enter eFits) ++ inner.map lowerGap ++ high e.exit xFits ++ rest, by
-            have step := (reach.context [] rest).markov
-            simp only [List.nil_append] at step
-            exact shape.symm ▸ step⟩
+      let afterEntry := word.drop e.enter
+      let inner := afterEntry.take e.middle
+      let atExit := afterEntry.drop e.middle
+      let rest := atExit.drop e.exit
+      if starts : word.take e.enter = low e.enter eFits then
+        if ends : atExit.take e.exit = inverse (low e.exit xFits) then
+          if good : inner.all (fun c => decide (0 < c.index.val)) = true then
+            let reach := rotateInterval e.enter e.exit eFits xFits inner
+              (fun c hc => of_decide_eq_true (List.all_eq_true.mp good c hc))
+            return ⟨inverse (high e.enter eFits) ++ inner.map lowerGap ++ high e.exit xFits ++ rest, by
+              have shape : low e.enter eFits ++ inner ++ inverse (low e.exit xFits) ++ rest = word := by
+                rw [← starts,← ends]
+                simp only [inner,rest,atExit,afterEntry,List.append_assoc,List.take_append_drop]
+              have step := (reach.context [] rest).markov
+              simp only [List.nil_append] at step
+              exact shape ▸ step⟩
+          else none
         else none
       else none
     else none
@@ -99,10 +112,78 @@ private def moveAtBeginning (word : BraidWord n) (e : Edit) :
 /-- Replay without needing the underlying rectangle. All acceptance
 conditions refer to the current braid word. -/
 def apply (word : BraidWord n) (e : Edit) : Option (BraidReduction.Reached word) := do
-  let front ← BraidReduction.replay word [.cycle e.cut]
+  let front := cycle word e.cut
   let pushed ← moveAtBeginning front.target e
-  let back ← BraidReduction.replay pushed.target [.cycle e.restore]
+  let back := cycle pushed.target e.restore
   return ⟨back.target,front.sound.trans (pushed.sound.trans back.sound)⟩
+
+private def raiseGap (c : Crossing n) : Option (Crossing n) :=
+  if fits : c.index.val+1 < n then some ⟨⟨c.index.val+1,fits⟩,c.sign⟩ else none
+
+private theorem raiseGap_sound {c d : Crossing n} (found : raiseGap c = some d) :
+    lowerGap d = c ∧ 0 < d.index.val := by
+  unfold raiseGap at found
+  split at found
+  · rename_i fits
+    obtain rfl := Option.some.inj found
+    exact ⟨rfl,by simp⟩
+  · cases found
+
+private theorem raiseWord_sound {word raised : BraidWord n} (found : word.mapM raiseGap = some raised) :
+    raised.map lowerGap = word ∧ ∀ c ∈ raised, 0 < c.index.val := by
+  induction word generalizing raised with
+  | nil =>
+    have h : raised = [] := by simpa using found.symm
+    simp [h]
+  | cons c rest ih =>
+    cases head : raiseGap c with
+    | none => simp [List.mapM_cons,head] at found
+    | some d =>
+      cases tail : rest.mapM raiseGap with
+      | none => simp [List.mapM_cons,head,tail] at found
+      | some moved =>
+        have h : d :: moved = raised := by simpa [List.mapM_cons,head,tail] using found
+        subst raised
+        obtain ⟨headEq,headPos⟩ := raiseGap_sound head
+        obtain ⟨tailEq,tailPos⟩ := ih tail
+        simp only [List.map_cons,headEq,tailEq,true_and]
+        intro x hx
+        rcases List.mem_cons.mp hx with same | later
+        · exact same ▸ headPos
+        · exact tailPos x later
+
+private def undoAtBeginning (word : BraidWord n) (e : Edit) : Option (BraidReduction.Reached word) := do
+  if eFits : e.enter ≤ n then
+    if xFits : e.exit ≤ n then
+      let afterEntry := word.drop (n-e.enter)
+      let inner := afterEntry.take e.middle
+      let atExit := afterEntry.drop e.middle
+      let rest := atExit.drop (n-e.exit)
+      if starts : word.take (n-e.enter) = inverse (high e.enter eFits) then
+        if ends : atExit.take (n-e.exit) = high e.exit xFits then
+          match found : inner.mapM raiseGap with
+          | none => none
+          | some raised =>
+            have ⟨same,good⟩ := raiseWord_sound found
+            let reach := (rotateInterval e.enter e.exit eFits xFits raised good).symm
+            return ⟨low e.enter eFits ++ raised ++ inverse (low e.exit xFits) ++ rest, by
+              have shape : inverse (high e.enter eFits) ++ inner ++ high e.exit xFits ++ rest = word := by
+                rw [← starts,← ends]
+                simp only [inner,rest,atExit,afterEntry,List.append_assoc,List.take_append_drop]
+              have step := (reach.context [] rest).markov
+              simp only [List.nil_append,same] at step
+              exact shape ▸ step⟩
+        else none
+      else none
+    else none
+  else none
+
+/-- Replay the row transfer in the opposite direction. -/
+def undo (word : BraidWord n) (e : Edit) : Option (BraidReduction.Reached word) := do
+  let front := cycle word (word.length-e.restore)
+  let pulled ← undoAtBeginning front.target e
+  let back := cycle pulled.target (pulled.target.length-e.cut)
+  return ⟨back.target,front.sound.trans (pulled.sound.trans back.sound)⟩
 
 def replay (word : BraidWord n) : List Edit → Option (BraidReduction.Reached word)
   | [] => some ⟨word,.refl _⟩
