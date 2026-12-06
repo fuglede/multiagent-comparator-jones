@@ -66,6 +66,15 @@ theorem listedDetectionReplay_sound (table : ShorteningTable n)
   · exact TwelveCrossing.detects_for_word_length_le_twelve b short bKnot bUnit
   · exact TL₃.detectsUnknot_of_gaps_le_two b narrow bUnit
 
+theorem listedReversedDetectionReplay_sound (table : ShorteningTable n)
+    (checked : checkDetectionReplayTable table = true) (w : BraidWord n)
+    (accepted : listedShortening table w.reverse = true) (knot : IsKnot ⟨n,w⟩)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : IsUnknot ⟨n,w⟩ := by
+  open BraidOrderSymmetry in
+  apply (isUnknot_reverseWord_iff ⟨n,w⟩).mp
+  exact listedDetectionReplay_sound table checked w.reverse accepted
+    ((isKnot_reverseWord_iff ⟨n,w⟩).mpr knot) ((jonesCoefficient_reverseWord ⟨n,w⟩).trans unit)
+
 private def crossingCode (c : Crossing n) : Nat :=
   2 * c.index.val + match c.sign with | .positive => 1 | .negative => 2
 

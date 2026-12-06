@@ -128,6 +128,34 @@ theorem mem_signedPackedCandidates6WithSlots_of_mem {r : List Nat} {hints : List
   exact mem_packedSigningInputsForModel Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
     eligible unit
 
+/-- Compute the packed candidates before or after a split in one order's signings. -/
+def signedPackedCandidates6WithSlotsPart (r : List Nat) (hints : List LoweringHint)
+    (split : Nat) (after : Bool) : List (BraidWord 5) :=
+  let words := signingInputsWithSlots 5 r hints
+  packedUnitAtTwoForModelSparse Strands6.model (decodeIndices 5 r)
+    (if after then words.drop split else words.take split)
+
+theorem signedPackedCandidates6WithSlots_all_of_parts (r : List Nat) (hints : List LoweringHint)
+    (split : Nat) (finish : BraidWord 5 → Bool)
+    (first : (signedPackedCandidates6WithSlotsPart r hints split false).all finish = true)
+    (last : (signedPackedCandidates6WithSlotsPart r hints split true).all finish = true) :
+    (signedPackedCandidates6WithSlots r hints).all finish = true := by
+  apply List.all_eq_true.mpr
+  intro w member
+  let words := signingInputsWithSlots 5 r hints
+  have conforms : ∀ v ∈ words.take split ++ words.drop split,
+      v.map Crossing.index = decodeIndices 5 r := by
+    rw [List.take_append_drop]
+    intro v listed
+    exact signingsAvoidingSlots_indices (List.mem_filter.mp listed).1
+  have combined : w ∈ packedUnitAtTwoForModelSparse Strands6.model (decodeIndices 5 r)
+      (words.take split ++ words.drop split) := by
+    simpa only [List.take_append_drop, signedPackedCandidates6WithSlots, words] using member
+  rcases (mem_packedUnitAtTwoForModelSparse_append Strands6.model Strands6.loops_le_one
+    Strands6.capLoop_fixed conforms w).mp combined with left | right
+  · exact List.all_eq_true.mp first w left
+  · exact List.all_eq_true.mp last w right
+
 /-- Apply a shortening test before packing signings for the matching transfer. -/
 def remainingSignedPackedCandidates6 (r : List Nat) (hints : List LoweringHint)
     (shortens : BraidWord 5 → Bool) : List (BraidWord 5) :=

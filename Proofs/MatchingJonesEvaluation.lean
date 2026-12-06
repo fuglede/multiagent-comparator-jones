@@ -722,6 +722,59 @@ theorem packedUnitAtTwoForModelSparse_eq (model : Model n (Fin size))
   simp only [packedUnitAtTwoForModelSparse, packedUnitAtTwoForModel,
     sparseBatchTrace_eq model order words [model.identity] model.identity (by simp)]
 
+private theorem mem_packedUnitAtTwoForModelSparse_iff (model : Model n (Fin size))
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
+      (model.appendSmoothing m (i,true)).2 = m)
+    {order : List (Fin n)} {words : List (BraidWord n)}
+    (conforms : ∀ w ∈ words, w.map Crossing.index = order) (w : BraidWord n) :
+    w ∈ packedUnitAtTwoForModelSparse model order words ↔ w ∈ words ∧
+      PackedMatchingArithmetic.residue (traceVector model w)[model.identity.val]! =
+        PackedMatchingArithmetic.residue (-17 * (4 : Int)^n * denominator w) := by
+  rw [packedUnitAtTwoForModelSparse_eq]
+  have digit (idx : Nat) (row : words[idx]? = some w) :
+      PackedDigits.digit PackedMatchingArithmetic.laneWidth
+        ((batchTrace model order words)[model.identity.val]!) idx =
+        PackedMatchingArithmetic.residue (traceVector model w)[model.identity.val]! := by
+    simp only [batchTrace_correct model loopsBound loopEndpoint order words conforms,
+      PackedMatchingArithmetic.lanes]
+    rw [PackedDigits.digit_pack _ _ (fun x mem => by
+      obtain ⟨word,_,rfl⟩ := List.mem_map.mp mem
+      exact Nat.lt_trans (PackedMatchingArithmetic.residue_small _) (by decide +kernel))]
+    rw [List.getElem?_map,row]
+    rfl
+  change w ∈ filterPackedUnitAtTwo words (batchTrace model order words)[model.identity.val]! ↔ _
+  unfold filterPackedUnitAtTwo
+  constructor
+  · intro member
+    obtain ⟨⟨word,idx⟩,listed,rfl⟩ := List.mem_map.mp member
+    obtain ⟨paired,accepted⟩ := List.mem_filter.mp listed
+    have row := List.mk_mem_zipIdx_iff_getElem?.mp paired
+    exact ⟨List.mem_iff_getElem?.mpr ⟨idx,row⟩, (digit idx row).symm.trans (beq_iff_eq.mp accepted)⟩
+  · rintro ⟨member,accepted⟩
+    obtain ⟨idx,row⟩ := List.mem_iff_getElem?.mp member
+    exact List.mem_map.mpr ⟨(w,idx),List.mem_filter.mpr ⟨
+      List.mk_mem_zipIdx_iff_getElem?.mpr row, beq_iff_eq.mpr ((digit idx row).trans accepted)⟩,rfl⟩
+
+/-- Splitting a packed batch preserves each signing's residue check. -/
+theorem mem_packedUnitAtTwoForModelSparse_append (model : Model n (Fin size))
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
+      (model.appendSmoothing m (i,true)).2 = m)
+    {order : List (Fin n)} {left right : List (BraidWord n)}
+    (conforms : ∀ w ∈ left ++ right, w.map Crossing.index = order) (w : BraidWord n) :
+    w ∈ packedUnitAtTwoForModelSparse model order (left ++ right) ↔
+      w ∈ packedUnitAtTwoForModelSparse model order left ∨
+      w ∈ packedUnitAtTwoForModelSparse model order right := by
+  have leftConforms : ∀ v ∈ left, v.map Crossing.index = order :=
+    fun v member => conforms v (List.mem_append_left _ member)
+  have rightConforms : ∀ v ∈ right, v.map Crossing.index = order :=
+    fun v member => conforms v (List.mem_append_right _ member)
+  rw [mem_packedUnitAtTwoForModelSparse_iff model loopsBound loopEndpoint conforms,
+    mem_packedUnitAtTwoForModelSparse_iff model loopsBound loopEndpoint leftConforms,
+    mem_packedUnitAtTwoForModelSparse_iff model loopsBound loopEndpoint rightConforms,
+    List.mem_append, or_and_right]
+
 theorem mem_packedUnitAtTwoForModel_of_unitAtTwo (model : Model n (Fin size))
     (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
     (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
