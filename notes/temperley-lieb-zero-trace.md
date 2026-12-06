@@ -321,3 +321,35 @@ positive, the bounded reducer reached none of the existing detection
 classes in a test allowing 12 steps and five length-preserving Artin
 rewrites. This search outcome leaves the Markov status of those test
 words open.
+
+## Permutation certificates at arbitrary degree
+
+`PermutationColoring.lean` defines right conjugation and its inverse
+using a permutation and its inverse function. An image table and an
+inverse image table specify each color. Lean proves that an accepted
+certificate gives a nonconstant fixed coloring and every such coloring
+can be encoded. It also proves that conjugating all colors by the same
+permutation preserves the coloring. The Markov argument then turns
+any accepted certificate on a unit-Jones knot into a witness for the
+challenge's counterexample assertion.
+
+Targeted kernel replay passed. The checked examples accepted ordinary
+transposition colorings on both trefoil signs and a five-cycle coloring
+on the positively stabilized five-strand trefoil. They rejected a
+constant coloring, an invalid inverse table, and a single crossing.
+The audited theorems use only Comparator's permitted axioms.
+
+`scripts/search-five-symbol-colorings.lean` computes the 24 unit-Jones
+signed-pass test words with the first sign of each pass positive. For
+each palette it fixes a seed first color, then chooses labels in order
+up to simultaneous conjugation by permutations fixing the prefix. It
+propagates the assignments with finite lookup tables and checks every
+returned coloring independently using the certificate format.
+
+The bounded Lean runs returned no certificates on those 24 words for
+five-cycles under even relabelings, transpositions, pairs of
+transpositions, three-cycles, disjoint three-cycles and transpositions,
+and four-cycles. The first five palettes ran together in about twelve
+seconds. The four-cycle runs used separate batches by first sign mask.
+These are execution results and leave the Markov status of the
+signed-pass words open.
