@@ -111,12 +111,13 @@ private theorem combineClasses_interchange (C : Complex) (u v x y : C.Homology) 
   rw [← Rat.mul_assoc, Rat.mul_comm b a, Rat.mul_assoc]
   ac_rfl
 
-private def weightedCycles (C : Complex) {J : Type} (lift : J → C.Cycle) (f : J → Rat) :
+/-- A finite rational combination of cycle representatives. -/
+def weightedCycles (C : Complex) {J : Type} (lift : J → C.Cycle) (f : J → Rat) :
     List J → C.Cycle
   | [] => ⟨C.zero, C.d_zero⟩
   | j :: rest => C.combineCycles (C.weightedCycles lift f rest) (-f j) (lift j)
 
-private theorem weightedCycles_combine (C : Complex) {J : Type} (lift : J → C.Cycle)
+theorem weightedCycles_combine (C : Complex) {J : Type} (lift : J → C.Cycle)
     (f g : J → Rat) (a : Rat) (basis : List J) :
     C.weightedCycles lift (fun j => f j - a * g j) basis =
       C.combineCycles (C.weightedCycles lift f basis) a (C.weightedCycles lift g basis) := by
@@ -136,6 +137,15 @@ private theorem weightedCycles_combine (C : Complex) {J : Type} (lift : J → C.
       Rat.neg_neg, Rat.mul_add, Rat.add_mul, Rat.neg_add]
     rw [Rat.mul_assoc]
     ac_rfl
+
+theorem coeff_weightedCycles (C : Complex) {J : Type} (lift : J → C.Cycle)
+    (f : J → Rat) (basis : List J) (t : C.Index) :
+    C.coeff (C.weightedCycles lift f basis).val t = (basis.map (fun j => f j * C.coeff (lift j).val t)).sum := by
+  induction basis with
+  | nil => exact C.coeff_zero t
+  | cons j rest ih =>
+    change C.coeff (C.combine (C.weightedCycles lift f rest).val (-f j) (lift j).val) t = _
+    rw [C.coeff_combine, ih, List.map_cons, List.sum_cons, Rat.neg_mul, Rat.sub_eq_add_neg, Rat.neg_neg, Rat.add_comm]
 
 private theorem sum_basis_coordinate {J : Type} [DecidableEq J] (basis : List J)
     (nodup : basis.Nodup) (j : J) (member : j ∈ basis) (f : J → Rat) :
@@ -160,7 +170,7 @@ private theorem sum_basis_coordinate {J : Type} [DecidableEq J] (basis : List J)
     · rw [ite_eq_right same, Rat.mul_zero,
         ih tail ((List.mem_cons.mp member).resolve_left (Ne.symm same)), Rat.zero_add]
 
-private theorem weightedCycles_read (C : Complex) {J : Type} (lift : J → C.Cycle)
+theorem weightedCycles_read (C : Complex) {J : Type} (lift : J → C.Cycle)
     (read : C.Homology → J → Rat)
     (linear : ∀ u a v j, read (C.combineClasses u a v) j = read u j - a * read v j)
     (f : J → Rat) (basis : List J) (j : J) :
