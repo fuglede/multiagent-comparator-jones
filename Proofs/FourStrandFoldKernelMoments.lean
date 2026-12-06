@@ -247,7 +247,8 @@ theorem kernelOrders_equation_of_standardTrace (letters : List KernelLetter)
   dsimp only at slopes ⊢
   omega
 
-private theorem generated_letters (letters : List KernelLetter) : GeneratedFoldKernel (ArtinWord.ofWord (kernelLettersWord letters)) := by
+/-- Every word in the signed kernel generators lies in the folding kernel. -/
+theorem kernelLettersWord_generated (letters : List KernelLetter) : GeneratedFoldKernel (ArtinWord.ofWord (kernelLettersWord letters)) := by
   induction letters with
   | nil => exact .one
   | cons g gs ih =>
@@ -277,7 +278,7 @@ theorem kernelOrders_equation_of_unitJones (v : BraidWord 3) (letters : List Ker
   have cyclic : ArtinWord.Cyclic (ArtinWord.ofWord v) (ArtinWord.ofWord seed) := factor ▸ .refl _
   have move := signedFullTwist_power_markov_of_cyclic cyclic (-2) 5
   have traceEq := (normalized_fifthPower_unitJones_iff_standardTrace_of_kernel_factor
-    .positive seed (generated_letters letters) (ArtinWord.ofWord_append _ _)).mp
+    .positive seed (kernelLettersWord_generated letters) (ArtinWord.ofWord_append _ _)).mp
     ((jonesCoefficient_markov move).symm.trans unit)
   exact kernelOrders_equation_of_standardTrace letters traceEq
 

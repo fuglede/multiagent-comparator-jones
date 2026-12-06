@@ -638,3 +638,22 @@ reference with the mirrored generators. There is no lower bound on
 run length in this uniform-sign result. The changed modules passed
 Lean kernel replay and an axiom audit, along with task lint and the
 whitespace check.
+
+### Products of squared kernel generators
+
+`Proofs/FourStrandFoldKernelSquaredMoments.lean` computes the second
+trace derivative at `t = 1` for factors written in `X²` and `Y²`.
+Here `p`, `q`, and `V` count the signed squared letters. The derivative
+is `-(2*p-2*q-1)^2 - 1 - 16*V`. At one, each squared generator has
+identity value matrix, so its first derivative contributes additively.
+The second derivative then follows by induction from the first
+matrix derivatives and the product rule.
+
+Expanding the squared letters doubles the exponent sums and quadruples
+the signed pair count. The first derivative at minus one therefore
+forces `(2*p-2*q-1)^2+32*V = 1`. The second derivative at one forces
+`(2*p-2*q-1)^2+16*V = 1`. A normalized unit-Jones fifth power with
+such a factor consequently has `V = 0` and `p-q` equal to zero or
+one. The result also holds for the mirrored squared generators at
+the negative reference. Lean kernel replay and the axiom audit
+passed for both changed modules.
