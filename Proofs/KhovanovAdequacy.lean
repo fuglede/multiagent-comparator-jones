@@ -1,3 +1,5 @@
+import Proofs.KhovanovConcreteCube
+import Proofs.MinimalBraid
 import Proofs.KhovanovEuler
 import Proofs.JonesCoefficientSupport
 import Proofs.ClosurePermutation
@@ -81,7 +83,7 @@ private theorem circle_deficit (base : Bool) (bits : List Bool) (loops : List Bo
         change loops (base :: tail) + 2 ≤ loops (base :: const) + distance base tail at hbound
         omega
 
-private def choices : Nat → List (List Bool)
+def choices : Nat → List (List Bool)
   | 0 => [[]]
   | n + 1 => (choices n).flatMap fun ys => [false :: ys, true :: ys]
 
@@ -126,7 +128,7 @@ private theorem distance_true (bits : List Bool) : distance true bits + height b
   | cons head tail ih =>
     cases head <;> simp [distance, height] at ih ⊢ <;> omega
 
-private theorem choices_length {n : Nat} {bits : List Bool} (h : bits ∈ choices n) :
+theorem choices_length {n : Nat} {bits : List Bool} (h : bits ∈ choices n) :
     bits.length = n := by
   induction n generalizing bits with
   | zero => simpa [choices] using congrArg List.length (by simpa [choices] using h : bits = [])
@@ -147,7 +149,7 @@ private theorem cubeStates_eq (word : BraidWord n) :
     cases c with
     | mk index sign => cases sign <;> simp [resolve, smoothingRow, height, distance]
 
-private theorem sum_map_flatMap (xs : List α) (f : α → List β) (g : β → Int) :
+theorem sum_map_flatMap (xs : List α) (f : α → List β) (g : β → Int) :
     ((xs.flatMap f).map g).sum = (xs.map fun x => ((f x).map g).sum).sum := by
   induction xs with
   | nil => rfl
@@ -184,6 +186,22 @@ private theorem sum_choices_eq_corner (n : Nat) (base : Bool) (f : List Bool →
 /-- Free circle count of the state with the given zero/one choices. -/
 def freeCircles (b : Braid) (bits : List Bool) : Nat :=
   componentCount (resolve b.word bits) - 1
+
+private theorem resolve_ofFn (word : BraidWord n) (bits : Fin word.length → Bool) :
+    resolve word (List.ofFn bits) = ConcreteCube.rows word bits := by
+  induction word with
+  | nil => rfl
+  | cons c word ih =>
+    have tail := ih (fun i => bits i.succ)
+    simp only [List.ofFn_succ, resolve, ConcreteCube.rows, ConcreteCube.orientedRows, List.map_cons]
+    change _ :: resolve word (List.ofFn fun i => bits i.succ) = _ :: ConcreteCube.rows word _
+    rw [tail]
+    cases hs : c.sign <;> cases hb : bits 0 <;>
+      simp [ConcreteCube.atCrossing, SmoothingOrientation.toRouting, smoothingRow, hs, hb]
+
+theorem freeCircles_ofFn (b : Braid) (bits : Fin b.word.length → Bool) :
+    freeCircles b (List.ofFn bits) = componentCount (ConcreteCube.rows b.word bits) - 1 := by
+  rw [freeCircles, resolve_ofFn]
 
 def HasSaddleBound (b : Braid) : Prop := SaddleBound b.word.length (freeCircles b)
 
@@ -304,7 +322,40 @@ theorem isAdequateAt_of_smoothing_counts (b : Braid) (base : Bool)
   rw [smoothing] at positive
   omega
 
-private theorem labelCoefficient_outside (m : Nat) (d : Int)
+theorem ofFn_const_eq_replicate (len : Nat) (base : Bool) :
+    List.ofFn (fun _ : Fin len => base) = List.replicate len base := by
+  induction len with
+  | zero => rfl
+  | succ len ih => simp [List.ofFn_succ, List.replicate_succ, ih]
+
+theorem freeCircles_const_code (b : Braid) (base : Bool) :
+    freeCircles b (List.replicate b.word.length base) =
+      componentCount (ConcreteCube.rows b.word (fun _ => base)) - 1 := by
+  rw [← ofFn_const_eq_replicate, freeCircles_ofFn]
+
+private theorem flip_const_ofFn (base : Bool) {len : Nat} (i : Fin len) :
+    FlipFrom base (List.replicate len base) (List.ofFn fun j : Fin len => if j = i then !base else base) := by
+  induction len with
+  | zero => exact Fin.elim0 i
+  | succ len ih =>
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simpa [List.ofFn_succ, List.replicate_succ, Fin.succ_ne_zero, ofFn_const_eq_replicate] using
+        (FlipFrom.here (base := base) (List.replicate len base))
+    · have distinct : (0 : Fin (len+1)) ≠ j.succ := (Fin.succ_ne_zero j).symm
+      simpa [List.ofFn_succ, List.replicate_succ, distinct] using FlipFrom.there base (ih j)
+
+/-- Adequacy gives a component drop for every one-bit change from
+the corresponding constant concrete cube code. -/
+theorem concrete_corner_switch_lt (b : Braid) (base : Bool) (adequate : IsAdequateAt b base)
+    (i : Fin b.word.length) :
+    componentCount (ConcreteCube.rows b.word (fun j => if j = i then !base else base)) <
+      componentCount (ConcreteCube.rows b.word (fun _ => base)) := by
+  have lt := adequate _ (flip_const_ofFn base i)
+  have constant := (ofFn_const_eq_replicate b.word.length base).symm
+  rw [constant, freeCircles_ofFn, freeCircles_ofFn] at lt
+  omega
+
+theorem labelCoefficient_outside (m : Nat) (d : Int)
     (h : d < -(m : Int) ∨ (m : Int) < d) : labelCoefficient m d = 0 := by
   induction m generalizing d with
   | zero =>
@@ -314,7 +365,7 @@ private theorem labelCoefficient_outside (m : Nat) (d : Int)
     rw [labelCoefficient, ih (d - 1) (by omega), ih (d + 1) (by omega)]
     rfl
 
-private theorem labelCoefficient_endpoints (m : Nat) :
+theorem labelCoefficient_endpoints (m : Nat) :
     labelCoefficient m (-(m : Int)) = 1 ∧ labelCoefficient m (m : Int) = 1 := by
   induction m with
   | zero => decide
@@ -326,6 +377,23 @@ private theorem labelCoefficient_endpoints (m : Nat) :
     · rw [labelCoefficient, labelCoefficient_outside m (_ + 1) (by omega),
         show ((m + 1 : Nat) : Int) - 1 = (m : Int) by omega, ih.2]
       rfl
+
+theorem labelCoefficient_second_endpoints (m : Nat) :
+    labelCoefficient m (-(m : Int) + 2) = m ∧ labelCoefficient m ((m : Int) - 2) = m := by
+  induction m with
+  | zero => decide
+  | succ m ih =>
+    constructor
+    · rw [labelCoefficient,
+        show -((m + 1 : Nat) : Int) + 2 - 1 = -(m : Int) by omega,
+        show -((m + 1 : Nat) : Int) + 2 + 1 = -(m : Int) + 2 by omega,
+        (labelCoefficient_endpoints _).1, ih.1]
+      omega
+    · rw [labelCoefficient,
+        show ((m + 1 : Nat) : Int) - 2 - 1 = (m : Int) - 2 by omega,
+        show ((m + 1 : Nat) : Int) - 2 + 1 = (m : Int) by omega,
+        ih.2, (labelCoefficient_endpoints _).2]
+      omega
 
 private theorem height_corner_false (n : Nat) : height (List.replicate n false) = 0 :=
   (distance_eq_zero false _).2 (by simp)
@@ -355,6 +423,39 @@ private theorem expand_euler (b : Braid) (j : Int) :
         labelCoefficient (freeCircles b bits) (j - quantumShift b.word (height bits))).sum := by
   unfold reducedChainEulerCoefficient
   rw [cubeStates_eq, List.map_map]
+  rfl
+
+def codeOfChoice {m : Nat} (choice : {bits // bits ∈ choices m}) (i : Fin m) : Bool :=
+  choice.val[i.val]'(by rw [choices_length choice.property]; exact i.isLt)
+
+@[simp] theorem ofFn_codeOfChoice {m : Nat} (choice : {bits // bits ∈ choices m}) :
+    List.ofFn (codeOfChoice choice) = choice.val := by
+  apply List.ext_getElem (by simp [choices_length choice.property])
+  intro i hi hj
+  simp [codeOfChoice]
+
+def cubeEulerTerm (word : BraidWord n) (q : Int) (bits : Fin word.length → Bool) : Int :=
+  paritySign (homologicalDegree word (ConcreteCube.codeHeight bits)) *
+    labelCoefficient (componentCount (ConcreteCube.rows word bits) - 1)
+      (q - quantumShift word (ConcreteCube.codeHeight bits))
+
+/-- The Euler sum over list choices, with each choice read by its
+concrete cube code. -/
+theorem reducedEuler_sum_codes (b : Braid) (q : Int) :
+    reducedChainEulerCoefficient b q = ((choices b.word.length).attach.map
+      (fun c => cubeEulerTerm b.word q (codeOfChoice c))).sum := by
+  rw [expand_euler]
+  have attach := List.attach_map_val (l := choices b.word.length)
+    (f := fun bits => paritySign (homologicalDegree b.word (height bits)) *
+      labelCoefficient (freeCircles b bits) (q - quantumShift b.word (height bits)))
+  rw [← attach]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro c _
+  change paritySign (homologicalDegree b.word (height c.val)) *
+    labelCoefficient (freeCircles b c.val) (q - quantumShift b.word (height c.val)) = _
+  rw [← ofFn_codeOfChoice c, freeCircles_ofFn]
+  simp [cubeEulerTerm, height, distance, ConcreteCube.codeHeight]
   rfl
 
 private theorem below_eq_corner (b : Braid) (saddle : HasSaddleBound b)
@@ -426,6 +527,25 @@ theorem reducedEuler_zero_outside (b : Braid) (saddle : HasSaddleBound b)
 private theorem paritySign_ne_zero (i : Int) : paritySign i ≠ 0 := by
   unfold paritySign
   split <;> decide
+
+/-- The two extreme powers of the normalized Jones polynomial in the
+statement's `A` variable. -/
+private theorem unit_eq_paritySign_degree (j i : Int) (h : oneCoefficient j = paritySign i) : j = 0 := by
+  by_cases hj : j = 0
+  · exact hj
+  · exact (paritySign_ne_zero i (by simpa [oneCoefficient, hj] using h.symm)).elim
+
+theorem lowerDegree_eq_zero_of_unit (b : Braid) (adequate : IsAdequateAt b false)
+    (unit : jonesCoefficient b = oneCoefficient) : lowerDegree b = 0 := by
+  have lower := lower_coefficient b (hasSaddleBound b) adequate
+  rw [(jonesCoefficient_eq_one_iff b).mp unit] at lower
+  exact unit_eq_paritySign_degree _ _ lower
+
+theorem upperDegree_eq_zero_of_unit (b : Braid) (adequate : IsAdequateAt b true)
+    (unit : jonesCoefficient b = oneCoefficient) : upperDegree b = 0 := by
+  have upper := upper_coefficient b (hasSaddleBound b) adequate
+  rw [(jonesCoefficient_eq_one_iff b).mp unit] at upper
+  exact unit_eq_paritySign_degree _ _ upper
 
 /-- The two extreme powers of the normalized Jones polynomial in the
 statement's `A` variable. -/
@@ -774,5 +894,137 @@ theorem knot_jones_unit_iff_on_interval (b : Braid) (knot : IsKnot b) :
       have nz : e ≠ 0 := by omega
       rw [jonesCoefficient_outside b e outside]
       simp [oneCoefficient, nz]
+
+private def verticalSign (base : Bool) : Sign :=
+  if base then .negative else .positive
+
+private theorem resolve_uniform (word : BraidWord n) (base : Bool)
+    (uniform : ∀ c ∈ word, c.sign = verticalSign base) :
+    resolve word (List.replicate word.length base) = word.map fun c => (c.index, .vertical) := by
+  induction word with
+  | nil => rfl
+  | cons c word ih =>
+    have h := uniform c List.mem_cons_self
+    have tail := ih (fun d hd => uniform d (List.mem_cons_of_mem _ hd))
+    rw [List.length_cons, List.replicate_succ, resolve, tail]
+    unfold smoothingRow
+    rw [h]
+    cases base <;> rfl
+
+private theorem freeCircles_uniform (b : Braid) (base : Bool)
+    (uniform : ∀ c ∈ b.word, c.sign = verticalSign base) :
+    freeCircles b (List.replicate b.word.length base) = b.gaps := by
+  unfold freeCircles
+  rw [resolve_uniform b.word base uniform, ResolutionComponents.componentCount_all_vertical]
+  · omega
+  · intro row hr
+    obtain ⟨c, _, rfl⟩ := List.mem_map.mp hr
+    rfl
+
+private theorem uniform_adequate (b : Braid) (base : Bool)
+    (uniform : ∀ c ∈ b.word, c.sign = verticalSign base) : IsAdequateAt b base := by
+  intro ys edge
+  let bits := List.replicate b.word.length base
+  let rows := orientedRows b.word bits
+  have vRows (row : SmoothingOrientation.SmoothRow b.gaps) (h : row ∈ rows) : row.2 = false := by
+    have mapped : SmoothingOrientation.toRouting row ∈ rows.map SmoothingOrientation.toRouting :=
+      List.mem_map_of_mem h
+    change _ ∈ (orientedRows b.word bits).map _ at mapped
+    rw [orientedRows_toRouting, resolve_uniform b.word base uniform] at mapped
+    obtain ⟨crossing, _, equal⟩ := List.mem_map.mp mapped
+    cases row with
+    | mk i capCup =>
+      cases capCup
+      · rfl
+      · have impossible := congrArg Prod.snd equal
+        cases impossible
+  obtain ⟨r, i, capCup, hr, hy⟩ := orientedRows_flip edge b.word (by simp)
+  have noCup : capCup = false := vRows _ (List.mem_of_getElem? hr)
+  subst capCup
+  have h := SmoothingOrientation.componentCount_switch_vertical rows hr vRows
+  change componentCount ((rows.set r (i, true)).map _) + 1 = componentCount (rows.map _) at h
+  have hOld : rows.map SmoothingOrientation.toRouting = resolve b.word bits :=
+    orientedRows_toRouting b.word bits
+  have hNew : orientedRows b.word ys = rows.set r (i, true) := hy
+  rw [← hNew, orientedRows_toRouting, hOld] at h
+  change componentCount (resolve b.word ys) + 1 =
+    componentCount (resolve b.word (List.replicate b.word.length base)) at h
+  have pos : 0 < componentCount (resolve b.word ys) := by
+    obtain ⟨_, hm, _, _⟩ := ResolutionComponents.marked_vertex_unique_block (resolve b.word ys)
+    rw [← ResolutionComponents.closedComponents_length]
+    exact List.length_pos_of_mem hm
+  unfold freeCircles
+  omega
+
+private theorem uniform_counts (word : BraidWord n) (base : Bool)
+    (uniform : ∀ c ∈ word, c.sign = verticalSign base) :
+    negativeCrossings word = (if base then word.length else 0) ∧
+      writhe word = (if base then -(word.length : Int) else word.length) := by
+  induction word with
+  | nil => cases base <;> exact ⟨rfl, rfl⟩
+  | cons c word ih =>
+    have h := uniform c List.mem_cons_self
+    obtain ⟨hn, hw⟩ := ih (fun d hd => uniform d (List.mem_cons_of_mem _ hd))
+    cases base
+    · have hs : c.sign = .positive := h
+      have hw' : writhe word = (word.length : Int) := hw
+      constructor
+      · change ((c :: word).filter fun d => d.sign == .negative).length = 0
+        rw [List.filter_cons, hs]
+        exact hn
+      · change c.sign.exponent + writhe word = ((word.length + 1 : Nat) : Int)
+        rw [hs, hw']
+        simp [Sign.exponent, Int.add_comm]
+    · have hs : c.sign = .negative := h
+      have hn' : negativeCrossings word = word.length := hn
+      have hw' : writhe word = -(word.length : Int) := hw
+      constructor
+      · change ((c :: word).filter fun d => d.sign == .negative).length = word.length + 1
+        rw [List.filter_cons, hs]
+        change negativeCrossings word + 1 = word.length + 1
+        rw [hn']
+      · change c.sign.exponent + writhe word = -((word.length + 1 : Nat) : Int)
+        rw [hs, hw']
+        simp [Sign.exponent]
+        omega
+
+/-- Unit Jones detection for a braid whose crossings all have one sign. -/
+private theorem detects_for_sign_uniform (b : Braid) (base : Bool)
+    (uniform : ∀ c ∈ b.word, c.sign = verticalSign base)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
+  have circles := freeCircles_uniform b base uniform
+  have adequate := uniform_adequate b base uniform
+  have hu := (jonesCoefficient_eq_one_iff b).1 unit
+  obtain ⟨neg, w⟩ := uniform_counts b.word base uniform
+  have oneAt (j i : Int) (h : oneCoefficient j = paritySign i) : j = 0 := by
+    by_cases hj : j = 0
+    · exact hj
+    · exact (paritySign_ne_zero i (by simpa [oneCoefficient, hj] using h.symm)).elim
+  apply Jones.MinimalBraid.isUnknot_of_knot_length b.word knot
+  cases base
+  · have hc := lower_coefficient b (hasSaddleBound b) adequate
+    rw [hu] at hc
+    have hd := oneAt _ _ hc
+    unfold lowerDegree quantumShift homologicalDegree at hd
+    simp at neg w
+    rw [neg, w, circles] at hd
+    omega
+  · have hc := upper_coefficient b (hasSaddleBound b) adequate
+    rw [hu] at hc
+    have hd := oneAt _ _ hc
+    unfold upperDegree quantumShift homologicalDegree at hd
+    simp at neg w
+    rw [neg, w, circles] at hd
+    omega
+
+/-- A positive braid with knot closure and unit Jones polynomial is an unknot. -/
+theorem detects_for_positive (b : Braid) (positive : ∀ c ∈ b.word, c.sign = .positive)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b :=
+  detects_for_sign_uniform b false positive knot unit
+
+/-- A negative braid with knot closure and unit Jones polynomial is an unknot. -/
+theorem detects_for_negative (b : Braid) (negative : ∀ c ∈ b.word, c.sign = .negative)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b :=
+  detects_for_sign_uniform b true negative knot unit
 
 end Jones.Khovanov.Adequacy
