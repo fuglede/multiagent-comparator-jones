@@ -191,4 +191,15 @@ def braidReplacement (i j : Fin n) (left middle right : Sign)
   | .positive, .negative, .negative => some ⟨[m j, m i, p j], (braid_mixed j i adjacent.symm).invert.symm⟩
   | _, _, _ => none
 
+/-- The signed braid relation reverses the order of the three marked
+crossings whenever the signs do not alternate. -/
+theorem braid_of_non_alternating (i j : Fin n) (l m r : Sign)
+    (adjacent : i.val+1 = j.val ∨ j.val+1 = i.val)
+    (allowed : (!(l == r && l != m)) = true) :
+    [⟨i,l⟩,⟨j,m⟩,⟨i,r⟩] ≈ₐ [⟨j,r⟩,⟨i,m⟩,⟨j,l⟩] := by
+  cases l <;> cases m <;> cases r <;>
+    first
+    | exact (braidReplacement i j _ _ _ adjacent).get (by rfl) |>.property
+    | contradiction
+
 end Jones.SignedArtin

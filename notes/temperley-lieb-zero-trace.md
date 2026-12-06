@@ -1606,3 +1606,39 @@ All four changed proof modules passed targeted kernel replay. The
 axiom audit of the trim, its executable replay, the crossing-count
 bound, and both minimization theorems found only the permitted axioms.
 The bounded curl and parallel-bigon surveys also passed.
+
+## Signed Artin rewrites of forward Reidemeister III triangles
+
+`GaussBraidTriangle.lean` handles a triangle with directed passages
+from the first crossing to the second, the second to the third, and
+the first to the third. The consecutive visits at the middle crossing
+meet on one column. The triangle's passages force the corresponding
+cyclic order of the three marked rows. This works even when the braid
+cut falls between the marked crossings.
+
+The direct passage uses a second column and passes the middle crossing
+without touching it. Thus the first and last marked crossings use the
+same gap, and the middle crossing uses an adjacent gap. The other
+letters on the first and last intervals are distant from the respective
+outer marked crossings. If one side has the same overpass flag at both
+ends, the three signs cannot alternate. The Lean theorem records the
+change of cut and the explicit signed Artin word after moving the
+first and last crossings against the middle one.
+
+The executable lift tries cuts at the three marked crossings, replays
+the commutations and the Artin rewrite, then compares the target
+Gauss code with the planar Reidemeister III endpoint. In the bounded
+survey, all 3,072 forward triangles matched. The other 1,068 triangles
+had cyclically directed sides, and none matched by this procedure.
+Kernel examples checked a triangle spanning the cut and a triangle with
+distant crossings in both intervals. The general theorem certifies
+the braid rewrite from the directed passages. Agreement with the
+planar endpoint was checked by the executable lift.
+
+All six changed proof modules passed targeted kernel replay. The axiom
+audit of the structural and replay results found only the permitted
+axioms. The bounded curl and bigon surveys passed again.
+
+```sh
+lake env lean --run scripts/check-gauss-braid-triangles.lean
+```
