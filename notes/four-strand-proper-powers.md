@@ -1347,3 +1347,26 @@ representatives now have complete Lean exclusions. The remaining
 triples are `(0,1,3)`, `(0,2,3)`, and `(0,2,5)`. Some individual
 short-residue batches for the first two triples passed. Other batches
 reached the local time limit and remain unchecked.
+
+The integer polynomial checker now bounds roots using the magnitude of
+the leading term and the sum of the magnitudes of all lower terms at a
+positive radius. Lean proves that if the leading term dominates there,
+it dominates at every larger radius. A nonzero integer root must also
+divide the coefficient of lowest nonzero degree. The grouped checker
+uses both facts on the reduced derivative polynomial before falling
+back to the bounded degree-band and derivative checks.
+
+The new checks certified both differences at `(0,1,3)` in about 34
+and 30 seconds and at `(0,2,3)` in about 41 and 38 seconds. Both
+slices passed kernel replay and the permitted-axiom audit.
+
+At `(0,2,5)` both differences passed in about 29 and 31 seconds.
+All nineteen representative exclusions are now Lean-verified. The
+combined theorem excludes unit Jones for seven alternating squared
+runs with exactly three longer runs in either generator order.
+`Proofs/FourStrandSquaredSevenThreeLongComplete.lean` combines this
+with the at-most-two-long and at-most-six-run results. For the
+normalized fifth power or its mirror, unit Jones implies unknottedness
+when its factor has at most seven nonempty alternating squared runs
+and, at seven runs, at most three runs longer than two squares.
+The new modules passed kernel replay and the permitted-axiom audit.

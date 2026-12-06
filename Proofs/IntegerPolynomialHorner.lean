@@ -221,5 +221,97 @@ theorem mem_integerRoots {p : HornerPolynomial} {roots : List Int} {x : Int}
       apply List.mem_filter.mpr
       refine ⟨List.mem_map.mpr ⟨(x+B).toNat, List.mem_range.mpr ?_, ?_⟩, beq_iff_eq.mpr zero⟩ <;> omega
 
+-- The absolute leading term and the sum of the absolute lower terms at a radius.
+private def envelope (radius : Nat) : List Int → Nat × Nat
+  | [] => (0,0)
+  | c::cs =>
+    let (leading,lower) := envelope radius cs
+    if leading = 0 then (c.natAbs,0) else (radius*leading,c.natAbs+radius*lower)
+
+private theorem envelope_zero_of_eval (x : Int) (xNz : x.natAbs ≠ 0) (p : List Int)
+    (zero : (envelope x.natAbs p).1 = 0) : evaluate x p = 0 := by
+  induction p with
+  | nil => rfl
+  | cons c cs ih =>
+    by_cases h : (envelope x.natAbs cs).1 = 0
+    · have hc : c = 0 := Int.natAbs_eq_zero.mp (by simpa [envelope,h] using zero)
+      simp [evaluate,hc,ih h]
+    · simp [envelope,h,Nat.mul_eq_zero,xNz] at zero
+
+private theorem leading_le_abs_add_lower (x : Int) (xNz : x.natAbs ≠ 0) (p : List Int) :
+    (envelope x.natAbs p).1 ≤ (evaluate x p).natAbs + (envelope x.natAbs p).2 := by
+  induction p with
+  | nil => simp [envelope,evaluate]
+  | cons c cs ih =>
+    by_cases h : (envelope x.natAbs cs).1 = 0
+    · simp [envelope,h,evaluate,envelope_zero_of_eval x xNz cs h]
+    · simp only [envelope,h,ite_false]
+      have scaled := Nat.mul_le_mul_left x.natAbs ih
+      rw [Nat.mul_add,← Int.natAbs_mul] at scaled
+      have split : x * evaluate x cs = evaluate x (c::cs) + (-c) := by simp [evaluate]; omega
+      have triangle := Int.natAbs_add_le (evaluate x (c::cs)) (-c)
+      rw [← split,Int.natAbs_neg] at triangle
+      omega
+
+private theorem envelope_compare (a b : Nat) (aPos : 0 < a) (ab : a ≤ b) (p : List Int) :
+    ((envelope a p).1 = 0 ↔ (envelope b p).1 = 0) ∧
+    (envelope a p).1 ≤ (envelope b p).1 ∧
+    (envelope b p).2 * (envelope a p).1 ≤ (envelope a p).2 * (envelope b p).1 := by
+  have bPos : 0 < b := Nat.lt_of_lt_of_le aPos ab
+  induction p with
+  | nil => simp [envelope]
+  | cons c cs ih =>
+    obtain ⟨eqZero,leLeading,leWeighted⟩ := ih
+    by_cases small : (envelope a cs).1 = 0
+    · simp [envelope,small,eqZero.mp small]
+    · have big : (envelope b cs).1 ≠ 0 := fun h => small (eqZero.mpr h)
+      simp only [envelope,small,big,ite_false]
+      have aNz : a ≠ 0 := Nat.ne_of_gt aPos
+      have bNz : b ≠ 0 := Nat.ne_of_gt bPos
+      have main := Nat.mul_le_mul ab leLeading
+      refine ⟨by simp [Nat.mul_eq_zero,small,big,aNz,bNz],main,?_⟩
+      rw [Nat.add_mul,Nat.add_mul]
+      apply Nat.add_le_add (Nat.mul_le_mul_left c.natAbs main)
+      calc
+        b*(envelope b cs).2*(a*(envelope a cs).1) =
+            (a*b)*((envelope b cs).2*(envelope a cs).1) := by ac_rfl
+        _ ≤ (a*b)*((envelope a cs).2*(envelope b cs).1) := Nat.mul_le_mul_left _ leWeighted
+        _ = a*(envelope a cs).2*(b*(envelope b cs).1) := by ac_rfl
+
+/-- Test whether the magnitude of the leading term exceeds the sum of
+the magnitudes of all lower terms at the given positive radius. -/
+def leadingDominates (p : HornerPolynomial) (radius : Nat) : Bool :=
+  if radius = 0 then false else
+    let (leading,lower) := envelope radius p.coefficients
+    lower < leading
+
+/-- If the leading term dominates at the specified radius, every
+integer root lies strictly inside that radius. -/
+theorem natAbs_lt_of_leadingDominates {p : HornerPolynomial} {x : Int} {radius : Nat}
+    (dominates : p.leadingDominates radius = true) (root : p.eval x = 0) :
+    x.natAbs < radius := by
+  by_cases zero : radius = 0
+  · simp [leadingDominates,zero] at dominates
+  have radiusPos : 0 < radius := Nat.pos_of_ne_zero zero
+  have small : (envelope radius p.coefficients).2 < (envelope radius p.coefficients).1 := by
+    simpa [leadingDominates,zero] using dominates
+  apply Classical.byContradiction
+  intro outside
+  have ab : radius ≤ x.natAbs := by omega
+  obtain ⟨_,main,weighted⟩ := envelope_compare radius x.natAbs radiusPos ab p.coefficients
+  have bigPos : 0 < (envelope x.natAbs p.coefficients).1 := by omega
+  have strict := Nat.mul_lt_mul_of_pos_right small bigPos
+  have lt : (envelope x.natAbs p.coefficients).2 * (envelope radius p.coefficients).1 <
+      (envelope x.natAbs p.coefficients).1 * (envelope radius p.coefficients).1 := by
+    rw [Nat.mul_comm (envelope x.natAbs p.coefficients).1]
+    exact Nat.lt_of_le_of_lt weighted strict
+  have strictTail : (envelope x.natAbs p.coefficients).2 < (envelope x.natAbs p.coefficients).1 :=
+    Nat.lt_of_mul_lt_mul_right lt
+  have point := leading_le_abs_add_lower x (by omega) p.coefficients
+  change evaluate x p.coefficients = 0 at root
+  rw [root] at point
+  simp at point
+  omega
+
 end HornerPolynomial
 end Jones

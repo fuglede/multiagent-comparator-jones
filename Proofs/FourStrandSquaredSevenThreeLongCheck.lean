@@ -255,11 +255,49 @@ private def rejectsByBoundedCaps (i j k : Fin 7) (n : Numerators) (d bound : Int
   let radius := bound.toNat
   (List.range (2*radius+1)).all fun offset => !acceptsRoot i j k n d ((offset : Int)-radius)
 
+private def excludesByTightRoots (i j k : Fin 7) (n : Numerators) (d : Int)
+    (p : HornerPolynomial) : Bool :=
+  match ([6,12,24,48] : List Nat).find? p.leadingDominates with
+  | none => false
+  | some B =>
+    (List.range (2*B-1)).all fun offset =>
+      let t := (offset : Int) - (B-1)
+      (t != 0 && p.lowestCoefficient % t != 0) || p.eval t != 0 || !acceptsRoot i j k n d t
+
+private theorem excludesByTightRoots_sound (i j k : Fin 7) (n : Numerators) (d t : Int)
+    (p : HornerPolynomial) (checked : excludesByTightRoots i j k n d p = true)
+    (root : p.eval t = 0) : acceptsRoot i j k n d t = false := by
+  unfold excludesByTightRoots at checked
+  cases selected : ([6,12,24,48] : List Nat).find? p.leadingDominates with
+  | none => simp [selected] at checked
+  | some radius =>
+    simp only [selected] at checked
+    have inside := HornerPolynomial.natAbs_lt_of_leadingDominates (List.find?_some selected) root
+    let offset := (t+(radius:Int)-1).toNat
+    have offsetEq : (offset:Int) = t+radius-1 := Int.toNat_of_nonneg (by omega)
+    have mem : offset ∈ List.range (2*radius-1) := List.mem_range.mpr (by omega)
+    have reject := List.all_eq_true.mp checked offset mem
+    have point : (offset:Int)-((radius:Int)-1) = t := by omega
+    rw [point] at reject
+    by_cases zero : t = 0
+    · have rootAtZero : p.eval 0 = 0 := zero ▸ root
+      simpa [zero,rootAtZero] using reject
+    · have divides := Int.emod_eq_zero_of_dvd (HornerPolynomial.dvd_lowestCoefficient zero root)
+      simpa [root,divides] using reject
+
+private def CoreCurveExclusion (i j k : Fin 7) (n : Numerators) (d z : Int) : Prop :=
+  ∀ t, (sevenSquaredIntegralCorePolynomial n z).eval t = 0 → acceptsRoot i j k n d t = false
+
+private theorem coreCurveExclusion_of_integral (i j k : Fin 7) (n : Numerators) (d z : Int)
+    (checked : excludesCurveByIntegralCore i j k n d z = true) : CoreCurveExclusion i j k n d z := by
+  intro t root
+  exact excludesByPolynomialRoots_sound i j k n d t _ (Bool.and_eq_true_iff.mp checked).2 root
+
 private def CurveCheckEvidence (constantBlocks : Bool) (i j k : Fin 7) (p : Shape) (z : Int)
     (f : ExponentCurve) : Prop :=
   let n := sevenSquaredThreeNumerator i j k p z f
   excludesCurve constantBlocks i j k p z f = true ∨
-    excludesCurveByIntegralCore i j k n f.denominator z = true ∨
+    CoreCurveExclusion i j k n f.denominator z ∨
     (pairIsConstant f = true ∧ rejectsConstantPair i j k n z = true) ∨
     rejectsByBoundedCaps i j k n f.denominator (sevenSquaredThreeParameterBound i j k p z f) = true
 
@@ -285,7 +323,7 @@ private theorem excludesCurveWithBoundedCaps_cases (i j k : Fin 7) (p : Shape) (
     simp only [potential,ite_true]
     simp only [Bool.or_eq_true] at checked
     rcases checked with integral | trace | fallback
-    · exact Or.inr (Or.inl (by simpa only [storedNumerators_eq] using integral))
+    · exact Or.inr (Or.inl (coreCurveExclusion_of_integral i j k _ _ _ (by simpa only [storedNumerators_eq] using integral)))
     · exact Or.inl (by simp [trace])
     · split at fallback
       · exact Or.inr (Or.inr (Or.inr (by simpa only [storedNumerators_eq] using fallback)))
@@ -296,7 +334,7 @@ private theorem excludesCurveWithBoundedCaps_cases (i j k : Fin 7) (p : Shape) (
     exact Or.inl (by simp [notPotential])
 
 private inductive CurveCheck where
-  | derivative | constantPairs | boundedCaps
+  | derivative | constantPairs | boundedCaps | tightRoots
 
 private def checkCurve (method : CurveCheck) (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
   match method with
@@ -305,13 +343,22 @@ private def checkCurve (method : CurveCheck) (i j k : Fin 7) (p : Shape) (z : In
   | .boundedCaps => if pairIsConstant f then excludesCurveCheckingPairs true i j k p z f
                     else excludesCurveWithBoundedCaps i j k p z f
 
+  | .tightRoots =>
+    let n := storedNumerators (sevenSquaredThreeNumerator i j k p z f)
+    let d := f.denominator
+    if pairIsConstant f then excludesCurveCheckingPairs true i j k p z f
+    else if canBeLong (n i) d && canBeLong (n j) d && canBeLong (n k) d then
+      excludesByTightRoots i j k n d (sevenSquaredIntegralCorePolynomial n z) ||
+        excludesCurveWithBoundedCaps i j k p z f
+    else excludesCurveWithBoundedCaps i j k p z f
+
 private theorem checkCurve_cases (method : CurveCheck) (i j k : Fin 7) (p : Shape) (z : Int)
     (f : ExponentCurve) (checked : checkCurve method i j k p z f = true) : CurveCheckEvidence true i j k p z f := by
   have old {pairs : Bool} (success : excludesCurveCheckingPairs pairs i j k p z f = true) :
       CurveCheckEvidence true i j k p z f := by
     rcases excludesCurveCheckingPairs_cases pairs i j k p z f success with original | quartic | fixed
     · exact Or.inl original
-    · exact Or.inr (Or.inl quartic)
+    · exact Or.inr (Or.inl (coreCurveExclusion_of_integral i j k _ _ _ quartic))
     · exact Or.inr (Or.inr (Or.inl fixed))
   cases method with
   | derivative => exact old checked
@@ -322,6 +369,22 @@ private theorem checkCurve_cases (method : CurveCheck) (i j k : Fin 7) (p : Shap
     split at checked
     · exact old checked
     · exact excludesCurveWithBoundedCaps_cases i j k p z f checked
+
+  | tightRoots =>
+    unfold checkCurve at checked
+    dsimp only at checked
+    split at checked
+    · exact old checked
+    · split at checked
+      · rcases Bool.or_eq_true_iff.mp checked with tight | bounded
+        · apply Or.inr ∘ Or.inl
+          intro t root
+          have passed := excludesByTightRoots_sound i j k
+            (storedNumerators (sevenSquaredThreeNumerator i j k p z f)) f.denominator t
+            _ tight (by simpa only [storedNumerators_eq] using root)
+          simpa only [storedNumerators_eq] using passed
+        · exact excludesCurveWithBoundedCaps_cases i j k p z f bounded
+      · exact excludesCurveWithBoundedCaps_cases i j k p z f checked
 
 /-- Check each area curve's modular trace residues before constructing
 its derivative polynomial. -/
@@ -563,15 +626,15 @@ private theorem unitJones_impossible_of_checkTemplate (constantBlocks : Bool)
   have evidence := verified z zMem rfl unit curve curveMem
   dsimp only [CurveCheckEvidence] at evidence
   rcases evidence.symm with (integralCore | ⟨fixed,rejected⟩ | bounded) | slice
-  · have splitCore := Bool.and_eq_true_iff.mp integralCore
-    have values (h : Fin 7) : (n h).eval t = w h := by
+  · have values (h : Fin 7) : (n h).eval t = w h := by
       have value : (n h).eval t / d₀ = w h := (exponents h).2.2
       simpa only [dOne,Int.ediv_one] using value
     have coreRoot : HornerPolynomial.eval t (sevenSquaredIntegralCorePolynomial n z) = 0 := by
       rw [eval_sevenSquaredIntegralCorePolynomial]
       simp only [values]
       exact core
-    have reject := excludesByPolynomialRoots_sound i j k n d₀ t _ splitCore.2 coreRoot
+    have reject := integralCore t coreRoot
+    change acceptsRoot i j k n d₀ t = false at reject
     unfold acceptsRoot at reject
     dsimp only at reject
     rw [wd] at reject
@@ -859,6 +922,10 @@ def sevenThreeLongDifferenceCheckingPairs (i j k : Fin 7) (z : Int) : Bool :=
 def sevenThreeLongDifferenceWithBoundedCaps (i j k : Fin 7) (z : Int) : Bool :=
   groupedDifferenceCheck .boundedCaps i j k z
 
+/-- Try a strict root bound and divisibility before the degree-band check. -/
+def sevenThreeLongDifferenceWithTightRoots (i j k : Fin 7) (z : Int) : Bool :=
+  groupedDifferenceCheck .tightRoots i j k z
+
 private def groupedDifferenceBatch (method : CurveCheck) (i j k h : Fin 7) (z residue : Int) : Bool :=
   (sevenSquaredExponentTemplates fun a => if a = h then [residue] else sevenThreeLongModFourChoices i j k a).all
     (checkResidueTemplate method i j k z)
@@ -874,6 +941,10 @@ def sevenThreeLongDifferenceBatchCheckingPairs (i j k h : Fin 7) (z residue : In
 /-- Restrict the check with bounded degree bands to a prescribed short residue. -/
 def sevenThreeLongDifferenceBatchWithBoundedCaps (i j k h : Fin 7) (z residue : Int) : Bool :=
   groupedDifferenceBatch .boundedCaps i j k h z residue
+
+/-- A short-residue batch with the tightened root check. -/
+def sevenThreeLongDifferenceBatchWithTightRoots (i j k h : Fin 7) (z residue : Int) : Bool :=
+  groupedDifferenceBatch .tightRoots i j k h z residue
 
 private theorem groupedDifferenceCheck_of_batches (method : CurveCheck) (i j k h : Fin 7) (z : Int)
     (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
@@ -902,6 +973,13 @@ theorem sevenThreeLongDifferenceWithBoundedCaps_of_batches (i j k h : Fin 7) (z 
     (batches : ∀ r ∈ ([1,2,3] : List Int), sevenThreeLongDifferenceBatchWithBoundedCaps i j k h z r = true) :
     sevenThreeLongDifferenceWithBoundedCaps i j k z = true :=
   groupedDifferenceCheck_of_batches .boundedCaps i j k h z hi hj hk batches
+
+/-- The three short-residue batches cover the tightened root check. -/
+theorem sevenThreeLongDifferenceWithTightRoots_of_batches (i j k h : Fin 7) (z : Int)
+    (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (batches : ∀ r ∈ ([1,2,3] : List Int), sevenThreeLongDifferenceBatchWithTightRoots i j k h z r = true) :
+    sevenThreeLongDifferenceWithTightRoots i j k z = true :=
+  groupedDifferenceCheck_of_batches .tightRoots i j k h z hi hj hk batches
 
 private theorem unitJones_impossible_of_groupedDifference (method : CurveCheck)
     (v : BraidWord 3) (a b c d e f g : KernelRun)
@@ -1006,6 +1084,24 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_with_bounded_c
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
   unitJones_impossible_of_groupedDifference .boundedCaps
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk
+    (fun z hz _ => verified z hz) long short factor
+
+/-- The tighter integer-root check gives the Jones obstruction for
+the three chosen longer positions. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_with_tight_roots
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : ∀ z ∈ ([0,1] : List Int), sevenThreeLongDifferenceWithTightRoots i j k z = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  unitJones_impossible_of_groupedDifference .tightRoots
     v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk
     (fun z hz _ => verified z hz) long short factor
 
