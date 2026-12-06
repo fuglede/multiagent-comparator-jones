@@ -11,7 +11,7 @@ open BarNatanConjugation (monomialComplex)
 open Pivot (Above BoundsAbove supportedIn add scale zero)
 open UnreducedCube (parity_add parity_mul eq_twice_of_parity_false)
 
-private theorem modTwo_difference (b : Braid) (v w : State b.word → Int) :
+theorem modTwo_difference (b : Braid) (v w : State b.word → Int) :
     ReducedScalars.modTwo (fun t => v t - w t) =
       add (ReducedScalars.modTwo v) (ReducedScalars.modTwo w) := by
   funext t
@@ -19,7 +19,7 @@ private theorem modTwo_difference (b : Braid) (v w : State b.word → Int) :
   rw [show v t - w t = v t + (-1) * w t from by omega,
     parity_add,parity_mul,show UnreducedCube.parity (-1) = true by decide,Bool.true_and]
 
-private theorem modTwo_upper_cycle_of_double (b : Braid) (cutoff p : Int) {v u : State b.word → Int}
+theorem modTwo_upper_cycle_of_double (b : Braid) (cutoff p : Int) {v u : State b.word → Int}
     (high : integralSupportedAbove cutoff v) (degree : ∀ t, t.bidegree.1 ≠ p → v t = 0)
     (twice : integralSpecialization v = fun t => 2 * u t) :
     Above (fun t => t.bidegree.2) cutoff (ReducedScalars.modTwo v) ∧

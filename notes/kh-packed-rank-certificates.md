@@ -1298,3 +1298,44 @@ The affected modules passed targeted builds, kernel replay,
 and the permitted-axiom audit in Lean 4.36.0. The small checks
 instantiate the uniform annihilator on the unknot and verify
 the class of order eight in the five-generator example.
+
+## Canonical congruences and the cyclic order
+
+A canonical cochain above a rationally excluded cutoff with
+differential divisible by a positive power of two gives an
+upper torsion class of that exact order. If a smaller power
+were an upper boundary, subtracting an even correction would
+give an integral upper cocycle with odd canonical coefficient.
+In the positive exceptional cut, a highest-order generator
+gives the reverse implication. Its doubled preimage has the
+unique nonzero binary upper class in degree zero and so has odd
+canonical coefficient. The largest modulus admitting a canonical
+upper cochain is exactly the order of the cyclic two-primary
+group.
+[Canonical congruence profile](../Proofs/KhovanovRankFiveUpperCongruence.lean)
+
+Full-complex saturation lifts a canonical cochain modulo a
+power of two to an integral cocycle with the same lower
+congruence. Its difference from its canonical multiple is
+killed by an odd integer in full homology. Inverting the
+resulting odd coefficient modulo the power of two shows that
+one can use the fixed integral canonical vector as the right
+hand side of the lower boundary equation.
+[Odd boundary multiple](../Proofs/KhovanovRationalFiltrationScalarComparison.lean)
+[Fixed lower congruence](../Proofs/KhovanovRankFiveUpperCongruence.lean)
+
+The executable certificate checks an integral coefficient list
+on the degree-minus-one states below the cutoff. Lean verifies
+soundness and completeness for this form of boundary witness.
+There is also a sound obstruction certificate using a row of
+weights that annihilates the boundary columns and detects the
+canonical vector. In the exceptional case, an accepted mod-four
+obstruction fixes the cyclic order at two.
+[Boundary and obstruction checkers](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds, kernel replay, and the permitted-axiom
+audit passed. A single negative stabilization exercises both
+checkers modulo four. Its coefficient list [-1] certifies the
+boundary at cutoff zero, and its weight list [1,0] certifies
+failure at cutoff one. The unknot checks confirm both cutoff
+outcomes as well.

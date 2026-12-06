@@ -127,7 +127,11 @@ private theorem canonical_homological_zero {t : State word}
   rw [canonical]
   exact BarNatanColoring.canonical_homological_degree word
 
-private theorem canonicalCoordinate_projectHomological (v : State word → Int) :
+theorem canonicalVector_eq_zero_off_degree_zero {t : State word} (off : t.bidegree.1 ≠ 0) :
+    canonicalVector word t = 0 :=
+  IntegralIdempotents.canonicalVector_off (fun same => off (canonical_homological_zero same))
+
+theorem canonicalCoordinate_projectHomological (v : State word → Int) :
     canonicalCoordinate word (projectHomological 0 v) = canonicalCoordinate word v := by
   unfold canonicalCoordinate
   apply congrArg List.sum
@@ -251,6 +255,21 @@ theorem rationalClassAbove_of_modTwo_of_upper_saturated (b : Braid) (cutoff : In
 of the quotient by the upper quantum subcomplex. -/
 def projectBelow (cutoff : Int) (v : State word → Int) (t : State word) : Int :=
   if t.bidegree.2 < cutoff then v t else 0
+
+/-- The lower quotient differential depends only on input coordinates
+strictly below the cutoff. -/
+theorem integralSpecialization_agrees_below (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (u v : State b.word → Int) (agree : ∀ t, t.bidegree.2 < cutoff → u t = v t) :
+    ∀ t, t.bidegree.2 < cutoff → integralSpecialization u t = integralSpecialization v t := by
+  intro t below
+  have high : integralSupportedAbove cutoff (fun s => u s - v s) := by
+    intro s off
+    change u s - v s = 0
+    rw [agree s off,Int.sub_self]
+  have same := integral_preserves_quantum b knot cutoff _ high t below
+  rw [integralSpecialization_difference] at same
+  change integralSpecialization u t - integralSpecialization v t = 0 at same
+  omega
 
 /-- Saturation at two of boundaries after projection below the cutoff. -/
 def lowerBoundariesSaturatedAtTwo (word : BraidWord n) (cutoff : Int) : Prop :=
@@ -447,6 +466,42 @@ private theorem odd_boundary_or_order_two_multiple {α : Type} {d : (α → Int)
       · obtain ⟨w, hw⟩ := existsHalf
         exact ih _ shrink _ rfl halfNonzero w hw
       · exact .inr ⟨m / 2, ⟨u,even⟩, fun w hw => existsHalf ⟨w,hw⟩⟩
+
+/-- The difference between an integral cycle and its canonical
+multiple is killed in full homology by an odd integer. -/
+theorem integral_canonical_difference_odd_boundary (b : Braid) (knot : IsKnot b)
+    (z : State b.word → Int) (closed : integralSpecialization z = fun _ => 0) :
+    ∃ a : Int, parity a = true ∧ ∃ w,
+      integralSpecialization w = fun t => a * (z t - canonicalCoordinate b.word z * canonicalVector b.word t) := by
+  let c : (specializedComplex b.word).Cycle := ⟨rationalize z,by
+    change specializedDifferential b.word (rationalize z) = RationalFiltration.zero
+    rw [← rationalize_integralSpecialization,closed]
+    rfl⟩
+  obtain ⟨w,hw⟩ := canonicalCycle_boundary_difference b knot c
+  obtain ⟨m,nonzero,v,lift⟩ := integral_multiple (states b.word) mem_states w
+  have scaled : rationalize (integralSpecialization v) =
+      RationalFiltration.scale (m : Rat) (specializedDifferential b.word w) := by
+    rw [rationalize_integralSpecialization,
+      show rationalize v = RationalFiltration.scale (m : Rat) w from lift,
+      (specializedDifferential b.word).map_scale]
+  let diff (t : State b.word) := z t - canonicalCoordinate b.word z * canonicalVector b.word t
+  have direct : integralSpecialization v = fun t => m * diff t := by
+    funext t
+    apply Rat.intCast_inj.mp
+    have equality := congrFun scaled t
+    change (integralSpecialization v t : Rat) =
+      (m : Rat) * specializedDifferential b.word w t at equality
+    have value := congrFun hw t
+    change specializedDifferential b.word w t =
+      (z t : Rat) - canonicalCoordinateRat b.word (rationalize z) * (canonicalVector b.word t : Rat) at value
+    rw [canonicalCoordinateRat_rationalize] at value
+    rw [value] at equality
+    simpa only [diff,Rat.intCast_mul,Rat.intCast_sub] using equality
+  rcases odd_boundary_or_order_two_multiple diff m nonzero v direct with
+    odd | ⟨a,⟨w',hw'⟩,no⟩
+  · exact odd
+  · obtain ⟨z',hz'⟩ := integralSpecialization_saturatedAtTwo b knot (fun t => a * diff t) w' hw'
+    exact (no z' hz').elim
 
 /-- Saturation at two in the quotient by the upper subcomplex lets
 a rational canonical representative give a binary one at the same cutoff. -/
