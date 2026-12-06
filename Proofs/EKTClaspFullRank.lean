@@ -7,9 +7,9 @@ namespace Jones.EKT
 
 open SparseLaurent
 
-private abbrev TwistPoint := Int × Int × Int
+abbrev TwistPoint := Int × Int × Int
 
-private def TwistEquation.holdsAt (row : TwistEquation) (point : TwistPoint) : Prop :=
+def TwistEquation.holdsAt (row : TwistEquation) (point : TwistPoint) : Prop :=
   row.value point.1 point.2.1 point.2.2 = 0
 
 private def rowsCheck (rows : List TwistEquation) (point : TwistPoint) : Bool :=
@@ -19,7 +19,8 @@ private theorem rowsCheck_iff (rows : List TwistEquation) (point : TwistPoint) :
     rowsCheck rows point = true ↔ ∀ row ∈ rows, row.holdsAt point := by
   simp only [rowsCheck, List.all_eq_true, beq_iff_eq, TwistEquation.holdsAt]
 
-private def fullRankPoints : List (List TwistEquation) → Option (List TwistPoint)
+/-- Collect the integer solutions when every system has full rank. -/
+def fullRankPoints : List (List TwistEquation) → Option (List TwistPoint)
   | [] => some []
   | rows :: rest =>
     match TwistEquation.intersectionOfRows? rows, fullRankPoints rest with
@@ -37,7 +38,7 @@ private theorem exists_mem_cons {α : Type} {p : α → Prop} {first : α} {rest
     · exact ⟨first,List.mem_cons_self,holds⟩
     · exact ⟨x,List.mem_cons_of_mem _ member,holds⟩
 
-private theorem fullRankPoints_spec {systems : List (List TwistEquation)} {points : List TwistPoint}
+theorem fullRankPoints_spec {systems : List (List TwistEquation)} {points : List TwistPoint}
     (finished : fullRankPoints systems = some points) (point : TwistPoint) :
     point ∈ points ↔ ∃ rows ∈ systems, ∀ row ∈ rows, row.holdsAt point := by
   induction systems generalizing points with
@@ -65,7 +66,7 @@ private theorem fullRankPoints_spec {systems : List (List TwistEquation)} {point
         rw [← finished, exists_mem_cons, thisSystem, ← rest]
         by_cases check : rowsCheck rows candidate = true <;> simp [check]
 
-private def parityMatches (a b c : Int) (point : TwistPoint) : Bool :=
+def parityMatches (a b c : Int) (point : TwistPoint) : Bool :=
   point.1%2 == a%2 && point.2.1%2 == b%2 && point.2.2%2 == c%2
 
 /-- Return the unit-Jones triples in the indicated parity class, provided
@@ -141,7 +142,8 @@ theorem TripleTwistClasp.unit_iff_mem_unitTriplesInParity (clasp : TripleTwistCl
     clasp.unit_iff_mem_unitTriplesInParityWithWrithe left middle right (.ofConstant writhe) a b c points
       ha hb hc finished
 
-private def collectPoints {α : Type} (f : α → Option (List TwistPoint)) :
+/-- Combine lists of points when every member has a finite result. -/
+def collectPoints {α : Type} (f : α → Option (List TwistPoint)) :
     List α → Option (List TwistPoint)
   | [] => some []
   | first :: rest =>
@@ -149,7 +151,7 @@ private def collectPoints {α : Type} (f : α → Option (List TwistPoint)) :
     | some pts, some tail => some (pts ++ tail)
     | _, _ => none
 
-private theorem collectPoints_spec {α : Type} (f : α → Option (List TwistPoint))
+theorem collectPoints_spec {α : Type} (f : α → Option (List TwistPoint))
     {classes : List α} {points : List TwistPoint} (finished : collectPoints f classes = some points)
     (point : TwistPoint) :
     point ∈ points ↔ ∃ cls ∈ classes, ∃ pts, f cls = some pts ∧ point ∈ pts := by
@@ -166,7 +168,7 @@ private theorem collectPoints_spec {α : Type} (f : α → Option (List TwistPoi
         rw [← finished, List.mem_append, exists_mem_cons, ← ih more]
         simp [current]
 
-private theorem collectPoints_has_points {α : Type} (f : α → Option (List TwistPoint))
+theorem collectPoints_has_points {α : Type} (f : α → Option (List TwistPoint))
     {classes : List α} {points : List TwistPoint} (finished : collectPoints f classes = some points)
     (cls : α) (member : cls ∈ classes) : ∃ pts, f cls = some pts := by
   induction classes generalizing points with

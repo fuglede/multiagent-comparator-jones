@@ -1353,3 +1353,40 @@ The batches took about 14 and 39 seconds with the pinned Lean
 toolchain. The eight changed proof modules passed targeted kernel
 replay. The axiom audit of the solver and clasp theorems found only
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Laurent classification of the remaining three-site placements
+
+`EKTClaspDyadicPoints.lean` extracts the integer triples from the
+parameter-two systems when all surviving systems have rank three.
+It checks the parity and uses the fourteen-state Laurent transfer
+on a word with the prescribed net twist lengths. Lean proves that
+the transfer tests the unit condition for every sign list with those
+lengths. A completed classification lists exactly the triples admitting
+a unit-Jones orientation compatible with both clasp ends.
+
+The executable Lean survey completed all 75 groups. It reproduced
+the 602 exclusions at two. Every surviving system across the other
+34 groups had rank three. The Laurent test passed for 1,103 distinct
+placement and twist-triple pairs across those 835 placements. Together
+with the earlier tests, 3,572 of the 4,455 placements are excluded
+and each of the other 883 has at least one unit-Jones assignment.
+The counts classify the polynomial in the three-site clasp family.
+
+```sh
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean points 0 12
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean points 12 23
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean points 35 40
+```
+
+The three batches took between 26 and 34 seconds each. The three
+changed proof modules passed targeted kernel replay. The axiom audit
+of the classification found only the permitted axioms. A separate
+kernel check verified the Laurent transfer for sites `(0,0)`, `(1,0)`,
+and `(4,0)` with lengths `(-5,-1,1)` and writhe three.
+
+In an exploratory Lean Artin check on the first 12 groups, 33 of the
+376 assignments matched a first-cut candidate and another 325 matched
+an existing checked clasp representative with right-reversing fuel
+128. The other 18 require further identification. This check compares
+open clasp words and leaves the knot classification to diagram or
+Markov certificates.

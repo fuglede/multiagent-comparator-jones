@@ -192,21 +192,23 @@ theorem claspDyadicHasSystem_iff (key : List Int) (a b c : Int) (writhe : TwistE
     claspDyadicHasSystem key a b c writhe = true ↔ ∃ result, result ∈ claspDyadicSystems key a b c writhe :=
   DyadicShift.hasZeroSystemWith_iff _ _ _ _ _ _
 
+abbrev ClaspDyadicClass := TwistPoint × TwistEquation
+
 /-- The parity classes whose propagated bottom directions fit the clasp. -/
 def TripleTwistClasp.compatibleDyadicClasses (clasp : TripleTwistClasp) (top : ClaspDirections) :
-    List ((Int × Int × Int) × TwistEquation) :=
+    List ClaspDyadicClass :=
   parityClasses.filterMap fun (a,b,c) =>
     let bottom := (clasp.twistEntryDirections top a b c).2.2.2
     if claspEndsPair bottom then some ((a,b,c),clasp.orientedWritheForm top claspBoxWrithe a b c)
     else none
 
 def TripleTwistClasp.representativeDyadicClasses (clasp : TripleTwistClasp) :
-    List ((Int × Int × Int) × TwistEquation) :=
+    List ClaspDyadicClass :=
   clasp.compatibleDyadicClasses (claspPairedDirections true true) ++
     clasp.compatibleDyadicClasses (claspPairedDirections true false)
 
 def claspDyadicHasSystemInClasses (key : List Int)
-    (classes : List ((Int × Int × Int) × TwistEquation)) : Bool :=
+    (classes : List ClaspDyadicClass) : Bool :=
   classes.any fun ((a,b,c),writhe) => claspDyadicHasSystem key a b c writhe
 
 /-- Check the two representative top orientations and their compatible
@@ -216,12 +218,13 @@ def claspAtSitesHasDyadicUnit (p q r : ClaspSite) : Bool :=
     (claspAtSites p q r).representativeDyadicClasses
 
 private theorem fixedTop_has_dyadic_class (p q r : ClaspSite)
-    (pq : p.1.val ≤ q.1.val) (qr : q.1.val ≤ r.1.val)
     (left middle right : List Sign) (top : ClaspDirections)
     (bottomFits : claspEndsPair (orientClaspWord ((claspAtSites p q r).word left middle right) top).2)
     (unit : orientedClaspJones ((claspAtSites p q r).word left middle right) top = oneCoefficient) :
-    ((claspAtSites p q r).compatibleDyadicClasses top).any (fun ((a,b,c),writhe) =>
-      claspDyadicHasSystem (claspSiteTripleProfileKey p q r) a b c writhe) = true := by
+    ∃ writhe, ((twistWrithe left % 2,twistWrithe middle % 2,twistWrithe right % 2),writhe) ∈
+        (claspAtSites p q r).compatibleDyadicClasses top ∧
+      coefficient ((claspAtSites p q r).normalized left middle right
+        (writhe.value (twistWrithe left) (twistWrithe middle) (twistWrithe right))) = oneCoefficient := by
   let clasp := claspAtSites p q r
   let a := twistWrithe left % 2
   let b := twistWrithe middle % 2
@@ -239,24 +242,56 @@ private theorem fixedTop_has_dyadic_class (p q r : ClaspSite)
     change (if claspEndsPair (clasp.twistEntryDirections top a b c).2.2.2 then
       some ((a,b,c),writhe) else none) = some ((a,b,c),writhe)
     exact ite_eq_left compatible
+  refine ⟨writhe,fromClass,?_⟩
   have exactW := clasp.orientedClaspWrithe_eq top left middle right a b c ha hb hc
-  have polynomial :
-      coefficient (clasp.normalized left middle right (writhe.value (twistWrithe left)
-        (twistWrithe middle) (twistWrithe right))) = oneCoefficient := by
-    change orientedClaspJones (clasp.word left middle right) top = oneCoefficient at unit
-    unfold orientedClaspJones at unit
-    rw [exactW,claspDiagramBracket_eq] at unit
-    exact unit
-  have atTwo : evaluate 2 (clasp.normalized left middle right
-      (writhe.value (twistWrithe left) (twistWrithe middle) (twistWrithe right))) = 1 := by
-    rw [show (1 : Rat) = evaluate 2 [(0,1)] by decide +kernel]
-    apply evaluate_congr
-    intro e
-    rw [congrFun polynomial e]
-    simp [coefficient,oneCoefficient]
-  obtain ⟨system,member,_⟩ :=
-    (claspAtSites_evaluate_two_eq_one_iff_system p q r pq qr left middle right writhe a b c ha hb hc).mp atTwo
-  exact List.any_eq_true.mpr ⟨((a,b,c),writhe),fromClass,(claspDyadicHasSystem_iff _ _ _ _ _).mpr ⟨system,member⟩⟩
+  change orientedClaspJones (clasp.word left middle right) top = oneCoefficient at unit
+  unfold orientedClaspJones at unit
+  rw [exactW,claspDiagramBracket_eq] at unit
+  exact unit
+
+/-- A unit-Jones oriented clasp is unit in one of the representative classes
+at the parities of its three twist lengths. -/
+theorem claspAtSites_unit_has_dyadic_class (p q r : ClaspSite)
+    (left middle right : List Sign) (top : ClaspDirections)
+    (topFits : claspEndsPair top)
+    (bottomFits : claspEndsPair (orientClaspWord ((claspAtSites p q r).word left middle right) top).2)
+    (unit : orientedClaspJones ((claspAtSites p q r).word left middle right) top = oneCoefficient) :
+    ∃ writhe, ((twistWrithe left % 2,twistWrithe middle % 2,twistWrithe right % 2),writhe) ∈
+        (claspAtSites p q r).representativeDyadicClasses ∧
+      coefficient ((claspAtSites p q r).normalized left middle right
+        (writhe.value (twistWrithe left) (twistWrithe middle) (twistWrithe right))) = oneCoefficient := by
+  obtain ⟨other, represented⟩ := claspPairedDirections_complete top topFits
+  suffices existsClass : ∃ writhe,
+      ((twistWrithe left % 2,twistWrithe middle % 2,twistWrithe right % 2),writhe) ∈
+        (claspAtSites p q r).compatibleDyadicClasses (claspPairedDirections true other) ∧
+      coefficient ((claspAtSites p q r).normalized left middle right
+        (writhe.value (twistWrithe left) (twistWrithe middle) (twistWrithe right))) = oneCoefficient by
+    obtain ⟨writhe,member,polynomial⟩ := existsClass
+    refine ⟨writhe,?_,polynomial⟩
+    apply List.mem_append.mpr
+    cases other
+    · exact Or.inr member
+    · exact Or.inl member
+  rcases represented with same | reverse
+  · rw [← same]
+    exact fixedTop_has_dyadic_class p q r left middle right top bottomFits unit
+  · rw [← reverse]
+    apply fixedTop_has_dyadic_class p q r left middle right
+    · rw [orientClaspWord_reverse]
+      exact claspEndsPair_reverse _ bottomFits
+    · rw [orientedClaspJones_reverse]
+      exact unit
+
+/-- A normalized clasp that is unit at every parameter is unit at two. -/
+theorem TripleTwistClasp.evaluate_two_of_unit (clasp : TripleTwistClasp)
+    (left middle right : List Sign) (writhe : Int)
+    (polynomial : coefficient (clasp.normalized left middle right writhe) = oneCoefficient) :
+    evaluate 2 (clasp.normalized left middle right writhe) = 1 := by
+  rw [show (1 : Rat) = evaluate 2 [(0,1)] by decide +kernel]
+  apply evaluate_congr
+  intro e
+  rw [congrFun polynomial e]
+  simp [coefficient,oneCoefficient]
 
 /-- A unit-Jones oriented clasp must pass the exact dyadic system check. -/
 theorem claspAtSites_unit_has_dyadic_system (p q r : ClaspSite)
@@ -266,23 +301,13 @@ theorem claspAtSites_unit_has_dyadic_system (p q r : ClaspSite)
     (bottomFits : claspEndsPair (orientClaspWord ((claspAtSites p q r).word left middle right) top).2)
     (unit : orientedClaspJones ((claspAtSites p q r).word left middle right) top = oneCoefficient) :
     claspAtSitesHasDyadicUnit p q r = true := by
-  obtain ⟨other, represented⟩ := claspPairedDirections_complete top topFits
-  have existsClass :
-      ((claspAtSites p q r).compatibleDyadicClasses (claspPairedDirections true other)).any
-        (fun ((a,b,c),writhe) => claspDyadicHasSystem (claspSiteTripleProfileKey p q r) a b c writhe) = true := by
-    rcases represented with same | reverse
-    · rw [← same]
-      exact fixedTop_has_dyadic_class p q r pq qr left middle right top bottomFits unit
-    · rw [← reverse]
-      apply fixedTop_has_dyadic_class p q r pq qr left middle right
-      · rw [orientClaspWord_reverse]
-        exact claspEndsPair_reverse _ bottomFits
-      · rw [orientedClaspJones_reverse]
-        exact unit
-  simp only [claspAtSitesHasDyadicUnit,claspDyadicHasSystemInClasses,
-    TripleTwistClasp.representativeDyadicClasses,List.any_append,Bool.or_eq_true]
-  cases other
-  · exact Or.inr existsClass
-  · exact Or.inl existsClass
+  obtain ⟨writhe,fromClass,polynomial⟩ :=
+    claspAtSites_unit_has_dyadic_class p q r left middle right top topFits bottomFits unit
+  have atTwo := (claspAtSites p q r).evaluate_two_of_unit left middle right _ polynomial
+  obtain ⟨system,member,_⟩ :=
+    (claspAtSites_evaluate_two_eq_one_iff_system p q r pq qr left middle right writhe
+      (twistWrithe left % 2) (twistWrithe middle % 2) (twistWrithe right % 2)
+      (by simp) (by simp) (by simp)).mp atTwo
+  exact List.any_eq_true.mpr ⟨(_,writhe),fromClass,(claspDyadicHasSystem_iff _ _ _ _ _).mpr ⟨system,member⟩⟩
 
 end Jones.EKT
