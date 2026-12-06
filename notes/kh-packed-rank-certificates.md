@@ -322,3 +322,21 @@ supplies the total rank equality. The bidegree conclusion uses this
 explicit geometric input. Targeted kernel replays passed, and the axiom
 audit reported only the permitted Lean axioms. A small Lean example
 instantiates the basis theorem for the one-strand unknot.
+
+## The second Bar–Natan differential
+
+When the first differential on ordinary mod-two homology vanishes,
+the [second differential](../Proofs/KhovanovSecondBarNatanDifferential.lean)
+sends a cocycle \(z\) to the class of \(\delta w\), where \(dw=\delta z\)
+and \(\delta\) is the degree-two correction. Lean proves independence
+of both choices, additivity, square zero, and bidegree \((1,4)\).
+The homogeneous formula agrees with the quantum-rise-four part of
+the transferred differential in the concrete braid complexes.
+
+The [packed checker](../Proofs/KhovanovPackedRankCertificate.lean)
+verifies \(dz=0\), \(dw=\delta z\), and a separating functional for
+\(\delta w\). Every nonzero homogeneous second differential admits
+such a certificate. A trefoil example exercises the local checker
+using an ordinary cycle for \(w\). The example checks the three
+cochain conditions. The second differential interpretation requires
+global vanishing of the first differential.

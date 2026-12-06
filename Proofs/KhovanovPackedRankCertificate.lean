@@ -939,4 +939,85 @@ theorem findFirstDifferential_correct (b : Braid) (degree : Int × Int) :
       rw [add_zero]
       exact boundary
 
+private def correctionLiftDegree (degree : Int × Int) : Int × Int := (degree.1, degree.2+2)
+
+private def packedCorrectionLiftBoundary (b : Braid) (degree : Int × Int) (middle : List Nat) :
+    BitVec (bidegreeStates b.word (correctionDegree degree)).length :=
+  outgoingImage (bidegreeStates b.word (correctionDegree degree))
+    (chosenStates (bidegreeStates b.word (correctionLiftDegree degree)) middle)
+
+private theorem packedCorrectionLiftBoundary_eq (b : Braid) (degree : Int × Int) (middle : List Nat) :
+    packedCorrectionLiftBoundary b degree middle = pack (bidegreeStates b.word (correctionDegree degree))
+      ((LinearizedCube.complex b.word).d (degreeCochain b (correctionLiftDegree degree) middle)) :=
+  outgoingImage_eq _ _ (bidegreeStates_nodup _ _)
+
+/-- Check an ordinary cycle, a preimage of its first correction, and a
+non-boundary second correction. All matrices are local to the indicated
+bidegrees. -/
+def checkSecondCorrection (b : Braid) (degree : Int × Int) (source middle target : List Nat) (dual : Nat) : Bool :=
+  let mid := correctionLiftDegree degree
+  let tip := correctionDegree mid
+  degreeCycleClosed b degree source &&
+    (packedCorrection b degree source == packedCorrectionLiftBoundary b degree middle) &&
+    (packedCorrection b mid middle == degreeMask b tip target) &&
+    checkDegreeCycle b tip target dual
+
+theorem checkSecondCorrection_sound (b : Braid) (degree : Int × Int) (source middle target : List Nat)
+    (dual : Nat) (accepted : checkSecondCorrection b degree source middle target dual = true) :
+    ∃ z : (LinearizedCube.complex b.word).Cycle, supportedIn State.bidegree degree z.val ∧
+      ∃ w, supportedIn State.bidegree (degree.1, degree.2+2) w ∧
+        (LinearizedCube.complex b.word).d w = BarNatanConjugation.correction z.val ∧
+        ¬ ∃ u, (LinearizedCube.complex b.word).d u = BarNatanConjugation.correction w := by
+  let mid := correctionLiftDegree degree
+  let tip := correctionDegree mid
+  let w := degreeCochain b mid middle
+  obtain ⟨⟨⟨closed, first⟩, second⟩, targetCheck⟩ :
+      ((degreeCycleClosed b degree source = true ∧
+        packedCorrection b degree source = packedCorrectionLiftBoundary b degree middle) ∧
+        packedCorrection b mid middle = degreeMask b tip target) ∧ checkDegreeCycle b tip target dual = true := by
+    simpa only [checkSecondCorrection, Bool.and_eq_true, beq_iff_eq] using accepted
+  obtain ⟨_, targetSupport, outside⟩ := checkedCycle_properties b tip target dual targetCheck
+  have zGraded := degreeCochain_supported b degree source
+  have wGraded := degreeCochain_supported b mid middle
+  rw [packedCorrection_eq, packedCorrectionLiftBoundary_eq] at first
+  rw [packedCorrection_eq, degreeMask_eq] at second
+  have lifted := supported_eq_of_pack_eq (correctionDegree degree)
+    (BarNatanConcreteSaddles.correction_supported zGraded) (LinearizedCube.complex_bidegree wGraded) first
+  have image := supported_eq_of_pack_eq tip (BarNatanConcreteSaddles.correction_supported wGraded) targetSupport second
+  refine ⟨⟨degreeCochain b degree source, (degreeCycleClosed_correct b degree source).mp closed⟩,
+    zGraded, w, wGraded, lifted.symm, ?_⟩
+  have imageEq : BarNatanConjugation.correction w = degreeCochain b tip target := image
+  rw [imageEq]
+  exact outside
+
+/-- Every homogeneous two-step correction with non-boundary output
+admits a certificate for the packed checker. -/
+theorem exists_checkSecondCorrection (b : Braid) (degree : Int × Int)
+    (z : (LinearizedCube.complex b.word).Cycle) (zGraded : supportedIn State.bidegree degree z.val)
+    (w : Pivot.Vector (State b.word)) (wGraded : supportedIn State.bidegree (degree.1, degree.2+2) w)
+    (lifted : (LinearizedCube.complex b.word).d w = BarNatanConjugation.correction z.val)
+    (outside : ¬ ∃ u, (LinearizedCube.complex b.word).d u = BarNatanConjugation.correction w) :
+    ∃ source middle target dual, checkSecondCorrection b degree source middle target dual = true := by
+  let mid := correctionLiftDegree degree
+  let tip := correctionDegree mid
+  let d := LinearizedCube.complex b.word
+  let image := BarNatanConjugation.correction w
+  let source := maskIndices (pack (bidegreeStates b.word degree) z.val)
+  let middle := maskIndices (pack (bidegreeStates b.word mid) w)
+  let target := maskIndices (pack (bidegreeStates b.word tip) image)
+  have sourceEq : degreeCochain b degree source = z.val := degreeCochain_maskIndices_pack b degree zGraded
+  have middleEq : degreeCochain b mid middle = w := degreeCochain_maskIndices_pack b mid wGraded
+  have targetEq : degreeCochain b tip target = image :=
+    degreeCochain_maskIndices_pack b tip (BarNatanConcreteSaddles.correction_supported wGraded)
+  have closed : d.d image = zero := by
+    change d.d (BarNatanConjugation.correction w) = zero
+    rw [BarNatanConjugation.correction_commutes, lifted, BarNatanConjugation.correction_square]
+  obtain ⟨dual, checked⟩ := (findDegreeCycleObstruction_isSome b tip target).mp
+    ((findDegreeCycleObstruction_correct b tip target).mpr (by rw [targetEq]; exact ⟨closed,outside⟩))
+  refine ⟨source, middle, target, dual, ?_⟩
+  have firstClosed := (degreeCycleClosed_correct b degree source).mpr (by rw [sourceEq]; exact z.property)
+  simp only [checkSecondCorrection, Bool.and_eq_true, beq_iff_eq]
+  exact ⟨⟨⟨firstClosed, by rw [packedCorrection_eq, packedCorrectionLiftBoundary_eq, sourceEq, middleEq, lifted]⟩,
+    by rw [packedCorrection_eq, degreeMask_eq, middleEq, targetEq]⟩, checked⟩
+
 end Jones.Khovanov.Reduction
