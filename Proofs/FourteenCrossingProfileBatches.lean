@@ -118,6 +118,14 @@ def checkFivePackedOrder (hints : List Nat → List LoweringHint) (replays : Sho
   packedRejectsAllAtTwo Strands5.packedModel (decodeIndices 4 r)
     ((signedCandidatesWithSlots 4 r (hints r)).filter fun w => !listedShortening replays w)
 
+/-- Retain the checked lowering hints from a precomputed table. -/
+def checkedFiveHints (table : List (List Nat × List LoweringHint)) (r : List Nat) : List LoweringHint :=
+  ((table.lookup r).getD []).filter (checkLoweringHint (decodeIndices 4 r))
+
+theorem checkedFiveHints_checked (table : List (List Nat × List LoweringHint)) (r : List Nat) :
+    (checkedFiveHints table r).all (checkLoweringHint (decodeIndices 4 r)) = true :=
+  List.all_eq_true.mpr (fun _ listed => (List.mem_filter.mp listed).2)
+
 theorem detects_of_fivePackedOrder {hints : List Nat → List LoweringHint}
     {replays : ShorteningTable 4} {r : List Nat}
     (validReplays : checkReplayTableFor shorteningTarget replays = true)

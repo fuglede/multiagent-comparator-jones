@@ -43,3 +43,5 @@ The same comparison certifies the five-strand profile `[7,2,3,2]`. Lean compares
 The five-strand profiles `[7,3,2,2]` and `[6,2,4,2]` have 45 and 36 unsigned orders. For each profile, Lean verifies the lowering hints and a table of Artin and Markov shortenings. The packed trace rejects all signings outside those tables, so the global reduction excludes both profiles. It also excludes every five-strand profile that fails the reflection bound, since those profiles have empty unsigned covers.
 
 Four checked shortenings and the packed trace comparison eliminate the nine unsigned orders of `[6,2,2,4]`. Lean checks that the reflected seed enumeration for `[4,2,2,6]` is empty.
+
+The reflected seed enumeration also gives empty covers for `[3,2,3,6]` and `[3,5,2,4]`. The packed trace rejects all eligible signings of the seven orders in `[4,3,2,5]`. For the nineteen orders in `[5,2,2,5]`, it rejects all eligible signings outside six checked shortenings. The signing checks use precomputed lowering hints, each checked against its unsigned order before use.
