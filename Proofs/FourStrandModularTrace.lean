@@ -257,5 +257,54 @@ theorem modularSquaredRunTrace_of_unitJones (v : BraidWord 3) (runs : List Kerne
   rw [storedBurauTrace_eq] at checked
   exact checked
 
+private theorem signed_power_periodic (t ti : Residue) (cycle : t^16 = 1)
+    (inverseWeight : periodicWeight t 16 (-1) = ti) (s : Sign) (n : Nat) :
+    (if s = .positive then t else ti)^n = periodicWeight t 16 (s.exponent*(n:Int)) := by
+  cases s
+  · change t^n = periodicWeight t 16 (1*(n:Int))
+    rw [Int.one_mul]
+    unfold periodicWeight
+    rw [← Int.natCast_emod,Int.toNat_natCast,pow_mod_period t 16 cycle]
+  · change ti^n = periodicWeight t 16 ((-1)*(n:Int))
+    rw [Int.neg_one_mul]
+    induction n with
+    | zero => simp [periodicWeight,Semiring.pow_zero]
+    | succ n ih =>
+      rw [Semiring.pow_succ,ih,show -((n+1:Nat):Int) = -(n:Int)+(-1) by omega,
+        periodicWeight_add t 16 (by decide) cycle,inverseWeight]
+
+private def residueRun (r : KernelRun) : KernelRun :=
+  ⟨r.second,.positive,(r.signedCopies%16).toNat⟩
+
+private theorem storedSquaredRun_residue (r : KernelRun) (m : StoredMatrix Residue) :
+    storedSquaredRun r m = storedSquaredRun (residueRun r) m := by
+  have first : (firstWeight r.sign)^r.copies = (firstWeight .positive)^(residueRun r).copies :=
+    signed_power_periodic (49153 : Residue) 4 (by decide +kernel) (by decide +kernel) r.sign r.copies
+  have last : (lastWeight r.sign)^r.copies = (lastWeight .positive)^(residueRun r).copies :=
+    signed_power_periodic (4 : Residue) 49153 (by decide +kernel) (by decide +kernel) r.sign r.copies
+  unfold storedSquaredRun
+  rw [first,last]
+  rfl
+
+private theorem storedSquaredRuns_residue (runs : List KernelRun) :
+    storedSquaredRuns runs = storedSquaredRuns (runs.map residueRun) := by
+  induction runs with
+  | nil => rfl
+  | cons r rs ih =>
+    change storedSquaredRun r (storedSquaredRuns rs) = storedSquaredRun (residueRun r) (storedSquaredRuns (rs.map residueRun))
+    rw [ih,storedSquaredRun_residue]
+
+/-- The modular trace depends only on the generator of each run and
+its signed square exponent modulo sixteen. -/
+theorem modularSquaredRunTrace_congr {runs other : List KernelRun}
+    (same : runs.map (fun r => (r.second,r.signedCopies%16)) = other.map (fun r => (r.second,r.signedCopies%16))) :
+    modularSquaredRunTrace runs = modularSquaredRunTrace other := by
+  have reps : runs.map residueRun = other.map residueRun := by
+    have mapped := congrArg (List.map (fun (side,n) => (⟨side,.positive,n.toNat⟩ : KernelRun))) same
+    simp only [List.map_map,Function.comp_def] at mapped
+    exact mapped
+  unfold modularSquaredRunTrace
+  rw [storedSquaredRuns_residue runs,storedSquaredRuns_residue other,reps]
+
 end FoldKernelTransfer
 end Jones.TL₄

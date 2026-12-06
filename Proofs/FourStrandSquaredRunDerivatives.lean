@@ -458,4 +458,71 @@ theorem signedSquaredRunSecondScaled_of_unitJones (v : BraidWord 3) (runs : List
   have sample : second (weightedEval scaledMonomial [(2,-1)]) = -6 := by decide +kernel
   exact (congrArg second equal).trans sample
 
+private theorem equalPowerSeven_transform (n c d : Int) :
+    signedSquaredRunSecondScaled [(false,1),(true,n),(false,c),(true,d),(false,n),
+      (true,-1),(false,1)] + 6 =
+      second (trace (mul (yPowerData n) (mul (mul (xPowerData c) (yPowerData d))
+        (mul (xPowerData n) (mul (yPowerData (-1)) (mul (xPowerData 1) (mul referenceData (xPowerData 1)))))))) + 6 := by
+  simp only [signedSquaredRunSecondScaled,signedSquaredRunJet,List.foldr_cons,List.foldr_nil,
+    Bool.false_eq_true,ite_false,ite_true]
+  rw [trace_mul_comm (xPowerData 1)]
+  simp only [mul_assoc]
+
+set_option maxHeartbeats 850000 in
+set_option maxRecDepth 3000 in
+private theorem equalPowerSeven_first (n : Int) :
+    signedSquaredRunSecondScaled [(false,1),(true,n),(false,-1),(true,1),(false,n),
+      (true,-1),(false,1)] + 6 = 576*n*n := by
+  rw [equalPowerSeven_transform]
+  simp [second,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add]
+  grind only
+
+set_option maxHeartbeats 850000 in
+set_option maxRecDepth 3000 in
+private theorem equalPowerSeven_second (n : Int) :
+    signedSquaredRunSecondScaled [(false,1),(true,n),(false,-1),(true,2),(false,n),
+      (true,-1),(false,1)] + 6 = 576*n*(n+1) := by
+  rw [equalPowerSeven_transform]
+  simp [second,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add]
+  grind only
+
+set_option maxHeartbeats 850000 in
+set_option maxRecDepth 3000 in
+private theorem equalPowerSeven_third (n : Int) :
+    signedSquaredRunSecondScaled [(false,1),(true,n),(false,-2),(true,1),(false,n),
+      (true,-1),(false,1)] + 6 = 576*n*(n-1) := by
+  rw [equalPowerSeven_transform]
+  simp [second,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add]
+  grind only
+
+/-- The second trace derivative excludes the three equal-power families
+when the common signed exponent has magnitude at least three. -/
+theorem equalPowerSeven_second_ne_target (n c d : Int) (long : 2 < n.natAbs)
+    (shape : (c = -1 ∧ d = 1) ∨ (c = -1 ∧ d = 2) ∨ (c = -2 ∧ d = 1)) :
+    signedSquaredRunSecondScaled [(false,1),(true,n),(false,c),(true,d),(false,n),
+      (true,-1),(false,1)] ≠ -6 := by
+  intro target
+  have nn : n ≠ 0 := by intro eq; simp [eq] at long
+  rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  · have eq := equalPowerSeven_first n
+    rw [target] at eq
+    exact Int.mul_ne_zero (Int.mul_ne_zero (by decide : (576 : Int) ≠ 0) nn) nn eq.symm
+  · have eq := equalPowerSeven_second n
+    rw [target] at eq
+    have nonzero : n+1 ≠ 0 := by
+      intro zero
+      have : n = -1 := by omega
+      simp [this] at long
+    exact Int.mul_ne_zero (Int.mul_ne_zero (by decide : (576 : Int) ≠ 0) nn) nonzero eq.symm
+  · have eq := equalPowerSeven_third n
+    rw [target] at eq
+    have nonzero : n-1 ≠ 0 := by
+      intro zero
+      have : n = 1 := by omega
+      simp [this] at long
+    exact Int.mul_ne_zero (Int.mul_ne_zero (by decide : (576 : Int) ≠ 0) nn) nonzero eq.symm
+
 end Jones.TL₄.FoldKernelTransfer

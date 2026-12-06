@@ -1001,3 +1001,45 @@ The finite certificate built and replayed independently in about 74
 seconds each. The modular evaluator and the detection wrappers also
 passed kernel replay. The permitted-axiom audit, task lint, and
 whitespace checks passed.
+
+### Seven runs with two long runs
+
+For the first-to-first order, write the signed square exponents as
+`(a,b,c,d,e,f,g)`. Unit Jones requires zero ordered area
+`ab+(a+c)d+(a+c+e)f` and an alternating difference
+`a-b+c-d+e-f+g` of zero or one. Fixing five short exponents and the
+value of the difference expresses one longer exponent as `mx+t` in
+the other, with `m` equal to `1` or `-1`. The remaining area equation
+is affine or monic quadratic. Lean proves that integer division and
+integer square root give a complete root list whenever the area
+polynomial is nonzero.
+
+When the area vanishes identically, the affine family has a complete
+set of representatives in the interval of radius `|t|+18` about zero.
+Representatives preserve both exponents modulo 16 and both exponents
+capped at magnitudes of three. The first property preserves the
+standard trace at `u=2` modulo 65537. The second preserves the degree
+bounds and the tested ends of the trace. Grouping by the two capped
+exponents lets each group reuse its degree tests.
+
+An executable Lean scan left three exceptional families of shape
+`(1,n,c,d,n,-1,1)` with `(c,d)=(-1,1),(-1,2),(-2,1)`. Three times the
+second derivative at minus one, plus six, is respectively `576 n²`,
+`576 n(n+1)`, and `576 n(n-1)`. Lean proves these identities over the
+integers. Each clashes with the required derivative once `|n|≥3`.
+Prefix duality reduces the 21 choices of longer positions to 12 in the
+first-to-first order. Cycling covers the second-to-second order.
+
+All twelve slices passed the executable Lean scan. The complete kernel
+run reached its time limit. The current kernel-verified result covers
+the first two and the third and fourth longer positions in the
+first-to-first order, plus all three unbounded equal-power families.
+The coverage theorem is checked for any verified slice and for all
+placements given the full certificate. The files are
+`Proofs/FourStrandSquaredSevenTwoLong.lean` and
+`Proofs/FourStrandSquaredSevenTwoLongSlices.lean`.
+
+The executable check is `#eval sevenTwoLongCertificate`. The two
+published slices built together in about 15 seconds. The Lean axiom
+audit permits `propext`, `Classical.choice`, and `Quot.sound` throughout
+the new public results. Task lint and the whitespace check passed.
