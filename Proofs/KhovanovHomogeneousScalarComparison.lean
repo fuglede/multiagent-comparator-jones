@@ -251,6 +251,19 @@ private theorem rationalDifferential_bidegreeProjection (degree : Int × Int) (v
   have cancel := congrArg (fun x => a⁻¹ * x) atT
   simpa only [← Rat.mul_assoc, Rat.inv_mul_cancel a nonzero, Rat.one_mul] using cancel
 
+/-- The signed rational ordinary differential has bidegree (1,0). -/
+theorem rationalDifferential_supported {degree : Int × Int} {v : State word → Rat}
+    (support : ∀ s, s.bidegree ≠ degree → v s = 0)
+    (t : State word) (away : t.bidegree ≠ (degree.1 + 1, degree.2)) : rationalDifferential v t = 0 := by
+  have kept : bidegreeProjection degree v = v := by
+    funext s
+    by_cases same : s.bidegree = degree
+    · exact ite_eq_left same
+    · exact (ite_eq_right same).trans (support s same).symm
+  have h := rationalDifferential_bidegreeProjection degree v
+  rw [kept] at h
+  exact (congrFun h t).trans (ite_eq_right away)
+
 /-- Project a rational span relation to a single bidegree, including the
 boundary preimage in the preceding homological degree. -/
 theorem homogeneous_span_relation {r : Nat} {degree : Int × Int} {degrees : Fin r → Int × Int}

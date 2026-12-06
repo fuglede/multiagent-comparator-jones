@@ -147,7 +147,7 @@ theorem sum_const_zero (xs : List α) : (xs.map fun _ => (0 : Int)).sum = 0 := b
   | nil => rfl
   | cons x rest ih => simpa only [List.map_cons, List.sum_cons, Int.zero_add] using ih
 
-private theorem sum_delta [BEq α] [LawfulBEq α] (basis : List α) (nodup : basis.Nodup)
+theorem sum_delta_int [BEq α] [LawfulBEq α] (basis : List α) (nodup : basis.Nodup)
     (a : α) (present : a ∈ basis) (f : α → Int) :
     ((basis.map fun x => if x == a then f x else 0)).sum = f a := by
   induction basis with
@@ -177,7 +177,7 @@ private theorem sum_count [BEq α] [LawfulBEq α] (basis : List α) (nodup : bas
       · subst b
         simp [Int.add_mul, Int.add_comm]
       · simp [List.count_cons_of_ne (Ne.symm same), same]
-    rw [List.map_congr_left (fun x _ => split x), sum_add_map, sum_delta basis nodup a (complete a), ih]
+    rw [List.map_congr_left (fun x _ => split x), sum_add_map, sum_delta_int basis nodup a (complete a), ih]
     rfl
 
 private theorem contracted_signedCoefficient (s t : State word) :

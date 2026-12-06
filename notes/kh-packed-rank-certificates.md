@@ -534,3 +534,35 @@ The targeted Lean 4.36.0 kernel replay passed, and the axiom audit
 reported only the permitted Lean axioms. Exact evaluations on every
 basis vector agreed for the one-strand unknot and for the positive
 and negative one-crossing two-braids.
+
+## The full signed rational Bar–Natan differential
+
+The [signed square-zero proof](../Proofs/KhovanovRationalBarNatanSquare.lean)
+uses the verified mod-two correction and the concrete signs. Each
+nonzero correction edge preserves the vertex coloring and raises one
+cube coordinate. Its local sign depends only on the common color at
+that crossing. For fixed endpoints, a two-step path is determined by
+its first crossing because its intermediate bits and coloring
+are fixed. Any distinct nonzero path must use the opposite order
+and has the opposite cube sign. The signed two-step matrix entry is
+therefore between minus one and one. The mod-two square-zero theorem
+makes it even, so the entry vanishes. This proves \(\delta^2=0\) over
+the integers and over the rationals.
+
+The [polynomial complex](../Proofs/KhovanovRationalBarNatanPolynomial.lean)
+has finitely supported H coefficients and differential \(d+H\delta\).
+Lean verifies square zero on every coefficient, rational linearity,
+commutation with multiplication by H, and homological and quantum
+degrees. The coefficient projections at orders one and two are
+surjective chain maps. Their kernels are exactly the images of
+multiplication by \(H\) and \(H^2\), respectively. Thus the concrete
+rational reduced and unreduced braid cubes are the verified
+specializations, with the marked grading shift in the unreduced
+case. The comparison from these exact chain quotients to the cyclic
+decomposition of full polynomial homology is still separate.
+
+Kernel replays and the permitted-axiom audit passed with Lean 4.36.0.
+Exact square checks passed on two short three-strand examples and
+the positive two-strand trefoil. The positive three-strand example
+has a nonzero individual two-step correction path, so it exercises
+cancellation of signed terms.

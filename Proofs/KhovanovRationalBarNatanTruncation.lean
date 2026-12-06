@@ -159,15 +159,19 @@ def rationalUnmarkedRaise (word : BraidWord n) : Linear (ConcreteCube.State word
 def rationalReducedCorrection (word : BraidWord n) : Linear (ConcreteCube.State word) :=
   matrix (ConcreteCube.states word) (fun s t => correctionEntry (s, true) (t, true))
 
-/-- The coefficient of H is the concrete reduced saddle correction,
-with positive merge sign and negative split sign before the cube sign. -/
-def signedReducedCorrectionEntry (s t : ConcreteCube.State word) : Int :=
-  ((List.finRange word.length).map (fun i => CubeSigns.edgeSign s.bits i *
+/-- The coefficient of H on a single reduced saddle, with positive
+merge sign and negative split sign before the cube sign. -/
+def signedReducedCorrectionCoefficient (i : Fin word.length) (s t : ConcreteCube.State word) : Int :=
+  CubeSigns.edgeSign s.bits i *
     (if SaddleEnumeration.sameCircle (ConcreteCube.rows word s.bits)
         (BraidCubeDifferential.leftSource word i) (BraidCubeDifferential.rightSource word i)
       then -1 else 1) *
     (if BarNatanConcreteSaddles.edgeCoefficient BarNatanConcreteSaddles.correctionRule i s t
-      then 1 else 0))).sum
+      then 1 else 0)
+
+/-- The matrix coefficient of H on the concrete reduced braid cube. -/
+def signedReducedCorrectionEntry (s t : ConcreteCube.State word) : Int :=
+  ((List.finRange word.length).map (fun i => signedReducedCorrectionCoefficient i s t)).sum
 
 private theorem correctionEntry_marked (s t : ConcreteCube.State word) :
     correctionEntry (s, true) (t, true) = signedReducedCorrectionEntry s t := by
@@ -175,7 +179,8 @@ private theorem correctionEntry_marked (s t : ConcreteCube.State word) :
   apply congrArg List.sum
   apply List.map_congr_left
   intro i _
-  simp only [signedCorrectionCoefficient, marked_correctionCoefficient, Bool.true_and]
+  simp only [signedCorrectionCoefficient, signedReducedCorrectionCoefficient,
+    marked_correctionCoefficient, Bool.true_and]
 
 theorem rationalReducedCorrection_apply (v : ReducedCochain word) (t : ConcreteCube.State word) :
     rationalReducedCorrection word v t = ((ConcreteCube.states word).map
