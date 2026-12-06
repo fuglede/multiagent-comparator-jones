@@ -24,6 +24,8 @@ The fourteen signings are distinct and each has fourteen crossings. Lean checks 
 
 The other five exclusions on seven strands have empty unsigned covers. The reflection bound rules out four of them directly. For `[2,2,2,2,3,3]`, Lean checks the empty cover after using the reflected run conditions to filter the last generator's adjacent traces. A bounded Lean executable search on the 438 unsigned orders that remain gives 135 connected components under head-preserving forward and inverse cycles between listed orders. That diagnostic count measures the potential to reuse signing certificates across the remaining profiles.
 
+`transport_packedSigning` lifts a checked route of forward and inverse cycles for either width. It gives a packed signing at the routed order or applies detection through thirteen crossings to a shorter word. In `Seven322223.reduce_to_representatives`, Lean checks that the 11 orders of `[3,2,2,2,2,3]` reach three listed representatives. Their packed signings still need Jones evaluation or explicit shortening certificates.
+
 The four residue checks use a packed cache of the seven-strand model. Lean checks the cached digits against every row of the original 429-state table, then proves equality of the two models. A guard bit above each residue makes it possible to reject a full batch with one packed comparison. The four checks each finished within their 20-second cap with pinned Lean 4.36.0.
 
 The same comparison certifies the five-strand profile `[7,2,3,2]`. Lean compares its 24 listed unsigned orders with the normalized enumeration, then uses four batches of six orders to check that no signing passes the packed Jones trace. The packed cache for the 42-state five-strand model is checked against its original table as well.

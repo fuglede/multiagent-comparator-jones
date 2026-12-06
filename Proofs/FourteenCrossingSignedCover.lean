@@ -6,7 +6,7 @@ import Proofs.ThirteenCrossingSignedCover
 
 namespace Jones.FourteenCrossing
 
-open AdjacentProjection BoundaryMatchingTransfer ThirteenCrossing
+open AdjacentProjection BoundaryMatchingTransfer OverlapPartition SingletonCut ThirteenCrossing
 
 private def pack (model : Model n (Fin size)) (order : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
   packedUnitAtTwoForModelSparse model (decodeIndices n order) (signedCandidatesWithSlots n order hints)
@@ -18,13 +18,23 @@ def signedPackedCandidates (n : Nat) (order : List Nat) (hints : List LoweringHi
   | 6 => pack Strands7.packedModel order hints
   | n => signedCandidatesWithSlots n order hints
 
-theorem mem_signedPackedCandidates_seven_inputs {r : List Nat} {hints : List LoweringHint}
-    {w : BraidWord 6} (member : w ∈ signedPackedCandidates 6 r hints) :
-    w ∈ signedCandidatesWithSlots 6 r hints := by
-  change w ∈ pack Strands7.packedModel r hints at member
-  rw [pack, Strands7.packedModel_eq] at member
-  exact ((mem_packedUnitAtTwoForModelSparse_iff Strands7.model Strands7.loops_le_one
-    Strands7.capLoop_fixed (fun _ listed => signedCandidatesWithSlots_indices listed) w).mp member).1
+private theorem mem_inputs_of_pack (model : Model n (Fin size))
+    (loops : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (fixed : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 → (model.appendSmoothing m (i,true)).2 = m)
+    {r : List Nat} {hints : List LoweringHint} {w : BraidWord n} (member : w ∈ pack model r hints) :
+    w ∈ signedCandidatesWithSlots n r hints := by
+  exact ((mem_packedUnitAtTwoForModelSparse_iff model loops fixed
+    (fun _ listed => signedCandidatesWithSlots_indices listed) w).mp member).1
+
+theorem mem_signedPackedCandidates_inputs (width : n = 4 ∨ n = 6)
+    {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord n} (member : w ∈ signedPackedCandidates n r hints) :
+    w ∈ signedCandidatesWithSlots n r hints := by
+  rcases width with rfl | rfl
+  · exact mem_inputs_of_pack Strands5.model Strands5.loops_le_one Strands5.capLoop_fixed member
+  · change w ∈ pack Strands7.packedModel r hints at member
+    rw [Strands7.packedModel_eq] at member
+    exact mem_inputs_of_pack Strands7.model Strands7.loops_le_one Strands7.capLoop_fixed member
 
 theorem mem_signedPackedCandidates_seven_withoutHints {r : List Nat} {hints : List LoweringHint}
     {w : BraidWord 6} (member : w ∈ signedPackedCandidates 6 r hints) :
@@ -52,13 +62,50 @@ private theorem mem_packed_of_unit (model : Model n (Fin size))
     (fun _ listed => signedCandidatesWithSlots_indices listed)
     (mem_signedCandidatesWithSlots_of_mem signing) (unitAtTwo_of_unit model vertical closes loops w unit)
 
-theorem mem_signedPackedCandidates_seven_of_unit {order : List Nat} {hints : List LoweringHint}
-    {w : BraidWord 6} (signing : w ∈ signedCandidates 6 order hints)
-    (unit : jonesCoefficient ⟨6,w⟩ = oneCoefficient) : w ∈ signedPackedCandidates 6 order hints := by
-  change w ∈ pack Strands7.packedModel order hints
-  rw [Strands7.packedModel_eq]
-  exact mem_packed_of_unit Strands7.model Strands7.vertical Strands7.closes_le Strands7.loops_le_one
-    Strands7.capLoop_fixed signing unit
+theorem mem_signedPackedCandidates_of_unit (width : n = 4 ∨ n = 6)
+    {order : List Nat} {hints : List LoweringHint} {w : BraidWord n}
+    (signing : w ∈ signedCandidates n order hints) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
+    w ∈ signedPackedCandidates n order hints := by
+  rcases width with rfl | rfl
+  · exact mem_packed_of_unit Strands5.model Strands5.vertical Strands5.closes_le Strands5.loops_le_one
+      Strands5.capLoop_fixed signing unit
+  · change w ∈ pack Strands7.packedModel order hints
+    rw [Strands7.packedModel_eq]
+    exact mem_packed_of_unit Strands7.model Strands7.vertical Strands7.closes_le Strands7.loops_le_one
+      Strands7.capLoop_fixed signing unit
+
+/-- Transport a packed signing to a new unsigned order by a checked sequence of
+head-preserving cycles. Any failed run or boundary test gives a shorter representative. -/
+theorem transport_packedSigning (width : n = 4 ∨ n = 6)
+    {source target : List Nat} {edits : List HeadCycle} {hints : List LoweringHint}
+    (bound : ∀ i ∈ source, i < n) (length : source.length ≤ 14)
+    (accepted : replayHeadCycles edits source = some target)
+    {w : BraidWord n} (eligible : w ∈ signedPackedCandidates n source hints)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
+    IsUnknot ⟨n,w⟩ ∨ ∃ v ∈ signedPackedCandidates n target [],
+      IsKnot ⟨n,v⟩ ∧ jonesCoefficient ⟨n,v⟩ = oneCoefficient ∧ MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩ := by
+  have input := mem_signedPackedCandidates_inputs width eligible
+  have start : unsigned w = source := by
+    have mapped := congrArg (List.map Fin.val) (signedCandidatesWithSlots_indices input)
+    simpa only [unsigned,List.map_map,Function.comp_def,val_decodeIndices n source bound] using mapped
+  obtain ⟨v,targetEq,perm,head,move⟩ := replayHeadCycles_sound edits w target (start ▸ accepted)
+  obtain ⟨positive,ends⟩ := signedCandidatesWithSlots_endChecks input
+  have vPositive : firstPositive v = true := by
+    have test (u : BraidWord n) : firstPositive u = u.head?.all (fun c => c.sign == .positive) := by
+      cases u <;> rfl
+    rwa [test v, head, ← test w]
+  have vKnot := isKnot_of_markov move knot
+  have vUnit := (jonesCoefficient_markov move).symm.trans unit
+  have vLength : v.length ≤ 14 := by
+    rw [perm.length_eq]
+    rw [← start] at length
+    simpa only [unsigned,List.length_map] using length
+  rcases detect_shorter_or_signed_without_hints v
+      (fun a less => detects_for_word_length_le_thirteen a (by omega))
+      vKnot vUnit vPositive ((checkEnds_perm perm).trans ends) with done | signing
+  · exact .inl (move.trans done)
+  · rw [targetEq] at signing
+    exact .inr ⟨v,mem_signedPackedCandidates_of_unit width signing vUnit,vKnot,vUnit,move⟩
 
 /-- Every unresolved fourteen-crossing knot with unit Jones coefficients has a
 representative in the packed cover for a listed multiplicity profile and order. -/
@@ -80,11 +127,7 @@ theorem reduce_to_packed_signings (hints : Nat → List Nat → List Nat → Lis
       wKnot wUnit least ends (hints n p (unsigned w)) (checked n width p profile _ order) with
     done | ⟨v,listed,vKnot,vUnit,vSame⟩
   · exact .inl (equiv.mpr done)
-  have packed : v ∈ signedPackedCandidates n (unsigned w) (hints n p (unsigned w)) := by
-    rcases width with rfl | rfl
-    · exact mem_packed_of_unit Strands5.model Strands5.vertical Strands5.closes_le Strands5.loops_le_one
-        Strands5.capLoop_fixed listed vUnit
-    · exact mem_signedPackedCandidates_seven_of_unit listed vUnit
+  have packed := mem_signedPackedCandidates_of_unit width listed vUnit
   exact .inr ⟨n,width,p,profile,_,order,v,packed,vKnot,vUnit,equiv.trans vSame⟩
 
 end Jones.FourteenCrossing
