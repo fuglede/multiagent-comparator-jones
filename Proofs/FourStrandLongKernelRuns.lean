@@ -65,11 +65,14 @@ private theorem leftCopies_le_two (r : KernelRun) : leftCopies r ≤ 2 := by
   change incomingCopies side s ≤ 2
   cases side <;> cases s <;> decide
 
-private theorem halves_sum (r : KernelRun) (large : 3 ≤ r.copies) :
+private theorem split_copies (r : KernelRun) (enough : 2 ≤ r.copies) :
     leftCopies r+rightCopies r = r.copies := by
   have small := leftCopies_le_two r
   dsimp only [rightCopies]
   omega
+
+private theorem halves_sum (r : KernelRun) (large : 3 ≤ r.copies) :
+    leftCopies r+rightCopies r = r.copies := split_copies r (by omega)
 
 private def enter (r : KernelRun) : Matrix Laurent := mul (runBasis r.second) (diagonalPower r.sign (leftCopies r))
 
@@ -215,17 +218,17 @@ private theorem traceProduct_trace (w : BraidWord 3) (first : KernelRun) (rest :
   rw [trace_mul_comm _ (enter first)]
   simp [runBlocks,mul_assoc]
 
-private theorem runBlock_eval (r : KernelRun) (large : 3 ≤ r.copies) :
+private theorem runBlock_eval (r : KernelRun) (enough : 2 ≤ r.copies) :
     mul (enter r) (exit r) = scale basisFactor (wordMatrix r.word) := by
   calc
     _ = mul (mul (runBasis r.second) (mul (diagonalPower r.sign (leftCopies r))
         (diagonalPower r.sign (rightCopies r)))) (runDualBasis r.second) := by
       simp [enter,exit,mul_assoc]
     _ = mul (mul (wordMatrix r.word) (runBasis r.second)) (runDualBasis r.second) := by
-      rw [diagonalPower_add,halves_sum r large,KernelRun.word,power_basis]
+      rw [diagonalPower_add,split_copies r enough,KernelRun.word,power_basis]
     _ = _ := by rw [mul_assoc,runBasis_cancel,scale_mul_right,mul_identity]
 
-private theorem runBlocks_eq (runs : List KernelRun) (large : ∀ r ∈ runs, 3 ≤ r.copies) :
+private theorem runBlocks_eq (runs : List KernelRun) (enough : ∀ r ∈ runs, 2 ≤ r.copies) :
     runBlocks runs = scale (basisFactor^runs.length) (wordMatrix (kernelRunsWord runs)) := by
   induction runs with
   | nil =>
@@ -233,17 +236,17 @@ private theorem runBlocks_eq (runs : List KernelRun) (large : ∀ r ∈ runs, 3 
     funext i j
     exact (Semiring.one_mul _).symm
   | cons r rest ih =>
-    rw [runBlocks,runBlock_eval r (large r (by simp)),ih (fun s mem => large s (List.mem_cons_of_mem _ mem)),
+    rw [runBlocks,runBlock_eval r (enough r (by simp)),ih (fun s mem => enough s (List.mem_cons_of_mem _ mem)),
       scale_mul_left,scale_mul_right,kernelRunsWord,wordMatrix_append,List.length_cons,Semiring.pow_succ]
     funext i j
     simp only [scale]
     grind only
 
 private theorem traceProduct_scaled (w : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
-    (large : ∀ r ∈ first::rest, 3 ≤ r.copies) :
+    (enough : ∀ r ∈ first::rest, 2 ≤ r.copies) :
     trace (cycleProduct w first first rest) =
       basisFactor^(first::rest).length*trace (wordMatrix (kernelRunsWord (first::rest)++w)) := by
-  rw [traceProduct_trace,runBlocks_eq _ large,scale_mul_left,trace_scale,wordMatrix_append]
+  rw [traceProduct_trace,runBlocks_eq _ enough,scale_mul_left,trace_scale,wordMatrix_append]
 
 private theorem target_trace (w : BraidWord 3)
     (standard : coefficient (standardTracePolynomial w) = coefficient [(2,-1)]) :
@@ -276,8 +279,219 @@ private theorem trace_ne_of_closing (w : BraidWord 3) (first : KernelRun) (rest 
     simp only [List.length_cons,Int.natCast_add,Int.natCast_one]
     omega
   have leading := corner.trace.2
-  rw [traceProduct_scaled _ _ _ large,target_trace _ standard] at leading
+  have enough (r : KernelRun) (mem : r ∈ first::rest) : 2 ≤ r.copies := by have := large r mem; omega
+  rw [traceProduct_scaled _ _ _ enough,target_trace _ standard] at leading
   exact leading (limit d higher)
+
+private def ordinaryTopDegree (r s : KernelRun) : Int :=
+  (rightCopies r:Int)+ordinaryBridgeDegree r.second r.sign s.sign+(leftCopies s:Int)
+
+private def closingTopDegree (r s : KernelRun) : Int :=
+  (rightCopies r:Int)+4+(leftCopies s:Int)
+
+private def incomingWeight (r : KernelRun) (i : Fin 3) : Int := direction r.sign i*(leftCopies r:Int)
+private def outgoingWeight (r : KernelRun) (i : Fin 3) : Int := direction r.sign i*(rightCopies r:Int)
+
+-- Only the distinction between two copies and at least three copies
+-- can affect the boundary coefficient.
+private def cappedBridgeDegree (r s : KernelRun) (d : Int) (i j : Fin 3) : Int :=
+  d+(1-direction r.sign i)*((min r.copies 3-leftCopies r:Nat):Int)+
+    (1-direction s.sign j)*(leftCopies s:Int)
+
+private def ordinaryTopMatrix (r s : KernelRun) : Matrix Int := fun i j =>
+  bridgeCoefficient (if r.second then .negative else .positive) i j
+    (cappedBridgeDegree r s (ordinaryBridgeDegree r.second r.sign s.sign) i j)
+
+private def closingTopMatrix (r s : KernelRun) : Matrix Int := fun i j =>
+  referenceBridgeCoefficient true false i j (cappedBridgeDegree r s 4 i j)
+
+private theorem weight_mono (r s : KernelRun) (enough : 2 ≤ r.copies) (d : Int) (i j : Fin 3) :
+    d+(1-direction r.sign i)*(2-(leftCopies r:Int))+(1-direction s.sign j)*(leftCopies s:Int) ≤
+      (rightCopies r:Int)+d+(leftCopies s:Int)-outgoingWeight r i-incomingWeight s j := by
+  have split := split_copies r enough
+  have available : 2-(leftCopies r:Int) ≤ (rightCopies r:Int) := by omega
+  have nonneg : 0 ≤ 1-direction r.sign i := by have := weight_direction_le_one r.sign i; omega
+  have weight := Int.mul_le_mul_of_nonneg_left available nonneg
+  simp only [Int.sub_mul,Int.one_mul,incomingWeight,outgoingWeight] at *
+  omega
+
+private theorem cap_bridge_coefficient (p : Laurent) (r s : KernelRun) (enough : 2 ≤ r.copies)
+    (d : Int) (i j : Fin 3)
+    (bound : DegreeLE p (d+(1-direction r.sign i)*(2-(leftCopies r:Int))+
+      (1-direction s.sign j)*(leftCopies s:Int))) :
+    laurentCoefficient p ((rightCopies r:Int)+d+(leftCopies s:Int)-outgoingWeight r i-incomingWeight s j) =
+      laurentCoefficient p (cappedBridgeDegree r s d i j) := by
+  have actual : (rightCopies r:Int)+d+(leftCopies s:Int)-outgoingWeight r i-incomingWeight s j =
+      d+(1-direction r.sign i)*(rightCopies r:Int)+(1-direction s.sign j)*(leftCopies s:Int) := by
+    simp only [outgoingWeight,incomingWeight]
+    grind only
+  rw [actual]
+  by_cases small : r.copies ≤ 3
+  · simp [cappedBridgeDegree,rightCopies,Nat.min_eq_left small]
+  by_cases preferred : direction r.sign i = 1
+  · simp [cappedBridgeDegree,preferred]
+  have loss : 0 < 1-direction r.sign i := by have := weight_direction_le_one r.sign i; omega
+  have split := split_copies r enough
+  have actualGap : 2-(leftCopies r:Int) < (rightCopies r:Int) := by omega
+  have cappedGap : 2-(leftCopies r:Int) < ((min r.copies 3-leftCopies r:Nat):Int) := by
+    have incoming := leftCopies_le_two r
+    rw [Nat.min_eq_right (by omega : 3 ≤ r.copies)]
+    omega
+  have a := Int.mul_lt_mul_of_pos_left actualGap loss
+  have b := Int.mul_lt_mul_of_pos_left cappedGap loss
+  exact (bound _ (by omega)).trans (bound _ (by unfold cappedBridgeDegree; omega)).symm
+
+private theorem ordinary_top (r s : KernelRun) (different : r.second ≠ s.second) (enough : 2 ≤ r.copies)
+    (i j : Fin 3) :
+    DegreeLE (transfer r s i j) (ordinaryTopDegree r s) ∧
+      laurentCoefficient (transfer r s i j) (ordinaryTopDegree r s) = ordinaryTopMatrix r s i j := by
+  have next : s.second = !r.second := by cases h : r.second <;> cases k : s.second <;> simp_all
+  let sg : Sign := if r.second then .negative else .positive
+  have upper := ordinary_twoCopy_upper r.second r.sign s.sign i j
+  change DegreeLE (bridge sg i j) _ at upper
+  have weights := weight_mono r s enough (ordinaryBridgeDegree r.second r.sign s.sign) i j
+  have bounded : DegreeLE (bridge sg i j) (ordinaryTopDegree r s-outgoingWeight r i-incomingWeight s j) := by
+    apply upper.mono
+    simpa [leftCopies,ordinaryTopDegree,next] using weights
+  have result := weighted_coefficient_at_bound (bridge sg) (outgoingWeight r) (incomingWeight s)
+    (ordinaryTopDegree r s) i j bounded
+  have coefficient := cap_bridge_coefficient (bridge sg i j) r s enough (ordinaryBridgeDegree r.second r.sign s.sign)
+    i j (by simpa [leftCopies,next] using upper)
+  have bridgeEq : bridge sg = mul (runDualBasis r.second) (runBasis s.second) := (runBridge _ _ different).symm
+  rw [bridgeEq] at result coefficient
+  rw [ordinaryTopMatrix,bridgeCoefficient_eq,← runBridge _ _ different]
+  exact ⟨by simpa [transfer,enter,exit,diagonalPower,incomingWeight,outgoingWeight,mul_assoc] using result.1,
+    by simpa [transfer,enter,exit,diagonalPower,incomingWeight,outgoingWeight,mul_assoc,ordinaryTopDegree]
+      using result.2.trans coefficient⟩
+
+private theorem forward_closing_top (r s : KernelRun) (hLast : r.second = true) (hFirst : s.second = false)
+    (enough : 2 ≤ r.copies) (i j : Fin 3) :
+    DegreeLE (closing (fifthPowerReferenceSeed .positive) r s i j) (closingTopDegree r s) ∧
+      laurentCoefficient (closing (fifthPowerReferenceSeed .positive) r s i j) (closingTopDegree r s) =
+        closingTopMatrix r s i j := by
+  have upper := forwardClosing_twoCopy_upper r.sign s.sign i j
+  have weights := weight_mono r s enough 4 i j
+  have bounded : DegreeLE (referenceBridge true false i j) (closingTopDegree r s-outgoingWeight r i-incomingWeight s j) := by
+    apply upper.mono
+    simpa [leftCopies,closingTopDegree,hLast,hFirst] using weights
+  have result := weighted_coefficient_at_bound (referenceBridge true false) (outgoingWeight r) (incomingWeight s)
+    (closingTopDegree r s) i j bounded
+  have coefficient := cap_bridge_coefficient (referenceBridge true false i j) r s enough 4 i j
+    (by simpa [leftCopies,hLast,hFirst] using upper)
+  rw [← hLast,← hFirst,← runReferenceBridge] at result coefficient
+  rw [closingTopMatrix,referenceBridgeCoefficient_eq,← hLast,← hFirst,← runReferenceBridge]
+  exact ⟨by simpa [closing,enter,exit,diagonalPower,incomingWeight,outgoingWeight,mul_assoc] using result.1,
+    by simpa [closing,enter,exit,diagonalPower,incomingWeight,outgoingWeight,mul_assoc,closingTopDegree]
+      using result.2.trans coefficient⟩
+
+private def forwardTopDegree (first r : KernelRun) : List KernelRun → Int
+  | [] => closingTopDegree r first
+  | next::rest => ordinaryTopDegree r next + forwardTopDegree first next rest
+
+private def forwardTopMatrix (first r : KernelRun) : List KernelRun → Matrix Int
+  | [] => closingTopMatrix r first
+  | next::rest => mul (ordinaryTopMatrix r next) (forwardTopMatrix first next rest)
+
+/-- The selected upper-degree trace coefficient after clearing the
+basis factor once per run in the forward endpoint order. -/
+def forwardRunTraceTopCoefficient (first : KernelRun) (rest : List KernelRun) : Int :=
+  trace (forwardTopMatrix first first rest)
+
+/-- The bound computation only distinguishes zero, one, two, and at
+least three copies. -/
+def KernelRun.capAtThree (r : KernelRun) : KernelRun := {r with copies := min r.copies 3}
+
+private theorem capBridgeDegree_cap (r s : KernelRun) (d : Int) (i j : Fin 3) :
+    cappedBridgeDegree r.capAtThree s.capAtThree d i j = cappedBridgeDegree r s d i j := by
+  simp [cappedBridgeDegree,KernelRun.capAtThree,leftCopies,Nat.min_assoc]
+
+private theorem ordinaryTopMatrix_cap (r s : KernelRun) :
+    ordinaryTopMatrix r.capAtThree s.capAtThree = ordinaryTopMatrix r s := by
+  funext i j
+  simp only [ordinaryTopMatrix,KernelRun.capAtThree]
+  exact congrArg (bridgeCoefficient (if r.second then .negative else .positive) i j)
+    (capBridgeDegree_cap r s (ordinaryBridgeDegree r.second r.sign s.sign) i j)
+
+private theorem closingTopMatrix_cap (r s : KernelRun) :
+    closingTopMatrix r.capAtThree s.capAtThree = closingTopMatrix r s := by
+  funext i j
+  exact congrArg (referenceBridgeCoefficient true false i j) (capBridgeDegree_cap r s 4 i j)
+
+private theorem forwardTopMatrix_cap (first r : KernelRun) (rest : List KernelRun) :
+    forwardTopMatrix first.capAtThree r.capAtThree (rest.map KernelRun.capAtThree) = forwardTopMatrix first r rest := by
+  induction rest generalizing r with
+  | nil => exact closingTopMatrix_cap r first
+  | cons s rest ih =>
+    simp only [List.map_cons,forwardTopMatrix,ordinaryTopMatrix_cap,ih]
+
+/-- The computed leading coefficient is unchanged when each long run is
+replaced by one with three copies. -/
+theorem forwardRunTraceTopCoefficient_cap (first : KernelRun) (rest : List KernelRun) :
+    forwardRunTraceTopCoefficient first.capAtThree (rest.map KernelRun.capAtThree) =
+      forwardRunTraceTopCoefficient first rest :=
+  congrArg trace (forwardTopMatrix_cap first first rest)
+
+private theorem forward_cycle_top (first r : KernelRun) (rest : List KernelRun)
+    (alt : Alternating r rest) (hFirst : first.second = false) (hLast : (finalRun r rest).second = true)
+    (enough : ∀ s ∈ r::rest, 2 ≤ s.copies) :
+    let degree := forwardTopDegree first r rest
+    let cycle := cycleProduct (fifthPowerReferenceSeed .positive) first r rest
+    (rightCopies r:Int)+copiesSum rest+(leftCopies first:Int)+4 ≤ degree ∧
+      (∀ i j, DegreeLE (cycle i j) degree ∧ laurentCoefficient (cycle i j) degree = forwardTopMatrix first r rest i j) := by
+  induction alt with
+  | @last r =>
+    refine ⟨?_,?_⟩
+    · simp [copiesSum,forwardTopDegree,closingTopDegree]
+      omega
+    · exact forward_closing_top r first hLast hFirst (enough r (by simp))
+  | @next r s rest diff _ ih =>
+    obtain ⟨below,tail⟩ := ih hLast (fun a mem => enough a (List.mem_cons_of_mem _ mem))
+    have edge := ordinary_top r s diff (enough r (by simp))
+    have halves := split_copies s (enough s (by simp))
+    have nonneg := ordinaryBridgeDegree_nonneg r.second r.sign s.sign
+    simp only [forwardTopDegree,cycleProduct,forwardTopMatrix,copiesSum]
+    refine ⟨?_,fun i j => ⟨matrix_product_degreeLE (fun i j => (edge i j).1) (fun i j => (tail i j).1) i j,?_⟩⟩
+    · dsimp [ordinaryTopDegree]
+      omega
+    · rw [matrix_product_coefficient (fun i j => (edge i j).1) (fun i j => (tail i j).1),mul,
+        (edge i 0).2,(edge i 1).2,(edge i 2).2,(tail 0 j).2,(tail 1 j).2,(tail 2 j).2]
+
+/-- A nonzero computed boundary coefficient obstructs the reference
+trace for forward alternating runs, including runs of exactly two copies. -/
+theorem kernelRunsSeed_trace_ne_of_forwardTopCoefficient (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (hFirst : first.second = false) (hLast : (finalRun first rest).second = true)
+    (enough : ∀ s ∈ first::rest, 2 ≤ s.copies) (nonzero : forwardRunTraceTopCoefficient first rest ≠ 0) :
+    coefficient (standardTracePolynomial (kernelRunsSeed (first::rest))) ≠ coefficient [(2,-1)] := by
+  intro standard
+  let degree := forwardTopDegree first first rest
+  obtain ⟨below,top⟩ := forward_cycle_top first first rest alt hFirst hLast enough
+  have reach : ((first::rest).length:Int)*2+2 < degree := by
+    have copies : ∀ tail : List KernelRun, (∀ s ∈ tail, 2 ≤ s.copies) → 2*(tail.length:Int) ≤ copiesSum tail := by
+      intro tail
+      induction tail with
+      | nil => simp [copiesSum]
+      | cons s tail ih =>
+        intro sizes
+        have hs := sizes s (by simp)
+        have ht := ih (fun u mem => sizes u (List.mem_cons_of_mem _ mem))
+        simp only [List.length_cons,Int.natCast_add,Int.natCast_one,copiesSum]
+        omega
+    have restCopies := copies rest (fun s mem => enough s (List.mem_cons_of_mem _ mem))
+    have headCopies := enough first (by simp)
+    have halves := split_copies first headCopies
+    change (rightCopies first:Int)+copiesSum rest+(leftCopies first:Int)+4 ≤ degree at below
+    simp only [List.length_cons,Int.natCast_add,Int.natCast_one]
+    omega
+  have bound : DegreeLE (-monomial 2) 2 := by
+    apply DegreeLE.neg
+    apply degreeLE_ofPolynomial
+    decide
+  have vanish := ((basisFactor_bound.pow (first::rest).length).mul bound) degree reach
+  rw [← target_trace _ standard,kernelRunsSeed,← traceProduct_scaled _ _ _ enough] at vanish
+  change laurentCoefficient (trace (cycleProduct (fifthPowerReferenceSeed .positive) first first rest))
+    (forwardTopDegree first first rest) = 0 at vanish
+  simp only [trace,laurentCoefficient_add,(top 0 0).2,(top 1 1).2,(top 2 2).2] at vanish
+  exact nonzero vanish
 
 private theorem finalRun_mem (first : KernelRun) (rest : List KernelRun) : finalRun first rest ∈ first::rest := by
   induction rest generalizing first with

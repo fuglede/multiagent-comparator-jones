@@ -796,3 +796,32 @@ The trace identities and the two contradictions are in
 Burau matrix products and symbolic ring normalization. The changed
 modules passed targeted kernel replay, the permitted-axiom audit,
 task lint, and whitespace checks.
+
+### Trace duality and the leading coefficient with short runs
+
+For the positive reference, reversing the kernel word, exchanging `X`
+and `Y`, and inverting every letter preserves the standard trace. The
+proof in `Proofs/FourStrandFoldKernelTraceDuality.lean` uses a symmetric
+matrix intertwining the transposed Burau generators with the inverses of
+the other generators. It intertwines the transposed reference with the
+reference itself. The matrix has a scaled inverse at each positive
+rational parameter, and those parameters separate Laurent coefficients.
+Unit Jones for the normalized fifth power is therefore preserved.
+
+For forward alternating factors with at least two copies per run, the
+entrywise degree bounds still hold when several rows share the highest
+degree. `Proofs/FourStrandSquaredRunLeadingTrace.lean` computes the
+coefficient at the corresponding trace bound by multiplying the full
+boundary coefficient matrices. A nonzero result rules out unit Jones.
+The computation only distinguishes one square from two or more squares
+in each nonempty run. In particular, the forward order with signed
+square exponents `(2,-3,1,1,-2,3)` has boundary coefficient `-1`, and the
+same coefficient holds for its sign pattern with arbitrary magnitudes
+of at least two in the first, second, fifth, and sixth runs.
+
+For six forward squared runs, `Proofs/FourStrandSquaredSixRuns.lean`
+uses the duality and the nonzero-total restriction to reduce unit Jones
+to the sector where both generator totals are positive. Candidates in
+that sector have vanishing computed boundary coefficient. The
+coefficient test gives a finite filter on the sign and short-run pattern.
+The patterns that survive the filter still require further constraints.

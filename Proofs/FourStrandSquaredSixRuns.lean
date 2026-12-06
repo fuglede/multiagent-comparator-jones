@@ -1,4 +1,6 @@
 import Proofs.FourStrandSquaredRunDerivatives
+import Proofs.FourStrandFoldKernelTraceDuality
+import Proofs.FourStrandSquaredRunLeadingTrace
 
 /-!
 # The fourth Burau derivative for six squared runs
@@ -382,5 +384,59 @@ theorem mirrored_squared_forward_six_run_totals_ne_zero
     a.signedCopies+c.signedCopies+e.signedCopies ≠ 0 ∧ b.signedCopies+d.signedCopies+f.signedCopies ≠ 0 :=
   squared_forward_six_run_totals_ne_zero (v.map Crossing.mirror) a b c d e f ha hb hc hd he hf
     apos bpos cpos dpos epos fpos factor (normalized_fifthPower_mirror_unit v unit)
+
+/-- For six forward squared runs with unit Jones, either the original
+factor or its dual has both totals positive and vanishing computed
+boundary coefficient. The seed of the latter factor also has unit Jones. -/
+theorem squared_forward_six_positive_totals_reduction
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (positive : ∀ r ∈ [a,b,c,d,e,f], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    let target := squaredRunsSeed [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual]
+    (0 < a.signedCopies+c.signedCopies+e.signedCopies ∧
+      0 < b.signedCopies+d.signedCopies+f.signedCopies ∧ squaredForwardRunTopCoefficient a [b,c,d,e,f] = 0) ∨
+    (0 < f.dual.signedCopies+d.dual.signedCopies+b.dual.signedCopies ∧
+      0 < e.dual.signedCopies+c.dual.signedCopies+a.dual.signedCopies ∧
+      squaredForwardRunTopCoefficient f.dual [e.dual,d.dual,c.dual,b.dual,a.dual] = 0 ∧
+      jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 target).flatten⟩ = oneCoefficient) := by
+  obtain ⟨_,difference⟩ := squared_forward_six_run_moments v a b c d e f ha hb hc hd he hf factor unit
+  obtain ⟨xn,yn⟩ := squared_forward_six_run_totals_ne_zero v a b c d e f ha hb hc hd he hf
+    (positive a (by simp)) (positive b (by simp)) (positive c (by simp)) (positive d (by simp))
+    (positive e (by simp)) (positive f (by simp)) factor unit
+  by_cases xpos : 0 < a.signedCopies+c.signedCopies+e.signedCopies
+  · refine .inl ⟨xpos,by omega,?_⟩
+    have alt : Alternating a [b,c,d,e,f] :=
+      .next (by simp [ha,hb]) (.next (by simp [hb,hc]) (.next (by simp [hc,hd])
+        (.next (by simp [hd,he]) (.next (by simp [he,hf]) .last))))
+    exact squared_forward_unitJones_top_coefficient_zero v a [b,c,d,e,f] alt ha hf positive factor unit
+  · let target := squaredRunsSeed [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual]
+    have yneg : b.signedCopies+d.signedCopies+f.signedCopies < 0 := by omega
+    have cycle : ArtinWord.Cyclic (ArtinWord.ofWord v) (ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f])) :=
+      factor ▸ .refl _
+    have sourceUnit := (jonesCoefficient_markov
+      (signedFullTwist_power_markov_of_cyclic cycle (-2) 5)).symm.trans unit
+    have targetUnit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 target).flatten⟩ = oneCoefficient :=
+      (squaredRunsSeed_dual_unitJones [a,b,c,d,e,f]).mp sourceUnit
+    have alt : Alternating f.dual [e.dual,d.dual,c.dual,b.dual,a.dual] :=
+      .next (by simp [KernelRun.dual,hf,he]) (.next (by simp [KernelRun.dual,he,hd])
+        (.next (by simp [KernelRun.dual,hd,hc]) (.next (by simp [KernelRun.dual,hc,hb])
+          (.next (by simp [KernelRun.dual,hb,ha]) .last))))
+    have dualPositive : ∀ r ∈ [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual], 0 < r.copies := by
+      intro r mem
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
+      rcases mem with rfl | rfl | rfl | rfl | rfl | rfl
+      · exact positive f (by simp)
+      · exact positive e (by simp)
+      · exact positive d (by simp)
+      · exact positive c (by simp)
+      · exact positive b (by simp)
+      · exact positive a (by simp)
+    have coeff := squared_forward_unitJones_top_coefficient_zero target f.dual [e.dual,d.dual,c.dual,b.dual,a.dual] alt
+      (by simp [KernelRun.dual,hf]) (by change a.dual.second = true; simp [KernelRun.dual,ha]) dualPositive rfl targetUnit
+    exact .inr ⟨by simp only [KernelRun.dual_signedCopies]; omega,
+      by simp only [KernelRun.dual_signedCopies]; omega, coeff, targetUnit⟩
 
 end Jones.TL₄.FoldKernelTransfer

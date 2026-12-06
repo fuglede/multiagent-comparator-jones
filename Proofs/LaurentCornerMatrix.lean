@@ -139,7 +139,15 @@ structure Corner (a : Matrix Laurent) (degree : Int) (row col : Fin 3) : Prop wh
   off : ∀ i j, i ≠ row ∨ j ≠ col → laurentCoefficient (a i j) degree = 0
   nonzero : laurentCoefficient (a row col) degree ≠ 0
 
-private theorem matrix_product_coefficient {a b : Matrix Laurent} {d e : Int}
+/-- Entrywise upper degree bounds add under matrix multiplication. -/
+theorem matrix_product_degreeLE {a b : Matrix Laurent} {d e : Int}
+    (ha : ∀ i j, DegreeLE (a i j) d) (hb : ∀ i j, DegreeLE (b i j) e) (i j : Fin 3) :
+    DegreeLE (mul a b i j) (d+e) :=
+  (((ha i 0).mul (hb 0 j)).add ((ha i 1).mul (hb 1 j))).add ((ha i 2).mul (hb 2 j))
+
+/-- At the sum of two entrywise degree bounds, the coefficient matrix
+is the product of the two boundary coefficient matrices. -/
+theorem matrix_product_coefficient {a b : Matrix Laurent} {d e : Int}
     (ha : ∀ i j, DegreeLE (a i j) d) (hb : ∀ i j, DegreeLE (b i j) e) (i j : Fin 3) :
     laurentCoefficient (mul a b i j) (d+e) =
       laurentCoefficient (a i 0) d*laurentCoefficient (b 0 j) e+
@@ -223,6 +231,28 @@ private theorem monomial_bound (d : Int) : DegreeLE (monomial d) d :=
 
 private theorem monomial_coefficient (d : Int) : laurentCoefficient (monomial d) d = 1 := by
   simp [monomial,laurentCoefficient_ofPolynomial,coefficient]
+
+/-- Monomials on the left and right shift a matrix entry's upper bound
+and leave the coefficient at the shifted bound unchanged. -/
+theorem weighted_coefficient_at_bound (a : Matrix Laurent) (left right : Fin 3 → Int)
+    (degree : Int) (i j : Fin 3) (bounded : DegreeLE (a i j) (degree-left i-right j)) :
+    let weighted := mul (mul (diagonal (fun l => monomial (left l))) a)
+      (diagonal (fun m => monomial (right m)))
+    DegreeLE (weighted i j) degree ∧
+      laurentCoefficient (weighted i j) degree = laurentCoefficient (a i j) (degree-left i-right j) := by
+  dsimp only
+  rw [mul_diagonal,diagonal_mul]
+  have align : left i+(degree-left i-right j)+right j=degree := by omega
+  have bound := ((monomial_bound (left i)).mul bounded).mul (monomial_bound (right j))
+  refine ⟨align ▸ bound,?_⟩
+  have coefficient : laurentCoefficient (monomial (left i)*a i j*monomial (right j))
+      (left i+(degree-left i-right j)+right j) = laurentCoefficient (a i j) (degree-left i-right j) := by
+    rw [laurentCoefficient_mul_at_or_above ((monomial_bound (left i)).mul bounded) (monomial_bound (right j))
+          (Int.le_refl _),ite_eq_left rfl,monomial_coefficient,
+      laurentCoefficient_mul_at_or_above (monomial_bound (left i)) bounded (Int.le_refl _),ite_eq_left rfl,
+      monomial_coefficient]
+    simp
+  rwa [align] at coefficient
 
 /-- With independent upper bounds for each entry, row and column weights
 can isolate a leading row without requiring strict column loss. -/

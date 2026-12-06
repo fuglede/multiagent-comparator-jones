@@ -383,6 +383,53 @@ theorem reference_leading_bounds (last first : Bool) (s h : Sign)
     fun i j => (degreeLE_rawUpper _).mono (reference_allowance last first s h i j compatible),corner.1,corner.2⟩
   cases last <;> cases first <;> cases s <;> cases h <;> decide
 
+/-- The selected ordinary bridge degree before applying the run powers. -/
+def ordinaryBridgeDegree (second : Bool) (s h : Sign) : Int :=
+  bridgeDegree (if second then .negative else .positive) (preferredIndex s) (preferredIndex h)
+
+/-- A computable coefficient of the cleared bridge between eigenbases. -/
+def bridgeCoefficient (s : Sign) (i j : Fin 3) (degree : Int) : Int := coefficient (rawBridge s i j) degree
+
+theorem bridgeCoefficient_eq (s : Sign) (i j : Fin 3) (degree : Int) :
+    bridgeCoefficient s i j degree = laurentCoefficient (bridge s i j) degree :=
+  (congrFun (laurentCoefficient_ofPolynomial _) degree).symm
+
+/-- A computable coefficient of the cleared bridge through the reference. -/
+def referenceBridgeCoefficient (last first : Bool) (i j : Fin 3) (degree : Int) : Int :=
+  coefficient (rawReferenceBridge last first i j) degree
+
+theorem referenceBridgeCoefficient_eq (last first : Bool) (i j : Fin 3) (degree : Int) :
+    referenceBridgeCoefficient last first i j degree = laurentCoefficient (referenceBridge last first i j) degree :=
+  (congrFun (laurentCoefficient_ofPolynomial _) degree).symm
+
+private def twoCopyAllowance (second next : Bool) (s h : Sign) (d : Int) (i j : Fin 3) : Int :=
+  d+(1-direction s i)*(2-(incomingCopies second s:Int))+(1-direction h j)*(incomingCopies next h:Int)
+
+/-- Two copies suffice for the ordinary edge's degree bound, with ties
+allowed in both rows and columns. -/
+theorem ordinary_twoCopy_upper (second : Bool) (s h : Sign) (i j : Fin 3) :
+    DegreeLE (bridge (if second then .negative else .positive) i j)
+      (ordinaryBridgeDegree second s h+(1-direction s i)*(2-(incomingCopies second s:Int))+
+        (1-direction h j)*(incomingCopies (!second) h:Int)) := by
+  apply (degreeLE_rawUpper _).mono
+  change rawUpper (rawBridge (if second then .negative else .positive) i j) ≤
+    twoCopyAllowance second (!second) s h (ordinaryBridgeDegree second s h) i j
+  cases second <;> cases s <;> cases h <;>
+    rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- The same two-copy bound holds for the closing bridge of an alternating
+factor that begins with the first generator and ends with the second. -/
+theorem forwardClosing_twoCopy_upper (s h : Sign) (i j : Fin 3) :
+    DegreeLE (referenceBridge true false i j)
+      (4+(1-direction s i)*(2-(incomingCopies true s:Int))+(1-direction h j)*(incomingCopies false h:Int)) := by
+  apply (degreeLE_rawUpper _).mono
+  change rawUpper (rawReferenceBridge true false i j) ≤ twoCopyAllowance true false s h 4 i j
+  cases s <;> cases h <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- Every preferred-pair ordinary bridge has nonnegative degree. -/
+theorem ordinaryBridgeDegree_nonneg (second : Bool) (s h : Sign) : 0 ≤ ordinaryBridgeDegree second s h := by
+  cases second <;> cases s <;> cases h <;> decide
+
 /-- The positive reference preceded by a first-generator power. -/
 def firstRemainderWord (s : Sign) (n : Nat) : BraidWord 3 :=
   (List.replicate n (foldKernelFirstWord s)).flatten ++ fifthPowerReferenceSeed .positive
