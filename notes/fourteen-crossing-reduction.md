@@ -201,10 +201,11 @@ only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Lean checks nine more shortenings from conjugate band presentations of
 reflected, mirrored, or reversed words. The replay registry now certifies
-286 signings. The signed covers of `Order0`, `Order1`, `Order2`, and `Order4`
-use the registry to resolve any signings left by their packed checks.
-Fifteen of the 36 orders now have complete covers, leaving 21 orders in
-`SevenFrontier.uncertifiedOrders`.
+286 signings. Six new signed covers use the registry to resolve any signings
+left by their packed checks. Seventeen of the 36 orders now have complete
+covers, leaving 19 orders in `SevenFrontier.uncertifiedOrders`.
+The new covers exhaust the retained orders of `[3,3,2,2,2,2]` and
+`[2,2,4,2,2,2]`.
 
 The signed cover for `Order22` leaves a single signing. In one-based signed
 generator notation it is `[1,-2,1,-2,3,-2,4,-3,4,-5,4,6,-5,6]`.
