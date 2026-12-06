@@ -1,0 +1,164 @@
+import Proofs.KhovanovParity
+
+/-! Rank-five Alexander and unreduced-rank deductions. The geometric inputs
+are stated as hypotheses, using the second grading of a basis for the
+Alexander degree and the parity of the first grading for the Euler sign. -/
+
+namespace Jones.Khovanov.SmallRank
+
+private theorem length_split_alexander (basis : BigradedBasis) (g : Int) (positive : 0 < g) :
+    basis.length = quantumRank basis g + quantumRank basis (-g) + quantumRank basis 0 +
+      (basis.filter fun x => x.2 != g && x.2 != -g && x.2 != 0).length := by
+  have different : g ≠ -g := by omega
+  have nonzero : g ≠ 0 := by omega
+  have negNonzero : -g ≠ 0 := by omega
+  induction basis with
+  | nil => rfl
+  | cons x rest ih =>
+    simp only [quantumRank, List.countP_cons, List.filter_cons, List.length_cons] at ih ⊢
+    by_cases top : x.2 = g
+    · simp [top, different, nonzero]
+      omega
+    · by_cases bottom : x.2 = -g
+      · simp [bottom, Ne.symm different, negNonzero]
+        omega
+      · by_cases center : x.2 = 0
+        · simp [center, Ne.symm nonzero, Ne.symm negNonzero]
+          omega
+        · simp [top, bottom, center]
+          omega
+
+/-- Five generators and unit Alexander Euler characteristic force two
+generators in each extreme degree and one in degree zero. The genus-one
+classification with a two-dimensional top summand excludes genus one. -/
+theorem rank_five_alexander_profile (basis : BigradedBasis) (genus : Nat)
+    (rank : basis.length = 5) (positive : 0 < genus)
+    (topNonempty : 0 < quantumRank basis genus)
+    (symmetry : quantumRank basis (-(genus : Int)) = quantumRank basis genus)
+    (alexanderUnit : rankEulerCoefficient basis = oneCoefficient)
+    (genusOneClassification : genus = 1 → quantumRank basis 1 = 2 →
+      rankEulerCoefficient basis 1 = 2 ∨ rankEulerCoefficient basis 1 = -2) :
+    2 ≤ genus ∧ ∀ q : Int, quantumRank basis q =
+      if q = 0 then 1 else if q = (genus : Int) ∨ q = -(genus : Int) then 2 else 0 := by
+  have gPos : (0 : Int) < (genus : Int) := by omega
+  have topEven := quantumRank_eq_abs_euler_add_canceled basis genus
+  rw [alexanderUnit, oneCoefficient, ite_eq_right (show (genus : Int) ≠ 0 by omega)] at topEven
+  have centerOdd := quantumRank_eq_abs_euler_add_canceled basis 0
+  rw [alexanderUnit, oneCoefficient, ite_eq_left rfl] at centerOdd
+  have split := length_split_alexander basis genus gPos
+  rw [rank, symmetry] at split
+  have top : quantumRank basis genus = 2 := by omega
+  have bottom : quantumRank basis (-(genus : Int)) = 2 := symmetry.trans top
+  have center : quantumRank basis 0 = 1 := by omega
+  have gLarge : 2 ≤ genus := by
+    apply Classical.byContradiction
+    intro h
+    have one : genus = 1 := by omega
+    have topAtOne : quantumRank basis 1 = 2 := by simpa [one] using top
+    have coefficient := genusOneClassification one topAtOne
+    rw [alexanderUnit, show oneCoefficient 1 = 0 from rfl] at coefficient
+    omega
+  refine ⟨gLarge, fun q => ?_⟩
+  by_cases zero : q = 0
+  · simp [zero, center]
+  by_cases upper : q = (genus : Int)
+  · rw [ite_eq_right zero, ite_eq_left (Or.inl upper), upper]
+    exact top
+  by_cases lower : q = -(genus : Int)
+  · rw [ite_eq_right zero, ite_eq_left (Or.inr lower), lower]
+    exact bottom
+  rw [ite_eq_right zero, ite_eq_right (by simp [upper, lower])]
+  apply List.countP_eq_zero.mpr
+  intro x present atQ
+  have qEq : x.2 = q := beq_iff_eq.mp atQ
+  have restSize : (basis.filter fun x => x.2 != (genus : Int) && x.2 != -(genus : Int) && x.2 != 0).length = 0 :=
+    by omega
+  have inRest : x ∈ basis.filter (fun x => x.2 != (genus : Int) && x.2 != -(genus : Int) && x.2 != 0) :=
+    List.mem_filter.mpr ⟨present, by simp [qEq, zero, upper, lower]⟩
+  rw [List.eq_nil_of_length_eq_zero restSize] at inRest
+  exact List.not_mem_nil inRest
+
+/-- A degree-one or degree-minus-one map has zero rank when the only
+occupied levels are `-g`, zero, and `g`, with `g ≥ 2`. The rank witness
+expresses that a nonzero homogeneous block has a source and target. -/
+theorem rank_zero_of_alexander_gaps (basis : BigradedBasis) (g : Int) (large : 2 ≤ g)
+    (support : ∀ q : Int, 0 < quantumRank basis q → q = 0 ∨ q = g ∨ q = -g)
+    (mapRank : Nat) (witness : 0 < mapRank →
+      ∃ q r : Int, 0 < quantumRank basis q ∧ 0 < quantumRank basis r ∧
+        (r = q+1 ∨ r = q-1)) :
+    mapRank = 0 := by
+  apply Classical.byContradiction
+  intro nonzero
+  obtain ⟨q, r, source, target, step⟩ := witness (by omega)
+  rcases support q source with hq | hq | hq <;>
+    rcases support r target with hr | hr | hr <;> omega
+
+/-- The cone of the sum of the two first Alexander maps has rank ten
+in the rank-five case. Its rank loss is twice the rank of the cone map. -/
+theorem unreduced_instanton_rank_of_rank_five (basis : BigradedBasis) (genus : Nat)
+    (rank : basis.length = 5) (positive : 0 < genus)
+    (topNonempty : 0 < quantumRank basis genus)
+    (symmetry : quantumRank basis (-(genus : Int)) = quantumRank basis genus)
+    (alexanderUnit : rankEulerCoefficient basis = oneCoefficient)
+    (genusOneClassification : genus = 1 → quantumRank basis 1 = 2 →
+      rankEulerCoefficient basis 1 = 2 ∨ rankEulerCoefficient basis 1 = -2)
+    (coneMapRank unreducedRank : Nat)
+    (firstAlexanderMaps : 0 < coneMapRank →
+      ∃ q r : Int, 0 < quantumRank basis q ∧ 0 < quantumRank basis r ∧
+        (r = q+1 ∨ r = q-1))
+    (coneBalance : unreducedRank + 2 * coneMapRank = 2 * basis.length) :
+    2 ≤ genus ∧ unreducedRank = 10 := by
+  obtain ⟨large, profile⟩ :=
+    rank_five_alexander_profile basis genus rank positive topNonempty symmetry alexanderUnit genusOneClassification
+  have support (q : Int) (occupied : 0 < quantumRank basis q) :
+      q = 0 ∨ q = (genus : Int) ∨ q = -(genus : Int) := by
+    rw [profile] at occupied
+    split at occupied
+    next zero => exact Or.inl zero
+    next =>
+      split at occupied
+      next side => exact Or.inr side
+      next => omega
+  have zero := rank_zero_of_alexander_gaps basis genus (by omega) support coneMapRank firstAlexanderMaps
+  exact ⟨large, by omega⟩
+
+/-- At reduced rational rank five, unreduced instanton rank ten forces
+unreduced Khovanov rank ten, spectral-sequence collapse, and no exponent-one
+rational Bar–Natan torsion. Both rank-deficit formulas are explicit inputs. -/
+theorem unreduced_rank_five_collapse (unreducedKh connectingRank firstOrderSummands : Nat)
+    (pageDifferentials : List Nat)
+    (instantonBalance : unreducedKh = 10 + 2 * pageDifferentials.sum)
+    (basepointBalance : unreducedKh + 2 * connectingRank = 2 * 5)
+    (torsionBalance : unreducedKh + 2 * firstOrderSummands = 2 * 5) :
+    unreducedKh = 10 ∧ connectingRank = 0 ∧ firstOrderSummands = 0 ∧
+      ∀ r ∈ pageDifferentials, r = 0 := by
+  have sumZero : pageDifferentials.sum = 0 := by omega
+  exact ⟨by omega, by omega, by omega, List.sum_eq_zero_iff_forall_eq_nat.mp sumZero⟩
+
+/-- The comparison of torsion-summand counts for a proper rational tangle
+replacement applies when no source summand has exponent one. -/
+theorem replacement_rank_ge_five (sourceTorsion targetTorsion firstOrderSummands targetRank : Nat)
+    (sourceRank : 1 + 2 * sourceTorsion = 5)
+    (replacementRank : targetRank = 1 + 2 * targetTorsion)
+    (firstOrderZero : firstOrderSummands = 0)
+    (compareTorsion : firstOrderSummands = 0 → sourceTorsion ≤ targetTorsion) :
+    5 ≤ targetRank := by
+  have comparison := compareTorsion firstOrderZero
+  omega
+
+/-- Equal rational and mod-two ranks force the 2-primary summand count
+in the universal-coefficient rank formula to vanish. -/
+theorem universal_coefficients_at_rank_five (rationalRank twoTorsion : Nat)
+    (rationalLower : 5 ≤ rationalRank)
+    (universalCoefficients : 5 = rationalRank + 2 * twoTorsion) :
+    rationalRank = 5 ∧ twoTorsion = 0 := by omega
+
+/-- A mod-two split into two reduced copies gives unreduced rank ten.
+When the rational rank is also ten, universal coefficients force the
+unreduced 2-primary summand count to vanish. -/
+theorem unreduced_two_torsion_zero_of_rank_five (unreducedRat unreducedModTwo twoTorsion : Nat)
+    (rationalRank : unreducedRat = 10) (modTwoSplit : unreducedModTwo = 2 * 5)
+    (universalCoefficients : unreducedModTwo = unreducedRat + 2 * twoTorsion) :
+    twoTorsion = 0 := by omega
+
+end Jones.Khovanov.SmallRank
