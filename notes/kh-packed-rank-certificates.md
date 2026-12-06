@@ -1507,3 +1507,37 @@ modified modules. The audit found only permitted axioms. The
 unknot checks the complementary filtration of a rational
 annihilator, and a one-crossing stabilization checks that
 rational mirror boundaries have upper preimages.
+
+## Coefficient restrictions on the exceptional order
+
+A pair of braid-cube states has at most one enabled crossing
+change between their resolutions. The local signed integral
+rule at that crossing takes values in {-1, 0, 1}. The canonical
+vector has the same coefficient bound because its entries are
+products of local idempotent coefficients.
+[Unit entries](../Proofs/KhovanovIntegralUnitEntries.lean)
+
+For a lower matrix with c source columns and unit-bounded data,
+every finite congruence exponent e satisfies e+1 <= 2^c. More
+generally a magnitude bound of 2^b gives e+1 <= 2^c (b+1).
+An odd pivot removes a column and raises the bit bound from b
+to at most 2b+1. Halving all the data consumes one unit of the
+bit bound. This is a coarse upper bound on the exponent.
+[Exponent bound](../Proofs/TwoPowerCongruenceSolver.lean)
+
+If each lower target receives a nonzero coefficient from at
+most one source, a mod-four solution lifts to an exact integer
+solution. The lift chooses the centered residue for each
+source coordinate. Thus an exceptional order of at least four
+requires a target below cutoff two with two distinct sources.
+The executable row-support check certifies order two when every
+target has at most one source and the exceptional hypotheses
+hold.
+[Order restriction](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+The affected Lean 4.36.0 modules were rebuilt and kernel-replayed.
+The sparse check and a finite-threshold bound were exercised on
+a negative stabilization. Bounded evaluator examples include
+an abstract two-column unit-entry system of exponent two and
+single-column systems with exponent one or an unbounded
+threshold.

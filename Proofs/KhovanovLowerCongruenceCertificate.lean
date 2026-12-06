@@ -1,5 +1,6 @@
 import Proofs.KhovanovRankFiveUpperCongruence
 import Proofs.TwoPowerCongruenceSolver
+import Proofs.KhovanovIntegralUnitEntries
 
 /-! A finite certificate that the fixed canonical vector bounds
 modulo a power of two in the lower filtration quotient. -/
@@ -529,6 +530,72 @@ quantum quotient. An absent value means all exponents are admitted. -/
 def canonicalLowerCongruenceThreshold (b : Braid) (cutoff : Int) : Option Nat :=
   TwoPowerCongruence.threshold _ _ (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+private theorem lowerMatrix_unit (b : Braid) (cutoff : Int)
+    (i : Fin (canonicalLowerTargets b cutoff).length) (s : Fin (canonicalLowerSources b cutoff).length) :
+    (lowerMatrix b cutoff i s).natAbs ≤ 1 :=
+  IntegralIdempotents.integralSpecialization_basis_unit _ _
+
+private theorem lowerTarget_unit (b : Braid) (cutoff : Int) (i : Fin (canonicalLowerTargets b cutoff).length) :
+    (lowerTarget b cutoff i).natAbs ≤ 1 := by
+  change (canonicalVectorValue b.word _).natAbs ≤ 1
+  rw [canonicalVectorValue_eq]
+  exact IntegralIdempotents.canonicalVector_unit b.word _
+
+/-- A finite lower threshold is bounded in terms of the number of
+degree-minus-one states below the cutoff. -/
+theorem canonicalLowerCongruenceThreshold_exponent_bound (b : Braid) (cutoff : Int) (e : Nat)
+    (finite : canonicalLowerCongruenceThreshold b cutoff = some e) :
+    e+1 ≤ 2^(canonicalLowerSources b cutoff).length := by
+  have bound := TwoPowerCongruence.threshold_exponent_bound (lowerMatrix b cutoff) (lowerTarget b cutoff)
+    0 e (fun i => ⟨lowerTarget_unit b cutoff i,lowerMatrix_unit b cutoff i⟩) finite
+  simpa only [Nat.zero_add,Nat.mul_one] using bound
+
+/-- A modulus of at least four, followed by failure at a higher
+power of two, requires a lower target with two distinct sources. -/
+theorem canonicalLowerCongruenceThreshold_has_overlapping_sources (b : Braid) (cutoff : Int) (e : Nat)
+    (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (atLeast : 2 ≤ e) :
+    ∃ t ∈ canonicalLowerTargets b cutoff, ∃ s ∈ canonicalLowerSources b cutoff,
+      ∃ u ∈ canonicalLowerSources b cutoff, s ≠ u ∧
+        integralSpecialization (fun v => if s == v then 1 else 0) t ≠ 0 ∧
+        integralSpecialization (fun v => if u == v then 1 else 0) t ≠ 0 := by
+  obtain ⟨i,s,u,distinct,first,second⟩ := TwoPowerCongruence.exists_overlapping_row_of_threshold_at_least_two
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) e finite atLeast
+    (fun i s => by have h := lowerMatrix_unit b cutoff i s; omega)
+    (fun i => by have h := lowerTarget_unit b cutoff i; omega)
+  let src := canonicalLowerSources b cutoff
+  let tgt := canonicalLowerTargets b cutoff
+  refine ⟨coordinates tgt i, coordinate_present tgt i, coordinates src s, coordinate_present src s,
+    coordinates src u, coordinate_present src u, ?_, first, second⟩
+  intro same
+  have nd : src.Nodup := (ConcreteCube.states_nodup b.word).filter _
+  have indices := congrArg (fun x => src.idxOf x) same
+  simp only [coordinates_eq,nd.idxOf_getElem] at indices
+  exact distinct (Fin.ext indices)
+
+/-- Check whether each lower target receives a nonzero signed
+coefficient from at most one lower source. -/
+def checkCanonicalLowerSingleSourceRows (b : Braid) (cutoff : Int) : Bool :=
+  let sources := canonicalLowerSources b cutoff
+  (canonicalLowerTargets b cutoff).all fun t =>
+    decide ((sources.filter fun s => integralSpecialization (integralBasis s) t != 0).length ≤ 1)
+
+private theorem canonicalLower_no_overlap_of_single_source_rows (b : Braid) (cutoff : Int)
+    (checked : checkCanonicalLowerSingleSourceRows b cutoff = true) :
+    ∀ t ∈ canonicalLowerTargets b cutoff, ∀ s ∈ canonicalLowerSources b cutoff,
+      ∀ u ∈ canonicalLowerSources b cutoff, integralSpecialization (integralBasis s) t ≠ 0 →
+        integralSpecialization (integralBasis u) t ≠ 0 → s = u := by
+  intro t ht s hs u hu first second
+  let row := (canonicalLowerSources b cutoff).filter fun s => integralSpecialization (integralBasis s) t != 0
+  have card : row.length ≤ 1 := of_decide_eq_true (List.all_eq_true.mp checked t ht)
+  have present (v : State b.word) (hv : v ∈ canonicalLowerSources b cutoff)
+      (noZero : integralSpecialization (integralBasis v) t ≠ 0) : v ∈ row :=
+    List.mem_filter.mpr ⟨hv,by simpa using noZero⟩
+  have rowPos := List.length_pos_of_mem (present s hs first)
+  obtain ⟨v,one⟩ := List.length_eq_one_iff.mp (by omega : row.length = 1)
+  have sEq := List.mem_singleton.mp (one ▸ present s hs first)
+  have uEq := List.mem_singleton.mp (one ▸ present u hu second)
+  exact sEq.trans uEq.symm
+
 private theorem canonicalLowerBoundaryModTwoPower_iff_soluble (b : Braid) (knot : IsKnot b)
     (cutoff : Int) (j : Nat) :
     canonicalLowerBoundaryModTwoPower b cutoff j ↔
@@ -664,5 +731,27 @@ theorem positive_upper_order_of_congruenceThreshold (b : Braid) (knot : IsKnot b
   have computed := (canonicalLowerCongruenceThreshold_eq_some_iff b knot 2 (k+1)).mpr
     ⟨(profile (k+1)).mpr (Nat.le_refl _), fun h => (Nat.not_succ_le_self (k+1)) ((profile (k+2)).mp h)⟩
   exact ⟨k+1,g,computed,by omega,cycle,period⟩
+
+/-- Single-source lower rows force order two in the positive
+width-four discrepancy. -/
+theorem positive_upper_order_two_of_single_source_rows (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (single : checkCanonicalLowerSingleSourceRows b 2 = true) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have atMost : e ≤ 1 := by
+    apply Nat.le_of_not_gt
+    intro two
+    obtain ⟨t,ht,s,hs,u,hu,distinct,first,second⟩ :=
+      canonicalLowerCongruenceThreshold_has_overlapping_sources b 2 e finite two
+    exact distinct (canonicalLower_no_overlap_of_single_source_rows b 2 single t ht s hs u hu first second)
+  have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
 
 end Jones.Khovanov.RationalBarNatan
