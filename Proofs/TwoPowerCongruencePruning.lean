@@ -389,6 +389,27 @@ private theorem pruned_threshold_reduced (a : Fin r → Fin c → Int) (b : Fin 
   exact (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
     (prunedThreshold_eq_threshold a b)
 
+/-- Number of variables after both unit-leaf pruning and collapsing
+the surviving signed pair relations. -/
+def prunedSignedPairColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let core := prunedIndices a b
+  signedPairColumnCount (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+/-- Peel unit leaves, collapse signed pair relations, and solve the
+remaining support components. -/
+def prunedSignedPairCollapseThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  let core := prunedIndices a b
+  signedPairCollapseThreshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+theorem prunedSignedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+    prunedSignedPairCollapseThreshold a b = threshold r c a b := by
+  let core := prunedIndices a b
+  have exactCollapse := signedPairCollapseThreshold_eq_threshold
+    (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))
+  exact exactCollapse.trans (pruned_threshold_reduced a b)
+
 private theorem pruned_soluble_of_soluble (j : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (soluble : Soluble j (List.finRange r) a b) :
     let core := prunedIndices a b

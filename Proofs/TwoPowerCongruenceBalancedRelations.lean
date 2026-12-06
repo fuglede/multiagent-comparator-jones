@@ -43,6 +43,11 @@ private def signedRelations (a : Fin r → Fin c → Int) (b : Fin r → Int) : 
 private def signBlocks (a : Fin r → Fin c → Int) (b : Fin r → Int) : Components :=
   (signedRelations a b).foldl joinComponents (ComponentGraph.singletons (signVertices c))
 
+private theorem signBlocks_partition (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (signBlocks a b).flatten.Perm (signVertices c) := by
+  simpa only [signBlocks,ComponentGraph.flatten_singletons] using
+    ComponentGraph.fold_flatten_perm (signedRelations a b) (ComponentGraph.singletons (signVertices c))
+
 private theorem signedRelations_valid (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (e : Edge) (h : e ∈ signedRelations a b) :
     e.1 ∈ signVertices c ∧ e.2 ∈ signVertices c := by
@@ -73,9 +78,7 @@ private theorem balanced_signs_of_cover (a : Fin r → Fin c → Int) (b : Fin r
       ∀ i, b i = 0 → dot (List.finRange c) (a i) g = 0 := by
   classical
   let groups := signBlocks a b
-  have partition : groups.flatten.Perm (signVertices c) := by
-    simpa only [groups,signBlocks,ComponentGraph.flatten_singletons] using
-      ComponentGraph.fold_flatten_perm (signedRelations a b) (ComponentGraph.singletons (signVertices c))
+  have partition := signBlocks_partition a b
   have distinct := partition.nodup_iff.mpr (signVertices_nodup c)
   have covers (s : Fin c) (p : Bool) : ∃ B ∈ groups, signVertex s p ∈ B :=
     List.mem_flatten.mp (partition.mem_iff.mpr (signVertex_mem s p))
@@ -169,5 +172,279 @@ theorem threshold_none_of_checkBalancedSeparatedZeroTargetPairs (a : Fin r → F
   exact (threshold_none_iff r c a b).mpr
     (odd_denominator_of_separated_balanced_zero_target_pairs a b unitMatrix oddTarget pairs separate
       g odd balances modTwo)
+
+section Collapse
+
+private def signedValue (x : Fin c → Int) (v : Vertex) : Int :=
+  if h : v.2 < c then
+    if v.1 = 0 then x ⟨v.2,h⟩ else -x ⟨v.2,h⟩
+  else 0
+
+private theorem signedValue_vertex (x : Fin c → Int) (s : Fin c) (p : Bool) :
+    signedValue x (signVertex s p) = if p then -x s else x s := by
+  cases p <;> simp [signedValue,signVertex,s.isLt]
+
+private theorem pair_divisibility {m p q x y : Int} (hp : p = 1 ∨ p = -1) (hq : q = 1 ∨ q = -1)
+    (divides : m ∣ p*x + q*y) :
+    let opposite := p == q
+    (m ∣ x - (if opposite then -y else y)) ∧ (m ∣ -x - (if !opposite then -y else y)) := by
+  rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
+  all_goals
+    first
+    | exact ⟨by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using divides,
+        by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using Int.dvd_neg.mpr divides⟩
+    | exact ⟨by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using Int.dvd_neg.mpr divides,
+        by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using divides⟩
+
+private theorem signed_relation_mod (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (m : Int) (x : Fin c → Int)
+    (sol : ∀ i, m ∣ b i - dot (List.finRange c) (a i) x) :
+    ∀ e ∈ signedRelations a b, m ∣ signedValue x e.1 - signedValue x e.2 := by
+  intro e member
+  obtain ⟨i,_,hit⟩ := List.mem_flatMap.mp member
+  split at hit
+  · rename_i zero
+    unfold pairEdges at hit
+    split at hit
+    · rename_i s t shape
+      have sn : a i s ≠ 0 := by
+        have mem : s ∈ rowSources (a i) := shape ▸ List.mem_cons_self
+        simpa using (List.mem_filter.mp mem).2
+      have tn : a i t ≠ 0 := by
+        have mem : t ∈ rowSources (a i) := shape ▸ List.mem_cons_of_mem _ List.mem_cons_self
+        simpa using (List.mem_filter.mp mem).2
+      have ps : a i s = 1 ∨ a i s = -1 := by have bound := unitMatrix i s; omega
+      have pt : a i t = 1 ∨ a i t = -1 := by have bound := unitMatrix i t; omega
+      have row := sol i
+      rw [zero,Int.zero_sub,Int.dvd_neg,← dot_rowSources,shape] at row
+      have divides : m ∣ a i s*x s + a i t*x t := by simpa [dot] using row
+      obtain ⟨first,second⟩ := pair_divisibility ps pt divides
+      simp only [List.mem_cons,List.mem_nil_iff,or_false] at hit
+      rcases hit with rfl | rfl
+      · simpa only [signedValue_vertex,Bool.false_eq_true,ite_false] using first
+      · simpa only [signedValue_vertex,ite_true] using second
+    · contradiction
+  · contradiction
+
+private theorem signed_connected_mod (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (m : Int) (x : Fin c → Int)
+    (sol : ∀ i, m ∣ b i - dot (List.finRange c) (a i) x)
+    {u v : Vertex} (path : Connected (signedRelations a b) u v) :
+    m ∣ signedValue x u - signedValue x v := by
+  induction path with
+  | refl => simp
+  | edge h => exact signed_relation_mod a b unitMatrix m x sol _ h
+  | symm _ ih => simpa only [Int.neg_sub] using Int.dvd_neg.mpr ih
+  | @trans u v w _ _ left right =>
+    have sum := Int.dvd_add left right
+    rwa [show signedValue x u - signedValue x v + (signedValue x v - signedValue x w) =
+      signedValue x u - signedValue x w by omega] at sum
+
+private def signIndex (groups : Components) (v : Vertex) : Nat :=
+  groups.findIdx fun B => B.contains v
+
+private theorem signIndex_lt (a : Fin r → Fin c → Int) (b : Fin r → Int) (s : Fin c) (p : Bool) :
+    signIndex (signBlocks a b) (signVertex s p) < (signBlocks a b).length := by
+  have partition := signBlocks_partition a b
+  obtain ⟨B,hB,mem⟩ := List.mem_flatten.mp (partition.mem_iff.mpr (signVertex_mem s p))
+  exact List.findIdx_lt_length_of_exists ⟨B,hB,by simpa using mem⟩
+
+private theorem connected_of_signIndex_eq (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    {s t : Fin c} {p q : Bool}
+    (same : signIndex (signBlocks a b) (signVertex s p) = signIndex (signBlocks a b) (signVertex t q)) :
+    Connected (signedRelations a b) (signVertex s p) (signVertex t q) := by
+  let groups := signBlocks a b
+  let i := signIndex groups (signVertex s p)
+  let j := signIndex groups (signVertex t q)
+  have ij : i = j := same
+  have hi : i < groups.length := signIndex_lt a b s p
+  have hj : j < groups.length := signIndex_lt a b t q
+  have smem : signVertex s p ∈ groups[i] := by
+    have yes := @List.findIdx_getElem (List Vertex) (fun B => B.contains (signVertex s p)) groups hi
+    exact List.contains_iff_mem.mp yes
+  have tmem : signVertex t q ∈ groups[j] := by
+    have yes := @List.findIdx_getElem (List Vertex) (fun B => B.contains (signVertex t q)) groups hj
+    exact List.contains_iff_mem.mp yes
+  exact (ComponentGraph.together_fold_iff_connected
+    (signedRelations a b) (signVertices c) (signVertices_nodup c)
+    (signedRelations_valid a b) (signVertex_mem s p)).mp
+      ⟨groups[i],List.getElem_mem hi,smem,by simpa only [ij] using tmem⟩
+
+private theorem signIndex_eq_of_edge (a : Fin r → Fin c → Int) (b : Fin r → Int) {s t : Fin c} {p q : Bool}
+    (edge : (signVertex s p,signVertex t q) ∈ signedRelations a b) :
+    signIndex (signBlocks a b) (signVertex s p) = signIndex (signBlocks a b) (signVertex t q) := by
+  let groups := signBlocks a b
+  have distinct := (signBlocks_partition a b).nodup_iff.mpr (signVertices_nodup c)
+  obtain ⟨B,hB,hs,ht⟩ := (ComponentGraph.together_fold_iff_connected
+    (signedRelations a b) (signVertices c) (signVertices_nodup c)
+    (signedRelations_valid a b) (signVertex_mem s p)).mpr (Connected.edge edge)
+  apply Nat.le_antisymm
+  · apply List.findIdx_le_findIdx
+    intro C hC hasT
+    have same := ComponentGraph.component_eq_of_mem groups distinct hC hB
+      (List.contains_iff_mem.mp hasT) ht
+    exact List.contains_iff_mem.mpr (same.symm ▸ hs)
+  · apply List.findIdx_le_findIdx
+    intro C hC hasS
+    have same := ComponentGraph.component_eq_of_mem groups distinct hC hB
+      (List.contains_iff_mem.mp hasS) hs
+    exact List.contains_iff_mem.mpr (same.symm ▸ ht)
+
+private def chosenSign (groups : Components) (s : Fin c) : Bool :=
+  signIndex groups (signVertex s true) < signIndex groups (signVertex s false)
+
+private def chosenIndex (groups : Components) (s : Fin c) : Nat :=
+  signIndex groups (signVertex s (chosenSign groups s))
+
+private theorem chosenIndex_eq_min (groups : Components) (s : Fin c) :
+    chosenIndex groups s = min (signIndex groups (signVertex s false)) (signIndex groups (signVertex s true)) := by
+  by_cases less : signIndex groups (signVertex s true) < signIndex groups (signVertex s false)
+  · simp [chosenIndex,chosenSign,less,Nat.min_eq_right (Nat.le_of_lt less)]
+  · simp [chosenIndex,chosenSign,less,Nat.min_eq_left (Nat.le_of_not_gt less)]
+
+private def chosenWeight (groups : Components) (s : Fin c) : Int :=
+  if chosenSign groups s then -1 else 1
+
+private def columnKeys (groups : Components) (c : Nat) : List Nat :=
+  let used := (List.finRange c).map (chosenIndex groups)
+  (List.range groups.length).filter used.contains
+
+/-- Number of variables retained by identifying source columns along
+two-source zero-target relations. -/
+def signedPairColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  (columnKeys (signBlocks a b) c).length
+
+private theorem chosenIndex_mem (a : Fin r → Fin c → Int) (b : Fin r → Int) (s : Fin c) :
+    chosenIndex (signBlocks a b) s ∈ columnKeys (signBlocks a b) c := by
+  refine List.mem_filter.mpr ⟨List.mem_range.mpr (signIndex_lt a b s _),?_⟩
+  exact List.contains_iff_mem.mpr (List.mem_map_of_mem (List.mem_finRange s))
+
+private def projectToKey (groups : Components) (keys : List Nat)
+    {c : Nat} (valid : ∀ s : Fin c, chosenIndex groups s ∈ keys) (s : Fin c) :
+    Fin keys.length :=
+  ⟨keys.idxOf (chosenIndex groups s),List.idxOf_lt_length_of_mem (valid s)⟩
+
+/-- Reduced variable assigned to an original source column. -/
+def signedPairSourceClass (a : Fin r → Fin c → Int) (b : Fin r → Int) (s : Fin c) :
+    Fin (signedPairColumnCount a b) :=
+  projectToKey (signBlocks a b) (columnKeys (signBlocks a b) c) (chosenIndex_mem a b) s
+
+/-- The two sources of each zero-target pair use the same reduced
+variable. Their coefficients carry the signs of the chosen copies. -/
+theorem signedPairSourceClass_eq_of_zero_pair (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (i : Fin r) (zero : b i = 0) {s t : Fin c} (pair : rowSources (a i) = [s,t]) :
+    signedPairSourceClass a b s = signedPairSourceClass a b t := by
+  obtain ⟨first,second⟩ := edge_of_pair a b i zero pair
+  have firstEq := signIndex_eq_of_edge a b first
+  have secondEq := signIndex_eq_of_edge a b second
+  have same : chosenIndex (signBlocks a b) s = chosenIndex (signBlocks a b) t := by
+    rw [chosenIndex_eq_min,chosenIndex_eq_min,firstEq,secondEq]
+    cases a i s == a i t <;> simp [Nat.min_comm]
+  exact Fin.ext (congrArg (columnKeys (signBlocks a b) c).idxOf same)
+
+private theorem chosenIndex_eq_of_projection_eq (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    {s t : Fin c} (same : signedPairSourceClass a b s = signedPairSourceClass a b t) :
+    chosenIndex (signBlocks a b) s = chosenIndex (signBlocks a b) t := by
+  let keys := columnKeys (signBlocks a b) c
+  have read s : keys[(signedPairSourceClass a b s).val]? = some (chosenIndex (signBlocks a b) s) := by
+    have lt : keys.idxOf (chosenIndex (signBlocks a b) s) < keys.length :=
+      List.idxOf_lt_length_of_mem (chosenIndex_mem a b s)
+    change keys[keys.idxOf (chosenIndex (signBlocks a b) s)]? = _
+    rw [List.getElem?_eq_getElem lt,List.getElem_idxOf]
+  have right := read t
+  rwa [← same,read s,Option.some.injEq] at right
+
+private theorem projection_surjective (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (j : Fin (signedPairColumnCount a b)) : ∃ s, signedPairSourceClass a b s = j := by
+  let keys := columnKeys (signBlocks a b) c
+  have lt : j.val < keys.length := j.isLt
+  have member : keys[j.val] ∈ keys := List.getElem_mem lt
+  have found := List.contains_iff_mem.mp (List.mem_filter.mp member).2
+  obtain ⟨s,_,found⟩ := List.mem_map.mp found
+  have nd : keys.Nodup := (List.nodup_range).filter _
+  refine ⟨s,Fin.ext ?_⟩
+  change keys.idxOf (chosenIndex (signBlocks a b) s) = j.val
+  rw [found,nd.idxOf_getElem _ lt]
+
+/-- Pull back a shared variable along each signed relation and sum
+its contributions in every original row. -/
+def signedPairCollapseMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    Fin r → Fin (signedPairColumnCount a b) → Int :=
+  let groups := signBlocks a b
+  let keys := columnKeys groups c
+  let swaps := tabulate (chosenWeight groups : Fin c → Int)
+  let indices : Fin c → Fin (signedPairColumnCount a b) :=
+    tabulate (projectToKey groups keys (chosenIndex_mem a b))
+  fun i j => dot (List.finRange c) (a i) (fun s =>
+    if indices s = j then swaps s else 0)
+
+private theorem dot_signedPairCollapseMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (i : Fin r) (y : Fin (signedPairColumnCount a b) → Int) :
+    dot (List.finRange _) (signedPairCollapseMatrix a b i) y =
+      dot (List.finRange c) (a i) (fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s)) := by
+  have entry : signedPairCollapseMatrix a b i = fun k => dot (List.finRange c) (a i) (fun s =>
+      if signedPairSourceClass a b s = k then chosenWeight (signBlocks a b) s else 0) := by
+    funext k
+    change dot (List.finRange c) (a i) (fun s =>
+      if tabulate (signedPairSourceClass a b) s = k then tabulate (chosenWeight (signBlocks a b)) s else 0) = _
+    simp only [tabulate_eq]
+  rw [entry]
+  exact dot_grouped_columns (signedPairSourceClass a b) (a i) (chosenWeight (signBlocks a b)) y
+
+/-- Collapsing the signed pair relations preserves solvability at every
+power of two. Other rows are retained, including any residual
+order-two constraint from inconsistent signs. -/
+theorem signedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) :
+    Soluble j (List.finRange r) (signedPairCollapseMatrix a b) b ↔ Soluble j (List.finRange r) a b := by
+  constructor
+  · rintro ⟨y,sol⟩
+    refine ⟨fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s),fun i hi => ?_⟩
+    rw [← dot_signedPairCollapseMatrix a b i y]
+    exact sol i hi
+  · rintro ⟨x,sol⟩
+    classical
+    let groups := signBlocks a b
+    let pick (k : Fin (signedPairColumnCount a b)) := Classical.choose (projection_surjective a b k)
+    have picked (k : Fin (signedPairColumnCount a b)) : signedPairSourceClass a b (pick k) = k :=
+      Classical.choose_spec (projection_surjective a b k)
+    let y (k : Fin (signedPairColumnCount a b)) : Int :=
+      signedValue x (signVertex (pick k) (chosenSign groups (pick k)))
+    have equivalent s : (2 : Int)^j ∣ x s - chosenWeight groups s * y (signedPairSourceClass a b s) := by
+      let t := pick (signedPairSourceClass a b s)
+      have same : signedPairSourceClass a b s = signedPairSourceClass a b t := (picked (signedPairSourceClass a b s)).symm
+      have path := connected_of_signIndex_eq a b (chosenIndex_eq_of_projection_eq a b same)
+      have congr := signed_connected_mod a b unitMatrix ((2 : Int)^j) x
+        (fun i => sol i (List.mem_finRange i)) path
+      have diff : (2 : Int)^j ∣ signedValue x (signVertex s (chosenSign groups s)) - y (signedPairSourceClass a b s) :=
+        congr
+      rw [signedValue_vertex] at diff
+      by_cases sign : chosenSign groups s = true
+      · have d : (2 : Int)^j ∣ -x s - y (signedPairSourceClass a b s) := by simpa [sign] using diff
+        simpa [chosenWeight,sign,Int.neg_one_mul,Int.neg_sub,Int.sub_neg,Int.add_comm] using Int.dvd_neg.mpr d
+      · simpa [chosenWeight,sign] using diff
+    refine ⟨y,fun i hi => ?_⟩
+    rw [dot_signedPairCollapseMatrix a b i y]
+    have delta := dot_mod_right (List.finRange c) ((2 : Int)^j) (a i) x
+      (fun s => chosenWeight groups s * y (signedPairSourceClass a b s)) (fun s _ => equivalent s)
+    have residual := Int.dvd_add (sol i hi) delta
+    rwa [show b i - dot (List.finRange c) (a i) x +
+      (dot (List.finRange c) (a i) x - dot (List.finRange c) (a i)
+        (fun s => chosenWeight groups s * y (signedPairSourceClass a b s))) =
+      b i - dot (List.finRange c) (a i) (fun s => chosenWeight groups s * y (signedPairSourceClass a b s)) by omega] at residual
+
+/-- Exact threshold computed after collapsing zero-target pair rows. -/
+def signedPairCollapseThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  componentThreshold (signedPairCollapseMatrix a b) b
+
+theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+    signedPairCollapseThreshold a b = threshold r c a b := by
+  apply eq_of_allows_iff
+  intro j
+  rw [signedPairCollapseThreshold,componentThreshold_eq_threshold,← threshold_valid,← threshold_valid]
+  exact signedPairCollapse_soluble_iff a b unitMatrix j
+
+end Collapse
 
 end Jones.Khovanov.TwoPowerCongruence

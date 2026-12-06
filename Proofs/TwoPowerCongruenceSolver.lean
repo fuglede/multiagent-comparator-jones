@@ -24,11 +24,12 @@ def Valid (j : Nat) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
   | .inr w => (∀ s, (2 : Int)^j ∣ dot rows w (fun i => a i s)) ∧
       ¬ (2 : Int)^j ∣ dot rows w b
 
-private def tabulate (f : Fin n → α) : Fin n → α :=
+/-- Store a finite function in an array for repeated evaluation. -/
+def tabulate (f : Fin n → α) : Fin n → α :=
   let values := Array.ofFn f
   fun i => values[i.val]'(by simp [values])
 
-private theorem tabulate_eq (f : Fin n → α) (i : Fin n) : tabulate f i = f i := by
+theorem tabulate_eq (f : Fin n → α) (i : Fin n) : tabulate f i = f i := by
   simp [tabulate]
 
 private def odd (a : Int) : Bool := a % 2 == 1
@@ -846,6 +847,35 @@ private theorem dot_single_entry {r c : Nat} (a : Matrix r c) (x : Fin c → Int
     dot_congr _ _ _ _ (fun t ht => off t (erased_ne (List.nodup_finRange c) ht))
   rw [zeroDot]
   simp only [dot,Int.zero_mul,List.map_const',List.sum_replicate_int,Int.mul_zero,Int.add_zero]
+
+/-- Grouping weighted columns by a finite index gives the dot product
+of the original row with the pulled-back vector. -/
+theorem dot_grouped_columns (group : Fin c → Fin d) (a scale : Fin c → Int) (y : Fin d → Int) :
+    dot (List.finRange d)
+        (fun j => dot (List.finRange c) a (fun s => if group s = j then scale s else 0)) y =
+      dot (List.finRange c) a (fun s => scale s * y (group s)) := by
+  have expand (cols : List (Fin c)) :
+      dot (List.finRange d) (fun j => dot cols a (fun s => if group s = j then scale s else 0)) y =
+        dot cols a (fun s => scale s * y (group s)) := by
+    induction cols with
+    | nil =>
+      simp [dot,List.map_const',List.sum_replicate_int]
+    | cons s cols ih =>
+      let head (j : Fin d) := a s * (if group s = j then scale s else 0)
+      let tail (j : Fin d) := dot cols a (fun t => if group t = j then scale t else 0)
+      have split :
+          dot (List.finRange d) (fun j => head j + tail j) y =
+            dot (List.finRange d) head y + dot (List.finRange d) tail y := by
+        rw [dot_comm (List.finRange d) _ y,dot_add_right,dot_comm (List.finRange d) y head,
+          dot_comm (List.finRange d) y tail]
+      have single := dot_single_entry (fun _ : Fin 1 => head) y 0 (group s) (fun j ne => by
+        simp [head,Ne.symm ne])
+      change dot (List.finRange d) (fun j => head j + tail j) y =
+        a s * (scale s * y (group s)) + dot cols a (fun t => scale t * y (group t))
+      rw [split,single,Int.mul_assoc]
+      simp only [ite_true]
+      rw [show dot (List.finRange d) tail y = _ from ih]
+  exact expand _
 
 private def centeredResidueFour (x : Int) : Int :=
   if x % 4 = 3 then -1 else x % 4
