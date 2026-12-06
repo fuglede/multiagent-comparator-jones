@@ -957,3 +957,17 @@ standalone kernel replay took about 73 and 44 seconds, respectively.
 
 The changed bridge, derivative, and band modules passed targeted kernel
 replay, the permitted-axiom audit, task lint, and whitespace checks.
+
+The seven-run sample `(-2,1,1,-2,1,2,2)` satisfies the two moment
+conditions. Lean checks the scaled second derivative `-6`, four zero
+lower coefficients, and upper coefficients `[0,0,0,-2]`. The fourth
+upper coefficient excludes it. The prefix-dual transformation sends
+this sample to `(-2,-1,2,-1,-1,2,2)`.
+
+For seven runs with six initial magnitudes at most two, the difference
+equation determines the last exponent once the first six and the
+choice zero or one are fixed. An executable Lean scan found no surviving
+patterns after the area and four-entry band tests. The candidate
+certificate also solves the area equation for the fifth exponent when
+the sixth is nonzero. Its full kernel check reached the time limit, so
+the short-prefix classification remains computational evidence.
