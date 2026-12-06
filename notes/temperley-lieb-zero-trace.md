@@ -279,3 +279,34 @@ rules out every tetrahedral certificate on that candidate.
 A separate bounded Lean check verified nonzero tetrahedral determinant
 for all 48 length-three entries in the existing four-strand unit-Jones
 candidate list. That check took about one second.
+
+## Tetrahedral certificate solver
+
+`TetrahedralSolver.lean` computes the color-transport matrix one column
+at a time using eager vectors. It prepends the equation setting the
+first color to zero and eliminates on the resulting field matrix. A
+missing pivot supplies a free coordinate set to one. Back substitution
+returns the whole coloring and preserves that normalization.
+
+Lean proves that each returned vector passes the existing propagation
+checker and that failure means the based system has no solution. On a
+unit-Jones knot, this decides the existence of a nonconstant four-symbol
+permutation coloring. `counterexample_of_solvedTetrahedral` packages a
+returned vector, knothood, and unit Jones coefficients into a witness for
+the challenge's counterexample assertion.
+
+The solver passed targeted kernel replay. Its statements use only
+`propext`, `Classical.choice`, and `Quot.sound`. Kernel examples include
+both trefoil signs, a single crossing, the two-component unlink, and
+the `(3,5)` torus knot. The first 64 entries of the existing four-strand
+candidate list all give `none` in a separate kernel check.
+
+A bounded Lean experiment used words `p ++ q ++ flip p ++ flip q`,
+where `p` and `q` independently sign the ascending five-strand pass
+and `flip` reverses each sign in place. Lean proves every such word
+closes to a knot. Among the 256 words, execution found 128 colorings and
+96 passes of the exact rational Jones evaluation at bracket parameter
+two, with zero overlap. The mod-17 and mod-65521 tests also had zero
+overlap with the colorings. A kernel check verified the exclusion for
+all 16 choices of `q` with `p` all negative. The counts for all 256
+words are execution results.
