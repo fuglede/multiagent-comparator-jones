@@ -309,15 +309,23 @@ private theorem mirror_with_positive_head (w : BraidWord n)
     simp [unit,oneCoefficient]
 
 /-- Select a positive first sign by mirroring if necessary, retaining the unsigned order. -/
+theorem positive_mirror_representative_withEnds (w : BraidWord n)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
+    ∃ v : BraidWord n, unsigned v = unsigned w ∧ firstPositive v = true ∧ IsKnot ⟨n,v⟩ ∧
+      jonesCoefficient ⟨n,v⟩ = oneCoefficient ∧ (IsUnknot ⟨n,w⟩ ↔ IsUnknot ⟨n,v⟩) ∧
+      checkEnds v = checkEnds w := by
+  by_cases positive : firstPositive w = true
+  · exact ⟨w,rfl,positive,knot,unit,Iff.rfl,rfl⟩
+  · obtain ⟨head,mirrorKnot,mirrorUnit⟩ := mirror_with_positive_head w positive knot unit
+    exact ⟨w.map Crossing.mirror,unsigned_mirror ⟨n,w⟩,head,mirrorKnot,mirrorUnit,
+      (isUnknot_mirror_iff ⟨n,w⟩).symm,checkEnds_mirror w⟩
+
 theorem positive_mirror_representative (w : BraidWord n)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
     ∃ v : BraidWord n, unsigned v = unsigned w ∧ firstPositive v = true ∧ IsKnot ⟨n,v⟩ ∧
       jonesCoefficient ⟨n,v⟩ = oneCoefficient ∧ (IsUnknot ⟨n,w⟩ ↔ IsUnknot ⟨n,v⟩) := by
-  by_cases positive : firstPositive w = true
-  · exact ⟨w,rfl,positive,knot,unit,Iff.rfl⟩
-  · obtain ⟨head,mirrorKnot,mirrorUnit⟩ := mirror_with_positive_head w positive knot unit
-    exact ⟨w.map Crossing.mirror,unsigned_mirror ⟨n,w⟩,head,mirrorKnot,mirrorUnit,
-      (isUnknot_mirror_iff ⟨n,w⟩).symm⟩
+  obtain ⟨v,form,positive,vKnot,vUnit,equiv,_⟩ := positive_mirror_representative_withEnds w knot unit
+  exact ⟨v,form,positive,vKnot,vUnit,equiv⟩
 
 /-- Choose between a word and its mirror before checking the signs of its
 unsigned order. The choice preserves the knot and Jones conditions. -/

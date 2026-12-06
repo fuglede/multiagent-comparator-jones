@@ -82,6 +82,74 @@ theorem checkEnds_perm {u v : BraidWord n} (same : u.Perm v) : checkEnds u = che
   · simp only [checkEnd_perm same]
   · rfl
 
+private theorem uniform_mirror (w : BraidWord n) (i : Fin n) (s : Sign) :
+    uniform (w.map Crossing.mirror) i s.flip = uniform w i s := by
+  simp only [uniform,List.all_map]
+  apply List.all_congr rfl
+  rintro ⟨j,t⟩
+  cases s <;> cases t <;> rfl
+
+private theorem checkEnd_mirror (w : BraidWord n) (i j : Fin n) :
+    checkEnd (w.map Crossing.mirror) i j = checkEnd w i j := by
+  have indices : (w.map Crossing.mirror).map Crossing.index = w.map Crossing.index :=
+    Braid.indices_mirror ⟨n,w⟩
+  have pos (k : Fin n) := uniform_mirror w k .negative
+  have neg (k : Fin n) := uniform_mirror w k .positive
+  simp only [Sign.flip] at pos neg
+  simp only [checkEnd,indices,List.any_cons,List.any_nil,Bool.or_false,Sign.flip,pos,neg]
+  rw [Bool.or_comm]
+
+/-- Mirroring flips both signs in every boundary sign constraint. -/
+theorem checkEnds_mirror (w : BraidWord n) : checkEnds (w.map Crossing.mirror) = checkEnds w := by
+  unfold checkEnds
+  split
+  · simp only [checkEnd_mirror]
+  · rfl
+
+open HorizontalReflection in
+private theorem checkEnd_reflect (w : BraidWord n) (i j : Fin n) :
+    checkEnd (w.map reflectCrossing) i.rev j.rev = checkEnd w i j := by
+  have counts (k : Fin n) :
+      ((w.map reflectCrossing).map Crossing.index).count k.rev = (w.map Crossing.index).count k := by
+    simp only [List.count_eq_countP,List.map_map,List.countP_map]
+    apply List.countP_congr
+    intro c _
+    by_cases same : c.index = k <;> simp [reflectCrossing,same]
+  have signs (k : Fin n) (s : Sign) :
+      uniform (w.map reflectCrossing) k.rev s = uniform w k s := by
+    simp only [uniform,List.all_map]
+    apply List.all_congr rfl
+    intro c
+    have same : (c.index.rev != k.rev) = (c.index != k) := by
+      apply Bool.eq_iff_iff.mpr
+      simp [bne_iff_ne]
+    change (c.index.rev != k.rev || c.sign == s) = _
+    rw [same]
+  simp only [checkEnd,counts,signs]
+
+/-- Horizontal reflection exchanges the left and right boundary sign tests. -/
+theorem checkEnds_reflect (w : BraidWord n) :
+    checkEnds (w.map HorizontalReflection.reflectCrossing) = checkEnds w := by
+  by_cases width : 2 ≤ n
+  · let left : Fin n := ⟨0,by omega⟩
+    let next : Fin n := ⟨1,by omega⟩
+    let right : Fin n := ⟨n-1,by omega⟩
+    let prev : Fin n := ⟨n-2,by omega⟩
+    have outer : left.rev = right := Fin.ext (by simp [left,right,Fin.val_rev])
+    have inner : next.rev = prev := Fin.ext (by simp [next,prev,Fin.val_rev])
+    have otherOuter : right.rev = left := by rw [← outer,Fin.rev_rev]
+    have otherInner : prev.rev = next := by rw [← inner,Fin.rev_rev]
+    simp only [checkEnds,dite_eq_left width]
+    let v := w.map HorizontalReflection.reflectCrossing
+    change (checkEnd v left next && checkEnd v right prev) =
+      (checkEnd w left next && checkEnd w right prev)
+    have leftEq := checkEnd_reflect w right prev
+    have rightEq := checkEnd_reflect w left next
+    rw [otherOuter,otherInner] at leftEq
+    rw [outer,inner] at rightEq
+    rw [leftEq,rightEq,Bool.and_comm]
+  · simp [checkEnds,width]
+
 /-- Boundary sign checks pass when neither outer generator occurs twice. -/
 theorem checkEnds_of_outer_counts_ne_two (w : BraidWord n) (width : 2 ≤ n)
     (low : (w.map Crossing.index).count ⟨0,by omega⟩ ≠ 2)

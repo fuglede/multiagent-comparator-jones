@@ -1,6 +1,7 @@
 import Proofs.FourteenCrossingOrderCover
 import Proofs.MatchingTable7
 import Proofs.ThirteenCrossingSignedCover
+import Proofs.ProjectionSymmetryReplay
 
 /-! Signed covers for the five- and seven-strand fourteen-crossing cores. -/
 
@@ -74,6 +75,12 @@ theorem mem_signedPackedCandidates_of_unit (width : n = 4 ∨ n = 6)
     exact mem_packed_of_unit Strands7.model Strands7.vertical Strands7.closes_le Strands7.loops_le_one
       Strands7.capLoop_fixed signing unit
 
+private theorem unsigned_of_signing {w : BraidWord n} {source : List Nat} {hints : List LoweringHint}
+    (input : w ∈ signedCandidatesWithSlots n source hints) (bound : ∀ i ∈ source, i < n) :
+    unsigned w = source := by
+  have mapped := congrArg (List.map Fin.val) (signedCandidatesWithSlots_indices input)
+  simpa only [unsigned,List.map_map,Function.comp_def,val_decodeIndices n source bound] using mapped
+
 /-- Transport a packed signing to a new unsigned order by a checked sequence of
 head-preserving cycles. Any failed run or boundary test gives a shorter representative. -/
 theorem transport_packedSigning (width : n = 4 ∨ n = 6)
@@ -85,9 +92,7 @@ theorem transport_packedSigning (width : n = 4 ∨ n = 6)
     IsUnknot ⟨n,w⟩ ∨ ∃ v ∈ signedPackedCandidates n target [],
       IsKnot ⟨n,v⟩ ∧ jonesCoefficient ⟨n,v⟩ = oneCoefficient ∧ MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩ := by
   have input := mem_signedPackedCandidates_inputs width eligible
-  have start : unsigned w = source := by
-    have mapped := congrArg (List.map Fin.val) (signedCandidatesWithSlots_indices input)
-    simpa only [unsigned,List.map_map,Function.comp_def,val_decodeIndices n source bound] using mapped
+  have start := unsigned_of_signing input bound
   obtain ⟨v,targetEq,perm,head,move⟩ := replayHeadCycles_sound edits w target (start ▸ accepted)
   obtain ⟨positive,ends⟩ := signedCandidatesWithSlots_endChecks input
   have vPositive : firstPositive v = true := by
@@ -106,6 +111,38 @@ theorem transport_packedSigning (width : n = 4 ∨ n = 6)
   · exact .inl (move.trans done)
   · rw [targetEq] at signing
     exact .inr ⟨v,mem_signedPackedCandidates_of_unit width signing vUnit,vKnot,vUnit,move⟩
+
+/-- Transport a signed candidate by a checked symmetry replay and choose
+a positive first sign at its destination. -/
+theorem transport_packedSigning_by_symmetry (width : n = 4 ∨ n = 6)
+    {source target : List Nat} {edits : List SymmetryMove} {hints : List LoweringHint}
+    (bound : ∀ i ∈ source, i < n) (length : source.length ≤ 14)
+    (accepted : replaySymmetry n edits source = some target)
+    {w : BraidWord n} (eligible : w ∈ signedPackedCandidates n source hints)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
+    IsUnknot ⟨n,w⟩ ∨ ∃ v ∈ signedPackedCandidates n target [],
+      IsKnot ⟨n,v⟩ ∧ jonesCoefficient ⟨n,v⟩ = oneCoefficient ∧ (IsUnknot ⟨n,w⟩ ↔ IsUnknot ⟨n,v⟩) := by
+  have input := mem_signedPackedCandidates_inputs width eligible
+  have start := unsigned_of_signing input bound
+  have ends := (signedCandidatesWithSlots_endChecks input).2
+  obtain ⟨u,order,size,uKnot,uUnit,move,uEnds⟩ :=
+    replaySymmetry_sound_withEnds edits w target (start ▸ accepted) knot unit
+  obtain ⟨v,mirrorOrder,positive,vKnot,vUnit,mirror,vEnds⟩ :=
+    positive_mirror_representative_withEnds u uKnot uUnit
+  have targetEq := mirrorOrder.trans order
+  have sameLength : v.length = u.length := by
+    simpa only [unsigned,List.length_map] using congrArg List.length mirrorOrder
+  have vLength : v.length ≤ 14 := by
+    rw [sameLength,size]
+    rw [← start] at length
+    simpa only [unsigned,List.length_map] using length
+  have same := move.trans mirror
+  rcases detect_shorter_or_signed_without_hints v
+      (fun a less => detects_for_word_length_le_thirteen a (by omega))
+      vKnot vUnit positive (vEnds.trans (uEnds.trans ends)) with done | signing
+  · exact .inl (same.mpr done)
+  · rw [targetEq] at signing
+    exact .inr ⟨v,mem_signedPackedCandidates_of_unit width signing vUnit,vKnot,vUnit,same⟩
 
 /-- Every unresolved fourteen-crossing knot with unit Jones coefficients has a
 representative in the packed cover for a listed multiplicity profile and order. -/
