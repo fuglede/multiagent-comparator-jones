@@ -119,3 +119,9 @@ Lean checks all 114 unsigned orders of the four-strand profile `[3, 8, 2]`. All 
 Lean also checks 47 orders and 364 signings for `[3, 2, 2, 4, 2]` and 53 orders and 152 signings for `[3, 2, 4, 2, 2]`. Native Lean searches supplied most replays. For nine signings, a band-generator search supplied recipes that were translated to Artin and Markov moves, including a mirror recipe when the first translation failed. The two covers use the shared proof that a match on the encoded word identifies a checked shortening. Every certification module passed within twenty seconds. [Cover with 47 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile32242.lean) [Cover with 53 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile32422.lean) [Replay lookup proof](../Proofs/ThirteenCrossingProfileReplays.lean)
 
 The kernel audit checked the three covers and the updated reduction with only the Comparator-permitted axioms. Nine four-strand and nine six-strand profiles remain. [Remaining cases](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
+
+## Two additional four-strand covers
+
+Lean checks all 91 unsigned orders of `[3, 6, 4]` and 147 of `[4, 5, 4]`. The packed scans produce 89 and 63 surviving signings. Native Artin and Markov searches provided most of the shortenings. For the other eleven, band-generator searches supplied recipes that were translated to Artin and Markov moves. Every replay ends within the twelve-crossing bound. The covers use separate hint tables and passed in modules capped at twenty seconds. [Cover with 91 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile364.lean) [Cover with 147 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile454.lean)
+
+The kernel audit checked both covers and the updated reduction with only the Comparator-permitted axioms. Seven four-strand and nine six-strand profiles remain. [Remaining cases](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
