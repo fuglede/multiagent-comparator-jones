@@ -132,6 +132,30 @@ theorem sevenThreeLongSlice_of_batches (i j k h : Fin 7) (hi : h ≠ i) (hj : h 
     · simpa [eq] using choice a
   exact List.all_eq_true.mp (batches (p h) short) p batchMem
 
+/-- A batch with two prescribed short exponents. -/
+def sevenThreeLongSliceSubbatch (i j k h l : Fin 7) (e f : Int) : Bool :=
+  (sevenSquaredExponentTemplates fun a => if a = l then [f] else
+    if a = h then [e] else sevenSquaredThreeChoices i j k a).all (sevenThreeLongTemplate i j k)
+
+/-- The four choices for a second short position cover the original batch. -/
+theorem sevenThreeLongSliceBatch_of_subbatches (i j k h l : Fin 7) (e : Int)
+    (lh : l ≠ h) (li : l ≠ i) (lj : l ≠ j) (lk : l ≠ k)
+    (batches : ∀ f ∈ ([-2,-1,1,2] : List Int), sevenThreeLongSliceSubbatch i j k h l e f = true) :
+    sevenThreeLongSliceBatch i j k h e = true := by
+  apply List.all_eq_true.mpr
+  intro p mem
+  have choice (a : Fin 7) := sevenSquaredExponentTemplates_mem mem a
+  have short : p l ∈ ([-2,-1,1,2] : List Int) := by
+    simpa [sevenSquaredThreeChoices,lh,li,lj,lk] using choice l
+  have subbatchMem : p ∈ sevenSquaredExponentTemplates
+      (fun a => if a = l then [p l] else if a = h then [e] else sevenSquaredThreeChoices i j k a) := by
+    apply mem_sevenSquaredExponentTemplates
+    intro a
+    by_cases eq : a = l
+    · simp [eq]
+    · simpa [eq] using choice a
+  exact List.all_eq_true.mp (batches (p l) short) p subbatchMem
+
 private theorem exponentShape_shift (n : Numerators) (m d r q : Int) (hd : d ≠ 0) :
     ∀ h, (n h).eval (r + m*d*q) % d = (n h).eval r % d ∧
       exponentShape n d (r + m*d*q) h % m = exponentShape n d r h % m := by

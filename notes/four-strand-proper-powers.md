@@ -1181,3 +1181,9 @@ a root bound greater than 64. On four fixed templates at `(0,2,6)`,
 measured kernel replay fell from 11.17 seconds to 8.76 seconds with the
 integral curves and to 3.04 seconds with the direct polynomial. The
 full nineteen-slice certificate still needs kernel verification.
+
+`sevenThreeLongSlice026_negTwo` certifies the 64 templates with longer
+runs at positions `(0,2,6)` and signed exponent `-2` at position one.
+Lean proves coverage by prescribing the four values at position three
+and checks all four 16-template subbatches in the kernel. The batched
+module replay took about 76 seconds.
