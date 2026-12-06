@@ -72,8 +72,9 @@ private theorem normalized_data (a b c d e f g z : Int) (short : a = 1 ∨ a = -
   rw [← bValue,terminal]
   simp only [B,D,E,F,scale]
 
-private theorem normalized_long (s : Int) (sign : s = 1 ∨ s = -1)
-    (r : KernelRun) (long : 3 ≤ r.copies) :
+/-- Normalizing the overall sign preserves an exponent of magnitude at least three. -/
+theorem KernelRun.scaled_signedCopies_long (r : KernelRun) (s : Int) (sign : s = 1 ∨ s = -1)
+    (long : 3 ≤ r.copies) :
     s*r.signedCopies ≤ -3 ∨ 3 ≤ s*r.signedCopies := by
   obtain ⟨side,sg,n⟩ := r
   change 3 ≤ n at long
@@ -116,8 +117,8 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_fiveLong_first_thir
   have core := squared_first_seven_run_second_core_zero v a b c d e f g ha hb hc hd he hf hg factor unit
   have ⟨normDiff,root,exponents⟩ := normalized_data s b.signedCopies c.signedCopies d.signedCopies
     e.signedCopies f.signedCopies g.signedCopies z shortA same difference area rfl core
-  have eLong := normalized_long s shortA e (bounds 4)
-  have fLong := normalized_long s shortA f (bounds 5)
+  have eLong := e.scaled_signedCopies_long s shortA (bounds 4)
+  have fLong := f.scaled_signedCopies_long s shortA (bounds 5)
   have rectangle := fiveLongSeparated_root_bounded E D F Z eLong fLong normDiff root
   have rejected := fiveLongSeparated_trace_rejects_root s E F Z D shortA normDiff rectangle root
   have required := sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w exponents

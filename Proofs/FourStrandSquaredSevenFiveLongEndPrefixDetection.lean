@@ -19,6 +19,10 @@ theorem KernelRun.signedCopies_of_single_square (r : KernelRun) (one : r.copies 
   rw [one]
   cases r.sign <;> decide
 
+@[simp] theorem KernelRun.signedCopies_natAbs (r : KernelRun) : r.signedCopies.natAbs = r.copies := by
+  obtain ⟨side,sign,n⟩ := r
+  cases sign <;> simp [KernelRun.signedCopies,Sign.exponent]
+
 /-- A seven-run seed with five longer runs cannot have unit Jones
 if the two single squares occupy the first and sixth positions. -/
 theorem normalized_fifthPower_not_unitJones_of_seven_squared_fiveLong_endPrefix

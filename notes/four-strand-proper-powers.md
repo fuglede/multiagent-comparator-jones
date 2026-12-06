@@ -1531,3 +1531,27 @@ The kernel checked the packed bands, the discriminant certificates,
 and the finite trace check. Targeted kernel replay, the permitted-axiom
 audit, task lint and whitespace checks passed. The representative
 pairs that remain are `(0,3)`, `(0,4)`, `(1,3)`, and `(1,4)`.
+
+## The second and fourth single-square positions
+
+Lean excludes `(1,3)` and its prefix reflection `(2,4)`. The packed
+bands again force equal signs on the two single-square exponents.
+Normalize their common sign to one. If `X` is the sum of the first
+three first-generator exponents, replace the quadratic parameters by
+`E = -X-2`, `F` equal to the negative of the normalized sixth
+exponent, and the complementary alternating difference. The area and
+second-derivative equations then give the same quadratic, with the
+normalized first exponent as its variable.
+
+The discriminant proof covers `|E| ≥ 3`. The special rows `E=-2`,
+`E=-1`, and `E=0` force one of the longer runs to have fewer than
+three squares. For `E=1` and `E=2`, write `K = 5-2*z`. The root
+equation implies that `2*E*F+K` divides the nonzero integer
+`(E+2)*(E+1)*K*(K+2*E)*(K+4*E)`. Enumerating divisor pairs covers all
+possible sixth exponents in these two rows. The kernel checked both
+finite sets with the exact quadratic root calculation and the trace
+modulo 65537.
+
+The five-longer-run case now has three position representatives
+`(0,3)`, `(0,4)`, and `(1,4)`. Targeted kernel replay, the
+permitted-axiom audit, task lint and whitespace checks passed.

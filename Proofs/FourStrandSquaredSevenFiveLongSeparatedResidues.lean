@@ -17,7 +17,8 @@ def fiveLongSeparatedExponents (s e f z d : Int) (i : Fin 7) : Int :=
   let g := originalZ+s*(b+d+f-(e+2))
   (#v[s,s*b,s,s*d,s*e,s*f,g])[i.val]
 
-private def possibleFourth (e f z : Int) : List Int :=
+/-- Find the possible integer roots by taking the square root of the discriminant. -/
+def fiveLongQuadraticRoots (e f z : Int) : List Int :=
   let A := fiveLongSeparatedSlope id e f z
   let C := fiveLongSeparatedConstant id e f z
   let h := shift e f
@@ -32,10 +33,10 @@ private theorem sqrt_exact (n : Nat) : (n*n).sqrt = n := by
   · exact Nat.mul_self_le_mul_self_iff.mp (Nat.sqrt_le (n*n))
   · exact Nat.le_of_lt_succ (Nat.mul_self_lt_mul_self_iff.mp (Nat.lt_succ_sqrt (n*n)))
 
-private theorem possibleFourth_complete (e d f z : Int)
+theorem fiveLongQuadraticRoots_complete (e d f z : Int)
     (leading : fiveLongSeparatedSlope id e f z ≠ 0)
     (root : fiveLongSeparatedSlope id e f z*d*(d+(e+2)*f-1)+fiveLongSeparatedConstant id e f z = 0) :
-    d ∈ possibleFourth e f z := by
+    d ∈ fiveLongQuadraticRoots e f z := by
   let A := fiveLongSeparatedSlope id e f z
   let C := fiveLongSeparatedConstant id e f z
   let h := shift e f
@@ -74,11 +75,32 @@ private theorem possibleFourth_complete (e d f z : Int)
   have recover : (t-h)/2 = d := by dsimp [t]; omega
   exact List.mem_map.mpr ⟨t,List.mem_filter.mpr ⟨by simpa using signs,by simp [even]⟩,recover⟩
 
+/-- Normalized exponent parameters and fourth exponents in the bounded rectangle. -/
+def fiveLongQuadraticRectangleRoots : List (Int × Int × Int × Int) :=
+  (List.range' 3 13).flatMap fun (e : Nat) => (List.range' 3 13).flatMap fun (mag : Nat) =>
+    ([0,1] : List Int).flatMap fun z => (fiveLongQuadraticRoots e (-(mag : Int)) z).map fun d =>
+      (e,-(mag : Int),z,d)
+
+theorem fiveLongQuadraticRectangleRoots_mem (e f z d : Int)
+    (difference : z = 0 ∨ z = 1) (bounds : 3 ≤ e ∧ e < 16 ∧ -16 < f ∧ f ≤ -3)
+    (root : fiveLongSeparatedSlope id e f z*d*(d+(e+2)*f-1)+fiveLongSeparatedConstant id e f z = 0) :
+    (e,f,z,d) ∈ fiveLongQuadraticRectangleRoots := by
+  obtain ⟨he,upperE,lowerF,hf⟩ := bounds
+  have eMem : e.toNat ∈ List.range' 3 13 := List.mem_range'_1.mpr ⟨by omega,by omega⟩
+  have fMem : (-f).toNat ∈ List.range' 3 13 := List.mem_range'_1.mpr ⟨by omega,by omega⟩
+  have eEq : (e.toNat : Int) = e := Int.toNat_of_nonneg (by omega)
+  have fEq : -(((-f).toNat : Nat):Int) = f := by rw [Int.toNat_of_nonneg (by omega),Int.neg_neg]
+  have zMem : z ∈ ([0,1] : List Int) := by simpa using difference
+  have dMem := fiveLongQuadraticRoots_complete e d f z (Int.ne_of_lt
+    (fiveLongSeparatedSlope_negative e f z he hf difference)) root
+  refine List.mem_flatMap.mpr ⟨e.toNat,eMem,List.mem_flatMap.mpr ⟨(-f).toNat,fMem,
+    List.mem_flatMap.mpr ⟨z,zMem,?_⟩⟩⟩
+  rw [eEq,fEq]
+  exact List.mem_map.mpr ⟨d,dMem,rfl⟩
+
 private def boundaryCheck : Bool :=
-  (List.range' 3 13).all fun e => (List.range' 3 13).all fun mag =>
-    ([0,1] : List Int).all fun z => (possibleFourth e (-(mag : Int)) z).all fun d =>
-      ([1,-1] : List Int).all fun s =>
-        !sevenSquaredTraceTest65537Table (fiveLongSeparatedExponents s e (-(mag : Int)) z d)
+  fiveLongQuadraticRectangleRoots.all fun (e,f,z,d) => ([1,-1] : List Int).all fun s =>
+    !sevenSquaredTraceTest65537Table (fiveLongSeparatedExponents s e f z d)
 
 set_option maxHeartbeats 950000 in
 set_option maxRecDepth 8192 in
@@ -89,21 +111,10 @@ theorem fiveLongSeparated_trace_rejects_root (s e f z d : Int) (sign : s = 1 ∨
     (difference : z = 0 ∨ z = 1) (bounds : 3 ≤ e ∧ e < 16 ∧ -16 < f ∧ f ≤ -3)
     (root : fiveLongSeparatedSlope id e f z*d*(d+(e+2)*f-1)+fiveLongSeparatedConstant id e f z = 0) :
     sevenSquaredTraceTest65537Table (fiveLongSeparatedExponents s e f z d) = false := by
-  obtain ⟨he,upperE,lowerF,hf⟩ := bounds
-  have eMem : e.toNat ∈ List.range' 3 13 := List.mem_range'_1.mpr ⟨by omega,by omega⟩
-  have fMem : (-f).toNat ∈ List.range' 3 13 := List.mem_range'_1.mpr ⟨by omega,by omega⟩
-  have eEq : (e.toNat : Int) = e := Int.toNat_of_nonneg (by omega)
-  have fEq : -(((-f).toNat : Nat):Int) = f := by rw [Int.toNat_of_nonneg (by omega),Int.neg_neg]
-  have zMem : z ∈ ([0,1] : List Int) := by simpa using difference
+  have mem := fiveLongQuadraticRectangleRoots_mem e f z d difference bounds root
   have sMem : s ∈ ([1,-1] : List Int) := by simpa using sign
-  have dMem := possibleFourth_complete e d f z (Int.ne_of_lt
-    (fiveLongSeparatedSlope_negative e f z he hf difference)) root
-  have stepE := List.all_eq_true.mp boundaryCheck_checked _ eMem
-  have stepF := List.all_eq_true.mp stepE _ fMem
-  have stepZ := List.all_eq_true.mp stepF _ zMem
-  rw [eEq,fEq] at stepZ
-  have stepD := List.all_eq_true.mp stepZ _ dMem
-  have result := List.all_eq_true.mp stepD _ sMem
+  have check := List.all_eq_true.mp boundaryCheck_checked _ mem
+  have result := List.all_eq_true.mp check _ sMem
   simpa only [Bool.not_eq_true'] using result
 
 end Jones.TL₄.FoldKernelTransfer
