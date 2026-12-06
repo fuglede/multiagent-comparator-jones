@@ -109,8 +109,13 @@ private theorem ordinary_boundary_projection {word : BraidWord n} (degree : Int 
   have quantum := congrArg Prod.snd (atDegree.symm.trans next)
   exact Prod.ext (by dsimp at hom; omega) quantum.symm
 
-private def degreeCochain (b : Braid) (degree : Int × Int) (indices : List Nat) : Pivot.Vector (State b.word) :=
+/-- Interpret a list of row indices as a cochain in the specified bidegree. -/
+def degreeCochain (b : Braid) (degree : Int × Int) (indices : List Nat) : Pivot.Vector (State b.word) :=
   coefficient (chosenStates (bidegreeStates b.word degree) indices)
+
+private theorem degreeCochain_supported (b : Braid) (degree : Int × Int) (indices : List Nat) :
+    supportedIn State.bidegree degree (degreeCochain b degree indices) :=
+  coefficient_supported _ (fun t member => (mem_bidegreeStates t degree).mp (mem_chosenStates member))
 
 private def degreeMask (b : Braid) (degree : Int × Int) (indices : List Nat) :
     BitVec (bidegreeStates b.word degree).length :=
@@ -125,9 +130,55 @@ private def degreeCycleClosed (b : Braid) (degree : Int × Int) (indices : List 
   let above := bidegreeStates b.word (degree.1+1, degree.2)
   outgoingImage above chosen == 0
 
+private theorem degreeCycleClosed_correct (b : Braid) (degree : Int × Int) (indices : List Nat) :
+    degreeCycleClosed b degree indices = true ↔
+      (LinearizedCube.complex b.word).d (degreeCochain b degree indices) = zero := by
+  let above := bidegreeStates b.word (degree.1+1, degree.2)
+  let chosen := chosenStates (bidegreeStates b.word degree) indices
+  let image := (LinearizedCube.complex b.word).d (degreeCochain b degree indices)
+  change (outgoingImage above chosen == 0) = true ↔ image = zero
+  rw [beq_iff_eq, outgoingImage_eq above chosen (bidegreeStates_nodup _ _), ← pack_zero above]
+  constructor
+  · intro packedZero
+    funext t
+    by_cases inGrade : t.bidegree = (degree.1+1, degree.2)
+    · exact (pack_eq_iff _ _ _).mp packedZero t ((mem_bidegreeStates t _).mpr inGrade)
+    · exact LinearizedCube.complex_bidegree (degreeCochain_supported b degree indices) t inGrade
+  · exact congrArg (pack above)
+
 private def incomingColumns (b : Braid) (degree : Int × Int) :
     List (BitVec (bidegreeStates b.word degree).length) :=
   (bidegreeStates b.word (degree.1-1, degree.2)).map (ordinaryColumn (bidegreeStates b.word degree))
+
+private theorem incomingColumns_span_iff (b : Braid) (degree : Int × Int) {v : Pivot.Vector (State b.word)}
+    (graded : supportedIn State.bidegree degree v) :
+    InSpan (incomingColumns b degree) (pack (bidegreeStates b.word degree) v) ↔
+      ∃ w, (LinearizedCube.complex b.word).d w = v := by
+  let rows := bidegreeStates b.word degree
+  let d := LinearizedCube.complex b.word
+  constructor
+  · have gradedLift {target : BitVec rows.length} (span : InSpan (incomingColumns b degree) target) :
+        ∃ w, supportedIn State.bidegree (degree.1-1, degree.2) w ∧ pack rows (d.d w) = target := by
+      induction span with
+      | zero => exact ⟨zero, fun _ _ => rfl, by rw [d.map_zero, pack_zero]⟩
+      | add member _ ih =>
+        obtain ⟨s, selected, rfl⟩ := List.mem_map.mp member
+        obtain ⟨w, supported, packed⟩ := ih
+        have sDegree := (mem_bidegreeStates s _).mp selected
+        have sSupported := sDegree ▸ basis_supported s
+        refine ⟨add (basis s) w, sSupported.add supported, ?_⟩
+        rw [d.map_add, pack_add, ← ordinaryColumn_eq rows (bidegreeStates_nodup _ _), packed]
+    intro span
+    obtain ⟨w, supported, packed⟩ := gradedLift span
+    refine ⟨w, funext fun t => ?_⟩
+    by_cases inGrade : t.bidegree = degree
+    · exact (pack_eq_iff _ _ _).mp packed t ((mem_bidegreeStates t _).mpr inGrade)
+    · have image := LinearizedCube.complex_bidegree supported t
+      have shifted : ((degree.1-1)+1, degree.2) = degree := Prod.ext (by omega) rfl
+      rw [shifted] at image
+      exact (image inGrade).trans (graded t inGrade).symm
+  · rintro ⟨w, boundary⟩
+    exact (ordinary_boundary_projection degree _).mpr ⟨w, congrArg (pack rows) boundary⟩
 
 /-- Verify the cycle and the boundary obstruction using the three
 adjacent homological degrees at one quantum degree. -/
@@ -173,29 +224,32 @@ private theorem checkedCycle_properties (b : Braid) (degree : Int × Int) (indic
     (LinearizedCube.complex b.word).d (degreeCochain b degree indices) = zero ∧
       supportedIn State.bidegree degree (degreeCochain b degree indices) ∧
       ¬ ∃ v, (LinearizedCube.complex b.word).d v = degreeCochain b degree indices := by
-  let rows := bidegreeStates b.word degree
-  let chosen := chosenStates rows indices
-  let above := bidegreeStates b.word (degree.1+1, degree.2)
-  let below := bidegreeStates b.word (degree.1-1, degree.2)
-  let z := degreeCochain b degree indices
-  have graded : supportedIn State.bidegree degree z :=
-    coefficient_supported chosen (fun t member => (mem_bidegreeStates t degree).mp (mem_chosenStates member))
   obtain ⟨vanishes, separates⟩ := Bool.and_eq_true_iff.mp accepted
-  have packedZero : pack above ((LinearizedCube.complex b.word).d z) = pack above zero := by
-    change pack above ((LinearizedCube.complex b.word).d (coefficient chosen)) = _
-    rw [← outgoingImage_eq above chosen (bidegreeStates_nodup _ _), pack_zero]
-    exact beq_iff_eq.mp vanishes
-  have cycle : (LinearizedCube.complex b.word).d z = zero := by
-    funext t
-    by_cases inGrade : t.bidegree = (degree.1+1, degree.2)
-    · exact (pack_eq_iff _ _ _).mp packedZero t ((mem_bidegreeStates t _).mpr inGrade)
-    · exact LinearizedCube.complex_bidegree graded t inGrade
-  refine ⟨cycle, graded, ?_⟩
-  rintro ⟨v, boundary⟩
-  have blocked := PackedColumnSpan.not_inSpan_of_separates (checkObstruction_correct _ _ _ |>.mp separates)
-  change ¬ InSpan (below.map (ordinaryColumn rows)) (degreeMask b degree indices) at blocked
-  rw [degreeMask_eq, ordinary_boundary_projection degree] at blocked
-  exact blocked ⟨v, congrArg (pack rows) boundary⟩
+  have graded := degreeCochain_supported b degree indices
+  have blocked := not_inSpan_of_separates ((checkObstruction_correct _ _ _).mp separates)
+  rw [degreeMask_eq, incomingColumns_span_iff b degree graded] at blocked
+  exact ⟨(degreeCycleClosed_correct b degree indices).mp vanishes, graded, blocked⟩
+
+/-- The finder succeeds exactly for supplied cycles which are not boundaries. -/
+theorem findDegreeCycleObstruction_correct (b : Braid) (degree : Int × Int) (indices : List Nat) :
+    (findDegreeCycleObstruction b degree indices).isSome = true ↔
+      (LinearizedCube.complex b.word).d (degreeCochain b degree indices) = zero ∧
+      ¬ ∃ w, (LinearizedCube.complex b.word).d w = degreeCochain b degree indices := by
+  constructor
+  · intro found
+    obtain ⟨dual, accepted⟩ := (findDegreeCycleObstruction_isSome b degree indices).mp found
+    obtain ⟨closed, _, notBoundary⟩ := checkedCycle_properties b degree indices dual accepted
+    exact ⟨closed, notBoundary⟩
+  · rintro ⟨cycle, notBoundary⟩
+    have closed := (degreeCycleClosed_correct b degree indices).mpr cycle
+    have graded := degreeCochain_supported b degree indices
+    have absent : contains (incomingColumns b degree) (degreeMask b degree indices) = false := by
+      apply Bool.eq_false_iff.mpr
+      intro hit
+      have span := (contains_correct _ _).mp hit
+      rw [degreeMask_eq, incomingColumns_span_iff b degree graded] at span
+      exact notBoundary span
+    simp [findDegreeCycleObstruction, closed, findObstruction_isSome, absent]
 
 theorem checkDegreeCycle_sound (b : Braid) (degree : Int × Int) (indices : List Nat) (dual : Nat)
     (accepted : checkDegreeCycle b degree indices dual = true) :

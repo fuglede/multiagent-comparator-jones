@@ -15,8 +15,9 @@ Lean proves that the outgoing slice captures the full differential of
 the cycle and that the incoming slice spans the projection of all
 boundaries to \((p,q)\). Acceptance thus forces \((p,q)\) to occur in
 `homologyDegrees`. `findDegreeCycleObstruction` can generate a mask
-for a supplied cycle by column elimination. Lean proves that each returned
-mask passes the checker and that a mask is found whenever one can pass.
+for a supplied cochain by column elimination. Lean proves that the finder
+succeeds exactly when the cochain is closed and is outside the boundary
+image. Each returned mask passes the checker.
 
 `checkDegreeCyclePair` verifies two cycles in one bidegree and requires
 the first functional to vanish on the second cycle. Their classes are
@@ -28,5 +29,8 @@ form to transfer the conclusions to the homology table.
 Lean's kernel accepts the positive trefoil witness in bidegree
 \((3,8)\) and the two independent classes in bidegree \((0,0)\) of the
 three-component unlink. It rejects the doubled trefoil index, an empty
-unknot bidegree, and the same unlink class supplied twice. The
-certificate soundness lemmas use only Comparator-permitted axioms.
+unknot bidegree, and the same unlink class supplied twice. On the
+positive stabilization of the unknot, the finder accepts the cycle in
+\((0,0)\) and rejects both ends of the nonzero differential in quantum
+degree two. The certificate soundness and completeness lemmas use only
+Comparator-permitted axioms.
