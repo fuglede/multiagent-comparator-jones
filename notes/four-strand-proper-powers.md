@@ -1214,3 +1214,15 @@ other three subbatches took 73.49 seconds together. The theorem
 `normalized_fifthPower_not_unitJones_of_long026_one` applies the complete
 batch to the first-to-first seed. The new soundness lemmas and the complete
 batch passed the permitted-axiom audit.
+
+The remaining exponent `-1` and `2` batches at `(0,2,6)` also passed
+kernel replay with the constant-block checker. They took 78.48 and
+73.75 seconds respectively. All 256 short-exponent templates in this
+representative slice are now certified.
+
+`Proofs/FourStrandSquaredSevenThreeLongSlice026Complete.lean` combines the
+four batches into `normalized_fifthPower_not_unitJones_of_long026`.
+Prefix duality gives the first-to-first slice `(3,5,6)`. In the
+second-to-second order, cycling gives the slices `(0,1,3)` and `(0,4,6)`.
+Lean proves the position correspondences and the Jones exclusions.
+The named results passed the permitted-axiom audit.
