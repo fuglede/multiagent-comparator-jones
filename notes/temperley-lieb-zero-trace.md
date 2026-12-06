@@ -1117,3 +1117,26 @@ sites and writhe three satisfies a system in the odd-parity class.
 Executing the full enumeration at those sites reached the time limit
 in the bounded probe. The system characterization holds for unbounded
 net twists regardless of enumeration time.
+
+## Original-site classification at writhe three
+
+The merge search now detects when integer elimination already implies a
+proposed shift equation. In that case the merge preserves the sum at
+every assignment satisfying the existing equations, so one branch
+suffices. The least-degree computation also uses the first nonzero
+monomial when every remaining monomial has larger exponent. Both
+optimizations have Lean proofs.
+
+`EKTClaspFullRank.lean` proves that when the solver returns a list,
+membership in that list is equivalent to unit Jones. It checks all
+eight parity classes and extracts the point from each surviving
+system with three independent rows. For cut zero and gaps two, one,
+and zero with normalization writhe three, the executable Lean solver
+finished and returned only `(1,-1,-5)` after deduplication.
+
+```sh
+lake env lean --run scripts/check-ekt-unit-triples.lean
+```
+
+The merge and extraction modules passed targeted kernel replay. The
+axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`.

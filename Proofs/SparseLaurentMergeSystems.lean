@@ -27,7 +27,12 @@ def summandCoefficient {ι : Type} (terms : List (ShiftedSummand ι)) (shifts : 
 private def degrees (poly : Polynomial) : List Int :=
   (poly.map Prod.fst).filter fun degree => coefficient poly degree != 0
 
-private def lowest (poly : Polynomial) : Option Int := (degrees poly).min?
+private def lowest (poly : Polynomial) : Option Int :=
+  match poly with
+  | [] => none
+  | (degree, value) :: tail =>
+    if value != 0 && tail.all (fun term => decide (degree < term.1)) then some degree
+    else (degrees poly).min?
 
 private theorem mem_degrees {poly : Polynomial} {degree : Int} :
     degree ∈ degrees poly ↔ coefficient poly degree ≠ 0 := by
@@ -36,8 +41,43 @@ private theorem mem_degrees {poly : Polynomial} {degree : Int} :
   apply Classical.byContradiction
   exact fun absent => nonzero (coefficient_eq_zero_of_absent _ _ absent)
 
+private theorem lowest_eq_min (poly : Polynomial) : lowest poly = (degrees poly).min? := by
+  cases poly with
+  | nil => rfl
+  | cons term tail =>
+    rcases term with ⟨degree,value⟩
+    change (if value != 0 && tail.all (fun term => decide (degree < term.1)) then some degree
+      else (degrees ((degree,value)::tail)).min?) = (degrees ((degree,value)::tail)).min?
+    split
+    · rename_i check
+      simp only [Bool.and_eq_true] at check
+      obtain ⟨nonzero, after⟩ := check
+      have later (t : Int × Int) (mem : t ∈ tail) : degree < t.1 :=
+        of_decide_eq_true (List.all_eq_true.mp after t mem)
+      have absent : degree ∉ tail.map Prod.fst := by
+        intro mem
+        obtain ⟨t,member,same⟩ := List.mem_map.mp mem
+        exact (Int.lt_irrefl _) (by simpa only [same] using later t member)
+      symm
+      apply List.min?_eq_some_iff.mpr
+      constructor
+      · apply mem_degrees.mpr
+        change (if degree = degree then value else 0) + coefficient tail degree ≠ 0
+        rw [ite_eq_left rfl, coefficient_eq_zero_of_absent _ _ absent, Int.add_zero]
+        exact bne_iff_ne.mp nonzero
+      · intro key member
+        have keyMem : key ∈ ((degree,value)::tail : Polynomial).map Prod.fst :=
+          (List.mem_filter.mp member).1
+        change key ∈ degree :: tail.map Prod.fst at keyMem
+        rcases List.mem_cons.mp keyMem with same | tailMem
+        · omega
+        · obtain ⟨t,mem,rfl⟩ := List.mem_map.mp tailMem
+          exact Int.le_of_lt (later t mem)
+    · rfl
+
 private theorem lowest_spec {poly : Polynomial} {degree : Int} (low : lowest poly = some degree) :
     coefficient poly degree ≠ 0 ∧ ∀ e < degree, coefficient poly e = 0 := by
+  rw [lowest_eq_min] at low
   obtain ⟨mem, least⟩ := List.min?_eq_some_iff.mp low
   refine ⟨mem_degrees.mp mem, ?_⟩
   intro e below
@@ -47,6 +87,7 @@ private theorem lowest_spec {poly : Polynomial} {degree : Int} (low : lowest pol
 
 private theorem zero_of_lowest_none {poly : Polynomial} (empty : lowest poly = none) (degree : Int) :
     coefficient poly degree = 0 := by
+  rw [lowest_eq_min] at empty
   have none : degrees poly = [] := List.min?_eq_none_iff.mp empty
   apply Classical.byContradiction
   intro nonzero
@@ -211,11 +252,64 @@ private theorem ordered_matching_leads {ι : Type} (rank : ι → Nat)
       ((lowest second.polynomial).getD 0-(lowest first.polynomial).getD 0)
     omega
 
+private abbrev MergeChoice (ι : Type) := ShiftedSummand ι × ShiftedSummand ι × List (ShiftedSummand ι)
+
+private def mergeChoices {ι : Type} (rank : ι → Nat) (terms : List (ShiftedSummand ι)) :
+    List (MergeChoice ι) :=
+  (picks terms).flatMap fun (first,rest) =>
+    ((picks rest).filter fun (second,_) => decide (rank first.index ≤ rank second.index)).map
+      fun (second,others) => (first,second,others)
+
+private theorem mem_mergeChoices {ι : Type} {rank : ι → Nat} {terms : List (ShiftedSummand ι)}
+    {first second : ShiftedSummand ι} {others : List (ShiftedSummand ι)} :
+    (first,second,others) ∈ mergeChoices rank terms ↔
+      ∃ rest, (first,rest) ∈ picks terms ∧ (second,others) ∈ picks rest ∧ rank first.index ≤ rank second.index := by
+  simp only [mergeChoices, List.mem_flatMap, List.mem_map, List.mem_filter, decide_eq_true_eq]
+  constructor
+  · rintro ⟨⟨p,rest⟩, picked, ⟨⟨q,tail⟩, ⟨selected,order⟩, eq⟩⟩
+    change (p,q,tail) = (first,second,others) at eq
+    cases eq
+    exact ⟨rest,picked,selected,order⟩
+  · rintro ⟨rest,picked,selected,order⟩
+    exact ⟨(first,rest),picked,(second,others),⟨selected,order⟩,rfl⟩
+
+private def choiceEquation {ι : Type} (choice : MergeChoice ι) : ShiftEquation ι :=
+  mergeEquation choice.1 choice.2.1
+
+private def selectChoices {ι : Type} (implied : ShiftEquation ι → Bool) (choices : List (MergeChoice ι)) :
+    List (MergeChoice ι) :=
+  match choices.find? (fun choice => implied (choiceEquation choice)) with
+  | none => choices
+  | some choice => [choice]
+
+private theorem selectChoices_subset {ι : Type} (implied : ShiftEquation ι → Bool)
+    (choices : List (MergeChoice ι)) : selectChoices implied choices ⊆ choices := by
+  intro choice member
+  unfold selectChoices at member
+  split at member
+  · exact member
+  · rename_i selected found
+    have eq := List.mem_singleton.mp member
+    rw [eq]
+    exact List.mem_of_find?_eq_some found
+
+private theorem selectChoices_has_holds {ι : Type} (implied : ShiftEquation ι → Bool)
+    (choices : List (MergeChoice ι)) (shifts : ι → Int)
+    (sound : ∀ eq, implied eq = true → eq.Holds shifts)
+    (someChoice : ∃ choice ∈ choices, (choiceEquation choice).Holds shifts) :
+    ∃ choice ∈ selectChoices implied choices, (choiceEquation choice).Holds shifts := by
+  unfold selectChoices
+  split
+  · exact someChoice
+  · rename_i selected found
+    have tested := List.find?_some (p := fun choice => implied (choiceEquation choice)) found
+    exact ⟨selected, List.mem_singleton_self _, sound _ tested⟩
+
 /-- Enumerate systems of shift equations whose solutions make the Laurent
-sum vanish. A pruning test may discard lists of equations that cannot
-hold at the intended shifts. Rank orders the two summands in a merge.
-A merge consumes one unit of fuel. -/
-def zeroSystems {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquation ι) → Bool) :
+sum vanish. When a merge equation follows from the equations already
+imposed, that branch suffices. A merge consumes one unit of fuel. -/
+def zeroSystemsWith {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquation ι) → Bool)
+    (implied : List (ShiftEquation ι) → ShiftEquation ι → Bool) :
     Nat → List (ShiftEquation ι) → List (ShiftedSummand ι) → List (List (ShiftEquation ι))
   | fuel, equations, terms =>
     let active := live terms
@@ -223,27 +317,27 @@ def zeroSystems {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquation ι) 
     else match fuel with
     | 0 => []
     | fuel+1 =>
-      (picks active).flatMap fun (first,rest) =>
-        ((picks rest).filter fun (second,_) => decide (rank first.index ≤ rank second.index)).flatMap fun
-          (second,others) =>
-          let next := mergeEquation first second :: equations
-          if keep next then zeroSystems rank keep fuel next (merged first second :: others) else []
+      (selectChoices (implied equations) (mergeChoices rank active)).flatMap fun (first,second,others) =>
+        let next := mergeEquation first second :: equations
+        if keep next then zeroSystemsWith rank keep implied fuel next (merged first second :: others) else []
 
-theorem zeroSystems_subset {ι : Type} (rank : ι → Nat)
+theorem zeroSystemsWith_subset {ι : Type} (rank : ι → Nat)
     {keep keep' : List (ShiftEquation ι) → Bool}
     (weaker : ∀ eqs, keep eqs = true → keep' eqs = true)
+    (implied : List (ShiftEquation ι) → ShiftEquation ι → Bool)
     (fuel : Nat) (equations : List (ShiftEquation ι)) (terms : List (ShiftedSummand ι)) :
-    zeroSystems rank keep fuel equations terms ⊆ zeroSystems rank keep' fuel equations terms := by
+    zeroSystemsWith rank keep implied fuel equations terms ⊆
+      zeroSystemsWith rank keep' implied fuel equations terms := by
   intro result included
   induction fuel generalizing equations terms with
   | zero =>
-    simpa only [zeroSystems] using included
+    simpa only [zeroSystemsWith] using included
   | succ fuel ih =>
     by_cases empty : (live terms).isEmpty = true
-    · simpa only [zeroSystems, ite_eq_left empty] using included
-    · simp only [zeroSystems, ite_eq_right empty, List.mem_flatMap] at included ⊢
-      obtain ⟨⟨first,rest⟩, p, ⟨⟨second,others⟩, q, included⟩⟩ := included
-      refine ⟨(first,rest), p, (second,others), q, ?_⟩
+    · simpa only [zeroSystemsWith, ite_eq_left empty] using included
+    · simp only [zeroSystemsWith, ite_eq_right empty, List.mem_flatMap] at included ⊢
+      obtain ⟨⟨first,second,others⟩, member, included⟩ := included
+      refine ⟨(first,second,others), member, ?_⟩
       split at included
       · rename_i retained
         rw [ite_eq_left (weaker _ retained)]
@@ -264,29 +358,33 @@ private theorem active_length {ι : Type} {terms : List (ShiftedSummand ι)}
 /-- A list of terms vanishes exactly on the union of the systems returned
 by the merge search, as long as the pruning test keeps every satisfied
 system and the fuel is at least the number of terms. -/
-theorem zeroSystems_iff {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquation ι) → Bool)
+theorem zeroSystemsWith_iff {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquation ι) → Bool)
+    (implied : List (ShiftEquation ι) → ShiftEquation ι → Bool)
     (shifts : ι → Int) (keep_sound : ∀ eqs, (∀ eq ∈ eqs, eq.Holds shifts) → keep eqs = true)
+    (implied_sound : ∀ eqs, (∀ eq ∈ eqs, eq.Holds shifts) →
+      ∀ eq, implied eqs eq = true → eq.Holds shifts)
     (fuel : Nat) (equations : List (ShiftEquation ι)) (terms : List (ShiftedSummand ι))
     (enough : terms.length ≤ fuel) :
-    (∃ eqs ∈ zeroSystems rank keep fuel equations terms, ∀ eq ∈ eqs, eq.Holds shifts) ↔
+    (∃ eqs ∈ zeroSystemsWith rank keep implied fuel equations terms, ∀ eq ∈ eqs, eq.Holds shifts) ↔
       (∀ eq ∈ equations, eq.Holds shifts) ∧ ∀ degree, summandCoefficient terms shifts degree = 0 := by
   induction fuel generalizing equations terms with
   | zero =>
     have empty : terms = [] := List.length_eq_zero_iff.mp (by omega)
-    simp [empty, zeroSystems, live, summandCoefficient]
+    simp [empty, zeroSystemsWith, live, summandCoefficient]
   | succ fuel ih =>
     by_cases empty : (live terms).isEmpty = true
     · have nil : live terms = [] := List.isEmpty_iff.mp empty
       have zero (degree : Int) := (live_coefficient terms shifts degree).symm
       simp only [nil, summandCoefficient, List.map_nil, List.sum_nil] at zero
-      simp [zeroSystems, empty, summandCoefficient, zero]
+      simp [zeroSystemsWith, empty, summandCoefficient, zero]
     · have nonempty : live terms ≠ [] := fun h => empty (by simp [h])
       have leading (term : ShiftedSummand ι) (member : term ∈ live terms) :
           (lowest term.polynomial).isSome = true := (List.mem_filter.mp member).2
-      simp only [zeroSystems, ite_eq_right empty, List.mem_flatMap]
+      simp only [zeroSystemsWith, ite_eq_right empty, List.mem_flatMap]
       constructor
-      · rintro ⟨eqs, ⟨⟨first,rest⟩, firstPicked, ⟨⟨second,others⟩, filtered, included⟩⟩, holds⟩
-        have secondPicked := (List.mem_filter.mp filtered).1
+      · rintro ⟨eqs, ⟨⟨first,second,others⟩, member, included⟩, holds⟩
+        obtain ⟨rest, firstPicked, secondPicked, _⟩ := mem_mergeChoices.mp
+          (selectChoices_subset _ _ member)
         split at included
         · have enough' : (merged first second :: others).length ≤ fuel := by
             have size := active_length firstPicked secondPicked
@@ -302,9 +400,15 @@ theorem zeroSystems_iff {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquat
           exact vanish degree
         · simp at included
       · rintro ⟨holds, vanish⟩
-        obtain ⟨⟨first,rest⟩, firstPicked, ⟨second,others⟩, secondPicked, order, agree⟩ :=
-          ordered_matching_leads rank (live terms) shifts nonempty leading
-            (fun degree => (live_coefficient terms shifts degree).trans (vanish degree))
+        have someChoice : ∃ choice ∈ mergeChoices rank (live terms), (choiceEquation choice).Holds shifts := by
+          obtain ⟨⟨first,rest⟩, firstPicked, ⟨second,others⟩, secondPicked, order, agrees⟩ :=
+            ordered_matching_leads rank (live terms) shifts nonempty leading
+              (fun degree => (live_coefficient terms shifts degree).trans (vanish degree))
+          exact ⟨(first,second,others), mem_mergeChoices.mpr ⟨rest,firstPicked,secondPicked,order⟩, agrees⟩
+        obtain ⟨⟨first,second,others⟩, member, agree⟩ :=
+          selectChoices_has_holds (implied equations) _ shifts (implied_sound equations holds) someChoice
+        obtain ⟨rest, firstPicked, secondPicked, _⟩ := mem_mergeChoices.mp
+          (selectChoices_subset _ _ member)
         have enough' : (merged first second :: others).length ≤ fuel := by
           have size := active_length firstPicked secondPicked
           simp only [List.length_cons]
@@ -321,8 +425,27 @@ theorem zeroSystems_iff {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquat
             coefficient_perm reorder shifts degree, live_coefficient terms]
           exact vanish degree
         obtain ⟨eqs, included, allHold⟩ := (ih _ _ enough').mpr ⟨nextHolds,nextVanish⟩
-        refine ⟨eqs, ⟨(first,rest), firstPicked, (second,others),
-          List.mem_filter.mpr ⟨secondPicked, by simp [order]⟩, ?_⟩, allHold⟩
+        refine ⟨eqs, ⟨(first,second,others), member, ?_⟩, allHold⟩
         simpa only [ite_eq_left (keep_sound _ nextHolds)] using included
+
+/-- Enumerate all permitted merges without testing for implied shift equations. -/
+def zeroSystems {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquation ι) → Bool) :
+    Nat → List (ShiftEquation ι) → List (ShiftedSummand ι) → List (List (ShiftEquation ι)) :=
+  zeroSystemsWith rank keep (fun _ _ => false)
+
+theorem zeroSystems_subset {ι : Type} (rank : ι → Nat)
+    {keep keep' : List (ShiftEquation ι) → Bool}
+    (weaker : ∀ eqs, keep eqs = true → keep' eqs = true)
+    (fuel : Nat) (equations : List (ShiftEquation ι)) (terms : List (ShiftedSummand ι)) :
+    zeroSystems rank keep fuel equations terms ⊆ zeroSystems rank keep' fuel equations terms :=
+  zeroSystemsWith_subset rank weaker _ fuel equations terms
+
+theorem zeroSystems_iff {ι : Type} (rank : ι → Nat) (keep : List (ShiftEquation ι) → Bool)
+    (shifts : ι → Int) (keep_sound : ∀ eqs, (∀ eq ∈ eqs, eq.Holds shifts) → keep eqs = true)
+    (fuel : Nat) (equations : List (ShiftEquation ι)) (terms : List (ShiftedSummand ι))
+    (enough : terms.length ≤ fuel) :
+    (∃ eqs ∈ zeroSystems rank keep fuel equations terms, ∀ eq ∈ eqs, eq.Holds shifts) ↔
+      (∀ eq ∈ equations, eq.Holds shifts) ∧ ∀ degree, summandCoefficient terms shifts degree = 0 :=
+  zeroSystemsWith_iff rank keep _ shifts keep_sound (by simp) fuel equations terms enough
 
 end Jones.SparseLaurent

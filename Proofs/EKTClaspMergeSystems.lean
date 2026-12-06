@@ -47,10 +47,16 @@ private theorem spectralSummands_coefficient (clasp : TripleTwistClasp)
 
 /-- The arguments select the parities of the three twists and the
 normalizing writhe. Each system constrains the variable spectral shifts. -/
+def TripleTwistClasp.shiftSystemsWith (clasp : TripleTwistClasp) (a b c w : Int)
+    (keep : List (ShiftEquation ClaspSpectralTerm) → Bool)
+    (implied : List (ShiftEquation ClaspSpectralTerm) → ShiftEquation ClaspSpectralTerm → Bool) :
+    List (List (ShiftEquation ClaspSpectralTerm)) :=
+  let terms := spectralSummands clasp (claspSpectralWeight a b c w)
+  zeroSystemsWith spectralRank keep implied terms.length [] terms
+
 def TripleTwistClasp.shiftSystems (clasp : TripleTwistClasp) (a b c w : Int)
     (keep : List (ShiftEquation ClaspSpectralTerm) → Bool) : List (List (ShiftEquation ClaspSpectralTerm)) :=
-  let terms := spectralSummands clasp (claspSpectralWeight a b c w)
-  zeroSystems spectralRank keep terms.length [] terms
+  clasp.shiftSystemsWith a b c w keep (fun _ _ => false)
 
 private theorem unit_iff_spectral_vanishes (clasp : TripleTwistClasp)
     (left middle right : List Sign) (writhe : Int) :
@@ -63,6 +69,41 @@ private theorem unit_iff_spectral_vanishes (clasp : TripleTwistClasp)
 
 /-- Unit Jones is equivalent to satisfying a system of shift equations from
 the corresponding parity class. No net twist is fixed by the test. -/
+theorem TripleTwistClasp.unit_iff_shiftSystemsWith (clasp : TripleTwistClasp)
+    (left middle right : List Sign) (writhe a b c w : Int)
+    (ha : twistWrithe left % 2 = a%2) (hb : twistWrithe middle % 2 = b%2)
+    (hc : twistWrithe right % 2 = c%2) (hw : writhe % 2 = w%2)
+    (keep : List (ShiftEquation ClaspSpectralTerm) → Bool)
+    (implied : List (ShiftEquation ClaspSpectralTerm) → ShiftEquation ClaspSpectralTerm → Bool)
+    (implied_sound : ∀ eqs, (∀ eq ∈ eqs, eq.Holds
+      (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe)) →
+      ∀ eq, implied eqs eq = true → eq.Holds
+        (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe))
+    (keep_sound : coefficient (clasp.normalized left middle right writhe) = oneCoefficient →
+      ∀ eqs, (∀ eq ∈ eqs, eq.Holds
+      (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe)) →
+        keep eqs = true) :
+    coefficient (clasp.normalized left middle right writhe) = oneCoefficient ↔
+      ∃ eqs ∈ clasp.shiftSystemsWith a b c w keep implied, ∀ eq ∈ eqs, eq.Holds
+        (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe) := by
+  let shifts := claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe
+  let terms := spectralSummands clasp (claspSpectralWeight a b c w)
+  have equivalent (prune : List (ShiftEquation ClaspSpectralTerm) → Bool)
+      (valid : ∀ eqs, (∀ eq ∈ eqs, eq.Holds shifts) → prune eqs = true) :
+      coefficient (clasp.normalized left middle right writhe) = oneCoefficient ↔
+        ∃ eqs ∈ zeroSystemsWith spectralRank prune implied terms.length [] terms, ∀ eq ∈ eqs, eq.Holds shifts := by
+    rw [unit_iff_spectral_vanishes]
+    rw [claspSpectralWeight_eq_of_parity _ _ _ _ _ _ _ _ ha hb hc hw]
+    rw [zeroSystemsWith_iff spectralRank prune implied shifts valid implied_sound terms.length [] terms (Nat.le_refl _)]
+    simp [terms, shifts, spectralSummands_coefficient]
+  constructor
+  · intro unit
+    exact (equivalent keep (keep_sound unit)).mp unit
+  · rintro ⟨eqs, mem, holds⟩
+    have included : eqs ∈ zeroSystemsWith spectralRank (fun _ => true) implied terms.length [] terms :=
+      zeroSystemsWith_subset spectralRank (fun _ _ => rfl) implied terms.length [] terms mem
+    exact (equivalent (fun _ => true) (fun _ _ => rfl)).mpr ⟨eqs,included,holds⟩
+
 theorem TripleTwistClasp.unit_iff_shiftSystems (clasp : TripleTwistClasp)
     (left middle right : List Sign) (writhe a b c w : Int)
     (ha : twistWrithe left % 2 = a%2) (hb : twistWrithe middle % 2 = b%2)
@@ -74,24 +115,9 @@ theorem TripleTwistClasp.unit_iff_shiftSystems (clasp : TripleTwistClasp)
         keep eqs = true) :
     coefficient (clasp.normalized left middle right writhe) = oneCoefficient ↔
       ∃ eqs ∈ clasp.shiftSystems a b c w keep, ∀ eq ∈ eqs, eq.Holds
-        (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe) := by
-  let shifts := claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe
-  let terms := spectralSummands clasp (claspSpectralWeight a b c w)
-  have equivalent (prune : List (ShiftEquation ClaspSpectralTerm) → Bool)
-      (valid : ∀ eqs, (∀ eq ∈ eqs, eq.Holds shifts) → prune eqs = true) :
-      coefficient (clasp.normalized left middle right writhe) = oneCoefficient ↔
-        ∃ eqs ∈ zeroSystems spectralRank prune terms.length [] terms, ∀ eq ∈ eqs, eq.Holds shifts := by
-    rw [unit_iff_spectral_vanishes]
-    rw [claspSpectralWeight_eq_of_parity _ _ _ _ _ _ _ _ ha hb hc hw]
-    rw [zeroSystems_iff spectralRank prune shifts valid terms.length [] terms (Nat.le_refl _)]
-    simp [terms, shifts, spectralSummands_coefficient]
-  constructor
-  · intro unit
-    exact (equivalent keep (keep_sound unit)).mp unit
-  · rintro ⟨eqs, mem, holds⟩
-    have included : eqs ∈ zeroSystems spectralRank (fun _ => true) terms.length [] terms :=
-      zeroSystems_subset spectralRank (fun _ _ => rfl) terms.length [] terms mem
-    exact (equivalent (fun _ => true) (fun _ _ => rfl)).mpr ⟨eqs,included,holds⟩
+        (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe) :=
+  clasp.unit_iff_shiftSystemsWith left middle right writhe a b c w ha hb hc hw keep _
+    (by simp) keep_sound
 
 /-- An affine equation in the three net twists, with the writhe fixed. -/
 structure TwistEquation where
@@ -265,6 +291,63 @@ theorem TwistEquation.intersection_of_holds (r s t : TwistEquation) (a b c : Int
   simp only [TwistEquation.intersection?, ite_eq_right independent, first, second, third,
     Int.mul_ediv_cancel_left _ independent]
 
+private def reduceRow (column : TwistEquation → Int) (state : List TwistEquation × TwistEquation) :
+    List TwistEquation × TwistEquation :=
+  let (rows,query) := state
+  match rows.find? (fun row => column row != 0) with
+  | none => state
+  | some pivot => (rows.map (eliminate column pivot), eliminate column pivot query)
+
+private theorem reduceRow_sound (column : TwistEquation → Int)
+    (state : List TwistEquation × TwistEquation) (a b c : Int)
+    (hold : ∀ row ∈ state.1, row.value a b c = 0) :
+    (∀ row ∈ (reduceRow column state).1, row.value a b c = 0) ∧
+      ((reduceRow column state).2.value a b c = 0 ↔ state.2.value a b c = 0) := by
+  rcases state with ⟨rows,query⟩
+  unfold reduceRow
+  dsimp only
+  split
+  · exact ⟨hold,Iff.rfl⟩
+  · rename_i pivot found
+    have pivot_zero := hold pivot (List.mem_of_find?_eq_some found)
+    have tested := List.find?_some (p := fun row => column row != 0) found
+    have nonzero : column pivot ≠ 0 := bne_iff_ne.mp tested
+    constructor
+    · intro row member
+      obtain ⟨source, included, rfl⟩ := List.mem_map.mp member
+      rw [eliminate_value, hold source included, pivot_zero, Int.mul_zero, Int.mul_zero, Int.sub_zero]
+    · rw [eliminate_value, pivot_zero, Int.mul_zero, Int.sub_zero, Int.mul_eq_zero]
+      simp [nonzero]
+
+/-- Test whether integer elimination of a proposed equation gives zero
+using the rows of the existing system. -/
+def impliedClaspEquation (writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm))
+    (query : ShiftEquation ClaspSpectralTerm) : Bool :=
+  let state := (equations.map (claspEquationRow writhe), claspEquationRow writhe query)
+  let result := reduceRow TwistEquation.third
+    (reduceRow TwistEquation.second (reduceRow TwistEquation.first state))
+  let row := result.2
+  row.first == 0 && row.second == 0 && row.third == 0 && row.constant == 0
+
+theorem impliedClaspEquation_sound (a b c writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm))
+    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c writhe))
+    (query : ShiftEquation ClaspSpectralTerm) (implied : impliedClaspEquation writhe equations query = true) :
+    query.Holds (claspSpectralShift a b c writhe) := by
+  let state := (equations.map (claspEquationRow writhe), claspEquationRow writhe query)
+  have ss (row : TwistEquation) (member : row ∈ state.1) : row.value a b c = 0 := by
+    obtain ⟨eq, born, rfl⟩ := List.mem_map.mp member
+    exact (claspEquationRow_iff _ _ _ _ _).mpr (holds eq born)
+  have first := reduceRow_sound TwistEquation.first state a b c ss
+  have second := reduceRow_sound TwistEquation.second _ a b c first.1
+  have third := reduceRow_sound TwistEquation.third _ a b c second.1
+  let row := (reduceRow TwistEquation.third
+    (reduceRow TwistEquation.second (reduceRow TwistEquation.first state))).2
+  change (row.first == 0 && row.second == 0 && row.third == 0 && row.constant == 0) = true at implied
+  simp only [Bool.and_eq_true, beq_iff_eq] at implied
+  obtain ⟨⟨⟨hx,hy⟩,hz⟩,hc⟩ := implied
+  have zero : row.value a b c = 0 := by simp [TwistEquation.value,hx,hy,hz,hc]
+  exact (claspEquationRow_iff _ _ _ _ _).mp (first.2.mp (second.2.mp (third.2.mp zero)))
+
 private def hasCoefficients (row : TwistEquation) : Bool :=
   row.first != 0 || row.second != 0 || row.third != 0
 
@@ -361,7 +444,8 @@ def TripleTwistClasp.unitShiftSystems (clasp : TripleTwistClasp) (a b c writhe :
   let table := spectralTable clasp
   let polys := tableEntry table
   let bounds := shiftedSupportBounds claspSpectralTerms polys
-  clasp.shiftSystems a b c writhe (keepUnitEquations polys bounds.1 bounds.2 a b c writhe)
+  clasp.shiftSystemsWith a b c writhe (keepUnitEquations polys bounds.1 bounds.2 a b c writhe)
+    (impliedClaspEquation writhe)
 
 theorem TripleTwistClasp.unit_iff_unitShiftSystems (clasp : TripleTwistClasp)
     (left middle right : List Sign) (writhe a b c : Int)
@@ -371,7 +455,8 @@ theorem TripleTwistClasp.unit_iff_unitShiftSystems (clasp : TripleTwistClasp)
       ∃ eqs ∈ clasp.unitShiftSystems a b c writhe, ∀ eq ∈ eqs, eq.Holds
         (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe) := by
   simp only [unitShiftSystems, tableEntry_eq]
-  apply clasp.unit_iff_shiftSystems left middle right writhe a b c writhe ha hb hc rfl
+  apply clasp.unit_iff_shiftSystemsWith left middle right writhe a b c writhe ha hb hc rfl
+    _ _ (impliedClaspEquation_sound _ _ _ _)
   intro unit equations holds
   exact keepUnitEquations_sound _ _ _ _ _ _ _ _ _ _ equations ha hb hc holds
     ((clasp.unit_iff_check _ _ _ _ _ _
