@@ -451,3 +451,19 @@ filtering and reassemble the results from 78 checked slices.
 The unsigned cover, signed cover, and updated reduction passed independent
 kernel replay. The remaining profiles are `[3,5,4,2]` and `[3,4,5,2]`.
 The axiom audit found only Comparator-permitted axioms.
+
+## Profile `[3,4,5,2]`
+
+Lean covers 1,167 unsigned orders with 769 symmetric cyclic lowerings and
+398 retained orders. The 1,685 Artin and 102 band shortenings cover the
+signings that survive the packed Jones test. The unsigned checks reuse
+702 three-generator stems and fourteen last traces.
+
+Eight replay-code batches verify offsets in the combined shortening
+table. The checker walks the table in order, and a separate membership
+check ensures that it visited a position for each required code. The
+36 largest signing checks assemble their inputs from 102 checked slices.
+
+The offset checker, unsigned cover, signed cover, and updated reduction
+passed independent kernel replay. The audit confirmed that `[3,5,4,2]`
+is the only remaining profile and found only Comparator-permitted axioms.

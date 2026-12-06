@@ -21,6 +21,7 @@ import Proofs.FourteenCrossingProfiles.FiveFrontier4442.Routes
 import Proofs.FourteenCrossingProfiles.FiveFrontier2552.Routes
 import Proofs.FourteenCrossingProfiles.FiveFrontier3353.Routes
 import Proofs.FourteenCrossingProfiles.FiveFrontier3443.Routes
+import Proofs.FourteenCrossingProfiles.FiveFrontier3452.Routes
 
 /-! Register both cyclic and symmetric lowering certificates. -/
 
@@ -38,7 +39,8 @@ def fiveFrontierRoutes : List (List SymmetricCyclicRoute) := [
   FiveFrontier4442.routes,
   FiveFrontier2552.routes,
   FiveFrontier3353.routes,
-  FiveFrontier3443.routes
+  FiveFrontier3443.routes,
+  FiveFrontier3452.routes
 ]
 
 private theorem fiveFrontierRoutes_checked :
@@ -49,7 +51,7 @@ private theorem fiveFrontierRoutes_checked :
     FiveFrontier5423.routes_checked, FiveFrontier2543.routes_checked, FiveFrontier5333.routes_checked,
     FiveFrontier5522.routes_checked, FiveFrontier5342.routes_checked, FiveFrontier5432.routes_checked,
     FiveFrontier4253.routes_checked, FiveFrontier4352.routes_checked, FiveFrontier4343.routes_checked,
-    FiveFrontier4532.routes_checked, FiveFrontier3533.routes_checked, FiveFrontier4433.routes_checked, FiveFrontier4442.routes_checked, FiveFrontier2552.routes_checked, FiveFrontier3353.routes_checked, FiveFrontier3443.routes_checked]
+    FiveFrontier4532.routes_checked, FiveFrontier3533.routes_checked, FiveFrontier4433.routes_checked, FiveFrontier4442.routes_checked, FiveFrontier2552.routes_checked, FiveFrontier3353.routes_checked, FiveFrontier3443.routes_checked, FiveFrontier3452.routes_checked]
   rfl
 
 def fiveFrontierOrderExclusions : List (List Nat) :=
