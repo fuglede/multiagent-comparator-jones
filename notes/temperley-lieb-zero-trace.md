@@ -721,3 +721,21 @@ twist exponents combine into one. Lean checks all twenty certificates
 with the two EKT tangle boxes fixed throughout.
 The final exclusion passed targeted kernel replay and the
 permitted-axiom audit.
+
+## Three individual crossings
+
+`EKTClaspIntegerEvaluation.lean` now handles both crossing signs and
+proves that a sparse forward row paired with a scaled suffix vector
+gives the exact scaled bracket of their concatenation. This lets a
+finite check reuse the two sides at each middle cut.
+
+`EKTClaspPowerScreen.lean` proves that a unit normalized clasp
+polynomial requires power-of-two magnitude for the scaled bracket
+integer at parameter two. `EKTClaspThreeCrossings.lean` rejects all
+35,640 signed placements of three individual crossings with weakly
+ordered cuts. The evaluator fills the row and suffix caches, and the
+kernel verifies the caches by reflexivity before checking every
+pairing. The two original tangle boxes stay fixed, and the exclusion
+holds for every integer writhe normalization.
+The exclusion, signed transfer, and integer power test passed
+targeted kernel replay and the permitted-axiom audit.
