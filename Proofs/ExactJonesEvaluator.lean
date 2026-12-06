@@ -92,15 +92,21 @@ def addCup (matching : Matching) (n i : Nat) : Matching × Bool :=
     let matching := (matching.set! p q).set! q p
     ((matching.set! a b).set! b a, false)
 
+/-- Each pair initially carries the index of its smaller endpoint. -/
+def matchingLabels (matching : Matching) : Array Nat :=
+  matching.mapIdx (fun i partner => min i partner)
+
+/-- Merge the labels at the ends of one closure edge. -/
+def mergeClosureColumn (n : Nat) (labels : Array Nat) (i : Nat) : Array Nat :=
+  let top := labels[i]!
+  let bottom := labels[n+i]!
+  if top = bottom then labels
+  else labels.map (fun label => if label = bottom then top else label)
+
 /-- The labels initially identify the matching edges. Each closure edge
 merges two labels, leaving one distinct label per closed component. -/
 def closureCircles (matching : Matching) (n : Nat) : Nat :=
-  let labels := matching.mapIdx (fun i partner => min i partner)
-  let labels := (List.range n).foldl (fun labels i =>
-    let top := labels[i]!
-    let bottom := labels[n+i]!
-    if top = bottom then labels
-    else labels.map (fun label => if label = bottom then top else label)) labels
+  let labels := (List.range n).foldl (mergeClosureColumn n) (matchingLabels matching)
   labels.toList.eraseDups.length
 
 /-- Laurent weights indexed by their current boundary matching. -/

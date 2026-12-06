@@ -17,12 +17,26 @@ for each smoothing state and Laurent evaluation separation. The model may
 have an arbitrary state type, with identity, closure and cap agreement as
 explicit hypotheses.
 
-The remaining work is to instantiate this model on the evaluator's arrays
-at arbitrary width. This requires proving the matching invariant, the
-geometric cap-cup and vertical row laws, and the correctness of the closure
-label merges. The conditional coefficient theorem does not prove these
-premises.
+## Checked array invariant and closure
 
-The four changed modules compiled with the pinned Lean toolchain and passed
-`leanchecker`. The new theorems use only `propext`, `Classical.choice`, and
-`Quot.sound`.
+`Proofs/ExactJonesMatching.lean` proves that identity and admissible cap-cup
+updates preserve a fixed-point-free involution on the boundary indices. Its
+pointwise update lemma identifies the four changed entries when the cap
+joins distinct pairs. A cap on an existing pair leaves the array unchanged
+and reports one closed loop.
+
+`Proofs/ExactJonesMatchingDiagram.lean` proves that interpreting the array's
+pairs as components gives a partition of the two boundary rows. Two vertices
+are in the same component exactly when their labels agree.
+`Proofs/ExactJonesMatchingClosure.lean` carries that invariant through the
+label replacements, proves that the final label count is the graph closure
+count, and evaluates the identity closure to the strand count.
+
+The remaining work is to prove that advancing one row in the graph produces
+the boundary diagram of the updated array, with an empty slot for any new
+circle. This supplies the row laws of the model used by the conditional
+coefficient theorem.
+
+The changed modules compiled with the pinned Lean toolchain and passed
+`leanchecker`. The new theorems use only the permitted axioms `propext`,
+`Classical.choice`, and `Quot.sound`.
