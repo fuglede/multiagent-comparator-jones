@@ -1036,3 +1036,29 @@ composed theorem and the axiom audit found only `propext`,
 `Classical.choice`, and `Quot.sound`. Together with the knot
 and unit-Jones certificates, the result settles the 249-crossing
 EKT braid. The unrestricted detection challenge remains open.
+
+## Representatives of the bounded three-twist survey
+
+`scripts/survey-ekt-clasp-classes.lean` evaluates 179 distinct coefficient
+profiles at parameter two for three nonzero blocks, with net twist
+magnitudes at most six. The 24 successful profile and twist combinations
+give 1,151 placements and 974 distinct words. Artin's action on the free
+group grouped the clasp words into 20 classes. The survey independently
+checks each match using the sound right-reversing test. The counts refer
+to the executable survey with the two EKT boxes fixed and writhe three.
+
+The 20 representative clasp words have lengths nine, eleven, and
+thirteen. Each representative has a spanning circuit, exact bracket
+`-A^9`, writhe three, and a Reidemeister path to the crossingless
+circle. `EKTClaspClassReduction/` records the circuits and paths in
+four kernel-checked batches. `claspClassRepresentative_spec` and
+`claspClassRepresentative_jones` give the diagram reduction and
+unit Jones coefficient for each representative. Longer paths insert
+bigons to move a bridge across a face.
+`GaussReidemeisterEquivalence.lean` checks each insertion by deleting
+the new pair and recovering the input code.
+
+The audit of both representative theorems found only `propext`,
+`Classical.choice`, and `Quot.sound`.
+The representative result uses the planar diagram relation. The
+Markov certificate above is for the explicit 249-crossing braid.

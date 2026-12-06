@@ -1,6 +1,6 @@
 import Proofs.GaussReidemeisterReduction
 
-/-! Replay of local Reidemeister moves, inverse curls, and changes of the
+/-! Replay of local Reidemeister moves, inverse moves, and changes of the
 starting visit in a closed Gauss diagram. -/
 
 namespace Jones.GaussReidemeister
@@ -19,6 +19,9 @@ inductive DiagramEdit where
   | move (m : Move)
   | rotate (cut : Nat)
   | insertCurl (after : Nat) (over acrossCut positive : Bool)
+  /-- Insert two crossings on the arcs after the indicated visits.
+  Insertions on the closing arc are placed at the start of the code. -/
+  | insertBigon (first second : Nat) (over parallel positive : Bool)
 
 private def fresh (g : Code) : Nat := (g.map Event.crossing).foldl max 0 + 1
 
@@ -31,6 +34,26 @@ private def insertCurlCode (g : Code) (cut : Nat) (over acrossCut positive : Boo
   let b : Event := ⟨fresh g,!over,positive⟩
   if acrossCut then a :: g ++ [b] else g.take cut ++ [a,b] ++ g.drop cut
 
+private def insertBigonCode (g : Code) (first second : Nat)
+    (over parallel positive : Bool) : Code :=
+  let a : Event := ⟨fresh g,over,positive⟩
+  let b : Event := ⟨a.crossing+1,over,!positive⟩
+  let a' := {a with over := !over}
+  let b' := {b with over := !over}
+  let insertions := if parallel then [a',b'] else [b',a']
+  let firstWrap := first+1 == g.length
+  let secondWrap := second+1 == g.length
+  let body := g.zipIdx.flatMap fun (e,i) =>
+    if i == first && !firstWrap then [e,a,b]
+    else if i == second && !secondWrap then e :: insertions
+    else [e]
+  if firstWrap then a :: b :: body
+  else if secondWrap then insertions ++ body
+  else body
+
+private def undo (g h : Code) (m : Move) : Option (Applied g) :=
+  if ok : m.apply h = some g then some ⟨h, (DiagramEquivalent.step m ok).symm⟩ else none
+
 private def apply (g : Code) : DiagramEdit → Option (Applied g)
   | .move m =>
     match eq : m.apply g with
@@ -41,9 +64,13 @@ private def apply (g : Code) : DiagramEdit → Option (Applied g)
     rw [List.take_append_drop] at step
     exact step⟩
   | .insertCurl cut over acrossCut positive =>
-    let h := insertCurlCode g cut over acrossCut positive
-    let delete := Move.curl (fresh g)
-    if ok : delete.apply h = some g then some ⟨h, (DiagramEquivalent.step delete ok).symm⟩ else none
+    undo g (insertCurlCode g cut over acrossCut positive) (.curl (fresh g))
+  | .insertBigon first second over parallel positive =>
+    if first < g.length && second < g.length && first != second then
+      let h := insertBigonCode g first second over parallel positive
+      let a := fresh g
+      undo g h (.bigon a (a+1)) <|> undo g h (.bigon (a+1) a)
+    else none
 
 private def run (g : Code) : List DiagramEdit → Option (Applied g)
   | [] => some ⟨g,.refl _⟩

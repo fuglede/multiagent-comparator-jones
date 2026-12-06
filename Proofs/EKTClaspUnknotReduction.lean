@@ -1,5 +1,5 @@
 import Proofs.EKTClaspLaurentTransfer
-import Proofs.EKTLinkDiagram
+import Proofs.EKTClaspTraversal
 import Proofs.GaussReidemeisterReduction
 
 /-! A 25-crossing EKT clasp diagram with a checked reduction to the
@@ -14,33 +14,11 @@ def shortCandidateClaspWord : BraidWord 3 :=
   [⟨1,.positive⟩,⟨0,.positive⟩,⟨2,.positive⟩,⟨1,.negative⟩,⟨1,.negative⟩,
    ⟨1,.negative⟩,⟨0,.positive⟩,⟨1,.positive⟩,⟨2,.positive⟩]
 
-private def nextVertex (edges : List Edge) (previous : Option Vertex) (current : Vertex) : Option Vertex :=
-  edges.findSome? fun (a,b) =>
-    if a == current && some b != previous then some b
-    else if b == current && some a != previous then some a
-    else none
-
-private def walkCircuit (edges : List Edge) (previous : Option Vertex) (current : Vertex) : Nat → List Edge
-  | 0 => []
-  | n+1 => match nextVertex edges previous current with
-    | none => []
-    | some next => (current,next) :: walkCircuit edges (some current) next n
-
-def shortCandidateCircuit : List Edge :=
-  walkCircuit (claspDiagramEdges shortCandidateClaspWord) none (0,0)
-    (claspDiagramVertices shortCandidateClaspWord).length
-
-private def visits (circuit : List Edge) (vertices : List Vertex) (edges : List Edge) : Bool :=
-  let sources := circuit.map Prod.fst
-  let targets := circuit.map Prod.snd
-  sources.eraseDups.length == sources.length && sources.length == vertices.length &&
-    vertices.all sources.contains && targets == (sources.drop 1 ++ sources.take 1) &&
-    circuit.all (fun (u,v) => edges.contains (u,v) || edges.contains (v,u))
+def shortCandidateCircuit : List Edge := claspCircuit shortCandidateClaspWord
 
 set_option maxHeartbeats 1500000 in
 set_option maxRecDepth 8192 in
-theorem shortCandidate_visits : visits shortCandidateCircuit (claspDiagramVertices shortCandidateClaspWord)
-    (claspDiagramEdges shortCandidateClaspWord) = true := by
+theorem shortCandidate_visits : claspCircuitVisits shortCandidateClaspWord shortCandidateCircuit = true := by
   decide +kernel
 
 private def crossingData (w : BraidWord 3) : List (Edge × Edge × Sign × Bool) :=
