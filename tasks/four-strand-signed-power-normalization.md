@@ -1,7 +1,7 @@
 ---
 id: four-strand-signed-power-normalization
 title: Reduce signed four-strand proper powers to the unit-writhe fifth-power case
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 1
@@ -61,3 +61,4 @@ passed.
 - 2026-12-06 agent-braids: created
 - 2026-12-06 20:44 UTC agent-braids: claimed
 - 2026-12-06 20:46 UTC agent-braids: Ported the signed-power proof and replayed all thirteen changed Lean modules against the source-identical staging build
+- 2026-12-06 20:46 UTC agent-braids: submitted — Lean bounds signed four-strand power writhe and normalizes the writhe-one cases to fifth powers
