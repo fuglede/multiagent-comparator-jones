@@ -61,3 +61,21 @@ The stem enumerator now filters the first projection before extending it with th
 For `[6,2,3,3]`, Lean checks 41 unsigned orders and ten Artin replays that cover every possible survivor. For `[6,3,2,3]`, it checks 45 orders and a combined table of six Artin and six band replays. The individual band table now has thirteen checked signings, including two new replays for `[6,3,2,3]` and one for `[6,4,2,2]`.
 
 For `[3,7,2,2]`, Lean verifies 204 unsigned orders and ten Artin replays. For `[6,4,2,2]`, it verifies 95 orders and a combined table of 25 Artin replays and six band replays. The indexed packed test rules out every signing outside the checked replay tables for both profiles.
+
+Five more five-strand profiles use exact unsigned order lists from checked stem
+partitions and the packed Jones test indexed by order. The replay counts below
+include every signing in the corresponding packed test that needs shortening.
+
+| Multiplicities | Unsigned orders | Artin replays | Band replays |
+| --- | ---: | ---: | ---: |
+| `[4,2,4,4]` | 106 | 81 | 2 |
+| `[5,2,3,4]` | 60 | 28 | 4 |
+| `[5,2,5,2]` | 92 | 44 | 1 |
+| `[5,3,2,4]` | 52 | 23 | 3 |
+| `[6,3,3,2]` | 86 | 29 | 7 |
+
+The five covers check 396 unsigned orders and 222 shortening recipes. Lean
+checks that the registry contains all ten fourteen-crossing five-strand profiles
+with first multiplicity at least six. Their three other generators have at most
+two extra crossings in total after assigning two crossings to each generator.
+A remaining five-strand representative therefore has first multiplicity at most five.

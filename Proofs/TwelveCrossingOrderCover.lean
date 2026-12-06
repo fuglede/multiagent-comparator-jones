@@ -34,6 +34,23 @@ theorem mem_multiplicityProfiles (extra : List (Fin n)) (size : extra.length = e
   exact List.mem_map_of_mem (by
     simpa only [size] using mem_wordsOn (List.finRange n) extra (fun x _ => List.mem_finRange x))
 
+private theorem length_of_mem_wordsOn {alphabet : List α} {k : Nat} {w : List α}
+    (listed : w ∈ wordsOn alphabet k) : w.length = k := by
+  induction k generalizing w with
+  | zero =>
+    simp [wordsOn] at listed
+    simp [listed]
+  | succ k ih =>
+    obtain ⟨tail, tailListed, consListed⟩ := List.mem_flatMap.mp listed
+    obtain ⟨letter, _, rfl⟩ := List.mem_map.mp consListed
+    simp [ih tailListed]
+
+theorem exists_extra_of_mem_multiplicityProfiles {n excess : Nat} {p : List Nat}
+    (listed : p ∈ multiplicityProfiles n excess) :
+    ∃ extra : List (Fin n), extra.length = excess ∧ profileFor extra = p := by
+  obtain ⟨extra, member, eq⟩ := List.mem_map.mp (List.mem_eraseDups.mp listed)
+  exact ⟨extra, length_of_mem_wordsOn member, eq⟩
+
 theorem profileFor_get (extra : List (Fin n)) (i : Fin n) :
     (profileFor extra)[i.val]?.getD 0 = 2 + extra.count i := by
   simp [profileFor]
