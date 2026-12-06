@@ -10,7 +10,7 @@ structure Event where
   crossing : Nat
   over : Bool
   positive : Bool
-  deriving BEq, DecidableEq, Inhabited
+  deriving BEq, ReflBEq, LawfulBEq, DecidableEq, Inhabited
 
 abbrev Code := List Event
 

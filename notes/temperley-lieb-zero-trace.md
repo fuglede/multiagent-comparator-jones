@@ -1451,3 +1451,31 @@ the reduction for sites `(0,0)`, `(5,2)`, and `(7,1)` with net twists
 `(-5,1,-1)` by reusing representative 14 in zero-based order. These are
 planar diagram certificates. The challenge's Markov statement requires
 a closed-braid realization and a Markov proof.
+
+## The Gauss-code reader for closed braids
+
+`ClosureOrbitTest.lean` proves that following the successive columns
+from zero visits each column exactly once and returns to zero if and
+only if the closure permutation is a single cycle. `GaussBraidClosure.lean`
+identifies the reader's origin and destination arrays with the inverse
+and forward closure permutations. With one distinct label per crossing,
+`braidCode` succeeds exactly on braids satisfying `IsKnot`.
+
+The visit proof tracks the two entries added by each crossing and shows
+that closure order preserves their multiset. The resulting code has
+twice as many visits as the word has crossings, with one overpass and
+one underpass of the same sign for each label. The reader also commutes
+with any injective relabeling, so a change of crossing identifiers can
+be passed through the planar move checker.
+
+The original EKT candidate now obtains its `IsKnot` proof from the
+checked Gauss-code witness. An executable Lean comparison with the
+previous reader checked 5,784 braid and label-list pairs on up to four
+strands and four crossings. It checked the visit order, failures for
+invalid labels when present, and injective relabeling. The five changed
+proof modules passed targeted kernel replay. The axiom audit found only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+A checked Gauss code can now supply the knot hypothesis used by the
+challenge. The general implication from planar reduction to Markov
+equivalence remains open in the development.

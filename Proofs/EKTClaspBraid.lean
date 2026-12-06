@@ -100,10 +100,8 @@ theorem unitCandidateBraid_realizes :
 theorem unitCandidateBraid_size : unitCandidateBraid.gaps = 21 ∧ unitCandidateBraid.word.length = 249 := by
   decide +kernel
 
-set_option maxHeartbeats 1500000 in
-set_option maxRecDepth 8192 in
 theorem unitCandidateBraid_isKnot : IsKnot unitCandidateBraid := by
-  rw [IsKnot, ClosurePermutation.componentCount_eq_cycleCount, ← ClosurePermutation.cycleCountByUnion_eq]
-  decide +kernel
+  obtain ⟨_,_,code,_⟩ := unitCandidateBraid_realizes
+  exact braidCode_isKnot code
 
 end Jones.EKT
