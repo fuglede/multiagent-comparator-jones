@@ -90,7 +90,7 @@ theorem sum_classContribution [DecidableEq α] (base : Bool) (a : α) (entries :
       rw [unchanged, ih]
       simp [Ne.symm same]
 
-private theorem eraseDups_nodup [DecidableEq α] (xs : List α) : xs.eraseDups.Nodup := by
+theorem eraseDups_nodup [DecidableEq α] (xs : List α) : xs.eraseDups.Nodup := by
   cases xs with
   | nil => simp
   | cons a tail =>

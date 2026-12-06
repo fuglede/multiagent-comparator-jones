@@ -32,16 +32,6 @@ private theorem singleMerge_cons_iff_of_nonloop (b : Braid) (base : Bool)
   simp only [List.length_cons]
   omega
 
-theorem subsetSum_congr_sublist (xs : List α) {f g : List α → Int}
-    (agree : ∀ picked, picked.Sublist xs → f picked = g picked) :
-    sumOverSubsets f xs = sumOverSubsets g xs := by
-  induction xs generalizing f g with
-  | nil => exact agree [] .slnil
-  | cons x xs ih =>
-    simp only [sumOverSubsets]
-    rw [ih (fun picked sub => agree picked (sub.cons x))]
-    rw [ih (fun picked sub => agree (x :: picked) (sub.cons_cons x))]
-
 /-- A fixed first nonloop consumes the only merge. Its later switches
 contribute by a signed cover sum in the smoothing after the merge. -/
 theorem sum_cornerSecondWeight_with_first_nonloop (b : Braid) (base side : Bool)

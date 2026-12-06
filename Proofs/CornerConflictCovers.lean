@@ -25,6 +25,16 @@ theorem subsetSum_congr {f g : List α → Int} (xs : List α)
         simp only [List.mem_cons] at ha ⊢
         exact ha.imp id (fun ha => h ha)))]
 
+theorem subsetSum_congr_sublist (xs : List α) {f g : List α → Int}
+    (agree : ∀ picked, picked.Sublist xs → f picked = g picked) :
+    sumOverSubsets f xs = sumOverSubsets g xs := by
+  induction xs generalizing f g with
+  | nil => exact agree [] .slnil
+  | cons x xs ih =>
+    simp only [sumOverSubsets]
+    rw [ih (fun picked sub => agree picked (sub.cons x))]
+    rw [ih (fun picked sub => agree (x :: picked) (sub.cons_cons x))]
+
 theorem subsetSum_add (xs : List α) (f g : List α → Int) :
     sumOverSubsets (fun l => f l + g l) xs = sumOverSubsets f xs + sumOverSubsets g xs := by
   induction xs generalizing f g with
@@ -128,6 +138,20 @@ theorem cornerIndependentSum_eq_subsets (b : Braid) (base : Bool) :
     List.attach_map_val (f := fun bits => cornerIndependentWeight b base
       (chosenEntries base (List.finRange b.word.length) bits)),
     ← choices_subsetSum base, List.length_finRange]
+
+theorem euler_eq_corner_subset_sum (b : Braid) (base : Bool) (q : Int) :
+    reducedChainEulerCoefficient b q =
+      sumOverSubsets (fun chosen => cubeEulerTerm b.word q (switchedCode base chosen)) (List.finRange b.word.length) := by
+  let all := List.finRange b.word.length
+  let term (chosen : List (Fin b.word.length)) := cubeEulerTerm b.word q (switchedCode base chosen)
+  have choicesSum := choices_subsetSum base all term
+  rw [show all.length = b.word.length from List.length_finRange] at choicesSum
+  have each (c : {bits // bits ∈ choices b.word.length}) :
+      cubeEulerTerm b.word q (codeOfChoice c) = term (chosenEntries base all c.val) := by
+    unfold term
+    rw [chosen_finRange, switchedCode_selectedCrossings]
+  rw [reducedEuler_sum_codes, List.map_congr_left (fun c _ => each c),
+    List.attach_map_val (f := fun bits => term (chosenEntries base all bits)), choicesSum]
 
 /-- All corner loops of a given side tag. -/
 noncomputable def cornerLoopSide (b : Braid) (base side : Bool) : List (Fin b.word.length) :=

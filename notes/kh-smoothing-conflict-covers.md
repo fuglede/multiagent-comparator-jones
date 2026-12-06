@@ -80,3 +80,28 @@ crossing still splits when switched last. The opposite corner has no
 loops and is adequate. The existing adequate-corner theorem gives
 unknot detection in this case. This corollary also passed independent
 kernel replay and the axiom audit. [Adequacy corollary](../Proofs/IsolatedLoopPersistence.lean)
+
+## Circle counts from individual switches
+
+Choose a side whose crossings are loops in the original smoothing. For
+any subset selected on that side, the resulting circles are the common
+refinement of the original circles and the circles after each selected
+switch individually. A vertex is assigned the list of its representatives
+in these individual partitions. Two vertices have the same list exactly
+when they lie on the same circle after the first group of switches.
+
+The remaining calculation uses the graph of selected diagonals on the
+other side. Each endpoint is mapped to its common-refinement class, and
+classes untouched by the diagonals contribute no joins. If the projected
+graph has `v` touched vertices and `c` components, its switches account
+for `v - c` merges. Thus the final circle count equals the original count
+plus the number of selected crossings, minus twice `v - c`.
+[Circle-count formula](../Proofs/TwoSideSwitchCount.lean)
+
+Lean uses this count to evaluate every reduced cube Euler coefficient
+for a corner with one side consisting entirely of loops. The other side
+may contain nonloops. Lean also verifies that adding any subset of the
+diagonals that undo same-side loop splits joins one component per
+diagonal. The formulas and their dependencies passed targeted builds,
+independent kernel replay, and the permitted-axiom audit.
+[Euler coefficient formula](../Proofs/SingletonSplitEuler.lean)

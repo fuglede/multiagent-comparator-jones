@@ -92,20 +92,6 @@ theorem sumOverSubsets_erase_isolated_corner_loop (b : Braid) (base : Bool) (q :
   have original : switchedCode base picked i = base := by simp [switchedCode, fresh]
   simpa only [term, switchedCode_cons base picked i fresh, original, Int.neg_one_mul] using pair
 
-private theorem euler_eq_corner_subset_sum (b : Braid) (base : Bool) (q : Int) :
-    reducedChainEulerCoefficient b q =
-      sumOverSubsets (fun chosen => cubeEulerTerm b.word q (switchedCode base chosen)) (List.finRange b.word.length) := by
-  let all := List.finRange b.word.length
-  let term (chosen : List (Fin b.word.length)) := cubeEulerTerm b.word q (switchedCode base chosen)
-  have choicesSum := choices_subsetSum base all term
-  rw [show all.length = b.word.length from List.length_finRange] at choicesSum
-  have each (c : {bits // bits ∈ choices b.word.length}) :
-      cubeEulerTerm b.word q (codeOfChoice c) = term (chosenEntries base all c.val) := by
-    unfold term
-    rw [chosen_finRange, switchedCode_selectedCrossings]
-  rw [reducedEuler_sum_codes, List.map_congr_left (fun c _ => each c),
-    List.attach_map_val (f := fun bits => term (chosenEntries base all bits)), choicesSum]
-
 /-- At an all-loop corner, summing over the switch at an isolated
 crossing is exactly a quantum shift of the cube sum with that switch fixed. -/
 theorem euler_eq_shifted_sum_of_isolated_corner_loop (b : Braid) (base : Bool) (q : Int)
