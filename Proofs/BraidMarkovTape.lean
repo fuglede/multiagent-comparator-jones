@@ -70,11 +70,39 @@ def replay (source : Braid) : List Edit → Option {target : Braid // MarkovEqui
     let rest ← replay first.val edits
     return ⟨rest.val,first.property.trans rest.property⟩
 
+private def applyWord (source : Braid) (edit : Edit) : Option Braid :=
+  match source,edit with
+  | ⟨n,w⟩, .transport frame steps fuel => do
+    let bridge ← word n frame
+    let intervals ← steps.mapM (interval n)
+    (BraidCompactTransport.applyWords w bridge intervals fuel).map (fun v => ⟨n,v⟩)
+  | ⟨n,w⟩, .row edit => (BraidRowRotation.applyWords w edit).map (fun v => ⟨n,v⟩)
+  | ⟨n,w⟩, .inverseRow edit => (BraidRowRotation.undoWords w edit).map (fun v => ⟨n,v⟩)
+  | b,e => (apply b e).map Subtype.val
+
+private theorem applyWord_eq (source : Braid) (edit : Edit) :
+    applyWord source edit = (apply source edit).map Subtype.val := by
+  obtain ⟨n,w⟩ := source
+  cases edit <;> try rfl
+  case transport frame steps fuel =>
+    cases parsed : word n frame with
+    | none => simp [applyWord,apply,parsed]
+    | some bridge =>
+      cases cuts : steps.mapM (interval n) with
+      | none => simp [applyWord,apply,parsed,cuts]
+      | some intervals =>
+        simp only [applyWord,apply,parsed,cuts,bind,Option.bind,
+          BraidCompactTransport.applyWords_eq,reached,Option.map_map,Function.comp_def]
+  case row edit =>
+    simp only [applyWord,apply,BraidRowRotation.applyWords_eq,reached,Option.map_map,Function.comp_def]
+  case inverseRow edit =>
+    simp only [applyWord,apply,BraidRowRotation.undoWords_eq,reached,Option.map_map,Function.comp_def]
+
 /-- Carry only the current word when evaluating a trace. -/
 def replayWords (source : Braid) : List Edit → Option Braid
   | [] => some source
   | edit :: edits => do
-    let first ← (apply source edit).map Subtype.val
+    let first ← applyWord source edit
     replayWords first edits
 
 theorem replayWords_eq (source : Braid) (edits : List Edit) :
@@ -83,9 +111,9 @@ theorem replayWords_eq (source : Braid) (edits : List Edit) :
   | nil => rfl
   | cons edit edits ih =>
     cases done : apply source edit with
-    | none => simp [replayWords,replay,done]
+    | none => simp [replayWords,replay,applyWord_eq,done]
     | some first =>
-      simp only [replayWords,replay,done,Option.map_some,bind,
+      simp only [replayWords,replay,applyWord_eq,done,Option.map_some,bind,
         Option.bind]
       rw [ih]
       cases replay first.val edits <;> rfl

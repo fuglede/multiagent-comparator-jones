@@ -185,6 +185,81 @@ def undo (word : BraidWord n) (e : Edit) : Option (BraidReduction.Reached word) 
   let back := cycle pulled.target (pulled.target.length-e.cut)
   return ⟨back.target,front.sound.trans (pulled.sound.trans back.sound)⟩
 
+private def moveWords (word : BraidWord n) (e : Edit) : Option (BraidWord n) :=
+  if eFits : e.enter ≤ n then
+    if xFits : e.exit ≤ n then
+      let inner := (word.drop e.enter).take e.middle
+      let atExit := (word.drop e.enter).drop e.middle
+      if word.take e.enter = low e.enter eFits ∧ atExit.take e.exit = inverse (low e.exit xFits) ∧
+          inner.all (fun c => decide (0 < c.index.val)) = true then
+        some (inverse (high e.enter eFits) ++ inner.map lowerGap ++ high e.exit xFits ++ atExit.drop e.exit)
+      else none
+    else none
+  else none
+
+private theorem moveWords_eq (word : BraidWord n) (e : Edit) :
+    moveWords word e = (moveAtBeginning word e).map BraidReduction.Reached.target := by
+  by_cases eFits : e.enter ≤ n
+  · by_cases xFits : e.exit ≤ n
+    · by_cases starts : word.take e.enter = low e.enter eFits
+      · by_cases ends : (word.drop (e.enter+e.middle)).take e.exit = inverse (low e.exit xFits)
+        · by_cases good : ((word.drop e.enter).take e.middle).all (fun c => decide (0 < c.index.val)) = true <;>
+            simp [moveWords,moveAtBeginning,eFits,xFits,starts,ends,good]
+        · simp [moveWords,moveAtBeginning,eFits,xFits,starts,ends]
+      · simp [moveWords,moveAtBeginning,eFits,xFits,starts]
+    · simp [moveWords,moveAtBeginning,eFits,xFits]
+  · simp [moveWords,moveAtBeginning,eFits]
+
+private def undoWordsAtBeginning (word : BraidWord n) (e : Edit) : Option (BraidWord n) := do
+  if eFits : e.enter ≤ n then
+    if xFits : e.exit ≤ n then
+      let inner := (word.drop (n-e.enter)).take e.middle
+      let atExit := (word.drop (n-e.enter)).drop e.middle
+      if word.take (n-e.enter) = inverse (high e.enter eFits) ∧ atExit.take (n-e.exit) = high e.exit xFits then
+        let raised ← inner.mapM raiseGap
+        return low e.enter eFits ++ raised ++ inverse (low e.exit xFits) ++ atExit.drop (n-e.exit)
+      else none
+    else none
+  else none
+
+private theorem undoWordsAtBeginning_eq (word : BraidWord n) (e : Edit) :
+    undoWordsAtBeginning word e = (undoAtBeginning word e).map BraidReduction.Reached.target := by
+  by_cases eFits : e.enter ≤ n
+  · by_cases xFits : e.exit ≤ n
+    · by_cases starts : word.take (n-e.enter) = inverse (high e.enter eFits)
+      · by_cases ends : (word.drop (n-e.enter+e.middle)).take (n-e.exit) = high e.exit xFits
+        · cases found : ((word.drop (n-e.enter)).take e.middle).mapM raiseGap <;>
+            simp [undoWordsAtBeginning,undoAtBeginning,eFits,xFits,starts,ends,found] <;>
+            split <;> simp_all
+        · simp [undoWordsAtBeginning,undoAtBeginning,eFits,xFits,starts,ends]
+      · simp [undoWordsAtBeginning,undoAtBeginning,eFits,xFits,starts]
+    · simp [undoWordsAtBeginning,undoAtBeginning,eFits,xFits]
+  · simp [undoWordsAtBeginning,undoAtBeginning,eFits]
+
+private def turn (word : BraidWord n) (cut : Nat) : BraidWord n :=
+  word.drop cut ++ word.take cut
+
+/-- Evaluate a row transfer using its two endpoint stairs and the intervening word. -/
+def applyWords (word : BraidWord n) (e : Edit) : Option (BraidWord n) :=
+  (moveWords (turn word e.cut) e).map (fun v => turn v e.restore)
+
+theorem applyWords_eq (word : BraidWord n) (e : Edit) :
+    applyWords word e = (apply word e).map BraidReduction.Reached.target := by
+  cases found : moveAtBeginning (turn word e.cut) e <;>
+    unfold turn at found <;>
+    simp [applyWords,moveWords_eq,apply,cycle,turn,found] <;> rfl
+
+/-- Evaluate the inverse row transfer using only the word data. -/
+def undoWords (word : BraidWord n) (e : Edit) : Option (BraidWord n) :=
+  (undoWordsAtBeginning (turn word (word.length-e.restore)) e).map
+    (fun v => turn v (v.length-e.cut))
+
+theorem undoWords_eq (word : BraidWord n) (e : Edit) :
+    undoWords word e = (undo word e).map BraidReduction.Reached.target := by
+  cases found : undoAtBeginning (turn word (word.length-e.restore)) e <;>
+    unfold turn at found <;>
+    simp [undoWords,undoWordsAtBeginning_eq,undo,cycle,turn,found] <;> rfl
+
 def replay (word : BraidWord n) : List Edit → Option (BraidReduction.Reached word)
   | [] => some ⟨word,.refl _⟩
   | edit :: edits => do

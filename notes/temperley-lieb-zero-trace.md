@@ -814,7 +814,8 @@ challenge conventions. `EKTClaspBraid.lean` compares that code with
 the expanded diagram up to the starting point of the circuit and
 checks the inverse sequence of bigon deletions. The closure
 permutation has one cycle, giving `IsKnot` for the concrete braid.
-The Markov class of this braid remains unresolved.
+The complete Markov certificate below identifies the closure as the
+unknot.
 The braid realization and closure permutation passed targeted kernel
 replay and the permitted-axiom audit.
 
@@ -875,8 +876,8 @@ bracket `-A^9`. `unitCandidateBraid_jones` combines this equality with
 the braid and Gauss comparison and writhe three. It proves
 `jonesCoefficient unitCandidateBraid = oneCoefficient` in the challenge
 model. Together with `unitCandidateBraid_isKnot`, this certifies a
-unit-Jones knot representative. Its Markov equivalence to `unknot`
-remains open.
+unit-Jones knot representative. The complete replay establishes
+`IsUnknot unitCandidateBraid`.
 
 ## Signed band reduction of the certified braid
 
@@ -899,8 +900,7 @@ strand with two opposite incident bands.
 on the same 22 strands. The expansion of that reflected band word is
 Markov equivalent to the original braid. Targeted kernel replay and
 the permitted-axiom audit passed. The number of factors measures the
-band presentation, and the Markov equivalence to the unknot is still
-unresolved.
+band presentation.
 
 ## Reidemeister reduction of the original clasp
 
@@ -921,9 +921,8 @@ prepends the earlier 109 bigon deletions to obtain the same diagram
 equivalence for the closure Gauss code of `unitCandidateBraid`.
 
 The two diagram equivalence theorems passed targeted kernel replay
-and the permitted-axiom audit. The challenge defines `IsUnknot`
-through `MarkovEquivalent`. Transferring this diagram certificate
-to that relation is still open.
+and the permitted-axiom audit. The separate rectangular braid replay
+establishes the `MarkovEquivalent` relation used by `IsUnknot`.
 
 ## Rectangular diagrams and Artin checks
 
@@ -965,9 +964,7 @@ patches followed by 211 interval identities for a row exchange.
 `EKTClaspGridTail.lean` checks 31 edits from the 23-crossing
 checkpoint to `unknot`, using Artin relations, handle expansions,
 and singleton cuts. Both endpoint certificates passed targeted
-kernel replay and the permitted-axiom audit. The link between
-the end of the checked prefix and the 23-crossing checkpoint
-still requires a Markov certificate.
+kernel replay and the permitted-axiom audit.
 
 The 898th grid edit exchanges rows that are simultaneously active
 on two disjoint column intervals. Moving the pair to the top exposes
@@ -993,9 +990,8 @@ translation for all 10,706 grid moves. Of those, 7,356 leave the
 braid word unchanged. The scan found 247 outer exchanges and 16
 width reductions, with fixed-width comparisons and changes of cut
 for the other moves. A separate cyclic-cut calculation identified
-all 21 width reductions through the empty one-strand word. This
-scan supplies candidate braid certificates for the intervening
-moves. The full sequence has yet to pass kernel replay.
+all 21 width reductions through the empty one-strand word. This scan
+supplied the braid instructions used in the kernel-checked tape.
 
 ## Word-by-word Markov tape
 
@@ -1022,5 +1018,21 @@ tape is checked in `EKTClaspGridTapeTail.lean`. Its 381 instructions
 and the earlier tail certificate prove that the nine-strand word
 at the 18-column checkpoint after grid edit 10,552 is an unknot.
 Both theorems passed targeted kernel replay and the permitted-axiom
-audit. Kernel replay of the tape between grid edits 898 and 10,552
-remains to be completed.
+audit.
+
+## Complete Markov certificate for the EKT braid
+
+`EKTClaspGridTapeMiddle/` checks the remaining 186 tape blocks
+between grid edits 898 and 10,552. Each block checks an explicit
+endpoint. Large batches were subdivided so the kernel replay for
+each module stays bounded. The checker carries only the output
+word during transport and row transfers, with soundness proofs
+relating those calculations to the proof-producing replays.
+
+`EKTClaspGridUnknot.lean` chains the initial certificate, all
+middle blocks, and the final reduction to prove
+`Jones.EKT.unitCandidateBraid_isUnknot`. Lean checked the
+composed theorem and the axiom audit found only `propext`,
+`Classical.choice`, and `Quot.sound`. Together with the knot
+and unit-Jones certificates, the result settles the 249-crossing
+EKT braid. The unrestricted detection challenge remains open.
