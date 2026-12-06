@@ -88,7 +88,18 @@ Sources, with first checks by lit-1 on 2026-12-05:
   task.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+The [literature audit](../notes/four-strand-literature-constraints.md)
+checks the hypotheses and normalizations of the four-strand
+HOMFLY-PT and Burau constraints against the cited sources. Positive
+Laurent interpolation supplies the support count in the KLS
+argument and justifies exhaustion by its two polynomial families.
+The audit flags Bigelow's omitted commutator step, checks the
+noncentrality condition in Ito's route, and records the limited
+normal-form scope and density inference of Datta's preprint.
+Ito is cited as arXiv:1402.2028v1 under the task's citation option.
+
+The audit is a paper-level result. Source comparisons, local link
+checks, task lint and whitespace checks passed.
 
 ## Log
 - 2026-12-05 lit-1: created
