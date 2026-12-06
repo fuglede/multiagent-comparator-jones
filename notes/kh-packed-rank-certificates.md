@@ -866,3 +866,36 @@ only needs this smaller interval to lie strictly between −8 and 8.
 The new results passed targeted Lean 4.36.0 builds, kernel replay, and
 the permitted-axiom audit. Small kernel checks cover the one-strand
 unknot, both stabilization signs, and a braid with both crossing signs.
+
+## Rational endpoints and comparison with characteristic two
+
+On a positive knot braid, the rational level is the writhe minus the
+number of gaps. Its all-X oriented state has a nonzero coefficient in
+the canonical cycle, and degree-zero coordinates receive no boundaries.
+On a negative knot braid, the level is the writhe plus the number of
+gaps. The oriented state with every free label equal to 1 is closed and
+has nonzero canonical coordinate.
+[Rational endpoint formulas](../Proofs/KhovanovRationalCanonicalBounds.lean)
+
+Reduction modulo two commutes with the integral canonical cycle and
+cocycle. At a quantum cutoff, saturation at two of the upper boundary
+lattice lifts a characteristic-two canonical representative to an
+integral cycle of odd canonical coordinate. Saturation at two of the
+boundary lattice in the quotient by the upper complex gives the reverse
+comparison. A rational representative gives an integral multiple of
+the canonical cycle that is a boundary in the quotient. Removing the
+even factors produces an odd multiple and a characteristic-two
+representative at the same cutoff.
+[Filtered scalar comparison](../Proofs/KhovanovRationalFiltrationScalarComparison.lean)
+
+Equal ordinary reduced ranks and a unique quantum degree in homological
+degree zero also suffice for agreement at every cutoff. At mod-two
+reduced rank five, unreduced rational rank ten forces reduced rational
+rank five and a vanishing first mod-two Bar–Natan differential. With
+unit Jones and two neighboring diagonals, the two fields therefore have
+the same canonical threshold, either 8 or −8.
+[Rank-five scalar comparison](../Proofs/KhovanovRankFiveFiltrationComparison.lean)
+
+Targeted Lean 4.36.0 builds, kernel replays, and a permitted-axiom audit
+passed. The small checks include both trefoil signs and the two
+saturation conditions on the one-strand unknot.

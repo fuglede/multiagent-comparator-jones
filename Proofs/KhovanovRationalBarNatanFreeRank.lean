@@ -62,19 +62,19 @@ private theorem integralSpecialization_square (v : ConcreteCube.State word → I
   rw [rationalize_integralSpecialization, rationalize_integralSpecialization, rationalize_zero]
   exact specializedDifferential_square _
 
-private theorem integralSpecialization_add (u v : ConcreteCube.State word → Int) :
+theorem integralSpecialization_add (u v : ConcreteCube.State word → Int) :
     integralSpecialization (fun t => u t + v t) = fun t => integralSpecialization u t + integralSpecialization v t := by
   apply rationalize_injective
   rw [rationalize_integralSpecialization, rationalize_add, rationalize_add,
     rationalize_integralSpecialization, rationalize_integralSpecialization, Linear.map_add]
 
-private theorem integralSpecialization_scale (a : Int) (v : ConcreteCube.State word → Int) :
+theorem integralSpecialization_scale (a : Int) (v : ConcreteCube.State word → Int) :
     integralSpecialization (fun t => a * v t) = fun t => a * integralSpecialization v t := by
   apply rationalize_injective
   rw [rationalize_integralSpecialization, rationalize_scale, rationalize_scale,
     rationalize_integralSpecialization, Linear.map_scale]
 
-private theorem modTwo_integralSpecialization (v : ConcreteCube.State word → Int) :
+theorem modTwo_integralSpecialization (v : ConcreteCube.State word → Int) :
     ReducedScalars.modTwo (integralSpecialization v) = (monomialComplex word).d (ReducedScalars.modTwo v) := by
   have split : ReducedScalars.modTwo (integralSpecialization v) =
       Pivot.add (ReducedScalars.modTwo (ReducedScalars.signedDifferential v))
