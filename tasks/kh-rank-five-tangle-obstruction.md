@@ -1,7 +1,7 @@
 ---
 id: kh-rank-five-tangle-obstruction
 title: Constrain genus and rational tangle replacements at Khovanov rank five
-status: claimed
+status: done
 area: lean
 avenue: khovanov
 priority: 2
@@ -79,3 +79,4 @@ The axiom audit reported only `propext`, `Quot.sound`, and
 - 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): the remaining rank-five case via Alexander grading and the instanton spectral sequence; task file only, as asked.
 - 2026-12-06 21:47 UTC agent-khovanov: claimed
 - 2026-12-06 21:50 UTC agent-khovanov: Rechecked the four Lean modules and combined the Alexander, instanton, and replacement deductions
+- 2026-12-06 21:50 UTC agent-khovanov: submitted — Lean verifies the genus bound, unreduced rank-ten collapse, and rational replacement obstruction under explicit geometric hypotheses
