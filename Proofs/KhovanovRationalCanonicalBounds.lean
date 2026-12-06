@@ -7,15 +7,17 @@ namespace Jones.Khovanov.RationalBarNatan
 open ConcreteCube
 open IntegralIdempotents (canonicalWeight canonicalVector canonicalCoordinate
   canonicalVector_off canonicalWeight_off canonicalCoordinate_canonicalVector
-  canonicalCoordinate_integralSpecialization integralSpecialization_canonicalVector)
+  canonicalCoordinate_integralSpecialization integralSpecialization_canonicalVector
+  canonicalVector_parity_at canonicalWeight_parity_at)
 open BarNatanColoring (canonical)
+open RationalFiltration (basisVector)
 
 variable {n : Nat} {word : BraidWord n}
 
 noncomputable def canonicalCoordinateRat (word : BraidWord n) (v : State word → Rat) : Rat :=
   ((states word).map fun t => v t * (canonicalWeight word t : Rat)).sum
 
-private theorem canonicalCoordinateRat_rationalize (v : State word → Int) :
+theorem canonicalCoordinateRat_rationalize (v : State word → Int) :
     canonicalCoordinateRat word (rationalize v) = (canonicalCoordinate word v : Rat) := by
   unfold canonicalCoordinateRat canonicalCoordinate
   rw [IntegralRank.sum_intCast]
@@ -78,9 +80,11 @@ theorem canonicalCycle_nonzero (word : BraidWord n) :
   rw [hv, canonicalCoordinateRat_cycle] at off
   exact (by decide : (1 : Rat) ≠ 0) off
 
-theorem canonicalCoordinateRat_nonzero (b : Braid) (knot : IsKnot b) (z : (specializedComplex b.word).Cycle)
-    (nonzero : (specializedComplex b.word).classOf z ≠ (specializedComplex b.word).zeroClass) :
-    canonicalCoordinateRat b.word z.val ≠ 0 := by
+/-- Subtracting the canonical cycle times the canonical coordinate
+leaves a rational boundary. -/
+theorem canonicalCycle_boundary_difference (b : Braid) (knot : IsKnot b) (z : (specializedComplex b.word).Cycle) :
+    ∃ v : State b.word → Rat, specializedDifferential b.word v =
+      fun t => z.val t - canonicalCoordinateRat b.word z.val * (canonicalCycle b.word).val t := by
   let C := specializedComplex b.word
   let w := canonicalCycle b.word
   obtain ⟨coords⟩ := specialized_hasRank_one b knot
@@ -107,13 +111,36 @@ theorem canonicalCoordinateRat_nonzero (b : Braid) (knot : IsKnot b) (z : (speci
   rw [hv, canonicalCoordinateRat_sub_scaled (word := b.word) z.val w.val a] at evaluate
   change canonicalCoordinateRat b.word z.val - a * canonicalCoordinateRat b.word (canonicalCycle b.word).val = 0 at evaluate
   rw [canonicalCoordinateRat_cycle, Rat.mul_one] at evaluate
+  have amount : canonicalCoordinateRat b.word z.val = a := by
+    simpa only [Rat.sub_add_cancel, Rat.zero_add] using congrArg (fun r : Rat => r + a) evaluate
+  exact ⟨v, by rw [amount]; exact hv⟩
+
+theorem canonicalCoordinateRat_nonzero (b : Braid) (knot : IsKnot b) (z : (specializedComplex b.word).Cycle)
+    (nonzero : (specializedComplex b.word).classOf z ≠ (specializedComplex b.word).zeroClass) :
+    canonicalCoordinateRat b.word z.val ≠ 0 := by
   intro zero
-  rw [zero] at evaluate
-  have aZero : a = 0 := by
-    simpa only [Rat.sub_eq_add_neg, Rat.zero_add, Rat.neg_add_cancel] using
-      congrArg (fun r : Rat => r + a) evaluate.symm
-  rw [aZero, Rat.zero_mul] at scaled
-  exact readNonzero z nonzero scaled.symm
+  obtain ⟨v, hv⟩ := canonicalCycle_boundary_difference b knot z
+  apply nonzero
+  apply ((specializedComplex b.word).classOf_eq_zero_iff z).mpr
+  refine ⟨v, ?_⟩
+  change specializedDifferential b.word v = z.val
+  simpa only [zero, Rat.zero_mul, Rat.sub_eq_add_neg, Rat.neg_zero, Rat.add_zero] using hv
+
+private theorem canonicalCoordinateRat_basis (s : State word) :
+    canonicalCoordinateRat word (basisVector s) = (canonicalWeight word s : Rat) := by
+  let e (t : State word) : Int := if t == s then 1 else 0
+  have lift : rationalize e = basisVector s := by
+    funext t
+    by_cases same : t = s <;> simp [e, rationalize, basisVector, same]
+  rw [← lift, canonicalCoordinateRat_rationalize]
+  congr 1
+  unfold canonicalCoordinate
+  have term (t : State word) : e t * canonicalWeight word t =
+      (if t == s then canonicalWeight word t else 0) := by
+    unfold e
+    split <;> simp only [Int.one_mul, Int.zero_mul]
+  simp only [term]
+  exact UnreducedCube.sum_delta_int (states word) (states_nodup _) s (mem_states s) (canonicalWeight word)
 
 /-- The rational reduced Bar–Natan filtration level is between the
 writhe minus the number of braid gaps and the writhe plus that number. -/
@@ -138,6 +165,75 @@ theorem rationalCanonicalLevel_writhe_bounds (b : Braid) (knot : IsKnot b) :
     · have off : z.val t = 0 := high t (Int.lt_of_le_of_lt (Reduction.canonical_resolution_degree t same).2 exceeds)
       rw [off, Rat.zero_mul]
     · rw [canonicalWeight_off same, Rat.intCast_zero, Rat.mul_zero]
+
+/-- A positive braid attains the lower writhe bound. In homological
+degree zero the all-X coefficient of the canonical cycle survives. -/
+theorem rationalCanonicalLevel_positive (b : Braid) (knot : IsKnot b)
+    (positive : ∀ c ∈ b.word, c.sign = .positive) :
+    rationalCanonicalLevel b knot = writhe b.word - b.gaps := by
+  apply Int.le_antisymm _ (rationalCanonicalLevel_writhe_bounds b knot).1
+  apply Int.le_of_not_gt
+  intro above
+  obtain ⟨z,high,nonzero⟩ := (rationalCanonicalClassAbove_iff b knot _).mpr (Int.le_refl _)
+  obtain ⟨v,difference⟩ := canonicalCycle_boundary_difference b knot z
+  let t := Reduction.endState b.word true
+  have homological : t.bidegree.1 = 0 := Reduction.end_homological b.word true
+  have boundaryZero : specializedDifferential b.word v t = 0 := by
+    refine specializedDifferential_graded (0 < ·) v ?_ t ?_
+    · intro s outside
+      change ¬ 0 < s.bidegree.1 + 1 at outside
+      exact (outside (by have := Reduction.positive_homological b positive s; omega)).elim
+    · change ¬ 0 < t.bidegree.1
+      omega
+  have quantum : t.bidegree.2 < rationalCanonicalLevel b knot := by
+    change (Reduction.endState b.word true).bidegree.2 < rationalCanonicalLevel b knot
+    rwa [Reduction.full_quantum]
+  have zZero : z.val t = 0 := high t quantum
+  have odd : UnreducedCube.parity (canonicalVector b.word t) = true :=
+    (canonicalVector_parity_at (t := t) rfl).trans (Reduction.full_coefficient b.word)
+  have coeff : (canonicalCycle b.word).val t ≠ 0 := by
+    change (canonicalVector b.word t : Rat) ≠ 0
+    intro zero
+    have integral : canonicalVector b.word t = 0 := Rat.intCast_inj.mp zero
+    rw [integral] at odd
+    contradiction
+  have atT := congrFun difference t
+  rw [boundaryZero, zZero, Rat.sub_eq_add_neg, Rat.zero_add] at atT
+  have product := congrArg Neg.neg atT
+  rw [Rat.neg_zero, Rat.neg_neg] at product
+  exact (Rat.mul_eq_zero.mp product.symm).elim (canonicalCoordinateRat_nonzero b knot z nonzero) coeff
+
+/-- A negative braid attains the upper writhe bound. The all-1
+unmarked labeling of the oriented resolution is already a cycle. -/
+theorem rationalCanonicalLevel_negative (b : Braid) (knot : IsKnot b)
+    (negative : ∀ c ∈ b.word, c.sign = .negative) :
+    rationalCanonicalLevel b knot = writhe b.word + b.gaps := by
+  apply Int.le_antisymm (rationalCanonicalLevel_writhe_bounds b knot).2
+  apply (rationalCanonicalClassAbove_iff b knot _).mp
+  let s := Reduction.endState b.word false
+  have homological : s.bidegree.1 = 0 := Reduction.end_homological b.word false
+  let z : (specializedComplex b.word).Cycle := ⟨basisVector s, by
+    funext t
+    exact RationalFiltration.GradedStep.column_eq_zero specializedDifferential_graded s t
+      (by have := Reduction.negative_homological b negative t; omega)⟩
+  refine ⟨z, ?_, ?_⟩
+  · intro t below
+    change State b.word at t
+    have away : t ≠ s := fun same => by
+      cases same
+      exact (Int.lt_irrefl _ (Reduction.free_quantum b.word ▸ below))
+    change basisVector s t = 0
+    exact ite_eq_right away
+  · intro trivial
+    obtain ⟨v, hv⟩ := ((specializedComplex b.word).classOf_eq_zero_iff z).mp trivial
+    change specializedDifferential b.word v = basisVector s at hv
+    have off := canonicalCoordinateRat_boundary v
+    rw [hv, canonicalCoordinateRat_basis] at off
+    have integral : canonicalWeight b.word s = 0 := Rat.intCast_inj.mp off
+    have odd : UnreducedCube.parity (canonicalWeight b.word s) = true :=
+      (canonicalWeight_parity_at (t := s) rfl).trans (Reduction.free_coefficient b.word)
+    rw [integral] at odd
+    contradiction
 
 /-- A braid whose writhe interval lies strictly between −8 and 8
 cannot realize the narrow rational rank-five and rank-ten case. -/

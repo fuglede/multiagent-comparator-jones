@@ -78,6 +78,35 @@ theorem canonicalVector_off {t : State word} (off : t.bits ≠ (canonical word).
 theorem canonicalWeight_off {t : State word} (off : t.bits ≠ (canonical word).bits) : canonicalWeight word t = 0 :=
   ite_eq_right off
 
+theorem canonicalVector_parity_at {t : State word} (same : t.bits = (canonical word).bits) :
+    UnreducedCube.parity (canonicalVector word t) =
+      BarNatanBasisChange.coefficient (canonical word).labels t.labels := by
+  rw [canonicalVector, ite_eq_left same]
+  exact tensor_toMonomial_parity (rows word t.bits) (same.symm ▸ (canonical word).valid) t.valid
+
+theorem canonicalWeight_parity_at {t : State word} (same : t.bits = (canonical word).bits) :
+    UnreducedCube.parity (canonicalWeight word t) =
+      BarNatanBasisChange.coefficient t.labels (canonical word).labels := by
+  rw [canonicalWeight, ite_eq_left same]
+  exact tensor_fromMonomial_parity (rows word t.bits) t.valid (same.symm ▸ (canonical word).valid)
+
+/-- Reduction modulo two takes the signed integral canonical cycle
+to the existing characteristic-two canonical vector. -/
+theorem canonicalVector_modTwo (word : BraidWord n) :
+    ReducedScalars.modTwo (canonicalVector word) = BarNatanBasisChange.changeCube (Pivot.basis (canonical word)) := by
+  funext t
+  by_cases same : t.bits = (canonical word).bits
+  · exact (canonicalVector_parity_at same).trans (BarNatanConjugation.changeCube_basis_at same.symm).symm
+  · change UnreducedCube.parity (canonicalVector word t) = _
+    rw [canonicalVector_off same, BarNatanConjugation.changeCube_eq_transform, BarNatanConjugation.transform]
+    change false = _
+    symm
+    rw [← Linearization.sum_false (fiber word t.bits)]
+    apply Linearization.sum_congr
+    intro s hs
+    have off : s ≠ canonical word := fun eq => same ((mem_fiber.mp hs).symm.trans (congrArg State.bits eq))
+    simp [Pivot.basis, Ne.symm off]
+
 private theorem canonical_mixed (word : BraidWord n) (i : Fin word.length) :
     (canonical word).color (leftSource word i) ≠ (canonical word).color (rightSource word i) := by
   have len : (rows word (canonical word).bits).length = word.length := by simp [rows]
@@ -112,6 +141,22 @@ theorem integralSpecialization_canonicalVector (word : BraidWord n) :
 
 noncomputable def canonicalCoordinate (word : BraidWord n) (v : State word → Int) : Int :=
   ((states word).map fun t => v t * canonicalWeight word t).sum
+
+/-- Reduction modulo two also commutes with the canonical cocycle. -/
+theorem canonicalCoordinate_modTwo (word : BraidWord n) (v : State word → Int) :
+    UnreducedCube.parity (canonicalCoordinate word v) =
+      BarNatanBasisChange.changeCube (ReducedScalars.modTwo v) (canonical word) := by
+  classical
+  rw [canonicalCoordinate, UnreducedCube.parity_sum, BarNatanConjugation.changeCube_eq_transform,
+    BarNatanConjugation.transform, ← BarNatanConjugation.sum_states_at]
+  apply Linearization.sum_congr
+  intro t _
+  rw [UnreducedCube.parity_mul]
+  by_cases same : t.bits = (canonical word).bits
+  · simp [same, canonicalWeight_parity_at same, ReducedScalars.modTwo]
+  · rw [canonicalWeight_off same]
+    change (UnreducedCube.parity (v t) && false) = _
+    simp [same]
 
 /-- The canonical idempotent coordinate vanishes on all signed boundaries. -/
 theorem canonicalCoordinate_integralSpecialization (word : BraidWord n) (v : State word → Int) :

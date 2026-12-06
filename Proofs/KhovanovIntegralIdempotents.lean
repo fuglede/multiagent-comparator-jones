@@ -66,6 +66,36 @@ theorem split_toggle (a s : Bool) : split s false (!a) = -split s false a := by
 def tensor (matrix : Bool → Bool → Int) (cs : Components) (u v : Vertex → Bool) : Int :=
   (cs.map fun c => matrix (u (c.headD mark)) (v (c.headD mark))).prod
 
+private theorem tensor_parity (matrix : Bool → Bool → Int)
+    (localParity : ∀ a b, UnreducedCube.parity (matrix a b) = BarNatanLocalAlgebra.changeBasis a b)
+    (rows : ResolvedRows n) {s t : Labeling}
+    (hs : s ∈ labelings (closedComponents rows)) (ht : t ∈ labelings (closedComponents rows)) :
+    UnreducedCube.parity (tensor matrix (closedComponents rows) (vertexColor s) (vertexColor t)) =
+      BarNatanBasisChange.coefficient s t := by
+  have cs (blocks : Components) (u v : Vertex → Bool) :
+      UnreducedCube.parity (tensor matrix blocks u v) =
+        BarNatanBasisChange.coefficient (readColor blocks u) (readColor blocks v) := by
+    rw [BarNatanEdgeTensor.coefficient_readColor]
+    unfold tensor
+    induction blocks with
+    | nil => rfl
+    | cons c rest ih =>
+      rw [List.map_cons, List.prod_cons, UnreducedCube.parity_mul, localParity, ih, List.all_cons]
+  have h := cs (closedComponents rows) (vertexColor s) (vertexColor t)
+  simpa only [readColor_vertexColor rows hs, readColor_vertexColor rows ht] using h
+
+theorem tensor_toMonomial_parity (rows : ResolvedRows n) {s t : Labeling}
+    (hs : s ∈ labelings (closedComponents rows)) (ht : t ∈ labelings (closedComponents rows)) :
+    UnreducedCube.parity (tensor toMonomial (closedComponents rows) (vertexColor s) (vertexColor t)) =
+      BarNatanBasisChange.coefficient s t :=
+  tensor_parity toMonomial (by intro a b; cases a <;> cases b <;> decide) rows hs ht
+
+theorem tensor_fromMonomial_parity (rows : ResolvedRows n) {s t : Labeling}
+    (hs : s ∈ labelings (closedComponents rows)) (ht : t ∈ labelings (closedComponents rows)) :
+    UnreducedCube.parity (tensor fromMonomial (closedComponents rows) (vertexColor s) (vertexColor t)) =
+      BarNatanBasisChange.coefficient s t :=
+  tensor_parity fromMonomial (by intro a b; cases a <;> cases b <;> decide) rows hs ht
+
 private theorem sum_labeling_tensor (cs : Components) (factor : List Vertex → Bool → Int) :
     ((labelings cs).map fun l => (l.map fun p => factor p.1 p.2).prod).sum =
     (cs.map fun c => if c.contains mark then factor c true else factor c false + factor c true).prod := by
