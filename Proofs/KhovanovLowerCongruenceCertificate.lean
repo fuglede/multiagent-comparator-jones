@@ -1,5 +1,5 @@
 import Proofs.KhovanovRankFiveUpperCongruence
-import Proofs.TwoPowerCongruenceSolver
+import Proofs.TwoPowerCongruenceComponents
 import Proofs.KhovanovIntegralUnitEntries
 
 /-! A finite certificate that the fixed canonical vector bounds
@@ -596,6 +596,69 @@ private theorem canonicalLower_no_overlap_of_single_source_rows (b : Braid) (cut
   have uEq := List.mem_singleton.mp (one ▸ present u hu second)
   exact sEq.trans uEq.symm
 
+/-- Compute the lower threshold by solving each support component
+that meets a nonzero canonical coordinate. -/
+def canonicalLowerCongruenceThresholdByComponents (b : Braid) (cutoff : Int) : Option Nat :=
+  TwoPowerCongruence.componentThreshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerCongruenceThresholdByComponents_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerCongruenceThresholdByComponents b cutoff = canonicalLowerCongruenceThreshold b cutoff :=
+  TwoPowerCongruence.componentThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+/-- Largest number of source states in a lower support component
+meeting a nonzero canonical coordinate. -/
+def canonicalLowerActiveSourceCount (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.activeSupportColumnCount (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+/-- In the presence of disconnected support the exponent bound uses
+the largest component meeting the canonical vector. -/
+theorem canonicalLowerCongruenceThreshold_active_exponent_bound (b : Braid) (cutoff : Int) (e : Nat)
+    (finite : canonicalLowerCongruenceThreshold b cutoff = some e) :
+    e+1 ≤ 2^(canonicalLowerActiveSourceCount b cutoff) := by
+  have bound := TwoPowerCongruence.threshold_exponent_bound_of_active_blocks
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) 0 e
+      (fun i => ⟨lowerTarget_unit b cutoff i,lowerMatrix_unit b cutoff i⟩) finite
+  simpa only [canonicalLowerActiveSourceCount,Nat.zero_add,Nat.mul_one] using bound
+
+/-- Edges of the lower boundary support graph. Vertices tagged zero
+are targets and vertices tagged one are sources, each in its
+certificate order. -/
+def canonicalLowerSupportEdges (b : Braid) (cutoff : Int) : List Edge :=
+  TwoPowerCongruence.supportEdges (lowerMatrix b cutoff)
+
+/-- At exponent at least two, some overlapping lower target belongs
+to a component meeting a nonzero canonical coordinate. -/
+theorem canonicalLowerCongruenceThreshold_has_connected_overlap (b : Braid) (cutoff : Int) (e : Nat)
+    (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (atLeast : 2 ≤ e) :
+    ∃ t ∈ canonicalLowerTargets b cutoff, ∃ v ∈ canonicalLowerTargets b cutoff,
+      canonicalVector b.word v ≠ 0 ∧
+      ComponentGraph.Connected (canonicalLowerSupportEdges b cutoff)
+        (0,(canonicalLowerTargets b cutoff).idxOf t) (0,(canonicalLowerTargets b cutoff).idxOf v) ∧
+      ∃ s ∈ canonicalLowerSources b cutoff, ∃ u ∈ canonicalLowerSources b cutoff,
+        s ≠ u ∧ integralSpecialization (fun w => if s == w then 1 else 0) t ≠ 0 ∧
+          integralSpecialization (fun w => if u == w then 1 else 0) t ≠ 0 := by
+  obtain ⟨i,j,s,u,distinct,first,second,detects,connected⟩ :=
+    TwoPowerCongruence.exists_connected_overlap_of_threshold_at_least_two
+      (lowerMatrix b cutoff) (lowerTarget b cutoff) e finite atLeast
+      (fun i s => by have h := lowerMatrix_unit b cutoff i s; omega)
+      (fun i => by have h := lowerTarget_unit b cutoff i; omega)
+  let src := canonicalLowerSources b cutoff
+  let tgt := canonicalLowerTargets b cutoff
+  have srcNd : src.Nodup := (ConcreteCube.states_nodup b.word).filter _
+  have tgtNd : tgt.Nodup := (ConcreteCube.states_nodup b.word).filter _
+  refine ⟨coordinates tgt i, coordinate_present tgt i, coordinates tgt j, coordinate_present tgt j, ?_, ?_,
+    coordinates src s,coordinate_present src s,coordinates src u,coordinate_present src u,?_,first,second⟩
+  · rw [← canonicalVectorValue_eq]
+    exact detects
+  · change ComponentGraph.Connected (canonicalLowerSupportEdges b cutoff)
+      (0,tgt.idxOf (coordinates tgt i)) (0,tgt.idxOf (coordinates tgt j))
+    simp only [coordinates_eq,tgtNd.idxOf_getElem]
+    exact connected
+  · intro eq
+    have same := congrArg src.idxOf eq
+    simp only [coordinates_eq,srcNd.idxOf_getElem] at same
+    exact distinct (Fin.ext same)
+
 private theorem canonicalLowerBoundaryModTwoPower_iff_soluble (b : Braid) (knot : IsKnot b)
     (cutoff : Int) (j : Nat) :
     canonicalLowerBoundaryModTwoPower b cutoff j ↔
@@ -751,6 +814,24 @@ theorem positive_upper_order_two_of_single_source_rows (b : Braid) (knot : IsKno
     obtain ⟨t,ht,s,hs,u,hu,distinct,first,second⟩ :=
       canonicalLowerCongruenceThreshold_has_overlapping_sources b 2 e finite two
     exact distinct (canonicalLower_no_overlap_of_single_source_rows b 2 single t ht s hs u hu first second)
+  have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- The positive exceptional order is two if each component
+meeting the canonical vector has at most one source. -/
+theorem positive_upper_order_two_of_single_source_components (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (single : canonicalLowerActiveSourceCount b 2 ≤ 1) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have bound := Nat.le_trans (canonicalLowerCongruenceThreshold_active_exponent_bound b 2 e finite)
+    (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) single)
   have one : e = 1 := by omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
 

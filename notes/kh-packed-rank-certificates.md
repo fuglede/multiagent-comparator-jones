@@ -1541,3 +1541,35 @@ a negative stabilization. Bounded evaluator examples include
 an abstract two-column unit-entry system of exponent two and
 single-column systems with exponent one or an unbounded
 threshold.
+
+## Lower support components
+
+The bipartite graph of the lower boundary matrix joins each target
+row to the source columns with nonzero entries. The system modulo
+2^j is soluble exactly when its restriction to each component
+meeting a nonzero canonical coordinate is soluble. Components
+with zero target admit the zero solution, and column coordinates
+from different components can be chosen independently. The
+executable component threshold takes the minimum of the finite
+thresholds of the relevant blocks. The graph still uses entries
+of the full lower matrix.
+[Component decomposition](../Proofs/TwoPowerCongruenceComponents.lean)
+
+With unit entries the bound on a finite exponent becomes
+e+1 <= 2^d, where d is the largest number of sources among
+components meeting the canonical vector. An exceptional order
+of at least four requires an overlapping target connected to a
+nonzero canonical coordinate. If each component meeting that
+vector has at most one source, the positive exceptional order
+is two.
+[Braid certificates](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds and kernel replay checked the changes
+and their mirror dependents. The new theorems use only permitted
+axioms. Bounded evaluations cover a system with two nonzero
+target blocks of different thresholds, an overlap confined
+to a zero-target block, empty row and column sets, and a negative
+stabilization. The decomposed evaluator returned the expected
+threshold one on the mixed system. The dense evaluator timed out
+in a bounded check on that system, so its agreement there is
+covered by the general kernel-checked equality.
