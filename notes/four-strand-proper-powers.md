@@ -1459,3 +1459,26 @@ proves that the sparse row products agree with dense multiplication.
 All six position batches compiled with kernel decisions. Targeted
 kernel replay, the permitted-axiom audit, task lint and whitespace
 checks passed.
+
+## The positions of the single squares with five longer runs
+
+In first-to-first order with five longer runs, Lean proves that both
+single-square runs are in the first six positions and there is at least
+one longer run between them. The terminal run therefore has at least
+three squares. Its exponent can be eliminated by the alternating
+difference equation without changing the ordered-pair area equation.
+
+The position checker enumerates the 128 sign assignments at each
+pair. It tests the two-coefficient band with lengths capped at two.
+For any survivor, the position pair determines the lengths at cap
+three, where the checker tests the four-coefficient band. Six batches
+checked in about 21 to 30 seconds each. Prefix duality supplies the
+other five exclusions. Lean checks that the ten surviving position
+pairs reduce under prefix reflection to the six zero-based pairs
+`(0,2)`, `(0,3)`, `(0,4)`, `(0,5)`, `(1,3)`, and `(1,4)`.
+
+The position theorem, representative check, and targeted kernel
+replay passed with the pinned toolchain. The axiom audit found only
+the three permitted axioms. The earlier position-zero single-square
+certificate recompiled with the shared checker, and task lint and
+whitespace checks passed.

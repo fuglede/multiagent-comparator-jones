@@ -18,7 +18,8 @@ private theorem signedAbs (r : KernelRun) : r.signedCopies.natAbs = r.copies := 
   obtain ⟨side,sign,n⟩ := r
   cases sign <;> simp [KernelRun.signedCopies,Sign.exponent]
 
-private def shapeReject (width : Nat) : List Int → Bool
+/-- Run a packed-band test on the seven signed exponents in first-to-first order. -/
+def sevenSquaredPackedBandReject (width : Nat) : List Int → Bool
   | [a,b,c,d,e,f,g] =>
     squaredForwardPackedBandRejectAt width (signedRun false a)
       [signedRun true b, signedRun false c, signedRun true d, signedRun false e, signedRun true f, signedRun false g]
@@ -42,17 +43,17 @@ private def oneUnitCapTwo (h : Fin 7) (sign : Sign) : List (List Int) :=
 
 /-- Candidates surviving the two-coefficient band. -/
 def sevenOneUnitThin (h : Fin 7) (sign : Sign) : List (List Int) :=
-  (oneUnitCapTwo h sign).filter fun w => !shapeReject 2 w
+  (oneUnitCapTwo h sign).filter fun w => !sevenSquaredPackedBandReject 2 w
 
 /-- Refine the thin survivors to cap three and retain only those with
 four or five longer runs passing the four-coefficient band. -/
 def sevenOneUnitMiddle (thin : List (List Int)) : List (List Int) :=
   (thin.flatMap (refineShape 2)).filter fun w =>
-    (longCount w == 4 || longCount w == 5) && !shapeReject 4 w
+    (longCount w == 4 || longCount w == 5) && !sevenSquaredPackedBandReject 4 w
 
 /-- Test the six-coefficient band on all cap-four refinements. -/
 def sevenOneUnitWideCheck (middle : List (List Int)) : Bool :=
-  (middle.flatMap (refineShape 3)).all (shapeReject 6)
+  (middle.flatMap (refineShape 3)).all (sevenSquaredPackedBandReject 6)
 
 private theorem clipped_mem_lift (cap : Nat) (positive : 0 < cap) (x : Int) :
     capSquaredExponent (cap+1) x ∈ liftExponent cap (capSquaredExponent cap x) := by
@@ -119,14 +120,15 @@ private theorem cap_run_eq_signed (r : KernelRun) (cap : Nat) (positive : 0 < r.
   change 0 < min r.copies cap
   omega
 
-private theorem shapeReject_eq_false_of_unitJones (width : Nat)
+/-- Unit Jones forces the corresponding capped packed-band test to pass. -/
+theorem sevenSquaredPackedBandReject_eq_false_of_unitJones (width : Nat)
     (v : BraidWord 3) (a b c d e f g : KernelRun) (alt : Alternating a [b,c,d,e,f,g])
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
     (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
-    shapeReject width (([a,b,c,d,e,f,g].map KernelRun.signedCopies).map
+    sevenSquaredPackedBandReject width (([a,b,c,d,e,f,g].map KernelRun.signedCopies).map
       (capSquaredExponent ((width+3)/2))) = false := by
   let cap := (width+3)/2
   have capPos : 0 < cap := by dsimp [cap]; omega
@@ -227,8 +229,8 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_oneUnit_che
       cases (r i).sign <;> simp [Sign.exponent]
   have firstMem : clipped 2 ∈ oneUnitCapTwo h s.sign :=
     List.mem_map.mpr ⟨cappedTwo,mem_sevenSquaredExponentTemplates _ _ pointwise,shapeEq⟩
-  have noThin : shapeReject 2 (clipped 2) = false :=
-    shapeReject_eq_false_of_unitJones 2 v a b c d e f g alt ha hb hc hd he hf hg positive factor unit
+  have noThin : sevenSquaredPackedBandReject 2 (clipped 2) = false :=
+    sevenSquaredPackedBandReject_eq_false_of_unitJones 2 v a b c d e f g alt ha hb hc hd he hf hg positive factor unit
   have thinMem : clipped 2 ∈ thin h s.sign := by
     rw [← thinChecked h hPrefix s.sign]
     exact List.mem_filter.mpr ⟨firstMem,by simp [noThin]⟩
@@ -248,8 +250,8 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_oneUnit_che
   have rightCount : (longCount (clipped 3) == 4 || longCount (clipped 3) == 5) = true := by
     rw [count]
     rcases many with h | h <;> simp [runs,h]
-  have noMiddle : shapeReject 4 (clipped 3) = false :=
-    shapeReject_eq_false_of_unitJones 4 v a b c d e f g alt ha hb hc hd he hf hg positive factor unit
+  have noMiddle : sevenSquaredPackedBandReject 4 (clipped 3) = false :=
+    sevenSquaredPackedBandReject_eq_false_of_unitJones 4 v a b c d e f g alt ha hb hc hd he hf hg positive factor unit
   have midMem : clipped 3 ∈ middle h s.sign := by
     rw [← middleChecked h hPrefix s.sign]
     apply List.mem_filter.mpr
@@ -258,8 +260,8 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_oneUnit_che
   have wideMem : clipped 4 ∈ (middle h s.sign).flatMap (refineShape 3) :=
     List.mem_flatMap.mpr ⟨clipped 3,midMem,map_clipped_mem_refine 3 (by decide) word⟩
   have hit := List.all_eq_true.mp (wideChecked h hPrefix s.sign) _ wideMem
-  have noWide : shapeReject 6 (clipped 4) = false :=
-    shapeReject_eq_false_of_unitJones 6 v a b c d e f g alt ha hb hc hd he hf hg positive factor unit
+  have noWide : sevenSquaredPackedBandReject 6 (clipped 4) = false :=
+    sevenSquaredPackedBandReject_eq_false_of_unitJones 6 v a b c d e f g alt ha hb hc hd he hf hg positive factor unit
   exact Bool.noConfusion (hit.symm.trans noWide)
 
 end Jones.TL₄.FoldKernelTransfer
