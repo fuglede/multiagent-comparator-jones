@@ -263,3 +263,28 @@ every mod-two cycle lifts to an integral cycle. These conclusions assume
 the same geometric comparison data as the first differential theorem.
 The targeted kernel replays passed, and the axiom audit reported only
 the standard Lean axioms.
+
+## Rank-five support in two neighboring diagonals
+
+The [narrow table classification](../Proofs/KhovanovRankFiveNarrow.lean)
+uses the first two minimum-gap pivots in the reduced Bar–Natan complex.
+With zero first differential, the first pivot rises by at least four
+quantum degrees. The second rises at least as far by the filtered
+cancellation bound. If the reduced homology is supported in an interval
+of width two for \(q-2i\), both rises are exactly four and both sources
+lie on the lower diagonal.
+
+The signed contributions of the two pairs in each quantum degree,
+together with the unit Jones polynomial, force the pairs to form a
+directed path from quantum degree zero to the canonical survivor.
+The canonical level is either \(8\) or \(-8\). The corresponding tables
+are `[(-4,0),(-3,4),(-2,4),(-1,8),(0,8)]` and its reflection.
+Lean checked the signed Euler coefficients and diagonal bounds of both
+tables. These checks concern the tables as algebraic data.
+
+With the instanton comparisons, a unit-Jones knot of reduced mod-two
+rank at most five that has this diagonal width is an unknot whenever
+\(w-\mathrm{gaps}\ge -7\) and \(w+\mathrm{gaps}\le 7\), where \(w\)
+is the braid writhe. The existing writhe inequalities constrain the
+canonical level to the interval between these bounds. The kernel replay
+passed, and the axiom audit reported only the standard Lean axioms.
