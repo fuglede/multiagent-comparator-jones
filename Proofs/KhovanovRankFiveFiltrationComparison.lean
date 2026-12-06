@@ -2,6 +2,8 @@ import Proofs.KhovanovRationalCanonicalBounds
 import Proofs.KhovanovRationalRankComparison
 import Proofs.KhovanovHomogeneousScalarComparison
 import Proofs.KhovanovRankFiveRationalWidthFour
+import Proofs.KhovanovRankFiveAcyclicCuts
+import Proofs.KhovanovRationalAcyclicCut
 
 namespace Jones.Khovanov.RationalBarNatan
 
@@ -194,5 +196,59 @@ theorem rank_five_width_four_filtration_scalar_agreement_of_writhe (b : Braid) (
       omega
   intro p
   rw [threshold, rationalCanonicalClassAbove_iff b knot, equal]
+
+/-- In the narrow rank-five case of width four, a discrepancy can
+only have rational level zero and mod-two level ±2 on the corresponding
+exceptional table. A zero mod-two level forces agreement. -/
+theorem rank_five_width_four_filtration_agreement_or_rational_zero (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4) :
+    let s := rationalCanonicalLevel b knot
+    ∃ r : Int, (∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ r) ∧
+      (s = r ∨ (s = 0 ∧
+        ((r = 2 ∧ (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable) ∨
+         (r = -2 ∧ (Reduction.homologyDegrees b).Perm Reduction.negativeAmbiguousWidthFourTable)))) := by
+  obtain ⟨r,threshold,shape⟩ := rank_five_width_four_filtration_scalar_comparison b knot unit rank ten lo bounds
+  refine ⟨r,threshold,?_⟩
+  rcases shape with same | ⟨table,positive⟩ | ⟨table,negative⟩
+  · exact .inl same
+  · rcases positive with ⟨rationalZero,binaryTwo⟩ | ⟨rationalTwo,binaryZero⟩
+    · exact .inr ⟨rationalZero,.inl ⟨binaryTwo,table⟩⟩
+    · have nodup := table.nodup_iff.mpr (by decide +kernel : Reduction.positiveAmbiguousWidthFourTable.Nodup)
+      have binaryAbove := (Reduction.rank_five_acyclic_cuts_of_zero_level b knot rank nodup
+        (fun p => binaryZero ▸ threshold p)).1 2 (by decide) (by
+        intro g member nonfree
+        have inTable := table.mem_iff.mp member
+        change g ∈ [(0,2),(0,0),(1,6),(1,2),(2,6)] at inTable
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at inTable
+        rcases inTable with rfl | rfl | rfl | rfl | rfl
+        · decide
+        · exact (nonfree rfl).elim
+        · decide
+        · decide
+        · decide)
+      have rationalAbove := (rationalCanonicalClassAbove_iff b knot 2).mpr
+        (by rw [show rationalCanonicalLevel b knot = 2 from rationalTwo]; exact Int.le_refl _)
+      exact (not_rationalClassAbove_of_acyclicAbove_modTwo b knot 2 binaryAbove rationalAbove).elim
+  · rcases negative with ⟨rationalZero,binaryNegTwo⟩ | ⟨rationalNegTwo,binaryZero⟩
+    · exact .inr ⟨rationalZero,.inr ⟨binaryNegTwo,table⟩⟩
+    · have nodup := table.nodup_iff.mpr (by decide +kernel : Reduction.negativeAmbiguousWidthFourTable.Nodup)
+      have binaryBelow := (Reduction.rank_five_acyclic_cuts_of_zero_level b knot rank nodup
+        (fun p => binaryZero ▸ threshold p)).2 0 (Int.le_refl _) (by
+        intro g member nonfree
+        have inTable := table.mem_iff.mp member
+        change g ∈ [(0,-2),(-1,-6),(0,0),(-2,-6),(-1,-2)] at inTable
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at inTable
+        rcases inTable with rfl | rfl | rfl | rfl | rfl
+        · decide
+        · decide
+        · exact (nonfree rfl).elim
+        · decide
+        · decide)
+      have rationalAbove := (rationalCanonicalClassAbove_iff b knot 0).mp
+        (rationalClassAbove_of_acyclicBelow_modTwo b knot 0 binaryBelow)
+      rw [show rationalCanonicalLevel b knot = -2 from rationalNegTwo] at rationalAbove
+      omega
 
 end Jones.Khovanov.RationalBarNatan

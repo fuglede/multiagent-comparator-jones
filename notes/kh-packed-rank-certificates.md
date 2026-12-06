@@ -923,11 +923,38 @@ common ordinary degree table must be one of the following.
 | 0 and 2 | `(0,0), (0,2), (1,2), (1,6), (2,6)` |
 | 0 and −2 | `(-2,-6), (-1,-6), (-1,-2), (0,-2), (0,0)` |
 
-The comparison allows either field to have the zero level in these
-tables. If the writhe interval excludes either value of each exceptional
-pair, the filtration tests agree at every cutoff.
+The degree-table comparison by itself allows either field to have the
+zero level in these tables. If the writhe interval excludes either value
+of each exceptional pair, the filtration tests agree at every cutoff.
 [Width-four scalar comparison](../Proofs/KhovanovRankFiveFiltrationComparison.lean)
 
 Targeted Lean 4.36.0 builds, kernel replays, and a permitted-axiom audit
 passed. The small checks verify the two exceptional tables with a
 zero-survivor pairing and check the positive nonzero path explicitly.
+
+## Acyclic cuts in the width-four exceptions
+
+For the positive exceptional table, a zero mod-two level places both
+selected cancellation pairs in quantum degrees at least 2. The upper
+subcomplex at cutoff 2 is therefore acyclic over characteristic two.
+For the negative exceptional table, a zero mod-two level places both
+pairs in quantum degrees strictly below zero. The quotient below cutoff
+0 is acyclic. These statements lift through the ordinary pivot sequence
+because its homotopies preserve both cuts.
+[Filtered cancellation](../Proofs/KhovanovFilteredAcyclicity.lean)
+[Application to the two cuts](../Proofs/KhovanovRankFiveAcyclicCuts.lean)
+
+For either cut, the binary-independent boundaries lift to independent
+integer boundaries. Their rank leaves no room for an additional rational
+homology class. An acyclic upper cut at 2 therefore excludes rational
+level 2. An acyclic quotient below 0 lets a rational boundary remove
+the lower part of the canonical cycle and forces rational level at
+least zero. The remaining discrepancy at width four has rational level
+zero and mod-two level 2 or −2 on the corresponding exceptional table.
+[Finite rank comparison](../Proofs/KhovanovBinaryAcyclicityRank.lean)
+[Rational cut comparison](../Proofs/KhovanovRationalAcyclicCut.lean)
+[One-sided width-four result](../Proofs/KhovanovRankFiveFiltrationComparison.lean)
+
+Targeted Lean 4.36.0 builds, kernel replays, and a permitted-axiom audit
+passed. The small checks exercise both cut comparisons on the one-strand
+unknot.
