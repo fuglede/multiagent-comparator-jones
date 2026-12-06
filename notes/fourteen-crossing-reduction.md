@@ -215,3 +215,8 @@ with Jones coefficient one either is an unknot or equals this word.
 Lean 4.36.0 verifies the new replays, the signing slices, the catalog counts
 and distinctness, and the global reduction. The audited theorems use only
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+Lean also checks all four retained orders of `[2,4,2,2,2,2]`. The proof
+`SevenFrontier.all_orders_covered242222` applies their signed covers to
+the enumerated order list. The unsigned frontier now has 21 complete covers
+and 15 distinct unresolved orders.
