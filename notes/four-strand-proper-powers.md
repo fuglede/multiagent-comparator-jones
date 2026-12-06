@@ -316,3 +316,28 @@ identities and integer divisibility.
 The new modules and their affected dependencies compiled with Lean
 4.36.0. The residue theorem and its public ingredients use only the
 Comparator-permitted axioms.
+
+## Seven-crossing normalized seeds
+
+A mixed-sign seed of length seven and writhe five has exactly one
+negative crossing. Rotate it to the front. The knot permutation of the
+fifth power forces the seed permutation to have no fixed column. The
+seed trace congruence forces degrees zero and one of the
+three-dimensional Burau trace to vanish modulo five.
+
+Lean checks the `3^7` generator-index choices with the negative sign
+at the front. For every choice that passes the fixed-column and two
+trace tests, at most five local edits with cyclic rotations shorten the
+seed to a positive five-crossing word. The edits are signed Artin
+commutations, three-letter relations, and cancellation. The search
+returns the shortened word together with its proof of equivalence.
+The existing positive-seed theorem and mirror invariance then give
+Jones detection through seed length seven for either normalized writhe.
+The seed length is odd, so an outstanding counterexample in the
+writhe-one or writhe-minus-one proper-power family needs at least nine
+crossings in its normalized seed.
+
+The finite check runs in the Lean kernel in nine groups split by the
+first two generator indices. The module compiled with Lean 4.36.0.
+Both public theorems use only the Comparator-permitted axioms.
+Targeted kernel replay, task lint, and whitespace checks passed.
