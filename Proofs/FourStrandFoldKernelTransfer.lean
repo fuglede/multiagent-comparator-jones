@@ -87,33 +87,16 @@ theorem wordMatrix_append (p q : BraidWord 3) : wordMatrix (p++q) = mul (wordMat
   | nil => simp [identity_mul]
   | cons c p ih => rw [List.cons_append,wordMatrix_cons,ih,wordMatrix_cons,mul_assoc]
 
-private def action (m : Matrix Rat) (v : Column3 Rat) : Column3 Rat :=
-  fun i => m i 0*v 0+m i 1*v 1+m i 2*v 2
-
-private theorem action_mul (a b : Matrix Rat) (v : Column3 Rat) :
-    action (mul a b) v = action a (action b v) := by
-  funext i
-  simp only [action,mul]
-  grind only
-
-private theorem action_identity (v : Column3 Rat) : action identity v = v := by
-  funext i
-  rcases fin_three i with rfl | rfl | rfl <;> simp [action,identity] <;> grind
-
-private theorem action_basis (m : Matrix Rat) (j : Fin 3) : action m (supported j 1) = fun i => m i j := by
-  funext i
-  rcases fin_three j with rfl | rfl | rfl <;> simp [action,supported,Rat.mul_one,Rat.mul_zero,Rat.zero_add,Rat.add_zero]
-
 private theorem action_gen (t : Parameter) (c : Crossing 3) (v : Column3 Rat) :
-    action (eval t (liftMatrix (rawGen c))) v = burauGenerator (-t.val) (-t.val⁻¹) c v := by
+    applyColumn (eval t (liftMatrix (rawGen c))) v = burauGenerator (-t.val) (-t.val⁻¹) c v := by
   funext i
   obtain ⟨j,s⟩ := c
   rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> cases s <;>
-    simp [action,eval,liftMatrix,rawGen,rawId,ofPolynomial,evaluate,burauGenerator,
+    simp [applyColumn,eval,liftMatrix,rawGen,rawId,ofPolynomial,evaluate,burauGenerator,
       Rat.zpow_zero,Rat.zpow_one,Field.zpow_neg_one] <;> grind
 
-private theorem action_word (t : Parameter) (w : BraidWord 3) (v : Column3 Rat) :
-    action (eval t (wordMatrix w)) v = burauWord (-t.val) (-t.val⁻¹) w v := by
+private theorem applyColumn_wordMatrix (t : Parameter) (w : BraidWord 3) (v : Column3 Rat) :
+    applyColumn (eval t (wordMatrix w)) v = burauWord (-t.val) (-t.val⁻¹) w v := by
   induction w with
   | nil =>
     rw [wordMatrix_nil]
@@ -121,14 +104,14 @@ private theorem action_word (t : Parameter) (w : BraidWord 3) (v : Column3 Rat) 
       funext i j
       by_cases eq : i = j <;> simp [eval,identity,eq] <;> rfl
     rw [idEval]
-    exact action_identity v
-  | cons c w ih => rw [wordMatrix_cons,eval_mul,action_mul,ih,action_gen,burauWord]
+    exact applyColumn_identity v
+  | cons c w ih => rw [wordMatrix_cons,eval_mul,applyColumn_mul,ih,action_gen,burauWord]
 
 /-- Evaluating the trace recovers the standard rational Burau trace. -/
 theorem wordMatrix_trace (t : Parameter) (w : BraidWord 3) :
     (trace (wordMatrix w)).val t = standardBurauTrace (-t.val) (-t.val⁻¹) w := by
   rw [eval_trace]
-  simp only [trace,standardBurauTrace, ← action_word,action_basis]
+  simp only [trace,standardBurauTrace, ← applyColumn_wordMatrix,applyColumn_basis]
 
 private def rawBasis (dir : Int) : RawMatrix := fun i j =>
   if i = j then [(0,1),(1,-1)]

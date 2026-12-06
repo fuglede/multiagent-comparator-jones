@@ -69,6 +69,57 @@ theorem trace_scale [CommRing K] (c : K) (a : Matrix K) : trace (scale c a) = c*
   simp only [trace,scale]
   grind only
 
+/-- The action of a three-dimensional matrix on a column. -/
+def applyColumn [CommRing K] (m : Matrix K) (v : Column3 K) : Column3 K :=
+  fun i => m i 0*v 0+m i 1*v 1+m i 2*v 2
+
+theorem applyColumn_mul [CommRing K] (a b : Matrix K) (v : Column3 K) :
+    applyColumn (mul a b) v = applyColumn a (applyColumn b v) := by
+  funext i
+  simp only [applyColumn,mul]
+  grind only
+
+theorem applyColumn_identity [CommRing K] (v : Column3 K) : applyColumn identity v = v := by
+  funext i
+  rcases fin_three i with rfl | rfl | rfl <;> simp [applyColumn,identity] <;> grind
+
+theorem applyColumn_basis [CommRing K] (m : Matrix K) (j : Fin 3) :
+    applyColumn m (supported j 1) = fun i => m i j := by
+  funext i
+  rcases fin_three j with rfl | rfl | rfl <;>
+    simp [applyColumn,supported,Semiring.mul_one,Semiring.mul_zero,Semiring.add_zero] <;> grind only
+
+private def burauGeneratorMatrix [CommRing K] (t ti : K) (c : Crossing 3) : Matrix K :=
+  fun i j => burauGenerator t ti c (supported j 1) i
+
+private theorem applyColumn_burauGenerator [CommRing K] (t ti : K) (c : Crossing 3) (v : Column3 K) :
+    applyColumn (burauGeneratorMatrix t ti c) v = burauGenerator t ti c v := by
+  funext i
+  obtain ⟨index,s⟩ := c
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three index with rfl | rfl | rfl <;>
+    cases s <;> simp [applyColumn,burauGeneratorMatrix,burauGenerator,supported] <;> grind
+
+/-- The reduced Burau matrix of a four-strand word over a coefficient ring. -/
+def burauMatrix [CommRing K] (t ti : K) : BraidWord 3 → Matrix K
+  | [] => identity
+  | c::w => mul (burauGeneratorMatrix t ti c) (burauMatrix t ti w)
+
+theorem burauMatrix_append [CommRing K] (t ti : K) (u v : BraidWord 3) :
+    burauMatrix t ti (u++v) = mul (burauMatrix t ti u) (burauMatrix t ti v) := by
+  induction u with
+  | nil => exact (identity_mul _).symm
+  | cons c u ih => rw [List.cons_append,burauMatrix,ih,burauMatrix,mul_assoc]
+
+private theorem applyColumn_burauMatrix [CommRing K] (t ti : K) (w : BraidWord 3) (v : Column3 K) :
+    applyColumn (burauMatrix t ti w) v = burauWord t ti w v := by
+  induction w with
+  | nil => exact applyColumn_identity v
+  | cons c w ih => rw [burauMatrix,applyColumn_mul,ih,applyColumn_burauGenerator,burauWord]
+
+theorem burauMatrix_trace [CommRing K] (t ti : K) (w : BraidWord 3) :
+    trace (burauMatrix t ti w) = standardBurauTrace t ti w := by
+  simp only [trace,standardBurauTrace, ← applyColumn_burauMatrix,applyColumn_basis]
+
 def eval (t : Parameter) (a : Matrix Laurent) : Matrix Rat := fun i j => (a i j).val t
 
 theorem eval_mul (t : Parameter) (a b : Matrix Laurent) : eval t (mul a b) = mul (eval t a) (eval t b) := rfl

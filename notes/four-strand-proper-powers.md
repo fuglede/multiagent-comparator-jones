@@ -613,3 +613,28 @@ closure theorem also covers one and two runs by the earlier Artin
 and trace arguments. The mirror transports both results to the
 negative reference. The three changed modules passed targeted
 kernel replay, the Comparator axiom audit, and task lint.
+
+### Ordered pairs in arbitrary kernel words
+
+`Proofs/FourStrandFoldKernelMoments.lean` computes the derivative of
+`tr B(k r)` at `t = -1` for any signed kernel word `k` and the positive
+reference `r`. Write `p` and `q` for its exponent sums in `X` and `Y`,
+and `V` for the sum of the sign products over all ordered pairs in
+which an `X` letter precedes a `Y` letter. The checked derivative is
+`(p-q-1)^2 + 1 + 8*V`. The unit-Jones standard trace requires derivative
+`2`, so `(p-q-1)^2 + 8*V = 1`, in particular `V ≤ 0`.
+
+At minus one, the value matrices act as translations fixing a common
+vector. The proof tracks two coordinates of the derivative of that
+vector and the derivative of the trace through each prepended letter.
+This gives the formula at any word length without a trace computation
+on a list of candidate braids.
+
+A kernel factor whose letters all have the same sign has `V ≥ 0`, and
+in this family `V = 0` forces all `Y` letters to precede all `X` letters.
+The reverse two-run theorem then proves unknot closure under the
+unit-Jones hypothesis. The same statement holds at the negative
+reference with the mirrored generators. There is no lower bound on
+run length in this uniform-sign result. The changed modules passed
+Lean kernel replay and an axiom audit, along with task lint and the
+whitespace check.
