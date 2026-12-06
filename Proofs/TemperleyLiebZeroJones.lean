@@ -99,6 +99,21 @@ private theorem operatorWeight_eq (a : ClosureTrace K) (state : Rows n × Int)
   unfold operatorWeight
   rw [a.eq_oneCircle_smoothing, smoothingRows_of_rows _ valid]
 
+private theorem sum_operatorWeight_eq (a : ClosureTrace K) (w : BraidWord n) :
+    sumOver (bracketStates w) (operatorWeight weight a) =
+      sumOver (bracketStates w) (fun (rows,e) => weight e*(if componentCount rows = 1 then 1 else 0)) := by
+  have congrSum (ss : List (Rows n × Int)) (valid : ∀ s ∈ ss, ∀ r ∈ s.1, r.2 ≠ .crossed) :
+      sumOver ss (fun (rows,e) => weight e*(if componentCount rows = 1 then 1 else 0)) =
+        sumOver ss (operatorWeight weight a) := by
+    induction ss with
+    | nil => rfl
+    | cons s ss ih =>
+      unfold sumOver
+      simp only [List.foldr_cons, operatorWeight_eq weight a s (valid s List.mem_cons_self)]
+      exact congrArg (weight s.2*(if componentCount s.1 = 1 then 1 else 0) + ·)
+        (ih (fun u hu => valid u (List.mem_cons_of_mem _ hu)))
+  exact (congrSum _ (fun s hs => bracketStates_smoothing hs)).symm
+
 include weightZero weightAdd loopZero in
 /-- Evaluate every resolved Jones state by its cap word in any compatible
 trace when the bracket loop value is zero. -/
@@ -111,17 +126,7 @@ theorem weightedEval_reference_of_zero_loop (a : ClosureTrace K) (w : BraidWord 
   rw [weightedEval_addShift weight weightAdd, weightedEval_states weight weightZero weightAdd loopZero]
   simp only [weightedEval_nil, Semiring.add_comm (0 : K), Semiring.add_zero]
   congr 1
-  have congrSum (ss : List (Rows n × Int)) (valid : ∀ s ∈ ss, ∀ r ∈ s.1, r.2 ≠ .crossed) :
-      sumOver ss (fun (rows,e) => weight e*(if componentCount rows = 1 then 1 else 0)) =
-        sumOver ss (operatorWeight weight a) := by
-    induction ss with
-    | nil => rfl
-    | cons s ss ih =>
-      unfold sumOver
-      simp only [List.foldr_cons, operatorWeight_eq weight a s (valid s List.mem_cons_self)]
-      exact congrArg (weight s.2*(if componentCount s.1 = 1 then 1 else 0) + ·)
-        (ih (fun u hu => valid u (List.mem_cons_of_mem _ hu)))
-  exact congrSum _ (fun s hs => bracketStates_smoothing hs)
+  exact (sum_operatorWeight_eq weight a w).symm
 
 include weightZero weightAdd loopZero in
 /-- A unit-Jones braid gives the constant one under every compatible
@@ -175,5 +180,101 @@ def evalModSeventeen (w : BraidWord n) : Fin 17 :=
 theorem evalModSeventeen_of_unitJones (w : BraidWord n)
     (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : evalModSeventeen w = 1 :=
   unitJones_trace_mod_seventeen (reductionTrace (Fin 17)) w unit
+
+/-- The integer weight for the exponents that become integral powers of
+`t = A⁻⁴`, evaluated at `t = -1`. -/
+def minusOneWeight (e : Int) : Int :=
+  if e % 8 = 0 then 1 else if e % 8 = 4 then -1 else 0
+
+private theorem minusOneWeight_add_four (e : Int) :
+    minusOneWeight (e+4) = -(minusOneWeight e) := by
+  unfold minusOneWeight
+  split <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+private theorem weightedSum_loop_zero (p : Polynomial) (shift : Int) :
+    weightedSum (timesLoop p) (fun k => minusOneWeight (k+shift)) = 0 := by
+  rw [timesLoop, weightedSum_addShift, weightedSum_addShift]
+  change 0 + (-1) * weightedSum p (fun k => minusOneWeight (k+2+shift)) +
+    (-1) * weightedSum p (fun k => minusOneWeight (k+(-2)+shift)) = 0
+  have cancel : weightedSum p (fun k => minusOneWeight (k+2+shift)) =
+      -weightedSum p (fun k => minusOneWeight (k+(-2)+shift)) := by
+    induction p with
+    | nil => rfl
+    | cons term p ih =>
+      obtain ⟨e, c⟩ := term
+      simp only [weightedSum, List.map_cons, List.sum_cons] at ih ⊢
+      rw [show e+2+shift = e+(-2)+shift+4 by omega, minusOneWeight_add_four, ih, Int.mul_neg]
+      omega
+  rw [cancel]
+  omega
+
+private theorem weightedSum_loopPolynomial_minusOne (m : Nat) (shift : Int) :
+    weightedSum (loopPolynomial m) (fun k => minusOneWeight (k+shift)) =
+      if m = 0 then minusOneWeight shift else 0 := by
+  cases m with
+  | zero => simp [loopPolynomial, timesLoopPower, weightedSum]
+  | succ m => exact weightedSum_loop_zero _ _
+
+private theorem weightedSum_states_minusOne (states : List (Rows n × Int))
+    (acc : Polynomial) (shift : Int) :
+    weightedSum (states.foldl addState acc) (fun k => minusOneWeight (k+shift)) =
+      weightedSum acc (fun k => minusOneWeight (k+shift)) +
+        sumOver states (fun (rows,e) =>
+          minusOneWeight (e+shift) * (if componentCount rows = 1 then 1 else 0)) := by
+  induction states generalizing acc with
+  | nil => simp [sumOver]
+  | cons state states ih =>
+    obtain ⟨rows,e⟩ := state
+    rw [List.foldl_cons, ih, addState, weightedSum_addShift]
+    have same : componentCount rows - 1 = 0 ↔ componentCount rows = 1 := by
+      have positive := ResolutionThreeRoutings.componentCount_positive rows
+      omega
+    have reassoc : (fun k => minusOneWeight (k+e+shift)) =
+        (fun k => minusOneWeight (k+(e+shift))) := by
+      funext k
+      rw [Int.add_assoc]
+    rw [reassoc, weightedSum_loopPolynomial_minusOne]
+    simp only [same]
+    by_cases one : componentCount rows = 1 <;>
+      simp [sumOver, one, Int.add_assoc]
+
+/-- Evaluate the normalized Jones coefficients at `t = -1` by summing
+integer weights over the cap words with one closed component. -/
+def evalAtMinusOne (w : BraidWord n) : Int :=
+  let wr := Khovanov.writhe w
+  Khovanov.paritySign wr * sumOver (bracketStates w)
+    (operatorWeight (fun e => minusOneWeight (e-3*wr)) (reductionTrace Int))
+
+/-- The integer cap-word evaluator computes the same specialization as
+summing the exact normalized Laurent coefficients. -/
+theorem evalAtMinusOne_eq_reference (w : BraidWord n) :
+    evalAtMinusOne w = weightedSum (ExactEvaluator.referencePolynomial ⟨n,w⟩) minusOneWeight := by
+  let shift := -3*Khovanov.writhe w
+  let sign := Khovanov.paritySign (Khovanov.writhe w)
+  change sign * sumOver (bracketStates w)
+      (operatorWeight (fun e => minusOneWeight (e-3*Khovanov.writhe w)) (reductionTrace Int)) =
+    weightedSum (addShift [] ((bracketStates w).foldl addState []) shift sign) minusOneWeight
+  rw [weightedSum_addShift, weightedSum_states_minusOne]
+  change sign * _ = 0 + sign*(0+_)
+  rw [Int.zero_add, Int.zero_add]
+  congr 1
+  have weight : (fun e => minusOneWeight (e-3*Khovanov.writhe w)) =
+      (fun e => minusOneWeight (e+shift)) := by
+    funext e
+    congr 1
+    dsimp [shift]
+    omega
+  rw [weight, sum_operatorWeight_eq]
+
+/-- Unit Jones forces the exact integer test to return one. -/
+theorem evalAtMinusOne_of_unitJones (w : BraidWord n)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : evalAtMinusOne w = 1 := by
+  rw [evalAtMinusOne_eq_reference]
+  have equal : coefficient (ExactEvaluator.referencePolynomial ⟨n,w⟩) = coefficient [(0,1)] := by
+    funext degree
+    rw [ExactEvaluator.referencePolynomial_correct, unit]
+    simp [oneCoefficient, coefficient]
+  rw [weightedSum_congr equal]
+  decide +kernel
 
 end Jones.TemperleyLiebZero

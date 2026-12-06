@@ -48,3 +48,24 @@ test uses this executable trace on the cap word of each Jones state.
 Kernel checks accepted the unknot and both one-crossing stabilizations.
 They rejected the positive trefoil. The cap reduction, its indicator,
 and the unit-Jones test passed kernel replay and the axiom audit.
+
+## Exact integer specialization at minus one
+
+The zero-loop reduction also evaluates the normalized Laurent coefficients
+at `t = -1` over the integers. The weight of a bracket exponent `e` is
+`1` for `e = 0 mod 8`, `-1` for `e = 4 mod 8`, and zero otherwise.
+The two shifts by `2` and `-2` in the loop polynomial have opposite
+weights after any common shift. Thus every state with more than one
+closed circle contributes zero after normalization.
+
+`evalAtMinusOne_eq_reference` proves equality with the weighted sum of
+the exact normalized coefficients at every braid width.
+`evalAtMinusOne_of_unitJones` proves that a braid with unit Jones
+polynomial must return `1`. The executable uses the one-circle indicator
+computed by cap-word reduction.
+
+The module passed separate kernel replay with Lean 4.36.0. Kernel
+examples returned `1` for the unknot and both single stabilizations,
+`-3` for either trefoil sign, and `5` for the figure-eight word.
+The correctness and unit-Jones theorems use only `propext`,
+`Classical.choice`, and `Quot.sound`.
