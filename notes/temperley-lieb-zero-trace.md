@@ -433,3 +433,33 @@ A focused trial allowing 600 visited words found reductions for eleven
 more. The kernel independently verified unit Jones coefficients and
 the Artin reduction for the four pass masks `(0, 1, 3, 15)`. The
 replay results for the full unbalanced family remain incomplete.
+
+## Checked replays for the unbalanced four-pass survivors
+
+`SingletonCutReplay.lean` computes the result of collapsing a singleton
+generator at an arbitrary crossing position. It checks uniqueness,
+puts the two generator intervals in order, and uses the existing
+Markov proof for the overlapping interval product. The resulting
+certificate retains its Markov equivalence proof. The replay interface
+combines these cuts with ordinary Artin and Markov edits, and accepts
+braids of at most twelve crossings or three strands using existing
+detection theorems.
+
+`FiveStrandFourPass.lean` proves that every four-pass signing closes to
+a knot. It identifies the same cyclic rotation, reflection, and mirror
+actions used in the executable scan and proves that each preserves the
+detection assertion. It also relates the pass masks to the sign
+function in the balanced-family theorem.
+
+`FiveStrandFourPassReplays.lean` checks replays for all 383 unbalanced
+representatives from the executable scan. The 379 fixed-width paths
+use 50 distinct edit sequences. The four remaining paths use two
+singleton collapses and two exchange moves. The kernel also verifies
+the exact unit Laurent polynomial on each of those four inputs and
+proves that they are unknots. A unit-Jones input in any of the checked
+replay orbits satisfies detection.
+
+The replay and exact coefficient checks compiled in about eighteen
+seconds. Targeted kernel replay and the permitted-axiom audit passed.
+The coverage of the full 65,536 signings by the packed screen and the
+recorded orbits is still an execution result.
