@@ -1,6 +1,7 @@
 import Proofs.TemperleyLiebZeroTrace
 import Proofs.SparseLaurentRingEvaluation
 import Proofs.ExactJonesEvaluator
+import Proofs.JonesMarkovInvariance
 import Init.GrindInstances.Ring.Fin
 
 /-! Any compatible closure trace evaluates the normalized Jones state sum
@@ -238,12 +239,92 @@ private theorem weightedSum_states_minusOne (states : List (Rows n × Int))
     by_cases one : componentCount rows = 1 <;>
       simp [sumOver, one, Int.add_assoc]
 
-/-- Evaluate the normalized Jones coefficients at `t = -1` by summing
-integer weights over the cap words with one closed component. -/
+private def reducedPrefix : (n : Nat) → Word n → Option (Word n)
+  | 0, w => some w
+  | n+1, w => (reduceRight n w).word
+
+private theorem reducedPrefix_rel (n : Nat) (w : Word n) :
+    Rel n (some w) (reducedPrefix n w) := by
+  cases n with
+  | zero => exact .refl _
+  | succ n => exact reduceRight_correct n w
+
+private def shiftedStateWeight (front : Option (Word n)) (shift : Int)
+    (state : Rows n × Int) : Int :=
+  minusOneWeight (state.2+shift) *
+    (reductionTrace Int).trace n
+      (front.map (· ++ selectedCaps (state.1.map smoothingOfRow)))
+
+private theorem shiftedStateWeight_rel {u v : Option (Word n)} (related : Rel n u v)
+    (shift : Int) (state : Rows n × Int) :
+    shiftedStateWeight u shift state = shiftedStateWeight v shift state := by
+  unfold shiftedStateWeight
+  congr 1
+  simpa only [inContext, List.nil_append] using
+    (reductionTrace Int).respects n (related.context [] (selectedCaps (state.1.map smoothingOfRow)))
+
+private theorem shiftedStateWeight_none (shift : Int) (state : Rows n × Int) :
+    shiftedStateWeight none shift state = 0 := by
+  simp [shiftedStateWeight, (reductionTrace Int).zero n]
+
+private theorem shiftedStateSum_cons (c : Crossing n) (w : BraidWord n) (front : Word n) (shift : Int) :
+    sumOver (bracketStates (c::w)) (shiftedStateWeight (some front) shift) =
+      sumOver (bracketStates w) (shiftedStateWeight (some front) (shift+c.sign.exponent)) +
+      sumOver (bracketStates w) (shiftedStateWeight (some (front++[c.index])) (shift-c.sign.exponent)) := by
+  simp only [bracketStates]
+  generalize bracketStates w = states
+  induction states with
+  | nil => rfl
+  | cons state states ih =>
+    obtain ⟨rows,e⟩ := state
+    simp only [List.flatMap_cons, List.cons_append, List.nil_append, sumOver, List.foldr_cons] at ih ⊢
+    rw [ih]
+    simp only [shiftedStateWeight, List.map_cons, selectedCaps, List.filterMap_cons,
+      smoothingOfRow, Option.map_some, Bool.false_eq_true, ite_false, ite_true, List.append_assoc,
+      List.singleton_append, show e+c.sign.exponent+shift = e+(shift+c.sign.exponent) by omega,
+      show e-c.sign.exponent+shift = e+(shift-c.sign.exponent) by omega]
+    omega
+
+private def accumulateMinusOne (w : BraidWord n) (front : Word n) (shift : Int) : Int :=
+  match w with
+  | [] => minusOneWeight shift * (reductionTrace Int).trace n (some front)
+  | c::tail =>
+    accumulateMinusOne tail front (shift+c.sign.exponent) +
+      match reducedPrefix n (front++[c.index]) with
+      | none => 0
+      | some caps => accumulateMinusOne tail caps (shift-c.sign.exponent)
+
+private theorem accumulateMinusOne_eq_states (w : BraidWord n) (front : Word n) (shift : Int) :
+    accumulateMinusOne w front shift =
+      sumOver (bracketStates w) (shiftedStateWeight (some front) shift) := by
+  induction w generalizing front shift with
+  | nil => simp [accumulateMinusOne, bracketStates, sumOver, shiftedStateWeight, selectedCaps]
+  | cons c w ih =>
+    rw [accumulateMinusOne, shiftedStateSum_cons, ih]
+    congr 1
+    let caps := reducedPrefix n (front++[c.index])
+    have weights := shiftedStateWeight_rel (reducedPrefix_rel n (front++[c.index])) (shift-c.sign.exponent)
+    change (match caps with
+      | none => 0
+      | some caps => accumulateMinusOne w caps (shift-c.sign.exponent)) = _
+    have sumEq : sumOver (bracketStates w) (shiftedStateWeight (some (front++[c.index])) (shift-c.sign.exponent)) =
+        sumOver (bracketStates w) (shiftedStateWeight caps (shift-c.sign.exponent)) := by
+      congr 1
+      funext state
+      exact weights state
+    rw [sumEq]
+    cases caps with
+    | none =>
+      have vanish : shiftedStateWeight (none : Option (Word n)) (shift-c.sign.exponent) =
+          fun _ => 0 := funext (shiftedStateWeight_none _)
+      rw [vanish, sumOver_zero]
+    | some caps => exact ih caps _
+
+/-- Evaluate the normalized Jones coefficients at `t = -1` over the
+integers. Reduce each new cap word and skip branches that reduce to zero. -/
 def evalAtMinusOne (w : BraidWord n) : Int :=
   let wr := Khovanov.writhe w
-  Khovanov.paritySign wr * sumOver (bracketStates w)
-    (operatorWeight (fun e => minusOneWeight (e-3*wr)) (reductionTrace Int))
+  Khovanov.paritySign wr * accumulateMinusOne w [] (-3*wr)
 
 /-- The integer cap-word evaluator computes the same specialization as
 summing the exact normalized Laurent coefficients. -/
@@ -251,20 +332,29 @@ theorem evalAtMinusOne_eq_reference (w : BraidWord n) :
     evalAtMinusOne w = weightedSum (ExactEvaluator.referencePolynomial ⟨n,w⟩) minusOneWeight := by
   let shift := -3*Khovanov.writhe w
   let sign := Khovanov.paritySign (Khovanov.writhe w)
-  change sign * sumOver (bracketStates w)
-      (operatorWeight (fun e => minusOneWeight (e-3*Khovanov.writhe w)) (reductionTrace Int)) =
+  change sign * accumulateMinusOne w [] shift =
     weightedSum (addShift [] ((bracketStates w).foldl addState []) shift sign) minusOneWeight
+  rw [accumulateMinusOne_eq_states]
+  have weight : shiftedStateWeight (some ([] : Word n)) shift =
+      operatorWeight (fun e => minusOneWeight (e+shift)) (reductionTrace Int) := by
+    funext state
+    simp [shiftedStateWeight, operatorWeight]
+  rw [weight]
   rw [weightedSum_addShift, weightedSum_states_minusOne]
   change sign * _ = 0 + sign*(0+_)
   rw [Int.zero_add, Int.zero_add]
   congr 1
-  have weight : (fun e => minusOneWeight (e-3*Khovanov.writhe w)) =
-      (fun e => minusOneWeight (e+shift)) := by
-    funext e
-    congr 1
-    dsimp [shift]
-    omega
-  rw [weight, sum_operatorWeight_eq]
+  rw [sum_operatorWeight_eq]
+
+/-- The integer cap-word evaluation is invariant under Markov moves. -/
+theorem evalAtMinusOne_markov {b c : Braid} (equivalent : MarkovEquivalent b c) :
+    evalAtMinusOne b.word = evalAtMinusOne c.word := by
+  cases b
+  cases c
+  rw [evalAtMinusOne_eq_reference, evalAtMinusOne_eq_reference]
+  apply weightedSum_congr
+  funext degree
+  simp only [ExactEvaluator.referencePolynomial_correct, jonesCoefficient_markov equivalent]
 
 /-- Unit Jones forces the exact integer test to return one. -/
 theorem evalAtMinusOne_of_unitJones (w : BraidWord n)

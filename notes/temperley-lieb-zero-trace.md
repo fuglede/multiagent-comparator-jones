@@ -69,3 +69,16 @@ examples returned `1` for the unknot and both single stabilizations,
 `-3` for either trefoil sign, and `5` for the figure-eight word.
 The correctness and unit-Jones theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
+
+The integer evaluator advances through the crossings with a cap word and
+a running exponent. After a cap is added it applies the rightmost-cap
+reduction. A zero result discards the entire suffix branch because the
+Temperley–Lieb relations remain valid in every right context. The proof
+identifies the resulting recursion with the original weighted state sum.
+The executable can therefore skip those branches before constructing
+their smoothings. `evalAtMinusOne_markov` transports the exact weighted
+coefficient identity through every Markov move.
+
+The pruned evaluator passed the original six kernel examples and
+returned `21` on the positive two-strand word of length twenty-one.
+The Markov theorem also passed kernel replay and the permitted-axiom audit.
