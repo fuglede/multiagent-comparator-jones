@@ -248,3 +248,34 @@ Lean compiled the full palette in about ten seconds. Targeted kernel
 replay and the axiom audit passed against the `9c258f8` preview.
 The examples check both local conjugation conventions, the signed
 trefoil certificates, and the full-palette three-cycle case.
+
+## Tetrahedral certificate for a counterexample
+
+`TetrahedralColoring.lean` checks that the eight three-cycles split
+into two conjugation classes under the even permutations. Both classes
+give the same affine quandle over the four-element field, with suitable
+coordinate labels. A unit-Jones knot has a nonconstant four-symbol
+permutation coloring exactly when its based tetrahedral system has a
+solution. The system fixes the first color at zero and normalizes one
+nonzero coordinate to one. Its matrix comes from propagating coordinate
+vectors through the braid. A nonzero bordered determinant rules out a
+certificate, and the finite checker validates a proposed coloring by
+propagating it.
+
+`TetrahedralCounterexampleCertificate.lean` identifies that propagation
+with the list-based quandle action from the coloring proposal
+`2799c32`. The reused Markov proof certifies `¬ IsUnknot` for every
+accepted tetrahedral coloring. Supplying knothood and unit Jones
+coefficients along with such a coloring gives the counterexample
+required by the challenge.
+
+The changed modules were rebuilt against the exact proof-batch preview.
+Kernel replay and the permitted-axiom audit passed. The checker accepts
+both trefoil signs and rejects the single-crossing test. The bordered
+determinant is nonzero on the example four-strand unit-Jones candidate
+`[1, 3, -2]` and on `(σ₁σ₂)^5`. The known seven-strand Markov certificate
+rules out every tetrahedral certificate on that candidate.
+
+A separate bounded Lean check verified nonzero tetrahedral determinant
+for all 48 length-three entries in the existing four-strand unit-Jones
+candidate list. That check took about one second.

@@ -158,7 +158,8 @@ private theorem foxRows_fixed (sign : Sign) (i j : Nat) (rows : Nat → Row K)
   funext k
   simp only [foxRows, foxCrossing, left, right, or_false, ite_false]
 
-private theorem range_split_crossing (cols i : Nat) (bound : i+1 < cols) :
+/-- Split the column indices around two adjacent sites. -/
+theorem range_split_crossing (cols i : Nat) (bound : i+1 < cols) :
     List.range cols = List.range i ++ [i,i+1] ++ List.range' (i+2) (cols-i-2) := by
   have initial : List.range (i+2) = List.range i ++ [i,i+1] := by
     rw [show i+2 = i+1+1 by omega, List.range_succ, List.range_succ, List.append_assoc]

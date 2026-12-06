@@ -1,6 +1,6 @@
 import Init.Grind
 
-/-! A quadratic extension with a prescribed square for its generator. -/
+/-! A quadratic extension with a prescribed quadratic relation for its generator. -/
 
 namespace Jones
 
@@ -8,17 +8,16 @@ open Lean.Grind
 
 attribute [local instance] Semiring.natCast Ring.intCast
 
-structure Quadratic {K : Type} (square : K) where
+structure Quadratic {K : Type} [Zero K] (square : K) (linear : K := 0) where
   real : K
   imag : K
   deriving DecidableEq
 
 namespace Quadratic
 
-variable {K : Type} [CommRing K] {square : K}
+variable {K : Type} [CommRing K] {square linear : K}
 
-omit [CommRing K] in
-private theorem ext {x y : Quadratic square} (real : x.real = y.real) (imag : x.imag = y.imag) :
+private theorem ext {x y : Quadratic square linear} (real : x.real = y.real) (imag : x.imag = y.imag) :
     x = y := by
   cases x
   cases y
@@ -26,28 +25,28 @@ private theorem ext {x y : Quadratic square} (real : x.real = y.real) (imag : x.
   cases imag
   rfl
 
-private def natural (n : Nat) : Quadratic square := ⟨Nat.cast n, 0⟩
-private def integer (n : Int) : Quadratic square := ⟨Int.cast n, 0⟩
+private def natural (n : Nat) : Quadratic square linear := ⟨Nat.cast n, 0⟩
+private def integer (n : Int) : Quadratic square linear := ⟨Int.cast n, 0⟩
 
-private def add (x y : Quadratic square) : Quadratic square :=
+private def add (x y : Quadratic square linear) : Quadratic square linear :=
   ⟨x.real + y.real, x.imag + y.imag⟩
 
-private def mul (x y : Quadratic square) : Quadratic square :=
-  ⟨x.real*y.real + square*x.imag*y.imag, x.real*y.imag + x.imag*y.real⟩
+private def mul (x y : Quadratic square linear) : Quadratic square linear :=
+  ⟨x.real*y.real + square*x.imag*y.imag, x.real*y.imag + x.imag*y.real + linear*x.imag*y.imag⟩
 
-private def neg (x : Quadratic square) : Quadratic square := ⟨-x.real,-x.imag⟩
+private def neg (x : Quadratic square linear) : Quadratic square linear := ⟨-x.real,-x.imag⟩
 
-private def pow (x : Quadratic square) : Nat → Quadratic square
+private def pow (x : Quadratic square linear) : Nat → Quadratic square linear
   | 0 => natural 1
   | n+1 => mul (pow x n) x
 
-private theorem integer_ofNat (n : Nat) : (integer (Int.ofNat n) : Quadratic square) = natural n := by
+private theorem integer_ofNat (n : Nat) : (integer (Int.ofNat n) : Quadratic square linear) = natural n := by
   apply ext
   · change (Int.cast (OfNat.ofNat n : Int) : K) = Nat.cast n
     rw [Ring.intCast_ofNat, Semiring.ofNat_eq_natCast]
   · rfl
 
-instance : CommRing (Quadratic square) where
+instance : CommRing (Quadratic square linear) where
   add := add
   mul := mul
   neg := neg
@@ -115,17 +114,17 @@ instance : CommRing (Quadratic square) where
     change integer (-n) = neg (integer n)
     apply ext <;> simp only [integer, neg, Ring.intCast_neg] <;> grind only
 
-def generator : Quadratic square := ⟨0,1⟩
+def generator : Quadratic square linear := ⟨0,1⟩
 
-theorem generator_square : (generator : Quadratic square) * generator = ⟨square,0⟩ := by
+theorem generator_square : (generator : Quadratic square linear) * generator = ⟨square,linear⟩ := by
   change mul generator generator = _
   apply ext <;> simp only [generator, mul] <;> grind only
 
-theorem real_intCast (n : Int) : (Int.cast n : Quadratic square).real = Int.cast n := rfl
+theorem real_intCast (n : Int) : (Int.cast n : Quadratic square linear).real = Int.cast n := rfl
 
-theorem real_add (x y : Quadratic square) : (x+y).real = x.real+y.real := rfl
+theorem real_add (x y : Quadratic square linear) : (x+y).real = x.real+y.real := rfl
 
-theorem real_mul_intCast (x : Quadratic square) (n : Int) :
+theorem real_mul_intCast (x : Quadratic square linear) (n : Int) :
     (x * Int.cast n).real = x.real * Int.cast n := by
   change (mul x (integer n)).real = _
   simp only [mul, integer, Semiring.mul_zero, Semiring.add_zero]

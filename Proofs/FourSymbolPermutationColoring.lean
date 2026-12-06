@@ -145,7 +145,8 @@ private theorem paletteCrossing_congr {α : Type} (over undo : α → α → α)
     paletteCrossing over undo sign i v j = paletteCrossing over undo sign i u j := by
   simp only [paletteCrossing, same i (by omega), same (i+1) room, same j inside]
 
-private theorem paletteWord_congr {α : Type} (over undo : α → α → α) (w : BraidWord n)
+/-- Color transport on a strand only uses inputs within the braid width. -/
+theorem paletteWord_congr {α : Type} (over undo : α → α → α) (w : BraidWord n)
     (v u : Nat → α) (same : ∀ j < n+1, v j = u j) (j : Nat) (inside : j < n+1) :
     paletteWord over undo w v j = paletteWord over undo w u j := by
   induction w generalizing v u with
@@ -155,7 +156,8 @@ private theorem paletteWord_congr {α : Type} (over undo : α → α → α) (w 
       (paletteCrossing_congr over undo c.sign c.index.val (n+1)
         (Nat.succ_lt_succ c.index.isLt) v u same)
 
-private theorem paletteWord_map {α β : Type} (over undo : α → α → α) (otherOver otherUndo : β → β → β)
+/-- A map preserving both local palette rules preserves color transport. -/
+theorem paletteWord_map {α β : Type} (over undo : α → α → α) (otherOver otherUndo : β → β → β)
     (map : α → β) (mapsOver : ∀ x y, map (over x y) = otherOver (map x) (map y))
     (mapsUndo : ∀ x y, map (undo x y) = otherUndo (map x) (map y))
     (w : BraidWord n) (v : Nat → α) :
@@ -188,7 +190,8 @@ theorem paletteWord_label_constant_of_knot {α β : Type} (over undo : α → α
   exact paletteWord_constant_of_uniform trivial trivial (fun _ => ()) (fun _ _ _ => rfl)
     (fun _ _ _ => rfl) knot (label ∘ v) (fun _ _ => rfl) projected j inside
 
-private theorem fixed_subpalette {α β : Type} (over undo : α → α → α) (otherOver otherUndo : β → β → β)
+/-- Lift a fixed coloring through an injective map of palettes. -/
+theorem fixed_subpalette {α β : Type} (over undo : α → α → α) (otherOver otherUndo : β → β → β)
     (embed : α → β) (injective : Function.Injective embed)
     (mapsOver : ∀ x y, embed (over x y) = otherOver (embed x) (embed y))
     (mapsUndo : ∀ x y, embed (undo x y) = otherUndo (embed x) (embed y))
@@ -201,6 +204,35 @@ private theorem fixed_subpalette {α β : Type} (over undo : α → α → α) (
       congrFun (paletteWord_map over undo otherOver otherUndo embed mapsOver mapsUndo w v) j
     _ = paletteWord otherOver otherUndo w u j := paletteWord_congr otherOver otherUndo w _ _ same j inside
     _ = embed (v j) := (fixed j inside).trans (same j inside).symm
+
+/-- An invariant label on a closed subpalette is constant along a knot
+whose initial colors belong to that subpalette. -/
+theorem paletteWord_label_constant_of_knot_on_palette {α β : Type} (over undo : α → α → α)
+    (label : α → β) (allowed : α → Prop)
+    (closedOver : ∀ x y, allowed x → allowed y → allowed (over x y))
+    (closedUndo : ∀ x y, allowed x → allowed y → allowed (undo x y))
+    (overSame : ∀ x y, allowed x → allowed y → label (over x y) = label x)
+    (undoSame : ∀ x y, allowed x → allowed y → label (undo x y) = label x)
+    {w : BraidWord n} (knot : IsKnot ⟨n,w⟩) (v : Nat → α)
+    (fixed : ∀ j < n+1, paletteWord over undo w v j = v j)
+    (initial : ∀ j < n+1, allowed (v j)) (j : Nat) (inside : j < n+1) :
+    label (v j) = label (v 0) := by
+  let subOver (x y : Subtype allowed) : Subtype allowed :=
+    ⟨over x.val y.val, closedOver x.val y.val x.property y.property⟩
+  let subUndo (x y : Subtype allowed) : Subtype allowed :=
+    ⟨undo x.val y.val, closedUndo x.val y.val x.property y.property⟩
+  let u (k : Nat) : Subtype allowed :=
+    if h : k < n+1 then ⟨v k, initial k h⟩ else ⟨v 0, initial 0 (Nat.zero_lt_succ n)⟩
+  have same (k : Nat) (hk : k < n+1) : (u k).val = v k := by simp [u,hk]
+  have fixedU : ∀ k < n+1, paletteWord subOver subUndo w u k = u k :=
+    fixed_subpalette subOver subUndo over undo (fun x : Subtype allowed => x.val)
+      (fun _ _ h => Subtype.ext h) (fun _ _ => rfl) (fun _ _ => rfl) w u v same fixed
+  have constant : label (u j).val = label (u 0).val :=
+    paletteWord_label_constant_of_knot subOver subUndo (fun c => label c.val)
+      (fun x y => overSame x.val y.val x.property y.property)
+      (fun x y => undoSame x.val y.val x.property y.property) knot u fixedU j inside
+  exact (congrArg label (same j inside)).symm.trans
+    (constant.trans (congrArg label (same 0 (Nat.zero_lt_succ n))))
 
 namespace FourSymbols
 
