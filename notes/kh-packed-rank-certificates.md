@@ -102,6 +102,25 @@ with twice the signed first correction plus a commutator. They use no
 axioms. Lean also verifies that passive-circle label changes cancel in
 the commutator and that the identity survives a signed sum of edges.
 The lift calculation divides the resulting integer identity by two to
-relate it to the first Bockstein. The remaining braid-specific step is
-to identify the actual unreduced vertex labels and maps with these
-incident and passive matrices.
+relate it to the first Bockstein.
+
+The [unreduced cube](../Proofs/KhovanovUnreducedCube.lean) encodes every
+padded coloring by a reduced enhancement and one extra marked label.
+Its executable edge lists have the full Frobenius coefficients and use
+the unrestricted face relation to prove signed square zero. The
+[correction map](../Proofs/KhovanovUnreducedCorrection.lean) preserves
+the marked label and agrees with the reduced correction on the
+marked-X part.
+
+The [saddle comparison](../Proofs/KhovanovUnreducedSaddle.lean) checks
+that both resolutions share their passive circles, the marked-1
+diagonal is the reduced edge, and a connecting coefficient can occur
+only at a marked incident circle. The [exact sequence](../Proofs/KhovanovUnreducedExactSequence.lean)
+proves that the two marked blocks give the reduced-to-unreduced
+short exact sequence on mod-two cochains. It constructs the connecting
+map on homology and identifies its image with the kernel of marked-X
+inclusion. A nullhomotopy of the connecting map therefore certifies
+injectivity. The remaining comparison is to realize the matrix
+commutator by the label-raising map on the concrete braid cube.
+Four module replays, axiom audits, and small unknot and trefoil
+kernel checks passed with the pinned Lean toolchain.
