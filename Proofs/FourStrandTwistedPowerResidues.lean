@@ -727,6 +727,67 @@ theorem writhe_bound_of_unitJones_signedProperPower
   dsimp at wr ⊢
   split at wr <;> omega
 
+/-- Exponent five is necessary if a unit-Jones signed four-strand
+proper power has writhe one or minus one. -/
+theorem exponent_eq_five_of_unitJones_signedProperPower_of_unitWrithe
+    (w : BraidWord 3) (m : Int) (n : Nat) (proper : 1 < n)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient)
+    (mixed : let wr := writhe (addSignedFullTwists m (List.replicate n w).flatten)
+      wr = 1 ∨ wr = -1) :
+    n = 5 := by
+  have positive : 0 < n := by omega
+  have notThree : ¬ 3 ∣ n := by
+    intro three
+    have wr := writhe_eq_three_or_negThree_of_unitJones_signedPower_of_three_dvd
+      w m n positive three knot unit
+    dsimp at wr mixed
+    omega
+  have impossible (d : Nat) (large : 1 < d) (factor : d ∣ n) (coprime : d.Coprime 15) : False := by
+    have wr := writhe_eq_unknotSign_of_unitJones_signedPower_of_coprime_divisor
+      w m n d positive large factor coprime knot unit
+    dsimp at wr mixed
+    split at wr <;> omega
+  have five : 5 ∣ n := by
+    by_cases h : 5 ∣ n
+    · exact h
+    · exact (impossible n proper (Nat.dvd_refl n) (coprime15_of_not_dvd_three_and_five n notThree h)).elim
+  have notTwentyFive : ¬ 25 ∣ n := by
+    intro h
+    have wr := writhe_eq_unknotSign_of_unitJones_signedPower_of_prime_power_divisor
+      w m n positive (.inl h) knot unit
+    dsimp at wr mixed
+    split at wr <;> omega
+  obtain ⟨d,hd⟩ := five
+  have factor : d ∣ n := ⟨5, by rw [hd, Nat.mul_comm]⟩
+  have dNotThree : ¬ 3 ∣ d := fun h => notThree (Nat.dvd_trans h factor)
+  have dNotFive : ¬ 5 ∣ d := by
+    intro h
+    obtain ⟨a,ha⟩ := h
+    apply notTwentyFive
+    exact ⟨a, by rw [hd,ha,← Nat.mul_assoc]⟩
+  have notLarge : ¬ 1 < d :=
+    fun h => impossible d h factor (coprime15_of_not_dvd_three_and_five d dNotThree dNotFive)
+  omega
+
+/-- Apart from exponent five, a signed four-strand proper power with
+unit Jones and knot closure has total writhe minus three or three. -/
+theorem writhe_eq_three_or_negThree_of_unitJones_signedProperPower_of_ne_five
+    (w : BraidWord 3) (m : Int) (n : Nat) (proper : 1 < n) (notFive : n ≠ 5)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let wr := writhe (addSignedFullTwists m (List.replicate n w).flatten)
+    wr = 3 ∨ wr = -3 := by
+  let u := addSignedFullTwists m (List.replicate n w).flatten
+  have odd := writhe_odd_of_fourKnot u knot
+  have bounds := writhe_bound_of_unitJones_signedProperPower w m n proper knot unit
+  change -3 ≤ writhe u ∧ writhe u ≤ 3 at bounds
+  change writhe u = 3 ∨ writhe u = -3
+  by_cases mixed : writhe u = 1 ∨ writhe u = -1
+  · exact (notFive (exponent_eq_five_of_unitJones_signedProperPower_of_unitWrithe
+      w m n proper knot unit mixed)).elim
+  · omega
+
 end LaurentCoefficients
 
 end Jones.TL₄

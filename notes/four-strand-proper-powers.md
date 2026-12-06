@@ -201,3 +201,39 @@ pinned Lean 4.36.0 toolchain. The coefficient reciprocity, the two
 prime-divisor results, and the general bound use only `propext`,
 `Classical.choice`, and `Quot.sound`. Task lint and whitespace
 checks passed.
+
+## The remaining writhe-one case
+
+Lean now confines writhe one and minus one to exponent five. Divisibility
+by three already forces writhe three or minus three. If five does not
+divide the exponent, the coprime-divisor theorem applies to the exponent
+itself. Divisibility by twenty-five also forces writhe three or minus
+three. In the remaining case, the quotient by five is coprime to fifteen,
+so the coprime-divisor theorem forces that quotient to be one.
+
+There is a separate spectral constraint at Burau parameter one-sixteenth.
+If a four-strand signed full twist of a proper power has writhe one or
+minus one, its folded trace cannot be the three-crossing unknot trace
+`1 + (-1/16)^writhe`. Together with the determinant, that value would
+give two distinct rational eigenvalues, one and `(-1/16)^writhe`. The
+seed matrix commutes with the twisted power and acts by a rational scalar
+on each of the two eigenspaces. Lean checks the argument using the
+rank-one matrices formed by subtracting each eigenvalue times the
+identity. The ratio of the two scalars, or its inverse, would give an
+odd proper root of `-1/16` in the rationals. A rational nth power has
+denominator equal to the nth power of the reduced denominator, and 16
+is never such a power for odd `n > 1`.
+
+The exact Jones evaluation at this parameter then excludes standard
+Burau trace `-241/16` at writhe one or minus one for unit-Jones signed
+proper powers. The exponent-five case remains open. A separate Lean scratch
+check found that the fixed trace window cannot supply the folded unknot
+trace by linear interpolation. At each of its four degrees, 273 times
+the folded shape coefficient equals 16 times the sum of the two standard
+shape coefficients.
+
+Targeted kernel replay passed for `FourStrandFoldedReciprocity`,
+`FourStrandTwistedPowerResidues`, and `FourStrandFoldedPowerSpectrum`
+with Lean 4.36.0. All four exponent, writhe and trace obstructions use only
+`propext`, `Classical.choice`, and `Quot.sound`. Task lint and
+whitespace checks passed.
