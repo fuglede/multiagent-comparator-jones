@@ -272,6 +272,12 @@ def prunedIndices (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     List (Fin r) × List (Fin c) :=
   peel (List.finRange r) (List.finRange c) a b
 
+private theorem pruned_equations_iff (j : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let core := prunedIndices a b
+    Soluble j (List.finRange r) a b ↔ Equations ((2 : Int)^j) core.1 core.2 a b :=
+  peel_valid ((2 : Int)^j) (List.finRange r) (List.finRange c) a b
+    (List.nodup_finRange _) (List.nodup_finRange _)
+
 /-- In a unit-bounded matrix, every surviving source on an edge has
 another incident edge. A surviving zero-target row on an edge has
 another incident edge as well. -/
@@ -306,6 +312,54 @@ theorem prunedIndices_edges (a : Fin r → Fin c → Int) (b : Fin r → Int)
     have noCandidate := List.findSome?_eq_none_iff.mp fixed.2 i hi
     simp [targetZero,soleUnit_complete core.2 (a i) s nodup.2 hs sign zero] at noCandidate
 
+/-- A finite threshold leaves a nonzero target after pruning. -/
+theorem exists_pruned_nonzero_target (a : Fin r → Fin c → Int) (b : Fin r → Int) (e : Nat)
+    (finite : threshold r c a b = some e) : ∃ i ∈ (prunedIndices a b).1, b i ≠ 0 := by
+  apply Classical.byContradiction
+  intro missing
+  let core := prunedIndices a b
+  have equations : Equations ((2 : Int)^(e+1)) core.1 core.2 a b := by
+    refine ⟨fun _ => 0,fun i hi => ?_⟩
+    have zero : b i = 0 := Classical.byContradiction fun nonzero => missing ⟨i,hi,nonzero⟩
+    simp [zero,dot,List.map_const',List.sum_replicate_int]
+  exact ((threshold_eq_some_iff e r c a b).mp finite).2 ((pruned_equations_iff (e+1) a b).mpr equations)
+
+/-- When a source meets at most one nonzero target, each surviving
+nonzero target of a mod-two soluble unit system shares a source
+with a zero-target row receiving at least two surviving sources. -/
+theorem prunedIndices_zero_target_overlap (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (soluble : Soluble 1 (List.finRange r) a b) :
+    let core := prunedIndices a b
+    ∀ i ∈ core.1, b i ≠ 0 →
+      ∃ s ∈ core.2, ∃ k ∈ core.1, ∃ t ∈ core.2,
+        b k = 0 ∧ s ≠ t ∧ a i s ≠ 0 ∧ a k s ≠ 0 ∧ a k t ≠ 0 := by
+  let core := prunedIndices a b
+  dsimp only
+  intro i hi bi
+  obtain ⟨x,equations⟩ := (pruned_equations_iff 1 a b).mp soluble
+  have hasSource : ∃ s ∈ core.2, a i s ≠ 0 := by
+    apply Classical.byContradiction
+    intro missing
+    have zero (s : Fin c) (hs : s ∈ core.2) : a i s * x s = 0 := by
+      have entry : a i s = 0 := Classical.byContradiction fun h => missing ⟨s,hs,h⟩
+      simp [entry]
+    have dotZero : dot core.2 (a i) x = 0 := by
+      unfold dot
+      rw [List.map_congr_left zero]
+      simp [List.map_const',List.sum_replicate_int]
+    have even : (2 : Int) ∣ b i - dot core.2 (a i) x := equations i hi
+    rw [dotZero,Int.sub_zero] at even
+    have bound := unitTarget i
+    omega
+  obtain ⟨s,hs,ais⟩ := hasSource
+  obtain ⟨⟨k,hk,distinct,aks⟩,_⟩ := prunedIndices_edges a b unitMatrix i hi s hs ais
+  have bk : b k = 0 :=
+    Classical.byContradiction fun nonzero => distinct ((unique i k s bi nonzero ais aks).symm)
+  obtain ⟨t,ht,ne,akt⟩ := (prunedIndices_edges a b unitMatrix k hk s hs aks).2 bk
+  exact ⟨s,hs,k,hk,t,ht,bk,Ne.symm ne,ais,aks,akt⟩
+
 /-- Peel unit leaf pivots and solve the remaining active support components. -/
 def prunedThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
   let core := prunedIndices a b
@@ -317,12 +371,10 @@ theorem prunedThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r �
   apply eq_of_allows_iff
   intro j
   let core := prunedIndices a b
-  have equivalent := peel_valid ((2 : Int)^j) (List.finRange r) (List.finRange c) a b
-    (List.nodup_finRange _) (List.nodup_finRange _)
   have nodup : core.2.Nodup := (peel_nodup (List.finRange r) (List.finRange c) a b
     (List.nodup_finRange _) (List.nodup_finRange _)).2
   rw [prunedThreshold,componentThreshold_eq_threshold,← threshold_valid,← threshold_valid]
-  exact (equivalent.trans (reindex j core.1 core.2 a b nodup)).symm
+  exact ((pruned_equations_iff j a b).trans (reindex j core.1 core.2 a b nodup)).symm
 
 /-- Largest number of surviving columns in a component with nonzero target. -/
 def prunedActiveSupportColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
