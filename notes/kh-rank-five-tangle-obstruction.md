@@ -21,17 +21,26 @@ balance then give rank ten at both ends. They force every unreduced
 page differential and the connecting map to have zero rank.
 [Bhat–Li–Ye, Theorem 1.4 and Proposition 1.10](https://arxiv.org/html/2512.24206v1)
 
-The Bar–Natan rank formula forces zero exponent-one summands. For a
-proper rational tangle replacement, the maps supplied by the tangle
-comparison then give an inequality of torsion-summand counts. The
-reduced rational ranks are one plus twice the corresponding counts,
-so the replacement knot has reduced rational rank at least five.
+The Bar–Natan rank formula forces zero exponent-one summands. The
+[cyclic coefficient model](../Proofs/KhovanovTangleModuleRank.lean)
+represents the free polynomial summand and the truncated cyclic
+summands explicitly. If a target has at most one cyclic summand,
+every two vectors killed by multiplication by \(H\) are dependent.
+On the source, the top monomials of two summands of exponent at least
+two are independent and are themselves multiples of \(H\). The two
+factorizations of multiplication by \(H\) transport this independence
+to the target kernel. This forces at least two target summands. Thus
+one plus twice the target count is at least five.
+[Iltgen–Lewark–Marino, Theorem 1.1](https://arxiv.org/abs/2110.15107) ·
 [Kotelskiy–Watson–Zibrowius, Proposition 9.3](https://arxiv.org/abs/1910.14584) ·
 [Gujral–Wang, Lemma 3](https://arxiv.org/html/2310.06163v1)
 
 [Lean](../Proofs/KhovanovRankFiveInstanton.lean) checks the finite
 grading argument and the rank deductions from these inputs. The
 classification, nonvanishing implication, spectral-sequence and
-basepoint rank balances, and tangle comparison appear as explicit
-hypotheses. The targeted build and kernel replay passed with Lean
-4.36.0, and the axiom audit reported only the permitted Lean axioms.
+basepoint rank balances, cyclic decompositions, and factorization
+identities appear as hypotheses. The targeted build and kernel
+replays passed with Lean 4.36.0, and the axiom audit reported only the
+permitted Lean axioms. A checked example also exhibits both
+factorizations when two exponent-one summands disappear, explaining
+where their absence enters the bound.
