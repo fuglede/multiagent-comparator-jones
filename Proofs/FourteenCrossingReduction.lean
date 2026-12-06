@@ -137,18 +137,19 @@ theorem middle_split_factors (w : BraidWord 6) (length : w.length ≤ 14)
 open AdjacentProjection in
 /-- Reduce an unresolved fourteen-crossing case to a normal word of width five
 or seven. A separation can only split a seven-strand word at its middle. -/
-theorem reduce_to_normal_core
+theorem reduce_to_normal_core_with_minimum
     (b : Braid) (length : b.word.length ≤ 14) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) :
     IsUnknot b ∨ ∃ a : Braid, a.word.length = 14 ∧ (a.gaps = 4 ∨ a.gaps = 6) ∧
-      IsNormal a.word ∧ IsLeastNormal a.word ∧
+      IsNormal a.word ∧ IsLeastNormal a.word ∧ IsLeastDetectionOrder a.word ∧
       symmetryMinimum a.gaps (unsigned a.word) = true ∧ reversalMinimum a.gaps (unsigned a.word) = true ∧
       IsKnot a ∧ jonesCoefficient a = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot a) ∧ ShortBoundarySigns a ∧
       (∀ split : Nat, 0 < split ∧ split < a.gaps → SeparatedAt split a.word → a.gaps = 6 ∧ split = 3) ∧
       ∃ extra : List (Fin a.gaps), extra.length = 14 - 2*a.gaps ∧
         ∀ i : Fin a.gaps, (a.word.map Crossing.index).count i = 2 + extra.count i := by
   obtain ⟨n,w⟩ := b
-  obtain ⟨v,size,normal,least,symmetry,reversal,vKnot,vJones,equiv⟩ := leastNormalReversalReflection w knot
+  obtain ⟨v,size,normal,least,symmetry,reversal,vKnot,vJones,equiv,minimum⟩ :=
+    leastNormalReversalReflection_with_minimum w knot
   have vUnit := vJones.trans unit
   have bounded : (⟨n,v⟩ : Braid).word.length ≤ 14 := size ▸ length
   have smaller (a : Braid) (short : a.word.length < 14) (aKnot : IsKnot a)
@@ -173,7 +174,7 @@ theorem reduce_to_normal_core
   have extraSize : extra.length = 14 - 2*n := by
     change v.length = 2*n + extra.length at count
     omega
-  refine .inr ⟨⟨n,v⟩,exactSize,width,normal,least,symmetry,reversal,vKnot,vUnit,equiv,ends,?_,
+  refine .inr ⟨⟨n,v⟩,exactSize,width,normal,least,minimum,symmetry,reversal,vKnot,vUnit,equiv,ends,?_,
     extra,extraSize,each⟩
   intro cut inside separated
   by_cases middle : n = 6 ∧ cut = 3
@@ -181,6 +182,22 @@ theorem reduce_to_normal_core
   have split : cut ≠ 3 ∨ n-cut ≠ 3 := by omega
   exact (unresolved (detect_separated_of_split_ne_three_three v width (by omega) vKnot vUnit
     repeated cut inside separated split)).elim
+
+open AdjacentProjection in
+theorem reduce_to_normal_core
+    (b : Braid) (length : b.word.length ≤ 14) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ a : Braid, a.word.length = 14 ∧ (a.gaps = 4 ∨ a.gaps = 6) ∧
+      IsNormal a.word ∧ IsLeastNormal a.word ∧
+      symmetryMinimum a.gaps (unsigned a.word) = true ∧ reversalMinimum a.gaps (unsigned a.word) = true ∧
+      IsKnot a ∧ jonesCoefficient a = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot a) ∧ ShortBoundarySigns a ∧
+      (∀ split : Nat, 0 < split ∧ split < a.gaps → SeparatedAt split a.word → a.gaps = 6 ∧ split = 3) ∧
+      ∃ extra : List (Fin a.gaps), extra.length = 14 - 2*a.gaps ∧
+        ∀ i : Fin a.gaps, (a.word.map Crossing.index).count i = 2 + extra.count i := by
+  rcases reduce_to_normal_core_with_minimum b length knot unit with done |
+    ⟨a,size,width,normal,least,_,symmetry,reversal,aKnot,aUnit,equiv,ends,middle,extra⟩
+  · exact .inl done
+  · exact .inr ⟨a,size,width,normal,least,symmetry,reversal,aKnot,aUnit,equiv,ends,middle,extra⟩
 
 end FourteenCrossing
 end Jones

@@ -95,10 +95,15 @@ theorem leastNormalReflection (w : BraidWord n) (knot : IsKnot ⟨n,w⟩) :
 def reversalMinimum (n : Nat) (w : List Nat) : Bool :=
   cycleOrder n w w.reverse && cycleOrder n w (w.reverse.map fun i => n - (i+1))
 
-private def SameDetectionData (source target : BraidWord n) : Prop :=
+def SameDetectionData (source target : BraidWord n) : Prop :=
   target.length = source.length ∧ IsKnot ⟨n,target⟩ ∧
     jonesCoefficient ⟨n,target⟩ = jonesCoefficient ⟨n,source⟩ ∧
     (IsUnknot ⟨n,source⟩ ↔ IsUnknot ⟨n,target⟩)
+
+/-- The order also minimizes among words with the same knot, Jones and unknot data. -/
+def IsLeastDetectionOrder (w : BraidWord n) : Prop :=
+  ∀ v : BraidWord n, SameDetectionData w v → IsNormal v →
+    orderCode n (unsigned w) ≤ orderCode n (unsigned v)
 
 private theorem sameDetectionData_markov {source target next : BraidWord n}
     (data : SameDetectionData source target) (move : MarkovEquivalent ⟨n,target⟩ ⟨n,next⟩)
@@ -135,11 +140,11 @@ termination_by orderCode n (unsigned target)
 
 /-- Fixed-length normal representatives can be minimized over reversal and
 horizontal reflection while preserving all data needed for unknot detection. -/
-theorem leastNormalReversalReflection (w : BraidWord n) (knot : IsKnot ⟨n,w⟩) :
+theorem leastNormalReversalReflection_with_minimum (w : BraidWord n) (knot : IsKnot ⟨n,w⟩) :
     ∃ v : BraidWord n, v.length = w.length ∧ IsNormal v ∧ IsLeastNormal v ∧
       symmetryMinimum n (unsigned v) = true ∧ reversalMinimum n (unsigned v) = true ∧
       IsKnot ⟨n,v⟩ ∧ jonesCoefficient ⟨n,v⟩ = jonesCoefficient ⟨n,w⟩ ∧
-      (IsUnknot ⟨n,w⟩ ↔ IsUnknot ⟨n,v⟩) := by
+      (IsUnknot ⟨n,w⟩ ↔ IsUnknot ⟨n,v⟩) ∧ IsLeastDetectionOrder v := by
   have original : SameDetectionData w w := ⟨rfl,knot,rfl,Iff.rfl⟩
   obtain ⟨initial,move,size,form,_⟩ := leastNormal w
   obtain ⟨v,data,normal,least⟩ := minimizeDetectionOrder initial
@@ -148,7 +153,11 @@ theorem leastNormalReversalReflection (w : BraidWord n) (knot : IsKnot ⟨n,w⟩
       cycleOrder n (unsigned v) (unsigned u) = true := by
     obtain ⟨r,path,length,normalR,leastR⟩ := leastNormal u
     exact rotations_bound _ path length leastR (least r (sameDetectionData_markov same path length) normalR)
-  refine ⟨v,data.1,normal,?_,?_,?_,data.2.1,data.2.2.1,data.2.2.2⟩
+  have minimum : IsLeastDetectionOrder v := by
+    intro u fromV normalU
+    exact least u ⟨fromV.1.trans data.1, fromV.2.1, fromV.2.2.1.trans data.2.2.1,
+      data.2.2.2.trans fromV.2.2.2⟩ normalU
+  refine ⟨v,data.1,normal,?_,?_,?_,data.2.1,data.2.2.1,data.2.2.2,minimum⟩
   · exact fun u path size form => least u (sameDetectionData_markov data path size) form
   · apply Bool.and_eq_true_iff.mpr
     exact ⟨rotations v data, by
@@ -159,5 +168,14 @@ theorem leastNormalReversalReflection (w : BraidWord n) (knot : IsKnot ⟨n,w⟩
     rw [← reverseIndices, ← reflection_indices]
     exact ⟨rotations _ (sameDetectionData_reverse data),
       rotations _ (sameDetectionData_reflect (sameDetectionData_reverse data))⟩
+
+theorem leastNormalReversalReflection (w : BraidWord n) (knot : IsKnot ⟨n,w⟩) :
+    ∃ v : BraidWord n, v.length = w.length ∧ IsNormal v ∧ IsLeastNormal v ∧
+      symmetryMinimum n (unsigned v) = true ∧ reversalMinimum n (unsigned v) = true ∧
+      IsKnot ⟨n,v⟩ ∧ jonesCoefficient ⟨n,v⟩ = jonesCoefficient ⟨n,w⟩ ∧
+      (IsUnknot ⟨n,w⟩ ↔ IsUnknot ⟨n,v⟩) := by
+  obtain ⟨v,size,normal,least,symmetry,reversal,vKnot,jones,unknot,_⟩ :=
+    leastNormalReversalReflection_with_minimum w knot
+  exact ⟨v,size,normal,least,symmetry,reversal,vKnot,jones,unknot⟩
 
 end Jones.AdjacentProjection

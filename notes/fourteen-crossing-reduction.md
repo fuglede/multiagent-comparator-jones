@@ -161,3 +161,14 @@ five-strand profile therefore occurs at most five times.
 Lean 4.36.0 checked the three covers, the multiplicity bound, and the global
 reduction. The axiom audit found only `propext`, `Classical.choice`, and
 `Quot.sound`.
+
+## Seven-strand order minimization
+
+Lean checks 321 exposed-cycle certificates for additional seven-strand
+orders and 38 certificates that combine exposed cycles with horizontal
+reflection or reversal. The latter use the minimum over normal words of
+fixed length with the same knot, Jones coefficient, and unknot status.
+`reduce_to_unresolved_orders_after_symmetry_lowering` carries that minimum
+through the unsigned and signed reductions and excludes all 359 sources.
+Lean 4.36.0 checked the certificates and the reduction. The axiom audit
+found only `propext`, `Classical.choice`, and `Quot.sound`.

@@ -1,4 +1,4 @@
-import Proofs.FourteenCrossingRegisteredCyclicExclusions
+import Proofs.FourteenCrossingRegisteredOrderExclusions
 import Proofs.FourteenCrossingFiveBandCases
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five2255EmptyCover
@@ -431,23 +431,27 @@ theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14
 def certifiedOrders (n : Nat) : List (List Nat) :=
   if n = 6 then [Seven422222Order.order,Seven322223.third] else []
 
-/-- Restrict fourteen crossings after removing orders with a checked cyclic lowering. -/
-theorem reduce_to_unresolved_orders_after_cyclic_lowering (b : Braid) (length : b.word.length ≤ 14)
+/-- Restrict fourteen crossings after removing orders lowered by cycles and symmetries. -/
+theorem reduce_to_unresolved_orders_after_symmetry_lowering (b : Braid) (length : b.word.length ≤ 14)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
     IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
       ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfilesAfterCyclicLowering n ∧
-      ∃ r ∈ ordersFor n p, r ∉ registeredCyclicExclusions n ∧ r ∉ certifiedOrders n ∧
+      ∃ r ∈ ordersFor n p, r ∉ registeredOrderExclusions n ∧ r ∉ certifiedOrders n ∧
       ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
         (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
         jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
-  rcases reduce_to_packed_signings_avoiding (fun n r => r ∈ registeredCyclicExclusions n)
-      (fun w least listed => not_least_of_registeredCyclicExclusion w listed least)
+  rcases reduce_to_packed_signings_avoiding_with_minimum (fun n r => r ∈ registeredOrderExclusions n)
+      (fun w least minimum knot unit listed =>
+        orderExclusion_contradicts_minimum w listed least minimum knot unit)
       profileHints (fun n _ p _ r _ => profileHints_checked n p r) b length knot unit with done |
     ⟨n,width,p,profile,r,listed,unlowered,w,eligible,wKnot,wUnit,equiv⟩
   · exact .inl done
   · by_cases covered : p ∈ certifiedProfilesAfterCyclicLowering n
     · have kept : r ∈ ordersAfterCyclicLowering n p :=
-        List.mem_filter.mpr ⟨listed, by simpa using unlowered⟩
+        List.mem_filter.mpr ⟨listed, by
+          have absent : r ∉ registeredCyclicExclusions n :=
+            fun h => unlowered (registeredCyclicExclusions_subset n h)
+          simpa using absent⟩
       exact .inl (equiv.mpr (certifiedProfilesAfterCyclicLowering_sound n p covered r kept w eligible wKnot wUnit))
     by_cases verified : (⟨n,w⟩ : Braid) ∈ certifiedSignings
     · exact .inl (equiv.mpr (certifiedSignings_sound _ verified wKnot wUnit))
@@ -461,6 +465,22 @@ theorem reduce_to_unresolved_orders_after_cyclic_lowering (b : Braid) (length : 
         · exact .inl (equiv.mpr (Seven322223.Third.detects eligible wKnot wUnit))
     · exact .inr ⟨n,width,p,profile,covered,r,listed,unlowered,resolved,
         w,eligible,verified,wKnot,wUnit,equiv⟩
+
+/-- Restrict fourteen crossings after removing orders with a checked cyclic lowering. -/
+theorem reduce_to_unresolved_orders_after_cyclic_lowering (b : Braid) (length : b.word.length ≤ 14)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfilesAfterCyclicLowering n ∧
+      ∃ r ∈ ordersFor n p, r ∉ registeredCyclicExclusions n ∧ r ∉ certifiedOrders n ∧
+      ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
+        (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_to_unresolved_orders_after_symmetry_lowering b length knot unit with done |
+    ⟨n,width,p,profile,uncovered,r,listed,unlowered,unverified,w,eligible,unresolved,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · exact .inr ⟨n,width,p,profile,uncovered,r,listed,
+      fun h => unlowered (registeredCyclicExclusions_subset n h),unverified,
+      w,eligible,unresolved,wKnot,wUnit,equiv⟩
 
 /-- Restrict fourteen crossings after removing orders with a checked cyclic lowering. -/
 theorem reduce_to_unresolved_orders_without_cyclic_lowering (b : Braid) (length : b.word.length ≤ 14)

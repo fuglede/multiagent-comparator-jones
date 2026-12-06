@@ -1,3 +1,4 @@
+import Proofs.FourteenCrossingSevenCyclicExclusions
 import Proofs.FourteenCrossingCyclicExclusions
 import Proofs.FourteenCrossingProfiles.Five2642CyclicExclusions
 import Proofs.FourteenCrossingProfiles.Five3263CyclicExclusions
@@ -18,7 +19,9 @@ private theorem additionalRoutes_checked : checkCyclicLoweringRoutes 4 additiona
   rfl
 
 def registeredCyclicExclusions (n : Nat) : List (List Nat) :=
-  cyclicExclusions n ++ (if n = 4 then additionalRoutes.map Prod.fst else [])
+  cyclicExclusions n ++
+    if n = 4 then additionalRoutes.map Prod.fst
+    else if n = 6 then SevenCyclic.exclusions else []
 
 theorem cyclicExclusions_subset (n : Nat) : cyclicExclusions n ⊆ registeredCyclicExclusions n :=
   fun _ member => List.mem_append_left _ member
@@ -48,6 +51,9 @@ theorem not_least_of_registeredCyclicExclusion (w : BraidWord n)
   by_cases width : n = 4
   · subst n
     exact not_least_of_cyclicLoweringRoute w additionalRoutes_checked (by simpa using additional)
-  · simp [width] at additional
+  · by_cases seven : n = 6
+    · subst n
+      exact SevenCyclic.not_least_of_exclusion w (by simpa using additional)
+    · simp [width, seven] at additional
 
 end Jones.FourteenCrossing
