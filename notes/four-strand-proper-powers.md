@@ -1749,15 +1749,19 @@ has no coefficient in those degrees. The resulting theorem
 signed first-generator prefix through the fifth run whenever exactly
 five of the seven squared runs are longer.
 
-For the other prefixes, write `X=P+E`. The existing long-run sign
-profiles bound `D` below by the maximum of
+For the other prefixes, write `X=P+E`. The Lean theorem
+`fiveLongSecondFifth_fourth_bounds` uses the long-run sign profiles to bound `D` below by the maximum of
 `3, T+3, E*X*T+3, E*X*T+E*P+3` when `D>0`, and above by the minimum
 of `-3, T-3, E*X*T-3, E*X*T+E*P-3` when `D<0`. One of `P` and `T`
 is fixed in each of the cases from the prefix-or-sum theorem, giving
 affine bounds in the other parameter. Exploratory Lean evaluation found
 out-of-range coefficients when splitting that parameter into two tails
 and a finite interval of fixed values. Coverage and coefficient
-certificates for those other prefixes remain to be proved.
+certificates for those other prefixes remain to be proved. A second
+exploratory Lean calculation tested the second and third derivatives on
+smaller collections of affine regions. One derivative already has
+strict coefficient sign on most regions, leaving a smaller set for
+Laurent coefficient certificates.
 
 Both zero-prefix modules elaborate with the pinned Lean toolchain and
 pass targeted kernel replay. The certificate and braid-level theorem use
