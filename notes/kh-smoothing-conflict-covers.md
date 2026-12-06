@@ -105,3 +105,10 @@ diagonals that undo same-side loop splits joins one component per
 diagonal. The formulas and their dependencies passed targeted builds,
 independent kernel replay, and the permitted-axiom audit.
 [Euler coefficient formula](../Proofs/SingletonSplitEuler.lean)
+
+For two loops on the chosen first side, the diagonal of one has distinct
+endpoint labels in the individual split of the other precisely when
+the two crossings coincide. Thus each reversed diagonal changes exactly
+its own coordinate in the list of single-split circle labels. This
+coordinate calculation passed independent kernel replay and the
+permitted-axiom audit.

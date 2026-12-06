@@ -70,6 +70,47 @@ def singletonSplitSignature (b : Braid) (bits : Fin b.word.length → Bool)
   circleRepresentative (rows b.word bits) x ::
     left.map (fun i => circleRepresentative (rows b.word (switchedCodeFrom bits [i])) x)
 
+private theorem crossingDiagonal_connected_iff_loop (b : Braid) (bits : Fin b.word.length → Bool)
+    (i : Fin b.word.length) :
+    Connected (closedEdges (rows b.word bits)) (crossingDiagonal b i).1 (crossingDiagonal b i).2 ↔ LoopAt b bits i := by
+  have compare := (BraidSaddleConnectivity.source_connected_iff_diagonal (orientedRows b.word bits)
+    (rowAt_spec b.word bits i)).symm
+  simpa [crossingDiagonal, LoopAt, saddleTails, BraidSaddleConnectivity.graph, atCrossing, rows] using compare
+
+/-- A reversed diagonal of a same-side loop changes exactly its own
+single-split label coordinate. -/
+theorem singleton_split_label_separates_same_side_loop_iff (b : Braid) (bits : Fin b.word.length → Bool)
+    {i j : Fin b.word.length} (loopI : LoopAt b bits i) (loopJ : LoopAt b bits j)
+    (same : smoothingTag b bits i = smoothingTag b bits j) :
+    let rowsJ := rows b.word (switchedCodeFrom bits [j])
+    circleRepresentative rowsJ (crossingDiagonal b i).1 ≠
+      circleRepresentative rowsJ (crossingDiagonal b i).2 ↔ i = j := by
+  let state := switchedCodeFrom bits [j]
+  have endpoints := crossingDiagonal_endpoints b i
+  have compare := connected_iff_circleRepresentative_eq (rows b.word state)
+    (by simpa [rows] using endpoints.1) (by simpa [rows] using endpoints.2)
+  change (¬ circleRepresentative (rows b.word state) (crossingDiagonal b i).1 =
+    circleRepresentative (rows b.word state) (crossingDiagonal b i).2) ↔ i = j
+  rw [← compare, crossingDiagonal_connected_iff_loop]
+  by_cases equal : i = j
+  · subst i
+    have shape : state = toggle bits j := by
+      funext t
+      simp [state, toggle, switchedCodeFrom]
+    rw [shape]
+    exact ⟨fun _ => rfl, fun _ => (split_partitions b.word bits j ((toggle_splits_iff b.word bits j).mpr loopJ)).1⟩
+  · have reversed : j ≠ i := Ne.symm equal
+    have nd : ([j, i] : List (Fin b.word.length)).Nodup := by simp [reversed]
+    have vertexLoop (k : Fin b.word.length) (mem : k ∈ [j, i]) : LoopAt b bits k ∧
+        smoothingTag b bits k = smoothingTag b bits j := by
+      rcases (by simpa using mem : k = j ∨ k = i) with rfl | rfl
+      · exact ⟨loopJ, rfl⟩
+      · exact ⟨loopI, same⟩
+    have maximal := same_side_loops_split_from b bits [j, i] nd (smoothingTag b bits j)
+      (fun k hk => (vertexLoop k hk).2) (fun k hk => (vertexLoop k hk).1)
+    have compatible := ((maximal_switches_from_iff_independent nd).mp maximal).2 j (by simp) i (by simp) reversed
+    exact ⟨fun h => (h compatible).elim, fun h => (equal h).elim⟩
+
 private theorem singletonSplitSignature_eq_iff (b : Braid) (bits : Fin b.word.length → Bool)
     (left : List (Fin b.word.length)) {x y : Vertex}
     (hx : x ∈ closedVertices b.gaps b.word.length) (hy : y ∈ closedVertices b.gaps b.word.length) :
