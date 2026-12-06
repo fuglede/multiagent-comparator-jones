@@ -41,3 +41,5 @@ The four residue checks use a packed cache of the seven-strand model. Lean check
 The same comparison certifies the five-strand profile `[7,2,3,2]`. Lean compares its 24 listed unsigned orders with the normalized enumeration, then uses four batches of six orders to check that no signing passes the packed Jones trace. The packed cache for the 42-state five-strand model is checked against its original table as well.
 
 The five-strand profiles `[7,3,2,2]` and `[6,2,4,2]` have 45 and 36 unsigned orders. For each profile, Lean verifies the lowering hints and a table of Artin and Markov shortenings. The packed trace rejects all signings outside those tables, so the global reduction excludes both profiles. It also excludes every five-strand profile that fails the reflection bound, since those profiles have empty unsigned covers.
+
+Four checked shortenings and the packed trace comparison eliminate the nine unsigned orders of `[6,2,2,4]`. Lean checks that the reflected seed enumeration for `[4,2,2,6]` is empty.

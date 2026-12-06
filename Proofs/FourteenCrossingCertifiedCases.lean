@@ -1,4 +1,5 @@
 import Proofs.FourteenCrossingFiveLongProfiles
+import Proofs.FourteenCrossingProfiles.Five6224OrderCover
 import Proofs.FourteenCrossingProfiles.Five6242OrderCover
 import Proofs.FourteenCrossingProfiles.Five7232OrderCover
 import Proofs.FourteenCrossingProfiles.Five7322OrderCover
@@ -16,8 +17,13 @@ open AdjacentProjection ThirteenCrossing
 private def emptyFiveProfiles : List (List Nat) :=
   (TwelveCrossing.multiplicityProfiles 4 6).filter fun p => !reflectionProfilePass 4 p
 
+private theorem noOrders4226 : ordersFor 4 [4,2,2,6] = [] := by
+  rw [ordersFor_eq_reflectedSeeds 4 2 [4,2,2,6] (by decide) (by decide)]
+  decide +kernel
+
 def certifiedProfiles (n : Nat) : List (List Nat) :=
-  if n = 4 then [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2]] ++ emptyFiveProfiles
+  if n = 4 then
+    [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2], [6,2,2,4], [4,2,2,6]] ++ emptyFiveProfiles
   else if n = 6 then
     [4,2,2,2,2,2] :: [3,2,2,2,2,3] :: [3,2,3,2,2,2] :: emptySevenProfiles
   else []
@@ -52,10 +58,11 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
     PackedOrdersCovered n (ordersFor n p) (profileHints n p) := by
   by_cases width : n = 4
   · subst n
-    change p ∈ [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2]] ++ emptyFiveProfiles at listed
+    change p ∈ [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2], [6,2,2,4], [4,2,2,6]] ++
+      emptyFiveProfiles at listed
     rcases List.mem_append.mp listed with covered | empty
     · simp only [List.mem_cons,List.not_mem_nil,or_false] at covered
-      rcases covered with rfl | rfl | rfl | rfl | rfl
+      rcases covered with rfl | rfl | rfl | rfl | rfl | rfl | rfl
       · intro r hr
         simpa [profileHints] using covered8222 r hr
       · intro r hr
@@ -66,6 +73,10 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
         simpa [profileHints] using Five7322.covered r hr
       · intro r hr
         simpa [profileHints] using Five6242.covered r hr
+      · intro r hr
+        simpa [profileHints,Five6224.hints] using Five6224.covered r hr
+      · intro r hr
+        simp [noOrders4226] at hr
     · have failed : reflectionProfilePass 4 p = false := by
         simpa using (List.mem_filter.mp empty).2
       intro r hr
