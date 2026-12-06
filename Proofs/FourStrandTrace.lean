@@ -1,4 +1,5 @@
 import Proofs.FourStrandSmoothing
+import Proofs.BraidMirror
 import Init.Grind
 
 /-!
@@ -336,6 +337,41 @@ theorem pairedTrace_eq_folded (q qi : K) (h : q * qi = 1) (w : BraidWord 3) :
       have basis : scale2 qi u = fun j => scale j * u j := funext (rescale u)
       rwa [basis] at move
   simp only [pairedTrace, trace2, diagonal2, action2, foldedBurauTrace, diagonal]
+
+private theorem word3_mirror (d q qi : K) (w : BraidWord 3) (u : Column3 K) :
+    word3 d (generatorWeight q qi) (w.map Crossing.mirror) u =
+      word3 d (generatorWeight qi q) w u := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    cases c with
+    | mk index sign =>
+      cases sign <;> simp only [List.map_cons,word3,Crossing.mirror,Sign.flip,generatorWeight,ih]
+
+private theorem word2_mirror (d q qi : K) (w : BraidWord 3) (u : Column2 K) :
+    word2 d (generatorWeight q qi) (w.map Crossing.mirror) u =
+      word2 d (generatorWeight qi q) w u := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    cases c with
+    | mk index sign =>
+      cases sign <;> simp only [List.map_cons,word2,Crossing.mirror,Sign.flip,generatorWeight,ih]
+
+/-- Mirroring a four-strand word exchanges the two reciprocal Burau
+parameters on both blocks, at parameters supplied as squares. -/
+theorem burauTraces_mirror_squares (q qi : K) (h : q*qi = 1) (w : BraidWord 3) :
+    standardBurauTrace (qi^2) (q^2) (w.map Crossing.mirror) = standardBurauTrace (q^2) (qi^2) w ∧
+      foldedBurauTrace (qi^2) (q^2) (w.map Crossing.mirror) = foldedBurauTrace (q^2) (qi^2) w := by
+  have inv : qi*q = 1 := (CommSemiring.mul_comm _ _).trans h
+  have loop : -q-qi = -qi-q := by grind only
+  constructor
+  · rw [← burauTrace_eq_standard q qi h, ← burauTrace_eq_standard qi q inv]
+    simp only [burauTrace,trace3,diagonal3,word3_mirror]
+    rw [loop]
+  · rw [← pairedTrace_eq_folded q qi h, ← pairedTrace_eq_folded qi q inv]
+    simp only [pairedTrace,trace2,diagonal2,word2_mirror]
+    rw [loop]
 
 private def trivialWeight (d : K) : Matching → K
   | .through => d ^ 4 - 3 * d ^ 2 + 1

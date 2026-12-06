@@ -15,7 +15,8 @@ namespace Jones.TL₄
 open Lean.Grind SparseLaurent MatrixTraceDerivatives
 attribute [local instance] Lean.Grind.Ring.intCast
 
-private theorem evaluate_reindex (t : Rat) (ht : t ≠ 0) (p : Polynomial) (scale shift : Int) :
+/-- Evaluation after an affine change of Laurent degrees. -/
+theorem evaluate_reindex (t : Rat) (ht : t ≠ 0) (p : Polynomial) (scale shift : Int) :
     evaluate t (reindex p scale shift) = t^shift * evaluate (t^scale) p := by
   induction p with
   | nil => exact (Rat.mul_zero _).symm
@@ -485,6 +486,17 @@ private theorem same_jones_of_twiceNegative_five (u v : BraidWord 3) (wr : writh
     rw [(evaluate_fullTwistTracePolynomials t ht _ (-2)).2,
       (evaluate_fullTwistTracePolynomials t ht _ (-2)).2,evaluate_congr t (congrFun f)]
 
+/-- The two exact seed trace identities imply unit Jones polynomial
+for the normalized writhe-one fifth power. -/
+theorem normalized_fifthPower_unitJones_of_seed_traces (w : BraidWord 3) (wr : writhe w = 5)
+    (s : coefficient (standardTracePolynomial w) = coefficient [(2,-1)])
+    (f : coefficient (foldedTracePolynomial w) = coefficient [(2,-1),(3,1)]) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 w).flatten⟩ = oneCoefficient := by
+  rw [← fifthPowerExampleSeed_traces.1] at s
+  rw [← fifthPowerExampleSeed_traces.2] at f
+  exact (same_jones_of_twiceNegative_five w fifthPowerExampleSeed wr s f).trans
+    (jonesCoefficient_eq_one_of_isUnknot fifthPowerExample_isUnknot)
+
 /-- For a normalized writhe-one four-strand fifth power with knot
 closure, the unit Jones condition is equivalent to the two exact seed
 trace formulas. -/
@@ -498,9 +510,6 @@ theorem normalized_fifthPower_unitJones_iff_seed_traces (w : BraidWord 3) (wr : 
     exact ⟨normalized_fifthPower_seed_standardTrace w wr knot unit,
       normalized_fifthPower_seed_foldedTrace w wr knot unit⟩
   · rintro ⟨s,f⟩
-    rw [← fifthPowerExampleSeed_traces.1] at s
-    rw [← fifthPowerExampleSeed_traces.2] at f
-    exact (same_jones_of_twiceNegative_five w fifthPowerExampleSeed wr s f).trans
-      (jonesCoefficient_eq_one_of_isUnknot fifthPowerExample_isUnknot)
+    exact normalized_fifthPower_unitJones_of_seed_traces w wr s f
 
 end Jones.TL₄

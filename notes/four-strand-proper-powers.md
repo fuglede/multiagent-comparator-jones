@@ -404,3 +404,30 @@ The changed modules compiled and passed targeted kernel replay at Lean
 4.36.0. The residue and seven-crossing developments still compile.
 The exact folded trace, trefoil comparison, and equivalence use only
 Comparator-permitted axioms. Task lint and whitespace checks passed.
+
+## Both writhe signs
+
+Mirroring reverses the Laurent degrees in both Burau traces. In the
+Temperley–Lieb description it exchanges the two generator weights
+and preserves the loop value. The checked change of basis translates
+this to reciprocal Burau parameters. Laurent separation on squared
+parameters gives the coefficient identity at every degree.
+
+For writhe `s = ±1`, the normalized fifth power has unit Jones
+polynomial exactly when the seed traces are `-t^(2*s)` and
+`t^(3*s) - t^(2*s)`. The standard Burau characteristic polynomial of the
+seed is `(x + t^(2*s))(x^2 + t^(3*s))` at regular rational parameters.
+The seed has the Jones polynomial of the trefoil with crossing sign
+`s`. The normalized trace criterion requires no knot hypothesis since
+unit Jones coefficients imply a knot closure by evaluation at one.
+
+Combining normalization, the seven-crossing detection proof, and
+both exact trace identities gives a single necessary condition for
+any remaining signed proper-power counterexample at writhe `±1`.
+It must have a normalized fifth-power seed with at least nine
+crossings, the two prescribed traces, and a knot closure with the
+Jones polynomial of the corresponding trefoil.
+
+Lean 4.36.0 compiled the changed modules and replayed them in the
+kernel. The mirror, Jones-at-one, and normalized-seed results use
+only Comparator-permitted axioms. Task lint and whitespace checks passed.

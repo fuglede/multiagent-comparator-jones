@@ -284,4 +284,22 @@ theorem mirror_doubleFullTwist (w : BraidWord 3) :
   simp only [List.map_append, ArtinWord.ofWord_append, d, ofWord_fullTwist_mirror,
     ← ArtinWord.ofWord_inv]
 
+/-- The four-strand writhe changes sign under mirroring. -/
+theorem writhe_mirror_eq (w : BraidWord 3) : writhe (w.map Crossing.mirror) = -writhe w := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    change (Crossing.mirror c).sign.exponent+writhe (w.map Crossing.mirror) =
+      -(c.sign.exponent+writhe w)
+    rw [ih]
+    cases h : c.sign <;> simp only [Crossing.mirror,h,Sign.flip,Sign.exponent] <;> omega
+
+/-- Mirroring a power with two positive full twists gives the power of
+the mirrored seed with two negative full twists, up to Markov equivalence. -/
+theorem mirror_doubleFullTwist_power (w : BraidWord 3) (n : Nat) :
+    MarkovEquivalent (⟨3,addSignedFullTwists 2 (List.replicate n w).flatten⟩ : Braid).mirror
+      ⟨3,addSignedFullTwists (-2) (List.replicate n (w.map Crossing.mirror)).flatten⟩ := by
+  have move := (mirror_doubleFullTwist (List.replicate n w).flatten).markov
+  simpa [Braid.mirror] using move
+
 end Jones.TL₄
