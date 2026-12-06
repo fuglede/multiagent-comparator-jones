@@ -80,6 +80,17 @@ def binaryPairConflictRank (left right : List (Bool × Bool)) : Nat :=
   else if left.any (fun a => right.any (binaryPairDot a)) then 1
   else 0
 
+/-- A rank-two binary matrix uses an independent pair from each side. -/
+theorem binaryPairConflictRank_eq_two_iff_independent_pairs (left right : List (Bool × Bool)) :
+    binaryPairConflictRank left right = 2 ↔
+      (∃ a ∈ left, ∃ b ∈ left, binaryPairDet a b = true) ∧
+        (∃ c ∈ right, ∃ d ∈ right, binaryPairDet c d = true) := by
+  rw [← binaryPairsSpanTwo_eq_true, ← binaryPairsSpanTwo_eq_true, ← Bool.and_eq_true]
+  unfold binaryPairConflictRank
+  split
+  · simp_all
+  · split <;> simp_all
+
 /-- The selected matrix cannot have rank larger than either side. -/
 theorem binaryPairConflictRank_le_length (left right : List (Bool × Bool)) :
     binaryPairConflictRank left right ≤ left.length ∧ binaryPairConflictRank left right ≤ right.length := by

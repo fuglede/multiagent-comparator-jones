@@ -205,6 +205,12 @@ theorem cornerQuantum_of_one_circle (b : Braid) (base : Bool)
     simp only [cornerQuantum, Bool.false_eq_true, ite_false, ite_true, lowerDegree, upperDegree,
       freeCircles_const_code, oneCircle, Nat.sub_self, Int.natCast_zero, quantumShift, homologicalDegree] <;> omega
 
+/-- Switching precisely the caps gives one circle in each column. -/
+theorem cornerCaps_switch_componentCount (b : Braid) (base : Bool) :
+    componentCount (rows b.word (switchedCode base (cornerCapCrossings b base))) = b.gaps + 1 := by
+  rw [show switchedCode base (cornerCapCrossings b base) = verticalCode b from
+    switchedCode_selectedCrossings base (verticalCode b), vertical_resolution_circles]
+
 /-- The number of caps in a one-circle corner equals the braid gaps
 plus twice the number of merges encountered on the way to the vertical resolution. -/
 theorem cornerCaps_eq_gaps_add_twice_merges (b : Braid) (base : Bool)
@@ -214,8 +220,7 @@ theorem cornerCaps_eq_gaps_add_twice_merges (b : Braid) (base : Bool)
   obtain ⟨merges, loss⟩ := switchedFrom_deficit_even b (fun _ => base) (cornerCapCrossings b base) nd
   change componentCount (rows b.word (switchedCode base (cornerCapCrossings b base))) + 2 * merges =
     componentCount (cornerRows b.word base) + (cornerCapCrossings b base).length at loss
-  rw [show switchedCode base (cornerCapCrossings b base) = verticalCode b from
-      switchedCode_selectedCrossings base (verticalCode b), vertical_resolution_circles, oneCircle] at loss
+  rw [cornerCaps_switch_componentCount, oneCircle] at loss
   exact ⟨merges, by omega⟩
 
 theorem cornerCaps_le_gaps_add_two_of_no_cap_conflict_minor (b : Braid) (base : Bool)
@@ -229,8 +234,7 @@ theorem cornerCaps_le_gaps_add_two_of_no_cap_conflict_minor (b : Braid) (base : 
   intro tooMany
   have tooFew : componentCount (rows b.word (switchedCode base caps)) + 4 ≤
       componentCount (cornerRows b.word base) + caps.length := by
-    rw [show switchedCode base caps = verticalCode b from
-      switchedCode_selectedCrossings base (verticalCode b), vertical_resolution_circles, oneCircle]
+    rw [cornerCaps_switch_componentCount b base, oneCircle]
     obtain ⟨merges, balance⟩ := cornerCaps_eq_gaps_add_twice_merges b base oneCircle
     change caps.length = b.gaps + 2 * merges at balance
     change ¬ caps.length ≤ b.gaps + 2 at tooMany

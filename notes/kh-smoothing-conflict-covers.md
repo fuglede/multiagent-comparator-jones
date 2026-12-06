@@ -197,3 +197,32 @@ arbitrary pivot.
 The affected modules compiled and passed targeted kernel replay with
 Lean 4.36.0. The axiom audit reported only the three Comparator-permitted
 axioms. Task lint passed.
+
+## Normalizing the rank-two remainder
+
+In a repeated-generator all-loop corner, a zero row or column would
+be an isolated crossing and hence a singleton generator. The endpoint
+bound gives a side with exactly two occupied nonzero types. Use those
+types as the coordinate basis and group the opposite types by
+multiplicity. The determinant bounds then exclude the disjoint and
+five-type cases in arbitrary crossing order.
+
+The full challenge now reduces to rank at least three and the three
+four-type path families at rank two. This reduction applies after
+choosing the all-loop smoothing and removing singleton generators.
+[Rank-two normal form](../Proofs/AllLoopRankTwoNormalForm.lean) ·
+[Equivalent remaining cases](../Proofs/AllLoopCounterexampleReduction.lean)
+
+The cap count is at most the number of gaps plus twice the full
+conflict rank. At rank two, a nonzero coefficient at inward distance
+twice the word length minus six forces exactly two vertical smoothings
+when the Jones polynomial is a unit. Since every generator occurs at
+least twice, the word then has at most twelve crossings. Lean also
+expresses that coefficient as a sum over binary types. A selection
+with more than three omitted crossings plus merges has zero weight.
+[Cap bound](../Proofs/AllLoopCapRank.lean) ·
+[Far inward coefficient](../Proofs/AllLoopFarCoefficient.lean)
+
+These modules and the updated reduction passed targeted kernel replay
+with Lean 4.36.0. The axiom audit reported only the three
+Comparator-permitted axioms. Task lint passed.
