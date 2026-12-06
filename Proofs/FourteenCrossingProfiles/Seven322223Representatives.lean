@@ -8,7 +8,7 @@ open AdjacentProjection ThirteenCrossing
 
 private def first : List Nat := [0,0,1,0,3,2,1,4,3,2,5,4,5,5]
 private def second : List Nat := [0,0,1,0,2,1,5,4,3,2,5,5,4,3]
-private def third : List Nat := [0,0,1,0,2,1,5,4,3,2,5,4,3,5]
+private def third : List Nat := [0,0,1,0,2,1,4,3,2,5,4,3,5,5]
 
 def representatives : List (List Nat) := [first,second,third]
 
@@ -16,13 +16,13 @@ private def routes : List (List Nat × List HeadCycle × List Nat) := [
   ([0,0,1,0,3,2,1,5,4,3,2,5,4,5], [.expose 6], first),
   (first, [], first),
   (second, [], second),
-  (third, [], third),
+  ([0,0,1,0,2,1,5,4,3,2,5,4,3,5], [.expose 5], third),
   ([0,0,1,0,2,1,4,3,2,5,5,4,3,5], [.insert 5], second),
-  ([0,0,1,0,2,1,4,3,2,5,4,3,5,5], [.insert 5], third),
+  (third, [], third),
   ([0,0,1,0,2,1,3,2,5,5,4,3,5,4], [.insert 5,.insert 5], second),
-  ([0,0,1,0,2,1,3,2,5,4,3,5,5,4], [.insert 5,.insert 5], third),
+  ([0,0,1,0,2,1,3,2,5,4,3,5,5,4], [.insert 5], third),
   ([0,0,1,0,2,1,3,2,5,4,3,5,4,5], [.insert 7,.insert 5,.insert 5], second),
-  ([0,0,1,0,2,1,3,2,4,3,5,5,4,5], [.insert 7,.insert 5,.insert 5], third),
+  ([0,0,1,0,2,1,3,2,4,3,5,5,4,5], [.insert 7,.insert 5], third),
   ([0,0,1,0,2,1,3,2,4,3,5,4,5,5], [.insert 7,.insert 7,.insert 5,.insert 5], second)]
 
 private theorem orders_eq : ordersFor 6 [3,2,2,2,2,3] = routes.map Prod.fst := by
