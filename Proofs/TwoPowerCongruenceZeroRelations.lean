@@ -14,7 +14,7 @@ open ComponentGraph (Connected)
 def rowSources (a : Fin c → Int) : List (Fin c) :=
   (List.finRange c).filter fun s => a s != 0
 
-private theorem dot_rowSources (a x : Fin c → Int) :
+theorem dot_rowSources (a x : Fin c → Int) :
     dot (rowSources a) a x = dot (List.finRange c) a x := by
   have every (cols : List (Fin c)) :
       dot (cols.filter fun s => a s != 0) a x = dot cols a x := by
@@ -150,26 +150,21 @@ private theorem sum_row_solutions (a : Fin r → Fin c → Int) (b : Fin r → I
       simp only [flipped,ite_false,Int.mul_zero,Int.add_zero,List.mem_cons,same,false_or]
       rw [← Int.mul_assoc,Int.mul_comm (coeff i) m]
 
-/-- A mod-four solution lifts with an odd denominator if unit zero-target
-rows have at most two sources and the relations they impose separate
-the nonzero targets. The latter must be odd. -/
-theorem odd_denominator_of_separated_zero_target_pairs (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1)
+private theorem odd_denominator_of_separated_parity_lift (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (oddTarget : ∀ i, b i ≠ 0 → b i % 2 = 1)
-    (pairs : ∀ i, b i = 0 → (rowSources (a i)).length ≤ 2)
-    (separate : ZeroTargetSeparates a b)
-    (modFour : Soluble 2 (List.finRange r) a b) :
+    (separate : ZeroTargetSeparates a b) {x f : Fin c → Int}
+    (sol : ∀ i ∈ List.finRange r, (2 : Int) ∣ b i - dot (List.finRange c) (a i) x)
+    (parity : ∀ s, (2 : Int) ∣ x s - f s)
+    (homogeneous : ∀ i, b i = 0 → dot (List.finRange c) (a i) f = 0) :
     SolubleWithOddDenominator (List.finRange r) a b := by
-  obtain ⟨x,sol⟩ := modFour
   classical
-  let f := oddRepresentative ∘ x
   let rounded (i : Fin r) (s : Fin c) := if rowRegion a b i s then f s else 0
   let coeff (i : Fin r) := dot (List.finRange c) (a i) f
   let rows := (List.finRange r).filter fun i => b i != 0
   have row_mem (i : Fin r) : i ∈ rows ↔ b i ≠ 0 := by simp [rows]
   have odd (i : Fin r) (hi : i ∈ rows) : coeff i % 2 = 1 := by
-    have d := Int.dvd_trans (by decide : (2 : Int) ∣ (2 : Int)^2) (sol i (List.mem_finRange i))
-    have same := dot_mod_right (List.finRange c) 2 (a i) x f (fun s _ => round_parity (x s))
+    have d := sol i (List.mem_finRange i)
+    have same := dot_mod_right (List.finRange c) 2 (a i) x f (fun s _ => parity s)
     have target := oddTarget i ((row_mem i).mp hi)
     change dot (List.finRange c) (a i) f % 2 = 1
     omega
@@ -188,10 +183,7 @@ theorem odd_denominator_of_separated_zero_target_pairs (a : Fin r → Fin c → 
           have rowEq : dot (List.finRange c) (a k) (rounded i) = coeff k :=
             dot_on_row_eq _ _ _ (fun s ks =>
               ite_eq_left ⟨root,hit,.trans path (zero_target_relation a b zero kt ks)⟩)
-          have mod : (4 : Int) ∣ dot (List.finRange c) (a k) x := by
-            have d := sol k (List.mem_finRange k)
-            simpa [zero] using d
-          exact rowEq.trans (round_homogeneous (a k) x (unitMatrix k) (pairs k zero) mod)
+          exact rowEq.trans (homogeneous k zero)
         · rw [dot_on_row_eq (a k) (rounded i) (fun _ => 0) (fun s hs =>
             ite_eq_right (fun linked => touches ⟨s,hs,linked⟩)),dot_zero]
       · rw [dot_on_row_eq (a k) (rounded i) (fun _ => 0) (fun s hs =>
@@ -201,6 +193,97 @@ theorem odd_denominator_of_separated_zero_target_pairs (a : Fin r → Fin c → 
   refine ⟨m,y,hm,fun k _ => ?_⟩
   by_cases zero : b k = 0 <;> simpa [row_mem,zero] using eq k
 
+/-- A mod-four solution lifts with an odd denominator if unit zero-target
+rows have at most two sources and the relations they impose separate
+the nonzero targets. The latter must be odd. -/
+theorem odd_denominator_of_separated_zero_target_pairs (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1)
+    (oddTarget : ∀ i, b i ≠ 0 → b i % 2 = 1)
+    (pairs : ∀ i, b i = 0 → (rowSources (a i)).length ≤ 2)
+    (separate : ZeroTargetSeparates a b)
+    (modFour : Soluble 2 (List.finRange r) a b) :
+    SolubleWithOddDenominator (List.finRange r) a b := by
+  obtain ⟨x,sol⟩ := modFour
+  apply odd_denominator_of_separated_parity_lift a b oddTarget separate
+    (x := x) (f := oddRepresentative ∘ x)
+  · intro i hi
+    exact Int.dvd_trans (by decide : (2 : Int) ∣ (2 : Int)^2) (sol i hi)
+  · exact fun s => round_parity (x s)
+  · intro i zero
+    have mod : (4 : Int) ∣ dot (List.finRange c) (a i) x := by
+      have d := sol i (List.mem_finRange i)
+      simpa [zero] using d
+    exact round_homogeneous (a i) x (unitMatrix i) (pairs i zero) mod
+
+private theorem unit_mul_mod_two {a : Int} (sign : a = 1 ∨ a = -1) (x : Int) :
+    (a * x) % 2 = x % 2 := by
+  rcases sign with rfl | rfl <;> simp [Int.neg_one_mul]
+
+private theorem pair_parities {a b x y : Int} (first : a = 1 ∨ a = -1) (second : b = 1 ∨ b = -1)
+    (even : (2 : Int) ∣ a*x + b*y) : x % 2 = y % 2 := by
+  have residue := Int.dvd_iff_emod_eq_zero.mp even
+  rw [Int.add_emod,unit_mul_mod_two first,unit_mul_mod_two second] at residue
+  omega
+
+private theorem signed_parity {g : Int} (odd : g % 2 = 1) (x : Int) :
+    (2 : Int) ∣ x - g * (x % 2) := by
+  rw [Int.dvd_iff_emod_eq_zero,Int.sub_emod,Int.mul_emod,odd,Int.one_mul]
+  simp
+
+private theorem signed_parity_homogeneous (a x g : Fin c → Int)
+    (unitMatrix : ∀ s, (a s).natAbs ≤ 1) (size : (rowSources a).length ≤ 2)
+    (even : (2 : Int) ∣ dot (List.finRange c) a x)
+    (homogeneous : dot (List.finRange c) a g = 0) :
+    dot (List.finRange c) a (fun s => g s * (x s % 2)) = 0 := by
+  rw [← dot_rowSources a x] at even
+  rw [← dot_rowSources a g] at homogeneous
+  rw [← dot_rowSources a]
+  have sign (s : Fin c) (hs : s ∈ rowSources a) : a s = 1 ∨ a s = -1 :=
+    sign_of_unit (unitMatrix s) (by simpa using (List.mem_filter.mp hs).2)
+  cases eq : rowSources a with
+  | nil => rfl
+  | cons s cols =>
+    have ss := sign s (eq ▸ List.mem_cons_self)
+    rw [eq] at even homogeneous
+    cases cols with
+    | nil =>
+      change (2 : Int) ∣ a s*x s + 0 at even
+      have evenX := Int.dvd_iff_emod_eq_zero.mp even
+      rw [Int.add_zero,unit_mul_mod_two ss] at evenX
+      change a s * (g s * (x s % 2)) + 0 = 0
+      simp [evenX]
+    | cons t cols =>
+      have ts := sign t (eq ▸ List.mem_cons_of_mem _ List.mem_cons_self)
+      have empty : cols = [] := by
+        apply List.eq_nil_of_length_eq_zero
+        rw [eq,List.length_cons,List.length_cons] at size
+        omega
+      subst cols
+      change (2 : Int) ∣ a s*x s + (a t*x t + 0) at even
+      have agree := pair_parities ss ts (by simpa only [Int.add_zero] using even)
+      change a s*g s + (a t*g t + 0) = 0 at homogeneous
+      change a s * (g s * (x s % 2)) + (a t * (g t * (x t % 2)) + 0) = 0
+      rw [agree,← Int.mul_assoc,← Int.mul_assoc,Int.add_zero,← Int.add_mul]
+      simp only [Int.add_zero] at homogeneous
+      rw [homogeneous,Int.zero_mul]
+
+/-- If the homogeneous pair rows admit a simultaneous assignment
+of odd coordinates, the separated system lifts from modulus two. -/
+theorem odd_denominator_of_separated_balanced_zero_target_pairs (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1)
+    (oddTarget : ∀ i, b i ≠ 0 → b i % 2 = 1)
+    (pairs : ∀ i, b i = 0 → (rowSources (a i)).length ≤ 2)
+    (separate : ZeroTargetSeparates a b)
+    (g : Fin c → Int) (oddSigns : ∀ s, g s % 2 = 1)
+    (balances : ∀ i, b i = 0 → dot (List.finRange c) (a i) g = 0)
+    (modTwo : Soluble 1 (List.finRange r) a b) : SolubleWithOddDenominator (List.finRange r) a b := by
+  obtain ⟨x,sol⟩ := modTwo
+  apply odd_denominator_of_separated_parity_lift a b oddTarget separate
+    (x := x) (f := fun s => g s * (x s % 2)) sol (fun s => signed_parity (oddSigns s) (x s))
+  intro i zero
+  have even : (2 : Int) ∣ dot (List.finRange c) (a i) x := by simpa [zero] using sol i (List.mem_finRange i)
+  exact signed_parity_homogeneous (a i) x g (unitMatrix i) (pairs i zero) even (balances i zero)
+
 /-- Check row size and separation of the nonzero equations by the
 zero-target support graph. -/
 def checkSeparatedZeroTargetPairs (a : Fin r → Fin c → Int) (b : Fin r → Int) : Bool :=
@@ -209,11 +292,9 @@ def checkSeparatedZeroTargetPairs (a : Fin r → Fin c → Int) (b : Fin r → I
     ((supportBlocks (zeroTargetMatrix a b)).all fun B =>
       decide ((rows.filter fun i => b i != 0 && (blockColumns c B).any fun s => a i s != 0).length ≤ 1))
 
-theorem threshold_none_of_checkSeparatedZeroTargetPairs (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (checked : checkSeparatedZeroTargetPairs a b = true)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1)
-    (oddTarget : ∀ i, b i ≠ 0 → b i % 2 = 1)
-    (modFour : Soluble 2 (List.finRange r) a b) : threshold r c a b = none := by
+theorem separated_zero_target_pair_conditions (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (checked : checkSeparatedZeroTargetPairs a b = true) :
+    (∀ i, b i = 0 → (rowSources (a i)).length ≤ 2) ∧ ZeroTargetSeparates a b := by
   simp only [checkSeparatedZeroTargetPairs,Bool.and_eq_true] at checked
   obtain ⟨short,disjoint⟩ := checked
   have pairs (i : Fin r) (zero : b i = 0) : (rowSources (a i)).length ≤ 2 := by
@@ -234,6 +315,14 @@ theorem threshold_none_of_checkSeparatedZeroTargetPairs (a : Fin r → Fin c →
     have positive := List.length_pos_of_mem ti
     obtain ⟨k,single⟩ := List.length_eq_one_iff.mp (by omega : active.length = 1)
     exact (List.mem_singleton.mp (single ▸ ti)).trans (List.mem_singleton.mp (single ▸ tj)).symm
+  exact ⟨pairs,separate⟩
+
+theorem threshold_none_of_checkSeparatedZeroTargetPairs (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (checked : checkSeparatedZeroTargetPairs a b = true)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1)
+    (oddTarget : ∀ i, b i ≠ 0 → b i % 2 = 1)
+    (modFour : Soluble 2 (List.finRange r) a b) : threshold r c a b = none := by
+  obtain ⟨pairs,separate⟩ := separated_zero_target_pair_conditions a b checked
   exact (threshold_none_iff r c a b).mpr
     (odd_denominator_of_separated_zero_target_pairs a b unitMatrix oddTarget pairs separate modFour)
 
