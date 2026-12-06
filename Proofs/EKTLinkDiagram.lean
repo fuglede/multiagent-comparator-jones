@@ -1,5 +1,6 @@
 import Proofs.EKTHopfClasp
 import Proofs.SmoothingBlockReduction
+import Proofs.BracketPortGraph
 
 /-! Endpoint connections and orientations for the EKT link `LL₂(2)`. -/
 
@@ -165,6 +166,24 @@ def claspDiagramVertices (w : BraidWord 3) : List Vertex :=
   closedVertices 3 w.length ++
     (List.range fiveOneTwoDiagram.size).map (fun p => (w.length+1,p)) ++
     (List.range fiveOneTwoDiagram.size).map (fun p => (w.length+2,p))
+
+/-- Put the clasp and both tangle boxes in the port state sum, using the
+same vertices and attachments as the strand diagram. -/
+def claspPortDiagram (w : BraidWord 3) : PortBracket.Diagram :=
+  let height := w.length
+  let left := fiveOneTwoDiagram
+  let right := mirrorDiagram left
+  let boxWires (tag : Nat) (t : TangleDiagram) :=
+    t.wires.map fun (p,q) => ((tag,p),(tag,q))
+  let boxCrossings (tag : Nat) (t : TangleDiagram) :=
+    t.crossings.map fun c =>
+      (⟨(tag,c.ports.nw),(tag,c.ports.sw),(tag,c.ports.ne),(tag,c.ports.se),c.sign⟩ : PortBracket.Crossing)
+  ⟨claspDiagramVertices w,
+    w.zipIdx.flatMap (fun (c,r) => PortBracket.parallelWires r c.index) ++
+      attach (height+1) 0 height left ++ attach (height+2) 2 height right ++
+      boxWires (height+1) left ++ boxWires (height+2) right,
+    w.zipIdx.map (fun (c,r) => PortBracket.braidCrossing r c) ++
+      boxCrossings (height+1) left ++ boxCrossings (height+2) right⟩
 
 def ll₂Edges : List Edge := claspDiagramEdges claspWord
 

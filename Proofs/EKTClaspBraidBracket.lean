@@ -1,4 +1,5 @@
 import Proofs.EKTClaspBraidBigons
+import Proofs.EKTClaspPorts
 
 /-! Bracket and writhe comparisons for the EKT braid certificate. -/
 
@@ -23,5 +24,12 @@ theorem unitCandidateBraid_jones_eq_claspCode :
   funext e
   unfold Diagram.normalized
   rw [unitCandidateBraid_bracket_eq_claspCode]
+
+theorem unitCandidateBraid_jones_eq_portDrawing :
+    jonesCoefficient unitCandidateBraid = (claspPortDiagram unitCandidateClaspWord).normalized 3 := by
+  rw [unitCandidateBraid_jones_eq_claspCode]
+  funext e
+  unfold Diagram.normalized
+  rw [unitCandidateCode_bracket_eq_portDrawing]
 
 end Jones.EKT

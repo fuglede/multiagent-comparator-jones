@@ -852,6 +852,10 @@ exterior visit sequences on the two arcs. `EKTClaspBraidBigons.lean`
 uses cyclic cuts to check the required visit order and signs for all
 109 insertions. `EKTClaspBraidBracket.lean` combines the chain with
 the writhe check to identify `jonesCoefficient unitCandidateBraid`
-with the normalized 31-crossing Gauss bracket. Targeted kernel replay
-and the permitted-axiom audit passed. An exact identification of that
-Gauss bracket with the clasp Laurent calculation remains open.
+with the normalized 31-crossing Gauss bracket. `EKTClaspPorts.lean`
+identifies that bracket with the port diagram built from the clasp
+and the two explicit tangle boxes. It compares all 62 wire components
+and both weighted resolutions at each crossing. Targeted kernel
+replay and the permitted-axiom audit passed. The remaining coefficient
+step is to derive the factored clasp Laurent calculation from this
+port state sum.
