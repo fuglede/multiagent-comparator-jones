@@ -51,6 +51,33 @@ theorem sevenSquaredPrefixReflection_copies (a b c d e f g : KernelRun) (k : Fin
   have positions : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases positions with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
+/-- Nonempty runs remain nonempty under prefix duality. -/
+theorem sevenSquaredPrefixReflection_positive (a b c d e f g : KernelRun)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies) :
+    ∀ r ∈ [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g], 0 < r.copies := by
+  intro r mem
+  change r ∈ ([a,b,c,d,e,f].reverse.map KernelRun.dual)++[g] at mem
+  rcases List.mem_append.mp mem with reflected | last
+  · obtain ⟨s,hs,rfl⟩ := List.mem_map.mp reflected
+    exact positive s (List.mem_append_left [g] (List.mem_reverse.mp hs))
+  · have eq : r = g := by simpa using last
+    subst r
+    exact positive g (by simp)
+
+/-- Prefix duality transports the two specified single-square positions. -/
+theorem sevenSquaredPrefixReflection_fiveLong_bounds (a b c d e f g : KernelRun) (i j : Fin 7)
+    (bounds : ∀ k : Fin 7, let r := (#v[a,b,c,d,e,f,g])[k.val]
+      if k = i ∨ k = j then r.copies = 1 else 3 ≤ r.copies) (k : Fin 7) :
+    let r := (#v[f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g])[k.val]
+    if k = sevenSquaredPrefixReflection i ∨ k = sevenSquaredPrefixReflection j then
+      r.copies = 1 else 3 ≤ r.copies := by
+  let reflect := sevenSquaredPrefixReflection
+  have mapped (t : Fin 7) : k = reflect t ↔ reflect k = t := by
+    constructor <;> intro eq <;> simpa [reflect] using congrArg reflect eq
+  change if k = reflect i ∨ k = reflect j then _ else _
+  simp only [sevenSquaredPrefixReflection_copies, mapped]
+  exact bounds (reflect k)
+
 private theorem reflected_pair_excluded
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
@@ -64,34 +91,14 @@ private theorem reflected_pair_excluded
     (checked : sevenFiveLongPairCheck (sevenSquaredPrefixReflection i) (sevenSquaredPrefixReflection j) = true) :
     False := by
   let reflect := sevenSquaredPrefixReflection
-  have mapped (k t : Fin 7) : k = reflect t ↔ reflect k = t := by
-    constructor <;> intro eq
-    · simpa [reflect] using congrArg reflect eq
-    · simpa [reflect] using congrArg reflect eq
-  have boundsReflected (k : Fin 7) :
-      let r := (#v[f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g])[k.val]
-      if k = reflect i ∨ k = reflect j then r.copies = 1 else 3 ≤ r.copies := by
-    dsimp only
-    simp only [sevenSquaredPrefixReflection_copies, mapped]
-    exact bounds (reflect k)
-  have positiveReflected : ∀ r ∈ [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g], 0 < r.copies := by
-    intro r mem
-    simp only [List.mem_cons,List.mem_nil_iff,or_false] at mem
-    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact positive f (by simp)
-    · exact positive e (by simp)
-    · exact positive d (by simp)
-    · exact positive c (by simp)
-    · exact positive b (by simp)
-    · exact positive a (by simp)
-    · exact positive r (by simp)
   let seed := squaredRunsSeed [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g]
   have reflectedUnit := squared_first_seven_unitJones_dual_prefix v a b c d e f g hg factor unit
   exact normalized_fifthPower_not_unitJones_of_seven_squared_fiveLong_pair_check
     seed f.dual e.dual d.dual c.dual b.dual a.dual g
     (by simp [KernelRun.dual,hf]) (by simp [KernelRun.dual,he]) (by simp [KernelRun.dual,hd])
     (by simp [KernelRun.dual,hc]) (by simp [KernelRun.dual,hb]) (by simp [KernelRun.dual,ha]) hg
-    positiveReflected rfl (reflect i) (reflect j) boundsReflected checked reflectedUnit
+    (sevenSquaredPrefixReflection_positive a b c d e f g positive) rfl (reflect i) (reflect j)
+    (sevenSquaredPrefixReflection_fiveLong_bounds a b c d e f g i j bounds) checked reflectedUnit
 
 /-- In a unit-Jones first-to-first seed with five longer runs, the other
 two runs are single squares at nonconsecutive positions in the first six. -/

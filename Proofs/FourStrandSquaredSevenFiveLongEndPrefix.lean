@@ -31,7 +31,8 @@ private theorem factorBOne (c d x z : Int) :
   simp only [forwardSevenSecondCore,coreB,id_eq]
   grind only
 
-private theorem flipSecondCore (a b c d x f z : Int) :
+/-- A global change of exponent signs complements the alternating difference. -/
+theorem forwardSevenSecondCore_negate (a b c d x f z : Int) :
     forwardSevenSecondCore id (-a) (-b) (-c) (-d) (-x) (-f) (1-z) =
       forwardSevenSecondCore id a b c d x f z := by
   simp only [forwardSevenSecondCore,id_eq]
@@ -92,7 +93,7 @@ private theorem factoredRoots (s b c d e z : Int) (short : s = 1 ∨ s = -1)
     rw [xEq]
     rcases short with rfl | rfl
     · simpa [B,C,D,Z,normalizedDifference] using core
-    · have flipped := (flipSecondCore (-1) b c d (-1+c+e) (-1) z).trans core
+    · have flipped := (forwardSevenSecondCore_negate (-1) b c d (-1+c+e) (-1) z).trans core
       simpa [B,C,D,Z,normalizedDifference] using flipped
   have bValue : B = -((1+C)*D+X) := by omega
   have xValue : X = -(B+(1+C)*D) := by omega

@@ -1506,3 +1506,28 @@ the sign certificate to under ten seconds in the pinned toolchain.
 The remaining representative pairs are `(0,2)`, `(0,3)`, `(0,4)`,
 `(1,3)`, and `(1,4)`. Targeted kernel replay, the permitted-axiom
 audit, task lint and whitespace checks passed.
+
+## The first and third single-square positions
+
+Lean excludes `(0,2)` and its prefix reflection `(3,5)` when five runs
+are longer than two squares. The packed bands force the two single
+squares to have the same sign. Multiplying the prefix exponents by
+that sign and complementing the alternating difference when the sign
+is negative brings the two single-square exponents to one.
+
+Write `E`, `F`, and `D` for the normalized fifth, sixth, and fourth
+signed exponents. The area equation eliminates the second exponent.
+With `H = (E+2)*F`, the second derivative has the form
+`A*D*(D+H-1)+C`, where `A = 12*E*F+30-12*z` and `C` is a factored
+polynomial in `E`, `F`, and `z`. Coefficient-sign certificates give
+`A*(4*C-A*(H-1)^2) > 0` outside `3 ≤ E < 16` and `-16 < F ≤ -3`.
+Completing the square then rules out a root outside that rectangle.
+
+For each of the 338 choices of `E`, `F`, and `z` in the rectangle,
+the finite checker uses divisibility and the exact integer square
+root to cover the possible values of `D`. Every recovered word,
+for either original single-square sign, fails the trace modulo 65537.
+The kernel checked the packed bands, the discriminant certificates,
+and the finite trace check. Targeted kernel replay, the permitted-axiom
+audit, task lint and whitespace checks passed. The representative
+pairs that remain are `(0,3)`, `(0,4)`, `(1,3)`, and `(1,4)`.

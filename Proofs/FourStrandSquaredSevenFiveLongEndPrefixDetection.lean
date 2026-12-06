@@ -12,19 +12,12 @@ private theorem profiles_rejected (z : Int) (difference : z = 0 ∨ z = 1) :
     sevenFiveLongEndPrefixProfiles.all (sevenFiveLongEndPrefixReject z) = true := by
   rcases difference with rfl | rfl <;> decide +kernel
 
-private theorem unitCopies_signed (r : KernelRun) (one : r.copies = 1) :
+/-- A single-square run has one of the two unit signed exponents. -/
+theorem KernelRun.signedCopies_of_single_square (r : KernelRun) (one : r.copies = 1) :
     r.signedCopies = 1 ∨ r.signedCopies = -1 := by
   unfold KernelRun.signedCopies
   rw [one]
   cases r.sign <;> decide
-
-private theorem signedCopies_ne_zero (r : KernelRun) (positive : 0 < r.copies) :
-    r.signedCopies ≠ 0 := by
-  unfold KernelRun.signedCopies
-  intro zero
-  have zeroCopies : (r.copies:Int) = 0 := (Int.mul_eq_zero.mp zero).resolve_left (by
-    cases r.sign <;> decide)
-  omega
 
 /-- A seven-run seed with five longer runs cannot have unit Jones
 if the two single squares occupy the first and sixth positions. -/
@@ -52,8 +45,8 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_fiveLong_endPrefix
   have fails : sevenFiveLongEndPrefixReject z (w.map (capSquaredExponent 3)) = false :=
     sevenFiveLongEndPrefixReject_eq_false_of_area_and_core
       a.signedCopies b.signedCopies c.signedCopies d.signedCopies e.signedCopies f.signedCopies
-      g.signedCopies z (unitCopies_signed a shortA) (unitCopies_signed f shortF)
-      (signedCopies_ne_zero c (positive c (by simp))) (signedCopies_ne_zero d (positive d (by simp))) area core
+      g.signedCopies z (a.signedCopies_of_single_square shortA) (f.signedCopies_of_single_square shortF)
+      (c.signedCopies_ne_zero (positive c (by simp))) (d.signedCopies_ne_zero (positive d (by simp))) area core
   have hit := List.all_eq_true.mp (profiles_rejected z difference) _ survived
   exact Bool.noConfusion (hit.symm.trans fails)
 
