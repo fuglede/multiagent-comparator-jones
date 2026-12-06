@@ -25,7 +25,8 @@ private theorem jonesCoefficient_reverseReflect (b : Braid) :
   obtain ⟨n,w⟩ := b
   exact (jonesCoefficient_reflect w.reverse).trans (jonesCoefficient_reverseWord ⟨n,w⟩)
 
-private theorem overlap_remove_six_high (low : BraidWord left) (high : BraidWord 2)
+/-- Remove a six-crossing three-strand upper factor of a unit-Jones knot. -/
+theorem overlap_remove_six_high (low : BraidWord left) (high : BraidWord 2)
     (length : high.length = 6) (knot : IsKnot (overlap low high))
     (unit : jonesCoefficient (overlap low high) = oneCoefficient) :
     MarkovEquivalent (overlap low high) ⟨left,low⟩ := by
@@ -41,7 +42,8 @@ private theorem overlap_remove_six_high (low : BraidWord left) (high : BraidWord
     (reverseReflect (reverseReflect ⟨left,low⟩)) at reflected
   simpa only [reverseReflect_twice] using reflected
 
-private theorem doubled_length_four (w : BraidWord 2) (knot : IsKnot ⟨2,w⟩)
+/-- Repeated generators in a four-crossing three-strand knot occur exactly twice. -/
+theorem doubled_length_four (w : BraidWord 2) (knot : IsKnot ⟨2,w⟩)
     (repeated : ∀ i, 2 ≤ (w.map Crossing.index).count i) (length : w.length = 4) :
     ∀ i, (w.map Crossing.index).count i = 2 := by
   obtain ⟨extra,count,each⟩ := GeneratorRepetition.extra_indices_after_two ⟨2,w⟩ knot
@@ -51,7 +53,8 @@ private theorem doubled_length_four (w : BraidWord 2) (knot : IsKnot ⟨2,w⟩)
   intro i
   simpa [empty] using each i
 
-private theorem repeat_lower_bound (w : BraidWord n) (knot : IsKnot ⟨n,w⟩)
+/-- A word with every generator repeated has at least twice as many letters as gaps. -/
+theorem repeat_lower_bound (w : BraidWord n) (knot : IsKnot ⟨n,w⟩)
     (repeated : ∀ i, 2 ≤ (w.map Crossing.index).count i) : 2*n ≤ w.length :=
   GeneratorRepetition.length_ge_twice_gaps_of_no_singletons ⟨n,w⟩ knot
     (fun i once => by
