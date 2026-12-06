@@ -140,19 +140,35 @@ with the cube sign and a minus sign at a split. Its mod-two reduction
 is the concrete correction. For any label-raising map satisfying the
 integral commutator and compatible with mod-two reduction, Lean now
 derives the induced chain maps and the Bockstein relation on unreduced
-homology. The remaining hypothesis is the commutator for the actual
-label-raising map on braid enhancements.
+homology.
 
 The [label-raising operator](../Proofs/KhovanovUnreducedRaising.lean)
 uses the partition into actual resolution circles. Lean proves that
 changing any X circle to 1 gives a unique unreduced enhancement and
 that two different circles cannot give the same coefficient. The
 integral operator counts the changes and reduces to the executable
-mod-two operator. The saddle comparison still has to reindex the
-incident circle choices in the two operator compositions. The
+mod-two operator. The
 [passive-circle comparison](../Proofs/KhovanovPassiveRaising.lean)
 pairs each passive raise with the raise on the same vertices on the
 other side of the saddle. The intermediate enhancement is uniquely
 determined by the changed circle in either direction. Lean checks
 that the two compositions have equal passive contributions to every
 matrix entry, so these cancel with the common cube sign.
+
+The [incident-circle comparison](../Proofs/KhovanovIncidentRaising.lean)
+indexes the remaining terms by one saddle endpoint per incident
+circle. The local Frobenius calculation gives their signed difference
+as twice the first correction. [Summing over the cube](../Proofs/KhovanovUnreducedCommutator.lean)
+verifies the integral commutator and the Bockstein–Turner relation on
+the actual unreduced homology. Kernel checks of one positive and one
+negative crossing verify the two nonzero correction signs, with
+composition counts `(2, 0)` at the merge and `(0, 2)` at the split.
+
+The [reduced comparison](../Proofs/KhovanovBocksteinReduced.lean)
+uses raising followed by the marked-1 projection as a left inverse
+to the marked-X inclusion. The unreduced correction restricts to the
+reduced first Bar–Natan differential. Thus an accepted packed
+first-differential certificate now proves that the integral unreduced
+homology has a nonzero class of order two. A rank-five exclusion still
+needs the characteristic-zero rank calculation and the rank comparison
+through universal coefficients.

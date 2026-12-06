@@ -46,7 +46,7 @@ theorem passive_component_before (bits : Fin word.length → Bool) (i : Fin word
     (fun y => ((passive_circles_of_edge bits i enabled).2 x y (passive x hx)).symm)
   exact ⟨other, ho, fun y => (same y).symm⟩
 
-private theorem ordinary_edge_iff_labels (i : Fin word.length) (s t : State word) :
+theorem ordinary_edge_iff_labels (i : Fin word.length) (s t : State word) :
     t ∈ edge i s ↔ s.1.bits i = false ∧ t.1.bits = raise s.1.bits i ∧
       (∀ x, outsideEdge s.1.bits i x → color s x = color t x) ∧
       saddleRule (sameCircle (rows word s.1.bits) (leftSource word i) (rightSource word i))
