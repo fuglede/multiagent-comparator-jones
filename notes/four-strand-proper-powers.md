@@ -1341,3 +1341,9 @@ of nineteen representatives. The remaining triples are `(0,1,3)`,
 `(0,2,3)`, `(0,2,5)`, and `(1,2,4)`. The new certificates and
 the aggregate theorem passed kernel replay and the permitted-axiom
 audit. Task lint and whitespace checks passed.
+
+Both difference certificates at `(1,2,4)` also passed. Sixteen
+representatives now have complete Lean exclusions. The remaining
+triples are `(0,1,3)`, `(0,2,3)`, and `(0,2,5)`. Some individual
+short-residue batches for the first two triples passed. Other batches
+reached the local time limit and remain unchecked.
