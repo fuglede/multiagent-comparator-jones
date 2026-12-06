@@ -1,8 +1,9 @@
-import Proofs.GaussBraidBigon
+import Proofs.GaussBraidBigonWidth
 
 /-! Run with `lake env lean --run scripts/check-gauss-braid-bigons.lean`.
 Check parallel bigon endpoints on all knot braid words with at most four
-strands and five crossings. Check the exchanged bigon in each antiparallel case. -/
+strands and five crossings. Check the exchanged bigon and the one-strand
+Markov reduction in every antiparallel case. -/
 
 open Jones Jones.GaussReidemeister
 
@@ -38,5 +39,9 @@ def main : IO Unit := do
                   unless (replayBraidBigonExchange braid labels first second).isSome do
                     let letters := word.map fun c => (c.index.val,c.sign == .positive)
                     throw (IO.userError s!"Antiparallel bigon exchange failed on {gaps+1} strands, word {letters}, labels {first} {second}")
+                  unless (replayBraidAntiparallelBigonTrim braid labels first second).isSome do
+                    let letters := word.map fun c => (c.index.val,c.sign == .positive)
+                    throw (IO.userError s!"Antiparallel width reduction failed on {gaps+1} strands, word {letters}, labels {first} {second}")
   IO.println s!"Matched all {parallel} parallel bigons across {knots} knot braids among {total} words."
   IO.println s!"Matched the planar deletions on both sides of all {antiparallel} antiparallel exchanges."
+  IO.println s!"Reduced the width and length by one in all {antiparallel} antiparallel cases."

@@ -1569,3 +1569,40 @@ Markov replay caller passed targeted kernel replay. The structural and
 exchange theorems use only the permitted axioms. The antiparallel
 exchange preserves crossing count. Constructing a shorter braid that
 realizes the planar deletion remains open.
+
+## Width reduction and local constraints on minimum representatives
+
+`BraidOuterPairReduction.lean` handles an opposite outer pair when
+either cyclic interval has exactly one crossing at the neighboring
+generator. All other letters in that interval commute with the outer
+generator. Moving the outer pair against the neighboring crossing and
+using the signed Artin conjugation relation leaves exactly one outer
+crossing. Destabilization removes it along with one strand. A knot must
+have at least one neighbor crossing in each interval. Otherwise the
+outer pair would cancel and leave an unused outer strand. Consequently
+a braid of minimum width with an antiparallel bigon must have at least
+two neighbor crossings in each interval.
+
+`GaussBraidBigonWidth.lean` derives a crossing-count bound of
+`2*g + 2 + g%2` for a minimum-width knot braid with an antiparallel
+bigon, where `g` counts gaps. Every other generator occurs at least
+twice at minimum width, and the closure permutation gives the parity
+term. The executable trim removed one strand and one crossing in all
+352 antiparallel cases in the same bounded survey. Kernel examples
+checked both ends, an interval containing distant letters, and an
+example with three neighbor crossings in each interval where this
+trim does not apply. This is a Markov width reduction. Agreement
+with the two-crossing planar deletion is still open.
+
+`GaussBraidMinimal.lean` chooses a shortest braid word among
+minimum-width Markov representatives. It proves that the representative
+has no singleton generators, curls, or parallel bigons. Any remaining
+antiparallel bigon satisfies the crossing-count bound above. Because
+Jones coefficients and the unknot predicate are preserved by Markov
+equivalence, detection on these representatives implies the unrestricted
+challenge statement.
+
+All four changed proof modules passed targeted kernel replay. The
+axiom audit of the trim, its executable replay, the crossing-count
+bound, and both minimization theorems found only the permitted axioms.
+The bounded curl and parallel-bigon surveys also passed.
