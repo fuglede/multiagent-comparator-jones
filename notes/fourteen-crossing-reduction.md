@@ -45,3 +45,7 @@ The five-strand profiles `[7,3,2,2]` and `[6,2,4,2]` have 45 and 36 unsigned ord
 Four checked shortenings and the packed trace comparison eliminate the nine unsigned orders of `[6,2,2,4]`. Lean checks that the reflected seed enumeration for `[4,2,2,6]` is empty.
 
 The reflected seed enumeration also gives empty covers for `[3,2,3,6]` and `[3,5,2,4]`. The packed trace rejects all eligible signings of the seven orders in `[4,3,2,5]`. For the nineteen orders in `[5,2,2,5]`, it rejects all eligible signings outside six checked shortenings. The signing checks use precomputed lowering hints, each checked against its unsigned order before use.
+
+For `[3,2,4,5]` and `[4,2,3,5]`, the unsigned checks partition the three-gap stems before adding the last generator. Lean verifies the stem partition and checks that the batches give the exact order lists. Nine checked shortenings cover every possible survivor of the packed trace across five orders in the first profile. Nineteen cover the survivors across 35 orders in the second.
+
+The same stem partitions verify empty unsigned covers for `[2,2,5,5]`, `[2,2,6,4]`, `[2,3,5,4]`, `[2,4,4,4]`, and `[3,3,3,5]`.

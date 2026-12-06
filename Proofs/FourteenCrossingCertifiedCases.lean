@@ -1,4 +1,11 @@
 import Proofs.FourteenCrossingFiveLongProfiles
+import Proofs.FourteenCrossingProfiles.Five2255EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2264EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2354EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2444EmptyCover
+import Proofs.FourteenCrossingProfiles.Five3245OrderCover
+import Proofs.FourteenCrossingProfiles.Five3335EmptyCover
+import Proofs.FourteenCrossingProfiles.Five4235OrderCover
 import Proofs.FourteenCrossingProfiles.Five4325OrderCover
 import Proofs.FourteenCrossingProfiles.Five5225OrderCover
 import Proofs.FourteenCrossingProfiles.Five6224OrderCover
@@ -15,6 +22,19 @@ import Proofs.FourteenCrossingProfiles.SevenEmptyProfiles
 namespace Jones.FourteenCrossing
 
 open AdjacentProjection ThirteenCrossing
+
+private structure FiveProfileCertificate where
+  profile : List Nat
+  hints : List Nat → List LoweringHint
+  hints_checked : ∀ r, (hints r).all (checkLoweringHint (decodeIndices 4 r)) = true
+  covered : PackedOrdersCovered 4 (ordersFor 4 profile) hints
+
+private def defaultFiveHints (r : List Nat) : List LoweringHint := loweringHints (decodeIndices 4 r)
+
+private def emptyFiveCase (p : List Nat) (empty : ordersFor 4 p = []) : FiveProfileCertificate :=
+  ⟨p,defaultFiveHints,fun r => loweringHints_checked (decodeIndices 4 r),by
+    intro r listed
+    simp [empty] at listed⟩
 
 private def emptyFiveProfiles : List (List Nat) :=
   (TwelveCrossing.multiplicityProfiles 4 6).filter fun p => !reflectionProfilePass 4 p
@@ -33,81 +53,68 @@ private theorem noOrders3524 : ordersFor 4 [3,5,2,4] = [] := by
   rw [ordersFor_eq_reflectedSeeds 4 2 [3,5,2,4] (by decide) (by decide)]
   decide +kernel
 
+private def fiveCases : List FiveProfileCertificate := [
+  ⟨[8,2,2,2],fun _ => [],fun _ => rfl,covered8222⟩,
+  ⟨[7,2,2,3],hints7223,hints7223_checked,covered7223⟩,
+  ⟨[7,2,3,2],fun _ => [],fun _ => rfl,Five7232.covered⟩,
+  ⟨[7,3,2,2],Five7322.hints,Five7322.hints_checked,Five7322.covered⟩,
+  ⟨[6,2,4,2],Five6242.hints,Five6242.hints_checked,Five6242.covered⟩,
+  ⟨[6,2,2,4],Five6224.hints,fun _ => loweringHints_checked _,Five6224.covered⟩,
+  emptyFiveCase [4,2,2,6] noOrders4226,
+  ⟨[4,3,2,5],Five4325.hints,Five4325.hints_checked,Five4325.covered⟩,
+  ⟨[5,2,2,5],Five5225.hints,Five5225.hints_checked,Five5225.covered⟩,
+  emptyFiveCase [3,2,3,6] noOrders3236,
+  emptyFiveCase [3,5,2,4] noOrders3524,
+  ⟨[3,2,4,5],Five3245.hints,Five3245.hints_checked,Five3245.covered⟩,
+  ⟨[4,2,3,5],Five4235.hints,Five4235.hints_checked,Five4235.covered⟩,
+  emptyFiveCase [2,2,5,5] Five2255.orders_eq_nil,
+  emptyFiveCase [2,2,6,4] Five2264.orders_eq_nil,
+  emptyFiveCase [2,3,5,4] Five2354.orders_eq_nil,
+  emptyFiveCase [2,4,4,4] Five2444.orders_eq_nil,
+  emptyFiveCase [3,3,3,5] Five3335.orders_eq_nil
+]
+
+private def findFiveCase (p : List Nat) : Option FiveProfileCertificate :=
+  fiveCases.find? (fun row => row.profile == p)
+
 def certifiedProfiles (n : Nat) : List (List Nat) :=
   if n = 4 then
-    [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2], [6,2,2,4], [4,2,2,6],
-      [4,3,2,5], [5,2,2,5], [3,2,3,6], [3,5,2,4]] ++ emptyFiveProfiles
+    fiveCases.map FiveProfileCertificate.profile ++ emptyFiveProfiles
   else if n = 6 then
     [4,2,2,2,2,2] :: [3,2,2,2,2,3] :: [3,2,3,2,2,2] :: emptySevenProfiles
   else []
 
 def profileHints (n : Nat) (p r : List Nat) : List LoweringHint :=
-  if n = 4 ∧ p = [7,2,2,3] then hints7223 r
-  else if n = 4 ∧ p = [4,3,2,5] then Five4325.hints r
-  else if n = 4 ∧ p = [5,2,2,5] then Five5225.hints r
-  else if n = 4 ∧ p = [7,3,2,2] then Five7322.hints r
-  else if n = 4 ∧ p = [6,2,4,2] then Five6242.hints r
-  else if n = 4 ∧ (p = [8,2,2,2] ∨ p = [7,2,3,2]) then []
+  if n = 4 then ((findFiveCase p).map (fun row => row.hints r)).getD (defaultFiveHints r)
   else loweringHints (decodeIndices n r)
 
 theorem profileHints_checked (n : Nat) (p r : List Nat) :
     (profileHints n p r).all (checkLoweringHint (decodeIndices n r)) = true := by
-  unfold profileHints
-  split
-  · rename_i selected
-    rw [selected.1]
-    exact hints7223_checked r
-  · split
-    · rename_i selected
-      rw [selected.1]
-      exact Five4325.hints_checked r
-    · split
-      · rename_i selected
-        rw [selected.1]
-        exact Five5225.hints_checked r
-      · split
-        · rename_i selected
-          rw [selected.1]
-          exact Five7322.hints_checked r
-        · split
-          · rename_i selected
-            rw [selected.1]
-            exact Five6242.hints_checked r
-          · split
-            · rfl
-            · exact loweringHints_checked _
+  by_cases width : n = 4
+  · subst n
+    cases h : findFiveCase p with
+    | none => simpa [profileHints,h,defaultFiveHints] using loweringHints_checked (decodeIndices 4 r)
+    | some row => simpa [profileHints,h] using row.hints_checked r
+  · simpa [profileHints,width] using loweringHints_checked (decodeIndices n r)
 
 theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifiedProfiles n) :
     PackedOrdersCovered n (ordersFor n p) (profileHints n p) := by
   by_cases width : n = 4
   · subst n
-    change p ∈ [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2], [6,2,2,4], [4,2,2,6],
-      [4,3,2,5], [5,2,2,5], [3,2,3,6], [3,5,2,4]] ++ emptyFiveProfiles at listed
+    change p ∈ fiveCases.map FiveProfileCertificate.profile ++ emptyFiveProfiles at listed
     rcases List.mem_append.mp listed with covered | empty
-    · simp only [List.mem_cons,List.not_mem_nil,or_false] at covered
-      rcases covered with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · intro r hr
-        simpa [profileHints] using covered8222 r hr
-      · intro r hr
-        simpa [profileHints] using covered7223 r hr
-      · intro r hr
-        simpa [profileHints] using Five7232.covered r hr
-      · intro r hr
-        simpa [profileHints] using Five7322.covered r hr
-      · intro r hr
-        simpa [profileHints] using Five6242.covered r hr
-      · intro r hr
-        simpa [profileHints,Five6224.hints] using Five6224.covered r hr
-      · intro r hr
-        simp [noOrders4226] at hr
-      · intro r hr
-        simpa [profileHints] using Five4325.covered r hr
-      · intro r hr
-        simpa [profileHints] using Five5225.covered r hr
-      · intro r hr
-        simp [noOrders3236] at hr
-      · intro r hr
-        simp [noOrders3524] at hr
+    · cases h : findFiveCase p with
+      | none =>
+        obtain ⟨row,member,rfl⟩ := List.mem_map.mp covered
+        have missing := List.find?_eq_none.mp h row member
+        simp at missing
+      | some row =>
+        have accepted : (row.profile == p) = true :=
+          List.find?_some (p := fun entry : FiveProfileCertificate => entry.profile == p) (a := row) h
+        have eq := beq_iff_eq.mp accepted
+        subst p
+        intro r hr
+        simpa [profileHints,h] using row.covered r hr
     · have failed : reflectionProfilePass 4 p = false := by
         simpa using (List.mem_filter.mp empty).2
       intro r hr
