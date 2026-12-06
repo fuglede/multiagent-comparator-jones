@@ -138,3 +138,20 @@ the normalization shifts. The initial circle count is one for knot
 closures in this case. All of these results passed targeted builds,
 independent kernel replay, and the permitted-axiom audit.
 [Rank theorem](../Proofs/SplitConflictRank.lean) · [Euler formula](../Proofs/SplitConflictRankEuler.lean)
+## Complete conflict core with isolated crossings
+
+At an all-loop corner, summing over any list of distinct isolated
+crossings gives a sign and a quantum shift of two degrees per crossing.
+The remaining sum uses the submatrix ranks on the retained crossings.
+[Isolated loop factorization](../Proofs/IsolatedLoopEuler.lean) ·
+[Rank formula with isolated crossings removed](../Proofs/IsolatedConflictRankEuler.lean)
+
+If the retained crossings form a complete bipartite graph with two
+nonempty sides, the first coefficient after the shift is a unit up to
+sign. The second coefficient forces exactly one singleton side for a
+unit-Jones knot. When the other side has at least three crossings,
+the signed sum at an inward degree determined by its size is nonzero.
+This forces the other side to have size two, even with arbitrarily
+many isolated crossings. The conclusion bounds the conflict core.
+Markov removal of the isolated crossings is a separate problem.
+[Core size theorem](../Proofs/IsolatedCompleteLoopCorner.lean)

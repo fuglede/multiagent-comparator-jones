@@ -214,11 +214,10 @@ private theorem independent_append_iff {b : Braid} {base side : Bool} {left righ
     · exact cross i hi ⟨j,hj,(cornerLoopConflict_symm b base i j).mp edge⟩
     · exact cornerLoopConflict_different_tags edge ((onRight hi).2.trans (onRight hj).2.symm)
 
-private theorem sum_over_other_side (b : Braid) (base side : Bool) (left : List (Fin b.word.length))
-    (leftSide : left ⊆ cornerLoopSide b base side) :
-    sumOverSubsets (fun r => cornerIndependentWeight b base (left ++ r)) (cornerLoopSide b base (!side)) =
-      if CornerLoopCovers b base left (cornerLoopSide b base (!side)) then paritySign (left.length : Int) else 0 := by
-  let right := cornerLoopSide b base (!side)
+theorem sum_over_other_side (b : Braid) (base side : Bool) (left right : List (Fin b.word.length))
+    (leftSide : left ⊆ cornerLoopSide b base side) (rightSide : right ⊆ cornerLoopSide b base (!side)) :
+    sumOverSubsets (fun r => cornerIndependentWeight b base (left ++ r)) right =
+      if CornerLoopCovers b base left right then paritySign (left.length : Int) else 0 := by
   let available (j : Fin b.word.length) : Bool := decide (¬ ∃ i ∈ left, CornerLoopConflict b base i j)
   let sign := paritySign (left.length : Int)
   have empty_iff : right.filter available = [] ↔ CornerLoopCovers b base left right := by
@@ -229,7 +228,8 @@ private theorem sum_over_other_side (b : Braid) (base side : Bool) (left : List 
         sumOverSubsets (fun r => sign * subsetGuard available (fun l => paritySign (l.length : Int)) r) right := by
       apply subsetSum_congr
       intro picked inRight
-      simp only [cornerIndependentWeight, independent_append_iff leftSide inRight, subsetGuard, available,
+      simp only [cornerIndependentWeight, independent_append_iff leftSide (fun _ h => rightSide (inRight h)),
+        subsetGuard, available,
         decide_eq_true_eq, List.length_append, Int.natCast_add, paritySign_add, sign]
       split <;> simp_all
     _ = sign * sumOverSubsets (fun r => paritySign (r.length : Int)) (right.filter available) := by
@@ -252,7 +252,7 @@ theorem corner_endpoint_coeff_eq_signed_covers (b : Braid) (base side : Bool) :
   rw [corner_endpoint_coeff_eq_independent_sum, cornerIndependentSum_eq_subsets, weight_filter_loops,
     ← subsetSum_perm (sides_perm b base side) _ (cornerIndependentWeight_perm b base), subsetSum_append]
   congr 1
-  exact subsetSum_congr _ (fun left h => sum_over_other_side b base side left h)
+  exact subsetSum_congr _ (fun left h => sum_over_other_side b base side left _ h (fun _ h => h))
 
 /-- When a loop side is empty its only cover is the empty selection,
 and that selection covers precisely an empty opposite side. -/

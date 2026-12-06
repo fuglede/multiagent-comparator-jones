@@ -30,6 +30,23 @@ theorem cornerConflictRankWeight_eq_cubeEulerTerm (b : Braid) (base side : Bool)
   dsimp only [cornerConflictRankWeight, cubeEulerTerm]
   rw [codeHeight_switched_of_nodup base (left ++ right) nd, circles]
 
+theorem sumOverSubsets_eq_corner_conflict_rank_sum (b : Braid) (base side : Bool) (q : Int)
+    (left right : List (Fin b.word.length)) (nd : (left ++ right).Nodup)
+    (leftSide : ∀ i ∈ left, CornerLoop b base i ∧ crossingTag b base i = side)
+    (rightSide : ∀ j ∈ right, CornerLoop b base j ∧ crossingTag b base j = !side) :
+    sumOverSubsets (fun chosen => cubeEulerTerm b.word q (switchedCode base chosen)) (left ++ right) =
+      sumOverSubsets (fun selectedLeft => sumOverSubsets
+        (cornerConflictRankWeight b base q (componentCount (cornerRows b.word base)) selectedLeft) right) left := by
+  rw [subsetSum_append]
+  apply subsetSum_congr_sublist left
+  intro selectedLeft subLeft
+  apply subsetSum_congr_sublist right
+  intro selectedRight subRight
+  exact (cornerConflictRankWeight_eq_cubeEulerTerm b base side q selectedLeft selectedRight
+    ((subLeft.append subRight).nodup nd)
+    (fun i hi => leftSide i (subLeft.subset hi))
+    (fun j hj => rightSide j (subRight.subset hj))).symm
+
 /-- At an all-loop corner, every reduced cube Euler coefficient is a
 signed sum using only conflict submatrix ranks and the initial circle count. -/
 theorem euler_eq_corner_conflict_rank_sum (b : Braid) (base side : Bool) (q : Int)
@@ -46,15 +63,9 @@ theorem euler_eq_corner_conflict_rank_sum (b : Braid) (base side : Bool) (q : In
   have stable {xs ys : List (Fin b.word.length)} (p : xs.Perm ys) : weight xs = weight ys := by
     unfold weight
     rw [switched_of_perm base p]
-  rw [euler_eq_corner_subset_sum, ← subsetSum_perm partition _ stable, subsetSum_append]
-  apply subsetSum_congr_sublist left
-  intro selectedLeft subLeft
-  apply subsetSum_congr_sublist right
-  intro selectedRight subRight
-  exact (cornerConflictRankWeight_eq_cubeEulerTerm b base side q selectedLeft selectedRight
-    ((subLeft.append subRight).nodup distinct)
-    (fun i hi => mem_cornerLoopSide.mp (subLeft.subset hi))
-    (fun j hj => mem_cornerLoopSide.mp (subRight.subset hj))).symm
+  rw [euler_eq_corner_subset_sum, ← subsetSum_perm partition _ stable]
+  exact sumOverSubsets_eq_corner_conflict_rank_sum b base side q left right distinct
+    (fun _ hi => mem_cornerLoopSide.mp hi) (fun _ hj => mem_cornerLoopSide.mp hj)
 
 theorem euler_eq_corner_conflict_rank_sum_of_knot (b : Braid) (knot : IsKnot b) (base side : Bool) (q : Int)
     (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) :

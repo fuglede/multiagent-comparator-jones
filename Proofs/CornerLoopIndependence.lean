@@ -398,7 +398,7 @@ noncomputable def cornerIndependentSum (b : Braid) (base : Bool) : Int :=
   ((choices b.word.length).attach.map
     (fun c => cornerIndependentWeight b base (selectedCrossings base (codeOfChoice c)))).sum
 
-private theorem corner_endpoint_term_independent (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
+theorem corner_endpoint_term_independent (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
     cubeEulerTerm b.word (cornerQuantum b base) bits =
       cornerSign b base * cornerIndependentWeight b base (selectedCrossings base bits) := by
   let chosen := selectedCrossings base bits

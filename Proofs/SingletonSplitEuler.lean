@@ -6,17 +6,19 @@ namespace Jones.Khovanov.Adequacy
 
 open ConcreteCube
 
+theorem selectedCrossings_switched_perm {m : Nat} (base : Bool) (chosen : List (Fin m)) (nd : chosen.Nodup) :
+    (selectedCrossings base (switchedCode base chosen)).Perm chosen := by
+  have selectedND : (selectedCrossings base (switchedCode base chosen)).Nodup :=
+    (List.nodup_finRange _).filter _
+  apply (List.perm_ext_iff_of_nodup selectedND nd).mpr
+  intro i
+  rw [mem_selectedCrossings, switchedCode]
+  by_cases mem : i ∈ chosen <;> cases base <;> simp [mem]
+
 theorem codeHeight_switched_of_nodup {m : Nat} (base : Bool) (chosen : List (Fin m)) (nd : chosen.Nodup) :
     codeHeight (switchedCode base chosen) = if base then m - chosen.length else chosen.length := by
-  let selected := selectedCrossings base (switchedCode base chosen)
-  have selectedND : selected.Nodup := (List.nodup_finRange _).filter _
-  have perm : selected.Perm chosen := (List.perm_ext_iff_of_nodup selectedND nd).mpr fun i => by
-    change i ∈ selectedCrossings base (switchedCode base chosen) ↔ _
-    rw [mem_selectedCrossings, switchedCode]
-    by_cases mem : i ∈ chosen <;> cases base <;> simp [mem]
   have size := selectedCrossings_length base (switchedCode base chosen)
-  change selected.length = _ at size
-  rw [perm.length_eq] at size
+  rw [(selectedCrossings_switched_perm base chosen nd).length_eq] at size
   have bound := codeHeight_le (switchedCode base chosen)
   cases base <;> simp only [Bool.false_eq_true, ite_false, ite_true] at size ⊢ <;> omega
 

@@ -104,6 +104,49 @@ theorem euler_eq_shifted_sum_of_isolated_corner_loop (b : Braid) (base : Bool) (
   exact sumOverSubsets_erase_isolated_corner_loop b base q _ (List.nodup_finRange _) (List.mem_finRange i)
     isolated (fun j _ => allLoops j)
 
+/-- Sum out every isolated loop while fixing the remaining switch set.
+Each isolated loop negates the sum and shifts its quantum argument inward. -/
+theorem sumOverSubsets_remove_isolated_corner_loops (b : Braid) (base : Bool) (q : Int)
+    (removed core : List (Fin b.word.length)) (nd : (removed ++ core).Nodup)
+    (isolated : ∀ i ∈ removed, IsolatedCornerLoop b base i)
+    (loops : ∀ j ∈ removed ++ core, CornerLoop b base j) :
+    sumOverSubsets (fun chosen => cubeEulerTerm b.word q (switchedCode base chosen)) (removed ++ core) =
+      paritySign (removed.length : Int) *
+        sumOverSubsets (fun chosen => cubeEulerTerm b.word (q + (if base then 2 else -2) * removed.length)
+          (switchedCode base chosen)) core := by
+  induction removed generalizing q with
+  | nil => simp [paritySign]
+  | cons i removed ih =>
+    have tailND : (removed ++ core).Nodup := (List.nodup_cons.mp nd).2
+    have tailIsolated (j) (hj : j ∈ removed) := isolated j (List.mem_cons_of_mem _ hj)
+    have tailLoops (j) (hj : j ∈ removed ++ core) := loops j (List.mem_cons_of_mem _ hj)
+    have shifted := ih (q + (if base then 2 else -2)) tailND tailIsolated tailLoops
+    rw [sumOverSubsets_erase_isolated_corner_loop b base q _ nd
+      (List.mem_cons_self (a := i) (l := removed ++ core)) (isolated i List.mem_cons_self) loops]
+    rw [List.cons_append, List.erase_cons_head, shifted, List.length_cons, Int.natCast_add,
+      Int.natCast_one, paritySign_add_one, Int.neg_mul]
+    have shift : q + (if base then (2 : Int) else -2) + (if base then 2 else -2) * removed.length =
+        q + (if base then 2 else -2) * ((removed.length : Int) + 1) := by
+      rw [Int.mul_add, Int.mul_one]
+      omega
+    rw [shift]
+
+theorem euler_eq_subset_sum_after_removing_isolated (b : Braid) (base : Bool) (q : Int)
+    (removed core : List (Fin b.word.length))
+    (partition : (removed ++ core).Perm (List.finRange b.word.length))
+    (isolated : ∀ i ∈ removed, IsolatedCornerLoop b base i)
+    (coreLoops : ∀ j ∈ core, CornerLoop b base j) :
+    reducedChainEulerCoefficient b q = paritySign (removed.length : Int) *
+      sumOverSubsets (fun chosen => cubeEulerTerm b.word (q + (if base then 2 else -2) * removed.length)
+        (switchedCode base chosen)) core := by
+  have stable {xs ys : List (Fin b.word.length)} (p : xs.Perm ys) :
+      cubeEulerTerm b.word q (switchedCode base xs) = cubeEulerTerm b.word q (switchedCode base ys) := by
+    rw [switched_of_perm base p]
+  rw [euler_eq_corner_subset_sum, ← subsetSum_perm partition _ stable]
+  exact sumOverSubsets_remove_isolated_corner_loops b base q removed core
+    (partition.nodup_iff.mpr (List.nodup_finRange _)) isolated
+    (fun j hj => (List.mem_append.mp hj).elim (fun h => (isolated j h).1) (coreLoops j))
+
 private theorem sumOverSubsets_zero_beyond_isolated_loops (b : Braid) (base : Bool) (q : Int)
     (eligible removed : List (Fin b.word.length)) (eligibleND : eligible.Nodup) (removedND : removed.Nodup)
     (contained : removed ⊆ eligible) (isolated : ∀ j ∈ removed, IsolatedCornerLoop b base j)

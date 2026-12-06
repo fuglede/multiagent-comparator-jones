@@ -86,6 +86,26 @@ private theorem sum_complete_choices (left right : List α) (leftNonempty : left
     subsetSum_nonempty_parity leftNonempty]
   split <;> split <;> decide
 
+theorem sum_cornerSecondWeight_of_complete_selection (b : Braid) (base side : Bool)
+    (left right : List (Fin b.word.length)) (nd : (left ++ right).Nodup)
+    (leftSide : ∀ i ∈ left, CornerLoop b base i ∧ crossingTag b base i = side)
+    (rightSide : ∀ j ∈ right, CornerLoop b base j ∧ crossingTag b base j = !side)
+    (leftNonempty : left ≠ []) (rightNonempty : right ≠ [])
+    (complete : ∀ i ∈ left, ∀ j ∈ right, CornerLoopConflict b base i j)
+    (oneCircle : componentCount (cornerRows b.word base) = 1) :
+    sumOverSubsets (cornerSecondWeight b base) (left ++ right) =
+      1 - (if left.length = 1 then 1 else 0) - (if right.length = 1 then 1 else 0) := by
+  rw [subsetSum_append, ← sum_complete_choices left right leftNonempty rightNonempty]
+  apply subsetSum_congr_sublist left
+  intro pickedLeft lsub
+  apply subsetSum_congr_sublist right
+  intro pickedRight rsub
+  exact corner_second_weight_of_complete_selection b base side pickedLeft pickedRight
+    ((lsub.append rsub).nodup nd)
+    (fun i hi => leftSide i (lsub.subset hi))
+    (fun j hj => rightSide j (rsub.subset hj))
+    (fun i hi j hj => complete i (lsub.subset hi) j (rsub.subset hj)) oneCircle
+
 /-- At a complete all-loop corner of a knot, the second coefficient
 depends only on which sides are singletons and on the corner sign. -/
 theorem corner_second_coefficient_of_complete_all_loops (b : Braid) (knot : IsKnot b) (base side : Bool)
@@ -112,18 +132,10 @@ theorem corner_second_coefficient_of_complete_all_loops (b : Braid) (knot : IsKn
     cornerNonloopCoverSum b base (fun _ => side) (all.filter (fun i => decide (CornerLoop b base i)))
       (all.filter (fun i => !decide (CornerLoop b base i)))) at second
   rw [allKeep, noneRemoved, cornerNonloopCoverSum, Int.add_zero, ← subsetSum_perm part _ (cornerSecondWeight_perm b base),
-    subsetSum_append] at second
-  rw [second, ← sum_complete_choices left right leftNonempty rightNonempty]
-  congr 1
-  apply subsetSum_congr_sublist left
-  intro pickedLeft lsub
-  apply subsetSum_congr_sublist right
-  intro pickedRight rsub
-  exact corner_second_weight_of_complete_selection b base side pickedLeft pickedRight
-    ((lsub.append rsub).nodup distinct)
-    (fun i hi => mem_cornerLoopSide.mp (lsub.subset hi))
-    (fun j hj => mem_cornerLoopSide.mp (rsub.subset hj))
-    (fun i hi j hj => complete i (lsub.subset hi) j (rsub.subset hj)) oneCircle
+    sum_cornerSecondWeight_of_complete_selection b base side left right distinct
+      (fun _ h => mem_cornerLoopSide.mp h) (fun _ h => mem_cornerLoopSide.mp h)
+      leftNonempty rightNonempty complete oneCircle] at second
+  exact second
 
 /-- A unit-Jones knot at such a raw endpoint has exactly one singleton side. -/
 theorem one_singleton_side_of_complete_all_loops_of_unit (b : Braid) (knot : IsKnot b) (base side : Bool)

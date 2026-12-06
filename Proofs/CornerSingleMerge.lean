@@ -266,6 +266,12 @@ noncomputable def cornerSecondWeight (b : Braid) (base : Bool) (chosen : List (F
       ((componentCount (cornerRows b.word base) - 1 : Nat) : Int) + (chosen.length : Int)
     else if CornerSingleMerge b base chosen then 1 else 0)
 
+theorem corner_second_term (b : Braid) (base : Bool) (bits : Fin b.word.length → Bool) :
+    cubeEulerTerm b.word (secondQuantum b base) bits =
+      cornerSign b base * cornerSecondWeight b base (selectedCrossings base bits) := by
+  rw [cubeEulerTerm, corner_term_sign, second_label_count]
+  exact Int.mul_assoc _ _ _
+
 /-- The second raw coefficient receives the free-circle multiplicity
 from an all-split state and one extremal labeling from a single-merge
 state. States with further merges contribute zero. -/
@@ -273,12 +279,8 @@ theorem corner_second_coefficient (b : Braid) (base : Bool) :
     reducedChainEulerCoefficient b (secondQuantum b base) = cornerSign b base *
       ((choices b.word.length).attach.map fun c =>
         cornerSecondWeight b base (selectedCrossings base (codeOfChoice c))).sum := by
-  have term (bits : Fin b.word.length → Bool) :
-      cubeEulerTerm b.word (secondQuantum b base) bits =
-        cornerSign b base * cornerSecondWeight b base (selectedCrossings base bits) := by
-    rw [cubeEulerTerm, corner_term_sign, second_label_count]
-    exact Int.mul_assoc _ _ _
-  rw [reducedEuler_sum_codes, List.map_congr_left (fun c _ => term (codeOfChoice c)), count_map_mul]
+  rw [reducedEuler_sum_codes,
+    List.map_congr_left (fun c _ => corner_second_term b base (codeOfChoice c)), count_map_mul]
 
 private noncomputable def cornerCorrectionWeight (b : Braid) (base : Bool)
     (chosen : List (Fin b.word.length)) : Int :=

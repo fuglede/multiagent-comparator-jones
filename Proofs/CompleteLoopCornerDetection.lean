@@ -1,6 +1,7 @@
 import Proofs.CompleteLoopCornerSecond
 import Proofs.ClosurePermutation
 import Proofs.MinimalBraid
+import Proofs.SingletonSplitEuler
 import Proofs.TwoStrandDetection
 
 /-! Evaluate the inward coefficient from the two largest selections on the nonsingleton side. -/
@@ -31,11 +32,12 @@ private def inwardSelectionWeight (b : Braid) (base : Bool) (offset : Int)
     labelCoefficient (componentCount (rows b.word (switchedCode base picked)) - 1)
       (if base then (picked.length : Int) - offset else offset - picked.length)
 
-private theorem euler_inward_eq_selection_sum (b : Braid) (base : Bool) (offset : Int)
+private theorem sum_inward_eq_selection_sum (b : Braid) (base : Bool) (offset : Int)
     (oneCircle : componentCount (cornerRows b.word base) = 1)
-    (order : List (Fin b.word.length)) (perm : order.Perm (List.finRange b.word.length)) :
-    reducedChainEulerCoefficient b (cornerQuantum b base + (if base then -offset else offset)) =
-      cornerSign b base * sumOverSubsets (inwardSelectionWeight b base offset) order := by
+    (eligible : List (Fin b.word.length)) (nd : eligible.Nodup) :
+    sumOverSubsets (fun chosen => cubeEulerTerm b.word (cornerQuantum b base + (if base then -offset else offset))
+      (switchedCode base chosen)) eligible =
+      cornerSign b base * sumOverSubsets (inwardSelectionWeight b base offset) eligible := by
   have term (bits : Fin b.word.length → Bool) :
       cubeEulerTerm b.word (cornerQuantum b base + (if base then -offset else offset)) bits =
         cornerSign b base * inwardSelectionWeight b base offset (selectedCrossings base bits) := by
@@ -53,12 +55,10 @@ private theorem euler_inward_eq_selection_sum (b : Braid) (base : Bool) (offset 
       inwardSelectionWeight b base offset left = inwardSelectionWeight b base offset right := by
     unfold inwardSelectionWeight
     rw [same.length_eq, switched_of_perm base same]
-  rw [subsetSum_perm perm _ stable, reducedEuler_sum_codes,
-    List.map_congr_left (fun c _ => term (codeOfChoice c)), count_map_mul,
-    List.map_congr_left (fun c _ => congrArg (inwardSelectionWeight b base offset) (chosen_finRange base c).symm),
-    List.attach_map_val (f := fun bits => inwardSelectionWeight b base offset
-      (chosenEntries base (List.finRange b.word.length) bits)),
-    ← choices_subsetSum base, List.length_finRange]
+  rw [← subsetSum_mul]
+  apply subsetSum_congr_sublist eligible
+  intro chosen sub
+  rw [term, stable (selectedCrossings_switched_perm base chosen (sub.nodup nd))]
 
 private theorem label_at_inward_end (base : Bool) (m : Nat) :
     labelCoefficient m (if base then -(m : Int) else (m : Int)) = 1 := by
@@ -80,27 +80,19 @@ private theorem label_beyond_inward_end (base : Bool) (m : Nat) (d : Int) (outsi
   · exact .inl (by simp only [ite_true]; omega)
 
 set_option maxHeartbeats 1000000 in
-theorem inward_coefficient_of_complete_all_loops_with_singleton (b : Braid) (knot : IsKnot b)
-    (base side : Bool) (i : Fin b.word.length)
-    (allLoops : ∀ j : Fin b.word.length, CornerLoop b base j)
-    (single : cornerLoopSide b base side = [i])
-    (large : 3 ≤ (cornerLoopSide b base (!side)).length)
-    (complete : ∀ j ∈ cornerLoopSide b base (!side), CornerLoopConflict b base i j) :
-    let offset : Int := 2 * ((b.word.length : Int) - 2)
-    reducedChainEulerCoefficient b (cornerQuantum b base + (if base then -offset else offset)) =
-      cornerSign b base * paritySign ((cornerLoopSide b base (!side)).length : Int) := by
-  let right := cornerLoopSide b base (!side)
-  change 3 ≤ right.length at large
-  have perm : (i :: right).Perm (List.finRange b.word.length) := by
-    simpa only [single, List.singleton_append] using all_loops_side_partition b base side allLoops
-  have oneCircle := corner_circleCount_eq_one_of_all_loops b knot base allLoops
-  have length : b.word.length = right.length + 1 := by simpa using perm.length_eq.symm
-  let offset : Int := 2 * ((b.word.length : Int) - 2)
-  have offsetEq : offset = 2 * ((right.length : Int) - 1) := by dsimp [offset]; omega
+theorem inward_sum_of_complete_selection_with_singleton (b : Braid) (base side : Bool)
+    (i : Fin b.word.length) (right : List (Fin b.word.length)) (nd : (i :: right).Nodup)
+    (singleton : CornerLoop b base i ∧ crossingTag b base i = side)
+    (rightSide : ∀ j ∈ right, CornerLoop b base j ∧ crossingTag b base j = !side)
+    (oneCircle : componentCount (cornerRows b.word base) = 1) (large : 3 ≤ right.length)
+    (complete : ∀ j ∈ right, CornerLoopConflict b base i j) :
+    let offset : Int := 2 * ((right.length : Int) - 1)
+    sumOverSubsets (fun chosen => cubeEulerTerm b.word (cornerQuantum b base + (if base then -offset else offset))
+      (switchedCode base chosen)) (i :: right) = cornerSign b base * paritySign (right.length : Int) := by
+  let offset : Int := 2 * ((right.length : Int) - 1)
   let weight := inwardSelectionWeight b base offset
-  change reducedChainEulerCoefficient b (cornerQuantum b base + (if base then -offset else offset)) =
-    cornerSign b base * paritySign (right.length : Int)
-  rw [euler_inward_eq_selection_sum b base offset oneCircle (i :: right) perm]
+  dsimp only
+  rw [sum_inward_eq_selection_sum b base offset oneCircle (i :: right) nd]
   change cornerSign b base * (sumOverSubsets weight right + sumOverSubsets (fun picked => weight (i :: picked)) right)
     = cornerSign b base * paritySign (right.length : Int)
   rw [← subsetSum_add]
@@ -110,24 +102,24 @@ theorem inward_coefficient_of_complete_all_loops_with_singleton (b : Braid) (kno
     apply subsetSum_congr_sublist
     intro picked sub
     have size := sub.length_le
-    have rightSide (j) (hj : j ∈ picked) := mem_cornerLoopSide.mp (sub.subset hj)
-    have nd := (sub.cons_cons i).nodup (perm.nodup_iff.mpr (List.nodup_finRange _))
+    have pickedSide (j) (hj : j ∈ picked) := rightSide j (sub.subset hj)
+    have pickedND := (sub.cons_cons i).nodup nd
     have freeWithout : componentCount (rows b.word (switchedCode base picked)) - 1 = picked.length := by
-      rw [corner_same_side_loops_split b base picked (List.nodup_cons.mp nd).2 (!side)
-        (fun j hj => (rightSide j hj).2) (fun j hj => (rightSide j hj).1), oneCircle]
+      rw [corner_same_side_loops_split b base picked (List.nodup_cons.mp pickedND).2 (!side)
+        (fun j hj => (pickedSide j hj).2) (fun j hj => (pickedSide j hj).1), oneCircle]
       omega
     have singletonSide : ∀ j ∈ [i], CornerLoop b base j ∧ crossingTag b base j = side := by
       intro j hj
-      exact mem_cornerLoopSide.mp (single ▸ hj)
+      exact (List.mem_singleton.mp hj).symm ▸ singleton
     have freeWith : componentCount (rows b.word (switchedCode base (i :: picked))) - 1 =
         if picked = [] then 1 else picked.length - 1 := by
       by_cases empty : picked = []
       · subst picked
-        rw [corner_same_side_loops_split b base [i] nd side
+        rw [corner_same_side_loops_split b base [i] pickedND side
           (fun j hj => (singletonSide j hj).2) (fun j hj => (singletonSide j hj).1), oneCircle]
         rfl
-      · have count := circleCount_add_two_of_complete_selection b base side [i] picked nd
-          singletonSide rightSide (by simp) empty
+      · have count := circleCount_add_two_of_complete_selection b base side [i] picked pickedND
+          singletonSide pickedSide (by simp) empty
           (fun j hj k hk => (List.mem_singleton.mp hj).symm ▸ complete k (sub.subset hk))
         simp only [List.singleton_append, List.length_cons, oneCircle] at count
         simp only [empty, ite_false]
@@ -172,6 +164,29 @@ theorem inward_coefficient_of_complete_all_loops_with_singleton (b : Braid) (kno
         rw [lena, lenb, label_beyond_inward_end _ _ _ boundA, label_beyond_inward_end _ _ _ boundB]
         simp [full]
   rw [sums, sum_full_selection_weight]
+
+theorem inward_coefficient_of_complete_all_loops_with_singleton (b : Braid) (knot : IsKnot b)
+    (base side : Bool) (i : Fin b.word.length)
+    (allLoops : ∀ j : Fin b.word.length, CornerLoop b base j)
+    (single : cornerLoopSide b base side = [i])
+    (large : 3 ≤ (cornerLoopSide b base (!side)).length)
+    (complete : ∀ j ∈ cornerLoopSide b base (!side), CornerLoopConflict b base i j) :
+    let offset : Int := 2 * ((b.word.length : Int) - 2)
+    reducedChainEulerCoefficient b (cornerQuantum b base + (if base then -offset else offset)) =
+      cornerSign b base * paritySign ((cornerLoopSide b base (!side)).length : Int) := by
+  let right := cornerLoopSide b base (!side)
+  have perm : (i :: right).Perm (List.finRange b.word.length) := by
+    simpa only [single, List.singleton_append] using all_loops_side_partition b base side allLoops
+  have length : b.word.length = right.length + 1 := by simpa using perm.length_eq.symm
+  have offset : 2 * ((b.word.length : Int) - 2) = 2 * ((right.length : Int) - 1) := by omega
+  have stable {xs ys : List (Fin b.word.length)} (same : xs.Perm ys) (q : Int) :
+      cubeEulerTerm b.word q (switchedCode base xs) = cubeEulerTerm b.word q (switchedCode base ys) := by
+    rw [switched_of_perm base same]
+  dsimp only
+  rw [offset, euler_eq_corner_subset_sum, ← subsetSum_perm perm _ (fun h => stable h _)]
+  exact inward_sum_of_complete_selection_with_singleton b base side i right
+    (perm.nodup_iff.mpr (List.nodup_finRange _)) (mem_cornerLoopSide.mp (single ▸ List.mem_singleton_self i))
+    (fun _ h => mem_cornerLoopSide.mp h) (corner_circleCount_eq_one_of_all_loops b knot base allLoops) large complete
 
 /-- A unit-Jones knot with a complete all-loop corner and both sides occupied has three crossings. -/
 theorem length_eq_three_of_complete_all_loops_of_unit (b : Braid) (knot : IsKnot b) (base side : Bool)
