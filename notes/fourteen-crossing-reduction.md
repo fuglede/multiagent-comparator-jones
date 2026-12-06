@@ -467,3 +467,20 @@ check ensures that it visited a position for each required code. The
 The offset checker, unsigned cover, signed cover, and updated reduction
 passed independent kernel replay. The audit confirmed that `[3,5,4,2]`
 is the only remaining profile and found only Comparator-permitted axioms.
+
+## Profile `[3,5,4,2]`
+
+The final profile has 1,510 unsigned orders. Its unsigned cover uses 907
+symmetric cyclic lowerings and 603 retained orders, with 1,170
+three-generator stems and nine last traces. Its shortening tables
+contain 1,589 Artin replays and 122 band replays. The 21 replay-code
+batches check offsets into those tables. Twenty-seven of the signing
+checks assemble their inputs from 84 checked slices.
+
+`remainingFiveFrontierProfiles_eq_nil` verifies that the cover is
+exhausted. `detects_through_fourteen` proves unit-Jones detection for
+knot closures of braid words with at most fourteen crossings. The last
+unsigned cover, signed cover, reduction, and detection theorem passed
+independent kernel replay. The audit found only the permitted axioms
+`propext`, `Classical.choice`, and `Quot.sound`.
+[Detection theorem](../Proofs/FourteenCrossingDetection.lean)
