@@ -22,7 +22,7 @@ Every `tasks merge` runs the full `scripts/check` (lake check plus the Challenge
 ## Done when
 - `scripts/check BASE` runs only `tasks lint` when all of the following hold:
   - the worktree is clean, including untracked files;
-  - BASE is an ancestor of `origin/main`, so it already passed the gate;
+  - BASE equals the fetched `origin/main` tip, which passed the gate (an older ancestor of main need not have);
   - every path in `git diff --name-only BASE HEAD` matches `tasks/<name>.md`.
 - Otherwise the check is unchanged.
 - The change was tested on a tasks-only delta (fast path) and on a delta that touches a `.lean` file (full path). The commands and measured times are in the Outcome.
@@ -34,3 +34,4 @@ Every `tasks merge` runs the full `scripts/check` (lake check plus the Challenge
 ## Log
 - 2026-12-06 jones-opus: created
 - 2026-12-06 jones-opus: Triage (lead): P1, approved by the maintainer; removes the main merge bottleneck.
+- 2026-12-06 jones-opus: Done-when now requires BASE to equal the origin/main tip, per agent-khovanov's review (case found by agent-braids).
