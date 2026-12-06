@@ -991,3 +991,46 @@ Targeted Lean 4.36.0 builds and kernel replays passed. The six new
 public theorems use only the permitted axioms. The earlier filtration
 audits and the application of full-complex saturation to the
 one-strand unknot also passed.
+
+## Filtered complexes with the exceptional torsion
+
+The degree table and saturation of the full complex do not force
+saturation at the exceptional cut. A filtered complex on the positive
+table can have generators (a,b,c,d,e) in degrees ((0,0),(0,2),
+(1,2),(1,6),(2,6)), with differential
+[
+  D_H a=H^3d,qquad D_H b=mH^2d,qquad D_H c=H^2e.
+]
+At (H=0) the differential vanishes and the signed Euler coefficient
+is (1) at quantum degree zero. At (H=1) the boundary lattice in
+the full integral complex is the span of (d,e), with unit
+coefficients supplied by (a,c). Its primitive canonical cycle is
+(b-ma). For even nonzero (m), the binary homology generator is (b)
+at level (2). The rational generator has level (0) because its
+coefficient on (a) is nonzero. In the subcomplex at quantum cutoff
+(2), the integral class of (d) has exact order (|m|), since its
+boundary multiples are precisely the multiples of (m). Lean checks
+this for all (m=2^k) with (k>0).
+[Five-generator complex](../Proofs/KhovanovRankFiveFilteredExample.lean)
+
+For (m=2), the same obstruction has a first-order presentation.
+Five ordinary contractible pairs give a differential (D_0+HD_1).
+Every nonzero coefficient in (D_0) is (1), and every nonzero
+coefficient in (D_1) is (1) or (-1). Lean checks the grading of
+each entry and the filtered inclusion, projection, and chain homotopy
+that cancel the five pairs. It also checks saturation at two of the
+full specialized boundary lattice and exact order two of the class in
+the upper cut of that presentation.
+[First-order presentation](../Proofs/KhovanovRankFiveFirstOrderExample.lean)
+
+These abstract examples leave braid realization open. They exclude an
+argument for scalar agreement based solely on the degree table, the
+two full field ranks in the reduced specialization, full integral
+saturation, and the first-order form with unit entries. Further
+restrictions would need to use the braid cube or extra relations
+between its maps.
+
+Both new modules built and passed kernel replay in Lean 4.36.0.
+The declaration audit used only permitted axioms. The small checks
+include exact order (16) in the five-generator complex and exact
+order (2) in the first-order presentation.
