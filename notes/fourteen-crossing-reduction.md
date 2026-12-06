@@ -368,3 +368,16 @@ Lean covers the unsigned orders with 303 symmetric cyclic lowerings and
 signing that survives the packed Jones test. The indexed unsigned checks
 reuse 864 checked three-generator stems and five last traces. The
 reduction now leaves eight five-strand profiles.
+
+## Profile `[3,5,3,3]`
+
+Lean covers 543 unsigned orders with 406 symmetric cyclic lowerings and
+137 retained orders. The 364 Artin and 13 band shortenings cover the
+signings that survive the packed Jones test. The unsigned checks reuse
+480 three-generator stems and fourteen last traces. The busiest residue
+check partitions 963 unlisted signings into four slices of length at
+most 241.
+
+The `covered` theorem and the updated reduction passed independent
+kernel replay. The remaining-profile count is seven, and the axiom audit
+found only Comparator-permitted axioms.
