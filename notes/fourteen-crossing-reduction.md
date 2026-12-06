@@ -172,3 +172,13 @@ fixed length with the same knot, Jones coefficient, and unknot status.
 through the unsigned and signed reductions and excludes all 359 sources.
 Lean 4.36.0 checked the certificates and the reduction. The axiom audit
 found only `propext`, `Classical.choice`, and `Quot.sound`.
+
+For each of the thirteen profiles still in the seven-strand unsigned
+reduction, Lean checks the exact order list and filters it with the
+registered certificates. The largest enumerations are split at the third,
+fourth, or fifth generator. The resulting catalog has 36 distinct orders,
+and three of the thirteen profiles have empty retained lists.
+`reduce_to_five_or_seven_frontier` applies this catalog and the earlier
+five-strand multiplicity bound in the same theorem. Lean 4.36.0 verifies both
+the count and distinctness. The reduction uses only Comparator-permitted
+axioms.

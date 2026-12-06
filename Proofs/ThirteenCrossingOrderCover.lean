@@ -322,6 +322,30 @@ def ordersFromReflectedSeeds (n start : Nat) (p : List Nat) (seeds : List (List 
     List (List Nat) :=
   ordersFromReflectedLastSeeds n p (extendSeeds (profileTraces p) start seeds (n-1-start))
 
+/-- Extend a batch of profile seeds by one generator. -/
+def extendProfileSeeds (p : List Nat) (start : Nat) (seeds : List (List Nat)) : List (List Nat) :=
+  extendSeeds (profileTraces p) start seeds 1
+
+private theorem extendSeeds_from_next (allowed : Nat → List (List Bool))
+    (start : Nat) (seeds : List (List Nat)) (steps : Nat) :
+    extendSeeds allowed start seeds (steps+1) =
+      extendSeeds allowed (start+1) (extendSeeds allowed start seeds 1) steps := by
+  induction steps with
+  | zero => rfl
+  | succ steps ih =>
+    change (extendSeeds allowed start seeds (steps+1)).flatMap (fun w =>
+        (allowed (start+(steps+1))).map (extendTrace (start+(steps+1)-1) w)) =
+      (extendSeeds allowed (start+1) (extendSeeds allowed start seeds 1) steps).flatMap (fun w =>
+        (allowed (start+1+steps)).map (extendTrace (start+1+steps-1) w))
+    rw [ih, show start + (steps+1) = start+1+steps by omega]
+
+theorem ordersFromReflectedSeeds_from_next (n start : Nat) (p : List Nat)
+    (seeds : List (List Nat)) (within : start+1 < n) :
+    ordersFromReflectedSeeds n start p seeds =
+      ordersFromReflectedSeeds n (start+1) p (extendProfileSeeds p start seeds) := by
+  unfold ordersFromReflectedSeeds extendProfileSeeds
+  rw [show n-1-start = (n-1-(start+1))+1 by omega, extendSeeds_from_next]
+
 theorem ordersFromReflectedSeeds_append (n start : Nat) (p : List Nat) (left right : List (List Nat)) :
     ordersFromReflectedSeeds n start p (left ++ right) =
       ordersFromReflectedSeeds n start p left ++ ordersFromReflectedSeeds n start p right := by
