@@ -109,4 +109,34 @@ theorem replay_sound {g h : Code} (moves : List Move) (checked : replay g moves 
     | none => simp [replay, step] at checked
     | some k => exact .step m step (ih (by simpa [replay, step] using checked))
 
+/-- Restrict a code to crossing labels below `bound`. -/
+def below (g : Code) (bound : Nat) : Code := g.filter fun e => e.crossing < bound
+
+/-- Test a consecutive pair in the code obtained after deleting higher labels. -/
+def nestedBigonAt (g : Code) (first : Nat) : Bool := bigonAt (below g (first+2)) first (first+1)
+
+private theorem nestedBigonAt_step (g : Code) (first : Nat) (checked : nestedBigonAt g first = true) :
+    (Move.bigon first (first+1)).apply (below g (first+2)) = some (below g first) := by
+  simp only [Move.apply, nestedBigonAt] at checked ⊢
+  simp only [checked, ↓reduceIte]
+  rw [below, below, List.filter_filter]
+  congr 1
+  apply congrArg (fun p : Event → Bool => g.filter p)
+  funext e
+  apply Bool.eq_iff_iff.mpr
+  simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne]
+  omega
+
+/-- Verify the deletion of consecutively numbered inverse pairs using each
+pair's restriction of the original code. -/
+theorem nestedBigons_sound (g : Code) (first count : Nat)
+    (checked : ∀ i < count, nestedBigonAt g (first+2*i) = true) :
+    Reduces (below g (first+2*count)) (below g first) := by
+  induction count with
+  | zero => simpa using Reduces.refl (below g first)
+  | succ count ih =>
+    have last := nestedBigonAt_step g (first+2*count) (checked _ (Nat.lt_succ_self _))
+    rw [show first+2*count+2 = first+2*(count+1) by omega] at last
+    exact .step _ last (ih fun i hi => checked i (Nat.lt_succ_of_lt hi))
+
 end Jones.GaussReidemeister

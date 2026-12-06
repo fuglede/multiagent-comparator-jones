@@ -59,7 +59,11 @@ private def gaussCode (circuit : List Edge) (crossings : List (Edge × Edge × S
   circuit.filterMap fun e => events.findSome? fun (f,event) =>
     if e == f || (e.2,e.1) == f then some event else none
 
-def shortCandidateCode : Code := gaussCode shortCandidateCircuit (crossingData shortCandidateClaspWord)
+/-- Read the signed Gauss code of a clasp word along an oriented circuit. -/
+def claspGaussCode (w : BraidWord 3) (circuit : List Edge) : Code :=
+  gaussCode circuit (crossingData w)
+
+def shortCandidateCode : Code := claspGaussCode shortCandidateClaspWord shortCandidateCircuit
 
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 8192 in

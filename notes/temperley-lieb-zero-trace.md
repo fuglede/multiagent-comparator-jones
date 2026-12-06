@@ -797,3 +797,31 @@ diagram model. Transport to the challenge's Markov equivalence relation
 and the knot type of the original 31-crossing representative remain open.
 Targeted kernel replay and the permitted-axiom audit passed for the
 reduction and its unit Jones coefficient.
+
+## Braid realization of the 31-crossing representative
+
+An executable Lean search implements the Vogel construction on the
+signed Gauss code. It traces faces using the cyclic order of the four
+half-edges at each crossing, and traces Seifert circles by following
+the oriented smoothing. When two edges on the same face have the
+same direction of traversal and belong to different Seifert circles,
+it inserts an opposite-sign crossing pair. After 109 insertions the
+Seifert circles form a chain, and the crossing orders along that
+chain give a 22-strand braid with 249 crossings.
+[Vogel's braid construction](https://gdz.sub.uni-goettingen.de/fulltext/PPN358147735_0065/00000108?_format=xml)
+
+`GaussBraidClosure.lean` reads the code directly from a braid in the
+challenge conventions. `EKTClaspBraid.lean` compares that code with
+the expanded diagram up to the starting point of the circuit and
+checks the inverse sequence of bigon deletions. The closure
+permutation has one cycle, giving `IsKnot` for the concrete braid.
+The diagram coefficient and the braid coefficient still need a Lean
+equality proof. The Markov class of this braid remains unresolved.
+The braid realization and closure permutation passed targeted kernel
+replay and the permitted-axiom audit.
+
+A separate executable Lean calculation evaluated the double of the
+31-crossing diagram with three inverse full twists to remove blackboard
+framing. Its Jones evaluations at `A = 2` modulo 101 and `A = 3` modulo
+103 matched the two-component unlink. The 25-crossing diagram gave the
+same value in the second test. These are exploratory evaluations.
