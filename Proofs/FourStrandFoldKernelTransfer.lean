@@ -1,3 +1,4 @@
+import Proofs.IntegerLaurentReciprocal
 import Proofs.LaurentCornerMatrix
 import Proofs.FourStrandCyclicFoldKernel
 
@@ -429,6 +430,77 @@ theorem forwardClosing_twoCopy_upper (s h : Sign) (i j : Fin 3) :
 /-- Every preferred-pair ordinary bridge has nonnegative degree. -/
 theorem ordinaryBridgeDegree_nonneg (second : Bool) (s h : Sign) : 0 ≤ ordinaryBridgeDegree second s h := by
   cases second <;> cases s <;> cases h <;> decide
+
+/-- Invert the Laurent variable entrywise in a cleared transfer. -/
+def reciprocalMatrix (a : Matrix Laurent) : Matrix Laurent := fun i j => reciprocal (a i j)
+
+theorem reciprocalMatrix_mul (a b : Matrix Laurent) :
+    reciprocalMatrix (mul a b) = mul (reciprocalMatrix a) (reciprocalMatrix b) := by
+  funext i j
+  simp [reciprocalMatrix,mul,reciprocal_add,reciprocal_mul]
+
+theorem reciprocalMatrix_trace (a : Matrix Laurent) :
+    reciprocal (trace a) = trace (reciprocalMatrix a) := by
+  simp [reciprocalMatrix,trace,reciprocal_add]
+
+theorem reciprocalMatrix_scale (p : Laurent) (a : Matrix Laurent) :
+    reciprocalMatrix (scale p a) = scale (reciprocal p) (reciprocalMatrix a) := by
+  funext i j
+  exact reciprocal_mul _ _
+
+theorem reciprocalMatrix_identity : reciprocalMatrix identity = identity := by
+  funext i j
+  by_cases same : i=j <;> simp [reciprocalMatrix,identity,same,reciprocal_one] <;> rfl
+
+theorem reciprocalMatrix_diagonalPower (s : Sign) (n : Nat) :
+    reciprocalMatrix (diagonalPower s n) = diagonalPower s.flip n := by
+  funext i j
+  by_cases same : i=j
+  · subst j
+    have dir : -(direction s i*(n:Int)) = direction s.flip i*n := by
+      cases s <;> simp [direction,Sign.flip,Sign.exponent,Int.neg_mul]
+    simp [reciprocalMatrix,diagonalPower,diagonal,reciprocal_monomial,dir]
+  · simp [reciprocalMatrix,diagonalPower,diagonal,same]
+    rfl
+
+/-- Copies assigned to the incoming bridge when following lower degrees. -/
+def lowerIncomingCopies (second : Bool) (s : Sign) : Nat :=
+  (if second then 0 else 1)+(if s = .positive then 1 else 0)
+
+/-- Degree of the preferred pair in the reciprocal ordinary bridge. -/
+def reciprocalOrdinaryDegree (second : Bool) (s h : Sign) : Int :=
+  if second then (if s = .positive ∧ h = .negative then 1 else -1)
+  else (if s = .negative ∧ h = .positive then -2 else 0)
+
+/-- Degree of the preferred pair in the reciprocal closing bridge for
+factors beginning with the first generator and ending with the second. -/
+def reciprocalClosingDegree (s h : Sign) : Int := if s = h then -1 else -2
+
+/-- The reciprocal ordinary bridge admits a two-copy degree bound with
+both rows and columns allowed to tie. -/
+theorem ordinary_reciprocal_twoCopy_upper (second : Bool) (s h : Sign) (i j : Fin 3) :
+    DegreeLE (reciprocal (bridge (if second then .negative else .positive) i j))
+      (reciprocalOrdinaryDegree second s h+(1-direction s.flip i)*(2-(lowerIncomingCopies second s:Int))+
+        (1-direction h.flip j)*(lowerIncomingCopies (!second) h:Int)) := by
+  rw [bridge,liftMatrix,reciprocal_ofPolynomial]
+  apply degreeLE_ofPolynomial
+  cases second <;> cases s <;> cases h <;>
+    rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- The corresponding two-copy bound for the reciprocal closing bridge. -/
+theorem forwardClosing_reciprocal_twoCopy_upper (s h : Sign) (i j : Fin 3) :
+    DegreeLE (reciprocal (referenceBridge true false i j))
+      (reciprocalClosingDegree s h+(1-direction s.flip i)*(2-(lowerIncomingCopies true s:Int))+
+        (1-direction h.flip j)*(lowerIncomingCopies false h:Int)) := by
+  rw [referenceBridge,liftMatrix,reciprocal_ofPolynomial]
+  apply degreeLE_ofPolynomial
+  cases s <;> cases h <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- The reciprocal basis factor has upper degree zero. -/
+theorem reciprocal_basisFactor_bound : DegreeLE (reciprocal basisFactor) 0 := by
+  rw [basisFactor_sparse,reciprocal_ofPolynomial]
+  apply degreeLE_ofPolynomial
+  decide +kernel
 
 /-- The positive reference preceded by a first-generator power. -/
 def firstRemainderWord (s : Sign) (n : Nat) : BraidWord 3 :=

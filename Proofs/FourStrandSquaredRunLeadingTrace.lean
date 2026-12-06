@@ -169,4 +169,133 @@ theorem squared_forward_unitJones_band_coefficient_zero
   exact kernelRunsSeed_trace_ne_of_forwardBandCoefficient (doubled first) (rest.map doubled)
     (doubled_alternating alt) hFirst last sizes k above zero traceEq
 
+/-- The lower coefficient band of an alternating squared-generator factor. -/
+def squaredForwardRunLowerCoefficients (first : KernelRun) (rest : List KernelRun) (width : Nat) : Vector Int width :=
+  forwardRunTraceLowerCoefficients (doubled first) (rest.map doubled) width
+
+/-- The first `width` coefficients at the lower end need only copies up
+to `(width+3)/2` in square units. -/
+theorem squaredForwardRunLowerCoefficients_cap (first : KernelRun) (rest : List KernelRun) (width : Nat) :
+    let cap := fun r : KernelRun => r.capCopies ((width+3)/2)
+    squaredForwardRunLowerCoefficients (cap first) (rest.map cap) width = squaredForwardRunLowerCoefficients first rest width := by
+  let cap := fun r : KernelRun => r.capCopies ((width+3)/2)
+  have capEq (r : KernelRun) : (doubled (cap r)).capCopies (width+2) = (doubled r).capCopies (width+2) := by
+    change {r with copies := min (2*min r.copies ((width+3)/2)) (width+2)} =
+      {r with copies := min (2*r.copies) (width+2)}
+    congr 1
+    omega
+  change forwardRunTraceLowerCoefficients (doubled (cap first)) ((rest.map cap).map doubled) width =
+    forwardRunTraceLowerCoefficients (doubled first) (rest.map doubled) width
+  rw [← forwardRunTraceLowerCoefficients_cap (doubled (cap first)),← forwardRunTraceLowerCoefficients_cap (doubled first)]
+  change forwardRunTraceLowerCoefficients ((doubled (cap first)).capCopies (width+2))
+      (((rest.map cap).map doubled).map fun r => r.capCopies (width+2)) width =
+    forwardRunTraceLowerCoefficients ((doubled first).capCopies (width+2))
+      ((rest.map doubled).map fun r => r.capCopies (width+2)) width
+  simp only [List.map_map,Function.comp_def,capEq]
+
+/-- For unit Jones, the calculated lower coefficient vanishes at each
+offset up to the number of second-generator runs. -/
+theorem squared_forward_unitJones_lower_coefficient_zero
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (alt : Alternating first rest)
+    (hFirst : first.second = false) (hLast : (finalRun first rest).second = true)
+    (positive : ∀ s ∈ first::rest, 0 < s.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed (first::rest)))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient)
+    (width k : Nat) (inside : k < width) (within : k+firstGeneratorRunCount (first::rest) < (first::rest).length+1) :
+    (squaredForwardRunLowerCoefficients first rest width)[k] = 0 := by
+  have traceEq := squaredKernel_standardTrace_of_unitJones v (kernelRunLetters (first::rest)) factor unit
+  change coefficient (standardTracePolynomial (squaredRunsSeed (first::rest))) = coefficient [(2,-1)] at traceEq
+  rw [squaredRunsSeed_eq_kernelRunsSeed] at traceEq
+  have last : (finalRun (doubled first) (rest.map doubled)).second = true := by rwa [doubled_finalRun]
+  have sizes : ∀ s ∈ doubled first :: rest.map doubled, 2 ≤ s.copies := by
+    intro r hr
+    obtain ⟨s,hs,rfl⟩ := List.mem_map.mp (show r ∈ (first::rest).map doubled from hr)
+    change 2 ≤ 2*s.copies
+    have := positive s hs
+    omega
+  have lower := forwardRunTraceReciprocalDegreeBound_lower (doubled first) (rest.map doubled) last sizes
+  have count : firstGeneratorRunCount (doubled first :: rest.map doubled) = firstGeneratorRunCount (first::rest) :=
+    firstGeneratorRunCount_doubled (first::rest)
+  have size : (doubled first :: rest.map doubled).length = (first::rest).length := by simp
+  have above : -2 < forwardRunTraceReciprocalDegreeBound (doubled first) (rest.map doubled)-(k:Int) := by
+    rw [count,size] at lower
+    omega
+  exact kernelRunsSeed_lowerCoefficient_zero (doubled first) (rest.map doubled)
+    (doubled_alternating alt) hFirst last sizes width k inside above traceEq
+
+/-- The selected upper degree after clearing the basis factor per squared run. -/
+def squaredForwardRunDegreeBound (first : KernelRun) (rest : List KernelRun) : Int :=
+  forwardRunTraceDegreeBound (doubled first) (rest.map doubled)
+
+/-- The reciprocal upper degree after clearing the basis factor per squared run. -/
+def squaredForwardRunReciprocalDegreeBound (first : KernelRun) (rest : List KernelRun) : Int :=
+  forwardRunTraceReciprocalDegreeBound (doubled first) (rest.map doubled)
+
+private theorem doubled_capCopies (r : KernelRun) (cap : Nat) :
+    doubled (r.capCopies cap) = (doubled r).capCopies (2*cap) := by
+  change {r with copies := 2*min r.copies cap} = {r with copies := min (2*r.copies) (2*cap)}
+  congr 1
+  omega
+
+/-- For either end of the trace, a capped calculation can certify any
+coefficient outside the target range as measured by the capped degree
+itself. The cap therefore permits wider bands on patterns with longer runs. -/
+theorem squared_forward_unitJones_capped_coefficients_zero
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (alt : Alternating first rest)
+    (hFirst : first.second = false) (hLast : (finalRun first rest).second = true)
+    (positive : ∀ s ∈ first::rest, 0 < s.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed (first::rest)))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient)
+    (width k : Nat) (inside : k < width) :
+    let cap := fun r : KernelRun => r.capCopies ((width+3)/2)
+    (((first::rest).length:Int)*2+2 < squaredForwardRunDegreeBound (cap first) (rest.map cap)-(k:Int) →
+      (squaredForwardRunBandCoefficients (cap first) (rest.map cap) width)[k] = 0) ∧
+    (-2 < squaredForwardRunReciprocalDegreeBound (cap first) (rest.map cap)-(k:Int) →
+      (squaredForwardRunLowerCoefficients (cap first) (rest.map cap) width)[k] = 0) := by
+  let size := (width+3)/2
+  let cap := fun r : KernelRun => r.capCopies size
+  have traceEq := squaredKernel_standardTrace_of_unitJones v (kernelRunLetters (first::rest)) factor unit
+  change coefficient (standardTracePolynomial (squaredRunsSeed (first::rest))) = coefficient [(2,-1)] at traceEq
+  rw [squaredRunsSeed_eq_kernelRunsSeed] at traceEq
+  have last : (finalRun (doubled first) (rest.map doubled)).second = true := by rwa [doubled_finalRun]
+  have sizes : ∀ s ∈ doubled first :: rest.map doubled, 2 ≤ s.copies := by
+    intro r hr
+    obtain ⟨s,hs,rfl⟩ := List.mem_map.mp (show r ∈ (first::rest).map doubled from hr)
+    change 2 ≤ 2*s.copies
+    have := positive s hs
+    omega
+  have mapCap : (rest.map cap).map doubled = (rest.map doubled).map (fun r => r.capCopies (2*size)) := by
+    simp [cap,List.map_map,Function.comp_def,doubled_capCopies]
+  have headCap : doubled (cap first) = (doubled first).capCopies (2*size) := doubled_capCopies first size
+  constructor
+  · intro test
+    change ((first::rest).length:Int)*2+2 < squaredForwardRunDegreeBound (cap first) (rest.map cap)-(k:Int) at test
+    have mono : squaredForwardRunDegreeBound (cap first) (rest.map cap) ≤
+        forwardRunTraceDegreeBound (doubled first) (rest.map doubled) := by
+      unfold squaredForwardRunDegreeBound
+      rw [headCap,mapCap]
+      exact forwardRunTraceDegreeBound_cap_le _ _ _
+    have above : (((doubled first :: rest.map doubled).length):Int)*2+2 <
+        forwardRunTraceDegreeBound (doubled first) (rest.map doubled)-(k:Int) := by
+      simp only [List.length_cons,List.length_map,Int.natCast_add,Int.natCast_one] at test ⊢
+      omega
+    have clipped := squaredForwardRunBandCoefficients_cap first rest width
+    rw [clipped,squaredForwardRunBandCoefficients_get _ _ _ _ inside]
+    by_cases zero : squaredForwardRunBandCoefficient first rest k = 0
+    · exact zero
+    · exact False.elim (kernelRunsSeed_trace_ne_of_forwardBandCoefficient (doubled first) (rest.map doubled)
+        (doubled_alternating alt) hFirst last sizes k above zero traceEq)
+  · intro test
+    change -2 < squaredForwardRunReciprocalDegreeBound (cap first) (rest.map cap)-(k:Int) at test
+    have mono : squaredForwardRunReciprocalDegreeBound (cap first) (rest.map cap) ≤
+        forwardRunTraceReciprocalDegreeBound (doubled first) (rest.map doubled) := by
+      unfold squaredForwardRunReciprocalDegreeBound
+      rw [headCap,mapCap]
+      exact forwardRunTraceReciprocalDegreeBound_cap_le _ _ _
+    have above : -2 < forwardRunTraceReciprocalDegreeBound (doubled first) (rest.map doubled)-(k:Int) := by omega
+    have clipped := squaredForwardRunLowerCoefficients_cap first rest width
+    rw [clipped]
+    exact kernelRunsSeed_lowerCoefficient_zero (doubled first) (rest.map doubled)
+      (doubled_alternating alt) hFirst last sizes width k inside above traceEq
+
 end Jones.TL₄.FoldKernelTransfer

@@ -851,3 +851,35 @@ and `c` at most minus two. Lean checked the finite certificate at
 `(2,-1,-2,1,1,1)` and its extension by the capping theorem. The new
 modules and the changed dependents passed kernel replay, the
 permitted-axiom audit, and task lint.
+
+### Coefficients above the lower degree bound
+
+Inverting the Laurent variable turns the lower end of the trace into an
+upper degree calculation. `Proofs/IntegerLaurentReciprocal.lean` verifies
+that the substitution preserves products and negates coefficient indices.
+The reciprocal bridges use a different division of the first and last
+copies of each run. After clearing the same basis factor as for the
+upper band, the target trace has lowest degree two in the original
+variable. The gap below degree two is at least one plus the number of
+second-generator runs. The first four lower coefficients consequently
+vanish under unit Jones for the forward six-run order and its mirror.
+The four-entry calculation needs at most three squares from each run.
+
+The general capped certificate in
+`Proofs/FourStrandSquaredRunLeadingTrace.lean` uses the degree bounds of
+the capped run itself. Each bound can only increase as copies are added.
+At either end, a nonzero capped coefficient beyond the target range
+therefore excludes all longer runs with the same capped data. A band of
+width `w` uses the same cap `(w+3)/2` in square units for both ends.
+
+For `(3,1,-3,2,3,-1)`, a Lean calculation gives zero for the first five
+upper coefficients and `[1,-6,12,-2]` for the first four lower ones. For
+`(4,-1,-3,-1,4,4)`, both six-entry bands start with five zeros followed
+by `-1`. The capped upper degree at offset five still exceeds the upper
+degree of the target. The adaptive certificate excludes all
+`(a,-1,-3,-1,e,f)` with `a,e,f` at least four.
+
+Lean 4.36.0 checked the numerical certificates by kernel reduction.
+The five changed proof modules and the four- and five-run dependents
+passed kernel replay. The named theorems use only the permitted standard
+axioms. Task lint and whitespace checks passed.

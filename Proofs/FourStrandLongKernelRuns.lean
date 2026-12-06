@@ -500,6 +500,32 @@ private def bandBridgeExponent (r s : KernelRun) (d : Int) (i j : Fin 3) (k : Na
   d+(1-direction r.sign i)*((min r.copies (k+3)-leftCopies r:Nat):Int)+
     (1-direction s.sign j)*(leftCopies s:Int)-(k:Int)
 
+private theorem cap_weighted_coefficient (p : Laurent) (d loss columnShift : Int)
+    (copies incoming k : Nat) (enough : 2 ≤ copies) (small : incoming ≤ 2) (nonneg : 0 ≤ loss)
+    (bound : DegreeLE p (d+loss*(2-(incoming:Int))+columnShift)) :
+    laurentCoefficient p (d+loss*((copies-incoming:Nat):Int)+columnShift-(k:Int)) =
+      laurentCoefficient p (d+loss*((min copies (k+3)-incoming:Nat):Int)+columnShift-(k:Int)) := by
+  by_cases short : copies ≤ k+3
+  · simp [Nat.min_eq_left short]
+  by_cases preferred : loss=0
+  · simp [preferred]
+  have lossPos : 1 ≤ loss := by omega
+  have actualGap : (k:Int)+3-(incoming:Int) ≤ ((copies-incoming:Nat):Int) := by omega
+  have cappedGap : (k:Int)+3-(incoming:Int) ≤ ((min copies (k+3)-incoming:Nat):Int) := by
+    rw [Nat.min_eq_right (by omega : k+3 ≤ copies)]
+    omega
+  have strict (n : Int) (adequate : (k:Int)+3-(incoming:Int) ≤ n) :
+      loss*(2-(incoming:Int))+(k:Int) < loss*n := by
+    have boundCopies : (2-(incoming:Int))+((k:Int)+1) ≤ n := by omega
+    have a := Int.mul_le_mul_of_nonneg_left boundCopies nonneg
+    have b := Int.mul_le_mul_of_nonneg_right lossPos (by omega : 0 ≤ (k:Int)+1)
+    rw [Int.mul_add] at a
+    rw [Int.one_mul] at b
+    omega
+  have actualLead := strict _ actualGap
+  have cappedLead := strict _ cappedGap
+  exact (bound _ (by omega)).trans (bound _ (by omega)).symm
+
 private theorem cap_bridge_coefficient_at (p : Laurent) (r s : KernelRun) (enough : 2 ≤ r.copies)
     (d : Int) (i j : Fin 3) (k : Nat)
     (bound : DegreeLE p (d+(1-direction r.sign i)*(2-(leftCopies r:Int))+
@@ -511,28 +537,8 @@ private theorem cap_bridge_coefficient_at (p : Laurent) (r s : KernelRun) (enoug
     simp only [outgoingWeight,incomingWeight]
     grind only
   rw [actual]
-  by_cases small : r.copies ≤ k+3
-  · simp [bandBridgeExponent,rightCopies,Nat.min_eq_left small]
-  by_cases preferred : direction r.sign i = 1
-  · simp [bandBridgeExponent,preferred]
-  have loss : 1 ≤ 1-direction r.sign i := by have := weight_direction_le_one r.sign i; omega
-  have split := split_copies r enough
-  have actualGap : (k:Int)+3-(leftCopies r:Int) ≤ (rightCopies r:Int) := by omega
-  have cappedGap : (k:Int)+3-(leftCopies r:Int) ≤ ((min r.copies (k+3)-leftCopies r:Nat):Int) := by
-    have incoming := leftCopies_le_two r
-    rw [Nat.min_eq_right (by omega : k+3 ≤ r.copies)]
-    omega
-  have strict (copies : Int) (adequate : (k:Int)+3-(leftCopies r:Int) ≤ copies) :
-      (1-direction r.sign i)*(2-(leftCopies r:Int))+(k:Int) < (1-direction r.sign i)*copies := by
-    have boundCopies : (2-(leftCopies r:Int))+((k:Int)+1) ≤ copies := by omega
-    have a := Int.mul_le_mul_of_nonneg_left boundCopies (by omega : 0 ≤ 1-direction r.sign i)
-    have b := Int.mul_le_mul_of_nonneg_right loss (by omega : 0 ≤ (k:Int)+1)
-    rw [Int.mul_add] at a
-    rw [Int.one_mul] at b
-    omega
-  have actualLead := strict _ actualGap
-  have cappedLead := strict _ cappedGap
-  exact (bound _ (by omega)).trans (bound _ (by unfold bandBridgeExponent; omega)).symm
+  exact cap_weighted_coefficient p d _ _ r.copies (leftCopies r) k enough (leftCopies_le_two r)
+    (by have := weight_direction_le_one r.sign i; omega) bound
 
 private theorem weighted_coefficient_at (a : Matrix Laurent) (left right : Fin 3 → Int)
     (degree : Int) (i j : Fin 3) :
@@ -775,6 +781,381 @@ theorem kernelRunsSeed_trace_ne_of_forwardBandCoefficient (first : KernelRun) (r
   have band := forward_cycle_band first first rest alt hFirst hLast enough k
   simp only [trace,laurentCoefficient_add,band 0 0,band 1 1,band 2 2] at vanish
   exact nonzero vanish
+
+private def lowerLeft (r : KernelRun) : Nat := lowerIncomingCopies r.second r.sign
+private def lowerRight (r : KernelRun) : Nat := r.copies-lowerLeft r
+
+private theorem lowerLeft_le_two (r : KernelRun) : lowerLeft r ≤ 2 := by
+  obtain ⟨side,s,n⟩ := r
+  change lowerIncomingCopies side s ≤ 2
+  cases side <;> cases s <;> decide
+
+private theorem lower_split (r : KernelRun) (enough : 2 ≤ r.copies) : lowerLeft r+lowerRight r = r.copies := by
+  have := lowerLeft_le_two r
+  unfold lowerRight
+  omega
+
+private def lowerEnter (r : KernelRun) : Matrix Laurent :=
+  mul (reciprocalMatrix (runBasis r.second)) (diagonalPower r.sign.flip (lowerLeft r))
+
+private def lowerExit (r : KernelRun) : Matrix Laurent :=
+  mul (diagonalPower r.sign.flip (lowerRight r)) (reciprocalMatrix (runDualBasis r.second))
+
+private def lowerTransfer (r s : KernelRun) : Matrix Laurent := mul (lowerExit r) (lowerEnter s)
+
+private def lowerClosing (r first : KernelRun) : Matrix Laurent :=
+  mul (lowerExit r) (mul (reciprocalMatrix (wordMatrix (fifthPowerReferenceSeed .positive))) (lowerEnter first))
+
+private def lowerCycle (first r : KernelRun) : List KernelRun → Matrix Laurent
+  | [] => lowerClosing r first
+  | next::rest => mul (lowerTransfer r next) (lowerCycle first next rest)
+
+private def lowerBlocks : List KernelRun → Matrix Laurent
+  | [] => identity
+  | r::rest => mul (mul (lowerEnter r) (lowerExit r)) (lowerBlocks rest)
+
+private theorem lowerCycle_form (first r : KernelRun) (rest : List KernelRun) :
+    lowerCycle first r rest = mul (lowerExit r)
+      (mul (lowerBlocks rest) (mul (reciprocalMatrix (wordMatrix (fifthPowerReferenceSeed .positive))) (lowerEnter first))) := by
+  induction rest generalizing r with
+  | nil => simp [lowerCycle,lowerClosing,lowerBlocks,identity_mul]
+  | cons s rest ih => simp [lowerCycle,lowerBlocks,lowerTransfer,ih,mul_assoc]
+
+private theorem lowerBlock_eval (r : KernelRun) (enough : 2 ≤ r.copies) :
+    mul (lowerEnter r) (lowerExit r) = scale (reciprocal basisFactor) (reciprocalMatrix (wordMatrix r.word)) := by
+  have action := congrArg reciprocalMatrix (power_basis r.second r.sign r.copies)
+  simp only [reciprocalMatrix_mul,reciprocalMatrix_diagonalPower] at action
+  change mul (reciprocalMatrix (wordMatrix r.word)) (reciprocalMatrix (runBasis r.second)) = _ at action
+  have cancel := congrArg reciprocalMatrix (runBasis_cancel r.second)
+  simp only [reciprocalMatrix_mul,reciprocalMatrix_scale,reciprocalMatrix_identity] at cancel
+  calc
+    _ = mul (mul (reciprocalMatrix (runBasis r.second)) (diagonalPower r.sign.flip r.copies))
+        (reciprocalMatrix (runDualBasis r.second)) := by
+      unfold lowerEnter lowerExit
+      rw [mul_assoc,← mul_assoc (diagonalPower r.sign.flip (lowerLeft r)),diagonalPower_add,lower_split r enough]
+      simp only [mul_assoc]
+    _ = _ := by rw [← action,mul_assoc,cancel,scale_mul_right,mul_identity]
+
+private theorem lowerBlocks_eq (runs : List KernelRun) (enough : ∀ r ∈ runs, 2 ≤ r.copies) :
+    lowerBlocks runs = scale ((reciprocal basisFactor)^runs.length) (reciprocalMatrix (wordMatrix (kernelRunsWord runs))) := by
+  induction runs with
+  | nil =>
+    simp [lowerBlocks,kernelRunsWord,wordMatrix_nil,reciprocalMatrix_identity,Semiring.pow_zero]
+    funext i j
+    exact (Semiring.one_mul _).symm
+  | cons r rest ih =>
+    rw [lowerBlocks,lowerBlock_eval r (enough r (by simp)),ih (fun s mem => enough s (List.mem_cons_of_mem _ mem)),
+      scale_mul_left,scale_mul_right,kernelRunsWord,wordMatrix_append,reciprocalMatrix_mul,List.length_cons,Semiring.pow_succ]
+    funext i j
+    simp only [scale]
+    grind only
+
+private theorem lowerCycle_scaled (first : KernelRun) (rest : List KernelRun)
+    (enough : ∀ r ∈ first::rest, 2 ≤ r.copies) :
+    trace (lowerCycle first first rest) =
+      (reciprocal basisFactor)^(first::rest).length*reciprocal (trace (wordMatrix (kernelRunsSeed (first::rest)))) := by
+  let ref := reciprocalMatrix (wordMatrix (fifthPowerReferenceSeed .positive))
+  have traceEq : trace (lowerCycle first first rest) = trace (mul (lowerBlocks (first::rest)) ref) := by
+    rw [lowerCycle_form]
+    calc
+      _ = trace (mul (mul (mul (lowerExit first) (lowerBlocks rest)) ref) (lowerEnter first)) := by
+        simp [ref,mul_assoc]
+      _ = _ := by rw [trace_mul_comm]; simp [lowerBlocks,mul_assoc]
+  rw [traceEq,lowerBlocks_eq _ enough,scale_mul_left,trace_scale,kernelRunsSeed,wordMatrix_append,
+    reciprocalMatrix_trace,reciprocalMatrix_mul]
+
+private def lowerEdgeDegree (r s : KernelRun) (d : Int) : Int := (lowerRight r:Int)+d+(lowerLeft s:Int)
+
+private def lowerBandExponent (r s : KernelRun) (d : Int) (i j : Fin 3) (k : Nat) : Int :=
+  d+(1-direction r.sign.flip i)*((min r.copies (k+3)-lowerLeft r:Nat):Int)+
+    (1-direction s.sign.flip j)*(lowerLeft s:Int)-(k:Int)
+
+private theorem weighted_reciprocal_bridge (p : Matrix Laurent) (r s : KernelRun) (d : Int)
+    (enough : 2 ≤ r.copies) (i j : Fin 3)
+    (bound : DegreeLE (p i j) (d+(1-direction r.sign.flip i)*(2-(lowerLeft r:Int))+
+      (1-direction s.sign.flip j)*(lowerLeft s:Int))) :
+    let weighted := mul (mul (diagonalPower r.sign.flip (lowerRight r)) p) (diagonalPower s.sign.flip (lowerLeft s))
+    DegreeLE (weighted i j) (lowerEdgeDegree r s d) ∧
+      ∀ k : Nat, laurentCoefficient (weighted i j) (lowerEdgeDegree r s d-(k:Int)) =
+        laurentCoefficient (p i j) (lowerBandExponent r s d i j k) := by
+  let left := fun l => direction r.sign.flip l*(lowerRight r:Int)
+  let right := fun m => direction s.sign.flip m*(lowerLeft s:Int)
+  have align (k : Nat) : lowerEdgeDegree r s d-(k:Int)-left i-right j =
+      d+(1-direction r.sign.flip i)*(lowerRight r:Int)+(1-direction s.sign.flip j)*(lowerLeft s:Int)-(k:Int) := by
+    simp only [lowerEdgeDegree,left,right]
+    grind only
+  have split := lower_split r enough
+  have weight := weight_direction_le_one r.sign.flip i
+  have out := Int.mul_le_mul_of_nonneg_left (show 2-(lowerLeft r:Int) ≤ (lowerRight r:Int) by omega)
+    (show 0 ≤ 1-direction r.sign.flip i by omega)
+  have bounded : DegreeLE (p i j) (lowerEdgeDegree r s d-left i-right j) := by
+    have a := align 0
+    simp only [Int.natCast_zero,Int.sub_zero] at a
+    rw [a]
+    exact bound.mono (by omega)
+  refine ⟨?_,fun k => ?_⟩
+  · exact (weighted_coefficient_at_bound p left right (lowerEdgeDegree r s d) i j bounded).1
+  · have coef := weighted_coefficient_at p left right (lowerEdgeDegree r s d-(k:Int)) i j
+    rw [align k] at coef
+    exact coef.trans (cap_weighted_coefficient (p i j) d _ _ r.copies (lowerLeft r) k enough
+      (lowerLeft_le_two r) (by omega) bound)
+
+private def lowerOrdinaryDegree (r s : KernelRun) : Int := lowerEdgeDegree r s (reciprocalOrdinaryDegree r.second r.sign s.sign)
+private def lowerClosingDegree (r s : KernelRun) : Int := lowerEdgeDegree r s (reciprocalClosingDegree r.sign s.sign)
+
+private def lowerOrdinaryBand (r s : KernelRun) (i j : Fin 3) (k : Nat) : Int :=
+  bridgeCoefficient (if r.second then .negative else .positive) i j
+    (-(lowerBandExponent r s (reciprocalOrdinaryDegree r.second r.sign s.sign) i j k))
+
+private def lowerClosingBand (r s : KernelRun) (i j : Fin 3) (k : Nat) : Int :=
+  referenceBridgeCoefficient true false i j (-(lowerBandExponent r s (reciprocalClosingDegree r.sign s.sign) i j k))
+
+private theorem lowerOrdinary_sound (r s : KernelRun) (different : r.second ≠ s.second) (enough : 2 ≤ r.copies)
+    (i j : Fin 3) : DegreeLE (lowerTransfer r s i j) (lowerOrdinaryDegree r s) ∧
+      ∀ k : Nat, laurentCoefficient (lowerTransfer r s i j) (lowerOrdinaryDegree r s-(k:Int)) =
+        lowerOrdinaryBand r s i j k := by
+  have next : s.second = !r.second := by cases h : r.second <;> cases k : s.second <;> simp_all
+  let sg : Sign := if r.second then .negative else .positive
+  let d := reciprocalOrdinaryDegree r.second r.sign s.sign
+  have sound := weighted_reciprocal_bridge (reciprocalMatrix (bridge sg)) r s d enough i j
+    (by simpa [lowerLeft,next,d,reciprocalMatrix,sg] using ordinary_reciprocal_twoCopy_upper r.second r.sign s.sign i j)
+  have matrix : reciprocalMatrix (bridge sg) = mul (reciprocalMatrix (runDualBasis r.second))
+      (reciprocalMatrix (runBasis s.second)) := by rw [show bridge sg = _ from (runBridge _ _ different).symm,reciprocalMatrix_mul]
+  have edgeEq : lowerTransfer r s = mul (mul (diagonalPower r.sign.flip (lowerRight r)) (reciprocalMatrix (bridge sg)))
+      (diagonalPower s.sign.flip (lowerLeft s)) := by simp [lowerTransfer,lowerEnter,lowerExit,matrix,mul_assoc]
+  rw [edgeEq]
+  refine ⟨sound.1,fun k => (sound.2 k).trans ?_⟩
+  rw [lowerOrdinaryBand,bridgeCoefficient_eq,reciprocalMatrix,laurentCoefficient_reciprocal]
+
+private theorem lowerClosing_sound (r s : KernelRun) (hLast : r.second = true) (hFirst : s.second = false)
+    (enough : 2 ≤ r.copies) (i j : Fin 3) : DegreeLE (lowerClosing r s i j) (lowerClosingDegree r s) ∧
+      ∀ k : Nat, laurentCoefficient (lowerClosing r s i j) (lowerClosingDegree r s-(k:Int)) =
+        lowerClosingBand r s i j k := by
+  let d := reciprocalClosingDegree r.sign s.sign
+  have sound := weighted_reciprocal_bridge (reciprocalMatrix (referenceBridge true false)) r s d enough i j
+    (by simpa [lowerLeft,hLast,hFirst,d,reciprocalMatrix] using forwardClosing_reciprocal_twoCopy_upper r.sign s.sign i j)
+  have matrix : reciprocalMatrix (referenceBridge true false) = mul (reciprocalMatrix (runDualBasis r.second))
+      (mul (reciprocalMatrix (wordMatrix (fifthPowerReferenceSeed .positive))) (reciprocalMatrix (runBasis s.second))) := by
+    rw [← hLast,← hFirst,← runReferenceBridge,reciprocalMatrix_mul,reciprocalMatrix_mul]
+  have edgeEq : lowerClosing r s = mul (mul (diagonalPower r.sign.flip (lowerRight r))
+      (reciprocalMatrix (referenceBridge true false))) (diagonalPower s.sign.flip (lowerLeft s)) := by
+    simp [lowerClosing,lowerEnter,lowerExit,matrix,mul_assoc]
+  rw [edgeEq]
+  refine ⟨sound.1,fun k => (sound.2 k).trans ?_⟩
+  rw [lowerClosingBand,referenceBridgeCoefficient_eq,reciprocalMatrix,laurentCoefficient_reciprocal]
+
+private def lowerCycleDegree (first r : KernelRun) : List KernelRun → Int
+  | [] => lowerClosingDegree r first
+  | next::rest => lowerOrdinaryDegree r next + lowerCycleDegree first next rest
+
+private def storedLowerBand (width : Nat) (first r : KernelRun) : List KernelRun → StoredBand width
+  | [] => storeBand width (lowerClosingBand r first)
+  | next::rest =>
+    let edge := storeBand width (lowerOrdinaryBand r next)
+    let tail := storedLowerBand width first next rest
+    storeBand width fun i j k =>
+      upperConvolution (readBand edge i 0) (readBand tail 0 j) k+
+      upperConvolution (readBand edge i 1) (readBand tail 1 j) k+
+      upperConvolution (readBand edge i 2) (readBand tail 2 j) k
+
+private theorem storedLowerBand_sound (width : Nat) (first r : KernelRun) (rest : List KernelRun)
+    (alt : Alternating r rest) (hFirst : first.second = false) (hLast : (finalRun r rest).second = true)
+    (enough : ∀ s ∈ r::rest, 2 ≤ s.copies) : ∀ i j,
+      DegreeLE (lowerCycle first r rest i j) (lowerCycleDegree first r rest) ∧
+      ∀ k < width, laurentCoefficient (lowerCycle first r rest i j) (lowerCycleDegree first r rest-(k:Int)) =
+        readBand (storedLowerBand width first r rest) i j k := by
+  induction alt with
+  | @last r =>
+    intro i j
+    have close := lowerClosing_sound r first hLast hFirst (enough r (by simp)) i j
+    exact ⟨close.1,fun k inside => (close.2 k).trans (read_storeBand width _ i j k inside).symm⟩
+  | @next r s rest diff _ ih =>
+    have edge := lowerOrdinary_sound r s diff (enough r (by simp))
+    have tail := ih hLast (fun a mem => enough a (List.mem_cons_of_mem _ mem))
+    intro i j
+    refine ⟨matrix_product_degreeLE (fun i j => (edge i j).1) (fun i j => (tail i j).1) i j,?_⟩
+    intro k inside
+    have term (m : Fin 3) :
+        laurentCoefficient (lowerTransfer r s i m*lowerCycle first s rest m j)
+          (lowerOrdinaryDegree r s+lowerCycleDegree first s rest-(k:Int)) =
+        upperConvolution (readBand (storeBand width (lowerOrdinaryBand r s)) i m)
+          (readBand (storedLowerBand width first s rest) m j) k := by
+      rw [laurentCoefficient_mul_upper (edge i m).1 (tail m j).1]
+      apply upperConvolution_congr_below
+      · intro n hn
+        exact ((edge i m).2 n).trans (read_storeBand width _ i m n (by omega)).symm
+      · intro n hn
+        exact (tail m j).2 n (by omega)
+    simp only [lowerCycle,lowerCycleDegree,mul,laurentCoefficient_add,storedLowerBand,
+      read_storeBand _ _ _ _ _ inside,term 0,term 1,term 2]
+
+/-- The selected upper degree for the reciprocal trace after clearing
+one basis factor per run. Its negative is a lower bound for the original trace. -/
+def forwardRunTraceReciprocalDegreeBound (first : KernelRun) (rest : List KernelRun) : Int :=
+  lowerCycleDegree first first rest
+
+/-- Read the consecutive lower coefficients starting at the selected
+lower degree bound of the cleared trace. -/
+def forwardRunTraceLowerCoefficients (first : KernelRun) (rest : List KernelRun) (width : Nat) : Vector Int width :=
+  let entries := storedLowerBand width first first rest
+  Vector.ofFn fun k => readBand entries 0 0 k+readBand entries 1 1 k+readBand entries 2 2 k
+
+private theorem lowerBandExponent_cap (r s : KernelRun) (d : Int) (i j : Fin 3) (width k : Nat)
+    (inside : k < width) :
+    lowerBandExponent (r.capCopies (width+2)) (s.capCopies (width+2)) d i j k = lowerBandExponent r s d i j k := by
+  have le : k+3 ≤ width+2 := by omega
+  simp [lowerBandExponent,KernelRun.capCopies,lowerLeft,Nat.min_assoc,Nat.min_eq_right le]
+
+private theorem storedLowerBand_cap (width : Nat) (first r : KernelRun) (rest : List KernelRun)
+    (i j : Fin 3) (k : Nat) (inside : k < width) :
+    readBand (storedLowerBand width (first.capCopies (width+2)) (r.capCopies (width+2))
+      (rest.map fun s => s.capCopies (width+2))) i j k = readBand (storedLowerBand width first r rest) i j k := by
+  induction rest generalizing r i j k with
+  | nil =>
+    simp only [List.map_nil,storedLowerBand,read_storeBand _ _ _ _ _ inside,lowerClosingBand,KernelRun.capCopies]
+    exact congrArg (fun e => referenceBridgeCoefficient true false i j (-e))
+      (lowerBandExponent_cap r first (reciprocalClosingDegree r.sign first.sign) i j width k inside)
+  | cons s rest ih =>
+    let cap := fun r : KernelRun => r.capCopies (width+2)
+    simp only [List.map_cons,storedLowerBand,read_storeBand _ _ _ _ _ inside]
+    have term (m : Fin 3) :
+        upperConvolution (readBand (storeBand width (lowerOrdinaryBand (cap r) (cap s))) i m)
+          (readBand (storedLowerBand width (cap first) (cap s) (rest.map cap)) m j) k =
+        upperConvolution (readBand (storeBand width (lowerOrdinaryBand r s)) i m)
+          (readBand (storedLowerBand width first s rest) m j) k := by
+      apply upperConvolution_congr_below
+      · intro n hn
+        have hn' : n < width := by omega
+        rw [read_storeBand _ _ _ _ _ hn',read_storeBand _ _ _ _ _ hn']
+        exact congrArg (fun e => bridgeCoefficient (if r.second then .negative else .positive) i m (-e))
+          (lowerBandExponent_cap r s (reciprocalOrdinaryDegree r.second r.sign s.sign) i m width n hn')
+      · intro n hn
+        exact ih s m j n (by omega)
+    rw [term 0,term 1,term 2]
+
+/-- The selected lower band of width `width` uses only copy counts
+up to `width+2`. -/
+theorem forwardRunTraceLowerCoefficients_cap (first : KernelRun) (rest : List KernelRun) (width : Nat) :
+    let cap := fun r : KernelRun => r.capCopies (width+2)
+    forwardRunTraceLowerCoefficients (cap first) (rest.map cap) width = forwardRunTraceLowerCoefficients first rest width := by
+  apply Vector.ext
+  intro k inside
+  simp only [forwardRunTraceLowerCoefficients,Vector.getElem_ofFn,storedLowerBand_cap _ _ _ _ _ _ _ inside]
+
+private theorem lower_degree_with_firstRuns (first r : KernelRun) (rest : List KernelRun)
+    (hLast : (finalRun r rest).second = true) (enough : ∀ s ∈ r::rest, 2 ≤ s.copies) :
+    (lowerRight r:Int)+copiesSum rest+(lowerLeft first:Int)-(rest.length:Int)-firstGeneratorRunCount (r::rest)-2 ≤
+      lowerCycleDegree first r rest := by
+  induction rest generalizing r with
+  | nil =>
+    have last : r.second = true := hLast
+    have closing : -2 ≤ reciprocalClosingDegree r.sign first.sign := by cases r.sign <;> cases first.sign <;> decide
+    simp only [copiesSum,lowerCycleDegree,lowerClosingDegree,lowerEdgeDegree,List.length_nil,Int.natCast_zero]
+    have count : firstGeneratorRunCount [r] = 0 := by simp [firstGeneratorRunCount,last]
+    rw [count]
+    omega
+  | cons s rest ih =>
+    have et (u : KernelRun) (mem : u ∈ s::rest) : 2 ≤ u.copies := enough u (List.mem_cons_of_mem _ mem)
+    have tail := ih s hLast et
+    have halves := lower_split s (et s (by simp))
+    have gain : -1-(if r.second then 0 else 1) ≤ reciprocalOrdinaryDegree r.second r.sign s.sign := by
+      cases r.second <;> cases r.sign <;> cases s.sign <;> decide +kernel
+    have count : (firstGeneratorRunCount (r::s::rest):Int) =
+        (if r.second then 0 else 1)+(firstGeneratorRunCount (s::rest):Int) := by
+      cases hr : r.second <;> simp [firstGeneratorRunCount,hr,Int.natCast_add,Int.add_comm]
+    simp only [count,copiesSum,lowerCycleDegree,lowerOrdinaryDegree,lowerEdgeDegree,List.length_cons,
+      Int.natCast_add,Int.natCast_one]
+    omega
+
+/-- Each reciprocal ordinary bridge costs at most one degree on the
+second generator or two on the first. -/
+theorem forwardRunTraceReciprocalDegreeBound_lower (first : KernelRun) (rest : List KernelRun)
+    (hLast : (finalRun first rest).second = true) (enough : ∀ s ∈ first::rest, 2 ≤ s.copies) :
+    ((first::rest).length:Int)-firstGeneratorRunCount (first::rest)-1 ≤ forwardRunTraceReciprocalDegreeBound first rest := by
+  have atLeast : ∀ tail : List KernelRun, (∀ s ∈ tail, 2 ≤ s.copies) → 2*(tail.length:Int) ≤ copiesSum tail := by
+    intro tail
+    induction tail with
+    | nil => simp [copiesSum]
+    | cons s tail ih =>
+      intro sizes
+      have hs := sizes s (by simp)
+      have ht := ih (fun u mem => sizes u (List.mem_cons_of_mem _ mem))
+      simp only [List.length_cons,Int.natCast_add,Int.natCast_one,copiesSum]
+      omega
+  have restCopies := atLeast rest (fun s mem => enough s (List.mem_cons_of_mem _ mem))
+  have head := enough first (by simp)
+  have halves := lower_split first head
+  have lower := lower_degree_with_firstRuns first first rest hLast enough
+  simp only [forwardRunTraceReciprocalDegreeBound,List.length_cons,Int.natCast_add,Int.natCast_one]
+  omega
+
+/-- For the reference trace, all lower coefficients strictly below the
+target's lower degree vanish. -/
+theorem kernelRunsSeed_lowerCoefficient_zero (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (hFirst : first.second = false) (hLast : (finalRun first rest).second = true)
+    (enough : ∀ s ∈ first::rest, 2 ≤ s.copies) (width k : Nat) (inside : k < width)
+    (above : -2 < forwardRunTraceReciprocalDegreeBound first rest-(k:Int))
+    (standard : coefficient (standardTracePolynomial (kernelRunsSeed (first::rest))) = coefficient [(2,-1)]) :
+    (forwardRunTraceLowerCoefficients first rest width)[k] = 0 := by
+  let degree := lowerCycleDegree first first rest-(k:Int)
+  have bound : DegreeLE (-monomial (-2)) (-2) := by
+    apply DegreeLE.neg
+    apply degreeLE_ofPolynomial
+    decide
+  have scaled := (reciprocal_basisFactor_bound.pow (first::rest).length).mul bound
+  have strict : -2 < degree := above
+  have vanish := scaled degree (by simpa only [Int.zero_mul,Int.mul_zero,Int.zero_add] using strict)
+  have target : reciprocal (trace (wordMatrix (kernelRunsSeed (first::rest)))) = -monomial (-2) := by
+    rw [target_trace _ standard,reciprocal_neg,reciprocal_monomial]
+  rw [← target,← lowerCycle_scaled first rest enough] at vanish
+  change laurentCoefficient (trace (lowerCycle first first rest)) (lowerCycleDegree first first rest-(k:Int)) = 0 at vanish
+  have sound := storedLowerBand_sound width first first rest alt hFirst hLast enough
+  simp only [trace,laurentCoefficient_add,(sound 0 0).2 k inside,(sound 1 1).2 k inside,(sound 2 2).2 k inside] at vanish
+  simpa [forwardRunTraceLowerCoefficients] using vanish
+
+private theorem cap_right_le (copies cap incoming : Nat) :
+    ((min copies cap-incoming:Nat):Int) ≤ ((copies-incoming:Nat):Int) := by
+  have := Nat.min_le_left copies cap
+  omega
+
+private theorem forwardTopDegree_cap_le (first r : KernelRun) (rest : List KernelRun) (cap : Nat) :
+    forwardTopDegree (first.capCopies cap) (r.capCopies cap) (rest.map fun s => s.capCopies cap) ≤
+      forwardTopDegree first r rest := by
+  induction rest generalizing r with
+  | nil =>
+    have h := cap_right_le r.copies cap (leftCopies r)
+    simp only [List.map_nil,forwardTopDegree,closingTopDegree,rightCopies,leftCopies,KernelRun.capCopies] at h ⊢
+    omega
+  | cons s rest ih =>
+    have h := cap_right_le r.copies cap (leftCopies r)
+    have tail := ih s
+    simp only [List.map_cons,forwardTopDegree,ordinaryTopDegree,rightCopies,leftCopies,KernelRun.capCopies] at h ⊢
+    exact Int.add_le_add (by omega) tail
+
+private theorem lowerCycleDegree_cap_le (first r : KernelRun) (rest : List KernelRun) (cap : Nat) :
+    lowerCycleDegree (first.capCopies cap) (r.capCopies cap) (rest.map fun s => s.capCopies cap) ≤
+      lowerCycleDegree first r rest := by
+  induction rest generalizing r with
+  | nil =>
+    have h := cap_right_le r.copies cap (lowerLeft r)
+    simp only [List.map_nil,lowerCycleDegree,lowerClosingDegree,lowerEdgeDegree,lowerRight,lowerLeft,KernelRun.capCopies] at h ⊢
+    omega
+  | cons s rest ih =>
+    have h := cap_right_le r.copies cap (lowerLeft r)
+    have tail := ih s
+    simp only [List.map_cons,lowerCycleDegree,lowerOrdinaryDegree,lowerEdgeDegree,lowerRight,lowerLeft,
+      KernelRun.capCopies] at h ⊢
+    exact Int.add_le_add (by omega) tail
+
+/-- The selected upper degree cannot increase when capping the runs. -/
+theorem forwardRunTraceDegreeBound_cap_le (first : KernelRun) (rest : List KernelRun) (cap : Nat) :
+    forwardRunTraceDegreeBound (first.capCopies cap) (rest.map fun s => s.capCopies cap) ≤
+      forwardRunTraceDegreeBound first rest := forwardTopDegree_cap_le first first rest cap
+
+/-- The reciprocal upper degree also cannot increase when capping the runs. -/
+theorem forwardRunTraceReciprocalDegreeBound_cap_le (first : KernelRun) (rest : List KernelRun) (cap : Nat) :
+    forwardRunTraceReciprocalDegreeBound (first.capCopies cap) (rest.map fun s => s.capCopies cap) ≤
+      forwardRunTraceReciprocalDegreeBound first rest := lowerCycleDegree_cap_le first first rest cap
 
 private theorem finalRun_mem (first : KernelRun) (rest : List KernelRun) : finalRun first rest ∈ first::rest := by
   induction rest generalizing first with

@@ -488,4 +488,40 @@ theorem squared_forward_six_unitJones_capped_band_zero
   rw [squaredForwardRunBandCoefficients_get _ _ _ _ inside,Vector.getElem_replicate]
   exact squared_forward_six_unitJones_band_coefficient_zero v a b c d e f ha hb hc hd he hf positive factor unit k inside
 
+/-- The first four coefficients at the lower end of the cleared trace
+vanish under unit Jones. This uses run lengths capped at three squares. -/
+theorem squared_forward_six_unitJones_capped_lower_zero
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (positive : ∀ r ∈ [a,b,c,d,e,f], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    squaredForwardRunLowerCoefficients (a.capCopies 3) ([b,c,d,e,f].map fun r => r.capCopies 3) 4 =
+      Vector.replicate 4 0 := by
+  have alt : Alternating a [b,c,d,e,f] :=
+    .next (by simp [ha,hb]) (.next (by simp [hb,hc]) (.next (by simp [hc,hd])
+      (.next (by simp [hd,he]) (.next (by simp [he,hf]) .last))))
+  have cap := squaredForwardRunLowerCoefficients_cap a [b,c,d,e,f] 4
+  change squaredForwardRunLowerCoefficients (a.capCopies 3) ([b,c,d,e,f].map fun r => r.capCopies 3) 4 = _ at cap
+  rw [cap]
+  apply Vector.ext
+  intro k inside
+  rw [Vector.getElem_replicate]
+  exact squared_forward_unitJones_lower_coefficient_zero v a [b,c,d,e,f] alt ha hf positive factor unit 4 k inside
+    (by simpa [firstGeneratorRunCount,ha,hb,hc,hd,he,hf] using (show k+3 < 7 by omega))
+
+/-- The same lower band vanishes for the mirrored reference. -/
+theorem mirrored_squared_forward_six_unitJones_capped_lower_zero
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (positive : ∀ r ∈ [a,b,c,d,e,f], 0 < r.copies)
+    (factor : ArtinWord.ofWord (v.map Crossing.mirror) = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    squaredForwardRunLowerCoefficients (a.capCopies 3) ([b,c,d,e,f].map fun r => r.capCopies 3) 4 =
+      Vector.replicate 4 0 :=
+  squared_forward_six_unitJones_capped_lower_zero (v.map Crossing.mirror) a b c d e f ha hb hc hd he hf
+    positive factor (normalized_fifthPower_mirror_unit v unit)
+
 end Jones.TL₄.FoldKernelTransfer
