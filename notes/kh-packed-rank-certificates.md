@@ -149,4 +149,10 @@ changing any X circle to 1 gives a unique unreduced enhancement and
 that two different circles cannot give the same coefficient. The
 integral operator counts the changes and reduces to the executable
 mod-two operator. The saddle comparison still has to reindex the
-incident and passive circle choices in the two operator compositions.
+incident circle choices in the two operator compositions. The
+[passive-circle comparison](../Proofs/KhovanovPassiveRaising.lean)
+pairs each passive raise with the raise on the same vertices on the
+other side of the saddle. The intermediate enhancement is uniquely
+determined by the changed circle in either direction. Lean checks
+that the two compositions have equal passive contributions to every
+matrix entry, so these cancel with the common cube sign.
