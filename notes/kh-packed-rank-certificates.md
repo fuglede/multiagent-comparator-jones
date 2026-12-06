@@ -124,3 +124,13 @@ injectivity. The remaining comparison is to realize the matrix
 commutator by the label-raising map on the concrete braid cube.
 Four module replays, axiom audits, and small unknot and trefoil
 kernel checks passed with the pinned Lean toolchain.
+
+The [integral unreduced complex](../Proofs/KhovanovUnreducedIntegral.lean)
+linearizes the signed cube paths, proves square zero on every integral
+cochain, and reduces to the executable mod-two differential. The first
+Bockstein is defined on homology by halving an integral lift's
+differential. Lean checks independence of the lift, square zero, and
+vanishing when every integral class killed by two is zero.
+A small kernel check verifies a nonzero Bockstein on the 30-state
+positive trefoil cube using source mask 278784 and separating mask
+92274688 in the unreduced state order.

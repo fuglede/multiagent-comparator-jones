@@ -107,19 +107,19 @@ theorem marked_split_incident (markLeft b : Bool) :
     s false b = 2 * k b + (circleLabels.map fun t => raiseLabel t b * s true t).sum := by
   cases markLeft <;> cases b <;> decide
 
-private theorem sum_add_map (xs : List α) (f g : α → Int) :
+theorem sum_add_map (xs : List α) (f g : α → Int) :
     (xs.map fun x => f x + g x).sum = (xs.map f).sum + (xs.map g).sum := by
   induction xs with
   | nil => rfl
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
 
-private theorem mul_sum_map (xs : List α) (a : Int) (f : α → Int) :
+theorem mul_sum_map (xs : List α) (a : Int) (f : α → Int) :
     a * (xs.map f).sum = (xs.map fun x => a * f x).sum := by
   induction xs with
   | nil => simp
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, Int.mul_add, ih]
 
-private theorem sum_map_mul (xs : List α) (a : Int) (f : α → Int) :
+theorem sum_map_mul (xs : List α) (a : Int) (f : α → Int) :
     (xs.map f).sum * a = (xs.map fun x => f x * a).sum := by
   simp only [Int.mul_comm _ a, mul_sum_map]
 
@@ -129,7 +129,7 @@ private theorem sum_sub_map (xs : List α) (f g : α → Int) :
   | nil => rfl
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
 
-private theorem sum_swap (xs : List α) (ys : List β) (f : α → β → Int) :
+theorem sum_swap (xs : List α) (ys : List β) (f : α → β → Int) :
     (xs.map fun x => (ys.map fun y => f x y).sum).sum =
       (ys.map fun y => (xs.map fun x => f x y).sum).sum := by
   induction xs with
