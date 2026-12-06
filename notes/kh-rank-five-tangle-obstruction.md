@@ -97,3 +97,23 @@ braid table remains an explicit hypothesis. Targeted builds, kernel
 replays, and the axiom audit passed. Small Lean examples checked the
 unknot, the missing pair at exponent one, and a model with exponents
 two and three.
+
+## Combined obstruction
+
+The theorem `rank_five_tangle_obstruction` starts with a
+rank-five Alexander-graded basis and identifies its rank
+with the source reduced cone rank. The next-to-top
+nonvanishing implication and the unreduced spectral-sequence
+rank balance then force rank ten at both ends. The basepoint
+rank balance gives a zero connecting rank. The cone calculation
+excludes exponent-one source summands, so the two factorization
+maps give reduced rank at least five for the replacement cone.
+[Combined Lean theorem](../Proofs/KhovanovRankFiveInstanton.lean)
+
+The submission was compiled with the pinned Lean 4.36.0
+toolchain and kernel-replayed for all four proof modules.
+The dependency cache came from the prepared research checkout.
+Its Lean sources and toolchain matched the claimed task
+checkout before the combined theorem was added. The Alexander,
+factorization, cone, and grading audits passed. The combined
+theorem uses only `propext`, `Quot.sound`, and `Classical.choice`.

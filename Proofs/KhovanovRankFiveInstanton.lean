@@ -245,6 +245,46 @@ theorem replacement_rank_ge_five_of_cones {m n : Nat}
     rwa [TangleModule.coneRank_one positive, reducedRank] at balance
   · exact TangleModule.coneRank_one targetPositive
 
+/-- Combine the rank-five Alexander and instanton inputs with the rational
+cone identifications and the replacement maps. The Alexander basis and
+the source reduced cone have the same rank. The source unreduced cone
+is the input of the unreduced instanton spectral sequence. -/
+theorem rank_five_tangle_obstruction {m n : Nat}
+    (basis : BigradedBasis) (genus : Nat) (rank : basis.length = 5)
+    (positiveGenus : 0 < genus) (topNonempty : 0 < quantumRank basis genus)
+    (symmetry : quantumRank basis (-(genus : Int)) = quantumRank basis genus)
+    (alexanderUnit : rankEulerCoefficient basis = oneCoefficient)
+    (genusOneClassification : genus = 1 → quantumRank basis 1 = 2 →
+      rankEulerCoefficient basis 1 = 2 ∨ rankEulerCoefficient basis 1 = -2)
+    (unreducedInst connectingRank : Nat) (pageDifferentials : List Nat)
+    (nextToTopNonvanishing : unreducedInst ≤ basis.length + 2 * quantumRank basis genus →
+      0 < quantumRank basis ((genus : Int) - 1))
+    (powers : Fin m → Nat) (target : Fin n → Nat)
+    (positive : ∀ i, 0 < powers i) (targetPositive : ∀ i, 0 < target i)
+    (reducedRank : TangleModule.coneRank powers 1 = basis.length)
+    (instantonBalance : TangleModule.coneRank powers 2 = unreducedInst + 2 * pageDifferentials.sum)
+    (basepointBalance : TangleModule.coneRank powers 2 + 2 * connectingRank = 2 * TangleModule.coneRank powers 1)
+    (f : TangleModule.LinearMap powers target) (g : TangleModule.LinearMap target powers)
+    (sourceFactor : ∀ u, g (f u) = TangleModule.mulH u)
+    (targetFactor : ∀ v, f (g v) = TangleModule.mulH v) :
+    2 ≤ genus ∧
+      (∀ q : Int, quantumRank basis q =
+        if q = 0 then 1 else if q = (genus : Int) ∨ q = -(genus : Int) then 2 else 0) ∧
+      unreducedInst = 10 ∧ TangleModule.coneRank powers 2 = 10 ∧ connectingRank = 0 ∧
+      (List.ofFn powers).count 1 = 0 ∧ (∀ r ∈ pageDifferentials, r = 0) ∧
+      5 ≤ TangleModule.coneRank target 1 := by
+  obtain ⟨large,profile⟩ := rank_five_alexander_profile basis genus rank positiveGenus topNonempty
+    symmetry alexanderUnit genusOneClassification
+  have lower := unreduced_instanton_rank_ge_ten_of_next_to_top basis genus rank large
+    profile unreducedInst nextToTopNonvanishing
+  have sourceFive := reducedRank.trans rank
+  obtain ⟨tenInst,tenCone,noFirstOrder,collapse⟩ :=
+    cone_rank_five_collapse positive sourceFive unreducedInst lower pageDifferentials instantonBalance
+  rw [tenCone,sourceFive] at basepointBalance
+  have targetLower := replacement_rank_ge_five_of_cones f g sourceFactor targetFactor positive
+    targetPositive sourceFive (by omega)
+  exact ⟨large,profile,tenInst,tenCone,by omega,noFirstOrder,collapse,targetLower⟩
+
 /-- Equal rational and mod-two ranks force the 2-primary summand count
 in the universal-coefficient rank formula to vanish. -/
 theorem universal_coefficients_at_rank_five (rationalRank twoTorsion : Nat)
