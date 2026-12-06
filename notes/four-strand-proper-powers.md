@@ -513,3 +513,28 @@ sends `Y` to `X⁻¹`, giving the same exclusion for powers of `Y`.
 The mirror transport proves the exclusion for the negative reference
 and powers of either mirrored generator. The module passed targeted
 Lean kernel replay and an axiom audit.
+
+### Products of two kernel powers
+
+`Proofs/FourStrandFoldKernelBurau.lean` computes the standard Burau
+trace for the seed `X^p Y^q r` using the eigenbasis of `X` and the
+middle-generator conjugate basis for `Y`. After substituting `t = -u`
+and clearing `(t+1)^2`, the difference from the required trace is a
+Laurent polynomial in `u`. For `p ≠ 0,-1` and `q ≠ 0,1`, one of four
+extremal terms has coefficient `1`, according to the signs of `p`
+and `q`. In the four sign regions `(−,−)`, `(−,+)`, `(+,−)`, and
+`(+,+)`, the respective exponents are `1+p+q`, `3-p+q`, `5+p-q`,
+and `1-p-q`. Thus unit Jones forces `p = 0`, `p = -1`, `q = 0`,
+or `q = 1`.
+
+`Proofs/FourStrandTwoRunKernel.lean` proves that each surviving case
+has unknot closure when its normalized fifth power has unit Jones.
+The zero exponents use the single-generator result. The seed with
+`q = 1` is conjugate to `X^(p+3) r`. For `p = -1`, it is conjugate
+to `Y^(q-1) X² r`, which cycles to `X^(3-q) r`. More generally,
+`Y^q X^p r` is cyclically equivalent to `X^(p-q) r`, so the reverse
+product order needs no trace restriction. The mirror transport
+handles both product orders at the negative reference using the
+mirrored generators. The three changed proof modules passed targeted
+Lean kernel replay. The new detection and trace statements use only
+Comparator-permitted axioms.

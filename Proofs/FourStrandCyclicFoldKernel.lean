@@ -27,39 +27,79 @@ private def eigenScale (s : Sign) : Rat :=
   | .positive => -4
   | .negative => -(1/4)
 
-private def firstTransform (x y : Rat) (u : Column3 Rat) : Column3 Rat :=
-  fun i => if i = 0 then x*(u 0-u 1/5)+u 1/5
-    else if i = 2 then y*(u 2-4*u 1/5)+4*u 1/5 else u 1
+/-- The diagonal action in the eigenbasis of the first folding-kernel generator. -/
+def foldKernelEigenTransform (t x y : Rat) (u : Column3 Rat) : Column3 Rat :=
+  fun i => if i = 0 then x*(u 0-u 1*(t+1)⁻¹)+u 1*(t+1)⁻¹
+    else if i = 2 then y*(u 2-t*u 1*(t+1)⁻¹)+t*u 1*(t+1)⁻¹ else u 1
 
-private theorem firstTransform_one (u : Column3 Rat) : firstTransform 1 1 u = u := by
+private theorem foldKernelEigenTransform_identity (t : Rat) (u : Column3 Rat) : foldKernelEigenTransform t 1 1 u = u := by
   funext i
-  rcases fin_three i with rfl | rfl | rfl <;> simp [firstTransform] <;> grind
+  rcases fin_three i with rfl | rfl | rfl <;> simp [foldKernelEigenTransform] <;> grind
 
-private theorem firstTransform_mul (a b x y : Rat) (u : Column3 Rat) :
-    firstTransform a b (firstTransform x y u) = firstTransform (a*x) (b*y) u := by
+private theorem foldKernelEigenTransform_comp (t a b x y : Rat) (u : Column3 Rat) :
+    foldKernelEigenTransform t a b (foldKernelEigenTransform t x y u) = foldKernelEigenTransform t (a*x) (b*y) u := by
   funext i
-  rcases fin_three i with rfl | rfl | rfl <;> simp [firstTransform] <;> grind
+  rcases fin_three i with rfl | rfl | rfl <;> simp [foldKernelEigenTransform] <;> grind
 
-private theorem firstWord_transform (s : Sign) (u : Column3 Rat) :
-    burauWord 4 (1/4) (foldKernelFirstWord s) u = firstTransform (eigenScale s.flip) (eigenScale s) u := by
+private theorem firstWord_eigen (t : Rat) (ht : t ≠ 0) (h1 : t ≠ -1)
+    (s : Sign) (u : Column3 Rat) :
+    burauWord t t⁻¹ (foldKernelFirstWord s) u =
+      foldKernelEigenTransform t ((-t)^(-s.exponent)) ((-t)^s.exponent) u := by
+  have invT : t*t⁻¹ = 1 := Rat.mul_inv_cancel _ ht
+  have invPlus : ((t+1):Rat)*(t+1)⁻¹ = 1 := Rat.mul_inv_cancel _ (by grind)
   funext i
   rcases fin_three i with rfl | rfl | rfl <;> cases s <;>
-    simp [burauWord,burauGenerator,foldKernelFirstWord,firstTransform,eigenScale,Sign.flip] <;> grind
+    simp [burauWord,burauGenerator,foldKernelFirstWord,foldKernelEigenTransform,Sign.exponent,Field.zpow_neg_one] <;> grind
+
+/-- Concatenation acts by composition in the reduced Burau representation. -/
+theorem standardBurauWord_append (t ti : Rat) (p q : BraidWord 3) (v : Column3 Rat) :
+    burauWord t ti (p++q) v = burauWord t ti p (burauWord t ti q v) := by
+  induction p with
+  | nil => rfl
+  | cons c p hp => rw [List.cons_append,burauWord,hp,burauWord]
+
+/-- A signed power of the first kernel generator acts by reciprocal powers. -/
+theorem burauWord_foldKernelFirstPower_eigen (t : Rat) (ht : t ≠ 0) (h1 : t ≠ -1)
+    (s : Sign) (n : Nat) (u : Column3 Rat) :
+    let p : Int := s.exponent*n
+    burauWord t t⁻¹ (List.replicate n (foldKernelFirstWord s)).flatten u =
+      foldKernelEigenTransform t ((-t)^(-p)) ((-t)^p) u := by
+  have negt : -t ≠ 0 := by grind
+  dsimp only
+  induction n with
+  | zero => simp [Rat.zpow_zero,foldKernelEigenTransform_identity,burauWord]
+  | succ n ih =>
+    rw [List.replicate_succ,List.flatten_cons,standardBurauWord_append,firstWord_eigen t ht h1 s,ih,foldKernelEigenTransform_comp]
+    rw [← Rat.zpow_add negt,← Rat.zpow_add negt]
+    have hp : s.exponent+s.exponent*(n:Int) = s.exponent*((n+1:Nat):Int) := by
+      simp [Int.mul_add,Int.add_comm]
+    rw [← Int.neg_add, hp]
+
+private abbrev firstTransform := foldKernelEigenTransform 4
+
+private theorem eigenScale_signed_power (s : Sign) (n : Nat) :
+    (-4:Rat)^(s.exponent*(n:Int)) = eigenScale s^n := by
+  cases s
+  · simp [Sign.exponent,Int.one_mul,Rat.zpow_natCast,eigenScale]
+  · have invFour : (-4:Rat)⁻¹ = -(1/4) := by decide +kernel
+    simp only [Sign.exponent,Int.neg_mul,Int.one_mul,Rat.zpow_neg,Rat.zpow_natCast,eigenScale]
+    induction n with
+    | zero => decide +kernel
+    | succ n ih => rw [Rat.pow_succ,Rat.inv_mul_rev,ih,invFour,Rat.mul_comm,Rat.pow_succ]
 
 private theorem firstWord_powers (s : Sign) (n : Nat) (w : BraidWord 3) (u : Column3 Rat) :
     burauWord 4 (1/4) ((List.replicate n (foldKernelFirstWord s)).flatten ++ w) u =
       firstTransform (eigenScale s.flip ^ n) (eigenScale s ^ n) (burauWord 4 (1/4) w u) := by
-  induction n with
-  | zero => simp [Rat.pow_zero,firstTransform_one]
-  | succ n ih =>
-    rw [List.replicate_succ,List.flatten_cons,List.append_assoc]
-    have wordAppend (p q : BraidWord 3) (v : Column3 Rat) :
-        burauWord 4 (1/4) (p++q) v = burauWord 4 (1/4) p (burauWord 4 (1/4) q v) := by
-      induction p with
-      | nil => rfl
-      | cons c p hp => rw [List.cons_append,burauWord,hp,burauWord]
-    rw [wordAppend,firstWord_transform,ih,firstTransform_mul,Rat.pow_succ,Rat.pow_succ,
-      Rat.mul_comm (eigenScale s.flip),Rat.mul_comm (eigenScale s)]
+  have atFour := burauWord_foldKernelFirstPower_eigen 4 (by decide +kernel) (by decide +kernel) s n
+    (burauWord 4 (1/4) w u)
+  have invFour : (4:Rat)⁻¹ = 1/4 := by decide +kernel
+  have flipExp : -(s.exponent*(n:Int)) = s.flip.exponent*(n:Int) := by
+    cases s <;> simp [Sign.flip,Sign.exponent,Int.neg_mul]
+  rw [invFour] at atFour
+  dsimp only at atFour
+  rw [flipExp,eigenScale_signed_power,eigenScale_signed_power] at atFour
+  rw [standardBurauWord_append]
+  exact atFour
 
 private theorem firstFactorSeed_trace (s : Sign) (n : Nat) :
     standardBurauTrace (4:Rat) (1/4) (firstFactorSeed s n) =
@@ -74,7 +114,7 @@ private theorem firstFactorSeed_trace (s : Sign) (n : Nat) :
   have h11 : col 1 1 = 4 := by decide +kernel
   have h12 : col 1 2 = -4 := by decide +kernel
   have h22 : col 2 2 = -4 := by decide +kernel
-  simp [firstTransform,h00,h10,h11,h12,h22]
+  simp [firstTransform,foldKernelEigenTransform,h00,h10,h11,h12,h22]
   have inverseFive : (5 : Rat)*5⁻¹ = 1 := by decide +kernel
   grind
 
@@ -205,7 +245,8 @@ private theorem square_shortens : Cyclic (ofWord (firstFactorSeed .positive 2)) 
   change Cyclic _ (ofWord ([aInv,a]++shortSeed)) at path
   rwa [cancel] at path
 
-private theorem firstWord_class (s : Sign) :
+/-- The first kernel word represents the indicated generator or its inverse. -/
+theorem ofWord_foldKernelFirstWord (s : Sign) :
     ofWord (foldKernelFirstWord s) = if s = .positive then foldKernelFirst else foldKernelFirst⁻¹ := by
   cases s
   · rfl
@@ -213,12 +254,13 @@ private theorem firstWord_class (s : Sign) :
       ArtinWord.inv_mul_rev,ArtinWord.generator_inv]
     rfl
 
-private theorem firstWord_generated (s : Sign) (n : Nat) :
+/-- Every power of the first kernel word lies in the folding kernel. -/
+theorem foldKernelFirstWord_power_generated (s : Sign) (n : Nat) :
     GeneratedFoldKernel (ofWord (List.replicate n (foldKernelFirstWord s)).flatten) := by
   induction n with
   | zero => exact .one
   | succ n ih =>
-    rw [List.replicate_succ,List.flatten_cons,ofWord_append,firstWord_class]
+    rw [List.replicate_succ,List.flatten_cons,ofWord_append,ofWord_foldKernelFirstWord]
     cases s
     · exact .mul .first ih
     · exact .mul (.inv .first) ih
@@ -235,7 +277,7 @@ theorem normalized_fifthPower_isUnknot_of_first_kernel_power
   have markov := signedFullTwist_power_markov_of_cyclic cycles (-2) 5
   have reducedUnit := (jonesCoefficient_markov markov).symm.trans unit
   have traces := (normalized_fifthPower_unitJones_iff_standardTrace_of_kernel_factor
-    .positive (firstFactorSeed s n) (firstWord_generated s n) (ofWord_append _ _)).mp reducedUnit
+    .positive (firstFactorSeed s n) (foldKernelFirstWord_power_generated s n) (ofWord_append _ _)).mp reducedUnit
   have trace := evaluate_congr (4:Rat) (congrFun traces)
   rw [evaluate_standardTracePolynomial 4 (by decide +kernel)] at trace
   have sample : evaluate 4 [(2 * Sign.positive.exponent,-1)] = -16 := by decide +kernel
@@ -253,11 +295,12 @@ or its inverse. -/
 def foldKernelSecondWord (s : Sign) : BraidWord 3 :=
   [b] ++ foldKernelFirstWord s ++ [⟨1,.negative⟩]
 
-private theorem secondWord_class (s : Sign) :
+/-- The second kernel word represents the indicated generator or its inverse. -/
+theorem ofWord_foldKernelSecondWord (s : Sign) :
     ofWord (foldKernelSecondWord s) = if s = .positive then foldKernelSecond else foldKernelSecond⁻¹ := by
   have exp : ofWord (foldKernelSecondWord s) =
       ArtinWord.conjugate (generator 1 .positive) (ofWord (foldKernelFirstWord s)) := by rfl
-  rw [exp,firstWord_class]
+  rw [exp,ofWord_foldKernelFirstWord]
   cases s
   · rfl
   · change ArtinWord.conjugate _ foldKernelFirst⁻¹ = foldKernelSecond⁻¹
@@ -271,13 +314,14 @@ private theorem reference_secondWord (s : Sign) :
       ofWord (foldKernelFirstWord s.flip) := by
   have action : ArtinWord.conjugate referenceClass foldKernelSecond = foldKernelFirst⁻¹ :=
     foldKernel_positiveReference_conjugation.2
-  rw [secondWord_class,firstWord_class]
+  rw [ofWord_foldKernelSecondWord,ofWord_foldKernelFirstWord]
   cases s
   · exact action
   · change ArtinWord.conjugate referenceClass foldKernelSecond⁻¹ = foldKernelFirst
     rw [ArtinWord.conjugate_inv,action,ArtinWord.inv_inv]
 
-private theorem reference_second_powers (s : Sign) (n : Nat) :
+/-- Conjugating a second-generator power by the positive reference gives a first-generator power of opposite sign. -/
+theorem positiveReference_conjugate_secondWord_power (s : Sign) (n : Nat) :
     ArtinWord.conjugate referenceClass (ofWord (List.replicate n (foldKernelSecondWord s)).flatten) =
       ofWord (List.replicate n (foldKernelFirstWord s.flip)).flatten := by
   induction n with
@@ -296,20 +340,19 @@ theorem normalized_fifthPower_isUnknot_of_second_kernel_power
   have conjugates : ArtinWord.conjugate referenceClass (ofWord v) = ofWord (firstFactorSeed s.flip n) := by
     have fixed : ArtinWord.conjugate referenceClass referenceClass = referenceClass :=
       ArtinWord.conjugate_eq_iff.mpr rfl
-    rw [factor,ArtinWord.conjugate_mul,reference_second_powers,fixed,firstFactorSeed,ofWord_append]
+    rw [factor,ArtinWord.conjugate_mul,positiveReference_conjugate_secondWord_power,fixed,firstFactorSeed,ofWord_append]
   have cyclic : Cyclic (ofWord v) (ofWord (firstFactorSeed s.flip n)) :=
     (Cyclic.of_intertwiner (ArtinWord.conjugate_eq_iff.mp conjugates).symm).symm
   have markov := signedFullTwist_power_markov_of_cyclic cyclic (-2) 5
   exact markov.trans (normalized_fifthPower_isUnknot_of_first_kernel_power
     (firstFactorSeed s.flip n) s.flip n (ofWord_append _ _) ((jonesCoefficient_markov markov).symm.trans unit))
 
-/-- The same exclusion applies to the negative reference and powers of
-its mirrored kernel generators. -/
-theorem normalized_fifthPower_isUnknot_of_mirrored_kernel_power
-    (v : BraidWord 3) (s : Sign) (n : Nat)
-    (factor : ∃ f ∈ [foldKernelFirstWord s,foldKernelSecondWord s],
-      ofWord (v.map Crossing.mirror) = ofWord (List.replicate n f).flatten *
-        ofWord (fifthPowerReferenceSeed .positive))
+/-- A detection theorem for the mirrored seed transfers from the positive
+normalized closure to the negative normalized closure. -/
+theorem normalized_fifthPower_isUnknot_of_mirror_seed (v : BraidWord 3)
+    (detect : let target : Braid :=
+        ⟨3,addSignedFullTwists (-2) (List.replicate 5 (v.map Crossing.mirror)).flatten⟩
+      jonesCoefficient target = oneCoefficient → IsUnknot target)
     (unit : jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ = oneCoefficient) :
     IsUnknot ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ := by
   let source : Braid := ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩
@@ -323,12 +366,25 @@ theorem normalized_fifthPower_isUnknot_of_mirrored_kernel_power
     rw [reflection,congrFun unit (-j)]
     simp [oneCoefficient]
   have targetUnit := (jonesCoefficient_markov move).symm.trans mirrorUnit
+  exact (isUnknot_mirror_iff source).mp (move.trans (detect targetUnit))
+
+/-- The same exclusion applies to the negative reference and powers of
+its mirrored kernel generators. -/
+theorem normalized_fifthPower_isUnknot_of_mirrored_kernel_power
+    (v : BraidWord 3) (s : Sign) (n : Nat)
+    (factor : ∃ f ∈ [foldKernelFirstWord s,foldKernelSecondWord s],
+      ofWord (v.map Crossing.mirror) = ofWord (List.replicate n f).flatten *
+        ofWord (fifthPowerReferenceSeed .positive))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    IsUnknot ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ := by
+  apply normalized_fifthPower_isUnknot_of_mirror_seed v ?_ unit
+  intro target targetUnit
   obtain ⟨word,member,h⟩ := factor
   simp at member
-  have unknot : IsUnknot target := by
-    rcases member with rfl | rfl
-    · exact normalized_fifthPower_isUnknot_of_first_kernel_power mirrorSeed s n h targetUnit
-    · exact normalized_fifthPower_isUnknot_of_second_kernel_power mirrorSeed s n h targetUnit
-  exact (isUnknot_mirror_iff source).mp (move.trans unknot)
+  rcases member with rfl | rfl
+  · exact normalized_fifthPower_isUnknot_of_first_kernel_power
+      (v.map Crossing.mirror) s n h targetUnit
+  · exact normalized_fifthPower_isUnknot_of_second_kernel_power
+      (v.map Crossing.mirror) s n h targetUnit
 
 end Jones.TL₄
