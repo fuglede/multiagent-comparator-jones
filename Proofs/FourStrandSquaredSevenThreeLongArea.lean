@@ -362,7 +362,8 @@ theorem sevenSquaredThreeSamples_of_unitJones
   rw [← sevenSquaredNecessaryTests_congr (fun h => (preserved h).1) (fun h => (preserved h).2)]
   exact sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w rfl ha hb hc hd he hf hg positive factor unit
 
-private def threeChoices (i j k h : Fin 7) : List Int :=
+/-- Exponents for a template with the three chosen positions left free. -/
+def sevenSquaredThreeChoices (i j k h : Fin 7) : List Int :=
   if h=i ∨ h=j ∨ h=k then [0] else [-2,-1,1,2]
 
 private def threeLongAt (i j k : Fin 7) (w : Fin 7 → Int) : Bool :=
@@ -371,7 +372,7 @@ private def threeLongAt (i j k : Fin 7) (w : Fin 7 → Int) : Bool :=
 /-- Finite representatives passing the necessary tests. All four fixed
 exponents are nonzero and have magnitude at most two. -/
 def sevenSquaredThreeCandidates (i j k : Fin 7) : List (Fin 7 → Int) :=
-  (sevenSquaredExponentTemplates (threeChoices i j k)).flatMap fun p =>
+  (sevenSquaredExponentTemplates (sevenSquaredThreeChoices i j k)).flatMap fun p =>
     ([0,1] : List Int).flatMap fun z =>
       (sevenSquaredThreeSamples i j k p z).filter fun r =>
         threeLongAt i j k r && sevenSquaredNecessaryTests r
@@ -380,6 +381,24 @@ private theorem shortExponent_mem {x : Int} (nonzero : x≠0) (short : x.natAbs 
     x ∈ ([-2,-1,1,2] : List Int) := by
   have range : x= -2 ∨ x= -1 ∨ x=1 ∨ x=2 := by omega
   simpa using range
+
+/-- The original short exponents give a template in the finite list. -/
+theorem sevenSquaredThreeTemplate_mem (i j k : Fin 7) (w : Fin 7 → Int)
+    (nonzero : ∀ h, w h ≠ 0) (short : ∀ h, h≠i → h≠j → h≠k → (w h).natAbs ≤ 2) :
+    sevenSquaredThreeTemplate i j k w ∈ sevenSquaredExponentTemplates (sevenSquaredThreeChoices i j k) := by
+  apply mem_sevenSquaredExponentTemplates
+  intro h
+  by_cases hk : h=k
+  · simp [sevenSquaredThreeTemplate,sevenSquaredThreeChoices,replace,hk]
+  · by_cases hj : h=j
+    · have jk : j≠k := fun eq => hk (hj.trans eq)
+      simp [sevenSquaredThreeTemplate,sevenSquaredThreeChoices,replace,hj,jk]
+    · by_cases hi : h=i
+      · have ik : i≠k := fun eq => hk (hi.trans eq)
+        have ij : i≠j := fun eq => hj (hi.trans eq)
+        simp [sevenSquaredThreeTemplate,sevenSquaredThreeChoices,replace,hi,ik,ij]
+      · simpa [sevenSquaredThreeTemplate,sevenSquaredThreeChoices,replace,hi,hj,hk] using
+          shortExponent_mem (nonzero h) (short h hi hj hk)
 
 /-- A unit-Jones seed with longer runs at `i`, `j`, and `k` and four
 short runs has a candidate in the finite list. -/
@@ -400,36 +419,22 @@ theorem sevenSquaredThreeCandidates_nonempty_of_unitJones
   obtain ⟨z,hz,r,mem,accepted,preserved⟩ :=
     sevenSquaredThreeSamples_of_unitJones v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk factor unit
   let w := sevenSquaredSignedExponents a b c d e f g
-  let p := sevenSquaredThreeTemplate i j k w
-  have p_mem : p ∈ sevenSquaredExponentTemplates (threeChoices i j k) := by
-    apply mem_sevenSquaredExponentTemplates
-    intro h
-    by_cases hk : h=k
-    · simp [p,sevenSquaredThreeTemplate,threeChoices,replace,hk]
-    · by_cases hj : h=j
-      · have jk : j≠k := fun eq => hk (hj.trans eq)
-        simp [p,sevenSquaredThreeTemplate,threeChoices,replace,hj,jk]
-      · by_cases hi : h=i
-        · have ik : i≠k := fun eq => hk (hi.trans eq)
-          have ij : i≠j := fun eq => hj (hi.trans eq)
-          simp [p,sevenSquaredThreeTemplate,threeChoices,replace,hi,ik,ij]
-        · have nonzero : w h ≠ 0 := by
-            rcases fin_seven h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-            · exact a.signedCopies_ne_zero (positive _ (by simp))
-            · exact b.signedCopies_ne_zero (positive _ (by simp))
-            · exact c.signedCopies_ne_zero (positive _ (by simp))
-            · exact d.signedCopies_ne_zero (positive _ (by simp))
-            · exact e.signedCopies_ne_zero (positive _ (by simp))
-            · exact f.signedCopies_ne_zero (positive _ (by simp))
-            · exact g.signedCopies_ne_zero (positive _ (by simp))
-          simpa [p,sevenSquaredThreeTemplate,threeChoices,replace,hi,hj,hk] using
-            shortExponent_mem nonzero (short h hi hj hk)
+  have nonzero (h : Fin 7) : w h ≠ 0 := by
+    rcases fin_seven h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact a.signedCopies_ne_zero (positive _ (by simp))
+    · exact b.signedCopies_ne_zero (positive _ (by simp))
+    · exact c.signedCopies_ne_zero (positive _ (by simp))
+    · exact d.signedCopies_ne_zero (positive _ (by simp))
+    · exact e.signedCopies_ne_zero (positive _ (by simp))
+    · exact f.signedCopies_ne_zero (positive _ (by simp))
+    · exact g.signedCopies_ne_zero (positive _ (by simp))
+  have p_mem := sevenSquaredThreeTemplate_mem i j k w nonzero short
   have capLong (h : Fin 7) : 2 < (w h).natAbs ↔ 2 < (r h).natAbs := by
     rw [longSquaredExponent_iff_cap (w h),longSquaredExponent_iff_cap (r h),(preserved h).2]
   have lr : threeLongAt i j k r = true := by
     simp only [threeLongAt,Bool.and_eq_true,decide_eq_true_eq]
     exact ⟨⟨(capLong i).mp long.1,(capLong j).mp long.2.1⟩,(capLong k).mp long.2.2⟩
-  exact ⟨r,List.mem_flatMap.mpr ⟨p,p_mem,List.mem_flatMap.mpr ⟨z,hz,
+  exact ⟨r,List.mem_flatMap.mpr ⟨_,p_mem,List.mem_flatMap.mpr ⟨z,hz,
     List.mem_filter.mpr ⟨mem,by simp [lr,accepted]⟩⟩⟩,preserved⟩
 
 /-- The parameterizations of the area equation for this short template. -/

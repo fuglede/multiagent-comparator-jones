@@ -195,6 +195,11 @@ private theorem templatesWith_mem {choices : Fin 7 → List Int} {w : Shape} (me
   · exact mf
   · exact mg
 
+/-- The entries of an enumerated template come from its choice lists. -/
+theorem sevenSquaredExponentTemplates_mem {choices : Fin 7 → List Int} {w : Fin 7 → Int}
+    (mem : w ∈ sevenSquaredExponentTemplates choices) (k : Fin 7) : w k ∈ choices k :=
+  templatesWith_mem mem k
+
 private def runOf (side : Bool) (n : Int) : KernelRun :=
   ⟨side,if n < 0 then .negative else .positive,n.natAbs⟩
 
@@ -772,6 +777,32 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_two_long_ce
 /-- The two modular trace tests and the upper and lower capped-band tests. -/
 def sevenSquaredNecessaryTests (w : Fin 7 → Int) : Bool :=
   traceTest17 w && traceTest w && passesBands ((runs w).map (·.capCopies 3))
+
+/-- The trace test modulo seventeen for the first-to-first order. -/
+abbrev sevenSquaredTraceTest17 (w : Fin 7 → Int) : Bool := traceTest17 w
+
+/-- The trace test modulo seventeen has period four in each exponent. -/
+theorem sevenSquaredTraceTest17_congr {w r : Fin 7 → Int}
+    (residues : ∀ h, w h%4=r h%4) : sevenSquaredTraceTest17 w = sevenSquaredTraceTest17 r := by
+  change traceTest17 w = traceTest17 r
+  rw [traceTest17_eq,traceTest17_eq,same_residue17 w r residues]
+
+/-- The two modular trace tests for a signed seven-run shape. -/
+def sevenSquaredTraceTests (w : Fin 7 → Int) : Bool := traceTest17 w && traceTest w
+
+/-- The necessary tests include both modular trace tests. -/
+theorem sevenSquaredTraceTests_of_necessary {w : Fin 7 → Int}
+    (necessary : sevenSquaredNecessaryTests w = true) : sevenSquaredTraceTests w = true := by
+  exact (Bool.and_eq_true_iff.mp necessary).1
+
+/-- The two modular trace tests depend only on the exponent residues. -/
+theorem sevenSquaredTraceTests_congr {w r : Fin 7 → Int}
+    (residues : ∀ h, w h%16=r h%16) : sevenSquaredTraceTests w = sevenSquaredTraceTests r := by
+  have residues4 (h : Fin 7) : w h%4=r h%4 := by
+    have residue := residues h
+    omega
+  unfold sevenSquaredTraceTests traceTest
+  rw [traceTest17_eq,traceTest17_eq,same_residue17 w r residues4,same_residue w r residues]
 
 /-- The necessary tests depend only on the exponent residues and caps. -/
 theorem sevenSquaredNecessaryTests_congr {w r : Fin 7 → Int}

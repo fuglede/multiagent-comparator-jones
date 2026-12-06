@@ -1,0 +1,242 @@
+import Proofs.FourStrandSquaredSevenDerivativePolynomial
+
+/-!
+# Finite second-derivative checks for three longer squared runs
+
+For each area curve, the exponent residues are periodic with period
+`16*d`, where `d` is the denominator of its parameterization. Only
+integral residues that pass both modular trace tests need a polynomial
+root check. The original signed exponents are then tested at the roots.
+-/
+
+namespace Jones.TL₄.FoldKernelTransfer
+
+private abbrev Shape := Fin 7 → Int
+private abbrev Numerators := Fin 7 → ExponentQuadratic
+
+private def exponentShape (n : Numerators) (d t : Int) : Shape := fun h => (n h).eval t / d
+
+private def threeLong (i j k : Fin 7) (w : Shape) : Bool :=
+  2 < (w i).natAbs && 2 < (w j).natAbs && 2 < (w k).natAbs
+
+private def acceptsResidue (i j : Fin 7) (n : Numerators) (d r : Int) : Bool :=
+  (n i).eval r % d == 0 && (n j).eval r % d == 0 &&
+    sevenSquaredTraceTests (fun h => exponentShape n d r h % 16)
+
+private def passesAtRoot (i j k : Fin 7) (n : Numerators) (d r q : Int) : Bool :=
+  let w := exponentShape n d (r + 16*d*q)
+  threeLong i j k w && sevenSquaredNecessaryTests w
+
+private def excludesResidue (i j k : Fin 7) (n : Numerators) (d r : Int) : Bool :=
+  if acceptsResidue i j n d r then
+    match (sevenSquaredDerivativePolynomial n d r).integerRoots with
+    | none => false
+    | some roots => roots.all fun q => !(passesAtRoot i j k n d r q)
+  else true
+
+private def canBeLong (p : ExponentQuadratic) (d : Int) : Bool :=
+  p.quadratic != 0 || p.linear != 0 || 2 < (p.constant / d).natAbs
+
+private theorem canBeLong_of_long (p : ExponentQuadratic) (d t : Int)
+    (long : 2 < (p.eval t / d).natAbs) : canBeLong p d = true := by
+  by_cases ha : p.quadratic = 0
+  · by_cases hb : p.linear = 0
+    · simpa [canBeLong,ha,hb,ExponentQuadratic.eval] using long
+    · simp [canBeLong,hb]
+  · simp [canBeLong,ha]
+
+private def storedNumerators (n : Numerators) : Numerators :=
+  let coefficients := Vector.ofFn n
+  fun h => coefficients[h.val]
+
+private theorem storedNumerators_eq (n : Numerators) : storedNumerators n = n := by
+  funext h
+  simp [storedNumerators]
+
+private def acceptsResidue17 (i j : Fin 7) (n : Numerators) (d r : Int) : Bool :=
+  (n i).eval r % d == 0 && (n j).eval r % d == 0 && sevenSquaredTraceTest17 (exponentShape n d r)
+
+private def excludesCurve (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
+  let n := storedNumerators (sevenSquaredThreeNumerator i j k p z f)
+  let d := f.denominator
+  if canBeLong (n i) d && canBeLong (n j) d && canBeLong (n k) d then
+    (List.range (4*d).toNat).all fun u =>
+      if acceptsResidue17 i j n d u then
+        (List.range 4).all fun v => excludesResidue i j k n d (u + 4*d*v)
+      else true
+  else true
+
+/-- Check both alternating differences for one short-exponent template. -/
+def sevenThreeLongTemplate (i j k : Fin 7) (p : Shape) : Bool :=
+  ([0,1] : List Int).all fun z => (sevenSquaredThreeCurves i j k p z).all fun f => excludesCurve i j k p z f
+
+/-- The finite second-derivative check for the specified three positions. -/
+def sevenThreeLongSlice (i j k : Fin 7) : Bool :=
+  (sevenSquaredExponentTemplates (sevenSquaredThreeChoices i j k)).all (sevenThreeLongTemplate i j k)
+
+/-- The part of a three-long-run slice with a prescribed short exponent. -/
+def sevenThreeLongSliceBatch (i j k h : Fin 7) (e : Int) : Bool :=
+  (sevenSquaredExponentTemplates fun a => if a = h then [e] else sevenSquaredThreeChoices i j k a).all
+    (sevenThreeLongTemplate i j k)
+
+/-- The short-exponent batches cover the whole slice. -/
+theorem sevenThreeLongSlice_of_batches (i j k h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (batches : ∀ e ∈ ([-2,-1,1,2] : List Int), sevenThreeLongSliceBatch i j k h e = true) :
+    sevenThreeLongSlice i j k = true := by
+  apply List.all_eq_true.mpr
+  intro p mem
+  have choice (a : Fin 7) := sevenSquaredExponentTemplates_mem mem a
+  have short : p h ∈ ([-2,-1,1,2] : List Int) := by
+    simpa [sevenSquaredThreeChoices,hi,hj,hk] using choice h
+  have batchMem : p ∈ sevenSquaredExponentTemplates
+      (fun a => if a = h then [p h] else sevenSquaredThreeChoices i j k a) := by
+    apply mem_sevenSquaredExponentTemplates
+    intro a
+    by_cases eq : a = h
+    · simp [eq]
+    · simpa [eq] using choice a
+  exact List.all_eq_true.mp (batches (p h) short) p batchMem
+
+private theorem exponentShape_shift (n : Numerators) (m d r q : Int) (hd : d ≠ 0) :
+    ∀ h, (n h).eval (r + m*d*q) % d = (n h).eval r % d ∧
+      exponentShape n d (r + m*d*q) h % m = exponentShape n d r h % m := by
+  intro h
+  let p := n h
+  let delta := (m*d*p.quadratic*q + (2*p.quadratic*r+p.linear))*q
+  have expansion : p.eval (r + m*d*q) = p.eval r + (m*delta)*d := by
+    dsimp [p,delta,ExponentQuadratic.eval]
+    grind only
+  change p.eval (r + m*d*q) % d = p.eval r % d ∧
+    (p.eval (r + m*d*q) / d) % m = (p.eval r / d) % m
+  rw [expansion, Int.add_mul_ediv_right _ _ hd]
+  simp
+
+private theorem excludesResidue_sound (i j k : Fin 7) (n : Numerators) (d r q : Int)
+    (checked : excludesResidue i j k n d r = true)
+    (passes : acceptsResidue i j n d r = true)
+    (root : HornerPolynomial.eval q (sevenSquaredDerivativePolynomial n d r) = 0) :
+    passesAtRoot i j k n d r q = false := by
+  simp only [excludesResidue, passes, ite_true] at checked
+  cases h : (sevenSquaredDerivativePolynomial n d r).integerRoots with
+  | none => simp [h] at checked
+  | some roots =>
+    rw [h] at checked
+    have mem := (HornerPolynomial.mem_integerRoots h).mpr root
+    have excluded := List.all_eq_true.mp checked q mem
+    simpa using excluded
+
+/-- A checked slice rules out a first-to-first seed with exactly the
+three specified longer runs. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : sevenThreeLongSlice i j k = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  intro unit
+  let w := sevenSquaredSignedExponents a b c d e f g
+  let p := sevenSquaredThreeTemplate i j k w
+  have nonzero : ∀ h, w h ≠ 0 := by
+    simp only [Fin.forall_fin_succ, Fin.forall_fin_zero]
+    exact ⟨a.signedCopies_ne_zero (positive _ (by simp)), b.signedCopies_ne_zero (positive _ (by simp)),
+      c.signedCopies_ne_zero (positive _ (by simp)), d.signedCopies_ne_zero (positive _ (by simp)),
+      e.signedCopies_ne_zero (positive _ (by simp)), f.signedCopies_ne_zero (positive _ (by simp)),
+      g.signedCopies_ne_zero (positive _ (by simp)), trivial⟩
+  have p_mem := sevenSquaredThreeTemplate_mem i j k w nonzero short
+  have p_checked := List.all_eq_true.mp verified p p_mem
+  obtain ⟨z,zMem,curve,curveMem,r,q,posD,_,_,_,exponents,rootAtRepresentative⟩ :=
+    sevenSquaredDerivativePolynomial_root_of_unitJones v a b c d e f g ha hb hc hd he hf hg
+      positive i j k ij jk factor unit
+  let d₀ := curve.denominator
+  let n := sevenSquaredThreeNumerator i j k p z curve
+  let t := r + 16*d₀*q
+  let r₀ := t % (16*d₀)
+  let q₀ := t / (16*d₀)
+  have td : t = r₀ + 16*d₀*q₀ := by
+    have parts := (Int.emod_add_ediv_mul t (16*d₀)).symm
+    rwa [Int.mul_comm (t / (16*d₀)) (16*d₀)] at parts
+  have dn : d₀ ≠ 0 := by omega
+  have wd : exponentShape n d₀ t = w := funext fun h => (exponents h).2.2
+  have passing := sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w rfl ha hb hc hd he hf hg positive factor unit
+  have residues (h : Fin 7) : w h % 16 = exponentShape n d₀ r₀ h % 16 := by
+    have matched := (exponentShape_shift n 16 d₀ r₀ q₀ dn h).2
+    rwa [← td, wd] at matched
+  have ints (h : Fin 7) : (n h).eval r₀ % d₀ = 0 := by
+    have original := (exponentShape_shift n 16 d₀ r q dn h).1
+    have canonical := (exponentShape_shift n 16 d₀ r₀ q₀ dn h).1
+    change (n h).eval t % d₀ = (n h).eval r % d₀ at original
+    rw [← td,original] at canonical
+    exact canonical.symm.trans (exponents h).1
+  have accepted : acceptsResidue i j n d₀ r₀ = true := by
+    have tracePasses := sevenSquaredTraceTests_of_necessary passing
+    rw [sevenSquaredTraceTests_congr (r := fun h => exponentShape n d₀ r₀ h % 16)
+      (by intro h; simpa using residues h)] at tracePasses
+    simp [acceptsResidue,ints,tracePasses]
+  have potential (h : Fin 7) (longRun : 2 < (w h).natAbs) : canBeLong (n h) d₀ = true := by
+    rw [← wd] at longRun
+    exact canBeLong_of_long (n h) d₀ t longRun
+  have slice := List.all_eq_true.mp (List.all_eq_true.mp p_checked z zMem) curve curveMem
+  have grid : (List.range (4*d₀).toNat).all (fun u =>
+      if acceptsResidue17 i j n d₀ u then
+        (List.range 4).all (fun v => excludesResidue i j k n d₀ (u + 4*d₀*v)) else true) = true := by
+    rcases long with ⟨li,lj,lk⟩
+    unfold excludesCurve at slice
+    simp only [storedNumerators_eq] at slice
+    change (if canBeLong (n i) d₀ && canBeLong (n j) d₀ && canBeLong (n k) d₀ then _ else true) = true at slice
+    simpa only [potential i li,potential j lj,potential k lk,Bool.true_and,ite_true] using slice
+  let u := r₀ % (4*d₀)
+  let v₀ := r₀ / (4*d₀)
+  have du : 0 < 4*d₀ := by omega
+  have ulo : 0 ≤ u := Int.emod_nonneg _ (by omega)
+  have uhi : u < 4*d₀ := Int.emod_lt_of_pos _ du
+  have rlo : 0 ≤ r₀ := Int.emod_nonneg _ (by omega)
+  have rhi : r₀ < 16*d₀ := Int.emod_lt_of_pos _ (by omega)
+  have vlo : 0 ≤ v₀ := Int.ediv_nonneg rlo (by omega)
+  have vhi : v₀ < 4 := Int.ediv_lt_of_lt_mul du (by omega)
+  have ur : r₀ = u + 4*d₀*v₀ := by
+    have parts := (Int.emod_add_ediv_mul r₀ (4*d₀)).symm
+    rwa [Int.mul_comm (r₀ / (4*d₀)) (4*d₀)] at parts
+  have accepted17 : acceptsResidue17 i j n d₀ u = true := by
+    have traces := sevenSquaredTraceTests_of_necessary passing
+    have small : sevenSquaredTraceTest17 w = true := (Bool.and_eq_true_iff.mp traces).1
+    have residue4 (h : Fin 7) : w h%4 = exponentShape n d₀ u h%4 := by
+      have period := (exponentShape_shift n 4 d₀ u v₀ dn h).2
+      rw [← ur] at period
+      have h16 := residues h
+      omega
+    have integral (h : Fin 7) : (n h).eval u % d₀ = 0 := by
+      have period := (exponentShape_shift n 4 d₀ u v₀ dn h).1
+      rw [← ur,ints h] at period
+      exact period.symm
+    rw [sevenSquaredTraceTest17_congr residue4] at small
+    simp [acceptsResidue17,integral,small]
+  have checked : excludesResidue i j k n d₀ r₀ = true := by
+    have umem : u.toNat ∈ List.range (4*d₀).toNat := List.mem_range.mpr (by omega)
+    have vmem : v₀.toNat ∈ List.range 4 := List.mem_range.mpr (by omega)
+    have ucast := Int.toNat_of_nonneg ulo
+    have vcast := Int.toNat_of_nonneg vlo
+    have ucheck := List.all_eq_true.mp grid u.toNat umem
+    simp only [ucast, accepted17, ite_true] at ucheck
+    have vcheck := List.all_eq_true.mp ucheck v₀.toNat vmem
+    simpa only [vcast, ← ur] using vcheck
+  have root : HornerPolynomial.eval q₀ (sevenSquaredDerivativePolynomial n d₀ r₀) = 0 := by
+    calc
+      _ = HornerPolynomial.eval q (sevenSquaredDerivativePolynomial n d₀ r) := by
+        rw [eval_sevenSquaredDerivativePolynomial _ _ _ _ dn, eval_sevenSquaredDerivativePolynomial _ _ _ _ dn, ← td]
+      _ = 0 := rootAtRepresentative
+  have exclude := excludesResidue_sound i j k n d₀ r₀ q₀ checked accepted root
+  unfold passesAtRoot at exclude
+  rw [← td,wd] at exclude
+  have full : threeLong i j k w = true := by
+    rcases long with ⟨li,lj,lk⟩
+    simp only [threeLong,Bool.and_eq_true,decide_eq_true_eq]
+    exact ⟨⟨li,lj⟩,lk⟩
+  simp [full,passing] at exclude
+
+end Jones.TL₄.FoldKernelTransfer

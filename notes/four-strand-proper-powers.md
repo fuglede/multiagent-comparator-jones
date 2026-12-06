@@ -1138,3 +1138,23 @@ least nonnegative parameter residue modulo `16d`. The largest root
 bound was four, and no root passed the long-run and degree-band tests.
 This is numerical evidence. A kernel-checked enumeration of all
 required residue classes remains to be done.
+
+`Proofs/FourStrandSquaredSevenThreeLongCheck.lean` implements the finite
+checker and proves its soundness. For denominator `d`, it first tests the
+`4d` residue classes for integrality and the trace modulo seventeen, then
+lifts each passing class to its four residues modulo `16d`. The proof
+uses periodicity of the quadratic quotients for either modulus. The
+modulo-65537 test uses reduced exponents. Each passing class is checked
+at the integer roots of its exact derivative polynomial. At those roots
+one can impose the long-run conditions and both degree-band tests on
+the reconstructed exponents. A zero polynomial leaves its residue
+class unresolved.
+
+The checker groups templates by their value at a chosen short position.
+Lean proves that the four short-exponent batches cover the slice.
+`Proofs/FourStrandSquaredSevenThreeLongDetection.lean` lifts the checked
+slices to either alternating generator order for exactly three longer
+runs. Both modules and their axiom audit passed. A single template at
+positions `(0,2,6)` reduced in the kernel. A complete 64-template batch
+exceeded the local 38-second test limit, and the full certificate remains
+unchecked.
