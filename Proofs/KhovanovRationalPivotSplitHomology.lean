@@ -56,6 +56,20 @@ theorem homology_comp_zero (f : ChainMap B C) (g : ChainMap A B) (zero : ∀ v, 
   refine Quotient.inductionOn v fun z => ?_
   exact congrArg C.classOf (Subtype.ext (zero z.val))
 
+/-- Retraction up to a specified chain homotopy gives equality on homology. -/
+theorem homology_comp_of_homotopy (f : ChainMap B A) (g : ChainMap A B)
+    (h : A → A) (hZero : h A.zero = A.zero)
+    (identity : ∀ v, f (g v) = A.sub (A.sub v (A.d (h v))) (h (A.d v)))
+    (v : A.Homology) : f.homology (g.homology v) = v := by
+  refine Quotient.inductionOn v fun z => ?_
+  change A.classOf (f.cycle (g.cycle z)) = A.classOf z
+  symm
+  apply (A.classOf_eq_iff _ _).mpr
+  refine ⟨h z.val, ?_⟩
+  change A.d (h z.val) = A.sub z.val (f (g z.val))
+  rw [identity, z.property, hZero, A.sub_zero, A.sub_sub_cancel]
+
+
 end ChainMap
 
 namespace Complex

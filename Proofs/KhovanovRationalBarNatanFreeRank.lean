@@ -275,16 +275,25 @@ private theorem specialized_has_degree_zero (b : Braid) (knot : IsKnot b)
     have impossible := congrFun (independent.2 (fun _ => 1) w relation) (0 : Fin 1)
     exact (by decide : (1 : Rat) ≠ 0) impossible
 
-/-- The cyclic model and the ordinary homogeneous reduced basis for a
-knot, with degrees read from the same filtered pivot decomposition. -/
-theorem exists_cyclicHomologyComparison_with_basis (b : Braid) (knot : IsKnot b) :
+/-- The signed rational Bar–Natan complex at H = 1. -/
+abbrev specializedComplex (word : BraidWord n) :=
+  ofLinear (specializedDifferential word) specializedDifferential_square
+
+/-- Some nonzero rational class at H = 1 is represented at or above
+the specified quantum degree. For knots the homology is one-dimensional. -/
+def rationalCanonicalClassAbove (b : Braid) (p : Int) : Prop :=
+  (specializedComplex b.word).HasNonzeroClassAbove (fun s => s.bidegree.2) p
+
+/-- The single free generator determines the filtration of nonzero
+classes in the specialization at H = 1. -/
+theorem exists_cyclicHomologyComparison_with_filtration (b : Braid) (knot : IsKnot b) :
     ∃ (m : Nat) (powers : Fin m → Nat) (grades : RationalFiltration.PolynomialPivotDegrees 1 powers),
       (∀ q, rankEulerCoefficient grades.table q = reducedChainEulerCoefficient b q) ∧
       Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word) ConcreteCube.State.bidegree grades.table) ∧
-      (∃ q, grades.free = [(0,q)]) ∧
+      (∃ q, grades.free = [(0,q)] ∧ ∀ p, rationalCanonicalClassAbove b p ↔ p ≤ q) ∧
       (∀ i, 0 < powers i) ∧ Nonempty (CyclicHomologyComparison b.word powers) := by
-  obtain ⟨r,m,powers,grades,euler,⟨basis⟩,⟨underlyingBasis⟩,positive,parity,⟨cycles,classes⟩,⟨coordinates⟩⟩ :=
-    exists_polynomialHomologyCoordinates_with_basis b.word
+  obtain ⟨r,m,powers,grades,euler,⟨basis⟩,⟨underlyingBasis⟩,filtration,positive,parity,⟨cycles,classes⟩,⟨coordinates⟩⟩ :=
+    exists_polynomialHomologyCoordinates_with_filtration b.word
   obtain ⟨small, odd, saturation⟩ := specializedRank_bound b knot cycles classes
   have one : r = 1 := by omega
   subst r
@@ -301,10 +310,104 @@ theorem exists_cyclicHomologyComparison_with_basis (b : Braid) (knot : IsKnot b)
     rw [single] at member
     have atZero : (0 : Int) = h := by simpa using member
     exact ⟨q, by rwa [atZero]⟩
-  refine ⟨m,powers,grades,?_,⟨basis.changeDegree degree⟩,free,positive,⟨cyclicHomologyComparison_of_one_free coordinates⟩⟩
-  intro q
-  rw [← euler, degree, ConcreteCube.states_euler]
+  obtain ⟨q,single⟩ := free
+  let reducedBasis := basis.changeDegree degree
+  have qInTable : (0,q) ∈ grades.table := by
+    exact List.mem_append_left _ (single ▸ List.mem_cons_self (a := (0,q)))
+  have even : q % 2 = 0 := by
+    obtain ⟨z,support,nonzero⟩ := (reducedBasis.mem_table_iff (0,q)).mp qInTable
+    apply Classical.byContradiction
+    intro odd
+    apply nonzero
+    have zeroVector : z.val = (reducedComplex b.word).zero := by
+      funext t
+      apply support t
+      intro same
+      have qEq : t.bidegree.2 = q := congrArg Prod.snd same
+      exact odd (qEq ▸ Reduction.state_quantum_even b knot t)
+    exact ((reducedComplex b.word).classOf_eq_zero_iff z).mpr
+      ⟨(reducedComplex b.word).zero, (reducedComplex b.word).d_zero.trans zeroVector.symm⟩
+  refine ⟨m,powers,grades,?_,⟨reducedBasis⟩,⟨q,single,?_⟩,positive,⟨cyclicHomologyComparison_of_one_free coordinates⟩⟩
+  · intro j
+    rw [← euler, degree, ConcreteCube.states_euler]
+  · intro p
+    have atWeight : rationalCanonicalClassAbove b p ↔
+        (specializedComplex b.word).HasNonzeroClassAbove sliceWeight ((p + 1) / 2) := by
+      have weights (t : ConcreteCube.State b.word) : 2 * sliceWeight t = t.bidegree.2 :=
+        congrArg Prod.snd (congrFun degree t)
+      constructor
+      · rintro ⟨z,support,nonzero⟩
+        refine ⟨z, fun t below => support t ?_, nonzero⟩
+        change sliceWeight t < (p + 1) / 2 at below
+        change t.bidegree.2 < p
+        have := weights t
+        omega
+      · rintro ⟨z,support,nonzero⟩
+        refine ⟨z, fun t below => support t ?_, nonzero⟩
+        change t.bidegree.2 < p at below
+        change sliceWeight t < (p + 1) / 2
+        have := weights t
+        omega
+    rw [atWeight, filtration, single]
+    simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_left]
+    omega
 
+private theorem exists_rationalCanonicalLevel (b : Braid) (knot : IsKnot b) :
+    ∃ q, ∀ p, rationalCanonicalClassAbove b p ↔ p ≤ q := by
+  obtain ⟨_,_,_,_,_,⟨q,_,threshold⟩,_,_⟩ :=
+    exists_cyclicHomologyComparison_with_filtration b knot
+  exact ⟨q,threshold⟩
+
+/-- The largest quantum filtration level carrying a nonzero class of the
+rational reduced complex specialized at H = 1. -/
+noncomputable def rationalCanonicalLevel (b : Braid) (knot : IsKnot b) : Int :=
+  Classical.choose (exists_rationalCanonicalLevel b knot)
+
+theorem rationalCanonicalClassAbove_iff (b : Braid) (knot : IsKnot b) (p : Int) :
+    rationalCanonicalClassAbove b p ↔ p ≤ rationalCanonicalLevel b knot :=
+  Classical.choose_spec (exists_rationalCanonicalLevel b knot) p
+
+theorem rationalCanonicalLevel_eq_of_threshold (b : Braid) (knot : IsKnot b) (q : Int)
+    (threshold : ∀ p, rationalCanonicalClassAbove b p ↔ p ≤ q) :
+    rationalCanonicalLevel b knot = q := by
+  apply Int.le_antisymm
+  · exact (threshold _).mp ((rationalCanonicalClassAbove_iff b knot _).mpr (Int.le_refl _))
+  · exact (rationalCanonicalClassAbove_iff b knot _).mp ((threshold _).mpr (Int.le_refl _))
+
+/-- The filtration level is realized in the ordinary reduced rational
+homology in homological degree zero. -/
+theorem reduced_has_rationalCanonicalLevel (b : Braid) (knot : IsKnot b) :
+    (reducedComplex b.word).HasNonzeroClassInDegree ConcreteCube.State.bidegree
+      (0, rationalCanonicalLevel b knot) := by
+  obtain ⟨_,_,grades,_,⟨basis⟩,⟨q,single,threshold⟩,_,_⟩ :=
+    exists_cyclicHomologyComparison_with_filtration b knot
+  rw [rationalCanonicalLevel_eq_of_threshold b knot q threshold]
+  exact (basis.mem_table_iff (0,q)).mp
+    (List.mem_append_left _ (single ▸ List.mem_cons_self (a := (0,q))))
+
+theorem exists_state_at_rationalCanonicalLevel (b : Braid) (knot : IsKnot b) :
+    ∃ t : ConcreteCube.State b.word, t.bidegree = (0, rationalCanonicalLevel b knot) := by
+  obtain ⟨z,support,nonzero⟩ := reduced_has_rationalCanonicalLevel b knot
+  apply Classical.byContradiction
+  intro missing
+  apply nonzero
+  have zeroVector : z.val = (reducedComplex b.word).zero := by
+    funext t
+    exact support t (fun equal => missing ⟨t,equal⟩)
+  exact ((reducedComplex b.word).classOf_eq_zero_iff z).mpr
+    ⟨(reducedComplex b.word).zero, (reducedComplex b.word).d_zero.trans zeroVector.symm⟩
+
+/-- The cyclic model and the ordinary homogeneous reduced basis for a
+knot, with degrees read from the same filtered pivot decomposition. -/
+theorem exists_cyclicHomologyComparison_with_basis (b : Braid) (knot : IsKnot b) :
+    ∃ (m : Nat) (powers : Fin m → Nat) (grades : RationalFiltration.PolynomialPivotDegrees 1 powers),
+      (∀ q, rankEulerCoefficient grades.table q = reducedChainEulerCoefficient b q) ∧
+      Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word) ConcreteCube.State.bidegree grades.table) ∧
+      (∃ q, grades.free = [(0,q)]) ∧
+      (∀ i, 0 < powers i) ∧ Nonempty (CyclicHomologyComparison b.word powers) := by
+  obtain ⟨m,powers,grades,euler,basis,⟨q,single,_⟩,positive,comparison⟩ :=
+    exists_cyclicHomologyComparison_with_filtration b knot
+  exact ⟨m,powers,grades,euler,basis,⟨q,single⟩,positive,comparison⟩
 
 /-- For a knot the cyclic model has one free summand. The recorded
 pivot degrees give the ordinary signed Euler coefficients in the

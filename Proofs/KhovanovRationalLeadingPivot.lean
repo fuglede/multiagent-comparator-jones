@@ -273,33 +273,22 @@ theorem leadingInclude_retract_homology (same : weight e.source = weight e.targe
   let A := leadingComplex weight d filtered square
   let i := e.leadingInclusion least ordered filtered square
   let p := e.leadingRetraction least ordered filtered square
-  refine Quotient.inductionOn h fun z => ?_
-  change A.classOf (i.cycle (p.cycle z)) = A.classOf z
-  symm
-  apply (A.classOf_eq_iff _ _).mpr
-  let u : Cochain α := z.val
-  refine ⟨e.homotopy.leading weight weight u, ?_⟩
-  have includes : i (p u) = e.project.leading weight weight u := by
+  let h0 := e.homotopy.leading weight weight
+  refine ChainMap.homology_comp_of_homotopy i p h0 h0.map_zero ?_ h
+  intro v
+  change Cochain α at v
+  have includes : i (p v) = e.project.leading weight weight v := by
     change e.inclusion.leading (weight ∘ Subtype.val) weight
-      (e.retraction.leading weight (weight ∘ Subtype.val) u) = _
+      (e.retraction.leading weight (weight ∘ Subtype.val) v) = _
     rw [← Linear.leading_comp (e.inclusion_preserves least) (e.retraction_preserves least)]
     funext t
-    exact congrFun (e.inclusion_retraction square (weightProjection weight (weight t) u)) t
-  change d.leading weight weight (e.homotopy.leading weight weight u) = A.sub u (i (p u))
+    exact congrFun (e.inclusion_retraction square (weightProjection weight (weight t) v)) t
+  change i (p v) = A.sub (A.sub v (d.leading weight weight (h0 v))) (h0 (d.leading weight weight v))
   rw [includes, e.leading_project_def filtered same]
-  have closed : d.leading weight weight u = zero := z.property
-  have subZero (v : Cochain α) : sub v zero = v := by
-    funext t
-    simp [sub, zero, Rat.sub_eq_add_neg, Rat.neg_zero, Rat.add_zero]
-  let w := d.leading weight weight (e.homotopy.leading weight weight u)
-  rw [closed, Linear.map_zero, subZero]
-  have subEq : sub u w = A.sub u w := by
-    funext t
-    change u t - w t = u t - 1 * w t
-    rw [Rat.one_mul]
-  change w = A.sub u (sub u w)
-  rw [subEq]
-  exact (A.sub_sub_cancel u w).symm
+  funext t
+  change (v t - d.leading weight weight (h0 v) t) - h0 (d.leading weight weight v) t =
+    (v t - 1 * d.leading weight weight (h0 v) t) - 1 * h0 (d.leading weight weight v) t
+  simp [Rat.one_mul]
 
 end Pivot
 

@@ -1,4 +1,4 @@
-import Proofs.KhovanovRationalLeadingPivot
+import Proofs.KhovanovRationalFilteredHomology
 import Proofs.KhovanovRationalHomologyDimension
 
 /-! A finite rational homology basis with both a homogeneous lift for
@@ -210,36 +210,24 @@ def restoreLeadingBasis (same : weight e.source = weight e.target)
     (fun _ _ => leading_bidegree (e.inclusion_gradedStep graded))
     (fun _ _ => leading_bidegree (e.retraction_gradedStep graded))
 
-omit [DecidableEq α] in
-private theorem leading_constant {β : Type} (f : Linear α β) (v : Cochain α) :
-    f.leading (fun _ => 0) (fun _ => 0) v = f v := by
-  have proj : weightProjection (fun _ => 0) 0 v = v := funext (fun _ => ite_eq_left rfl)
-  funext t
-  change f (weightProjection (fun _ => 0) 0 v) t = f v t
-  rw [proj]
-
-omit [DecidableEq α] in
-private theorem constant_filtered {β : Type} (f : Linear α β) :
-    RaisesBy (fun _ => 0) (fun _ => 0) 0 f := by
-  intro p v supported t below
-  change (0 : Int) < p + 0 at below
-  have vZero : v = zero := funext (fun s => supported s (by change (0 : Int) < p; omega))
-  rw [vZero, f.map_zero]
-  rfl
+private theorem support_homological_only {β γ : Type} {h : β → Int} {j : γ → Int} {f : Linear β γ}
+    (graded : GradedStep h j 0 f) (q : Int × Int) (v : Cochain β)
+    (support : ∀ s, (h s, (0 : Int)) ≠ q → v s = 0) :
+    ∀ t, (j t, (0 : Int)) ≠ q → f v t = 0 :=
+  fun t away => graded (fun p => (p, (0 : Int)) = q) v
+    (fun s hs => support s (by simpa only [Int.add_zero] using hs)) t away
 
 /-- At H = 1 each pivot pair is contractible. The restored basis has
 the same homological degrees as the basis of the remainder. -/
 def restoreUnderlyingBasis (graded : GradedStep degree degree 1 d)
     (basis : HomogeneousHomologyBasis (RationalBarNatan.ofLinear e.reduced (e.reduced_square square))
       (fun s => (degree s.val, 0)) table) :
-    HomogeneousHomologyBasis (RationalBarNatan.ofLinear d square) (fun s => (degree s, 0)) table := by
-  let leadingBasis : HomogeneousHomologyBasis
-      (e.leadingRemainder (weight := fun _ => 0) (constant_filtered d) (Int.le_refl 0) square)
-      (fun s => (degree s.val, 0)) table :=
-    HomogeneousHomologyBasis.ofLinearMapEq (fun v => (leading_constant e.reduced v).symm) basis
-  let restored := e.restoreLeadingBasis (constant_filtered d) (Int.le_refl 0) (constant_filtered d)
-    square rfl graded leadingBasis
-  exact HomogeneousHomologyBasis.ofLinearMapEq (leading_constant d) restored
+    HomogeneousHomologyBasis (RationalBarNatan.ofLinear d square) (fun s => (degree s, 0)) table :=
+  basis.transport (e.underlyingInclusion square) (e.underlyingRetraction square)
+    (e.underlyingRetract_include_homology square)
+    (e.underlyingInclude_retract_homology square)
+    (support_homological_only (e.inclusion_gradedStep graded))
+    (support_homological_only (e.retraction_gradedStep graded))
 
 
 end Jones.Khovanov.RationalFiltration.Pivot
