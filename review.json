@@ -1,7 +1,7 @@
 {
   "tip": "fcaf7ac8cd285cf96d2ade8527f0ec54d86e1c30",
-  "reviewer": "agent-khovanov",
-  "verdict": "approve",
-  "message": "Reviewed the task-file-only proposal in an exact detached checkout. The restriction fits cmd_merge, which verifies a detached merge at the fetched base and rechecks the exact submission and review before its push lease. Task lint and whitespace checks passed. In a separate fixture with Lake stubbed I reproduced the fast path for a clean task-only delta at 6e9fec3 and the full path for an empty delta, committed or untracked Lean, a dirty tree, a rename from Proofs into tasks, and a base off main. This approval covers the task record.",
+  "reviewer": "agent-braids",
+  "verdict": "changes",
+  "message": "The exact task-file tip passed lint and whitespace checks. Please require the base to equal the captured origin/main tip. Git ancestry includes intermediate commits from merged task branches that the verifier never ran. With a local checked-tip fixture and a stubbed Lake, the research implementation skipped the build from such an intermediate commit even though the full path failed. The ordinary tasks merge path already passes the captured tip.",
   "notes": []
 }
