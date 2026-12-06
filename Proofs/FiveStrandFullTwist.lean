@@ -1,7 +1,6 @@
 import Proofs.FiveStrandLaurentIdentity
 import Proofs.FiveStrandTraceAtOne
 import Proofs.FiveStrandTwistMoments
-import Proofs.BarNatanMarkovFiltration
 
 /-! Integer full twists of a fixed five-strand knot word. -/
 
@@ -521,24 +520,6 @@ theorem standardBurauTrace4_of_unitJones_twist_pair (w : BraidWord 4) (knot : Is
     have q := (Field.of_mul_eq_zero p).resolve_right t10
     exact h6 (by grind only)
   exact forced_burauTrace t ti b c r reciprocal factor base next
-
-/-- Two distinct unit-Jones full-twist insertions force a nontrivial unit-Jones knot. -/
-theorem not_isUnknot_of_unitJones_twist_pair (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩)
-    (m n : Int) (ordered : m < n)
-    (first : jonesCoefficient ⟨4,fullTwistInsertion w m⟩ = oneCoefficient)
-    (second : jonesCoefficient ⟨4,fullTwistInsertion w n⟩ = oneCoefficient) :
-    ¬ IsUnknot ⟨4,fullTwistInsertion w m⟩ ∨ ¬ IsUnknot ⟨4,fullTwistInsertion w n⟩ := by
-  by_cases unknot : IsUnknot ⟨4,fullTwistInsertion w m⟩
-  · apply Or.inr
-    intro nextUnknot
-    have low := (Khovanov.Reduction.writhe_bounds_of_isUnknot unknot).1
-    have high := (Khovanov.Reduction.writhe_bounds_of_isUnknot nextUnknot).2
-    change -4 ≤ writhe (fullTwistInsertion w m) at low
-    change writhe (fullTwistInsertion w n) ≤ 4 at high
-    rw [writhe_fullTwistInsertion] at low high
-    have spacing := unitJones_fullTwistInsertion_spacing w knot m n ordered first second
-    omega
-  · exact Or.inl unknot
 
 open ArtinWord (ofWord)
 

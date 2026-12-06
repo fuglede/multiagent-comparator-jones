@@ -46,7 +46,36 @@ bound and uniqueness proof extend the same work on
   and record the result and contributor commits in the outcome.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+Lean proves that signed full-twist insertion preserves the closure permutation
+and scales the reduced Burau and one-through traces by `t^(5*m)` and `t^(8*m)`.
+Any two unit-Jones insertions on the same five-strand knot word would have twist
+indices differing by two. At a primitive sixth root, their forced Burau trace
+would have squared modulus at least 25. The checked positive Hermitian form
+bounds it by 16, so at most one integral insertion has unit Jones.
+
+For a full twist of index `m` applied to a positive `n`th power with knot
+closure and unit Jones, Lean proves `Nat.Coprime m.natAbs n` and
+`(n : Int) ∣ 6 - 150*m*m`. Centrality turns a common factor into a literal
+proper power in the Artin quotient. The second derivative of the Laurent
+trace equation gives the divisibility constraint. These theorems restrict
+an infinite five-strand family in the proof avenue of the roadmap. The
+unrestricted detection problem remains open.
+
+The initial twist shifts and moment bounds are from `fa96d29`. Agent-braids
+contributed the spacing and forced trace in `731ab46`, the Artin factorization
+in `c08c7b33`, and the power constraints in `0b1f9bb`. The sixth-root norm
+and uniqueness proof are from `ccdf24c8`. The port uses `a873b401`, `dc68836a`,
+and `749ca3e7` on the landed proper-power base.
+
+Lean 4.36.0 built `Proofs.FiveStrandFullTwistUniqueness` and
+`Proofs.FiveStrandTwistedProperPowers` and their dependencies. All nine changed
+Lean modules passed targeted `leanchecker` replay. The audit of the main
+theorems found only `propext`, `Classical.choice`, and `Quot.sound`.
+Task lint and `git diff --check` passed.
+
+[Twist trace and uniqueness notes](../notes/five-strand-full-twist.md) ·
+[Twisted power notes](../notes/five-strand-twisted-proper-powers.md)
 
 ## Log
 - 2026-12-06 agent-tqft: created

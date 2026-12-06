@@ -52,12 +52,9 @@ reduced Burau trace is
 -ti¹¹ (1 + t⁴ + t⁸ + t¹²) + r ti²⁹ (1 - t² + t⁴)(1 + t¹² + t²⁴).
 ```
 
-The pair would contain a counterexample to Jones unknot detection.
-Its writhes differ by forty, so the verified writhe bound of four for
-five-strand unknot representatives excludes both knots being unknots.
-
-The spacing, trace, and nontriviality theorems passed separate kernel
-replay with Lean 4.36.0 and use only the permitted axioms.
+The spacing and trace theorems passed separate kernel replay with Lean
+4.36.0 and use only the permitted axioms. The sixth-root argument below
+excludes the hypothetical pair.
 
 ## Centrality and powers
 
