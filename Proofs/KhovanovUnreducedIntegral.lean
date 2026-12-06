@@ -1,4 +1,5 @@
 import Proofs.KhovanovUnreducedCorrection
+import Proofs.KhovanovUnreducedRaising
 import Proofs.KhovanovBasepointSaddle
 import Proofs.KhovanovReduction
 
@@ -99,6 +100,31 @@ theorem modTwo_signedCorrection (v : State word → Int) :
   funext t
   change parity (signedCorrection v t) = correction (modTwo v) t
   simp only [signedCorrection, correction, parity_sum, parity_mul, parity_signedCorrectionCoefficient, modTwo]
+
+/-- Apply the integer label-raising operator by counting the individual
+circles whose label change gives the target. -/
+def integralRaise (v : State word → Int) : State word → Int :=
+  fun t => ((states word).map fun s => v s * ((raisingCircles s t).length : Int)).sum
+
+private theorem parity_raisingCircles (s t : State word) :
+    parity ((raisingCircles s t).length : Int) = !(raisingCircles s t).isEmpty := by
+  have atMostOne := raisingCircles_length_le_one s t
+  cases h : raisingCircles s t with
+  | nil => rfl
+  | cons circle rest =>
+    cases rest with
+    | nil => rfl
+    | cons other rest => simp [h] at atMostOne
+
+theorem modTwo_integralRaise (v : State word → Int) :
+    modTwo (integralRaise v) = raiseLabels (modTwo v) := by
+  funext t
+  change parity (integralRaise v t) = raiseLabels (modTwo v) t
+  simp only [integralRaise, parity_sum, parity_mul, parity_raisingCircles, raiseLabels, modTwo]
+
+theorem integralRaise_twice (v : State word → Int) (t : State word) :
+    integralRaise (fun s => 2 * v s) t = 2 * integralRaise v t := by
+  simp only [integralRaise, mul_sum_map, Int.mul_assoc]
 
 private theorem eq_twice_of_modTwo_zero {v : State word → Int} (vanishes : modTwo v = zero) :
     v = fun t => 2 * (v t / 2) := by
@@ -213,6 +239,11 @@ theorem signedDifferential_zero (word : BraidWord n) :
     signedDifferential (fun _ : State word => 0) = fun _ => 0 := by
   funext t
   simp [signedDifferential, sum_const_zero]
+
+theorem integralRaise_zero (word : BraidWord n) :
+    integralRaise (fun _ : State word => 0) = fun _ => 0 := by
+  funext t
+  simp [integralRaise, sum_const_zero]
 
 theorem modTwo_add (u v : State word → Int) :
     modTwo (fun t => u t + v t) = add (modTwo u) (modTwo v) := by

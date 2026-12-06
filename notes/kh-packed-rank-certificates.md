@@ -142,3 +142,11 @@ integral commutator and compatible with mod-two reduction, Lean now
 derives the induced chain maps and the Bockstein relation on unreduced
 homology. The remaining hypothesis is the commutator for the actual
 label-raising map on braid enhancements.
+
+The [label-raising operator](../Proofs/KhovanovUnreducedRaising.lean)
+uses the partition into actual resolution circles. Lean proves that
+changing any X circle to 1 gives a unique unreduced enhancement and
+that two different circles cannot give the same coefficient. The
+integral operator counts the changes and reduces to the executable
+mod-two operator. The saddle comparison still has to reindex the
+incident and passive circle choices in the two operator compositions.
