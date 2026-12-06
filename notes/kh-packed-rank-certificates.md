@@ -899,3 +899,35 @@ the same canonical threshold, either 8 or −8.
 Targeted Lean 4.36.0 builds, kernel replays, and a permitted-axiom audit
 passed. The small checks include both trefoil signs and the two
 saturation conditions on the one-strand unknot.
+
+## Rational rank five in diagonal width four
+
+For unit Jones, reduced rational rank five, and unreduced rational rank
+ten, a diagonal interval of width four allows two torsion exponents.
+They are 2 and 2 at filtration levels 0 and ±8, or 2 and 3 at levels
+±2 and ±10. At level zero the two exponent-two pairs have the same
+quantum endpoints and their source homological degrees differ by one.
+At a nonzero level the signed path conditions give twelve ordered
+bidegree tables. The Lean proof derives each entry from the bounds on the
+diagonals, the two quantum rises, and the source parities.
+[Rational width-four theorem](../Proofs/KhovanovRankFiveRationalWidthFour.lean)
+[Ordered degree tables](../Proofs/KhovanovRankFiveWidthFourTables.lean)
+
+With mod-two reduced rank five and rational unreduced rank ten, the
+ordinary reduced ranks agree and the first mod-two differential vanishes.
+If the two canonical levels differ in width four, their values and the
+common ordinary degree table must be one of the following.
+
+| Levels | Ordinary bidegrees `(h,q)` |
+| --- | --- |
+| 0 and 2 | `(0,0), (0,2), (1,2), (1,6), (2,6)` |
+| 0 and −2 | `(-2,-6), (-1,-6), (-1,-2), (0,-2), (0,0)` |
+
+The comparison allows either field to have the zero level in these
+tables. If the writhe interval excludes either value of each exceptional
+pair, the filtration tests agree at every cutoff.
+[Width-four scalar comparison](../Proofs/KhovanovRankFiveFiltrationComparison.lean)
+
+Targeted Lean 4.36.0 builds, kernel replays, and a permitted-axiom audit
+passed. The small checks verify the two exceptional tables with a
+zero-survivor pairing and check the positive nonzero path explicitly.

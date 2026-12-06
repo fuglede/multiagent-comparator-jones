@@ -1,6 +1,7 @@
 import Proofs.KhovanovRationalCanonicalBounds
 import Proofs.KhovanovRationalRankComparison
 import Proofs.KhovanovHomogeneousScalarComparison
+import Proofs.KhovanovRankFiveRationalWidthFour
 
 namespace Jones.Khovanov.RationalBarNatan
 
@@ -100,5 +101,98 @@ theorem rank_five_width_two_filtration_scalar_agreement (b : Braid) (knot : IsKn
   · obtain ⟨level,agrees⟩ := filtration_scalar_agreement_of_unique_degree_zero b knot reduced (-8)
       (fun r member => by simpa [Reduction.negativeNarrowTable] using perm.mem_iff.mp member)
     exact ⟨.inr level, agrees⟩
+
+private theorem perm_of_nodup_subset_of_length {α : Type} [DecidableEq α]
+    (l r : List α) (nd : l.Nodup) (subset : l ⊆ r) (length : l.length = r.length) : l.Perm r := by
+  induction l generalizing r with
+  | nil => exact List.Perm.of_eq (List.eq_nil_of_length_eq_zero length.symm).symm
+  | cons a tail ih =>
+    obtain ⟨away,tailNodup⟩ := List.nodup_cons.mp nd
+    have present : a ∈ r := subset List.mem_cons_self
+    have remainder := List.perm_cons_erase present
+    have lengthEq : tail.length = (r.erase a).length := by
+      have eq := length.trans remainder.length_eq
+      simpa only [List.length_cons, Nat.succ_inj] using eq
+    have tailSubset : tail ⊆ r.erase a := by
+      intro x hx
+      have different : x ≠ a := fun eq => away (eq ▸ hx)
+      exact (List.mem_erase_of_ne different).mpr (subset (List.mem_cons_of_mem _ hx))
+    exact ((ih _ tailNodup tailSubset lengthEq).cons a).trans remainder.symm
+
+/-- At mod-two reduced rank five and rational unreduced rank ten,
+the two canonical levels in diagonal width four agree unless the
+ordinary table is one of two specified tables. In those tables the
+only possible disagreement is between zero and the indicated ±2. -/
+theorem rank_five_width_four_filtration_scalar_comparison (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4) :
+    let s := rationalCanonicalLevel b knot
+    ∃ r : Int, (∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ r) ∧
+      (s = r ∨
+        ((Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable ∧
+          ((s = 0 ∧ r = 2) ∨ (s = 2 ∧ r = 0))) ∨
+        ((Reduction.homologyDegrees b).Perm Reduction.negativeAmbiguousWidthFourTable ∧
+          ((s = 0 ∧ r = -2) ∨ (s = -2 ∧ r = 0)))) := by
+  let s := rationalCanonicalLevel b knot
+  have maximal : (unreducedComplex b.word).HasRank (2 * (Reduction.homologyDegrees b).length) := by
+    rw [rank]
+    exact ten
+  have reduced := reduced_rank_eq_modTwo_of_unreduced_max b knot maximal
+  have reducedFive : (reducedComplex b.word).HasRank 5 := rank ▸ reduced
+  have support (q : Int × Int) (hq : (reducedComplex b.word).HasNonzeroClassInDegree State.bidegree q) :
+      q ∈ Reduction.homologyDegrees b := mem_homologyDegrees_of_rational_degree b reduced q hq
+  obtain ⟨_,grades,_,⟨basis⟩,_,shape⟩ :=
+    rank_five_rational_width_four b knot unit reducedFive ten lo (fun q hq => bounds q (support q hq))
+  obtain ⟨r,threshold,binaryMember,binary⟩ := Reduction.rank_five_width_four_modTwo_tables b knot unit rank lo bounds
+    (firstDifferential_eq_zero_of_unreduced_max b maximal)
+  refine ⟨r,threshold,?_⟩
+  rcases shape with ⟨zero,_,_,_,_⟩ | ⟨⟨tab,entry,perm⟩,_⟩
+  · rcases binary with rZero | ⟨tab,rEntry,rPerm⟩
+    · exact .inl (zero.trans rZero.symm)
+    · have zeroDegree : (0,0) ∈ Reduction.homologyDegrees b := by
+        have mem := support _ (reduced_has_rationalCanonicalLevel b knot)
+        simpa only [zero] using mem
+      rcases Reduction.widthFourPathTables_of_mem_zero _ rEntry (rPerm.mem_iff.mp zeroDegree) with
+        ⟨positive,eq⟩ | ⟨negative,eq⟩
+      · exact .inr (.inl ⟨eq ▸ rPerm,.inl ⟨zero,positive⟩⟩)
+      · exact .inr (.inr ⟨eq ▸ rPerm,.inl ⟨zero,negative⟩⟩)
+  · have subset : tab ⊆ Reduction.homologyDegrees b := fun q hq =>
+      support q ((basis.mem_table_iff q).mp (perm.mem_iff.mpr hq))
+    rcases binary with rZero | ⟨other,rEntry,rPerm⟩
+    · have degreeTable : (Reduction.homologyDegrees b).Perm tab :=
+        (perm_of_nodup_subset_of_length tab _ (Reduction.widthFourPathTables_nodup _ entry) subset
+          ((Reduction.widthFourPathTables_length _ entry).trans rank.symm)).symm
+      have zeroDegree : (0,0) ∈ Reduction.homologyDegrees b := by
+        simpa only [rZero] using binaryMember
+      rcases Reduction.widthFourPathTables_of_mem_zero _ entry (degreeTable.mem_iff.mp zeroDegree) with
+        ⟨positive,eq⟩ | ⟨negative,eq⟩
+      · exact .inr (.inl ⟨eq ▸ degreeTable,.inr ⟨positive,rZero⟩⟩)
+      · exact .inr (.inr ⟨eq ▸ degreeTable,.inr ⟨negative,rZero⟩⟩)
+    · exact .inl (Reduction.widthFourPathTables_level_of_subset _ entry _ rEntry
+        (fun q hq => rPerm.mem_iff.mp (subset hq)))
+
+/-- The two filtrations agree if the writhe interval cannot contain
+zero together with either of the possible exceptional levels ±2. -/
+theorem rank_five_width_four_filtration_scalar_agreement_of_writhe (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (separates : writhe b.word - b.gaps ≤ 0 ∧ 0 ≤ writhe b.word + b.gaps →
+      -2 < writhe b.word - b.gaps ∧ writhe b.word + b.gaps < 2) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  obtain ⟨r,threshold,shape⟩ := rank_five_width_four_filtration_scalar_comparison b knot unit rank ten lo bounds
+  obtain ⟨rationalLow,rationalHigh⟩ := rationalCanonicalLevel_writhe_bounds b knot
+  have binaryLow := (threshold _).mp (Reduction.canonical_above_writhe_sub_gaps b knot)
+  have binaryHigh := Reduction.canonical_classAbove_le_writhe_add_gaps b ((threshold r).mpr (Int.le_refl _))
+  have equal : rationalCanonicalLevel b knot = r := by
+    rcases shape with eq | ⟨_,pos⟩ | ⟨_,neg⟩
+    · exact eq
+    · have interval := separates (by omega)
+      omega
+    · have interval := separates (by omega)
+      omega
+  intro p
+  rw [threshold, rationalCanonicalClassAbove_iff b knot, equal]
 
 end Jones.Khovanov.RationalBarNatan
