@@ -1340,4 +1340,281 @@ theorem normalized_fifthPower_not_unitJones_of_mirrored_long_kernel_runs
   normalized_fifthPower_not_unitJones_of_mirrored_three_plus_kernel_runs v first rest alt compatible
     (fun s mem => Nat.le_trans (by decide) (large s mem)) factor
 
+private def packedBandRadix : Int := 32
+private def packedBandModulus : Int := 1048576
+
+private def packedBandFour (a : Nat → Int) : Int :=
+  a 0 + packedBandRadix*a 1 + 1024*a 2 + 32768*a 3
+
+private theorem packedBandFour_add (a b : Nat → Int) :
+    packedBandFour (fun k => a k+b k) = packedBandFour a+packedBandFour b := by
+  simp [packedBandFour,packedBandRadix]
+  omega
+
+private theorem packedBandFour_mul (a b : Nat → Int) :
+    packedBandFour (upperConvolution a b) % packedBandModulus =
+      (packedBandFour a*packedBandFour b) % packedBandModulus := by
+  let higher := a 1*b 3+a 2*b 2+a 3*b 1+32*(a 2*b 3+a 3*b 2)+1024*a 3*b 3
+  have product : packedBandFour a*packedBandFour b =
+      packedBandFour (upperConvolution a b)+higher*packedBandModulus := by
+    dsimp [higher,packedBandFour,packedBandRadix,packedBandModulus,upperConvolution]
+    grind only
+  rw [product]
+  simp
+
+private theorem packedBandFour_congr (a b : Nat → Int)
+    (same : ∀ k < 4, a k = b k) : packedBandFour a = packedBandFour b := by
+  simp only [packedBandFour,same 0 (by decide),same 1 (by decide),same 2 (by decide),same 3 (by decide)]
+
+private abbrev PackedBandMatrix := Vector (Vector Int 3) 3
+
+private def storePackedBand (edge : Matrix (Nat → Int)) : PackedBandMatrix :=
+  Vector.ofFn fun i => Vector.ofFn fun j => packedBandFour (edge i j) % packedBandModulus
+
+private def readPackedBand (band : PackedBandMatrix) (i j : Fin 3) : Int :=
+  band[i.val][j.val]
+
+private theorem read_storePackedBand (edge : Matrix (Nat → Int)) (i j : Fin 3) :
+    readPackedBand (storePackedBand edge) i j = packedBandFour (edge i j) % packedBandModulus := by
+  simp [readPackedBand,storePackedBand]
+
+private def mulPackedBand (a b : PackedBandMatrix) : PackedBandMatrix :=
+  Vector.ofFn fun i => Vector.ofFn fun j =>
+    (readPackedBand a i 0*readPackedBand b 0 j+
+     readPackedBand a i 1*readPackedBand b 1 j+
+     readPackedBand a i 2*readPackedBand b 2 j) % packedBandModulus
+
+private theorem packedBandSum_congr {a b c A B C : Int}
+    (ha : a % packedBandModulus = A % packedBandModulus)
+    (hb : b % packedBandModulus = B % packedBandModulus)
+    (hc : c % packedBandModulus = C % packedBandModulus) :
+    (a+b+c) % packedBandModulus = (A+B+C) % packedBandModulus := by
+  rw [Int.add_emod (a+b) c,Int.add_emod (A+B) C,Int.add_emod a b,Int.add_emod A B,ha,hb,hc]
+
+private theorem packedBandSum_emod (a b c : Int) :
+    (a % packedBandModulus+b % packedBandModulus+c % packedBandModulus) % packedBandModulus =
+      (a+b+c) % packedBandModulus :=
+  packedBandSum_congr (Int.emod_emod _ _) (Int.emod_emod _ _) (Int.emod_emod _ _)
+
+private theorem read_mulPackedBand (a b : PackedBandMatrix) (A B : Matrix (Nat → Int))
+    (ha : ∀ i j, readPackedBand a i j = packedBandFour (A i j) % packedBandModulus)
+    (hb : ∀ i j, readPackedBand b i j = packedBandFour (B i j) % packedBandModulus)
+    (i j : Fin 3) :
+    readPackedBand (mulPackedBand a b) i j = packedBandFour (fun k =>
+      upperConvolution (A i 0) (B 0 j) k+
+      upperConvolution (A i 1) (B 1 j) k+
+      upperConvolution (A i 2) (B 2 j) k) % packedBandModulus := by
+  simp only [readPackedBand,mulPackedBand,Vector.getElem_ofFn]
+  change (readPackedBand a i 0*readPackedBand b 0 j+
+    readPackedBand a i 1*readPackedBand b 1 j+readPackedBand a i 2*readPackedBand b 2 j) % _ = _
+  rw [packedBandFour_add,packedBandFour_add]
+  simp only [ha,hb]
+  apply packedBandSum_congr
+  all_goals rw [← Int.mul_emod,← packedBandFour_mul]
+
+private def packedBandEdge (closing upper : Bool) (r s : KernelRun) : PackedBandMatrix :=
+  storePackedBand
+    (if closing then (if upper then closingBand r s else lowerClosingBand r s)
+     else if upper then ordinaryBand r s else lowerOrdinaryBand r s)
+
+-- The destination's copy count does not appear in the bridge weights.
+private theorem packedBandEdge_target_copies (closing upper : Bool) (r s : KernelRun) :
+    packedBandEdge closing upper r {s with copies := 2} = packedBandEdge closing upper r s := by
+  cases closing <;> cases upper <;> rfl
+
+-- The table stores the edges for all signs and doubled source lengths 2, 4 and 6.
+private def packedBandTable : Array PackedBandMatrix := #[
+  #v[#v[1048545,32800,31744],#v[1017824,1047552,984064],#v[31744,1047552,1016832]],
+  #v[#v[1048545,32800,31744],#v[1015808,0,0],#v[0,0,0]],
+  #v[#v[1048545,32800,31744],#v[0,0,0],#v[0,0,0]],
+  #v[#v[1048545,1025,31],#v[1017824,32736,961],#v[31744,1015776,1048545]],
+  #v[#v[1048545,1025,31],#v[1015808,1015808,984064],#v[0,0,0]],
+  #v[#v[1048545,1025,31],#v[0,0,0],#v[0,0,0]],
+  #v[#v[1048545,32800,31744],#v[1047615,32736,30752],#v[31,1047551,1048545]],
+  #v[#v[0,0,0],#v[64512,1015808,32768],#v[31,1047551,1048545]],
+  #v[#v[0,0,0],#v[0,0,0],#v[31,1047551,1048545]],
+  #v[#v[1016832,1024,31744],#v[64512,1047552,30752],#v[31744,1015776,1048545]],
+  #v[#v[0,0,0],#v[0,0,32768],#v[31744,1015776,1048545]],
+  #v[#v[0,0,0],#v[0,0,0],#v[31744,1015776,1048545]],
+  #v[#v[31,1047551,1016832],#v[961,1015840,1015808],#v[1016832,32768,0]],
+  #v[#v[31,1047551,1016832],#v[984064,32768,0],#v[0,0,0]],
+  #v[#v[31,1047551,1016832],#v[0,0,0],#v[0,0,0]],
+  #v[#v[0,1015776,1048545],#v[0,1024,1017824],#v[0,0,0]],
+  #v[#v[0,1015776,1048545],#v[0,0,1015808],#v[0,0,0]],
+  #v[#v[0,1015776,1048545],#v[0,0,0],#v[0,0,0]],
+  #v[#v[0,0,0],#v[30752,1024,0],#v[1048545,32800,0]],
+  #v[#v[0,0,0],#v[32768,0,0],#v[1048545,32800,0]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1048545,32800,0]],
+  #v[#v[0,1015808,1016832],#v[32768,1015840,1047615],#v[1016832,1025,31]],
+  #v[#v[0,0,0],#v[0,32768,64512],#v[1016832,1025,31]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1016832,1025,31]],
+  #v[#v[0,32768,1016832],#v[1015808,1015840,961],#v[1016832,1047551,31]],
+  #v[#v[0,0,0],#v[0,32768,984064],#v[1016832,1047551,31]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1016832,1047551,31]],
+  #v[#v[0,0,0],#v[1017824,1024,0],#v[1048545,1015776,0]],
+  #v[#v[0,0,0],#v[1015808,0,0],#v[1048545,1015776,0]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1048545,1015776,0]],
+  #v[#v[0,32800,1048545],#v[0,1024,30752],#v[0,0,0]],
+  #v[#v[0,32800,1048545],#v[0,0,32768],#v[0,0,0]],
+  #v[#v[0,32800,1048545],#v[0,0,0],#v[0,0,0]],
+  #v[#v[31,1025,1016832],#v[1047615,1015840,32768],#v[1016832,1015808,0]],
+  #v[#v[31,1025,1016832],#v[64512,32768,0],#v[0,0,0]],
+  #v[#v[31,1025,1016832],#v[0,0,0],#v[0,0,0]],
+  #v[#v[1016832,1047552,31744],#v[984064,1047552,1017824],#v[31744,32800,1048545]],
+  #v[#v[0,0,0],#v[0,0,1015808],#v[31744,32800,1048545]],
+  #v[#v[0,0,0],#v[0,0,0],#v[31744,32800,1048545]],
+  #v[#v[1048545,1015776,31744],#v[961,32736,1017824],#v[31,1025,1048545]],
+  #v[#v[0,0,0],#v[984064,1015808,1015808],#v[31,1025,1048545]],
+  #v[#v[0,0,0],#v[0,0,0],#v[31,1025,1048545]],
+  #v[#v[1048545,1047551,31],#v[30752,32736,1047615],#v[31744,32800,1048545]],
+  #v[#v[1048545,1047551,31],#v[32768,1015808,64512],#v[0,0,0]],
+  #v[#v[1048545,1047551,31],#v[0,0,0],#v[0,0,0]],
+  #v[#v[1048545,1015776,31744],#v[30752,1047552,64512],#v[31744,1024,1016832]],
+  #v[#v[1048545,1015776,31744],#v[32768,0,0],#v[0,0,0]],
+  #v[#v[1048545,1015776,31744],#v[0,0,0],#v[0,0,0]],
+  #v[#v[1047584,1024,0],#v[1047615,32736,32768],#v[992,1015776,32768]],
+  #v[#v[1047584,1024,0],#v[64512,1015808,0],#v[0,0,0]],
+  #v[#v[1047584,1024,0],#v[0,0,0],#v[0,0,0]],
+  #v[#v[0,1024,31744],#v[1015808,32736,961],#v[0,1015776,1048545]],
+  #v[#v[0,1024,31744],#v[0,1015808,984064],#v[0,0,0]],
+  #v[#v[0,1024,31744],#v[0,0,0],#v[0,0,0]],
+  #v[#v[1016832,32768,0],#v[1047615,32736,32768],#v[31,1047551,1016832]],
+  #v[#v[0,0,0],#v[64512,1015808,0],#v[31,1047551,1016832]],
+  #v[#v[0,0,0],#v[0,0,0],#v[31,1047551,1016832]],
+  #v[#v[0,0,0],#v[0,1047552,30752],#v[0,1015776,1048545]],
+  #v[#v[0,0,0],#v[0,0,32768],#v[0,1015776,1048545]],
+  #v[#v[0,0,0],#v[0,0,0],#v[0,1015776,1048545]],
+  #v[#v[1016801,33792,0],#v[33760,983040,0],#v[1015808,0,0]],
+  #v[#v[1016801,33792,0],#v[1015808,0,0],#v[0,0,0]],
+  #v[#v[1016801,33792,0],#v[0,0,0],#v[0,0,0]],
+  #v[#v[31776,33825,1023],#v[31744,960,31713],#v[0,1014784,31776]],
+  #v[#v[31776,33825,1023],#v[0,983040,1016832],#v[0,0,0]],
+  #v[#v[31776,33825,1023],#v[0,0,0],#v[0,0,0]],
+  #v[#v[32768,0,0],#v[33760,983040,0],#v[1023,1014752,32768]],
+  #v[#v[0,0,0],#v[1015808,0,0],#v[1023,1014752,32768]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1023,1014752,32768]],
+  #v[#v[0,0,0],#v[0,983040,1016832],#v[1015808,1014752,1016801]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1015808,1014752,1016801]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1015808,1014752,1016801]],
+  #v[#v[31744,32800,1048545],#v[1017824,1015840,961],#v[1048545,1047551,31]],
+  #v[#v[0,0,0],#v[1015808,32768,984064],#v[1048545,1047551,31]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1048545,1047551,31]],
+  #v[#v[31744,1024,1016832],#v[1017824,1024,984064],#v[1048545,1015776,31744]],
+  #v[#v[0,0,0],#v[1015808,0,0],#v[1048545,1015776,31744]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1048545,1015776,31744]],
+  #v[#v[31744,32800,1048545],#v[0,0,32768],#v[0,0,0]],
+  #v[#v[31744,32800,1048545],#v[0,0,0],#v[0,0,0]],
+  #v[#v[31744,32800,1048545],#v[0,0,0],#v[0,0,0]],
+  #v[#v[31,1025,1048545],#v[64512,32768,32768],#v[0,0,0]],
+  #v[#v[31,1025,1048545],#v[0,0,0],#v[0,0,0]],
+  #v[#v[31,1025,1048545],#v[0,0,0],#v[0,0,0]],
+  #v[#v[31744,33824,1047553],#v[31744,32800,31713],#v[1024,1014752,31775]],
+  #v[#v[0,0,0],#v[0,32768,1016832],#v[1024,1014752,31775]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1024,1014752,31775]],
+  #v[#v[31775,33825,1047553],#v[1016863,984065,31713],#v[1047553,1014751,31775]],
+  #v[#v[0,0,0],#v[31744,1024,1016832],#v[1047553,1014751,31775]],
+  #v[#v[0,0,0],#v[0,0,0],#v[1047553,1014751,31775]],
+  #v[#v[31744,33824,1047553],#v[1015808,1024,1014816],#v[0,1015808,31744]],
+  #v[#v[31744,33824,1047553],#v[0,0,32768],#v[0,0,0]],
+  #v[#v[31744,33824,1047553],#v[0,0,0],#v[0,0,0]],
+  #v[#v[31775,33825,1047553],#v[33760,32800,1014816],#v[1024,1014784,31744]],
+  #v[#v[31775,33825,1047553],#v[1015808,32768,32768],#v[0,0,0]],
+  #v[#v[31775,33825,1047553],#v[0,0,0],#v[0,0,0]]]
+
+private def lookupPackedBand (closing upper source : Bool) (sourceSign targetSign : Sign)
+    (size : Fin 3) : PackedBandMatrix :=
+  let index := (if closing then 48 else 0) + (if upper then 24 else 0) +
+    (if source then 12 else 0) + (if sourceSign = .negative then 6 else 0) +
+    (if targetSign = .negative then 3 else 0) + size.val
+  packedBandTable[index]?.getD #v[#v[0,0,0],#v[0,0,0],#v[0,0,0]]
+
+private theorem lookupPackedBand_eq (closing upper source : Bool) (sourceSign targetSign : Sign)
+    (size : Fin 3) :
+    lookupPackedBand closing upper source sourceSign targetSign size =
+      packedBandEdge closing upper ⟨source,sourceSign,2*(size.val+1)⟩
+        ⟨if closing then false else !source,targetSign,2⟩ := by
+  cases closing <;> cases upper <;> cases source <;> cases sourceSign <;> cases targetSign <;>
+    revert size <;> decide +kernel
+
+private def cachedPackedBand (closing upper : Bool) (r s : KernelRun) : PackedBandMatrix :=
+  if s.second = (if closing then false else !r.second) then
+    match r.copies with
+    | 2 => lookupPackedBand closing upper r.second r.sign s.sign 0
+    | 4 => lookupPackedBand closing upper r.second r.sign s.sign 1
+    | 6 => lookupPackedBand closing upper r.second r.sign s.sign 2
+    | _ => packedBandEdge closing upper r s
+  else packedBandEdge closing upper r s
+
+private theorem cachedPackedBand_eq (closing upper : Bool) (r s : KernelRun) :
+    cachedPackedBand closing upper r s = packedBandEdge closing upper r s := by
+  by_cases side : s.second = (if closing then false else !r.second)
+  · simp only [cachedPackedBand,ite_eq_left side]
+    split
+    all_goals first | rfl |
+      (rw [lookupPackedBand_eq, ← packedBandEdge_target_copies closing upper r s]
+       cases r; cases s
+       simp_all)
+  · rw [cachedPackedBand,ite_eq_right side]
+
+private def storedPackedTraceBand (upper : Bool) (first r : KernelRun) : List KernelRun → PackedBandMatrix
+  | [] => cachedPackedBand true upper r first
+  | next::rest =>
+    mulPackedBand (cachedPackedBand false upper r next) (storedPackedTraceBand upper first next rest)
+
+private theorem storedPackedTraceBand_eq (upper : Bool) (first r : KernelRun) (rest : List KernelRun) :
+    ∀ i j, readPackedBand (storedPackedTraceBand upper first r rest) i j =
+      packedBandFour (readBand (if upper then storedForwardBand 4 first r rest else storedLowerBand 4 first r rest) i j) %
+        packedBandModulus := by
+  cases upper <;> induction rest generalizing r with
+  | nil =>
+    intro i j
+    simp only [storedPackedTraceBand,cachedPackedBand_eq,packedBandEdge,storedForwardBand,storedLowerBand,ite_false,ite_true,Bool.false_eq_true,
+      read_storePackedBand]
+    congr 1
+    apply packedBandFour_congr
+    intro k inside
+    exact (read_storeBand 4 _ i j k inside).symm
+  | cons s rest ih =>
+    intro i j
+    simp only [storedPackedTraceBand,cachedPackedBand_eq,packedBandEdge,storedForwardBand,storedLowerBand,ite_false,ite_true,Bool.false_eq_true]
+    rw [read_mulPackedBand _ _ _ _ (read_storePackedBand _) (ih s)]
+    congr 1
+    apply packedBandFour_congr
+    intro k inside
+    rw [read_storeBand _ _ _ _ _ inside]
+    have addCongr {a b c d : Int} (h : a = b) (h' : c = d) : a+c = b+d := by rw [h,h']
+    apply addCongr <;> try apply addCongr
+    all_goals
+      apply upperConvolution_congr_below
+      · intro l le
+        exact (read_storeBand _ _ _ _ _ (by omega)).symm
+      · intro l le
+        rfl
+
+/-- Pack the first four trace-band coefficients modulo `32^4`.
+This suffices for proving that at least one of the four is nonzero. -/
+def forwardRunTracePackedBand (upper : Bool) (first : KernelRun) (rest : List KernelRun) : Int :=
+  let m := storedPackedTraceBand upper first first rest
+  (readPackedBand m 0 0+readPackedBand m 1 1+readPackedBand m 2 2) % packedBandModulus
+
+theorem forwardRunTracePackedBand_eq_zero (upper : Bool) (first : KernelRun) (rest : List KernelRun)
+    (vanish : ∀ k : Fin 4,
+      (if upper then forwardRunTraceBandCoefficients first rest 4 else forwardRunTraceLowerCoefficients first rest 4)[k.val] = 0) :
+    forwardRunTracePackedBand upper first rest = 0 := by
+  let m := if upper then storedForwardBand 4 first first rest else storedLowerBand 4 first first rest
+  have zero (k : Nat) (inside : k < 4) :
+      readBand m 0 0 k+readBand m 1 1 k+readBand m 2 2 k = 0 := by
+    cases upper <;>
+      simpa only [m,forwardRunTraceBandCoefficients,forwardRunTraceLowerCoefficients,
+        Bool.false_eq_true,ite_false,ite_true,Vector.getElem_ofFn] using vanish ⟨k,inside⟩
+  have packZero : packedBandFour (fun k => readBand m 0 0 k+readBand m 1 1 k+readBand m 2 2 k) = 0 := by
+    simp [packedBandFour,zero 0 (by decide),zero 1 (by decide),zero 2 (by decide),zero 3 (by decide)]
+  rw [packedBandFour_add,packedBandFour_add] at packZero
+  unfold forwardRunTracePackedBand
+  simp only [storedPackedTraceBand_eq,packedBandSum_emod]
+  change ((packedBandFour (readBand m 0 0)+packedBandFour (readBand m 1 1))+
+    packedBandFour (readBand m 2 2)) % packedBandModulus = 0
+  rw [packZero]
+  rfl
+
 end Jones.TL₄.FoldKernelTransfer

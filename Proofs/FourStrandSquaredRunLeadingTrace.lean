@@ -419,4 +419,51 @@ theorem squared_forward_unitJones_capped_coefficients_zero
       (squaredForwardRunLowerCoefficients (cap first) (rest.map cap) width)[k] = 0) :=
   squared_unitJones_capped_coefficients_toFirst_zero v first rest alt hFirst positive factor unit width k inside
 
+/-- Reject a capped shape when a whole four-coefficient band lies outside
+the target degrees and its packed residue is nonzero. -/
+def squaredForwardPackedBandReject (first : KernelRun) (rest : List KernelRun) : Bool :=
+  let runs := rest.map doubled
+  (decide (((first::rest).length:Int)*2+5 < squaredForwardRunDegreeBound first rest) &&
+    forwardRunTracePackedBand true (doubled first) runs != 0) ||
+  (decide (1 < squaredForwardRunReciprocalDegreeBound first rest) &&
+    forwardRunTracePackedBand false (doubled first) runs != 0)
+
+/-- A unit-Jones seed passes the packed test on runs capped at three squares. -/
+theorem squaredForwardPackedBandReject_eq_false_of_unitJones
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (alt : Alternating first rest)
+    (start : first.second = false) (positive : ∀ s ∈ first::rest, 0 < s.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed (first::rest)))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    squaredForwardPackedBandReject (first.capCopies 3) (rest.map (·.capCopies 3)) = false := by
+  apply Bool.eq_false_iff.mpr
+  intro reject
+  let a := first.capCopies 3
+  let tail := rest.map (·.capCopies 3)
+  change squaredForwardPackedBandReject a tail = true at reject
+  unfold squaredForwardPackedBandReject at reject
+  dsimp only at reject
+  rcases Bool.or_eq_true_iff.mp reject with up | low
+  · have margin := of_decide_eq_true (Bool.and_eq_true_iff.mp up).1
+    have nonzero := (Bool.and_eq_true_iff.mp up).2
+    have zero := forwardRunTracePackedBand_eq_zero true (doubled a) (tail.map doubled) (fun k => by
+      have value := (squared_unitJones_capped_coefficients_toFirst_zero v first rest alt start positive factor unit
+        4 k.val k.isLt).1
+      change ((first::rest).length:Int)*2+2 < squaredForwardRunDegreeBound a tail-(k.val:Int) → _ at value
+      have bands := value (by
+        have lengths : (a::tail).length = (first::rest).length := by simp [tail]
+        rw [lengths] at margin
+        have := k.isLt
+        omega)
+      exact bands)
+    simp [zero] at nonzero
+  · have margin := of_decide_eq_true (Bool.and_eq_true_iff.mp low).1
+    have nonzero := (Bool.and_eq_true_iff.mp low).2
+    have zero := forwardRunTracePackedBand_eq_zero false (doubled a) (tail.map doubled) (fun k => by
+      have value := (squared_unitJones_capped_coefficients_toFirst_zero v first rest alt start positive factor unit
+        4 k.val k.isLt).2
+      change -2 < squaredForwardRunReciprocalDegreeBound a tail-(k.val:Int) → _ at value
+      have bands := value (by have := k.isLt; omega)
+      exact bands)
+    simp [zero] at nonzero
+
 end Jones.TL₄.FoldKernelTransfer

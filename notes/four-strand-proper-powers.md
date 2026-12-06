@@ -1370,3 +1370,31 @@ normalized fifth power or its mirror, unit Jones implies unknottedness
 when its factor has at most seven nonempty alternating squared runs
 and, at seven runs, at most three runs longer than two squares.
 The new modules passed kernel replay and the permitted-axiom audit.
+
+## Seven runs with six or seven longer runs
+
+The packed band evaluation uses radix 32 and reduces modulo `32^4`.
+Lean proves that the packed products compute the residue of the first
+four trace coefficients. A nonzero residue proves that a coefficient in
+the band is nonzero. A 96-entry table gives the packed bridge matrices
+for doubled source lengths two, four, and six. Lean checks the table
+against the original coefficient formulas.
+
+The prefix obstruction gives a one-square run among the first six
+positions of a first-to-first candidate. If at least six runs have more
+than two squares, every other run has more than two squares. Capping at
+three leaves 128 signed shapes per position of the one-square run.
+Both sign batches at each of the six positions passed the Lean kernel
+in about 17 to 20 seconds per position. Cycling transports the
+exclusion to the second-to-second order. Together with the previous
+nineteen certificates, Lean proves that a unit-Jones normalized fifth
+power with seven nonempty alternating squared runs must have exactly
+four or five runs longer than two squares.
+
+Targeted kernel replay, the permitted-axiom audit, task lint and
+whitespace checks passed. An executable Lean probe for the separate
+case with exactly one one-square run and four or five longer runs
+found 64 shapes surviving the packed bands. Each had terminal signed
+exponent `+2`. Each also had a residue tuple passing the area, second
+derivative and modular trace tests modulo sixteen. These counts are
+computational evidence only.
