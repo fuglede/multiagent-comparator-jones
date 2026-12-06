@@ -253,39 +253,44 @@ theorem raw_count_bound (b : Braid) (base : Bool) (bits : Fin b.word.length → 
     simp [switchedCode]
   simpa only [List.append_nil,switchedCode_selectedCrossings,empty,cornerRows] using bound
 
+/-- Each state has zero Euler contribution beyond the raw corner degree. -/
+theorem cubeEulerTerm_zero_beyond_corner (b : Braid) (base : Bool) (q : Int)
+    (bits : Fin b.word.length → Bool)
+    (beyond : if base then cornerQuantum b base < q else q < cornerQuantum b base) :
+    cubeEulerTerm b.word q bits = 0 := by
+  have bound := raw_count_bound b base bits
+  rw [selectedCrossings_length] at bound
+  have height := codeHeight_le bits
+  have old := componentCount_positive (cornerRows b.word base)
+  have switched := componentCount_positive (rows b.word bits)
+  unfold cubeEulerTerm
+  suffices labelCoefficient (componentCount (rows b.word bits) - 1) (q - quantumShift b.word (codeHeight bits)) = 0 by
+    rw [this,Int.mul_zero]
+  apply labelCoefficient_outside
+  cases base
+  · left
+    simp only [cornerQuantum,Bool.false_eq_true,ite_false,lowerDegree,freeCircles_const_code,
+      quantumShift,homologicalDegree] at beyond
+    simp only [quantumShift,homologicalDegree]
+    change componentCount (rows b.word bits) ≤
+      componentCount (rows b.word (fun _ => false)) + codeHeight bits at bound
+    change 0 < componentCount (rows b.word (fun _ => false)) at old
+    omega
+  · right
+    simp only [cornerQuantum,ite_true,upperDegree,freeCircles_const_code,quantumShift,homologicalDegree] at beyond
+    simp only [quantumShift,homologicalDegree]
+    change componentCount (rows b.word bits) ≤
+      componentCount (rows b.word (fun _ => true)) + (b.word.length - codeHeight bits) at bound
+    change 0 < componentCount (rows b.word (fun _ => true)) at old
+    omega
+
 /-- The raw corner degrees bound the Euler support, including for
 corners that are not adequate. -/
 theorem corner_euler_zero_beyond (b : Braid) (base : Bool) (q : Int)
     (beyond : if base then cornerQuantum b base < q else q < cornerQuantum b base) :
     reducedChainEulerCoefficient b q = 0 := by
   rw [reducedEuler_sum_codes]
-  have term (bits : Fin b.word.length → Bool) : cubeEulerTerm b.word q bits = 0 := by
-    have bound := raw_count_bound b base bits
-    rw [selectedCrossings_length] at bound
-    have height := codeHeight_le bits
-    have old := componentCount_positive (cornerRows b.word base)
-    have switched := componentCount_positive (rows b.word bits)
-    unfold cubeEulerTerm
-    suffices labelCoefficient (componentCount (rows b.word bits) - 1) (q - quantumShift b.word (codeHeight bits)) = 0 by
-      rw [this,Int.mul_zero]
-    apply labelCoefficient_outside
-    cases base
-    · left
-      simp only [cornerQuantum,Bool.false_eq_true,ite_false,lowerDegree,freeCircles_const_code,
-        quantumShift,homologicalDegree] at beyond
-      simp only [quantumShift,homologicalDegree]
-      change componentCount (rows b.word bits) ≤
-        componentCount (rows b.word (fun _ => false)) + codeHeight bits at bound
-      change 0 < componentCount (rows b.word (fun _ => false)) at old
-      omega
-    · right
-      simp only [cornerQuantum,ite_true,upperDegree,freeCircles_const_code,quantumShift,homologicalDegree] at beyond
-      simp only [quantumShift,homologicalDegree]
-      change componentCount (rows b.word bits) ≤
-        componentCount (rows b.word (fun _ => true)) + (b.word.length - codeHeight bits) at bound
-      change 0 < componentCount (rows b.word (fun _ => true)) at old
-      omega
-  rw [List.map_congr_left (g := fun _ => (0 : Int)) (fun _ _ => term _)]
+  rw [List.map_congr_left (g := fun _ => (0 : Int)) (fun c _ => cubeEulerTerm_zero_beyond_corner b base q (codeOfChoice c) beyond)]
   simp [List.map_const',List.sum_replicate_int]
 
 /-- Unit Jones with a same-side loop forces the corresponding raw

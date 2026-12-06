@@ -55,3 +55,22 @@ minimal crossing-count theorem. [Detection theorem](../Proofs/CompleteLoopCorner
 The complete-corner modules compiled and passed independent kernel
 replay with Lean 4.36.0. The axiom audit found only Comparator-permitted
 axioms.
+
+## The support bound from isolated loops
+
+Switching a set of original loop crossings refines the original circle
+partition, even when those switches have conflicts. Each new row occurs
+in a single split of the original smoothing, so its individual edges
+connect vertices that originally lay on one circle. To track an isolated
+loop, switch it first. All other selected crossings are loops in that
+split smoothing, so switching them preserves the separation of the two
+circles at the isolated crossing. Switching the isolated crossing last
+therefore still splits. [Loop persistence](../Proofs/IsolatedLoopPersistence.lean)
+
+Two cube states that differ at this crossing combine to a single Euler
+term with the sign reversed and its quantum degree shifted inward by
+two. Pairing over distinct isolated crossings moves the raw support
+bound two quantum degrees inward per crossing. In the unit-Jones case,
+the degree zero must lie within the resulting bound. The persistence,
+state pairing, and support theorems passed independent kernel replay and
+the permitted-axiom audit. [Support bound](../Proofs/IsolatedLoopEuler.lean)
