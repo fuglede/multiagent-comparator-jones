@@ -667,3 +667,30 @@ Targeted Lean 4.36.0 builds and kernel replays passed. The axiom
 audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 A Lean example with a pivot of gap two checks that H sends a
 nonzero constant coordinate to the linear coordinate.
+
+## The cyclic decomposition for knot closures
+
+[The assembly proof](../Proofs/KhovanovRationalDecomposedHomology.lean)
+combines the verified homology splittings at each pivot. It discards
+unit pairs and records a cyclic summand at every positive gap. The
+zero differential at termination leaves a free polynomial summand
+for each surviving basis coordinate. The induced coordinates preserve
+rational combinations and multiplication by H. The proof also gives
+independent rational classes at H = 1 indexed by the free summands
+and shows that their number has the parity of the original chain rank.
+
+[The free-rank proof](../Proofs/KhovanovRationalBarNatanFreeRank.lean)
+uses the signed integral differential at H = 1. Its mod-two reduction
+is the monomial Bar–Natan differential, and its rationalization is
+the signed specialization used in the pivot decomposition. For a
+knot the verified mod-two contraction leaves one coordinate. The
+normal-form boundaries lift to independent integral boundaries.
+The integral dimension inequality bounds the rational free count
+by one, and parity shows that it is one. This supplies the cyclic
+comparison and concrete rational rank formulas for every knot
+closure.
+
+Lean 4.36.0 kernel replays passed, and the assembly, existence,
+and rank statements use only `propext`, `Classical.choice`, and
+`Quot.sound`. Lean also checked applications to the one-strand
+unknot and the one-crossing positive two-braid.
