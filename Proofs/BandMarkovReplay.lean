@@ -157,10 +157,29 @@ private def trimLast (n : Nat) (w : Word) :
       else none
     else none
 
+private def stabilize (n : Nat) (w : Word) (cut : Nat) (sign : Sign) :
+    Option {v : Word // MarkovEquivalent ⟨n,realize n w⟩ ⟨n+1,realize (n+1) v⟩} :=
+  let rotated := cycle w cut
+  let outer : Band := ⟨n,n+1,sign⟩
+  if wide : realize (n+1) rotated = (realize n rotated).map Crossing.widen then
+    some ⟨outer :: rotated,by
+      have outer_eq : realizeBand (n+1) outer = [⟨Fin.last n,sign⟩] := by
+        simp [realizeBand,outer,letters,Fin.last,inverse]
+      have endpoint : realize (n+1) (outer :: rotated) =
+          [⟨Fin.last n,sign⟩] ++ (realize n rotated).map Crossing.widen := by
+        change realizeBand (n+1) outer ++ realize (n+1) rotated = _
+        rw [outer_eq,wide]
+      rw [endpoint]
+      exact (cycle_sound n w cut).trans
+        ((MarkovEquivalent.step (.stabilize (realize n rotated) sign)).trans
+          (MarkovEquivalent.step (.cycle ((realize n rotated).map Crossing.widen) [⟨Fin.last n,sign⟩])))⟩
+  else none
+
 inductive Edit where
   | rewrite (cut : Nat) (replacement : Word)
   | turn (steps cut : Nat)
   | trim (vertex : Nat)
+  | stabilize (cut : Nat) (sign : Sign)
 
 private structure Reached (n : Nat) (word : Word) where
   gaps : Nat
@@ -173,6 +192,8 @@ private def perform (n : Nat) (w : Word) : Edit → Option (Reached n w)
   | .turn steps cut => do
     let v ← shiftWord n (steps % (n+1)) (cycle w cut)
     return ⟨n,v.val,(cycle_sound n w cut).trans v.property⟩
+  | .stabilize cut sign =>
+    (stabilize n w cut sign).map fun v => ⟨n+1,v.val,v.property⟩
   | .trim vertex =>
     match n with
     | 0 => none

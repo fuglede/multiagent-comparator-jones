@@ -49,3 +49,9 @@ The reflected seed enumeration also gives empty covers for `[3,2,3,6]` and `[3,5
 For `[3,2,4,5]` and `[4,2,3,5]`, the unsigned checks partition the three-gap stems before adding the last generator. Lean verifies the stem partition and checks that the batches give the exact order lists. Nine checked shortenings cover every possible survivor of the packed trace across five orders in the first profile. Nineteen cover the survivors across 35 orders in the second.
 
 The same stem partitions verify empty unsigned covers for `[2,2,5,5]`, `[2,2,6,4]`, `[2,3,5,4]`, `[2,4,4,4]`, and `[3,3,3,5]`.
+
+The order checker now scans a doubled trace for its longest cyclic run. It also computes the leading run in the first adjacent projection for every rotation in one pass. Lean proves both checks agree with their rotation-by-rotation specifications. For `[4,4,2,4]`, the revised checker certifies all 37 unsigned orders. Twelve checked shortenings cover every signing that passes the packed trace test.
+
+For `[2,2,8,2]`, `[2,6,3,3]`, and `[2,8,2,2]`, Lean verifies 42, eight, and 28 unsigned orders respectively. Every eligible signing fails the packed Jones test. For `[3,4,3,4]`, fifteen checked shortenings cover all possible survivors across 48 unsigned orders.
+
+`FiveBandCases.detects` certifies ten individual five-strand signings in the `[3,6,2,3]`, `[6,3,2,3]`, and `[6,4,2,2]` profiles. Two replays temporarily add an outer strand. For each such edit, the band checker verifies that realizing the existing word at the larger width agrees with widening its Artin realization, then applies signed Markov stabilization.

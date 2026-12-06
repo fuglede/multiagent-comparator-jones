@@ -1,12 +1,18 @@
+import Proofs.FourteenCrossingFiveBandCases
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five2255EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2264EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2282OrderCover
 import Proofs.FourteenCrossingProfiles.Five2354EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2444EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2633OrderCover
+import Proofs.FourteenCrossingProfiles.Five2822OrderCover
 import Proofs.FourteenCrossingProfiles.Five3245OrderCover
 import Proofs.FourteenCrossingProfiles.Five3335EmptyCover
+import Proofs.FourteenCrossingProfiles.Five3434OrderCover
 import Proofs.FourteenCrossingProfiles.Five4235OrderCover
 import Proofs.FourteenCrossingProfiles.Five4325OrderCover
+import Proofs.FourteenCrossingProfiles.Five4424OrderCover
 import Proofs.FourteenCrossingProfiles.Five5225OrderCover
 import Proofs.FourteenCrossingProfiles.Five6224OrderCover
 import Proofs.FourteenCrossingProfiles.Five6242OrderCover
@@ -67,6 +73,11 @@ private def fiveCases : List FiveProfileCertificate := [
   emptyFiveCase [3,5,2,4] noOrders3524,
   ⟨[3,2,4,5],Five3245.hints,Five3245.hints_checked,Five3245.covered⟩,
   ⟨[4,2,3,5],Five4235.hints,Five4235.hints_checked,Five4235.covered⟩,
+  ⟨[4,4,2,4],Five4424.hints,Five4424.hints_checked,Five4424.covered⟩,
+  ⟨[2,2,8,2],Five2282.hints,Five2282.hints_checked,Five2282.covered⟩,
+  ⟨[2,6,3,3],Five2633.hints,Five2633.hints_checked,Five2633.covered⟩,
+  ⟨[2,8,2,2],Five2822.hints,Five2822.hints_checked,Five2822.covered⟩,
+  ⟨[3,4,3,4],Five3434.hints,Five3434.hints_checked,Five3434.covered⟩,
   emptyFiveCase [2,2,5,5] Five2255.orders_eq_nil,
   emptyFiveCase [2,2,6,4] Five2264.orders_eq_nil,
   emptyFiveCase [2,3,5,4] Five2354.orders_eq_nil,
@@ -131,12 +142,14 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
     · simp [certifiedProfiles,width,seven] at listed
 
 def certifiedSignings : List Braid :=
-  Seven422222Signings.signings.map fun w => ⟨6,w⟩
+  FiveBandCases.signings ++ (Seven422222Signings.signings.map fun w => ⟨6,w⟩)
 
 theorem certifiedSignings_sound (b : Braid) (listed : b ∈ certifiedSignings)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
-  obtain ⟨w,member,rfl⟩ := List.mem_map.mp listed
-  exact Seven422222Signings.detects w member knot unit
+  rcases List.mem_append.mp listed with band | direct
+  · exact FiveBandCases.detects b band knot unit
+  · obtain ⟨w,member,rfl⟩ := List.mem_map.mp direct
+    exact Seven422222Signings.detects w member knot unit
 
 /-- Restrict either fourteen-crossing width to the unchecked signed cases. -/
 theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14)

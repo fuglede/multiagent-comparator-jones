@@ -9,6 +9,26 @@ open ThirteenCrossing
 def fiveStemBatch (profile : List Nat) (offset size : Nat) : List (List Nat) :=
   ((maximalRunSeeds profile 3).drop offset).take size
 
+/-- Lay out adjacent slices with the specified lengths. -/
+def consecutiveSlices (offset : Nat) : List Nat → List (Nat × Nat)
+  | [] => []
+  | size :: sizes => (offset, size) :: consecutiveSlices (offset+size) sizes
+
+private theorem consecutiveSlices_flatten (rows : List α) (offset : Nat) (sizes : List Nat) :
+    ((consecutiveSlices offset sizes).map fun (start,size) => (rows.drop start).take size).flatten =
+      (rows.drop offset).take sizes.sum := by
+  induction sizes generalizing offset with
+  | nil => simp [consecutiveSlices]
+  | cons size rest ih =>
+    simp only [consecutiveSlices,List.map_cons,List.flatten_cons,List.sum_cons,ih,List.take_add]
+    rw [List.drop_drop,Nat.add_comm]
+
+theorem fiveStemBatches_partition (profile sizes : List Nat)
+    (enough : (maximalRunSeeds profile 3).length ≤ sizes.sum) :
+    ((consecutiveSlices 0 sizes).map fun (offset,size) => fiveStemBatch profile offset size).flatten =
+      maximalRunSeeds profile 3 := by
+  simp only [fiveStemBatch,consecutiveSlices_flatten,List.drop_zero,List.take_of_length_le enough]
+
 theorem ordersFor_eq_five_stem_batches (profile : List Nat) (batches : List (List (List Nat)))
     (partition : batches.flatten = maximalRunSeeds profile 3) :
     ordersFor 4 profile = batches.flatMap (ordersFromReflectedLastSeeds 4 profile) := by
