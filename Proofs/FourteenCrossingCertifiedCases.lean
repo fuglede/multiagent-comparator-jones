@@ -10,12 +10,15 @@ import Proofs.FourteenCrossingProfiles.Five2822OrderCover
 import Proofs.FourteenCrossingProfiles.Five3245OrderCover
 import Proofs.FourteenCrossingProfiles.Five3335EmptyCover
 import Proofs.FourteenCrossingProfiles.Five3434OrderCover
+import Proofs.FourteenCrossingProfiles.Five3623OrderCover
 import Proofs.FourteenCrossingProfiles.Five4235OrderCover
 import Proofs.FourteenCrossingProfiles.Five4325OrderCover
 import Proofs.FourteenCrossingProfiles.Five4424OrderCover
 import Proofs.FourteenCrossingProfiles.Five5225OrderCover
 import Proofs.FourteenCrossingProfiles.Five6224OrderCover
+import Proofs.FourteenCrossingProfiles.Five6233OrderCover
 import Proofs.FourteenCrossingProfiles.Five6242OrderCover
+import Proofs.FourteenCrossingProfiles.Five6323OrderCover
 import Proofs.FourteenCrossingProfiles.Five7232OrderCover
 import Proofs.FourteenCrossingProfiles.Five7322OrderCover
 import Proofs.FourteenCrossingProfiles.Seven322223Cover
@@ -78,6 +81,9 @@ private def fiveCases : List FiveProfileCertificate := [
   ⟨[2,6,3,3],Five2633.hints,Five2633.hints_checked,Five2633.covered⟩,
   ⟨[2,8,2,2],Five2822.hints,Five2822.hints_checked,Five2822.covered⟩,
   ⟨[3,4,3,4],Five3434.hints,Five3434.hints_checked,Five3434.covered⟩,
+  ⟨[3,6,2,3],Five3623.hints,Five3623.hints_checked,Five3623.covered⟩,
+  ⟨[6,2,3,3],Five6233.hints,Five6233.hints_checked,Five6233.covered⟩,
+  ⟨[6,3,2,3],Five6323.hints,Five6323.hints_checked,Five6323.covered⟩,
   emptyFiveCase [2,2,5,5] Five2255.orders_eq_nil,
   emptyFiveCase [2,2,6,4] Five2264.orders_eq_nil,
   emptyFiveCase [2,3,5,4] Five2354.orders_eq_nil,

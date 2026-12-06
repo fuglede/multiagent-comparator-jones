@@ -5,7 +5,7 @@ import Proofs.FourteenCrossingProfileBatches
 
 namespace Jones.FourteenCrossing.FiveBandCases
 
-open SingletonCut
+open AdjacentProjection SingletonCut ThirteenCrossing
 
 private def p (i : Fin 4) : Crossing 4 := ⟨i,.positive⟩
 private def m (i : Fin 4) : Crossing 4 := ⟨i,.negative⟩
@@ -78,21 +78,88 @@ private def cases : List Case := [
     ⟨0,4,.positive⟩, ⟨2,4,.positive⟩, ⟨1,3,.negative⟩], [.trim 2]⟩,
   ⟨[p 0, p 0, p 0, p 1, m 0, p 2, m 1, m 0, m 0, p 1, p 1, m 3, p 2, m 3], [p 3, p 1, p 2, p 1, p 0, m 1, m 2,
     p 3, p 0, p 2, p 1, m 2, p 3, p 2, m 3, p 3, p 2, m 3], [⟨0,1,.negative⟩, ⟨3,4,.positive⟩,
-    ⟨1,3,.positive⟩, ⟨0,4,.positive⟩, ⟨2,4,.positive⟩, ⟨1,3,.negative⟩], [.trim 2]⟩
+    ⟨1,3,.positive⟩, ⟨0,4,.positive⟩, ⟨2,4,.positive⟩, ⟨1,3,.negative⟩], [.trim 2]⟩,
+  ⟨[p 0, p 0, p 0, p 0, p 1, m 0, m 2, m 1, p 0, m 1, m 3, m 3, p 2, m 3], [p 2, p 1, m 2, p 3, p 2, p 1, p 0,
+    m 1, m 2, m 3, p 3, p 2, m 3, p 1, p 0, m 1, p 3, p 2, m 3], [⟨1,2,.negative⟩, ⟨1,2,.negative⟩,
+    ⟨0,3,.negative⟩, ⟨0,1,.negative⟩, ⟨1,4,.negative⟩, ⟨3,4,.positive⟩, ⟨3,4,.positive⟩, ⟨3,4,.positive⟩,
+    ⟨3,4,.positive⟩, ⟨2,4,.positive⟩], [.rewrite 2 [⟨0,1,.negative⟩, ⟨1,3,.negative⟩], .trim 0, .turn 2 0]⟩,
+  ⟨[p 0, p 0, p 0, p 0, m 1, p 0, m 1, m 0, m 2, p 1, m 3, p 2, m 3, m 3], [p 3, m 2, m 3, m 0, m 3, p 3, p 2,
+    m 1, m 2, m 3, m 1, p 2, m 1, m 2, p 3, p 2, p 1, m 0, m 1, m 2, m 3, p 3, p 2, p 1, m 0, m 1, m 2, m 3, m
+    0, p 2, m 1, m 2], [⟨0,1,.negative⟩, ⟨2,4,.positive⟩, ⟨2,4,.positive⟩, ⟨2,3,.positive⟩, ⟨2,3,.positive⟩,
+    ⟨0,3,.positive⟩, ⟨1,2,.negative⟩, ⟨2,4,.negative⟩, ⟨0,1,.negative⟩, ⟨3,4,.negative⟩], [.stabilize 2
+    .negative, .rewrite 8 [⟨0,1,.negative⟩, ⟨3,4,.negative⟩], .rewrite 1 [⟨2,3,.positive⟩, ⟨3,4,.negative⟩],
+    .rewrite 6 [⟨1,2,.negative⟩, ⟨0,3,.positive⟩], .rewrite 2 [⟨0,1,.negative⟩, ⟨2,4,.negative⟩], .rewrite 10
+    [⟨0,1,.negative⟩, ⟨1,3,.positive⟩], .trim 5, .rewrite 9 [⟨2,3,.positive⟩, ⟨3,4,.negative⟩], .rewrite 8
+    [⟨2,3,.positive⟩, ⟨0,1,.negative⟩], .rewrite 1 [⟨2,3,.positive⟩, ⟨0,1,.negative⟩], .rewrite 1
+    [⟨3,4,.negative⟩, ⟨0,1,.negative⟩], .rewrite 1 [⟨2,3,.positive⟩, ⟨0,1,.negative⟩], .rewrite 1
+    [⟨2,3,.positive⟩, ⟨0,1,.negative⟩], .rewrite 1 [⟨1,2,.negative⟩, ⟨0,2,.negative⟩], .rewrite 1
+    [⟨0,1,.negative⟩, ⟨1,2,.negative⟩], .trim 0]⟩,
+  ⟨[p 0, p 0, p 0, m 1, m 0, m 3, p 2, m 1, m 0, m 0, p 1, m 3, p 2, m 1], [p 3, p 2, m 3, p 1, p 2, p 1, m 2,
+    p 3, p 2, p 1, p 0, m 1, m 2, m 3, p 3, p 0, p 2, p 1, m 2, p 3, p 1, p 2], [⟨2,4,.positive⟩,
+    ⟨0,3,.negative⟩, ⟨0,1,.negative⟩, ⟨1,4,.positive⟩, ⟨3,4,.negative⟩, ⟨0,2,.negative⟩, ⟨0,1,.negative⟩,
+    ⟨1,3,.negative⟩, ⟨2,4,.positive⟩, ⟨1,2,.positive⟩], [.stabilize 0 .negative, .rewrite 2 [⟨0,1,.negative⟩,
+    ⟨1,3,.negative⟩], .rewrite 1 [⟨1,4,.positive⟩, ⟨3,4,.negative⟩], .rewrite 3 [⟨0,1,.negative⟩,
+    ⟨1,2,.negative⟩], .trim 5, .rewrite 8 [⟨1,2,.positive⟩, ⟨1,4,.positive⟩], .rewrite 1 [⟨1,2,.positive⟩,
+    ⟨1,4,.positive⟩], .rewrite 0 [⟨2,4,.positive⟩, ⟨1,2,.positive⟩], .rewrite 1 [⟨0,2,.negative⟩,
+    ⟨1,2,.positive⟩], .turn 0 9, .rewrite 2 [⟨2,4,.positive⟩, ⟨1,2,.positive⟩], .turn 0 8, .rewrite 3
+    [⟨3,4,.negative⟩, ⟨1,2,.positive⟩], .turn 0 7, .rewrite 4 [⟨3,4,.negative⟩, ⟨1,2,.positive⟩], .turn 0 6,
+    .rewrite 5 [⟨0,2,.negative⟩, ⟨1,2,.positive⟩], .turn 0 5, .rewrite 6 [], .rewrite 0 [⟨2,3,.positive⟩,
+    ⟨1,3,.negative⟩], .trim 1]⟩
 ]
 
 set_option maxHeartbeats 6000000 in
 set_option maxRecDepth 8192 in
 private theorem cases_checked : cases.all Case.check = true := by decide +kernel
 
-def signings : List Braid := cases.map fun recipe => ⟨4,recipe.source⟩
+private def words : List (BraidWord 4) := cases.map Case.source
+
+def signings : List Braid := words.map fun w => ⟨4,w⟩
 
 theorem detects (b : Braid) (listed : b ∈ signings)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
+  rw [signings,words,List.map_map] at listed
   obtain ⟨recipe,member,rfl⟩ := List.mem_map.mp listed
   have checked := List.all_eq_true.mp cases_checked recipe member
   obtain ⟨target,move,reached⟩ := BandMarkovReplay.checkFrom_sound checked
   exact move.trans (detects_at_shorteningTarget target reached (isKnot_of_markov move knot)
     ((jonesCoefficient_markov move).symm.trans unit))
+
+/-- Verify that each code names a word in one of the checked replay tables. -/
+def checkCodes (replays : ShorteningTable 4) (entries : List (List Nat × List Nat)) : Bool :=
+  let codes := (replays.map fun entry => replayWordCode entry.1) ++ words.map replayWordCode
+  (entries.map Prod.snd).flatten.all codes.contains
+
+/-- Check the five-strand order against only the replay codes indexed by that order. -/
+def checkOrder (hints : List Nat → List LoweringHint) (entries : List (List Nat × List Nat))
+    (r : List Nat) : Bool :=
+  match entries.lookup r with
+  | none => checkFivePackedOrderWith hints (fun _ => false) r
+  | some codes => checkFivePackedOrderWith hints (fun w => codes.contains (replayWordCode w)) r
+
+theorem detects_of_checkOrder {hints : List Nat → List LoweringHint}
+    {replays : ShorteningTable 4} {entries : List (List Nat × List Nat)} {r : List Nat}
+    (validReplays : checkReplayTableFor shorteningTarget replays = true)
+    (validCodes : checkCodes replays entries = true) (checked : checkOrder hints entries r = true)
+    {w : BraidWord 4} (eligible : w ∈ signedPackedCandidates 4 r (hints r))
+    (knot : IsKnot ⟨4,w⟩) (unit : jonesCoefficient ⟨4,w⟩ = oneCoefficient) : IsUnknot ⟨4,w⟩ := by
+  have hit : ((entries.lookup r).getD []).contains (replayWordCode w) = true := by
+    cases found : entries.lookup r with
+    | none =>
+      have reject : checkFivePackedOrderWith hints (fun _ => false) r = true := by
+        simpa only [checkOrder,found] using checked
+      cases covered_of_fivePackedOrderCheck reject eligible
+    | some codes =>
+      have accept : checkFivePackedOrderWith hints (fun v => codes.contains (replayWordCode v)) r = true := by
+        simpa only [checkOrder,found] using checked
+      exact covered_of_fivePackedOrderCheck accept eligible
+  have indexed := mem_of_orderCodeLookup entries _ rfl r _ hit
+  have certified := List.contains_iff_mem.mp (List.all_eq_true.mp validCodes _ indexed)
+  rcases List.mem_append.mp certified with direct | band
+  · exact listedReplay_sound shorteningTarget detects_at_shorteningTarget replays validReplays w
+      (listedShortening_of_code direct) knot unit
+  · obtain ⟨source,member,same⟩ := List.mem_map.mp band
+    have sameWord := replayWordCode_injective same
+    subst source
+    exact detects _ (List.mem_map_of_mem member) knot unit
 
 end Jones.FourteenCrossing.FiveBandCases

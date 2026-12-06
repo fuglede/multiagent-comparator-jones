@@ -55,3 +55,7 @@ The order checker now scans a doubled trace for its longest cyclic run. It also 
 For `[2,2,8,2]`, `[2,6,3,3]`, and `[2,8,2,2]`, Lean verifies 42, eight, and 28 unsigned orders respectively. Every eligible signing fails the packed Jones test. For `[3,4,3,4]`, fifteen checked shortenings cover all possible survivors across 48 unsigned orders.
 
 `FiveBandCases.detects` certifies ten individual five-strand signings in the `[3,6,2,3]`, `[6,3,2,3]`, and `[6,4,2,2]` profiles. Two replays temporarily add an outer strand. For each such edit, the band checker verifies that realizing the existing word at the larger width agrees with widening its Artin realization, then applies signed Markov stabilization.
+
+The stem enumerator now filters the first projection before extending it with the other generators. Lean proves equality with the original stem list. The signed checker uses an index of replay codes by unsigned order. Lean checks the codes against the Artin and band replay tables before using them to reject remaining signings. The full `[3,6,2,3]` profile has 70 unsigned orders. Its 28 Artin replays and one band replay cover every possible survivor of the packed Jones test.
+
+For `[6,2,3,3]`, Lean checks 41 unsigned orders and ten Artin replays that cover every possible survivor. For `[6,3,2,3]`, it checks 45 orders and a combined table of six Artin and six band replays. The individual band table now has thirteen checked signings, including two new replays for `[6,3,2,3]` and one for `[6,4,2,2]`.

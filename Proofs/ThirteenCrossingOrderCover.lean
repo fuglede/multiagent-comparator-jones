@@ -274,6 +274,21 @@ private theorem extendSeeds_filter_maximalRun (p : List Nat) (start : Nat) (widt
       rw [List.filter_cons, List.filter_nil, rejected, ite_eq_right (by decide), empty]
       exact (List.filter_eq_nil_iff.mpr (fun w h => Bool.eq_false_iff.mp ((same w h).trans rejected))).symm
 
+/-- Filter the first projection before extending it with the other generators. -/
+def maximalRunSeedsFromTwo (p : List Nat) (start : Nat) : List (List Nat) :=
+  if 2 ≤ start then extendSeeds (profileTraces p) 2 (maximalRunSeeds p 2) (start-2)
+  else maximalRunSeeds p start
+
+theorem maximalRunSeedsFromTwo_eq (p : List Nat) (start : Nat) :
+    maximalRunSeedsFromTwo p start = maximalRunSeeds p start := by
+  by_cases wide : 2 ≤ start
+  · rw [maximalRunSeedsFromTwo,ite_eq_left wide,maximalRunSeeds,
+      extendSeeds_filter_maximalRun p 2 (by decide)]
+    unfold profileSeeds
+    rw [extendSeeds_from_assembly _ _ _ _ (by decide),Nat.add_sub_of_le wide]
+    rfl
+  · simp [maximalRunSeedsFromTwo,wide]
+
 /-- Assemble a batch from a lower starting width and apply the early reflection
 check before inserting its last generator. -/
 def ordersFromReflectedSeeds (n start : Nat) (p : List Nat) (seeds : List (List Nat)) :

@@ -13,7 +13,7 @@ theorem stemCheck212 : ordersFromReflectedLastSeeds 4 [2,8,2,2] (fiveStemBatch [
   have split : fiveStemBatch [2,8,2,2] 212 3 =
       fiveStemBatch [2,8,2,2] 212 1 ++ fiveStemBatch [2,8,2,2] 213 2 := by
     simpa only [fiveStemBatch,List.drop_drop] using
-      (List.take_add (l := (maximalRunSeeds [2,8,2,2] 3).drop 212) (i := 1) (j := 2))
+      (List.take_add (l := (maximalRunSeedsFromTwo [2,8,2,2] 3).drop 212) (i := 1) (j := 2))
   rw [split,ordersFromReflectedLastSeeds_append,stemCheck212First,stemCheck212Rest]
   decide +kernel
 
