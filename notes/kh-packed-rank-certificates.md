@@ -201,3 +201,21 @@ A positive trefoil kernel check verifies six reduced pivots and the
 packed first differential in bidegree `(2, 6)`. The rank comparison
 produces thirteen independent integral boundaries in the unreduced
 cube and excludes five independent rational homology classes there.
+
+The [reduced scalar comparison](../Proofs/KhovanovReducedScalars.lean)
+identifies the signed marked-X subcomplex over the integers and the
+rationals. Its independent rational homology classes are bounded by
+the computed reduced mod-two rank. The [instanton comparison](../Proofs/KhovanovInstantonFirstDifferential.lean)
+uses this upper bound with the reduced instanton classification and
+the unreduced Alexander cone calculation. Under those geometric
+inputs, the first Bar–Natan differential vanishes on every class of a
+nontrivial unit-Jones knot of reduced mod-two rank at most five.
+The two comparison records state the required independent rational
+classes in the concrete braid complexes.
+
+The [complete packed search](../Proofs/KhovanovPackedFirstSearch.lean)
+visits each occupied chain bidegree once. It returns a checked
+certificate exactly when the first differential is nonzero. Its
+execution uses per-bidegree spans, and the completeness proof uses
+the certified ordinary homology basis. Kernel checks find certificates
+for both signed trefoils and return none for the unknot.

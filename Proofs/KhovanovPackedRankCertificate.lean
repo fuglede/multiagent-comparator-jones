@@ -502,7 +502,7 @@ theorem checkDegreeCycle_sound (b : Braid) (degree : Int × Int) (indices : List
   obtain ⟨closed, support, notBoundary⟩ := checkedCycle_properties b degree indices dual accepted
   exact ⟨⟨degreeCochain b degree indices, closed⟩, support, notBoundary⟩
 
-private theorem NormalForm.zeroClass_coordinates {input : FiniteComplex} (r : NormalForm input) :
+theorem NormalForm.zeroClass_coordinates {input : FiniteComplex} (r : NormalForm input) :
     r.homologyCoordinates input.differential.zeroClass = zero := by
   have zeroAdd : input.differential.addClasses input.differential.zeroClass input.differential.zeroClass =
       input.differential.zeroClass := by
