@@ -173,6 +173,23 @@ theorem squared_forward_four_run_moments
   dsimp only
   grind only
 
+/-- The area and exponent-difference conditions for five squared runs in
+first-second-first-second-first order. -/
+theorem squared_forward_five_run_moments
+    (v : BraidWord 3) (a b c d e : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    let x := a.signedCopies+c.signedCopies+e.signedCopies
+    let y := b.signedCopies+d.signedCopies
+    a.signedCopies*y+c.signedCopies*d.signedCopies = 0 ∧ (x-y=0 ∨ x-y=1) := by
+  have constraints : (kernelMoments (kernelRunLetters [a,b,c,d,e])).orderedPairs = 0 ∧ _ :=
+    squaredKernel_constraints_of_unitJones v (kernelRunLetters [a,b,c,d,e]) factor unit
+  simp [kernelMoments_run_cons,kernelRunLetters_nil,kernelMoments,ha,hb,hc,hd,he] at constraints
+  dsimp only
+  grind only
+
 /-- The three-run obstruction transfers to the negative reference. -/
 theorem normalized_fifthPower_not_unitJones_of_mirrored_squared_three_runs
     (v : BraidWord 3) (a b c : KernelRun) (ab : a.second ≠ b.second) (bc : b.second ≠ c.second)

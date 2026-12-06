@@ -1,4 +1,4 @@
-import Proofs.FourStrandSquaredFourRunsDerivative
+import Proofs.FourStrandSquaredRunDerivatives
 import Proofs.FourStrandKernelEndpointReduction
 
 /-!

@@ -685,7 +685,7 @@ kernel replay, the permitted-axiom audit, and task lint.
 For the forward case, write `e = (a+c)-(b+d)`. At minus one, the
 second derivative of the standard seed trace plus two is
 `32*b*c*(a-d)*(4*(a-d)+3-2*e)` under the two moment equations.
-`Proofs/FourStrandSquaredFourRunsDerivative.lean` computes the
+`Proofs/FourStrandSquaredRunDerivatives.lean` computes the
 second derivative using product-rule jets. The calculation scales
 the second derivative by three to keep the entries of every signed
 power integral. The unit trace has second derivative minus two.
@@ -718,3 +718,37 @@ The detection theorem also covers the mirrored reference.
 
 The changed modules passed Lean 4.36.0 kernel replay, the permitted-axiom
 audit, task lint, and whitespace checks.
+
+### Five squared runs
+
+For five runs in `X,Y,X,Y,X` order write `a,b,c,d,e` for the
+signed exponents in square units, and put `z = a+c+e-b-d`. Unit
+Jones still requires `a*(b+d)+c*d = 0` and `z` equal to zero or
+one. Under these equations the standard trace's second derivative
+at minus one, plus two, is
+
+```
+32*b*c*(d-a)*(4*(b+2*d-c-2*a)-3+6*z).
+```
+
+The last factor is odd, so unit Jones forces `d = a`. Substitution
+in the moment equations gives `c = -(a+b)` and `e = a+2*b+z`.
+Under these substitutions the third derivative at minus one is
+
+```
+192*a^2*b*(a+b)*(5+14*(1-2*z)*(a+2*b)-32*a^2-72*a*b-72*b^2).
+```
+
+The last factor is odd and `a`, `b`, and `a+b` are nonzero. The
+third derivative of the required trace `-t^2` is zero, excluding
+all such five-run factors. Lean verifies both polynomial identities
+using the matrix entries of the first three derivatives, scaled
+by three and thirty-six for the second and third derivatives.
+
+For `Y,X,Y,X,Y`, cycling the initial `Y` run through the reference
+appends an `X` run with the opposite exponent. It gives the first
+order with unit Jones preserved. The resulting detection theorem in
+`Proofs/FourStrandSquaredFiveRuns.lean` covers one to five alternating
+nonempty runs, including their mirrors. The four changed proof
+modules passed Lean 4.36.0 kernel replay, the permitted-axiom audit,
+task lint, and whitespace checks.

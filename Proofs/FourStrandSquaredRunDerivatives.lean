@@ -1,0 +1,316 @@
+import Proofs.FourStrandFoldKernelRunMoments
+
+/-!
+# Minus-one Burau derivatives for squared runs
+
+The first three derivatives of each signed power of a squared kernel
+generator are polynomial in its exponent. Scaled derivatives keep
+these polynomials integral. The resulting trace identities give
+additional obstructions for words with four or five squared runs.
+-/
+
+namespace Jones.TL₄.FoldKernelTransfer
+
+open Lean.Grind SparseLaurent LaurentCornerMatrix
+open MatrixTraceDerivatives (FirstJet SecondJet jetValue_add jetSlope_add jetSlope_mul)
+attribute [local instance] Lean.Grind.Ring.intCast
+
+private theorem jet_ext {a b : FirstJet K} (value : a.value = b.value) (slope : a.slope = b.slope) : a = b := by
+  cases a; cases b; congr
+
+private theorem jetValue_mul [CommRing K] (a b : FirstJet K) : (a*b).value = a.value*b.value := rfl
+@[local simp] private theorem value_zero [CommRing K] : (0 : FirstJet K).value = 0 := rfl
+@[local simp] private theorem slope_zero [CommRing K] : (0 : FirstJet K).slope = 0 := rfl
+@[local simp] private theorem value_one [CommRing K] : (1 : FirstJet K).value = 1 := rfl
+@[local simp] private theorem slope_one [CommRing K] : (1 : FirstJet K).slope = 0 := rfl
+
+private abbrev ThirdJet := FirstJet SecondJet
+
+-- The three dual-number directions scale by 1, 3, and 12.
+-- Here y is three times the second derivative and z is four times the third.
+private def scaled (v x y z : Int) : ThirdJet :=
+  ⟨⟨⟨v,x⟩,⟨3*x,y⟩⟩,⟨⟨12*x,4*y⟩,⟨12*y,9*z⟩⟩⟩
+
+private def scaledMonomial (e : Int) : ThirdJet :=
+  scaled (minusOneSign e) (-e*minusOneSign e) (3*e*(e-1)*minusOneSign e)
+    (-4*e*(e-1)*(e-2)*minusOneSign e)
+
+private def second (jet : ThirdJet) : Int := jet.value.slope.slope
+private def third (jet : ThirdJet) : Int := jet.slope.slope.slope
+
+private theorem scaledMonomial_add (a b : Int) : scaledMonomial (a+b) = scaledMonomial a*scaledMonomial b := by
+  apply jet_ext <;> apply jet_ext <;> apply jet_ext <;>
+    simp [scaledMonomial,scaled,jetValue_add,jetValue_mul,jetSlope_add,jetSlope_mul,minusOneSign_add] <;> grind only
+
+local notation "jetMatrix" => burauMatrix (scaledMonomial 1) (scaledMonomial (-1))
+
+private def row (a b c : ThirdJet) (j : Fin 3) : ThirdJet := if j = 0 then a else if j = 1 then b else c
+private def rows (a b c : Fin 3 → ThirdJet) (i j : Fin 3) : ThirdJet := if i = 0 then a j else if i = 1 then b j else c j
+
+private def xPowerData (n : Int) : Matrix ThirdJet :=
+  rows
+    (row (scaled 1 (2*n) (12*n*n+6*n) (4*(2*n)*(2*n+1)*(2*n+2)))
+      (scaled (-2*n) (-n*(2*n+1)) (-4*n*(n+1)*(2*n+1)) (-(2*n)*(2*n+1)*(2*n+2)*(2*n+3))) 0)
+    (row 0 1 0)
+    (row 0 (scaled (-2*n) (n*(2*n+1)) (-2*n*(2*n-1)*(2*n+1)) ((2*n)*(2*n-1)*(2*n-2)*(2*n+1)))
+      (scaled 1 (-2*n) (12*n*n-6*n) (-4*(2*n)*(2*n-1)*(2*n-2))))
+
+private def genB : Matrix ThirdJet := rows (row 1 0 0) (row (scaled (-1) 1 0 0) (scaled 1 (-1) 0 0) 1) (row 0 0 1)
+private def genBInv : Matrix ThirdJet := rows (row 1 0 0) (row 1 (scaled 1 1 6 24) (scaled (-1) (-1) (-6) (-24))) (row 0 0 1)
+private def referenceData : Matrix ThirdJet :=
+  rows (row (scaled (-1) 2 (-6) 0) (scaled (-1) 1 0 0) (scaled 2 (-3) 6 0))
+    (row (scaled (-1) 2 (-6) 0) (scaled (-1) 1 0 0) (scaled 1 (-1) 0 0))
+    (row 0 (scaled (-1) 1 0 0) (scaled 1 (-1) 0 0))
+
+private theorem reference_data : jetMatrix (fifthPowerReferenceSeed .positive) = referenceData := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem genB_data : jetMatrix [⟨1,.positive⟩] = genB := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem genBInv_data : jetMatrix [⟨1,.negative⟩] = genBInv := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem genB_inv : mul genBInv genB = identity := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem genB_leftInv : mul genB genBInv = identity := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem xPower_zero : xPowerData 0 = identity := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem xPower_step (n : Int) (s : Sign) :
+    mul (xPowerData s.exponent) (xPowerData n) = xPowerData (s.exponent+n) := by
+  funext i j
+  cases s <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;>
+    apply jet_ext <;> apply jet_ext <;> apply jet_ext <;>
+    simp [xPowerData,scaled,row,rows,mul,Sign.exponent,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add] <;> grind only
+
+private theorem xSquare_data (s : Sign) :
+    jetMatrix ((List.replicate 2 (foldKernelFirstWord s)).flatten) = xPowerData s.exponent := by
+  funext i j
+  cases s <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem xRun_data (s : Sign) (n : Nat) :
+    jetMatrix ((List.replicate (2*n) (foldKernelFirstWord s)).flatten) = xPowerData (s.exponent*n) := by
+  induction n with
+  | zero =>
+    rw [show (s.exponent * ((0:Nat):Int)) = 0 by simp]
+    exact xPower_zero.symm
+  | succ n ih =>
+    rw [show 2*(n+1) = 2+2*n by omega,← List.replicate_append_replicate,List.flatten_append,
+      burauMatrix_append,xSquare_data,ih,xPower_step]
+    congr 1
+    simp [Int.natCast_add,Int.mul_add,Int.add_comm]
+
+private theorem yRun_data (s : Sign) (n : Nat) :
+    jetMatrix ((List.replicate n (foldKernelSecondWord s)).flatten) =
+      mul (mul genB (jetMatrix ((List.replicate n (foldKernelFirstWord s)).flatten))) genBInv := by
+  induction n with
+  | zero =>
+    change identity = mul (mul genB identity) genBInv
+    rw [mul_identity,genB_leftInv]
+  | succ n ih =>
+    rw [List.replicate_succ,List.replicate_succ,List.flatten_cons,List.flatten_cons,
+      burauMatrix_append,ih,burauMatrix_append]
+    rw [show foldKernelSecondWord s = [⟨1,.positive⟩] ++ foldKernelFirstWord s ++ [⟨1,.negative⟩] by rfl]
+    simp only [burauMatrix_append,genB_data,genBInv_data,mul_assoc]
+    rw [← mul_assoc genBInv genB,genB_inv,identity_mul]
+
+private def yPowerData (n : Int) : Matrix ThirdJet := mul (mul genB (xPowerData n)) genBInv
+
+-- Expanding the conjugate once keeps the subsequent trace expansions small.
+private theorem yPower_explicit (n : Int) : yPowerData n =
+    rows
+      (row (scaled (1-2*n) (n*(1-2*n)) (2*n*(1-4*n*n)) (4*n*(1+n-4*n*n-4*n*n*n)))
+        (scaled (-2*n) (-n*(3+2*n)) (-2*n*(11+12*n+4*n*n)) (-4*n*(25+35*n+20*n*n+4*n*n*n)))
+        (scaled (2*n) (n*(3+2*n)) (2*n*(11+12*n+4*n*n)) (4*n*(25+35*n+20*n*n+4*n*n*n))))
+      (row (scaled 0 (2*n*(2*n-1)) (6*n*(1-2*n)) (8*n*(1-n-4*n*n+4*n*n*n)))
+        (scaled 1 (4*n*n) (24*n*n) (8*n*n*(11+4*n*n)))
+        (scaled 0 (-2*n*(1+2*n)) (-6*n*(1+2*n)) (-8*n*(2+5*n+4*n*n+4*n*n*n))))
+      (row (scaled (-2*n) (n*(1+2*n)) (2*n*(1-4*n*n)) (4*n*(1-n-4*n*n+4*n*n*n)))
+        (scaled (-2*n) (n*(2*n-1)) (-4*n*(1-3*n+2*n*n)) (-4*n*(3-11*n+12*n*n-4*n*n*n)))
+        (scaled (1+2*n) (-n*(1+2*n)) (-2*n*(1-4*n*n)) (-4*n*(1-n-4*n*n+4*n*n*n)))) := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;>
+    apply jet_ext <;> apply jet_ext <;> apply jet_ext <;>
+    simp [yPowerData,xPowerData,genB,genBInv,scaled,rows,row,mul,
+      jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add] <;> grind only
+
+private def forwardFourData (a b c d : Int) : Matrix ThirdJet :=
+  mul (mul (mul (xPowerData a) (yPowerData b)) (xPowerData c)) (yPowerData d)
+
+private def fourEntry (a b c d : Int) : Int := second (trace (mul (forwardFourData a b c d) referenceData))
+
+set_option maxHeartbeats 600000 in
+private theorem fourEntry_of_moments (a b c d : Int) (area : a*(b+d)+c*d = 0)
+    (difference : (a+c)-(b+d) = 0 ∨ (a+c)-(b+d) = 1) :
+    fourEntry a b c d+6 = 96*b*c*(a-d)*(4*(a-d)+3-2*((a+c)-(b+d))) := by
+  rcases difference with zero | one
+  · simp [fourEntry,second,forwardFourData,trace,mul,xPowerData,yPowerData,referenceData,genB,genBInv,rows,row,scaled,jetValue_mul,
+      jetValue_add,jetSlope_mul,jetSlope_add]
+    grind only
+  · simp [fourEntry,second,forwardFourData,trace,mul,xPowerData,yPowerData,referenceData,genB,genBInv,rows,row,scaled,jetValue_mul,
+      jetValue_add,jetSlope_mul,jetSlope_add]
+    grind only
+
+private theorem runJet (r : KernelRun) :
+    jetMatrix ({r with copies := 2*r.copies} : KernelRun).word =
+      if r.second then yPowerData r.signedCopies
+      else xPowerData r.signedCopies := by
+  obtain ⟨side,s,n⟩ := r
+  cases side
+  · exact xRun_data s n
+  · rw [show ({second := true, sign := s, copies := 2*n} : KernelRun).word =
+      (List.replicate (2*n) (foldKernelSecondWord s)).flatten by rfl,yRun_data,xRun_data]
+    rfl
+
+private theorem fourEntry_eq_trace (a b c d : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false) (hd : d.second = true) :
+    second (weightedEval scaledMonomial (standardTracePolynomial (squaredRunsSeed [a,b,c,d]))) =
+      fourEntry a.signedCopies b.signedCopies c.signedCopies d.signedCopies := by
+  rw [(evaluate_tracePolynomials_by (weightedEval scaledMonomial) scaledMonomial rfl
+    (weightedEval_addShift scaledMonomial scaledMonomial_add) rfl rfl _).1,← burauMatrix_trace,
+    squaredRunsSeed_eq_kernelRunsSeed]
+  simp only [List.map_cons,List.map_nil,kernelRunsSeed,kernelRunsWord,List.append_nil,List.append_assoc,
+    burauMatrix_append]
+  rw [runJet a,runJet b,runJet c,runJet d,reference_data]
+  simp [ha,hb,hc,hd,fourEntry,forwardFourData,mul_assoc]
+
+/-- The second derivative at minus one forces the signed outer powers to
+agree in any unit-Jones example with four forward squared runs. -/
+theorem squared_forward_four_run_equal_end_exponents
+    (v : BraidWord 3) (a b c d : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false) (hd : d.second = true)
+    (bpos : 0 < b.copies) (cpos : 0 < c.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    a.signedCopies = d.signedCopies := by
+  obtain ⟨area,difference⟩ := squared_forward_four_run_moments v a b c d ha hb hc hd factor unit
+  have traceEq : coefficient (standardTracePolynomial (squaredRunsSeed [a,b,c,d])) = coefficient [(2,-1)] :=
+    squaredKernel_standardTrace_of_unitJones v (kernelRunLetters [a,b,c,d]) factor unit
+  have equal := weightedEval_congr scaledMonomial (congrFun traceEq)
+  have secondEq := congrArg second equal
+  have sample : second (weightedEval scaledMonomial [(2,-1)]) = -6 := by decide +kernel
+  rw [fourEntry_eq_trace a b c d ha hb hc hd,sample] at secondEq
+  have formula := fourEntry_of_moments _ _ _ _ area difference
+  rw [secondEq] at formula
+  have odd : 4*(a.signedCopies-d.signedCopies)+3-
+      2*((a.signedCopies+c.signedCopies)-(b.signedCopies+d.signedCopies)) ≠ 0 := by omega
+  by_cases equal : a.signedCopies = d.signedCopies
+  · exact equal
+  exfalso
+  have product := Int.mul_ne_zero (Int.mul_ne_zero
+    (Int.mul_ne_zero (Int.mul_ne_zero (by decide : (96:Int) ≠ 0) (b.signedCopies_ne_zero bpos))
+      (c.signedCopies_ne_zero cpos)) (by omega : a.signedCopies-d.signedCopies ≠ 0)) odd
+  exact product formula.symm
+
+private def forwardFiveTrace (a b c d e : Int) : ThirdJet :=
+  trace (mul (mul (xPowerData a) (yPowerData b))
+    (mul (mul (xPowerData c) (yPowerData d)) (mul (xPowerData e) referenceData)))
+
+-- Multiple of the ordered-pair count in the second derivative.
+private def areaMultiplier (x y b c z : Int) : Int :=
+  48*(-5-6*(x-y)+4*z-8*(x*x+y*y)+20*x*y-12*b*c+12*(x-y)*z-4*z*z)
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 1100000 in
+private theorem forwardFive_second (a b c d z : Int) :
+    second (forwardFiveTrace a b c d (b+d-a-c+z))+6 =
+      96*b*c*(d-a)*(4*(b+2*d-c-2*a)-3+6*z)+24*z*(1-z)+
+        (a*(b+d)+c*d)*areaMultiplier (a+c) (b+d) b c z := by
+  simp [forwardFiveTrace,second,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add,areaMultiplier]
+  grind only
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 1100000 in
+private theorem forwardFive_third (a b z : Int) :
+    third (forwardFiveTrace a b (-(a+b)) a (a+2*b+z)) =
+      6912*a*a*b*(a+b)*(5+14*(1-2*z)*(a+2*b)-32*a*a-72*a*b-72*b*b)+
+        72*z*(1-z)*(1152*a*a*b*(a+b)-(1-2*z)*(1-2*z)) := by
+  simp [forwardFiveTrace,third,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add]
+  grind only
+
+private theorem forwardFive_eq_trace (a b c d e : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) :
+    weightedEval scaledMonomial (standardTracePolynomial (squaredRunsSeed [a,b,c,d,e])) =
+      forwardFiveTrace a.signedCopies b.signedCopies c.signedCopies d.signedCopies e.signedCopies := by
+  rw [(evaluate_tracePolynomials_by (weightedEval scaledMonomial) scaledMonomial rfl
+    (weightedEval_addShift scaledMonomial scaledMonomial_add) rfl rfl _).1,← burauMatrix_trace,
+    squaredRunsSeed_eq_kernelRunsSeed]
+  simp only [List.map_cons,List.map_nil,kernelRunsSeed,kernelRunsWord,List.append_nil,List.append_assoc,
+    burauMatrix_append]
+  rw [runJet a,runJet b,runJet c,runJet d,runJet e,reference_data]
+  simp [ha,hb,hc,hd,he,forwardFiveTrace,mul_assoc]
+
+private theorem forwardFiveTrace_ne_of_moments (a b c d e : Int)
+    (an : a ≠ 0) (bn : b ≠ 0) (cn : c ≠ 0) (area : a*(b+d)+c*d=0)
+    (difference : (a+c+e)-(b+d)=0 ∨ (a+c+e)-(b+d)=1) :
+    forwardFiveTrace a b c d e ≠ weightedEval scaledMonomial [(2,-1)] := by
+  intro equal
+  let z := (a+c+e)-(b+d)
+  have ez : e = b+d-a-c+z := by omega
+  have zProduct : z*(1-z)=0 := by
+    change z=0 ∨ z=1 at difference
+    rcases difference with hz | hz <;> simp [hz]
+  have secondEq := congrArg second equal
+  have secondSample : second (weightedEval scaledMonomial [(2,-1)]) = -6 := by decide +kernel
+  rw [secondSample,ez] at secondEq
+  have factor := forwardFive_second a b c d z
+  rw [secondEq,area] at factor
+  have zero : 96*b*c*(d-a)*(4*(b+2*d-c-2*a)-3+6*z) = 0 := by
+    have hz : 24*z*(1-z)=0 := by grind only
+    simpa [hz] using factor.symm
+  have outer : d = a := by
+    by_cases same : d = a
+    · exact same
+    have odd : 4*(b+2*d-c-2*a)-3+6*z ≠ 0 := by omega
+    exfalso
+    exact Int.mul_ne_zero (Int.mul_ne_zero (Int.mul_ne_zero
+      (Int.mul_ne_zero (by decide : (96:Int) ≠ 0) bn) cn) (by omega : d-a ≠ 0)) odd zero
+  have rest : b+c+d=0 := by
+    have product : a*(b+c+d)=0 := by rw [outer] at area ⊢; grind only
+    exact (Int.mul_eq_zero.mp product).resolve_left an
+  have middle : c = -(a+b) := by omega
+  have ending : e = a+2*b+z := by omega
+  have thirdEq := congrArg third equal
+  have thirdSample : third (weightedEval scaledMonomial [(2,-1)]) = 0 := by decide +kernel
+  rw [thirdSample,outer,middle,ending,forwardFive_third] at thirdEq
+  have correction : 72*z*(1-z)*(1152*a*a*b*(a+b)-(1-2*z)*(1-2*z))=0 := by grind only
+  rw [correction,Int.add_zero] at thirdEq
+  have odd : 5+14*(1-2*z)*(a+2*b)-32*a*a-72*a*b-72*b*b ≠ 0 := by
+    have parity : 5+14*(1-2*z)*(a+2*b)-32*a*a-72*a*b-72*b*b =
+        5+2*(7*(1-2*z)*(a+2*b)-16*a*a-36*a*b-36*b*b) := by grind only
+    omega
+  exact Int.mul_ne_zero (Int.mul_ne_zero (Int.mul_ne_zero (Int.mul_ne_zero (Int.mul_ne_zero
+    (by decide : (6912:Int) ≠ 0) an) an) bn) (by omega : a+b ≠ 0)) odd thirdEq
+
+/-- Five nonempty alternating squared runs beginning with the first
+kernel generator cannot give a unit-Jones normalized fifth power. -/
+theorem normalized_fifthPower_not_unitJones_of_squared_forward_five_runs
+    (v : BraidWord 3) (a b c d e : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false)
+    (apos : 0 < a.copies) (bpos : 0 < b.copies) (cpos : 0 < c.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  intro unit
+  obtain ⟨area,difference⟩ := squared_forward_five_run_moments v a b c d e ha hb hc hd he factor unit
+  have traceEq : coefficient (standardTracePolynomial (squaredRunsSeed [a,b,c,d,e])) = coefficient [(2,-1)] :=
+    squaredKernel_standardTrace_of_unitJones v (kernelRunLetters [a,b,c,d,e]) factor unit
+  have equal := weightedEval_congr scaledMonomial (congrFun traceEq)
+  rw [forwardFive_eq_trace a b c d e ha hb hc hd he] at equal
+  exact forwardFiveTrace_ne_of_moments _ _ _ _ _ (a.signedCopies_ne_zero apos)
+    (b.signedCopies_ne_zero bpos) (c.signedCopies_ne_zero cpos) area difference equal
+
+end Jones.TL₄.FoldKernelTransfer
