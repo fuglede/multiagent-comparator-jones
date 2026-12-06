@@ -924,3 +924,21 @@ The two diagram equivalence theorems passed targeted kernel replay
 and the permitted-axiom audit. The challenge defines `IsUnknot`
 through `MarkovEquivalent`. Transferring this diagram certificate
 to that relation is still open.
+
+## Rectangular diagrams and Artin checks
+
+`BraidRightReversing.lean` checks a supplied Artin equivalence by
+bounded right reversing and free cancellation. Its soundness proof
+uses only the existing signed Artin relations. The conjugacy variant
+checks the intertwining equation for a supplied conjugating word and
+derives `MarkovEquivalent`. Targeted kernel replay, concrete Artin and
+conjugacy examples, and the permitted-axiom audit passed.
+
+A separate executable Lean search drew each crossing of
+`unitCandidateBraid` as an overpassing vertical jump in an oriented
+rectangular diagram. Scanning columns in cyclic order reads the braid
+by counting active rows crossed during each jump. The executable read
+back the original signed word from the 271-column starting grid. In
+880 exploratory exchanges and trims it reached 216 columns, with a
+337-crossing word on 22 strands. This run still needs a Markov replay
+and did not reach a braid covered by an existing detection theorem.
