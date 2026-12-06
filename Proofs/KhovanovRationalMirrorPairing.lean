@@ -164,33 +164,54 @@ theorem rationalMirrorPair_traceDual (v a : Cochain (State w)) :
     rationalMirrorPair v (rationalTraceDual a) = ((states w).map fun s => v s * a s).sum := by
   rw [rationalMirrorPair,rationalTraceDual,read_dual]
 
+private theorem rationalMirrorPair_basis_left (s : State w) (z : Cochain (State (mirrorWord w))) :
+    rationalMirrorPair (basisVector s) z = traceReadRat z s := by
+  unfold rationalMirrorPair
+  have evaluate (basis : List (State w)) (present : s ∈ basis) (nd : basis.Nodup) :
+      (basis.map fun t => basisVector s t * traceReadRat z t).sum = traceReadRat z s := by
+    induction basis with
+    | nil => simp at present
+    | cons t ts ih =>
+      obtain ⟨outside,tail⟩ := List.nodup_cons.mp nd
+      rcases List.mem_cons.mp present with rfl | inTail
+      · have empty : (ts.map fun u => basisVector s u * traceReadRat z u).sum = 0 := by
+          apply RationalFiltration.sum_rat_eq_zero_of_terms
+          intro u member
+          have off : u ≠ s := fun same => outside (same ▸ member)
+          simp [basisVector,off,Rat.zero_mul]
+        rw [List.map_cons,List.sum_cons,empty]
+        simp [basisVector,Rat.one_mul,Rat.add_zero]
+      · have off : t ≠ s := fun same => outside (same.symm ▸ inTail)
+        rw [List.map_cons,List.sum_cons,ih inTail tail]
+        simp [basisVector,off,Rat.zero_mul,Rat.zero_add]
+  exact evaluate (states w) (mem_states s) (states_nodup w)
+
 theorem rationalMirrorPair_nondegenerate_right {z : Cochain (State (mirrorWord w))}
     (annihilates : ∀ v, rationalMirrorPair v z = 0) : z = zero := by
   have readZero : traceReadRat z = zero := by
     funext s
-    have eq := annihilates (basisVector s)
-    change ((states w).map fun t => basisVector s t * traceReadRat z t).sum = 0 at eq
-    have delta : ((states w).map fun t => basisVector s t * traceReadRat z t).sum = traceReadRat z s := by
-      have evaluate (basis : List (State w)) (present : s ∈ basis) (nd : basis.Nodup) :
-          (basis.map fun t => basisVector s t * traceReadRat z t).sum = traceReadRat z s := by
-        induction basis with
-        | nil => simp at present
-        | cons t ts ih =>
-          obtain ⟨outside,tail⟩ := List.nodup_cons.mp nd
-          rcases List.mem_cons.mp present with rfl | inTail
-          · have empty : (ts.map fun u => basisVector s u * traceReadRat z u).sum = 0 := by
-              apply RationalFiltration.sum_rat_eq_zero_of_terms
-              intro u member
-              have off : u ≠ s := fun same => outside (same ▸ member)
-              simp [basisVector,off,Rat.zero_mul]
-            rw [List.map_cons,List.sum_cons,empty]
-            simp [basisVector,Rat.one_mul,Rat.add_zero]
-          · have off : t ≠ s := fun same => outside (same.symm ▸ inTail)
-            rw [List.map_cons,List.sum_cons,ih inTail tail]
-            simp [basisVector,off,Rat.zero_mul,Rat.zero_add]
-      exact evaluate (states w) (mem_states s) (states_nodup w)
-    exact delta.symm.trans eq
+    exact (rationalMirrorPair_basis_left s z).symm.trans (annihilates (basisVector s))
   rw [← dual_read z,readZero,traceDualRat.map_zero]
+
+/-- Every evaluated linear map on the primal cochains is represented
+by a mirror cochain. -/
+theorem exists_rationalMirrorPair_precompose (H : Linear (State w)) (z : Cochain (State (mirrorWord w))) :
+    ∃ y : Cochain (State (mirrorWord w)), ∀ v, rationalMirrorPair v y = rationalMirrorPair (H v) z := by
+  let eval : Linear (State w) Unit := {
+    map := fun v _ => rationalMirrorPair (H v) z
+    map_add := fun u v => by
+      funext t
+      change rationalMirrorPair (H (add u v)) z = _
+      rw [H.map_add]
+      simp only [rationalMirrorPair,add,Rat.add_mul,sum_add]
+    map_scale := fun a v => by
+      funext t
+      change rationalMirrorPair (H (scale a v)) z = a * rationalMirrorPair (H v) z
+      rw [H.map_scale,rationalMirrorPair_scale_left] }
+  let a (s : State w) := eval (basisVector s) ()
+  refine ⟨rationalTraceDual a,fun v => ?_⟩
+  rw [rationalMirrorPair_traceDual]
+  exact (congrFun (eval.by_columns (states w) mem_states (states_nodup w) v) ()).symm
 
 theorem rationalTraceDual_filtration {q : Int} {a : Cochain (State w)}
     (supported : ∀ s, q < s.bidegree.2 → a s = 0) :
@@ -206,6 +227,23 @@ theorem rationalTraceDual_filtration {q : Int} {a : Cochain (State w)}
     have bound := signedInverseTraceMatrix_quantum _ _ swapped
     rw [mirror_unmirrorState] at bound
     rw [supported s (by omega),Rat.mul_zero]
+
+/-- Annihilating an upper cut forces the complementary upper
+filtration on the mirror. -/
+theorem rationalMirrorPair_annihilator_above {q : Int} {z : Cochain (State (mirrorWord w))}
+    (kills : ∀ v, RationalFiltration.Filtered (fun s => s.bidegree.2) q v → rationalMirrorPair v z = 0) :
+    RationalFiltration.Filtered (fun s => s.bidegree.2) (1-q) z := by
+  have support (s : State w) (high : q-1 < s.bidegree.2) : traceReadRat z s = 0 := by
+    rw [← rationalMirrorPair_basis_left]
+    apply kills
+    intro t ht
+    change t.bidegree.2 < q at ht
+    exact ite_eq_right (fun same => by subst t; omega)
+  intro t below
+  change t.bidegree.2 < 1-q at below
+  have dual := rationalTraceDual_filtration (q := q-1) support t (by omega)
+  change traceDualRat (traceReadRat z) t = 0 at dual
+  rwa [dual_read] at dual
 
 /-- Cochains at strictly positive total filtration pair to zero. -/
 theorem rationalMirrorPair_above {q r : Int} {v : Cochain (State w)} {z : Cochain (State (mirrorWord w))}
