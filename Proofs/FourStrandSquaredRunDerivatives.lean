@@ -434,6 +434,10 @@ private def signedSquaredRunJet (runs : List (Bool × Int)) : Matrix ThirdJet :=
 computed directly from signed square exponents. -/
 def signedSquaredRunSecondScaled (runs : List (Bool × Int)) : Int := second (trace (signedSquaredRunJet runs))
 
+/-- Thirty-six times the third derivative of the standard trace at minus
+one, computed directly from signed square exponents. -/
+def signedSquaredRunThirdScaled (runs : List (Bool × Int)) : Int := third (trace (signedSquaredRunJet runs))
+
 private def projectSecond (a : ThirdJet) : SecondTraceJet Int :=
   ⟨a.value.value.value, a.value.value.slope, a.value.slope.value, a.value.slope.slope⟩
 
@@ -505,20 +509,36 @@ private theorem signedSquaredRunJet_eq (runs : List KernelRun) :
     rw [burauMatrix_append,runJet,ih]
     rfl
 
-/-- Every squared-generator factor with unit Jones has the target second
-trace derivative, regardless of the number and order of its runs. -/
-theorem signedSquaredRunSecondScaled_of_unitJones (v : BraidWord 3) (runs : List KernelRun)
+private theorem signedSquaredRunTraceJet_of_unitJones (v : BraidWord 3) (runs : List KernelRun)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed runs))
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
-    signedSquaredRunSecondScaled (runs.map fun r => (r.second,r.signedCopies)) = -6 := by
+    trace (signedSquaredRunJet (runs.map fun r => (r.second,r.signedCopies))) =
+      weightedEval scaledMonomial [(2,-1)] := by
   have traceEq := squaredKernel_standardTrace_of_unitJones v (kernelRunLetters runs) factor unit
   have equal := weightedEval_congr scaledMonomial (congrFun traceEq)
   change weightedEval scaledMonomial (standardTracePolynomial (squaredRunsSeed runs)) = _ at equal
   rw [(evaluate_tracePolynomials_by (weightedEval scaledMonomial) scaledMonomial rfl
     (weightedEval_addShift scaledMonomial scaledMonomial_add) rfl rfl _).1,← burauMatrix_trace,
     signedSquaredRunJet_eq] at equal
+  exact equal
+
+/-- Every squared-generator factor with unit Jones has the target second
+trace derivative, regardless of the number and order of its runs. -/
+theorem signedSquaredRunSecondScaled_of_unitJones (v : BraidWord 3) (runs : List KernelRun)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed runs))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    signedSquaredRunSecondScaled (runs.map fun r => (r.second,r.signedCopies)) = -6 := by
   have sample : second (weightedEval scaledMonomial [(2,-1)]) = -6 := by decide +kernel
-  exact (congrArg second equal).trans sample
+  exact (congrArg second (signedSquaredRunTraceJet_of_unitJones v runs factor unit)).trans sample
+
+/-- Unit Jones forces the third trace derivative to vanish for any
+finite list of signed squared runs. -/
+theorem signedSquaredRunThirdScaled_of_unitJones (v : BraidWord 3) (runs : List KernelRun)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed runs))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    signedSquaredRunThirdScaled (runs.map fun r => (r.second,r.signedCopies)) = 0 := by
+  have sample : third (weightedEval scaledMonomial [(2,-1)]) = 0 := by decide +kernel
+  exact (congrArg third (signedSquaredRunTraceJet_of_unitJones v runs factor unit)).trans sample
 
 private theorem equalPowerSeven_transform (n c d : Int) :
     signedSquaredRunSecondScaled [(false,1),(true,n),(false,c),(true,d),(false,n),

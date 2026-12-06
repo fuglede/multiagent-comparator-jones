@@ -26,6 +26,112 @@ private theorem doubled_finalRun (first : KernelRun) (rest : List KernelRun) :
   | nil => rfl
   | cons r rest ih => exact ih r
 
+private theorem doubled_large (runs : List KernelRun) (large : ∀ r ∈ runs, 2 ≤ r.copies) :
+    ∀ r ∈ runs.map doubled, 3 ≤ r.copies := by
+  intro r mem
+  obtain ⟨s,hs,rfl⟩ := List.mem_map.mp mem
+  change 3 ≤ 2*s.copies
+  have := large s hs
+  omega
+
+/-- An alternating squared factor with compatible endpoints and at least
+two squares in every run is incompatible with unit Jones. -/
+theorem normalized_fifthPower_not_unitJones_of_squared_runs_all_at_least_two
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (alt : Alternating first rest)
+    (compatible : CompatibleEndpoints first (finalRun first rest))
+    (large : ∀ r ∈ first::rest, 2 ≤ r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed (first::rest))) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  rw [squaredRunsSeed_eq_kernelRunsSeed] at factor
+  have compatibleDoubled : CompatibleEndpoints (doubled first) (finalRun (doubled first) (rest.map doubled)) := by
+    rw [doubled_finalRun]
+    exact compatible
+  exact normalized_fifthPower_not_unitJones_of_three_plus_kernel_runs v (doubled first) (rest.map doubled)
+    (doubled_alternating alt) compatibleDoubled (doubled_large (first::rest) large) factor
+
+private theorem alternating_final_side {first : KernelRun} {rest : List KernelRun}
+    (alt : Alternating first rest) :
+    (finalRun first rest).second = if rest.length % 2 = 0 then first.second else !first.second := by
+  induction alt with
+  | last => rfl
+  | @next a b tail different _ ih =>
+    have hb : b.second = !a.second := by cases ha : a.second <;> cases hb : b.second <;> simp_all
+    change (finalRun b tail).second = if (tail.length + 1) % 2 = 0 then a.second else !a.second
+    rw [ih, hb]
+    by_cases even : tail.length % 2 = 0
+    · have oddTail : (tail.length + 1) % 2 ≠ 0 := by omega
+      simp [even, oddTail]
+    · have evenTail : (tail.length + 1) % 2 = 0 := by omega
+      simp [even, evenTail]
+
+/-- An odd number of alternating squared runs, each containing at least
+two squares, cannot give unit Jones in a normalized fifth power. -/
+theorem normalized_fifthPower_not_unitJones_of_odd_squared_runs_all_at_least_two
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (alt : Alternating first rest)
+    (oddLength : rest.length % 2 = 0)
+    (large : ∀ r ∈ first::rest, 2 ≤ r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed (first::rest))) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  have same : (finalRun first rest).second = first.second := by
+    simpa [oddLength] using alternating_final_side alt
+  apply normalized_fifthPower_not_unitJones_of_squared_runs_all_at_least_two v first rest alt _ large factor
+  intro h
+  exact False.elim (Bool.noConfusion (h.1.symm.trans (same.trans h.2)))
+
+/-- If an alternating first-to-second prefix has at least two squares per
+run, appending one square of the first generator still excludes unit Jones. -/
+theorem normalized_fifthPower_not_unitJones_of_squared_runs_terminal_unit
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (s : Sign)
+    (alt : Alternating first rest) (start : first.second = false) (ends : (finalRun first rest).second = true)
+    (large : ∀ r ∈ first::rest, 2 ≤ r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed ((first::rest)++[⟨false,s,1⟩]))) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  rw [squaredRunsSeed_eq_kernelRunsSeed, List.map_append] at factor
+  apply normalized_fifthPower_not_unitJones_of_short_final_run v (doubled first) (rest.map doubled) s 2
+    (doubled_alternating alt) start _ (doubled_large (first::rest) large) (Or.inr rfl) factor
+  rwa [doubled_finalRun]
+
+private theorem alternating_append_opposite {first : KernelRun} {rest : List KernelRun}
+    (alt : Alternating first rest) (last : KernelRun) (opposite : (finalRun first rest).second ≠ last.second) :
+    Alternating first (rest ++ [last]) := by
+  induction alt with
+  | last => exact .next opposite .last
+  | next differs _ ih => exact .next differs (ih opposite)
+
+/-- In a first-to-first alternating squared factor with unit Jones, a
+first-to-second prefix must contain a run of exactly one square. -/
+theorem squared_prefix_contains_unit_of_unitJones
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (s : Sign) (n : Nat)
+    (alt : Alternating first rest) (start : first.second = false) (ends : (finalRun first rest).second = true)
+    (positive : ∀ r ∈ first::rest, 0 < r.copies) (lastPositive : 0 < n)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed ((first::rest)++[⟨false,s,n⟩])))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    ∃ r ∈ first::rest, r.copies = 1 := by
+  apply Classical.byContradiction
+  intro noUnit
+  have large (r : KernelRun) (mem : r ∈ first::rest) : 2 ≤ r.copies := by
+    have notOne : r.copies ≠ 1 := fun one => noUnit ⟨r,mem,one⟩
+    have := positive r mem
+    omega
+  by_cases one : n = 1
+  · subst n
+    exact normalized_fifthPower_not_unitJones_of_squared_runs_terminal_unit
+      v first rest s alt start ends large factor unit
+  · let last : KernelRun := ⟨false,s,n⟩
+    have extended := alternating_append_opposite alt last (by simp [ends,last])
+    have allLarge (r : KernelRun) (mem : r ∈ first::(rest++[last])) : 2 ≤ r.copies := by
+      change r ∈ (first::rest)++[last] at mem
+      rcases List.mem_append.mp mem with pref | tail
+      · exact large r pref
+      · have : r = last := by simpa using tail
+        subst r
+        change 2 ≤ n
+        omega
+    have compatible : CompatibleEndpoints first (finalRun first (rest++[last])) := by
+      simp [CompatibleEndpoints,start]
+    exact normalized_fifthPower_not_unitJones_of_squared_runs_all_at_least_two
+      v first (rest++[last]) extended compatible allLarge factor unit
+
 /-- The computed boundary coefficient for alternating runs of squares. -/
 def squaredForwardRunTopCoefficient (first : KernelRun) (rest : List KernelRun) : Int :=
   forwardRunTraceTopCoefficient (doubled first) (rest.map doubled)

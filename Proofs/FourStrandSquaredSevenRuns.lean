@@ -33,6 +33,30 @@ theorem squared_first_seven_run_moments
   dsimp only
   grind only
 
+/-- A unit-Jones first-to-first seven-run seed must have a run of one
+square among its first six runs. -/
+theorem squared_first_seven_unitJones_has_unit_in_prefix
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    ∃ r ∈ [a,b,c,d,e,f], r.copies = 1 := by
+  have alt : Alternating a [b,c,d,e,f] :=
+    .next (by simp [ha,hb]) (.next (by simp [hb,hc]) (.next (by simp [hc,hd])
+      (.next (by simp [hd,he]) (.next (by simp [he,hf]) .last))))
+  have prefixPositive : ∀ r ∈ [a,b,c,d,e,f], 0 < r.copies := by
+    intro r mem
+    exact positive r (List.mem_append_left [g] mem)
+  have endRun : (⟨false,g.sign,g.copies⟩ : KernelRun) = g := by
+    cases g
+    simp_all
+  apply squared_prefix_contains_unit_of_unitJones v a [b,c,d,e,f] g.sign g.copies alt ha hf
+    prefixPositive (positive g (by simp)) _ unit
+  rw [endRun]
+  exact factor
+
 private theorem seven_degree_margins (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
