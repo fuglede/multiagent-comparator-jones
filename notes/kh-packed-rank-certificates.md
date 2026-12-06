@@ -805,3 +805,36 @@ Targeted Lean 4.36.0 builds, kernel replays, and an audit using
 only the permitted axioms passed. The audit checks homogeneous
 support and its absence on a one-coordinate zero differential
 and applies the concrete homogeneous basis theorem to the unknot.
+
+## Rational filtration and a braid bound
+
+At H = 1 the inclusion and retraction for each rational pivot preserve
+the quantum filtration. Their homotopy identities give inverse maps on
+homology. Induction over the pivots identifies the filtration levels
+that carry nonzero classes with the levels reached by the surviving free
+generators. For a knot the only survivor has bidegree (0,s). A nonzero
+class at H = 1 has a representative in quantum filtration at least p
+exactly when p ≤ s. The same degree (0,s) occurs in ordinary reduced
+rational homology and is realized by a reduced state of the input braid.
+[Filtered pivot comparison](../Proofs/KhovanovRationalFilteredHomology.lean)
+[Identification for a knot](../Proofs/KhovanovRationalBarNatanFreeRank.lean)
+
+For rational ranks five and ten and unit Jones, two neighboring rational
+diagonals force s = 8 for the positive narrow table and s = −8 for the
+negative narrow table. Write g for the number of strand gaps, w for the
+writhe, and c₊ and c₋ for the positive and negative crossing counts.
+A state in homological degree zero has at most 2 min(c₊,c₋) cap-and-cup
+smoothings. Each such row changes the circle count by one from the
+all-vertical resolution. The marked circle's label is fixed, so the
+quantum degree of the state differs from the writhe by at most
+R = g + 2 min(c₊,c₋). Thus w − R ≤ s ≤ w + R, and the rank-five,
+rank-ten case is excluded if that interval lies strictly between −8 and 8.
+These are statements for the given braid presentation. Invariance of the
+rational filtration level under Markov moves remains to be proved here.
+[Width-two filtration](../Proofs/KhovanovRankFiveRationalDegrees.lean)
+[Braid presentation bound](../Proofs/KhovanovRationalBraidFiltrationBounds.lean)
+
+Targeted Lean 4.36.0 builds and kernel replays passed. The axiom audit
+uses only the permitted axioms. Small examples check the filtration at
+quantum degrees zero and one for the one-strand unknot and the interval
+bound for a braid with both crossing signs.

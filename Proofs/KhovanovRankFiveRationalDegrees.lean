@@ -300,5 +300,40 @@ theorem rank_five_rational_width_two (b : Braid) (knot : IsKnot b)
   · exact .inl ⟨q,⟨basis.permuteTable h⟩⟩
   · exact .inr ⟨q,⟨basis.permuteTable h⟩⟩
 
+/-- In the narrow rank-five case the filtration of the specialized
+rational class distinguishes the two ordinary degree tables. -/
+theorem rank_five_rational_width_two_filtration (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (reducedRank : (reducedComplex b.word).HasRank 5)
+    (unreducedRank : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (narrow : ∀ q, (reducedComplex b.word).HasNonzeroClassInDegree ConcreteCube.State.bidegree q →
+      lo ≤ q.2 - 2 * q.1 ∧ q.2 - 2 * q.1 ≤ lo + 2) :
+    (Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word)
+        ConcreteCube.State.bidegree Reduction.positiveNarrowTable) ∧ rationalCanonicalLevel b knot = 8) ∨
+    (Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word)
+        ConcreteCube.State.bidegree Reduction.negativeNarrowTable) ∧ rationalCanonicalLevel b knot = -8) := by
+  obtain ⟨_,_,_,_,_,_,shape⟩ := rank_five_rational_width_two b knot unit reducedRank unreducedRank lo narrow
+  have support := reduced_has_rationalCanonicalLevel b knot
+  rcases shape with ⟨_,⟨basis⟩⟩ | ⟨_,⟨basis⟩⟩
+  · refine .inl ⟨⟨basis⟩,?_⟩
+    have member := (basis.mem_table_iff _).mpr support
+    simpa [Reduction.positiveNarrowTable] using member
+  · refine .inr ⟨⟨basis⟩,?_⟩
+    have member := (basis.mem_table_iff _).mpr support
+    simpa [Reduction.negativeNarrowTable] using member
+
+/-- A degree-zero resolution must have a reduced state in quantum
+degree eight or minus eight in the narrow rank-five case. -/
+theorem rank_five_rational_width_two_requires_state (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (reducedRank : (reducedComplex b.word).HasRank 5)
+    (unreducedRank : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (narrow : ∀ q, (reducedComplex b.word).HasNonzeroClassInDegree ConcreteCube.State.bidegree q →
+      lo ≤ q.2 - 2 * q.1 ∧ q.2 - 2 * q.1 ≤ lo + 2) :
+    ∃ t : ConcreteCube.State b.word, t.bidegree = (0,8) ∨ t.bidegree = (0,-8) := by
+  obtain ⟨t,degree⟩ := exists_state_at_rationalCanonicalLevel b knot
+  rcases rank_five_rational_width_two_filtration b knot unit reducedRank unreducedRank lo narrow with
+    ⟨_,positive⟩ | ⟨_,negative⟩
+  · exact ⟨t,.inl (positive ▸ degree)⟩
+  · exact ⟨t,.inr (negative ▸ degree)⟩
+
 
 end Jones.Khovanov.RationalBarNatan
