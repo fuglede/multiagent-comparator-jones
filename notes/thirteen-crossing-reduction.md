@@ -173,3 +173,9 @@ Four of the replays for the two profiles were found by matching braid actions on
 Eighteen checked replay links reduce the 23 words in `[3, 3, 2, 3, 2]` to five representatives. Three links use row reversal. Lean transports knot closure, the Jones polynomial, and unknot status along these links. [Representative list and reduction](../Proofs/ThirteenCrossingRemainingRepresentatives.lean)
 
 Lean also checks that each representative has thirteen crossings, closes to a knot, and has normalized Jones polynomial one. Thirteen-crossing detection is therefore equivalent to proving that all five representatives are unknots. The kernel audit uses only the Comparator-permitted axioms. The reduced Khovanov diagnostic over `𝔽₂` returned rank one in bidegree `(0,0)` for each representative. [Equivalence theorem](../Proofs/ThirteenCrossingRepresentativeChecks.lean)
+
+## Detection through thirteen crossings
+
+Cycling and decycling dual Garside factors exposed eleven-band representatives of all five remaining words. A band search supplied routes from those representatives to five-strand words with twelve crossings. The certificate for each case includes the conjugation and all intervening Artin and Markov moves. Lean verifies the five shortenings and applies the twelve-crossing detection theorem. [Detection through thirteen crossings](../Proofs/ThirteenCrossingDetection.lean)
+
+A separate lemma derives the outer flype when its two powers are conjugated by different braids on the other strands. Both the flype lemma and the thirteen-crossing detection theorem passed kernel replay with only Comparator-permitted axioms. [Conjugated flype](../Proofs/BraidExchange.lean)
