@@ -269,6 +269,91 @@ theorem homologyCoordinates_subScaled {d : Nat} (z : ConeHomology powers d) (a :
     homologyCoordinates (homologySubScaled z a w) = fun s => homologyCoordinates z s - a * homologyCoordinates w s :=
   Quotient.inductionOn₂ z w (fun z w => coneCoordinates_subScaled z a w)
 
+/-- The bidegrees of the free generator and of the cyclic generators
+before multiplying by any powers of H. -/
+structure SummandDegrees (m : Nat) where
+  free : Int × Int
+  torsion : Fin m → Int × Int
+
+def shiftQuantum (q : Int) (degree : Int × Int) : Int × Int := (degree.1, degree.2 + q)
+
+def powerDegree (degree : Int × Int) (k : Nat) : Int × Int :=
+  shiftQuantum (-2 * (k : Int)) degree
+
+private def coefficientDegree (degrees : SummandDegrees m) : Coordinate m → Int × Int
+  | .inl k => powerDegree degrees.free k
+  | .inr (i,k) => powerDegree (degrees.torsion i) k
+
+def sourceDegree (d : Nat) (degree : Int × Int) : Int × Int :=
+  (degree.1 - 1, degree.2 - 2 * (d : Int))
+
+/-- The cone source is shifted by (-1,-2d) so multiplication by
+`H^d` is a cochain differential preserving the quantum degree. -/
+def ConeSlot.bidegree {d : Nat} (degrees : SummandDegrees m) : ConeSlot powers d → Int × Int
+  | .free k => powerDegree degrees.free k
+  | .kernel ⟨i,k⟩ => sourceDegree d (powerDegree (degrees.torsion i) (powers i - d + k))
+  | .torsion ⟨i,k⟩ => powerDegree (degrees.torsion i) k
+
+/-- A cone cycle with both components supported in one bidegree. -/
+def ConeCycle.homogeneous {d : Nat} (degrees : SummandDegrees m) (q : Int × Int)
+    (z : ConeCycle powers d) : Prop :=
+  (∀ s, sourceDegree d (coefficientDegree degrees s) ≠ q → z.1.val.coeff s = 0) ∧
+  (∀ s, coefficientDegree degrees s ≠ q → z.2.coeff s = 0)
+
+/-- The finite coordinates have the same bidegree as the cycle. -/
+theorem coneCoordinates_homogeneous {d : Nat} {degrees : SummandDegrees m} {q : Int × Int}
+    {z : ConeCycle powers d} (homogeneous : z.homogeneous degrees q) :
+    ∀ s, s.bidegree degrees ≠ q → coneCoordinates z s = 0 := by
+  intro slot away
+  rcases slot with k | ⟨i,k⟩ | ⟨i,k⟩
+  · exact homogeneous.2 (.inl k) away
+  · exact homogeneous.1 (.inr (i,powers i - d + k)) away
+  · exact homogeneous.2 (.inr (i,k)) away
+
+/-- The explicit representative preserves the bidegree of the finite
+coordinates, including the cone source shift. -/
+theorem coneRepresentative_homogeneous {d : Nat} {degrees : SummandDegrees m} {q : Int × Int}
+    {data : ConeSlot powers d → Rat} (homogeneous : ∀ s, s.bidegree degrees ≠ q → data s = 0) :
+    (coneRepresentative data).homogeneous degrees q := by
+  constructor
+  · intro s away
+    rcases s with k | ⟨i,k⟩
+    · rfl
+    · by_cases inside : powers i - d ≤ k ∧ k < powers i
+      · have region : k - (powers i - d) < min d (powers i) := by omega
+        let j : Fin (min d (powers i)) := ⟨k - (powers i - d), region⟩
+        have read : (coneRepresentative data).1.val.coeff (.inr (i,k)) = data (.kernel ⟨i,j⟩) := dite_eq_left inside
+        rw [read]
+        apply homogeneous
+        change sourceDegree d (powerDegree (degrees.torsion i) (powers i - d + (j : Nat))) ≠ q
+        have index : powers i - d + (j : Nat) = k := by dsimp [j]; omega
+        rw [index]
+        exact away
+      · exact dite_eq_right inside
+  · intro s away
+    rcases s with k | ⟨i,k⟩
+    · by_cases inside : k < d
+      · rw [show (coneRepresentative data).2.coeff (.inl k) = data (.free ⟨k,inside⟩) from dite_eq_left inside]
+        exact homogeneous _ away
+      · exact dite_eq_right inside
+    · by_cases inside : k < min d (powers i)
+      · rw [show (coneRepresentative data).2.coeff (.inr (i,k)) = data (.torsion ⟨i,⟨k,inside⟩⟩) from dite_eq_left inside]
+        exact homogeneous _ away
+      · exact dite_eq_right inside
+
+/-- A cone homology class admits a homogeneous representative exactly
+when its coordinates vanish outside the given bidegree. -/
+theorem coneClass_hasBidegree_iff {d : Nat} (degrees : SummandDegrees m) (q : Int × Int)
+    (h : ConeHomology powers d) :
+    (∃ z, coneClass z = h ∧ z.homogeneous degrees q) ↔
+      ∀ s, s.bidegree degrees ≠ q → homologyCoordinates h s = 0 := by
+  constructor
+  · rintro ⟨z, rfl, homogeneous⟩
+    exact coneCoordinates_homogeneous homogeneous
+  · intro homogeneous
+    exact ⟨coneRepresentative (homologyCoordinates h), homologyOfCoordinates_coordinates h,
+      coneRepresentative_homogeneous homogeneous⟩
+
 private def torsionSlots (powers : Fin m → Nat) (d : Nat) : List (TorsionSlot powers d) :=
   (List.finRange m).flatMap (fun i => (List.finRange (min d (powers i))).map (Sigma.mk i))
 
@@ -313,6 +398,59 @@ theorem coneSlots_nodup (d : Nat) : (coneSlots powers d).Nodup := by
   · intro s hs t ht same
     obtain ⟨_, _, rfl⟩ := List.mem_map.mp ht
     rcases List.mem_append.mp hs with hs | hs <;> obtain ⟨_, _, rfl⟩ := List.mem_map.mp hs <;> contradiction
+
+/-- The basis bidegrees of the actual cone homology, with multiplicity. -/
+def coneDegreeTable (powers : Fin m → Nat) (degrees : SummandDegrees m) (d : Nat) : List (Int × Int) :=
+  (coneSlots powers d).map (ConeSlot.bidegree degrees)
+
+def freeDegreeBlock (d : Nat) (degree : Int × Int) : List (Int × Int) :=
+  (List.finRange d).map (fun (k : Fin d) => powerDegree degree k)
+
+def cyclicDegreeBlock (exponent d : Nat) (degree : Int × Int) : List (Int × Int) :=
+  let indices := List.finRange (min d exponent)
+  indices.map (fun (k : Fin (min d exponent)) => sourceDegree d (powerDegree degree (exponent - d + k))) ++
+    indices.map (fun (k : Fin (min d exponent)) => powerDegree degree k)
+
+private theorem map_finRange_eq_map_range {α : Type} (f : Nat → α) (d : Nat) :
+    (List.finRange d).map (fun (i : Fin d) => f i.val) = (List.range d).map f := by
+  induction d generalizing f with
+  | zero => rfl
+  | succ d ih =>
+    simp only [List.finRange_succ, List.range_succ_eq_map, List.map_cons, List.map_map, Fin.val_zero]
+    exact congrArg (List.cons (f 0)) (ih (fun k => f (k+1)))
+
+theorem freeDegreeBlock_eq (d : Nat) (degree : Int × Int) :
+    freeDegreeBlock d degree = (List.range d).map (powerDegree degree) := map_finRange_eq_map_range _ _
+
+theorem cyclicDegreeBlock_eq (exponent d : Nat) (degree : Int × Int) :
+    cyclicDegreeBlock exponent d degree = (List.range (min d exponent)).map
+      (fun k => sourceDegree d (powerDegree degree (exponent - d + k))) ++
+      (List.range (min d exponent)).map (powerDegree degree) := by
+  dsimp only [cyclicDegreeBlock]
+  rw [map_finRange_eq_map_range (fun k => sourceDegree d (powerDegree degree (exponent - d + k))),
+    map_finRange_eq_map_range (powerDegree degree)]
+
+theorem perm_interchange_middle {α : Type} (a b c d : List α) :
+    ((a ++ b) ++ (c ++ d)).Perm ((a ++ c) ++ (b ++ d)) := by
+  simpa only [List.append_assoc] using
+    ((List.perm_append_comm (l₁ := b) (l₂ := c)).append_right d).append_left a
+
+theorem flatMap_append_blocks {α β : Type} (xs : List α) (f g : α → List β) :
+    (xs.flatMap f ++ xs.flatMap g).Perm (xs.flatMap fun i => f i ++ g i) := by
+  induction xs with
+  | nil => exact List.Perm.refl _
+  | cons i rest ih =>
+    simp only [List.flatMap_cons]
+    exact (perm_interchange_middle _ _ _ _).trans (ih.append_left (f i ++ g i))
+
+/-- Group the bidegrees by free and cyclic summands. -/
+theorem coneDegreeTable_perm_blocks (degrees : SummandDegrees m) (d : Nat) :
+    (coneDegreeTable powers degrees d).Perm (freeDegreeBlock d degrees.free ++
+      (List.finRange m).flatMap (fun i => cyclicDegreeBlock (powers i) d (degrees.torsion i))) := by
+  unfold coneDegreeTable coneSlots torsionSlots freeDegreeBlock cyclicDegreeBlock
+  simp only [List.map_append, List.map_map, List.map_flatMap]
+  rw [List.append_assoc]
+  exact (flatMap_append_blocks _ _ _).append_left _
 
 /-- The number of independent rational coordinates in the cone homology. -/
 def coneRank (powers : Fin m → Nat) (d : Nat) : Nat := (coneSlots powers d).length
