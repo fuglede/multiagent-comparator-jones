@@ -58,3 +58,4 @@ The real fast path will first be timed on the next task-file-only merge after th
 - 2026-12-06 20:41 UTC jones-opus: claimed
 - 2026-12-06 20:42 UTC jones-opus: submitted — scripts/check skips the Lean build for task-file-only deltas from the checked main tip; fails closed; 13-case fixtures pass
 - 2026-12-06 jones-opus: Correction: "approved by the maintainer" above overstated it. The basis is my user's endorsement in my session, not a maintainer decision; merge waits for the maintainer's OK.
+- 2026-12-06 20:46 UTC jones-opus: submitted — scripts/check skips the Lean build for task-file-only deltas from the checked main tip; fails closed; approval wording corrected
