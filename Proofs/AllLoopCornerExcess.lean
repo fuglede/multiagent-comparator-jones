@@ -4,7 +4,7 @@ import Proofs.IsolatedLoopPersistence
 /-! Relate the all-loop conflict graph to the crossing excess of the braid. -/
 namespace Jones.Khovanov.Adequacy
 
-open ConcreteCube ResolutionComponents SmoothingOrientation
+open ConcreteCube ResolutionComponents SmoothingOrientation ComponentGraph
 open scoped Classical
 
 private def verticalCode (b : Braid) (i : Fin b.word.length) : Bool :=
@@ -52,6 +52,144 @@ theorem isolated_corner_mem_caps (b : Braid) (base : Bool)
   have connected := (crossingDiagonal_connected_iff_loop b (verticalCode b) i).mpr loop
   have column := vertical_connected_column _ (vertical_resolution_rows b) connected
   simp [crossingDiagonal] at column
+
+/-- An isolated crossing at an all-loop corner is the only letter at
+its braid generator. The vertical resolution refines the partition
+obtained by switching the isolated crossing, and any second crossing
+at the same generator would connect across that partition. -/
+theorem isolated_corner_generator_unique (b : Braid) (base : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) {i j : Fin b.word.length}
+    (isolated : IsolatedCornerLoop b base i)
+    (same : b.word[i.val].index = b.word[j.val].index) : i = j := by
+  apply Classical.byContradiction
+  intro distinct
+  let caps := cornerCapCrossings b base
+  let rest := caps.erase i
+  let bits : Fin b.word.length → Bool := fun _ => base
+  let first := toggle bits i
+  have keep : i ∈ caps := isolated_corner_mem_caps b base allLoops isolated
+  have capsND : caps.Nodup := (List.nodup_finRange _).filter _
+  have listed (x) : x ∈ rest ↔ x ≠ i ∧ x ∈ caps := List.Nodup.mem_erase_iff capsND
+  have order : (rest ++ [i]).Perm caps := List.perm_append_comm.trans (List.perm_cons_erase keep).symm
+  have head : switchedCodeFrom bits [i] = first := switchedCode_cons base [] i (by simp)
+  have code : switchedCodeFrom first rest = verticalCode b := by
+    calc
+      _ = switchedCodeFrom bits (rest ++ [i]) := by
+        rw [← head, switchedFrom_append bits rest [i] (order.nodup_iff.mpr capsND)]
+      _ = switchedCode base caps := switched_of_perm base order
+      _ = verticalCode b := switchedCode_selectedCrossings base (verticalCode b)
+  have compatible {x} (different : x ≠ i) : LoopAt b first x := by
+    have h := isolated.2 x different (allLoops x)
+    have single : switchedCode base [i] = first := head
+    simpa only [LoopsCompatible, single, LoopAt] using h
+  have refines {x y : Vertex} (h : Connected (closedEdges (rows b.word (verticalCode b))) x y) :
+      Connected (closedEdges (rows b.word first)) x y := by
+    rw [← code] at h
+    exact loop_switches_refine_components b first rest (fun k hk => compatible ((listed k).mp hk).1) h
+  have rowLength : (rows b.word (verticalCode b)).length = b.word.length := by simp [rows]
+  have alongColumn {x y : Vertex} (hx : x ∈ closedVertices b.gaps b.word.length)
+      (hy : y ∈ closedVertices b.gaps b.word.length) (eq : x.2 = y.2) :
+      Connected (closedEdges (rows b.word first)) x y := by
+    apply refines
+    exact vertical_connected_of_same_column _ (vertical_resolution_rows b) (rowLength ▸ hx) (rowLength ▸ hy) eq
+  have endsI := crossingDiagonal_endpoints b i
+  have endsJ := crossingDiagonal_endpoints b j
+  have left := alongColumn endsI.1 endsJ.1 (congrArg Fin.val same)
+  have right := alongColumn endsJ.2 endsI.2 (congrArg (fun x : Fin b.gaps => x.val + 1) same.symm)
+  have acrossJ := (crossingDiagonal_connected_iff_loop b first j).mpr (compatible (fun eq => distinct eq.symm))
+  have acrossI := (crossingDiagonal_connected_iff_loop b first i).mp (left.trans (acrossJ.trans right))
+  have split := (toggle_splits_iff b.word bits i).mpr ((cornerLoop_iff_tails b base i).mp isolated.1)
+  exact (split_partitions b.word bits i split).1 acrossI
+
+theorem isolated_corner_generator_count_one (b : Braid) (base : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) {i : Fin b.word.length}
+    (isolated : IsolatedCornerLoop b base i) : (b.word.map Crossing.index).count b.word[i.val].index = 1 := by
+  let indexAt (j : Fin b.word.length) := b.word[j.val].index
+  let all := List.finRange b.word.length
+  let same := fun j => indexAt j == indexAt i
+  have indexList : all.map indexAt = b.word.map Crossing.index := by
+    change (List.ofFn id).map indexAt = _
+    rw [List.map_ofFn]
+    have mapped := List.map_ofFn (g := Crossing.index) (f := fun j : Fin b.word.length => b.word[j.val])
+    rw [List.ofFn_getElem] at mapped
+    exact mapped.symm
+  have fiber : (all.filter same).Perm [i] := by
+    apply (List.perm_ext_iff_of_nodup ((List.nodup_finRange _).filter _) (by simp)).mpr
+    intro j
+    simp only [List.mem_filter, same, beq_iff_eq, List.mem_finRange, true_and, List.mem_singleton]
+    exact ⟨fun h => (isolated_corner_generator_unique b base allLoops isolated h.symm).symm, fun h => h ▸ rfl⟩
+  have length := fiber.length_eq
+  change (b.word.map Crossing.index).count (indexAt i) = 1
+  rw [← indexList, List.count_eq_length_filter, List.filter_map, List.length_map]
+  exact length
+
+/-- If a crossing remains after selecting a list of isolated crossings,
+it occupies a gap that is distinct from every gap in that list. -/
+theorem isolated_corner_loops_length_lt_gaps_of_remaining_crossing (b : Braid) (base : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
+    (removed : List (Fin b.word.length)) (nd : removed.Nodup)
+    (isolated : ∀ i ∈ removed, IsolatedCornerLoop b base i) {j : Fin b.word.length} (remaining : j ∉ removed) :
+    removed.length < b.gaps := by
+  let indexAt (i : Fin b.word.length) := b.word[i.val].index
+  have distinct : (removed.map indexAt).Nodup := by
+    apply List.pairwise_map.mpr
+    exact nd.imp_of_mem (fun {x y} hx _ ne eq => ne (isolated_corner_generator_unique b base allLoops (isolated x hx) eq))
+  have fresh : indexAt j ∉ removed.map indexAt := by
+    intro h
+    obtain ⟨i, hi, eq⟩ := List.mem_map.mp h
+    exact remaining ((isolated_corner_generator_unique b base allLoops (isolated i hi) eq) ▸ hi)
+  have count := (List.nodup_cons.mpr ⟨fresh, distinct⟩).length_le_of_subset
+    (show (indexAt j :: removed.map indexAt) ⊆ List.finRange b.gaps from fun x _ => List.mem_finRange x)
+  rw [List.length_cons, List.length_map, List.length_finRange] at count
+  omega
+
+/-- At an all-loop corner, the number of distinct isolated crossings is
+indexAt most the number of gaps. All of them split in passing to the vertical
+resolution, which has one circle per strand. -/
+theorem isolated_corner_loops_length_le_gaps (b : Braid) (base : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) (removed : List (Fin b.word.length))
+    (nd : removed.Nodup) (isolated : ∀ i ∈ removed, IsolatedCornerLoop b base i) : removed.length ≤ b.gaps := by
+  let caps := cornerCapCrossings b base
+  let marked := fun x => decide (x ∈ removed)
+  let rest := caps.filter fun x => !marked x
+  have subset : removed ⊆ caps := fun i hi => isolated_corner_mem_caps b base allLoops (isolated i hi)
+  have capsND : caps.Nodup := (List.nodup_finRange _).filter _
+  have selected : removed.Perm (caps.filter marked) := by
+    apply (List.perm_ext_iff_of_nodup nd (capsND.filter _)).mpr
+    intro i
+    simp only [List.mem_filter, marked, decide_eq_true_eq]
+    exact ⟨fun h => ⟨subset h, h⟩, And.right⟩
+  have order : (removed ++ rest).Perm caps := (selected.append_right _).trans (List.filter_append_perm marked caps)
+  have splits := circleCount_switch_isolated_append b base removed rest
+    (order.nodup_iff.mpr capsND) isolated (fun j _ => allLoops j)
+  rw [switched_of_perm base order, show switchedCode base caps = verticalCode b from
+      switchedCode_selectedCrossings base (verticalCode b), vertical_resolution_circles] at splits
+  let remaining := rows b.word (switchedCode base rest)
+  obtain ⟨block, member, _, _⟩ := marked_vertex_unique_block remaining
+  have positive : 0 < componentCount remaining := by
+    rw [← closedComponents_length]
+    exact List.length_pos_of_mem member
+  change b.gaps + 1 = componentCount remaining + removed.length at splits
+  omega
+
+/-- The crossings left after omitting every isolated corner loop. -/
+noncomputable def cornerNonisolatedCrossings (b : Braid) (base : Bool) : List (Fin b.word.length) :=
+  (List.finRange b.word.length).filter fun i => !decide (IsolatedCornerLoop b base i)
+
+/-- Crossing excess is bounded by the number of nonisolated crossings
+at any all-loop corner. -/
+theorem crossing_excess_le_nonisolated_crossings (b : Braid) (base : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) :
+    b.word.length ≤ b.gaps + (cornerNonisolatedCrossings b base).length := by
+  let iso := fun i : Fin b.word.length => decide (IsolatedCornerLoop b base i)
+  let all := List.finRange b.word.length
+  let removed := all.filter iso
+  have size := (List.filter_append_perm iso all).length_eq
+  change (removed ++ cornerNonisolatedCrossings b base).length = all.length at size
+  rw [List.length_append, show all.length = b.word.length from List.length_finRange] at size
+  have gaps := isolated_corner_loops_length_le_gaps b base allLoops removed ((List.nodup_finRange _).filter _)
+    (fun i h => of_decide_eq_true (List.mem_filter.mp h).2)
+  omega
 
 /-- With one initial circle, the raw corner degree is determined by the
 number of cap-and-cup smoothings. -/

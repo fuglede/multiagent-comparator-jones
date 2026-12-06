@@ -54,3 +54,29 @@ Both detection modules and the new path deductions compiled and passed
 targeted kernel replay with Lean 4.36.0. The axiom audit reported only
 the three Comparator-permitted axioms. The build reused the existing
 bounded-search certificates from source-matched caches. Task lint passed.
+
+## Removing isolated crossings by Markov moves
+
+At an all-loop corner, each isolated crossing is the only letter at
+its braid generator. After switching that crossing, the all-vertical
+resolution refines the resulting partition into circles. Vertices in
+a vertical column are connected. Another crossing at the same
+generator would therefore connect the two endpoints of the isolated
+crossing in the split partition, contradicting isolation.
+[Generator uniqueness](../Proofs/AllLoopCornerExcess.lean)
+
+The singleton-cut Markov move preserves the multiplicity of each
+surviving generator under the order-preserving relabeling. It can
+therefore remove all the isolated crossings in succession. The
+resulting Markov-equivalent word has exactly as many letters as the
+original corner has nonisolated crossings. The ten-crossing detection
+theorem now applies to all-loop corners with at most ten nonisolated
+crossings, including the four-type path cases where the first inward
+coefficient vanishes. [Singleton count preservation](../Proofs/SingletonCollapseCounts.lean) ·
+[Collapse and detection](../Proofs/AllLoopIsolatedCollapse.lean)
+
+The new results and both preceding detection modules passed targeted
+kernel replay with Lean 4.36.0. The axiom audit reported only the three
+Comparator-permitted axioms. A small example checks the removal of two
+singleton generators while retaining a repeated generator. Task lint
+passed.

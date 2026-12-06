@@ -138,6 +138,20 @@ private theorem vertical_connect_row0 (rows : List (Fin n × Routing))
     rw [allV rows[r] (List.getElem_mem ..)]
     exact rowEdge_vertical r _ x hx
 
+/-- In the all-vertical resolution the vertices in a column are connected. -/
+theorem vertical_connected_of_same_column (rows : List (Fin n × Routing))
+    (allV : ∀ row ∈ rows, row.2 = .vertical) {a b : Vertex}
+    (ha : a ∈ closedVertices n rows.length) (hb : b ∈ closedVertices n rows.length) (column : a.2 = b.2) :
+    Connected (closedEdges rows) a b := by
+  obtain ⟨ar, ac⟩ := mem_closedVertices.mp ha
+  obtain ⟨br, bc⟩ := mem_closedVertices.mp hb
+  have first := vertical_connect_row0 rows allV a.1 a.2 ar (Nat.lt_succ_of_le ac)
+  have second := vertical_connect_row0 rows allV b.1 b.2 br (Nat.lt_succ_of_le bc)
+  have second' : Connected (closedEdges rows) (0, a.2) b := by
+    rw [column]
+    exact second
+  exact first.symm.trans second'
+
 theorem vertical_connected_column (rows : List (Fin n × Routing))
     (allV : ∀ row ∈ rows, row.2 = .vertical) {a b : Vertex}
     (path : Connected (closedEdges rows) a b) : a.2 = b.2 := by
