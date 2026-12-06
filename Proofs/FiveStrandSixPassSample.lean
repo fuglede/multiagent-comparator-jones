@@ -144,21 +144,26 @@ private def replayTable : List (SignMask × Nat) := [
 
 def replayedMasks : List SignMask := replayTable.map Prod.fst
 
-private def checkReplay (row : SignMask × Nat) : Bool :=
-  (decodeReplay 128 row.2).any (checkTo ⟨4,signedWord row.1⟩ BraidMarkovReplayWithCuts.atUnknot)
+/-- Check a packed path from a six-pass signing to the one-strand unknot. -/
+def checkPackedReplay (mask : SignMask) (packed : Nat) : Bool :=
+  (decodeReplay 128 packed).any (checkTo ⟨4,signedWord mask⟩ BraidMarkovReplayWithCuts.atUnknot)
+
+theorem isUnknot_of_checkPackedReplay {mask : SignMask} {packed : Nat}
+    (accepted : checkPackedReplay mask packed = true) : IsUnknot ⟨4,signedWord mask⟩ := by
+  cases decoded : decodeReplay 128 packed with
+  | none => simp only [checkPackedReplay, decoded, Option.any_none, Bool.false_eq_true] at accepted
+  | some edits =>
+    exact isUnknot_of_replay_to_unknot (by simpa only [checkPackedReplay, decoded, Option.any_some] using accepted)
 
 set_option maxHeartbeats 3000000 in
-private theorem replays_checked : replayTable.all checkReplay = true := by decide +kernel
+private theorem replays_checked : replayTable.all (fun (mask,packed) => checkPackedReplay mask packed) = true := by
+  decide +kernel
 
 theorem isUnknot_of_replayed {mask : SignMask} (member : mask ∈ replayedMasks) : IsUnknot ⟨4,signedWord mask⟩ := by
   obtain ⟨⟨source,packed⟩,row,equal⟩ := List.mem_map.mp member
   change source = mask at equal
   subst source
-  have accepted := List.all_eq_true.mp replays_checked (mask,packed) row
-  cases decoded : decodeReplay 128 packed with
-  | none => simp only [checkReplay, decoded, Option.any_none, Bool.false_eq_true] at accepted
-  | some edits =>
-    exact isUnknot_of_replay_to_unknot (by simpa only [checkReplay, decoded, Option.any_some] using accepted)
+  exact isUnknot_of_checkPackedReplay (List.all_eq_true.mp replays_checked (mask,packed) row)
 
 theorem unit_of_replayed {mask : SignMask} (member : mask ∈ replayedMasks) :
     jonesCoefficient ⟨4,signedWord mask⟩ = oneCoefficient :=

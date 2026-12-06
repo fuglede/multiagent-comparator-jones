@@ -608,3 +608,22 @@ checked unknot paths. The kernel also checks the moment vector
 `(1,0,0,0,-110592)` for signing code `12930071`, which the fourth
 moment excludes. Both skein identities and the moment transfer passed
 targeted kernel replay and the permitted-axiom audit.
+
+## Exact Jones constraints on several crossing switches
+
+`JonesCrossingCube.lean` allows any number of independent crossing sign
+choices at any braid width. If all signings have the same polynomial
+`F`, deleting the variable crossings gives `(-A² - A⁻²)^k F`, where
+`k` is the number of variables. If all but one signing have polynomial
+`F`, the last signing has `F` exactly when the fully smoothed braid has
+that prescribed polynomial. The proof iterates the exact single-crossing
+skein criterion. When `F` is the constant one, the fully smoothed braid
+must have `k + 1` components if the last corner also has unit Jones.
+
+`FiveStrandSixPassCrossingSquare.lean` checks a square obtained by
+varying crossing positions 20 and 22 in signing code `3098638`. Three
+corners have Markov paths to the unknot. The 22-crossing smoothing has
+three components. Its coefficient of `A⁻⁴` is zero, while the required
+unlink coefficient is one. That coefficient of the smaller braid
+excludes unit Jones at the fourth corner. The examples, kernel replay,
+and the permitted-axiom audit passed.
