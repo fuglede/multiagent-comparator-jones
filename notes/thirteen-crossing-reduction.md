@@ -105,3 +105,9 @@ One two-order computation reached its twenty-second cap and was split into separ
 ## The profile with four copies of the second generator
 
 Lean checks all 37 unsigned orders of `[2, 4, 2, 3, 2]` and verifies that all seven surviving signings shorten to at most twelve crossings. A native Lean search produced six Artin and Markov recipes. The seventh was found in band generators and translated to Artin moves. All unsigned and signed batches passed the twenty-second cap. The audited reduction leaves ten four-strand and thirteen six-strand profiles and uses only the Comparator-permitted axioms. [Profile cover](../Proofs/ThirteenCrossingHintedProfiles/Profile24232.lean) [Remaining cases](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
+
+## Two covers with four copies of the third generator
+
+Lean checks all 49 unsigned orders of `[2, 2, 4, 3, 2]` and all 50 of `[2, 3, 4, 2, 2]`. The packed scan returned 16 and 14 signings respectively. Band-generator searches supplied nine missing recipes. After translation to Artin and Markov moves, Lean checks that every surviving signing shortens to at most twelve crossings. Two large unsigned checks for `[2, 2, 4, 3, 2]` were split at the penultimate generator to meet the twenty-second cap. [Cover with 49 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile22432.lean) [Cover with 50 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile23422.lean)
+
+The kernel audit checked both covers and the resulting reduction with only the Comparator-permitted axioms. Ten four-strand and eleven six-strand profiles remain. [Remaining cases](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
