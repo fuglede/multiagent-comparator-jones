@@ -42,31 +42,17 @@ private theorem eval_difference (x s z : Int) (b f : HornerPolynomial) :
     (HornerPolynomial.eval_const x) (HornerPolynomial.eval_add x) (HornerPolynomial.eval_sub x)
     (HornerPolynomial.eval_mul x) s z b f
 
--- The coefficient length depends only on the arithmetic operations and
--- the input lengths. Keeping it as a coefficient algebra lets the same
--- transfer compute the two interpolation lengths.
-private structure CoefficientLength where
-  size : Nat
-
-private instance : Add CoefficientLength := ⟨fun a b => ⟨max a.size b.size⟩⟩
-private instance : Sub CoefficientLength := ⟨fun a b => ⟨max a.size b.size⟩⟩
-private instance : Mul CoefficientLength := ⟨fun a b =>
-  ⟨if a.size=0 then 0 else a.size-1+max 1 b.size⟩⟩
-
-private def lengthConst (_ : Int) : CoefficientLength := ⟨1⟩
-
-private def coefficientLength (p : HornerPolynomial) : CoefficientLength := ⟨p.coefficients.length⟩
+open HornerPolynomial (CoefficientLength coefficientLength)
 
 private theorem length_difference (s z : Int) (b f : HornerPolynomial) :
     coefficientLength (difference HornerPolynomial.const s z b f) =
-      difference lengthConst s z (coefficientLength b) (coefficientLength f) :=
-  map_difference coefficientLength HornerPolynomial.const lengthConst (fun _ => rfl)
-    (fun p q => congrArg CoefficientLength.mk (HornerPolynomial.coefficients_length_add p q))
-    (fun p q => congrArg CoefficientLength.mk (HornerPolynomial.coefficients_length_sub p q))
-    (fun p q => congrArg CoefficientLength.mk (HornerPolynomial.coefficients_length_mul p q)) s z b f
+      difference CoefficientLength.const s z (coefficientLength b) (coefficientLength f) :=
+  map_difference coefficientLength HornerPolynomial.const CoefficientLength.const
+    HornerPolynomial.coefficientLength_const HornerPolynomial.coefficientLength_add
+    HornerPolynomial.coefficientLength_sub HornerPolynomial.coefficientLength_mul s z b f
 
-private def secondLength (s z : Int) : Nat := (difference lengthConst s z ⟨2⟩ ⟨1⟩).size
-private def sixthLength (s z : Int) : Nat := (difference lengthConst s z ⟨1⟩ ⟨2⟩).size
+private def secondLength (s z : Int) : Nat := (difference CoefficientLength.const s z ⟨2⟩ ⟨1⟩).size
+private def sixthLength (s z : Int) : Nat := (difference CoefficientLength.const s z ⟨1⟩ ⟨2⟩).size
 
 private def checkGrid (s z : Int) : Bool :=
   (List.range (secondLength s z)).all fun b => (List.range (sixthLength s z)).all fun f =>

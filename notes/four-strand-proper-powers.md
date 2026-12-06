@@ -1632,6 +1632,32 @@ A unit-Jones candidate has zero third trace derivative. In the zero
 row, `B` and `B+1` are both nonzero by the longer-run bounds, so this
 would give a root of the excluded quadratic. The first-fourth
 representative `(0,3)` therefore has normalized first-generator sum
-two. Its sum-two row and the representatives `(0,4)` and `(1,4)`
-remain open. Targeted elaboration, kernel replay, the permitted-axiom
-audit, task lint, and whitespace checks passed.
+two. Targeted elaboration, kernel replay, the permitted-axiom audit,
+task lint, and whitespace checks passed.
+
+## The sum-two row
+
+In this row, write `C` and `F` for the normalized third and sixth
+exponents, and let `D=5-2*z`. The second derivative equation is
+`4*C^2+(6-4*z)*C+D*(F-1)=0`. The packed bands force the normalized
+second and third exponents to have opposite signs. Combining this
+sign condition with the area and second derivative equations gives
+`C ≤ -3`.
+
+Integrality of `F` forces `C` to have residue zero or one modulo `D`.
+Write `C = r-D*u` with `u ≥ 0`, taking the largest `r ≤ -3` in each
+residue class. The four choices `(z,r)` are `(0,-5)`, `(0,-4)`,
+`(1,-3)`, and `(1,-5)`. The sixth exponent is a quadratic polynomial
+in `u` on each curve.
+
+Lean proves that minus the scaled third derivative times `D^4` is
+a polynomial with positive coefficients in `-3-C`. It certifies the
+identity using the stored coefficient length fifteen and fifteen exact
+evaluations for each curve and each common sign. The consecutive-root
+theorem extends the identity to all integer `u`. The strict sign then
+contradicts the vanishing third derivative required by unit Jones.
+
+This excludes `(0,3)` and its prefix reflection `(2,5)`. The
+representatives `(0,4)` and `(1,4)` remain. Targeted elaboration,
+kernel replay, the permitted-axiom audit, task lint, and whitespace
+checks passed.

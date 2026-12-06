@@ -350,6 +350,35 @@ theorem coefficients_length_mul (p q : HornerPolynomial) :
     (p*q).coefficients.length = if p.coefficients.length=0 then 0
       else p.coefficients.length-1+max 1 q.coefficients.length := length_mulCoefficients ..
 
+/-- Coefficient lengths with the operations induced by the Horner representation. -/
+structure CoefficientLength where
+  size : Nat
+
+instance : Add CoefficientLength := ⟨fun a b => ⟨max a.size b.size⟩⟩
+instance : Sub CoefficientLength := ⟨fun a b => ⟨max a.size b.size⟩⟩
+instance : Mul CoefficientLength := ⟨fun a b =>
+  ⟨if a.size=0 then 0 else a.size-1+max 1 b.size⟩⟩
+
+/-- An integer constant is stored with one coefficient. -/
+def CoefficientLength.const (_ : Int) : CoefficientLength := ⟨1⟩
+
+/-- Specialize an operation on Horner polynomials to stored coefficient lengths. -/
+def coefficientLength (p : HornerPolynomial) : CoefficientLength := ⟨p.coefficients.length⟩
+
+theorem coefficientLength_const (a : Int) : coefficientLength (const a) = CoefficientLength.const a := rfl
+
+theorem coefficientLength_add (p q : HornerPolynomial) :
+    coefficientLength (p+q) = coefficientLength p+coefficientLength q :=
+  congrArg CoefficientLength.mk (coefficients_length_add p q)
+
+theorem coefficientLength_sub (p q : HornerPolynomial) :
+    coefficientLength (p-q) = coefficientLength p-coefficientLength q :=
+  congrArg CoefficientLength.mk (coefficients_length_sub p q)
+
+theorem coefficientLength_mul (p q : HornerPolynomial) :
+    coefficientLength (p*q) = coefficientLength p*coefficientLength q :=
+  congrArg CoefficientLength.mk (coefficients_length_mul p q)
+
 private def differenceQuotient (r : Int) : List Int → List Int
   | [] => []
   | [_] => []
@@ -404,6 +433,23 @@ theorem eval_eq_zero_of_initial (p : HornerPolynomial) (n : Nat) (size : p.coeff
   apply eval_zero_of_interval n p.coefficients 0 size _ x
   intro i hi
   simpa [eval] using zeros i hi
+
+private theorem evaluate_nonneg_of_coefficients (x : Int) (nonneg : 0 ≤ x) (p : List Int)
+    (coeffs : ∀ c ∈ p, 0 ≤ c) : 0 ≤ evaluate x p := by
+  induction p with
+  | nil => simp [evaluate]
+  | cons a rest ih =>
+    have tail : 0 ≤ x*evaluate x rest := Int.mul_nonneg nonneg (ih fun c mem => coeffs c (by simp [mem]))
+    have head : 0 ≤ a := coeffs a (by simp)
+    simpa [evaluate] using Int.add_nonneg head tail
+
+/-- A positive constant coefficient and nonnegative higher coefficients
+give a strictly positive value at every nonnegative integer. -/
+theorem eval_pos_of_coefficients (x a : Int) (p : List Int) (nonneg : 0 ≤ x) (positive : 0 < a)
+    (coeffs : ∀ c ∈ p, 0 ≤ c) : 0 < (HornerPolynomial.mk (a::p)).eval x := by
+  change 0 < a+x*evaluate x p
+  have tail := Int.mul_nonneg nonneg (evaluate_nonneg_of_coefficients x nonneg p coeffs)
+  omega
 
 end HornerPolynomial
 end Jones

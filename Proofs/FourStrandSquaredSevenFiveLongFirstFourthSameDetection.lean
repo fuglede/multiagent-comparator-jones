@@ -10,7 +10,9 @@ open Lean.Grind
 
 private def normalizeDifference (s z : Int) : Int := if s=1 then z else 1-z
 
-private theorem normalized_data (s b c d e f g z : Int) (short : s=1 ∨ s= -1) (same : d=s)
+/-- Normalize the area, second derivative, and signed exponents when
+the two single squares have the same sign. -/
+theorem fiveLongFirstFourthSame_normalized_data (s b c d e f g z : Int) (short : s=1 ∨ s= -1) (same : d=s)
     (difference : z=0 ∨ z=1) (opposite : b*c < 0) (terminal : 0 < b*g)
     (area : s*b+(s+c)*d+(s+c+e)*f=0)
     (balance : s+c+e+g-(b+d+f)=z)
@@ -103,6 +105,34 @@ private theorem signed_products (b c g : Int) (nonzeroB : b ≠ 0)
     have gPositive := Int.pos_of_sign_eq_one (same.symm.trans bSign)
     exact ⟨Int.mul_neg_of_pos_of_neg bPositive cNegative,Int.mul_pos bPositive gPositive⟩
 
+/-- The packed sign profile forces opposite second and third exponents
+and equal signs for the second and terminal exponents. -/
+theorem squared_first_seven_unitJones_fiveLong_first_fourth_products
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (bounds : ∀ k : Fin 7, let r := (#v[a,b,c,d,e,f,g])[k.val]
+      if k = 0 ∨ k = 3 then r.copies = 1 else 3 ≤ r.copies)
+    (same : d.signedCopies=a.signedCopies)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    b.signedCopies*c.signedCopies<0 ∧ 0<b.signedCopies*g.signedCopies := by
+  let s := a.signedCopies
+  have shortA : s=1 ∨ s= -1 := a.signedCopies_of_single_square (bounds 0)
+  have shortD : d.signedCopies=1 ∨ d.signedCopies= -1 := d.signedCopies_of_single_square (bounds 3)
+  have survived := sevenFiveLongPairSurvivors_mem_of_unitJones v a b c d e f g
+    ha hb hc hd he hf hg positive factor 0 3 bounds unit
+  have capSigns := List.all_eq_true.mp sevenFiveLongPairSurvivors_zero_three_same _ survived
+  change ((capSquaredExponent 3 s != capSquaredExponent 3 d.signedCopies) ||
+    ((capSquaredExponent 3 b.signedCopies).sign == (capSquaredExponent 3 g.signedCopies).sign &&
+      (capSquaredExponent 3 b.signedCopies).sign == -(capSquaredExponent 3 c.signedCopies).sign)) = true at capSigns
+  rw [cap_unit _ shortA,cap_unit _ shortD,same] at capSigns
+  have signs : b.signedCopies.sign=g.signedCopies.sign ∧ b.signedCopies.sign= -c.signedCopies.sign := by
+    simpa [s,capSquaredExponent_sign 3 (by decide : 0 < (3 : Nat))] using capSigns
+  exact signed_products b.signedCopies c.signedCopies g.signedCopies
+    (b.signedCopies_ne_zero (positive b (by simp))) signs.2 signs.1
+
 /-- At the first-fourth representative, a unit-Jones candidate has
 normalized prefix first-generator sum zero or two. -/
 theorem squared_first_seven_unitJones_fiveLong_first_fourth_sum_zero_or_two
@@ -126,23 +156,13 @@ theorem squared_first_seven_unitJones_fiveLong_first_fourth_sum_zero_or_two
   let Z := normalizeDifference s z
   let w := fiveLongFirstFourthSameExponents s E F Z C
   have shortA : s=1 ∨ s= -1 := a.signedCopies_of_single_square (bounds 0)
-  have shortD : d.signedCopies=1 ∨ d.signedCopies= -1 := d.signedCopies_of_single_square (bounds 3)
   have same := squared_first_seven_unitJones_fiveLong_first_fourth_sameSign
     v a b c d e f g ha hb hc hd he hf hg positive factor bounds unit
-  have survived := sevenFiveLongPairSurvivors_mem_of_unitJones v a b c d e f g
-    ha hb hc hd he hf hg positive factor 0 3 bounds unit
-  have capSigns := List.all_eq_true.mp sevenFiveLongPairSurvivors_zero_three_same _ survived
-  change ((capSquaredExponent 3 s != capSquaredExponent 3 d.signedCopies) ||
-    ((capSquaredExponent 3 b.signedCopies).sign == (capSquaredExponent 3 g.signedCopies).sign &&
-      (capSquaredExponent 3 b.signedCopies).sign == -(capSquaredExponent 3 c.signedCopies).sign)) = true at capSigns
-  rw [cap_unit _ shortA,cap_unit _ shortD,same] at capSigns
-  have signs : b.signedCopies.sign=g.signedCopies.sign ∧ b.signedCopies.sign= -c.signedCopies.sign := by
-    simpa [s,capSquaredExponent_sign 3 (by decide : 0 < (3 : Nat))] using capSigns
-  have ⟨opposite,terminal⟩ := signed_products b.signedCopies c.signedCopies g.signedCopies
-    (b.signedCopies_ne_zero (positive b (by simp))) signs.2 signs.1
+  have ⟨opposite,terminal⟩ := squared_first_seven_unitJones_fiveLong_first_fourth_products
+    v a b c d e f g ha hb hc hd he hf hg positive factor bounds same unit
   have ⟨area,difference⟩ := squared_first_seven_run_moments v a b c d e f g ha hb hc hd he hf hg factor unit
   have core := squared_first_seven_run_second_core_zero v a b c d e f g ha hb hc hd he hf hg factor unit
-  have ⟨normDiff,δBound,bValue,bOpp,gPos,factored,exponents⟩ := normalized_data s b.signedCopies c.signedCopies
+  have ⟨normDiff,δBound,bValue,bOpp,gPos,factored,exponents⟩ := fiveLongFirstFourthSame_normalized_data s b.signedCopies c.signedCopies
     d.signedCopies e.signedCopies f.signedCopies g.signedCopies z shortA same difference opposite terminal area rfl core
   change s*x=0 ∨ s*x=2
   by_cases zero : s*x=0
