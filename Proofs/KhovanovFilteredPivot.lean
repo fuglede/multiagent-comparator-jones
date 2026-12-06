@@ -119,6 +119,16 @@ theorem retract_above {q step : Int} {v : Vector α}
     (support : Above grade q v) : Above (fun a : e.Surviving => grade a.val) q (e.retract v) :=
   fun a ha => e.project_above gap shift support a.val ha
 
+theorem inclusion_above {q step : Int} {v : Vector e.Surviving}
+    (gap : grade e.target - grade e.source ≤ step) (shift : RaisesFiltration grade step d₀)
+    (support : Above (fun a : e.Surviving => grade a.val) q v) : Above grade q (e.inclusion v) :=
+  e.project_above gap shift (e.extend_above support)
+
+theorem homotopy_above {q step : Int} {v : Vector α}
+    (gap : grade e.target - grade e.source ≤ step) (support : Above grade q v) :
+    Above grade (q - step) (e.h v) :=
+  e.h_lowers_filtration gap (by simpa only [Int.sub_add_cancel] using support)
+
 /-- Cancellation at the least available filtration increase induces a filtered map on homology. -/
 theorem fromHomology_above {step q : Int} (gap : grade e.target - grade e.source ≤ step)
     (shift : RaisesFiltration grade step d₀) {h : d₀.Homology} (support : d₀.classAbove grade q h) :
@@ -132,7 +142,7 @@ theorem onHomology_above {step q : Int} (gap : grade e.target - grade e.source �
     (support : e.reduced.classAbove (fun a : e.Surviving => grade a.val) q h) :
     d₀.classAbove grade q (e.onHomology h) := by
   obtain ⟨u, hu, rfl⟩ := support
-  refine ⟨⟨e.inclusion u.val, ?_⟩, e.project_above gap shift (e.extend_above hu), rfl⟩
+  refine ⟨⟨e.inclusion u.val, ?_⟩, e.inclusion_above gap shift hu, rfl⟩
   rw [← e.include_chain, u.property, e.inclusion_zero]
 
 theorem classAbove_cancel_iff {step q : Int} (gap : grade e.target - grade e.source ≤ step)
