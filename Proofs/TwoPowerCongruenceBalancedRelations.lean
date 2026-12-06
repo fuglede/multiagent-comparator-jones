@@ -436,16 +436,53 @@ theorem signedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r 
         (fun s => chosenWeight groups s * y (signedPairSourceClass a b s))) =
       b i - dot (List.finRange c) (a i) (fun s => chosenWeight groups s * y (signedPairSourceClass a b s)) by omega] at residual
 
+/- Materialize the signs and classes before constructing the reduced rows.
+  The support graph and component solver share these rows. -/
+private def signedPairPackedSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (Fin r → Fin (signedPairColumnCount a b) → Int) × (Fin r → Int) :=
+  let groups := signBlocks a b
+  let keys := columnKeys groups c
+  let weights := Array.ofFn (chosenWeight groups : Fin c → Int)
+  let classify : Fin c → Fin (signedPairColumnCount a b) :=
+    projectToKey groups keys (chosenIndex_mem a b)
+  let classes := Array.ofFn fun s => (classify s).val
+  packSystem fun i => (fun j : Fin (signedPairColumnCount a b) => dot (List.finRange c) (a i) (fun s =>
+    if classes[s.val]'(by simp [classes]) = j.val then
+      weights[s.val]'(by simp [weights]) else 0), b i)
+
+private theorem signedPairPackedSystem_eq (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    signedPairPackedSystem a b = (signedPairCollapseMatrix a b,b) := by
+  apply Prod.ext
+  · funext i j
+    change (signedPairPackedSystem a b).1 i j = signedPairCollapseMatrix a b i j
+    rw [signedPairCollapseMatrix_apply]
+    simp only [signedPairPackedSystem,packSystem_matrix,Array.getElem_ofFn]
+    congr 1
+    funext s
+    change (if (signedPairSourceClass a b s).val = j.val then _ else _) = _
+    by_cases same : signedPairSourceClass a b s = j
+    · simp [same]
+    · have values : (signedPairSourceClass a b s).val ≠ j.val := fun h => same (Fin.ext h)
+      simp [same,values]
+  · funext i
+    simp only [signedPairPackedSystem,packSystem_target]
+
 /-- Exact threshold computed after collapsing zero-target pair rows. -/
 def signedPairCollapseThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
-  componentThreshold (signedPairCollapseMatrix a b) b
+  let packed := signedPairPackedSystem a b
+  componentThreshold packed.1 packed.2
+
+theorem signedPairCollapseThreshold_eq_components (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    signedPairCollapseThreshold a b = componentThreshold (signedPairCollapseMatrix a b) b := by
+  rw [signedPairCollapseThreshold,signedPairPackedSystem_eq]
 
 theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
     signedPairCollapseThreshold a b = threshold r c a b := by
   apply eq_of_allows_iff
   intro j
-  rw [signedPairCollapseThreshold,componentThreshold_eq_threshold,← threshold_valid,← threshold_valid]
+  rw [signedPairCollapseThreshold_eq_components,componentThreshold_eq_threshold,
+    ← threshold_valid,← threshold_valid]
   exact signedPairCollapse_soluble_iff a b unitMatrix j
 
 /-- Number of original columns represented by a reduced variable. -/
@@ -536,8 +573,10 @@ theorem exists_large_signedPair_class_of_finite (a : Fin r → Fin c → Int) (b
     (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
     (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
     ∃ j, 2^e ≤ signedPairClassSize a b j := by
-  have collapsed := (componentThreshold_eq_threshold (signedPairCollapseMatrix a b) b).symm.trans
-    ((signedPairCollapseThreshold_eq_threshold a b unitMatrix).trans finite)
+  have collapsed : threshold r _ (signedPairCollapseMatrix a b) b = some e := by
+    rw [← componentThreshold_eq_threshold,← signedPairCollapseThreshold_eq_components,
+      signedPairCollapseThreshold_eq_threshold a b unitMatrix]
+    exact finite
   obtain ⟨i,k,j,_,divisible,fails⟩ :=
     threshold_one_column_residual_of_active_blocks (signedPairCollapseMatrix a b) b width
       unitTarget e collapsed positive
@@ -607,8 +646,10 @@ theorem signedPair_class_bounds_of_finite (a : Fin r → Fin c → Int) (b : Fin
     (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
     (∃ s, 2^e ≤ signedPairClassSize a b s) ∨
       ∃ s t, s ≠ t ∧ 2^e ≤ 2 * signedPairClassSize a b s * signedPairClassSize a b t := by
-  have collapsed := (componentThreshold_eq_threshold (signedPairCollapseMatrix a b) b).symm.trans
-    ((signedPairCollapseThreshold_eq_threshold a b unitMatrix).trans finite)
+  have collapsed : threshold r _ (signedPairCollapseMatrix a b) b = some e := by
+    rw [← componentThreshold_eq_threshold,← signedPairCollapseThreshold_eq_components,
+      signedPairCollapseThreshold_eq_threshold a b unitMatrix]
+    exact finite
   rcases threshold_small_column_obstruction_of_active_blocks (signedPairCollapseMatrix a b) b width
       unitTarget e collapsed positive with ⟨i,k,s,_,nonzero,divides⟩ | ⟨i,j,k,s,t,hi,ne,nonzero,divides⟩
   · exact .inl ⟨s,Nat.le_trans (order_le_natAbs nonzero divides)

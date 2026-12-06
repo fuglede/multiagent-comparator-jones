@@ -398,12 +398,14 @@ def prunedSignedPairColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int
 /-- Peel unit leaves, collapse signed pair relations, and solve the
 remaining support components. -/
 def prunedSignedPairCollapseThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
-  let core := prunedIndices a b
-  signedPairCollapseThreshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+  let packed := packSystem fun i => (a i,b i)
+  let core := prunedIndices packed.1 packed.2
+  signedPairCollapseThreshold (restrictMatrix packed.1 core.1 core.2) (packed.2 ∘ selected core.1)
 
 theorem prunedSignedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
     prunedSignedPairCollapseThreshold a b = threshold r c a b := by
+  rw [prunedSignedPairCollapseThreshold,packSystem_eq]
   let core := prunedIndices a b
   have exactCollapse := signedPairCollapseThreshold_eq_threshold
     (restrictMatrix a core.1 core.2) (b ∘ selected core.1)

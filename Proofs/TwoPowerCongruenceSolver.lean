@@ -32,6 +32,38 @@ def tabulate (f : Fin n → α) : Fin n → α :=
 theorem tabulate_eq (f : Fin n → α) (i : Fin n) : tabulate f i = f i := by
   simp [tabulate]
 
+private abbrev Table (n : Nat) (α : Type) := { values : Array α // values.size = n }
+
+private def makeTable (f : Fin n → α) : Table n α :=
+  ⟨Array.ofFn f,by simp⟩
+
+private def readTable (table : Table n α) (i : Fin n) : α :=
+  table.val[i.val]'(by rw [table.property]; exact i.isLt)
+
+private theorem readTable_makeTable (f : Fin n → α) (i : Fin n) :
+    readTable (makeTable f) i = f i := by
+  simp [readTable,makeTable]
+
+/-- Materialize both parts of each equation before returning the two lookups.
+The lookups share the array of equations. -/
+def packSystem (f : Fin r → (Fin c → Int) × Int) : Matrix r c × (Fin r → Int) :=
+  let rows := makeTable fun i =>
+    let row := f i
+    (makeTable row.1,row.2)
+  (fun i s => readTable (readTable rows i).1 s,fun i => (readTable rows i).2)
+
+theorem packSystem_matrix (f : Fin r → (Fin c → Int) × Int) (i : Fin r) (s : Fin c) :
+    (packSystem f).1 i s = (f i).1 s := by
+  simp only [packSystem,readTable_makeTable]
+
+theorem packSystem_target (f : Fin r → (Fin c → Int) × Int) (i : Fin r) :
+    (packSystem f).2 i = (f i).2 := by
+  simp only [packSystem,readTable_makeTable]
+
+theorem packSystem_eq (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    packSystem (fun i => (a i,b i)) = (a,b) :=
+  Prod.ext (funext fun _ => funext (packSystem_matrix _ _)) (funext (packSystem_target _))
+
 private def odd (a : Int) : Bool := a % 2 == 1
 
 private theorem even_of_not_odd (a : Int) (h : ¬ odd a = true) : a = 2 * (a / 2) := by
@@ -509,7 +541,7 @@ private def eliminateRow (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : F
   let target := a i s * b k - a k s * b i
   let entry (t : Fin c) := a i s * a k t - a k s * a i t
   let d := oddContent (target :: (List.finRange c).map entry)
-  (tabulate fun t => entry t / d, target / d)
+  (fun t => entry t / d, target / d)
 
 private theorem eliminateRow_spec (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : Fin c)
     (k : Fin r) :
@@ -521,7 +553,7 @@ private theorem eliminateRow_spec (a : Matrix r c) (b : Fin r → Int) (i : Fin 
   refine ⟨oddContent xs, oddContent_odd xs, ?_, fun t => ?_⟩
   · have divides : oddContent xs ∣ target := oddContent_dvd (show target ∈ xs from List.mem_cons_self)
     exact (Int.mul_ediv_cancel' divides).symm
-  · simp only [eliminateRow, tabulate_eq]
+  · simp only [eliminateRow]
     exact (Int.mul_ediv_cancel' (oddContent_dvd
       (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨t, List.mem_finRange t, rfl⟩) : entry t ∈ xs))).symm
 
@@ -635,25 +667,21 @@ private theorem mass_double {rows : List (Fin r)} {a a' : Matrix r c} {b b' : Fi
   | nil => rfl
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih, Nat.mul_add]
 
-private def halfMatrix (a : Matrix r c) : Matrix r c :=
-  tabulate fun i => tabulate fun s => a i s / 2
-
-private def halfTarget (b : Fin r → Int) : Fin r → Int :=
-  tabulate fun i => b i / 2
+private def halfSystem (a : Matrix r c) (b : Fin r → Int) : Matrix r c × (Fin r → Int) :=
+  packSystem fun i => (fun s => a i s / 2, b i / 2)
 
 private def eliminationMatrix (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : Fin c) :
     Matrix r c × (Fin r → Int) :=
-  let data := tabulate (eliminateRow a b i s)
-  (fun k => (data k).1, fun k => (data k).2)
+  packSystem (eliminateRow a b i s)
 
 private theorem threshold_halving_decreases {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
     (he : oddEntry rows a = none) (hb : rows.find? (fun i => odd (b i)) = none)
-    (nz : ¬ allZero rows a b = true) : mass rows (halfMatrix a) (halfTarget b) < mass rows a b := by
-  have evenTarget (i : Fin r) (hi : i ∈ rows) : b i = 2 * halfTarget b i := by
-    rw [halfTarget, tabulate_eq]
+    (nz : ¬ allZero rows a b = true) : mass rows (halfSystem a b).1 (halfSystem a b).2 < mass rows a b := by
+  have evenTarget (i : Fin r) (hi : i ∈ rows) : b i = 2 * (halfSystem a b).2 i := by
+    rw [halfSystem,packSystem_target]
     exact even_of_not_odd _ (List.find?_eq_none.mp hb i hi)
-  have evenMatrix (i : Fin r) (hi : i ∈ rows) (s : Fin c) : a i s = 2 * halfMatrix a i s := by
-    simp only [halfMatrix, tabulate_eq]
+  have evenMatrix (i : Fin r) (hi : i ∈ rows) (s : Fin c) : a i s = 2 * (halfSystem a b).1 i s := by
+    simp only [halfSystem,packSystem_matrix]
     exact oddEntry_none he i hi s
   have double := mass_double evenMatrix evenTarget
   have positive := mass_pos nz
@@ -669,7 +697,9 @@ private def thresholdAux (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → I
     | some _ => some 0
     | none =>
       if _hz : allZero rows a b then none
-      else (thresholdAux rows (halfMatrix a) (halfTarget b)).map Nat.succ
+      else
+        let half := halfSystem a b
+        (thresholdAux rows half.1 half.2).map Nat.succ
 termination_by (rows.length, mass rows a b)
 decreasing_by
   · apply Prod.Lex.left
@@ -682,7 +712,8 @@ decreasing_by
 /-- Greatest exponent for which the equations are soluble modulo
 a power of two. An absent value means every exponent works. -/
 def threshold (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
-  thresholdAux (List.finRange r) (tabulate fun i => tabulate (a i)) (tabulate b)
+  let packed := packSystem fun i => (a i,b i)
+  thresholdAux (List.finRange r) packed.1 packed.2
 
 /-- A finite threshold permits precisely the exponents at most its
 value. An unbounded threshold permits every exponent. -/
@@ -712,7 +743,12 @@ private theorem thresholdAux_valid (rows : List (Fin r)) (a : Matrix r c) (b : F
   fun_induction thresholdAux rows a b generalizing j
   · rename_i rows a b i s found reduced ih
     rw [← ih]
-    simpa only [reduced, eliminationMatrix, tabulate_eq] using
+    have a_eq : reduced.1 = fun k => (eliminateRow a b i s k).1 :=
+      funext fun _ => funext (packSystem_matrix _ _)
+    have b_eq : reduced.2 = fun k => (eliminateRow a b i s k).2 :=
+      funext (packSystem_target _)
+    rw [a_eq,b_eq]
+    exact
       elimination_soluble a b j i (oddEntry_some found).1 s (oddEntry_some found).2
   · rename_i rows a b he i hb
     cases j with
@@ -726,31 +762,24 @@ private theorem thresholdAux_valid (rows : List (Fin r)) (a : Matrix r c) (b : F
     refine ⟨fun _ => trivial, fun _ => ⟨fun _ => 0, fun i hi => ?_⟩⟩
     have zero := (allZero_spec rows a b).mp hz i hi
     simp [zero.1, dot, List.map_const', List.sum_replicate_int]
-  · rename_i rows a b he hb hz ih
+  · rename_i rows a b he hb hz half ih
     cases j with
     | zero =>
-      cases thresholdAux rows (halfMatrix a) (halfTarget b) <;>
+      cases thresholdAux rows half.1 half.2 <;>
         simp [Allows, zero_soluble rows a b]
     | succ j =>
       rw [allows_map_succ, ← ih]
       have evenTarget (i : Fin r) (hi : i ∈ rows) : b i = 2 * (b i / 2) :=
         even_of_not_odd _ (List.find?_eq_none.mp hb i hi)
-      have a_eq : halfMatrix a = fun i s => a i s / 2 := by
-        funext i s
-        simp only [halfMatrix, tabulate_eq]
-      have b_eq : halfTarget b = fun i => b i / 2 := funext (tabulate_eq _)
+      have a_eq : half.1 = fun i s => a i s / 2 :=
+        funext fun _ => funext (packSystem_matrix _ _)
+      have b_eq : half.2 = fun i => b i / 2 := funext (packSystem_target _)
       rw [a_eq,b_eq]
       exact even_soluble_iff j (oddEntry_none he) evenTarget
 
 theorem threshold_valid (j : Nat) (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     Soluble j (List.finRange r) a b ↔ Allows (threshold r c a b) j := by
-  unfold threshold
-  have a_eq : (tabulate fun i => tabulate (a i)) = a := by
-    funext i s
-    simp only [tabulate_eq]
-  have b_eq : tabulate b = b := funext (tabulate_eq b)
-  conv => lhs; rw [← a_eq, ← b_eq]
-  exact thresholdAux_valid ..
+  simpa only [threshold,packSystem_eq] using thresholdAux_valid (List.finRange r) a b j
 
 /-- The last soluble exponent can also be certified by the systems
 at that exponent and its successor. -/
@@ -800,24 +829,27 @@ private theorem thresholdAux_none {rows : List (Fin r)} {a : Matrix r c} {b : Fi
   fun_induction thresholdAux rows a b
   · rename_i rows a b i s found reduced ih
     have sol := ih h
+    have a_eq : reduced.1 = fun k => (eliminateRow a b i s k).1 :=
+      funext fun _ => funext (packSystem_matrix _ _)
+    have b_eq : reduced.2 = fun k => (eliminateRow a b i s k).2 :=
+      funext (packSystem_target _)
     exact elimination_oddDenominator a b i s (oddEntry_some found).2
-      (by simpa only [reduced, eliminationMatrix, tabulate_eq] using sol)
+      (by simpa only [a_eq,b_eq] using sol)
   · contradiction
   · rename_i rows a b he hb hz
     refine ⟨1, fun _ => 0, by decide, fun i hi => ?_⟩
     have zero := (allZero_spec rows a b).mp hz i hi
     simp [zero.1, dot, List.map_const', List.sum_replicate_int]
-  · rename_i rows a b he hb hz ih
+  · rename_i rows a b he hb hz packed ih
     obtain ⟨m,x,oddM,solution⟩ := ih (Option.map_eq_none_iff.mp h)
     refine ⟨m,x,oddM,fun i hi => ?_⟩
     have evenTarget : b i = 2 * (b i / 2) := even_of_not_odd _ (List.find?_eq_none.mp hb i hi)
     have same := dot_congr (List.finRange _) (a i) (fun s => 2 * (a i s / 2)) x
       (fun s _ => oddEntry_none he i hi s)
     have half := solution i hi
-    have row : halfMatrix a i = fun s => a i s / 2 := by
-      funext s
-      simp only [halfMatrix, tabulate_eq]
-    rw [row,halfTarget,tabulate_eq] at half
+    have row : packed.1 i = fun s => a i s / 2 := funext (packSystem_matrix _ _)
+    have target : packed.2 i = b i / 2 := packSystem_target _ _
+    rw [row,target] at half
     conv => rhs; rw [evenTarget]
     rw [same, dot_scale, half]
     ac_rfl
@@ -828,12 +860,7 @@ theorem threshold_none_iff (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r 
     threshold r c a b = none ↔ SolubleWithOddDenominator (List.finRange r) a b := by
   constructor
   · intro h
-    have sol := thresholdAux_none h
-    have a_eq : (tabulate fun i => tabulate (a i)) = a := by
-      funext i s
-      simp only [tabulate_eq]
-    have b_eq : tabulate b = b := funext (tabulate_eq b)
-    rwa [a_eq,b_eq] at sol
+    exact thresholdAux_none (by simpa only [threshold,packSystem_eq] using h)
   · intro h
     cases t : threshold r c a b with
     | none => rfl
@@ -1228,7 +1255,7 @@ private theorem bounded_elimination {rows : List (Fin r)} {a : Matrix r c} {b : 
     BoundedData (rows.erase i) (eliminationMatrix a b i s).1 (eliminationMatrix a b i s).2 (2*bits+1) := by
   intro k hk
   have inRows := List.mem_of_mem_erase hk
-  simp only [eliminationMatrix,tabulate_eq,eliminateRow]
+  simp only [eliminationMatrix,packSystem_matrix,packSystem_target,eliminateRow]
   exact ⟨Nat.le_trans (Int.natAbs_ediv_le_natAbs ..)
       (elimination_abs_bound bits _ _ _ _ ((bounded i hi).2 s) (bounded k inRows).1
         ((bounded k inRows).2 s) (bounded i hi).1),
@@ -1253,12 +1280,12 @@ private theorem erase_eliminated_column {rows : List (Fin r)} {columns : List (F
     intro h
     rw [h] at hd
     contradiction
-  simpa only [eliminationMatrix,tabulate_eq] using (Int.mul_eq_zero.mp dz).resolve_left dNe
+  simpa only [eliminationMatrix,packSystem_matrix] using (Int.mul_eq_zero.mp dz).resolve_left dNe
 
 private theorem bounded_half {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
     (j : Nat) (he : oddEntry rows a = none) (hb : rows.find? (fun i => odd (b i)) = none)
     (bounded : BoundedData rows a b (j+1)) :
-    BoundedData rows (halfMatrix a) (halfTarget b) j := by
+    BoundedData rows (halfSystem a b).1 (halfSystem a b).2 j := by
   have half (x : Int) (even : x = 2 * (x / 2)) (h : x.natAbs ≤ 2^(j+1)) :
       (x / 2).natAbs ≤ 2^j := by
     have eq := congrArg Int.natAbs even
@@ -1266,7 +1293,7 @@ private theorem bounded_half {rows : List (Fin r)} {a : Matrix r c} {b : Fin r �
     rw [eq,Nat.pow_succ,Nat.mul_two] at h
     omega
   intro i hi
-  simp only [halfMatrix,halfTarget,tabulate_eq]
+  simp only [halfSystem,packSystem_matrix,packSystem_target]
   exact ⟨half _ (even_of_not_odd _ (List.find?_eq_none.mp hb i hi)) (bounded i hi).1,
     fun s => half _ (oddEntry_none he i hi s) ((bounded i hi).2 s)⟩
 
@@ -1310,8 +1337,8 @@ private theorem thresholdAux_exponent_bound (rows : List (Fin r)) (a : Matrix r 
     subst e
     exact Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.succ_pos _)
   · contradiction
-  · rename_i rows a b he hb nonzero ih
-    cases t : thresholdAux rows (halfMatrix a) (halfTarget b) with
+  · rename_i rows a b he hb nonzero half ih
+    cases t : thresholdAux rows half.1 half.2 with
     | none => simp [t] at finite
     | some k =>
       have eq : k+1 = e := Option.some.inj (by simpa only [t,Option.map_some] using finite)
@@ -1321,7 +1348,7 @@ private theorem thresholdAux_exponent_bound (rows : List (Fin r)) (a : Matrix r 
       | succ j =>
         have inductionBound := ih columns j k (bounded_half j he hb bounded) (by
           intro i hi s outside
-          simp [halfMatrix,tabulate_eq,off i hi s outside]) t
+          simp [half,halfSystem,packSystem_matrix,off i hi s outside]) t
         have positive : 0 < (2 : Nat)^columns.length := Nat.pow_pos (by decide)
         rw [show j+1+1 = (j+1)+1 by rfl,Nat.mul_add,Nat.mul_one]
         omega
@@ -1333,10 +1360,10 @@ plus one. A global halving consumes one unit of the bit bound. -/
 theorem threshold_exponent_bound {r c : Nat} (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (bits e : Nat) (bounded : ∀ i, (b i).natAbs ≤ 2^bits ∧ ∀ s, (a i s).natAbs ≤ 2^bits)
     (finite : threshold r c a b = some e) : e+1 ≤ 2^c * (bits+1) := by
-  have bound := thresholdAux_exponent_bound (List.finRange r) (tabulate fun i => tabulate (a i))
-    (tabulate b) (List.finRange c) bits e (by
-      intro i _
-      simpa only [tabulate_eq] using bounded i) (fun _ _ s outside => (outside (List.mem_finRange s)).elim) finite
+  have bound := thresholdAux_exponent_bound (List.finRange r) a b
+    (List.finRange c) bits e (fun i _ => bounded i)
+    (fun _ _ s outside => (outside (List.mem_finRange s)).elim)
+    (by simpa only [threshold,packSystem_eq] using finite)
   simpa only [List.length_finRange] using bound
 
 end Threshold

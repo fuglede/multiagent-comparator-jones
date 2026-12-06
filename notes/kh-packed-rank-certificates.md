@@ -1848,3 +1848,31 @@ coefficients. The class bound evaluates to four for the
 three-source example, attaining the bound, and eight for the
 four-source example. A bounded run of the existing exact
 threshold evaluator timed out on the three-source example.
+
+## Materialized threshold evaluation
+
+The generated Lean code showed that each lookup through
+`tabulate` rebuilt the array. Chaining these lookups through
+successive elimination stages repeatedly evaluated entire
+earlier systems. The exact solver now materializes the input,
+each odd pivot step, and each halving step as arrays shared by
+the coefficient and target lookups.
+[Materialized system](../Proofs/TwoPowerCongruenceSolver.lean)
+
+The signed pair evaluator also materializes the input before
+pruning and the sources' signed classes before constructing
+the reduced rows. The support graph and the component solver
+then share the materialized reduced rows. Lean verifies the
+projection equations and the original threshold specifications.
+[Signed pair evaluation](../Proofs/TwoPowerCongruenceBalancedRelations.lean)
+
+The previous three-source example returns threshold two in
+the dense, pruned, and signed pair evaluators. The two
+width-two examples return their Lean-proved thresholds, and
+the combined audit took about 0.6 seconds with Lean 4.36.0.
+The previously timed-out four-case braid probe completed in
+about 1.7 seconds. It returned threshold zero for the negative
+trefoil at cutoff zero, no finite threshold for the stabilized
+cancellation and figure-eight at cutoff zero, and threshold
+zero for the figure-eight at cutoff two. Targeted builds,
+kernel replay, permitted-axiom checks, and task lint passed.
