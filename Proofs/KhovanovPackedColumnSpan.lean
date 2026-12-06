@@ -192,7 +192,7 @@ private theorem dot_comm (a b : BitVec width) : dot a b = dot b a := by
   intro i _
   exact Bool.and_comm _ _
 
-private theorem dot_xor (mask a b : BitVec width) : dot mask (a ^^^ b) = (dot mask a ^^ dot mask b) := by
+theorem dot_xor (mask a b : BitVec width) : dot mask (a ^^^ b) = (dot mask a ^^ dot mask b) := by
   simp only [dot,BitVec.getLsbD_xor,Bool.and_xor_distrib_left,Linearization.sum_xor]
 
 private theorem dot_xor_left (a b v : BitVec width) : dot (a ^^^ b) v = (dot a v ^^ dot b v) := by

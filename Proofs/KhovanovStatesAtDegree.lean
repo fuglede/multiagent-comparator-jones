@@ -48,6 +48,26 @@ private theorem mem_bitsAtHeight (n k : Nat) (bits : Fin n → Bool) :
       simp only [List.mem_append,mem_prefix,ih,codeHeight_split]
       cases first : bits 0 <;> cases k <;> simp [first,mem_prefix,ih] <;> omega
 
+private theorem bitsAtHeight_nodup (n k : Nat) : (bitsAtHeight n k).Nodup := by
+  induction n generalizing k with
+  | zero => by_cases empty : k = 0 <;> simp [bitsAtHeight, empty]
+  | succ n ih =>
+    have prefix_nodup (height : Nat) (bit : Bool) :
+        ((bitsAtHeight n height).map (fun tail => (Fin.cases bit tail : Fin (n+1) → Bool))).Nodup := by
+      apply List.pairwise_map.mpr
+      exact (ih height).imp (fun ne same => ne (funext fun j => congrFun same j.succ))
+    by_cases tooHigh : n + 1 < k
+    · simp [bitsAtHeight, tooHigh]
+    · rw [bitsAtHeight, ite_eq_right tooHigh]
+      by_cases empty : k = 0
+      · simpa only [empty, ite_true, List.append_nil] using prefix_nodup k false
+      · rw [ite_eq_right empty, List.nodup_append]
+        refine ⟨prefix_nodup k false, prefix_nodup (k-1) true, ?_⟩
+        intro a ha b hb same
+        have first := (mem_prefix _ _ _).mp ha |>.1
+        have second := (mem_prefix _ _ _).mp hb |>.1
+        exact Bool.false_ne_true (first.symm.trans ((congrFun same 0).trans second))
+
 /-- Enumerate enhancements only after selecting the resolutions in a
 specified homological degree. -/
 def statesAtDegree (word : BraidWord n) (degree : Int) : List (State word) :=
@@ -81,5 +101,25 @@ theorem mem_statesAtDegree {word : BraidWord n} (s : State word) (degree : Int) 
       exact List.mem_flatMap.mpr ⟨s.bits,(mem_bitsAtHeight _ _ _).mpr height,
         List.mem_map.mpr ⟨⟨s.labels,s.valid⟩,List.mem_attach _ _,rfl⟩⟩
 
+theorem statesAtDegree_nodup (word : BraidWord n) (degree : Int) : (statesAtDegree word degree).Nodup := by
+  unfold statesAtDegree
+  dsimp only
+  split
+  · simp
+  · rw [List.Nodup, List.pairwise_flatMap]
+    constructor
+    · intro bits _
+      let labels := labelings (closedComponents (rows word bits))
+      have nd : (labels.attach.map Subtype.val).Nodup := by
+        rw [show labels.attach.map Subtype.val = labels from
+          (List.attach_map_val (f := id) (l := labels)).trans (List.map_id _)]
+        exact labelings_nodup _
+      apply List.pairwise_map.mpr
+      exact (List.pairwise_map.mp nd).imp (fun ne eq => ne (congrArg State.labels eq))
+    · refine (bitsAtHeight_nodup _ _).imp ?_
+      intro a b ne x hx y hy eq
+      obtain ⟨l, _, rfl⟩ := List.mem_map.mp hx
+      obtain ⟨m, _, rfl⟩ := List.mem_map.mp hy
+      exact ne (congrArg State.bits eq)
 
 end Jones.Khovanov.ConcreteCube

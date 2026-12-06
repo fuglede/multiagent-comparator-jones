@@ -1,4 +1,4 @@
-import Proofs.KhovanovPackedColumnSpan
+import Proofs.KhovanovPackedCochain
 import Proofs.KhovanovStatesAtDegree
 import Proofs.BarNatanMarkovFiltration
 import Proofs.ClosurePermutation
@@ -9,76 +9,7 @@ import Proofs.JonesMarkovInvariance
 
 namespace Jones.Khovanov.Reduction
 
-open Pivot Linearization PackedColumnSpan
-
-private def pack (rows : List α) (v : Vector α) : BitVec rows.length :=
-  (BitVec.ofBoolListLE (rows.map v)).cast (List.length_map _)
-
-private theorem pack_eq_iff (rows : List α) (u v : Vector α) :
-    pack rows u = pack rows v ↔ ∀ x ∈ rows, u x = v x := by
-  have bit (w : Vector α) {i : Nat} (hi : i < rows.length) :
-      (pack rows w).getLsbD i = w rows[i] := by
-    simp [pack, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-  constructor
-  · intro eq x hx
-    obtain ⟨i,hi,rfl⟩ := List.mem_iff_getElem.mp hx
-    simpa [bit u hi,bit v hi] using congrArg (fun w : BitVec rows.length => w.getLsbD i) eq
-  · intro eq
-    apply BitVec.eq_of_getLsbD_eq
-    intro i hi
-    rw [bit u hi,bit v hi]
-    exact eq rows[i] (List.getElem_mem hi)
-
-private theorem pack_zero (rows : List α) : pack rows (zero : Vector α) = 0 := by
-  apply BitVec.eq_of_getLsbD_eq
-  intro i hi
-  simp [pack,zero,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
-
-private theorem pack_add (rows : List α) (u v : Vector α) :
-    pack rows (add u v) = pack rows u ^^^ pack rows v := by
-  apply BitVec.eq_of_getLsbD_eq
-  intro i hi
-  simp [pack,add,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
-
-private def projectedColumns {α : Type} [DecidableEq α] (d : Complex α) (rows sources : List α) :
-    List (BitVec rows.length) := sources.map fun s => pack rows (d.d (basis s))
-
-private theorem projected_boundaries {α : Type} [DecidableEq α] (d : Complex α)
-    (nodes rows sources : List α) (nd : nodes.Nodup) (complete : ∀ a, a ∈ nodes)
-    (omitted : ∀ a, a ∉ sources → pack rows (d.d (basis a)) = 0) (target : BitVec rows.length) :
-    InSpan (projectedColumns d rows sources) target ↔ ∃ w, pack rows (d.d w) = target := by
-  constructor
-  · intro span
-    induction span with
-    | zero => exact ⟨zero, by simp [pack_zero]⟩
-    | add member _ ih =>
-      obtain ⟨s,_,rfl⟩ := List.mem_map.mp member
-      obtain ⟨w,rfl⟩ := ih
-      exact ⟨add (basis s) w, by rw [d.map_add, pack_add]⟩
-  · rintro ⟨w,rfl⟩
-    have spanColumn (s : α) : InSpan (projectedColumns d rows sources) (pack rows (d.d (basis s))) := by
-      by_cases member : s ∈ sources
-      · exact InSpan.column (List.mem_map_of_mem member)
-      · rw [omitted s member]
-        exact InSpan.zero
-    let columns (ss : List α) : Vector α := fun a => sum ss (fun s => w s && d.d (basis s) a)
-    have represent : d.d w = columns nodes := funext (FiniteComplex.differential_columns nodes nd complete d w)
-    have combine (ss : List α) : InSpan (projectedColumns d rows sources) (pack rows (columns ss)) := by
-      induction ss with
-      | nil =>
-        change InSpan (projectedColumns d rows sources) (pack rows zero)
-        rw [pack_zero]
-        exact InSpan.zero
-      | cons s rest ih =>
-        change InSpan (projectedColumns d rows sources) (pack rows (add (scale (w s) (d.d (basis s))) (columns rest)))
-        rw [pack_add]
-        apply InSpan.xor _ ih
-        cases h : w s
-        · rw [scale_false, pack_zero]
-          exact InSpan.zero
-        · simpa only [scale_true] using spanColumn s
-    rw [represent]
-    exact combine nodes
+open Pivot Linearization PackedColumnSpan PackedCochain
 
 private theorem classAbove_iff_boundary {α : Type} (d : Complex α) (q : α → Int) (cutoff : Int)
     (u : d.Cycle) : d.classAbove q cutoff (Quotient.mk _ u) ↔
