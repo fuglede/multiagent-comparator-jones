@@ -98,3 +98,10 @@ seventeen examples reproduce the integer values modulo seventeen, including
 `4` for the positive two-strand word of length twenty-one. The final module
 compiled and passed kernel replay in a preview of the four approved proof
 submissions, using the exact main cache for unchanged imports.
+
+For knot closures, `evalModSeventeen_eq_intCast` identifies the modular
+filter with the reduction of the exact integer answer. It uses the
+existing knot exponent-support theorem to retain only powers of `A⁴`.
+Their weights modulo seventeen agree with the signed integer weights.
+The comparison passed kernel replay and an explicit kernel example on
+the length-twenty-one knot word.

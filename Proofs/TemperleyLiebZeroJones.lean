@@ -3,6 +3,7 @@ import Proofs.SparseLaurentRingEvaluation
 import Proofs.ExactJonesEvaluator
 import Proofs.JonesMarkovInvariance
 import Proofs.KhovanovSmallRank
+import Proofs.KhovanovAdequacy
 import Init.GrindInstances.Ring.Fin
 
 /-! Any compatible closure trace evaluates the normalized Jones state sum
@@ -494,5 +495,69 @@ theorem evalAtMinusOne_eq_jonesAtMinusOne (b : Braid) :
     simp only [minusOneWeight_sample (-4) _ (Or.inl rfl), minusOneWeight_sample 4 _ (Or.inr rfl)]
     simp [minusOneWeight, Khovanov.SmallRank.jonesAtMinusOne, Int.mul_comm]
     rfl
+
+/-- The modular cap-word evaluation computes the reference specialization. -/
+theorem evalModSeventeen_eq_reference (w : BraidWord n) :
+    evalModSeventeen w = weightedEval modSeventeenWeight (ExactEvaluator.referencePolynomial ⟨n,w⟩) := by
+  unfold evalModSeventeen
+  rw [accumulateWeight_eq_operatorWeight]
+  simpa only [Int.add_zero] using
+    (weightedEval_reference_of_zero_loop modSeventeenWeight (by decide +kernel) modSeventeenWeight_add
+      (by decide +kernel) (reductionTrace (Fin 17)) w).symm
+
+private def multipleOfFourTerms (p : Polynomial) : Polynomial :=
+  p.filter (fun term => decide (term.1%4 = 0))
+
+private theorem coefficient_multipleOfFourTerms (p : Polynomial) (e : Int) :
+    coefficient (multipleOfFourTerms p) e = if e%4 = 0 then coefficient p e else 0 := by
+  induction p with
+  | nil => simp [multipleOfFourTerms, coefficient]
+  | cons term p ih =>
+    obtain ⟨d,a⟩ := term
+    by_cases same : e = d
+    · subst d
+      by_cases multiple : e%4 = 0 <;>
+        simp [multipleOfFourTerms, coefficient, multiple] at ih ⊢ <;> omega
+    · by_cases multiple : d%4 = 0 <;>
+        simp [multipleOfFourTerms, coefficient, multiple, same] at ih ⊢ <;> omega
+
+private theorem modSeventeenWeight_eq_of_four (e : Int) (multiple : e%4 = 0) :
+    modSeventeenWeight e = (Int.cast (minusOneWeight e) : Fin 17) := by
+  have residue : e%8 = 0 ∨ e%8 = 4 := by omega
+  rcases residue with h | h <;>
+    unfold modSeventeenWeight minusOneWeight <;> rw [h] <;> decide +kernel
+
+private theorem cast_weightedSum_four (p : Polynomial)
+    (degrees : ∀ term ∈ p, term.1%4 = 0) :
+    (Int.cast (weightedSum p minusOneWeight) : Fin 17) = weightedEval modSeventeenWeight p := by
+  induction p with
+  | nil => simp [weightedSum, Ring.intCast_zero]
+  | cons term p ih =>
+    obtain ⟨e,a⟩ := term
+    change Int.cast (a*minusOneWeight e + weightedSum p minusOneWeight) =
+      (Int.cast a : Fin 17)*modSeventeenWeight e + weightedEval modSeventeenWeight p
+    rw [Ring.intCast_add, Ring.intCast_mul, ih (fun term mem => degrees term (List.mem_cons_of_mem _ mem)),
+      modSeventeenWeight_eq_of_four e (degrees (e,a) List.mem_cons_self)]
+
+/-- On a knot closure, the modulo-seventeen test is the reduction of the
+exact signed Jones specialization at `t = -1`. -/
+theorem evalModSeventeen_eq_intCast {w : BraidWord n} (knot : IsKnot ⟨n,w⟩) :
+    evalModSeventeen w = (Int.cast (evalAtMinusOne w) : Fin 17) := by
+  let p := ExactEvaluator.referencePolynomial ⟨n,w⟩
+  have keep : coefficient p = coefficient (multipleOfFourTerms p) := by
+    funext e
+    rw [coefficient_multipleOfFourTerms]
+    by_cases h : e%4 = 0
+    · simp [h]
+    · simp only [h, ite_false]
+      rw [ExactEvaluator.referencePolynomial_correct]
+      exact Khovanov.Adequacy.jonesCoefficient_eq_zero_of_not_multiple_of_four _ knot e h
+  rw [evalModSeventeen_eq_reference, evalAtMinusOne_eq_reference]
+  change weightedEval _ p = Int.cast (weightedSum p minusOneWeight)
+  rw [weightedEval_congr _ (congrFun keep), weightedSum_congr keep]
+  symm
+  apply cast_weightedSum_four
+  intro term mem
+  exact of_decide_eq_true (List.mem_filter.mp mem).2
 
 end Jones.TemperleyLiebZero
