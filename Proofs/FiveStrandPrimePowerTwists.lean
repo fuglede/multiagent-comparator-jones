@@ -351,20 +351,17 @@ theorem powerExponent_dvd_twelve_of_unitJones_single_fullTwist
   have table : ∀ k : Fin 37, k.val ∣ 36 → ¬ 9 ∣ k.val → k.val ∣ 12 := by decide +kernel
   exact table ⟨n, by omega⟩ reduced noNine
 
-/-- Modulo the corresponding prime, the Burau trace of the untwisted power
-is a negative monomial and its one-through trace vanishes. -/
-theorem trace_coefficients_congruence_of_unitJones_fullTwisted_primePower
-    (w : BraidWord 4) (m : Int) (n p k : Nat) (positive : 0 < n)
-    (prime : p = 2 ∨ p = 3) (supported : p^k = 8 ∨ p^k = 27) (divides : p^k ∣ n)
+private theorem traceCoefficients_of_primePower_residue
+    (w : BraidWord 4) (m : Int) (n p k : Nat) (s : Int) (positive : 0 < n)
+    (prime : p = 2 ∨ p = 3) (large : 5 ≤ p^k) (divides : p^k ∣ n)
+    (sign : s = 1 ∨ s = -1) (residue : ((p^k : Nat) : Int) ∣ 5*m-s)
     (knot : IsKnot ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩)
     (unit : jonesCoefficient ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩ = oneCoefficient) :
-    ∃ s : Int, (s = 1 ∨ s = -1) ∧
-      writhe (fullTwistInsertion ((List.replicate n w).flatten) m) = 4*s ∧
-      ∀ d : Int, ((p : Int) ∣ coefficient (burauTracePolynomial ((List.replicate n w).flatten)) d +
-        (if d = s-5*m then 1 else 0)) ∧
-        (p : Int) ∣ coefficient (oneThroughTracePolynomial ((List.replicate n w).flatten)) d := by
-  obtain ⟨s, sign, total, residue⟩ :=
-    fullTwistedPower_writhe_of_smallPrimePower w m n p k positive prime supported divides knot unit
+    let power := (List.replicate n w).flatten
+    ∀ d : Int, ((p : Int) ∣ coefficient (burauTracePolynomial power) d +
+      (if d = s-5*m then 1 else 0)) ∧
+      (p : Int) ∣ coefficient (oneThroughTracePolynomial power) d +
+        (if d = -2*s-8*m then 1 else 0) - (if d = -(writhe power/2+18*m) then 1 else 0) := by
   let q := p^k
   let power := (List.replicate n w).flatten
   have qDvd : (q : Int) ∣ (n : Int) := Int.natCast_dvd_natCast.mpr divides
@@ -372,18 +369,36 @@ theorem trace_coefficients_congruence_of_unitJones_fullTwisted_primePower
       (p : Int) ∣ coefficient (burauTracePolynomial power) i :=
     coeff_dvd_of_index prime (Int.dvd_trans qDvd (power_dvd_eulerTraceCoefficients w n positive i).1) off
   have baseKnot : IsKnot ⟨4,power⟩ := (fullTwistInsertion_isKnot_iff power m).mp knot
-  have half : -(writhe power/2+10*m) = -2*s := by
-    change writhe (fullTwistInsertion power m) = 4*s at total
-    rw [writhe_fullTwistInsertion] at total
-    omega
+  let exponent := -(writhe power/2+10*m)
+  have exponentResidue : (q : Int) ∣ exponent+2*s := by
+    have scaled := negativeHalfWrithe_power w n baseKnot
+    change -(writhe power/2) = (n : Int)*(-(writhe w/2)) at scaled
+    have relative : exponent+2*s = (n : Int)*(-(writhe w/2))-2*(5*m-s) := by
+      dsimp [exponent]
+      omega
+    rw [relative]
+    exact Int.dvd_sub (Int.dvd_trans qDvd (Int.dvd_mul_right ..))
+      (Int.dvd_trans residue (Int.dvd_mul_left ..))
+  have noSmall (a : Int) (nonzero : 0 < a.natAbs) (small : a.natAbs < q) :
+      ¬ (q : Int) ∣ a := by
+    intro h
+    have div : q ∣ a.natAbs := by
+      simpa only [Int.natAbs_natCast] using Int.natAbs_dvd_natAbs.mpr h
+    exact (Nat.not_lt_of_ge (Nat.le_of_dvd nonzero div)) small
+  have noTwo : ¬ (q : Int) ∣ 2*s := by
+    apply noSmall
+    · rcases sign with rfl | rfl <;> decide
+    · change (2*s).natAbs < p^k
+      rcases sign with rfl | rfl <;> change 2 < p^k <;> omega
+  have noFour : ¬ (q : Int) ∣ 4*s := by
+    apply noSmall
+    · rcases sign with rfl | rfl <;> decide
+    · change (4*s).natAbs < p^k
+      rcases sign with rfl | rfl <;> change 4 < p^k <;> omega
   have burau (d : Int) : (p : Int) ∣ coefficient (burauTracePolynomial power) d +
       (if d = s-5*m then 1 else 0) := by
     by_cases on : (q : Int) ∣ d
-    · have noTwo : ¬ (q : Int) ∣ 2*s := by
-        rcases sign with rfl | rfl <;> rcases supported with h | h <;> simp only [q, h] <;> decide
-      have noFour : ¬ (q : Int) ∣ 4*s := by
-        rcases sign with rfl | rfl <;> rcases supported with h | h <;> simp only [q, h] <;> decide
-      let e := d+5*m+s
+    · let e := d+5*m+s
       have eShift : (q : Int) ∣ e-2*s := by
         rw [show e-2*s = d+(5*m-s) by dsimp [e]; omega]
         exact Int.dvd_add on residue
@@ -418,7 +433,13 @@ theorem trace_coefficients_congruence_of_unitJones_fullTwisted_primePower
           have equal : 5*(e-8*m) - (5*d-3*(5*m-s)) = 2*s := by dsimp [e]; omega
           exact noTwo (equal ▸ Int.dvd_sub scaled neutral)
       have equation := unitJones_fullTwist_trace_coefficient power baseKnot m e unit
-      rw [base, half, ite_eq_right eNotOpposite] at equation
+      have eNotExponent : e ≠ exponent := by
+        intro h
+        apply noFour
+        have diff := Int.dvd_sub exponentResidue eShift
+        rw [h, show exponent+2*s-(exponent-2*s) = 4*s by omega] at diff
+        exact diff
+      rw [base, ite_eq_right eNotExponent] at equation
       have sum := Int.dvd_neg.mpr (Int.dvd_add other through)
       have equal : coefficient (burauTracePolynomial power) d + (if d = s-5*m then 1 else 0) =
           -(coefficient (burauTracePolynomial power) (d+2*s) +
@@ -438,7 +459,7 @@ theorem trace_coefficients_congruence_of_unitJones_fullTwisted_primePower
         exact Int.dvd_neg.mpr residue
       rw [ite_eq_right noHit, Int.add_zero]
       exact burauDvd d on
-  refine ⟨s, sign, total, fun d => ⟨burau d, ?_⟩⟩
+  refine fun d => ⟨burau d, ?_⟩
   let e := d+8*m
   have plus := burau (e-5*m+1)
   have minus := burau (e-5*m-1)
@@ -450,12 +471,113 @@ theorem trace_coefficients_congruence_of_unitJones_fullTwisted_primePower
   have base : coefficient [(-2,1),(0,1),(2,1)] e =
       (if e = -2*s then 1 else 0) + (if e = s-1 then 1 else 0) + (if e = s+1 then 1 else 0) := by
     rcases sign with rfl | rfl <;> simp [coefficient] <;> omega
-  rw [base, half, show e-8*m = d by dsimp [e]; omega] at equation
-  have equal : coefficient (oneThroughTracePolynomial power) d =
+  rw [base, show e-8*m = d by dsimp [e]; omega] at equation
+  have left : (d = -2*s-8*m) ↔ e = -2*s := by dsimp [e]; omega
+  have right : (d = -(writhe power/2+18*m)) ↔ e = exponent := by dsimp [e,exponent]; omega
+  change (p : Int) ∣ coefficient (oneThroughTracePolynomial power) d +
+    (if d = -2*s-8*m then 1 else 0) - (if d = -(writhe power/2+18*m) then 1 else 0)
+  simp only [left, right]
+  have equal : coefficient (oneThroughTracePolynomial power) d + (if e = -2*s then 1 else 0) -
+      (if e = exponent then 1 else 0) =
       -(coefficient (burauTracePolynomial power) (e-5*m+1) + (if e = s-1 then 1 else 0) +
         (coefficient (burauTracePolynomial power) (e-5*m-1) + (if e = s+1 then 1 else 0))) := by
     omega
   rw [equal]
   exact Int.dvd_neg.mpr (Int.dvd_add plus minus)
+
+/-- For eighth and twenty-seventh powers the two possible one-through
+monomials coincide, so the one-through trace vanishes modulo the prime. -/
+theorem trace_coefficients_congruence_of_unitJones_fullTwisted_primePower
+    (w : BraidWord 4) (m : Int) (n p k : Nat) (positive : 0 < n)
+    (prime : p = 2 ∨ p = 3) (supported : p^k = 8 ∨ p^k = 27) (divides : p^k ∣ n)
+    (knot : IsKnot ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩)
+    (unit : jonesCoefficient ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩ = oneCoefficient) :
+    ∃ s : Int, (s = 1 ∨ s = -1) ∧
+      writhe (fullTwistInsertion ((List.replicate n w).flatten) m) = 4*s ∧
+      ∀ d : Int, ((p : Int) ∣ coefficient (burauTracePolynomial ((List.replicate n w).flatten)) d +
+        (if d = s-5*m then 1 else 0)) ∧
+        (p : Int) ∣ coefficient (oneThroughTracePolynomial ((List.replicate n w).flatten)) d := by
+  obtain ⟨s, sign, total, residue⟩ :=
+    fullTwistedPower_writhe_of_smallPrimePower w m n p k positive prime supported divides knot unit
+  have large : 5 ≤ p^k := by rcases supported with h | h <;> omega
+  have traces := traceCoefficients_of_primePower_residue w m n p k s positive prime large divides
+    sign residue knot unit
+  let power := (List.replicate n w).flatten
+  have shifted : -(writhe power/2+18*m) = -2*s-8*m := by
+    change writhe (fullTwistInsertion power m) = 4*s at total
+    rw [writhe_fullTwistInsertion] at total
+    omega
+  refine ⟨s, sign, total, fun d => ⟨(traces d).1, ?_⟩⟩
+  have through := (traces d).2
+  change (p : Int) ∣ coefficient (oneThroughTracePolynomial power) d +
+    (if d = -2*s-8*m then 1 else 0) - (if d = -(writhe power/2+18*m) then 1 else 0) at through
+  rw [shifted, Int.add_sub_cancel] at through
+  exact through
+
+/-- The trace coefficients of a ninth power are determined modulo three
+by the twist residue and the total writhe. The Burau trace is a negative
+monomial. The one-through trace has two monomials with opposite signs,
+which cancel exactly when the total writhe is the corresponding `4*s`. -/
+theorem trace_coefficients_congruence_of_unitJones_fullTwisted_ninthPower
+    (w : BraidWord 4) (m : Int) (n : Nat) (positive : 0 < n) (divides : 9 ∣ n)
+    (knot : IsKnot ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩)
+    (unit : jonesCoefficient ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    ∃ s : Int, (s = 1 ∨ s = -1) ∧ ((9 : Int) ∣ 5*m-s) ∧
+      ∀ d : Int, ((3 : Int) ∣ coefficient (burauTracePolynomial power) d +
+        (if d = s-5*m then 1 else 0)) ∧
+        (3 : Int) ∣ coefficient (oneThroughTracePolynomial power) d +
+          (if d = -2*s-8*m then 1 else 0) - (if d = -(writhe power/2+18*m) then 1 else 0) := by
+  have twist := fullTwistCount_emod_nine_of_unitJones_fullTwisted_power w m n divides knot unit
+  obtain ⟨s, sign, residue⟩ : ∃ s : Int, (s = 1 ∨ s = -1) ∧ ((9 : Int) ∣ 5*m-s) := by
+    rcases twist with two | seven
+    · exact ⟨1, Or.inl rfl, by omega⟩
+    · exact ⟨-1, Or.inr rfl, by omega⟩
+  exact ⟨s, sign, residue, traceCoefficients_of_primePower_residue w m n 3 2 s positive
+    (Or.inr rfl) (by decide) divides sign residue knot unit⟩
+
+/-- For a unit-Jones full-twisted ninth power, vanishing of the one-through
+trace modulo three is equivalent to the corresponding signed writhe four. -/
+theorem oneThroughCoefficients_zero_iff_writhe_of_unitJones_ninthPower
+    (w : BraidWord 4) (m : Int) (n : Nat) (positive : 0 < n) (divides : 9 ∣ n)
+    (knot : IsKnot ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩)
+    (unit : jonesCoefficient ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    ∃ s : Int, (s = 1 ∨ s = -1) ∧ ((9 : Int) ∣ 5*m-s) ∧
+      ((∀ d : Int, (3 : Int) ∣ coefficient (oneThroughTracePolynomial power) d) ↔
+        writhe (fullTwistInsertion power m) = 4*s) := by
+  obtain ⟨s, sign, residue, traces⟩ :=
+    trace_coefficients_congruence_of_unitJones_fullTwisted_ninthPower w m n positive divides knot unit
+  refine ⟨s, sign, residue, ?_⟩
+  let power := (List.replicate n w).flatten
+  let normalized := -2*s-8*m
+  let adjusted := -(writhe power/2+18*m)
+  have exactWrithe : normalized = adjusted ↔ writhe (fullTwistInsertion power m) = 4*s := by
+    have even := writhe_even_of_knot (fullTwistInsertion power m) knot
+    rw [writhe_fullTwistInsertion] at even ⊢
+    dsimp [normalized, adjusted]
+    omega
+  constructor
+  · intro vanishes
+    apply exactWrithe.mp
+    apply Classical.byContradiction
+    intro opposite
+    have trace := (traces normalized).2
+    change (3 : Int) ∣ coefficient (oneThroughTracePolynomial power) normalized +
+      (if normalized = normalized then 1 else 0) - (if normalized = adjusted then 1 else 0) at trace
+    rw [ite_eq_left rfl, ite_eq_right opposite, Int.sub_zero] at trace
+    have atNormalized : (3 : Int) ∣ coefficient (oneThroughTracePolynomial power) normalized :=
+      vanishes normalized
+    have impossible := Int.dvd_sub trace atNormalized
+    have residueOne : (3 : Int) ∣ 1 := by
+      simpa only [show coefficient (oneThroughTracePolynomial power) normalized + 1 -
+        coefficient (oneThroughTracePolynomial power) normalized = 1 by omega] using impossible
+    exact (by decide : ¬ (3 : Int) ∣ 1) residueOne
+  · intro wr d
+    have trace := (traces d).2
+    change (3 : Int) ∣ coefficient (oneThroughTracePolynomial power) d +
+      (if d = normalized then 1 else 0) - (if d = adjusted then 1 else 0) at trace
+    simp only [exactWrithe.mpr wr, Int.add_sub_cancel] at trace
+    exact trace
 
 end Jones.TL₅

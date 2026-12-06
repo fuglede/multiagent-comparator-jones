@@ -54,3 +54,28 @@ prime power, only one of the trace terms in the twisted equation can
 contribute. This determines all coefficients of the Burau trace. The
 full equation then gives the vanishing one-through trace. The congruence
 is coefficientwise and uses no search over braid words.
+
+## Trace coefficients for exponents divisible by nine
+
+Let the five-strand power have exponent `n` divisible by nine and let
+`h` be half the writhe before the full twist of index `m`. For unit
+Jones, the earlier twist restriction fixes `s` in `{1, -1}` by
+`5m = s mod 9`. Lean determines both untwisted power trace polynomials
+coefficientwise modulo three:
+
+```text
+Burau trace        = -t^(s - 5m)
+one-through trace  =  t^(-h - 18m) - t^(-2s - 8m)
+```
+
+The Euler identity restricts both power traces to exponents divisible by
+nine modulo three. In the twisted equation, the coefficients whose
+exponents are congruent to `2s` modulo nine receive a contribution from
+only one of the two shifted Burau terms. This determines the Burau trace.
+The remaining coefficient equation determines the one-through trace.
+Its two monomials cancel exactly when the total writhe is `4s`.
+
+The same coefficient argument recovers the earlier formulas for powers
+divisible by eight and twenty-seven. The module compiled and passed
+kernel replay with Lean 4.36.0. All three public statements use only
+`propext`, `Classical.choice`, and `Quot.sound`.
