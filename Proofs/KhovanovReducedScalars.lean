@@ -20,7 +20,7 @@ private theorem include_injective [OfNat α 0] :
   funext t
   exact congrFun eq (t, true)
 
-private theorem signedCoefficient_mark_cross (s t : State word) :
+theorem signedCoefficient_mark_cross (s t : State word) :
     signedCoefficient (s, true) (t, false) = 0 := by
   have coefficient (i : Fin word.length) : (UnreducedCube.edge i (s, true)).count (t, false) = 0 := by
     apply List.count_eq_zero.mpr

@@ -499,3 +499,38 @@ and the downstream narrow-rank module. The targeted kernel replays
 passed, and the axiom audit reported only the permitted Lean axioms.
 A kernel-computed example gives the one-strand unknot table
 `[(0,-1), (0,1)]`.
+
+## Rational comparison modulo the square of the Bar–Natan parameter
+
+The [chain comparison](../Proofs/KhovanovRationalBarNatanTruncation.lean)
+identifies the concrete signed unreduced cube over the rationals with
+the reduced differential \(d+H\delta\) on pairs of coefficients
+modulo \(H^2\). Here \(d\) is the existing signed reduced
+differential, and \(\delta\) uses the concrete correction rule with
+positive merge sign and negative split sign before the cube sign.
+The corresponding geometric comparison is due to
+[Kotelskiy–Watson–Zibrowius, Proposition 3.9](https://arxiv.org/pdf/1910.14584#page=24).
+
+Write an unreduced vector as \((u,v)\), with marked-1 component \(u\)
+and marked-X component \(v\). The ordinary signed differential has
+\(d\) on both diagonal blocks. If \(\kappa\) denotes its connecting
+block and \(R\) raises one unmarked label, the signed commutator yields
+\(2\delta=\kappa+dR-Rd\). The marked-circle part of raising has
+integral coefficient one. This identity gives the linear change of
+coordinates \((u,v)\mapsto(u,(v-Ru)/2)\), with inverse
+\((u,w)\mapsto(u,2w+Ru)\). Lean verifies both inverse identities,
+the chain identities, and preservation of both gradings with the
+marked quantum shifts.
+
+The comparison gives the square-zero differential modulo \(H^2\).
+It also characterizes when a reduced rational cycle lifts to an
+unreduced cycle with the specified marked-1 component. The lift exists
+exactly when its signed first correction is a reduced boundary.
+This identifies the truncated chain model directly on braid cubes.
+Identifying its homology from a cyclic decomposition of the full
+Bar–Natan homology still requires a separate comparison.
+
+The targeted Lean 4.36.0 kernel replay passed, and the axiom audit
+reported only the permitted Lean axioms. Exact evaluations on every
+basis vector agreed for the one-strand unknot and for the positive
+and negative one-crossing two-braids.

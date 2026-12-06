@@ -62,6 +62,23 @@ private theorem marked_raising_coefficient (s t : ConcreteCube.State word) :
   | cons c tail =>
     exact ⟨fun _ => (marked_raising_exists s t).mp ⟨c, by simp [h]⟩, fun _ => rfl⟩
 
+/-- There is exactly one marked-circle raise between the two copies of
+the same reduced state. -/
+theorem marked_raising_count (s t : ConcreteCube.State word) :
+    (raisingCircles (s, true) (t, false)).length = if s = t then 1 else 0 := by
+  have atMostOne := raisingCircles_length_le_one (s, true) (t, false)
+  by_cases equal : s = t
+  · rw [ite_eq_left equal]
+    obtain ⟨c, hc⟩ := (marked_raising_exists s t).mpr equal
+    have positive := List.length_pos_of_mem hc
+    omega
+  · rw [ite_eq_right equal]
+    by_cases empty : raisingCircles (s, true) (t, false) = []
+    · rw [empty]
+      rfl
+    · obtain ⟨c, hc⟩ := List.exists_mem_of_ne_nil _ empty
+      exact (equal ((marked_raising_exists s t).mp ⟨c, hc⟩)).elim
+
 /-- Read the marked-1 component after raising a marked-X vector.
 Only the raise of the marked circle contributes to that component. -/
 theorem quotient_raise_include (v : Vector (ConcreteCube.State word)) :
