@@ -19,6 +19,7 @@ import Proofs.ThirteenCrossingHintedProfiles.Profile32323
 import Proofs.ThirteenCrossingHintedProfiles.Profile32422
 import Proofs.ThirteenCrossingHintedProfiles.Profile355
 import Proofs.ThirteenCrossingHintedProfiles.Profile364
+import Proofs.ThirteenCrossingHintedProfiles.Profile373
 import Proofs.ThirteenCrossingHintedProfiles.Profile382
 import Proofs.ThirteenCrossingHintedProfiles.Profile42232
 import Proofs.ThirteenCrossingHintedProfiles.Profile42322
@@ -26,10 +27,16 @@ import Proofs.ThirteenCrossingHintedProfiles.Profile436
 import Proofs.ThirteenCrossingHintedProfiles.Profile43222
 import Proofs.ThirteenCrossingHintedProfiles.Profile445
 import Proofs.ThirteenCrossingHintedProfiles.Profile454
+import Proofs.ThirteenCrossingHintedProfiles.Profile463
+import Proofs.ThirteenCrossingHintedProfiles.Profile472
 import Proofs.ThirteenCrossingHintedProfiles.Profile526
 import Proofs.ThirteenCrossingHintedProfiles.Profile535
+import Proofs.ThirteenCrossingHintedProfiles.Profile544
+import Proofs.ThirteenCrossingHintedProfiles.Profile553
+import Proofs.ThirteenCrossingHintedProfiles.Profile562
 import Proofs.ThirteenCrossingHintedProfiles.Profile625
 import Proofs.ThirteenCrossingHintedProfiles.Profile634
+import Proofs.ThirteenCrossingHintedProfiles.Profile643
 import Proofs.ThirteenCrossingHintedProfiles.Profile652
 import Proofs.ThirteenCrossingHintedProfiles.Profile724
 import Proofs.ThirteenCrossingHintedProfiles.Profile733
@@ -99,14 +106,21 @@ private def hintedCovers : (n : Nat) → List (HintedProfileCover n)
      ⟨[2,9,2], profileLoweringHints 3, profileLoweringHints_checked 3, cover292⟩,
      ⟨[3,5,5], profileLoweringHints 3, profileLoweringHints_checked 3, cover355⟩,
      ⟨[3,6,4], hints364, hints364_checked, cover364⟩,
+     ⟨[3,7,3], hints373, hints373_checked, cover373⟩,
      ⟨[3,8,2], hints382, hints382_checked, cover382⟩,
      ⟨[4,3,6], profileLoweringHints 3, profileLoweringHints_checked 3, cover436⟩,
      ⟨[4,4,5], profileLoweringHints 3, profileLoweringHints_checked 3, cover445⟩,
      ⟨[4,5,4], hints454, hints454_checked, cover454⟩,
+     ⟨[4,6,3], hints463, hints463_checked, cover463⟩,
+     ⟨[4,7,2], hints472, hints472_checked, cover472⟩,
      ⟨[5,2,6], profileLoweringHints 3, profileLoweringHints_checked 3, cover526⟩,
      ⟨[5,3,5], profileLoweringHints 3, profileLoweringHints_checked 3, cover535⟩,
+     ⟨[5,4,4], hints544, hints544_checked, cover544⟩,
+     ⟨[5,5,3], hints553, hints553_checked, cover553⟩,
+     ⟨[5,6,2], hints562, hints562_checked, cover562⟩,
      ⟨[6,2,5], profileLoweringHints 3, profileLoweringHints_checked 3, cover625⟩,
      ⟨[6,3,4], profileLoweringHints 3, profileLoweringHints_checked 3, cover634⟩,
+     ⟨[6,4,3], hints643, hints643_checked, cover643⟩,
      ⟨[6,5,2], profileLoweringHints 3, profileLoweringHints_checked 3, cover652⟩,
      ⟨[7,2,4], profileLoweringHints 3, profileLoweringHints_checked 3, cover724⟩,
      ⟨[7,3,3], profileLoweringHints 3, profileLoweringHints_checked 3, cover733⟩,
@@ -187,5 +201,26 @@ theorem reduce_thirteen_with_computed_hints
   · exact .inl done
   · rw [certifiedHintsFor_eq_of_remaining remaining] at eligible
     exact .inr ⟨n,width,p,profile,remaining,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+
+private theorem remainingFourStrandProfiles_empty :
+    ((TwelveCrossing.multiplicityProfiles 3 7).filter (· ∉ certifiedHintedProfiles 3)) = [] := by
+  decide +kernel
+
+/-- Every unresolved thirteen-crossing case reduces to a six-strand core. -/
+theorem reduce_thirteen_to_six_strands
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ p ∈ TwelveCrossing.multiplicityProfiles 5 3, p ∉ certifiedHintedProfiles 5 ∧
+      ∃ r ∈ ordersFor 5 p, ∃ w ∈ signedCandidates 5 r (HintedProfiles.profileLoweringHints 5 r),
+        IsKnot ⟨5,w⟩ ∧ jonesCoefficient ⟨5,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨5,w⟩) := by
+  rcases reduce_thirteen_with_computed_hints b length knot unit with done |
+    ⟨n,width,p,profile,remaining,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · rcases width with rfl | rfl
+    · have member : p ∈ (TwelveCrossing.multiplicityProfiles 3 7).filter
+          (· ∉ certifiedHintedProfiles 3) := List.mem_filter.mpr ⟨profile, by simpa using remaining⟩
+      rw [remainingFourStrandProfiles_empty] at member
+      exact (List.not_mem_nil member).elim
+    · exact .inr ⟨p,profile,remaining,r,listed,w,eligible,wKnot,wUnit,equiv⟩
 
 end Jones.ThirteenCrossing

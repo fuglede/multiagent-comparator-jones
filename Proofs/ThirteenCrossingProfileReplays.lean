@@ -8,24 +8,63 @@ namespace Jones.ThirteenCrossing
 
 abbrev ShorteningTable (n : Nat) := List (BraidWord n × List BraidMarkovReplay.Edit)
 
+def checkReplayTableFor (target : Braid → Bool) (table : ShorteningTable n) : Bool :=
+  table.all fun (w, edits) => BraidMarkovReplay.checkTo ⟨n,w⟩ target edits
+
+theorem checkReplayTableFor_append (target : Braid → Bool) (left right : ShorteningTable n) :
+    checkReplayTableFor target (left ++ right) =
+      (checkReplayTableFor target left && checkReplayTableFor target right) := by
+  simp only [checkReplayTableFor, List.all_append]
+
 /-- Every listed replay ends at a word within the verified twelve-crossing bound. -/
 def checkShorteningTable (table : ShorteningTable n) : Bool :=
-  table.all fun (w, edits) =>
-    BraidMarkovReplay.checkTo ⟨n,w⟩ (fun b => decide (b.word.length ≤ 12)) edits
+  checkReplayTableFor (fun b => decide (b.word.length ≤ 12)) table
+
+theorem checkShorteningTable_append (left right : ShorteningTable n) :
+    checkShorteningTable (left ++ right) =
+      (checkShorteningTable left && checkShorteningTable right) :=
+  checkReplayTableFor_append _ _ _
+
+/-- A replay may reach either the twelve-crossing bound or the three-strand theorem. -/
+def checkDetectionReplayTable (table : ShorteningTable n) : Bool :=
+  checkReplayTableFor (fun b => decide (b.word.length ≤ 12 ∨ b.gaps ≤ 2)) table
+
+theorem checkDetectionReplayTable_append (left right : ShorteningTable n) :
+    checkDetectionReplayTable (left ++ right) =
+      (checkDetectionReplayTable left && checkDetectionReplayTable right) :=
+  checkReplayTableFor_append _ _ _
 
 /-- The signed enumeration only needs to check membership in the replay table. -/
 def listedShortening (table : ShorteningTable n) (w : BraidWord n) : Bool :=
   decide (w ∈ table.map Prod.fst)
 
-theorem listedShortening_sound (table : ShorteningTable n) (checked : checkShorteningTable table = true)
+private theorem listedReplay_sound (target : Braid → Bool)
+    (detects : ∀ b, target b = true → IsKnot b → jonesCoefficient b = oneCoefficient → IsUnknot b)
+    (table : ShorteningTable n) (checked : checkReplayTableFor target table = true)
     (w : BraidWord n) (accepted : listedShortening table w = true)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : IsUnknot ⟨n,w⟩ := by
   have member : w ∈ table.map Prod.fst := of_decide_eq_true accepted
   obtain ⟨⟨word,edits⟩,listed,rfl⟩ := List.mem_map.mp member
   have replay := List.all_eq_true.mp checked (word,edits) listed
   obtain ⟨small,move,size⟩ := BraidMarkovReplay.checkTo_sound replay
-  exact move.trans (TwelveCrossing.detects_for_word_length_le_twelve small (of_decide_eq_true size)
+  exact move.trans (detects small size
     (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit))
+
+theorem listedShortening_sound (table : ShorteningTable n) (checked : checkShorteningTable table = true)
+    (w : BraidWord n) (accepted : listedShortening table w = true)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : IsUnknot ⟨n,w⟩ :=
+  listedReplay_sound _ (fun b size => TwelveCrossing.detects_for_word_length_le_twelve b
+    (of_decide_eq_true size)) table checked w accepted knot unit
+
+theorem listedDetectionReplay_sound (table : ShorteningTable n)
+    (checked : checkDetectionReplayTable table = true) (w : BraidWord n)
+    (accepted : listedShortening table w = true) (knot : IsKnot ⟨n,w⟩)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : IsUnknot ⟨n,w⟩ := by
+  refine listedReplay_sound _ ?_ table checked w accepted knot unit
+  intro b size bKnot bUnit
+  rcases of_decide_eq_true size with short | narrow
+  · exact TwelveCrossing.detects_for_word_length_le_twelve b short bKnot bUnit
+  · exact TL₃.detectsUnknot_of_gaps_le_two b narrow bUnit
 
 private def crossingCode (c : Crossing n) : Nat :=
   2 * c.index.val + match c.sign with | .positive => 1 | .negative => 2

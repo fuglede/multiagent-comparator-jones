@@ -125,3 +125,11 @@ The kernel audit checked the three covers and the updated reduction with only th
 Lean checks all 91 unsigned orders of `[3, 6, 4]` and 147 of `[4, 5, 4]`. The packed scans produce 89 and 63 surviving signings. Native Artin and Markov searches provided most of the shortenings. For the other eleven, band-generator searches supplied recipes that were translated to Artin and Markov moves. Every replay ends within the twelve-crossing bound. The covers use separate hint tables and passed in modules capped at twenty seconds. [Cover with 91 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile364.lean) [Cover with 147 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile454.lean)
 
 The kernel audit checked both covers and the updated reduction with only the Comparator-permitted axioms. Seven four-strand and nine six-strand profiles remain. [Remaining cases](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
+
+## The four-strand profiles are complete
+
+The seven remaining four-strand covers check 1,540 unsigned orders and 1,007 surviving signings. The counts by profile are `[3, 7, 3]` with 221 orders and 290 signings, `[4, 6, 3]` with 297 and 263, `[4, 7, 2]` with 159 and 39, `[5, 4, 4]` with 153 and 33, `[5, 5, 3]` with 361 and 235, `[5, 6, 2]` with 212 and 87, and `[6, 4, 3]` with 137 and 60. The packed filters and replay tables were checked in bounded modules. Two unsigned batches for `[3, 7, 3]` and the slowest signed batches were split to keep the kernel checks short. [Profile registry](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
+
+Seven replays for `[3, 7, 3]` end on three strands with 14 to 18 crossings. Lean verifies these Markov moves, transports the unit Jones hypothesis, and applies the existing three-strand detection theorem. The replay checker also accepts endpoints within the twelve-crossing bound. [Replay checker](../Proofs/ThirteenCrossingProfileReplays.lean) [Profile cover](../Proofs/ThirteenCrossingHintedProfiles/Profile373.lean)
+
+Lean now proves that every unresolved thirteen-crossing case reduces to a six-strand core in one of nine profiles. The kernel audit checks all seven covers and this reduction with only the Comparator-permitted axioms. [Six-strand reduction](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
