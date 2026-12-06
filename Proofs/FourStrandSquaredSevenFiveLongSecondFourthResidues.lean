@@ -62,21 +62,27 @@ private theorem exceptionalSixth_complete (e f z a : Int) (eCase : e = 1 ∨ e =
   change (((L-k)%(2*e)) == 0) = true
   simp [residue]
 
-private def exceptionalRoots : List (Int × Int × Int × Int) :=
+/-- Quadratic roots in the two exceptional rows found by divisibility. -/
+def fiveLongQuadraticExceptionalRoots : List (Int × Int × Int × Int) :=
   ([1,2] : List Int).flatMap fun e => ([0,1] : List Int).flatMap fun z =>
-    (exceptionalSixth e z).flatMap fun f => (fiveLongQuadraticRoots e f z).map fun a => (e,f,z,a)
+    ((exceptionalSixth e z).filter fun f => 3 ≤ f.natAbs).flatMap fun f =>
+      (fiveLongQuadraticRoots e f z).map fun a => (e,f,z,a)
 
-private theorem exceptionalRoots_complete (e f z a : Int) (eCase : e = 1 ∨ e = 2)
+theorem fiveLongQuadraticExceptionalRoots_mem (e f z a : Int) (eCase : e = 1 ∨ e = 2)
     (difference : z = 0 ∨ z = 1) (fLong : f ≤ -3 ∨ 3 ≤ f)
     (root : fiveLongSeparatedSlope id e f z*a*(a+(e+2)*f-1)+fiveLongSeparatedConstant id e f z = 0) :
-    (e,f,z,a) ∈ exceptionalRoots := by
+    (e,f,z,a) ∈ fiveLongQuadraticExceptionalRoots := by
   have eMem : e ∈ ([1,2] : List Int) := by simpa using eCase
   have zMem : z ∈ ([0,1] : List Int) := by simpa using difference
   have fMem := exceptionalSixth_complete e f z a eCase difference root
+  have fAbs : 3 ≤ f.natAbs := by
+    have signs := Int.natAbs_eq f
+    omega
   have aMem := fiveLongQuadraticRoots_complete e a f z
     (fiveLongSecondFourthSlope_ne_zero e f z eCase fLong difference) root
   exact List.mem_flatMap.mpr ⟨e,eMem,List.mem_flatMap.mpr
-    ⟨z,zMem,List.mem_flatMap.mpr ⟨f,fMem,List.mem_map.mpr ⟨a,aMem,rfl⟩⟩⟩⟩
+    ⟨z,zMem,List.mem_flatMap.mpr ⟨f,List.mem_filter.mpr ⟨fMem,by simp [fAbs]⟩,
+      List.mem_map.mpr ⟨a,aMem,rfl⟩⟩⟩⟩
 
 /-- Recover the seed orbit with the second and fourth single squares. -/
 def fiveLongSecondFourthExponents (s e f z a : Int) (i : Fin 7) : Int :=
@@ -101,7 +107,7 @@ private theorem rectangle_checked : traceCheck fiveLongQuadraticRectangleRoots =
 
 set_option maxHeartbeats 950000 in
 set_option maxRecDepth 8192 in
-private theorem exception_checked : traceCheck exceptionalRoots = true := by decide +kernel
+private theorem exception_checked : traceCheck fiveLongQuadraticExceptionalRoots = true := by decide +kernel
 
 /-- Every arithmetic candidate with five longer runs fails the standard trace. -/
 theorem fiveLongSecondFourth_trace_rejects_root (s e f z a : Int) (sign : s = 1 ∨ s = -1)
@@ -120,6 +126,6 @@ theorem fiveLongSecondFourth_trace_rejects_root (s e f z a : Int) (sign : s = 1 
     simpa [long] using result
   rcases cases with rectangle | exceptional
   · exact runCheck _ rectangle_checked (fiveLongQuadraticRectangleRoots_mem e f z a difference rectangle root)
-  · exact runCheck _ exception_checked (exceptionalRoots_complete e f z a exceptional difference fLong root)
+  · exact runCheck _ exception_checked (fiveLongQuadraticExceptionalRoots_mem e f z a exceptional difference fLong root)
 
 end Jones.TL₄.FoldKernelTransfer

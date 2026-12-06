@@ -1555,3 +1555,26 @@ modulo 65537.
 The five-longer-run case now has three position representatives
 `(0,3)`, `(0,4)`, and `(1,4)`. Targeted kernel replay, the
 permitted-axiom audit, task lint and whitespace checks passed.
+
+## Opposite single squares in the first and fourth positions
+
+Lean excludes opposite signs at the two single-square positions for
+the representative `(0,3)`. Normalize the first signed exponent to
+one and the fourth to minus one. The area equation eliminates the
+second exponent and gives the same quadratic as before, now with the
+negative of the normalized third exponent as its variable.
+
+When the normalized first-generator sum is zero or one, the explicit
+quadratic roots force a zero second or third exponent. When the sum
+is two, the roots force opposite signs at those exponents, contrary
+to the packed-band certificate. The discriminant rectangle and the
+two exceptional divisor rows cover the remaining quadratic roots.
+The trace modulo 65537 rejects every recovered word for either
+original sign. Thus any surviving candidate at `(0,3)` must have equal
+signed exponents in its first and fourth positions. Prefix duality
+gives the same restriction at the reflected pair `(2,5)`.
+
+The packed-band decision, shared root coverage, and modular trace
+checks passed in Lean. Targeted kernel replay, the permitted-axiom
+audit, task lint and whitespace checks passed. The equal-sign case
+of `(0,3)` and the other two position representatives remain open.

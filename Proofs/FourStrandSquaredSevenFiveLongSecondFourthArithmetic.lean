@@ -65,36 +65,33 @@ theorem fiveLongSecondFourthSlope_ne_zero (e f z : Int) (eCase : e = 1 ∨ e = 2
   rcases eCase with rfl | rfl <;> rcases fLong with _ | _ <;> rcases difference with rfl | rfl <;>
     simp only [fiveLongSeparatedSlope,id_eq] <;> omega
 
-private theorem no_root_for_small_e (e f z a : Int) (casesE : e = -2 ∨ e = -1 ∨ e = 0)
+/-- The three degenerate quadratic rows have explicit integer roots. -/
+theorem fiveLongQuadratic_small_roots (e f z a : Int) (casesE : e = -2 ∨ e = -1 ∨ e = 0)
     (_fLong : f ≤ -3 ∨ 3 ≤ f) (_difference : z = 0 ∨ z = 1)
-    (aLong : a ≤ -3 ∨ 3 ≤ a)
-    (cLong : -(2*a+(e+2)*f) ≤ -3 ∨ 3 ≤ -(2*a+(e+2)*f))
-    (fifthLong : -(e+2)+a+(e+2)*f ≤ -3 ∨ 3 ≤ -(e+2)+a+(e+2)*f)
     (root : fiveLongSeparatedSlope id e f z*a*(a+(e+2)*f-1)+fiveLongSeparatedConstant id e f z = 0) :
-    False := by
+    (e = -2 ∧ (a = 0 ∨ a = 1)) ∨ (e = -1 ∧ (a = 0 ∨ a = 1-f)) ∨
+      (e = 0 ∧ (a = -f ∨ a = 1-f)) := by
   rcases casesE with rfl | rfl | rfl
   · have eq : (-24*f+30-12*z)*a*(a-1) = 0 := by
       simpa [fiveLongSeparatedSlope,fiveLongSeparatedConstant] using root
     have nonzero : -24*f+30-12*z ≠ 0 := by omega
-    rcases Int.mul_eq_zero.mp eq with aZero | aOne
-    · exact nonzero ((Int.mul_eq_zero.mp aZero).resolve_right (by omega))
-    · omega
+    rw [Int.mul_assoc] at eq
+    have roots := Int.mul_eq_zero.mp ((Int.mul_eq_zero.mp eq).resolve_left nonzero)
+    exact Or.inl ⟨rfl,by omega⟩
   · have eq : (-12*f+30-12*z)*a*(a+f-1) = 0 := by
       simpa [fiveLongSeparatedSlope,fiveLongSeparatedConstant] using root
     have nonzero : -12*f+30-12*z ≠ 0 := by omega
-    rcases Int.mul_eq_zero.mp eq with aZero | aPlusF
-    · exact nonzero ((Int.mul_eq_zero.mp aZero).resolve_right (by omega))
-    · simp only [Int.reduceNeg,Int.reduceAdd,Int.one_mul] at fifthLong
-      omega
+    rw [Int.mul_assoc] at eq
+    have roots := Int.mul_eq_zero.mp ((Int.mul_eq_zero.mp eq).resolve_left nonzero)
+    exact Or.inr (Or.inl ⟨rfl,by omega⟩)
   · have eq : (30-12*z)*((a+f)*(a+f-1)) = 0 := by
       calc
         _ = fiveLongSeparatedSlope id 0 f z*a*(a+(0+2)*f-1)+fiveLongSeparatedConstant id 0 f z := by
           simp only [fiveLongSeparatedSlope,fiveLongSeparatedConstant,id_eq]
           grind only
         _ = 0 := root
-    have factored := (Int.mul_eq_zero.mp eq).resolve_left (by omega)
-    simp only [Int.zero_add] at cLong
-    rcases Int.mul_eq_zero.mp factored <;> omega
+    have roots := Int.mul_eq_zero.mp ((Int.mul_eq_zero.mp eq).resolve_left (by omega))
+    exact Or.inr (Or.inr ⟨rfl,by omega⟩)
 
 /-- A root is either in the common discriminant rectangle or in one of
 the two exceptional rows where the divisor test bounds the sixth exponent. -/
@@ -109,6 +106,9 @@ theorem fiveLongSecondFourth_root_cases (e f z a : Int)
   · exact Or.inl (fiveLongSeparated_root_bounded e a f z eLong fLong difference root)
   · by_cases exceptional : e = 1 ∨ e = 2
     · exact Or.inr exceptional
-    · exact False.elim (no_root_for_small_e e f z a (by omega) fLong difference aLong cLong fifthLong root)
+    · have small := fiveLongQuadratic_small_roots e f z a (by omega) fLong difference root
+      rcases small with ⟨rfl,zero | one⟩ | ⟨rfl,zero | one⟩ | ⟨rfl,zero | one⟩
+      all_goals simp only [Int.reduceNeg,Int.reduceAdd,Int.zero_add,Int.one_mul] at cLong fifthLong
+      all_goals omega
 
 end Jones.TL₄.FoldKernelTransfer
