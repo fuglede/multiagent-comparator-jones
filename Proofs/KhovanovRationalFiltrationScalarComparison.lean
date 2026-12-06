@@ -65,11 +65,11 @@ def upperBoundariesSaturatedAtTwo (word : BraidWord n) (cutoff : Int) : Prop :=
     integralSpecialization v = (fun t => 2 * u t) →
     ∃ w, integralSupportedAbove cutoff w ∧ integralSpecialization w = u
 
-/-- An integral cycle of odd canonical coefficient represents a
-nonzero rational class in the same quantum filtration. -/
-theorem rationalClassAbove_of_odd_integral_cycle (b : Braid) (cutoff : Int) (u : State b.word → Int)
+/-- An integral cycle with nonzero canonical coordinate gives a rational
+class in the same quantum filtration. -/
+theorem rationalClassAbove_of_nonzero_integral_cycle (b : Braid) (cutoff : Int) (u : State b.word → Int)
     (closed : integralSpecialization u = fun _ => 0) (high : integralSupportedAbove cutoff u)
-    (odd : parity (canonicalCoordinate b.word u) = true) : rationalCanonicalClassAbove b cutoff := by
+    (nonzero : canonicalCoordinate b.word u ≠ 0) : rationalCanonicalClassAbove b cutoff := by
   let z : (specializedComplex b.word).Cycle := ⟨rationalize u, by
     change specializedDifferential b.word (rationalize u) = fun _ => 0
     rw [← rationalize_integralSpecialization, closed]
@@ -84,9 +84,16 @@ theorem rationalClassAbove_of_odd_integral_cycle (b : Braid) (cutoff : Int) (u :
     change specializedDifferential b.word v = rationalize u at hv
     have eval := canonicalCoordinateRat_boundary v
     rw [hv, canonicalCoordinateRat_rationalize] at eval
-    have vanishes : canonicalCoordinate b.word u = 0 := Rat.intCast_inj.mp eval
+    exact nonzero (Rat.intCast_inj.mp eval)
+
+/-- An integral cycle of odd canonical coordinate gives a rational
+class in the same quantum filtration. -/
+theorem rationalClassAbove_of_odd_integral_cycle (b : Braid) (cutoff : Int) (u : State b.word → Int)
+    (closed : integralSpecialization u = fun _ => 0) (high : integralSupportedAbove cutoff u)
+    (odd : parity (canonicalCoordinate b.word u) = true) : rationalCanonicalClassAbove b cutoff :=
+  rationalClassAbove_of_nonzero_integral_cycle b cutoff u closed high (fun vanishes => by
     rw [vanishes] at odd
-    contradiction
+    contradiction)
 
 /-- Retain the component in the specified homological degree. -/
 def projectHomological (i : Int) (v : State word → Int) (t : State word) : Int :=
@@ -422,7 +429,9 @@ private theorem modTwoClassAbove_of_low_boundary (b : Braid) (knot : IsKnot b) (
     exact ⟨v, by change C.d v = Pivot.add (Pivot.add w.val (C.d v)) w.val
                  rw [Pivot.add_comm w.val (C.d v), Pivot.add_assoc, Pivot.add_self, Pivot.add_zero]⟩
 
-private theorem projectedCanonical_boundary_multiple (b : Braid) (knot : IsKnot b) (cutoff : Int)
+/-- A rational canonical lift gives a common integral denominator for the
+boundary equations below the cutoff. -/
+theorem projectedCanonical_boundary_multiple (b : Braid) (knot : IsKnot b) (cutoff : Int)
     (high : rationalCanonicalClassAbove b cutoff) :
     ∃ m : Int, m ≠ 0 ∧ ∃ w : State b.word → Int,
       projectBelow cutoff (integralSpecialization w) = fun t => m * projectBelow cutoff (canonicalVector b.word) t := by

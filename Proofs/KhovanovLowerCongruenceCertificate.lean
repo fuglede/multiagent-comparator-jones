@@ -82,6 +82,23 @@ theorem canonicalLowerBoundaryModTwoPower_of_check (b : Braid) (cutoff : Int) (j
     rw [canonicalVector_eq_zero_off_degree_zero degree,off,Int.sub_zero]
     exact Int.dvd_zero _
 
+private theorem readLowerCoefficients_map (b : Braid) (cutoff : Int) (w : State b.word → Int) :
+    readLowerCoefficients b cutoff ((canonicalLowerSources b cutoff).map w) =
+      projectBelow cutoff (projectHomological (-1) w) := by
+  funext t
+  by_cases source : t ∈ canonicalLowerSources b cutoff
+  · obtain ⟨degree,below⟩ := (canonicalLowerSources_mem b cutoff t).mp source
+    have index := List.idxOf_lt_length_of_mem source
+    simp only [readLowerCoefficients,ite_eq_left source,List.getElem?_map,
+      List.getElem?_eq_getElem index,List.getElem_idxOf index,Option.map_some,Option.getD_some,
+      projectBelow,below,ite_true,projectHomological,degree]
+  · simp only [readLowerCoefficients,ite_eq_right source,projectBelow,projectHomological]
+    by_cases below : t.bidegree.2 < cutoff
+    · have outside : t.bidegree.1 ≠ -1 := fun same =>
+        source ((canonicalLowerSources_mem b cutoff t).mpr ⟨same,below⟩)
+      simp [below,outside]
+    · simp [below]
+
 theorem exists_checkCanonicalLowerCongruence_iff (b : Braid) (knot : IsKnot b) (cutoff : Int) (j : Nat) :
     (∃ coeffs, checkCanonicalLowerCongruence b cutoff j coeffs = true) ↔
       canonicalLowerBoundaryModTwoPower b cutoff j := by
@@ -92,20 +109,7 @@ theorem exists_checkCanonicalLowerCongruence_iff (b : Braid) (knot : IsKnot b) (
     let coeffs := (canonicalLowerSources b cutoff).map w
     let homogeneous := projectHomological (-1) w
     let low := projectBelow cutoff homogeneous
-    have read : readLowerCoefficients b cutoff coeffs = low := by
-      funext t
-      by_cases source : t ∈ canonicalLowerSources b cutoff
-      · obtain ⟨degree,below⟩ := (canonicalLowerSources_mem b cutoff t).mp source
-        have index := List.idxOf_lt_length_of_mem source
-        simp only [readLowerCoefficients,ite_eq_left source,coeffs,List.getElem?_map,
-          List.getElem?_eq_getElem index,List.getElem_idxOf index,Option.map_some,Option.getD_some,
-          low,projectBelow,below,ite_true,homogeneous,projectHomological,degree]
-      · simp only [readLowerCoefficients,ite_eq_right source,low,projectBelow,homogeneous,projectHomological]
-        by_cases below : t.bidegree.2 < cutoff
-        · have outside : t.bidegree.1 ≠ -1 := fun same =>
-            source ((canonicalLowerSources_mem b cutoff t).mpr ⟨same,below⟩)
-          simp [below,outside]
-        · simp [below]
+    have read : readLowerCoefficients b cutoff coeffs = low := readLowerCoefficients_map b cutoff w
     have agrees : ∀ t, t.bidegree.2 < cutoff → low t = homogeneous t :=
       fun _ high => ite_eq_left high
     refine ⟨coeffs,?_⟩
@@ -664,6 +668,10 @@ theorem canonicalLowerCongruenceThresholdBySignedRowsAndColumns_eq (b : Braid) (
   simp only [canonicalLowerCongruenceThresholdBySignedRowsAndColumns,lowerSaddleMatrix_eq]
   exact TwoPowerCongruence.prunedCombinedSignedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- The saturated lower matrix and target, with their reduced dimensions. -/
+def canonicalLowerSaturatedSystem (b : Braid) (cutoff : Int) : TwoPowerCongruence.CongruenceSystem :=
+  (TwoPowerCongruence.CongruenceSystem.ofMatrix (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)).saturate
+
 /-- Compute the threshold after exhausting unit leaves and odd signed pairs. -/
 def canonicalLowerSaturatedThreshold (b : Braid) (cutoff : Int) : Option Nat :=
   TwoPowerCongruence.saturatedThreshold (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
@@ -1028,6 +1036,79 @@ open IntegralIdempotents (canonicalCoordinate canonicalCoordinate_canonicalVecto
   canonicalCoordinate_integralSpecialization integralSpecialization_canonicalVector)
 open UnreducedCube (parity)
 
+private theorem integral_cycle_of_scaled_lower_solution (b : Braid) (cutoff : Int) (m : Int)
+    (x : Fin (canonicalLowerSources b cutoff).length → Int)
+    (exactEq : ∀ i, TwoPowerCongruence.dot (List.finRange _) (lowerMatrix b cutoff i) x = m * lowerTarget b cutoff i) :
+    ∃ z : State b.word → Int, integralSupportedAbove cutoff z ∧
+      integralSpecialization z = (fun _ => 0) ∧ canonicalCoordinate b.word z = m := by
+  let w := readLowerCoefficients b cutoff (List.ofFn x)
+  let z (t : State b.word) := m * canonicalVector b.word t - integralSpecialization w t
+  have degree : projectHomological (-1) w = w := by
+    funext t
+    by_cases source : t ∈ canonicalLowerSources b cutoff
+    · have d := ((canonicalLowerSources_mem b cutoff t).mp source).1
+      exact ite_eq_left d
+    · have zero : w t = 0 := by simp [w,readLowerCoefficients,source]
+      simp [projectHomological,zero]
+  have zHigh : integralSupportedAbove cutoff z := by
+    intro t ht
+    by_cases tDegree : t.bidegree.1 = 0
+    · have mem := (canonicalLowerTargets_mem b cutoff t).mpr ⟨tDegree,ht⟩
+      obtain ⟨i,rfl⟩ := coordinate_exists _ mem
+      change m * canonicalVector b.word _ - integralSpecialization w _ = 0
+      rw [show w = readLowerCoefficients b cutoff (List.ofFn x) from rfl, lowerMatrix_apply]
+      rw [exactEq i]
+      change m * canonicalVector b.word _ - m * canonicalVectorValue b.word _ = 0
+      rw [canonicalVectorValue_eq,Int.sub_self]
+    · have zero : integralSpecialization w t = 0 := by
+        conv => lhs; rw [← degree,integralSpecialization_projectHomological]
+        exact ite_eq_right (fun h => tDegree (by simpa using h))
+      simp [z,zero,canonicalVector_eq_zero_off_degree_zero tDegree]
+  refine ⟨z,zHigh,?_,?_⟩
+  · change integralSpecialization (fun t => m * canonicalVector b.word t - integralSpecialization w t) = _
+    rw [integralSpecialization_difference,integralSpecialization_scale,
+      integralSpecialization_canonicalVector,integralSpecialization_square]
+    funext t
+    simp
+  · have calcValue : canonicalCoordinate b.word z =
+          m * canonicalCoordinate b.word (canonicalVector b.word) - canonicalCoordinate b.word (integralSpecialization w) := by
+        simp only [z,canonicalCoordinate,Int.sub_mul,sum_sub_map,Int.mul_assoc,mul_sum_map]
+    rw [calcValue,canonicalCoordinate_canonicalVector,canonicalCoordinate_integralSpecialization,
+      Int.mul_one,Int.sub_zero]
+
+/-- At every cutoff, a knot has a rational canonical lift exactly when
+its saturated lower system has a solution with a nonzero denominator. -/
+theorem rationalCanonicalClassAbove_iff_saturated_lower_solution (b : Braid) (knot : IsKnot b) (cutoff : Int) :
+    rationalCanonicalClassAbove b cutoff ↔ (canonicalLowerSaturatedSystem b cutoff).RationallySoluble := by
+  rw [canonicalLowerSaturatedSystem,TwoPowerCongruence.CongruenceSystem.saturate_rationallySoluble_iff,
+    lowerSaddleMatrix_eq,TwoPowerCongruence.CongruenceSystem.RationallySoluble,
+    TwoPowerCongruence.CongruenceSystem.ofMatrix,TwoPowerCongruence.packSystem_eq]
+  constructor
+  · intro high
+    obtain ⟨m,nonzero,w,agreesBelow⟩ := projectedCanonical_boundary_multiple b knot cutoff high
+    let src := canonicalLowerSources b cutoff
+    let x := w ∘ coordinates src
+    have entries : List.ofFn x = src.map w := by
+      apply List.ext_getElem (by simp)
+      intro s hs ht
+      simp only [List.getElem_ofFn,List.getElem_map,x,Function.comp_apply,coordinates_eq]
+    let homogeneous := projectHomological (-1) w
+    let low := projectBelow cutoff homogeneous
+    refine ⟨m,x,nonzero,fun i => ?_⟩
+    let t := coordinates (canonicalLowerTargets b cutoff) i
+    obtain ⟨degree,below⟩ := (canonicalLowerTargets_mem b cutoff t).mp (coordinate_present _ i)
+    have agrees : ∀ t, t.bidegree.2 < cutoff → low t = homogeneous t := fun _ h => ite_eq_left h
+    have projected : integralSpecialization homogeneous t = integralSpecialization w t := by
+      rw [show homogeneous = projectHomological (-1) w from rfl,integralSpecialization_projectHomological]
+      exact ite_eq_left (by simpa using degree)
+    rw [← lowerMatrix_apply,entries,readLowerCoefficients_map,
+      integralSpecialization_agrees_below b knot cutoff low homogeneous agrees t below,projected]
+    change integralSpecialization w t = m * canonicalVectorValue b.word t
+    simpa only [projectBelow,below,ite_true,canonicalVectorValue_eq] using congrFun agreesBelow t
+  · rintro ⟨m,x,nonzero,exactEq⟩
+    obtain ⟨z,high,closed,coordinate⟩ := integral_cycle_of_scaled_lower_solution b cutoff m x exactEq
+    exact rationalClassAbove_of_nonzero_integral_cycle b cutoff z closed high (coordinate ▸ nonzero)
+
 /-- An unbounded congruence threshold is equivalent to an integral cycle
 above the cutoff with odd canonical coordinate. -/
 theorem canonicalLowerCongruenceThreshold_none_iff (b : Braid) (knot : IsKnot b) (cutoff : Int) :
@@ -1037,43 +1118,9 @@ theorem canonicalLowerCongruenceThreshold_none_iff (b : Braid) (knot : IsKnot b)
   constructor
   · intro h
     obtain ⟨m,x,oddM,exactEq⟩ := (TwoPowerCongruence.threshold_none_iff _ _ _ _).mp h
-    let w := readLowerCoefficients b cutoff (List.ofFn x)
-    let z (t : State b.word) := m * canonicalVector b.word t - integralSpecialization w t
-    have degree : projectHomological (-1) w = w := by
-      funext t
-      by_cases source : t ∈ canonicalLowerSources b cutoff
-      · have d := ((canonicalLowerSources_mem b cutoff t).mp source).1
-        exact ite_eq_left d
-      · have zero : w t = 0 := by simp [w,readLowerCoefficients,source]
-        simp [projectHomological,zero]
-    have zHigh : integralSupportedAbove cutoff z := by
-      intro t ht
-      by_cases tDegree : t.bidegree.1 = 0
-      · have mem := (canonicalLowerTargets_mem b cutoff t).mpr ⟨tDegree,ht⟩
-        obtain ⟨i,rfl⟩ := coordinate_exists _ mem
-        change m * canonicalVector b.word _ - integralSpecialization w _ = 0
-        rw [show w = readLowerCoefficients b cutoff (List.ofFn x) from rfl, lowerMatrix_apply]
-        rw [exactEq i (List.mem_finRange i)]
-        change m * canonicalVector b.word _ - m * canonicalVectorValue b.word _ = 0
-        rw [canonicalVectorValue_eq,Int.sub_self]
-      · have zero : integralSpecialization w t = 0 := by
-          conv => lhs; rw [← degree,integralSpecialization_projectHomological]
-          exact ite_eq_right (fun h => tDegree (by simpa using h))
-        simp [z,zero,canonicalVector_eq_zero_off_degree_zero tDegree]
-    refine ⟨z,zHigh,?_,?_⟩
-    · change integralSpecialization (fun t => m * canonicalVector b.word t - integralSpecialization w t) = _
-      rw [integralSpecialization_difference,integralSpecialization_scale,
-        integralSpecialization_canonicalVector,integralSpecialization_square]
-      funext t
-      simp
-    · have value : canonicalCoordinate b.word z = m := by
-        have calcValue : canonicalCoordinate b.word z =
-            m * canonicalCoordinate b.word (canonicalVector b.word) - canonicalCoordinate b.word (integralSpecialization w) := by
-          simp only [z,canonicalCoordinate,Int.sub_mul,sum_sub_map,Int.mul_assoc,mul_sum_map]
-        rw [calcValue,canonicalCoordinate_canonicalVector,canonicalCoordinate_integralSpecialization,
-          Int.mul_one,Int.sub_zero]
-      rw [value]
-      simp [parity,oddM]
+    obtain ⟨z,high,closed,coordinate⟩ := integral_cycle_of_scaled_lower_solution b cutoff m x
+      (fun i => exactEq i (List.mem_finRange i))
+    exact ⟨z,high,closed,by simp [coordinate,parity,oddM]⟩
   · rintro ⟨z,high,closed,odd⟩
     cases t : canonicalLowerCongruenceThreshold b cutoff with
     | none => rfl

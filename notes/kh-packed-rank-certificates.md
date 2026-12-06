@@ -2044,3 +2044,38 @@ The four braid probes retained their thresholds. The
 figure-eight still fails the incidence check at cutoff two.
 The focused Lean 4.36.0 builds, mirror-lift kernel replay,
 axiom audit, and task lint passed.
+
+## Rational lifts from the saturated system
+
+Multiplication of the target by a nonzero integer preserves
+its zero pattern. Unit-leaf pruning and signed column
+identification therefore make the same choices. Signed row
+combination is linear in the target. Lean proves that an
+entire saturation run commutes with the multiplication.
+A rational solution has a common nonzero denominator, so
+saturation preserves rational solvability by applying the
+exact threshold theorem to the scaled target.
+[Sparse reduction and rational solvability](../Proofs/TwoPowerCongruenceSaturation.lean)
+
+For a knot braid and any cutoff, Lean proves equivalence
+between a rational canonical lift and rational solvability
+of the saturated lower system. A solution with denominator
+`m` lifts to an integral cycle with canonical coordinate
+`m`. In the other direction, a rational canonical lift
+supplies an integral boundary below the cutoff after
+clearing a common denominator. A functional that kills
+every column and pairs nontrivially with the target
+certifies rational exclusion.
+[Rational canonical lift criterion](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+The checked examples include `2x = 1`, which is rationally
+soluble with exact congruence threshold zero, and a
+contradictory pair of equations separated by an integral
+functional. A two-by-two example retains an even-denominator
+solution after signed row reduction. The bounded figure-eight
+evaluation leaves no rows at cutoff zero. At cutoff two,
+the sixth row of its eight-row terminal system has zero
+coefficients and target one. The direct kernel reduction
+of that concrete braid computation exceeded the audit limit.
+The focused Lean 4.36.0 builds, mirror-lift kernel replay,
+axiom audit, and task lint passed.

@@ -61,6 +61,16 @@ private def leafPivot (rows : List (Fin r)) (cols : List (Fin c))
     (rows.findSome? fun i =>
       if b i == 0 then (soleUnit cols (a i)).map fun s => (i,s) else none)
 
+private theorem leafPivot_preserves_zero_pattern (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b d : Fin r → Int) (zero : ∀ i, b i = 0 ↔ d i = 0) :
+    leafPivot rows cols a b = leafPivot rows cols a d := by
+  have same : (fun i : Fin r => if b i == 0 then (soleUnit cols (a i)).map fun s => (i,s) else none) =
+      (fun i : Fin r => if d i == 0 then (soleUnit cols (a i)).map fun s => (i,s) else none) := by
+    funext i
+    simp only [beq_iff_eq,zero i]
+  unfold leafPivot
+  rw [same]
+
 private theorem leafPivot_spec {rows : List (Fin r)} {cols : List (Fin c)}
     {a : Fin r → Fin c → Int} {b : Fin r → Int} {i : Fin r} {s : Fin c}
     (found : leafPivot rows cols a b = some (i,s)) :
@@ -186,6 +196,16 @@ decreasing_by
   have positive := List.length_pos_of_mem hi
   rw [List.length_erase_of_mem hi]
   omega
+
+private theorem peel_preserves_zero_pattern (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b d : Fin r → Int) (zero : ∀ i, b i = 0 ↔ d i = 0) :
+    peel rows cols a b = peel rows cols a d := by
+  fun_induction peel rows cols a b
+  · rename_i rows cols stopped
+    conv => rhs; rw [peel,← leafPivot_preserves_zero_pattern rows cols a b d zero,stopped]
+  · rename_i rows cols i s found ih
+    conv => rhs; rw [peel,← leafPivot_preserves_zero_pattern rows cols a b d zero,found]
+    exact ih
 
 private theorem peel_valid (m : Int) (rows : List (Fin r)) (cols : List (Fin c))
     (a : Fin r → Fin c → Int) (b : Fin r → Int)
@@ -433,9 +453,23 @@ theorem threshold_ofMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     (ofMatrix a b).threshold = TwoPowerCongruence.threshold r c a b := by
   rw [threshold,ofMatrix,packSystem_eq]
 
+/-- Multiply only the right-hand side of the system. -/
+def scaleTarget (system : CongruenceSystem) (factor : Int) : CongruenceSystem :=
+  { system with target := fun i => factor * system.target i }
+
 def prune (system : CongruenceSystem) : CongruenceSystem :=
   let core := prunedIndices system.matrix system.target
   ⟨core.1.length,core.2.length,restrictMatrix system.matrix core.1 core.2,system.target ∘ selected core.1⟩
+
+theorem prune_scaleTarget (system : CongruenceSystem) {factor : Int} (nonzero : factor ≠ 0) :
+    (system.scaleTarget factor).prune = system.prune.scaleTarget factor := by
+  cases system with
+  | mk r c a b =>
+    have zero (i : Fin r) : factor * b i = 0 ↔ b i = 0 := by
+      simp [Int.mul_eq_zero,nonzero]
+    simp only [prune,scaleTarget,prunedIndices]
+    rw [peel_preserves_zero_pattern _ _ _ _ _ zero]
+    rfl
 
 theorem prune_threshold (system : CongruenceSystem) : system.prune.threshold = system.threshold :=
   pruned_threshold_reduced system.matrix system.target

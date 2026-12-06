@@ -29,6 +29,28 @@ private theorem combineColumns_threshold (system : CongruenceSystem) :
 private def keepSmaller (before after : CongruenceSystem) : CongruenceSystem :=
   if after.size < before.size then after else before
 
+private theorem size_scaleTarget (system : CongruenceSystem) (factor : Int) :
+    (system.scaleTarget factor).size = system.size := rfl
+
+private theorem keepSmaller_scaleTarget (before after : CongruenceSystem) (factor : Int) :
+    keepSmaller (before.scaleTarget factor) (after.scaleTarget factor) =
+      (keepSmaller before after).scaleTarget factor := by
+  by_cases smaller : after.size < before.size <;>
+    simp [keepSmaller,size_scaleTarget,smaller]
+
+private theorem combineRows_scaleTarget (system : CongruenceSystem) (factor : Int) :
+    (system.scaleTarget factor).combineRows = system.combineRows.scaleTarget factor := by
+  cases system
+  simp only [combineRows,scaleTarget,signedRowSystem_scale_target]
+
+private theorem combineColumns_scaleTarget (system : CongruenceSystem) {factor : Int} (nonzero : factor ≠ 0) :
+    (system.scaleTarget factor).combineColumns = system.combineColumns.scaleTarget factor := by
+  cases system with
+  | mk r c a b =>
+    exact congrArg (fun data : Σ k, (Fin r → Fin k → Int) × (Fin r → Int) =>
+      (⟨r,data.1,data.2.1,data.2.2⟩ : CongruenceSystem))
+      (signedColumnSystem_scale_target a b nonzero)
+
 private theorem keepSmaller_size_le (before after : CongruenceSystem) :
     (keepSmaller before after).size ≤ before.size := by
   unfold keepSmaller
@@ -54,6 +76,11 @@ private def reductionPass (system : CongruenceSystem) : CongruenceSystem :=
   let pruned := keepSmaller system system.prune
   let rows := keepSmaller pruned pruned.combineRows
   keepSmaller rows rows.combineColumns
+
+private theorem reductionPass_scaleTarget (system : CongruenceSystem) {factor : Int} (nonzero : factor ≠ 0) :
+    (system.scaleTarget factor).reductionPass = system.reductionPass.scaleTarget factor := by
+  simp only [reductionPass,prune_scaleTarget _ nonzero,keepSmaller_scaleTarget,
+    combineRows_scaleTarget,combineColumns_scaleTarget _ nonzero]
 
 private theorem reductionPass_threshold (system : CongruenceSystem) :
     system.reductionPass.threshold = system.threshold := by
@@ -126,6 +153,67 @@ private theorem saturate_stalled (system : CongruenceSystem) :
 theorem saturate_idempotent (system : CongruenceSystem) : system.saturate.saturate = system.saturate := by
   conv => lhs; rw [saturate]
   exact dite_eq_right (saturate_stalled system)
+
+/-- Saturation commutes with multiplying the target by a nonzero integer. -/
+theorem saturate_scaleTarget (system : CongruenceSystem) {factor : Int} (nonzero : factor ≠ 0) :
+    (system.scaleTarget factor).saturate = system.saturate.scaleTarget factor := by
+  fun_induction saturate system
+  · rename_i system next decreases ih
+    have scaledDecreases : (system.scaleTarget factor).reductionPass.size < (system.scaleTarget factor).size := by
+      rw [reductionPass_scaleTarget _ nonzero,size_scaleTarget,size_scaleTarget]
+      exact decreases
+    conv => lhs; rw [saturate,dite_eq_left scaledDecreases,reductionPass_scaleTarget _ nonzero]
+    exact ih
+  · rename_i system next stalled
+    have scaledStalled : ¬ (system.scaleTarget factor).reductionPass.size < (system.scaleTarget factor).size := by
+      rw [reductionPass_scaleTarget _ nonzero,size_scaleTarget,size_scaleTarget]
+      exact stalled
+    conv => lhs; rw [saturate,dite_eq_right scaledStalled]
+
+/-- The system has a rational solution, given by a common denominator and integer numerators. -/
+def RationallySoluble (system : CongruenceSystem) : Prop :=
+  ∃ (m : Int) (x : Fin system.columnCount → Int), m ≠ 0 ∧
+    ∀ i, dot (List.finRange system.columnCount) (system.matrix i) x = m * system.target i
+
+/-- An integral functional separating the target from the columns
+certifies rational nonsolvability. -/
+theorem not_rationallySoluble_of_annihilator (system : CongruenceSystem) (w : Fin system.rowCount → Int)
+    (annihilates : ∀ s, dot (List.finRange system.rowCount) w (fun i => system.matrix i s) = 0)
+    (detects : dot (List.finRange system.rowCount) w system.target ≠ 0) : ¬ system.RationallySoluble := by
+  rintro ⟨m,x,nonzero,eq⟩
+  let value := m * dot (List.finRange system.rowCount) w system.target
+  have valueNonzero : value ≠ 0 := Int.mul_ne_zero nonzero detects
+  let j := value.natAbs
+  have solution : Soluble j (List.finRange system.rowCount) system.matrix (fun i => m * system.target i) :=
+    ⟨x,fun i _ => by rw [eq i,Int.sub_self]; exact Int.dvd_zero _⟩
+  have divides := soluble_pairing_dvd j _ _ _ solution w (fun s => by rw [annihilates]; exact Int.dvd_zero _)
+  rw [dot_scale_right] at divides
+  have absDivides : (2 : Nat)^j ∣ value.natAbs := by
+    simpa only [Int.natAbs_pow,show (2 : Int).natAbs = 2 from rfl] using Int.natAbs_dvd_natAbs.mpr divides
+  have positive : 0 < value.natAbs := Nat.pos_of_ne_zero (fun h => valueNonzero (Int.natAbs_eq_zero.mp h))
+  exact (Nat.not_le_of_lt (Nat.lt_two_pow_self (n := j))) (Nat.le_of_dvd positive absDivides)
+
+private theorem rationallySoluble_iff_exists_scaled_threshold (system : CongruenceSystem) :
+    system.RationallySoluble ↔ ∃ factor : Int, factor ≠ 0 ∧ (system.scaleTarget factor).threshold = none := by
+  constructor
+  · rintro ⟨factor,x,nonzero,eq⟩
+    exact ⟨factor,nonzero,(threshold_none_iff _ _ _ _).mpr ⟨1,x,by decide,fun i _ => by
+      simpa only [scaleTarget,Int.one_mul] using eq i⟩⟩
+  · rintro ⟨factor,nonzero,soluble⟩
+    obtain ⟨m,x,odd,eq⟩ := (threshold_none_iff _ _ _ _).mp soluble
+    have mNonzero : m ≠ 0 := by omega
+    refine ⟨m * factor,x,Int.mul_ne_zero mNonzero nonzero,fun i => ?_⟩
+    simpa only [scaleTarget,Int.mul_assoc] using eq i (List.mem_finRange i)
+
+/-- The sparse reductions preserve the rational column span test for the target. -/
+theorem saturate_rationallySoluble_iff (system : CongruenceSystem) :
+    system.saturate.RationallySoluble ↔ system.RationallySoluble := by
+  rw [rationallySoluble_iff_exists_scaled_threshold,rationallySoluble_iff_exists_scaled_threshold]
+  apply exists_congr
+  intro factor
+  constructor <;> rintro ⟨nonzero,eq⟩ <;> refine ⟨nonzero,?_⟩
+  · rwa [← saturate_scaleTarget _ nonzero,saturate_threshold] at eq
+  · rwa [← saturate_scaleTarget _ nonzero,saturate_threshold]
 
 end CongruenceSystem
 

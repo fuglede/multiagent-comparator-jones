@@ -47,6 +47,15 @@ private def signedRelations (a : Fin r → Fin c → Int) (b : Fin r → Int) : 
 private def signBlocks (a : Fin r → Fin c → Int) (b : Fin r → Int) : Components :=
   (signedRelations a b).foldl joinComponents (ComponentGraph.singletons (signVertices c))
 
+private theorem signBlocks_preserve_zero_pattern (a : Fin r → Fin c → Int) (b d : Fin r → Int)
+    (zero : ∀ i, b i = 0 ↔ d i = 0) : signBlocks a b = signBlocks a d := by
+  have same : (fun i : Fin r => if b i = 0 then pairEdges (a i) else []) =
+      (fun i : Fin r => if d i = 0 then pairEdges (a i) else []) := by
+    funext i
+    simp only [zero i]
+  unfold signBlocks signedRelations
+  rw [same]
+
 private theorem signBlocks_partition (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     (signBlocks a b).flatten.Perm (signVertices c) := by
   simpa only [signBlocks,ComponentGraph.flatten_singletons] using
@@ -585,6 +594,14 @@ def signedRowSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
   withSignedPairCombine (transpose a) (homogeneousTarget c) fun combine =>
     packSystem fun k => (fun s => combine (transpose a s) k,combine b k)
 
+theorem signedRowSystem_scale_target (a : Fin r → Fin c → Int) (b : Fin r → Int) (factor : Int) :
+    signedRowSystem a (fun i => factor * b i) =
+      ((signedRowSystem a b).1,fun k => factor * (signedRowSystem a b).2 k) := by
+  simp only [signedRowSystem,withSignedPairCombine_eq,packSystem_eq]
+  congr 1
+  funext k
+  exact dot_scale _ _ _ _
+
 private theorem signedRowSystem_pairings (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (y : Fin (signedRowCount a) → Int) :
     let lift := signedPairLift (transpose a) (homogeneousTarget c) y
@@ -701,6 +718,35 @@ theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (
 def signedColumnSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     (Fin r → Fin (signedPairColumnCount a b) → Int) × (Fin r → Int) :=
   signedPairPackedSystem a b
+
+private def columnsFromBlocks (a : Fin r → Fin c → Int) (groups : Components) :
+    Fin r → Fin (columnKeys groups c).length → Int :=
+  fun i k => dot (List.finRange c) (a i) (fun s =>
+    if (columnKeys groups c).idxOf (chosenIndex groups s) = k.val then chosenWeight groups s else 0)
+
+private theorem signedColumnSystem_eq_columnsFromBlocks (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    signedColumnSystem a b = (columnsFromBlocks a (signBlocks a b),b) := by
+  rw [signedColumnSystem,signedPairPackedSystem_eq]
+  congr 1
+  funext i k
+  rw [signedPairCollapseMatrix_apply]
+  simp only [columnsFromBlocks,signedPairSourceClass,projectToKey]
+  congr 1
+  funext s
+  congr 1
+  exact propext ⟨fun h => congrArg Fin.val h,fun h => Fin.ext h⟩
+
+/-- Scaling a target by a nonzero factor commutes with the signed column reduction. -/
+theorem signedColumnSystem_scale_target (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    {factor : Int} (nonzero : factor ≠ 0) :
+    let scaled := fun i => factor * b i
+    (⟨signedPairColumnCount a scaled,(signedColumnSystem a scaled).1,(signedColumnSystem a scaled).2⟩ :
+      Σ k, (Fin r → Fin k → Int) × (Fin r → Int)) =
+    ⟨signedPairColumnCount a b,(signedColumnSystem a b).1,fun i => factor * (signedColumnSystem a b).2 i⟩ := by
+  dsimp only
+  rw [signedColumnSystem_eq_columnsFromBlocks,signedColumnSystem_eq_columnsFromBlocks]
+  simp only [signedPairColumnCount]
+  rw [signBlocks_preserve_zero_pattern a _ b (fun i => by simp [Int.mul_eq_zero,nonzero])]
 
 theorem signedColumnSystem_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     let reduced := signedColumnSystem a b
