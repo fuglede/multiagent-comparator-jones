@@ -62,21 +62,23 @@ private def encodedClosure : List Nat :=
    396, 204, 140, 64, 496, 504, 512, 520, 952, 960, 968, 976, 984, 992, 989, 981, 973, 965, 957, 949, 517, 509, 501, 493,
    62, 142, 147, 150, 155, 158, 163, 166, 171, 174, 179]
 
-private def closure : Code := encodedClosure.map fun n => ⟨n/4,n%4 ≥ 2,n%2 == 1⟩
+/-- The labelled closure code cut at the first event of the EKT diagram. -/
+def unitCandidateBraidCode : Code := encodedClosure.map fun n => ⟨n/4,n%4 ≥ 2,n%2 == 1⟩
 
 set_option maxHeartbeats 3000000 in
 set_option maxRecDepth 8192 in
 private theorem closure_checked :
-    (braidCode unitCandidateBraid labels).map (startAt unitCandidateCode.head!) = some closure := by
+    (braidCode unitCandidateBraid labels).map (startAt unitCandidateCode.head!) = some unitCandidateBraidCode := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8192 in
 private theorem nested_checked :
-    (List.range 109).all (fun i => nestedBigonAt closure (31+2*i)) = true := by
+    (List.range 109).all (fun i => nestedBigonAt unitCandidateBraidCode (31+2*i)) = true := by
   decide +kernel
 
-private theorem closure_ends : below closure 249 = closure ∧ below closure 31 = unitCandidateCode := by
+private theorem closure_ends : below unitCandidateBraidCode 249 = unitCandidateBraidCode ∧
+    below unitCandidateBraidCode 31 = unitCandidateCode := by
   decide +kernel
 
 set_option maxRecDepth 8192 in
@@ -89,10 +91,10 @@ theorem unitCandidateBraid_realizes :
   cases found : braidCode unitCandidateBraid labels with
   | none => simp [found] at checked
   | some code =>
-    have eq : startAt unitCandidateCode.head! code = closure := by simpa [found] using checked
+    have eq : startAt unitCandidateCode.head! code = unitCandidateBraidCode := by simpa [found] using checked
     refine ⟨labels,code,found,?_⟩
     rw [eq, ← closure_ends.1, ← closure_ends.2]
-    exact nestedBigons_sound closure 31 109 fun i hi =>
+    exact nestedBigons_sound unitCandidateBraidCode 31 109 fun i hi =>
       List.all_eq_true.mp nested_checked i (List.mem_range.mpr hi)
 
 theorem unitCandidateBraid_size : unitCandidateBraid.gaps = 21 ∧ unitCandidateBraid.word.length = 249 := by

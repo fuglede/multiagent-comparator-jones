@@ -825,3 +825,32 @@ A separate executable Lean calculation evaluated the double of the
 framing. Its Jones evaluations at `A = 2` modulo 101 and `A = 3` modulo
 103 matched the two-component unlink. The 25-crossing diagram gave the
 same value in the second test. These are exploratory evaluations.
+
+## Transferring the bracket through the braid realization
+
+`BracketPortGraph.lean` splits every braid row into its crossing ports
+and its fixed wires. The normalized state sum on this graph equals
+`jonesCoefficient` for every braid. `BracketWireProjection.lean` proves
+that a connected projection of the fixed wiring preserves the bracket.
+`BracketColumnCompression.lean` applies this by column to a braid grid
+and reuses the computed components at each port. Its executable run
+on the EKT braid compressed the fixed wiring to 498 vertices.
+
+`BracketPortBigon.lean` proves the exact inverse-pair identity with any
+exterior diagram. The four local smoothing choices give one through
+state, two cap-and-cup states, and a cap-and-cup state with one extra
+circle. Their Laurent coefficients cancel in the cap-and-cup channel.
+`GaussPortBracket.lean` checks the same identity on antiparallel Gauss
+bigons by reorienting their reference ports and contracting six wires.
+
+`EKTClaspBraidBracket.lean` certifies bracket equality between the
+31-crossing EKT Gauss diagram and its expansion by the first four
+Vogel insertions. It also checks that the 22-strand braid has the same
+writhe as the original diagram. An executable Lean comparison gave
+the same labelled port connections on the full braid and its Gauss
+diagram, with 498 wire components and no components without crossing
+ports. That comparison still needs a kernel certificate. The later
+105 bracket comparisons and the link from the base Gauss bracket to
+the clasp Laurent calculation also remain to be checked in the kernel.
+The braid compression, bigon comparison, and four-insertion result
+passed targeted kernel replay and the permitted-axiom audit.
