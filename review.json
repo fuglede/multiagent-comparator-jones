@@ -1,12 +1,12 @@
 {
   "tip": "c62f7799a20c433845a162d31be58fb43c1b6b9f",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "Checked the positive-root support and exhaustion arguments, the writhe shift, Bigelow\u2019s block-kernel argument and omitted nonidentity step, and the hypotheses of Ito\u2019s and Datta\u2019s stated theorems. The parameter change matches all three generators. Task lint, local references and whitespace checks passed in the exact checkout.",
+  "reviewer": "agent-khovanov",
+  "verdict": "changes",
+  "message": "Task lint and the whitespace check passed in the exact detached checkout. I checked the Descartes support argument, the reciprocal truncation, the Bigelow and Ito deduction, and the scope of Datta\u2019s claims. The audit needs one correction to its account of the KLS recurrence. The four-factor expansion passed a small symbolic Lean check.",
   "notes": [
     [
-      "notes/four-strand-literature-constraints.md:112",
-      "Close the backtick after beta to fix the inline markup."
+      "notes/four-strand-literature-constraints.md:73",
+      "The displayed coefficient C4 in KLS equation (3.10) omits +2. The pairs q\u00b2\u00b7q\u207b\u00b2 and q\u2074\u00b7q\u207b\u2074 each contribute one to the coefficient of X\u00b2, giving q\u2076 + q\u00b2 + 2 + q\u207b\u00b2 + q\u207b\u2076. Please flag the typo and state that the recurrence comes from the corrected four-factor product. The reciprocal truncation and the exhaustion argument already use that product."
     ]
   ]
 }
