@@ -1,16 +1,14 @@
-import Proofs.FiveStrandSixPassReplays
+import Proofs.FiveStrandSixPassMoment
 
 /-!
 # Detection for six ascending passes with opposite signs in the final three
 
-The matching test excludes 350 representatives. Each of the remaining
+The second Jones moment excludes 350 representatives. Each of the remaining
 26 has a checked Markov path to the unknot. The kernel checks that the
 orbits of these 376 representatives cover every triple of sign masks.
 -/
 
 namespace Jones.FiveStrandSixPass
-
-open BoundaryMatchingTransfer
 
 private def code (m : Masks) : Nat := 256*m.1.val + 16*m.2.1.val + m.2.2.val
 
@@ -63,23 +61,18 @@ private def excludedCodes : List (Fin 4096) := [
 
 private def excludedMasks : List Masks := excludedCodes.map ofCode
 
-private def excludedWords : List (BraidWord 4) := excludedMasks.map word
+private def oppositePairs (m : Masks) : Nat := oppositePairCount pairFlags ((word m).map Crossing.sign)
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 8192 in
-private theorem excluded_checked : packedUnitAtTwoFor indexOrder excludedWords = [] := by
+set_option maxHeartbeats 3000000 in
+private theorem excluded_checked : excludedMasks.all (fun m => !(oppositePairs m == 70)) = true := by
   decide +kernel
 
-private theorem not_unit_of_excluded {m : Masks} (member : m ∈ excludedMasks)
-    (unit : jonesCoefficient (braid m) = oneCoefficient) : False := by
-  have form : ∀ w ∈ excludedWords, w.map Crossing.index = indexOrder := by
-    intro w present
-    obtain ⟨n,_,rfl⟩ := List.mem_map.mp present
-    exact word_indices n
-  have kept := mem_packedUnitAtTwoFor_of_unitAtTwo form (List.mem_map_of_mem (f := word) member)
-    (unitAtTwo_of_unit m unit)
-  rw [excluded_checked] at kept
-  exact List.not_mem_nil kept
+private theorem oppositePairs_ne_of_excluded {m : Masks} (member : m ∈ excludedMasks) : oppositePairs m ≠ 70 := by
+  intro count
+  have rejected : (!(oppositePairs m == 70)) = true := List.all_eq_true.mp excluded_checked m member
+  have test : (oppositePairs m == 70) = true := beq_iff_eq.mpr count
+  rw [test] at rejected
+  exact Bool.noConfusion rejected
 
 /-- Set the bit corresponding to each mask that belongs to a checked orbit. -/
 private def mark (bits : Nat) (m : Masks) : Nat := bits ||| 2^(code m)
@@ -105,18 +98,50 @@ private theorem covered (m : Masks) : m ∈ coveredMasks := by
     rw [coverage_checked, Nat.testBit_two_pow_sub_one, decide_eq_true (code_lt m)]
   simpa only [testBit_markAll, Nat.zero_testBit, Bool.false_eq_true, false_or] using set
 
+private theorem oppositePairs_eq_of_orbit {m n : Masks} (member : m ∈ orbit n) :
+    oppositePairs m = oppositePairs n := by
+  have equal := jonesSecondMoment_congr (invariants_of_orbit member).1
+  change jonesSecondMoment ⟨4,word m⟩ = jonesSecondMoment ⟨4,word n⟩ at equal
+  rw [jonesSecondMoment_eq_oppositePairs _ (word_indices m),
+    jonesSecondMoment_eq_oppositePairs _ (word_indices n)] at equal
+  change 48 * ((oppositePairs m : Int) - 70) = 48 * ((oppositePairs n : Int) - 70) at equal
+  omega
+
+theorem seventy_oppositePairs_iff_replayed_orbit (m : Masks) :
+    oppositePairCount pairFlags ((word m).map Crossing.sign) = 70 ↔
+    ∃ n ∈ replayedMasks, m ∈ orbit n := by
+  change oppositePairs m = 70 ↔ _
+  constructor
+  · intro count
+    obtain ⟨n, member, symmetry⟩ := List.mem_flatMap.mp (covered m)
+    rcases List.mem_append.mp member with replayed | excluded
+    · exact ⟨n,replayed,symmetry⟩
+    · exact (oppositePairs_ne_of_excluded excluded ((oppositePairs_eq_of_orbit symmetry).symm.trans count)).elim
+  · rintro ⟨n,replayed,symmetry⟩
+    rw [oppositePairs_eq_of_orbit symmetry]
+    exact unit_requires_seventy_oppositePairs (word_indices n)
+      (jonesCoefficient_eq_one_of_isUnknot (isUnknot_of_replayed replayed))
+
 /-- The unit Jones signings are exactly the orbits of the checked unknot replays. -/
 theorem unit_iff_replayed_orbit (m : Masks) : jonesCoefficient (braid m) = oneCoefficient ↔
     ∃ n ∈ replayedMasks, m ∈ orbit n := by
   constructor
   · intro unit
-    obtain ⟨n, member, symmetry⟩ := List.mem_flatMap.mp (covered m)
-    rcases List.mem_append.mp member with replayed | excluded
-    · exact ⟨n,replayed,symmetry⟩
-    · exact (not_unit_of_excluded excluded ((invariants_of_orbit symmetry).1.symm.trans unit)).elim
+    exact (seventy_oppositePairs_iff_replayed_orbit m).mp (unit_requires_seventy_oppositePairs (word_indices m) unit)
   · rintro ⟨n,replayed,symmetry⟩
     exact (invariants_of_orbit symmetry).1.trans
       (jonesCoefficient_eq_one_of_isUnknot (isUnknot_of_replayed replayed))
+
+/-- In the opposite six-pass family, the second moment suffices to decide unit Jones. -/
+theorem unit_iff_zero_secondMoment (m : Masks) :
+    jonesCoefficient (braid m) = oneCoefficient ↔ jonesSecondMoment (braid m) = 0 := by
+  refine ⟨jonesSecondMoment_of_unit, ?_⟩
+  intro zero
+  have moment := jonesSecondMoment_eq_oppositePairs (word m) (word_indices m)
+  change jonesSecondMoment (braid m) = 48 * ((oppositePairs m : Int) - 70) at moment
+  rw [zero] at moment
+  have count : oppositePairs m = 70 := by omega
+  exact (unit_iff_replayed_orbit m).mpr ((seventy_oppositePairs_iff_replayed_orbit m).mp count)
 
 /-- The unit-Jones class contains 288 distinct sign triples. -/
 theorem count_unit_signings : (replayedMasks.flatMap orbit).eraseDups.length = 288 := by

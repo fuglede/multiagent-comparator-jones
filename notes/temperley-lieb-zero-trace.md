@@ -539,3 +539,27 @@ trefoil. Switching the third crossing in the 24-crossing unit-Jones
 representative `(0,0,8)` gives a difference of `-192`, which excludes
 the switched word from the unit-Jones class. The modules passed kernel
 replay and the axiom audit found only Comparator's permitted axioms.
+
+## Second Jones moment from a fixed table of crossing pairs
+
+`JonesPairMoment.lean` computes a table from the unsigned crossing order.
+It marks exactly the pairs whose double deletion leaves a knot. The
+change in second moment between two signings is minus twenty-four times
+the change in the sum of sign products over marked pairs. Equivalently,
+it is forty-eight times the change in the number of marked pairs with
+opposite signs. The table uses the verified permutation cycle count by
+component joins and can be evaluated once for every signing of an order.
+
+`FiveStrandSixPassMoment.lean` checks the table for the six ascending
+five-strand passes. The verified unknot representative `(0,0,8)` fixes
+the target at seventy marked pairs with opposite signs. The absolute
+second moment for every signing of this order is forty-eight times its
+deviation from seventy.
+
+The opposite-sign six-pass family has unit Jones exactly when its
+second moment vanishes. The updated detection proof checks the
+second-moment exclusion of the 350 representatives and uses the existing
+Markov paths for the remaining 26. The general six-pass signing with
+pass masks `(7,1,12,4,5,12)` also has zero second moment and is rejected
+by the exact bracket-parameter-two evaluation. Targeted kernel replay
+and the permitted-axiom audit passed.

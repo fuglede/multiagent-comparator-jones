@@ -15,6 +15,14 @@ namespace Jones
 
 open ClosurePermutation CoxeterBraid ExactEvaluator SparseLaurent
 
+theorem ClosurePermutation.cycleCount_insert_changes_one (front back : List (Fin n)) (i : Fin n) :
+    cycleCount (front ++ i :: back) + 1 = cycleCount (front ++ back) ∨
+      cycleCount (front ++ back) + 1 = cycleCount (front ++ i :: back) := by
+  simp only [← closureCount_eq_cycleCount]
+  rw [closureCount_cycle front (i :: back), closureCount_cycle front back]
+  simp only [List.cons_append, closureCount_eq_cycleCount]
+  exact cycleCount_cons_changes_one i (back ++ front)
+
 private def closureValue (w : List (Fin n)) : Int := (-2 : Int) ^ (cycleCount w - 1)
 
 private theorem jonesAtOne_eq_closureValue (w : BraidWord n) :
@@ -76,5 +84,48 @@ theorem jonesFirstMoment_eq_byDeletion (w : BraidWord n) :
   simp only [List.nil_append, List.map_nil, firstMoment_mirror] at delta
   unfold firstMomentByDeletion
   omega
+
+/-- Flag the crossings in the second list whose deletion gives a knot closure. -/
+def knotDeletionFlags (front : List (Fin n)) : List (Fin n) → List Bool
+  | [] => []
+  | i :: back => (cycleCountByUnion (front ++ back) == 1) :: knotDeletionFlags (front ++ [i]) back
+
+def signedFlagSum : List Bool → List Sign → Int
+  | keep :: flags, s :: signs => (if keep then s.exponent else 0) + signedFlagSum flags signs
+  | _, _ => 0
+
+private theorem signedDeletions_eq_six_mul_signedFlagSum (front : List (Fin n)) (w : BraidWord n)
+    (two : cycleCount (front ++ w.map Crossing.index) = 2) :
+    signedDeletions (-2) front w =
+      6 * signedFlagSum (knotDeletionFlags front (w.map Crossing.index)) (w.map Crossing.sign) := by
+  induction w generalizing front with
+  | nil => rfl
+  | cons c back ih =>
+    have nextTwo : cycleCount ((front ++ [c.index]) ++ back.map Crossing.index) = 2 := by
+      simpa only [List.map_cons, List.append_assoc, List.cons_append, List.nil_append] using two
+    have changes := cycleCount_insert_changes_one front (back.map Crossing.index) c.index
+    simp only [List.map_cons] at two
+    rw [two] at changes
+    simp only [signedDeletions, List.map_cons, knotDeletionFlags, signedFlagSum, ih _ nextTwo,
+      deletionWeight, closureValue, cycleCountByUnion_eq]
+    have counts : cycleCount (front ++ back.map Crossing.index) = 1 ∨
+        cycleCount (front ++ back.map Crossing.index) = 3 := by omega
+    rcases counts with count | count
+    · rw [count]
+      change c.sign.exponent * 6 + _ = 6 * (c.sign.exponent + _)
+      omega
+    · rw [count]
+      change c.sign.exponent * 0 + _ = 6 * (0 + _)
+      omega
+
+/-- For a two-component closure, the first Jones moment is six times the
+signed count of crossings whose deletion gives a knot. -/
+theorem firstMomentByDeletion_eq_six_mul_signedFlagSum (w : BraidWord n)
+    (two : cycleCount (w.map Crossing.index) = 2) :
+    firstMomentByDeletion w =
+      6 * signedFlagSum (knotDeletionFlags [] (w.map Crossing.index)) (w.map Crossing.sign) := by
+  unfold firstMomentByDeletion closureValue
+  rw [two]
+  exact signedDeletions_eq_six_mul_signedFlagSum [] w two
 
 end Jones

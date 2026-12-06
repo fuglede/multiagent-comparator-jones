@@ -617,6 +617,13 @@ private theorem cycleCount_eq_cycleGraphCount (indices : List (Fin n)) :
       by simp [project,(bottom_at_ends indices (follow indices c)).1],?_⟩
     exact cycle_lifts indices (Connected.edge (List.mem_map.mpr ⟨c,hc,rfl⟩))
 
+/-- Count cycles with one component join per edge of the strand permutation. -/
+def cycleCountByUnion (indices : List (Fin n)) : Nat :=
+  graphComponentCount (closedVertices n 0) (cycleEdges indices)
+
+theorem cycleCountByUnion_eq (indices : List (Fin n)) : cycleCountByUnion indices = cycleCount indices :=
+  (cycleCount_eq_cycleGraphCount indices).symm
+
 /-- Inserting an initial transposition changes the cycle count by one. -/
 theorem cycleCount_cons_changes_one (i : Fin n) (indices : List (Fin n)) :
     cycleCount (i :: indices) + 1 = cycleCount indices ∨

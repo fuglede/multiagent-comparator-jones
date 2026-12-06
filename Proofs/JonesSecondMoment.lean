@@ -32,6 +32,13 @@ open CoxeterBraid ExactEvaluator SparseLaurent
 
 def jonesSecondMoment (b : Braid) : Int := secondMoment (referencePolynomial b)
 
+theorem jonesSecondMoment_congr {b c : Braid} (same : jonesCoefficient b = jonesCoefficient c) :
+    jonesSecondMoment b = jonesSecondMoment c := by
+  have coefficients : coefficient (referencePolynomial b) = coefficient (referencePolynomial c) := by
+    funext e
+    simp only [referencePolynomial_correct, same]
+  exact weightedSum_congr coefficients (fun e => e*e)
+
 theorem jonesSecondMoment_of_unit {b : Braid} (unit : jonesCoefficient b = oneCoefficient) :
     jonesSecondMoment b = 0 := by
   have coefficients : coefficient (referencePolynomial b) = coefficient [(0,1)] := by
@@ -81,13 +88,6 @@ theorem jonesSecondMoment_change_sign (front back : BraidWord n) (i : Fin n) (s 
     jonesFirstMoment_eq_byDeletion] at switch
   cases s <;> cases t <;> simp only [Sign.exponent] <;> omega
 
-private theorem closureCount_insert (front back : List (Fin n)) (i : Fin n) :
-    closureCount (front ++ i :: back) + 1 = closureCount (front ++ back) ∨
-      closureCount (front ++ back) + 1 = closureCount (front ++ i :: back) := by
-  rw [closureCount_cycle front (i :: back), closureCount_cycle front back]
-  simp only [List.cons_append, closureCount_eq_cycleCount]
-  exact ClosurePermutation.cycleCount_cons_changes_one i (back ++ front)
-
 /-- Switching two crossings has mixed second difference `-96` exactly
 when deleting both crossings leaves a knot. It is zero otherwise. -/
 theorem jonesSecondMoment_mixed_switch (front middle back : BraidWord n) (i j : Fin n)
@@ -111,7 +111,9 @@ theorem jonesSecondMoment_mixed_switch (front middle back : BraidWord n) (i j : 
   simp only [List.append_assoc] at smoothed ⊢
   have counts : closureCount ((front ++ middle ++ back).map Crossing.index) = 1 ∨
       closureCount ((front ++ middle ++ back).map Crossing.index) = 3 := by
-    have changes := closureCount_insert ((front ++ middle).map Crossing.index) (back.map Crossing.index) j
+    have changes := ClosurePermutation.cycleCount_insert_changes_one
+      ((front ++ middle).map Crossing.index) (back.map Crossing.index) j
+    simp only [← closureCount_eq_cycleCount] at changes
     simp only [List.map_append, List.map_cons] at two
     simp only [List.map_append, List.append_assoc] at changes ⊢
     rw [two] at changes
