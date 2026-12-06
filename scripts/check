@@ -19,7 +19,9 @@ if [[ $# == 1 ]]; then
   # Fail closed: every probe must succeed. The tree is clean (ignored files included), the
   # delta is nonempty, and git finds no change outside tasks/*.md.
   if status=$(git status --porcelain --untracked-files=all --ignored=matching) && [[ -z $status ]] \
-      && [[ $(git rev-parse "$1^{commit}") == $(git rev-parse -q --verify refs/remotes/origin/main) ]] \
+      && base=$(git rev-parse --verify "$1^{commit}") \
+      && checked_base=$(git rev-parse --verify refs/remotes/origin/main) \
+      && [[ -n $base && $base == "$checked_base" ]] \
       && { git diff --quiet --no-renames --no-ext-diff "$1" HEAD; [[ $? == 1 ]]; } \
       && git diff --quiet --no-renames --no-ext-diff --ignore-submodules=none "$1" HEAD \
          -- . ":(exclude,glob)tasks/*.md"; then
