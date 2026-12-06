@@ -10,8 +10,8 @@ import Proofs.FourStrandSquaredRunDerivatives
 With five signed exponents fixed, the difference equation determines the
 second unknown exponent as an affine function of the first. The area
 equation has degree at most two in the remaining unknown. An identically
-zero area equation is handled by reducing the exponent to a finite window
-that preserves both its modular residue and the capped degree tests.
+zero area equation is handled by finding the residue classes that meet
+the two linear sign bounds imposed by the capped degree tests.
 -/
 
 namespace Jones.TL₄.FoldKernelTransfer
@@ -86,13 +86,13 @@ private theorem area_fill (i j : Fin 7) (ordered : i.val < j.val) (w : Shape) (z
 
 private def roots (A B C : Int) : List Int :=
   if A = 0 then
-    if B = 0 then [] else [-C/B]
+    if B = 0 ∨ (-C)%B ≠ 0 then [] else [-C/B]
   else
     let disc := B*B-4*C
     if disc < 0 then []
     else
       let s : Int := disc.toNat.sqrt
-      [(-B+s)/2,(-B-s)/2]
+      if s*s = disc then [(-B+s)/2,(-B-s)/2] else []
 
 private theorem sqrt_square (x : Nat) : (x*x).sqrt=x := by
   have lo := Nat.mul_self_le_mul_self_iff.mp (Nat.sqrt_le (x*x))
@@ -114,17 +114,12 @@ private theorem roots_cover {A B C x : Int} (leading : A=0 ∨ A=1)
     have abs : ((B*B-4*C).toNat).sqrt = (2*x+B).natAbs := by
       rw [eq,← Int.natAbs_mul_self]
       exact sqrt_square (2*x+B).natAbs
-    simp only [roots,Int.reduceEq,ite_false,Int.not_lt.mpr nonneg,abs,List.mem_cons]
+    have dsq : ((2*x+B).natAbs:Int)*(2*x+B).natAbs = B*B-4*C := by
+      rw [eq,Int.natAbs_mul_self']
+    simp only [roots,Int.reduceEq,ite_false,Int.not_lt.mpr nonneg,abs,dsq,ite_true,List.mem_cons]
     rcases Int.natAbs_eq (2*x+B) with positive | negative
     · left; omega
     · right; omega
-
-private def window (radius : Nat) : List Int := (List.range (2*radius+1)).map fun (n : Nat) => (n:Int)-radius
-
-private theorem window_cover {radius : Nat} {x : Int} (lo : -(radius:Int) ≤ x) (hi : x ≤ radius) :
-    x ∈ window radius := by
-  refine List.mem_map.mpr ⟨(x+radius).toNat,List.mem_range.mpr (by omega),?_⟩
-  omega
 
 private theorem capped_eq_upper {cap : Nat} {x : Int} (h : (cap:Int) ≤ x) :
     capSquaredExponent cap x = cap := by
@@ -133,37 +128,6 @@ private theorem capped_eq_upper {cap : Nat} {x : Int} (h : (cap:Int) ≤ x) :
 private theorem capped_eq_lower {cap : Nat} {x : Int} (h : x ≤ -(cap:Int)) :
     capSquaredExponent cap x = -(cap:Int) := by
   rw [capSquaredExponent,Int.min_eq_left (by omega : x ≤ cap),Int.max_eq_left h]
-
-private theorem affine_window (cap : Nat) (x m t : Int) (sign : m=1 ∨ m= -1) :
-    ∃ r ∈ window (t.natAbs+cap+15), r%16=x%16 ∧
-      (m*r+t)%16=(m*x+t)%16 ∧ capSquaredExponent cap r=capSquaredExponent cap x ∧
-      capSquaredExponent cap (m*r+t)=capSquaredExponent cap (m*x+t) := by
-  let bound : Int := t.natAbs+cap
-  have lo : -(t.natAbs:Int) ≤ t := by omega
-  have hi : t ≤ t.natAbs := by omega
-  by_cases top : bound < x
-  · let r := bound+(x-bound)%16
-    have rl : bound ≤ r := by dsimp [r]; omega
-    have rh : r ≤ bound+15 := by dsimp [r]; omega
-    have rem : r%16=x%16 := by dsimp [r]; omega
-    refine ⟨r,window_cover (radius := t.natAbs+cap+15) (by dsimp [bound] at *; omega) (by dsimp [bound] at *; omega),rem,?_,?_,?_⟩
-    · rcases sign with rfl | rfl <;> omega
-    · rw [capped_eq_upper (by dsimp [bound] at rl; omega),capped_eq_upper (by dsimp [bound] at top; omega)]
-    · rcases sign with rfl | rfl
-      · rw [capped_eq_upper (by dsimp [bound] at rl; omega),capped_eq_upper (by dsimp [bound] at top; omega)]
-      · rw [capped_eq_lower (by dsimp [bound] at rl; omega),capped_eq_lower (by dsimp [bound] at top; omega)]
-  · by_cases bot : x < -bound
-    · let r := -bound-(-bound-x)%16
-      have rl : -bound-15 ≤ r := by dsimp [r]; omega
-      have rh : r ≤ -bound := by dsimp [r]; omega
-      have rem : r%16=x%16 := by dsimp [r]; omega
-      refine ⟨r,window_cover (radius := t.natAbs+cap+15) (by dsimp [bound] at *; omega) (by dsimp [bound] at *; omega),rem,?_,?_,?_⟩
-      · rcases sign with rfl | rfl <;> omega
-      · rw [capped_eq_lower (by dsimp [bound] at rh; omega),capped_eq_lower (by dsimp [bound] at bot; omega)]
-      · rcases sign with rfl | rfl
-        · rw [capped_eq_lower (by dsimp [bound] at rh; omega),capped_eq_lower (by dsimp [bound] at bot; omega)]
-        · rw [capped_eq_upper (by dsimp [bound] at rh; omega),capped_eq_upper (by dsimp [bound] at bot; omega)]
-    · exact ⟨x,window_cover (radius := t.natAbs+cap+15) (by dsimp [bound] at *; omega) (by dsimp [bound] at *; omega),rfl,rfl,rfl,rfl⟩
 
 private def word {α : Type} (a b c d e f g : α) (i : Fin 7) : α :=
   match i.val with
@@ -215,15 +179,21 @@ private theorem same_residue (w v : Shape) (h : ∀ i, w i%16 = v i%16) :
   apply modularSquaredRunTrace_congr
   simp only [runs,List.map_cons,List.map_nil,runOf_side,runOf_signed,h]
 
+private theorem same_residue17 (w v : Shape) (h : ∀ i, w i%4 = v i%4) :
+    modularSquaredRunTrace17 (runs w) = modularSquaredRunTrace17 (runs v) := by
+  apply modularSquaredRunTrace17_congr
+  simp only [runs,List.map_cons,List.map_nil,runOf_side,runOf_signed,h]
+
 private def passesBands (clipped : List KernelRun) : Bool :=
   match clipped with
   | [] => false
   | first::rest =>
     let upper := squaredForwardRunBandCoefficients first rest 4
     let lower := squaredForwardRunLowerCoefficients first rest 4
-    (List.finRange 4).all fun k =>
-      (!decide (16 < squaredForwardRunDegreeBound first rest-(k.val:Int)) || upper[k.val] == 0) &&
-        (!decide (-2 < squaredForwardRunReciprocalDegreeBound first rest-(k.val:Int)) || lower[k.val] == 0)
+    (!decide (16 < squaredForwardRunDegreeBound first rest) || (squaredForwardRunBandCoefficients first rest 1)[0] == 0) &&
+      (List.finRange 4).all fun k =>
+        (!decide (16 < squaredForwardRunDegreeBound first rest-(k.val:Int)) || upper[k.val] == 0) &&
+          (!decide (-2 < squaredForwardRunReciprocalDegreeBound first rest-(k.val:Int)) || lower[k.val] == 0)
 
 private def longAt (i j : Fin 7) (w : Shape) : Bool := 2 < (w i).natAbs && 2 < (w j).natAbs
 
@@ -234,19 +204,69 @@ private def exceptional (i j : Fin 7) (p : Shape) (z : Int) : Bool :=
 
 private def traceTest (w : Shape) : Bool := modularSquaredRunTrace (runs w) == 65533
 
+private def traceTest17 (w : Shape) : Bool :=
+  modularForwardSevenTrace17 (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) == 13
+
+private theorem traceTest17_eq (w : Shape) : traceTest17 w = (modularSquaredRunTrace17 (runs w) == 13) := by
+  have traceEq := modularForwardSevenTrace17_eq
+    (runOf false (w 0)) (runOf true (w 1)) (runOf false (w 2)) (runOf true (w 3))
+    (runOf false (w 4)) (runOf true (w 5)) (runOf false (w 6))
+    rfl rfl rfl rfl rfl rfl rfl
+  simp only [runOf_signed] at traceEq
+  exact congrArg (· == (13 : Fin 17)) traceEq
+
 private def signs : List (Int × Int) := [(-3,-3),(-3,3),(3,-3),(3,3)]
 
-private def matching (i j : Fin 7) (p : Shape) (z : Int) (s t : Int) : List Int :=
-  (window ((offset i j p z).natAbs+18)).filter fun x =>
-    let F := fill i j p z x
-    longAt i j F && capSquaredExponent 3 (F i) == s && capSquaredExponent 3 (F j) == t
+private def capDirection (s : Int) : Int := if 0 < s then 1 else -1
+
+private def residueClasses (m o s t : Int) : List Int :=
+  let a := capDirection s
+  let b := capDirection t
+  if a = b*m then (List.range 16).map Int.ofNat
+  else (List.range (b*o-5).toNat).map fun k : Nat => (a*((k:Int)+3))%16
+
+private theorem cap_three_direction {s x : Int} (cap : capSquaredExponent 3 x = s)
+    (long : s.natAbs=3) : 3 ≤ capDirection s*x := by
+  have s_cases : s=3 ∨ s= -3 := Int.natAbs_eq_iff.mp long
+  rcases s_cases with rfl | rfl
+  · simp [capDirection]
+    unfold capSquaredExponent at cap
+    omega
+  · simp [capDirection]
+    unfold capSquaredExponent at cap
+    omega
+
+private theorem residueClasses_cover (x m o s t : Int) (hm : m=1 ∨ m= -1)
+    (first : 3 ≤ capDirection s*x) (second : 3 ≤ capDirection t*(m*x+o)) :
+    x%16 ∈ residueClasses m o s t := by
+  let a := capDirection s
+  let b := capDirection t
+  have ha : a=1 ∨ a= -1 := by unfold a capDirection; split <;> decide
+  have hb : b=1 ∨ b= -1 := by unfold b capDirection; split <;> decide
+  by_cases same : a=b*m
+  · simp only [residueClasses, show capDirection s=capDirection t*m from same,ite_true]
+    exact List.mem_map.mpr ⟨(x%16).toNat,List.mem_range.mpr (by omega),
+      Int.toNat_of_nonneg (Int.emod_nonneg _ (by decide))⟩
+  · change 3 ≤ a*x at first
+    change 3 ≤ b*(m*x+o) at second
+    have bound : a*x-3 < b*o-5 := by
+      rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases hm with hm | hm <;>
+        simp [ha,hb,hm] at same first second ⊢ <;> omega
+    have key : a*(((a*x-3).toNat:Int)+3)=x := by
+      have hx : 0 ≤ a*x-3 := by omega
+      rw [Int.toNat_of_nonneg hx]
+      rcases ha with ha | ha <;> simp [ha] <;> omega
+    simp only [residueClasses,show capDirection s ≠ capDirection t*m from same,ite_false]
+    have range : (a*x-3).toNat < (b*o-5).toNat := by omega
+    exact List.mem_map.mpr ⟨(a*x-3).toNat,List.mem_range.mpr range,congrArg (·%16) key⟩
 
 private def rejectAffine (i j : Fin 7) (p : Shape) (z : Int) : Bool :=
-  signs.all fun (s,t) =>
-    let candidates := matching i j p z s t
-    candidates.isEmpty ||
-      !passesBands (runs (replace (replace (fun k => capSquaredExponent 3 (p k)) i s) j t)) ||
-        (candidates.map (·%16)).eraseDups.all fun n => !traceTest (fill i j p z n)
+  (List.range 4).all (fun n => !traceTest17 (fill i j p z n)) ||
+    signs.all fun (s,t) =>
+      let candidates := residueClasses (slope i j) (offset i j p z) s t
+      candidates.isEmpty ||
+        !passesBands (runs (replace (replace (fun k => capSquaredExponent 3 (p k)) i s) j t)) ||
+          candidates.all fun n => !traceTest (fill i j p z n)
 
 private def reject (i j : Fin 7) (p : Shape) (z : Int) : Bool :=
   let F := fun x => fill i j p z x
@@ -257,7 +277,7 @@ private def reject (i j : Fin 7) (p : Shape) (z : Int) : Bool :=
   else if A=0 ∧ B=0 ∧ C=0 then
     rejectAffine i j p z
   else
-    (roots A B C).all fun x => !(longAt i j (F x) && area (F x) == 0 && traceTest (F x))
+    (roots A B C).all fun x => !(longAt i j (F x) && traceTest17 (F x) && traceTest (F x))
 
 private def checked (i j : Fin 7) : Bool := (templates i j).all fun p => reject i j p 0 && reject i j p 1
 
@@ -284,10 +304,6 @@ private theorem runOf_cap (side : Bool) (n : Int) :
   rw [KernelRun.capCopies_signedCopies,runOf_signed] at recover
   exact recover.symm
 
-private theorem same_caps (w v : Shape) (h : ∀ i, capSquaredExponent 3 (w i) = capSquaredExponent 3 (v i)) :
-    (runs w).map (fun r => r.capCopies 3) = (runs v).map (fun r => r.capCopies 3) := by
-  simp only [runs,List.map_cons,List.map_nil,runOf_cap,h]
-
 private theorem long_iff_cap (x : Int) : 2 < x.natAbs ↔ (capSquaredExponent 3 x).natAbs = 3 := by
   by_cases low : x ≤ -3
   · rw [capped_eq_lower (cap := 3) low]
@@ -300,10 +316,6 @@ private theorem long_iff_cap (x : Int) : 2 < x.natAbs ↔ (capSquaredExponent 3 
         rw [Int.min_eq_left (by omega : x ≤ 3),Int.max_eq_right (by omega)]
       rw [eq]
       omega
-
-private theorem long_congr (i j : Fin 7) (w v : Shape)
-    (h : ∀ k, capSquaredExponent 3 (w k)=capSquaredExponent 3 (v k)) : longAt i j w = longAt i j v := by
-  simp only [longAt,long_iff_cap,h]
 
 private theorem fill_compare {α : Type} (f : Int → α) (i j : Fin 7) (w : Shape) (z x y : Int)
     (first : f x = f y) (second : f (slope i j*x+offset i j w z) = f (slope i j*y+offset i j w z)) :
@@ -320,6 +332,7 @@ private theorem reject_exceptions (i j : Fin 7) (ordered : i.val < j.val) (w : S
     (cert : reject i j w z = true)
     (long : longAt i j (fill i j w z x) = true) (zero : area (fill i j w z x) = 0)
     (traceCorrect : traceTest (fill i j w z x) = true)
+    (traceCorrect17 : traceTest17 (fill i j w z x) = true)
     (bands : passesBands ((runs (fill i j w z x)).map (fun r => r.capCopies 3)) = true) :
     exceptional i j w z = true := by
   by_cases ex : exceptional i j w z = true
@@ -333,26 +346,44 @@ private theorem reject_exceptions (i j : Fin 7) (ordered : i.val < j.val) (w : S
       unfold reject at cert
       rw [ite_eq_right ex,ite_eq_left degenerate] at cert
       exact cert
-    obtain ⟨r, hr, rem, _, h1, h2⟩ := affine_window 3 x (slope i j) (offset i j w z) (slope_sign i j)
-    have same := fill_compare (capSquaredExponent 3) i j w z r x h1 h2
-    have longR : longAt i j (F r) = true := (long_congr i j _ _ same).trans long
-    have absI : (capSquaredExponent 3 (F r i)).natAbs=3 :=
-      (long_iff_cap _).mp (of_decide_eq_true (Bool.and_eq_true_iff.mp longR).1)
-    have absJ : (capSquaredExponent 3 (F r j)).natAbs=3 :=
-      (long_iff_cap _).mp (of_decide_eq_true (Bool.and_eq_true_iff.mp longR).2)
-    let s := capSquaredExponent 3 (F r i)
-    let t := capSquaredExponent 3 (F r j)
+    have notEnough : ((List.range 4).all (fun n => !traceTest17 (F n))) = false := by
+      let n := (x%4).toNat
+      have mem : n ∈ List.range 4 := List.mem_range.mpr (by dsimp [n]; omega)
+      have first : (n:Int)%4=x%4 := by dsimp [n]; omega
+      have second : (slope i j*(n:Int)+offset i j w z)%4=(slope i j*x+offset i j w z)%4 := by
+        rcases slope_sign i j with sg | sg <;> rw [sg] <;> omega
+      have same := same_residue17 (F n) (F x) (fill_compare (·%4) i j w z n x first second)
+      have test : traceTest17 (F n)=true := by
+        rw [traceTest17_eq,same,← traceTest17_eq]
+        exact traceCorrect17
+      cases eq : ((List.range 4).all (fun n => !traceTest17 (F n)))
+      · rfl
+      · have falseTest := (List.all_eq_true.mp eq) n mem
+        simp [test] at falseTest
+    unfold rejectAffine at certificate
+    change ((List.range 4).all (fun n => !traceTest17 (F n)) || _) = true at certificate
+    rw [notEnough,Bool.false_or] at certificate
+    let s := capSquaredExponent 3 (F x i)
+    let t := capSquaredExponent 3 (F x j)
+    have absI : s.natAbs=3 := (long_iff_cap _).mp (of_decide_eq_true (Bool.and_eq_true_iff.mp long).1)
+    have absJ : t.natAbs=3 := (long_iff_cap _).mp (of_decide_eq_true (Bool.and_eq_true_iff.mp long).2)
     have inSigns : (s,t) ∈ signs := by
       rcases Int.natAbs_eq_iff.mp absI with p | p <;>
         rcases Int.natAbs_eq_iff.mp absJ with q | q <;>
         change s = _ at p <;> change t = _ at q <;> simp [signs,p,q]
-    let candidates := matching i j w z s t
-    have rmem : r ∈ candidates := by
-      apply List.mem_filter.mpr
-      exact ⟨by simpa only [Nat.add_assoc] using hr,by simp [longR,F,s,t]⟩
-    have nonempty : candidates.isEmpty = false := List.isEmpty_eq_false_iff_exists_mem.mpr ⟨r,rmem⟩
+    let candidates := residueClasses (slope i j) (offset i j w z) s t
+    let n := x%16
+    have ij : i ≠ j := by intro eq; subst j; exact Nat.lt_irrefl _ ordered
+    have valueI : F x i=x := by simp [F,fill,replace,ij]
+    have valueJ : F x j=slope i j*x+offset i j w z := by simp [F,fill,replace]
+    have signI := cap_three_direction (x := F x i) (s := s) rfl absI
+    have signJ := cap_three_direction (x := F x j) (s := t) rfl absJ
+    rw [valueI] at signI
+    rw [valueJ] at signJ
+    have nmem : n ∈ candidates := residueClasses_cover x _ _ _ _ (slope_sign i j) signI signJ
+    have nonempty : candidates.isEmpty = false := List.isEmpty_eq_false_iff_exists_mem.mpr ⟨n,nmem⟩
     let clipped := replace (replace (fun k => capSquaredExponent 3 (w k)) i s) j t
-    have clipEq : ∀ k, capSquaredExponent 3 (F r k) = clipped k := by
+    have clipEq : ∀ k, capSquaredExponent 3 (F x k) = clipped k := by
       intro k
       by_cases kj : k=j
       · subst k
@@ -361,21 +392,16 @@ private theorem reject_exceptions (i j : Fin 7) (ordered : i.val < j.val) (w : S
         · subst k
           simp [clipped,replace,kj,s]
         · simp [F,fill,clipped,replace,ki,kj]
-    have clipRuns : (runs (F r)).map (fun r => r.capCopies 3) = runs clipped := by
+    have clipRuns : (runs (F x)).map (fun r => r.capCopies 3) = runs clipped := by
       simp only [runs,List.map_cons,List.map_nil,runOf_cap,clipEq]
     have tests := (List.all_eq_true.mp certificate) (s,t) inSigns
     change (candidates.isEmpty || !passesBands (runs clipped) ||
-      (candidates.map (·%16)).eraseDups.all (fun n => !traceTest (F n))) = true at tests
+      candidates.all (fun n => !traceTest (F n))) = true at tests
     rw [nonempty] at tests
     have capPasses : passesBands (runs clipped) = true := by
-      calc
-        passesBands (runs clipped) = passesBands ((runs (F r)).map (fun r => r.capCopies 3)) :=
-          congrArg passesBands clipRuns.symm
-        _ = passesBands ((runs (F x)).map (fun r => r.capCopies 3)) :=
-          congrArg passesBands (same_caps _ _ same)
-        _ = true := bands
+      rw [← clipRuns]
+      exact bands
     simp only [capPasses,Bool.not_true,Bool.false_or] at tests
-    let n := r%16
     have first : n%16 = x%16 := by dsimp [n]; omega
     have second : (slope i j*n+offset i j w z)%16 = (slope i j*x+offset i j w z)%16 := by
       rcases slope_sign i j with sg | sg <;> rw [sg] <;> omega
@@ -384,17 +410,17 @@ private theorem reject_exceptions (i j : Fin 7) (ordered : i.val < j.val) (w : S
       change (modularSquaredRunTrace (runs (F n)) == 65533) = true
       rw [traceEq]
       exact traceCorrect
-    have rejected := (List.all_eq_true.mp tests) n (List.mem_eraseDups.mpr (List.mem_map.mpr ⟨r,rmem,rfl⟩))
+    have rejected := (List.all_eq_true.mp tests) n nmem
     simp [F,correct] at rejected
   · exfalso
-    have certificate : (roots A B C).all (fun t => !(longAt i j (F t) && area (F t) == 0 && traceTest (F t))) = true := by
+    have certificate : (roots A B C).all (fun t => !(longAt i j (F t) && traceTest17 (F t) && traceTest (F t))) = true := by
       unfold reject at cert
       rw [ite_eq_right ex,ite_eq_right degenerate] at cert
       exact cert
     have root : A*x*x+B*x+C=0 := (area_fill i j ordered w z x).symm.trans zero
     have mem := roots_cover (quadratic_cases i j) degenerate root
     have impossible := List.all_eq_true.mp certificate x mem
-    simp [F,zero,long,traceCorrect] at impossible
+    simp [F,long,traceCorrect,traceCorrect17] at impossible
 
 private theorem passesBands_of_unit (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
@@ -411,6 +437,15 @@ private theorem passesBands_of_unit (v : BraidWord 3) (a b c d e f g : KernelRun
       (.next (by simp [hd,he]) (.next (by simp [he,hf]) (.next (by simp [hf,hg]) .last)))))
   change passesBands (first::tail) = true
   unfold passesBands
+  apply Bool.and_eq_true_iff.mpr
+  refine ⟨?_,?_⟩
+  · by_cases bound : 16 < squaredForwardRunDegreeBound first tail
+    · have value := (squared_unitJones_capped_coefficients_toFirst_zero v a rest alt ha positive factor unit 4 0 (by decide)).1
+      have zero : (squaredForwardRunBandCoefficients first tail 4)[0] = 0 := value (by simpa [rest,first,tail] using bound)
+      rw [squaredForwardRunBandCoefficients_get] at zero
+      simp only [decide_eq_true bound,Bool.not_true,Bool.false_or,beq_iff_eq,
+        squaredForwardRunBandCoefficients_get _ _ 1 0 (by decide),zero]
+    · simp [bound]
   apply List.all_eq_true.mpr
   intro k _
   obtain ⟨up,low⟩ := squared_unitJones_capped_coefficients_toFirst_zero v a rest alt ha positive factor unit 4 k.val k.isLt
@@ -530,11 +565,14 @@ private theorem representative_not_unit (v : BraidWord 3) (a b c d e f g : Kerne
   have traceCorrect : traceTest (fill i j p z x) = true := by
     simp only [traceTest,exactFill,decode,beq_iff_eq]
     exact modularSquaredRunTrace_of_unitJones v [a,b,c,d,e,f,g] factor unit
+  have traceCorrect17 : traceTest17 (fill i j p z x) = true := by
+    simp only [traceTest17_eq,exactFill,decode,beq_iff_eq]
+    exact modularSquaredRunTrace17_of_unitJones v [a,b,c,d,e,f,g] factor unit
   have bands : passesBands ((runs (fill i j p z x)).map fun r => r.capCopies 3) = true := by
     rw [exactFill,decode]
     exact passesBands_of_unit v a b c d e f g ha hb hc hd he hf hg positive factor unit
   have zero : area (fill i j p z x)=0 := by rw [exactFill]; exact areaZero
-  have exceptional := reject_exceptions i j ordered p z x cert long zero traceCorrect bands
+  have exceptional := reject_exceptions i j ordered p z x cert long zero traceCorrect traceCorrect17 bands
   have second := exceptional_second i j p z x exceptional longI
   rw [exactFill,decode] at second
   exact second (signedSquaredRunSecondScaled_of_unitJones v [a,b,c,d,e,f,g] factor unit)

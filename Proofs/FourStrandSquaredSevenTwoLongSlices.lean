@@ -14,6 +14,16 @@ set_option maxHeartbeats 850000 in
 /-- The slice with the two longer runs in positions three and four passes. -/
 theorem sevenTwoLongSlice_third_fourth : sevenTwoLongSlice 2 3 = true := by decide +kernel
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 850000 in
+/-- The slice with longer runs at positions one and six passes. -/
+theorem sevenTwoLongSlice_first_sixth : sevenTwoLongSlice 0 5 = true := by decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 850000 in
+/-- The slice with longer runs at positions two and seven passes. -/
+theorem sevenTwoLongSlice_second_seventh : sevenTwoLongSlice 1 6 = true := by decide +kernel
+
 /-- Unit Jones is excluded when the two longer runs occupy the first
 pair or the third and fourth positions in the first-to-first order. -/
 theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_at_two_checked_positions

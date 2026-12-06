@@ -1014,13 +1014,20 @@ is affine or monic quadratic. Lean proves that integer division and
 integer square root give a complete root list whenever the area
 polynomial is nonzero.
 
-When the area vanishes identically, the affine family has a complete
-set of representatives in the interval of radius `|t|+18` about zero.
-Representatives preserve both exponents modulo 16 and both exponents
-capped at magnitudes of three. The first property preserves the
-standard trace at `u=2` modulo 65537. The second preserves the degree
-bounds and the tested ends of the trace. Grouping by the two capped
-exponents lets each group reuse its degree tests.
+When the area vanishes identically, fix signs `s,r` in `{−1,1}` for
+the two long exponents. Clipping at magnitude three imposes
+`s x ≥ 3` and `r(mx+t) ≥ 3`. If `s=rm`, the check uses all sixteen residues.
+Otherwise these bounds reduce to the finite interval
+`3 ≤ s x ≤ r t−3`. Lean checks coverage of the resulting residue
+classes. Each sign pair needs one set of degree-band tests.
+
+The first trace test uses `u=2` modulo 17, where the squared generators
+have period four. A 64-entry prefix table and 256-entry suffix table
+reduce each trace evaluation to nine scalar products. Lean checks the
+table entries against the Burau matrices. This test rejects 2,822 of
+the 3,389 finite candidates in the executable scan. The remaining
+modular evaluation uses `u=2` modulo 65537, where the period in signed
+square exponents is sixteen.
 
 An executable Lean scan left three exceptional families of shape
 `(1,n,c,d,n,-1,1)` with `(c,d)=(-1,1),(-1,2),(-2,1)`. Three times the
@@ -1030,16 +1037,18 @@ integers. Each clashes with the required derivative once `|n|≥3`.
 Prefix duality reduces the 21 choices of longer positions to 12 in the
 first-to-first order. Cycling covers the second-to-second order.
 
-All twelve slices passed the executable Lean scan. The complete kernel
-run reached its time limit. The current kernel-verified result covers
-the first two and the third and fourth longer positions in the
-first-to-first order, plus all three unbounded equal-power families.
-The coverage theorem is checked for any verified slice and for all
-placements given the full certificate. The files are
-`Proofs/FourStrandSquaredSevenTwoLong.lean` and
-`Proofs/FourStrandSquaredSevenTwoLongSlices.lean`.
+All twelve slices passed `#eval sevenTwoLongCertificate` in about
+three seconds. Four slices passed the kernel in about 30 seconds in
+total. Their longer positions, counted from one, are `(1,2)`, `(1,6)`,
+`(2,7)`, and `(3,4)` in the first-to-first order. The other eight slices
+reached the three-minute bound when checked as a group. The conditional
+coverage and the exact exceptional-family obstructions are in
+`Proofs/FourStrandSquaredSevenTwoLong.lean`. The four checked slices are
+in `Proofs/FourStrandSquaredSevenTwoLongSlices.lean`. The permitted-axiom
+audit, task lint, and whitespace check passed.
 
-The executable check is `#eval sevenTwoLongCertificate`. The two
-published slices built together in about 15 seconds. The Lean axiom
-audit permits `propext`, `Classical.choice`, and `Quot.sound` throughout
-the new public results. Task lint and the whitespace check passed.
+A scratch Lean calculation for three longer exponents eliminates the
+last one using the alternating difference. For ordered positions, the
+homogeneous quadratic part in the two free exponents `x,y` is one of
+`0`, `x²`, `(x+y)²`, `xy`, and `y(y−x)`. This reduces the next area
+calculation to linear, rank-one quadratic, or split quadratic equations.
