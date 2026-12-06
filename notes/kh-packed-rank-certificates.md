@@ -2373,3 +2373,34 @@ The total target weight stays one while the obstruction order grows
 as `2^e`. A weight bound for unequal pairs would need to account for
 the coefficients of a separating functional.
 [Verified family](../Proofs/TwoPowerCongruenceUnequalIncidence.lean)
+
+## Contracting columns with unequal coefficients
+
+Choose a column with one or two nonzero entries. Eliminate a pivot
+row by combining it with the other affected row, when present. The
+integer multipliers are the two coefficients divided by their GCD.
+All other surviving equations stay as they were. Lean proves that
+each contraction preserves rational solvability, carries modular
+solutions forward at the same modulus, and never increases any
+column's support. If every column starts with at most two nonzero
+entries, the process leaves only zero-coefficient equations.
+
+When the residual matrix is zero, every residual target is divisible
+by each originally soluble modulus. For a rationally insoluble
+system at least one such target is nonzero, so the maximum absolute
+residual target bounds the original obstruction order. A modulus
+strictly larger than this maximum therefore certifies a rational
+lift. The lower congruence and rank-five filtration criteria use
+this check after repeated column normalization.
+[Contraction and weight bound](../Proofs/TwoPowerCongruenceSolver.lean) ·
+[Rank-five criterion](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+For the three-row family above, Lean probes at exponents one, five,
+and twelve give residual weights two, 32, and 4096. With `v = 2` and
+target `(1, -2, 0)`, the earlier normalized incidence test fails and
+the contraction gives residual weight zero. Lean verifies the
+rational lift from a mod-two solution in that example. The cutoff-two
+checks pass in both figure-eight orientations and for both trefoils.
+The existing mod-two obstructions for the figure-eight still apply.
+Focused builds, kernel replay, the permitted-axiom audit, and task
+lint passed.

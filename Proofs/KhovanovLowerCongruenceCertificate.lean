@@ -731,6 +731,12 @@ def canonicalLowerNormalizedIncidenceProfile (b : Braid) (cutoff : Int)
     (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
   (canonicalLowerSystem b cutoff).normalizedIncidenceProfile baseExponent
 
+/-- Compare the modulus with the targets left by contracting sparse columns of the lower system. -/
+def checkCanonicalLowerPairContraction (b : Braid) (cutoff : Int) (exponent : Nat) : Bool :=
+  let system := (canonicalLowerSystem b cutoff).saturateNormalizedColumns
+  let final := TwoPowerCongruence.contractPairColumns system.matrix system.target
+  final.hasZeroMatrix && decide (final.maxTargetWeight < 2^exponent)
+
 /-- Incidence check on the saturated lower congruence system. -/
 def canonicalLowerSaturatedIncidenceProfile (b : Braid) (cutoff : Int)
     (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
@@ -1350,6 +1356,31 @@ theorem rationalCanonicalClassAbove_of_normalized_incidence (b : Braid) (knot : 
     ((canonicalLowerSystem b cutoff).rationallySoluble_of_normalized_incidence base checked weight
       ((canonicalLowerBoundaryModTwoPower_iff_lower_system b knot cutoff (base+1)).mp lower))
 
+/-- Sparse column contractions certify a rational lift when their residual targets
+are smaller in absolute value than the modulus of the lower congruence. -/
+theorem rationalCanonicalClassAbove_of_pair_contraction (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (base : Nat)
+    (checked : checkCanonicalLowerPairContraction b cutoff (base+1) = true)
+    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff := by
+  let original := canonicalLowerSystem b cutoff
+  let system := original.saturateNormalizedColumns
+  let final := TwoPowerCongruence.contractPairColumns system.matrix system.target
+  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff base).mp modular
+  have input := (canonicalLowerBoundaryModTwoPower_iff_lower_system b knot cutoff (base+1)).mp lower
+  have allowed : TwoPowerCongruence.Allows original.threshold (base+1) :=
+    (TwoPowerCongruence.threshold_valid _ _ _ _ _).mp input
+  have reduced := (TwoPowerCongruence.threshold_valid (base+1) _ _ system.matrix system.target).mpr
+    (original.saturateNormalizedColumns_allows (base+1) allowed)
+  change (final.hasZeroMatrix && decide (final.maxTargetWeight < 2^(base+1))) = true at checked
+  have tests := Bool.and_eq_true_iff.mp checked
+  have solution := TwoPowerCongruence.rationallySoluble_of_pairContraction system.matrix system.target
+    (base+1) reduced tests.1 (of_decide_eq_true tests.2)
+  have rational : system.RationallySoluble := by
+    simpa only [TwoPowerCongruence.CongruenceSystem.RationallySoluble,TwoPowerCongruence.RationalValid,
+      List.mem_finRange,true_implies] using solution
+  exact (rationalCanonicalClassAbove_iff_lower_solution b knot cutoff).mpr
+    (original.saturateNormalizedColumns_rationallySoluble_iff.mp rational)
+
 private theorem rank_five_width_four_filtration_agreement_of_oriented_lift
     (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
@@ -1472,6 +1503,20 @@ theorem rank_five_width_four_filtration_agreement_of_normalized_incidence
   intro c knotC orientation binary
   obtain ⟨incidence,weight⟩ := checked c orientation
   exact rationalCanonicalClassAbove_of_normalized_incidence c knotC 2 0 incidence weight
+    ((canonicalAboveModTwoPower_one_iff c knotC 2).mpr binary)
+
+/-- Sparse contractions in both orientations certify filtration agreement
+for a unit-Jones knot of rank five and diagonal width at most four. -/
+theorem rank_five_width_four_filtration_agreement_of_pair_contraction
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (checked : ∀ c, (c = b ∨ c = MirrorCube.mirror b) → checkCanonicalLowerPairContraction c 2 1 = true) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  apply rank_five_width_four_filtration_agreement_of_oriented_lift b knot unit rank ten lo bounds
+  intro c knotC orientation binary
+  exact rationalCanonicalClassAbove_of_pair_contraction c knotC 2 0 (checked c orientation)
     ((canonicalAboveModTwoPower_one_iff c knotC 2).mpr binary)
 
 /-- In the positive scalar discrepancy, the computed threshold is
