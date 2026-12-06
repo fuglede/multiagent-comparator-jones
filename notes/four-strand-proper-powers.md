@@ -1398,3 +1398,38 @@ found 64 shapes surviving the packed bands. Each had terminal signed
 exponent `+2`. Each also had a residue tuple passing the area, second
 derivative and modular trace tests modulo sixteen. These counts are
 computational evidence only.
+
+## Area elimination and coefficient signs for seven runs
+
+The ordered-pair area equation eliminates the sum of the first three
+first-generator exponents from the second-derivative quartic. If `A`
+is the prefix area, `x` that exponent sum, `f` the sixth exponent, and
+`z` the alternating difference, Lean proves that the difference between
+the eliminant and `f²` times the quartic is
+`(A+xf)(4(A-xf)-(3-6z)f)A`. No division is needed. With `z` fixed, the
+eliminant depends only on signed exponents in positions 0, 1, 2, 3 and
+5.
+
+The sign checker writes each exponent of magnitude at least three as
+its signed cap plus a signed nonnegative variable. Lean proves that a
+positive constant term with nonnegative coefficients rules out a
+zero. The same test applies to the negated polynomial. The certificate
+contains 198 distinct capped inputs including their alternating
+differences. Every input passed kernel replay in six batches, each
+taking about two to thirteen seconds. The combined theorem excludes
+these inputs for unit-Jones first-to-first seven-run seeds.
+
+In an executable survey, 787 cap-three profiles with four or five
+longer runs and a one-square run in the first six positions survived
+the four packed coefficients. The sign checker rejected 206 of
+the 1,574 profile and difference pairs. The 198 distinct entries
+cover those rejections because the eliminant ignores the fifth and
+seventh exponents. The survey count is computational evidence.
+In a separate executable probe with exactly one one-square run,
+64 cap-three profiles survived the four coefficients. Their 1,280
+cap-four refinements all failed the six-coefficient test. This
+last exhaustive check has not yet been replayed in the kernel.
+
+The 198-entry table, its duplicate check, the sign checker, and the
+elimination identity passed the pinned Lean checks. Kernel replay,
+the permitted-axiom audit, task lint and whitespace checks passed.
