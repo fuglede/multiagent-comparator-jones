@@ -1661,3 +1661,41 @@ This excludes `(0,3)` and its prefix reflection `(2,5)`. The
 representatives `(0,4)` and `(1,4)` remain. Targeted elaboration,
 kernel replay, the permitted-axiom audit, task lint, and whitespace
 checks passed.
+
+## First-fifth and second-fifth single squares
+
+Let `s` be the exponent of the initial single square, either the first or
+second run. Normalize the other exponents by multiplying them by `s`. Write
+`P` for the normalized first-generator sum before the fifth run, `D` for the
+fourth exponent, `T` for the sum of the fourth and sixth exponents, and `E`
+for the normalized fifth exponent. The area equation determines the longer
+initial exponent as `E*D-(P+E)*T`. Lean verifies the normalized second trace
+core and recovers the original signed exponents using the alternating
+difference. Exchanging the position of the initial single square identifies
+the two second cores under `(P,D,T,E,Z) ↦ (-P,-D,-T,-E,1-Z)`.
+
+The packed bands force opposite signs in the fourth and sixth runs, and the
+fifth sign equals the product of the first, second, and fourth signs. At
+`(0,4)` the second and last signs agree. At `(1,4)` the first and third signs
+are opposite.
+
+Lean excludes `T=0` in both cases. The second derivative excludes one sign
+choice at `(0,4)` and both choices at `(1,4)`. For the remaining sign at
+`(0,4)`, the second derivative gives `P=-D`. The third derivative is then
+`6912*D^2` times a cubic in `D`. Its constant term divides any integer root,
+so the kernel check on the resulting small range excludes all allowable
+roots.
+
+At `(0,4)` with `E=-1`, the second derivative factors as `(P-1)*(T-1)`
+times a quadratic in `D`. Coefficient-sign certificates for its discriminant
+and a finite root check leave `T=-1,1,3`. The terminal sign excludes `T=3`.
+The row `T=-1` forces `D≤-3` and satisfies
+`(5-2*Z)*P=2*(D+1)*(2*D+5-2*Z)`. Residues of `D` modulo `5-2*Z` give four
+integral curves. Lean verifies a positive third derivative on each curve
+for both original signs. Thus opposite single squares at `(0,4)` force
+`T=1`.
+
+The eight new modules passed targeted elaboration, kernel replay, the
+permitted-axiom audit, task lint and whitespace checks. The sum-one row
+with `E=-1`, the nonzero-sum rows with `E=1` at `(0,4)`, and the nonzero-sum
+rows at `(1,4)` remain open.
