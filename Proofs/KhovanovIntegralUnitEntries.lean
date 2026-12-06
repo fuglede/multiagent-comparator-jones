@@ -27,7 +27,7 @@ private theorem signedEdge_unit (i : Fin word.length) (s t : State word) : (sign
   · rw [signedEdge_off i s t on]
     decide
 
-private theorem raise_enabled_unique {s t : State word} {i j : Fin word.length}
+theorem raise_enabled_unique {s t : State word} {i j : Fin word.length}
     (hi : s.bits i = false ∧ t.bits = raise s.bits i)
     (hj : s.bits j = false ∧ t.bits = raise s.bits j) : i = j := by
   apply Classical.byContradiction
@@ -36,32 +36,30 @@ private theorem raise_enabled_unique {s t : State word} {i j : Fin word.length}
   have no : t.bits i = false := (congrFun hj.2 i).trans ((raise_other s.bits ne).trans hi.1)
   exact Bool.noConfusion (yes.symm.trans no)
 
-private theorem edge_sum_unit (s t : State word) :
-    (((List.finRange word.length).map fun i => signedEdge i s t).sum).natAbs ≤ 1 := by
+private theorem edge_sum_eq {s t : State word} (i : Fin word.length)
+    (on : s.bits i = false ∧ t.bits = raise s.bits i) :
+    ((List.finRange word.length).map fun j => signedEdge j s t).sum = signedEdge i s t := by
   let indices := List.finRange word.length
-  by_cases active : ∃ i, s.bits i = false ∧ t.bits = raise s.bits i
-  · obtain ⟨i,on⟩ := active
-    rw [int_sum_perm _ (List.perm_cons_erase (List.mem_finRange i))]
-    have zeroRest : ((indices.erase i).map fun j => signedEdge j s t).sum = 0 := by
-      rw [← sum_const_zero (indices.erase i)]
-      apply congrArg List.sum
-      apply List.map_congr_left
-      intro j hj
-      exact signedEdge_off j s t (fun h => (List.nodup_finRange _).not_mem_erase
-        (raise_enabled_unique h on ▸ hj))
-    change (signedEdge i s t + ((indices.erase i).map fun j => signedEdge j s t).sum).natAbs ≤ 1
-    rw [zeroRest,Int.add_zero]
-    exact signedEdge_unit i s t
-  · have terms : (indices.map fun i => signedEdge i s t) = indices.map (fun _ => 0) :=
-      List.map_congr_left (fun i _ => signedEdge_off i s t (fun h => active ⟨i,h⟩))
-    change ((indices.map fun i => signedEdge i s t).sum).natAbs ≤ 1
-    rw [terms,sum_const_zero]
-    decide
+  rw [int_sum_perm _ (List.perm_cons_erase (List.mem_finRange i))]
+  have zeroRest : ((indices.erase i).map fun j => signedEdge j s t).sum = 0 := by
+    rw [← sum_const_zero (indices.erase i)]
+    apply congrArg List.sum
+    apply List.map_congr_left
+    intro j hj
+    exact signedEdge_off j s t (fun h => (List.nodup_finRange _).not_mem_erase
+      (raise_enabled_unique h on ▸ hj))
+  change signedEdge i s t + ((indices.erase i).map fun j => signedEdge j s t).sum = _
+  rw [zeroRest,Int.add_zero]
 
-/-- The selected source basis vector contributes an entry of modulus
-at most one to each target state. -/
-theorem integralSpecialization_basis_unit (s t : State word) :
-    (RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t).natAbs ≤ 1 := by
+private theorem edge_sum_zero {s t : State word}
+    (off : ¬ ∃ i, s.bits i = false ∧ t.bits = raise s.bits i) :
+    ((List.finRange word.length).map fun i => signedEdge i s t).sum = 0 := by
+  rw [← sum_const_zero (List.finRange word.length)]
+  exact congrArg List.sum (List.map_congr_left (fun i _ => signedEdge_off i s t (fun h => off ⟨i,h⟩)))
+
+private theorem integralSpecialization_basis_eq (s t : State word) :
+    RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t =
+      ((List.finRange word.length).map fun i => signedEdge i s t).sum := by
   let f (u : State word) := ((List.finRange word.length).map fun i => signedEdge i u t).sum
   rw [integralSpecialization_apply]
   simp only [← mul_sum_map]
@@ -70,9 +68,31 @@ theorem integralSpecialization_basis_unit (s t : State word) :
     by_cases same : s = u
     · simp [same]
     · simp [same,Ne.symm same]
-  change ((states word).map (fun u => (if s == u then (1 : Int) else 0) * f u)).sum.natAbs ≤ 1
+  change ((states word).map (fun u => (if s == u then (1 : Int) else 0) * f u)).sum = f s
   simp only [entry,sum_delta_int (states word) (ConcreteCube.states_nodup word) s (mem_states s)]
-  exact edge_sum_unit s t
+
+/-- Every nonzero entry comes from a single enabled saddle. -/
+theorem integralSpecialization_basis_of_nonzero (s t : State word)
+    (nonzero : RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t ≠ 0) :
+    ∃ i, s.bits i = false ∧ t.bits = raise s.bits i ∧
+      RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t = signedEdge i s t := by
+  rw [integralSpecialization_basis_eq] at nonzero ⊢
+  have active : ∃ i, s.bits i = false ∧ t.bits = raise s.bits i :=
+    Classical.byContradiction fun off => nonzero (edge_sum_zero off)
+  obtain ⟨i,on⟩ := active
+  exact ⟨i,on.1,on.2,edge_sum_eq i on⟩
+
+/-- The selected source basis vector contributes an entry of modulus
+at most one to each target state. -/
+theorem integralSpecialization_basis_unit (s t : State word) :
+    (RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t).natAbs ≤ 1 := by
+  by_cases nonzero : RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t ≠ 0
+  · obtain ⟨i,_,_,eq⟩ := integralSpecialization_basis_of_nonzero s t nonzero
+    rw [eq]
+    exact signedEdge_unit i s t
+  · have zero := Classical.byContradiction (fun h => nonzero h)
+    rw [zero]
+    decide
 
 private theorem tensor_toMonomial_unit (cs : ComponentGraph.Components) (a b : Vertex → Bool) :
     (tensor toMonomial cs a b).natAbs ≤ 1 := by

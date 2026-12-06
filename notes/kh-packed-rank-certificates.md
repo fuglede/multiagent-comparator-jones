@@ -1602,3 +1602,47 @@ leaf that removes a source, a nonunit entry that must be kept,
 empty row and column sets, and a negative stabilization. In
 the two leaf examples the largest active component shrank
 from three or two sources to one and the threshold was one.
+
+## Two-source components and signs into the canonical resolution
+
+For two unit-bounded source columns, choose both residues
+modulo four in `{-1,0,1,2}`. If both are small, every
+congruence already holds as an integer equality. If both are
+even, the target vanishes. The remaining case, after exchanging
+columns and changing one sign, has residues two and one. A
+singleton row fixes the second variable and the paired rows
+require lifts of the first variable to two or minus two. If
+both lifts are required, the system is insoluble modulo eight.
+The obstruction includes a pair of rows with opposite relative
+signs on the same pair of columns and a third row containing
+only one of those columns. All three target coordinates are
+nonzero. Thus a finite exponent above one is exactly two in a
+unit system on two sources. Reindexing carries the obstruction
+from an active pruned block back to original rows and columns.
+[Two-source obstruction](../Proofs/TwoPowerCongruenceTwoColumns.lean)
+
+Every target supporting the canonical vector lies in the
+oriented resolution. An incoming saddle to that resolution
+is a split. The two affected circles have opposite canonical
+colors, so one is forced to carry X on any monomial with
+nonzero canonical coefficient. This excludes the split
+correction, which has both output labels equal to 1. Hence
+each source has a fixed cube sign on all its nonzero entries
+into canonical-supported targets. The two paired rows of the
+abstract obstruction cannot have opposite relative signs in
+this matrix.
+[Incoming signs](../Proofs/KhovanovCanonicalIncomingSigns.lean)
+
+A finite braid threshold is at most one if every active block
+left by leaf pruning has at most two sources. In that case the
+positive exceptional two-primary group has order exactly two.
+Thus order at least four requires an active pruned component
+with at least three source states.
+[Braid order restriction](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds and kernel replay checked the proof
+and its mirror dependents. Bounded evaluations cover the
+abstract exponent-two obstruction, its signed permutation,
+and two-source systems with exponent one or an unbounded
+threshold. The braid pruning checks on a negative stabilization
+still pass.

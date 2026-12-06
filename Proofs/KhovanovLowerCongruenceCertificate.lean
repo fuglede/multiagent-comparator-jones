@@ -1,6 +1,6 @@
 import Proofs.KhovanovRankFiveUpperCongruence
 import Proofs.TwoPowerCongruencePruning
-import Proofs.KhovanovIntegralUnitEntries
+import Proofs.KhovanovCanonicalIncomingSigns
 
 /-! A finite certificate that the fixed canonical vector bounds
 modulo a power of two in the lower filtration quotient. -/
@@ -627,6 +627,40 @@ theorem canonicalLowerCongruenceThreshold_pruned_exponent_bound (b : Braid) (cut
     (fun i => ⟨lowerTarget_unit b cutoff i,lowerMatrix_unit b cutoff i⟩) finite
   simpa only [canonicalLowerPrunedActiveSourceCount,Nat.zero_add,Nat.mul_one] using bound
 
+private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
+    ¬ TwoPowerCongruence.MatrixTwoSourcePattern (lowerMatrix b cutoff) (lowerTarget b cutoff) := by
+  rintro ⟨s,u,_,_,j,k,_,_,pj,qj,pk,qk,opposite,_,bj,bk⟩
+  let t := coordinates (canonicalLowerTargets b cutoff)
+  let source := coordinates (canonicalLowerSources b cutoff)
+  have jt : canonicalVector b.word (t j) ≠ 0 := by
+    rw [← canonicalVectorValue_eq]
+    exact bj
+  have kt : canonicalVector b.word (t k) ≠ 0 := by
+    rw [← canonicalVectorValue_eq]
+    exact bk
+  have sameS : lowerMatrix b cutoff j s = lowerMatrix b cutoff k s :=
+    IntegralIdempotents.integralSpecialization_same_on_canonical_targets (source s) (t j) (t k) jt kt pj pk
+  have sameU : lowerMatrix b cutoff j u = lowerMatrix b cutoff k u :=
+    IntegralIdempotents.integralSpecialization_same_on_canonical_targets (source u) (t j) (t k) jt kt qj qk
+  change lowerMatrix b cutoff j s * lowerMatrix b cutoff k u =
+    -(lowerMatrix b cutoff k s * lowerMatrix b cutoff j u) at opposite
+  rw [← sameS,← sameU] at opposite
+  have nonzero : lowerMatrix b cutoff j s * lowerMatrix b cutoff j u ≠ 0 := Int.mul_ne_zero pj qj
+  exact nonzero (by omega)
+
+/-- Two sources per surviving active block suffice to bound the braid
+exponent by one. The sign obstruction in a general unit matrix cannot
+occur among canonical-supported rows. -/
+theorem canonicalLowerCongruenceThreshold_pruned_le_one (b : Braid) (cutoff : Int) (e : Nat)
+    (width : canonicalLowerPrunedActiveSourceCount b cutoff ≤ 2)
+    (finite : canonicalLowerCongruenceThreshold b cutoff = some e) : e ≤ 1 := by
+  apply Classical.byContradiction
+  intro notSmall
+  have pattern := TwoPowerCongruence.threshold_two_source_pattern_after_pruning
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) width
+    (lowerMatrix_unit b cutoff) (lowerTarget_unit b cutoff) e finite (by omega)
+  exact lowerMatrix_no_two_source_pattern b cutoff pattern.2
+
 /-- Largest number of source states in a lower support component
 meeting a nonzero canonical coordinate. -/
 def canonicalLowerActiveSourceCount (b : Braid) (cutoff : Int) : Nat :=
@@ -872,6 +906,23 @@ theorem positive_upper_order_two_after_leaf_pruning (b : Braid) (knot : IsKnot b
     positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
   have bound := Nat.le_trans (canonicalLowerCongruenceThreshold_pruned_exponent_bound b 2 e finite)
     (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) single)
+  have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- With at most two sources per surviving active block, the
+positive exceptional order is two. -/
+theorem positive_upper_order_two_of_two_sources_after_leaf_pruning (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (width : canonicalLowerPrunedActiveSourceCount b 2 ≤ 2) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have bound := canonicalLowerCongruenceThreshold_pruned_le_one b 2 e width finite
   have one : e = 1 := by omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
 

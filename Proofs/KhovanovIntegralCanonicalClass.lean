@@ -107,7 +107,7 @@ theorem canonicalVector_modTwo (word : BraidWord n) :
     have off : s ≠ canonical word := fun eq => same ((mem_fiber.mp hs).symm.trans (congrArg State.bits eq))
     simp [Pivot.basis, Ne.symm off]
 
-private theorem canonical_mixed (word : BraidWord n) (i : Fin word.length) :
+theorem canonical_mixed (word : BraidWord n) (i : Fin word.length) :
     (canonical word).color (leftSource word i) ≠ (canonical word).color (rightSource word i) := by
   have len : (rows word (canonical word).bits).length = word.length := by simp [rows]
   have left := len ▸ leftSource_mem word (canonical word).bits i
