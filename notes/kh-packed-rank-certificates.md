@@ -1098,10 +1098,46 @@ cochain of filtration at least (-q).
 [Signed chain pairing](../Proofs/KhovanovMirrorDeformedPairing.lean)
 [Filtered inverse pairing](../Proofs/KhovanovMirrorTraceInverse.lean)
 
-This supplies the chain-level duality needed for the comparison of
-rational canonical filtration levels. That homology-level comparison
-and the transfer of width-four multiplicities remain open in this
-development. The targeted builds and kernel replays passed in Lean
-4.36.0, and the audited statements use only permitted axioms. The
-small checks cover a marked merge and split and evaluate the inverse
+This supplies the chain-level duality for the rational comparison
+below. The targeted builds and kernel replays passed in Lean 4.36.0,
+and the audited statements use only permitted axioms. The small
+checks cover a marked merge and split and evaluate the inverse
 pairing on the one-strand unknot.
+
+## Rational mirror level and orientation of the width-four discrepancy
+
+Least-gap cancellation produces a functional on the specialized
+rational cochains. It vanishes on boundaries and on cochains supported
+strictly above the highest filtration level of nonzero homology. It
+also detects a cycle. The construction pulls an evaluation of a
+surviving basis vector back through the filtration-preserving pivot
+retractions.
+[Filtered evaluation](../Proofs/KhovanovRationalFilteredEvaluation.lean)
+
+The rational extension of the integral trace pairing is still
+adjoint and invertible. Applying its inverse to the filtered
+functional gives a non-boundary mirror cycle of filtration at least
+the negative of the original level. Over \(\mathbb Q\), every
+cycle class is a multiple of the canonical class. The detected
+pairing therefore implies that the canonical classes on the two
+sides pair nontrivially. If the two maximal filtration levels had
+positive sum, their representatives would pair to zero. The two
+bounds give exact negation of the rational level under mirroring.
+[Rational pairing](../Proofs/KhovanovRationalMirrorPairing.lean)
+[Mirror filtration](../Proofs/KhovanovRationalMirrorFiltration.lean)
+
+For a unit-Jones knot of reduced mod-two rank five, unreduced rational
+rank ten, and diagonal width at most four, a scalar discrepancy can
+now be oriented so that the binary level is \(2\) and the rational
+level is \(0\). In that orientation the ordinary support is the
+positive exceptional support. The upper subcomplex at quantum
+degree \(2\) has a class of order two, and there is a packed
+positive-filtration certificate at cutoff \(1\) that would certify a
+counterexample. This leaves existence of the discrepancy in a braid
+cube open. The support comparison used here does not require
+transporting mirror homology multiplicities.
+[Positive orientation](../Proofs/KhovanovRankFiveMirrorComparison.lean)
+
+Targeted Lean 4.36.0 builds and kernel replay passed. The axiom audit
+found only permitted axioms. The checks include exact mirror levels
+for the trefoil and the one-strand unknot.

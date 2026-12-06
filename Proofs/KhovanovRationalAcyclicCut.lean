@@ -12,7 +12,7 @@ open UnreducedCube (parity)
 local instance : OfNat Bool 0 where
   ofNat := false
 
-private theorem specialized_preserves_quantum (b : Braid) (knot : IsKnot b) (cutoff : Int)
+theorem specialized_preserves_quantum (b : Braid) (knot : IsKnot b) (cutoff : Int)
     (v : State b.word → Rat) (high : ∀ t, t.bidegree.2 < cutoff → v t = 0) :
     ∀ t, t.bidegree.2 < cutoff → specializedDifferential b.word v t = 0 := by
   have twice (t : State b.word) : 2 * sliceWeight t = t.bidegree.2 := by
