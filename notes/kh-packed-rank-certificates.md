@@ -187,6 +187,17 @@ the size of an independent integral family by its coordinate count.
 If an accepted first-differential certificate accompanies `r`
 integral cocycles independent modulo boundaries, the result is
 `r + 2 ≤ 2 * reduced mod-two rank`. In particular, ten such cocycles
-exclude reduced mod-two rank five. The remaining geometric input is
-the construction of ten independent characteristic-zero classes under
-the rank-five hypotheses.
+exclude reduced mod-two rank five.
+
+The [rational scalar extension](../Proofs/KhovanovRationalBoundaryRank.lean)
+uses the same signed cube coefficients. Lean clears denominators on
+the finite basis and transports independence of rational homology
+classes to independence of their integral representatives. The rank
+deficit thus applies directly given independent rational cocycles.
+The remaining geometric input is the existence of ten such classes
+under the rank-five hypotheses.
+
+A positive trefoil kernel check verifies six reduced pivots and the
+packed first differential in bidegree `(2, 6)`. The rank comparison
+produces thirteen independent integral boundaries in the unreduced
+cube and excludes five independent rational homology classes there.
