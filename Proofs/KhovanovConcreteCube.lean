@@ -196,37 +196,14 @@ theorem exists_generator (b : Braid) {g : Generator b.gaps} (h : g ∈ generator
 
 end State
 
-private def statesAtResolution (word : BraidWord n) (bits : Fin word.length → Bool) : List (State word) :=
+/-- Enumerate the enhanced states of one resolution. -/
+def statesAtResolution (word : BraidWord n) (bits : Fin word.length → Bool) : List (State word) :=
   (labelings (closedComponents (rows word bits))).attach.map fun t => ⟨bits,t.val,t.property⟩
 
 /-- Enumerate all enhanced states using the reference cube coordinates and
 the executable reduced labelings of each resulting graph. -/
 def states (word : BraidWord n) : List (State word) :=
   (BraidCubeStates.bitVectors word.length).flatMap (statesAtResolution word)
-
-/-- Select resolutions of the specified homological degree before computing their labels. -/
-def statesAtHomologicalDegree (word : BraidWord n) (degree : Int) : List (State word) :=
-  ((BraidCubeStates.bitVectors word.length).filter fun bits =>
-    decide (homologicalDegree word (codeHeight bits) = degree)).flatMap (statesAtResolution word)
-
-theorem statesAtHomologicalDegree_eq (word : BraidWord n) (degree : Int) :
-    statesAtHomologicalDegree word degree = (states word).filter (fun s => decide (s.bidegree.1 = degree)) := by
-  unfold statesAtHomologicalDegree states
-  rw [List.filter_flatMap]
-  generalize BraidCubeStates.bitVectors word.length = codes
-  induction codes with
-  | nil => rfl
-  | cons bits codes ih =>
-    have same : ((statesAtResolution word bits).filter (fun s => decide (s.bidegree.1 = degree))) =
-        if homologicalDegree word (codeHeight bits) = degree then statesAtResolution word bits else [] := by
-      unfold statesAtResolution
-      rw [List.filter_map]
-      by_cases good : homologicalDegree word (codeHeight bits) = degree
-      · simp only [Function.comp_def,State.bidegree,State.height,good,decide_true,ite_true]
-        rw [List.filter_eq_self.mpr (fun _ _ => rfl)]
-      · simp [Function.comp_def,State.bidegree,State.height,good]
-    by_cases good : homologicalDegree word (codeHeight bits) = degree <;>
-      simp [List.flatMap_cons,good,same,ih]
 
 theorem mem_states {word : BraidWord n} (s : State word) : s ∈ states word :=
   List.mem_flatMap.mpr ⟨s.bits, BraidCubeStates.mem_bitVectors _ _, List.mem_map.mpr

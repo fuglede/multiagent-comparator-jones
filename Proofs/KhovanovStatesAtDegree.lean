@@ -1,4 +1,5 @@
 import Proofs.KhovanovConcreteCube
+import Init.Data.List.Sort.Lemmas
 
 /-! Enumerate only those cube resolutions with a specified normalized degree. -/
 
@@ -73,8 +74,7 @@ specified homological degree. -/
 def statesAtDegree (word : BraidWord n) (degree : Int) : List (State word) :=
   let height := degree + negativeCrossings word
   if height < 0 then []
-  else (bitsAtHeight word.length height.toNat).flatMap fun bits =>
-    (labelings (closedComponents (rows word bits))).attach.map fun t => ⟨bits,t.val,t.property⟩
+  else (bitsAtHeight word.length height.toNat).flatMap (statesAtResolution word)
 
 theorem mem_statesAtDegree {word : BraidWord n} (s : State word) (degree : Int) :
     s ∈ statesAtDegree word degree ↔ s.bidegree.1 = degree := by
@@ -102,7 +102,7 @@ theorem mem_statesAtDegree {word : BraidWord n} (s : State word) (degree : Int) 
         List.mem_map.mpr ⟨⟨s.labels,s.valid⟩,List.mem_attach _ _,rfl⟩⟩
 
 theorem statesAtDegree_nodup (word : BraidWord n) (degree : Int) : (statesAtDegree word degree).Nodup := by
-  unfold statesAtDegree
+  unfold statesAtDegree statesAtResolution
   dsimp only
   split
   · simp
@@ -121,5 +121,124 @@ theorem statesAtDegree_nodup (word : BraidWord n) (degree : Int) : (statesAtDegr
       obtain ⟨l, _, rfl⟩ := List.mem_map.mp hx
       obtain ⟨m, _, rfl⟩ := List.mem_map.mp hy
       exact ne (congrArg State.bits eq)
+
+/-- A binary key that orders resolutions as in the reference cube. -/
+private def resolutionIndex : {n : Nat} → (Fin n → Bool) → Nat
+  | 0, _ => 0
+  | _ + 1, bits => 2 * resolutionIndex (fun i => bits i.succ) + if bits 0 then 1 else 0
+
+private theorem resolutionIndex_prefix (bit : Bool) (tail : Fin n → Bool) :
+    resolutionIndex (Fin.cases bit tail) = 2 * resolutionIndex tail + if bit then 1 else 0 := rfl
+
+private theorem resolutionIndex_injective (n : Nat) :
+    ∀ {a b : Fin n → Bool}, resolutionIndex a = resolutionIndex b → a = b := by
+  induction n with
+  | zero => intro a b _; funext i; exact i.elim0
+  | succ n ih =>
+    intro a b eq
+    have tail : resolutionIndex (fun i => a i.succ) = resolutionIndex (fun i => b i.succ) := by
+      simp only [resolutionIndex] at eq
+      cases ha : a 0 <;> cases hb : b 0 <;> simp [ha,hb] at eq <;> omega
+    have head : a 0 = b 0 := by
+      simp only [resolutionIndex,tail] at eq
+      cases ha : a 0 <;> cases hb : b 0 <;> simp_all
+    have equalTail := ih tail
+    funext j
+    exact Fin.cases head (fun i => congrFun equalTail i) j
+
+private theorem bitVectors_ordered (n : Nat) :
+    (BraidCubeStates.bitVectors n).Pairwise (fun a b => resolutionIndex a < resolutionIndex b) := by
+  induction n with
+  | zero => simp [BraidCubeStates.bitVectors]
+  | succ n ih =>
+    rw [BraidCubeStates.bitVectors,List.pairwise_flatMap]
+    constructor
+    · intro bits _
+      simp [resolutionIndex_prefix]
+    · apply ih.imp
+      intro a b smaller x hx y hy
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at hx hy
+      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> simp [resolutionIndex_prefix] <;> omega
+
+private def bitsAtHeightInReferenceOrder (n k : Nat) : List (Fin n → Bool) :=
+  (bitsAtHeight n k).mergeSort (fun a b => decide (resolutionIndex a ≤ resolutionIndex b))
+
+private theorem bitsAtHeightInReferenceOrder_eq (n k : Nat) :
+    bitsAtHeightInReferenceOrder n k = (BraidCubeStates.bitVectors n).filter (fun bits => decide (codeHeight bits = k)) := by
+  let le (a b : Fin n → Bool) : Bool := decide (resolutionIndex a ≤ resolutionIndex b)
+  have permutation : (bitsAtHeight n k).Perm
+      ((BraidCubeStates.bitVectors n).filter (fun bits => decide (codeHeight bits = k))) :=
+    (List.perm_ext_iff_of_nodup (bitsAtHeight_nodup n k) ((BraidCubeStates.bitVectors_nodup n).filter _)).mpr
+      (fun bits => by simp [mem_bitsAtHeight,BraidCubeStates.mem_bitVectors])
+  have ordered := List.pairwise_mergeSort (le := le)
+    (fun a b c => by simp only [le,decide_eq_true_eq]; omega)
+    (fun a b => by simp only [le,Bool.or_eq_true,decide_eq_true_eq]; omega) (bitsAtHeight n k)
+  have referenceOrdered := ((bitVectors_ordered n).filter (fun bits => decide (codeHeight bits = k))).imp
+    (fun h => show le _ _ from decide_eq_true (Nat.le_of_lt h))
+  exact List.Perm.eq_of_pairwise (le := fun a b => le a b = true)
+    (fun a b _ _ ab ba => resolutionIndex_injective n (Nat.le_antisymm (of_decide_eq_true ab) (of_decide_eq_true ba)))
+    ordered referenceOrdered ((List.mergeSort_perm _ le).trans permutation)
+
+/-- Enumerate enhancements in a fixed homological degree in the reference
+state order used by coordinate certificates. -/
+def statesAtHomologicalDegree (word : BraidWord n) (degree : Int) : List (State word) :=
+  ((BraidCubeStates.bitVectors word.length).filter fun bits =>
+    decide (homologicalDegree word (codeHeight bits) = degree)).flatMap (statesAtResolution word)
+
+private def statesAtHomologicalDegreeCompiled (word : BraidWord n) (degree : Int) : List (State word) :=
+  let height := degree + negativeCrossings word
+  if height < 0 then []
+  else (bitsAtHeightInReferenceOrder word.length height.toNat).flatMap (statesAtResolution word)
+
+theorem statesAtHomologicalDegree_eq (word : BraidWord n) (degree : Int) :
+    statesAtHomologicalDegree word degree = (states word).filter (fun s => decide (s.bidegree.1 = degree)) := by
+  rw [statesAtHomologicalDegree,states,List.filter_flatMap]
+  generalize BraidCubeStates.bitVectors word.length = codes
+  induction codes with
+  | nil => rfl
+  | cons bits codes ih =>
+    have same : ((statesAtResolution word bits).filter (fun s => decide (s.bidegree.1 = degree))) =
+        if homologicalDegree word (codeHeight bits) = degree then statesAtResolution word bits else [] := by
+      unfold statesAtResolution
+      rw [List.filter_map]
+      by_cases good : homologicalDegree word (codeHeight bits) = degree
+      · simp only [Function.comp_def,State.bidegree,State.height,good,decide_true,ite_true]
+        rw [List.filter_eq_self.mpr (fun _ _ => rfl)]
+      · simp [Function.comp_def,State.bidegree,State.height,good]
+    by_cases good : homologicalDegree word (codeHeight bits) = degree <;>
+      simp [List.flatMap_cons,good,same,ih]
+
+private theorem statesAtHomologicalDegreeCompiled_eq (word : BraidWord n) (degree : Int) :
+    statesAtHomologicalDegreeCompiled word degree = statesAtHomologicalDegree word degree := by
+  rw [statesAtHomologicalDegreeCompiled,statesAtHomologicalDegree]
+  let height := degree + (negativeCrossings word : Int)
+  by_cases negative : height < 0
+  · rw [ite_eq_left negative]
+    have empty : ((BraidCubeStates.bitVectors word.length).filter (fun bits =>
+        decide (homologicalDegree word (codeHeight bits) = degree))) = [] := by
+      apply List.filter_eq_nil_iff.mpr
+      intro bits _
+      have off : homologicalDegree word (codeHeight bits) ≠ degree := by
+        unfold homologicalDegree
+        dsimp [height] at negative
+        omega
+      simp [off]
+    rw [empty,List.flatMap_nil]
+  · rw [ite_eq_right negative,bitsAtHeightInReferenceOrder_eq]
+    congr 2
+    funext bits
+    have cast : (height.toNat : Int) = height := Int.toNat_of_nonneg (Int.le_of_not_gt negative)
+    have test : codeHeight bits = height.toNat ↔ homologicalDegree word (codeHeight bits) = degree := by
+      dsimp [height,homologicalDegree] at cast ⊢
+      omega
+    change decide (codeHeight bits = height.toNat) = decide (homologicalDegree word (codeHeight bits) = degree)
+    simp only [test]
+
+/-- Compiled evaluation generates only the selected resolutions. Kernel
+reduction can still unfold the reference-order filter directly. -/
+@[csimp] private theorem statesAtHomologicalDegree_csimp :
+    @statesAtHomologicalDegree = @statesAtHomologicalDegreeCompiled := by
+  funext n word degree
+  exact (statesAtHomologicalDegreeCompiled_eq word degree).symm
 
 end Jones.Khovanov.ConcreteCube

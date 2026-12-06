@@ -1,6 +1,7 @@
 import Proofs.KhovanovRankFiveUpperCongruence
 import Proofs.TwoPowerCongruenceSaturation
 import Proofs.KhovanovCanonicalIncomingSigns
+import Proofs.KhovanovStatesAtDegree
 
 /-! A finite certificate that the fixed canonical vector bounds
 modulo a power of two in the lower filtration quotient. -/

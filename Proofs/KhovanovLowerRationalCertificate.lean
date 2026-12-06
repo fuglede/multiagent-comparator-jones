@@ -132,6 +132,36 @@ theorem rationalCanonicalLevel_eq_of_lowerRationalCertificates (b : Braid) (knot
   rw [rationalCanonicalClassAbove_iff b knot (q+1)] at higher
   omega
 
+/-- Generate a certificate in the original state order for direct replay. -/
+def solveCanonicalLowerRationalForReplay (b : Braid) (cutoff : Int) : Sum (Int × List Int) (List Int) :=
+  let system := canonicalLowerSystem b cutoff
+  match solveRational system.rowCount system.columnCount system.matrix system.target with
+  | .inl (m,x) => .inl (m,List.ofFn x)
+  | .inr w => .inr (List.ofFn w)
+
+private theorem readCoefficients_ofFn (x : Fin n → Int) : readCoefficients (List.ofFn x) = x := by
+  funext i
+  simp only [readCoefficients,List.getElem?_ofFn,dite_eq_left i.isLt,Option.getD_some]
+
+theorem solveCanonicalLowerRationalForReplay_valid (b : Braid) (cutoff : Int) :
+    match solveCanonicalLowerRationalForReplay b cutoff with
+    | .inl (m,x) => checkCanonicalLowerRationalSolution b cutoff m x = true
+    | .inr w => checkCanonicalLowerRationalObstruction b cutoff w = true := by
+  let system := canonicalLowerSystem b cutoff
+  have valid := solveRational_valid system.rowCount system.columnCount system.matrix system.target
+  dsimp only [solveCanonicalLowerRationalForReplay]
+  generalize solveRational system.rowCount system.columnCount system.matrix system.target = certificate at valid ⊢
+  cases certificate with
+  | inl pair =>
+    obtain ⟨m,x⟩ := pair
+    simp only [checkCanonicalLowerRationalSolution,Bool.and_eq_true,bne_iff_ne,beq_iff_eq,
+      readCoefficients_ofFn,List.length_ofFn,dot_on_nonzero_support,List.all_eq_true]
+    exact ⟨⟨valid.1,True.intro⟩,fun i hi => (dot_comm ..).trans (valid.2 i hi)⟩
+  | inr w =>
+    simp only [checkCanonicalLowerRationalObstruction,checkCanonicalLowerFunctional,Bool.and_eq_true,bne_iff_ne,
+      beq_iff_eq,readCoefficients_ofFn,List.length_ofFn,dot_on_nonzero_support,List.all_eq_true]
+    exact ⟨⟨True.intro,valid.2⟩,fun s _ => valid.1 s⟩
+
 /-- The numerators and denominator of a rational lift, or a separating functional
 on the rows of the saturated lower system. -/
 def solveCanonicalLowerRational (b : Braid) (cutoff : Int) :

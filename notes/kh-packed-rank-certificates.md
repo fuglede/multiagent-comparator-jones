@@ -2141,3 +2141,35 @@ lift also prove that both trefoil closures are nontrivial.
 Focused builds, kernel replay, the permitted-axiom audit,
 and task lint passed.
 [Checked braid examples](../Proofs/KhovanovLowerRationalExamples.lean)
+
+## Fixed-degree enumeration and witness generation
+
+Compiled evaluation now uses the existing fixed-height
+resolution generator, then sorts just its output by the
+binary key for the reference cube order. Lean proves that
+the entire ordered list equals the reference filter. The
+compiler uses that equality to replace the reference
+implementation. The direct proofs still reduce against
+the original state order and their integer witnesses carry
+the same coordinates.
+[Enumeration order and compiler equality](../Proofs/KhovanovStatesAtDegree.lean)
+
+The solver can now return its solution or separating
+functional in the original state order. Lean proves that
+each returned list passes the corresponding direct checker.
+This connects generation and replay without an index
+translation from the saturated system.
+[Witness generation and replay](../Proofs/KhovanovLowerRationalCertificate.lean)
+
+The bounded audit compared ordered lists at seven degrees
+of the figure-eight and replayed the solver outputs at two
+cutoffs on it and the unknot. For two stored four-strand
+unit-Jones fixtures with checked Markov reductions, both
+the rational replay and the packed counterexample check
+agreed with level zero. Compiled evaluation selected the
+single degree-zero resolution of a positive twenty-crossing
+word and found no resolutions in degree minus one of a
+positive sixty-five-crossing word. The nonempty
+sixty-five-crossing smoke test exceeded its time cap.
+Focused builds, kernel replay, the permitted-axiom audit,
+and task lint passed.
