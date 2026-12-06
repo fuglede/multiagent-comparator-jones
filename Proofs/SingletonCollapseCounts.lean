@@ -152,4 +152,50 @@ theorem collapse_singleton_generators (b : Braid) (chosen : List (Fin b.gaps)) (
 termination_by b.gaps
 decreasing_by omega
 
+/-- The crossings at generators that occur at least twice in the word. -/
+def repeatedGeneratorCrossings (b : Braid) : List (Fin b.word.length) :=
+  let indices := b.word.map Crossing.index
+  (List.finRange b.word.length).filter fun i => 1 < indices.count b.word[i.val].index
+
+/-- After removing every singleton generator, the resulting word has
+one letter for each original crossing at a repeated generator. -/
+theorem collapse_all_singleton_generators (b : Braid) :
+    ∃ small : Braid, MarkovEquivalent b small ∧ small.word.length = (repeatedGeneratorCrossings b).length := by
+  let indices := b.word.map Crossing.index
+  let single := fun i : Fin b.gaps => decide (indices.count i = 1)
+  let chosen := indices.filter single
+  have once (i : Fin b.gaps) (hi : i ∈ chosen) : indices.count i = 1 :=
+    of_decide_eq_true (List.mem_filter.mp hi).2
+  have distinct : chosen.Nodup := by
+    apply List.nodup_iff_count_of_mem.mpr
+    intro i hi
+    have keeps : single i = true := (List.mem_filter.mp hi).2
+    exact (List.count_filter keeps).trans (once i hi)
+  obtain ⟨small, move, _, hlen⟩ := collapse_singleton_generators b chosen distinct once
+  let repeated := fun i : Fin b.gaps => decide (1 < indices.count i)
+  have filterEq : indices.filter (fun i => !single i) = indices.filter repeated := by
+    apply List.filter_congr
+    intro i member
+    have positive := List.count_pos_iff.mpr member
+    change (!decide (indices.count i = 1)) = decide (1 < indices.count i)
+    rw [← decide_not, decide_eq_decide]
+    omega
+  have partition := (List.filter_append_perm single indices).length_eq
+  rw [List.length_append, filterEq, List.length_map] at partition
+  have indexed : (List.finRange b.word.length).map (fun i => b.word[i.val].index) = indices := by
+    change (List.ofFn id).map _ = _
+    rw [List.map_ofFn]
+    have mapped := List.map_ofFn (g := Crossing.index) (f := fun i : Fin b.word.length => b.word[i.val])
+    rw [List.ofFn_getElem] at mapped
+    exact mapped.symm
+  have repeatedLength : (indices.filter repeated).length = (repeatedGeneratorCrossings b).length := by
+    calc
+      _ = (((List.finRange b.word.length).map fun i => b.word[i.val].index).filter repeated).length :=
+        congrArg (fun js => (js.filter repeated).length) indexed.symm
+      _ = _ := by
+        rw [List.filter_map, List.length_map]
+        rfl
+  change chosen.length + (indices.filter repeated).length = b.word.length at partition
+  exact ⟨small, move, by omega⟩
+
 end Jones.SingletonCut
