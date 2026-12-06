@@ -295,6 +295,34 @@ theorem saturateAffine_rationallySoluble_iff (system : CongruenceSystem) :
   · rwa [← saturateAffine_scaleTarget _ nonzero,saturateAffine_threshold] at eq
   · rwa [← saturateAffine_scaleTarget _ nonzero,saturateAffine_threshold]
 
+private def duplicateColumnPass (system : CongruenceSystem) : CongruenceSystem :=
+  system.deduplicateColumns.saturateAffine
+
+/-- Remove duplicate columns and exhaust sparse reductions until the dimensions stabilize. -/
+def saturateDuplicateColumns (system : CongruenceSystem) : CongruenceSystem :=
+  saturateWith duplicateColumnPass system
+
+theorem saturateDuplicateColumns_threshold (system : CongruenceSystem) :
+    system.saturateDuplicateColumns.threshold = system.threshold :=
+  saturateWith_threshold duplicateColumnPass (fun system =>
+    system.deduplicateColumns.saturateAffine_threshold.trans system.deduplicateColumns_threshold) system
+
+theorem saturateDuplicateColumns_scaleTarget (system : CongruenceSystem) {factor : Int} (nonzero : factor ≠ 0) :
+    (system.scaleTarget factor).saturateDuplicateColumns = system.saturateDuplicateColumns.scaleTarget factor := by
+  apply saturateWith_scaleTarget duplicateColumnPass system factor
+  intro system
+  simp only [duplicateColumnPass,deduplicateColumns_scaleTarget,saturateAffine_scaleTarget _ nonzero]
+
+/-- Duplicate-column saturation preserves the rational span test. -/
+theorem saturateDuplicateColumns_rationallySoluble_iff (system : CongruenceSystem) :
+    system.saturateDuplicateColumns.RationallySoluble ↔ system.RationallySoluble := by
+  rw [rationallySoluble_iff_exists_scaled_threshold,rationallySoluble_iff_exists_scaled_threshold]
+  apply exists_congr
+  intro factor
+  constructor <;> rintro ⟨nonzero,eq⟩ <;> refine ⟨nonzero,?_⟩
+  · rwa [← saturateDuplicateColumns_scaleTarget _ nonzero,saturateDuplicateColumns_threshold] at eq
+  · rwa [← saturateDuplicateColumns_scaleTarget _ nonzero,saturateDuplicateColumns_threshold]
+
 /-- Use the checked profile with the smaller target weight before or after repeating affine passes. -/
 def affineIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
   let first := system.saturate.pruneAffine
@@ -400,9 +428,52 @@ theorem normalizeColumns_rationallySoluble_iff (system : CongruenceSystem) :
     exact ⟨m,fun s => columnContent a s * x s,nonzero,fun i =>
       (dot_normalizeColumnEntries_mul_content a i x).trans (eq i)⟩
 
-/-- Saturate the original system, remove column content, and run the affine incidence check. -/
+private def duplicateIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
+  let before := system.affineIncidenceProfile baseExponent
+  if before.checked = true ∧ before.maxTargetWeight = 0 then before else
+    let after := system.saturateDuplicateColumns.affineIncidenceProfile baseExponent
+    if after.checked = true ∧ (before.checked = false ∨ after.maxTargetWeight < before.maxTargetWeight) then
+      after
+    else before
+
+private theorem threshold_duplicate_incidence_weight_bound (system : CongruenceSystem) (base : Nat)
+    (checked : (system.duplicateIncidenceProfile (base+1)).checked = true)
+    (e : Nat) (finite : system.threshold = some e) (started : base+1 ≤ e) :
+    2^e ≤ (system.duplicateIncidenceProfile (base+1)).maxTargetWeight := by
+  dsimp only [duplicateIncidenceProfile] at checked ⊢
+  split
+  · rename_i done
+    exact threshold_affine_incidence_weight_bound system base done.1 e finite started
+  · rename_i nonzeroOrUnchecked
+    rw [ite_eq_right nonzeroOrUnchecked] at checked
+    split
+    · rename_i improve
+      exact threshold_affine_incidence_weight_bound system.saturateDuplicateColumns base improve.1 e
+        (system.saturateDuplicateColumns_threshold.trans finite) started
+    · rename_i keep
+      have beforeChecked : (system.affineIncidenceProfile (base+1)).checked = true := by
+        simpa only [keep,ite_false] using checked
+      exact threshold_affine_incidence_weight_bound system base beforeChecked e finite started
+
+/-- Saturate, remove column content, and check incidence before and after removing duplicate columns. -/
 def normalizedIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
-  system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent
+  system.saturateAffine.normalizeColumns.duplicateIncidenceProfile baseExponent
+
+/-- Removing duplicate columns can improve the profile while preserving an available weight bound. -/
+theorem normalizedIncidenceProfile_le_of_affine_checked (system : CongruenceSystem) (baseExponent : Nat)
+    (checked : (system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent).checked = true) :
+    let before := system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent
+    (system.normalizedIncidenceProfile baseExponent).checked = true ∧
+      (system.normalizedIncidenceProfile baseExponent).maxTargetWeight ≤ before.maxTargetWeight := by
+  dsimp only [normalizedIncidenceProfile,duplicateIncidenceProfile]
+  split
+  · simp only [checked,Nat.le_refl,and_self]
+  · split
+    · rename_i improve
+      refine ⟨improve.1,Nat.le_of_lt (improve.2.resolve_left ?_)⟩
+      rw [checked]
+      decide
+    · exact ⟨checked,Nat.le_refl _⟩
 
 private theorem rationallySoluble_of_threshold_none (system : CongruenceSystem)
     (unbounded : system.threshold = none) : system.RationallySoluble := by
@@ -430,7 +501,7 @@ theorem threshold_normalized_incidence_weight_bound (system : CongruenceSystem) 
     change Allows normalized.threshold e at allowed
     rw [endpoint] at allowed
     have le : e ≤ f := allowed
-    have bound := threshold_affine_incidence_weight_bound normalized base checked f endpoint (Nat.le_trans started le)
+    have bound := threshold_duplicate_incidence_weight_bound normalized base checked f endpoint (Nat.le_trans started le)
     exact Nat.le_trans (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) le) bound
 
 /-- A congruence at the tested exponent gives a rational solution when it exceeds the checked weight. -/

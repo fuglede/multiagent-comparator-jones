@@ -2291,3 +2291,28 @@ orientations still fail at cutoff two. The trefoil probes retain
 weights one in the negative orientation and zero in the positive
 orientation. Focused builds, kernel replay, the permitted-axiom audit,
 and task lint passed.
+
+## Removing duplicate columns
+
+Identical columns contribute through the sum of their unknowns. A
+solution for the system with one copy of each column extends by
+assigning each retained unknown to one original representative and
+zero to its other copies. Lean proves that this preserves all
+congruence thresholds. Alternating duplicate removal with affine
+saturation preserves rational solvability as well.
+[Duplicate removal](../Proofs/TwoPowerCongruencePruning.lean) ·
+[Exact saturation](../Proofs/TwoPowerCongruenceSaturation.lean)
+
+The normalized incidence checker compares the profiles before and
+after this pass. It preserves any successful earlier weight bound
+and can stop immediately when that weight is zero. In the checked
+three-row system with two identical columns of ones, the previous
+incidence test fails. The new pass exposes a unit leaf. The target
+`[1, 1, 1]` then gives weight zero and a rational lift, and target
+`[1, 1, -1]` gives weight two and exact threshold one.
+
+At cutoff two, the residual system in each figure-eight orientation
+falls from seven columns to four. Both profiles still fail incidence.
+The negative and positive trefoil probes give weights one and zero,
+respectively. The focused builds, kernel replay, permitted-axiom
+audit, and task lint passed.
