@@ -99,5 +99,9 @@ and passed kernel replay with the permitted axioms. The
 [integer saddle identities](../Proofs/KhovanovBasepointSaddle.lean)
 independently check the local comparison of the connecting coefficient
 with twice the signed first correction plus a commutator. They use no
-axioms. Extending those identities to the whole signed cube requires
-the passive-circle and cube-sign comparison.
+axioms. Lean also verifies that passive-circle label changes cancel in
+the commutator and that the identity survives a signed sum of edges.
+The lift calculation divides the resulting integer identity by two to
+relate it to the first Bockstein. The remaining braid-specific step is
+to identify the actual unreduced vertex labels and maps with these
+incident and passive matrices.
