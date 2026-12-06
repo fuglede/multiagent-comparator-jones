@@ -32,7 +32,9 @@ Five seven-strand profiles have empty unsigned covers. The reflection bound rule
 
 The symmetry replay now preserves the boundary sign test for arbitrary multiplicities. Rotation, commutation, and reversal preserve the multiset of signed crossings. Reflection exchanges the two boundary tests, and mirroring flips each sign in the uniformity tests. `reduce_to_symmetry_representatives` combines these facts with the checked replay, reduction at shorter length, and the packed Jones condition.
 
-Lean uses this reduction in `Seven323222.reduce_to_representatives` to route all 32 unsigned orders of `[3,2,3,2,2,2]` to two representatives. Executable Lean reports 512 packed-trace inputs and 42 signings passing the exact evaluation at bracket parameter two for each representative. Detection at those representatives still requires checked certificates for the surviving signings.
+Lean uses this reduction in `Seven323222.reduce_to_representatives` to route all 32 unsigned orders of `[3,2,3,2,2,2]` to two representatives. `Seven323222.covered` certifies both representatives by checking the exact Jones evaluation at bracket parameter two in fixed-suffix batches and replaying 42 shortenings per representative. Partial boundary sign tests prune suffixes using the original generator multiplicities. One shortening starts on the braid with its crossing order reversed.
+
+`BandMarkovReplay.checkFrom` checks the Artin conjugation to the initial band word and then checks each local band relation, cyclic relabeling, and destabilization. The conjugation check uses word reversing with a retained prefix. A verified finite table supplies the relabeling equalities for bands on three through seven strands. The 84 certificates contain 52 Artin replays and 32 band replays.
 
 The four residue checks use a packed cache of the seven-strand model. Lean checks the cached digits against every row of the original 429-state table, then proves equality of the two models. A guard bit above each residue makes it possible to reject a full batch with one packed comparison. The four checks each finished within their 20-second cap with pinned Lean 4.36.0.
 

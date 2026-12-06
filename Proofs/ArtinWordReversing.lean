@@ -107,14 +107,65 @@ theorem check_sound (fuel limit : Nat) (u v : BraidWord n) (accepted : check fue
     simpa using ((append_inverse_cancel v).context [] u).symm
   exact insert.trans (by simpa [List.append_assoc] using reduced.context v [])
 
-/-- An Artin certificate for a conjugate yields an equivalence of closed braids. -/
-theorem conjugate_check_sound (fuel limit : Nat) (u v byWord : BraidWord n)
-    (accepted : check fuel limit (byWord ++ u ++ inverse byWord) v = true) :
-    MarkovEquivalent ⟨n,u⟩ ⟨n,v⟩ := by
+-- A rewrite can enable a new step immediately before its position, so back up one letter.
+private def scan (right : Bool) : Nat → BraidWord n → BraidWord n → BraidWord n
+  | 0, passed, rest => passed.reverse ++ rest
+  | fuel+1, passed, a :: b :: rest =>
+    match (pairStep right a b).map (·.word) with
+    | none => scan right fuel (a :: passed) (b :: rest)
+    | some replacement =>
+      match passed with
+      | [] => scan right fuel [] (replacement ++ rest)
+      | p :: ps => scan right fuel ps (p :: (replacement ++ rest))
+  | _+1, passed, rest => passed.reverse ++ rest
+
+private theorem scan_sound (right : Bool) (fuel : Nat) (passed rest : BraidWord n) :
+    Equivalent (passed.reverse ++ rest) (scan right fuel passed rest) := by
+  induction fuel generalizing passed rest with
+  | zero => exact .refl _
+  | succ fuel ih =>
+    rcases rest with _ | ⟨a,_ | ⟨b,rest⟩⟩
+    · exact .refl _
+    · exact .refl _
+    simp only [scan]
+    cases h : pairStep right a b with
+    | none => simpa [h,List.reverse_cons,List.append_assoc] using ih (a :: passed) (b :: rest)
+    | some step =>
+      have rewrite := step.sound.context passed.reverse rest
+      cases passed with
+      | nil => simpa [h] using rewrite.trans (by simpa using ih [] (step.word ++ rest))
+      | cons p ps =>
+        simpa [h,List.reverse_cons,List.append_assoc] using rewrite.trans
+          (by simpa [List.reverse_cons,List.append_assoc] using ih ps (p :: (step.word ++ rest)))
+
+/-- Certify equality by reversing the difference while retaining the scanned prefix. -/
+def checkScan (fuel : Nat) (u v : BraidWord n) : Bool :=
+  (scan false fuel [] (scan true fuel [] (inverse v ++ u))).isEmpty
+
+theorem checkScan_sound (fuel : Nat) (u v : BraidWord n) (accepted : checkScan fuel u v = true) :
+    Equivalent u v := by
+  let w := scan true fuel [] (inverse v ++ u)
+  have empty : scan false fuel [] w = [] := List.isEmpty_iff.mp accepted
+  have first : Equivalent (inverse v ++ u) w := by simpa using scan_sound true fuel [] (inverse v ++ u)
+  have second := scan_sound false fuel [] w
+  rw [empty] at second
+  have insert : Equivalent u ((v ++ inverse v) ++ u) := by
+    simpa using ((append_inverse_cancel v).context [] u).symm
+  exact insert.trans (by simpa [List.append_assoc] using (first.trans second).context v [])
+
+/-- Conjugation preserves the Markov equivalence class. -/
+theorem conjugate_markov (u byWord : BraidWord n) :
+    MarkovEquivalent ⟨n,byWord ++ u ++ inverse byWord⟩ ⟨n,u⟩ := by
   have cycle : MarkovEquivalent ⟨n,byWord ++ u ++ inverse byWord⟩ ⟨n,u ++ (inverse byWord ++ byWord)⟩ := by
     simpa only [List.append_assoc] using MarkovEquivalent.step (.cycle byWord (u ++ inverse byWord))
   have cancel : Equivalent (u ++ (inverse byWord ++ byWord)) u := by
     simpa using (inverse_append_cancel byWord).context u []
-  exact (cycle.trans cancel.markov).symm.trans (check_sound _ _ _ _ accepted).markov
+  exact cycle.trans cancel.markov
+
+/-- An Artin certificate for a conjugate yields an equivalence of closed braids. -/
+theorem conjugate_check_sound (fuel limit : Nat) (u v byWord : BraidWord n)
+    (accepted : check fuel limit (byWord ++ u ++ inverse byWord) v = true) :
+    MarkovEquivalent ⟨n,u⟩ ⟨n,v⟩ :=
+  (conjugate_markov u byWord).symm.trans (check_sound _ _ _ _ accepted).markov
 
 end Jones.SignedArtin.WordReversing
