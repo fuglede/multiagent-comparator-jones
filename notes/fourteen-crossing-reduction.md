@@ -120,3 +120,17 @@ sequence lifts to a fixed-width, fixed-length Markov equivalence for every
 signing. A strictly lower normal order contradicts the least-order condition
 in the unsigned reduction. The checked paths exclude 231 orders of
 `[3,6,3,2]` and 55 of `[2,4,6,2]` before the signing checks.
+
+The covers for `[3,6,3,2]` and `[2,4,6,2]` use the cyclic exclusions in
+the signed reduction. Lean checks the full unsigned order lists,
+then verifies the retained lists in batches.
+
+| Multiplicities | Unsigned orders | Retained orders | Artin replays | Band replays |
+| --- | ---: | ---: | ---: | ---: |
+| `[3,6,3,2]` | 593 | 362 | 269 | 21 |
+| `[2,4,6,2]` | 304 | 249 | 85 | 27 |
+
+Five band replays for `[2,4,6,2]` use a flype. The checker moves the
+specified vertex to the outside, checks Artin equalities to and from
+the conjugated outer powers, and applies the proved Markov equivalence
+for a flype between those powers.

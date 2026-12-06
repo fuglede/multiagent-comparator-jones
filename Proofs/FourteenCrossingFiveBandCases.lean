@@ -1,3 +1,4 @@
+import Proofs.FourteenCrossingFiveBand2462
 import Proofs.FourteenCrossingFiveBand3632
 import Proofs.FourteenCrossingFiveBandAdditionalCases
 import Proofs.FourteenCrossingFiveBandMultiplicitySix
@@ -208,11 +209,11 @@ set_option maxHeartbeats 6000000 in
 set_option maxRecDepth 8192 in
 private theorem furtherCases_checked : furtherCases.all Case.check = true := by decide +kernel
 
-private def cases : List Case := initialCases ++ furtherCases ++ additionalCases ++ multiplicitySixCases ++ cases3632
+private def cases : List Case := initialCases ++ furtherCases ++ additionalCases ++ multiplicitySixCases ++ cases3632 ++ cases2462
 
 private theorem cases_checked : cases.all Case.check = true := by
   simp only [cases, List.all_append, initialCases_checked, furtherCases_checked,
-    additionalCases_checked, multiplicitySixCases_checked, cases3632_checked]
+    additionalCases_checked, multiplicitySixCases_checked, cases3632_checked, cases2462_checked]
   rfl
 
 private def words : List (BraidWord 4) := cases.map Case.source

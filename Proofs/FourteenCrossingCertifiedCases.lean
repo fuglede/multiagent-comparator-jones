@@ -9,6 +9,7 @@ import Proofs.FourteenCrossingProfiles.Five2354EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2363OrderCover
 import Proofs.FourteenCrossingProfiles.Five2372OrderCover
 import Proofs.FourteenCrossingProfiles.Five2444EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2462OrderCover
 import Proofs.FourteenCrossingProfiles.Five2633OrderCover
 import Proofs.FourteenCrossingProfiles.Five2732OrderCover
 import Proofs.FourteenCrossingProfiles.Five2822OrderCover
@@ -17,6 +18,7 @@ import Proofs.FourteenCrossingProfiles.Five3272OrderCover
 import Proofs.FourteenCrossingProfiles.Five3335EmptyCover
 import Proofs.FourteenCrossingProfiles.Five3434OrderCover
 import Proofs.FourteenCrossingProfiles.Five3623OrderCover
+import Proofs.FourteenCrossingProfiles.Five3632OrderCover
 import Proofs.FourteenCrossingProfiles.Five3722OrderCover
 import Proofs.FourteenCrossingProfiles.Five4235OrderCover
 import Proofs.FourteenCrossingProfiles.Five4244OrderCover
@@ -48,15 +50,15 @@ namespace Jones.FourteenCrossing
 
 open AdjacentProjection ThirteenCrossing
 
-private structure FiveProfileCertificate where
+private structure FiveProfileCertificate (profileOrders : List Nat → List (List Nat)) where
   profile : List Nat
   hints : List Nat → List LoweringHint
   hints_checked : ∀ r, (hints r).all (checkLoweringHint (decodeIndices 4 r)) = true
-  covered : PackedOrdersCovered 4 (ordersFor 4 profile) hints
+  covered : PackedOrdersCovered 4 (profileOrders profile) hints
 
 private def defaultFiveHints (r : List Nat) : List LoweringHint := loweringHints (decodeIndices 4 r)
 
-private def emptyFiveCase (p : List Nat) (empty : ordersFor 4 p = []) : FiveProfileCertificate :=
+private def emptyFiveCase (p : List Nat) (empty : ordersFor 4 p = []) : FiveProfileCertificate (ordersFor 4) :=
   ⟨p,defaultFiveHints,fun r => loweringHints_checked (decodeIndices 4 r),by
     intro r listed
     simp [empty] at listed⟩
@@ -78,7 +80,7 @@ private theorem noOrders3524 : ordersFor 4 [3,5,2,4] = [] := by
   rw [ordersFor_eq_reflectedSeeds 4 2 [3,5,2,4] (by decide) (by decide)]
   decide +kernel
 
-private def fiveCases : List FiveProfileCertificate := [
+private def fiveCases : List (FiveProfileCertificate (ordersFor 4)) := [
   ⟨[8,2,2,2],fun _ => [],fun _ => rfl,covered8222⟩,
   ⟨[7,2,2,3],hints7223,hints7223_checked,covered7223⟩,
   ⟨[7,2,3,2],fun _ => [],fun _ => rfl,Five7232.covered⟩,
@@ -122,8 +124,21 @@ private def fiveCases : List FiveProfileCertificate := [
   emptyFiveCase [3,3,3,5] Five3335.orders_eq_nil
 ]
 
-private def findFiveCase (p : List Nat) : Option FiveProfileCertificate :=
+private def findFiveCase (p : List Nat) : Option (FiveProfileCertificate (ordersFor 4)) :=
   fiveCases.find? (fun row => row.profile == p)
+
+/-- Orders with no registered cyclic lowering. -/
+def ordersAfterCyclicLowering (n : Nat) (p : List Nat) : List (List Nat) :=
+  (ordersFor n p).filter (fun r => !(cyclicExclusions n).contains r)
+
+private def fiveCasesAfterLowering : List (FiveProfileCertificate (ordersAfterCyclicLowering 4)) := [
+  ⟨[3,6,3,2],Five3632.hints,Five3632.hints_checked,Five3632.covered⟩,
+  ⟨[2,4,6,2],Five2462.hints,Five2462.hints_checked,Five2462.covered⟩
+]
+
+private def findFiveCaseAfterLowering (p : List Nat) :
+    Option (FiveProfileCertificate (ordersAfterCyclicLowering 4)) :=
+  fiveCasesAfterLowering.find? (fun row => row.profile == p)
 
 def certifiedProfiles (n : Nat) : List (List Nat) :=
   if n = 4 then
@@ -224,7 +239,10 @@ theorem certifiedProfiles_of_multiplicity_ge_seven (p : List Nat)
   · exact List.mem_append_right _ (List.mem_filter.mpr ⟨profile, empty⟩)
 
 def profileHints (n : Nat) (p r : List Nat) : List LoweringHint :=
-  if n = 4 then ((findFiveCase p).map (fun row => row.hints r)).getD (defaultFiveHints r)
+  if n = 4 then
+    match findFiveCase p with
+    | some row => row.hints r
+    | none => ((findFiveCaseAfterLowering p).map (fun row => row.hints r)).getD (defaultFiveHints r)
   else loweringHints (decodeIndices n r)
 
 theorem profileHints_checked (n : Nat) (p r : List Nat) :
@@ -232,7 +250,10 @@ theorem profileHints_checked (n : Nat) (p r : List Nat) :
   by_cases width : n = 4
   · subst n
     cases h : findFiveCase p with
-    | none => simpa [profileHints,h,defaultFiveHints] using loweringHints_checked (decodeIndices 4 r)
+    | none =>
+      cases afterLowering : findFiveCaseAfterLowering p with
+      | none => simpa [profileHints,h,afterLowering,defaultFiveHints] using loweringHints_checked (decodeIndices 4 r)
+      | some row => simpa [profileHints,h,afterLowering] using row.hints_checked r
     | some row => simpa [profileHints,h] using row.hints_checked r
   · simpa [profileHints,width] using loweringHints_checked (decodeIndices n r)
 
@@ -249,7 +270,7 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
         simp at missing
       | some row =>
         have accepted : (row.profile == p) = true :=
-          List.find?_some (p := fun entry : FiveProfileCertificate => entry.profile == p) (a := row) h
+          List.find?_some (p := fun entry : FiveProfileCertificate (ordersFor 4) => entry.profile == p) (a := row) h
         have eq := beq_iff_eq.mp accepted
         subst p
         intro r hr
@@ -268,6 +289,46 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
       · exact Seven323222.covered _
       · exact coveredEmptySeven p empty _
     · simp [certifiedProfiles,width,seven] at listed
+
+/-- Profiles covered once orders with checked cyclic lowerings are removed. -/
+def certifiedProfilesAfterCyclicLowering (n : Nat) : List (List Nat) :=
+  certifiedProfiles n ++ (if n = 4 then fiveCasesAfterLowering.map FiveProfileCertificate.profile else [])
+
+theorem certifiedProfilesAfterCyclicLowering_sound (n : Nat) (p : List Nat)
+    (listed : p ∈ certifiedProfilesAfterCyclicLowering n) :
+    PackedOrdersCovered n (ordersAfterCyclicLowering n p) (profileHints n p) := by
+  by_cases full : p ∈ certifiedProfiles n
+  · intro r hr
+    exact certifiedProfiles_sound n p full r (List.mem_filter.mp hr).1
+  have filtered := (List.mem_append.mp listed).resolve_left full
+  by_cases width : n = 4
+  · subst n
+    have noFull : findFiveCase p = none := by
+      cases h : findFiveCase p with
+      | none => rfl
+      | some row =>
+        have accepted : (row.profile == p) = true := List.find?_some
+          (p := fun entry : FiveProfileCertificate (ordersFor 4) => entry.profile == p) (a := row) h
+        have same := beq_iff_eq.mp accepted
+        have inTable : row ∈ fiveCases := List.mem_of_find?_eq_some h
+        have inFull : p ∈ certifiedProfiles 4 := List.mem_append_left _
+          (List.mem_map.mpr ⟨row,inTable,same⟩)
+        exact (full inFull).elim
+    have inFiltered : p ∈ fiveCasesAfterLowering.map FiveProfileCertificate.profile := by
+      simpa using filtered
+    cases h : findFiveCaseAfterLowering p with
+    | none =>
+      obtain ⟨row,member,rfl⟩ := List.mem_map.mp inFiltered
+      have missing := List.find?_eq_none.mp h row member
+      simp at missing
+    | some row =>
+      have accepted : (row.profile == p) = true := List.find?_some
+        (p := fun entry : FiveProfileCertificate (ordersAfterCyclicLowering 4) => entry.profile == p) (a := row) h
+      have same := beq_iff_eq.mp accepted
+      subst p
+      intro r hr
+      simpa [profileHints,noFull,h] using row.covered r hr
+  · simp [width] at filtered
 
 def certifiedSignings : List Braid :=
   FiveBandCases.signings ++ (Seven422222Signings.signings.map fun w => ⟨6,w⟩)
@@ -300,10 +361,10 @@ def certifiedOrders (n : Nat) : List (List Nat) :=
   if n = 6 then [Seven422222Order.order,Seven322223.third] else []
 
 /-- Restrict fourteen crossings after removing orders with a checked cyclic lowering. -/
-theorem reduce_to_unresolved_orders_without_cyclic_lowering (b : Braid) (length : b.word.length ≤ 14)
+theorem reduce_to_unresolved_orders_after_cyclic_lowering (b : Braid) (length : b.word.length ≤ 14)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
     IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
-      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfiles n ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfilesAfterCyclicLowering n ∧
       ∃ r ∈ ordersFor n p, r ∉ cyclicExclusions n ∧ r ∉ certifiedOrders n ∧
       ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
         (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
@@ -313,8 +374,10 @@ theorem reduce_to_unresolved_orders_without_cyclic_lowering (b : Braid) (length 
       profileHints (fun n _ p _ r _ => profileHints_checked n p r) b length knot unit with done |
     ⟨n,width,p,profile,r,listed,unlowered,w,eligible,wKnot,wUnit,equiv⟩
   · exact .inl done
-  · by_cases covered : p ∈ certifiedProfiles n
-    · exact .inl (equiv.mpr (certifiedProfiles_sound n p covered r listed w eligible wKnot wUnit))
+  · by_cases covered : p ∈ certifiedProfilesAfterCyclicLowering n
+    · have kept : r ∈ ordersAfterCyclicLowering n p :=
+        List.mem_filter.mpr ⟨listed, by simpa using unlowered⟩
+      exact .inl (equiv.mpr (certifiedProfilesAfterCyclicLowering_sound n p covered r kept w eligible wKnot wUnit))
     by_cases verified : (⟨n,w⟩ : Braid) ∈ certifiedSignings
     · exact .inl (equiv.mpr (certifiedSignings_sound _ verified wKnot wUnit))
     by_cases resolved : r ∈ certifiedOrders n
@@ -327,6 +390,21 @@ theorem reduce_to_unresolved_orders_without_cyclic_lowering (b : Braid) (length 
         · exact .inl (equiv.mpr (Seven322223.Third.detects eligible wKnot wUnit))
     · exact .inr ⟨n,width,p,profile,covered,r,listed,unlowered,resolved,
         w,eligible,verified,wKnot,wUnit,equiv⟩
+
+/-- Restrict fourteen crossings after removing orders with a checked cyclic lowering. -/
+theorem reduce_to_unresolved_orders_without_cyclic_lowering (b : Braid) (length : b.word.length ≤ 14)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfiles n ∧
+      ∃ r ∈ ordersFor n p, r ∉ cyclicExclusions n ∧ r ∉ certifiedOrders n ∧
+      ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
+        (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_to_unresolved_orders_after_cyclic_lowering b length knot unit with done |
+    ⟨n,width,p,profile,uncovered,r,listed,unlowered,unverified,w,eligible,unresolved,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · exact .inr ⟨n,width,p,profile,fun h => uncovered (List.mem_append_left _ h),
+      r,listed,unlowered,unverified,w,eligible,unresolved,wKnot,wUnit,equiv⟩
 
 /-- Restrict either fourteen-crossing width to the unchecked profiles and orders. -/
 theorem reduce_to_unresolved_orders (b : Braid) (length : b.word.length ≤ 14)

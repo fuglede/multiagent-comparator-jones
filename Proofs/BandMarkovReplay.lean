@@ -1,4 +1,5 @@
 import Proofs.ArtinWordReversing
+import Proofs.BraidExchange
 
 /-! Replay band-generator certificates by checking local Artin equalities. -/
 
@@ -126,13 +127,48 @@ private def replacePrefix (n : Nat) (w : Word) (cut count : Nat) (replacement : 
 
 private def containsVertex (v : Nat) (a : Band) : Bool := a.low == v || a.high == v
 
+private def outerFrame (n endpoint : Nat) : BraidWord n :=
+  if endpoint = n then [] else realizeBand n ⟨endpoint,n,.positive⟩
+
+private def artinCheck (source target : BraidWord n) : Bool :=
+  checkScan 8000 source target || checkScan 8000 target source
+
+private theorem artinCheck_sound {source target : BraidWord n}
+    (checked : artinCheck source target = true) : Equivalent source target := by
+  rcases Bool.or_eq_true_iff.mp checked with forward | backward
+  · exact checkScan_sound _ _ _ forward
+  · exact (checkScan_sound _ _ _ backward).symm
+
+private def flypeLast (n : Nat) (w : Word) (twists second : Nat) : Option (AtWidth (n+1) w) := do
+  let block := w.take twists
+  let a ← block.head?
+  let b ← w[second]?
+  let middle := (w.drop twists).take (second-twists)
+  let back := w.drop (second+1)
+  let u := outerFrame n a.low
+  let v := outerFrame n b.low
+  let x := realize n middle
+  let y := realize n back
+  let signs := block.map Band.sign
+  let before := BraidExchange.conjugatedOuterPower u signs ++ x.map Crossing.widen ++
+    BraidExchange.conjugatedOuterPower v [b.sign] ++ y.map Crossing.widen
+  let after := BraidExchange.conjugatedOuterPower u [b.sign] ++ x.map Crossing.widen ++
+    BraidExchange.conjugatedOuterPower v signs ++ y.map Crossing.widen
+  let changed := b :: middle ++ block ++ back
+  if entry : artinCheck (realize (n+1) w) before = true then
+    if exit : artinCheck after (realize (n+1) changed) = true then
+      some ⟨changed,(artinCheck_sound entry).markov.trans
+        ((BraidExchange.flype_conjugated u v x y b.sign signs).trans (artinCheck_sound exit).markov)⟩
+    else none
+  else none
+
 private def trimLast (n : Nat) (w : Word) :
     Option {v : Word // MarkovEquivalent ⟨n+1,realize (n+1) w⟩ ⟨n,realize n v⟩} := do
   let cut ← w.findIdx? (containsVertex (n+1))
   match form : cycle w cut with
   | [] => none
   | a :: rest =>
-    let undo := if a.low = n then [] else realizeBand n ⟨a.low,n,.positive⟩
+    let undo := outerFrame n a.low
     let lower := realize n rest
     let c : Crossing (n+1) := ⟨Fin.last n,a.sign⟩
     let u := undo.map Crossing.widen
@@ -181,6 +217,7 @@ inductive Edit where
   | trim (vertex : Nat)
   | stabilize (cut : Nat) (sign : Sign)
   | insert (cut : Nat) (band : Band)
+  | flype (cut twists second vertex : Nat)
 
 private structure Reached (n : Nat) (word : Word) where
   gaps : Nat
@@ -206,6 +243,16 @@ private def perform (n : Nat) (w : Word) : Edit → Option (Reached n w)
   | .insert cut band =>
     let inverseBand := {band with sign := band.sign.flip}
     (replacePrefix n w cut 0 [band,inverseBand]).map fun v => ⟨n,v.val,v.property⟩
+  | .flype cut twists second vertex =>
+    match n with
+    | 0 => none
+    | k+1 => do
+      let rotated := cycle w cut
+      let shifted ← shiftWord (k+1) (k+1-vertex) rotated
+      let moved ← flypeLast k shifted.val twists second
+      let result ← shiftWord (k+1) ((vertex+1) % (k+2)) moved.val
+      return ⟨k+1,result.val,(cycle_sound (k+1) w cut).trans
+        (shifted.property.trans (moved.property.trans result.property))⟩
 
 private def replay (n : Nat) (w : Word) : List Edit → Option (Reached n w)
   | [] => some ⟨n,w,.refl _⟩
@@ -238,10 +285,7 @@ theorem checkFrom_sound {source conjugator : BraidWord n} {seed : Word}
     ∃ target, MarkovEquivalent ⟨n,source⟩ target ∧ goal target = true := by
   obtain ⟨bridge,replayed⟩ := Bool.and_eq_true_iff.mp accepted
   obtain ⟨target,move,reached⟩ := checkTo_sound replayed
-  have equivalent : Equivalent (conjugator ++ source ++ inverse conjugator) (realize n seed) := by
-    rcases Bool.or_eq_true_iff.mp bridge with forward | backward
-    · exact checkScan_sound _ _ _ forward
-    · exact (checkScan_sound _ _ _ backward).symm
+  have equivalent := artinCheck_sound bridge
   exact ⟨target,(conjugate_markov source conjugator).symm.trans (equivalent.markov.trans move),reached⟩
 
 end Jones.BandMarkovReplay
