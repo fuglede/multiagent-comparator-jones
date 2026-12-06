@@ -289,7 +289,7 @@ theorem dot_xor (mask a b : BitVec width) : dot mask (a ^^^ b) = (dot mask a ^^ 
 private theorem dot_xor_left (a b v : BitVec width) : dot (a ^^^ b) v = (dot a v ^^ dot b v) := by
   rw [dot_comm (a ^^^ b) v,dot_xor,dot_comm v a,dot_comm v b]
 
-@[simp] private theorem dot_zero (mask : BitVec width) : dot mask 0 = false := by simp [dot]
+@[simp] theorem dot_zero (mask : BitVec width) : dot mask 0 = false := by simp [dot]
 
 private theorem dot_single_row (v : BitVec width) {row : Nat} (valid : row < width) :
     dot (BitVec.twoPow width row) v = v.getLsbD row := by

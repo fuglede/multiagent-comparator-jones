@@ -41,7 +41,7 @@ def unmirrorBits (w : BraidWord n) (bits : Fin (mirrorWord w).length → Bool) :
   funext i
   simp [unmirrorBits, mirrorBits, flip]
 
-private theorem orientedRows_mirror (w : BraidWord n) (bits : Fin w.length → Bool) :
+theorem orientedRows_mirror (w : BraidWord n) (bits : Fin w.length → Bool) :
     orientedRows (mirrorWord w) (mirrorBits w bits) = orientedRows w bits := by
   apply List.ext_getElem (by simp)
   intro j hj hj'
@@ -162,13 +162,13 @@ theorem quantum_mirror {w : BraidWord n} (s : State w) :
   change quantumShift (mirrorWord w) (mirrorState s).height + labelDegree s.labels = _
   rw [quantumShift_mirror]
 
-private def mirrorIndex (w : BraidWord n) (i : Fin w.length) : Fin (mirrorWord w).length :=
+def mirrorIndex (w : BraidWord n) (i : Fin w.length) : Fin (mirrorWord w).length :=
   Fin.cast (mirrorWord_length w).symm i
 
-@[simp] private theorem mirrorBits_at (w : BraidWord n) (bits : Fin w.length → Bool) (i : Fin w.length) :
+@[simp] theorem mirrorBits_at (w : BraidWord n) (bits : Fin w.length → Bool) (i : Fin w.length) :
     mirrorBits w bits (mirrorIndex w i) = !bits i := by simp [mirrorBits, mirrorIndex, flip]
 
-private theorem mirror_uphill_iff {w : BraidWord n} (i : Fin w.length) (s t : State w) :
+theorem mirror_uphill_iff {w : BraidWord n} (i : Fin w.length) (s t : State w) :
     (s.bits i = false ∧ t.bits = raise s.bits i) ↔
       ((mirrorState t).bits (mirrorIndex w i) = false ∧
         (mirrorState s).bits = raise (mirrorState t).bits (mirrorIndex w i)) := by
@@ -216,7 +216,7 @@ private theorem mirror_edge {w : BraidWord n} (i : Fin w.length) (s t : State w)
   simp only [idempotent_edge_iff, mirrorState_color, ← mirror_uphill_iff i s t]
   exact and_congr_right (fun _ => eq_comm)
 
-private theorem mirrorIndices_perm (w : BraidWord n) :
+theorem mirrorIndices_perm (w : BraidWord n) :
     ((List.finRange w.length).map (mirrorIndex w)).Perm (List.finRange (mirrorWord w).length) := by
   have injective : Function.Injective (mirrorIndex w) := fun _ _ h =>
     Fin.ext (congrArg (fun i : Fin (mirrorWord w).length => i.val) h)

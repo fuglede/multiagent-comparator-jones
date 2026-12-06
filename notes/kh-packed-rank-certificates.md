@@ -1034,3 +1034,40 @@ Both new modules built and passed kernel replay in Lean 4.36.0.
 The declaration audit used only permitted axioms. The small checks
 include exact order (16) in the five-generator complex and exact
 order (2) in the first-order presentation.
+
+## Ordinary mirror pairing in the reduced braid cube
+
+The ordinary reduced cube pairs an enhanced state with the state
+at the complementary resolution of the sign-reversed word. The
+pairing exchanges the labels (1) and (X) on every unmarked
+circle and keeps the marked (X). Both the homological and the
+quantum degrees change sign. The connected components of a cut
+saddle show that dualizing all passive labels preserves their
+agreement. The labels at the incident components satisfy the dual
+merge and split identities, including when either fine component
+contains the mark.
+[Ordinary mirror pairing](../Proofs/KhovanovMirrorOrdinary.lean)
+
+For the signed cube, the prefix heights of a source and the reversed
+mirror source add to the zero-based crossing index. Multiplying a
+state by the product of (-1) over its odd active indices absorbs
+the difference between the two edge signs. The resulting integer
+pairing makes the actual signed ordinary reduced differential
+adjoint to that of the mirror.
+[Signed ordinary mirror pairing](../Proofs/KhovanovMirrorSigns.lean)
+
+In characteristic two, the packed boundary separator of a
+homogeneous non-boundary cycle gives an additive functional in its
+bidegree that vanishes on all boundaries. The dual cochain in the
+mirror is closed by adjointness and has nonzero pairing with the
+original cycle. This proves reflection of the ordinary reduced
+homology support. In particular, the positive and negative width-four
+exceptional supports are exchanged. The multiplicities of mirror
+homology and the adjointness of the signed deformed differential
+remain to be established by this approach.
+[Reflection of ordinary support](../Proofs/KhovanovMirrorHomology.lean)
+
+The three new modules passed targeted builds and kernel replay with
+Lean 4.36.0. The axiom audit verified the permitted set. The small
+checks included the one-strand unknot, the reflected trefoil
+bidegree condition, and the orientation sign on a three-bit state.

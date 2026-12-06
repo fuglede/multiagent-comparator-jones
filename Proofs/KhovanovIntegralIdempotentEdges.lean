@@ -47,7 +47,7 @@ private theorem edgeCoefficient_passive (rule : Bool → Bool → Bool → Bool 
   exact ⟨fun ⟨enabled,bits,localRule,passive⟩ => ⟨enabled,bits,passive,localRule⟩,
     fun ⟨enabled,bits,passive,localRule⟩ => ⟨enabled,bits,localRule,passive⟩⟩
 
-private theorem count_ordinary (i : Fin word.length) (s t : State word) :
+theorem count_ordinary (i : Fin word.length) (s t : State word) :
     ((UnreducedCube.edge i (s,true)).count (t,true) : Int) =
       if edgeCoefficient saddleRule i s t then 1 else 0 := by
   have on : (t,true) ∈ UnreducedCube.edge i (s,true) ↔ edgeCoefficient saddleRule i s t = true := by

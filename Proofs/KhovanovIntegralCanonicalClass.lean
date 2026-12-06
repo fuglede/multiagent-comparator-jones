@@ -19,7 +19,7 @@ private theorem sum_flatMap {α β : Type} (ls : List α) (f : α → List β) (
   | nil => rfl
   | cons x ls ih => simp only [List.flatMap_cons, List.map_append, List.sum_append, ih, List.map_cons, List.sum_cons]
 
-private theorem signedDifferential_apply (v : State word → Int) (t : State word) :
+theorem signedDifferential_apply (v : State word → Int) (t : State word) :
     ReducedScalars.signedDifferential v t =
       ((states word).map fun s => v s * UnreducedCube.signedCoefficient (s,true) (t,true)).sum := by
   change (((states word).flatMap fun s => [(s,false),(s,true)]).map fun q =>

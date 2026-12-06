@@ -330,6 +330,49 @@ private theorem incomingColumns_span_iff (b : Braid) (degree : Int × Int) {v : 
   · rintro ⟨w, boundary⟩
     exact (ordinary_boundary_projection degree _).mpr ⟨w, congrArg (pack rows) boundary⟩
 
+/-- A non-boundary cochain supported in one bidegree admits an additive
+functional on that bidegree that detects it and kills all boundaries. -/
+theorem exists_degree_boundary_evaluation (b : Braid) (degree : Int × Int) {v : Pivot.Vector (State b.word)}
+    (supported : supportedIn State.bidegree degree v)
+    (notBoundary : ¬ ∃ w, (LinearizedCube.complex b.word).d w = v) :
+    ∃ evaluate : Pivot.Vector (State b.word) → Bool,
+      (∀ u z, evaluate (add u z) = (evaluate u ^^ evaluate z)) ∧
+      (∀ u, evaluate ((LinearizedCube.complex b.word).d u) = false) ∧
+      (∀ t, t.bidegree ≠ degree → evaluate (basis t) = false) ∧
+      evaluate v = true := by
+  let rows := bidegreeStates b.word degree
+  let columns := incomingColumns b degree
+  have excluded : ¬ InSpan columns (pack rows v) :=
+    fun h => notBoundary ((incomingColumns_span_iff b degree supported).mp h)
+  have miss : contains columns (pack rows v) = false :=
+    Bool.eq_false_iff.mpr (fun hit => excluded ((contains_correct _ _).mp hit))
+  have found : (findObstruction columns (pack rows v)).isSome = true := by
+    rw [findObstruction_isSome, miss]
+    rfl
+  cases h : findObstruction columns (pack rows v) with
+  | none => simp [h] at found
+  | some mask =>
+    have certificate := findObstruction_sound h
+    have cancels {target : BitVec rows.length} (span : InSpan columns target) :
+        PackedColumnSpan.dot mask target = false := by
+      induction span with
+      | zero => exact PackedColumnSpan.dot_zero mask
+      | add member _ ih => rw [dot_xor, certificate.2 _ member, ih]; rfl
+    let evaluate (u : Pivot.Vector (State b.word)) := PackedColumnSpan.dot mask (pack rows u)
+    refine ⟨evaluate, ?_, ?_, ?_, certificate.1⟩
+    · intro u z
+      simp only [evaluate, pack_add, dot_xor]
+    · intro u
+      exact cancels ((ordinary_boundary_projection degree _).mpr ⟨u,rfl⟩)
+    · intro t off
+      have packedZero : pack rows (basis t) = 0 := by
+        rw [← pack_zero]
+        exact (pack_eq_iff _ _ _).mpr fun s hs =>
+          decide_eq_false (fun eq => off (eq ▸ (mem_bidegreeStates s _).mp hs))
+      change PackedColumnSpan.dot mask (pack rows (basis t)) = false
+      rw [packedZero]
+      exact cancels InSpan.zero
+
 /-- Verify the cycle and the boundary obstruction using the three
 adjacent homological degrees at one quantum degree. -/
 def checkDegreeCycle (b : Braid) (degree : Int × Int) (indices : List Nat) (dual : Nat) : Bool :=
