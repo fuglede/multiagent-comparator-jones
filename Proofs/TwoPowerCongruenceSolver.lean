@@ -822,6 +822,218 @@ theorem threshold_none_iff (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r 
       rw [t] at allowed
       exact (Nat.not_succ_le_self k allowed).elim
 
+private theorem dot_single_entry {r c : Nat} (a : Matrix r c) (x : Fin c → Int)
+    (i : Fin r) (s : Fin c) (off : ∀ t, t ≠ s → a i t = 0) :
+    dot (List.finRange c) (a i) x = a i s * x s := by
+  let cols := List.finRange c
+  rw [dot_erase cols s (List.mem_finRange s)]
+  have zeroDot : dot (cols.erase s) (a i) x = dot (cols.erase s) (fun _ => 0) x :=
+    dot_congr _ _ _ _ (fun t ht => off t (erased_ne (List.nodup_finRange c) ht))
+  rw [zeroDot]
+  simp only [dot,Int.zero_mul,List.map_const',List.sum_replicate_int,Int.mul_zero,Int.add_zero]
+
+private def centeredResidueFour (x : Int) : Int :=
+  if x % 4 = 3 then -1 else x % 4
+
+private theorem centeredResidueFour_of_congruent (x y : Int) (lo : -1 ≤ y) (hi : y ≤ 1)
+    (congruent : (4 : Int) ∣ y - x) : centeredResidueFour x = y := by
+  obtain ⟨k,hk⟩ := congruent
+  unfold centeredResidueFour
+  split <;> omega
+
+/-- For a matrix with unit entries and at most one nonzero entry per
+row, a mod-four solution with unit-bounded targets lifts to an exact
+integer solution. -/
+theorem integral_solution_of_sparse_rows_modFour {r c : Nat} (rows : List (Fin r))
+    (a : Matrix r c) (b : Fin r → Int)
+    (sparse : ∀ i ∈ rows, ∀ s t, a i s ≠ 0 → a i t ≠ 0 → s = t)
+    (unitMatrix : ∀ i ∈ rows, ∀ s, -1 ≤ a i s ∧ a i s ≤ 1)
+    (unitTarget : ∀ i ∈ rows, -1 ≤ b i ∧ b i ≤ 1)
+    (solution : Soluble 2 rows a b) :
+    ∃ x : Fin c → Int, ∀ i ∈ rows, dot (List.finRange c) (a i) x = b i := by
+  obtain ⟨x,modular⟩ := solution
+  refine ⟨fun s => centeredResidueFour (x s),fun i hi => ?_⟩
+  have congruent : (4 : Int) ∣ b i - dot (List.finRange c) (a i) x := modular i hi
+  obtain ⟨bLo,bHi⟩ := unitTarget i hi
+  by_cases has : ∃ s, a i s ≠ 0
+  · obtain ⟨s,nonzero⟩ := has
+    have off (t : Fin c) (different : t ≠ s) : a i t = 0 := by
+      apply Classical.byContradiction
+      intro notZero
+      exact different (sparse i hi t s notZero nonzero)
+    rw [dot_single_entry a x i s off] at congruent
+    rw [dot_single_entry a _ i s off]
+    obtain ⟨lo,upper⟩ := unitMatrix i hi s
+    by_cases plus : a i s = 1
+    · simp only [plus,Int.one_mul] at congruent ⊢
+      exact centeredResidueFour_of_congruent (x s) (b i) bLo bHi congruent
+    · have minus : a i s = -1 := by omega
+      rw [minus,Int.neg_mul,Int.one_mul] at congruent ⊢
+      have negTarget : (4 : Int) ∣ -b i - x s := by
+        have dvd := Int.dvd_neg.mpr congruent
+        rwa [show -(b i - -x s) = -b i - x s by omega] at dvd
+      rw [centeredResidueFour_of_congruent (x s) (-b i) (by omega) (by omega) negTarget,Int.neg_neg]
+  · have all (s : Fin c) : a i s = 0 := Classical.byContradiction (fun h => has ⟨s,h⟩)
+    have zeroDot (y : Fin c → Int) : dot (List.finRange c) (a i) y = 0 := by
+      rw [dot_congr _ _ (fun _ => 0) _ (fun s _ => all s)]
+      simp only [dot,Int.zero_mul,List.map_const',List.sum_replicate_int,Int.mul_zero]
+    rw [zeroDot x,Int.sub_zero] at congruent
+    rw [zeroDot]
+    have emod := Int.dvd_iff_emod_eq_zero.mp congruent
+    omega
+
+/-- A finite threshold at least two for a unit-bounded integer system
+requires two nonzero entries in some row. -/
+theorem exists_overlapping_row_of_threshold_at_least_two {r c : Nat}
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) (k : Nat)
+    (thresholdEq : threshold r c a b = some k) (atLeast : 2 ≤ k)
+    (unitMatrix : ∀ i s, -1 ≤ a i s ∧ a i s ≤ 1)
+    (unitTarget : ∀ i, -1 ≤ b i ∧ b i ≤ 1) :
+    ∃ i s t, s ≠ t ∧ a i s ≠ 0 ∧ a i t ≠ 0 := by
+  apply Classical.byContradiction
+  intro absent
+  have sparse (i : Fin r) (_ : i ∈ List.finRange r) (s t : Fin c)
+      (hs : a i s ≠ 0) (ht : a i t ≠ 0) : s = t := by
+    exact Classical.byContradiction (fun ne => absent ⟨i,s,t,ne,hs,ht⟩)
+  have soluble := (threshold_valid 2 r c a b).mpr (by rwa [thresholdEq])
+  obtain ⟨x,exactEq⟩ := integral_solution_of_sparse_rows_modFour (List.finRange r) a b sparse
+    (fun i _ s => unitMatrix i s) (fun i _ => unitTarget i) soluble
+  have all := (threshold_none_iff r c a b).mpr
+    ⟨1,x,by decide,fun i hi => by simpa only [Int.one_mul] using exactEq i hi⟩
+  rw [thresholdEq] at all
+  contradiction
+
+private def BoundedData (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) (bits : Nat) : Prop :=
+  ∀ i ∈ rows, (b i).natAbs ≤ 2^bits ∧ ∀ s, (a i s).natAbs ≤ 2^bits
+
+private theorem elimination_abs_bound (bits : Nat) (a b c d : Int)
+    (ha : a.natAbs ≤ 2^bits) (hb : b.natAbs ≤ 2^bits)
+    (hc : c.natAbs ≤ 2^bits) (hd : d.natAbs ≤ 2^bits) :
+    (a*b-c*d).natAbs ≤ 2^(2*bits+1) := by
+  calc
+    (a*b-c*d).natAbs ≤ (a*b).natAbs + (c*d).natAbs := Int.natAbs_sub_le _ _
+    _ ≤ (2^bits)*(2^bits) + (2^bits)*(2^bits) := by
+      simp only [Int.natAbs_mul]
+      exact Nat.add_le_add (Nat.mul_le_mul ha hb) (Nat.mul_le_mul hc hd)
+    _ = 2^(2*bits+1) := by
+      rw [← Nat.pow_add,Nat.pow_succ,Nat.mul_two,Nat.two_mul]
+
+private theorem bounded_elimination {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    {i : Fin r} (hi : i ∈ rows) (s : Fin c) (bits : Nat) (bounded : BoundedData rows a b bits) :
+    BoundedData (rows.erase i) (eliminationMatrix a b i s).1 (eliminationMatrix a b i s).2 (2*bits+1) := by
+  intro k hk
+  have inRows := List.mem_of_mem_erase hk
+  simp only [eliminationMatrix,tabulate_eq,eliminateRow]
+  exact ⟨Nat.le_trans (Int.natAbs_ediv_le_natAbs ..)
+      (elimination_abs_bound bits _ _ _ _ ((bounded i hi).2 s) (bounded k inRows).1
+        ((bounded k inRows).2 s) (bounded i hi).1),
+    fun t => Nat.le_trans (Int.natAbs_ediv_le_natAbs ..)
+      (elimination_abs_bound bits _ _ _ _ ((bounded i hi).2 s) ((bounded k inRows).2 t)
+        ((bounded k inRows).2 s) ((bounded i hi).2 t))⟩
+
+private theorem erase_eliminated_column {rows : List (Fin r)} {columns : List (Fin c)}
+    {a : Matrix r c} {b : Fin r → Int} {i : Fin r} (hi : i ∈ rows) (s : Fin c)
+    (off : ∀ k ∈ rows, ∀ t, t ∉ columns → a k t = 0) :
+    ∀ k ∈ rows.erase i, ∀ t, t ∉ columns.erase s → (eliminationMatrix a b i s).1 k t = 0 := by
+  intro k hk t ht
+  have inRows := List.mem_of_mem_erase hk
+  have zeroTerm : a i s * a k t - a k s * a i t = 0 := by
+    by_cases same : t = s
+    · simp [same,Int.mul_comm]
+    · have old : t ∉ columns := fun h => ht ((List.mem_erase_of_ne same).mpr h)
+      rw [off k inRows t old,off i hi t old,Int.mul_zero,Int.mul_zero,Int.sub_self]
+  obtain ⟨d,hd,_,eq⟩ := eliminateRow_spec a b i s k
+  have dz : d * (eliminateRow a b i s k).1 t = 0 := (eq t).symm.trans zeroTerm
+  have dNe : d ≠ 0 := by
+    intro h
+    rw [h] at hd
+    contradiction
+  simpa only [eliminationMatrix,tabulate_eq] using (Int.mul_eq_zero.mp dz).resolve_left dNe
+
+private theorem bounded_half {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (j : Nat) (he : oddEntry rows a = none) (hb : rows.find? (fun i => odd (b i)) = none)
+    (bounded : BoundedData rows a b (j+1)) :
+    BoundedData rows (halfMatrix a) (halfTarget b) j := by
+  have half (x : Int) (even : x = 2 * (x / 2)) (h : x.natAbs ≤ 2^(j+1)) :
+      (x / 2).natAbs ≤ 2^j := by
+    have eq := congrArg Int.natAbs even
+    rw [Int.natAbs_mul,show (2 : Int).natAbs = 2 by rfl] at eq
+    rw [eq,Nat.pow_succ,Nat.mul_two] at h
+    omega
+  intro i hi
+  simp only [halfMatrix,halfTarget,tabulate_eq]
+  exact ⟨half _ (even_of_not_odd _ (List.find?_eq_none.mp hb i hi)) (bounded i hi).1,
+    fun s => half _ (oddEntry_none he i hi s) ((bounded i hi).2 s)⟩
+
+private theorem bounded_even_zero {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (he : oddEntry rows a = none) (hb : rows.find? (fun i => odd (b i)) = none)
+    (bounded : BoundedData rows a b 0) : allZero rows a b = true := by
+  have zero (x : Int) (even : x = 2 * (x / 2)) (h : x.natAbs ≤ 2^0) : x = 0 := by
+    have eq := congrArg Int.natAbs even
+    rw [Int.natAbs_mul,show (2 : Int).natAbs = 2 by rfl] at eq
+    rw [eq,Nat.pow_zero] at h
+    have hz : (x/2).natAbs = 0 := by omega
+    rw [Int.natAbs_eq_zero.mp hz,Int.mul_zero] at even
+    exact even
+  refine (allZero_spec ..).mpr (fun i hi => ?_)
+  exact ⟨zero _ (even_of_not_odd _ (List.find?_eq_none.mp hb i hi)) (bounded i hi).1,
+    fun s => zero _ (oddEntry_none he i hi s) ((bounded i hi).2 s)⟩
+
+private theorem thresholdAux_exponent_bound (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int)
+    (columns : List (Fin c)) (bits e : Nat) (bounded : BoundedData rows a b bits)
+    (off : ∀ i ∈ rows, ∀ s, s ∉ columns → a i s = 0)
+    (finite : thresholdAux rows a b = some e) : e+1 ≤ 2^columns.length * (bits+1) := by
+  fun_induction thresholdAux rows a b generalizing columns bits e
+  · rename_i rows a b i s found reduced ih
+    obtain ⟨hi,odd⟩ := oddEntry_some found
+    have present : s ∈ columns := by
+      apply Classical.byContradiction
+      intro absent
+      rw [off i hi s absent] at odd
+      contradiction
+    have inductionBound := ih (columns.erase s) (2*bits+1) e
+      (bounded_elimination hi s bits bounded) (erase_eliminated_column hi s off) finite
+    have lengths : columns.length = (columns.erase s).length + 1 := by
+      rw [List.length_erase_of_mem present]
+      have := List.length_pos_of_mem present
+      omega
+    have eq : 2^(columns.erase s).length * ((2*bits+1)+1) = 2^columns.length * (bits+1) := by
+      rw [lengths,Nat.pow_succ,Nat.mul_assoc]
+      congr 1
+    exact eq ▸ inductionBound
+  · have eq := Option.some.inj finite
+    subst e
+    exact Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.succ_pos _)
+  · contradiction
+  · rename_i rows a b he hb nonzero ih
+    cases t : thresholdAux rows (halfMatrix a) (halfTarget b) with
+    | none => simp [t] at finite
+    | some k =>
+      have eq : k+1 = e := Option.some.inj (by simpa only [t,Option.map_some] using finite)
+      subst e
+      cases bits with
+      | zero => exact (nonzero (bounded_even_zero he hb bounded)).elim
+      | succ j =>
+        have inductionBound := ih columns j k (bounded_half j he hb bounded) (by
+          intro i hi s outside
+          simp [halfMatrix,tabulate_eq,off i hi s outside]) t
+        have positive : 0 < (2 : Nat)^columns.length := Nat.pow_pos (by decide)
+        rw [show j+1+1 = (j+1)+1 by rfl,Nat.mul_add,Nat.mul_one]
+        omega
+
+/-- A finite threshold for entries bounded in magnitude by 2^bits is
+strictly below 2^c times (bits+1), where c is the number of columns.
+An odd pivot removes a column and at most doubles the entry bit bound
+plus one. A global halving consumes one unit of the bit bound. -/
+theorem threshold_exponent_bound {r c : Nat} (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (bits e : Nat) (bounded : ∀ i, (b i).natAbs ≤ 2^bits ∧ ∀ s, (a i s).natAbs ≤ 2^bits)
+    (finite : threshold r c a b = some e) : e+1 ≤ 2^c * (bits+1) := by
+  have bound := thresholdAux_exponent_bound (List.finRange r) (tabulate fun i => tabulate (a i))
+    (tabulate b) (List.finRange c) bits e (by
+      intro i _
+      simpa only [tabulate_eq] using bounded i) (fun _ _ s outside => (outside (List.mem_finRange s)).elim) finite
+  simpa only [List.length_finRange] using bound
+
 end Threshold
 
 end Jones.Khovanov.TwoPowerCongruence
