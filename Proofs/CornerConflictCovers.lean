@@ -13,7 +13,7 @@ def sumOverSubsets (f : List α → Int) : List α → Int
   | [] => f []
   | v :: tail => sumOverSubsets f tail + sumOverSubsets (fun chosen => f (v :: chosen)) tail
 
-private theorem subsetSum_congr {f g : List α → Int} (xs : List α)
+theorem subsetSum_congr {f g : List α → Int} (xs : List α)
     (agree : ∀ picked : List α, picked ⊆ xs → f picked = g picked) :
     sumOverSubsets f xs = sumOverSubsets g xs := by
   induction xs generalizing f g with
@@ -33,19 +33,19 @@ private theorem subsetSum_add (xs : List α) (f g : List α → Int) :
     simp only [sumOverSubsets, ih]
     omega
 
-private theorem subsetSum_mul (xs : List α) (c : Int) (f : List α → Int) :
+theorem subsetSum_mul (xs : List α) (c : Int) (f : List α → Int) :
     sumOverSubsets (fun l => c * f l) xs = c * sumOverSubsets f xs := by
   induction xs generalizing f with
   | nil => rfl
   | cons x xs ih =>
     simp only [sumOverSubsets, ih, Int.mul_add]
 
-@[simp] private theorem subsetSum_zero (xs : List α) : sumOverSubsets (fun _ => 0) xs = 0 := by
+@[simp] theorem subsetSum_zero (xs : List α) : sumOverSubsets (fun _ => 0) xs = 0 := by
   induction xs with
   | nil => rfl
   | cons x xs ih => simp [sumOverSubsets, ih]
 
-private theorem subsetSum_append (left right : List α) (f : List α → Int) :
+theorem subsetSum_append (left right : List α) (f : List α → Int) :
     sumOverSubsets f (left ++ right) =
       sumOverSubsets (fun l => sumOverSubsets (fun r => f (l ++ r)) right) left := by
   induction left generalizing f with
@@ -53,7 +53,7 @@ private theorem subsetSum_append (left right : List α) (f : List α → Int) :
   | cons x xs ih =>
     simp only [List.cons_append, sumOverSubsets, ih]
 
-private theorem subsetSum_perm {left right : List α} (perm : left.Perm right)
+theorem subsetSum_perm {left right : List α} (perm : left.Perm right)
     (f : List α → Int) (invariant : ∀ {xs ys}, xs.Perm ys → f xs = f ys) :
     sumOverSubsets f left = sumOverSubsets f right := by
   induction perm generalizing f with
@@ -68,10 +68,10 @@ private theorem subsetSum_perm {left right : List α} (perm : left.Perm right)
     omega
   | trans _ _ leftIH rightIH => exact (leftIH f invariant).trans (rightIH f invariant)
 
-private def subsetGuard (p : α → Bool) (f : List α → Int) (l : List α) : Int :=
+def subsetGuard (p : α → Bool) (f : List α → Int) (l : List α) : Int :=
   if ∀ x ∈ l, p x = true then f l else 0
 
-private theorem subsetSum_filter (p : α → Bool) (xs : List α) (f : List α → Int) :
+theorem subsetSum_filter (p : α → Bool) (xs : List α) (f : List α → Int) :
     sumOverSubsets (subsetGuard p f) xs =
       sumOverSubsets f (xs.filter p) := by
   induction xs generalizing f with
@@ -86,7 +86,7 @@ private theorem subsetSum_filter (p : α → Bool) (xs : List α) (f : List α �
         rw [← subsetSum_zero xs]
         exact subsetSum_congr xs (fun picked _ => by simp [subsetGuard, keep]), Int.add_zero]
 
-private theorem subsetSum_parity (xs : List α) :
+theorem subsetSum_parity (xs : List α) :
     sumOverSubsets (fun l => paritySign (l.length : Int)) xs = if xs = [] then 1 else 0 := by
   cases xs with
   | nil => simp [sumOverSubsets, paritySign]
