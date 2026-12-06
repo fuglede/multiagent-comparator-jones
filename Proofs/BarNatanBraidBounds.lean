@@ -114,7 +114,7 @@ private theorem canonical_count (word : BraidWord n) : componentCount (rows word
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp ha
   rfl
 
-private theorem canonical_resolution_degree {w : BraidWord n} (s : State w)
+theorem canonical_resolution_degree {w : BraidWord n} (s : State w)
     (bits : s.bits = (canonical w).bits) :
     writhe w - n ≤ s.bidegree.2 ∧ s.bidegree.2 ≤ writhe w + n := by
   have count : componentCount (rows w s.bits) = n + 1 := by rw [bits, canonical_count]

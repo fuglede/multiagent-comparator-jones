@@ -838,3 +838,31 @@ Targeted Lean 4.36.0 builds and kernel replays passed. The axiom audit
 uses only the permitted axioms. Small examples check the filtration at
 quantum degrees zero and one for the one-strand unknot and the interval
 bound for a braid with both crossing signs.
+
+## Signed canonical cycle and sharper writhe bound
+
+The signed reduced differential at H = 1 agrees with the integer local
+Bar–Natan coefficients, including the negative split correction. The
+change from the idempotents 1 − X and X to monomials uses a negative
+coefficient where the inverse uses a positive one. On an uphill merge,
+the terms for mixed idempotents cancel by toggling the monomial label on
+the circle carrying 1 − X. The coefficient of a split into two different
+idempotents also cancels. If the X output circle is marked, the X input
+splits only to two X labels and the mixed coefficient vanishes directly.
+[Signed local coefficients](../Proofs/KhovanovIntegralIdempotentEdges.lean)
+[Cancellation on the braid cube](../Proofs/KhovanovIntegralMixedSaddles.lean)
+
+These cancellations produce an integral cycle and a functional that
+annihilates integral boundaries. Both are supported on the oriented
+resolution, and their pairing is one. Clearing denominators extends the
+functional to rational homology. The rational homology at H = 1 has rank
+one for knots, so the functional detects every nonzero class. The degree
+interval of the oriented resolution now gives w − g ≤ s ≤ w + g for all
+crossing signs. The narrow rank-five and rank-ten exclusion therefore
+only needs this smaller interval to lie strictly between −8 and 8.
+[Canonical cycle and pairing](../Proofs/KhovanovIntegralCanonicalClass.lean)
+[Rational writhe bound and exclusion](../Proofs/KhovanovRationalCanonicalBounds.lean)
+
+The new results passed targeted Lean 4.36.0 builds, kernel replay, and
+the permitted-axiom audit. Small kernel checks cover the one-strand
+unknot, both stabilization signs, and a braid with both crossing signs.

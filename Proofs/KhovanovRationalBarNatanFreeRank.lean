@@ -14,10 +14,11 @@ open BarNatanConjugation (monomialComplex monomialCoefficient monomialClass)
 
 variable {n : Nat} {word : BraidWord n}
 
-private def integralSpecialization (v : ConcreteCube.State word → Int) : ConcreteCube.State word → Int :=
+/-- The signed reduced integral Bar–Natan differential at H = 1. -/
+def integralSpecialization (v : ConcreteCube.State word → Int) : ConcreteCube.State word → Int :=
   fun t => ReducedScalars.signedDifferential v t + signedReducedCorrection v t
 
-private def rationalize (v : ConcreteCube.State word → Int) : Cochain (ConcreteCube.State word) :=
+def rationalize (v : ConcreteCube.State word → Int) : Cochain (ConcreteCube.State word) :=
   fun t => (v t : Rat)
 
 private theorem rationalize_injective : Function.Injective (rationalize (word := word)) := by
@@ -37,7 +38,7 @@ private theorem rationalize_scale (a : Int) (v : ConcreteCube.State word → Int
     rationalize (fun t => a * v t) = scale (a : Rat) (rationalize v) :=
   funext (fun t => Rat.intCast_mul a (v t))
 
-private theorem rationalize_integralSpecialization (v : ConcreteCube.State word → Int) :
+theorem rationalize_integralSpecialization (v : ConcreteCube.State word → Int) :
     rationalize (integralSpecialization v) = specializedDifferential word (rationalize v) := by
   unfold integralSpecialization
   rw [rationalize_add]
@@ -278,6 +279,15 @@ private theorem specialized_has_degree_zero (b : Braid) (knot : IsKnot b)
 /-- The signed rational Bar–Natan complex at H = 1. -/
 abbrev specializedComplex (word : BraidWord n) :=
   ofLinear (specializedDifferential word) specializedDifferential_square
+
+theorem specialized_hasRank_one (b : Braid) (knot : IsKnot b) : (specializedComplex b.word).HasRank 1 := by
+  obtain ⟨r,_,_,grades,_,_,⟨basis⟩,_,_,_,⟨cycles,classes⟩,_⟩ :=
+    exists_polynomialHomologyCoordinates_with_filtration b.word
+  obtain ⟨small, odd, _⟩ := specializedRank_bound b knot cycles classes
+  have one : r = 1 := by omega
+  have length : (grades.free.map (fun q => (q.1, (0 : Int)))).length = 1 := by
+    rw [List.length_map, grades.free_length, one]
+  exact length ▸ basis.hasRank
 
 /-- Some nonzero rational class at H = 1 is represented at or above
 the specified quantum degree. For knots the homology is one-dimensional. -/
