@@ -1,10 +1,136 @@
 import Proofs.KhovanovLowerCongruenceCertificate
+import Proofs.BarNatanMarkovFiltration
 
 /-! Decide the rational canonical filtration by exact elimination on the saturated lower system. -/
 
 namespace Jones.Khovanov.RationalBarNatan
 
 open TwoPowerCongruence
+
+private def readCoefficients (values : List Int) (i : Fin n) : Int := values[i.val]?.getD 0
+
+private theorem dot_on_nonzero_support (xs : List ι) (w v : ι → Int) :
+    dot (xs.filter fun i => w i != 0) w v = dot xs w v := by
+  induction xs with
+  | nil => rfl
+  | cons i xs ih =>
+    by_cases zero : w i = 0 <;> simp [zero,dot] at ih ⊢ <;> exact ih
+
+/-- Replay a common-denominator certificate against the original lower system. -/
+def checkCanonicalLowerRationalSolution (b : Braid) (cutoff m : Int) (numerators : List Int) : Bool :=
+  let system := canonicalLowerSystem b cutoff
+  let x := readCoefficients numerators
+  let support := (List.finRange system.columnCount).filter fun s => x s != 0
+  (m != 0) && (numerators.length == system.columnCount) &&
+    (List.finRange system.rowCount).all fun i => dot support x (system.matrix i) == m * system.target i
+
+private def checkCanonicalLowerFunctional (b : Braid) (cutoff : Int) (weights : List Int)
+    (kills detects : Int → Bool) : Bool :=
+  let system := canonicalLowerSystem b cutoff
+  let w := readCoefficients weights
+  let support := (List.finRange system.rowCount).filter fun i => w i != 0
+  (weights.length == system.rowCount) && detects (dot support w system.target) &&
+    (List.finRange system.columnCount).all fun s => kills (dot support w (fun i => system.matrix i s))
+
+/-- Replay a separating functional against the original lower system. -/
+def checkCanonicalLowerRationalObstruction (b : Braid) (cutoff : Int) (weights : List Int) : Bool :=
+  checkCanonicalLowerFunctional b cutoff weights (· == 0) (· != 0)
+
+/-- Check that a functional kills the columns and detects the target modulo two. -/
+def checkCanonicalLowerBinaryObstruction (b : Braid) (cutoff : Int) (weights : List Int) : Bool :=
+  checkCanonicalLowerFunctional b cutoff weights (fun value => value % 2 == 0) (fun value => value % 2 == 1)
+
+private theorem lowerRationalSolution_of_check (b : Braid) (cutoff m : Int) (numerators : List Int)
+    (accepted : checkCanonicalLowerRationalSolution b cutoff m numerators = true) :
+    let system := canonicalLowerSystem b cutoff
+    m ≠ 0 ∧ ∀ i, dot (List.finRange system.columnCount) (system.matrix i)
+      (readCoefficients numerators) = m * system.target i := by
+  simp only [checkCanonicalLowerRationalSolution,Bool.and_eq_true,bne_iff_ne,beq_iff_eq,
+    dot_on_nonzero_support,List.all_eq_true] at accepted
+  refine ⟨accepted.1.1,fun i => ?_⟩
+  rw [dot_comm]
+  exact accepted.2 i (List.mem_finRange i)
+
+theorem rationalCanonicalClassAbove_of_lowerRationalSolution (b : Braid) (knot : IsKnot b)
+    (cutoff m : Int) (numerators : List Int)
+    (accepted : checkCanonicalLowerRationalSolution b cutoff m numerators = true) :
+    rationalCanonicalClassAbove b cutoff :=
+  (rationalCanonicalClassAbove_iff_lower_solution b knot cutoff).mpr
+    ⟨m,readCoefficients numerators,lowerRationalSolution_of_check b cutoff m numerators accepted⟩
+
+theorem not_rationalCanonicalClassAbove_of_lowerRationalObstruction (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (weights : List Int)
+    (accepted : checkCanonicalLowerRationalObstruction b cutoff weights = true) :
+    ¬ rationalCanonicalClassAbove b cutoff := by
+  rw [rationalCanonicalClassAbove_iff_lower_solution b knot cutoff]
+  simp only [checkCanonicalLowerRationalObstruction,checkCanonicalLowerFunctional,
+    Bool.and_eq_true,bne_iff_ne,beq_iff_eq,
+    dot_on_nonzero_support,List.all_eq_true] at accepted
+  exact CongruenceSystem.not_rationallySoluble_of_annihilator _ (readCoefficients weights)
+    (fun s => accepted.2 s (List.mem_finRange s)) accepted.1.2
+
+theorem not_binaryCanonicalClassAbove_of_lowerBinaryObstruction (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (weights : List Int)
+    (accepted : checkCanonicalLowerBinaryObstruction b cutoff weights = true) :
+    ¬ Reduction.canonicalClassAbove b cutoff := by
+  intro above
+  let system := canonicalLowerSystem b cutoff
+  let w : Fin system.rowCount → Int := readCoefficients weights
+  have modular := (canonicalAboveModTwoPower_one_iff b knot cutoff).mpr above
+  have soluble := (canonicalLowerBoundaryModTwoPower_iff_lower_system b knot cutoff 1).mp
+    ((canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff 0).mp modular)
+  simp only [checkCanonicalLowerBinaryObstruction,checkCanonicalLowerFunctional,Bool.and_eq_true,beq_iff_eq,
+    dot_on_nonzero_support,List.all_eq_true] at accepted
+  have kills (s : Fin system.columnCount) : (2 : Int)^1 ∣
+      dot (List.finRange system.rowCount) w (fun i => system.matrix i s) := by
+    rw [Int.pow_one,Int.dvd_iff_emod_eq_zero]
+    exact accepted.2 s (List.mem_finRange s)
+  have divides := soluble_pairing_dvd 1 (List.finRange system.rowCount) system.matrix system.target soluble w kills
+  rw [Int.pow_one,Int.dvd_iff_emod_eq_zero] at divides
+  have detects : dot (List.finRange system.rowCount) w system.target % 2 = 1 := accepted.1.2
+  omega
+
+/-- A common odd denominator allows the exact solution to reduce modulo two. -/
+theorem binaryCanonicalClassAbove_of_lowerOddSolution (b : Braid) (knot : IsKnot b)
+    (cutoff m : Int) (numerators : List Int) (odd : m % 2 = 1)
+    (accepted : checkCanonicalLowerRationalSolution b cutoff m numerators = true) :
+    Reduction.canonicalClassAbove b cutoff := by
+  let system := canonicalLowerSystem b cutoff
+  have exactEq := (lowerRationalSolution_of_check b cutoff m numerators accepted).2
+  have unbounded : threshold system.rowCount system.columnCount system.matrix system.target = none :=
+    (threshold_none_iff ..).mpr ⟨m,readCoefficients numerators,odd,fun i _ => exactEq i⟩
+  apply (canonicalAboveModTwoPower_one_iff b knot cutoff).mp
+  apply (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff 0).mpr
+  apply (canonicalLowerBoundaryModTwoPower_iff_lower_system b knot cutoff 1).mpr
+  exact (threshold_valid 1 ..).mpr (by rw [unbounded]; trivial)
+
+/-- A solution with odd denominator at a positive cutoff certifies a nontrivial knot. -/
+theorem not_isUnknot_of_lowerOddSolution (b : Braid) (knot : IsKnot b) (cutoff m : Int)
+    (positive : 0 < cutoff) (numerators : List Int) (odd : m % 2 = 1)
+    (accepted : checkCanonicalLowerRationalSolution b cutoff m numerators = true) : ¬ IsUnknot b := by
+  apply Reduction.not_isUnknot_of_canonical_threshold (q := cutoff)
+  intro same
+  have le := same.mp (binaryCanonicalClassAbove_of_lowerOddSolution b knot cutoff m numerators odd accepted)
+  omega
+
+/-- A mod-two obstruction at a nonpositive cutoff certifies a nontrivial knot. -/
+theorem not_isUnknot_of_lowerBinaryObstruction (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (nonpositive : cutoff ≤ 0) (weights : List Int)
+    (accepted : checkCanonicalLowerBinaryObstruction b cutoff weights = true) : ¬ IsUnknot b :=
+  Reduction.not_isUnknot_of_canonical_threshold fun same =>
+    not_binaryCanonicalClassAbove_of_lowerBinaryObstruction b knot cutoff weights accepted (same.mpr nonpositive)
+
+/-- Replay two supplied certificates to identify the rational canonical level. -/
+theorem rationalCanonicalLevel_eq_of_lowerRationalCertificates (b : Braid) (knot : IsKnot b) (q m : Int)
+    (numerators weights : List Int)
+    (solution : checkCanonicalLowerRationalSolution b q m numerators = true)
+    (obstruction : checkCanonicalLowerRationalObstruction b (q+1) weights = true) :
+    rationalCanonicalLevel b knot = q := by
+  have lower := (rationalCanonicalClassAbove_iff b knot q).mp
+    (rationalCanonicalClassAbove_of_lowerRationalSolution b knot q m numerators solution)
+  have higher := not_rationalCanonicalClassAbove_of_lowerRationalObstruction b knot (q+1) weights obstruction
+  rw [rationalCanonicalClassAbove_iff b knot (q+1)] at higher
+  omega
 
 /-- The numerators and denominator of a rational lift, or a separating functional
 on the rows of the saturated lower system. -/

@@ -2114,3 +2114,30 @@ values are from bounded evaluation. Direct kernel reduction
 of the concrete cutoff checks exceeded the audit limit.
 The focused Lean 4.36.0 builds, kernel replay, permitted-axiom
 checks, and task lint passed.
+
+## Direct replay of rational and mod-two witnesses
+
+The lower system now selects resolutions of homological
+degrees minus one and zero before enumerating their labels.
+Lean proves equality with the previous filtered state lists
+in the same order. The direct checker evaluates matrix
+entries only at nonzero witness coordinates. It checks a
+common-denominator solution or a separating functional
+without running elimination or sparse reduction.
+[Direct certificate checker](../Proofs/KhovanovLowerRationalCertificate.lean)
+
+An odd denominator gives a binary canonical lift. An
+integer functional that annihilates the columns modulo two
+and detects the target gives a binary obstruction. At a
+positive cutoff a lift certifies nontriviality, and at a
+nonpositive cutoff an obstruction certifies nontriviality.
+Both deductions use the proved mod-two Markov invariance.
+
+The explicit witnesses now reduce in the kernel. Lean
+proves rational canonical level zero for the unknot and
+figure-eight, and level minus two for the negative trefoil.
+The same negative trefoil obstruction and a positive trefoil
+lift also prove that both trefoil closures are nontrivial.
+Focused builds, kernel replay, the permitted-axiom audit,
+and task lint passed.
+[Checked braid examples](../Proofs/KhovanovLowerRationalExamples.lean)

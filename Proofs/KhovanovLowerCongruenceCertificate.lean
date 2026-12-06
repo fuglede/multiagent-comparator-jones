@@ -668,9 +668,48 @@ theorem canonicalLowerCongruenceThresholdBySignedRowsAndColumns_eq (b : Braid) (
   simp only [canonicalLowerCongruenceThresholdBySignedRowsAndColumns,lowerSaddleMatrix_eq]
   exact TwoPowerCongruence.prunedCombinedSignedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+private def lowerStatesAtHomologicalDegree (b : Braid) (degree cutoff : Int) : List (State b.word) :=
+  (ConcreteCube.statesAtHomologicalDegree b.word degree).filter (fun s => decide (s.bidegree.2 < cutoff))
+
+private theorem lowerStatesAtHomologicalDegree_eq (b : Braid) (degree cutoff : Int) :
+    lowerStatesAtHomologicalDegree b degree cutoff =
+      (states b.word).filter (fun s => decide (s.bidegree.1 = degree ∧ s.bidegree.2 < cutoff)) := by
+  rw [lowerStatesAtHomologicalDegree,ConcreteCube.statesAtHomologicalDegree_eq,List.filter_filter]
+  congr 1
+  funext s
+  simp [Bool.and_comm]
+
+private def lowerSystemFromStates (b : Braid) (sources targets : List (State b.word)) :
+    TwoPowerCongruence.CongruenceSystem :=
+  let source := coordinates sources
+  let target := coordinates targets
+  ⟨targets.length,sources.length,
+    fun i s => IntegralIdempotents.integralSpecializationBasisEntry (source s) (target i),
+    fun i => canonicalVectorValue b.word (target i)⟩
+
+/-- The lower system ordered by basis state, before sparse reductions.
+Select the two relevant homological degrees before enumerating labels. -/
+def canonicalLowerSystem (b : Braid) (cutoff : Int) : TwoPowerCongruence.CongruenceSystem :=
+  lowerSystemFromStates b (lowerStatesAtHomologicalDegree b (-1) cutoff) (lowerStatesAtHomologicalDegree b 0 cutoff)
+
+private theorem canonicalLowerSystem_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerSystem b cutoff =
+      TwoPowerCongruence.CongruenceSystem.ofMatrix (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff) := by
+  rw [canonicalLowerSystem,lowerStatesAtHomologicalDegree_eq,lowerStatesAtHomologicalDegree_eq,
+    TwoPowerCongruence.CongruenceSystem.ofMatrix,TwoPowerCongruence.packSystem_eq]
+  rfl
+
 /-- The saturated lower matrix and target, with their reduced dimensions. -/
 def canonicalLowerSaturatedSystem (b : Braid) (cutoff : Int) : TwoPowerCongruence.CongruenceSystem :=
-  (TwoPowerCongruence.CongruenceSystem.ofMatrix (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)).saturate
+  let input := canonicalLowerSystem b cutoff
+  (TwoPowerCongruence.CongruenceSystem.ofMatrix input.matrix input.target).saturate
+
+private theorem canonicalLowerSaturatedSystem_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerSaturatedSystem b cutoff = (canonicalLowerSystem b cutoff).saturate := by
+  unfold canonicalLowerSaturatedSystem
+  generalize canonicalLowerSystem b cutoff = input
+  cases input
+  simp only [TwoPowerCongruence.CongruenceSystem.ofMatrix,TwoPowerCongruence.packSystem_eq]
 
 /-- Compute the threshold after exhausting unit leaves and odd signed pairs. -/
 def canonicalLowerSaturatedThreshold (b : Braid) (cutoff : Int) : Option Nat :=
@@ -1007,6 +1046,19 @@ private theorem canonicalLowerBoundaryModTwoPower_iff_soluble (b : Braid) (knot 
     rw [lowerMatrix_apply,beq_iff_eq]
     exact Int.dvd_iff_emod_eq_zero.mp (h i (List.mem_finRange i))
 
+/-- The state-ordered lower system computes the lower boundary congruence. -/
+theorem canonicalLowerBoundaryModTwoPower_iff_lower_system (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (j : Nat) :
+    let system := canonicalLowerSystem b cutoff
+    canonicalLowerBoundaryModTwoPower b cutoff j ↔
+      TwoPowerCongruence.Soluble j (List.finRange system.rowCount) system.matrix system.target := by
+  let soluble (system : TwoPowerCongruence.CongruenceSystem) :=
+    TwoPowerCongruence.Soluble j (List.finRange system.rowCount) system.matrix system.target
+  change canonicalLowerBoundaryModTwoPower b cutoff j ↔ soluble (canonicalLowerSystem b cutoff)
+  rw [canonicalLowerSystem_eq,lowerSaddleMatrix_eq,TwoPowerCongruence.CongruenceSystem.ofMatrix,
+    TwoPowerCongruence.packSystem_eq]
+  exact canonicalLowerBoundaryModTwoPower_iff_soluble b knot cutoff j
+
 theorem canonicalLowerCongruenceThreshold_spec (b : Braid) (knot : IsKnot b) (cutoff : Int) (j : Nat) :
     canonicalLowerBoundaryModTwoPower b cutoff j ↔
       TwoPowerCongruence.Allows (canonicalLowerCongruenceThreshold b cutoff) j :=
@@ -1076,12 +1128,10 @@ private theorem integral_cycle_of_scaled_lower_solution (b : Braid) (cutoff : In
     rw [calcValue,canonicalCoordinate_canonicalVector,canonicalCoordinate_integralSpecialization,
       Int.mul_one,Int.sub_zero]
 
-/-- At every cutoff, a knot has a rational canonical lift exactly when
-its saturated lower system has a solution with a nonzero denominator. -/
-theorem rationalCanonicalClassAbove_iff_saturated_lower_solution (b : Braid) (knot : IsKnot b) (cutoff : Int) :
-    rationalCanonicalClassAbove b cutoff ↔ (canonicalLowerSaturatedSystem b cutoff).RationallySoluble := by
-  rw [canonicalLowerSaturatedSystem,TwoPowerCongruence.CongruenceSystem.saturate_rationallySoluble_iff,
-    lowerSaddleMatrix_eq,TwoPowerCongruence.CongruenceSystem.RationallySoluble,
+/-- A rational canonical lift is equivalent to rational solvability of the lower system. -/
+theorem rationalCanonicalClassAbove_iff_lower_solution (b : Braid) (knot : IsKnot b) (cutoff : Int) :
+    rationalCanonicalClassAbove b cutoff ↔ (canonicalLowerSystem b cutoff).RationallySoluble := by
+  rw [canonicalLowerSystem_eq,lowerSaddleMatrix_eq,TwoPowerCongruence.CongruenceSystem.RationallySoluble,
     TwoPowerCongruence.CongruenceSystem.ofMatrix,TwoPowerCongruence.packSystem_eq]
   constructor
   · intro high
@@ -1108,6 +1158,13 @@ theorem rationalCanonicalClassAbove_iff_saturated_lower_solution (b : Braid) (kn
   · rintro ⟨m,x,nonzero,exactEq⟩
     obtain ⟨z,high,closed,coordinate⟩ := integral_cycle_of_scaled_lower_solution b cutoff m x exactEq
     exact rationalClassAbove_of_nonzero_integral_cycle b cutoff z closed high (coordinate ▸ nonzero)
+
+/-- At every cutoff, a knot has a rational canonical lift exactly when
+its saturated lower system has a solution with a nonzero denominator. -/
+theorem rationalCanonicalClassAbove_iff_saturated_lower_solution (b : Braid) (knot : IsKnot b) (cutoff : Int) :
+    rationalCanonicalClassAbove b cutoff ↔ (canonicalLowerSaturatedSystem b cutoff).RationallySoluble := by
+  rw [canonicalLowerSaturatedSystem_eq,TwoPowerCongruence.CongruenceSystem.saturate_rationallySoluble_iff]
+  exact rationalCanonicalClassAbove_iff_lower_solution b knot cutoff
 
 /-- An unbounded congruence threshold is equivalent to an integral cycle
 above the cutoff with odd canonical coordinate. -/
