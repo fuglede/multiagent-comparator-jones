@@ -163,6 +163,20 @@ theorem squaredKernel_constraints_of_standardTrace (letters : List KernelLetter)
       ((kernelMoments letters).firstSum-(kernelMoments letters).secondSum-1) = 0 := by grind only
   exact (Int.mul_eq_zero.mp product).imp id (by omega)
 
+/-- The normalized closure determines the standard trace of a squared-letter seed. -/
+theorem squaredKernel_standardTrace_of_unitJones (v : BraidWord 3) (letters : List KernelLetter)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord
+      (kernelLettersWord (squareLetters letters) ++ fifthPowerReferenceSeed .positive))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    coefficient (standardTracePolynomial
+      (kernelLettersWord (squareLetters letters) ++ fifthPowerReferenceSeed .positive)) = coefficient [(2,-1)] := by
+  let seed := kernelLettersWord (squareLetters letters) ++ fifthPowerReferenceSeed .positive
+  have cyclic : ArtinWord.Cyclic (ArtinWord.ofWord v) (ArtinWord.ofWord seed) := factor ▸ .refl _
+  have move := signedFullTwist_power_markov_of_cyclic cyclic (-2) 5
+  exact (normalized_fifthPower_unitJones_iff_standardTrace_of_kernel_factor
+    .positive seed (kernelLettersWord_generated (squareLetters letters)) (ArtinWord.ofWord_append _ _)).mp
+    ((jonesCoefficient_markov move).symm.trans unit)
+
 /-- The squared-letter moment restrictions apply to any Artin representative
 of the corresponding positive reference seed. -/
 theorem squaredKernel_constraints_of_unitJones (v : BraidWord 3) (letters : List KernelLetter)
@@ -170,14 +184,9 @@ theorem squaredKernel_constraints_of_unitJones (v : BraidWord 3) (letters : List
       (kernelLettersWord (squareLetters letters) ++ fifthPowerReferenceSeed .positive))
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
     let m := kernelMoments letters
-    m.orderedPairs = 0 ∧ (m.firstSum-m.secondSum = 0 ∨ m.firstSum-m.secondSum = 1) := by
-  let seed := kernelLettersWord (squareLetters letters) ++ fifthPowerReferenceSeed .positive
-  have cyclic : ArtinWord.Cyclic (ArtinWord.ofWord v) (ArtinWord.ofWord seed) := factor ▸ .refl _
-  have move := signedFullTwist_power_markov_of_cyclic cyclic (-2) 5
-  have standard := (normalized_fifthPower_unitJones_iff_standardTrace_of_kernel_factor
-    .positive seed (kernelLettersWord_generated (squareLetters letters)) (ArtinWord.ofWord_append _ _)).mp
-    ((jonesCoefficient_markov move).symm.trans unit)
-  exact squaredKernel_constraints_of_standardTrace letters standard
+    m.orderedPairs = 0 ∧ (m.firstSum-m.secondSum = 0 ∨ m.firstSum-m.secondSum = 1) :=
+  squaredKernel_constraints_of_standardTrace letters
+    (squaredKernel_standardTrace_of_unitJones v letters factor unit)
 
 /-- The moment restrictions hold at the negative reference for products
 of its mirrored squared generators. -/

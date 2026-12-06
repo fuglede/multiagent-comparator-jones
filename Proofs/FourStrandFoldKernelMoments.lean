@@ -50,9 +50,11 @@ private theorem jetValue_mul (a b : Jet) : (a*b).value = a.value*b.value := rfl
 @[local simp] private theorem value_one : (1 : Jet).value = 1 := rfl
 @[local simp] private theorem slope_one : (1 : Jet).slope = 0 := rfl
 
-private def minusOneSign (k : Int) : Int := if k%2=0 then 1 else -1
+/-- The value of the Laurent monomial of exponent `k` at minus one. -/
+def minusOneSign (k : Int) : Int := if k%2=0 then 1 else -1
 
-private theorem minusOneSign_add (a b : Int) : minusOneSign (a+b) = minusOneSign a*minusOneSign b := by
+/-- Evaluation at minus one multiplies when exponents add. -/
+theorem minusOneSign_add (a b : Int) : minusOneSign (a+b) = minusOneSign a*minusOneSign b := by
   unfold minusOneSign
   by_cases ha : a%2=0 <;> by_cases hb : b%2=0
   · simp [ha,hb,show (a+b)%2=0 by omega]

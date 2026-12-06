@@ -679,3 +679,42 @@ In the forward four-run order `X^(2*a) Y^(2*b) X^(2*c) Y^(2*d)`,
 Lean specializes the two derivatives to `a*(b+d)+c*d = 0` and
 `(a+c)-(b+d)` equal to zero or one. The changed modules passed
 kernel replay, the permitted-axiom audit, and task lint.
+
+### Completing the four squared runs
+
+For the forward case, write `e = (a+c)-(b+d)`. At minus one, the
+second derivative of the standard seed trace plus two is
+`32*b*c*(a-d)*(4*(a-d)+3-2*e)` under the two moment equations.
+`Proofs/FourStrandSquaredFourRunsDerivative.lean` computes the
+second derivative using product-rule jets. The calculation scales
+the second derivative by three to keep the entries of every signed
+power integral. The unit trace has second derivative minus two.
+The product can vanish only when `a = d`, since `b` and `c` are
+nonzero and the last factor is odd.
+
+The earlier alternating-run obstruction covers the case where every
+exponent in square units has absolute value at least two. In the
+remaining cases, the moment equations then give `b+c+d = 0`, and
+Lean derives the four tuples `(a,b,c,d)` in the table.
+
+| Exponents in square units | Standard trace at `t = 2` |
+| --- | ---: |
+| `(-2,1,1,-2)` | `-497149/256` |
+| `(2,-1,-1,2)` | `-497149/256` |
+| `(3,-2,-1,3)` | `-684371209/4096` |
+| `(-3,1,2,-3)` | `-684371209/4096` |
+
+`Proofs/FourStrandSquaredFourRuns.lean` checks each trace inequality
+against the required value `-4`. The evaluation uses the existing
+Burau crossing action on explicit triples of rational numbers at
+one parameter. It evaluates only the four listed candidates. Both
+four-run orders and their mirrors are thereby excluded.
+
+Together with the fixed-sign theorem for one or two alternating
+runs and the ordered-pair obstruction for three, this gives Jones
+detection for normalized fifth powers whose squared-generator
+factor consists of one through four alternating nonempty runs.
+The detection theorem also covers the mirrored reference.
+
+The changed modules passed Lean 4.36.0 kernel replay, the permitted-axiom
+audit, task lint, and whitespace checks.

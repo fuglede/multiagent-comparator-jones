@@ -86,7 +86,8 @@ theorem kernelMoments_run_cons (r : KernelRun) (rest : List KernelRun) :
 
 private theorem kernelRunLetters_nil : kernelRunLetters [] = [] := rfl
 
-private theorem KernelRun.signedCopies_ne_zero (r : KernelRun) (positive : 0 < r.copies) : r.signedCopies ≠ 0 := by
+/-- A nonempty signed run has nonzero exponent. -/
+theorem KernelRun.signedCopies_ne_zero (r : KernelRun) (positive : 0 < r.copies) : r.signedCopies ≠ 0 := by
   have sign : r.sign.exponent ≠ 0 := by cases r.sign <;> simp [Sign.exponent]
   exact Int.mul_ne_zero sign (by omega)
 
