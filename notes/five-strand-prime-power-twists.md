@@ -31,3 +31,11 @@ For twist index one or minus one, the second-derivative criterion
 gives \(n\mid144\). The residue test modulo eight excludes
 \(8\mid n\), and the earlier ninth-power test excludes \(9\mid n\).
 Thus \(n\mid12\), for either parity of half-writhe.
+
+## General exponent bound
+
+The writhe-four case also gives \(n\mid 2s-10m\), where \(4s\)
+is the writhe and \(s\) is one or minus one. The integer on the
+right is nonzero and has absolute value at most \(10|m|+2\).
+The dichotomy therefore gives \(n\le\max(36,10|m|+2)\) for
+any integral twist index.

@@ -283,6 +283,41 @@ theorem powerExponent_dvd_thirtySix_or_writhe_abs_four_of_unitJones_fullTwisted_
   · have dPos : 0 < d := Nat.pos_of_dvd_of_pos dvd positive
     omega
 
+/-- The power exponent of a unit-Jones full-twisted five-strand knot is
+bounded linearly in the absolute twist index. -/
+theorem powerExponent_linear_bound_of_unitJones_fullTwisted_power
+    (w : BraidWord 4) (m : Int) (n : Nat) (positive : 0 < n)
+    (knot : IsKnot ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩)
+    (unit : jonesCoefficient ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩ = oneCoefficient) :
+    n ≤ max 36 (10*m.natAbs+2) := by
+  rcases powerExponent_dvd_thirtySix_or_writhe_abs_four_of_unitJones_fullTwisted_power
+    w m n positive knot unit with small | four
+  · exact Nat.le_trans (Nat.le_of_dvd (by decide) small) (Nat.le_max_left ..)
+  let power := (List.replicate n w).flatten
+  change (writhe (fullTwistInsertion power m)).natAbs = 4 at four
+  obtain ⟨s, sign, wSign⟩ : ∃ s : Int, (s=1 ∨ s= -1) ∧
+      writhe (fullTwistInsertion power m) = 4*s := by
+    rcases Int.natAbs_eq_iff.mp four with pos | neg
+    · exact ⟨1, Or.inl rfl, pos⟩
+    · exact ⟨-1, Or.inr rfl, neg⟩
+  have baseKnot : IsKnot ⟨4,power⟩ := (fullTwistInsertion_isKnot_iff power m).mp knot
+  have scale := negativeHalfWrithe_power w n baseKnot
+  change -(writhe power/2) = (n : Int)*(-(writhe w/2)) at scale
+  rw [writhe_fullTwistInsertion] at wSign
+  have half : writhe power/2+10*m = 2*s := by omega
+  have divides : (n : Int) ∣ 2*s-10*m := ⟨writhe w/2, by grind only⟩
+  have natDvd : n ∣ (2*s-10*m).natAbs := by
+    simpa only [Int.natAbs_natCast] using Int.natAbs_dvd_natAbs.mpr divides
+  have nz : 2*s-10*m ≠ 0 := by
+    rcases sign with rfl | rfl <;> omega
+  have unitSign : (2*s).natAbs = 2 := by
+    rcases sign with rfl | rfl <;> decide
+  calc
+    n ≤ (2*s-10*m).natAbs := Nat.le_of_dvd (Int.natAbs_pos.mpr nz) natDvd
+    _ ≤ (2*s).natAbs+(10*m).natAbs := Int.natAbs_sub_le ..
+    _ = 10*m.natAbs+2 := by rw [unitSign, Int.natAbs_mul]; apply Nat.add_comm
+    _ ≤ max 36 (10*m.natAbs+2) := Nat.le_max_right ..
+
 /-- A single signed full twist can give a unit-Jones five-strand knot
 only for power exponents dividing twelve. -/
 theorem powerExponent_dvd_twelve_of_unitJones_single_fullTwist
