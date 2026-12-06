@@ -1,4 +1,4 @@
-import Proofs.EKTHopfClasp
+import Proofs.EKTClaspLaurentTransfer
 
 /-!
 # Two-channel transfer for a twist block
@@ -269,5 +269,75 @@ theorem claspEvaluation_threeTwists (a : Rat) (ha : TwoPassTrace.loopValue a ≠
   rw [← transfer_claspState]
   simp only [word, transfer_append, transfer_twist_channels a ha, transfer_linear_fun, twistProjector_linear,
     twistChannelSum, claspTripleProjector]
+
+private def evaluateState (a : Rat) (polys : Array Polynomial) : State :=
+  fun m => evaluate a polys[m.val]!
+
+private theorem evaluate_laurentTransfer (a : Rat) (ha : a ≠ 0) (word : BraidWord 3)
+    (polys : Array Polynomial) :
+    evaluateState a (claspLaurentTransfer word polys) = transfer a word (evaluateState a polys) := by
+  have pointwise (m : Fin 14) :
+      evaluate a (claspLaurentTransfer word polys)[m.val]! = transfer a word (evaluateState a polys) m := by
+    induction word generalizing m with
+    | nil => rfl
+    | cons c word ih =>
+      simp only [claspLaurentTransfer_cons, evaluate_addShift _ ha, evaluate_timesLoopPower _ ha,
+        transfer, crossingAction, capAction, ih, show evaluate a [] = 0 from rfl, Rat.zero_add,
+        Rat.intCast_one, Rat.one_mul]
+  exact funext pointwise
+
+private def projectorNumerator (i : Fin 3) (channel : Bool) (polys : Array Polynomial) :
+    Array Polynomial := Array.ofFn fun (m : Fin 14) =>
+  let step := Strands4.model.appendSmoothing m (i,true)
+  let cap := timesLoopPower polys[step.2.val]! step.1
+  if channel then cap else addShift (timesLoop polys[m.val]!) cap 0 (-1)
+
+private theorem evaluate_projectorNumerator (a : Rat) (ha : a ≠ 0)
+    (hd : TwoPassTrace.loopValue a ≠ 0) (i : Fin 3) (channel : Bool) (polys : Array Polynomial) :
+    evaluateState a (projectorNumerator i channel polys) =
+      fun m => TwoPassTrace.loopValue a * twistProjector a i channel (evaluateState a polys) m := by
+  funext m
+  have lookup (f : Fin 14 → Polynomial) :
+      (Array.ofFn f)[m.val]! = f m := by
+    rw [getElem!_pos _ _ (by simp), Array.getElem_ofFn]
+  have cancel := Rat.mul_inv_cancel _ hd
+  cases channel <;>
+    simp only [evaluateState, projectorNumerator, lookup, Bool.false_eq_true,
+      ite_false, ite_true, twistProjector, capAction, evaluate_addShift _ ha, evaluate_timesLoopPower _ ha,
+      show ∀ p : Polynomial, evaluate a (timesLoop p) = TwoPassTrace.loopValue a * evaluate a p from
+        fun p => by simpa only [timesLoopPower, Rat.pow_one] using evaluate_timesLoopPower a ha p 1,
+      Rat.zpow_zero, Rat.intCast_neg, Rat.intCast_one] <;> grind
+
+private theorem twistProjector_scale (a : Rat) (i : Fin 3) (channel : Bool) (s : Rat) (f : State) :
+    twistProjector a i channel (fun m => s*f m) =
+      fun m => s*twistProjector a i channel f m := by
+  cases channel <;> funext m <;> simp only [twistProjector, capAction] <;> grind
+
+/-- Multiply each of the three spectral projectors by one loop factor.
+The eight resulting Laurent polynomials are independent of the twist lengths. -/
+def claspTripleLaurent (front : BraidWord 3) (i : Fin 3) (between : BraidWord 3)
+    (j : Fin 3) (following : BraidWord 3) (k : Fin 3) (tail : BraidWord 3) (x y : BracketVector)
+    (p q r : Bool) : Polynomial :=
+  let terminal := Array.ofFn (claspBracketFastFrom tail x y)
+  let afterRight := claspLaurentTransfer following (projectorNumerator k r terminal)
+  let afterMiddle := claspLaurentTransfer between (projectorNumerator j q afterRight)
+  let result := claspLaurentTransfer front (projectorNumerator i p afterMiddle)
+  result[Strands4.model.identity.val]!
+
+theorem evaluate_claspTripleLaurent (a : Rat) (ha : a ≠ 0) (hd : TwoPassTrace.loopValue a ≠ 0)
+    (front : BraidWord 3) (i : Fin 3) (between : BraidWord 3) (j : Fin 3)
+    (following : BraidWord 3) (k : Fin 3) (tail : BraidWord 3) (x y : BracketVector)
+    (p q r : Bool) :
+    evaluate a (claspTripleLaurent front i between j following k tail x y p q r) =
+      TwoPassTrace.loopValue a ^ 3 * claspTripleProjector a front i between j following k tail x y p q r := by
+  have start : evaluateState a (Array.ofFn (claspBracketFastFrom tail x y)) = claspState a tail x y := by
+    funext m
+    have lookup : (Array.ofFn (claspBracketFastFrom tail x y))[m.val]! = claspBracketFastFrom tail x y m := by
+      rw [getElem!_pos _ _ (by simp), Array.getElem_ofFn]
+    simp only [evaluateState, lookup, evaluate_claspBracketFastFrom _ ha, claspState]
+  change evaluateState a _ Strands4.model.identity = _
+  simp only [evaluate_laurentTransfer _ ha, evaluate_projectorNumerator _ ha hd, start,
+    funext (transfer_scale a _ _ _), twistProjector_scale, claspTripleProjector, Rat.pow_succ, Rat.pow_zero]
+  grind
 
 end Jones.EKT

@@ -1062,3 +1062,33 @@ The audit of both representative theorems found only `propext`,
 `Classical.choice`, and `Quot.sound`.
 The representative result uses the planar diagram relation. The
 Markov certificate above is for the explicit 249-crossing braid.
+
+## Exact Laurent tests for unbounded twist exponents
+
+`EKTClaspTwistTransfer.lean` clears the three spectral denominators
+with three loop factors. This gives eight fixed Laurent polynomials
+whose shifts and signs depend on the net twists. Subtracting the loop
+polynomial times the proposed raw monomial gives a ninth term.
+`SparseLaurentShiftPatterns.lean` proves that this sum vanishes exactly
+when the coefficients at its translated support vanish. Relative
+shifts outside the common support width can be discarded in these
+comparisons.
+
+`EKTClaspShiftPatterns.lean` turns these facts into an exact
+unit-Jones test and proves invariance under changes that preserve the
+weights and the bounded relative gaps. Its last-exponent solver is
+sound and complete for a fixed choice of the first two net twists,
+clasp sites, tangle boxes, and normalization writhe. The highest
+coefficient of the target forces at least one of the eight spectral
+terms to meet it, which supplies the finite search interval.
+
+For cuts zero and gaps two, one, and zero, the nine terms have common
+support in `[-40,40]`. With first net twists one and minus one and
+writhe three, the executable Lean solver returns only minus five.
+
+```sh
+lake env lean --run scripts/check-ekt-last-exponents.lean
+```
+
+The shift-pattern and EKT solver modules passed targeted kernel replay.
+The axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`.
