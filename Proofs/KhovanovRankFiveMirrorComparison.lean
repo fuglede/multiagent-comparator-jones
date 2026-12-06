@@ -1,5 +1,6 @@
 import Proofs.KhovanovRankFiveFiltrationComparison
 import Proofs.KhovanovRationalMirrorFiltration
+import Proofs.KhovanovRationalMirrorUnreduced
 import Proofs.KhovanovMirrorHomology
 import Proofs.ThreeStrandDetection
 import Proofs.BarNatanPackedBoundaryTest
@@ -73,6 +74,40 @@ theorem rank_five_width_four_mirror_positive_discrepancy_table (b : Braid) (knot
         change (homologyDegrees (mirror (mirror b))).Perm negativeAmbiguousWidthFourTable
         rwa [mirror_twice])
       exact ⟨c,knotC,Or.inr rfl,mirror_unitJones b unit,q0,modTwo,positive,witness c knotC q0 modTwo⟩
+
+/-- A discrepancy is equivalent to a positive orientation with
+the exact degree table, unreduced rational rank ten, and a packed
+positive-filtration certificate. -/
+theorem rank_five_width_four_discrepancy_iff_positive_orientation (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4) :
+    (¬ ∀ p, canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p) ↔
+      ∃ (c : Braid) (knotC : IsKnot c),
+        (c = b ∨ c = mirror b) ∧ jonesCoefficient c = oneCoefficient ∧
+        (unreducedComplex c.word).HasRank 10 ∧
+        (homologyDegrees c).Perm positiveAmbiguousWidthFourTable ∧
+        rationalCanonicalLevel c knotC = 0 ∧
+        (∀ p, canonicalClassAbove c p ↔ p ≤ 2) ∧
+        UpperCutOrderTwo c 2 ∧ ∃ indices, Reduction.checkDegreeBlockBoundary c 1 indices = true := by
+  constructor
+  · intro differs
+    obtain ⟨c,knotC,oriented,unitC,level,threshold,table,torsion,cert⟩ :=
+      rank_five_width_four_mirror_positive_discrepancy_table b knot unit rank ten lo bounds differs
+    have rankC : (unreducedComplex c.word).HasRank 10 := by
+      rcases oriented with same | mirrored
+      · exact same.symm ▸ ten
+      · exact mirrored.symm ▸ (unreduced_mirror_hasRank b knot 10).mp ten
+    exact ⟨c,knotC,oriented,unitC,rankC,table,level,threshold,torsion,cert⟩
+  · rintro ⟨c,knotC,oriented,_,_,_,level,threshold,_,_⟩ agrees
+    have agreesC : ∀ p, canonicalClassAbove c p ↔ rationalCanonicalClassAbove c p := by
+      rcases oriented with same | mirrored
+      · exact same.symm ▸ agrees
+      · exact mirrored.symm ▸ (rational_modTwo_agreement_mirror b knot).mpr agrees
+    have high := (rationalCanonicalClassAbove_iff c knotC 1).mp
+      ((agreesC 1).mp ((threshold 1).mpr (by decide)))
+    rw [level] at high
+    omega
 
 /-- The positive orientation also gives the corresponding degree support. -/
 theorem rank_five_width_four_mirror_positive_discrepancy (b : Braid) (knot : IsKnot b)

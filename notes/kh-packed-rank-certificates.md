@@ -1154,12 +1154,46 @@ table under reflection.
 
 In the positively oriented width-four discrepancy theorem, the
 ordinary homology degree list is now a permutation of the exact
-positive exceptional table. The comparison still assumes unreduced
-rational rank ten for the input braid. The separate mirror transport
-of unreduced rational rank remains open in this development.
+positive exceptional table.
 [Exact positive table](../Proofs/KhovanovRankFiveMirrorComparison.lean)
 
 The two modules passed targeted builds and kernel replay in Lean
 4.36.0. The axiom audit found only the permitted axioms. The small
 checks included the rank-one unknot and a direct kernel comparison
 of the positive and negative trefoil degree lists.
+
+## Unreduced rational mirror rank
+
+For the ordinary unreduced cube, the mirror exchanges the labels
+on every circle, including the marked one. The local merge and
+split coefficients agree under reversal and label exchange, and
+the cut graph identifies the same passive circles on both sides.
+Lean verifies that the orientation gauge transposes the signed
+matrix in these dual bases. The duality also reverses both
+bidegrees on generators.
+[Signed unreduced mirror](../Proofs/KhovanovMirrorUnreduced.lean)
+
+Over the rationals the pairing descends to cycle classes. A
+contraction projects any non-boundary cycle onto a nonzero
+representative, and a coordinate of that projection yields a
+functional that kills boundaries. Its dual mirror cochain gives
+a cycle detecting the original class. Evaluating the pairing on
+a finite basis of mirror classes bounds the original rank by
+the mirror rank. For knots both ranks exist by the polynomial
+homology decomposition, and mirror involutivity gives equality.
+[Rational unreduced rank](../Proofs/KhovanovRationalMirrorUnreduced.lean)
+
+The width-four discrepancy is equivalent to the existence of the
+positive orientation with the exact five-generator table, unreduced
+rational rank ten, rational level zero, binary level two, and
+the upper-cut torsion and packed certificate. The rank-ten
+hypothesis therefore holds for the same orientation as the
+certificate. Realizing this configuration in a unit-Jones braid
+remains open.
+[Positive orientation equivalence](../Proofs/KhovanovRankFiveMirrorComparison.lean)
+
+The affected modules and the declaration audit passed in Lean
+4.36.0, including kernel replay. The audit found only permitted
+axioms. The small checks compare every signed matrix entry of a
+single-crossing word, evaluate the unknot pairing, and instantiate
+rational rank invariance on the two trefoil orientations.

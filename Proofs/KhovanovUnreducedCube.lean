@@ -70,6 +70,12 @@ theorem padded (s : State word) : ∀ x ∉ closedVertices n word.length, color 
 
 theorem color_mark (s : State word) : color s mark = s.2 := recolor_mark _ _ _
 
+theorem color_of_unmarked (s : State word) {x : Vertex}
+    (unmarked : ¬ Connected (closedEdges (rows word s.1.bits)) x mark) : color s x = s.1.color x := by
+  have away : sameCircle (rows word s.1.bits) mark x ≠ true :=
+    fun h => unmarked ((sameCircle_iff_connected _ (mark_in_grid _ _)).mp h).symm
+  simp [color,recolor,away]
+
 theorem color_marked (s : ConcreteCube.State word) : color (s, true) = s.color := by
   change recolor (rows word s.bits) true s.color = _
   rw [← s.marked]
