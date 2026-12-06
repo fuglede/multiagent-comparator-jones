@@ -1,6 +1,6 @@
 import Proofs.KhovanovInstantonFirstDifferential
 import Proofs.BarNatanRankFiveMinor
-import Proofs.KhovanovSecondBarNatanDifferential
+import Proofs.KhovanovSecondPageRank
 
 /-! Rank-five unit Jones tables in diagonal intervals of widths two
 and four when the first Bar–Natan differential vanishes. -/
@@ -370,22 +370,23 @@ theorem rank_five_width_four_pivots (b : Braid) (knot : IsKnot b)
         (fun hr hp => (sixSources hp hr).symm) zero start join finish
       omega
 
-/-- At rank five and diagonal width at most four, the second Bar–Natan
-differential is nonzero if the first one vanishes. -/
-theorem rank_five_width_four_second_nonzero (b : Braid) (knot : IsKnot b)
-    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
-    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
-    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass) :
-    ∃ degree h, (ofBraid b).hasDegree degree h ∧ secondDifferential vanishes h ≠ (ofBraid b).differential.zeroClass := by
-  obtain ⟨_,p,r,_,_,intervals,four,_⟩ := rank_five_width_four_pivots b knot unit rank lo bounds vanishes
+private theorem selectedPivotIntervals_entries (b : Braid) {u v : Int × Int}
+    (intervals : selectedPivotIntervals b = some (u,v)) :
+    let c := (braidNormalForm b).terminal
+    let m := braidFilteredModel b
+    ∃ (e : Entry m.transferred) (f : Entry e.reduced),
+      minimumEntry c.nodes m.transferred (fun a => (c.degree a).2) = some e ∧
+      minimumEntry (e.remaining c.nodes) e.reduced (fun a => (c.degree a.val).2) = some f ∧
+      ((c.degree e.source).2,(c.degree e.target).2) = u ∧
+      ((c.degree f.source.val).2,(c.degree f.target.val).2) = v := by
   let c := (braidNormalForm b).terminal
   let m := braidFilteredModel b
   change (do
     let e ← minimumEntry c.nodes m.transferred (fun x => (c.degree x).2)
     let f ← minimumEntry (e.remaining c.nodes) e.reduced (fun x => (c.degree x.val).2)
-    return (((c.degree e.source).2,(c.degree e.target).2),
-      ((c.degree f.source.val).2,(c.degree f.target.val).2))) =
-        some ((p.source.2,p.target.2),(r.source.2,r.target.2)) at intervals
+      return (((c.degree e.source).2,(c.degree e.target).2),
+        ((c.degree f.source.val).2,(c.degree f.target.val).2))) = some (u,v) at intervals
+  change ∃ (e : Entry m.transferred) (f : Entry e.reduced), _ ∧ _ ∧ _ ∧ _
   cases first : minimumEntry c.nodes m.transferred (fun x => (c.degree x).2) with
   | none => simp [first] at intervals
   | some e =>
@@ -398,10 +399,107 @@ theorem rank_five_width_four_second_nonzero (b : Braid) (knot : IsKnot b)
     | none => simp [second] at intervals
     | some f =>
       rw [second] at intervals
-      have ends := congrArg Prod.fst (Option.some.inj intervals)
-      have gap := congrArg (fun x : Int × Int => x.2 - x.1) ends
-      exact ⟨_, _, (braidNormalForm b).classOfBasis_hasDegree e.source,
-        secondDifferential_nonzero_of_transferred_gap_four b knot vanishes e.nonzero (gap.trans four)⟩
+      have ends := Option.some.inj intervals
+      exact ⟨e, f, rfl, second, congrArg Prod.fst ends, congrArg Prod.snd ends⟩
+
+/-- At rank five and diagonal width at most four, the second Bar–Natan
+differential is nonzero if the first one vanishes. -/
+theorem rank_five_width_four_second_nonzero (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
+    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass) :
+    ∃ degree h, (ofBraid b).hasDegree degree h ∧ secondDifferential vanishes h ≠ (ofBraid b).differential.zeroClass := by
+  obtain ⟨_,_,_,_,_,intervals,four,_⟩ := rank_five_width_four_pivots b knot unit rank lo bounds vanishes
+  obtain ⟨e,_,_,_,ends,_⟩ := selectedPivotIntervals_entries b intervals
+  have gap := congrArg (fun x : Int × Int => x.2 - x.1) ends
+  exact ⟨_, _, (braidNormalForm b).classOfBasis_hasDegree e.source,
+    secondDifferential_nonzero_of_transferred_gap_four b knot vanishes e.nonzero (gap.trans four)⟩
+
+/-- For a unit-Jones knot at rank five and diagonal width at most four,
+the homology after the second differential has rank one or three,
+according to the canonical filtration level. -/
+theorem rank_five_width_four_rank_after_second (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
+    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass) :
+    ∃ s : Int, (∀ q, canonicalClassAbove b q ↔ q ≤ s) ∧
+      (((s = 0 ∨ s = 8 ∨ s = -8) ∧ rankAfterSecondDifferential b = 1) ∨
+        ((s = 2 ∨ s = -2 ∨ s = 10 ∨ s = -10) ∧ rankAfterSecondDifferential b = 3)) := by
+  let c := (braidNormalForm b).terminal
+  let m := braidFilteredModel b
+  let quantum (a : c.Index) := (c.degree a).2
+  have size : c.nodes.length = 5 := by simpa [homologyDegrees, FiniteComplex.degreeTable, c] using rank
+  obtain ⟨s,_,r,_,level,intervals,firstFour,shape⟩ :=
+    rank_five_width_four_pivots b knot unit rank lo bounds vanishes
+  obtain ⟨e,f,selected,selectedNext,firstEnds,secondEnds⟩ := selectedPivotIntervals_entries b intervals
+  have firstGap : quantum e.target - quantum e.source = 4 :=
+    (congrArg (fun x : Int × Int => x.2 - x.1) firstEnds).trans firstFour
+  have secondGap : quantum f.target.val - quantum f.source.val = r.target.2 - r.source.2 :=
+    congrArg (fun x : Int × Int => x.2 - x.1) secondEnds
+  have count := countLeadingPivots_of_five c.nodup c.complete size selected selectedNext firstGap
+  have after : rankAfterSecondDifferential b = 5 - 2 * (if r.target.2 - r.source.2 = 4 then 2 else 1) := by
+    change c.nodes.length - 2 * countLeadingPivots c.nodes.length c.nodes m.transferred quantum 4 = _
+    rw [size, count, secondGap]
+  refine ⟨s, level, ?_⟩
+  rcases shape with ⟨zero, sameStart, sameEnd, _⟩ | ⟨eight, four⟩ | ⟨other, six⟩
+  · have four : r.target.2 - r.source.2 = 4 := by omega
+    exact .inl ⟨.inl zero, by simpa [four] using after⟩
+  · exact .inl ⟨.inr eight, by simpa [four] using after⟩
+  · exact .inr ⟨other, by simpa [six] using after⟩
+
+/-- If three classes survive the second differential in this width
+range, the remaining transferred complex has a nonzero differential
+entirely in quantum increase six. -/
+theorem rank_five_width_four_remaining_increase_six (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
+    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass)
+    (three : rankAfterSecondDifferential b = 3) :
+    let c := (braidNormalForm b).terminal
+    let m := braidFilteredModel b
+    ∃ (e : Entry m.transferred) (f : Entry e.reduced),
+      (c.degree e.target).2 - (c.degree e.source).2 = 4 ∧
+      minimumEntry c.nodes m.transferred (fun a => (c.degree a).2) = some e ∧
+      minimumEntry (e.remaining c.nodes) e.reduced (fun a => (c.degree a.val).2) = some f ∧
+      ∀ a z : e.Surviving, e.reduced.d (basis a) z = true →
+        (c.degree z.val).2 - (c.degree a.val).2 = 6 := by
+  let c := (braidNormalForm b).terminal
+  let m := braidFilteredModel b
+  let quantum (a : c.Index) := (c.degree a).2
+  have size : c.nodes.length = 5 := by simpa [homologyDegrees, FiniteComplex.degreeTable, c] using rank
+  obtain ⟨_,_,r,_,_,intervals,firstFour,shape⟩ :=
+    rank_five_width_four_pivots b knot unit rank lo bounds vanishes
+  obtain ⟨e,f,selected,selectedNext,firstEnds,secondEnds⟩ := selectedPivotIntervals_entries b intervals
+  have firstGap : quantum e.target - quantum e.source = 4 :=
+    (congrArg (fun x : Int × Int => x.2 - x.1) firstEnds).trans firstFour
+  have secondGap : quantum f.target.val - quantum f.source.val = r.target.2 - r.source.2 :=
+    congrArg (fun x : Int × Int => x.2 - x.1) secondEnds
+  have count := countLeadingPivots_of_five c.nodup c.complete size selected selectedNext firstGap
+  change c.nodes.length - 2 * countLeadingPivots c.nodes.length c.nodes m.transferred quantum 4 = 3 at three
+  rw [size, count, secondGap] at three
+  have six : quantum f.target.val - quantum f.source.val = 6 := by
+    have notFour : r.target.2 - r.source.2 ≠ 4 := fun four => by simp [four] at three
+    rcases shape with ⟨_, start, finish, _⟩ | ⟨_, four⟩ | ⟨_, six⟩
+    · omega
+    · exact (notFour four).elim
+    · exact secondGap.trans six
+  let homological (a : c.Index) := (c.degree a).1
+  have shift : RaisesDegree (fun a : e.Surviving => homological a.val) e.reduced :=
+    e.reduced_raises_degree (degree_nonzero m.homologicalShift e.nonzero) m.homologicalShift
+  have inRest (s : e.Surviving) : s ∈ e.remaining c.nodes := (e.mem_remaining c.nodes s).mpr (c.complete s.val)
+  have diagonal (a : c.Index) := bounds (c.degree a) (List.mem_map_of_mem (c.complete a))
+  refine ⟨e,f,firstGap,selected,selectedNext,?_⟩
+  intro a z active
+  have lower := minimumEntry_bound inRest selectedNext (fun a => homological a.val) shift active
+  change quantum f.target.val - quantum f.source.val ≤ quantum z.val - quantum a.val at lower
+  have h := degree_nonzero shift active
+  have aBound := diagonal a.val
+  have zBound := diagonal z.val
+  change homological z.val = homological a.val + 1 at h
+  change lo ≤ quantum a.val - 2*homological a.val ∧ quantum a.val - 2*homological a.val ≤ lo+4 at aBound
+  change lo ≤ quantum z.val - 2*homological z.val ∧ quantum z.val - 2*homological z.val ≤ lo+4 at zBound
+  change quantum z.val - quantum a.val = 6
+  omega
 
 /-- A rank-five unit-Jones candidate in diagonal width four has a packed
 certificate for the second Bar–Natan differential under the instanton

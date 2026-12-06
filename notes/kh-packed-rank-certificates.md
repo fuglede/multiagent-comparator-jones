@@ -354,3 +354,29 @@ certificate for every nontrivial unit-Jones candidate of reduced
 mod-two rank at most five in this width range. The kernel replays
 and permitted-axiom audit passed. Small kernel checks accepted valid
 local correction data and rejected altered and trivial data.
+
+## Rank after the second differential
+
+The [leading-component calculation](../Proofs/KhovanovLeadingPivot.lean)
+proves that canceling a pivot at the minimum filtration increase
+commutes with retaining only the entries at that increase. The two
+cross terms in the pivot formula can contribute at the minimum
+increase only when both cross entries have that same increase.
+Consequently one can compute the leading homology rank from the
+finite minimum-pivot search on the total differential. The proof
+constructs additive, invertible coordinates on the homology and
+checks uniqueness of their dimension.
+
+On the [concrete braid complex](../Proofs/KhovanovSecondPageRank.lean),
+the quantum-rise-four part is the second differential when the first
+vanishes. At rank five and diagonal width at most four, two pivots
+of increase four leave rank one. This occurs at canonical level zero
+or \(\pm8\). A pivot of increase four followed by one of increase six
+leaves rank three after the second differential, at canonical level
+\(\pm2\) or \(\pm10\). In the latter case the remaining transferred
+differential has a nonzero entry and all of its entries are in
+quantum increase six.
+
+Lean's kernel checked the executable rank on the one-strand unknot
+and tested the pivot count on three five-coordinate models with
+respectively two, one, and zero pivots of increase four.
