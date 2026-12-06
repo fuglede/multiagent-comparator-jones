@@ -301,47 +301,52 @@ theorem kernelOrders_orderedPairs_nonpos_of_unitJones (v : BraidWord 3) (letters
 
 private def secondCount (letters : List KernelLetter) : Nat := (letters.filter Prod.fst).length
 
-private theorem uniform_second_sum (s : Sign) (letters : List KernelLetter)
-    (uniform : ∀ g ∈ letters, g.2 = s) :
-    (kernelMoments letters).secondSum = s.exponent*(secondCount letters:Int) := by
+private theorem second_sum_of_fixed_signs (s h : Sign) (letters : List KernelLetter)
+    (fixed : ∀ g ∈ letters, g.2 = if g.1 then h else s) :
+    (kernelMoments letters).secondSum = h.exponent*(secondCount letters:Int) := by
   induction letters with
   | nil => simp [kernelMoments,secondCount]
   | cons g gs ih =>
-    have tail := ih (fun c h => uniform c (List.mem_cons_of_mem _ h))
-    have head := uniform g (by simp)
+    have tail := ih (fun c mem => fixed c (List.mem_cons_of_mem _ mem))
+    have head := fixed g (by simp)
     obtain ⟨side,sg⟩ := g
-    change sg = s at head
-    subst sg
-    cases side <;> simp [kernelMoments,KernelMoments.prepend,secondCount,Int.mul_add,Int.add_comm] at tail ⊢ <;>
+    cases side
+    · change sg = s at head
+      subst sg
+      simpa [kernelMoments,KernelMoments.prepend,secondCount] using tail
+    · change sg = h at head
+      subst sg
+      simp [kernelMoments,KernelMoments.prepend,secondCount,Int.mul_add,Int.add_comm] at tail ⊢
       simp [tail] <;> grind only
 
-private theorem uniform_order (s : Sign) (letters : List KernelLetter)
-    (uniform : ∀ g ∈ letters, g.2 = s) :
-    0 ≤ (kernelMoments letters).orderedPairs ∧
+private theorem order_of_fixed_signs (s h : Sign) (letters : List KernelLetter)
+    (fixed : ∀ g ∈ letters, g.2 = if g.1 then h else s) :
+    0 ≤ (s.exponent*h.exponent)*(kernelMoments letters).orderedPairs ∧
       ((kernelMoments letters).orderedPairs = 0 →
-        ∃ n m : Nat, letters = List.replicate n (true,s) ++ List.replicate m (false,s)) := by
+        ∃ n m : Nat, letters = List.replicate n (true,h) ++ List.replicate m (false,s)) := by
   induction letters with
-  | nil => exact ⟨by decide,fun _ => ⟨0,0,rfl⟩⟩
+  | nil => exact ⟨by simp [kernelMoments],fun _ => ⟨0,0,rfl⟩⟩
   | cons g gs ih =>
-    have tailUniform : ∀ c ∈ gs, c.2 = s := fun c h => uniform c (List.mem_cons_of_mem _ h)
-    obtain ⟨tailNonneg,tailOrder⟩ := ih tailUniform
-    have head := uniform g (by simp)
+    have tailFixed : ∀ c ∈ gs, c.2 = if c.1 then h else s := fun c mem => fixed c (List.mem_cons_of_mem _ mem)
+    obtain ⟨tailNonneg,tailOrder⟩ := ih tailFixed
+    have head := fixed g (by simp)
     obtain ⟨side,sg⟩ := g
-    change sg = s at head
-    subst sg
     cases side
-    · have signedCount : s.exponent*(kernelMoments gs).secondSum = (secondCount gs:Int) := by
-        rw [uniform_second_sum s gs tailUniform]
-        cases s <;> simp [Sign.exponent]
-      have pairs : (kernelMoments ((false,s)::gs)).orderedPairs =
-          (kernelMoments gs).orderedPairs+(secondCount gs:Int) := by
-        change (kernelMoments gs).orderedPairs+s.exponent*(kernelMoments gs).secondSum = _
-        rw [signedCount]
-      rw [pairs]
-      refine ⟨by omega,?_⟩
+    · change sg = s at head
+      subst sg
+      have pairs : (s.exponent*h.exponent)*(kernelMoments ((false,s)::gs)).orderedPairs =
+          (s.exponent*h.exponent)*(kernelMoments gs).orderedPairs+(secondCount gs:Int) := by
+        change (s.exponent*h.exponent)*((kernelMoments gs).orderedPairs+s.exponent*(kernelMoments gs).secondSum) = _
+        rw [second_sum_of_fixed_signs s h gs tailFixed]
+        cases s <;> cases h <;> simp [Sign.exponent] <;> grind only
+      refine ⟨by rw [pairs]; omega,?_⟩
       intro zero
+      rw [zero,Int.mul_zero] at pairs
       have noSecond : secondCount gs = 0 := by omega
-      obtain ⟨n,m,shape⟩ := tailOrder (by omega)
+      have zeroTail : (kernelMoments gs).orderedPairs = 0 := by
+        have product : (s.exponent*h.exponent)*(kernelMoments gs).orderedPairs = 0 := by omega
+        cases s <;> cases h <;> simpa [Sign.exponent] using product
+      obtain ⟨n,m,shape⟩ := tailOrder zeroTail
       have exactCount : secondCount gs = n := by
         rw [shape]
         simp [secondCount,List.filter_append]
@@ -349,14 +354,24 @@ private theorem uniform_order (s : Sign) (letters : List KernelLetter)
       refine ⟨0,m+1,?_⟩
       rw [List.replicate_zero,List.nil_append,List.replicate_succ]
       exact congrArg ((false,s)::·) (by simpa [none] using shape)
-    · change 0 ≤ (kernelMoments gs).orderedPairs ∧
+    · change sg = h at head
+      subst sg
+      change 0 ≤ (s.exponent*h.exponent)*(kernelMoments gs).orderedPairs ∧
         ((kernelMoments gs).orderedPairs = 0 → _)
       refine ⟨tailNonneg,fun zero => ?_⟩
       obtain ⟨n,m,shape⟩ := tailOrder zero
       refine ⟨n+1,m,?_⟩
       rw [List.replicate_succ,List.cons_append,← shape]
 
-private theorem lettersWord_replicate (g : KernelLetter) (n : Nat) :
+/-- With a fixed sign for each generator, a vanishing ordered-pair count
+forces all second-generator letters to precede the first-generator letters. -/
+theorem kernelOrders_shape_of_zero_of_fixed_signs (s h : Sign) (letters : List KernelLetter)
+    (fixed : ∀ g ∈ letters, g.2 = if g.1 then h else s)
+    (zero : (kernelMoments letters).orderedPairs = 0) :
+    ∃ n m : Nat, letters = List.replicate n (true,h) ++ List.replicate m (false,s) :=
+  (order_of_fixed_signs s h letters fixed).2 zero
+
+theorem kernelLettersWord_replicate (g : KernelLetter) (n : Nat) :
     kernelLettersWord (List.replicate n g) = (List.replicate n (kernelWord g.1 g.2)).flatten := by
   induction n with
   | zero => rfl
@@ -365,7 +380,7 @@ private theorem lettersWord_replicate (g : KernelLetter) (n : Nat) :
       kernelWord g.1 g.2 ++ (List.replicate n (kernelWord g.1 g.2)).flatten
     rw [ih]
 
-private theorem lettersWord_append (u v : List KernelLetter) :
+theorem kernelLettersWord_append (u v : List KernelLetter) :
     kernelLettersWord (u++v) = kernelLettersWord u++kernelLettersWord v := by
   simp [kernelLettersWord,List.flatMap_append]
 
@@ -378,10 +393,14 @@ theorem normalized_fifthPower_isUnknot_of_uniform_kernel_letters
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
     IsUnknot ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ := by
   have nonpos := kernelOrders_orderedPairs_nonpos_of_unitJones v letters factor unit
-  obtain ⟨nonneg,order⟩ := uniform_order s letters uniform
+  have fixed (g : KernelLetter) (mem : g ∈ letters) : g.2 = if g.1 then s else s := by
+    simpa using uniform g mem
+  obtain ⟨orientedNonneg,order⟩ := order_of_fixed_signs s s letters fixed
+  have nonneg : 0 ≤ (kernelMoments letters).orderedPairs := by
+    cases s <;> simpa [Sign.exponent] using orientedNonneg
   obtain ⟨n,r,shape⟩ := order (Int.le_antisymm nonpos nonneg)
   apply normalized_fifthPower_isUnknot_of_reverse_twoRun_kernel_factor v s s r n ?_ unit
-  rwa [shape,lettersWord_append,lettersWord_replicate,lettersWord_replicate,ArtinWord.ofWord_append,
+  rwa [shape,kernelLettersWord_append,kernelLettersWord_replicate,kernelLettersWord_replicate,ArtinWord.ofWord_append,
     ArtinWord.ofWord_append] at factor
 
 /-- Uniform signed letters in the mirrored kernel give the corresponding

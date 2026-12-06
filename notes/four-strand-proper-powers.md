@@ -657,3 +657,25 @@ such a factor consequently has `V = 0` and `p-q` equal to zero or
 one. The result also holds for the mirrored squared generators at
 the negative reference. Lean kernel replay and the axiom audit
 passed for both changed modules.
+
+### Mixed signs and short lists of squared runs
+
+`Proofs/FourStrandFoldKernelRunMoments.lean` expands a list of runs
+written in `X²` and `Y²` and evaluates its signed ordered-pair count
+without expanding matrices. Three alternating nonempty runs have
+one nonzero product contributing to the count. The same holds for
+four nonempty runs in `Y,X,Y,X` order. Both orders contradict the
+zero ordered-pair condition for unit Jones. Lean checks the mirrored
+obstructions as well.
+
+When each squared generator has a fixed sign, each contributing
+ordered pair has the same sign, even if the two generators have
+opposite signs. The zero count forces every second-generator letter
+to precede every first-generator letter. Unit Jones in that order
+implies unknot closure by the reverse two-run theorem. This applies
+to arbitrary run lengths and to the mirrored kernel.
+
+In the forward four-run order `X^(2*a) Y^(2*b) X^(2*c) Y^(2*d)`,
+Lean specializes the two derivatives to `a*(b+d)+c*d = 0` and
+`(a+c)-(b+d)` equal to zero or one. The changed modules passed
+kernel replay, the permitted-axiom audit, and task lint.
