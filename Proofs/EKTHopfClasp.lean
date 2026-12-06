@@ -169,9 +169,23 @@ private theorem basisTrace_eq (a : Rat) (ha : a ≠ 0) (fixed : List (Smoothing 
     rw [← ih m, ← ih (Strands4.model.appendSmoothing m (c.index,true)).2]
     rfl
 
+/-- Evaluate a fixed clasp basis closure from any boundary matching. -/
+def claspBasisEvaluationFrom (a : Rat) (w : BraidWord 3) (leftCap rightCap : Bool)
+    (m : Fin 14) : Rat :=
+  (basisTrace a (basisClosure leftCap rightCap) w)[m.val]!
+
+theorem claspBasisEvaluationFrom_cons (a : Rat) (c : Crossing 3) (w : BraidWord 3)
+    (leftCap rightCap : Bool) (m : Fin 14) :
+    claspBasisEvaluationFrom a (c :: w) leftCap rightCap m =
+      let step := Strands4.model.appendSmoothing m (c.index,true)
+      a ^ c.sign.exponent * claspBasisEvaluationFrom a w leftCap rightCap m +
+        a ^ (-c.sign.exponent) * TwoPassTrace.loopValue a ^ step.1 *
+          claspBasisEvaluationFrom a w leftCap rightCap step.2 := by
+  simp only [claspBasisEvaluationFrom, basisTrace, List.foldr_cons, lookup_basis]
+
 /-- Evaluate a fixed clasp basis closure with one scalar per boundary matching. -/
 def claspBasisEvaluation (a : Rat) (w : BraidWord 3) (leftCap rightCap : Bool) : Rat :=
-  (basisTrace a (basisClosure leftCap rightCap) w)[Strands4.model.identity.val]!
+  claspBasisEvaluationFrom a w leftCap rightCap Strands4.model.identity
 
 private theorem evaluate_basisFold (a : Rat) (ha : a ≠ 0) (fixed : List (Smoothing 3))
     (states : List (List (Smoothing 3) × Int)) (acc : Polynomial) :
@@ -188,7 +202,8 @@ private theorem evaluate_basisFold (a : Rat) (ha : a ≠ 0) (fixed : List (Smoot
 
 theorem claspBasisEvaluation_correct (a : Rat) (ha : a ≠ 0) (w : BraidWord 3) (leftCap rightCap : Bool) :
     claspBasisEvaluation a w leftCap rightCap = evaluate a (claspBasisPolynomialFor w leftCap rightCap) := by
-  rw [claspBasisEvaluation, basisTrace_eq a ha, claspBasisPolynomialFor, evaluate_basisFold a ha]
+  rw [claspBasisEvaluation, claspBasisEvaluationFrom, basisTrace_eq a ha, claspBasisPolynomialFor,
+    evaluate_basisFold a ha]
   simp only [basisSum, show evaluate a [] = 0 from rfl, Rat.zero_add]
 
 private def add (p q : Polynomial) : Polynomial := addShift p q 0 1

@@ -19,14 +19,14 @@ private abbrev Directions := Fin 4 → Bool
 
 private def initial : Directions := fun j => j.val % 2 == 0
 
-private def orientStep (state : Int × Directions) (c : Crossing 3) : Int × Directions :=
+def orientStep (state : Int × Directions) (c : Crossing 3) : Int × Directions :=
   let (w,d) := state
   let left := c.index.castSucc
   let right := c.index.succ
   (w + if d left = d right then c.sign.exponent else -c.sign.exponent,
    fun j => if j = left then d right else if j = right then d left else d j)
 
-private def orientation (w : BraidWord 3) : Int × Directions := w.foldl orientStep (0,initial)
+def orientation (w : BraidWord 3) : Int × Directions := w.foldl orientStep (0,initial)
 
 /-- A crossing insertion has oriented deletion when its two strands
 point the same way at the cut. -/
@@ -48,7 +48,7 @@ theorem parallel_insertion_orientation (cut : ClaspCut) (gap : Fin 3) (sign : Si
   revert cut gap
   cases sign <;> decide +kernel
 
-private def reconnectionWrithe (cut : ClaspCut) (gap : Fin 3) (sign : Sign) : Int :=
+def reconnectionWrithe (cut : ClaspCut) (gap : Fin 3) (sign : Sign) : Int :=
   ll₂Writhe + (orientation (claspInsertion cut gap sign)).1 - (orientation claspWord).1
 
 /-- The clasp pairing for the two checked tangle vectors, normalized

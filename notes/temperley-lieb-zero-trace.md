@@ -660,3 +660,19 @@ Lean checks all 24 evaluations and excludes unit Jones in this diagram
 family. The scope is a single crossing in the clasp with both tangle
 boxes fixed. The Fox obstruction and clasp exclusion passed module
 kernel replay. The new results use only the permitted axioms.
+
+## Arbitrary twist blocks in one clasp gap
+
+`EKTClaspTwistTransfer.lean` splits the bracket of a block of crossings
+at one gap into two scalar channels. The checked four-strand matching
+table gives the relation `E² = D E` for the cap operator, where `D` is
+the bracket loop value. The closed formula only needs the bracket of
+the original clasp and the value of the clasp with a fixed cap at the
+gap.
+
+`EKTClaspTwistReconnection.lean` applies this formula at all twelve
+parallel-oriented sites, with both tangle boxes fixed. Every even block
+has normalized value minus two at bracket parameter one. Every odd
+block has strictly negative normalized value at parameter two. This
+excludes unit Jones for any length and any sequence of crossing signs
+within a single block.
