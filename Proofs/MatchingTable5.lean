@@ -71,4 +71,9 @@ theorem loops_le_one (m : Fin (41+1)) (i : Fin 4) :
     (model.appendSmoothing m (i, true)).1 ≤ 1 :=
   table.toModel_loops_le_one 4 41 identityChecked rowsChecked m i
 
+theorem capLoop_fixed (m : Fin 42) (i : Fin 4)
+    (loops : (model.appendSmoothing m (i,true)).1 ≠ 0) :
+    (model.appendSmoothing m (i,true)).2 = m :=
+  table.toModel_fixedCapLoops 4 41 identityChecked rowsChecked (by decide +kernel) (by decide +kernel) m i loops
+
 end Jones.BoundaryMatchingTransfer.Strands5
