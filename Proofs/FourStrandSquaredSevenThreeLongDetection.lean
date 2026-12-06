@@ -42,8 +42,68 @@ private theorem exactThreePositions (a b c d e f g : KernelRun)
   rw [← mem,eq]
   simp
 
+/-- The nineteen position triples up to reversal and duality of the
+first six runs. Positions are numbered from zero. -/
+def sevenThreeLongRepresentatives : List (Fin 7 × Fin 7 × Fin 7) :=
+  [(0,1,2), (0,1,3), (0,1,4), (0,1,5), (0,1,6), (0,2,3), (0,2,4),
+   (0,2,5), (0,2,6), (0,3,4), (0,3,6), (0,4,6), (0,5,6), (1,2,3),
+   (1,2,4), (1,2,6), (1,3,6), (1,4,6), (2,3,6)]
+
+private def dualPosition (i : Fin 7) : Fin 7 :=
+  if i.val < 6 then ⟨5-i.val,by omega⟩ else 6
+
+private def dualTriple (i j k : Fin 7) : Fin 7 × Fin 7 × Fin 7 :=
+  if k=6 then (dualPosition j,dualPosition i,6) else (dualPosition k,dualPosition j,dualPosition i)
+
+/-- Every checked representative gives an ordered triple of positions. -/
+theorem sevenThreeLongRepresentative_ordered (i j k : Fin 7) (mem : (i,j,k) ∈ sevenThreeLongRepresentatives) :
+    i.val < j.val ∧ j.val < k.val := by
+  revert i j k
+  decide +kernel
+
+private theorem representative_cover (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val) :
+    (i,j,k) ∈ sevenThreeLongRepresentatives ∨ dualTriple i j k ∈ sevenThreeLongRepresentatives := by
+  revert i j k
+  decide +kernel
+
+private theorem dual_w_abs (a b c d e f g : KernelRun) :
+    ∀ h : Fin 7, (sevenSquaredSignedExponents f.dual e.dual d.dual c.dual b.dual a.dual g h).natAbs =
+      (sevenSquaredSignedExponents a b c d e f g (dualPosition h)).natAbs := by
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero]
+  change f.dual.signedCopies.natAbs = f.signedCopies.natAbs ∧
+    e.dual.signedCopies.natAbs = e.signedCopies.natAbs ∧
+    d.dual.signedCopies.natAbs = d.signedCopies.natAbs ∧
+    c.dual.signedCopies.natAbs = c.signedCopies.natAbs ∧
+    b.dual.signedCopies.natAbs = b.signedCopies.natAbs ∧
+    a.dual.signedCopies.natAbs = a.signedCopies.natAbs ∧ g.signedCopies.natAbs = g.signedCopies.natAbs ∧ True
+  simp [KernelRun.dual_signedCopies,Int.natAbs_neg]
+
+private theorem dualTriple_members (i j k h : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val) :
+    dualPosition h=i ∨ dualPosition h=j ∨ dualPosition h=k ↔
+      h=(dualTriple i j k).1 ∨ h=(dualTriple i j k).2.1 ∨ h=(dualTriple i j k).2.2 := by
+  revert i j k h
+  decide +kernel
+
+private theorem first_not_unit_at
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val) (verified : sevenThreeLongSlice i j k = true)
+    (longAt : ∀ h, 2 < (sevenSquaredSignedExponents a b c d e f g h).natAbs ↔ h=i ∨ h=j ∨ h=k)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  apply normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice v a b c d e f g
+    ha hb hc hd he hf hg positive i j k ij jk verified _ _ factor
+  · exact ⟨(longAt i).mpr (Or.inl rfl), (longAt j).mpr (Or.inr (Or.inl rfl)),
+      (longAt k).mpr (Or.inr (Or.inr rfl))⟩
+  · intro h hi hj hk
+    have noLong : ¬ 2 < (sevenSquaredSignedExponents a b c d e f g h).natAbs := fun hLong => by
+      simpa [hi,hj,hk] using (longAt h).mp hLong
+    omega
+
 private theorem first_not_unit
-    (verified : ∀ i j k : Fin 7, i.val < j.val → j.val < k.val → sevenThreeLongSlice i j k = true)
+    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → sevenThreeLongSlice i j k = true)
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
@@ -52,17 +112,38 @@ private theorem first_not_unit
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
   obtain ⟨i,j,k,ij,jk,longAt⟩ := exactThreePositions a b c d e f g count
-  apply normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice v a b c d e f g
-    ha hb hc hd he hf hg positive i j k ij jk (verified i j k ij jk) _ _ factor
-  · exact ⟨(longAt i).mpr (Or.inl rfl), (longAt j).mpr (Or.inr (Or.inl rfl)),
-      (longAt k).mpr (Or.inr (Or.inr rfl))⟩
-  · intro h hi hj hk
-    have noLong : ¬ 2 < (sevenSquaredSignedExponents a b c d e f g h).natAbs := fun hLong => by
-      simpa [hi,hj,hk] using (longAt h).mp hLong
-    omega
+  rcases representative_cover i j k ij jk with direct | reflected
+  · exact first_not_unit_at v a b c d e f g ha hb hc hd he hf hg positive
+      i j k ij jk (verified i j k direct) longAt factor
+  · intro unit
+    let reflectedSeed := squaredRunsSeed [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g]
+    have reflectedUnit := squared_first_seven_unitJones_dual_prefix v a b c d e f g hg factor unit
+    have reflectedPositive : ∀ r ∈ [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g], 0 < r.copies := by
+      intro r mem
+      simp only [List.mem_cons,List.mem_nil_iff,or_false] at mem
+      rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact positive f (by simp)
+      · exact positive e (by simp)
+      · exact positive d (by simp)
+      · exact positive c (by simp)
+      · exact positive b (by simp)
+      · exact positive a (by simp)
+      · exact positive r (by simp)
+    let t := dualTriple i j k
+    obtain ⟨ordered₁,ordered₂⟩ := sevenThreeLongRepresentative_ordered t.1 t.2.1 t.2.2 reflected
+    have reflectedLong (h : Fin 7) :
+        2 < (sevenSquaredSignedExponents f.dual e.dual d.dual c.dual b.dual a.dual g h).natAbs ↔
+          h=t.1 ∨ h=t.2.1 ∨ h=t.2.2 := by
+      rw [dual_w_abs, longAt]
+      exact dualTriple_members i j k h ij jk
+    exact first_not_unit_at reflectedSeed f.dual e.dual d.dual c.dual b.dual a.dual g
+      (by simp [KernelRun.dual,hf]) (by simp [KernelRun.dual,he]) (by simp [KernelRun.dual,hd])
+      (by simp [KernelRun.dual,hc]) (by simp [KernelRun.dual,hb]) (by simp [KernelRun.dual,ha]) hg
+      reflectedPositive t.1 t.2.1 t.2.2 ordered₁ ordered₂ (verified t.1 t.2.1 t.2.2 reflected)
+      reflectedLong rfl reflectedUnit
 
 private theorem second_not_unit
-    (verified : ∀ i j k : Fin 7, i.val < j.val → j.val < k.val → sevenThreeLongSlice i j k = true)
+    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → sevenThreeLongSlice i j k = true)
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = true) (hb : b.second = false) (hc : c.second = true)
     (hd : d.second = false) (he : e.second = true) (hf : f.second = false) (hg : g.second = true)
@@ -94,9 +175,9 @@ private theorem second_not_unit
 private theorem other_side {a b : Bool} (different : a ≠ b) : b = !a := by
   cases a <;> cases b <;> simp_all
 
-/-- The three-long-run checks suffice for either alternating generator order. -/
-theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_certificate
-    (verified : ∀ i j k : Fin 7, i.val < j.val → j.val < k.val → sevenThreeLongSlice i j k = true)
+/-- The nineteen representative checks suffice for either alternating generator order. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_representatives
+    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → sevenThreeLongSlice i j k = true)
     (v : BraidWord 3) (a b c d e f g : KernelRun) (alt : Alternating a [b,c,d,e,f,g])
     (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
     (count : ([a,b,c,d,e,f,g].filter fun r => 2 < r.copies).length = 3)
@@ -127,5 +208,17 @@ theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of
               · exact second_not_unit verified v a b c d e f g
                   ha (by simpa [ha] using hb) (hc.trans ha) (by simpa [ha] using hd) (he.trans ha)
                   (by simpa [ha] using hf) (hg.trans ha) positive count factor
+
+/-- The three-long-run checks suffice for either alternating generator order. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_certificate
+    (verified : ∀ i j k : Fin 7, i.val < j.val → j.val < k.val → sevenThreeLongSlice i j k = true)
+    (v : BraidWord 3) (a b c d e f g : KernelRun) (alt : Alternating a [b,c,d,e,f,g])
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (count : ([a,b,c,d,e,f,g].filter fun r => 2 < r.copies).length = 3)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_representatives
+    (fun i j k mem => let ⟨ij,jk⟩ := sevenThreeLongRepresentative_ordered i j k mem; verified i j k ij jk)
+    v a b c d e f g alt positive count factor
 
 end Jones.TL₄.FoldKernelTransfer

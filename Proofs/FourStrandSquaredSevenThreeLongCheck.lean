@@ -3,10 +3,11 @@ import Proofs.FourStrandSquaredSevenDerivativePolynomial
 /-!
 # Finite second-derivative checks for three longer squared runs
 
-For each area curve, the exponent residues are periodic with period
-`16*d`, where `d` is the denominator of its parameterization. Only
-integral residues that pass both modular trace tests need a polynomial
-root check. The original signed exponents are then tested at the roots.
+The checker first tries the derivative polynomial in the original
+parameter. For a zero polynomial or a large root bound, it can use the
+residue checks instead. The exponent residues are periodic with period
+`16*d`, where `d` is the denominator of the parameterization. Only
+integral residues passing both modular trace tests need a root check.
 -/
 
 namespace Jones.TL₄.FoldKernelTransfer
@@ -56,14 +57,48 @@ private theorem storedNumerators_eq (n : Numerators) : storedNumerators n = n :=
 private def acceptsResidue17 (i j : Fin 7) (n : Numerators) (d r : Int) : Bool :=
   (n i).eval r % d == 0 && (n j).eval r % d == 0 && sevenSquaredTraceTest17 (exponentShape n d r)
 
+private def acceptsRoot (i j k : Fin 7) (n : Numerators) (d t : Int) : Bool :=
+  let w := exponentShape n d t
+  (n i).eval t % d == 0 && (n j).eval t % d == 0 && threeLong i j k w && sevenSquaredNecessaryTests w
+
+private def excludesCurveByRoots (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
+  let polynomial := sevenSquaredCurveDerivativePolynomial n d
+  match polynomial.integerRootBound with
+  | none => false
+  | some bound =>
+    if bound > 64 then false else
+      match polynomial.integerRoots with
+      | none => false
+      | some roots => roots.all fun t => !(acceptsRoot i j k n d t)
+
+private theorem excludesCurveByRoots_sound (i j k : Fin 7) (n : Numerators) (d t : Int)
+    (checked : excludesCurveByRoots i j k n d = true)
+    (root : HornerPolynomial.eval t (sevenSquaredCurveDerivativePolynomial n d) = 0) :
+    acceptsRoot i j k n d t = false := by
+  unfold excludesCurveByRoots at checked
+  cases h : (sevenSquaredCurveDerivativePolynomial n d).integerRootBound with
+  | none => simp [h] at checked
+  | some B =>
+    by_cases large : B > 64
+    · simp [h,large] at checked
+    · cases roots : (sevenSquaredCurveDerivativePolynomial n d).integerRoots with
+      | none => simp [h,large,roots] at checked
+      | some xs =>
+        simp only [h,large,ite_false,roots] at checked
+        have mem := (HornerPolynomial.mem_integerRoots roots).mpr root
+        simpa using List.all_eq_true.mp checked t mem
+
+private def excludesCurveByResidues (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
+  (List.range (4*d).toNat).all fun u =>
+    if acceptsResidue17 i j n d u then
+      (List.range 4).all fun v => excludesResidue i j k n d (u + 4*d*v)
+    else true
+
 private def excludesCurve (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
   let n := storedNumerators (sevenSquaredThreeNumerator i j k p z f)
   let d := f.denominator
   if canBeLong (n i) d && canBeLong (n j) d && canBeLong (n k) d then
-    (List.range (4*d).toNat).all fun u =>
-      if acceptsResidue17 i j n d u then
-        (List.range 4).all fun v => excludesResidue i j k n d (u + 4*d*v)
-      else true
+    excludesCurveByRoots i j k n d || excludesCurveByResidues i j k n d
   else true
 
 /-- Check both alternating differences for one short-exponent template. -/
@@ -182,14 +217,23 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
     rw [← wd] at longRun
     exact canBeLong_of_long (n h) d₀ t longRun
   have slice := List.all_eq_true.mp (List.all_eq_true.mp p_checked z zMem) curve curveMem
-  have grid : (List.range (4*d₀).toNat).all (fun u =>
-      if acceptsResidue17 i j n d₀ u then
-        (List.range 4).all (fun v => excludesResidue i j k n d₀ (u + 4*d₀*v)) else true) = true := by
+  have coverage : excludesCurveByRoots i j k n d₀ = true ∨ excludesCurveByResidues i j k n d₀ = true := by
     rcases long with ⟨li,lj,lk⟩
     unfold excludesCurve at slice
     simp only [storedNumerators_eq] at slice
     change (if canBeLong (n i) d₀ && canBeLong (n j) d₀ && canBeLong (n k) d₀ then _ else true) = true at slice
-    simpa only [potential i li,potential j lj,potential k lk,Bool.true_and,ite_true] using slice
+    simpa only [potential i li,potential j lj,potential k lk,Bool.true_and,ite_true,Bool.or_eq_true] using slice
+  have full : threeLong i j k w = true := by
+    rcases long with ⟨li,lj,lk⟩
+    simp only [threeLong,Bool.and_eq_true,decide_eq_true_eq]
+    exact ⟨⟨li,lj⟩,lk⟩
+  rcases coverage with direct | residuesChecked
+  · have integral (h : Fin 7) : (n h).eval t % d₀ = 0 :=
+      (exponentShape_shift n 16 d₀ r q dn h).1.trans (exponents h).1
+    have root := sevenSquaredCurveDerivativePolynomial_root_of_residue n d₀ r q dn integral rootAtRepresentative
+    have reject := excludesCurveByRoots_sound i j k n d₀ t direct root
+    simp [acceptsRoot,integral,wd,full,passing] at reject
+  unfold excludesCurveByResidues at residuesChecked
   let u := r₀ % (4*d₀)
   let v₀ := r₀ / (4*d₀)
   have du : 0 < 4*d₀ := by omega
@@ -221,7 +265,7 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
     have vmem : v₀.toNat ∈ List.range 4 := List.mem_range.mpr (by omega)
     have ucast := Int.toNat_of_nonneg ulo
     have vcast := Int.toNat_of_nonneg vlo
-    have ucheck := List.all_eq_true.mp grid u.toNat umem
+    have ucheck := List.all_eq_true.mp residuesChecked u.toNat umem
     simp only [ucast, accepted17, ite_true] at ucheck
     have vcheck := List.all_eq_true.mp ucheck v₀.toNat vmem
     simpa only [vcast, ← ur] using vcheck
@@ -233,10 +277,6 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
   have exclude := excludesResidue_sound i j k n d₀ r₀ q₀ checked accepted root
   unfold passesAtRoot at exclude
   rw [← td,wd] at exclude
-  have full : threeLong i j k w = true := by
-    rcases long with ⟨li,lj,lk⟩
-    simp only [threeLong,Bool.and_eq_true,decide_eq_true_eq]
-    exact ⟨⟨li,lj⟩,lk⟩
   simp [full,passing] at exclude
 
 end Jones.TL₄.FoldKernelTransfer

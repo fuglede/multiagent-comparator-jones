@@ -1,6 +1,6 @@
 import Proofs.FourStrandSquaredSevenThreeLongArea
 import Proofs.FourStrandSquaredRunDerivatives
-import Proofs.IntegerPolynomialHorner
+import Proofs.IntegerPolynomialDenominators
 
 /-!
 # The second Burau derivative on a seven-run parameter curve
@@ -51,6 +51,122 @@ theorem eval_sevenSquaredDerivativePolynomial (numerator : Fin 7 → ExponentQua
       (HornerPolynomial.eval_const k) (HornerPolynomial.eval_add k) (HornerPolynomial.eval_sub k)
       (HornerPolynomial.eval_mul k), signedSquaredRunSecondScaled_eq_transfer]
   simp [forwardSeven, ExponentQuadratic.eval_residuePolynomial, hd]
+
+open scoped Rat
+
+private theorem divInt_one (a : Int) : a /. 1 = (a : Rat) := by
+  simpa only [DenominatorPolynomial.eval, DenominatorPolynomial.const, HornerPolynomial.eval_const, Int.pow_zero]
+    using DenominatorPolynomial.eval_const 0 1 a
+
+private def exponentPolynomial (p : ExponentQuadratic) : HornerPolynomial :=
+  if p.quadratic = 0 then
+    if p.linear = 0 then HornerPolynomial.const p.constant else ⟨[p.constant,p.linear]⟩
+  else ⟨[p.constant,p.linear,p.quadratic]⟩
+
+private theorem eval_exponentPolynomial (p : ExponentQuadratic) (t : Int) :
+    (exponentPolynomial p).eval t = p.eval t := by
+  by_cases a : p.quadratic = 0
+  · by_cases b : p.linear = 0
+    · simp [ExponentQuadratic.eval,exponentPolynomial,a,b]
+    · have value : HornerPolynomial.eval t ⟨[p.constant,p.linear]⟩ = p.linear*t+p.constant := by
+        change p.constant + t * (p.linear + t * 0) = _
+        grind only
+      simp [ExponentQuadratic.eval,exponentPolynomial,a,b,value]
+  · simp [ExponentQuadratic.eval,exponentPolynomial,a]
+
+private def exponentFraction (p : ExponentQuadratic) (d : Int) : DenominatorPolynomial d :=
+  if p.quadratic = 0 ∧ p.linear = 0 ∧ p.constant % d = 0 then
+    DenominatorPolynomial.const d (p.constant / d)
+  else ⟨exponentPolynomial p,1⟩
+
+private theorem eval_exponentFraction (p : ExponentQuadratic) (d t : Int) (hd : d ≠ 0) :
+    DenominatorPolynomial.eval t (exponentFraction p d) = p.eval t /. d := by
+  unfold exponentFraction
+  split
+  · rename_i h
+    obtain ⟨a,b,integral⟩ := h
+    have dmul : p.constant = (p.constant / d) * d := by
+      have := Int.emod_add_ediv_mul p.constant d
+      rw [integral, Int.zero_add] at this
+      exact this.symm
+    calc
+      _ = ((p.constant / d : Int) : Rat) := DenominatorPolynomial.eval_const _ _ _
+      _ = (p.constant / d) /. 1 := (divInt_one _).symm
+      _ = (p.constant / d) * d /. d := by
+        simpa using (Rat.divInt_mul_right (n := p.constant / d) (d := 1) hd).symm
+      _ = _ := by rw [← dmul]; simp [ExponentQuadratic.eval,a,b]
+  · simp [DenominatorPolynomial.eval,eval_exponentPolynomial,Int.pow_one]
+
+private def curveDerivativeFraction (numerator : Fin 7 → ExponentQuadratic) (d : Int) : DenominatorPolynomial d :=
+  SecondTraceJet.traceSecond (DenominatorPolynomial.const d)
+    (forwardSeven fun h => exponentFraction (numerator h) d) + DenominatorPolynomial.const d 6
+
+/-- The numerator of the derivative obstruction as a polynomial in the
+original curve parameter. Powers of a single denominator are cleared
+over the entire curve. -/
+def sevenSquaredCurveDerivativePolynomial (numerator : Fin 7 → ExponentQuadratic) (d : Int) :
+    HornerPolynomial :=
+  if d = 1 then
+    SecondTraceJet.traceSecond HornerPolynomial.const (forwardSeven fun h => exponentPolynomial (numerator h)) +
+      HornerPolynomial.const 6
+  else (curveDerivativeFraction numerator d).numerator
+
+private theorem forwardSeven_map (f : A → B) (w : Fin 7 → A) :
+    (forwardSeven w).map (fun r => (r.1,f r.2)) = forwardSeven (fun h => f (w h)) := rfl
+
+/-- At every integral point of the curve, the numerator vanishes exactly
+when the scaled derivative equals the unit-Jones target. -/
+theorem eval_sevenSquaredCurveDerivativePolynomial_eq_zero_iff
+    (numerator : Fin 7 → ExponentQuadratic) (d t : Int) (hd : d ≠ 0) (w : Fin 7 → Int)
+    (exponents : ∀ h, (numerator h).eval t = d*w h) :
+    HornerPolynomial.eval t (sevenSquaredCurveDerivativePolynomial numerator d) = 0 ↔
+      signedSquaredRunSecondScaled (forwardSeven w) = -6 := by
+  unfold sevenSquaredCurveDerivativePolynomial
+  split
+  · rename_i dOne
+    have value (h : Fin 7) : HornerPolynomial.eval t (exponentPolynomial (numerator h)) = w h := by
+      rw [eval_exponentPolynomial,exponents h,dOne,Int.one_mul]
+    rw [HornerPolynomial.eval_add,HornerPolynomial.eval_const,
+      SecondTraceJet.map_traceSecond (HornerPolynomial.eval t) HornerPolynomial.const id
+        (HornerPolynomial.eval_const t) (HornerPolynomial.eval_add t) (HornerPolynomial.eval_sub t)
+        (HornerPolynomial.eval_mul t), forwardSeven_map]
+    simp only [value, ← signedSquaredRunSecondScaled_eq_transfer]
+    change signedSquaredRunSecondScaled (forwardSeven w) + 6 = 0 ↔ _
+    omega
+  · rw [← DenominatorPolynomial.eval_eq_zero_iff t _ hd,
+      curveDerivativeFraction, DenominatorPolynomial.eval_add t _ _ hd, DenominatorPolynomial.eval_const,
+      SecondTraceJet.map_traceSecond (DenominatorPolynomial.eval t) (DenominatorPolynomial.const d)
+        (fun a : Int => (a : Rat)) (DenominatorPolynomial.eval_const t d)
+        (fun a b => DenominatorPolynomial.eval_add t a b hd) (fun a b => DenominatorPolynomial.eval_sub t a b hd)
+        (DenominatorPolynomial.eval_mul t), forwardSeven_map]
+    have exactExponent (h : Fin 7) : DenominatorPolynomial.eval t (exponentFraction (numerator h) d) = (w h : Rat) := by
+      rw [eval_exponentFraction _ _ _ hd, exponents h]
+      simpa [divInt_one] using (Rat.divInt_mul_left (n := w h) (d := 1) hd)
+    simp only [exactExponent]
+    have mapInt := SecondTraceJet.map_traceSecond (fun a : Int => (a : Rat)) id (fun a : Int => (a : Rat))
+      (fun _ => rfl) Rat.intCast_add Rat.intCast_sub Rat.intCast_mul (forwardSeven w)
+    rw [forwardSeven_map, ← signedSquaredRunSecondScaled_eq_transfer] at mapInt
+    rw [← mapInt]
+    change ((signedSquaredRunSecondScaled (forwardSeven w) : Rat) + ((6 : Int) : Rat) = 0) ↔ _
+    rw [← Rat.intCast_add, Rat.intCast_eq_zero_iff]
+    omega
+
+/-- The residue polynomial and the whole-curve numerator have the same
+roots at integral exponents. -/
+theorem sevenSquaredCurveDerivativePolynomial_root_of_residue
+    (numerator : Fin 7 → ExponentQuadratic) (d r q : Int) (hd : d ≠ 0)
+    (integral : ∀ h, (numerator h).eval (r + 16*d*q) % d = 0)
+    (root : HornerPolynomial.eval q (sevenSquaredDerivativePolynomial numerator d r) = 0) :
+    HornerPolynomial.eval (r + 16*d*q) (sevenSquaredCurveDerivativePolynomial numerator d) = 0 := by
+  let t := r + 16*d*q
+  let w (h : Fin 7) := (numerator h).eval t / d
+  have actual (h : Fin 7) : (numerator h).eval t = d*w h := by
+    have div := (Int.emod_add_ediv_mul ((numerator h).eval t) d).symm
+    rwa [Int.mul_comm, integral h, Int.zero_add] at div
+  apply (eval_sevenSquaredCurveDerivativePolynomial_eq_zero_iff numerator d t hd w actual).mpr
+  rw [eval_sevenSquaredDerivativePolynomial _ _ _ _ hd] at root
+  change signedSquaredRunSecondScaled (forwardSeven w) + 6 = 0 at root
+  omega
 
 private theorem parameter_shift (d t r : Int) (same : t % (16*d) = r % (16*d)) :
     t = r + 16*d*(t/(16*d) - r/(16*d)) := by

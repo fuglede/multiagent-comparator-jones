@@ -1158,3 +1158,26 @@ runs. Both modules and their axiom audit passed. A single template at
 positions `(0,2,6)` reduced in the kernel. A complete 64-template batch
 exceeded the local 38-second test limit, and the full certificate remains
 unchecked.
+
+Prefix duality acts on the long positions by `(0 5)(1 4)(2 3)` and fixes
+position six. Lean checks coverage by nineteen ordered triples, and
+`normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_representatives`
+uses this reduced certificate for both generator orders.
+
+The rank-one area solver now divides a linear equation by the gcd of
+its two variable coefficients and checks that the constant is divisible.
+For the remaining rank-one equations it takes the free exponent modulo
+the absolute value of the other variable's linear coefficient. For each
+integral residue, substitution gives an integral parameterization with
+denominator one. Lean proves every integer area solution is covered.
+
+The whole-curve derivative polynomial gives a second way to make the
+finite check. A shared denominator is cleared by tracking its power per
+intermediate polynomial. Lean proves specialization agrees with the
+scaled trace derivative at every integral point. The checker uses plain
+integer polynomial operations when the denominator is one. It tries
+the residue checks if the direct polynomial vanishes identically or has
+a root bound greater than 64. On four fixed templates at `(0,2,6)`,
+measured kernel replay fell from 11.17 seconds to 8.76 seconds with the
+integral curves and to 3.04 seconds with the direct polynomial. The
+full nineteen-slice certificate still needs kernel verification.

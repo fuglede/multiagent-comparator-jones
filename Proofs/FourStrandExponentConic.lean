@@ -57,13 +57,25 @@ private def splitCurves (B C D : Int) : List ExponentCurve :=
       if u≠0 && t%u=0 then some ⟨1,ExponentQuadratic.const (u-C),ExponentQuadratic.const (t/u-B)⟩
       else none
 
-private def rankOneCurves (A B C D : Int) : List ExponentCurve :=
+private def integralRankOneCurve (A B D d r : Int) : ExponentCurve :=
+  ⟨1, ⟨0,d,r⟩, ⟨A*d,2*A*r+B,(A*r*r+B*r+D)/d⟩⟩
+
+private def integralRankOneCurves (A B C D : Int) : List ExponentCurve :=
   if C=0 then (sevenSquaredAreaRoots A B D).map fun u =>
     ⟨1,ExponentQuadratic.const u,ExponentQuadratic.linearTerm 1⟩
   else
-    let d := (C.natAbs : Int)
+    let d := C.natAbs
     let s : Int := if 0 < C then -1 else 1
-    [⟨d,ExponentQuadratic.linearTerm d,⟨s*A,s*B,s*D⟩⟩]
+    (List.range d).filterMap fun (n : Nat) =>
+      let r : Int := (n : Int)
+      if (A*r*r+B*r+D) % d = 0 then some (integralRankOneCurve (s*A) (s*B) (s*D) d r)
+      else none
+
+private def rankOneCurves (A B C D : Int) : List ExponentCurve :=
+  if A=0 ∧ C≠0 then
+    let g : Int := Int.gcd B C
+    if D % g = 0 then integralRankOneCurves 0 (B/g) (C/g) (D/g) else []
+  else integralRankOneCurves A B C D
 
 /-- The curves and constant pairs to check for the given area equation. -/
 def ExponentConic.curves : ExponentConic → List ExponentCurve
@@ -101,33 +113,82 @@ private theorem splitCurves_cover {B C D x y : Int} (h : x*y+B*x+C*y+D=0) :
       exact ⟨u,mem_centeredRange bound,by simp [un,rem,T]⟩
     · simp [ExponentCurve.Represents,div,u,v]
 
-private theorem rankOneCurves_cover {A B C D x y : Int} (leading : A=0 ∨ A=1)
+private theorem integralRankOneCurves_cover {A B C D x y : Int} (leading : A=0 ∨ A=1)
     (nonconstant : A≠0 ∨ B≠0 ∨ C≠0) (h : A*x*x+B*x+C*y+D=0) :
-    ∃ f ∈ rankOneCurves A B C D, 0 < f.denominator ∧ ∃ t, f.Represents t x y := by
+    ∃ f ∈ integralRankOneCurves A B C D, 0 < f.denominator ∧ ∃ t, f.Represents t x y := by
   by_cases fixed : C=0
   · have nonzero : ¬(A=0 ∧ B=0 ∧ D=0) := by omega
     have root : A*x*x+B*x+D=0 := by simpa [fixed] using h
     refine ⟨⟨1,ExponentQuadratic.const x,ExponentQuadratic.linearTerm 1⟩,?_,by change (0:Int)<1; decide,y,?_⟩
-    · simp only [rankOneCurves,fixed,ite_true]
+    · simp only [integralRankOneCurves,fixed,ite_true]
       exact List.mem_map.mpr ⟨x,mem_sevenSquaredAreaRoots leading nonzero root,rfl⟩
     · simp [ExponentCurve.Represents]
-  · let d := (C.natAbs : Int)
+  · let d : Int := C.natAbs
     let s : Int := if 0 < C then -1 else 1
-    have positive : 0 < d := by
-      dsimp [d]
-      exact Int.natCast_pos.mpr (Int.natAbs_pos.mpr fixed)
-    refine ⟨⟨d,ExponentQuadratic.linearTerm d,⟨s*A,s*B,s*D⟩⟩,?_,positive,x,?_⟩
-    · simp [rankOneCurves,fixed,d,s]
-    · constructor
-      · simp
-      · change (s*A*x+s*B)*x+s*D=d*y
-        by_cases cp : 0 < C
-        · have dd : d=C := Int.natAbs_of_nonneg (by omega)
-          simp only [s,cp,ite_true,dd]
-          grind only
-        · have dd : d= -C := by dsimp [d]; omega
-          simp only [s,cp,ite_false,dd]
-          grind only
+    have positive : 0 < d := Int.natCast_pos.mpr (Int.natAbs_pos.mpr fixed)
+    have dn : d ≠ 0 := by omega
+    let r := x%d
+    let t := x/d
+    have rx : r+d*t=x := by simpa [r,t,Int.mul_comm] using Int.emod_add_ediv_mul x d
+    have rlo : 0 ≤ r := Int.emod_nonneg _ dn
+    have rhi : r < d := Int.emod_lt_of_pos _ positive
+    have rcast : (r.toNat : Int) = r := Int.toNat_of_nonneg rlo
+    have dy : d*y = s*(A*x*x+B*x+D) := by
+      by_cases cp : 0<C
+      · have dd : d=C := Int.natAbs_of_nonneg (by omega)
+        simp only [s,cp,ite_true,dd]
+        grind only
+      · have dd : d= -C := by dsimp [d]; omega
+        simp only [s,cp,ite_false,dd]
+        grind only
+    have dvd : d ∣ A*r*r+B*r+D := by
+      have factor : A*r*r+B*r+D = d*(s*y-((A*d*t+(2*A*r+B))*t)) := by
+        by_cases cp : 0<C <;> simp only [s,cp,ite_true,ite_false] at dy ⊢ <;>
+          rw [← rx] at dy <;> grind only
+      exact ⟨_,factor⟩
+    refine ⟨integralRankOneCurve (s*A) (s*B) (s*D) d r,?_,by change (0 : Int) < 1; decide,t,?_⟩
+    · simp only [integralRankOneCurves,fixed,ite_false]
+      apply List.mem_filterMap.mpr
+      refine ⟨r.toNat,List.mem_range.mpr (by omega),?_⟩
+      rw [rcast]
+      simp [Int.emod_eq_zero_of_dvd dvd,d,s]
+    · have eq : d*y = (s*A*r*r+(s*B)*r+s*D)+(((s*A)*d*t+(2*(s*A)*r+s*B))*t)*d := by
+        rw [dy,← rx]
+        grind only
+      have value := congrArg (· / d) eq
+      rw [Int.mul_ediv_cancel_left _ dn, Int.add_mul_ediv_right _ _ dn] at value
+      constructor
+      · simpa [ExponentCurve.Represents,integralRankOneCurve,ExponentQuadratic.eval,Int.add_comm] using rx
+      · simp only [integralRankOneCurve,ExponentQuadratic.eval,Int.one_mul]
+        rw [value]
+        have base : s*A*r*r+(s*B)*r+s*D = (s*A*r+s*B)*r+s*D := by grind only
+        rw [base]
+        omega
+
+private theorem rankOneCurves_cover {A B C D x y : Int} (leading : A=0 ∨ A=1)
+    (nonconstant : A≠0 ∨ B≠0 ∨ C≠0) (h : A*x*x+B*x+C*y+D=0) :
+    ∃ f ∈ rankOneCurves A B C D, 0 < f.denominator ∧ ∃ t, f.Represents t x y := by
+  by_cases linear : A=0 ∧ C≠0
+  · obtain ⟨rfl,cne⟩ := linear
+    let g : Int := Int.gcd B C
+    have gn : g ≠ 0 := by
+      intro zero
+      have zeros : Int.gcd B C = 0 := by omega
+      exact cne (Int.gcd_eq_zero_iff.mp zeros).2
+    have bEq : g*(B/g)=B := Int.mul_ediv_cancel_of_dvd (Int.gcd_dvd_left _ _)
+    have cEq : g*(C/g)=C := Int.mul_ediv_cancel_of_dvd (Int.gcd_dvd_right _ _)
+    have dDvd : g ∣ D := by
+      refine ⟨-(B/g*x+C/g*y),?_⟩
+      grind only
+    have dEq : g*(D/g)=D := Int.mul_ediv_cancel_of_dvd dDvd
+    have cLive : C/g ≠ 0 := by intro zero; rw [zero,Int.mul_zero] at cEq; exact cne cEq.symm
+    have scaled : g*(0*x*x+(B/g)*x+(C/g)*y+D/g)=0 := by grind only
+    have reduced := (Int.mul_eq_zero.mp scaled).resolve_left gn
+    obtain ⟨f,mem,pos,t,rep⟩ := integralRankOneCurves_cover (Or.inl rfl) (Or.inr (Or.inr cLive)) reduced
+    refine ⟨f,?_,pos,t,rep⟩
+    have rem := Int.emod_eq_zero_of_dvd dDvd
+    simpa [rankOneCurves,cne,g,rem] using mem
+  · simpa only [rankOneCurves,linear,ite_false] using integralRankOneCurves_cover leading nonconstant h
 
 /-- Every solution of a nonconstant area equation belongs to a listed
 curve, including the two lines of a degenerate split equation. -/

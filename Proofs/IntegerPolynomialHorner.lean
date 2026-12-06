@@ -90,6 +90,14 @@ private theorem evaluate_mul (x : Int) (p q : List Int) :
 @[simp] theorem eval_mul (x : Int) (p q : HornerPolynomial) :
     eval x (p * q) = eval x p * eval x q := evaluate_mul x p.coefficients q.coefficients
 
+/-- Multiply every coefficient by an integer. -/
+def scale (a : Int) (p : HornerPolynomial) : HornerPolynomial :=
+  ⟨scaleCoefficients a p.coefficients⟩
+
+/-- Coefficient scaling is multiplication after specialization. -/
+@[simp] theorem eval_scale (x a : Int) (p : HornerPolynomial) :
+    eval x (scale a p) = a * eval x p := evaluate_scale x a p.coefficients
+
 /-- Evaluation of a quadratic stored as three coefficients. -/
 @[simp] theorem eval_quadratic (x a b c : Int) :
     eval x ⟨[c,b,a]⟩ = (a*x+b)*x+c := by
