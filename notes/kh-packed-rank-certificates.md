@@ -472,3 +472,30 @@ signed trefoils, including the later page tables that reached the
 time limit with the earlier evaluator. The figure-eight computation
 still reached the smoke-test time limit. Targeted kernel replays
 and the permitted-axiom audit passed.
+
+## Equality of the unreduced rational and mod-two bidegrees
+
+The [unreduced grading and lifting theorem](../Proofs/KhovanovUnreducedHomogeneous.lean)
+uses the actual circle weights of the signed unreduced cube. The
+marked-X inclusion shifts quantum degree by minus one. The marked-1
+section shifts it by plus one, including its correction term, because
+label raising adds two. The quotient and retraction prove independence
+of the doubled family of binary homology classes.
+
+The doubled pivot boundaries bound the unreduced rational rank by
+twice the reduced mod-two rank. At equality the integral boundary
+lattice is saturated at two. Each doubled binary class lifts in its
+own bidegree and the lifts give an independent rational family of the
+full rank. The shared projection argument expresses any homogeneous
+rational class using only basis vectors of its bidegree, with a
+boundary preimage one homological degree lower. Thus the rational
+table consists of the two quantum shifts of the computed reduced
+mod-two table, including multiplicities.
+
+The [rank-five instanton consequence](../Proofs/KhovanovInstantonFirstDifferential.lean)
+applies the theorem using the same geometric comparison hypotheses as
+the rank-ten result. Lean 4.36.0 checked both scalar comparison paths
+and the downstream narrow-rank module. The targeted kernel replays
+passed, and the axiom audit reported only the permitted Lean axioms.
+A kernel-computed example gives the one-strand unknot table
+`[(0,-1), (0,1)]`.

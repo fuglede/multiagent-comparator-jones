@@ -82,14 +82,77 @@ theorem NormalForm.homogeneous_binary_basis (r : NormalForm input) :
 
 end Jones.Khovanov.Reduction
 
+namespace Jones.Khovanov.RationalFiltration
+
+open IntegralRank (rationalCombination)
+
+variable {α β : Type}
+
+/-- Keep the coordinates in the given bidegree. -/
+def degreePart [OfNat β 0] (grade : α → Int × Int) (q : Int × Int) (v : α → β) : α → β :=
+  fun t => if grade t = q then v t else 0
+
+def degreeProjection (grade : α → Int × Int) (q : Int × Int) : Linear α where
+  map := degreePart grade q
+  map_add u v := by
+    funext t
+    by_cases same : grade t = q <;> simp [degreePart, same, add, Rat.zero_add]
+  map_scale a v := by
+    funext t
+    by_cases same : grade t = q <;> simp [degreePart, same, scale, Rat.mul_zero]
+
+/-- A homogeneous span relation uses coefficients in the indicated
+bidegree and a boundary preimage in the preceding homological degree. -/
+theorem homogeneous_span_relation (grade : α → Int × Int) (d : Linear α)
+    (commute : ∀ q v, d (degreePart grade q v) = degreePart grade (q.1 + 1, q.2) (d v))
+    {r : Nat} {degree : Int × Int} {degrees : Fin r → Int × Int}
+    {cycles : Fin r → α → Rat} {v : α → Rat}
+    (homogeneous : ∀ i t, grade t ≠ degrees i → cycles i t = 0)
+    (support : ∀ t, grade t ≠ degree → v t = 0)
+    {c : Fin r → Rat} {w : α → Rat}
+    (relation : d w = sub v (rationalCombination cycles c)) :
+    ∃ c' w', (∀ i, degrees i ≠ degree → c' i = 0) ∧
+      (∀ t, grade t ≠ (degree.1 - 1, degree.2) → w' t = 0) ∧
+      d w' = sub v (rationalCombination cycles c') := by
+  let c' (i : Fin r) := if degrees i = degree then c i else 0
+  let projection := degreeProjection grade degree
+  have keep : projection v = v := by
+    funext t
+    by_cases same : grade t = degree <;> simp [projection, degreeProjection, degreePart, same, support]
+  have combination : projection (rationalCombination cycles c) = rationalCombination cycles c' := by
+    rw [projection.rationalCombination]
+    funext t
+    unfold rationalCombination
+    apply congrArg List.sum
+    apply List.map_congr_left
+    intro i _
+    change c i * degreePart grade degree (cycles i) t = c' i * cycles i t
+    by_cases stays : degrees i = degree
+    · by_cases atT : grade t = degree
+      · simp [c', stays, degreePart, atT]
+      · simp [c', stays, degreePart, atT, homogeneous i t (by rwa [stays]), Rat.mul_zero]
+    · by_cases atT : grade t = degree
+      · simp [c', stays, degreePart, atT, homogeneous i t (by rwa [atT, ne_comm]), Rat.mul_zero]
+      · simp [c', stays, degreePart, atT, Rat.mul_zero, Rat.zero_mul]
+  refine ⟨c', degreePart grade (degree.1 - 1, degree.2) w, fun i away => ite_eq_right away,
+    fun t away => ite_eq_right away, ?_⟩
+  have shift : (degree.1 - 1 + 1, degree.2) = degree := Prod.ext (by omega) rfl
+  rw [commute, shift, relation]
+  change projection (sub v (rationalCombination cycles c)) = _
+  rw [projection.map_sub, keep, combination]
+
+end Jones.Khovanov.RationalFiltration
+
 namespace Jones.Khovanov.ReducedScalars
 
 open ConcreteCube
 
 variable {n : Nat} {word : BraidWord n}
 
-private def bidegreePart [OfNat α 0] (degree : Int × Int) (v : State word → α) : State word → α :=
-  fun t => if t.bidegree = degree then v t else 0
+open RationalFiltration (degreePart degreeProjection)
+
+local notation "bidegreePart" => degreePart State.bidegree
+local notation "bidegreeProjection" => degreeProjection State.bidegree
 
 private theorem signedCoefficient_marked_zero (s t : State word)
     (wrongDegree : t.bidegree ≠ (s.bidegree.1 + 1, s.bidegree.2)) :
@@ -104,7 +167,7 @@ private theorem signedCoefficient_marked_zero (s t : State word)
 private theorem signedDifferential_bidegreePart (degree : Int × Int) (v : State word → Int) :
     signedDifferential (bidegreePart degree v) = bidegreePart (degree.1 + 1, degree.2) (signedDifferential v) := by
   funext t
-  unfold signedDifferential UnreducedCube.signedDifferential bidegreePart
+  unfold signedDifferential UnreducedCube.signedDifferential degreePart
   by_cases same : t.bidegree = (degree.1 + 1, degree.2)
   · rw [ite_eq_left same]
     apply congrArg List.sum
@@ -149,10 +212,10 @@ theorem homogeneous_integral_cycle_lift (saturated : IntegralRank.SaturatedAtTwo
   refine ⟨bidegreePart degree w, ?_, ?_, fun t different => ite_eq_right different⟩
   · rw [signedDifferential_bidegreePart, wClosed]
     funext t
-    simp [bidegreePart]
+    simp [degreePart]
   · funext t
     by_cases same : t.bidegree = degree
-    · simpa only [modTwo, bidegreePart, ite_eq_left same] using congrFun reduced t
+    · simpa only [modTwo, degreePart, ite_eq_left same] using congrFun reduced t
     · rw [support t same]
       change UnreducedCube.parity (if t.bidegree = degree then w t else 0) = false
       rw [ite_eq_right same]
@@ -161,18 +224,9 @@ theorem homogeneous_integral_cycle_lift (saturated : IntegralRank.SaturatedAtTwo
 open RationalFiltration (Linear add scale sub)
 
 private theorem rationalize_bidegreePart (degree : Int × Int) (z : State word → Int) :
-    (fun t => (bidegreePart (α := Int) degree z t : Rat)) = bidegreePart degree (fun t => (z t : Rat)) := by
+    (fun t => ((bidegreePart degree z t : Int) : Rat)) = bidegreePart degree (fun t => (z t : Rat)) := by
   funext t
-  by_cases same : t.bidegree = degree <;> simp [bidegreePart, same]
-
-private def bidegreeProjection (degree : Int × Int) : Linear (State word) where
-  map := bidegreePart degree
-  map_add u v := by
-    funext t
-    by_cases same : t.bidegree = degree <;> simp [bidegreePart, add, same, Rat.zero_add]
-  map_scale a v := by
-    funext t
-    by_cases same : t.bidegree = degree <;> simp [bidegreePart, scale, same, Rat.mul_zero]
+  by_cases same : t.bidegree = degree <;> simp [degreePart, same]
 
 private theorem rationalDifferential_bidegreeProjection (degree : Int × Int) (v : State word → Rat) :
     rationalDifferential (bidegreeProjection degree v) =
@@ -183,7 +237,7 @@ private theorem rationalDifferential_bidegreeProjection (degree : Int × Int) (v
   have projected := congrArg (fun w : State word → Int => fun t => (w t : Rat))
     (signedDifferential_bidegreePart degree z)
   change (fun t => (signedDifferential (bidegreePart degree z) t : Rat)) =
-    fun t => (bidegreePart (α := Int) (degree.1 + 1, degree.2) (signedDifferential z) t : Rat) at projected
+    fun t => ((bidegreePart (degree.1 + 1, degree.2) (signedDifferential z) t : Int) : Rat) at projected
   rw [rationalize_signedDifferential, rationalize_bidegreePart, rationalize_bidegreePart,
     rationalize_signedDifferential, lifted] at projected
   change (rationalLinear word) (bidegreeProjection degree (scale a v)) =
@@ -207,32 +261,9 @@ theorem homogeneous_span_relation {r : Nat} {degree : Int × Int} {degrees : Fin
     (relation : rationalDifferential w = sub v (IntegralRank.rationalCombination cycles c)) :
     ∃ c' w', (∀ i, degrees i ≠ degree → c' i = 0) ∧
       rationalDifferential w' = sub v (IntegralRank.rationalCombination cycles c') := by
-  let c' (i : Fin r) := if degrees i = degree then c i else 0
-  let projection := bidegreeProjection (word := word) degree
-  have keep : projection v = v := by
-    funext t
-    by_cases same : t.bidegree = degree <;> simp [projection, bidegreeProjection, bidegreePart, same, support]
-  have combination : projection (IntegralRank.rationalCombination cycles c) =
-      IntegralRank.rationalCombination cycles c' := by
-    rw [projection.rationalCombination]
-    funext t
-    unfold IntegralRank.rationalCombination
-    apply congrArg List.sum
-    apply List.map_congr_left
-    intro i _
-    change c i * bidegreePart degree (cycles i) t = c' i * cycles i t
-    by_cases stays : degrees i = degree
-    · by_cases atT : t.bidegree = degree
-      · simp [c', stays, bidegreePart, atT]
-      · simp [c', stays, bidegreePart, atT, homogeneous i t (by rwa [stays]), Rat.mul_zero]
-    · by_cases atT : t.bidegree = degree
-      · simp [c', stays, bidegreePart, atT, homogeneous i t (by rwa [atT, ne_comm]), Rat.mul_zero]
-      · simp [c', stays, bidegreePart, atT, Rat.mul_zero, Rat.zero_mul]
-  refine ⟨c', bidegreeProjection (degree.1 - 1, degree.2) w, fun i different => ite_eq_right different, ?_⟩
-  have shift : (degree.1 - 1 + 1, degree.2) = degree := Prod.ext (by omega) rfl
-  rw [rationalDifferential_bidegreeProjection, shift, relation]
-  change projection (sub v (IntegralRank.rationalCombination cycles c)) = _
-  rw [projection.map_sub, keep, combination]
+  obtain ⟨c', w', coeff, _, eq⟩ := RationalFiltration.homogeneous_span_relation State.bidegree
+    (rationalLinear word) rationalDifferential_bidegreeProjection homogeneous support relation
+  exact ⟨c', w', coeff, eq⟩
 
 end Jones.Khovanov.ReducedScalars
 

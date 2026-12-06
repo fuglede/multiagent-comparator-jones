@@ -191,31 +191,52 @@ namespace Jones.Khovanov.Reduction
 
 open IntegralRank
 
+private theorem unreduced_pivot_lifts (b : Braid) :
+    let k := (reduce (ofBraid b)).pivots
+    ∃ preimages : Fin (k+k) → UnreducedCube.State b.word → Int,
+      BinaryIndependent (fun i => UnreducedCube.modTwo (UnreducedCube.signedDifferential (preimages i))) := by
+  obtain ⟨p, independent⟩ := independent_boundaries_of_reduce (ofBraid b)
+  obtain ⟨q, doubled⟩ := UnreducedCube.independent_doubled_boundaries p independent
+  refine ⟨fun i => UnreducedCube.binaryLift (q i), ?_⟩
+  simpa only [UnreducedCube.modTwo_signedDifferential, UnreducedCube.modTwo_binaryLift] using doubled
+
+private theorem unreduced_pivot_count (b : Braid) :
+    let k := (reduce (ofBraid b)).pivots
+    (UnreducedCube.states b.word).length = 2 * (homologyDegrees b).length + 2 * (k+k) := by
+  have size := (reduce (ofBraid b)).basisSize
+  have terminal : (reduce (ofBraid b)).terminal.nodes.length = (homologyDegrees b).length := by
+    simp [homologyDegrees, braidNormalForm, FiniteComplex.degreeTable]
+  have original : (ofBraid b).nodes.length = (ConcreteCube.states b.word).length := rfl
+  rw [terminal, original] at size
+  dsimp only
+  rw [UnreducedCube.states_length]
+  omega
+
+/-- The unreduced rational rank is at most twice the reduced mod-two rank. -/
+theorem unreduced_rational_rank_le_modTwo (b : Braid) {r : Nat}
+    (cycles : Fin r → UnreducedCube.State b.word → Rat)
+    (classes : UnreducedCube.IndependentRationalCycles b.word cycles) : r ≤ 2 * (homologyDegrees b).length := by
+  obtain ⟨preimages, independent⟩ := unreduced_pivot_lifts b
+  obtain ⟨integral, integralClasses⟩ := UnreducedCube.independentCycles_of_rational cycles classes
+  have lifted := integralIndependent_of_binaryIndependent
+    (fun i => UnreducedCube.signedDifferential (preimages i)) independent
+  have bound := UnreducedCube.boundary_rank_bound_of_independent_cycles preimages lifted integral integralClasses
+  rw [unreduced_pivot_count b] at bound
+  omega
+
 /-- If the rational unreduced rank reaches twice the reduced mod-two
 rank, the actual integral unreduced homology has no 2-primary torsion. -/
 theorem unreduced_saturated_at_two_of_rational_rank (b : Braid) {r : Nat}
     (cycles : Fin r → UnreducedCube.State b.word → Rat)
     (classes : UnreducedCube.IndependentRationalCycles b.word cycles)
     (large : 2 * (homologyDegrees b).length ≤ r) : SaturatedAtTwo (UnreducedCube.signedDifferential (word := b.word)) := by
-  obtain ⟨p, independent⟩ := independent_boundaries_of_reduce (ofBraid b)
-  obtain ⟨q, doubled⟩ := UnreducedCube.independent_doubled_boundaries p independent
-  let preimages i := UnreducedCube.binaryLift (q i)
-  have reduction : (fun i t => UnreducedCube.parity (UnreducedCube.signedDifferential (preimages i) t)) =
-      fun i => (UnreducedCube.complex b.word).d (q i) := by
-    funext i
-    change UnreducedCube.modTwo (UnreducedCube.signedDifferential (UnreducedCube.binaryLift (q i))) = _
-    rw [UnreducedCube.modTwo_signedDifferential, UnreducedCube.modTwo_binaryLift]
+  obtain ⟨preimages, independent⟩ := unreduced_pivot_lifts b
   obtain ⟨integral, integralClasses⟩ := UnreducedCube.independentCycles_of_rational cycles classes
   refine boundary_saturated_at_two (UnreducedCube.states b.word) UnreducedCube.mem_states
     UnreducedCube.signedDifferential UnreducedCube.signedDifferential_square
     (UnreducedCube.signedDifferential_zero b.word) UnreducedCube.signedDifferential_add
-    UnreducedCube.signedDifferential_scale preimages (by rwa [reduction]) integral integralClasses ?_
-  have size := (reduce (ofBraid b)).basisSize
-  have terminal : (reduce (ofBraid b)).terminal.nodes.length = (homologyDegrees b).length := by
-    simp [homologyDegrees, braidNormalForm, FiniteComplex.degreeTable]
-  have original : (ofBraid b).nodes.length = (ConcreteCube.states b.word).length := rfl
-  rw [terminal, original] at size
-  rw [UnreducedCube.states_length]
+    UnreducedCube.signedDifferential_scale preimages independent integral integralClasses ?_
+  rw [unreduced_pivot_count b]
   omega
 
 /-- Equality of reduced rational and mod-two ranks also excludes

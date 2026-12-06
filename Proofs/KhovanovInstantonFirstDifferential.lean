@@ -2,7 +2,7 @@ import Proofs.KhovanovBraidFilteredComparison
 import Proofs.KhovanovRankFiveInstanton
 import Proofs.KhovanovSmallRank
 import Proofs.KhovanovPackedFirstSearch
-import Proofs.KhovanovHomogeneousScalarComparison
+import Proofs.KhovanovUnreducedHomogeneous
 
 /-! The rank-five argument on the concrete braid complexes, with the
 instanton and Alexander comparisons expressed as geometric inputs. -/
@@ -117,6 +117,16 @@ theorem saturated_at_two_of_small_instanton_comparisons (b : Braid) (knot : IsKn
   obtain ⟨unredCycles, unredIndependent⟩ := unreduced.unreducedClasses
   exact ⟨reduced_saturated_at_two_of_rational_rank b redCycles redIndependent (by omega),
     unreduced_saturated_at_two_of_rational_rank b unredCycles unredIndependent (by omega)⟩
+
+/-- The rank-five geometric comparisons determine the unreduced rational
+bidegrees as the two shifted copies of the computed reduced table. -/
+theorem unreduced_bidegrees_agree_of_small_instanton_comparisons (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)
+    (small : (homologyDegrees b).length ≤ 5) (reduced : ReducedInstComparison b)
+    (unreduced : UnreducedInstComparison b reduced.alexanderBasis) :
+    HasUnreducedRationalBasisInComputedDegrees b :=
+  hasUnreducedRationalBasisInComputedDegrees_of_saturated b
+    (saturated_at_two_of_small_instanton_comparisons b knot unit nontrivial small reduced unreduced).2
 
 /-- Under the geometric comparisons, the first reduced differential
 vanishes for a nontrivial unit-Jones knot of mod-two rank at most five. -/
