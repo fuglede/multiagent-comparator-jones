@@ -340,3 +340,17 @@ such a certificate. A trefoil example exercises the local checker
 using an ordinary cycle for \(w\). The example checks the three
 cochain conditions. The second differential interpretation requires
 global vanishing of the first differential.
+
+At [rank five in diagonal width at most four](../Proofs/KhovanovRankFiveNarrow.lean),
+the first two selected pivots have quantum increases \(4,4\) or \(4,6\)
+when the first differential vanishes. The first case permits canonical
+level \(0\) or \(\pm8\). The second permits \(\pm2\) or \(\pm10\).
+At level zero the two pivots share quantum endpoints and their
+sources occur in adjacent homological degrees. In every case the
+quantum-rise-four pivot forces a nonzero second differential.
+
+The instanton comparisons therefore imply the existence of a packed
+certificate for every nontrivial unit-Jones candidate of reduced
+mod-two rank at most five in this width range. The kernel replays
+and permitted-axiom audit passed. Small kernel checks accepted valid
+local correction data and rejected altered and trivial data.
