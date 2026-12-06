@@ -167,7 +167,7 @@ private theorem integral_functional_columns (word : BraidWord n) (evaluate : (St
       (mem_states t) w
   exact (congrArg evaluate expand).symm.trans (integral_functional_sum word evaluate linearAdd linearScale w _)
 
-private theorem sum_dvd_of_terms (l : List α) (m : Int) (f : α → Int)
+theorem sum_dvd_of_terms (l : List α) (m : Int) (f : α → Int)
     (terms : ∀ x ∈ l, m ∣ f x) : m ∣ (l.map f).sum := by
   induction l with
   | nil => exact Int.dvd_zero _
@@ -183,45 +183,126 @@ def checkCanonicalLowerCongruenceObstruction (b : Braid) (cutoff : Int) (j : Nat
     ((canonicalLowerSources b cutoff).all fun s => eval (integralSpecialization (integralBasis s)) % m == 0) &&
     !(eval (canonicalVectorValue b.word) % m == 0)
 
+/-- A functional supported in quantum degrees strictly below the cutoff. -/
+def integralSupportedBelow {n : Nat} {word : BraidWord n} (cutoff : Int) (a : State word → Int) : Prop :=
+  ∀ t, cutoff ≤ t.bidegree.2 → a t = 0
+
+private theorem lowerEvaluation_off_source (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (weights : List Int) (s : State b.word) (off : s ∉ canonicalLowerSources b cutoff) :
+    lowerEvaluation b cutoff weights (integralSpecialization (integralBasis s)) = 0 := by
+  have zero (t : State b.word) (ht : t ∈ canonicalLowerTargets b cutoff) :
+      integralSpecialization (integralBasis s) t = 0 := by
+    obtain ⟨degt,below⟩ := (canonicalLowerTargets_mem b cutoff t).mp ht
+    by_cases degs : s.bidegree.1 = -1
+    · have high : cutoff ≤ s.bidegree.2 := by
+        apply Int.le_of_not_gt
+        intro low
+        exact off ((canonicalLowerSources_mem b cutoff s).mpr ⟨degs,low⟩)
+      exact integral_preserves_quantum b knot cutoff (integralBasis s) (by
+        intro u hu
+        have different : s ≠ u := fun eq => by
+          have ge := eq ▸ high
+          omega
+        simp [integralBasis,different]) t below
+    · have proj : projectHomological (-1) (integralBasis s) = fun _ => 0 := by
+        funext u
+        by_cases same : s = u
+        · subst u
+          simp [projectHomological,degs]
+        · simp [projectHomological,integralBasis,same]
+      have h := congrFun (integralSpecialization_projectHomological (-1) (integralBasis s)) t
+      rw [proj,integralSpecialization_zero] at h
+      simpa only [projectHomological,show (-1 : Int) + 1 = 0 by decide,degt,ite_true] using h.symm
+  unfold lowerEvaluation
+  rw [← UnreducedCube.sum_const_zero (canonicalLowerTargets b cutoff)]
+  apply congrArg List.sum
+  exact List.map_congr_left (fun t ht => by rw [zero t ht,Int.zero_mul])
+
+private theorem lowerEvaluation_eq_dot (b : Braid) (cutoff : Int) (weights : List Int)
+    (v : State b.word → Int) :
+    lowerEvaluation b cutoff weights v = TwoPowerCongruence.dot (states b.word) v
+      (fun t => if t ∈ canonicalLowerTargets b cutoff then
+        weights[(canonicalLowerTargets b cutoff).idxOf t]?.getD 0 else 0) := by
+  let ts := canonicalLowerTargets b cutoff
+  let keep (t : State b.word) : Bool := decide (t.bidegree.1 = 0 ∧ t.bidegree.2 < cutoff)
+  let value (t : State b.word) := weights[ts.idxOf t]?.getD 0
+  have sum_filter (ls : List (State b.word)) :
+      ((ls.filter keep).map fun t => v t * value t).sum =
+        (ls.map fun t => v t * (if keep t then value t else 0)).sum := by
+    induction ls with
+    | nil => rfl
+    | cons t ls ih =>
+      cases h : keep t <;> simp [h,ih]
+  change ((states b.word |>.filter keep).map fun t => v t * value t).sum = _
+  rw [sum_filter]
+  unfold TwoPowerCongruence.dot
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro t _
+  have mem : keep t = true ↔ t ∈ ts := by
+    simpa [keep,ts] using (canonicalLowerTargets_mem b cutoff t).symm
+  simp only [mem,value,ts]
+
+private theorem lowerFunctional_of_check (b : Braid) (knot : IsKnot b) (cutoff : Int) (j : Nat)
+    (weights : List Int) (checked : checkCanonicalLowerCongruenceObstruction b cutoff j weights = true) :
+    ∃ a : State b.word → Int, integralSupportedBelow cutoff a ∧
+      (∀ v, (2 : Int)^j ∣ TwoPowerCongruence.dot (states b.word) (integralSpecialization v) a) ∧
+      ¬ (2 : Int)^j ∣ TwoPowerCongruence.dot (states b.word) (canonicalVector b.word) a := by
+  unfold checkCanonicalLowerCongruenceObstruction at checked
+  simp only [Bool.and_eq_true] at checked
+  obtain ⟨⟨_,columns⟩,detects⟩ := checked
+  let ts := canonicalLowerTargets b cutoff
+  let a (t : State b.word) := if t ∈ ts then weights[ts.idxOf t]?.getD 0 else 0
+  have evaluation (v : State b.word → Int) :
+      lowerEvaluation b cutoff weights v = TwoPowerCongruence.dot (states b.word) v a :=
+    lowerEvaluation_eq_dot b cutoff weights v
+  refine ⟨a,fun t high => ?_,fun v => ?_,fun dvd => ?_⟩
+  · have off : t ∉ ts := fun member => Int.not_lt_of_ge high ((canonicalLowerTargets_mem b cutoff t).mp member).2
+    exact ite_eq_right off
+  · rw [← evaluation]
+    let eval := lowerEvaluation b cutoff weights
+    change (2 : Int)^j ∣ eval (integralSpecialization v)
+    rw [integral_functional_columns b.word (fun v => eval (integralSpecialization v))
+      (fun u v => by rw [integralSpecialization_add]; exact lowerEvaluation_add _ _ _ _ _)
+      (fun a v => by rw [integralSpecialization_scale]; exact lowerEvaluation_scale _ _ _ _ _) v]
+    apply sum_dvd_of_terms
+    intro s _
+    apply Int.dvd_mul_of_dvd_right
+    by_cases mem : s ∈ canonicalLowerSources b cutoff
+    · exact Int.dvd_iff_emod_eq_zero.mpr (beq_iff_eq.mp (List.all_eq_true.mp columns s mem))
+    · change (2 : Int)^j ∣ lowerEvaluation b cutoff weights (integralSpecialization (integralBasis s))
+      rw [lowerEvaluation_off_source b knot cutoff weights s mem]
+      exact Int.dvd_zero _
+  · rw [← evaluation,← show canonicalVectorValue b.word = canonicalVector b.word from
+      funext (canonicalVectorValue_eq b.word)] at dvd
+    have zero := Int.dvd_iff_emod_eq_zero.mp dvd
+    change (!(lowerEvaluation b cutoff weights (canonicalVectorValue b.word) % (2 : Int)^j == 0)) = true at detects
+    simp [zero] at detects
+
+private theorem no_lowerBoundary_of_functional (b : Braid) (cutoff : Int) (j : Nat)
+    {a : State b.word → Int} (below : integralSupportedBelow cutoff a)
+    (kills : ∀ v, (2 : Int)^j ∣ TwoPowerCongruence.dot (states b.word) (integralSpecialization v) a)
+    (detects : ¬ (2 : Int)^j ∣ TwoPowerCongruence.dot (states b.word) (canonicalVector b.word) a) :
+    ¬ canonicalLowerBoundaryModTwoPower b cutoff j := by
+  rintro ⟨w,congruent⟩
+  have difference : (2 : Int)^j ∣
+      TwoPowerCongruence.dot (states b.word) (canonicalVector b.word) a -
+        TwoPowerCongruence.dot (states b.word) (integralSpecialization w) a := by
+    simp only [TwoPowerCongruence.dot,← sum_sub_map,← Int.sub_mul]
+    apply sum_dvd_of_terms
+    intro t _
+    by_cases ht : t.bidegree.2 < cutoff
+    · exact Int.dvd_mul_of_dvd_left (congruent t ht)
+    · rw [below t (Int.le_of_not_gt ht),Int.mul_zero]
+      exact Int.dvd_zero _
+  exact detects (by simpa only [Int.sub_add_cancel] using Int.dvd_add difference (kills w))
+
 theorem not_canonicalLowerBoundaryModTwoPower_of_check (b : Braid) (knot : IsKnot b)
     (cutoff : Int) (j : Nat) (weights : List Int)
     (accepted : checkCanonicalLowerCongruenceObstruction b cutoff j weights = true) :
     ¬ canonicalLowerBoundaryModTwoPower b cutoff j := by
-  intro existsBoundary
-  obtain ⟨coeffs,positive⟩ := (exists_checkCanonicalLowerCongruence_iff b knot cutoff j).mpr existsBoundary
-  unfold checkCanonicalLowerCongruenceObstruction at accepted
-  simp only [Bool.and_eq_true] at accepted
-  obtain ⟨⟨_,columns⟩,detects⟩ := accepted
-  let w := readLowerCoefficients b cutoff coeffs
-  let eval := lowerEvaluation b cutoff weights
-  have cols := integral_functional_columns b.word (fun v => eval (integralSpecialization v))
-    (fun u v => by rw [integralSpecialization_add]; exact lowerEvaluation_add _ _ _ _ _)
-    (fun a v => by rw [integralSpecialization_scale]; exact lowerEvaluation_scale _ _ _ _ _)
-    w
-  have boundaryDvd : (2 : Int)^j ∣ eval (integralSpecialization w) := by
-    rw [cols]
-    apply sum_dvd_of_terms
-    intro s _
-    by_cases source : s ∈ canonicalLowerSources b cutoff
-    · exact Int.dvd_mul_of_dvd_right
-        (Int.dvd_iff_emod_eq_zero.mpr (beq_iff_eq.mp (List.all_eq_true.mp columns s source)))
-    · have off : w s = 0 := by simp [w,readLowerCoefficients,source]
-      rw [off,Int.zero_mul]
-      exact Int.dvd_zero _
-  have checkDvd (t : State b.word) (member : t ∈ canonicalLowerTargets b cutoff) :
-      (2 : Int)^j ∣ canonicalVectorValue b.word t - integralSpecialization w t :=
-    Int.dvd_iff_emod_eq_zero.mpr (beq_iff_eq.mp
-      (List.all_eq_true.mp (Bool.and_eq_true_iff.mp positive).2 t member))
-  have differenceDvd : (2 : Int)^j ∣ eval (canonicalVectorValue b.word) - eval (integralSpecialization w) := by
-    simp only [eval,lowerEvaluation,← sum_sub_map,← Int.sub_mul]
-    exact sum_dvd_of_terms _ _ _ (fun t ht => Int.dvd_mul_of_dvd_left (checkDvd t ht))
-  have canonicalDvd := Int.dvd_add differenceDvd boundaryDvd
-  rw [Int.sub_add_cancel] at canonicalDvd
-  have detectedTrue : (eval (canonicalVectorValue b.word) % (2 : Int)^j == 0) = true :=
-    beq_iff_eq.mpr (Int.dvd_iff_emod_eq_zero.mp canonicalDvd)
-  change (!(eval (canonicalVectorValue b.word) % (2 : Int)^j == 0)) = true at detects
-  rw [detectedTrue] at detects
-  exact Bool.false_ne_true detects
+  obtain ⟨a,below,kills,detects⟩ := lowerFunctional_of_check b knot cutoff j weights accepted
+  exact no_lowerBoundary_of_functional b cutoff j below kills detects
 
 private def coordinates (xs : List α) : Fin xs.length → α :=
   let values := xs.toArray
@@ -362,6 +443,27 @@ theorem canonicalLowerBoundaryModTwoPower_iff_solver (b : Braid) (knot : IsKnot 
   | inr w =>
     rw [result] at valid
     simp [not_canonicalLowerBoundaryModTwoPower_of_check b knot cutoff j w valid]
+
+/-- A failed lower congruence is equivalent to a separating
+coordinate functional supported in the lower quotient. -/
+theorem not_canonicalLowerBoundaryModTwoPower_iff_functional (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (j : Nat) :
+    ¬ canonicalLowerBoundaryModTwoPower b cutoff j ↔
+      ∃ a : State b.word → Int, integralSupportedBelow cutoff a ∧
+        (∀ v, (2 : Int)^j ∣ TwoPowerCongruence.dot (states b.word) (integralSpecialization v) a) ∧
+        ¬ (2 : Int)^j ∣ TwoPowerCongruence.dot (states b.word) (canonicalVector b.word) a := by
+  constructor
+  · intro fails
+    have valid := solveCanonicalLowerCongruence_valid b cutoff j
+    cases decision : solveCanonicalLowerCongruence b cutoff j with
+    | inl x =>
+      rw [decision] at valid
+      exact (fails (canonicalLowerBoundaryModTwoPower_of_check b cutoff j x valid)).elim
+    | inr w =>
+      rw [decision] at valid
+      exact lowerFunctional_of_check b knot cutoff j w valid
+  · rintro ⟨a,below,kills,detects⟩
+    exact no_lowerBoundary_of_functional b cutoff j below kills detects
 
 theorem exists_checkCanonicalLowerCongruence_modTwo_iff (b : Braid) (knot : IsKnot b) (cutoff : Int) :
     (∃ coeffs, checkCanonicalLowerCongruence b cutoff 1 coeffs = true) ↔ Reduction.canonicalClassAbove b cutoff :=
