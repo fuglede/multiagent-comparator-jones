@@ -225,3 +225,26 @@ unit Jones for both trefoil signs and check the Cramer identity over
 the integers and modulo six. Both modules passed kernel replay against
 the exact `9c258f8` proof-batch preview. The three audited statements use
 only the permitted axioms.
+
+## Four-symbol permutation colors
+
+`FourSymbolPermutationColoring.lean` verifies two quotients to the
+three-color Fox rule. For transpositions the fibers are pairs of
+complementary edges. For four-cycles they are inverse pairs. Each fiber
+consists of commuting permutations. When the Fox quotient of a fixed
+coloring is constant, colors within that fiber follow the underlying
+strand permutation. A knot closure has one strand cycle, so all of
+those colors are equal.
+
+The full palette represents all twenty-four permutations on four
+symbols and verifies both conjugation rules. The cycle shape is
+constant in a fixed coloring of a knot. The identity palette is a
+singleton, and the double transpositions commute. Therefore every
+nonconstant fixed four-symbol permutation coloring of a unit-Jones knot
+uses only the eight three-cycles. This reduces the palette that a
+four-symbol counterexample search needs to enumerate.
+
+Lean compiled the full palette in about ten seconds. Targeted kernel
+replay and the axiom audit passed against the `9c258f8` preview.
+The examples check both local conjugation conventions, the signed
+trefoil certificates, and the full-palette three-cycle case.
