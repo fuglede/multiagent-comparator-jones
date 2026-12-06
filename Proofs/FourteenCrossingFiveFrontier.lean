@@ -1,3 +1,4 @@
+import Proofs.FourteenCrossingFiveFrontierProfiles
 import Proofs.FourteenCrossingSevenRemainingOrders
 import Proofs.FourteenCrossingProfiles.FiveFrontier3254.Cover
 import Proofs.FourteenCrossingProfiles.FiveFrontier4334.Cover
@@ -8,31 +9,13 @@ import Proofs.FourteenCrossingProfiles.FiveFrontier5423.Cover
 import Proofs.FourteenCrossingProfiles.FiveFrontier2543.Cover
 import Proofs.FourteenCrossingProfiles.FiveFrontier5333.Cover
 import Proofs.FourteenCrossingProfiles.FiveFrontier5522.Cover
+import Proofs.FourteenCrossingProfiles.FiveFrontier5342.Cover
 
 /-! The fourteen-crossing reduction after closing the seven-strand frontier. -/
 
 namespace Jones.FourteenCrossing
 
 open AdjacentProjection ThirteenCrossing
-
-/-- Five-strand profiles left by the checked cyclic and signed covers. -/
-def fiveFrontierProfiles : List (List Nat) := [
-  [5,5,2,2], [5,4,3,2], [5,4,2,3], [5,3,4,2], [5,3,3,3], [5,2,4,3],
-  [4,5,3,2], [4,4,4,2], [4,4,3,3], [4,3,5,2], [4,3,4,3], [4,3,3,4], [4,2,5,3],
-  [3,5,4,2], [3,5,3,3], [3,4,5,2], [3,4,4,3], [3,3,5,3], [3,3,4,4], [3,2,5,4],
-  [2,5,5,2], [2,5,4,3], [2,4,5,3]
-]
-
-theorem fiveFrontierProfiles_eq :
-    (TwelveCrossing.multiplicityProfiles 4 6).filter
-      (fun p => !(certifiedProfilesAfterCyclicLowering 4).contains p) = fiveFrontierProfiles := by
-  calc
-    _ = (TwelveCrossing.multiplicityProfiles 4 6).filter (fun p => !fiveProfileCovered p) := by
-      apply List.filter_congr
-      intro p listed
-      apply congrArg Bool.not
-      exact Bool.eq_iff_iff.mpr (List.contains_iff_mem.trans (fiveProfileCovered_iff listed).symm)
-    _ = fiveFrontierProfiles := by decide +kernel
 
 theorem SevenFrontier.all_orders_covered : SevenFrontier.uncertifiedOrders = [] := by
   decide +kernel
@@ -70,7 +53,9 @@ private def coveredFiveFrontier : List FiveFrontierCover := [
   fiveFrontierCover FiveFrontier5333.profile FiveFrontier5333.routes (by simp [fiveFrontierRoutes])
     FiveFrontier5333.covered,
   fiveFrontierCover FiveFrontier5522.profile FiveFrontier5522.routes (by simp [fiveFrontierRoutes])
-    FiveFrontier5522.covered
+    FiveFrontier5522.covered,
+  fiveFrontierCover FiveFrontier5342.profile FiveFrontier5342.routes (by simp [fiveFrontierRoutes])
+    FiveFrontier5342.covered
 ]
 
 def coveredFiveFrontierProfiles : List (List Nat) := coveredFiveFrontier.map FiveFrontierCover.profile
