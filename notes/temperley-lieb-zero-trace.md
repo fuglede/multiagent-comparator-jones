@@ -161,3 +161,32 @@ preview. The eight new audited statements use only `propext`,
 the empty cap word, unused and closed caps, both Hopf links, both
 trefoils, the figure-eight knot, and the unknot and its stabilizations.
 The twenty-one earlier examples also passed.
+
+## Principal minors and the bordered Fox determinant
+
+`FoxPrincipalMinors.lean` proves that the binary crossing action
+agrees with the Fox row operation on every square minor. The one-site
+cases are row multilinearity. The two-site case uses the determinant-one
+local block. The identity matrix supplies the diagonal mask function,
+so the marked trace sums the principal minors containing the first
+strand with the quantum weights on the remaining columns.
+
+Expanding every unmarked row as a Fox row minus its identity row converts
+that weighted sum into one bordered determinant. The first row is the
+original Fox row. All other rows are the fixed-color equations. Deleting
+an identity row and its corresponding column has matching permutation
+signs. The marked trace is the bordered determinant times `a^n`, where
+`a` is the weight of `A²` and `n` is the number of gaps.
+
+`weightedEval_eq_borderedFoxDeterminant` combines this with writhe
+normalization over any zero-loop coefficient ring. In particular,
+`borderedFoxDeterminant_ne_zero_mod_seventeen_of_unitJones` gives a
+necessary condition for unit Jones at every width. The integral signed
+comparison to the knot's integer specialization remains to be made.
+
+Three changed modules passed kernel replay in the four-submission
+preview. The audited theorems use only `propext`, `Classical.choice`, and
+`Quot.sound`. The new kernel examples check the empty braid, the unlink,
+both stabilizations, both Hopf links, both trefoils, the figure-eight
+knot, and the specialized comparison to the pruned evaluator. The
+thirty-four earlier examples passed again.

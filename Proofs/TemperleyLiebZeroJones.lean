@@ -1,5 +1,6 @@
 import Proofs.TemperleyLiebZeroTrace
 import Proofs.TemperleyLiebZeroTensor
+import Proofs.FoxPrincipalMinors
 import Proofs.SparseLaurentRingEvaluation
 import Proofs.ExactJonesEvaluator
 import Proofs.JonesMarkovInvariance
@@ -887,6 +888,38 @@ theorem weightedEval_eq_markedExteriorFox (weight : Int → K) (weightZero : wei
     Tensor.markedTrace_tensorWord_eq_exteriorFox (weight 2)
       (zero_loop_square weight weightZero weightAdd loopZero)]
 
+/-- The zero-loop Jones specialization is the bordered determinant of
+the unreduced Fox fixed-color equations, multiplied by its scalar phase. -/
+theorem weightedEval_eq_borderedFoxDeterminant (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (loopZero : weight 2 + weight (-2) = 0) (w : BraidWord n) :
+    weightedEval weight (ExactEvaluator.referencePolynomial ⟨n,w⟩) =
+      Int.cast (Khovanov.paritySign (Khovanov.writhe w)) * weight (-2*Khovanov.writhe w) *
+        ((weight 2)^n * Tensor.borderedFoxDeterminant K w) := by
+  rw [weightedEval_eq_markedExteriorFox weight weightZero weightAdd loopZero,
+    Tensor.markedTrace_exteriorFox_eq_borderedDeterminant]
+
 end TensorEvaluation
+
+/-- The modulo-seventeen cap-word evaluator agrees with the bordered
+Fox determinant with the same writhe phase. -/
+theorem evalModSeventeen_eq_borderedFoxDeterminant (w : BraidWord n) :
+    evalModSeventeen w =
+      Int.cast (Khovanov.paritySign (Khovanov.writhe w)) * modSeventeenWeight (-2*Khovanov.writhe w) *
+        ((4 : Fin 17)^n * Tensor.borderedFoxDeterminant (Fin 17) w) := by
+  rw [evalModSeventeen_eq_reference, weightedEval_eq_borderedFoxDeterminant modSeventeenWeight
+    (by decide +kernel) modSeventeenWeight_add (by decide +kernel)]
+  rfl
+
+/-- Every unit-Jones braid has nonzero bordered Fox determinant
+modulo seventeen. -/
+theorem borderedFoxDeterminant_ne_zero_mod_seventeen_of_unitJones (w : BraidWord n)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
+    Tensor.borderedFoxDeterminant (Fin 17) w ≠ 0 := by
+  intro zero
+  have equal := (evalModSeventeen_of_unitJones w unit).symm.trans
+    (evalModSeventeen_eq_borderedFoxDeterminant w)
+  rw [zero, Semiring.mul_zero, Semiring.mul_zero] at equal
+  exact (by decide +kernel : (1 : Fin 17) ≠ 0) equal
 
 end Jones.TemperleyLiebZero

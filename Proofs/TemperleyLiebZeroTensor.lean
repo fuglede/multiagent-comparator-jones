@@ -14,18 +14,19 @@ open Lean.Grind
 
 abbrev Coloring := Nat → Bool
 
-private def swapColor (i : Nat) (s : Coloring) : Coloring :=
+/-- Swap the colors on the two sides of the gap `i`. -/
+def swapColor (i : Nat) (s : Coloring) : Coloring :=
   fun j => s (ClosurePermutation.swap i j)
 
-@[simp] private theorem swapColor_left (i : Nat) (s : Coloring) :
+@[simp] theorem swapColor_left (i : Nat) (s : Coloring) :
     swapColor i s i = s (i+1) := by
   simp [swapColor, ClosurePermutation.swap]
 
-@[simp] private theorem swapColor_right (i : Nat) (s : Coloring) :
+@[simp] theorem swapColor_right (i : Nat) (s : Coloring) :
     swapColor i s (i+1) = s i := by
   simp [swapColor, ClosurePermutation.swap]
 
-private theorem swapColor_fixed (i j : Nat) (s : Coloring) (left : j ≠ i) (right : j ≠ i+1) :
+theorem swapColor_fixed (i j : Nat) (s : Coloring) (left : j ≠ i) (right : j ≠ i+1) :
     swapColor i s j = s j := by
   simp [swapColor, ClosurePermutation.swap, left, right]
 
@@ -319,13 +320,14 @@ theorem tensorWord_gauge (a : K) (square : a*a = -1) (w : BraidWord n) (f : Colo
 
 abbrev Operator (K : Type) := (Coloring → K) → Coloring → K
 
-private def setColor (j : Nat) (color : Bool) (s : Coloring) : Coloring :=
+/-- Replace the bit at one column. -/
+def setColor (j : Nat) (color : Bool) (s : Coloring) : Coloring :=
   fun k => if k = j then color else s k
 
-@[simp] private theorem setColor_at (j : Nat) (color : Bool) (s : Coloring) :
+@[simp] theorem setColor_at (j : Nat) (color : Bool) (s : Coloring) :
     setColor j color s j = color := ite_eq_left rfl
 
-private theorem setColor_off (j k : Nat) (color : Bool) (s : Coloring) (different : k ≠ j) :
+theorem setColor_off (j k : Nat) (color : Bool) (s : Coloring) (different : k ≠ j) :
     setColor j color s k = s k := ite_eq_right different
 
 @[simp] private theorem setColor_twice (j : Nat) (first second : Bool) (s : Coloring) :
@@ -540,7 +542,9 @@ def closureTrace (a : K) (square : a*a = -1) : ClosureTrace K where
   capped front back := (markedTrace_eq_oneCircle a square _).trans
     (((smoothingTrace K).capped front back).trans (markedTrace_eq_oneCircle a square _).symm)
 
-private def diagonalMask (K : Type) [Zero K] [One K] (s : Coloring) : Nat → Coloring → K
+/-- The coordinate function of a coloring, restricted to the columns
+from zero through the given gap count. -/
+def diagonalMask (K : Type) [Zero K] [One K] (s : Coloring) : Nat → Coloring → K
   | 0, t => if t 0 = s 0 then 1 else 0
   | n+1, t => if t (n+1) = s (n+1) then diagonalMask K s n t else 0
 
@@ -566,19 +570,46 @@ private theorem closeInput_diagonalMask (s : Coloring) (n : Nat) (c : Bool) :
       diagonalMask_setColor K s t n (n+1) (by omega) c (t (n+1))
   rw [restore, boundary]
 
-private theorem markedTrace_eq_of_diagonal (a : K) (n : Nat) (op other : Operator K)
-    (same : ∀ s, op (diagonalMask K s n) s = other (diagonalMask K s n) s) :
-    markedTrace a n op = markedTrace a n other := by
-  induction n generalizing op other with
+/-- Sum a function over masks whose first site is occupied, with the
+quantum weight on every other site. -/
+def markedSum (a : K) : Nat → (Coloring → K) → K
+  | 0, f => f (fun _ => false)
+  | n+1, f => markedSum a n (fun s =>
+      quantumWeight a false * f (setColor (n+1) false s) +
+      quantumWeight a true * f (setColor (n+1) true s))
+
+theorem markedSum_scale (a p : K) (n : Nat) (f : Coloring → K) :
+    markedSum a n (fun s => p * f s) = p * markedSum a n f := by
+  induction n generalizing f with
+  | zero => rfl
+  | succ n ih =>
+    unfold markedSum
+    have factor :
+        (fun s => quantumWeight a false * (p * f (setColor (n+1) false s)) +
+          quantumWeight a true * (p * f (setColor (n+1) true s))) =
+        fun s => p * (quantumWeight a false * f (setColor (n+1) false s) +
+          quantumWeight a true * f (setColor (n+1) true s)) := by
+      funext s
+      grind only
+    rw [factor, ih]
+
+/-- The marked tensor trace is the weighted sum of its marked diagonal entries. -/
+theorem markedTrace_eq_markedSum (a : K) (n : Nat) (op : Operator K) :
+    markedTrace a n op = markedSum a n (fun s => op (diagonalMask K s n) s) := by
+  induction n generalizing op with
   | zero =>
     have pin : diagonalMask K (fun _ => false) 0 = fun t => if t 0 then 0 else 1 := by
       funext t
       cases ht : t 0 <;> simp [diagonalMask, ht]
-    simpa only [markedTrace, pin] using same (fun _ => false)
+    rw [markedTrace, markedSum, pin]
   | succ n ih =>
-    apply ih
-    intro s
-    simp only [closeColumn, closeInput_diagonalMask, same]
+    rw [markedTrace, ih, markedSum]
+    simp only [closeColumn, closeInput_diagonalMask]
+
+private theorem markedTrace_eq_of_diagonal (a : K) (n : Nat) (op other : Operator K)
+    (same : ∀ s, op (diagonalMask K s n) s = other (diagonalMask K s n) s) :
+    markedTrace a n op = markedTrace a n other := by
+  simp only [markedTrace_eq_markedSum, same]
 
 private theorem occupiedIndexSum_congr (cols : Nat) (s t : Coloring)
     (same : ∀ j < cols, t j = s j) : occupiedIndexSum cols t = occupiedIndexSum cols s := by
@@ -588,7 +619,7 @@ private theorem occupiedIndexSum_congr (cols : Nat) (s t : Coloring)
     rw [occupiedIndexSum_succ, occupiedIndexSum_succ, same cols (by omega),
       ih (fun j bound => same j (by omega))]
 
-private theorem diagonalMask_ite (n : Nat) (s t : Coloring) :
+theorem diagonalMask_ite (n : Nat) (s t : Coloring) :
     diagonalMask K s n t = if ∀ j ≤ n, t j = s j then 1 else 0 := by
   classical
   induction n with
