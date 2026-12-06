@@ -694,3 +694,43 @@ Lean 4.36.0 kernel replays passed, and the assembly, existence,
 and rank statements use only `propext`, `Classical.choice`, and
 `Quot.sound`. Lean also checked applications to the one-strand
 unknot and the one-crossing positive two-braid.
+
+## The concrete rank-five obstruction
+
+[Finite rational rank](../Proofs/KhovanovRationalHomologyDimension.lean)
+is intrinsic to the homology quotient. A change of coordinates
+gives linear injections in both directions. Clearing denominators
+and using the checked bound on independent integral vectors proves
+equality of the two coordinate counts.
+[The scalar comparison](../Proofs/KhovanovRationalRankComparison.lean)
+recovers the concrete reduced rank from matching rational cycle and
+mod-two rank witnesses. It also gives saturation at two for
+unreduced rank ten when the computed reduced mod-two rank is five.
+
+[The rational basepoint sequence](../Proofs/KhovanovRationalBasepointExact.lean)
+uses the marked-X subcomplex and marked-1 quotient of the signed
+unreduced cube. Its connecting class is twice the first rational
+Bar–Natan correction under the unscaled marked-X inclusion. The
+factor of two comes from the checked change of basis to the first
+two polynomial coefficients.
+
+[The rank-five theorem](../Proofs/KhovanovRankFiveConcreteTangle.lean)
+uses the rank-five Alexander inputs to obtain genus at least two
+and ranks two, one, and two at Alexander degrees (-g,0,g).
+Next-to-top nonvanishing gives unreduced instanton rank at least
+ten. Together with the unreduced spectral-sequence rank balance
+and the concrete polynomial formulas, this forces both unreduced
+ranks to be ten, all page differential ranks to vanish, and the
+basepoint connecting map to vanish. The two polynomial torsion
+summands have exponent at least two. The theorem transports the
+two tangle replacement maps on concrete polynomial homology to
+the cyclic models, so the two H-factorizations force the target
+reduced rational rank to be at least five.
+
+The Alexander and instanton inputs and the two geometric replacement
+maps with their factorizations remain explicit hypotheses. The
+algebraic argument uses the proved decomposition for both knot
+closures. Lean 4.36.0 kernel replays passed, and the rank-five and
+basepoint theorems use only `propext`, `Classical.choice`, and
+`Quot.sound`. Small checks cover the zero-dimensional rank bound
+and the basepoint inclusion followed by projection on the unknot.
