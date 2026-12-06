@@ -1037,18 +1037,26 @@ integers. Each clashes with the required derivative once `|n|≥3`.
 Prefix duality reduces the 21 choices of longer positions to 12 in the
 first-to-first order. Cycling covers the second-to-second order.
 
-All twelve slices passed `#eval sevenTwoLongCertificate` in about
-three seconds. Four slices passed the kernel in about 30 seconds in
-total. Their longer positions, counted from one, are `(1,2)`, `(1,6)`,
-`(2,7)`, and `(3,4)` in the first-to-first order. The other eight slices
-reached the three-minute bound when checked as a group. The conditional
-coverage and the exact exceptional-family obstructions are in
-`Proofs/FourStrandSquaredSevenTwoLong.lean`. The four checked slices are
-in `Proofs/FourStrandSquaredSevenTwoLongSlices.lean`. The permitted-axiom
-audit, task lint, and whitespace check passed.
+All twelve slices now pass in the Lean kernel. The last eight slices
+are grouped in four independently checked modules. Each slice fixes one
+short exponent in turn to `−2`, `−1`, `1`, and `2`. Lean proves these
+four batches cover the entire slice. The four modules built in 42 to
+82 seconds apiece, and `sevenTwoLongCertificate_checked` assembles
+all twelve slices.
+
+`Proofs/FourStrandSquaredSevenTwoLongDetection.lean` excludes unit Jones
+for seven nonempty alternating squared runs with at most two runs of
+more than two squares. It covers both generator orders. Together with
+the shorter-run result, it proves Jones detection through six runs and
+through seven subject to that bound, for either reference sign. The
+permitted-axiom audit, task lint, and whitespace check passed.
 
 A scratch Lean calculation for three longer exponents eliminates the
 last one using the alternating difference. For ordered positions, the
 homogeneous quadratic part in the two free exponents `x,y` is one of
 `0`, `x²`, `(x+y)²`, `xy`, and `y(y−x)`. This reduces the next area
 calculation to linear, rank-one quadratic, or split quadratic equations.
+The scratch Lean proof also shows that the linear form has a nonzero
+linear coefficient whenever the four fixed exponents are nonzero.
+Thus no such template leaves the two free exponents entirely unconstrained
+by the area and alternating difference.

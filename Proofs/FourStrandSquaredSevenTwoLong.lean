@@ -142,19 +142,42 @@ private def word {α : Type} (a b c d e f g : α) (i : Fin 7) : α :=
 private def entries (i j k : Fin 7) : List Int :=
   if k=i ∨ k=j then [0] else [-2,-1,1,2]
 
-private def templates (i j : Fin 7) : List Shape :=
-  (entries i j 0).flatMap fun a => (entries i j 1).flatMap fun b =>
-  (entries i j 2).flatMap fun c => (entries i j 3).flatMap fun d =>
-  (entries i j 4).flatMap fun e => (entries i j 5).flatMap fun f =>
-  (entries i j 6).map fun g => word a b c d e f g
+private def templatesWith (choices : Fin 7 → List Int) : List Shape :=
+  (choices 0).flatMap fun a => (choices 1).flatMap fun b =>
+  (choices 2).flatMap fun c => (choices 3).flatMap fun d =>
+  (choices 4).flatMap fun e => (choices 5).flatMap fun f =>
+  (choices 6).map fun g => word a b c d e f g
 
-private theorem templates_cover (i j : Fin 7) (w : Shape) (mem : ∀ k, w k ∈ entries i j k) :
-    w ∈ templates i j := by
+private def templates (i j : Fin 7) : List Shape := templatesWith (entries i j)
+
+private theorem templatesWith_cover (choices : Fin 7 → List Int) (w : Shape)
+    (mem : ∀ k, w k ∈ choices k) : w ∈ templatesWith choices := by
   refine List.mem_flatMap.mpr ⟨_,mem 0,List.mem_flatMap.mpr ⟨_,mem 1,List.mem_flatMap.mpr ⟨_,mem 2,
     List.mem_flatMap.mpr ⟨_,mem 3,List.mem_flatMap.mpr ⟨_,mem 4,List.mem_flatMap.mpr ⟨_,mem 5,
       List.mem_map.mpr ⟨_,mem 6,?_⟩⟩⟩⟩⟩⟩⟩
   funext k
   rcases fin_seven k with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+
+private theorem templates_cover (i j : Fin 7) (w : Shape) (mem : ∀ k, w k ∈ entries i j k) :
+    w ∈ templates i j := templatesWith_cover _ _ mem
+
+private theorem templatesWith_mem {choices : Fin 7 → List Int} {w : Shape} (mem : w ∈ templatesWith choices)
+    (k : Fin 7) : w k ∈ choices k := by
+  obtain ⟨a,ma,r₁⟩ := List.mem_flatMap.mp mem
+  obtain ⟨b,mb,r₂⟩ := List.mem_flatMap.mp r₁
+  obtain ⟨c,mc,r₃⟩ := List.mem_flatMap.mp r₂
+  obtain ⟨d,md,r₄⟩ := List.mem_flatMap.mp r₃
+  obtain ⟨e,me,r₅⟩ := List.mem_flatMap.mp r₄
+  obtain ⟨f,mf,r₆⟩ := List.mem_flatMap.mp r₅
+  obtain ⟨g,mg,rfl⟩ := List.mem_map.mp r₆
+  rcases fin_seven k with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ma
+  · exact mb
+  · exact mc
+  · exact md
+  · exact me
+  · exact mf
+  · exact mg
 
 private def runOf (side : Bool) (n : Int) : KernelRun :=
   ⟨side,if n < 0 then .negative else .positive,n.natAbs⟩
@@ -579,6 +602,28 @@ private theorem representative_not_unit (v : BraidWord 3) (a b c d e f g : Kerne
 
 /-- Check the finite obligation for this pair of zero-based run positions. -/
 def sevenTwoLongSlice (i j : Fin 7) : Bool := checked i j
+
+/-- The part of a slice where the short run at position `k` has signed exponent `n`. -/
+def sevenTwoLongSliceBatch (i j k : Fin 7) (n : Int) : Bool :=
+  (templatesWith (fun h => if h=k then [n] else entries i j h)).all
+    fun p => reject i j p 0 && reject i j p 1
+
+/-- The four short exponents at a position cover the entire slice. -/
+theorem sevenTwoLongSlice_of_batches (i j k : Fin 7) (ki : k≠i) (kj : k≠j)
+    (batches : ([-2,-1,1,2] : List Int).all (sevenTwoLongSliceBatch i j k) = true) :
+    sevenTwoLongSlice i j = true := by
+  apply List.all_eq_true.mpr
+  intro p mem
+  have p_mem := templatesWith_mem (choices := entries i j) mem k
+  simp only [entries,ki,kj,or_false,ite_false] at p_mem
+  have batch := List.all_eq_true.mp batches (p k) p_mem
+  apply List.all_eq_true.mp batch p
+  apply templatesWith_cover
+  intro h
+  by_cases hk : h=k
+  · simp [hk]
+  · simp only [hk,ite_false]
+    exact templatesWith_mem (choices := entries i j) mem h
 
 /-- The finite obligations for the seven-run case with two longer runs.
 Prefix duality reduces the possible pairs of positions to twelve. -/
