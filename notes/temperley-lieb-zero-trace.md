@@ -584,3 +584,27 @@ matching test. The sample script compares its two lists with the
 checked lists. The replay search needed at most 508 visited words per
 accepted mask. The modules passed kernel replay and the permitted-axiom
 audit.
+
+## Jones moments through order four
+
+`LaurentMomentsFour.lean` verifies the binomial shift and bracket-loop
+operations on the first five Euler moments at one. The matching
+transfer now computes these moments using five integers per boundary
+state. Its result agrees with the moments of the exact normalized
+Jones polynomial, so unit Jones forces the vector `(1,0,0,0,0)`.
+
+`JonesHigherMoments.lean` proves the third- and fourth-moment skein
+identities at arbitrary width. For a knot, the third-moment difference
+is minus twelve times the sum of the second moments of the three skein
+terms, minus ninety-six. The fourth-moment difference is minus sixteen
+times the sum of the third moments plus 704 times the first moment of
+the smoothing. The differences are positive crossing minus negative
+crossing in the challenge bracket variable.
+
+On the 82 sampled six-pass words with zero second moment, the direct
+transfer agrees with the full Laurent evaluator at every moment
+through order four. The moment test accepts exactly the 46 words with
+checked unknot paths. The kernel also checks the moment vector
+`(1,0,0,0,-110592)` for signing code `12930071`, which the fourth
+moment excludes. Both skein identities and the moment transfer passed
+targeted kernel replay and the permitted-axiom audit.
