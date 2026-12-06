@@ -1,5 +1,5 @@
 import Proofs.KhovanovParity
-import Proofs.KhovanovTangleModuleRank
+import Proofs.KhovanovTangleModuleCone
 
 /-! Rank-five Alexander and unreduced-rank deductions. The geometric inputs
 are stated as hypotheses, using the second grading of a basis for the
@@ -213,6 +213,37 @@ theorem replacement_rank_ge_five_of_unreduced_rank {m n : Nat}
     (targetRank : Nat) (targetBalance : targetRank = 1 + 2 * n) : 5 ≤ targetRank :=
   TangleModule.replacement_rank_ge_five_of_factorization f g sourceFactor targetFactor
     sourceRank positive (by omega) targetRank targetBalance
+
+/-- The unreduced cone has rank at most twice the reduced cone rank.
+At reduced rank five, an instanton abutment of rank at least ten
+forces collapse and excludes summands of exponent one. -/
+theorem cone_rank_five_collapse {m : Nat} {powers : Fin m → Nat}
+    (positive : ∀ i, 0 < powers i) (reducedRank : TangleModule.coneRank powers 1 = 5)
+    (instantonRank : Nat) (atLeastTen : 10 ≤ instantonRank) (pageDifferentials : List Nat)
+    (instantonBalance : TangleModule.coneRank powers 2 = instantonRank + 2 * pageDifferentials.sum) :
+    instantonRank = 10 ∧ TangleModule.coneRank powers 2 = 10 ∧ (List.ofFn powers).count 1 = 0 ∧
+      ∀ r ∈ pageDifferentials, r = 0 := by
+  have balance := TangleModule.coneRank_two_balance positive
+  rw [reducedRank] at balance
+  have sumZero : pageDifferentials.sum = 0 := by omega
+  exact ⟨by omega, by omega, by omega, List.sum_eq_zero_iff_forall_eq_nat.mp sumZero⟩
+
+/-- The cone models and the two factorization maps suffice to rule out
+a proper rational replacement of smaller reduced rank. -/
+theorem replacement_rank_ge_five_of_cones {m n : Nat}
+    {powers : Fin m → Nat} {target : Fin n → Nat}
+    (f : TangleModule.LinearMap powers target) (g : TangleModule.LinearMap target powers)
+    (sourceFactor : ∀ u, g (f u) = TangleModule.mulH u)
+    (targetFactor : ∀ v, f (g v) = TangleModule.mulH v)
+    (positive : ∀ i, 0 < powers i) (targetPositive : ∀ i, 0 < target i)
+    (reducedRank : TangleModule.coneRank powers 1 = 5)
+    (unreducedRank : 10 ≤ TangleModule.coneRank powers 2) : 5 ≤ TangleModule.coneRank target 1 := by
+  rw [TangleModule.coneRank_one positive] at reducedRank
+  apply replacement_rank_ge_five_of_unreduced_rank f g sourceFactor targetFactor reducedRank positive
+    (TangleModule.coneRank powers 2) unreducedRank
+  · have balance := TangleModule.coneRank_two_balance positive
+    rwa [TangleModule.coneRank_one positive, reducedRank] at balance
+  · exact TangleModule.coneRank_one targetPositive
 
 /-- Equal rational and mod-two ranks force the 2-primary summand count
 in the universal-coefficient rank formula to vanish. -/

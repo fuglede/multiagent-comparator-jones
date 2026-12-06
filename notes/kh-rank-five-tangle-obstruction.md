@@ -44,3 +44,27 @@ replays passed with Lean 4.36.0, and the axiom audit reported only the
 permitted Lean axioms. A checked example also exhibits both
 factorizations when two exponent-one summands disappear, explaining
 where their absence enters the bound.
+
+## Rank of the multiplication cones
+
+The [cone calculation](../Proofs/KhovanovTangleModuleCone.lean)
+identifies homology of multiplication by \(H^d\) with a finite
+rational coordinate space. A class records the last \(\min(d,a_i)\)
+coefficients in each summand of the kernel and the first
+\(\min(d,a_i)\) coefficients in each summand of the receiving vector.
+It also records the first \(d\) coefficients of the free summand in
+the receiving vector. Shifting down constructs a boundary preimage
+when all the recorded residue coefficients vanish. Lean proves that
+the coordinates give a linear bijection with exactly
+\(d+2\sum_i\min(d,a_i)\) slots, even for an empty list of torsion
+summands. Thus the \(H\) cone has rank \(1+2m\) for \(m\) positive
+exponents, and the \(H^2\) cone has rank twice that minus twice the
+number of exponent-one summands. These are the algebraic counts in
+[Kotelskiy–Watson–Zibrowius, Proposition 9.3](https://arxiv.org/pdf/1910.14584#page=81).
+
+The rank-five collapse and replacement statements now take the cone
+models directly. Identifying their homology with the rational knot
+homologies and supplying the instanton and tangle comparison maps
+remain geometric inputs. Targeted builds, kernel replays, and the
+axiom audit passed. Small Lean examples give ranks five and eight
+for exponents \(1,3\), and unreduced rank ten for exponents \(2,3\).
