@@ -1092,3 +1092,28 @@ lake env lean --run scripts/check-ekt-last-exponents.lean
 
 The shift-pattern and EKT solver modules passed targeted kernel replay.
 The axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Affine systems for all three net twists
+
+`SparseLaurentMergeSystems.lean` proves that a sum of shifted Laurent
+polynomials vanishes exactly on a finite union of systems of shift
+equations. After terms with zero coefficients are removed, the least
+degree of a vanishing sum must occur in at least two summands. One
+branch equates those shifted degrees and merges the corresponding
+polynomials. Each merge reduces the number of summands, so the search
+needs fuel only for the original term count.
+
+`EKTClaspMergeSystems.lean` applies this reduction to the nine-term
+spectral expression. Within each parity class the weights are fixed
+and each shift is affine in the net twists and normalization writhe.
+The fixed-writhe version checks the parity constraints and discards
+inconsistent affine equations by integer elimination. When three
+independent equations fix the three net twists, it checks that point
+against the exact Laurent criterion. Lean proves that these pruning
+steps preserve every unit-Jones assignment.
+
+Lean checked that the known triple `(1,-1,-5)` at the original clasp
+sites and writhe three satisfies a system in the odd-parity class.
+Executing the full enumeration at those sites reached the time limit
+in the bounded probe. The system characterization holds for unbounded
+net twists regardless of enumeration time.
