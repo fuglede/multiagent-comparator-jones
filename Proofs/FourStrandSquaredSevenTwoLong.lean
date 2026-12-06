@@ -121,6 +121,14 @@ private theorem roots_cover {A B C x : Int} (leading : A=0 ∨ A=1)
     · left; omega
     · right; omega
 
+/-- Candidate integer roots for a nonzero affine or monic quadratic equation. -/
+def sevenSquaredAreaRoots (A B C : Int) : List Int := roots A B C
+
+/-- Every integer root is in the candidate list. -/
+theorem mem_sevenSquaredAreaRoots {A B C x : Int} (leading : A=0 ∨ A=1)
+    (nonzero : ¬ (A=0 ∧ B=0 ∧ C=0)) (root : A*x*x+B*x+C=0) :
+    x ∈ sevenSquaredAreaRoots A B C := roots_cover leading nonzero root
+
 private theorem capped_eq_upper {cap : Nat} {x : Int} (h : (cap:Int) ≤ x) :
     capSquaredExponent cap x = cap := by
   simp [capSquaredExponent,Int.min_eq_right h,Int.max_eq_right (by omega : -(cap:Int) ≤ cap)]
@@ -157,6 +165,14 @@ private theorem templatesWith_cover (choices : Fin 7 → List Int) (w : Shape)
       List.mem_map.mpr ⟨_,mem 6,?_⟩⟩⟩⟩⟩⟩⟩
   funext k
   rcases fin_seven k with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+
+/-- The seven-entry templates obtained by choosing each exponent from its list. -/
+def sevenSquaredExponentTemplates (choices : Fin 7 → List Int) : List (Fin 7 → Int) := templatesWith choices
+
+/-- Every pointwise choice of signed exponents is enumerated. -/
+theorem mem_sevenSquaredExponentTemplates (choices : Fin 7 → List Int) (w : Fin 7 → Int)
+    (mem : ∀ k, w k ∈ choices k) : w ∈ sevenSquaredExponentTemplates choices :=
+  templatesWith_cover choices w mem
 
 private theorem templates_cover (i j : Fin 7) (w : Shape) (mem : ∀ k, w k ∈ entries i j k) :
     w ∈ templates i j := templatesWith_cover _ _ mem
@@ -339,6 +355,10 @@ private theorem long_iff_cap (x : Int) : 2 < x.natAbs ↔ (capSquaredExponent 3 
         rw [Int.min_eq_left (by omega : x ≤ 3),Int.max_eq_right (by omega)]
       rw [eq]
       omega
+
+/-- Capping at three preserves whether a run has more than two squares. -/
+theorem longSquaredExponent_iff_cap (x : Int) : 2 < x.natAbs ↔ (capSquaredExponent 3 x).natAbs = 3 :=
+  long_iff_cap x
 
 private theorem fill_compare {α : Type} (f : Int → α) (i j : Fin 7) (w : Shape) (z x y : Int)
     (first : f x = f y) (second : f (slope i j*x+offset i j w z) = f (slope i j*y+offset i j w z)) :
@@ -748,5 +768,48 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_two_long_ce
       (by simp [KernelRun.dual,hc]) (by simp [KernelRun.dual,hb]) (by simp [KernelRun.dual,ha]) hg
       positives indices.1 indices.2 (representative_ordered _ _ valid)
       (List.all_eq_true.mp verified _ valid) (dual_long_pair a b c d e f g i j order longExactly) rfl unitDual
+
+/-- The two modular trace tests and the upper and lower capped-band tests. -/
+def sevenSquaredNecessaryTests (w : Fin 7 → Int) : Bool :=
+  traceTest17 w && traceTest w && passesBands ((runs w).map (·.capCopies 3))
+
+/-- The necessary tests depend only on the exponent residues and caps. -/
+theorem sevenSquaredNecessaryTests_congr {w r : Fin 7 → Int}
+    (residues : ∀ h, w h%16=r h%16)
+    (caps : ∀ h, capSquaredExponent 3 (w h)=capSquaredExponent 3 (r h)) :
+    sevenSquaredNecessaryTests w=sevenSquaredNecessaryTests r := by
+  have clipped : (runs w).map (·.capCopies 3) = (runs r).map (·.capCopies 3) := by
+    simp only [runs,List.map_cons,List.map_nil,runOf_cap,caps]
+  have residues4 (h : Fin 7) : w h%4=r h%4 := by
+    have residue := residues h
+    omega
+  unfold sevenSquaredNecessaryTests traceTest
+  rw [traceTest17_eq,traceTest17_eq,same_residue17 w r residues4,same_residue w r residues,clipped]
+
+/-- A unit-Jones first-to-first seed passes all of the seven-run tests. -/
+theorem sevenSquaredNecessaryTests_of_unitJones
+    (v : BraidWord 3) (a b c d e f g : KernelRun) (w : Fin 7 → Int)
+    (exponents : [w 0,w 1,w 2,w 3,w 4,w 5,w 6]=
+      [a.signedCopies,b.signedCopies,c.signedCopies,d.signedCopies,e.signedCopies,f.signedCopies,g.signedCopies])
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    sevenSquaredNecessaryTests w=true := by
+  simp only [List.cons.injEq,and_true] at exponents
+  rcases exponents with ⟨a₀,b₀,c₀,d₀,e₀,f₀,g₀⟩
+  have recover (r : KernelRun) (side : Bool) (orient : r.second=side) (mem : r ∈ [a,b,c,d,e,f,g]) :
+      runOf side r.signedCopies=r := by
+    rw [← orient]
+    exact runOf_recovers r (positive r mem)
+  have decoded : runs w=[a,b,c,d,e,f,g] := by
+    simp only [runs,a₀,b₀,c₀,d₀,e₀,f₀,g₀]
+    rw [recover a _ ha (by simp),recover b _ hb (by simp),recover c _ hc (by simp),
+      recover d _ hd (by simp),recover e _ he (by simp),recover f _ hf (by simp),recover g _ hg (by simp)]
+  have h₁ := modularSquaredRunTrace17_of_unitJones v [a,b,c,d,e,f,g] factor unit
+  have h₂ := modularSquaredRunTrace_of_unitJones v [a,b,c,d,e,f,g] factor unit
+  have h₃ := passesBands_of_unit v a b c d e f g ha hb hc hd he hf hg positive factor unit
+  simpa [sevenSquaredNecessaryTests,traceTest17_eq,traceTest,decoded,h₁,h₂] using h₃
 
 end Jones.TL₄.FoldKernelTransfer

@@ -1051,12 +1051,45 @@ the shorter-run result, it proves Jones detection through six runs and
 through seven subject to that bound, for either reference sign. The
 permitted-axiom audit, task lint, and whitespace check passed.
 
-A scratch Lean calculation for three longer exponents eliminates the
-last one using the alternating difference. For ordered positions, the
-homogeneous quadratic part in the two free exponents `x,y` is one of
-`0`, `x²`, `(x+y)²`, `xy`, and `y(y−x)`. This reduces the next area
-calculation to linear, rank-one quadratic, or split quadratic equations.
-The scratch Lean proof also shows that the linear form has a nonzero
-linear coefficient whenever the four fixed exponents are nonzero.
-Thus no such template leaves the two free exponents entirely unconstrained
-by the area and alternating difference.
+### Seven runs with three long runs
+
+Eliminating the last long exponent using the alternating difference
+leaves two free exponents `x,y`. For ordered positions, Lean proves
+that the homogeneous area part is one of `0`, `x²`, `(x+y)²`, `xy`,
+and `y(y−x)`. Two integral coordinate changes convert the area to
+an affine or monic equation in one variable with the other variable
+linear, or a split equation of the form `xy+Bx+Cy+D=0`. When the
+homogeneous part vanishes, at least one linear coefficient is nonzero
+because the four fixed exponents are nonzero.
+
+The split equation factors as `(x+C)(y+B)=BC−D`. A nonzero right side
+gives finitely many shifted divisor pairs. A zero right side gives two
+lines. The other normal form yields a rational polynomial curve or
+finitely many fixed first exponents and free second exponents. Lean
+proves that the lists of curves cover all integer solutions.
+
+For a curve with denominator `d>0`, every numerator is an integer
+quadratic in the parameter `t`. A nonconstant numerator has stable
+sign and saturated cap on each ray beyond `|linear|+|constant|+3d+1`.
+Replacing `t` by a bounded representative in its class modulo `16d`
+preserves the signed exponent residues modulo 16, integrality, and the
+exponents capped at magnitude three. The original and representative
+parameters are retained in `sevenSquaredThreeCurves_cover` so that
+higher trace derivatives can be checked on the full residue class.
+
+`sevenSquaredThreeCandidates_nonempty_of_unitJones` proves that a
+first-to-first unit-Jones seed with exactly the specified three longer
+runs has a representative in the finite list passing both modular
+trace tests and the capped degree-band tests. The proof enumerates the
+four fixed exponents and both alternating differences. The files are
+`Proofs/FourStrandQuadraticExponentResidues.lean`,
+`Proofs/FourStrandExponentConic.lean`, and
+`Proofs/FourStrandSquaredSevenThreeLongArea.lean`.
+
+A scratch executable scan left no shifted divisor pairs and 215
+representative records from the curve branches after the modular and
+degree-band tests. These records occurred in six position triples.
+An exploratory second-derivative interpolation and integer-root scan
+found no surviving root in those parameter classes. The interpolation,
+degree bound, and exhaustive derivative rejection still need kernel
+proofs.
