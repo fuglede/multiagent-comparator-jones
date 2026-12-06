@@ -1,4 +1,5 @@
 import Proofs.KhovanovRankFiveUpperCongruence
+import Proofs.TwoPowerCongruenceSolver
 
 /-! A finite certificate that the fixed canonical vector bounds
 modulo a power of two in the lower filtration quotient. -/
@@ -137,6 +138,22 @@ private theorem lowerEvaluation_scale (b : Braid) (cutoff : Int) (weights : List
     lowerEvaluation b cutoff weights (fun t => a * v t) = a * lowerEvaluation b cutoff weights v := by
   simp only [lowerEvaluation,Int.mul_assoc,mul_sum_map]
 
+private theorem integral_functional_sum (word : BraidWord n) (evaluate : (State word → Int) → Int)
+    (linearAdd : ∀ u v, evaluate (fun t => u t + v t) = evaluate u + evaluate v)
+    (linearScale : ∀ a v, evaluate (fun t => a * v t) = a * evaluate v) (w : State word → Int)
+    (ls : List (State word)) :
+      evaluate (fun t => (ls.map fun s => w s * integralBasis s t).sum) =
+        (ls.map fun s => w s * evaluate (integralBasis s)).sum := by
+  induction ls with
+  | nil =>
+    change evaluate (fun _ => 0) = 0
+    simpa only [Int.zero_mul] using linearScale 0 w
+  | cons s ls ih =>
+    change evaluate (fun t => w s * integralBasis s t +
+      (ls.map fun x => w x * integralBasis x t).sum) =
+        w s * evaluate (integralBasis s) + (ls.map fun x => w x * evaluate (integralBasis x)).sum
+    rw [linearAdd,linearScale,ih]
+
 private theorem integral_functional_columns (word : BraidWord n) (evaluate : (State word → Int) → Int)
     (linearAdd : ∀ u v, evaluate (fun t => u t + v t) = evaluate u + evaluate v)
     (linearScale : ∀ a v, evaluate (fun t => a * v t) = a * evaluate v) (w : State word → Int) :
@@ -148,19 +165,7 @@ private theorem integral_functional_columns (word : BraidWord n) (evaluate : (St
       split <;> simp
     simpa only [read] using UnreducedCube.sum_delta_int (states word) (ConcreteCube.states_nodup word) t
       (mem_states t) w
-  have sums (ls : List (State word)) :
-      evaluate (fun t => (ls.map fun s => w s * integralBasis s t).sum) =
-        (ls.map fun s => w s * evaluate (integralBasis s)).sum := by
-    induction ls with
-    | nil =>
-      change evaluate (fun _ => 0) = 0
-      simpa only [Int.zero_mul] using linearScale 0 w
-    | cons s ls ih =>
-      change evaluate (fun t => w s * integralBasis s t +
-        (ls.map fun x => w x * integralBasis x t).sum) =
-          w s * evaluate (integralBasis s) + (ls.map fun x => w x * evaluate (integralBasis x)).sum
-      rw [linearAdd,linearScale,ih]
-  exact (congrArg evaluate expand).symm.trans (sums (states word))
+  exact (congrArg evaluate expand).symm.trans (integral_functional_sum word evaluate linearAdd linearScale w _)
 
 private theorem sum_dvd_of_terms (l : List α) (m : Int) (f : α → Int)
     (terms : ∀ x ∈ l, m ∣ f x) : m ∣ (l.map f).sum := by
@@ -218,6 +223,146 @@ theorem not_canonicalLowerBoundaryModTwoPower_of_check (b : Braid) (knot : IsKno
   rw [detectedTrue] at detects
   exact Bool.false_ne_true detects
 
+private def coordinates (xs : List α) : Fin xs.length → α :=
+  let values := xs.toArray
+  fun i => values[i.val]'(by simpa only [values,List.size_toArray] using i.isLt)
+
+private theorem coordinates_eq (xs : List α) (i : Fin xs.length) :
+    coordinates xs i = xs[i.val] := by simp [coordinates]
+
+private theorem readCoordinate {xs : List α} [BEq α] [LawfulBEq α] (nd : xs.Nodup)
+    (v : Fin xs.length → Int) (i : Fin xs.length) :
+    (List.ofFn v)[xs.idxOf (coordinates xs i)]?.getD 0 = v i := by
+  rw [coordinates_eq,nd.idxOf_getElem _ i.isLt,List.getElem?_ofFn,dite_eq_left i.isLt]
+  rfl
+
+private theorem sum_coordinates (xs : List α) (f : α → Int) :
+    ((List.finRange xs.length).map fun i => f (coordinates xs i)).sum = (xs.map f).sum := by
+  change (List.map (fun i => f (coordinates xs i)) (List.ofFn id)).sum = _
+  rw [List.map_ofFn]
+  conv => rhs; rw [← List.ofFn_getElem (xs := xs),List.map_ofFn]
+  simp only [Function.comp_def,id,coordinates_eq]
+
+private theorem coordinate_present (xs : List α) (i : Fin xs.length) : coordinates xs i ∈ xs := by
+  rw [coordinates_eq]
+  exact List.getElem_mem i.isLt
+
+private theorem coordinate_exists (xs : List α) {v : α} (member : v ∈ xs) :
+    ∃ i, coordinates xs i = v := by
+  obtain ⟨i, hi, eq⟩ := List.mem_iff_getElem.mp member
+  exact ⟨⟨i,hi⟩,(coordinates_eq ..).trans eq⟩
+
+private abbrev lowerMatrix (b : Braid) (cutoff : Int) :
+    Fin (canonicalLowerTargets b cutoff).length → Fin (canonicalLowerSources b cutoff).length → Int :=
+  let target := coordinates (canonicalLowerTargets b cutoff)
+  let source := coordinates (canonicalLowerSources b cutoff)
+  fun i s => integralSpecialization (integralBasis (source s)) (target i)
+
+private abbrev lowerTarget (b : Braid) (cutoff : Int) :
+    Fin (canonicalLowerTargets b cutoff).length → Int :=
+  let target := coordinates (canonicalLowerTargets b cutoff)
+  fun i => canonicalVectorValue b.word (target i)
+
+/-- Compute a list accepted by the boundary checker (left) or by the
+obstruction checker (right). Both lists use the order of the braid states
+specified by the corresponding checker. -/
+def solveCanonicalLowerCongruence (b : Braid) (cutoff : Int) (j : Nat) : Sum (List Int) (List Int) :=
+  match TwoPowerCongruence.solve j _ _ (lowerMatrix b cutoff) (lowerTarget b cutoff) with
+  | .inl x => .inl (List.ofFn x)
+  | .inr w => .inr (List.ofFn w)
+
+private theorem lowerMatrix_apply (b : Braid) (cutoff : Int)
+    (x : Fin (canonicalLowerSources b cutoff).length → Int) (i : Fin (canonicalLowerTargets b cutoff).length) :
+    integralSpecialization (readLowerCoefficients b cutoff (List.ofFn x)) (coordinates (canonicalLowerTargets b cutoff) i) =
+      TwoPowerCongruence.dot (List.finRange _) (lowerMatrix b cutoff i) x := by
+  let src := canonicalLowerSources b cutoff
+  let w := readLowerCoefficients b cutoff (List.ofFn x)
+  let target := coordinates (canonicalLowerTargets b cutoff) i
+  have nd : src.Nodup := (ConcreteCube.states_nodup b.word).filter _
+  have expand : (fun t => (src.map fun s => w s * integralBasis s t).sum) = w := by
+    funext t
+    have read (s : State b.word) : w s * integralBasis s t = (if s == t then w s else 0) := by
+      unfold integralBasis
+      split <;> simp
+    simp only [read]
+    by_cases mem : t ∈ src
+    · exact UnreducedCube.sum_delta_int src nd t mem w
+    · rw [List.map_congr_left (g := fun _ => 0) (fun s present => by
+        have ne : s ≠ t := fun eq => mem (eq ▸ present)
+        simp [ne]),List.map_const',List.sum_replicate_int,Int.mul_zero]
+      simp [w,readLowerCoefficients,show t ∉ canonicalLowerSources b cutoff from mem]
+  let eval (v : State b.word → Int) := integralSpecialization v target
+  have cols := integral_functional_sum b.word eval
+    (fun u v => congrFun (integralSpecialization_add u v) target)
+    (fun a v => congrFun (integralSpecialization_scale a v) target) w src
+  rw [expand] at cols
+  change eval w = _
+  rw [cols,← sum_coordinates src]
+  unfold TwoPowerCongruence.dot
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro s _
+  have read : w (coordinates src s) = x s := by
+    unfold w readLowerCoefficients
+    rw [ite_eq_left (coordinate_present src s)]
+    exact readCoordinate nd x s
+  rw [read,Int.mul_comm]
+
+private theorem lowerEvaluation_dot (b : Braid) (cutoff : Int)
+    (w : Fin (canonicalLowerTargets b cutoff).length → Int) (v : State b.word → Int) :
+    lowerEvaluation b cutoff (List.ofFn w) v =
+      TwoPowerCongruence.dot (List.finRange _) w (fun i => v (coordinates (canonicalLowerTargets b cutoff) i)) := by
+  let ts := canonicalLowerTargets b cutoff
+  have nd : ts.Nodup := (ConcreteCube.states_nodup b.word).filter _
+  unfold lowerEvaluation
+  rw [← sum_coordinates ts]
+  unfold TwoPowerCongruence.dot
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro i _
+  rw [readCoordinate nd w i,Int.mul_comm]
+
+/-- Every computed certificate passes its corresponding independent checker. -/
+theorem solveCanonicalLowerCongruence_valid (b : Braid) (cutoff : Int) (j : Nat) :
+    match solveCanonicalLowerCongruence b cutoff j with
+    | .inl x => checkCanonicalLowerCongruence b cutoff j x = true
+    | .inr w => checkCanonicalLowerCongruenceObstruction b cutoff j w = true := by
+  have valid := TwoPowerCongruence.solve_valid j _ _ (lowerMatrix b cutoff) (lowerTarget b cutoff)
+  unfold solveCanonicalLowerCongruence
+  cases hx : TwoPowerCongruence.solve j _ _ (lowerMatrix b cutoff) (lowerTarget b cutoff) with
+  | inl x =>
+    rw [hx] at valid
+    change checkCanonicalLowerCongruence b cutoff j (List.ofFn x) = true
+    unfold checkCanonicalLowerCongruence
+    rw [Bool.and_eq_true,beq_iff_eq,List.length_ofFn,List.all_eq_true]
+    refine ⟨rfl,fun t present => ?_⟩
+    obtain ⟨i,rfl⟩ := coordinate_exists _ present
+    rw [lowerMatrix_apply,beq_iff_eq]
+    exact Int.dvd_iff_emod_eq_zero.mp (valid i (List.mem_finRange i))
+  | inr w =>
+    rw [hx] at valid
+    unfold checkCanonicalLowerCongruenceObstruction
+    simp only [Bool.and_eq_true,beq_iff_eq,List.length_ofFn,List.all_eq_true,Bool.not_eq_true',beq_eq_false_iff_ne]
+    refine ⟨⟨True.intro,fun s present => ?_⟩,?_⟩
+    · obtain ⟨i,rfl⟩ := coordinate_exists _ present
+      rw [lowerEvaluation_dot]
+      exact Int.dvd_iff_emod_eq_zero.mp (valid.1 i)
+    · rw [lowerEvaluation_dot]
+      exact fun eq => valid.2 (Int.dvd_iff_emod_eq_zero.mpr eq)
+
+theorem canonicalLowerBoundaryModTwoPower_iff_solver (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (j : Nat) :
+    canonicalLowerBoundaryModTwoPower b cutoff j ↔
+      (solveCanonicalLowerCongruence b cutoff j).isLeft = true := by
+  have valid := solveCanonicalLowerCongruence_valid b cutoff j
+  cases result : solveCanonicalLowerCongruence b cutoff j with
+  | inl x =>
+    rw [result] at valid
+    simp [canonicalLowerBoundaryModTwoPower_of_check b cutoff j x valid]
+  | inr w =>
+    rw [result] at valid
+    simp [not_canonicalLowerBoundaryModTwoPower_of_check b knot cutoff j w valid]
+
 theorem exists_checkCanonicalLowerCongruence_modTwo_iff (b : Braid) (knot : IsKnot b) (cutoff : Int) :
     (∃ coeffs, checkCanonicalLowerCongruence b cutoff 1 coeffs = true) ↔ Reduction.canonicalClassAbove b cutoff :=
   (exists_checkCanonicalLowerCongruence_iff b knot cutoff 1).trans
@@ -240,6 +385,22 @@ theorem positive_upper_lower_congruence_certificate_profile (b : Braid) (knot : 
   obtain ⟨k,g,cycle,period,profile⟩ :=
     positive_upper_canonical_lower_congruence_profile b knot unit table ten binary rational
   exact ⟨k,g,cycle,period,fun j => (exists_checkCanonicalLowerCongruence_iff b knot 2 j).trans (profile j)⟩
+
+/-- The output of the solver at cutoff two determines the exponent
+of the positive exceptional upper cut. -/
+theorem positive_upper_lower_congruence_solver_profile (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0) :
+    ∃ (k : Nat) (g : State b.word → Int),
+      IntegralUpperCycleInDegree 2 1 g ∧
+      (∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ (2 : Int)^(k+1) ∣ m) ∧
+      ∀ j, (solveCanonicalLowerCongruence b 2 j).isLeft = true ↔ j ≤ k+1 := by
+  obtain ⟨k,g,cycle,period,profile⟩ :=
+    positive_upper_canonical_lower_congruence_profile b knot unit table ten binary rational
+  exact ⟨k,g,cycle,period,fun j => (canonicalLowerBoundaryModTwoPower_iff_solver b knot 2 j).symm.trans (profile j)⟩
 
 /-- A mod-four obstruction for the exceptional lower quotient
 forces the two-primary upper group to have order two. -/

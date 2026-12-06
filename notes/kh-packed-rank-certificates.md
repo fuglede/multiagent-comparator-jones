@@ -1339,3 +1339,33 @@ checkers modulo four. Its coefficient list [-1] certifies the
 boundary at cutoff zero, and its weight list [1,0] certifies
 failure at cutoff one. The unknot checks confirm both cutoff
 outcomes as well.
+
+## Computing lower congruence certificates
+
+The Lean solver eliminates an odd pivot modulo the current power
+of two. When the remaining matrix and right-hand side are even,
+it halves the equations and lowers the exponent. If the matrix
+is even and the right-hand side has an odd coordinate, a weight
+supported on that row gives an obstruction. The proof reconstructs
+either a solution of the original equations or separating weights
+and verifies the result. The solver uses dense arrays and reduces
+pivot updates modulo the current power of two.
+[Modular elimination](../Proofs/TwoPowerCongruenceSolver.lean)
+
+For a braid, the matrix consists of the signed integral
+differential from the degree-minus-one states below the cutoff
+to the degree-zero states below it. The Lean bridge proves that
+the solver's output passes the corresponding independent checker.
+At cutoff two in the positive exceptional case, the two-primary
+order is the largest modulus for which the solver returns a
+boundary. This gives a finite computation for a given braid and
+exponent. The existence of an exceptional unit-Jones braid and
+its order remain open.
+[Computed braid certificates](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Lean 4.36.0 builds and kernel replay checked both modules. Small
+examples exercise odd pivots, division by two, empty dimensions,
+and both certificate outcomes. Modulo four, the solver gives
+coefficients [-1] at cutoff zero and weights [2,0] at cutoff one
+on the negative stabilization. On the unknot, the solver also
+gives a boundary at cutoff zero and an obstruction at cutoff one.
