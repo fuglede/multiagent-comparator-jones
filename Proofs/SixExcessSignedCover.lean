@@ -70,6 +70,18 @@ def checkEnds (w : BraidWord n) : Bool :=
       checkEnd w ⟨n-1,by omega⟩ ⟨n-2,by omega⟩
   else true
 
+private theorem checkEnd_perm {u v : BraidWord n} (same : u.Perm v) (i j : Fin n) :
+    checkEnd u i j = checkEnd v i j := by
+  have counts (k : Fin n) := (same.map Crossing.index).count_eq k
+  simp only [checkEnd, uniform, counts, same.all_eq]
+
+/-- The boundary sign test uses only the multiset of signed crossings. -/
+theorem checkEnds_perm {u v : BraidWord n} (same : u.Perm v) : checkEnds u = checkEnds v := by
+  unfold checkEnds
+  split
+  · simp only [checkEnd_perm same]
+  · rfl
+
 theorem checkEnds_of_constraints (w : BraidWord n) (constraints : ShortBoundarySigns ⟨n,w⟩) :
     checkEnds w = true := by
   unfold checkEnds

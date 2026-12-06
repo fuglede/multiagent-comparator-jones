@@ -109,6 +109,13 @@ theorem signedCandidatesWithSlots_indices {r : List Nat} {hints : List LoweringH
     w.map Crossing.index = decodeIndices n r :=
   signingsAvoidingSlots_indices (List.mem_filter.mp (List.mem_filter.mp listed).1).1
 
+theorem signedCandidatesWithSlots_endChecks {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord n} (listed : w ∈ signedCandidatesWithSlots n r hints) :
+    firstPositive w = true ∧ checkEnds w = true := by
+  have checks := (List.mem_filter.mp (List.mem_filter.mp listed).1).2
+  simp only [signingChecks,Bool.and_eq_true] at checks
+  exact ⟨checks.1.1.1.1,checks.1.1.2⟩
+
 theorem mem_signedCandidatesWithSlots_withoutHints {r : List Nat} {hints : List LoweringHint}
     {w : BraidWord n} (member : w ∈ signedCandidatesWithSlots n r hints) :
     w ∈ signedCandidatesWithSlots n r [] := by
@@ -237,14 +244,12 @@ theorem mem_remainingSignedPackedCandidates6 {r : List Nat} {hints : List Loweri
   intro v listed
   exact signingsAvoidingSlots_indices (List.mem_filter.mp (List.mem_filter.mp listed).1).1
 
-/-- Restrict the signing of an unsigned order, using detection at shorter length
-to discharge the cancellation and singleton cases. -/
-theorem detect_shorter_or_signed (w : BraidWord n)
+private theorem detect_shorter_or_signed_of_checks (w : BraidWord n)
     (detectShorter : ∀ a : Braid, a.word.length < w.length → IsKnot a →
       jonesCoefficient a = oneCoefficient → IsUnknot a)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
-    (least : IsLeastNormal w) (positive : firstPositive w = true) (ends : ShortBoundarySigns ⟨n,w⟩)
-    (hints : List LoweringHint) (checked : hints.all (checkLoweringHint (decodeIndices n (unsigned w))) = true) :
+    (positive : firstPositive w = true) (ends : checkEnds w = true)
+    (hints : List LoweringHint) (hintsPass : noApplicableHints w hints = true) :
     IsUnknot ⟨n,w⟩ ∨ w ∈ signedCandidates n (unsigned w) hints := by
   have shorten (small : Braid) (size : small.word.length < w.length) (move : MarkovEquivalent ⟨n,w⟩ small) :
       IsUnknot ⟨n,w⟩ :=
@@ -253,13 +258,32 @@ theorem detect_shorter_or_signed (w : BraidWord n)
   rcases BoundaryDouble.singletonBoundaryArcsPass_or_shorten w with arcs | ⟨small,size,move⟩
   · rcases signed_or_cancel w with signed | ⟨small,size,move⟩
     · rcases seam_or_cancel w with seam | ⟨small,size,move⟩
-      · have hintsPass := noApplicableHints_of_least w least hints (by
-          simpa only [TwelveCrossing.decode_unsigned] using checked)
-        exact .inr (by simp [signedCandidates, signingChecks, TwelveCrossing.decode_unsigned, List.mem_filter,
-          signed, positive, seam, checkEnds_of_constraints w ends, arcs, hintsPass, matchingTest_of_unit w unit])
+      · exact .inr (by simp [signedCandidates, signingChecks, TwelveCrossing.decode_unsigned, List.mem_filter,
+          signed, positive, seam, ends, arcs, hintsPass, matchingTest_of_unit w unit])
       · exact .inl (shorten ⟨n,small⟩ (by change small.length < w.length; omega) move)
     · exact .inl (shorten ⟨n,small⟩ (by change small.length < w.length; omega) move.markov)
   · exact .inl (shorten small (by omega) move)
+
+/-- Restrict the signing of an unsigned order, using detection at shorter length
+to discharge the cancellation and singleton cases. -/
+theorem detect_shorter_or_signed (w : BraidWord n)
+    (detectShorter : ∀ a : Braid, a.word.length < w.length → IsKnot a →
+      jonesCoefficient a = oneCoefficient → IsUnknot a)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
+    (least : IsLeastNormal w) (positive : firstPositive w = true) (ends : ShortBoundarySigns ⟨n,w⟩)
+    (hints : List LoweringHint) (checked : hints.all (checkLoweringHint (decodeIndices n (unsigned w))) = true) :
+    IsUnknot ⟨n,w⟩ ∨ w ∈ signedCandidates n (unsigned w) hints :=
+  detect_shorter_or_signed_of_checks w detectShorter knot unit positive (checkEnds_of_constraints w ends)
+    hints (noApplicableHints_of_least w least hints (by simpa only [TwelveCrossing.decode_unsigned] using checked))
+
+/-- Without lowering hints, the run and boundary checks do not require a least order. -/
+theorem detect_shorter_or_signed_without_hints (w : BraidWord n)
+    (detectShorter : ∀ a : Braid, a.word.length < w.length → IsKnot a →
+      jonesCoefficient a = oneCoefficient → IsUnknot a)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
+    (positive : firstPositive w = true) (ends : checkEnds w = true) :
+    IsUnknot ⟨n,w⟩ ∨ w ∈ signedCandidates n (unsigned w) [] :=
+  detect_shorter_or_signed_of_checks w detectShorter knot unit positive ends [] rfl
 
 /-- Choose between a word and its mirror before checking the signs of its
 unsigned order. The choice preserves the knot and Jones conditions. -/

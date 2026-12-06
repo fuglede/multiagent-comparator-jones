@@ -159,4 +159,82 @@ theorem replayCycles_sound (edits : List Nat) (w : BraidWord n) (order : List Na
       obtain ⟨word,indices,perm,move⟩ := ih middle later
       exact ⟨word,indices,perm.trans permMiddle,moveMiddle.trans move⟩
 
+/-- Move the last crossing back through a distant prefix, retaining the first crossing.
+The position counts how many crossings to leave in front of it after the first. -/
+def undoUnsignedCycle (position : Nat) : List Nat → Option (List Nat)
+  | [] => none
+  | a :: tail => do
+    let c ← tail.getLast?
+    let pre := tail.dropLast.take position
+    let post := tail.dropLast.drop position
+    if (a :: pre).all (fun d => decide (d+1 < c ∨ c+1 < d)) then
+      some (a :: (pre ++ c :: post))
+    else none
+
+theorem undoUnsignedCycle_sound (w : BraidWord n) (position : Nat) (order : List Nat)
+    (accepted : undoUnsignedCycle position (unsigned w) = some order) :
+    ∃ word : BraidWord n, unsigned word = order ∧ word.Perm w ∧ word.head? = w.head? ∧
+      MarkovEquivalent ⟨n,w⟩ ⟨n,word⟩ := by
+  cases w with
+  | nil => simp [unsigned,undoUnsignedCycle] at accepted
+  | cons a tail =>
+    cases last : tail.getLast? with
+    | none =>
+      have empty := List.getLast?_eq_none_iff.mp last
+      simp [unsigned,undoUnsignedCycle,empty] at accepted
+    | some c =>
+      obtain ⟨mid,rfl⟩ := List.getLast?_eq_some_iff.mp last
+      let pre := a :: mid.take position
+      let post := mid.drop position
+      have source : a :: (mid ++ [c]) = (pre ++ post) ++ [c] := by
+        simp only [pre,post,List.cons_append,List.take_append_drop]
+      have evaluated : undoUnsignedCycle position (unsigned (a :: (mid ++ [c]))) =
+          (if (unsigned pre).all (fun d => decide (d+1 < c.index.val ∨ c.index.val+1 < d)) then
+            some (unsigned (pre ++ c :: post)) else none) := by
+        simp only [undoUnsignedCycle,unsigned,List.map_cons,List.map_append,List.map_nil,
+          List.getLast?_concat,List.dropLast_concat,List.map_take,List.map_drop,
+          pre,post,List.cons_append]
+        rfl
+      rw [evaluated] at accepted
+      split at accepted
+      · rename_i apart
+        have far (d : Crossing n) (listed : d ∈ pre) :
+            d.index.val+1 < c.index.val ∨ c.index.val+1 < d.index.val :=
+          of_decide_eq_true (List.all_eq_true.mp apart _ (List.mem_map_of_mem listed))
+        have commute : Equivalent (c :: (pre ++ post)) (pre ++ c :: post) := by
+          have move := SignedBraidStairs.commute_words [c] pre
+            (fun x hx d hd => by
+              obtain rfl := List.mem_singleton.mp hx
+              exact (far d hd).symm)
+          simpa only [List.nil_append,List.singleton_append,List.cons_append,List.append_assoc]
+            using move.context [] post
+        refine ⟨pre ++ c :: post,Option.some.inj accepted,?_,by simp [pre],?_⟩
+        · rw [source]
+          exact List.perm_middle.trans (List.perm_append_comm (l₁ := [c]) (l₂ := pre ++ post))
+        · rw [source]
+          exact (.step (.cycle (pre ++ post) [c]) : MarkovEquivalent _ ⟨n,c :: (pre ++ post)⟩).trans
+            commute.markov
+      · simp at accepted
+
+/-- Replay head-preserving inverse cycles in the given order. -/
+def replayUndoCycles : List Nat → List Nat → Option (List Nat)
+  | [], w => some w
+  | position :: rest, w => (undoUnsignedCycle position w).bind (replayUndoCycles rest)
+
+theorem replayUndoCycles_sound (edits : List Nat) (w : BraidWord n) (order : List Nat)
+    (accepted : replayUndoCycles edits (unsigned w) = some order) :
+    ∃ word : BraidWord n, unsigned word = order ∧ word.Perm w ∧ word.head? = w.head? ∧
+      MarkovEquivalent ⟨n,w⟩ ⟨n,word⟩ := by
+  induction edits generalizing w with
+  | nil => exact ⟨w,Option.some.inj accepted,.refl _,rfl,.refl _⟩
+  | cons position rest ih =>
+    cases cycle : undoUnsignedCycle position (unsigned w) with
+    | none => simp [replayUndoCycles,cycle] at accepted
+    | some next =>
+      obtain ⟨middle,indices,perm,head,move⟩ := undoUnsignedCycle_sound w position next cycle
+      have later : replayUndoCycles rest (unsigned middle) = some order := by
+        simpa [replayUndoCycles,cycle,indices] using accepted
+      obtain ⟨word,indices',perm',head',move'⟩ := ih middle later
+      exact ⟨word,indices',perm'.trans perm,head'.trans head,move.trans move'⟩
+
 end Jones.AdjacentProjection

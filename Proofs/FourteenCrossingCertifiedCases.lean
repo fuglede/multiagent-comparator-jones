@@ -1,6 +1,6 @@
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five7232OrderCover
-import Proofs.FourteenCrossingProfiles.Seven422222OrderCover
+import Proofs.FourteenCrossingProfiles.Seven422222ProfileCover
 
 /-! Remove verified profiles and individual signings from the fourteen-crossing problem. -/
 
@@ -9,7 +9,8 @@ namespace Jones.FourteenCrossing
 open AdjacentProjection ThirteenCrossing
 
 def certifiedProfiles (n : Nat) : List (List Nat) :=
-  if n = 4 then [[8,2,2,2], [7,2,2,3], [7,2,3,2]] else []
+  if n = 4 then [[8,2,2,2], [7,2,2,3], [7,2,3,2]]
+  else if n = 6 then [[4,2,2,2,2,2]] else []
 
 def profileHints (n : Nat) (p r : List Nat) : List LoweringHint :=
   if n = 4 ∧ p = [7,2,2,3] then hints7223 r
@@ -40,7 +41,12 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
       simpa [profileHints] using covered7223 r hr
     · intro r hr
       simpa [profileHints] using Five7232.covered r hr
-  · simp [certifiedProfiles,width] at listed
+  · by_cases seven : n = 6
+    · subst n
+      have same : p = [4,2,2,2,2,2] := by simpa [certifiedProfiles] using listed
+      subst p
+      exact Seven422222.covered _
+    · simp [certifiedProfiles,width,seven] at listed
 
 def certifiedSignings : List Braid :=
   Seven422222Signings.signings.map fun w => ⟨6,w⟩
