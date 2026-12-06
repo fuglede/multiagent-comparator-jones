@@ -1427,9 +1427,35 @@ cover those rejections because the eliminant ignores the fifth and
 seventh exponents. The survey count is computational evidence.
 In a separate executable probe with exactly one one-square run,
 64 cap-three profiles survived the four coefficients. Their 1,280
-cap-four refinements all failed the six-coefficient test. This
-last exhaustive check has not yet been replayed in the kernel.
+cap-four refinements all failed the six-coefficient test. The next
+section gives the kernel certificate for this probe.
 
 The 198-entry table, its duplicate check, the sign checker, and the
 elimination identity passed the pinned Lean checks. Kernel replay,
 the permitted-axiom audit, task lint and whitespace checks passed.
+
+## Seven runs with one single-square run
+
+Lean now proves that a seven-run alternating squared factor of a
+unit-Jones normalized fifth power has at least two single-square runs
+in either generator order. The earlier longer-run count still requires
+four or five runs of at least three squares. In the five-longer-run
+case, the other two runs must both be single-square runs.
+
+The certificate starts with the 768 capped signed profiles with one
+single-square run in the first six positions. The two-coefficient
+test leaves 40 cap-two profiles. Their 840 cap-three refinements leave
+64 profiles after the four-coefficient test and the longer-run count.
+The six-coefficient test rejects all 1,280 cap-four refinements of
+those 64 profiles. Lean proves that each cap retains the coefficient
+band needed at that stage and that the refinements cover every
+profile that can have unit Jones.
+
+The packed convolution proof now works at any width and uses
+reduction modulo `32^width`. The two- and four-coefficient lookups
+reduce a common table of 128 six-coefficient bridge matrices.
+Lean checks the table entries against the coefficient formulas and
+proves that the sparse row products agree with dense multiplication.
+All six position batches compiled with kernel decisions. Targeted
+kernel replay, the permitted-axiom audit, task lint and whitespace
+checks passed.
