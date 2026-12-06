@@ -1,6 +1,7 @@
 import Proofs.FourStrandUnitConstraints
 import Proofs.FourStrandSignedTwists
 import Proofs.SingletonWidthReduction
+import Proofs.LaurentTraceDerivatives
 
 /-!
 # Proper powers of four-strand braids
@@ -1197,7 +1198,7 @@ private theorem weightedEval_atOne_value (p : Polynomial) :
       (c : Rat)*(1 : Rat)^e+evaluate 1 p
     rw [Rat.intCast_add, Rat.intCast_mul, Rat.intCast_one, one_zpow, ih]
 
-private theorem writhe_odd_of_fourKnot (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) :
+theorem writhe_odd_of_fourKnot (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) :
     writhe w % 2 = 1 := by
   have length := ClosurePermutation.word_length_parity_of_isKnot ⟨3,w⟩ knot
   change w.length % 2 = 3 % 2 at length
@@ -1674,5 +1675,105 @@ theorem dvd_signedFullTwistIndex_of_unitJones_power_reflected (w : BraidWord 3)
     grind
   rw [eq]
   exact combined
+
+/-- Each trace coefficient of a positive braid power, multiplied by its
+Laurent degree, is divisible by the power exponent. -/
+theorem power_dvd_eulerTraceCoefficients (w : BraidWord 3) (n : Nat) (positive : 0 < n) (e : Int) :
+    let power := (List.replicate n w).flatten
+    (n : Int) ∣ e*coefficient (standardTracePolynomial power) e ∧
+      (n : Int) ∣ e*coefficient (foldedTracePolynomial power) e := by
+  cases n with
+  | zero => omega
+  | succ n =>
+    let power := (List.replicate (n+1) w).flatten
+    have evaluation := weightedTraceMatrices eulerJet eulerJet_zero eulerJet_add power
+    have sameEval (p : Polynomial) : SparseLaurent.weightedEval eulerJet p = weightedEval eulerJet p := rfl
+    have sameTrace {I K : Type} [CommRing K] (indices : List I) (A : SqMatrix I K) :
+        MatrixTraceDerivatives.matrixTrace indices A = matrixTrace indices A := rfl
+    have samePower {I K : Type} [CommRing K] (indices : List I) (A : SqMatrix I K) (j : Nat) :
+        MatrixTraceDerivatives.matrixPositivePower indices A j = matrixPositivePower indices A j := by
+      induction j with
+      | zero => rfl
+      | succ j ih =>
+        change MatrixTraceDerivatives.matrixMul indices A
+          (MatrixTraceDerivatives.matrixPositivePower indices A j) = matrixMul indices A (matrixPositivePower indices A j)
+        rw [ih]
+        rfl
+    have standard : SparseLaurent.weightedEval eulerJet (standardTracePolynomial power) =
+        MatrixTraceDerivatives.matrixTrace standardBasis
+          (MatrixTraceDerivatives.matrixPositivePower standardBasis (standardMatrix (eulerJet 1) (eulerJet (-1)) w) n) := by
+      rw [sameEval, samePower, sameTrace, ← standardMatrix_replicate]
+      exact evaluation.1
+    have folded : SparseLaurent.weightedEval eulerJet (foldedTracePolynomial power) =
+        MatrixTraceDerivatives.matrixTrace foldedBasis
+          (MatrixTraceDerivatives.matrixPositivePower foldedBasis (foldedMatrix (eulerJet 1) (eulerJet (-1)) w) n) := by
+      rw [sameEval, samePower, sameTrace, ← foldedMatrix_replicate]
+      exact evaluation.2
+    exact ⟨dvd_eulerCoefficient_of_trace_power _ _ _ n standard e,
+      dvd_eulerCoefficient_of_trace_power _ _ _ n folded e⟩
+
+private theorem standardMatrix_fullTwistAt (t : Rat) (ht : t ≠ 0) (s : Sign) :
+    standardMatrix t t⁻¹ (signedFullTwistBasisWord s) = oneMatrix (t^(4*s.exponent)) := by
+  funext i j
+  change burauWord t t⁻¹ (signedFullTwistBasisWord s) (supported j 1) i =
+    if i=j then t^(4*s.exponent) else 0
+  rw [burauWord_fullTwist_basis t ht]
+  by_cases same : i=j <;> simp [same, supported]
+
+private theorem foldedMatrix_fullTwistAt (t : Rat) (ht : t ≠ 0) (s : Sign) :
+    foldedMatrix t t⁻¹ (signedFullTwistBasisWord s) = oneMatrix (t^(6*s.exponent)) := by
+  funext i j
+  change foldedBurauWord t t⁻¹ (signedFullTwistBasisWord s) (supported j 1) i =
+    if i=j then t^(6*s.exponent) else 0
+  rw [foldedBurauWord_fullTwist_basis t ht]
+  by_cases same : i=j <;> simp [same, supported]
+
+private theorem evaluate_fullTwistTracePolynomials (t : Rat) (ht : t ≠ 0)
+    (w : BraidWord 3) (m : Int) :
+    evaluate t (standardTracePolynomial (addSignedFullTwists m w)) = t^(4*m)*evaluate t (standardTracePolynomial w) ∧
+      evaluate t (foldedTracePolynomial (addSignedFullTwists m w)) = t^(6*m)*evaluate t (foldedTracePolynomial w) := by
+  have std := scalarMatrix_signedFullTwist_trace standardBasis (standardMatrix t t⁻¹) (fun d => t^d)
+    (Rat.zpow_zero _) (Rat.zpow_add ht) (standardMatrix_append t t⁻¹) standardJet_mul_oneMatrix 4
+    (standardMatrix_fullTwistAt t ht .positive) (standardMatrix_fullTwistAt t ht .negative) w m
+  have fold := scalarMatrix_signedFullTwist_trace foldedBasis (foldedMatrix t t⁻¹) (fun d => t^d)
+    (Rat.zpow_zero _) (Rat.zpow_add ht) (foldedMatrix_append t t⁻¹) foldedJet_mul_oneMatrix 6
+    (foldedMatrix_fullTwistAt t ht .positive) (foldedMatrix_fullTwistAt t ht .negative) w m
+  rw [evaluate_standardTracePolynomial t ht, evaluate_standardTracePolynomial t ht,
+    evaluate_foldedTracePolynomial t ht, evaluate_foldedTracePolynomial t ht]
+  constructor
+  · simpa only [matrixTrace, standardMatrix, standardBasis, standardBurauTrace, sumOver,
+      List.foldr_cons, List.foldr_nil, Rat.add_zero, Rat.add_assoc] using std
+  · simpa only [matrixTrace, foldedMatrix, foldedBasis, foldedBurauTrace, sumOver,
+      List.foldr_cons, List.foldr_nil, Rat.add_zero] using fold
+
+/-- Coefficients of the four-strand unit-Jones equation after a signed full twist. -/
+theorem unitJones_signedFullTwist_trace_coefficient (w : BraidWord 3) (m e : Int)
+    (knot : IsKnot ⟨3,addSignedFullTwists m w⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m w⟩ = oneCoefficient) :
+    let k := (writhe (addSignedFullTwists m w)+1)/2
+    coefficient [(-2,1),(-1,1),(0,1),(1,1),(2,1)] e +
+      coefficient (standardTracePolynomial w) (e-4*m+1) +
+      coefficient (standardTracePolynomial w) (e-4*m) +
+      coefficient (standardTracePolynomial w) (e-4*m-1) +
+      coefficient (foldedTracePolynomial w) (e-6*m) =
+        (if e = -k then 1 else 0)+(if e = 1-k then 1 else 0) := by
+  let base : Polynomial := [(-2,1),(-1,1),(0,1),(1,1),(2,1)]
+  let p := standardTracePolynomial w
+  let q := foldedTracePolynomial w
+  let shifted := addShift (addShift (addShift (addShift base p (4*m-1) 1) p (4*m) 1) p (4*m+1) 1) q (6*m) 1
+  have shift : coefficient (loopWeightedTracePolynomial (addSignedFullTwists m w)) = coefficient shifted := by
+    apply coefficient_eq_of_evaluations
+    intro t ht
+    obtain ⟨std, fold⟩ := evaluate_fullTwistTracePolynomials t ht w m
+    simp only [loopWeightedTracePolynomial, shifted, p, q, base, evaluate_addShift _ ht,
+      std, fold, Rat.intCast_one, Rat.one_mul, Rat.zpow_zero]
+    rw [Int.sub_eq_add_neg, Rat.zpow_add ht (4*m) (-1), Rat.zpow_add ht (4*m) 1]
+    grind only
+  have h := unitJones_loopWeightedTracePolynomial (addSignedFullTwists m w) knot unit
+  have eq := congrFun (shift.symm.trans h) e
+  simpa only [shifted, coefficient_addShift, Int.one_mul, show e-(4*m-1) = e-4*m+1 by omega,
+    show e-(4*m+1) = e-4*m-1 by omega, show ∀ a b : Int,
+      coefficient [(a,1),(b,1)] e = (if e=a then 1 else 0)+(if e=b then 1 else 0) by
+        intro a b; simp [coefficient]] using eq
 
 end Jones.TL₄

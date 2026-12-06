@@ -296,4 +296,182 @@ theorem negativeMiddleRotation_signedFullTwist_power_nonunit (m : Int) (n : Nat)
   exact ⟨twistKnot, not_unitJones_of_signedFullTwist_power_of_foldedTrace_square_mod_seven
     negativeMiddleRotation m n odd multiple three five seed twistKnot⟩
 
+section LaurentCoefficients
+
+open SparseLaurent Lean.Grind
+
+private theorem aligned_twist_of_divisor_in_range (w : BraidWord 3) (m : Int) (n d : Nat)
+    (positive : 0 < n) (factor : d ∣ n)
+    (three : Int.gcd (d : Int) 3 = 1 ∨ (27 : Int) ∣ (d : Int))
+    (five : Int.gcd (d : Int) 5 = 1 ∨ (25 : Int) ∣ (d : Int))
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    let sign := minusOneSign (-((writhe power+1)/2))
+    (d : Int) ∣ 4*m-sign := by
+  let power := (List.replicate n w).flatten
+  let sign := minusOneSign (-((writhe power+1)/2))
+  let u := sign*m
+  have squareSign : sign*sign = 1 := by
+    unfold sign minusOneSign
+    split <;> decide
+  have castDvd : (d : Int) ∣ (n : Int) := Int.natCast_dvd_natCast.mpr factor
+  have constraint : (d : Int) ∣ 15*((4*u)^2-1) := by
+    rw [show (4*u)^2-1 = (4*m)^2-1 by change (4*(sign*m))^2-1 = _; grind only]
+    exact Int.dvd_trans castDvd (dvd_signedFullTwistIndex_of_unitJones_power w m n knot unit)
+  have cubic : (d : Int) ∣ (4*u-1)*(6*u^2-4*u-1) := Int.dvd_trans castDvd
+    (dvd_signedFullTwistIndex_of_unitJones_power_reflected w m n positive knot unit)
+  have aligned := dvd_of_twist_cubic_and_square (d : Int) u three five constraint cubic
+  have scaled := Int.dvd_trans aligned (Int.dvd_mul_left sign (4*u-1))
+  rwa [show sign*(4*u-1) = 4*m-sign by change sign*(4*(sign*m)-1) = _; grind only] at scaled
+
+private theorem dvd_of_shifted_eulerDegree {d degree c scale weight shift replacement : Int}
+    (product : d ∣ degree*c) (aligned : d ∣ shift)
+    (sum : scale*degree+weight*shift = replacement) (scalarDvd : replacement ∣ 30) :
+    d ∣ 30*c := by
+  have replaced : d ∣ replacement*c := by
+    obtain ⟨a,ha⟩ := product
+    obtain ⟨b,hb⟩ := aligned
+    refine ⟨scale*a+weight*b*c, ?_⟩
+    calc
+      replacement*c = scale*(degree*c)+weight*shift*c := by rw [← sum]; grind only
+      _ = _ := by rw [ha,hb]; grind only
+  exact Int.dvd_trans replaced (Int.mul_dvd_mul_right c scalarDvd)
+
+/-- The Jones coefficient equation fixes the writhe at the signed four-strand
+unknot bound when a divisor aligns the twist and does not divide thirty. -/
+theorem writhe_eq_unknotSign_of_unitJones_signedPower_of_divisor
+    (w : BraidWord 3) (m : Int) (n d : Nat) (positive : 0 < n) (large : 1 < d)
+    (factor : d ∣ n) (notSmall : ¬ d ∣ 30)
+    (three : Int.gcd (d : Int) 3 = 1 ∨ (27 : Int) ∣ (d : Int))
+    (five : Int.gcd (d : Int) 5 = 1 ∨ (25 : Int) ∣ (d : Int))
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    let sign : Int := if (-((writhe power+1)/2)) % 2 = 0 then 1 else -1
+    writhe (addSignedFullTwists m power) = 3*sign := by
+  let power := (List.replicate n w).flatten
+  let sign := minusOneSign (-((writhe power+1)/2))
+  let e := -sign
+  let wr := writhe (addSignedFullTwists m power)
+  let k := (wr+1)/2
+  let ep := e-4*m+1
+  let ez := e-4*m
+  let em := e-4*m-1
+  let ef := e-6*m
+  let bp := coefficient (standardTracePolynomial power) ep
+  let bz := coefficient (standardTracePolynomial power) ez
+  let bm := coefficient (standardTracePolynomial power) em
+  let bf := coefficient (foldedTracePolynomial power) ef
+  have align : (d : Int) ∣ 4*m-sign :=
+    aligned_twist_of_divisor_in_range w m n d positive factor three five knot unit
+  have castDvd : (d : Int) ∣ (n : Int) := Int.natCast_dvd_natCast.mpr factor
+  have signs : sign = 1 ∨ sign = -1 := by unfold sign minusOneSign; split <;> simp
+  have dThree : 3 ≤ d := by
+    have neTwo : d ≠ 2 := by
+      intro two
+      exact notSmall (two ▸ (by decide : (2 : Nat) ∣ 30))
+    omega
+  have hp : (d : Int) ∣ 30*bp := by
+    have div : (d : Int) ∣ ep*bp := Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive ep).1
+    have eq : 1*ep+1*(4*m-sign) = -2*sign+1 := by dsimp [ep,e]; omega
+    exact dvd_of_shifted_eulerDegree div align eq
+      (by rcases signs with a | a <;> rw [a] <;> decide)
+  have hz : (d : Int) ∣ 30*bz := by
+    have div : (d : Int) ∣ ez*bz := Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive ez).1
+    have eq : 1*ez+1*(4*m-sign) = -2*sign := by dsimp [ez,e]; omega
+    exact dvd_of_shifted_eulerDegree div align eq
+      (by rcases signs with a | a <;> rw [a] <;> decide)
+  have hm : (d : Int) ∣ 30*bm := by
+    have div : (d : Int) ∣ em*bm := Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive em).1
+    have eq : 1*em+1*(4*m-sign) = -2*sign-1 := by dsimp [em,e]; omega
+    exact dvd_of_shifted_eulerDegree div align eq
+      (by rcases signs with a | a <;> rw [a] <;> decide)
+  have hf : (d : Int) ∣ 30*bf := by
+    have div : (d : Int) ∣ ef*bf := Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive ef).2
+    have eq : 2*ef+3*(4*m-sign) = -5*sign := by dsimp [ef,e]; omega
+    exact dvd_of_shifted_eulerDegree div align eq
+      (by rcases signs with a | a <;> rw [a] <;> decide)
+  have monomial : e = -k ∨ e = 1-k := by
+    have constant : coefficient [(-2,1),(-1,1),(0,1),(1,1),(2,1)] e = 1 := by
+      dsimp only [e]
+      rcases signs with a | a <;> rw [a] <;> decide +kernel
+    have eq := unitJones_signedFullTwist_trace_coefficient power m e knot unit
+    change coefficient [(-2,1),(-1,1),(0,1),(1,1),(2,1)] e+bp+bz+bm+bf =
+      (if e = -k then 1 else 0)+(if e = 1-k then 1 else 0) at eq
+    rw [constant] at eq
+    by_cases left : e = -k
+    · exact Or.inl left
+    by_cases right : e = 1-k
+    · exact Or.inr right
+    exfalso
+    rw [ite_eq_right left, ite_eq_right right, Int.zero_add] at eq
+    obtain ⟨p,hp⟩ := hp
+    obtain ⟨z,hz⟩ := hz
+    obtain ⟨r,hr⟩ := hm
+    obtain ⟨f,hf⟩ := hf
+    have scaled : 30+30*bp+30*bz+30*bm+30*bf = 0 := by omega
+    have thirty : (d : Int) ∣ 30 :=
+      ⟨-p-z-r-f, by rw [hp,hz,hr,hf] at scaled; grind only⟩
+    exact notSmall (Int.natCast_dvd_natCast.mp thirty)
+  have wrDiv : (d : Int) ∣ wr-3*sign := by
+    change (d : Int) ∣ writhe (addSignedFullTwists m (List.replicate n w).flatten)-3*sign
+    rw [writhe_signedFullTwist_replicate,
+      show (n : Int)*writhe w+12*m-3*sign = (n : Int)*writhe w+3*(4*m-sign) by omega]
+    exact Int.dvd_add (Int.dvd_trans castDvd (Int.dvd_mul_right ..))
+      (Int.dvd_trans align (Int.dvd_mul_left ..))
+  have wrOdd : wr % 2 = 1 := writhe_odd_of_fourKnot (addSignedFullTwists m power) knot
+  have kEq : wr = 2*k-1 := by dsimp [k]; omega
+  have bound : (wr-3*sign).natAbs < (d : Int).natAbs := by
+    change (wr-3*sign).natAbs < d
+    change -sign = -k ∨ -sign = 1-k at monomial
+    rcases monomial with a | a <;> rcases signs with b | b <;> omega
+  have zero := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs wrDiv bound
+  change wr = 3*sign
+  omega
+
+/-- A nontrivial power divisor coprime to fifteen fixes the total writhe. -/
+theorem writhe_eq_unknotSign_of_unitJones_signedPower_of_coprime_divisor
+    (w : BraidWord 3) (m : Int) (n d : Nat) (positive : 0 < n) (large : 1 < d)
+    (factor : d ∣ n) (coprime : d.Coprime 15)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    let sign : Int := if (-((writhe power+1)/2)) % 2 = 0 then 1 else -1
+    writhe (addSignedFullTwists m power) = 3*sign := by
+  have three : Int.gcd (d : Int) 3 = 1 := by
+    simpa [Int.gcd] using coprime.coprime_dvd_right (by decide : (3 : Nat) ∣ 15)
+  have five : Int.gcd (d : Int) 5 = 1 := by
+    simpa [Int.gcd] using coprime.coprime_dvd_right (by decide : (5 : Nat) ∣ 15)
+  have notSmall : ¬ d ∣ 30 := by
+    intro small
+    have two : d ∣ 2 := coprime.dvd_of_dvd_mul_left (show d ∣ 15*2 from small)
+    have align := aligned_twist_of_divisor_in_range w m n d positive factor
+      (.inl three) (.inl five) knot unit
+    have atMostTwo := Nat.le_of_dvd (by decide : 0 < 2) two
+    have dTwo : d = 2 := by omega
+    rw [dTwo] at align
+    have impossible := align
+    dsimp only [minusOneSign] at impossible
+    split at impossible <;> omega
+  exact writhe_eq_unknotSign_of_unitJones_signedPower_of_divisor w m n d positive large
+    factor notSmall (.inl three) (.inl five) knot unit
+
+/-- A power exponent divisible by twenty-five or twenty-seven fixes the total writhe. -/
+theorem writhe_eq_unknotSign_of_unitJones_signedPower_of_prime_power_divisor
+    (w : BraidWord 3) (m : Int) (n : Nat) (positive : 0 < n)
+    (factor : 25 ∣ n ∨ 27 ∣ n)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let power := (List.replicate n w).flatten
+    let sign : Int := if (-((writhe power+1)/2)) % 2 = 0 then 1 else -1
+    writhe (addSignedFullTwists m power) = 3*sign := by
+  rcases factor with factor25 | factor27
+  · exact writhe_eq_unknotSign_of_unitJones_signedPower_of_divisor w m n 25 positive
+      (by decide) factor25 (by decide) (by decide) (by decide) knot unit
+  · exact writhe_eq_unknotSign_of_unitJones_signedPower_of_divisor w m n 27 positive
+      (by decide) factor27 (by decide) (by decide) (by decide) knot unit
+
+end LaurentCoefficients
+
 end Jones.TL₄

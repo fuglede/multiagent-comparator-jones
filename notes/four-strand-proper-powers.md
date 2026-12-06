@@ -133,3 +133,38 @@ Both `FourStrandProperPowers` and `FourStrandTwistedPowerResidues`
 compiled and passed targeted kernel replay. The cubic congruence,
 three simultaneous residue conditions, small-writhe consequence, and
 infinite family use only permitted axioms.
+
+## Exact writhe from Laurent coefficients
+
+For a knot closure of a signed full twist of an `n`-fold four-strand
+braid power, let `s = (-1)^(-(writhe(w^n)+1)/2)`. Lean proves that unit
+Jones forces the total writhe to equal `3*s` if any divisor `d > 1` of
+`n` meets the following conditions.
+
+- `d` does not divide 30.
+- `d` is coprime to 3 or divisible by 27.
+- `d` is coprime to 5 or divisible by 25.
+
+Two corollaries cover every exponent with a nontrivial divisor coprime
+to fifteen, and every exponent divisible by twenty-five or
+twenty-seven. The theorem needs no prior bound on the writhe.
+
+For each of the standard and folded trace polynomials, if `c_e` is the
+coefficient in degree `e`, the Euler derivative of a matrix power gives
+`n | e*c_e`. The signed full twist shifts the two trace polynomials by
+`4*m` and `6*m`. The second-derivative congruences give `d | 4*m-s`.
+Apply the shifted unit-Jones equation in degree `-s`. The three standard
+degrees reduce modulo `d` to `-2*s+1`, `-2*s`, and `-2*s-1`. Twice
+the folded degree reduces to `-5*s`. All four reduced degrees divide 30,
+so every trace contribution multiplied by 30 is divisible by `d`.
+The constant block has coefficient one. Since `d` does not divide 30,
+the degree must occur in the two-monomial unit-Jones expression. Those
+two possibilities put the writhe within two of `3*s`, and the writhe
+congruence modulo `d >= 3` gives equality.
+
+The pinned Lean 4.36.0 toolchain compiled the eight proof modules in
+this change. Targeted kernel replay also passed for the unchanged
+`FourStrandRotation` and `FourStrandSignedTwists` dependencies. The
+five public coefficient and writhe theorems use only `propext`,
+`Classical.choice`, and `Quot.sound`. Task lint and whitespace checks
+passed.
