@@ -1,5 +1,5 @@
 import Std.Data.HashMap
-import Proofs.EKTClaspDyadicPoints
+import Proofs.EKTClaspCandidateRepresentatives
 import Proofs.EKTClaspTwistTransport
 
 /-!
@@ -8,6 +8,7 @@ The optional arguments select the starting group and number of groups.
 Groups are ordered by decreasing placement count, then by site indices.
 Prefix the arguments with `points` to check the full Laurent polynomial
 at the integer triples given by the dyadic systems.
+Use `representatives` to check Artin equalities for those assignments as well.
 -/
 
 open Jones.EKT
@@ -75,13 +76,15 @@ private def runDyadic (groups : List SurveyGroup) (start : Nat) : IO Unit := do
     tested := tested + 1
   IO.println s!"Tested {tested} groups and excluded {excluded} placements"
 
-private def runPoints (groups : List SurveyGroup) (start : Nat) : IO Unit := do
+private def runPoints (groups : List SurveyGroup) (start : Nat) (checkRepresentatives : Bool) : IO Unit := do
   let mut cache : Std.HashMap (List Int × ClaspDyadicClass) (Option (List TwistPoint)) := {}
   let mut tested := 0
   let mut dyadicExcluded := 0
   let mut laurentExcluded := 0
   let mut unit := 0
   let mut unresolved := 0
+  let mut represented := 0
+  let mut unmatched := 0
   for ((key,classes),(placements,_)) in groups do
     let mut lowerRank := false
     let mut candidates := []
@@ -107,7 +110,15 @@ private def runPoints (groups : List SurveyGroup) (start : Nat) : IO Unit := do
         let clasp := claspAtSites p q r
         let points := candidates.filterMap fun (writhe,(x,y,z)) =>
           if clasp.checkUnitByTransfer x y z (writhe.value x y z) then some (x,y,z) else none
-        let count := points.eraseDups.length
+        let points := points.eraseDups
+        if checkRepresentatives then
+          for point in points do
+            if (claspRepresentative? (clasp.wordAtLengths point)).isSome then
+              represented := represented + 1
+            else
+              unmatched := unmatched + 1
+              IO.println s!"Unmatched assignment {p} {q} {r} {point}"
+        let count := points.length
         if count > 0 then
           matched := matched + 1
           assignments := assignments + count
@@ -117,11 +128,14 @@ private def runPoints (groups : List SurveyGroup) (start : Nat) : IO Unit := do
     (← IO.getStdout).flush
     tested := tested + 1
   IO.println s!"Tested {tested} groups: {dyadicExcluded} excluded at two, {laurentExcluded} excluded by Laurent transfer, {unit} with unit assignments, {unresolved} unresolved"
+  if checkRepresentatives then
+    IO.println s!"{represented} assignments matched a checked representative, {unmatched} unmatched"
 
 def main (args : List String) : IO Unit := do
-  let (pointsMode,range) := match args with
-    | "points" :: range => (true,range)
-    | _ => (false,args)
+  let (pointsMode,checkRepresentatives,range) := match args with
+    | "points" :: range => (true,false,range)
+    | "representatives" :: range => (true,true,range)
+    | _ => (false,false,args)
   let (start,limit) ← match range with
     | [] => pure (0,12)
     | [a,b] =>
@@ -134,4 +148,4 @@ def main (args : List String) : IO Unit := do
   IO.println s!"{ordered.length} groups covering {remaining} remaining placements"
   (← IO.getStdout).flush
   let groups := (ordered.drop start).take limit
-  if pointsMode then runPoints groups start else runDyadic groups start
+  if pointsMode then runPoints groups start checkRepresentatives else runDyadic groups start

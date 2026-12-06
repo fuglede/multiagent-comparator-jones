@@ -50,10 +50,11 @@ theorem claspAtSites_evaluate_two_iff_mem_dyadicPoints (p q r : ClaspSite)
     refine ⟨system,mem,?_⟩
     simpa only [TwistEquation.holdsAt, List.forall_mem_map, claspEquationRowWithWrithe_iff] using holds
 
-private def signedTwist (length : Int) : List Sign :=
+/-- A word of one sign with the given signed twist length. -/
+def signedTwist (length : Int) : List Sign :=
   List.replicate length.natAbs (if length < 0 then .negative else .positive)
 
-private theorem twistWrithe_signedTwist (length : Int) : twistWrithe (signedTwist length) = length := by
+theorem twistWrithe_signedTwist (length : Int) : twistWrithe (signedTwist length) = length := by
   cases length with
   | ofNat n =>
     have nonnegative : ¬ ((n : Int) < 0) := by omega

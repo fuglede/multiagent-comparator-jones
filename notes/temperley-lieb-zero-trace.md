@@ -1390,3 +1390,31 @@ an existing checked clasp representative with right-reversing fuel
 128. The other 18 require further identification. This check compares
 open clasp words and leaves the knot classification to diagram or
 Markov certificates.
+
+## Artin representatives of all 1,103 assignments
+
+`EKTClaspCandidateRepresentatives.lean` proves that inverse crossings
+within a twist block cancel to its signed net twist. The result holds
+for arbitrary sign lists. It also proves that when a placement's
+unit points all pass the Artin checker, every oriented unit-Jones
+word at that placement is Artin equivalent to one of the checked
+clasp representatives.
+
+With right-reversing fuel 512, the executable Lean survey matched
+all 1,103 assignments across the 835 placements to the existing
+20 representatives. This includes the 32 assignments that did not
+match at fuel 128. Each of the 20 representatives has a checked
+Reidemeister reduction of its clasp diagram. The new comparison gives
+Artin equivalences of the open words. The Markov certificate remains
+specific to the braid realization of the original EKT candidate.
+
+```sh
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean representatives 0 12
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean representatives 12 23
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean representatives 35 40
+```
+
+The batches took 25, 31, and 34 seconds. The new proof module passed
+independent kernel replay and the permitted-axiom audit. A separate
+kernel check verified the representative match for sites `(0,0)`,
+`(0,2)`, and `(5,2)` with net twists `(-5,1,-1)`.
