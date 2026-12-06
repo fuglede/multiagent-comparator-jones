@@ -489,3 +489,25 @@ kernel replay passed in about twenty-eight seconds, and the axiom audit
 found only Comparator's permitted axioms. The kernel examples check an
 included unbalanced signing and a signing rejected by the guard
 calculation.
+
+## Detection for opposite six-pass words on five strands
+
+`FiveStrandSixPass.lean` defines three independently signed ascending
+passes followed by the same passes with signs reversed in place. It
+proves that every such closure is a knot. Cycling a pass and reversing
+both the word and strand order preserve its Jones coefficients and
+unknot status.
+
+`FiveStrandSixPassDetection.lean` checks coverage of all 4,096 sign
+triples by the orbits of 376 representatives. The packed matching test
+at bracket parameter two excludes 350 representatives. For the other
+26, `FiveStrandSixPassReplays.lean` checks Markov paths that end at the
+one-strand unknot. These paths certify exact unit Jones coefficients
+and identify 288 distinct unit-Jones signings after counting their
+orbits. The result extends the checked signed-pass families to words
+of length 24.
+
+The three modules compiled in about fifteen seconds. Targeted kernel
+replay and the permitted-axiom audit passed. Separate checks computed
+the exact unit polynomial for `(0,0,8)`, proved that signing and its
+rotation are unknots, and excluded `(0,0,0)` at bracket parameter two.
