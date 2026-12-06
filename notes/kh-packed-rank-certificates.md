@@ -54,3 +54,13 @@ would be constant in each quantum degree, and the ordinary Euler
 characteristic would force rank one. Thus, for unit-Jones input, every
 ordinary rank obstruction can be witnessed by `findDegreeCycle` in a
 suitable bidegree.
+
+The quantum-rise-two correction induces `firstDifferential` on ordinary
+homology. It commutes with the ordinary differential over \(\mathbb F_2\)
+and squares to zero. `checkFirstDifferential` verifies that the correction
+of a supplied cycle agrees with a supplied non-boundary target in
+\((p+1,q+2)\). It computes correction entries only on the chosen source
+states and the target bidegree. The kernel checks a nonzero differential
+from \((2,6)\) to \((3,8)\) on the positive trefoil. It rejects the empty
+target on the trefoil and the proposed unknot certificate. The soundness
+theorem uses only Comparator-permitted axioms.

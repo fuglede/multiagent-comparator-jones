@@ -1,6 +1,7 @@
 import Proofs.KhovanovPackedCochain
 import Proofs.KhovanovStatesAtDegree
 import Proofs.KhovanovFilteredPivot
+import Proofs.KhovanovFirstBarNatanDifferential
 
 /-! Verify a nonzero ordinary homology class from a cycle and a separating functional. -/
 
@@ -682,5 +683,64 @@ theorem checkDegreeCyclePair_rank (b : Braid) (degree : Int × Int)
     exact not_inSpan_of_separates ⟨hit, firstSeparates.2⟩ span
   exact (braidNormalForm b).two_classes _ _ (class_ne_zero c.differential u firstNonzero)
     (class_ne_zero c.differential v secondNonzero) distinction
+
+private def correctionDegree (degree : Int × Int) : Int × Int := (degree.1+1, degree.2+2)
+
+private def packedCorrection (b : Braid) (degree : Int × Int) (indices : List Nat) :
+    BitVec (bidegreeStates b.word (correctionDegree degree)).length :=
+  let chosen := chosenStates (bidegreeStates b.word degree) indices
+  pack (bidegreeStates b.word (correctionDegree degree)) fun t =>
+    sum chosen fun s => sum (List.finRange b.word.length) fun i =>
+      BarNatanConcreteSaddles.edgeCoefficient BarNatanConcreteSaddles.correctionRule i s t
+
+private theorem packedCorrection_eq (b : Braid) (degree : Int × Int) (indices : List Nat) :
+    packedCorrection b degree indices = pack (bidegreeStates b.word (correctionDegree degree))
+      (BarNatanConjugation.correction (degreeCochain b degree indices)) := by
+  let chosen := chosenStates (bidegreeStates b.word degree) indices
+  unfold packedCorrection
+  dsimp only
+  apply congrArg (pack (bidegreeStates b.word (correctionDegree degree)))
+  funext t
+  let entry (s : State b.word) (i : Fin b.word.length) :=
+    BarNatanConcreteSaddles.edgeCoefficient BarNatanConcreteSaddles.correctionRule i s t
+  change sum chosen (fun s => sum (List.finRange b.word.length) (entry s)) =
+    sum (states b.word) (fun s => sum (List.finRange b.word.length) (fun i => coefficient chosen s && entry s i))
+  rw [← sum_coefficient (states b.word) (states_nodup _) mem_states chosen]
+  exact sum_congr (fun s _ => (sum_and_left _ (entry s) (coefficient chosen s)).symm)
+
+/-- Certify a nonzero first filtered differential on a supplied cycle.
+Only the selected source states and the relevant target bidegree enter
+the correction calculation. -/
+def checkFirstDifferential (b : Braid) (degree : Int × Int) (source target : List Nat) (dual : Nat) : Bool :=
+  degreeCycleClosed b degree source &&
+    (packedCorrection b degree source == degreeMask b (correctionDegree degree) target) &&
+    checkDegreeCycle b (correctionDegree degree) target dual
+
+theorem checkFirstDifferential_sound (b : Braid) (degree : Int × Int) (source target : List Nat) (dual : Nat)
+    (accepted : checkFirstDifferential b degree source target dual = true) :
+    ∃ h : (ofBraid b).differential.Homology, (ofBraid b).hasDegree degree h ∧
+      BarNatanConjugation.firstDifferential h ≠ (ofBraid b).differential.zeroClass := by
+  obtain ⟨⟨closed, packed⟩, targetWitness⟩ :
+      (degreeCycleClosed b degree source = true ∧
+        packedCorrection b degree source = degreeMask b (correctionDegree degree) target) ∧
+      checkDegreeCycle b (correctionDegree degree) target dual = true := by
+    simpa only [checkFirstDifferential, Bool.and_eq_true, beq_iff_eq] using accepted
+  obtain ⟨_, targetSupport, notBoundary⟩ := checkedCycle_properties b (correctionDegree degree) target dual targetWitness
+  have sourceSupport := degreeCochain_supported b degree source
+  have correctionSupport : supportedIn State.bidegree (correctionDegree degree)
+      (BarNatanConjugation.correction (degreeCochain b degree source)) :=
+    BarNatanConcreteSaddles.correction_supported sourceSupport
+  rw [packedCorrection_eq, degreeMask_eq] at packed
+  have correctionEq := supported_eq_of_pack_eq _ correctionSupport targetSupport packed
+  let z : (ofBraid b).differential.Cycle :=
+    ⟨degreeCochain b degree source, (degreeCycleClosed_correct b degree source).mp closed⟩
+  refine ⟨Quotient.mk _ z, ⟨z, rfl, sourceSupport⟩, ?_⟩
+  intro trivial
+  obtain ⟨u, boundary⟩ := Quotient.exact trivial
+  apply notBoundary
+  refine ⟨u, ?_⟩
+  change (LinearizedCube.complex b.word).d u = add (BarNatanConjugation.correction z.val) zero at boundary
+  rw [add_zero, show z.val = degreeCochain b degree source from rfl, correctionEq] at boundary
+  exact boundary
 
 end Jones.Khovanov.Reduction
