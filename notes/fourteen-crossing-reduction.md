@@ -14,10 +14,12 @@ The modules were built with pinned Lean 4.36.0. The overlap shortening and both 
 
 ## Checked profiles and individual signings
 
-`Jones.FourteenCrossing.reduce_to_unresolved_signings` removes two five-strand profiles, `[8,2,2,2]` and `[7,2,2,3]`, from the finite cover. The second profile uses checked Artin moves that lower the unsigned order.
+The first two five-strand profiles excluded from the finite cover were `[8,2,2,2]` and `[7,2,2,3]`. The second profile uses checked Artin moves that lower the unsigned order.
 
 The reduction also removes fourteen explicit seven-strand signings of one order in the `[4,2,2,2,2,2]` profile. Nine have direct Markov replays. For the other five, cycling a dual Garside normal form supplied a candidate conjugator and a band presentation. Lean checks the Artin equality with bounded right and left word reversing, then checks the Markov replay from that presentation. Replay targets use the thirteen-crossing theorem, the three-strand theorem, or collapse of a singleton generator.
 
 The fourteen signings are distinct and each has fourteen crossings. Lean now checks completeness for their unsigned order as well. It compares all 256 inputs with a list of sign masks, checks that four batches of 64 cover that list, and rejects every input outside the fourteen replays by the necessary packed Jones trace at bracket parameter two. `Seven422222Order.detects` accepts the order under any lowering hints because adding those hints can only remove signings. `reduce_to_unresolved_orders` excludes the entire order from the remaining cover.
 
 The four residue checks use a packed cache of the seven-strand model. Lean checks the cached digits against every row of the original 429-state table, then proves equality of the two models. A guard bit above each residue makes it possible to reject a full batch with one packed comparison. The four checks each finished within their 20-second cap with pinned Lean 4.36.0.
+
+The same comparison certifies the five-strand profile `[7,2,3,2]`. Lean compares its 24 listed unsigned orders with the normalized enumeration, then uses four batches of six orders to check that no signing passes the packed Jones trace. The packed cache for the 42-state five-strand model is checked against its original table as well.
