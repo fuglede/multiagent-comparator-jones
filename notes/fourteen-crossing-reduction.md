@@ -360,3 +360,11 @@ Two of the retained orders each have 972 signings outside their replay
 lists. The residue checks split each list into four consecutive slices
 of 243 and apply the checked signing-slice theorem to recover the full
 order check.
+
+## Profile `[4,5,3,2]`
+
+Lean covers the unsigned orders with 303 symmetric cyclic lowerings and
+196 retained orders. The 200 Artin and 59 band shortenings cover every
+signing that survives the packed Jones test. The indexed unsigned checks
+reuse 864 checked three-generator stems and five last traces. The
+reduction now leaves eight five-strand profiles.
