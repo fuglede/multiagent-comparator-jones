@@ -1,0 +1,791 @@
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay0
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay1
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay2
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay3
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay4
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay5
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay6
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay7
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay8
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay9
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay10
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay11
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay12
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay13
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay14
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay15
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay16
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay17
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay18
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay19
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay20
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay21
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Replay22
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed0
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed1
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed2
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed3
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed4
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed5
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed6
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed7
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed8
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed9
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed10
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed11
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed12
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed13
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed14
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed15
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Reversed16
+
+namespace Jones.ThirteenCrossing.HintedProfiles
+
+private def shortenings33322 : ShorteningTable 5 :=
+  replay33322_0 ++ replay33322_1 ++ replay33322_2 ++ replay33322_3 ++ replay33322_4 ++ replay33322_5 ++ replay33322_6 ++ replay33322_7 ++ replay33322_8 ++ replay33322_9 ++ replay33322_10 ++ replay33322_11 ++ replay33322_12 ++ replay33322_13 ++ replay33322_14 ++ replay33322_15 ++ replay33322_16 ++ replay33322_17 ++ replay33322_18 ++ replay33322_19 ++ replay33322_20 ++ replay33322_21 ++ replay33322_22
+
+private theorem shortenings33322_checked : checkDetectionReplayTable shortenings33322 = true := by
+  simp only [shortenings33322, checkDetectionReplayTable_append, replay33322_0_checked,
+    replay33322_1_checked,
+    replay33322_2_checked,
+    replay33322_3_checked,
+    replay33322_4_checked,
+    replay33322_5_checked,
+    replay33322_6_checked,
+    replay33322_7_checked,
+    replay33322_8_checked,
+    replay33322_9_checked,
+    replay33322_10_checked,
+    replay33322_11_checked,
+    replay33322_12_checked,
+    replay33322_13_checked,
+    replay33322_14_checked,
+    replay33322_15_checked,
+    replay33322_16_checked,
+    replay33322_17_checked,
+    replay33322_18_checked,
+    replay33322_19_checked,
+    replay33322_20_checked,
+    replay33322_21_checked,
+    replay33322_22_checked, Bool.and_self]
+
+private def reverseReplays33322 : ShorteningTable 5 :=
+  reversed33322_0 ++ reversed33322_1 ++ reversed33322_2 ++ reversed33322_3 ++ reversed33322_4 ++ reversed33322_5 ++ reversed33322_6 ++ reversed33322_7 ++ reversed33322_8 ++ reversed33322_9 ++ reversed33322_10 ++ reversed33322_11 ++ reversed33322_12 ++ reversed33322_13 ++ reversed33322_14 ++ reversed33322_15 ++ reversed33322_16
+
+private theorem reverseReplays33322_checked : checkDetectionReplayTable reverseReplays33322 = true := by
+  simp only [reverseReplays33322, checkDetectionReplayTable_append, reversed33322_0_checked,
+    reversed33322_1_checked,
+    reversed33322_2_checked,
+    reversed33322_3_checked,
+    reversed33322_4_checked,
+    reversed33322_5_checked,
+    reversed33322_6_checked,
+    reversed33322_7_checked,
+    reversed33322_8_checked,
+    reversed33322_9_checked,
+    reversed33322_10_checked,
+    reversed33322_11_checked,
+    reversed33322_12_checked,
+    reversed33322_13_checked,
+    reversed33322_14_checked,
+    reversed33322_15_checked,
+    reversed33322_16_checked, Bool.and_self]
+
+def finish33322 (w : BraidWord 5) : Bool :=
+  (cyclicCancelShortens w || listedShortening shortenings33322 w) || listedShortening reverseReplays33322 w.reverse
+
+theorem finish33322_sound (w : BraidWord 5) (accepted : finish33322 w = true)
+    (knot : IsKnot ⟨5,w⟩) (unit : jonesCoefficient ⟨5,w⟩ = oneCoefficient) : IsUnknot ⟨5,w⟩ := by
+  rcases Bool.or_eq_true_iff.mp accepted with direct | reversed
+  · rcases Bool.or_eq_true_iff.mp direct with cancellation | listed
+    · exact cyclicCancelShortens_sound w cancellation knot unit
+    · exact listedDetectionReplay_sound shortenings33322 shortenings33322_checked w listed knot unit
+  · exact listedReversedDetectionReplay_sound reverseReplays33322 reverseReplays33322_checked w reversed knot unit
+
+
+private def directCodes33322_0 : List Nat :=
+  [30774544733274, 30776707647005, 30776707661635, 30776707808045, 33653597107076, 33655760181847,
+    24996456820336, 24996476146456, 24996476307386, 24996476307496, 27851716954194, 27851717115124,
+    30777715679844, 30777715840774, 33656555612736, 33656574938856, 33656575099786, 33656575099896,
+    24985312820854, 24987474125274, 27838429674705, 30776621717975, 33653514529625, 33655675832714,
+    33655872314934, 24970514269174, 33654192538484, 16870198981934, 19746895164954, 19746912893995,
+    20008413160825, 30041029289305, 32917938219244, 33179456054064, 33203230417325, 17958432062154,
+    21094697362894]
+
+private theorem directCodes33322_0_correct :
+    replay33322_0.map (fun entry => replayWordCode entry.1) = directCodes33322_0 := by
+  decide +kernel
+
+private def directCodes33322_1 : List Nat :=
+  [21096860437665, 21096862209105, 21354071755435, 30187134636715, 33016868494424, 33301983521764,
+    33302180163825, 33302180324755, 24961538474654, 24985312823274, 24987474129025, 27838429675915,
+    30776621719185, 33653514530714]
+
+private theorem directCodes33322_1_correct :
+    replay33322_1.map (fun entry => replayWordCode entry.1) = directCodes33322_1 := by
+  decide +kernel
+
+private def directCodes33322_2 : List Nat :=
+  [33655675835134, 33655872318685, 24986254399536, 27815594824535, 30774544584785, 33655760180846,
+    24970521166416, 24970538882026, 24970540637615, 24996456819456, 24996478078067, 27851736440375,
+    27851736585575, 30777735166025, 30777735311225, 33654199435726, 33654217151336, 33654218906925,
+    33656555611856, 33656576870467]
+
+private theorem directCodes33322_2_correct :
+    replay33322_2.map (fun entry => replayWordCode entry.1) = directCodes33322_2 := by
+  decide +kernel
+
+private def directCodes33322_3 : List Nat :=
+  [16984001065945, 19860890524806]
+
+private theorem directCodes33322_3_correct :
+    replay33322_3.map (fun entry => replayWordCode entry.1) = directCodes33322_3 := by
+  decide +kernel
+
+private def directCodes33322_4 : List Nat :=
+  [29789855374225, 33189819154966, 18218688747975, 29902099722265, 17957212947466, 17959356536276,
+    18218962681085, 18218962855325, 21095426965306, 21097784911545, 21097999110827, 29902124026325,
+    29902124200565, 33016756971386]
+
+private theorem directCodes33322_4_correct :
+    replay33322_4.map (fun entry => replayWordCode entry.1) = directCodes33322_4 := by
+  decide +kernel
+
+private def directCodes33322_5 : List Nat :=
+  [33016951843096, 33302049154826, 33302263512255, 33302282839827, 24986254853286, 27815595585625]
+
+private theorem directCodes33322_5_correct :
+    replay33322_5.map (fun entry => replayWordCode entry.1) = directCodes33322_5 := by
+  decide +kernel
+
+private def directCodes33322_6 : List Nat :=
+  [30774545345875, 33655760634596, 27825799630575, 30775377833135, 17963533958184, 17963730440404,
+    18222908217625, 29902483409635, 33017332307994, 33017350170014, 17962190260565, 17964548208135,
+    21100617012014, 21100618635834, 21360186129855]
+
+private theorem directCodes33322_6_correct :
+    replay33322_6.map (fun entry => replayWordCode entry.1) = directCodes33322_6 := by
+  decide +kernel
+
+private def directCodes33322_7 : List Nat :=
+  [30187679721145, 33017199088325, 33017413447085, 33302509133664, 33302510757484, 24970574300904,
+    24970575924724, 27825834595945, 30775412798505, 33654252570214, 33654254194034, 17348391691115,
+    29822981808005, 17963619556246, 21359260698865, 30187606249945, 33017339976006, 17964548981567,
+    18224117923595, 21100617639036, 21100619249546, 21100619409145, 21102975425676, 21362546313505,
+    29902584632185, 30187896315985, 33017414220517, 33302509760686, 33302511371196, 33302511530795,
+    33302723958516, 27818607092915, 30774810933615, 24970574927926, 33654253197236, 11220820632264,
+    11220820632385, 14097713604965, 14097713605086, 14359249007654, 14359249009106, 29527465708995,
+    29527465709116, 32404358359594, 32404358359715, 32689670028874, 32689670030326, 11333282867787,
+    14186185215016, 14186399573897, 14471496885506, 14471711243056, 14495055250215]
+
+private theorem directCodes33322_7_correct :
+    replay33322_7.map (fun entry => replayWordCode entry.1) = directCodes33322_7 := by
+  decide +kernel
+
+private def directCodes33322_8 : List Nat :=
+  [14495269609096, 29563587676855, 29563607164026, 32414582199297, 32673936958136, 32673956445307,
+    32699874382616, 32699893868456, 11071340121865, 11071534993575, 11071554479415, 11333051217764,
+    11333051217885, 11333265575435, 11356846664065, 11356866136716, 11356866149905, 14186167922664,
+    14209749011294, 14209768483945, 14209768497134, 14209963368844, 14209982842705, 14209982842826,
+    14471479593154, 14471479594606, 14471693937515, 14471693953487, 14495080154435, 14495275026145,
+    14495294511985, 29252340807075, 29252358522685, 29252360292915, 29278295947165, 29278297704206,
+    29278297717395, 29537650706004, 29537652463045, 29537652476234, 29537670191844, 29537671950095,
+    29537671950216, 29563589887525, 29563607603135, 29563609373365, 32414561086854, 32414561086975,
+    32414580572815, 32673935331654, 32699872756134, 32699872757586, 32699892228785, 32699892244757,
+    24914849390454, 24914849390575, 24940786813724, 24940786815176, 27791742070335, 27791742070456,
+    30772377347735, 30772377347856, 33649269998334, 33649269998455, 33651627944694, 33651627946146,
+    24915778830537, 24939356535886, 24939358307447, 24941714483456]
+
+private theorem directCodes33322_8_correct :
+    replay33322_8.map (fun entry => replayWordCode entry.1) = directCodes33322_8 := by
+  decide +kernel
+
+private def directCodes33322_9 : List Nat :=
+  [24941716253686, 27795025885705, 27795027657266, 30772665614505, 30772667386066, 33649344257607,
+    33651486074856, 33651487846417, 33651700433616, 33651702203846, 11301518779057, 14130822308615,
+    14130841795786, 14439925897046, 14439927668486, 14439945384217, 14439947154326, 29530475591255,
+    29530477362816, 32411694554867, 32697004292866, 32697004453796, 32697006064427, 32697006224026,
+    11048341453304, 11048341453425, 14186769828694, 14186769830146, 14495464480685, 14495464480806,
+    29563624879515, 29563624879636, 32388678434234, 32388678434355, 32673990103514, 32673990104966,
+    11072023139156, 11333523097194, 11333523097315, 11333523257035, 11357120436245, 11357120450765,
+    11357334634075, 11357334793795, 11357334808315, 14186854160975, 14210237156875, 14210451340185,
+    14210451354705, 14210451501115, 14210451501236, 14210451514425, 14471951458064, 14471951472584,
+    14471951474036, 14471951635087, 14495548651794, 14495548811514, 14495763009344, 29252402167506,
+    29278320090295, 29278320104815, 29278339416415, 29278339576135, 29278339590655, 29537694350825,
+    29537713662425, 29537713676945, 29537713823355, 29537713823476, 29537713836665, 29563631599734,
+    29563631759454]
+
+private theorem directCodes33322_9_correct :
+    replay33322_9.map (fun entry => replayWordCode entry.1) = directCodes33322_9 := by
+  decide +kernel
+
+private def directCodes33322_10 : List Nat :=
+  [29563651085574, 32414602960114, 32414602960235, 32414603119955, 32673996692085, 32699914614874,
+    32699914629394, 32699914630846, 32699914791897, 24915516317407, 24941453566316, 24941453580836,
+    24941453727367, 24941453740556, 27792015696105, 27792015857156, 30772401344455, 30772401505506,
+    33649329763017, 33651687535016, 33651687549536, 33651687696067, 33651687709256, 24913423942694,
+    24913423942815, 24939361365964, 24939361367416, 27795029267655, 27795029267776, 30772668996455,
+    30772668996576, 33649132958574, 33649132958695, 33651490904934, 33651490906386, 18218474389215,
+    29902080235215, 24962222662257, 24985587780165, 24988140598356, 24988140599566, 24988160085406,
+    27815321477065, 27838686609735, 30774520866365, 30776644982645, 33653576622227, 33655700723745,
+    33655932797026, 33655932798236, 33655934568466, 24970537724056, 27851735269095, 30777733994745,
+    33654215993366, 16641939163675]
+
+private theorem directCodes33322_10_correct :
+    replay33322_10.map (fun entry => replayWordCode entry.1) = directCodes33322_10 := by
+  decide +kernel
+
+private def directCodes33322_11 : List Nat :=
+  [16950830309865, 16952991469206, 16952993240646, 19780170750715, 20089063669797, 20091419845806,
+    29758758941715]
+
+private theorem directCodes33322_11_correct :
+    replay33322_11.map (fun entry => replayWordCode entry.1) = directCodes33322_11 := by
+  decide +kernel
+
+private def directCodes33322_12 : List Nat :=
+  [29786839953795, 32925464799426, 32925464960356, 33182481097745, 33210562272207, 33210776469916,
+    18218469013185, 29902079837125, 17959098588476, 17959118075526, 18215921625595, 18218493916195,
+    21094954658625]
+
+private theorem directCodes33322_12_correct :
+    replay33322_12.map (fun entry => replayWordCode entry.1) = directCodes33322_12 := by
+  decide +kernel
+
+private def directCodes33322_13 : List Nat :=
+  [21097526965076, 21097546437727, 29901848216505, 29902082046585, 33016929029756, 33016930801196,
+    33302006854315, 33302240700246, 33302242457287, 24962222703276, 24962222717796, 24985587821305,
+    24988140655347, 24988160127756, 27812768727965]
+
+private theorem directCodes33322_13_correct :
+    replay33322_13.map (fun entry => replayWordCode entry.1) = directCodes33322_13 := by
+  decide +kernel
+
+private def directCodes33322_14 : List Nat :=
+  [27815321546035, 30774288862175]
+
+private theorem directCodes33322_14_correct :
+    replay33322_14.map (fun entry => replayWordCode entry.1) = directCodes33322_14 := by
+  decide +kernel
+
+private def directCodes33322_15 : List Nat :=
+  [30774520935335, 33653576663246, 33653576677766, 33655700764885, 33655932854017, 33655934610816,
+    27825797900275, 30775376102835, 24986254529974, 33655760311284, 24970519673034, 24970521296854,
+    24970540931645]
+
+private theorem directCodes33322_15_correct :
+    replay33322_15.map (fun entry => replayWordCode entry.1) = directCodes33322_15 := by
+  decide +kernel
+
+private def directCodes33322_16 : List Nat :=
+  [24996458869075, 27825801078945, 30775379281505, 33654197942344, 33654199566164, 33654219200955]
+
+private theorem directCodes33322_16_correct :
+    replay33322_16.map (fun entry => replayWordCode entry.1) = directCodes33322_16 := by
+  decide +kernel
+
+private def directCodes33322_17 : List Nat :=
+  [33656557661475, 19860890536664, 33189819166824, 17956998613874, 21095426977164, 21095641188425,
+    21357176886475, 30187416397315, 33016737509504, 33302049166684, 33302068506235, 24986254865144,
+    33655760646454, 17348366828035, 29822979638475, 17963558954485, 17963791028976, 17963792800416,
+    21099863229567, 21102219405576]
+
+private theorem directCodes33322_17_correct :
+    replay33322_17.map (fun entry => replayWordCode entry.1) = directCodes33322_17 := by
+  decide +kernel
+
+private def directCodes33322_18 : List Nat :=
+  [21359235849095, 21361359952065, 30187604093725, 30187797195205, 33017334570815, 33017355668496,
+    33017355829426, 33302453141277, 33302667338986, 17964548715367, 18224117817115, 21100617211785,
+    21100619129756, 21100619144276, 21102977077326, 21362544262555, 29902584525705, 30187894265035,
+    33017413954317, 33302509333435, 33302511251406, 33302511265926, 33302725610166, 27818606973125,
+    30774810813825, 24970574500675, 24970576418646, 24970576433166, 24996494370717, 24996513843126,
+    27851772205555, 30777770931205, 33654252769985, 33654254687956, 33654254702476, 33656593163117,
+    33656612635526, 17963619568104, 33017339987864]
+
+private theorem directCodes33322_18_correct :
+    replay33322_18.map (fun entry => replayWordCode entry.1) = directCodes33322_18 := by
+  decide +kernel
+
+private def directCodes33322_19 : List Nat :=
+  [17962191059165]
+
+private theorem directCodes33322_19_correct :
+    replay33322_19.map (fun entry => replayWordCode entry.1) = directCodes33322_19 := by
+  decide +kernel
+
+private def directCodes33322_20 : List Nat :=
+  [17964547235295, 21100617503274, 21100617650894, 21360188540175, 30187682131465]
+
+private theorem directCodes33322_20_correct :
+    replay33322_20.map (fun entry => replayWordCode entry.1) = directCodes33322_20 := by
+  decide +kernel
+
+private def directCodes33322_21 : List Nat :=
+  [33017199886925]
+
+private theorem directCodes33322_21_correct :
+    replay33322_21.map (fun entry => replayWordCode entry.1) = directCodes33322_21 := by
+  decide +kernel
+
+private def directCodes33322_22 : List Nat :=
+  [33017412474245, 33302509624924, 33302509772544, 24970574939784, 33654253209094]
+
+private theorem directCodes33322_22_correct :
+    replay33322_22.map (fun entry => replayWordCode entry.1) = directCodes33322_22 := by
+  decide +kernel
+
+private def directCodes33322 : List Nat :=
+  directCodes33322_0 ++ directCodes33322_1 ++ directCodes33322_2 ++ directCodes33322_3 ++ directCodes33322_4 ++ directCodes33322_5 ++ directCodes33322_6 ++ directCodes33322_7 ++ directCodes33322_8 ++ directCodes33322_9 ++ directCodes33322_10 ++ directCodes33322_11 ++ directCodes33322_12 ++ directCodes33322_13 ++ directCodes33322_14 ++ directCodes33322_15 ++ directCodes33322_16 ++ directCodes33322_17 ++ directCodes33322_18 ++ directCodes33322_19 ++ directCodes33322_20 ++ directCodes33322_21 ++ directCodes33322_22
+
+private theorem directCodes33322_correct :
+    shortenings33322.map (fun entry => replayWordCode entry.1) = directCodes33322 := by
+  simp only [shortenings33322, directCodes33322, List.map_append,
+    directCodes33322_0_correct,
+    directCodes33322_1_correct,
+    directCodes33322_2_correct,
+    directCodes33322_3_correct,
+    directCodes33322_4_correct,
+    directCodes33322_5_correct,
+    directCodes33322_6_correct,
+    directCodes33322_7_correct,
+    directCodes33322_8_correct,
+    directCodes33322_9_correct,
+    directCodes33322_10_correct,
+    directCodes33322_11_correct,
+    directCodes33322_12_correct,
+    directCodes33322_13_correct,
+    directCodes33322_14_correct,
+    directCodes33322_15_correct,
+    directCodes33322_16_correct,
+    directCodes33322_17_correct,
+    directCodes33322_18_correct,
+    directCodes33322_19_correct,
+    directCodes33322_20_correct,
+    directCodes33322_21_correct,
+    directCodes33322_22_correct]
+
+private def reverseCodes33322_0 : List Nat :=
+  [3588729731275]
+
+private theorem reverseCodes33322_0_correct :
+    reversed33322_0.map (fun entry => replayWordCode entry.1) = reverseCodes33322_0 := by
+  decide +kernel
+
+private def reverseCodes33322_1 : List Nat :=
+  [3565150254365]
+
+private theorem reverseCodes33322_1_correct :
+    reversed33322_1.map (fun entry => replayWordCode entry.1) = reverseCodes33322_1 := by
+  decide +kernel
+
+private def reverseCodes33322_2 : List Nat :=
+  [3588063187015]
+
+private theorem reverseCodes33322_2_correct :
+    reversed33322_2.map (fun entry => replayWordCode entry.1) = reverseCodes33322_2 := by
+  decide +kernel
+
+private def reverseCodes33322_3 : List Nat :=
+  [3552693971645]
+
+private theorem reverseCodes33322_3_correct :
+    reversed33322_3.map (fun entry => replayWordCode entry.1) = reverseCodes33322_3 := by
+  decide +kernel
+
+private def reverseCodes33322_4 : List Nat :=
+  [3526756547045]
+
+private theorem reverseCodes33322_4_correct :
+    reversed33322_4.map (fun entry => replayWordCode entry.1) = reverseCodes33322_4 := by
+  decide +kernel
+
+private def reverseCodes33322_5 : List Nat :=
+  [3545361984735]
+
+private theorem reverseCodes33322_5_correct :
+    reversed33322_5.map (fun entry => replayWordCode entry.1) = reverseCodes33322_5 := by
+  decide +kernel
+
+private def reverseCodes33322_6 : List Nat :=
+  [3519424560145]
+
+private theorem reverseCodes33322_6_correct :
+    reversed33322_6.map (fun entry => replayWordCode entry.1) = reverseCodes33322_6 := by
+  decide +kernel
+
+private def reverseCodes33322_7 : List Nat :=
+  [3542522402525]
+
+private theorem reverseCodes33322_7_correct :
+    reversed33322_7.map (fun entry => replayWordCode entry.1) = reverseCodes33322_7 := by
+  decide +kernel
+
+private def reverseCodes33322_8 : List Nat :=
+  [3516584978045]
+
+private theorem reverseCodes33322_8_correct :
+    reversed33322_8.map (fun entry => replayWordCode entry.1) = reverseCodes33322_8 := by
+  decide +kernel
+
+private def reverseCodes33322_9 : List Nat :=
+  [3542522356515]
+
+private theorem reverseCodes33322_9_correct :
+    reversed33322_9.map (fun entry => replayWordCode entry.1) = reverseCodes33322_9 := by
+  decide +kernel
+
+private def reverseCodes33322_10 : List Nat :=
+  [3516584933245]
+
+private theorem reverseCodes33322_10_correct :
+    reversed33322_10.map (fun entry => replayWordCode entry.1) = reverseCodes33322_10 := by
+  decide +kernel
+
+private def reverseCodes33322_11 : List Nat :=
+  [3537241365985]
+
+private theorem reverseCodes33322_11_correct :
+    reversed33322_11.map (fun entry => replayWordCode entry.1) = reverseCodes33322_11 := by
+  decide +kernel
+
+private def reverseCodes33322_12 : List Nat :=
+  [3537241349035]
+
+private theorem reverseCodes33322_12_correct :
+    reversed33322_12.map (fun entry => replayWordCode entry.1) = reverseCodes33322_12 := by
+  decide +kernel
+
+private def reverseCodes33322_13 : List Nat :=
+  [3531127784925]
+
+private theorem reverseCodes33322_13_correct :
+    reversed33322_13.map (fun entry => replayWordCode entry.1) = reverseCodes33322_13 := by
+  decide +kernel
+
+private def reverseCodes33322_14 : List Nat :=
+  [3531067167055]
+
+private theorem reverseCodes33322_14_correct :
+    reversed33322_14.map (fun entry => replayWordCode entry.1) = reverseCodes33322_14 := by
+  decide +kernel
+
+private def reverseCodes33322_15 : List Nat :=
+  [3531005471265]
+
+private theorem reverseCodes33322_15_correct :
+    reversed33322_15.map (fun entry => replayWordCode entry.1) = reverseCodes33322_15 := by
+  decide +kernel
+
+private def reverseCodes33322_16 : List Nat :=
+  [3531005454315]
+
+private theorem reverseCodes33322_16_correct :
+    reversed33322_16.map (fun entry => replayWordCode entry.1) = reverseCodes33322_16 := by
+  decide +kernel
+
+private def reverseCodes33322 : List Nat :=
+  reverseCodes33322_0 ++ reverseCodes33322_1 ++ reverseCodes33322_2 ++ reverseCodes33322_3 ++ reverseCodes33322_4 ++ reverseCodes33322_5 ++ reverseCodes33322_6 ++ reverseCodes33322_7 ++ reverseCodes33322_8 ++ reverseCodes33322_9 ++ reverseCodes33322_10 ++ reverseCodes33322_11 ++ reverseCodes33322_12 ++ reverseCodes33322_13 ++ reverseCodes33322_14 ++ reverseCodes33322_15 ++ reverseCodes33322_16
+
+private theorem reverseCodes33322_correct :
+    reverseReplays33322.map (fun entry => replayWordCode entry.1) = reverseCodes33322 := by
+  simp only [reverseReplays33322, reverseCodes33322, List.map_append,
+    reverseCodes33322_0_correct,
+    reverseCodes33322_1_correct,
+    reverseCodes33322_2_correct,
+    reverseCodes33322_3_correct,
+    reverseCodes33322_4_correct,
+    reverseCodes33322_5_correct,
+    reverseCodes33322_6_correct,
+    reverseCodes33322_7_correct,
+    reverseCodes33322_8_correct,
+    reverseCodes33322_9_correct,
+    reverseCodes33322_10_correct,
+    reverseCodes33322_11_correct,
+    reverseCodes33322_12_correct,
+    reverseCodes33322_13_correct,
+    reverseCodes33322_14_correct,
+    reverseCodes33322_15_correct,
+    reverseCodes33322_16_correct]
+
+private def directOrderCodes33322_0 : List (List Nat × List Nat) :=
+  [([0, 1, 0, 2, 1, 0, 3, 2, 1, 2, 4, 3, 4],
+    [30774544733274, 30776707647005, 30776707661635, 30776707808045, 33653597107076,
+     33655760181847]),
+   ([0, 1, 0, 2, 1, 0, 2, 1, 4, 3, 2, 4, 3],
+    [24996456820336, 24996476146456, 24996476307386, 24996476307496, 27851716954194,
+     27851717115124]),
+   ([0, 1, 0, 2, 1, 0, 2, 1, 3, 2, 4, 3, 4],
+    [30777715679844, 30777715840774, 33656555612736, 33656574938856, 33656575099786,
+     33656575099896]),
+   ([0, 0, 2, 1, 4, 3, 2, 1, 0, 1, 2, 4, 3], [24985312820854, 24987474125274, 27838429674705]),
+   ([0, 0, 2, 1, 3, 2, 1, 0, 1, 2, 4, 3, 4], [30776621717975, 33653514529625, 33655675832714, 33655872314934]),
+   ([0, 0, 2, 1, 2, 1, 0, 1, 4, 3, 2, 4, 3], [24970514269174]),
+   ([0, 0, 2, 1, 2, 1, 0, 1, 3, 2, 4, 3, 4], [33654192538484]),
+   ([0, 0, 1, 4, 3, 2, 4, 3, 2, 1, 0, 1, 2], [16870198981934, 19746895164954, 19746912893995, 20008413160825]),
+   ([0, 0, 1, 3, 2, 4, 3, 2, 1, 0, 1, 2, 4], [30041029289305, 32917938219244, 33179456054064, 33203230417325]),
+   ([0, 0, 1, 2, 4, 3, 2, 1, 0, 1, 4, 3, 2],
+    [17958432062154, 21094697362894, 21096860437665, 21096862209105, 21354071755435])]
+
+private def directOrderCodes33322_1 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 2, 3, 2, 1, 0, 1, 4, 3, 2, 4],
+    [30187134636715, 33016868494424, 33301983521764, 33302180163825, 33302180324755]),
+   ([0, 0, 1, 2, 4, 3, 2, 1, 0, 1, 2, 4, 3], [24961538474654, 24985312823274, 24987474129025, 27838429675915]),
+   ([0, 0, 1, 2, 3, 2, 1, 0, 1, 2, 4, 3, 4], [30776621719185, 33653514530714, 33655675835134, 33655872318685]),
+   ([0, 0, 2, 1, 1, 0, 4, 3, 2, 1, 2, 4, 3], [24986254399536, 27815594824535]),
+   ([0, 0, 2, 1, 1, 0, 3, 2, 1, 2, 4, 3, 4], [30774544584785, 33655760180846]),
+   ([0, 0, 2, 1, 1, 0, 2, 1, 4, 3, 2, 4, 3],
+    [24970521166416, 24970538882026, 24970540637615, 24996456819456, 24996478078067,
+     27851736440375, 27851736585575]),
+   ([0, 0, 2, 1, 1, 0, 2, 1, 3, 2, 4, 3, 4],
+    [30777735166025, 30777735311225, 33654199435726, 33654217151336, 33654218906925,
+     33656555611856, 33656576870467]),
+   ([0, 0, 1, 1, 0, 4, 3, 2, 4, 3, 2, 1, 2], [16984001065945, 19860890524806]),
+   ([0, 0, 1, 1, 0, 3, 2, 4, 3, 2, 1, 2, 4], [29789855374225, 33189819154966]),
+   ([0, 0, 1, 1, 0, 4, 3, 2, 2, 1, 4, 3, 2], [18218688747975])]
+
+private def directOrderCodes33322_2 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 1, 0, 3, 2, 2, 1, 4, 3, 2, 4], [29902099722265]),
+   ([0, 0, 1, 1, 0, 2, 4, 3, 2, 1, 4, 3, 2],
+    [17957212947466, 17959356536276, 18218962681085, 18218962855325, 21095426965306,
+     21097784911545, 21097999110827]),
+   ([0, 0, 1, 1, 0, 2, 3, 2, 1, 4, 3, 2, 4],
+    [29902124026325, 29902124200565, 33016756971386, 33016951843096, 33302049154826,
+     33302263512255, 33302282839827]),
+   ([0, 0, 1, 1, 0, 2, 4, 3, 2, 1, 2, 4, 3], [24986254853286, 27815595585625]),
+   ([0, 0, 1, 1, 0, 2, 3, 2, 1, 2, 4, 3, 4], [30774545345875, 33655760634596]),
+   ([0, 0, 1, 1, 0, 2, 2, 1, 4, 3, 2, 4, 3], [27825799630575]),
+   ([0, 0, 1, 1, 0, 2, 2, 1, 3, 2, 4, 3, 4], [30775377833135]),
+   ([0, 0, 1, 4, 3, 2, 1, 0, 1, 2, 4, 3, 2], [17963533958184, 17963730440404, 18222908217625]),
+   ([0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 4], [29902483409635, 33017332307994, 33017350170014]),
+   ([0, 0, 1, 2, 1, 0, 1, 4, 3, 2, 4, 3, 2],
+    [17962190260565, 17964548208135, 21100617012014, 21100618635834, 21360186129855])]
+
+private def directOrderCodes33322_3 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 2, 1, 0, 1, 3, 2, 4, 3, 2, 4],
+    [30187679721145, 33017199088325, 33017413447085, 33302509133664, 33302510757484]),
+   ([0, 0, 1, 2, 1, 0, 1, 2, 4, 3, 2, 4, 3], [24970574300904, 24970575924724, 27825834595945]),
+   ([0, 0, 1, 2, 1, 0, 1, 2, 3, 2, 4, 3, 4], [30775412798505, 33654252570214, 33654254194034]),
+   ([0, 0, 1, 1, 0, 4, 3, 2, 1, 4, 3, 2, 2], [17348391691115]),
+   ([0, 0, 1, 1, 0, 3, 2, 1, 4, 3, 2, 2, 4], [29822981808005]),
+   ([0, 0, 1, 1, 0, 4, 3, 2, 1, 2, 4, 3, 2], [17963619556246, 21359260698865]),
+   ([0, 0, 1, 1, 0, 3, 2, 1, 2, 4, 3, 2, 4], [30187606249945, 33017339976006]),
+   ([0, 0, 1, 1, 0, 2, 1, 4, 3, 2, 4, 3, 2],
+    [17964548981567, 18224117923595, 21100617639036, 21100619249546, 21100619409145,
+     21102975425676, 21362546313505]),
+   ([0, 0, 1, 1, 0, 2, 1, 3, 2, 4, 3, 2, 4],
+    [29902584632185, 30187896315985, 33017414220517, 33302509760686, 33302511371196,
+     33302511530795, 33302723958516]),
+   ([0, 0, 1, 1, 0, 2, 1, 4, 3, 2, 2, 4, 3], [27818607092915])]
+
+private def directOrderCodes33322_4 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 1, 0, 2, 1, 3, 2, 2, 4, 3, 4], [30774810933615]),
+   ([0, 0, 1, 1, 0, 2, 1, 2, 4, 3, 2, 4, 3], [24970574927926]),
+   ([0, 0, 1, 1, 0, 2, 1, 2, 3, 2, 4, 3, 4], [33654253197236]),
+   ([0, 0, 1, 0, 4, 3, 2, 4, 3, 2, 1, 2, 1],
+    [11220820632264, 11220820632385, 14097713604965, 14097713605086, 14359249007654,
+     14359249009106]),
+   ([0, 0, 1, 0, 3, 2, 4, 3, 2, 1, 2, 1, 4],
+    [29527465708995, 29527465709116, 32404358359594, 32404358359715, 32689670028874,
+     32689670030326]),
+   ([0, 0, 1, 0, 4, 3, 2, 2, 1, 4, 3, 2, 1],
+    [11333282867787, 14186185215016, 14186399573897, 14471496885506, 14471711243056,
+     14495055250215, 14495269609096]),
+   ([0, 0, 1, 0, 3, 2, 2, 1, 4, 3, 2, 1, 4],
+    [29563587676855, 29563607164026, 32414582199297, 32673936958136, 32673956445307,
+     32699874382616, 32699893868456]),
+   ([0, 0, 1, 0, 2, 4, 3, 2, 1, 4, 3, 2, 1],
+    [11071340121865, 11071534993575, 11071554479415, 11333051217764, 11333051217885,
+     11333265575435, 11356846664065, 11356866136716, 11356866149905, 14186167922664,
+     14209749011294, 14209768483945, 14209768497134, 14209963368844, 14209982842705,
+     14209982842826, 14471479593154, 14471479594606, 14471693937515, 14471693953487,
+     14495080154435, 14495275026145, 14495294511985]),
+   ([0, 0, 1, 0, 2, 3, 2, 1, 4, 3, 2, 1, 4],
+    [29252340807075, 29252358522685, 29252360292915, 29278295947165, 29278297704206,
+     29278297717395, 29537650706004, 29537652463045, 29537652476234, 29537670191844,
+     29537671950095, 29537671950216, 29563589887525, 29563607603135, 29563609373365,
+     32414561086854, 32414561086975, 32414580572815, 32673935331654, 32699872756134,
+     32699872757586, 32699892228785, 32699892244757]),
+   ([0, 0, 1, 0, 2, 4, 3, 2, 1, 2, 1, 4, 3],
+    [24914849390454, 24914849390575, 24940786813724, 24940786815176, 27791742070335,
+     27791742070456])]
+
+private def directOrderCodes33322_5 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 0, 2, 3, 2, 1, 2, 1, 4, 3, 4],
+    [30772377347735, 30772377347856, 33649269998334, 33649269998455, 33651627944694,
+     33651627946146]),
+   ([0, 0, 1, 0, 2, 2, 1, 4, 3, 2, 1, 4, 3],
+    [24915778830537, 24939356535886, 24939358307447, 24941714483456, 24941716253686,
+     27795025885705, 27795027657266]),
+   ([0, 0, 1, 0, 2, 2, 1, 3, 2, 1, 4, 3, 4],
+    [30772665614505, 30772667386066, 33649344257607, 33651486074856, 33651487846417,
+     33651700433616, 33651702203846]),
+   ([0, 0, 1, 0, 4, 3, 2, 1, 4, 3, 2, 2, 1],
+    [11301518779057, 14130822308615, 14130841795786, 14439925897046, 14439927668486,
+     14439945384217, 14439947154326]),
+   ([0, 0, 1, 0, 3, 2, 1, 4, 3, 2, 2, 1, 4],
+    [29530475591255, 29530477362816, 32411694554867, 32697004292866, 32697004453796,
+     32697006064427, 32697006224026]),
+   ([0, 0, 1, 0, 4, 3, 2, 1, 2, 4, 3, 2, 1],
+    [11048341453304, 11048341453425, 14186769828694, 14186769830146, 14495464480685,
+     14495464480806]),
+   ([0, 0, 1, 0, 3, 2, 1, 2, 4, 3, 2, 1, 4],
+    [29563624879515, 29563624879636, 32388678434234, 32388678434355, 32673990103514,
+     32673990104966]),
+   ([0, 0, 1, 0, 2, 1, 4, 3, 2, 4, 3, 2, 1],
+    [11072023139156, 11333523097194, 11333523097315, 11333523257035, 11357120436245,
+     11357120450765, 11357334634075, 11357334793795, 11357334808315, 14186854160975,
+     14210237156875, 14210451340185, 14210451354705, 14210451501115, 14210451501236,
+     14210451514425, 14471951458064, 14471951472584, 14471951474036, 14471951635087,
+     14495548651794, 14495548811514, 14495763009344]),
+   ([0, 0, 1, 0, 2, 1, 3, 2, 4, 3, 2, 1, 4],
+    [29252402167506, 29278320090295, 29278320104815, 29278339416415, 29278339576135,
+     29278339590655, 29537694350825, 29537713662425, 29537713676945, 29537713823355,
+     29537713823476, 29537713836665, 29563631599734, 29563631759454, 29563651085574,
+     32414602960114, 32414602960235, 32414603119955, 32673996692085, 32699914614874,
+     32699914629394, 32699914630846, 32699914791897]),
+   ([0, 0, 1, 0, 2, 1, 4, 3, 2, 2, 1, 4, 3],
+    [24915516317407, 24941453566316, 24941453580836, 24941453727367, 24941453740556,
+     27792015696105, 27792015857156])]
+
+private def directOrderCodes33322_6 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 0, 2, 1, 3, 2, 2, 1, 4, 3, 4],
+    [30772401344455, 30772401505506, 33649329763017, 33651687535016, 33651687549536,
+     33651687696067, 33651687709256]),
+   ([0, 0, 1, 0, 2, 1, 2, 4, 3, 2, 1, 4, 3],
+    [24913423942694, 24913423942815, 24939361365964, 24939361367416, 27795029267655,
+     27795029267776]),
+   ([0, 0, 1, 0, 2, 1, 2, 3, 2, 1, 4, 3, 4],
+    [30772668996455, 30772668996576, 33649132958574, 33649132958695, 33651490904934,
+     33651490906386]),
+   ([0, 0, 2, 1, 0, 4, 3, 2, 1, 1, 4, 3, 2], [18218474389215]),
+   ([0, 0, 2, 1, 0, 3, 2, 1, 1, 4, 3, 2, 4], [29902080235215]),
+   ([0, 0, 2, 1, 0, 4, 3, 2, 1, 1, 2, 4, 3],
+    [24962222662257, 24985587780165, 24988140598356, 24988140599566, 24988160085406,
+     27815321477065, 27838686609735]),
+   ([0, 0, 2, 1, 0, 3, 2, 1, 1, 2, 4, 3, 4],
+    [30774520866365, 30776644982645, 33653576622227, 33655700723745, 33655932797026,
+     33655932798236, 33655934568466]),
+   ([0, 0, 2, 1, 0, 2, 1, 1, 4, 3, 2, 4, 3], [24970537724056, 27851735269095]),
+   ([0, 0, 2, 1, 0, 2, 1, 1, 3, 2, 4, 3, 4], [30777733994745, 33654215993366]),
+   ([0, 0, 1, 0, 4, 3, 2, 4, 3, 2, 1, 1, 2],
+    [16641939163675, 16950830309865, 16952991469206, 16952993240646, 19780170750715,
+     20089063669797, 20091419845806])]
+
+private def directOrderCodes33322_7 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 0, 3, 2, 4, 3, 2, 1, 1, 2, 4],
+    [29758758941715, 29786839953795, 32925464799426, 32925464960356, 33182481097745,
+     33210562272207, 33210776469916]),
+   ([0, 0, 1, 0, 4, 3, 2, 2, 1, 1, 4, 3, 2], [18218469013185]),
+   ([0, 0, 1, 0, 3, 2, 2, 1, 1, 4, 3, 2, 4], [29902079837125]),
+   ([0, 0, 1, 0, 2, 4, 3, 2, 1, 1, 4, 3, 2],
+    [17959098588476, 17959118075526, 18215921625595, 18218493916195, 21094954658625,
+     21097526965076, 21097546437727]),
+   ([0, 0, 1, 0, 2, 3, 2, 1, 1, 4, 3, 2, 4],
+    [29901848216505, 29902082046585, 33016929029756, 33016930801196, 33302006854315,
+     33302240700246, 33302242457287]),
+   ([0, 0, 1, 0, 2, 4, 3, 2, 1, 1, 2, 4, 3],
+    [24962222703276, 24962222717796, 24985587821305, 24988140655347, 24988160127756,
+     27812768727965, 27815321546035]),
+   ([0, 0, 1, 0, 2, 3, 2, 1, 1, 2, 4, 3, 4],
+    [30774288862175, 30774520935335, 33653576663246, 33653576677766, 33655700764885,
+     33655932854017, 33655934610816]),
+   ([0, 0, 1, 0, 2, 2, 1, 1, 4, 3, 2, 4, 3], [27825797900275]),
+   ([0, 0, 1, 0, 2, 2, 1, 1, 3, 2, 4, 3, 4], [30775376102835]),
+   ([0, 0, 2, 1, 0, 1, 4, 3, 2, 1, 2, 4, 3], [24986254529974])]
+
+private def directOrderCodes33322_8 : List (List Nat × List Nat) :=
+  [([0, 0, 2, 1, 0, 1, 3, 2, 1, 2, 4, 3, 4], [33655760311284]),
+   ([0, 0, 2, 1, 0, 1, 2, 1, 4, 3, 2, 4, 3],
+    [24970519673034, 24970521296854, 24970540931645, 24996458869075, 27825801078945]),
+   ([0, 0, 2, 1, 0, 1, 2, 1, 3, 2, 4, 3, 4],
+    [30775379281505, 33654197942344, 33654199566164, 33654219200955, 33656557661475]),
+   ([0, 0, 1, 0, 1, 4, 3, 2, 4, 3, 2, 1, 2], [19860890536664]),
+   ([0, 0, 1, 0, 1, 3, 2, 4, 3, 2, 1, 2, 4], [33189819166824]),
+   ([0, 0, 1, 0, 1, 2, 4, 3, 2, 1, 4, 3, 2], [17956998613874, 21095426977164, 21095641188425, 21357176886475]),
+   ([0, 0, 1, 0, 1, 2, 3, 2, 1, 4, 3, 2, 4], [30187416397315, 33016737509504, 33302049166684, 33302068506235]),
+   ([0, 0, 1, 0, 1, 2, 4, 3, 2, 1, 2, 4, 3], [24986254865144]),
+   ([0, 0, 1, 0, 1, 2, 3, 2, 1, 2, 4, 3, 4], [33655760646454]),
+   ([0, 0, 1, 0, 4, 3, 2, 1, 1, 4, 3, 2, 2], [17348366828035])]
+
+private def directOrderCodes33322_9 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 0, 3, 2, 1, 1, 4, 3, 2, 2, 4], [29822979638475]),
+   ([0, 0, 1, 0, 4, 3, 2, 1, 1, 2, 4, 3, 2],
+    [17963558954485, 17963791028976, 17963792800416, 21099863229567, 21102219405576,
+     21359235849095, 21361359952065]),
+   ([0, 0, 1, 0, 3, 2, 1, 1, 2, 4, 3, 2, 4],
+    [30187604093725, 30187797195205, 33017334570815, 33017355668496, 33017355829426,
+     33302453141277, 33302667338986]),
+   ([0, 0, 1, 0, 2, 1, 1, 4, 3, 2, 4, 3, 2],
+    [17964548715367, 18224117817115, 21100617211785, 21100619129756, 21100619144276,
+     21102977077326, 21362544262555]),
+   ([0, 0, 1, 0, 2, 1, 1, 3, 2, 4, 3, 2, 4],
+    [29902584525705, 30187894265035, 33017413954317, 33302509333435, 33302511251406,
+     33302511265926, 33302725610166]),
+   ([0, 0, 1, 0, 2, 1, 1, 4, 3, 2, 2, 4, 3], [27818606973125]),
+   ([0, 0, 1, 0, 2, 1, 1, 3, 2, 2, 4, 3, 4], [30774810813825]),
+   ([0, 0, 1, 0, 2, 1, 1, 2, 4, 3, 2, 4, 3],
+    [24970574500675, 24970576418646, 24970576433166, 24996494370717, 24996513843126,
+     27851772205555]),
+   ([0, 0, 1, 0, 2, 1, 1, 2, 3, 2, 4, 3, 4],
+    [30777770931205, 33654252769985, 33654254687956, 33654254702476, 33656593163117,
+     33656612635526]),
+   ([0, 0, 1, 0, 1, 4, 3, 2, 1, 2, 4, 3, 2], [17963619568104])]
+
+private def directOrderCodes33322_10 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 0, 1, 3, 2, 1, 2, 4, 3, 2, 4], [33017339987864]),
+   ([0, 0, 1, 0, 1, 2, 1, 4, 3, 2, 4, 3, 2],
+    [17962191059165, 17964547235295, 21100617503274, 21100617650894, 21360188540175]),
+   ([0, 0, 1, 0, 1, 2, 1, 3, 2, 4, 3, 2, 4],
+    [30187682131465, 33017199886925, 33017412474245, 33302509624924, 33302509772544]),
+   ([0, 0, 1, 0, 1, 2, 1, 2, 4, 3, 2, 4, 3], [24970574939784]),
+   ([0, 0, 1, 0, 1, 2, 1, 2, 3, 2, 4, 3, 4], [33654253209094])]
+
+private def directOrderCodes33322 : List (List Nat × List Nat) :=
+  directOrderCodes33322_0 ++ directOrderCodes33322_1 ++ directOrderCodes33322_2 ++ directOrderCodes33322_3 ++ directOrderCodes33322_4 ++ directOrderCodes33322_5 ++ directOrderCodes33322_6 ++ directOrderCodes33322_7 ++ directOrderCodes33322_8 ++ directOrderCodes33322_9 ++ directOrderCodes33322_10
+
+private theorem directOrderCodes33322_valid :
+    (directOrderCodes33322.map Prod.snd).flatten = directCodes33322 := by
+  decide +kernel
+
+private def reverseOrderCodes33322_0 : List (List Nat × List Nat) :=
+  [([0, 0, 2, 1, 4, 3, 2, 1, 0, 1, 2, 4, 3], [3588729731275, 3565150254365]),
+   ([0, 0, 2, 1, 3, 2, 1, 0, 1, 2, 4, 3, 4], [3588063187015]),
+   ([0, 0, 1, 4, 3, 2, 1, 0, 1, 2, 4, 3, 2], [3552693971645, 3526756547045]),
+   ([0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 4], [3545361984735, 3519424560145]),
+   ([0, 0, 1, 2, 1, 0, 1, 2, 4, 3, 2, 4, 3], [3542522402525, 3516584978045]),
+   ([0, 0, 1, 2, 1, 0, 1, 2, 3, 2, 4, 3, 4], [3542522356515, 3516584933245]),
+   ([0, 0, 1, 1, 0, 2, 1, 2, 4, 3, 2, 4, 3], [3537241365985]),
+   ([0, 0, 1, 1, 0, 2, 1, 2, 3, 2, 4, 3, 4], [3537241349035]),
+   ([0, 0, 1, 0, 2, 4, 3, 2, 1, 4, 3, 2, 1], [3531127784925]),
+   ([0, 0, 1, 0, 2, 3, 2, 1, 4, 3, 2, 1, 4], [3531067167055])]
+
+private def reverseOrderCodes33322_1 : List (List Nat × List Nat) :=
+  [([0, 0, 1, 0, 2, 1, 1, 2, 4, 3, 2, 4, 3], [3531005471265]),
+   ([0, 0, 1, 0, 2, 1, 1, 2, 3, 2, 4, 3, 4], [3531005454315])]
+
+private def reverseOrderCodes33322 : List (List Nat × List Nat) :=
+  reverseOrderCodes33322_0 ++ reverseOrderCodes33322_1
+
+private theorem reverseOrderCodes33322_valid :
+    (reverseOrderCodes33322.map Prod.snd).flatten = reverseCodes33322 := by
+  decide +kernel
+
+def finish33322AtOrder (r : List Nat) (w : BraidWord 5) : Bool :=
+  (((directOrderCodes33322.lookup r).getD []).contains (replayWordCode w) ||
+    ((reverseOrderCodes33322.lookup r).getD []).contains (replayWordCode w.reverse)) ||
+    cyclicCancelShortens w
+
+theorem finish33322_of_order (r : List Nat) (w : BraidWord 5)
+    (accepted : finish33322AtOrder r w = true) : finish33322 w = true := by
+  rcases Bool.or_eq_true_iff.mp accepted with replay | cancellation
+  · rcases Bool.or_eq_true_iff.mp replay with direct | reversed
+    · have listed := mem_of_orderCodeLookup _ _ directOrderCodes33322_valid r _ direct
+      rw [← directCodes33322_correct] at listed
+      exact Bool.or_eq_true_iff.mpr (.inl (Bool.or_eq_true_iff.mpr (.inr (listedShortening_of_code listed))))
+    · have listed := mem_of_orderCodeLookup _ _ reverseOrderCodes33322_valid r _ reversed
+      rw [← reverseCodes33322_correct] at listed
+      exact Bool.or_eq_true_iff.mpr (.inr (listedShortening_of_code listed))
+  · exact Bool.or_eq_true_iff.mpr (.inl (Bool.or_eq_true_iff.mpr (.inl cancellation)))
+
+end Jones.ThirteenCrossing.HintedProfiles

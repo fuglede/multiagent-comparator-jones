@@ -863,18 +863,6 @@ private theorem reverseOrderCodes32332_valid :
     (reverseOrderCodes32332.map Prod.snd).flatten = reverseCodes32332 := by
   decide +kernel
 
-private theorem hitsCode_of_lookup (rows : List (List Nat × List Nat)) (codes : List Nat)
-    (valid : (rows.map Prod.snd).flatten = codes)
-    (r : List Nat) (key : Nat) (hit : ((rows.lookup r).getD []).contains key = true) :
-    key ∈ codes := by
-  cases found : rows.lookup r with
-  | none => simp [found] at hit
-  | some keys =>
-    obtain ⟨before, _, split, _⟩ := List.lookup_eq_some_iff.mp found
-    have row : (r, keys) ∈ rows := split ▸ List.mem_append_right before List.mem_cons_self
-    have listed : key ∈ keys := List.contains_iff_mem.mp (by simpa [found] using hit)
-    exact valid ▸ List.mem_flatten.mpr ⟨keys, List.mem_map_of_mem row, listed⟩
-
 def finish32332AtOrder (r : List Nat) (w : BraidWord 5) : Bool :=
   (((directOrderCodes32332.lookup r).getD []).contains (replayWordCode w) ||
     ((reverseOrderCodes32332.lookup r).getD []).contains (replayWordCode w.reverse)) ||
@@ -884,10 +872,10 @@ theorem finish32332_of_order (r : List Nat) (w : BraidWord 5)
     (accepted : finish32332AtOrder r w = true) : finish32332 w = true := by
   rcases Bool.or_eq_true_iff.mp accepted with replay | cancellation
   · rcases Bool.or_eq_true_iff.mp replay with direct | reversed
-    · have listed := hitsCode_of_lookup _ _ directOrderCodes32332_valid r _ direct
+    · have listed := mem_of_orderCodeLookup _ _ directOrderCodes32332_valid r _ direct
       rw [← directCodes32332_correct] at listed
       exact Bool.or_eq_true_iff.mpr (.inl (Bool.or_eq_true_iff.mpr (.inr (listedShortening_of_code listed))))
-    · have listed := hitsCode_of_lookup _ _ reverseOrderCodes32332_valid r _ reversed
+    · have listed := mem_of_orderCodeLookup _ _ reverseOrderCodes32332_valid r _ reversed
       rw [← reverseCodes32332_correct] at listed
       exact Bool.or_eq_true_iff.mpr (.inr (listedShortening_of_code listed))
   · exact Bool.or_eq_true_iff.mpr (.inl (Bool.or_eq_true_iff.mpr (.inl cancellation)))

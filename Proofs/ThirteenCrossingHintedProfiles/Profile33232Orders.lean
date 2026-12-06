@@ -1,0 +1,24 @@
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed0
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed1
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed2
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed3
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed4
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed5
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed6
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed7
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed8
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed9
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed10
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed11
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed12
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed13
+import Proofs.ThirteenCrossingHintedProfiles.Profile33232Seed14
+
+namespace Jones.ThirteenCrossing.HintedProfiles
+
+theorem orders33232_exact : ordersFor 5 [3, 3, 2, 3, 2] = orders33232 := by
+  rw [ordersFor_eq_reflectedSeeds 5 3 _ (by decide) (by decide)]
+  simp only [seeds33232_exact, ordersFromReflectedSeeds_append, ordersFromSeed33232_0, ordersFromSeed33232_1, ordersFromSeed33232_2, ordersFromSeed33232_3, ordersFromSeed33232_4, ordersFromSeed33232_5, ordersFromSeed33232_6, ordersFromSeed33232_7, ordersFromSeed33232_8, ordersFromSeed33232_9, ordersFromSeed33232_10, ordersFromSeed33232_11, ordersFromSeed33232_12, ordersFromSeed33232_13, ordersFromSeed33232_14]
+  rfl
+
+end Jones.ThirteenCrossing.HintedProfiles

@@ -131,6 +131,18 @@ theorem listedShortening_of_code {table : ShorteningTable n} {w : BraidWord n}
   subst source
   exact decide_eq_true (List.mem_map_of_mem listed)
 
+/-- A successful lookup uses a code from the verified list of replay sources. -/
+theorem mem_of_orderCodeLookup (rows : List (List Nat × List Nat)) (codes : List Nat)
+    (encoded : (rows.map Prod.snd).flatten = codes) (r : List Nat) (key : Nat)
+    (hit : ((rows.lookup r).getD []).contains key = true) : key ∈ codes := by
+  cases found : rows.lookup r with
+  | none => simp [found] at hit
+  | some keys =>
+    obtain ⟨before, _, split, _⟩ := List.lookup_eq_some_iff.mp found
+    have row : (r, keys) ∈ rows := split ▸ List.mem_append_right before List.mem_cons_self
+    have listed : key ∈ keys := List.contains_iff_mem.mp (by simpa [found] using hit)
+    exact encoded ▸ List.mem_flatten.mpr ⟨keys, List.mem_map_of_mem row, listed⟩
+
 /-- Encode each order's checked replay sources for the signed enumeration. -/
 def replayTableCodes (tables : List (List Nat × ShorteningTable n)) : List (List Nat × List Nat) :=
   tables.map fun (order, table) => (order, table.map fun entry => replayWordCode entry.1)

@@ -26,6 +26,7 @@ import Proofs.ThirteenCrossingHintedProfiles.Profile364
 import Proofs.ThirteenCrossingHintedProfiles.Profile373
 import Proofs.ThirteenCrossingHintedProfiles.Profile382
 import Proofs.ThirteenCrossingHintedProfiles.Profile33223
+import Proofs.ThirteenCrossingHintedProfiles.Profile33322Complete
 import Proofs.ThirteenCrossingHintedProfiles.Profile34222
 import Proofs.ThirteenCrossingHintedProfiles.Profile42223
 import Proofs.ThirteenCrossingHintedProfiles.Profile42232
@@ -148,6 +149,7 @@ private def hintedCovers : (n : Nat) → List (HintedProfileCover n)
      ⟨[3,2,3,3,2], hints32332, hints32332_checked, cover32332⟩,
      ⟨[3,2,4,2,2], hints32422, hints32422_checked, cover32422⟩,
      ⟨[3,3,2,2,3], hints33223, hints33223_checked, cover33223⟩,
+     ⟨[3,3,3,2,2], hints33322, hints33322_checked, cover33322⟩,
      ⟨[3,4,2,2,2], hints34222, hints34222_checked, cover34222⟩,
      ⟨[4,2,2,2,3], hints42223, hints42223_checked, cover42223⟩,
      ⟨[4,2,2,3,2], hints42232, hints42232_checked, cover42232⟩,
@@ -216,7 +218,8 @@ theorem reduce_thirteen_with_computed_hints
   · rw [certifiedHintsFor_eq_of_remaining remaining] at eligible
     exact .inr ⟨n,width,p,profile,remaining,r,listed,w,eligible,wKnot,wUnit,equiv⟩
 
-private theorem remainingFourStrandProfiles_empty :
+/-- The profile register covers every four-strand case. -/
+theorem remainingFourStrandProfiles_empty :
     ((TwelveCrossing.multiplicityProfiles 3 7).filter (· ∉ certifiedHintedProfiles 3)) = [] := by
   decide +kernel
 
@@ -237,13 +240,13 @@ theorem reduce_thirteen_to_six_strands
       exact (List.not_mem_nil member).elim
     · exact .inr ⟨p,profile,remaining,r,listed,w,eligible,wKnot,wUnit,equiv⟩
 
-/-- The two profiles still requiring six-strand detection certificates. -/
+/-- The profile still requiring a six-strand detection certificate. -/
 theorem remainingSixStrandProfiles_exact :
     ((TwelveCrossing.multiplicityProfiles 5 3).filter (· ∉ certifiedHintedProfiles 5)) =
-      [[3,3,3,2,2], [3,3,2,3,2]] := by
+      [[3,3,2,3,2]] := by
   decide +kernel
 
-/-- Every unresolved thirteen-crossing case reduces to one of the two remaining profiles. -/
+/-- Every unresolved thirteen-crossing case lies in the two-profile bound. -/
 theorem reduce_thirteen_to_two_six_strand_profiles
     (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) :
@@ -256,6 +259,6 @@ theorem reduce_thirteen_to_two_six_strand_profiles
   · have member : p ∈ (TwelveCrossing.multiplicityProfiles 5 3).filter
         (· ∉ certifiedHintedProfiles 5) := List.mem_filter.mpr ⟨profile, by simpa using remaining⟩
     rw [remainingSixStrandProfiles_exact] at member
-    exact .inr ⟨p, member, r, listed, w, eligible, wKnot, wUnit, equiv⟩
+    exact .inr ⟨p, List.mem_cons_of_mem _ member, r, listed, w, eligible, wKnot, wUnit, equiv⟩
 
 end Jones.ThirteenCrossing
