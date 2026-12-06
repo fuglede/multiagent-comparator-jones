@@ -167,3 +167,9 @@ Lean checks 123 unsigned orders and all 512 signings for `[3, 3, 3, 2, 2]`. The 
 For `[3, 3, 2, 3, 2]`, Lean checks all 70 unsigned orders and replays for 506 of the 529 signings. The resulting reduction gives 23 explicit six-strand words with thirteen crossings. The kernel audit checks that the words are distinct and that both profile theorems and the reduction use only the Comparator-permitted axioms. The largest signing checks were split into intervals, with retries capped at thirty seconds. [Remaining words](../Proofs/ThirteenCrossingHintedProfiles/Profile33232Pending.lean) [Reduction theorem](../Proofs/ThirteenCrossingRemainingWords.lean)
 
 Four of the replays for the two profiles were found by matching braid actions on a free group against earlier examples. The matches guided the search for Artin moves. Lean verifies the resulting moves and their endpoints directly.
+
+## Five explicit unknot claims
+
+Eighteen checked replay links reduce the 23 words in `[3, 3, 2, 3, 2]` to five representatives. Three links use row reversal. Lean transports knot closure, the Jones polynomial, and unknot status along these links. [Representative list and reduction](../Proofs/ThirteenCrossingRemainingRepresentatives.lean)
+
+Lean also checks that each representative has thirteen crossings, closes to a knot, and has normalized Jones polynomial one. Thirteen-crossing detection is therefore equivalent to proving that all five representatives are unknots. The kernel audit uses only the Comparator-permitted axioms. The reduced Khovanov diagnostic over `𝔽₂` returned rank one in bidegree `(0,0)` for each representative. [Equivalence theorem](../Proofs/ThirteenCrossingRepresentativeChecks.lean)
