@@ -330,4 +330,37 @@ theorem TripleTwistClasp.oriented_unit_iff_mem (clasp : TripleTwistClasp)
   rw [← clasp.orientedClaspWrithe_eq top left middle right a b c ha hb hc] at classification
   simpa only [orientedClaspJones, TripleTwistClasp.normalized, claspDiagramBracket_eq, hl, hr] using classification
 
+private def TripleTwistClasp.compatibleWrithe (clasp : TripleTwistClasp) (top : ClaspDirections)
+    (p : Int × Int × Int) : Option TwistEquation :=
+  let (a,b,c) := p
+  let bottom := (clasp.twistEntryDirections top a b c).2.2.2
+  if claspEndsPair bottom then some (clasp.orientedWritheForm top claspBoxWrithe a b c) else none
+
+/-- Solve all parity classes whose bottom directions fit the boxes.
+Choose top directions satisfying claspEndsPair. -/
+def TripleTwistClasp.orientedUnitTriples? (clasp : TripleTwistClasp) (top : ClaspDirections) :
+    Option (List (Int × Int × Int)) :=
+  clasp.unitTriplesWithWrithe? (clasp.compatibleWrithe top)
+
+theorem TripleTwistClasp.oriented_unit_iff_mem_unitTriples (clasp : TripleTwistClasp)
+    (hl : clasp.leftBox = tangleFiveOneTwo) (hr : clasp.rightBox = mirrorBracket tangleFiveOneTwo)
+    (top : ClaspDirections) (left middle right : List Sign) (points : List (Int × Int × Int))
+    (bottomFits : claspEndsPair (orientClaspWord (clasp.word left middle right) top).2)
+    (found : clasp.orientedUnitTriples? top = some points) :
+    orientedClaspJones (clasp.word left middle right) top = oneCoefficient ↔
+      (twistWrithe left,twistWrithe middle,twistWrithe right) ∈ points := by
+  let a := twistWrithe left % 2
+  let b := twistWrithe middle % 2
+  let c := twistWrithe right % 2
+  have ha : twistWrithe left % 2 = a % 2 := by simp [a]
+  have hb : twistWrithe middle % 2 = b % 2 := by simp [b]
+  have hc : twistWrithe right % 2 = c % 2 := by simp [c]
+  have ending := (clasp.orientClaspWord_eq top claspBoxWrithe left middle right a b c ha hb hc).1
+  have selected : clasp.compatibleWrithe top (a,b,c) =
+      some (clasp.orientedWritheForm top claspBoxWrithe a b c) := by
+    simp only [TripleTwistClasp.compatibleWrithe, ← ending, ite_eq_left bottomFits]
+  have classification := clasp.unit_iff_mem_unitTriplesWithWrithe left middle right _ _ points selected found
+  rw [← clasp.orientedClaspWrithe_eq top left middle right a b c ha hb hc] at classification
+  simpa only [orientedClaspJones, TripleTwistClasp.normalized, claspDiagramBracket_eq, hl, hr] using classification
+
 end Jones.EKT

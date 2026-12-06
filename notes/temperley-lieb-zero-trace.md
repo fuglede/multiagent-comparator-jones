@@ -1175,3 +1175,34 @@ The merge, extraction, and orientation modules passed targeted kernel
 replay with Lean 4.36.0. The axiom audit found only `propext`,
 `Classical.choice`, and `Quot.sound`. Nix was unavailable, so the checks
 used the pinned Lean toolchain directly.
+
+## All six orders of the three distinct gaps at the first cut
+
+The solver now checks the spectral sum at bracket parameter one before
+branching on shift equations. The shifts disappear at this parameter,
+and the remaining weighted sum depends only on the parity class. Lean
+proves that a nonzero sum excludes the whole class. A second theorem
+combines the point lists across the parity classes for a given top
+orientation, omitting classes with incompatible bottom directions.
+
+The executable solver returned one triple for each of the six orders of
+the three distinct gaps at the first cut. In every case the net twists
+at gaps zero, one, and two are respectively minus five, minus one, and
+plus one. The script accepts the gap order as an argument and checks
+both paired top directions up to global reversal.
+
+```sh
+lake env lean --run scripts/check-ekt-oriented-triples.lean 012
+```
+
+`EKTClaspFirstCut.lean` checks the single circuit, compatible
+orientation, writhe three, and exact unit Jones polynomial for each
+survivor. It also checks Artin equivalence of each open clasp word
+to one of four representatives with existing planar Reidemeister
+certificates. These are diagram and open-word results. The prior
+Markov certificate concerns the explicit braid for the original
+gap order.
+
+The classification uses the executable output of the Lean solver.
+The equivalence between a successful solver output and unit Jones,
+and the six individual candidate checks, are Lean proofs.

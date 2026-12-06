@@ -437,15 +437,50 @@ private theorem keepUnitEquationsWithWrithe_sound (polys : ClaspSpectralTerm →
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj rest
     simp [ha, hb, hc, allRowsCheck, unit]
 
+-- At A = 1 the exponent shifts disappear, so a failed evaluation excludes
+-- the whole parity class before any shift equations are generated.
+private def spectralValueAtOne (polys : ClaspSpectralTerm → Polynomial)
+    (weights : ClaspSpectralTerm → Int) : Rat :=
+  (claspSpectralTerms.map fun term => (weights term : Rat) * evaluate 1 (polys term)).sum
+
+private theorem rat_one_zpow (n : Int) : (1 : Rat)^n = 1 := by
+  have onePow (k : Nat) : (1 : Rat)^k = 1 := by
+    induction k <;> simp_all [Rat.pow_succ]
+  cases n with
+  | ofNat k => exact onePow k
+  | negSucc k =>
+    change ((1 : Rat)^(k+1))⁻¹ = 1
+    rw [onePow]
+    decide +kernel
+
+private theorem spectralValueAtOne_eq_zero (clasp : TripleTwistClasp)
+    (left middle right : List Sign) (writhe a b c w : Int)
+    (ha : twistWrithe left % 2 = a % 2) (hb : twistWrithe middle % 2 = b % 2)
+    (hc : twistWrithe right % 2 = c % 2) (hw : writhe % 2 = w % 2)
+    (unit : coefficient (clasp.normalized left middle right writhe) = oneCoefficient) :
+    spectralValueAtOne clasp.numerator (claspSpectralWeight a b c w) = 0 := by
+  let shifts := claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe
+  let weights := claspSpectralWeight (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe
+  have zero := (unit_iff_spectral_vanishes clasp left middle right writhe).mp unit
+  have atOne := (shiftedCoefficient_zero_iff claspSpectralTerms clasp.numerator shifts weights).mp zero 1
+    (by decide)
+  have parity : weights = claspSpectralWeight a b c w :=
+    claspSpectralWeight_eq_of_parity _ _ _ _ _ _ _ _ ha hb hc hw
+  rw [parity] at atOne
+  simpa only [spectralValueAtOne, rat_one_zpow, Rat.mul_one] using atOne
+
 /-- Reject inconsistent systems, and test the Laurent sum directly when
 three independent equations determine all three net twists. -/
 def TripleTwistClasp.unitShiftSystemsWithWrithe (clasp : TripleTwistClasp) (a b c : Int) (writhe : TwistEquation) :
     List (List (ShiftEquation ClaspSpectralTerm)) :=
   let table := spectralTable clasp
   let polys := tableEntry table
-  let bounds := shiftedSupportBounds claspSpectralTerms polys
-  clasp.shiftSystemsWith a b c (writhe.value a b c) (keepUnitEquationsWithWrithe polys bounds.1 bounds.2 a b c writhe)
-    (impliedClaspEquationWithWrithe writhe)
+  let w := writhe.value a b c
+  if spectralValueAtOne polys (claspSpectralWeight a b c w) = 0 then
+    let bounds := shiftedSupportBounds claspSpectralTerms polys
+    clasp.shiftSystemsWith a b c w (keepUnitEquationsWithWrithe polys bounds.1 bounds.2 a b c writhe)
+      (impliedClaspEquationWithWrithe writhe)
+  else []
 
 theorem TripleTwistClasp.unit_iff_unitShiftSystemsWithWrithe (clasp : TripleTwistClasp)
     (left middle right : List Sign) (writhe : TwistEquation) (a b c : Int)
@@ -466,12 +501,16 @@ theorem TripleTwistClasp.unit_iff_unitShiftSystemsWithWrithe (clasp : TripleTwis
     ∃ eqs ∈ clasp.unitShiftSystemsWithWrithe a b c writhe, ∀ eq ∈ eqs, eq.Holds (claspSpectralShift x y z w)
   simp only [unitShiftSystemsWithWrithe, tableEntry_eq]
   have hw : w % 2 = writhe.value a b c % 2 := value_mod_two_congr writhe x y z a b c ha hb hc
-  apply clasp.unit_iff_shiftSystemsWith left middle right w a b c (writhe.value a b c) ha hb hc hw
-    _ _ (impliedClaspEquationWithWrithe_sound _ _ _ _)
-  intro unit equations holds
-  exact keepUnitEquationsWithWrithe_sound _ _ _ _ _ _ _ _ _ _ equations ha hb hc holds
-    ((clasp.unit_iff_check _ _ _ _ _ _
-      (shiftedSupportBounds_sound claspSpectralTerms clasp.numerator)).mp unit)
+  by_cases atOne : spectralValueAtOne clasp.numerator (claspSpectralWeight a b c (writhe.value a b c)) = 0
+  · rw [ite_eq_left atOne]
+    apply clasp.unit_iff_shiftSystemsWith left middle right w a b c (writhe.value a b c) ha hb hc hw
+      _ _ (impliedClaspEquationWithWrithe_sound _ _ _ _)
+    intro unit equations holds
+    exact keepUnitEquationsWithWrithe_sound _ _ _ _ _ _ _ _ _ _ equations ha hb hc holds
+      ((clasp.unit_iff_check _ _ _ _ _ _
+        (shiftedSupportBounds_sound claspSpectralTerms clasp.numerator)).mp unit)
+  · simp only [ite_eq_right atOne, List.not_mem_nil, false_and, exists_false, iff_false]
+    exact fun unit => atOne (spectralValueAtOne_eq_zero clasp left middle right w a b c _ ha hb hc hw unit)
 
 /-- An affine expression of constant value. -/
 def TwistEquation.ofConstant (writhe : Int) : TwistEquation := ⟨0,0,0,writhe⟩

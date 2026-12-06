@@ -110,6 +110,21 @@ theorem TripleTwistClasp.unit_iff_mem_unitTriplesInParityWithWrithe (clasp : Tri
       exact ⟨eqs, mem, fun eq member => (claspEquationRowWithWrithe_iff _ _ _ _ _).mp
         (holds _ (List.mem_map_of_mem member))⟩
 
+private theorem mem_unitTriplesInParityWithWrithe_parity (clasp : TripleTwistClasp)
+    (writhe : TwistEquation) (a b c : Int) (points : List TwistPoint) (u v t : Int)
+    (finished : clasp.unitTriplesInParityWithWrithe? a b c writhe = some points)
+    (member : (u,v,t) ∈ points) : u%2 = a%2 ∧ v%2 = b%2 ∧ t%2 = c%2 := by
+  unfold TripleTwistClasp.unitTriplesInParityWithWrithe? at finished
+  dsimp only at finished
+  cases h : fullRankPoints ((clasp.unitShiftSystemsWithWrithe a b c writhe).map
+      (fun rows => rows.map (claspEquationRowWithWrithe writhe))) with
+  | none => rw [h] at finished; contradiction
+  | some raw =>
+    rw [h] at finished
+    rw [← Option.some.inj finished] at member
+    have same := (List.mem_filter.mp member).2
+    simpa only [parityMatches, Bool.and_eq_true, beq_iff_eq, and_assoc] using same
+
 /-- Solve one parity class with constant normalization writhe. -/
 def TripleTwistClasp.unitTriplesInParity? (clasp : TripleTwistClasp) (a b c writhe : Int) :
     Option (List (Int × Int × Int)) :=
@@ -177,49 +192,86 @@ private theorem parityClass_mem (a b c : Int) : (a%2,b%2,c%2) ∈ parityClasses 
   rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases hc with hc | hc <;>
     simp [parityClasses, ha, hb, hc]
 
+private theorem parityClass_canonical (p : TwistPoint) (member : p ∈ parityClasses) :
+    (p.1%2,p.2.1%2,p.2.2%2) = p := by
+  have check : parityClasses.all (fun (a,b,c) => (a%2,b%2,c%2) == (a,b,c)) = true := by decide +kernel
+  exact beq_iff_eq.mp (List.all_eq_true.mp check p member)
+
+/-- Solve all parity classes with the specified affine writhe in each class.
+A missing writhe omits that class. A surviving system of deficient rank
+returns none for the whole call. -/
+def TripleTwistClasp.unitTriplesWithWrithe? (clasp : TripleTwistClasp)
+    (classWrithe : TwistPoint → Option TwistEquation) : Option (List TwistPoint) :=
+  collectPoints (fun p => match classWrithe p with
+    | none => some []
+    | some w => clasp.unitTriplesInParityWithWrithe? p.1 p.2.1 p.2.2 w) parityClasses
+
+theorem TripleTwistClasp.unit_iff_mem_unitTriplesWithWrithe (clasp : TripleTwistClasp)
+    (left middle right : List Sign) (writhe : TwistEquation) (classWrithe : TwistPoint → Option TwistEquation)
+    (points : List TwistPoint)
+    (selected : classWrithe (twistWrithe left % 2,twistWrithe middle % 2,twistWrithe right % 2) = some writhe)
+    (finished : clasp.unitTriplesWithWrithe? classWrithe = some points) :
+    coefficient (clasp.normalized left middle right
+      (writhe.value (twistWrithe left) (twistWrithe middle) (twistWrithe right))) = oneCoefficient ↔
+      (twistWrithe left,twistWrithe middle,twistWrithe right) ∈ points := by
+  let a := twistWrithe left
+  let b := twistWrithe middle
+  let c := twistWrithe right
+  let p := (a%2,b%2,c%2)
+  let classify (q : TwistPoint) :=
+    match classWrithe q with
+    | none => some []
+    | some w => clasp.unitTriplesInParityWithWrithe? q.1 q.2.1 q.2.2 w
+  have complete : collectPoints classify parityClasses = some points := finished
+  have inClasses : p ∈ parityClasses := parityClass_mem a b c
+  have classAt : classify p = clasp.unitTriplesInParityWithWrithe? (a%2) (b%2) (c%2) writhe := by
+    change classWrithe p = some writhe at selected
+    simp [classify, selected, p]
+  change _ ↔ (a,b,c) ∈ points
+  constructor
+  · intro unit
+    obtain ⟨classPoints, found⟩ := collectPoints_has_points classify complete p inClasses
+    have foundInParity := found
+    rw [classAt] at foundInParity
+    have ha : twistWrithe left % 2 = (a%2)%2 := by simp [a]
+    have hb : twistWrithe middle % 2 = (b%2)%2 := by simp [b]
+    have hc : twistWrithe right % 2 = (c%2)%2 := by simp [c]
+    exact (collectPoints_spec classify complete (a,b,c)).mpr
+      ⟨p, inClasses, classPoints, found,
+        (clasp.unit_iff_mem_unitTriplesInParityWithWrithe left middle right writhe _ _ _ _ ha hb hc foundInParity).mp unit⟩
+  · intro member
+    obtain ⟨q, hq, pts, found, mem⟩ := (collectPoints_spec classify complete (a,b,c)).mp member
+    cases h : classWrithe q with
+    | none =>
+      have empty : some [] = some pts := by simpa only [classify,h] using found
+      rw [← Option.some.inj empty] at mem
+      contradiction
+    | some w =>
+      have foundInParity : clasp.unitTriplesInParityWithWrithe? q.1 q.2.1 q.2.2 w = some pts := by
+        simpa only [classify,h] using found
+      obtain ⟨ha,hb,hc⟩ := mem_unitTriplesInParityWithWrithe_parity clasp w _ _ _ _ a b c foundInParity mem
+      have classEq : p = q := by
+        change (a%2,b%2,c%2) = q
+        rw [ha,hb,hc,parityClass_canonical q hq]
+      have writheEq : w = writhe := by
+        apply Option.some.inj
+        rw [← h, ← classEq]
+        exact selected
+      subst w
+      exact (clasp.unit_iff_mem_unitTriplesInParityWithWrithe left middle right writhe _ _ _ _ ha hb hc foundInParity).mpr mem
+
 /-- Search all parity classes at the chosen writhe. Return none if
 one of the surviving systems lacks three independent rows. -/
 def TripleTwistClasp.unitTriples? (clasp : TripleTwistClasp) (writhe : Int) :
     Option (List (Int × Int × Int)) :=
-  collectPoints (fun p => clasp.unitTriplesInParity? p.1 p.2.1 p.2.2 writhe) parityClasses
+  clasp.unitTriplesWithWrithe? (fun _ => some (.ofConstant writhe))
 
 theorem TripleTwistClasp.unit_iff_mem_unitTriples (clasp : TripleTwistClasp)
     (left middle right : List Sign) (writhe : Int) (points : List (Int × Int × Int))
     (finished : clasp.unitTriples? writhe = some points) :
     coefficient (clasp.normalized left middle right writhe) = oneCoefficient ↔
       (twistWrithe left,twistWrithe middle,twistWrithe right) ∈ points := by
-  let a := twistWrithe left
-  let b := twistWrithe middle
-  let c := twistWrithe right
-  let classify (p : TwistPoint) := clasp.unitTriplesInParity? p.1 p.2.1 p.2.2 writhe
-  have complete : collectPoints classify parityClasses = some points := finished
-  change _ ↔ (a,b,c) ∈ points
-  constructor
-  · intro unit
-    obtain ⟨classPoints, found⟩ := collectPoints_has_points classify complete _ (parityClass_mem a b c)
-    have ha : twistWrithe left % 2 = (a%2)%2 := by simp [a]
-    have hb : twistWrithe middle % 2 = (b%2)%2 := by simp [b]
-    have hc : twistWrithe right % 2 = (c%2)%2 := by simp [c]
-    exact (collectPoints_spec classify complete (a,b,c)).mpr
-      ⟨(a%2,b%2,c%2), parityClass_mem a b c, classPoints, found,
-        (clasp.unit_iff_mem_unitTriplesInParity left middle right writhe _ _ _ _ ha hb hc found).mp unit⟩
-  · intro member
-    obtain ⟨⟨u,v,t⟩, _, pts, found, mem⟩ := (collectPoints_spec classify complete (a,b,c)).mp member
-    change clasp.unitTriplesInParity? u v t writhe = some pts at found
-    have parity : parityMatches u v t (a,b,c) = true := by
-      unfold unitTriplesInParity? unitTriplesInParityWithWrithe? at found
-      dsimp only at found
-      cases h : fullRankPoints ((clasp.unitShiftSystemsWithWrithe u v t (.ofConstant writhe)).map
-          (fun rows => rows.map (claspEquationRowWithWrithe (.ofConstant writhe)))) with
-      | none => rw [h] at found; contradiction
-      | some raw =>
-        rw [h] at found
-        have eq := Option.some.inj found
-        rw [← eq] at mem
-        exact (List.mem_filter.mp mem).2
-    have congruences : (a%2=u%2 ∧ b%2=v%2) ∧ c%2=t%2 := by
-      simpa only [parityMatches, Bool.and_eq_true, beq_iff_eq] using parity
-    exact (clasp.unit_iff_mem_unitTriplesInParity left middle right writhe _ _ _ _
-      congruences.1.1 congruences.1.2 congruences.2 found).mpr mem
+  simpa using
+    clasp.unit_iff_mem_unitTriplesWithWrithe left middle right (.ofConstant writhe) _ points rfl finished
 
 end Jones.EKT
