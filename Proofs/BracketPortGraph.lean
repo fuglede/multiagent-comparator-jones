@@ -213,6 +213,35 @@ theorem braidDiagram_vertical (b : Braid) (e : Edge) (he : e ∈ (braidDiagram b
   · obtain ⟨_,_,rfl⟩ := List.mem_map.mp closing
     rfl
 
+private theorem braidWires_zip (r : Nat) (w : BraidWord n) :
+    braidWires r w = (w.zipIdx r).flatMap (fun (c,i) => parallelWires i c.index) := by
+  induction w generalizing r with
+  | nil => rfl
+  | cons c tail ih => simp [braidWires, List.zipIdx_cons, ih]
+
+theorem mem_braidDiagram_wires (b : Braid) (e : Edge) :
+    e ∈ (braidDiagram b).wires ↔
+      (∃ i j c, b.word[i]? = some c ∧ j ≤ b.gaps ∧ j ≠ c.index.val ∧ j ≠ c.index.val+1 ∧
+        e = ((i,j),(i+1,j))) ∨ (∃ j ≤ b.gaps, e = ((b.word.length,j),(0,j))) := by
+  simp only [braidDiagram, braidWires_zip, List.mem_append, List.mem_flatMap, closeEdges,
+    List.mem_map, List.mem_range]
+  apply or_congr
+  · constructor
+    · rintro ⟨⟨c,i⟩,atRow,mem⟩
+      obtain ⟨j,hj,rfl⟩ := List.mem_map.mp mem
+      have h := List.mem_filter.mp hj
+      simp only [Bool.and_eq_true, bne_iff_ne] at h
+      exact ⟨i,j,c,List.mk_mem_zipIdx_iff_getElem?.mp atRow,by have := List.mem_range.mp h.1; omega,
+        h.2.1,h.2.2,rfl⟩
+    · rintro ⟨i,j,c,atRow,bound,neq,neq',rfl⟩
+      refine ⟨(c,i),List.mk_mem_zipIdx_iff_getElem?.mpr atRow,List.mem_map.mpr ⟨j,?_,rfl⟩⟩
+      simp [List.mem_range, show j < b.gaps+1 by omega, neq, neq']
+  · constructor
+    · rintro ⟨j,lt,rfl⟩
+      exact ⟨j,by omega,rfl⟩
+    · rintro ⟨j,le,rfl⟩
+      exact ⟨j,by omega,rfl⟩
+
 private theorem openEdges_cons (r : Nat) (row : Fin n × Routing) (rows : Rows n) :
     openEdges r (row :: rows) = rowEdges r row.1 row.2 ++ openEdges (r+1) rows := by
   simp [openEdges, List.zipIdx_cons]

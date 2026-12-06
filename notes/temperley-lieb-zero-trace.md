@@ -776,7 +776,7 @@ bracket `-A^9` and verifies a circuit through all 128 vertices. The
 circuit gives one component and writhe three for the 31-crossing
 diagram. The normalized coefficient function is `oneCoefficient`.
 
-The braid realization and knot type are unresolved. Small finite
+The knot type is unresolved. Small finite
 coloring searches gave no nontriviality certificate. The exact
 candidate concerns the clasp diagram model, and the proof of the
 unrestricted challenge remains open.
@@ -832,9 +832,13 @@ same value in the second test. These are exploratory evaluations.
 and its fixed wires. The normalized state sum on this graph equals
 `jonesCoefficient` for every braid. `BracketWireProjection.lean` proves
 that a connected projection of the fixed wiring preserves the bracket.
-`BracketColumnCompression.lean` applies this by column to a braid grid
-and reuses the computed components at each port. Its executable run
-on the EKT braid compressed the fixed wiring to 498 vertices.
+`BraidWireSegments.lean` describes each column's fixed wires by the
+crossing rows that cut that column. It proves that collapsing each
+segment to its first port preserves the bracket. `GaussWireMatching.lean`
+contracts every Gauss wire to its outgoing crossing port.
+`EKTClaspBraidWiring.lean` certifies the correspondence of all 498
+compressed vertices and all 249 crossings. It gives exact bracket
+equality between the braid and its full closure Gauss code.
 
 `BracketPortBigon.lean` proves the exact inverse-pair identity with any
 exterior diagram. The four local smoothing choices give one through
@@ -843,14 +847,11 @@ circle. Their Laurent coefficients cancel in the cap-and-cup channel.
 `GaussPortBracket.lean` checks the same identity on antiparallel Gauss
 bigons by reorienting their reference ports and contracting six wires.
 
-`EKTClaspBraidBracket.lean` certifies bracket equality between the
-31-crossing EKT Gauss diagram and its expansion by the first four
-Vogel insertions. It also checks that the 22-strand braid has the same
-writhe as the original diagram. An executable Lean comparison gave
-the same labelled port connections on the full braid and its Gauss
-diagram, with 498 wire components and no components without crossing
-ports. That comparison still needs a kernel certificate. The later
-105 bracket comparisons and the link from the base Gauss bracket to
-the clasp Laurent calculation also remain to be checked in the kernel.
-The braid compression, bigon comparison, and four-insertion result
-passed targeted kernel replay and the permitted-axiom audit.
+`GaussAntiparallelBigon.lean` proves the deletion directly for arbitrary
+exterior visit sequences on the two arcs. `EKTClaspBraidBigons.lean`
+uses cyclic cuts to check the required visit order and signs for all
+109 insertions. `EKTClaspBraidBracket.lean` combines the chain with
+the writhe check to identify `jonesCoefficient unitCandidateBraid`
+with the normalized 31-crossing Gauss bracket. Targeted kernel replay
+and the permitted-axiom audit passed. An exact identification of that
+Gauss bracket with the clasp Laurent calculation remains open.

@@ -9,11 +9,11 @@ namespace Jones.GaussReidemeister
 
 open PortBracket
 
-private def Event.enter (e : Event) : Vertex := (e.crossing, if e.over then 0 else 2)
+def Event.enter (e : Event) : Vertex := (e.crossing, if e.over then 0 else 2)
 
-private def Event.leave (e : Event) : Vertex := (e.crossing, if e.over then 1 else 3)
+def Event.leave (e : Event) : Vertex := (e.crossing, if e.over then 1 else 3)
 
-private def overCrossing (e : Event) : PortBracket.Crossing :=
+def overCrossing (e : Event) : PortBracket.Crossing :=
   let under := {e with over := false}
   if e.positive then ⟨under.enter,e.enter,e.leave,under.leave,.positive⟩
   else ⟨e.enter,under.enter,under.leave,e.leave,.negative⟩
@@ -68,18 +68,19 @@ private def BigonData.reordered (c : BigonData) (d : Diagram) : Diagram :=
 private def BigonData.turned (c : BigonData) (d : Diagram) : Diagram :=
   {d with crossings := c.first.reverseUnder :: c.second.reverseUnder :: c.context.crossings}
 
-private theorem BigonData.turn_eq (c : BigonData) (d : Diagram) (nodup : d.vertices.Nodup) :
-    (c.reordered d).bracket = (c.turned d).bracket := by
-  let tail := c.context.crossings
+theorem reverseUnderPair_bracket (d : Diagram) (first second : PortBracket.Crossing)
+    (tail : List PortBracket.Crossing) (nodup : d.vertices.Nodup) :
+    ({d with crossings := first :: second :: tail} : Diagram).bracket =
+      ({d with crossings := first.reverseUnder :: second.reverseUnder :: tail} : Diagram).bracket := by
   have swap (a b : PortBracket.Crossing) : ({d with crossings := a :: b :: tail} : Diagram).bracket =
       ({d with crossings := b :: a :: tail} : Diagram).bracket :=
     Diagram.bracket_congr nodup (.refl _) (fun _ => Iff.rfl) (.swap _ _ _)
   calc
-    _ = ({d with crossings := c.first.reverseUnder :: c.second :: tail} : Diagram).bracket :=
-      (({d with crossings := c.second :: tail} : Diagram).reverseUnder_bracket c.first nodup).symm
-    _ = ({d with crossings := c.second :: c.first.reverseUnder :: tail} : Diagram).bracket := swap _ _
-    _ = ({d with crossings := c.second.reverseUnder :: c.first.reverseUnder :: tail} : Diagram).bracket :=
-      (({d with crossings := c.first.reverseUnder :: tail} : Diagram).reverseUnder_bracket c.second nodup).symm
+    _ = ({d with crossings := first.reverseUnder :: second :: tail} : Diagram).bracket :=
+      (({d with crossings := second :: tail} : Diagram).reverseUnder_bracket first nodup).symm
+    _ = ({d with crossings := second :: first.reverseUnder :: tail} : Diagram).bracket := swap _ _
+    _ = ({d with crossings := second.reverseUnder :: first.reverseUnder :: tail} : Diagram).bracket :=
+      (({d with crossings := first.reverseUnder :: tail} : Diagram).reverseUnder_bracket second nodup).symm
     _ = _ := swap _ _
 
 private def BigonData.check (c : BigonData) (expanded reduced : Diagram) : Bool :=
@@ -107,7 +108,7 @@ private theorem BigonData.sound (c : BigonData) (expanded reduced : Diagram)
     simp [BigonData.inversePair, addInversePair, h.nodup, left', right', apart]
   calc
     _ = (c.reordered expanded).bracket := Diagram.checkSameGraph_sound (a := expanded) good.nodup perm
-    _ = (c.turned expanded).bracket := c.turn_eq expanded good.nodup
+    _ = (c.turned expanded).bracket := reverseUnderPair_bracket expanded c.first c.second c.context.crossings good.nodup
     _ = ((c.turned expanded).retractWires c.inversePair.vertices c.project).bracket :=
       Diagram.checkWireContraction_sound _ _ _ good contract
     _ = c.inversePair.bracket := Diagram.checkSameGraph_sound localNodup retracted

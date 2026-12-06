@@ -180,4 +180,49 @@ theorem Diagram.checkWireContraction_sound (d : Diagram) (vertices : List Vertex
   · exact .edge wire
   · exact (Connected.edge wire).symm
 
+def Diagram.relabelVertices (d : Diagram) (rename : Vertex → Vertex) : Diagram :=
+  ⟨d.vertices.map rename,d.wires.map (mapEdge rename),d.crossings.map (Crossing.map rename)⟩
+
+private theorem rename_injective_on (rename : Vertex → Vertex) (vs : List Vertex)
+    (nd : (vs.map rename).Nodup) {x y : Vertex} (hx : x ∈ vs) (hy : y ∈ vs) (same : rename x = rename y) :
+    x = y := by
+  induction vs with
+  | nil => simp at hx
+  | cons a tail ih =>
+    simp only [List.map_cons, List.nodup_cons] at nd
+    rcases List.mem_cons.mp hx with rfl | inX <;> rcases List.mem_cons.mp hy with rfl | inY
+    · rfl
+    · exact (nd.1 (List.mem_map.mpr ⟨y,inY,same.symm⟩)).elim
+    · exact (nd.1 (List.mem_map.mpr ⟨x,inX,same⟩)).elim
+    · exact ih nd.2 inX inY
+
+theorem Diagram.relabelVertices_bracket (d : Diagram) (rename : Vertex → Vertex) (valid : d.Valid)
+    (distinct : (d.vertices.map rename).Nodup) : d.bracket = (d.relabelVertices rename).bracket := by
+  let t := d.relabelVertices rename
+  have ends := (validEdges_iff ..).mp valid.wires
+  have onto (v : Vertex) (h : v ∈ t.vertices) := List.mem_map.mp h
+  have maps (v : Vertex) (h : v ∈ d.vertices) : rename v ∈ t.vertices := List.mem_map_of_mem h
+  have proj : WireProjection d t rename := by
+    refine ⟨maps,onto,?_,?_,?_,rfl⟩
+    · intro x hx y hy same
+      have eq := rename_injective_on rename d.vertices distinct hx hy same
+      rw [eq]
+      exact .refl _
+    · intro e he
+      exact .edge (List.mem_map_of_mem (f := mapEdge rename) he)
+    · intro e he
+      obtain ⟨edge,h,rfl⟩ := List.mem_map.mp he
+      exact ⟨edge.1,(ends edge h).1,edge.2,(ends edge h).2,rfl,rfl,.edge h⟩
+  apply proj.bracket_eq valid
+  refine ⟨distinct,?_,?_⟩
+  · rw [validEdges_iff]
+    intro edge he
+    obtain ⟨e,h,rfl⟩ := List.mem_map.mp he
+    exact ⟨maps _ (ends e h).1,maps _ (ends e h).2⟩
+  · intro c hc v hv
+    obtain ⟨e,he,rfl⟩ := List.mem_map.mp hc
+    change v ∈ e.ports.map rename at hv
+    obtain ⟨w,hw,rfl⟩ := List.mem_map.mp hv
+    exact maps _ (valid.ports e he hw)
+
 end Jones.PortBracket

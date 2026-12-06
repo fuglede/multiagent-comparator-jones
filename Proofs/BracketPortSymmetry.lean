@@ -157,7 +157,7 @@ theorem Diagram.quarterTurn_bracket (d : Diagram) (c : Crossing) (nodup : d.vert
   simp only [first, second, sign, Int.sub_eq_add_neg, Int.neg_neg]
   exact Int.add_comm _ _
 
-private def Crossing.inverseQuarterTurn (c : Crossing) : Crossing :=
+def Crossing.inverseQuarterTurn (c : Crossing) : Crossing :=
   ⟨c.bottomLeft,c.topLeft,c.bottomRight,c.topRight,c.sign.flip⟩
 
 private theorem inverseQuarterTurn_bracket (d : Diagram) (c : Crossing) (nodup : d.vertices.Nodup) :
@@ -174,6 +174,12 @@ def Crossing.reverseUnder (c : Crossing) : Crossing :=
   match c.sign with
   | .positive => c.quarterTurn
   | .negative => c.inverseQuarterTurn
+
+theorem Crossing.reverseUnder_ports (c : Crossing) : c.reverseUnder.ports ⊆ c.ports := by
+  intro v hv
+  cases h : c.sign <;>
+    simp [Crossing.reverseUnder, Crossing.quarterTurn, Crossing.inverseQuarterTurn, Crossing.ports, h,
+      or_left_comm, or_comm] at hv ⊢ <;> exact hv
 
 theorem Diagram.reverseUnder_bracket (d : Diagram) (c : Crossing) (nodup : d.vertices.Nodup) :
     ({d with crossings := c.reverseUnder :: d.crossings} : Diagram).bracket =

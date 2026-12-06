@@ -26,7 +26,7 @@ private theorem signedWord_valid : (ofSignedWord 21 signedWord).isSome := by dec
 
 def unitCandidateBraid : Braid := (ofSignedWord 21 signedWord).get signedWord_valid
 
-private def labels : List Nat :=
+def unitCandidateBraidLabels : List Nat :=
   [248, 235, 233, 231, 229, 227, 121, 119, 117, 115, 17, 36, 52, 56, 53, 37, 18, 116, 118, 120, 122, 228, 230, 232, 234,
    236, 247, 113, 162, 164, 166, 174, 109, 144, 146, 148, 19, 38, 54, 55, 62, 60, 57, 39, 21, 80, 87, 137, 140, 142, 22,
    12, 131, 134, 136, 8, 46, 50, 40, 58, 59, 61, 70, 68, 66, 63, 41, 6, 34, 48, 31, 5, 42, 64, 43, 4, 32, 47, 49, 135,
@@ -68,7 +68,7 @@ def unitCandidateBraidCode : Code := encodedClosure.map fun n => ⟨n/4,n%4 ≥ 
 set_option maxHeartbeats 3000000 in
 set_option maxRecDepth 8192 in
 private theorem closure_checked :
-    (braidCode unitCandidateBraid labels).map (startAt unitCandidateCode.head!) = some unitCandidateBraidCode := by
+    (braidCode unitCandidateBraid unitCandidateBraidLabels).map (startAt unitCandidateCode.head!) = some unitCandidateBraidCode := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
@@ -77,7 +77,7 @@ private theorem nested_checked :
     (List.range 109).all (fun i => nestedBigonAt unitCandidateBraidCode (31+2*i)) = true := by
   decide +kernel
 
-private theorem closure_ends : below unitCandidateBraidCode 249 = unitCandidateBraidCode ∧
+theorem unitCandidateBraidCode_ends : below unitCandidateBraidCode 249 = unitCandidateBraidCode ∧
     below unitCandidateBraidCode 31 = unitCandidateCode := by
   decide +kernel
 
@@ -88,12 +88,12 @@ theorem unitCandidateBraid_realizes :
     ∃ (crossingLabels : List Nat) (code : Code), braidCode unitCandidateBraid crossingLabels = some code ∧
       Reduces (startAt unitCandidateCode.head! code) unitCandidateCode := by
   have checked := closure_checked
-  cases found : braidCode unitCandidateBraid labels with
+  cases found : braidCode unitCandidateBraid unitCandidateBraidLabels with
   | none => simp [found] at checked
   | some code =>
     have eq : startAt unitCandidateCode.head! code = unitCandidateBraidCode := by simpa [found] using checked
-    refine ⟨labels,code,found,?_⟩
-    rw [eq, ← closure_ends.1, ← closure_ends.2]
+    refine ⟨unitCandidateBraidLabels,code,found,?_⟩
+    rw [eq, ← unitCandidateBraidCode_ends.1, ← unitCandidateBraidCode_ends.2]
     exact nestedBigons_sound unitCandidateBraidCode 31 109 fun i hi =>
       List.all_eq_true.mp nested_checked i (List.mem_range.mpr hi)
 
