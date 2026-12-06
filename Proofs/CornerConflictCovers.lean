@@ -103,7 +103,7 @@ private theorem sum_map_pair (xs : List α) (f g : α → Int) :
   | nil => rfl
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
 
-private theorem choices_subsetSum (base : Bool) (xs : List α) (f : List α → Int) :
+theorem choices_subsetSum (base : Bool) (xs : List α) (f : List α → Int) :
     ((choices xs.length).map (fun bits => f (chosenEntries base xs bits))).sum = sumOverSubsets f xs := by
   induction xs generalizing f with
   | nil => simp [choices, chosenEntries, sumOverSubsets]
@@ -113,7 +113,7 @@ private theorem choices_subsetSum (base : Bool) (xs : List α) (f : List α → 
       Bool.true_eq_false, ite_true, ite_false, ih] <;>
       exact congrArg (sumOverSubsets f xs + ·) (ih (fun l => f (x :: l)))
 
-private theorem chosen_finRange {m : Nat} (base : Bool) (c : {bits // bits ∈ choices m}) :
+theorem chosen_finRange {m : Nat} (base : Bool) (c : {bits // bits ∈ choices m}) :
     chosenEntries base (List.finRange m) c.val = selectedCrossings base (codeOfChoice c) := by
   have coded : (List.finRange m).map (codeOfChoice c) = c.val := by
     simp [List.finRange, List.map_ofFn, Function.comp_def]

@@ -18,7 +18,15 @@ sum after a nonloop switch. Each term in that part can be evaluated using
 the conflict graph in the resulting smoothing. The theorem applies to any
 list of eligible crossings. [Signed cover theorem](../Proofs/SmoothingConflictCovers.lean)
 
-The two new modules compiled with Lean 4.36.0 against the combined
+At the second raw degree, every term that chooses an original nonloop
+uses the only permitted merge on its first such crossing. Lean rewrites
+the remaining switches as a signed cover sum in that smoothing. The
+other contribution uses only the original loops. If every possible
+first merge leaves an eligible isolated loop, the entire contribution
+from choices of nonloops vanishes. [Second coefficient formula](../Proofs/CornerSecondNonloopCovers.lean)
+
+The new modules compiled with Lean 4.36.0 against the combined
 corner-conflict and four-switch sources. Independent kernel replay and
-the axiom audit passed for the same-side, signed-cover, and isolated-loop
-theorems. All three use only Comparator-permitted axioms.
+the axiom audit passed for the same-side, signed-cover, isolated-loop,
+and second coefficient theorems. They use only Comparator-permitted
+axioms.
