@@ -21,6 +21,7 @@ import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order19Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order20Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order21Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order22Data
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order22Replay
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order23Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order24Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order25Data
@@ -70,7 +71,7 @@ private def additionalReplays : List SevenShortening :=
   Order35.replays ++ [dualReplay0, dualReplay1, dualReplay8, dualReplay13, dualReplay14,
   dualReplay15, dualReplay20, dualReplay24, dualReplay29, dualReplay31, dualReplay32, dualReplay33,
   dualReplay34, dualReplay35, dualReplay39, dualReplay42, dualReplay43, dualReplay44, dualReplay46,
-  dualReplay53]
+  dualReplay53, Order22.pendingShortening]
 
 private theorem additionalReplays_checked : additionalReplays.all SevenShortening.check = true := by
   simp only [additionalReplays, List.all_append, List.all_cons, List.all_nil,
@@ -87,7 +88,8 @@ private theorem additionalReplays_checked : additionalReplays.all SevenShortenin
     dualReplay14_checked, dualReplay15_checked, dualReplay20_checked, dualReplay24_checked,
     dualReplay29_checked, dualReplay31_checked, dualReplay32_checked, dualReplay33_checked,
     dualReplay34_checked, dualReplay35_checked, dualReplay39_checked, dualReplay42_checked,
-    dualReplay43_checked, dualReplay44_checked, dualReplay46_checked, dualReplay53_checked]
+    dualReplay43_checked, dualReplay44_checked, dualReplay46_checked, dualReplay53_checked,
+    Order22.pendingShortening_checked]
   rfl
 
 def certifiedWords : List (BraidWord 6) := additionalReplays.map SevenShortening.source

@@ -207,7 +207,7 @@ covers, leaving 19 orders in `SevenFrontier.uncertifiedOrders`.
 The new covers exhaust the retained orders of `[3,3,2,2,2,2]` and
 `[2,2,4,2,2,2]`.
 
-The signed cover for `Order22` leaves a single signing. In one-based signed
+The residue checks for `Order22` leave a single signing. In one-based signed
 generator notation it is `[1,-2,1,-2,3,-2,4,-3,4,-5,4,6,-5,6]`.
 `Order22.reduces_to_single_signing` proves that every eligible knot signing
 with Jones coefficient one either is an unknot or equals this word.
@@ -220,3 +220,18 @@ Lean also checks all four retained orders of `[2,4,2,2,2,2]`. The proof
 `SevenFrontier.all_orders_covered242222` applies their signed covers to
 the enumerated order list. The unsigned frontier now has 21 complete covers
 and 15 distinct unresolved orders.
+
+## Resolving the last signing of Order22
+
+Two flypes with distinct band endpoints give a shortening of the signing
+left by `Order22`. The replay checks the conjugate band presentation and
+the Artin equalities on both sides of each flype. Lean verifies the
+shortening and registers it as the 287th individual signing certificate.
+It also verifies the closure permutation, the exact Jones polynomial from
+the sparse Laurent suffix tables, and `Order22.pendingUnknot`.
+
+Lean checks three more complete signing covers, exhausting the retained
+orders of `[2,3,3,2,2,2]`. Together with `Order22` this gives 25 complete
+signed covers and leaves 11 distinct unresolved orders. The catalog,
+profile theorem, and theorems for the explicit `Order22` braid use only
+Comparator-permitted axioms.

@@ -139,7 +139,8 @@ private theorem artinCheck_sound {source target : BraidWord n}
   · exact checkScan_sound _ _ _ forward
   · exact (checkScan_sound _ _ _ backward).symm
 
-private def flypeLast (n : Nat) (w : Word) (twists second : Nat) : Option (AtWidth (n+1) w) := do
+private def flypeLast (n : Nat) (w : Word) (twists second : Nat)
+    (keepEndpoints : Bool) : Option (AtWidth (n+1) w) := do
   let block := w.take twists
   let a ← block.head?
   let b ← w[second]?
@@ -154,7 +155,9 @@ private def flypeLast (n : Nat) (w : Word) (twists second : Nat) : Option (AtWid
     BraidExchange.conjugatedOuterPower v [b.sign] ++ y.map Crossing.widen
   let after := BraidExchange.conjugatedOuterPower u [b.sign] ++ x.map Crossing.widen ++
     BraidExchange.conjugatedOuterPower v signs ++ y.map Crossing.widen
-  let changed := b :: middle ++ block ++ back
+  let changed := if keepEndpoints then
+    {a with sign := b.sign} :: middle ++ block.map (fun c => {b with sign := c.sign}) ++ back
+    else b :: middle ++ block ++ back
   if entry : artinCheck (realize (n+1) w) before = true then
     if exit : artinCheck after (realize (n+1) changed) = true then
       some ⟨changed,(artinCheck_sound entry).markov.trans
@@ -218,11 +221,25 @@ inductive Edit where
   | stabilize (cut : Nat) (sign : Sign)
   | insert (cut : Nat) (band : Band)
   | flype (cut twists second vertex : Nat)
+  /-- Apply a conjugated flype with the frames of the two outer bands fixed. -/
+  | flypeMixed (cut twists second vertex : Nat)
 
 private structure Reached (n : Nat) (word : Word) where
   gaps : Nat
   target : Word
   sound : MarkovEquivalent ⟨n,realize n word⟩ ⟨gaps,realize gaps target⟩
+
+private def flypeAtVertex (n : Nat) (w : Word) (cut twists second vertex : Nat)
+    (keepEndpoints : Bool) : Option (Reached n w) :=
+  match n with
+  | 0 => none
+  | k+1 => do
+    let rotated := cycle w cut
+    let shifted ← shiftWord (k+1) (k+1-vertex) rotated
+    let moved ← flypeLast k shifted.val twists second keepEndpoints
+    let result ← shiftWord (k+1) ((vertex+1) % (k+2)) moved.val
+    return ⟨k+1,result.val,(cycle_sound (k+1) w cut).trans
+      (shifted.property.trans (moved.property.trans result.property))⟩
 
 private def perform (n : Nat) (w : Word) : Edit → Option (Reached n w)
   | .rewrite cut replacement =>
@@ -244,15 +261,9 @@ private def perform (n : Nat) (w : Word) : Edit → Option (Reached n w)
     let inverseBand := {band with sign := band.sign.flip}
     (replacePrefix n w cut 0 [band,inverseBand]).map fun v => ⟨n,v.val,v.property⟩
   | .flype cut twists second vertex =>
-    match n with
-    | 0 => none
-    | k+1 => do
-      let rotated := cycle w cut
-      let shifted ← shiftWord (k+1) (k+1-vertex) rotated
-      let moved ← flypeLast k shifted.val twists second
-      let result ← shiftWord (k+1) ((vertex+1) % (k+2)) moved.val
-      return ⟨k+1,result.val,(cycle_sound (k+1) w cut).trans
-        (shifted.property.trans (moved.property.trans result.property))⟩
+    flypeAtVertex n w cut twists second vertex false
+  | .flypeMixed cut twists second vertex =>
+    flypeAtVertex n w cut twists second vertex true
 
 private def replay (n : Nat) (w : Word) : List Edit → Option (Reached n w)
   | [] => some ⟨n,w,.refl _⟩

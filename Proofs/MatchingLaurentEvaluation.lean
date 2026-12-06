@@ -147,19 +147,26 @@ theorem matchingPolynomial_correct (model : Model n (Fin size))
     List.map_map, Function.comp_def, model.componentCount_eq]
   rfl
 
-private def nextStates (model : Model n (Fin size)) (c : Crossing n)
+/-- States reachable after either smoothing of the next crossing. -/
+def nextStates (model : Model n (Fin size)) (c : Crossing n)
     (states : List (Fin size)) : List (Fin size) :=
   (states ++ states.map (fun m => (model.appendSmoothing m (c.index,true)).2)).eraseDups
 
-private def sparseTrace (model : Model n (Fin size)) :
+/-- Extend a table of exact suffix polynomials by one crossing. -/
+def sparseTraceStep (model : Model n (Fin size)) (c : Crossing n)
+    (states : List (Fin size)) (tail : List (Fin size × Polynomial)) :
+    List (Fin size × Polynomial) :=
+  states.map fun m =>
+    let (loops,target) := model.appendSmoothing m (c.index,true)
+    (m, addShift (addShift [] ((tail.lookup m).getD []) c.sign.exponent 1)
+      (timesLoopPower ((tail.lookup target).getD []) loops) (-c.sign.exponent) 1)
+
+/-- The sparse transfer starting from a specified list of matching states. -/
+def sparseTrace (model : Model n (Fin size)) :
     BraidWord n → List (Fin size) → List (Fin size × Polynomial)
   | [], states => states.map fun m => (m, loopPolynomial (model.closes m - 1))
   | c :: w, states =>
-    let tail := sparseTrace model w (nextStates model c states)
-    states.map fun m =>
-      let (loops,target) := model.appendSmoothing m (c.index,true)
-      (m, addShift (addShift [] ((tail.lookup m).getD []) c.sign.exponent 1)
-        (timesLoopPower ((tail.lookup target).getD []) loops) (-c.sign.exponent) 1)
+    sparseTraceStep model c states (sparseTrace model w (nextStates model c states))
 
 private theorem lookup_map_state (f : Fin size → Polynomial) (states : List (Fin size))
     (m : Fin size) (member : m ∈ states) :
@@ -184,7 +191,7 @@ private theorem sparseTrace_eq (model : Model n (Fin size)) (w : BraidWord n)
       List.mem_eraseDups.mpr (List.mem_append_left _ member)
     have cup : (model.appendSmoothing m (c.index,true)).2 ∈ nextStates model c states :=
       List.mem_eraseDups.mpr (List.mem_append_right _ (List.mem_map_of_mem member))
-    simp only [sparseTrace, lookup_map_state _ _ _ member, trace, List.foldr_cons, transfer,
+    simp only [sparseTrace, sparseTraceStep, lookup_map_state _ _ _ member, trace, List.foldr_cons, transfer,
       lookup_ofFn, ih _ _ vertical, ih _ _ cup]
 
 /-- Compute the exact polynomial using only matching states reachable from the identity. -/

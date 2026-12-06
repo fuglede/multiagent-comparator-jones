@@ -7,9 +7,13 @@ import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order8Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order9Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order10Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order11Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order12Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order13Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order14Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order15Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order16Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order18Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order22Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order26Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order27Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order28Cover
@@ -54,9 +58,13 @@ private def coveredTable : List CoveredOrder := [
   certificate Order9.order Order9.pending (by decide +kernel) Order9.reduces,
   certificate Order10.order Order10.pending rfl Order10.reduces,
   certificate Order11.order Order11.pending rfl Order11.reduces,
+  certificate Order12.order Order12.pending rfl Order12.reduces,
+  certificate Order13.order Order13.pending rfl Order13.reduces,
   certificate Order14.order Order14.pending rfl Order14.reduces,
+  certificate Order15.order Order15.pending (by decide +kernel) Order15.reduces,
   certificate Order16.order Order16.pending rfl Order16.reduces,
   certificate Order18.order Order18.pending (by decide +kernel) Order18.reduces,
+  certificate Order22.order Order22.pending (by decide +kernel) Order22.reduces,
   certificate Order26.order Order26.pending (by decide +kernel) Order26.reduces,
   certificate Order27.order Order27.pending rfl Order27.reduces,
   certificate Order28.order Order28.pending rfl Order28.reduces,
