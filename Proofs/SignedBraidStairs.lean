@@ -163,4 +163,24 @@ theorem shift_word (low count : Nat) (fits : low+count ≤ n) (s : Sign)
     simpa only [high,small,List.map_cons,List.append_assoc,List.cons_append,List.nil_append,List.append_nil]
       using moved.trans (by simpa only [List.cons_append,List.nil_append,List.append_nil] using tail)
 
+/-- Move the gap of a crossing down one when it is positive as an index. -/
+def lowerGap (c : Crossing n) : Crossing n :=
+  ⟨⟨c.index.val-1, Nat.lt_of_le_of_lt (Nat.sub_le ..) c.index.isLt⟩,c.sign⟩
+
+/-- Shift a word supported strictly above the bottom generator of a stair. -/
+theorem shift_supported_word (low count : Nat) (fits : low+count ≤ n) (s : Sign)
+    (w : BraidWord n) (inside : ∀ c ∈ w, low < c.index.val ∧ c.index.val < low+count) :
+    stair low count fits s ++ w ≈ₐ w.map lowerGap ++ stair low count fits s := by
+  induction w with
+  | nil => simpa only [List.map_nil,List.append_nil,List.nil_append] using Equivalent.refl (stair low count fits s)
+  | cons c tail ih =>
+    obtain ⟨higher,below⟩ := inside c List.mem_cons_self
+    have first := (shift_crossing low count fits s c higher below).context [] tail
+    have rest := (ih fun d hd => inside d (List.mem_cons_of_mem _ hd)).context [lowerGap c] []
+    calc
+      _ ≈ₐ lowerGap c :: (stair low count fits s ++ tail) := by
+        simpa only [lowerGap,List.nil_append,List.append_assoc,List.cons_append] using first
+      _ ≈ₐ _ := by
+        simpa only [List.map_cons,List.nil_append,List.append_nil,List.cons_append] using rest
+
 end Jones.SignedBraidStairs

@@ -878,3 +878,27 @@ the braid and Gauss comparison and writhe three. It proves
 model. Together with `unitCandidateBraid_isKnot`, this certifies a
 unit-Jones knot representative. Its Markov equivalence to `unknot`
 remains open.
+
+## Signed band reduction of the certified braid
+
+`BraidHandle.lean` checks a cyclic handle expansion by signed Artin
+moves. A bounded executable Lean search considered 49,629 states with
+handles, signed Artin moves, exchanges, flypes, and singleton cuts. It
+kept at most 12 states per round for 40 rounds and allowed words up to
+ten crossings above the best length. It did not shorten the original
+249-crossing word.
+
+`BraidDualBand.lean` proves the dual-generator relations for bands on
+three strand positions and commutation for separated and nested bands.
+It also proves that the descending Coxeter word cyclically rotates all
+strand positions. `BraidDualBandReplay.lean` checks signed triangle
+moves and conjugation of three band factors. `BraidDualBandTrim.lean` checks
+destabilization at a strand with one incident band and exchange at a
+strand with two opposite incident bands.
+
+`EKTClaspDualBands.lean` replays 141 moves to 163 signed band factors
+on the same 22 strands. The expansion of that reflected band word is
+Markov equivalent to the original braid. Targeted kernel replay and
+the permitted-axiom audit passed. The number of factors measures the
+band presentation, and the Markov equivalence to the unknot is still
+unresolved.

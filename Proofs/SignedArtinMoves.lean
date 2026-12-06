@@ -87,7 +87,7 @@ theorem inverse_append_cancel (word : BraidWord n) : inverse word ++ word ≈ₐ
       cancel_pair_rev (inverse tail) tail c :
       (inverse tail ++ [flipCrossing c]) ++ (c :: tail) ≈ₐ inverse tail ++ tail).trans ih
 
-private theorem Equivalent.invert {x y : BraidWord n} (h : x ≈ₐ y) :
+theorem Equivalent.invert {x y : BraidWord n} (h : x ≈ₐ y) :
     inverse x ≈ₐ inverse y := by
   calc
     inverse x ≈ₐ inverse x ++ (y ++ inverse y) := by
