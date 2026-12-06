@@ -2,6 +2,7 @@ import Proofs.KhovanovBraidFilteredComparison
 import Proofs.KhovanovRankFiveInstanton
 import Proofs.KhovanovSmallRank
 import Proofs.KhovanovPackedFirstSearch
+import Proofs.KhovanovTwoPrimarySaturation
 
 /-! The rank-five argument on the concrete braid complexes, with the
 instanton and Alexander comparisons expressed as geometric inputs. -/
@@ -79,6 +80,33 @@ theorem rank_five_of_reduced_comparison (b : Braid) (knot : IsKnot b)
     data.rankOneDetects data.rankThreeTrefoil (fun _ => rfl) data.rankFiveClassification
   exact ⟨data.basisRank.trans rank, by omega, alexander⟩
 
+theorem ranks_of_small_instanton_comparisons (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)
+    (small : (homologyDegrees b).length ≤ 5) (reduced : ReducedInstComparison b)
+    (unreduced : UnreducedInstComparison b reduced.alexanderBasis) :
+    (homologyDegrees b).length = 5 ∧ reduced.evenRank + reduced.oddRank = 5 ∧
+      unreduced.rank = 10 ∧ 2 ≤ unreduced.genus := by
+  obtain ⟨alexanderRank, modTwoRank, alexander⟩ := rank_five_of_reduced_comparison b knot unit nontrivial small reduced
+  obtain ⟨genus, ten⟩ := unreduced_instanton_rank_of_rank_five reduced.alexanderBasis unreduced.genus
+    alexanderRank unreduced.positiveGenus unreduced.topNonempty unreduced.symmetry alexander
+    unreduced.genusOneClassification unreduced.coneMapRank unreduced.rank unreduced.firstAlexanderMaps unreduced.coneBalance
+  exact ⟨modTwoRank, reduced.basisRank.symm.trans alexanderRank, ten, genus⟩
+
+/-- Under the rank-five comparisons both signed integral braid complexes
+have boundary lattices saturated at two. -/
+theorem saturated_at_two_of_small_instanton_comparisons (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)
+    (small : (homologyDegrees b).length ≤ 5) (reduced : ReducedInstComparison b)
+    (unreduced : UnreducedInstComparison b reduced.alexanderBasis) :
+    IntegralRank.SaturatedAtTwo (ReducedScalars.signedDifferential (word := b.word)) ∧
+      IntegralRank.SaturatedAtTwo (UnreducedCube.signedDifferential (word := b.word)) := by
+  obtain ⟨modTwoRank, reducedRank, unreducedRank, _⟩ :=
+    ranks_of_small_instanton_comparisons b knot unit nontrivial small reduced unreduced
+  obtain ⟨redCycles, redIndependent⟩ := reduced.reducedClasses
+  obtain ⟨unredCycles, unredIndependent⟩ := unreduced.unreducedClasses
+  exact ⟨reduced_saturated_at_two_of_rational_rank b redCycles redIndependent (by omega),
+    unreduced_saturated_at_two_of_rational_rank b unredCycles unredIndependent (by omega)⟩
+
 /-- Under the geometric comparisons, the first reduced differential
 vanishes for a nontrivial unit-Jones knot of mod-two rank at most five. -/
 theorem firstDifferential_eq_zero_of_instanton_comparisons (b : Braid) (knot : IsKnot b)
@@ -86,10 +114,8 @@ theorem firstDifferential_eq_zero_of_instanton_comparisons (b : Braid) (knot : I
     (small : (homologyDegrees b).length ≤ 5) (reduced : ReducedInstComparison b)
     (unreduced : UnreducedInstComparison b reduced.alexanderBasis) (h : (ofBraid b).differential.Homology) :
     BarNatanConjugation.firstDifferential h = (ofBraid b).differential.zeroClass := by
-  obtain ⟨alexanderRank, modTwoRank, alexander⟩ := rank_five_of_reduced_comparison b knot unit nontrivial small reduced
-  obtain ⟨_, ten⟩ := unreduced_instanton_rank_of_rank_five reduced.alexanderBasis unreduced.genus
-    alexanderRank unreduced.positiveGenus unreduced.topNonempty unreduced.symmetry alexander
-    unreduced.genusOneClassification unreduced.coneMapRank unreduced.rank unreduced.firstAlexanderMaps unreduced.coneBalance
+  obtain ⟨modTwoRank, _, ten, _⟩ :=
+    ranks_of_small_instanton_comparisons b knot unit nontrivial small reduced unreduced
   apply Classical.byContradiction
   intro nonzero
   obtain ⟨cycles, independent⟩ := unreduced.unreducedClasses

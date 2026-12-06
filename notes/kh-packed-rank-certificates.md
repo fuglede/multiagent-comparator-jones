@@ -243,3 +243,23 @@ quantum degree. These conditions correspond to the leading quantum
 differential in the instanton model of the mirror diagram. The
 reduced version uses the based complex described in the same paper.
 [Kronheimer–Mrowka, *Filtrations on instanton homology*, Theorem 1.1 and §1](../background/papers/kronheimer-mrowka-filtrations/source/q-grading_paper.tex)
+
+## Integral saturation at two
+
+The [integral rank theorem](../Proofs/KhovanovTwoPrimarySaturation.lean)
+proves that when the rational rank reaches the mod-two bound, the
+integral boundary lattice is saturated at two. If a cochain has double
+in the boundary lattice, the rank capacity bound forces a nonzero
+multiple into the span of the integral boundaries lifted from the
+mod-two pivots. Their mod-two independence lets us halve any even
+multiple and its coefficients. An odd multiple and the original doubled
+boundary then express the cochain itself as a boundary.
+
+The theorem applies to both signed braid complexes. Under the
+[rank-five instanton comparisons](../Proofs/KhovanovInstantonFirstDifferential.lean),
+the reduced and unreduced ranks reach five and ten respectively.
+Neither integral homology group has 2-primary torsion in that case, and
+every mod-two cycle lifts to an integral cycle. These conclusions assume
+the same geometric comparison data as the first differential theorem.
+The targeted kernel replays passed, and the axiom audit reported only
+the standard Lean axioms.

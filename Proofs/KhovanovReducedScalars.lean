@@ -133,9 +133,9 @@ theorem rationalDifferential_scale (a : Rat) (v : State word → Rat) :
   unfold rationalDifferential
   rw [compatible, UnreducedCube.rationalDifferential_scale]
 
-private def binaryLift (v : Pivot.Vector (State word)) : State word → Int := fun t => if v t then 1 else 0
+def binaryLift (v : Pivot.Vector (State word)) : State word → Int := fun t => if v t then 1 else 0
 
-private theorem modTwo_binaryLift (v : Pivot.Vector (State word)) : modTwo (binaryLift v) = v := by
+theorem modTwo_binaryLift (v : Pivot.Vector (State word)) : modTwo (binaryLift v) = v := by
   funext t
   unfold modTwo binaryLift
   cases v t <;> decide

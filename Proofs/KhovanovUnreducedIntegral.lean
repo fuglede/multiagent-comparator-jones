@@ -15,7 +15,7 @@ variable {n : Nat} {word : BraidWord n}
 
 def parity (a : Int) : Bool := a % 2 == 1
 
-private theorem parity_add (a b : Int) : parity (a+b) = (parity a ^^ parity b) := by
+theorem parity_add (a b : Int) : parity (a+b) = (parity a ^^ parity b) := by
   have ha : a % 2 = 0 ∨ a % 2 = 1 := by omega
   have hb : b % 2 = 0 ∨ b % 2 = 1 := by omega
   unfold parity

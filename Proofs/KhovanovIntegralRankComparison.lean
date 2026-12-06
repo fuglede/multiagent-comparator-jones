@@ -30,7 +30,7 @@ theorem parity_integralCombination (family : Fin k → α → Int) (coeff : Fin 
   funext x
   simp only [integralCombination, binaryCombination, parity_sum, parity_mul]
 
-private theorem integralCombination_double (family : Fin k → α → Int) (coeff : Fin k → Int) :
+theorem integralCombination_double (family : Fin k → α → Int) (coeff : Fin k → Int) :
     integralCombination family (fun i => 2 * coeff i) = fun x => 2 * integralCombination family coeff x := by
   funext x
   simp only [integralCombination, mul_sum_map, Int.mul_assoc]

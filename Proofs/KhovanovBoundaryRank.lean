@@ -126,7 +126,7 @@ theorem integralCombination_addCases {α : Type} {a b : Nat}
   rw [UnreducedCube.int_sum_perm _ (finRange_add_perm a b), List.map_append, List.sum_append]
   simp only [List.map_map, Function.comp_def, Fin.addCases_left, Fin.addCases_right]
 
-private theorem differential_combination {α : Type} {k : Nat} (d : (α → Int) → α → Int)
+theorem differential_combination {α : Type} {k : Nat} (d : (α → Int) → α → Int)
     (mapZero : d (fun _ => 0) = fun _ => 0)
     (mapAdd : ∀ u v, d (fun t => u t + v t) = fun t => d u t + d v t)
     (mapScale : ∀ (a : Int) v, d (fun t => a * v t) = fun t => a * d v t)
