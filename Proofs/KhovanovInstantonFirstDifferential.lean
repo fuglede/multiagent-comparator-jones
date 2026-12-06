@@ -1,6 +1,7 @@
 import Proofs.KhovanovReducedScalars
 import Proofs.KhovanovRankFiveInstanton
 import Proofs.KhovanovSmallRank
+import Proofs.KhovanovPackedFirstSearch
 
 /-! The rank-five argument on the concrete braid complexes, with the
 instanton and Alexander comparisons expressed as geometric inputs. -/
@@ -90,5 +91,12 @@ theorem checkFirstDifferential_eq_false_of_instanton_comparisons (b : Braid) (kn
   intro accepted
   obtain ⟨h, _, nonzero⟩ := checkFirstDifferential_sound b degree source target dual accepted
   exact nonzero (firstDifferential_eq_zero_of_instanton_comparisons b knot unit nontrivial small reduced unreduced h)
+
+theorem findAnyFirstDifferential_eq_none_of_instanton_comparisons (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)
+    (small : (homologyDegrees b).length ≤ 5) (reduced : ReducedInstComparison b)
+    (unreduced : UnreducedInstComparison b reduced.alexanderBasis) : findAnyFirstDifferential b = none :=
+  (findAnyFirstDifferential_eq_none_iff b).mpr
+    (firstDifferential_eq_zero_of_instanton_comparisons b knot unit nontrivial small reduced unreduced)
 
 end Jones.Khovanov.SmallRank

@@ -1,6 +1,6 @@
 import Proofs.KhovanovUnreducedCommutator
 import Proofs.KhovanovUnreducedExactSequence
-import Proofs.KhovanovFirstDifferentialTorsion
+import Proofs.KhovanovPackedRankCertificate
 
 /-! Marked-circle raising splits the reduced inclusion and transfers
 the Bockstein implication to the packed first differential. -/
