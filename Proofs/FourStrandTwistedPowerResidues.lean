@@ -1,4 +1,5 @@
 import Proofs.FourStrandProperPowers
+import Proofs.FourStrandCentralTwists
 
 /-!
 # Congruences for signed full twists of four-strand powers
@@ -787,6 +788,132 @@ theorem writhe_eq_three_or_negThree_of_unitJones_signedProperPower_of_ne_five
   · exact (notFive (exponent_eq_five_of_unitJones_signedProperPower_of_unitWrithe
       w m n proper knot unit mixed)).elim
   · omega
+
+/-- At writhe one or minus one, the unit-Jones signed power case has
+a representative with two outer full twists and a five-fold seed of
+writhe five or minus five. The Artin moves preserve its Markov class. -/
+theorem exists_normalized_unitWrithe_signedProperPower
+    (w : BraidWord 3) (m : Int) (n : Nat) (proper : 1 < n)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient)
+    (mixed : let wr := writhe (addSignedFullTwists m (List.replicate n w).flatten)
+      wr = 1 ∨ wr = -1) :
+    let original := addSignedFullTwists m (List.replicate n w).flatten
+    let wr := writhe original
+    ∃ seed : BraidWord 3, writhe seed = 5*wr ∧
+      MarkovEquivalent ⟨3,original⟩
+        ⟨3,addSignedFullTwists (-2*wr) (List.replicate 5 seed).flatten⟩ := by
+  have five := exponent_eq_five_of_unitJones_signedProperPower_of_unitWrithe
+    w m n proper knot unit mixed
+  subst n
+  let original := addSignedFullTwists m (List.replicate 5 w).flatten
+  let wr := writhe original
+  let j := (m+2*wr)/5
+  let seed := addSignedFullTwists j w
+  have residue : wr = 2*(m % 5)-5 :=
+    writhe_eq_twistResidue_of_unitJones_signedPower_of_five_dvd
+      w m 5 (by decide) (by decide) knot unit
+  have index : -2*wr+5*j = m := by dsimp only [j]; omega
+  have seedWrithe : writhe seed = 5*wr := by
+    have old : wr = (5 : Int)*writhe w+12*m := writhe_signedFullTwist_replicate w m 5
+    dsimp only [seed]
+    rw [writhe_signedFullTwist]
+    omega
+  have move := (signedFullTwist_of_power_shift (-2*wr) j 5 w).markov
+  rw [show -2*wr+((5 : Nat) : Int)*j = m from index] at move
+  exact ⟨seed,seedWrithe,move⟩
+
+/-- Modulo five the normalized unit-writhe fifth power determines
+the shifted standard and folded trace coefficients. -/
+theorem normalized_fifthPower_trace_residues
+    (w : BraidWord 3) (s : Int) (sign : s = 1 ∨ s = -1)
+    (knot : IsKnot ⟨3,addSignedFullTwists (-2*s) (List.replicate 5 w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2*s) (List.replicate 5 w).flatten⟩ = oneCoefficient)
+    (wr : writhe (addSignedFullTwists (-2*s) (List.replicate 5 w).flatten) = s) :
+    let power := (List.replicate 5 w).flatten
+    ∀ e : Int,
+      ((5 : Int) ∣ coefficient (standardTracePolynomial power) (e+8*s)+(if e = 2*s then 1 else 0)) ∧
+      ((5 : Int) ∣ coefficient (foldedTracePolynomial power) (e+12*s)-
+        ((if e = 3*s then 1 else 0)-(if e = -2*s then 1 else 0))) := by
+  let power := (List.replicate 5 w).flatten
+  let p (x : Int) := coefficient (standardTracePolynomial power) (x+8*s)
+  let q (x : Int) := coefficient (foldedTracePolynomial power) (x+12*s)
+  let base (x : Int) : Int := if -2 ≤ x ∧ x ≤ 2 then 1 else 0
+  let k := (s+1)/2
+  let rhs (x : Int) : Int := (if x = -k then 1 else 0)+(if x = 1-k then 1 else 0)
+  have equation (x : Int) : base x+p (x+s)+p x+p (x-s)+q x = rhs x := by
+    have eq := unitJones_signedFullTwist_trace_coefficient power (-2*s) x knot unit
+    rw [fixedBlock_coefficient, wr,
+      show x-4*(-2*s)+1 = x+1+8*s by omega,
+      show x-4*(-2*s) = x+8*s by omega,
+      show x+8*s-1 = x-1+8*s by omega,
+      show x-6*(-2*s) = x+12*s by omega] at eq
+    change base x+p (x+1)+p x+p (x-1)+q x = rhs x at eq
+    rcases sign with h | h
+    · simpa only [h] using eq
+    · rw [h]
+      have plus : x+(-1 : Int) = x-1 := by omega
+      have minus : x-(-1 : Int) = x+1 := by omega
+      rw [plus,minus]
+      omega
+  have pZero (x : Int) (off : (x+8*s) % 5 ≠ 0) : (5 : Int) ∣ p x :=
+    dvd_cancel_coprime_factor (gcd_five_of_emod_ne_zero off)
+      (power_dvd_eulerTraceCoefficients w 5 (by decide) (x+8*s)).1
+  have qZero (x : Int) (off : (x+12*s) % 5 ≠ 0) : (5 : Int) ∣ q x :=
+    dvd_cancel_coprime_factor (gcd_five_of_emod_ne_zero off)
+      (power_dvd_eulerTraceCoefficients w 5 (by decide) (x+12*s)).2
+  have baseStandard (x : Int) (on : (x+8*s) % 5 = 0) :
+      base x = if x = 2*s then 1 else 0 := by
+    dsimp only [base]
+    rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+  have baseFolded (x : Int) (on : (x+12*s) % 5 = 0) :
+      base x = if x = -2*s then 1 else 0 := by
+    dsimp only [base]
+    rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+  have rhsZero (x : Int) (on : (x+8*s) % 5 = 0 ∨ (x+12*s) % 5 = 0) :
+      rhs x = 0 := by
+    dsimp only [rhs,k]
+    rcases sign with h | h <;> simp only [h] at on ⊢ <;> omega
+  have std (x : Int) : (5 : Int) ∣ p x+(if x = 2*s then 1 else 0) := by
+    by_cases on : (x+8*s) % 5 = 0
+    · have offPlus : (x+s+8*s) % 5 ≠ 0 := by
+        rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+      have offMinus : (x-s+8*s) % 5 ≠ 0 := by
+        rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+      have offFold : (x+12*s) % 5 ≠ 0 := by
+        rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+      have eq := equation x
+      rw [baseStandard x on, rhsZero x (.inl on)] at eq
+      have plus := pZero (x+s) offPlus
+      have minus := pZero (x-s) offMinus
+      have fold := qZero x offFold
+      omega
+    · have absent : x ≠ 2*s := by
+        rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+      simpa only [ite_eq_right absent, Int.add_zero] using pZero x on
+  dsimp only
+  intro e
+  refine ⟨std e, ?_⟩
+  change (5 : Int) ∣ q e-((if e = 3*s then 1 else 0)-(if e = -2*s then 1 else 0))
+  by_cases on : (e+12*s) % 5 = 0
+  · have eq := equation e
+    rw [baseFolded e on, rhsZero e (.inr on)] at eq
+    have absentPlus : e+s ≠ 2*s := by
+      rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+    have absentCenter : e ≠ 2*s := by
+      rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+    have plus := std (e+s)
+    have center := std e
+    have minus := std (e-s)
+    rw [ite_eq_right absentPlus, Int.add_zero] at plus
+    rw [ite_eq_right absentCenter, Int.add_zero] at center
+    simp only [show (e-s = 2*s) ↔ e = 3*s by omega] at minus
+    omega
+  · have absentHigh : e ≠ 3*s := by
+      rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+    have absentLow : e ≠ -2*s := by
+      rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
+    simpa only [ite_eq_right absentHigh, ite_eq_right absentLow, Int.sub_zero] using qZero e on
 
 end LaurentCoefficients
 

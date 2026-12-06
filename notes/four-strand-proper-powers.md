@@ -237,3 +237,35 @@ Targeted kernel replay passed for `FourStrandFoldedReciprocity`,
 with Lean 4.36.0. All four exponent, writhe and trace obstructions use only
 `propext`, `Classical.choice`, and `Quot.sound`. Task lint and
 whitespace checks passed.
+
+## Normalized fifth powers
+
+A unit-Jones signed proper power of writhe `s = ±1` is Markov
+equivalent to a fifth power whose seed has writhe `5*s` and whose
+outer full-twist index is `-2*s`. Lean checks centrality of the
+twelve-crossing full twist by positive Artin relations on the three
+generators and extends it to all signed words. In the exponent-five
+case, the unit-Jones residue is `s = 2*(m % 5)-5`. This makes
+`m+2*s=5*j` for an integer `j`. Moving that twist into the five
+copies replaces the seed by its twist of index `j` and gives the
+stated normalization.
+
+Modulo five, the normalized fifth power has standard trace shifted
+by `-8*s` equal to `-t^(2*s)`, and folded trace shifted by
+`-12*s` equal to `t^(3*s)-t^(-2*s)`. These identities are checked
+coefficient by coefficient. The Euler divisibility theorem kills every
+untwisted exponent outside multiples of five. In the normalized
+Jones equation the standard central degree sees only one trace term.
+The equation in the remaining folded residue class then determines the
+folded coefficients.
+
+There is an actual writhe-one example in this family. The seed
+`(sigma_1 sigma_2)^2 sigma_3` has the expected trace shape. Lean proves
+that its fifth power with two negative full twists is the unknot, by
+checking a 41-edit Markov certificate from the 49-crossing braid to
+the empty one-strand word.
+
+The normalization, trace congruences, and example compiled and passed
+targeted kernel replay using Lean 4.36.0. Their public statements
+use only Comparator-permitted axioms. Task lint and whitespace
+checks passed.
