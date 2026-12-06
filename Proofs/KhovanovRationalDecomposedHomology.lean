@@ -1,5 +1,6 @@
 import Proofs.KhovanovRationalPivotSplitHomology
 import Proofs.KhovanovRationalPivotEuler
+import Proofs.KhovanovRationalHomogeneousBasis
 import Proofs.KhovanovRationalBarNatanRank
 
 /-! Assemble a finite filtered pivot decomposition into the free
@@ -7,7 +8,7 @@ and H-power cyclic summands of polynomial homology. -/
 
 namespace Jones.Khovanov.RationalFiltration
 
-open RationalHomology (HModuleCoordinates Complex)
+open RationalHomology (HModuleCoordinates Complex HomogeneousHomologyBasis)
 
 variable {α : Type} {weight : α → Int} {d : Linear α}
 
@@ -209,16 +210,23 @@ private theorem Pivot.includeIndependentCycles [DecidableEq α] (e : Pivot d)
 
 namespace FilteredDecomposition
 
-/-- The homology splitting records the degrees of the survivors and
-positive pivot pairs. Their Euler coefficients agree with those of the
-starting basis, since the discarded unit pairs cancel in each degree. -/
-theorem homologyCoordinates_with_grading [DecidableEq α] (decomposition : FilteredDecomposition weight d)
+/-- The same pivot decomposition gives the polynomial summands and
+a homogeneous basis of the leading homology. Unit pivots contract in
+the leading differential. Once a positive-gap pivot is reached, the
+leading differential is zero and all remaining bidegrees survive. -/
+theorem homologyCoordinates_with_basis [DecidableEq α] (decomposition : FilteredDecomposition weight d)
     (basis : List α) (complete : ∀ t, t ∈ basis) (nodup : basis.Nodup)
     (filtered : RaisesBy weight weight 0 d) (square : ∀ v, d (d v) = RationalFiltration.zero) :
     ∀ (degree : α → Int),
     ∃ (r m : Nat) (powers : Fin m → Nat) (grades : PolynomialPivotDegrees r powers),
-      (GradedStep degree degree 1 d → ∀ q, rankEulerCoefficient (basis.map (fun s => (degree s, 2 * weight s))) q =
-        rankEulerCoefficient grades.table q) ∧
+      (GradedStep degree degree 1 d →
+        (∀ q, rankEulerCoefficient (basis.map (fun s => (degree s, 2 * weight s))) q =
+          rankEulerCoefficient grades.table q) ∧
+        (RaisesBy weight weight 1 d → (basis.map (fun s => (degree s, 2 * weight s))).Perm grades.table) ∧
+        Nonempty (HomogeneousHomologyBasis (leadingComplex weight d filtered square)
+          (fun s => (degree s, 2 * weight s)) grades.table) ∧
+        Nonempty (HomogeneousHomologyBasis (RationalBarNatan.ofLinear d square)
+          (fun s => (degree s, 0)) (grades.free.map (fun q => (q.1, 0))))) ∧
       (∀ i, 0 < powers i) ∧
       r % 2 = basis.length % 2 ∧
       (∃ cycles : Fin r → Cochain α, IntegralRank.IndependentRationalCycles d.map cycles) ∧
@@ -232,11 +240,19 @@ theorem homologyCoordinates_with_grading [DecidableEq α] (decomposition : Filte
       ⟨basis.map (fun s => (degree s, 2 * w s)), List.length_map _, Fin.elim0⟩
     refine ⟨basis.length, 0, fun _ => 0, grades, ?_, Fin.elim0, rfl, independentCycles_of_zero basis nodup vanishes,
       ⟨zeroHomologyCoordinates basis complete nodup filtered square vanishes⟩⟩
-    intro _ q
-    simp [grades, PolynomialPivotDegrees.table]
+    intro _
+    have perm : (basis.map (fun s => (degree s, 2 * w s))).Perm grades.table := by
+      simp [grades, PolynomialPivotDegrees.table]
+    have leadingZero (v : Cochain β) : δ.leading w w v = RationalFiltration.zero := by
+      funext t
+      exact congrFun (vanishes (weightProjection w (w t) v)) t
+    refine ⟨rankEuler_perm perm, fun _ => perm, ⟨?_⟩, ⟨?_⟩⟩
+    · exact (HomogeneousHomologyBasis.ofZero _ _ leadingZero _ basis complete nodup).permuteTable perm
+    · apply (HomogeneousHomologyBasis.ofZero _ _ vanishes (fun s => (degree s, 0)) basis complete nodup).permuteTable
+      simp [grades, List.map_map, Function.comp_def]
   | @pair β dec w δ e least ordered next ih =>
     intro degree
-    obtain ⟨r,m,powers,grades,euler,positive,parity,⟨cycles,independent⟩,⟨coords⟩⟩ :=
+    obtain ⟨r,m,powers,grades,remainderGrading,positive,parity,⟨cycles,independent⟩,⟨coords⟩⟩ :=
       ih (e.remaining basis) (e.mem_remaining basis complete) (e.remaining_nodup basis nodup)
         (e.reduced_preserves least ordered) (e.reduced_square square) (degree ∘ Subtype.val)
     let source := (degree e.source, 2 * w e.source)
@@ -256,7 +272,7 @@ theorem homologyCoordinates_with_grading [DecidableEq α] (decomposition : Filte
       rw [destEq graded]
       change rankEulerCoefficient ([source,dest] ++
         (e.remaining basis).map (fun s => ((degree ∘ Subtype.val) s, 2 * (w ∘ Subtype.val) s))) q = _
-      rw [rankEuler_append, euler (e.reduced_gradedStep graded)]
+      rw [rankEuler_append, (remainderGrading (e.reduced_gradedStep graded)).1]
     have freeParity : r % 2 = basis.length % 2 := by
       have length := e.remaining_length basis complete nodup
       omega
@@ -266,19 +282,65 @@ theorem homologyCoordinates_with_grading [DecidableEq α] (decomposition : Filte
     by_cases unit : e.gap w = 0
     · refine ⟨r,m,powers,grades,?_,positive,freeParity,⟨lifted,liftedIndependent⟩,
         ⟨e.discardUnitPair least ordered square filtered unit coords⟩⟩
-      intro graded q
-      rw [eulerSplit graded, show dest = (source.1 + 1, source.2 + 0) by simp [dest, unit],
-        degreeEulerTerm_pair]
-      simp
+      intro graded
+      have same : w e.source = w e.target := by
+        change (w e.target - w e.source).toNat = 0 at unit
+        omega
+      obtain ⟨_,_,⟨restLead⟩,⟨restBasis⟩⟩ := remainderGrading (e.reduced_gradedStep graded)
+      refine ⟨?_, ?_, ⟨e.restoreLeadingBasis least ordered filtered square same graded restLead⟩,
+        ⟨e.restoreUnderlyingBasis square graded restBasis⟩⟩
+      · intro q
+        rw [eulerSplit graded, show dest = (source.1 + 1, source.2 + 0) by simp [dest, unit],
+          degreeEulerTerm_pair]
+        simp
+      · intro strict
+        exact (e.nonzero ((raisesBy_iff_columns basis complete nodup).mp strict e.source e.target (by omega))).elim
     · refine ⟨r,m+1,PolynomialSummands.prependPowers (e.gap w) powers, grades.prepend source (e.gap w),
         ?_,?_,freeParity,⟨lifted,liftedIndependent⟩,⟨e.adjoinPair least ordered square filtered coords⟩⟩
-      · intro graded q
-        rw [rankEuler_perm (grades.prepend_table source (e.gap w)) q, rankEuler_append]
-        exact eulerSplit graded q
+      · intro graded
+        have gapPositive : 1 ≤ w e.target - w e.source := by
+          change (w e.target - w e.source).toNat ≠ 0 at unit
+          omega
+        have strict := least.weaken gapPositive
+        have restStrict := (e.reduced_raisesBy least).weaken gapPositive
+        obtain ⟨_,tailPerm,_,⟨restBasis⟩⟩ := remainderGrading (e.reduced_gradedStep graded)
+        have tailPerm := tailPerm restStrict
+        have inputPerm : (basis.map (fun s => (degree s, 2 * w s))).Perm
+            ([source,dest] ++ (e.remaining basis).map (fun s => (degree s.val, 2 * w s.val))) := by
+          have perm := (e.remaining_perm basis complete nodup).map (fun s => (degree s, 2 * w s))
+          simp only [List.map_cons, List.map_map] at perm
+          rw [destEq graded] at perm
+          exact perm
+        have perm := inputPerm.trans ((tailPerm.append_left [source,dest]).trans (grades.prepend_table source (e.gap w)).symm)
+        refine ⟨rankEuler_perm perm, fun _ => perm, ⟨?_⟩, ⟨e.restoreUnderlyingBasis square graded restBasis⟩⟩
+        exact (HomogeneousHomologyBasis.ofZero _ _ (Linear.leading_eq_zero_of_raises strict) _
+          basis complete nodup).permuteTable perm
       · intro i
         cases i using Fin.cases with
         | zero => exact Nat.pos_of_ne_zero unit
         | succ i => exact positive i
+
+
+/-- The homology splitting records the degrees of the survivors and
+positive pivot pairs. Their Euler coefficients agree with those of the
+starting basis, since the discarded unit pairs cancel in each degree. -/
+theorem homologyCoordinates_with_grading [DecidableEq α] (decomposition : FilteredDecomposition weight d)
+    (basis : List α) (complete : ∀ t, t ∈ basis) (nodup : basis.Nodup)
+    (filtered : RaisesBy weight weight 0 d) (square : ∀ v, d (d v) = RationalFiltration.zero) :
+    ∀ (degree : α → Int),
+    ∃ (r m : Nat) (powers : Fin m → Nat) (grades : PolynomialPivotDegrees r powers),
+      (GradedStep degree degree 1 d → ∀ q, rankEulerCoefficient (basis.map (fun s => (degree s, 2 * weight s))) q =
+        rankEulerCoefficient grades.table q) ∧
+      (∀ i, 0 < powers i) ∧
+      r % 2 = basis.length % 2 ∧
+      (∃ cycles : Fin r → Cochain α, IntegralRank.IndependentRationalCycles d.map cycles) ∧
+      Nonempty (HModuleCoordinates (FilteredSlices.complex weight d filtered square)
+        (FilteredSlices.multiplicationH d filtered square) (PolynomialSummands r powers)
+        PolynomialSummands.subScaled PolynomialSummands.mulH) := by
+  intro degree
+  obtain ⟨r,m,powers,grades,basisData,positive,parity,independent,coords⟩ :=
+    decomposition.homologyCoordinates_with_basis basis complete nodup filtered square degree
+  exact ⟨r,m,powers,grades,fun graded => (basisData graded).1,positive,parity,independent,coords⟩
 
 /-- The homology of a finite filtered complex splits over H into the
 surviving free coordinates and the cyclic summands of positive gap. -/
@@ -306,6 +368,37 @@ open RationalFiltration (PolynomialSummands)
 
 variable {n : Nat}
 
+/-- The concrete polynomial braid homology and the homogeneous
+basis of ordinary reduced homology from the same pivot decomposition. -/
+theorem exists_polynomialHomologyCoordinates_with_basis (word : BraidWord n) :
+    ∃ (r m : Nat) (powers : Fin m → Nat) (grades : RationalFiltration.PolynomialPivotDegrees r powers),
+      (∀ q, rankEulerCoefficient ((ConcreteCube.states word).map (fun s => (s.bidegree.1, 2 * sliceWeight s))) q =
+        rankEulerCoefficient grades.table q) ∧
+      Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex word)
+        (fun s => (s.bidegree.1, 2 * sliceWeight s)) grades.table) ∧
+      Nonempty (RationalHomology.HomogeneousHomologyBasis
+        (ofLinear (specializedDifferential word) specializedDifferential_square)
+        (fun s => (s.bidegree.1, 0)) (grades.free.map (fun q => (q.1, 0)))) ∧
+      (∀ i, 0 < powers i) ∧
+      r % 2 = (ConcreteCube.states word).length % 2 ∧
+      (∃ cycles : Fin r → RationalFiltration.Cochain (ConcreteCube.State word),
+        IntegralRank.IndependentRationalCycles (specializedDifferential word).map cycles) ∧
+      Nonempty (HModuleCoordinates (polynomialComplex word) (multiplicationH word)
+        (PolynomialSummands r powers) PolynomialSummands.subScaled PolynomialSummands.mulH) := by
+  obtain ⟨decomposition⟩ := exists_concreteFilteredDecomposition word
+  obtain ⟨r, m, powers, grades, gradedBasis, positive, parity, independent, ⟨coords⟩⟩ :=
+    decomposition.homologyCoordinates_with_basis
+    (ConcreteCube.states word) ConcreteCube.mem_states (ConcreteCube.states_nodup word)
+    specializedDifferential_preserves specializedDifferential_square (fun s => s.bidegree.1)
+  obtain ⟨euler,_,⟨leadingBasis⟩,underlyingBasis⟩ := gradedBasis specializedDifferential_graded
+  refine ⟨r,m,powers,grades,euler,⟨leadingBasis_toReduced leadingBasis⟩,underlyingBasis,positive,parity,independent,⟨coords.precompose (toSliceChainMap word) ?_ ?_
+    toSliceChainMap_multiplicationH⟩⟩
+  · intro u v h
+    simpa only [fromSliceChainMap_homology_toSliceChainMap] using congrArg (fromSliceChainMap word).homology h
+  · exact fun u => ⟨(fromSliceChainMap word).homology u, toSliceChainMap_homology_fromSliceChainMap u⟩
+
+
+
 /-- The positive-gap decomposition retains the signed Euler coefficients
 with quantum weight measured in twice the half-degree. -/
 theorem exists_polynomialHomologyCoordinates_with_grading (word : BraidWord n) :
@@ -318,17 +411,8 @@ theorem exists_polynomialHomologyCoordinates_with_grading (word : BraidWord n) :
         IntegralRank.IndependentRationalCycles (specializedDifferential word).map cycles) ∧
       Nonempty (HModuleCoordinates (polynomialComplex word) (multiplicationH word)
         (PolynomialSummands r powers) PolynomialSummands.subScaled PolynomialSummands.mulH) := by
-  obtain ⟨decomposition⟩ := exists_concreteFilteredDecomposition word
-  obtain ⟨r, m, powers, grades, euler, positive, parity, independent, ⟨coords⟩⟩ :=
-    decomposition.homologyCoordinates_with_grading
-    (ConcreteCube.states word) ConcreteCube.mem_states (ConcreteCube.states_nodup word)
-    specializedDifferential_preserves specializedDifferential_square (fun s => s.bidegree.1)
-  refine ⟨r,m,powers,grades,euler specializedDifferential_graded,positive,parity,independent,⟨coords.precompose (toSliceChainMap word) ?_ ?_
-    toSliceChainMap_multiplicationH⟩⟩
-  · intro u v h
-    simpa only [fromSliceChainMap_homology_toSliceChainMap] using congrArg (fromSliceChainMap word).homology h
-  · exact fun u => ⟨(fromSliceChainMap word).homology u, toSliceChainMap_homology_fromSliceChainMap u⟩
-
+  obtain ⟨r,m,powers,grades,euler,_,_,positive,parity,independent,coords⟩ := exists_polynomialHomologyCoordinates_with_basis word
+  exact ⟨r,m,powers,grades,euler,positive,parity,independent,coords⟩
 
 /-- A concrete polynomial braid complex has finitely many free summands
 and cyclic summands of positive H-exponent. -/

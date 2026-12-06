@@ -31,7 +31,8 @@ def polynomialComplex (word : BraidWord n) : Complex where
   d_combine := PolynomialCochain.differential_subScaled
   d_square := PolynomialCochain.differential_square
 
-private def ofLinear {α : Type} (d : Linear α) (square : ∀ v, d (d v) = zero) : Complex where
+/-- Regard a square-zero rational linear map as a complex with faithful coefficients. -/
+def ofLinear {α : Type} (d : Linear α) (square : ∀ v, d (d v) = zero) : Complex where
   Cochain := α → Rat
   Index := α
   coeff := id

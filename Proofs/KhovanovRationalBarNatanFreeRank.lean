@@ -1,6 +1,7 @@
 import Proofs.KhovanovRationalDecomposedHomology
 import Proofs.BarNatanReducedModel
 import Proofs.KhovanovHomologyQuantumParity
+import Proofs.KhovanovHomologyScalarComparison
 
 /-! The characteristic-two knot contraction bounds the rational rank
 at H = 1. Parity then gives exactly one free polynomial summand. -/
@@ -164,7 +165,8 @@ private theorem modTwoSpecialization_terminalLength (b : Braid) (knot : IsKnot b
 private theorem specializedRank_bound (b : Braid) (knot : IsKnot b) {r : Nat}
     (cycles : Fin r → Cochain (ConcreteCube.State b.word))
     (classes : IntegralRank.IndependentRationalCycles (specializedDifferential b.word).map cycles) :
-    r ≤ 1 ∧ (ConcreteCube.states b.word).length % 2 = 1 := by
+    r ≤ 1 ∧ (ConcreteCube.states b.word).length % 2 = 1 ∧
+      (0 < r → IntegralRank.SaturatedAtTwo (integralSpecialization (word := b.word))) := by
   let c := modTwoSpecialization b
   obtain ⟨preimages, independent⟩ := IntegralRank.independent_boundaries_of_reduce c
   let lifts (i : Fin (Reduction.reduce c).pivots) := ReducedScalars.binaryLift (preimages i)
@@ -173,10 +175,10 @@ private theorem specializedRank_bound (b : Braid) (knot : IsKnot b) {r : Nat}
     funext i
     rw [modTwo_integralSpecialization, show ReducedScalars.modTwo (lifts i) = preimages i from
       ReducedScalars.modTwo_binaryLift (preimages i)]
+  have binaryIndependent : IntegralRank.BinaryIndependent (fun i => ReducedScalars.modTwo (integralSpecialization (lifts i))) :=
+    by rwa [family]
   have liftIndependent : IntegralRank.IntegralIndependent (fun i => integralSpecialization (lifts i)) :=
-    IntegralRank.integralIndependent_of_binaryIndependent _ (by
-      change IntegralRank.BinaryIndependent (fun i => ReducedScalars.modTwo (integralSpecialization (lifts i)))
-      rwa [family])
+    IntegralRank.integralIndependent_of_binaryIndependent _ binaryIndependent
   obtain ⟨integral, integralClasses⟩ := IntegralRank.independentCycles_of_rational
     (ConcreteCube.states b.word) ConcreteCube.mem_states integralSpecialization (specializedDifferential b.word).map
     rationalize_integralSpecialization (specializedDifferential b.word).map_scale cycles classes
@@ -187,7 +189,122 @@ private theorem specializedRank_bound (b : Braid) (knot : IsKnot b) {r : Nat}
   change (Reduction.reduce (modTwoSpecialization b)).terminal.nodes.length + 2 * (Reduction.reduce c).pivots =
     (ConcreteCube.states b.word).length at size
   rw [modTwoSpecialization_terminalLength b knot] at size
-  omega
+  refine ⟨by omega, by omega, fun nonzero => ?_⟩
+  exact IntegralRank.boundary_saturated_at_two (ConcreteCube.states b.word) ConcreteCube.mem_states
+    integralSpecialization integralSpecialization_square integralSpecialization_zero
+    integralSpecialization_add integralSpecialization_scale lifts binaryIndependent integral integralClasses (by omega)
+
+private theorem independent_single_binary_cycle {α : Type} {d : Pivot.Complex α} (z : d.Cycle)
+    (nonzero : (Quotient.mk _ z : d.Homology) ≠ d.zeroClass) :
+    IntegralRank.IndependentBinaryCycles d (fun _ : Fin 1 => z.val) := by
+  refine ⟨fun _ => z.property, fun c w relation => ?_⟩
+  have combination (t : α) : IntegralRank.binaryCombination (fun _ : Fin 1 => z.val) c t = (c 0 && z.val t) := by
+    change Linearization.sum (List.finRange 1) (fun i => c i && z.val t) = _
+    rw [show (List.finRange 1) = [0] from rfl, Linearization.sum_cons]
+    simp [Linearization.sum]
+  by_cases active : c 0 = true
+  · have boundary : d.d w = z.val := by
+      funext t
+      rw [relation, combination, active, Bool.true_and]
+    apply (nonzero ?_).elim
+    apply Quotient.sound
+    exact ⟨w, by simpa [Pivot.Complex.zeroClass, Pivot.add_zero] using boundary⟩
+  · funext i
+    have same : i = 0 := Fin.ext (by have := i.isLt; omega)
+    rw [same]
+    exact Bool.eq_false_iff.mpr active
+
+private theorem specialized_has_degree_zero (b : Braid) (knot : IsKnot b)
+    (saturation : IntegralRank.SaturatedAtTwo (integralSpecialization (word := b.word))) :
+    let C := ofLinear (specializedDifferential b.word) specializedDifferential_square
+    ∃ z : C.Cycle, C.SupportedIn (fun s => (s.bidegree.1, 0)) (0,0) z.val ∧ C.classOf z ≠ C.zeroClass := by
+  let C := ofLinear (specializedDifferential b.word) specializedDifferential_square
+  let M := monomialComplex b.word
+  obtain ⟨binary, supported, classEq⟩ := BarNatanConjugation.monomialClass_in_degree_zero b knot true
+  have binaryNonzero : (Quotient.mk _ binary : M.Homology) ≠ M.zeroClass := by
+    rw [classEq]
+    exact BarNatanConjugation.monomialClass_nonzero b
+  obtain ⟨int, closed, reduction⟩ := saturation.lift_cycle integralSpecialization_add
+    integralSpecialization_scale M modTwo_integralSpecialization binary.val binary.property
+  let intZero (s : ConcreteCube.State b.word) : Int := if s.bidegree.1 = 0 then int s else 0
+  have project :
+      rationalize intZero = RationalFiltration.weightProjection
+        (fun s : ConcreteCube.State b.word => s.bidegree.1) 0 (rationalize int) := by
+    funext t
+    by_cases same : t.bidegree.1 = 0 <;> simp [rationalize, intZero, RationalFiltration.weightProjection, same]
+  have rationalClosed : specializedDifferential b.word (rationalize intZero) = zero := by
+    rw [project, Linear.map_weightProjection specializedDifferential_graded, ← rationalize_integralSpecialization,
+      closed, rationalize_zero]
+    funext t
+    simp [RationalFiltration.weightProjection, zero]
+  have intClosed : integralSpecialization intZero = fun _ => 0 :=
+    rationalize_injective ((rationalize_integralSpecialization intZero).trans (rationalClosed.trans rationalize_zero.symm))
+  have binaryRead : ReducedScalars.modTwo intZero = binary.val := by
+    funext t
+    by_cases same : t.bidegree.1 = 0
+    · change UnreducedCube.parity (if t.bidegree.1 = 0 then int t else 0) = binary.val t
+      rw [ite_eq_left same]
+      exact congrFun reduction t
+    · rw [supported t same]
+      change UnreducedCube.parity (if t.bidegree.1 = 0 then int t else 0) = false
+      rw [ite_eq_right same]
+      rfl
+  have binaryIndependent := independent_single_binary_cycle binary binaryNonzero
+  have lifted : IntegralRank.IndependentCycleRepresentatives integralSpecialization (fun _ : Fin 1 => intZero) :=
+    saturation.independentCycles_of_modTwo M modTwo_integralSpecialization _ (fun _ => intClosed)
+      (by change IntegralRank.IndependentBinaryCycles M (fun _ : Fin 1 => ReducedScalars.modTwo intZero)
+          rwa [binaryRead])
+  have independent := lifted.rationalize (ConcreteCube.states b.word) ConcreteCube.mem_states
+    (specializedDifferential b.word) rationalize_integralSpecialization
+  let cycle : C.Cycle := ⟨rationalize intZero, rationalClosed⟩
+  refine ⟨cycle, ?_, ?_⟩
+  · intro t away
+    have different : t.bidegree.1 ≠ 0 := fun h => away (Prod.ext h rfl)
+    change ((if t.bidegree.1 = 0 then int t else 0 : Int) : Rat) = 0
+    rw [ite_eq_right different, Rat.intCast_zero]
+  · intro vanishes
+    obtain ⟨w, boundary⟩ := (C.classOf_eq_zero_iff cycle).mp vanishes
+    have relation : specializedDifferential b.word w =
+        IntegralRank.rationalCombination (fun _ : Fin 1 => rationalize intZero) (fun _ => 1) := by
+      funext t
+      change C.d w t = _
+      rw [boundary]
+      change rationalize intZero t = ((List.finRange 1).map (fun _ => 1 * rationalize intZero t)).sum
+      rw [show List.finRange 1 = [0] from rfl]
+      simp [Rat.one_mul, Rat.add_zero]
+    have impossible := congrFun (independent.2 (fun _ => 1) w relation) (0 : Fin 1)
+    exact (by decide : (1 : Rat) ≠ 0) impossible
+
+/-- The cyclic model and the ordinary homogeneous reduced basis for a
+knot, with degrees read from the same filtered pivot decomposition. -/
+theorem exists_cyclicHomologyComparison_with_basis (b : Braid) (knot : IsKnot b) :
+    ∃ (m : Nat) (powers : Fin m → Nat) (grades : RationalFiltration.PolynomialPivotDegrees 1 powers),
+      (∀ q, rankEulerCoefficient grades.table q = reducedChainEulerCoefficient b q) ∧
+      Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word) ConcreteCube.State.bidegree grades.table) ∧
+      (∃ q, grades.free = [(0,q)]) ∧
+      (∀ i, 0 < powers i) ∧ Nonempty (CyclicHomologyComparison b.word powers) := by
+  obtain ⟨r,m,powers,grades,euler,⟨basis⟩,⟨underlyingBasis⟩,positive,parity,⟨cycles,classes⟩,⟨coordinates⟩⟩ :=
+    exists_polynomialHomologyCoordinates_with_basis b.word
+  obtain ⟨small, odd, saturation⟩ := specializedRank_bound b knot cycles classes
+  have one : r = 1 := by omega
+  subst r
+  have degree : (fun s : ConcreteCube.State b.word => (s.bidegree.1, 2 * sliceWeight s)) =
+      ConcreteCube.State.bidegree := by
+    funext s
+    refine Prod.ext rfl ?_
+    change 2 * (s.bidegree.2 / 2) = s.bidegree.2
+    have := Reduction.state_quantum_even b knot s
+    omega
+  have free : ∃ q, grades.free = [(0,q)] := by
+    obtain ⟨⟨h,q⟩, single⟩ := List.length_eq_one_iff.mp grades.free_length
+    have member := (underlyingBasis.mem_table_iff (0,0)).mpr (specialized_has_degree_zero b knot (saturation (by decide)))
+    rw [single] at member
+    have atZero : (0 : Int) = h := by simpa using member
+    exact ⟨q, by rwa [atZero]⟩
+  refine ⟨m,powers,grades,?_,⟨basis.changeDegree degree⟩,free,positive,⟨cyclicHomologyComparison_of_one_free coordinates⟩⟩
+  intro q
+  rw [← euler, degree, ConcreteCube.states_euler]
+
 
 /-- For a knot the cyclic model has one free summand. The recorded
 pivot degrees give the ordinary signed Euler coefficients in the
@@ -196,23 +313,8 @@ theorem exists_cyclicHomologyComparison_with_grading (b : Braid) (knot : IsKnot 
     ∃ (m : Nat) (powers : Fin m → Nat) (grades : RationalFiltration.PolynomialPivotDegrees 1 powers),
       (∀ q, rankEulerCoefficient grades.table q = reducedChainEulerCoefficient b q) ∧
       (∀ i, 0 < powers i) ∧ Nonempty (CyclicHomologyComparison b.word powers) := by
-  obtain ⟨r,m,powers,grades,euler,positive,parity,⟨cycles,classes⟩,⟨coordinates⟩⟩ :=
-    exists_polynomialHomologyCoordinates_with_grading b.word
-  obtain ⟨small, odd⟩ := specializedRank_bound b knot cycles classes
-  have one : r = 1 := by omega
-  subst r
-  refine ⟨m,powers,grades,?_,positive,⟨cyclicHomologyComparison_of_one_free coordinates⟩⟩
-  intro q
-  rw [← euler]
-  have quantum : ((ConcreteCube.states b.word).map (fun s => (s.bidegree.1, 2 * sliceWeight s))) =
-      (ConcreteCube.states b.word).map ConcreteCube.State.bidegree := by
-    apply List.map_congr_left
-    intro s _
-    refine Prod.ext rfl ?_
-    change 2 * (s.bidegree.2 / 2) = s.bidegree.2
-    have := Reduction.state_quantum_even b knot s
-    omega
-  rw [quantum, ConcreteCube.states_euler]
+  obtain ⟨m,powers,grades,euler,_,_,positive,comparison⟩ := exists_cyclicHomologyComparison_with_basis b knot
+  exact ⟨m,powers,grades,euler,positive,comparison⟩
 
 /-- The concrete reduced polynomial homology of a knot has one free
 summand and finitely many cyclic summands of positive H-exponent. -/
@@ -233,5 +335,21 @@ theorem knotSpecializationCoordinates (b : Braid) (knot : IsKnot b) :
   obtain ⟨m, powers, positive, ⟨comparison⟩⟩ := exists_cyclicHomologyComparison_of_knot b knot
   exact ⟨m, powers, positive, comparison.reducedCoordinates_of_positive positive,
     comparison.unreducedCoordinates_count⟩
+
+/-- If the rational homological parity is fixed at every quantum
+degree, a unit Jones polynomial forces concrete rational rank one. -/
+theorem reduced_rank_one_of_unit_of_parityPure (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (pure : ∀ a, (reducedComplex b.word).HasNonzeroClassInDegree ConcreteCube.State.bidegree a →
+      ∀ c, (reducedComplex b.word).HasNonzeroClassInDegree ConcreteCube.State.bidegree c →
+        a.2 = c.2 → a.1 % 2 = c.1 % 2) : (reducedComplex b.word).HasRank 1 := by
+  obtain ⟨_,_,grades,euler,⟨basis⟩,_,_,_⟩ := exists_cyclicHomologyComparison_with_basis b knot
+  have pureTable : QuantumParityPure grades.table := by
+    intro a ha c hc same
+    exact pure a ((basis.mem_table_iff a).mp ha) c ((basis.mem_table_iff c).mp hc) same
+  have unitEuler : rankEulerCoefficient grades.table = oneCoefficient :=
+    (funext euler).trans ((jonesCoefficient_eq_one_iff b).mp unit)
+  exact (length_eq_one_of_parityPure_unit pureTable unitEuler) ▸ basis.hasRank
+
 
 end Jones.Khovanov.RationalBarNatan
