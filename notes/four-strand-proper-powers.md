@@ -1324,3 +1324,20 @@ difference certificates compiled in about nine to nineteen seconds each.
 The combined table now has eleven certified representatives and eight
 remaining. Lean verified all twelve certificate builds and the
 permitted-axiom audit. Task lint and whitespace checks passed.
+
+Some affine area curves have an identically zero derivative quartic.
+For example, at difference zero and longer positions `(1,2,6)`, the
+template `[1,0,0,2,-1,-1,0]` has a curve with exponents
+`b=t`, `c=-t-2`, and `g=2t+3` on which the quartic vanishes.
+The bounded representative theorem retains the cap at three squares,
+both modular traces, and the degree-band tests. Lean proves that the
+bounded representative remains integral and long at the chosen
+positions. The checker can therefore test the bounded representatives
+on curves with an identically zero quartic.
+
+Both differences are now certified at `(0,4,6)`, `(1,2,6)`,
+`(1,3,6)`, and `(1,4,6)`. These bring the table to fifteen out
+of nineteen representatives. The remaining triples are `(0,1,3)`,
+`(0,2,3)`, `(0,2,5)`, and `(1,2,4)`. The new certificates and
+the aggregate theorem passed kernel replay and the permitted-axiom
+audit. Task lint and whitespace checks passed.
