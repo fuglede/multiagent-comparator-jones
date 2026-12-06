@@ -12,6 +12,7 @@ import Proofs.FourteenCrossingProfiles.FiveFrontier5522.Cover
 import Proofs.FourteenCrossingProfiles.FiveFrontier5342.Cover
 import Proofs.FourteenCrossingProfiles.FiveFrontier5432.Cover
 import Proofs.FourteenCrossingProfiles.FiveFrontier4253.Cover
+import Proofs.FourteenCrossingProfiles.FiveFrontier4352.Cover
 
 /-! The fourteen-crossing reduction after closing the seven-strand frontier. -/
 
@@ -61,7 +62,9 @@ private def coveredFiveFrontier : List FiveFrontierCover := [
   fiveFrontierCover FiveFrontier5432.profile FiveFrontier5432.routes (by simp [fiveFrontierRoutes])
     FiveFrontier5432.covered,
   fiveFrontierCover FiveFrontier4253.profile FiveFrontier4253.routes (by simp [fiveFrontierRoutes])
-    FiveFrontier4253.covered
+    FiveFrontier4253.covered,
+  fiveFrontierCover FiveFrontier4352.profile FiveFrontier4352.routes (by simp [fiveFrontierRoutes])
+    FiveFrontier4352.covered
 ]
 
 def coveredFiveFrontierProfiles : List (List Nat) := coveredFiveFrontier.map FiveFrontierCover.profile

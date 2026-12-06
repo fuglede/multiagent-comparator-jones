@@ -339,3 +339,11 @@ Lean covers the unsigned orders with 205 symmetric cyclic lowerings and
 survives the packed Jones test. The indexed unsigned checks reuse 28
 checked three-generator stems and 48 last traces. The reduction now
 leaves 11 five-strand profiles.
+
+## Profile `[4,3,5,2]`
+
+Lean covers the unsigned orders with 270 symmetric cyclic lowerings and
+105 retained orders. The 237 Artin and 11 band shortenings cover every
+signing that survives the packed Jones test. The indexed unsigned checks
+reuse 240 checked three-generator stems and 14 last traces. The
+reduction now leaves 10 five-strand profiles.
