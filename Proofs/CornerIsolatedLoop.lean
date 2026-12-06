@@ -22,7 +22,7 @@ private theorem cornerIndependent_perm {b : Braid} {base : Bool} {left right : L
     exact ⟨fun i hi => h.1 i (p.mem_iff.mp hi),
       fun i hi j hj ne => h.2 i (p.mem_iff.mp hi) j (p.mem_iff.mp hj) ne⟩
 
-private theorem weight_perm (b : Braid) (base : Bool) {left right : List (Fin b.word.length)}
+theorem cornerIndependentWeight_perm (b : Braid) (base : Bool) {left right : List (Fin b.word.length)}
     (p : left.Perm right) : cornerIndependentWeight b base left = cornerIndependentWeight b base right := by
   simp [cornerIndependentWeight,cornerIndependent_perm p,p.length_eq]
 
@@ -87,11 +87,11 @@ private theorem isolated_toggle_weight {b : Braid} {base : Bool} {i : Fin b.word
     cornerIndependentWeight b base (selectedCrossings base (toggle bits i)) =
       -cornerIndependentWeight b base (selectedCrossings base bits) := by
   by_cases fresh : i ∉ selectedCrossings base bits
-  · rw [weight_perm b base (toggle_cons_selected_perm base bits i fresh),weight_cons_isolated isolated]
+  · rw [cornerIndependentWeight_perm b base (toggle_cons_selected_perm base bits i fresh),weight_cons_isolated isolated]
   · have notNew : i ∉ selectedCrossings base (toggle bits i) := fun h => fresh ((selected_toggle_self base bits i).mp h)
     have perm := toggle_cons_selected_perm base (toggle bits i) i notNew
     rw [toggle_twice] at perm
-    rw [weight_perm b base perm,weight_cons_isolated isolated,Int.neg_neg]
+    rw [cornerIndependentWeight_perm b base perm,weight_cons_isolated isolated,Int.neg_neg]
 
 /-- Flip a bit of a choice list, leaving other positions unchanged. -/
 private def flipAt (bits : List Bool) (i : Nat) : List Bool :=
