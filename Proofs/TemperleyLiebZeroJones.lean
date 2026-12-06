@@ -165,4 +165,15 @@ theorem unitJones_trace_mod_seventeen (a : ClosureTrace (Fin 17)) (w : BraidWord
   unitJones_trace_of_zero_loop modSeventeenWeight (by decide +kernel) modSeventeenWeight_add
     (by decide +kernel) a w unit
 
+/-- The normalized Jones value at bracket parameter two modulo seventeen,
+computed from cap-word reductions at any width. -/
+def evalModSeventeen (w : BraidWord n) : Fin 17 :=
+  Int.cast (Khovanov.paritySign (Khovanov.writhe w)) * modSeventeenWeight (-3*Khovanov.writhe w) *
+    sumOver (bracketStates w) (operatorWeight modSeventeenWeight (reductionTrace (Fin 17)))
+
+/-- A unit Jones polynomial passes the computable modulo-seventeen test. -/
+theorem evalModSeventeen_of_unitJones (w : BraidWord n)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : evalModSeventeen w = 1 :=
+  unitJones_trace_mod_seventeen (reductionTrace (Fin 17)) w unit
+
 end Jones.TemperleyLiebZero

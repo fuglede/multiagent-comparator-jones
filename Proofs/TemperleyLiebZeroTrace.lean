@@ -130,59 +130,109 @@ private theorem push_through_middle (a b : Word n) (c : Word (n+1)) :
   rw [expand, middle, widen_append]
   simpa only [List.append_assoc] using first.trans (second.trans last)
 
-private inductive Normal (n : Nat) (w : Word (n+1)) : Prop where
-  | zero (r : Rel (n+1) (some w) none) : Normal n w
-  | lower (a : Word n) (r : Rel (n+1) (some w) (some (widen a))) : Normal n w
-  | upper (a b : Word n) (r : Rel (n+1) (some w) (some (middle a b))) : Normal n w
+/-- The result of reducing the word at its rightmost strand. -/
+inductive RightReduction (n : Nat) where
+  | zero
+  | lower (a : Word n)
+  | upper (a b : Word n)
 
-private theorem normal (n : Nat) (w : Word (n+1)) : Normal n w := by
+def RightReduction.word : RightReduction n → Option (Word (n+1))
+  | .zero => none
+  | .lower a => some (widen a)
+  | .upper a b => some (middle a b)
+
+private def prependAtOneGap : RightReduction 0 → RightReduction 0
+  | .zero | .upper _ _ => .zero
+  | .lower _ => .upper [] []
+
+private def liftMiddle (back : Word (n+1)) : RightReduction n → RightReduction (n+1)
+  | .zero | .lower _ => .zero
+  | .upper l r => .upper (widen l) (widen r ++ back)
+
+private def prepend (reduceSmaller : Word (n+1) → RightReduction n)
+    (i : Fin (n+2)) (rest : RightReduction (n+1)) : RightReduction (n+1) :=
+  Fin.lastCases
+    (match rest with
+      | .zero => .zero
+      | .lower a => .upper [] a
+      | .upper a b => liftMiddle b (reduceSmaller a))
+    (fun j =>
+      match rest with
+      | .zero => .zero
+      | .lower a => .lower (j :: a)
+      | .upper a b => .upper (j :: a) b)
+    i
+
+/-- Reduce using only the two neighboring widths. -/
+def reduceRight : (n : Nat) → Word (n+1) → RightReduction n
+  | 0 => fun w => w.foldr (fun _ rest => prependAtOneGap rest) (.lower [])
+  | n+1 => fun w => w.foldr (prepend (reduceRight n)) (.lower [])
+
+private theorem empty_zero_word (a : Word 0) : a = [] := by
+  cases a with
+  | nil => rfl
+  | cons i _ => exact Fin.elim0 i
+
+/-- The computed word is related to the input by the zero-loop
+Temperley–Lieb relations. -/
+theorem reduceRight_correct (n : Nat) (w : Word (n+1)) :
+    Rel (n+1) (some w) (reduceRight n w).word := by
   induction n with
   | zero =>
     induction w with
-    | nil => exact .lower [] (.refl _)
+    | nil => exact .refl _
     | cons i w ih =>
       have iTop : i = top 0 := Fin.ext (by have := i.isLt; omega)
       subst i
-      cases ih with
-      | zero r => exact .zero (r.prefix_zero [top 0])
-      | lower a r =>
-        have empty : a = [] := by cases a with | nil => rfl | cons i _ => exact Fin.elim0 i
-        subst a
-        exact .upper [] [] (r.prefix [top 0])
-      | upper a b r =>
-        have empty (u : Word 0) : u = [] := by cases u with | nil => rfl | cons i _ => exact Fin.elim0 i
-        rw [empty a, empty b] at r
-        exact .zero ((r.prefix [top 0]).trans (.square _))
+      change Rel 1 (some (top 0::w)) (prependAtOneGap (reduceRight 0 w)).word
+      cases h : reduceRight 0 w with
+      | zero => rw [h] at ih; exact ih.prefix_zero [top 0]
+      | lower a =>
+        rw [h, empty_zero_word a] at ih
+        exact ih.prefix [top 0]
+      | upper a b =>
+        rw [h, empty_zero_word a, empty_zero_word b] at ih
+        exact (ih.prefix [top 0]).trans (.square _)
   | succ n ih =>
     induction w with
-    | nil => exact .lower [] (.refl _)
+    | nil => exact .refl _
     | cons i w iw =>
+      change Rel (n+2) (some (i::w)) (prepend (reduceRight n) i (reduceRight (n+1) w)).word
       refine Fin.lastCases ?_ (fun j => ?_) i
-      · change Normal (n+1) (top (n+1)::w)
-        cases iw with
-        | zero r => exact .zero (r.prefix_zero [top (n+1)])
-        | lower a r => exact .upper [] a (r.prefix [top (n+1)])
-        | upper a b r =>
-          have start := r.prefix [top (n+1)]
-          cases ih a with
-          | zero h =>
-            have rest := h.liftWidth.context [top (n+1)] ([top (n+1)] ++ widen b)
-            exact .zero (start.trans (by
-              simpa only [inContext, Option.map_some, Option.map_none, middle, List.append_assoc] using rest))
-          | lower l h =>
-            have rest := substitute_between_caps (n+1) (widen l) b h.liftWidth
-            apply Normal.zero
+      · simp only [prepend, Fin.lastCases_last]
+        cases state : reduceRight (n+1) w with
+        | zero =>
+          rw [state] at iw
+          exact iw.prefix_zero [top (n+1)]
+        | lower a =>
+          rw [state] at iw
+          exact iw.prefix [top (n+1)]
+        | upper a b =>
+          rw [state] at iw
+          have start := iw.prefix [top (n+1)]
+          have replace := ih a
+          change Rel (n+2) (some (top (n+1)::w)) (liftMiddle b (reduceRight n a)).word
+          cases reduced : reduceRight n a with
+          | zero =>
+            rw [reduced] at replace
+            have rest := replace.liftWidth.context [top (n+1)] ([top (n+1)] ++ widen b)
+            exact start.trans (by
+              simpa only [liftMiddle, RightReduction.word, inContext, Option.map_some, Option.map_none, middle, List.append_assoc] using rest)
+          | lower l =>
+            rw [reduced] at replace
+            have rest := substitute_between_caps (n+1) (widen l) b replace.liftWidth
             refine start.trans (Rel.trans ?_ (push_through_lower l b))
             simpa only [middle, List.append_assoc] using rest
-          | upper l r h =>
-            have rest := substitute_between_caps (n+1) (middle l r) b h.liftWidth
-            apply Normal.upper (widen l) (widen r++b)
+          | upper l r =>
+            rw [reduced] at replace
+            have rest := substitute_between_caps (n+1) (middle l r) b replace.liftWidth
             refine start.trans (Rel.trans ?_ (push_through_middle l r b))
             simpa only [middle, List.append_assoc] using rest
-      · cases iw with
-        | zero r => exact .zero (r.prefix_zero [j.castSucc])
-        | lower a r => exact .lower (j::a) (r.prefix [j.castSucc])
-        | upper a b r => exact .upper (j::a) b (r.prefix [j.castSucc])
+      · simp only [prepend, Fin.lastCases_castSucc]
+        cases state : reduceRight (n+1) w with
+        | zero => rw [state] at iw; exact iw.prefix_zero [j.castSucc]
+        | lower a => rw [state] at iw; exact iw.prefix [j.castSucc]
+        | upper a b => rw [state] at iw; exact iw.prefix [j.castSucc]
 
 /-- The properties of an unnormalized one-circle closure trace at loop
 value zero. The width counts gaps, so width zero is one strand. -/
@@ -204,10 +254,12 @@ theorem ClosureTrace.unique [Zero R] [One R] (a b : ClosureTrace R) (n : Nat) (w
     | nil => rw [a.first, b.first]
     | cons i _ => exact Fin.elim0 i
   | succ n ih =>
-    cases normal n w with
-    | zero r => rw [a.respects _ r, b.respects _ r, a.zero, b.zero]
-    | lower u r => rw [a.respects _ r, b.respects _ r, a.unused, b.unused]
-    | upper u v r => rw [a.respects _ r, b.respects _ r, middle, top, a.capped, b.capped, ih]
+    have r := reduceRight_correct n w
+    rw [a.respects _ r, b.respects _ r]
+    cases reduceRight n w with
+    | zero => rw [RightReduction.word, a.zero, b.zero]
+    | lower u => rw [RightReduction.word, a.unused, b.unused]
+    | upper u v => rw [RightReduction.word, middle, top, a.capped, b.capped, ih]
 
 open TemperleyLiebCaps
 open StabilizationSmoothing (Rows)
@@ -305,6 +357,61 @@ computes the actual one-circle closure count at every width. -/
 theorem ClosureTrace.eq_oneCircle [Zero R] [One R] (a : ClosureTrace R) (n : Nat) (w : Word n) :
     a.trace n (some w) = if componentCount (capRows w) = 1 then 1 else 0 :=
   a.unique (smoothingTrace R) n w
+
+/-- The one-circle indicator computed by right reductions, with no
+precomputed diagram tables. -/
+def oneCircleIndicator : (n : Nat) → Word n → Nat
+  | 0, _ => 1
+  | n+1, w =>
+    match reduceRight n w with
+    | .zero | .lower _ => 0
+    | .upper a b => oneCircleIndicator n (b++a)
+
+/-- The computed indicator agrees with the closed smoothing graph. -/
+theorem oneCircleIndicator_correct (n : Nat) (w : Word n) :
+    oneCircleIndicator n w = if componentCount (capRows w) = 1 then 1 else 0 := by
+  let trace := smoothingTrace Nat
+  change _ = trace.trace n (some w)
+  induction n with
+  | zero =>
+    rw [empty_zero_word w, trace.first]
+    rfl
+  | succ n ih =>
+    rw [oneCircleIndicator, trace.respects _ (reduceRight_correct n w)]
+    cases reduceRight n w with
+    | zero => rw [RightReduction.word, trace.zero]
+    | lower a => rw [RightReduction.word, trace.unused]
+    | upper a b =>
+      rw [RightReduction.word, middle, top, trace.capped]
+      exact ih (b++a)
+
+private def reductionValue (R : Type) [Zero R] [One R] (n : Nat) : Option (Word n) → R
+  | none => 0
+  | some w => if oneCircleIndicator n w = 1 then 1 else 0
+
+private theorem reductionValue_eq (R : Type) [Zero R] [One R] (n : Nat) (w : Option (Word n)) :
+    reductionValue R n w = oneCircle R n w := by
+  cases w with
+  | none => rfl
+  | some w =>
+    simp only [reductionValue, oneCircle, oneCircleIndicator_correct]
+    split <;> simp
+
+/-- A computable closure trace obtained by the cap-word reductions. -/
+def reductionTrace (R : Type) [Zero R] [One R] : ClosureTrace R where
+  trace := reductionValue R
+  zero _ := rfl
+  respects := by
+    intro n a b r
+    simp only [reductionValue_eq]
+    exact (smoothingTrace R).respects n r
+  first := reductionValue_eq R 0 (some []) |>.trans (smoothingTrace R).first
+  unused w := by
+    rw [reductionValue_eq]
+    exact (smoothingTrace R).unused w
+  capped u v := by
+    simp only [reductionValue_eq]
+    exact (smoothingTrace R).capped u v
 
 open BoundaryMatchingTransfer (Smoothing smoothingRows)
 

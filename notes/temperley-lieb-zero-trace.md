@@ -37,3 +37,14 @@ gives a specific necessary equation at every braid width. This uses
 the exact ring-valued Laurent evaluation developed on agent-braids'
 five-strand trace branch at `12a3679`. The two Jones comparison
 theorems passed kernel replay and use only the permitted axioms.
+
+## Executable cap reduction
+
+The right-strand normalization now computes the reduced cap word.
+Recursing on the remaining width gives the one-circle indicator
+without precomputed diagram tables. The proved modulo-seventeen
+test uses this executable trace on the cap word of each Jones state.
+
+Kernel checks accepted the unknot and both one-crossing stabilizations.
+They rejected the positive trefoil. The cap reduction, its indicator,
+and the unit-Jones test passed kernel replay and the axiom audit.
