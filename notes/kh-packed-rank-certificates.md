@@ -2360,3 +2360,16 @@ original obstruction order of two.
 Focused builds, kernel replay, the permitted-axiom audit, and task
 lint passed. The previous figure-eight incidence and modular
 witness checks also passed.
+
+## Unequal coefficients in two-entry columns
+
+Set `v = 2^e`. Use the columns `(1, -v, 0)`, `(0, v + 1, -1)`, and
+`(v + 1, 0, -v)` with target `(1, 0, 0)`. Every column has two
+nonzero entries and content one. The first column solves the system
+at exponent `e`. The integral annihilator `(v, 1, v + 1)` pairs with
+the target to give `v`, so the system is rationally insoluble and
+fails at exponent `e + 1`. Lean proves these claims for every `e`.
+The total target weight stays one while the obstruction order grows
+as `2^e`. A weight bound for unequal pairs would need to account for
+the coefficients of a separating functional.
+[Verified family](../Proofs/TwoPowerCongruenceUnequalIncidence.lean)
