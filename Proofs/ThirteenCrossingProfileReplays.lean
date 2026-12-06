@@ -83,6 +83,45 @@ theorem listedShortening_of_code {table : ShorteningTable n} {w : BraidWord n}
   subst source
   exact decide_eq_true (List.mem_map_of_mem listed)
 
+/-- Encode each order's checked replay sources for the signed enumeration. -/
+def replayTableCodes (tables : List (List Nat × ShorteningTable n)) : List (List Nat × List Nat) :=
+  tables.map fun (order, table) => (order, table.map fun entry => replayWordCode entry.1)
+
+theorem replayTableCodes_append (left right : List (List Nat × ShorteningTable n)) :
+    replayTableCodes (left ++ right) = replayTableCodes left ++ replayTableCodes right := by
+  simp only [replayTableCodes, List.map_append]
+
+/-- Check a signing against the stored codes for its unsigned order. -/
+def orderReplayShortens (codes : List (List Nat × List Nat)) (order : List Nat) : BraidWord n → Bool :=
+  let wordCodes := (codes.lookup order).getD []
+  fun word => wordCodes.contains (replayWordCode word)
+
+private theorem lookup_replayTableCodes (tables : List (List Nat × ShorteningTable n)) (order : List Nat) :
+    ((replayTableCodes tables).lookup order).getD [] =
+      ((tables.lookup order).getD []).map (fun entry => replayWordCode entry.1) := by
+  induction tables with
+  | nil => rfl
+  | cons row rest ih =>
+    obtain ⟨_, _⟩ := row
+    simp only [replayTableCodes, List.map_cons, List.lookup_cons]
+    split <;> simp_all [replayTableCodes]
+
+theorem orderReplayShortens_sound (tables : List (List Nat × ShorteningTable n))
+    (checked : tables.all (fun (_, table) => checkShorteningTable table) = true)
+    (codes : List (List Nat × List Nat)) (encoded : replayTableCodes tables = codes)
+    (r : List Nat) (w : BraidWord n) (accepted : orderReplayShortens codes r w = true)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : IsUnknot ⟨n,w⟩ := by
+  have tableChecked : checkShorteningTable ((tables.lookup r).getD []) = true := by
+    cases found : tables.lookup r with
+    | none => rfl
+    | some table =>
+      obtain ⟨before,_,split,_⟩ := List.lookup_eq_some_iff.mp found
+      have listed : (r,table) ∈ tables := split ▸ List.mem_append_right before List.mem_cons_self
+      exact List.all_eq_true.mp checked (r,table) listed
+  have hit : replayWordCode w ∈ ((codes.lookup r).getD []) := List.contains_iff_mem.mp accepted
+  rw [← encoded, lookup_replayTableCodes] at hit
+  exact listedShortening_sound _ tableChecked w (listedShortening_of_code hit) knot unit
+
 /-- Apply the signed block rule to a word within the thirteen-crossing bound. -/
 def powerShortens (w : BraidWord n) : Bool :=
   decide (w.length ≤ 13) && BoundaryPower.cyclicCheck w
