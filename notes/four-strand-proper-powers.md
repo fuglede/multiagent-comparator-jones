@@ -1482,3 +1482,27 @@ replay passed with the pinned toolchain. The axiom audit found only
 the three permitted axioms. The earlier position-zero single-square
 certificate recompiled with the shared checker, and task lint and
 whitespace checks passed.
+
+## Excluding the two ends of the six-run prefix
+
+Lean excludes the position pair `(0,5)` when five runs are longer
+than two squares. Exactly sixteen capped sign profiles survive the
+two packed bands and all have the same sign at the two single squares.
+Write that sign as `s` and multiply the other signed exponents by `s`.
+The ordered-pair area equation becomes `B+(1+C)*D+X=0`, where `X` is
+the signed sum of the three first-generator exponents in the prefix
+after scaling. The second-derivative equation is unchanged by
+simultaneously negating all exponents and sending the alternating
+difference `z` to `1-z`.
+
+Substituting for `B` or for `X` in the quartic exposes a common factor
+`C*D`. The two indicated runs are nonempty, so their product is
+nonzero. For each of the sixteen capped profiles and each of the two
+differences, at least one of the resulting factored polynomials has a
+strict sign on the corresponding exponent rays. The Lean kernel
+checked the profile list and every sign decision. Factoring reduced
+the sign certificate to under ten seconds in the pinned toolchain.
+
+The remaining representative pairs are `(0,2)`, `(0,3)`, `(0,4)`,
+`(1,3)`, and `(1,4)`. Targeted kernel replay, the permitted-axiom
+audit, task lint and whitespace checks passed.

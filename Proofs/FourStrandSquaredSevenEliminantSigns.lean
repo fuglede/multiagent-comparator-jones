@@ -8,40 +8,42 @@ namespace Jones.TL₄.FoldKernelTransfer
 
 open IntegerSignPolynomial
 
-private def expand (n : Int) (i : Nat) : IntegerSignPolynomial :=
+/-- Interpret a capped exponent as a signed ray, or as a fixed exponent within the cap. -/
+def squaredExponentSignPolynomial (n : Int) (i : Nat) : IntegerSignPolynomial :=
   if n ≤ -3 then const n - var i
   else if 3 ≤ n then const n + var i
   else const n
 
-private def slack (n : Int) : Int :=
+/-- The nonnegative distance from the cap along an exponent ray. -/
+def squaredExponentSignSlack (n : Int) : Int :=
   if n ≤ -3 then -n-3 else if 3 ≤ n then n-3 else 0
 
-private theorem slack_nonneg (n : Int) : 0 ≤ slack n := by
-  unfold slack
+theorem squaredExponentSignSlack_nonneg (n : Int) : 0 ≤ squaredExponentSignSlack n := by
+  unfold squaredExponentSignSlack
   split
   · omega
   · split <;> omega
 
-private theorem eval_expand (u : Nat → Int) (n : Int) (i : Nat) (atIndex : u i = slack n) :
-    (expand (capSquaredExponent 3 n) i).eval u = n := by
+theorem squaredExponentSignPolynomial_eval (u : Nat → Int) (n : Int) (i : Nat) (atIndex : u i = squaredExponentSignSlack n) :
+    (squaredExponentSignPolynomial (capSquaredExponent 3 n) i).eval u = n := by
   by_cases low : n ≤ -3
   · have clipped : capSquaredExponent 3 n = -3 := by
       change max (-3 : Int) (min n 3) = -3
       rw [Int.min_eq_left (by omega),Int.max_eq_left low]
-    simp [expand,clipped,atIndex,slack,low] <;> omega
+    simp [squaredExponentSignPolynomial,clipped,atIndex,squaredExponentSignSlack,low] <;> omega
   · by_cases high : 3 ≤ n
     · have clipped : capSquaredExponent 3 n = 3 := by
         change max (-3 : Int) (min n 3) = 3
         rw [Int.min_eq_right high,Int.max_eq_right (by decide)]
-      simp [expand,clipped,atIndex,slack,low,high] <;> omega
+      simp [squaredExponentSignPolynomial,clipped,atIndex,squaredExponentSignSlack,low,high] <;> omega
     · have clipped : capSquaredExponent 3 n = n := by
         change max (-3 : Int) (min n 3) = n
         rw [Int.min_eq_left (by omega),Int.max_eq_right (by omega)]
-      simp [expand,clipped,low,high]
+      simp [squaredExponentSignPolynomial,clipped,low,high]
 
 private def eliminant (a b c d f z : Int) : IntegerSignPolynomial :=
-  forwardSevenSecondEliminant const (expand a 0) (expand b 1) (expand c 2)
-    (expand d 3) (expand f 4) (const z)
+  forwardSevenSecondEliminant const (squaredExponentSignPolynomial a 0) (squaredExponentSignPolynomial b 1) (squaredExponentSignPolynomial c 2)
+    (squaredExponentSignPolynomial d 3) (squaredExponentSignPolynomial f 4) (const z)
 
 /-- Test whether the eliminated derivative has a fixed nonzero sign on
 the five indicated capped signed exponents. -/
@@ -63,27 +65,27 @@ theorem sevenSecondEliminantReject_eq_false_of_root (a b c d f z : Int)
     sevenSecondEliminantReject (capSquaredExponent 3 a) (capSquaredExponent 3 b)
       (capSquaredExponent 3 c) (capSquaredExponent 3 d) (capSquaredExponent 3 f) z = false := by
   let u : Nat → Int
-    | 0 => slack a
-    | 1 => slack b
-    | 2 => slack c
-    | 3 => slack d
-    | _ => slack f
+    | 0 => squaredExponentSignSlack a
+    | 1 => squaredExponentSignSlack b
+    | 2 => squaredExponentSignSlack c
+    | 3 => squaredExponentSignSlack d
+    | _ => squaredExponentSignSlack f
   have nonneg (i : Nat) : 0 ≤ u i := by
     unfold u
-    split <;> apply slack_nonneg
+    split <;> apply squaredExponentSignSlack_nonneg
   let p := eliminant (capSquaredExponent 3 a) (capSquaredExponent 3 b)
     (capSquaredExponent 3 c) (capSquaredExponent 3 d) (capSquaredExponent 3 f) z
   have value : p.eval u = 0 := by
     have coefficients :
         p.eval u = forwardSevenSecondEliminant id
-          ((expand (capSquaredExponent 3 a) 0).eval u)
-          ((expand (capSquaredExponent 3 b) 1).eval u)
-          ((expand (capSquaredExponent 3 c) 2).eval u)
-          ((expand (capSquaredExponent 3 d) 3).eval u)
-          ((expand (capSquaredExponent 3 f) 4).eval u) z := by
+          ((squaredExponentSignPolynomial (capSquaredExponent 3 a) 0).eval u)
+          ((squaredExponentSignPolynomial (capSquaredExponent 3 b) 1).eval u)
+          ((squaredExponentSignPolynomial (capSquaredExponent 3 c) 2).eval u)
+          ((squaredExponentSignPolynomial (capSquaredExponent 3 d) 3).eval u)
+          ((squaredExponentSignPolynomial (capSquaredExponent 3 f) 4).eval u) z := by
       simp only [p,eliminant,forwardSevenSecondEliminant,eval_add,eval_sub,eval_mul,eval_const,id_eq]
-    rwa [coefficients,eval_expand u a 0 rfl,eval_expand u b 1 rfl,eval_expand u c 2 rfl,
-      eval_expand u d 3 rfl,eval_expand u f 4 rfl]
+    rwa [coefficients,squaredExponentSignPolynomial_eval u a 0 rfl,squaredExponentSignPolynomial_eval u b 1 rfl,squaredExponentSignPolynomial_eval u c 2 rfl,
+      squaredExponentSignPolynomial_eval u d 3 rfl,squaredExponentSignPolynomial_eval u f 4 rfl]
   apply Bool.eq_false_iff.mpr
   intro reject
   change p.positive || (-p).positive = true at reject
