@@ -358,14 +358,19 @@ theorem nonzeroCount_blockTarget_le_active (a : Fin r → Fin c → Int) (b : Fi
     nonzeroCount (blockTarget b B) ≤ activeSupportTargetCount a b :=
   le_fold_max_of_mem _ _ (List.mem_map_of_mem active)
 
+theorem blockTarget_unit (b : Fin r → Int) (B : List Vertex) (unitTarget : ∀ i, (b i).natAbs ≤ 1) :
+    ∀ i, (blockTarget b B i).natAbs ≤ 1 := by
+  intro i
+  rw [blockTarget_apply]
+  exact unitTarget _
+
 theorem blockSystem_unit (a : Fin r → Fin c → Int) (b : Fin r → Int) (B : List Vertex)
     (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1) :
     (∀ i s, (blockMatrix a B i s).natAbs ≤ 1) ∧ (∀ i, (blockTarget b B i).natAbs ≤ 1) := by
-  refine ⟨fun i s => ?_,fun i => ?_⟩
-  · rw [blockMatrix_apply]
-    exact unitMatrix _ _
-  · rw [blockTarget_apply]
-    exact unitTarget _
+  refine ⟨fun i s => ?_,blockTarget_unit b B unitTarget⟩
+  rw [blockMatrix_apply]
+  exact unitMatrix _ _
+
 /-- The finite exponent bound depends only on the largest active
 block, even if the full system has many more columns. -/
 theorem threshold_exponent_bound_of_active_blocks (a : Fin r → Fin c → Int) (b : Fin r → Int)

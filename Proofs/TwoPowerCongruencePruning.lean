@@ -433,6 +433,28 @@ theorem prunedSignedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → 
     (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))
   exact exactCollapse.trans (pruned_threshold_reduced a b)
 
+/-- Incidence check and target count after pruning and identifying
+signed pairs. -/
+def prunedSignedPairIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (baseExponent : Nat) : IncidenceProfile :=
+  let packed := packSystem fun i => (a i,b i)
+  let core := prunedIndices packed.1 packed.2
+  signedPairIncidenceProfile (restrictMatrix packed.1 core.1 core.2) (packed.2 ∘ selected core.1) baseExponent
+
+theorem threshold_signedPair_incidence_order_bound_after_pruning
+    (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (base : Nat) (checked : (prunedSignedPairIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (prunedSignedPairIncidenceProfile a b (base+1)).maxTargets := by
+  let core := prunedIndices a b
+  unfold prunedSignedPairIncidenceProfile at checked ⊢
+  rw [packSystem_eq] at checked ⊢
+  exact threshold_signedPair_incidence_order_bound
+    (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s)) (fun i => unitTarget (selected core.1 i))
+    base checked e ((pruned_threshold_reduced a b).trans finite) started
+
 /-- Largest number of reduced variables in an active block after
 unit-leaf pruning and signed pair collapse. -/
 def prunedSignedPairActiveColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=

@@ -61,58 +61,109 @@ private theorem round_parity (x : Int) : (2 : Int) ∣ x-oddRepresentative x := 
   have residues : x % 4 = 0 ∨ x % 4 = 1 ∨ x % 4 = 2 ∨ x % 4 = 3 := by omega
   rcases residues with h | h | h | h <;> rw [h] <;> decide
 
-private theorem round_sign {z : Int} (sign : z = 1 ∨ z = -1) (x : Int) :
-    oddRepresentative (z*x) = z * oddRepresentative x := by
-  rcases sign with rfl | rfl <;> simp only [Int.one_mul,Int.neg_one_mul,round_neg]
-
 private theorem sign_of_unit {z : Int} (unit : z.natAbs ≤ 1) (nonzero : z ≠ 0) :
     z = 1 ∨ z = -1 := by omega
+
+/-- At the given starting exponent, allow a singleton whose coefficient
+is not divisible by the next power of two, or a pair with equal absolute
+coefficients not divisible by the starting power of two. -/
+def checkIncidenceColumn (baseExponent : Nat) (a : Fin c → Int) : Bool :=
+  match rowSources a with
+  | [] => true
+  | [i] => a i % (2 : Int)^(baseExponent+1) != 0
+  | [i,k] => ((a i).natAbs == (a k).natAbs) && (a i % (2 : Int)^baseExponent != 0)
+  | _ => false
+
+private theorem oddRepresentative_of_even {x : Int} (even : (2 : Int) ∣ x) :
+    oddRepresentative x = 0 := by
+  have first : x % 4 ≠ 1 := by omega
+  have third : x % 4 ≠ 3 := by omega
+  simp [oddRepresentative,first,third]
+
+private theorem round_incidence_column (a x : Fin c → Int) (base : Nat)
+    (checked : checkIncidenceColumn (base+1) a = true)
+    (modular : (2 : Int)^(base+2) ∣ dot (List.finRange c) a x) :
+    dot (List.finRange c) a (oddRepresentative ∘ x) = 0 := by
+  rw [← dot_rowSources a x] at modular
+  rw [← dot_rowSources a]
+  cases shape : rowSources a with
+  | nil => rfl
+  | cons i rest =>
+    rw [shape] at modular
+    cases rest with
+    | nil =>
+      have bounded : ¬ (2 : Int)^(base+2) ∣ a i := by
+        simpa only [checkIncidenceColumn,shape,bne_iff_ne,Int.dvd_iff_emod_eq_zero] using checked
+      have scaled : (2 : Int)^((base+1)+1) ∣ a i*x i := by simpa [dot] using modular
+      have even : (2 : Int) ∣ x i := by
+        simpa only [Int.pow_one] using two_pow_dvd_of_mul_of_not_dvd (base+1) 1 (a i) (x i) bounded scaled
+      simp [dot,oddRepresentative_of_even even]
+    | cons k rest =>
+      cases rest with
+      | cons l rest => simp [checkIncidenceColumn,shape] at checked
+      | nil =>
+        have conditions : (a i).natAbs = (a k).natAbs ∧ ¬ (2 : Int)^(base+1) ∣ a i := by
+          simpa only [checkIncidenceColumn,shape,Bool.and_eq_true_iff,beq_iff_eq,bne_iff_ne,
+            Int.dvd_iff_emod_eq_zero] using checked
+        have cancel (t : Int) (product : (2 : Int)^(base+2) ∣ a i*t) : (4 : Int) ∣ t :=
+          two_pow_dvd_of_mul_of_not_dvd base 2 (a i) t conditions.2 product
+        have equation : (2 : Int)^(base+2) ∣ a i*x i + a k*x k := by simpa [dot] using modular
+        change a i * oddRepresentative (x i) + (a k * oddRepresentative (x k) + 0) = 0
+        rcases Int.natAbs_eq_natAbs_iff.mp conditions.1.symm with same | opposite
+        · rw [same,← Int.mul_add] at equation
+          have pair := round_congruent (x := x i) (y := -(x k))
+            (by simpa only [Int.sub_neg] using cancel _ equation)
+          rw [round_neg] at pair
+          rw [Int.add_zero,same,← Int.mul_add,show oddRepresentative (x i) + oddRepresentative (x k) = 0 by omega,
+            Int.mul_zero]
+        · rw [opposite,Int.neg_mul,← Int.sub_eq_add_neg,← Int.mul_sub] at equation
+          have pair := round_congruent (cancel _ equation)
+          rw [opposite,Int.neg_mul,Int.add_zero,pair,Int.add_right_neg]
+
+private theorem checkIncidenceColumn_of_unit (a : Fin c → Int) (base : Nat)
+    (unitMatrix : ∀ s, (a s).natAbs ≤ 1) (size : (rowSources a).length ≤ 2) :
+    checkIncidenceColumn (base+1) a = true := by
+  have sign (s : Fin c) (hs : s ∈ rowSources a) : a s = 1 ∨ a s = -1 :=
+    sign_of_unit (unitMatrix s) (by simpa using (List.mem_filter.mp hs).2)
+  have notDvd (s : Fin c) (hs : s ∈ rowSources a) (j : Nat) : ¬ (2 : Int)^(j+1) ∣ a s := by
+    intro divides
+    have two := Int.dvd_trans (two_pow_dvd_of_le (by omega : 1 ≤ j+1)) divides
+    rcases sign s hs with h | h <;> rw [h] at two <;> omega
+  cases shape : rowSources a with
+  | nil => simp [checkIncidenceColumn,shape]
+  | cons i rest =>
+    have hi : i ∈ rowSources a := shape ▸ List.mem_cons_self
+    cases rest with
+    | nil =>
+      simpa only [checkIncidenceColumn,shape,bne_iff_ne,Int.dvd_iff_emod_eq_zero] using notDvd i hi (base+1)
+    | cons k rest =>
+      have hk : k ∈ rowSources a := shape ▸ List.mem_cons_of_mem _ List.mem_cons_self
+      have empty : rest = [] := by
+        apply List.eq_nil_of_length_eq_zero
+        rw [shape,List.length_cons,List.length_cons] at size
+        omega
+      subst rest
+      have same : (a i).natAbs = (a k).natAbs := by
+        rcases sign i hi with h | h <;> rcases sign k hk with g | g <;> simp [h,g]
+      simpa only [checkIncidenceColumn,shape,Bool.and_eq_true_iff,beq_iff_eq,bne_iff_ne,
+        Int.dvd_iff_emod_eq_zero] using And.intro same (notDvd i hi base)
 
 private theorem round_homogeneous (a x : Fin c → Int)
     (unitMatrix : ∀ s, (a s).natAbs ≤ 1) (size : (rowSources a).length ≤ 2)
     (modFour : (4 : Int) ∣ dot (List.finRange c) a x) :
-    dot (List.finRange c) a (oddRepresentative ∘ x) = 0 := by
-  rw [← dot_rowSources a x] at modFour
-  rw [← dot_rowSources a]
-  have sign (s : Fin c) (hs : s ∈ rowSources a) : a s = 1 ∨ a s = -1 :=
-    sign_of_unit (unitMatrix s) (by simpa using (List.mem_filter.mp hs).2)
-  cases eq : rowSources a with
-  | nil => rfl
-  | cons s cols =>
-    have ss := sign s (eq ▸ List.mem_cons_self)
-    rw [eq] at modFour
-    cases cols with
-    | nil =>
-      change (4 : Int) ∣ a s*x s + 0 at modFour
-      have h := round_congruent (x := a s*x s) (y := 0) (by simpa using modFour)
-      rw [round_sign ss] at h
-      simpa [dot,Function.comp_def,oddRepresentative] using h
-    | cons t cols =>
-      have ts := sign t (eq ▸ List.mem_cons_of_mem _ List.mem_cons_self)
-      have empty : cols = [] := by
-        apply List.eq_nil_of_length_eq_zero
-        rw [eq,List.length_cons,List.length_cons] at size
-        omega
-      subst cols
-      change (4 : Int) ∣ a s*x s + (a t*x t + 0) at modFour
-      have h := round_congruent (x := a s*x s) (y := -(a t*x t)) (by
-        simpa [Int.sub_neg] using modFour)
-      rw [round_neg,round_sign ss,round_sign ts] at h
-      change a s * oddRepresentative (x s) + (a t * oddRepresentative (x t) + 0) = 0
-      omega
-
-private theorem pow_dvd_of_le {j k : Nat} (le : j ≤ k) : (2 : Int)^j ∣ (2 : Int)^k :=
-  ⟨(2 : Int)^(k - j),by rw [← Int.pow_add]; congr 1; omega⟩
+    dot (List.finRange c) a (oddRepresentative ∘ x) = 0 :=
+  round_incidence_column a x 0 (checkIncidenceColumn_of_unit a 0 unitMatrix size) modFour
 
 private theorem round_pairing (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (incidence : ∀ s, (rowSources (fun i => a i s)).length ≤ 2)
-    (modTwo : Soluble 1 (List.finRange r) a b) (k : Nat)
+    (base k : Nat) (checked : ∀ s, checkIncidenceColumn (base+1) (fun i => a i s) = true)
+    (start : Soluble (base+1) (List.finRange r) a b)
     (exactPairings : ∀ w : Fin r → Int, (∀ i, (w i).natAbs ≤ 1) →
-      (∀ s, dot (List.finRange r) w (fun i => a i s) = 0) → (2 : Int)^(k+1) ∣ dot (List.finRange r) w b)
-    (w : Fin r → Int) (modular : ∀ s, (2 : Int)^(k+1) ∣ dot (List.finRange r) w (fun i => a i s)) :
-    (2 : Int)^(k+1) ∣ dot (List.finRange r) w b := by
+      (∀ s, dot (List.finRange r) w (fun i => a i s) = 0) →
+        (2 : Int)^(base+k+1) ∣ dot (List.finRange r) w b)
+    (w : Fin r → Int) (modular : ∀ s, (2 : Int)^(base+k+1) ∣ dot (List.finRange r) w (fun i => a i s)) :
+    (2 : Int)^(base+k+1) ∣ dot (List.finRange r) w b := by
   induction k generalizing w with
-  | zero => exact soluble_pairing_dvd 1 _ a b modTwo w modular
+  | zero => exact soluble_pairing_dvd (base+1) _ a b start w modular
   | succ k ih =>
     let rows := List.finRange r
     let z i := oddRepresentative (w i)
@@ -122,31 +173,50 @@ private theorem round_pairing (a : Fin r → Fin c → Int) (b : Fin r → Int)
       split <;> (try split) <;> decide
     have zero (s : Fin c) : dot rows z (fun i => a i s) = 0 := by
       rw [dot_comm]
-      apply round_homogeneous _ w (fun i => unitMatrix i s) (incidence s)
+      apply round_incidence_column _ w base (checked s)
       rw [dot_comm]
-      exact Int.dvd_trans (pow_dvd_of_le (by omega : 2 ≤ k+1+1)) (modular s)
+      exact Int.dvd_trans (two_pow_dvd_of_le (by omega : base+2 ≤ base+(k+1)+1)) (modular s)
     have eq (i : Fin r) : w i = z i + 2 * y i := by
       have even := Int.mul_ediv_cancel' (round_parity (w i))
       change 2 * y i = w i - z i at even
       omega
     have pairing (v : Fin r → Int) : dot rows w v = dot rows z v + 2 * dot rows y v := by
       rw [show w = (fun i => z i + 2 * y i) from funext eq,dot_add,dot_scale]
-    have lower (s : Fin c) : (2 : Int)^(k+1) ∣ dot rows y (fun i => a i s) := by
+    have lower (s : Fin c) : (2 : Int)^(base+k+1) ∣ dot rows y (fun i => a i s) := by
       have divides := modular s
-      rw [pairing,zero,Int.zero_add,Int.pow_succ ((2 : Int)) (k+1),Int.mul_comm _ 2,
+      rw [pairing,zero,Int.zero_add,show base+(k+1)+1 = (base+k+1)+1 by omega,
+        Int.pow_succ ((2 : Int)) (base+k+1),Int.mul_comm _ 2,
         even_multiple_iff] at divides
       exact divides
     have byInduction := ih
-      (fun z hz hzero => Int.dvd_trans (pow_dvd_of_le (by omega : k+1 ≤ k+1+1)) (exactPairings z hz hzero))
+      (fun z hz hzero => Int.dvd_trans (two_pow_dvd_of_le (by omega : base+k+1 ≤ base+(k+1)+1))
+        (exactPairings z hz hzero))
       y lower
     have twice := (even_multiple_iff _ _).mpr byInduction
     rw [Int.mul_comm 2,← Int.pow_succ] at twice
     rw [pairing]
     exact Int.dvd_add (exactPairings z small zero) twice
 
-/-- In a unit matrix with at most two nonzero entries per column,
-mod-two solvability and the small integral annihilators determine
-solvability at every higher power of two. -/
+/-- For checked incidence columns, solvability at the starting exponent
+and pairings with small integral annihilators determine all higher lifts. -/
+theorem soluble_checked_incidence_iff (a : Fin r → Fin c → Int) (b : Fin r → Int) (base k : Nat)
+    (checked : ∀ s, checkIncidenceColumn (base+1) (fun i => a i s) = true) :
+    Soluble (base+k+1) (List.finRange r) a b ↔ Soluble (base+1) (List.finRange r) a b ∧
+      ∀ w : Fin r → Int, (∀ i, (w i).natAbs ≤ 1) →
+        (∀ s, dot (List.finRange r) w (fun i => a i s) = 0) →
+        (2 : Int)^(base+k+1) ∣ dot (List.finRange r) w b := by
+  constructor
+  · intro h
+    obtain ⟨x,rows⟩ := h
+    refine ⟨⟨x,fun i hi => Int.dvd_trans (two_pow_dvd_of_le (by omega : base+1 ≤ base+k+1))
+      (rows i hi)⟩,?_⟩
+    intro w _ zero
+    exact soluble_pairing_dvd (base+k+1) _ a b ⟨x,rows⟩ w (fun s => by rw [zero]; exact Int.dvd_zero _)
+  · rintro ⟨start,exactPairings⟩
+    exact (soluble_iff_annihilator_dvd (base+k+1) a b).mpr
+      (round_pairing a b base k checked start exactPairings)
+
+/-- For unit incidence columns, the starting exponent is one. -/
 theorem soluble_incidence_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (incidence : ∀ s, (rowSources (fun i => a i s)).length ≤ 2)
     (k : Nat) :
@@ -154,38 +224,44 @@ theorem soluble_incidence_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
       ∀ w : Fin r → Int, (∀ i, (w i).natAbs ≤ 1) →
         (∀ s, dot (List.finRange r) w (fun i => a i s) = 0) →
         (2 : Int)^(k+1) ∣ dot (List.finRange r) w b := by
-  constructor
-  · intro h
-    obtain ⟨x,rows⟩ := h
-    refine ⟨⟨x,fun i hi => Int.dvd_trans (pow_dvd_of_le (by omega : 1 ≤ k+1)) (rows i hi)⟩,?_⟩
-    intro w _ zero
-    exact soluble_pairing_dvd (k+1) _ a b ⟨x,rows⟩ w (fun s => by rw [zero]; exact Int.dvd_zero _)
-  · rintro ⟨modTwo,exactPairings⟩
-    exact (soluble_iff_annihilator_dvd (k+1) a b).mpr
-      (round_pairing a b unitMatrix incidence modTwo k exactPairings)
+  simpa only [Nat.zero_add] using soluble_checked_incidence_iff a b 0 k
+    (fun s => checkIncidenceColumn_of_unit _ 0 (fun i => unitMatrix i s) (incidence s))
 
-/-- A finite positive threshold for a signed incidence system has an
-integral left annihilator with entries zero or signed units that
-detects the failure at the next exponent. -/
-theorem threshold_incidence_obstruction (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (incidence : ∀ s, (rowSources (fun i => a i s)).length ≤ 2)
-    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+/-- A finite threshold at or above the starting exponent gives an
+integral left annihilator detecting failure at the next exponent. -/
+theorem threshold_checked_incidence_obstruction (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (base : Nat) (checked : ∀ s, checkIncidenceColumn (base+1) (fun i => a i s) = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
     ∃ w : Fin r → Int, (∀ i, (w i).natAbs ≤ 1) ∧
       (∀ s, dot (List.finRange r) w (fun i => a i s) = 0) ∧
       (2 : Int)^e ∣ dot (List.finRange r) w b ∧
       ¬ (2 : Int)^(e+1) ∣ dot (List.finRange r) w b := by
   have endpoint := (threshold_eq_some_iff e r c a b).mp finite
-  have modTwo := (threshold_valid 1 r c a b).mpr (by rw [finite]; exact positive)
+  have start := (threshold_valid (base+1) r c a b).mpr (by rw [finite]; exact started)
+  have exponent : base + (e-base) + 1 = e+1 := by omega
   have fails : ¬ ∀ w : Fin r → Int, (∀ i, (w i).natAbs ≤ 1) →
       (∀ s, dot (List.finRange r) w (fun i => a i s) = 0) →
       (2 : Int)^(e+1) ∣ dot (List.finRange r) w b :=
-    fun all => endpoint.2 ((soluble_incidence_iff a b unitMatrix incidence e).mpr ⟨modTwo,all⟩)
+    fun all => endpoint.2 (by
+      have lift := (soluble_checked_incidence_iff a b base (e-base) checked).mpr
+        ⟨start,by simpa only [exponent] using all⟩
+      simpa only [exponent] using lift)
   obtain ⟨w,hw⟩ := Classical.not_forall.mp fails
   have unit : ∀ i, (w i).natAbs ≤ 1 := Classical.byContradiction fun miss => hw (fun h => (miss h).elim)
   have zero : ∀ s, dot (List.finRange r) w (fun i => a i s) = 0 :=
     Classical.byContradiction fun miss => hw (fun _ h => (miss h).elim)
   have divides := soluble_pairing_dvd e _ a b endpoint.1 w (fun s => by rw [zero]; exact Int.dvd_zero _)
   exact ⟨w,unit,zero,divides,fun h => hw (fun _ _ => h)⟩
+
+theorem threshold_incidence_obstruction (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (incidence : ∀ s, (rowSources (fun i => a i s)).length ≤ 2)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    ∃ w : Fin r → Int, (∀ i, (w i).natAbs ≤ 1) ∧
+      (∀ s, dot (List.finRange r) w (fun i => a i s) = 0) ∧
+      (2 : Int)^e ∣ dot (List.finRange r) w b ∧
+      ¬ (2 : Int)^(e+1) ∣ dot (List.finRange r) w b :=
+  threshold_checked_incidence_obstruction a b 0
+    (fun s => checkIncidenceColumn_of_unit _ 0 (fun i => unitMatrix i s) (incidence s)) e finite positive
 
 private theorem dot_unit_le_length (xs : List ι) (a b : ι → Int)
     (unitA : ∀ i, (a i).natAbs ≤ 1) (unitB : ∀ i, (b i).natAbs ≤ 1) :
@@ -200,12 +276,12 @@ private theorem dot_unit_le_length (xs : List ι) (a b : ι → Int)
     have bound := Int.natAbs_add_le (a i * b i) (dot xs a b)
     omega
 
-theorem threshold_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
-    (incidence : ∀ s, nonzeroCount (fun i => a i s) ≤ 2)
-    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+theorem threshold_checked_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (base : Nat)
+    (checked : ∀ s, checkIncidenceColumn (base+1) (fun i => a i s) = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
     2^e ≤ nonzeroCount b := by
-  obtain ⟨w,unit,_,divides,fails⟩ := threshold_incidence_obstruction a b unitMatrix incidence e finite positive
+  obtain ⟨w,unit,_,divides,fails⟩ := threshold_checked_incidence_obstruction a b base checked e finite started
   let value := dot (List.finRange r) w b
   have nonzero : value ≠ 0 := fun h =>
     fails (show (2 : Int)^(e+1) ∣ value by rw [h]; exact Int.dvd_zero _)
@@ -216,6 +292,42 @@ theorem threshold_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r
   change (dot (List.finRange r) w b).natAbs ≤ (rowSources b).length
   rw [dot_comm,← dot_rowSources]
   exact dot_unit_le_length (rowSources b) b w unitTarget unit
+
+theorem threshold_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (incidence : ∀ s, nonzeroCount (fun i => a i s) ≤ 2)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    2^e ≤ nonzeroCount b :=
+  threshold_checked_incidence_order_bound a b unitTarget 0
+    (fun s => checkIncidenceColumn_of_unit _ 0 (fun i => unitMatrix i s) (incidence s)) e finite positive
+
+/-- Incidence check and largest nonzero target count among active components. -/
+structure IncidenceProfile where
+  checked : Bool
+  maxTargets : Nat
+  deriving Repr
+
+/-- Check the incidence shape only in components meeting the target. -/
+def activeIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (baseExponent : Nat) : IncidenceProfile :=
+  let blocks := activeSupportBlocks a b
+  ⟨blocks.all (fun B => (List.finRange (blockColumns c B).length).all fun s =>
+    checkIncidenceColumn baseExponent (fun i => blockMatrix a B i s)),
+    (blocks.map fun B => nonzeroCount (blockTarget b B)).foldr max 0⟩
+
+theorem threshold_checked_incidence_order_bound_of_active_blocks (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (base : Nat)
+    (checked : (activeIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (activeIncidenceProfile a b (base+1)).maxTargets := by
+  obtain ⟨B,active,exactThreshold⟩ := exists_activeSupportBlock_of_finite_threshold a b e finite
+  simp only [activeIncidenceProfile] at checked
+  have onBlock := List.all_eq_true.mp checked B active
+  have onColumn (s : Fin (blockColumns c B).length) :=
+    List.all_eq_true.mp onBlock s (List.mem_finRange s)
+  exact Nat.le_trans (threshold_checked_incidence_order_bound (blockMatrix a B) (blockTarget b B)
+    (blockTarget_unit b B unitTarget) base onColumn e exactThreshold started)
+    (nonzeroCount_blockTarget_le_active a b active)
 
 /-- In the component attaining a finite positive threshold, the number
 of nonzero targets bounds the order when each column is a signed incidence. -/

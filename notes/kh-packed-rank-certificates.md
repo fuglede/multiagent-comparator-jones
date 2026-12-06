@@ -1915,3 +1915,39 @@ braid probe completed. The figure-eight at cutoff two has
 active column support four, so it lies outside the incidence
 hypothesis there. Builds with Lean 4.36.0, kernel replay,
 permitted-axiom checks, and task lint passed.
+
+## Incidence after signed pair collapse
+
+At starting exponent `h ≥ 1`, the reduced incidence check
+permits singleton coefficients with two-adic valuation at most
+`h`, and pairs of equal absolute coefficients with valuation
+less than `h`. For a dual solution modulo `2^(h+1)`, the
+singleton condition forces an even residue. The paired
+condition gives a signed relation modulo four after cancelling
+the common coefficient. The parity-preserving rounding
+therefore gives an exact annihilator in both cases. The
+decomposition into this integral vector and twice a modular
+annihilator works down to the starting exponent.
+[Checked incidence and rounding](../Proofs/TwoPowerCongruenceZeroRelations.lean)
+
+For a finite threshold `e ≥ h`, the order is bounded by the
+number of nonzero targets in an attaining reduced component.
+The signed pair reduction preserves the threshold, so this
+bounds the braid obstruction using the collapsed matrix.
+The mod-two check admits singleton coefficients of absolute value
+two, and the mod-four check admits pairs with coefficients of absolute
+value two. In the positive width-four discrepancy, the
+mod-four check with at most three targets in each active
+component forces order two.
+[Braid applications](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+In the checked path example, identifying two source columns
+produces a doubled edge. The original columns have support
+three, and the collapsed mod-four profile has four target
+coordinates and threshold two. A second example with
+oppositely signed doubled edges passes the column check for a
+mod-four start and has threshold one. Lean proves both
+thresholds from modular solutions and annihilators. The
+figure-eight at cutoff two still fails the collapsed check.
+Targeted Lean 4.36.0 builds, kernel replay, the incidence
+audits, the permitted-axiom audit, and task lint passed.

@@ -663,6 +663,12 @@ variables per active reduced component. -/
 def canonicalLowerSignedPairTwoColumnOrderBound (b : Braid) (cutoff : Int) : Nat :=
   TwoPowerCongruence.prunedSignedPairTwoColumnOrderBound (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Incidence check and nonzero target count after pruning and signed pair collapse. -/
+def canonicalLowerSignedPairIncidenceProfile (b : Braid) (cutoff : Int)
+    (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
+  TwoPowerCongruence.prunedSignedPairIncidenceProfile
+    (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff) baseExponent
+
 /-- States in the surviving lower rows, in the original order. -/
 def canonicalLowerPrunedTargets (b : Braid) (cutoff : Int) : List (State b.word) :=
   (TwoPowerCongruence.prunedIndices (lowerMatrix b cutoff) (lowerTarget b cutoff)).1.map
@@ -783,6 +789,15 @@ theorem canonicalLowerCongruenceThreshold_signedPair_two_column_order_bound (b :
   exact TwoPowerCongruence.threshold_order_bound_for_two_columns_after_signedPair_collapse
     (lowerMatrix b cutoff) (lowerTarget b cutoff) width (lowerMatrix_unit b cutoff)
     (lowerTarget_unit b cutoff) (lowerMatrix_canonical_target_unique b cutoff) e finite positive
+
+theorem canonicalLowerCongruenceThreshold_signedPair_incidence_order_bound (b : Braid) (cutoff : Int)
+    (base : Nat) (checked : (canonicalLowerSignedPairIncidenceProfile b cutoff (base+1)).checked = true)
+    (e : Nat) (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (started : base+1 ≤ e) :
+    2^e ≤ (canonicalLowerSignedPairIncidenceProfile b cutoff (base+1)).maxTargets := by
+  simp only [canonicalLowerSignedPairIncidenceProfile,lowerSaddleMatrix_eq] at checked ⊢
+  exact TwoPowerCongruence.threshold_signedPair_incidence_order_bound_after_pruning
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) (lowerMatrix_unit b cutoff)
+    (lowerTarget_unit b cutoff) base checked e finite started
 
 private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
     ¬ TwoPowerCongruence.MatrixTwoSourcePattern (lowerMatrix b cutoff) (lowerTarget b cutoff) := by
@@ -1076,6 +1091,25 @@ theorem rationalCanonicalClassAbove_of_pruned_incidence (b : Braid) (knot : IsKn
   have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) exponent
   exact (Nat.not_le_of_lt count) (Nat.le_trans compare bound)
 
+/-- After signed pair collapse, an incidence check lifts a canonical
+congruence rationally when its modulus exceeds the target count. -/
+theorem rationalCanonicalClassAbove_of_signedPair_incidence (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (base : Nat)
+    (checked : (canonicalLowerSignedPairIncidenceProfile b cutoff (base+1)).checked = true)
+    (count : (canonicalLowerSignedPairIncidenceProfile b cutoff (base+1)).maxTargets < 2^(base+1))
+    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff := by
+  apply Classical.byContradiction
+  intro excluded
+  obtain ⟨e,finite⟩ := canonicalLowerCongruenceThreshold_finite_of_rational_exclusion b knot cutoff excluded
+  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff base).mp modular
+  have started : base+1 ≤ e := by
+    simpa only [finite,TwoPowerCongruence.Allows] using
+      (canonicalLowerCongruenceThreshold_spec b knot cutoff (base+1)).mp lower
+  have bound := canonicalLowerCongruenceThreshold_signedPair_incidence_order_bound
+    b cutoff base checked e finite started
+  have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) started
+  exact (Nat.not_le_of_lt count) (Nat.le_trans compare bound)
+
 private theorem rank_five_width_four_filtration_agreement_of_oriented_lift
     (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
@@ -1143,6 +1177,27 @@ theorem rank_five_width_four_filtration_agreement_of_pruned_incidence
       canonicalLowerPrunedActiveTargetCount c 2 ≤ 1 :=
     orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
   exact rationalCanonicalClassAbove_of_pruned_incidence c knotC 2 0 incidence (by omega)
+    ((canonicalAboveModTwoPower_one_iff c knotC 2).mpr binary)
+
+/-- The signed pair incidence checks at cutoff two in the two
+orientations certify filtration agreement in the narrow rank-five case. -/
+theorem rank_five_width_four_filtration_agreement_of_signedPair_incidence
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (checked : (canonicalLowerSignedPairIncidenceProfile b 2 1).checked = true ∧
+      (canonicalLowerSignedPairIncidenceProfile b 2 1).maxTargets ≤ 1)
+    (checkedMirror : (canonicalLowerSignedPairIncidenceProfile (MirrorCube.mirror b) 2 1).checked = true ∧
+      (canonicalLowerSignedPairIncidenceProfile (MirrorCube.mirror b) 2 1).maxTargets ≤ 1) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  apply rank_five_width_four_filtration_agreement_of_oriented_lift b knot unit rank ten lo bounds
+  intro c knotC orientation binary
+  obtain ⟨incidence,count⟩ : (canonicalLowerSignedPairIncidenceProfile c 2 1).checked = true ∧
+      (canonicalLowerSignedPairIncidenceProfile c 2 1).maxTargets ≤ 1 :=
+    orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
+  exact rationalCanonicalClassAbove_of_signedPair_incidence c knotC 2 0 incidence
+    (by change (canonicalLowerSignedPairIncidenceProfile c 2 1).maxTargets < 2; omega)
     ((canonicalAboveModTwoPower_one_iff c knotC 2).mpr binary)
 
 /-- In the positive scalar discrepancy, the computed threshold is
@@ -1257,6 +1312,30 @@ theorem positive_upper_order_two_of_pruned_incidence (b : Braid) (knot : IsKnot 
   have one : e = 1 := by
     suffices ¬ 2 ≤ e by omega
     intro two
+    have four : 4 ≤ 2^e := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) two
+    omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- The mod-four incidence check after signed pair collapse forces order
+two in the positive discrepancy when active components have at most
+three nonzero targets. -/
+theorem positive_upper_order_two_of_signedPair_incidence (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (checked : (canonicalLowerSignedPairIncidenceProfile b 2 2).checked = true)
+    (count : (canonicalLowerSignedPairIncidenceProfile b 2 2).maxTargets ≤ 3) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have one : e = 1 := by
+    suffices ¬ 2 ≤ e by omega
+    intro two
+    have bound := canonicalLowerCongruenceThreshold_signedPair_incidence_order_bound b 2 1 checked e finite two
+    change 2^e ≤ (canonicalLowerSignedPairIncidenceProfile b 2 2).maxTargets at bound
     have four : 4 ≤ 2^e := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) two
     omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩

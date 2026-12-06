@@ -529,6 +529,29 @@ private theorem odd_mul_dvd (j : Nat) (a z : Int) (ha : a % 2 = 1) :
     simpa only [Int.sub_mul, Int.one_mul, Int.mul_assoc, Int.sub_add_cancel] using sum
   · exact Int.dvd_mul_of_dvd_right
 
+theorem two_pow_dvd_of_le {j k : Nat} (le : j ≤ k) : (2 : Int)^j ∣ (2 : Int)^k :=
+  ⟨(2 : Int)^(k - j),by rw [← Int.pow_add]; congr 1; omega⟩
+
+/-- Cancel a coefficient known to have at most `v` factors of two
+from a product divisible by `2^(v+j)`. -/
+theorem two_pow_dvd_of_mul_of_not_dvd (v j : Nat) (d x : Int)
+    (bounded : ¬ (2 : Int)^(v+1) ∣ d) (product : (2 : Int)^(v+j) ∣ d*x) : (2 : Int)^j ∣ x := by
+  induction v generalizing d with
+  | zero =>
+    have oddD : d % 2 = 1 := by
+      have nonzero : d % 2 ≠ 0 := fun h => bounded (by simpa using Int.dvd_iff_emod_eq_zero.mpr h)
+      omega
+    exact (odd_mul_dvd j d x oddD).mp (by simpa only [Nat.zero_add] using product)
+  | succ v ih =>
+    by_cases oddD : d % 2 = 1
+    · exact Int.dvd_trans (two_pow_dvd_of_le (by omega)) ((odd_mul_dvd _ d x oddD).mp product)
+    · have double := even_of_not_odd d (fun h => oddD (beq_iff_eq.mp h))
+      rw [double,Int.pow_succ ((2 : Int)) (v+1),Int.mul_comm ((2 : Int)^(v+1)) 2,
+        even_multiple_iff] at bounded
+      rw [show v+1+j = (v+j)+1 by omega,Int.pow_succ ((2 : Int)) (v+j),
+        Int.mul_comm ((2 : Int)^(v+j)) 2,double,Int.mul_assoc,even_multiple_iff] at product
+      exact ih (d / 2) bounded product
+
 private theorem zero_soluble (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
     Soluble 0 rows a b :=
   ⟨fun _ => 0, fun _ _ => by simp⟩

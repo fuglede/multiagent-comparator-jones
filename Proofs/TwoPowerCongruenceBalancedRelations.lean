@@ -485,6 +485,26 @@ theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (
     ← threshold_valid,← threshold_valid]
   exact signedPairCollapse_soluble_iff a b unitMatrix j
 
+/-- Check incidence in the signed pair reduction, where the coefficients
+need not be units. -/
+def signedPairIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (baseExponent : Nat) : IncidenceProfile :=
+  let packed := signedPairPackedSystem a b
+  activeIncidenceProfile packed.1 packed.2 baseExponent
+
+theorem threshold_signedPair_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (base : Nat) (checked : (signedPairIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (signedPairIncidenceProfile a b (base+1)).maxTargets := by
+  have collapsed : threshold r _ (signedPairCollapseMatrix a b) b = some e := by
+    rw [← componentThreshold_eq_threshold,← signedPairCollapseThreshold_eq_components,
+      signedPairCollapseThreshold_eq_threshold a b unitMatrix]
+    exact finite
+  simp only [signedPairIncidenceProfile,signedPairPackedSystem_eq] at checked ⊢
+  exact threshold_checked_incidence_order_bound_of_active_blocks (signedPairCollapseMatrix a b) b
+    unitTarget base checked e collapsed started
+
 /-- Number of original columns represented by a reduced variable. -/
 def signedPairClassSize (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (j : Fin (signedPairColumnCount a b)) : Nat :=
