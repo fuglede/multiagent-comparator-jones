@@ -7,25 +7,40 @@ namespace Jones.Khovanov.ConcreteCube
 
 open ChainBasis ResolutionComponents
 
+private def prefixBit (bit : Bool) (tail : Fin n → Bool) : Fin (n+1) → Bool :=
+  Fin.cases bit tail
+
+private def prefixBitCompiled (bit : Bool) (tail : Fin n → Bool) (i : Fin (n+1)) : Bool :=
+  if zero : i.val = 0 then bit
+  else tail ⟨i.val-1,by have := i.isLt; omega⟩
+
+-- Fin.cases reduces by induction on the index. Reading a generated resolution
+-- needs only the zero test and one read from the tail.
+@[csimp] private theorem prefixBit_csimp : @prefixBit = @prefixBitCompiled := by
+  funext n bit tail i
+  refine Fin.cases ?_ (fun j => ?_) i
+  · simp [prefixBit,prefixBitCompiled]
+  · simp [prefixBit,prefixBitCompiled]
+
 private def bitsAtHeight : (n k : Nat) → List (Fin n → Bool)
   | 0, k => if k = 0 then [Fin.elim0] else []
   | n + 1, k =>
     if n + 1 < k then []
-    else (bitsAtHeight n k).map (fun tail => Fin.cases false tail) ++
-      (if k = 0 then [] else (bitsAtHeight n (k - 1)).map (fun tail => Fin.cases true tail))
+    else (bitsAtHeight n k).map (prefixBit false) ++
+      (if k = 0 then [] else (bitsAtHeight n (k - 1)).map (prefixBit true))
 
 private theorem mem_prefix {n : Nat} (xs : List (Fin n → Bool)) (add : Bool) (bits : Fin (n + 1) → Bool) :
-    bits ∈ xs.map (fun tail => Fin.cases add tail) ↔ bits 0 = add ∧ (fun i => bits i.succ) ∈ xs := by
+    bits ∈ xs.map (prefixBit add) ↔ bits 0 = add ∧ (fun i => bits i.succ) ∈ xs := by
   constructor
   · intro hm
     obtain ⟨tail,member,rfl⟩ := List.mem_map.mp hm
-    simpa using member
+    simpa [prefixBit] using member
   · rintro ⟨first,tail⟩
     refine List.mem_map.mpr ⟨_,tail,?_⟩
     funext j
     refine Fin.cases ?_ (fun _ => ?_) j
-    · simpa using first.symm
-    · simp
+    · simpa [prefixBit] using first.symm
+    · simp [prefixBit]
 
 private theorem codeHeight_split {n : Nat} (bits : Fin (n + 1) → Bool) :
     codeHeight bits = codeHeight (fun i => bits i.succ) + (if bits 0 then 1 else 0) := by
@@ -54,7 +69,7 @@ private theorem bitsAtHeight_nodup (n k : Nat) : (bitsAtHeight n k).Nodup := by
   | zero => by_cases empty : k = 0 <;> simp [bitsAtHeight, empty]
   | succ n ih =>
     have prefix_nodup (height : Nat) (bit : Bool) :
-        ((bitsAtHeight n height).map (fun tail => (Fin.cases bit tail : Fin (n+1) → Bool))).Nodup := by
+        ((bitsAtHeight n height).map (prefixBit bit)).Nodup := by
       apply List.pairwise_map.mpr
       exact (ih height).imp (fun ne same => ne (funext fun j => congrFun same j.succ))
     by_cases tooHigh : n + 1 < k
