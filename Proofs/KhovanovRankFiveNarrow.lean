@@ -18,11 +18,11 @@ def edgeStart (p : QuantumPair) : Int :=
 def edgeEnd (p : QuantumPair) : Int :=
   if p.source.1 % 2 = 0 then p.target.2 else p.source.2
 
-private theorem edge_not_loop (p : QuantumPair) : edgeStart p ≠ edgeEnd p := by
+theorem edge_not_loop (p : QuantumPair) : edgeStart p ≠ edgeEnd p := by
   have rise := p.quantumRise
   by_cases even : p.source.1 % 2 = 0 <;> simp [edgeStart,edgeEnd,even] <;> omega
 
-private theorem contribution_eq_edge (p : QuantumPair) (q : Int) :
+theorem contribution_eq_edge (p : QuantumPair) (q : Int) :
     p.eulerContribution q = quantumIndicator q (edgeStart p) - quantumIndicator q (edgeEnd p) := by
   by_cases even : p.source.1 % 2 = 0
   · simp [QuantumPair.eulerContribution, paritySign,edgeStart,edgeEnd,quantumIndicator,even]

@@ -39,7 +39,7 @@ private theorem paritySign_nonzero (h : Int) : paritySign h ≠ 0 := by
   unfold paritySign
   split <;> omega
 
-private theorem table_of_two {powers : Fin 2 → Nat} (grades : PolynomialPivotDegrees 1 powers)
+theorem table_of_two {powers : Fin 2 → Nat} (grades : PolynomialPivotDegrees 1 powers)
     {g : Int × Int} (free : grades.free = [g]) :
     grades.table = [g, grades.source 0, grades.target 0, grades.source 1, grades.target 1] := by
   unfold PolynomialPivotDegrees.table
@@ -152,16 +152,17 @@ private theorem quantum_path_of_nonzero_level {powers : Fin 2 → Nat} (grades :
   rw [unitCoefficient] at atQ
   omega
 
-/-- The rational rank-five pivot constraints with their homogeneous
-basis of ordinary reduced homology. -/
-theorem rank_five_rational_pivot_degrees_with_basis (b : Braid) (knot : IsKnot b)
+/-- The two rational torsion pairs, together with the ordinary basis
+and the canonical filtration level read from the same pivots. -/
+theorem rank_five_rational_pivot_degrees_with_filtration (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (reducedRank : (reducedComplex b.word).HasRank 5)
     (unreducedRank : (unreducedComplex b.word).HasRank 10) :
-    ∃ (powers : Fin 2 → Nat) (grades : PolynomialPivotDegrees 1 powers) (h s : Int),
+    let s := rationalCanonicalLevel b knot
+    ∃ (powers : Fin 2 → Nat) (grades : PolynomialPivotDegrees 1 powers),
       Nonempty (CyclicHomologyComparison b.word powers) ∧
       Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word) ConcreteCube.State.bidegree grades.table) ∧
       (∀ i, 2 ≤ powers i) ∧
-      grades.free = [(h,s)] ∧ h = 0 ∧
+      grades.free = [(0,s)] ∧
       (∀ q, rankEulerCoefficient grades.table q = oneCoefficient q) ∧
       s = 2 * (paritySign (grades.source 0).1 * (powers 0 : Int) +
         paritySign (grades.source 1).1 * (powers 1 : Int)) ∧
@@ -170,7 +171,10 @@ theorem rank_five_rational_pivot_degrees_with_basis (b : Braid) (knot : IsKnot b
       (s ≠ 0 →
         (grades.positiveEnd 0 = 0 ∧ grades.negativeEnd 0 = grades.positiveEnd 1 ∧ grades.negativeEnd 1 = s) ∨
         (grades.positiveEnd 1 = 0 ∧ grades.negativeEnd 1 = grades.positiveEnd 0 ∧ grades.negativeEnd 0 = s)) := by
-  obtain ⟨m,powers,grades,euler,basis,⟨s,free⟩,positive,⟨comparison⟩⟩ := exists_cyclicHomologyComparison_with_basis b knot
+  obtain ⟨m,powers,grades,euler,basis,⟨s,free,threshold⟩,positive,⟨comparison⟩⟩ :=
+    exists_cyclicHomologyComparison_with_filtration b knot
+  dsimp only
+  rw [rationalCanonicalLevel_eq_of_threshold b knot s threshold]
   have reducedEq := Complex.rank_eq (comparison.reducedCoordinates_of_positive positive) reducedRank
   have two : m = 2 := by omega
   subst m
@@ -195,12 +199,34 @@ theorem rank_five_rational_pivot_degrees_with_basis (b : Braid) (knot : IsKnot b
       paritySign (grades.source 1).1 * (powers 1 : Int)) := by
     by_cases first : (grades.source 0).1 % 2 = 0 <;> by_cases second : (grades.source 1).1 % 2 = 0 <;>
       simp [paritySign, first, second] at moment ⊢ <;> omega
-  refine ⟨powers,grades,0,s,⟨comparison⟩,basis,enough,free,rfl,unitEuler,sEq,?_,?_⟩
+  refine ⟨powers,grades,⟨comparison⟩,basis,enough,free,unitEuler,sEq,?_,?_⟩
   · intro zero
     rw [zero] at free sEq
     exact equal_pairs_of_zero_level grades positive 0 free rfl unitEuler sEq
   · intro nonzero
     exact quantum_path_of_nonzero_level grades positive 0 s free rfl nonzero unitEuler
+
+/-- The rational rank-five pivot constraints with their homogeneous
+basis of ordinary reduced homology. -/
+theorem rank_five_rational_pivot_degrees_with_basis (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (reducedRank : (reducedComplex b.word).HasRank 5)
+    (unreducedRank : (unreducedComplex b.word).HasRank 10) :
+    ∃ (powers : Fin 2 → Nat) (grades : PolynomialPivotDegrees 1 powers) (h s : Int),
+      Nonempty (CyclicHomologyComparison b.word powers) ∧
+      Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word) ConcreteCube.State.bidegree grades.table) ∧
+      (∀ i, 2 ≤ powers i) ∧
+      grades.free = [(h,s)] ∧ h = 0 ∧
+      (∀ q, rankEulerCoefficient grades.table q = oneCoefficient q) ∧
+      s = 2 * (paritySign (grades.source 0).1 * (powers 0 : Int) +
+        paritySign (grades.source 1).1 * (powers 1 : Int)) ∧
+      (s = 0 → powers 0 = powers 1 ∧ (grades.source 0).2 = (grades.source 1).2 ∧
+        paritySign (grades.source 0).1 = -paritySign (grades.source 1).1) ∧
+      (s ≠ 0 →
+        (grades.positiveEnd 0 = 0 ∧ grades.negativeEnd 0 = grades.positiveEnd 1 ∧ grades.negativeEnd 1 = s) ∨
+        (grades.positiveEnd 1 = 0 ∧ grades.negativeEnd 1 = grades.positiveEnd 0 ∧ grades.negativeEnd 0 = s)) := by
+  obtain ⟨powers,grades,comparison,basis,enough,free,euler,moment,zeroLevel,path⟩ :=
+    rank_five_rational_pivot_degrees_with_filtration b knot unit reducedRank unreducedRank
+  exact ⟨powers,grades,0,rationalCanonicalLevel b knot,comparison,basis,enough,free,rfl,euler,moment,zeroLevel,path⟩
 
 /-- At reduced rational rank five and unreduced rational rank ten,
 unit Jones constrains the degrees and orders of the two torsion pairs.
