@@ -111,13 +111,13 @@ private def shiftWord (n : Nat) : Nat → (w : Word) → Option (AtWidth n w)
     let last ← shiftWord n k first.val
     return ⟨last.val,first.property.trans last.property⟩
 
-private def replacePair (n : Nat) (w : Word) (cut : Nat) (replacement : Word) :
+private def replacePrefix (n : Nat) (w : Word) (cut count : Nat) (replacement : Word) :
     Option (AtWidth n w) :=
   let rotated := cycle w cut
-  let rest := rotated.drop 2
-  if checked : check 500 180 (realize n (rotated.take 2)) (realize n replacement) = true then
+  let rest := rotated.drop count
+  if checked : check 500 180 (realize n (rotated.take count)) (realize n replacement) = true then
     some ⟨replacement ++ rest,by
-      have source : realize n (rotated.take 2) ++ realize n rest = realize n rotated := by
+      have source : realize n (rotated.take count) ++ realize n rest = realize n rotated := by
         rw [← realize_append,List.take_append_drop]
       have rewrite := (check_sound _ _ _ _ checked).context [] (realize n rest)
       exact (cycle_sound n w cut).trans (by
@@ -180,6 +180,7 @@ inductive Edit where
   | turn (steps cut : Nat)
   | trim (vertex : Nat)
   | stabilize (cut : Nat) (sign : Sign)
+  | insert (cut : Nat) (band : Band)
 
 private structure Reached (n : Nat) (word : Word) where
   gaps : Nat
@@ -188,7 +189,7 @@ private structure Reached (n : Nat) (word : Word) where
 
 private def perform (n : Nat) (w : Word) : Edit → Option (Reached n w)
   | .rewrite cut replacement =>
-    (replacePair n w cut replacement).map fun v => ⟨n,v.val,v.property⟩
+    (replacePrefix n w cut 2 replacement).map fun v => ⟨n,v.val,v.property⟩
   | .turn steps cut => do
     let v ← shiftWord n (steps % (n+1)) (cycle w cut)
     return ⟨n,v.val,(cycle_sound n w cut).trans v.property⟩
@@ -202,6 +203,9 @@ private def perform (n : Nat) (w : Word) : Edit → Option (Reached n w)
       let small ← trimLast k shifted.val
       let result ← shiftWord k (vertex % (k+1)) small.val
       return ⟨k,result.val,shifted.property.trans (small.property.trans result.property)⟩
+  | .insert cut band =>
+    let inverseBand := {band with sign := band.sign.flip}
+    (replacePrefix n w cut 0 [band,inverseBand]).map fun v => ⟨n,v.val,v.property⟩
 
 private def replay (n : Nat) (w : Word) : List Edit → Option (Reached n w)
   | [] => some ⟨n,w,.refl _⟩

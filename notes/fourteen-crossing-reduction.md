@@ -100,3 +100,23 @@ verified list for every stem batch. The multiplicity lemma chooses any
 generator with at least seven crossings. Five of the six extra crossings
 then use that generator, leaving one extra crossing to place. Lean checks
 all sixteen placements against the explicit covers and the reflection bound.
+
+Three more profiles with a generator occurring six times use the checked
+last-trace tables and indexed signing checks.
+
+| Multiplicities | Unsigned orders | Artin replays | Band replays |
+| --- | ---: | ---: | ---: |
+| `[2,3,6,3]` | 55 | 117 | 12 |
+| `[4,2,6,2]` | 114 | 113 | 1 |
+| `[4,6,2,2]` | 218 | 12 | 2 |
+
+The `[3,6,3,2]` profile also has 28 individually checked band replays.
+Two insert a band and its inverse. Each insertion is accepted only after
+the Artin checker proves that the realized pair is equivalent to the empty word.
+
+A cyclic lowering moves an exposed crossing to the other end of the word
+and takes adjacent projection normal form. Lean proves that an accepted
+sequence lifts to a fixed-width, fixed-length Markov equivalence for every
+signing. A strictly lower normal order contradicts the least-order condition
+in the unsigned reduction. The checked paths exclude 231 orders of
+`[3,6,3,2]` and 55 of `[2,4,6,2]` before the signing checks.

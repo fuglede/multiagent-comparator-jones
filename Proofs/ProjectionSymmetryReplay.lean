@@ -39,6 +39,34 @@ private theorem commute_of_same_normalOrder (w : BraidWord n) (target : List Nat
   · intro i positive inside
     rw [← tracesT i positive inside, same, tracesW i positive inside]
 
+/-- The two unsigned moves that lift to fixed-width Markov equivalences. -/
+def SymmetryMove.isMarkov : SymmetryMove → Bool
+  | .rotate _ | .commute _ => true
+  | .reflect | .reverse => false
+
+private theorem SymmetryMove.markov_lift (step : SymmetryMove) (w : BraidWord n)
+    (allowed : step.isMarkov = true) {target : List Nat}
+    (checked : step.apply n (unsigned w) = some target) :
+    ∃ v : BraidWord n, unsigned v = target ∧ v.Perm w ∧ MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩ := by
+  cases step with
+  | rotate cut =>
+    have move := MarkovStep.cycle (w.take cut) (w.drop cut)
+    rw [List.take_append_drop] at move
+    exact ⟨w.drop cut ++ w.take cut,
+      by simpa only [unsigned,List.map_append,List.map_drop,List.map_take] using Option.some.inj checked,
+      List.perm_append_comm.trans (by rw [List.take_append_drop]), .step move⟩
+  | commute order =>
+    change (if order.all (fun i => decide (i < n)) && normalOrder n order == normalOrder n (unsigned w)
+      then some order else none) = some target at checked
+    split at checked
+    · rename_i passed
+      obtain ⟨bounded,same⟩ := Bool.and_eq_true_iff.mp passed
+      have bound : ∀ i ∈ order, i < n := fun i member => of_decide_eq_true (List.all_eq_true.mp bounded i member)
+      obtain ⟨v,form,perm,move⟩ := commute_of_same_normalOrder w order bound (beq_iff_eq.mp same)
+      exact ⟨v,form.trans (Option.some.inj checked),perm,move.markov⟩
+    · simp at checked
+  | reflect | reverse => cases allowed
+
 private theorem SymmetryMove.sound_withEnds (step : SymmetryMove) (w : BraidWord n) (target : List Nat)
     (checked : step.apply n (unsigned w) = some target)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
@@ -54,21 +82,11 @@ private theorem SymmetryMove.sound_withEnds (step : SymmetryMove) (w : BraidWord
       ⟨move.symm.trans,move.trans⟩,checkEnds_perm perm⟩
   cases step with
   | rotate cut =>
-    have move := MarkovStep.cycle (w.take cut) (w.drop cut)
-    rw [List.take_append_drop] at move
-    exact byMarkov (w.drop cut ++ w.take cut)
-      (by simpa only [unsigned,List.map_append,List.map_drop,List.map_take] using Option.some.inj checked)
-      (List.perm_append_comm.trans (by rw [List.take_append_drop])) (.step move)
+    obtain ⟨v,form,perm,move⟩ := (SymmetryMove.rotate cut).markov_lift w rfl checked
+    exact byMarkov v form perm move
   | commute order =>
-    change (if order.all (fun i => decide (i < n)) && normalOrder n order == normalOrder n (unsigned w)
-      then some order else none) = some target at checked
-    split at checked
-    · rename_i passed
-      obtain ⟨bounded,same⟩ := Bool.and_eq_true_iff.mp passed
-      have bound : ∀ i ∈ order, i < n := fun i hi => of_decide_eq_true (List.all_eq_true.mp bounded i hi)
-      obtain ⟨v,indices,perm,move⟩ := commute_of_same_normalOrder w order bound (beq_iff_eq.mp same)
-      exact byMarkov v (indices.trans (Option.some.inj checked)) perm move.markov
-    · simp at checked
+    obtain ⟨v,form,perm,move⟩ := (SymmetryMove.commute order).markov_lift w rfl checked
+    exact byMarkov v form perm move
   | reflect =>
     exact ⟨w.map HorizontalReflection.reflectCrossing,
       (reflection_indices w).trans (Option.some.inj checked),List.length_map _,
@@ -91,6 +109,22 @@ theorem SymmetryMove.sound (step : SymmetryMove) (w : BraidWord n) (target : Lis
 def replaySymmetry (n : Nat) : List SymmetryMove → List Nat → Option (List Nat)
   | [], w => some w
   | step :: steps, w => (step.apply n w).bind (replaySymmetry n steps)
+
+theorem replaySymmetry_markov (steps : List SymmetryMove) (w : BraidWord n)
+    (allowed : steps.all SymmetryMove.isMarkov = true) {target : List Nat}
+    (checked : replaySymmetry n steps (unsigned w) = some target) :
+    ∃ v : BraidWord n, unsigned v = target ∧ v.Perm w ∧ MarkovEquivalent ⟨n,w⟩ ⟨n,v⟩ := by
+  induction steps generalizing w with
+  | nil => exact ⟨w,Option.some.inj checked,.refl _, .refl _⟩
+  | cons step steps ih =>
+    obtain ⟨first,rest⟩ := Bool.and_eq_true_iff.mp allowed
+    cases h : step.apply n (unsigned w) with
+    | none => simp [replaySymmetry,h] at checked
+    | some middle =>
+      obtain ⟨u,form,perm,move⟩ := step.markov_lift w first h
+      rw [replaySymmetry,h,← form] at checked
+      obtain ⟨v,targetEq,laterPerm,laterMove⟩ := ih u rest checked
+      exact ⟨v,targetEq,laterPerm.trans perm,move.trans laterMove⟩
 
 theorem replaySymmetry_sound_withEnds (steps : List SymmetryMove) (w : BraidWord n) (target : List Nat)
     (checked : replaySymmetry n steps (unsigned w) = some target)

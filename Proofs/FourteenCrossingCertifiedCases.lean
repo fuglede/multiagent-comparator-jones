@@ -1,3 +1,4 @@
+import Proofs.FourteenCrossingCyclicExclusions
 import Proofs.FourteenCrossingFiveBandCases
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five2255EmptyCover
@@ -5,6 +6,7 @@ import Proofs.FourteenCrossingProfiles.Five2264EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2273OrderCover
 import Proofs.FourteenCrossingProfiles.Five2282OrderCover
 import Proofs.FourteenCrossingProfiles.Five2354EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2363OrderCover
 import Proofs.FourteenCrossingProfiles.Five2372OrderCover
 import Proofs.FourteenCrossingProfiles.Five2444EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2633OrderCover
@@ -18,9 +20,11 @@ import Proofs.FourteenCrossingProfiles.Five3623OrderCover
 import Proofs.FourteenCrossingProfiles.Five3722OrderCover
 import Proofs.FourteenCrossingProfiles.Five4235OrderCover
 import Proofs.FourteenCrossingProfiles.Five4244OrderCover
+import Proofs.FourteenCrossingProfiles.Five4262OrderCover
 import Proofs.FourteenCrossingProfiles.Five4325OrderCover
 import Proofs.FourteenCrossingProfiles.Five4424OrderCover
 import Proofs.FourteenCrossingProfiles.Five4523OrderCover
+import Proofs.FourteenCrossingProfiles.Five4622OrderCover
 import Proofs.FourteenCrossingProfiles.Five5225OrderCover
 import Proofs.FourteenCrossingProfiles.Five5234OrderCover
 import Proofs.FourteenCrossingProfiles.Five5252OrderCover
@@ -108,6 +112,9 @@ private def fiveCases : List FiveProfileCertificate := [
   ⟨[2,7,3,2],Five2732.hints,Five2732.hints_checked,Five2732.covered⟩,
   ⟨[4,5,2,3],Five4523.hints,Five4523.hints_checked,Five4523.covered⟩,
   ⟨[3,2,7,2],Five3272.hints,Five3272.hints_checked,Five3272.covered⟩,
+  ⟨[2,3,6,3],Five2363.hints,Five2363.hints_checked,Five2363.covered⟩,
+  ⟨[4,2,6,2],Five4262.hints,Five4262.hints_checked,Five4262.covered⟩,
+  ⟨[4,6,2,2],Five4622.hints,Five4622.hints_checked,Five4622.covered⟩,
   emptyFiveCase [2,2,5,5] Five2255.orders_eq_nil,
   emptyFiveCase [2,2,6,4] Five2264.orders_eq_nil,
   emptyFiveCase [2,3,5,4] Five2354.orders_eq_nil,
@@ -292,6 +299,35 @@ theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14
 def certifiedOrders (n : Nat) : List (List Nat) :=
   if n = 6 then [Seven422222Order.order,Seven322223.third] else []
 
+/-- Restrict fourteen crossings after removing orders with a checked cyclic lowering. -/
+theorem reduce_to_unresolved_orders_without_cyclic_lowering (b : Braid) (length : b.word.length ≤ 14)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfiles n ∧
+      ∃ r ∈ ordersFor n p, r ∉ cyclicExclusions n ∧ r ∉ certifiedOrders n ∧
+      ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
+        (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_to_packed_signings_avoiding (fun n r => r ∈ cyclicExclusions n)
+      (fun w least listed => not_least_of_cyclicExclusion w listed least)
+      profileHints (fun n _ p _ r _ => profileHints_checked n p r) b length knot unit with done |
+    ⟨n,width,p,profile,r,listed,unlowered,w,eligible,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · by_cases covered : p ∈ certifiedProfiles n
+    · exact .inl (equiv.mpr (certifiedProfiles_sound n p covered r listed w eligible wKnot wUnit))
+    by_cases verified : (⟨n,w⟩ : Braid) ∈ certifiedSignings
+    · exact .inl (equiv.mpr (certifiedSignings_sound _ verified wKnot wUnit))
+    by_cases resolved : r ∈ certifiedOrders n
+    · rcases width with rfl | rfl
+      · simp [certifiedOrders] at resolved
+      · have options : r = Seven422222Order.order ∨ r = Seven322223.third := by
+          simpa [certifiedOrders] using resolved
+        rcases options with rfl | rfl
+        · exact .inl (equiv.mpr (Seven422222Order.detects eligible wKnot wUnit))
+        · exact .inl (equiv.mpr (Seven322223.Third.detects eligible wKnot wUnit))
+    · exact .inr ⟨n,width,p,profile,covered,r,listed,unlowered,resolved,
+        w,eligible,verified,wKnot,wUnit,equiv⟩
+
 /-- Restrict either fourteen-crossing width to the unchecked profiles and orders. -/
 theorem reduce_to_unresolved_orders (b : Braid) (length : b.word.length ≤ 14)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
@@ -301,17 +337,9 @@ theorem reduce_to_unresolved_orders (b : Braid) (length : b.word.length ≤ 14)
       ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
         (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
         jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
-  rcases reduce_to_unresolved_signings b length knot unit with done |
-    ⟨n,width,p,profile,uncovered,r,listed,w,eligible,unverified,wKnot,wUnit,equiv⟩
+  rcases reduce_to_unresolved_orders_without_cyclic_lowering b length knot unit with done |
+    ⟨n,width,p,profile,uncovered,r,listed,_,unverified,w,eligible,unresolved,wKnot,wUnit,equiv⟩
   · exact .inl done
-  · by_cases verified : r ∈ certifiedOrders n
-    · rcases width with rfl | rfl
-      · simp [certifiedOrders] at verified
-      · have options : r = Seven422222Order.order ∨ r = Seven322223.third := by
-          simpa [certifiedOrders] using verified
-        rcases options with rfl | rfl
-        · exact .inl (equiv.mpr (Seven422222Order.detects eligible wKnot wUnit))
-        · exact .inl (equiv.mpr (Seven322223.Third.detects eligible wKnot wUnit))
-    · exact .inr ⟨n,width,p,profile,uncovered,r,listed,verified,w,eligible,unverified,wKnot,wUnit,equiv⟩
+  · exact .inr ⟨n,width,p,profile,uncovered,r,listed,unverified,w,eligible,unresolved,wKnot,wUnit,equiv⟩
 
 end Jones.FourteenCrossing

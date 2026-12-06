@@ -146,13 +146,15 @@ theorem transport_packedSigning_by_symmetry (width : n = 4 ∨ n = 6)
 
 /-- Every unresolved fourteen-crossing knot with unit Jones coefficients has a
 representative in the packed cover for a listed multiplicity profile and order. -/
-theorem reduce_to_packed_signings (hints : Nat → List Nat → List Nat → List LoweringHint)
+theorem reduce_to_packed_signings_avoiding (excluded : Nat → List Nat → Prop)
+    (exclusion : ∀ {n} (w : BraidWord n), IsLeastNormal w → ¬ excluded n (unsigned w))
+    (hints : Nat → List Nat → List Nat → List LoweringHint)
     (checked : ∀ n, (n = 4 ∨ n = 6) → ∀ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n),
       ∀ r ∈ ordersFor n p, (hints n p r).all (checkLoweringHint (decodeIndices n r)) = true)
     (b : Braid) (length : b.word.length ≤ 14) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) :
     IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧ ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n),
-      ∃ r ∈ ordersFor n p, ∃ w ∈ signedPackedCandidates n r (hints n p r), IsKnot ⟨n,w⟩ ∧
+      ∃ r ∈ ordersFor n p, ¬ excluded n r ∧ ∃ w ∈ signedPackedCandidates n r (hints n p r), IsKnot ⟨n,w⟩ ∧
         jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
   rcases reduce_to_unsigned_orders b length knot unit with done |
     ⟨⟨n,w⟩,size,width,orders,least,ends,wKnot,wUnit,equiv⟩
@@ -165,6 +167,20 @@ theorem reduce_to_packed_signings (hints : Nat → List Nat → List Nat → Lis
     done | ⟨v,listed,vKnot,vUnit,vSame⟩
   · exact .inl (equiv.mpr done)
   have packed := mem_signedPackedCandidates_of_unit width listed vUnit
-  exact .inr ⟨n,width,p,profile,_,order,v,packed,vKnot,vUnit,equiv.trans vSame⟩
+  exact .inr ⟨n,width,p,profile,_,order,exclusion w least,v,packed,vKnot,vUnit,equiv.trans vSame⟩
+
+theorem reduce_to_packed_signings (hints : Nat → List Nat → List Nat → List LoweringHint)
+    (checked : ∀ n, (n = 4 ∨ n = 6) → ∀ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n),
+      ∀ r ∈ ordersFor n p, (hints n p r).all (checkLoweringHint (decodeIndices n r)) = true)
+    (b : Braid) (length : b.word.length ≤ 14) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧ ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n),
+      ∃ r ∈ ordersFor n p, ∃ w ∈ signedPackedCandidates n r (hints n p r), IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_to_packed_signings_avoiding (fun _ _ => False) (fun _ _ => id)
+      hints checked b length knot unit with done |
+    ⟨n,width,p,profile,r,order,_,w,packed,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · exact .inr ⟨n,width,p,profile,r,order,w,packed,wKnot,wUnit,equiv⟩
 
 end Jones.FourteenCrossing
