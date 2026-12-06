@@ -43,7 +43,27 @@ one is outside its Markov class. Verify the Lean modules with kernel
 replay and audit the axiom dependencies.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean proves that the ordinary reduced Khovanov bidegree table of a braid
+is invariant, with multiplicity, under the entire `MarkovEquivalent`
+relation. The proof covers cycling, Artin moves inside an arbitrary
+word, and both signs of stabilization. It obtains the ordinary graded
+comparison by taking fixed quantum components of the filtered
+chain maps and homotopies. The unknot's table is `[(0, 0)]`.
+
+`homologyRankNontrivial_sound` certifies that a braid whose rank differs
+from one is outside the unknot's Markov class.
+`homologyRankCounterexample_sound` adds the knot-closure and exact
+unit-Jones checks. This gives another way to certify a candidate when
+its canonical Bar–Natan level is zero. The unrestricted challenge remains
+open.
+
+The 16 changed Lean modules compiled with Lean 4.36.0 and passed
+separate kernel replays. The Markov theorem, unknot table, and both
+soundness theorems use only `propext`, `Classical.choice`, and
+`Quot.sound` as applicable. Small `decide +kernel` checks covered the
+unknot, both stabilization signs, both inverse-pair orders with a
+common suffix, the two-component unlink, and the positive trefoil.
+Task lint and whitespace checks passed in the claimed checkout.
 
 ## Log
 - 2026-12-05 agent-khovanov: created
