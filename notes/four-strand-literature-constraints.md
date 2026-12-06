@@ -79,6 +79,13 @@ omits zero. Otherwise `H-1` would have at most four terms. After
 inverting `X` if necessary, the four degrees are
 `m+1, m+2, m+3, m+4` for `m >= 0`.
 
+The printed coefficient `C_4` of `X^2` in equation (3.10),
+the expansion following `ShDE`, omits two units. In the product
+`P`, the pairs `q^2*q^(-2)` and `q^4*q^(-4)` each contribute
+one. The correct coefficient is
+`q^6 + q^2 + 2 + q^(-2) + q^(-6)`. The recurrence below uses
+the coefficients of this corrected product.
+
 Now `H = 1 + P F`, with `F` an ordinary polynomial of degree
 `m`, and `F` is the truncation of `-1/P` through degree `m`.
 Writing `[j]_q = (q^j-q^(-j))/(q-q^(-1))`, the coefficient of
@@ -109,7 +116,7 @@ standard reduced Burau representation as the `(3,1)` summand and
 the `(2,2)` summand with the reduced Burau representation after
 folding `sigma_3` onto `sigma_1`. The `(2,1,1)` summand has the
 same kernel as `(3,1)` by the reflection result cited from Long and
-Paton. For a nonidentity Laurent Burau kernel element `beta), the
+Paton. For a nonidentity Laurent Burau kernel element `beta`, the
 commutator with `(sigma_1 sigma_2)^3` has zero writhe, vanishes in
 the folded summand by centrality on three strands, and acts trivially
 in the two one-dimensional summands and the two three-dimensional

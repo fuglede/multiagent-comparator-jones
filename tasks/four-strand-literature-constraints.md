@@ -93,6 +93,8 @@ checks the hypotheses and normalizations of the four-strand
 HOMFLY-PT and Burau constraints against the cited sources. Positive
 Laurent interpolation supplies the support count in the KLS
 argument and justifies exhaustion by its two polynomial families.
+The audit records the missing constant two in the printed middle
+coefficient of the KLS four-factor product.
 The audit flags Bigelow's omitted commutator step, checks the
 noncentrality condition in Ito's route, and records the limited
 normal-form scope and density inference of Datta's preprint.
