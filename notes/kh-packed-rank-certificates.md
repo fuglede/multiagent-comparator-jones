@@ -566,3 +566,34 @@ Exact square checks passed on two short three-strand examples and
 the positive two-strand trefoil. The positive three-strand example
 has a nonzero individual two-step correction path, so it exercises
 cancellation of signed terms.
+
+## Exactness of the polynomial specialization on homology
+
+The [homology sequence](../Proofs/KhovanovRationalBarNatanExact.lean)
+applies the short exact sequences for multiplication by \(H\) and
+\(H^2\) to the concrete signed braid complexes. The
+[exactness proof](../Proofs/KhovanovRationalHomologyExact.lean)
+constructs the connecting class by differentiating a cochain lift
+and dividing by the indicated multiplication map. It proves
+independence of the lift, rational linearity, and exactness at each
+of the three homology groups. In particular, the cokernel of
+multiplication on polynomial homology injects into the homology
+of the quotient, which surjects onto the kernel of that same
+multiplication on polynomial homology.
+
+For the reduced quotient, a constant lift shows that the
+connecting class is represented by the constant lift of the signed
+first correction of the cycle. Reducing the connecting class again
+at \(H=0\) gives the rational first correction on ordinary reduced
+homology. For the unreduced quotient, the connecting class is
+represented by the constant lift of the correction applied to the
+linear H coefficient in the checked marked basis. The connecting
+maps have bidegrees \((1,2)\) and \((1,3)\) respectively, with the
+latter using the unreduced normalization.
+
+Lean 4.36.0 kernel replays and the permitted-axiom audit passed. A
+small two-coordinate complex checks that the connecting class can
+be nonzero and agrees with the class read from an explicit lift.
+These exact sequences give the homological comparison needed to
+apply cyclic summand calculations once a decomposition of
+polynomial homology is supplied.

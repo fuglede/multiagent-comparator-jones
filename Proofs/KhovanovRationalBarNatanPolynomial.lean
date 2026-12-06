@@ -194,25 +194,62 @@ theorem truncateTwo_eq_iff (u v : PolynomialCochain word) :
     (sub (u.coeff 0) (scale 1 (v.coeff 0)), sub (u.coeff 1) (scale 1 (v.coeff 1))) = (zero, zero)
   simp only [Prod.mk.injEq, cochain_sub_self_iff]
 
-theorem truncateTwo_surjective : Function.Surjective (truncateTwo (word := word)) := by
-  rintro ⟨u,v⟩
-  let w : PolynomialCochain word := {
-    coeff := fun k => match k with
-      | 0 => u
-      | 1 => v
-      | _ + 2 => zero
-    finite := by
-      refine ⟨2, ?_⟩
-      rintro (_ | _ | k) hk
-      · omega
-      · omega
-      · rfl }
-  exact ⟨w, rfl⟩
+/-- Lift the constant and linear coefficients, setting higher coefficients to zero. -/
+def liftTwo (w : TruncatedCochain word) : PolynomialCochain word where
+  coeff
+    | 0 => w.1
+    | 1 => w.2
+    | _ + 2 => zero
+  finite := by
+    refine ⟨2, ?_⟩
+    rintro (_ | _ | k) hk
+    · omega
+    · omega
+    · rfl
 
-theorem truncateOne_surjective : Function.Surjective (truncateOne (word := word)) := by
-  intro u
-  obtain ⟨v, eq⟩ := truncateTwo_surjective (u, zero)
-  exact ⟨v, congrArg Prod.fst eq⟩
+/-- Lift a reduced cochain as a constant polynomial. -/
+def liftOne (u : ReducedCochain word) : PolynomialCochain word := liftTwo (u, zero)
+
+/-- The derivative of the constant lift of a reduced cycle is H
+times the constant lift of its correction. -/
+theorem differential_liftOne_cycle (u : ReducedCochain word)
+    (closed : ReducedScalars.rationalLinear word u = zero) :
+    differential (liftOne u) = mulH (liftOne (rationalReducedCorrection word u)) := by
+  apply PolynomialCochain.ext
+  funext k
+  rcases k with _ | _ | k
+  · exact closed
+  · change add (ReducedScalars.rationalLinear word zero) (rationalReducedCorrection word u) = _
+    rw [(ReducedScalars.rationalLinear word).map_zero, cochain_zero_add]
+    rfl
+  · cases k <;>
+      change add (ReducedScalars.rationalLinear word zero) (rationalReducedCorrection word zero) = zero <;>
+      rw [(ReducedScalars.rationalLinear word).map_zero, (rationalReducedCorrection word).map_zero,
+        RationalFiltration.add_zero]
+
+/-- The derivative of the lift of a truncated cycle starts in degree
+two, with the correction of its H coefficient. -/
+theorem differential_liftTwo_cycle (u : TruncatedCochain word)
+    (closed : truncatedDifferential word u = (zero, zero)) :
+    differential (liftTwo u) = mulH (mulH (liftOne (rationalReducedCorrection word u.2))) := by
+  apply PolynomialCochain.ext
+  funext k
+  rcases k with _ | _ | _ | k
+  · exact congrArg Prod.fst closed
+  · exact congrArg Prod.snd closed
+  · change add (ReducedScalars.rationalLinear word zero) (rationalReducedCorrection word u.2) = _
+    rw [(ReducedScalars.rationalLinear word).map_zero, cochain_zero_add]
+    rfl
+  · cases k <;>
+      change add (ReducedScalars.rationalLinear word zero) (rationalReducedCorrection word zero) = zero <;>
+      rw [(ReducedScalars.rationalLinear word).map_zero, (rationalReducedCorrection word).map_zero,
+        RationalFiltration.add_zero]
+
+theorem truncateTwo_surjective : Function.Surjective (truncateTwo (word := word)) :=
+  fun u => ⟨liftTwo u, rfl⟩
+
+theorem truncateOne_surjective : Function.Surjective (truncateOne (word := word)) :=
+  fun u => ⟨liftOne u, rfl⟩
 
 /-- The two-coefficient quotient maps directly to the signed unreduced
 rational cube via the checked change of basis. -/
@@ -250,6 +287,47 @@ theorem mulH_supported {degree : Int × Int} {v : PolynomialCochain word} (suppo
     have shift : (degree.1, degree.2 + 2 * (k : Int)) =
         (degree.1, degree.2 - 2 + 2 * (↑(k+1) : Int)) := Prod.ext rfl (by omega)
     exact support k s (fun h => away (h.trans shift))
+
+/-- Dividing a homogeneous H multiple adds two to quantum degree. -/
+theorem supported_of_mulH {degree : Int × Int} {v : PolynomialCochain word} (support : (mulH v).SupportedIn degree) :
+    v.SupportedIn (degree.1, degree.2 + 2) := by
+  intro k s away
+  have shift : (degree.1, degree.2 + 2 * (↑(k+1) : Int)) =
+      (degree.1, degree.2 + 2 + 2 * (k : Int)) := Prod.ext rfl (by omega)
+  exact support (k+1) s (fun h => away (h.trans shift))
+
+/-- A homogeneous reduced cochain has a homogeneous constant lift. -/
+theorem liftOne_supported {degree : Int × Int} {u : ReducedCochain word}
+    (support : ∀ s, s.bidegree ≠ degree → u s = 0) : (liftOne u).SupportedIn degree := by
+  rintro (_ | _ | k) s away
+  · apply support s
+    simpa using away
+  · rfl
+  · rfl
+
+/-- Inverting the marked normalization subtracts one from the
+quantum degree of the polynomial lift. -/
+theorem liftTwo_truncated_supported {degree : Int × Int} {w : TruncatedCochain word}
+    (support : UnreducedCube.TruncatedSupportedIn degree w) : (liftTwo w).SupportedIn (degree.1, degree.2 - 1) := by
+  obtain ⟨constant, linear⟩ := support
+  rintro (_ | _ | k) s away
+  · apply constant s
+    rw [UnreducedCube.bidegree_eq_shiftMarked]
+    intro same
+    apply away
+    have fst := congrArg (fun p : Int × Int => p.1) same
+    have snd := congrArg (fun p : Int × Int => p.2) same
+    change s.bidegree.2 + 1 = degree.2 at snd
+    exact Prod.ext fst (by omega)
+  · apply linear s
+    rw [UnreducedCube.bidegree_eq_shiftMarked]
+    intro same
+    apply away
+    have fst := congrArg (fun p : Int × Int => p.1) same
+    have snd := congrArg (fun p : Int × Int => p.2) same
+    change s.bidegree.2 + -1 = degree.2 at snd
+    exact Prod.ext fst (by omega)
+  · rfl
 
 /-- Under the marked normalization, the two-coefficient quotient
 has the overall quantum shift +1 of the unreduced cube. -/
