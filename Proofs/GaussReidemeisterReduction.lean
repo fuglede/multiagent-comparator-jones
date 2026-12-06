@@ -111,6 +111,19 @@ theorem curl_adjacent_visits {g h : Code} {label : Nat} (checked : (Move.curl la
     exact ⟨a,b,member,visits.1.1,visits.1.2⟩
   · contradiction
 
+theorem bigon_over_visits {g h : Code} {c d : Nat} (checked : (Move.bigon c d).apply g = some h) :
+    c ≠ d ∧ ∃ a b : Event, (a,b) ∈ g.zip (g.drop 1 ++ g.take 1) ∧
+      a.crossing = c ∧ b.crossing = d ∧ a.over = true ∧ b.over = true ∧ a.positive ≠ b.positive := by
+  simp only [Move.apply] at checked
+  split at checked
+  · rename_i bigon
+    simp only [bigonAt,Bool.and_eq_true,bne_iff_ne] at bigon
+    obtain ⟨⟨a,b⟩,member,visits⟩ := List.any_eq_true.mp bigon.2
+    simp only [Bool.and_eq_true,beq_iff_eq,bne_iff_ne] at visits
+    exact ⟨bigon.1,a,b,member,visits.1.1.1.1.1,visits.1.1.1.1.2,visits.1.1.1.2,
+      visits.1.1.2,visits.1.2⟩
+  · contradiction
+
 private theorem label_beq (f : Nat → Nat) (inj : Function.Injective f) (a b : Nat) :
     (f a == f b) = (a == b) := by
   apply Bool.eq_iff_iff.mpr

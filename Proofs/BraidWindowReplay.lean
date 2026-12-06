@@ -13,7 +13,8 @@ inductive Edit (n : Nat) where
 private abbrev distant (c d : Crossing n) : Prop :=
   c.index.val+1 < d.index.val ∨ d.index.val+1 < c.index.val
 
-private theorem cancelDistant (c : Crossing n) (middle : BraidWord n)
+/-- Cancel inverse letters across a word whose crossings are all distant. -/
+theorem cancelDistant (c : Crossing n) (middle : BraidWord n)
     (far : ∀ d ∈ middle, distant c d) :
     SignedArtin.Equivalent (c :: middle ++ [⟨c.index,c.sign.flip⟩]) middle := by
   induction middle with

@@ -59,6 +59,51 @@ theorem linearPairs_mem {xs : List α} {x y : α} (member : (x,y) ∈ linearPair
   have pair := List.of_mem_zip member
   exact ⟨pair.1,List.mem_of_mem_drop pair.2⟩
 
+private theorem linearPairs_index {xs : List α} {x y : α} (member : (x,y) ∈ linearPairs xs) :
+    ∃ (i : Nat) (hi : i < xs.length) (hj : i+1 < xs.length), xs[i] = x ∧ xs[i+1] = y := by
+  unfold linearPairs at member
+  obtain ⟨i,hi,atPair⟩ := List.mem_iff_getElem.mp member
+  have fit : i < xs.length ∧ i+1 < xs.length := by
+    simp only [List.length_zip,List.length_drop] at hi
+    omega
+  simp only [List.getElem_zip,List.getElem_drop,Nat.add_comm 1 i] at atPair
+  exact ⟨i,fit.1,fit.2,Prod.mk.inj atPair⟩
+
+private theorem index_of_marked {xs : List α} {key : α → β} (unique : (xs.map key).Nodup)
+    {i j : Nat} (hi : i < xs.length) (hj : j < xs.length) {a : α}
+    (first : xs[i] = a) (second : xs[j] = a) : i = j := by
+  apply (unique.getElem_inj (i := i) (j := j) (hi := by simpa using hi) (hj := by simpa using hj)).mp
+  simp only [List.getElem_map,first,second]
+
+private theorem marked_at (pre post : List α) (a : α) : (pre ++ a::post)[pre.length] = a := by
+  rw [List.getElem_append_right (as := pre) (Nat.le_refl _)]
+  simp
+
+private theorem marked_two_at (pre mid post : List α) (a b : α) :
+    (pre ++ (a :: (mid ++ b :: post)))[pre.length+1+mid.length] = b := by
+  rw [List.getElem_append_right (as := pre) (by omega)]
+  have offset : pre.length+1+mid.length-pre.length = mid.length+1 := by omega
+  simp only [offset,List.getElem_cons_succ]
+  exact marked_at mid post b
+
+/-- With distinct keys, linearly consecutive entries have no intervening entries. -/
+theorem linearPairs_marked {pre mid post : List α} {a b : α} {key : α → β}
+    (unique : ((pre ++ (a :: (mid ++ b :: post))).map key).Nodup)
+    (pair : (a,b) ∈ linearPairs (pre ++ (a :: (mid ++ b :: post)))) : mid = [] := by
+  obtain ⟨i,hi,hj,left,right⟩ := linearPairs_index pair
+  have first := index_of_marked unique hi _ left (marked_at pre (mid ++ b::post) a)
+  have second := index_of_marked unique hj _ right (marked_two_at pre mid post a b)
+  exact List.eq_nil_of_length_eq_zero (by omega)
+
+/-- Two marked entries cannot appear consecutively in reverse order when keys are distinct. -/
+theorem linearPairs_marked_reverse {pre mid post : List α} {a b : α} {key : α → β}
+    (unique : ((pre ++ (a :: (mid ++ b :: post))).map key).Nodup)
+    (pair : (b,a) ∈ linearPairs (pre ++ (a :: (mid ++ b :: post)))) : False := by
+  obtain ⟨i,hi,hj,right,left⟩ := linearPairs_index pair
+  have first := index_of_marked unique hi _ right (marked_two_at pre mid post a b)
+  have second := index_of_marked unique hj _ left (marked_at pre (mid ++ b::post) a)
+  omega
+
 theorem different_keys_of_linearPairs {xs : List α} {x y : α} {key : α → β}
     (unique : (xs.map key).Nodup) (member : (x,y) ∈ linearPairs xs) : key x ≠ key y := by
   induction xs with

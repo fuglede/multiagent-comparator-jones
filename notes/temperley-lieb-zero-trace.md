@@ -1509,3 +1509,36 @@ matcher is verified on the stated finite survey.
 ```sh
 lake env lean --run scripts/check-gauss-braid-curls.lean
 ```
+
+## Markov cancellation of parallel bigons
+
+`GaussBraidBigon.lean` proves that every checked parallel bigon in the
+Gauss code of a knot braid gives a Markov-equivalent braid of the same
+width with two fewer crossings. The two sides of the bigon visit the
+marked crossings in the same order. If this agrees with the braid word
+order, both arcs lie within individual strand traces. If the order is
+reversed, both arcs pass from a strand to its closure successor.
+In either case, after a cyclic change of cut when needed, the arcs
+identify two distinct columns that run untouched between the marked
+crossings. The crossings have the same generator and opposite signs.
+All intervening generators are distant from that generator, so Artin
+commutations expose an inverse pair.
+
+The executable lift tries both cyclic cuts, applies a checked Artin
+cancellation, and compares the resulting Gauss code to the planar
+deletion up to labels and the cyclic starting visit. The endpoint
+checker is shared with the existing curl lift. Lean verified all
+1,980 parallel bigon endpoints and all 3,442 curl endpoints in the
+bounded survey of 10,760 words with up to four strands and five
+crossings, including 2,819 knot braids. The same cancellation search
+found no matching endpoint for the 352 antiparallel bigons in the
+survey. Endpoint coverage for all parallel bigons, antiparallel moves,
+and the general planar-to-Markov bridge remain open.
+
+All eight changed proof modules passed targeted kernel replay. The
+axiom audit of the two Markov reduction theorems and their executable
+lifts found only `propext`, `Classical.choice`, and `Quot.sound`.
+
+```sh
+lake env lean --run scripts/check-gauss-braid-bigons.lean
+```

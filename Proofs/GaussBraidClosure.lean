@@ -48,6 +48,22 @@ theorem visitAt_label (entry : Crossing n × Nat) (column : Nat) {event : Event}
     · cases List.mem_singleton.mp member; rfl
     · contradiction
 
+theorem visitAt_eq_singleton (entry : Crossing n × Nat) (column : Nat) {event : Event}
+    (member : event ∈ visitAt entry column) : visitAt entry column = [event] := by
+  unfold visitAt at member ⊢
+  split
+  · rename_i left
+    rw [ite_eq_left left] at member
+    rw [List.mem_singleton.mp member]
+  · rename_i left
+    rw [ite_eq_right left] at member
+    split
+    · rename_i right
+      rw [ite_eq_left right] at member
+      rw [List.mem_singleton.mp member]
+    · rename_i right
+      simp [right] at member
+
 /-- Read one strand from its initial column, updating the column at each row. -/
 def strandVisits : List (Crossing n × Nat) → Nat → Code
   | [],_ => []
@@ -442,6 +458,11 @@ theorem braidCode_length {b : Braid} {labels : List Nat} {code : Code}
 theorem crossingVisits_label (entry : Crossing n × Nat) {e : Event} (mem : e ∈ crossingVisits entry) :
     e.crossing = entry.2 := by
   simp only [crossingVisits,List.mem_cons,List.not_mem_nil,or_false] at mem
+  rcases mem with rfl | rfl <;> rfl
+
+theorem crossingVisits_sign (entry : Crossing n × Nat) {e : Event}
+    (mem : e ∈ crossingVisits entry) : e.positive = (entry.1.sign == .positive) := by
+  simp only [crossingVisits,List.mem_cons,List.mem_nil_iff,or_false] at mem
   rcases mem with rfl | rfl <;> rfl
 
 private theorem crossingVisits_filter (entry : Crossing n × Nat) (label : Nat) :
