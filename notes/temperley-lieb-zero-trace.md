@@ -82,3 +82,10 @@ coefficient identity through every Markov move.
 The pruned evaluator passed the original six kernel examples and
 returned `21` on the positive two-strand word of length twenty-one.
 The Markov theorem also passed kernel replay and the permitted-axiom audit.
+
+`evalAtMinusOne_eq_jonesAtMinusOne` identifies the pruned evaluator with
+`Khovanov.SmallRank.jonesAtMinusOne`. The proof uses the certified support
+interval to sum the nonzero weighted coefficients on the same negative
+and positive multiples of four as the rank obstruction. It applies at
+every braid width and uses no knot-closure hypothesis. Kernel replay and
+the permitted-axiom audit passed again.

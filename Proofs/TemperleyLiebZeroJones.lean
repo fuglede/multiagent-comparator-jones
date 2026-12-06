@@ -2,6 +2,7 @@ import Proofs.TemperleyLiebZeroTrace
 import Proofs.SparseLaurentRingEvaluation
 import Proofs.ExactJonesEvaluator
 import Proofs.JonesMarkovInvariance
+import Proofs.KhovanovSmallRank
 import Init.GrindInstances.Ring.Fin
 
 /-! Any compatible closure trace evaluates the normalized Jones state sum
@@ -366,5 +367,123 @@ theorem evalAtMinusOne_of_unitJones (w : BraidWord n)
     simp [oneCoefficient, coefficient]
   rw [weightedSum_congr equal]
   decide +kernel
+
+private theorem weightedSum_on_support (p : Polynomial) (w : Int → Int) (keys : List Int)
+    (distinct : keys.Nodup) (cover : ∀ e, e ∉ keys → coefficient p e * w e = 0) :
+    weightedSum p w = (keys.map fun e => coefficient p e * w e).sum := by
+  let weighted : Polynomial := p.map fun (e,a) => (e,a*w e)
+  let indexed : Polynomial := keys.map fun e => (e,coefficient p e*w e)
+  have weightedCoeff (e : Int) : coefficient weighted e = coefficient p e*w e := by
+    dsimp [weighted]
+    clear cover indexed weighted
+    induction p with
+    | nil => simp [coefficient]
+    | cons term p ih =>
+      obtain ⟨d,a⟩ := term
+      change (if e = d then a*w d else 0) + coefficient (p.map fun (j,b) => (j,b*w j)) e =
+        ((if e = d then a else 0) + coefficient p e)*w e
+      rw [ih, Int.add_mul]
+      by_cases same : e = d <;> simp [same]
+  have indexedCoeff (e : Int) : coefficient indexed e = coefficient p e*w e := by
+    change ((keys.map (fun d => (d,coefficient p d*w d))).map
+      (fun (d,a) => if e = d then a else 0)).sum = _
+    simp only [List.map_map, Function.comp_def, eq_comm (a := e)]
+    rw [List.sum_eq_foldr, List.foldr_map]
+    change sumOver keys (fun d => if d = e then coefficient p d*w d else 0) = _
+    rw [sumOver_single _ _ _ distinct]
+    by_cases mem : e ∈ keys <;> simp [mem, cover]
+  have same : coefficient weighted = coefficient indexed := funext fun e =>
+    (weightedCoeff e).trans (indexedCoeff e).symm
+  simpa [weightedSum, weighted, indexed, List.map_map, Function.comp_def] using
+    weightedSum_congr same (fun _ => 1)
+
+private def sampledDegrees (scale : Int) (count : Nat) : List Int :=
+  (List.range count).map fun (k : Nat) => scale*((k : Int)+1)
+
+private theorem sampledDegrees_nodup (scale : Int) (count : Nat) (sign : scale = -4 ∨ scale = 4) :
+    (sampledDegrees scale count).Nodup := by
+  unfold sampledDegrees List.Nodup
+  rw [List.pairwise_map]
+  apply List.Pairwise.imp (l := List.range count) (R := (· ≠ ·)) _ List.nodup_range
+  intro a b different equal
+  rcases sign with rfl | rfl <;> omega
+
+private theorem minusOneWeight_sample (scale degree : Int) (sign : scale = -4 ∨ scale = 4) :
+    minusOneWeight (scale*degree) = Khovanov.paritySign degree := by
+  rcases sign with rfl | rfl <;>
+    unfold minusOneWeight Khovanov.paritySign <;>
+    split <;> (try split) <;> (try split) <;> omega
+
+/-- The pruned trace computes the signed Jones specialization used by the
+small-rank obstructions. -/
+theorem evalAtMinusOne_eq_jonesAtMinusOne (b : Braid) :
+    evalAtMinusOne b.word = Khovanov.SmallRank.jonesAtMinusOne b := by
+  let lo := (CoefficientSupport.exponentInterval b).1
+  let hi := (CoefficientSupport.exponentInterval b).2
+  let negative := sampledDegrees (-4) (lo.natAbs/4)
+  let positive := sampledDegrees 4 (hi.natAbs/4)
+  let keys := 0 :: negative++positive
+  have ⟨loZero, hiZero⟩ : lo ≤ 0 ∧ 0 ≤ hi := CoefficientSupport.exponentInterval_has_zero b
+  have negative_sign (e : Int) (mem : e ∈ negative) : e < 0 := by
+    obtain ⟨k, _, rfl⟩ := List.mem_map.mp mem
+    omega
+  have positive_sign (e : Int) (mem : e ∈ positive) : 0 < e := by
+    obtain ⟨k, _, rfl⟩ := List.mem_map.mp mem
+    omega
+  have distinct : keys.Nodup := by
+    apply List.nodup_cons.mpr
+    refine ⟨?_, List.nodup_append.mpr ⟨sampledDegrees_nodup _ _ (Or.inl rfl),
+      sampledDegrees_nodup _ _ (Or.inr rfl), ?_⟩⟩
+    · intro mem
+      rcases List.mem_append.mp mem with lower | upper
+      · have := negative_sign 0 lower
+        omega
+      · have := positive_sign 0 upper
+        omega
+    · intro e lower f upper
+      have := negative_sign e lower
+      have := positive_sign f upper
+      omega
+  have inKeys (e : Int) (lower : lo ≤ e) (upper : e ≤ hi) (divisible : e%4 = 0) : e ∈ keys := by
+    rcases Int.lt_trichotomy e 0 with below | equal | above
+    · let k := ((-e)/4-1).toNat
+      have castK : (k : Int) = (-e)/4-1 := Int.toNat_of_nonneg (by omega)
+      have castLimit : ((lo.natAbs/4 : Nat) : Int) = (-lo)/4 := by
+        rw [Int.natCast_ediv, Int.ofNat_natAbs_of_nonpos loZero]
+        rfl
+      have bound : k < lo.natAbs/4 := by omega
+      have mem : e ∈ negative := List.mem_map.mpr ⟨k, List.mem_range.mpr bound, by omega⟩
+      exact List.mem_cons_of_mem _ (List.mem_append_left _ mem)
+    · rw [equal]
+      exact List.mem_cons_self
+    · let k := (e/4-1).toNat
+      have castK : (k : Int) = e/4-1 := Int.toNat_of_nonneg (by omega)
+      have castLimit : ((hi.natAbs/4 : Nat) : Int) = hi/4 := by
+        rw [Int.natCast_ediv, Int.ofNat_natAbs_of_nonneg hiZero]
+        rfl
+      have bound : k < hi.natAbs/4 := by omega
+      have mem : e ∈ positive := List.mem_map.mpr ⟨k, List.mem_range.mpr bound, by omega⟩
+      exact List.mem_cons_of_mem _ (List.mem_append_right _ mem)
+  have cover (e : Int) (outside : e ∉ keys) :
+      coefficient (ExactEvaluator.referencePolynomial b) e * minusOneWeight e = 0 := by
+    rw [ExactEvaluator.referencePolynomial_correct]
+    by_cases divisible : e%4 = 0
+    · have outsideSupport : e < lo ∨ hi < e := by
+        by_cases inside : lo ≤ e ∧ e ≤ hi
+        · exact (outside (inKeys e inside.1 inside.2 divisible)).elim
+        · omega
+      rw [CoefficientSupport.jonesCoefficient_outside b e outsideSupport, Int.zero_mul]
+    · have zero : minusOneWeight e = 0 := by
+        unfold minusOneWeight
+        split <;> (try split) <;> omega
+      rw [zero, Int.mul_zero]
+  cases b with
+  | mk gaps word =>
+    rw [evalAtMinusOne_eq_reference, weightedSum_on_support _ _ _ distinct cover]
+    simp only [keys, negative, positive, sampledDegrees, List.map_cons, List.map_append, List.map_map,
+      List.sum_cons, List.sum_append, Function.comp_def, ExactEvaluator.referencePolynomial_correct]
+    simp only [minusOneWeight_sample (-4) _ (Or.inl rfl), minusOneWeight_sample 4 _ (Or.inr rfl)]
+    simp [minusOneWeight, Khovanov.SmallRank.jonesAtMinusOne, Int.mul_comm]
+    rfl
 
 end Jones.TemperleyLiebZero
