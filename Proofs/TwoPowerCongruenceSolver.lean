@@ -1431,4 +1431,176 @@ theorem threshold_exponent_bound {r c : Nat} (a : Fin r → Fin c → Int) (b : 
 
 end Threshold
 
+section RationalElimination
+
+/-- A common denominator and integer numerators, or an integral separating functional. -/
+abbrev RationalCertificate (r c : Nat) := Sum (Int × (Fin c → Int)) (Fin r → Int)
+
+/-- The numerators solve the scaled system, or the functional kills the columns and detects the target. -/
+def RationalValid (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    RationalCertificate r c → Prop
+  | .inl (m,x) => m ≠ 0 ∧ ∀ i ∈ rows, dot (List.finRange c) (a i) x = m * b i
+  | .inr w => (∀ s, dot rows w (fun i => a i s) = 0) ∧ dot rows w b ≠ 0
+
+private def rationalPivot (rows : List (Fin r)) (a : Matrix r c) : Option (Fin r × Fin c) :=
+  rows.findSome? fun i => ((List.finRange c).find? fun s => a i s != 0).map fun s => (i,s)
+
+private theorem rationalPivot_some {rows : List (Fin r)} {a : Matrix r c} {i : Fin r} {s : Fin c}
+    (found : rationalPivot rows a = some (i,s)) : i ∈ rows ∧ a i s ≠ 0 := by
+  obtain ⟨k,inside,hit⟩ := List.exists_of_findSome?_eq_some found
+  cases h : (List.finRange c).find? (fun t => a k t != 0) with
+  | none => simp [h] at hit
+  | some t =>
+    simp only [h,Option.map_some,Option.some.injEq,Prod.mk.injEq] at hit
+    obtain ⟨rfl,rfl⟩ := hit
+    exact ⟨inside,by simpa using List.find?_some h⟩
+
+private theorem rationalPivot_none {rows : List (Fin r)} {a : Matrix r c}
+    (absent : rationalPivot rows a = none) (i : Fin r) (hi : i ∈ rows) (s : Fin c) : a i s = 0 := by
+  have missing := List.findSome?_eq_none_iff.mp absent i hi
+  have noColumn : (List.finRange c).find? (fun t => a i t != 0) = none :=
+    Option.map_eq_none_iff.mp missing
+  simpa using List.find?_eq_none.mp noColumn s (List.mem_finRange s)
+
+private def rationalFactors (pivot entry : Int) : Int × Int :=
+  let divisor : Int := Int.gcd pivot entry
+  (pivot / divisor,entry / divisor)
+
+private def rationalRow (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : Fin c) (k : Fin r) :
+    (Fin c → Int) × Int :=
+  let (p,q) := rationalFactors (a i s) (a k s)
+  (fun t => p * a k t - q * a i t,p * b k - q * b i)
+
+private def liftRationalPivot (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int)
+    (i : Fin r) (s : Fin c) : RationalCertificate r c → RationalCertificate r c
+  | .inl (m,x) =>
+    let p := a i s
+    let residual := m * b i - dot (List.finRange c) (a i) x
+    .inl (p * m,update (fun t => p * x t) s (p * x s + residual))
+  | .inr w =>
+    let factors k := rationalFactors (a i s) (a k s)
+    .inr (update (fun k => (factors k).1 * w k) i (-dot (rows.erase i) w (fun k => (factors k).2)))
+
+private theorem rationalPivot_primal {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (i : Fin r) (s : Fin c) (pivot : a i s ≠ 0) (m : Int) (x : Fin c → Int)
+    (nonzero : m ≠ 0)
+    (solution : ∀ k ∈ rows.erase i, dot (List.finRange c) (rationalRow a b i s k).1 x =
+      m * (rationalRow a b i s k).2) :
+    RationalValid rows a b (liftRationalPivot rows a b i s (.inl (m,x))) := by
+  let p := a i s
+  let residual (k : Fin r) := m * b k - dot (List.finRange c) (a k) x
+  refine ⟨Int.mul_ne_zero pivot nonzero,fun k hk => ?_⟩
+  have crosses : p * residual k - a k s * residual i = 0 := by
+    by_cases same : k = i
+    · subst k
+      exact Int.sub_self _
+    · let f := a k s
+      let g : Int := Int.gcd p f
+      let u := p / g
+      let v := f / g
+      have row := solution k ((List.mem_erase_of_ne same).mpr hk)
+      change dot (List.finRange c) (fun t => u * a k t - v * a i t) x = m * (u * b k - v * b i) at row
+      rw [dot_sub,dot_scale,dot_scale,Int.mul_sub] at row
+      have commute (z t : Int) : m * (z * t) = z * (m * t) := by ac_rfl
+      rw [commute u,commute v] at row
+      have canceled : u * residual k - v * residual i = 0 := by
+        simp only [residual,Int.mul_sub]
+        omega
+      have left : g * u = p := Int.mul_ediv_cancel' (Int.gcd_dvd_left p f)
+      have right : g * v = f := Int.mul_ediv_cancel' (Int.gcd_dvd_right p f)
+      change p * residual k - f * residual i = 0
+      rw [← left,← right,Int.mul_assoc,Int.mul_assoc,← Int.mul_sub,canceled,Int.mul_zero]
+  change dot (List.finRange c) (a k) (update (fun t => p * x t) s (p * x s + residual i)) = (p * m) * b k
+  rw [update_dot _ (List.nodup_finRange _) _ (List.mem_finRange s),dot_scale_right,Int.mul_assoc]
+  simp only [residual,Int.mul_sub] at crosses ⊢
+  omega
+
+private theorem rationalPivot_pairing {rows : List (Fin r)} (nd : rows.Nodup)
+    {i : Fin r} (hi : i ∈ rows) (p q w z : Fin r → Int) :
+    dot rows (update (fun k => p k * w k) i (-dot (rows.erase i) w q)) z =
+      dot (rows.erase i) w (fun k => p k * z k - q k * z i) := by
+  let rest := rows.erase i
+  rw [dot_erase rows i hi,update_same]
+  have same := dot_congr rest (update (fun k => p k * w k) i (-dot rest w q))
+    (fun k => p k * w k) z (fun k hk => by simp [update,erased_ne nd hk])
+  rw [same]
+  conv => rhs; rw [dot_comm,dot_sub]
+  have forward : dot rest (fun k => p k * w k) z = dot rest (fun k => p k * z k) w := by
+    unfold dot
+    exact congrArg List.sum (List.map_congr_left (fun k _ => by dsimp only; ac_rfl))
+  rw [forward,show (fun k => q k * z i) = (fun k => z i * q k) from funext (fun k => Int.mul_comm ..),
+    dot_scale,dot_comm rest q w,Int.neg_mul,Int.mul_comm (z i)]
+  dsimp only [rest]
+  omega
+
+private theorem rationalPivot_valid {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (nd : rows.Nodup) {i : Fin r} (hi : i ∈ rows) {s : Fin c} (pivot : a i s ≠ 0)
+    (cert : RationalCertificate r c)
+    (valid : RationalValid (rows.erase i) (fun k => (rationalRow a b i s k).1)
+      (fun k => (rationalRow a b i s k).2) cert) :
+    RationalValid rows a b (liftRationalPivot rows a b i s cert) := by
+  cases cert with
+  | inl pair =>
+    obtain ⟨m,x⟩ := pair
+    exact rationalPivot_primal i s pivot m x valid.1 valid.2
+  | inr w =>
+    exact ⟨fun t => (rationalPivot_pairing nd hi _ _ w (fun k => a k t)).trans (valid.1 t),
+      fun zero => valid.2 ((rationalPivot_pairing nd hi _ _ w b).symm.trans zero)⟩
+
+private def rationalSolveAux (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    RationalCertificate r c :=
+  match _h : rationalPivot rows a with
+  | some (i,s) =>
+    let reduced := packSystem (rationalRow a b i s)
+    liftRationalPivot rows a b i s (rationalSolveAux (rows.erase i) reduced.1 reduced.2)
+  | none =>
+    match rows.find? (fun i => b i != 0) with
+    | some i => .inr (update (fun _ => 0) i 1)
+    | none => .inl (1,fun _ => 0)
+termination_by rows.length
+decreasing_by
+  have hi := (rationalPivot_some _h).1
+  rw [List.length_erase_of_mem hi]
+  have := List.length_pos_of_mem hi
+  omega
+
+private theorem rationalSolveAux_valid (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int)
+    (nd : rows.Nodup) : RationalValid rows a b (rationalSolveAux rows a b) := by
+  fun_induction rationalSolveAux rows a b
+  · rename_i rows a b i s found reduced ih
+    obtain ⟨hi,pivot⟩ := rationalPivot_some found
+    have reducedValid := ih (nd.erase i)
+    have unpacked : reduced = ((fun k => (rationalRow a b i s k).1),(fun k => (rationalRow a b i s k).2)) :=
+      Prod.ext (funext fun k => funext (packSystem_matrix (rationalRow a b i s) k))
+        (funext (packSystem_target (rationalRow a b i s)))
+    rw [unpacked] at reducedValid ⊢
+    exact rationalPivot_valid nd hi pivot _ reducedValid
+  · rename_i rows a b absent i found
+    have hi := List.mem_of_find?_eq_some found
+    have nonzero : b i ≠ 0 := by simpa using List.find?_some found
+    have select (z : Fin r → Int) : dot rows (update (fun _ => 0) i 1) z = z i := by
+      rw [dot_erase rows i hi,update_same,Int.one_mul]
+      have tail := dot_congr (rows.erase i) (update (fun _ => 0) i 1) (fun _ => 0) z
+        (fun k hk => by simp [update,erased_ne nd hk])
+      rw [tail]
+      simp [dot,List.map_const',List.sum_replicate_int]
+    exact ⟨fun s => (select (fun k => a k s)).trans (rationalPivot_none absent i hi s),
+      fun zero => nonzero ((select b).symm.trans zero)⟩
+  · rename_i rows a b absent missing
+    refine ⟨by decide,fun i hi => ?_⟩
+    have zero : b i = 0 := by simpa using List.find?_eq_none.mp missing i hi
+    simp [dot,zero,List.map_const',List.sum_replicate_int]
+
+/-- Solve an integer system over the rationals using fraction-free elimination. -/
+def solveRational (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) : RationalCertificate r c :=
+  let packed := packSystem (fun i => (a i,b i))
+  rationalSolveAux (List.finRange r) packed.1 packed.2
+
+theorem solveRational_valid (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    RationalValid (List.finRange r) a b (solveRational r c a b) := by
+  rw [solveRational,packSystem_eq]
+  exact rationalSolveAux_valid (List.finRange r) a b (List.nodup_finRange r)
+
+end RationalElimination
+
 end Jones.Khovanov.TwoPowerCongruence

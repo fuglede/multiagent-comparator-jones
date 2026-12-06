@@ -2079,3 +2079,38 @@ coefficients and target one. The direct kernel reduction
 of that concrete braid computation exceeded the audit limit.
 The focused Lean 4.36.0 builds, mirror-lift kernel replay,
 axiom audit, and task lint passed.
+
+## Exact rational elimination
+
+The solver eliminates any nonzero pivot with integer row
+operations. For a pivot coefficient `p` and an entry `f`
+in its column, it divides both by `gcd(p,f)` before taking
+the cross difference. Each step removes a pivot row.
+Back substitution returns a common nonzero denominator and
+integer numerators. In the inconsistent case, pulling a
+functional back through the row operations gives an integer
+functional that annihilates every column and detects the
+target. Lean checks the returned certificate for every
+integer matrix and target, including empty dimensions.
+[Exact rational solver](../Proofs/TwoPowerCongruenceSolver.lean)
+
+Applied to the saturated lower system of a knot braid,
+the solver decides the rational canonical lift at any
+cutoff. Two consecutive cutoff tests certify the rational
+canonical filtration level when the lower cutoff passes
+and the higher cutoff fails.
+[Certified cutoff and level tests](../Proofs/KhovanovLowerRationalCertificate.lean)
+
+Lean reduces the solver to denominator two and numerator
+one for `2x = 1`, and to the one-row obstruction for a
+nonzero target with no columns. The bounded audit also
+checks returned witnesses against their original matrices,
+including cases with multiple pivots. Executable braid
+checks give level zero for the unknot and figure-eight and
+level minus two for the negative trefoil. At cutoff two,
+the figure-eight solver returns the negative of the sixth
+coordinate functional of its terminal system. The braid
+values are from bounded evaluation. Direct kernel reduction
+of the concrete cutoff checks exceeded the audit limit.
+The focused Lean 4.36.0 builds, kernel replay, permitted-axiom
+checks, and task lint passed.
