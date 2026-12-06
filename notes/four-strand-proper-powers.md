@@ -1093,3 +1093,31 @@ An exploratory second-derivative interpolation and integer-root scan
 found no surviving root in those parameter classes. The interpolation,
 degree bound, and exhaustive derivative rejection still need kernel
 proofs.
+
+The derivative on a residue class now has an exact polynomial in Lean.
+Taking `t = r+16dq`, an exponent numerator `at²+bt+c` divided by `d`
+is represented by the coefficients `p(r)/d`, `16(2ar+b)`, and `256da`
+in ascending degree order. The proof uses integer division by `d`
+and the fact that the linear and quadratic changes have a factor `d`.
+
+`Proofs/FourStrandSecondTraceTransfer.lean` computes the four entries
+of the second-order part of the Burau jet over any coefficient type
+with integer constants, addition, subtraction, and multiplication.
+Lean proves that specialization commutes with the transfer. The bridge
+in `Proofs/FourStrandSquaredRunDerivatives.lean` identifies the integer
+specialization with the scaled second derivative used in the existing
+unit-Jones obstruction.
+
+`sevenSquaredDerivativePolynomial_root_of_unitJones` proves that a unit
+Jones seed supplies an integer root on a curve and a parameter residue
+class whose bounded representative passes the modular and capped-band
+tests. This replaces the interpolation step of the exploratory scan.
+`Proofs/IntegerPolynomialHorner.lean` proves that any nonzero integer
+root divides the lowest nonzero coefficient. Rejecting the remaining
+classes in Lean also requires checking the zero root and the case where
+all coefficients vanish.
+
+The four changed Lean modules passed targeted kernel checks. The axiom
+audit of the transfer, derivative bridge, specialization, root theorem,
+and divisor lemma used only the permitted axioms. The finite derivative
+rejection for the three-long-run case remains open in Lean.

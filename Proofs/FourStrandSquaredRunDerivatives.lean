@@ -1,4 +1,5 @@
 import Proofs.FourStrandFoldKernelRunMoments
+import Proofs.FourStrandSecondTraceTransfer
 
 /-!
 # Minus-one Burau derivatives for squared runs
@@ -432,6 +433,67 @@ private def signedSquaredRunJet (runs : List (Bool × Int)) : Matrix ThirdJet :=
 /-- Three times the second derivative of the standard trace at minus one,
 computed directly from signed square exponents. -/
 def signedSquaredRunSecondScaled (runs : List (Bool × Int)) : Int := second (trace (signedSquaredRunJet runs))
+
+private def projectSecond (a : ThirdJet) : SecondTraceJet Int :=
+  ⟨a.value.value.value, a.value.value.slope, a.value.slope.value, a.value.slope.slope⟩
+
+private def projectMatrix (m : Matrix ThirdJet) : SecondTraceJet.Matrix Int :=
+  Vector.ofFn fun i : Fin 3 => Vector.ofFn fun j : Fin 3 => projectSecond (m i j)
+
+private theorem projectMatrix_mul (a b : Matrix ThirdJet) :
+    projectMatrix (mul a b) = SecondTraceJet.mulMatrix (projectMatrix a) (projectMatrix b) := by
+  apply Vector.ext; intro i hi
+  apply Vector.ext; intro j hj
+  simp only [projectMatrix, SecondTraceJet.mulMatrix, Vector.getElem_ofFn]
+  rfl
+
+private theorem projectMatrix_first (n : Int) :
+    projectMatrix (xPowerData n) = SecondTraceJet.firstRun id n := by
+  apply Vector.ext; intro i hi
+  apply Vector.ext; intro j hj
+  have ri : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  have rj : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+  rcases ri with rfl | rfl | rfl <;> rcases rj with rfl | rfl | rfl <;>
+    simp [projectMatrix, projectSecond, xPowerData, rows, row, scaled,
+      SecondTraceJet.firstRun, SecondTraceJet.entry, Int.neg_one_mul]
+
+private theorem projectMatrix_second (n : Int) :
+    projectMatrix (yPowerData n) = SecondTraceJet.secondRun id n := by
+  rw [yPower_explicit]
+  apply Vector.ext; intro i hi
+  apply Vector.ext; intro j hj
+  have ri : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  have rj : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+  rcases ri with rfl | rfl | rfl <;> rcases rj with rfl | rfl | rfl <;>
+    simp [projectMatrix, projectSecond, rows, row, scaled,
+      SecondTraceJet.secondRun, SecondTraceJet.entry, Int.neg_one_mul]
+
+private theorem projectMatrix_ref : projectMatrix referenceData = SecondTraceJet.reference id := by
+  apply Vector.ext; intro i hi
+  apply Vector.ext; intro j hj
+  have ri : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  have rj : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+  rcases ri with rfl | rfl | rfl <;> rcases rj with rfl | rfl | rfl <;> rfl
+
+private theorem projectMatrix_runs (runs : List (Bool × Int)) :
+    projectMatrix (signedSquaredRunJet runs) = SecondTraceJet.transfer id runs := by
+  induction runs with
+  | nil => exact projectMatrix_ref
+  | cons r rs ih =>
+    obtain ⟨side,n⟩ := r
+    change projectMatrix (mul (if side then yPowerData n else xPowerData n) (signedSquaredRunJet rs)) =
+      SecondTraceJet.mulMatrix (if side then SecondTraceJet.secondRun id n else SecondTraceJet.firstRun id n)
+        (SecondTraceJet.transfer id rs)
+    rw [projectMatrix_mul, ih]
+    cases side <;> simp [projectMatrix_first, projectMatrix_second]
+
+/-- The second-order transfer over integers computes the scaled derivative. -/
+theorem signedSquaredRunSecondScaled_eq_transfer (runs : List (Bool × Int)) :
+    signedSquaredRunSecondScaled runs = SecondTraceJet.traceSecond id runs := by
+  unfold SecondTraceJet.traceSecond
+  rw [← projectMatrix_runs]
+  simp only [projectMatrix, Vector.getElem_ofFn]
+  rfl
 
 private theorem signedSquaredRunJet_eq (runs : List KernelRun) :
     jetMatrix (squaredRunsSeed runs) = signedSquaredRunJet (runs.map fun r => (r.second,r.signedCopies)) := by
