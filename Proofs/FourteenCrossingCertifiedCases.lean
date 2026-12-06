@@ -18,6 +18,7 @@ import Proofs.FourteenCrossingProfiles.Five3245OrderCover
 import Proofs.FourteenCrossingProfiles.Five3263OrderCover
 import Proofs.FourteenCrossingProfiles.Five3272OrderCover
 import Proofs.FourteenCrossingProfiles.Five3335EmptyCover
+import Proofs.FourteenCrossingProfiles.Five3362OrderCover
 import Proofs.FourteenCrossingProfiles.Five3434OrderCover
 import Proofs.FourteenCrossingProfiles.Five3623OrderCover
 import Proofs.FourteenCrossingProfiles.Five3632OrderCover
@@ -151,7 +152,9 @@ private def fiveCasesAfterLowering : List (FiveProfileCertificate (ordersAfterCy
   ⟨[2,6,4,2],Five2642.hints,Five2642.hints_checked,
     cover_after_cyclic_lowering exclusions2642_subset Five2642.covered⟩,
   ⟨[3,2,6,3],Five3263.hints,Five3263.hints_checked,
-    cover_after_cyclic_lowering exclusions3263_subset Five3263.covered⟩
+    cover_after_cyclic_lowering exclusions3263_subset Five3263.covered⟩,
+  ⟨[3,3,6,2],Five3362.hints,Five3362.hints_checked,
+    cover_after_cyclic_lowering exclusions3362_subset Five3362.covered⟩
 ]
 
 private def findFiveCaseAfterLowering (p : List Nat) :
@@ -311,6 +314,56 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
 /-- Profiles covered once orders with checked cyclic lowerings are removed. -/
 def certifiedProfilesAfterCyclicLowering (n : Nat) : List (List Nat) :=
   certifiedProfiles n ++ (if n = 4 then fiveCasesAfterLowering.map FiveProfileCertificate.profile else [])
+
+private def profilesWithSix : List (List Nat) :=
+  (List.finRange 4).flatMap fun a =>
+    (List.finRange 4).flatMap fun b =>
+      (List.finRange 4).map fun c => TwelveCrossing.profileFor (List.replicate 4 a ++ [b,c])
+
+/-- At fourteen crossings, every five-strand profile with a generator occurring at least six times is covered. -/
+theorem certifiedProfilesAfterCyclicLowering_of_multiplicity_ge_six (p : List Nat)
+    (profile : p ∈ TwelveCrossing.multiplicityProfiles 4 6)
+    (large : ∃ m ∈ p, 6 ≤ m) : p ∈ certifiedProfilesAfterCyclicLowering 4 := by
+  obtain ⟨extra, length, rfl⟩ := TwelveCrossing.exists_extra_of_mem_multiplicityProfiles profile
+  obtain ⟨m, inProfile, many⟩ := large
+  obtain ⟨a, _, rfl⟩ := List.mem_map.mp inProfile
+  obtain ⟨rest, same⟩ := perm_replicate_prefix a extra 4 (by omega)
+  have size := same.length_eq
+  rw [length, List.length_append, List.length_replicate] at size
+  cases rest with
+  | nil => simp at size
+  | cons b tail =>
+    have one : tail.length = 1 := by
+      simp at size
+      omega
+    obtain ⟨c, rfl⟩ := List.length_eq_one_iff.mp one
+    have equal : TwelveCrossing.profileFor extra =
+        TwelveCrossing.profileFor (List.replicate 4 a ++ [b,c]) := by
+      unfold TwelveCrossing.profileFor
+      exact List.map_congr_left (fun i _ => congrArg (2 + ·) (same.count_eq i))
+    have listed : TwelveCrossing.profileFor extra ∈ profilesWithSix := by
+      rw [equal]
+      exact List.mem_flatMap.mpr ⟨a, List.mem_finRange a, List.mem_flatMap.mpr
+        ⟨b, List.mem_finRange b, List.mem_map_of_mem (List.mem_finRange c)⟩⟩
+    have checked : profilesWithSix.all (fun q =>
+        (fiveCases.map FiveProfileCertificate.profile).contains q ||
+        (fiveCasesAfterLowering.map FiveProfileCertificate.profile).contains q ||
+        !reflectionProfilePass 4 q) = true := by decide +kernel
+    rcases Bool.or_eq_true_iff.mp (List.all_eq_true.mp checked _ listed) with explicit | empty
+    · rcases Bool.or_eq_true_iff.mp explicit with full | retained
+      · exact List.mem_append_left _ (List.mem_append_left _ (List.contains_iff_mem.mp full))
+      · exact List.mem_append_right _ (List.contains_iff_mem.mp retained)
+    · exact List.mem_append_left _ (List.mem_append_right _ (List.mem_filter.mpr ⟨profile, empty⟩))
+
+/-- Each generator occurs at most five times in an uncovered five-strand profile. -/
+theorem multiplicity_le_five_of_uncertified_profile {p : List Nat}
+    (profile : p ∈ TwelveCrossing.multiplicityProfiles 4 6)
+    (uncovered : p ∉ certifiedProfilesAfterCyclicLowering 4)
+    {m : Nat} (listed : m ∈ p) : m ≤ 5 := by
+  by_cases small : m ≤ 5
+  · exact small
+  · exact (uncovered (certifiedProfilesAfterCyclicLowering_of_multiplicity_ge_six p profile
+      ⟨m, listed, by omega⟩)).elim
 
 theorem certifiedProfilesAfterCyclicLowering_sound (n : Nat) (p : List Nat)
     (listed : p ∈ certifiedProfilesAfterCyclicLowering n) :

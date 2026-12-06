@@ -135,25 +135,29 @@ specified vertex to the outside, checks Artin equalities to and from
 the conjugated outer powers, and applies the proved Markov equivalence
 for a flype between those powers.
 
-Lean checks 661 further cyclic lowering routes in the five-strand profiles
-`[2,6,4,2]`, `[3,2,6,3]`, and `[3,3,6,2]`. The respective counts are 99,
-125, and 437. `not_least_of_registeredCyclicExclusion` applies the same
-least-order argument to these three tables and the earlier exclusions.
+Lean checks three further five-strand profiles after cyclic lowering.
 
-The full `[3,2,6,3]` cover checks 238 unsigned orders. Its 125 cyclic
-lowerings leave 113 orders. Lean verifies 760 Artin replays and 10 band
-replays for their 770 surviving signings. A checked index gives the position
-of each replay code in its source table. For larger signing batches, Lean
-checks separate slices and proves that the packed residue comparison
-rejects the whole batch. The cover and global reduction were checked with
-Lean 4.36.0 and depend on `propext`, `Classical.choice`, and `Quot.sound`.
+| Multiplicities | Unsigned orders | Cyclic lowerings | Retained orders | Artin replays | Band replays |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `[2,6,4,2]` | 383 | 99 | 284 | 458 | 22 |
+| `[3,2,6,3]` | 238 | 125 | 113 | 760 | 10 |
+| `[3,3,6,2]` | 813 | 437 | 376 | 813 | 10 |
 
-The individual band catalog now includes 42 further checked replays across
-`[2,6,4,2]`, `[3,2,6,3]`, and `[3,3,6,2]`. The `[3,3,6,2]` profile-wide cover still requires its complete signed batch checks.
+`not_least_of_registeredCyclicExclusion` applies the least-order argument to
+the 661 new lowering routes and the earlier exclusions. For the 773 retained
+orders, the 2,073 checked replays cover every signing that passes the packed
+Jones test. The replay index checks each code against its claimed position
+in the source table. For larger signing batches, Lean checks separate
+slices and proves that the packed residue comparison rejects the full batch.
+The `[2,6,4,2]` stem table is checked in five batches according to its
+two-generator prefix, then reused when verifying the full order list.
 
-The `[2,6,4,2]` cover checks all 383 unsigned orders. Its 99 cyclic lowerings
-leave 284 orders, with 458 Artin replays and 22 band replays for the 480
-surviving signings. The stem table is checked in five batches according to
-its two-generator prefix, then reused when verifying the full order list.
-Lean 4.36.0 checked the cover and the global reduction with
-`propext`, `Classical.choice`, and `Quot.sound`.
+A five-strand profile with a generator occurring at least six times has
+at least four of its six extra crossings on that generator. Lean checks the
+remaining two placements among the four generators against the cover
+registry and the reflection bound. Every generator in an unresolved
+five-strand profile therefore occurs at most five times.
+
+Lean 4.36.0 checked the three covers, the multiplicity bound, and the global
+reduction. The axiom audit found only `propext`, `Classical.choice`, and
+`Quot.sound`.
