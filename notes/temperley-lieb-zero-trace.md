@@ -857,5 +857,18 @@ identifies that bracket with the port diagram built from the clasp
 and the two explicit tangle boxes. It compares all 62 wire components
 and both weighted resolutions at each crossing. Targeted kernel
 replay and the permitted-axiom audit passed. The remaining coefficient
-step is to derive the factored clasp Laurent calculation from this
-port state sum.
+step is to identify the port state sum with the factored Laurent
+coefficient calculation.
+
+## Resolving and attaching the clasp boxes
+
+`BracketBoundaryComponents.lean` proves that a resolved region can
+be replaced by its boundary connectivity in any exterior graph.
+Components of the region that miss the boundary contribute their
+count separately. `EKTLinkDiagram.lean` applies the result to all
+256 resolutions of each box. The checks read the boundary pairs and
+the number of interior circles. A second application identifies the
+four paired closures with the corresponding appended cap rows in the
+matching transfer. This gives the circle count for any resolution of
+the clasp and both boxes. The remaining step is to collect the
+weighted resolutions into the factored Laurent coefficient sum.

@@ -1,6 +1,8 @@
 import Proofs.EKTHopfClasp
 import Proofs.SmoothingBlockReduction
 import Proofs.BracketPortGraph
+import Proofs.BracketBoundaryComponents
+import Proofs.BracketPortSymmetry
 
 /-! Endpoint connections and orientations for the EKT link `LL₂(2)`. -/
 
@@ -66,6 +68,11 @@ private def mirrorDiagram (t : TangleDiagram) : TangleDiagram :=
 private def TangleDiagram.strandEdges (t : TangleDiagram) : List Wire :=
   t.wires ++ t.crossings.flatMap fun c => [(c.ports.nw,c.ports.se),(c.ports.sw,c.ports.ne)]
 
+private def taggedWire (tag : Nat) (e : Wire) : Edge := ((tag,e.1),(tag,e.2))
+
+private def taggedCrossing (tag : Nat) (c : DiagramCrossing) : PortBracket.Crossing :=
+  ⟨(tag,c.ports.nw),(tag,c.ports.sw),(tag,c.ports.ne),(tag,c.ports.se),c.sign⟩
+
 -- Smooth each crossing in the local horizontal or vertical direction.
 private def tangleStates : List DiagramCrossing → List (List Wire × Int)
   | [] => [([],0)]
@@ -73,6 +80,24 @@ private def tangleStates : List DiagramCrossing → List (List Wire × Int)
       let p := c.ports
       [((p.nw,p.ne) :: (p.sw,p.se) :: edges, exponent+c.sign.exponent),
        ((p.nw,p.sw) :: (p.ne,p.se) :: edges, exponent-c.sign.exponent)]
+
+private theorem sum_tangleStates_append (states : List (List Wire × Int))
+    (f g : List Wire × Int → Int) :
+    (states.flatMap (fun s => [f s,g s])).sum = (states.map f).sum + (states.map g).sum := by
+  induction states with
+  | nil => simp
+  | cons s tail ih => simp only [List.flatMap_cons, List.cons_append, List.nil_append, List.map_cons,
+      List.sum_cons, ih]; omega
+
+private theorem box_stateSum (tag : Nat) (cs : List DiagramCrossing)
+    (f : List Edge → Int → Int) : PortBracket.stateSum (cs.map (taggedCrossing tag)) f =
+      ((tangleStates cs).map fun (edges,power) => f (edges.map (taggedWire tag)) power).sum := by
+  induction cs generalizing f with
+  | nil => simp [tangleStates, PortBracket.stateSum]
+  | cons c tail ih =>
+    simp only [tangleStates, List.map_cons, List.map_nil, PortBracket.stateSum, ih, List.map_flatMap]
+    rw [sum_tangleStates_append]
+    rfl
 
 private def vertexOf (p : Nat) : Vertex := (0,p)
 
@@ -89,6 +114,58 @@ private def closedParts (t : TangleDiagram) (parts : List (List Vertex)) : Nat :
 
 private def northwestPart (t : TangleDiagram) (parts : List (List Vertex)) : List Vertex :=
   (parts.find? fun part => part.contains (vertexOf t.boundary.nw)).getD []
+
+private def resolvedBox (tag : Nat) (t : TangleDiagram) (s : List Wire × Int) : PortBracket.Diagram :=
+  ⟨(List.range t.size).map (fun p => (tag,p)),(t.wires ++ s.1).map (taggedWire tag),[]⟩
+
+private def taggedBoundary (tag : Nat) (t : TangleDiagram) : List Vertex :=
+  (boundaryVertices t.boundary).map fun v => (tag,v.2)
+
+private def boxPairWires (tag : Nat) (t : TangleDiagram) (cap : Bool) : List Edge :=
+  let a := (tag,t.boundary.nw)
+  let b := (tag,t.boundary.ne)
+  let c := (tag,t.boundary.se)
+  let d := (tag,t.boundary.sw)
+  if cap then [(a,a),(a,d),(b,b),(b,c),(c,b),(c,c),(d,a),(d,d)]
+  else [(a,a),(a,b),(b,a),(b,b),(c,c),(c,d),(d,c),(d,d)]
+
+private def boxStateCheck (tag : Nat) (t : TangleDiagram) (s : List Wire × Int) : Bool :=
+  let d := resolvedBox tag t s
+  let boundary := taggedBoundary tag t
+  let parts := resolvedComponents t s.1
+  let cap := !(northwestPart t parts).contains (vertexOf t.boundary.ne)
+  d.checkValid && (d.internalComponents boundary).length == closedParts t parts &&
+    decide (d.boundaryWires boundary = boxPairWires tag t cap)
+
+set_option maxHeartbeats 3000000 in
+set_option maxRecDepth 8192 in
+private theorem unitCandidate_left_box_checked :
+    (tangleStates fiveOneTwoDiagram.crossings).all (boxStateCheck 16 fiveOneTwoDiagram) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 3000000 in
+set_option maxRecDepth 8192 in
+private theorem unitCandidate_right_box_checked :
+    (tangleStates (mirrorDiagram fiveOneTwoDiagram).crossings).all
+      (boxStateCheck 17 (mirrorDiagram fiveOneTwoDiagram)) = true := by
+  decide +kernel
+
+private theorem box_graphComponentCount (tag : Nat) (t : TangleDiagram) (s : List Wire × Int)
+    (outside : List Vertex) (exterior : List Edge)
+    (sub : taggedBoundary tag t ⊆ (resolvedBox tag t s).vertices)
+    (boundaryND : (taggedBoundary tag t).Nodup)
+    (disjoint : (outside ++ (resolvedBox tag t s).vertices).Nodup)
+    (exteriorValid : PortBracket.validEdges (outside ++ taggedBoundary tag t) exterior = true)
+    (checked : boxStateCheck tag t s = true) :
+    let parts := resolvedComponents t s.1
+    let cap := !(northwestPart t parts).contains (vertexOf t.boundary.ne)
+    graphComponentCount (outside ++ (resolvedBox tag t s).vertices) (exterior ++ (resolvedBox tag t s).wires) =
+      graphComponentCount (outside ++ taggedBoundary tag t) (exterior ++ boxPairWires tag t cap) +
+        closedParts t parts := by
+  simp only [boxStateCheck, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at checked
+  have valid := (resolvedBox tag t s).valid_of_check checked.1.1
+  rw [PortBracket.Diagram.graphComponentCount_boundary _ valid
+    _ _ sub boundaryND disjoint _ exteriorValid, checked.1.2, checked.2]
 
 private def bracketState (t : TangleDiagram) (acc : BracketVector) (state : List Wire × Int) : BracketVector :=
   let parts := resolvedComponents t state.1
@@ -148,6 +225,207 @@ private def attach (tag column height : Nat) (t : TangleDiagram) : List Edge :=
   [((0,column),(tag,t.boundary.nw)),((0,column+1),(tag,t.boundary.sw)),
    ((height,column),(tag,t.boundary.ne)),((height,column+1),(tag,t.boundary.se))]
 
+private def claspFace : List Vertex :=
+  (List.range 4).map (fun c => (0,c)) ++ (List.range 4).map (fun c => (15,c))
+
+private def claspInterior : List Vertex :=
+  (closedVertices 3 15).filter (fun v => 0 < v.1 && v.1 < 15)
+
+private def pairedBoxes (leftCap rightCap : Bool) : PortBracket.Diagram :=
+  let left := fiveOneTwoDiagram
+  let right := mirrorDiagram left
+  ⟨claspFace ++ taggedBoundary 16 left ++ taggedBoundary 17 right,
+    attach 16 0 15 left ++ attach 17 2 15 right ++
+      boxPairWires 16 left leftCap ++ boxPairWires 17 right rightCap,[]⟩
+
+private def basisRows (leftCap rightCap : Bool) : Rows 3 :=
+  BoundaryMatchingTransfer.smoothingRows (basisClosure leftCap rightCap)
+
+private def appendedCaps (leftCap rightCap : Bool) : PortBracket.Diagram :=
+  let rows := basisRows leftCap rightCap
+  ⟨claspFace ++ (List.range rows.length).flatMap (fun i => (List.range 4).map (fun j => (16+i,j))),
+    openEdges 15 rows ++ closeEdges 3 (15+rows.length),[]⟩
+
+private theorem basisSummary (leftCap rightCap : Bool) :
+    (pairedBoxes leftCap rightCap).checkValid = true ∧
+    (appendedCaps leftCap rightCap).checkValid = true ∧ claspFace.Nodup ∧
+    (claspInterior ++ (pairedBoxes leftCap rightCap).vertices).Nodup ∧
+    (claspInterior ++ (appendedCaps leftCap rightCap).vertices).Nodup ∧
+    (claspInterior ++ (appendedCaps leftCap rightCap).vertices).Perm
+      (closedVertices 3 (15+(basisRows leftCap rightCap).length)) ∧
+    (pairedBoxes leftCap rightCap).boundaryWires claspFace =
+      (appendedCaps leftCap rightCap).boundaryWires claspFace ∧
+    (pairedBoxes leftCap rightCap).internalComponents claspFace = [] ∧
+    (appendedCaps leftCap rightCap).internalComponents claspFace = [] := by
+  cases leftCap <;> cases rightCap <;> decide +kernel
+
+private theorem claspBasisRegion_count (rs : Rows 3) (height : rs.length = 15)
+    (leftCap rightCap : Bool) :
+    graphComponentCount (claspInterior ++ (pairedBoxes leftCap rightCap).vertices)
+        (openEdges 0 rs ++ (pairedBoxes leftCap rightCap).wires) =
+      componentCount (rs ++ basisRows leftCap rightCap) := by
+  let boxes := pairedBoxes leftCap rightCap
+  let capRows := basisRows leftCap rightCap
+  let caps := appendedCaps leftCap rightCap
+  have h := basisSummary leftCap rightCap
+  obtain ⟨boxesValid,capsValid,faceND,boxesND,capsND,capsPerm,same,noClosed,noClosed'⟩ := h
+  have boxesSub : claspFace ⊆ boxes.vertices := fun _ h => List.mem_append_left _ (List.mem_append_left _ h)
+  have capsSub : claspFace ⊆ caps.vertices := fun _ h => List.mem_append_left _ h
+  have grid : (claspInterior ++ claspFace).Perm (closedVertices 3 15) := by decide +kernel
+  have exterior : PortBracket.validEdges (claspInterior ++ claspFace) (openEdges 0 rs) = true := by
+    rw [PortBracket.validEdges_iff]
+    intro e he
+    have hv := openEdges_valid rs e he
+    rw [height] at hv
+    exact ⟨grid.mem_iff.mpr hv.1,grid.mem_iff.mpr hv.2⟩
+  have reducedLeft := boxes.graphComponentCount_boundary (boxes.valid_of_check boxesValid)
+    claspFace claspInterior boxesSub faceND boxesND _ exterior
+  have reducedRight := caps.graphComponentCount_boundary (caps.valid_of_check capsValid)
+    claspFace claspInterior capsSub faceND capsND _ exterior
+  rw [same, noClosed, List.length_nil, Nat.add_zero] at reducedLeft
+  rw [noClosed', List.length_nil, Nat.add_zero] at reducedRight
+  rw [reducedLeft, ← reducedRight, ← closedComponents_length, closedComponents]
+  have edges : closedEdges (rs ++ capRows) = openEdges 0 rs ++ caps.wires := by
+    change openEdges 0 (rs ++ capRows) ++ closeEdges 3 (rs ++ capRows).length = _
+    rw [openEdges_append, Nat.zero_add, List.length_append, height, List.append_assoc]
+    rfl
+  have target : (claspInterior ++ caps.vertices).Perm (closedVertices 3 (rs ++ capRows).length) := by
+    rwa [List.length_append, height]
+  have targetND := target.nodup_iff.mp capsND
+  have endpoints : ∀ e ∈ closedEdges (rs ++ capRows), e.1 ∈ closedVertices 3 (rs ++ capRows).length ∧
+      e.2 ∈ closedVertices 3 (rs ++ capRows).length := fun _ h => closedEdges_endpoints h
+  change graphComponentCount (claspInterior ++ caps.vertices) (openEdges 0 rs ++ caps.wires) = _
+  rw [← edges]
+  exact ComponentGraph.graphComponentCount_eq_of_projection _ _ _ _ capsND targetND
+    (fun e he => let hs := endpoints e he; ⟨target.mem_iff.mpr hs.1,target.mem_iff.mpr hs.2⟩) endpoints id
+    (fun _ => target.mem_iff.mp) (fun y hy => ⟨y,target.mem_iff.mpr hy,rfl⟩)
+    (fun x _ y _ same => (show x = y from same) ▸ ComponentGraph.Connected.refl x)
+    (fun _ he => .edge he)
+    (fun e he => ⟨e.1,target.mem_iff.mpr (endpoints e he).1,e.2,target.mem_iff.mpr (endpoints e he).2,rfl,rfl,.edge he⟩)
+
+private theorem validEdges_subset (a b : List Vertex) (edges : List Edge) (sub : a ⊆ b)
+    (ok : PortBracket.validEdges a edges = true) : PortBracket.validEdges b edges = true := by
+  rw [PortBracket.validEdges_iff] at ok ⊢
+  exact fun e h => ⟨sub (ok e h).1,sub (ok e h).2⟩
+
+private theorem graphCount_perm {xs ys : List Vertex} {es fs : List Edge} (nd : xs.Nodup)
+    (vertices : xs.Perm ys) (edges : es.Perm fs) (ok : PortBracket.validEdges xs es = true) :
+    graphComponentCount xs es = graphComponentCount ys fs := by
+  have pairs := (PortBracket.validEdges_iff ..).mp ok
+  have valid : PortBracket.validEdges ys fs = true := by
+    rw [PortBracket.validEdges_iff]
+    exact fun e he => let h := pairs e (edges.mem_iff.mpr he); ⟨vertices.mem_iff.mp h.1,vertices.mem_iff.mp h.2⟩
+  have eq := PortBracket.circleCount_congr nd vertices (a := es) (b := fs) (fun _ =>
+    or_congr edges.mem_iff edges.mem_iff)
+  simpa only [PortBracket.circleCount, ok, valid, ↓reduceIte] using eq
+
+private theorem claspState_count (rs : Rows 3) (height : rs.length = 15)
+    (x y : List Wire × Int)
+    (xChecked : boxStateCheck 16 fiveOneTwoDiagram x = true)
+    (yChecked : boxStateCheck 17 (mirrorDiagram fiveOneTwoDiagram) y = true) :
+    let t := fiveOneTwoDiagram
+    let m := mirrorDiagram t
+    let left := resolvedBox 16 t x
+    let right := resolvedBox 17 m y
+    let leftParts := resolvedComponents t x.1
+    let rightParts := resolvedComponents m y.1
+    let leftCap := !(northwestPart t leftParts).contains (vertexOf t.boundary.ne)
+    let rightCap := !(northwestPart m rightParts).contains (vertexOf m.boundary.ne)
+    let exterior := openEdges 0 rs ++ (attach 16 0 15 t ++ attach 17 2 15 m)
+    PortBracket.circleCount (closedVertices 3 15 ++ left.vertices ++ right.vertices)
+        (exterior ++ left.wires ++ right.wires) =
+      componentCount (rs ++ basisRows leftCap rightCap) + closedParts t leftParts + closedParts m rightParts := by
+  let t := fiveOneTwoDiagram
+  let m := mirrorDiagram t
+  let left := resolvedBox 16 t x
+  let right := resolvedBox 17 m y
+  let leftParts := resolvedComponents t x.1
+  let rightParts := resolvedComponents m y.1
+  let leftCap := !(northwestPart t leftParts).contains (vertexOf t.boundary.ne)
+  let rightCap := !(northwestPart m rightParts).contains (vertexOf m.boundary.ne)
+  let grid := closedVertices 3 15
+  let leftEnds := taggedBoundary 16 t
+  let rightEnds := taggedBoundary 17 m
+  let leftPairs := boxPairWires 16 t leftCap
+  let rightPairs := boxPairWires 17 m rightCap
+  let joins := attach 16 0 15 t ++ attach 17 2 15 m
+  let exterior := openEdges 0 rs ++ joins
+  change PortBracket.circleCount (grid ++ left.vertices ++ right.vertices) (exterior ++ left.wires ++ right.wires) = _
+  have onGrid : PortBracket.validEdges grid (openEdges 0 rs) = true := by
+    rw [PortBracket.validEdges_iff]
+    intro e he
+    simpa only [height] using openEdges_valid rs e he
+  have leftGrid : left.vertices = (List.range 32).map (fun i => (16,i)) := rfl
+  have rightGrid : right.vertices = (List.range 32).map (fun i => (17,i)) := rfl
+  have endsLeft : leftEnds ⊆ left.vertices := by
+    have ok : leftEnds.all left.vertices.contains = true := by rw [leftGrid]; decide +kernel
+    intro v h
+    exact List.contains_iff_mem.mp (List.all_eq_true.mp ok v h)
+  have endsRight : rightEnds ⊆ right.vertices := by
+    have ok : rightEnds.all right.vertices.contains = true := by rw [rightGrid]; decide +kernel
+    intro v h
+    exact List.contains_iff_mem.mp (List.all_eq_true.mp ok v h)
+  have joinsValid : PortBracket.validEdges (grid ++ rightEnds ++ leftEnds) joins = true := by decide +kernel
+  have rightPairValid : ∀ cap, PortBracket.validEdges (grid ++ rightEnds ++ leftEnds) (boxPairWires 17 m cap) = true := by
+    intro cap
+    cases cap <;> decide +kernel
+  have baseExterior : PortBracket.validEdges (grid ++ rightEnds ++ leftEnds) exterior = true := by
+    unfold exterior
+    rw [PortBracket.validEdges_append, joinsValid, Bool.and_true]
+    exact validEdges_subset _ _ _ (fun _ h => List.mem_append_left _ (List.mem_append_left _ h)) onGrid
+  have onEnds : PortBracket.validEdges (grid ++ rightEnds ++ leftEnds) (exterior ++ rightPairs) = true := by
+    rw [PortBracket.validEdges_append, baseExterior, rightPairValid rightCap, Bool.and_self]
+  have leftValid : PortBracket.validEdges left.vertices left.wires = true := by
+    simp only [boxStateCheck, Bool.and_eq_true] at xChecked
+    exact (left.valid_of_check xChecked.1.1).wires
+  have rightExterior : PortBracket.validEdges (grid ++ left.vertices ++ rightEnds) (exterior ++ left.wires) = true := by
+    rw [PortBracket.validEdges_append, Bool.and_eq_true]
+    refine ⟨?_,validEdges_subset _ _ _ (fun _ h => List.mem_append_left _ (List.mem_append_right _ h)) leftValid⟩
+    apply validEdges_subset (grid ++ rightEnds ++ leftEnds) _ _ _ baseExterior
+    intro v hv
+    rcases List.mem_append.mp hv with prior | onLeft
+    · rcases List.mem_append.mp prior with inGrid | onRight
+      · exact List.mem_append_left _ (List.mem_append_left _ inGrid)
+      · exact List.mem_append_right _ onRight
+    · exact List.mem_append_left _ (List.mem_append_right _ (endsLeft onLeft))
+  have rightValid : PortBracket.validEdges right.vertices right.wires = true := by
+    simp only [boxStateCheck, Bool.and_eq_true] at yChecked
+    exact (right.valid_of_check yChecked.1.1).wires
+  have sourceValid : PortBracket.validEdges (grid ++ left.vertices ++ right.vertices)
+      (exterior ++ left.wires ++ right.wires) = true := by
+    rw [PortBracket.validEdges_append, Bool.and_eq_true]
+    exact ⟨validEdges_subset _ _ _ (fun v h => (List.mem_append.mp h).elim
+      (List.mem_append_left _) (fun mem => List.mem_append_right _ (endsRight mem))) rightExterior,
+      validEdges_subset _ _ _ (fun _ h => List.mem_append_right _ h) rightValid⟩
+  have contractRight := box_graphComponentCount 17 m y (grid ++ left.vertices) (exterior ++ left.wires)
+    endsRight (by decide +kernel) (by rw [leftGrid, rightGrid]; decide +kernel) rightExterior yChecked
+  have contractLeft := box_graphComponentCount 16 t x (grid ++ rightEnds) (exterior ++ rightPairs)
+    endsLeft (by decide +kernel) (by rw [leftGrid]; decide +kernel) onEnds xChecked
+  have edgesFirst : PortBracket.validEdges (grid ++ rightEnds ++ left.vertices) (exterior ++ rightPairs ++ left.wires) = true := by
+    rw [PortBracket.validEdges_append, Bool.and_eq_true]
+    exact ⟨validEdges_subset _ _ _ (fun v h => (List.mem_append.mp h).elim
+      (List.mem_append_left _) (fun mem => List.mem_append_right _ (endsLeft mem))) onEnds,
+      validEdges_subset _ _ _ (fun _ h => List.mem_append_right _ h) leftValid⟩
+  rw [PortBracket.circleCount, sourceValid, ite_eq_left (rfl : true = true), contractRight]
+  have moveVerts : (grid ++ rightEnds ++ left.vertices).Perm (grid ++ left.vertices ++ rightEnds) := by
+    simpa only [List.append_assoc] using (List.perm_append_comm (l₁ := rightEnds) (l₂ := left.vertices)).append_left grid
+  have moveEdges : (exterior ++ rightPairs ++ left.wires).Perm (exterior ++ left.wires ++ rightPairs) := by
+    simpa only [List.append_assoc] using (List.perm_append_comm (l₁ := rightPairs) (l₂ := left.wires)).append_left exterior
+  rw [← graphCount_perm (by rw [leftGrid]; decide +kernel) moveVerts moveEdges edgesFirst]
+  rw [contractLeft]
+  have preBasis : (grid ++ rightEnds ++ leftEnds).Perm (claspInterior ++ (pairedBoxes leftCap rightCap).vertices) := by
+    change (grid ++ rightEnds ++ leftEnds).Perm (claspInterior ++ (claspFace ++ leftEnds ++ rightEnds))
+    decide +kernel
+  have toBasis : (exterior ++ rightPairs ++ leftPairs).Perm (openEdges 0 rs ++ (pairedBoxes leftCap rightCap).wires) := by
+    change (exterior ++ rightPairs ++ leftPairs).Perm (openEdges 0 rs ++ (joins ++ leftPairs ++ rightPairs))
+    simpa only [exterior, List.append_assoc] using (List.perm_append_comm (l₁ := rightPairs) (l₂ := leftPairs)).append_left exterior
+  have leftPairValid : ∀ cap, PortBracket.validEdges (grid ++ rightEnds ++ leftEnds) (boxPairWires 16 t cap) = true := by
+    intro cap
+    cases cap <;> decide +kernel
+  have finalEdges : PortBracket.validEdges (grid ++ rightEnds ++ leftEnds) (exterior ++ rightPairs ++ leftPairs) = true := by
+    rw [PortBracket.validEdges_append, onEnds, leftPairValid, Bool.and_self]
+  rw [graphCount_perm (by decide +kernel) preBasis toBasis finalEdges, claspBasisRegion_count rs height]
+
 private def rowsFor (w : BraidWord 3) : List (Fin 3 × Routing) := w.map fun c => (c.index,.crossed)
 private def claspRows : List (Fin 3 × Routing) := rowsFor claspWord
 
@@ -173,17 +451,12 @@ def claspPortDiagram (w : BraidWord 3) : PortBracket.Diagram :=
   let height := w.length
   let left := fiveOneTwoDiagram
   let right := mirrorDiagram left
-  let boxWires (tag : Nat) (t : TangleDiagram) :=
-    t.wires.map fun (p,q) => ((tag,p),(tag,q))
-  let boxCrossings (tag : Nat) (t : TangleDiagram) :=
-    t.crossings.map fun c =>
-      (⟨(tag,c.ports.nw),(tag,c.ports.sw),(tag,c.ports.ne),(tag,c.ports.se),c.sign⟩ : PortBracket.Crossing)
   ⟨claspDiagramVertices w,
     w.zipIdx.flatMap (fun (c,r) => PortBracket.parallelWires r c.index) ++
       attach (height+1) 0 height left ++ attach (height+2) 2 height right ++
-      boxWires (height+1) left ++ boxWires (height+2) right,
+      left.wires.map (taggedWire (height+1)) ++ right.wires.map (taggedWire (height+2)),
     w.zipIdx.map (fun (c,r) => PortBracket.braidCrossing r c) ++
-      boxCrossings (height+1) left ++ boxCrossings (height+2) right⟩
+      left.crossings.map (taggedCrossing (height+1)) ++ right.crossings.map (taggedCrossing (height+2))⟩
 
 def ll₂Edges : List Edge := claspDiagramEdges claspWord
 

@@ -276,7 +276,18 @@ private theorem stateSum_braid (w : BraidWord n) (r : Nat) (f : List Edge → In
     · exact branch (braidCrossing r c).through .vertical (·+c.sign.exponent) rfl
     · exact branch (braidCrossing r c).capCup .capCup (·-c.sign.exponent) rfl
 
-private theorem state_length (w : BraidWord n) (s : Rows n × Int) (h : s ∈ bracketStates w) :
+theorem stateSum_braidRows (w : BraidWord n) (r : Nat) (f : List Edge → Int → Int)
+    (respects : ∀ {xs ys}, xs.Perm ys → ∀ e, f xs e = f ys e) :
+    stateSum (w.zipIdx r |>.map (fun (c,i) => braidCrossing i c))
+        (fun edges e => f (edges ++ (w.zipIdx r).flatMap (fun (c,i) => parallelWires i c.index)) e) =
+      BracketStateSum.stateSum w (fun rows e => f (openEdges r rows) e) := by
+  have crossings : ∀ r, braidCrossings r w = (w.zipIdx r).map (fun (c,i) => braidCrossing i c) := by
+    induction w with
+    | nil => intro r; rfl
+    | cons c tail ih => intro r; simp [braidCrossings, List.zipIdx_cons, ih]
+  simpa only [crossings, braidWires_zip] using stateSum_braid w r f respects
+
+theorem bracketStates_rows_length (w : BraidWord n) (s : Rows n × Int) (h : s ∈ bracketStates w) :
     s.1.length = w.length := by
   induction w generalizing s with
   | nil => simp [bracketStates] at h; simp [h]
@@ -302,7 +313,7 @@ theorem braidDiagram_bracket (b : Braid) (e : Int) :
   congr 1
   apply List.map_congr_left
   intro state hs
-  have length := state_length b.word state hs
+  have length := bracketStates_rows_length b.word state hs
   have edges : openEdges 0 state.1 ++ closure = closedEdges state.1 := by
     simp [closedEdges, openEdges, closure, closeEdges, length]
   have valid : validEdges vs (closedEdges state.1) = true := by
