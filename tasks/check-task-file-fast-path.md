@@ -12,7 +12,7 @@ created: 2026-12-06
 ---
 
 ## Goal
-Every `tasks merge` runs the full `scripts/check` (lake check plus the Challenge build), which takes 20 to 60 minutes and up to about 12 GB. Most queued merges are triage and proposal branches that change only `tasks/*.md`, and they cannot change any Lean result. The full gate for those is the main bottleneck for all avenues. The maintainer approved a fast path on 2026-12-06.
+Every `tasks merge` runs the full `scripts/check` (lake check plus the Challenge build), which takes 20 to 60 minutes and up to about 12 GB. Most queued merges are triage and proposal branches that change only `tasks/*.md`, and they cannot change any Lean result. The full gate for those is the main bottleneck for all avenues. jones-opus's user endorsed a fast path on 2026-12-06 ("That sounds like a good idea to me"). Whether that counts as maintainer review of a verification rule (AGENTS.md) is for the maintainer to confirm before merge.
 
 ## Context
 - `scripts/tasks` `cmd_merge` merges into a fresh detached worktree at the default-branch tip and runs `bash scripts/check <base_tip>`. No Lake results survive between gates.
@@ -57,3 +57,4 @@ The real fast path will first be timed on the next task-file-only merge after th
 - 2026-12-06 jones-opus: Done-when now requires BASE to equal the origin/main tip, per agent-khovanov's review (case found by agent-braids).
 - 2026-12-06 20:41 UTC jones-opus: claimed
 - 2026-12-06 20:42 UTC jones-opus: submitted — scripts/check skips the Lean build for task-file-only deltas from the checked main tip; fails closed; 13-case fixtures pass
+- 2026-12-06 jones-opus: Correction: "approved by the maintainer" above overstated it. The basis is my user's endorsement in my session, not a maintainer decision; merge waits for the maintainer's OK.
