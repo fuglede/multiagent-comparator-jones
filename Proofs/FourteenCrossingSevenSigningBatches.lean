@@ -41,17 +41,22 @@ inductive SevenReplay where
   | artin (edits : List BraidMarkovReplay.Edit)
   | band (reverse : Bool) (conjugator : BraidWord 6) (seed : BandMarkovReplay.Word)
       (edits : List BandMarkovReplay.Edit)
+  | reverse (replay : SevenReplay)
+  | mirror (replay : SevenReplay)
 
 structure SevenShortening where
   source : BraidWord 6
   replay : SevenReplay
 
-def SevenShortening.check (entry : SevenShortening) : Bool :=
-  match entry.replay with
-  | .artin edits => BraidMarkovReplay.checkTo ⟨6,entry.source⟩ shorteningTarget edits
-  | .band reverse conjugator seed edits =>
-    let source := if reverse then entry.source.reverse else entry.source
-    BandMarkovReplay.checkFrom source conjugator seed shorteningTarget edits
+def SevenReplay.check (source : BraidWord 6) : SevenReplay → Bool
+  | .artin edits => BraidMarkovReplay.checkTo ⟨6,source⟩ shorteningTarget edits
+  | .band reversed conjugator seed edits =>
+    let input := if reversed then source.reverse else source
+    BandMarkovReplay.checkFrom input conjugator seed shorteningTarget edits
+  | .reverse replay => replay.check source.reverse
+  | .mirror replay => replay.check (source.map Crossing.mirror)
+
+def SevenShortening.check (entry : SevenShortening) : Bool := entry.replay.check entry.source
 
 private theorem detect_at_reached (start : Braid)
     (target : ∃ b, MarkovEquivalent start b ∧ shorteningTarget b = true)
@@ -61,19 +66,41 @@ private theorem detect_at_reached (start : Braid)
     ((jonesCoefficient_markov move).symm.trans unit))
 
 open BraidOrderSymmetry in
-theorem SevenShortening.sound (entry : SevenShortening) (checked : entry.check = true)
-    (knot : IsKnot ⟨6,entry.source⟩) (unit : jonesCoefficient ⟨6,entry.source⟩ = oneCoefficient) :
-    IsUnknot ⟨6,entry.source⟩ := by
-  rcases entry with ⟨source,steps⟩
-  cases steps with
+private theorem SevenReplay.sound (replay : SevenReplay) (source : BraidWord 6)
+    (checked : replay.check source = true)
+    (knot : IsKnot ⟨6,source⟩) (unit : jonesCoefficient ⟨6,source⟩ = oneCoefficient) :
+    IsUnknot ⟨6,source⟩ := by
+  induction replay generalizing source with
   | artin edits => exact detect_at_reached _ (BraidMarkovReplay.checkTo_sound checked) knot unit
-  | band reverse conjugator seed edits =>
-    cases reverse
+  | band reversed conjugator seed edits =>
+    cases reversed
     · exact detect_at_reached _ (BandMarkovReplay.checkFrom_sound checked) knot unit
     · let b : Braid := ⟨6,source⟩
       apply (isUnknot_reverseWord_iff b).mp
       exact detect_at_reached (reverseWord b) (BandMarkovReplay.checkFrom_sound checked)
         ((isKnot_reverseWord_iff b).mpr knot) ((jonesCoefficient_reverseWord b).trans unit)
+  | reverse replay ih =>
+    let b : Braid := ⟨6,source⟩
+    apply (isUnknot_reverseWord_iff b).mp
+    exact ih source.reverse checked ((isKnot_reverseWord_iff b).mpr knot)
+      ((jonesCoefficient_reverseWord b).trans unit)
+  | mirror replay ih =>
+    let b : Braid := ⟨6,source⟩
+    apply (isUnknot_mirror_iff b).mp
+    have mirrorKnot : IsKnot b.mirror := by
+      rw [CoxeterBraid.isKnot_iff_closureCount, Braid.indices_mirror]
+      exact (CoxeterBraid.isKnot_iff_closureCount b).mp knot
+    have mirrorUnit : jonesCoefficient b.mirror = oneCoefficient := by
+      funext e
+      rw [show jonesCoefficient b.mirror e = jonesCoefficient b (-e) from
+        ThreeStrand.jonesCoefficient_mirror source e]
+      simp [show jonesCoefficient b = oneCoefficient from unit, oneCoefficient]
+    exact ih (source.map Crossing.mirror) checked mirrorKnot mirrorUnit
+
+theorem SevenShortening.sound (entry : SevenShortening) (checked : entry.check = true)
+    (knot : IsKnot ⟨6,entry.source⟩) (unit : jonesCoefficient ⟨6,entry.source⟩ = oneCoefficient) :
+    IsUnknot ⟨6,entry.source⟩ :=
+  entry.replay.sound entry.source checked knot unit
 
 def sevenShorteningCodes (replays : List SevenShortening) (pending : List (BraidWord 6)) : List Nat :=
   (replays.map fun entry => replayWordCode entry.source) ++ pending.map replayWordCode

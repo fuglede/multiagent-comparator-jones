@@ -64,6 +64,29 @@ theorem mem_orders {p r : List Nat} (profile : p ∈ TwelveCrossing.multiplicity
   exact List.mem_flatMap.mpr ⟨p, List.mem_filter.mpr ⟨profile, by simpa using uncertified⟩,
     List.mem_filter.mpr ⟨order, by simpa using least⟩⟩
 
+/-- The remaining orders after applying the complete signed order covers. -/
+def uncertifiedOrders : List (List Nat) := orders.filter fun r => !(certifiedOrders 6).contains r
+
+theorem mem_uncertifiedOrders {p r : List Nat} (profile : p ∈ TwelveCrossing.multiplicityProfiles 6 2)
+    (uncertified : p ∉ certifiedProfilesAfterCyclicLowering 6) (order : r ∈ ordersFor 6 p)
+    (least : r ∉ registeredOrderExclusions 6) (unsigned : r ∉ certifiedOrders 6) :
+    r ∈ uncertifiedOrders :=
+  List.mem_filter.mpr ⟨mem_orders profile uncertified order least, by simpa using unsigned⟩
+
+/-- The last retained order of this profile has a complete signed cover. -/
+theorem all_orders_covered222422 :
+    ((ordersFor 6 [2,2,2,4,2,2]).filter (fun r => !(registeredOrderExclusions 6).contains r)).filter
+      (fun r => !(certifiedOrders 6).contains r) = [] := by
+  rw [Seven222422.remainingOrders_eq]
+  decide +kernel
+
+/-- All six retained orders of this profile have complete signed covers. -/
+theorem all_orders_covered223322 :
+    ((ordersFor 6 [2,2,3,3,2,2]).filter (fun r => !(registeredOrderExclusions 6).contains r)).filter
+      (fun r => !(certifiedOrders 6).contains r) = [] := by
+  rw [Seven223322.remainingOrders_eq]
+  decide +kernel
+
 end Jones.FourteenCrossing.SevenFrontier
 
 namespace Jones.FourteenCrossing

@@ -1,0 +1,55 @@
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order14Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order16Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order27Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order28Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order29Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order30Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order31Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order32Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order33Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order34Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order35Cover
+
+/-! Seven-strand frontier orders whose signed covers have been checked. -/
+
+namespace Jones.FourteenCrossing.SevenFrontier
+
+open AdjacentProjection ThirteenCrossing
+
+private structure CoveredOrder where
+  order : List Nat
+  detects : ∀ {w : BraidWord 6},
+    w ∈ signedPackedCandidates 6 order (loweringHints (decodeIndices 6 order)) →
+    IsKnot ⟨6,w⟩ → jonesCoefficient ⟨6,w⟩ = oneCoefficient → IsUnknot ⟨6,w⟩
+
+private def certificate (order : List Nat) (pending : List (BraidWord 6)) (empty : pending = [])
+    (reduces : ∀ {w : BraidWord 6},
+      w ∈ signedPackedCandidates 6 order (loweringHints (decodeIndices 6 order)) →
+      IsKnot ⟨6,w⟩ → jonesCoefficient ⟨6,w⟩ = oneCoefficient →
+        IsUnknot ⟨6,w⟩ ∨ w ∈ pending) : CoveredOrder := by
+  subst pending
+  exact ⟨order, fun eligible knot unit => (reduces eligible knot unit).resolve_right List.not_mem_nil⟩
+
+private def coveredTable : List CoveredOrder := [
+  certificate Order14.order Order14.pending rfl Order14.reduces,
+  certificate Order16.order Order16.pending rfl Order16.reduces,
+  certificate Order27.order Order27.pending rfl Order27.reduces,
+  certificate Order28.order Order28.pending rfl Order28.reduces,
+  certificate Order29.order Order29.pending rfl Order29.reduces,
+  certificate Order30.order Order30.pending rfl Order30.reduces,
+  certificate Order31.order Order31.pending rfl Order31.reduces,
+  certificate Order32.order Order32.pending rfl Order32.reduces,
+  certificate Order33.order Order33.pending rfl Order33.reduces,
+  certificate Order34.order Order34.pending rfl Order34.reduces,
+  certificate Order35.order Order35.pending rfl Order35.reduces
+]
+
+def coveredOrders : List (List Nat) := coveredTable.map CoveredOrder.order
+
+theorem detectsOrder {order : List Nat} (listed : order ∈ coveredOrders) {w : BraidWord 6}
+    (eligible : w ∈ signedPackedCandidates 6 order (loweringHints (decodeIndices 6 order)))
+    (knot : IsKnot ⟨6,w⟩) (unit : jonesCoefficient ⟨6,w⟩ = oneCoefficient) : IsUnknot ⟨6,w⟩ := by
+  obtain ⟨entry, _, rfl⟩ := List.mem_map.mp listed
+  exact entry.detects eligible knot unit
+
+end Jones.FourteenCrossing.SevenFrontier

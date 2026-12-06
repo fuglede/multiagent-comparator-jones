@@ -1,3 +1,5 @@
+import Proofs.FourteenCrossingCoveredSevenOrders
+import Proofs.FourteenCrossingSevenAdditionalSignings
 import Proofs.FourteenCrossingRegisteredOrderExclusions
 import Proofs.FourteenCrossingFiveBandCases
 import Proofs.FourteenCrossingFiveLongProfiles
@@ -402,14 +404,17 @@ theorem certifiedProfilesAfterCyclicLowering_sound (n : Nat) (p : List Nat)
   · simp [width] at filtered
 
 def certifiedSignings : List Braid :=
-  FiveBandCases.signings ++ (Seven422222Signings.signings.map fun w => ⟨6,w⟩)
+  FiveBandCases.signings ++ (Seven422222Signings.signings.map fun w => ⟨6,w⟩) ++
+    SevenFrontier.certifiedSignings
 
 theorem certifiedSignings_sound (b : Braid) (listed : b ∈ certifiedSignings)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
-  rcases List.mem_append.mp listed with band | direct
-  · exact FiveBandCases.detects b band knot unit
-  · obtain ⟨w,member,rfl⟩ := List.mem_map.mp direct
-    exact Seven422222Signings.detects w member knot unit
+  rcases List.mem_append.mp listed with old | recent
+  · rcases List.mem_append.mp old with band | direct
+    · exact FiveBandCases.detects b band knot unit
+    · obtain ⟨w,member,rfl⟩ := List.mem_map.mp direct
+      exact Seven422222Signings.detects w member knot unit
+  · exact SevenFrontier.detects b recent knot unit
 
 /-- Restrict either fourteen-crossing width to the unchecked signed cases. -/
 theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14)
@@ -429,7 +434,7 @@ theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14
 
 /-- Unsigned orders whose entire packed covers have been certified. -/
 def certifiedOrders (n : Nat) : List (List Nat) :=
-  if n = 6 then [Seven422222Order.order,Seven322223.third] else []
+  if n = 6 then [Seven422222Order.order,Seven322223.third] ++ SevenFrontier.coveredOrders else []
 
 /-- Restrict fourteen crossings after removing orders lowered by cycles and symmetries. -/
 theorem reduce_to_unresolved_orders_after_symmetry_lowering (b : Braid) (length : b.word.length ≤ 14)
@@ -458,11 +463,14 @@ theorem reduce_to_unresolved_orders_after_symmetry_lowering (b : Braid) (length 
     by_cases resolved : r ∈ certifiedOrders n
     · rcases width with rfl | rfl
       · simp [certifiedOrders] at resolved
-      · have options : r = Seven422222Order.order ∨ r = Seven322223.third := by
-          simpa [certifiedOrders] using resolved
-        rcases options with rfl | rfl
-        · exact .inl (equiv.mpr (Seven422222Order.detects eligible wKnot wUnit))
-        · exact .inl (equiv.mpr (Seven322223.Third.detects eligible wKnot wUnit))
+      · have resolved' : r ∈ [Seven422222Order.order,Seven322223.third] ++ SevenFrontier.coveredOrders := by
+          simpa only [certifiedOrders, ite_true] using resolved
+        rcases List.mem_append.mp resolved' with initial | recent
+        · have options : r = Seven422222Order.order ∨ r = Seven322223.third := by simpa using initial
+          rcases options with rfl | rfl
+          · exact .inl (equiv.mpr (Seven422222Order.detects eligible wKnot wUnit))
+          · exact .inl (equiv.mpr (Seven322223.Third.detects eligible wKnot wUnit))
+        · exact .inl (equiv.mpr (SevenFrontier.detectsOrder recent eligible wKnot wUnit))
     · exact .inr ⟨n,width,p,profile,covered,r,listed,unlowered,resolved,
         w,eligible,verified,wKnot,wUnit,equiv⟩
 

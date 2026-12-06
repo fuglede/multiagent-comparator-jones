@@ -182,3 +182,17 @@ and three of the thirteen profiles have empty retained lists.
 five-strand multiplicity bound in the same theorem. Lean 4.36.0 verifies both
 the count and distinctness. The reduction uses only Comparator-permitted
 axioms.
+
+The seven-strand catalog now contains 277 individually checked Artin and
+band shortenings, including 11 found through conjugate band presentations
+from dual Garside normal forms. Lean also verifies complete signed covers
+of eleven of the 36 retained orders. These include the only retained order
+of `[2,2,2,4,2,2]` and all six retained orders of `[2,2,3,3,2,2]`, closing
+both profiles. The global reduction uses these covers and the individual
+shortenings. The resulting catalog of orders still requiring a full signed
+cover has 25 distinct entries.
+
+The packed checks compare each remaining signing against the stored word
+codes and verify the residue test in slices of a checked sign-mask list.
+Lean 4.36.0 verifies the data, the completed covers, and the registry with
+only `propext`, `Classical.choice`, and `Quot.sound`.
