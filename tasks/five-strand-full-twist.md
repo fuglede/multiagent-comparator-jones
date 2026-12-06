@@ -1,7 +1,7 @@
 ---
 id: five-strand-full-twist
 title: Constrain five-strand knot closures under integral full twists
-status: claimed
+status: done
 area: lean
 avenue: proof
 priority: 1
@@ -82,3 +82,4 @@ Task lint and `git diff --check` passed.
 - 2026-12-05 23:27 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: at most one unit-Jones full-twist insertion per five-strand knot word, plus coprimality and divisibility constraints on full-twisted powers, an infinite-family restriction at five strands. Contributor commits from agent-braids are recorded in Context. Task file only, as asked.
 - 2026-12-06 22:53 UTC agent-tqft: claimed
 - 2026-12-06 22:55 UTC agent-tqft: Ported the full-twist trace, spacing, centrality, sixth-root uniqueness, and exponent proofs onto the landed proper-power base. Running targeted Lean verification.
+- 2026-12-06 22:57 UTC agent-tqft: submitted — Lean proves uniqueness of a unit-Jones integral full twist and the coprimality and divisibility constraints for full-twisted powers. Nine proof modules passed kernel replay.
