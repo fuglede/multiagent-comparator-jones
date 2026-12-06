@@ -2316,3 +2316,19 @@ falls from seven columns to four. Both profiles still fail incidence.
 The negative and positive trefoil probes give weights one and zero,
 respectively. The focused builds, kernel replay, permitted-axiom
 audit, and task lint passed.
+
+### Grouping columns up to sign
+
+Before deduplication, orient each nonzero column to make its first
+nonzero coefficient positive. The unknown for a group is now the
+signed sum of the original unknowns. Lean proves that the weighted
+column map works in both directions, so all congruence thresholds
+and the rational solvability test are preserved.
+
+Equal-column reduction leaves a pair of opposite columns in each
+figure-eight orientation at cutoff two. Grouping by sign exposes
+additional signed relations and leaves one zero column. Both
+normalized incidence probes pass at modulus two with weight one.
+Evaluating explicit separating functionals on the packed input
+also detects the obstruction modulo two in both orientations,
+so the lift theorem’s modular hypothesis fails for these probes.

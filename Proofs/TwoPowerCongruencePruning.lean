@@ -547,17 +547,32 @@ theorem threshold_ofMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     (ofMatrix a b).threshold = TwoPowerCongruence.threshold r c a b := by
   rw [threshold,ofMatrix,packSystem_eq]
 
+private def columnUnit (a : Fin r → Fin c → Int) (s : Fin c) : Int :=
+  match (List.finRange r).find? (fun i => a i s != 0) with
+  | none => 1
+  | some i => if a i s < 0 then -1 else 1
+
+private theorem columnUnit_involution (a : Fin r → Fin c → Int) (s : Fin c) (x : Int) :
+    columnUnit a s * (columnUnit a s * x) = x := by
+  apply unit_involution
+  unfold columnUnit
+  split
+  · exact Or.inl rfl
+  · split <;> simp
+
 private def columnSignature (a : Fin r → Fin c → Int) (s : Fin c) : Array Int :=
-  Array.ofFn (fun i => a i s)
+  let sign := columnUnit a s
+  Array.ofFn (fun i => sign * a i s)
 
 private theorem columnSignature_entry (a : Fin r → Fin c → Int) (i : Fin r) (s : Fin c) :
-    ((columnSignature a s)[i.val]?).getD 0 = a i s := by
+    ((columnSignature a s)[i.val]?).getD 0 = columnUnit a s * a i s := by
   simp [columnSignature]
 
 private def distinctColumns (a : Fin r → Fin c → Int) : List (Array Int) :=
   (List.ofFn (columnSignature a)).eraseDups
 
-/-- Keep one copy of each column, in order of its first appearance. -/
+/-- Orient each nonzero column to have positive first entry and keep one copy
+of each resulting column, in order of its first appearance. -/
 def deduplicateColumns (system : CongruenceSystem) : CongruenceSystem :=
   let columns := distinctColumns system.matrix
   let read := selected columns
@@ -565,22 +580,23 @@ def deduplicateColumns (system : CongruenceSystem) : CongruenceSystem :=
 
 private theorem soluble_of_columnMap (j : Nat) (a : Fin r → Fin c → Int)
     (a' : Fin r → Fin d → Int) (b : Fin r → Int) (group : Fin c → Fin d)
-    (matching : ∀ i s, a' i (group s) = a i s) (h : Soluble j (List.finRange r) a b) :
+    (scale : Fin c → Int) (matching : ∀ i s, scale s * a' i (group s) = a i s)
+    (h : Soluble j (List.finRange r) a b) :
     Soluble j (List.finRange r) a' b := by
   obtain ⟨x,sol⟩ := h
-  let y (t : Fin d) := dot (List.finRange c) x (fun s => if group s = t then 1 else 0)
+  let y (t : Fin d) := dot (List.finRange c) x (fun s => if group s = t then scale s else 0)
   refine ⟨y,fun i hi => ?_⟩
   have equal : dot (List.finRange d) (a' i) y = dot (List.finRange c) (a i) x := calc
     _ = dot (List.finRange d) y (a' i) := dot_comm _ _ _
-    _ = dot (List.finRange c) x (fun s => 1 * a' i (group s)) :=
-      dot_grouped_columns group x (fun _ => 1) (a' i)
+    _ = dot (List.finRange c) x (fun s => scale s * a' i (group s)) :=
+      dot_grouped_columns group x scale (a' i)
     _ = _ := by
       rw [dot_comm _ (a i) x]
-      simp only [Int.one_mul,matching]
+      simp only [matching]
   rw [equal]
   exact sol i hi
 
-/-- Removing duplicate columns preserves congruence solvability at every exponent. -/
+/-- Removing columns equal up to sign preserves congruence solvability at every exponent. -/
 theorem deduplicateColumns_soluble_iff (system : CongruenceSystem) (j : Nat) :
     Soluble j (List.finRange system.deduplicateColumns.rowCount)
       system.deduplicateColumns.matrix system.deduplicateColumns.target ↔
@@ -598,22 +614,22 @@ theorem deduplicateColumns_soluble_iff (system : CongruenceSystem) (j : Nat) :
       rw [selected_eq]
       exact List.getElem_mem s.isLt
     let pick (s : Fin columns.length) := Classical.choose (original s)
-    apply soluble_of_columnMap j new a system.target pick _ h
+    apply soluble_of_columnMap j new a system.target pick (fun s => columnUnit a (pick s)) _ h
     intro i s
     have matched := Classical.choose_spec (original s)
-    change a i (pick s) = ((selected columns s)[i.val]?).getD 0
+    change columnUnit a (pick s) * a i (pick s) = ((selected columns s)[i.val]?).getD 0
     rw [← matched,columnSignature_entry]
   · intro h
     have retained (s : Fin system.columnCount) : columnSignature a s ∈ columns :=
       List.mem_eraseDups.mpr (List.mem_ofFn.mpr ⟨s,rfl⟩)
     let find (s : Fin system.columnCount) : Fin columns.length :=
       ⟨columns.idxOf (columnSignature a s),List.idxOf_lt_length_of_mem (retained s)⟩
-    apply soluble_of_columnMap j a new system.target find _ h
+    apply soluble_of_columnMap j a new system.target find (columnUnit a) _ h
     intro i s
     have key : selected columns (find s) = columnSignature a s := by
       rw [selected_eq]
       exact List.getElem_idxOf (List.idxOf_lt_length_of_mem (retained s))
-    simp only [new,key,columnSignature_entry]
+    simp only [new,key,columnSignature_entry,columnUnit_involution]
 
 theorem deduplicateColumns_threshold (system : CongruenceSystem) :
     system.deduplicateColumns.threshold = system.threshold := by
