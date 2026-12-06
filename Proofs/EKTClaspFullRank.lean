@@ -69,12 +69,51 @@ private def parityMatches (a b c : Int) (point : TwistPoint) : Bool :=
   point.1%2 == a%2 && point.2.1%2 == b%2 && point.2.2%2 == c%2
 
 /-- Return the unit-Jones triples in the indicated parity class, provided
-the systems can all be resolved by three independent rows. -/
+the systems can all be resolved by three independent rows. The
+normalization writhe can be any affine expression in the net twists. -/
+def TripleTwistClasp.unitTriplesInParityWithWrithe? (clasp : TripleTwistClasp) (a b c : Int) (writhe : TwistEquation) :
+    Option (List (Int × Int × Int)) :=
+  let systems := clasp.unitShiftSystemsWithWrithe a b c writhe
+  (fullRankPoints (systems.map fun rows => rows.map (claspEquationRowWithWrithe writhe))).map
+    (List.filter (parityMatches a b c))
+
+theorem TripleTwistClasp.unit_iff_mem_unitTriplesInParityWithWrithe (clasp : TripleTwistClasp)
+    (left middle right : List Sign) (writhe : TwistEquation) (a b c : Int) (points : List (Int × Int × Int))
+    (ha : twistWrithe left % 2 = a%2) (hb : twistWrithe middle % 2 = b%2)
+    (hc : twistWrithe right % 2 = c%2)
+    (finished : clasp.unitTriplesInParityWithWrithe? a b c writhe = some points) :
+    coefficient (clasp.normalized left middle right
+      (writhe.value (twistWrithe left) (twistWrithe middle) (twistWrithe right))) = oneCoefficient ↔
+      (twistWrithe left,twistWrithe middle,twistWrithe right) ∈ points := by
+  let systems := clasp.unitShiftSystemsWithWrithe a b c writhe
+  let target := (twistWrithe left,twistWrithe middle,twistWrithe right)
+  cases all : fullRankPoints (systems.map fun rows => rows.map (claspEquationRowWithWrithe writhe)) with
+  | none => simp [TripleTwistClasp.unitTriplesInParityWithWrithe?, systems, all] at finished
+  | some raw =>
+    have parity : parityMatches a b c target = true := by simp [parityMatches,target,ha,hb,hc]
+    change Option.map (List.filter (parityMatches a b c)) _ = some points at finished
+    rw [all] at finished
+    have eq : raw.filter (parityMatches a b c) = points := Option.some.inj finished
+    change _ ↔ target ∈ points
+    simp only [← eq, List.mem_filter, parity, and_true, fullRankPoints_spec all]
+    have unit := clasp.unit_iff_unitShiftSystemsWithWrithe left middle right writhe a b c ha hb hc
+    dsimp only at unit
+    rw [unit]
+    simp only [List.mem_map, TwistEquation.holdsAt]
+    constructor
+    · rintro ⟨eqs, mem, holds⟩
+      refine ⟨_, ⟨eqs,mem,rfl⟩, ?_⟩
+      intro row rowMem
+      obtain ⟨eq,member,rfl⟩ := List.mem_map.mp rowMem
+      exact (claspEquationRowWithWrithe_iff _ _ _ _ _).mpr (holds eq member)
+    · rintro ⟨rows, ⟨eqs,mem,rfl⟩, holds⟩
+      exact ⟨eqs, mem, fun eq member => (claspEquationRowWithWrithe_iff _ _ _ _ _).mp
+        (holds _ (List.mem_map_of_mem member))⟩
+
+/-- Solve one parity class with constant normalization writhe. -/
 def TripleTwistClasp.unitTriplesInParity? (clasp : TripleTwistClasp) (a b c writhe : Int) :
     Option (List (Int × Int × Int)) :=
-  let systems := clasp.unitShiftSystems a b c writhe
-  (fullRankPoints (systems.map fun rows => rows.map (claspEquationRow writhe))).map
-    (List.filter (parityMatches a b c))
+  clasp.unitTriplesInParityWithWrithe? a b c (.ofConstant writhe)
 
 theorem TripleTwistClasp.unit_iff_mem_unitTriplesInParity (clasp : TripleTwistClasp)
     (left middle right : List Sign) (writhe a b c : Int) (points : List (Int × Int × Int))
@@ -83,28 +122,9 @@ theorem TripleTwistClasp.unit_iff_mem_unitTriplesInParity (clasp : TripleTwistCl
     (finished : clasp.unitTriplesInParity? a b c writhe = some points) :
     coefficient (clasp.normalized left middle right writhe) = oneCoefficient ↔
       (twistWrithe left,twistWrithe middle,twistWrithe right) ∈ points := by
-  let systems := clasp.unitShiftSystems a b c writhe
-  let target := (twistWrithe left,twistWrithe middle,twistWrithe right)
-  cases all : fullRankPoints (systems.map fun rows => rows.map (claspEquationRow writhe)) with
-  | none => simp [TripleTwistClasp.unitTriplesInParity?, systems, all] at finished
-  | some raw =>
-    have parity : parityMatches a b c target = true := by simp [parityMatches,target,ha,hb,hc]
-    change Option.map (List.filter (parityMatches a b c)) _ = some points at finished
-    rw [all] at finished
-    have eq : raw.filter (parityMatches a b c) = points := Option.some.inj finished
-    change _ ↔ target ∈ points
-    simp only [← eq, List.mem_filter, parity, and_true, fullRankPoints_spec all]
-    rw [clasp.unit_iff_unitShiftSystems left middle right writhe a b c ha hb hc]
-    simp only [List.mem_map, TwistEquation.holdsAt]
-    constructor
-    · rintro ⟨eqs, mem, holds⟩
-      refine ⟨_, ⟨eqs,mem,rfl⟩, ?_⟩
-      intro row rowMem
-      obtain ⟨eq,member,rfl⟩ := List.mem_map.mp rowMem
-      exact (claspEquationRow_iff _ _ _ _ _).mpr (holds eq member)
-    · rintro ⟨rows, ⟨eqs,mem,rfl⟩, holds⟩
-      exact ⟨eqs, mem, fun eq member => (claspEquationRow_iff _ _ _ _ _).mp
-        (holds _ (List.mem_map_of_mem member))⟩
+  simpa using
+    clasp.unit_iff_mem_unitTriplesInParityWithWrithe left middle right (.ofConstant writhe) a b c points
+      ha hb hc finished
 
 private def collectPoints {α : Type} (f : α → Option (List TwistPoint)) :
     List α → Option (List TwistPoint)
@@ -187,10 +207,10 @@ theorem TripleTwistClasp.unit_iff_mem_unitTriples (clasp : TripleTwistClasp)
     obtain ⟨⟨u,v,t⟩, _, pts, found, mem⟩ := (collectPoints_spec classify complete (a,b,c)).mp member
     change clasp.unitTriplesInParity? u v t writhe = some pts at found
     have parity : parityMatches u v t (a,b,c) = true := by
-      unfold unitTriplesInParity? at found
+      unfold unitTriplesInParity? unitTriplesInParityWithWrithe? at found
       dsimp only at found
-      cases h : fullRankPoints ((clasp.unitShiftSystems u v t writhe).map
-          (fun rows => rows.map (claspEquationRow writhe))) with
+      cases h : fullRankPoints ((clasp.unitShiftSystemsWithWrithe u v t (.ofConstant writhe)).map
+          (fun rows => rows.map (claspEquationRowWithWrithe (.ofConstant writhe)))) with
       | none => rw [h] at found; contradiction
       | some raw =>
         rw [h] at found

@@ -1140,3 +1140,38 @@ lake env lean --run scripts/check-ekt-unit-triples.lean
 
 The merge and extraction modules passed targeted kernel replay. The
 axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Original-site classification with oriented writhe
+
+`EKTClaspOrientedTwists.lean` checks the exterior wiring of the two EKT
+boxes and the consistency of their orientations with the clasp ends.
+A twist block contributes its net twist with coefficient (+1) for
+parallel strands and (-1) for antiparallel strands. Its parity determines
+the outgoing directions. For each parity class and compatible choice of
+top directions, the writhe of the whole diagram is an affine function of
+the three net twists. The formula agrees with the existing circuit
+calculation for the unit candidate and the original two-component
+clasp. Reversing all directions preserves writhe.
+
+The merge solver now substitutes the affine writhe in the target shift and
+uses its parity to select the spectral weights. Lean proves equivalence
+between the resulting systems and the unit Jones condition. For a solver
+call that succeeds, Lean also proves that the returned list contains every
+net twist triple satisfying that condition and only such triples.
+
+The executable Lean check at cut zero and gaps two, one, and zero finished
+in all twelve compatible parity and top direction cases modulo global
+orientation reversal. It returned only ((1,-1,-5)) after deduplication.
+This is the original known unit candidate at those sites. The reported
+enumeration is an execution of the proved solver. The output list was
+checked by the executable, without a kernel reduction of the entire
+enumeration.
+
+```sh
+lake env lean --run scripts/check-ekt-oriented-triples.lean
+```
+
+The merge, extraction, and orientation modules passed targeted kernel
+replay with Lean 4.36.0. The axiom audit found only `propext`,
+`Classical.choice`, and `Quot.sound`. Nix was unavailable, so the checks
+used the pinned Lean toolchain directly.

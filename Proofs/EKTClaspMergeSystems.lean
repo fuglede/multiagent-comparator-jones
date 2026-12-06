@@ -119,7 +119,7 @@ theorem TripleTwistClasp.unit_iff_shiftSystems (clasp : TripleTwistClasp)
   clasp.unit_iff_shiftSystemsWith left middle right writhe a b c w ha hb hc hw keep _
     (by simp) keep_sound
 
-/-- An affine equation in the three net twists, with the writhe fixed. -/
+/-- An affine expression in the three net twists. -/
 structure TwistEquation where
   first : Int
   second : Int
@@ -130,30 +130,30 @@ structure TwistEquation where
 def TwistEquation.value (row : TwistEquation) (a b c : Int) : Int :=
   row.first*a + row.second*b + row.third*c + row.constant
 
-private def shiftForm (writhe : Int) : ClaspSpectralTerm → TwistEquation
-  | none => ⟨0,0,0,3*writhe⟩
+private def shiftForm (writhe : TwistEquation) : ClaspSpectralTerm → TwistEquation
+  | none => ⟨3*writhe.first,3*writhe.second,3*writhe.third,3*writhe.constant⟩
   | some (p,q,r) => ⟨if p then -3 else 1, if q then -3 else 1, if r then -3 else 1, 0⟩
 
-private theorem shiftForm_value (a b c writhe : Int) (term : ClaspSpectralTerm) :
-    (shiftForm writhe term).value a b c = claspSpectralShift a b c writhe term := by
+private theorem shiftForm_value (a b c : Int) (writhe : TwistEquation) (term : ClaspSpectralTerm) :
+    (shiftForm writhe term).value a b c = claspSpectralShift a b c (writhe.value a b c) term := by
   cases term with
-  | none => simp [shiftForm, TwistEquation.value, claspSpectralShift]
+  | none => simp only [shiftForm, TwistEquation.value, claspSpectralShift, Int.mul_add, Int.mul_assoc]
   | some term =>
     rcases term with ⟨p,q,r⟩
     cases p <;> cases q <;> cases r <;> simp [shiftForm, TwistEquation.value, claspSpectralShift] <;> rfl
 
-def claspEquationRow (writhe : Int) (equation : ShiftEquation ClaspSpectralTerm) : TwistEquation :=
+def claspEquationRowWithWrithe (writhe : TwistEquation) (equation : ShiftEquation ClaspSpectralTerm) : TwistEquation :=
   let right := shiftForm writhe equation.right
   let left := shiftForm writhe equation.left
   ⟨right.first-left.first, right.second-left.second, right.third-left.third,
     right.constant-left.constant-equation.offset⟩
 
-theorem claspEquationRow_iff (a b c writhe : Int) (equation : ShiftEquation ClaspSpectralTerm) :
-    (claspEquationRow writhe equation).value a b c = 0 ↔
-      equation.Holds (claspSpectralShift a b c writhe) := by
+theorem claspEquationRowWithWrithe_iff (a b c : Int) (writhe : TwistEquation) (equation : ShiftEquation ClaspSpectralTerm) :
+    (claspEquationRowWithWrithe writhe equation).value a b c = 0 ↔
+      equation.Holds (claspSpectralShift a b c (writhe.value a b c)) := by
   unfold ShiftEquation.Holds
   rw [← shiftForm_value, ← shiftForm_value]
-  simp only [claspEquationRow, TwistEquation.value]
+  simp only [claspEquationRowWithWrithe, TwistEquation.value]
   grind
 
 private def eliminate (column : TwistEquation → Int) (pivot row : TwistEquation) : TwistEquation :=
@@ -192,19 +192,19 @@ private def nonContradictoryRow (row : TwistEquation) : Bool :=
 
 /-- Eliminate variables using integer multiples of the equations, then
 reject any equation asserting that a nonzero constant vanishes. -/
-def keepClaspEquations (writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
-  let rows := equations.map (claspEquationRow writhe)
+def keepClaspEquationsWithWrithe (writhe : TwistEquation) (equations : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
+  let rows := equations.map (claspEquationRowWithWrithe writhe)
   let reduced := eliminateColumn TwistEquation.third
     (eliminateColumn TwistEquation.second (eliminateColumn TwistEquation.first rows))
   reduced.all nonContradictoryRow
 
-theorem keepClaspEquations_sound (a b c writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm))
-    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c writhe)) :
-    keepClaspEquations writhe equations = true := by
-  have initial : ∀ row ∈ equations.map (claspEquationRow writhe), row.value a b c = 0 := by
+theorem keepClaspEquationsWithWrithe_sound (a b c : Int) (writhe : TwistEquation) (equations : List (ShiftEquation ClaspSpectralTerm))
+    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c (writhe.value a b c))) :
+    keepClaspEquationsWithWrithe writhe equations = true := by
+  have initial : ∀ row ∈ equations.map (claspEquationRowWithWrithe writhe), row.value a b c = 0 := by
     intro row included
     obtain ⟨eq, member, rfl⟩ := List.mem_map.mp included
-    exact (claspEquationRow_iff _ _ _ _ _).mpr (holds eq member)
+    exact (claspEquationRowWithWrithe_iff _ _ _ _ _).mpr (holds eq member)
   have reduced := eliminateColumn_sound TwistEquation.third _ a b c
     (eliminateColumn_sound TwistEquation.second _ a b c
       (eliminateColumn_sound TwistEquation.first _ a b c initial))
@@ -233,20 +233,20 @@ private theorem value_mod_two_congr (row : TwistEquation) (a b c a' b' c' : Int)
 
 /-- Reject shift equations incompatible with the selected parity or with
 integer elimination of the three net twists. -/
-def keepClaspParityEquations (a b c writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
-  (equations.all fun eq => (claspEquationRow writhe eq).value a b c % 2 == 0) &&
-    keepClaspEquations writhe equations
+def keepClaspParityEquationsWithWrithe (a b c : Int) (writhe : TwistEquation) (equations : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
+  (equations.all fun eq => (claspEquationRowWithWrithe writhe eq).value a b c % 2 == 0) &&
+    keepClaspEquationsWithWrithe writhe equations
 
-theorem keepClaspParityEquations_sound (a b c a' b' c' writhe : Int)
+theorem keepClaspParityEquationsWithWrithe_sound (a b c a' b' c' : Int) (writhe : TwistEquation)
     (equations : List (ShiftEquation ClaspSpectralTerm))
     (ha : a%2 = a'%2) (hb : b%2 = b'%2) (hc : c%2 = c'%2)
-    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c writhe)) :
-    keepClaspParityEquations a' b' c' writhe equations = true := by
-  rw [keepClaspParityEquations, Bool.and_eq_true]
-  refine ⟨List.all_eq_true.mpr ?_, keepClaspEquations_sound a b c writhe equations holds⟩
+    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c (writhe.value a b c))) :
+    keepClaspParityEquationsWithWrithe a' b' c' writhe equations = true := by
+  rw [keepClaspParityEquationsWithWrithe, Bool.and_eq_true]
+  refine ⟨List.all_eq_true.mpr ?_, keepClaspEquationsWithWrithe_sound a b c writhe equations holds⟩
   intro eq member
   rw [beq_iff_eq, ← value_mod_two_congr _ _ _ _ _ _ _ ha hb hc,
-    (claspEquationRow_iff _ _ _ _ _).mpr (holds eq member)]
+    (claspEquationRowWithWrithe_iff _ _ _ _ _).mpr (holds eq member)]
   decide
 
 /-- Determinant of the three rows of coefficients. -/
@@ -321,22 +321,22 @@ private theorem reduceRow_sound (column : TwistEquation → Int)
 
 /-- Test whether integer elimination of a proposed equation gives zero
 using the rows of the existing system. -/
-def impliedClaspEquation (writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm))
+def impliedClaspEquationWithWrithe (writhe : TwistEquation) (equations : List (ShiftEquation ClaspSpectralTerm))
     (query : ShiftEquation ClaspSpectralTerm) : Bool :=
-  let state := (equations.map (claspEquationRow writhe), claspEquationRow writhe query)
+  let state := (equations.map (claspEquationRowWithWrithe writhe), claspEquationRowWithWrithe writhe query)
   let result := reduceRow TwistEquation.third
     (reduceRow TwistEquation.second (reduceRow TwistEquation.first state))
   let row := result.2
   row.first == 0 && row.second == 0 && row.third == 0 && row.constant == 0
 
-theorem impliedClaspEquation_sound (a b c writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm))
-    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c writhe))
-    (query : ShiftEquation ClaspSpectralTerm) (implied : impliedClaspEquation writhe equations query = true) :
-    query.Holds (claspSpectralShift a b c writhe) := by
-  let state := (equations.map (claspEquationRow writhe), claspEquationRow writhe query)
+theorem impliedClaspEquationWithWrithe_sound (a b c : Int) (writhe : TwistEquation) (equations : List (ShiftEquation ClaspSpectralTerm))
+    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c (writhe.value a b c)))
+    (query : ShiftEquation ClaspSpectralTerm) (implied : impliedClaspEquationWithWrithe writhe equations query = true) :
+    query.Holds (claspSpectralShift a b c (writhe.value a b c)) := by
+  let state := (equations.map (claspEquationRowWithWrithe writhe), claspEquationRowWithWrithe writhe query)
   have ss (row : TwistEquation) (member : row ∈ state.1) : row.value a b c = 0 := by
     obtain ⟨eq, born, rfl⟩ := List.mem_map.mp member
-    exact (claspEquationRow_iff _ _ _ _ _).mpr (holds eq born)
+    exact (claspEquationRowWithWrithe_iff _ _ _ _ _).mpr (holds eq born)
   have first := reduceRow_sound TwistEquation.first state a b c ss
   have second := reduceRow_sound TwistEquation.second _ a b c first.1
   have third := reduceRow_sound TwistEquation.third _ a b c second.1
@@ -346,7 +346,7 @@ theorem impliedClaspEquation_sound (a b c writhe : Int) (equations : List (Shift
   simp only [Bool.and_eq_true, beq_iff_eq] at implied
   obtain ⟨⟨⟨hx,hy⟩,hz⟩,hc⟩ := implied
   have zero : row.value a b c = 0 := by simp [TwistEquation.value,hx,hy,hz,hc]
-  exact (claspEquationRow_iff _ _ _ _ _).mp (first.2.mp (second.2.mp (third.2.mp zero)))
+  exact (claspEquationRowWithWrithe_iff _ _ _ _ _).mp (first.2.mp (second.2.mp (third.2.mp zero)))
 
 private def hasCoefficients (row : TwistEquation) : Bool :=
   row.first != 0 || row.second != 0 || row.third != 0
@@ -399,35 +399,35 @@ private theorem tableEntry_eq (clasp : TripleTwistClasp) :
     rcases term with ⟨p,q,r⟩
     cases p <;> cases q <;> cases r <;> rfl
 
-private def keepUnitEquations (polys : ClaspSpectralTerm → Polynomial)
-    (lo hi a b c writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
-  if keepClaspParityEquations a b c writhe equations then
-    let rows := equations.map (claspEquationRow writhe)
+private def keepUnitEquationsWithWrithe (polys : ClaspSpectralTerm → Polynomial)
+    (lo hi a b c : Int) (writhe : TwistEquation) (equations : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
+  if keepClaspParityEquationsWithWrithe a b c writhe equations then
+    let rows := equations.map (claspEquationRowWithWrithe writhe)
     match TwistEquation.intersectionOfRows? rows with
     | none => true
     | some (x,y,z) =>
       x%2 == a%2 && y%2 == b%2 && z%2 == c%2 &&
         rows.all (fun row => row.value x y z == 0) &&
-          checkShiftedSum claspSpectralTerms polys (claspSpectralShift x y z writhe)
-            (claspSpectralWeight x y z writhe) lo hi
+          checkShiftedSum claspSpectralTerms polys (claspSpectralShift x y z (writhe.value x y z))
+            (claspSpectralWeight x y z (writhe.value x y z)) lo hi
   else false
 
-private theorem keepUnitEquations_sound (polys : ClaspSpectralTerm → Polynomial)
-    (lo hi a b c a' b' c' writhe : Int) (equations : List (ShiftEquation ClaspSpectralTerm))
+private theorem keepUnitEquationsWithWrithe_sound (polys : ClaspSpectralTerm → Polynomial)
+    (lo hi a b c a' b' c' : Int) (writhe : TwistEquation) (equations : List (ShiftEquation ClaspSpectralTerm))
     (ha : a%2 = a'%2) (hb : b%2 = b'%2) (hc : c%2 = c'%2)
-    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c writhe))
-    (unit : checkShiftedSum claspSpectralTerms polys (claspSpectralShift a b c writhe)
-      (claspSpectralWeight a b c writhe) lo hi = true) :
-    keepUnitEquations polys lo hi a' b' c' writhe equations = true := by
-  have parity := keepClaspParityEquations_sound a b c a' b' c' writhe equations ha hb hc holds
-  have allRows (row : TwistEquation) (mem : row ∈ equations.map (claspEquationRow writhe)) :
+    (holds : ∀ eq ∈ equations, eq.Holds (claspSpectralShift a b c (writhe.value a b c)))
+    (unit : checkShiftedSum claspSpectralTerms polys (claspSpectralShift a b c (writhe.value a b c))
+      (claspSpectralWeight a b c (writhe.value a b c)) lo hi = true) :
+    keepUnitEquationsWithWrithe polys lo hi a' b' c' writhe equations = true := by
+  have parity := keepClaspParityEquationsWithWrithe_sound a b c a' b' c' writhe equations ha hb hc holds
+  have allRows (row : TwistEquation) (mem : row ∈ equations.map (claspEquationRowWithWrithe writhe)) :
       row.value a b c = 0 := by
     obtain ⟨eq, included, rfl⟩ := List.mem_map.mp mem
-    exact (claspEquationRow_iff _ _ _ _ _).mpr (holds eq included)
-  have allRowsCheck : (equations.map (claspEquationRow writhe)).all
+    exact (claspEquationRowWithWrithe_iff _ _ _ _ _).mpr (holds eq included)
+  have allRowsCheck : (equations.map (claspEquationRowWithWrithe writhe)).all
       (fun row => row.value a b c == 0) = true :=
     List.all_eq_true.mpr (fun row mem => beq_iff_eq.mpr (allRows row mem))
-  rw [keepUnitEquations, ite_eq_left parity]
+  rw [keepUnitEquationsWithWrithe, ite_eq_left parity]
   dsimp only
   split
   · rfl
@@ -439,13 +439,88 @@ private theorem keepUnitEquations_sound (polys : ClaspSpectralTerm → Polynomia
 
 /-- Reject inconsistent systems, and test the Laurent sum directly when
 three independent equations determine all three net twists. -/
-def TripleTwistClasp.unitShiftSystems (clasp : TripleTwistClasp) (a b c writhe : Int) :
+def TripleTwistClasp.unitShiftSystemsWithWrithe (clasp : TripleTwistClasp) (a b c : Int) (writhe : TwistEquation) :
     List (List (ShiftEquation ClaspSpectralTerm)) :=
   let table := spectralTable clasp
   let polys := tableEntry table
   let bounds := shiftedSupportBounds claspSpectralTerms polys
-  clasp.shiftSystemsWith a b c writhe (keepUnitEquations polys bounds.1 bounds.2 a b c writhe)
-    (impliedClaspEquation writhe)
+  clasp.shiftSystemsWith a b c (writhe.value a b c) (keepUnitEquationsWithWrithe polys bounds.1 bounds.2 a b c writhe)
+    (impliedClaspEquationWithWrithe writhe)
+
+theorem TripleTwistClasp.unit_iff_unitShiftSystemsWithWrithe (clasp : TripleTwistClasp)
+    (left middle right : List Sign) (writhe : TwistEquation) (a b c : Int)
+    (ha : twistWrithe left % 2 = a%2) (hb : twistWrithe middle % 2 = b%2)
+    (hc : twistWrithe right % 2 = c%2) :
+    let x := twistWrithe left
+    let y := twistWrithe middle
+    let z := twistWrithe right
+    let w := writhe.value x y z
+    coefficient (clasp.normalized left middle right w) = oneCoefficient ↔
+      ∃ eqs ∈ clasp.unitShiftSystemsWithWrithe a b c writhe, ∀ eq ∈ eqs, eq.Holds
+        (claspSpectralShift x y z w) := by
+  let x := twistWrithe left
+  let y := twistWrithe middle
+  let z := twistWrithe right
+  let w := writhe.value x y z
+  change coefficient (clasp.normalized left middle right w) = oneCoefficient ↔
+    ∃ eqs ∈ clasp.unitShiftSystemsWithWrithe a b c writhe, ∀ eq ∈ eqs, eq.Holds (claspSpectralShift x y z w)
+  simp only [unitShiftSystemsWithWrithe, tableEntry_eq]
+  have hw : w % 2 = writhe.value a b c % 2 := value_mod_two_congr writhe x y z a b c ha hb hc
+  apply clasp.unit_iff_shiftSystemsWith left middle right w a b c (writhe.value a b c) ha hb hc hw
+    _ _ (impliedClaspEquationWithWrithe_sound _ _ _ _)
+  intro unit equations holds
+  exact keepUnitEquationsWithWrithe_sound _ _ _ _ _ _ _ _ _ _ equations ha hb hc holds
+    ((clasp.unit_iff_check _ _ _ _ _ _
+      (shiftedSupportBounds_sound claspSpectralTerms clasp.numerator)).mp unit)
+
+/-- An affine expression of constant value. -/
+def TwistEquation.ofConstant (writhe : Int) : TwistEquation := ⟨0,0,0,writhe⟩
+
+@[simp] theorem TwistEquation.value_ofConstant (writhe a b c : Int) :
+    (TwistEquation.ofConstant writhe).value a b c = writhe := by
+  simp [TwistEquation.ofConstant, TwistEquation.value]
+
+def claspEquationRow (writhe : Int) (eq : ShiftEquation ClaspSpectralTerm) : TwistEquation :=
+  claspEquationRowWithWrithe (.ofConstant writhe) eq
+
+theorem claspEquationRow_iff (a b c writhe : Int) (eq : ShiftEquation ClaspSpectralTerm) :
+    (claspEquationRow writhe eq).value a b c = 0 ↔
+      eq.Holds (claspSpectralShift a b c writhe) := by
+  simpa [claspEquationRow] using claspEquationRowWithWrithe_iff a b c (.ofConstant writhe) eq
+
+def keepClaspEquations (writhe : Int) (eqs : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
+  keepClaspEquationsWithWrithe (.ofConstant writhe) eqs
+
+theorem keepClaspEquations_sound (a b c writhe : Int) (eqs : List (ShiftEquation ClaspSpectralTerm))
+    (holds : ∀ eq ∈ eqs, eq.Holds (claspSpectralShift a b c writhe)) :
+    keepClaspEquations writhe eqs = true :=
+  keepClaspEquationsWithWrithe_sound a b c (.ofConstant writhe) eqs (by simpa using holds)
+
+def keepClaspParityEquations (a b c writhe : Int) (eqs : List (ShiftEquation ClaspSpectralTerm)) : Bool :=
+  keepClaspParityEquationsWithWrithe a b c (.ofConstant writhe) eqs
+
+theorem keepClaspParityEquations_sound (a b c a' b' c' writhe : Int)
+    (eqs : List (ShiftEquation ClaspSpectralTerm))
+    (ha : a%2 = a'%2) (hb : b%2 = b'%2) (hc : c%2 = c'%2)
+    (holds : ∀ eq ∈ eqs, eq.Holds (claspSpectralShift a b c writhe)) :
+    keepClaspParityEquations a' b' c' writhe eqs = true :=
+  keepClaspParityEquationsWithWrithe_sound a b c a' b' c' (.ofConstant writhe) eqs ha hb hc (by simpa using holds)
+
+def impliedClaspEquation (writhe : Int) (eqs : List (ShiftEquation ClaspSpectralTerm))
+    (query : ShiftEquation ClaspSpectralTerm) : Bool :=
+  impliedClaspEquationWithWrithe (.ofConstant writhe) eqs query
+
+theorem impliedClaspEquation_sound (a b c writhe : Int) (eqs : List (ShiftEquation ClaspSpectralTerm))
+    (holds : ∀ eq ∈ eqs, eq.Holds (claspSpectralShift a b c writhe))
+    (query : ShiftEquation ClaspSpectralTerm) (implied : impliedClaspEquation writhe eqs query = true) :
+    query.Holds (claspSpectralShift a b c writhe) := by
+  simpa using impliedClaspEquationWithWrithe_sound a b c (.ofConstant writhe) eqs (by simpa using holds)
+    query implied
+
+/-- Solve the spectral shift systems with a fixed normalization writhe. -/
+def TripleTwistClasp.unitShiftSystems (clasp : TripleTwistClasp) (a b c writhe : Int) :
+    List (List (ShiftEquation ClaspSpectralTerm)) :=
+  clasp.unitShiftSystemsWithWrithe a b c (.ofConstant writhe)
 
 theorem TripleTwistClasp.unit_iff_unitShiftSystems (clasp : TripleTwistClasp)
     (left middle right : List Sign) (writhe a b c : Int)
@@ -454,12 +529,7 @@ theorem TripleTwistClasp.unit_iff_unitShiftSystems (clasp : TripleTwistClasp)
     coefficient (clasp.normalized left middle right writhe) = oneCoefficient ↔
       ∃ eqs ∈ clasp.unitShiftSystems a b c writhe, ∀ eq ∈ eqs, eq.Holds
         (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe) := by
-  simp only [unitShiftSystems, tableEntry_eq]
-  apply clasp.unit_iff_shiftSystemsWith left middle right writhe a b c writhe ha hb hc rfl
-    _ _ (impliedClaspEquation_sound _ _ _ _)
-  intro unit equations holds
-  exact keepUnitEquations_sound _ _ _ _ _ _ _ _ _ _ equations ha hb hc holds
-    ((clasp.unit_iff_check _ _ _ _ _ _
-      (shiftedSupportBounds_sound claspSpectralTerms clasp.numerator)).mp unit)
+  simpa [unitShiftSystems] using
+    clasp.unit_iff_unitShiftSystemsWithWrithe left middle right (.ofConstant writhe) a b c ha hb hc
 
 end Jones.EKT
