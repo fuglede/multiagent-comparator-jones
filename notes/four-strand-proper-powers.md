@@ -456,3 +456,41 @@ The five changed Lean modules compiled and passed targeted kernel
 replay at Lean 4.36.0. The trace-two classification and the folded
 normal form use only Comparator-permitted axioms. Task lint and
 whitespace checks passed.
+
+## Folding-kernel reduction
+
+The identification of the two outer generators defines a homomorphism
+from the four-strand Artin group to the three-strand group. Including
+the first two generators gives a section. A conjugating element in the
+folded group can therefore be lifted to a conjugating element of the
+original braid.
+
+Write `a`, `b`, and `c` for the four-strand generators and put
+`X = c*a^(-1)` and `Y = b*X*b^(-1)`. Lean proves that `X` and `Y`
+generate the kernel of folding. Conjugation by `a` fixes `X` and
+sends `Y` to `X^(-1)*Y`. Conjugation by `b` sends `X` to `Y` and
+`Y` to `Y*X^(-1)*Y`. The inverse conjugations also preserve the
+subgroup. These identities let Lean factor an arbitrary word into a
+product in the kernel followed by the included folded word.
+
+For either sign `s`, choose the known five-crossing seed of that sign
+as reference. Every normalized unit-Jones fifth-power seed can be
+cycled to a product of an element of this two-generator kernel and
+the reference seed. Within this coset, the normalized fifth power
+has Jones polynomial one exactly when the standard Burau trace of
+the seed is `-t^(2*s)`. The folded trace and writhe agree with those
+of the reference automatically. The reduction from an arbitrary
+signed proper-power counterexample at writhe `s = ±1` gives a seed
+of at least nine crossings in this coset and a nonidentity kernel
+factor.
+
+For the positive reference `r = σ₁σ₂σ₁σ₂σ₃`, conjugation by `r`
+sends `X` to `X⁻²Y` and `Y` to `X⁻¹`. For either reference sign,
+if the factor `k` has the form `q r q⁻¹ r⁻¹`, the seed is conjugate
+to the reference. Lean transports the unknot proof through that
+conjugacy and the normalized fifth power.
+
+The four changed modules compiled and passed targeted kernel replay at
+Lean 4.36.0. The folding map, kernel description, and counterexample
+reduction use only Comparator-permitted axioms. Task lint and
+whitespace checks passed.
