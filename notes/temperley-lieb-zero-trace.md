@@ -688,3 +688,32 @@ consecutive powers of two, so no writhe factor can make it one. Both
 tangle boxes remain fixed and all inserted crossings use one site.
 The transfer and exclusion passed targeted kernel replay and the
 permitted-axiom audit.
+
+## Two twist sites
+
+`EKTClaspTwistTransfer.lean` expresses the pairing with two arbitrary
+twist blocks using four clasp evaluations. Each of the two gaps is
+either left straight or smoothed by a fixed cap. At parameter two,
+factoring out the dominant signed power of two for each block reduces
+the two-block evaluation to a bilinear function of two rational ratios.
+Each ratio is in `[-1/16,1/16]` for nonzero net writhe and is one for
+zero net writhe. `RationalBilinearBounds.lean` proves that interval
+bounds checked at the four corners extend throughout a rectangle.
+
+`EKTClaspTwoSites.lean` certifies the pair at cut zero, gap one and
+cut five, gap two. The two positive singleton blocks evaluate to one
+at bracket parameter one before normalization. At parameter two,
+the dyadic interval certificates exclude unit Jones for every sign
+sequence at each of these sites, under any writhe normalization.
+
+`EKTClaspPairProfiles.lean` verifies that all 405 site pairs with
+weakly ordered cuts reduce to 20 representative coefficient profiles.
+The checked integer transfer in `EKTClaspIntegerEvaluation.lean`
+evaluates the short positive clasp words needed for the classification.
+In an exploratory Lean scan, seventeen profiles passed the rectangle
+test after finite subdivision of the nonzero exponent ranges. The
+other three have zero off-diagonal coefficients and their values
+depend only on the sum of the two twist exponents. The unrestricted
+two-site exclusion still requires certifying the other profiles.
+The two-site exclusion and the profile classification passed targeted
+kernel replay and the permitted-axiom audit.

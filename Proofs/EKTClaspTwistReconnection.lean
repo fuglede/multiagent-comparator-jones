@@ -23,7 +23,8 @@ def claspTwistInsertion (cut : ClaspCut) (gap : Fin 3) (signs : List Sign) : Bra
 private def claspChangedWrithe (word : BraidWord 3) : Int :=
   ll₂Writhe + (orientation word).1 - (orientation claspWord).1
 
-private def twistWrithe (signs : List Sign) : Int := (signs.map Sign.exponent).sum
+/-- The sum of the crossing signs in a twist block. -/
+def twistWrithe (signs : List Sign) : Int := (signs.map Sign.exponent).sum
 
 private def addWrithe (state : Int × Directions) (amount : Int) : Int × Directions :=
   (state.1+amount,state.2)
@@ -92,7 +93,7 @@ private theorem parallel_twist_writhe (cut : ClaspCut) (gap : Fin 3) (signs : Li
   simp only [addWrithe]
   omega
 
-private theorem twistWrithe_parity (signs : List Sign) :
+theorem twistWrithe_parity (signs : List Sign) :
     twistWrithe signs % 2 = ((signs.length % 2 : Nat) : Int) := by
   induction signs with
   | nil => rfl
@@ -150,7 +151,7 @@ private theorem one_zpow (n : Int) : (1 : Rat)^n = 1 := by
     rw [onePow]
     decide +kernel
 
-private theorem negOne_pow (n : Nat) : (-1 : Rat)^n = if n%2 = 0 then 1 else -1 := by
+theorem negOne_pow (n : Nat) : (-1 : Rat)^n = if n%2 = 0 then 1 else -1 := by
   induction n with
   | zero => decide +kernel
   | succ n ih =>
@@ -221,7 +222,7 @@ private theorem capValue_window (cut : ClaspCut) (gap : Fin 3) :
   rw [← cap] at window
   exact ⟨by grind, window.2⟩
 
-private theorem twistWeights_two (signs : List Sign) :
+theorem twistWeights_two (signs : List Sign) :
     throughTwistWeight 2 signs = (2 : Rat)^twistWrithe signs ∧
     turnbackTwistWeight 2 signs = (-1 : Rat)^signs.length * (2 : Rat)^(-3*twistWrithe signs) := by
   have nonzero : (2 : Rat) ≠ 0 := by decide
@@ -240,7 +241,7 @@ private theorem twistWeights_two (signs : List Sign) :
         Rat.zpow_add nonzero]
       grind
 
-private theorem two_zpow_mono {x y : Int} (h : x ≤ y) : (2 : Rat)^x ≤ (2 : Rat)^y := by
+theorem two_zpow_mono {x y : Int} (h : x ≤ y) : (2 : Rat)^x ≤ (2 : Rat)^y := by
   have one_le (n : Nat) : (1 : Rat) ≤ (2 : Rat)^n := by
     induction n with
     | zero => decide +kernel

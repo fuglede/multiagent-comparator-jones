@@ -85,7 +85,8 @@ private theorem transfer_twist (a : Rat) (i : Fin 3) (signs : List Sign) (f : St
         rw [ih m, ih step.2]
         grind
 
-private def claspState (a : Rat) (w : BraidWord 3) (x y : BracketVector) (m : Fin 14) : Rat :=
+/-- Evaluate the clasp pairing from a specified incoming matching. -/
+def claspState (a : Rat) (w : BraidWord 3) (x y : BracketVector) (m : Fin 14) : Rat :=
   let xt := evaluate a x.through
   let xc := evaluate a x.capCup
   let yt := evaluate a y.through
@@ -93,12 +94,20 @@ private def claspState (a : Rat) (w : BraidWord 3) (x y : BracketVector) (m : Fi
   claspBasisEvaluationFrom a w false false m * xt * yt + claspBasisEvaluationFrom a w false true m * xt * yc +
     claspBasisEvaluationFrom a w true false m * xc * yt + claspBasisEvaluationFrom a w true true m * xc * yc
 
+theorem claspState_cons (a : Rat) (c : Crossing 3) (word : BraidWord 3) (x y : BracketVector) (m : Fin 14) :
+    claspState a (c :: word) x y m =
+      let step := Strands4.model.appendSmoothing m (c.index,true)
+      a ^ c.sign.exponent * claspState a word x y m +
+        a ^ (-c.sign.exponent) * TwoPassTrace.loopValue a ^ step.1 * claspState a word x y step.2 := by
+  simp only [claspState, claspBasisEvaluationFrom_cons]
+  grind
+
 private theorem transfer_claspState (a : Rat) (front tail : BraidWord 3) (x y : BracketVector) (m : Fin 14) :
     transfer a front (claspState a tail x y) m = claspState a (front ++ tail) x y m := by
   induction front generalizing m with
   | nil => rfl
   | cons c front ih =>
-    simp only [transfer, crossingAction, capAction, ih, List.cons_append, claspState, claspBasisEvaluationFrom_cons]
+    simp only [transfer, crossingAction, capAction, ih, List.cons_append, claspState_cons]
     grind
 
 /-- Evaluate the clasp with a fixed cap smoothing inserted at the specified gap. -/
@@ -140,6 +149,74 @@ theorem claspEvaluation_twist (a : Rat) (front : BraidWord 3) (i : Fin 3) (signs
   change d * claspEvaluation a (front ++ (twistBlock i signs ++ tail)) x y =
     throughTwistWeight a signs * (d * claspEvaluation a (front ++ tail) x y - transfer a front g id) +
       turnbackTwistWeight a signs * transfer a front g id
+  grind
+
+private theorem transfer_append (a : Rat) (front tail : BraidWord 3) (f : State) :
+    transfer a (front ++ tail) f = transfer a front (transfer a tail f) := by
+  induction front with
+  | nil => rfl
+  | cons c front ih => simp only [List.cons_append, transfer, ih]
+
+private theorem transfer_linear_fun (a : Rat) (word : BraidWord 3) (u v : Rat) (f g : State) :
+    transfer a word (fun m => u*f m + v*g m) = fun m => u*transfer a word f m + v*transfer a word g m :=
+  funext (transfer_linear a word u v f g)
+
+private theorem capAction_linear_fun (a : Rat) (i : Fin 3) (u v : Rat) (f g : State) :
+    capAction a i (fun m => u*f m + v*g m) = fun m => u*capAction a i f m + v*capAction a i g m := by
+  funext m
+  simp only [capAction]
+  grind
+
+/-- Coefficient of the cap in a twist block after resolving it into the
+identity and cap pairings. It is used at parameters with nonzero loop value. -/
+def twistCapWeight (a : Rat) (signs : List Sign) : Rat :=
+  (turnbackTwistWeight a signs - throughTwistWeight a signs) / TwoPassTrace.loopValue a
+
+private theorem transfer_twist_resolve (a : Rat) (ha : TwoPassTrace.loopValue a ≠ 0)
+    (i : Fin 3) (signs : List Sign) (f : State) :
+    transfer a (twistBlock i signs) f =
+      fun m => throughTwistWeight a signs*f m + twistCapWeight a signs*capAction a i f m := by
+  funext m
+  let d := TwoPassTrace.loopValue a
+  have pair := transfer_twist a i signs f m
+  have ratio : d*twistCapWeight a signs = turnbackTwistWeight a signs - throughTwistWeight a signs := by
+    rw [twistCapWeight, Rat.div_def, ← Rat.mul_assoc, Rat.mul_comm d,
+      Rat.mul_assoc, Rat.mul_inv_cancel _ ha, Rat.mul_one]
+  grind [Rat.mul_eq_zero]
+
+/-- The clasp evaluation with two cap smoothings at known gaps. -/
+def claspDoubleCapEvaluation (a : Rat) (front : BraidWord 3) (i : Fin 3) (middle : BraidWord 3)
+    (j : Fin 3) (tail : BraidWord 3) (x y : BracketVector) : Rat :=
+  transfer a front (capAction a i (transfer a middle (capAction a j (claspState a tail x y))))
+    Strands4.model.identity
+
+/-- Two independent twist blocks give a bilinear pairing in their respective
+identity and cap coefficients. The four evaluations on the right involve
+only the fixed crossings and the two optional cap smoothings. -/
+theorem claspEvaluation_twoTwists (a : Rat) (ha : TwoPassTrace.loopValue a ≠ 0)
+    (front : BraidWord 3) (i : Fin 3) (left : List Sign) (middle : BraidWord 3)
+    (j : Fin 3) (right : List Sign) (tail : BraidWord 3) (x y : BracketVector) :
+    claspEvaluation a (front ++ (twistBlock i left ++ (middle ++ (twistBlock j right ++ tail)))) x y =
+      throughTwistWeight a left * throughTwistWeight a right * claspEvaluation a (front ++ (middle ++ tail)) x y +
+      twistCapWeight a left * throughTwistWeight a right * claspCapEvaluation a front i (middle ++ tail) x y +
+      throughTwistWeight a left * twistCapWeight a right * claspCapEvaluation a (front ++ middle) j tail x y +
+      twistCapWeight a left * twistCapWeight a right * claspDoubleCapEvaluation a front i middle j tail x y := by
+  let f := claspState a tail x y
+  let id := Strands4.model.identity
+  have withTail (word : BraidWord 3) :
+      claspEvaluation a (word ++ tail) x y = transfer a word f id :=
+    (transfer_claspState a word tail x y id).symm
+  have joining :
+      (front ++ (twistBlock i left ++ (middle ++ (twistBlock j right ++ tail)))) =
+        (front ++ (twistBlock i left ++ (middle ++ twistBlock j right))) ++ tail := by
+    simp only [List.append_assoc]
+  rw [joining, withTail, ← List.append_assoc front middle tail, withTail]
+  unfold claspDoubleCapEvaluation claspCapEvaluation
+  have rest : claspState a (middle ++ tail) x y = transfer a middle f := by
+    funext m
+    exact (transfer_claspState a middle tail x y m).symm
+  rw [rest]
+  simp only [transfer_append, transfer_twist_resolve a ha, transfer_linear_fun, capAction_linear_fun]
   grind
 
 end Jones.EKT
