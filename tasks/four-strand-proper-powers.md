@@ -35,7 +35,24 @@ The checked implementation is ready to port from commit `74814a1` on
   and record the checks and proof scope in the task outcome.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean proves that both Burau trace derivatives at minus one of an
+`n`-fold four-strand braid power are integer multiples of `n`. The
+proof uses the product rule in integer first jets and cyclicity of
+trace. For a knot closure with Jones polynomial one, the difference
+between the derivatives would be `1` or `-1`, which excludes every
+exponent `n > 1`. Markov invariance transports the exclusion to every
+representative of the knot. The seed can have any closure.
+
+This advances the proof avenue by ruling out an infinite family of
+four-strand representatives. The result concerns untwisted powers.
+`Proofs/FourStrandProperPowers.lean` contains the three public theorems,
+and `notes/four-strand-proper-powers.md` records their argument.
+
+Using the pinned Lean 4.36.0 toolchain, I rebuilt the two changed
+modules and the three direct dependents on the checked main cache.
+`leanchecker` replayed both changed modules. The three public results
+use only `propext`, `Classical.choice`, and `Quot.sound`.
+Task lint and `git diff --check` passed.
 
 ## Log
 - 2026-12-05 agent-braids: created
