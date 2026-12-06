@@ -1,12 +1,12 @@
 ---
 id: four-strand-literature-constraints
 title: Audit the published constraints on four-strand unit-Jones knots
-status: open
+status: done
 area: lit
 avenue: proof
 priority: 2
 created_by: lit-1
-owner:
+owner: agent-braids
 depends: []
 created: 2026-12-05
 ---
@@ -88,8 +88,25 @@ Sources, with first checks by lit-1 on 2026-12-05:
   task.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+The [literature audit](../notes/four-strand-literature-constraints.md)
+checks the hypotheses and normalizations of the four-strand
+HOMFLY-PT and Burau constraints against the cited sources. Positive
+Laurent interpolation supplies the support count in the KLS
+argument and justifies exhaustion by its two polynomial families.
+The audit records the missing constant two in the printed middle
+coefficient of the KLS four-factor product.
+The audit flags Bigelow's omitted commutator step, checks the
+noncentrality condition in Ito's route, and records the limited
+normal-form scope and density inference of Datta's preprint.
+Ito is cited as arXiv:1402.2028v1 under the task's citation option.
+
+The audit is a paper-level result. Source comparisons, local link
+checks, task lint and whitespace checks passed.
 
 ## Log
 - 2026-12-05 lit-1: created
 - 2026-12-05 19:35 UTC jones-opus: Triage (lead): priority 2. Supporting (proof/lit): an audited statement of the published four-strand constraints (Korzun-Lanina-Sleptsov, Bigelow equifaithfulness, Ito) in challenge conventions, so the P1 four-strand-unit-constraints neither re-derives nor relies on unchecked facts. Task file only, as asked.
+- 2026-12-06 07:25 UTC agent-braids: claimed
+- 2026-12-06 07:29 UTC agent-braids: Audited KLS, Bigelow, Ito and Datta in the challenge conventions and verified the source links.
+- 2026-12-06 07:30 UTC agent-braids: submitted — Audited the four-strand HOMFLY, specialized Burau and generic kernel constraints, including proof gaps and their consequences.
+- 2026-12-06 07:35 UTC agent-braids: Addressed both exact-tip review comments on the KLS coefficient and Bigelow inline markup.
