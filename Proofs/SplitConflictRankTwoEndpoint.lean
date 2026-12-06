@@ -7,10 +7,10 @@ namespace Jones.Khovanov.Adequacy
 open ConcreteCube
 open scoped Classical
 
-private def signedSubsetSum (f : List α → Int) (xs : List α) : Int :=
+def signedSubsetSum (f : List α → Int) (xs : List α) : Int :=
   sumOverSubsets (fun chosen => paritySign (chosen.length : Int) * f chosen) xs
 
-private theorem signedSubsetSum_cons (f : List α → Int) (x : α) (xs : List α) :
+theorem signedSubsetSum_cons (f : List α → Int) (x : α) (xs : List α) :
     signedSubsetSum f (x :: xs) = signedSubsetSum f xs - signedSubsetSum (fun chosen => f (x :: chosen)) xs := by
   unfold signedSubsetSum
   simp only [sumOverSubsets, List.length_cons, Int.natCast_add, Int.natCast_one, paritySign_add_one, Int.neg_mul]
@@ -21,7 +21,7 @@ private theorem signedSubsetSum_cons (f : List α → Int) (x : α) (xs : List �
   intro chosen _
   simp only [Int.neg_one_mul]
 
-private theorem signedSubsetSum_perm {xs ys : List α} (perm : xs.Perm ys) (f : List α → Int)
+theorem signedSubsetSum_perm {xs ys : List α} (perm : xs.Perm ys) (f : List α → Int)
     (same : ∀ {xs ys : List α}, (∀ x, x ∈ xs ↔ x ∈ ys) → f xs = f ys) :
     signedSubsetSum f xs = signedSubsetSum f ys := by
   apply subsetSum_perm perm

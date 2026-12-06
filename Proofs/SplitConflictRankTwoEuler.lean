@@ -19,6 +19,52 @@ theorem binaryPairDet_dot (a b c d : Bool × Bool) :
   cases a₁ <;> cases a₂ <;> cases b₁ <;> cases b₂ <;>
     cases c₁ <;> cases c₂ <;> cases d₁ <;> cases d₂ <;> rfl
 
+private theorem binaryPair_basis_cases (a b x : Bool × Bool) (independent : binaryPairDet a b = true) :
+    x = (false, false) ∨ x = a ∨ x = b ∨ x = (a.1 ^^ b.1, a.2 ^^ b.2) := by
+  obtain ⟨a₁, a₂⟩ := a
+  obtain ⟨b₁, b₂⟩ := b
+  obtain ⟨x₁, x₂⟩ := x
+  cases a₁ <;> cases a₂ <;> cases b₁ <;> cases b₂ <;> cases x₁ <;> cases x₂ <;>
+    simp [binaryPairDet] at independent ⊢
+
+private theorem binaryPairDot_xor (r a b : Bool × Bool) :
+    binaryPairDot r (a.1 ^^ b.1, a.2 ^^ b.2) = (binaryPairDot r a ^^ binaryPairDot r b) := by
+  obtain ⟨r₁, r₂⟩ := r
+  obtain ⟨a₁, a₂⟩ := a
+  obtain ⟨b₁, b₂⟩ := b
+  cases r₁ <;> cases r₂ <;> cases a₁ <;> cases a₂ <;> cases b₁ <;> cases b₂ <;> rfl
+
+/-- A factorization by binary dot products gives rank at most two. -/
+theorem cornerConflictRank_le_two_of_binary_pair_factorization (b : Braid) (base side : Bool)
+    (left right : List (Fin b.word.length)) (nd : (left ++ right).Nodup)
+    (leftSide : ∀ i ∈ left, CornerLoop b base i ∧ crossingTag b base i = side)
+    (rightSide : ∀ j ∈ right, CornerLoop b base j ∧ crossingTag b base j = !side)
+    (row column : Fin b.word.length → Bool × Bool)
+    (entries : ∀ i ∈ left, ∀ j ∈ right, cornerConflictEntry b base i j = binaryPairDot (row i) (column j)) :
+    cornerConflictRank b base left right ≤ 2 := by
+  by_cases lower : 2 ≤ cornerConflictRank b base left right
+  · obtain ⟨i, hi, j, hj, u, hu, v, hv, pivot⟩ :=
+      exists_cornerConflictMinor_of_rank_ge_two b base side left right nd leftSide rightSide lower
+    have det : (binaryPairDet (row i) (row j) && binaryPairDet (column u) (column v)) = true := by
+      rw [← binaryPairDet_dot, ← entries i hi u hu, ← entries i hi v hv, ← entries j hj u hu, ← entries j hj v hv]
+      exact pivot
+    rw [Bool.and_eq_true] at det
+    have exactRank := (cornerConflictRank_eq_two_iff_span_pivot b base side left right nd leftSide rightSide hi hj hu hv pivot).mpr
+    apply Nat.le_of_eq
+    apply exactRank
+    intro x hx
+    rcases binaryPair_basis_cases _ _ (column x) det.2 with zero | first | second | both
+    · refine ⟨[], by simp, fun k hk => ?_⟩
+      rw [entries k hk x hx, zero]
+      simp [xorSum, binaryPairDot]
+    · refine ⟨[u], fun _ h => (List.mem_singleton.mp h).symm ▸ List.mem_cons_self, fun k hk => ?_⟩
+      simp [xorSum, entries k hk x hx, entries k hk u hu, first]
+    · refine ⟨[v], fun _ h => (List.mem_singleton.mp h).symm ▸ List.mem_cons_of_mem _ List.mem_cons_self, fun k hk => ?_⟩
+      simp [xorSum, entries k hk x hx, entries k hk v hv, second]
+    · refine ⟨[u, v], fun _ h => h, fun k hk => ?_⟩
+      simp [xorSum, entries k hk x hx, entries k hk u hu, entries k hk v hv, both, binaryPairDot_xor]
+  · omega
+
 private def binaryPairsSpanTwo (xs : List (Bool × Bool)) : Bool :=
   xs.any fun a => xs.any fun b => binaryPairDet a b
 
@@ -34,18 +80,28 @@ def binaryPairConflictRank (left right : List (Bool × Bool)) : Nat :=
   else if left.any (fun a => right.any (binaryPairDot a)) then 1
   else 0
 
+theorem binaryPairConflictRank_eq_of_support {left left' right right' : List (Bool × Bool)}
+    (l : ∀ p, p ∈ left ↔ p ∈ left') (r : ∀ p, p ∈ right ↔ p ∈ right') :
+    binaryPairConflictRank left right = binaryPairConflictRank left' right' := by
+  have any_eq {xs ys : List (Bool × Bool)} (present : ∀ p, p ∈ xs ↔ p ∈ ys) (f : (Bool × Bool) → Bool) :
+      xs.any f = ys.any f := by
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.any_eq_true, present]
+  have span_eq {xs ys : List (Bool × Bool)} (present : ∀ p, p ∈ xs ↔ p ∈ ys) :
+      binaryPairsSpanTwo xs = binaryPairsSpanTwo ys := by
+    unfold binaryPairsSpanTwo
+    rw [any_eq present]
+    exact List.any_congr rfl fun x => any_eq present (binaryPairDet x)
+  unfold binaryPairConflictRank
+  rw [span_eq l, span_eq r, any_eq l]
+  have edge : left'.any (fun a => right.any (binaryPairDot a)) = left'.any (fun a => right'.any (binaryPairDot a)) :=
+    List.any_congr rfl fun a => any_eq r (binaryPairDot a)
+  rw [edge]
+
 theorem binaryPairConflictRank_perm {left left' right right' : List (Bool × Bool)}
     (l : left.Perm left') (r : right.Perm right') :
-    binaryPairConflictRank left right = binaryPairConflictRank left' right' := by
-  have edge : left.any (fun x => right.any (binaryPairDot x)) = left'.any (fun x => right'.any (binaryPairDot x)) := by
-    rw [l.any_eq]
-    exact List.any_congr rfl fun x => r.any_eq
-  have spans {xs ys : List (Bool × Bool)} (p : xs.Perm ys) : binaryPairsSpanTwo xs = binaryPairsSpanTwo ys := by
-    unfold binaryPairsSpanTwo
-    rw [p.any_eq]
-    exact List.any_congr rfl fun x => p.any_eq
-  unfold binaryPairConflictRank
-  rw [edge, spans l, spans r]
+    binaryPairConflictRank left right = binaryPairConflictRank left' right' :=
+  binaryPairConflictRank_eq_of_support (fun _ => l.mem_iff) (fun _ => r.mem_iff)
 
 theorem cornerConflictRank_eq_binaryPairConflictRank (b : Braid) (base side : Bool)
     (left right : List (Fin b.word.length)) (nd : (left ++ right).Nodup)

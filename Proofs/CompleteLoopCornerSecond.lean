@@ -6,7 +6,7 @@ namespace Jones.Khovanov.Adequacy
 
 open scoped Classical
 
-private theorem sum_only_empty (xs : List α) (value : Int) :
+theorem sum_only_empty (xs : List α) (value : Int) :
     sumOverSubsets (fun picked => if picked = [] then value else 0) xs = value := by
   induction xs with
   | nil => simp [sumOverSubsets]
@@ -34,9 +34,9 @@ private theorem sum_signed_size_moment (a : Int) (xs : List α) :
     | nil => simp; omega
     | cons y ys => cases ys <;> simp
 
-private def signedSize (xs : List α) : Int := paritySign (xs.length : Int) * (xs.length : Int)
+def signedSize (xs : List α) : Int := paritySign (xs.length : Int) * (xs.length : Int)
 
-private theorem sum_signed_size (xs : List α) :
+theorem sum_signed_size (xs : List α) :
     sumOverSubsets signedSize xs = if xs.length = 1 then -1 else 0 := by
   have moment := sum_signed_size_moment 0 xs
   simp only [Int.zero_add] at moment

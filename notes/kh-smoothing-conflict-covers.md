@@ -220,5 +220,22 @@ nonisolated crossing count is a multiple of three. At most six
 nonisolated crossings imply crossing excess at most six. At most nine
 imply crossing excess at most eight. This rules out the full six-type
 case and gives a crossing bound for the surviving endpoint cases.
-The four-vertex path case requires an inward coefficient calculation.
 [Crossing-excess bounds](../Proofs/SplitConflictRankTwoEndpoint.lean)
+
+## The first inward coefficient for a four-type path
+
+After summing out isolated crossings, the first inward coefficient is
+the signed count of selections with one merge plus the signed size
+moment of selections with no merges. In the first moment, a repeated
+type contributes through its presence and whether its multiplicity is
+one. This follows by summing the signs and signed sizes separately
+over the nonempty selections from each type.
+[Signed moment reduction](../Proofs/SignedSubsetMoments.lean)
+
+For a four-type path, the first inward coefficient, with the common
+sign omitted, is the number of singleton endpoint types minus one.
+It vanishes exactly when one endpoint type is a singleton. Otherwise,
+unit Jones forces the core size to be congruent to one modulo three.
+At most four or seven nonisolated crossings then give crossing excess
+at most four or six, respectively.
+[Path coefficient and bounds](../Proofs/SplitConflictRankTwoSecond.lean)
