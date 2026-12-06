@@ -39,3 +39,18 @@ is the writhe and \(s\) is one or minus one. The integer on the
 right is nonzero and has absolute value at most \(10|m|+2\).
 The dichotomy therefore gives \(n\le\max(36,10|m|+2)\) for
 any integral twist index.
+
+## Trace coefficients modulo two and three
+
+If eight divides the power exponent, reduce each Laurent coefficient
+modulo two. If twenty-seven divides it, reduce modulo three. In either
+case Lean proves that the Burau trace of the untwisted power is
+\(-t^{s-5m}\) and the one-through trace of that power vanishes, where the
+total writhe is \(4s\) and \(m\) is the twist count.
+
+The Euler identity restricts the coefficient support modulo the prime
+before twisting. At an exponent congruent to \(2s\) modulo the indicated
+prime power, only one of the trace terms in the twisted equation can
+contribute. This determines all coefficients of the Burau trace. The
+full equation then gives the vanishing one-through trace. The congruence
+is coefficientwise and uses no search over braid words.

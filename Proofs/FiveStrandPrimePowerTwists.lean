@@ -351,4 +351,111 @@ theorem powerExponent_dvd_twelve_of_unitJones_single_fullTwist
   have table : ∀ k : Fin 37, k.val ∣ 36 → ¬ 9 ∣ k.val → k.val ∣ 12 := by decide +kernel
   exact table ⟨n, by omega⟩ reduced noNine
 
+/-- Modulo the corresponding prime, the Burau trace of the untwisted power
+is a negative monomial and its one-through trace vanishes. -/
+theorem trace_coefficients_congruence_of_unitJones_fullTwisted_primePower
+    (w : BraidWord 4) (m : Int) (n p k : Nat) (positive : 0 < n)
+    (prime : p = 2 ∨ p = 3) (supported : p^k = 8 ∨ p^k = 27) (divides : p^k ∣ n)
+    (knot : IsKnot ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩)
+    (unit : jonesCoefficient ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩ = oneCoefficient) :
+    ∃ s : Int, (s = 1 ∨ s = -1) ∧
+      writhe (fullTwistInsertion ((List.replicate n w).flatten) m) = 4*s ∧
+      ∀ d : Int, ((p : Int) ∣ coefficient (burauTracePolynomial ((List.replicate n w).flatten)) d +
+        (if d = s-5*m then 1 else 0)) ∧
+        (p : Int) ∣ coefficient (oneThroughTracePolynomial ((List.replicate n w).flatten)) d := by
+  obtain ⟨s, sign, total, residue⟩ :=
+    fullTwistedPower_writhe_of_smallPrimePower w m n p k positive prime supported divides knot unit
+  let q := p^k
+  let power := (List.replicate n w).flatten
+  have qDvd : (q : Int) ∣ (n : Int) := Int.natCast_dvd_natCast.mpr divides
+  have burauDvd (i : Int) (off : ¬ (q : Int) ∣ i) :
+      (p : Int) ∣ coefficient (burauTracePolynomial power) i :=
+    coeff_dvd_of_index prime (Int.dvd_trans qDvd (power_dvd_eulerTraceCoefficients w n positive i).1) off
+  have baseKnot : IsKnot ⟨4,power⟩ := (fullTwistInsertion_isKnot_iff power m).mp knot
+  have half : -(writhe power/2+10*m) = -2*s := by
+    change writhe (fullTwistInsertion power m) = 4*s at total
+    rw [writhe_fullTwistInsertion] at total
+    omega
+  have burau (d : Int) : (p : Int) ∣ coefficient (burauTracePolynomial power) d +
+      (if d = s-5*m then 1 else 0) := by
+    by_cases on : (q : Int) ∣ d
+    · have noTwo : ¬ (q : Int) ∣ 2*s := by
+        rcases sign with rfl | rfl <;> rcases supported with h | h <;> simp only [q, h] <;> decide
+      have noFour : ¬ (q : Int) ∣ 4*s := by
+        rcases sign with rfl | rfl <;> rcases supported with h | h <;> simp only [q, h] <;> decide
+      let e := d+5*m+s
+      have eShift : (q : Int) ∣ e-2*s := by
+        rw [show e-2*s = d+(5*m-s) by dsimp [e]; omega]
+        exact Int.dvd_add on residue
+      have eNonzero : e ≠ 0 := by
+        intro h
+        rw [h, Int.zero_sub, Int.dvd_neg] at eShift
+        exact noTwo eShift
+      have eNotOpposite : e ≠ -2*s := by
+        intro h
+        rw [h, show -2*s-2*s = -(4*s) by omega, Int.dvd_neg] at eShift
+        exact noFour eShift
+      have base : coefficient [(-2,1),(0,1),(2,1)] e = (if d = s-5*m then 1 else 0) := by
+        rcases sign with rfl | rfl
+        · have opp : e ≠ -2 := by omega
+          have hit : e = 2 ↔ d = 1-5*m := by omega
+          simp [coefficient, eNonzero, opp, hit]
+        · have opp : e ≠ 2 := by omega
+          have hit : e = -2 ↔ d = -1-5*m := by omega
+          simp [coefficient, eNonzero, opp, hit]
+      have other : (p : Int) ∣ coefficient (burauTracePolynomial power) (d+2*s) := by
+        apply burauDvd
+        intro h
+        exact noTwo (by simpa only [show d+2*s-d = 2*s by omega] using Int.dvd_sub h on)
+      have through : (p : Int) ∣ coefficient (oneThroughTracePolynomial power) (e-8*m) := by
+        apply coeff_dvd_of_index prime
+        · exact Int.dvd_trans qDvd (power_dvd_eulerTraceCoefficients w n positive (e-8*m)).2
+        · intro h
+          have scaled : (q : Int) ∣ 5*(e-8*m) := Int.dvd_trans h (Int.dvd_mul_left ..)
+          have left : (q : Int) ∣ 5*d := Int.dvd_trans on (Int.dvd_mul_left ..)
+          have right : (q : Int) ∣ 3*(5*m-s) := Int.dvd_trans residue (Int.dvd_mul_left ..)
+          have neutral := Int.dvd_sub left right
+          have equal : 5*(e-8*m) - (5*d-3*(5*m-s)) = 2*s := by dsimp [e]; omega
+          exact noTwo (equal ▸ Int.dvd_sub scaled neutral)
+      have equation := unitJones_fullTwist_trace_coefficient power baseKnot m e unit
+      rw [base, half, ite_eq_right eNotOpposite] at equation
+      have sum := Int.dvd_neg.mpr (Int.dvd_add other through)
+      have equal : coefficient (burauTracePolynomial power) d + (if d = s-5*m then 1 else 0) =
+          -(coefficient (burauTracePolynomial power) (d+2*s) +
+            coefficient (oneThroughTracePolynomial power) (e-8*m)) := by
+        rcases sign with rfl | rfl
+        · rw [show e-5*m+1 = d+2*1 by dsimp [e]; omega,
+            show e-5*m-1 = d by dsimp [e]; omega] at equation
+          omega
+        · rw [show e-5*m+1 = d by dsimp [e]; omega,
+            show e-5*m-1 = d+2*(-1) by dsimp [e]; omega] at equation
+          omega
+      exact equal ▸ sum
+    · have noHit : d ≠ s-5*m := by
+        intro equal
+        apply on
+        rw [equal, show s-5*m = -(5*m-s) by omega]
+        exact Int.dvd_neg.mpr residue
+      rw [ite_eq_right noHit, Int.add_zero]
+      exact burauDvd d on
+  refine ⟨s, sign, total, fun d => ⟨burau d, ?_⟩⟩
+  let e := d+8*m
+  have plus := burau (e-5*m+1)
+  have minus := burau (e-5*m-1)
+  have equation := unitJones_fullTwist_trace_coefficient power baseKnot m e unit
+  have plusHit : (e-5*m+1 = s-5*m) ↔ e = s-1 := by omega
+  have minusHit : (e-5*m-1 = s-5*m) ↔ e = s+1 := by omega
+  simp only [plusHit] at plus
+  simp only [minusHit] at minus
+  have base : coefficient [(-2,1),(0,1),(2,1)] e =
+      (if e = -2*s then 1 else 0) + (if e = s-1 then 1 else 0) + (if e = s+1 then 1 else 0) := by
+    rcases sign with rfl | rfl <;> simp [coefficient] <;> omega
+  rw [base, half, show e-8*m = d by dsimp [e]; omega] at equation
+  have equal : coefficient (oneThroughTracePolynomial power) d =
+      -(coefficient (burauTracePolynomial power) (e-5*m+1) + (if e = s-1 then 1 else 0) +
+        (coefficient (burauTracePolynomial power) (e-5*m-1) + (if e = s+1 then 1 else 0))) := by
+    omega
+  rw [equal]
+  exact Int.dvd_neg.mpr (Int.dvd_add plus minus)
+
 end Jones.TL₅
