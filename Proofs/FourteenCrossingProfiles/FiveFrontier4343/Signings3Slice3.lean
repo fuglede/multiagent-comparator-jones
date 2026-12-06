@@ -1,0 +1,14 @@
+import Proofs.FourteenCrossingProfiles.FiveFrontier4343.Signings3Inputs
+
+namespace Jones.FourteenCrossing.FiveFrontier4343.Signings3Inputs
+
+open AdjacentProjection BoundaryMatchingTransfer
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem slice3_checked :
+    packedRejectsAllAtTwo Strands5.packedModel (decodeIndices 4 order)
+      ((words.drop 729).take 243) = true := by
+  decide +kernel
+
+end Jones.FourteenCrossing.FiveFrontier4343.Signings3Inputs

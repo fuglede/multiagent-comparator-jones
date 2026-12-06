@@ -32,6 +32,7 @@ import Proofs.FourteenCrossingFiveBand4352A
 import Proofs.FourteenCrossingFiveBand4352B
 import Proofs.FourteenCrossingFiveBand4352C
 import Proofs.FourteenCrossingFiveBand4352D
+import Proofs.FourteenCrossingFiveBand4343
 
 /-! Checked band replays for individual five-strand fourteen-crossing signings. -/
 
@@ -45,7 +46,7 @@ private def cases : List Case :=
     cases5423A ++ cases5423B ++ cases5423C ++ cases5423D ++ cases5423E ++ cases5423F ++
     cases2543A ++ cases2543B ++ cases2543C ++ cases5333A ++ cases5333B ++ cases5333C ++
     cases5333D ++ cases5333E ++ cases5522A ++ cases5342A ++ cases5342B ++ cases5432 ++
-    cases4352A ++ cases4352B ++ cases4352C ++ cases4352D
+    cases4352A ++ cases4352B ++ cases4352C ++ cases4352D ++ cases4343
 
 private theorem cases_checked : cases.all Case.check = true := by
   simp only [cases, List.all_append, initialCases_checked, furtherCases_checked,
@@ -56,7 +57,8 @@ private theorem cases_checked : cases.all Case.check = true := by
     cases2543B_checked, cases2543C_checked, cases5333A_checked, cases5333B_checked,
     cases5333C_checked, cases5333D_checked, cases5333E_checked, cases5522A_checked,
     cases5342A_checked, cases5342B_checked, cases5432_checked,
-    cases4352A_checked, cases4352B_checked, cases4352C_checked, cases4352D_checked]
+    cases4352A_checked, cases4352B_checked, cases4352C_checked, cases4352D_checked,
+    cases4343_checked]
   rfl
 
 def words : List (BraidWord 4) := cases.map Case.source
