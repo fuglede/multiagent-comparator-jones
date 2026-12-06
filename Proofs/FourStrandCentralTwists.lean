@@ -1,4 +1,5 @@
 import Proofs.FourStrandSignedTwists
+import Proofs.BraidMirror
 
 /-!
 The four-strand full twist is central in the Artin quotient. This
@@ -185,5 +186,102 @@ theorem signedFullTwist_of_power_shift (m j : Int) (n : Nat) (w : BraidWord 3) :
       (addSignedFullTwists m (List.replicate n (addSignedFullTwists j w)).flatten) := by
   apply ofWord_eq_iff.mp
   rw [ofWord_twist_apply, ofWord_twist_apply, ofWord_twist_power, twistAt_add, mul_assoc]
+
+private def artinPower (x : ArtinWord 3) : Nat → ArtinWord 3
+  | 0 => 1
+  | n+1 => x*artinPower x n
+
+private theorem artinPower_mul (x : ArtinWord 3) (n : Nat) :
+    artinPower x n*x = artinPower x (n+1) := by
+  induction n with
+  | zero => simp [artinPower]
+  | succ n ih => rw [artinPower, mul_assoc, ih] <;> rfl
+
+private theorem artinPower_cycle (x y : ArtinWord 3) (n : Nat) :
+    artinPower (x*y) (n+1) = x*(artinPower (y*x) n*y) := by
+  induction n with
+  | zero => simp [artinPower]
+  | succ n ih =>
+    rw [artinPower, ih, artinPower]
+    simp only [mul_assoc]
+
+private theorem ofWord_power (w : BraidWord 3) (n : Nat) :
+    ofWord (List.replicate n w).flatten = artinPower (ofWord w) n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ, List.flatten_cons, ArtinWord.ofWord_append, ih, artinPower]
+
+/-- Seed conjugacy preserves the closure class after taking a power and
+adding any signed full twist. -/
+theorem signedFullTwist_power_markov_of_cyclic
+    {w v : BraidWord 3} (h : ArtinWord.Cyclic (ofWord w) (ofWord v)) (m : Int) (n : Nat) :
+    MarkovEquivalent
+      ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩
+      ⟨3,addSignedFullTwists m (List.replicate n v).flatten⟩ := by
+  have move {x y : ArtinWord 3} (cycle : ArtinWord.Cyclic x y) :
+      ArtinWord.Cyclic (twistAt m*artinPower x n) (twistAt m*artinPower y n) := by
+    induction cycle with
+    | refl => exact .refl _
+    | symm _ ih => exact .symm ih
+    | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
+    | cycle x y =>
+      cases n with
+      | zero => exact .refl _
+      | succ n =>
+        have commutes : twistAt m*x = x*twistAt m := by
+          obtain ⟨word,hw⟩ := Quotient.exists_rep x
+          change ofWord word = x at hw
+          rw [← hw]
+          exact twistAt_commutes m word
+        rw [artinPower_cycle, ← mul_assoc, commutes, mul_assoc]
+        have cy := ArtinWord.Cyclic.cycle x (twistAt m*(artinPower (y*x) n*y))
+        rwa [mul_assoc, mul_assoc, artinPower_mul] at cy
+  exact (move h).markov
+    (by rw [ofWord_twist_apply, ofWord_power]) (by rw [ofWord_twist_apply, ofWord_power])
+
+private theorem artinPower_intertwines (x y q : ArtinWord 3) (move : x*q = q*y) (n : Nat) :
+    artinPower x n*q = q*artinPower y n := by
+  induction n with
+  | zero => simp [artinPower]
+  | succ n ih =>
+    rw [artinPower, artinPower, mul_assoc, ih, ← mul_assoc, move, mul_assoc]
+
+private theorem fullTwist_reverse :
+    ofWord (addPositiveFullTwists 1 []).reverse = twist := by
+  let half := ofWord [a,b,a]
+  let revDelta := ofWord [c,b,a]
+  have step : delta*half = half*revDelta := by
+    apply ofWord_eq_iff.mpr
+    exact ac.symm.context [a,b] [b,a]
+  have relation := artinPower_intertwines delta revDelta half step 4
+  change twist*half = half*ofWord (addPositiveFullTwists 1 []).reverse at relation
+  rw [fourStrandFullTwist_commutes [a,b,a]] at relation
+  have canceled := congrArg (fun x : ArtinWord 3 => half⁻¹*x) relation
+  rwa [← mul_assoc, ← mul_assoc, inv_mul, one_mul, one_mul, Eq.comm] at canceled
+
+private theorem inverseWord_eq_reverse_map (w : BraidWord 3) :
+    ArtinWord.inverseWord w = w.reverse.map Crossing.mirror := by
+  induction w with
+  | nil => rfl
+  | cons c w ih => simp [ArtinWord.inverseWord, List.map_append, Crossing.mirror, ih]
+
+private theorem ofWord_fullTwist_mirror :
+    ofWord ((addPositiveFullTwists 1 []).map Crossing.mirror) = twist⁻¹ := by
+  have eq := inverseWord_eq_reverse_map (addPositiveFullTwists 1 []).reverse
+  rw [List.reverse_reverse] at eq
+  rw [← eq, ← ArtinWord.ofWord_inv, fullTwist_reverse]
+
+/-- Mirroring two positive full twists gives two negative full twists
+of the mirrored braid in the Artin quotient. -/
+theorem mirror_doubleFullTwist (w : BraidWord 3) :
+    ArtinEq ((addSignedFullTwists 2 w).map Crossing.mirror)
+      (addSignedFullTwists (-2) (w.map Crossing.mirror)) := by
+  let d := addPositiveFullTwists 1 []
+  change ArtinEq ((d++(d++w)).map Crossing.mirror)
+    (ArtinWord.inverseWord d++(ArtinWord.inverseWord d++w.map Crossing.mirror))
+  apply ofWord_eq_iff.mp
+  simp only [List.map_append, ArtinWord.ofWord_append, d, ofWord_fullTwist_mirror,
+    ← ArtinWord.ofWord_inv]
 
 end Jones.TL₄

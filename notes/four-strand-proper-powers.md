@@ -269,3 +269,29 @@ The normalization, trace congruences, and example compiled and passed
 targeted kernel replay using Lean 4.36.0. Their public statements
 use only Comparator-permitted axioms. Task lint and whitespace
 checks passed.
+
+## Uniform-sign normalized seeds
+
+The normalized detection theorem covers every seed with uniform
+crossing signs. A positive seed of writhe five has five crossings.
+The first derivative Jones condition requires its folded fifth-power
+trace at minus one to be three modulo five. The determinant-one
+recurrence computes that fifth-power trace from the seed trace
+`x` as `x^5-5*x^3+5*x`. The finite Lean check tests the 243
+positive five-crossing words for the closure permutation and this
+trace residue. Every word passing both checks has a replay of
+positive Artin moves and cyclic permutations to the example seed.
+Centrality transports that conjugacy through the signed fifth power,
+and the example's Markov certificate then gives the unknot.
+
+The mirrored result covers negative seeds. Lean checks that the
+reversed four-strand full twist represents the same Artin element,
+so mirroring exchanges its positive and negative powers. Thus a
+counterexample in the normalized writhe-one or writhe-minus-one
+family needs both crossing signs. With seed writhe five or minus
+five, this gives at least seven crossings in the normalized seed.
+
+The conjugacy transport, mirror step, uniform-sign detection, and
+seven-crossing lower bound passed targeted kernel replay at Lean
+4.36.0. Their axiom audits use only Comparator-permitted axioms.
+Task lint and whitespace checks passed.
