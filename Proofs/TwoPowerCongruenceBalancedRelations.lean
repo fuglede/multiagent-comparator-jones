@@ -367,6 +367,46 @@ private theorem projection_surjective (a : Fin r → Fin c → Int) (b : Fin r �
   change keys.idxOf (chosenIndex (signBlocks a b) s) = j.val
   rw [found,nd.idxOf_getElem _ lt]
 
+private def signedPairLift (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (y : Fin (signedPairColumnCount a b) → Int) : Fin c → Int :=
+  fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s)
+
+private theorem signedPairLift_of_solution (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) (x : Fin c → Int)
+    (sol : ∀ i, (2 : Int)^j ∣ b i - dot (List.finRange c) (a i) x) :
+    ∃ y, ∀ s, (2 : Int)^j ∣ x s - signedPairLift a b y s := by
+  classical
+  let groups := signBlocks a b
+  let pick (k : Fin (signedPairColumnCount a b)) := Classical.choose (projection_surjective a b k)
+  have picked (k : Fin (signedPairColumnCount a b)) : signedPairSourceClass a b (pick k) = k :=
+    Classical.choose_spec (projection_surjective a b k)
+  let y (k : Fin (signedPairColumnCount a b)) : Int :=
+    signedValue x (signVertex (pick k) (chosenSign groups (pick k)))
+  refine ⟨y,fun s => ?_⟩
+  let t := pick (signedPairSourceClass a b s)
+  have same : signedPairSourceClass a b s = signedPairSourceClass a b t := (picked (signedPairSourceClass a b s)).symm
+  have path := connected_of_signIndex_eq a b (chosenIndex_eq_of_projection_eq a b same)
+  have congr := signed_connected_mod a b unitMatrix ((2 : Int)^j) x sol path
+  have diff : (2 : Int)^j ∣ signedValue x (signVertex s (chosenSign groups s)) - y (signedPairSourceClass a b s) :=
+    congr
+  rw [signedValue_vertex] at diff
+  change (2 : Int)^j ∣ x s - chosenWeight groups s * y (signedPairSourceClass a b s)
+  by_cases sign : chosenSign groups s = true
+  · have d : (2 : Int)^j ∣ -x s - y (signedPairSourceClass a b s) := by simpa [sign] using diff
+    simpa [chosenWeight,sign,Int.neg_one_mul,Int.neg_sub,Int.sub_neg,Int.add_comm] using Int.dvd_neg.mpr d
+  · simpa [chosenWeight,sign] using diff
+
+private def signedPairCombine (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (v : Fin c → Int) (k : Fin (signedPairColumnCount a b)) : Int :=
+  dot (List.finRange c) v (fun s =>
+    if signedPairSourceClass a b s = k then chosenWeight (signBlocks a b) s else 0)
+
+private theorem dot_signedPairCombine (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (v : Fin c → Int) (y : Fin (signedPairColumnCount a b) → Int) :
+    dot (List.finRange _) (signedPairCombine a b v) y =
+      dot (List.finRange c) v (signedPairLift a b y) :=
+  dot_grouped_columns (signedPairSourceClass a b) v (chosenWeight (signBlocks a b)) y
+
 /-- Pull back a shared variable along each signed relation and sum
 its contributions in every original row. -/
 def signedPairCollapseMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int) :
@@ -390,9 +430,9 @@ private theorem signedPairCollapseMatrix_apply (a : Fin r → Fin c → Int) (b 
 private theorem dot_signedPairCollapseMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (i : Fin r) (y : Fin (signedPairColumnCount a b) → Int) :
     dot (List.finRange _) (signedPairCollapseMatrix a b i) y =
-      dot (List.finRange c) (a i) (fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s)) := by
+      dot (List.finRange c) (a i) (signedPairLift a b y) := by
   rw [funext (signedPairCollapseMatrix_apply a b i)]
-  exact dot_grouped_columns (signedPairSourceClass a b) (a i) (chosenWeight (signBlocks a b)) y
+  exact dot_signedPairCombine a b (a i) y
 
 /-- Collapsing the signed pair relations preserves solvability at every
 power of two. Other rows are retained, including any residual
@@ -402,70 +442,157 @@ theorem signedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r 
     Soluble j (List.finRange r) (signedPairCollapseMatrix a b) b ↔ Soluble j (List.finRange r) a b := by
   constructor
   · rintro ⟨y,sol⟩
-    refine ⟨fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s),fun i hi => ?_⟩
+    refine ⟨signedPairLift a b y,fun i hi => ?_⟩
     rw [← dot_signedPairCollapseMatrix a b i y]
     exact sol i hi
   · rintro ⟨x,sol⟩
-    classical
-    let groups := signBlocks a b
-    let pick (k : Fin (signedPairColumnCount a b)) := Classical.choose (projection_surjective a b k)
-    have picked (k : Fin (signedPairColumnCount a b)) : signedPairSourceClass a b (pick k) = k :=
-      Classical.choose_spec (projection_surjective a b k)
-    let y (k : Fin (signedPairColumnCount a b)) : Int :=
-      signedValue x (signVertex (pick k) (chosenSign groups (pick k)))
-    have equivalent s : (2 : Int)^j ∣ x s - chosenWeight groups s * y (signedPairSourceClass a b s) := by
-      let t := pick (signedPairSourceClass a b s)
-      have same : signedPairSourceClass a b s = signedPairSourceClass a b t := (picked (signedPairSourceClass a b s)).symm
-      have path := connected_of_signIndex_eq a b (chosenIndex_eq_of_projection_eq a b same)
-      have congr := signed_connected_mod a b unitMatrix ((2 : Int)^j) x
-        (fun i => sol i (List.mem_finRange i)) path
-      have diff : (2 : Int)^j ∣ signedValue x (signVertex s (chosenSign groups s)) - y (signedPairSourceClass a b s) :=
-        congr
-      rw [signedValue_vertex] at diff
-      by_cases sign : chosenSign groups s = true
-      · have d : (2 : Int)^j ∣ -x s - y (signedPairSourceClass a b s) := by simpa [sign] using diff
-        simpa [chosenWeight,sign,Int.neg_one_mul,Int.neg_sub,Int.sub_neg,Int.add_comm] using Int.dvd_neg.mpr d
-      · simpa [chosenWeight,sign] using diff
+    obtain ⟨y,equivalent⟩ := signedPairLift_of_solution a b unitMatrix j x
+      (fun i => sol i (List.mem_finRange i))
     refine ⟨y,fun i hi => ?_⟩
     rw [dot_signedPairCollapseMatrix a b i y]
     have delta := dot_mod_right (List.finRange c) ((2 : Int)^j) (a i) x
-      (fun s => chosenWeight groups s * y (signedPairSourceClass a b s)) (fun s _ => equivalent s)
+      (signedPairLift a b y) (fun s _ => equivalent s)
     have residual := Int.dvd_add (sol i hi) delta
     rwa [show b i - dot (List.finRange c) (a i) x +
-      (dot (List.finRange c) (a i) x - dot (List.finRange c) (a i)
-        (fun s => chosenWeight groups s * y (signedPairSourceClass a b s))) =
-      b i - dot (List.finRange c) (a i) (fun s => chosenWeight groups s * y (signedPairSourceClass a b s)) by omega] at residual
+      (dot (List.finRange c) (a i) x - dot (List.finRange c) (a i) (signedPairLift a b y)) =
+      b i - dot (List.finRange c) (a i) (signedPairLift a b y) by omega] at residual
 
-/- Materialize the signs and classes before constructing the reduced rows.
-  The support graph and component solver share these rows. -/
-private def signedPairPackedSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
-    (Fin r → Fin (signedPairColumnCount a b) → Int) × (Fin r → Int) :=
+/- Materialize the signs and classes once for all combinations. -/
+private def withSignedPairCombine (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (f : ((Fin c → Int) → Fin (signedPairColumnCount a b) → Int) → α) : α :=
   let groups := signBlocks a b
   let keys := columnKeys groups c
   let weights := Array.ofFn (chosenWeight groups : Fin c → Int)
   let classify : Fin c → Fin (signedPairColumnCount a b) :=
     projectToKey groups keys (chosenIndex_mem a b)
   let classes := Array.ofFn fun s => (classify s).val
-  packSystem fun i => (fun j : Fin (signedPairColumnCount a b) => dot (List.finRange c) (a i) (fun s =>
+  f fun v j => dot (List.finRange c) v (fun s =>
     if classes[s.val]'(by simp [classes]) = j.val then
-      weights[s.val]'(by simp [weights]) else 0), b i)
+      weights[s.val]'(by simp [weights]) else 0)
+
+private theorem withSignedPairCombine_eq (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (f : ((Fin c → Int) → Fin (signedPairColumnCount a b) → Int) → α) :
+    withSignedPairCombine a b f = f (signedPairCombine a b) := by
+  unfold withSignedPairCombine
+  dsimp only
+  congr 1
+  funext v j
+  simp only [signedPairCombine,Array.getElem_ofFn]
+  congr 1
+  funext s
+  change (if (signedPairSourceClass a b s).val = j.val then _ else _) = _
+  by_cases same : signedPairSourceClass a b s = j
+  · simp [same]
+  · have values : (signedPairSourceClass a b s).val ≠ j.val := fun h => same (Fin.ext h)
+    simp [same,values]
+
+private def signedPairPackedSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (Fin r → Fin (signedPairColumnCount a b) → Int) × (Fin r → Int) :=
+  withSignedPairCombine a b fun combine => packSystem fun i => (combine (a i),b i)
 
 private theorem signedPairPackedSystem_eq (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     signedPairPackedSystem a b = (signedPairCollapseMatrix a b,b) := by
+  rw [signedPairPackedSystem,withSignedPairCombine_eq,packSystem_eq]
   apply Prod.ext
   · funext i j
-    change (signedPairPackedSystem a b).1 i j = signedPairCollapseMatrix a b i j
-    rw [signedPairCollapseMatrix_apply]
-    simp only [signedPairPackedSystem,packSystem_matrix,Array.getElem_ofFn]
-    congr 1
-    funext s
-    change (if (signedPairSourceClass a b s).val = j.val then _ else _) = _
-    by_cases same : signedPairSourceClass a b s = j
-    · simp [same]
-    · have values : (signedPairSourceClass a b s).val ≠ j.val := fun h => same (Fin.ext h)
-      simp [same,values]
-  · funext i
-    simp only [signedPairPackedSystem,packSystem_target]
+    exact (signedPairCollapseMatrix_apply a b i j).symm
+  · rfl
+
+private abbrev transpose (a : ι → κ → Int) : κ → ι → Int := fun s i => a i s
+private abbrev homogeneousTarget (n : Nat) : Fin n → Int := fun _ => 0
+
+/-- Number of row classes identified by the two-entry columns. -/
+abbrev signedRowCount (a : Fin r → Fin c → Int) : Nat :=
+  signedPairColumnCount (transpose a) (homogeneousTarget c)
+
+/-- Combine the equations and targets using the signed relations in
+the homogeneous transpose system. -/
+def signedRowSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (Fin (signedRowCount a) → Fin c → Int) × (Fin (signedRowCount a) → Int) :=
+  withSignedPairCombine (transpose a) (homogeneousTarget c) fun combine =>
+    packSystem fun k => (fun s => combine (transpose a s) k,combine b k)
+
+private theorem signedRowSystem_pairings (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (y : Fin (signedRowCount a) → Int) :
+    let lift := signedPairLift (transpose a) (homogeneousTarget c) y
+    dot (List.finRange _) y (signedRowSystem a b).2 = dot (List.finRange r) lift b ∧
+      ∀ s, dot (List.finRange _) y (fun k => (signedRowSystem a b).1 k s) =
+        dot (List.finRange r) lift (transpose a s) := by
+  have pair (v : Fin r → Int) :
+      dot (List.finRange _) y (signedPairCombine (transpose a) (homogeneousTarget c) v) =
+        dot (List.finRange r) (signedPairLift (transpose a) (homogeneousTarget c) y) v := by
+    rw [dot_comm _ y,dot_signedPairCombine,dot_comm _ v]
+  simp only [signedRowSystem,withSignedPairCombine_eq]
+  rw [packSystem_eq (fun k s => signedPairCombine (transpose a) (homogeneousTarget c) (transpose a s) k)
+    (signedPairCombine (transpose a) (homogeneousTarget c) b)]
+  exact ⟨pair b,fun s => pair (transpose a s)⟩
+
+/-- Signed relations in the transpose preserve the primal solvability
+test. The signed sums are applied to the coefficients and targets alike. -/
+theorem signedRowSystem_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) :
+    Soluble j (List.finRange (signedRowCount a)) (signedRowSystem a b).1 (signedRowSystem a b).2 ↔
+      Soluble j (List.finRange r) a b := by
+  rw [soluble_iff_annihilator_dvd,soluble_iff_annihilator_dvd]
+  constructor
+  · intro test w annihilates
+    have homogeneous (s : Fin c) : (2 : Int)^j ∣ homogeneousTarget c s -
+        dot (List.finRange r) (transpose a s) w := by
+      change (2 : Int)^j ∣ 0 - dot (List.finRange r) (fun i => a i s) w
+      rw [Int.zero_sub,Int.dvd_neg,dot_comm]
+      exact annihilates s
+    obtain ⟨y,equivalent⟩ := signedPairLift_of_solution (transpose a) (homogeneousTarget c)
+      (fun s i => unitMatrix i s) j w homogeneous
+    have difference (v : Fin r → Int) :
+        (2 : Int)^j ∣ dot (List.finRange r) w v -
+          dot (List.finRange r) (signedPairLift (transpose a) (homogeneousTarget c) y) v := by
+      rw [dot_comm _ w v,dot_comm _ (signedPairLift (transpose a) (homogeneousTarget c) y) v]
+      exact dot_mod_right _ _ v w _ (fun i _ => equivalent i)
+    obtain ⟨target,columns⟩ := signedRowSystem_pairings a b y
+    have reduced : ∀ s, (2 : Int)^j ∣ dot (List.finRange _) y (fun k => (signedRowSystem a b).1 k s) := by
+      intro s
+      rw [columns]
+      simpa only [Int.sub_sub_self] using Int.dvd_sub (annihilates s) (difference (transpose a s))
+    have value := test y reduced
+    rw [target] at value
+    simpa only [Int.sub_add_cancel] using Int.dvd_add (difference b) value
+  · intro test y annihilates
+    obtain ⟨target,columns⟩ := signedRowSystem_pairings a b y
+    rw [target]
+    exact test (signedPairLift (transpose a) (homogeneousTarget c) y)
+      (fun s => by rw [← columns]; exact annihilates s)
+
+/-- Compute the threshold by grouping signed rows before splitting
+into support components. -/
+def signedRowThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  let packed := signedRowSystem a b
+  componentThreshold packed.1 packed.2
+
+theorem signedRowThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+    signedRowThreshold a b = threshold r c a b := by
+  apply eq_of_allows_iff
+  intro j
+  rw [signedRowThreshold,componentThreshold_eq_threshold,← threshold_valid,← threshold_valid]
+  exact signedRowSystem_soluble_iff a b unitMatrix j
+
+/-- Check incidence after combining the signed rows. The target weight
+counts absolute coefficients in the combined target. -/
+def signedRowIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (baseExponent : Nat) : IncidenceProfile :=
+  let packed := signedRowSystem a b
+  activeIncidenceProfile packed.1 packed.2 baseExponent
+
+theorem threshold_signedRow_incidence_weight_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (base : Nat)
+    (checked : (signedRowIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (signedRowIncidenceProfile a b (base+1)).maxTargetWeight := by
+  let packed := signedRowSystem a b
+  have reduced := (componentThreshold_eq_threshold packed.1 packed.2).symm.trans
+    ((signedRowThreshold_eq_threshold a b unitMatrix).trans finite)
+  exact threshold_checked_incidence_weight_bound_of_active_blocks
+    packed.1 packed.2 base checked e reduced started
 
 /-- Exact threshold computed after collapsing zero-target pair rows. -/
 def signedPairCollapseThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=

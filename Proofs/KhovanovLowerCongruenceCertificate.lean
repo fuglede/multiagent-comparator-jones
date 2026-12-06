@@ -644,6 +644,22 @@ theorem canonicalLowerCongruenceThresholdBySignedPairs_eq (b : Braid) (cutoff : 
   exact TwoPowerCongruence.prunedSignedPairCollapseThreshold_eq_threshold
     (lowerMatrix b cutoff) (lowerTarget b cutoff) (lowerMatrix_unit b cutoff)
 
+/-- Compute the threshold by unit-leaf pruning and combining signed rows. -/
+def canonicalLowerCongruenceThresholdBySignedRows (b : Braid) (cutoff : Int) : Option Nat :=
+  TwoPowerCongruence.prunedSignedRowThreshold (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerCongruenceThresholdBySignedRows_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerCongruenceThresholdBySignedRows b cutoff = canonicalLowerCongruenceThreshold b cutoff := by
+  simp only [canonicalLowerCongruenceThresholdBySignedRows,lowerSaddleMatrix_eq]
+  exact TwoPowerCongruence.prunedSignedRowThreshold_eq_threshold
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) (lowerMatrix_unit b cutoff)
+
+/-- Incidence check and absolute target weight after combining signed rows. -/
+def canonicalLowerSignedRowIncidenceProfile (b : Braid) (cutoff : Int)
+    (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
+  TwoPowerCongruence.prunedSignedRowIncidenceProfile
+    (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff) baseExponent
+
 /-- Number of source variables after pruning and identifying the
 surviving signed pair relations. -/
 def canonicalLowerSignedPairSourceCount (b : Braid) (cutoff : Int) : Nat :=
@@ -798,6 +814,14 @@ theorem canonicalLowerCongruenceThreshold_signedPair_incidence_order_bound (b : 
   exact TwoPowerCongruence.threshold_signedPair_incidence_order_bound_after_pruning
     (lowerMatrix b cutoff) (lowerTarget b cutoff) (lowerMatrix_unit b cutoff)
     (lowerTarget_unit b cutoff) base checked e finite started
+
+theorem canonicalLowerCongruenceThreshold_signedRow_incidence_weight_bound (b : Braid) (cutoff : Int)
+    (base : Nat) (checked : (canonicalLowerSignedRowIncidenceProfile b cutoff (base+1)).checked = true)
+    (e : Nat) (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (started : base+1 ≤ e) :
+    2^e ≤ (canonicalLowerSignedRowIncidenceProfile b cutoff (base+1)).maxTargetWeight := by
+  simp only [canonicalLowerSignedRowIncidenceProfile,lowerSaddleMatrix_eq] at checked ⊢
+  exact TwoPowerCongruence.threshold_signedRow_incidence_weight_bound_after_pruning
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) (lowerMatrix_unit b cutoff) base checked e finite started
 
 private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
     ¬ TwoPowerCongruence.MatrixTwoSourcePattern (lowerMatrix b cutoff) (lowerTarget b cutoff) := by
@@ -1073,23 +1097,30 @@ theorem rationalCanonicalClassAbove_of_pruned_balanced_separated_zero_target_pai
   obtain ⟨z,high,closed,odd⟩ := (canonicalLowerCongruenceThreshold_none_iff b knot cutoff).mp none
   exact rationalClassAbove_of_odd_integral_cycle b cutoff z closed high odd
 
+private theorem rationalCanonicalClassAbove_of_lower_order_bound (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (base bound : Nat) (small : bound < 2^(base+1))
+    (orderBound : ∀ e, canonicalLowerCongruenceThreshold b cutoff = some e → base+1 ≤ e → 2^e ≤ bound)
+    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff := by
+  apply Classical.byContradiction
+  intro excluded
+  obtain ⟨e,finite⟩ := canonicalLowerCongruenceThreshold_finite_of_rational_exclusion b knot cutoff excluded
+  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff base).mp modular
+  have exponent : base+1 ≤ e := by
+    simpa only [finite,TwoPowerCongruence.Allows] using
+      (canonicalLowerCongruenceThreshold_spec b knot cutoff (base+1)).mp lower
+  have order := orderBound e finite exponent
+  have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) exponent
+  exact (Nat.not_le_of_lt small) (Nat.le_trans compare order)
+
 /-- A congruence lift also lifts rationally if each source reaches at most
 two surviving targets and the modulus exceeds the target count per block. -/
 theorem rationalCanonicalClassAbove_of_pruned_incidence (b : Braid) (knot : IsKnot b)
     (cutoff : Int) (k : Nat) (incidence : canonicalLowerPrunedActiveMaxColumnSupport b cutoff ≤ 2)
     (count : canonicalLowerPrunedActiveTargetCount b cutoff < 2^(k+1))
-    (modular : canonicalAboveModTwoPower b cutoff (k+1)) : rationalCanonicalClassAbove b cutoff := by
-  apply Classical.byContradiction
-  intro excluded
-  obtain ⟨e,finite⟩ := canonicalLowerCongruenceThreshold_finite_of_rational_exclusion b knot cutoff excluded
-  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff k).mp modular
-  have exponent : k+1 ≤ e := by
-    simpa only [finite,TwoPowerCongruence.Allows] using
-      (canonicalLowerCongruenceThreshold_spec b knot cutoff (k+1)).mp lower
-  have bound := canonicalLowerCongruenceThreshold_pruned_incidence_order_bound b cutoff incidence e finite
-    (by omega)
-  have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) exponent
-  exact (Nat.not_le_of_lt count) (Nat.le_trans compare bound)
+    (modular : canonicalAboveModTwoPower b cutoff (k+1)) : rationalCanonicalClassAbove b cutoff :=
+  rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff k _ count
+    (fun e finite started => canonicalLowerCongruenceThreshold_pruned_incidence_order_bound
+      b cutoff incidence e finite (by omega)) modular
 
 /-- After signed pair collapse, an incidence check lifts a canonical
 congruence rationally when its modulus exceeds the target count. -/
@@ -1097,18 +1128,19 @@ theorem rationalCanonicalClassAbove_of_signedPair_incidence (b : Braid) (knot : 
     (cutoff : Int) (base : Nat)
     (checked : (canonicalLowerSignedPairIncidenceProfile b cutoff (base+1)).checked = true)
     (count : (canonicalLowerSignedPairIncidenceProfile b cutoff (base+1)).maxTargets < 2^(base+1))
-    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff := by
-  apply Classical.byContradiction
-  intro excluded
-  obtain ⟨e,finite⟩ := canonicalLowerCongruenceThreshold_finite_of_rational_exclusion b knot cutoff excluded
-  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff base).mp modular
-  have started : base+1 ≤ e := by
-    simpa only [finite,TwoPowerCongruence.Allows] using
-      (canonicalLowerCongruenceThreshold_spec b knot cutoff (base+1)).mp lower
-  have bound := canonicalLowerCongruenceThreshold_signedPair_incidence_order_bound
-    b cutoff base checked e finite started
-  have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) started
-  exact (Nat.not_le_of_lt count) (Nat.le_trans compare bound)
+    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff :=
+  rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff base _ count
+    (canonicalLowerCongruenceThreshold_signedPair_incidence_order_bound b cutoff base checked) modular
+
+/-- The signed row check lifts a canonical congruence rationally when the
+modulus exceeds the absolute target weight of each active component. -/
+theorem rationalCanonicalClassAbove_of_signedRow_incidence (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (base : Nat)
+    (checked : (canonicalLowerSignedRowIncidenceProfile b cutoff (base+1)).checked = true)
+    (weight : (canonicalLowerSignedRowIncidenceProfile b cutoff (base+1)).maxTargetWeight < 2^(base+1))
+    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff :=
+  rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff base _ weight
+    (canonicalLowerCongruenceThreshold_signedRow_incidence_weight_bound b cutoff base checked) modular
 
 private theorem rank_five_width_four_filtration_agreement_of_oriented_lift
     (b : Braid) (knot : IsKnot b)

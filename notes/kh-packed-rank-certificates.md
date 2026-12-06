@@ -1951,3 +1951,37 @@ thresholds from modular solutions and annihilators. The
 figure-eight at cutoff two still fails the collapsed check.
 Targeted Lean 4.36.0 builds, kernel replay, the incidence
 audits, the permitted-axiom audit, and task lint passed.
+
+## Signed row collapse and weighted incidence
+
+The homogeneous transpose system imposes a signed relation
+on the two rows met by each two-entry unit column. Every
+modular left annihilator is congruent to a vector pulled back
+from one variable per signed row class. Combining the primal
+coefficients and targets with the same signs preserves the
+annihilator pairing. Lean uses this pairing to prove that
+the resulting system has the same threshold at every power
+of two. An inconsistent signed cycle can retain a coefficient
+of absolute value two after its rows are combined.
+[Signed row reduction](../Proofs/TwoPowerCongruenceBalancedRelations.lean)
+
+The combined target can have coefficients larger than one.
+For the incidence bound, the sum of their absolute values
+in the component attaining the threshold replaces the count
+of nonzero coordinates. A congruence with modulus exceeding
+the maximum such weight lifts rationally when the incidence
+check passes. The braid evaluator implements the signed row
+reduction after unit-leaf pruning.
+[Braid evaluator and lift](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Lean proves threshold one for a unit example with an active
+column of support three. The signed row reduction passes the
+incidence check. The obstructing component has one nonzero
+target coordinate of absolute value two, attaining the
+weighted order bound. The bounded audits also cover the
+signed cycle, the six-source path, and empty dimensions.
+The four braid thresholds agree with the signed pair
+evaluator. The figure-eight at cutoff two still fails the
+incidence check after signed row collapse. Targeted Lean
+4.36.0 builds, kernel replay, the axiom audit, and task lint
+passed.

@@ -332,6 +332,10 @@ private theorem le_fold_max_of_mem (ns : List Nat) (k : Nat) (member : k ∈ ns)
 def nonzeroCount (v : Fin n → Int) : Nat :=
   ((List.finRange n).filter fun i => v i != 0).length
 
+/-- Sum of absolute values of the target coordinates. -/
+def targetL1Norm (v : Fin n → Int) : Nat :=
+  ((List.finRange n).map fun i => (v i).natAbs).sum
+
 /-- Largest number of nonzero entries in any column. -/
 def maxColumnSupport (a : Fin r → Fin c → Int) : Nat :=
   ((List.finRange c).map fun s => nonzeroCount (fun i => a i s)).foldr max 0
@@ -356,6 +360,15 @@ def activeSupportTargetCount (a : Fin r → Fin c → Int) (b : Fin r → Int) :
 theorem nonzeroCount_blockTarget_le_active (a : Fin r → Fin c → Int) (b : Fin r → Int)
     {B : List Vertex} (active : B ∈ activeSupportBlocks a b) :
     nonzeroCount (blockTarget b B) ≤ activeSupportTargetCount a b :=
+  le_fold_max_of_mem _ _ (List.mem_map_of_mem active)
+
+/-- Largest absolute target sum in a component meeting the target. -/
+def activeSupportTargetWeight (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  ((activeSupportBlocks a b).map fun B => targetL1Norm (blockTarget b B)).foldr max 0
+
+theorem targetWeight_blockTarget_le_active (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    {B : List Vertex} (active : B ∈ activeSupportBlocks a b) :
+    targetL1Norm (blockTarget b B) ≤ activeSupportTargetWeight a b :=
   le_fold_max_of_mem _ _ (List.mem_map_of_mem active)
 
 theorem blockTarget_unit (b : Fin r → Int) (B : List Vertex) (unitTarget : ∀ i, (b i).natAbs ≤ 1) :

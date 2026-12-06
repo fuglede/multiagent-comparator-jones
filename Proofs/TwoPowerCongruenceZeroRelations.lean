@@ -263,24 +263,39 @@ theorem threshold_incidence_obstruction (a : Fin r → Fin c → Int) (b : Fin r
   threshold_checked_incidence_obstruction a b 0
     (fun s => checkIncidenceColumn_of_unit _ 0 (fun i => unitMatrix i s) (incidence s)) e finite positive
 
-private theorem dot_unit_le_length (xs : List ι) (a b : ι → Int)
-    (unitA : ∀ i, (a i).natAbs ≤ 1) (unitB : ∀ i, (b i).natAbs ≤ 1) :
-    (dot xs a b).natAbs ≤ xs.length := by
+private theorem dot_unit_le_abs_sum (xs : List ι) (a b : ι → Int)
+    (unitA : ∀ i, (a i).natAbs ≤ 1) :
+    (dot xs a b).natAbs ≤ (xs.map fun i => (b i).natAbs).sum := by
   induction xs with
   | nil => simp [dot]
   | cons i xs ih =>
-    change (a i * b i + dot xs a b).natAbs ≤ xs.length + 1
-    have entry : (a i * b i).natAbs ≤ 1 := by
+    change (a i * b i + dot xs a b).natAbs ≤ (b i).natAbs + (xs.map fun k => (b k).natAbs).sum
+    have entry : (a i * b i).natAbs ≤ (b i).natAbs := by
       rw [Int.natAbs_mul]
-      exact Nat.mul_le_mul (unitA i) (unitB i)
+      exact Nat.le_trans (Nat.mul_le_mul_right _ (unitA i)) (by simp)
     have bound := Int.natAbs_add_le (a i * b i) (dot xs a b)
     omega
 
-theorem threshold_checked_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (base : Nat)
+private theorem targetL1Norm_eq_nonzeroCount (b : Fin r → Int) (unitTarget : ∀ i, (b i).natAbs ≤ 1) :
+    targetL1Norm b = nonzeroCount b := by
+  have count (xs : List (Fin r)) :
+      (xs.map fun i => (b i).natAbs).sum = (xs.filter fun i => b i != 0).length := by
+    induction xs with
+    | nil => rfl
+    | cons i xs ih =>
+      by_cases zero : b i = 0
+      · simp [zero,ih]
+      · have unit := unitTarget i
+        have nonzero : (b i).natAbs ≠ 0 := fun h => zero (Int.natAbs_eq_zero.mp h)
+        have one : (b i).natAbs = 1 := by omega
+        simp [zero,one,ih,Nat.add_comm]
+  exact count _
+
+theorem threshold_checked_incidence_weight_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (base : Nat)
     (checked : ∀ s, checkIncidenceColumn (base+1) (fun i => a i s) = true)
     (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
-    2^e ≤ nonzeroCount b := by
+    2^e ≤ targetL1Norm b := by
   obtain ⟨w,unit,_,divides,fails⟩ := threshold_checked_incidence_obstruction a b base checked e finite started
   let value := dot (List.finRange r) w b
   have nonzero : value ≠ 0 := fun h =>
@@ -288,10 +303,15 @@ theorem threshold_checked_incidence_order_bound (a : Fin r → Fin c → Int) (b
   have order : 2^e ≤ value.natAbs := Nat.le_of_dvd
     (Nat.pos_of_ne_zero (fun h => nonzero (Int.natAbs_eq_zero.mp h)))
     (by simpa only [Int.natAbs_pow,show (2 : Int).natAbs = 2 by decide] using Int.natAbs_dvd_natAbs.mpr divides)
-  apply Nat.le_trans order
-  change (dot (List.finRange r) w b).natAbs ≤ (rowSources b).length
-  rw [dot_comm,← dot_rowSources]
-  exact dot_unit_le_length (rowSources b) b w unitTarget unit
+  exact Nat.le_trans order (dot_unit_le_abs_sum (List.finRange r) w b unit)
+
+theorem threshold_checked_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (base : Nat)
+    (checked : ∀ s, checkIncidenceColumn (base+1) (fun i => a i s) = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ nonzeroCount b :=
+  (targetL1Norm_eq_nonzeroCount b unitTarget) ▸
+    threshold_checked_incidence_weight_bound a b base checked e finite started
 
 theorem threshold_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
@@ -301,10 +321,12 @@ theorem threshold_incidence_order_bound (a : Fin r → Fin c → Int) (b : Fin r
   threshold_checked_incidence_order_bound a b unitTarget 0
     (fun s => checkIncidenceColumn_of_unit _ 0 (fun i => unitMatrix i s) (incidence s)) e finite positive
 
-/-- Incidence check and largest nonzero target count among active components. -/
+/-- Incidence check, nonzero target count, and absolute target weight
+among active components. -/
 structure IncidenceProfile where
   checked : Bool
   maxTargets : Nat
+  maxTargetWeight : Nat
   deriving Repr
 
 /-- Check the incidence shape only in components meeting the target. -/
@@ -313,7 +335,19 @@ def activeIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
   let blocks := activeSupportBlocks a b
   ⟨blocks.all (fun B => (List.finRange (blockColumns c B).length).all fun s =>
     checkIncidenceColumn baseExponent (fun i => blockMatrix a B i s)),
-    (blocks.map fun B => nonzeroCount (blockTarget b B)).foldr max 0⟩
+    (blocks.map fun B => nonzeroCount (blockTarget b B)).foldr max 0,
+    (blocks.map fun B => targetL1Norm (blockTarget b B)).foldr max 0⟩
+
+theorem threshold_checked_incidence_weight_bound_of_active_blocks (a : Fin r → Fin c → Int)
+    (b : Fin r → Int) (base : Nat) (checked : (activeIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (activeIncidenceProfile a b (base+1)).maxTargetWeight := by
+  obtain ⟨B,active,exactThreshold⟩ := exists_activeSupportBlock_of_finite_threshold a b e finite
+  simp only [activeIncidenceProfile] at checked
+  have onColumn (s : Fin (blockColumns c B).length) :=
+    List.all_eq_true.mp (List.all_eq_true.mp checked B active) s (List.mem_finRange s)
+  exact Nat.le_trans (threshold_checked_incidence_weight_bound (blockMatrix a B) (blockTarget b B)
+    base onColumn e exactThreshold started) (targetWeight_blockTarget_le_active a b active)
 
 theorem threshold_checked_incidence_order_bound_of_active_blocks (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (unitTarget : ∀ i, (b i).natAbs ≤ 1) (base : Nat)

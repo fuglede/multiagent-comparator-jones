@@ -389,6 +389,39 @@ private theorem pruned_threshold_reduced (a : Fin r → Fin c → Int) (b : Fin 
   exact (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
     (prunedThreshold_eq_threshold a b)
 
+/-- Peel unit leaves and use the transpose relations to combine rows. -/
+def prunedSignedRowThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  let packed := packSystem fun i => (a i,b i)
+  let core := prunedIndices packed.1 packed.2
+  signedRowThreshold (restrictMatrix packed.1 core.1 core.2) (packed.2 ∘ selected core.1)
+
+theorem prunedSignedRowThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) : prunedSignedRowThreshold a b = threshold r c a b := by
+  rw [prunedSignedRowThreshold,packSystem_eq]
+  let core := prunedIndices a b
+  exact (signedRowThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))).trans (pruned_threshold_reduced a b)
+
+/-- Incidence check on the pruned system with signed rows combined. -/
+def prunedSignedRowIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (baseExponent : Nat) : IncidenceProfile :=
+  let packed := packSystem fun i => (a i,b i)
+  let core := prunedIndices packed.1 packed.2
+  signedRowIncidenceProfile (restrictMatrix packed.1 core.1 core.2) (packed.2 ∘ selected core.1) baseExponent
+
+theorem threshold_signedRow_incidence_weight_bound_after_pruning
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1)
+    (base : Nat) (checked : (prunedSignedRowIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (prunedSignedRowIncidenceProfile a b (base+1)).maxTargetWeight := by
+  let core := prunedIndices a b
+  unfold prunedSignedRowIncidenceProfile at checked ⊢
+  rw [packSystem_eq] at checked ⊢
+  exact threshold_signedRow_incidence_weight_bound
+    (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))
+    base checked e ((pruned_threshold_reduced a b).trans finite) started
+
 /-- Largest number of surviving nonzero entries in an active column. -/
 def prunedActiveMaxColumnSupport (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
   let core := prunedIndices a b
