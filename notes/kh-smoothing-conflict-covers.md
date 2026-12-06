@@ -155,3 +155,20 @@ This forces the other side to have size two, even with arbitrarily
 many isolated crossings. The conclusion bounds the conflict core.
 Markov removal of the isolated crossings is a separate problem.
 [Core size theorem](../Proofs/IsolatedCompleteLoopCorner.lean)
+
+## The crossing excess from the vertical resolution
+
+Switching precisely the cap-and-cup smoothings reaches the all-vertical
+resolution, whose number of circles is the number of braid strands.
+From a one-circle corner, the number of switched crossings equals
+the number of gaps plus twice the merge count. The cap selection has
+at most one merge when the full conflict graph has no nonzero
+two-by-two minor.
+
+For a nonempty complete bipartite core, the shifted unit coefficient
+and the three-crossing core size force exactly two vertical smoothings
+at the corner. The braid therefore has crossing excess at most four.
+Lean also checks the case split for any all-loop corner with no nonzero
+two-by-two minor. The all-isolated case is already detected by the
+opposite adequate corner, and a nonempty core gives the excess bound.
+[Crossing-excess reduction](../Proofs/AllLoopCornerExcess.lean)
