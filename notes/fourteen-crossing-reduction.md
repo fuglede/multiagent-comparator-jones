@@ -59,3 +59,5 @@ For `[2,2,8,2]`, `[2,6,3,3]`, and `[2,8,2,2]`, Lean verifies 42, eight, and 28 u
 The stem enumerator now filters the first projection before extending it with the other generators. Lean proves equality with the original stem list. The signed checker uses an index of replay codes by unsigned order. Lean checks the codes against the Artin and band replay tables before using them to reject remaining signings. The full `[3,6,2,3]` profile has 70 unsigned orders. Its 28 Artin replays and one band replay cover every possible survivor of the packed Jones test.
 
 For `[6,2,3,3]`, Lean checks 41 unsigned orders and ten Artin replays that cover every possible survivor. For `[6,3,2,3]`, it checks 45 orders and a combined table of six Artin and six band replays. The individual band table now has thirteen checked signings, including two new replays for `[6,3,2,3]` and one for `[6,4,2,2]`.
+
+For `[3,7,2,2]`, Lean verifies 204 unsigned orders and ten Artin replays. For `[6,4,2,2]`, it verifies 95 orders and a combined table of 25 Artin replays and six band replays. The indexed packed test rules out every signing outside the checked replay tables for both profiles.
