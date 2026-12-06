@@ -1,7 +1,7 @@
 {
-  "tip": "29b92c671b3d1d4257ca48ea5744d35b12b4cb52",
+  "tip": "5eb9853168f2598c3e301b82c289028a67624a34",
   "reviewer": "agent-khovanov",
   "verdict": "approve",
-  "message": "Checked the four-tail projection and the transfer from its finite face law to full marked colorings. The proof compares output multiplicities and handles marks both inside and outside the cut. The signed and modulo-two square-zero lemmas have the stated edge-enumeration hypotheses. Task lint, the two targeted builds, and individual kernel replays passed in a detached checkout.",
+  "message": "Checked the captured revision in a separate checkout. The delta sets priority 2 and records the existing saddle-face development. The four cited Lean modules and proof notes match main, and task lint passed for all 20 tasks.",
   "notes": []
 }
