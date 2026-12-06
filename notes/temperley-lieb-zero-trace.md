@@ -131,3 +131,33 @@ Lean 4.36.0 compiled the module against the four-submission preview.
 `leanchecker` replayed the module, and the eight new examples and thirteen
 previous examples passed. The new statements use only `propext`,
 `Classical.choice`, and `Quot.sound`.
+
+## Tensor realization and Fox action
+
+`TemperleyLiebZeroTensor.lean` verifies an all-width binary tensor model.
+For a ring element `a` with `a² = -1`, the cap kills the equal-bit states
+and acts on `01,10` with diagonal entries `a,-a` and off-diagonal entries
+`1`. Its action satisfies the cap relations in arbitrary contexts.
+Closing a rightmost cap with weights `a,-a` yields the identity. Closing
+an unused column gives zero. Iterating these contractions and fixing
+the first bit gives exactly the one-circle trace.
+
+Removing the scalar phase and scaling a basis mask by the product of
+`(-a)^j` over its occupied columns identifies the tensor word with the
+occupation-basis Fox action. Its one-particle block is the usual Fox
+color propagation, and the empty and doubly occupied local states are
+fixed. The diagonal basis factors cancel in the marked trace.
+
+`weightedEval_eq_markedExteriorFox` identifies this marked Fox trace,
+with the writhe phase, with the exact normalized Jones specialization
+for every multiplicative Laurent weight with zero loop value. The
+remaining determinant comparison is to identify the marked trace with
+the signed sum of the principal minors of the unreduced Fox matrix
+whose index sets contain the marked strand.
+
+Both modules compiled and passed kernel replay in the four-submission
+preview. The eight new audited statements use only `propext`,
+`Classical.choice`, and `Quot.sound`. The thirteen new examples cover
+the empty cap word, unused and closed caps, both Hopf links, both
+trefoils, the figure-eight knot, and the unknot and its stabilizations.
+The twenty-one earlier examples also passed.

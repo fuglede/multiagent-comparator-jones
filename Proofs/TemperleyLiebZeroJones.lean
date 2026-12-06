@@ -1,4 +1,5 @@
 import Proofs.TemperleyLiebZeroTrace
+import Proofs.TemperleyLiebZeroTensor
 import Proofs.SparseLaurentRingEvaluation
 import Proofs.ExactJonesEvaluator
 import Proofs.JonesMarkovInvariance
@@ -717,5 +718,175 @@ theorem evalModSeventeen_eq_intCast {w : BraidWord n} (knot : IsKnot ⟨n,w⟩) 
     evalModSeventeen w = (Int.cast (evalAtMinusOne w) : Fin 17) := by
   rw [evalModSeventeen_eq_coordinates, evalAtMinusOneImaginary_eq_zero_of_isKnot knot,
     Ring.intCast_zero, Semiring.mul_zero, Semiring.add_zero]
+
+section TensorEvaluation
+
+variable {K : Type} [CommRing K]
+
+private theorem sumOver_scale (xs : List ι) (p : K) (f : ι → K) :
+    sumOver xs (fun x => p * f x) = p * sumOver xs f := by
+  simpa only [CommSemiring.mul_comm p] using sumOver_mul xs f p
+
+private theorem sumOver_pairs (xs : List ι) (left right : ι → κ) (f : κ → K) :
+    sumOver (xs.flatMap fun x => [left x, right x]) f =
+      sumOver xs (fun x => f (left x)) + sumOver xs (fun x => f (right x)) := by
+  induction xs with
+  | nil => exact (Semiring.add_zero (0 : K)).symm
+  | cons x xs ih =>
+    simp only [List.flatMap_cons, List.cons_append, List.nil_append, sumOver, List.foldr_cons] at ih ⊢
+    rw [ih]
+    grind only
+
+private theorem cap_scale (a p : K) (i : Nat) (f : Tensor.Coloring → K) :
+    Tensor.cap a i (fun s => p * f s) = fun s => p * Tensor.cap a i f s := by
+  simpa only [Semiring.zero_mul, Semiring.add_zero] using
+    Tensor.cap_linear a i p 0 f f
+
+private theorem cap_sumOver (a : K) (i : Nat) (xs : List ι) (f : ι → Tensor.Coloring → K) :
+    Tensor.cap a i (fun s => sumOver xs (fun x => f x s)) =
+      fun s => sumOver xs (fun x => Tensor.cap a i (f x) s) := by
+  induction xs with
+  | nil => exact Tensor.cap_zero a i
+  | cons x xs ih =>
+    change Tensor.cap a i (fun s => f x s + sumOver xs (fun y => f y s)) =
+      fun s => Tensor.cap a i (f x) s + sumOver xs (fun y => Tensor.cap a i (f y) s)
+    have linear := Tensor.cap_linear a i 1 1 (f x) (fun s => sumOver xs (fun y => f y s))
+    simp only [Semiring.one_mul] at linear
+    rw [linear, ih]
+
+private theorem markedTrace_sumOver (a : K) (n : Nat) (xs : List ι) (op : ι → Tensor.Operator K) :
+    Tensor.markedTrace a n (fun f s => sumOver xs (fun x => op x f s)) =
+      sumOver xs (fun x => Tensor.markedTrace a n (op x)) := by
+  induction xs with
+  | nil => exact Tensor.markedTrace_zero a n
+  | cons x xs ih =>
+    change Tensor.markedTrace a n (fun f s => op x f s + sumOver xs (fun y => op y f s)) =
+      Tensor.markedTrace a n (op x) + sumOver xs (fun y => Tensor.markedTrace a n (op y))
+    have linear := Tensor.markedTrace_linear a n 1 1 (op x)
+      (fun f s => sumOver xs (fun y => op y f s))
+    simp only [Semiring.one_mul] at linear
+    rw [linear, ih]
+
+private def bracketTensor (weight : Int → K) (w : BraidWord n) : Tensor.Operator K :=
+  fun f => w.foldr (fun c g s =>
+    weight c.sign.exponent * g s + weight (-c.sign.exponent) *
+      Tensor.cap (weight 2) c.index.val g s) f
+
+private def stateTensor (weight : Int → K) (state : Rows n × Int) : Tensor.Operator K :=
+  fun f s => weight state.2 *
+    Tensor.action (weight 2) (selectedCaps (state.1.map smoothingOfRow)) f s
+
+private theorem bracketTensor_states (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (w : BraidWord n) (f : Tensor.Coloring → K) :
+    bracketTensor weight w f = fun s => sumOver (bracketStates w) (fun x => stateTensor weight x f s) := by
+  induction w with
+  | nil =>
+    funext s
+    change f s = weight 0 * f s + 0
+    rw [weightZero, Semiring.one_mul, Semiring.add_zero]
+  | cons c w ih =>
+    change (fun s => weight c.sign.exponent * bracketTensor weight w f s +
+      weight (-c.sign.exponent) * Tensor.cap (weight 2) c.index.val (bracketTensor weight w f) s) = _
+    rw [ih, cap_sumOver]
+    funext s
+    simp only [bracketStates, sumOver_pairs, ← sumOver_scale]
+    congr 1
+    · apply congrArg (sumOver (bracketStates w))
+      funext state
+      obtain ⟨rows,e⟩ := state
+      change weight c.sign.exponent * stateTensor weight (rows,e) f s =
+        weight (e+c.sign.exponent) *
+          Tensor.action (weight 2) (selectedCaps (rows.map smoothingOfRow)) f s
+      rw [weightAdd]
+      unfold stateTensor
+      grind only
+    · apply congrArg (sumOver (bracketStates w))
+      funext state
+      obtain ⟨rows,e⟩ := state
+      change weight (-c.sign.exponent) * Tensor.cap (weight 2) c.index.val
+          (fun t => weight e * Tensor.action (weight 2) (selectedCaps (rows.map smoothingOfRow)) f t) s =
+        weight (e-c.sign.exponent) * Tensor.cap (weight 2) c.index.val
+          (Tensor.action (weight 2) (selectedCaps (rows.map smoothingOfRow)) f) s
+      rw [cap_scale, Int.sub_eq_add_neg, weightAdd]
+      grind only
+
+private theorem bracketTensor_eq_tensorWord (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (loopZero : weight 2 + weight (-2) = 0)
+    (w : BraidWord n) (f : Tensor.Coloring → K) :
+    bracketTensor weight w f =
+      fun s => weight (Khovanov.writhe w) * Tensor.tensorWord (weight 2) w f s := by
+  induction w with
+  | nil =>
+    funext s
+    change f s = weight 0 * f s
+    rw [weightZero, Semiring.one_mul]
+  | cons c w ih =>
+    change (fun s => weight c.sign.exponent * bracketTensor weight w f s +
+      weight (-c.sign.exponent) * Tensor.cap (weight 2) c.index.val (bracketTensor weight w f) s) = _
+    rw [ih, cap_scale]
+    funext s
+    change _ = weight (c.sign.exponent + Khovanov.writhe w) *
+      Tensor.unphasedCrossing (weight 2) c.sign c.index.val (Tensor.tensorWord (weight 2) w f) s
+    rw [weightAdd]
+    have pos : weight 1 * weight (-2) = weight (-1) := (weightAdd 1 (-2)).symm
+    have neg : weight (-1) * weight 2 = weight 1 := (weightAdd (-1) 2).symm
+    cases c.sign <;> simp only [Tensor.unphasedCrossing, Sign.exponent, reduceCtorEq,
+      ite_true, ite_false] <;> grind only
+
+private theorem zero_loop_square (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (loopZero : weight 2 + weight (-2) = 0) : weight 2 * weight 2 = -1 := by
+  have inverse : weight 2 * weight (-2) = 1 := by rw [← weightAdd]; exact weightZero
+  grind only
+
+/-- Every zero-loop specialization of the normalized Jones polynomial is
+the marked trace of the tensor braid action with its writhe phase. -/
+theorem weightedEval_eq_markedTensor (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (loopZero : weight 2 + weight (-2) = 0) (w : BraidWord n) :
+    weightedEval weight (ExactEvaluator.referencePolynomial ⟨n,w⟩) =
+      Int.cast (Khovanov.paritySign (Khovanov.writhe w)) * weight (-2*Khovanov.writhe w) *
+        Tensor.markedTrace (weight 2) n (Tensor.tensorWord (weight 2) w) := by
+  have square := zero_loop_square weight weightZero weightAdd loopZero
+  let trace := Tensor.closureTrace (weight 2) square
+  have traceState (state : Rows n × Int) :
+      Tensor.markedTrace (weight 2) n (stateTensor weight state) = operatorWeight weight trace state := by
+    let op := Tensor.action (weight 2) (selectedCaps (state.1.map smoothingOfRow))
+    change Tensor.markedTrace (weight 2) n (fun f s => weight state.2 * op f s) =
+      weight state.2 * Tensor.markedTrace (weight 2) n op
+    simpa only [Semiring.zero_mul, Semiring.add_zero]
+      using Tensor.markedTrace_linear (weight 2) n (weight state.2) 0
+        op (fun _ _ => 0)
+  have sum :
+      Tensor.markedTrace (weight 2) n (bracketTensor weight w) =
+        sumOver (bracketStates w) (operatorWeight weight trace) := by
+    rw [funext (bracketTensor_states weight weightZero weightAdd w), markedTrace_sumOver]
+    simp only [traceState]
+  have phase :
+      Tensor.markedTrace (weight 2) n (bracketTensor weight w) =
+        weight (Khovanov.writhe w) * Tensor.markedTrace (weight 2) n (Tensor.tensorWord (weight 2) w) := by
+    rw [funext (bracketTensor_eq_tensorWord weight weightZero weightAdd loopZero w)]
+    simpa only [Semiring.zero_mul, Semiring.add_zero] using
+      Tensor.markedTrace_linear (weight 2) n (weight (Khovanov.writhe w)) 0
+        (Tensor.tensorWord (weight 2) w) (fun _ _ => 0)
+  rw [weightedEval_reference_of_zero_loop weight weightZero weightAdd loopZero trace, ← sum, phase,
+    ← Semiring.mul_assoc _ (weight (Khovanov.writhe w)), Semiring.mul_assoc _ (weight (-3*_)),
+    ← weightAdd, show -3*Khovanov.writhe w + Khovanov.writhe w = -2*Khovanov.writhe w by omega]
+
+/-- The normalized Jones specialization at zero loop value is the marked
+trace of the occupation-basis Fox action, with its writhe phase. -/
+theorem weightedEval_eq_markedExteriorFox (weight : Int → K) (weightZero : weight 0 = 1)
+    (weightAdd : ∀ a b, weight (a+b) = weight a * weight b)
+    (loopZero : weight 2 + weight (-2) = 0) (w : BraidWord n) :
+    weightedEval weight (ExactEvaluator.referencePolynomial ⟨n,w⟩) =
+      Int.cast (Khovanov.paritySign (Khovanov.writhe w)) * weight (-2*Khovanov.writhe w) *
+        Tensor.markedTrace (weight 2) n (Tensor.exteriorFoxWord w) := by
+  rw [weightedEval_eq_markedTensor weight weightZero weightAdd loopZero,
+    Tensor.markedTrace_tensorWord_eq_exteriorFox (weight 2)
+      (zero_loop_square weight weightZero weightAdd loopZero)]
+
+end TensorEvaluation
 
 end Jones.TemperleyLiebZero
