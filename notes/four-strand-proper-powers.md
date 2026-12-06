@@ -494,3 +494,22 @@ The four changed modules compiled and passed targeted kernel replay at
 Lean 4.36.0. The folding map, kernel description, and counterexample
 reduction use only Comparator-permitted axioms. Task lint and
 whitespace checks passed.
+
+### Powers of one kernel generator
+
+The module `Proofs/FourStrandCyclicFoldKernel.lean` excludes every
+integer power of `X` or `Y` as a counterexample factor for the
+positive reference. At Burau parameter four, `X` acts with fixed
+eigenvectors and eigenvalues `-4`, `1`, and `-1/4`. Taking the trace
+after multiplying by the reference matrix gives
+
+`tr B(X^n r) = -(4/5)(16(-4)^(-n) + (-4)^n + 3)`.
+
+The required trace `-16` forces `(-4)^n` to be `1` or `16`, hence
+`n = 0` or `n = 2`. The first gives the reference seed. For the
+second, explicit Artin moves and cyclic rotations shorten `X²r`
+to `σ₂σ₁σ₃³`, so the short-seed theorem applies. Conjugation by `r`
+sends `Y` to `X⁻¹`, giving the same exclusion for powers of `Y`.
+The mirror transport proves the exclusion for the negative reference
+and powers of either mirrored generator. The module passed targeted
+Lean kernel replay and an axiom audit.
