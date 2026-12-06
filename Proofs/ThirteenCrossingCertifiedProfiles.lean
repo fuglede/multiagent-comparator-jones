@@ -237,4 +237,25 @@ theorem reduce_thirteen_to_six_strands
       exact (List.not_mem_nil member).elim
     · exact .inr ⟨p,profile,remaining,r,listed,w,eligible,wKnot,wUnit,equiv⟩
 
+/-- The two profiles still requiring six-strand detection certificates. -/
+theorem remainingSixStrandProfiles_exact :
+    ((TwelveCrossing.multiplicityProfiles 5 3).filter (· ∉ certifiedHintedProfiles 5)) =
+      [[3,3,3,2,2], [3,3,2,3,2]] := by
+  decide +kernel
+
+/-- Every unresolved thirteen-crossing case reduces to one of the two remaining profiles. -/
+theorem reduce_thirteen_to_two_six_strand_profiles
+    (b : Braid) (length : b.word.length ≤ 13) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ p ∈ [[3,3,3,2,2], [3,3,2,3,2]],
+      ∃ r ∈ ordersFor 5 p, ∃ w ∈ signedCandidates 5 r (HintedProfiles.profileLoweringHints 5 r),
+        IsKnot ⟨5,w⟩ ∧ jonesCoefficient ⟨5,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨5,w⟩) := by
+  rcases reduce_thirteen_to_six_strands b length knot unit with done |
+    ⟨p, profile, remaining, r, listed, w, eligible, wKnot, wUnit, equiv⟩
+  · exact .inl done
+  · have member : p ∈ (TwelveCrossing.multiplicityProfiles 5 3).filter
+        (· ∉ certifiedHintedProfiles 5) := List.mem_filter.mpr ⟨profile, by simpa using remaining⟩
+    rw [remainingSixStrandProfiles_exact] at member
+    exact .inr ⟨p, member, r, listed, w, eligible, wKnot, wUnit, equiv⟩
+
 end Jones.ThirteenCrossing
