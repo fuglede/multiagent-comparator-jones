@@ -25,7 +25,7 @@ theorem subsetSum_congr {f g : List α → Int} (xs : List α)
         simp only [List.mem_cons] at ha ⊢
         exact ha.imp id (fun ha => h ha)))]
 
-private theorem subsetSum_add (xs : List α) (f g : List α → Int) :
+theorem subsetSum_add (xs : List α) (f g : List α → Int) :
     sumOverSubsets (fun l => f l + g l) xs = sumOverSubsets f xs + sumOverSubsets g xs := by
   induction xs generalizing f g with
   | nil => rfl
@@ -158,7 +158,7 @@ private theorem weight_filter_loops (b : Braid) (base : Bool) :
       fun h => loops (fun i hi => of_decide_eq_true (h i hi))
     rw [ite_eq_right drop, cornerIndependentWeight, ite_eq_right no]
 
-private theorem sides_perm (b : Braid) (base side : Bool) :
+theorem sides_perm (b : Braid) (base side : Bool) :
     (cornerLoopSide b base side ++ cornerLoopSide b base (!side)).Perm
       ((List.finRange b.word.length).filter (fun i => decide (CornerLoop b base i))) := by
   have opposite (i : Fin b.word.length) : (crossingTag b base i == !side) = !(crossingTag b base i == side) := by
@@ -246,7 +246,7 @@ theorem corner_endpoint_coeff_of_empty_loop_side (b : Braid) (base side : Bool)
       exact List.not_mem_nil hi
     simp [other, no]
 
-private theorem subsetSum_nonempty_parity {xs : List α} (nonempty : xs ≠ []) :
+theorem subsetSum_nonempty_parity {xs : List α} (nonempty : xs ≠ []) :
     sumOverSubsets (fun l => if l = [] then 0 else paritySign (l.length : Int)) xs = -1 := by
   have one (ys : List α) : sumOverSubsets (fun l => if l = [] then 1 else 0) ys = 1 := by
     induction ys with

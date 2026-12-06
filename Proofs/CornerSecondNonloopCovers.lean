@@ -32,7 +32,7 @@ private theorem singleMerge_cons_iff_of_nonloop (b : Braid) (base : Bool)
   simp only [List.length_cons]
   omega
 
-private theorem subsetSum_congr_sublist (xs : List α) {f g : List α → Int}
+theorem subsetSum_congr_sublist (xs : List α) {f g : List α → Int}
     (agree : ∀ picked, picked.Sublist xs → f picked = g picked) :
     sumOverSubsets f xs = sumOverSubsets g xs := by
   induction xs generalizing f g with
@@ -87,7 +87,7 @@ private theorem cornerSingleMerge_perm {b : Braid} {base : Bool} {left right : L
   · rintro ⟨witness, rest, shape, merge, independent⟩
     exact ⟨witness, rest, perm.trans shape, merge, independent⟩
 
-private theorem cornerSecondWeight_perm (b : Braid) (base : Bool) {left right : List (Fin b.word.length)}
+theorem cornerSecondWeight_perm (b : Braid) (base : Bool) {left right : List (Fin b.word.length)}
     (perm : left.Perm right) : cornerSecondWeight b base left = cornerSecondWeight b base right := by
   have independent : CornerIndependent b base left ↔ CornerIndependent b base right := by
     simp only [CornerIndependent, perm.mem_iff]

@@ -30,3 +30,28 @@ corner-conflict and four-switch sources. Independent kernel replay and
 the axiom audit passed for the same-side, signed-cover, isolated-loop,
 and second coefficient theorems. They use only Comparator-permitted
 axioms.
+
+## Detection at a complete all-loop corner
+
+Suppose one raw corner of a knot consists entirely of loop crossings.
+Assume the two sides are occupied and every crossing on one side
+conflicts with every crossing on the other. The knot condition gives
+one circle at this corner. A selection from both sides makes exactly
+one merge, so the opposite corner has one fewer circle than the word
+has crossings. A crossing is a loop at the opposite corner exactly
+when it is the only crossing on its original side.
+
+The endpoint coefficient is nonzero and the second coefficient is the
+corner sign times one minus the number of singleton sides. A unit
+Jones polynomial forces the endpoint to degree zero and exactly one
+side to be a singleton. For four or more crossings, the coefficient
+one degree step in from the opposite endpoint is nonzero. Lean reduces
+the sum there to the two largest selections from the nonsingleton side.
+The terms for one omitted crossing cancel, and the full selection
+contributes a sign. This forces a three-crossing word. The knot parity
+and generator coverage then give either the two-strand theorem or the
+minimal crossing-count theorem. [Detection theorem](../Proofs/CompleteLoopCornerDetection.lean)
+
+The complete-corner modules compiled and passed independent kernel
+replay with Lean 4.36.0. The axiom audit found only Comparator-permitted
+axioms.
