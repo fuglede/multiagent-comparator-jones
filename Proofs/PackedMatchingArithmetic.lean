@@ -212,4 +212,47 @@ theorem allDifferent_sound (xs : List α) (a b : α → Nat)
   rw [same,Nat.xor_self,Nat.zero_add] at flagEq
   exact impossible flagEq
 
+theorem allDifferent_complete (xs : List α) (a b : α → Nat)
+    (boundA : ∀ x ∈ xs, a x < payload) (boundB : ∀ x ∈ xs, b x < payload)
+    (different : ∀ x ∈ xs, a x ≠ b x) : allDifferent xs (lanes xs a) (lanes xs b) = true := by
+  have xorEq : lanes xs a ^^^ lanes xs b = lanes xs (fun x => a x ^^^ b x) :=
+    pack_map_bitwise laneWidth xs bne rfl a b
+      (fun x h => Nat.lt_trans (boundA x h) payloadSmall)
+      (fun x h => Nat.lt_trans (boundB x h) payloadSmall)
+  have sumSmall (x : α) (member : x ∈ xs) : (a x ^^^ b x) + (payload-1) < 2^laneWidth := by
+    have diff : (a x ^^^ b x) < payload := Nat.xor_lt_two_pow (boundA x member) (boundB x member)
+    have width : 2*payload < 2^laneWidth := by decide +kernel
+    omega
+  unfold allDifferent
+  apply beq_iff_eq.mpr
+  rw [xorEq, show lanes xs (fun x => a x ^^^ b x) + lanes xs (fun _ => payload-1) =
+    lanes xs (fun x => (a x ^^^ b x) + (payload-1)) from pack_map_add _ _ _ _,
+    lanes_and xs _ _ sumSmall (fun _ _ => payloadSmall)]
+  unfold lanes
+  congr 1
+  apply List.map_congr_left
+  intro x member
+  have nonzero : 0 < (a x ^^^ b x) := by
+    apply Nat.pos_of_ne_zero
+    intro zero
+    have same := congrArg (· ^^^ b x) zero
+    rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] at same
+    exact different x member same
+  have bounded : (a x ^^^ b x) < payload := Nat.xor_lt_two_pow (boundA x member) (boundB x member)
+  have set : ((a x ^^^ b x) + (payload-1)).testBit payloadWidth = true :=
+    Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt
+      (by
+        change payload ≤ _
+        omega) (by
+        change _ < 2 * payload
+        omega)
+  apply Nat.eq_of_testBit_eq
+  intro bit
+  rw [Nat.testBit_and]
+  change (_ && (2^payloadWidth).testBit bit) = (2^payloadWidth).testBit bit
+  by_cases same : payloadWidth = bit
+  · subst bit
+    simp [set]
+  · simp [Nat.testBit_two_pow_of_ne same]
+
 end Jones.BoundaryMatchingTransfer.PackedMatchingArithmetic

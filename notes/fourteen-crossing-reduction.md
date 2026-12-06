@@ -139,3 +139,15 @@ Lean checks 661 further cyclic lowering routes in the five-strand profiles
 `[2,6,4,2]`, `[3,2,6,3]`, and `[3,3,6,2]`. The respective counts are 99,
 125, and 437. `not_least_of_registeredCyclicExclusion` applies the same
 least-order argument to these three tables and the earlier exclusions.
+
+The full `[3,2,6,3]` cover checks 238 unsigned orders. Its 125 cyclic
+lowerings leave 113 orders. Lean verifies 760 Artin replays and 10 band
+replays for their 770 surviving signings. A checked index gives the position
+of each replay code in its source table. For larger signing batches, Lean
+checks separate slices and proves that the packed residue comparison
+rejects the whole batch. The cover and global reduction were checked with
+Lean 4.36.0 and depend on `propext`, `Classical.choice`, and `Quot.sound`.
+
+The individual band catalog now includes 42 further checked replays across
+`[2,6,4,2]`, `[3,2,6,3]`, and `[3,3,6,2]`. The remaining two profile-wide
+covers require their complete unsigned and signed batch checks.

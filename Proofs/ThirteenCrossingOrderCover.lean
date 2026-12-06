@@ -197,6 +197,11 @@ def ordersFromLastTraceTable (n : Nat) (traces : List (List Bool)) (seeds : List
     (traces.filter (reflectedRunsFit (unsignedAdjacentTrace 1 stem))).map
       (extendTrace (n-2) stem)).filter (seedOrderCheck n)
 
+theorem ordersFromLastTraceTable_singleton_append (n : Nat) (left right : List (List Bool))
+    (stem : List Nat) : ordersFromLastTraceTable n (left ++ right) [stem] =
+      ordersFromLastTraceTable n left [stem] ++ ordersFromLastTraceTable n right [stem] := by
+  simp [ordersFromLastTraceTable, List.filter_append, List.map_append]
+
 /-- Extend seeds using the first `n-1` generators to full unsigned orders. -/
 def ordersFromReflectedLastSeeds (n : Nat) (p : List Nat) (seeds : List (List Nat)) : List (List Nat) :=
   ordersFromLastTraceTable n (lastProjectionTraces n p) seeds
@@ -286,6 +291,20 @@ private theorem extendSeeds_filter_maximalRun (p : List Nat) (start : Nat) (widt
 def maximalRunSeedsFromTwo (p : List Nat) (start : Nat) : List (List Nat) :=
   if 2 ≤ start then extendSeeds (profileTraces p) 2 (maximalRunSeeds p 2) (start-2)
   else maximalRunSeeds p start
+
+/-- Extend an initial two-generator stem by one generator. -/
+def threeStemExtensions (p : List Nat) (seed : List Nat) : List (List Nat) :=
+  extendSeeds (profileTraces p) 2 [seed] 1
+
+theorem maximalRunSeedsFromTwo_three (p : List Nat) :
+    maximalRunSeedsFromTwo p 3 = (maximalRunSeeds p 2).flatMap (threeStemExtensions p) := by
+  change extendSeeds (profileTraces p) 2 (maximalRunSeeds p 2) 1 = _
+  generalize maximalRunSeeds p 2 = seeds
+  induction seeds with
+  | nil => rfl
+  | cons seed rest ih =>
+    rw [show seed :: rest = [seed] ++ rest from rfl, extendSeeds_append, List.flatMap_append, ih]
+    simp [threeStemExtensions]
 
 theorem maximalRunSeedsFromTwo_eq (p : List Nat) (start : Nat) :
     maximalRunSeedsFromTwo p start = maximalRunSeeds p start := by

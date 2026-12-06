@@ -14,7 +14,7 @@ def consecutiveSlices (offset : Nat) : List Nat → List (Nat × Nat)
   | [] => []
   | size :: sizes => (offset, size) :: consecutiveSlices (offset+size) sizes
 
-private theorem consecutiveSlices_flatten (rows : List α) (offset : Nat) (sizes : List Nat) :
+theorem consecutiveSlices_flatten (rows : List α) (offset : Nat) (sizes : List Nat) :
     ((consecutiveSlices offset sizes).map fun (start,size) => (rows.drop start).take size).flatten =
       (rows.drop offset).take sizes.sum := by
   induction sizes generalizing offset with

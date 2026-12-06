@@ -844,6 +844,22 @@ theorem packedRejectsAllAtTwo_sound (model : Model n (Fin size))
   exact allDifferent_sound words _ _ (fun _ _ => residue_small _) (fun _ _ => residue_small _)
     checked w listed passes
 
+theorem packedRejectsAllAtTwo_complete (model : Model n (Fin size))
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
+      (model.appendSmoothing m (i,true)).2 = m)
+    {order : List (Fin n)} {words : List (BraidWord n)}
+    (conforms : ∀ w ∈ words, w.map Crossing.index = order)
+    (rejected : ∀ w, w ∉ packedUnitAtTwoForModelSparse model order words) :
+    packedRejectsAllAtTwo model order words = true := by
+  unfold packedRejectsAllAtTwo
+  rw [sparseBatchTrace_eq model order words [model.identity] model.identity (by simp),
+    batchTrace_correct model loopsBound loopEndpoint order words conforms]
+  apply PackedMatchingArithmetic.allDifferent_complete _ _ _
+    (fun _ _ => PackedMatchingArithmetic.residue_small _) (fun _ _ => PackedMatchingArithmetic.residue_small _)
+  exact fun w member equal => rejected w
+    ((mem_packedUnitAtTwoForModelSparse_iff model loopsBound loopEndpoint conforms w).mpr ⟨member, equal⟩)
+
 /-- Splitting a packed batch preserves each signing's residue check. -/
 theorem mem_packedUnitAtTwoForModelSparse_append (model : Model n (Fin size))
     (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)

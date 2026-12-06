@@ -1,4 +1,4 @@
-import Proofs.FourteenCrossingCyclicExclusions
+import Proofs.FourteenCrossingRegisteredCyclicExclusions
 import Proofs.FourteenCrossingFiveBandCases
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five2255EmptyCover
@@ -14,6 +14,7 @@ import Proofs.FourteenCrossingProfiles.Five2633OrderCover
 import Proofs.FourteenCrossingProfiles.Five2732OrderCover
 import Proofs.FourteenCrossingProfiles.Five2822OrderCover
 import Proofs.FourteenCrossingProfiles.Five3245OrderCover
+import Proofs.FourteenCrossingProfiles.Five3263OrderCover
 import Proofs.FourteenCrossingProfiles.Five3272OrderCover
 import Proofs.FourteenCrossingProfiles.Five3335EmptyCover
 import Proofs.FourteenCrossingProfiles.Five3434OrderCover
@@ -129,11 +130,25 @@ private def findFiveCase (p : List Nat) : Option (FiveProfileCertificate (orders
 
 /-- Orders with no registered cyclic lowering. -/
 def ordersAfterCyclicLowering (n : Nat) (p : List Nat) : List (List Nat) :=
-  (ordersFor n p).filter (fun r => !(cyclicExclusions n).contains r)
+  (ordersFor n p).filter (fun r => !(registeredCyclicExclusions n).contains r)
+
+private theorem cover_after_cyclic_lowering {p : List Nat} {excluded : List (List Nat)} {hints}
+    (subset : excluded ⊆ registeredCyclicExclusions 4)
+    (covered : PackedOrdersCovered 4 ((ordersFor 4 p).filter (fun r => !excluded.contains r)) hints) :
+    PackedOrdersCovered 4 (ordersAfterCyclicLowering 4 p) hints := by
+  intro r listed
+  obtain ⟨member, kept⟩ := List.mem_filter.mp listed
+  have absent : r ∉ registeredCyclicExclusions 4 := by simpa using kept
+  have alsoAbsent : r ∉ excluded := fun known => absent (subset known)
+  exact covered r (List.mem_filter.mpr ⟨member, by simpa using alsoAbsent⟩)
 
 private def fiveCasesAfterLowering : List (FiveProfileCertificate (ordersAfterCyclicLowering 4)) := [
-  ⟨[3,6,3,2],Five3632.hints,Five3632.hints_checked,Five3632.covered⟩,
-  ⟨[2,4,6,2],Five2462.hints,Five2462.hints_checked,Five2462.covered⟩
+  ⟨[3,6,3,2],Five3632.hints,Five3632.hints_checked,
+    cover_after_cyclic_lowering (cyclicExclusions_subset 4) Five3632.covered⟩,
+  ⟨[2,4,6,2],Five2462.hints,Five2462.hints_checked,
+    cover_after_cyclic_lowering (cyclicExclusions_subset 4) Five2462.covered⟩,
+  ⟨[3,2,6,3],Five3263.hints,Five3263.hints_checked,
+    cover_after_cyclic_lowering exclusions3263_subset Five3263.covered⟩
 ]
 
 private def findFiveCaseAfterLowering (p : List Nat) :
@@ -365,12 +380,12 @@ theorem reduce_to_unresolved_orders_after_cyclic_lowering (b : Braid) (length : 
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
     IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
       ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfilesAfterCyclicLowering n ∧
-      ∃ r ∈ ordersFor n p, r ∉ cyclicExclusions n ∧ r ∉ certifiedOrders n ∧
+      ∃ r ∈ ordersFor n p, r ∉ registeredCyclicExclusions n ∧ r ∉ certifiedOrders n ∧
       ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
         (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
         jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
-  rcases reduce_to_packed_signings_avoiding (fun n r => r ∈ cyclicExclusions n)
-      (fun w least listed => not_least_of_cyclicExclusion w listed least)
+  rcases reduce_to_packed_signings_avoiding (fun n r => r ∈ registeredCyclicExclusions n)
+      (fun w least listed => not_least_of_registeredCyclicExclusion w listed least)
       profileHints (fun n _ p _ r _ => profileHints_checked n p r) b length knot unit with done |
     ⟨n,width,p,profile,r,listed,unlowered,w,eligible,wKnot,wUnit,equiv⟩
   · exact .inl done
@@ -404,7 +419,8 @@ theorem reduce_to_unresolved_orders_without_cyclic_lowering (b : Braid) (length 
     ⟨n,width,p,profile,uncovered,r,listed,unlowered,unverified,w,eligible,unresolved,wKnot,wUnit,equiv⟩
   · exact .inl done
   · exact .inr ⟨n,width,p,profile,fun h => uncovered (List.mem_append_left _ h),
-      r,listed,unlowered,unverified,w,eligible,unresolved,wKnot,wUnit,equiv⟩
+      r,listed,fun h => unlowered (cyclicExclusions_subset n h),unverified,
+      w,eligible,unresolved,wKnot,wUnit,equiv⟩
 
 /-- Restrict either fourteen-crossing width to the unchecked profiles and orders. -/
 theorem reduce_to_unresolved_orders (b : Braid) (length : b.word.length ≤ 14)
