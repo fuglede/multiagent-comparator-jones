@@ -184,31 +184,23 @@ private theorem excludesResidue_sound (i j k : Fin 7) (n : Numerators) (d r q : 
     have excluded := List.all_eq_true.mp checked q mem
     simpa using excluded
 
-/-- A checked slice rules out a first-to-first seed with exactly the
-three specified longer runs. -/
-theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice
+/-- A checked template rules out a first-to-first seed with the three
+specified longer runs and that template of fixed exponents. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
     (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
     (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
-    (verified : sevenThreeLongSlice i j k = true)
+    (verified : sevenThreeLongTemplate i j k
+      (sevenSquaredThreeTemplate i j k (sevenSquaredSignedExponents a b c d e f g)) = true)
     (long : let w := sevenSquaredSignedExponents a b c d e f g
       2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
-    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
   intro unit
   let w := sevenSquaredSignedExponents a b c d e f g
   let p := sevenSquaredThreeTemplate i j k w
-  have nonzero : ∀ h, w h ≠ 0 := by
-    simp only [Fin.forall_fin_succ, Fin.forall_fin_zero]
-    exact ⟨a.signedCopies_ne_zero (positive _ (by simp)), b.signedCopies_ne_zero (positive _ (by simp)),
-      c.signedCopies_ne_zero (positive _ (by simp)), d.signedCopies_ne_zero (positive _ (by simp)),
-      e.signedCopies_ne_zero (positive _ (by simp)), f.signedCopies_ne_zero (positive _ (by simp)),
-      g.signedCopies_ne_zero (positive _ (by simp)), trivial⟩
-  have p_mem := sevenSquaredThreeTemplate_mem i j k w nonzero short
-  have p_checked := List.all_eq_true.mp verified p p_mem
   obtain ⟨z,zMem,curve,curveMem,r,q,posD,_,_,_,exponents,rootAtRepresentative⟩ :=
     sevenSquaredDerivativePolynomial_root_of_unitJones v a b c d e f g ha hb hc hd he hf hg
       positive i j k ij jk factor unit
@@ -240,7 +232,7 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
   have potential (h : Fin 7) (longRun : 2 < (w h).natAbs) : canBeLong (n h) d₀ = true := by
     rw [← wd] at longRun
     exact canBeLong_of_long (n h) d₀ t longRun
-  have slice := List.all_eq_true.mp (List.all_eq_true.mp p_checked z zMem) curve curveMem
+  have slice := List.all_eq_true.mp (List.all_eq_true.mp verified z zMem) curve curveMem
   have coverage : excludesCurveByRoots i j k n d₀ = true ∨ excludesCurveByResidues i j k n d₀ = true := by
     rcases long with ⟨li,lj,lk⟩
     unfold excludesCurve at slice
@@ -302,5 +294,68 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
   unfold passesAtRoot at exclude
   rw [← td,wd] at exclude
   simp [full,passing] at exclude
+
+private theorem signedExponents_nonzero (a b c d e f g : KernelRun)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies) : ∀ h,
+    sevenSquaredSignedExponents a b c d e f g h ≠ 0 := by
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero]
+  exact ⟨a.signedCopies_ne_zero (positive _ (by simp)), b.signedCopies_ne_zero (positive _ (by simp)),
+    c.signedCopies_ne_zero (positive _ (by simp)), d.signedCopies_ne_zero (positive _ (by simp)),
+    e.signedCopies_ne_zero (positive _ (by simp)), f.signedCopies_ne_zero (positive _ (by simp)),
+    g.signedCopies_ne_zero (positive _ (by simp)), trivial⟩
+
+/-- A checked slice rules out a first-to-first seed with exactly the
+three specified longer runs. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : sevenThreeLongSlice i j k = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  let w := sevenSquaredSignedExponents a b c d e f g
+  let p := sevenSquaredThreeTemplate i j k w
+  have p_mem := sevenSquaredThreeTemplate_mem i j k w
+    (signedExponents_nonzero a b c d e f g positive) short
+  have p_checked := List.all_eq_true.mp verified p p_mem
+  exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk p_checked long factor
+
+/-- A checked batch rules out a seed whose fixed short exponent is the
+one prescribed by the batch. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_batch
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k) (s : Int)
+    (fixed : sevenSquaredSignedExponents a b c d e f g h = s)
+    (verified : sevenThreeLongSliceBatch i j k h s = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ l, l≠i → l≠j → l≠k → (sevenSquaredSignedExponents a b c d e f g l).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  let w := sevenSquaredSignedExponents a b c d e f g
+  let p := sevenSquaredThreeTemplate i j k w
+  have original := sevenSquaredThreeTemplate_mem i j k w
+    (signedExponents_nonzero a b c d e f g positive) short
+  have hValue : p h = s := by
+    change (if h = k then 0 else if h = j then 0 else if h = i then 0 else w h) = s
+    simpa [hi,hj,hk] using fixed
+  have mem : p ∈ sevenSquaredExponentTemplates (fun l => if l = h then [s] else sevenSquaredThreeChoices i j k l) := by
+    apply mem_sevenSquaredExponentTemplates
+    intro l
+    by_cases eq : l = h
+    · simp [eq,hValue]
+    · simpa [eq] using sevenSquaredExponentTemplates_mem original l
+  exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk (List.all_eq_true.mp verified p mem) long factor
 
 end Jones.TL₄.FoldKernelTransfer

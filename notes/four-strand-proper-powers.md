@@ -1187,3 +1187,14 @@ runs at positions `(0,2,6)` and signed exponent `-2` at position one.
 Lean proves coverage by prescribing the four values at position three
 and checks all four 16-template subbatches in the kernel. The batched
 module replay took about 76 seconds.
+
+`normalized_fifthPower_not_unitJones_of_long026_negTwo` applies the
+kernel-checked batch directly to first-to-first seven-run seeds with
+longer runs at `(0,2,6)` and signed exponent `-2` at position one. The
+checker soundness theorem now accepts an individual short-exponent
+template, which also lets a verified batch establish a Jones obstruction
+before the other batches in its slice are certified.
+
+The executable Lean check returned `true` for the whole `(0,2,6)`
+slice. Its remaining kernel replay exceeded the configured time limit,
+so the larger slice remains unchecked.
