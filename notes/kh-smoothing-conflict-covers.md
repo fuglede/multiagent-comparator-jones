@@ -116,3 +116,21 @@ an all-loop corner has at most twelve nonisolated crossings.
 The changed modules compiled and passed targeted kernel replay with
 Lean 4.36.0. The axiom audit reported only the three Comparator-permitted
 axioms. Task lint passed.
+
+## An all-loop representative without singleton generators
+
+The overlap of two one-circle corner resolutions has one circle.
+A cap-and-cup seam joins the two circles, and replacing it by a crossed
+seam keeps the count one by the three-routing count theorem. Contracting
+the unused portions of the two seam columns maps the crossed-seam
+closure onto the overlap and preserves connectivity.
+
+A singleton collapse therefore preserves the original all-loop corner.
+Iterating gives a Markov-equivalent all-loop knot braid with at least two
+crossings at every generator and the same crossing excess.
+[Overlap projection](../Proofs/SingletonCutOverlapCircles.lean) ·
+[Iterated reduction](../Proofs/AllLoopSingletonFactors.lean)
+
+The added module, the reduction and its dependent detector passed
+targeted kernel replay with Lean 4.36.0. The axiom audit reported only
+the three Comparator-permitted axioms. Task lint passed.

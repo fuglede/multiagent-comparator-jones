@@ -2,6 +2,7 @@ import Proofs.AllLoopCornerExcess
 import Proofs.OverlapPartition
 import Proofs.ResolutionThreeRoutings
 import Proofs.SingletonCollapseCounts
+import Proofs.SingletonCutOverlapCircles
 import Proofs.TwoSideSwitchCount
 
 /-! A singleton generator of an all-loop corner separates two all-loop corners. -/
@@ -68,18 +69,15 @@ theorem singleton_grouped_corner_counts (base : Bool) (s : Sign)
     rw [single] at counts
     exact ⟨rfl, by omega, by omega⟩
 
-/-- At a singleton generator of an all-loop unit-Jones knot, the two
-smaller knot factors also have unit Jones polynomial and the same all-loop corner. -/
-theorem all_loop_unit_factors_at_singleton (b : Braid) (i : Fin b.gaps) (base : Bool)
+/-- Splitting an all-loop knot at a singleton generator gives two
+smaller knot factors with the same all-loop corner. -/
+theorem all_loop_factors_at_singleton (b : Braid) (i : Fin b.gaps) (base : Bool)
     (once : (b.word.map Crossing.index).count i = 1) (knot : IsKnot b)
-    (allLoops : ∀ j : Fin b.word.length, CornerLoop b base j)
-    (unit : jonesCoefficient b = oneCoefficient) :
+    (allLoops : ∀ j : Fin b.word.length, CornerLoop b base j) :
     ∃ low : BraidWord i.val, ∃ high : BraidWord (b.gaps - (i.val + 1)),
       MarkovEquivalent b (SingletonCut.overlap low high) ∧
       low.length + high.length + 1 = b.word.length ∧
       IsKnot ⟨i.val, low⟩ ∧ IsKnot ⟨b.gaps - (i.val + 1), high⟩ ∧
-      jonesCoefficient ⟨i.val, low⟩ = oneCoefficient ∧
-      jonesCoefficient ⟨b.gaps - (i.val + 1), high⟩ = oneCoefficient ∧
       (∀ j : Fin low.length, CornerLoop ⟨i.val, low⟩ base j) ∧
       ∀ j : Fin high.length, CornerLoop ⟨b.gaps - (i.val + 1), high⟩ base j := by
   have single := corner_circleCount_eq_one_of_all_loops b knot base allLoops
@@ -105,8 +103,8 @@ theorem all_loop_unit_factors_at_singleton (b : Braid) (i : Fin b.gaps) (base : 
   change MarkovEquivalent ⟨cut + right + 1, front ++ c :: back⟩
     ⟨cut + right + 1, SingletonCut.word s low high⟩ ∧ _ at grouped
   have move := grouped.1.trans (SingletonCut.word_markov_overlap s low high)
-  obtain ⟨lowKnot, highKnot, lowUnit, highUnit⟩ := OverlapPartition.overlap_unit_knot_factors low high
-    (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit)
+  obtain ⟨lowKnot, highKnot⟩ := OverlapPartition.overlap_knot_factors low high
+    (SingletonCut.isKnot_of_markov move knot)
   change componentCount (cornerRows (front ++ c :: back) base) = 1 at single
   rw [cornerRows_map] at single
   have groupedSingle : componentCount (cornerRows (SingletonCut.word s low high) base) = 1 := by
@@ -119,9 +117,90 @@ theorem all_loop_unit_factors_at_singleton (b : Braid) (i : Fin b.gaps) (base : 
   have wordLength : low.length + high.length + 1 = (front ++ c :: back).length := by
     simp only [List.length_append, List.length_cons]
     omega
-  exact ⟨low, high, move, wordLength, lowKnot, highKnot, lowUnit, highUnit,
+  exact ⟨low, high, move, wordLength, lowKnot, highKnot,
     all_corner_loops_of_circleCount_eq_one ⟨cut, low⟩ base lowSingle,
     all_corner_loops_of_circleCount_eq_one ⟨right, high⟩ base highSingle⟩
+
+/-- At a singleton generator of an all-loop unit-Jones knot, the two
+smaller knot factors also have unit Jones polynomial and the same all-loop corner. -/
+theorem all_loop_unit_factors_at_singleton (b : Braid) (i : Fin b.gaps) (base : Bool)
+    (once : (b.word.map Crossing.index).count i = 1) (knot : IsKnot b)
+    (allLoops : ∀ j : Fin b.word.length, CornerLoop b base j)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    ∃ low : BraidWord i.val, ∃ high : BraidWord (b.gaps - (i.val + 1)),
+      MarkovEquivalent b (SingletonCut.overlap low high) ∧
+      low.length + high.length + 1 = b.word.length ∧
+      IsKnot ⟨i.val, low⟩ ∧ IsKnot ⟨b.gaps - (i.val + 1), high⟩ ∧
+      jonesCoefficient ⟨i.val, low⟩ = oneCoefficient ∧
+      jonesCoefficient ⟨b.gaps - (i.val + 1), high⟩ = oneCoefficient ∧
+      (∀ j : Fin low.length, CornerLoop ⟨i.val, low⟩ base j) ∧
+      ∀ j : Fin high.length, CornerLoop ⟨b.gaps - (i.val + 1), high⟩ base j := by
+  obtain ⟨low, high, move, length, lowKnot, highKnot, lowLoops, highLoops⟩ :=
+    all_loop_factors_at_singleton b i base once knot allLoops
+  obtain ⟨_, _, lowUnit, highUnit⟩ := OverlapPartition.overlap_unit_knot_factors low high
+    (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit)
+  exact ⟨low, high, move, length, lowKnot, highKnot, lowUnit, highUnit, lowLoops, highLoops⟩
+
+private theorem cornerRows_overlap (base : Bool) (low : BraidWord left) (high : BraidWord right) :
+    cornerRows (SingletonCut.overlap low high).word base =
+      SingletonCut.overlapRows (cornerRows low base) (cornerRows high base) := by
+  simp only [cornerRows_map, SingletonCut.overlap, SingletonCut.overlapRows, List.map_append, List.map_map]
+  rfl
+
+/-- Gluing two one-circle corner resolutions along their shared strand
+again gives a one-circle corner. -/
+theorem corner_circleCount_eq_one_of_overlap (base : Bool) (low : BraidWord left) (high : BraidWord right)
+    (lowOne : componentCount (cornerRows low base) = 1)
+    (highOne : componentCount (cornerRows high base) = 1) :
+    componentCount (cornerRows (SingletonCut.overlap low high).word base) = 1 := by
+  rw [cornerRows_overlap]
+  apply SingletonCut.count_overlap_one _ _ lowOne highOne
+  have count := SingletonCut.count_capCup (orientedRows low (fun _ => base))
+    (orientedRows high (fun _ => base))
+  change componentCount (SingletonCut.rows .capCup (cornerRows low base) (cornerRows high base)) + 1 =
+    componentCount (cornerRows low base) + componentCount (cornerRows high base) at count
+  omega
+
+/-- Collapsing a singleton generator of an all-loop knot preserves
+the all-loop corner, while removing one crossing and one strand. -/
+theorem collapse_singleton_all_loop (b : Braid) (i : Fin b.gaps) (base : Bool)
+    (once : (b.word.map Crossing.index).count i = 1) (knot : IsKnot b)
+    (allLoops : ∀ j : Fin b.word.length, CornerLoop b base j) :
+    ∃ small : Braid, MarkovEquivalent b small ∧ small.gaps + 1 = b.gaps ∧
+      small.word.length + 1 = b.word.length ∧
+      ∀ j : Fin small.word.length, CornerLoop small base j := by
+  obtain ⟨low, high, move, length, lowKnot, highKnot, lowLoops, highLoops⟩ :=
+    all_loop_factors_at_singleton b i base once knot allLoops
+  let small := SingletonCut.overlap low high
+  have count := corner_circleCount_eq_one_of_overlap base low high
+    (corner_circleCount_eq_one_of_all_loops ⟨_,low⟩ lowKnot base lowLoops)
+    (corner_circleCount_eq_one_of_all_loops ⟨_,high⟩ highKnot base highLoops)
+  refine ⟨small, move, ?_, ?_, all_corner_loops_of_circleCount_eq_one small base count⟩
+  · have bound := i.isLt
+    change i.val + (b.gaps - (i.val + 1)) + 1 = b.gaps
+    omega
+  · simpa only [small, SingletonCut.overlap, List.length_append, List.length_map] using length
+
+/-- Every all-loop knot has a Markov-equivalent all-loop representative
+in which each generator occurs at least twice. -/
+theorem all_loop_representative_without_singletons (b : Braid) (base : Bool)
+    (knot : IsKnot b) (allLoops : ∀ j : Fin b.word.length, CornerLoop b base j) :
+    ∃ small : Braid, MarkovEquivalent b small ∧ IsKnot small ∧ small.gaps ≤ b.gaps ∧
+      small.word.length + b.gaps = b.word.length + small.gaps ∧
+      (∀ j : Fin small.word.length, CornerLoop small base j) ∧
+      ∀ i : Fin small.gaps, (small.word.map Crossing.index).count i ≥ 2 := by
+  by_cases some : ∃ i : Fin b.gaps, (b.word.map Crossing.index).count i = 1
+  · obtain ⟨i, once⟩ := some
+    obtain ⟨next, move, width, length, loops⟩ := collapse_singleton_all_loop b i base once knot allLoops
+    have nextKnot := SingletonCut.isKnot_of_markov move knot
+    obtain ⟨small, finish, smallKnot, narrow, excess, allSmall, multiple⟩ :=
+      all_loop_representative_without_singletons next base nextKnot loops
+    exact ⟨small, move.trans finish, smallKnot, by omega, by omega, allSmall, multiple⟩
+  · obtain ⟨_, _, counts⟩ := GeneratorRepetition.extra_indices_after_two b knot
+      (fun i once => some ⟨i, once⟩)
+    exact ⟨b, .refl b, knot, Nat.le_refl _, rfl, allLoops, fun i => by rw [counts i]; omega⟩
+termination_by b.gaps
+decreasing_by omega
 
 private theorem same_side_of_connection_at_cut (b : Braid) (bits : Fin b.word.length → Bool)
     (i : Fin b.word.length)
