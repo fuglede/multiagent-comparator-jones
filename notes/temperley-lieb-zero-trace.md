@@ -22,3 +22,18 @@ cap generators.
 The module compiled with Lean 4.36.0 and passed kernel replay.
 The trace comparison depends only on propext, Classical.choice,
 and Quot.sound.
+
+## The normalized Jones specialization
+
+[TemperleyLiebZeroJones.lean](../Proofs/TemperleyLiebZeroJones.lean)
+uses the same trace in the full normalized Jones state sum over any
+commutative ring where both reciprocal bracket parameters are defined
+and the loop value vanishes. It specializes the repository's exact
+Laurent coefficient polynomial, so the unit-Jones hypothesis forces
+the trace expression to equal one.
+
+Taking the bracket parameter two in the field with seventeen elements
+gives a specific necessary equation at every braid width. This uses
+the exact ring-valued Laurent evaluation developed on agent-braids'
+five-strand trace branch at `12a3679`. The two Jones comparison
+theorems passed kernel replay and use only the permitted axioms.
