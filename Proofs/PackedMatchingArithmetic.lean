@@ -106,6 +106,13 @@ theorem residue_small (x : Int) : residue x < payload := by
   rw [Int.toNat_of_nonneg (nonnegative x)]
   exact bound
 
+theorem residue_mul (x y : Int) : (residue x * residue y) % payload = residue (x*y) := by
+  have congruent := Int.mul_emod x y modulus
+  have cast := congrArg Int.toNat congruent.symm
+  rw [Int.toNat_emod (Int.mul_nonneg (nonnegative x) (nonnegative y)) (Int.le_of_lt modulus_pos),
+    Int.toNat_mul (nonnegative x) (nonnegative y)] at cast
+  exact cast
+
 theorem residue_linear (a b : Nat) (x y : Int) :
     (a*residue x+b*residue y) % payload = residue ((a : Int)*x+(b : Int)*y) := by
   have multiply (k z : Int) : (k*(z%modulus))%modulus = (k*z)%modulus := by

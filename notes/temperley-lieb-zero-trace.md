@@ -405,3 +405,31 @@ replay passed in about 23 seconds. The axiom audit found only
 Comparator's permitted axioms. The kernel verified unit coefficients
 for representative code `1` and certified its unknot closure through
 both theorem interfaces. It rejected code `7` at bracket parameter two.
+
+## Split matching transfer for independent pass signings
+
+The forward transfer in `MatchingJonesEvaluation.lean` distributes a
+prefix weight to the vertical and cap successors of each matching.
+Lean proves that pairing this prefix row with the existing backward
+suffix vector gives the exact integer test at bracket parameter two.
+The normalization factor is multiplicative across the split. The
+packed test computes the residues of the same pairings with independent
+lanes for suffixes. Its soundness theorem retains every pair passing
+the exact integer test.
+
+`scripts/search-five-strand-four-passes.lean` ran the exact and packed
+screens on all 65,536 signings in about five seconds. The screens agreed
+on 6,416 survivors, including 384 balanced signings. The full Laurent
+evaluator returned the unit polynomial for all 415 selected symmetry
+representatives. These counts come from Lean execution. Targeted kernel
+replay and the axiom audit verified the split and packed soundness
+theorems. Kernel examples checked an accepted pair, a rejected pair,
+and the empty split. One trial of kernel certification for an entire
+256-suffix row reached its fifteen-second time cap.
+
+Among the 383 unbalanced representatives, a replay search allowing 80
+visited words found 355 reductions to the existing detection classes.
+A focused trial allowing 600 visited words found reductions for eleven
+more. The kernel independently verified unit Jones coefficients and
+the Artin reduction for the four pass masks `(0, 1, 3, 15)`. The
+replay results for the full unbalanced family remain incomplete.
