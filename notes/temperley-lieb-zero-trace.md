@@ -815,8 +815,7 @@ challenge conventions. `EKTClaspBraid.lean` compares that code with
 the expanded diagram up to the starting point of the circuit and
 checks the inverse sequence of bigon deletions. The closure
 permutation has one cycle, giving `IsKnot` for the concrete braid.
-The diagram coefficient and the braid coefficient still need a Lean
-equality proof. The Markov class of this braid remains unresolved.
+The Markov class of this braid remains unresolved.
 The braid realization and closure permutation passed targeted kernel
 replay and the permitted-axiom audit.
 
@@ -856,9 +855,7 @@ with the normalized 31-crossing Gauss bracket. `EKTClaspPorts.lean`
 identifies that bracket with the port diagram built from the clasp
 and the two explicit tangle boxes. It compares all 62 wire components
 and both weighted resolutions at each crossing. Targeted kernel
-replay and the permitted-axiom audit passed. The remaining coefficient
-step is to identify the port state sum with the factored Laurent
-coefficient calculation.
+replay and the permitted-axiom audit passed.
 
 ## Resolving and attaching the clasp boxes
 
@@ -870,5 +867,14 @@ count separately. `EKTLinkDiagram.lean` applies the result to all
 the number of interior circles. A second application identifies the
 four paired closures with the corresponding appended cap rows in the
 matching transfer. This gives the circle count for any resolution of
-the clasp and both boxes. The remaining step is to collect the
-weighted resolutions into the factored Laurent coefficient sum.
+the clasp and both boxes.
+
+`claspPortDiagram_bracket_eq` sums these resolutions and uses Laurent
+coefficient convolution to identify the port bracket with the factored
+clasp bracket. The existing fourteen-state transfer computes the
+bracket `-A^9`. `unitCandidateBraid_jones` combines this equality with
+the braid and Gauss comparison and writhe three. It proves
+`jonesCoefficient unitCandidateBraid = oneCoefficient` in the challenge
+model. Together with `unitCandidateBraid_isKnot`, this certifies a
+unit-Jones knot representative. Its Markov equivalence to `unknot`
+remains open.

@@ -458,6 +458,284 @@ def claspPortDiagram (w : BraidWord 3) : PortBracket.Diagram :=
     w.zipIdx.map (fun (c,r) => PortBracket.braidCrossing r c) ++
       left.crossings.map (taggedCrossing (height+1)) ++ right.crossings.map (taggedCrossing (height+2))⟩
 
+private def capForState (t : TangleDiagram) (s : List Wire × Int) : Bool :=
+  !(northwestPart t (resolvedComponents t s.1)).contains (vertexOf t.boundary.ne)
+
+private def loopsForState (t : TangleDiagram) (s : List Wire × Int) : Nat :=
+  closedParts t (resolvedComponents t s.1)
+
+private def expandedClaspCoefficient (w : BraidWord 3) (e : Int) : Int :=
+  let t := fiveOneTwoDiagram
+  let m := mirrorDiagram t
+  ((tangleStates t.crossings).map fun x =>
+    ((tangleStates m.crossings).map fun y =>
+      BracketStateSum.stateSum w (fun rows p =>
+        loopPowerCoefficient (componentCount (rows ++ basisRows (capForState t x) (capForState m y)) +
+          loopsForState t x + loopsForState m y - 1) (e - (p + (x.2+y.2))))).sum).sum
+
+private theorem clasp_wire_order (vs : List Vertex) (edges x y parallel leftJoin rightJoin leftWires rightWires : List Edge)
+    (nd : vs.Nodup) :
+    PortBracket.circleCount vs ((edges ++ (x ++ y)) ++ (parallel ++ leftJoin ++ rightJoin ++ leftWires ++ rightWires)) =
+    PortBracket.circleCount vs ((edges ++ parallel) ++ (leftJoin ++ rightJoin) ++
+      (leftWires ++ x) ++ (rightWires ++ y)) := by
+  apply PortBracket.circleCount_congr nd (.refl _)
+  intro edge
+  simp only [PortBracket.undirected_append, or_assoc, or_left_comm, or_comm]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 200000 in
+private theorem clasp_port_expansion (w : BraidWord 3) (height : w.length = 15) (e : Int) :
+    (claspPortDiagram w).bracket e = expandedClaspCoefficient w e := by
+  let t := fiveOneTwoDiagram
+  let m := mirrorDiagram t
+  let grid := closedVertices 3 15
+  let a := w.zipIdx.map (fun (c,i) => PortBracket.braidCrossing i c)
+  let u := t.crossings.map (taggedCrossing 16)
+  let v := m.crossings.map (taggedCrossing 17)
+  let joins := attach 16 0 15 t ++ attach 17 2 15 m
+  let parallels := w.zipIdx.flatMap (fun (c,i) => PortBracket.parallelWires i c.index)
+  let vs := grid ++ (resolvedBox 16 t ([],0)).vertices ++ (resolvedBox 17 m ([],0)).vertices
+  let fixed := parallels ++ (attach 16 0 15 t) ++ (attach 17 2 15 m) ++
+    t.wires.map (taggedWire 16) ++ m.wires.map (taggedWire 17)
+  have main : (claspPortDiagram w).bracket e = PortBracket.stateSum (a ++ u ++ v)
+      (fun edges p => loopPowerCoefficient (PortBracket.circleCount vs (edges ++ fixed)-1) (e-p)) := by
+    simp only [PortBracket.Diagram.bracket, claspPortDiagram, claspDiagramVertices, height]
+    rfl
+  rw [main, List.append_assoc, PortBracket.stateSum_append, PortBracket.stateSum_interchange,
+    PortBracket.stateSum_append, box_stateSum]
+  unfold expandedClaspCoefficient
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro x hx
+  change PortBracket.stateSum (m.crossings.map (taggedCrossing 17)) (fun b q =>
+    PortBracket.stateSum a (fun a p =>
+      loopPowerCoefficient (PortBracket.circleCount vs (a ++ (x.1.map (taggedWire 16) ++ b) ++ fixed)-1)
+        (e-(p+(x.2+q))))) = _
+  rw [box_stateSum 17 m.crossings]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro y hy
+  let left := resolvedBox 16 t x
+  let right := resolvedBox 17 m y
+  have nd : vs.Nodup := by decide +kernel
+  let weight (edges : List Edge) (p : Int) :=
+    loopPowerCoefficient (PortBracket.circleCount vs ((edges ++ joins) ++ left.wires ++ right.wires)-1)
+      (e-(p+(x.2+y.2)))
+  have reorder : PortBracket.stateSum a (fun outer p =>
+      loopPowerCoefficient (PortBracket.circleCount vs
+        ((outer ++ (x.1.map (taggedWire 16) ++ y.1.map (taggedWire 17))) ++ fixed)-1) (e-(p+(x.2+y.2)))) =
+      PortBracket.stateSum a (fun outer p => weight (outer ++ parallels) p) := by
+    apply congrArg (PortBracket.stateSum a)
+    funext edges p
+    unfold weight
+    apply congrArg (fun n => loopPowerCoefficient (n-1) (e-(p+(x.2+y.2))))
+    exact clasp_wire_order _ _ _ _ _ _ _ _ _ nd
+  change PortBracket.stateSum a (fun outer p =>
+      loopPowerCoefficient (PortBracket.circleCount vs
+        ((outer ++ (x.1.map (taggedWire 16) ++ y.1.map (taggedWire 17))) ++ fixed)-1) (e-(p+(x.2+y.2)))) = _
+  rw [reorder]
+  change PortBracket.stateSum ((w.zipIdx 0).map (fun (c,i) => PortBracket.braidCrossing i c))
+    (fun outer p => weight (outer ++ (w.zipIdx 0).flatMap (fun (c,i) => PortBracket.parallelWires i c.index)) p) = _
+  rw [PortBracket.stateSum_braidRows w 0 weight]
+  · unfold BracketStateSum.stateSum
+    apply congrArg List.sum
+    apply List.map_congr_left
+    intro state hs
+    have hl := PortBracket.bracketStates_rows_length w state hs
+    rw [height] at hl
+    have hxCheck := List.all_eq_true.mp unitCandidate_left_box_checked x hx
+    have hyCheck := List.all_eq_true.mp unitCandidate_right_box_checked y hy
+    have count := claspState_count state.1 hl x y hxCheck hyCheck
+    change PortBracket.circleCount (grid ++ left.vertices ++ right.vertices)
+        (openEdges 0 state.1 ++ joins ++ left.wires ++ right.wires) =
+      componentCount (state.1 ++ basisRows (capForState t x) (capForState m y)) +
+        loopsForState t x + loopsForState m y at count
+    dsimp only [weight]
+    rw [show vs = grid ++ left.vertices ++ right.vertices from rfl, count]
+  · intro xs ys perm p
+    unfold weight
+    rw [PortBracket.circleCount_perm _ nd (perm.append_right _ |>.append_right _ |>.append_right _)]
+
+private def statePolynomial (t : TangleDiagram) (s : List Wire × Int) : SparseLaurent.Polynomial :=
+  SparseLaurent.shiftTerms (SparseLaurent.loopPolynomial (loopsForState t s)) s.2 1
+
+private theorem box_fold_convolution (t : TangleDiagram) (basis : Bool → SparseLaurent.Polynomial)
+    (states : List (List Wire × Int)) (acc : BracketVector) (e : Int) :
+    let x := states.foldl (bracketState t) acc
+    SparseLaurent.convolution (basis false) x.through e + SparseLaurent.convolution (basis true) x.capCup e =
+      (SparseLaurent.convolution (basis false) acc.through e + SparseLaurent.convolution (basis true) acc.capCup e) +
+        (states.map fun s => SparseLaurent.convolution (basis (capForState t s)) (statePolynomial t s) e).sum := by
+  induction states generalizing acc with
+  | nil => simp
+  | cons s tail ih =>
+    simp only [List.foldl_cons, ih, List.map_cons, List.sum_cons]
+    unfold bracketState capForState statePolynomial loopsForState
+    cases h : (northwestPart t (resolvedComponents t s.1)).contains (vertexOf t.boundary.ne) <;>
+      simp only [h, Bool.false_eq_true, Bool.not_false, Bool.not_true, ↓reduceIte,
+        SparseLaurent.convolution_addShift_right, SparseLaurent.convolution_shift_right, Int.one_mul] <;> omega
+
+private theorem diagramBracket_convolution (t : TangleDiagram) (basis : Bool → SparseLaurent.Polynomial) (e : Int) :
+    SparseLaurent.convolution (basis false) (diagramBracket t).through e +
+      SparseLaurent.convolution (basis true) (diagramBracket t).capCup e =
+    ((tangleStates t.crossings).map fun s => SparseLaurent.convolution (basis (capForState t s)) (statePolynomial t s) e).sum := by
+  have h := box_fold_convolution t basis (tangleStates t.crossings) ⟨[],[]⟩ e
+  simpa only [diagramBracket, ← SparseLaurent.convolution_comm [],
+    SparseLaurent.convolution_nil_left, Int.zero_add] using h
+
+private theorem sum_map_pair (xs : List α) (f g : α → Int) :
+    (xs.map (fun x => f x + g x)).sum = (xs.map f).sum + (xs.map g).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
+
+private theorem sum_map_swap (xs : List α) (ys : List β) (f : α → β → Int) :
+    (xs.map fun x => (ys.map fun y => f x y).sum).sum =
+      (ys.map fun y => (xs.map fun x => f x y).sum).sum := by
+  induction xs with
+  | nil =>
+    simp only [List.map_nil, List.sum_nil]
+    induction ys with
+    | nil => rfl
+    | cons y ys ih => simp only [List.map_cons, List.sum_cons, Int.zero_add]; exact ih
+  | cons x xs ih => simp only [List.map_cons, List.sum_cons, sum_map_pair, ih]
+
+private theorem clasp_box_convolution (w : BraidWord 3) (e : Int) :
+    SparseLaurent.coefficient (claspDiagramBracket w) e =
+    let t := fiveOneTwoDiagram
+    let m := mirrorDiagram t
+    ((tangleStates t.crossings).map fun x => ((tangleStates m.crossings).map fun y =>
+      SparseLaurent.convolution (SparseLaurent.multiplyTerms
+        (claspBasisPolynomialFor w (capForState t x) (capForState m y)) (statePolynomial t x))
+        (statePolynomial m y) e).sum).sum := by
+  let t := fiveOneTwoDiagram
+  let m := mirrorDiagram t
+  let basis := claspBasisPolynomialFor w
+  let left := diagramBracket t
+  let right := diagramBracket m
+  let tx := tangleStates t.crossings
+  let ty := tangleStates m.crossings
+  let term (x y : List Wire × Int) := SparseLaurent.convolution
+    (SparseLaurent.multiplyTerms (basis (capForState t x) (capForState m y)) (statePolynomial t x))
+    (statePolynomial m y) e
+  let group (p : Bool) (x : SparseLaurent.Polynomial) :=
+    (ty.map fun y => SparseLaurent.convolution
+      (SparseLaurent.multiplyTerms (basis p (capForState m y)) x) (statePolynomial m y) e).sum
+  have cutRight (cap : Bool) (x : SparseLaurent.Polynomial) :=
+    diagramBracket_convolution m (fun b => SparseLaurent.multiplyTerms (basis cap b) x) e
+  have first : SparseLaurent.coefficient (claspDiagramBracket w) e = group false left.through + group true left.capCup := by
+    unfold claspDiagramBracket claspBracketFor
+    rw [coefficient_claspBracketFromBasis]
+    rw [cutRight false left.through, cutRight true left.capCup]
+  have cutLeft (y : List Wire × Int) :
+      SparseLaurent.convolution (SparseLaurent.multiplyTerms (basis false (capForState m y)) left.through)
+        (statePolynomial m y) e +
+      SparseLaurent.convolution (SparseLaurent.multiplyTerms (basis true (capForState m y)) left.capCup)
+        (statePolynomial m y) e = (tx.map fun x => term x y).sum := by
+    have rotate (q p : SparseLaurent.Polynomial) :
+        SparseLaurent.convolution (SparseLaurent.multiplyTerms q p) (statePolynomial m y) e =
+          SparseLaurent.convolution (SparseLaurent.multiplyTerms (statePolynomial m y) q) p e := by
+      rw [SparseLaurent.convolution_comm (SparseLaurent.multiplyTerms q p),
+        ← SparseLaurent.convolution_multiplyTerms_left]
+    rw [rotate, rotate]
+    rw [diagramBracket_convolution t (fun p => SparseLaurent.multiplyTerms (statePolynomial m y)
+      (basis p (capForState m y))) e]
+    apply congrArg List.sum
+    apply List.map_congr_left
+    intro x hx
+    exact (rotate _ _).symm
+  rw [first]
+  unfold group
+  rw [← sum_map_pair, sum_map_swap tx ty term]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro y _
+  exact cutLeft y
+private theorem convolution_claspBasis_states (w : BraidWord 3) (leftCap rightCap : Bool)
+    (weights : SparseLaurent.Polynomial) (e : Int) :
+    SparseLaurent.convolution weights (claspBasisPolynomialFor w leftCap rightCap) e =
+      ((bracketStates w).map fun (rows,p) => SparseLaurent.convolution weights
+        (SparseLaurent.loopPolynomial (componentCount (rows ++ basisRows leftCap rightCap)-1)) (e-p)).sum := by
+  let term (state : Rows 3 × Int) := SparseLaurent.shiftTerms
+    (SparseLaurent.loopPolynomial (componentCount (state.1 ++ basisRows leftCap rightCap)-1)) state.2 1
+  have coefficientTerms (xs : List (Rows 3 × Int)) (d : Int) :
+      SparseLaurent.coefficient (xs.flatMap term) d =
+       (xs.map fun (rows,p) => loopPowerCoefficient (componentCount (rows ++ basisRows leftCap rightCap)-1) (d-p)).sum := by
+    induction xs with
+    | nil => rfl
+    | cons a xs ih =>
+      obtain ⟨rows,p⟩ := a
+      simp only [List.flatMap_cons, SparseLaurent.coefficient_append, term, SparseLaurent.coefficient_shiftTerms,
+        SparseLaurent.coefficient_loopPolynomial, Int.one_mul, ih, List.map_cons, List.sum_cons]
+  have exactCoeff : SparseLaurent.coefficient (claspBasisPolynomialFor w leftCap rightCap) =
+      SparseLaurent.coefficient ((bracketStates w).flatMap term) := by
+    funext d
+    rw [coefficientTerms, claspBasisPolynomialFor_correct]
+    rfl
+  have distribute (xs : List (Rows 3 × Int)) : SparseLaurent.convolution weights (xs.flatMap term) e =
+      (xs.map fun (rows,p) => SparseLaurent.convolution weights
+        (SparseLaurent.loopPolynomial (componentCount (rows ++ basisRows leftCap rightCap)-1)) (e-p)).sum := by
+    induction xs with
+    | nil => rw [List.flatMap_nil, SparseLaurent.convolution_comm, SparseLaurent.convolution_nil_left]; rfl
+    | cons a xs ih =>
+      obtain ⟨rows,p⟩ := a
+      simp only [List.flatMap_cons, SparseLaurent.convolution_append_right, term, SparseLaurent.convolution_shift_right,
+        Int.one_mul, ih, List.map_cons, List.sum_cons]
+  rw [SparseLaurent.convolution_congr rfl exactCoeff, distribute]
+
+private theorem componentCount_positive (rs : Rows 3) : 0 < componentCount rs := by
+  rw [← closedComponents_length, closedComponents]
+  have perm := fold_flatten_vertices (closedVertices 3 rs.length) (closedEdges rs)
+  have mem : (0,0) ∈ closedVertices 3 rs.length := mem_closedVertices.mpr ⟨Nat.zero_le _,by decide⟩
+  exact List.length_pos_iff.mpr (fun zero => by
+    have on := perm.mem_iff.mpr mem
+    simp [zero] at on)
+
+private theorem clasp_box_convolution_term (w : BraidWord 3) (e : Int)
+    (t m : TangleDiagram) (x y : List Wire × Int) :
+    SparseLaurent.convolution (SparseLaurent.multiplyTerms
+      (claspBasisPolynomialFor w (capForState t x) (capForState m y)) (statePolynomial t x))
+      (statePolynomial m y) e =
+    BracketStateSum.stateSum w (fun rows p =>
+      loopPowerCoefficient (componentCount (rows ++ basisRows (capForState t x) (capForState m y)) +
+        loopsForState t x + loopsForState m y - 1) (e - (p + (x.2+y.2)))) := by
+  let l := loopsForState t x
+  let r := loopsForState m y
+  let shared := SparseLaurent.shiftTerms (SparseLaurent.loopPolynomial (l+r)) (x.2+y.2) 1
+  have equivalence : SparseLaurent.coefficient (SparseLaurent.multiplyTerms (statePolynomial t x) (statePolynomial m y)) =
+      SparseLaurent.coefficient shared := by
+    funext e
+    rw [SparseLaurent.coefficient_multiplyTerms]
+    simp only [statePolynomial, SparseLaurent.convolution_shift_left, SparseLaurent.convolution_shift_right,
+      Int.one_mul, SparseLaurent.convolution_loopPolynomial, shared, l, r, SparseLaurent.coefficient_shiftTerms,
+      SparseLaurent.coefficient_loopPolynomial, show e-y.2-x.2 = e-(x.2+y.2) by omega]
+  rw [SparseLaurent.convolution_multiplyTerms_left, SparseLaurent.convolution_comm,
+    SparseLaurent.convolution_congr equivalence rfl]
+  unfold shared
+  rw [SparseLaurent.convolution_shift_left, Int.one_mul, convolution_claspBasis_states]
+  unfold BracketStateSum.stateSum
+  apply congrArg List.sum
+  apply List.map_congr_left
+  rintro ⟨rows,p⟩ _
+  dsimp only
+  rw [SparseLaurent.convolution_loopPolynomial]
+  have positive := componentCount_positive (rows ++ basisRows (capForState t x) (capForState m y))
+  congr 1 <;> (try dsimp [l,r]) <;> omega
+
+/-- The state sum of the port drawing agrees coefficient by coefficient
+with the four clasp pairings and the two independently resolved boxes. -/
+theorem claspPortDiagram_bracket_eq (w : BraidWord 3) (height : w.length = 15) :
+    (claspPortDiagram w).bracket = SparseLaurent.coefficient (claspDiagramBracket w) := by
+  funext e
+  rw [clasp_port_expansion w height e, clasp_box_convolution w e]
+  unfold expandedClaspCoefficient
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro x _
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro y _
+  exact (clasp_box_convolution_term w e _ _ x y).symm
+
 def ll₂Edges : List Edge := claspDiagramEdges claspWord
 
 def ll₂Vertices : List Vertex := claspDiagramVertices claspWord

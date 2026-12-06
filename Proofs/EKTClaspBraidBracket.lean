@@ -32,4 +32,15 @@ theorem unitCandidateBraid_jones_eq_portDrawing :
   unfold Diagram.normalized
   rw [unitCandidateCode_bracket_eq_portDrawing]
 
+/-- The 22-strand braid has unit Jones coefficient in the challenge model. -/
+theorem unitCandidateBraid_jones : jonesCoefficient unitCandidateBraid = oneCoefficient := by
+  rw [unitCandidateBraid_jones_eq_portDrawing]
+  have raw := claspPortDiagram_bracket_eq unitCandidateClaspWord (by decide)
+  rw [claspDiagramBracket_eq, unitCandidate_bracket] at raw
+  funext e
+  unfold Diagram.normalized
+  rw [raw]
+  have same : e + 9 = 9 ↔ e = 0 := by omega
+  by_cases zero : e = 0 <;> simp [SparseLaurent.coefficient, oneCoefficient, same, zero]
+
 end Jones.EKT

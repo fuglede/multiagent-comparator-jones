@@ -1,6 +1,7 @@
 import Proofs.MatchingTable4
 import Proofs.SparseLaurentEvaluation
 import Proofs.BracketTanglePairing
+import Proofs.LaurentConvolution
 import Proofs.MatchingLaurentEvaluation
 
 /-!
@@ -252,6 +253,39 @@ def claspBracketFor (word : BraidWord 3) (x y : BracketVector) : Polynomial :=
   claspBracketFromBasis (claspBasisPolynomialFor word) x y
 
 def claspBracket : BracketVector → BracketVector → Polynomial := claspBracketFor claspWord
+
+private theorem coefficient_productFold (p q acc : Polynomial) (e : Int) :
+    coefficient (q.foldl (fun w (d,c) => addShift w p d c) acc) e =
+      coefficient acc e + convolution q p e := by
+  induction q generalizing acc with
+  | nil => simp
+  | cons term tail ih =>
+    obtain ⟨d,c⟩ := term
+    rw [List.foldl_cons, ih, coefficient_addShift, convolution_cons_left]
+    omega
+
+private theorem coefficient_product_eq (p q : Polynomial) :
+    coefficient (product p q) = coefficient (multiplyTerms p q) := by
+  funext e
+  rw [product, coefficient_productFold, coefficient_multiplyTerms, convolution_comm q p]
+  exact Int.zero_add _
+
+private theorem coefficient_add (p q : Polynomial) (e : Int) :
+    coefficient (add p q) e = coefficient p e + coefficient q e := by
+  simp [add, coefficient_addShift]
+
+/-- Read the four clasp pairings as convolution of their monomial lists. -/
+theorem coefficient_claspBracketFromBasis (basis : Bool → Bool → Polynomial) (x y : BracketVector) (e : Int) :
+    coefficient (claspBracketFromBasis basis x y) e =
+      (convolution (multiplyTerms (basis false false) x.through) y.through e +
+        convolution (multiplyTerms (basis false true) x.through) y.capCup e) +
+      (convolution (multiplyTerms (basis true false) x.capCup) y.through e +
+        convolution (multiplyTerms (basis true true) x.capCup) y.capCup e) := by
+  have pair (p q r : Polynomial) : coefficient (product p (product q r)) e =
+      convolution (multiplyTerms p q) r e := by
+    rw [coefficient_product_eq, coefficient_multiplyTerms, convolution_congr rfl (coefficient_product_eq q r),
+      ← convolution_multiplyTerms_left]
+  simp only [claspBracketFromBasis, coefficient_add, pair]
 
 theorem evaluate_claspBracketFromBasis (a : Rat) (ha : a ≠ 0) (basis : Bool → Bool → Polynomial)
     (x y : BracketVector) : evaluate a (claspBracketFromBasis basis x y) =
