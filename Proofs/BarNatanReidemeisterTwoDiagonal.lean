@@ -99,15 +99,31 @@ private theorem through_tail (v : Vector (State w)) (t : Node i sign w) :
     have no : ¬ Through i sign w (setState t j.succ.succ false) := fun y => h ((through_iff_tail i sign w t j).mp y)
     simp [term, includeThrough, no]
 
+/-- The through differential is the old differential plus an upper-sector correction. -/
+theorem includeThrough_differential (v : Vector (State w)) :
+    differential (includeThrough i sign w v) =
+      add (includeThrough i sign w (differential v)) (keepUpper i sign w (differential (includeThrough i sign w v))) := by
+  funext t
+  by_cases top : Upper i sign w t
+  · have no : ¬ Through i sign w t := by
+      intro through
+      have yes := ((upper_iff_bits sign t.bits).mp top).1
+      rw [((vertical_iff_bits sign t.bits).mp through).1] at yes
+      contradiction
+    simp [add, keepUpper, top, includeThrough, no]
+  · change differential (includeThrough i sign w v) t =
+      (includeThrough i sign w (differential v) t ^^ keepUpper i sign w (differential (includeThrough i sign w v)) t)
+    rw [keepUpper, ite_eq_right top, differential_split, through_head_positive i sign w _ _ top,
+      through_head_negative, through_tail]
+    simp
+
 /-- On a cycle, the differential of vertical insertion is supported entirely in the upper sector. -/
 theorem through_residual (v : Vector (State w)) (cycle : differential v = zero) :
     keepUpper i sign w (differential (includeThrough i sign w v)) = differential (includeThrough i sign w v) := by
-  funext t
-  by_cases top : Upper i sign w t
-  · simp [keepUpper, top]
-  · rw [keepUpper, ite_eq_right top, differential_split, through_head_positive i sign w _ _ top,
-      through_head_negative, through_tail, cycle]
-    simp [includeThrough, zero]
+  have empty : includeThrough i sign w zero = zero := by
+    funext t
+    by_cases through : Through i sign w t <;> simp [includeThrough, through, zero]
+  simpa only [cycle, empty, zero_add] using (includeThrough_differential i sign w v).symm
 
 private theorem dup_head_positive (v : Cochain i sign w) (t : Node i sign w) :
     term i sign w (duplicateCircle i sign w v) t (positiveIndex sign) = false := by
