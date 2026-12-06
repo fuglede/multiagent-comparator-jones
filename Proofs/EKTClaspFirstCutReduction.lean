@@ -66,11 +66,15 @@ theorem twistBlocks_commute (i j : Fin 3) (left right : List Sign)
         simpa only [List.nil_append,List.cons_append,List.append_assoc,u,v] using
           (crossing_commutes_twistBlock i j s right apart).context [] u
 
+/-- The clasp rows from cut p up to cut q. -/
+def claspSegment (p q : ClaspCut) : BraidWord 3 :=
+  (claspWord.drop p.val).take (q.val - p.val)
+
 /-- Insert three blocks at ordered cuts of the EKT clasp. -/
 def claspAtSites (p q r : ClaspSite) : TripleTwistClasp where
   front := claspWord.take p.1.val
-  between := (claspWord.drop p.1.val).take (q.1.val - p.1.val)
-  following := (claspWord.drop q.1.val).take (r.1.val - q.1.val)
+  between := claspSegment p.1 q.1
+  following := claspSegment q.1 r.1
   tail := claspWord.drop r.1.val
   firstGap := p.2
   secondGap := q.2
@@ -78,7 +82,7 @@ def claspAtSites (p q r : ClaspSite) : TripleTwistClasp where
   leftBox := tangleFiveOneTwo
   rightBox := mirrorBracket tangleFiveOneTwo
 
-private theorem clasp_nonunit_of_equivalent_pair (p q r u v : ClaspSite) (ordered : u.1.val ≤ v.1.val)
+theorem clasp_nonunit_of_equivalent_pair (p q r u v : ClaspSite) (ordered : u.1.val ≤ v.1.val)
     (left middle right first last : List Sign) (writhe : Int)
     (h : SignedArtin.Equivalent ((claspAtSites p q r).word left middle right)
       (claspInsertTwistPair u v first last)) :
@@ -103,11 +107,11 @@ theorem clasp_repeated_site_nonunit (p q r : ClaspSite)
     coefficient ((claspAtSites p q r).normalized left middle right writhe) ≠ oneCoefficient := by
   rcases repeated with rfl | rfl | ⟨rfl,apart⟩
   · apply clasp_nonunit_of_equivalent_pair p p r p r qr left middle right (left ++ middle) right writhe
-    simp only [claspAtSites, TripleTwistClasp.word, claspInsertTwistPair, Nat.sub_self, List.take_zero,
+    simp only [claspAtSites, claspSegment, TripleTwistClasp.word, claspInsertTwistPair, Nat.sub_self, List.take_zero,
       List.nil_append, twistBlock_append, List.append_assoc]
     exact .refl _
   · apply clasp_nonunit_of_equivalent_pair p q q p q pq left middle right left (middle ++ right) writhe
-    simp only [claspAtSites, TripleTwistClasp.word, claspInsertTwistPair, Nat.sub_self, List.take_zero,
+    simp only [claspAtSites, claspSegment, TripleTwistClasp.word, claspInsertTwistPair, Nat.sub_self, List.take_zero,
       List.nil_append, twistBlock_append, List.append_assoc]
     exact .refl _
   · obtain ⟨cut,i⟩ := p
@@ -116,7 +120,7 @@ theorem clasp_repeated_site_nonunit (p q r : ClaspSite)
     subst other
     apply clasp_nonunit_of_equivalent_pair (cut,i) (cut,j) (cut,i) (cut,i) (cut,j) pq
       left middle right (left ++ right) middle writhe
-    simp only [claspAtSites, TripleTwistClasp.word, claspInsertTwistPair, Nat.sub_self, List.take_zero,
+    simp only [claspAtSites, claspSegment, TripleTwistClasp.word, claspInsertTwistPair, Nat.sub_self, List.take_zero,
       List.nil_append, twistBlock_append, List.append_assoc]
     have commute := twistBlocks_commute j i middle right apart.symm
     simpa only [List.append_assoc] using

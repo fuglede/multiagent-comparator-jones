@@ -1242,3 +1242,39 @@ The transfer, orientation, and repeated-site modules passed
 targeted kernel replay. The first-cut candidate module compiled
 and passed the axiom audit. Its independent replay reached the
 48-second cap.
+
+## Twist transport between clasp cuts
+
+An Artin identity moving a positive generator through a fixed clasp
+segment also moves its inverse. Induction transports any signed twist
+block across that segment. The checked identity can change the gap.
+For example, the first two clasp rows carry gap zero at cut zero to
+gap one at cut two by the braid relation.
+
+`EKTClaspTwistTransport.lean` proves that a transported block can be
+combined with the next block if their gaps agree at its cut. It also
+handles the first and third blocks if the first can be moved through
+both intervening segments and commuted past the middle block. Both
+reductions give the two-site obstruction for every writhe
+normalization. A separate theorem moves three blocks from the first
+cut to their designated sites and transports the first-cut solver
+result, including the orientation compatibility condition.
+
+The executable Lean survey tests the positive-generator identities
+with right-reversing fuel 128. Among 4,455 ordered placements, 1,428
+reduce to the two-site obstruction. A total of 282 transport from the
+first cut. Of these, 24 give additional exclusions by the first-cut
+classification and 48 carry the known unit-Jones assignments at three
+distinct gaps. The remaining 210 are included in the 1,428 two-site
+exclusions. These counts describe the placements recognized by the
+checked transport, leaving 2,955 placements outside these reductions.
+
+```sh
+lake env lean --run scripts/survey-ekt-site-transport.lean
+```
+
+The two changed proof modules passed targeted kernel replay. The
+new theorems use only the permitted axioms. A checked example rules out
+the placement at sites `(6,1)`, `(8,0)`, and `(8,2)` by moving
+and combining the outer blocks. Another transfers the unit assignment
+of first-cut order `102` to sites `(0,1)`, `(2,1)`, and `(4,0)`.
