@@ -381,3 +381,16 @@ most 241.
 The `covered` theorem and the updated reduction passed independent
 kernel replay. The remaining-profile count is seven, and the axiom audit
 found only Comparator-permitted axioms.
+
+## Profile `[4,4,3,3]`
+
+Lean covers 539 unsigned orders with 369 symmetric cyclic lowerings and
+170 retained orders. The 498 Artin and 82 band shortenings cover the
+signings that survive the packed Jones test. The unsigned checks reuse
+280 three-generator stems and fourteen last traces.
+
+The replay index is checked in batches. Each of the two largest residue
+checks partitions 969 unlisted signings into seven slices of length at
+most 145. The order cover, signed cover, and updated reduction passed
+independent kernel replay. The remaining-profile count is six, and the
+axiom audit found only Comparator-permitted axioms.
