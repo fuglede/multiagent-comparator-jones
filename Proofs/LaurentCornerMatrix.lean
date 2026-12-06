@@ -75,6 +75,13 @@ theorem eval_mul (t : Parameter) (a b : Matrix Laurent) : eval t (mul a b) = mul
 
 theorem eval_trace (t : Parameter) (a : Matrix Laurent) : (trace a).val t = trace (eval t a) := rfl
 
+/-- The leading coefficients are supported in one row and nonzero at
+the distinguished column in that row. -/
+structure LeadingRow (a : Matrix Laurent) (degree : Int) (row col : Fin 3) : Prop where
+  bound : ∀ i j, DegreeLE (a i j) degree
+  offRow : ∀ i j, i ≠ row → laurentCoefficient (a i j) degree = 0
+  nonzero : laurentCoefficient (a row col) degree ≠ 0
+
 /-- A matrix whose only nonzero entry at degree `degree` is at `(row,col)`. -/
 structure Corner (a : Matrix Laurent) (degree : Int) (row col : Fin 3) : Prop where
   bound : ∀ i j, DegreeLE (a i j) degree
@@ -89,6 +96,39 @@ private theorem matrix_product_coefficient {a b : Matrix Laurent} {d e : Int}
       laurentCoefficient (a i 2) d*laurentCoefficient (b 2 j) e := by
   simp only [mul,laurentCoefficient_add,
     laurentCoefficient_mul_at_or_above (ha i _) (hb _ j) (Int.le_refl (d+e)),ite_true]
+
+/-- In a product of leading-row transfers, only the distinguished middle
+index contributes to the selected entry. -/
+theorem LeadingRow.mul {a b : Matrix Laurent} {d e : Int} {i j k : Fin 3}
+    (ha : LeadingRow a d i j) (hb : LeadingRow b e j k) : LeadingRow (mul a b) (d+e) i k := by
+  constructor
+  · intro l m
+    exact (((ha.bound l 0).mul (hb.bound 0 m)).add ((ha.bound l 1).mul (hb.bound 1 m))).add
+      ((ha.bound l 2).mul (hb.bound 2 m))
+  · intro l m lne
+    rw [matrix_product_coefficient ha.bound hb.bound,ha.offRow _ _ lne,ha.offRow _ _ lne,ha.offRow _ _ lne]
+    simp
+  · rw [matrix_product_coefficient ha.bound hb.bound]
+    rcases fin_three j with rfl | rfl | rfl
+    · rw [hb.offRow 1 k (by decide),hb.offRow 2 k (by decide)]
+      simpa using Int.mul_ne_zero ha.nonzero hb.nonzero
+    · rw [hb.offRow 0 k (by decide),hb.offRow 2 k (by decide)]
+      simpa using Int.mul_ne_zero ha.nonzero hb.nonzero
+    · rw [hb.offRow 0 k (by decide),hb.offRow 1 k (by decide)]
+      simpa using Int.mul_ne_zero ha.nonzero hb.nonzero
+
+/-- The distinguished diagonal entry determines the leading trace coefficient. -/
+theorem LeadingRow.trace {a : Matrix Laurent} {d : Int} {i : Fin 3} (ha : LeadingRow a d i i) :
+    DegreeLE (trace a) d ∧ laurentCoefficient (trace a) d ≠ 0 := by
+  refine ⟨((ha.bound 0 0).add (ha.bound 1 1)).add (ha.bound 2 2),?_⟩
+  simp only [LaurentCornerMatrix.trace,laurentCoefficient_add]
+  rcases fin_three i with rfl | rfl | rfl
+  · rw [ha.offRow 1 1 (by decide),ha.offRow 2 2 (by decide)]
+    simpa using ha.nonzero
+  · rw [ha.offRow 0 0 (by decide),ha.offRow 2 2 (by decide)]
+    simpa using ha.nonzero
+  · rw [ha.offRow 0 0 (by decide),ha.offRow 1 1 (by decide)]
+    simpa using ha.nonzero
 
 /-- Corner transfers compose at the sum of their degrees when their
 middle indices agree. -/
@@ -132,6 +172,36 @@ private theorem monomial_bound (d : Int) : DegreeLE (monomial d) d :=
 
 private theorem monomial_coefficient (d : Int) : laurentCoefficient (monomial d) d = 1 := by
   simp [monomial,laurentCoefficient_ofPolynomial,coefficient]
+
+/-- With independent upper bounds for each entry, row and column weights
+can isolate a leading row without requiring strict column loss. -/
+theorem leadingRow_of_diagonal_weights
+    (a : Matrix Laurent) (left right : Fin 3 → Int) (i j : Fin 3) (upper : Fin 3 → Fin 3 → Int) (d : Int)
+    (bounded : ∀ l m, DegreeLE (a l m) (upper l m))
+    (cornerBound : DegreeLE (a i j) d) (cornerCoeff : laurentCoefficient (a i j) d ≠ 0)
+    (gap : ∀ l m, left l+upper l m+right m ≤ left i+d+right j-(if l = i then 0 else 1)) :
+    LeadingRow (mul (mul (diagonal (fun l => monomial (left l))) a)
+      (diagonal (fun m => monomial (right m)))) (left i+d+right j) i j := by
+  have entry (l m : Fin 3) :
+      DegreeLE (monomial (left l)*a l m*monomial (right m)) (left l+upper l m+right m) :=
+    ((monomial_bound _).mul (bounded l m)).mul (monomial_bound _)
+  constructor
+  · intro l m
+    rw [mul_diagonal,diagonal_mul]
+    apply (entry l m).mono
+    have bound := gap l m
+    split at bound <;> omega
+  · intro l m off
+    rw [mul_diagonal,diagonal_mul]
+    apply entry l m
+    have bound := gap l m
+    rw [ite_eq_right off] at bound
+    omega
+  · rw [mul_diagonal,diagonal_mul,
+      laurentCoefficient_mul_at_or_above ((monomial_bound _).mul cornerBound) (monomial_bound _) (Int.le_refl _),
+      ite_eq_left rfl,monomial_coefficient,
+      laurentCoefficient_mul_at_or_above (monomial_bound _) cornerBound (Int.le_refl _)]
+    simpa [monomial_coefficient] using cornerCoeff
 
 /-- Weighting the rows and columns by monomials isolates a corner when
 one row and one column beat their alternatives by the edge's degree range. -/

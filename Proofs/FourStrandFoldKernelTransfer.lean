@@ -252,6 +252,18 @@ private theorem reference_degree_bound (last first : Bool) (i j : Fin 3) :
   cases last <;> cases first <;> rcases fin_three i with rfl | rfl | rfl <;>
     rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
 
+private theorem reference_degree_corner (last first : Bool) {i j : Fin 3}
+    (hi : OutsideIndex i) (hj : OutsideIndex j) (allowed : last = false ∧ first = true → i ≠ j) :
+    DegreeLE (referenceBridge last first i j) (referenceDegree last first i j) ∧
+      laurentCoefficient (referenceBridge last first i j) (referenceDegree last first i j) ≠ 0 := by
+  constructor
+  · apply degreeLE_ofPolynomial
+    cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide +kernel
+  · change laurentCoefficient (ofPolynomial (rawReferenceBridge last first i j)) _ ≠ 0
+    rw [laurentCoefficient_ofPolynomial]
+    cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
+      first | exact False.elim (allowed ⟨rfl,rfl⟩ rfl) | decide +kernel
+
 /-- The only outer corners that vanish are the equal-index entries when the
 reference closes the first basis to the second. Every other outer corner
 has degree two or four. -/
@@ -261,15 +273,9 @@ theorem reference_bounds (last first : Bool) {i j : Fin 3} (hi : OutsideIndex i)
       (∀ a b, DegreeLE (referenceBridge last first a b) 4) ∧
       DegreeLE (referenceBridge last first i j) d ∧
       laurentCoefficient (referenceBridge last first i j) d ≠ 0 := by
-  refine ⟨referenceDegree last first i j,?_,?_,reference_degree_bound last first,?_,?_⟩
-  · cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide
-  · cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide
-  · apply degreeLE_ofPolynomial
-    cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide +kernel
-  · change laurentCoefficient (ofPolynomial (rawReferenceBridge last first i j)) _ ≠ 0
-    rw [laurentCoefficient_ofPolynomial]
-    cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
-      first | exact False.elim (allowed ⟨rfl,rfl⟩ rfl) | decide +kernel
+  have corner := reference_degree_corner last first hi hj allowed
+  refine ⟨referenceDegree last first i j,?_,?_,reference_degree_bound last first,corner.1,corner.2⟩
+  all_goals cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide
 
 /-- The coefficient of the exponent in each direction of the diagonal representation. -/
 def direction (s : Sign) (i : Fin 3) : Int :=
@@ -321,5 +327,77 @@ theorem power_basis (second : Bool) (s : Sign) (n : Nat) :
   | succ n ih =>
     rw [List.replicate_succ,List.flatten_cons,wordMatrix_append,mul_assoc,ih,← mul_assoc,onePower_basis,
       mul_assoc,diagonalPower_add,Nat.add_comm 1 n]
+
+/-- The eigenbasis index where a nonzero signed run has largest degree. -/
+def preferredIndex (s : Sign) : Fin 3 := if s = .positive then 2 else 0
+
+theorem preferredIndex_outside (s : Sign) : OutsideIndex (preferredIndex s) := by cases s <;> simp [OutsideIndex,preferredIndex]
+
+/-- The number of copies assigned to the incoming edge of a signed run. -/
+def incomingCopies (second : Bool) (s : Sign) : Nat :=
+  (if second then 1 else 0)+(if s = .positive then 1 else 0)
+
+/-- The entrywise degree bound that makes all nonpreferred rows lose at
+least one degree after splitting runs of at least three copies. -/
+def transferAllowance (second next : Bool) (s h : Sign) (d : Int) (i j : Fin 3) : Int :=
+  d+(1-direction s i)*(3-(incomingCopies second s:Int))+
+    (1-direction h j)*(incomingCopies next h:Int)-(if i = preferredIndex s then 0 else 1)
+
+private def rawUpper (p : Polynomial) : Int := (0 :: p.map Prod.fst).max (by simp)
+
+private theorem degreeLE_rawUpper (p : Polynomial) : DegreeLE (ofPolynomial p) (rawUpper p) := by
+  apply degreeLE_ofPolynomial
+  intro term mem
+  exact List.le_max_of_mem (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨term,mem,rfl⟩))
+
+private theorem ordinary_allowance (second next : Bool) (different : second ≠ next)
+    (s h : Sign) (i j : Fin 3) :
+    let sign := if second then Sign.negative else Sign.positive
+    let d := bridgeDegree sign (preferredIndex s) (preferredIndex h)
+    rawUpper (rawBridge sign i j) ≤ transferAllowance second next s h d i j := by
+  cases second <;> cases next
+  · exact False.elim (different rfl)
+  · cases s <;> cases h <;> rcases fin_three i with rfl | rfl | rfl <;>
+      rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+  · cases s <;> cases h <;> rcases fin_three i with rfl | rfl | rfl <;>
+      rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+  · exact False.elim (different rfl)
+
+private theorem reference_allowance (last first : Bool) (s h : Sign) (i j : Fin 3)
+    (compatible : last = false ∧ first = true → s ≠ h) :
+    let d := referenceDegree last first (preferredIndex s) (preferredIndex h)
+    rawUpper (rawReferenceBridge last first i j) ≤ transferAllowance last first s h d i j := by
+  cases last <;> cases first <;> cases s <;> cases h <;>
+    first | exact False.elim (compatible ⟨rfl,rfl⟩ rfl) |
+      (rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel)
+
+/-- Exact ordinary transfer bounds for the asymmetric split. -/
+theorem ordinary_leading_bounds (second next : Bool) (different : second ≠ next) (s h : Sign) :
+    let a := bridge (if second then .negative else .positive)
+    ∃ d : Int, 0 ≤ d ∧ (∀ i j, DegreeLE (a i j) (transferAllowance second next s h d i j)) ∧
+      DegreeLE (a (preferredIndex s) (preferredIndex h)) d ∧
+      laurentCoefficient (a (preferredIndex s) (preferredIndex h)) d ≠ 0 := by
+  let sg : Sign := if second then .negative else .positive
+  let d := bridgeDegree sg (preferredIndex s) (preferredIndex h)
+  have exactCorner := bridge_degree_corner sg (preferredIndex_outside s) (preferredIndex_outside h)
+  refine ⟨d,?_,fun i j => (degreeLE_rawUpper _).mono (ordinary_allowance second next different s h i j),
+    exactCorner.1,exactCorner.2⟩
+  cases second <;> cases s <;> cases h <;> decide
+
+/-- Exact reference transfer bounds for the asymmetric split. -/
+theorem reference_leading_bounds (last first : Bool) (s h : Sign)
+    (compatible : last = false ∧ first = true → s ≠ h) :
+    let a := referenceBridge last first
+    ∃ d : Int, 2 ≤ d ∧ (∀ i j, DegreeLE (a i j) (transferAllowance last first s h d i j)) ∧
+      DegreeLE (a (preferredIndex s) (preferredIndex h)) d ∧
+      laurentCoefficient (a (preferredIndex s) (preferredIndex h)) d ≠ 0 := by
+  have injective : Function.Injective preferredIndex := by
+    intro a b eq
+    cases a <;> cases b <;> simp_all [preferredIndex]
+  have corner := reference_degree_corner last first (preferredIndex_outside s) (preferredIndex_outside h)
+    (fun orient eq => compatible orient (injective eq))
+  refine ⟨referenceDegree last first (preferredIndex s) (preferredIndex h),?_,
+    fun i j => (degreeLE_rawUpper _).mono (reference_allowance last first s h i j compatible),corner.1,corner.2⟩
+  cases last <;> cases first <;> cases s <;> cases h <;> decide
 
 end Jones.TL₄.FoldKernelTransfer

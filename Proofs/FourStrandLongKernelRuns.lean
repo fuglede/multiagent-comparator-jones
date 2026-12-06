@@ -3,10 +3,10 @@ import Proofs.FourStrandFoldKernelTransfer
 /-!
 # Unbounded alternating folding-kernel factors
 
-When every run has at least six copies, splitting its power between
-the two adjacent bridges isolates one leading coefficient in each
-bridge. The product has a nonzero leading trace coefficient above
-that of the target trace, independently of the number of runs.
+When every run has at least three copies, an asymmetric split between
+its two adjacent bridges confines their leading terms to one row.
+The product has a nonzero leading trace coefficient above that of
+the target trace, independently of the number of runs.
 -/
 
 namespace Jones.TL₄.FoldKernelTransfer
@@ -43,30 +43,26 @@ def kernelRunsWord : List KernelRun → BraidWord 3
 def kernelRunsSeed (runs : List KernelRun) : BraidWord 3 :=
   kernelRunsWord runs ++ fifthPowerReferenceSeed .positive
 
-private def preferred (s : Sign) : Fin 3 :=
-  if s = .positive then 2 else 0
-
-private theorem preferred_outside (s : Sign) : OutsideIndex (preferred s) := by cases s <;> simp [OutsideIndex,preferred]
+private abbrev preferred := preferredIndex
 
 private theorem preferred_direction (s : Sign) : direction s (preferred s) = 1 := by cases s <;> decide
 
 private theorem other_direction (s : Sign) (i : Fin 3) (hne : i ≠ preferred s) : direction s i ≤ 0 := by
   cases s <;> rcases fin_three i with rfl | rfl | rfl <;> first | exact False.elim (hne rfl) | decide
 
-private def leftCopies (r : KernelRun) : Nat := r.copies/2
+private def leftCopies (r : KernelRun) : Nat := incomingCopies r.second r.sign
 
 private def rightCopies (r : KernelRun) : Nat := r.copies-leftCopies r
 
-private theorem halves_sum (r : KernelRun) : leftCopies r+rightCopies r = r.copies := by
-  dsimp [leftCopies,rightCopies]
-  omega
+private theorem leftCopies_le_two (r : KernelRun) : leftCopies r ≤ 2 := by
+  obtain ⟨side,s,n⟩ := r
+  change incomingCopies side s ≤ 2
+  cases side <;> cases s <;> decide
 
-private theorem left_large (r : KernelRun) (large : 6 ≤ r.copies) : 3 ≤ leftCopies r := by
-  dsimp [leftCopies]
-  omega
-
-private theorem right_large (r : KernelRun) (large : 6 ≤ r.copies) : 3 ≤ rightCopies r := by
-  dsimp [leftCopies,rightCopies]
+private theorem halves_sum (r : KernelRun) (large : 3 ≤ r.copies) :
+    leftCopies r+rightCopies r = r.copies := by
+  have small := leftCopies_le_two r
+  dsimp only [rightCopies]
   omega
 
 private def enter (r : KernelRun) : Matrix Laurent := mul (runBasis r.second) (diagonalPower r.sign (leftCopies r))
@@ -89,88 +85,97 @@ private theorem weight_nonpreferred (s : Sign) (i : Fin 3) (n : Nat) (hne : i �
     direction s i*(n:Int) ≤ 0 :=
   Int.mul_nonpos_of_nonpos_of_nonneg (other_direction s i hne) (by omega)
 
-private theorem weight_max (s : Sign) (i : Fin 3) (n : Nat) :
-    direction s i*(n:Int) ≤ direction s (preferred s)*(n:Int) := by
+private theorem weight_direction_le_one (s : Sign) (i : Fin 3) : direction s i ≤ 1 := by
   by_cases same : i = preferred s
-  · rw [same]
+  · rw [same,preferred_direction]
     exact Int.le_refl _
-  · rw [selected_weight]
-    have := weight_nonpreferred s i n same
+  · exact Int.le_trans (other_direction s i same) (by decide)
+
+private theorem weighted_leading_row (a : Matrix Laurent) (r s : KernelRun) (d : Int)
+    (large : 3 ≤ r.copies)
+    (bounds : ∀ i j, DegreeLE (a i j) (transferAllowance r.second s.second r.sign s.sign d i j))
+    (corner : DegreeLE (a (preferred r.sign) (preferred s.sign)) d)
+    (nonzero : laurentCoefficient (a (preferred r.sign) (preferred s.sign)) d ≠ 0) :
+    LeadingRow (mul (mul (diagonalPower r.sign (rightCopies r)) a) (diagonalPower s.sign (leftCopies s)))
+      ((rightCopies r:Int)+d+(leftCopies s:Int)) (preferred r.sign) (preferred s.sign) := by
+  have enough : 3-(leftCopies r:Int) ≤ (rightCopies r:Int) := by
+    have := halves_sum r large
     omega
+  have comparison (i j : Fin 3) :
+      direction r.sign i*(rightCopies r:Int)+transferAllowance r.second s.second r.sign s.sign d i j+
+        direction s.sign j*(leftCopies s:Int) ≤
+        direction r.sign (preferred r.sign)*(rightCopies r:Int)+d+
+          direction s.sign (preferred s.sign)*(leftCopies s:Int)-(if i = preferred r.sign then 0 else 1) := by
+    have positive : 0 ≤ 1-direction r.sign i := by have := weight_direction_le_one r.sign i; omega
+    have edge := Int.mul_le_mul_of_nonneg_left enough positive
+    simp only [Int.sub_mul,Int.one_mul] at edge
+    simp only [transferAllowance,show incomingCopies r.second r.sign = leftCopies r from rfl,
+      show incomingCopies s.second s.sign = leftCopies s from rfl,Int.sub_mul,Int.one_mul,selected_weight,preferred]
+    omega
+  have result := leadingRow_of_diagonal_weights a
+    (fun i => direction r.sign i*(rightCopies r:Int)) (fun j => direction s.sign j*(leftCopies s:Int))
+    (preferred r.sign) (preferred s.sign) (transferAllowance r.second s.second r.sign s.sign d)
+    d bounds corner nonzero comparison
+  rw [selected_weight,selected_weight] at result
+  exact result
 
-private theorem weight_gap (s : Sign) (i : Fin 3) (n : Nat) (hne : i ≠ preferred s)
-    (large : 3 ≤ n) (upper d : Int) (gap : upper ≤ d+2) :
-    direction s i*(n:Int)+upper < direction s (preferred s)*(n:Int)+d := by
-  rw [selected_weight]
-  have := weight_nonpreferred s i n hne
-  omega
-
-private theorem transfer_corner (r s : KernelRun) (different : r.second ≠ s.second)
-    (largeR : 6 ≤ r.copies) (largeS : 6 ≤ s.copies) :
-    ∃ d : Int, 6 ≤ d ∧ Corner (transfer r s) d (preferred r.sign) (preferred s.sign) := by
+private theorem transfer_leading_row (r s : KernelRun) (different : r.second ≠ s.second)
+    (large : 3 ≤ r.copies) :
+    ∃ d : Int, (rightCopies r:Int)+(leftCopies s:Int) ≤ d ∧
+      LeadingRow (transfer r s) d (preferred r.sign) (preferred s.sign) := by
   let sg : Sign := if r.second then .negative else .positive
-  obtain ⟨upper,d,nonneg,range,bounds,cornerBound,nonzero⟩ :=
-    bridge_bounds sg (preferred_outside r.sign) (preferred_outside s.sign)
-  have weighted := corner_of_diagonal_weights (bridge sg)
-    (fun i => direction r.sign i*(rightCopies r:Int)) (fun i => direction s.sign i*(leftCopies s:Int))
-    (preferred r.sign) (preferred s.sign) upper d bounds cornerBound nonzero
-    (fun i h => weight_gap r.sign i (rightCopies r) h (right_large r largeR) upper d range)
-    (fun i h => weight_gap s.sign i (leftCopies s) h (left_large s largeS) upper d range)
-    (fun i => weight_max r.sign i (rightCopies r)) (fun i => weight_max s.sign i (leftCopies s))
+  obtain ⟨d,nonneg,bounds,corner,nonzero⟩ := ordinary_leading_bounds r.second s.second different r.sign s.sign
+  have leading := weighted_leading_row (bridge sg) r s d large bounds corner nonzero
   have form : mul (mul (diagonalPower r.sign (rightCopies r)) (bridge sg))
       (diagonalPower s.sign (leftCopies s)) = transfer r s := by
     rw [show bridge sg = mul (runDualBasis r.second) (runBasis s.second) from (runBridge _ _ different).symm]
     simp [transfer,enter,exit,mul_assoc]
-  change Corner (mul (mul (diagonalPower r.sign (rightCopies r)) (bridge sg))
-    (diagonalPower s.sign (leftCopies s))) _ _ _ at weighted
-  rw [form,selected_weight,selected_weight] at weighted
-  refine ⟨(rightCopies r:Int)+d+(leftCopies s:Int),?_,weighted⟩
-  have := right_large r largeR
-  have := left_large s largeS
-  omega
+  rw [form] at leading
+  exact ⟨_,by omega,leading⟩
 
-private theorem closing_corner (r first : KernelRun) (compatible : CompatibleEndpoints first r)
-    (largeR : 6 ≤ r.copies) (largeFirst : 6 ≤ first.copies) :
-    ∃ d : Int, 8 ≤ d ∧ Corner (closing r first) d (preferred r.sign) (preferred first.sign) := by
-  have preferred_injective : Function.Injective preferred := by
-    intro a b eq
-    cases a <;> cases b <;> simp_all [preferred]
-  have allowed (orient : r.second = false ∧ first.second = true) : preferred r.sign ≠ preferred first.sign :=
-    fun eq => compatible orient (preferred_injective eq)
-  obtain ⟨d,lower,gap,bounds,bound,nonzero⟩ := reference_bounds r.second first.second
-    (preferred_outside r.sign) (preferred_outside first.sign) allowed
-  have weighted := corner_of_diagonal_weights (referenceBridge r.second first.second)
-    (fun i => direction r.sign i*(rightCopies r:Int)) (fun i => direction first.sign i*(leftCopies first:Int))
-    (preferred r.sign) (preferred first.sign) 4 d bounds bound nonzero
-    (fun i h => weight_gap r.sign i (rightCopies r) h (right_large r largeR) 4 d gap)
-    (fun i h => weight_gap first.sign i (leftCopies first) h (left_large first largeFirst) 4 d gap)
-    (fun i => weight_max r.sign i (rightCopies r)) (fun i => weight_max first.sign i (leftCopies first))
+private theorem closing_leading_row (r first : KernelRun) (compatible : CompatibleEndpoints first r)
+    (large : 3 ≤ r.copies) :
+    ∃ d : Int, (rightCopies r:Int)+(leftCopies first:Int)+2 ≤ d ∧
+      LeadingRow (closing r first) d (preferred r.sign) (preferred first.sign) := by
+  obtain ⟨d,lower,bounds,corner,nonzero⟩ := reference_leading_bounds r.second first.second r.sign first.sign compatible
+  have leading := weighted_leading_row (referenceBridge r.second first.second) r first d large bounds corner nonzero
   have form : mul (mul (diagonalPower r.sign (rightCopies r)) (referenceBridge r.second first.second))
       (diagonalPower first.sign (leftCopies first)) = closing r first := by
     rw [← runReferenceBridge]
     simp [closing,exit,enter,mul_assoc]
-  change Corner (mul (mul (diagonalPower r.sign (rightCopies r)) (referenceBridge r.second first.second))
-    (diagonalPower first.sign (leftCopies first))) _ _ _ at weighted
-  rw [form,selected_weight,selected_weight] at weighted
-  refine ⟨(rightCopies r:Int)+d+(leftCopies first:Int),?_,weighted⟩
-  have := right_large r largeR
-  have := left_large first largeFirst
-  omega
+  rw [form] at leading
+  exact ⟨_,by omega,leading⟩
 
-private theorem cycleProduct_corner (first r : KernelRun) (rest : List KernelRun)
+private def copiesSum : List KernelRun → Int
+  | [] => 0
+  | r::rest => (r.copies:Int)+copiesSum rest
+
+private theorem copiesSum_lower (runs : List KernelRun) (large : ∀ r ∈ runs, 3 ≤ r.copies) :
+    (runs.length:Int)*3 ≤ copiesSum runs := by
+  induction runs with
+  | nil => decide
+  | cons r rest ih =>
+    have current := large r (by simp)
+    have tail := ih (fun s mem => large s (List.mem_cons_of_mem _ mem))
+    simp only [List.length_cons,Int.natCast_add,Int.natCast_one,copiesSum]
+    omega
+
+private theorem cycleProduct_leading_row (first r : KernelRun) (rest : List KernelRun)
     (alt : Alternating r rest) (compatible : CompatibleEndpoints first (finalRun r rest))
-    (largeFirst : 6 ≤ first.copies) (large : ∀ s ∈ r::rest, 6 ≤ s.copies) :
-    ∃ d : Int, 6*(rest.length:Int)+8 ≤ d ∧
-      Corner (cycleProduct first r rest) d (preferred r.sign) (preferred first.sign) := by
+    (large : ∀ s ∈ r::rest, 3 ≤ s.copies) :
+    ∃ d : Int, (rightCopies r:Int)+copiesSum rest+(leftCopies first:Int)+2 ≤ d ∧
+      LeadingRow (cycleProduct first r rest) d (preferred r.sign) (preferred first.sign) := by
   induction alt with
   | @last r =>
     have endpoint : CompatibleEndpoints first r := compatible
-    simpa [cycleProduct] using closing_corner r first endpoint (large r (by simp)) largeFirst
+    simpa [cycleProduct,copiesSum] using closing_leading_row r first endpoint (large r (by simp))
   | @next r s rest diff _ ih =>
-    obtain ⟨d,lower,loc⟩ := transfer_corner r s diff (large r (by simp)) (large s (by simp))
+    have largeS := large s (by simp)
+    obtain ⟨d,lower,loc⟩ := transfer_leading_row r s diff (large r (by simp))
     obtain ⟨e,below,tail⟩ := ih compatible (fun a mem => large a (List.mem_cons_of_mem _ mem))
     refine ⟨d+e,?_,loc.mul tail⟩
-    simp only [List.length_cons,Int.natCast_add,Int.natCast_one]
+    have halves := halves_sum s largeS
+    simp only [copiesSum]
     omega
 
 private def runBlocks : List KernelRun → Matrix Laurent
@@ -191,17 +196,17 @@ private theorem traceProduct_trace (first : KernelRun) (rest : List KernelRun) :
   rw [trace_mul_comm _ (enter first)]
   simp [runBlocks,mul_assoc]
 
-private theorem runBlock_eval (r : KernelRun) :
+private theorem runBlock_eval (r : KernelRun) (large : 3 ≤ r.copies) :
     mul (enter r) (exit r) = scale basisFactor (wordMatrix r.word) := by
   calc
     _ = mul (mul (runBasis r.second) (mul (diagonalPower r.sign (leftCopies r))
         (diagonalPower r.sign (rightCopies r)))) (runDualBasis r.second) := by
       simp [enter,exit,mul_assoc]
     _ = mul (mul (wordMatrix r.word) (runBasis r.second)) (runDualBasis r.second) := by
-      rw [diagonalPower_add,halves_sum,KernelRun.word,power_basis]
+      rw [diagonalPower_add,halves_sum r large,KernelRun.word,power_basis]
     _ = _ := by rw [mul_assoc,runBasis_cancel,scale_mul_right,mul_identity]
 
-private theorem runBlocks_eq (runs : List KernelRun) :
+private theorem runBlocks_eq (runs : List KernelRun) (large : ∀ r ∈ runs, 3 ≤ r.copies) :
     runBlocks runs = scale (basisFactor^runs.length) (wordMatrix (kernelRunsWord runs)) := by
   induction runs with
   | nil =>
@@ -209,15 +214,16 @@ private theorem runBlocks_eq (runs : List KernelRun) :
     funext i j
     exact (Semiring.one_mul _).symm
   | cons r rest ih =>
-    rw [runBlocks,runBlock_eval,ih,scale_mul_left,scale_mul_right,kernelRunsWord,wordMatrix_append,
-      List.length_cons,Semiring.pow_succ]
+    rw [runBlocks,runBlock_eval r (large r (by simp)),ih (fun s mem => large s (List.mem_cons_of_mem _ mem)),
+      scale_mul_left,scale_mul_right,kernelRunsWord,wordMatrix_append,List.length_cons,Semiring.pow_succ]
     funext i j
     simp only [scale]
     grind only
 
-private theorem traceProduct_scaled (first : KernelRun) (rest : List KernelRun) :
+private theorem traceProduct_scaled (first : KernelRun) (rest : List KernelRun)
+    (large : ∀ r ∈ first::rest, 3 ≤ r.copies) :
     trace (cycleProduct first first rest) = basisFactor^(first::rest).length*trace (wordMatrix (kernelRunsSeed (first::rest))) := by
-  rw [traceProduct_trace,runBlocks_eq,scale_mul_left,trace_scale,kernelRunsSeed,wordMatrix_append]
+  rw [traceProduct_trace,runBlocks_eq _ large,scale_mul_left,trace_scale,kernelRunsSeed,wordMatrix_append]
 
 private theorem target_trace (w : BraidWord 3)
     (standard : coefficient (standardTracePolynomial w) = coefficient [(2,-1)]) :
@@ -232,15 +238,18 @@ private theorem target_trace (w : BraidWord 3)
   simp only [Rat.pow_succ]
   grind only
 
-/-- No alternating product with compatible endpoints and at least six
+/-- No alternating product with compatible endpoints and at least three
 copies in each run has the standard trace required of a unit-Jones
 normalized fifth power. -/
-theorem kernelRunsSeed_trace_ne (first : KernelRun) (rest : List KernelRun)
+theorem kernelRunsSeed_trace_ne_of_three_le (first : KernelRun) (rest : List KernelRun)
     (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
-    (large : ∀ s ∈ first::rest, 6 ≤ s.copies) :
+    (large : ∀ s ∈ first::rest, 3 ≤ s.copies) :
     coefficient (standardTracePolynomial (kernelRunsSeed (first::rest))) ≠ coefficient [(2,-1)] := by
   intro standard
-  obtain ⟨d,lower,corner⟩ := cycleProduct_corner first first rest alt compatible (large _ (by simp)) large
+  obtain ⟨d,lower,corner⟩ := cycleProduct_leading_row first first rest alt compatible large
+  have halves := halves_sum first (large first (by simp))
+  have copies := copiesSum_lower (first::rest) large
+  simp only [copiesSum,List.length_cons,Int.natCast_add,Int.natCast_one] at copies
   have targetBound : DegreeLE (-monomial 2) 2 := by
     apply DegreeLE.neg
     apply degreeLE_ofPolynomial
@@ -250,7 +259,7 @@ theorem kernelRunsSeed_trace_ne (first : KernelRun) (rest : List KernelRun)
     simp only [List.length_cons,Int.natCast_add,Int.natCast_one]
     omega
   have leading := corner.trace.2
-  rw [traceProduct_scaled,target_trace _ standard] at leading
+  rw [traceProduct_scaled _ _ large,target_trace _ standard] at leading
   exact leading (limit d higher)
 
 private theorem secondPower_generated (s : Sign) (n : Nat) :
@@ -278,10 +287,10 @@ private theorem runs_generated (runs : List KernelRun) : GeneratedFoldKernel (Ar
 
 /-- The trace obstruction also excludes any Artin representative of such
 an alternating factor from the positive unit-Jones normalized fifth powers. -/
-theorem normalized_fifthPower_not_unitJones_of_long_kernel_runs
+theorem normalized_fifthPower_not_unitJones_of_three_plus_kernel_runs
     (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
     (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
-    (large : ∀ s ∈ first::rest, 6 ≤ s.copies)
+    (large : ∀ s ∈ first::rest, 3 ≤ s.copies)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (kernelRunsSeed (first::rest))) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
   let seed := kernelRunsSeed (first::rest)
@@ -291,27 +300,59 @@ theorem normalized_fifthPower_not_unitJones_of_long_kernel_runs
   have seedUnit := (jonesCoefficient_markov move).symm.trans unit
   have trace := (normalized_fifthPower_unitJones_iff_standardTrace_of_kernel_factor
     .positive seed (runs_generated (first::rest)) (ArtinWord.ofWord_append _ _)).mp seedUnit
-  exact kernelRunsSeed_trace_ne first rest alt compatible large trace
+  exact kernelRunsSeed_trace_ne_of_three_le first rest alt compatible large trace
 
-/-- The same exclusion applies to the negative reference with the mirrored
-kernel generators. -/
-theorem normalized_fifthPower_not_unitJones_of_mirrored_long_kernel_runs
-    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
-    (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
-    (large : ∀ s ∈ first::rest, 6 ≤ s.copies)
-    (factor : ArtinWord.ofWord (v.map Crossing.mirror) = ArtinWord.ofWord (kernelRunsSeed (first::rest))) :
-    jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+/-- Mirroring a negative normalized fifth power preserves unit Jones and
+turns its seed into the one used for positive normalized powers. -/
+theorem normalized_fifthPower_mirror_unit (v : BraidWord 3)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 (v.map Crossing.mirror)).flatten⟩ =
+      oneCoefficient := by
   let source : Braid := ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩
   let target : Braid := ⟨3,addSignedFullTwists (-2) (List.replicate 5 (v.map Crossing.mirror)).flatten⟩
   have move : MarkovEquivalent source.mirror target := mirror_doubleFullTwist_power v 5
-  intro unit
   have mirrorUnit : jonesCoefficient source.mirror = oneCoefficient := by
     funext j
     have reflection := ThreeStrand.jonesCoefficient_mirror source.word j
     change jonesCoefficient source.mirror j = jonesCoefficient source (-j) at reflection
     rw [reflection,congrFun unit (-j)]
     simp [oneCoefficient]
-  exact normalized_fifthPower_not_unitJones_of_long_kernel_runs (v.map Crossing.mirror)
-    first rest alt compatible large factor ((jonesCoefficient_markov move).symm.trans mirrorUnit)
+  exact (jonesCoefficient_markov move).symm.trans mirrorUnit
+
+/-- The same exclusion applies to the negative reference with the mirrored
+kernel generators. -/
+theorem normalized_fifthPower_not_unitJones_of_mirrored_three_plus_kernel_runs
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
+    (large : ∀ s ∈ first::rest, 3 ≤ s.copies)
+    (factor : ArtinWord.ofWord (v.map Crossing.mirror) = ArtinWord.ofWord (kernelRunsSeed (first::rest))) :
+    jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  intro unit
+  exact normalized_fifthPower_not_unitJones_of_three_plus_kernel_runs (v.map Crossing.mirror)
+    first rest alt compatible large factor (normalized_fifthPower_mirror_unit v unit)
+
+theorem kernelRunsSeed_trace_ne (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
+    (large : ∀ s ∈ first::rest, 6 ≤ s.copies) :
+    coefficient (standardTracePolynomial (kernelRunsSeed (first::rest))) ≠ coefficient [(2,-1)] :=
+  kernelRunsSeed_trace_ne_of_three_le first rest alt compatible (fun s mem => Nat.le_trans (by decide) (large s mem))
+
+theorem normalized_fifthPower_not_unitJones_of_long_kernel_runs
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
+    (large : ∀ s ∈ first::rest, 6 ≤ s.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (kernelRunsSeed (first::rest))) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  normalized_fifthPower_not_unitJones_of_three_plus_kernel_runs v first rest alt compatible
+    (fun s mem => Nat.le_trans (by decide) (large s mem)) factor
+
+theorem normalized_fifthPower_not_unitJones_of_mirrored_long_kernel_runs
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
+    (large : ∀ s ∈ first::rest, 6 ≤ s.copies)
+    (factor : ArtinWord.ofWord (v.map Crossing.mirror) = ArtinWord.ofWord (kernelRunsSeed (first::rest))) :
+    jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  normalized_fifthPower_not_unitJones_of_mirrored_three_plus_kernel_runs v first rest alt compatible
+    (fun s mem => Nat.le_trans (by decide) (large s mem)) factor
 
 end Jones.TL₄.FoldKernelTransfer

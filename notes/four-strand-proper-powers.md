@@ -565,3 +565,32 @@ trace has degree at most `2*m+2`. The argument uses induction on
 the number of runs, with fixed-size checks only for the bridge
 entries and changes of basis. The three new modules passed targeted
 Lean kernel replay and an axiom audit.
+
+### Three-copy bound and endpoint reduction
+
+The degree obstruction now applies from three copies per run. Allocate
+zero incoming copies for a negative first-generator run, one for a
+positive first-generator or negative second-generator run, and two for
+a positive second-generator run. The remaining copies go to the
+outgoing transfer. The verified entrywise bounds permit ties in the
+preferred row and give strict degree loss in every other row.
+
+When two transfers compose, the second transfer has only one leading
+row, so the selected coefficients still multiply with no additional
+terms. The trace of the cleared product has a nonzero coefficient at
+degree at least the sum of the run lengths plus two. This exceeds the
+required `2*m+2` for `m` runs of at least three copies. The proof covers
+the same compatible endpoints as the six-copy result, for both signs.
+
+`Proofs/FourStrandKernelEndpointReduction.lean` also handles many
+same-sign endpoint pairs of the form `Y^p ... X^q`. Cycling the first
+run through the reference combines the endpoints into `X^(q-p)`.
+When the alternating middle is nonempty with all runs of at least
+three copies, equality of `p` and `q` removes both end runs. A
+remaining exponent of magnitude at least three becomes a new final
+run. In both cases the reduced factor starts with `X`, and the trace
+obstruction applies. The corresponding negative-reference result
+uses the mirrored generators.
+
+The four changed modules passed targeted Lean kernel replay and an
+axiom audit. Task lint and whitespace checks passed.
