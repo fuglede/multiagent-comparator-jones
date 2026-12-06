@@ -19,11 +19,11 @@ private def cycleOrder (n : Nat) (base other : List Nat) : Bool :=
 def symmetryMinimum (n : Nat) (w : List Nat) : Bool :=
   cycleOrder n w w && cycleOrder n w (w.map fun i => n - (i+1))
 
-private theorem reflection_indices (w : BraidWord n) :
+theorem reflection_indices (w : BraidWord n) :
     unsigned (w.map reflectCrossing) = (unsigned w).map fun i => n - (i+1) := by
   simp only [unsigned,List.map_map,Function.comp_def,reflectCrossing,Fin.val_rev]
 
-private theorem knot_reflect {w : BraidWord n} (h : IsKnot ⟨n,w⟩) :
+theorem knot_reflect {w : BraidWord n} (h : IsKnot ⟨n,w⟩) :
     IsKnot (reflectWord ⟨n,w⟩) := by
   change componentCount ((w.map reflectCrossing).map fun c => (c.index, Routing.crossed)) = 1
   change componentCount (w.map fun c => (c.index, Routing.crossed)) = 1 at h

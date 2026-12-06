@@ -82,6 +82,12 @@ theorem checkEnds_perm {u v : BraidWord n} (same : u.Perm v) : checkEnds u = che
   · simp only [checkEnd_perm same]
   · rfl
 
+/-- Boundary sign checks pass when neither outer generator occurs twice. -/
+theorem checkEnds_of_outer_counts_ne_two (w : BraidWord n) (width : 2 ≤ n)
+    (low : (w.map Crossing.index).count ⟨0,by omega⟩ ≠ 2)
+    (high : (w.map Crossing.index).count ⟨n-1,by omega⟩ ≠ 2) : checkEnds w = true := by
+  simp [checkEnds,width,checkEnd,low,high]
+
 theorem checkEnds_of_constraints (w : BraidWord n) (constraints : ShortBoundarySigns ⟨n,w⟩) :
     checkEnds w = true := by
   unfold checkEnds

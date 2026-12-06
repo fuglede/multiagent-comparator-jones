@@ -290,6 +290,35 @@ theorem detect_shorter_or_signed_without_hints (w : BraidWord n)
     IsUnknot ⟨n,w⟩ ∨ w ∈ signedCandidates n (unsigned w) [] :=
   detect_shorter_or_signed_of_checks w detectShorter knot unit positive ends [] rfl
 
+private theorem mirror_with_positive_head (w : BraidWord n)
+    (negative : firstPositive w ≠ true) (knot : IsKnot ⟨n,w⟩)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
+    firstPositive (w.map Crossing.mirror) = true ∧ IsKnot (Braid.mirror ⟨n,w⟩) ∧
+      jonesCoefficient (Braid.mirror ⟨n,w⟩) = oneCoefficient := by
+  have positive : firstPositive (w.map Crossing.mirror) = true := by
+    cases w with
+    | nil => simp [firstPositive] at negative
+    | cons h tail =>
+      cases hs : h.sign <;> simp_all [firstPositive,Crossing.mirror,Sign.flip]
+  refine ⟨positive,?_,?_⟩
+  · rw [CoxeterBraid.isKnot_iff_closureCount,Braid.indices_mirror]
+    exact (CoxeterBraid.isKnot_iff_closureCount ⟨n,w⟩).mp knot
+  · funext e
+    rw [show jonesCoefficient (Braid.mirror ⟨n,w⟩) e = jonesCoefficient ⟨n,w⟩ (-e) from
+      ThreeStrand.jonesCoefficient_mirror w e]
+    simp [unit,oneCoefficient]
+
+/-- Select a positive first sign by mirroring if necessary, retaining the unsigned order. -/
+theorem positive_mirror_representative (w : BraidWord n)
+    (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) :
+    ∃ v : BraidWord n, unsigned v = unsigned w ∧ firstPositive v = true ∧ IsKnot ⟨n,v⟩ ∧
+      jonesCoefficient ⟨n,v⟩ = oneCoefficient ∧ (IsUnknot ⟨n,w⟩ ↔ IsUnknot ⟨n,v⟩) := by
+  by_cases positive : firstPositive w = true
+  · exact ⟨w,rfl,positive,knot,unit,Iff.rfl⟩
+  · obtain ⟨head,mirrorKnot,mirrorUnit⟩ := mirror_with_positive_head w positive knot unit
+    exact ⟨w.map Crossing.mirror,unsigned_mirror ⟨n,w⟩,head,mirrorKnot,mirrorUnit,
+      (isUnknot_mirror_iff ⟨n,w⟩).symm⟩
+
 /-- Choose between a word and its mirror before checking the signs of its
 unsigned order. The choice preserves the knot and Jones conditions. -/
 theorem detect_shorter_or_signed_up_to_mirror (w : BraidWord n)
@@ -307,20 +336,7 @@ theorem detect_shorter_or_signed_up_to_mirror (w : BraidWord n)
   let a : Braid := ⟨n,w⟩
   let mirror := w.map Crossing.mirror
   have sameOrder : unsigned mirror = unsigned w := unsigned_mirror a
-  have mirrorPositive : firstPositive mirror = true := by
-    cases w with
-    | nil => simp [firstPositive] at positive
-    | cons h tail =>
-      cases hs : h.sign <;> simp_all [mirror, firstPositive, Crossing.mirror, Sign.flip]
-  have mirrorKnot : IsKnot ⟨n,mirror⟩ := by
-    change IsKnot a.mirror
-    rw [CoxeterBraid.isKnot_iff_closureCount, Braid.indices_mirror]
-    exact (CoxeterBraid.isKnot_iff_closureCount a).mp knot
-  have mirrorUnit : jonesCoefficient ⟨n,mirror⟩ = oneCoefficient := by
-    funext e
-    rw [show jonesCoefficient ⟨n,mirror⟩ e = jonesCoefficient ⟨n,w⟩ (-e) from
-      ThreeStrand.jonesCoefficient_mirror w e]
-    simp [unit,oneCoefficient]
+  obtain ⟨mirrorPositive,mirrorKnot,mirrorUnit⟩ := mirror_with_positive_head w positive knot unit
   have sameLength : mirror.length = w.length := List.length_map _
   rcases detect_shorter_or_signed mirror (by simpa only [sameLength] using detectShorter)
       mirrorKnot mirrorUnit (TwelveCrossing.least_normal_mirror w least) mirrorPositive

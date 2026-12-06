@@ -1,6 +1,6 @@
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five7232OrderCover
-import Proofs.FourteenCrossingProfiles.Seven322223ThirdCover
+import Proofs.FourteenCrossingProfiles.Seven322223Cover
 import Proofs.FourteenCrossingProfiles.Seven422222ProfileCover
 import Proofs.FourteenCrossingProfiles.SevenEmptyProfiles
 
@@ -12,7 +12,7 @@ open AdjacentProjection ThirteenCrossing
 
 def certifiedProfiles (n : Nat) : List (List Nat) :=
   if n = 4 then [[8,2,2,2], [7,2,2,3], [7,2,3,2]]
-  else if n = 6 then [4,2,2,2,2,2] :: emptySevenProfiles else []
+  else if n = 6 then [4,2,2,2,2,2] :: [3,2,2,2,2,3] :: emptySevenProfiles else []
 
 def profileHints (n : Nat) (p r : List Nat) : List LoweringHint :=
   if n = 4 ∧ p = [7,2,2,3] then hints7223 r
@@ -45,10 +45,12 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
       simpa [profileHints] using Five7232.covered r hr
   · by_cases seven : n = 6
     · subst n
-      change p ∈ [4,2,2,2,2,2] :: emptySevenProfiles at listed
-      rcases List.mem_cons.mp listed with rfl | empty
+      change p ∈ [4,2,2,2,2,2] :: [3,2,2,2,2,3] :: emptySevenProfiles at listed
+      rcases List.mem_cons.mp listed with rfl | rest
       · exact Seven422222.covered _
-      · exact coveredEmptySeven p empty _
+      · rcases List.mem_cons.mp rest with rfl | empty
+        · exact Seven322223.covered _
+        · exact coveredEmptySeven p empty _
     · simp [certifiedProfiles,width,seven] at listed
 
 def certifiedSignings : List Braid :=
