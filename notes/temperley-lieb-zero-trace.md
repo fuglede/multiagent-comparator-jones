@@ -461,5 +461,31 @@ replay orbits satisfies detection.
 
 The replay and exact coefficient checks compiled in about eighteen
 seconds. Targeted kernel replay and the permitted-axiom audit passed.
-The coverage of the full 65,536 signings by the packed screen and the
-recorded orbits is still an execution result.
+At that stage, coverage of the full 65,536 signings came from the
+executable scan.
+
+## Detection for every five-strand four-pass signing
+
+`MatchingJonesEvaluation.lean` computes the full sign cube of an unsigned
+order by doubling the packed trace and normalization blocks at each
+crossing. The blocks contain one residue lane for each signing. The
+comparison uses a guard bit to mark equality of the trace and
+normalization residues. Lean proves that a unit-Jones signing must have
+its guard bit set, and that the lane index determines the word within
+its unsigned order.
+
+`FiveStrandFourPassDetection.lean` builds the permitted lane mask
+from the orbits of the 383 checked unbalanced representatives and
+32 balanced representatives. It constructs a dense bit mask first and
+spreads its bits into guard lanes by halves. The kernel checks that no
+guard bit from the whole sign cube lies outside the permitted mask.
+The checked Markov replays and balanced theorem then give detection
+for every signing of the four ascending passes. The public theorem
+accepts any braid word of this unsigned order and proves the mask
+representation is exhaustive.
+
+The full theorem compiled in about twenty-nine seconds. Targeted
+kernel replay passed in about twenty-eight seconds, and the axiom audit
+found only Comparator's permitted axioms. The kernel examples check an
+included unbalanced signing and a signing rejected by the guard
+calculation.
