@@ -431,3 +431,28 @@ Jones polynomial of the corresponding trefoil.
 Lean 4.36.0 compiled the changed modules and replayed them in the
 kernel. The mirror, Jones-at-one, and normalized-seed results use
 only Comparator-permitted axioms. Task lint and whitespace checks passed.
+
+## Folded seed in the three-strand Artin group
+
+In the folded image, the first and third generators map to the first
+three-strand generator. Lean identifies its two-dimensional trace
+with the reduced Burau trace of this three-strand word. At parameter
+minus one the exact seed trace is minus two. The cyclic normal form
+uses products of upper and lower shears. Their trace is at least two
+plus the product of the two shear counts, so the trace condition
+forces a single shear direction. The normal form is consequently a
+central full-twist power times a power of one generator.
+
+For seed writhe `5*s`, the trace of this normal form at parameter
+four is `64^d - 4^(5*s)*64^(-d)`, where `d` is the central exponent.
+This expression is strictly increasing in `d`. The exact seed trace
+forces `d = s`, and the remaining writhe is `-s`. A three-strand half
+twist exchanges the two generators. Thus the folded seed is cyclically
+Artin-equivalent to the full twist of index `s` followed by the second
+generator of sign `-s`. This holds for either writhe sign and for all
+seed lengths.
+
+The five changed Lean modules compiled and passed targeted kernel
+replay at Lean 4.36.0. The trace-two classification and the folded
+normal form use only Comparator-permitted axioms. Task lint and
+whitespace checks passed.

@@ -144,6 +144,42 @@ theorem shears_small_trace (steps : List Bool)
       subst tail
       cases a <;> cases b <;> simp [upperCount] at exactU ⊢
 
+private theorem replicate_of_upper_zero (steps : List Bool) (zero : upperCount steps = 0) :
+    steps = List.replicate steps.length false := by
+  induction steps with
+  | nil => rfl
+  | cons b steps ih =>
+    cases b
+    · have h := ih (by exact zero)
+      exact congrArg (List.cons false) h
+    · have nonneg := (counts_nonneg steps).1
+      change upperCount steps+1 = 0 at zero
+      omega
+
+private theorem replicate_of_lower_zero (steps : List Bool) (zero : lowerCount steps = 0) :
+    steps = List.replicate steps.length true := by
+  induction steps with
+  | nil => rfl
+  | cons b steps ih =>
+    cases b
+    · have nonneg := (counts_nonneg steps).2
+      change lowerCount steps+1 = 0 at zero
+      omega
+    · have h := ih (by exact zero)
+      exact congrArg (List.cons true) h
+
+/-- A nonnegative shear product of trace two uses only one shear direction. -/
+theorem shears_trace_two (steps : List Bool) (parabolic : (trace (shears steps)).natAbs = 2) :
+    ∃ b : Bool, steps = List.replicate steps.length b := by
+  have b := shear_bounds steps
+  have ⟨hU,hL⟩ := counts_nonneg steps
+  have upper := b.traceGe
+  have nonneg : 0 ≤ upperCount steps*lowerCount steps := Int.mul_nonneg hU hL
+  have product : upperCount steps*lowerCount steps = 0 := by omega
+  rcases Int.mul_eq_zero.mp product with zero | zero
+  · exact ⟨false,replicate_of_upper_zero steps zero⟩
+  · exact ⟨true,replicate_of_lower_zero steps zero⟩
+
 end Matrix
 
 /-- The reduced Burau representation specialized at `t = -1`. -/
@@ -264,5 +300,48 @@ theorem exists_small_trace_form (w : BraidWord 2)
       exact ⟨d + 1, .inr (.inr (move.trans (mixed_blocks_form d true false (by decide))))⟩
     · subst steps
       exact ⟨d + 1, .inr (.inr (move.trans (mixed_blocks_form d false true (by decide))))⟩
+
+/-- A three-strand word of absolute Burau trace two at minus one
+can be cycled to a central power times blocks of a single shear direction. -/
+theorem exists_trace_two_uniform_blocks (w : BraidWord 2) (parabolic : absoluteTrace (ofWord w) = 2) :
+    ∃ (d : Int) (b : Bool) (k : Nat),
+      Cyclic (ofWord w) (fullTwists d * evaluate (blocks (List.replicate k b))) := by
+  obtain ⟨d,shape,move⟩ := exists_cyclic_form w
+  rw [absoluteTrace_cyclic move,absoluteTrace_fullTwists] at parabolic
+  cases shape with
+  | empty => exact ⟨d,true,0,move⟩
+  | single a =>
+    cases a with
+    | orderTwo =>
+      have eq : absoluteTrace (evaluate (Shape.single .orderTwo).factors) = 0 := rfl
+      rw [eq] at parabolic
+      omega
+    | orderThree =>
+      have eq : absoluteTrace (evaluate (Shape.single .orderThree).factors) = 1 := rfl
+      rw [eq] at parabolic
+      omega
+    | orderThreeInv =>
+      have eq : absoluteTrace (evaluate (Shape.single .orderThreeInv).factors) = 1 := rfl
+      rw [eq] at parabolic
+      omega
+  | paired steps =>
+    rw [Shape.factors,absoluteTrace_blocks] at parabolic
+    obtain ⟨b,uniform⟩ := Matrix.shears_trace_two steps parabolic
+    refine ⟨d,b,steps.length,?_⟩
+    change Cyclic (ofWord w) (fullTwists d * evaluate (blocks steps)) at move
+    exact congrArg (fun bits => fullTwists d * evaluate (blocks bits)) uniform ▸ move
+
+/-- A three-strand word of absolute Burau trace two at minus one
+is cyclically equivalent to a full twist power times a power of one
+generator. -/
+theorem exists_trace_two_generator_form (w : BraidWord 2) (parabolic : absoluteTrace (ofWord w) = 2) :
+    ∃ (d : Int) (c : Crossing 2) (k : Nat),
+      Cyclic (ofWord w) (fullTwists d * ofWord (List.replicate k c)) := by
+  obtain ⟨d,b,k,move⟩ := exists_trace_two_uniform_blocks w parabolic
+  cases b
+  · rw [fullTwists_uniform_lower_blocks] at move
+    exact ⟨d+(k : Int),⟨1,.negative⟩,k,move⟩
+  · rw [evaluate_uniform_upper_blocks] at move
+    exact ⟨d,⟨0,.positive⟩,k,move⟩
 
 end Jones.BurauNormalForm
