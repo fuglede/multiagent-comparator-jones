@@ -24,6 +24,8 @@ import Proofs.ThirteenCrossingHintedProfiles.Profile355
 import Proofs.ThirteenCrossingHintedProfiles.Profile364
 import Proofs.ThirteenCrossingHintedProfiles.Profile373
 import Proofs.ThirteenCrossingHintedProfiles.Profile382
+import Proofs.ThirteenCrossingHintedProfiles.Profile33223
+import Proofs.ThirteenCrossingHintedProfiles.Profile34222
 import Proofs.ThirteenCrossingHintedProfiles.Profile42223
 import Proofs.ThirteenCrossingHintedProfiles.Profile42232
 import Proofs.ThirteenCrossingHintedProfiles.Profile42322
@@ -143,6 +145,8 @@ private def hintedCovers : (n : Nat) → List (HintedProfileCover n)
      ⟨[3,2,2,4,2], hints32242, hints32242_checked, cover32242⟩,
      ⟨[3,2,3,2,3], hints32323, hints32323_checked, cover32323⟩,
      ⟨[3,2,4,2,2], hints32422, hints32422_checked, cover32422⟩,
+     ⟨[3,3,2,2,3], hints33223, hints33223_checked, cover33223⟩,
+     ⟨[3,4,2,2,2], hints34222, hints34222_checked, cover34222⟩,
      ⟨[4,2,2,2,3], hints42223, hints42223_checked, cover42223⟩,
      ⟨[4,2,2,3,2], hints42232, hints42232_checked, cover42232⟩,
      ⟨[4,2,3,2,2], hints42322, hints42322_checked, cover42322⟩,

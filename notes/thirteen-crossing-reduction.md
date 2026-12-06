@@ -145,3 +145,9 @@ The exact Laurent evaluator returned unit Jones for all 424 signings sampled fro
 ## Six-strand cover for `[4, 2, 2, 2, 3]`
 
 Lean checks all ten unsigned orders and verifies replays for the 36 signings that passed the packed scan. Some of the replays join previously found paths in band generators, then translate that path to Artin and Markov moves. The two signings examined with the Khovanov diagnostic now have checked replays. The signed, unsigned, and replay modules each passed a twenty-second cap. The kernel audit checked the profile cover and the updated reduction with only the Comparator-permitted axioms. Five six-strand profiles remain. [Profile cover](../Proofs/ThirteenCrossingHintedProfiles/Profile42223.lean) [Remaining cases](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
+
+## Six-strand covers for `[3, 3, 2, 2, 3]` and `[3, 4, 2, 2, 2]`
+
+Lean checks 24 unsigned orders and replays for 76 signings in the first profile, and 48 orders and replays for 132 signings in the second. The last two signings examined with the Khovanov diagnostic now have checked replays. The certificates use direct and reversed Artin and Markov recipes. Each replay reaches either the twelve-crossing bound or the three-strand detection theorem. The slowest signing checks use the proved split of the packed residue check, with each module capped at twenty seconds. [Cover with 24 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile33223.lean) [Cover with 48 orders](../Proofs/ThirteenCrossingHintedProfiles/Profile34222.lean)
+
+The kernel audit checked both covers and the resulting reduction with only the Comparator-permitted axioms. The remaining six-strand profiles are `[3, 3, 3, 2, 2]`, `[3, 3, 2, 3, 2]`, and `[3, 2, 3, 3, 2]`. [Remaining cases](../Proofs/ThirteenCrossingCertifiedProfiles.lean)
