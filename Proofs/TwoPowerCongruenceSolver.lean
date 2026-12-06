@@ -1,7 +1,9 @@
 import Init
 
 /-! Constructive elimination of a finite system over the integers modulo a
-power of two. A failed system returns a separating linear functional. -/
+power of two. A failed system returns a separating linear functional.
+Exact elimination also finds the largest soluble exponent, or proves
+solvability over the localization at two. -/
 
 namespace Jones.Khovanov.TwoPowerCongruence
 
@@ -412,5 +414,414 @@ theorem solve_valid (j : Nat) (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin
   apply valid_tabulate
   exact solveAux_valid (j+r+1) j (List.finRange r)
     (tabulate fun i => tabulate (a i)) (tabulate b) (List.nodup_finRange r) (by simp)
+
+section Threshold
+
+/-- Solvability of the given rows modulo a power of two. -/
+def Soluble (j : Nat) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : Prop :=
+  ∃ x : Fin c → Int, ∀ i ∈ rows, (2 : Int)^j ∣ b i - dot (List.finRange c) (a i) x
+
+private theorem dot_scale_right (xs : List ι) (d : Int) (a b : ι → Int) :
+    dot xs a (fun i => d * b i) = d * dot xs a b := by
+  rw [dot_comm, dot_scale, dot_comm xs b a]
+
+private theorem odd_mul_dvd (j : Nat) (a z : Int) (ha : a % 2 = 1) :
+    ((2 : Int)^j ∣ a * z) ↔ (2 : Int)^j ∣ z := by
+  constructor
+  · intro h
+    let q := inverse a j
+    have d := Int.dvd_mul_of_dvd_left (c := z) (inverse_spec a ha j)
+    change (2 : Int)^j ∣ (1 - q * a) * z at d
+    have hq := Int.dvd_mul_of_dvd_right (b := q) h
+    have sum := Int.dvd_add d hq
+    simpa only [Int.sub_mul, Int.one_mul, Int.mul_assoc, Int.sub_add_cancel] using sum
+  · exact Int.dvd_mul_of_dvd_right
+
+private theorem zero_soluble (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    Soluble 0 rows a b :=
+  ⟨fun _ => 0, fun _ _ => by simp⟩
+
+private theorem even_soluble_iff {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int} (j : Nat)
+    (ea : ∀ i ∈ rows, ∀ s, a i s = 2 * (a i s / 2))
+    (eb : ∀ i ∈ rows, b i = 2 * (b i / 2)) :
+    Soluble (j+1) rows a b ↔ Soluble j rows (fun i s => a i s / 2) (fun i => b i / 2) := by
+  have same (x : Fin c → Int) (i : Fin r) (hi : i ∈ rows) :
+      b i - dot (List.finRange c) (a i) x = 2 * (b i / 2 - dot (List.finRange c) (fun s => a i s / 2) x) := by
+    conv => lhs; rw [eb i hi, dot_congr _ _ _ _ (fun s _ => ea i hi s), dot_scale, ← Int.mul_sub]
+  unfold Soluble
+  constructor <;> rintro ⟨x,h⟩ <;> refine ⟨x, fun i hi => ?_⟩
+  · have eq := h i hi
+    rwa [same x i hi, Int.pow_succ, Int.mul_comm _ 2, even_multiple_iff] at eq
+  · rw [same x i hi, Int.pow_succ, Int.mul_comm _ 2, even_multiple_iff]
+    exact h i hi
+
+private def rowContent : List Int → Int
+  | [] => 0
+  | a :: xs => Int.gcd a (rowContent xs)
+
+private theorem rowContent_dvd {xs : List Int} {x : Int} (hx : x ∈ xs) : rowContent xs ∣ x := by
+  induction xs with
+  | nil => simp at hx
+  | cons a xs ih =>
+    rcases List.mem_cons.mp hx with rfl | member
+    · exact Int.gcd_dvd_left ..
+    · exact Int.dvd_trans (Int.gcd_dvd_right ..) (ih member)
+
+private def oddContent (xs : List Int) : Int :=
+  let d := rowContent xs
+  if odd d then d else 1
+
+private theorem oddContent_odd (xs : List Int) : oddContent xs % 2 = 1 := by
+  dsimp only [oddContent]
+  split
+  · rename_i h
+    exact beq_iff_eq.mp (show odd (rowContent xs) = true from h)
+  · decide
+
+private theorem oddContent_dvd {xs : List Int} {x : Int} (hx : x ∈ xs) : oddContent xs ∣ x := by
+  dsimp only [oddContent]
+  split
+  · exact rowContent_dvd hx
+  · simp
+
+private def eliminateRow (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : Fin c)
+    (k : Fin r) : (Fin c → Int) × Int :=
+  let target := a i s * b k - a k s * b i
+  let entry (t : Fin c) := a i s * a k t - a k s * a i t
+  let d := oddContent (target :: (List.finRange c).map entry)
+  (tabulate fun t => entry t / d, target / d)
+
+private theorem eliminateRow_spec (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : Fin c)
+    (k : Fin r) :
+    ∃ d : Int, d % 2 = 1 ∧ a i s * b k - a k s * b i = d * (eliminateRow a b i s k).2 ∧
+      ∀ t, a i s * a k t - a k s * a i t = d * (eliminateRow a b i s k).1 t := by
+  let target := a i s * b k - a k s * b i
+  let entry (t : Fin c) := a i s * a k t - a k s * a i t
+  let xs := target :: (List.finRange c).map entry
+  refine ⟨oddContent xs, oddContent_odd xs, ?_, fun t => ?_⟩
+  · have divides : oddContent xs ∣ target := oddContent_dvd (show target ∈ xs from List.mem_cons_self)
+    exact (Int.mul_ediv_cancel' divides).symm
+  · simp only [eliminateRow, tabulate_eq]
+    exact (Int.mul_ediv_cancel' (oddContent_dvd
+      (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨t, List.mem_finRange t, rfl⟩) : entry t ∈ xs))).symm
+
+private theorem elimination_residual (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : Fin c)
+    (k : Fin r) (x : Fin c → Int) (d ratio : Int)
+    (hb : a i s * b k - a k s * b i = d * (eliminateRow a b i s k).2)
+    (ha : ∀ t, a i s * a k t - a k s * a i t = d * (eliminateRow a b i s k).1 t) :
+    let residual (k : Fin r) := ratio * b k - dot (List.finRange c) (a k) x
+    a i s * residual k - a k s * residual i =
+      d * (ratio * (eliminateRow a b i s k).2 - dot (List.finRange c) (eliminateRow a b i s k).1 x) := by
+  let cols := List.finRange c
+  have dots := dot_congr cols _ _ x (fun t _ => ha t)
+  rw [dot_sub, dot_scale, dot_scale, dot_scale] at dots
+  have scaled := congrArg (ratio * ·) hb
+  have comm (z n : Int) : ratio * (z * n) = z * (ratio * n) := by ac_rfl
+  dsimp only
+  simp only [Int.mul_sub, comm] at scaled
+  simp only [cols, Int.mul_sub] at dots ⊢
+  omega
+
+private theorem elimination_soluble {rows : List (Fin r)} (a : Matrix r c) (b : Fin r → Int)
+    (j : Nat) (i : Fin r) (hi : i ∈ rows) (s : Fin c) (ha : a i s % 2 = 1) :
+    Soluble j rows a b ↔ Soluble j (rows.erase i) (fun k => (eliminateRow a b i s k).1)
+      (fun k => (eliminateRow a b i s k).2) := by
+  let cols := List.finRange c
+  let m := (2 : Int)^j
+  constructor
+  · rintro ⟨x, h⟩
+    refine ⟨x, fun k hk => ?_⟩
+    obtain ⟨d,hd,hb,entries⟩ := eliminateRow_spec a b i s k
+    have residual := elimination_residual a b i s k x d 1 hb entries
+    simp only [Int.one_mul] at residual
+    rw [← odd_mul_dvd j d _ hd, ← residual]
+    exact Int.dvd_sub (Int.dvd_mul_of_dvd_right (h k (List.mem_of_mem_erase hk)))
+      (Int.dvd_mul_of_dvd_right (h i hi))
+  · rintro ⟨x, h⟩
+    let res (k : Fin r) := b k - dot cols (a k) x
+    let q := inverse (a i s) j
+    refine ⟨update x s (x s + q * res i), fun k hk => ?_⟩
+    rw [update_dot _ (List.nodup_finRange _) _ (List.mem_finRange s), ← Int.sub_sub]
+    change m ∣ res k - a k s * (q * res i)
+    have inv := inverse_spec (a i s) ha j
+    have corr : m ∣ res i - a i s * (q * res i) := by
+      have eq : res i - a i s * (q * res i) = (1 - q * a i s) * res i := by
+        rw [Int.sub_mul, Int.one_mul]
+        congr 1
+        ac_rfl
+      rw [eq]
+      exact Int.dvd_mul_of_dvd_left inv
+    by_cases same : k = i
+    · simpa only [same] using corr
+    · obtain ⟨d,hd,hb,entries⟩ := eliminateRow_spec a b i s k
+      have reduced : m ∣ a i s * res k - a k s * res i := by
+        have residual := elimination_residual a b i s k x d 1 hb entries
+        simp only [Int.one_mul] at residual
+        rw [residual]
+        exact Int.dvd_mul_of_dvd_right (h k ((List.mem_erase_of_ne same).mpr hk))
+      rw [← odd_mul_dvd j _ _ ha]
+      have sum := Int.dvd_add reduced (Int.dvd_mul_of_dvd_right (b := a k s) corr)
+      have products : a k s * (a i s * (q * res i)) = a i s * (a k s * (q * res i)) := by ac_rfl
+      simp only [Int.mul_sub, products] at sum ⊢
+      rwa [show a i s * res k - a k s * res i +
+          (a k s * res i - a i s * (a k s * (q * res i))) =
+        a i s * res k - a i s * (a k s * (q * res i)) by omega] at sum
+
+private def allZero (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : Bool :=
+  let cols := List.finRange c
+  rows.all fun i => b i == 0 && cols.all (fun s => a i s == 0)
+
+private theorem allZero_spec (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    allZero rows a b = true ↔ ∀ i ∈ rows, b i = 0 ∧ ∀ s, a i s = 0 := by
+  simp [allZero]
+
+private def mass (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : Nat :=
+  ((rows.flatMap fun i => b i :: (List.finRange c).map (a i)).map Int.natAbs).sum
+
+private theorem mass_pos {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (h : ¬ allZero rows a b = true) : 0 < mass rows a b := by
+  apply Nat.pos_of_ne_zero
+  intro zero
+  have every := List.sum_eq_zero_iff_forall_eq_nat.mp zero
+  apply h
+  apply (allZero_spec ..).mpr
+  intro i hi
+  have entry (z : Int) (hz : z ∈ b i :: (List.finRange c).map (a i)) : z = 0 := by
+    have present : z ∈ rows.flatMap (fun k => b k :: (List.finRange c).map (a k)) :=
+      List.mem_flatMap.mpr ⟨i,hi,hz⟩
+    have mem : z.natAbs ∈ (rows.flatMap fun k => b k :: (List.finRange c).map (a k)).map Int.natAbs :=
+      List.mem_map.mpr ⟨z,present,rfl⟩
+    exact Int.natAbs_eq_zero.mp (every _ mem)
+  exact ⟨entry (b i) List.mem_cons_self, fun s =>
+    entry (a i s) (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨s,List.mem_finRange s,rfl⟩))⟩
+
+private theorem mass_double {rows : List (Fin r)} {a a' : Matrix r c} {b b' : Fin r → Int}
+    (ea : ∀ i ∈ rows, ∀ s, a i s = 2 * a' i s)
+    (eb : ∀ i ∈ rows, b i = 2 * b' i) : mass rows a b = 2 * mass rows a' b' := by
+  have data : (rows.flatMap fun i => b i :: (List.finRange c).map (a i)) =
+      (rows.flatMap fun i => b' i :: (List.finRange c).map (a' i)).map (fun z => 2 * z) := by
+    simp only [List.map_flatMap, List.map_cons, List.map_map]
+    rw [List.flatMap, List.flatMap]
+    apply congrArg List.flatten
+    apply List.map_congr_left
+    intro i hi
+    rw [eb i hi]
+    congr 1
+    exact List.map_congr_left (fun s _ => ea i hi s)
+  unfold mass
+  simp only [data, List.map_map, Function.comp_def, Int.natAbs_mul, show (2 : Int).natAbs = 2 from rfl]
+  generalize rows.flatMap (fun i => b' i :: List.map (a' i) (List.finRange c)) = xs
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih, Nat.mul_add]
+
+private def halfMatrix (a : Matrix r c) : Matrix r c :=
+  tabulate fun i => tabulate fun s => a i s / 2
+
+private def halfTarget (b : Fin r → Int) : Fin r → Int :=
+  tabulate fun i => b i / 2
+
+private def eliminationMatrix (a : Matrix r c) (b : Fin r → Int) (i : Fin r) (s : Fin c) :
+    Matrix r c × (Fin r → Int) :=
+  let data := tabulate (eliminateRow a b i s)
+  (fun k => (data k).1, fun k => (data k).2)
+
+private theorem threshold_halving_decreases {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (he : oddEntry rows a = none) (hb : rows.find? (fun i => odd (b i)) = none)
+    (nz : ¬ allZero rows a b = true) : mass rows (halfMatrix a) (halfTarget b) < mass rows a b := by
+  have evenTarget (i : Fin r) (hi : i ∈ rows) : b i = 2 * halfTarget b i := by
+    rw [halfTarget, tabulate_eq]
+    exact even_of_not_odd _ (List.find?_eq_none.mp hb i hi)
+  have evenMatrix (i : Fin r) (hi : i ∈ rows) (s : Fin c) : a i s = 2 * halfMatrix a i s := by
+    simp only [halfMatrix, tabulate_eq]
+    exact oddEntry_none he i hi s
+  have double := mass_double evenMatrix evenTarget
+  have positive := mass_pos nz
+  omega
+
+private def thresholdAux (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : Option Nat :=
+  match _he : oddEntry rows a with
+  | some (i,s) =>
+    let reduced := eliminationMatrix a b i s
+    thresholdAux (rows.erase i) reduced.1 reduced.2
+  | none =>
+    match _hb : rows.find? (fun i => odd (b i)) with
+    | some _ => some 0
+    | none =>
+      if _hz : allZero rows a b then none
+      else (thresholdAux rows (halfMatrix a) (halfTarget b)).map Nat.succ
+termination_by (rows.length, mass rows a b)
+decreasing_by
+  · apply Prod.Lex.left
+    have hi := (oddEntry_some _he).1
+    have pos := List.length_pos_of_mem hi
+    rw [List.length_erase_of_mem hi]
+    omega
+  · exact Prod.Lex.right _ (threshold_halving_decreases _he _hb _hz)
+
+/-- Greatest exponent for which the equations are soluble modulo
+a power of two. An absent value means every exponent works. -/
+def threshold (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  thresholdAux (List.finRange r) (tabulate fun i => tabulate (a i)) (tabulate b)
+
+/-- A finite threshold permits precisely the exponents at most its
+value. An unbounded threshold permits every exponent. -/
+def Allows : Option Nat → Nat → Prop
+  | none, _ => True
+  | some k, j => j ≤ k
+
+private theorem allows_map_succ (bound : Option Nat) (j : Nat) :
+    Allows (bound.map Nat.succ) (j+1) ↔ Allows bound j := by
+  cases bound <;> simp [Allows]
+
+private theorem residual_impossible_of_even {rows : List (Fin r)} {a : Matrix r c}
+    {b : Fin r → Int} {i : Fin r} (hi : i ∈ rows) (oddTarget : b i % 2 = 1)
+    (even : ∀ s, a i s = 2 * (a i s / 2)) (j : Nat) : ¬ Soluble (j+1) rows a b := by
+  rintro ⟨x,h⟩
+  have two : (2 : Int) ∣ (2 : Int)^(j+1) := ⟨(2 : Int)^j, by rw [Int.pow_succ,Int.mul_comm]⟩
+  have d := Int.dvd_trans two (h i hi)
+  have evenDot : (2 : Int) ∣ dot (List.finRange c) (a i) x :=
+    dot_divisible _ _ _ _ (fun s _ => ⟨a i s / 2, even s⟩)
+  have rhsEven := Int.dvd_add d evenDot
+  rw [Int.sub_add_cancel] at rhsEven
+  have zero := Int.dvd_iff_emod_eq_zero.mp rhsEven
+  omega
+
+private theorem thresholdAux_valid (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int)
+    (j : Nat) : Soluble j rows a b ↔ Allows (thresholdAux rows a b) j := by
+  fun_induction thresholdAux rows a b generalizing j
+  · rename_i rows a b i s found reduced ih
+    rw [← ih]
+    simpa only [reduced, eliminationMatrix, tabulate_eq] using
+      elimination_soluble a b j i (oddEntry_some found).1 s (oddEntry_some found).2
+  · rename_i rows a b he i hb
+    cases j with
+    | zero => exact ⟨fun _ => Nat.le_refl _, fun _ => zero_soluble rows a b⟩
+    | succ j =>
+      have hi := List.mem_of_find?_eq_some hb
+      have oddRhs : odd (b i) = true := List.find?_some (p := fun k => odd (b k)) hb
+      exact ⟨fun h => (residual_impossible_of_even hi (beq_iff_eq.mp oddRhs)
+        (oddEntry_none he i hi) j h).elim, fun h => (Nat.not_succ_le_zero j h).elim⟩
+  · rename_i rows a b he hb hz
+    refine ⟨fun _ => trivial, fun _ => ⟨fun _ => 0, fun i hi => ?_⟩⟩
+    have zero := (allZero_spec rows a b).mp hz i hi
+    simp [zero.1, dot, List.map_const', List.sum_replicate_int]
+  · rename_i rows a b he hb hz ih
+    cases j with
+    | zero =>
+      cases thresholdAux rows (halfMatrix a) (halfTarget b) <;>
+        simp [Allows, zero_soluble rows a b]
+    | succ j =>
+      rw [allows_map_succ, ← ih]
+      have evenTarget (i : Fin r) (hi : i ∈ rows) : b i = 2 * (b i / 2) :=
+        even_of_not_odd _ (List.find?_eq_none.mp hb i hi)
+      have a_eq : halfMatrix a = fun i s => a i s / 2 := by
+        funext i s
+        simp only [halfMatrix, tabulate_eq]
+      have b_eq : halfTarget b = fun i => b i / 2 := funext (tabulate_eq _)
+      rw [a_eq,b_eq]
+      exact even_soluble_iff j (oddEntry_none he) evenTarget
+
+theorem threshold_valid (j : Nat) (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    Soluble j (List.finRange r) a b ↔ Allows (threshold r c a b) j := by
+  unfold threshold
+  have a_eq : (tabulate fun i => tabulate (a i)) = a := by
+    funext i s
+    simp only [tabulate_eq]
+  have b_eq : tabulate b = b := funext (tabulate_eq b)
+  conv => lhs; rw [← a_eq, ← b_eq]
+  exact thresholdAux_valid ..
+
+/-- The last soluble exponent can also be certified by the systems
+at that exponent and its successor. -/
+theorem threshold_eq_some_iff (k : Nat) (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    threshold r c a b = some k ↔
+      Soluble k (List.finRange r) a b ∧ ¬ Soluble (k+1) (List.finRange r) a b := by
+  rw [threshold_valid,threshold_valid]
+  cases t : threshold r c a b with
+  | none => simp [Allows]
+  | some e => simp only [Allows,Option.some.injEq]; omega
+
+/-- Solvability over the localization of the integers at two, expressed
+by clearing a common odd denominator. -/
+def SolubleWithOddDenominator (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : Prop :=
+  ∃ (m : Int) (x : Fin c → Int), m % 2 = 1 ∧ ∀ i ∈ rows, dot (List.finRange c) (a i) x = m * b i
+
+private theorem oddDenominator_soluble {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (j : Nat) (h : SolubleWithOddDenominator rows a b) : Soluble j rows a b := by
+  obtain ⟨m,x,oddM,exactEq⟩ := h
+  let q := inverse m j
+  refine ⟨fun s => q * x s, fun i hi => ?_⟩
+  rw [dot_scale_right,exactEq i hi,← Int.mul_assoc,
+    show b i - (q * m) * b i = (1 - q * m) * b i by rw [Int.sub_mul, Int.one_mul]]
+  exact Int.dvd_mul_of_dvd_left (inverse_spec m oddM j)
+
+private theorem elimination_oddDenominator {rows : List (Fin r)} (a : Matrix r c) (b : Fin r → Int)
+    (i : Fin r) (s : Fin c) (ha : a i s % 2 = 1)
+    (sol : SolubleWithOddDenominator (rows.erase i) (fun k => (eliminateRow a b i s k).1)
+      (fun k => (eliminateRow a b i s k).2)) : SolubleWithOddDenominator rows a b := by
+  obtain ⟨m, x, hm, solution⟩ := sol
+  let residual (k : Fin r) := m * b k - dot (List.finRange c) (a k) x
+  refine ⟨a i s * m, update (fun t => a i s * x t) s (a i s * x s + residual i),
+    by rw [Int.mul_emod, ha, hm]; decide, fun k hk => ?_⟩
+  have residualZero : a i s * residual k - a k s * residual i = 0 := by
+    by_cases same : k = i
+    · simp [same]
+    · obtain ⟨d,hd,hb,entries⟩ := eliminateRow_spec a b i s k
+      have reduced := elimination_residual a b i s k x d m hb entries
+      change a i s * residual k - a k s * residual i = _ at reduced
+      rw [reduced, solution k ((List.mem_erase_of_ne same).mpr hk), Int.sub_self, Int.mul_zero]
+  rw [update_dot _ (List.nodup_finRange _) _ (List.mem_finRange s), dot_scale_right, Int.mul_assoc]
+  simp only [residual, Int.mul_sub] at residualZero ⊢
+  omega
+
+private theorem thresholdAux_none {rows : List (Fin r)} {a : Matrix r c} {b : Fin r → Int}
+    (h : thresholdAux rows a b = none) : SolubleWithOddDenominator rows a b := by
+  fun_induction thresholdAux rows a b
+  · rename_i rows a b i s found reduced ih
+    have sol := ih h
+    exact elimination_oddDenominator a b i s (oddEntry_some found).2
+      (by simpa only [reduced, eliminationMatrix, tabulate_eq] using sol)
+  · contradiction
+  · rename_i rows a b he hb hz
+    refine ⟨1, fun _ => 0, by decide, fun i hi => ?_⟩
+    have zero := (allZero_spec rows a b).mp hz i hi
+    simp [zero.1, dot, List.map_const', List.sum_replicate_int]
+  · rename_i rows a b he hb hz ih
+    obtain ⟨m,x,oddM,solution⟩ := ih (Option.map_eq_none_iff.mp h)
+    refine ⟨m,x,oddM,fun i hi => ?_⟩
+    have evenTarget : b i = 2 * (b i / 2) := even_of_not_odd _ (List.find?_eq_none.mp hb i hi)
+    have same := dot_congr (List.finRange _) (a i) (fun s => 2 * (a i s / 2)) x
+      (fun s _ => oddEntry_none he i hi s)
+    have half := solution i hi
+    have row : halfMatrix a i = fun s => a i s / 2 := by
+      funext s
+      simp only [halfMatrix, tabulate_eq]
+    rw [row,halfTarget,tabulate_eq] at half
+    conv => rhs; rw [evenTarget]
+    rw [same, dot_scale, half]
+    ac_rfl
+
+/-- An uncapped threshold is equivalent to an exact solution with a
+common odd denominator. -/
+theorem threshold_none_iff (r c : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    threshold r c a b = none ↔ SolubleWithOddDenominator (List.finRange r) a b := by
+  constructor
+  · intro h
+    have sol := thresholdAux_none h
+    have a_eq : (tabulate fun i => tabulate (a i)) = a := by
+      funext i s
+      simp only [tabulate_eq]
+    have b_eq : tabulate b = b := funext (tabulate_eq b)
+    rwa [a_eq,b_eq] at sol
+  · intro h
+    cases t : threshold r c a b with
+    | none => rfl
+    | some k =>
+      have allowed := (threshold_valid (k+1) r c a b).mp (oddDenominator_soluble (k+1) h)
+      rw [t] at allowed
+      exact (Nat.not_succ_le_self k allowed).elim
+
+end Threshold
 
 end Jones.Khovanov.TwoPowerCongruence
