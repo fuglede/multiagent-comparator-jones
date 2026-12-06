@@ -1,5 +1,7 @@
 import Proofs.FourteenCrossingFiveLongProfiles
+import Proofs.FourteenCrossingProfiles.Five6242OrderCover
 import Proofs.FourteenCrossingProfiles.Five7232OrderCover
+import Proofs.FourteenCrossingProfiles.Five7322OrderCover
 import Proofs.FourteenCrossingProfiles.Seven322223Cover
 import Proofs.FourteenCrossingProfiles.Seven323222Cover
 import Proofs.FourteenCrossingProfiles.Seven422222ProfileCover
@@ -11,14 +13,19 @@ namespace Jones.FourteenCrossing
 
 open AdjacentProjection ThirteenCrossing
 
+private def emptyFiveProfiles : List (List Nat) :=
+  (TwelveCrossing.multiplicityProfiles 4 6).filter fun p => !reflectionProfilePass 4 p
+
 def certifiedProfiles (n : Nat) : List (List Nat) :=
-  if n = 4 then [[8,2,2,2], [7,2,2,3], [7,2,3,2]]
+  if n = 4 then [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2]] ++ emptyFiveProfiles
   else if n = 6 then
     [4,2,2,2,2,2] :: [3,2,2,2,2,3] :: [3,2,3,2,2,2] :: emptySevenProfiles
   else []
 
 def profileHints (n : Nat) (p r : List Nat) : List LoweringHint :=
   if n = 4 ∧ p = [7,2,2,3] then hints7223 r
+  else if n = 4 ∧ p = [7,3,2,2] then Five7322.hints r
+  else if n = 4 ∧ p = [6,2,4,2] then Five6242.hints r
   else if n = 4 ∧ (p = [8,2,2,2] ∨ p = [7,2,3,2]) then []
   else loweringHints (decodeIndices n r)
 
@@ -30,22 +37,39 @@ theorem profileHints_checked (n : Nat) (p r : List Nat) :
     rw [selected.1]
     exact hints7223_checked r
   · split
-    · rfl
-    · exact loweringHints_checked _
+    · rename_i selected
+      rw [selected.1]
+      exact Five7322.hints_checked r
+    · split
+      · rename_i selected
+        rw [selected.1]
+        exact Five6242.hints_checked r
+      · split
+        · rfl
+        · exact loweringHints_checked _
 
 theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifiedProfiles n) :
     PackedOrdersCovered n (ordersFor n p) (profileHints n p) := by
   by_cases width : n = 4
   · subst n
-    have options : p = [8,2,2,2] ∨ p = [7,2,2,3] ∨ p = [7,2,3,2] := by
-      simpa [certifiedProfiles] using listed
-    rcases options with rfl | rfl | rfl
-    · intro r hr
-      simpa [profileHints] using covered8222 r hr
-    · intro r hr
-      simpa [profileHints] using covered7223 r hr
-    · intro r hr
-      simpa [profileHints] using Five7232.covered r hr
+    change p ∈ [[8,2,2,2], [7,2,2,3], [7,2,3,2], [7,3,2,2], [6,2,4,2]] ++ emptyFiveProfiles at listed
+    rcases List.mem_append.mp listed with covered | empty
+    · simp only [List.mem_cons,List.not_mem_nil,or_false] at covered
+      rcases covered with rfl | rfl | rfl | rfl | rfl
+      · intro r hr
+        simpa [profileHints] using covered8222 r hr
+      · intro r hr
+        simpa [profileHints] using covered7223 r hr
+      · intro r hr
+        simpa [profileHints] using Five7232.covered r hr
+      · intro r hr
+        simpa [profileHints] using Five7322.covered r hr
+      · intro r hr
+        simpa [profileHints] using Five6242.covered r hr
+    · have failed : reflectionProfilePass 4 p = false := by
+        simpa using (List.mem_filter.mp empty).2
+      intro r hr
+      simp [ordersFor_eq_nil_of_reflectionProfile 4 p failed] at hr
   · by_cases seven : n = 6
     · subst n
       change p ∈ [4,2,2,2,2,2] :: [3,2,2,2,2,3] :: [3,2,3,2,2,2] :: emptySevenProfiles at listed

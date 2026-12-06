@@ -112,6 +112,39 @@ theorem packedOrdersCovered_of_maximalRunCheck (n : Nat) (width : n = 4 ∨ n = 
   rw [ordersFor_eq_maximalRunSeeds n 2 profile (by decide) enough]
   exact packedOrdersCovered_of_checkOrders n width _ hints replays (fun r _ => checkedReplays r) checkedOrders
 
+/-- Reject the five-strand signings that are absent from the shortening table. -/
+def checkFivePackedOrder (hints : List Nat → List LoweringHint) (replays : ShorteningTable 4)
+    (r : List Nat) : Bool :=
+  packedRejectsAllAtTwo Strands5.packedModel (decodeIndices 4 r)
+    ((signedCandidatesWithSlots 4 r (hints r)).filter fun w => !listedShortening replays w)
+
+theorem detects_of_fivePackedOrder {hints : List Nat → List LoweringHint}
+    {replays : ShorteningTable 4} {r : List Nat}
+    (validReplays : checkReplayTableFor shorteningTarget replays = true)
+    (checked : checkFivePackedOrder hints replays r = true)
+    {w : BraidWord 4} (eligible : w ∈ signedPackedCandidates 4 r (hints r))
+    (knot : IsKnot ⟨4,w⟩) (unit : jonesCoefficient ⟨4,w⟩ = oneCoefficient) : IsUnknot ⟨4,w⟩ := by
+  have listed : listedShortening replays w = true := by
+    cases hit : listedShortening replays w with
+    | true => rfl
+    | false =>
+      exfalso
+      unfold checkFivePackedOrder at checked
+      rw [Strands5.packedModel_eq] at checked
+      change w ∈ packedUnitAtTwoForModelSparse Strands5.model (decodeIndices 4 r)
+        (signedCandidatesWithSlots 4 r (hints r)) at eligible
+      have passes := (mem_packedUnitAtTwoForModelSparse_iff Strands5.model Strands5.loops_le_one
+        Strands5.capLoop_fixed (fun _ hw => signedCandidatesWithSlots_indices hw) w).mp eligible
+      have conforms (v : BraidWord 4) (hv : v ∈ (signedCandidatesWithSlots 4 r (hints r)).filter
+          (fun v => !listedShortening replays v)) : v.map Crossing.index = decodeIndices 4 r :=
+        signedCandidatesWithSlots_indices (List.mem_filter.mp hv).1
+      have rejected := packedRejectsAllAtTwo_sound Strands5.model Strands5.loops_le_one
+        Strands5.capLoop_fixed conforms checked w
+      apply rejected
+      exact (mem_packedUnitAtTwoForModelSparse_iff Strands5.model Strands5.loops_le_one
+        Strands5.capLoop_fixed conforms w).mpr ⟨List.mem_filter.mpr ⟨passes.1,by simp [hit]⟩,passes.2⟩
+  exact listedReplay_sound shorteningTarget detects_at_shorteningTarget replays validReplays w listed knot unit
+
 /-- Restrict the detection problem to profiles whose packed signings still need checks. -/
 theorem reduce_to_uncovered_profiles (covered : Nat → List (List Nat))
     (hints : Nat → List Nat → List Nat → List LoweringHint)
