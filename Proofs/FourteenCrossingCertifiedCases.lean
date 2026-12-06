@@ -1,5 +1,6 @@
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five7232OrderCover
+import Proofs.FourteenCrossingProfiles.Seven322223ThirdCover
 import Proofs.FourteenCrossingProfiles.Seven422222ProfileCover
 import Proofs.FourteenCrossingProfiles.SevenEmptyProfiles
 
@@ -76,7 +77,7 @@ theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14
 
 /-- Unsigned orders whose entire packed covers have been certified. -/
 def certifiedOrders (n : Nat) : List (List Nat) :=
-  if n = 6 then [Seven422222Order.order] else []
+  if n = 6 then [Seven422222Order.order,Seven322223.third] else []
 
 /-- Restrict either fourteen-crossing width to the unchecked profiles and orders. -/
 theorem reduce_to_unresolved_orders (b : Braid) (length : b.word.length ≤ 14)
@@ -93,9 +94,11 @@ theorem reduce_to_unresolved_orders (b : Braid) (length : b.word.length ≤ 14)
   · by_cases verified : r ∈ certifiedOrders n
     · rcases width with rfl | rfl
       · simp [certifiedOrders] at verified
-      · have same : r = Seven422222Order.order := by simpa [certifiedOrders] using verified
-        subst r
-        exact .inl (equiv.mpr (Seven422222Order.detects eligible wKnot wUnit))
+      · have options : r = Seven422222Order.order ∨ r = Seven322223.third := by
+          simpa [certifiedOrders] using verified
+        rcases options with rfl | rfl
+        · exact .inl (equiv.mpr (Seven422222Order.detects eligible wKnot wUnit))
+        · exact .inl (equiv.mpr (Seven322223.Third.detects eligible wKnot wUnit))
     · exact .inr ⟨n,width,p,profile,uncovered,r,listed,verified,w,eligible,unverified,wKnot,wUnit,equiv⟩
 
 end Jones.FourteenCrossing

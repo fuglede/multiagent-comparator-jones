@@ -24,6 +24,38 @@ theorem detects_at_shorteningTarget (b : Braid) (reached : shorteningTarget b = 
     exact move.trans (detects_for_word_length_le_thirteen small (by omega)
       (isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit))
 
+/-- Check one indexed shortening per word in the given batch. -/
+def checkIndexedShortenings (recipes : Array (List BraidMarkovReplay.Edit)) :
+    List (BraidWord n) → List Nat → Bool
+  | [], [] => true
+  | w :: words, key :: keys =>
+    recipes[key]?.any (BraidMarkovReplay.checkTo ⟨n,w⟩ shorteningTarget) &&
+      checkIndexedShortenings recipes words keys
+  | _, _ => false
+
+theorem checkIndexedShortenings_sound (recipes : Array (List BraidMarkovReplay.Edit))
+    (words : List (BraidWord n)) (keys : List Nat)
+    (checked : checkIndexedShortenings recipes words keys = true)
+    (w : BraidWord n) (member : w ∈ words) (knot : IsKnot ⟨n,w⟩)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : IsUnknot ⟨n,w⟩ := by
+  induction words generalizing keys with
+  | nil => simp at member
+  | cons a words ih =>
+    cases keys with
+    | nil => simp [checkIndexedShortenings] at checked
+    | cons key keys =>
+      obtain ⟨first,rest⟩ := Bool.and_eq_true_iff.mp checked
+      rcases List.mem_cons.mp member with rfl | later
+      · cases found : recipes[key]? with
+        | none => simp [found] at first
+        | some edits =>
+          have step : BraidMarkovReplay.checkTo ⟨n,w⟩ shorteningTarget edits = true := by
+            simpa [found] using first
+          obtain ⟨target,move,reached⟩ := BraidMarkovReplay.checkTo_sound step
+          exact move.trans (detects_at_shorteningTarget target reached (isKnot_of_markov move knot)
+            ((jonesCoefficient_markov move).symm.trans unit))
+      · exact ih keys rest later
+
 /-- Compare the exact Laurent polynomial on each width of the signed cover. -/
 def exactUnitTest : (n : Nat) → BraidWord n → Bool
   | 4, w => matchingUnitTest Strands5.model w

@@ -258,4 +258,51 @@ theorem signings_of_signingsAvoidingSlots {order : List (Fin n)} {slots : List (
     {w : BraidWord n} (input : w ∈ signingsAvoidingSlots order slots) : w ∈ signings order :=
   prefixPruned_signed input
 
+/-- Every suffix of a run-constant signing is a signing of the corresponding suffix. -/
+theorem drop_mem_signings {order : List (Fin n)} {w : BraidWord n}
+    (member : w ∈ signings order) (k : Nat) : w.drop k ∈ signings (order.drop k) := by
+  induction k generalizing order w with
+  | zero => exact member
+  | succ k ih =>
+    cases order with
+    | nil =>
+      have empty : w = [] := by simpa [signings] using member
+      simp [empty,signings]
+    | cons i order =>
+      obtain ⟨suffix,signing,extended⟩ := List.mem_flatMap.mp member
+      cases w with
+      | nil =>
+        have form := signings_indices_at_width member
+        simp at form
+      | cons c rest =>
+        have same : rest = suffix := extends_tail extended
+        subst rest
+        exact ih signing
+
+/-- Check the equality of signs on every pair of consecutive equal generators. -/
+def constantRuns : BraidWord n → Bool
+  | a :: b :: rest => (a.index != b.index || a.sign == b.sign) && constantRuns (b :: rest)
+  | _ => true
+
+theorem constantRuns_of_mem_signings {order : List (Fin n)} {w : BraidWord n}
+    (member : w ∈ signings order) : constantRuns w = true := by
+  induction order generalizing w with
+  | nil =>
+    have empty : w = [] := by simpa [signings] using member
+    simp [empty,constantRuns]
+  | cons i order ih =>
+    obtain ⟨suffix,signing,extended⟩ := List.mem_flatMap.mp member
+    have tail := ih signing
+    cases suffix with
+    | nil =>
+      simp [extend] at extended
+      rcases extended with rfl | rfl <;> rfl
+    | cons c rest =>
+      by_cases same : c.index = i
+      · simp [extend,same] at extended
+        subst w
+        simp [constantRuns,tail]
+      · simp [extend,same] at extended
+        rcases extended with rfl | rfl <;> simp [constantRuns,Ne.symm same,tail]
+
 end Jones.BraidRunSigns

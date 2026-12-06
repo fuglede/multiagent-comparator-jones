@@ -8,7 +8,7 @@ open AdjacentProjection ThirteenCrossing
 
 private def first : List Nat := [0,0,1,0,3,2,1,4,3,2,5,4,5,5]
 private def second : List Nat := [0,0,1,0,2,1,5,4,3,2,5,5,4,3]
-private def third : List Nat := [0,0,1,0,2,1,4,3,2,5,4,3,5,5]
+def third : List Nat := [0,0,1,0,2,1,4,3,2,5,4,3,5,5]
 
 def representatives : List (List Nat) := [first,second,third]
 

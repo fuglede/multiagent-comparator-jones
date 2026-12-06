@@ -109,6 +109,11 @@ theorem signedCandidatesWithSlots_indices {r : List Nat} {hints : List LoweringH
     w.map Crossing.index = decodeIndices n r :=
   signingsAvoidingSlots_indices (List.mem_filter.mp (List.mem_filter.mp listed).1).1
 
+theorem signedCandidatesWithSlots_runSigns {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord n} (listed : w ∈ signedCandidatesWithSlots n r hints) :
+    w ∈ BraidRunSigns.signings (decodeIndices n r) :=
+  signings_of_signingsAvoidingSlots (List.mem_filter.mp (List.mem_filter.mp listed).1).1
+
 theorem signedCandidatesWithSlots_endChecks {r : List Nat} {hints : List LoweringHint}
     {w : BraidWord n} (listed : w ∈ signedCandidatesWithSlots n r hints) :
     firstPositive w = true ∧ checkEnds w = true := by

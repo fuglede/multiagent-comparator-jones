@@ -280,12 +280,17 @@ private def mix (i : Fin n) (loops : Nat) :
       (⟨i,.negative⟩ :: word,16*v + scaledCup .negative loops*c) :: mix i loops vs cs
   | _, _ => []
 
-private def traceBatch (model : Model n (Fin size)) (m : Fin size) :
-    List (Fin n) → List (BraidWord n × Int)
-  | [] => [([],scaledClose n (model.closes m))]
+private def traceBatchFrom (model : Model n (Fin size)) (suffix : BraidWord n)
+    (initial : Fin size → Int) (m : Fin size) : List (Fin n) → List (BraidWord n × Int)
+  | [] => [(suffix,initial m)]
   | i :: is =>
     let (loops,target) := model.appendSmoothing m (i,true)
-    mix i loops (traceBatch model m is) (traceBatch model target is)
+    mix i loops (traceBatchFrom model suffix initial m is)
+      (traceBatchFrom model suffix initial target is)
+
+private def traceBatch (model : Model n (Fin size)) (m : Fin size) (order : List (Fin n)) :
+    List (BraidWord n × Int) :=
+  traceBatchFrom model [] (fun state => scaledClose n (model.closes state)) m order
 
 private def traceValue (model : Model n (Fin size)) (m : Fin size) (w : BraidWord n) : Int :=
   (traceVector model w)[m.val]!
@@ -313,10 +318,11 @@ private theorem mix_map (model : Model n (Fin size)) (m : Fin size) (i : Fin n)
 private theorem traceBatch_eq (model : Model n (Fin size)) (m : Fin size) (is : List (Fin n)) :
     traceBatch model m is = (signings is).map fun w => (w,traceValue model m w) := by
   induction is generalizing m with
-  | nil => simp only [traceBatch, signings, List.map_cons, List.map_nil, traceValue, traceVector,
+  | nil => simp only [traceBatch, traceBatchFrom, signings, List.map_cons, List.map_nil, traceValue, traceVector,
       List.foldr_nil, lookup_ofFn]
   | cons i is ih =>
-    simp only [traceBatch, signings, ih]
+    unfold traceBatch at ih ⊢
+    simp only [traceBatchFrom, signings, ih]
     exact mix_map model m i (signings is)
 
 /-- Evaluate all signings of one unsigned order by reusing the smoothing
@@ -337,6 +343,60 @@ theorem mem_unitSigningsAtTwo (model : Model n (Fin size)) (w : BraidWord n)
     w ∈ unitSigningsAtTwo model (w.map Crossing.index) := by
   rw [unitSigningsAtTwo_eq_filter]
   exact List.mem_filter.mpr ⟨mem_signings w, pass⟩
+
+private theorem traceBatchFrom_suffix_eq (model : Model n (Fin size))
+    (m : Fin size) (is : List (Fin n)) (suffix : BraidWord n) :
+    traceBatchFrom model suffix (fun state => traceValue model state suffix) m is =
+      ((signings is).map (· ++ suffix)).map (fun w => (w,traceValue model m w)) := by
+  induction is generalizing m with
+  | nil => rfl
+  | cons i is ih =>
+    simp only [traceBatchFrom, ih]
+    have mixed := mix_map model m i ((signings is).map (· ++ suffix))
+    dsimp only at mixed
+    rw [mixed, signings, List.flatMap_map]
+    simp only [List.map_flatMap]
+    rfl
+
+private def scalarTrace (model : Model n (Fin size)) (m : Fin size) : BraidWord n → Int
+  | [] => scaledClose n (model.closes m)
+  | c :: w =>
+    let (loops,target) := model.appendSmoothing m (c.index,true)
+    if target = m then (16 + scaledCup c.sign loops) * scalarTrace model m w
+    else 16 * scalarTrace model m w + scaledCup c.sign loops * scalarTrace model target w
+
+private theorem scalarTrace_eq (model : Model n (Fin size)) (m : Fin size) (w : BraidWord n) :
+    scalarTrace model m w = traceValue model m w := by
+  induction w generalizing m with
+  | nil => simp only [scalarTrace,traceValue,traceVector,List.foldr_nil,lookup_ofFn]
+  | cons c w ih =>
+    simp only [scalarTrace,traceValue_cons,ih]
+    split
+    · rename_i same
+      rw [same,Int.add_mul]
+    · rfl
+
+/-- Evaluate the signings of an unsigned prefix with one fixed signed suffix.
+The fixed suffix contributes its scalar transfer at each boundary state. -/
+def unitSigningsAtTwoEndingWith (model : Model n (Fin size)) (indices : List (Fin n))
+    (suffix : BraidWord n) : List (BraidWord n) :=
+  (traceBatchFrom model suffix (fun state => scalarTrace model state suffix) model.identity indices).filterMap
+    fun (w,value) => Option.guard (fun _ => value == -17 * (4 : Int)^n * denominator w) w
+
+theorem unitSigningsAtTwoEndingWith_eq_filter (model : Model n (Fin size)) (indices : List (Fin n))
+    (suffix : BraidWord n) :
+    unitSigningsAtTwoEndingWith model indices suffix =
+      ((signings indices).map (· ++ suffix)).filter (unitAtTwo model) := by
+  unfold unitSigningsAtTwoEndingWith
+  simp only [scalarTrace_eq, traceBatchFrom_suffix_eq]
+  rw [List.filterMap_map, ← List.filterMap_eq_filter]
+  rfl
+
+theorem mem_unitSigningsAtTwoEndingWith (model : Model n (Fin size)) (initial suffix : BraidWord n)
+    (pass : unitAtTwo model (initial ++ suffix) = true) :
+    initial ++ suffix ∈ unitSigningsAtTwoEndingWith model (initial.map Crossing.index) suffix := by
+  rw [unitSigningsAtTwoEndingWith_eq_filter]
+  exact List.mem_filter.mpr ⟨List.mem_map_of_mem (mem_signings initial),pass⟩
 
 /-- The residue at bracket parameter two after removing one closure loop.
 Smoothing paths with another loop contribute zero modulo seventeen. -/
