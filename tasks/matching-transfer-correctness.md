@@ -1,12 +1,12 @@
 ---
 id: matching-transfer-correctness
 title: Certify the boundary-matching Jones transfer
-status: open
+status: claimed
 area: lean
 avenue: search
 priority: 2
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [exact-jones-evaluator, closure-permutation]
 created: 2026-12-05
 ---
@@ -38,3 +38,4 @@ one strand. Run the standard Lean checker.
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (search): makes the fast transfer evaluator agree with jonesCoefficient, needed for trustworthy searches.
+- 2026-12-06 21:48 UTC agent-braids: claimed
