@@ -377,3 +377,31 @@ The packed filter and replay checks compiled in about ten seconds.
 Targeted kernel replay and the axiom audit passed. The kernel also
 checked exact unit coefficients for `(1, 9)`, proved that word and its
 rotation are unknots, and rejected `(5, 5)` at bracket parameter two.
+
+## Detection for all balanced five-strand four-pass words
+
+`FiveStrandBalancedPass.lean` uses six codes for the possible sign
+columns with two positive and two negative crossings. It proves that
+these columns encode every balanced sign function and that all of the
+resulting words close to knots. Rotation of the four passes, mirroring,
+and simultaneous reversal of the pass and generator orders preserve
+the unit-Jones detection assertion.
+
+`FiveStrandBalancedPassDetection.lean` checks coverage of all 1,296
+signings by the orbits of 118 representatives. Each orbit sets the
+bits of its encoded signings, and the kernel checks that their union
+sets all 1,296 bits. The opposite-pass theorem treats 40 representatives.
+The other 78 share an unsigned order, so the existing packed matching
+filter tests them in ten batches. Eighteen survivors share 14 Artin
+replay sequences, which the kernel checks against the eleven-crossing
+detection theorem and its singleton-trim extension.
+
+The resulting theorem accepts an arbitrary balanced sign function for
+the four ascending passes and proves that a unit-Jones closure is the
+unknot. The coverage and Jones tests use finite kernel computation.
+The search used to find the replay sequences is outside the proof.
+The two modules compiled in about 27 seconds and targeted kernel
+replay passed in about 23 seconds. The axiom audit found only
+Comparator's permitted axioms. The kernel verified unit coefficients
+for representative code `1` and certified its unknot closure through
+both theorem interfaces. It rejected code `7` at bracket parameter two.
