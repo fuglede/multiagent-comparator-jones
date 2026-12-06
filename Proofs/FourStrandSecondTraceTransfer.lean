@@ -87,7 +87,13 @@ def traceSecond [Add K] [Sub K] [Mul K] (c : Int → K) (runs : List (Bool × K)
   let m := transfer c runs
   m[0][0].secondScaled+m[1][1].secondScaled+m[2][2].secondScaled
 
-private def mapMatrix (f : A → B) (m : Matrix A) : Matrix B := m.map fun row => row.map (map f)
+/-- Apply a coefficient map entrywise to a second-order transfer matrix. -/
+def mapMatrix (f : A → B) (m : Matrix A) : Matrix B := m.map fun row => row.map (map f)
+
+@[simp] theorem mapMatrix_getElem (f : A → B) (m : Matrix A) (i j : Nat)
+    (hi : i < 3) (hj : j < 3) : (mapMatrix f m)[i][j] =
+      ⟨f m[i][j].value,f m[i][j].first,f m[i][j].firstScaled,f m[i][j].secondScaled⟩ := by
+  simp [mapMatrix,map]
 
 section Map
 variable [Add A] [Sub A] [Mul A] [Add B] [Sub B] [Mul B]
@@ -98,7 +104,8 @@ variable (map_sub : ∀ a b, f (a-b) = f a-f b)
 variable (map_mul : ∀ a b, f (a*b) = f a*f b)
 
 include map_c map_add map_sub map_mul in
-private theorem map_firstRun (n : A) : mapMatrix f (firstRun cA n) = firstRun cB (f n) := by
+/-- Coefficient specialization of a first-generator transfer matrix. -/
+theorem map_firstRun (n : A) : mapMatrix f (firstRun cA n) = firstRun cB (f n) := by
   apply Vector.ext; intro i hi
   apply Vector.ext; intro j hj
   have ri : i=0 ∨ i=1 ∨ i=2 := by omega
@@ -107,7 +114,8 @@ private theorem map_firstRun (n : A) : mapMatrix f (firstRun cA n) = firstRun cB
     simp [mapMatrix,firstRun,entry,map,map_c,map_add,map_sub,map_mul]
 
 include map_c map_add map_sub map_mul in
-private theorem map_secondRun (n : A) : mapMatrix f (secondRun cA n) = secondRun cB (f n) := by
+/-- Coefficient specialization of a second-generator transfer matrix. -/
+theorem map_secondRun (n : A) : mapMatrix f (secondRun cA n) = secondRun cB (f n) := by
   apply Vector.ext; intro i hi
   apply Vector.ext; intro j hj
   have ri : i=0 ∨ i=1 ∨ i=2 := by omega
@@ -117,7 +125,8 @@ private theorem map_secondRun (n : A) : mapMatrix f (secondRun cA n) = secondRun
 
 omit [Add A] [Sub A] [Add B] [Sub B] in
 include map_c map_mul in
-private theorem map_ref : mapMatrix f (reference cA) = reference cB := by
+/-- Coefficient specialization of the reference transfer matrix. -/
+theorem map_ref : mapMatrix f (reference cA) = reference cB := by
   apply Vector.ext; intro i hi
   apply Vector.ext; intro j hj
   have ri : i=0 ∨ i=1 ∨ i=2 := by omega

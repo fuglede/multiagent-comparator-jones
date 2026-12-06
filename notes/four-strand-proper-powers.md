@@ -1603,3 +1603,25 @@ Lean checked the packed sign certificate, the discriminant bounds,
 the integer-root coverage, the modular trace tests, and the final
 reduction. Targeted kernel replay, the permitted-axiom audit, task
 lint, and whitespace checks passed.
+
+## The zero-sum quadratic
+
+Write `B` and `F` for the normalized second and sixth exponents and
+`z` for the normalized alternating difference. For first-generator
+sum zero, the normalized third exponent is `-1-B`. The third-order
+transfer calculation in scratch gives the factor `6912*B*(B+1)`
+times the quadratic
+`-72*B^2+4*M*B-P`, where `M = 8*F^2-(30-4*z)*F-11-14*z` and
+`P = (F+1)*((26+12*z)*F+13+28*z)`.
+
+Lean proves the quadratic has no roots with `|B|`, `|-1-B|`, and
+`|F|` all at least three. A root would make `M^2-18*P` a square.
+For `|F| ≥ 1000`, positive-coefficient certificates place that value
+strictly between consecutive squares starting at `M-30` or `M-43`,
+according to `z`. For `3 ≤ |F| < 1000`, the exact integer-root
+enumerator rejects all roots that meet the longer-run bounds.
+
+The stored third-order transfer reuses the value and first two
+derivatives from the existing second-order transfer. Lean verifies
+that it commutes with coefficient specialization. The symbolic
+trace factorization for the seven runs still needs a kernel proof.
