@@ -51,12 +51,12 @@ theorem rationalize_integralSpecialization (v : ConcreteCube.State word → Int)
     (congrArg (fun x : Rat => ReducedScalars.rationalDifferential (rationalize v) t + x)
       (congrFun (UnreducedCube.rationalize_signedReducedCorrection v) t))
 
-private theorem integralSpecialization_zero :
+theorem integralSpecialization_zero :
     integralSpecialization (fun _ : ConcreteCube.State word => 0) = fun _ => 0 := by
   apply rationalize_injective
   rw [rationalize_integralSpecialization, rationalize_zero, Linear.map_zero]
 
-private theorem integralSpecialization_square (v : ConcreteCube.State word → Int) :
+theorem integralSpecialization_square (v : ConcreteCube.State word → Int) :
     integralSpecialization (integralSpecialization v) = fun _ => 0 := by
   apply rationalize_injective
   rw [rationalize_integralSpecialization, rationalize_integralSpecialization, rationalize_zero]

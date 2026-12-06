@@ -1,6 +1,7 @@
 import Proofs.KhovanovReduction
 import Proofs.KhovanovFilteredPairing
 import Proofs.KhovanovFilteredPage
+import Proofs.KhovanovFilteredAcyclicity
 import Proofs.KhovanovColumnCache
 import Proofs.BarNatanFilteredComplex
 
@@ -68,7 +69,9 @@ private def LeadingAgrees {c : FiniteComplex} {ordinary : NormalForm c} {d : Com
       model.lowerVector v.val t = ordinary.homologyCoordinates (Quotient.mk _ v) t
 
 private abbrev LeadingModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Complex c.Index) :=
-  {model : FilteredModel ordinary d // LeadingAgrees model}
+  {model : FilteredModel ordinary d // LeadingAgrees model ∧
+    (∀ q, AcyclicAbove model.transferred (quantum ordinary.terminal) q → AcyclicAbove d (quantum c) q) ∧
+    (∀ q, AcyclicBelow model.transferred (quantum ordinary.terminal) q → AcyclicBelow d (quantum c) q)}
 
 private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length ≤ fuel)
     (d : Complex c.Index) (keepOrdinary : Preserves (quantum c) c.differential)
@@ -99,7 +102,7 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
               lower_representative := fun _ => rfl
               pageRank_iff := fun _ => Iff.rfl
               cachedColumns := columns }, ?_⟩
-      exact fun _ _ _ _ => rfl
+      exact ⟨fun _ _ _ _ => rfl, fun _ h => h, fun _ h => h⟩
     · rename_i other found
       have contra := hf.symm.trans found
       simp at contra
@@ -157,6 +160,14 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                   (lifted.pageRank_cancel_iff (r := r) (q := q) gap keep positive n).trans
                     (tail.pageRank_iff positive)
                 cachedColumns := tail.cachedColumns }, ?_⟩
+        have sameSide (q : Int) : quantum c lifted.source < q → quantum c lifted.target < q := by
+          change quantum c e.source < q → quantum c e.target < q
+          rw [same]
+          exact id
+        refine ⟨?_, fun q h => lifted.acyclicAbove_of_reduced gap keep (sameSide q)
+          (tailWithLeading.property.2.1 q h),
+          fun q h => lifted.acyclicBelow_of_reduced gap keep (sameSide q)
+            (tailWithLeading.property.2.2 q h)⟩
         intro q v above t grade
         have ordinaryKeep : RaisesFiltration (quantum c) 0 c.differential := fun hv => by
           simpa only [Int.add_zero] using keepOrdinary hv
@@ -180,7 +191,7 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
           change (tail.lowerVector (lifted.retract v.val) t ^^ tail.lowerVector lowered.val t) = false at leading
           cases a : tail.lowerVector (lifted.retract v.val) t <;>
             cases b : tail.lowerVector lowered.val t <;> simp_all
-        exact equal.trans (tailWithLeading.property lowered loweredAbove t grade)
+        exact equal.trans (tailWithLeading.property.1 lowered loweredAbove t grade)
 termination_by structural fuel
 
 /-- Replay the ordinary certified cancellation steps on the filtered complex. -/
@@ -276,7 +287,19 @@ theorem braidFilteredModel_lower_leading (b : Braid) {q : Int}
     (braidFilteredModel b).lowerVector v.val t =
       (braidNormalForm b).homologyCoordinates (Quotient.mk _ v) t := by
   unfold braidFilteredModel
-  exact (modelWithin _ _ _ _ _ _ _ _ _).property v above t grade
+  exact (modelWithin _ _ _ _ _ _ _ _ _).property.1 v above t grade
+
+theorem braidFilteredModel_acyclicAbove (b : Braid) (q : Int) :
+    AcyclicAbove (braidFilteredModel b).transferred (quantum (braidNormalForm b).terminal) q →
+      AcyclicAbove (monomialComplex b.word) (fun s => s.bidegree.2) q := by
+  unfold braidFilteredModel
+  exact (modelWithin _ _ _ _ _ _ _ _ _).property.2.1 q
+
+theorem braidFilteredModel_acyclicBelow (b : Braid) (q : Int) :
+    AcyclicBelow (braidFilteredModel b).transferred (quantum (braidNormalForm b).terminal) q →
+      AcyclicBelow (monomialComplex b.word) (fun s => s.bidegree.2) q := by
+  unfold braidFilteredModel
+  exact (modelWithin _ _ _ _ _ _ _ _ _).property.2.2 q
 
 /-- The transferred knot complex has one canonical homology coefficient. -/
 def transferredCoefficient (b : Braid) : (braidFilteredModel b).transferred.Homology → Bool :=
