@@ -2266,3 +2266,28 @@ system retains exact threshold one.
 Focused builds, kernel replay, the permitted-axiom audit,
 and task lint passed. The previous braid replays and the
 long positive-braid probe also passed.
+
+## Removing common column factors
+
+After the exact sparse reductions, divide each nonzero column by the
+GCD of its entries. Lean proves that the rational column span stays
+the same, and that multiplying each unknown by its column factor
+carries any original modular solution to a normalized solution at the
+same modulus. The largest soluble exponent can increase. If the
+target is rationally excluded, the normalized exponent is finite,
+and its checked incidence weight bounds the original obstruction
+order. The lower congruence lift and the rank-five filtration
+criterion also apply to this normalized check.
+[Normalization and bound](../Proofs/TwoPowerCongruenceSaturation.lean) ·
+[Rank-five criterion](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Lean checks that the original incidence test fails on `[-8]x = [2]`
+at modulus two. The normalized test passes with weight zero, yielding
+a rational solution. For the column `[4, 4]` and target `[4, -4]`,
+normalization gives weight eight, equal to the original obstruction
+order. Changing the target to `[2, -2]` raises the largest soluble
+exponent from one to two under normalization. Both figure-eight
+orientations still fail at cutoff two. The trefoil probes retain
+weights one in the negative orientation and zero in the positive
+orientation. Focused builds, kernel replay, the permitted-axiom audit,
+and task lint passed.

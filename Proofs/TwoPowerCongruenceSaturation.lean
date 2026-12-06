@@ -340,6 +340,117 @@ theorem threshold_affine_incidence_weight_bound (system : CongruenceSystem) (bas
     exact threshold_checked_incidence_weight_bound_of_active_blocks
       first.matrix first.target base firstChecked e firstThreshold started
 
+/-- Remove the common content of each column before testing the rational span. -/
+def normalizeColumns (system : CongruenceSystem) : CongruenceSystem :=
+  { system with matrix := normalizeColumnEntries system.matrix }
+
+private theorem prod_ne_zero_of_entries {values : List Int}
+    (nonzero : ∀ v ∈ values, v ≠ 0) : values.prod ≠ 0 := by
+  induction values with
+  | nil => decide
+  | cons v values ih =>
+    rw [List.prod_cons]
+    exact Int.mul_ne_zero (nonzero v List.mem_cons_self)
+      (ih fun w hw => nonzero w (List.mem_cons_of_mem _ hw))
+
+private theorem dvd_prod_of_mem {v : Int} {values : List Int} (member : v ∈ values) :
+    v ∣ values.prod := by
+  induction values with
+  | nil => simp at member
+  | cons w values ih =>
+    rw [List.prod_cons]
+    rcases List.mem_cons.mp member with rfl | tail
+    · exact Int.dvd_mul_right _ _
+    · exact Int.dvd_mul_of_dvd_right (ih tail)
+
+/-- Column content leaves the rational column span unchanged. -/
+theorem normalizeColumns_rationallySoluble_iff (system : CongruenceSystem) :
+    system.normalizeColumns.RationallySoluble ↔ system.RationallySoluble := by
+  let a := system.matrix
+  let columns := List.finRange system.columnCount
+  constructor
+  · rintro ⟨m,x,nonzero,eq⟩
+    change Fin system.columnCount → Int at x
+    change ∀ i : Fin system.rowCount, dot columns (normalizeColumnEntries a i) x = m * system.target i at eq
+    let contents := columns.map (columnContent a)
+    let common := contents.prod
+    have commonNonzero : common ≠ 0 := prod_ne_zero_of_entries (by
+      intro v member
+      obtain ⟨s,_,rfl⟩ := List.mem_map.mp member
+      exact columnContent_ne_zero a s)
+    let y (s : Fin system.columnCount) := common / columnContent a s * x s
+    have scaled (i : Fin system.rowCount) :
+        dot columns (a i) y = dot columns (normalizeColumnEntries a i) (fun s => common * x s) := by
+      unfold dot
+      congr 1
+      apply List.map_congr_left
+      intro s hs
+      have factor : columnContent a s * (common / columnContent a s) = common :=
+        Int.mul_ediv_cancel' (dvd_prod_of_mem (List.mem_map_of_mem hs))
+      change a i s * (common / columnContent a s * x s) =
+        normalizeColumnEntries a i s * (common * x s)
+      calc
+        _ = normalizeColumnEntries a i s * (columnContent a s * (common / columnContent a s) * x s) := by
+          rw [← columnContent_mul_normalizeColumnEntries a i s]
+          ac_rfl
+        _ = _ := by rw [factor]
+    refine ⟨common * m,y,Int.mul_ne_zero commonNonzero nonzero,fun i => ?_⟩
+    rw [scaled,dot_scale_right,eq i,Int.mul_assoc]
+  · rintro ⟨m,x,nonzero,eq⟩
+    exact ⟨m,fun s => columnContent a s * x s,nonzero,fun i =>
+      (dot_normalizeColumnEntries_mul_content a i x).trans (eq i)⟩
+
+/-- Saturate the original system, remove column content, and run the affine incidence check. -/
+def normalizedIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
+  system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent
+
+private theorem rationallySoluble_of_threshold_none (system : CongruenceSystem)
+    (unbounded : system.threshold = none) : system.RationallySoluble := by
+  obtain ⟨m,x,odd,eq⟩ := (threshold_none_iff _ _ _ _).mp unbounded
+  exact ⟨m,x,by omega,fun i => eq i (List.mem_finRange i)⟩
+
+/-- After rational exclusion, the normalized incidence weight bounds the original obstruction order. -/
+theorem threshold_normalized_incidence_weight_bound (system : CongruenceSystem) (base : Nat)
+    (checked : (system.normalizedIncidenceProfile (base+1)).checked = true)
+    (excluded : ¬ system.RationallySoluble)
+    (e : Nat) (finite : system.threshold = some e) (started : base+1 ≤ e) :
+    2^e ≤ (system.normalizedIncidenceProfile (base+1)).maxTargetWeight := by
+  let first := system.saturateAffine
+  let normalized := first.normalizeColumns
+  have firstThreshold : first.threshold = some e := system.saturateAffine_threshold.trans finite
+  have soluble := (threshold_eq_some_iff e _ _ first.matrix first.target).mp firstThreshold
+  have transferred := soluble_normalizeColumnEntries e first.matrix first.target soluble.1
+  have allowed := (threshold_valid e _ _ normalized.matrix normalized.target).mp transferred
+  cases endpoint : normalized.threshold with
+  | none =>
+    exact (excluded ((saturateAffine_rationallySoluble_iff system).mp
+      ((normalizeColumns_rationallySoluble_iff first).mp
+        (rationallySoluble_of_threshold_none normalized endpoint)))).elim
+  | some f =>
+    change Allows normalized.threshold e at allowed
+    rw [endpoint] at allowed
+    have le : e ≤ f := allowed
+    have bound := threshold_affine_incidence_weight_bound normalized base checked f endpoint (Nat.le_trans started le)
+    exact Nat.le_trans (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) le) bound
+
+/-- A congruence at the tested exponent gives a rational solution when it exceeds the checked weight. -/
+theorem rationallySoluble_of_normalized_incidence (system : CongruenceSystem) (base : Nat)
+    (checked : (system.normalizedIncidenceProfile (base+1)).checked = true)
+    (weight : (system.normalizedIncidenceProfile (base+1)).maxTargetWeight < 2^(base+1))
+    (modular : Soluble (base+1) (List.finRange system.rowCount) system.matrix system.target) :
+    system.RationallySoluble := by
+  apply Classical.byContradiction
+  intro excluded
+  cases endpoint : system.threshold with
+  | none => exact excluded (rationallySoluble_of_threshold_none system endpoint)
+  | some e =>
+    have allowed : Allows system.threshold (base+1) := (threshold_valid _ _ _ _ _).mp modular
+    rw [endpoint] at allowed
+    have started : base+1 ≤ e := allowed
+    have bound := threshold_normalized_incidence_weight_bound system base checked excluded e endpoint started
+    have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) started
+    exact (Nat.not_le_of_lt weight) (Nat.le_trans compare bound)
+
 end CongruenceSystem
 
 /-- Exact threshold after exhausting unit leaves and odd signed pairs. -/

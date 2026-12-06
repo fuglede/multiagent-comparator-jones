@@ -582,6 +582,52 @@ private theorem rowContent_dvd {xs : List Int} {x : Int} (hx : x ∈ xs) : rowCo
     · exact Int.gcd_dvd_left ..
     · exact Int.dvd_trans (Int.gcd_dvd_right ..) (ih member)
 
+/-- Common factor of a column, with factor one for a zero column. -/
+def columnContent (a : Fin r → Fin c → Int) (s : Fin c) : Int :=
+  let content := rowContent ((List.finRange r).map (fun i => a i s))
+  if content = 0 then 1 else content
+
+theorem columnContent_ne_zero (a : Fin r → Fin c → Int) (s : Fin c) :
+    columnContent a s ≠ 0 := by
+  dsimp only [columnContent]
+  split <;> simp_all
+
+theorem columnContent_dvd (a : Fin r → Fin c → Int) (i : Fin r) (s : Fin c) :
+    columnContent a s ∣ a i s := by
+  dsimp only [columnContent]
+  split
+  · simp
+  · exact rowContent_dvd (List.mem_map_of_mem (List.mem_finRange i))
+
+/-- Divide each column by its nonzero common factor, preserving zero columns. -/
+def normalizeColumnEntries (a : Fin r → Fin c → Int) : Fin r → Fin c → Int :=
+  let contents := tabulate (columnContent a)
+  fun i s => a i s / contents s
+
+theorem columnContent_mul_normalizeColumnEntries (a : Fin r → Fin c → Int)
+    (i : Fin r) (s : Fin c) : columnContent a s * normalizeColumnEntries a i s = a i s := by
+  simp only [normalizeColumnEntries,tabulate_eq]
+  exact Int.mul_ediv_cancel' (columnContent_dvd a i s)
+
+theorem dot_normalizeColumnEntries_mul_content (a : Fin r → Fin c → Int) (i : Fin r)
+    (x : Fin c → Int) :
+    dot (List.finRange c) (normalizeColumnEntries a i) (fun s => columnContent a s * x s) =
+      dot (List.finRange c) (a i) x := by
+  unfold dot
+  congr 1
+  apply List.map_congr_left
+  intro s _
+  rw [← Int.mul_assoc,Int.mul_comm (normalizeColumnEntries a i s),columnContent_mul_normalizeColumnEntries]
+
+/-- Multiplying every unknown by its column factor preserves a modular solution. -/
+theorem soluble_normalizeColumnEntries (j : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (soluble : Soluble j (List.finRange r) a b) :
+    Soluble j (List.finRange r) (normalizeColumnEntries a) b := by
+  obtain ⟨x,eq⟩ := soluble
+  exact ⟨fun s => columnContent a s * x s, fun i hi => by
+    rw [dot_normalizeColumnEntries_mul_content]
+    exact eq i hi⟩
+
 private def oddContent (xs : List Int) : Int :=
   let d := rowContent xs
   if odd d then d else 1
