@@ -2332,3 +2332,31 @@ normalized incidence probes pass at modulus two with weight one.
 Evaluating explicit separating functionals on the packed input
 also detects the obstruction modulo two in both orientations,
 so the lift theorem’s modular hypothesis fails for these probes.
+
+## Repeating column normalization
+
+A signed reduction can create a column whose entries have a new
+common factor. Alternate normalization and exact sparse reduction
+while the combined dimensions decrease, and normalize once more at
+the end. Lean proves that the result preserves rational solvability,
+that every original modular solution carries over at its original
+exponent, and that another exact sparse pass leaves the result fixed.
+The rank-five incidence checker retains any successful earlier
+weight bound when it tries the repeated pass.
+[Repeated normalization and weight bound](../Proofs/TwoPowerCongruenceSaturation.lean)
+
+In the five-row audit, each of four variables starts with two copies.
+The first three rows equate the sums of consecutive pairs, and the
+last two rows sum all eight unknowns. Deduplication and signed
+reduction leave one column with entries `0, 0, 0, 4, 4`. The
+mod-two incidence check fails at that stage. Normalizing again and
+substituting a unit leaf gives weight zero when both final targets
+are `2`, and Lean proves the rational lift from the mod-two solution.
+The original threshold is one. With final targets `2` and `-2`,
+Lean proves rational exclusion and the same original threshold.
+The repeated incidence check gives weight four, which bounds the
+original obstruction order of two.
+
+Focused builds, kernel replay, the permitted-axiom audit, and task
+lint passed. The previous figure-eight incidence and modular
+witness checks also passed.

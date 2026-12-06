@@ -428,46 +428,75 @@ theorem normalizeColumns_rationallySoluble_iff (system : CongruenceSystem) :
     exact ⟨m,fun s => columnContent a s * x s,nonzero,fun i =>
       (dot_normalizeColumnEntries_mul_content a i x).trans (eq i)⟩
 
-private def duplicateIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
-  let before := system.affineIncidenceProfile baseExponent
+private theorem normalizeColumns_allows (system : CongruenceSystem) (j : Nat)
+    (allowed : Allows system.threshold j) : Allows system.normalizeColumns.threshold j := by
+  have soluble := (threshold_valid j _ _ system.matrix system.target).mpr allowed
+  exact (threshold_valid j _ _ _ _).mp
+    (soluble_normalizeColumnEntries j system.matrix system.target soluble)
+
+private def normalizedColumnPass (system : CongruenceSystem) : CongruenceSystem :=
+  system.normalizeColumns.saturateDuplicateColumns
+
+/-- Alternate column normalization and exact sparse reductions while the dimensions decrease.
+Apply the final normalization even when it leaves the dimensions unchanged. -/
+def saturateNormalizedColumns (system : CongruenceSystem) : CongruenceSystem :=
+  (saturateWith normalizedColumnPass system).normalizeColumns
+
+private theorem normalizedColumnPass_allows (system : CongruenceSystem) (j : Nat)
+    (allowed : Allows system.threshold j) : Allows (normalizedColumnPass system).threshold j := by
+  rw [normalizedColumnPass,saturateDuplicateColumns_threshold]
+  exact normalizeColumns_allows system j allowed
+
+private theorem saturateWith_normalizedColumnPass_allows (system : CongruenceSystem) (j : Nat) :
+    Allows system.threshold j → Allows (saturateWith normalizedColumnPass system).threshold j := by
+  fun_induction saturateWith normalizedColumnPass system
+  · rename_i system next decreases ih
+    exact fun allowed => ih (normalizedColumnPass_allows system j allowed)
+  · exact id
+
+/-- Every solution of the original congruence carries over at the same exponent. -/
+theorem saturateNormalizedColumns_allows (system : CongruenceSystem) (j : Nat)
+    (allowed : Allows system.threshold j) : Allows system.saturateNormalizedColumns.threshold j :=
+  normalizeColumns_allows _ j (saturateWith_normalizedColumnPass_allows system j allowed)
+
+private theorem saturateWith_normalizedColumnPass_rationallySoluble_iff (system : CongruenceSystem) :
+    (saturateWith normalizedColumnPass system).RationallySoluble ↔ system.RationallySoluble := by
+  fun_induction saturateWith normalizedColumnPass system
+  · rename_i system next decreases ih
+    exact ih.trans ((saturateDuplicateColumns_rationallySoluble_iff system.normalizeColumns).trans
+      (normalizeColumns_rationallySoluble_iff system))
+  · rfl
+
+/-- Repeated content removal and sparse reduction preserve rational solvability. -/
+theorem saturateNormalizedColumns_rationallySoluble_iff (system : CongruenceSystem) :
+    system.saturateNormalizedColumns.RationallySoluble ↔ system.RationallySoluble :=
+  (normalizeColumns_rationallySoluble_iff _).trans
+    (saturateWith_normalizedColumnPass_rationallySoluble_iff system)
+
+/-- The final normalized system admits no further exact column and affine reductions. -/
+theorem saturateNormalizedColumns_saturateDuplicateColumns (system : CongruenceSystem) :
+    system.saturateNormalizedColumns.saturateDuplicateColumns = system.saturateNormalizedColumns := by
+  let terminal := saturateWith normalizedColumnPass system
+  rcases saturateWith_smaller_or_equal duplicateColumnPass terminal.normalizeColumns with smaller | same
+  · have stalled := saturateWith_stalled normalizedColumnPass system
+    exact (stalled (show (normalizedColumnPass terminal).size < terminal.size from smaller)).elim
+  · exact same
+
+private def improveIncidenceProfile (before : IncidenceProfile) (candidate : Unit → IncidenceProfile) :
+    IncidenceProfile :=
   if before.checked = true ∧ before.maxTargetWeight = 0 then before else
-    let after := system.saturateDuplicateColumns.affineIncidenceProfile baseExponent
+    let after := candidate ()
     if after.checked = true ∧ (before.checked = false ∨ after.maxTargetWeight < before.maxTargetWeight) then
       after
     else before
 
-private theorem threshold_duplicate_incidence_weight_bound (system : CongruenceSystem) (base : Nat)
-    (checked : (system.duplicateIncidenceProfile (base+1)).checked = true)
-    (e : Nat) (finite : system.threshold = some e) (started : base+1 ≤ e) :
-    2^e ≤ (system.duplicateIncidenceProfile (base+1)).maxTargetWeight := by
-  dsimp only [duplicateIncidenceProfile] at checked ⊢
+private theorem improveIncidenceProfile_le_of_checked (before : IncidenceProfile)
+    (candidate : Unit → IncidenceProfile) (checked : before.checked = true) :
+    (improveIncidenceProfile before candidate).checked = true ∧
+      (improveIncidenceProfile before candidate).maxTargetWeight ≤ before.maxTargetWeight := by
+  dsimp only [improveIncidenceProfile]
   split
-  · rename_i done
-    exact threshold_affine_incidence_weight_bound system base done.1 e finite started
-  · rename_i nonzeroOrUnchecked
-    rw [ite_eq_right nonzeroOrUnchecked] at checked
-    split
-    · rename_i improve
-      exact threshold_affine_incidence_weight_bound system.saturateDuplicateColumns base improve.1 e
-        (system.saturateDuplicateColumns_threshold.trans finite) started
-    · rename_i keep
-      have beforeChecked : (system.affineIncidenceProfile (base+1)).checked = true := by
-        simpa only [keep,ite_false] using checked
-      exact threshold_affine_incidence_weight_bound system base beforeChecked e finite started
-
-/-- Saturate, remove column content, and check incidence before and after removing duplicate columns. -/
-def normalizedIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
-  system.saturateAffine.normalizeColumns.duplicateIncidenceProfile baseExponent
-
-/-- Removing duplicate columns can improve the profile while preserving an available weight bound. -/
-theorem normalizedIncidenceProfile_le_of_affine_checked (system : CongruenceSystem) (baseExponent : Nat)
-    (checked : (system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent).checked = true) :
-    let before := system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent
-    (system.normalizedIncidenceProfile baseExponent).checked = true ∧
-      (system.normalizedIncidenceProfile baseExponent).maxTargetWeight ≤ before.maxTargetWeight := by
-  dsimp only [normalizedIncidenceProfile,duplicateIncidenceProfile]
-  split
-  · simp only [checked,Nat.le_refl,and_self]
+  · exact ⟨checked,Nat.le_refl _⟩
   · split
     · rename_i improve
       refine ⟨improve.1,Nat.le_of_lt (improve.2.resolve_left ?_)⟩
@@ -475,10 +504,73 @@ theorem normalizedIncidenceProfile_le_of_affine_checked (system : CongruenceSyst
       decide
     · exact ⟨checked,Nat.le_refl _⟩
 
+private theorem le_improveIncidenceProfile_of_checked (before : IncidenceProfile)
+    (candidate : Unit → IncidenceProfile) (order : Nat)
+    (first : before.checked = true → order ≤ before.maxTargetWeight)
+    (later : (candidate ()).checked = true → order ≤ (candidate ()).maxTargetWeight)
+    (checked : (improveIncidenceProfile before candidate).checked = true) :
+    order ≤ (improveIncidenceProfile before candidate).maxTargetWeight := by
+  dsimp only [improveIncidenceProfile] at checked ⊢
+  split
+  · rename_i done
+    exact first done.1
+  · rename_i nonzeroOrUnchecked
+    rw [ite_eq_right nonzeroOrUnchecked] at checked
+    split
+    · rename_i improve
+      exact later improve.1
+    · rename_i keep
+      exact first (by simpa only [ite_eq_right keep] using checked)
+
+private def duplicateIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
+  improveIncidenceProfile (system.affineIncidenceProfile baseExponent)
+    (fun _ => system.saturateDuplicateColumns.affineIncidenceProfile baseExponent)
+
+private theorem threshold_duplicate_incidence_weight_bound (system : CongruenceSystem) (base : Nat)
+    (checked : (system.duplicateIncidenceProfile (base+1)).checked = true)
+    (e : Nat) (finite : system.threshold = some e) (started : base+1 ≤ e) :
+    2^e ≤ (system.duplicateIncidenceProfile (base+1)).maxTargetWeight :=
+  le_improveIncidenceProfile_of_checked _ _ (2^e)
+    (fun first => threshold_affine_incidence_weight_bound system base first e finite started)
+    (fun later => threshold_affine_incidence_weight_bound system.saturateDuplicateColumns base later e
+      (system.saturateDuplicateColumns_threshold.trans finite) started) checked
+
+/-- Compare the incidence profiles from one normalization and from repeated normalization. -/
+def normalizedIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
+  let first := system.saturateAffine.normalizeColumns
+  improveIncidenceProfile (first.duplicateIncidenceProfile baseExponent)
+    (fun _ => first.saturateNormalizedColumns.affineIncidenceProfile baseExponent)
+
+/-- Repeating normalization preserves a successful first affine weight bound. -/
+theorem normalizedIncidenceProfile_le_of_affine_checked (system : CongruenceSystem) (baseExponent : Nat)
+    (checked : (system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent).checked = true) :
+    let before := system.saturateAffine.normalizeColumns.affineIncidenceProfile baseExponent
+    (system.normalizedIncidenceProfile baseExponent).checked = true ∧
+      (system.normalizedIncidenceProfile baseExponent).maxTargetWeight ≤ before.maxTargetWeight := by
+  have first := improveIncidenceProfile_le_of_checked _
+    (fun _ => system.saturateAffine.normalizeColumns.saturateDuplicateColumns.affineIncidenceProfile baseExponent)
+    checked
+  have final := improveIncidenceProfile_le_of_checked _
+    (fun _ => system.saturateAffine.normalizeColumns.saturateNormalizedColumns.affineIncidenceProfile baseExponent)
+    first.1
+  exact ⟨final.1,Nat.le_trans final.2 first.2⟩
+
 private theorem rationallySoluble_of_threshold_none (system : CongruenceSystem)
     (unbounded : system.threshold = none) : system.RationallySoluble := by
   obtain ⟨m,x,odd,eq⟩ := (threshold_none_iff _ _ _ _).mp unbounded
   exact ⟨m,x,by omega,fun i => eq i (List.mem_finRange i)⟩
+
+private theorem order_le_of_reduced_threshold (reduced : CongruenceSystem) (base e weight : Nat)
+    (allowed : Allows reduced.threshold e) (started : base+1 ≤ e) (excluded : ¬ reduced.RationallySoluble)
+    (bound : ∀ f, reduced.threshold = some f → base+1 ≤ f → 2^f ≤ weight) :
+    2^e ≤ weight := by
+  cases endpoint : reduced.threshold with
+  | none => exact (excluded (rationallySoluble_of_threshold_none reduced endpoint)).elim
+  | some f =>
+    rw [endpoint] at allowed
+    have le : e ≤ f := allowed
+    exact Nat.le_trans (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) le)
+      (bound f endpoint (Nat.le_trans started le))
 
 /-- After rational exclusion, the normalized incidence weight bounds the original obstruction order. -/
 theorem threshold_normalized_incidence_weight_bound (system : CongruenceSystem) (base : Nat)
@@ -489,20 +581,22 @@ theorem threshold_normalized_incidence_weight_bound (system : CongruenceSystem) 
   let first := system.saturateAffine
   let normalized := first.normalizeColumns
   have firstThreshold : first.threshold = some e := system.saturateAffine_threshold.trans finite
-  have soluble := (threshold_eq_some_iff e _ _ first.matrix first.target).mp firstThreshold
-  have transferred := soluble_normalizeColumnEntries e first.matrix first.target soluble.1
-  have allowed := (threshold_valid e _ _ normalized.matrix normalized.target).mp transferred
-  cases endpoint : normalized.threshold with
-  | none =>
-    exact (excluded ((saturateAffine_rationallySoluble_iff system).mp
-      ((normalizeColumns_rationallySoluble_iff first).mp
-        (rationallySoluble_of_threshold_none normalized endpoint)))).elim
-  | some f =>
-    change Allows normalized.threshold e at allowed
-    rw [endpoint] at allowed
-    have le : e ≤ f := allowed
-    have bound := threshold_duplicate_incidence_weight_bound normalized base checked f endpoint (Nat.le_trans started le)
-    exact Nat.le_trans (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) le) bound
+  have firstAllowed : Allows first.threshold e := by rw [firstThreshold]; exact Nat.le_refl _
+  have allowed := normalizeColumns_allows first e firstAllowed
+  have rationallyExcluded : ¬ normalized.RationallySoluble :=
+    fun h => excluded ((saturateAffine_rationallySoluble_iff system).mp
+      ((normalizeColumns_rationallySoluble_iff first).mp h))
+  apply le_improveIncidenceProfile_of_checked _ _ (2^e) _ _ checked
+  · intro firstChecked
+    exact order_le_of_reduced_threshold normalized base e _ allowed started rationallyExcluded
+      (fun f endpoint within => threshold_duplicate_incidence_weight_bound normalized base firstChecked f endpoint within)
+  · intro finalChecked
+    let final := normalized.saturateNormalizedColumns
+    have finalExcluded : ¬ final.RationallySoluble :=
+      fun h => rationallyExcluded ((saturateNormalizedColumns_rationallySoluble_iff normalized).mp h)
+    exact order_le_of_reduced_threshold final base e _ (normalized.saturateNormalizedColumns_allows e allowed)
+      started finalExcluded (fun f endpoint within =>
+        threshold_affine_incidence_weight_bound final base finalChecked f endpoint within)
 
 /-- A congruence at the tested exponent gives a rational solution when it exceeds the checked weight. -/
 theorem rationallySoluble_of_normalized_incidence (system : CongruenceSystem) (base : Nat)
