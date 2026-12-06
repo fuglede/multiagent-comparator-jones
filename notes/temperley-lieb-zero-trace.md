@@ -784,3 +784,16 @@ unrestricted challenge remains open.
 The three-block exclusion, Laurent transfer, and unit-diagram
 certificate passed targeted kernel replay. The axiom audit found
 only permitted axioms.
+
+## Reidemeister reduction of a shorter representative
+
+`GaussReidemeisterReduction.lean` checks curl and bigon deletions and
+triangle moves on oriented Gauss codes. The bigon and triangle checks
+trace the boundary and check the turns in the local half-edge orders.
+`EKTClaspUnknotReduction.lean` reads the Gauss code from the 25-crossing
+clasp diagram, checks its single circuit and unit Jones polynomial, and
+replays 28 moves to the empty Gauss code. The certificate is in the
+diagram model. Transport to the challenge's Markov equivalence relation
+and the knot type of the original 31-crossing representative remain open.
+Targeted kernel replay and the permitted-axiom audit passed for the
+reduction and its unit Jones coefficient.
