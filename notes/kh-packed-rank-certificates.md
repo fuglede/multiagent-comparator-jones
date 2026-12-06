@@ -1369,3 +1369,31 @@ and both certificate outcomes. Modulo four, the solver gives
 coefficients [-1] at cutoff zero and weights [2,0] at cutoff one
 on the negative stabilization. On the unknot, the solver also
 gives a boundary at cutoff zero and an obstruction at cutoff one.
+
+## Exact congruence threshold
+
+One elimination computes the greatest soluble exponent or determines
+that every exponent is soluble. An odd pivot clears its column by
+integer row operations. The exact algorithm divides an eliminated
+row by its common content when that content is odd. Each pivot
+removes a row. When all matrix entries and targets are even,
+halving the data preserves solvability with the exponent shifted
+by one. An odd target in an even matrix gives threshold zero.
+[Exact elimination](../Proofs/TwoPowerCongruenceSolver.lean)
+
+Lean proves that the uncapped result is equivalent to an exact
+solution with a common odd denominator. For the canonical braid
+matrix, this is equivalent to an integral cycle above the cutoff
+with odd canonical coordinate. In particular any rationally excluded
+cutoff of a knot braid has a finite threshold. In the positive
+width-four discrepancy, the computed threshold is the exponent of
+the cyclic two-primary upper cohomology. The independent boundary
+and obstruction checkers can certify a finite output at adjacent
+exponents.
+[Braid threshold and order](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Lean 4.36.0 compiled and kernel-replayed both modules. The bounded
+evaluator examples covered empty matrices, even obstructions,
+halving, and odd pivots with and without a finite threshold. The
+unknot and its negative stabilization both gave an uncapped
+threshold at cutoff zero and threshold zero at cutoff one.

@@ -422,4 +422,145 @@ theorem positive_upper_order_two_of_modFour_obstruction (b : Braid) (knot : IsKn
     exact absent ((profile 2).mpr (by omega))
   exact ⟨g,cycle,by simpa only [kZero,Int.pow_succ,Int.pow_zero,Int.one_mul] using period⟩
 
+/-- Compute the greatest exponent admitting a boundary in the lower
+quantum quotient. An absent value means all exponents are admitted. -/
+def canonicalLowerCongruenceThreshold (b : Braid) (cutoff : Int) : Option Nat :=
+  TwoPowerCongruence.threshold _ _ (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+private theorem canonicalLowerBoundaryModTwoPower_iff_soluble (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (j : Nat) :
+    canonicalLowerBoundaryModTwoPower b cutoff j ↔
+      TwoPowerCongruence.Soluble j (List.finRange _) (lowerMatrix b cutoff) (lowerTarget b cutoff) := by
+  constructor
+  · intro boundary
+    have left := (canonicalLowerBoundaryModTwoPower_iff_solver b knot cutoff j).mp boundary
+    have valid := TwoPowerCongruence.solve_valid j _ _ (lowerMatrix b cutoff) (lowerTarget b cutoff)
+    cases result : TwoPowerCongruence.solve j _ _ (lowerMatrix b cutoff) (lowerTarget b cutoff) with
+    | inl x =>
+      rw [result] at valid
+      exact ⟨x,valid⟩
+    | inr w => simp [solveCanonicalLowerCongruence,result] at left
+  · rintro ⟨x,h⟩
+    apply canonicalLowerBoundaryModTwoPower_of_check b cutoff j (List.ofFn x)
+    unfold checkCanonicalLowerCongruence
+    rw [Bool.and_eq_true, beq_iff_eq, List.length_ofFn, List.all_eq_true]
+    refine ⟨rfl, fun t ht => ?_⟩
+    obtain ⟨i,rfl⟩ := coordinate_exists _ ht
+    rw [lowerMatrix_apply,beq_iff_eq]
+    exact Int.dvd_iff_emod_eq_zero.mp (h i (List.mem_finRange i))
+
+theorem canonicalLowerCongruenceThreshold_spec (b : Braid) (knot : IsKnot b) (cutoff : Int) (j : Nat) :
+    canonicalLowerBoundaryModTwoPower b cutoff j ↔
+      TwoPowerCongruence.Allows (canonicalLowerCongruenceThreshold b cutoff) j :=
+  (canonicalLowerBoundaryModTwoPower_iff_soluble b knot cutoff j).trans
+    (TwoPowerCongruence.threshold_valid j ..)
+
+theorem canonicalLowerCongruenceThreshold_eq_some_iff (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (k : Nat) :
+    canonicalLowerCongruenceThreshold b cutoff = some k ↔
+      canonicalLowerBoundaryModTwoPower b cutoff k ∧ ¬ canonicalLowerBoundaryModTwoPower b cutoff (k+1) :=
+  (TwoPowerCongruence.threshold_eq_some_iff k ..).trans
+    (and_congr (canonicalLowerBoundaryModTwoPower_iff_soluble b knot cutoff k).symm
+      (not_congr (canonicalLowerBoundaryModTwoPower_iff_soluble b knot cutoff (k+1))).symm)
+
+/-- The boundary and obstruction checkers independently certify a finite
+threshold using the two adjacent exponents. -/
+theorem canonicalLowerCongruenceThreshold_of_checks (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (k : Nat) (coeffs weights : List Int)
+    (boundary : checkCanonicalLowerCongruence b cutoff k coeffs = true)
+    (obstruction : checkCanonicalLowerCongruenceObstruction b cutoff (k+1) weights = true) :
+    canonicalLowerCongruenceThreshold b cutoff = some k :=
+  (canonicalLowerCongruenceThreshold_eq_some_iff b knot cutoff k).mpr
+    ⟨canonicalLowerBoundaryModTwoPower_of_check b cutoff k coeffs boundary,
+      not_canonicalLowerBoundaryModTwoPower_of_check b knot cutoff (k+1) weights obstruction⟩
+
+open IntegralIdempotents (canonicalCoordinate canonicalCoordinate_canonicalVector
+  canonicalCoordinate_integralSpecialization integralSpecialization_canonicalVector)
+open UnreducedCube (parity)
+
+/-- An unbounded congruence threshold is equivalent to an integral cycle
+above the cutoff with odd canonical coordinate. -/
+theorem canonicalLowerCongruenceThreshold_none_iff (b : Braid) (knot : IsKnot b) (cutoff : Int) :
+    canonicalLowerCongruenceThreshold b cutoff = none ↔
+      ∃ z : State b.word → Int, integralSupportedAbove cutoff z ∧
+        integralSpecialization z = (fun _ => 0) ∧ parity (canonicalCoordinate b.word z) = true := by
+  constructor
+  · intro h
+    obtain ⟨m,x,oddM,exactEq⟩ := (TwoPowerCongruence.threshold_none_iff _ _ _ _).mp h
+    let w := readLowerCoefficients b cutoff (List.ofFn x)
+    let z (t : State b.word) := m * canonicalVector b.word t - integralSpecialization w t
+    have degree : projectHomological (-1) w = w := by
+      funext t
+      by_cases source : t ∈ canonicalLowerSources b cutoff
+      · have d := ((canonicalLowerSources_mem b cutoff t).mp source).1
+        exact ite_eq_left d
+      · have zero : w t = 0 := by simp [w,readLowerCoefficients,source]
+        simp [projectHomological,zero]
+    have zHigh : integralSupportedAbove cutoff z := by
+      intro t ht
+      by_cases tDegree : t.bidegree.1 = 0
+      · have mem := (canonicalLowerTargets_mem b cutoff t).mpr ⟨tDegree,ht⟩
+        obtain ⟨i,rfl⟩ := coordinate_exists _ mem
+        change m * canonicalVector b.word _ - integralSpecialization w _ = 0
+        rw [show w = readLowerCoefficients b cutoff (List.ofFn x) from rfl, lowerMatrix_apply]
+        rw [exactEq i (List.mem_finRange i)]
+        change m * canonicalVector b.word _ - m * canonicalVectorValue b.word _ = 0
+        rw [canonicalVectorValue_eq,Int.sub_self]
+      · have zero : integralSpecialization w t = 0 := by
+          conv => lhs; rw [← degree,integralSpecialization_projectHomological]
+          exact ite_eq_right (fun h => tDegree (by simpa using h))
+        simp [z,zero,canonicalVector_eq_zero_off_degree_zero tDegree]
+    refine ⟨z,zHigh,?_,?_⟩
+    · change integralSpecialization (fun t => m * canonicalVector b.word t - integralSpecialization w t) = _
+      rw [integralSpecialization_difference,integralSpecialization_scale,
+        integralSpecialization_canonicalVector,integralSpecialization_square]
+      funext t
+      simp
+    · have value : canonicalCoordinate b.word z = m := by
+        have calcValue : canonicalCoordinate b.word z =
+            m * canonicalCoordinate b.word (canonicalVector b.word) - canonicalCoordinate b.word (integralSpecialization w) := by
+          simp only [z,canonicalCoordinate,Int.sub_mul,sum_sub_map,Int.mul_assoc,mul_sum_map]
+        rw [calcValue,canonicalCoordinate_canonicalVector,canonicalCoordinate_integralSpecialization,
+          Int.mul_one,Int.sub_zero]
+      rw [value]
+      simp [parity,oddM]
+  · rintro ⟨z,high,closed,odd⟩
+    cases t : canonicalLowerCongruenceThreshold b cutoff with
+    | none => rfl
+    | some k =>
+      have highMod : canonicalAboveModTwoPower b cutoff (k+1) :=
+        ⟨z,high,odd,fun t => by rw [congrFun closed t]; exact Int.dvd_zero _⟩
+      have boundary := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff k).mp highMod
+      have yes := (canonicalLowerCongruenceThreshold_spec b knot cutoff (k+1)).mp boundary
+      rw [t] at yes
+      exact (Nat.not_succ_le_self k yes).elim
+
+/-- Rational exclusion gives a finite lower congruence threshold in
+every quantum cutoff of a knot braid. -/
+theorem canonicalLowerCongruenceThreshold_finite_of_rational_exclusion (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (excluded : ¬ rationalCanonicalClassAbove b cutoff) :
+    ∃ k, canonicalLowerCongruenceThreshold b cutoff = some k := by
+  cases t : canonicalLowerCongruenceThreshold b cutoff with
+  | none =>
+    obtain ⟨z,high,closed,odd⟩ := (canonicalLowerCongruenceThreshold_none_iff b knot cutoff).mp t
+    exact (excluded (rationalClassAbove_of_odd_integral_cycle b cutoff z closed high odd)).elim
+  | some k => exact ⟨k,rfl⟩
+
+/-- In the positive scalar discrepancy, the computed threshold is
+the exponent of the cyclic two-primary upper cohomology. -/
+theorem positive_upper_order_of_congruenceThreshold (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0) :
+    ∃ (e : Nat) (g : State b.word → Int), canonicalLowerCongruenceThreshold b 2 = some e ∧
+      0 < e ∧ IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ (2 : Int)^e ∣ m := by
+  obtain ⟨k,g,cycle,period,profile⟩ :=
+    positive_upper_canonical_lower_congruence_profile b knot unit table ten binary rational
+  have computed := (canonicalLowerCongruenceThreshold_eq_some_iff b knot 2 (k+1)).mpr
+    ⟨(profile (k+1)).mpr (Nat.le_refl _), fun h => (Nat.not_succ_le_self (k+1)) ((profile (k+2)).mp h)⟩
+  exact ⟨k+1,g,computed,by omega,cycle,period⟩
+
 end Jones.Khovanov.RationalBarNatan
