@@ -41,7 +41,7 @@ theorem integralSpecialization_apply (v : State word → Int) (t : State word) :
   rw [← sum_add_map, mul_sum_map]
   simp only [signedEdge_eq_integral]
 
-private theorem sum_states_supported (bits : Fin word.length → Bool) (f : State word → Int)
+theorem sum_states_supported (bits : Fin word.length → Bool) (f : State word → Int)
     (off : ∀ t, t.bits ≠ bits → f t = 0) :
     ((states word).map f).sum = ((fiber word bits).map f).sum := by
   letI : DecidableEq (Fin word.length → Bool) := fun _ _ => Classical.propDecidable _

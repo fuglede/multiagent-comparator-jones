@@ -1071,3 +1071,37 @@ The three new modules passed targeted builds and kernel replay with
 Lean 4.36.0. The axiom audit verified the permitted set. The small
 checks included the one-strand unknot, the reflected trefoil
 bidegree condition, and the orientation sign on a three-bit state.
+
+## Integral mirror pairing for the Bar–Natan specialization
+
+At (H=1), the Frobenius trace takes (1) to (0) and (X) to
+(1). On an unmarked circle its matrix in the basis (1,X) has
+rows ((0,1)) and ((1,1)). On the marked circle it pairs the
+fixed copy of (X) with itself. Lean checks the merge and split
+adjunction for these forms in both the unmarked and marked cases.
+For an actual braid saddle, fixing the passive colors leaves a list
+of admissible labels on the incident circles with multiplicity one.
+This reduces the full matrix adjunction to the local trace identity.
+[Local pairing](../Proofs/KhovanovMirrorTrace.lean)
+[Incident label enumeration](../Proofs/KhovanovMirrorTraceSaddle.lean)
+[Saddle adjunction](../Proofs/KhovanovMirrorTraceEdge.lean)
+
+The previous cube orientation gauge makes these forms adjoint for
+the signed integral differential at (H=1). The trace pairs only
+states whose quantum degrees sum to at most zero after mirroring.
+The inverse trace form on an unmarked circle has rows ((-1,1)) and
+((1,0)). Tensor contraction over the actual reduced state lists
+gives both inverse identities over (mathbb Z). The support bound
+for the inverse has the opposite inequality, so a coordinate
+functional supported in degrees at most (q) becomes a mirror
+cochain of filtration at least (-q).
+[Signed chain pairing](../Proofs/KhovanovMirrorDeformedPairing.lean)
+[Filtered inverse pairing](../Proofs/KhovanovMirrorTraceInverse.lean)
+
+This supplies the chain-level duality needed for the comparison of
+rational canonical filtration levels. That homology-level comparison
+and the transfer of width-four multiplicities remain open in this
+development. The targeted builds and kernel replays passed in Lean
+4.36.0, and the audited statements use only permitted axioms. The
+small checks cover a marked merge and split and evaluate the inverse
+pairing on the one-strand unknot.

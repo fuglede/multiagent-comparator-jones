@@ -125,24 +125,33 @@ private theorem tensor_labeling_product (rows : ResolvedRows n) {l : Labeling}
   simpa only [readColor, List.map_map, Function.comp_def] using
     congrArg (fun ls : Labeling => (ls.map fun p => f p.1 p.2).prod) read
 
-/-- Evaluating the idempotent coordinates of an expanded reduced
-labeling returns its original coordinate, including on the marked circle. -/
-theorem tensor_to_from (rows : ResolvedRows n) {s t : Labeling}
-    (hs : s ∈ labelings (closedComponents rows)) (ht : t ∈ labelings (closedComponents rows)) :
+/-- A tensor matrix may use a different local rule on the marked circle. -/
+def weightedTensor (matrix : List Vertex → Bool → Bool → Int) (cs : Components)
+    (u v : Vertex → Bool) : Int :=
+  (cs.map fun c => matrix c (u (c.headD mark)) (v (c.headD mark))).prod
+
+/-- Local inverse matrices contract to the identity over the reduced
+labeling list, with the marked circle fixed at X. -/
+theorem weightedTensor_inverse (rows : ResolvedRows n) {s t : Labeling}
+    (hs : s ∈ labelings (closedComponents rows)) (ht : t ∈ labelings (closedComponents rows))
+    (A B : List Vertex → Bool → Bool → Int)
+    (unmarked : ∀ c, c.contains mark = false → ∀ a b,
+      A c a false * B c false b + A c a true * B c true b = if a = b then 1 else 0)
+    (marked : ∀ c, c.contains mark = true → A c true true * B c true true = 1) :
     ((labelings (closedComponents rows)).map fun l =>
-      tensor toMonomial (closedComponents rows) (vertexColor s) (vertexColor l) *
-      tensor fromMonomial (closedComponents rows) (vertexColor l) (vertexColor t)).sum =
-       (if s = t then 1 else 0) := by
+      weightedTensor A (closedComponents rows) (vertexColor s) (vertexColor l) *
+      weightedTensor B (closedComponents rows) (vertexColor l) (vertexColor t)).sum =
+      (if s = t then 1 else 0) := by
   classical
   let cs := closedComponents rows
   let f (c : List Vertex) (x : Bool) :=
-    toMonomial (vertexColor s (c.headD mark)) x * fromMonomial x (vertexColor t (c.headD mark))
+    A c (vertexColor s (c.headD mark)) x * B c x (vertexColor t (c.headD mark))
   have product := sum_labeling_tensor cs f
   have pointwise (l : Labeling) (hl : l ∈ labelings cs) :
-      tensor toMonomial cs (vertexColor s) (vertexColor l) *
-        tensor fromMonomial cs (vertexColor l) (vertexColor t) =
+      weightedTensor A cs (vertexColor s) (vertexColor l) *
+        weightedTensor B cs (vertexColor l) (vertexColor t) =
       (l.map fun p => f p.1 p.2).prod := by
-    unfold tensor
+    unfold weightedTensor
     rw [tensor_multiply]
     exact tensor_labeling_product rows hl f
   rw [List.map_congr_left pointwise, product]
@@ -161,8 +170,9 @@ theorem tensor_to_from (rows : ResolvedRows n) {s t : Labeling}
       rw [ite_eq_left h]
       dsimp only [f]
       rw [sCol, tCol]
-      decide
-    · simpa only [ite_eq_right h, f] using to_from (vertexColor s (c.headD mark)) (vertexColor t (c.headD mark))
+      exact marked c h
+    · simpa only [ite_eq_right h, f] using
+        unmarked c (Bool.eq_false_iff.mpr h) (vertexColor s (c.headD mark)) (vertexColor t (c.headD mark))
   rw [List.map_congr_left localTerm]
   have delta (blocks : Components) :
       (blocks.map fun c => if vertexColor s (c.headD mark) = vertexColor t (c.headD mark) then 1 else (0 : Int)).prod =
@@ -182,5 +192,16 @@ theorem tensor_to_from (rows : ResolvedRows n) {s t : Labeling}
     exact List.map_congr_left (fun c hc => congrArg (c, ·) (same c hc))
   · rintro rfl c _
     rfl
+
+/-- Evaluating the idempotent coordinates of an expanded reduced
+labeling returns its original coordinate, including on the marked circle. -/
+theorem tensor_to_from (rows : ResolvedRows n) {s t : Labeling}
+    (hs : s ∈ labelings (closedComponents rows)) (ht : t ∈ labelings (closedComponents rows)) :
+    ((labelings (closedComponents rows)).map fun l =>
+      tensor toMonomial (closedComponents rows) (vertexColor s) (vertexColor l) *
+      tensor fromMonomial (closedComponents rows) (vertexColor l) (vertexColor t)).sum =
+       (if s = t then 1 else 0) := by
+  exact weightedTensor_inverse rows hs ht (fun _ => toMonomial) (fun _ => fromMonomial)
+    (fun _ _ => to_from) (fun _ _ => rfl)
 
 end Jones.Khovanov.IntegralIdempotents
