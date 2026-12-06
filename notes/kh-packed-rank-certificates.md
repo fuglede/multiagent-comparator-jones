@@ -1435,3 +1435,36 @@ stabilization's obstruction at cutoff one to the mirror and
 exclude the reflected witness at cutoff one from the soluble
 test at cutoff zero. The unknot gives a modular witness with
 nonzero binary upper class at cutoff zero.
+
+## Integral lift of the mirror witness
+
+A rational right inverse on the upper boundary space gives a
+common nonzero denominator for all integral upper torsion.
+If the binary upper homology vanishes in a homological degree,
+every integral class in that degree is twice another class.
+Dividing a class killed by a power of two in this way keeps it
+two-primary. Each division removes a factor of two from the
+common annihilator. The resulting odd annihilator and a power
+of two together force a two-primary class to vanish.
+[Common denominator](../Proofs/KhovanovRationalFiltrationScalarComparison.lean)
+[Two-primary saturation in a degree](../Proofs/KhovanovRankFiveTwoPrimaryUpperCut.lean)
+
+A homogeneous upper cocycle modulo 2^j can therefore lift inside
+the upper cut if the binary upper homology vanishes one degree
+higher. The transferred binary model shows this vanishing when
+ordinary support in the next degree is absent from the cut.
+In the mirror of the positive width-four discrepancy, ordinary
+homological degree one is absent. Odd integral degree-zero
+cocycles therefore realize the binary canonical level at
+quantum cutoff minus two. The modular degree-zero mirror
+witness at cutoff zero also lifts at that cutoff. Its integral
+canonical coordinate has exact valuation e, where 2^e is the
+cyclic two-primary upper order in the original orientation.
+Its binary upper class is nonzero, and every integral mirror
+cocycle above cutoff zero has coordinate divisible by 2^e.
+[Integral mirror witness](../Proofs/KhovanovMirrorUpperIntegralLift.lean)
+
+The affected Lean 4.36.0 modules were rebuilt and kernel-replayed.
+The new declarations use only the permitted axioms. A small
+kernel-checked example lifts the negative stabilization's mirror
+obstruction at cutoff zero and preserves its odd coordinate.

@@ -55,6 +55,99 @@ private theorem boundsAbove_of_odd_and_pow_two {n : Nat} {word : BraidWord n}
 private def PowerBound {n : Nat} {word : BraidWord n} (cutoff : Int) (k : Nat) (v : State word → Int) : Prop :=
   IntegralBoundsAbove cutoff (fun t => (2 : Int)^k * v t)
 
+open Pivot (Above BoundsAbove supportedIn zero)
+open BarNatanConjugation (monomialComplex)
+
+/-- Binary acyclicity in a specified homological degree of the upper cut. -/
+def BinaryUpperAcyclicInDegree (b : Braid) (cutoff degree : Int) : Prop :=
+  ∀ v : State b.word → Bool, Above (fun t => t.bidegree.2) cutoff v →
+    supportedIn (fun t => t.bidegree.1) degree v →
+    (monomialComplex b.word).d v = zero →
+    BoundsAbove (monomialComplex b.word) (fun t => t.bidegree.2) cutoff v
+
+private theorem upper_cycle_is_twice_mod_boundary (b : Braid) (knot : IsKnot b)
+    (cutoff degree : Int) (acyclic : BinaryUpperAcyclicInDegree b cutoff degree)
+    {u : State b.word → Int} (cycle : IntegralUpperCycleInDegree cutoff degree u) :
+    ∃ v : State b.word → Int, IntegralUpperCycleInDegree cutoff degree v ∧
+      IntegralBoundsAbove cutoff (fun t => u t - 2 * v t) := by
+  have twoZero : integralSpecialization u = fun t => 2 * (fun _ : State b.word => (0 : Int)) t := by
+    simpa only [Int.mul_zero] using cycle.2.2
+  obtain ⟨high,graded,closed⟩ :=
+    modTwo_upper_cycle_of_double b cutoff degree cycle.1 cycle.2.1 twoZero
+  obtain ⟨z,zHigh,w,wHigh,wEq⟩ :=
+    (modTwo_bounds_above_iff_divisible_by_two b knot cutoff cycle.1).mp
+      (acyclic (ReducedScalars.modTwo u) high graded closed)
+  let v := projectHomological degree z
+  let h := projectHomological (degree-1) w
+  have eq : integralSpecialization h = fun t => u t - 2 * v t := by
+    rw [show h = projectHomological (degree-1) w from rfl,integralSpecialization_projectHomological,
+      show degree-1+1 = degree by omega,wEq]
+    funext t
+    by_cases same : t.bidegree.1 = degree
+    · simp [projectHomological,v,same]
+    · simp [projectHomological,v,same,cycle.2.1 t same]
+  have vClosed : integralSpecialization v = fun _ => 0 := by
+    have comp := integralSpecialization_square h
+    rw [eq,integralSpecialization_difference,integralSpecialization_scale,cycle.2.2] at comp
+    funext t
+    have atT := congrFun comp t
+    change 0 - 2 * integralSpecialization v t = 0 at atT
+    omega
+  refine ⟨v,⟨fun t ht => by simp [v,projectHomological,zHigh t ht],
+      fun t ht => ite_eq_right ht,vClosed⟩,h,
+    fun t ht => by simp [h,projectHomological,wHigh t ht],eq⟩
+
+private theorem next_power_bounds_of_twice {n : Nat} {word : BraidWord n} {cutoff : Int}
+    {u v : State word → Int} (j : Nat) (hu : PowerBound cutoff j u)
+    (relation : IntegralBoundsAbove cutoff (fun t => u t - 2 * v t)) :
+    PowerBound cutoff (j+1) v := by
+  have diff := hu.sub (relation.mul ((2 : Int)^j))
+  have eq : (fun t => (2 : Int)^j * u t - (2 : Int)^j * (u t - 2 * v t)) =
+      fun t => (2 : Int)^(j+1) * v t := by
+    funext t
+    rw [Int.mul_sub,Int.pow_succ,Int.mul_assoc]
+    omega
+  change IntegralBoundsAbove cutoff (fun t => (2 : Int)^(j+1) * v t)
+  exact eq ▸ diff
+
+/-- If the binary upper homology vanishes in a degree, the integral
+upper cohomology in that degree has no nonzero two-primary class. -/
+theorem integral_boundsAbove_of_power_of_binary_acyclic_degree (b : Braid) (knot : IsKnot b)
+    (cutoff degree : Int) (acyclic : BinaryUpperAcyclicInDegree b cutoff degree)
+    {u : State b.word → Int} (cycle : IntegralUpperCycleInDegree cutoff degree u)
+    (j : Nat) (bound : IntegralBoundsAbove cutoff (fun t => (2 : Int)^j * u t)) :
+    IntegralBoundsAbove cutoff u := by
+  let Kills (a : Int) := ∀ v : State b.word → Int, IntegralUpperCycleInDegree cutoff degree v →
+    (∃ i : Nat, PowerBound cutoff i v) → IntegralBoundsAbove cutoff (fun t => a * v t)
+  obtain ⟨a,nonzero,uniform⟩ := exists_integral_upper_torsion_annihilator b knot cutoff
+  have kill : Kills a := by
+    rintro v _ ⟨i,atI⟩
+    exact uniform v ⟨(2 : Int)^i,Int.pow_ne_zero (by decide),atI⟩
+  obtain ⟨k,m,odd,factor⟩ := extract_odd_factor a nonzero
+  have reduce (k : Nat) : Kills ((2 : Int)^k * m) → Kills m := by
+    induction k with
+    | zero =>
+      intro killsZero
+      simpa only [Int.pow_zero,Int.one_mul] using killsZero
+    | succ k ih =>
+      intro killsSucc
+      apply ih
+      rintro x xCycle ⟨i,atI⟩
+      obtain ⟨y,yCycle,rel⟩ := upper_cycle_is_twice_mod_boundary b knot cutoff degree acyclic xCycle
+      have yTorsion := next_power_bounds_of_twice i atI rel
+      have yKilled := killsSucc y yCycle ⟨i+1,yTorsion⟩
+      have sum := (rel.mul ((2 : Int)^k * m)).add yKilled
+      have eq : (fun t => ((2 : Int)^k * m) * (x t - 2 * y t) + ((2 : Int)^(k+1) * m) * y t) =
+          fun t => ((2 : Int)^k * m) * x t := by
+        funext t
+        have product : ((2 : Int)^(k+1) * m) * y t = ((2 : Int)^k * m) * (2 * y t) := by
+          rw [Int.pow_succ]
+          ac_rfl
+        rw [Int.mul_sub,product,Int.sub_add_cancel]
+      exact eq ▸ sum
+  have oddBound := reduce k (factor ▸ kill) u cycle ⟨j,bound⟩
+  exact boundsAbove_of_odd_and_pow_two cutoff m odd oddBound j bound
+
 private theorem exists_uniform_two_primary_exponent (b : Braid) (knot : IsKnot b) (cutoff : Int)
     (acyclic : RationalFiltration.AcyclicAbove (fun t : State b.word => t.bidegree.2)
       (specializedDifferential b.word) cutoff) :
