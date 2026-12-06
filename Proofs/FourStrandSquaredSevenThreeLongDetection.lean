@@ -1,4 +1,4 @@
-import Proofs.FourStrandSquaredSevenThreeLongCheck
+import Proofs.FourStrandSquaredSevenPositionCycle
 
 /-! Lift the finite checks to the two alternating orders of seven runs. -/
 
@@ -84,26 +84,40 @@ private theorem dualTriple_members (i j k h : Fin 7) (ij : i.val < j.val) (jk : 
   revert i j k h
   decide +kernel
 
+/-- The first-to-first Jones obstruction at an ordered triple of longer positions. -/
+def SevenThreeLongExclusion (i j k : Fin 7) : Prop :=
+  ∀ (v : BraidWord 3) (a b c d e f g : KernelRun),
+    a.second = false → b.second = true → c.second = false →
+    d.second = true → e.second = false → f.second = true → g.second = false →
+    (∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies) →
+    (2 < (sevenSquaredSignedExponents a b c d e f g i).natAbs ∧
+      2 < (sevenSquaredSignedExponents a b c d e f g j).natAbs ∧
+      2 < (sevenSquaredSignedExponents a b c d e f g k).natAbs) →
+    (∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2) →
+    ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]) →
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient
+
+/-- Reuse an existing derivative certificate as a positional obstruction. -/
+theorem SevenThreeLongExclusion.of_derivative_check (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : sevenThreeLongSlice i j k = true) : SevenThreeLongExclusion i j k := by
+  intro v a b c d e f g ha hb hc hd he hf hg positive long short factor
+  exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice v a b c d e f g
+    ha hb hc hd he hf hg positive i j k ij jk verified long short factor
+
 private theorem first_not_unit_at
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
     (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
-    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val) (verified : sevenThreeLongSlice i j k = true)
+    (i j k : Fin 7) (verified : SevenThreeLongExclusion i j k)
     (longAt : ∀ h, 2 < (sevenSquaredSignedExponents a b c d e f g h).natAbs ↔ h=i ∨ h=j ∨ h=k)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
-  apply normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice v a b c d e f g
-    ha hb hc hd he hf hg positive i j k ij jk verified _ _ factor
-  · exact ⟨(longAt i).mpr (Or.inl rfl), (longAt j).mpr (Or.inr (Or.inl rfl)),
-      (longAt k).mpr (Or.inr (Or.inr rfl))⟩
-  · intro h hi hj hk
-    have noLong : ¬ 2 < (sevenSquaredSignedExponents a b c d e f g h).natAbs := fun hLong => by
-      simpa [hi,hj,hk] using (longAt h).mp hLong
-    omega
+  obtain ⟨long,short⟩ := sevenSquaredLongPositions_bounds _ i j k longAt
+  exact verified v a b c d e f g ha hb hc hd he hf hg positive long short factor
 
 private theorem first_not_unit
-    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → sevenThreeLongSlice i j k = true)
+    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → SevenThreeLongExclusion i j k)
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
@@ -114,7 +128,7 @@ private theorem first_not_unit
   obtain ⟨i,j,k,ij,jk,longAt⟩ := exactThreePositions a b c d e f g count
   rcases representative_cover i j k ij jk with direct | reflected
   · exact first_not_unit_at v a b c d e f g ha hb hc hd he hf hg positive
-      i j k ij jk (verified i j k direct) longAt factor
+      i j k (verified i j k direct) longAt factor
   · intro unit
     let reflectedSeed := squaredRunsSeed [f.dual,e.dual,d.dual,c.dual,b.dual,a.dual,g]
     have reflectedUnit := squared_first_seven_unitJones_dual_prefix v a b c d e f g hg factor unit
@@ -130,7 +144,6 @@ private theorem first_not_unit
       · exact positive a (by simp)
       · exact positive r (by simp)
     let t := dualTriple i j k
-    obtain ⟨ordered₁,ordered₂⟩ := sevenThreeLongRepresentative_ordered t.1 t.2.1 t.2.2 reflected
     have reflectedLong (h : Fin 7) :
         2 < (sevenSquaredSignedExponents f.dual e.dual d.dual c.dual b.dual a.dual g h).natAbs ↔
           h=t.1 ∨ h=t.2.1 ∨ h=t.2.2 := by
@@ -139,11 +152,11 @@ private theorem first_not_unit
     exact first_not_unit_at reflectedSeed f.dual e.dual d.dual c.dual b.dual a.dual g
       (by simp [KernelRun.dual,hf]) (by simp [KernelRun.dual,he]) (by simp [KernelRun.dual,hd])
       (by simp [KernelRun.dual,hc]) (by simp [KernelRun.dual,hb]) (by simp [KernelRun.dual,ha]) hg
-      reflectedPositive t.1 t.2.1 t.2.2 ordered₁ ordered₂ (verified t.1 t.2.1 t.2.2 reflected)
+      reflectedPositive t.1 t.2.1 t.2.2 (verified t.1 t.2.1 t.2.2 reflected)
       reflectedLong rfl reflectedUnit
 
 private theorem second_not_unit
-    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → sevenThreeLongSlice i j k = true)
+    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → SevenThreeLongExclusion i j k)
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = true) (hb : b.second = false) (hc : c.second = true)
     (hd : d.second = false) (he : e.second = true) (hf : f.second = false) (hg : g.second = true)
@@ -175,9 +188,10 @@ private theorem second_not_unit
 private theorem other_side {a b : Bool} (different : a ≠ b) : b = !a := by
   cases a <;> cases b <;> simp_all
 
-/-- The nineteen representative checks suffice for either alternating generator order. -/
-theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_representatives
-    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → sevenThreeLongSlice i j k = true)
+/-- Positional obstructions for the nineteen representative triples suffice
+for either alternating generator order. The proofs may use different checks. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_exclusions
+    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → SevenThreeLongExclusion i j k)
     (v : BraidWord 3) (a b c d e f g : KernelRun) (alt : Alternating a [b,c,d,e,f,g])
     (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
     (count : ([a,b,c,d,e,f,g].filter fun r => 2 < r.copies).length = 3)
@@ -208,6 +222,19 @@ theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of
               · exact second_not_unit verified v a b c d e f g
                   ha (by simpa [ha] using hb) (hc.trans ha) (by simpa [ha] using hd) (he.trans ha)
                   (by simpa [ha] using hf) (hg.trans ha) positive count factor
+
+/-- The nineteen derivative certificates suffice for either alternating generator order. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_representatives
+    (verified : ∀ i j k : Fin 7, (i,j,k) ∈ sevenThreeLongRepresentatives → sevenThreeLongSlice i j k = true)
+    (v : BraidWord 3) (a b c d e f g : KernelRun) (alt : Alternating a [b,c,d,e,f,g])
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (count : ([a,b,c,d,e,f,g].filter fun r => 2 < r.copies).length = 3)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_exclusions
+    (fun i j k mem => let ⟨ij,jk⟩ := sevenThreeLongRepresentative_ordered i j k mem
+      SevenThreeLongExclusion.of_derivative_check i j k ij jk (verified i j k mem))
+    v a b c d e f g alt positive count factor
 
 /-- The three-long-run checks suffice for either alternating generator order. -/
 theorem normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_of_three_long_certificate

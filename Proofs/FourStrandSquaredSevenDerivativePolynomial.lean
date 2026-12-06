@@ -1,5 +1,6 @@
 import Proofs.FourStrandSquaredSevenThreeLongArea
 import Proofs.FourStrandSquaredRunDerivatives
+import Proofs.FourStrandSquaredSevenSecondCore
 import Proofs.IntegerPolynomialDenominators
 
 /-!
@@ -73,6 +74,20 @@ private theorem eval_exponentPolynomial (p : ExponentQuadratic) (t : Int) :
         grind only
       simp [ExponentQuadratic.eval,exponentPolynomial,a,b,value]
   · simp [ExponentQuadratic.eval,exponentPolynomial,a]
+
+/-- Substitute an integral area curve in the reduced seven-run quartic. -/
+def sevenSquaredIntegralCorePolynomial (numerator : Fin 7 → ExponentQuadratic) (z : Int) : HornerPolynomial :=
+  let w := fun h => exponentPolynomial (numerator h)
+  forwardSevenSecondCore HornerPolynomial.const (w 0) (w 1) (w 2) (w 3)
+    (w 0+w 2+w 4) (w 5) (HornerPolynomial.const z)
+
+/-- Specialization of the integral quartic computes the reduced trace constraint. -/
+theorem eval_sevenSquaredIntegralCorePolynomial (numerator : Fin 7 → ExponentQuadratic) (z t : Int) :
+    HornerPolynomial.eval t (sevenSquaredIntegralCorePolynomial numerator z) =
+      let w := fun h => (numerator h).eval t
+      forwardSevenSecondCore id (w 0) (w 1) (w 2) (w 3) (w 0+w 2+w 4) (w 5) z := by
+  simp only [sevenSquaredIntegralCorePolynomial,forwardSevenSecondCore,HornerPolynomial.eval_add,
+    HornerPolynomial.eval_sub,HornerPolynomial.eval_mul,HornerPolynomial.eval_const,eval_exponentPolynomial,id_eq]
 
 private def exponentFraction (p : ExponentQuadratic) (d : Int) : DenominatorPolynomial d :=
   if p.quadratic = 0 ∧ p.linear = 0 ∧ p.constant % d = 0 then
@@ -207,7 +222,7 @@ private theorem parameter_shift (d t r : Int) (same : t % (16*d) = r % (16*d)) :
 
 /-- A seed with unit Jones gives a root on a residue class whose bounded
 representative passes the modular trace tests and the capped degree tests. -/
-theorem sevenSquaredDerivativePolynomial_root_of_unitJones
+theorem sevenSquaredDerivativePolynomial_root_of_unitJones_at_difference
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
@@ -217,7 +232,8 @@ theorem sevenSquaredDerivativePolynomial_root_of_unitJones
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
     let w := sevenSquaredSignedExponents a b c d e f g
     let p := sevenSquaredThreeTemplate i j k w
-    ∃ z ∈ ([0,1] : List Int), ∃ curve ∈ sevenSquaredThreeCurves i j k p z, ∃ r q : Int,
+    let z := w 0-w 1+w 2-w 3+w 4-w 5+w 6
+    z ∈ ([0,1] : List Int) ∧ ∃ curve ∈ sevenSquaredThreeCurves i j k p z, ∃ r q : Int,
       let B := sevenSquaredThreeParameterBound i j k p z curve
       let numerator := sevenSquaredThreeNumerator i j k p z curve
       let d := curve.denominator
@@ -252,7 +268,7 @@ theorem sevenSquaredDerivativePolynomial_root_of_unitJones
     rw [show (numerator h).eval t = curve.denominator * w h from (matched h).1,
       Int.mul_ediv_cancel_left _ nzD]
   have shift : t = r + 16*curve.denominator*q := parameter_shift _ t r same
-  refine ⟨z,zMem,curve,mem,r,q,posD,lo,hi,?_,?_,?_⟩
+  refine ⟨zMem,curve,mem,r,q,posD,lo,hi,?_,?_,?_⟩
   · rw [← sevenSquaredNecessaryTests_congr (w := w) (fun h => (matched h).2.2.1) (fun h => (matched h).2.2.2)]
     exact sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w rfl ha hb hc hd he hf hg positive factor unit
   · intro h
@@ -265,5 +281,30 @@ theorem sevenSquaredDerivativePolynomial_root_of_unitJones
     change signedSquaredRunSecondScaled (forwardSeven w) = -6 at derivative
     rw [derivative]
     omega
+
+/-- The derivative root can also be stated with the difference existentially quantified. -/
+theorem sevenSquaredDerivativePolynomial_root_of_unitJones
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    let w := sevenSquaredSignedExponents a b c d e f g
+    let p := sevenSquaredThreeTemplate i j k w
+    ∃ z ∈ ([0,1] : List Int), ∃ curve ∈ sevenSquaredThreeCurves i j k p z, ∃ r q : Int,
+      let B := sevenSquaredThreeParameterBound i j k p z curve
+      let numerator := sevenSquaredThreeNumerator i j k p z curve
+      let d := curve.denominator
+      0 < d ∧ -B ≤ r ∧ r ≤ B ∧
+      sevenSquaredNecessaryTests (fun h => (numerator h).eval r / d) = true ∧
+      (∀ h, (numerator h).eval r % d = 0 ∧
+        capSquaredExponent 3 (w h) = capSquaredExponent 3 ((numerator h).eval r / d) ∧
+        (numerator h).eval (r + 16*d*q) / d = w h) ∧
+      HornerPolynomial.eval q (sevenSquaredDerivativePolynomial numerator d r) = 0 := by
+  obtain ⟨mem,witness⟩ := sevenSquaredDerivativePolynomial_root_of_unitJones_at_difference
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk factor unit
+  exact ⟨_,mem,witness⟩
 
 end Jones.TL₄.FoldKernelTransfer

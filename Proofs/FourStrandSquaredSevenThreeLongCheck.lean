@@ -71,8 +71,8 @@ private theorem eval_curvePolynomial (constantBlocks : Bool) (n : Numerators) (d
   cases constantBlocks <;> by_cases hd : d = 1 <;>
     simp [curvePolynomial, hd, eval_sevenSquaredIntegralDerivativePolynomial]
 
-private def excludesCurveByRoots (constantBlocks : Bool) (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
-  let polynomial := curvePolynomial constantBlocks n d
+private def excludesByPolynomialRoots (i j k : Fin 7) (n : Numerators) (d : Int)
+    (polynomial : HornerPolynomial) : Bool :=
   match polynomial.integerRootBound with
   | none => false
   | some bound =>
@@ -81,22 +81,28 @@ private def excludesCurveByRoots (constantBlocks : Bool) (i j k : Fin 7) (n : Nu
       | none => false
       | some roots => roots.all fun t => !(acceptsRoot i j k n d t)
 
-private theorem excludesCurveByRoots_sound (constantBlocks : Bool) (i j k : Fin 7) (n : Numerators) (d t : Int)
-    (checked : excludesCurveByRoots constantBlocks i j k n d = true)
-    (root : HornerPolynomial.eval t (curvePolynomial constantBlocks n d) = 0) :
+private theorem excludesByPolynomialRoots_sound (i j k : Fin 7) (n : Numerators) (d t : Int)
+    (polynomial : HornerPolynomial) (checked : excludesByPolynomialRoots i j k n d polynomial = true)
+    (root : HornerPolynomial.eval t polynomial = 0) :
     acceptsRoot i j k n d t = false := by
-  unfold excludesCurveByRoots at checked
-  cases h : (curvePolynomial constantBlocks n d).integerRootBound with
+  unfold excludesByPolynomialRoots at checked
+  cases h : polynomial.integerRootBound with
   | none => simp [h] at checked
   | some B =>
     by_cases large : B > 64
     · simp [h,large] at checked
-    · cases roots : (curvePolynomial constantBlocks n d).integerRoots with
+    · cases roots : polynomial.integerRoots with
       | none => simp [h,large,roots] at checked
       | some xs =>
         simp only [h,large,ite_false,roots] at checked
         have mem := (HornerPolynomial.mem_integerRoots roots).mpr root
         simpa using List.all_eq_true.mp checked t mem
+
+private def excludesCurveByRoots (constantBlocks : Bool) (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
+  excludesByPolynomialRoots i j k n d (curvePolynomial constantBlocks n d)
+
+private def excludesCurveByIntegralCore (i j k : Fin 7) (n : Numerators) (d z : Int) : Bool :=
+  decide (d = 1) && excludesByPolynomialRoots i j k n d (sevenSquaredIntegralCorePolynomial n z)
 
 private def excludesCurveByResidues (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
   (List.range (4*d).toNat).all fun u =>
@@ -178,6 +184,34 @@ private theorem excludesCurveWithTracePrefilter_eq (i j k : Fin 7) (p : Shape) (
       simp [h]
   · rfl
 
+private def excludesCurveWithCore (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
+  let n := storedNumerators (sevenSquaredThreeNumerator i j k p z f)
+  let d := f.denominator
+  if canBeLong (n i) d && canBeLong (n j) d && canBeLong (n k) d then
+    excludesCurveByTraceResidues i j n d || (excludesCurveByIntegralCore i j k n d z ||
+      (excludesCurveByRoots true i j k n d || excludesCurveByResidues i j k n d))
+  else true
+
+private theorem excludesCurveWithCore_cases (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve)
+    (checked : excludesCurveWithCore i j k p z f = true) :
+    excludesCurve true i j k p z f = true ∨
+      excludesCurveByIntegralCore i j k (sevenSquaredThreeNumerator i j k p z f) f.denominator z = true := by
+  rw [← excludesCurveWithTracePrefilter_eq]
+  unfold excludesCurveWithCore at checked
+  unfold excludesCurveWithTracePrefilter
+  dsimp only at checked ⊢
+  split at checked
+  · rename_i potential
+    simp only [potential,ite_true]
+    simp only [Bool.or_eq_true] at checked
+    rcases checked with trace | integral | roots | residues
+    · exact Or.inl (by simp [trace])
+    · exact Or.inr (by simpa only [storedNumerators_eq] using integral)
+    · exact Or.inl (by simp [roots])
+    · exact Or.inl (by simp [residues])
+  · rename_i notPotential
+    exact Or.inl (by simp [notPotential])
+
 /-- Check each area curve's modular trace residues before constructing
 its derivative polynomial. -/
 def sevenThreeLongTemplateWithTracePrefilter (i j k : Fin 7) (p : Shape) : Bool :=
@@ -207,22 +241,28 @@ def sevenThreeLongSliceBatch (i j k h : Fin 7) (e : Int) : Bool :=
   (sevenSquaredExponentTemplates fun a => if a = h then [e] else sevenSquaredThreeChoices i j k a).all
     (sevenThreeLongTemplate i j k)
 
-private theorem all_templates_of_short_exponent_batches (choices : Fin 7 → List Int)
-    (check : Shape → Bool) (h : Fin 7) (shortChoices : choices h = [-2,-1,1,2])
-    (batches : ∀ e ∈ ([-2,-1,1,2] : List Int),
+private theorem all_templates_of_batches (choices : Fin 7 → List Int)
+    (check : Shape → Bool) (h : Fin 7)
+    (batches : ∀ e ∈ choices h,
       (sevenSquaredExponentTemplates fun a => if a = h then [e] else choices a).all check = true) :
     (sevenSquaredExponentTemplates choices).all check = true := by
   apply List.all_eq_true.mpr
   intro p mem
   have choice (a : Fin 7) := sevenSquaredExponentTemplates_mem mem a
-  have short : p h ∈ ([-2,-1,1,2] : List Int) := by simpa only [shortChoices] using choice h
   have batchMem : p ∈ sevenSquaredExponentTemplates (fun a => if a = h then [p h] else choices a) := by
     apply mem_sevenSquaredExponentTemplates
     intro a
     by_cases eq : a = h
     · simp [eq]
     · simpa [eq] using choice a
-  exact List.all_eq_true.mp (batches (p h) short) p batchMem
+  exact List.all_eq_true.mp (batches (p h) (choice h)) p batchMem
+
+private theorem all_templates_of_short_exponent_batches (choices : Fin 7 → List Int)
+    (check : Shape → Bool) (h : Fin 7) (shortChoices : choices h = [-2,-1,1,2])
+    (batches : ∀ e ∈ ([-2,-1,1,2] : List Int),
+      (sevenSquaredExponentTemplates fun a => if a = h then [e] else choices a).all check = true) :
+    (sevenSquaredExponentTemplates choices).all check = true :=
+  all_templates_of_batches choices check h (by simpa only [shortChoices] using batches)
 
 /-- The short-exponent batches cover the whole slice. -/
 theorem sevenThreeLongSlice_of_batches (i j k h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
@@ -355,8 +395,13 @@ private theorem unitJones_impossible_of_checkTemplate (constantBlocks : Bool)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
     (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
     (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
-    (verified : checkTemplate constantBlocks i j k
-      (sevenSquaredThreeTemplate i j k (sevenSquaredSignedExponents a b c d e f g)) = true)
+    (verified : let w := sevenSquaredSignedExponents a b c d e f g
+      let p := sevenSquaredThreeTemplate i j k w
+      ∀ z ∈ ([0,1] : List Int), z = w 0-w 1+w 2-w 3+w 4-w 5+w 6 →
+        jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient →
+        ∀ f ∈ sevenSquaredThreeCurves i j k p z,
+          excludesCurve constantBlocks i j k p z f = true ∨
+            excludesCurveByIntegralCore i j k (sevenSquaredThreeNumerator i j k p z f) f.denominator z = true)
     (long : let w := sevenSquaredSignedExponents a b c d e f g
       2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
@@ -364,8 +409,9 @@ private theorem unitJones_impossible_of_checkTemplate (constantBlocks : Bool)
   intro unit
   let w := sevenSquaredSignedExponents a b c d e f g
   let p := sevenSquaredThreeTemplate i j k w
-  obtain ⟨z,zMem,curve,curveMem,r,q,posD,_,_,_,exponents,rootAtRepresentative⟩ :=
-    sevenSquaredDerivativePolynomial_root_of_unitJones v a b c d e f g ha hb hc hd he hf hg
+  let z := w 0-w 1+w 2-w 3+w 4-w 5+w 6
+  obtain ⟨zMem,curve,curveMem,r,q,posD,_,_,_,exponents,rootAtRepresentative⟩ :=
+    sevenSquaredDerivativePolynomial_root_of_unitJones_at_difference v a b c d e f g ha hb hc hd he hf hg
       positive i j k ij jk factor unit
   let d₀ := curve.denominator
   let n := sevenSquaredThreeNumerator i j k p z curve
@@ -395,23 +441,39 @@ private theorem unitJones_impossible_of_checkTemplate (constantBlocks : Bool)
   have potential (h : Fin 7) (longRun : 2 < (w h).natAbs) : canBeLong (n h) d₀ = true := by
     rw [← wd] at longRun
     exact canBeLong_of_long (n h) d₀ t longRun
-  have slice := List.all_eq_true.mp (List.all_eq_true.mp verified z zMem) curve curveMem
+  have full : threeLong i j k w = true := by
+    rcases long with ⟨li,lj,lk⟩
+    simp only [threeLong,Bool.and_eq_true,decide_eq_true_eq]
+    exact ⟨⟨li,lj⟩,lk⟩
+  rcases (verified z zMem rfl unit curve curveMem).symm with integralCore | slice
+  · have splitCore := Bool.and_eq_true_iff.mp integralCore
+    have dOne : d₀ = 1 := of_decide_eq_true splitCore.1
+    have values (h : Fin 7) : (n h).eval t = w h := by
+      have value : (n h).eval t / d₀ = w h := (exponents h).2.2
+      simpa only [dOne,Int.ediv_one] using value
+    have core := squared_first_seven_run_second_core_zero v a b c d e f g ha hb hc hd he hf hg factor unit
+    have zEq : z = w 0+w 2+w 4+w 6-(w 1+w 3+w 5) := by dsimp [z]; omega
+    have coreRoot : HornerPolynomial.eval t (sevenSquaredIntegralCorePolynomial n z) = 0 := by
+      rw [eval_sevenSquaredIntegralCorePolynomial]
+      simp only [values,zEq]
+      exact core
+    have reject := excludesByPolynomialRoots_sound i j k n d₀ t _ splitCore.2 coreRoot
+    unfold acceptsRoot at reject
+    dsimp only at reject
+    rw [wd] at reject
+    simp [dOne,full,passing] at reject
   have coverage : excludesCurveByRoots constantBlocks i j k n d₀ = true ∨ excludesCurveByResidues i j k n d₀ = true := by
     rcases long with ⟨li,lj,lk⟩
     unfold excludesCurve at slice
     simp only [storedNumerators_eq] at slice
     change (if canBeLong (n i) d₀ && canBeLong (n j) d₀ && canBeLong (n k) d₀ then _ else true) = true at slice
     simpa only [potential i li,potential j lj,potential k lk,Bool.true_and,ite_true,Bool.or_eq_true] using slice
-  have full : threeLong i j k w = true := by
-    rcases long with ⟨li,lj,lk⟩
-    simp only [threeLong,Bool.and_eq_true,decide_eq_true_eq]
-    exact ⟨⟨li,lj⟩,lk⟩
   rcases coverage with direct | residuesChecked
   · have integral (h : Fin 7) : (n h).eval t % d₀ = 0 :=
       (exponentShape_shift n 16 d₀ r q dn h).1.trans (exponents h).1
     have root := sevenSquaredCurveDerivativePolynomial_root_of_residue n d₀ r q dn integral rootAtRepresentative
     rw [← eval_curvePolynomial constantBlocks] at root
-    have reject := excludesCurveByRoots_sound constantBlocks i j k n d₀ t direct root
+    have reject := excludesByPolynomialRoots_sound i j k n d₀ t _ direct root
     simp [acceptsRoot,integral,wd,full,passing] at reject
   unfold excludesCurveByResidues at residuesChecked
   let u := r₀ % (4*d₀)
@@ -474,7 +536,7 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
   unitJones_impossible_of_checkTemplate false v a b c d e f g ha hb hc hd he hf hg
-    positive i j k ij jk verified long factor
+    positive i j k ij jk (fun z hz _ _ f hf => Or.inl (List.all_eq_true.mp (List.all_eq_true.mp verified z hz) f hf)) long factor
 
 /-- A template verified by the constant-block check gives the same Jones exclusion. -/
 theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template_with_constant_blocks
@@ -490,7 +552,7 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
   unitJones_impossible_of_checkTemplate true v a b c d e f g ha hb hc hd he hf hg
-    positive i j k ij jk verified long factor
+    positive i j k ij jk (fun z hz _ _ f hf => Or.inl (List.all_eq_true.mp (List.all_eq_true.mp verified z hz) f hf)) long factor
 
 /-- Nonempty runs give nonzero signed exponents at each position. -/
 theorem sevenSquaredSignedExponents_nonzero (a b c d e f g : KernelRun)
@@ -604,13 +666,9 @@ def sevenThreeLongModFourSlice (i j k : Fin 7) : Bool :=
   (sevenSquaredExponentTemplates (sevenThreeLongModFourChoices i j k)).all
     (sevenThreeLongModFourTemplate i j k)
 
-/-- The 81 residue templates cover the 256 signed templates. -/
-theorem sevenThreeLongResidueSlice_of_modFour (i j k : Fin 7)
-    (verified : sevenThreeLongModFourSlice i j k = true) : sevenThreeLongResidueSlice i j k = true := by
-  apply List.all_eq_true.mpr
-  intro p mem
-  apply sevenThreeLongResidueTemplate_of_modFour
-  apply List.all_eq_true.mp verified _
+private theorem modFourTemplate_mem (i j k : Fin 7) (p : Shape)
+    (mem : p ∈ sevenSquaredExponentTemplates (sevenSquaredThreeChoices i j k)) :
+    (fun h => p h % 4) ∈ sevenSquaredExponentTemplates (sevenThreeLongModFourChoices i j k) := by
   apply mem_sevenSquaredExponentTemplates
   intro h
   have choice := sevenSquaredExponentTemplates_mem mem h
@@ -621,6 +679,94 @@ theorem sevenThreeLongResidueSlice_of_modFour (i j k : Fin 7)
       simpa [sevenSquaredThreeChoices,free] using choice
     rcases values with value | value | value | value <;>
       simp [sevenThreeLongModFourChoices,free,value]
+
+/-- The 81 residue templates cover the 256 signed templates. -/
+theorem sevenThreeLongResidueSlice_of_modFour (i j k : Fin 7)
+    (verified : sevenThreeLongModFourSlice i j k = true) : sevenThreeLongResidueSlice i j k = true := by
+  apply List.all_eq_true.mpr
+  intro p mem
+  apply sevenThreeLongResidueTemplate_of_modFour
+  exact List.all_eq_true.mp verified _ (modFourTemplate_mem i j k p mem)
+
+private def shortLiftChoices (i j k : Fin 7) (residues : Shape) (h : Fin 7) : List Int :=
+  (sevenSquaredThreeChoices i j k h).filter fun e => e % 4 == residues h
+
+private def checkResidueTemplate (i j k : Fin 7) (z : Int) (residues : Shape) : Bool :=
+  !sevenThreeLongModFourPossible i j k residues z ||
+    (sevenSquaredExponentTemplates (shortLiftChoices i j k residues)).all fun p =>
+      (sevenSquaredThreeCurves i j k p z).all (excludesCurveWithCore i j k p z)
+
+/-- For a fixed difference, test each short residue template once and
+check derivatives only on the signed lifts of passing templates. -/
+def sevenThreeLongDifferenceAfterModFour (i j k : Fin 7) (z : Int) : Bool :=
+  (sevenSquaredExponentTemplates (sevenThreeLongModFourChoices i j k)).all (checkResidueTemplate i j k z)
+
+/-- Restrict the grouped check to a prescribed short residue. -/
+def sevenThreeLongDifferenceBatchAfterModFour (i j k h : Fin 7) (z residue : Int) : Bool :=
+  (sevenSquaredExponentTemplates fun a => if a = h then [residue] else sevenThreeLongModFourChoices i j k a).all
+    (checkResidueTemplate i j k z)
+
+/-- The three residues at a short position cover the difference check. -/
+theorem sevenThreeLongDifferenceAfterModFour_of_batches (i j k h : Fin 7) (z : Int)
+    (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (batches : ∀ r ∈ ([1,2,3] : List Int), sevenThreeLongDifferenceBatchAfterModFour i j k h z r = true) :
+    sevenThreeLongDifferenceAfterModFour i j k z = true := by
+  apply all_templates_of_batches _ _ h
+  simpa only [sevenThreeLongDifferenceBatchAfterModFour,sevenThreeLongModFourChoices,
+    hi,hj,hk,or_self,ite_false] using batches
+
+/-- Checks grouped by short residues give the same obstruction for every
+first-to-first seed with exactly the specified three longer runs. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour_at_difference
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : let w := sevenSquaredSignedExponents a b c d e f g
+      ∀ z ∈ ([0,1] : List Int), z = w 0-w 1+w 2-w 3+w 4-w 5+w 6 →
+        sevenThreeLongDifferenceAfterModFour i j k z = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  apply unitJones_impossible_of_checkTemplate true v a b c d e f g ha hb hc hd he hf hg
+    positive i j k ij jk _ long factor
+  intro w p z zMem difference unit
+  let residues : Shape := fun h => p h % 4
+  have pMem := sevenSquaredThreeTemplate_mem i j k w
+    (sevenSquaredSignedExponents_nonzero a b c d e f g positive) short
+  have liftMem : p ∈ sevenSquaredExponentTemplates (shortLiftChoices i j k residues) := by
+    apply mem_sevenSquaredExponentTemplates
+    intro h
+    exact List.mem_filter.mpr ⟨sevenSquaredExponentTemplates_mem pMem h,by simp [residues]⟩
+  have groupCheck := List.all_eq_true.mp (verified z zMem difference) residues (modFourTemplate_mem i j k p pMem)
+  have possible : sevenThreeLongModFourPossible i j k residues z = true := by
+    rw [difference]
+    exact sevenThreeLongModFourPossible_of_unitJones v a b c d e f g ha hb hc hd he hf hg
+      positive i j k ij jk factor unit
+  simp only [checkResidueTemplate,possible,Bool.not_true,Bool.false_or] at groupCheck
+  have liftCheck := List.all_eq_true.mp groupCheck p liftMem
+  intro curve curveMem
+  exact excludesCurveWithCore_cases i j k p z curve (List.all_eq_true.mp liftCheck curve curveMem)
+
+/-- Checking both differences covers all nonempty first-to-first seeds in the slice. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : ∀ z ∈ ([0,1] : List Int), sevenThreeLongDifferenceAfterModFour i j k z = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour_at_difference
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk
+    (fun z hz _ => verified z hz) long short factor
 
 /-- A checked residue slice excludes unit Jones for every nonempty
 first-to-first seed with short exponents outside the three given positions. -/

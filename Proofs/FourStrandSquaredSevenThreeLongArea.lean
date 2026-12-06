@@ -586,6 +586,20 @@ def sevenThreeLongModFourTemplate (i j k : Fin 7) (p : Shape) : Bool :=
   ([0,1] : List Int).all fun z => !((List.range 4).any fun x => (List.range 4).any fun y =>
     residueAreaTrace4 (fillThree i j k p z x y))
 
+/-- Test the area and both period-four traces for a fixed alternating difference. -/
+def sevenThreeLongModFourPossible (i j k : Fin 7) (p : Shape) (z : Int) : Bool :=
+  (List.range 4).any fun x => (List.range 4).any fun y => residueAreaTrace4 (fillThree i j k p z x y)
+
+private theorem modFourPossible_of_acceptsResiduePair (i j k : Fin 7) (p : Shape) (z : Int)
+    (passes : acceptsResiduePair i j k p z = true) :
+    sevenThreeLongModFourPossible i j k (fun h => p h%4) z = true := by
+  obtain ⟨x,hx,xPass⟩ := List.any_eq_true.mp passes
+  obtain ⟨y,hy,yPass⟩ := List.any_eq_true.mp xPass
+  have smallPass := (Bool.and_eq_true_iff.mp yPass).1
+  rw [residueAreaTrace4_congr (fillThree_template_residue i j k z x y
+    (by intro h; rw [Int.emod_emod]))] at smallPass
+  exact List.any_eq_true.mpr ⟨x,hx,List.any_eq_true.mpr ⟨y,hy,smallPass⟩⟩
+
 /-- A certificate modulo four supplies the full residue certificate.
 Only the fixed exponents modulo four enter the smaller check. -/
 theorem sevenThreeLongResidueTemplate_of_modFour (i j k : Fin 7) (p : Shape)
@@ -596,14 +610,8 @@ theorem sevenThreeLongResidueTemplate_of_modFour (i j k : Fin 7) (p : Shape)
   have shortCheck := List.all_eq_true.mp checked z mem
   cases passes : acceptsResiduePair i j k p z
   · rfl
-  · obtain ⟨x,hx,xPass⟩ := List.any_eq_true.mp passes
-    obtain ⟨y,hy,yPass⟩ := List.any_eq_true.mp xPass
-    have smallPass := (Bool.and_eq_true_iff.mp yPass).1
-    rw [residueAreaTrace4_congr (fillThree_template_residue i j k z x y
-      (by intro h; rw [Int.emod_emod]))] at smallPass
-    have witness : ((List.range 4).any fun x => (List.range 4).any fun y =>
-      residueAreaTrace4 (fillThree i j k (fun h => p h%4) z x y)) = true :=
-      List.any_eq_true.mpr ⟨x,hx,List.any_eq_true.mpr ⟨y,hy,smallPass⟩⟩
+  · have witness := modFourPossible_of_acceptsResiduePair i j k p z passes
+    change (!sevenThreeLongModFourPossible i j k (fun h => p h%4) z) = true at shortCheck
     simp [witness] at shortCheck
 
 private theorem fourResidueLift (t : Int) :
@@ -653,6 +661,39 @@ private theorem acceptsResiduePair_of_area_trace (i j k : Fin 7) (ij : i.val < j
   exact List.any_eq_true.mpr ⟨x,hx,List.any_eq_true.mpr ⟨y,hy,Bool.and_eq_true_iff.mpr
     ⟨smallPass,List.any_eq_true.mpr ⟨u,hu,List.any_eq_true.mpr ⟨v,hv,fullPass⟩⟩⟩⟩⟩
 
+private theorem acceptsResiduePair_of_unitJones
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    let w := sevenSquaredSignedExponents a b c d e f g
+    acceptsResiduePair i j k (sevenSquaredThreeTemplate i j k w) (balance w) = true := by
+  let w := sevenSquaredSignedExponents a b c d e f g
+  have zero := (squared_first_seven_run_moments v a b c d e f g ha hb hc hd he hf hg factor unit).1
+  have traces := sevenSquaredTraceTests_of_necessary
+    (sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w rfl ha hb hc hd he hf hg positive factor unit)
+  have trace257 := sevenSquaredTraceTest257_of_unitJones v a b c d e f g w rfl
+    ha hb hc hd he hf hg positive factor unit
+  exact acceptsResiduePair_of_area_trace i j k ij jk w zero traces trace257
+
+/-- A unit-Jones seed passes the period-four tests at its own alternating difference. -/
+theorem sevenThreeLongModFourPossible_of_unitJones
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    let w := sevenSquaredSignedExponents a b c d e f g
+    sevenThreeLongModFourPossible i j k (fun h => sevenSquaredThreeTemplate i j k w h % 4)
+      (w 0-w 1+w 2-w 3+w 4-w 5+w 6) = true :=
+  modFourPossible_of_acceptsResiduePair i j k _ _
+    (acceptsResiduePair_of_unitJones v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk factor unit)
+
 /-- Unit Jones leaves a modular residue pair for the actual short template. -/
 theorem sevenThreeLongResidueTemplate_of_unitJones
     (v : BraidWord 3) (a b c d e f g : KernelRun)
@@ -664,16 +705,13 @@ theorem sevenThreeLongResidueTemplate_of_unitJones
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
     sevenThreeLongResidueTemplate i j k (sevenSquaredThreeTemplate i j k (sevenSquaredSignedExponents a b c d e f g)) = false := by
   let w := sevenSquaredSignedExponents a b c d e f g
-  obtain ⟨zero,difference⟩ := squared_first_seven_run_moments v a b c d e f g ha hb hc hd he hf hg factor unit
+  have difference := (squared_first_seven_run_moments v a b c d e f g ha hb hc hd he hf hg factor unit).2
   have diff : balance w = 0 ∨ balance w = 1 := by
     change a.signedCopies-b.signedCopies+c.signedCopies-d.signedCopies+e.signedCopies-f.signedCopies+g.signedCopies=0 ∨
       a.signedCopies-b.signedCopies+c.signedCopies-d.signedCopies+e.signedCopies-f.signedCopies+g.signedCopies=1
     omega
-  have traces := sevenSquaredTraceTests_of_necessary
-    (sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w rfl ha hb hc hd he hf hg positive factor unit)
-  have trace257 := sevenSquaredTraceTest257_of_unitJones v a b c d e f g w rfl
-    ha hb hc hd he hf hg positive factor unit
-  have possible := acceptsResiduePair_of_area_trace i j k ij jk w zero traces trace257
+  have possible : acceptsResiduePair i j k (sevenSquaredThreeTemplate i j k w) (balance w) = true :=
+    acceptsResiduePair_of_unitJones v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk factor unit
   apply List.all_eq_false.mpr
   refine ⟨balance w,by simpa using diff,?_⟩
   change ¬ (!(acceptsResiduePair i j k (sevenSquaredThreeTemplate i j k w) (balance w))) = true

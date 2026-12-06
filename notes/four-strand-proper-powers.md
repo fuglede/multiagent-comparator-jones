@@ -1281,3 +1281,31 @@ The resulting first-to-first exclusions apply whenever the four other
 runs are nonempty with at most two squares each. There is no lower
 bound on the three selected lengths beyond nonemptiness. Four of the
 nineteen representative triples are now certified.
+
+The grouped checker fixes the alternating difference first. It checks
+the area and two period-four traces once per short residue template and
+constructs the curves only for signed lifts of passing templates. The
+derivative root theorem now retains the seed's actual difference. Lean
+proves soundness for each difference and coverage by three batches at a
+chosen short position.
+
+The second-derivative identity for seven first-to-first runs now has an
+explicit quartic. It writes the scaled derivative plus six as 96 times
+the quartic plus multiples of the area and of `z(1-z)`. Both extra terms
+vanish under unit Jones. For integral area curves, the checker now
+substitutes the quartic directly. The original matrix transfer remains
+available for the other curves and when the direct root check is
+inconclusive.
+
+All signed templates at `(0,1,5)` are now excluded. The zero-difference
+kernel build took about 51 seconds with the quartic and about 87 seconds
+in the preceding grouped build. The one-difference build took about 74
+seconds with the quartic, after the preceding build reached its local
+125-second limit. The two difference certificates prove the positional exclusion.
+
+`Proofs/FourStrandSquaredSevenThreeLongCertified.lean` combines the five
+checked triples using their common mathematical conclusion. It proves
+that checking the fourteen remaining representatives suffices for the
+exactly-three-long-runs case in either generator order. The affected
+modules passed the pinned Lean build, kernel replay, and permitted-axiom
+audit. Task lint and whitespace checks passed.
