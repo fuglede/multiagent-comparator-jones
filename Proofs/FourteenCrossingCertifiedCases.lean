@@ -2,12 +2,16 @@ import Proofs.FourteenCrossingFiveBandCases
 import Proofs.FourteenCrossingFiveLongProfiles
 import Proofs.FourteenCrossingProfiles.Five2255EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2264EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2273OrderCover
 import Proofs.FourteenCrossingProfiles.Five2282OrderCover
 import Proofs.FourteenCrossingProfiles.Five2354EmptyCover
+import Proofs.FourteenCrossingProfiles.Five2372OrderCover
 import Proofs.FourteenCrossingProfiles.Five2444EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2633OrderCover
+import Proofs.FourteenCrossingProfiles.Five2732OrderCover
 import Proofs.FourteenCrossingProfiles.Five2822OrderCover
 import Proofs.FourteenCrossingProfiles.Five3245OrderCover
+import Proofs.FourteenCrossingProfiles.Five3272OrderCover
 import Proofs.FourteenCrossingProfiles.Five3335EmptyCover
 import Proofs.FourteenCrossingProfiles.Five3434OrderCover
 import Proofs.FourteenCrossingProfiles.Five3623OrderCover
@@ -16,6 +20,7 @@ import Proofs.FourteenCrossingProfiles.Five4235OrderCover
 import Proofs.FourteenCrossingProfiles.Five4244OrderCover
 import Proofs.FourteenCrossingProfiles.Five4325OrderCover
 import Proofs.FourteenCrossingProfiles.Five4424OrderCover
+import Proofs.FourteenCrossingProfiles.Five4523OrderCover
 import Proofs.FourteenCrossingProfiles.Five5225OrderCover
 import Proofs.FourteenCrossingProfiles.Five5234OrderCover
 import Proofs.FourteenCrossingProfiles.Five5252OrderCover
@@ -98,6 +103,11 @@ private def fiveCases : List FiveProfileCertificate := [
   ⟨[5,2,5,2],Five5252.hints,Five5252.hints_checked,Five5252.covered⟩,
   ⟨[5,3,2,4],Five5324.hints,Five5324.hints_checked,Five5324.covered⟩,
   ⟨[6,3,3,2],Five6332.hints,Five6332.hints_checked,Five6332.covered⟩,
+  ⟨[2,2,7,3],Five2273.hints,Five2273.hints_checked,Five2273.covered⟩,
+  ⟨[2,3,7,2],Five2372.hints,Five2372.hints_checked,Five2372.covered⟩,
+  ⟨[2,7,3,2],Five2732.hints,Five2732.hints_checked,Five2732.covered⟩,
+  ⟨[4,5,2,3],Five4523.hints,Five4523.hints_checked,Five4523.covered⟩,
+  ⟨[3,2,7,2],Five3272.hints,Five3272.hints_checked,Five3272.covered⟩,
   emptyFiveCase [2,2,5,5] Five2255.orders_eq_nil,
   emptyFiveCase [2,2,6,4] Five2264.orders_eq_nil,
   emptyFiveCase [2,3,5,4] Five2354.orders_eq_nil,
@@ -161,6 +171,50 @@ theorem certifiedProfiles_of_first_ge_six (p : List Nat)
   have checked : largeFirstProfiles.all (fiveCases.map FiveProfileCertificate.profile).contains = true := by
     decide +kernel
   exact List.mem_append_left _ (List.contains_iff_mem.mp (List.all_eq_true.mp checked _ listed))
+
+private theorem perm_replicate_prefix {α : Type} [BEq α] [LawfulBEq α] (a : α)
+    (w : List α) (k : Nat) (count : k ≤ w.count a) :
+    ∃ rest, w.Perm (List.replicate k a ++ rest) := by
+  induction k generalizing w with
+  | zero => exact ⟨w, .refl _⟩
+  | succ k ih =>
+    have present := List.count_pos_iff.mp (show 0 < w.count a by omega)
+    have remaining : k ≤ (w.erase a).count a := by
+      rw [List.count_erase_self]
+      omega
+    obtain ⟨rest, same⟩ := ih _ remaining
+    exact ⟨rest, (List.perm_cons_erase present).trans (same.cons a)⟩
+
+private def profilesWithSeven : List (List Nat) :=
+  (List.finRange 4).flatMap fun a =>
+    (List.finRange 4).map fun b => TwelveCrossing.profileFor (List.replicate 5 a ++ [b])
+
+/-- At fourteen crossings, every five-strand profile with a generator occurring at least seven times is certified. -/
+theorem certifiedProfiles_of_multiplicity_ge_seven (p : List Nat)
+    (profile : p ∈ TwelveCrossing.multiplicityProfiles 4 6)
+    (large : ∃ m ∈ p, 7 ≤ m) : p ∈ certifiedProfiles 4 := by
+  obtain ⟨extra, length, rfl⟩ := TwelveCrossing.exists_extra_of_mem_multiplicityProfiles profile
+  obtain ⟨m, inProfile, many⟩ := large
+  obtain ⟨a, _, rfl⟩ := List.mem_map.mp inProfile
+  obtain ⟨rest, same⟩ := perm_replicate_prefix a extra 5 (by omega)
+  have size := same.length_eq
+  rw [length, List.length_append, List.length_replicate] at size
+  have one : rest.length = 1 := by omega
+  obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp one
+  have equal : TwelveCrossing.profileFor extra =
+      TwelveCrossing.profileFor (List.replicate 5 a ++ [b]) := by
+    unfold TwelveCrossing.profileFor
+    exact List.map_congr_left (fun i _ => congrArg (2 + ·) (same.count_eq i))
+  have listed : TwelveCrossing.profileFor extra ∈ profilesWithSeven := by
+    rw [equal]
+    exact List.mem_flatMap.mpr ⟨a, List.mem_finRange a, List.mem_map_of_mem (List.mem_finRange b)⟩
+  have checked : profilesWithSeven.all (fun q =>
+      (fiveCases.map FiveProfileCertificate.profile).contains q || !reflectionProfilePass 4 q) = true :=
+    by decide +kernel
+  change TwelveCrossing.profileFor extra ∈ fiveCases.map FiveProfileCertificate.profile ++ emptyFiveProfiles
+  rcases Bool.or_eq_true_iff.mp (List.all_eq_true.mp checked _ listed) with explicit | empty
+  · exact List.mem_append_left _ (List.contains_iff_mem.mp explicit)
+  · exact List.mem_append_right _ (List.mem_filter.mpr ⟨profile, empty⟩)
 
 def profileHints (n : Nat) (p r : List Nat) : List LoweringHint :=
   if n = 4 then ((findFiveCase p).map (fun row => row.hints r)).getD (defaultFiveHints r)

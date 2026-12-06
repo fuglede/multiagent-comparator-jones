@@ -186,17 +186,25 @@ theorem ordersFor_eq_maximalRunSeeds (n start : Nat) (p : List Nat)
   rw [ordersFor_eq_ordersFromSeeds n start p (by omega) within]
   exact ordersFromSeeds_filter_maximalRun n start p width within (profileSeeds p start)
 
-/-- Reject incompatible boundary runs before inserting the last generator.
-The seeds use the first `n-1` generators. -/
-def ordersFromReflectedLastSeeds (n : Nat) (p : List Nat) (seeds : List (List Nat)) : List (List Nat) :=
+/-- The permitted adjacent traces at the last generator of a profile. -/
+def lastProjectionTraces (n : Nat) (p : List Nat) : List (List Bool) :=
+  profileTraces p (n-1)
+
+/-- Reject incompatible boundary runs before inserting the last generator. -/
+def ordersFromLastTraceTable (n : Nat) (traces : List (List Bool)) (seeds : List (List Nat)) :
+    List (List Nat) :=
   (seeds.flatMap fun stem =>
-    ((profileTraces p (n-1)).filter (reflectedRunsFit (unsignedAdjacentTrace 1 stem))).map
+    (traces.filter (reflectedRunsFit (unsignedAdjacentTrace 1 stem))).map
       (extendTrace (n-2) stem)).filter (seedOrderCheck n)
+
+/-- Extend seeds using the first `n-1` generators to full unsigned orders. -/
+def ordersFromReflectedLastSeeds (n : Nat) (p : List Nat) (seeds : List (List Nat)) : List (List Nat) :=
+  ordersFromLastTraceTable n (lastProjectionTraces n p) seeds
 
 theorem ordersFromReflectedLastSeeds_append (n : Nat) (p : List Nat) (left right : List (List Nat)) :
     ordersFromReflectedLastSeeds n p (left ++ right) =
       ordersFromReflectedLastSeeds n p left ++ ordersFromReflectedLastSeeds n p right := by
-  simp only [ordersFromReflectedLastSeeds, List.flatMap_append, List.filter_append]
+  simp only [ordersFromReflectedLastSeeds, ordersFromLastTraceTable, List.flatMap_append, List.filter_append]
 
 private theorem fittedLastTrace (n : Nat) (width : 3 ≤ n) (p : List Nat) (stem : List Nat)
     (seed : stem ∈ profileSeeds p (n-1)) (trace : List Bool) (listed : trace ∈ profileTraces p (n-1))
@@ -230,7 +238,7 @@ private theorem fittedLastTrace (n : Nat) (width : 3 ≤ n) (p : List Nat) (stem
 theorem ordersFor_eq_reflectedLastSeeds (n : Nat) (width : 3 ≤ n) (p : List Nat) :
     ordersFor n p = ordersFromReflectedLastSeeds n p (maximalRunSeeds p (n-1)) := by
   rw [ordersFor_eq_maximalRunSeeds n (n-1) p (by omega) (by omega)]
-  unfold ordersFromSeeds ordersFromReflectedLastSeeds
+  unfold ordersFromSeeds ordersFromReflectedLastSeeds ordersFromLastTraceTable lastProjectionTraces
   simp only [show n-(n-1) = 1 by omega, extendSeeds, Nat.add_zero,
     show (n-1)-1 = n-2 by omega]
   rw [List.filter_flatMap, List.filter_flatMap]

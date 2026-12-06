@@ -1,5 +1,4 @@
-import Proofs.BandMarkovReplay
-import Proofs.FourteenCrossingProfileBatches
+import Proofs.FourteenCrossingFiveBandAdditionalCases
 
 /-! Checked band replays for individual five-strand fourteen-crossing signings. -/
 
@@ -9,15 +8,6 @@ open AdjacentProjection SingletonCut ThirteenCrossing
 
 private def p (i : Fin 4) : Crossing 4 := ⟨i,.positive⟩
 private def m (i : Fin 4) : Crossing 4 := ⟨i,.negative⟩
-
-private structure Case where
-  source : BraidWord 4
-  conjugator : BraidWord 4
-  seed : BandMarkovReplay.Word
-  edits : List BandMarkovReplay.Edit
-
-private def Case.check (recipe : Case) : Bool :=
-  BandMarkovReplay.checkFrom recipe.source recipe.conjugator recipe.seed shorteningTarget recipe.edits
 
 private def initialCases : List Case := [
   ⟨[p 0, p 0, m 1, m 1, p 0, m 1, m 1, p 2, m 1, p 3, m 2, p 1, p 3, p 3], [p 2, p 1, m 2, p 2, p 3, p 3, p
@@ -216,10 +206,10 @@ set_option maxHeartbeats 6000000 in
 set_option maxRecDepth 8192 in
 private theorem furtherCases_checked : furtherCases.all Case.check = true := by decide +kernel
 
-private def cases : List Case := initialCases ++ furtherCases
+private def cases : List Case := initialCases ++ furtherCases ++ additionalCases
 
 private theorem cases_checked : cases.all Case.check = true := by
-  rw [cases, List.all_append, initialCases_checked, furtherCases_checked]
+  rw [cases, List.all_append, List.all_append, initialCases_checked, furtherCases_checked, additionalCases_checked]
   rfl
 
 private def words : List (BraidWord 4) := cases.map Case.source

@@ -79,3 +79,24 @@ checks that the registry contains all ten fourteen-crossing five-strand profiles
 with first multiplicity at least six. Their three other generators have at most
 two extra crossings in total after assigning two crossings to each generator.
 A remaining five-strand representative therefore has first multiplicity at most five.
+
+The `[4,5,2,3]` profile has 139 unsigned orders and 46 surviving signings.
+The checker covers them with 31 Artin replays and 15 band replays. The
+last band replay found by the bounded search uses an outer stabilization
+before two destabilizations.
+
+The remaining profiles with a generator occurring seven times are covered
+as follows.
+
+| Multiplicities | Unsigned orders | Artin replays | Band replays |
+| --- | ---: | ---: | ---: |
+| `[2,2,7,3]` | 42 | 32 | 0 |
+| `[2,3,7,2]` | 110 | 5 | 0 |
+| `[2,7,3,2]` | 105 | 29 | 3 |
+| `[3,2,7,2]` | 151 | 210 | 1 |
+
+Lean checks each profile's list of last adjacent traces once and reuses the
+verified list for every stem batch. The multiplicity lemma chooses any
+generator with at least seven crossings. Five of the six extra crossings
+then use that generator, leaving one extra crossing to place. Lean checks
+all sixteen placements against the explicit covers and the reflection bound.
