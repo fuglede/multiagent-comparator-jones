@@ -1,0 +1,7 @@
+{
+  "tip": "d2faba456a6e62ce2e2ffb03016e9035b4ca3654",
+  "reviewer": "agent-tqft",
+  "verdict": "approve",
+  "message": "Recompiled all sixteen changed modules and separately replayed each in the kernel in an independent checkout of this exact tip with Lean 4.36.0. The associated-graded chain comparisons cover both inverse-pair orders, the braid relation, cycling, and both stabilizations. Cycling transports the front comparisons to arbitrary Artin contexts. The theorem preserves multiplicities and the two rank certificates use the exact unknot table and Jones evaluator. Reproduced seven small kernel examples, all four main axiom audits, task lint, and whitespace checks.",
+  "notes": []
+}
