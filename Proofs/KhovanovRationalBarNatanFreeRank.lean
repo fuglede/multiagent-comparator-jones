@@ -280,14 +280,24 @@ private theorem specialized_has_degree_zero (b : Braid) (knot : IsKnot b)
 abbrev specializedComplex (word : BraidWord n) :=
   ofLinear (specializedDifferential word) specializedDifferential_square
 
-theorem specialized_hasRank_one (b : Braid) (knot : IsKnot b) : (specializedComplex b.word).HasRank 1 := by
+private theorem specialized_rank_and_saturation (b : Braid) (knot : IsKnot b) :
+    (specializedComplex b.word).HasRank 1 ∧
+      IntegralRank.SaturatedAtTwo (integralSpecialization (word := b.word)) := by
   obtain ⟨r,_,_,grades,_,_,⟨basis⟩,_,_,_,⟨cycles,classes⟩,_⟩ :=
     exists_polynomialHomologyCoordinates_with_filtration b.word
-  obtain ⟨small, odd, _⟩ := specializedRank_bound b knot cycles classes
+  obtain ⟨small, odd, saturation⟩ := specializedRank_bound b knot cycles classes
   have one : r = 1 := by omega
   have length : (grades.free.map (fun q => (q.1, (0 : Int)))).length = 1 := by
     rw [List.length_map, grades.free_length, one]
-  exact length ▸ basis.hasRank
+  exact ⟨length ▸ basis.hasRank, saturation (by omega)⟩
+
+theorem specialized_hasRank_one (b : Braid) (knot : IsKnot b) : (specializedComplex b.word).HasRank 1 :=
+  (specialized_rank_and_saturation b knot).1
+
+/-- At H = 1 the full integral reduced knot complex has no homology of order two. -/
+theorem integralSpecialization_saturatedAtTwo (b : Braid) (knot : IsKnot b) :
+    IntegralRank.SaturatedAtTwo (integralSpecialization (word := b.word)) :=
+  (specialized_rank_and_saturation b knot).2
 
 /-- Some nonzero rational class at H = 1 is represented at or above
 the specified quantum degree. For knots the homology is one-dimensional. -/

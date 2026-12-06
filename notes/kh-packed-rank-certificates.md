@@ -958,3 +958,36 @@ zero and mod-two level 2 or −2 on the corresponding exceptional table.
 Targeted Lean 4.36.0 builds, kernel replays, and a permitted-axiom audit
 passed. The small checks exercise both cut comparisons on the one-strand
 unknot.
+
+## Integral torsion in a remaining discrepancy
+
+The same rank-five width-four hypotheses now locate an integral class
+of order two at Bar–Natan specialization (H=1) if the fields disagree.
+
+- In the positive table with mod-two level (2), the double of the
+  degree-one witness is the differential of an integral lift of the
+  binary representative projected to degree zero. Both cochains have
+  quantum filtration at least (2). If the witness were a boundary in
+  that upper subcomplex, correcting the lift by twice a preimage would
+  produce a rational class at level at least (2). The witness is a
+  boundary in the full integral reduced knot complex, whose boundary
+  lattice is saturated at two.
+- In the negative table with mod-two level (-2), the canonical
+  integral cycle projects to degree zero of the quotient strictly
+  below quantum degree (0). Its projection is a rational boundary.
+  Clearing denominators and removing factors of two gives a nonzero
+  order-two multiple of this projected class. An odd boundary multiple
+  would give a binary representative at level at least (0). The
+  doubled class has an integral preimage in homological degree (-1).
+
+Saturation at two of the upper boundary lattice at (2) for the
+positive table, or of the lower boundary lattice below (0) for the
+negative table, excludes the corresponding discrepancy. The theorem
+leaves existence of either exceptional case open.
+[Integral witness construction](../Proofs/KhovanovRationalFiltrationScalarComparison.lean)
+[Width-four consequence](../Proofs/KhovanovRankFiveFiltrationComparison.lean)
+
+Targeted Lean 4.36.0 builds and kernel replays passed. The six new
+public theorems use only the permitted axioms. The earlier filtration
+audits and the application of full-complex saturation to the
+one-strand unknot also passed.

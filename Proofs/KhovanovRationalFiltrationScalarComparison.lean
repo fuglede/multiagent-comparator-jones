@@ -1,4 +1,4 @@
-import Proofs.KhovanovRationalCanonicalBounds
+import Proofs.KhovanovRationalAcyclicCut
 
 namespace Jones.Khovanov.RationalBarNatan
 
@@ -18,38 +18,6 @@ def upperBoundariesSaturatedAtTwo (word : BraidWord n) (cutoff : Int) : Prop :=
   ∀ u v : State word → Int, integralSupportedAbove cutoff v →
     integralSpecialization v = (fun t => 2 * u t) →
     ∃ w, integralSupportedAbove cutoff w ∧ integralSpecialization w = u
-
-private theorem lift_high_modTwo_cycle (cutoff : Int) (sat : upperBoundariesSaturatedAtTwo word cutoff)
-    (z : (monomialComplex word).Cycle) (high : ∀ t : State word, t.bidegree.2 < cutoff → z.val t = false) :
-    ∃ u : State word → Int, integralSupportedAbove cutoff u ∧
-      integralSpecialization u = (fun _ => 0) ∧ ReducedScalars.modTwo u = z.val := by
-  let w := ReducedScalars.binaryLift z.val
-  have reduction : ReducedScalars.modTwo w = z.val := ReducedScalars.modTwo_binaryLift _
-  have wHigh : integralSupportedAbove cutoff w := by
-    intro t ht
-    unfold w ReducedScalars.binaryLift
-    rw [high t ht]
-    rfl
-  have even : ReducedScalars.modTwo (integralSpecialization w) = Pivot.zero := by
-    rw [modTwo_integralSpecialization, reduction]
-    exact z.property
-  let half (t : State word) := integralSpecialization w t / 2
-  have twice : integralSpecialization w = fun t => 2 * half t :=
-    funext fun t => eq_twice_of_parity_false (congrFun even t)
-  obtain ⟨v,vHigh,preimage⟩ := sat half w wHigh twice
-  refine ⟨fun t => w t + (-2 : Int) * v t, ?_, ?_, ?_⟩
-  · intro t ht
-    change w t + (-2 : Int) * v t = 0
-    rw [wHigh t ht, vHigh t ht]
-    rfl
-  · rw [integralSpecialization_add, integralSpecialization_scale, twice, preimage]
-    funext t
-    change 2 * half t + (-2 : Int) * half t = 0
-    omega
-  · funext t
-    change parity (w t + (-2 : Int) * v t) = z.val t
-    rw [parity_add, parity_mul, show parity (-2) = false by decide, Bool.false_and, Bool.xor_false]
-    exact congrFun reduction t
 
 /-- An integral cycle of odd canonical coefficient represents a
 nonzero rational class in the same quantum filtration. -/
@@ -74,17 +42,147 @@ theorem rationalClassAbove_of_odd_integral_cycle (b : Braid) (cutoff : Int) (u :
     rw [vanishes] at odd
     contradiction
 
-/-- Saturation in the upper subcomplex lifts a filtered binary
-canonical representative to an integral cycle of odd coefficient. -/
+private def projectHomological (i : Int) (v : State word → Int) (t : State word) : Int :=
+  if t.bidegree.1 = i then v t else 0
+
+private theorem integralSpecialization_projectHomological (i : Int) (v : State word → Int) :
+    integralSpecialization (projectHomological i v) = projectHomological (i + 1) (integralSpecialization v) := by
+  have cast (j : Int) (w : State word → Int) :
+      rationalize (projectHomological j w) =
+        RationalFiltration.weightProjection (fun t => t.bidegree.1) j (rationalize w) := by
+    funext t
+    by_cases h : t.bidegree.1 = j <;> simp [rationalize, projectHomological, RationalFiltration.weightProjection, h]
+  have projected : rationalize (integralSpecialization (projectHomological i v)) =
+      rationalize (projectHomological (i + 1) (integralSpecialization v)) := by
+    rw [rationalize_integralSpecialization, cast, cast,
+      RationalFiltration.Linear.map_weightProjection specializedDifferential_graded, rationalize_integralSpecialization]
+  exact funext fun t => Rat.intCast_inj.mp (congrFun projected t)
+
+private theorem canonical_homological_zero {t : State word}
+    (canonical : t.bits = (BarNatanColoring.canonical word).bits) : t.bidegree.1 = 0 := by
+  change homologicalDegree word (codeHeight t.bits) = 0
+  rw [canonical]
+  exact BarNatanColoring.canonical_homological_degree word
+
+private theorem canonicalCoordinate_projectHomological (v : State word → Int) :
+    canonicalCoordinate word (projectHomological 0 v) = canonicalCoordinate word v := by
+  unfold canonicalCoordinate
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro t _
+  by_cases same : t.bidegree.1 = 0
+  · rw [projectHomological, ite_eq_left same]
+  · have off := IntegralIdempotents.canonicalWeight_off (word := word) (t := t)
+      (fun h => same (canonical_homological_zero h))
+    rw [off, Int.mul_zero, Int.mul_zero]
+
+private theorem rationalClassAbove_of_corrected_lift (b : Braid) (cutoff : Int)
+    (u v w : State b.word → Int) (vHigh : integralSupportedAbove cutoff v)
+    (wHigh : integralSupportedAbove cutoff w) (twice : integralSpecialization v = fun t => 2 * u t)
+    (preimage : integralSpecialization w = u)
+    (odd : parity (canonicalCoordinate b.word v) = true) : rationalCanonicalClassAbove b cutoff := by
+  let lifted (t : State b.word) := v t + (-2 : Int) * w t
+  have high : integralSupportedAbove cutoff lifted := by
+    intro t ht
+    simp [lifted, vHigh t ht, wHigh t ht]
+  have closed : integralSpecialization lifted = fun _ => 0 := by
+    rw [show lifted = (fun t => v t + (-2 : Int) * w t) from rfl,
+      integralSpecialization_add, integralSpecialization_scale, twice, preimage]
+    funext t
+    change 2 * u t + (-2 : Int) * u t = 0
+    omega
+  have parityEq : ReducedScalars.modTwo lifted = ReducedScalars.modTwo v := by
+    funext t
+    change parity (v t + (-2 : Int) * w t) = parity (v t)
+    rw [parity_add, parity_mul, show parity (-2) = false by decide, Bool.false_and, Bool.xor_false]
+  apply rationalClassAbove_of_odd_integral_cycle b cutoff lifted closed high
+  rwa [canonicalCoordinate_modTwo, parityEq, ← canonicalCoordinate_modTwo]
+
+private theorem canonicalLift_odd (b : Braid) (z : (monomialComplex b.word).Cycle)
+    (rep : (Quotient.mk _ z : (monomialComplex b.word).Homology) = monomialClass b true) :
+    parity (canonicalCoordinate b.word (ReducedScalars.binaryLift z.val)) = true := by
+  rw [canonicalCoordinate_modTwo, ReducedScalars.modTwo_binaryLift]
+  change monomialCoefficient b (Quotient.mk _ z) = true
+  rw [rep, BarNatanConjugation.monomialCoefficient_class]
+
+/-- A nonzero class of order two in homological degree one of the
+upper subcomplex, with its degree-zero preimage after doubling. The
+class becomes a boundary in the full complex. -/
+def UpperCutOrderTwo (b : Braid) (cutoff : Int) : Prop :=
+  ∃ u v : State b.word → Int, integralSupportedAbove cutoff u ∧ integralSupportedAbove cutoff v ∧
+    (∀ t, t.bidegree.1 ≠ 1 → u t = 0) ∧ (∀ t, t.bidegree.1 ≠ 0 → v t = 0) ∧
+    parity (canonicalCoordinate b.word v) = true ∧
+    integralSpecialization u = (fun _ => 0) ∧ integralSpecialization v = (fun t => 2 * u t) ∧
+    (∀ w, integralSupportedAbove cutoff w → integralSpecialization w ≠ u) ∧
+    ∃ w, integralSpecialization w = u
+
+/-- If the binary class lies higher in the filtration, the connecting
+map from the binary class yields an order-two class in the upper subcomplex. -/
+theorem upper_order_two_of_modTwo_above_rational (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (binary : Reduction.canonicalClassAbove b cutoff) (rational : ¬ rationalCanonicalClassAbove b cutoff) :
+    UpperCutOrderTwo b cutoff := by
+  obtain ⟨z,high,rep⟩ := binary
+  let v := projectHomological 0 (ReducedScalars.binaryLift z.val)
+  have vHigh : integralSupportedAbove cutoff v := by
+    intro t ht
+    simp [v, projectHomological, ReducedScalars.binaryLift, high t ht]
+  have even : ReducedScalars.modTwo (integralSpecialization v) = Pivot.zero := by
+    rw [show v = projectHomological 0 (ReducedScalars.binaryLift z.val) from rfl,
+      integralSpecialization_projectHomological]
+    have eq : ReducedScalars.modTwo (integralSpecialization (ReducedScalars.binaryLift z.val)) = Pivot.zero := by
+      rw [modTwo_integralSpecialization, ReducedScalars.modTwo_binaryLift, z.property]
+    funext t
+    change parity (projectHomological 1 (integralSpecialization (ReducedScalars.binaryLift z.val)) t) = false
+    unfold projectHomological
+    split
+    · exact congrFun eq t
+    · rfl
+  let u (t : State b.word) := integralSpecialization v t / 2
+  have twice : integralSpecialization v = fun t => 2 * u t :=
+    funext fun t => eq_twice_of_parity_false (congrFun even t)
+  have uHigh : integralSupportedAbove cutoff u := by
+    intro t ht
+    change integralSpecialization v t / 2 = 0
+    rw [integral_preserves_quantum b knot cutoff v vHigh t ht]
+    rfl
+  have uDegree (t : State b.word) (off : t.bidegree.1 ≠ 1) : u t = 0 := by
+    change integralSpecialization (projectHomological 0 _) t / 2 = 0
+    rw [integralSpecialization_projectHomological]
+    exact congrArg (· / 2) (ite_eq_right off)
+  have closed : integralSpecialization u = fun _ => 0 := by
+    have eq := integralSpecialization_square v
+    rw [twice, integralSpecialization_scale] at eq
+    funext t
+    have atT := congrFun eq t
+    change 2 * integralSpecialization u t = 0 at atT
+    omega
+  have odd : parity (canonicalCoordinate b.word v) = true := by
+    rw [show v = projectHomological 0 (ReducedScalars.binaryLift z.val) from rfl,
+      canonicalCoordinate_projectHomological]
+    exact canonicalLift_odd b z rep
+  refine ⟨u,v,uHigh,vHigh,uDegree,fun t off => ite_eq_right off,odd,closed,twice,?_,
+    integralSpecialization_saturatedAtTwo b knot u v twice⟩
+  intro w wHigh hw
+  exact rational (rationalClassAbove_of_corrected_lift b cutoff u v w vHigh wHigh twice hw odd)
+
+/-- Saturation in the upper subcomplex lifts the filtration test
+from the binary canonical class to the rational one. -/
 theorem rationalClassAbove_of_modTwo_of_upper_saturated (b : Braid) (cutoff : Int)
     (sat : upperBoundariesSaturatedAtTwo b.word cutoff) (high : Reduction.canonicalClassAbove b cutoff) :
     rationalCanonicalClassAbove b cutoff := by
   obtain ⟨z,zHigh,rep⟩ := high
-  obtain ⟨u,uHigh,closed,lift⟩ := lift_high_modTwo_cycle cutoff sat z zHigh
-  apply rationalClassAbove_of_odd_integral_cycle b cutoff u closed uHigh
-  rw [canonicalCoordinate_modTwo, lift]
-  change monomialCoefficient b (Quotient.mk _ z) = true
-  rw [rep, BarNatanConjugation.monomialCoefficient_class]
+  let w := ReducedScalars.binaryLift z.val
+  have reduction : ReducedScalars.modTwo w = z.val := ReducedScalars.modTwo_binaryLift _
+  have wHigh : integralSupportedAbove cutoff w := by
+    intro t ht
+    simp [w, ReducedScalars.binaryLift, zHigh t ht]
+  have even : ReducedScalars.modTwo (integralSpecialization w) = Pivot.zero := by
+    rw [modTwo_integralSpecialization, reduction, z.property]
+  let half (t : State b.word) := integralSpecialization w t / 2
+  have twice : integralSpecialization w = fun t => 2 * half t :=
+    funext fun t => eq_twice_of_parity_false (congrFun even t)
+  obtain ⟨v,vHigh,preimage⟩ := sat half w wHigh twice
+  exact rationalClassAbove_of_corrected_lift b cutoff half w v wHigh vHigh twice preimage (canonicalLift_odd b z rep)
 
 /-- Keep coordinates strictly below the cutoff, as representatives
 of the quotient by the upper quantum subcomplex. -/
@@ -112,34 +210,6 @@ private theorem integral_multiple {α : Type} [DecidableEq α] (ls : List α) (c
     rw [multiplier]
     exact congrFun lift (some t)
 
-private theorem odd_boundary_multiple {α : Type} {d : (α → Int) → α → Int}
-    (sat : IntegralRank.SaturatedAtTwo d) (target : α → Int) (a : Int) (ne : a ≠ 0) (v : α → Int)
-    (boundary : d v = fun t => a * target t) :
-    ∃ odd : Int, parity odd = true ∧ ∃ w : α → Int, d w = fun t => odd * target t := by
-  suffices ∀ k (m : Int), m.natAbs = k → m ≠ 0 → ∀ u : α → Int, d u = (fun t => m * target t) →
-      ∃ odd : Int, parity odd = true ∧ ∃ w : α → Int, d w = fun t => odd * target t from
-    this _ a rfl ne v boundary
-  intro k
-  induction k using Nat.strongRecOn with
-  | ind k ih =>
-    intro m size nonzero u eq
-    by_cases odd : parity m = true
-    · exact ⟨m,odd,u,eq⟩
-    · have factor : m = 2 * (m / 2) := eq_twice_of_parity_false (Bool.eq_false_iff.mpr odd)
-      have halfNonzero : m / 2 ≠ 0 := fun h => nonzero (by simpa only [h, Int.mul_zero] using factor)
-      have shrink : (m / 2).natAbs < k := by
-        have abs := congrArg Int.natAbs factor
-        rw [size, Int.natAbs_mul] at abs
-        change k = 2 * (m / 2).natAbs at abs
-        have positive := Int.natAbs_pos.mpr halfNonzero
-        omega
-      have even : d u = fun t => 2 * (m / 2 * target t) := by
-        rw [eq]
-        funext t
-        rw [← Int.mul_assoc, ← factor]
-      obtain ⟨half,hhalf⟩ := sat (fun t => m / 2 * target t) u even
-      exact ih _ shrink _ rfl halfNonzero half hhalf
-
 private theorem modTwoClassAbove_of_low_boundary (b : Braid) (knot : IsKnot b) (cutoff : Int)
     (v : Pivot.Vector (State b.word))
     (onLow : ∀ t, t.bidegree.2 < cutoff → (monomialComplex b.word).d v t =
@@ -160,11 +230,10 @@ private theorem modTwoClassAbove_of_low_boundary (b : Braid) (knot : IsKnot b) (
     exact ⟨v, by change C.d v = Pivot.add (Pivot.add w.val (C.d v)) w.val
                  rw [Pivot.add_comm w.val (C.d v), Pivot.add_assoc, Pivot.add_self, Pivot.add_zero]⟩
 
-/-- Saturation at two in the quotient by the upper subcomplex lets
-a rational canonical representative give a binary one at the same cutoff. -/
-theorem modTwoClassAbove_of_rational_of_lower_saturated (b : Braid) (knot : IsKnot b) (cutoff : Int)
-    (sat : lowerBoundariesSaturatedAtTwo b.word cutoff)
-    (high : rationalCanonicalClassAbove b cutoff) : Reduction.canonicalClassAbove b cutoff := by
+private theorem projectedCanonical_boundary_multiple (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (high : rationalCanonicalClassAbove b cutoff) :
+    ∃ m : Int, m ≠ 0 ∧ ∃ w : State b.word → Int,
+      projectBelow cutoff (integralSpecialization w) = fun t => m * projectBelow cutoff (canonicalVector b.word) t := by
   obtain ⟨z,zHigh,nonzero⟩ := high
   obtain ⟨v,difference⟩ := canonicalCycle_boundary_difference b knot z
   let a := canonicalCoordinateRat b.word z.val
@@ -184,16 +253,20 @@ theorem modTwoClassAbove_of_rational_of_lower_saturated (b : Braid) (knot : IsKn
       RationalFiltration.scale (m : Rat) (specializedDifferential b.word preimage) := by
     rw [rationalize_integralSpecialization, show rationalize w = RationalFiltration.scale (m : Rat) preimage from lift,
       (specializedDifferential b.word).map_scale]
-  have boundary : projectBelow cutoff (integralSpecialization w) =
-      fun t => m * projectBelow cutoff (canonicalVector b.word) t := by
-    funext t
-    by_cases ht : t.bidegree.2 < cutoff
-    · simp only [projectBelow, ht, ite_true]
-      apply Rat.intCast_inj.mp
-      rw [Rat.intCast_mul, ← low t ht]
-      exact congrFun scaled t
-    · simp [projectBelow, ht]
-  obtain ⟨m',odd,u,hu⟩ := odd_boundary_multiple sat _ m mNonzero w boundary
+  refine ⟨m,mNonzero,w,?_⟩
+  funext t
+  by_cases ht : t.bidegree.2 < cutoff
+  · simp only [projectBelow, ht, ite_true]
+    apply Rat.intCast_inj.mp
+    rw [Rat.intCast_mul, ← low t ht]
+    exact congrFun scaled t
+  · simp [projectBelow, ht]
+
+private theorem projectedCanonical_odd_boundary (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (m : Int) (odd : parity m = true) (u : State b.word → Int)
+    (hu : projectBelow cutoff (integralSpecialization u) =
+      fun t => m * projectBelow cutoff (canonicalVector b.word) t) :
+    Reduction.canonicalClassAbove b cutoff := by
   apply modTwoClassAbove_of_low_boundary b knot cutoff (ReducedScalars.modTwo u)
   intro t ht
   have atT := congrFun hu t
@@ -201,6 +274,107 @@ theorem modTwoClassAbove_of_rational_of_lower_saturated (b : Braid) (knot : IsKn
   have reduced := congrArg parity atT
   rw [parity_mul, odd, Bool.true_and] at reduced
   exact (congrFun (modTwo_integralSpecialization u) t).symm.trans reduced
+
+private theorem odd_boundary_or_order_two_multiple {α : Type} {d : (α → Int) → α → Int}
+    (target : α → Int) (a : Int) (ne : a ≠ 0) (v : α → Int) (boundary : d v = fun t => a * target t) :
+    (∃ m : Int, parity m = true ∧ ∃ w, d w = fun t => m * target t) ∨
+    (∃ m : Int, (∃ w, d w = fun t => 2 * (m * target t)) ∧ ∀ w, d w ≠ (fun t => m * target t)) := by
+  suffices ∀ k (m : Int), m.natAbs = k → m ≠ 0 → ∀ u : α → Int, d u = (fun t => m * target t) →
+      (∃ odd : Int, parity odd = true ∧ ∃ w, d w = fun t => odd * target t) ∨
+      (∃ half : Int, (∃ w, d w = fun t => 2 * (half * target t)) ∧
+        ∀ w, d w ≠ (fun t => half * target t)) from this _ a rfl ne v boundary
+  intro k
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+    intro m size nonzero u eq
+    by_cases odd : parity m = true
+    · exact .inl ⟨m,odd,u,eq⟩
+    · have factor : m = 2 * (m / 2) := eq_twice_of_parity_false (Bool.eq_false_iff.mpr odd)
+      have halfNonzero : m / 2 ≠ 0 := fun h => nonzero (by simpa only [h, Int.mul_zero] using factor)
+      have shrink : (m / 2).natAbs < k := by
+        have abs := congrArg Int.natAbs factor
+        rw [size, Int.natAbs_mul] at abs
+        change k = 2 * (m / 2).natAbs at abs
+        have positive := Int.natAbs_pos.mpr halfNonzero
+        omega
+      have even : d u = fun t => 2 * (m / 2 * target t) := by
+        rw [eq]
+        funext t
+        rw [← Int.mul_assoc, ← factor]
+      by_cases existsHalf : ∃ w, d w = fun t => m / 2 * target t
+      · obtain ⟨w, hw⟩ := existsHalf
+        exact ih _ shrink _ rfl halfNonzero w hw
+      · exact .inr ⟨m / 2, ⟨u,even⟩, fun w hw => existsHalf ⟨w,hw⟩⟩
+
+/-- Saturation at two in the quotient by the upper subcomplex lets
+a rational canonical representative give a binary one at the same cutoff. -/
+theorem modTwoClassAbove_of_rational_of_lower_saturated (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (sat : lowerBoundariesSaturatedAtTwo b.word cutoff)
+    (high : rationalCanonicalClassAbove b cutoff) : Reduction.canonicalClassAbove b cutoff := by
+  obtain ⟨m,nonzero,u,hu⟩ := projectedCanonical_boundary_multiple b knot cutoff high
+  rcases odd_boundary_or_order_two_multiple
+    (d := fun w => projectBelow cutoff (integralSpecialization (word := b.word) w)) _ m nonzero u hu with
+    ⟨a,odd,w,hw⟩ | ⟨a,⟨w,hw⟩,nonboundary⟩
+  · exact projectedCanonical_odd_boundary b knot cutoff a odd w hw
+  · obtain ⟨v,hv⟩ := sat (fun t => a * projectBelow cutoff (canonicalVector b.word) t) w hw
+    exact (nonboundary v hv).elim
+
+/-- A nonzero order-two multiple of the projected integral canonical class
+in the lower quotient, with a preimage in homological degree minus one
+after doubling. -/
+def LowerCanonicalCutOrderTwo (b : Braid) (cutoff : Int) : Prop :=
+  ∃ (m : Int) (u v : State b.word → Int),
+    u = (fun t => m * projectBelow cutoff (canonicalVector b.word) t) ∧
+    (∀ t, t.bidegree.1 ≠ 0 → u t = 0) ∧ (∀ t, t.bidegree.1 ≠ -1 → v t = 0) ∧
+    projectBelow cutoff (integralSpecialization u) = (fun _ => 0) ∧
+    projectBelow cutoff (integralSpecialization v) = (fun t => 2 * u t) ∧
+    (∀ w, projectBelow cutoff (integralSpecialization w) ≠ u)
+
+/-- If the rational class lies higher in the filtration, the integral
+canonical class generates order-two torsion in the lower quotient. -/
+theorem lower_order_two_of_rational_above_modTwo (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (rational : rationalCanonicalClassAbove b cutoff) (binary : ¬ Reduction.canonicalClassAbove b cutoff) :
+    LowerCanonicalCutOrderTwo b cutoff := by
+  obtain ⟨a,nonzero,w,hw⟩ := projectedCanonical_boundary_multiple b knot cutoff rational
+  rcases odd_boundary_or_order_two_multiple
+    (d := fun w => projectBelow cutoff (integralSpecialization (word := b.word) w)) _ a nonzero w hw with
+    ⟨m,odd,v,hv⟩ | ⟨m,⟨v,hv⟩,nonboundary⟩
+  · exact (binary (projectedCanonical_odd_boundary b knot cutoff m odd v hv)).elim
+  · let u (t : State b.word) := m * projectBelow cutoff (canonicalVector b.word) t
+    have uDegree (t : State b.word) (off : t.bidegree.1 ≠ 0) : u t = 0 := by
+      have zero := IntegralIdempotents.canonicalVector_off (word := b.word) (t := t)
+        (fun h => off (canonical_homological_zero h))
+      simp [u, projectBelow, zero]
+    let preimage := projectHomological (-1) v
+    have twice : projectBelow cutoff (integralSpecialization preimage) = fun t => 2 * u t := by
+      rw [show preimage = projectHomological (-1) v from rfl, integralSpecialization_projectHomological]
+      funext t
+      by_cases same : t.bidegree.1 = 0
+      · unfold projectBelow projectHomological
+        rw [show (-1 : Int) + 1 = 0 from rfl, ite_eq_left same]
+        exact congrFun hv t
+      · unfold projectBelow projectHomological
+        rw [show (-1 : Int) + 1 = 0 from rfl, ite_eq_right same, uDegree t same, Int.mul_zero]
+        split <;> rfl
+    refine ⟨m,u,preimage,rfl,uDegree,fun t off => ite_eq_right off,?_,twice,nonboundary⟩
+    · have eq := integralSpecialization_square v
+      let defect (t : State b.word) := integralSpecialization v t + (-2 : Int) * u t
+      have high : integralSupportedAbove cutoff defect := by
+        intro t ht
+        have atT := congrFun hv t
+        change projectBelow cutoff (integralSpecialization v) t = 2 * u t at atT
+        rw [projectBelow, ite_eq_left ht] at atT
+        change integralSpecialization v t + (-2 : Int) * u t = 0
+        rw [atT]
+        omega
+      funext t
+      by_cases ht : t.bidegree.2 < cutoff
+      · rw [projectBelow, ite_eq_left ht]
+        have atT := integral_preserves_quantum b knot cutoff defect high t ht
+        rw [show defect = _ from rfl, integralSpecialization_add, integralSpecialization_scale, eq] at atT
+        change 0 + (-2 : Int) * integralSpecialization u t = 0 at atT
+        omega
+      · exact ite_eq_right ht
 
 /-- If both boundary lattices are saturated at two at a cutoff, the
 canonical classes have the same filtration test over the two fields. -/

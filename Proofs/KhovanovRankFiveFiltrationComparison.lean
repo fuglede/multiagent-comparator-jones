@@ -3,7 +3,7 @@ import Proofs.KhovanovRationalRankComparison
 import Proofs.KhovanovHomogeneousScalarComparison
 import Proofs.KhovanovRankFiveRationalWidthFour
 import Proofs.KhovanovRankFiveAcyclicCuts
-import Proofs.KhovanovRationalAcyclicCut
+import Proofs.KhovanovRationalFiltrationScalarComparison
 
 namespace Jones.Khovanov.RationalBarNatan
 
@@ -250,5 +250,60 @@ theorem rank_five_width_four_filtration_agreement_or_rational_zero (b : Braid) (
         (rationalClassAbove_of_acyclicBelow_modTwo b knot 0 binaryBelow)
       rw [show rationalCanonicalLevel b knot = -2 from rationalNegTwo] at rationalAbove
       omega
+
+/-- The remaining width-four discrepancies force order-two homology
+in a specified integral Bar–Natan filtration cut. -/
+theorem rank_five_width_four_filtration_agreement_or_order_two (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4) :
+    let s := rationalCanonicalLevel b knot
+    ∃ r : Int, (∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ r) ∧
+      (s = r ∨ (s = 0 ∧
+        ((r = 2 ∧ (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable ∧ UpperCutOrderTwo b 2) ∨
+         (r = -2 ∧ (Reduction.homologyDegrees b).Perm Reduction.negativeAmbiguousWidthFourTable ∧ LowerCanonicalCutOrderTwo b 0)))) := by
+  obtain ⟨r,threshold,shape⟩ :=
+    rank_five_width_four_filtration_agreement_or_rational_zero b knot unit rank ten lo bounds
+  refine ⟨r,threshold,?_⟩
+  rcases shape with same | ⟨zero,⟨positive,table⟩ | ⟨negative,table⟩⟩
+  · exact .inl same
+  · refine .inr ⟨zero,.inl ⟨positive,table,?_⟩⟩
+    apply upper_order_two_of_modTwo_above_rational b knot 2
+    · exact (threshold 2).mpr (by omega)
+    · intro high
+      have impossible := (rationalCanonicalClassAbove_iff b knot 2).mp high
+      rw [show rationalCanonicalLevel b knot = 0 from zero] at impossible
+      omega
+  · refine .inr ⟨zero,.inr ⟨negative,table,?_⟩⟩
+    apply lower_order_two_of_rational_above_modTwo b knot 0
+    · exact (rationalCanonicalClassAbove_iff b knot 0).mpr (by rw [show rationalCanonicalLevel b knot = 0 from zero]; decide)
+    · intro high
+      have impossible := (threshold 0).mp high
+      omega
+
+/-- The two exceptional tables require saturation checks at just one
+cut each to establish scalar agreement throughout width four. -/
+theorem rank_five_width_four_filtration_agreement_of_cut_saturation (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (upper : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable →
+      upperBoundariesSaturatedAtTwo b.word 2)
+    (lower : (Reduction.homologyDegrees b).Perm Reduction.negativeAmbiguousWidthFourTable →
+      lowerBoundariesSaturatedAtTwo b.word 0) :
+    ∀ q, Reduction.canonicalClassAbove b q ↔ rationalCanonicalClassAbove b q := by
+  obtain ⟨r,threshold,shape⟩ :=
+    rank_five_width_four_filtration_agreement_or_order_two b knot unit rank ten lo bounds
+  have same : rationalCanonicalLevel b knot = r := by
+    rcases shape with same | ⟨_,⟨_,table,torsion⟩ | ⟨_,table,torsion⟩⟩
+    · exact same
+    · obtain ⟨u,v,_,vHigh,_,_,_,_,twice,nonboundary,_⟩ := torsion
+      obtain ⟨w,wHigh,hw⟩ := upper table u v vHigh twice
+      exact (nonboundary w wHigh hw).elim
+    · obtain ⟨_,u,v,_,_,_,_,twice,nonboundary⟩ := torsion
+      obtain ⟨w,hw⟩ := lower table u v twice
+      exact (nonboundary w hw).elim
+  intro q
+  rw [threshold, rationalCanonicalClassAbove_iff b knot, same]
 
 end Jones.Khovanov.RationalBarNatan

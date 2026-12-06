@@ -29,7 +29,7 @@ private theorem specialized_preserves_quantum (b : Braid) (knot : IsKnot b) (cut
   have := twice t
   omega
 
-private theorem integral_preserves_quantum (b : Braid) (knot : IsKnot b) (cutoff : Int)
+theorem integral_preserves_quantum (b : Braid) (knot : IsKnot b) (cutoff : Int)
     (v : State b.word → Int) (high : ∀ t, t.bidegree.2 < cutoff → v t = 0) :
     ∀ t, t.bidegree.2 < cutoff → integralSpecialization v t = 0 := by
   have lifted (t : State b.word) (ht : t.bidegree.2 < cutoff) : rationalize v t = 0 := by
