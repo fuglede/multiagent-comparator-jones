@@ -1,3 +1,4 @@
+import Proofs.IntegerLaurentCoefficientBand
 import Proofs.FourStrandFoldKernelTransfer
 
 /-!
@@ -491,6 +492,288 @@ theorem kernelRunsSeed_trace_ne_of_forwardTopCoefficient (first : KernelRun) (re
   change laurentCoefficient (trace (cycleProduct (fifthPowerReferenceSeed .positive) first first rest))
     (forwardTopDegree first first rest) = 0 at vanish
   simp only [trace,laurentCoefficient_add,(top 0 0).2,(top 1 1).2,(top 2 2).2] at vanish
+  exact nonzero vanish
+
+-- At offset `k`, a nonpreferred direction from a run longer than
+-- `k+2` lies strictly below the coefficient being read.
+private def bandBridgeExponent (r s : KernelRun) (d : Int) (i j : Fin 3) (k : Nat) : Int :=
+  d+(1-direction r.sign i)*((min r.copies (k+3)-leftCopies r:Nat):Int)+
+    (1-direction s.sign j)*(leftCopies s:Int)-(k:Int)
+
+private theorem cap_bridge_coefficient_at (p : Laurent) (r s : KernelRun) (enough : 2 ≤ r.copies)
+    (d : Int) (i j : Fin 3) (k : Nat)
+    (bound : DegreeLE p (d+(1-direction r.sign i)*(2-(leftCopies r:Int))+
+      (1-direction s.sign j)*(leftCopies s:Int))) :
+    laurentCoefficient p ((rightCopies r:Int)+d+(leftCopies s:Int)-(k:Int)-outgoingWeight r i-incomingWeight s j) =
+      laurentCoefficient p (bandBridgeExponent r s d i j k) := by
+  have actual : (rightCopies r:Int)+d+(leftCopies s:Int)-(k:Int)-outgoingWeight r i-incomingWeight s j =
+      d+(1-direction r.sign i)*(rightCopies r:Int)+(1-direction s.sign j)*(leftCopies s:Int)-(k:Int) := by
+    simp only [outgoingWeight,incomingWeight]
+    grind only
+  rw [actual]
+  by_cases small : r.copies ≤ k+3
+  · simp [bandBridgeExponent,rightCopies,Nat.min_eq_left small]
+  by_cases preferred : direction r.sign i = 1
+  · simp [bandBridgeExponent,preferred]
+  have loss : 1 ≤ 1-direction r.sign i := by have := weight_direction_le_one r.sign i; omega
+  have split := split_copies r enough
+  have actualGap : (k:Int)+3-(leftCopies r:Int) ≤ (rightCopies r:Int) := by omega
+  have cappedGap : (k:Int)+3-(leftCopies r:Int) ≤ ((min r.copies (k+3)-leftCopies r:Nat):Int) := by
+    have incoming := leftCopies_le_two r
+    rw [Nat.min_eq_right (by omega : k+3 ≤ r.copies)]
+    omega
+  have strict (copies : Int) (adequate : (k:Int)+3-(leftCopies r:Int) ≤ copies) :
+      (1-direction r.sign i)*(2-(leftCopies r:Int))+(k:Int) < (1-direction r.sign i)*copies := by
+    have boundCopies : (2-(leftCopies r:Int))+((k:Int)+1) ≤ copies := by omega
+    have a := Int.mul_le_mul_of_nonneg_left boundCopies (by omega : 0 ≤ 1-direction r.sign i)
+    have b := Int.mul_le_mul_of_nonneg_right loss (by omega : 0 ≤ (k:Int)+1)
+    rw [Int.mul_add] at a
+    rw [Int.one_mul] at b
+    omega
+  have actualLead := strict _ actualGap
+  have cappedLead := strict _ cappedGap
+  exact (bound _ (by omega)).trans (bound _ (by unfold bandBridgeExponent; omega)).symm
+
+private theorem weighted_coefficient_at (a : Matrix Laurent) (left right : Fin 3 → Int)
+    (degree : Int) (i j : Fin 3) :
+    laurentCoefficient (mul (mul (diagonal (fun l => monomial (left l))) a)
+      (diagonal (fun m => monomial (right m))) i j) degree = laurentCoefficient (a i j) (degree-left i-right j) := by
+  rw [mul_diagonal,diagonal_mul,CommSemiring.mul_comm _ (monomial (right j)),
+    laurentCoefficient_monomial_mul,laurentCoefficient_monomial_mul]
+  congr 1
+  omega
+
+private def ordinaryBand (r s : KernelRun) (i j : Fin 3) (k : Nat) : Int :=
+  bridgeCoefficient (if r.second then .negative else .positive) i j
+    (bandBridgeExponent r s (ordinaryBridgeDegree r.second r.sign s.sign) i j k)
+
+private def closingBand (r s : KernelRun) (i j : Fin 3) (k : Nat) : Int :=
+  referenceBridgeCoefficient true false i j (bandBridgeExponent r s 4 i j k)
+
+private theorem ordinary_band (r s : KernelRun) (different : r.second ≠ s.second) (enough : 2 ≤ r.copies)
+    (k : Nat) (i j : Fin 3) :
+    laurentCoefficient (transfer r s i j) (ordinaryTopDegree r s-(k:Int)) = ordinaryBand r s i j k := by
+  have next : s.second = !r.second := by cases h : r.second <;> cases k : s.second <;> simp_all
+  let sg : Sign := if r.second then .negative else .positive
+  have upper := ordinary_twoCopy_upper r.second r.sign s.sign i j
+  change DegreeLE (bridge sg i j) _ at upper
+  have coefficient := cap_bridge_coefficient_at (bridge sg i j) r s enough (ordinaryBridgeDegree r.second r.sign s.sign)
+    i j k (by simpa [leftCopies,next] using upper)
+  have weighted := weighted_coefficient_at (bridge sg) (outgoingWeight r) (incomingWeight s)
+    (ordinaryTopDegree r s-(k:Int)) i j
+  have bridgeEq : bridge sg = mul (runDualBasis r.second) (runBasis s.second) := (runBridge _ _ different).symm
+  rw [bridgeEq] at weighted coefficient
+  rw [ordinaryBand,bridgeCoefficient_eq,← runBridge _ _ different]
+  simpa [transfer,enter,exit,diagonalPower,incomingWeight,outgoingWeight,mul_assoc,ordinaryTopDegree]
+    using weighted.trans coefficient
+
+private theorem forward_closing_band (r s : KernelRun) (hLast : r.second = true) (hFirst : s.second = false)
+    (enough : 2 ≤ r.copies) (k : Nat) (i j : Fin 3) :
+    laurentCoefficient (closing (fifthPowerReferenceSeed .positive) r s i j) (closingTopDegree r s-(k:Int)) =
+      closingBand r s i j k := by
+  have upper := forwardClosing_twoCopy_upper r.sign s.sign i j
+  have coefficient := cap_bridge_coefficient_at (referenceBridge true false i j) r s enough 4 i j k
+    (by simpa [leftCopies,hLast,hFirst] using upper)
+  have weighted := weighted_coefficient_at (referenceBridge true false) (outgoingWeight r) (incomingWeight s)
+    (closingTopDegree r s-(k:Int)) i j
+  rw [← hLast,← hFirst,← runReferenceBridge] at weighted coefficient
+  rw [closingBand,referenceBridgeCoefficient_eq,← hLast,← hFirst,← runReferenceBridge]
+  simpa [closing,enter,exit,diagonalPower,incomingWeight,outgoingWeight,mul_assoc,closingTopDegree]
+    using weighted.trans coefficient
+
+private def forwardBand (first r : KernelRun) : List KernelRun → Matrix (Nat → Int)
+  | [] => closingBand r first
+  | next::rest => fun i j k =>
+    let nextBand := forwardBand first next rest
+    upperConvolution (ordinaryBand r next i 0) (nextBand 0 j) k+
+    upperConvolution (ordinaryBand r next i 1) (nextBand 1 j) k+
+    upperConvolution (ordinaryBand r next i 2) (nextBand 2 j) k
+
+/-- The selected upper degree for the trace with the basis factor cleared. -/
+def forwardRunTraceDegreeBound (first : KernelRun) (rest : List KernelRun) : Int :=
+  forwardTopDegree first first rest
+
+/-- The computed trace coefficient at the given offset below the
+selected upper degree. -/
+def forwardRunTraceBandCoefficient (first : KernelRun) (rest : List KernelRun) (k : Nat) : Int :=
+  let entries := forwardBand first first rest
+  entries 0 0 k+entries 1 1 k+entries 2 2 k
+
+-- Store a short band between products so later coefficients share
+-- the previous matrix calculation.
+private abbrev StoredBand (width : Nat) := Vector (Vector (Vector Int width) 3) 3
+
+private def storeBand (width : Nat) (entries : Matrix (Nat → Int)) : StoredBand width :=
+  Vector.ofFn fun i => Vector.ofFn fun j => Vector.ofFn fun k => entries i j k
+
+private def readBand {width : Nat} (stored : StoredBand width) (i j : Fin 3) (k : Nat) : Int :=
+  if inside : k < width then stored[i.val][j.val][k] else 0
+
+private theorem read_storeBand (width : Nat) (entries : Matrix (Nat → Int)) (i j : Fin 3) (k : Nat)
+    (inside : k < width) : readBand (storeBand width entries) i j k = entries i j k := by
+  simp [readBand,storeBand,inside]
+
+private def storedForwardBand (width : Nat) (first r : KernelRun) : List KernelRun → StoredBand width
+  | [] => storeBand width (closingBand r first)
+  | next::rest =>
+    let edge := storeBand width (ordinaryBand r next)
+    let tail := storedForwardBand width first next rest
+    storeBand width fun i j k =>
+      upperConvolution (readBand edge i 0) (readBand tail 0 j) k+
+      upperConvolution (readBand edge i 1) (readBand tail 1 j) k+
+      upperConvolution (readBand edge i 2) (readBand tail 2 j) k
+
+private theorem storedForwardBand_eq (width : Nat) (first r : KernelRun) (rest : List KernelRun)
+    (i j : Fin 3) (k : Nat) (inside : k < width) :
+    readBand (storedForwardBand width first r rest) i j k = forwardBand first r rest i j k := by
+  induction rest generalizing r i j k with
+  | nil => exact read_storeBand width _ i j k inside
+  | cons s rest ih =>
+    simp only [storedForwardBand,forwardBand,read_storeBand _ _ _ _ _ inside]
+    have term (m : Fin 3) :
+        upperConvolution (readBand (storeBand width (ordinaryBand r s)) i m)
+          (readBand (storedForwardBand width first s rest) m j) k =
+        upperConvolution (ordinaryBand r s i m) (forwardBand first s rest m j) k :=
+      upperConvolution_congr_below _ _ _ _ _
+        (fun n hn => read_storeBand width _ i m n (by omega)) (fun n hn => ih s m j n (by omega))
+    rw [term 0,term 1,term 2]
+
+/-- Compute a vector of consecutive coefficients using stored matrix bands. -/
+def forwardRunTraceBandCoefficients (first : KernelRun) (rest : List KernelRun) (width : Nat) : Vector Int width :=
+  let entries := storedForwardBand width first first rest
+  Vector.ofFn fun k => readBand entries 0 0 k+readBand entries 1 1 k+readBand entries 2 2 k
+
+/-- Each component of the stored vector gives the coefficient at its offset. -/
+theorem forwardRunTraceBandCoefficients_get (first : KernelRun) (rest : List KernelRun) (width k : Nat)
+    (inside : k < width) : (forwardRunTraceBandCoefficients first rest width)[k] =
+      forwardRunTraceBandCoefficient first rest k := by
+  simp [forwardRunTraceBandCoefficients,forwardRunTraceBandCoefficient,storedForwardBand_eq _ _ _ _ _ _ _ inside]
+
+/-- Cap a run's copy count while retaining its generator and sign. -/
+def KernelRun.capCopies (r : KernelRun) (count : Nat) : KernelRun := {r with copies := min r.copies count}
+
+private theorem bandBridgeExponent_cap (r s : KernelRun) (d : Int) (i j : Fin 3) (k limit : Nat)
+    (covered : k ≤ limit) :
+    bandBridgeExponent (r.capCopies (limit+3)) (s.capCopies (limit+3)) d i j k = bandBridgeExponent r s d i j k := by
+  have le : k+3 ≤ limit+3 := by omega
+  simp [bandBridgeExponent,KernelRun.capCopies,leftCopies,Nat.min_assoc,Nat.min_eq_right le]
+
+private theorem forwardBand_cap (first r : KernelRun) (rest : List KernelRun) (i j : Fin 3)
+    (k limit : Nat) (covered : k ≤ limit) :
+    forwardBand (first.capCopies (limit+3)) (r.capCopies (limit+3)) (rest.map fun s => s.capCopies (limit+3)) i j k =
+      forwardBand first r rest i j k := by
+  induction rest generalizing r i j k with
+  | nil => exact congrArg (referenceBridgeCoefficient true false i j) (bandBridgeExponent_cap r first 4 i j k limit covered)
+  | cons s rest ih =>
+    have term (m : Fin 3) :
+        upperConvolution (ordinaryBand (r.capCopies (limit+3)) (s.capCopies (limit+3)) i m)
+          (forwardBand (first.capCopies (limit+3)) (s.capCopies (limit+3)) (rest.map fun u => u.capCopies (limit+3)) m j) k =
+        upperConvolution (ordinaryBand r s i m) (forwardBand first s rest m j) k := by
+      apply upperConvolution_congr_below
+      · intro n hn
+        exact congrArg (bridgeCoefficient (if r.second then .negative else .positive) i m)
+          (bandBridgeExponent_cap r s (ordinaryBridgeDegree r.second r.sign s.sign) i m n limit (by omega))
+      · intro n hn
+        exact ih s m j n (by omega)
+    simp only [List.map_cons,forwardBand]
+    rw [term 0,term 1,term 2]
+
+/-- Every checked offset up to `limit` is unchanged if each run is
+capped at `limit+3` copies. -/
+theorem forwardRunTraceBandCoefficient_cap (first : KernelRun) (rest : List KernelRun) (k limit : Nat)
+    (covered : k ≤ limit) :
+    forwardRunTraceBandCoefficient (first.capCopies (limit+3)) (rest.map fun s => s.capCopies (limit+3)) k =
+      forwardRunTraceBandCoefficient first rest k := by
+  simp only [forwardRunTraceBandCoefficient,forwardBand_cap _ _ _ _ _ _ _ covered]
+
+private theorem forward_cycle_band (first r : KernelRun) (rest : List KernelRun)
+    (alt : Alternating r rest) (hFirst : first.second = false) (hLast : (finalRun r rest).second = true)
+    (enough : ∀ s ∈ r::rest, 2 ≤ s.copies) (k : Nat) (i j : Fin 3) :
+    laurentCoefficient (cycleProduct (fifthPowerReferenceSeed .positive) first r rest i j)
+      (forwardTopDegree first r rest-(k:Int)) = forwardBand first r rest i j k := by
+  induction alt generalizing k i j with
+  | @last r => exact forward_closing_band r first hLast hFirst (enough r (by simp)) k i j
+  | @next r s rest diff tailAlt ih =>
+    have er := enough r (by simp)
+    have et (u : KernelRun) (mem : u ∈ s::rest) : 2 ≤ u.copies := enough u (List.mem_cons_of_mem _ mem)
+    obtain ⟨_,tailBounds⟩ := forward_cycle_top first s rest tailAlt hFirst hLast et
+    have entry (m : Fin 3) := laurentCoefficient_mul_upper (ordinary_top r s diff er i m).1 (tailBounds m j).1 k
+    have leftEq (m : Fin 3) :
+        (fun n : Nat => laurentCoefficient (transfer r s i m) (ordinaryTopDegree r s-(n:Int))) = ordinaryBand r s i m :=
+      funext fun n => ordinary_band r s diff er n i m
+    have rightEq (m : Fin 3) :
+        (fun n : Nat => laurentCoefficient (cycleProduct (fifthPowerReferenceSeed .positive) first s rest m j)
+          (forwardTopDegree first s rest-(n:Int))) = forwardBand first s rest m j :=
+      funext fun n => ih hLast et n m j
+    simp only [cycleProduct,forwardTopDegree,forwardBand,mul,laurentCoefficient_add]
+    rw [entry 0,entry 1,entry 2,leftEq 0,leftEq 1,leftEq 2,rightEq 0,rightEq 1,rightEq 2]
+
+/-- The number of runs on the first generator. -/
+def firstGeneratorRunCount (runs : List KernelRun) : Nat := (runs.filter fun r => !r.second).length
+
+private theorem degree_with_firstRuns (first r : KernelRun) (rest : List KernelRun)
+    (hLast : (finalRun r rest).second = true) (enough : ∀ s ∈ r::rest, 2 ≤ s.copies) :
+    (rightCopies r:Int)+copiesSum rest+(leftCopies first:Int)+4+firstGeneratorRunCount (r::rest) ≤
+      forwardTopDegree first r rest := by
+  induction rest generalizing r with
+  | nil =>
+    have last : r.second = true := hLast
+    simp [firstGeneratorRunCount,last,copiesSum,forwardTopDegree,closingTopDegree]
+    omega
+  | cons s rest ih =>
+    have et (u : KernelRun) (mem : u ∈ s::rest) : 2 ≤ u.copies := enough u (List.mem_cons_of_mem _ mem)
+    have tail := ih s hLast et
+    have halves := split_copies s (et s (by simp))
+    have gain : (if r.second then 0 else 1) ≤ ordinaryBridgeDegree r.second r.sign s.sign := by
+      cases r.second <;> cases r.sign <;> cases s.sign <;> decide +kernel
+    have count : (firstGeneratorRunCount (r::s::rest):Int) =
+        (if r.second then 0 else 1)+(firstGeneratorRunCount (s::rest):Int) := by
+      cases hr : r.second <;> simp [firstGeneratorRunCount,hr,Int.natCast_add,Int.add_comm]
+    simp only [count,copiesSum,forwardTopDegree,ordinaryTopDegree]
+    omega
+
+/-- Besides the total copy count and the closing degree four, each
+first-generator run contributes at least one degree in the forward order. -/
+theorem forwardRunTraceDegreeBound_lower (first : KernelRun) (rest : List KernelRun)
+    (hLast : (finalRun first rest).second = true) (enough : ∀ s ∈ first::rest, 2 ≤ s.copies) :
+    2*((first::rest).length:Int)+4+firstGeneratorRunCount (first::rest) ≤ forwardRunTraceDegreeBound first rest := by
+  have atLeast : ∀ tail : List KernelRun, (∀ s ∈ tail, 2 ≤ s.copies) → 2*(tail.length:Int) ≤ copiesSum tail := by
+    intro tail
+    induction tail with
+    | nil => simp [copiesSum]
+    | cons s tail ih =>
+      intro sizes
+      have hs := sizes s (by simp)
+      have ht := ih (fun u mem => sizes u (List.mem_cons_of_mem _ mem))
+      simp only [List.length_cons,Int.natCast_add,Int.natCast_one,copiesSum]
+      omega
+  have restCopies := atLeast rest (fun s mem => enough s (List.mem_cons_of_mem _ mem))
+  have head := enough first (by simp)
+  have halves := split_copies first head
+  have lower := degree_with_firstRuns first first rest hLast enough
+  simp only [forwardRunTraceDegreeBound,List.length_cons,Int.natCast_add,Int.natCast_one]
+  omega
+
+/-- A nonzero computed coefficient in any degree above the target bound
+rules out the trace required for unit Jones. -/
+theorem kernelRunsSeed_trace_ne_of_forwardBandCoefficient (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (hFirst : first.second = false) (hLast : (finalRun first rest).second = true)
+    (enough : ∀ s ∈ first::rest, 2 ≤ s.copies) (k : Nat)
+    (above : ((first::rest).length:Int)*2+2 < forwardRunTraceDegreeBound first rest-(k:Int))
+    (nonzero : forwardRunTraceBandCoefficient first rest k ≠ 0) :
+    coefficient (standardTracePolynomial (kernelRunsSeed (first::rest))) ≠ coefficient [(2,-1)] := by
+  intro standard
+  let degree := forwardTopDegree first first rest-(k:Int)
+  have bound : DegreeLE (-monomial 2) 2 := by
+    apply DegreeLE.neg
+    apply degreeLE_ofPolynomial
+    decide
+  have vanish := ((basisFactor_bound.pow (first::rest).length).mul bound) degree above
+  rw [← target_trace _ standard,kernelRunsSeed,← traceProduct_scaled _ _ _ enough] at vanish
+  change laurentCoefficient (trace (cycleProduct (fifthPowerReferenceSeed .positive) first first rest))
+    (forwardTopDegree first first rest-(k:Int)) = 0 at vanish
+  have band := forward_cycle_band first first rest alt hFirst hLast enough k
+  simp only [trace,laurentCoefficient_add,band 0 0,band 1 1,band 2 2] at vanish
   exact nonzero vanish
 
 private theorem finalRun_mem (first : KernelRun) (rest : List KernelRun) : finalRun first rest ∈ first::rest := by

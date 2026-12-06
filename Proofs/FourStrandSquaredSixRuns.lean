@@ -439,4 +439,53 @@ theorem squared_forward_six_positive_totals_reduction
     exact .inr ⟨by simp only [KernelRun.dual_signedCopies]; omega,
       by simp only [KernelRun.dual_signedCopies]; omega, coeff, targetUnit⟩
 
+/-- The first five coefficients of the computed upper band vanish for
+unit Jones in the forward six-run order. -/
+theorem squared_forward_six_unitJones_band_coefficient_zero
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (positive : ∀ r ∈ [a,b,c,d,e,f], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient)
+    (k : Nat) (within : k < 5) : squaredForwardRunBandCoefficient a [b,c,d,e,f] k = 0 := by
+  have alt : Alternating a [b,c,d,e,f] :=
+    .next (by simp [ha,hb]) (.next (by simp [hb,hc]) (.next (by simp [hc,hd])
+      (.next (by simp [hd,he]) (.next (by simp [he,hf]) .last))))
+  have count : firstGeneratorRunCount [a,b,c,d,e,f] = 3 := by
+    simp [firstGeneratorRunCount,ha,hb,hc,hd,he,hf]
+  exact squared_forward_unitJones_band_coefficient_zero v a [b,c,d,e,f] alt ha hf positive factor unit k
+    (by simpa only [count] using within)
+
+/-- The same six-run coefficient restrictions hold for the mirrored seed. -/
+theorem mirrored_squared_forward_six_unitJones_band_coefficient_zero
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (positive : ∀ r ∈ [a,b,c,d,e,f], 0 < r.copies)
+    (factor : ArtinWord.ofWord (v.map Crossing.mirror) = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists 2 (List.replicate 5 v).flatten⟩ = oneCoefficient)
+    (k : Nat) (within : k < 5) : squaredForwardRunBandCoefficient a [b,c,d,e,f] k = 0 :=
+  squared_forward_six_unitJones_band_coefficient_zero (v.map Crossing.mirror) a b c d e f ha hb hc hd he hf
+    positive factor (normalized_fifthPower_mirror_unit v unit) k within
+
+/-- The forward six-run necessary condition is a five-entry computation
+using only signs and copy counts truncated at four squares. -/
+theorem squared_forward_six_unitJones_capped_band_zero
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (positive : ∀ r ∈ [a,b,c,d,e,f], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    squaredForwardRunBandCoefficients (a.capCopies 4) ([b,c,d,e,f].map fun r => r.capCopies 4) 5 =
+      Vector.replicate 5 0 := by
+  have cap := squaredForwardRunBandCoefficients_cap a [b,c,d,e,f] 5
+  change squaredForwardRunBandCoefficients (a.capCopies 4) ([b,c,d,e,f].map fun r => r.capCopies 4) 5 = _ at cap
+  rw [cap]
+  apply Vector.ext
+  intro k inside
+  rw [squaredForwardRunBandCoefficients_get _ _ _ _ inside,Vector.getElem_replicate]
+  exact squared_forward_six_unitJones_band_coefficient_zero v a b c d e f ha hb hc hd he hf positive factor unit k inside
+
 end Jones.TL₄.FoldKernelTransfer

@@ -825,3 +825,29 @@ to the sector where both generator totals are positive. Candidates in
 that sector have vanishing computed boundary coefficient. The
 coefficient test gives a finite filter on the sign and short-run pattern.
 The patterns that survive the filter still require further constraints.
+
+### Coefficients below the upper degree bound
+
+`Proofs/IntegerLaurentCoefficientBand.lean` proves the convolution rule
+for coefficients indexed by their distance below an upper degree
+bound. For forward alternating squared runs, the same bridge bounds
+apply throughout the upper band. A coefficient at offset `k` needs
+at most `(k+4)/2` squares from each run. The executable evaluator stores
+each bridge and the intermediate matrix bands so later coefficients
+reuse those products.
+
+The first-generator bridges each contribute at least one degree.
+Together with the closing bridge this gives a gap of at least five
+above the target degree for forward six-run factors. Lean proves that
+unit Jones forces all five corresponding coefficients to vanish. The
+five-entry computation can use run lengths capped at four squares,
+with the signs retained. The offset-by-offset restriction also holds
+for the mirrored reference.
+
+For example, the coefficient at the bound vanishes for signed square
+exponents `(3,-1,-2,1,1,1)`. The coefficient one degree below is `-2`.
+The same two values hold for all `(a,-1,c,1,1,1)` with `a` at least two
+and `c` at most minus two. Lean checked the finite certificate at
+`(2,-1,-2,1,1,1)` and its extension by the capping theorem. The new
+modules and the changed dependents passed kernel replay, the
+permitted-axiom audit, and task lint.
