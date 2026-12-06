@@ -87,4 +87,28 @@ theorem isolated_corner_loop_survives_switches (b : Braid) (base : Bool)
       simp [switchedCode, toggle]
     simpa only [LoopsCompatible, singleton, LoopAt] using compatible
 
+/-- If every crossing is an isolated loop, the opposite corner is adequate. -/
+theorem opposite_adequate_of_all_isolated_loops (b : Braid) (base : Bool)
+    (isolated : ∀ i : Fin b.word.length, IsolatedCornerLoop b base i) : IsAdequateAt b (!base) := by
+  apply adequate_of_no_corner_loop
+  intro i
+  let chosen := (List.finRange b.word.length).erase i
+  have picked (j : Fin b.word.length) : j ∈ chosen ↔ j ≠ i := by
+    rw [List.Nodup.mem_erase_iff (List.nodup_finRange _)]
+    simp
+  have allOthers : switchedCode base chosen = toggle (fun _ => !base) i := by
+    funext j
+    by_cases same : j = i <;> cases base <;> simp [switchedCode, picked, toggle, same]
+  have loop := isolated_corner_loop_survives_switches b base chosen (isolated i)
+    (fun h => (picked i).mp h rfl) (fun j _ => (isolated j).1)
+  have split := (toggle_splits_iff b.word (switchedCode base chosen) i).mpr loop
+  have separate := (split_partitions b.word (switchedCode base chosen) i split).1
+  rw [allOthers, toggle_twice] at separate
+  exact fun oppositeLoop => separate ((cornerLoop_iff_tails b (!base) i).mp oppositeLoop)
+
+theorem detects_of_all_isolated_corner_loops (b : Braid) (knot : IsKnot b) (base : Bool)
+    (isolated : ∀ i : Fin b.word.length, IsolatedCornerLoop b base i)
+    (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b :=
+  detects_for_adequate_corner b knot (!base) (opposite_adequate_of_all_isolated_loops b base isolated) unit
+
 end Jones.Khovanov.Adequacy

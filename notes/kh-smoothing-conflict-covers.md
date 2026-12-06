@@ -74,3 +74,9 @@ bound two quantum degrees inward per crossing. In the unit-Jones case,
 the degree zero must lie within the resulting bound. The persistence,
 state pairing, and support theorems passed independent kernel replay and
 the permitted-axiom audit. [Support bound](../Proofs/IsolatedLoopEuler.lean)
+
+If every crossing at the original corner is an isolated loop, each
+crossing still splits when switched last. The opposite corner has no
+loops and is adequate. The existing adequate-corner theorem gives
+unknot detection in this case. This corollary also passed independent
+kernel replay and the axiom audit. [Adequacy corollary](../Proofs/IsolatedLoopPersistence.lean)
