@@ -1278,3 +1278,39 @@ new theorems use only the permitted axioms. A checked example rules out
 the placement at sites `(6,1)`, `(8,0)`, and `(8,2)` by moving
 and combining the outer blocks. Another transfers the unit assignment
 of first-cut order `102` to sites `(0,1)`, `(2,1)`, and `(4,0)`.
+
+## Exact dyadic profiles for the three-site survey
+
+At bracket parameter two, an empty slot has channel weights
+`(1,1)` and one positive crossing has weights `(2,-1/8)`.
+If the crossing sample has been multiplied by eight, the two
+combinations `-crossed - empty` and `crossed - 16*empty` select
+the through and turnback channels respectively, each with a
+factor of minus seventeen. Applying the combinations in all
+three slots recovers the eight projector coefficients.
+
+`EKTClaspTripleProfiles.lean` proves that this integer calculation
+decodes to the exact rational profile. The evaluator shares scaled
+prefix rows and suffix vectors across choices of cuts and gaps.
+Every ordered placement has the same denominator, so equal
+integer numerator lists give equal rational profiles. A passing
+dyadic interval check rules out every signed twist length and
+every writhe normalization at those sites.
+
+The executable Lean survey found 179 profiles among 4,455
+ordered placements. At subdivision fuel 30, the interval check
+passed for 97 profiles covering 1,518 placements. These are all
+additional to the Artin transport and first-cut results. The
+combined exclusions cover 2,970 placements, and 48 placements
+inherit the known unit-Jones assignments at the first cut.
+This leaves 1,437 placements outside the current classification.
+
+```sh
+lake env lean --run scripts/survey-ekt-dyadic-profiles.lean
+```
+
+The optimized survey finished in about four seconds with the pinned
+Lean toolchain. The module passed independent kernel replay, and the
+axiom audit found only the permitted axioms. A separate kernel check
+certified the exclusion for sites `(0,0)`, `(0,1)`, and `(3,1)`
+at subdivision fuel 12 using the computed integer key.
