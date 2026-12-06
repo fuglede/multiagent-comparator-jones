@@ -28,9 +28,9 @@ private theorem binary_threshold_unique (A : Int → Prop) (q r : Int)
 
 /-- If the width-four levels disagree, one orientation has binary
 level two, rational level zero, and order-two torsion in the upper
-cut at quantum degree two. Its ordinary support is the positive
-exceptional support and a positive-filtration counterexample certificate. -/
-theorem rank_five_width_four_mirror_positive_discrepancy (b : Braid) (knot : IsKnot b)
+cut at quantum degree two. The ordinary degree table is the positive
+exceptional table, and there is a positive-filtration counterexample certificate. -/
+theorem rank_five_width_four_mirror_positive_discrepancy_table (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
     (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
     (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
@@ -39,7 +39,7 @@ theorem rank_five_width_four_mirror_positive_discrepancy (b : Braid) (knot : IsK
       (c = b ∨ c = mirror b) ∧ jonesCoefficient c = oneCoefficient ∧
       rationalCanonicalLevel c knotC = 0 ∧
       (∀ p, canonicalClassAbove c p ↔ p ≤ 2) ∧
-      (∀ g, g ∈ homologyDegrees c ↔ g ∈ positiveAmbiguousWidthFourTable) ∧
+      (homologyDegrees c).Perm positiveAmbiguousWidthFourTable ∧
       UpperCutOrderTwo c 2 ∧ ∃ indices, Reduction.checkDegreeBlockBoundary c 1 indices = true := by
   obtain ⟨r,threshold,shape⟩ :=
     rank_five_width_four_filtration_agreement_or_rational_zero b knot unit rank ten lo bounds
@@ -57,7 +57,7 @@ theorem rank_five_width_four_mirror_positive_discrepancy (b : Braid) (knot : IsK
       omega
     rcases cases with ⟨pos,table⟩ | ⟨neg,table⟩
     · have modTwo (p : Int) : canonicalClassAbove b p ↔ p ≤ 2 := pos ▸ threshold p
-      exact ⟨b,knot,Or.inl rfl,unit,qZero,modTwo,fun _ => table.mem_iff,witness b knot qZero modTwo⟩
+      exact ⟨b,knot,Or.inl rfl,unit,qZero,modTwo,table,witness b knot qZero modTwo⟩
     · let c := mirror b
       let knotC : IsKnot c := (mirror_knot b).mpr knot
       obtain ⟨r',before,after⟩ := canonical_mirror_filtration b knot
@@ -69,10 +69,25 @@ theorem rank_five_width_four_mirror_positive_discrepancy (b : Braid) (knot : IsK
       have q0 : rationalCanonicalLevel c knotC = 0 := by
         change rationalCanonicalLevel (mirror b) ((mirror_knot b).mpr knot) = 0
         rw [rationalCanonicalLevel_mirror b knot,show rationalCanonicalLevel b knot = 0 from qZero,Int.neg_zero]
-      have positive := (ordinaryMirror_width_four_support c).mpr (fun g => by
-        change g ∈ homologyDegrees (mirror (mirror b)) ↔ g ∈ negativeAmbiguousWidthFourTable
-        rw [mirror_twice]
-        exact table.mem_iff)
+      have positive := (ordinaryMirror_width_four_table c).mpr (by
+        change (homologyDegrees (mirror (mirror b))).Perm negativeAmbiguousWidthFourTable
+        rwa [mirror_twice])
       exact ⟨c,knotC,Or.inr rfl,mirror_unitJones b unit,q0,modTwo,positive,witness c knotC q0 modTwo⟩
+
+/-- The positive orientation also gives the corresponding degree support. -/
+theorem rank_five_width_four_mirror_positive_discrepancy (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (disagree : ¬ ∀ p, canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p) :
+    ∃ (c : Braid) (knotC : IsKnot c),
+      (c = b ∨ c = mirror b) ∧ jonesCoefficient c = oneCoefficient ∧
+      rationalCanonicalLevel c knotC = 0 ∧
+      (∀ p, canonicalClassAbove c p ↔ p ≤ 2) ∧
+      (∀ g, g ∈ homologyDegrees c ↔ g ∈ positiveAmbiguousWidthFourTable) ∧
+      UpperCutOrderTwo c 2 ∧ ∃ indices, Reduction.checkDegreeBlockBoundary c 1 indices = true := by
+  obtain ⟨c,knotC,oriented,unitC,level,threshold,table,torsion,cert⟩ :=
+    rank_five_width_four_mirror_positive_discrepancy_table b knot unit rank ten lo bounds disagree
+  exact ⟨c,knotC,oriented,unitC,level,threshold,fun _ => table.mem_iff,torsion,cert⟩
 
 end Jones.Khovanov.RationalBarNatan

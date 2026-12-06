@@ -1062,9 +1062,7 @@ bidegree that vanishes on all boundaries. The dual cochain in the
 mirror is closed by adjointness and has nonzero pairing with the
 original cycle. This proves reflection of the ordinary reduced
 homology support. In particular, the positive and negative width-four
-exceptional supports are exchanged. The multiplicities of mirror
-homology and the adjointness of the signed deformed differential
-remain to be established by this approach.
+exceptional supports are exchanged.
 [Reflection of ordinary support](../Proofs/KhovanovMirrorHomology.lean)
 
 The three new modules passed targeted builds and kernel replay with
@@ -1134,10 +1132,34 @@ positive exceptional support. The upper subcomplex at quantum
 degree \(2\) has a class of order two, and there is a packed
 positive-filtration certificate at cutoff \(1\) that would certify a
 counterexample. This leaves existence of the discrepancy in a braid
-cube open. The support comparison used here does not require
-transporting mirror homology multiplicities.
+cube open.
 [Positive orientation](../Proofs/KhovanovRankFiveMirrorComparison.lean)
 
 Targeted Lean 4.36.0 builds and kernel replay passed. The axiom audit
 found only permitted axioms. The checks include exact mirror levels
 for the trefoil and the one-strand unknot.
+
+## Ordinary mirror multiplicities
+
+The characteristic-two pairing descends to homology because
+adjointness makes every boundary pair trivially with cycles in the
+other argument. The degree separator detects every nonzero homogeneous
+class by a class in the opposite mirror bidegree. Evaluating on the
+surviving mirror basis in that degree therefore injects the original
+degree's bit vectors into the mirror's bit vectors. Counting those
+vectors on both sides and using mirror involutivity proves equality
+of bidegree multiplicities. This preserves the complete ordinary rank
+table under reflection.
+[Homology pairing and multiplicities](../Proofs/KhovanovMirrorHomology.lean)
+
+In the positively oriented width-four discrepancy theorem, the
+ordinary homology degree list is now a permutation of the exact
+positive exceptional table. The comparison still assumes unreduced
+rational rank ten for the input braid. The separate mirror transport
+of unreduced rational rank remains open in this development.
+[Exact positive table](../Proofs/KhovanovRankFiveMirrorComparison.lean)
+
+The two modules passed targeted builds and kernel replay in Lean
+4.36.0. The axiom audit found only the permitted axioms. The small
+checks included the rank-one unknot and a direct kernel comparison
+of the positive and negative trefoil degree lists.
