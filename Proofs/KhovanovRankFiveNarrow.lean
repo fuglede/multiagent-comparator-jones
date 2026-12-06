@@ -1,7 +1,7 @@
 import Proofs.KhovanovInstantonFirstDifferential
 import Proofs.BarNatanRankFiveMinor
 import Proofs.KhovanovSecondPageRank
-import Proofs.KhovanovBarNatanPages
+import Proofs.KhovanovThirdBarNatanDifferential
 
 /-! Rank-five unit Jones tables in diagonal intervals of widths two
 and four when the first Bar–Natan differential vanishes. -/
@@ -448,16 +448,16 @@ theorem rank_five_width_four_rank_after_second (b : Braid) (knot : IsKnot b)
   · exact .inl ⟨.inr eight, by simpa [four] using after⟩
   · exact .inr ⟨other, by simpa [six] using after⟩
 
-/-- The page tables at quantum cutoffs four, six, and eight have the
-predicted ranks for a unit-Jones knot at rank five and diagonal width
-at most four. The rank has stabilized by cutoff eight. -/
+/-- The page tables at quantum cutoffs four and six have the predicted
+ranks for a unit-Jones knot at rank five and diagonal width at most
+four. The rank has stabilized by cutoff seven. -/
 theorem rank_five_width_four_page_lengths (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
     (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
     (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass) :
     (barNatanPageDegreeTable b 4).length = 5 ∧
       (barNatanPageDegreeTable b 6).length = rankAfterSecondDifferential b ∧
-      ∀ cutoff : Int, 8 ≤ cutoff → (barNatanPageDegreeTable b cutoff).length = 1 := by
+      ∀ cutoff : Int, 7 ≤ cutoff → (barNatanPageDegreeTable b cutoff).length = 1 := by
   let c := (braidNormalForm b).terminal
   let m := braidFilteredModel b
   let quantum (a : c.Index) := (c.degree a).2
@@ -491,6 +491,66 @@ theorem rank_five_width_four_page_lengths (b : Braid) (knot : IsKnot b)
     · simp [six]
   · intro cutoff high
     rw [table cutoff, ite_eq_left (by omega : 4 < cutoff), ite_eq_left (by omega : r.target.2 - r.source.2 < cutoff)]
+
+/-- The actual filtration-increase-six differential is nonzero
+exactly in the rank-three branch after the second differential. -/
+theorem rank_five_width_four_third_nonzero_iff (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
+    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass) :
+    let c := monomialComplex b.word
+    let quantum (s : ConcreteCube.State b.word) := s.bidegree.2
+    (∃ (q : Int) (x : FilteredPage c quantum 6 q), x.differential ≠ FilteredPage.zero c quantum 6 (q+6)) ↔
+      rankAfterSecondDifferential b = 3 := by
+  obtain ⟨_, sixPage, stable⟩ := rank_five_width_four_page_lengths b knot unit rank lo bounds vanishes
+  obtain ⟨_, _, branches⟩ := rank_five_width_four_rank_after_second b knot unit rank lo bounds vanishes
+  constructor
+  · rintro ⟨q,x,active⟩
+    rcases branches with ⟨_, one⟩ | ⟨_, three⟩
+    · have small : (barNatanPageDegreeTable b 6).length ≤ 1 := by omega
+      exact (active (page_differential_zero_of_table_length_le_one b 6 (by decide) small q x)).elim
+    · exact three
+  · intro three
+    apply exists_nonzero_page_differential_of_length_change b 6 (by decide)
+    have sevenPage := stable 7 (by decide)
+    show (barNatanPageDegreeTable b 6).length ≠ (barNatanPageDegreeTable b 7).length
+    omega
+
+/-- At rank five and diagonal width at most four, the canonical level
+decides whether the third differential is nonzero. -/
+theorem rank_five_width_four_third_nonzero_iff_level (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
+    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass)
+    (s : Int) (level : ∀ q, canonicalClassAbove b q ↔ q ≤ s) :
+    let c := monomialComplex b.word
+    let quantum (a : ConcreteCube.State b.word) := a.bidegree.2
+    (∃ (q : Int) (x : FilteredPage c quantum 6 q), x.differential ≠ FilteredPage.zero c quantum 6 (q+6)) ↔
+      s = 2 ∨ s = -2 ∨ s = 10 ∨ s = -10 := by
+  obtain ⟨t, measured, branches⟩ := rank_five_width_four_rank_after_second b knot unit rank lo bounds vanishes
+  have le : s ≤ t := (measured s).mp ((level s).mpr (Int.le_refl _))
+  have ge : t ≤ s := (level t).mp ((measured t).mpr (Int.le_refl _))
+  have same : t = s := Int.le_antisymm ge le
+  subst t
+  refine (rank_five_width_four_third_nonzero_iff b knot unit rank lo bounds vanishes).trans ?_
+  omega
+
+/-- The levels admitting a nonzero third differential admit exactly
+the corresponding three-term quantum correction witnesses. -/
+theorem rank_five_width_four_third_correction_iff_level (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
+    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass)
+    (s : Int) (level : ∀ q, canonicalClassAbove b q ↔ q ≤ s) :
+    (∃ q, Nonempty (ThirdCorrection b.word q)) ↔ s = 2 ∨ s = -2 ∨ s = 10 ∨ s = -10 := by
+  have classify := rank_five_width_four_third_nonzero_iff_level b knot unit rank lo bounds vanishes s level
+  constructor
+  · rintro ⟨q, ⟨certificate⟩⟩
+    obtain ⟨x, active⟩ := certificate.nonzero_differential
+    exact classify.mp ⟨q,x,active⟩
+  · intro allowed
+    obtain ⟨q,x,active⟩ := classify.mpr allowed
+    exact ⟨q,thirdCorrection_of_nonzero_differential b knot q x active⟩
 
 /-- If three classes survive the second differential in this width
 range, the remaining transferred complex has a nonzero differential

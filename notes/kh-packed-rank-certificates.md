@@ -413,3 +413,35 @@ Lean checks covered the two signed trefoils at cutoff two, the
 one-strand unknot at cutoff eight, and a five-coordinate complex
 with pivot increases four and six. A deeper concrete trefoil
 evaluation was stopped at the smoke-test time limit.
+
+## Page transitions and the third differential
+
+The [next-page comparison](../Proofs/KhovanovPageTransition.lean)
+identifies cutoff \(r+1\) with the homology of cutoff \(r\) under
+the filtration-rise-\(r\) differential, separately in each
+quantum degree. A cycle on the \(r\) page can be corrected by a
+cochain in filtration \(q+1\) so its differential lands in
+filtration \(q+r+1\). The extra boundaries allowed at cutoff
+\(r+1\) are exactly the incoming images from cutoff \(r\). Lean
+checks the induced comparison is bijective and additive.
+
+For [rank five in width at most four](../Proofs/KhovanovRankFiveNarrow.lean)
+with zero first differential, the rank has stabilized by cutoff
+seven. The actual increase-six differential is therefore nonzero
+exactly when the second differential leaves rank three, which
+occurs at canonical levels \(\pm2\) and \(\pm10\).
+
+The [three-term correction](../Proofs/KhovanovThirdBarNatanDifferential.lean)
+represents a nonzero increase-six differential by quantum-homogeneous
+cochains \(z_0,z_2,z_4\) with \(dz_0=0\),
+\(dz_2=\delta z_0\), and \(dz_4=\delta z_2\). The output
+\(\delta z_4\) must survive the earlier-boundary quotient at
+quantum degree \(q+6\). The proof truncates above degree \(q+4\)
+using even quantum parity and checks each ordinary chain
+equation. Conversely every such correction gives a nonzero
+differential on the concrete page.
+
+Targeted kernel replays and the permitted-axiom audit passed. A
+two-coordinate Lean example verifies that the output of an
+increase-six arrow is nonzero at cutoff six and is an earlier
+boundary at cutoff seven.
