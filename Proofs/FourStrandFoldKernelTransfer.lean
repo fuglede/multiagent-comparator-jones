@@ -388,20 +388,53 @@ theorem reference_leading_bounds (last first : Bool) (s h : Sign)
 def ordinaryBridgeDegree (second : Bool) (s h : Sign) : Int :=
   bridgeDegree (if second then .negative else .positive) (preferredIndex s) (preferredIndex h)
 
+-- Finite coefficient evaluations reuse the normalized entries instead
+-- of reconstructing the word matrices on every bridge lookup.
+private def positiveBridgeTable : Vector (Vector Polynomial 3) 3 := #v[
+  #v[[(0,1),(1,-1)],[(0,1),(2,1)],[(0,-1),(1,1)]],
+  #v[[(1,-1),(2,2),(3,-1)],[(1,-1),(3,1)],[(0,1),(1,-2),(2,1)]],
+  #v[[(2,-1),(3,1)],[(1,-1),(3,-1)],[(0,1),(1,-1)]]]
+
+private def negativeBridgeTable : Vector (Vector Polynomial 3) 3 := #v[
+  #v[[(1,-1),(2,1)],[(-1,-1),(1,-1)],[(-1,1),(0,-1)]],
+  #v[[(0,1),(1,-2),(2,1)],[(-1,1),(1,-1)],[(-1,-1),(0,2),(1,-1)]],
+  #v[[(1,1),(2,-1)],[(0,1),(2,1)],[(1,-1),(2,1)]]]
+
+private def forwardReferenceTable : Vector (Vector Polynomial 3) 3 := #v[
+  #v[[(1,1),(2,-1),(3,1),(4,-1)],[(1,1),(2,1),(3,1),(4,1)],[(2,-1),(4,1)]],
+  #v[[(1,-1),(2,1),(3,1),(4,-1)],[(1,-2),(2,1),(4,1)],[(1,1),(2,-1),(3,-1),(4,1)]],
+  #v[[(2,-1),(4,1)],[(1,-1),(2,-1),(3,-1),(4,-1)],[(1,1),(2,-1),(3,1),(4,-1)]]]
+
+private def bridgeEntry (s : Sign) (i j : Fin 3) : Polynomial :=
+  ((if s = .positive then positiveBridgeTable else negativeBridgeTable).get i).get j
+
+private theorem bridgeEntry_eq (s : Sign) (i j : Fin 3) : bridgeEntry s i j = rawBridge s i j := by
+  cases s <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private def referenceBridgeEntry (last first : Bool) (i j : Fin 3) : Polynomial :=
+  if last && !first then (forwardReferenceTable.get i).get j else rawReferenceBridge last first i j
+
+private theorem referenceBridgeEntry_eq (last first : Bool) (i j : Fin 3) :
+    referenceBridgeEntry last first i j = rawReferenceBridge last first i j := by
+  cases last <;> cases first <;> try rfl
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
 /-- A computable coefficient of the cleared bridge between eigenbases. -/
-def bridgeCoefficient (s : Sign) (i j : Fin 3) (degree : Int) : Int := coefficient (rawBridge s i j) degree
+def bridgeCoefficient (s : Sign) (i j : Fin 3) (degree : Int) : Int := coefficient (bridgeEntry s i j) degree
 
 theorem bridgeCoefficient_eq (s : Sign) (i j : Fin 3) (degree : Int) :
-    bridgeCoefficient s i j degree = laurentCoefficient (bridge s i j) degree :=
-  (congrFun (laurentCoefficient_ofPolynomial _) degree).symm
+    bridgeCoefficient s i j degree = laurentCoefficient (bridge s i j) degree := by
+  rw [bridgeCoefficient,bridgeEntry_eq]
+  exact (congrFun (laurentCoefficient_ofPolynomial _) degree).symm
 
 /-- A computable coefficient of the cleared bridge through the reference. -/
 def referenceBridgeCoefficient (last first : Bool) (i j : Fin 3) (degree : Int) : Int :=
-  coefficient (rawReferenceBridge last first i j) degree
+  coefficient (referenceBridgeEntry last first i j) degree
 
 theorem referenceBridgeCoefficient_eq (last first : Bool) (i j : Fin 3) (degree : Int) :
-    referenceBridgeCoefficient last first i j degree = laurentCoefficient (referenceBridge last first i j) degree :=
-  (congrFun (laurentCoefficient_ofPolynomial _) degree).symm
+    referenceBridgeCoefficient last first i j degree = laurentCoefficient (referenceBridge last first i j) degree := by
+  rw [referenceBridgeCoefficient,referenceBridgeEntry_eq]
+  exact (congrFun (laurentCoefficient_ofPolynomial _) degree).symm
 
 private def twoCopyAllowance (second next : Bool) (s h : Sign) (d : Int) (i j : Fin 3) : Int :=
   d+(1-direction s i)*(2-(incomingCopies second s:Int))+(1-direction h j)*(incomingCopies next h:Int)

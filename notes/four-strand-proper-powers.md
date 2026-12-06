@@ -883,3 +883,39 @@ Lean 4.36.0 checked the numerical certificates by kernel reduction.
 The five changed proof modules and the four- and five-run dependents
 passed kernel replay. The named theorems use only the permitted standard
 axioms. Task lint and whitespace checks passed.
+
+### Complete obstruction for six squared runs
+
+For positive totals `P = a+c+e` and `Q = b+d+f`, the ordered-pair
+condition turns the derivative comparison into the equivalent equation
+
+```
+f^2*e*P = a*b*c*(d+f).
+```
+
+Together the two comparisons fix the signs of `a+c` and `d+f`. The
+three summands of the ordered-pair count must include a positive and a
+negative term. These facts give a necessary test at each cap. A sum of
+capped signed exponents can come from a positive sum only if it is
+already positive or if a positive summand reaches the cap.
+
+The finite certificate starts with lengths capped at two squares and
+checks the first two upper coefficients. It expands survivors to cap
+three and checks four coefficients at each end. At cap four it uses
+both six-entry bands, with the strict degree inequalities checked for
+each offset. It also removes seven patterns excluded by the area and
+derivative equations for unbounded lengths. In two of the patterns,
+eliminating one run via the area equation gives a positive combination
+of the second-derivative and comparison equations. The remaining
+patterns are excluded by signed product inequalities.
+
+`Proofs/FourStrandSquaredSixRunCertificate.lean` verifies the four
+starting groups by kernel reduction. A separate membership proof sends
+any hypothetical unit-Jones seed with positive totals into one of those
+empty groups. Trace duality covers the other sign sector. Together with
+the cyclic reduction for the reverse order, this gives Jones detection
+for normalized fifth powers whose squared-generator factor has one to
+six nonempty alternating runs, including their mirrors.
+
+The targeted Lean 4.36.0 builds, permitted-axiom audit, task lint, and
+whitespace checks passed.
