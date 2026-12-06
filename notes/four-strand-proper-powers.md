@@ -372,3 +372,35 @@ The Laurent degree bounds and matrix identities compiled and passed
 targeted kernel replay at Lean 4.36.0. The residue module still
 compiles. The public trace and characteristic polynomial theorems use
 only Comparator-permitted axioms.
+
+## Exact folded trace and the trefoil seed polynomial
+
+For the same normalized writhe-one family, Lean determines the
+folded seed trace exactly as `t^3 - t^2`. The standard seed
+characteristic coefficients give standard trace `-t^10` for the
+untwisted fifth power by the fifth Newton identity. The unit Jones
+trace equation then fixes its folded trace as `t^15 - t^10`.
+
+The folded seed determinant is `-t^5`. If its trace is `x`, its
+fifth-power trace is `x^5 + 5*t^5*x^3 + 5*t^10*x`. If the highest
+degree of `x` were greater than three, its fifth would contribute an
+uncancelled coefficient above degree fifteen. The bound of three and
+the folded trace's reciprocal antisymmetry at writhe five confine the
+seed trace to degrees two and three. The coefficient in degree fifteen
+of the power makes the degree-three coefficient one.
+
+For a normalized writhe-one fifth power with knot closure, having
+Jones polynomial one is equivalent to the two exact seed trace
+formulas. For the reverse implication the formulas match both traces
+of the checked example seed. The two Newton identities transport
+that equality through the fifth power. Full-twist scaling and the
+weighted Jones trace equation then give the example's Jones polynomial.
+The two exact traces also give the seed itself the Jones coefficients
+of the positive trefoil. Two destabilizations, one braid relation,
+and cycling identify the example seed with the positive two-strand
+trefoil braid.
+
+The changed modules compiled and passed targeted kernel replay at Lean
+4.36.0. The residue and seven-crossing developments still compile.
+The exact folded trace, trefoil comparison, and equivalence use only
+Comparator-permitted axioms. Task lint and whitespace checks passed.

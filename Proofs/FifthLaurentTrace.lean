@@ -25,14 +25,25 @@ theorem matrixTrace_fifth_factor_fin3 (A : SqMatrix (Fin 3) K) :
     List.foldr_nil, Semiring.pow_succ, Semiring.pow_zero, Semiring.one_mul, Semiring.add_zero]
   grind only
 
+/-- The fifth trace of a two-dimensional matrix depends on its trace
+and determinant by the quadratic Newton identity. -/
+theorem matrixTrace_fifth_pairing (A : SqMatrix Jones.TL₄.Pairing K) :
+    let x := matrixTrace [.parallel,.nested] A
+    let d := A .parallel .parallel*A .nested .nested-A .parallel .nested*A .nested .parallel
+    matrixTrace [.parallel,.nested] (matrixPositivePower [.parallel,.nested] A 4) =
+      x^5-5*(x^3*d)+5*(x*d^2) := by
+  simp only [matrixPositivePower,matrixTrace,matrixMul,sumOver,List.foldr_cons,List.foldr_nil,
+    Semiring.pow_succ,Semiring.pow_zero,Semiring.one_mul,Semiring.add_zero]
+  grind only
+
 theorem matrixTrace_fifth_factor_pairing (A : SqMatrix Jones.TL₄.Pairing K) :
     ∃ r : K, matrixTrace [.parallel,.nested] (matrixPositivePower [.parallel,.nested] A 4) =
       (matrixTrace [.parallel,.nested] A)^5+5*r := by
-  let s := matrixTrace [.parallel,.nested] A
-  let p := A .parallel .parallel*A .nested .nested-A .parallel .nested*A .nested .parallel
-  refine ⟨-(s^3*p)+s*p^2, ?_⟩
-  simp only [s, p, matrixPositivePower, matrixTrace, matrixMul, sumOver, List.foldr_cons,
-    List.foldr_nil, Semiring.pow_succ, Semiring.pow_zero, Semiring.one_mul, Semiring.add_zero]
+  let x := matrixTrace [.parallel,.nested] A
+  let d := A .parallel .parallel*A .nested .nested-A .parallel .nested*A .nested .parallel
+  refine ⟨-(x^3*d)+x*d^2, ?_⟩
+  rw [matrixTrace_fifth_pairing]
+  change x^5-5*(x^3*d)+5*(x*d^2) = x^5+5*(-(x^3*d)+x*d^2)
   grind only
 
 end Jones.MatrixTraceDerivatives

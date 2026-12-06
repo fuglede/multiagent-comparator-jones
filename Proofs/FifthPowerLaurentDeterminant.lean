@@ -62,18 +62,6 @@ theorem laurentCoefficient_fifthDeterminant {a b d : Laurent} {h : Int}
   rw [expand,laurentCoefficient_add,laurentCoefficient_add,laurentCoefficient_neg,
     powerA,powerB,degreeLE_remainder ha hb hd hpos _ (by omega), Int.add_zero]
 
-private theorem degreeLE_ofPolynomial {p : Polynomial} {h : Int}
-    (hp : ∀ term ∈ p, term.1 ≤ h) : DegreeLE (ofPolynomial p) h := by
-  intro e he
-  rw [laurentCoefficient_ofPolynomial]
-  induction p with
-  | nil => rfl
-  | cons term p ih =>
-    obtain ⟨d,c⟩ := term
-    have bound := hp (d,c) (by simp)
-    change (if e = d then c else 0)+coefficient p e = 0
-    simp [show e ≠ d by omega, ih (fun x mem => hp x (List.mem_cons_of_mem _ mem))]
-
 private theorem coefficient_at_most_one {a b : Laurent}
     (disjoint : ∀ e : Int, laurentCoefficient a e = 0 ∨ laurentCoefficient b e = 0)
     {h : Int} (total : DegreeLE (a+b) h) : DegreeLE a h ∧ DegreeLE b h := by

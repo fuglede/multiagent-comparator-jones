@@ -258,6 +258,15 @@ private theorem det_wedge (m : M₃) : det₃ (wedge₃ m) = (det₃ m)^2 := by
   simp [dot3,scaleMatrix,det₃,wedge₃,cross3]
   grind only
 
+/-- The standard Burau trace of a fifth power is the fifth Newton
+sum of the seed characteristic coefficients. -/
+theorem standardBurauTrace_five (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) :
+    standardBurauTrace t t⁻¹ (List.replicate 5 w).flatten = MatrixTraceDerivatives.fifthPowerSum
+      (standardBurauTrace t t⁻¹ w) (standardBurauSecondCoefficient t t⁻¹ w) ((-t)^writhe w) := by
+  rw [← trace_wordMat t t⁻¹ (List.replicate 5 w).flatten,wordMat_fifth,trace_fifthMatrix,
+    trace_wordMat,det_wordMat t ht]
+  rfl
+
 /-- The determinant of the identity minus a scalar times the fifth
 Burau power depends only on the three seed characteristic coefficients.
 The scalar in the power is `q^5`. -/
@@ -273,8 +282,8 @@ theorem standardBurau_fifthDeterminant (t : Rat) (ht : t ≠ 0) (w : BraidWord 3
   let d := det₃ m
   let power := (List.replicate 5 w).flatten
   have trace : standardBurauTrace t t⁻¹ power = MatrixTraceDerivatives.fifthPowerSum a b d := by
-    rw [← trace_wordMat,wordMat_fifth]
-    exact trace_fifthMatrix m
+    rw [standardBurauTrace_five t ht, ← trace_wordMat t t⁻¹ w,← det_wordMat t ht w]
+    rfl
   have second : standardBurauSecondCoefficient t t⁻¹ power =
       MatrixTraceDerivatives.fifthPowerSum b (a*d) (d^2) := by
     unfold standardBurauSecondCoefficient

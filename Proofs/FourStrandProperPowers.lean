@@ -820,10 +820,10 @@ theorem unitJones_signedFullTwist_power_gcd_eq_one (w : BraidWord 3) (m : Int)
       exact Int.dvd_neg.mp dvdSign
   exact Nat.eq_one_of_dvd_one (Int.ofNat_dvd.mp dvdOne)
 
-private def foldedDet (A : SqMatrix Pairing Int) : Int :=
+private def foldedDet [CommRing K] (A : SqMatrix Pairing K) : K :=
   A .parallel .parallel*A .nested .nested - A .parallel .nested*A .nested .parallel
 
-private theorem foldedDet_mul (A B : SqMatrix Pairing Int) :
+private theorem foldedDet_mul [CommRing K] (A B : SqMatrix Pairing K) :
     foldedDet (matrixMul foldedBasis A B) = foldedDet A * foldedDet B := by
   simp only [foldedDet, matrixMul, foldedBasis, sumOver, List.foldr_cons, List.foldr_nil]
   grind
@@ -1759,6 +1759,48 @@ theorem fifthPower_traceCoefficients_congruence (w : BraidWord 3) (e : Int) :
       (matrixTrace foldedBasis (foldedMatrix (monomial 1) (monomial (-1)) w))^5+5*r at trace
     rw [← foldedMatrix_replicate, ←(evaluation power).2, ←(evaluation w).2] at trace
     exact ⟨r,trace⟩
+
+private theorem foldedDet_laurent (w : BraidWord 3) :
+    foldedDet (foldedMatrix (monomial 1) (monomial (-1)) w) =
+      Int.cast (minusOneSign (writhe w))*monomial (writhe w) := by
+  induction w with
+  | nil =>
+    rw [show writhe ([] : BraidWord 3) = 0 by rfl,monomial_zero]
+    simp [foldedDet,foldedMatrix,foldedBurauWord,supported,minusOneSign] <;> grind only
+  | cons c w ih =>
+    change foldedDet (foldedMatrix (monomial 1) (monomial (-1)) ([c]++w)) = _
+    rw [foldedMatrix_append,foldedDet_mul,ih,
+      show writhe (c::w) = c.sign.exponent+writhe w by rfl,monomial_add,minusOneSign_add,Ring.intCast_mul]
+    have single : foldedDet (foldedMatrix (monomial 1) (monomial (-1)) [c]) =
+        Int.cast (minusOneSign c.sign.exponent)*monomial c.sign.exponent := by
+      obtain ⟨i,sign⟩ := c
+      rcases fin_three i with rfl | rfl | rfl <;> cases sign <;>
+        simp [foldedDet,foldedMatrix,foldedBurauWord,burauGenerator2,foldCrossing,supported,Sign.exponent,
+          minusOneSign] <;> grind only
+    rw [single]
+    grind only
+
+/-- The folded Laurent trace of a fifth power is the quadratic Newton
+polynomial of the seed trace, with determinant `(-t)^writhe`. -/
+theorem foldedTracePolynomial_five_eq (w : BraidWord 3) :
+    let s := ofPolynomial (foldedTracePolynomial w)
+    let d := (Int.cast (parity w) : Laurent)*monomial (writhe w)
+    ofPolynomial (foldedTracePolynomial (List.replicate 5 w).flatten) =
+      s^5-5*(s^3*d)+5*(s*d^2) := by
+  let a := foldedMatrix (monomial 1) (monomial (-1)) w
+  have evaluation (v : BraidWord 3) : ofPolynomial (foldedTracePolynomial v) =
+      matrixTrace foldedBasis (foldedMatrix (monomial 1) (monomial (-1)) v) := by
+    rw [← SparseLaurent.weightedEval_monomial]
+    exact (weightedTraceMatrices monomial monomial_zero monomial_add v).2
+  have power := MatrixTraceDerivatives.matrixTrace_fifth_pairing a
+  change MatrixTraceDerivatives.matrixTrace foldedBasis
+    (MatrixTraceDerivatives.matrixPositivePower foldedBasis a 4) =
+    (matrixTrace foldedBasis a)^5-5*((matrixTrace foldedBasis a)^3*foldedDet a)+
+      5*(matrixTrace foldedBasis a*(foldedDet a)^2) at power
+  rw [generic_matrixPositivePower_eq] at power
+  change matrixTrace foldedBasis (matrixPositivePower foldedBasis a 4) = _ at power
+  rw [← foldedMatrix_replicate,foldedDet_laurent,← evaluation,← evaluation] at power
+  exact power
 
 private theorem standardMatrix_fullTwistAt (t : Rat) (ht : t ≠ 0) (s : Sign) :
     standardMatrix t t⁻¹ (signedFullTwistBasisWord s) = oneMatrix (t^(4*s.exponent)) := by

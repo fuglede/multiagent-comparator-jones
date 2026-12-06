@@ -215,6 +215,18 @@ theorem weightedEval_monomial (p : Polynomial) : weightedEval monomial p = ofPol
 def DegreeLE (p : Laurent) (bound : Int) : Prop :=
   ∀ e : Int, bound < e → laurentCoefficient p e = 0
 
+theorem degreeLE_ofPolynomial {p : Polynomial} {h : Int}
+    (hp : ∀ term ∈ p, term.1 ≤ h) : DegreeLE (ofPolynomial p) h := by
+  intro e he
+  rw [laurentCoefficient_ofPolynomial]
+  induction p with
+  | nil => rfl
+  | cons term p ih =>
+    obtain ⟨d,c⟩ := term
+    have bound := hp (d,c) (by simp)
+    change (if e = d then c else 0)+coefficient p e = 0
+    simp [show e ≠ d by omega, ih (fun x mem => hp x (List.mem_cons_of_mem _ mem))]
+
 private theorem coefficient_eq_zero_of_absent (p : Polynomial) (e : Int)
     (absent : e ∉ p.map Prod.fst) : coefficient p e = 0 := by
   induction p with
