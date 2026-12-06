@@ -1,5 +1,6 @@
-import Proofs.KhovanovUnreducedCube
+import Proofs.KhovanovUnreducedCorrection
 import Proofs.KhovanovBasepointSaddle
+import Proofs.KhovanovReduction
 
 /-! The integer signed differential and its coefficientwise reduction to
 the executable unreduced complex over F₂. -/
@@ -74,6 +75,30 @@ theorem modTwo_signedDifferential (v : State word → Int) :
   apply sum_congr
   intro s _
   rw [parity_mul, parity_signedCoefficient]
+
+/-- The first correction has positive local sign at merges and negative
+local sign at splits, in addition to the ordinary cube sign. -/
+def signedCorrectionCoefficient (i : Fin word.length) (s t : State word) : Int :=
+  let split := SaddleEnumeration.sameCircle (ConcreteCube.rows word s.1.bits)
+    (BraidCubeDifferential.leftSource word i) (BraidCubeDifferential.rightSource word i)
+  CubeSigns.edgeSign s.1.bits i * (if split then -1 else 1) *
+    (if correctionCoefficient i s t then 1 else 0)
+
+private theorem parity_signedCorrectionCoefficient (i : Fin word.length) (s t : State word) :
+    parity (signedCorrectionCoefficient i s t) = correctionCoefficient i s t := by
+  unfold signedCorrectionCoefficient
+  rw [parity_mul, parity_mul, parity_cube_sign, Bool.true_and]
+  split <;> cases correctionCoefficient i s t <;> decide
+
+def signedCorrection (v : State word → Int) : State word → Int :=
+  fun t => ((states word).map fun s =>
+    ((List.finRange word.length).map fun i => v s * signedCorrectionCoefficient i s t).sum).sum
+
+theorem modTwo_signedCorrection (v : State word → Int) :
+    modTwo (signedCorrection v) = correction (modTwo v) := by
+  funext t
+  change parity (signedCorrection v t) = correction (modTwo v) t
+  simp only [signedCorrection, correction, parity_sum, parity_mul, parity_signedCorrectionCoefficient, modTwo]
 
 private theorem eq_twice_of_modTwo_zero {v : State word → Int} (vanishes : modTwo v = zero) :
     v = fun t => 2 * (v t / 2) := by
@@ -295,6 +320,117 @@ theorem bockstein_of_lift (v : State word → Int) (cycle : (complex word).d (mo
   change (complex word).d (modTwo half) =
     add (modTwo (halfDifferential (modTwo v))) (modTwo (fun t => signedDifferential v t / 2))
   rw [← modTwo_signedDifferential, halfBoundary, modTwo_add]
+
+private theorem modTwo_twice (v : State word → Int) : modTwo (fun t => 2 * v t) = zero := by
+  have twice : (fun t => 2 * v t) = fun t => v t + v t := by
+    funext t
+    omega
+  rw [twice, modTwo_add, add_self]
+
+/-- An additive endomorphism commuting with the differential acts on
+cycles and boundaries, and hence on ordinary unreduced homology. -/
+def inducedHomologyMap (f : Vector (State word) → Vector (State word))
+    (mapAdd : ∀ u v, f (add u v) = add (f u) (f v))
+    (chain : ∀ v, (complex word).d (f v) = f ((complex word).d v)) :
+    (complex word).Homology → (complex word).Homology := by
+  have mapZero : f zero = zero := by
+    have h := mapAdd zero zero
+    rwa [add_self, add_self] at h
+  refine Quotient.lift (fun z => Quotient.mk _ ⟨f z.val, by rw [chain, z.property, mapZero]⟩) ?_
+  rintro u v ⟨w, boundary⟩
+  apply Quotient.sound
+  refine ⟨f w, ?_⟩
+  change (complex word).d (f w) = add (f u.val) (f v.val)
+  rw [chain, boundary, mapAdd]
+
+section Commutator
+
+variable (raiseZ correctionZ : (State word → Int) → State word → Int)
+  (raiseF correctionF : Vector (State word) → Vector (State word))
+  (commutator : ∀ z t, signedDifferential (raiseZ z) t =
+    raiseZ (signedDifferential z) t + 2 * correctionZ z t)
+  (raiseReduction : ∀ z, modTwo (raiseZ z) = raiseF (modTwo z))
+  (correctionReduction : ∀ z, modTwo (correctionZ z) = correctionF (modTwo z))
+
+include commutator raiseReduction in
+theorem raise_chain_of_commutator (v : Vector (State word)) :
+    (complex word).d (raiseF v) = raiseF ((complex word).d v) := by
+  let z := binaryLift v
+  have hz : modTwo z = v := modTwo_binaryLift v
+  have identity := congrArg modTwo (funext (commutator z))
+  rw [modTwo_signedDifferential, raiseReduction, modTwo_add, raiseReduction,
+    modTwo_twice, add_zero, modTwo_signedDifferential, hz] at identity
+  exact identity
+
+include commutator correctionReduction in
+theorem correction_chain_of_commutator
+    (raiseZero : raiseZ (fun _ => 0) = fun _ => 0)
+    (v : Vector (State word)) :
+    (complex word).d (correctionF v) = correctionF ((complex word).d v) := by
+  let z := binaryLift v
+  have hz : modTwo z = v := modTwo_binaryLift v
+  have twiceIdentity := congrArg signedDifferential (funext (commutator z))
+  rw [signedDifferential_square, signedDifferential_add, signedDifferential_scale,
+    funext (commutator (signedDifferential z)), signedDifferential_square, raiseZero] at twiceIdentity
+  have even : (fun t => signedDifferential (correctionZ z) t + correctionZ (signedDifferential z) t) =
+      fun _ => 0 := by
+    funext t
+    have h := congrFun twiceIdentity t
+    change 0 = (0 + 2 * correctionZ (signedDifferential z) t) +
+      2 * signedDifferential (correctionZ z) t at h
+    omega
+  have reduction := congrArg modTwo even
+  rw [modTwo_add, modTwo_signedDifferential, correctionReduction, correctionReduction,
+    modTwo_signedDifferential, hz] at reduction
+  change add ((complex word).d (correctionF v)) (correctionF ((complex word).d v)) = zero at reduction
+  have cancel := congrArg (fun w => add w (correctionF ((complex word).d v))) reduction
+  simpa only [add_assoc, add_self, add_zero, zero_add] using cancel
+
+include commutator raiseReduction correctionReduction in
+/-- An integral commutator produces the Bockstein relation on the
+homology of the executable unreduced cube. -/
+theorem bockstein_commutator
+    (raiseZero : raiseZ (fun _ => 0) = fun _ => 0)
+    (raiseTwice : ∀ z t, raiseZ (fun s => 2 * z s) t = 2 * raiseZ z t)
+    (raiseAdd : ∀ u v, raiseF (add u v) = add (raiseF u) (raiseF v))
+    (correctionAdd : ∀ u v, correctionF (add u v) = add (correctionF u) (correctionF v))
+    (h : (complex word).Homology) :
+    let raiseH := inducedHomologyMap raiseF raiseAdd
+      (raise_chain_of_commutator raiseZ correctionZ raiseF commutator raiseReduction)
+    let correctionH := inducedHomologyMap correctionF correctionAdd
+      (correction_chain_of_commutator raiseZ correctionZ correctionF commutator correctionReduction raiseZero)
+    bockstein word (raiseH h) = (complex word).addClasses (raiseH (bockstein word h)) (correctionH h) := by
+  dsimp only
+  refine Quotient.inductionOn h ?_
+  intro u
+  let z := binaryLift u.val
+  have hz : modTwo z = u.val := modTwo_binaryLift u.val
+  have zCycle : (complex word).d (modTwo z) = zero := hz ▸ u.property
+  have raisedCycle : (complex word).d (modTwo (raiseZ z)) = zero := by
+    rw [raiseReduction, raise_chain_of_commutator raiseZ correctionZ raiseF commutator raiseReduction,
+      zCycle]
+    have h₀ := raiseAdd zero zero
+    rwa [add_self, add_self] at h₀
+  have uRep : u = ⟨modTwo z, zCycle⟩ := Subtype.ext hz.symm
+  rw [uRep, bockstein_of_lift]
+  have raisedRep : inducedHomologyMap raiseF raiseAdd
+      (raise_chain_of_commutator raiseZ correctionZ raiseF commutator raiseReduction)
+      (Quotient.mk _ ⟨modTwo z, zCycle⟩) = Quotient.mk _ ⟨modTwo (raiseZ z), raisedCycle⟩ := by
+    apply congrArg (Quotient.mk _)
+    exact Subtype.ext (raiseReduction z).symm
+  rw [raisedRep, bockstein_of_lift]
+  apply congrArg (Quotient.mk _)
+  apply Subtype.ext
+  change modTwo (fun t => signedDifferential (raiseZ z) t / 2) =
+    add (raiseF (modTwo (fun t => signedDifferential z t / 2))) (correctionF (modTwo z))
+  rw [← raiseReduction, ← correctionReduction, ← modTwo_add]
+  apply congrArg modTwo
+  funext t
+  exact BasepointSaddle.first_bockstein_on_lifts signedDifferential raiseZ correctionZ commutator raiseTwice
+    z _ _ (signedDifferential_eq_twice_of_cycle z zCycle)
+    (signedDifferential_eq_twice_of_cycle (raiseZ z) raisedCycle) t
+
+end Commutator
 
 theorem bockstein_square (h : (complex word).Homology) :
     bockstein word (bockstein word h) = (complex word).zeroClass := by

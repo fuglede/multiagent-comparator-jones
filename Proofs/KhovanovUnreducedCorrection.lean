@@ -84,6 +84,11 @@ theorem marked_correctionCoefficient (i : Fin word.length) (s : ConcreteCube.Sta
 def correction (v : Vector (State word)) : Vector (State word) :=
   fun t => sum (states word) fun s => sum (List.finRange word.length) fun i => v s && correctionCoefficient i s t
 
+theorem correction_add (u v : Vector (State word)) :
+    correction (add u v) = add (correction u) (correction v) := by
+  funext t
+  simp only [correction, add, Bool.and_xor_distrib_right, sum_xor]
+
 theorem include_correction (v : Vector (ConcreteCube.State word)) :
     correction (includeVector v) = includeVector (BarNatanConjugation.correction v) := by
   funext t

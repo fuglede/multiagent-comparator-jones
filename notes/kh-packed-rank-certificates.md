@@ -134,3 +134,11 @@ vanishing when every integral class killed by two is zero.
 A small kernel check verifies a nonzero Bockstein on the 30-state
 positive trefoil cube using source mask 278784 and separating mask
 92274688 in the unreduced state order.
+
+The same module lifts the executable correction to integral cochains
+with the cube sign and a minus sign at a split. Its mod-two reduction
+is the concrete correction. For any label-raising map satisfying the
+integral commutator and compatible with mod-two reduction, Lean now
+derives the induced chain maps and the Bockstein relation on unreduced
+homology. The remaining hypothesis is the commutator for the actual
+label-raising map on braid enhancements.
