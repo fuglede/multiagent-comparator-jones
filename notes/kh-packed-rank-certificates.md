@@ -597,3 +597,38 @@ be nonzero and agrees with the class read from an explicit lift.
 These exact sequences give the homological comparison needed to
 apply cyclic summand calculations once a decomposition of
 polynomial homology is supplied.
+
+## Rational ranks of the concrete specializations
+
+[Finite coordinates for the homology sequence](../Proofs/KhovanovRationalHomologySplit.lean)
+splits the short exact sequence by choosing lifts of a basis for its
+kernel term. Lean verifies the section, the inverse coordinates, and
+linearity. The choice gives ungraded coordinates.
+
+[The comparison with cyclic summands](../Proofs/KhovanovRationalBarNatanRank.lean)
+assumes a rational linear identification of polynomial homology with
+one free `ℚ[H]` summand and cyclic summands `ℚ[H]/(H^aᵢ)`. The
+identification must commute with multiplication by H. The proof
+transports the cyclic module calculation to the inclusion on
+polynomial homology in each concrete specialization. The low
+coefficients describe its cokernel, and the top coefficients of
+each cyclic summand describe its kernel. The splitting gives
+linear coordinates on the actual reduced and unreduced rational
+braid homologies. With positive exponents, the reduced rank is
+`1 + 2m` and the unreduced rank is `2 + 2∑ᵢ min(2, aᵢ)`, where
+`m` is the number of cyclic summands. In particular,
+`unreducedRank + 2 * count(aᵢ = 1) = 2 * reducedRank`.
+
+Reducing the H connecting class again at H = 0 leaves only its
+constant coefficients on the exponent-one summands. The
+connecting map surjects onto the kernel of multiplication by H,
+so the resulting signed first correction vanishes on all reduced
+rational homology exactly when no exponent is one.
+
+These statements still require a cyclic comparison for the chosen
+braid. They do not construct the polynomial homology decomposition
+or a tangle replacement map. Lean 4.36.0 replayed the new modules
+and the public rank and vanishing theorems use only `propext`,
+`Classical.choice`, and `Quot.sound`. A small Lean instantiation
+with exponents one and three checks ranks five and eight and a
+nonzero first correction under the same comparison hypothesis.
