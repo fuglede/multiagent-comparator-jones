@@ -15,8 +15,21 @@ private def pack (model : Model n (Fin size)) (order : List Nat) (hints : List L
 def signedPackedCandidates (n : Nat) (order : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
   match n with
   | 4 => pack Strands5.model order hints
-  | 6 => pack Strands7.model order hints
+  | 6 => pack Strands7.packedModel order hints
   | n => signedCandidatesWithSlots n order hints
+
+theorem mem_signedPackedCandidates_seven_withoutHints {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord 6} (member : w ∈ signedPackedCandidates 6 r hints) :
+    w ∈ signedPackedCandidates 6 r [] := by
+  change w ∈ pack Strands7.packedModel r hints at member
+  change w ∈ pack Strands7.packedModel r []
+  rw [pack, Strands7.packedModel_eq] at member ⊢
+  have con (hs : List LoweringHint) (v : BraidWord 6) (hv : v ∈ signedCandidatesWithSlots 6 r hs) :
+      v.map Crossing.index = decodeIndices 6 r := signedCandidatesWithSlots_indices hv
+  obtain ⟨signing, passes⟩ := (mem_packedUnitAtTwoForModelSparse_iff Strands7.model
+    Strands7.loops_le_one Strands7.capLoop_fixed (con hints) w).mp member
+  exact (mem_packedUnitAtTwoForModelSparse_iff Strands7.model Strands7.loops_le_one
+    Strands7.capLoop_fixed (con []) w).mpr ⟨mem_signedCandidatesWithSlots_withoutHints signing, passes⟩
 
 private theorem mem_packed_of_unit (model : Model n (Fin size))
     (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
@@ -55,7 +68,9 @@ theorem reduce_to_packed_signings (hints : Nat → List Nat → List Nat → Lis
     rcases width with rfl | rfl
     · exact mem_packed_of_unit Strands5.model Strands5.vertical Strands5.closes_le Strands5.loops_le_one
         Strands5.capLoop_fixed listed vUnit
-    · exact mem_packed_of_unit Strands7.model Strands7.vertical Strands7.closes_le Strands7.loops_le_one
+    · change v ∈ pack Strands7.packedModel (unsigned w) (hints 6 p (unsigned w))
+      rw [Strands7.packedModel_eq]
+      exact mem_packed_of_unit Strands7.model Strands7.vertical Strands7.closes_le Strands7.loops_le_one
         Strands7.capLoop_fixed listed vUnit
   exact .inr ⟨n,width,p,profile,_,order,v,packed,vKnot,vUnit,equiv.trans vSame⟩
 

@@ -109,6 +109,15 @@ theorem signedCandidatesWithSlots_indices {r : List Nat} {hints : List LoweringH
     w.map Crossing.index = decodeIndices n r :=
   signingsAvoidingSlots_indices (List.mem_filter.mp (List.mem_filter.mp listed).1).1
 
+theorem mem_signedCandidatesWithSlots_withoutHints {r : List Nat} {hints : List LoweringHint}
+    {w : BraidWord n} (member : w ∈ signedCandidatesWithSlots n r hints) :
+    w ∈ signedCandidatesWithSlots n r [] := by
+  obtain ⟨input, tested⟩ := List.mem_filter.mp member
+  obtain ⟨signing, checks⟩ := List.mem_filter.mp input
+  have listed : w ∈ signedCandidates n r hints :=
+    List.mem_filter.mpr ⟨signings_of_signingsAvoidingSlots signing, Bool.and_eq_true_iff.mpr ⟨checks,tested⟩⟩
+  exact mem_signedCandidatesWithSlots_of_mem (mem_signedCandidates_withoutHints listed)
+
 private theorem mem_packedSigningInputsForModel (model : Model n (Fin size))
     (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
     (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →

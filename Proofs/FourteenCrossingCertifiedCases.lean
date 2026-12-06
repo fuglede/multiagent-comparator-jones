@@ -1,5 +1,5 @@
 import Proofs.FourteenCrossingFiveLongProfiles
-import Proofs.FourteenCrossingProfiles.Seven422222Signings
+import Proofs.FourteenCrossingProfiles.Seven422222OrderCover
 
 /-! Remove verified profiles and individual signings from the fourteen-crossing problem. -/
 
@@ -61,5 +61,29 @@ theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14
   · by_cases verified : (⟨n,w⟩ : Braid) ∈ certifiedSignings
     · exact .inl (equiv.mpr (certifiedSignings_sound _ verified wKnot wUnit))
     · exact .inr ⟨n,width,p,profile,uncovered,r,listed,w,eligible,verified,wKnot,wUnit,equiv⟩
+
+/-- Unsigned orders whose entire packed covers have been certified. -/
+def certifiedOrders (n : Nat) : List (List Nat) :=
+  if n = 6 then [Seven422222Order.order] else []
+
+/-- Restrict either fourteen-crossing width to the unchecked profiles and orders. -/
+theorem reduce_to_unresolved_orders (b : Braid) (length : b.word.length ≤ 14)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfiles n ∧
+      ∃ r ∈ ordersFor n p, r ∉ certifiedOrders n ∧
+      ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
+        (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_to_unresolved_signings b length knot unit with done |
+    ⟨n,width,p,profile,uncovered,r,listed,w,eligible,unverified,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · by_cases verified : r ∈ certifiedOrders n
+    · rcases width with rfl | rfl
+      · simp [certifiedOrders] at verified
+      · have same : r = Seven422222Order.order := by simpa [certifiedOrders] using verified
+        subst r
+        exact .inl (equiv.mpr (Seven422222Order.detects eligible wKnot wUnit))
+    · exact .inr ⟨n,width,p,profile,uncovered,r,listed,verified,w,eligible,unverified,wKnot,wUnit,equiv⟩
 
 end Jones.FourteenCrossing

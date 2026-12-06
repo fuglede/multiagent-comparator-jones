@@ -757,6 +757,33 @@ theorem mem_packedUnitAtTwoForModelSparse_iff (model : Model n (Fin size))
     exact List.mem_map.mpr ⟨(w,idx),List.mem_filter.mpr ⟨
       List.mk_mem_zipIdx_iff_getElem?.mpr row, beq_iff_eq.mpr ((digit idx row).trans accepted)⟩,rfl⟩
 
+open PackedMatchingArithmetic in
+/-- Check that every signing in a batch fails the packed Jones trace. This uses
+one guard-bit comparison for the entire batch. -/
+def packedRejectsAllAtTwo (model : Model n (Fin size))
+    (order : List (Fin n)) (words : List (BraidWord n)) : Bool :=
+  let actual := ((sparseBatchTrace model order words [model.identity]).lookup model.identity).getD 0
+  let expected := lanes words fun w => residue (-17 * (4 : Int)^n * denominator w)
+  allDifferent words actual expected
+
+open PackedMatchingArithmetic in
+theorem packedRejectsAllAtTwo_sound (model : Model n (Fin size))
+    (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
+    (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
+      (model.appendSmoothing m (i,true)).2 = m)
+    {order : List (Fin n)} {words : List (BraidWord n)}
+    (conforms : ∀ w ∈ words, w.map Crossing.index = order)
+    (checked : packedRejectsAllAtTwo model order words = true) (w : BraidWord n) :
+    w ∉ packedUnitAtTwoForModelSparse model order words := by
+  intro enrolled
+  obtain ⟨listed,passes⟩ :=
+    (mem_packedUnitAtTwoForModelSparse_iff model loopsBound loopEndpoint conforms w).mp enrolled
+  unfold packedRejectsAllAtTwo at checked
+  rw [sparseBatchTrace_eq model order words [model.identity] model.identity (by simp),
+    batchTrace_correct model loopsBound loopEndpoint order words conforms] at checked
+  exact allDifferent_sound words _ _ (fun _ _ => residue_small _) (fun _ _ => residue_small _)
+    checked w listed passes
+
 /-- Splitting a packed batch preserves each signing's residue check. -/
 theorem mem_packedUnitAtTwoForModelSparse_append (model : Model n (Fin size))
     (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)

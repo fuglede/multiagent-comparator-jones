@@ -254,4 +254,8 @@ theorem signingsAvoidingSlots_indices {order : List (Fin n)} {slots : List (Nat 
     {w : BraidWord n} (input : w ∈ signingsAvoidingSlots order slots) :
     w.map Crossing.index = order := signings_indices_at_width (prefixPruned_signed input)
 
+theorem signings_of_signingsAvoidingSlots {order : List (Fin n)} {slots : List (Nat × Nat × Nat)}
+    {w : BraidWord n} (input : w ∈ signingsAvoidingSlots order slots) : w ∈ signings order :=
+  prefixPruned_signed input
+
 end Jones.BraidRunSigns
