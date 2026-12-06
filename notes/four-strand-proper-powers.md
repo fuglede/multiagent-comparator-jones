@@ -1121,3 +1121,20 @@ The four changed Lean modules passed targeted kernel checks. The axiom
 audit of the transfer, derivative bridge, specialization, root theorem,
 and divisor lemma used only the permitted axioms. The finite derivative
 rejection for the three-long-run case remains open in Lean.
+
+The integer root checker now uses a coefficient bound. For a nonzero
+leading coefficient of absolute value `a` and largest lower coefficient
+of absolute value `m`, every integer root has absolute value at most
+`1 + m/a` with natural-number division. Lean proves the bound by
+induction on Horner evaluation and proves that filtering this interval
+gives the complete root list. An all-zero coefficient list returns
+`none`. The strengthened seven-run root theorem also recovers the
+original signed exponents at the root, so a finite check can evaluate
+the long-run and clipped-degree conditions there.
+
+A scratch executable pass over the six position triples from the
+previous scan tested 121 residue classes, each represented by its
+least nonnegative parameter residue modulo `16d`. The largest root
+bound was four, and no root passed the long-run and degree-band tests.
+This is numerical evidence. A kernel-checked enumeration of all
+required residue classes remains to be done.

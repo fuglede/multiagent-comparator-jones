@@ -122,5 +122,96 @@ private theorem firstNonzero_dvd (x : Int) (hx : x ≠ 0) (p : List Int)
 theorem dvd_lowestCoefficient {x : Int} {p : HornerPolynomial} (hx : x ≠ 0)
     (root : eval x p = 0) : x ∣ lowestCoefficient p := firstNonzero_dvd x hx p.coefficients root
 
+-- The absolute leading coefficient and the largest absolute coefficient below it.
+private def leadingAndLower : List Int → Nat × Nat
+  | [] => (0, 0)
+  | c :: tail =>
+    let (a, m) := leadingAndLower tail
+    if a = 0 then (c.natAbs, 0) else (a, max m c.natAbs)
+
+private theorem evaluate_zero_of_leading_zero (x : Int) (p : List Int)
+    (zero : (leadingAndLower p).1 = 0) : evaluate x p = 0 := by
+  induction p with
+  | nil => rfl
+  | cons c tail ih =>
+    by_cases h : (leadingAndLower tail).1 = 0
+    · have hc : c = 0 := Int.natAbs_eq_zero.mp (by simpa [leadingAndLower,h] using zero)
+      simp [evaluate,hc,ih h]
+    · simp [leadingAndLower,h] at zero
+
+private theorem leading_le_evaluate (x : Int) (p : List Int)
+    (dominates : (leadingAndLower p).1 + (leadingAndLower p).2 ≤ x.natAbs * (leadingAndLower p).1) :
+    (leadingAndLower p).1 ≤ (evaluate x p).natAbs := by
+  induction p with
+  | nil => simp [leadingAndLower,evaluate]
+  | cons c tail ih =>
+    by_cases h : (leadingAndLower tail).1 = 0
+    · simp [leadingAndLower,h,evaluate,evaluate_zero_of_leading_zero x tail h]
+    · simp only [leadingAndLower,h,ite_false] at dominates ⊢
+      have lowerTail := Nat.le_max_left (leadingAndLower tail).2 c.natAbs
+      have lowerHead := Nat.le_max_right (leadingAndLower tail).2 c.natAbs
+      have tailDominates : (leadingAndLower tail).1 + (leadingAndLower tail).2 ≤
+          x.natAbs * (leadingAndLower tail).1 := by omega
+      have lowerProduct := Nat.mul_le_mul_left x.natAbs (ih tailDominates)
+      have split : x * evaluate x tail = evaluate x (c :: tail) + (-c) := by simp [evaluate]; omega
+      have triangle := Int.natAbs_add_le (evaluate x (c :: tail)) (-c)
+      rw [← split, Int.natAbs_mul, Int.natAbs_neg] at triangle
+      omega
+
+/-- A bound for the absolute values of integer roots, or `none` when
+all coefficients vanish. -/
+def integerRootBound (p : HornerPolynomial) : Option Nat :=
+  let (a, m) := leadingAndLower p.coefficients
+  if a = 0 then none else some (1 + m / a)
+
+/-- An integer root of a polynomial with a finite bound lies in its
+closed interval centered at zero. -/
+theorem natAbs_le_of_rootBound {p : HornerPolynomial} {x : Int} {B : Nat}
+    (bound : p.integerRootBound = some B) (root : eval x p = 0) : x.natAbs ≤ B := by
+  let a := (leadingAndLower p.coefficients).1
+  let m := (leadingAndLower p.coefficients).2
+  change (if a = 0 then none else some (1 + m / a)) = some B at bound
+  have ha : a ≠ 0 := by
+    intro zero
+    simp [zero] at bound
+  have value : B = 1 + m / a := by simpa [ha, eq_comm] using bound
+  apply Classical.byContradiction
+  intro outside
+  have wide : 1 + (1 + m / a) ≤ x.natAbs := by omega
+  have mul := Nat.mul_le_mul_right a wide
+  simp only [Nat.add_mul, Nat.one_mul] at mul
+  rw [Nat.mul_comm x.natAbs a] at mul
+  have division := Nat.div_add_mod' m a
+  have rem := Nat.mod_lt m (Nat.pos_of_ne_zero ha)
+  have dominates : a + m ≤ x.natAbs * a := by
+    rw [Nat.mul_comm x.natAbs a]
+    omega
+  have lower : a ≤ (eval x p).natAbs := leading_le_evaluate x p.coefficients dominates
+  simp [root] at lower
+  omega
+
+/-- Enumerate the integer roots of a polynomial with a nonzero coefficient.
+The zero polynomial has no finite root list and returns `none`. -/
+def integerRoots (p : HornerPolynomial) : Option (List Int) :=
+  p.integerRootBound.map fun B =>
+    ((List.range (2 * B + 1)).map fun n : Nat => (n : Int) - B).filter fun x => eval x p == 0
+
+/-- Membership in the finite list agrees with evaluation at an integer. -/
+theorem mem_integerRoots {p : HornerPolynomial} {roots : List Int} {x : Int}
+    (found : p.integerRoots = some roots) : x ∈ roots ↔ eval x p = 0 := by
+  unfold integerRoots at found
+  cases h : p.integerRootBound with
+  | none => simp [h] at found
+  | some B =>
+    simp only [h, Option.map_some, Option.some.injEq] at found
+    subst roots
+    constructor
+    · intro mem
+      exact beq_iff_eq.mp (List.mem_filter.mp mem).2
+    · intro zero
+      have within := natAbs_le_of_rootBound h zero
+      apply List.mem_filter.mpr
+      refine ⟨List.mem_map.mpr ⟨(x+B).toNat, List.mem_range.mpr ?_, ?_⟩, beq_iff_eq.mpr zero⟩ <;> omega
+
 end HornerPolynomial
 end Jones

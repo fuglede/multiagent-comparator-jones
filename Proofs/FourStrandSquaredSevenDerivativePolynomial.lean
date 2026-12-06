@@ -78,7 +78,8 @@ theorem sevenSquaredDerivativePolynomial_root_of_unitJones
       0 < d ∧ -B ≤ r ∧ r ≤ B ∧
       sevenSquaredNecessaryTests (fun h => (numerator h).eval r / d) = true ∧
       (∀ h, (numerator h).eval r % d = 0 ∧
-        capSquaredExponent 3 (w h) = capSquaredExponent 3 ((numerator h).eval r / d)) ∧
+        capSquaredExponent 3 (w h) = capSquaredExponent 3 ((numerator h).eval r / d) ∧
+        (numerator h).eval (r + 16*d*q) / d = w h) ∧
       HornerPolynomial.eval q (sevenSquaredDerivativePolynomial numerator d r) = 0 := by
   let w := sevenSquaredSignedExponents a b c d e f g
   let p := sevenSquaredThreeTemplate i j k w
@@ -100,17 +101,17 @@ theorem sevenSquaredDerivativePolynomial_root_of_unitJones
     sevenSquaredThreeCurves_cover i j k ij jk w nonzero area
   let q := t/(16*curve.denominator) - r/(16*curve.denominator)
   let numerator := sevenSquaredThreeNumerator i j k p z curve
+  have nzD : curve.denominator ≠ 0 := by omega
+  have exponents (h : Fin 7) : (numerator h).eval t / curve.denominator = w h := by
+    rw [show (numerator h).eval t = curve.denominator * w h from (matched h).1,
+      Int.mul_ediv_cancel_left _ nzD]
+  have shift : t = r + 16*curve.denominator*q := parameter_shift _ t r same
   refine ⟨z,zMem,curve,mem,r,q,posD,lo,hi,?_,?_,?_⟩
   · rw [← sevenSquaredNecessaryTests_congr (w := w) (fun h => (matched h).2.2.1) (fun h => (matched h).2.2.2)]
     exact sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w rfl ha hb hc hd he hf hg positive factor unit
   · intro h
-    exact ⟨(matched h).2.1,(matched h).2.2.2⟩
-  · have nzD : curve.denominator ≠ 0 := by omega
-    have exponents (h : Fin 7) : (numerator h).eval t / curve.denominator = w h := by
-      rw [show (numerator h).eval t = curve.denominator * w h from (matched h).1,
-        Int.mul_ediv_cancel_left _ nzD]
-    have shift : t = r + 16*curve.denominator*q := parameter_shift _ t r same
-    rw [eval_sevenSquaredDerivativePolynomial _ _ _ _ nzD, ← shift]
+    exact ⟨(matched h).2.1,(matched h).2.2.2,shift ▸ exponents h⟩
+  · rw [eval_sevenSquaredDerivativePolynomial _ _ _ _ nzD, ← shift]
     change signedSquaredRunSecondScaled (forwardSeven fun h => (numerator h).eval t / curve.denominator) + 6 = 0
     rw [funext exponents]
     have derivative := signedSquaredRunSecondScaled_of_unitJones v [a,b,c,d,e,f,g] factor unit
