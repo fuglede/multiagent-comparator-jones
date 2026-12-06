@@ -34,9 +34,46 @@ private theorem pairLabel_eq_iff (h : MatchingValid n m) (hi : i < 2*n) (hj : j 
 def pairRows (n : Nat) (m : Matching) : List (List Nat) :=
   ((List.range (2*n)).filter fun i => i < m[i]!).map fun i => [i,m[i]!]
 
-private theorem pairRows_mem (n : Nat) (m : Matching) (c : List Nat) :
+theorem pairRows_mem (n : Nat) (m : Matching) (c : List Nat) :
     c ∈ pairRows n m ↔ ∃ i < 2*n, i < m[i]! ∧ c = [i,m[i]!] := by
   simp [pairRows,eq_comm,and_assoc]
+
+theorem pairRows_nodup (n : Nat) (m : Matching) : (pairRows n m).Nodup :=
+  (List.nodup_range.filter _).map _ (fun _ _ distinct eq => distinct (congrArg List.head! eq))
+
+/-- The sorted two-vertex list used for an unordered matching pair. -/
+def canonicalPair (x y : Nat) : List Nat := [min x y,max x y]
+
+theorem canonicalPair_perm (x y : Nat) : (canonicalPair x y).Perm [x,y] := by
+  by_cases h : x ≤ y
+  · simp [canonicalPair,Nat.min_eq_left h,Nat.max_eq_right h]
+  · have le := Nat.le_of_not_ge h
+    simpa [canonicalPair,Nat.min_eq_right le,Nat.max_eq_left le] using
+      (List.Perm.swap x y [])
+
+@[simp] theorem mem_canonicalPair (x y z : Nat) : z ∈ canonicalPair x y ↔ z = x ∨ z = y := by
+  rw [(canonicalPair_perm x y).mem_iff]
+  simp
+
+theorem canonicalPair_mem (h : MatchingValid n m) (hi : i < 2*n) :
+    canonicalPair i m[i]! ∈ pairRows n m := by
+  by_cases hlt : i < m[i]!
+  · exact (pairRows_mem _ _ _).mpr ⟨i,hi,hlt,by
+      simp [canonicalPair,Nat.min_eq_left (Nat.le_of_lt hlt),Nat.max_eq_right (Nat.le_of_lt hlt)]⟩
+  · have ge := Nat.le_of_not_gt hlt
+    have small := Nat.lt_of_le_of_ne ge (h.partner_ne i hi)
+    have inv := h.partner_partner i hi
+    exact (pairRows_mem _ _ _).mpr ⟨m[i]!,h.partner_lt i hi,by rw [inv]; exact small,by
+      simp [canonicalPair,Nat.min_eq_right ge,Nat.max_eq_left ge,inv]⟩
+
+theorem canonicalPair_of_mem (h : MatchingValid n m) {c : List Nat} (hc : c ∈ pairRows n m)
+    (hi : i ∈ c) : c = canonicalPair i m[i]! := by
+  obtain ⟨j,hj,hlt,rfl⟩ := (pairRows_mem _ _ _).mp hc
+  have le := Nat.le_of_lt hlt
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hi
+  rcases hi with rfl | rfl
+  · simp [canonicalPair,Nat.min_eq_left le,Nat.max_eq_right le]
+  · simp [canonicalPair,h.partner_partner j hj,Nat.min_eq_right le,Nat.max_eq_left le]
 
 private theorem pairRow_labels (h : MatchingValid n m) (hi : i < 2*n) (smaller : i < m[i]!)
     (hj : j ∈ [i,m[i]!]) : j < 2*n ∧ pairLabel m j = i := by

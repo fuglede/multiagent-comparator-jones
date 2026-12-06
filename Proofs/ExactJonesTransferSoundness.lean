@@ -1,6 +1,9 @@
 import Proofs.ExactJonesTransferAlgebra
+import Proofs.ExactJonesMatchingClosure
+import Proofs.ExactJonesMatchingCapRows
+import Proofs.ClosurePermutation
 
-/-! Transfer correctness for an array implementation of a checked matching model. -/
+/-! Coefficient-wise correctness of the executable array and hash-map transfer. -/
 
 namespace Jones.ExactEvaluator
 
@@ -46,5 +49,50 @@ theorem fastPolynomial_correct_of_model (model : Model n M) (encode : M → Matc
   intro a ha
   rw [evaluate_fastPolynomial a ha,← identity,suffixValue_eq_weightedSum a ha model encode closes cap vertical positive,
     evaluate_reference_eq_weightedSum model a ha]
+
+private abbrev ValidMatching (n : Nat) := {m : Matching // MatchingValid n m}
+
+private def matchingStep (m : ValidMatching (n+1)) (s : Smoothing n) : Nat × ValidMatching (n+1) :=
+  if s.2 then
+    let step := addCup m.val (n+1) s.1.val
+    (step.2.toNat,⟨step.1,addCup_valid m.property (Nat.succ_lt_succ s.1.isLt)⟩)
+  else (0,m)
+
+/-- The checked smoothing model of the exact evaluator's partner arrays. -/
+private def arrayModel (n : Nat) : Model n (ValidMatching (n+1)) where
+  identity := ⟨identityMatching (n+1),identityMatching_valid (n+1)⟩
+  diagram m := matchingDiagram (n+1) m.val
+  appendSmoothing := matchingStep
+  closes m := closureCircles m.val (n+1)
+  empty := by
+    change ComponentFrontier.frontierCount ([] : List (Fin n × Routing)) = closureCircles (identityMatching (n+1)) (n+1)
+    rw [ComponentFrontier.frontierCount_correct,closureCircles_identity]
+    exact (ClosurePermutation.componentCount_eq_cycleCount ([] : BraidWord n)).trans
+      (ClosurePermutation.cycleCount_nil n)
+  firstRow := by
+    rintro ⟨i,b⟩
+    cases b
+    · simpa [matchingStep,Smoothing.routing] using matching_first_vertical i
+    · exact matching_first_cap i
+  nextRow := by
+    rintro ⟨m,h⟩ ⟨i,b⟩
+    cases b
+    · simpa [matchingStep,Smoothing.routing] using matching_next_vertical i h (by decide : 0 < 1)
+    · exact matching_next_cap i h (by decide : 0 < 1)
+  closure m := (closureCircles_correct m.property (by decide : 0 < 1)).symm
+
+/-- The fast matching transfer computes every challenge coefficient, for any braid. -/
+theorem fastPolynomial_correct (b : Braid) (e : Int) :
+    coefficient (fastPolynomial b) e = jonesCoefficient b e := by
+  obtain ⟨n,w⟩ := b
+  apply fastPolynomial_correct_of_model (arrayModel n) Subtype.val rfl (fun _ => rfl)
+  · intro m i
+    change (addCup m.val (n+1) i.val).1 = (addCup m.val (n+1) i.val).1 ∧
+      (if (addCup m.val (n+1) i.val).2 then 1 else 0) = (addCup m.val (n+1) i.val).2.toNat
+    exact ⟨rfl,by cases (addCup m.val (n+1) i.val).2 <;> rfl⟩
+  · intro m i
+    rfl
+  · intro m
+    exact closureCircles_positive m.property (Nat.succ_pos n)
 
 end Jones.ExactEvaluator

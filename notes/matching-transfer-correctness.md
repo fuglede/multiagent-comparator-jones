@@ -32,11 +32,21 @@ are in the same component exactly when their labels agree.
 label replacements, proves that the final label count is the graph closure
 count, and evaluates the identity closure to the strand count.
 
-The remaining work is to prove that advancing one row in the graph produces
-the boundary diagram of the updated array, with an empty slot for any new
-circle. This supplies the row laws of the model used by the conditional
-coefficient theorem.
+## Checked row laws and coefficient agreement
+
+`Proofs/ExactJonesMatchingRows.lean` proves the vertical laws for the first
+and later rows. `Proofs/ExactJonesMatchingCapRows.lean` proves the cap-cup
+laws. When the capped endpoints are partners, their component projects to
+one empty slot. Otherwise their partners form a new open pair. The new cup
+and all through edges are present in both cases.
+
+`Jones.ExactEvaluator.fastPolynomial_correct` instantiates the checked model
+on valid arrays and proves coefficient agreement for every braid and integer
+exponent. The empty word uses the identity closure count. The one-strand case
+is included by the same model.
 
 The changed modules compiled with the pinned Lean toolchain and passed
-`leanchecker`. The new theorems use only the permitted axioms `propext`,
-`Classical.choice`, and `Quot.sound`.
+`leanchecker`. A targeted `lake check --from-export` of the coefficient
+theorem accepted the proof using `propext`, `Classical.choice`, and
+`Quot.sound` only. The evaluator's existing self-check matched 13 fixtures
+and 360 words on one through four strands of length at most three.
