@@ -1578,3 +1578,28 @@ The packed-band decision, shared root coverage, and modular trace
 checks passed in Lean. Targeted kernel replay, the permitted-axiom
 audit, task lint and whitespace checks passed. The equal-sign case
 of `(0,3)` and the other two position representatives remain open.
+
+## Equal single squares in the first and fourth positions
+
+For `(0,3)`, normalize the common sign of the first and fourth
+signed exponents to one. Write `X` for the normalized first-generator
+sum, `E = X-2`, and `C` and `F` for the normalized third and sixth
+exponents. The area equation eliminates the second exponent. The
+second derivative then factors as `X*F*(12*C^2+L*C+T)`, with
+`L = 12*E*F+18-12*z` and
+`T = (F-1)*(E+1)*(4*E*F+4*E+15-6*z)`.
+
+Eight coefficient-sign certificates rule out real quadratic roots
+outside 14 finite pairs `(E,F)` and the five rows `E=-4,-3,-2,-1,0`.
+For each finite pair and both values of `z`, the exact integer root
+enumerator gives every possible `C`. The trace modulo 65537 rejects
+the recovered words for both common signs. At `E=-4`, the signs from
+the packed bands contradict the quadratic equation. At `E=-3` and
+`E=-1`, factoring forces either a vanishing longer run or a parity
+contradiction. Thus a surviving word has normalized first-generator
+sum `X=0` or `X=2`.
+
+Lean checked the packed sign certificate, the discriminant bounds,
+the integer-root coverage, the modular trace tests, and the final
+reduction. Targeted kernel replay, the permitted-axiom audit, task
+lint, and whitespace checks passed.
