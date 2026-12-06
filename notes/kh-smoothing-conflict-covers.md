@@ -198,3 +198,27 @@ The three modules compiled with Lean 4.36.0 and passed targeted kernel
 replay. The axiom audit found only Comparator-permitted axioms. The
 checks include pair matrices of ranks zero, one, and two, and a
 binomial coefficient computed by the multiplicity recurrence.
+
+## The shifted rank-two endpoint
+
+Repeated crossings within one type preserve the signed cover sum.
+The shifted endpoint therefore depends only on the occupied nonzero
+types. With all six types present the signed sum is two, which excludes
+unit Jones. With two types on both sides and no matching of orthogonal
+types, the type graph is a four-vertex path and the endpoint vanishes.
+The other rank-two cases have signed sum one.
+[Endpoint table and six-type obstruction](../Proofs/SplitConflictRankTwoEndpoint.lean)
+
+Every isolated loop in an all-loop corner is a cap-and-cup smoothing.
+A vertical isolated loop would survive all switches to the all-vertical
+resolution, whose circles lie in separate columns. A merge witness
+involving two merges requires four nonisolated caps.
+[Isolated caps and merge bound](../Proofs/AllLoopCornerExcess.lean)
+
+When a unit-Jones knot has a nonzero shifted rank-two endpoint, its
+nonisolated crossing count is a multiple of three. At most six
+nonisolated crossings imply crossing excess at most six. At most nine
+imply crossing excess at most eight. This rules out the full six-type
+case and gives a crossing bound for the surviving endpoint cases.
+The four-vertex path case requires an inward coefficient calculation.
+[Crossing-excess bounds](../Proofs/SplitConflictRankTwoEndpoint.lean)

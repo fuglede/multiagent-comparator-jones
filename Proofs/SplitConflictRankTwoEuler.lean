@@ -9,7 +9,7 @@ open ConcreteCube
 /-- The determinant of the binary matrix with the two given rows. -/
 def binaryPairDet (a b : Bool × Bool) : Bool := (a.1 && b.2) ^^ (a.2 && b.1)
 
-private theorem binaryPairDet_dot (a b c d : Bool × Bool) :
+theorem binaryPairDet_dot (a b c d : Bool × Bool) :
     binaryPairDet (binaryPairDot a c, binaryPairDot a d) (binaryPairDot b c, binaryPairDot b d) =
       (binaryPairDet a b && binaryPairDet c d) := by
   obtain ⟨a₁, a₂⟩ := a
@@ -105,7 +105,7 @@ theorem cornerConflictRank_eq_binaryPairConflictRank (b : Braid) (base side : Bo
       have pos : ¬ 0 < cornerConflictRank b base left right := fun h => dot (positive.mp h)
       omega
 
-private theorem subsetSum_map (xs : List α) (g : α → β) (f : List β → Int) :
+theorem subsetSum_map (xs : List α) (g : α → β) (f : List β → Int) :
     sumOverSubsets f (xs.map g) = sumOverSubsets (fun ys => f (ys.map g)) xs := by
   induction xs generalizing f with
   | nil => rfl

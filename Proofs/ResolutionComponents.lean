@@ -138,7 +138,7 @@ private theorem vertical_connect_row0 (rows : List (Fin n × Routing))
     rw [allV rows[r] (List.getElem_mem ..)]
     exact rowEdge_vertical r _ x hx
 
-private theorem vertical_connected_column (rows : List (Fin n × Routing))
+theorem vertical_connected_column (rows : List (Fin n × Routing))
     (allV : ∀ row ∈ rows, row.2 = .vertical) {a b : Vertex}
     (path : Connected (closedEdges rows) a b) : a.2 = b.2 := by
   induction path with
