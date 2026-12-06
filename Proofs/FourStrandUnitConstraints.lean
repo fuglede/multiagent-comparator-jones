@@ -1,6 +1,7 @@
 import Proofs.FourStrandFoldedReciprocity
 import Proofs.SparseLaurentSeparation
 import Proofs.ClosurePermutation
+import Proofs.ArtinWord
 
 /-!
 # Four-strand necessary conditions for unit Jones polynomial
@@ -1031,6 +1032,16 @@ private theorem foldedTracePolynomial_reciprocal (w : BraidWord 3) :
     evaluate_foldedTracePolynomial _ hi, Rat.inv_inv, foldedBurauTrace_reciprocal _ ht,
     negative_zpow, parity_eq_minusOnePow, show evaluate t [] = 0 from rfl, Rat.zero_add]
 
+/-- At odd writhe the folded trace coefficients are antisymmetric under
+reflection about half the writhe. -/
+theorem foldedTracePolynomial_coefficient_at_reflection (w : BraidWord 3) (e : Int)
+    (odd : writhe w % 2 = 1) :
+    coefficient (foldedTracePolynomial w) (writhe w-e) = -coefficient (foldedTracePolynomial w) e := by
+  have eq := congrFun (foldedTracePolynomial_reciprocal w) (writhe w-e)
+  rw [coefficient_addShift, show writhe w-e-writhe w = (-1)*e by omega,
+      coefficient_rescale _ _ (by decide)] at eq
+  simpa [coefficient, parity, odd, Int.neg_mul, Int.one_mul] using eq
+
 private theorem derivativeAtMinusOne_rescale_neg (p : Polynomial) :
     derivativeAtMinusOne (rescale (-1) p) = -derivativeAtMinusOne p := by
   have ht : (-1 : Rat) ≠ 0 := by decide
@@ -1164,5 +1175,47 @@ theorem unitJones_traceAtFour (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩)
     show 1-k = (-k)+1 by omega, Rat.zpow_add_one ht] at h
   change _ = 5 * (4 : Rat)^(-k)
   grind
+
+/-- The signed full twist on four strands, in the Laurent trace basis. -/
+def signedFullTwistBasisWord (s : Sign) : BraidWord 3 :=
+  let positive := (List.replicate 4 [⟨0,.positive⟩,⟨1,.positive⟩,⟨2,.positive⟩]).flatten
+  match s with
+  | .positive => positive
+  | .negative => ArtinWord.inverseWord positive
+
+private def twistedBasis {I : Type} [DecidableEq I] (e : Int) (i j : I) : Polynomial :=
+  if j = i then [(e, 1)] else []
+
+private theorem evaluate_twistedBasis {I : Type} [DecidableEq I] (t : Rat) (e : Int) (i j : I) :
+    evaluate t (twistedBasis e i j) = t^e * supported i 1 j := by
+  by_cases same : j = i <;>
+    simp [twistedBasis, supported, same, evaluate, Rat.one_mul, Rat.mul_one, Rat.mul_zero, Rat.add_zero]
+
+private theorem standardPoly_fullTwist (s : Sign) (i j : Fin 3) :
+    polyWord (signedFullTwistBasisWord s) (polyBasis i) j = twistedBasis (4*s.exponent) i j := by
+  cases s <;> rcases fin_three i with rfl | rfl | rfl <;>
+    rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+private theorem foldedPoly_fullTwist (s : Sign) (i j : Pairing) :
+    polyWordFolded (signedFullTwistBasisWord s) (polyBasis2 i) j = twistedBasis (6*s.exponent) i j := by
+  cases s <;> cases i <;> cases j <;> decide +kernel
+
+/-- The signed full twist multiplies the reduced Burau basis by `t^(4*s)`. -/
+theorem burauWord_fullTwist_basis (t : Rat) (ht : t ≠ 0) (s : Sign) (i j : Fin 3) :
+    burauWord t t⁻¹ (signedFullTwistBasisWord s) (supported i 1) j = t^(4*s.exponent)*supported i 1 j := by
+  have entry := congrFun (evaluate_polyWord t ht (signedFullTwistBasisWord s) (polyBasis i)) j
+  rw [evaluate_polyBasis, standardPoly_fullTwist, evaluate_twistedBasis] at entry
+  exact entry.symm
+
+/-- The signed full twist multiplies the folded Burau basis by `t^(6*s)`. -/
+theorem foldedBurauWord_fullTwist_basis (t : Rat) (ht : t ≠ 0) (s : Sign) (i j : Pairing) :
+    foldedBurauWord t t⁻¹ (signedFullTwistBasisWord s) (supported i 1) j = t^(6*s.exponent)*supported i 1 j := by
+  have entry := congrFun (evaluate_polyWordFolded_by (evaluate t) (fun d => t^d) rfl
+    (evaluate_addShift t ht) (signedFullTwistBasisWord s) (polyBasis2 i)) j
+  have basis : (fun k => evaluate t (polyBasis2 i k)) = supported i 1 := by
+    funext k
+    by_cases h : k = i <;> simp [polyBasis2, supported, h, evaluate, Rat.add_zero]
+  rw [basis, foldedPoly_fullTwist, evaluate_twistedBasis, Rat.zpow_one, Lean.Grind.Field.zpow_neg_one] at entry
+  exact entry.symm
 
 end Jones.TL₄
