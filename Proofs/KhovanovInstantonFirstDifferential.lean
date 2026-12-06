@@ -1,4 +1,4 @@
-import Proofs.KhovanovReducedScalars
+import Proofs.KhovanovBraidFilteredComparison
 import Proofs.KhovanovRankFiveInstanton
 import Proofs.KhovanovSmallRank
 import Proofs.KhovanovPackedFirstSearch
@@ -10,16 +10,13 @@ namespace Jones.Khovanov.SmallRank
 
 open Reduction
 
-/-- The reduced instanton classification and comparison with rational
-Khovanov cochains in the chosen braid convention. -/
-structure ReducedInstComparison (b : Braid) where
+/-- The reduced instanton and Alexander classification data. -/
+structure ReducedInstData (b : Braid) where
   evenRank : Nat
   oddRank : Nat
   eulerAtOne : ((evenRank : Int) - oddRank).natAbs = 1
   alexanderBasis : BigradedBasis
   basisRank : alexanderBasis.length = evenRank + oddRank
-  reducedCycles : Fin (evenRank + oddRank) → ConcreteCube.State b.word → Rat
-  reducedIndependent : ReducedScalars.IndependentRationalCycles b.word reducedCycles
   rankOneDetects : IsKnot b → evenRank + oddRank = 1 → IsUnknot b
   rankThreeTrefoil : IsKnot b → evenRank + oddRank = 3 →
     ∃ sign : Sign, MarkovEquivalent b ⟨1, List.replicate 3 ⟨0, sign⟩⟩
@@ -28,11 +25,21 @@ structure ReducedInstComparison (b : Braid) where
       ∃ g outer inner center : Int,
         (outer = 1 ∨ outer = -1) ∧ (inner = 1 ∨ inner = -1) ∧ (center = 1 ∨ center = -1) ∧
         center + 2 * outer + 2 * inner = 1 ∧
-        (jonesAtMinusOne b).natAbs = (fiveTermAlexanderAtMinusOne g outer inner center).natAbs
+          (jonesAtMinusOne b).natAbs = (fiveTermAlexanderAtMinusOne g outer inner center).natAbs
 
-/-- The genus and Alexander cone data and the comparison with the
-unreduced rational braid cube. -/
-structure UnreducedInstComparison (b : Braid) (basis : BigradedBasis) where
+/-- The reduced geometric data together with the rational Khovanov
+rank comparison in the chosen braid convention. -/
+structure ReducedInstComparison (b : Braid) extends ReducedInstData b where
+  reducedClasses : ∃ cycles : Fin (evenRank + oddRank) → ConcreteCube.State b.word → Rat,
+    ReducedScalars.IndependentRationalCycles b.word cycles
+
+def ReducedInstComparison.ofFiltered {b : Braid} (data : ReducedInstData b)
+    (model : RationalFiltration.FilteredComparison (ReducedScalars.rationalLinear b.word)
+      ReducedScalars.quantumDegree (data.evenRank + data.oddRank)) : ReducedInstComparison b :=
+  ⟨data, ReducedScalars.rational_cycles_of_filtered model⟩
+
+/-- The genus and Alexander cone data for the unreduced comparison. -/
+structure UnreducedInstData (basis : BigradedBasis) where
   genus : Nat
   positiveGenus : 0 < genus
   topNonempty : 0 < quantumRank basis genus
@@ -45,8 +52,15 @@ structure UnreducedInstComparison (b : Braid) (basis : BigradedBasis) where
     ∃ q r : Int, 0 < quantumRank basis q ∧ 0 < quantumRank basis r ∧
       (r = q+1 ∨ r = q-1)
   coneBalance : rank + 2 * coneMapRank = 2 * basis.length
-  unreducedCycles : Fin rank → UnreducedCube.State b.word → Rat
-  unreducedIndependent : UnreducedCube.IndependentRationalCycles b.word unreducedCycles
+
+structure UnreducedInstComparison (b : Braid) (basis : BigradedBasis) extends UnreducedInstData basis where
+  unreducedClasses : ∃ cycles : Fin rank → UnreducedCube.State b.word → Rat,
+    UnreducedCube.IndependentRationalCycles b.word cycles
+
+def UnreducedInstComparison.ofFiltered {b : Braid} {basis : BigradedBasis} (data : UnreducedInstData basis)
+    (model : RationalFiltration.FilteredComparison (UnreducedCube.rationalLinear b.word)
+      UnreducedCube.quantumDegree data.rank) : UnreducedInstComparison b basis :=
+  ⟨data, UnreducedCube.rational_cycles_of_filtered model⟩
 
 /-- The concrete mod-two upper bound forces the reduced instanton
 rank and the reduced mod-two rank to be five. The determinant
@@ -56,7 +70,8 @@ theorem rank_five_of_reduced_comparison (b : Braid) (knot : IsKnot b)
     (small : (homologyDegrees b).length ≤ 5) (data : ReducedInstComparison b) :
     data.alexanderBasis.length = 5 ∧ (homologyDegrees b).length = 5 ∧
       rankEulerCoefficient data.alexanderBasis = oneCoefficient := by
-  have compare := ReducedScalars.rational_rank_le_modTwo b data.reducedCycles data.reducedIndependent
+  obtain ⟨cycles, independent⟩ := data.reducedClasses
+  have compare := ReducedScalars.rational_rank_le_modTwo b cycles independent
   have atMost : data.evenRank + data.oddRank ≤ 5 := Nat.le_trans compare small
   obtain ⟨rank, _, _, alexander⟩ := rank_five_case_of_instanton_classification b knot unit nontrivial
     data.evenRank data.oddRank (data.evenRank + data.oddRank) (jonesAtMinusOne b).natAbs
@@ -77,9 +92,23 @@ theorem firstDifferential_eq_zero_of_instanton_comparisons (b : Braid) (knot : I
     unreduced.genusOneClassification unreduced.coneMapRank unreduced.rank unreduced.firstAlexanderMaps unreduced.coneBalance
   apply Classical.byContradiction
   intro nonzero
-  have deficit := rational_rank_deficit_of_firstDifferential b h nonzero
-    unreduced.unreducedCycles unreduced.unreducedIndependent
+  obtain ⟨cycles, independent⟩ := unreduced.unreducedClasses
+  have deficit := rational_rank_deficit_of_firstDifferential b h nonzero cycles independent
   omega
+
+/-- The filtered reduced and unreduced models suffice to rule out a
+nonzero first differential at reduced mod-two rank five. -/
+theorem firstDifferential_eq_zero_of_filtered_instanton_models (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)
+    (small : (homologyDegrees b).length ≤ 5) (reduced : ReducedInstData b)
+    (unreduced : UnreducedInstData reduced.alexanderBasis)
+    (reducedModel : RationalFiltration.FilteredComparison (ReducedScalars.rationalLinear b.word)
+      ReducedScalars.quantumDegree (reduced.evenRank + reduced.oddRank))
+    (unreducedModel : RationalFiltration.FilteredComparison (UnreducedCube.rationalLinear b.word)
+      UnreducedCube.quantumDegree unreduced.rank) (h : (ofBraid b).differential.Homology) :
+    BarNatanConjugation.firstDifferential h = (ofBraid b).differential.zeroClass :=
+  firstDifferential_eq_zero_of_instanton_comparisons b knot unit nontrivial small
+    (ReducedInstComparison.ofFiltered reduced reducedModel) (UnreducedInstComparison.ofFiltered unreduced unreducedModel) h
 
 theorem checkFirstDifferential_eq_false_of_instanton_comparisons (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)

@@ -173,7 +173,7 @@ theorem edge_nodup (i : Fin word.length) (s : State word) : (edge i s).Nodup := 
   · exact List.nodup_nil
   · exact (vertexStates_nodup _).filter _
 
-private theorem mem_edge_saddle (i : Fin word.length) {s t : State word} (member : t ∈ edge i s) :
+theorem mem_edge_saddle (i : Fin word.length) {s t : State word} (member : t ∈ edge i s) :
     BraidFaceQuotient.SaddleAllowed (closedEdges (rows word s.1.bits))
       (BraidCubeDifferential.leftSource word i) (BraidCubeDifferential.rightSource word i)
       (color s) (color t) :=

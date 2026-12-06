@@ -219,3 +219,27 @@ certificate exactly when the first differential is nonzero. Its
 execution uses per-bidegree spans, and the completeness proof uses
 the certified ordinary homology basis. Kernel checks find certificates
 for both signed trefoils and return none for the unknot.
+
+The [filtered transfer](../Proofs/KhovanovRationalFilteredTransfer.lean)
+constructs the finite inverse of `1 + δh`, where the perturbation `δ`
+raises the grading and the contraction homotopy `h` preserves it. It
+transfers each independent family of total homology classes to an
+independent family for the leading differential. A three-coordinate
+Lean check exercises the transfer with a nonzero perturbation and a
+pivot coefficient of two.
+
+[Homogeneous rational cancellation](../Proofs/KhovanovGradedRationalContraction.lean)
+supplies the contraction by canceling nonzero rational coefficients.
+The [braid filtration comparison](../Proofs/KhovanovBraidFilteredComparison.lean)
+verifies quantum-degree preservation for the reduced and unreduced
+signed cubes and applies the transfer to both. The rank-five theorem
+can therefore be supplied with filtered instanton models and
+independent total homology representatives. The identification and
+classification of those geometric models remain explicit inputs.
+
+The braid constructors accept a total differential that never lowers
+quantum degree and agrees with the signed braid differential at equal
+quantum degree. These conditions correspond to the leading quantum
+differential in the instanton model of the mirror diagram. The
+reduced version uses the based complex described in the same paper.
+[Kronheimer–Mrowka, *Filtrations on instanton homology*, Theorem 1.1 and §1](../background/papers/kronheimer-mrowka-filtrations/source/q-grading_paper.tex)
