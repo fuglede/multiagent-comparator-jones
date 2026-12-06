@@ -564,6 +564,21 @@ theorem findDegreeCycle_isSome (b : Braid) (degree : Int × Int) :
     have equal := congrFun coordinates t
     simp [basis, zero] at equal
 
+/-- When Jones is one, its ordinary rank obstruction always admits a
+certificate in a bidegree different from the unknot's. -/
+theorem exists_degree_cycle_of_unitJones_of_rank (b : Braid) (unit : jonesCoefficient b = oneCoefficient)
+    (rank : (homologyDegrees b).length ≠ 1) :
+    ∃ degree, degree ≠ (0, 0) ∧ (findDegreeCycle b degree).isSome = true := by
+  apply Classical.byContradiction
+  intro absent
+  have zeroDegree (degree : Int × Int) (member : degree ∈ homologyDegrees b) : degree = (0, 0) := by
+    apply Classical.byContradiction
+    intro outside
+    exact absent ⟨degree, outside, (findDegreeCycle_isSome b degree).mpr member⟩
+  apply rank (homology_rank_one_of_unit_of_parityPure b unit ?_)
+  intro g gMember h hMember _
+  rw [zeroDegree g gMember, zeroDegree h hMember]
+
 /-- Check two independent classes in the same bidegree. The first dual
 mask also vanishes on the second cycle. -/
 def checkDegreeCyclePair (b : Braid) (degree : Int × Int)

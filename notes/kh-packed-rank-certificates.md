@@ -46,3 +46,10 @@ degree two. The bidegree search recovers the positive trefoil's
 three-state cycle in \((2,6)\) and a singleton in \((3,8)\). The
 certificate soundness and completeness lemmas use only Comparator-permitted
 axioms.
+
+When Jones is one, any ordinary rank different from one forces an
+occupied bidegree other than \((0,0)\). Otherwise the homological parity
+would be constant in each quantum degree, and the ordinary Euler
+characteristic would force rank one. Thus, for unit-Jones input, every
+ordinary rank obstruction can be witnessed by `findDegreeCycle` in a
+suitable bidegree.
