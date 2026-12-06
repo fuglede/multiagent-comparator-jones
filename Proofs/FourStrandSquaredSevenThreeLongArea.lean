@@ -441,10 +441,22 @@ theorem sevenSquaredThreeCandidates_nonempty_of_unitJones
 def sevenSquaredThreeCurves (i j k : Fin 7) (p : Fin 7 → Int) (z : Int) : List ExponentCurve :=
   (normalForm i j k p z).1.curves
 
+/-- Every curve in the finite seven-run checker has denominator one. -/
+theorem sevenSquaredThreeCurves_denominator (i j k : Fin 7) (p : Fin 7 → Int) (z : Int)
+    (f : ExponentCurve) (mem : f ∈ sevenSquaredThreeCurves i j k p z) : f.denominator = 1 :=
+  ExponentConic.curves_denominator mem
+
 /-- The numerator for an original signed exponent along an area curve. -/
 def sevenSquaredThreeNumerator (i j k : Fin 7) (p : Fin 7 → Int) (z : Int)
     (f : ExponentCurve) (h : Fin 7) : ExponentQuadratic :=
   (exponentForms (normalForm i j k p z).2 i j k p z h).numerator f
+
+/-- Fixing both free coordinates fixes all seven exponent numerators. -/
+theorem sevenSquaredThreeNumerator_eval_congr (i j k : Fin 7) (p : Fin 7 → Int) (z : Int)
+    (f : ExponentCurve) (h : Fin 7) {t u : Int}
+    (first : f.first.eval t = f.first.eval u) (second : f.second.eval t = f.second.eval u) :
+    (sevenSquaredThreeNumerator i j k p z f h).eval t = (sevenSquaredThreeNumerator i j k p z f h).eval u :=
+  ExponentAffineForm.numerator_eval_congr _ f first second
 
 /-- The required interval for testing each curve. -/
 def sevenSquaredThreeParameterBound (i j k : Fin 7) (p : Fin 7 → Int) (z : Int) (f : ExponentCurve) : Int :=

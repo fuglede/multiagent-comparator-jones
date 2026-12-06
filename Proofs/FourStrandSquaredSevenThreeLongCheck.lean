@@ -104,6 +104,26 @@ private def excludesCurveByRoots (constantBlocks : Bool) (i j k : Fin 7) (n : Nu
 private def excludesCurveByIntegralCore (i j k : Fin 7) (n : Numerators) (d z : Int) : Bool :=
   decide (d = 1) && excludesByPolynomialRoots i j k n d (sevenSquaredIntegralCorePolynomial n z)
 
+private def pairIsConstant (f : ExponentCurve) : Bool :=
+  f.first.quadratic == 0 && f.first.linear == 0 && f.second.quadratic == 0 && f.second.linear == 0
+
+private def secondCore (w : Shape) (z : Int) : Int :=
+  forwardSevenSecondCore id (w 0) (w 1) (w 2) (w 3) (w 0+w 2+w 4) (w 5) z
+
+private def rejectsConstantPair (i j k : Fin 7) (n : Numerators) (z : Int) : Bool :=
+  let w := fun h => (n h).constant
+  !threeLong i j k w || (secondCore w z != 0 || !sevenSquaredNecessaryTests w)
+
+private theorem constantPair_numerator (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve)
+    (fixed : pairIsConstant f = true) (h : Fin 7) (t : Int) :
+    (sevenSquaredThreeNumerator i j k p z f h).eval t = (sevenSquaredThreeNumerator i j k p z f h).constant := by
+  have ⟨⟨⟨aq,al⟩,bq⟩,bl⟩ : ((f.first.quadratic = 0 ∧ f.first.linear = 0) ∧
+      f.second.quadratic = 0) ∧ f.second.linear = 0 := by
+    simpa only [pairIsConstant,Bool.and_eq_true,beq_iff_eq] using fixed
+  have same := sevenSquaredThreeNumerator_eval_congr i j k p z f h (t := t) (u := 0)
+    (by simp [ExponentQuadratic.eval,aq,al]) (by simp [ExponentQuadratic.eval,bq,bl])
+  simpa [ExponentQuadratic.eval] using same
+
 private def excludesCurveByResidues (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
   (List.range (4*d).toNat).all fun u =>
     if acceptsResidue17 i j n d u then
@@ -211,6 +231,25 @@ private theorem excludesCurveWithCore_cases (i j k : Fin 7) (p : Shape) (z : Int
     · exact Or.inl (by simp [residues])
   · rename_i notPotential
     exact Or.inl (by simp [notPotential])
+
+private def excludesCurveCheckingPairs (checkPairs : Bool) (i j k : Fin 7) (p : Shape) (z : Int)
+    (f : ExponentCurve) : Bool :=
+  if checkPairs && pairIsConstant f then
+    rejectsConstantPair i j k (storedNumerators (sevenSquaredThreeNumerator i j k p z f)) z
+  else excludesCurveWithCore i j k p z f
+
+private theorem excludesCurveCheckingPairs_cases (checkPairs : Bool) (i j k : Fin 7) (p : Shape)
+    (z : Int) (f : ExponentCurve) (checked : excludesCurveCheckingPairs checkPairs i j k p z f = true) :
+    excludesCurve true i j k p z f = true ∨
+      excludesCurveByIntegralCore i j k (sevenSquaredThreeNumerator i j k p z f) f.denominator z = true ∨
+      (pairIsConstant f = true ∧ rejectsConstantPair i j k (sevenSquaredThreeNumerator i j k p z f) z = true) := by
+  unfold excludesCurveCheckingPairs at checked
+  split at checked
+  · rename_i fixed
+    exact Or.inr (Or.inr ⟨(Bool.and_eq_true_iff.mp fixed).2,by simpa only [storedNumerators_eq] using checked⟩)
+  · rcases excludesCurveWithCore_cases i j k p z f checked with original | quartic
+    · exact Or.inl original
+    · exact Or.inr (Or.inl quartic)
 
 /-- Check each area curve's modular trace residues before constructing
 its derivative polynomial. -/
@@ -401,7 +440,8 @@ private theorem unitJones_impossible_of_checkTemplate (constantBlocks : Bool)
         jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient →
         ∀ f ∈ sevenSquaredThreeCurves i j k p z,
           excludesCurve constantBlocks i j k p z f = true ∨
-            excludesCurveByIntegralCore i j k (sevenSquaredThreeNumerator i j k p z f) f.denominator z = true)
+            excludesCurveByIntegralCore i j k (sevenSquaredThreeNumerator i j k p z f) f.denominator z = true ∨
+            (pairIsConstant f = true ∧ rejectsConstantPair i j k (sevenSquaredThreeNumerator i j k p z f) z = true))
     (long : let w := sevenSquaredSignedExponents a b c d e f g
       2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
@@ -445,23 +485,33 @@ private theorem unitJones_impossible_of_checkTemplate (constantBlocks : Bool)
     rcases long with ⟨li,lj,lk⟩
     simp only [threeLong,Bool.and_eq_true,decide_eq_true_eq]
     exact ⟨⟨li,lj⟩,lk⟩
-  rcases (verified z zMem rfl unit curve curveMem).symm with integralCore | slice
+  have dOne : d₀ = 1 := sevenSquaredThreeCurves_denominator i j k p z curve curveMem
+  have core : secondCore w z = 0 := by
+    have zEq : z = w 0+w 2+w 4+w 6-(w 1+w 3+w 5) := by dsimp [z]; omega
+    unfold secondCore
+    rw [zEq]
+    exact squared_first_seven_run_second_core_zero v a b c d e f g ha hb hc hd he hf hg factor unit
+  rcases (verified z zMem rfl unit curve curveMem).symm with (integralCore | ⟨fixed,rejected⟩) | slice
   · have splitCore := Bool.and_eq_true_iff.mp integralCore
-    have dOne : d₀ = 1 := of_decide_eq_true splitCore.1
     have values (h : Fin 7) : (n h).eval t = w h := by
       have value : (n h).eval t / d₀ = w h := (exponents h).2.2
       simpa only [dOne,Int.ediv_one] using value
-    have core := squared_first_seven_run_second_core_zero v a b c d e f g ha hb hc hd he hf hg factor unit
-    have zEq : z = w 0+w 2+w 4+w 6-(w 1+w 3+w 5) := by dsimp [z]; omega
     have coreRoot : HornerPolynomial.eval t (sevenSquaredIntegralCorePolynomial n z) = 0 := by
       rw [eval_sevenSquaredIntegralCorePolynomial]
-      simp only [values,zEq]
+      simp only [values]
       exact core
     have reject := excludesByPolynomialRoots_sound i j k n d₀ t _ splitCore.2 coreRoot
     unfold acceptsRoot at reject
     dsimp only at reject
     rw [wd] at reject
     simp [dOne,full,passing] at reject
+  · have values : (fun h => (n h).constant) = w := by
+      funext h
+      have matchValue : (n h).eval t / d₀ = w h := (exponents h).2.2
+      rw [dOne,Int.ediv_one,constantPair_numerator i j k p z curve fixed h t] at matchValue
+      exact matchValue
+    change rejectsConstantPair i j k n z = true at rejected
+    simp [rejectsConstantPair,values,full,core,passing] at rejected
   have coverage : excludesCurveByRoots constantBlocks i j k n d₀ = true ∨ excludesCurveByResidues i j k n d₀ = true := by
     rcases long with ⟨li,lj,lk⟩
     unfold excludesCurve at slice
@@ -691,33 +741,58 @@ theorem sevenThreeLongResidueSlice_of_modFour (i j k : Fin 7)
 private def shortLiftChoices (i j k : Fin 7) (residues : Shape) (h : Fin 7) : List Int :=
   (sevenSquaredThreeChoices i j k h).filter fun e => e % 4 == residues h
 
-private def checkResidueTemplate (i j k : Fin 7) (z : Int) (residues : Shape) : Bool :=
+private def checkResidueTemplate (checkPairs : Bool) (i j k : Fin 7) (z : Int) (residues : Shape) : Bool :=
   !sevenThreeLongModFourPossible i j k residues z ||
     (sevenSquaredExponentTemplates (shortLiftChoices i j k residues)).all fun p =>
-      (sevenSquaredThreeCurves i j k p z).all (excludesCurveWithCore i j k p z)
+      (sevenSquaredThreeCurves i j k p z).all (excludesCurveCheckingPairs checkPairs i j k p z)
+
+private def groupedDifferenceCheck (checkPairs : Bool) (i j k : Fin 7) (z : Int) : Bool :=
+  (sevenSquaredExponentTemplates (sevenThreeLongModFourChoices i j k)).all
+    (checkResidueTemplate checkPairs i j k z)
 
 /-- For a fixed difference, test each short residue template once and
 check derivatives only on the signed lifts of passing templates. -/
 def sevenThreeLongDifferenceAfterModFour (i j k : Fin 7) (z : Int) : Bool :=
-  (sevenSquaredExponentTemplates (sevenThreeLongModFourChoices i j k)).all (checkResidueTemplate i j k z)
+  groupedDifferenceCheck false i j k z
+
+/-- A grouped difference check that tests constant pairs directly. -/
+def sevenThreeLongDifferenceCheckingPairs (i j k : Fin 7) (z : Int) : Bool :=
+  groupedDifferenceCheck true i j k z
+
+private def groupedDifferenceBatch (checkPairs : Bool) (i j k h : Fin 7) (z residue : Int) : Bool :=
+  (sevenSquaredExponentTemplates fun a => if a = h then [residue] else sevenThreeLongModFourChoices i j k a).all
+    (checkResidueTemplate checkPairs i j k z)
 
 /-- Restrict the grouped check to a prescribed short residue. -/
 def sevenThreeLongDifferenceBatchAfterModFour (i j k h : Fin 7) (z residue : Int) : Bool :=
-  (sevenSquaredExponentTemplates fun a => if a = h then [residue] else sevenThreeLongModFourChoices i j k a).all
-    (checkResidueTemplate i j k z)
+  groupedDifferenceBatch false i j k h z residue
+
+/-- Restrict the check with constant pairs to a prescribed short residue. -/
+def sevenThreeLongDifferenceBatchCheckingPairs (i j k h : Fin 7) (z residue : Int) : Bool :=
+  groupedDifferenceBatch true i j k h z residue
+
+private theorem groupedDifferenceCheck_of_batches (checkPairs : Bool) (i j k h : Fin 7) (z : Int)
+    (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (batches : ∀ r ∈ ([1,2,3] : List Int), groupedDifferenceBatch checkPairs i j k h z r = true) :
+    groupedDifferenceCheck checkPairs i j k z = true := by
+  apply all_templates_of_batches _ _ h
+  simpa only [groupedDifferenceBatch,sevenThreeLongModFourChoices,hi,hj,hk,or_self,ite_false] using batches
 
 /-- The three residues at a short position cover the difference check. -/
 theorem sevenThreeLongDifferenceAfterModFour_of_batches (i j k h : Fin 7) (z : Int)
     (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
     (batches : ∀ r ∈ ([1,2,3] : List Int), sevenThreeLongDifferenceBatchAfterModFour i j k h z r = true) :
-    sevenThreeLongDifferenceAfterModFour i j k z = true := by
-  apply all_templates_of_batches _ _ h
-  simpa only [sevenThreeLongDifferenceBatchAfterModFour,sevenThreeLongModFourChoices,
-    hi,hj,hk,or_self,ite_false] using batches
+    sevenThreeLongDifferenceAfterModFour i j k z = true :=
+  groupedDifferenceCheck_of_batches false i j k h z hi hj hk batches
 
-/-- Checks grouped by short residues give the same obstruction for every
-first-to-first seed with exactly the specified three longer runs. -/
-theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour_at_difference
+/-- The three short-residue batches cover the check with constant pairs. -/
+theorem sevenThreeLongDifferenceCheckingPairs_of_batches (i j k h : Fin 7) (z : Int)
+    (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (batches : ∀ r ∈ ([1,2,3] : List Int), sevenThreeLongDifferenceBatchCheckingPairs i j k h z r = true) :
+    sevenThreeLongDifferenceCheckingPairs i j k z = true :=
+  groupedDifferenceCheck_of_batches true i j k h z hi hj hk batches
+
+private theorem unitJones_impossible_of_groupedDifference (checkPairs : Bool)
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
@@ -725,7 +800,7 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour_
     (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
     (verified : let w := sevenSquaredSignedExponents a b c d e f g
       ∀ z ∈ ([0,1] : List Int), z = w 0-w 1+w 2-w 3+w 4-w 5+w 6 →
-        sevenThreeLongDifferenceAfterModFour i j k z = true)
+        groupedDifferenceCheck checkPairs i j k z = true)
     (long : let w := sevenSquaredSignedExponents a b c d e f g
       2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
     (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
@@ -749,7 +824,26 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour_
   simp only [checkResidueTemplate,possible,Bool.not_true,Bool.false_or] at groupCheck
   have liftCheck := List.all_eq_true.mp groupCheck p liftMem
   intro curve curveMem
-  exact excludesCurveWithCore_cases i j k p z curve (List.all_eq_true.mp liftCheck curve curveMem)
+  exact excludesCurveCheckingPairs_cases checkPairs i j k p z curve (List.all_eq_true.mp liftCheck curve curveMem)
+
+/-- Checks grouped by short residues give the same obstruction for every
+first-to-first seed with exactly the specified three longer runs. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour_at_difference
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : let w := sevenSquaredSignedExponents a b c d e f g
+      ∀ z ∈ ([0,1] : List Int), z = w 0-w 1+w 2-w 3+w 4-w 5+w 6 →
+        sevenThreeLongDifferenceAfterModFour i j k z = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  unitJones_impossible_of_groupedDifference false
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk verified long short factor
 
 /-- Checking both differences covers all nonempty first-to-first seeds in the slice. -/
 theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour
@@ -765,6 +859,24 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
   normalized_fifthPower_not_unitJones_of_seven_squared_runs_after_modFour_at_difference
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk
+    (fun z hz _ => verified z hz) long short factor
+
+/-- Checking both differences with direct checks of constant pairs gives
+the Jones obstruction for the three chosen longer positions. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_checking_pairs
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : ∀ z ∈ ([0,1] : List Int), sevenThreeLongDifferenceCheckingPairs i j k z = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  unitJones_impossible_of_groupedDifference true
     v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk
     (fun z hz _ => verified z hz) long short factor
 

@@ -82,6 +82,49 @@ def ExponentConic.curves : ExponentConic → List ExponentCurve
   | .rankOne monic B C D => rankOneCurves (if monic then 1 else 0) B C D
   | .split B C D => splitCurves B C D
 
+private theorem integralRankOneCurves_denominator (A B C D : Int) (f : ExponentCurve)
+    (mem : f ∈ integralRankOneCurves A B C D) : f.denominator = 1 := by
+  by_cases zero : C = 0
+  · simp only [integralRankOneCurves,zero,ite_true] at mem
+    obtain ⟨_,_,rfl⟩ := List.mem_map.mp mem
+    rfl
+  · simp only [integralRankOneCurves,zero,ite_false] at mem
+    obtain ⟨r,_,hr⟩ := List.mem_filterMap.mp mem
+    by_cases good : (A*(r:Int)*r+B*r+D) % (C.natAbs:Int) = 0
+    · simp only [good,ite_true,Option.some.injEq] at hr
+      subst f
+      rfl
+    · simp [good] at hr
+
+/-- The parameterizations constructed by the area solver are integral. -/
+theorem ExponentConic.curves_denominator {equation : ExponentConic} {f : ExponentCurve}
+    (mem : f ∈ equation.curves) : f.denominator = 1 := by
+  cases equation with
+  | rankOne monic B C D =>
+    let A : Int := if monic then 1 else 0
+    change f ∈ rankOneCurves A B C D at mem
+    by_cases linear : A = 0 ∧ C ≠ 0
+    · rw [rankOneCurves,ite_eq_left linear] at mem
+      dsimp only at mem
+      by_cases divides : D % (Int.gcd B C : Int) = 0
+      · rw [ite_eq_left divides] at mem
+        exact integralRankOneCurves_denominator _ _ _ _ f mem
+      · rw [ite_eq_right divides] at mem
+        exact False.elim (List.not_mem_nil mem)
+    · rw [rankOneCurves,ite_eq_right linear] at mem
+      exact integralRankOneCurves_denominator _ _ _ _ f mem
+  | split B C D =>
+    change f ∈ splitCurves B C D at mem
+    by_cases zero : B*C-D = 0
+    · simp only [splitCurves,zero,ite_true,List.mem_cons,List.mem_nil_iff,or_false] at mem
+      rcases mem with rfl | rfl <;> rfl
+    · simp only [splitCurves,zero,ite_false] at mem
+      obtain ⟨u,_,hu⟩ := List.mem_filterMap.mp mem
+      split at hu
+      · cases hu
+        rfl
+      · contradiction
+
 private theorem splitCurves_cover {B C D x y : Int} (h : x*y+B*x+C*y+D=0) :
     ∃ f ∈ splitCurves B C D, 0 < f.denominator ∧ ∃ t, f.Represents t x y := by
   let u := x+C
@@ -222,6 +265,12 @@ theorem ExponentAffineForm.numerator_eq (a : ExponentAffineForm) {f : ExponentCu
   unfold numerator eval
   simp only [ExponentQuadratic.eval_add,ExponentQuadratic.eval_scale,ExponentQuadratic.eval_const,rep.1,rep.2]
   grind only
+
+/-- A change of parameter that fixes both curve coordinates fixes each numerator. -/
+theorem ExponentAffineForm.numerator_eval_congr (a : ExponentAffineForm) (f : ExponentCurve) {t u : Int}
+    (first : f.first.eval t = f.first.eval u) (second : f.second.eval t = f.second.eval u) :
+    (a.numerator f).eval t = (a.numerator f).eval u := by
+  simp only [numerator,ExponentQuadratic.eval_add,ExponentQuadratic.eval_scale,ExponentQuadratic.eval_const,first,second]
 
 /-- The numerators whose divisibility, residues, and capped values must be
 preserved when checking a curve. -/

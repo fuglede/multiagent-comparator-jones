@@ -1309,3 +1309,18 @@ that checking the fourteen remaining representatives suffices for the
 exactly-three-long-runs case in either generator order. The affected
 modules passed the pinned Lean build, kernel replay, and permitted-axiom
 audit. Task lint and whitespace checks passed.
+
+The area solver is now proved to emit only denominator-one curves. A
+constant pair makes all seven exponent numerators independent of the
+curve parameter. The grouped checker can test the actual exponent tuple
+once, using the long-run conditions, the scalar quartic, and the same
+trace and degree-band tests. The checker retains the previous method for
+nonconstant curves and the previous certificate entry points.
+
+This completes the representative slices `(0,1,2)`, `(0,1,4)`, `(0,3,4)`,
+`(0,3,6)`, `(1,2,3)`, and `(2,3,6)`. At `(0,1,2)` both differences
+compiled in about ten seconds each. Across the six slices, the twelve
+difference certificates compiled in about nine to nineteen seconds each.
+The combined table now has eleven certified representatives and eight
+remaining. Lean verified all twelve certificate builds and the
+permitted-axiom audit. Task lint and whitespace checks passed.
