@@ -34,10 +34,12 @@ def indexOrder : List (Fin 4) := (List.replicate 6 (List.finRange 4)).flatten
   simp only [word, half, indexOrder, List.map_append, pass_indices, List.append_assoc]
   rfl
 
-theorem isKnot (m : Masks) : IsKnot (braid m) := by
-  change componentCount ((word m).map fun c => (c.index,Routing.crossed)) = 1
-  rw [ClosurePermutation.componentCount_eq_cycleCount, word_indices]
+theorem isKnot_of_indices (w : BraidWord 4) (shape : w.map Crossing.index = indexOrder) : IsKnot ⟨4,w⟩ := by
+  change componentCount (w.map fun c => (c.index,Routing.crossed)) = 1
+  rw [ClosurePermutation.componentCount_eq_cycleCount, shape]
   decide +kernel
+
+theorem isKnot (m : Masks) : IsKnot (braid m) := isKnot_of_indices (word m) (word_indices m)
 
 /-- Moving the first pass to the end preserves the opposite-sign form. -/
 def turn (m : Masks) : Masks := (m.2.1,m.2.2,complement m.1)
@@ -113,21 +115,10 @@ theorem unitAtTwo_of_unit (m : Masks) (unit : jonesCoefficient (braid m) = oneCo
   exact BoundaryMatchingTransfer.unitAtTwo_of_unit Strands5.model Strands5.vertical Strands5.closes_le
     Strands5.loops_le_one (word m) unit
 
-def atUnknot (b : Braid) : Bool := b.gaps == 0 && b.word.isEmpty
-
-private theorem eq_unknot_of_atUnknot {b : Braid} (done : atUnknot b = true) : b = unknot := by
-  obtain ⟨n,w⟩ := b
-  obtain ⟨width,empty⟩ := Bool.and_eq_true_iff.mp done
-  have zero : n = 0 := beq_iff_eq.mp width
-  subst n
-  have nil : w = [] := List.isEmpty_iff.mp empty
-  subst w
-  rfl
+abbrev atUnknot := BraidMarkovReplayWithCuts.atUnknot
 
 theorem isUnknot_of_replay {m : Masks} {edits : List BraidMarkovReplayWithCuts.Edit}
-    (checked : BraidMarkovReplayWithCuts.checkTo (braid m) atUnknot edits = true) : IsUnknot (braid m) := by
-  obtain ⟨target,move,goal⟩ := BraidMarkovReplayWithCuts.checkTo_sound checked
-  rw [eq_unknot_of_atUnknot goal] at move
-  exact move
+    (checked : BraidMarkovReplayWithCuts.checkTo (braid m) atUnknot edits = true) : IsUnknot (braid m) :=
+  BraidMarkovReplayWithCuts.isUnknot_of_replay_to_unknot checked
 
 end Jones.FiveStrandSixPass

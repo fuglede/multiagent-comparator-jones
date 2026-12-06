@@ -563,3 +563,24 @@ Markov paths for the remaining 26. The general six-pass signing with
 pass masks `(7,1,12,4,5,12)` also has zero second moment and is rejected
 by the exact bracket-parameter-two evaluation. Targeted kernel replay
 and the permitted-axiom audit passed.
+
+## Checked zero-moment candidates in a wider six-pass sample
+
+`scripts/search-five-strand-six-pass-sample.lean` draws 4,096 sign masks
+from a fixed 64-bit linear congruential sequence and removes duplicates.
+The resulting 4,095 distinct signings include 82 with zero second
+Jones moment. Of these, 46 pass the exact integer test at bracket
+parameter two, and the full Laurent evaluator returns the unit
+polynomial for all 46. These counts come from Lean execution.
+Among the 36 rejections, the exact polynomials have a nonzero third
+moment in 28 cases. The other eight have a nonzero fourth moment.
+
+`FiveStrandSixPassSample.lean` checks Markov paths to the one-strand
+unknot for all 46 exact survivors. These paths certify their unit Jones
+polynomials, and a separate kernel check confirms that all 46 lie
+outside the opposite-pass family. For the other 36 masks, the kernel
+checks zero second moment and excludes unit Jones by the packed
+matching test. The sample script compares its two lists with the
+checked lists. The replay search needed at most 508 visited words per
+accepted mask. The modules passed kernel replay and the permitted-axiom
+audit.

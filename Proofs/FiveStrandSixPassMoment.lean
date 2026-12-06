@@ -51,11 +51,7 @@ forty-eight times the deviation from seventy flagged opposite-sign pairs. -/
 theorem jonesSecondMoment_eq_oppositePairs (w : BraidWord 4) (order : w.map Crossing.index = indexOrder) :
     jonesSecondMoment ⟨4,w⟩ = 48 * ((oppositePairCount pairFlags (w.map Crossing.sign) : Int) - 70) := by
   have same := order.trans (word_indices reference).symm
-  have knot : IsKnot ⟨4,w⟩ := by
-    change componentCount (w.map fun c => (c.index,Routing.crossed)) = 1
-    rw [ClosurePermutation.componentCount_eq_cycleCount, same, ← ClosurePermutation.componentCount_eq_cycleCount]
-    exact isKnot reference
-  have difference := jonesSecondMoment_sub_eq_oppositePairCount same knot
+  have difference := jonesSecondMoment_sub_eq_oppositePairCount same (isKnot_of_indices w order)
   change jonesSecondMoment ⟨4,w⟩ - jonesSecondMoment (braid reference) = _ at difference
   rwa [jonesSecondMoment_of_unit reference_unit, Int.sub_zero, order, ← pairFlags_eq,
     reference_oppositePairs] at difference

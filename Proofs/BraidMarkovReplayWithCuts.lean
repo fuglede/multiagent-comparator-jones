@@ -34,6 +34,25 @@ theorem checkTo_sound {source : Braid} {goal : Braid → Bool} {edits : List Edi
   | none => simp [checkTo,h] at checked
   | some target => exact ⟨target.val,target.property,by simpa only [checkTo,h,Option.any_some] using checked⟩
 
+/-- Recognize the one-strand braid with no crossings. -/
+def atUnknot (b : Braid) : Bool := b.gaps == 0 && b.word.isEmpty
+
+private theorem eq_unknot_of_atUnknot {b : Braid} (done : atUnknot b = true) : b = unknot := by
+  obtain ⟨n,w⟩ := b
+  obtain ⟨width,empty⟩ := Bool.and_eq_true_iff.mp done
+  have zero : n = 0 := beq_iff_eq.mp width
+  subst n
+  have nil : w = [] := List.isEmpty_iff.mp empty
+  subst w
+  rfl
+
+/-- A checked replay to the one-strand empty word proves unknot equivalence. -/
+theorem isUnknot_of_replay_to_unknot {source : Braid} {edits : List Edit}
+    (checked : checkTo source atUnknot edits = true) : IsUnknot source := by
+  obtain ⟨target,move,goal⟩ := checkTo_sound checked
+  rw [eq_unknot_of_atUnknot goal] at move
+  exact move
+
 /-- Jones detection is already proved through twelve crossings or three strands. -/
 def covered (b : Braid) : Bool := decide (b.word.length ≤ 12 ∨ b.gaps ≤ 2)
 
