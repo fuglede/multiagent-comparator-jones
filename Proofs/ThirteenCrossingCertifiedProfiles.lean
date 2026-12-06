@@ -10,7 +10,9 @@ import Proofs.ThirteenCrossingHintedProfiles.Profile23242
 import Proofs.ThirteenCrossingHintedProfiles.Profile25222
 import Proofs.ThirteenCrossingHintedProfiles.Profile283
 import Proofs.ThirteenCrossingHintedProfiles.Profile292
+import Proofs.ThirteenCrossingHintedProfiles.Profile32323
 import Proofs.ThirteenCrossingHintedProfiles.Profile355
+import Proofs.ThirteenCrossingHintedProfiles.Profile42232
 import Proofs.ThirteenCrossingHintedProfiles.Profile42322
 import Proofs.ThirteenCrossingHintedProfiles.Profile436
 import Proofs.ThirteenCrossingHintedProfiles.Profile43222
@@ -74,32 +76,46 @@ theorem reduce_thirteen_to_remaining_profiles
           jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
   exact reduce_thirteen_to_uncovered_profiles certifiedProfiles certifiedProfiles_covered b length knot unit
 
+private structure SixStrandCover where
+  profile : List Nat
+  hints : List Nat → List AdjacentProjection.LoweringHint
+  checked : ∀ r, (hints r).all
+    (AdjacentProjection.checkLoweringHint (AdjacentProjection.decodeIndices 5 r)) = true
+  covered : OrdersCoveredWithHints 5 (ordersFor 5 profile) hints
+
+open HintedProfiles in
+private def sixStrandCovers : List SixStrandCover :=
+  [⟨[2,2,2,5,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover22252⟩,
+   ⟨[2,3,2,4,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover23242⟩,
+   ⟨[2,5,2,2,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover25222⟩,
+   ⟨[3,2,3,2,3], hints32323, hints32323_checked, cover32323⟩,
+   ⟨[4,2,2,3,2], hints42232, hints42232_checked, cover42232⟩,
+   ⟨[4,2,3,2,2], hints42322, hints42322_checked, cover42322⟩,
+   ⟨[4,3,2,2,2], hints43222, hints43222_checked, cover43222⟩]
+
 /-- Profiles checked with lowering hints, together with the existing cover. -/
 def certifiedHintedProfiles (n : Nat) : List (List Nat) :=
   (if n = 3 then [[2,8,3],[2,9,2],[3,5,5],[4,3,6],[4,4,5],[5,2,6],
     [5,3,5],[6,2,5],[6,3,4],[6,5,2],[7,2,4],[7,3,3],[7,4,2]]
-    else if n = 5 then [[2,2,2,5,2],[2,3,2,4,2],[2,5,2,2,2],[4,2,3,2,2],[4,3,2,2,2]] else []) ++
+    else if n = 5 then sixStrandCovers.map SixStrandCover.profile else []) ++
   certifiedProfiles n
 
 open HintedProfiles in
 def certifiedHintsFor (n : Nat) (p : List Nat) : List Nat → List AdjacentProjection.LoweringHint :=
-  if n = 5 ∧ p = [4,2,3,2,2] then hints42322
-  else if n = 5 ∧ p = [4,3,2,2,2] then hints43222
+  if n = 5 then
+    ((sixStrandCovers.find? (fun cover => cover.profile == p)).map SixStrandCover.hints).getD
+      (profileLoweringHints n)
   else profileLoweringHints n
 
 open HintedProfiles AdjacentProjection in
 theorem certifiedHintsFor_checked (n : Nat) (p r : List Nat) :
     (certifiedHintsFor n p r).all (checkLoweringHint (decodeIndices n r)) = true := by
-  unfold certifiedHintsFor
-  split
-  · rename_i selected
-    rw [selected.1]
-    exact hints42322_checked r
-  · split
-    · rename_i selected
-      rw [selected.1]
-      exact hints43222_checked r
-    · exact profileLoweringHints_checked n r
+  by_cases width : n = 5
+  · subst n
+    cases found : sixStrandCovers.find? (fun cover => cover.profile == p) with
+    | none => simpa [certifiedHintsFor, found] using profileLoweringHints_checked 5 r
+    | some cover => simpa [certifiedHintsFor, found] using cover.checked r
+  · simpa [certifiedHintsFor, width] using profileLoweringHints_checked n r
 
 open HintedProfiles in
 theorem certifiedHintedProfiles_covered (n : Nat) (p : List Nat)
@@ -127,29 +143,37 @@ theorem certifiedHintedProfiles_covered (n : Nat) (p : List Nat)
       · exact cover742
     · by_cases wider : n = 5
       · subst n
-        simp only [width, ite_false, ite_true, List.mem_cons, List.mem_nil_iff, or_false] at checked
-        rcases checked with rfl | rfl | rfl | rfl | rfl
-        · exact cover22252
-        · exact cover23242
-        · exact cover25222
-        · exact cover42322
-        · exact cover43222
+        simp only [width, ite_false, ite_true] at checked
+        cases found : sixStrandCovers.find? (fun cover => cover.profile == p) with
+        | none =>
+          obtain ⟨cover, listed, same⟩ := List.mem_map.mp checked
+          exact (List.find?_eq_none.mp found cover listed (beq_iff_eq.mpr same)).elim
+        | some cover =>
+          have equalProfile : (cover.profile == p) = true :=
+            List.find?_some (p := fun c : SixStrandCover => c.profile == p) found
+          have same : cover.profile = p := beq_iff_eq.mp equalProfile
+          have result : OrdersCoveredWithHints 5 (ordersFor 5 p) cover.hints := same ▸ cover.covered
+          simpa [certifiedHintsFor, found] using result
       · simp [width,wider] at checked
   · exact (certifiedProfiles_covered n p existing).withHints _
 
 open HintedProfiles in
 private theorem certifiedHintsFor_eq_of_remaining {n : Nat} {p : List Nat}
     (remaining : p ∉ certifiedHintedProfiles n) : certifiedHintsFor n p = profileLoweringHints n := by
-  unfold certifiedHintsFor
-  split
-  · rename_i selected
-    obtain ⟨rfl,rfl⟩ := selected
-    exact (remaining (by decide)).elim
-  · split
-    · rename_i selected
-      obtain ⟨rfl,rfl⟩ := selected
-      exact (remaining (by decide)).elim
-    · rfl
+  by_cases width : n = 5
+  · subst n
+    cases found : sixStrandCovers.find? (fun cover => cover.profile == p) with
+    | none => simp [certifiedHintsFor, found]
+    | some cover =>
+      have listed := List.mem_of_find?_eq_some found
+      have equalProfile : (cover.profile == p) = true :=
+        List.find?_some (p := fun c : SixStrandCover => c.profile == p) found
+      have same : cover.profile = p := beq_iff_eq.mp equalProfile
+      have covered : p ∈ sixStrandCovers.map SixStrandCover.profile := List.mem_map.mpr ⟨cover, listed, same⟩
+      exact (remaining (by
+        unfold certifiedHintedProfiles
+        exact List.mem_append_left _ covered)).elim
+  · simp [certifiedHintsFor, width]
 
 open HintedProfiles in
 /-- Generate and apply sound lowering hints for every remaining unsigned order. -/
