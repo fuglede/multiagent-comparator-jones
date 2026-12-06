@@ -55,6 +55,14 @@ structure FilteredModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Compl
   lower_zero : lowerVector zero = zero
   lower_chain : ∀ v, lowerVector (d.d v) = transferred.d (lowerVector v)
   lower_above : ∀ {q v}, Above (quantum c) q v → Above (quantum ordinary.terminal) q (lowerVector v)
+  lower_degree : ∀ {p v}, supportedIn (homological c) p v →
+    supportedIn (homological ordinary.terminal) p (lowerVector v)
+  bounds_above_of_lower : ∀ {q v}, Above (quantum c) q v → d.d v = zero →
+    BoundsAbove transferred (quantum ordinary.terminal) q (lowerVector v) →
+      BoundsAbove d (quantum c) q v
+  lift_upper_cycle : ∀ {q p v}, Above (quantum ordinary.terminal) q v →
+    supportedIn (homological ordinary.terminal) p v → transferred.d v = zero →
+      ∃ w, Above (quantum c) q w ∧ supportedIn (homological c) p w ∧ d.d w = zero ∧ lowerVector w = v
   lower_representative : ∀ v : d.Cycle,
     Quotient.mk _ ⟨lowerVector v.val, by rw [← lower_chain, v.property, lower_zero]⟩ =
       fromOriginal (Quotient.mk _ v)
@@ -99,6 +107,9 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
               lower_zero := rfl
               lower_chain := fun _ => rfl
               lower_above := fun h => h
+              lower_degree := fun h => h
+              bounds_above_of_lower := fun _ _ h => h
+              lift_upper_cycle := fun {q p v} high degree closed => ⟨v,high,degree,closed,rfl⟩
               lower_representative := fun _ => rfl
               pageRank_iff := fun _ => Iff.rfl
               cachedColumns := columns }, ?_⟩
@@ -127,6 +138,15 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
         omega
       have keep : RaisesFiltration (quantum c) 0 d := fun hv => by
         simpa only [Int.add_zero] using keepDeformed hv
+      have sameSide (q : Int) : quantum c lifted.source < q → quantum c lifted.target < q := by
+        change quantum c e.source < q → quantum c e.target < q
+        rw [same]
+        exact id
+      have back : homological c lifted.source = homological c lifted.target - 1 := by
+        change homological c e.source = homological c e.target - 1
+        omega
+      have undo (j : Int) : (j - 1) + 1 = j := by omega
+      have undo' (j : Int) : (j + 1) - 1 = j := by omega
       unfold reduceWithin
       split
       · rename_i absent
@@ -153,6 +173,20 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                 lower_zero := (congrArg tail.lowerVector lifted.retract_zero).trans tail.lower_zero
                 lower_chain := fun v => (congrArg tail.lowerVector (lifted.retract_chain v)).trans (tail.lower_chain _)
                 lower_above := fun h => tail.lower_above (lifted.retract_above gap keep h)
+                lower_degree := fun h => tail.lower_degree
+                  (lifted.retract_supported (homological c) (· + 1) (· - 1) undo undo' back shift h)
+                bounds_above_of_lower := fun {q v} high closed h => by
+                  have retractCycle : lifted.reduced.d (lifted.retract v) = zero := by
+                    rw [← lifted.retract_chain, closed, lifted.retract_zero]
+                  exact lifted.boundsAbove_of_retract gap keep (sameSide q) high closed
+                    (tail.bounds_above_of_lower (lifted.retract_above gap keep high) retractCycle h)
+                lift_upper_cycle := fun high graded closed => by
+                  obtain ⟨w,wHigh,wDegree,wClosed,read⟩ := tail.lift_upper_cycle high graded closed
+                  refine ⟨lifted.inclusion w, lifted.inclusion_above gap keep wHigh,
+                    lifted.inclusion_supported (homological c) (· + 1) (· - 1) undo undo' back shift wDegree, ?_, ?_⟩
+                  · exact (lifted.include_chain w).symm.trans
+                      ((congrArg lifted.inclusion wClosed).trans lifted.inclusion_zero)
+                  · exact (congrArg tail.lowerVector (lifted.retract_include w)).trans read
                 lower_representative := fun v => tail.lower_representative
                   ⟨lifted.retract v.val, (lifted.retract_chain v.val).symm.trans
                     ((congrArg lifted.retract v.property).trans lifted.retract_zero)⟩
@@ -160,10 +194,6 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                   (lifted.pageRank_cancel_iff (r := r) (q := q) gap keep positive n).trans
                     (tail.pageRank_iff positive)
                 cachedColumns := tail.cachedColumns }, ?_⟩
-        have sameSide (q : Int) : quantum c lifted.source < q → quantum c lifted.target < q := by
-          change quantum c e.source < q → quantum c e.target < q
-          rw [same]
-          exact id
         refine ⟨?_, fun q h => lifted.acyclicAbove_of_reduced gap keep (sameSide q)
           (tailWithLeading.property.2.1 q h),
           fun q h => lifted.acyclicBelow_of_reduced gap keep (sameSide q)

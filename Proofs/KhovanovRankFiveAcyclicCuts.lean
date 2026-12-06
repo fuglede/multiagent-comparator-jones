@@ -6,7 +6,7 @@ namespace Jones.Khovanov.Reduction
 open Pivot
 open BarNatanConjugation (monomialComplex)
 
-private theorem injective_of_nodup_complete_map {α β : Type} (ls : List α) (f : α → β)
+theorem injective_of_nodup_complete_map {α β : Type} (ls : List α) (f : α → β)
     (complete : ∀ a, a ∈ ls) (nodup : (ls.map f).Nodup) : Function.Injective f := by
   intro a b eq
   obtain ⟨i,hi⟩ := List.mem_iff_get.mp (complete a)

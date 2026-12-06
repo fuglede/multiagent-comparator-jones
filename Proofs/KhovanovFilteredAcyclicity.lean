@@ -4,9 +4,13 @@ namespace Jones.Khovanov.Pivot
 
 variable {α : Type}
 
+/-- The subcomplex above the cutoff contains a preimage of this vector. -/
+def BoundsAbove (d : Complex α) (grade : α → Int) (cutoff : Int) (z : Vector α) : Prop :=
+  ∃ w, Above grade cutoff w ∧ d.d w = z
+
 /-- Every cycle in the upper filtration is a boundary there. -/
 def AcyclicAbove (d : Complex α) (grade : α → Int) (cutoff : Int) : Prop :=
-  ∀ z, Above grade cutoff z → d.d z = zero → ∃ w, Above grade cutoff w ∧ d.d w = z
+  ∀ z, Above grade cutoff z → d.d z = zero → BoundsAbove d grade cutoff z
 
 /-- Every cycle in the quotient by the upper filtration is a boundary
 in that quotient. Vectors are represented in the original complex. -/
@@ -45,14 +49,13 @@ private theorem h_above_of_same_side
     rfl
   · simp [Entry.h, scale, basis, Ne.symm eq]
 
-/-- A pivot whose homotopy preserves the cutoff can be canceled inside
-the upper subcomplex. -/
-theorem acyclicAbove_of_reduced (gap : grade e.target - grade e.source ≤ step)
+/-- A boundary in the reduced upper subcomplex lifts across a pivot
+whose homotopy preserves the cut. -/
+theorem boundsAbove_of_retract (gap : grade e.target - grade e.source ≤ step)
     (raises : RaisesFiltration grade step d) (side : grade e.source < q → grade e.target < q)
-    (acyclic : AcyclicAbove e.reduced (fun t => grade t.val) q) : AcyclicAbove d grade q := by
-  intro z above closed
-  have loweredClosed : e.reduced.d (e.retract z) = zero := by rw [← e.retract_chain, closed, e.retract_zero]
-  obtain ⟨w,high,boundary⟩ := acyclic (e.retract z) (e.retract_above gap raises above) loweredClosed
+    {z : Vector α} (above : Above grade q z) (closed : d.d z = zero)
+    (bounds : BoundsAbove e.reduced (fun t => grade t.val) q (e.retract z)) : BoundsAbove d grade q z := by
+  obtain ⟨w,high,boundary⟩ := bounds
   refine ⟨add (e.inclusion w) (e.h z), (e.inclusion_above gap raises high).add (e.h_above_of_same_side side above), ?_⟩
   rw [d.map_add, ← e.include_chain, boundary, e.include_retract]
   have hZero : e.h (d.d z) = zero := by
@@ -60,6 +63,16 @@ theorem acyclicAbove_of_reduced (gap : grade e.target - grade e.source ≤ step)
     exact e.h_apply_of_target_zero rfl
   unfold project
   rw [hZero, add_zero, add_assoc, add_self, add_zero]
+
+/-- A pivot whose homotopy preserves the cutoff can be canceled inside
+the upper subcomplex. -/
+theorem acyclicAbove_of_reduced (gap : grade e.target - grade e.source ≤ step)
+    (raises : RaisesFiltration grade step d) (side : grade e.source < q → grade e.target < q)
+    (acyclic : AcyclicAbove e.reduced (fun t => grade t.val) q) : AcyclicAbove d grade q := by
+  intro z above closed
+  have loweredClosed : e.reduced.d (e.retract z) = zero := by rw [← e.retract_chain, closed, e.retract_zero]
+  exact e.boundsAbove_of_retract gap raises side above closed
+    (acyclic (e.retract z) (e.retract_above gap raises above) loweredClosed)
 
 /-- A pivot whose homotopy preserves the cutoff can also be canceled
 in the quotient by the upper subcomplex. -/

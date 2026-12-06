@@ -12,6 +12,10 @@ variable {n : Nat} {word : BraidWord n}
 def integralSupportedAbove (cutoff : Int) (z : State word → Int) : Prop :=
   ∀ t, t.bidegree.2 < cutoff → z t = 0
 
+/-- The integral upper subcomplex contains a preimage of this vector. -/
+def IntegralBoundsAbove (cutoff : Int) (z : State word → Int) : Prop :=
+  ∃ w, integralSupportedAbove cutoff w ∧ integralSpecialization w = z
+
 /-- Saturation at two of the boundaries of the integral subcomplex
 in quantum filtration at least `cutoff`. -/
 def upperBoundariesSaturatedAtTwo (word : BraidWord n) (cutoff : Int) : Prop :=
@@ -57,6 +61,22 @@ private theorem integralSpecialization_projectHomological (i : Int) (v : State w
     rw [rationalize_integralSpecialization, cast, cast,
       RationalFiltration.Linear.map_weightProjection specializedDifferential_graded, rationalize_integralSpecialization]
   exact funext fun t => Rat.intCast_inj.mp (congrFun projected t)
+
+/-- A doubled boundary in one homological degree can be lifted
+one degree lower while keeping the same filtration bound. -/
+theorem exists_homogeneous_upper_double_preimage {cutoff p : Int} {u v : State word → Int}
+    (high : integralSupportedAbove cutoff v)
+    (degree : ∀ t, t.bidegree.1 ≠ p + 1 → u t = 0)
+    (twice : integralSpecialization v = fun t => 2 * u t) :
+    ∃ z, integralSupportedAbove cutoff z ∧ (∀ t, t.bidegree.1 ≠ p → z t = 0) ∧
+      integralSpecialization z = fun t => 2 * u t := by
+  refine ⟨projectHomological p v, fun t below => by simp [projectHomological,high t below],
+    fun t off => ite_eq_right off,?_⟩
+  rw [integralSpecialization_projectHomological,twice]
+  funext t
+  by_cases same : t.bidegree.1 = p + 1
+  · simp [projectHomological,same]
+  · simp [projectHomological,same,degree t same]
 
 private theorem canonical_homological_zero {t : State word}
     (canonical : t.bits = (BarNatanColoring.canonical word).bits) : t.bidegree.1 = 0 := by

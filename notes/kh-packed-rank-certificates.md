@@ -1233,3 +1233,32 @@ Targeted Lean 4.36.0 builds and kernel replay passed, and the
 audit found only permitted axioms. The small checks confirm
 acyclicity at cutoff (2) and a non-boundary at cutoff (3) in
 the five-generator example with coefficient (2).
+
+## Binary upper homology and classes killed by two
+
+In the positive exceptional table at binary level 2, the
+first two least-gap pairs are \( (1,2) \) to \( (2,6) \) and
+\( (0,0) \) to \( (1,6) \). The first contracts within the upper
+cut at 2. The second crosses the cutoff and leaves its
+target in the upper cut along with the degree-zero survivor.
+The filtered braid model lifts both cycles and detects the
+boundaries within the cut. This gives one binary upper homology
+generator each in homological degrees zero and one.
+[Binary upper basis](../Proofs/KhovanovRankFiveBinaryUpperCut.lean)
+
+An integral upper cochain reduces to a binary boundary exactly
+when it is divisible by two modulo upper integral boundaries.
+For a nonzero class killed by two in degree one, the reduction
+of a doubled preimage must be the unique nonzero binary upper
+class in degree zero. Subtracting two such preimages gives a
+binary boundary, so their two integral classes agree. The
+positive discrepancy therefore has exactly one nonzero class
+killed by two in degree one. The binary basis also excludes
+classes killed by two outside degrees one and two. The degree-one
+two-primary exponent and possible degree-two torsion remain open.
+[Integral upper-cut torsion](../Proofs/KhovanovRankFiveUpperCutTorsion.lean)
+
+The affected modules passed targeted builds and kernel replay in
+Lean 4.36.0, using only the permitted axioms. The small checks
+include cancellation on the unknot and an upper-cut class of
+exact order four in the five-generator example.
