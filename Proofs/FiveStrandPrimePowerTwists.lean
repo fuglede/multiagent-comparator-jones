@@ -1,4 +1,5 @@
 import Proofs.FiveStrandTwistedPowerWrithe
+import Proofs.FiveStrandNinthPowerTwists
 
 /-!
 For power exponents divisible by eight or twenty-seven, the coefficient
@@ -281,5 +282,38 @@ theorem powerExponent_dvd_thirtySix_or_writhe_abs_four_of_unitJones_fullTwisted_
       (writhe_abs_four_of_unitJones_fullTwisted_power_of_coprime_divisor w m n d positive large dvd cp knot unit)).elim
   · have dPos : 0 < d := Nat.pos_of_dvd_of_pos dvd positive
     omega
+
+/-- A single signed full twist can give a unit-Jones five-strand knot
+only for power exponents dividing twelve. -/
+theorem powerExponent_dvd_twelve_of_unitJones_single_fullTwist
+    (w : BraidWord 4) (m : Int) (n : Nat) (positive : 0 < n) (single : m=1 ∨ m= -1)
+    (knot : IsKnot ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩)
+    (unit : jonesCoefficient ⟨4,fullTwistInsertion ((List.replicate n w).flatten) m⟩ = oneCoefficient) :
+    n ∣ 12 := by
+  have intDvd := powerExponent_dvd_of_unitJones_fullTwisted_power w m n positive knot unit
+  have nDvd : n ∣ 144 := by
+    rcases single with rfl | rfl <;>
+      exact Int.natAbs_dvd_natAbs.mpr intDvd
+  have noEight : ¬ 8 ∣ n := by
+    intro h
+    obtain ⟨s, sign, _, residue⟩ :=
+      writhe_and_fullTwist_residue_of_unitJones_power_of_eight_dvd w m n positive h knot unit
+    omega
+  have noNine : ¬ 9 ∣ n := by
+    intro h
+    have residue := fullTwistCount_emod_nine_of_unitJones_fullTwisted_power w m n h knot unit
+    omega
+  have noTwentySeven : ¬ 27 ∣ n := fun h => noNine (Nat.dvd_trans (by decide : 9 ∣ 27) h)
+  have reduced : n ∣ 36 := by
+    apply dvd_thirtySix_of_no_large_factor n noEight noTwentySeven
+    intro d dvd cp
+    have cp2 : d.Coprime 2 := cp.coprime_dvd_right (by decide)
+    have cp3 : d.Coprime 3 := cp.coprime_dvd_right (by decide)
+    have cp144 : d.Coprime 144 := (cp2.pow_right 4).mul_right (cp3.pow_right 2)
+    have dDvd : d ∣ 144*1 := by simpa only [Nat.mul_one] using Nat.dvd_trans dvd nDvd
+    exact Nat.eq_one_of_dvd_one (cp144.dvd_of_dvd_mul_left dDvd)
+  have bound : n ≤ 36 := Nat.le_of_dvd (by decide) reduced
+  have table : ∀ k : Fin 37, k.val ∣ 36 → ¬ 9 ∣ k.val → k.val ∣ 12 := by decide +kernel
+  exact table ⟨n, by omega⟩ reduced noNine
 
 end Jones.TL₅

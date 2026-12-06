@@ -24,3 +24,10 @@ at `12a3679`.
 [Lean proof](../Proofs/FiveStrandPrimePowerTwists.lean).
 The module compiled with Lean 4.36.0 and passed kernel replay.
 The main theorems use only propext, Classical.choice, and Quot.sound.
+
+## A single signed full twist
+
+For twist index one or minus one, the second-derivative criterion
+gives \(n\mid144\). The residue test modulo eight excludes
+\(8\mid n\), and the earlier ninth-power test excludes \(9\mid n\).
+Thus \(n\mid12\), for either parity of half-writhe.
