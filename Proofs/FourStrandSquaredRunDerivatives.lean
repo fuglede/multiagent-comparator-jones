@@ -426,4 +426,36 @@ theorem squared_forward_six_run_third_zero
   have sample : third (weightedEval scaledMonomial [(2,-1)]) = 0 := by decide +kernel
   exact thirdEq.trans sample
 
+private def signedSquaredRunJet (runs : List (Bool × Int)) : Matrix ThirdJet :=
+  runs.foldr (fun (side,n) tail => mul (if side then yPowerData n else xPowerData n) tail) referenceData
+
+/-- Three times the second derivative of the standard trace at minus one,
+computed directly from signed square exponents. -/
+def signedSquaredRunSecondScaled (runs : List (Bool × Int)) : Int := second (trace (signedSquaredRunJet runs))
+
+private theorem signedSquaredRunJet_eq (runs : List KernelRun) :
+    jetMatrix (squaredRunsSeed runs) = signedSquaredRunJet (runs.map fun r => (r.second,r.signedCopies)) := by
+  induction runs with
+  | nil => exact reference_data
+  | cons r rest ih =>
+    rw [squaredRunsSeed_eq_kernelRunsSeed] at ih ⊢
+    simp only [kernelRunsSeed,List.map_cons,kernelRunsWord,List.append_assoc] at ih ⊢
+    rw [burauMatrix_append,runJet,ih]
+    rfl
+
+/-- Every squared-generator factor with unit Jones has the target second
+trace derivative, regardless of the number and order of its runs. -/
+theorem signedSquaredRunSecondScaled_of_unitJones (v : BraidWord 3) (runs : List KernelRun)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed runs))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    signedSquaredRunSecondScaled (runs.map fun r => (r.second,r.signedCopies)) = -6 := by
+  have traceEq := squaredKernel_standardTrace_of_unitJones v (kernelRunLetters runs) factor unit
+  have equal := weightedEval_congr scaledMonomial (congrFun traceEq)
+  change weightedEval scaledMonomial (standardTracePolynomial (squaredRunsSeed runs)) = _ at equal
+  rw [(evaluate_tracePolynomials_by (weightedEval scaledMonomial) scaledMonomial rfl
+    (weightedEval_addShift scaledMonomial scaledMonomial_add) rfl rfl _).1,← burauMatrix_trace,
+    signedSquaredRunJet_eq] at equal
+  have sample : second (weightedEval scaledMonomial [(2,-1)]) = -6 := by decide +kernel
+  exact (congrArg second equal).trans sample
+
 end Jones.TL₄.FoldKernelTransfer

@@ -239,10 +239,11 @@ private theorem doubled_capCopies (r : KernelRun) (cap : Nat) :
 
 /-- For either end of the trace, a capped calculation can certify any
 coefficient outside the target range as measured by the capped degree
-itself. The cap therefore permits wider bands on patterns with longer runs. -/
-theorem squared_forward_unitJones_capped_coefficients_zero
+itself. The first run uses the first generator and the last run can use
+either generator. The cap permits wider bands on patterns with longer runs. -/
+theorem squared_unitJones_capped_coefficients_toFirst_zero
     (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (alt : Alternating first rest)
-    (hFirst : first.second = false) (hLast : (finalRun first rest).second = true)
+    (hFirst : first.second = false)
     (positive : ∀ s ∈ first::rest, 0 < s.copies)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed (first::rest)))
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient)
@@ -257,7 +258,6 @@ theorem squared_forward_unitJones_capped_coefficients_zero
   have traceEq := squaredKernel_standardTrace_of_unitJones v (kernelRunLetters (first::rest)) factor unit
   change coefficient (standardTracePolynomial (squaredRunsSeed (first::rest))) = coefficient [(2,-1)] at traceEq
   rw [squaredRunsSeed_eq_kernelRunsSeed] at traceEq
-  have last : (finalRun (doubled first) (rest.map doubled)).second = true := by rwa [doubled_finalRun]
   have sizes : ∀ s ∈ doubled first :: rest.map doubled, 2 ≤ s.copies := by
     intro r hr
     obtain ⟨s,hs,rfl⟩ := List.mem_map.mp (show r ∈ (first::rest).map doubled from hr)
@@ -283,8 +283,8 @@ theorem squared_forward_unitJones_capped_coefficients_zero
     rw [clipped,squaredForwardRunBandCoefficients_get _ _ _ _ inside]
     by_cases zero : squaredForwardRunBandCoefficient first rest k = 0
     · exact zero
-    · exact False.elim (kernelRunsSeed_trace_ne_of_forwardBandCoefficient (doubled first) (rest.map doubled)
-        (doubled_alternating alt) hFirst last sizes k above zero traceEq)
+    · exact False.elim (kernelRunsSeed_trace_ne_of_bandCoefficientToFirst (doubled first) (rest.map doubled)
+        (doubled_alternating alt) hFirst sizes k above zero traceEq)
   · intro test
     change -2 < squaredForwardRunReciprocalDegreeBound (cap first) (rest.map cap)-(k:Int) at test
     have mono : squaredForwardRunReciprocalDegreeBound (cap first) (rest.map cap) ≤
@@ -295,7 +295,22 @@ theorem squared_forward_unitJones_capped_coefficients_zero
     have above : -2 < forwardRunTraceReciprocalDegreeBound (doubled first) (rest.map doubled)-(k:Int) := by omega
     have clipped := squaredForwardRunLowerCoefficients_cap first rest width
     rw [clipped]
-    exact kernelRunsSeed_lowerCoefficient_zero (doubled first) (rest.map doubled)
-      (doubled_alternating alt) hFirst last sizes width k inside above traceEq
+    exact kernelRunsSeed_lowerCoefficient_zeroToFirst (doubled first) (rest.map doubled)
+      (doubled_alternating alt) hFirst sizes width k inside above traceEq
+
+/-- Specialize the capped certificate to the first-to-second order. -/
+theorem squared_forward_unitJones_capped_coefficients_zero
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (alt : Alternating first rest)
+    (hFirst : first.second = false) (_hLast : (finalRun first rest).second = true)
+    (positive : ∀ s ∈ first::rest, 0 < s.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed (first::rest)))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient)
+    (width k : Nat) (inside : k < width) :
+    let cap := fun r : KernelRun => r.capCopies ((width+3)/2)
+    (((first::rest).length:Int)*2+2 < squaredForwardRunDegreeBound (cap first) (rest.map cap)-(k:Int) →
+      (squaredForwardRunBandCoefficients (cap first) (rest.map cap) width)[k] = 0) ∧
+    (-2 < squaredForwardRunReciprocalDegreeBound (cap first) (rest.map cap)-(k:Int) →
+      (squaredForwardRunLowerCoefficients (cap first) (rest.map cap) width)[k] = 0) :=
+  squared_unitJones_capped_coefficients_toFirst_zero v first rest alt hFirst positive factor unit width k inside
 
 end Jones.TL₄.FoldKernelTransfer

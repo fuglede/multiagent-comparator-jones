@@ -405,6 +405,11 @@ private def forwardReferenceTable : Vector (Vector Polynomial 3) 3 := #v[
   #v[[(1,-1),(2,1),(3,1),(4,-1)],[(1,-2),(2,1),(4,1)],[(1,1),(2,-1),(3,-1),(4,1)]],
   #v[[(2,-1),(4,1)],[(1,-1),(2,-1),(3,-1),(4,-1)],[(1,1),(2,-1),(3,1),(4,-1)]]]
 
+private def firstReferenceTable : Vector (Vector Polynomial 3) 3 := #v[
+  #v[[(3,1),(4,-1)],[(2,1),(4,1)],[(3,-1),(4,1)]],
+  #v[[(2,-1),(3,2),(4,-1)],[(1,-1),(3,1)],[(1,1),(2,-2),(3,1)]],
+  #v[[(3,-1),(4,1)],[(1,-1),(3,-1)],[(1,1),(2,-1)]]]
+
 private def bridgeEntry (s : Sign) (i j : Fin 3) : Polynomial :=
   ((if s = .positive then positiveBridgeTable else negativeBridgeTable).get i).get j
 
@@ -412,12 +417,13 @@ private theorem bridgeEntry_eq (s : Sign) (i j : Fin 3) : bridgeEntry s i j = ra
   cases s <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
 
 private def referenceBridgeEntry (last first : Bool) (i j : Fin 3) : Polynomial :=
-  if last && !first then (forwardReferenceTable.get i).get j else rawReferenceBridge last first i j
+  if first then rawReferenceBridge last first i j
+  else ((if last then forwardReferenceTable else firstReferenceTable).get i).get j
 
 private theorem referenceBridgeEntry_eq (last first : Bool) (i j : Fin 3) :
     referenceBridgeEntry last first i j = rawReferenceBridge last first i j := by
   cases last <;> cases first <;> try rfl
-  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+  all_goals rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
 
 /-- A computable coefficient of the cleared bridge between eigenbases. -/
 def bridgeCoefficient (s : Sign) (i j : Fin 3) (degree : Int) : Int := coefficient (bridgeEntry s i j) degree
@@ -459,6 +465,23 @@ theorem forwardClosing_twoCopy_upper (s h : Sign) (i j : Fin 3) :
   apply (degreeLE_rawUpper _).mono
   change rawUpper (rawReferenceBridge true false i j) ≤ twoCopyAllowance true false s h 4 i j
   cases s <;> cases h <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- The selected upper degree for the closing bridge into the first
+basis when both adjacent runs have at least two copies. -/
+def upperClosingDegreeToFirst (last : Bool) (s h : Sign) : Int :=
+  if !last && s = .positive && h = .positive then 2 else 4
+
+/-- The upper bridge allowance applies whether the last run uses the
+first generator or the second. -/
+theorem closing_to_first_twoCopy_upper (last : Bool) (s h : Sign) (i j : Fin 3) :
+    DegreeLE (referenceBridge last false i j)
+      (upperClosingDegreeToFirst last s h+(1-direction s i)*(2-(incomingCopies last s:Int))+
+        (1-direction h j)*(incomingCopies false h:Int)) := by
+  cases last
+  · apply (degreeLE_rawUpper _).mono
+    cases s <;> cases h <;>
+      rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+  · exact forwardClosing_twoCopy_upper s h i j
 
 /-- Every preferred-pair ordinary bridge has nonnegative degree. -/
 theorem ordinaryBridgeDegree_nonneg (second : Bool) (s h : Sign) : 0 ≤ ordinaryBridgeDegree second s h := by
@@ -528,6 +551,24 @@ theorem forwardClosing_reciprocal_twoCopy_upper (s h : Sign) (i j : Fin 3) :
   rw [referenceBridge,liftMatrix,reciprocal_ofPolynomial]
   apply degreeLE_ofPolynomial
   cases s <;> cases h <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- The reciprocal closing degree into the first basis, for either
+generator of the last run. -/
+def reciprocalClosingDegreeToFirst (last : Bool) (s h : Sign) : Int :=
+  if last then reciprocalClosingDegree s h
+  else if h = .negative then -1 else if s = .positive then -2 else -3
+
+/-- The reciprocal closing bridge allowance into the first basis. -/
+theorem closing_to_first_reciprocal_twoCopy_upper (last : Bool) (s h : Sign) (i j : Fin 3) :
+    DegreeLE (reciprocal (referenceBridge last false i j))
+      (reciprocalClosingDegreeToFirst last s h+(1-direction s.flip i)*(2-(lowerIncomingCopies last s:Int))+
+        (1-direction h.flip j)*(lowerIncomingCopies false h:Int)) := by
+  cases last
+  · rw [referenceBridge,liftMatrix,reciprocal_ofPolynomial]
+    apply degreeLE_ofPolynomial
+    cases s <;> cases h <;>
+      rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+  · exact forwardClosing_reciprocal_twoCopy_upper s h i j
 
 /-- The reciprocal basis factor has upper degree zero. -/
 theorem reciprocal_basisFactor_bound : DegreeLE (reciprocal basisFactor) 0 := by

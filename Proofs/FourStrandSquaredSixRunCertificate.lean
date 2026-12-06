@@ -63,7 +63,7 @@ private def excluded (w : Shape) : Bool :=
 
 private def remaining (fst : Int) : List Shape := Id.run do
   let range := [-2,-1,1,2]
-  let s2 := (shapes [fst] range range range range range).filter (fun w => possible 2 w && upperZero 2 w)
+  let s2 := (shapes [fst] range range range range range).filter (fun w => possible 2 w && upperZero 2 w && lowerZero 2 w)
   let s3 := (s2.flatMap (expand 2)).filter (fun w => possible 3 w && upperZero 4 w && lowerZero 4 w)
   let s4 := (s3.flatMap (expand 3)).filter (fun w => possible 4 w && !excluded w && adaptiveZero w)
   return s4
@@ -204,12 +204,18 @@ private theorem unitJones_mem_remaining
     rw [cap,squaredForwardRunBandCoefficients_get _ _ _ _ inside]
     exact squared_forward_six_unitJones_band_coefficient_zero v a b c d e f ha hb hc hd he hf
       pos factor unit k (by omega)
-  have lowerAt : lowerZero 4 (w 3) = true := by
+  have lowerAt (width : Nat) (small : width ≤ 4) : lowerZero width (w ((width+3)/2)) = true := by
     unfold lowerZero
-    rw [runEq _ (by decide)]
-    dsimp only
-    rw [squared_forward_six_unitJones_capped_lower_zero v a b c d e f ha hb hc hd he hf pos factor unit]
-    exact array_all_zero _ (fun k inside => Vector.getElem_replicate inside)
+    rw [runEq _ (by omega)]
+    apply array_all_zero
+    intro k inside
+    have cap := squaredForwardRunLowerCoefficients_cap a [b,c,d,e,f] width
+    rw [cap]
+    have alt : Alternating a [b,c,d,e,f] :=
+      .next (by simp [ha,hb]) (.next (by simp [hb,hc]) (.next (by simp [hc,hd])
+        (.next (by simp [hd,he]) (.next (by simp [he,hf]) .last))))
+    exact squared_forward_unitJones_lower_coefficient_zero v a [b,c,d,e,f] alt ha hf pos factor unit width k inside
+      (by simpa [firstGeneratorRunCount,ha,hb,hc,hd,he,hf] using (show k+3 < 7 by omega))
   have allowed : excluded (w 4) = false := by
     letI : Decidable (ForwardSixExcludedPattern (a.capCopies 4).signedCopies (b.capCopies 4).signedCopies
         (c.capCopies 4).signedCopies (d.capCopies 4).signedCopies (e.capCopies 4).signedCopies (f.capCopies 4).signedCopies) := by
@@ -257,13 +263,15 @@ private theorem unitJones_mem_remaining
     refine ⟨_,by simp,_,?_,_,?_,_,?_,_,?_,_,?_,rfl⟩ <;> exact cap_two_values _ (pos _ (by simp))
   have upperTwo : upperZero 2 (w 2) = true := upperAt 2 (by decide)
   have upperFour : upperZero 4 (w 3) = true := upperAt 4 (by decide)
+  have lowerTwo : lowerZero 2 (w 2) = true := lowerAt 2 (by decide)
+  have lowerFour : lowerZero 4 (w 3) = true := lowerAt 4 (by decide)
   have stepTwo : w 3 ∈ expand 2 (w 2) := expands_cappedShape 2 (by decide) a b c d e f
   have stepThree : w 4 ∈ expand 3 (w 3) := expands_cappedShape 3 (by decide) a b c d e f
   unfold remaining
   refine List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨w 3,?_,stepThree⟩,?_⟩
   · refine List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨w 2,?_,stepTwo⟩,?_⟩
-    · exact List.mem_filter.mpr ⟨base,by simp [possibleAt 2 (by decide),upperTwo]⟩
-    · simp [possibleAt 3 (by decide),upperFour,lowerAt]
+    · exact List.mem_filter.mpr ⟨base,by simp [possibleAt 2 (by decide),upperTwo,lowerTwo]⟩
+    · simp [possibleAt 3 (by decide),upperFour,lowerFour]
   · change ((possible 4 (w 4) && !excluded (w 4)) && adaptiveZero (w 4))=true
     simp [possibleAt 4 (by decide),allowed,adaptive]
 

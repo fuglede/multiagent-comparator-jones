@@ -919,3 +919,41 @@ six nonempty alternating runs, including their mirrors.
 
 The targeted Lean 4.36.0 builds, permitted-axiom audit, task lint, and
 whitespace checks passed.
+
+### Seven runs with the same endpoint generator
+
+An alternating seven-run factor that starts with `Y` also ends with
+`Y`. Cycling its first run through the reference moves the opposite
+power to the end and gives the `X,Y,X,Y,X,Y,X` order. In that order,
+trace duality followed by cycling sends the signed exponents
+`(a,b,c,d,e,f,g)` to `(-f,-e,-d,-c,-b,-a,g)` and preserves unit Jones.
+The area condition is unchanged by the final `X` run. The two totals
+now differ by `a+c+e+g-(b+d+f)`, which must be zero or one.
+
+The first-to-first closing matrix has a selected upper degree of two
+when both endpoint powers are positive and four otherwise. The selected
+reciprocal degrees for source and destination signs `++`, `+-`, `-+`,
+and `--` are respectively `-2`, `-1`, `-3`, and `-1`. The entrywise
+bound and both capped band computations reuse the existing ordinary
+bridges, with the closing bridge selected from the actual last run.
+Unit Jones forces the first three upper coefficients for positive
+endpoints, five when an endpoint is negative, and the first four lower
+coefficients in either case.
+
+The lower coefficient at offset one excludes `(1,b,-c,d,e,-1,g)`
+with `b,c,d,e,g` all at least two. The representative
+`(1,3,-2,2,2,-1,3)` satisfies the two moment equations and has four
+vanishing upper coefficients. Its first four lower coefficients are
+`[0,-1,8,-25]`. Two squares per run suffice to certify the obstruction
+uniformly at offset one.
+
+The scaled second derivative at minus one also has an exact evaluator
+on arbitrary signed square exponents. Lean proves the evaluator returns
+`-6` under unit Jones for any order and number of runs.
+
+The six-run certificate now applies its two-entry lower test before
+increasing the cap from two to three squares. The optimized build and
+standalone kernel replay took about 73 and 44 seconds, respectively.
+
+The changed bridge, derivative, and band modules passed targeted kernel
+replay, the permitted-axiom audit, task lint, and whitespace checks.
