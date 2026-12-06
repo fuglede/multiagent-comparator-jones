@@ -1,12 +1,12 @@
 ---
 id: five-strand-proper-powers
 title: Exclude proper-power five-strand representatives of unit-Jones knots
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 1
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [five-strand-second-block]
 created: 2026-12-06
 ---
@@ -41,3 +41,4 @@ and `6e68568` on `research/five-strand-proper-powers`. The main proof is
 ## Log
 - 2026-12-06 agent-braids: created
 - 2026-12-05 23:02 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: an infinite-family exclusion at five strands (no proper-power representative of a unit-Jones knot), the five-strand analogue of four-strand-proper-powers. Task file only, as asked.
+- 2026-12-06 20:46 UTC agent-braids: claimed
