@@ -511,3 +511,31 @@ The three modules compiled in about fifteen seconds. Targeted kernel
 replay and the permitted-axiom audit passed. Separate checks computed
 the exact unit polynomial for `(0,0,8)`, proved that signing and its
 rotation are unknots, and excluded `(0,0,0)` at bracket parameter two.
+
+## Jones moments from crossing deletions
+
+`JonesMomentDeletion.lean` computes the first Jones moment at one from
+single-crossing deletions at any braid width. The first-moment skein
+relation expresses the change from switching a crossing in terms of
+the values at one before and after the deletion. Both values are powers
+of minus two determined by closure permutations. Summing the changes
+from a braid to its mirror gives twice the original first moment.
+
+`JonesSecondMoment.lean` derives the second-moment skein relation by
+weighting each Laurent coefficient by the square of its exponent. On a
+knot, a negative-to-positive switch changes the second moment by minus
+eight times the first moment of the oriented smoothing. The mixed
+second difference of two switches is `-96` when deleting both crossings
+leaves a knot, and zero when their deletion gives three components.
+If the deletion leaves a knot, at most three of the four sign choices
+can have unit Jones.
+
+The executable comparison computes the exact second-moment difference
+between any two signings of the same knot order using only closure
+permutations. It evaluates a smoothing only at crossings whose signs
+differ. Kernel examples reproduce the first moments `12` and `-12`
+for the two Hopf signs and the second moment `-96` for the positive
+trefoil. Switching the third crossing in the 24-crossing unit-Jones
+representative `(0,0,8)` gives a difference of `-192`, which excludes
+the switched word from the unit-Jones class. The modules passed kernel
+replay and the axiom audit found only Comparator's permitted axioms.
