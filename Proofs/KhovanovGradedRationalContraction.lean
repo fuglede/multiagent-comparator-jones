@@ -163,6 +163,28 @@ theorem remaining_nodup (basis : List α) (nodup : basis.Nodup) : (e.remaining b
   have pairwise := List.pairwise_map.mp (same ▸ (show (e.remainingFilter basis).Nodup from original))
   exact pairwise.imp (fun ne eq => ne (congrArg Subtype.val eq))
 
+theorem remaining_length (basis : List α) (complete : ∀ x, x ∈ basis) (nodup : basis.Nodup) :
+    (e.remaining basis).length + 2 = basis.length := by
+  letI : BEq α := instBEqOfDecidableEq
+  have countBoth (nodes : List α) :
+      (e.remainingFilter nodes).length + nodes.count e.source + nodes.count e.target = nodes.length := by
+    induction nodes with
+    | nil => rfl
+    | cons a rest ih =>
+      by_cases source : a = e.source
+      · subst a
+        simp [remainingFilter, e.distinct] at ih ⊢
+        omega
+      · by_cases target : a = e.target
+        · subst a
+          simp [remainingFilter, e.distinct.symm] at ih ⊢
+          omega
+        · simp [remainingFilter, source, target] at ih ⊢
+          omega
+  have length := countBoth basis
+  rw [nodup.count_of_mem (complete e.source), nodup.count_of_mem (complete e.target)] at length
+  simpa only [remaining, List.length_pmap, Nat.add_assoc] using length
+
 theorem remaining_smaller (basis : List α) (complete : ∀ x, x ∈ basis) :
     (e.remaining basis).length < basis.length := by
   have sublist : (e.remainingFilter basis).Sublist basis := List.filter_sublist
