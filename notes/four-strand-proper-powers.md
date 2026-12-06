@@ -752,3 +752,17 @@ order with unit Jones preserved. The resulting detection theorem in
 nonempty runs, including their mirrors. The four changed proof
 modules passed Lean 4.36.0 kernel replay, the permitted-axiom audit,
 task lint, and whitespace checks.
+
+### Six squared runs beginning with the second generator
+
+The cyclic reduction also applies to every squared-generator factor
+with a second-generator prefix and a first-generator suffix. After
+cycling, the inverse of the prefix combines with the suffix into one
+signed power of the squared first generator. The power may be zero.
+
+For `Y,X,Y,X,Y,X`, this reduces the factor to `X,Y,X,Y,X`. The
+five-run derivative obstruction needs only the first three exponents
+to be nonzero, so it excludes this case even when the new suffix
+vanishes. Lean checks the signed statement and its mirror. The changed
+modules passed kernel replay, the permitted-axiom audit, task lint,
+and whitespace checks.

@@ -53,6 +53,25 @@ private theorem xPower_sub_left (s : Sign) (n m : Nat) (le : n ≤ m) :
   rw [split]
   rw [← mul_assoc,xPower_flip_cancel,one_mul]
 
+/-- The product of two even first-generator powers is again an even
+first-generator power. The returned exponent may be zero. -/
+theorem doubled_firstRun_merge (s h : Sign) (n m : Nat) :
+    ∃ sg : Sign, ∃ k : Nat,
+      ofWord (KernelRun.word ⟨false,s,2*n⟩)*ofWord (KernelRun.word ⟨false,h,2*m⟩) =
+        ofWord (KernelRun.word ⟨false,sg,2*k⟩) := by
+  change ∃ sg : Sign, ∃ k : Nat, xPower s (2*n)*xPower h (2*m) = xPower sg (2*k)
+  by_cases same : h = s
+  · subst h
+    refine ⟨s,n+m,?_⟩
+    rw [show 2*(n+m) = 2*n+2*m by omega,xPower_add]
+  have flipped : h = s.flip := by cases s <;> cases h <;> simp_all [Sign.flip]
+  subst h
+  by_cases le : m ≤ n
+  · refine ⟨s,n-m,?_⟩
+    rw [xPower_sub_right s (2*n) (2*m) (by omega),show 2*n-2*m = 2*(n-m) by omega]
+  · refine ⟨s.flip,m-n,?_⟩
+    rw [xPower_sub_left s (2*n) (2*m) (by omega),show 2*m-2*n = 2*(m-n) by omega]
+
 private theorem seed_class (runs : List KernelRun) :
     ofWord (kernelRunsSeed runs) = ofWord (kernelRunsWord runs)*reference :=
   ofWord_append _ _
