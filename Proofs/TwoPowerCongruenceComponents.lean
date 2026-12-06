@@ -48,6 +48,10 @@ private theorem supportEdges_mem {a : Fin r → Fin c → Int} {i : Fin r} {s : 
   exact List.mem_flatMap.mpr ⟨i,List.mem_finRange i,
     List.mem_map.mpr ⟨s,List.mem_filter.mpr ⟨List.mem_finRange s,by simpa using nonzero⟩,rfl⟩⟩
 
+theorem supportEdge_of_nonzero {a : Fin r → Fin c → Int} {i : Fin r} {s : Fin c}
+    (nonzero : a i s ≠ 0) : ((0,i.val),(1,s.val)) ∈ supportEdges a :=
+  supportEdges_mem nonzero
+
 private theorem supportEdges_valid (a : Fin r → Fin c → Int) (edge : Edge) (h : edge ∈ supportEdges a) :
     edge.1 ∈ supportVertices r c ∧ edge.2 ∈ supportVertices r c := by
   obtain ⟨i,_,hi⟩ := List.mem_flatMap.mp h
@@ -90,6 +94,14 @@ private theorem blockRows_mem {B : List Vertex} {i : Fin r} : i ∈ blockRows r 
 private theorem blockColumns_mem {B : List Vertex} {s : Fin c} :
     s ∈ blockColumns c B ↔ columnVertex s ∈ B := by
   simp [blockColumns,List.contains_eq_mem]
+
+theorem connected_columns_in_supportBlock (a : Fin r → Fin c → Int) {s t : Fin c}
+    (path : Connected (supportEdges a) (1,s.val) (1,t.val)) :
+    ∃ B ∈ supportBlocks a, s ∈ blockColumns c B ∧ t ∈ blockColumns c B := by
+  obtain ⟨B,hB,hs,ht⟩ := (ComponentGraph.together_fold_iff_connected
+    (supportEdges a) (supportVertices r c) (supportVertices_nodup r c)
+    (supportEdges_valid a) (columnVertex_mem s r)).mpr path
+  exact ⟨B,hB,blockColumns_mem.mpr hs,blockColumns_mem.mpr ht⟩
 
 private def coordinate (xs : List α) (i : Fin xs.length) : α := xs[i.val]
 

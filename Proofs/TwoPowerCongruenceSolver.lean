@@ -421,9 +421,24 @@ section Threshold
 def Soluble (j : Nat) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : Prop :=
   ∃ x : Fin c → Int, ∀ i ∈ rows, (2 : Int)^j ∣ b i - dot (List.finRange c) (a i) x
 
-private theorem dot_scale_right (xs : List ι) (d : Int) (a b : ι → Int) :
+theorem dot_scale_right (xs : List ι) (d : Int) (a b : ι → Int) :
     dot xs a (fun i => d * b i) = d * dot xs a b := by
   rw [dot_comm, dot_scale, dot_comm xs b a]
+
+theorem dot_add_right (xs : List ι) (a x y : ι → Int) :
+    dot xs a (fun i => x i + y i) = dot xs a x + dot xs a y := by
+  induction xs with
+  | nil => rfl
+  | cons i xs ih =>
+    change a i * (x i + y i) + dot xs a (fun j => x j + y j) =
+      (a i * x i + dot xs a x) + (a i * y i + dot xs a y)
+    rw [Int.mul_add,ih]
+    omega
+
+theorem dot_mod_right (xs : List ι) (m : Int) (a x y : ι → Int)
+    (congruent : ∀ i ∈ xs, m ∣ x i - y i) : m ∣ dot xs a x - dot xs a y := by
+  rw [dot_comm xs a x,dot_comm xs a y]
+  exact dot_mod xs m x y a congruent
 
 private theorem odd_mul_dvd (j : Nat) (a z : Int) (ha : a % 2 = 1) :
     ((2 : Int)^j ∣ a * z) ↔ (2 : Int)^j ∣ z := by

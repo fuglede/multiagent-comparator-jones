@@ -1,4 +1,4 @@
-import Proofs.TwoPowerCongruenceComponents
+import Proofs.TwoPowerCongruenceZeroRelations
 
 /-! Unit entries at leaf vertices allow a row and a column to be removed
 without introducing new matrix entries or changing the remaining target.
@@ -388,6 +388,26 @@ private theorem pruned_threshold_reduced (a : Fin r → Fin c → Int) (b : Fin 
   let core := prunedIndices a b
   exact (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
     (prunedThreshold_eq_threshold a b)
+
+/-- Check the zero-target pair condition after removing the unit
+leaf pivots. -/
+def checkPrunedSeparatedZeroTargetPairs (a : Fin r → Fin c → Int) (b : Fin r → Int) : Bool :=
+  let core := prunedIndices a b
+  checkSeparatedZeroTargetPairs (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+theorem threshold_none_of_checkPrunedSeparatedZeroTargetPairs (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (checked : checkPrunedSeparatedZeroTargetPairs a b = true)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (oddTarget : ∀ i, b i ≠ 0 → b i % 2 = 1)
+    (four : Soluble 2 (List.finRange r) a b) : threshold r c a b = none := by
+  let core := prunedIndices a b
+  let reduced := restrictMatrix a core.1 core.2
+  let target := b ∘ selected core.1
+  have soluble : Soluble 2 (List.finRange core.1.length) reduced target :=
+    (threshold_valid 2 _ _ reduced target).mpr
+      ((pruned_threshold_reduced a b).symm ▸ (threshold_valid 2 r c a b).mp four)
+  have none := threshold_none_of_checkSeparatedZeroTargetPairs reduced target checked
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s)) (fun i => oddTarget (selected core.1 i)) soluble
+  exact (pruned_threshold_reduced a b).symm.trans none
 
 /-- Leaf pruning preserves coefficient bounds while removing columns
 and possibly breaking up active components. -/
