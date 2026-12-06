@@ -11,3 +11,11 @@ The middle split uses the lower factor. Cycling the prefix before its first cros
 A bounded executable enumeration in Lean reported 446 seven-strand unsigned orders from 16 nonempty multiplicity profiles. Three pilot orders gave 10, 10, and 1 packed survivors. All 21 passed the integer evaluation at bracket parameter two. These are diagnostic counts. The remaining signings still need exact Jones tests or checked Markov shortenings for detection at fourteen crossings.
 
 The modules were built with pinned Lean 4.36.0. The overlap shortening and both covers were rechecked in the kernel and use `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Checked profiles and individual signings
+
+`Jones.FourteenCrossing.reduce_to_unresolved_signings` removes two five-strand profiles, `[8,2,2,2]` and `[7,2,2,3]`, from the finite cover. The second profile uses checked Artin moves that lower the unsigned order.
+
+The reduction also removes fourteen explicit seven-strand signings of one order in the `[4,2,2,2,2,2]` profile. Nine have direct Markov replays. For the other five, cycling a dual Garside normal form supplied a candidate conjugator and a band presentation. Lean checks the Artin equality with bounded right and left word reversing, then checks the Markov replay from that presentation. Replay targets use the thirteen-crossing theorem, the three-strand theorem, or collapse of a singleton generator.
+
+The fourteen signings are distinct and each has fourteen crossings. The bounded executable enumeration found those same signings in its run for that order. The kernel check of completeness for that order reached its time cap. `certifiedSignings_sound` certifies the individual words, and `reduce_to_unresolved_signings` retains every case outside the verified profiles and list of words.

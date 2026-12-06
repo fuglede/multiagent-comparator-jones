@@ -35,6 +35,10 @@ def model : Model 6 (Fin 429) := table.toModel 6 428 identityChecked rowsChecked
 theorem closes_le (m : Fin 429) : model.closes m ≤ 7 :=
   table.toModel_closes_le 6 428 identityChecked rowsChecked m
 
+set_option maxRecDepth 8192 in
+theorem closes_positive (m : Fin 429) : 0 < model.closes m :=
+  table.toModel_closes_positive 6 428 identityChecked rowsChecked (by decide +kernel) (by decide +kernel) m
+
 theorem vertical (m : Fin 429) (i : Fin 6) : model.appendSmoothing m (i,false) = (0,m) :=
   table.toModel_vertical 6 428 identityChecked rowsChecked m i
 

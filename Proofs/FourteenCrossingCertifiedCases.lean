@@ -1,0 +1,65 @@
+import Proofs.FourteenCrossingFiveLongProfiles
+import Proofs.FourteenCrossingProfiles.Seven422222Signings
+
+/-! Remove verified profiles and individual signings from the fourteen-crossing problem. -/
+
+namespace Jones.FourteenCrossing
+
+open AdjacentProjection ThirteenCrossing
+
+def certifiedProfiles (n : Nat) : List (List Nat) :=
+  if n = 4 then [[8,2,2,2], [7,2,2,3]] else []
+
+def profileHints (n : Nat) (p r : List Nat) : List LoweringHint :=
+  if n = 4 ∧ p = [7,2,2,3] then hints7223 r
+  else if n = 4 ∧ p = [8,2,2,2] then []
+  else loweringHints (decodeIndices n r)
+
+theorem profileHints_checked (n : Nat) (p r : List Nat) :
+    (profileHints n p r).all (checkLoweringHint (decodeIndices n r)) = true := by
+  unfold profileHints
+  split
+  · rename_i selected
+    rw [selected.1]
+    exact hints7223_checked r
+  · split
+    · rfl
+    · exact loweringHints_checked _
+
+theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifiedProfiles n) :
+    PackedOrdersCovered n (ordersFor n p) (profileHints n p) := by
+  by_cases width : n = 4
+  · subst n
+    have options : p = [8,2,2,2] ∨ p = [7,2,2,3] := by simpa [certifiedProfiles] using listed
+    rcases options with rfl | rfl
+    · intro r hr
+      simpa [profileHints] using covered8222 r hr
+    · intro r hr
+      simpa [profileHints] using covered7223 r hr
+  · simp [certifiedProfiles,width] at listed
+
+def certifiedSignings : List Braid :=
+  Seven422222Signings.signings.map fun w => ⟨6,w⟩
+
+theorem certifiedSignings_sound (b : Braid) (listed : b ∈ certifiedSignings)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
+  obtain ⟨w,member,rfl⟩ := List.mem_map.mp listed
+  exact Seven422222Signings.detects w member knot unit
+
+/-- Restrict either fourteen-crossing width to the unchecked signed cases. -/
+theorem reduce_to_unresolved_signings (b : Braid) (length : b.word.length ≤ 14)
+    (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) :
+    IsUnknot b ∨ ∃ n, (n = 4 ∨ n = 6) ∧
+      ∃ p ∈ TwelveCrossing.multiplicityProfiles n (14-2*n), p ∉ certifiedProfiles n ∧
+      ∃ r ∈ ordersFor n p, ∃ w ∈ signedPackedCandidates n r (profileHints n p r),
+        (⟨n,w⟩ : Braid) ∉ certifiedSignings ∧ IsKnot ⟨n,w⟩ ∧
+        jonesCoefficient ⟨n,w⟩ = oneCoefficient ∧ (IsUnknot b ↔ IsUnknot ⟨n,w⟩) := by
+  rcases reduce_to_uncovered_profiles certifiedProfiles profileHints
+      (fun n _ p _ r _ => profileHints_checked n p r) certifiedProfiles_sound b length knot unit with done |
+    ⟨n,width,p,profile,uncovered,r,listed,w,eligible,wKnot,wUnit,equiv⟩
+  · exact .inl done
+  · by_cases verified : (⟨n,w⟩ : Braid) ∈ certifiedSignings
+    · exact .inl (equiv.mpr (certifiedSignings_sound _ verified wKnot wUnit))
+    · exact .inr ⟨n,width,p,profile,uncovered,r,listed,w,eligible,verified,wKnot,wUnit,equiv⟩
+
+end Jones.FourteenCrossing

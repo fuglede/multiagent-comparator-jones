@@ -64,6 +64,9 @@ def model : Model 4 (Fin (41+1)) := table.toModel 4 41 identityChecked rowsCheck
 theorem closes_le (m : Fin (41+1)) : model.closes m ≤ 5 :=
   table.toModel_closes_le 4 41 identityChecked rowsChecked m
 
+theorem closes_positive (m : Fin 42) : 0 < model.closes m :=
+  table.toModel_closes_positive 4 41 identityChecked rowsChecked (by decide +kernel) (by decide +kernel) m
+
 theorem vertical (m : Fin (41+1)) (i : Fin 4) : model.appendSmoothing m (i, false) = (0, m) :=
   table.toModel_vertical 4 41 identityChecked rowsChecked m i
 

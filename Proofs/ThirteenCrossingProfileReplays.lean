@@ -38,7 +38,8 @@ theorem checkDetectionReplayTable_append (left right : ShorteningTable n) :
 def listedShortening (table : ShorteningTable n) (w : BraidWord n) : Bool :=
   decide (w ∈ table.map Prod.fst)
 
-private theorem listedReplay_sound (target : Braid → Bool)
+/-- A listed replay transfers any detection result at its checked target. -/
+theorem listedReplay_sound (target : Braid → Bool)
     (detects : ∀ b, target b = true → IsKnot b → jonesCoefficient b = oneCoefficient → IsUnknot b)
     (table : ShorteningTable n) (checked : checkReplayTableFor target table = true)
     (w : BraidWord n) (accepted : listedShortening table w = true)

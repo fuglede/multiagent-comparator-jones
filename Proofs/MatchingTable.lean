@@ -131,5 +131,20 @@ theorem toModel_fixedCapLoops (table : MatchingTable) (n k : Nat)
   change entry.2 % (k+1) = m.val
   rw [target,Nat.mod_eq_of_lt m.isLt]
 
+/-- A closure count must be positive for the unweighted polynomial evaluation. -/
+def checkPositiveClosures (table : MatchingTable) : Bool :=
+  table.toList.all fun row => 0 < row.circles
+
+theorem toModel_closes_positive (table : MatchingTable) (n k : Nat)
+    (start : table.checkIdentity n k = true)
+    (rows : ∀ m : Fin (k+1), table.checkRow n m = true)
+    (size : table.size = k+1) (checked : table.checkPositiveClosures = true) (m : Fin (k+1)) :
+    0 < (table.toModel n k start rows).closes m := by
+  have bound : m.val < table.size := by rw [size]; exact m.isLt
+  have member : table[m.val]! ∈ table.toList := by
+    have listBound : m.val < table.toList.length := bound
+    simpa only [getElem!_pos, bound, Array.getElem_toList] using List.getElem_mem listBound
+  exact of_decide_eq_true (List.all_eq_true.mp checked _ member)
+
 end MatchingTable
 end Jones.BoundaryMatchingTransfer
