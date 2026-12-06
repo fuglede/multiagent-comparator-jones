@@ -92,6 +92,10 @@ def firstDifferential : (ordinary w).Homology → (ordinary w).Homology :=
     change (ordinary w).d (correction z) = add (correction u.val) (correction v.val)
     rw [correction_commutes, boundary, correction_add])
 
+theorem firstDifferential_zero :
+    firstDifferential (ordinary w).zeroClass = (ordinary w).zeroClass := by
+  exact congrArg (Quotient.mk _) (Subtype.ext correction_zero)
+
 theorem firstDifferential_square (h : (ordinary w).Homology) :
     firstDifferential (firstDifferential h) = (ordinary w).zeroClass := by
   refine Quotient.inductionOn h fun z => ?_

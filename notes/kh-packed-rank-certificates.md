@@ -81,3 +81,23 @@ proves that the search returns a checked certificate exactly when the
 first differential is nonzero on this bidegree. The kernel tests recover
 witnesses for the positive and negative trefoils and return none in
 bidegree (0, 0) for the positive trefoil and the unknot.
+
+At reduced mod-two rank five, the mod-two splitting gives unreduced
+rank ten. The rational rank-ten conclusion and universal coefficients
+force the unreduced integral 2-primary summand count to vanish.
+Shumakovitch’s identity then forces the unreduced Turner differential to
+vanish because the Bockstein vanishes. The injective reduced inclusion
+transfers this vanishing to the packed first Bar–Natan differential.
+The Lean implication therefore excludes rank five from an accepted
+certificate when the characteristic-zero and comparison hypotheses hold.
+[Shumakovitch, Lemma 3.2.A](https://arxiv.org/abs/1806.05168) ·
+[Turner’s Khovanov homology survey](https://www.i2m.univ-amu.fr/perso/luisa.paoluzzi/Turner1.pdf)
+
+The [packed-certificate implication](../Proofs/KhovanovFirstDifferentialTorsion.lean)
+takes the reduced-to-unreduced map comparison as an explicit hypothesis
+and passed kernel replay with the permitted axioms. The
+[integer saddle identities](../Proofs/KhovanovBasepointSaddle.lean)
+independently check the local comparison of the connecting coefficient
+with twice the signed first correction plus a commutator. They use no
+axioms. Extending those identities to the whole signed cube requires
+the passive-circle and cube-sign comparison.

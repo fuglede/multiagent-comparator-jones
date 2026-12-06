@@ -743,6 +743,29 @@ theorem checkFirstDifferential_sound (b : Braid) (degree : Int × Int) (source t
   rw [add_zero, show z.val = degreeCochain b degree source from rfl, correctionEq] at boundary
   exact boundary
 
+/-- A nonzero homogeneous class occupies its degree in the ordinary table. -/
+theorem bidegree_mem_of_nonzero_class (b : Braid) (degree : Int × Int)
+    {h : (ofBraid b).differential.Homology} (graded : (ofBraid b).hasDegree degree h)
+    (nonzero : h ≠ (ofBraid b).differential.zeroClass) : degree ∈ homologyDegrees b := by
+  obtain ⟨z, rfl, supported⟩ := graded
+  apply bidegree_mem_of_cycle b degree z supported
+  rintro ⟨w, boundary⟩
+  apply nonzero
+  apply Quotient.sound
+  exact ⟨w, boundary.trans (add_zero z.val).symm⟩
+
+/-- A nonzero first differential occupies two distinct ordinary bidegrees. -/
+theorem bidegrees_mem_of_firstDifferential (b : Braid) (degree : Int × Int)
+    {h : (ofBraid b).differential.Homology} (graded : (ofBraid b).hasDegree degree h)
+    (nonzero : BarNatanConjugation.firstDifferential h ≠ (ofBraid b).differential.zeroClass) :
+    degree ∈ homologyDegrees b ∧ (degree.1+1, degree.2+2) ∈ homologyDegrees b := by
+  have sourceNonzero : h ≠ (ofBraid b).differential.zeroClass := by
+    intro sourceZero
+    exact nonzero ((congrArg BarNatanConjugation.firstDifferential sourceZero).trans
+      BarNatanConjugation.firstDifferential_zero)
+  exact ⟨bidegree_mem_of_nonzero_class b degree graded sourceNonzero,
+    bidegree_mem_of_nonzero_class b _ (BarNatanConjugation.firstDifferential_degree b _ _ graded) nonzero⟩
+
 private theorem degreeMask_maskIndices (b : Braid) (degree : Int × Int)
     (mask : BitVec (bidegreeStates b.word degree).length) :
     degreeMask b degree (maskIndices mask) = mask := by
