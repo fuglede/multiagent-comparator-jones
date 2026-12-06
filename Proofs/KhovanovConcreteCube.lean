@@ -196,19 +196,96 @@ theorem exists_generator (b : Braid) {g : Generator b.gaps} (h : g ∈ generator
 
 end State
 
-/-- Enumerate all enhanced states using the reference cube coordinates and
-the executable reduced labelings of each resulting graph. -/
-def states (word : BraidWord n) : List (State word) :=
+private def referenceStates (word : BraidWord n) : List (State word) :=
   (BraidCubeStates.bitVectors word.length).flatMap fun bits =>
     (labelings (closedComponents (rows word bits))).attach.map fun t =>
       ⟨bits, t.val, t.property⟩
 
+private def crossingRow (c : Crossing n) (bit : Bool) : Fin n × Routing :=
+  toRouting (c.index, match c.sign with | .positive => bit | .negative => !bit)
+
+private theorem rows_cons_cases (c : Crossing n) (w : BraidWord n) (bit : Bool)
+    (bits : Fin w.length → Bool) :
+    rows (c :: w) (Fin.cases bit bits) = crossingRow c bit :: rows w bits := by
+  rw [rows_cons]
+  rfl
+
+private def partialComponents : (word : BraidWord n) → Nat → Components →
+    List ((Fin word.length → Bool) × Components)
+  | [], _, components => [(Fin.elim0, components)]
+  | c :: w, row, components =>
+    let next (bit : Bool) :=
+      let (index,routing) := crossingRow c bit
+      partialComponents w (row+1) ((rowEdges row index routing).foldl joinComponents components)
+    (List.zipWith (fun off on =>
+      [(Fin.cases false off.1, off.2), (Fin.cases true on.1, on.2)]) (next false) (next true)).flatten
+
+private theorem partialComponents_eq (word : BraidWord n) (row : Nat) (components : Components) :
+    partialComponents word row components = (BraidCubeStates.bitVectors word.length).map fun bits =>
+      (bits, (((rows word bits).zipIdx row).flatMap fun ((index,routing), r) => rowEdges r index routing)
+        |>.foldl joinComponents components) := by
+  induction word generalizing row components with
+  | nil => rfl
+  | cons c w ih =>
+    simp only [partialComponents, List.length_cons, BraidCubeStates.bitVectors]
+    rw [List.map_flatMap]
+    simp only [ih, List.zipWith_map, List.zipWith_self, List.map_cons, List.map_nil,
+      rows_cons_cases, List.zipIdx_cons, List.flatMap_cons, List.foldl_append]
+    rfl
+
+/-- Compute the closed component partitions in reference cube order. -/
+def resolutionComponents (word : BraidWord n) : List ((Fin word.length → Bool) × Components) :=
+  let initial := singletons (closedVertices n word.length)
+  let closure := (List.range (n+1)).map fun col => ((word.length,col),(0,col))
+  (partialComponents word 0 initial).map fun (bits,components) =>
+    (bits, closure.foldl joinComponents components)
+
+theorem resolutionComponents_eq (word : BraidWord n) :
+    resolutionComponents word = (BraidCubeStates.bitVectors word.length).map fun bits =>
+      (bits, closedComponents (rows word bits)) := by
+  simp only [resolutionComponents, partialComponents_eq, List.map_map, Function.comp_def,
+    closedComponents, closedEdges, List.foldl_append, rows, orientedRows, List.length_map,
+    List.length_ofFn]
+
+private def statesFromComponents (word : BraidWord n)
+    (resolutions : List ((Fin word.length → Bool) × Components))
+    (correct : ∀ bits components, (bits,components) ∈ resolutions →
+      components = closedComponents (rows word bits)) : List (State word) :=
+  resolutions.attach.flatMap fun entry =>
+    (labelings entry.val.2).attach.map fun t =>
+      ⟨entry.val.1, t.val, correct _ _ entry.property ▸ t.property⟩
+
+/-- Enumerate enhanced states while sharing the component fold for common
+smoothing prefixes. The order agrees with the reference cube coordinates. -/
+def states (word : BraidWord n) : List (State word) :=
+  statesFromComponents word (resolutionComponents word) (by
+    intro bits components member
+    rw [resolutionComponents_eq] at member
+    obtain ⟨code,_,equal⟩ := List.mem_map.mp member
+    exact (congrArg Prod.snd equal).symm.trans (congrArg (fun x => closedComponents (rows word x))
+      (congrArg Prod.fst equal)))
+
+private theorem states_eq_reference (word : BraidWord n) : states word = referenceStates word := by
+  have compare (resolutions : List ((Fin word.length → Bool) × Components))
+      (correct : ∀ bits components, (bits,components) ∈ resolutions →
+        components = closedComponents (rows word bits))
+      (same : resolutions = (BraidCubeStates.bitVectors word.length).map fun bits =>
+        (bits, closedComponents (rows word bits))) :
+      statesFromComponents word resolutions correct = referenceStates word := by
+    subst resolutions
+    unfold statesFromComponents referenceStates
+    rw [List.attach_map, List.flatMap_map]
+    conv => rhs; rw [← List.unattach_attach (l := BraidCubeStates.bitVectors word.length), List.flatMap_unattach]
+    congr 1
+  exact compare _ _ (resolutionComponents_eq word)
+
 theorem mem_states {word : BraidWord n} (s : State word) : s ∈ states word :=
-  List.mem_flatMap.mpr ⟨s.bits, BraidCubeStates.mem_bitVectors _ _, List.mem_map.mpr
-    ⟨⟨s.labels, s.valid⟩, List.mem_attach _ _, rfl⟩⟩
+  states_eq_reference word ▸
+    List.mem_flatMap.mpr ⟨s.bits, BraidCubeStates.mem_bitVectors _ _, List.mem_map.mpr
+      ⟨⟨s.labels, s.valid⟩, List.mem_attach _ _, rfl⟩⟩
 
 theorem states_nodup (word : BraidWord n) : (states word).Nodup := by
-  rw [states, List.Nodup, List.pairwise_flatMap]
+  rw [states_eq_reference, referenceStates, List.Nodup, List.pairwise_flatMap]
   constructor
   · intro bits _
     let ls := labelings (closedComponents (rows word bits))
