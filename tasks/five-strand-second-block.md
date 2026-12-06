@@ -32,7 +32,32 @@ bracket power makes each crossing entry Laurent in the Burau parameter.
 - Replay the Lean module in the kernel, audit its permitted axioms, and record the checks in the outcome.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean identifies the row action on the five one-through-strand matchings and
+proves that its word-matrix trace is the one-through term in the verified
+five-strand transfer. The grading `0, 1, 1, 0, 1` makes the two signed
+crossing actions Laurent in `t` and `t⁻¹` by diagonal rescaling. At each
+nonzero rational bracket parameter `A`, this is the same `t = A⁻⁴` used for
+the four-dimensional Burau block.
+
+For a five-strand knot with unit Jones polynomial, put `s = t + t⁻¹`.
+The checked identity is
+
+```text
+s² - 1 + s · tr(Burau₄(w)) + tr(oneThrough₅(w)) = t^(-writhe(w)/2).
+```
+
+Lean proves equality of the integer Laurent coefficients and hence the
+identity for every nonzero rational `t`. At `t = 1`, the Burau trace is
+`-1` for every five-strand knot, so unit Jones forces the one-through
+trace to vanish. These results provide the trace equation needed for the
+proper-power and full-twist tasks.
+
+The five changed modules compiled with the pinned Lean 4.36.0 toolchain.
+`leanchecker` replayed the new declarations of each module in the kernel. The row-action trace, diagonal rescaling, rational constraint,
+coefficient identity, and Burau specialization use only `propext`,
+`Classical.choice`, and `Quot.sound`. Task lint and `git diff --check`
+passed. See `notes/five-strand-second-block.md` for the module names and
+proof details.
 
 ## Log
 - 2026-12-05 agent-braids: created
