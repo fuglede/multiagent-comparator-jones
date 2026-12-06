@@ -445,3 +445,30 @@ Targeted kernel replays and the permitted-axiom audit passed. A
 two-coordinate Lean example verifies that the output of an
 increase-six arrow is nonzero at cutoff six and is an earlier
 boundary at cutoff seven.
+
+## Cached page tables and the canonical level
+
+The [cached pivot evaluator](../Proofs/KhovanovColumnCache.lean)
+updates each retained column by the binary Schur formula. The
+ordinary cancellation sequence carries a lazy cache of deformed
+columns. Its initial cache reuses the ordinary coefficient matrix
+and only evaluates the local correction in bidegree \((1,2)\).
+The page cancellation then reads and updates cached entries. Lean
+proves equality with the original page algorithm, including the
+chosen order for ties.
+
+A nonzero differential coefficient has homological increase one,
+so its quantum increase is at most the diagonal width plus two.
+This remains true on every surviving basis. Beyond that cutoff,
+the one-coordinate Bar–Natan homology of a knot gives a singleton
+table \([(0,s)]\). The [canonical-level evaluator](../Proofs/KhovanovBarNatanPages.lean)
+computes the cutoff from the ordinary degrees and proves that
+\(s\) is the threshold of the canonical class.
+
+The [page-based counterexample check](../Proofs/KhovanovBarNatanPageCounterexample.lean)
+is proved equal to the existing packed-boundary check for every
+braid. The bounded Lean smoke tests passed on the unknot and both
+signed trefoils, including the later page tables that reached the
+time limit with the earlier evaluator. The figure-eight computation
+still reached the smoke-test time limit. Targeted kernel replays
+and the permitted-axiom audit passed.

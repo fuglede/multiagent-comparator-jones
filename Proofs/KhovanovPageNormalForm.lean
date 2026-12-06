@@ -144,4 +144,75 @@ theorem pageDegreeTable_length_of_five [DecidableEq α] {nodes : List α} (nd : 
     · simp [pageDegreeTable, first, second, a, b, restThree]
   · simp [pageDegreeTable, first, a, size]
 
+private theorem canonical_of_singleton [DecidableEq α] {nodes : List α} (nd : nodes.Nodup)
+    (complete : ∀ a, a ∈ nodes) (size : nodes.length = 1) {d : Complex α} (degree : α → Int × Int)
+    (one : OneCoordinate d) (adjacent : RaisesDegree (fun a => (degree a).1) d)
+    (shift : RaisesFiltration (fun a => (degree a).2) 2 d) {x : d.Homology}
+    (nonzero : x ≠ d.zeroClass) (degreeZero : d.classInDegree (fun a => (degree a).1) 0 x) :
+    ∃ s, nodes.map degree = [(0,s)] ∧ ∀ q, d.classAbove (fun a => (degree a).2) q x ↔ q ≤ s := by
+  obtain ⟨s, pairs, table, threshold⟩ := degree_pairing nodes nd complete degree one adjacent shift nonzero degreeZero
+  have length := table.length_eq
+  rw [List.length_map, size] at length
+  cases pairs with
+  | nil => exact ⟨s, table.eq_singleton, threshold⟩
+  | cons p tail => simp [QuantumPair.degrees] at length
+
+/-- Once a cutoff exceeds all possible degree-one increases, the
+page table of a one-coordinate complex records its canonical class. -/
+theorem pageDegreeTable_stable (fuel : Nat) :
+    ∀ {β : Type} [DecidableEq β] (nodes : List β) (_ : nodes.Nodup) (_ : ∀ a, a ∈ nodes)
+      (_ : nodes.length ≤ fuel) (d : Complex β) (degree : β → Int × Int) (cutoff : Int),
+      (∀ a z, (degree z).1 = (degree a).1+1 → (degree z).2 - (degree a).2 < cutoff) →
+      (one : OneCoordinate d) → RaisesDegree (fun a => (degree a).1) d →
+      RaisesFiltration (fun a => (degree a).2) 2 d →
+      ∀ x : d.Homology, x ≠ d.zeroClass → d.classInDegree (fun a => (degree a).1) 0 x →
+        ∃ s, pageDegreeTable fuel nodes d degree cutoff = [(0,s)] ∧
+          ∀ q, d.classAbove (fun a => (degree a).2) q x ↔ q ≤ s := by
+  induction fuel with
+  | zero =>
+    intro β _ nodes nd complete fits d degree cutoff allGaps one adjacent shift x nonzero degreeZero
+    have empty : nodes = [] := List.length_eq_zero_iff.mp (by omega)
+    have allZero (v : Vector β) : d.d v = zero := funext (fun t => (List.not_mem_nil (empty ▸ complete t)).elim)
+    obtain ⟨a, single⟩ := one.singleton_basis nodes nd complete allZero
+    rw [single] at fits
+    simp at fits
+  | succ k ih =>
+    intro β _ nodes nd complete fits d degree cutoff allGaps one adjacent shift x nonzero degreeZero
+    let quantum (a : β) := (degree a).2
+    let homological (a : β) := (degree a).1
+    cases first : minimumEntry nodes d quantum with
+    | none =>
+      have allZero := minimumEntry_none nd complete homological adjacent first
+      obtain ⟨a, single⟩ := one.singleton_basis nodes nd complete allZero
+      have size : nodes.length = 1 := by rw [single]; rfl
+      simp only [pageDegreeTable, show minimumEntry nodes d (fun a => (degree a).2) = none from first]
+      exact canonical_of_singleton nd complete size degree one adjacent shift nonzero degreeZero
+    | some e =>
+      let step := quantum e.target - quantum e.source
+      have chainDegree := degree_nonzero adjacent e.nonzero
+      have early : step < cutoff := allGaps e.source e.target chainDegree
+      have minTwo : 2 ≤ step := gap_nonzero shift e.nonzero
+      have minimum : RaisesFiltration quantum step d :=
+        differential_raises_from_columns nodes nd complete
+          (fun _ _ active => minimumEntry_bound complete first homological adjacent active)
+      have restRaises : RaisesFiltration (fun a : e.Surviving => quantum a.val) 2 e.reduced := by
+        intro q v above
+        exact (e.reduced_raises_filtration (Int.le_refl step) minimum above).lower (by omega)
+      let rest := e.remaining nodes
+      have restComplete (a : e.Surviving) : a ∈ rest := (e.mem_remaining nodes a).mpr (complete a.val)
+      have size := e.remaining_length nodes nd (complete e.source) (complete e.target)
+      change rest.length + 2 = nodes.length at size
+      have reducedNonzero : e.fromHomology x ≠ e.reduced.zeroClass := by
+        intro empty
+        have same := congrArg e.onHomology (empty.trans e.fromHomology_zeroClass.symm)
+        exact nonzero (by simpa only [e.onHomology_fromHomology] using same)
+      obtain ⟨s, table, level⟩ := ih rest (e.remaining_nodup nodes nd) restComplete (by omega)
+        e.reduced (fun a => degree a.val) cutoff (fun a z => allGaps a.val z.val)
+        (one.cancel e) (e.reduced_raises_degree chainDegree adjacent) restRaises
+        (e.fromHomology x) reducedNonzero (e.fromHomology_degree chainDegree adjacent degreeZero)
+      refine ⟨s, ?_, fun q => (e.classAbove_cancel_iff (q := q) (Int.le_refl step) minimum x).trans (level q)⟩
+      simp only [pageDegreeTable, show minimumEntry nodes d (fun a => (degree a).2) = some e from first,
+        ite_eq_left (show (degree e.target).2 - (degree e.source).2 < cutoff from early)]
+      exact table
+
 end Jones.Khovanov.Pivot

@@ -472,6 +472,7 @@ theorem rank_five_width_four_page_lengths (b : Braid) (knot : IsKnot b)
   have secondCases : r.target.2 - r.source.2 = 4 ∨ r.target.2 - r.source.2 = 6 := by omega
   have table (cutoff : Int) : (barNatanPageDegreeTable b cutoff).length =
       if 4 < cutoff then if r.target.2 - r.source.2 < cutoff then 1 else 3 else 5 := by
+    rw [barNatanPageDegreeTable_eq]
     change (if cutoff ≤ 2 then c.degreeTable else pageDegreeTable c.nodes.length c.nodes m.transferred c.degree cutoff).length = _
     by_cases small : cutoff ≤ 2
     · rw [ite_eq_left small, ite_eq_right (by omega : ¬ 4 < cutoff)]
