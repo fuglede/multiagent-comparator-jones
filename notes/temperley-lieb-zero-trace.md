@@ -208,3 +208,20 @@ braid width.
 The quadratic ring, cast comparison, and integral determinant theorem
 passed kernel replay. The integral comparison passed seven small
 examples, and the four audited theorems use only the permitted axioms.
+
+## Fox coloring obstruction
+
+`FoxColoringObstruction.lean` proves that every fixed Fox coloring of a
+unit-Jones knot is constant over any commutative coefficient ring.
+The determinant represents the inverse of top-to-bottom color transport.
+Subtracting the first strand's color from every strand makes the fixed
+coloring lie in the kernel of the bordered matrix. The homogeneous
+Cramer identity makes the determinant annihilate every coordinate, and
+its integral value of `1` or `-1` forces every based color to vanish.
+
+`not_unitJones_of_nonconstant_foxColoring` applies this result to a
+coloring certificate. Kernel examples use three-colorings to rule out
+unit Jones for both trefoil signs and check the Cramer identity over
+the integers and modulo six. Both modules passed kernel replay against
+the exact `9c258f8` proof-batch preview. The three audited statements use
+only the permitted axioms.

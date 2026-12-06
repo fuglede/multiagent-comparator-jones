@@ -1,4 +1,5 @@
 import Proofs.TemperleyLiebZeroTensor
+import Proofs.FiniteRingSum
 
 /-!
 # Fox action on square minors
@@ -10,7 +11,7 @@ columns of the binary tensor model.
 
 namespace Jones.TemperleyLiebZero.Tensor
 
-open Lean.Grind
+open Lean.Grind FiniteRingSum
 
 variable {K : Type} [CommRing K]
 
@@ -30,6 +31,11 @@ private theorem wedgeRow_linear_input (r : Row K) (p q : K) (f g : List Nat → 
   | cons j js ih =>
     simp only [wedgeRow, ih]
     grind only
+
+private theorem wedgeRow_zero_input (r : Row K) (cols : List Nat) :
+    wedgeRow r (fun _ => 0) cols = 0 := by
+  have linear := wedgeRow_linear_input r 0 0 (fun _ => 0) (fun _ => 0) cols
+  simpa only [Semiring.zero_mul, Semiring.add_zero] using linear
 
 private theorem wedgeRow_linear_row (x y : Row K) (p q : K) (f : List Nat → K) (js : List Nat) :
     wedgeRow (fun j => p * x j + q * y j) f js =
@@ -268,11 +274,7 @@ private theorem wedgeRow_zero_at_column (r : Row K) (f : List Nat → K) (cols :
   | cons k cols ih =>
     by_cases same : j = k
     · subst k
-      rw [wedgeRow, zero, funext (fun rest => vanishes (j::rest) List.mem_cons_self)]
-      have all (r : Row K) (cols : List Nat) : wedgeRow r (fun _ => 0) cols = 0 := by
-        have linear := wedgeRow_linear_input r 0 0 (fun _ => 0) (fun _ => 0) cols
-        simpa only [Semiring.zero_mul, Semiring.add_zero] using linear
-      rw [all]
+      rw [wedgeRow, zero, funext (fun rest => vanishes (j::rest) List.mem_cons_self), wedgeRow_zero_input]
       grind only
     · have tail : j ∈ cols := (List.mem_cons.mp mem).resolve_left same
       rw [wedgeRow, vanishes cols tail,
@@ -703,5 +705,231 @@ theorem borderedFoxDeterminant_cast (w : BraidWord n) :
   · simp only [differenceRow, Ring.intCast_sub, identityRows_cast, matrix]
 
 end IntegerCast
+
+private theorem wedgeRow_congr (r x : Row K) (f g : List Nat → K) (cols : List Nat)
+    (sameRow : ∀ j ∈ cols, r j = x j) (sameInput : ∀ js, List.Sublist js cols → f js = g js) :
+    wedgeRow r f cols = wedgeRow x g cols := by
+  induction cols generalizing f g with
+  | nil => rfl
+  | cons j cols ih =>
+    rw [wedgeRow, wedgeRow, sameRow j List.mem_cons_self,
+      sameInput cols (List.sublist_cons_self j cols)]
+    rw [ih _ _ (fun k hk => sameRow k (List.mem_cons_of_mem _ hk))
+      (fun js sub => sameInput (j::js) (sub.cons_cons j))]
+
+private theorem minor_map_congr_on_columns {α : Type} (rows : List α) (left right : α → Row K)
+    (cols : List Nat) (same : ∀ r ∈ rows, ∀ j ∈ cols, left r j = right r j) :
+    minor (rows.map left) cols = minor (rows.map right) cols := by
+  induction rows generalizing cols with
+  | nil => rfl
+  | cons r rs ih =>
+    apply wedgeRow_congr _ _ _ _ _ (same r List.mem_cons_self)
+    intro js sub
+    exact ih js (fun x hx j hj => same x (List.mem_cons_of_mem _ hx) j (sub.subset hj))
+
+private def replaceColumn (j : Nat) (value : Row K → K) (row : Row K) (k : Nat) : K :=
+  if k = j then value row else row k
+
+private theorem minor_replace_outside (rows : List (Row K)) (cols : List Nat) (j : Nat)
+    (absent : j ∉ cols) (value : Row K → K) :
+    minor (rows.map (replaceColumn j value)) cols = minor rows cols := by
+  have same := minor_map_congr_on_columns rows (replaceColumn j value) id cols
+    (fun r _ k mem => by
+      have different : k ≠ j := fun equal => absent (equal ▸ mem)
+      simp only [replaceColumn, different, ite_false, id_eq])
+  simpa only [List.map_id_fun, id_eq] using same
+
+private theorem wedgeRow_replace_outside (r : Row K) (f : List Nat → K) (cols : List Nat)
+    (j : Nat) (absent : j ∉ cols) (value : Row K → K) :
+    wedgeRow (replaceColumn j value r) f cols = wedgeRow r f cols := by
+  apply wedgeRow_congr _ _ _ _ _ _ (fun _ _ => rfl)
+  intro k mem
+  have different : k ≠ j := fun equal => absent (equal ▸ mem)
+  simp only [replaceColumn, different, ite_false]
+
+private theorem minor_replace_head_linear (rows : List (Row K)) (cols : List Nat) (j : Nat)
+    (absent : j ∉ cols) (left right : Row K → K) (p q : K) :
+    minor (rows.map (replaceColumn j (fun r => p * left r + q * right r))) (j::cols) =
+      p * minor (rows.map (replaceColumn j left)) (j::cols) +
+        q * minor (rows.map (replaceColumn j right)) (j::cols) := by
+  induction rows generalizing cols with
+  | nil =>
+    change (0 : K) = p * 0 + q * 0
+    grind only
+  | cons r rs ih =>
+    simp only [List.map_cons, minor_cons]
+    rw [wedgeRow, wedgeRow, wedgeRow]
+    simp only [minor_replace_outside rs cols j absent, replaceColumn, ite_true]
+    -- In the recursive term, the leading row never sees column j.
+    change (p * left r + q * right r) * minor rs cols -
+        wedgeRow (replaceColumn j (fun x => p * left x + q * right x) r)
+          (fun js => minor (rs.map (replaceColumn j (fun x => p * left x + q * right x))) (j::js)) cols =
+      p * (left r * minor rs cols - wedgeRow (replaceColumn j left r)
+          (fun js => minor (rs.map (replaceColumn j left)) (j::js)) cols) +
+      q * (right r * minor rs cols - wedgeRow (replaceColumn j right r)
+          (fun js => minor (rs.map (replaceColumn j right)) (j::js)) cols)
+    simp only [wedgeRow_replace_outside r _ cols j absent]
+    have linear :
+        wedgeRow r
+            (fun js => minor (rs.map (replaceColumn j (fun x => p * left x + q * right x))) (j::js)) cols =
+          wedgeRow r (fun js => p * minor (rs.map (replaceColumn j left)) (j::js) +
+            q * minor (rs.map (replaceColumn j right)) (j::js)) cols := by
+      apply wedgeRow_congr _ _ _ _ _ (fun _ _ => rfl)
+      intro js sub
+      exact ih js (fun mem => absent (sub.subset mem))
+    rw [linear, wedgeRow_linear_input]
+    grind only
+
+private theorem minor_replace_column_linear (rows : List (Row K)) (cols : List Nat) (j : Nat)
+    (distinct : cols.Nodup) (mem : j ∈ cols) (left right : Row K → K) (p q : K) :
+    minor (rows.map (replaceColumn j (fun r => p * left r + q * right r))) cols =
+      p * minor (rows.map (replaceColumn j left)) cols +
+        q * minor (rows.map (replaceColumn j right)) cols := by
+  obtain ⟨front,back,rfl⟩ := List.mem_iff_append.mp mem
+  have parts := List.nodup_append.mp distinct
+  have absent : j ∉ front++back := by
+    intro inside
+    rcases List.mem_append.mp inside with before | after
+    · exact parts.2.2 _ before _ List.mem_cons_self rfl
+    · exact (List.nodup_cons.mp parts.2.1).1 after
+  have move (value : Row K → K) :
+      minor (rows.map (replaceColumn j value)) (front++j::back) =
+        (-1)^front.length * minor (rows.map (replaceColumn j value)) (j::(front++back)) := by
+    simpa only [List.nil_append, List.cons_append] using
+      minor_move_column (rows.map (replaceColumn j value)) [] front back j
+  rw [move, move left, move right, minor_replace_head_linear _ _ _ absent]
+  grind only
+
+private theorem wedgeRow_repeat_columns (r : Row K) (f : List Nat → K)
+    (zero : ∀ (front back : List Nat) (j : Nat), f (front ++ j :: j :: back) = 0)
+    (front back : List Nat) (j : Nat) :
+    wedgeRow r f (front ++ j :: j :: back) = 0 := by
+  induction front generalizing f with
+  | nil =>
+    have last : (fun rest => f (j::j::rest)) = fun _ => 0 :=
+      funext (fun rest => zero [] rest j)
+    simp only [List.nil_append, wedgeRow, last, wedgeRow_zero_input]
+    grind only
+  | cons h front ih =>
+    have afterHead (a b : List Nat) (k : Nat) : f (h :: (a ++ k :: k :: b)) = 0 :=
+      zero (h::a) b k
+    simp only [List.cons_append, wedgeRow, zero front back j,
+      ih (fun rest => f (h::rest)) afterHead]
+    grind only
+
+private theorem minor_repeat_columns (rows : List (Row K)) (front back : List Nat) (j : Nat) :
+    minor rows (front ++ j :: j :: back) = 0 := by
+  induction rows generalizing front back j with
+  | nil =>
+    cases front <;> rfl
+  | cons r rs ih => exact wedgeRow_repeat_columns r (minor rs) ih front back j
+
+private theorem minor_duplicate_columns (rows : List (Row K)) (front middle back : List Nat) (j : Nat) :
+    minor rows (front ++ j :: (middle ++ j :: back)) = 0 := by
+  have move := minor_move_column rows (front++[j]) middle back j
+  simp only [List.append_assoc, List.cons_append, List.nil_append] at move
+  rw [move, minor_repeat_columns, Semiring.mul_zero]
+
+private theorem wedgeRow_reindex_columns (r : Row K) (g : Nat → Nat) (f : List Nat → K) (cols : List Nat) :
+    wedgeRow (r ∘ g) (fun js => f (js.map g)) cols = wedgeRow r f (cols.map g) := by
+  induction cols generalizing f with
+  | nil => rfl
+  | cons j cols ih =>
+    simp only [List.map_cons, wedgeRow, Function.comp_apply]
+    rw [ih (fun js => f (g j::js))]
+
+private theorem minor_reindex_columns (rows : List (Row K)) (g : Nat → Nat) (cols : List Nat) :
+    minor (rows.map (fun r => r ∘ g)) cols = minor rows (cols.map g) := by
+  induction rows generalizing cols with
+  | nil =>
+    cases cols <;> rfl
+  | cons r rs ih =>
+    change wedgeRow (r ∘ g) (minor (rs.map (fun row => row ∘ g))) cols =
+      wedgeRow r (minor rs) (cols.map g)
+    rw [funext ih, wedgeRow_reindex_columns]
+
+private theorem minor_copy_column (rows : List (Row K)) (cols : List Nat) (i j : Nat)
+    (hi : i ∈ cols) (hj : j ∈ cols) :
+    minor (rows.map (replaceColumn j (fun r => r i))) cols =
+      if i = j then minor rows cols else 0 := by
+  let g (k : Nat) := if k = j then i else k
+  have copy (r : Row K) : replaceColumn j (fun r => r i) r = r ∘ g := by
+    funext k
+    by_cases same : k = j <;> simp [replaceColumn, g, Function.comp, same]
+  rw [funext copy, minor_reindex_columns]
+  by_cases same : i = j
+  · subst i
+    have unchanged : g = id := by
+      funext k
+      by_cases equal : k = j
+      · simp [g, equal]
+      · simp [g, equal]
+    rw [unchanged]
+    simp only [List.map_id_fun, id_eq, ite_true]
+  · obtain ⟨front,back,rfl⟩ := List.mem_iff_append.mp hj
+    simp only [same, ite_false, List.map_append, List.map_cons, show g j = i from ite_eq_left rfl]
+    have either : i ∈ front ∨ i ∈ back := by
+      rcases List.mem_append.mp hi with h | h
+      · exact .inl h
+      · exact .inr ((List.mem_cons.mp h).resolve_left same)
+    rcases either with before | after
+    · obtain ⟨initial,middle,rfl⟩ := List.mem_iff_append.mp before
+      simp only [List.map_append, List.map_cons, g, same, ite_false, List.append_assoc, List.cons_append]
+      exact minor_duplicate_columns rows _ _ _ i
+    · obtain ⟨middle,last,rfl⟩ := List.mem_iff_append.mp after
+      simp only [List.map_append, List.map_cons, g, same, ite_false]
+      exact minor_duplicate_columns rows _ _ _ i
+
+private theorem minor_replace_column_sum {α : Type} (rows : List (Row K)) (cols : List Nat)
+    (j : Nat) (distinct : cols.Nodup) (mem : j ∈ cols) (indices : List α) (value : α → Row K → K) :
+    minor (rows.map (replaceColumn j (fun r => sumOver indices (fun x => value x r)))) cols =
+      sumOver indices (fun x => minor (rows.map (replaceColumn j (value x))) cols) := by
+  induction indices with
+  | nil =>
+    apply minor_zero_at_column _ _ j _ mem
+    intro r hr
+    obtain ⟨raw,_,rfl⟩ := List.mem_map.mp hr
+    simp only [replaceColumn, ite_true, sumOver, List.foldr_nil]
+  | cons x indices ih =>
+    change minor (rows.map (replaceColumn j (fun r => value x r + sumOver indices (fun y => value y r)))) cols =
+      minor (rows.map (replaceColumn j (value x))) cols +
+        sumOver indices (fun y => minor (rows.map (replaceColumn j (value y))) cols)
+    have linear := minor_replace_column_linear rows cols j distinct mem (value x)
+      (fun r => sumOver indices (fun y => value y r)) 1 1
+    simpa only [Semiring.one_mul, ih] using linear
+
+private theorem sumOver_congr_on {α : Type} (indices : List α) (f g : α → K)
+    (same : ∀ j ∈ indices, f j = g j) : sumOver indices f = sumOver indices g := by
+  induction indices with
+  | nil => rfl
+  | cons j js ih =>
+    change f j + sumOver js f = g j + sumOver js g
+    rw [same j List.mem_cons_self, ih (fun x hx => same x (List.mem_cons_of_mem j hx))]
+
+/-- If every row annihilates a vector, the determinant annihilates each
+coordinate of the vector. This is the homogeneous Cramer identity over
+an arbitrary commutative ring. -/
+theorem minor_mul_coordinate_eq_zero_of_kernel (rows : List (Row K)) (cols : List Nat)
+    (distinct : cols.Nodup) (v : Nat → K)
+    (kernel : ∀ r ∈ rows, sumOver cols (fun i => r i * v i) = 0) (j : Nat) (mem : j ∈ cols) :
+    minor rows cols * v j = 0 := by
+  let product (r : Row K) := sumOver cols (fun i => r i * v i)
+  have vanishes : minor (rows.map (replaceColumn j product)) cols = 0 := by
+    apply minor_zero_at_column _ _ j _ mem
+    intro r hr
+    obtain ⟨raw,inRows,rfl⟩ := List.mem_map.mp hr
+    exact (ite_eq_left rfl).trans (kernel raw inRows)
+  have term (i : Nat) (hi : i ∈ cols) :
+      minor (rows.map (replaceColumn j (fun r => r i * v i))) cols =
+        if i = j then minor rows cols * v i else 0 := by
+    have linear := minor_replace_column_linear rows cols j distinct mem (fun r => r i)
+      (fun r => r i) (v i) 0
+    rw [minor_copy_column rows cols i j hi mem] at linear
+    simp only [Semiring.zero_mul, Semiring.add_zero, CommSemiring.mul_comm (v i)] at linear
+    exact linear.trans (by by_cases same : i = j <;> simp [same, Semiring.zero_mul])
+  have expand := minor_replace_column_sum rows cols j distinct mem cols (fun i r => r i * v i)
+  rw [sumOver_congr_on _ _ _ term,
+    sumOver_single (fun i => minor rows cols * v i) j cols distinct, ite_eq_left mem] at expand
+  exact expand.symm.trans vanishes
 
 end Jones.TemperleyLiebZero.Tensor
