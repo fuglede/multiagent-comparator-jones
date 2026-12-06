@@ -1646,3 +1646,37 @@ abstract exponent-two obstruction, its signed permutation,
 and two-source systems with exponent one or an unbounded
 threshold. The braid pruning checks on a negative stabilization
 still pass.
+
+## Canonical target uniqueness and the surviving overlap
+
+Each integral source state contributes to at most one row
+supported by the canonical vector. Such a target has the
+oriented resolution, so the source determines the crossing.
+The canonical X label on one of the two arcs forces the
+other output label in the ordinary split. The saddle
+preserves every passive color, so the full target is unique.
+[Uniqueness of the canonical-supported target](../Proofs/KhovanovCanonicalIncomingSigns.lean)
+
+A finite threshold leaves a nonzero target after pruning.
+Solubility modulo two gives that target a surviving source.
+The pruning fixed point gives the same source another
+incident row, which has zero canonical coordinate by the
+uniqueness theorem. That row has at least two surviving
+sources. Thus a positive finite threshold forces a
+zero-target overlap joined to a nonzero canonical coordinate
+through a shared source.
+[Surviving overlap](../Proofs/TwoPowerCongruencePruning.lean)
+
+The executable zero-target check certifies that a binary
+canonical class above a given cutoff also lies above that
+cutoff rationally. In rank five within diagonal width four,
+the check at quantum two in both mirror orientations
+certifies filtration agreement.
+[Filtration certificates](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds and kernel replay checked the
+modified modules and their mirror dependents. The axiom
+audit found only permitted axioms. A three-row unit system
+with target `(1,1,0)` gives threshold one and exhibits the
+surviving overlap. The cutoff check was also exercised on
+a negative stabilization and its mirror.

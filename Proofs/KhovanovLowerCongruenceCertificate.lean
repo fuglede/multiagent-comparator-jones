@@ -329,6 +329,12 @@ private theorem coordinate_present (xs : List α) (i : Fin xs.length) : coordina
   rw [coordinates_eq]
   exact List.getElem_mem i.isLt
 
+private theorem coordinates_injective [BEq α] [LawfulBEq α] {xs : List α} (distinct : xs.Nodup)
+    {i j : Fin xs.length} (same : coordinates xs i = coordinates xs j) : i = j := by
+  have indices := congrArg xs.idxOf same
+  simp only [coordinates_eq,distinct.idxOf_getElem] at indices
+  exact Fin.ext indices
+
 private theorem coordinate_exists (xs : List α) {v : α} (member : v ∈ xs) :
     ∃ i, coordinates xs i = v := by
   obtain ⟨i, hi, eq⟩ := List.mem_iff_getElem.mp member
@@ -579,6 +585,12 @@ def checkCanonicalLowerSingleSourceRows (b : Braid) (cutoff : Int) : Bool :=
   (canonicalLowerTargets b cutoff).all fun t =>
     decide ((sources.filter fun s => integralSpecialization (integralBasis s) t != 0).length ≤ 1)
 
+private theorem eq_of_mem_of_length_le_one {xs : List α} (small : xs.length ≤ 1)
+    {x y : α} (hx : x ∈ xs) (hy : y ∈ xs) : x = y := by
+  have positive := List.length_pos_of_mem hx
+  obtain ⟨v,one⟩ := List.length_eq_one_iff.mp (by omega : xs.length = 1)
+  exact (List.mem_singleton.mp (one ▸ hx)).trans (List.mem_singleton.mp (one ▸ hy)).symm
+
 private theorem canonicalLower_no_overlap_of_single_source_rows (b : Braid) (cutoff : Int)
     (checked : checkCanonicalLowerSingleSourceRows b cutoff = true) :
     ∀ t ∈ canonicalLowerTargets b cutoff, ∀ s ∈ canonicalLowerSources b cutoff,
@@ -590,11 +602,7 @@ private theorem canonicalLower_no_overlap_of_single_source_rows (b : Braid) (cut
   have present (v : State b.word) (hv : v ∈ canonicalLowerSources b cutoff)
       (noZero : integralSpecialization (integralBasis v) t ≠ 0) : v ∈ row :=
     List.mem_filter.mpr ⟨hv,by simpa using noZero⟩
-  have rowPos := List.length_pos_of_mem (present s hs first)
-  obtain ⟨v,one⟩ := List.length_eq_one_iff.mp (by omega : row.length = 1)
-  have sEq := List.mem_singleton.mp (one ▸ present s hs first)
-  have uEq := List.mem_singleton.mp (one ▸ present u hu second)
-  exact sEq.trans uEq.symm
+  exact eq_of_mem_of_length_le_one card (present s hs first) (present u hu second)
 
 /-- Compute the lower threshold by solving each support component
 that meets a nonzero canonical coordinate. -/
@@ -614,6 +622,39 @@ theorem canonicalLowerCongruenceThresholdPruned_eq (b : Braid) (cutoff : Int) :
     canonicalLowerCongruenceThresholdPruned b cutoff = canonicalLowerCongruenceThreshold b cutoff :=
   TwoPowerCongruence.prunedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- States in the surviving lower rows, in the original order. -/
+def canonicalLowerPrunedTargets (b : Braid) (cutoff : Int) : List (State b.word) :=
+  (TwoPowerCongruence.prunedIndices (lowerMatrix b cutoff) (lowerTarget b cutoff)).1.map
+    (coordinates (canonicalLowerTargets b cutoff))
+
+/-- States in the surviving lower columns, in the original order. -/
+def canonicalLowerPrunedSources (b : Braid) (cutoff : Int) : List (State b.word) :=
+  (TwoPowerCongruence.prunedIndices (lowerMatrix b cutoff) (lowerTarget b cutoff)).2.map
+    (coordinates (canonicalLowerSources b cutoff))
+
+/-- Check that each surviving row with zero canonical target has at
+most one surviving source. -/
+def checkCanonicalLowerPrunedZeroTargetSingleSourceRows (b : Braid) (cutoff : Int) : Bool :=
+  let sources := canonicalLowerPrunedSources b cutoff
+  (canonicalLowerPrunedTargets b cutoff).all fun t =>
+    canonicalVectorValue b.word t != 0 ||
+      decide ((sources.filter fun s => integralSpecialization (integralBasis s) t != 0).length ≤ 1)
+
+private theorem canonicalLowerPruned_no_zero_target_overlap (b : Braid) (cutoff : Int)
+    (checked : checkCanonicalLowerPrunedZeroTargetSingleSourceRows b cutoff = true) :
+    ∀ t ∈ canonicalLowerPrunedTargets b cutoff, canonicalVector b.word t = 0 →
+      ∀ s ∈ canonicalLowerPrunedSources b cutoff, ∀ u ∈ canonicalLowerPrunedSources b cutoff,
+        integralSpecialization (integralBasis s) t ≠ 0 → integralSpecialization (integralBasis u) t ≠ 0 →
+          s = u := by
+  intro t ht targetZero s hs u hu first second
+  let row := (canonicalLowerPrunedSources b cutoff).filter fun s => integralSpecialization (integralBasis s) t != 0
+  have zero : canonicalVectorValue b.word t = 0 := (canonicalVectorValue_eq ..).trans targetZero
+  have small : row.length ≤ 1 := by
+    have yes := List.all_eq_true.mp checked t ht
+    simpa [row,zero] using yes
+  exact eq_of_mem_of_length_le_one small (List.mem_filter.mpr ⟨hs,by simpa using first⟩)
+    (List.mem_filter.mpr ⟨hu,by simpa using second⟩)
+
 /-- Largest number of surviving sources in a component with nonzero
 canonical target after removing unit leaf pivots. -/
 def canonicalLowerPrunedActiveSourceCount (b : Braid) (cutoff : Int) : Nat :=
@@ -627,9 +668,10 @@ theorem canonicalLowerCongruenceThreshold_pruned_exponent_bound (b : Braid) (cut
     (fun i => ⟨lowerTarget_unit b cutoff i,lowerMatrix_unit b cutoff i⟩) finite
   simpa only [canonicalLowerPrunedActiveSourceCount,Nat.zero_add,Nat.mul_one] using bound
 
-private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
-    ¬ TwoPowerCongruence.MatrixTwoSourcePattern (lowerMatrix b cutoff) (lowerTarget b cutoff) := by
-  rintro ⟨s,u,_,_,j,k,_,_,pj,qj,pk,qk,opposite,_,bj,bk⟩
+private theorem lowerMatrix_canonical_target_unique (b : Braid) (cutoff : Int)
+    (j k : Fin (canonicalLowerTargets b cutoff).length) (s : Fin (canonicalLowerSources b cutoff).length)
+    (bj : lowerTarget b cutoff j ≠ 0) (bk : lowerTarget b cutoff k ≠ 0)
+    (pj : lowerMatrix b cutoff j s ≠ 0) (pk : lowerMatrix b cutoff k s ≠ 0) : j = k := by
   let t := coordinates (canonicalLowerTargets b cutoff)
   let source := coordinates (canonicalLowerSources b cutoff)
   have jt : canonicalVector b.word (t j) ≠ 0 := by
@@ -638,15 +680,49 @@ private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
   have kt : canonicalVector b.word (t k) ≠ 0 := by
     rw [← canonicalVectorValue_eq]
     exact bk
-  have sameS : lowerMatrix b cutoff j s = lowerMatrix b cutoff k s :=
-    IntegralIdempotents.integralSpecialization_same_on_canonical_targets (source s) (t j) (t k) jt kt pj pk
-  have sameU : lowerMatrix b cutoff j u = lowerMatrix b cutoff k u :=
-    IntegralIdempotents.integralSpecialization_same_on_canonical_targets (source u) (t j) (t k) jt kt qj qk
-  change lowerMatrix b cutoff j s * lowerMatrix b cutoff k u =
-    -(lowerMatrix b cutoff k s * lowerMatrix b cutoff j u) at opposite
-  rw [← sameS,← sameU] at opposite
+  exact coordinates_injective ((ConcreteCube.states_nodup b.word).filter _)
+    (IntegralIdempotents.integralSpecialization_canonical_target_unique (source s) (t j) (t k) jt kt pj pk)
+
+private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
+    ¬ TwoPowerCongruence.MatrixTwoSourcePattern (lowerMatrix b cutoff) (lowerTarget b cutoff) := by
+  rintro ⟨s,u,_,_,j,k,_,_,pj,qj,pk,_,opposite,_,bj,bk⟩
+  have same := lowerMatrix_canonical_target_unique b cutoff j k s bj bk pj pk
+  subst k
+  change lowerMatrix b cutoff j s * lowerMatrix b cutoff j u =
+    -(lowerMatrix b cutoff j s * lowerMatrix b cutoff j u) at opposite
   have nonzero : lowerMatrix b cutoff j s * lowerMatrix b cutoff j u ≠ 0 := Int.mul_ne_zero pj qj
   exact nonzero (by omega)
+
+/-- A positive finite threshold forces a surviving zero-target row
+with two sources. One of those sources also meets a surviving
+nonzero canonical coordinate. -/
+theorem canonicalLowerCongruenceThreshold_pruned_zero_target_overlap (b : Braid) (cutoff : Int)
+    (e : Nat) (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (positive : 1 ≤ e) :
+    let entry (s t : State b.word) := integralSpecialization (fun w => if s == w then 1 else 0) t
+    ∃ v ∈ canonicalLowerPrunedTargets b cutoff, ∃ t ∈ canonicalLowerPrunedTargets b cutoff,
+      canonicalVector b.word v ≠ 0 ∧ canonicalVector b.word t = 0 ∧
+      ∃ s ∈ canonicalLowerPrunedSources b cutoff, ∃ u ∈ canonicalLowerPrunedSources b cutoff,
+        s ≠ u ∧ entry s v ≠ 0 ∧ entry s t ≠ 0 ∧ entry u t ≠ 0 := by
+  let a := lowerMatrix b cutoff
+  let b₀ := lowerTarget b cutoff
+  obtain ⟨i,hi,bi⟩ := TwoPowerCongruence.exists_pruned_nonzero_target a b₀ e finite
+  have soluble := (TwoPowerCongruence.threshold_valid 1 _ _ a b₀).mpr (by
+    change TwoPowerCongruence.Allows (canonicalLowerCongruenceThreshold b cutoff) 1
+    simpa only [finite,TwoPowerCongruence.Allows] using positive)
+  obtain ⟨s,hs,k,hk,u,hu,bk,distinct,first,second,third⟩ :=
+    TwoPowerCongruence.prunedIndices_zero_target_overlap a b₀
+      (lowerMatrix_unit b cutoff) (lowerTarget_unit b cutoff)
+      (lowerMatrix_canonical_target_unique b cutoff) soluble i hi bi
+  let tgt := coordinates (canonicalLowerTargets b cutoff)
+  let src := coordinates (canonicalLowerSources b cutoff)
+  dsimp only
+  refine ⟨tgt i,List.mem_map_of_mem hi,tgt k,List.mem_map_of_mem hk,?_,?_,
+    src s,List.mem_map_of_mem hs,src u,List.mem_map_of_mem hu,?_,first,second,third⟩
+  · rw [← canonicalVectorValue_eq]
+    exact bi
+  · rw [← canonicalVectorValue_eq]
+    exact bk
+  · exact fun same => distinct (coordinates_injective ((ConcreteCube.states_nodup b.word).filter _) same)
 
 /-- Two sources per surviving active block suffice to bound the braid
 exponent by one. The sign obstruction in a general unit matrix cannot
@@ -833,6 +909,45 @@ theorem canonicalLowerCongruenceThreshold_finite_of_rational_exclusion (b : Brai
     obtain ⟨z,high,closed,odd⟩ := (canonicalLowerCongruenceThreshold_none_iff b knot cutoff).mp t
     exact (excluded (rationalClassAbove_of_odd_integral_cycle b cutoff z closed high odd)).elim
   | some k => exact ⟨k,rfl⟩
+
+/-- Sparse surviving zero-target rows let the binary canonical level
+lift to the rational filtration at the same cutoff. -/
+theorem rationalCanonicalClassAbove_of_pruned_zero_target_single_sources (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (checked : checkCanonicalLowerPrunedZeroTargetSingleSourceRows b cutoff = true)
+    (binary : Reduction.canonicalClassAbove b cutoff) : rationalCanonicalClassAbove b cutoff := by
+  apply Classical.byContradiction
+  intro excluded
+  obtain ⟨e,finite⟩ := canonicalLowerCongruenceThreshold_finite_of_rational_exclusion b knot cutoff excluded
+  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff 0).mp
+    ((canonicalAboveModTwoPower_one_iff b knot cutoff).mpr binary)
+  have positive : 1 ≤ e := by
+    simpa only [finite,TwoPowerCongruence.Allows] using
+      (canonicalLowerCongruenceThreshold_spec b knot cutoff 1).mp lower
+  obtain ⟨v,_,t,ht,_,zero,s,hs,u,hu,distinct,_,first,second⟩ :=
+    canonicalLowerCongruenceThreshold_pruned_zero_target_overlap b cutoff e finite positive
+  exact distinct (canonicalLowerPruned_no_zero_target_overlap b cutoff checked t ht zero s hs u hu first second)
+
+/-- In the narrow rank-five setting, verifying the sparse zero-target
+condition at cutoff two in both orientations yields filtration agreement. -/
+theorem rank_five_width_four_filtration_agreement_of_pruned_zero_target_single_sources
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (checked : checkCanonicalLowerPrunedZeroTargetSingleSourceRows b 2 = true)
+    (checkedMirror : checkCanonicalLowerPrunedZeroTargetSingleSourceRows (MirrorCube.mirror b) 2 = true) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  apply Classical.byContradiction
+  intro disagreement
+  obtain ⟨c,knotC,orientation,_,_,_,level,threshold,_,_⟩ :=
+    (rank_five_width_four_discrepancy_iff_positive_orientation b knot unit rank ten lo bounds).mp disagreement
+  have checkedC : checkCanonicalLowerPrunedZeroTargetSingleSourceRows c 2 = true :=
+    orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
+  have high := (rationalCanonicalClassAbove_iff c knotC 2).mp
+    (rationalCanonicalClassAbove_of_pruned_zero_target_single_sources c knotC 2 checkedC
+      ((threshold 2).mpr (Int.le_refl _)))
+  rw [level] at high
+  omega
 
 /-- In the positive scalar discrepancy, the computed threshold is
 the exponent of the cyclic two-primary upper cohomology. -/
