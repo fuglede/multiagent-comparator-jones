@@ -65,7 +65,8 @@ theorem cornerConflictRank_le_two_of_binary_pair_factorization (b : Braid) (base
       simp [xorSum, entries k hk x hx, entries k hk u hu, entries k hk v hv, both, binaryPairDot_xor]
   · omega
 
-private def binaryPairsSpanTwo (xs : List (Bool × Bool)) : Bool :=
+/-- Two of the occupied binary types span the plane. -/
+def binaryPairsSpanTwo (xs : List (Bool × Bool)) : Bool :=
   xs.any fun a => xs.any fun b => binaryPairDet a b
 
 private theorem binaryPairsSpanTwo_eq_true (xs : List (Bool × Bool)) :

@@ -1,6 +1,7 @@
 import Proofs.AllLoopRepresentative
 import Proofs.AllLoopRankOneDetection
 import Proofs.AllLoopRankTwoNormalForm
+import Proofs.FourTypePathFarCoefficient
 import Proofs.TwelveCrossingDetection
 
 /-! Any counterexample has an all-loop representative outside the known detection ranges. -/
@@ -67,5 +68,26 @@ theorem jones_detection_iff_all_loop_high_rank_or_paths (base side : Bool) :
       have family := rank_two_counterexample_has_four_type_path_family b knot base side loops repeats rank unit nontrivial
       exact nontrivial (detects b knot unit loops repeats long (.inr family))
     · exact detects b knot unit loops repeats long (.inl (by omega))
+
+/-- Unrestricted Jones detection is equivalent to detection on
+repeated-generator all-loop words with more than twelve crossings and
+conflict rank at least three. -/
+theorem jones_detection_iff_all_loop_rank_ge_three (base side : Bool) :
+    (∀ b : Braid, IsKnot b → jonesCoefficient b = oneCoefficient → IsUnknot b) ↔
+    (∀ b : Braid, IsKnot b → jonesCoefficient b = oneCoefficient →
+      (∀ j : Fin b.word.length, CornerLoop b base j) →
+      (∀ i : Fin b.gaps, (b.word.map Crossing.index).count i ≥ 2) →
+      12 < b.word.length →
+      3 ≤ cornerConflictRank b base (cornerLoopSide b base side) (cornerLoopSide b base (!side)) →
+      IsUnknot b) := by
+  constructor
+  · exact fun detects b knot unit _ _ _ _ => detects b knot unit
+  · intro detects
+    apply (jones_detection_iff_large_all_loop_conflicts base).mpr
+    intro b knot unit loops repeats long minor
+    have lower := (rank_ge_two_iff_all_loop_conflict_minor b base side loops).mpr minor
+    by_cases rank : cornerConflictRank b base (cornerLoopSide b base side) (cornerLoopSide b base (!side)) = 2
+    · exact detects_of_all_loop_rank_two_repeated b knot base side loops repeats rank unit
+    · exact detects b knot unit loops repeats long (by omega)
 
 end Jones.Khovanov.Adequacy

@@ -9,7 +9,8 @@ namespace Jones.Khovanov.Adequacy
 
 open scoped Classical
 
-private theorem entry_transpose (b : Braid) (base : Bool) (i j : Fin b.word.length) :
+/-- A conflict entry is unchanged when its two crossings are exchanged. -/
+theorem cornerConflictEntry_symm (b : Braid) (base : Bool) (i j : Fin b.word.length) :
     cornerConflictEntry b base i j = cornerConflictEntry b base j i := by
   simp only [cornerConflictEntry, decide_eq_decide]
   exact cornerLoopConflict_symm b base i j
@@ -25,7 +26,7 @@ private theorem transpose_entries (b : Braid) (base side : Bool) (row col : Fin 
       cornerConflictEntry b base j i = binaryPairDot (col j) (row i) := by
   intro j hj i hi
   rw [Bool.not_not] at hi
-  rw [entry_transpose, entries i hi j hj, dot_comm]
+  rw [cornerConflictEntry_symm, entries i hi j hj, dot_comm]
 
 private theorem rank_flip (b : Braid) (base side : Bool)
     (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) :

@@ -226,3 +226,27 @@ with more than three omitted crossings plus merges has zero weight.
 These modules and the updated reduction passed targeted kernel replay
 with Lean 4.36.0. The axiom audit reported only the three
 Comparator-permitted axioms. Task lint passed.
+
+## Completing the rank-two case
+
+In each exceptional path family, one type has growing multiplicity
+and the other three types together have at most five crossings.
+For the far inward coefficient, group the selections by how many
+crossings they retain from the growing type. Summing over the other
+three types gives zero unless the entire growing type is retained.
+When it is retained, the normalized coefficient is one. The proof
+handles the reversed path by exchanging the two sides and relabeling
+their binary types.
+[Far coefficient calculation](../Proofs/FourTypePathFarCoefficient.lean)
+
+Combined with the cap bound, this excludes every rank-two counterexample
+in the repeated-generator all-loop presentation. The unrestricted
+challenge is now equivalent to detection for repeated-generator
+all-loop words longer than twelve crossings whose conflict matrix has
+rank at least three.
+[Rank-two detection](../Proofs/FourTypePathFarCoefficient.lean) ·
+[Unrestricted reduction](../Proofs/AllLoopCounterexampleReduction.lean)
+
+The affected modules passed targeted Lean 4.36.0 builds and kernel
+replay. The axiom audit reported only Comparator-permitted axioms.
+Task lint passed.
