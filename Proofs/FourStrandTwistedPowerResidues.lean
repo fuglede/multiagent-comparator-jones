@@ -915,6 +915,41 @@ theorem normalized_fifthPower_trace_residues
       rcases sign with h | h <;> rw [h] at on ⊢ <;> omega
     simpa only [ite_eq_right absentHigh, ite_eq_right absentLow, Int.sub_zero] using qZero e on
 
+/-- The normalized unit-writhe fifth-power condition fixes both
+seed trace polynomials modulo five, at every Laurent degree. -/
+theorem normalized_fifthPower_seedTrace_residues
+    (w : BraidWord 3) (s : Int) (sign : s = 1 ∨ s = -1)
+    (knot : IsKnot ⟨3,addSignedFullTwists (-2*s) (List.replicate 5 w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2*s) (List.replicate 5 w).flatten⟩ = oneCoefficient)
+    (wr : writhe (addSignedFullTwists (-2*s) (List.replicate 5 w).flatten) = s) (e : Int) :
+    ((5 : Int) ∣ coefficient (standardTracePolynomial w) e+(if e = 2*s then 1 else 0)) ∧
+    ((5 : Int) ∣ coefficient (foldedTracePolynomial w) e-
+      ((if e = 3*s then 1 else 0)-(if e = 2*s then 1 else 0))) := by
+  let power := (List.replicate 5 w).flatten
+  have normalized := normalized_fifthPower_trace_residues w s sign knot unit wr
+  have frobenius := fifthPower_traceCoefficients_congruence w e
+  have stand := (normalized (5*e-8*s)).1
+  have fold := (normalized (5*e-12*s)).2
+  change (5 : Int) ∣ coefficient (standardTracePolynomial power) (5*e-8*s+8*s)+
+    (if 5*e-8*s = 2*s then 1 else 0) at stand
+  change (5 : Int) ∣ coefficient (foldedTracePolynomial power) (5*e-12*s+12*s)-
+    ((if 5*e-12*s = 3*s then 1 else 0)-(if 5*e-12*s = -2*s then 1 else 0)) at fold
+  simp only [Int.sub_add_cancel, show 5*e-8*s = 2*s ↔ e = 2*s by omega] at stand
+  simp only [Int.sub_add_cancel, show 5*e-12*s = 3*s ↔ e = 3*s by omega,
+    show 5*e-12*s = -2*s ↔ e = 2*s by omega] at fold
+  exact ⟨by
+    have div := Int.dvd_sub stand frobenius.1
+    change (5 : Int) ∣
+      coefficient (standardTracePolynomial power) (5*e)+(if e = 2*s then 1 else 0)-
+        (coefficient (standardTracePolynomial power) (5*e)-coefficient (standardTracePolynomial w) e) at div
+    omega, by
+    have div := Int.dvd_sub fold frobenius.2
+    change (5 : Int) ∣
+      coefficient (foldedTracePolynomial power) (5*e)-
+        ((if e = 3*s then 1 else 0)-(if e = 2*s then 1 else 0))-
+        (coefficient (foldedTracePolynomial power) (5*e)-coefficient (foldedTracePolynomial w) e) at div
+    omega⟩
+
 end LaurentCoefficients
 
 end Jones.TL₄

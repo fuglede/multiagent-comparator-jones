@@ -125,6 +125,23 @@ theorem laurentCoefficient_ofPolynomial (p : Polynomial) :
   intro t ht
   exact (congrFun (ofPolynomial p).property.choose_spec (⟨t,ht⟩ : Parameter)).symm
 
+theorem laurentCoefficient_add (a b : Laurent) (e : Int) :
+    laurentCoefficient (a+b) e = laurentCoefficient a e+laurentCoefficient b e := by
+  obtain ⟨p,hp⟩ := a.property
+  obtain ⟨q,hq⟩ := b.property
+  have ap : a = ofPolynomial p := ext_value fun t => congrFun hp t
+  have bq : b = ofPolynomial q := ext_value fun t => congrFun hq t
+  have sum : a+b = ofPolynomial (addShift p q 0 1) := by
+    rw [ap,bq]
+    apply ext_value
+    intro t
+    change evaluate t.val p+evaluate t.val q = evaluate t.val (addShift p q 0 1)
+    rw [evaluate_addShift _ t.property]
+    simp [Rat.one_mul]
+  rw [sum,ap,bq,laurentCoefficient_ofPolynomial,laurentCoefficient_ofPolynomial,
+    laurentCoefficient_ofPolynomial,coefficient_addShift]
+  simp
+
 theorem laurentCoefficient_int_mul (c : Int) (p : Laurent) (e : Int) :
     laurentCoefficient ((Int.cast c : Laurent)*p) e = c*laurentCoefficient p e := by
   obtain ⟨q,hq⟩ := p.property

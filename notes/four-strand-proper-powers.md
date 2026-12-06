@@ -295,3 +295,24 @@ The conjugacy transport, mirror step, uniform-sign detection, and
 seven-crossing lower bound passed targeted kernel replay at Lean
 4.36.0. Their axiom audits use only Comparator-permitted axioms.
 Task lint and whitespace checks passed.
+
+## Trace residues of the fifth-power seed
+
+The normalized trace constraints also determine the residue of every
+coefficient of the seed itself. For a unit-Jones knot closure of
+`Delta^(-4*s) w^5`, where `s = ±1` is the closure writhe, the standard
+seed trace is `-t^(2*s)` modulo five. The folded seed trace is
+`t^(3*s) - t^(2*s)` modulo five. These identities hold for every seed
+length and either crossing sign.
+
+For both trace matrices, the difference between the trace of the fifth
+power and the fifth power of the trace is divisible by five over the
+integer Laurent ring. The fifth power of a Laurent polynomial reduces
+modulo five to the same polynomial with degrees multiplied by five.
+Comparing coefficients in degrees `5*e` transfers the existing
+normalized power constraints to the seed. The proof uses exact ring
+identities and integer divisibility.
+
+The new modules and their affected dependencies compiled with Lean
+4.36.0. The residue theorem and its public ingredients use only the
+Comparator-permitted axioms.
