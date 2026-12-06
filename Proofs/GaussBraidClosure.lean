@@ -24,6 +24,36 @@ private def crossingVisit (entry : Crossing n × Nat) (right : Bool) : Event :=
 def crossingVisits (entry : Crossing n × Nat) : Code :=
   [crossingVisit entry false,crossingVisit entry true]
 
+/-- A crossing meets the two columns at the ends of its gap. -/
+def touchesColumn (crossing : Crossing n) (column : Nat) : Prop :=
+  column = crossing.index.val ∨ column = crossing.index.val+1
+
+/-- The visit of a strand entering a row at the given column. -/
+def visitAt (entry : Crossing n × Nat) (column : Nat) : Code :=
+  if column = entry.1.index.val then [crossingVisit entry false]
+  else if column = entry.1.index.val+1 then [crossingVisit entry true]
+  else []
+
+theorem visitAt_eq_nil_iff (entry : Crossing n × Nat) (column : Nat) :
+    visitAt entry column = [] ↔ ¬ touchesColumn entry.1 column := by
+  by_cases left : column = entry.1.index.val <;> by_cases right : column = entry.1.index.val+1 <;>
+    simp [visitAt,touchesColumn,left,right]
+
+theorem visitAt_label (entry : Crossing n × Nat) (column : Nat) {event : Event}
+    (member : event ∈ visitAt entry column) : event.crossing = entry.2 := by
+  unfold visitAt at member
+  split at member
+  · cases List.mem_singleton.mp member; rfl
+  · split at member
+    · cases List.mem_singleton.mp member; rfl
+    · contradiction
+
+/-- Read one strand from its initial column, updating the column at each row. -/
+def strandVisits : List (Crossing n × Nat) → Nat → Code
+  | [],_ => []
+  | entry::rest,column =>
+    visitAt entry column ++ strandVisits rest (swap entry.1.index.val column)
+
 private def StrandTrace.cross (trace : StrandTrace) (entry : Crossing n × Nat) : StrandTrace :=
   let i := entry.1.index.val
   let left := trace.origins[i]!
@@ -246,6 +276,57 @@ private theorem cross_valid (trace : StrandTrace) (entry : Crossing n × Nat)
     have again := congrArg (swap entry.1.index.val) old
     simpa only [follow,List.foldl_cons,List.foldl_nil,swap_involutive] using again
 
+private theorem cross_visits_at (trace : StrandTrace) (entry : Crossing n × Nat)
+    (valid : TraceValid (n+1) trace) (j : Nat) (inside : j < n+1) :
+    (trace.cross entry).visits[trace.origins[j]!]!.reverse =
+      trace.visits[trace.origins[j]!]!.reverse ++ visitAt entry j := by
+  let i := entry.1.index.val
+  let left := trace.origins[i]!
+  let right := trace.origins[i+1]!
+  let origin := trace.origins[j]!
+  let visits := trace.visits
+  let a := crossingVisit entry false
+  let b := crossingVisit entry true
+  have hi : i < n+1 := by have := entry.1.index.isLt; omega
+  have hi' : i+1 < n+1 := by have := entry.1.index.isLt; omega
+  have apart : left ≠ right := fun same => by have eq := valid.origin_inj hi hi' same; omega
+  have leftBound : left < visits.size := valid.visits_size ▸ valid.origin_lt i hi
+  have rightBound : right < visits.size := valid.visits_size ▸ valid.origin_lt (i+1) hi'
+  change (((visits.set! left (a :: visits[left]!)).set! right (b :: visits[right]!))[origin]!).reverse = _
+  by_cases onLeft : j = i
+  · have same : origin = left := congrArg (fun k : Nat => trace.origins[k]!) onLeft
+    rw [same,Array.getElem!_set!_ne _ _ _ _ apart.symm,Array.getElem!_set!_self _ _ _ leftBound,
+      List.reverse_cons]
+    change visits[left]!.reverse ++ [a] = visits[origin]!.reverse ++ visitAt entry j
+    rw [same]
+    simp [visitAt,onLeft,i,a]
+  · by_cases onRight : j = i+1
+    · have same : origin = right := congrArg (fun k : Nat => trace.origins[k]!) onRight
+      rw [same,Array.getElem!_set!_self _ _ _ (by simpa using rightBound),List.reverse_cons]
+      change visits[right]!.reverse ++ [b] = visits[origin]!.reverse ++ visitAt entry j
+      rw [same]
+      simp [visitAt,onRight,i,b]
+    · have first : left ≠ origin := fun same => onLeft (valid.origin_inj hi inside same).symm
+      have second : right ≠ origin := fun same => onRight (valid.origin_inj hi' inside same).symm
+      rw [Array.getElem!_set!_ne _ _ _ _ second,Array.getElem!_set!_ne _ _ _ _ first]
+      change visits[origin]!.reverse = visits[origin]!.reverse ++ visitAt entry j
+      simp [visitAt,onLeft,onRight,i]
+
+private theorem fold_strandVisits (entries : List (Crossing n × Nat)) (trace : StrandTrace)
+    (valid : TraceValid (n+1) trace) (j : Nat) (inside : j < n+1) :
+    (entries.foldl StrandTrace.cross trace).visits[trace.origins[j]!]!.reverse =
+      trace.visits[trace.origins[j]!]!.reverse ++ strandVisits entries j := by
+  induction entries generalizing trace j with
+  | nil => simp [strandVisits]
+  | cons entry rest ih =>
+    let k := swap entry.1.index.val j
+    have same : (trace.cross entry).origins[k]! = trace.origins[j]! := by
+      rw [cross_origins_at _ _ valid.origins_size]
+      exact congrArg (fun i => trace.origins[i]!) (swap_involutive _ _)
+    have moved := ih (trace.cross entry) (cross_valid trace entry valid) k (follow_valid [entry.1.index] j inside)
+    rw [same,cross_visits_at trace entry valid j inside] at moved
+    simpa only [List.foldl_cons,strandVisits,List.append_assoc,k] using moved
+
 private theorem flatten_set_cons (lists : List Code) (i : Nat) (hi : i < lists.length) (e : Event) :
     ((lists.set i (e :: lists[i])).flatten).Perm (e :: lists.flatten) := by
   induction lists generalizing i with
@@ -358,7 +439,7 @@ theorem braidCode_length {b : Braid} {labels : List Nat} {code : Code}
   have labelSize := ((braidCode_isSome_iff b labels).mp (by simp [found])).1
   rw [(braidCode_perm_crossingVisits found).length_eq,size,List.length_zip,labelSize,Nat.min_self]
 
-private theorem crossingVisits_label (entry : Crossing n × Nat) {e : Event} (mem : e ∈ crossingVisits entry) :
+theorem crossingVisits_label (entry : Crossing n × Nat) {e : Event} (mem : e ∈ crossingVisits entry) :
     e.crossing = entry.2 := by
   simp only [crossingVisits,List.mem_cons,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl <;> rfl
@@ -423,6 +504,41 @@ theorem braidCode_wellFormed {b : Braid} {labels : List Nat} {code : Code}
     exact counts.1.2
   · rw [label,same.length_eq]
     rfl
+
+/-- A successful read concatenates the individual strand visits in the
+order of the closure orbit of column zero. -/
+theorem braidCode_eq_strandVisits {b : Braid} {labels : List Nat} {code : Code}
+    (found : braidCode b labels = some code) : code =
+      (orbitPrefix (follow (b.word.map Crossing.index)) 0 (b.gaps+1)).flatMap
+        (strandVisits (b.word.zip labels)) := by
+  have ⟨size,nodup,knot⟩ := (braidCode_isSome_iff b labels).mp (by simp [found])
+  let indices := b.word.map Crossing.index
+  let entries := b.word.zip labels
+  let start := StrandTrace.start (b.gaps+1)
+  let trace := entries.foldl StrandTrace.cross start
+  let next (i : Nat) := (inverseOrigins trace.origins (b.gaps+1))[i]!
+  have route := visits_agree indices next (traceDestinations_at b labels size) (start := 0) (by omega) (b.gaps+1)
+  have full : (orbitPrefix (follow indices) 0 (b.gaps+1)).Nodup ∧
+      iterateFrom (follow indices) 0 (b.gaps+1) = 0 := by
+    apply (fullOrbit_iff_cycleCount_one indices).mpr
+    rw [← componentCount_eq_cycleCount b.word]
+    exact knot
+  rw [braidCode,ite_eq_left ⟨size,nodup⟩] at found
+  change (if (orbitPrefix next 0 (b.gaps+1)).Nodup ∧ iterateFrom next 0 (b.gaps+1) = 0 then
+    some ((orbitPrefix next 0 (b.gaps+1)).flatMap fun i => trace.visits[i]!.reverse) else none) = some code at found
+  rw [route.1,route.2,ite_eq_left full,Option.some.injEq] at found
+  rw [← found]
+  simp only [List.flatMap_def]
+  congr 1
+  apply List.map_inj_left.mpr
+  intro j member
+  have inside := List.mem_range.mp ((orbitPrefix_perm_range indices full.1).mem_iff.mp member)
+  have read := fold_strandVisits entries start (start_valid (b.gaps+1)) j inside
+  rw [start_origins_at _ _ inside] at read
+  have initial : start.visits[j]! = [] := by
+    change (Array.replicate (b.gaps+1) ([] : Code))[j]! = []
+    rw [getElem!_pos (Array.replicate (b.gaps+1) ([] : Code)) j (by simpa),Array.getElem_replicate]
+  simpa only [initial,List.reverse_nil,List.nil_append] using read
 
 /-- A word of nonzero signed one-based generator numbers. -/
 def ofSignedWord (gaps : Nat) (w : List Int) : Option Braid := do

@@ -1479,3 +1479,33 @@ proof modules passed targeted kernel replay. The axiom audit found only
 A checked Gauss code can now supply the knot hypothesis used by the
 challenge. The general implication from planar reduction to Markov
 equivalence remains open in the development.
+
+## Markov reduction of curls in closed-braid Gauss codes
+
+`GaussBraidClosure.lean` identifies the executable code with the
+concatenation of individual strand visits along the closure circuit.
+Within one strand's visit list, crossing labels are distinct. If a checked
+curl has two adjacent visits of the same crossing, the visits must be
+the last on one strand and the first on its closure successor. The column
+joining those strands meets only that crossing. An interior column meets
+two gaps, and every gap of a knot braid occurs. The column is therefore
+outer and its crossing is a singleton generator.
+
+`GaussBraidCurl.lean` uses the singleton theorem to prove a Markov
+equivalence that removes one strand and one crossing for every such
+curl. Its executable lift locates the marked crossing, tries the two
+end destabilizations, and reads the resulting Gauss code. Each successful
+lift carries the Markov proof and a check that the new code agrees with
+the planar deletion up to labels and the cyclic starting visit.
+
+The executable Lean survey checked 3,442 curls in 2,819 knot braids
+among 10,760 words with at most four strands and five crossings. The
+lift matched every checked endpoint. Separate kernel examples exercised
+both end destabilizations. The six changed proof modules passed targeted
+kernel replay, and the axiom audit found only the permitted axioms. The
+general width reduction is a theorem. Coverage of the executable endpoint
+matcher is verified on the stated finite survey.
+
+```sh
+lake env lean --run scripts/check-gauss-braid-curls.lean
+```

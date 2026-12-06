@@ -50,7 +50,7 @@ private theorem mem_orbitPrefix (f : Nat → Nat) (x k y : Nat) :
       | zero => exact Or.inl he.symm
       | succ j => exact Or.inr ⟨j,by omega,he⟩
 
-private theorem iterateFrom_step (f : Nat → Nat) (x k : Nat) :
+theorem iterateFrom_step (f : Nat → Nat) (x k : Nat) :
     iterateFrom f (f x) k = f (iterateFrom f x k) := by
   induction k generalizing x with
   | zero => rfl

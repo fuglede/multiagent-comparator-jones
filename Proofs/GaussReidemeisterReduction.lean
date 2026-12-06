@@ -101,6 +101,16 @@ def Move.apply (g : Code) : Move → Option Code
     let a := g.toArray
     if triangleAt a i j k then some (swapNext (swapNext (swapNext a i) j) k).toList else none
 
+theorem curl_adjacent_visits {g h : Code} {label : Nat} (checked : (Move.curl label).apply g = some h) :
+    ∃ a b : Event, (a,b) ∈ g.zip (g.drop 1 ++ g.take 1) ∧ a.crossing = label ∧ b.crossing = label := by
+  simp only [Move.apply] at checked
+  split at checked
+  · rename_i curl
+    obtain ⟨⟨a,b⟩,member,visits⟩ := List.any_eq_true.mp curl
+    simp only [Bool.and_eq_true,beq_iff_eq] at visits
+    exact ⟨a,b,member,visits.1.1,visits.1.2⟩
+  · contradiction
+
 private theorem label_beq (f : Nat → Nat) (inj : Function.Injective f) (a b : Nat) :
     (f a == f b) = (a == b) := by
   apply Bool.eq_iff_iff.mpr
