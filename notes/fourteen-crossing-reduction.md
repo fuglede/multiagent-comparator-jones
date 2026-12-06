@@ -278,3 +278,11 @@ The `[2,4,5,3]` enumeration reuses the 351 three-generator stems and
 use mixed-endpoint flypes. Lean checks the lowerings, replay codes, and
 packed rejection of signings outside the replay tables. The reduction
 now leaves 18 five-strand profiles.
+
+## Profile `[5,4,2,3]`
+
+Lean covers the unsigned orders with 119 symmetric cyclic lowerings and
+48 retained orders. The 64 Artin and 24 band shortenings cover every
+signing of a retained order that survives the packed Jones test. The
+stem batches reuse 144 checked three-generator stems and five last traces.
+The fourteen-crossing reduction now leaves 17 five-strand profiles.
