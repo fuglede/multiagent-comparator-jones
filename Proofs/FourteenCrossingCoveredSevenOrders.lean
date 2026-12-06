@@ -1,3 +1,8 @@
+import Proofs.FourteenCrossingSevenAdditionalSignings
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order0Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order1Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order2Cover
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order4Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order14Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order16Cover
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order27Cover
@@ -22,15 +27,23 @@ private structure CoveredOrder where
     w ∈ signedPackedCandidates 6 order (loweringHints (decodeIndices 6 order)) →
     IsKnot ⟨6,w⟩ → jonesCoefficient ⟨6,w⟩ = oneCoefficient → IsUnknot ⟨6,w⟩
 
-private def certificate (order : List Nat) (pending : List (BraidWord 6)) (empty : pending = [])
+private def certificate (order : List Nat) (pending : List (BraidWord 6))
+    (checked : pending.all certifiedWords.contains = true)
     (reduces : ∀ {w : BraidWord 6},
       w ∈ signedPackedCandidates 6 order (loweringHints (decodeIndices 6 order)) →
       IsKnot ⟨6,w⟩ → jonesCoefficient ⟨6,w⟩ = oneCoefficient →
         IsUnknot ⟨6,w⟩ ∨ w ∈ pending) : CoveredOrder := by
-  subst pending
-  exact ⟨order, fun eligible knot unit => (reduces eligible knot unit).resolve_right List.not_mem_nil⟩
+  refine ⟨order, fun {w} eligible knot unit => ?_⟩
+  rcases reduces eligible knot unit with unknotted | listed
+  · exact unknotted
+  · have member := List.contains_iff_mem.mp (List.all_eq_true.mp checked w listed)
+    exact detects ⟨6,w⟩ (List.mem_map_of_mem member) knot unit
 
 private def coveredTable : List CoveredOrder := [
+  certificate Order0.order Order0.pending (by decide +kernel) Order0.reduces,
+  certificate Order1.order Order1.pending (by decide +kernel) Order1.reduces,
+  certificate Order2.order Order2.pending (by decide +kernel) Order2.reduces,
+  certificate Order4.order Order4.pending rfl Order4.reduces,
   certificate Order14.order Order14.pending rfl Order14.reduces,
   certificate Order16.order Order16.pending rfl Order16.reduces,
   certificate Order27.order Order27.pending rfl Order27.reduces,

@@ -14,9 +14,10 @@ def replays : List SevenShortening := [
     .fixed 6 [.cycle 13, .exposeCycle 1], .fixed 6 [.cycle 0, .braid 0 0 9], .trim 1 true]⟩
 ]
 
-def pending : List (BraidWord 6) := [
+def pendingSigning : BraidWord 6 :=
   [p 0, m 1, p 0, m 1, p 2, m 1, p 3, m 2, p 3, m 4, p 3, p 5, m 4, p 5]
-]
+
+def pending : List (BraidWord 6) := [pendingSigning]
 
 def codes : List Nat := sevenShorteningCodes replays pending
 

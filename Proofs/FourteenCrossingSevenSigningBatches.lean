@@ -43,6 +43,7 @@ inductive SevenReplay where
       (edits : List BandMarkovReplay.Edit)
   | reverse (replay : SevenReplay)
   | mirror (replay : SevenReplay)
+  | reflect (replay : SevenReplay)
 
 structure SevenShortening where
   source : BraidWord 6
@@ -55,6 +56,7 @@ def SevenReplay.check (source : BraidWord 6) : SevenReplay → Bool
     BandMarkovReplay.checkFrom input conjugator seed shorteningTarget edits
   | .reverse replay => replay.check source.reverse
   | .mirror replay => replay.check (source.map Crossing.mirror)
+  | .reflect replay => replay.check (source.map HorizontalReflection.reflectCrossing)
 
 def SevenShortening.check (entry : SevenShortening) : Bool := entry.replay.check entry.source
 
@@ -96,6 +98,11 @@ private theorem SevenReplay.sound (replay : SevenReplay) (source : BraidWord 6)
         ThreeStrand.jonesCoefficient_mirror source e]
       simp [show jonesCoefficient b = oneCoefficient from unit, oneCoefficient]
     exact ih (source.map Crossing.mirror) checked mirrorKnot mirrorUnit
+  | reflect replay ih =>
+    let b : Braid := ⟨6,source⟩
+    apply (isUnknot_reflectWord_iff b).mp
+    exact ih (source.map HorizontalReflection.reflectCrossing) checked (knot_reflect knot)
+      ((HorizontalReflection.jonesCoefficient_reflect source).trans unit)
 
 theorem SevenShortening.sound (entry : SevenShortening) (checked : entry.check = true)
     (knot : IsKnot ⟨6,entry.source⟩) (unit : jonesCoefficient ⟨6,entry.source⟩ = oneCoefficient) :

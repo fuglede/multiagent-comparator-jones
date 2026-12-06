@@ -196,3 +196,21 @@ The packed checks compare each remaining signing against the stored word
 codes and verify the residue test in slices of a checked sign-mask list.
 Lean 4.36.0 verifies the data, the completed covers, and the registry with
 only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Additional seven-strand signed covers
+
+Lean checks nine more shortenings from conjugate band presentations of
+reflected, mirrored, or reversed words. The replay registry now certifies
+286 signings. The signed covers of `Order0`, `Order1`, `Order2`, and `Order4`
+use the registry to resolve any signings left by their packed checks.
+Fifteen of the 36 orders now have complete covers, leaving 21 orders in
+`SevenFrontier.uncertifiedOrders`.
+
+The signed cover for `Order22` leaves a single signing. In one-based signed
+generator notation it is `[1,-2,1,-2,3,-2,4,-3,4,-5,4,6,-5,6]`.
+`Order22.reduces_to_single_signing` proves that every eligible knot signing
+with Jones coefficient one either is an unknot or equals this word.
+
+Lean 4.36.0 verifies the new replays, the signing slices, the catalog counts
+and distinctness, and the global reduction. The audited theorems use only
+`propext`, `Classical.choice`, and `Quot.sound`.

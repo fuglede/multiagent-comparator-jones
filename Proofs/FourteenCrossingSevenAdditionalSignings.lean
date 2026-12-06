@@ -35,14 +35,23 @@ import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order33Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order34Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.Order35Data
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay0
-import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay8
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay1
-import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay24
-import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay14
-import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay29
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay8
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay13
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay14
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay15
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay20
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay24
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay29
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay31
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay32
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay33
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay34
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay35
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay39
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay42
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay43
+import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay44
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay46
 import Proofs.FourteenCrossingProfiles.SevenFrontierChecks.DualReplay53
 
@@ -58,8 +67,10 @@ private def additionalReplays : List SevenShortening :=
   Order20.replays ++ Order21.replays ++ Order22.replays ++ Order23.replays ++ Order24.replays ++
   Order25.replays ++ Order26.replays ++ Order27.replays ++ Order28.replays ++ Order29.replays ++
   Order30.replays ++ Order31.replays ++ Order32.replays ++ Order33.replays ++ Order34.replays ++
-  Order35.replays ++ [dualReplay0, dualReplay8, dualReplay1, dualReplay24, dualReplay14,
-  dualReplay29, dualReplay13, dualReplay33, dualReplay43, dualReplay46, dualReplay53]
+  Order35.replays ++ [dualReplay0, dualReplay1, dualReplay8, dualReplay13, dualReplay14,
+  dualReplay15, dualReplay20, dualReplay24, dualReplay29, dualReplay31, dualReplay32, dualReplay33,
+  dualReplay34, dualReplay35, dualReplay39, dualReplay42, dualReplay43, dualReplay44, dualReplay46,
+  dualReplay53]
 
 private theorem additionalReplays_checked : additionalReplays.all SevenShortening.check = true := by
   simp only [additionalReplays, List.all_append, List.all_cons, List.all_nil,
@@ -72,16 +83,21 @@ private theorem additionalReplays_checked : additionalReplays.all SevenShortenin
     Order24.checkedReplays, Order25.checkedReplays, Order26.checkedReplays, Order27.checkedReplays,
     Order28.checkedReplays, Order29.checkedReplays, Order30.checkedReplays, Order31.checkedReplays,
     Order32.checkedReplays, Order33.checkedReplays, Order34.checkedReplays, Order35.checkedReplays,
-    dualReplay0_checked, dualReplay8_checked, dualReplay1_checked, dualReplay24_checked,
-    dualReplay14_checked, dualReplay29_checked, dualReplay13_checked, dualReplay33_checked,
-    dualReplay43_checked, dualReplay46_checked, dualReplay53_checked]
+    dualReplay0_checked, dualReplay1_checked, dualReplay8_checked, dualReplay13_checked,
+    dualReplay14_checked, dualReplay15_checked, dualReplay20_checked, dualReplay24_checked,
+    dualReplay29_checked, dualReplay31_checked, dualReplay32_checked, dualReplay33_checked,
+    dualReplay34_checked, dualReplay35_checked, dualReplay39_checked, dualReplay42_checked,
+    dualReplay43_checked, dualReplay44_checked, dualReplay46_checked, dualReplay53_checked]
   rfl
 
-def certifiedSignings : List Braid := additionalReplays.map fun entry => ⟨6,entry.source⟩
+def certifiedWords : List (BraidWord 6) := additionalReplays.map SevenShortening.source
+
+def certifiedSignings : List Braid := certifiedWords.map fun w => ⟨6,w⟩
 
 theorem detects (b : Braid) (listed : b ∈ certifiedSignings)
     (knot : IsKnot b) (unit : jonesCoefficient b = oneCoefficient) : IsUnknot b := by
-  obtain ⟨entry, member, rfl⟩ := List.mem_map.mp listed
+  obtain ⟨w, wordListed, rfl⟩ := List.mem_map.mp listed
+  obtain ⟨entry, member, rfl⟩ := List.mem_map.mp wordListed
   exact entry.sound (List.all_eq_true.mp additionalReplays_checked _ member) knot unit
 
 end Jones.FourteenCrossing.SevenFrontier
