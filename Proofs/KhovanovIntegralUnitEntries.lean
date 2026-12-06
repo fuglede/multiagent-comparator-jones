@@ -71,6 +71,24 @@ private theorem integralSpecialization_basis_eq (s t : State word) :
   change ((states word).map (fun u => (if s == u then (1 : Int) else 0) * f u)).sum = f s
   simp only [entry,sum_delta_int (states word) (ConcreteCube.states_nodup word) s (mem_states s)]
 
+/-- Evaluate one integral matrix entry directly from the signed
+saddles between its source and target. -/
+def integralSpecializationBasisEntry (s t : State word) : Int :=
+  ((List.finRange word.length).map fun i =>
+    (if BarNatanConcreteSaddles.edgeCoefficient FourTailFaces.saddleRule i s t
+      then CubeSigns.edgeSign s.bits i else 0) +
+    UnreducedCube.signedReducedCorrectionCoefficient i s t).sum
+
+theorem integralSpecializationBasisEntry_eq (s t : State word) :
+    integralSpecializationBasisEntry s t =
+      RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t := by
+  rw [integralSpecialization_basis_eq,integralSpecializationBasisEntry]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro i _
+  rw [signedEdge_eq_integral,count_ordinary]
+  split <;> simp
+
 /-- Every nonzero entry comes from a single enabled saddle. -/
 theorem integralSpecialization_basis_of_nonzero (s t : State word)
     (nonzero : RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t ≠ 0) :

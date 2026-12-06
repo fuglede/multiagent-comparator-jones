@@ -1714,3 +1714,37 @@ with odd denominator three. A four-source example coupling
 two nonzero targets has threshold two. A signed cycle with
 inconsistent signs passes the support check and has threshold
 one, illustrating the role of solvability modulo four.
+
+## Balanced zero-target pair relations
+
+The sign graph uses two copies of each source. A pair
+relation joins equal sign copies for opposite coefficients
+and opposite sign copies for equal coefficients. If no
+component contains both copies of a source, ordering the
+components gives a consistent choice of source signs.
+[Signed relation checker](../Proofs/TwoPowerCongruenceBalancedRelations.lean)
+
+A mod-two solution has equal parities across each unit pair.
+Multiplying each parity by its chosen source sign gives an
+exact solution on the homogeneous rows. The separation
+argument assembles these vectors with an odd denominator
+and lifts the binary canonical class to the rational
+filtration. In narrow rank five within diagonal width four,
+passing the balanced pair check at cutoff two in both
+orientations certifies filtration agreement.
+[Braid filtration certificate](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+The braid checker evaluates each matrix entry directly from
+the saddles between the given source and target. Lean checks
+this value against integral specialization on the source
+basis vector. The direct evaluator completed four cutoff
+checks in under two seconds in a bounded probe including
+the negative trefoil, a stabilized cancellation, and the
+figure-eight knot.
+[Direct matrix entries](../Proofs/KhovanovIntegralUnitEntries.lean)
+
+Targeted Lean 4.36.0 builds and kernel replay checked the
+affected modules and mirror dependents. Bounded cases cover
+a balanced three-source system with odd denominator three,
+an inconsistent pair cycle, and a zero leaf removed by
+pruning. The new theorems use only permitted axioms.

@@ -351,6 +351,17 @@ private abbrev lowerTarget (b : Braid) (cutoff : Int) :
   let target := coordinates (canonicalLowerTargets b cutoff)
   fun i => canonicalVectorValue b.word (target i)
 
+private def lowerSaddleMatrix (b : Braid) (cutoff : Int) :
+    Fin (canonicalLowerTargets b cutoff).length → Fin (canonicalLowerSources b cutoff).length → Int :=
+  let target := coordinates (canonicalLowerTargets b cutoff)
+  let source := coordinates (canonicalLowerSources b cutoff)
+  fun i s => IntegralIdempotents.integralSpecializationBasisEntry (source s) (target i)
+
+private theorem lowerSaddleMatrix_eq (b : Braid) (cutoff : Int) :
+    lowerSaddleMatrix b cutoff = lowerMatrix b cutoff := by
+  funext i s
+  exact IntegralIdempotents.integralSpecializationBasisEntry_eq _ _
+
 /-- Compute a list accepted by the boundary checker (left) or by the
 obstruction checker (right). Both lists use the order of the braid states
 specified by the corresponding checker. -/
@@ -644,6 +655,11 @@ def checkCanonicalLowerPrunedZeroTargetSingleSourceRows (b : Braid) (cutoff : In
 sources and their components separate the nonzero canonical rows. -/
 def checkCanonicalLowerPrunedSeparatedZeroTargetPairs (b : Braid) (cutoff : Int) : Bool :=
   TwoPowerCongruence.checkPrunedSeparatedZeroTargetPairs (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+/-- Check separation and sign balance of the surviving zero-target
+pair relations. -/
+def checkCanonicalLowerPrunedBalancedSeparatedZeroTargetPairs (b : Braid) (cutoff : Int) : Bool :=
+  TwoPowerCongruence.checkPrunedBalancedSeparatedZeroTargetPairs (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
 
 theorem canonicalLowerCongruenceThreshold_none_of_pruned_separated_zero_target_pairs (b : Braid) (cutoff : Int)
     (checked : checkCanonicalLowerPrunedSeparatedZeroTargetPairs b cutoff = true)
@@ -952,6 +968,42 @@ theorem rationalCanonicalClassAbove_of_pruned_separated_zero_target_pairs (b : B
   obtain ⟨z,high,closed,odd⟩ := (canonicalLowerCongruenceThreshold_none_iff b knot cutoff).mp none
   exact rationalClassAbove_of_odd_integral_cycle b cutoff z closed high odd
 
+/-- Balanced separated zero-target relations lift the binary canonical
+class to the rational filtration at the same cutoff. -/
+theorem rationalCanonicalClassAbove_of_pruned_balanced_separated_zero_target_pairs
+    (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (checked : checkCanonicalLowerPrunedBalancedSeparatedZeroTargetPairs b cutoff = true)
+    (binary : Reduction.canonicalClassAbove b cutoff) : rationalCanonicalClassAbove b cutoff := by
+  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff 0).mp
+    ((canonicalAboveModTwoPower_one_iff b knot cutoff).mpr binary)
+  have checkMatrix : TwoPowerCongruence.checkPrunedBalancedSeparatedZeroTargetPairs
+      (lowerMatrix b cutoff) (lowerTarget b cutoff) = true := by
+    simpa only [checkCanonicalLowerPrunedBalancedSeparatedZeroTargetPairs,lowerSaddleMatrix_eq] using checked
+  have none : canonicalLowerCongruenceThreshold b cutoff = none :=
+    TwoPowerCongruence.threshold_none_of_checkPrunedBalancedSeparatedZeroTargetPairs
+      (lowerMatrix b cutoff) (lowerTarget b cutoff) checkMatrix (lowerMatrix_unit b cutoff)
+      (fun i nonzero => by have bound := lowerTarget_unit b cutoff i; omega)
+      ((canonicalLowerBoundaryModTwoPower_iff_soluble b knot cutoff 1).mp lower)
+  obtain ⟨z,high,closed,odd⟩ := (canonicalLowerCongruenceThreshold_none_iff b knot cutoff).mp none
+  exact rationalClassAbove_of_odd_integral_cycle b cutoff z closed high odd
+
+private theorem rank_five_width_four_filtration_agreement_of_oriented_lift
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (lift : ∀ c : Braid, IsKnot c → (c = b ∨ c = MirrorCube.mirror b) →
+      Reduction.canonicalClassAbove c 2 → rationalCanonicalClassAbove c 2) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  apply Classical.byContradiction
+  intro disagreement
+  obtain ⟨c,knotC,orientation,_,_,_,level,threshold,_,_⟩ :=
+    (rank_five_width_four_discrepancy_iff_positive_orientation b knot unit rank ten lo bounds).mp disagreement
+  have high := (rationalCanonicalClassAbove_iff c knotC 2).mp
+    (lift c knotC orientation ((threshold 2).mpr (Int.le_refl _)))
+  rw [level] at high
+  omega
+
 /-- In the narrow rank-five setting, verifying the sparse zero-target
 condition at cutoff two in both orientations yields filtration agreement. -/
 theorem rank_five_width_four_filtration_agreement_of_pruned_zero_target_single_sources
@@ -962,17 +1014,28 @@ theorem rank_five_width_four_filtration_agreement_of_pruned_zero_target_single_s
     (checked : checkCanonicalLowerPrunedZeroTargetSingleSourceRows b 2 = true)
     (checkedMirror : checkCanonicalLowerPrunedZeroTargetSingleSourceRows (MirrorCube.mirror b) 2 = true) :
     ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
-  apply Classical.byContradiction
-  intro disagreement
-  obtain ⟨c,knotC,orientation,_,_,_,level,threshold,_,_⟩ :=
-    (rank_five_width_four_discrepancy_iff_positive_orientation b knot unit rank ten lo bounds).mp disagreement
+  apply rank_five_width_four_filtration_agreement_of_oriented_lift b knot unit rank ten lo bounds
+  intro c knotC orientation binary
   have checkedC : checkCanonicalLowerPrunedZeroTargetSingleSourceRows c 2 = true :=
     orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
-  have high := (rationalCanonicalClassAbove_iff c knotC 2).mp
-    (rationalCanonicalClassAbove_of_pruned_zero_target_single_sources c knotC 2 checkedC
-      ((threshold 2).mpr (Int.le_refl _)))
-  rw [level] at high
-  omega
+  exact rationalCanonicalClassAbove_of_pruned_zero_target_single_sources c knotC 2 checkedC binary
+
+/-- In rank five within diagonal width four, the signed pair check
+at cutoff two in both orientations yields filtration agreement. -/
+theorem rank_five_width_four_filtration_agreement_of_pruned_balanced_separated_zero_target_pairs
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (checked : checkCanonicalLowerPrunedBalancedSeparatedZeroTargetPairs b 2 = true)
+    (checkedMirror :
+      checkCanonicalLowerPrunedBalancedSeparatedZeroTargetPairs (MirrorCube.mirror b) 2 = true) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  apply rank_five_width_four_filtration_agreement_of_oriented_lift b knot unit rank ten lo bounds
+  intro c knotC orientation binary
+  have checkedC : checkCanonicalLowerPrunedBalancedSeparatedZeroTargetPairs c 2 = true :=
+    orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
+  exact rationalCanonicalClassAbove_of_pruned_balanced_separated_zero_target_pairs c knotC 2 checkedC binary
 
 /-- In the positive scalar discrepancy, the computed threshold is
 the exponent of the cyclic two-primary upper cohomology. -/
