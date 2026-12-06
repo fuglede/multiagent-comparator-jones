@@ -776,10 +776,9 @@ bracket `-A^9` and verifies a circuit through all 128 vertices. The
 circuit gives one component and writhe three for the 31-crossing
 diagram. The normalized coefficient function is `oneCoefficient`.
 
-The knot type is unresolved. Small finite
-coloring searches gave no nontriviality certificate. The exact
-candidate concerns the clasp diagram model, and the proof of the
-unrestricted challenge remains open.
+Small finite coloring searches gave no nontriviality certificate.
+The original clasp diagram now has the Reidemeister certificate
+described below. The unrestricted challenge remains open.
 
 The three-block exclusion, Laurent transfer, and unit-diagram
 certificate passed targeted kernel replay. The axiom audit found
@@ -794,7 +793,7 @@ trace the boundary and check the turns in the local half-edge orders.
 clasp diagram, checks its single circuit and unit Jones polynomial, and
 replays 28 moves to the empty Gauss code. The certificate is in the
 diagram model. Transport to the challenge's Markov equivalence relation
-and the knot type of the original 31-crossing representative remain open.
+remains open.
 Targeted kernel replay and the permitted-axiom audit passed for the
 reduction and its unit Jones coefficient.
 
@@ -902,3 +901,26 @@ Markov equivalent to the original braid. Targeted kernel replay and
 the permitted-axiom audit passed. The number of factors measures the
 band presentation, and the Markov equivalence to the unknot is still
 unresolved.
+
+## Reidemeister reduction of the original clasp
+
+An executable Lean search removed runs of consecutive overpasses or
+underpasses from the Gauss circuit and routed each removed arc through
+the planar faces of the remaining diagram. It checked the oriented
+crossing signs and the Euler characteristic of the resulting code.
+The search reached the empty code in 17 stages. A second Lean search
+replayed each proposed replacement using the local checker.
+
+`GaussReidemeisterEquivalence.lean` checks forward local moves, inverse
+curls, and cyclic changes of the starting visit. An inverse curl is
+accepted only when its deletion returns the input code.
+`EKTClaspGaussUnknot.lean` checks 121 edits from the original 31-crossing
+code to the empty code. The sequence uses 103 forward moves, seven
+inverse curls, and eleven changes of starting visit. The module
+prepends the earlier 109 bigon deletions to obtain the same diagram
+equivalence for the closure Gauss code of `unitCandidateBraid`.
+
+The two diagram equivalence theorems passed targeted kernel replay
+and the permitted-axiom audit. The challenge defines `IsUnknot`
+through `MarkovEquivalent`. Transferring this diagram certificate
+to that relation is still open.
