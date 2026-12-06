@@ -1542,3 +1542,30 @@ lifts found only `propext`, `Classical.choice`, and `Quot.sound`.
 ```sh
 lake env lean --run scripts/check-gauss-braid-bigons.lean
 ```
+
+## Antiparallel bigons expose outer exchanges
+
+For an antiparallel bigon, one arc follows the row order and the other
+passes through the closure join. At a marked crossing, the outgoing
+overpass uses the same column as the incoming underpass. The two
+opposite arcs therefore share a column, and no other crossing touches
+it. The opposite signs on the over arc force both crossings to use
+the same gap. Every gap occurs in a knot braid, so the shared column
+is outer. The two marked crossings are the only occurrences of their
+generator and have opposite signs.
+
+`braidCode_antiparallel_bigon_markov_exchange` flips the signs of those
+two crossings by a Markov exchange, preserving the braid cut and all
+other crossings. The executable replay reads the exchanged braid and
+checks the bigon with the labels in the reverse order. It retains a
+certificate when the two planar deletion codes agree up to labels and
+cyclic starting visit.
+
+The bounded Lean survey matched the deletion on both sides of all 352
+antiparallel exchanges. It also repeated all 1,980 parallel
+cancellations and all 3,442 curls. Kernel examples exercised both ends
+of a three-strand braid. The five changed proof modules and their
+Markov replay caller passed targeted kernel replay. The structural and
+exchange theorems use only the permitted axioms. The antiparallel
+exchange preserves crossing count. Constructing a shorter braid that
+realizes the planar deletion remains open.

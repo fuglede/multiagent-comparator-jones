@@ -124,6 +124,21 @@ theorem bigon_over_visits {g h : Code} {c d : Nat} (checked : (Move.bigon c d).a
       visits.1.1.2,visits.1.2⟩
   · contradiction
 
+theorem bigon_under_visits {g h : Code} {c d : Nat} (checked : (Move.bigon c d).apply g = some h) :
+    ∃ u v : Event, (u,v) ∈ g.zip (g.drop 1 ++ g.take 1) ∧ u.over = false ∧ v.over = false ∧
+      (u.crossing = d ∧ v.crossing = c ∨ u.crossing = c ∧ v.crossing = d) := by
+  simp only [Move.apply] at checked
+  split at checked
+  · rename_i bigon
+    simp only [bigonAt,Bool.and_eq_true] at bigon
+    obtain ⟨⟨a,b⟩,_,visits⟩ := List.any_eq_true.mp bigon.2
+    simp only [Bool.and_eq_true] at visits
+    obtain ⟨⟨u,v⟩,member,under⟩ := List.any_eq_true.mp visits.2
+    simp only [Bool.and_eq_true,Bool.or_eq_true,beq_iff_eq,Bool.not_eq_true'] at under
+    exact ⟨u,v,member,under.1.1,under.1.2,under.2.elim
+      (fun reversed => .inl reversed.1) (fun forward => .inr forward.1)⟩
+  · contradiction
+
 private theorem label_beq (f : Nat → Nat) (inj : Function.Injective f) (a b : Nat) :
     (f a == f b) = (a == b) := by
   apply Bool.eq_iff_iff.mpr

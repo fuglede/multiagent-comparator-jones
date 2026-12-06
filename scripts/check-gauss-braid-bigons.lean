@@ -2,7 +2,7 @@ import Proofs.GaussBraidBigon
 
 /-! Run with `lake env lean --run scripts/check-gauss-braid-bigons.lean`.
 Check parallel bigon endpoints on all knot braid words with at most four
-strands and five crossings. Count the antiparallel cases for comparison. -/
+strands and five crossings. Check the exchanged bigon in each antiparallel case. -/
 
 open Jones Jones.GaussReidemeister
 
@@ -17,7 +17,6 @@ def main : IO Unit := do
   let mut knots := 0
   let mut parallel := 0
   let mut antiparallel := 0
-  let mut antiparallelLifted := 0
   for gaps in List.range 4 do
     for length in List.range 6 do
       for word in words gaps length do
@@ -29,14 +28,15 @@ def main : IO Unit := do
           for first in labels do
             for second in labels do
               if ((Move.bigon first second).apply code).isSome then
-                let lifted := (replayBraidBigon braid labels first second).isSome
                 if bigonSameDirection code first second then
                   parallel := parallel+1
-                  unless lifted do
+                  unless (replayBraidBigon braid labels first second).isSome do
                     let letters := word.map fun c => (c.index.val,c.sign == .positive)
                     throw (IO.userError s!"Parallel bigon replay failed on {gaps+1} strands, word {letters}, labels {first} {second}")
                 else
                   antiparallel := antiparallel+1
-                  if lifted then antiparallelLifted := antiparallelLifted+1
+                  unless (replayBraidBigonExchange braid labels first second).isSome do
+                    let letters := word.map fun c => (c.index.val,c.sign == .positive)
+                    throw (IO.userError s!"Antiparallel bigon exchange failed on {gaps+1} strands, word {letters}, labels {first} {second}")
   IO.println s!"Matched all {parallel} parallel bigons across {knots} knot braids among {total} words."
-  IO.println s!"Matched {antiparallelLifted} of {antiparallel} antiparallel bigons."
+  IO.println s!"Matched the planar deletions on both sides of all {antiparallel} antiparallel exchanges."

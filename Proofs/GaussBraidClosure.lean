@@ -64,6 +64,22 @@ theorem visitAt_eq_singleton (entry : Crossing n × Nat) (column : Nat) {event :
     · rename_i right
       simp [right] at member
 
+theorem over_visit_column {entry : Crossing n × Nat} {column : Nat} {event : Event}
+    (visit : visitAt entry column = [event]) (over : event.over = true) :
+    column = if entry.1.sign = .positive then entry.1.index.val+1 else entry.1.index.val := by
+  unfold visitAt at visit
+  split at visit
+  · rename_i left
+    have property := (congrArg Event.over (List.singleton_inj.mp visit)).trans over
+    cases sign : entry.1.sign <;> simp [crossingVisit,sign] at property ⊢
+    exact left
+  · split at visit
+    · rename_i right
+      have property := (congrArg Event.over (List.singleton_inj.mp visit)).trans over
+      cases sign : entry.1.sign <;> simp [crossingVisit,sign] at property ⊢
+      exact right
+    · contradiction
+
 /-- Read one strand from its initial column, updating the column at each row. -/
 def strandVisits : List (Crossing n × Nat) → Nat → Code
   | [],_ => []

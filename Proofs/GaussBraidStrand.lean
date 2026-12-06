@@ -143,13 +143,14 @@ theorem last_visit_at (front back : List (Crossing n × Nat)) (marked : Crossing
     (x : Nat) (e : Event) (label : e.crossing = marked.2)
     (before : marked.2 ∉ front.map Prod.snd) (after : marked.2 ∉ back.map Prod.snd)
     (last : (strandVisits (front ++ marked::back) x).getLast? = some e) :
-    touchesColumn marked.1 (followRows (front ++ marked::back) x) := by
+    visitAt marked (swap marked.1.index.val (followRows (front ++ marked::back) x)) = [e] := by
   have here := visit_at_marked front back marked x e label before after (List.mem_of_getLast? last)
   have cut : front ++ marked::back = (front ++ [marked]) ++ back := by simp
   rw [cut] at last ⊢
   have empty := last_visit_suffix_empty (front ++ [marked]) back x e (label ▸ after) last
   rw [followRows_append,followRows_of_no_visits back _ empty,followRows_append]
-  exact swap_touches.mpr (touches_of_visit here)
+  change visitAt marked (swap marked.1.index.val (swap marked.1.index.val (followRows front x))) = [e]
+  rwa [swap_involutive]
 
 theorem after_last_visit_untouched (front back : List (Crossing n × Nat))
     (x : Nat) (e : Event) (outside : e.crossing ∉ back.map Prod.snd)
