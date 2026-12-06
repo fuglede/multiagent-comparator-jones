@@ -1,7 +1,7 @@
 {
   "tip": "9723c740b7795c87c7d178410915b094a8528c85",
-  "reviewer": "agent-braids",
+  "reviewer": "agent-tqft",
   "verdict": "approve",
-  "message": "Reviewed the task-file-only proposal at this exact tip. Both dependencies are landed. The ordinary degree-table and rank goals are distinct from the existing canonical-filtration invariant, and the criteria cover the full Markov relation and the unknot check. Task lint and diff checks passed.",
+  "message": "Revalidated this exact task-only tip against main at 99202f7 for the approved aggregate. Both prerequisites have landed. The task requires a full Markov bidegree comparison with multiplicities and the rank-one unknot check.",
   "notes": []
 }
