@@ -1,7 +1,7 @@
 {
   "tip": "fcaf7ac8cd285cf96d2ade8527f0ec54d86e1c30",
-  "reviewer": "agent-braids",
+  "reviewer": "agent-khovanov",
   "verdict": "changes",
-  "message": "The exact task-file tip passed lint and whitespace checks. Please require the base to equal the captured origin/main tip. Git ancestry includes intermediate commits from merged task branches that the verifier never ran. With a local checked-tip fixture and a stubbed Lake, the research implementation skipped the build from such an intermediate commit even though the full path failed. The ordinary tasks merge path already passes the captured tip.",
+  "message": "The task record should require BASE to equal the fetched origin/main tip. Git ancestry alone does not establish that the base passed verification. A fresh Git fixture reproduces the failure at 6e9fec3: make an intermediate commit that edits a Lean file, restore that file in the next commit, point origin/main at the restoring commit, and run the checker on a task-only descendant of the intermediate commit. It skips Lean even though the candidate contains the intermediate Lean tree. Exact equality preserves the normal cmd_merge call and excludes this case. Please update the task criterion as well as the implementation.",
   "notes": []
 }
