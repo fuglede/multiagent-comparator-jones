@@ -1,5 +1,5 @@
 import Proofs.KhovanovRankFiveUpperCongruence
-import Proofs.TwoPowerCongruenceComponents
+import Proofs.TwoPowerCongruencePruning
 import Proofs.KhovanovIntegralUnitEntries
 
 /-! A finite certificate that the fixed canonical vector bounds
@@ -605,6 +605,28 @@ theorem canonicalLowerCongruenceThresholdByComponents_eq (b : Braid) (cutoff : I
     canonicalLowerCongruenceThresholdByComponents b cutoff = canonicalLowerCongruenceThreshold b cutoff :=
   TwoPowerCongruence.componentThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Compute the threshold by removing unit leaf pivots and solving
+the remaining active components. -/
+def canonicalLowerCongruenceThresholdPruned (b : Braid) (cutoff : Int) : Option Nat :=
+  TwoPowerCongruence.prunedThreshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerCongruenceThresholdPruned_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerCongruenceThresholdPruned b cutoff = canonicalLowerCongruenceThreshold b cutoff :=
+  TwoPowerCongruence.prunedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+/-- Largest number of surviving sources in a component with nonzero
+canonical target after removing unit leaf pivots. -/
+def canonicalLowerPrunedActiveSourceCount (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.prunedActiveSupportColumnCount (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerCongruenceThreshold_pruned_exponent_bound (b : Braid) (cutoff : Int) (e : Nat)
+    (finite : canonicalLowerCongruenceThreshold b cutoff = some e) :
+    e+1 ≤ 2^(canonicalLowerPrunedActiveSourceCount b cutoff) := by
+  have bound := TwoPowerCongruence.threshold_exponent_bound_after_pruning
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) 0 e
+    (fun i => ⟨lowerTarget_unit b cutoff i,lowerMatrix_unit b cutoff i⟩) finite
+  simpa only [canonicalLowerPrunedActiveSourceCount,Nat.zero_add,Nat.mul_one] using bound
+
 /-- Largest number of source states in a lower support component
 meeting a nonzero canonical coordinate. -/
 def canonicalLowerActiveSourceCount (b : Braid) (cutoff : Int) : Nat :=
@@ -831,6 +853,24 @@ theorem positive_upper_order_two_of_single_source_components (b : Braid) (knot :
   obtain ⟨e,g,finite,positive,cycle,period⟩ :=
     positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
   have bound := Nat.le_trans (canonicalLowerCongruenceThreshold_active_exponent_bound b 2 e finite)
+    (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) single)
+  have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- The exceptional order is two if each active component left after
+unit leaf pruning has at most one source. -/
+theorem positive_upper_order_two_after_leaf_pruning (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (single : canonicalLowerPrunedActiveSourceCount b 2 ≤ 1) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have bound := Nat.le_trans (canonicalLowerCongruenceThreshold_pruned_exponent_bound b 2 e finite)
     (Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) single)
   have one : e = 1 := by omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩

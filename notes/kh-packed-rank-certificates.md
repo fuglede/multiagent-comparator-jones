@@ -1573,3 +1573,32 @@ stabilization. The decomposed evaluator returned the expected
 threshold one on the mixed system. The dense evaluator timed out
 in a bounded check on that system, so its agreement there is
 covered by the general kernel-checked equality.
+
+## Unit leaf pruning
+
+A column with a single nonzero entry equal to 1 or -1 lets
+that variable satisfy its sole equation for any assignment to
+the other variables. A zero-target row with a single such
+entry forces its variable to be zero modulo the modulus. Each
+rule deletes the corresponding row and column without changing
+the remaining entries or target. Both equivalences hold for
+arbitrary integer moduli, including modulus zero for exact
+equations. After pruning a unit matrix, every source incident
+to an edge has at least two incident edges, as does each
+zero-target row incident to an edge.
+[Pruning and residual support](../Proofs/TwoPowerCongruencePruning.lean)
+
+The pruned evaluator preserves the original lower threshold.
+In the unit-entry bound e+1 <= 2^d, d can count the largest
+surviving component with a nonzero canonical coordinate. The
+positive exceptional order is two if that count is at most one.
+The existing dense and component evaluators remain available.
+[Braid exponent bound](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds and kernel replay checked the
+pruning and braid results. Bounded evaluations cover a leaf
+source whose equation joins two active blocks, a zero-target
+leaf that removes a source, a nonunit entry that must be kept,
+empty row and column sets, and a negative stabilization. In
+the two leaf examples the largest active component shrank
+from three or two sources to one and the threshold was one.
