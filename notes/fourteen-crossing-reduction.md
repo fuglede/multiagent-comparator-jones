@@ -134,3 +134,8 @@ Five band replays for `[2,4,6,2]` use a flype. The checker moves the
 specified vertex to the outside, checks Artin equalities to and from
 the conjugated outer powers, and applies the proved Markov equivalence
 for a flype between those powers.
+
+Lean checks 661 further cyclic lowering routes in the five-strand profiles
+`[2,6,4,2]`, `[3,2,6,3]`, and `[3,3,6,2]`. The respective counts are 99,
+125, and 437. `not_least_of_registeredCyclicExclusion` applies the same
+least-order argument to these three tables and the earlier exclusions.

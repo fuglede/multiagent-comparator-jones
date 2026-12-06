@@ -83,4 +83,22 @@ theorem not_least_of_exposedCycles (w : BraidWord n) (path : List (Nat × Bool))
       simpa [result] using checked
     omega
 
+abbrev CyclicLoweringRoutes := List (List Nat × List (Nat × Bool))
+
+def checkCyclicLoweringRoutes (n : Nat) (routes : CyclicLoweringRoutes) : Bool :=
+  routes.all fun (order, path) => lowersByExposedCycles n order path
+
+theorem checkCyclicLoweringRoutes_append (n : Nat) (left right : CyclicLoweringRoutes) :
+    checkCyclicLoweringRoutes n (left ++ right) =
+      (checkCyclicLoweringRoutes n left && checkCyclicLoweringRoutes n right) := by
+  simp only [checkCyclicLoweringRoutes, List.all_append]
+
+theorem not_least_of_cyclicLoweringRoute (w : BraidWord n) {routes : CyclicLoweringRoutes}
+    (checked : checkCyclicLoweringRoutes n routes = true) (listed : unsigned w ∈ routes.map Prod.fst) :
+    ¬ IsLeastNormal w := by
+  obtain ⟨⟨source,path⟩,member,same⟩ := List.mem_map.mp listed
+  change source = unsigned w at same
+  have accepted := List.all_eq_true.mp checked (source,path) member
+  exact not_least_of_exposedCycles w path (same ▸ accepted)
+
 end Jones.AdjacentProjection
