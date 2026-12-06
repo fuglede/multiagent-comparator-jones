@@ -235,6 +235,44 @@ theorem contains_correct (columns : List (BitVec width)) (target : BitVec width)
     exact BitVec.getLsbD_of_ge v i (Nat.le_of_not_gt (fun lt => notRow (List.mem_range.mpr lt)))
   exact containsWithin_correct _ _ _ (fun v _ => outside v) (outside target)
 
+private def columnPivots : List Nat → List (BitVec width) → List (Nat × Option (BitVec width))
+  | [], _ => []
+  | row :: rest, columns =>
+    match columns.find? (fun v => v.getLsbD row) with
+    | none => (row, none) :: columnPivots rest columns
+    | some pivot => (row, some pivot) :: columnPivots rest (clearColumns row pivot columns)
+
+private def containsUsingPivots : List (Nat × Option (BitVec width)) → BitVec width → Bool
+  | [], target => target == 0
+  | (row, pivot) :: rest, target =>
+    if target == 0 then true else
+    match pivot with
+    | none => !target.getLsbD row && containsUsingPivots rest target
+    | some col => containsUsingPivots rest (clearRow row col target)
+
+private theorem containsUsingPivots_eq (rows : List Nat) (columns : List (BitVec width)) (target : BitVec width) :
+    containsUsingPivots (columnPivots rows columns) target = containsWithin rows columns target := by
+  induction rows generalizing columns target with
+  | nil => rfl
+  | cons row rest ih =>
+    unfold columnPivots containsWithin
+    cases columns.find? (fun v => v.getLsbD row) <;> simp only [containsUsingPivots, ih]
+
+/-- Compute the column pivots once for repeated span tests. -/
+def prepareContains (columns : List (BitVec width)) : BitVec width → Bool :=
+  let pivots := columnPivots (List.range width) columns
+  containsUsingPivots pivots
+
+theorem prepareContains_eq (columns : List (BitVec width)) (target : BitVec width) :
+    prepareContains columns target = contains columns target := by
+  rw [prepareContains, containsUsingPivots_eq, contains]
+  split
+  next zero =>
+    have same := beq_iff_eq.mp zero
+    subst target
+    cases List.range width <;> simp [containsWithin]
+  next => rfl
+
 open Linearization in
 /-- Evaluate a packed row mask as an F₂-linear functional. -/
 def dot (mask v : BitVec width) : Bool :=

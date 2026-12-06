@@ -24,10 +24,11 @@ It appends each outgoing column to the singleton bit mask of its source
 state. Elimination sets the outgoing bits to zero while retaining the
 source coordinates. Lean proves that the resulting columns span the
 graph of every cycle in the bidegree. The finder tests each projected
-generator against the incoming span and returns a cycle and a mask as
-soon as one survives. If every generator belongs to the boundary span,
-so does every cycle. Lean proves that the search returns a certificate
-exactly when the bidegree occurs in `homologyDegrees`.
+generator against the incoming span, reusing one list of incoming pivots
+for all tests. It constructs a separating mask for the first generator
+outside the span. If every generator belongs to the boundary span, so
+does every cycle. Lean proves that the search returns a certificate exactly
+when the bidegree occurs in `homologyDegrees`.
 
 `checkDegreeCyclePair` verifies two cycles in one bidegree and requires
 the first functional to vanish on the second cycle. Their classes are

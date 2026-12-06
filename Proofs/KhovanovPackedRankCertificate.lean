@@ -407,9 +407,11 @@ def findDegreeCycle (b : Braid) (degree : Int × Int) : Option (List Nat × Nat)
   let rows := bidegreeStates b.word degree
   let above := bidegreeStates b.word (degree.1+1, degree.2)
   let incoming := incomingColumns b degree
+  let isBoundary := prepareContains incoming
   (degreeKernelGenerators (word := b.word) degree).findSome? fun entry =>
     let mask := entry.extractLsb' above.length rows.length
-    (findObstruction incoming mask).map fun dual => (maskIndices mask, dual.toNat)
+    if isBoundary mask then none else
+      (findObstruction incoming mask).map fun dual => (maskIndices mask, dual.toNat)
 
 private theorem supported_eq_of_pack_eq {word : BraidWord n} (degree : Int × Int) {v z : Pivot.Vector (State word)}
     (vGraded : supportedIn State.bidegree degree v) (zGraded : supportedIn State.bidegree degree z)
@@ -426,9 +428,14 @@ theorem findDegreeCycle_verified (b : Braid) (degree : Int × Int) {indices : Li
   let above := bidegreeStates b.word (degree.1+1, degree.2)
   obtain ⟨entry, present, foundMask⟩ := List.exists_of_findSome?_eq_some found
   let mask : BitVec rows.length := entry.extractLsb' above.length rows.length
-  change (findObstruction (incomingColumns b degree) mask).map
-    (fun d => (maskIndices mask, d.toNat)) = some (indices, dual) at foundMask
-  obtain ⟨d, separates, equal⟩ := Option.map_eq_some_iff.mp foundMask
+  let obstruction := (findObstruction (incomingColumns b degree) mask).map (fun d => (maskIndices mask, d.toNat))
+  have picked : obstruction = some (indices, dual) := by
+    change (if prepareContains (incomingColumns b degree) mask then none else obstruction) =
+      some (indices, dual) at foundMask
+    split at foundMask
+    next => cases foundMask
+    next => exact foundMask
+  obtain ⟨d, separates, equal⟩ := Option.map_eq_some_iff.mp picked
   cases equal
   obtain ⟨z, graded, closed, packed⟩ := (degreeKernelGenerators_span degree entry).mp (InSpan.column present)
   have zPacked : pack rows z = mask := by
@@ -471,10 +478,12 @@ theorem findDegreeCycle_correct (b : Braid) (degree : Int × Int) :
           exact InSpan.zero
         | @add column rest present _ ih =>
           have failed := congrArg Option.isSome (allFail _ present)
-          change ((findObstruction (incomingColumns b degree) (high _)).map _).isSome = false at failed
-          simp only [Option.isSome_map, findObstruction_isSome] at failed
+          change (if prepareContains (incomingColumns b degree) (high column) then none else
+            ((findObstruction (incomingColumns b degree) (high column)).map _)).isSome = false at failed
+          rw [prepareContains_eq] at failed
           have hit : contains (incomingColumns b degree) (high column) = true := by
-            cases test : contains (incomingColumns b degree) (high column) <;> simp [test] at failed ⊢
+            cases test : contains (incomingColumns b degree) (high column) <;>
+              simp [test, findObstruction_isSome] at failed ⊢
           change InSpan _ (BitVec.extractLsb' above.length rows.length (column ^^^ rest))
           rw [BitVec.extractLsb'_xor]
           exact ((contains_correct _ _).mp hit).xor ih
