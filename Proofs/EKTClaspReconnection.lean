@@ -48,7 +48,7 @@ theorem parallel_insertion_orientation (cut : ClaspCut) (gap : Fin 3) (sign : Si
   revert cut gap
   cases sign <;> decide +kernel
 
-def reconnectionWrithe (cut : ClaspCut) (gap : Fin 3) (sign : Sign) : Int :=
+private def reconnectionWrithe (cut : ClaspCut) (gap : Fin 3) (sign : Sign) : Int :=
   ll₂Writhe + (orientation (claspInsertion cut gap sign)).1 - (orientation claspWord).1
 
 /-- The clasp pairing for the two checked tangle vectors, normalized

@@ -676,3 +676,15 @@ has normalized value minus two at bracket parameter one. Every odd
 block has strictly negative normalized value at parameter two. This
 excludes unit Jones for any length and any sequence of crossing signs
 within a single block.
+
+The exclusion also holds at all 27 clasp sites under any integer
+writhe normalization. The even block already has unnormalized value
+minus two at parameter one. At parameter two an odd block has one
+channel proportional to `2^w` and one to `2^(-3w)`, where `w` is the
+sum of the signs in the block. The exponents differ by at least four.
+Lean certifies cap bounds at all 27 sites using one crossing per site.
+The bounds place the unnormalized odd-block value strictly between
+consecutive powers of two, so no writhe factor can make it one. Both
+tangle boxes remain fixed and all inserted crossings use one site.
+The transfer and exclusion passed targeted kernel replay and the
+permitted-axiom audit.

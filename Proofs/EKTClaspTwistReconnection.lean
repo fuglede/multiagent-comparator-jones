@@ -5,8 +5,9 @@ import Proofs.EKTClaspTwistTransfer
 # Arbitrary twist insertions in the EKT Hopf clasp
 
 The bracket pairing reduces the entire block to two scalar factors.
-The normalized values at parameters one and two exclude unit Jones
-for every twist block at an orientation-compatible clasp site.
+Every even block keeps the original unnormalized evaluation at one.
+Every odd block gives a bracket at two between consecutive powers of
+two. These values exclude unit Jones under any writhe normalization.
 -/
 
 namespace Jones.EKT
@@ -170,115 +171,230 @@ private theorem twistWeights_one (signs : List Sign) :
         turnbackTwistWeight 1 tail = (-1 : Rat)^(tail.length+1)
       rw [weight, ih.2, Rat.pow_succ, Rat.mul_comm]
 
-private theorem throughWeight_pos (signs : List Sign) : 0 < throughTwistWeight 2 signs := by
-  induction signs with
-  | nil => decide +kernel
-  | cons s tail ih =>
-    exact Rat.mul_pos (Rat.zpow_pos (by decide : (0 : Rat) < 2)) ih
-
-private theorem turnbackWeight_sign (signs : List Sign) :
-    (signs.length % 2 = 0 → 0 < turnbackTwistWeight 2 signs) ∧
-    (signs.length % 2 = 1 → turnbackTwistWeight 2 signs < 0) := by
-  induction signs with
-  | nil => decide +kernel
-  | cons s tail ih =>
-    let c := (2 : Rat)^s.exponent + TwoPassTrace.loopValue 2 * (2 : Rat)^(-s.exponent)
-    have negative : c < 0 := by
-      cases s <;> decide +kernel
-    constructor
-    · intro even
-      change 0 < c * turnbackTwistWeight 2 tail
-      have tailNegative := ih.2 (by simp only [List.length_cons] at even; omega)
-      have cPos : 0 < -c := Rat.lt_neg_iff.mpr (by simpa using negative)
-      have tailPos : 0 < -turnbackTwistWeight 2 tail := Rat.lt_neg_iff.mpr (by simpa using tailNegative)
-      simpa only [Rat.neg_mul, Rat.mul_neg, Rat.neg_neg] using Rat.mul_pos cPos tailPos
-    · intro odd
-      change c * turnbackTwistWeight 2 tail < 0
-      have tailPos := ih.1 (by simp only [List.length_cons] at odd; omega)
-      exact (Rat.mul_neg_iff_of_pos_right tailPos).mpr negative
-
 private theorem loopValue_two : TwoPassTrace.loopValue 2 = (-17/4 : Rat) := by decide +kernel
 
 private theorem loopValue_one : TwoPassTrace.loopValue 1 = (-2 : Rat) := by decide +kernel
 
-private theorem capValue_gt_loopSquare (cut : ClaspCut) (gap : Fin 3) (parallel : parallelAt cut gap = true) :
-    TwoPassTrace.loopValue 2 * TwoPassTrace.loopValue 2 < capValue 2 cut gap := by
-  have writhe : reconnectionWrithe cut gap .positive = 1 := by
-    change claspChangedWrithe (claspTwistInsertion cut gap [.positive]) = 1
-    rw [parallel_twist_writhe cut gap [.positive] parallel]
-    rfl
-  let raw := claspValue 2 (claspTwistInsertion cut gap [.positive])
-  have exactSingle := parallel_reconnection_value_at_two cut gap .positive parallel
-  rw [reconnectionAtTwo, writhe] at exactSingle
-  change (-1/8 : Rat)*raw = -247027877809567287599 / 1099511627776 at exactSingle
-  have lower : (1 : Rat) < raw := by
-    have size : (-247027877809567287599 / 1099511627776 : Rat) < -1/8 := by decide +kernel
-    grind
-  have pair := claspValue_twist 2 (by decide) cut gap [.positive]
-  have straight : throughTwistWeight 2 [.positive] = 2 := by decide +kernel
-  have turnback : turnbackTwistWeight 2 [.positive] = (-1/8 : Rat) := by decide +kernel
-  dsimp only at pair
-  rw [loopValue_two, straight, turnback] at pair
-  change (-17/4 : Rat)*raw = _ at pair
-  rw [loopValue_two]
-  grind
-
-theorem parallel_twist_even_at_one (cut : ClaspCut) (gap : Fin 3) (signs : List Sign)
-    (parallel : parallelAt cut gap = true) (even : signs.length % 2 = 0) :
-    evaluate 1 (twistReconnectionPolynomial cut gap signs) = -2 := by
+private theorem claspValue_even_at_one (cut : ClaspCut) (gap : Fin 3) (signs : List Sign)
+    (even : signs.length % 2 = 0) :
+    claspValue 1 (claspTwistInsertion cut gap signs) = -2 := by
   obtain ⟨straight,turnback⟩ := twistWeights_one signs
   rw [negOne_pow, even, ite_eq_left rfl] at turnback
   have pair := claspValue_twist 1 (by decide) cut gap signs
   dsimp only at pair
   rw [loopValue_one, straight, turnback] at pair
-  have raw : claspValue 1 (claspTwistInsertion cut gap signs) = -2 := by grind
+  grind
+
+theorem parallel_twist_even_at_one (cut : ClaspCut) (gap : Fin 3) (signs : List Sign)
+    (parallel : parallelAt cut gap = true) (even : signs.length % 2 = 0) :
+    evaluate 1 (twistReconnectionPolynomial cut gap signs) = -2 := by
   rw [twistPolynomial_evaluate 1 (by decide) cut gap signs parallel, Khovanov.paritySign,
-    twistWrithe_parity, even, one_zpow, raw]
+    twistWrithe_parity, even, one_zpow, claspValue_even_at_one cut gap signs even]
   decide +kernel
+
+private def capScaleExponent (cut : ClaspCut) (gap : Fin 3) : Nat :=
+  if [(0,0),(2,1),(4,2),(8,0)].contains (cut.val,gap.val) then 21
+  else if [(0,2),(4,0),(6,1),(8,2)].contains (cut.val,gap.val) then 33
+  else 29
+
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 8192 in
+private theorem singleCrossing_window (cut : ClaspCut) (gap : Fin 3) :
+    let c := 17+2*claspValue 2 (claspTwistInsertion cut gap [.positive])
+    let u := (2 : Rat)^capScaleExponent cut gap
+    (17/4 : Rat)*u + (289/16 : Rat) < c ∧ c < 8*u := by
+  revert cut gap
+  decide +kernel
+
+private theorem capValue_window (cut : ClaspCut) (gap : Fin 3) :
+    let c := capValue 2 cut gap
+    let u := (2 : Rat)^capScaleExponent cut gap
+    (17/4 : Rat)*u < c-(289/16 : Rat) ∧ c < 8*u := by
+  have pair := claspValue_twist 2 (by decide) cut gap [.positive]
+  have straight : throughTwistWeight 2 [.positive] = 2 := by decide +kernel
+  have turnback : turnbackTwistWeight 2 [.positive] = (-1/8 : Rat) := by decide +kernel
+  dsimp only at pair
+  rw [loopValue_two, straight, turnback] at pair
+  have cap : capValue 2 cut gap = 17+2*claspValue 2 (claspTwistInsertion cut gap [.positive]) := by grind
+  have window := singleCrossing_window cut gap
+  dsimp only at window ⊢
+  rw [← cap] at window
+  exact ⟨by grind, window.2⟩
+
+private theorem twistWeights_two (signs : List Sign) :
+    throughTwistWeight 2 signs = (2 : Rat)^twistWrithe signs ∧
+    turnbackTwistWeight 2 signs = (-1 : Rat)^signs.length * (2 : Rat)^(-3*twistWrithe signs) := by
+  have nonzero : (2 : Rat) ≠ 0 := by decide
+  induction signs with
+  | nil => decide +kernel
+  | cons s tail ih =>
+    have weight : (2 : Rat)^s.exponent + TwoPassTrace.loopValue 2 * (2 : Rat)^(-s.exponent) =
+        -(2 : Rat)^(-3*s.exponent) := by cases s <;> decide +kernel
+    constructor
+    · change (2 : Rat)^s.exponent * throughTwistWeight 2 tail = (2 : Rat)^(s.exponent+twistWrithe tail)
+      rw [ih.1, Rat.zpow_add nonzero]
+    · change ((2 : Rat)^s.exponent + TwoPassTrace.loopValue 2 * (2 : Rat)^(-s.exponent)) *
+        turnbackTwistWeight 2 tail = (-1 : Rat)^(tail.length+1) * (2 : Rat)^(-3*(s.exponent+twistWrithe tail))
+      rw [weight, ih.2, Rat.pow_succ,
+        show (-3 : Int)*(s.exponent+twistWrithe tail) = -3*s.exponent + -3*twistWrithe tail by omega,
+        Rat.zpow_add nonzero]
+      grind
+
+private theorem two_zpow_mono {x y : Int} (h : x ≤ y) : (2 : Rat)^x ≤ (2 : Rat)^y := by
+  have one_le (n : Nat) : (1 : Rat) ≤ (2 : Rat)^n := by
+    induction n with
+    | zero => decide +kernel
+    | succ n ih =>
+      rw [Rat.pow_succ]
+      have two_le := Rat.mul_le_mul_of_nonneg_right ih (by decide : (0 : Rat) ≤ 2)
+      grind
+  have diff : y = x + ((y-x).toNat : Int) := by omega
+  calc
+    (2 : Rat)^x = (2 : Rat)^x * 1 := (Rat.mul_one _).symm
+    _ ≤ (2 : Rat)^x * (2 : Rat)^(y-x).toNat :=
+      Rat.mul_le_mul_of_nonneg_left (one_le _) (Rat.le_of_lt (Rat.zpow_pos (by decide)))
+    _ = (2 : Rat)^y := by
+      rw [← Rat.zpow_natCast, ← Rat.zpow_add (by decide : (2 : Rat) ≠ 0), ← diff]
+
+private theorem dominant_channel (w : Int) (nonzero : w ≠ 0) :
+    let p := (2 : Rat)^w
+    let q := (2 : Rat)^(-3*w)
+    let t := (2 : Rat)^(max w (-3*w))
+    (p = t ∨ q = t) ∧ p+q ≤ (17/16 : Rat)*t := by
+  have small : min w (-3*w) ≤ max w (-3*w)-4 := by
+    by_cases h : w ≤ -3*w
+    · rw [Int.min_eq_left h, Int.max_eq_right h]
+      omega
+    · have h' : -3*w ≤ w := by omega
+      rw [Int.min_eq_right h', Int.max_eq_left h']
+      omega
+  have minor := two_zpow_mono small
+  have negFour : (2 : Rat)^(-4 : Int) = (1/16 : Rat) := by decide +kernel
+  rw [show max w (-3*w)-4 = max w (-3*w)+(-4) by omega,
+    Rat.zpow_add (by decide : (2 : Rat) ≠ 0), negFour] at minor
+  dsimp only
+  by_cases h : w ≤ -3*w
+  · rw [Int.min_eq_left h, Int.max_eq_right h] at minor
+    rw [Int.max_eq_right h]
+    exact ⟨.inr rfl, by grind⟩
+  · have h' : -3*w ≤ w := by omega
+    rw [Int.min_eq_right h', Int.max_eq_left h'] at minor
+    rw [Int.max_eq_left h']
+    exact ⟨.inl rfl, by grind⟩
+
+private theorem weighted_value_interval (p q t u c r : Rat) (pPos : 0 < p) (qPos : 0 < q)
+    (dominance : p = t ∨ q = t) (sumBound : p+q ≤ (17/16 : Rat)*t) (uPos : 0 < u)
+    (lowerCap : (17/4 : Rat)*u < c-(289/16 : Rat)) (upperCap : c < 8*u)
+    (value : (17/4 : Rat)*r = p*(c-(289/16 : Rat)) + q*c) :
+    t*u < r ∧ r < 2*(t*u) := by
+  have scalePos : 0 < t := by rcases dominance with h | h <;> rw [← h] <;> assumption
+  have capPos : 0 < c := by grind
+  have subPos : 0 < c-(289/16 : Rat) := by grind
+  have first := Rat.mul_lt_mul_of_pos_left lowerCap pPos
+  have second := Rat.mul_lt_mul_of_pos_left (show (17/4 : Rat)*u < c by grind) qPos
+  have firstPos := Rat.mul_pos pPos subPos
+  have secondPos := Rat.mul_pos qPos capPos
+  have lower : (17/4 : Rat)*(t*u) < (17/4 : Rat)*r := by
+    rcases dominance with h | h <;> rw [← h] <;> grind
+  have scaled := Rat.mul_le_mul_of_nonneg_right sumBound (Rat.le_of_lt capPos)
+  have uncapped := Rat.mul_le_mul_of_nonneg_left (show c-(289/16 : Rat) ≤ c by grind) (Rat.le_of_lt pPos)
+  have upper := Rat.mul_lt_mul_of_pos_left upperCap (Rat.mul_pos (by decide +kernel : (0 : Rat) < 17/16) scalePos)
+  have hUpper : (17/4 : Rat)*r < (17/4 : Rat)*(2*(t*u)) := by grind
+  have dPos : (0 : Rat) < 17/4 := by decide +kernel
+  exact ⟨(Rat.mul_lt_mul_left dPos).mp lower, (Rat.mul_lt_mul_left dPos).mp hUpper⟩
+
+private theorem claspValue_odd_interval (cut : ClaspCut) (gap : Fin 3) (signs : List Sign)
+    (odd : signs.length % 2 = 1) :
+    ∃ k : Int, (2 : Rat)^k < claspValue 2 (claspTwistInsertion cut gap signs) ∧
+      claspValue 2 (claspTwistInsertion cut gap signs) < (2 : Rat)^(k+1) := by
+  let w := twistWrithe signs
+  let n := max w (-3*w)
+  let b := capScaleExponent cut gap
+  let p := (2 : Rat)^w
+  let q := (2 : Rat)^(-3*w)
+  let u := (2 : Rat)^b
+  let t := (2 : Rat)^n
+  let r := claspValue 2 (claspTwistInsertion cut gap signs)
+  let c := capValue 2 cut gap
+  have parity := twistWrithe_parity signs
+  rw [odd] at parity
+  have nonzero : w ≠ 0 := by change twistWrithe signs ≠ 0; omega
+  have ⟨dominant,bound⟩ := dominant_channel w nonzero
+  have ⟨lo,hi⟩ := capValue_window cut gap
+  have pair := claspValue_twist 2 (by decide) cut gap signs
+  obtain ⟨straight,turnback⟩ := twistWeights_two signs
+  rw [negOne_pow, odd] at turnback
+  dsimp only at pair
+  rw [loopValue_two, straight, turnback] at pair
+  have value : (17/4 : Rat)*r = p*(c-(289/16 : Rat)) + q*c := by
+    change (-17/4 : Rat)*r = p*((-17/4)*(-17/4)-c) + ((-1 : Rat)*q)*c at pair
+    grind
+  have ⟨lower,upper⟩ := weighted_value_interval p q t u c r (Rat.zpow_pos (by decide))
+    (Rat.zpow_pos (by decide)) dominant bound (Rat.pow_pos (by decide)) lo hi value
+  refine ⟨n+b, ?_, ?_⟩
+  · rwa [Rat.zpow_add (by decide : (2 : Rat) ≠ 0), Rat.zpow_natCast]
+  · rw [Rat.zpow_add_one (by decide : (2 : Rat) ≠ 0),
+      Rat.zpow_add (by decide : (2 : Rat) ≠ 0), Rat.zpow_natCast, Rat.mul_comm _ 2]
+    exact upper
+
+/-- No arbitrary-length block at any of the 27 clasp sites gives unit
+Jones under a writhe normalization, regardless of the choice of writhe. -/
+theorem twist_reconnection_nonunit_at_any_writhe (cut : ClaspCut) (gap : Fin 3)
+    (signs : List Sign) (writhe : Int) :
+    coefficient (addShift [] (claspBracketFor (claspTwistInsertion cut gap signs)
+      tangleFiveOneTwo (mirrorBracket tangleFiveOneTwo)) (-3*writhe) (Khovanov.paritySign writhe)) ≠
+      oneCoefficient := by
+  intro unit
+  have unitAt (a : Rat) (ha : a ≠ 0) :
+      (Khovanov.paritySign writhe : Rat)*a^(-3*writhe)*claspValue a (claspTwistInsertion cut gap signs) = 1 := by
+    have one : evaluate a [(0,1)] = 1 := by simp [evaluate, Rat.zpow_zero, Rat.add_zero]
+    have h := evaluate_congr a (q := [(0,1)]) (fun e => by rw [congrFun unit e]; simp [coefficient, oneCoefficient])
+    rw [evaluate_addShift _ ha, ← claspEvaluation_correct _ ha, one] at h
+    simpa only [show evaluate a [] = 0 from rfl, Rat.zero_add, Rat.mul_assoc, claspValue] using h
+  by_cases even : signs.length % 2 = 0
+  · have h := unitAt 1 (by decide)
+    rw [one_zpow, claspValue_even_at_one cut gap signs even] at h
+    unfold Khovanov.paritySign at h
+    split at h <;> exact (by decide +kernel : _ ≠ _) h
+  · obtain ⟨k,lower,upper⟩ := claspValue_odd_interval cut gap signs (by omega)
+    have h := unitAt 2 (by decide)
+    have powPos : 0 < (2 : Rat)^(-3*writhe) := Rat.zpow_pos (by decide)
+    have rPos : 0 < claspValue 2 (claspTwistInsertion cut gap signs) := by
+      have basePos : (0 : Rat) < (2 : Rat)^k := Rat.zpow_pos (by decide)
+      grind
+    unfold Khovanov.paritySign at h
+    split at h
+    · change (1 : Rat)*(2 : Rat)^(-3*writhe)*claspValue 2 (claspTwistInsertion cut gap signs) = 1 at h
+      rw [Rat.one_mul] at h
+      have cancel : (2 : Rat)^(-3*writhe) * (2 : Rat)^(3*writhe) = 1 := by
+        rw [← Rat.zpow_add (by decide : (2 : Rat) ≠ 0), show (-3 : Int)*writhe+3*writhe=0 by omega, Rat.zpow_zero]
+      have raw : claspValue 2 (claspTwistInsertion cut gap signs) = (2 : Rat)^(3*writhe) := by
+        grind [Rat.mul_eq_zero]
+      rw [raw] at lower upper
+      by_cases le : 3*writhe ≤ k
+      · exact (Rat.not_le.mpr lower) (two_zpow_mono le)
+      · exact (Rat.not_le.mpr upper) (two_zpow_mono (by omega))
+    · change (-1 : Rat)*(2 : Rat)^(-3*writhe)*claspValue 2 (claspTwistInsertion cut gap signs) = 1 at h
+      have negative := (Rat.mul_neg_iff_of_pos_right rPos).mpr
+        ((Rat.mul_neg_iff_of_pos_right powPos).mpr (by decide : (-1 : Rat) < 0))
+      rw [h] at negative
+      exact (by decide : ¬ (1 : Rat) < 0) negative
+
+theorem twist_reconnection_nonunit (cut : ClaspCut) (gap : Fin 3) (signs : List Sign) :
+    coefficient (twistReconnectionPolynomial cut gap signs) ≠ oneCoefficient :=
+  twist_reconnection_nonunit_at_any_writhe cut gap signs (claspChangedWrithe (claspTwistInsertion cut gap signs))
 
 theorem parallel_twist_odd_at_two (cut : ClaspCut) (gap : Fin 3) (signs : List Sign)
     (parallel : parallelAt cut gap = true) (odd : signs.length % 2 = 1) :
     evaluate 2 (twistReconnectionPolynomial cut gap signs) < 0 := by
-  let d := TwoPassTrace.loopValue 2
-  let c := capValue 2 cut gap
-  have loop : d = (-17/4 : Rat) := loopValue_two
-  have capLower : d*d < c := capValue_gt_loopSquare cut gap parallel
-  have capPos : 0 < c := by
-    rw [loop] at capLower
-    grind
-  have throughNeg : throughTwistWeight 2 signs * (d*d-c) < 0 :=
-    (Rat.mul_neg_iff_of_pos_left (throughWeight_pos signs)).mpr (by grind)
-  have turnbackNeg : turnbackTwistWeight 2 signs * c < 0 :=
-    (Rat.mul_neg_iff_of_pos_right capPos).mpr ((turnbackWeight_sign signs).2 odd)
-  have pair := claspValue_twist 2 (by decide) cut gap signs
-  change d * claspValue 2 (claspTwistInsertion cut gap signs) = _ at pair
-  have rawNeg : d * claspValue 2 (claspTwistInsertion cut gap signs) < 0 := by
-    rw [pair]
-    change throughTwistWeight 2 signs * (d*d-c) + turnbackTwistWeight 2 signs * c < 0
-    grind
+  obtain ⟨k, lower, _⟩ := claspValue_odd_interval cut gap signs odd
   have rawPos : 0 < claspValue 2 (claspTwistInsertion cut gap signs) := by
-    rw [loop] at rawNeg
+    have basePos : (0 : Rat) < (2 : Rat)^k := Rat.zpow_pos (by decide)
     grind
   rw [twistPolynomial_evaluate 2 (by decide) cut gap signs parallel, Khovanov.paritySign,
     twistWrithe_parity, odd]
   change (-1 : Rat) * (2 : Rat)^(-3*twistWrithe signs) * claspValue 2 (claspTwistInsertion cut gap signs) < 0
   have normalization : 0 < (2 : Rat)^(-3*twistWrithe signs) := Rat.zpow_pos (by decide)
   exact (Rat.mul_neg_iff_of_pos_right rawPos).mpr ((Rat.mul_neg_iff_of_pos_right normalization).mpr (by decide))
-
-/-- No twist block at an orientation-compatible clasp site produces unit Jones. -/
-theorem parallel_twist_reconnection_nonunit (cut : ClaspCut) (gap : Fin 3) (signs : List Sign)
-    (parallel : parallelAt cut gap = true) : coefficient (twistReconnectionPolynomial cut gap signs) ≠ oneCoefficient := by
-  intro unit
-  have unitAt (a : Rat) : evaluate a (twistReconnectionPolynomial cut gap signs) = 1 := by
-    have h := evaluate_congr a (fun e => by rw [congrFun unit e]; simp [coefficient, oneCoefficient])
-      (q := [(0,1)])
-    simpa [evaluate, Rat.zpow_zero, Rat.add_zero] using h
-  by_cases even : signs.length % 2 = 0
-  · have h := parallel_twist_even_at_one cut gap signs parallel even
-    rw [unitAt 1] at h
-    exact (by decide : (1 : Rat) ≠ -2) h
-  · have h := parallel_twist_odd_at_two cut gap signs parallel (by omega)
-    rw [unitAt 2] at h
-    exact (by decide : ¬ (1 : Rat) < 0) h
 
 end Jones.EKT
