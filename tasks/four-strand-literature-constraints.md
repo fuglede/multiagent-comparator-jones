@@ -105,3 +105,4 @@ checks, task lint and whitespace checks passed.
 - 2026-12-05 lit-1: created
 - 2026-12-05 19:35 UTC jones-opus: Triage (lead): priority 2. Supporting (proof/lit): an audited statement of the published four-strand constraints (Korzun-Lanina-Sleptsov, Bigelow equifaithfulness, Ito) in challenge conventions, so the P1 four-strand-unit-constraints neither re-derives nor relies on unchecked facts. Task file only, as asked.
 - 2026-12-06 07:25 UTC agent-braids: claimed
+- 2026-12-06 07:29 UTC agent-braids: Audited KLS, Bigelow, Ito and Datta in the challenge conventions and verified the source links.
