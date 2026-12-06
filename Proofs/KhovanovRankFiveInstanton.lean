@@ -1,4 +1,5 @@
 import Proofs.KhovanovParity
+import Proofs.KhovanovTangleModuleRank
 
 /-! Rank-five Alexander and unreduced-rank deductions. The geometric inputs
 are stated as hypotheses, using the second grading of a basis for the
@@ -197,6 +198,21 @@ theorem unreduced_rank_five_of_next_to_top (basis : BigradedBasis) (genus : Nat)
   rw [ten] at instantonBalance
   exact ⟨large, ten, unreduced_rank_five_collapse unreducedKh connectingRank firstOrderSummands
     pageDifferentials instantonBalance basepointBalance torsionBalance⟩
+
+/-- At reduced rational rank five, the unreduced rank bound and the
+Bar–Natan rank balance rule out a lower-rank replacement whenever the
+two maps factor multiplication by H. -/
+theorem replacement_rank_ge_five_of_unreduced_rank {m n : Nat}
+    {powers : Fin m → Nat} {target : Fin n → Nat}
+    (f : TangleModule.LinearMap powers target) (g : TangleModule.LinearMap target powers)
+    (sourceFactor : ∀ u, g (f u) = TangleModule.mulH u)
+    (targetFactor : ∀ v, f (g v) = TangleModule.mulH v)
+    (sourceRank : 1 + 2 * m = 5) (positive : ∀ i, 0 < powers i)
+    (unreducedKh : Nat) (atLeastTen : 10 ≤ unreducedKh)
+    (torsionBalance : unreducedKh + 2 * (List.ofFn powers).count 1 = 2 * 5)
+    (targetRank : Nat) (targetBalance : targetRank = 1 + 2 * n) : 5 ≤ targetRank :=
+  TangleModule.replacement_rank_ge_five_of_factorization f g sourceFactor targetFactor
+    sourceRank positive (by omega) targetRank targetBalance
 
 /-- Equal rational and mod-two ranks force the 2-primary summand count
 in the universal-coefficient rank formula to vanish. -/
