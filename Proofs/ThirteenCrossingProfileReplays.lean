@@ -27,6 +27,62 @@ theorem listedShortening_sound (table : ShorteningTable n) (checked : checkShort
   exact move.trans (TwelveCrossing.detects_for_word_length_le_twelve small (of_decide_eq_true size)
     (SingletonCut.isKnot_of_markov move knot) ((jonesCoefficient_markov move).symm.trans unit))
 
+private def crossingCode (c : Crossing n) : Nat :=
+  2 * c.index.val + match c.sign with | .positive => 1 | .negative => 2
+
+private theorem crossingCode_bounds (c : Crossing n) :
+    0 < crossingCode c ∧ crossingCode c < 2*n+1 := by
+  obtain ⟨i,s⟩ := c
+  have index := i.isLt
+  cases s <;> simp only [crossingCode] <;> omega
+
+private theorem crossingCode_injective {a b : Crossing n} (same : crossingCode a = crossingCode b) : a = b := by
+  obtain ⟨i,s⟩ := a
+  obtain ⟨j,t⟩ := b
+  cases s <;> cases t <;> simp only [crossingCode] at same
+  all_goals first | omega | have index : i = j := Fin.ext (by omega); subst j; rfl
+
+/-- Each crossing contributes one nonzero digit of a signed braid word. -/
+def replayWordCode : BraidWord n → Nat
+  | [] => 0
+  | c :: w => crossingCode c + (2*n+1) * replayWordCode w
+
+theorem replayWordCode_injective : ∀ {w v : BraidWord n}, replayWordCode w = replayWordCode v → w = v := by
+  intro w
+  induction w with
+  | nil =>
+    intro v same
+    cases v with
+    | nil => rfl
+    | cons c v =>
+      have positive := (crossingCode_bounds c).1
+      simp only [replayWordCode] at same
+      omega
+  | cons a w ih =>
+    intro v same
+    cases v with
+    | nil =>
+      have positive := (crossingCode_bounds a).1
+      simp only [replayWordCode] at same
+      omega
+    | cons b v =>
+      have digit := congrArg (fun x : Nat => x % (2*n+1)) same
+      simp only [replayWordCode, Nat.add_mul_mod_self_left,
+        Nat.mod_eq_of_lt (crossingCode_bounds a).2, Nat.mod_eq_of_lt (crossingCode_bounds b).2] at digit
+      have head := crossingCode_injective digit
+      subst b
+      simp only [replayWordCode] at same
+      have tail := Nat.eq_of_mul_eq_mul_left (by omega : 0 < 2*n+1) (Nat.add_left_cancel same)
+      exact congrArg (a :: ·) (ih tail)
+
+theorem listedShortening_of_code {table : ShorteningTable n} {w : BraidWord n}
+    (member : replayWordCode w ∈ table.map (fun entry => replayWordCode entry.1)) :
+    listedShortening table w = true := by
+  obtain ⟨⟨source,replay⟩,listed,same⟩ := List.mem_map.mp member
+  have word : source = w := replayWordCode_injective same
+  subst source
+  exact decide_eq_true (List.mem_map_of_mem listed)
+
 /-- Apply the signed block rule to a word within the thirteen-crossing bound. -/
 def powerShortens (w : BraidWord n) : Bool :=
   decide (w.length ≤ 13) && BoundaryPower.cyclicCheck w

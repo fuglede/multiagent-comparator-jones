@@ -55,6 +55,23 @@ theorem ordersCovered_of_sixStrandSlotCheck (orders : List (List Nat))
     (mem_signedPackedCandidates6WithSlots_of_mem member)
   exact sound w accepted knot unit
 
+/-- A six-strand cover may remove signings by checked shortenings before
+testing the remaining signings for unit Jones. -/
+theorem ordersCovered_of_sixStrandReplayCheck (orders : List (List Nat))
+    (hints : List Nat → List AdjacentProjection.LoweringHint)
+    (shortens : List Nat → BraidWord 5 → Bool)
+    (checked : (orders.all fun r => (remainingSignedPackedCandidates6 r (hints r) (shortens r)).isEmpty) = true)
+    (sound : ∀ r w, shortens r w = true → IsKnot ⟨5,w⟩ →
+      jonesCoefficient ⟨5,w⟩ = oneCoefficient → IsUnknot ⟨5,w⟩) :
+    OrdersCoveredWithHints 5 orders hints := by
+  intro r listed w member knot unit
+  by_cases hit : shortens r w = true
+  · exact sound r w hit knot unit
+  · have remaining := mem_remainingSignedPackedCandidates6 member (Bool.eq_false_iff.mpr hit)
+    have empty := List.all_eq_true.mp checked r listed
+    rw [List.isEmpty_iff.mp empty] at remaining
+    exact (List.not_mem_nil remaining).elim
+
 /-- A checked packed cover suffices because it contains every exact signing. -/
 theorem ordersCovered_of_sixStrandPackedCheck (orders : List (List Nat))
     (finish : BraidWord 5 → Bool)

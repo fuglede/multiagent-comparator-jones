@@ -10,6 +10,7 @@ import Proofs.ThirteenCrossingHintedProfiles.Profile23242
 import Proofs.ThirteenCrossingHintedProfiles.Profile25222
 import Proofs.ThirteenCrossingHintedProfiles.Profile283
 import Proofs.ThirteenCrossingHintedProfiles.Profile292
+import Proofs.ThirteenCrossingHintedProfiles.Profile32233
 import Proofs.ThirteenCrossingHintedProfiles.Profile32323
 import Proofs.ThirteenCrossingHintedProfiles.Profile355
 import Proofs.ThirteenCrossingHintedProfiles.Profile42232
@@ -88,6 +89,7 @@ private def sixStrandCovers : List SixStrandCover :=
   [⟨[2,2,2,5,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover22252⟩,
    ⟨[2,3,2,4,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover23242⟩,
    ⟨[2,5,2,2,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover25222⟩,
+   ⟨[3,2,2,3,3], hints32233, hints32233_checked, cover32233⟩,
    ⟨[3,2,3,2,3], hints32323, hints32323_checked, cover32323⟩,
    ⟨[4,2,2,3,2], hints42232, hints42232_checked, cover42232⟩,
    ⟨[4,2,3,2,2], hints42322, hints42322_checked, cover42322⟩,

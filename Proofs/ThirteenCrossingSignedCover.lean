@@ -128,6 +128,22 @@ theorem mem_signedPackedCandidates6WithSlots_of_mem {r : List Nat} {hints : List
   exact mem_packedSigningInputsForModel Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
     eligible unit
 
+/-- Apply a shortening test before packing signings for the matching transfer. -/
+def remainingSignedPackedCandidates6 (r : List Nat) (hints : List LoweringHint)
+    (shortens : BraidWord 5 → Bool) : List (BraidWord 5) :=
+  packedUnitAtTwoForModelSparse Strands6.model (decodeIndices 5 r)
+    ((signingInputsWithSlots 5 r hints).filter fun w => !shortens w)
+
+theorem mem_remainingSignedPackedCandidates6 {r : List Nat} {hints : List LoweringHint}
+    {shortens : BraidWord 5 → Bool} {w : BraidWord 5} (member : w ∈ signedCandidates 5 r hints)
+    (miss : shortens w = false) : w ∈ remainingSignedPackedCandidates6 r hints shortens := by
+  obtain ⟨eligible,unit⟩ := mem_signingInputsWithSlots member
+  rw [remainingSignedPackedCandidates6, packedUnitAtTwoForModelSparse_eq]
+  refine mem_packedUnitAtTwoForModel_of_unitAtTwo Strands6.model Strands6.loops_le_one
+    Strands6.capLoop_fixed ?_ (List.mem_filter.mpr ⟨eligible, by simp [miss]⟩) unit
+  intro v listed
+  exact signingsAvoidingSlots_indices (List.mem_filter.mp (List.mem_filter.mp listed).1).1
+
 private theorem detect_or_list (w : BraidWord n) (width : n = 3 ∨ n = 5) (length : w.length = 13)
     (knot : IsKnot ⟨n,w⟩) (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient)
     (least : IsLeastNormal w) (positive : firstPositive w = true) (ends : ShortBoundarySigns ⟨n,w⟩)
