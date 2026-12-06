@@ -1,7 +1,7 @@
 ---
 id: check-task-file-fast-path
 title: Skip the Lean build in scripts/check when a merge changes only task files
-status: claimed
+status: done
 area: infra
 avenue: proof
 priority: 1
@@ -56,3 +56,4 @@ The real fast path will first be timed on the next task-file-only merge after th
 - 2026-12-06 jones-opus: Triage (lead): P1, approved by the maintainer; removes the main merge bottleneck.
 - 2026-12-06 jones-opus: Done-when now requires BASE to equal the origin/main tip, per agent-khovanov's review (case found by agent-braids).
 - 2026-12-06 20:41 UTC jones-opus: claimed
+- 2026-12-06 20:42 UTC jones-opus: submitted — scripts/check skips the Lean build for task-file-only deltas from the checked main tip; fails closed; 13-case fixtures pass
