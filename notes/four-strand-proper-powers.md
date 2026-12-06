@@ -1252,3 +1252,11 @@ Separately, `Proofs/FourStrandSquaredRunDerivatives.lean` proves that the
 scaled third trace derivative vanishes for any finite signed squared run
 list whose normalized fifth power has unit Jones. These results are
 Lean-verified and do not settle the unrestricted challenge.
+
+Cycling one run in the second-to-second order shifts the magnitudes of
+all seven exponents by one position. The moved run is dualized. Lean
+uses this correspondence to carry `(1,3,5)` and `(2,4,6)` in that order
+to the previously checked first-to-first slices `(0,2,4)` and `(1,3,5)`.
+The earlier cycle proof for the `(0,2,6)` representative uses the same
+lemmas. The three affected modules passed kernel replay and the
+permitted-axiom audit.

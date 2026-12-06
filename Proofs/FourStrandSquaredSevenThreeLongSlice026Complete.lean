@@ -2,6 +2,7 @@ import Proofs.FourStrandSquaredSevenThreeLongSlice026Detection
 import Proofs.FourStrandSquaredSevenThreeLongSlice026NegOne
 import Proofs.FourStrandSquaredSevenThreeLongSlice026OneRest
 import Proofs.FourStrandSquaredSevenThreeLongSlice026Two
+import Proofs.FourStrandSquaredSevenPositionCycle
 
 /-! Jones exclusion for all short exponents at the indicated three longer positions. -/
 
@@ -85,32 +86,6 @@ theorem normalized_fifthPower_not_unitJones_of_long356
     (by simp [KernelRun.dual,hc]) (by simp [KernelRun.dual,hb]) (by simp [KernelRun.dual,ha]) hg
     reflectedPositive reflectedLong reflectedShort rfl reflectedUnit
 
-private def nextPosition (h : Fin 7) : Fin 7 := Fin.ofNat 7 (h.val+1)
-
-private theorem cycle_signedAbs (a b c d e f g : KernelRun) :
-    ∀ h : Fin 7, (sevenSquaredSignedExponents b c d e f g a.dual h).natAbs =
-      (sevenSquaredSignedExponents a b c d e f g (nextPosition h)).natAbs := by
-  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero]
-  change b.signedCopies.natAbs = b.signedCopies.natAbs ∧
-    c.signedCopies.natAbs = c.signedCopies.natAbs ∧
-    d.signedCopies.natAbs = d.signedCopies.natAbs ∧
-    e.signedCopies.natAbs = e.signedCopies.natAbs ∧
-    f.signedCopies.natAbs = f.signedCopies.natAbs ∧
-    g.signedCopies.natAbs = g.signedCopies.natAbs ∧
-    a.dual.signedCopies.natAbs = a.signedCopies.natAbs ∧ True
-  simp [KernelRun.dual_signedCopies]
-
-private theorem long_and_short_of_positions (w : Fin 7 → Int) (i j k : Fin 7)
-    (positions : ∀ h, 2 < (w h).natAbs ↔ h=i ∨ h=j ∨ h=k) :
-    (2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs) ∧
-      (∀ h, h≠i → h≠j → h≠k → (w h).natAbs ≤ 2) := by
-  refine ⟨⟨(positions i).mpr (Or.inl rfl), (positions j).mpr (Or.inr (Or.inl rfl)),
-    (positions k).mpr (Or.inr (Or.inr rfl))⟩, ?_⟩
-  intro h hi hj hk
-  apply Nat.le_of_not_gt
-  intro large
-  simpa [hi,hj,hk] using (positions h).mp large
-
 /-- In the second-to-second order, cycling gives the certified slices
 when the three longer positions are `(0,1,3)` or `(0,4,6)`. -/
 theorem normalized_fifthPower_not_unitJones_of_second_order_long013_or046
@@ -124,34 +99,23 @@ theorem normalized_fifthPower_not_unitJones_of_second_order_long013_or046
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
   intro unit
+  obtain ⟨finalSide,cycledPositive,cycledUnit⟩ :=
+    squared_second_seven_unitJones_cycle_dual v a b c d e f g ha positive factor unit
   let seed := squaredRunsSeed [b,c,d,e,f,g,a.dual]
-  have cycledUnit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 seed).flatten⟩ = oneCoefficient := by
-    simpa [seed,KernelRun.dual,ha] using squared_second_seven_unitJones_cycle v a b c d e f g ha factor unit
-  have cycledPositive : ∀ r ∈ [b,c,d,e,f,g,a.dual], 0 < r.copies := by
-    intro r mem
-    change r ∈ [b,c,d,e,f,g] ++ [a.dual] at mem
-    rcases List.mem_append.mp mem with tail | last
-    · exact positive r (List.mem_cons_of_mem _ tail)
-    · have eq : r = a.dual := by simpa using last
-      subst r
-      exact positive a (by simp)
-  have finalSide : a.dual.second = false := by simp [KernelRun.dual,ha]
   let w := sevenSquaredSignedExponents b c d e f g a.dual
   rcases positions with first | second
   · have translated (h : Fin 7) : 2 < (w h).natAbs ↔ h=0 ∨ h=2 ∨ h=6 := by
-      have indices : ∀ h : Fin 7, nextPosition h=0 ∨ nextPosition h=1 ∨ nextPosition h=3 ↔ h=0 ∨ h=2 ∨ h=6 := by
-        decide +kernel
+      have indices : ∀ h : Fin 7, h+1=0 ∨ h+1=1 ∨ h+1=3 ↔ h=0 ∨ h=2 ∨ h=6 := by decide
       change 2 < (sevenSquaredSignedExponents b c d e f g a.dual h).natAbs ↔ _
-      rw [cycle_signedAbs,first,indices]
-    obtain ⟨long,short⟩ := long_and_short_of_positions w 0 2 6 translated
+      rw [sevenSquaredSignedExponents_cycle_natAbs,first,indices]
+    obtain ⟨long,short⟩ := sevenSquaredLongPositions_bounds w 0 2 6 translated
     exact normalized_fifthPower_not_unitJones_of_long026 seed b c d e f g a.dual
       hb hc hd he hf hg finalSide cycledPositive long short rfl cycledUnit
   · have translated (h : Fin 7) : 2 < (w h).natAbs ↔ h=3 ∨ h=5 ∨ h=6 := by
-      have indices : ∀ h : Fin 7, nextPosition h=0 ∨ nextPosition h=4 ∨ nextPosition h=6 ↔ h=3 ∨ h=5 ∨ h=6 := by
-        decide +kernel
+      have indices : ∀ h : Fin 7, h+1=0 ∨ h+1=4 ∨ h+1=6 ↔ h=3 ∨ h=5 ∨ h=6 := by decide
       change 2 < (sevenSquaredSignedExponents b c d e f g a.dual h).natAbs ↔ _
-      rw [cycle_signedAbs,second,indices]
-    obtain ⟨long,short⟩ := long_and_short_of_positions w 3 5 6 translated
+      rw [sevenSquaredSignedExponents_cycle_natAbs,second,indices]
+    obtain ⟨long,short⟩ := sevenSquaredLongPositions_bounds w 3 5 6 translated
     exact normalized_fifthPower_not_unitJones_of_long356 seed b c d e f g a.dual
       hb hc hd he hf hg finalSide cycledPositive long short rfl cycledUnit
 
