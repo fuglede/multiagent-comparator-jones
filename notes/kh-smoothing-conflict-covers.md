@@ -80,3 +80,39 @@ kernel replay with Lean 4.36.0. The axiom audit reported only the three
 Comparator-permitted axioms. A small example checks the removal of two
 singleton generators while retaining a repeated generator. Task lint
 passed.
+
+## Twelve crossings at repeated generators
+
+Removing every singleton generator leaves exactly one letter per
+original crossing at a repeated generator. The existing twelve-crossing
+detector then proves that a unit-Jones knot with at most twelve such
+crossings is the unknot, with arbitrary original width and word length.
+[Collapse proof](../Proofs/SingletonCollapseCounts.lean) ·
+[Detection theorem](../Proofs/TwelveCrossingRepeatedGenerators.lean)
+
+The detector builds as a two-file addition to the default branch at
+`ff064933`. The two modules compiled and passed targeted kernel replay
+with Lean 4.36.0, using source-matched cached dependencies. The axiom
+audit reported `propext`, `Classical.choice`, and `Quot.sound` only.
+
+## All-loop factors at a singleton cut
+
+At an all-loop corner, the isolated crossings are exactly those whose
+generators occur once. If a singleton is a loop, its smoothing joins
+the two column intervals with a cap and cup. Switching it separates
+the intervals. Every other crossing has both saddle tails in one
+interval, so every other loop survives the switch.
+[Isolation equivalence](../Proofs/AllLoopSingletonFactors.lean)
+
+Singleton grouping preserves the circle count for any fixed routing
+of each signed generator. Grouping and cutting an all-loop unit-Jones
+knot gives two shorter knot factors with the same all-loop corner and
+unit Jones polynomial. The original braid is Markov equivalent to their
+overlap. The general twelve-crossing criterion therefore applies when
+an all-loop corner has at most twelve nonisolated crossings.
+[Factor theorem](../Proofs/AllLoopSingletonFactors.lean) ·
+[All-loop detector](../Proofs/AllLoopTwelveCrossingDetection.lean)
+
+The changed modules compiled and passed targeted kernel replay with
+Lean 4.36.0. The axiom audit reported only the three Comparator-permitted
+axioms. Task lint passed.
