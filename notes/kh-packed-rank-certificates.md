@@ -1397,3 +1397,41 @@ evaluator examples covered empty matrices, even obstructions,
 halving, and odd pivots with and without a finite threshold. The
 unknot and its negative stabilization both gave an uncapped
 threshold at cutoff zero and threshold zero at cutoff one.
+
+## Mirror interpretation of congruence failure
+
+The lower obstruction checker gives a coordinate functional
+supported strictly below the cutoff. Homological grading and
+quantum filtration show that the functional annihilates every
+column of the full signed differential modulo the chosen power
+of two. The inverse integral trace matrix sends it to a modular
+cocycle above the complementary mirror cutoff. The signed
+adjunction gives the converse.
+[Functional certificate](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+[Mirror obstruction](../Proofs/KhovanovMirrorCongruenceObstruction.lean)
+
+The two integral canonical generators have unit trace pairing.
+Full-complex saturation lifts a modular mirror cocycle to an
+integral cocycle congruent to it in the full complex. The pairing
+and the mirror canonical coordinate therefore have the same
+divisibility by the modulus. At a finite threshold e, every
+mirror cocycle modulo 2^e in the complementary filtration has
+coordinate divisible by 2^e. A homological degree-zero cocycle
+modulo 2^(e+1) has coordinate of exact valuation e. Its reduction
+modulo two is nonzero in upper-cut homology. A binary boundary
+would make the cocycle divisible by two up to an upper boundary
+and contradict the divisibility at exponent e.
+
+In the positive exceptional width-four case, this coefficient
+valuation recovers the cyclic two-primary upper order from
+quantum cutoff zero of the mirror. The witness is a modular
+cocycle in that upper filtration. An integral cocycle with the
+same support and exact valuation would require a lift inside
+the upper filtration.
+
+Targeted Lean 4.36.0 builds, kernel replay, and the permitted-axiom
+audit passed. Kernel-checked examples transfer the negative
+stabilization's obstruction at cutoff one to the mirror and
+exclude the reflected witness at cutoff one from the soluble
+test at cutoff zero. The unknot gives a modular witness with
+nonzero binary upper class at cutoff zero.
