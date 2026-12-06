@@ -199,7 +199,7 @@ private theorem dot_perm {xs ys : List ι} (h : xs.Perm ys) (a b : ι → Int) :
     omega
   | trans _ _ left right => exact left.trans right
 
-private theorem dot_erase (xs : List (Fin n)) (i : Fin n) (hi : i ∈ xs)
+theorem dot_erase (xs : List (Fin n)) (i : Fin n) (hi : i ∈ xs)
     (a b : Fin n → Int) : dot xs a b = a i * b i + dot (xs.erase i) a b :=
   dot_perm (List.perm_cons_erase hi) a b
 

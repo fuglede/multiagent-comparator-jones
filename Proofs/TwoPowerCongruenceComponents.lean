@@ -242,7 +242,7 @@ private theorem allows_thresholdList (es : List (Option Nat)) (j : Nat) :
     rw [List.foldr_cons,allows_minimumThreshold,ih]
     simp
 
-private theorem eq_of_allows_iff {a b : Option Nat} (agree : ∀ j, Allows a j ↔ Allows b j) : a = b := by
+theorem eq_of_allows_iff {a b : Option Nat} (agree : ∀ j, Allows a j ↔ Allows b j) : a = b := by
   cases a with
   | none =>
     cases b with

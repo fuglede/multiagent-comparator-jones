@@ -1,0 +1,345 @@
+import Proofs.TwoPowerCongruenceComponents
+
+/-! Unit entries at leaf vertices allow a row and a column to be removed
+without introducing new matrix entries or changing the remaining target.
+A leaf column determines its sole equation. A leaf row with zero target
+forces its sole unknown to be zero modulo the modulus. -/
+
+namespace Jones.Khovanov.TwoPowerCongruence
+
+private def Equations (m : Int) (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) : Prop :=
+  ∃ x : Fin c → Int, ∀ i ∈ rows, m ∣ b i - dot cols (a i) x
+
+private def unitEntry (z : Int) : Bool := z == 1 || z == -1
+
+private def soleUnit (xs : List ι) (f : ι → Int) : Option ι :=
+  match xs.filter (fun x => f x != 0) with
+  | [x] => if unitEntry (f x) then some x else none
+  | _ => none
+
+private theorem soleUnit_spec {xs : List ι} {f : ι → Int} {x : ι}
+    (found : soleUnit xs f = some x) :
+    x ∈ xs ∧ (f x = 1 ∨ f x = -1) ∧ ∀ y ∈ xs, y ≠ x → f y = 0 := by
+  unfold soleUnit at found
+  split at found
+  next y filtered =>
+    split at found
+    next isUnit =>
+      cases found
+      have inside : x ∈ xs.filter (fun y => f y != 0) := by simp [filtered]
+      refine ⟨(List.mem_filter.mp inside).1, by simpa [unitEntry] using isUnit, ?_⟩
+      intro y hy other
+      apply Classical.byContradiction
+      intro nonzero
+      have present : y ∈ xs.filter (fun y => f y != 0) :=
+        List.mem_filter.mpr ⟨hy, by simpa using nonzero⟩
+      exact other (by simpa [filtered] using present)
+    next => contradiction
+  next => contradiction
+
+private theorem soleUnit_complete [BEq ι] [LawfulBEq ι] (xs : List ι) (f : ι → Int) (x : ι)
+    (nodup : xs.Nodup) (member : x ∈ xs) (sign : f x = 1 ∨ f x = -1)
+    (zero : ∀ y ∈ xs, y ≠ x → f y = 0) : soleUnit xs f = some x := by
+  have filtered : xs.filter (fun y => f y != 0) = xs.filter (· == x) := by
+    apply List.filter_congr
+    intro y hy
+    by_cases same : y = x
+    · subst y
+      rcases sign with positive | negative
+      · simp [positive]
+      · simp [negative]
+    · simp [same,zero y hy same]
+  rw [soleUnit,filtered,List.filter_beq,nodup.count_of_mem member]
+  rcases sign with positive | negative
+  · simp [unitEntry,positive]
+  · simp [unitEntry,negative]
+
+private def leafPivot (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option (Fin r × Fin c) :=
+  (cols.findSome? fun s => (soleUnit rows (fun i => a i s)).map fun i => (i,s)).or
+    (rows.findSome? fun i =>
+      if b i == 0 then (soleUnit cols (a i)).map fun s => (i,s) else none)
+
+private theorem leafPivot_spec {rows : List (Fin r)} {cols : List (Fin c)}
+    {a : Fin r → Fin c → Int} {b : Fin r → Int} {i : Fin r} {s : Fin c}
+    (found : leafPivot rows cols a b = some (i,s)) :
+    i ∈ rows ∧ s ∈ cols ∧ (a i s = 1 ∨ a i s = -1) ∧
+      ((∀ k ∈ rows, k ≠ i → a k s = 0) ∨ (b i = 0 ∧ ∀ t ∈ cols, t ≠ s → a i t = 0)) := by
+  unfold leafPivot at found
+  cases leaf : (cols.findSome? fun t => (soleUnit rows (fun k => a k t)).map fun k => (k,t)) with
+  | some pair =>
+    simp [leaf] at found
+    subst pair
+    obtain ⟨t,member,hit⟩ := List.exists_of_findSome?_eq_some leaf
+    cases candidate : soleUnit rows (fun k => a k t) with
+    | none => simp [candidate] at hit
+    | some k =>
+      simp only [candidate,Option.map_some,Option.some.injEq,Prod.mk.injEq] at hit
+      obtain ⟨rfl,rfl⟩ := hit
+      obtain ⟨row,isUnit,zero⟩ := soleUnit_spec candidate
+      exact ⟨row,member,isUnit,.inl zero⟩
+  | none =>
+    simp [leaf] at found
+    obtain ⟨k,member,hit⟩ := List.exists_of_findSome?_eq_some found
+    split at hit
+    next targetZero =>
+      cases candidate : soleUnit cols (a k) with
+      | none => simp [candidate] at hit
+      | some t =>
+        simp only [candidate,Option.map_some,Option.some.injEq,Prod.mk.injEq] at hit
+        obtain ⟨rfl,rfl⟩ := hit
+        obtain ⟨col,isUnit,zero⟩ := soleUnit_spec candidate
+        exact ⟨member,col,isUnit,.inr ⟨targetZero,zero⟩⟩
+    next => contradiction
+
+private theorem dot_erase_set {cols : List (Fin c)} (distinct : cols.Nodup) (s : Fin c)
+    (a x : Fin c → Int) (value : Int) :
+    dot (cols.erase s) a (fun t => if t = s then value else x t) =
+      dot (cols.erase s) a x := by
+  unfold dot
+  congr 1
+  apply List.map_congr_left
+  intro t mem
+  have ne : t ≠ s := fun same => distinct.not_mem_erase (same ▸ mem)
+  simp [ne]
+
+private theorem residual_split {cols : List (Fin c)} {s : Fin c} (hs : s ∈ cols)
+    (a x : Fin c → Int) (b : Int) :
+    b - dot cols a x = b - dot (cols.erase s) a x - a s * x s := by
+  rw [dot_erase cols s hs]
+  omega
+
+private theorem erasedRowDot_zero {cols : List (Fin c)} {s : Fin c}
+    (distinct : cols.Nodup) {a : Fin c → Int} (x : Fin c → Int)
+    (zero : ∀ t ∈ cols, t ≠ s → a t = 0) : dot (cols.erase s) a x = 0 := by
+  unfold dot
+  have allZero : ∀ t ∈ cols.erase s, a t * x t = 0 := by
+    intro t ht
+    have ne : t ≠ s := fun eq => distinct.not_mem_erase (eq ▸ ht)
+    simp [zero t (List.mem_of_mem_erase ht) ne]
+  rw [List.map_congr_left allZero]
+  simp [List.map_const', List.sum_replicate_int]
+
+private theorem dvds_iff_of_unit {z : Int} (isUnit : z = 1 ∨ z = -1) (m x : Int) :
+    (m ∣ z * x) ↔ m ∣ x := by
+  rcases isUnit with rfl | rfl <;> simp [Int.neg_one_mul,Int.dvd_neg]
+
+private theorem leafColumn_remove {rows : List (Fin r)} {cols : List (Fin c)}
+    {a : Fin r → Fin c → Int} {b : Fin r → Int} {i : Fin r} {s : Fin c}
+    (m : Int) (rowDistinct : rows.Nodup) (colDistinct : cols.Nodup) (hs : s ∈ cols)
+    (isUnit : a i s = 1 ∨ a i s = -1) (zero : ∀ k ∈ rows, k ≠ i → a k s = 0) :
+    Equations m rows cols a b ↔ Equations m (rows.erase i) (cols.erase s) a b := by
+  constructor
+  · rintro ⟨x,sol⟩
+    refine ⟨x,fun k hk => ?_⟩
+    have inRows := List.mem_of_mem_erase hk
+    have ne : k ≠ i := fun same => rowDistinct.not_mem_erase (same ▸ hk)
+    simpa [residual_split hs,zero k inRows ne] using sol k inRows
+  · rintro ⟨x,sol⟩
+    let residual := b i - dot (cols.erase s) (a i) x
+    let y : Fin c → Int := fun t => if t = s then a i s * residual else x t
+    refine ⟨y,fun k hk => ?_⟩
+    rw [residual_split hs,dot_erase_set colDistinct]
+    by_cases same : k = i
+    · subst k
+      change m ∣ residual - a i s * y s
+      rcases isUnit with positive | negative
+      · simp [y,positive]
+      · simp [y,negative,Int.neg_one_mul]
+    · simpa [zero k hk same] using sol k ((List.mem_erase_of_ne same).mpr hk)
+
+private theorem zeroLeafRow_remove {rows : List (Fin r)} {cols : List (Fin c)}
+    {a : Fin r → Fin c → Int} {b : Fin r → Int} {i : Fin r} {s : Fin c}
+    (m : Int) (colDistinct : cols.Nodup) (hi : i ∈ rows) (hs : s ∈ cols)
+    (isUnit : a i s = 1 ∨ a i s = -1) (targetZero : b i = 0)
+    (zero : ∀ t ∈ cols, t ≠ s → a i t = 0) :
+    Equations m rows cols a b ↔ Equations m (rows.erase i) (cols.erase s) a b := by
+  constructor
+  · rintro ⟨x,sol⟩
+    have pivot := sol i hi
+    rw [residual_split hs, targetZero, erasedRowDot_zero colDistinct x zero,
+      Int.sub_zero, Int.zero_sub, Int.dvd_neg] at pivot
+    have xDiv := (dvds_iff_of_unit isUnit m (x s)).mp pivot
+    refine ⟨x,fun k hk => ?_⟩
+    have reduced := sol k (List.mem_of_mem_erase hk)
+    rw [residual_split hs] at reduced
+    have sum := Int.dvd_add reduced (Int.dvd_mul_of_dvd_right (b := a k s) xDiv)
+    simpa only [Int.sub_add_cancel] using sum
+  · rintro ⟨x,sol⟩
+    let y : Fin c → Int := fun t => if t = s then 0 else x t
+    refine ⟨y,fun k hk => ?_⟩
+    rw [residual_split hs,dot_erase_set colDistinct]
+    by_cases same : k = i
+    · subst k
+      simp [y,targetZero,erasedRowDot_zero colDistinct x zero]
+    · simpa [y] using sol k ((List.mem_erase_of_ne same).mpr hk)
+
+private def peel (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) : List (Fin r) × List (Fin c) :=
+  match _h : leafPivot rows cols a b with
+  | none => (rows,cols)
+  | some (i,s) => peel (rows.erase i) (cols.erase s) a b
+termination_by rows.length
+decreasing_by
+  have hi := (leafPivot_spec _h).1
+  have positive := List.length_pos_of_mem hi
+  rw [List.length_erase_of_mem hi]
+  omega
+
+private theorem peel_valid (m : Int) (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (rowDistinct : rows.Nodup) (colDistinct : cols.Nodup) :
+    let remaining := peel rows cols a b
+    Equations m rows cols a b ↔ Equations m remaining.1 remaining.2 a b := by
+  fun_induction peel rows cols a b
+  · rfl
+  · rename_i rows cols i s found ih
+    obtain ⟨hi,hs,sign,column | ⟨targetZero,row⟩⟩ := leafPivot_spec found
+    · exact (leafColumn_remove m rowDistinct colDistinct hs sign column).trans
+        (ih (rowDistinct.erase i) (colDistinct.erase s))
+    · exact (zeroLeafRow_remove m colDistinct hi hs sign targetZero row).trans
+        (ih (rowDistinct.erase i) (colDistinct.erase s))
+
+private theorem peel_nodup (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) (rowDistinct : rows.Nodup) (colDistinct : cols.Nodup) :
+    (peel rows cols a b).1.Nodup ∧ (peel rows cols a b).2.Nodup := by
+  fun_induction peel rows cols a b
+  · exact ⟨rowDistinct,colDistinct⟩
+  · rename_i i s _ ih
+    exact ih (rowDistinct.erase i) (colDistinct.erase s)
+
+private theorem peel_no_pivot (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let remaining := peel rows cols a b
+    leafPivot remaining.1 remaining.2 a b = none := by
+  fun_induction peel rows cols a b
+  · assumption
+  · assumption
+
+private def selected (xs : List α) : Fin xs.length → α :=
+  let values := xs.toArray
+  fun i => values[i.val]'(by simp [values])
+
+private theorem selected_eq (xs : List α) (i : Fin xs.length) :
+    selected xs i = xs[i.val] := by simp [selected]
+
+private def restrictMatrix (a : Fin r → Fin c → Int) (rows : List (Fin r)) (cols : List (Fin c)) :
+    Fin rows.length → Fin cols.length → Int :=
+  let row := selected rows
+  let col := selected cols
+  fun i s => a (row i) (col s)
+
+private theorem dot_selected (cols : List (Fin c)) (a x : Fin c → Int) :
+    dot (List.finRange cols.length) (a ∘ selected cols) (x ∘ selected cols) = dot cols a x := by
+  unfold dot
+  change ((List.ofFn id).map fun s : Fin cols.length =>
+    a (selected cols s) * x (selected cols s)).sum = _
+  rw [List.map_ofFn]
+  change (List.ofFn ((fun s => a s * x s) ∘ selected cols)).sum = _
+  rw [← List.map_ofFn]
+  have indices : List.ofFn (selected cols) = cols := by
+    change (List.ofFn fun s : Fin cols.length => selected cols s) = cols
+    simp only [selected_eq,List.ofFn_getElem]
+  rw [indices]
+
+private theorem reindex (j : Nat) (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) (nodup : cols.Nodup) :
+    Equations ((2 : Int)^j) rows cols a b ↔
+      Soluble j (List.finRange rows.length) (restrictMatrix a rows cols) (b ∘ selected rows) := by
+  constructor
+  · rintro ⟨x,sol⟩
+    refine ⟨x ∘ selected cols,fun i _ => ?_⟩
+    change (2 : Int)^j ∣ b (selected rows i) -
+      dot (List.finRange cols.length) (a (selected rows i) ∘ selected cols) (x ∘ selected cols)
+    rw [dot_selected,selected_eq]
+    exact sol _ (List.getElem_mem i.isLt)
+  · rintro ⟨w,sol⟩
+    let x (s : Fin c) : Int :=
+      if member : s ∈ cols then w ⟨cols.idxOf s,List.idxOf_lt_length_of_mem member⟩ else 0
+    have reads : x ∘ selected cols = w := by
+      funext s
+      simp [x,selected_eq,List.getElem_mem,nodup.idxOf_getElem]
+    refine ⟨x,fun i member => ?_⟩
+    obtain ⟨k,inside,rfl⟩ := List.mem_iff_getElem.mp member
+    have eq := sol ⟨k,inside⟩ (List.mem_finRange _)
+    change (2 : Int)^j ∣ b (selected rows ⟨k,inside⟩) -
+      dot (List.finRange cols.length) (a (selected rows ⟨k,inside⟩) ∘ selected cols) w at eq
+    rwa [← reads,dot_selected,selected_eq] at eq
+
+/-- Original row and column indices that remain after leaf pruning. -/
+def prunedIndices (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    List (Fin r) × List (Fin c) :=
+  peel (List.finRange r) (List.finRange c) a b
+
+/-- In a unit-bounded matrix, every surviving source on an edge has
+another incident edge. A surviving zero-target row on an edge has
+another incident edge as well. -/
+theorem prunedIndices_edges (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+    let core := prunedIndices a b
+    ∀ i ∈ core.1, ∀ s ∈ core.2, a i s ≠ 0 →
+      (∃ k ∈ core.1, k ≠ i ∧ a k s ≠ 0) ∧
+      (b i = 0 → ∃ t ∈ core.2, t ≠ s ∧ a i t ≠ 0) := by
+  let core := prunedIndices a b
+  have nodup : core.1.Nodup ∧ core.2.Nodup := peel_nodup (List.finRange r) (List.finRange c) a b
+    (List.nodup_finRange _) (List.nodup_finRange _)
+  have fixed : leafPivot core.1 core.2 a b = none :=
+    peel_no_pivot (List.finRange r) (List.finRange c) a b
+  rw [leafPivot,Option.or_eq_none_iff] at fixed
+  dsimp only
+  intro i hi s hs nonzero
+  have sign : a i s = 1 ∨ a i s = -1 := by have bound := unitMatrix i s; omega
+  constructor
+  · apply Classical.byContradiction
+    intro missing
+    have zero k (hk : k ∈ core.1) (distinct : k ≠ i) : a k s = 0 :=
+      Classical.byContradiction fun nonzero => missing ⟨k,hk,distinct,nonzero⟩
+    have noCandidate := List.findSome?_eq_none_iff.mp fixed.1 s hs
+    rw [soleUnit_complete core.1 (fun k => a k s) i nodup.1 hi sign zero] at noCandidate
+    contradiction
+  · intro targetZero
+    apply Classical.byContradiction
+    intro missing
+    have zero t (ht : t ∈ core.2) (distinct : t ≠ s) : a i t = 0 :=
+      Classical.byContradiction fun nonzero => missing ⟨t,ht,distinct,nonzero⟩
+    have noCandidate := List.findSome?_eq_none_iff.mp fixed.2 i hi
+    simp [targetZero,soleUnit_complete core.2 (a i) s nodup.2 hs sign zero] at noCandidate
+
+/-- Peel unit leaf pivots and solve the remaining active support components. -/
+def prunedThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  let core := prunedIndices a b
+  componentThreshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+/-- The sparse preprocessing preserves the last soluble power of two. -/
+theorem prunedThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    prunedThreshold a b = threshold r c a b := by
+  apply eq_of_allows_iff
+  intro j
+  let core := prunedIndices a b
+  have equivalent := peel_valid ((2 : Int)^j) (List.finRange r) (List.finRange c) a b
+    (List.nodup_finRange _) (List.nodup_finRange _)
+  have nodup : core.2.Nodup := (peel_nodup (List.finRange r) (List.finRange c) a b
+    (List.nodup_finRange _) (List.nodup_finRange _)).2
+  rw [prunedThreshold,componentThreshold_eq_threshold,← threshold_valid,← threshold_valid]
+  exact (equivalent.trans (reindex j core.1 core.2 a b nodup)).symm
+
+/-- Largest number of surviving columns in a component with nonzero target. -/
+def prunedActiveSupportColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let core := prunedIndices a b
+  activeSupportColumnCount (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+/-- Leaf pruning preserves coefficient bounds while removing columns
+and possibly breaking up active components. -/
+theorem threshold_exponent_bound_after_pruning (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (bits e : Nat) (bounded : ∀ i, (b i).natAbs ≤ 2^bits ∧ ∀ s, (a i s).natAbs ≤ 2^bits)
+    (finite : threshold r c a b = some e) : e+1 ≤ 2^(prunedActiveSupportColumnCount a b) * (bits+1) := by
+  let core := prunedIndices a b
+  have reduced : threshold core.1.length core.2.length (restrictMatrix a core.1 core.2)
+      (b ∘ selected core.1) = some e :=
+    (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
+      ((prunedThreshold_eq_threshold a b).trans finite)
+  exact threshold_exponent_bound_of_active_blocks (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+    bits e (fun i => ⟨(bounded _).1,fun s => (bounded _).2 _⟩) reduced
+
+end Jones.Khovanov.TwoPowerCongruence
