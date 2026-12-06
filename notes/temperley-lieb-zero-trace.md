@@ -105,3 +105,29 @@ existing knot exponent-support theorem to retain only powers of `A⁴`.
 Their weights modulo seventeen agree with the signed integer weights.
 The comparison passed kernel replay and an explicit kernel example on
 the length-twenty-one knot word.
+
+## Exact skein relation at minus one
+
+`weightedEval_zero_loop_skein` transports the coefficient skein relation
+to every commutative-ring specialization with zero bracket loop value.
+The difference between positive and negative crossings is
+`(weight 2 + weight 2)` times the oriented smoothing in any braid context.
+For `A = 2` modulo seventeen this factor is `8`.
+
+The shared cap-word evaluator now also computes the imaginary coordinate
+at `A² = i`. The two integer coordinates satisfy
+`Re(V₊ − V₋) = −2 Im(V₀)` and `Im(V₊ − V₋) = 2 Re(V₀)`.
+The imaginary coordinate is Markov invariant and vanishes on knots by
+the coefficient support theorem. It gives `2` and `−2` on the two signed
+Hopf links. The trefoil crossing-change example uses the nonzero Hopf
+smoothing to account for the difference between `−3` and `1`.
+
+`evalModSeventeen_eq_coordinates` sends the imaginary unit to `4` modulo
+seventeen, so the two integer coordinates recover the modular evaluator
+on all braid closures. The knot-only reduction to the real coordinate
+is a corollary.
+
+Lean 4.36.0 compiled the module against the four-submission preview.
+`leanchecker` replayed the module, and the eight new examples and thirteen
+previous examples passed. The new statements use only `propext`,
+`Classical.choice`, and `Quot.sound`.

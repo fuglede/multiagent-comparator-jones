@@ -2,6 +2,7 @@ import Proofs.TemperleyLiebZeroTrace
 import Proofs.SparseLaurentRingEvaluation
 import Proofs.ExactJonesEvaluator
 import Proofs.JonesMarkovInvariance
+import Proofs.JonesCrossingSkein
 import Proofs.KhovanovSmallRank
 import Proofs.KhovanovAdequacy
 import Init.GrindInstances.Ring.Fin
@@ -54,6 +55,19 @@ private theorem bracketStates_smoothing {w : BraidWord n} {state : Rows n × Int
 
 private def addState (p : Polynomial) (state : Rows n × Int) : Polynomial :=
   addShift p (loopPolynomial (componentCount state.1 - 1)) state.2 1
+
+private theorem coefficient_reference_skein (front back : BraidWord n) (i : Fin n) (e : Int) :
+    coefficient (addShift (addShift []
+      (ExactEvaluator.referencePolynomial ⟨n,front ++ ⟨i,.positive⟩ :: back⟩) 4 1)
+      (ExactEvaluator.referencePolynomial ⟨n,front ++ ⟨i,.negative⟩ :: back⟩) (-4) (-1)) e =
+    coefficient (addShift (addShift []
+      (ExactEvaluator.referencePolynomial ⟨n,front ++ back⟩) (-2) 1)
+      (ExactEvaluator.referencePolynomial ⟨n,front ++ back⟩) 2 (-1)) e := by
+  simp only [coefficient_addShift]
+  have empty : coefficient [] e = 0 := rfl
+  rw [empty, show e - (-4) = e + 4 by omega, show e - (-2) = e + 2 by omega]
+  simpa only [ExactEvaluator.referencePolynomial_correct, Int.one_mul, Int.neg_mul, Int.zero_add,
+    Int.sub_eq_add_neg] using jonesCoefficient_skein front back i e
 
 section
 
@@ -130,6 +144,25 @@ theorem weightedEval_reference_of_zero_loop (a : ClosureTrace K) (w : BraidWord 
   simp only [weightedEval_nil, Semiring.add_comm (0 : K), Semiring.add_zero]
   congr 1
   exact (sum_operatorWeight_eq weight a w).symm
+
+include weightZero weightAdd loopZero in
+/-- At zero bracket loop value, the difference between the two normalized
+crossings is twice the weight of `A^2` times the oriented smoothing. -/
+theorem weightedEval_zero_loop_skein (front back : BraidWord n) (i : Fin n) :
+    weightedEval weight (ExactEvaluator.referencePolynomial ⟨n,front ++ ⟨i,.positive⟩ :: back⟩) -
+        weightedEval weight (ExactEvaluator.referencePolynomial ⟨n,front ++ ⟨i,.negative⟩ :: back⟩) =
+      (weight 2 + weight 2) *
+        weightedEval weight (ExactEvaluator.referencePolynomial ⟨n,front ++ back⟩) := by
+  have skein := weightedEval_congr weight (coefficient_reference_skein front back i)
+  simp only [weightedEval_addShift weight weightAdd, weightedEval_nil, Ring.intCast_one,
+    Ring.intCast_neg, Semiring.one_mul, Semiring.add_comm (0 : K), Semiring.add_zero] at skein
+  have inverse : weight 2 * weight (-2) = 1 := by
+    rw [← weightAdd]
+    exact weightZero
+  have fourth : weight 4 = weight 2 * weight 2 := weightAdd 2 2
+  have inverseFourth : weight (-4) = weight (-2) * weight (-2) := by
+    rw [show (-4 : Int) = -2 + -2 by decide +kernel, weightAdd]
+  grind only
 
 include weightZero weightAdd loopZero in
 /-- A unit-Jones braid gives the constant one under every compatible
@@ -289,6 +322,17 @@ private theorem minusOneWeight_add_four (e : Int) :
   unfold minusOneWeight
   split <;> (try split) <;> (try split) <;> (try split) <;> omega
 
+private theorem weightedSum_minusOne_add_four (p : Polynomial) (shift : Int) :
+    weightedSum p (fun e => minusOneWeight (e+(shift+4))) =
+      -weightedSum p (fun e => minusOneWeight (e+shift)) := by
+  induction p with
+  | nil => rfl
+  | cons term p ih =>
+    obtain ⟨e, c⟩ := term
+    simp only [weightedSum, List.map_cons, List.sum_cons] at ih ⊢
+    rw [← Int.add_assoc, minusOneWeight_add_four, ih, Int.mul_neg]
+    omega
+
 private theorem weightedSum_loop_zero (p : Polynomial) (shift : Int) :
     weightedSum (timesLoop p) (fun k => minusOneWeight (k+shift)) = 0 := by
   rw [timesLoop, weightedSum_addShift, weightedSum_addShift]
@@ -296,13 +340,8 @@ private theorem weightedSum_loop_zero (p : Polynomial) (shift : Int) :
     (-1) * weightedSum p (fun k => minusOneWeight (k+(-2)+shift)) = 0
   have cancel : weightedSum p (fun k => minusOneWeight (k+2+shift)) =
       -weightedSum p (fun k => minusOneWeight (k+(-2)+shift)) := by
-    induction p with
-    | nil => rfl
-    | cons term p ih =>
-      obtain ⟨e, c⟩ := term
-      simp only [weightedSum, List.map_cons, List.sum_cons] at ih ⊢
-      rw [show e+2+shift = e+(-2)+shift+4 by omega, minusOneWeight_add_four, ih, Int.mul_neg]
-      omega
+    simp only [Int.add_assoc, show (2 : Int)+shift = (-2)+shift+4 by omega]
+    simpa only [Int.add_assoc] using weightedSum_minusOne_add_four p ((-2)+shift)
   rw [cancel]
   omega
 
@@ -336,26 +375,91 @@ private theorem weightedSum_states_minusOne (states : List (Rows n × Int))
     by_cases one : componentCount rows = 1 <;>
       simp [sumOver, one, Int.add_assoc]
 
-/-- Evaluate the normalized Jones coefficients at `t = -1` over the
-integers. Reduce each new cap word and skip branches that reduce to zero. -/
-def evalAtMinusOne (w : BraidWord n) : Int :=
+private def evalAtMinusOneShift (w : BraidWord n) (shift : Int) : Int :=
   let wr := Khovanov.writhe w
-  Khovanov.paritySign wr * accumulateWeight minusOneWeight w [] (-3*wr)
+  Khovanov.paritySign wr * accumulateWeight minusOneWeight w [] (-3*wr+shift)
 
-/-- The integer cap-word evaluator computes the same specialization as
-summing the exact normalized Laurent coefficients. -/
-theorem evalAtMinusOne_eq_reference (w : BraidWord n) :
-    evalAtMinusOne w = weightedSum (ExactEvaluator.referencePolynomial ⟨n,w⟩) minusOneWeight := by
-  let shift := -3*Khovanov.writhe w
+private theorem evalAtMinusOneShift_eq_reference (w : BraidWord n) (shift : Int) :
+    evalAtMinusOneShift w shift =
+      weightedSum (ExactEvaluator.referencePolynomial ⟨n,w⟩) (fun e => minusOneWeight (e+shift)) := by
+  let normalization := -3*Khovanov.writhe w
   let sign := Khovanov.paritySign (Khovanov.writhe w)
-  change sign * accumulateWeight minusOneWeight w [] shift =
-    weightedSum (addShift [] ((bracketStates w).foldl addState []) shift sign) minusOneWeight
-  rw [accumulateWeight_eq_operatorWeight]
-  rw [weightedSum_addShift, weightedSum_states_minusOne]
+  change sign * accumulateWeight minusOneWeight w [] (normalization+shift) =
+    weightedSum (addShift [] ((bracketStates w).foldl addState []) normalization sign)
+      (fun e => minusOneWeight (e+shift))
+  rw [accumulateWeight_eq_operatorWeight, weightedSum_addShift]
+  simp only [Int.add_assoc, weightedSum_states_minusOne]
   change sign * _ = 0 + sign*(0+_)
   rw [Int.zero_add, Int.zero_add]
   congr 1
   rw [sum_operatorWeight_eq]
+
+/-- Evaluate the normalized Jones coefficients at `t = -1` over the
+integers. Reduce each new cap word and skip branches that reduce to zero. -/
+def evalAtMinusOne (w : BraidWord n) : Int := evalAtMinusOneShift w 0
+
+/-- The imaginary coordinate of the exact specialization at `A^2 = i`. -/
+def evalAtMinusOneImaginary (w : BraidWord n) : Int := evalAtMinusOneShift w (-2)
+
+/-- The integer cap-word evaluator computes the real coordinate of the
+normalized Laurent polynomial at `A^2 = i`. -/
+theorem evalAtMinusOne_eq_reference (w : BraidWord n) :
+    evalAtMinusOne w = weightedSum (ExactEvaluator.referencePolynomial ⟨n,w⟩) minusOneWeight := by
+  simpa only [evalAtMinusOne, Int.add_zero] using evalAtMinusOneShift_eq_reference w 0
+
+theorem evalAtMinusOneImaginary_eq_reference (w : BraidWord n) :
+    evalAtMinusOneImaginary w =
+      weightedSum (ExactEvaluator.referencePolynomial ⟨n,w⟩) (fun e => minusOneWeight (e-2)) :=
+  evalAtMinusOneShift_eq_reference w (-2)
+
+private theorem evalAtMinusOneShift_skein (front back : BraidWord n) (i : Fin n) (shift : Int) :
+    evalAtMinusOneShift (front ++ ⟨i,.positive⟩ :: back) shift -
+        evalAtMinusOneShift (front ++ ⟨i,.negative⟩ :: back) shift =
+      2 * evalAtMinusOneShift (front ++ back) (shift+2) := by
+  let positive := ExactEvaluator.referencePolynomial ⟨n,front ++ ⟨i,.positive⟩ :: back⟩
+  let negative := ExactEvaluator.referencePolynomial ⟨n,front ++ ⟨i,.negative⟩ :: back⟩
+  let smoothing := ExactEvaluator.referencePolynomial ⟨n,front ++ back⟩
+  let value (p : Polynomial) (offset : Int) := weightedSum p (fun e => minusOneWeight (e+offset))
+  have skein := weightedSum_congr (funext (coefficient_reference_skein front back i))
+    (fun e => minusOneWeight (e+shift))
+  simp only [weightedSum_addShift] at skein
+  simp only [Int.add_assoc] at skein
+  change 0 + (1 * value positive (4+shift) + (-1) * value negative (-4+shift)) =
+    0 + (1 * value smoothing (-2+shift) + (-1) * value smoothing (2+shift)) at skein
+  have turn (p : Polynomial) (offset : Int) : value p (offset+4) = -value p offset :=
+    weightedSum_minusOne_add_four p offset
+  rw [show 4+shift = shift+4 by omega, turn,
+    show 2+shift = (-2+shift)+4 by omega, turn] at skein
+  have turnNegative := turn negative (-4+shift)
+  rw [show -4+shift+4 = shift by omega] at turnNegative
+  simp only [evalAtMinusOneShift_eq_reference]
+  change value positive shift - value negative shift = 2 * value smoothing (shift+2)
+  rw [show shift+2 = (-2+shift)+4 by omega, turn]
+  omega
+
+/-- The exact zero-loop skein relation in its real and imaginary coordinates.
+The oriented smoothing of a knot crossing can contribute in the imaginary
+coordinate even when its ordinary integer specialization vanishes. -/
+theorem evalAtMinusOne_skein (front back : BraidWord n) (i : Fin n) :
+    evalAtMinusOne (front ++ ⟨i,.positive⟩ :: back) -
+        evalAtMinusOne (front ++ ⟨i,.negative⟩ :: back) =
+      -2 * evalAtMinusOneImaginary (front ++ back) ∧
+    evalAtMinusOneImaginary (front ++ ⟨i,.positive⟩ :: back) -
+        evalAtMinusOneImaginary (front ++ ⟨i,.negative⟩ :: back) =
+      2 * evalAtMinusOne (front ++ back) := by
+  constructor
+  · have skein := evalAtMinusOneShift_skein front back i 0
+    have turn : evalAtMinusOneShift (front ++ back) 2 =
+        -evalAtMinusOneShift (front ++ back) (-2) := by
+      simp only [evalAtMinusOneShift_eq_reference]
+      simpa only [show (-2 : Int)+4 = 2 by decide +kernel] using
+        weightedSum_minusOne_add_four (ExactEvaluator.referencePolynomial ⟨n,front ++ back⟩) (-2)
+    change evalAtMinusOneShift _ 0 - evalAtMinusOneShift _ 0 =
+      -2 * evalAtMinusOneShift _ (-2)
+    rw [show (0 : Int)+2 = 2 by decide +kernel, turn] at skein
+    omega
+  · simpa only [evalAtMinusOneImaginary, evalAtMinusOne, show (-2 : Int)+2 = 0 by decide +kernel]
+      using evalAtMinusOneShift_skein front back i (-2)
 
 /-- The integer cap-word evaluation is invariant under Markov moves. -/
 theorem evalAtMinusOne_markov {b c : Braid} (equivalent : MarkovEquivalent b c) :
@@ -363,6 +467,16 @@ theorem evalAtMinusOne_markov {b c : Braid} (equivalent : MarkovEquivalent b c) 
   cases b
   cases c
   rw [evalAtMinusOne_eq_reference, evalAtMinusOne_eq_reference]
+  apply weightedSum_congr
+  funext degree
+  simp only [ExactEvaluator.referencePolynomial_correct, jonesCoefficient_markov equivalent]
+
+/-- The imaginary coordinate is invariant under every Markov move. -/
+theorem evalAtMinusOneImaginary_markov {b c : Braid} (equivalent : MarkovEquivalent b c) :
+    evalAtMinusOneImaginary b.word = evalAtMinusOneImaginary c.word := by
+  cases b
+  cases c
+  rw [evalAtMinusOneImaginary_eq_reference, evalAtMinusOneImaginary_eq_reference]
   apply weightedSum_congr
   funext degree
   simp only [ExactEvaluator.referencePolynomial_correct, jonesCoefficient_markov equivalent]
@@ -406,6 +520,21 @@ private theorem weightedSum_on_support (p : Polynomial) (w : Int → Int) (keys 
     (weightedCoeff e).trans (indexedCoeff e).symm
   simpa [weightedSum, weighted, indexed, List.map_map, Function.comp_def] using
     weightedSum_congr same (fun _ => 1)
+
+/-- At zero bracket loop value, the specialization of a knot is real. -/
+theorem evalAtMinusOneImaginary_eq_zero_of_isKnot {w : BraidWord n} (knot : IsKnot ⟨n,w⟩) :
+    evalAtMinusOneImaginary w = 0 := by
+  rw [evalAtMinusOneImaginary_eq_reference]
+  apply weightedSum_on_support _ _ [] List.nodup_nil
+  intro e _
+  rw [ExactEvaluator.referencePolynomial_correct]
+  by_cases multiple : e%4 = 0
+  · have zero : minusOneWeight (e-2) = 0 := by
+      unfold minusOneWeight
+      split <;> (try split) <;> omega
+    rw [zero, Int.mul_zero]
+  · rw [Khovanov.Adequacy.jonesCoefficient_eq_zero_of_not_multiple_of_four _ knot e multiple,
+      Int.zero_mul]
 
 private def sampledDegrees (scale : Int) (count : Nat) : List Int :=
   (List.range count).map fun (k : Nat) => scale*((k : Int)+1)
@@ -505,59 +634,88 @@ theorem evalModSeventeen_eq_reference (w : BraidWord n) :
     (weightedEval_reference_of_zero_loop modSeventeenWeight (by decide +kernel) modSeventeenWeight_add
       (by decide +kernel) (reductionTrace (Fin 17)) w).symm
 
-private def multipleOfFourTerms (p : Polynomial) : Polynomial :=
-  p.filter (fun term => decide (term.1%4 = 0))
+/-- The pruned evaluation modulo seventeen obeys the specialized skein
+relation for arbitrary braids, including links. -/
+theorem evalModSeventeen_skein (front back : BraidWord n) (i : Fin n) :
+    evalModSeventeen (front ++ ⟨i,.positive⟩ :: back) -
+        evalModSeventeen (front ++ ⟨i,.negative⟩ :: back) =
+      8 * evalModSeventeen (front ++ back) := by
+  simp only [evalModSeventeen_eq_reference]
+  have factor : modSeventeenWeight 2 + modSeventeenWeight 2 = 8 := by decide +kernel
+  rw [← factor]
+  exact weightedEval_zero_loop_skein modSeventeenWeight (by decide +kernel)
+    modSeventeenWeight_add (by decide +kernel) front back i
 
-private theorem coefficient_multipleOfFourTerms (p : Polynomial) (e : Int) :
-    coefficient (multipleOfFourTerms p) e = if e%4 = 0 then coefficient p e else 0 := by
+private def evenTerms (p : Polynomial) : Polynomial :=
+  p.filter (fun term => decide (term.1%2 = 0))
+
+private theorem coefficient_evenTerms (p : Polynomial) (e : Int) :
+    coefficient (evenTerms p) e = if e%2 = 0 then coefficient p e else 0 := by
   induction p with
-  | nil => simp [multipleOfFourTerms, coefficient]
+  | nil => simp [evenTerms, coefficient]
   | cons term p ih =>
     obtain ⟨d,a⟩ := term
     by_cases same : e = d
     · subst d
-      by_cases multiple : e%4 = 0 <;>
-        simp [multipleOfFourTerms, coefficient, multiple] at ih ⊢ <;> omega
-    · by_cases multiple : d%4 = 0 <;>
-        simp [multipleOfFourTerms, coefficient, multiple, same] at ih ⊢ <;> omega
+      by_cases even : e%2 = 0 <;>
+        simp [evenTerms, coefficient, even] at ih ⊢ <;> omega
+    · by_cases even : d%2 = 0 <;>
+        simp [evenTerms, coefficient, even, same] at ih ⊢ <;> omega
 
-private theorem modSeventeenWeight_eq_of_four (e : Int) (multiple : e%4 = 0) :
-    modSeventeenWeight e = (Int.cast (minusOneWeight e) : Fin 17) := by
-  have residue : e%8 = 0 ∨ e%8 = 4 := by omega
-  rcases residue with h | h <;>
-    unfold modSeventeenWeight minusOneWeight <;> rw [h] <;> decide +kernel
+private theorem modSeventeenWeight_eq_of_even (e : Int) (even : e%2 = 0) :
+    modSeventeenWeight e =
+      (Int.cast (minusOneWeight e) : Fin 17) + 4 * Int.cast (minusOneWeight (e-2)) := by
+  have residue : e%8 = 0 ∨ e%8 = 2 ∨ e%8 = 4 ∨ e%8 = 6 := by omega
+  rcases residue with h | h | h | h <;>
+    unfold modSeventeenWeight minusOneWeight <;>
+    rw [h, show (e-2)%8 = (e%8-2)%8 by omega, h] <;> decide +kernel
 
-private theorem cast_weightedSum_four (p : Polynomial)
-    (degrees : ∀ term ∈ p, term.1%4 = 0) :
-    (Int.cast (weightedSum p minusOneWeight) : Fin 17) = weightedEval modSeventeenWeight p := by
+private theorem weightedEval_modSeventeen_even (p : Polynomial) (degrees : ∀ term ∈ p, term.1%2 = 0) :
+    weightedEval modSeventeenWeight p =
+      (Int.cast (weightedSum p minusOneWeight) : Fin 17) +
+        4 * Int.cast (weightedSum p (fun e => minusOneWeight (e-2))) := by
   induction p with
-  | nil => simp [weightedSum, Ring.intCast_zero]
+  | nil =>
+    change 0 = (Int.cast (0 : Int) : Fin 17) + 4 * Int.cast (0 : Int)
+    rw [Ring.intCast_zero]
+    decide +kernel
   | cons term p ih =>
     obtain ⟨e,a⟩ := term
-    change Int.cast (a*minusOneWeight e + weightedSum p minusOneWeight) =
-      (Int.cast a : Fin 17)*modSeventeenWeight e + weightedEval modSeventeenWeight p
-    rw [Ring.intCast_add, Ring.intCast_mul, ih (fun term mem => degrees term (List.mem_cons_of_mem _ mem)),
-      modSeventeenWeight_eq_of_four e (degrees (e,a) List.mem_cons_self)]
+    change (Int.cast a : Fin 17) * modSeventeenWeight e + weightedEval modSeventeenWeight p =
+      Int.cast (a*minusOneWeight e + weightedSum p minusOneWeight) +
+        4 * Int.cast (a*minusOneWeight (e-2) + weightedSum p (fun e => minusOneWeight (e-2)))
+    rw [ih (fun term mem => degrees term (List.mem_cons_of_mem _ mem)),
+      modSeventeenWeight_eq_of_even e (degrees (e,a) List.mem_cons_self)]
+    simp only [Ring.intCast_add, Ring.intCast_mul]
+    grind only
+
+/-- Modulo seventeen, the parameter `A = 2` sends the imaginary unit to
+`4`. The two integer coordinates recover the modular evaluator for every link. -/
+theorem evalModSeventeen_eq_coordinates (w : BraidWord n) :
+    evalModSeventeen w =
+      (Int.cast (evalAtMinusOne w) : Fin 17) + 4 * Int.cast (evalAtMinusOneImaginary w) := by
+  let p := ExactEvaluator.referencePolynomial ⟨n,w⟩
+  have keep : coefficient p = coefficient (evenTerms p) := by
+    funext e
+    rw [coefficient_evenTerms]
+    by_cases h : e%2 = 0
+    · simp [h]
+    · simp only [h, ite_false]
+      rw [ExactEvaluator.referencePolynomial_correct]
+      exact Khovanov.jonesCoefficient_eq_zero_of_odd _ e h
+  rw [evalModSeventeen_eq_reference, evalAtMinusOne_eq_reference, evalAtMinusOneImaginary_eq_reference]
+  change weightedEval _ p = Int.cast (weightedSum p minusOneWeight) +
+    4 * Int.cast (weightedSum p (fun e => minusOneWeight (e-2)))
+  rw [weightedEval_congr _ (congrFun keep), weightedSum_congr keep, weightedSum_congr keep]
+  apply weightedEval_modSeventeen_even
+  intro term mem
+  exact of_decide_eq_true (List.mem_filter.mp mem).2
 
 /-- On a knot closure, the modulo-seventeen test is the reduction of the
 exact signed Jones specialization at `t = -1`. -/
 theorem evalModSeventeen_eq_intCast {w : BraidWord n} (knot : IsKnot ⟨n,w⟩) :
     evalModSeventeen w = (Int.cast (evalAtMinusOne w) : Fin 17) := by
-  let p := ExactEvaluator.referencePolynomial ⟨n,w⟩
-  have keep : coefficient p = coefficient (multipleOfFourTerms p) := by
-    funext e
-    rw [coefficient_multipleOfFourTerms]
-    by_cases h : e%4 = 0
-    · simp [h]
-    · simp only [h, ite_false]
-      rw [ExactEvaluator.referencePolynomial_correct]
-      exact Khovanov.Adequacy.jonesCoefficient_eq_zero_of_not_multiple_of_four _ knot e h
-  rw [evalModSeventeen_eq_reference, evalAtMinusOne_eq_reference]
-  change weightedEval _ p = Int.cast (weightedSum p minusOneWeight)
-  rw [weightedEval_congr _ (congrFun keep), weightedSum_congr keep]
-  symm
-  apply cast_weightedSum_four
-  intro term mem
-  exact of_decide_eq_true (List.mem_filter.mp mem).2
+  rw [evalModSeventeen_eq_coordinates, evalAtMinusOneImaginary_eq_zero_of_isKnot knot,
+    Ring.intCast_zero, Semiring.mul_zero, Semiring.add_zero]
 
 end Jones.TemperleyLiebZero
