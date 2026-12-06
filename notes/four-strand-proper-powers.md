@@ -1731,3 +1731,35 @@ The position theorem and the prefix-or-sum theorem elaborate with the
 pinned toolchain and use only the permitted axioms. Targeted kernel replay,
 task lint, and whitespace checks passed. The unrestricted Jones
 unknot-detection challenge remains open.
+
+## Zero prefix at the second-fifth positions
+
+For `X=P+E=0`, area elimination reduces the normalized exponents to
+`[E*D,1,-E-E*D,D,E,T-D,1+T+shift]`, where `shift` is `Z` if the
+second-run sign is positive and `Z-1` otherwise. The last run is long,
+so `T≥2-shift` or `T≤-4-shift`. The fourth and sixth runs are long
+with opposite signs. Their bounds and the last-run inequality cover
+the candidates by four affine regions in two nonnegative parameters.
+
+Lean checks that the cleared trace has coefficient `-1` in degree
+strictly above `16` on all four regions for both signs of `E`, both
+signs of the second run, and both values of `Z`. The required trace
+has no coefficient in those degrees. The resulting theorem
+`squared_first_seven_unitJones_fiveLong_prefix_nonzero` excludes zero
+signed first-generator prefix through the fifth run whenever exactly
+five of the seven squared runs are longer.
+
+For the other prefixes, write `X=P+E`. The existing long-run sign
+profiles bound `D` below by the maximum of
+`3, T+3, E*X*T+3, E*X*T+E*P+3` when `D>0`, and above by the minimum
+of `-3, T-3, E*X*T-3, E*X*T+E*P-3` when `D<0`. One of `P` and `T`
+is fixed in each of the cases from the prefix-or-sum theorem, giving
+affine bounds in the other parameter. Exploratory Lean evaluation found
+out-of-range coefficients when splitting that parameter into two tails
+and a finite interval of fixed values. Coverage and coefficient
+certificates for those other prefixes remain to be proved.
+
+Both zero-prefix modules elaborate with the pinned Lean toolchain and
+pass targeted kernel replay. The certificate and braid-level theorem use
+only `propext`, `Classical.choice`, and `Quot.sound`. Task lint and
+whitespace checks passed.
