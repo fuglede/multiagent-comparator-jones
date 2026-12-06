@@ -41,16 +41,6 @@ private theorem firstDifferential_add (b : Braid) (u v : (ofBraid b).differentia
   intro u v
   exact congrArg (Quotient.mk _) (Subtype.ext (BarNatanConjugation.correction_add u.val v.val))
 
-private theorem classOfCoordinates_add {c : FiniteComplex} (r : NormalForm c)
-    (u v : Pivot.Vector r.terminal.Index) :
-    r.classOfCoordinates (add u v) = c.differential.addClasses (r.classOfCoordinates u) (r.classOfCoordinates v) := by
-  have injective : Function.Injective r.homologyCoordinates := fun a b eq => by
-    have same := congrArg r.classOfCoordinates eq
-    simpa only [r.classOfCoordinates_homologyCoordinates] using same
-  apply injective
-  rw [r.homologyCoordinates_classOfCoordinates, r.homologyCoordinates_add,
-    r.homologyCoordinates_classOfCoordinates, r.homologyCoordinates_classOfCoordinates]
-
 private theorem first_zero_of_no_homogeneous_witness (b : Braid)
     (miss : ∀ degree ∈ firstSearchDegrees b, findFirstDifferential b degree = none) :
     ∀ h : (ofBraid b).differential.Homology,
@@ -95,7 +85,7 @@ private theorem first_zero_of_no_homogeneous_witness (b : Braid)
     have additive (u v : Pivot.Vector r.terminal.Index) :
         f (add u v) t = (f u t ^^ f v t) := by
       unfold f
-      rw [classOfCoordinates_add, firstDifferential_add]
+      rw [r.classOfCoordinates_add, firstDifferential_add]
       exact congrFun (r.homologyCoordinates_add (BarNatanConjugation.firstDifferential (r.classOfCoordinates u))
         (BarNatanConjugation.firstDifferential (r.classOfCoordinates v))) t
     rw [FiniteComplex.evaluate_columns r.terminal.nodes r.terminal.nodup r.terminal.complete (fun v => f v t) additive]

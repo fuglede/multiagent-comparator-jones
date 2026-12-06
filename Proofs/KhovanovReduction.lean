@@ -430,6 +430,13 @@ theorem homologyCoordinates_add (a b : input.differential.Homology) :
   rw [homologyCoordinates, r.lower_add, r.coordinates_add]
   rfl
 
+theorem classOfCoordinates_add (u v : Vector r.terminal.Index) :
+    r.classOfCoordinates (add u v) =
+      input.differential.addClasses (r.classOfCoordinates u) (r.classOfCoordinates v) := by
+  apply (Function.LeftInverse.injective r.classOfCoordinates_homologyCoordinates)
+  rw [r.homologyCoordinates_classOfCoordinates, r.homologyCoordinates_add,
+    r.homologyCoordinates_classOfCoordinates, r.homologyCoordinates_classOfCoordinates]
+
 theorem coordinates_degree {q : Int × Int} {h : r.terminal.differential.Homology} :
     supportedIn r.terminal.degree q (r.coordinates h) ↔ r.terminal.hasDegree q h := by
   refine Quotient.inductionOn h (fun x => ?_)

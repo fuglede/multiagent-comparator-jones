@@ -76,6 +76,15 @@ theorem secondDifferential_of_lift
   exact second_representatives_homologous vanishes ⟨zero, by simp only [Complex.map_zero, add_self]⟩
     (correctionPreimage_correct vanishes z) lift
 
+theorem secondDifferential_zero
+    (vanishes : ∀ h : (ordinary word).Homology, firstDifferential h = (ordinary word).zeroClass) :
+    secondDifferential vanishes (ordinary word).zeroClass = (ordinary word).zeroClass := by
+  let z : (ordinary word).Cycle := ⟨zero, (ordinary word).map_zero⟩
+  refine (secondDifferential_of_lift vanishes z zero (by
+    change (ordinary word).d zero = correction zero
+    rw [Complex.map_zero, correction_zero])).trans ?_
+  exact congrArg (Quotient.mk _) (Subtype.ext correction_zero)
+
 theorem secondDifferential_add
     (vanishes : ∀ h : (ordinary word).Homology, firstDifferential h = (ordinary word).zeroClass)
     (u v : (ordinary word).Homology) :
