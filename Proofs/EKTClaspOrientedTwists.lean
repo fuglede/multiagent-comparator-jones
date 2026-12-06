@@ -277,6 +277,11 @@ private theorem orientFold_reverse (word : BraidWord 3) (w : Int) (d : ClaspDire
     simp only [List.foldl_cons, orientStep_eq, orientedTwistFactor, Bool.not_inj_iff, crossDirections_reverse]
     exact ih _ _
 
+theorem orientClaspWord_reverse (word : BraidWord 3) (top : ClaspDirections) :
+    orientClaspWord word (fun i => !(top i)) =
+      ((orientClaspWord word top).1,fun i => !((orientClaspWord word top).2 i)) :=
+  orientFold_reverse word 0 top
+
 private theorem exteriorPortDirection_reverse (top bottom : ClaspDirections) (v : Vertex) :
     exteriorPortDirection (fun j => !(top j)) (fun j => !(bottom j)) v =
       !(exteriorPortDirection top bottom v) := by

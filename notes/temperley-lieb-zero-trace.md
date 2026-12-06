@@ -1314,3 +1314,42 @@ Lean toolchain. The module passed independent kernel replay, and the
 axiom audit found only the permitted axioms. A separate kernel check
 certified the exclusion for sites `(0,0)`, `(0,1)`, and `(3,1)`
 at subdivision fuel 12 using the computed integer key.
+
+## Exact parameter-two equations for three sites
+
+`DyadicShiftSystems.lean` solves finite sums of dyadic scalars with
+integer shifts. Each nonzero term has an odd numerator times a power
+of two. In a vanishing sum, two terms must have the same least power.
+The solver adds their odd numerators and normalizes the result to a
+dyadic scalar, recording the equation between the two shifts. Each
+merge decreases the number of terms. Lean proves that the original
+sum vanishes exactly when the shifts satisfy a system produced by the
+solver. A short-circuit search decides whether any system survives.
+
+`EKTClaspDyadicSystems.lean` applies this result to the spectral
+terms and the unit target on a common integer scale of `2^66`.
+Orientation gives affine writhe on each compatible parity class of
+the three twist lengths. A divisibility check rejects impossible
+equations in that class. When the equations determine all three
+lengths, the solver checks the resulting integer point. The parameter
+two equivalence holds for unbounded signed lengths, and every
+unit-Jones assignment must pass the resulting test.
+
+The executable Lean survey grouped the 1,437 unresolved placements
+by their integer profiles and compatible parity and writhe forms.
+The first 12 groups gave 154 exclusions, and the other 63 gave 448.
+The combined tests exclude 3,572 of the 4,455 placements. A further
+48 carry the known first-cut assignments, leaving 835 without a
+classification. Surviving systems of rank below three can still fail
+to have an integer solution. Any surviving lengths must also pass the
+Laurent polynomial test.
+
+```sh
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean 0 12
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean 12 63
+```
+
+The batches took about 14 and 39 seconds with the pinned Lean
+toolchain. The eight changed proof modules passed targeted kernel
+replay. The axiom audit of the solver and clasp theorems found only
+`propext`, `Classical.choice`, and `Quot.sound`.

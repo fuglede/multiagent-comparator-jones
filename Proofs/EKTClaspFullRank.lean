@@ -182,10 +182,10 @@ private theorem collectPoints_has_points {α : Type} (f : α → Option (List Tw
         · exact ⟨pts,head⟩
         · exact ih tail in_rest
 
-private def parityClasses : List (Int × Int × Int) :=
+def parityClasses : List (Int × Int × Int) :=
   [(0,0,0), (0,0,1), (0,1,0), (0,1,1), (1,0,0), (1,0,1), (1,1,0), (1,1,1)]
 
-private theorem parityClass_mem (a b c : Int) : (a%2,b%2,c%2) ∈ parityClasses := by
+theorem parityClass_mem (a b c : Int) : (a%2,b%2,c%2) ∈ parityClasses := by
   have ha : a%2 = 0 ∨ a%2 = 1 := by omega
   have hb : b%2 = 0 ∨ b%2 = 1 := by omega
   have hc : c%2 = 0 ∨ c%2 = 1 := by omega

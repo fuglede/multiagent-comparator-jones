@@ -255,4 +255,32 @@ theorem claspSiteTripleProfile_nonunit (p q r : ClaspSite) (pq : p.1.val ≤ q.1
     (claspSegment q.1 r.1) r.2 right (claspWord.drop r.1.val) tangleFiveOneTwo (mirrorBracket tangleFiveOneTwo)
     fuel checked writhe
 
+/-- Integer coefficients of the spectral terms evaluated at two, with
+common scale 2^66. The target term is the evaluated cube of the loop value. -/
+def claspSiteSpectralInteger (key : List Int) : ClaspSpectralTerm → Int
+  | none => (2 : Int)^60 * (-17 : Int)^3
+  | some (a,b,c) => key[4*a.toNat + 2*b.toNat + c.toNat]!
+
+theorem claspSiteSpectralInteger_cast (p q r : ClaspSite) (pq : p.1.val ≤ q.1.val)
+    (qr : q.1.val ≤ r.1.val) (term : ClaspSpectralTerm) :
+    (claspSiteSpectralInteger (claspSiteTripleProfileKey p q r) term : Rat) =
+      (2 : Rat)^66 * evaluate 2 ((claspAtSites p q r).numerator term) := by
+  cases term with
+  | none =>
+    change (((2 : Int)^60 * (-17 : Int)^3 : Int) : Rat) = (2 : Rat)^66 * evaluate 2 (loopPolynomial 3)
+    decide +kernel
+  | some channel =>
+    obtain ⟨a,b,c⟩ := channel
+    have lookup :
+        claspSiteSpectralInteger (claspSiteTripleProfileKey p q r) (some (a,b,c)) =
+          projectSamplesInt (insertionSamples p q r) a b c := by
+      cases a <;> cases b <;> cases c <;>
+        simp only [claspSiteSpectralInteger,claspSiteTripleProfileKey,claspSiteTripleProfileKeyFromSamples,
+          cachedSample_eq,insertionSamples] <;> rfl
+    rw [lookup,projectorNumerator_cast p q r pq qr]
+    simp only [TripleTwistClasp.numerator,claspAtSites,evaluate_claspTripleLaurent
+      2 (by decide : (2 : Rat) ≠ 0) (by decide +kernel : TwoPassTrace.loopValue 2 ≠ 0)]
+    simp only [← Rat.mul_assoc]
+    rw [show (2 : Rat)^60 * (-17 : Rat)^3 = (2 : Rat)^66 * TwoPassTrace.loopValue 2^3 by decide +kernel]
+
 end Jones.EKT

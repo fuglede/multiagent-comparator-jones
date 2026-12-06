@@ -150,6 +150,26 @@ private theorem evaluate_normalized (clasp : TripleTwistClasp) (left middle righ
   rw [TripleTwistClasp.normalized, evaluate_addShift _ ha, ← claspEvaluation_correct _ ha]
   simp only [show evaluate a [] = 0 from rfl, Rat.zero_add, Rat.mul_assoc]
 
+/-- At a nonzero parameter the normalized bracket is one exactly
+when the evaluated spectral sum, including its target term, vanishes. -/
+theorem TripleTwistClasp.evaluate_eq_one_iff_spectralSum (clasp : TripleTwistClasp)
+    (left middle right : List Sign) (writhe : Int) (a : Rat) (ha : a ≠ 0) :
+    evaluate a (clasp.normalized left middle right writhe) = 1 ↔
+      (claspSpectralTerms.map fun term =>
+        (claspSpectralWeight (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe term : Rat) *
+          a^(claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe term) * evaluate a (clasp.numerator term)).sum = 0 := by
+  rw [evaluate_normalized _ _ _ _ _ _ ha, evaluate_spectralSum _ _ _ _ _ _ ha]
+  have hd : TwoPassTrace.loopValue a^3 ≠ 0 := by
+    simp [Rat.pow_succ, Rat.mul_eq_zero, loop_nonzero ha]
+  have powers : a^(-3*writhe)*a^(3*writhe) = 1 := by
+    rw [← Rat.zpow_add ha, show (-3 : Int)*writhe+3*writhe=0 by omega, Rat.zpow_zero]
+  have signs : (Khovanov.paritySign writhe : Rat)*(Khovanov.paritySign writhe : Rat) = 1 := by
+    unfold Khovanov.paritySign
+    split <;> decide +kernel
+  have cancel : ((Khovanov.paritySign writhe : Rat)*a^(-3*writhe)) *
+      ((Khovanov.paritySign writhe : Rat)*a^(3*writhe)) = 1 := by grind
+  grind [Rat.mul_eq_zero]
+
 /-- An exact unit Jones test for arbitrary twists and writhe. The fixed
 spectral numerators determine the support interval used by the checker. -/
 theorem TripleTwistClasp.unit_iff_check (clasp : TripleTwistClasp)
@@ -159,22 +179,7 @@ theorem TripleTwistClasp.unit_iff_check (clasp : TripleTwistClasp)
       checkShiftedSum claspSpectralTerms clasp.numerator (claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe)
         (claspSpectralWeight (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe) lo hi = true := by
   rw [checkShiftedSum_iff _ _ _ _ support, shiftedCoefficient_zero_iff]
-  have pointwise (a : Rat) (ha : a ≠ 0) :
-      evaluate a (clasp.normalized left middle right writhe) = 1 ↔
-        (claspSpectralTerms.map fun term =>
-          (claspSpectralWeight (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe term : Rat) *
-            a^(claspSpectralShift (twistWrithe left) (twistWrithe middle) (twistWrithe right) writhe term) * evaluate a (clasp.numerator term)).sum = 0 := by
-    rw [evaluate_normalized _ _ _ _ _ _ ha, evaluate_spectralSum _ _ _ _ _ _ ha]
-    have hd : TwoPassTrace.loopValue a^3 ≠ 0 := by
-      simp [Rat.pow_succ, Rat.mul_eq_zero, loop_nonzero ha]
-    have powers : a^(-3*writhe)*a^(3*writhe) = 1 := by
-      rw [← Rat.zpow_add ha, show (-3 : Int)*writhe+3*writhe=0 by omega, Rat.zpow_zero]
-    have signs : (Khovanov.paritySign writhe : Rat)*(Khovanov.paritySign writhe : Rat) = 1 := by
-      unfold Khovanov.paritySign
-      split <;> decide +kernel
-    have cancel : ((Khovanov.paritySign writhe : Rat)*a^(-3*writhe)) *
-        ((Khovanov.paritySign writhe : Rat)*a^(3*writhe)) = 1 := by grind
-    grind [Rat.mul_eq_zero]
+  let pointwise := clasp.evaluate_eq_one_iff_spectralSum left middle right writhe
   have one (a : Rat) : evaluate a [(0,1)] = 1 := by simp [evaluate, Rat.zpow_zero, Rat.add_zero]
   have coefficients : coefficient [(0,1)] = oneCoefficient := by
     funext e

@@ -113,12 +113,13 @@ private theorem live_coefficient {ι : Type} (terms : List (ShiftedSummand ι))
         List.map_cons, List.sum_cons] using
         congrArg (coefficient term.polynomial (degree - shifts term.index) + ·) ih
 
-private def picks {α : Type} : List α → List (α × List α)
+/-- Pick one entry, keeping the order of the remaining entries. -/
+def picks {α : Type} : List α → List (α × List α)
   | [] => []
   | first :: rest =>
     (first, rest) :: (picks rest).map fun (term, tail) => (term, first :: tail)
 
-private theorem picks_perm {α : Type} {terms : List α} {term : α} {rest : List α}
+theorem picks_perm {α : Type} {terms : List α} {term : α} {rest : List α}
     (mem : (term,rest) ∈ picks terms) : (term::rest).Perm terms := by
   induction terms generalizing rest with
   | nil => simp [picks] at mem
@@ -129,7 +130,7 @@ private theorem picks_perm {α : Type} {terms : List α} {term : α} {rest : Lis
     · obtain ⟨rfl,rfl⟩ := eq
       exact (List.Perm.swap a x xs).trans (.cons a (ih included))
 
-private theorem mem_picks {α : Type} {terms : List α} {term : α} (member : term ∈ terms) :
+theorem mem_picks {α : Type} {terms : List α} {term : α} (member : term ∈ terms) :
     ∃ rest, (term,rest) ∈ picks terms := by
   induction terms with
   | nil => simp at member

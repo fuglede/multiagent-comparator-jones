@@ -28,7 +28,7 @@ private def spectralSummands (clasp : TripleTwistClasp)
     (weights : ClaspSpectralTerm → Int) : List (ShiftedSummand ClaspSpectralTerm) :=
   claspSpectralTerms.map fun term => ⟨term, addShift [] (clasp.numerator term) 0 (weights term)⟩
 
-private def spectralRank : ClaspSpectralTerm → Nat
+def spectralRank : ClaspSpectralTerm → Nat
   | none => 0
   | some (p,q,r) => 1 + 4*p.toNat + 2*q.toNat + r.toNat
 
@@ -125,7 +125,7 @@ structure TwistEquation where
   second : Int
   third : Int
   constant : Int
-  deriving BEq, Repr
+  deriving BEq, Repr, Hashable
 
 def TwistEquation.value (row : TwistEquation) (a b c : Int) : Int :=
   row.first*a + row.second*b + row.third*c + row.constant
@@ -221,7 +221,7 @@ theorem keepClaspEquationsWithWrithe_sound (a b c : Int) (writhe : TwistEquation
     · exact Or.inl (Or.inl (Or.inr h₂))
   · exact Or.inl (Or.inl (Or.inl h₁))
 
-private theorem value_mod_two_congr (row : TwistEquation) (a b c a' b' c' : Int)
+theorem value_mod_two_congr (row : TwistEquation) (a b c a' b' c' : Int)
     (ha : a%2 = a'%2) (hb : b%2 = b'%2) (hc : c%2 = c'%2) :
     row.value a b c % 2 = row.value a' b' c' % 2 := by
   have mul (k u v : Int) (h : u%2 = v%2) : (k*u)%2 = (k*v)%2 := by
