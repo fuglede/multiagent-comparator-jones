@@ -1226,3 +1226,29 @@ Prefix duality gives the first-to-first slice `(3,5,6)`. In the
 second-to-second order, cycling gives the slices `(0,1,3)` and `(0,4,6)`.
 Lean proves the position correspondences and the Jones exclusions.
 The named results passed the permitted-axiom audit.
+
+The packed modulo-seventeen trace evaluator contracts the two tabulated
+rows directly. Lean proves that its result equals the original trace.
+The constant-block checker can now reject a curve when every integral
+residue fails the trace modulo seventeen or all of its lifts fail modulo
+65537. Lean proves that this early test preserves the checker's Boolean
+result, so existing certificates still apply.
+
+All four 64-template batches at `(0,2,4)` passed kernel replay with the
+trace prefilter. The batches at signed exponent `-2`, `-1`, `1`, and `2`
+took about 54, 89, 86, and 78 seconds respectively.
+`Proofs/FourStrandSquaredSevenThreeLongSlice024Complete.lean` combines the
+256 templates and proves the Jones exclusion for first-to-first longer
+runs at `(0,2,4)` and, by prefix duality, `(1,3,5)`. This brings the
+number of checked representative triples to two out of nineteen.
+
+`Proofs/FourStrandSquaredRunLeadingTrace.lean` proves that an odd
+alternating squared factor with at least two squares in every run is
+excluded by the leading trace coefficient. The terminal run may contain
+just one square when the preceding first-to-second prefix has at least
+two squares in every run. Consequently, a first-to-first seven-run
+candidate must have at least one one-square run in its first six runs.
+Separately, `Proofs/FourStrandSquaredRunDerivatives.lean` proves that the
+scaled third trace derivative vanishes for any finite signed squared run
+list whose normalized fifth power has unit Jones. These results are
+Lean-verified and do not settle the unrestricted challenge.

@@ -636,6 +636,34 @@ def modularForwardSevenTrace17 (a b c d e f g : Int) : Fin 17 :=
   smallTraceProduct (leftSmallLookup (smallIndex a) (smallIndex b) (smallIndex c))
     (rightSmallLookup (smallIndex d) (smallIndex e) (smallIndex f) (smallIndex g))
 
+private def packedSmallDot (row x y z : Nat) : Nat :=
+  (row%17)*(x%17) + ((row/17)%17)*(y%17) + ((row/289)%17)*(z%17)
+
+private def packedSmallTraceProduct (a b : PackedSmallMatrix) : SmallResidue :=
+  match a, b with
+  | (a₀,a₁,a₂), (b₀,b₁,b₂) =>
+    Fin.ofNat 17 (packedSmallDot a₀ b₀ b₁ b₂ +
+      packedSmallDot a₁ (b₀/17) (b₁/17) (b₂/17) +
+      packedSmallDot a₂ (b₀/289) (b₁/289) (b₂/289))
+
+private theorem packedSmallTraceProduct_eq (a b : PackedSmallMatrix) :
+    packedSmallTraceProduct a b = smallTraceProduct (decodeSmallMatrix a) (decodeSmallMatrix b) := by
+  obtain ⟨a₀,a₁,a₂⟩ := a
+  obtain ⟨b₀,b₁,b₂⟩ := b
+  rfl
+
+/-- The seven-run trace modulo seventeen, contracted directly from the
+packed row entries. -/
+def modularForwardSevenTrace17Packed (a b c d e f g : Int) : Fin 17 :=
+  packedSmallTraceProduct
+    leftSmallTable[(leftSmallIndex (smallIndex a) (smallIndex b) (smallIndex c)).val]
+    rightSmallTable[(rightSmallIndex (smallIndex d) (smallIndex e) (smallIndex f) (smallIndex g)).val]
+
+/-- Direct contraction of the packed rows computes the same trace. -/
+theorem modularForwardSevenTrace17Packed_eq (a b c d e f g : Int) :
+    modularForwardSevenTrace17Packed a b c d e f g = modularForwardSevenTrace17 a b c d e f g := by
+  exact packedSmallTraceProduct_eq _ _
+
 theorem modularForwardSevenTrace17_eq (a b c d e f g : KernelRun)
     (ha : a.second=false) (hb : b.second=true) (hc : c.second=false)
     (hd : d.second=true) (he : e.second=false) (hf : f.second=true) (hg : g.second=false) :

@@ -104,6 +104,44 @@ private def excludesCurveByResidues (i j k : Fin 7) (n : Numerators) (d : Int) :
       (List.range 4).all fun v => excludesResidue i j k n d (u + 4*d*v)
     else true
 
+private def acceptsPackedResidue17 (i j : Fin 7) (n : Numerators) (d r : Int) : Bool :=
+  let w := exponentShape n d r
+  (n i).eval r % d == 0 && (n j).eval r % d == 0 &&
+    modularForwardSevenTrace17Packed (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) == 13
+
+private theorem acceptsPackedResidue17_eq (i j : Fin 7) (n : Numerators) (d r : Int) :
+    acceptsPackedResidue17 i j n d r = acceptsResidue17 i j n d r := by
+  unfold acceptsPackedResidue17
+  dsimp only
+  rw [modularForwardSevenTrace17Packed_eq]
+  rfl
+
+private def excludesCurveByTraceResidues (i j : Fin 7) (n : Numerators) (d : Int) : Bool :=
+  (List.range (4*d).toNat).all fun u =>
+    if acceptsPackedResidue17 i j n d u then
+      (List.range 4).all fun v =>
+        !(sevenSquaredTraceTest65537 (fun h => exponentShape n d (u + 4*d*v) h % 16))
+    else true
+
+private theorem excludesCurveByResidues_of_trace (i j k : Fin 7) (n : Numerators) (d : Int)
+    (trace : excludesCurveByTraceResidues i j n d = true) : excludesCurveByResidues i j k n d = true := by
+  apply List.all_eq_true.mpr
+  intro u mem
+  have item := List.all_eq_true.mp trace u mem
+  rw [acceptsPackedResidue17_eq] at item
+  by_cases passes : acceptsResidue17 i j n d u = true
+  · simp only [passes, ite_true] at item ⊢
+    apply List.all_eq_true.mpr
+    intro v hv
+    let r : Int := u + 4*d*v
+    have no : sevenSquaredTraceTest65537 (fun h => exponentShape n d r h % 16) = false := by
+      have rejected := List.all_eq_true.mp item v hv
+      change !(sevenSquaredTraceTest65537 (fun h => exponentShape n d r h % 16)) = true at rejected
+      cases hit : sevenSquaredTraceTest65537 (fun h => exponentShape n d r h % 16) <;> simp [hit] at rejected ⊢
+    change excludesResidue i j k n d r = true
+    simp [excludesResidue, acceptsResidue, sevenSquaredTraceTests, no]
+  · simp [passes]
+
 private def excludesCurve (constantBlocks : Bool) (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
   let n := storedNumerators (sevenSquaredThreeNumerator i j k p z f)
   let d := f.denominator
@@ -121,9 +159,48 @@ def sevenThreeLongTemplate (i j k : Fin 7) (p : Shape) : Bool := checkTemplate f
 /-- Check one template using the constant-block polynomial on integral curves. -/
 def sevenThreeLongTemplateWithConstantBlocks (i j k : Fin 7) (p : Shape) : Bool := checkTemplate true i j k p
 
+private def excludesCurveWithTracePrefilter (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
+  let n := storedNumerators (sevenSquaredThreeNumerator i j k p z f)
+  let d := f.denominator
+  if canBeLong (n i) d && canBeLong (n j) d && canBeLong (n k) d then
+    excludesCurveByTraceResidues i j n d || excludesCurveByRoots true i j k n d || excludesCurveByResidues i j k n d
+  else true
+
+private theorem excludesCurveWithTracePrefilter_eq (i j k : Fin 7) (p : Shape) (z : Int)
+    (f : ExponentCurve) : excludesCurveWithTracePrefilter i j k p z f = excludesCurve true i j k p z f := by
+  unfold excludesCurveWithTracePrefilter excludesCurve
+  dsimp only
+  split
+  · cases trace : excludesCurveByTraceResidues i j
+        (storedNumerators (sevenSquaredThreeNumerator i j k p z f)) f.denominator
+    · simp
+    · have h := excludesCurveByResidues_of_trace i j k _ _ trace
+      simp [h]
+  · rfl
+
+/-- Check each area curve's modular trace residues before constructing
+its derivative polynomial. -/
+def sevenThreeLongTemplateWithTracePrefilter (i j k : Fin 7) (p : Shape) : Bool :=
+  ([0,1] : List Int).all fun z =>
+    (sevenSquaredThreeCurves i j k p z).all fun f => excludesCurveWithTracePrefilter i j k p z f
+
+/-- The trace prefilter preserves the constant-block certificate. -/
+theorem sevenThreeLongTemplateWithTracePrefilter_eq (i j k : Fin 7) (p : Shape) :
+    sevenThreeLongTemplateWithTracePrefilter i j k p = sevenThreeLongTemplateWithConstantBlocks i j k p := by
+  unfold sevenThreeLongTemplateWithTracePrefilter sevenThreeLongTemplateWithConstantBlocks checkTemplate
+  apply List.all_congr rfl
+  intro z
+  apply List.all_congr rfl
+  exact excludesCurveWithTracePrefilter_eq i j k p z
+
 /-- The finite second-derivative check for the specified three positions. -/
 def sevenThreeLongSlice (i j k : Fin 7) : Bool :=
   (sevenSquaredExponentTemplates (sevenSquaredThreeChoices i j k)).all (sevenThreeLongTemplate i j k)
+
+/-- The complete slice using the constant-block checker. -/
+def sevenThreeLongSliceWithConstantBlocks (i j k : Fin 7) : Bool :=
+  (sevenSquaredExponentTemplates (sevenSquaredThreeChoices i j k)).all
+    (sevenThreeLongTemplateWithConstantBlocks i j k)
 
 /-- The part of a three-long-run slice with a prescribed short exponent. -/
 def sevenThreeLongSliceBatch (i j k h : Fin 7) (e : Int) : Bool :=
@@ -171,10 +248,29 @@ def sevenThreeLongSliceSubbatchWithConstantBlocks (i j k h l : Fin 7) (e f : Int
   (sevenSquaredExponentTemplates fun a => if a = l then [f] else
     if a = h then [e] else sevenSquaredThreeChoices i j k a).all (sevenThreeLongTemplateWithConstantBlocks i j k)
 
+/-- Test a subbatch by ruling out absent modular trace residues first. -/
+def sevenThreeLongSliceSubbatchWithTracePrefilter (i j k h l : Fin 7) (e f : Int) : Bool :=
+  (sevenSquaredExponentTemplates fun a => if a = l then [f] else
+    if a = h then [e] else sevenSquaredThreeChoices i j k a).all (sevenThreeLongTemplateWithTracePrefilter i j k)
+
+/-- The prefiltered subbatch can be used in the existing certificate. -/
+theorem sevenThreeLongSliceSubbatchWithTracePrefilter_eq (i j k h l : Fin 7) (e f : Int) :
+    sevenThreeLongSliceSubbatchWithTracePrefilter i j k h l e f =
+      sevenThreeLongSliceSubbatchWithConstantBlocks i j k h l e f := by
+  apply List.all_congr rfl
+  exact sevenThreeLongTemplateWithTracePrefilter_eq i j k
+
 /-- The constant-block batch with one prescribed short exponent. -/
 def sevenThreeLongSliceBatchWithConstantBlocks (i j k h : Fin 7) (e : Int) : Bool :=
   (sevenSquaredExponentTemplates fun a => if a = h then [e] else sevenSquaredThreeChoices i j k a).all
     (sevenThreeLongTemplateWithConstantBlocks i j k)
+
+/-- The four choices at a short position cover a constant-block slice. -/
+theorem sevenThreeLongSliceWithConstantBlocks_of_batches
+    (i j k h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (batches : ∀ e ∈ ([-2,-1,1,2] : List Int), sevenThreeLongSliceBatchWithConstantBlocks i j k h e = true) :
+    sevenThreeLongSliceWithConstantBlocks i j k = true := by
+  exact all_templates_of_short_exponent_batches _ _ h (by simp [sevenSquaredThreeChoices,hi,hj,hk]) batches
 
 /-- The four choices for a second short position cover a constant-block batch. -/
 theorem sevenThreeLongSliceBatchWithConstantBlocks_of_subbatches
@@ -473,5 +569,27 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
     (sevenSquaredSignedExponents_nonzero a b c d e f g positive) short fixed
   exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template_with_constant_blocks
     v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk (List.all_eq_true.mp verified p mem) long factor
+
+/-- A constant-block slice gives the exclusion for every short-exponent
+template at its three longer positions. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_slice_with_constant_blocks
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : sevenThreeLongSliceWithConstantBlocks i j k = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  let w := sevenSquaredSignedExponents a b c d e f g
+  let p := sevenSquaredThreeTemplate i j k w
+  have p_mem := sevenSquaredThreeTemplate_mem i j k w
+    (sevenSquaredSignedExponents_nonzero a b c d e f g positive) short
+  have p_checked := List.all_eq_true.mp verified p p_mem
+  exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template_with_constant_blocks
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk p_checked long factor
 
 end Jones.TL₄.FoldKernelTransfer

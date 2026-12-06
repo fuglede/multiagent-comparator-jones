@@ -787,6 +787,9 @@ theorem sevenSquaredTraceTest17_congr {w r : Fin 7 → Int}
   change traceTest17 w = traceTest17 r
   rw [traceTest17_eq,traceTest17_eq,same_residue17 w r residues]
 
+/-- The trace test modulo 65537 for the first-to-first order. -/
+abbrev sevenSquaredTraceTest65537 (w : Fin 7 → Int) : Bool := traceTest w
+
 /-- The two modular trace tests for a signed seven-run shape. -/
 def sevenSquaredTraceTests (w : Fin 7 → Int) : Bool := traceTest17 w && traceTest w
 
