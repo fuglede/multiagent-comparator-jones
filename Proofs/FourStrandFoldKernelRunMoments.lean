@@ -190,6 +190,24 @@ theorem squared_forward_five_run_moments
   dsimp only
   grind only
 
+/-- The area and exponent-difference conditions for six squared runs in
+first-second-first-second-first-second order. -/
+theorem squared_forward_six_run_moments
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    let x := a.signedCopies+c.signedCopies+e.signedCopies
+    let y := b.signedCopies+d.signedCopies+f.signedCopies
+    a.signedCopies*b.signedCopies+(a.signedCopies+c.signedCopies)*d.signedCopies+x*f.signedCopies = 0 ∧
+      (x-y=0 ∨ x-y=1) := by
+  have constraints : (kernelMoments (kernelRunLetters [a,b,c,d,e,f])).orderedPairs = 0 ∧ _ :=
+    squaredKernel_constraints_of_unitJones v (kernelRunLetters [a,b,c,d,e,f]) factor unit
+  simp [kernelMoments_run_cons,kernelRunLetters_nil,kernelMoments,ha,hb,hc,hd,he,hf] at constraints
+  dsimp only
+  grind only
+
 /-- The three-run obstruction transfers to the negative reference. -/
 theorem normalized_fifthPower_not_unitJones_of_mirrored_squared_three_runs
     (v : BraidWord 3) (a b c : KernelRun) (ab : a.second ≠ b.second) (bc : b.second ≠ c.second)

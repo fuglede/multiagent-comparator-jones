@@ -766,3 +766,33 @@ to be nonzero, so it excludes this case even when the new suffix
 vanishes. Lean checks the signed statement and its mirror. The changed
 modules passed kernel replay, the permitted-axiom audit, task lint,
 and whitespace checks.
+
+### Derivative constraints for the forward six-run order
+
+For `X,Y,X,Y,X,Y`, write the exponents in square units as
+`a,b,c,d,e,f`, with `P = a+c+e` and `Q = b+d+f`. The ordered-pair
+condition gives `a*b+(a+c)*d+P*f = 0`, and `P-Q` is zero or one.
+Comparing the fourth standard trace derivative at one with the second
+at minus one, under those conditions, gives the additional equation
+
+```
+a^2*b*Q = (a+c)*e*d*f.
+```
+
+The second derivative at minus one also yields the quartic equation
+`forwardSixSecondCore a b c d P (P-Q) = 0`. If `P = 0`, these
+conditions force `(a,b,c,d,e,f) = (-f,-1,1+f,-f,-1,f)`, with
+`f` different from zero and minus one. If `Q = 0`, they force
+`(a,b,c,d,e,f) = (a,1,-a,a-1,1,-a)`, with `a` different from
+zero and one. The third derivative at minus one is respectively
+`6912*f^2*(2*f-1)*(f+1)` and `6912*a^2*(2*a+1)*(a-1)`.
+Both are nonzero, so a unit-Jones seed in the forward six-run
+order must have nonzero totals for both generators. Lean checks the
+same restriction for the mirrored seed.
+
+The trace identities and the two contradictions are in
+`Proofs/FourStrandSquaredRunDerivatives.lean` and
+`Proofs/FourStrandSquaredSixRuns.lean`. The proof uses fixed 3-by-3
+Burau matrix products and symbolic ring normalization. The changed
+modules passed targeted kernel replay, the permitted-axiom audit,
+task lint, and whitespace checks.

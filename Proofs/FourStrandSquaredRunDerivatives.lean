@@ -313,4 +313,117 @@ theorem normalized_fifthPower_not_unitJones_of_squared_forward_five_runs
   exact forwardFiveTrace_ne_of_moments _ _ _ _ _ (a.signedCopies_ne_zero apos)
     (b.signedCopies_ne_zero bpos) (c.signedCopies_ne_zero cpos) area difference equal
 
+/-- The polynomial part of the second derivative at minus one for six
+forward squared runs after eliminating the ordered-pair count. -/
+def forwardSixSecondCore (a b c d total z : Int) : Int :=
+  let p := a+c
+  let v := a*b+p*d
+  let l := a*a*b+p*p*d
+  let h := a*a*a*b+p*p*p*d
+  let w := b*c*d
+  4*(v*v-h-w*(3*p+2*b+d)+3*total*(l+w))-3*(l+w-2*total*v)
+    -z*((3+2*z+4*(b+d))*v+6*(l+w))
+
+private def forwardSixTrace (a b c d e f : Int) : ThirdJet :=
+  trace (mul (mul (xPowerData a) (yPowerData b))
+    (mul (mul (xPowerData c) (yPowerData d)) (mul (mul (xPowerData e) (yPowerData f)) referenceData)))
+
+private def forwardSixSecondArea (v s total z : Int) : Int :=
+  48*(-5-6*s-12*v-8*s*s-4*s*total+4*total*total-2*z-4*(s+total)*z)
+
+set_option maxRecDepth 3500 in
+set_option maxHeartbeats 2000000 in
+private theorem forwardSix_second (a b c d total z : Int) :
+    second (forwardSixTrace a b c d (total-a-c) (total-b-d-z))+6 =
+      96*forwardSixSecondCore a b c d total z+24*z*(1-z)+
+      (a*b+(a+c)*d+total*(total-b-d-z))*forwardSixSecondArea (a*b+(a+c)*d) (b+d) total z := by
+  simp [forwardSixTrace,second,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add,forwardSixSecondCore,forwardSixSecondArea]
+  grind only
+
+private theorem forwardSix_eq_trace (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) :
+    weightedEval scaledMonomial (standardTracePolynomial (squaredRunsSeed [a,b,c,d,e,f])) =
+      forwardSixTrace a.signedCopies b.signedCopies c.signedCopies d.signedCopies e.signedCopies f.signedCopies := by
+  rw [(evaluate_tracePolynomials_by (weightedEval scaledMonomial) scaledMonomial rfl
+    (weightedEval_addShift scaledMonomial scaledMonomial_add) rfl rfl _).1,← burauMatrix_trace,
+    squaredRunsSeed_eq_kernelRunsSeed]
+  simp only [List.map_cons,List.map_nil,kernelRunsSeed,kernelRunsWord,List.append_nil,List.append_assoc,
+    burauMatrix_append]
+  rw [runJet a,runJet b,runJet c,runJet d,runJet e,runJet f,reference_data]
+  simp [ha,hb,hc,hd,he,hf,forwardSixTrace,mul_assoc]
+
+/-- The second derivative at minus one gives a quartic constraint on
+unit-Jones seeds with six forward squared runs. -/
+theorem squared_forward_six_run_second_core_zero
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    let total := a.signedCopies+c.signedCopies+e.signedCopies
+    let z := total-(b.signedCopies+d.signedCopies+f.signedCopies)
+    forwardSixSecondCore a.signedCopies b.signedCopies c.signedCopies d.signedCopies total z = 0 := by
+  obtain ⟨area,difference⟩ := squared_forward_six_run_moments v a b c d e f ha hb hc hd he hf factor unit
+  have traceEq : coefficient (standardTracePolynomial (squaredRunsSeed [a,b,c,d,e,f])) = coefficient [(2,-1)] :=
+    squaredKernel_standardTrace_of_unitJones v (kernelRunLetters [a,b,c,d,e,f]) factor unit
+  have equal := weightedEval_congr scaledMonomial (congrFun traceEq)
+  rw [forwardSix_eq_trace a b c d e f ha hb hc hd he hf] at equal
+  have secondEq := congrArg second equal
+  have sample : second (weightedEval scaledMonomial [(2,-1)]) = -6 := by decide +kernel
+  rw [sample] at secondEq
+  let total := a.signedCopies+c.signedCopies+e.signedCopies
+  let z := total-(b.signedCopies+d.signedCopies+f.signedCopies)
+  have ez : total-a.signedCopies-c.signedCopies = e.signedCopies := by omega
+  have fz : total-b.signedCopies-d.signedCopies-z = f.signedCopies := by omega
+  have zProduct : 24*z*(1-z)=0 := by
+    change z=0 ∨ z=1 at difference
+    rcases difference with hz | hz <;> simp [hz]
+  have formula := forwardSix_second a.signedCopies b.signedCopies c.signedCopies d.signedCopies total z
+  rw [ez,fz,secondEq,area,zProduct] at formula
+  have product : 96*forwardSixSecondCore a.signedCopies b.signedCopies c.signedCopies d.signedCopies total z = 0 := by
+    simpa using formula.symm
+  exact (Int.mul_eq_zero.mp product).resolve_left (by decide)
+
+/-- Thirty-six times the third derivative at minus one for six forward
+squared runs of the given signed exponents. -/
+def forwardSixThirdScaled (a b c d e f : Int) : Int := third (forwardSixTrace a b c d e f)
+
+set_option maxRecDepth 3500 in
+set_option maxHeartbeats 2300000 in
+/-- The third derivative for the exponents forced by the first total
+being zero and all preceding derivative constraints. -/
+theorem forwardSixThirdScaled_firstTotalZero (f : Int) :
+    forwardSixThirdScaled (-f) (-1) (1+f) (-f) (-1) f = 248832*f*f*(2*f-1)*(f+1) := by
+  simp [forwardSixThirdScaled,forwardSixTrace,third,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add]
+  grind only
+
+set_option maxRecDepth 3500 in
+set_option maxHeartbeats 2300000 in
+/-- The third derivative for the exponents forced by the second total
+being zero and all preceding derivative constraints. -/
+theorem forwardSixThirdScaled_secondTotalZero (a : Int) :
+    forwardSixThirdScaled a 1 (-a) (a-1) 1 (-a) = 248832*a*a*(2*a+1)*(a-1) := by
+  simp [forwardSixThirdScaled,forwardSixTrace,third,trace,mul,xPowerData,yPower_explicit,referenceData,
+    rows,row,scaled,jetValue_mul,jetValue_add,jetSlope_mul,jetSlope_add]
+  grind only
+
+/-- Unit Jones forces the third trace derivative at minus one to vanish. -/
+theorem squared_forward_six_run_third_zero
+    (v : BraidWord 3) (a b c d e f : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    forwardSixThirdScaled a.signedCopies b.signedCopies c.signedCopies d.signedCopies e.signedCopies f.signedCopies = 0 := by
+  have traceEq : coefficient (standardTracePolynomial (squaredRunsSeed [a,b,c,d,e,f])) = coefficient [(2,-1)] :=
+    squaredKernel_standardTrace_of_unitJones v (kernelRunLetters [a,b,c,d,e,f]) factor unit
+  have equal := weightedEval_congr scaledMonomial (congrFun traceEq)
+  rw [forwardSix_eq_trace a b c d e f ha hb hc hd he hf] at equal
+  have thirdEq := congrArg third equal
+  have sample : third (weightedEval scaledMonomial [(2,-1)]) = 0 := by decide +kernel
+  exact thirdEq.trans sample
+
 end Jones.TL₄.FoldKernelTransfer
