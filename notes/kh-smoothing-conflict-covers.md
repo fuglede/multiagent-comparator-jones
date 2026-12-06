@@ -172,3 +172,29 @@ Lean also checks the case split for any all-loop corner with no nonzero
 two-by-two minor. The all-isolated case is already detected by the
 opposite adequate corner, and a nonempty core gives the excess bound.
 [Crossing-excess reduction](../Proofs/AllLoopCornerExcess.lean)
+
+## Rank-two conflict matrices
+
+Every rank-two all-loop conflict matrix has a nonzero two-by-two
+minor with rows and columns on their specified sides. The minor fixes
+two bits for every crossing. Each conflict entry is the binary dot
+product of the two assigned pairs. Among the three nonzero pairs on
+each side, every row type misses precisely its orthogonal column type.
+Thus the nonzero part of the graph is given by the six-cycle of types,
+with unused types omitted and used types repeated by their multiplicities.
+[Pivot and type graph](../Proofs/SplitConflictRankTwo.lean)
+
+The rank of a selected submatrix is two when both selected lists span
+the binary plane. Otherwise it is one if the selection contains a
+nonzero dot product and zero if it contains none. Lean checks the rank
+criterion and uses it to express every reduced Euler coefficient as a
+binomial-weighted sum over the four type counts on each side, with the
+usual braid grading shifts. This removes the enumeration of subsets
+of individual crossings in the rank-two case.
+[Rank of a selection](../Proofs/SplitConflictRankTwoEuler.lean) ·
+[Multiplicity sum](../Proofs/SplitConflictRankTwoMultiplicities.lean)
+
+The three modules compiled with Lean 4.36.0 and passed targeted kernel
+replay. The axiom audit found only Comparator-permitted axioms. The
+checks include pair matrices of ranks zero, one, and two, and a
+binomial coefficient computed by the multiplicity recurrence.
