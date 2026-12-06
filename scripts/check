@@ -16,11 +16,13 @@ if [[ $# == 1 ]]; then
   # Fast path: a delta confined to task files cannot change a Lean result, and the tip of
   # origin/main already passed this check (an older ancestor need not have). Lint the tasks
   # and skip the Lean build.
-  # Fail closed: git status must succeed and report nothing, ignored files included.
-  changed=$(git diff --name-only --no-renames "$1" HEAD) || changed=
+  # Fail closed: every probe must succeed. The tree is clean (ignored files included), the
+  # delta is nonempty, and git finds no change outside tasks/*.md.
   if status=$(git status --porcelain --untracked-files=all --ignored=matching) && [[ -z $status ]] \
       && [[ $(git rev-parse "$1^{commit}") == $(git rev-parse -q --verify refs/remotes/origin/main) ]] \
-      && [[ -n $changed ]] && ! grep -qvE '^tasks/[^/]+\.md$' <<<"$changed"; then
+      && { git diff --quiet --no-renames --no-ext-diff "$1" HEAD; [[ $? == 1 ]]; } \
+      && git diff --quiet --no-renames --no-ext-diff --ignore-submodules=none "$1" HEAD \
+         -- . ":(exclude,glob)tasks/*.md"; then
     ./scripts/tasks lint
     echo "Only task files changed since ${1:0:12}, the fetched origin/main tip; skipped the Lean build."
     exit 0
