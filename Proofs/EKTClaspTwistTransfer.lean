@@ -219,4 +219,55 @@ theorem claspEvaluation_twoTwists (a : Rat) (ha : TwoPassTrace.loopValue a ≠ 0
   simp only [transfer_append, transfer_twist_resolve a ha, transfer_linear_fun, capAction_linear_fun]
   grind
 
+private def twistProjector (a : Rat) (i : Fin 3) : Bool → State → State
+  | false, f => fun m => f m - (TwoPassTrace.loopValue a)⁻¹ * capAction a i f m
+  | true, f => fun m => (TwoPassTrace.loopValue a)⁻¹ * capAction a i f m
+
+private theorem twistProjector_linear (a : Rat) (i : Fin 3) (channel : Bool) (u v : Rat) (f g : State) :
+    twistProjector a i channel (fun m => u*f m + v*g m) =
+      fun m => u*twistProjector a i channel f m + v*twistProjector a i channel g m := by
+  cases channel <;> simp only [twistProjector, capAction_linear_fun] <;> funext m <;> grind
+
+private theorem transfer_twist_channels (a : Rat) (ha : TwoPassTrace.loopValue a ≠ 0)
+    (i : Fin 3) (signs : List Sign) (f : State) :
+    transfer a (twistBlock i signs) f = fun m =>
+      throughTwistWeight a signs * twistProjector a i false f m +
+        turnbackTwistWeight a signs * twistProjector a i true f m := by
+  rw [transfer_twist_resolve a ha]
+  funext m
+  simp only [twistProjector, twistCapWeight, Rat.div_def]
+  grind
+
+/-- Contract a twist channel with its through and turnback weights. -/
+def twistChannelSum (a : Rat) (signs : List Sign) (channel : Bool → Rat) : Rat :=
+  throughTwistWeight a signs * channel false + turnbackTwistWeight a signs * channel true
+
+/-- The clasp pairing for a specified choice of three spectral projectors.
+The false channel is through and the true channel is turnback. -/
+def claspTripleProjector (a : Rat) (front : BraidWord 3) (i : Fin 3) (between : BraidWord 3)
+    (j : Fin 3) (following : BraidWord 3) (k : Fin 3) (tail : BraidWord 3) (x y : BracketVector)
+    (p q r : Bool) : Rat :=
+  transfer a front (twistProjector a i p (transfer a between
+    (twistProjector a j q (transfer a following (twistProjector a k r (claspState a tail x y))))))
+    Strands4.model.identity
+
+/-- Three twist blocks give a trilinear pairing in the spectral channel weights. -/
+theorem claspEvaluation_threeTwists (a : Rat) (ha : TwoPassTrace.loopValue a ≠ 0)
+    (front : BraidWord 3) (i : Fin 3) (left : List Sign) (between : BraidWord 3)
+    (j : Fin 3) (middle : List Sign) (following : BraidWord 3) (k : Fin 3) (right : List Sign)
+    (tail : BraidWord 3) (x y : BracketVector) :
+    claspEvaluation a (front ++ (twistBlock i left ++ (between ++
+      (twistBlock j middle ++ (following ++ (twistBlock k right ++ tail)))))) x y =
+      twistChannelSum a left (fun p => twistChannelSum a middle (fun q => twistChannelSum a right (fun r =>
+        claspTripleProjector a front i between j following k tail x y p q r))) := by
+  let word := front ++ (twistBlock i left ++ (between ++ (twistBlock j middle ++ (following ++ twistBlock k right))))
+  have appendTail : front ++ (twistBlock i left ++ (between ++
+      (twistBlock j middle ++ (following ++ (twistBlock k right ++ tail))))) = word ++ tail := by
+    simp only [word, List.append_assoc]
+  rw [appendTail]
+  change claspState a (word ++ tail) x y Strands4.model.identity = _
+  rw [← transfer_claspState]
+  simp only [word, transfer_append, transfer_twist_channels a ha, transfer_linear_fun, twistProjector_linear,
+    twistChannelSum, claspTripleProjector]
+
 end Jones.EKT

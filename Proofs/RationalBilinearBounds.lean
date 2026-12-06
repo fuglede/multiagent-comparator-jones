@@ -26,7 +26,7 @@ structure Interval where
   lower : Rat
   upper : Rat
 
-private theorem affine_between (f : Rat → Rat) (b slope x x₀ x₁ lo hi : Rat)
+theorem affine_between (f : Rat → Rat) (b slope x x₀ x₁ lo hi : Rat)
     (form : ∀ t, f t = b+slope*t) (inside : x₀ ≤ x ∧ x ≤ x₁)
     (left : lo < f x₀ ∧ f x₀ < hi) (right : lo < f x₁ ∧ f x₁ < hi) :
     lo < f x ∧ f x < hi := by
@@ -55,7 +55,8 @@ theorem rectangle_between (p : Coefficients) (s lo hi x y : Rat) (xb yb : Interv
 
 private def magnitude (r : Rat) : Rat := if r < 0 then -r else r
 
-private def lowerExponent (r : Rat) : Int :=
+/-- Choose the lower exponent of an octave containing the magnitude. -/
+def lowerExponent (r : Rat) : Int :=
   let a := magnitude r
   let estimate := (a.num.natAbs.log2 : Int) - (a.den.log2 : Int)
   if a < (2 : Rat)^estimate then estimate-1 else estimate

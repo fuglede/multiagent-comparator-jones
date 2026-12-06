@@ -174,6 +174,11 @@ def claspBasisEvaluationFrom (a : Rat) (w : BraidWord 3) (leftCap rightCap : Boo
     (m : Fin 14) : Rat :=
   (basisTrace a (basisClosure leftCap rightCap) w)[m.val]!
 
+theorem claspBasisEvaluationFrom_nil (a : Rat) (leftCap rightCap : Bool) (m : Fin 14) :
+    claspBasisEvaluationFrom a [] leftCap rightCap m =
+      TwoPassTrace.loopValue a ^ (Strands4.model.count m (basisClosure leftCap rightCap) - 1) := by
+  simp only [claspBasisEvaluationFrom, basisTrace, List.foldr_nil, lookup_basis]
+
 theorem claspBasisEvaluationFrom_cons (a : Rat) (c : Crossing 3) (w : BraidWord 3)
     (leftCap rightCap : Bool) (m : Fin 14) :
     claspBasisEvaluationFrom a (c :: w) leftCap rightCap m =
@@ -236,23 +241,34 @@ private theorem evaluate_add (a : Rat) (ha : a ≠ 0) (p q : Polynomial) :
 followed by the vertical cap-and-cup pairing. -/
 abbrev BracketVector := TL₂.Vector Polynomial
 
-/-- Extend the four checked endpoint closures by linearity in each tangle. -/
+/-- Extend the four endpoint closures by linearity in each tangle. -/
+def claspBracketFromBasis (basis : Bool → Bool → Polynomial) (x y : BracketVector) : Polynomial :=
+  add (add (product (basis false false) (product x.through y.through))
+           (product (basis false true) (product x.through y.capCup)))
+      (add (product (basis true false) (product x.capCup y.through))
+           (product (basis true true) (product x.capCup y.capCup)))
+
 def claspBracketFor (word : BraidWord 3) (x y : BracketVector) : Polynomial :=
-  add (add (product (claspBasisPolynomialFor word false false) (product x.through y.through))
-           (product (claspBasisPolynomialFor word false true) (product x.through y.capCup)))
-      (add (product (claspBasisPolynomialFor word true false) (product x.capCup y.through))
-           (product (claspBasisPolynomialFor word true true) (product x.capCup y.capCup)))
+  claspBracketFromBasis (claspBasisPolynomialFor word) x y
 
 def claspBracket : BracketVector → BracketVector → Polynomial := claspBracketFor claspWord
+
+theorem evaluate_claspBracketFromBasis (a : Rat) (ha : a ≠ 0) (basis : Bool → Bool → Polynomial)
+    (x y : BracketVector) : evaluate a (claspBracketFromBasis basis x y) =
+      evaluate a (basis false false) * evaluate a x.through * evaluate a y.through +
+      evaluate a (basis false true) * evaluate a x.through * evaluate a y.capCup +
+      evaluate a (basis true false) * evaluate a x.capCup * evaluate a y.through +
+      evaluate a (basis true true) * evaluate a x.capCup * evaluate a y.capCup := by
+  simp only [claspBracketFromBasis, evaluate_add _ ha, evaluate_product _ ha]
+  grind
 
 theorem evaluate_claspBracketFor (a : Rat) (ha : a ≠ 0) (word : BraidWord 3) (x y : BracketVector) :
     evaluate a (claspBracketFor word x y) =
       evaluate a (claspBasisPolynomialFor word false false) * evaluate a x.through * evaluate a y.through +
       evaluate a (claspBasisPolynomialFor word false true) * evaluate a x.through * evaluate a y.capCup +
       evaluate a (claspBasisPolynomialFor word true false) * evaluate a x.capCup * evaluate a y.through +
-      evaluate a (claspBasisPolynomialFor word true true) * evaluate a x.capCup * evaluate a y.capCup := by
-  simp only [claspBracketFor, evaluate_add _ ha, evaluate_product _ ha]
-  grind
+      evaluate a (claspBasisPolynomialFor word true true) * evaluate a x.capCup * evaluate a y.capCup :=
+  evaluate_claspBracketFromBasis a ha (claspBasisPolynomialFor word) x y
 
 /-- Evaluate the clasp after filling its two slots by Laurent tangle vectors. -/
 def claspEvaluation (a : Rat) (word : BraidWord 3) (x y : BracketVector) : Rat :=

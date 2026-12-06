@@ -1,5 +1,5 @@
 import Proofs.EKTClaspTwistReconnection
-import Proofs.RationalBilinearBounds
+import Proofs.RationalTrilinearBounds
 
 /-!
 # Dyadic ratio ranges for crossing twists
@@ -111,6 +111,73 @@ theorem check_sound (p : Coefficients) (fuel : Nat) (x y : TwistRatioRange) (a b
         cases h : (subdivide x y).isEmpty <;> simp_all
       obtain ⟨⟨u,v⟩,member,hu,hv⟩ := subdivide_covers ha hb h
       exact ih u v hu hv (List.all_eq_true.mp covered (u,v) member)
+
+private def splitRange : TwistRatioRange → List TwistRatioRange
+  | .point _ => []
+  | .tail first => [.point (twistRatio first), .tail (first+1)]
+
+private theorem splitRange_covers {x : TwistRatioRange} {a : Rat} (ha : x.Contains a)
+    (nonempty : (splitRange x).isEmpty = false) : ∃ t ∈ splitRange x, t.Contains a := by
+  cases x with
+  | point value => simp [splitRange] at nonempty
+  | tail first =>
+    rcases split_tail ha with h | h
+    · exact ⟨.point (twistRatio first),by simp [splitRange],h⟩
+    · exact ⟨.tail (first+1),by simp [splitRange],h⟩
+
+private def wider : TwistRatioRange → TwistRatioRange → Bool
+  | .point _, _ => false
+  | .tail _, .point _ => true
+  | .tail i, .tail j => decide (i ≤ j)
+
+private def subdivideTriple (x y z : TwistRatioRange) : List (TwistRatioRange × TwistRatioRange × TwistRatioRange) :=
+  if wider x y && wider x z then (splitRange x).map fun t => (t,y,z)
+  else if wider y z then (splitRange y).map fun t => (x,t,z)
+  else (splitRange z).map fun t => (x,y,t)
+
+private theorem subdivideTriple_covers {x y z : TwistRatioRange} {a b c : Rat}
+    (ha : x.Contains a) (hb : y.Contains b) (hc : z.Contains c)
+    (nonempty : (subdivideTriple x y z).isEmpty = false) :
+    ∃ t ∈ subdivideTriple x y z, t.1.Contains a ∧ t.2.1.Contains b ∧ t.2.2.Contains c := by
+  unfold subdivideTriple at nonempty ⊢
+  by_cases left : (wider x y && wider x z) = true
+  · simp only [ite_eq_left left] at nonempty ⊢
+    have ⟨u,mem,hu⟩ := splitRange_covers ha (by simpa using nonempty)
+    exact ⟨(u,y,z),List.mem_map_of_mem mem,hu,hb,hc⟩
+  · simp only [ite_eq_right left] at nonempty ⊢
+    by_cases middle : wider y z = true
+    · simp only [ite_eq_left middle] at nonempty ⊢
+      have ⟨v,mem,hv⟩ := splitRange_covers hb (by simpa using nonempty)
+      exact ⟨(x,v,z),List.mem_map_of_mem mem,ha,hv,hc⟩
+    · simp only [ite_eq_right middle] at nonempty ⊢
+      have ⟨w,mem,hw⟩ := splitRange_covers hc (by simpa using nonempty)
+      exact ⟨(x,y,w),List.mem_map_of_mem mem,ha,hb,hw⟩
+
+/-- Certify three ratio ranges by testing whole boxes and subdividing
+the widest tail when needed. -/
+def checkTriple (p : RationalTrilinear.Coefficients) : Nat → TwistRatioRange → TwistRatioRange → TwistRatioRange → Bool
+  | 0, x, y, z => RationalTrilinear.checkBox p x.interval y.interval z.interval
+  | fuel+1, x, y, z => RationalTrilinear.checkBox p x.interval y.interval z.interval ||
+    let parts := subdivideTriple x y z
+    !parts.isEmpty && parts.all (fun (u,v,w) => checkTriple p fuel u v w)
+
+theorem checkTriple_sound (p : RationalTrilinear.Coefficients) (fuel : Nat) (x y z : TwistRatioRange) (a b c : Rat)
+    (ha : x.Contains a) (hb : y.Contains b) (hc : z.Contains c) (checked : checkTriple p fuel x y z = true) :
+    ∃ k : Int, (2 : Rat)^k < p.value a b c ∧ p.value a b c < (2 : Rat)^(k+1) ∨
+      (2 : Rat)^k < -p.value a b c ∧ -p.value a b c < (2 : Rat)^(k+1) := by
+  induction fuel generalizing x y z with
+  | zero =>
+    exact RationalTrilinear.checkBox_sound p x.interval y.interval z.interval a b c
+      (inside ha) (inside hb) (inside hc) checked
+  | succ fuel ih =>
+    simp only [checkTriple, Bool.or_eq_true, Bool.and_eq_true] at checked
+    rcases checked with passed | ⟨nonempty,covered⟩
+    · exact RationalTrilinear.checkBox_sound p x.interval y.interval z.interval a b c
+        (inside ha) (inside hb) (inside hc) passed
+    · have h : (subdivideTriple x y z).isEmpty = false := by
+        cases h : (subdivideTriple x y z).isEmpty <;> simp_all
+      obtain ⟨⟨u,v,w⟩,member,hu,hv,hw⟩ := subdivideTriple_covers ha hb hc h
+      exact ih u v w hu hv hw (List.all_eq_true.mp covered (u,v,w) member)
 
 end TwistRatioRange
 end Jones.EKT

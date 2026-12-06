@@ -739,3 +739,48 @@ pairing. The two original tangle boxes stay fixed, and the exclusion
 holds for every integer writhe normalization.
 The exclusion, signed transfer, and integer power test passed
 targeted kernel replay and the permitted-axiom audit.
+
+## Three twist blocks
+
+`EKTClaspTwistTransfer.lean` expands three arbitrary twist blocks into
+eight spectral terms. At bracket parameter two the dominant signed
+power of two in each block factors out, leaving a trilinear function
+of the three channel ratios. `RationalTrilinearBounds.lean` extends
+strict bounds at eight corners to the full box. The adaptive check in
+`EKTClaspRatioBounds.lean` splits each dyadic tail into its first point
+and the shorter tail. `EKTClaspThreeTwists.lean` certifies the three
+distinct sites at cuts one, two, and three and gaps two, one, and zero
+respectively, using zero-based indices. The result holds for arbitrary
+lengths and crossing signs, under every integer writhe normalization.
+
+## A unit-Jones EKT diagram
+
+An executable Lean scan of the three-block profiles at parameter two
+found 24 profile and exponent choices with exact bracket `-2^9` for
+nonzero net twist magnitudes at most six. The representative diagrams
+also give one at parameter four with writhe normalization three.
+Expanding those profiles to all their placements produces 974 distinct
+clasp words. The executable Laurent, component, and writhe checks give
+`-A^9`, one component, and writhe three for each. Opposite adjacent
+crossings cancel in some of these words, giving diagrams with as few
+as 25 crossings by that reduction. These counts come from the bounded
+executable scan.
+
+`EKTClaspLaurentTransfer.lean` proves that a recurrence on the 14
+four-strand matchings computes every coefficient of the clasp bracket.
+`EKTClaspUnitCandidate.lean` applies it to the diagram obtained by
+prepending one positive crossing at gap two, one negative crossing at
+gap one, and five negative crossings at gap zero, in that order. Both
+of the original tangle boxes stay fixed. Lean computes the exact
+bracket `-A^9` and verifies a circuit through all 128 vertices. The
+circuit gives one component and writhe three for the 31-crossing
+diagram. The normalized coefficient function is `oneCoefficient`.
+
+The braid realization and knot type are unresolved. Small finite
+coloring searches gave no nontriviality certificate. The exact
+candidate concerns the clasp diagram model, and the proof of the
+unrestricted challenge remains open.
+
+The three-block exclusion, Laurent transfer, and unit-diagram
+certificate passed targeted kernel replay. The axiom audit found
+only permitted axioms.

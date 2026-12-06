@@ -127,26 +127,48 @@ theorem mirror_fiveOneTwo_diagram_bracket :
     diagramBracket (mirrorDiagram fiveOneTwoDiagram) = mirrorBracket tangleFiveOneTwo := by
   apply TL₂.Vector.ext <;> decide +kernel
 
+/-- Pair the given clasp word with the two fixed, explicitly drawn tangle boxes. -/
+def claspDiagramBracket (w : BraidWord 3) : SparseLaurent.Polynomial :=
+  claspBracketFor w (diagramBracket fiveOneTwoDiagram) (diagramBracket (mirrorDiagram fiveOneTwoDiagram))
+
+theorem claspDiagramBracket_eq (w : BraidWord 3) :
+    claspDiagramBracket w = claspBracketFor w tangleFiveOneTwo (mirrorBracket tangleFiveOneTwo) := by
+  rw [claspDiagramBracket, fiveOneTwo_diagram_bracket, mirror_fiveOneTwo_diagram_bracket]
+
+/-- The two crossing strands in each tangle box, directed from its western ports,
+and the sign for those reference directions. -/
+def claspTangleCrossings (height : Nat) : List (Edge × Edge × Sign) :=
+  let box (tag : Nat) (diagram : TangleDiagram) : List (Edge × Edge × Sign) :=
+    diagram.crossings.map fun c =>
+      (((tag,c.ports.nw),(tag,c.ports.se)),((tag,c.ports.sw),(tag,c.ports.ne)),c.sign)
+  box (height+1) fiveOneTwoDiagram ++ box (height+2) (mirrorDiagram fiveOneTwoDiagram)
+
 private def attach (tag column height : Nat) (t : TangleDiagram) : List Edge :=
   [((0,column),(tag,t.boundary.nw)),((0,column+1),(tag,t.boundary.sw)),
    ((height,column),(tag,t.boundary.ne)),((height,column+1),(tag,t.boundary.se))]
 
-private def claspRows : List (Fin 3 × Routing) := claspWord.map fun c => (c.index,.crossed)
-private def portTagLeft : Nat := claspRows.length+1
-private def portTagRight : Nat := claspRows.length+2
+private def rowsFor (w : BraidWord 3) : List (Fin 3 × Routing) := w.map fun c => (c.index,.crossed)
+private def claspRows : List (Fin 3 × Routing) := rowsFor claspWord
 
 /-- The clasp is open at its top and bottom, with the two tangle boxes
 joining the left and right cable endpoints. -/
-def ll₂Edges : List Edge :=
-  openEdges 0 claspRows ++ attach portTagLeft 0 claspRows.length fiveOneTwoDiagram ++
-    attach portTagRight 2 claspRows.length (mirrorDiagram fiveOneTwoDiagram) ++
-    fiveOneTwoDiagram.strandEdges.map (fun (p,q) => ((portTagLeft,p),(portTagLeft,q))) ++
-    (mirrorDiagram fiveOneTwoDiagram).strandEdges.map (fun (p,q) => ((portTagRight,p),(portTagRight,q)))
+def claspDiagramEdges (w : BraidWord 3) : List Edge :=
+  let height := w.length
+  let left := height+1
+  let right := height+2
+  openEdges 0 (rowsFor w) ++ attach left 0 height fiveOneTwoDiagram ++
+    attach right 2 height (mirrorDiagram fiveOneTwoDiagram) ++
+    fiveOneTwoDiagram.strandEdges.map (fun (p,q) => ((left,p),(left,q))) ++
+    (mirrorDiagram fiveOneTwoDiagram).strandEdges.map (fun (p,q) => ((right,p),(right,q)))
 
-def ll₂Vertices : List Vertex :=
-  closedVertices 3 claspRows.length ++
-    (List.range fiveOneTwoDiagram.size).map (fun p => (portTagLeft,p)) ++
-    (List.range fiveOneTwoDiagram.size).map (fun p => (portTagRight,p))
+def claspDiagramVertices (w : BraidWord 3) : List Vertex :=
+  closedVertices 3 w.length ++
+    (List.range fiveOneTwoDiagram.size).map (fun p => (w.length+1,p)) ++
+    (List.range fiveOneTwoDiagram.size).map (fun p => (w.length+2,p))
+
+def ll₂Edges : List Edge := claspDiagramEdges claspWord
+
+def ll₂Vertices : List Vertex := claspDiagramVertices claspWord
 
 /-- The two tangles and the clasp contain 24 crossings in total. -/
 theorem link_crossing_count : claspRows.length + 2*fiveOneTwoDiagram.crossings.length = 24 := by

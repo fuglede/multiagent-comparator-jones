@@ -14,7 +14,7 @@ namespace Jones.EKT
 
 open Lean.Grind RationalBilinear SparseLaurent
 
-private def weightedProfile (p : Coefficients) (v w x y : Rat) : Rat :=
+def weightedProfile (p : Coefficients) (v w x y : Rat) : Rat :=
   p.constant*v*x + p.left*w*x + p.right*v*y + p.mixed*w*y
 
 /-- The four channel coefficients for the two fixed gaps at bracket parameter two. -/
@@ -52,11 +52,11 @@ def TwistDirection.ratioRange : TwistDirection → TwistRatioRange
 
 def TwistDirection.ratioInterval (d : TwistDirection) : Interval := d.ratioRange.interval
 
-private def TwistDirection.throughRatio : TwistDirection → Rat → Rat
+def TwistDirection.throughRatio : TwistDirection → Rat → Rat
   | .negative, r => r
   | _, _ => 1
 
-private def TwistDirection.turnbackRatio : TwistDirection → Rat → Rat
+def TwistDirection.turnbackRatio : TwistDirection → Rat → Rat
   | .negative, _ => 1
   | _, r => r
 
@@ -72,14 +72,14 @@ private def orientProfileRight (p : Coefficients) : TwistDirection → Coefficie
 def orientTwistProfile (p : Coefficients) (l r : TwistDirection) : Coefficients :=
   orientProfileRight (orientProfileLeft p l) r
 
-private theorem weightedProfile_factor (p : Coefficients) (l r : TwistDirection) (v w x y : Rat) :
+theorem weightedProfile_factor (p : Coefficients) (l r : TwistDirection) (v w x y : Rat) :
     weightedProfile p (v*l.throughRatio x) (v*l.turnbackRatio x) (w*r.throughRatio y) (w*r.turnbackRatio y) =
       v*w*(orientTwistProfile p l r).value x y := by
   cases l <;> cases r <;>
     simp only [weightedProfile, orientTwistProfile, orientProfileLeft, orientProfileRight,
       TwistDirection.throughRatio, TwistDirection.turnbackRatio, Coefficients.value] <;> grind
 
-private theorem twist_factor (ss : List Sign) :
+theorem twist_factor (ss : List Sign) :
     ∃ (d : TwistDirection) (n : Int) (s r : Rat),
       (s = 1 ∨ s = -1) ∧ d.ratioRange.Contains r ∧
       throughTwistWeight 2 ss = (s*(2 : Rat)^n)*d.throughRatio r ∧
@@ -149,7 +149,7 @@ private theorem octave_not_power {value : Rat} {k : Int} (lo : (2 : Rat)^k < val
   · exact (Rat.not_le.mpr lo) (two_zpow_mono le)
   · exact (Rat.not_le.mpr hi) (two_zpow_mono (by omega))
 
-private theorem octave_not_unit_scaled (v : Rat) (k n : Int) (s : Rat) (sign : s = 1 ∨ s = -1)
+theorem octave_not_unit_scaled (v : Rat) (k n : Int) (s : Rat) (sign : s = 1 ∨ s = -1)
     (between : (2 : Rat)^k < v ∧ v < (2 : Rat)^(k+1) ∨ (2 : Rat)^k < -v ∧ -v < (2 : Rat)^(k+1)) :
     s*(2 : Rat)^n*v ≠ 1 := by
   intro unit
@@ -237,17 +237,17 @@ private theorem diagonal_excludesUnit (p : Coefficients) (offDiagonal : p.left =
   rw [Rat.zpow_add (by decide : (2 : Rat) ≠ 0)] at scaled
   grind
 
-private def directions : List TwistDirection := [.positive,.negative,.zero]
+def TwistDirection.all : List TwistDirection := [.positive,.negative,.zero]
 
-private theorem mem_directions (d : TwistDirection) : d ∈ directions := by cases d <;> simp [directions]
+theorem TwistDirection.mem_all (d : TwistDirection) : d ∈ TwistDirection.all := by cases d <;> simp [TwistDirection.all]
 
 /-- Certify all signs and twist exponents for a two-gap profile. A
 diagonal profile depends only on the concatenated twist block. -/
 def checkTwistProfile (p : Coefficients) (fuel : Nat) : Bool :=
   if p.left = 0 ∧ p.right = 0 then
-    directions.all fun d => TwistRatioRange.check (orientDiagonal p d) fuel d.ratioRange (.point 0)
+    TwistDirection.all.all fun d => TwistRatioRange.check (orientDiagonal p d) fuel d.ratioRange (.point 0)
   else
-    directions.all fun l => directions.all fun r =>
+    TwistDirection.all.all fun l => TwistDirection.all.all fun r =>
       TwistRatioRange.check (orientTwistProfile p l r) fuel l.ratioRange r.ratioRange
 
 theorem checkTwistProfile_sound (p : Coefficients) (fuel : Nat) (checked : checkTwistProfile p fuel = true) :
@@ -255,11 +255,11 @@ theorem checkTwistProfile_sound (p : Coefficients) (fuel : Nat) (checked : check
   unfold checkTwistProfile at checked
   split at checked
   · rename_i diagonal
-    exact diagonal_excludesUnit p diagonal fuel (fun d => List.all_eq_true.mp checked d (mem_directions d))
+    exact diagonal_excludesUnit p diagonal fuel (fun d => List.all_eq_true.mp checked d d.mem_all)
   · apply profile_excludesUnit_of_bounds
     intro l r a b ha hb
     exact TwistRatioRange.check_sound (orientTwistProfile p l r) fuel l.ratioRange r.ratioRange a b ha hb
-      (List.all_eq_true.mp (List.all_eq_true.mp checked l (mem_directions l)) r (mem_directions r))
+      (List.all_eq_true.mp (List.all_eq_true.mp checked l l.mem_all) r r.mem_all)
 
 /-- If the rectangles for the two gaps pass the dyadic test, no signed
 power of two times the clasp evaluation can give one. -/
