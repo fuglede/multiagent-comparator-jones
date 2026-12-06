@@ -39,6 +39,10 @@ open RationalBarNatan (ofLinear)
 
 variable {α β : Type}
 
+/-- Every cycle in the upper filtration cut bounds inside that cut. -/
+def AcyclicAbove (weight : α → Int) (d : Linear α) (cutoff : Int) : Prop :=
+  ∀ z, Filtered weight cutoff z → d z = zero → ∃ w, Filtered weight cutoff w ∧ d w = z
+
 namespace Linear
 
 /-- Regard a linear chain map as a map of rational complexes. -/
@@ -127,6 +131,75 @@ theorem underlyingAbove_iff {weight : α → Int}
     · intro u v same
       exact (e.underlyingRetract_include_homology square u).symm.trans
         ((congrArg (e.underlyingRetraction square).homology same).trans (e.underlyingRetract_include_homology square v))
+
+include square in
+/-- A pivot whose two generators lie on the same side of a cut
+preserves acyclicity of the upper subcomplex. -/
+theorem acyclicAbove_of_reduced {weight : α → Int} {cutoff : Int}
+    (least : RaisesBy weight weight (weight e.target - weight e.source) d)
+    (sameSide : weight e.source < cutoff → weight e.target < cutoff)
+    (acyclic : AcyclicAbove (weight ∘ Subtype.val) e.reduced cutoff) :
+    AcyclicAbove weight d cutoff := by
+  intro z high closed
+  have retractHigh : Filtered (weight ∘ Subtype.val) cutoff (e.retraction z) := by
+    intro t ht
+    exact e.retraction_preserves least cutoff z high t (by simpa only [Int.add_zero] using ht)
+  have retractClosed : e.reduced (e.retraction z) = zero := by
+    rw [← e.retraction_chain square, closed, e.retraction.map_zero]
+  obtain ⟨v,vHigh,bounds⟩ := acyclic (e.retraction z) retractHigh retractClosed
+  have includeHigh : Filtered weight cutoff (e.inclusion v) := by
+    intro t ht
+    exact e.inclusion_preserves least cutoff v vHigh t (by simpa only [Int.add_zero] using ht)
+  have homotopyHigh : Filtered weight cutoff (e.homotopy z) := by
+    intro t ht
+    change (z e.target / e.entry) * basisVector e.source t = 0
+    by_cases same : t = e.source
+    · subst t
+      rw [high e.target (sameSide ht), Rat.div_def, Rat.zero_mul, Rat.zero_mul]
+    · simp [basisVector, same, Rat.mul_zero]
+  refine ⟨add (e.inclusion v) (e.homotopy z), ?_, ?_⟩
+  · intro t ht
+    change e.inclusion v t + e.homotopy z t = 0
+    rw [includeHigh t ht, homotopyHigh t ht, Rat.zero_add]
+  · rw [d.map_add, ← e.inclusion_chain square, bounds, e.inclusion_retraction square,
+      e.project_def, closed, e.homotopy.map_zero]
+    funext t
+    change ((z t - d (e.homotopy z) t) - 0) + d (e.homotopy z) t = z t
+    rw [Rat.sub_eq_add_neg (_ - _) 0, Rat.neg_zero, Rat.add_zero, Rat.sub_add_cancel]
+
+include square in
+theorem acyclicAbove_reduced {weight : α → Int} {cutoff : Int}
+    (least : RaisesBy weight weight (weight e.target - weight e.source) d)
+    (acyclic : AcyclicAbove weight d cutoff) :
+    AcyclicAbove (weight ∘ Subtype.val) e.reduced cutoff := by
+  intro z high closed
+  have included : Filtered weight cutoff (e.inclusion z) := by
+    intro t ht
+    exact e.inclusion_preserves least cutoff z high t (by simpa only [Int.add_zero] using ht)
+  have cycle : d (e.inclusion z) = zero := by
+    rw [← e.inclusion_chain square, closed, e.inclusion.map_zero]
+  obtain ⟨v,vHigh,bounds⟩ := acyclic (e.inclusion z) included cycle
+  refine ⟨e.retraction v, ?_, ?_⟩
+  · intro t ht
+    exact e.retraction_preserves least cutoff v vHigh t (by simpa only [Int.add_zero] using ht)
+  · rw [← e.retraction_chain square, bounds, e.retraction_inclusion square]
+
+include square in
+theorem acyclicAbove_no_crossing {weight : α → Int} {cutoff : Int}
+    (least : RaisesBy weight weight (weight e.target - weight e.source) d)
+    (acyclic : AcyclicAbove weight d cutoff) (sourceBelow : weight e.source < cutoff) :
+    weight e.target < cutoff := by
+  apply Int.lt_of_not_ge
+  intro targetAbove
+  have input : Filtered weight (weight e.source) (basisVector e.source) := by
+    intro t ht
+    exact ite_eq_right (fun same => by subst t; omega)
+  have output : Filtered weight cutoff (d (basisVector e.source)) := by
+    intro t ht
+    exact least (weight e.source) _ input t (by omega)
+  obtain ⟨v,vHigh,preimage⟩ := acyclic _ output (square _)
+  have missing : d v e.target = 0 := least cutoff v vHigh e.target (by omega)
+  exact e.nonzero ((congrFun preimage e.target).symm.trans missing)
 
 end Pivot
 

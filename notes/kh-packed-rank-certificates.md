@@ -1197,3 +1197,39 @@ The affected modules and the declaration audit passed in Lean
 axioms. The small checks compare every signed matrix entry of a
 single-crossing word, evaluate the unknot pairing, and instantiate
 rational rank invariance on the two trefoil orientations.
+
+## Rational cohomology in the upper cuts
+
+Least-gap cancellation now gives an acyclicity criterion for the
+rational upper subcomplex. A pivot with both generators on the
+same side of a cutoff contracts without leaving the cut. For a
+pivot crossing the cutoff, the differential of its source is a
+cycle in the cut. Its target coordinate cannot be hit by a
+cochain already in the cut, by the minimum-gap bound. The cut is
+therefore acyclic exactly when every unpaired generator is below
+the cutoff and every pivot stays on one side.
+[Upper-cut cancellation](../Proofs/KhovanovRationalFilteredHomology.lean)
+[Cut criterion for the pivot decomposition](../Proofs/KhovanovRationalDecomposedHomology.lean)
+
+In the positive exceptional table at rational level zero, the
+quantum-zero Euler coefficient is exhausted by the free generator.
+Both rational pivot pairs consequently go from quantum degree
+(2) to (6). The rational upper cut is acyclic precisely at
+cutoffs (1), (2), and above (6). In the rank-five width-four
+setting, a scalar discrepancy is equivalent to an orientation
+whose upper cut at (2) is rationally acyclic and contains the
+binary canonical class.
+[Exact rational cut profile](../Proofs/KhovanovRankFiveRationalCutProfile.lean)
+
+Clearing denominators inside an acyclic rational cut gives a
+nonzero integral boundary multiple of every integral cycle in
+that cut. In particular, all integral cohomology in the
+exceptional upper cut is torsion. The previously constructed
+order-two class still distinguishes it from an acyclic integral
+cut.
+[Integral boundary multiples](../Proofs/KhovanovRationalFiltrationScalarComparison.lean)
+
+Targeted Lean 4.36.0 builds and kernel replay passed, and the
+audit found only permitted axioms. The small checks confirm
+acyclicity at cutoff (2) and a non-boundary at cutoff (3) in
+the five-generator example with coefficient (2).

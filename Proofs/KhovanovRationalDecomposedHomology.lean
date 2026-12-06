@@ -214,8 +214,10 @@ namespace FilteredDecomposition
 leading homology, and filtration support of the homology at H = 1.
 Unit pivots contract in the leading differential. Once a positive-gap
 pivot is reached, the leading differential is zero and all remaining
-bidegrees survive. At H = 1 every pivot contracts. -/
-theorem homologyCoordinates_with_filtration [DecidableEq α] (decomposition : FilteredDecomposition weight d)
+bidegrees survive. At H = 1 every pivot contracts in the full complex. An upper
+cut is acyclic exactly when every survivor is below the cut and
+no positive-gap pair crosses it. -/
+theorem homologyCoordinates_with_upper_cut [DecidableEq α] (decomposition : FilteredDecomposition weight d)
     (basis : List α) (complete : ∀ t, t ∈ basis) (nodup : basis.Nodup)
     (filtered : RaisesBy weight weight 0 d) (square : ∀ v, d (d v) = RationalFiltration.zero) :
     ∀ (degree : α → Int),
@@ -230,6 +232,9 @@ theorem homologyCoordinates_with_filtration [DecidableEq α] (decomposition : Fi
           (fun s => (degree s, 0)) (grades.free.map (fun q => (q.1, 0))))) ∧
       (∀ p, (RationalBarNatan.ofLinear d square).HasNonzeroClassAbove weight p ↔
         ∃ q ∈ grades.free, 2 * p ≤ q.2) ∧
+      (∀ p, AcyclicAbove weight d p ↔
+        (∀ q ∈ grades.free, q.2 < 2 * p) ∧
+        ∀ i, (grades.source i).2 < 2 * p → (grades.target i).2 < 2 * p) ∧
       (∀ i, 0 < powers i) ∧
       r % 2 = basis.length % 2 ∧
       (∃ cycles : Fin r → Cochain α, IntegralRank.IndependentRationalCycles d.map cycles) ∧
@@ -241,7 +246,7 @@ theorem homologyCoordinates_with_filtration [DecidableEq α] (decomposition : Fi
     intro degree
     let grades : PolynomialPivotDegrees basis.length (fun _ : Fin 0 => 0) :=
       ⟨basis.map (fun s => (degree s, 2 * w s)), List.length_map _, Fin.elim0⟩
-    refine ⟨basis.length, 0, fun _ => 0, grades, ?_, ?_, Fin.elim0, rfl, independentCycles_of_zero basis nodup vanishes,
+    refine ⟨basis.length, 0, fun _ => 0, grades, ?_, ?_, ?_, Fin.elim0, rfl, independentCycles_of_zero basis nodup vanishes,
       ⟨zeroHomologyCoordinates basis complete nodup filtered square vanishes⟩⟩
     · intro _
       have perm : (basis.map (fun s => (degree s, 2 * w s))).Perm grades.table := by
@@ -261,9 +266,29 @@ theorem homologyCoordinates_with_filtration [DecidableEq α] (decomposition : Fi
       · rintro ⟨q,hq,above⟩
         obtain ⟨s,_,rfl⟩ := List.mem_map.mp (show q ∈ basis.map (fun s => (degree s, 2 * w s)) from hq)
         exact ⟨s, by change 2 * p ≤ 2 * w s at above; omega⟩
+    · intro p
+      constructor
+      · intro acyclic
+        refine ⟨?_,fun i => Fin.elim0 i⟩
+        intro q hq
+        obtain ⟨t,_,rfl⟩ := List.mem_map.mp (show q ∈ basis.map (fun s => (degree s, 2 * w s)) from hq)
+        change 2 * w t < 2 * p
+        apply Classical.byContradiction
+        intro high
+        have supported : Filtered w p (basisVector t) := by
+          intro s hs
+          exact ite_eq_right (fun same => by subst s; omega)
+        obtain ⟨v,_,eq⟩ := acyclic _ supported (vanishes _)
+        have impossible := congrFun ((vanishes v).symm.trans eq) t
+        simp [basisVector,RationalFiltration.zero] at impossible
+      · rintro ⟨survivors,_⟩ z high _
+        refine ⟨RationalFiltration.zero,fun _ _ => rfl,(vanishes RationalFiltration.zero).trans ?_⟩
+        funext t
+        have below := survivors (degree t, 2 * w t) (List.mem_map_of_mem (complete t))
+        exact (high t (by change 2 * w t < 2 * p at below; omega)).symm
   | @pair β dec w δ e least ordered next ih =>
     intro degree
-    obtain ⟨r,m,powers,grades,remainderGrading,remainderFiltration,positive,parity,⟨cycles,independent⟩,⟨coords⟩⟩ :=
+    obtain ⟨r,m,powers,grades,remainderGrading,remainderFiltration,remainderCut,positive,parity,⟨cycles,independent⟩,⟨coords⟩⟩ :=
       ih (e.remaining basis) (e.mem_remaining basis complete) (e.remaining_nodup basis nodup)
         (e.reduced_preserves least ordered) (e.reduced_square square) (degree ∘ Subtype.val)
     let source := (degree e.source, 2 * w e.source)
@@ -294,23 +319,31 @@ theorem homologyCoordinates_with_filtration [DecidableEq α] (decomposition : Fi
         (RationalBarNatan.ofLinear δ square).HasNonzeroClassAbove w p ↔ ∃ q ∈ grades.free, 2 * p ≤ q.2 :=
       (e.underlyingAbove_iff square least p).trans (remainderFiltration p)
     by_cases unit : e.gap w = 0
-    · refine ⟨r,m,powers,grades,?_,filtration,positive,freeParity,⟨lifted,liftedIndependent⟩,
+    · refine ⟨r,m,powers,grades,?_,filtration,?_,positive,freeParity,⟨lifted,liftedIndependent⟩,
         ⟨e.discardUnitPair least ordered square filtered unit coords⟩⟩
-      intro graded
-      have same : w e.source = w e.target := by
-        change (w e.target - w e.source).toNat = 0 at unit
-        omega
-      obtain ⟨_,_,⟨restLead⟩,⟨restBasis⟩⟩ := remainderGrading (e.reduced_gradedStep graded)
-      refine ⟨?_, ?_, ⟨e.restoreLeadingBasis least ordered filtered square same graded restLead⟩,
-        ⟨e.restoreUnderlyingBasis square graded restBasis⟩⟩
-      · intro q
-        rw [eulerSplit graded, show dest = (source.1 + 1, source.2 + 0) by simp [dest, unit],
-          degreeEulerTerm_pair]
-        simp
-      · intro strict
-        exact (e.nonzero ((raisesBy_iff_columns basis complete nodup).mp strict e.source e.target (by omega))).elim
+      · intro graded
+        have same : w e.source = w e.target := by
+          change (w e.target - w e.source).toNat = 0 at unit
+          omega
+        obtain ⟨_,_,⟨restLead⟩,⟨restBasis⟩⟩ := remainderGrading (e.reduced_gradedStep graded)
+        refine ⟨?_, ?_, ⟨e.restoreLeadingBasis least ordered filtered square same graded restLead⟩,
+          ⟨e.restoreUnderlyingBasis square graded restBasis⟩⟩
+        · intro q
+          rw [eulerSplit graded, show dest = (source.1 + 1, source.2 + 0) by simp [dest, unit],
+            degreeEulerTerm_pair]
+          simp
+        · intro strict
+          exact (e.nonzero ((raisesBy_iff_columns basis complete nodup).mp strict e.source e.target (by omega))).elim
+      · intro p
+        rw [← remainderCut p]
+        constructor
+        · exact e.acyclicAbove_reduced square least
+        · apply e.acyclicAbove_of_reduced square least
+          intro below
+          change (w e.target - w e.source).toNat = 0 at unit
+          omega
     · refine ⟨r,m+1,PolynomialSummands.prependPowers (e.gap w) powers, grades.prepend source (e.gap w),
-        ?_,filtration,?_,freeParity,⟨lifted,liftedIndependent⟩,⟨e.adjoinPair least ordered square filtered coords⟩⟩
+        ?_,filtration,?_,?_,freeParity,⟨lifted,liftedIndependent⟩,⟨e.adjoinPair least ordered square filtered coords⟩⟩
       · intro graded
         have gapPositive : 1 ≤ w e.target - w e.source := by
           change (w e.target - w e.source).toNat ≠ 0 at unit
@@ -329,10 +362,67 @@ theorem homologyCoordinates_with_filtration [DecidableEq α] (decomposition : Fi
         refine ⟨rankEuler_perm perm, fun _ => perm, ⟨?_⟩, ⟨e.restoreUnderlyingBasis square graded restBasis⟩⟩
         exact (HomogeneousHomologyBasis.ofZero _ _ (Linear.leading_eq_zero_of_raises strict) _
           basis complete nodup).permuteTable perm
+      · intro p
+        have targetWeight : 2 * w e.target = dest.2 := by
+          change 2 * w e.target = 2 * w e.source + 2 * ((w e.target - w e.source).toNat : Int)
+          omega
+        constructor
+        · intro acyclic
+          obtain ⟨free,crossing⟩ := (remainderCut p).mp (e.acyclicAbove_reduced square least acyclic)
+          refine ⟨free,?_⟩
+          intro i
+          cases i using Fin.cases with
+          | zero =>
+            change source.2 < 2 * p → dest.2 < 2 * p
+            intro below
+            have target := e.acyclicAbove_no_crossing square least acyclic
+              (show w e.source < p from by dsimp [source] at below; omega)
+            omega
+          | succ i => exact crossing i
+        · rintro ⟨free,crossing⟩
+          refine e.acyclicAbove_of_reduced square least ?_ ((remainderCut p).mpr ⟨free,?_⟩)
+          · intro below
+            have target := crossing 0 (show source.2 < 2 * p from by dsimp [source]; omega)
+            change dest.2 < 2 * p at target
+            omega
+          · intro i
+            exact crossing i.succ
       · intro i
         cases i using Fin.cases with
         | zero => exact Nat.pos_of_ne_zero unit
         | succ i => exact positive i
+
+/-- A pivot decomposition gives the polynomial summands, homogeneous
+leading homology, and filtration support of the homology at H = 1.
+Unit pivots contract in the leading differential. Once a positive-gap
+pivot is reached, the leading differential is zero and all remaining
+bidegrees survive. At H = 1 every pivot contracts. -/
+theorem homologyCoordinates_with_filtration [DecidableEq α] (decomposition : FilteredDecomposition weight d)
+    (basis : List α) (complete : ∀ t, t ∈ basis) (nodup : basis.Nodup)
+    (filtered : RaisesBy weight weight 0 d) (square : ∀ v, d (d v) = RationalFiltration.zero) :
+    ∀ (degree : α → Int),
+    ∃ (r m : Nat) (powers : Fin m → Nat) (grades : PolynomialPivotDegrees r powers),
+      (GradedStep degree degree 1 d →
+        (∀ q, rankEulerCoefficient (basis.map (fun s => (degree s, 2 * weight s))) q =
+          rankEulerCoefficient grades.table q) ∧
+        (RaisesBy weight weight 1 d → (basis.map (fun s => (degree s, 2 * weight s))).Perm grades.table) ∧
+        Nonempty (HomogeneousHomologyBasis (leadingComplex weight d filtered square)
+          (fun s => (degree s, 2 * weight s)) grades.table) ∧
+        Nonempty (HomogeneousHomologyBasis (RationalBarNatan.ofLinear d square)
+          (fun s => (degree s, 0)) (grades.free.map (fun q => (q.1, 0))))) ∧
+      (∀ p, (RationalBarNatan.ofLinear d square).HasNonzeroClassAbove weight p ↔
+        ∃ q ∈ grades.free, 2 * p ≤ q.2) ∧
+      (∀ i, 0 < powers i) ∧
+      r % 2 = basis.length % 2 ∧
+      (∃ cycles : Fin r → Cochain α, IntegralRank.IndependentRationalCycles d.map cycles) ∧
+      Nonempty (HModuleCoordinates (FilteredSlices.complex weight d filtered square)
+        (FilteredSlices.multiplicationH d filtered square) (PolynomialSummands r powers)
+        PolynomialSummands.subScaled PolynomialSummands.mulH) := by
+  intro degree
+  obtain ⟨r,m,powers,grades,grading,filtration,_,positive,parity,independent,coords⟩ :=
+    decomposition.homologyCoordinates_with_upper_cut basis complete nodup filtered square degree
+  exact ⟨r,m,powers,grades,grading,filtration,positive,parity,independent,coords⟩
+
 theorem homologyCoordinates_with_basis [DecidableEq α] (decomposition : FilteredDecomposition weight d)
     (basis : List α) (complete : ∀ t, t ∈ basis) (nodup : basis.Nodup)
     (filtered : RaisesBy weight weight 0 d) (square : ∀ v, d (d v) = RationalFiltration.zero) :

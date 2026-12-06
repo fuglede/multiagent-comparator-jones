@@ -210,6 +210,36 @@ private theorem integral_multiple {α : Type} [DecidableEq α] (ls : List α) (c
     rw [multiplier]
     exact congrFun lift (some t)
 
+/-- If the rational upper subcomplex is acyclic, every integral
+cycle in the cut has a nonzero boundary multiple within the cut. -/
+theorem integral_upper_cycle_boundary_multiple (b : Braid) (cutoff : Int)
+    (acyclic : RationalFiltration.AcyclicAbove (fun s : State b.word => s.bidegree.2)
+      (specializedDifferential b.word) cutoff)
+    (z : State b.word → Int) (high : integralSupportedAbove cutoff z)
+    (closed : integralSpecialization z = fun _ => 0) :
+    ∃ a : Int, a ≠ 0 ∧ ∃ w, integralSupportedAbove cutoff w ∧
+      integralSpecialization w = fun t => a * z t := by
+  have highRat : RationalFiltration.Filtered (fun s : State b.word => s.bidegree.2) cutoff (rationalize z) := by
+    intro t ht
+    change (z t : Rat) = 0
+    rw [high t ht, Rat.intCast_zero]
+  have closedRat : specializedDifferential b.word (rationalize z) = RationalFiltration.zero := by
+    rw [← rationalize_integralSpecialization, closed]
+    rfl
+  obtain ⟨v,vHigh,boundary⟩ := acyclic (rationalize z) highRat closedRat
+  obtain ⟨a,nonzero,w,lift⟩ := integral_multiple (states b.word) mem_states v
+  refine ⟨a,nonzero,w,?_,?_⟩
+  · intro t ht
+    apply Rat.intCast_inj.mp
+    rw [Rat.intCast_zero, congrFun lift t, vHigh t ht, Rat.mul_zero]
+  · have eq : rationalize (integralSpecialization w) =
+        RationalFiltration.scale (a : Rat) (rationalize z) := by
+      rw [rationalize_integralSpecialization, show rationalize w = RationalFiltration.scale (a : Rat) v from lift,
+        (specializedDifferential b.word).map_scale, boundary]
+    funext t
+    apply Rat.intCast_inj.mp
+    simpa only [Rat.intCast_mul,rationalize,RationalFiltration.scale] using congrFun eq t
+
 private theorem modTwoClassAbove_of_low_boundary (b : Braid) (knot : IsKnot b) (cutoff : Int)
     (v : Pivot.Vector (State b.word))
     (onLow : ∀ t, t.bidegree.2 < cutoff → (monomialComplex b.word).d v t =
