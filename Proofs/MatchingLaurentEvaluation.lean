@@ -85,7 +85,7 @@ private theorem weightedSum_cons (model : Model n M) (a : Rat) (ha : a ≠ 0)
       List.sum_cons, stateValue_vertical model a ha vertical, stateValue_cap model a ha positive] at ih ⊢
     grind
 
-private theorem evaluate_timesLoopPower (a : Rat) (ha : a ≠ 0) (p : Polynomial) (loops : Nat) :
+theorem evaluate_timesLoopPower (a : Rat) (ha : a ≠ 0) (p : Polynomial) (loops : Nat) :
     evaluate a (timesLoopPower p loops) = TwoPassTrace.loopValue a ^ loops * evaluate a p := by
   induction loops with
   | zero => simp [timesLoopPower, Rat.pow_zero, Rat.one_mul]

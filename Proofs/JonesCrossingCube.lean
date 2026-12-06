@@ -86,7 +86,7 @@ private theorem signed_cons_mem (i : Fin n) (s : Sign) {rest : Pattern n} {w : B
   · exact List.mem_append_left _ (List.mem_map_of_mem member)
   · exact List.mem_append_right _ (List.mem_map_of_mem member)
 
-private theorem exists_signed_cons_of_mem {i : Fin n} {rest : Pattern n} {w : BraidWord n}
+theorem exists_signed_cons_of_mem {i : Fin n} {rest : Pattern n} {w : BraidWord n}
     (member : w ∈ signings (.switchable i :: rest)) :
     ∃ (s : Sign) (tail : BraidWord n), tail ∈ signings rest ∧ (⟨i,s⟩ :: tail) = w := by
   rcases List.mem_append.mp member with plusMem | minusMem

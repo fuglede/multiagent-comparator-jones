@@ -627,3 +627,36 @@ three components. Its coefficient of `A⁻⁴` is zero, while the required
 unlink coefficient is one. That coefficient of the smaller braid
 excludes unit Jones at the fourth corner. The examples, kernel replay,
 and the permitted-axiom audit passed.
+
+## Fox colorings under crossing reconnection
+
+`JonesCrossingCubeFox.lean` records the Fox color difference at each
+deleted crossing as it propagates a coloring through the fully smoothed
+braid. A coloring whose recorded differences vanish is fixed by every
+reinsertion. A nonconstant such coloring excludes unit Jones for every
+knot corner. More generally, if any corner is a unit-Jones knot, the
+initial color of strand zero and the `k` recorded differences uniquely
+determine each fixed coloring of the smoothing on the braid strands.
+Consequently, a smoothing over `Fin p` with more than `p^(k+1)` fixed
+colorings excludes unit Jones at every knot corner. A Lean example with
+a split trefoil and an unused strand has 27 fixed colorings over
+`Fin 3`, compared with the limit of nine for one reinsertion.
+
+## One-crossing insertions in the EKT clasp
+
+`EKTClaspReconnection.lean` keeps the two checked tangle boxes fixed
+and considers all nine cuts of the clasp and all three adjacent
+strand pairs at each cut. The orientation check finds twelve sites
+where the two strands point in the same direction. At each site the
+reconnection preserves the endpoint directions and adds the inserted
+sign to the writhe.
+
+The rational boundary transfer in `EKTHopfClasp.lean` agrees with
+evaluation of the exact Laurent pairing for every four-strand clasp
+word. At bracket parameter two the normalized polynomial of each
+positive insertion evaluates to `-247027877809567287599 / 1099511627776`.
+Each negative insertion gives `-247027878904783948079 / 4294967296`.
+Lean checks all 24 evaluations and excludes unit Jones in this diagram
+family. The scope is a single crossing in the clasp with both tangle
+boxes fixed. The Fox obstruction and clasp exclusion passed module
+kernel replay. The new results use only the permitted axioms.
