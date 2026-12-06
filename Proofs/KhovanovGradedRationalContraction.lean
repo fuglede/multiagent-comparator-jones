@@ -147,22 +147,23 @@ theorem restoreContraction_graded (square : ∀ v, d (d v) = zero) (graded : Gra
 private def remainingFilter (basis : List α) : List α :=
   basis.filter fun s => decide (s ≠ e.source ∧ s ≠ e.target)
 
-private def remaining (basis : List α) : List e.Surviving :=
+/-- List the finite basis after removing the pivot source and target. -/
+def remaining (basis : List α) : List e.Surviving :=
   (e.remainingFilter basis).pmap (fun s h => ⟨s,h⟩) (fun _ hs => of_decide_eq_true (List.mem_filter.mp hs).2)
 
-private theorem mem_remaining (basis : List α) (complete : ∀ x, x ∈ basis) (x : e.Surviving) :
+theorem mem_remaining (basis : List α) (complete : ∀ x, x ∈ basis) (x : e.Surviving) :
     x ∈ e.remaining basis := by
   apply List.mem_pmap.mpr
   exact ⟨x.val, List.mem_filter.mpr ⟨complete x.val, decide_eq_true x.property⟩, Subtype.ext rfl⟩
 
-private theorem remaining_nodup (basis : List α) (nodup : basis.Nodup) : (e.remaining basis).Nodup := by
+theorem remaining_nodup (basis : List α) (nodup : basis.Nodup) : (e.remaining basis).Nodup := by
   have original : (e.remainingFilter basis).Nodup := nodup.filter _
   have same : (e.remaining basis).map Subtype.val = e.remainingFilter basis := by
     simp [remaining, List.map_pmap]
   have pairwise := List.pairwise_map.mp (same ▸ (show (e.remainingFilter basis).Nodup from original))
   exact pairwise.imp (fun ne eq => ne (congrArg Subtype.val eq))
 
-private theorem remaining_smaller (basis : List α) (complete : ∀ x, x ∈ basis) :
+theorem remaining_smaller (basis : List α) (complete : ∀ x, x ∈ basis) :
     (e.remaining basis).length < basis.length := by
   have sublist : (e.remainingFilter basis).Sublist basis := List.filter_sublist
   have less := sublist.length_le

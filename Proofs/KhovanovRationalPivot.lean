@@ -19,7 +19,8 @@ namespace Pivot
 
 variable {d : Linear α} (e : Pivot d)
 
-private def entry : Rat := d (basisVector e.source) e.target
+/-- The nonzero coefficient at the pivot source and target. -/
+def entry : Rat := d (basisVector e.source) e.target
 
 def homotopy : Linear α where
   map := fun v => scale (v e.target / e.entry) (basisVector e.source)
@@ -76,7 +77,7 @@ theorem project_idempotent (square : ∀ v, d (d v) = zero) (v : Cochain α) : e
   rw [← e.project_chain square]
   exact e.project_target (d v)
 
-private theorem project_basis_source : e.project (basisVector e.source) = zero := by
+theorem project_basis_source : e.project (basisVector e.source) = zero := by
   have first : e.homotopy (basisVector e.source) = zero := e.homotopy_of_target_zero _ (by
     simp [basisVector, e.distinct.symm])
   have second : e.homotopy (d (basisVector e.source)) = basisVector e.source := by
