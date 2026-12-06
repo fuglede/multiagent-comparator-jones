@@ -310,3 +310,14 @@ two, with zero overlap. The mod-17 and mod-65521 tests also had zero
 overlap with the colorings. A kernel check verified the exclusion for
 all 16 choices of `q` with `p` all negative. The counts for all 256
 words are execution results.
+
+The full Laurent transfer returned `[(0, 1)]` on each of the 96
+evaluation survivors in about two seconds. A separate kernel check
+proves unit Jones coefficients and the absence of a tetrahedral
+certificate for the pair of sign masks `(1, 9)`, where bit zero
+controls the first crossing and set bits denote positive signs.
+Restricting to the 24 survivors with the first crossing of both passes
+positive, the bounded reducer reached none of the existing detection
+classes in a test allowing 12 steps and five length-preserving Artin
+rewrites. This search outcome leaves the Markov status of those test
+words open.
