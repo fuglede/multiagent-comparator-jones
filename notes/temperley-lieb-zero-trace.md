@@ -710,10 +710,14 @@ sequence at each of these sites, under any writhe normalization.
 weakly ordered cuts reduce to 20 representative coefficient profiles.
 The checked integer transfer in `EKTClaspIntegerEvaluation.lean`
 evaluates the short positive clasp words needed for the classification.
-In an exploratory Lean scan, seventeen profiles passed the rectangle
-test after finite subdivision of the nonzero exponent ranges. The
-other three have zero off-diagonal coefficients and their values
-depend only on the sum of the two twist exponents. The unrestricted
-two-site exclusion still requires certifying the other profiles.
-The two-site exclusion and the profile classification passed targeted
-kernel replay and the permitted-axiom audit.
+
+`EKTClaspTwoSiteExclusion.lean` excludes unit Jones for all 405 site
+pairs, with arbitrary lengths and sign sequences in both blocks and
+under any integer writhe normalization. Seventeen profiles use the
+adaptive rectangle check in `EKTClaspRatioBounds.lean`. A tail of the
+nonzero ratios splits into its first point and the shorter tail. The
+other three profiles have zero off-diagonal coefficients, so their two
+twist exponents combine into one. Lean checks all twenty certificates
+with the two EKT tangle boxes fixed throughout.
+The final exclusion passed targeted kernel replay and the
+permitted-axiom audit.

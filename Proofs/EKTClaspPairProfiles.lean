@@ -137,6 +137,13 @@ private theorem decodeProfile_correct (p q : ClaspSite) (order : p.1.val ≤ q.1
   rw [baseValue]
   congr 1 <;> grind
 
+/-- Compute the pair profile from short positive integer transfers. -/
+def computedClaspSitePairProfile (p q : ClaspSite) : Coefficients :=
+  decodeProfile (integerProfile p q)
+
+theorem computedClaspSitePairProfile_correct (p q : ClaspSite) (order : p.1.val ≤ q.1.val) :
+    computedClaspSitePairProfile p q = claspSitePairProfile p q := decodeProfile_correct p q order
+
 private def sites : List ClaspSite := (List.finRange 9).flatMap fun c => (List.finRange 3).map (c, ·)
 
 private def orderedPairs : List (ClaspSite × ClaspSite) := sites.flatMap fun p =>
@@ -152,6 +159,9 @@ def claspPairRepresentatives : List (ClaspSite × ClaspSite) := [
   ((1,0),(1,1)), ((1,0),(1,2)), ((1,0),(5,0)), ((1,2),(1,1)), ((1,2),(5,2))]
 
 theorem claspPairRepresentatives_count : claspPairRepresentatives.length = 20 := rfl
+
+theorem claspPairRepresentatives_order :
+    ∀ repr ∈ claspPairRepresentatives, repr.1.1.val ≤ repr.2.1.val := by decide +kernel
 
 private def representativeIntegers : List IntegerProfile :=
   claspPairRepresentatives.map fun (p,q) => integerProfile p q
@@ -172,8 +182,7 @@ theorem claspSitePairProfile_represented (p q : ClaspSite) (order : p.1.val ≤ 
     ⟨p, mem_sites p, List.mem_map_of_mem (List.mem_filter.mpr ⟨mem_sites q, decide_eq_true order⟩)⟩
   have known := List.all_eq_true.mp classify_orderedPairs (p,q) present
   obtain ⟨repr,hrepr,equal⟩ := List.mem_map.mp (List.contains_iff_mem.mp known)
-  have repOrder : ∀ repr ∈ claspPairRepresentatives, repr.1.1.val ≤ repr.2.1.val := by decide +kernel
   exact ⟨repr,hrepr,by rw [← decodeProfile_correct p q order,
-    ← decodeProfile_correct repr.1 repr.2 (repOrder repr hrepr), ← equal]⟩
+    ← decodeProfile_correct repr.1 repr.2 (claspPairRepresentatives_order repr hrepr), ← equal]⟩
 
 end Jones.EKT
