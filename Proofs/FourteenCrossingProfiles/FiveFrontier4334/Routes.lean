@@ -125,9 +125,9 @@ set_option maxRecDepth 8192 in
 private theorem routes2_checked : routes2.all (SymmetricCyclicRoute.check 4) = true := by
   decide +kernel
 
-private def routes : List SymmetricCyclicRoute := routes0 ++ routes1 ++ routes2
+def routes : List SymmetricCyclicRoute := routes0 ++ routes1 ++ routes2
 
-private theorem routes_checked : routes.all (SymmetricCyclicRoute.check 4) = true := by
+theorem routes_checked : routes.all (SymmetricCyclicRoute.check 4) = true := by
   simp only [routes, List.all_append, routes0_checked, routes1_checked, routes2_checked]
   rfl
 

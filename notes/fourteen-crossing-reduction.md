@@ -264,3 +264,17 @@ Checked stem batches cover every unsigned order in each profile. The
 retained orders of `[4,3,3,4]` use 27. Lean checks the replay codes and
 rejects all remaining signings by the packed Jones test. The updated
 `reduce_to_five_frontier` leaves 21 profiles.
+
+## Three more five-strand profiles
+
+| Multiplicities | Orders lowered | Retained orders | Artin replays | Band replays |
+| --- | ---: | ---: | ---: | ---: |
+| `[2,4,5,3]` | 70 | 20 | 32 | 12 |
+| `[5,2,4,3]` | 120 | 30 | 11 | 0 |
+| `[3,3,4,4]` | 138 | 27 | 54 | 0 |
+
+The `[2,4,5,3]` enumeration reuses the 351 three-generator stems and
+48 last traces after Lean checks both tables. Some of its band replays
+use mixed-endpoint flypes. Lean checks the lowerings, replay codes, and
+packed rejection of signings outside the replay tables. The reduction
+now leaves 18 five-strand profiles.

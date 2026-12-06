@@ -2,6 +2,9 @@ import Proofs.FourteenCrossingRegisteredCyclicExclusions
 import Proofs.FourteenCrossingSevenSymmetricExclusions
 import Proofs.FourteenCrossingProfiles.FiveFrontier3254.Routes
 import Proofs.FourteenCrossingProfiles.FiveFrontier4334.Routes
+import Proofs.FourteenCrossingProfiles.FiveFrontier2453.Routes
+import Proofs.FourteenCrossingProfiles.FiveFrontier5243.Routes
+import Proofs.FourteenCrossingProfiles.FiveFrontier3344.Routes
 
 /-! Register both cyclic and symmetric lowering certificates. -/
 
@@ -9,8 +12,20 @@ namespace Jones.FourteenCrossing
 
 open AdjacentProjection
 
+def fiveFrontierRoutes : List (List SymmetricCyclicRoute) := [
+  FiveFrontier3254.routes, FiveFrontier4334.routes, FiveFrontier2453.routes,
+  FiveFrontier5243.routes, FiveFrontier3344.routes
+]
+
+private theorem fiveFrontierRoutes_checked :
+    fiveFrontierRoutes.flatten.all (SymmetricCyclicRoute.check 4) = true := by
+  simp only [fiveFrontierRoutes, List.flatten_cons, List.flatten_nil, List.all_append, List.all_nil,
+    FiveFrontier3254.routes_checked, FiveFrontier4334.routes_checked, FiveFrontier2453.routes_checked,
+    FiveFrontier5243.routes_checked, FiveFrontier3344.routes_checked]
+  rfl
+
 def fiveFrontierOrderExclusions : List (List Nat) :=
-  FiveFrontier3254.exclusions ++ FiveFrontier4334.exclusions
+  fiveFrontierRoutes.flatten.map SymmetricCyclicRoute.source
 
 def registeredOrderExclusions (n : Nat) : List (List Nat) :=
   registeredCyclicExclusions n ++
@@ -24,6 +39,14 @@ theorem fiveFrontierOrderExclusions_subset :
     fiveFrontierOrderExclusions ⊆ registeredOrderExclusions 4 :=
   fun _ member => List.mem_append_right _ member
 
+theorem fiveFrontierRouteExclusions_subset {routes : List SymmetricCyclicRoute}
+    (listed : routes ∈ fiveFrontierRoutes) :
+    routes.map SymmetricCyclicRoute.source ⊆ registeredOrderExclusions 4 := by
+  intro order member
+  obtain ⟨route, fromBatch, rfl⟩ := List.mem_map.mp member
+  exact fiveFrontierOrderExclusions_subset
+    (List.mem_map_of_mem (List.mem_flatten.mpr ⟨routes, listed, fromBatch⟩))
+
 theorem orderExclusion_contradicts_minimum (w : BraidWord n)
     (listed : unsigned w ∈ registeredOrderExclusions n) (least : IsLeastNormal w)
     (minimum : IsLeastDetectionOrder w) (knot : IsKnot ⟨n,w⟩)
@@ -33,9 +56,7 @@ theorem orderExclusion_contradicts_minimum (w : BraidWord n)
   by_cases width : n = 4
   · subst n
     have listed : unsigned w ∈ fiveFrontierOrderExclusions := by simpa using symmetric
-    rcases List.mem_append.mp listed with first | second
-    · exact FiveFrontier3254.not_minimum_of_exclusion w first knot unit minimum
-    · exact FiveFrontier4334.not_minimum_of_exclusion w second knot unit minimum
+    exact not_minimum_of_symmetricCyclicRoutes w listed fiveFrontierRoutes_checked knot unit minimum
   · by_cases seven : n = 6
     · subst n
       exact SevenSymmetric.not_minimum_of_exclusion w (by simpa using symmetric) knot unit minimum

@@ -7,6 +7,9 @@ import Proofs.FourteenCrossingFiveBand2462
 import Proofs.FourteenCrossingFiveBand3632
 import Proofs.FourteenCrossingFiveBandAdditionalCases
 import Proofs.FourteenCrossingFiveBandMultiplicitySix
+import Proofs.FourteenCrossingFiveBand2453A
+import Proofs.FourteenCrossingFiveBand2453B
+import Proofs.FourteenCrossingFiveBand2453C
 
 /-! Checked band replays for individual five-strand fourteen-crossing signings. -/
 
@@ -14,11 +17,15 @@ namespace Jones.FourteenCrossing.FiveBandCases
 
 open AdjacentProjection SingletonCut ThirteenCrossing
 
-private def cases : List Case := initialCases ++ furtherCases ++ additionalCases ++ multiplicitySixCases ++ cases3632 ++ cases2462 ++ cases2642 ++ cases3263 ++ cases3362
+private def cases : List Case :=
+  initialCases ++ furtherCases ++ additionalCases ++ multiplicitySixCases ++ cases3632 ++ cases2462 ++
+    cases2642 ++ cases3263 ++ cases3362 ++ cases2453A ++ cases2453B ++ cases2453C
 
 private theorem cases_checked : cases.all Case.check = true := by
   simp only [cases, List.all_append, initialCases_checked, furtherCases_checked,
-    additionalCases_checked, multiplicitySixCases_checked, cases3632_checked, cases2462_checked, cases2642_checked, cases3263_checked, cases3362_checked]
+    additionalCases_checked, multiplicitySixCases_checked, cases3632_checked, cases2462_checked,
+    cases2642_checked, cases3263_checked, cases3362_checked, cases2453A_checked, cases2453B_checked,
+    cases2453C_checked]
   rfl
 
 def words : List (BraidWord 4) := cases.map Case.source
