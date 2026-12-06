@@ -402,6 +402,38 @@ theorem prunedSignedRowThreshold_eq_threshold (a : Fin r → Fin c → Int) (b :
   exact (signedRowThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
     (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))).trans (pruned_threshold_reduced a b)
 
+/-- Peel unit leaves and apply both signed reductions. -/
+def prunedCombinedSignedThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  let packed := packSystem fun i => (a i,b i)
+  let core := prunedIndices packed.1 packed.2
+  combinedSignedThreshold (restrictMatrix packed.1 core.1 core.2) (packed.2 ∘ selected core.1)
+
+theorem prunedCombinedSignedThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    prunedCombinedSignedThreshold a b = threshold r c a b := by
+  rw [prunedCombinedSignedThreshold,packSystem_eq]
+  let core := prunedIndices a b
+  exact (combinedSignedThreshold_eq_threshold (restrictMatrix a core.1 core.2)
+    (b ∘ selected core.1)).trans (pruned_threshold_reduced a b)
+
+/-- Incidence check on the pruned system after combining rows and columns. -/
+def prunedCombinedSignedIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (baseExponent : Nat) : IncidenceProfile :=
+  let packed := packSystem fun i => (a i,b i)
+  let core := prunedIndices packed.1 packed.2
+  combinedSignedIncidenceProfile (restrictMatrix packed.1 core.1 core.2) (packed.2 ∘ selected core.1) baseExponent
+
+theorem threshold_combinedSigned_incidence_weight_bound_after_pruning
+    (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (base : Nat) (checked : (prunedCombinedSignedIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (prunedCombinedSignedIncidenceProfile a b (base+1)).maxTargetWeight := by
+  let core := prunedIndices a b
+  unfold prunedCombinedSignedIncidenceProfile at checked ⊢
+  rw [packSystem_eq] at checked ⊢
+  exact threshold_combinedSigned_incidence_weight_bound
+    (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+    base checked e ((pruned_threshold_reduced a b).trans finite) started
+
 /-- Incidence check on the pruned system with signed rows combined. -/
 def prunedSignedRowIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (baseExponent : Nat) : IncidenceProfile :=

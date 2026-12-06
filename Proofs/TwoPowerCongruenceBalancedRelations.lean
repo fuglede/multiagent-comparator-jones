@@ -30,11 +30,15 @@ private theorem signVertices_nodup (c : Nat) : (signVertices c).Nodup := by
     obtain ⟨t,_,rfl⟩ := List.mem_map.mp hy
     exact Nat.zero_ne_one (congrArg Prod.fst same)
 
+private def oddPair (p q : Int) : Bool := (p.natAbs == q.natAbs) && (p % 2 == 1)
+
 private def pairEdges (a : Fin c → Int) : List Edge :=
   match rowSources a with
   | [s,t] =>
-    let opposite := a s == a t
-    [(signVertex s false,signVertex t opposite),(signVertex s true,signVertex t (!opposite))]
+    if oddPair (a s) (a t) then
+      let opposite := a s == a t
+      [(signVertex s false,signVertex t opposite),(signVertex s true,signVertex t (!opposite))]
+    else []
   | _ => []
 
 private def signedRelations (a : Fin r → Fin c → Int) (b : Fin r → Int) : List Edge :=
@@ -55,19 +59,22 @@ private theorem signedRelations_valid (a : Fin r → Fin c → Int) (b : Fin r �
   split at h
   · unfold pairEdges at h
     split at h
-    · simp only [List.mem_cons,List.mem_nil_iff,or_false] at h
-      rcases h with rfl | rfl <;> exact ⟨signVertex_mem ..,signVertex_mem ..⟩
+    · split at h
+      · simp only [List.mem_cons,List.mem_nil_iff,or_false] at h
+        rcases h with rfl | rfl <;> exact ⟨signVertex_mem ..,signVertex_mem ..⟩
+      · contradiction
     · contradiction
   · contradiction
 
 private theorem edge_of_pair (a : Fin r → Fin c → Int) (b : Fin r → Int) (i : Fin r)
-    (zero : b i = 0) {s t : Fin c} (pair : rowSources (a i) = [s,t]) :
+    (zero : b i = 0) {s t : Fin c} (pair : rowSources (a i) = [s,t])
+    (odd : oddPair (a i s) (a i t) = true) :
     let opposite := a i s == a i t
     (signVertex s false,signVertex t opposite) ∈ signedRelations a b ∧
       (signVertex s true,signVertex t (!opposite)) ∈ signedRelations a b := by
   refine ⟨List.mem_flatMap.mpr ⟨i,List.mem_finRange _,?_⟩,List.mem_flatMap.mpr ⟨i,List.mem_finRange _,?_⟩⟩
-  · simp [pairEdges,zero,pair]
-  · simp [pairEdges,zero,pair]
+  · simp [pairEdges,zero,pair,odd]
+  · simp [pairEdges,zero,pair,odd]
 
 private theorem balanced_signs_of_cover (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1)
@@ -123,7 +130,12 @@ private theorem balanced_signs_of_cover (a : Fin r → Fin c → Int) (b : Fin r
       have second : a i t ≠ 0 := by
         have mem : t ∈ rowSources (a i) := eq ▸ List.mem_cons_of_mem _ List.mem_cons_self
         simpa using (List.mem_filter.mp mem).2
-      have edge := edge_of_pair a b i zero eq
+      have odd : oddPair (a i s) (a i t) = true := by
+        simp only [oddPair,Bool.and_eq_true,beq_iff_eq]
+        have hs := unitMatrix i s
+        have ht := unitMatrix i t
+        exact ⟨by omega,by omega⟩
+      have edge := edge_of_pair a b i zero eq odd
       dsimp only at edge
       change a i s * g s + (a i t * g t + 0) = 0
       by_cases same : a i s = a i t
@@ -184,22 +196,37 @@ private theorem signedValue_vertex (x : Fin c → Int) (s : Fin c) (p : Bool) :
     signedValue x (signVertex s p) = if p then -x s else x s := by
   cases p <;> simp [signedValue,signVertex,s.isLt]
 
-private theorem pair_divisibility {m p q x y : Int} (hp : p = 1 ∨ p = -1) (hq : q = 1 ∨ q = -1)
-    (divides : m ∣ p*x + q*y) :
+private theorem pair_divisibility (j : Nat) {p q x y : Int} (odd : oddPair p q = true)
+    (divides : (2 : Int)^j ∣ p*x + q*y) :
+    let m := (2 : Int)^j
     let opposite := p == q
     (m ∣ x - (if opposite then -y else y)) ∧ (m ∣ -x - (if !opposite then -y else y)) := by
-  rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
-  all_goals
-    first
-    | exact ⟨by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using divides,
-        by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using Int.dvd_neg.mpr divides⟩
-    | exact ⟨by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using Int.dvd_neg.mpr divides,
-        by simpa [Int.sub_eq_add_neg,Int.neg_add,Int.neg_one_mul] using divides⟩
+  have shape : p.natAbs = q.natAbs ∧ p % 2 = 1 := by
+    simpa only [oddPair,Bool.and_eq_true,beq_iff_eq] using odd
+  have noTwo : ¬ (2 : Int)^1 ∣ p := by
+    rw [Int.pow_one,Int.dvd_iff_emod_eq_zero,shape.2]
+    decide
+  rcases Int.natAbs_eq_natAbs_iff.mp shape.1.symm with same | opposite
+  · subst q
+    rw [← Int.mul_add] at divides
+    have pair := two_pow_dvd_of_mul_of_not_dvd 0 j p (x+y) noTwo
+      (by simpa only [Nat.zero_add] using divides)
+    exact ⟨by simpa [Int.sub_neg] using pair,
+      by simpa [Int.neg_add,Int.sub_eq_add_neg] using Int.dvd_neg.mpr pair⟩
+  · subst q
+    rw [Int.neg_mul,← Int.sub_eq_add_neg,← Int.mul_sub] at divides
+    have pair := two_pow_dvd_of_mul_of_not_dvd 0 j p (x-y) noTwo
+      (by simpa only [Nat.zero_add] using divides)
+    have different : p ≠ -p := by have := shape.2; omega
+    have negated : (2 : Int)^j ∣ -(x-y) := Int.dvd_neg.mpr pair
+    rw [show -(x-y) = -x - -y by omega] at negated
+    exact ⟨by simpa only [beq_eq_false_iff_ne.mpr different,Bool.false_eq_true,ite_false] using pair,
+      by simpa only [beq_eq_false_iff_ne.mpr different,Bool.not_false,ite_true] using negated⟩
 
 private theorem signed_relation_mod (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (m : Int) (x : Fin c → Int)
-    (sol : ∀ i, m ∣ b i - dot (List.finRange c) (a i) x) :
-    ∀ e ∈ signedRelations a b, m ∣ signedValue x e.1 - signedValue x e.2 := by
+    (j : Nat) (x : Fin c → Int)
+    (sol : ∀ i, (2 : Int)^j ∣ b i - dot (List.finRange c) (a i) x) :
+    ∀ e ∈ signedRelations a b, (2 : Int)^j ∣ signedValue x e.1 - signedValue x e.2 := by
   intro e member
   obtain ⟨i,_,hit⟩ := List.mem_flatMap.mp member
   split at hit
@@ -207,33 +234,28 @@ private theorem signed_relation_mod (a : Fin r → Fin c → Int) (b : Fin r →
     unfold pairEdges at hit
     split at hit
     · rename_i s t shape
-      have sn : a i s ≠ 0 := by
-        have mem : s ∈ rowSources (a i) := shape ▸ List.mem_cons_self
-        simpa using (List.mem_filter.mp mem).2
-      have tn : a i t ≠ 0 := by
-        have mem : t ∈ rowSources (a i) := shape ▸ List.mem_cons_of_mem _ List.mem_cons_self
-        simpa using (List.mem_filter.mp mem).2
-      have ps : a i s = 1 ∨ a i s = -1 := by have bound := unitMatrix i s; omega
-      have pt : a i t = 1 ∨ a i t = -1 := by have bound := unitMatrix i t; omega
-      have row := sol i
-      rw [zero,Int.zero_sub,Int.dvd_neg,← dot_rowSources,shape] at row
-      have divides : m ∣ a i s*x s + a i t*x t := by simpa [dot] using row
-      obtain ⟨first,second⟩ := pair_divisibility ps pt divides
-      simp only [List.mem_cons,List.mem_nil_iff,or_false] at hit
-      rcases hit with rfl | rfl
-      · simpa only [signedValue_vertex,Bool.false_eq_true,ite_false] using first
-      · simpa only [signedValue_vertex,ite_true] using second
+      split at hit
+      · rename_i odd
+        have row := sol i
+        rw [zero,Int.zero_sub,Int.dvd_neg,← dot_rowSources,shape] at row
+        have divides : (2 : Int)^j ∣ a i s*x s + a i t*x t := by simpa [dot] using row
+        obtain ⟨first,second⟩ := pair_divisibility j odd divides
+        simp only [List.mem_cons,List.mem_nil_iff,or_false] at hit
+        rcases hit with rfl | rfl
+        · simpa only [signedValue_vertex,Bool.false_eq_true,ite_false] using first
+        · simpa only [signedValue_vertex,ite_true] using second
+      · contradiction
     · contradiction
   · contradiction
 
 private theorem signed_connected_mod (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (m : Int) (x : Fin c → Int)
-    (sol : ∀ i, m ∣ b i - dot (List.finRange c) (a i) x)
+    (j : Nat) (x : Fin c → Int)
+    (sol : ∀ i, (2 : Int)^j ∣ b i - dot (List.finRange c) (a i) x)
     {u v : Vertex} (path : Connected (signedRelations a b) u v) :
-    m ∣ signedValue x u - signedValue x v := by
+    (2 : Int)^j ∣ signedValue x u - signedValue x v := by
   induction path with
   | refl => simp
-  | edge h => exact signed_relation_mod a b unitMatrix m x sol _ h
+  | edge h => exact signed_relation_mod a b j x sol _ h
   | symm _ ih => simpa only [Int.neg_sub] using Int.dvd_neg.mpr ih
   | @trans u v w _ _ left right =>
     have sum := Int.dvd_add left right
@@ -330,12 +352,13 @@ def signedPairSourceClass (a : Fin r → Fin c → Int) (b : Fin r → Int) :
   let groups := signBlocks a b
   projectToKey groups (columnKeys groups c) (chosenIndex_mem a b)
 
-/-- The two sources of each zero-target pair use the same reduced
-variable. Their coefficients carry the signs of the chosen copies. -/
+/-- The two sources of a zero-target pair with equal odd magnitudes use
+the same reduced variable. -/
 theorem signedPairSourceClass_eq_of_zero_pair (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (i : Fin r) (zero : b i = 0) {s t : Fin c} (pair : rowSources (a i) = [s,t]) :
+    (i : Fin r) (zero : b i = 0) {s t : Fin c} (pair : rowSources (a i) = [s,t])
+    (magnitude : (a i s).natAbs = (a i t).natAbs) (odd : a i s % 2 = 1) :
     signedPairSourceClass a b s = signedPairSourceClass a b t := by
-  obtain ⟨first,second⟩ := edge_of_pair a b i zero pair
+  obtain ⟨first,second⟩ := edge_of_pair a b i zero pair (by simp [oddPair,magnitude,odd])
   have firstEq := signIndex_eq_of_edge a b first
   have secondEq := signIndex_eq_of_edge a b second
   have same : chosenIndex (signBlocks a b) s = chosenIndex (signBlocks a b) t := by
@@ -372,7 +395,7 @@ private def signedPairLift (a : Fin r → Fin c → Int) (b : Fin r → Int)
   fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s)
 
 private theorem signedPairLift_of_solution (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) (x : Fin c → Int)
+    (j : Nat) (x : Fin c → Int)
     (sol : ∀ i, (2 : Int)^j ∣ b i - dot (List.finRange c) (a i) x) :
     ∃ y, ∀ s, (2 : Int)^j ∣ x s - signedPairLift a b y s := by
   classical
@@ -386,7 +409,7 @@ private theorem signedPairLift_of_solution (a : Fin r → Fin c → Int) (b : Fi
   let t := pick (signedPairSourceClass a b s)
   have same : signedPairSourceClass a b s = signedPairSourceClass a b t := (picked (signedPairSourceClass a b s)).symm
   have path := connected_of_signIndex_eq a b (chosenIndex_eq_of_projection_eq a b same)
-  have congr := signed_connected_mod a b unitMatrix ((2 : Int)^j) x sol path
+  have congr := signed_connected_mod a b j x sol path
   have diff : (2 : Int)^j ∣ signedValue x (signVertex s (chosenSign groups s)) - y (signedPairSourceClass a b s) :=
     congr
   rw [signedValue_vertex] at diff
@@ -437,8 +460,7 @@ private theorem dot_signedPairCollapseMatrix (a : Fin r → Fin c → Int) (b : 
 /-- Collapsing the signed pair relations preserves solvability at every
 power of two. Other rows are retained, including any residual
 order-two constraint from inconsistent signs. -/
-theorem signedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) :
+theorem oddSignedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int) (j : Nat) :
     Soluble j (List.finRange r) (signedPairCollapseMatrix a b) b ↔ Soluble j (List.finRange r) a b := by
   constructor
   · rintro ⟨y,sol⟩
@@ -446,7 +468,7 @@ theorem signedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r 
     rw [← dot_signedPairCollapseMatrix a b i y]
     exact sol i hi
   · rintro ⟨x,sol⟩
-    obtain ⟨y,equivalent⟩ := signedPairLift_of_solution a b unitMatrix j x
+    obtain ⟨y,equivalent⟩ := signedPairLift_of_solution a b j x
       (fun i => sol i (List.mem_finRange i))
     refine ⟨y,fun i hi => ?_⟩
     rw [dot_signedPairCollapseMatrix a b i y]
@@ -456,6 +478,11 @@ theorem signedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r 
     rwa [show b i - dot (List.finRange c) (a i) x +
       (dot (List.finRange c) (a i) x - dot (List.finRange c) (a i) (signedPairLift a b y)) =
       b i - dot (List.finRange c) (a i) (signedPairLift a b y) by omega] at residual
+
+theorem signedPairCollapse_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (_unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) :
+    Soluble j (List.finRange r) (signedPairCollapseMatrix a b) b ↔ Soluble j (List.finRange r) a b :=
+  oddSignedPairCollapse_soluble_iff a b j
 
 /- Materialize the signs and classes once for all combinations. -/
 private def withSignedPairCombine (a : Fin r → Fin c → Int) (b : Fin r → Int)
@@ -529,8 +556,7 @@ private theorem signedRowSystem_pairings (a : Fin r → Fin c → Int) (b : Fin 
 
 /-- Signed relations in the transpose preserve the primal solvability
 test. The signed sums are applied to the coefficients and targets alike. -/
-theorem signedRowSystem_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) :
+theorem oddSignedRowSystem_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int) (j : Nat) :
     Soluble j (List.finRange (signedRowCount a)) (signedRowSystem a b).1 (signedRowSystem a b).2 ↔
       Soluble j (List.finRange r) a b := by
   rw [soluble_iff_annihilator_dvd,soluble_iff_annihilator_dvd]
@@ -541,8 +567,7 @@ theorem signedRowSystem_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r →
       change (2 : Int)^j ∣ 0 - dot (List.finRange r) (fun i => a i s) w
       rw [Int.zero_sub,Int.dvd_neg,dot_comm]
       exact annihilates s
-    obtain ⟨y,equivalent⟩ := signedPairLift_of_solution (transpose a) (homogeneousTarget c)
-      (fun s i => unitMatrix i s) j w homogeneous
+    obtain ⟨y,equivalent⟩ := signedPairLift_of_solution (transpose a) (homogeneousTarget c) j w homogeneous
     have difference (v : Fin r → Int) :
         (2 : Int)^j ∣ dot (List.finRange r) w v -
           dot (List.finRange r) (signedPairLift (transpose a) (homogeneousTarget c) y) v := by
@@ -562,19 +587,29 @@ theorem signedRowSystem_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r →
     exact test (signedPairLift (transpose a) (homogeneousTarget c) y)
       (fun s => by rw [← columns]; exact annihilates s)
 
+theorem signedRowSystem_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (_unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (j : Nat) :
+    Soluble j (List.finRange (signedRowCount a)) (signedRowSystem a b).1 (signedRowSystem a b).2 ↔
+      Soluble j (List.finRange r) a b :=
+  oddSignedRowSystem_soluble_iff a b j
+
 /-- Compute the threshold by grouping signed rows before splitting
 into support components. -/
 def signedRowThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
   let packed := signedRowSystem a b
   componentThreshold packed.1 packed.2
 
-theorem signedRowThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+theorem oddSignedRowThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     signedRowThreshold a b = threshold r c a b := by
   apply eq_of_allows_iff
   intro j
   rw [signedRowThreshold,componentThreshold_eq_threshold,← threshold_valid,← threshold_valid]
-  exact signedRowSystem_soluble_iff a b unitMatrix j
+  exact oddSignedRowSystem_soluble_iff a b j
+
+theorem signedRowThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (_unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+    signedRowThreshold a b = threshold r c a b :=
+  oddSignedRowThreshold_eq_threshold a b
 
 /-- Check incidence after combining the signed rows. The target weight
 counts absolute coefficients in the combined target. -/
@@ -603,14 +638,61 @@ theorem signedPairCollapseThreshold_eq_components (a : Fin r → Fin c → Int) 
     signedPairCollapseThreshold a b = componentThreshold (signedPairCollapseMatrix a b) b := by
   rw [signedPairCollapseThreshold,signedPairPackedSystem_eq]
 
-theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
-    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+theorem oddSignedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     signedPairCollapseThreshold a b = threshold r c a b := by
   apply eq_of_allows_iff
   intro j
   rw [signedPairCollapseThreshold_eq_components,componentThreshold_eq_threshold,
     ← threshold_valid,← threshold_valid]
-  exact signedPairCollapse_soluble_iff a b unitMatrix j
+  exact oddSignedPairCollapse_soluble_iff a b j
+
+theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (_unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
+    signedPairCollapseThreshold a b = threshold r c a b :=
+  oddSignedPairCollapseThreshold_eq_threshold a b
+
+/-- Combine signed rows and then substitute the signed relations in the
+resulting zero-target equations. -/
+def combinedSignedSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let rows := signedRowSystem a b
+    (Fin (signedRowCount a) → Fin (signedPairColumnCount rows.1 rows.2) → Int) × (Fin (signedRowCount a) → Int) :=
+  let rows := signedRowSystem a b
+  signedPairPackedSystem rows.1 rows.2
+
+theorem combinedSignedSystem_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let reduced := combinedSignedSystem a b
+    threshold _ _ reduced.1 reduced.2 = threshold r c a b := by
+  let rows := signedRowSystem a b
+  let reduced := combinedSignedSystem a b
+  change threshold _ _ reduced.1 reduced.2 = threshold r c a b
+  have rowReduction := oddSignedRowThreshold_eq_threshold a b
+  rw [signedRowThreshold,componentThreshold_eq_threshold] at rowReduction
+  exact (componentThreshold_eq_threshold reduced.1 reduced.2).symm.trans
+    ((oddSignedPairCollapseThreshold_eq_threshold rows.1 rows.2).trans rowReduction)
+
+/-- Exact threshold after one signed row and column reduction. -/
+def combinedSignedThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  let reduced := combinedSignedSystem a b
+  componentThreshold reduced.1 reduced.2
+
+theorem combinedSignedThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    combinedSignedThreshold a b = threshold r c a b := by
+  rw [combinedSignedThreshold,componentThreshold_eq_threshold]
+  exact combinedSignedSystem_threshold a b
+
+/-- Check incidence after combining both rows and columns. -/
+def combinedSignedIncidenceProfile (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (baseExponent : Nat) : IncidenceProfile :=
+  let reduced := combinedSignedSystem a b
+  activeIncidenceProfile reduced.1 reduced.2 baseExponent
+
+theorem threshold_combinedSigned_incidence_weight_bound (a : Fin r → Fin c → Int)
+    (b : Fin r → Int) (base : Nat) (checked : (combinedSignedIncidenceProfile a b (base+1)).checked = true)
+    (e : Nat) (finite : threshold r c a b = some e) (started : base+1 ≤ e) :
+    2^e ≤ (combinedSignedIncidenceProfile a b (base+1)).maxTargetWeight := by
+  let reduced := combinedSignedSystem a b
+  exact threshold_checked_incidence_weight_bound_of_active_blocks reduced.1 reduced.2 base checked e
+    ((combinedSignedSystem_threshold a b).trans finite) started
 
 /-- Check incidence in the signed pair reduction, where the coefficients
 need not be units. -/

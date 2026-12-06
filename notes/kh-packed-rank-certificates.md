@@ -1985,3 +1985,35 @@ evaluator. The figure-eight at cutoff two still fails the
 incidence check after signed row collapse. Targeted Lean
 4.36.0 builds, kernel replay, the axiom audit, and task lint
 passed.
+
+## Combined signed row and column reduction
+
+The signed relation graph now uses zero-target pairs whose
+coefficients have equal odd absolute values. Cancelling the
+common odd coefficient modulo a power of two gives the
+signed equality needed for reduction. Even pairs remain as
+equations, since their common coefficient can affect the
+last soluble exponent. The same rule on the transpose
+governs signed row reduction.
+[Odd pair reduction](../Proofs/TwoPowerCongruenceBalancedRelations.lean)
+
+After unit-leaf pruning, one pass combines signed rows and
+then uses signed relations in the resulting zero-target
+equations to identify columns. Lean proves equality with the
+original threshold and bounds the obstruction by the absolute
+target weight when the combined incidence check passes. A
+congruence lift whose modulus exceeds that weight lifts
+rationally.
+[Combined braid evaluator and lift](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+In the checked example, row reduction cancels a column with
+four entries, and column reduction identifies the duplicated
+edge. Each separate incidence test fails. The combined
+mod-four test passes and gives target weight four. Lean
+proves that the original system is soluble modulo four and
+fails modulo eight, attaining the bound. Examples with a
+common coefficient of three or two verify the distinction
+between an odd relation and an even equation. The four braid
+probes retained their exact thresholds. Targeted builds with
+Lean 4.36.0, kernel replay, the axiom audit, and task lint
+passed.
