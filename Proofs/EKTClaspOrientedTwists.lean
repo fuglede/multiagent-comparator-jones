@@ -363,4 +363,78 @@ theorem TripleTwistClasp.oriented_unit_iff_mem_unitTriples (clasp : TripleTwistC
   rw [← clasp.orientedClaspWrithe_eq top left middle right a b c ha hb hc] at classification
   simpa only [orientedClaspJones, TripleTwistClasp.normalized, claspDiagramBracket_eq, hl, hr] using classification
 
+private def topDirections (d₀ d₁ d₂ d₃ : Bool) : ClaspDirections :=
+  fun i => [d₀,d₁,d₂,d₃][i.val]!
+
+private theorem eq_topDirections (d : ClaspDirections) : d = topDirections (d 0) (d 1) (d 2) (d 3) := by
+  funext i
+  have cases : ∀ i : Fin 4, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide +kernel
+  rcases cases i with rfl | rfl | rfl | rfl <;> rfl
+
+private abbrev orientationAgrees (u v : BraidWord 3) (top : ClaspDirections) : Prop :=
+  (orientClaspWord u top).1 = (orientClaspWord v top).1 ∧
+    ∀ i : Fin 4, (orientClaspWord u top).2 i = (orientClaspWord v top).2 i
+
+private theorem orientationAgrees.eq {u v : BraidWord 3} {top : ClaspDirections}
+    (h : orientationAgrees u v top) : orientClaspWord u top = orientClaspWord v top :=
+  Prod.ext h.1 (funext h.2)
+
+private theorem orient_commute_check :
+    ∀ (i j : Fin 3) (d₀ d₁ d₂ d₃ : Bool), i.val+1 < j.val →
+      orientationAgrees [⟨i,.positive⟩,⟨j,.positive⟩] [⟨j,.positive⟩,⟨i,.positive⟩]
+        (topDirections d₀ d₁ d₂ d₃) := by
+  decide +kernel
+
+private theorem orient_braid_check :
+    ∀ (i j : Fin 3) (d₀ d₁ d₂ d₃ : Bool), i.val+1 = j.val →
+      orientationAgrees [⟨i,.positive⟩,⟨j,.positive⟩,⟨i,.positive⟩] [⟨j,.positive⟩,⟨i,.positive⟩,⟨j,.positive⟩]
+        (topDirections d₀ d₁ d₂ d₃) := by
+  decide +kernel
+
+private theorem orientClaspWord_context {u v : BraidWord 3}
+    (h : ∀ d, orientClaspWord u d = orientClaspWord v d) (front back : BraidWord 3) (d : ClaspDirections) :
+    orientClaspWord (front ++ u ++ back) d = orientClaspWord (front ++ v ++ back) d := by
+  simp only [orientClaspWord,List.foldl_append]
+  rcases state : front.foldl orientStep (0,d) with ⟨w,entered⟩
+  rw [orientClaspWord_offset u w entered, orientClaspWord_offset v w entered, h entered]
+
+private theorem orientClaspWord_eq_of_step {u v : BraidWord 3} (h : BraidStep u v) (d : ClaspDirections) :
+    orientClaspWord u d = orientClaspWord v d := by
+  induction h generalizing d with
+  | cancel i s =>
+    change (twistBlock i [s,s.flip]).foldl orientStep (0,d) = (0,d)
+    rw [orient_twistBlock]
+    cases s <;> simp [twistWrithe, twistDirections, Sign.flip, Sign.exponent]
+  | commute i j apart =>
+    have checked := (orient_commute_check i j (d 0) (d 1) (d 2) (d 3) apart).eq
+    rw [← eq_topDirections d] at checked
+    exact checked
+  | braid i j adjacent =>
+    have checked := (orient_braid_check i j (d 0) (d 1) (d 2) (d 3) adjacent).eq
+    rw [← eq_topDirections d] at checked
+    exact checked
+  | context front back step ih => exact orientClaspWord_context ih front back d
+
+/-- Artin moves preserve both the oriented writhe contribution and the
+outgoing directions of the four clasp strands. -/
+theorem orientClaspWord_eq_of_artin {u v : BraidWord 3} (h : SignedArtin.Equivalent u v) (top : ClaspDirections) :
+    orientClaspWord u top = orientClaspWord v top := by
+  induction h with
+  | step h => exact orientClaspWord_eq_of_step h top
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih ih' => exact ih.trans ih'
+
+theorem orientedClaspWrithe_eq_of_artin {u v : BraidWord 3} (h : SignedArtin.Equivalent u v) (top : ClaspDirections) :
+    orientedClaspWrithe u top = orientedClaspWrithe v top := by
+  simp only [orientedClaspWrithe, orientClaspWord_eq_of_artin h top]
+
+/-- The oriented Jones coefficients of the clasp respect Artin moves of the
+open four-strand word for any fixed choice of the top directions. -/
+theorem orientedClaspJones_eq_of_artin {u v : BraidWord 3} (h : SignedArtin.Equivalent u v) (top : ClaspDirections) :
+    orientedClaspJones u top = orientedClaspJones v top := by
+  funext e
+  simp only [orientedClaspJones, orientedClaspWrithe_eq_of_artin h top, coefficient_addShift,
+    claspDiagramBracket_eq, claspBracketFor_eq_of_artin h]
+
 end Jones.EKT

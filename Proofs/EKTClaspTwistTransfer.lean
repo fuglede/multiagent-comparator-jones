@@ -1,4 +1,5 @@
 import Proofs.EKTClaspLaurentTransfer
+import Proofs.SignedArtinMoves
 
 /-!
 # Two-channel transfer for a twist block
@@ -339,5 +340,116 @@ theorem evaluate_claspTripleLaurent (a : Rat) (ha : a ≠ 0) (hd : TwoPassTrace.
   simp only [evaluate_laurentTransfer _ ha, evaluate_projectorNumerator _ ha hd, start,
     funext (transfer_scale a _ _ _), twistProjector_scale, claspTripleProjector, Rat.pow_succ, Rat.pow_zero]
   grind
+
+/-- Route a string of caps from an incoming matching and count the loops
+removed along the way. -/
+private def routeCaps : List (Fin 3) → Fin 14 → Nat × Fin 14
+  | [], m => (0,m)
+  | i :: rest, m =>
+    let step := Strands4.model.appendSmoothing m (i,true)
+    let tail := routeCaps rest step.2
+    (step.1 + tail.1,tail.2)
+
+private theorem capFold_eq_route (a : Rat) (gaps : List (Fin 3)) (f : State) (m : Fin 14) :
+    gaps.foldr (capAction a) f m =
+      TwoPassTrace.loopValue a ^ (routeCaps gaps m).1 * f (routeCaps gaps m).2 := by
+  induction gaps generalizing m with
+  | nil => simp [routeCaps, Rat.pow_zero, Rat.one_mul]
+  | cons i rest ih =>
+    simp only [List.foldr_cons, capAction, routeCaps, ih, Lean.Grind.Semiring.pow_add, Rat.mul_assoc]
+
+private theorem routeCaps_commute :
+    ∀ i j : Fin 3, ∀ m : Fin 14, i.val+1 < j.val → routeCaps [i,j] m = routeCaps [j,i] m := by
+  decide +kernel
+
+private theorem routeCaps_sandwich :
+    ∀ i j : Fin 3, ∀ m : Fin 14, i.val+1 = j.val ∨ j.val+1 = i.val →
+      routeCaps [i,j,i] m = routeCaps [i] m := by
+  decide +kernel
+
+private theorem capAction_commute (a : Rat) (i j : Fin 3) (f : State) (m : Fin 14)
+    (apart : i.val+1 < j.val) :
+    capAction a i (capAction a j f) m = capAction a j (capAction a i f) m := by
+  change [i,j].foldr (capAction a) f m = [j,i].foldr (capAction a) f m
+  rw [capFold_eq_route, capFold_eq_route, routeCaps_commute i j m apart]
+
+private theorem capAction_sandwich (a : Rat) (i j : Fin 3) (f : State) (m : Fin 14)
+    (adjacent : i.val+1 = j.val ∨ j.val+1 = i.val) :
+    capAction a i (capAction a j (capAction a i f)) m = capAction a i f m := by
+  change [i,j,i].foldr (capAction a) f m = [i].foldr (capAction a) f m
+  rw [capFold_eq_route, capFold_eq_route, routeCaps_sandwich i j m adjacent]
+
+private theorem crossingScalars (a : Rat) (ha : a ≠ 0) :
+    let x := a ^ (1 : Int)
+    let y := a ^ (-1 : Int)
+    x*y = 1 ∧ TwoPassTrace.loopValue a = -(x*x) - y*y := by
+  dsimp only
+  constructor
+  · rw [← Rat.zpow_add ha]
+    exact Rat.zpow_zero a
+  · rw [← Rat.zpow_add ha, ← Rat.zpow_add ha]
+    rfl
+
+private theorem crossingAction_fun (a : Rat) (c : Crossing 3) (f : State) :
+    crossingAction a c f = fun m => a ^ c.sign.exponent * f m + a ^ (-c.sign.exponent) * capAction a c.index f m :=
+  rfl
+
+private theorem transfer_cancel (a : Rat) (ha : a ≠ 0) (i : Fin 3) (s : Sign) (f : State) :
+    transfer a [⟨i,s⟩,⟨i,s.flip⟩] f = f := by
+  obtain ⟨inverse, loop⟩ := crossingScalars a ha
+  funext m
+  cases s <;>
+    simp only [transfer, crossingAction_fun, Sign.exponent, Sign.flip, Int.neg_neg,
+      capAction_linear_fun, cap_twice] <;> grind
+
+private theorem transfer_commute (a : Rat) (i j : Fin 3) (f : State) (apart : i.val+1 < j.val) :
+    transfer a [⟨i,.positive⟩,⟨j,.positive⟩] f = transfer a [⟨j,.positive⟩,⟨i,.positive⟩] f := by
+  funext m
+  simp only [transfer, crossingAction_fun, Sign.exponent, capAction_linear_fun, capAction_commute a i j f m apart]
+  grind
+
+private theorem transfer_braid (a : Rat) (ha : a ≠ 0) (i j : Fin 3) (f : State)
+    (adjacent : i.val+1 = j.val) :
+    transfer a [⟨i,.positive⟩,⟨j,.positive⟩,⟨i,.positive⟩] f =
+      transfer a [⟨j,.positive⟩,⟨i,.positive⟩,⟨j,.positive⟩] f := by
+  obtain ⟨inverse, loop⟩ := crossingScalars a ha
+  funext m
+  simp only [transfer, crossingAction_fun, Sign.exponent, capAction_linear_fun, cap_twice,
+    capAction_sandwich a i j f m (.inl adjacent), capAction_sandwich a j i f m (.inr adjacent)]
+  grind
+
+private theorem transfer_eq_of_step (a : Rat) (ha : a ≠ 0) {u v : BraidWord 3}
+    (h : BraidStep u v) (f : State) : transfer a u f = transfer a v f := by
+  induction h generalizing f with
+  | cancel i s => exact transfer_cancel a ha i s f
+  | commute i j apart => exact transfer_commute a i j f apart
+  | braid i j adjacent => exact transfer_braid a ha i j f adjacent
+  | context front back step ih =>
+    simp only [transfer_append, ih]
+
+private theorem transfer_eq_of_artin (a : Rat) (ha : a ≠ 0) {u v : BraidWord 3}
+    (h : SignedArtin.Equivalent u v) (f : State) : transfer a u f = transfer a v f := by
+  induction h with
+  | step h => exact transfer_eq_of_step a ha h f
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih ih' => exact ih.trans ih'
+
+/-- The clasp pairing from any incoming matching respects all Artin moves. -/
+theorem claspState_eq_of_artin (a : Rat) (ha : a ≠ 0) {u v : BraidWord 3}
+    (h : SignedArtin.Equivalent u v) (x y : BracketVector) (m : Fin 14) :
+    claspState a u x y m = claspState a v x y m := by
+  simpa only [transfer_claspState, List.append_nil] using
+    congrFun (transfer_eq_of_artin a ha h (claspState a [] x y)) m
+
+/-- Artin moves in the open four-strand word preserve every clasp bracket
+coefficient for any fixed tangle boxes. -/
+theorem claspBracketFor_eq_of_artin {u v : BraidWord 3} (h : SignedArtin.Equivalent u v)
+    (x y : BracketVector) :
+    coefficient (claspBracketFor u x y) = coefficient (claspBracketFor v x y) := by
+  apply coefficient_eq_of_evaluations
+  intro a ha
+  rw [← claspEvaluation_correct _ ha, ← claspEvaluation_correct _ ha]
+  exact claspState_eq_of_artin a ha h x y Strands4.model.identity
 
 end Jones.EKT

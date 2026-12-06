@@ -1206,3 +1206,39 @@ gap order.
 The classification uses the executable output of the Lean solver.
 The equivalence between a successful solver output and unit Jones,
 and the six individual candidate checks, are Lean proofs.
+
+## Artin transport and repeated twist sites
+
+The clasp transfer on its fourteen boundary matchings satisfies the
+Artin relations. Free cancellation uses the doubled cap relation and
+the evaluation of a closed loop. Commuting and adjacent generators
+use the disjoint-cap and three-cap relations on the finite matching
+table. Consequently Artin equivalent open clasp words have equal
+bracket coefficients with any fixed tangle boxes. The oriented
+sweep also preserves its writhe contribution and the outgoing
+directions, so Artin equivalence preserves the oriented clasp
+Jones coefficients.
+
+For three ordered sites, consecutive blocks at the same site
+combine into one. If the first and third sites coincide and the
+middle block uses a disjoint pair of strands, all three cuts
+coincide and the middle block commutes past one of the repeated
+blocks. The two-site obstruction then excludes unit Jones for any
+signed lengths and any writhe normalization. This covers 801 of
+the 4,455 ordered placements. The count includes 405 placements
+for each consecutive repetition, subtracts the 27 placements
+where all three sites coincide, and adds 18 disjoint-strand
+cases with a repeated outer site.
+
+At the first cut this proof covers 17 gap orders. The executable
+Lean solver excludes the four remaining orders with a repeated
+outer gap, namely `010`, `101`, `121`, and `212`. The six
+distinct-gap orders have the unit assignments described above,
+which are therefore all the first-cut survivors. The first-cut
+candidate proofs now transport their bracket coefficients from
+the existing Artin representatives.
+
+The transfer, orientation, and repeated-site modules passed
+targeted kernel replay. The first-cut candidate module compiled
+and passed the axiom audit. Its independent replay reached the
+48-second cap.
