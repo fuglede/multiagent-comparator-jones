@@ -251,3 +251,16 @@ Lean now verifies all 36 signed order covers in the seven-strand frontier.
 five-strand representative in one of 23 explicitly checked multiplicity
 profiles, preserving the Jones coefficient and unknot condition. The
 reduction and the tape checker use only Comparator-permitted axioms.
+
+## The `[3,2,5,4]` and `[4,3,3,4]` profiles
+
+Lean checks 77 unsigned lowerings for `[3,2,5,4]` and 81 for `[4,3,3,4]`.
+The routes use exposed cycles, with reflection or reversal where needed.
+Their soundness excludes each source from the least-order representative
+in the fourteen-crossing reduction.
+
+Checked stem batches cover every unsigned order in each profile. The
+13 retained orders of `[3,2,5,4]` use 52 Artin shortenings, and the 27
+retained orders of `[4,3,3,4]` use 27. Lean checks the replay codes and
+rejects all remaining signings by the packed Jones test. The updated
+`reduce_to_five_frontier` leaves 21 profiles.

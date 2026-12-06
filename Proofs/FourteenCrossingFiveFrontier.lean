@@ -1,4 +1,6 @@
 import Proofs.FourteenCrossingSevenRemainingOrders
+import Proofs.FourteenCrossingProfiles.FiveFrontier3254.Cover
+import Proofs.FourteenCrossingProfiles.FiveFrontier4334.Cover
 
 /-! The fourteen-crossing reduction after closing the seven-strand frontier. -/
 
@@ -28,9 +30,29 @@ theorem fiveFrontierProfiles_eq :
 theorem SevenFrontier.all_orders_covered : SevenFrontier.uncertifiedOrders = [] := by
   decide +kernel
 
+private structure FiveFrontierCover where
+  profile : List Nat
+  detects : ∀ {r : List Nat} {w : BraidWord 4}, r ∈ ordersFor 4 profile →
+    r ∉ registeredOrderExclusions 4 → w ∈ signedPackedCandidates 4 r (profileHints 4 profile r) →
+    IsKnot ⟨4,w⟩ → jonesCoefficient ⟨4,w⟩ = oneCoefficient → IsUnknot ⟨4,w⟩
+
+private def coveredFiveFrontier : List FiveFrontierCover := [
+  ⟨FiveFrontier3254.profile, fun listed unlowered =>
+    FiveFrontier3254.covered listed (fun h =>
+      unlowered (fiveFrontierOrderExclusions_subset (List.mem_append_left _ h)))⟩,
+  ⟨FiveFrontier4334.profile, fun listed unlowered =>
+    FiveFrontier4334.covered listed (fun h =>
+      unlowered (fiveFrontierOrderExclusions_subset (List.mem_append_right _ h)))⟩
+]
+
+def coveredFiveFrontierProfiles : List (List Nat) := coveredFiveFrontier.map FiveFrontierCover.profile
+
+def remainingFiveFrontierProfiles : List (List Nat) :=
+  fiveFrontierProfiles.filter fun p => !coveredFiveFrontierProfiles.contains p
+
 /-- A five-strand signing that remains after the checked reductions. -/
 def InFiveStrandFrontier (w : BraidWord 4) : Prop :=
-  ∃ p ∈ fiveFrontierProfiles, ∃ r ∈ ordersFor 4 p,
+  ∃ p ∈ remainingFiveFrontierProfiles, ∃ r ∈ ordersFor 4 p,
     r ∉ registeredOrderExclusions 4 ∧
     w ∈ signedPackedCandidates 4 r (profileHints 4 p r) ∧
     (⟨4,w⟩ : Braid) ∉ certifiedSignings
@@ -48,7 +70,12 @@ theorem reduce_to_five_frontier (b : Braid) (length : b.word.length ≤ 14)
   · have listed : p ∈ fiveFrontierProfiles := by
       rw [← fiveFrontierProfiles_eq]
       exact List.mem_filter.mpr ⟨profile, by simpa using uncovered⟩
-    exact .inr ⟨w,⟨p,listed,r,order,unlowered,eligible,unresolved⟩,wKnot,wUnit,equiv⟩
+    by_cases covered : p ∈ coveredFiveFrontierProfiles
+    · obtain ⟨entry, _, rfl⟩ := List.mem_map.mp covered
+      exact .inl (equiv.mpr (entry.detects order unlowered eligible wKnot wUnit))
+    · have remaining : p ∈ remainingFiveFrontierProfiles :=
+        List.mem_filter.mpr ⟨listed, by simpa using covered⟩
+      exact .inr ⟨w,⟨p,remaining,r,order,unlowered,eligible,unresolved⟩,wKnot,wUnit,equiv⟩
   · have impossible := SevenFrontier.mem_uncertifiedOrders profile uncovered order unlowered uncoveredOrder
     rw [SevenFrontier.all_orders_covered] at impossible
     exact False.elim (List.not_mem_nil impossible)
