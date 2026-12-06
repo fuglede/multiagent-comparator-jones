@@ -969,10 +969,30 @@ kernel replay and the permitted-axiom audit. The link between
 the end of the checked prefix and the 23-crossing checkpoint
 still requires a Markov certificate.
 
-The first unresolved move in the executable Artin scan was the
-898th grid edit. Its two exchanged rows are simultaneously active
-on two disjoint column intervals. Moving the pair to the top by
-13 cyclic row rotations exposes two opposite outer crossings.
-The executable checks found a transport for each rotation on
-both sides and for the remaining conjugacy after exchanging those
-outer crossings. This gives a candidate for the next kernel replay.
+The 898th grid edit exchanges rows that are simultaneously active
+on two disjoint column intervals. Moving the pair to the top exposes
+two opposite outer crossings. `BraidRowRotation.lean` checks each
+row transfer using two endpoint stairs and the support of the word
+between them. When the bottom row is active, the inverse descending
+Coxeter word shifts each intervening generator down one index.
+`EKTClaspGridOuterExchange.lean` checks 13 row rotations on each
+side, one outer exchange, and the remaining conjugacy. The resulting
+theorem gives Markov equivalence between the words immediately
+before and after that grid edit.
+
+`BraidOuterTrimReplay.lean` checks width reductions exposed by
+the same row transfers. At the 14-column checkpoint, one row
+rotation and an outer destabilization carry the seven-strand,
+34-crossing word to the previously checked 23-crossing braid.
+`gridBeforeTailBraid_isUnknot` includes the earlier 31-move replay.
+The outer-exchange and extended tail certificates passed targeted
+kernel replay and the permitted-axiom audit.
+
+An executable scan through the 13-column checkpoint found a
+translation for all 10,706 grid moves. Of those, 7,356 leave the
+braid word unchanged. The scan found 247 outer exchanges and 16
+width reductions, with fixed-width comparisons and changes of cut
+for the other moves. A separate cyclic-cut calculation identified
+all 21 width reductions through the empty one-strand word. This
+scan supplies candidate braid certificates for the intervening
+moves. The full sequence has yet to pass kernel replay.

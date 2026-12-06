@@ -1,5 +1,6 @@
 import Proofs.BraidHandle
 import Proofs.BraidMarkovReplay
+import Proofs.BraidOuterTrimReplay
 import Proofs.GaussBraidClosure
 import Proofs.SingletonCutReplay
 
@@ -85,5 +86,22 @@ theorem gridTailBraid_isUnknot : IsUnknot gridTailBraid := by
     cases word with
     | nil => exact moves
     | cons crossing _ => exact Fin.elim0 crossing.index
+
+private def beforeTailWord : List Int :=
+  [2, -4, 5, 4, 3, -1, -2, -3, -4, -5, 6, 5, 4, 3, 2, 1, -5, -6, 5, -4, -5, 6,
+   5, 4, 3, 2, -4, -5, -6, -3, -4, -5, 3, 2]
+
+private theorem beforeTailWord_valid : (ofSignedWord 6 beforeTailWord).isSome := by decide +kernel
+
+/-- The seven-strand word at the preceding grid cut. -/
+def gridBeforeTailBraid : Braid := (ofSignedWord 6 beforeTailWord).get beforeTailWord_valid
+
+/-- One row transfer exposes the outer crossing that can be removed. -/
+theorem gridBeforeTailBraid_markov_tail : MarkovEquivalent gridBeforeTailBraid gridTailBraid := by
+  apply BraidOuterTrimReplay.check_sound (edit := ⟨[⟨10,6,23,5,18⟩],[],5,false,18⟩)
+  decide +kernel
+
+theorem gridBeforeTailBraid_isUnknot : IsUnknot gridBeforeTailBraid :=
+  gridBeforeTailBraid_markov_tail.trans gridTailBraid_isUnknot
 
 end Jones.EKT
