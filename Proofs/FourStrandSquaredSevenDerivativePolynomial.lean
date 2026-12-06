@@ -114,6 +114,36 @@ def sevenSquaredCurveDerivativePolynomial (numerator : Fin 7 → ExponentQuadrat
 private theorem forwardSeven_map (f : A → B) (w : Fin 7 → A) :
     (forwardSeven w).map (fun r => (r.1,f r.2)) = forwardSeven (fun h => f (w h)) := rfl
 
+private def exponentOrConstant (p : ExponentQuadratic) : Int ⊕ HornerPolynomial :=
+  if p.quadratic = 0 ∧ p.linear = 0 then .inl p.constant else .inr (exponentPolynomial p)
+
+private theorem eval_exponentOrConstant (p : ExponentQuadratic) (t : Int) :
+    (exponentOrConstant p).elim id (HornerPolynomial.eval t) = p.eval t := by
+  by_cases fixed : p.quadratic = 0 ∧ p.linear = 0
+  · simp [exponentOrConstant, fixed, ExponentQuadratic.eval]
+  · simp [exponentOrConstant, fixed, eval_exponentPolynomial]
+
+/-- The derivative polynomial on an integral curve, evaluated by
+multiplying consecutive constant runs over the integers. -/
+def sevenSquaredIntegralDerivativePolynomial (numerator : Fin 7 → ExponentQuadratic) : HornerPolynomial :=
+  SecondTraceJet.traceSecondWithConstantBlocks HornerPolynomial.const
+    (forwardSeven fun h => exponentOrConstant (numerator h)) + HornerPolynomial.const 6
+
+/-- The constant-block polynomial agrees with the original derivative
+polynomial at every integer parameter on a curve of denominator one. -/
+theorem eval_sevenSquaredIntegralDerivativePolynomial (numerator : Fin 7 → ExponentQuadratic) (t : Int) :
+    HornerPolynomial.eval t (sevenSquaredIntegralDerivativePolynomial numerator) =
+      HornerPolynomial.eval t (sevenSquaredCurveDerivativePolynomial numerator 1) := by
+  simp only [sevenSquaredIntegralDerivativePolynomial, sevenSquaredCurveDerivativePolynomial, ite_true,
+    HornerPolynomial.eval_add, HornerPolynomial.eval_const]
+  rw [SecondTraceJet.eval_traceSecondWithConstantBlocks (HornerPolynomial.eval t) HornerPolynomial.const
+    (HornerPolynomial.eval_const t) (HornerPolynomial.eval_add t) (HornerPolynomial.eval_sub t)
+    (HornerPolynomial.eval_mul t),
+    SecondTraceJet.map_traceSecond (HornerPolynomial.eval t) HornerPolynomial.const id
+      (HornerPolynomial.eval_const t) (HornerPolynomial.eval_add t) (HornerPolynomial.eval_sub t)
+      (HornerPolynomial.eval_mul t), forwardSeven_map, forwardSeven_map]
+  simp only [eval_exponentOrConstant, eval_exponentPolynomial]
+
 /-- At every integral point of the curve, the numerator vanishes exactly
 when the scaled derivative equals the unit-Jones target. -/
 theorem eval_sevenSquaredCurveDerivativePolynomial_eq_zero_iff

@@ -61,8 +61,18 @@ private def acceptsRoot (i j k : Fin 7) (n : Numerators) (d t : Int) : Bool :=
   let w := exponentShape n d t
   (n i).eval t % d == 0 && (n j).eval t % d == 0 && threeLong i j k w && sevenSquaredNecessaryTests w
 
-private def excludesCurveByRoots (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
-  let polynomial := sevenSquaredCurveDerivativePolynomial n d
+private def curvePolynomial (constantBlocks : Bool) (n : Numerators) (d : Int) : HornerPolynomial :=
+  if constantBlocks && decide (d = 1) then sevenSquaredIntegralDerivativePolynomial n
+  else sevenSquaredCurveDerivativePolynomial n d
+
+private theorem eval_curvePolynomial (constantBlocks : Bool) (n : Numerators) (d t : Int) :
+    HornerPolynomial.eval t (curvePolynomial constantBlocks n d) =
+      HornerPolynomial.eval t (sevenSquaredCurveDerivativePolynomial n d) := by
+  cases constantBlocks <;> by_cases hd : d = 1 <;>
+    simp [curvePolynomial, hd, eval_sevenSquaredIntegralDerivativePolynomial]
+
+private def excludesCurveByRoots (constantBlocks : Bool) (i j k : Fin 7) (n : Numerators) (d : Int) : Bool :=
+  let polynomial := curvePolynomial constantBlocks n d
   match polynomial.integerRootBound with
   | none => false
   | some bound =>
@@ -71,17 +81,17 @@ private def excludesCurveByRoots (i j k : Fin 7) (n : Numerators) (d : Int) : Bo
       | none => false
       | some roots => roots.all fun t => !(acceptsRoot i j k n d t)
 
-private theorem excludesCurveByRoots_sound (i j k : Fin 7) (n : Numerators) (d t : Int)
-    (checked : excludesCurveByRoots i j k n d = true)
-    (root : HornerPolynomial.eval t (sevenSquaredCurveDerivativePolynomial n d) = 0) :
+private theorem excludesCurveByRoots_sound (constantBlocks : Bool) (i j k : Fin 7) (n : Numerators) (d t : Int)
+    (checked : excludesCurveByRoots constantBlocks i j k n d = true)
+    (root : HornerPolynomial.eval t (curvePolynomial constantBlocks n d) = 0) :
     acceptsRoot i j k n d t = false := by
   unfold excludesCurveByRoots at checked
-  cases h : (sevenSquaredCurveDerivativePolynomial n d).integerRootBound with
+  cases h : (curvePolynomial constantBlocks n d).integerRootBound with
   | none => simp [h] at checked
   | some B =>
     by_cases large : B > 64
     · simp [h,large] at checked
-    · cases roots : (sevenSquaredCurveDerivativePolynomial n d).integerRoots with
+    · cases roots : (curvePolynomial constantBlocks n d).integerRoots with
       | none => simp [h,large,roots] at checked
       | some xs =>
         simp only [h,large,ite_false,roots] at checked
@@ -94,16 +104,22 @@ private def excludesCurveByResidues (i j k : Fin 7) (n : Numerators) (d : Int) :
       (List.range 4).all fun v => excludesResidue i j k n d (u + 4*d*v)
     else true
 
-private def excludesCurve (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
+private def excludesCurve (constantBlocks : Bool) (i j k : Fin 7) (p : Shape) (z : Int) (f : ExponentCurve) : Bool :=
   let n := storedNumerators (sevenSquaredThreeNumerator i j k p z f)
   let d := f.denominator
   if canBeLong (n i) d && canBeLong (n j) d && canBeLong (n k) d then
-    excludesCurveByRoots i j k n d || excludesCurveByResidues i j k n d
+    excludesCurveByRoots constantBlocks i j k n d || excludesCurveByResidues i j k n d
   else true
 
+private def checkTemplate (constantBlocks : Bool) (i j k : Fin 7) (p : Shape) : Bool :=
+  ([0,1] : List Int).all fun z => (sevenSquaredThreeCurves i j k p z).all fun f =>
+    excludesCurve constantBlocks i j k p z f
+
 /-- Check both alternating differences for one short-exponent template. -/
-def sevenThreeLongTemplate (i j k : Fin 7) (p : Shape) : Bool :=
-  ([0,1] : List Int).all fun z => (sevenSquaredThreeCurves i j k p z).all fun f => excludesCurve i j k p z f
+def sevenThreeLongTemplate (i j k : Fin 7) (p : Shape) : Bool := checkTemplate false i j k p
+
+/-- Check one template using the constant-block polynomial on integral curves. -/
+def sevenThreeLongTemplateWithConstantBlocks (i j k : Fin 7) (p : Shape) : Bool := checkTemplate true i j k p
 
 /-- The finite second-derivative check for the specified three positions. -/
 def sevenThreeLongSlice (i j k : Fin 7) : Bool :=
@@ -114,23 +130,28 @@ def sevenThreeLongSliceBatch (i j k h : Fin 7) (e : Int) : Bool :=
   (sevenSquaredExponentTemplates fun a => if a = h then [e] else sevenSquaredThreeChoices i j k a).all
     (sevenThreeLongTemplate i j k)
 
-/-- The short-exponent batches cover the whole slice. -/
-theorem sevenThreeLongSlice_of_batches (i j k h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
-    (batches : ∀ e ∈ ([-2,-1,1,2] : List Int), sevenThreeLongSliceBatch i j k h e = true) :
-    sevenThreeLongSlice i j k = true := by
+private theorem all_templates_of_short_exponent_batches (choices : Fin 7 → List Int)
+    (check : Shape → Bool) (h : Fin 7) (shortChoices : choices h = [-2,-1,1,2])
+    (batches : ∀ e ∈ ([-2,-1,1,2] : List Int),
+      (sevenSquaredExponentTemplates fun a => if a = h then [e] else choices a).all check = true) :
+    (sevenSquaredExponentTemplates choices).all check = true := by
   apply List.all_eq_true.mpr
   intro p mem
   have choice (a : Fin 7) := sevenSquaredExponentTemplates_mem mem a
-  have short : p h ∈ ([-2,-1,1,2] : List Int) := by
-    simpa [sevenSquaredThreeChoices,hi,hj,hk] using choice h
-  have batchMem : p ∈ sevenSquaredExponentTemplates
-      (fun a => if a = h then [p h] else sevenSquaredThreeChoices i j k a) := by
+  have short : p h ∈ ([-2,-1,1,2] : List Int) := by simpa only [shortChoices] using choice h
+  have batchMem : p ∈ sevenSquaredExponentTemplates (fun a => if a = h then [p h] else choices a) := by
     apply mem_sevenSquaredExponentTemplates
     intro a
     by_cases eq : a = h
     · simp [eq]
     · simpa [eq] using choice a
   exact List.all_eq_true.mp (batches (p h) short) p batchMem
+
+/-- The short-exponent batches cover the whole slice. -/
+theorem sevenThreeLongSlice_of_batches (i j k h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (batches : ∀ e ∈ ([-2,-1,1,2] : List Int), sevenThreeLongSliceBatch i j k h e = true) :
+    sevenThreeLongSlice i j k = true := by
+  exact all_templates_of_short_exponent_batches _ _ h (by simp [sevenSquaredThreeChoices,hi,hj,hk]) batches
 
 /-- A batch with two prescribed short exponents. -/
 def sevenThreeLongSliceSubbatch (i j k h l : Fin 7) (e f : Int) : Bool :=
@@ -142,19 +163,67 @@ theorem sevenThreeLongSliceBatch_of_subbatches (i j k h l : Fin 7) (e : Int)
     (lh : l ≠ h) (li : l ≠ i) (lj : l ≠ j) (lk : l ≠ k)
     (batches : ∀ f ∈ ([-2,-1,1,2] : List Int), sevenThreeLongSliceSubbatch i j k h l e f = true) :
     sevenThreeLongSliceBatch i j k h e = true := by
-  apply List.all_eq_true.mpr
-  intro p mem
-  have choice (a : Fin 7) := sevenSquaredExponentTemplates_mem mem a
-  have short : p l ∈ ([-2,-1,1,2] : List Int) := by
-    simpa [sevenSquaredThreeChoices,lh,li,lj,lk] using choice l
+  exact all_templates_of_short_exponent_batches _ _ l
+    (by simp [sevenSquaredThreeChoices,lh,li,lj,lk]) batches
+
+/-- The subbatch verifier using the constant-block polynomial. -/
+def sevenThreeLongSliceSubbatchWithConstantBlocks (i j k h l : Fin 7) (e f : Int) : Bool :=
+  (sevenSquaredExponentTemplates fun a => if a = l then [f] else
+    if a = h then [e] else sevenSquaredThreeChoices i j k a).all (sevenThreeLongTemplateWithConstantBlocks i j k)
+
+/-- The constant-block batch with one prescribed short exponent. -/
+def sevenThreeLongSliceBatchWithConstantBlocks (i j k h : Fin 7) (e : Int) : Bool :=
+  (sevenSquaredExponentTemplates fun a => if a = h then [e] else sevenSquaredThreeChoices i j k a).all
+    (sevenThreeLongTemplateWithConstantBlocks i j k)
+
+/-- The four choices for a second short position cover a constant-block batch. -/
+theorem sevenThreeLongSliceBatchWithConstantBlocks_of_subbatches
+    (i j k h l : Fin 7) (e : Int) (lh : l ≠ h) (li : l ≠ i) (lj : l ≠ j) (lk : l ≠ k)
+    (batches : ∀ f ∈ ([-2,-1,1,2] : List Int), sevenThreeLongSliceSubbatchWithConstantBlocks i j k h l e f = true) :
+    sevenThreeLongSliceBatchWithConstantBlocks i j k h e = true := by
+  exact all_templates_of_short_exponent_batches _ _ l
+    (by simp [sevenSquaredThreeChoices,lh,li,lj,lk]) batches
+
+private theorem short_template_value (i j k : Fin 7) (w : Shape) (h : Fin 7)
+    (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k) : sevenSquaredThreeTemplate i j k w h = w h := by
+  change (if h = k then 0 else if h = j then 0 else if h = i then 0 else w h) = _
+  simp [hi,hj,hk]
+
+private theorem template_mem_batch (i j k h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (e : Int) (w : Shape) (nonzero : ∀ a, w a ≠ 0)
+    (short : ∀ a, a ≠ i → a ≠ j → a ≠ k → (w a).natAbs ≤ 2) (atH : w h = e) :
+    sevenSquaredThreeTemplate i j k w ∈
+      sevenSquaredExponentTemplates (fun a => if a = h then [e] else sevenSquaredThreeChoices i j k a) := by
+  have mem := sevenSquaredThreeTemplate_mem i j k w nonzero short
+  apply mem_sevenSquaredExponentTemplates
+  intro a
+  by_cases eq : a = h
+  · simp [eq, short_template_value i j k w h hi hj hk, atH]
+  · simpa [eq] using sevenSquaredExponentTemplates_mem mem a
+
+/-- A checked constant-block subbatch certifies each of its templates. -/
+theorem sevenThreeLongTemplateWithConstantBlocks_of_subbatch
+    (i j k h l : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k)
+    (li : l ≠ i) (lj : l ≠ j) (lk : l ≠ k) (e f : Int)
+    (w : Fin 7 → Int) (nonzero : ∀ a, w a ≠ 0)
+    (short : ∀ a, a ≠ i → a ≠ j → a ≠ k → (w a).natAbs ≤ 2)
+    (atH : w h = e) (atL : w l = f)
+    (checked : sevenThreeLongSliceSubbatchWithConstantBlocks i j k h l e f = true) :
+    sevenThreeLongTemplateWithConstantBlocks i j k (sevenSquaredThreeTemplate i j k w) = true := by
+  let p := sevenSquaredThreeTemplate i j k w
+  have p_mem := sevenSquaredThreeTemplate_mem i j k w nonzero short
+  have fixed := short_template_value i j k w
   have subbatchMem : p ∈ sevenSquaredExponentTemplates
-      (fun a => if a = l then [p l] else if a = h then [e] else sevenSquaredThreeChoices i j k a) := by
+      (fun a => if a = l then [f] else if a = h then [e] else sevenSquaredThreeChoices i j k a) := by
     apply mem_sevenSquaredExponentTemplates
     intro a
-    by_cases eq : a = l
-    · simp [eq]
-    · simpa [eq] using choice a
-  exact List.all_eq_true.mp (batches (p l) short) p subbatchMem
+    by_cases al : a = l
+    · simp [al, p, fixed l li lj lk, atL]
+    · by_cases ah : a = h
+      · have sep : h ≠ l := by simpa [ah] using al
+        simp [ah, sep, p, fixed h hi hj hk, atH]
+      · simpa [al, ah] using sevenSquaredExponentTemplates_mem p_mem a
+  exact List.all_eq_true.mp checked p subbatchMem
 
 private theorem exponentShape_shift (n : Numerators) (m d r q : Int) (hd : d ≠ 0) :
     ∀ h, (n h).eval (r + m*d*q) % d = (n h).eval r % d ∧
@@ -184,15 +253,13 @@ private theorem excludesResidue_sound (i j k : Fin 7) (n : Numerators) (d r q : 
     have excluded := List.all_eq_true.mp checked q mem
     simpa using excluded
 
-/-- A checked template rules out a first-to-first seed with the three
-specified longer runs and that template of fixed exponents. -/
-theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template
+private theorem unitJones_impossible_of_checkTemplate (constantBlocks : Bool)
     (v : BraidWord 3) (a b c d e f g : KernelRun)
     (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
     (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
     (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
     (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
-    (verified : sevenThreeLongTemplate i j k
+    (verified : checkTemplate constantBlocks i j k
       (sevenSquaredThreeTemplate i j k (sevenSquaredSignedExponents a b c d e f g)) = true)
     (long : let w := sevenSquaredSignedExponents a b c d e f g
       2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
@@ -233,7 +300,7 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
     rw [← wd] at longRun
     exact canBeLong_of_long (n h) d₀ t longRun
   have slice := List.all_eq_true.mp (List.all_eq_true.mp verified z zMem) curve curveMem
-  have coverage : excludesCurveByRoots i j k n d₀ = true ∨ excludesCurveByResidues i j k n d₀ = true := by
+  have coverage : excludesCurveByRoots constantBlocks i j k n d₀ = true ∨ excludesCurveByResidues i j k n d₀ = true := by
     rcases long with ⟨li,lj,lk⟩
     unfold excludesCurve at slice
     simp only [storedNumerators_eq] at slice
@@ -247,7 +314,8 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
   · have integral (h : Fin 7) : (n h).eval t % d₀ = 0 :=
       (exponentShape_shift n 16 d₀ r q dn h).1.trans (exponents h).1
     have root := sevenSquaredCurveDerivativePolynomial_root_of_residue n d₀ r q dn integral rootAtRepresentative
-    have reject := excludesCurveByRoots_sound i j k n d₀ t direct root
+    rw [← eval_curvePolynomial constantBlocks] at root
+    have reject := excludesCurveByRoots_sound constantBlocks i j k n d₀ t direct root
     simp [acceptsRoot,integral,wd,full,passing] at reject
   unfold excludesCurveByResidues at residuesChecked
   let u := r₀ % (4*d₀)
@@ -295,7 +363,41 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
   rw [← td,wd] at exclude
   simp [full,passing] at exclude
 
-private theorem signedExponents_nonzero (a b c d e f g : KernelRun)
+/-- A checked template rules out a first-to-first seed with the three
+specified longer runs and that template of fixed exponents. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : sevenThreeLongTemplate i j k
+      (sevenSquaredThreeTemplate i j k (sevenSquaredSignedExponents a b c d e f g)) = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  unitJones_impossible_of_checkTemplate false v a b c d e f g ha hb hc hd he hf hg
+    positive i j k ij jk verified long factor
+
+/-- A template verified by the constant-block check gives the same Jones exclusion. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template_with_constant_blocks
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : sevenThreeLongTemplateWithConstantBlocks i j k
+      (sevenSquaredThreeTemplate i j k (sevenSquaredSignedExponents a b c d e f g)) = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  unitJones_impossible_of_checkTemplate true v a b c d e f g ha hb hc hd he hf hg
+    positive i j k ij jk verified long factor
+
+/-- Nonempty runs give nonzero signed exponents at each position. -/
+theorem sevenSquaredSignedExponents_nonzero (a b c d e f g : KernelRun)
     (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies) : ∀ h,
     sevenSquaredSignedExponents a b c d e f g h ≠ 0 := by
   simp only [Fin.forall_fin_succ, Fin.forall_fin_zero]
@@ -321,7 +423,7 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
   let w := sevenSquaredSignedExponents a b c d e f g
   let p := sevenSquaredThreeTemplate i j k w
   have p_mem := sevenSquaredThreeTemplate_mem i j k w
-    (signedExponents_nonzero a b c d e f g positive) short
+    (sevenSquaredSignedExponents_nonzero a b c d e f g positive) short
   have p_checked := List.all_eq_true.mp verified p p_mem
   exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template
     v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk p_checked long factor
@@ -344,18 +446,32 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
   let w := sevenSquaredSignedExponents a b c d e f g
   let p := sevenSquaredThreeTemplate i j k w
-  have original := sevenSquaredThreeTemplate_mem i j k w
-    (signedExponents_nonzero a b c d e f g positive) short
-  have hValue : p h = s := by
-    change (if h = k then 0 else if h = j then 0 else if h = i then 0 else w h) = s
-    simpa [hi,hj,hk] using fixed
-  have mem : p ∈ sevenSquaredExponentTemplates (fun l => if l = h then [s] else sevenSquaredThreeChoices i j k l) := by
-    apply mem_sevenSquaredExponentTemplates
-    intro l
-    by_cases eq : l = h
-    · simp [eq,hValue]
-    · simpa [eq] using sevenSquaredExponentTemplates_mem original l
+  have mem := template_mem_batch i j k h hi hj hk s w
+    (sevenSquaredSignedExponents_nonzero a b c d e f g positive) short fixed
   exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template
+    v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk (List.all_eq_true.mp verified p mem) long factor
+
+/-- A constant-block batch gives the same exclusion for seeds with its
+prescribed short exponent. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_batch_with_constant_blocks
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (h : Fin 7) (hi : h ≠ i) (hj : h ≠ j) (hk : h ≠ k) (s : Int)
+    (fixed : sevenSquaredSignedExponents a b c d e f g h = s)
+    (verified : sevenThreeLongSliceBatchWithConstantBlocks i j k h s = true)
+    (long : let w := sevenSquaredSignedExponents a b c d e f g
+      2 < (w i).natAbs ∧ 2 < (w j).natAbs ∧ 2 < (w k).natAbs)
+    (short : ∀ l, l≠i → l≠j → l≠k → (sevenSquaredSignedExponents a b c d e f g l).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  let w := sevenSquaredSignedExponents a b c d e f g
+  let p := sevenSquaredThreeTemplate i j k w
+  have mem := template_mem_batch i j k h hi hj hk s w
+    (sevenSquaredSignedExponents_nonzero a b c d e f g positive) short fixed
+  exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template_with_constant_blocks
     v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk (List.all_eq_true.mp verified p mem) long factor
 
 end Jones.TL₄.FoldKernelTransfer

@@ -170,5 +170,106 @@ theorem map_traceSecond (runs : List (Bool × A)) :
   simp [mapMatrix,map]
 
 end Map
+-- A constant block is accumulated over the integers and lifted into
+-- the coefficient algebra only when a varying run is reached.
+private structure ConstantBlock (K : Type) where
+  fixed : Option (Matrix Int)
+  tail : Matrix K
+
+private def runMatrix [Add K] [Sub K] [Mul K] (c : Int → K) (side : Bool) (n : K) : Matrix K :=
+  if side then secondRun c n else firstRun c n
+
+private def applyBlock [Add K] [Mul K] (c : Int → K) (b : ConstantBlock K) : Matrix K :=
+  match b.fixed with
+  | none => b.tail
+  | some left => mulMatrix (mapMatrix c left) b.tail
+
+private def prependRun [Add K] [Sub K] [Mul K] (c : Int → K)
+    (r : Bool × (Int ⊕ K)) (b : ConstantBlock K) : ConstantBlock K :=
+  match r with
+  | (side, .inl n) =>
+    let left := runMatrix id side n
+    match b.fixed with
+    | none => ⟨some left, b.tail⟩
+    | some right => ⟨some (mulMatrix left right), b.tail⟩
+  | (side, .inr n) => ⟨none, mulMatrix (runMatrix c side n) (applyBlock c b)⟩
+
+private def transferWithConstantBlocks [Add K] [Sub K] [Mul K] (c : Int → K)
+    (runs : List (Bool × (Int ⊕ K))) : Matrix K :=
+  applyBlock c (runs.foldr (prependRun c) ⟨none, reference c⟩)
+
+/-- The second derivative obtained by multiplying each consecutive block
+of constant runs over the integers before lifting it to the algebra. -/
+def traceSecondWithConstantBlocks [Add K] [Sub K] [Mul K] (c : Int → K)
+    (runs : List (Bool × (Int ⊕ K))) : K :=
+  let m := transferWithConstantBlocks c runs
+  m[0][0].secondScaled+m[1][1].secondScaled+m[2][2].secondScaled
+
+private theorem int_mulMatrix_assoc (a b c : Matrix Int) :
+    mulMatrix (mulMatrix a b) c = mulMatrix a (mulMatrix b c) := by
+  apply Vector.ext; intro i hi
+  apply Vector.ext; intro j hj
+  simp only [mulMatrix, Vector.getElem_ofFn, mul, add]
+  congr 1 <;> grind only
+
+section Specialize
+variable [Add K] [Sub K] [Mul K]
+variable (f : K → Int) (c : Int → K)
+variable (map_c : ∀ n, f (c n) = n)
+variable (map_add : ∀ a b, f (a+b) = f a+f b)
+variable (map_sub : ∀ a b, f (a-b) = f a-f b)
+variable (map_mul : ∀ a b, f (a*b) = f a*f b)
+
+omit [Add K] [Sub K] [Mul K] in
+include map_c in
+private theorem map_lifted (m : Matrix Int) : mapMatrix f (mapMatrix c m) = m := by
+  apply Vector.ext; intro i hi
+  apply Vector.ext; intro j hj
+  simp only [mapMatrix, Vector.getElem_map]
+  cases m[i][j]
+  simp [map, map_c]
+
+include map_c map_add map_sub map_mul in
+private theorem map_runMatrix (side : Bool) (n : K) :
+    mapMatrix f (runMatrix c side n) = runMatrix id side (f n) := by
+  cases side <;> simp [runMatrix, map_firstRun f c id map_c map_add map_sub map_mul,
+    map_secondRun f c id map_c map_add map_sub map_mul]
+
+include map_c map_add map_sub map_mul in
+private theorem map_prependRun (r : Bool × (Int ⊕ K)) (b : ConstantBlock K) :
+    mapMatrix f (applyBlock c (prependRun c r b)) =
+      mulMatrix (runMatrix id r.1 (r.2.elim id f)) (mapMatrix f (applyBlock c b)) := by
+  obtain ⟨side, n⟩ := r
+  cases n with
+  | inl n =>
+    obtain ⟨fixed, tail⟩ := b
+    cases fixed <;> simp [prependRun, applyBlock, map_mulMatrix f map_add map_mul,
+      map_lifted f c map_c, int_mulMatrix_assoc]
+  | inr n =>
+    simp [prependRun, applyBlock, map_mulMatrix f map_add map_mul,
+      map_runMatrix f c map_c map_add map_sub map_mul]
+
+include map_c map_add map_sub map_mul in
+private theorem map_transferWithConstantBlocks (runs : List (Bool × (Int ⊕ K))) :
+    mapMatrix f (transferWithConstantBlocks c runs) = transfer id (runs.map fun r => (r.1,r.2.elim id f)) := by
+  induction runs with
+  | nil => exact map_ref f c id map_c map_mul
+  | cons r rs ih =>
+    obtain ⟨side,n⟩ := r
+    change mapMatrix f (applyBlock c (prependRun c (side,n) (rs.foldr (prependRun c) ⟨none, reference c⟩))) =
+      mulMatrix (runMatrix id side (n.elim id f)) (transfer id (rs.map fun r => (r.1,r.2.elim id f)))
+    exact (map_prependRun f c map_c map_add map_sub map_mul _ _).trans
+      (congrArg (mulMatrix _) ih)
+
+include map_c map_add map_sub map_mul in
+/-- Specializing the optimized transfer gives the ordinary integer
+transfer on exactly the same signed exponents. -/
+theorem eval_traceSecondWithConstantBlocks (runs : List (Bool × (Int ⊕ K))) :
+    f (traceSecondWithConstantBlocks c runs) = traceSecond id (runs.map fun r => (r.1,r.2.elim id f)) := by
+  rw [traceSecondWithConstantBlocks, traceSecond, ← map_transferWithConstantBlocks f c map_c map_add map_sub map_mul,
+    map_add, map_add]
+  simp [mapMatrix, map]
+
+end Specialize
 end SecondTraceJet
 end Jones.TL₄.FoldKernelTransfer

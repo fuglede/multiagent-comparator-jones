@@ -1198,3 +1198,19 @@ before the other batches in its slice are certified.
 The executable Lean check returned `true` for the whole `(0,2,6)`
 slice. Its remaining kernel replay exceeded the configured time limit,
 so the larger slice remains unchecked.
+
+The integral derivative evaluator now multiplies consecutive constant
+runs over the integers and lifts each resulting block into the polynomial
+calculation. Lean proves associativity of the integer jet matrices and
+that specializing the grouped transfer gives the original derivative at
+every integer parameter. The original checker remains available for
+previously certified batches.
+
+The constant-block checker certified all 64 templates at `(0,2,6)`
+with signed exponent `1` at position one. The subbatch that also fixes
+exponent `1` at position three took 19.33 seconds in the kernel, after the
+original evaluator exceeded a 29-second limit on the same subbatch. The
+other three subbatches took 73.49 seconds together. The theorem
+`normalized_fifthPower_not_unitJones_of_long026_one` applies the complete
+batch to the first-to-first seed. The new soundness lemmas and the complete
+batch passed the permitted-axiom audit.
