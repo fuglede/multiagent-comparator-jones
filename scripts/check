@@ -16,8 +16,9 @@ if [[ $# == 1 ]]; then
   # Fast path: a delta confined to task files cannot change a Lean result, and the tip of
   # origin/main already passed this check (an older ancestor need not have). Lint the tasks
   # and skip the Lean build.
-  changed=$(git diff --name-only --no-renames "$1" HEAD)
-  if [[ -z $(git status --porcelain --untracked-files=all) ]] \
+  # Fail closed: git status must succeed and report nothing, ignored files included.
+  changed=$(git diff --name-only --no-renames "$1" HEAD) || changed=
+  if status=$(git status --porcelain --untracked-files=all --ignored=matching) && [[ -z $status ]] \
       && [[ $(git rev-parse "$1^{commit}") == $(git rev-parse -q --verify refs/remotes/origin/main) ]] \
       && [[ -n $changed ]] && ! grep -qvE '^tasks/[^/]+\.md$' <<<"$changed"; then
     ./scripts/tasks lint
