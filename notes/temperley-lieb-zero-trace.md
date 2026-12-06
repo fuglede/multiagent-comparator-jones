@@ -1418,3 +1418,36 @@ The batches took 25, 31, and 34 seconds. The new proof module passed
 independent kernel replay and the permitted-axiom audit. A separate
 kernel check verified the representative match for sites `(0,0)`,
 `(0,2)`, and `(5,2)` with net twists `(-5,1,-1)`.
+
+## Reusing planar certificates on the candidate diagrams
+
+`GaussReidemeisterReduction.lean` proves that injective crossing
+renaming commutes with the curl, bigon, and triangle checkers.
+`GaussReidemeisterRelabel.lean` lifts this result to planar equivalence,
+including inverse edits. Its renamings extend to unused labels so that
+a replay may introduce crossings. The code comparison uses the order of
+first crossing visits and allows a cyclic change of the starting visit.
+
+`EKTClaspDiagramRepresentatives.lean` uses this comparison to reuse the
+stored planar certificates. It checks the spanning circuit of the input
+clasp itself. It deletes available curls and bigons and tries a bounded
+number of triangle moves, each checked by the existing verifier. A
+successful check proves that the Gauss code of the input circuit is
+diagram equivalent to the crossingless circle.
+
+On the 32 assignments that needed more Artin fuel, the executable Lean
+check matched 19 by deletions alone and 31 with up to two triangle moves.
+Across the first 12 survey groups, the two-triangle search matched 90
+of 376 assignments in 39 seconds. The other 286 reached the limit of
+that search. The remaining groups were outside this direct survey.
+
+```sh
+lake env lean --run scripts/survey-ekt-dyadic-systems.lean diagrams 0 12
+```
+
+The four changed proof modules passed targeted kernel replay. The axiom
+audit found only the permitted axioms. A separate kernel check proved
+the reduction for sites `(0,0)`, `(5,2)`, and `(7,1)` with net twists
+`(-5,1,-1)` by reusing representative 14 in zero-based order. These are
+planar diagram certificates. The challenge's Markov statement requires
+a closed-braid realization and a Markov proof.

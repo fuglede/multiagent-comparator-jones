@@ -21,6 +21,15 @@ private theorem certificates_checked : certificates.all ClaspCertificate.check =
 /-- Selected clasp words in order of increasing word length. -/
 def claspClassRepresentatives : List (BraidWord 3) := certificates.map ClaspCertificate.word
 
+/-- Oriented Gauss codes of the checked clasp representatives. -/
+def claspClassCodes : List Code := certificates.map ClaspCertificate.code
+
+theorem claspClassCode_reduces {code : Code} (member : code ∈ claspClassCodes) : DiagramEquivalent code [] := by
+  obtain ⟨certificate,included,rfl⟩ := List.mem_map.mp member
+  have checked := List.all_eq_true.mp certificates_checked certificate included
+  simp only [ClaspCertificate.check,Bool.and_eq_true,decide_eq_true_eq] at checked
+  exact replayDiagram_sound checked.2
+
 theorem claspClassRepresentatives_length : claspClassRepresentatives.length = 20 := by
   decide +kernel
 

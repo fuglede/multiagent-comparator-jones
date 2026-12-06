@@ -14,6 +14,11 @@ structure Event where
 
 abbrev Code := List Event
 
+def Event.relabel (f : Nat → Nat) (e : Event) : Event := { e with crossing := f e.crossing }
+
+/-- Rename crossings, leaving the order, overpasses, and signs unchanged. -/
+def Code.relabel (f : Nat → Nat) (g : Code) : Code := g.map (Event.relabel f)
+
 /-- Each crossing has one overpass and one underpass with the same sign. -/
 def wellFormed (g : Code) : Bool := g.all fun e =>
   g.count e == 1 && g.count {e with over := !e.over} == 1 &&
@@ -23,6 +28,11 @@ inductive Move where
   | curl (crossing : Nat)
   | bigon (first second : Nat)
   | triangle (top bottom middle : Nat)
+
+def Move.relabel (f : Nat → Nat) : Move → Move
+  | .curl c => .curl (f c)
+  | .bigon c d => .bigon (f c) (f d)
+  | .triangle i j k => .triangle i j k
 
 private def adjacent (g : Code) : List (Event × Event) := g.zip (g.drop 1 ++ g.take 1)
 
@@ -90,6 +100,80 @@ def Move.apply (g : Code) : Move → Option Code
   | .triangle i j k =>
     let a := g.toArray
     if triangleAt a i j k then some (swapNext (swapNext (swapNext a i) j) k).toList else none
+
+private theorem label_beq (f : Nat → Nat) (inj : Function.Injective f) (a b : Nat) :
+    (f a == f b) = (a == b) := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [beq_iff_eq]
+  exact ⟨fun eq => inj eq,congrArg f⟩
+
+private theorem adjacent_relabel (f : Nat → Nat) (g : Code) :
+    adjacent (g.relabel f) = (adjacent g).map (fun (a,b) => (a.relabel f,b.relabel f)) := by
+  simp only [adjacent,Code.relabel,← List.map_drop,← List.map_take,← List.map_append,List.zip_map]
+  rfl
+
+private theorem curlAt_relabel (f : Nat → Nat) (inj : Function.Injective f) (g : Code) (c : Nat) :
+    curlAt (g.relabel f) (f c) = curlAt g c := by
+  simp [curlAt,adjacent_relabel,List.any_map,Function.comp_def,Event.relabel,label_beq f inj]
+
+private theorem bigonAt_relabel (f : Nat → Nat) (inj : Function.Injective f)
+    (g : Code) (c d : Nat) : bigonAt (g.relabel f) (f c) (f d) = bigonAt g c d := by
+  simp [bigonAt,adjacent_relabel,List.any_map,Function.comp_def,turn,port,Event.relabel,bne,label_beq f inj]
+
+private theorem followedArc_relabel (f : Nat → Nat) (a b : Event) (backwards : Bool) :
+    followedArc (a.relabel f) (b.relabel f) backwards =
+      ((followedArc a b backwards).1.relabel f,(followedArc a b backwards).2.relabel f) := by
+  cases backwards <;> rfl
+
+private theorem get_map_relabel (f : Nat → Nat) (g : Array Event) (i : Nat) (hi : i < g.size) :
+    (g.map (Event.relabel f))[i]! = g[i]!.relabel f := by
+  rw [getElem!_pos _ _ (by simpa using hi),Array.getElem_map,getElem!_pos g i hi]
+
+private theorem triangleAt_relabel (f : Nat → Nat) (inj : Function.Injective f)
+    (g : Array Event) (i j k : Nat) : triangleAt (g.map (Event.relabel f)) i j k = triangleAt g i j k := by
+  by_cases hi : i < g.size
+  · by_cases hj : j < g.size
+    · by_cases hk : k < g.size
+      · have positive : 0 < g.size := by omega
+        simp only [triangleAt,Array.size_map,get_map_relabel f g i hi,get_map_relabel f g j hj,
+          get_map_relabel f g k hk,get_map_relabel f g _ (Nat.mod_lt (i+1) positive),
+          get_map_relabel f g _ (Nat.mod_lt (j+1) positive),get_map_relabel f g _ (Nat.mod_lt (k+1) positive),
+          followedArc_relabel]
+        simp only [join,turn,port,Event.relabel,bne,label_beq f inj] <;> rfl
+      · simp [triangleAt,hk]
+    · simp [triangleAt,hj]
+  · simp [triangleAt,hi]
+
+private theorem swapNext_size (g : Array Event) (i : Nat) : (swapNext g i).size = g.size := by
+  simp [swapNext]
+
+private theorem swapNext_relabel (f : Nat → Nat) (g : Array Event) (i : Nat) (hi : i < g.size) :
+    swapNext (g.map (Event.relabel f)) i = (swapNext g i).map (Event.relabel f) := by
+  have positive : 0 < g.size := by omega
+  simp only [swapNext,Array.size_map,get_map_relabel f g i hi,
+    get_map_relabel f g _ (Nat.mod_lt (i+1) positive),Array.set!_eq_setIfInBounds,Array.map_setIfInBounds]
+
+/-- The local checker commutes with injective renaming of crossing labels. -/
+theorem Move.apply_relabel (f : Nat → Nat) (inj : Function.Injective f) (g : Code) (m : Move) :
+    (m.relabel f).apply (g.relabel f) = (m.apply g).map (Code.relabel f) := by
+  cases m with
+  | curl c =>
+    simp only [Move.relabel,Move.apply,curlAt_relabel f inj]
+    split <;> simp [Code.relabel,List.filter_map,Function.comp_def,Event.relabel,bne,label_beq f inj]
+  | bigon c d =>
+    simp only [Move.relabel,Move.apply,bigonAt_relabel f inj]
+    split <;> simp [Code.relabel,List.filter_map,Function.comp_def,Event.relabel,bne,label_beq f inj]
+  | triangle i j k =>
+    simp only [Move.relabel,Move.apply,Code.relabel,← List.map_toArray,triangleAt_relabel f inj]
+    split
+    · rename_i checked
+      have bounds : i < g.toArray.size ∧ j < g.toArray.size ∧ k < g.toArray.size := by
+        simp only [triangleAt,Bool.and_eq_true,decide_eq_true_eq] at checked
+        grind
+      rw [swapNext_relabel f _ _ bounds.1,swapNext_relabel f _ _ (by simpa [swapNext_size] using bounds.2.1),
+        swapNext_relabel f _ _ (by simpa [swapNext_size] using bounds.2.2)]
+      simp [Code.relabel]
+    · rfl
 
 def replay : Code → List Move → Option Code
   | g, [] => some g
