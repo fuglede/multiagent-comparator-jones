@@ -408,3 +408,17 @@ slices and checks residue rejection on every signing outside the replay
 list. The unsigned cover, signed cover, and updated reduction passed
 independent kernel replay. The remaining-profile count is five, and the
 axiom audit found only Comparator-permitted axioms.
+
+## Profile `[2,5,5,2]`
+
+Lean covers 390 unsigned orders with 160 symmetric cyclic lowerings and
+230 retained orders. The 521 Artin and 34 band shortenings cover the
+signings that survive the packed Jones test. The unsigned checks reuse
+968 three-generator stems and fourteen last traces. The stem list is
+assembled from four independently checked extensions of two-generator
+stems.
+
+Four signing checks partition 1,024 initial signings into slices of 256
+before filtering. The unsigned cover, signed cover, and updated reduction
+passed independent kernel replay. The remaining-profile count is four,
+and the axiom audit found only Comparator-permitted axioms.
