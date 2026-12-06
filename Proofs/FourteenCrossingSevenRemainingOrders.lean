@@ -115,6 +115,13 @@ theorem all_orders_covered233222 :
   rw [Seven233222.remainingOrders_eq]
   decide +kernel
 
+/-- All retained orders of this profile have complete signed covers. -/
+theorem all_orders_covered232322 :
+    ((ordersFor 6 [2,3,2,3,2,2]).filter (fun r => !(registeredOrderExclusions 6).contains r)).filter
+      (fun r => !(certifiedOrders 6).contains r) = [] := by
+  rw [Seven232322.remainingOrders_eq]
+  decide +kernel
+
 end Jones.FourteenCrossing.SevenFrontier
 
 namespace Jones.FourteenCrossing

@@ -317,6 +317,16 @@ theorem certifiedProfiles_sound (n : Nat) (p : List Nat) (listed : p ∈ certifi
 def certifiedProfilesAfterCyclicLowering (n : Nat) : List (List Nat) :=
   certifiedProfiles n ++ (if n = 4 then fiveCasesAfterLowering.map FiveProfileCertificate.profile else [])
 
+/-- Test a five-strand profile without enumerating the profiles rejected by reflection. -/
+def fiveProfileCovered (p : List Nat) : Bool :=
+  (fiveCases.map FiveProfileCertificate.profile).contains p || !reflectionProfilePass 4 p ||
+    (fiveCasesAfterLowering.map FiveProfileCertificate.profile).contains p
+
+theorem fiveProfileCovered_iff {p : List Nat} (profile : p ∈ TwelveCrossing.multiplicityProfiles 4 6) :
+    fiveProfileCovered p = true ↔ p ∈ certifiedProfilesAfterCyclicLowering 4 := by
+  simp [fiveProfileCovered, certifiedProfilesAfterCyclicLowering, certifiedProfiles, emptyFiveProfiles,
+    profile, or_assoc]
+
 private def profilesWithSix : List (List Nat) :=
   (List.finRange 4).flatMap fun a =>
     (List.finRange 4).flatMap fun b =>

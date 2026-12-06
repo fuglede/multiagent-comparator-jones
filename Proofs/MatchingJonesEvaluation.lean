@@ -826,6 +826,134 @@ def packedRejectsAllAtTwo (model : Model n (Fin size))
   let expected := lanes words fun w => residue (-17 * (4 : Int)^n * denominator w)
   allDifferent words actual expected
 
+/-- A row of an exposed transfer uses positions in the next layer of the tape. -/
+structure PackedTapeRow where
+  vertical : Nat
+  horizontal : Nat
+  closesLoop : Bool
+
+/-- The order fixes all transition addresses and terminal closure values. -/
+inductive PackedTape where
+  | terminal (values : List Nat)
+  | crossing (rows : List PackedTapeRow) (next : PackedTape)
+
+open PackedMatchingArithmetic in
+private def evaluatePackedRows (rows : List PackedTapeRow) (words : List (BraidWord n))
+    (tail : Array Nat) : Array Nat :=
+  let positive := lanes words fun w => mask (batchPositive w)
+  let negative := lanes words fun w => mask (!batchPositive w)
+  let guards := lanes words fun _ => payload
+  (rows.map fun row =>
+    let vertical := tail[row.vertical]!
+    if row.closesLoop then PackedMatchingArithmetic.loop guards positive negative vertical
+    else nonLoop positive negative vertical tail[row.horizontal]!).toArray
+
+open PackedMatchingArithmetic in
+def PackedTape.evaluate : PackedTape → List (BraidWord n) → Array Nat
+  | .terminal values, words => (values.map fun value => lanes words fun _ => value).toArray
+  | .crossing rows next, words => evaluatePackedRows rows words (next.evaluate (words.map List.tail))
+
+open PackedMatchingArithmetic in
+/-- Check the packed trace using the transition addresses in a compiled order. -/
+def packedTapeRejectsAllAtTwo (n : Nat) (tape : PackedTape) (words : List (BraidWord n)) : Bool :=
+  let actual := (tape.evaluate words)[0]!
+  let expected := lanes words fun w => residue (-17 * (4 : Int)^n * denominator w)
+  allDifferent words actual expected
+
+/-- Decode compact rows with one flag bit and two fixed-width addresses. -/
+def PackedTape.ofCodes (addressBits : Nat) (terminal : List Nat) : List (List Nat) → PackedTape
+  | [] => .terminal terminal
+  | digits :: layers =>
+    let base := 2 ^ addressBits
+    .crossing (digits.map fun digit => ⟨digit / (2 * base), digit / 2 % base, digit % 2 == 1⟩)
+      (ofCodes addressBits terminal layers)
+
+private def checkTapeRow (model : Model n (Fin size)) (index : Fin n) (next : Array (Fin size))
+    (state : Fin size) (row : PackedTapeRow) : Bool :=
+  let (loops, target) := model.appendSmoothing state (index, true)
+  next[row.vertical]? == some state && next[row.horizontal]? == some target &&
+    row.closesLoop == (loops != 0)
+
+open PackedMatchingArithmetic in
+/-- Check each address against the model and each terminal entry against its closure value. -/
+def PackedTape.check (model : Model n (Fin size)) :
+    List (Fin n) → List (List (Fin size)) → PackedTape → Bool
+  | [], [states], .terminal values => values == states.map (fun m => residue (scaledClose n (model.closes m)))
+  | index :: order, states :: next :: layers, .crossing rows tape =>
+    (rows.length == states.length && (states.zip rows).all
+      (fun (m, r) => checkTapeRow model index next.toArray m r)) &&
+      tape.check model order (next :: layers)
+  | _, _, _ => false
+
+private theorem tapeLookupMap {l : List α} {i : Nat} {a : α} (atIndex : l[i]? = some a)
+    [Inhabited β] (f : α → β) : (l.map f).toArray[i]! = f a := by
+  obtain ⟨within, same⟩ := List.getElem?_eq_some_iff.mp atIndex
+  rw [getElem!_pos _ _ (by simpa using within)]
+  simp [same]
+
+open PackedMatchingArithmetic in
+private theorem checkedTapeValue (model : Model n (Fin size)) (order : List (Fin n))
+    (states : List (Fin size)) (layers : List (List (Fin size))) (tape : PackedTape)
+    (checked : tape.check model order (states :: layers) = true)
+    (words : List (BraidWord n)) (idx : Nat) (m : Fin size) (listed : states[idx]? = some m) :
+    (tape.evaluate words)[idx]! = (batchTrace model order words)[m.val]! := by
+  induction order generalizing states layers tape words idx m with
+  | nil =>
+    cases layers with
+    | cons => contradiction
+    | nil =>
+      cases tape with
+      | crossing => contradiction
+      | terminal values =>
+        obtain rfl := beq_iff_eq.mp (show
+          (values == states.map fun m => residue (scaledClose n (model.closes m))) = true from checked)
+        simp only [PackedTape.evaluate, List.map_map, Function.comp_apply, tapeLookupMap listed,
+          batchTrace, batchLookup]
+  | cons index order ih =>
+    cases layers with
+    | nil => contradiction
+    | cons next layers =>
+      cases tape with
+      | terminal => contradiction
+      | crossing rows tape =>
+        have checked : ((rows.length == states.length && (states.zip rows).all
+            (fun (m, r) => checkTapeRow model index next.toArray m r)) &&
+            tape.check model order (next :: layers)) = true := checked
+        obtain ⟨localCheck, deeper⟩ := Bool.and_eq_true_iff.mp checked
+        obtain ⟨sizeEq, addresses⟩ := Bool.and_eq_true_iff.mp localCheck
+        obtain ⟨valid, _⟩ := List.getElem?_eq_some_iff.mp listed
+        have inside : idx < rows.length := by simpa only [beq_iff_eq.mp sizeEq] using valid
+        let row := rows[idx]'inside
+        have rowAt : rows[idx]? = some row := List.getElem?_eq_getElem inside
+        have zipped : (m,row) ∈ states.zip rows := by
+          apply List.mem_of_getElem? (i := idx)
+          rw [List.getElem?_zip_eq_some]
+          exact ⟨listed,rowAt⟩
+        let cap := model.appendSmoothing m (index, true)
+        have rule := List.all_eq_true.mp addresses _ zipped
+        have rule : (next.toArray[row.vertical]? == some m &&
+            next.toArray[row.horizontal]? == some cap.2 && row.closesLoop == (cap.1 != 0)) = true := rule
+        obtain ⟨both, loop⟩ := Bool.and_eq_true_iff.mp rule
+        obtain ⟨vertical, horizontal⟩ := Bool.and_eq_true_iff.mp both
+        have v := ih next layers tape deeper (words.map List.tail) row.vertical m
+          (by simpa only [List.getElem?_toArray] using beq_iff_eq.mp vertical)
+        have h := ih next layers tape deeper (words.map List.tail) row.horizontal cap.2
+          (by simpa only [List.getElem?_toArray] using beq_iff_eq.mp horizontal)
+        simp only [PackedTape.evaluate, evaluatePackedRows, tapeLookupMap rowAt,
+          v, h, batchTrace, batchLookup, beq_iff_eq.mp loop]
+        by_cases loopFree : cap.1 = 0 <;> simp [cap, loopFree] at *
+
+/-- A checked tape can replace a sparse matching trace for the residue rejection test. -/
+theorem packedRejectsAllAtTwo_of_checkedTape (model : Model n (Fin size)) (order : List (Fin n))
+    (words : List (BraidWord n)) (tape : PackedTape) (states : List (Fin size))
+    (layers : List (List (Fin size))) (initial : states[0]? = some model.identity)
+    (checked : tape.check model order (states :: layers) = true)
+    (refuted : packedTapeRejectsAllAtTwo n tape words = true) :
+    packedRejectsAllAtTwo model order words = true := by
+  have run := checkedTapeValue model order states layers tape checked words 0 model.identity initial
+  simpa only [packedTapeRejectsAllAtTwo, packedRejectsAllAtTwo, run,
+    sparseBatchTrace_eq model order words [model.identity] model.identity (by simp)] using refuted
+
 open PackedMatchingArithmetic in
 theorem packedRejectsAllAtTwo_sound (model : Model n (Fin size))
     (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)

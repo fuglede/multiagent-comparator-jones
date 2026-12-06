@@ -235,3 +235,19 @@ orders of `[2,3,3,2,2,2]`. Together with `Order22` this gives 25 complete
 signed covers and leaves 11 distinct unresolved orders. The catalog,
 profile theorem, and theorems for the explicit `Order22` braid use only
 Comparator-permitted axioms.
+
+## The fourteen-crossing reduction to five strands
+
+For nine of the last eleven seven-strand orders, a compact table specifies
+the matching states and transition addresses at each crossing. Lean checks
+both addresses and the loop flag against the matching model at every row.
+It also checks the terminal closure values. The proof of
+`packedRejectsAllAtTwo_of_checkedTape` identifies this evaluation with the
+same necessary residue test used by the earlier covers. The checked tables
+let the larger orders use batches of up to 120 signings.
+
+Lean now verifies all 36 signed order covers in the seven-strand frontier.
+`reduce_to_five_frontier` therefore gives either the unknot conclusion or a
+five-strand representative in one of 23 explicitly checked multiplicity
+profiles, preserving the Jones coefficient and unknot condition. The
+reduction and the tape checker use only Comparator-permitted axioms.
