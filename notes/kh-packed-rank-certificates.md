@@ -1748,3 +1748,39 @@ affected modules and mirror dependents. Bounded cases cover
 a balanced three-source system with odd denominator three,
 an inconsistent pair cycle, and a zero leaf removed by
 pruning. The new theorems use only permitted axioms.
+
+## Exact collapse of signed pair relations
+
+After unit-leaf pruning, a zero-target equation with two
+sources gives a relation between signed copies of those
+sources. Pick the earlier of the two signed components in
+the component order for each source and use one variable
+for each selected component. The two sources of each pair
+use the same reduced variable. The sign of the selected
+copy determines each original source's contribution to its
+reduced column.
+
+Any modular solution has a constant signed value on each
+component, so choosing the value of one source copy in each
+selected component recovers the original source values
+modulo the modulus. In the reverse direction, substitution
+gives the aggregated row coefficients exactly. Every row
+is included in the reduced matrix. In particular,
+components may meet several nonzero targets, larger
+zero-target rows still impose equations, and an inconsistent
+sign cycle can leave an equation with coefficient two.
+[Exact signed-pair reduction](../Proofs/TwoPowerCongruenceBalancedRelations.lean)
+
+The braid evaluator uses direct signed saddle entries,
+unit-leaf pruning, this collapse, and the support component
+solver. Lean verifies equality with the original canonical
+lower threshold.
+[Braid evaluator](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds, kernel replay, and permitted
+axiom audits passed. The bounded matrix examples include a
+balanced three-source component, an inconsistent cycle with
+threshold one, and four sources coupling two nonzero rows
+with threshold two. The last two examples each reduce to
+one variable. A multi-braid exact-threshold probe reached
+its nine-second limit.

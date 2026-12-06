@@ -633,6 +633,22 @@ theorem canonicalLowerCongruenceThresholdPruned_eq (b : Braid) (cutoff : Int) :
     canonicalLowerCongruenceThresholdPruned b cutoff = canonicalLowerCongruenceThreshold b cutoff :=
   TwoPowerCongruence.prunedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Compute the lower threshold with direct saddle entries, unit-leaf
+pruning, and collapse of signed pair relations. -/
+def canonicalLowerCongruenceThresholdBySignedPairs (b : Braid) (cutoff : Int) : Option Nat :=
+  TwoPowerCongruence.prunedSignedPairCollapseThreshold (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerCongruenceThresholdBySignedPairs_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerCongruenceThresholdBySignedPairs b cutoff = canonicalLowerCongruenceThreshold b cutoff := by
+  simp only [canonicalLowerCongruenceThresholdBySignedPairs,lowerSaddleMatrix_eq]
+  exact TwoPowerCongruence.prunedSignedPairCollapseThreshold_eq_threshold
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) (lowerMatrix_unit b cutoff)
+
+/-- Number of source variables after pruning and identifying the
+surviving signed pair relations. -/
+def canonicalLowerSignedPairSourceCount (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.prunedSignedPairColumnCount (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
 /-- States in the surviving lower rows, in the original order. -/
 def canonicalLowerPrunedTargets (b : Braid) (cutoff : Int) : List (State b.word) :=
   (TwoPowerCongruence.prunedIndices (lowerMatrix b cutoff) (lowerTarget b cutoff)).1.map

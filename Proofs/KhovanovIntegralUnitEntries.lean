@@ -71,23 +71,37 @@ private theorem integralSpecialization_basis_eq (s t : State word) :
   change ((states word).map (fun u => (if s == u then (1 : Int) else 0) * f u)).sum = f s
   simp only [entry,sum_delta_int (states word) (ConcreteCube.states_nodup word) s (mem_states s)]
 
+private def saddleEntryValue (i : Fin word.length) (s t : State word) : Int :=
+  if !s.bits i && (List.finRange word.length).all (fun j => t.bits j == raise s.bits i j) &&
+      preservesPassive i s t then
+    let a := BraidCubeDifferential.leftSource word i
+    let b := BraidCubeDifferential.rightSource word i
+    CubeSigns.edgeSign s.bits i * localRule (BarNatanConcreteSaddles.splitAt i s)
+      (s.color a) (s.color b) (t.color a) (t.color b)
+  else 0
+
+private theorem saddleEntryValue_eq (i : Fin word.length) (s t : State word) :
+    saddleEntryValue i s t = signedEdge i s t := by
+  classical
+  have bits : (List.finRange word.length).all (fun j => t.bits j == raise s.bits i j) = true ↔
+      t.bits = raise s.bits i := by
+    simp [List.all_eq_true,funext_iff]
+  unfold saddleEntryValue signedEdge
+  apply ite_cond_congr
+  apply propext
+  rw [Bool.and_eq_true_iff,Bool.and_eq_true_iff,bits,and_assoc]
+  cases s.bits i <;> simp
+
 /-- Evaluate one integral matrix entry directly from the signed
 saddles between its source and target. -/
 def integralSpecializationBasisEntry (s t : State word) : Int :=
-  ((List.finRange word.length).map fun i =>
-    (if BarNatanConcreteSaddles.edgeCoefficient FourTailFaces.saddleRule i s t
-      then CubeSigns.edgeSign s.bits i else 0) +
-    UnreducedCube.signedReducedCorrectionCoefficient i s t).sum
+  ((List.finRange word.length).map fun i => saddleEntryValue i s t).sum
 
 theorem integralSpecializationBasisEntry_eq (s t : State word) :
     integralSpecializationBasisEntry s t =
       RationalBarNatan.integralSpecialization (fun u => if s == u then 1 else 0) t := by
   rw [integralSpecialization_basis_eq,integralSpecializationBasisEntry]
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro i _
-  rw [signedEdge_eq_integral,count_ordinary]
-  split <;> simp
+  simp only [saddleEntryValue_eq]
 
 /-- Every nonzero entry comes from a single enabled saddle. -/
 theorem integralSpecialization_basis_of_nonzero (s t : State word)
