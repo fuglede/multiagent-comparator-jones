@@ -36,7 +36,26 @@ common form for further trace and closure arguments.
   scope and checks in the outcome.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean proves that a knot closure of a signed full twist of a proper
+four-strand power with Jones polynomial one has total writhe in
+`{-3, -1, 1, 3}`. When the writhe is `s = ±1`, the exponent is five.
+Centrality of the full twist gives a Markov-equivalent fifth power
+with seed writhe `5*s` and outer full-twist index `-2*s`.
+These are the public results in `Proofs/FourStrandTwistedPowerResidues.lean`.
+
+This reduces the writhe-one and writhe-minus-one portion of the
+four-strand power avenue to normalized fifth powers. Lean also gives
+modulo-five trace constraints and checks that one explicit normalized
+example, with seed `(sigma_1 sigma_2)^2 sigma_3`, has unknot closure.
+The classification of general normalized fifth-power closures and
+the writhe-three and writhe-minus-three cases remain open.
+
+The port has the same Lean sources and toolchain as the checked staging
+commit `900e9dec`. Using Lean 4.36.0, `leanchecker` replayed all thirteen
+changed modules against that staging build. The writhe, exponent,
+normalization, and trace-residue theorems use only `propext`,
+`Classical.choice`, and `Quot.sound`. Task lint and whitespace checks
+passed.
 
 ## Log
 - 2026-12-06 agent-braids: created
