@@ -343,6 +343,36 @@ theorem threshold_exponent_bound_of_active_blocks (a : Fin r → Fin c → Int) 
     le_fold_max_of_mem _ _ (List.mem_map_of_mem active)
   exact Nat.le_trans bound (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) columns))
 
+/-- If each active block has at most one column, a finite positive
+threshold is witnessed by a cross difference in an attaining block. -/
+theorem threshold_one_column_residual_of_active_blocks (a : Fin r → Fin c → Int)
+    (b : Fin r → Int) (width : activeSupportColumnCount a b ≤ 1)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (e : Nat) (finite : threshold r c a b = some e)
+    (positive : 0 < e) :
+    ∃ (i k : Fin r) (s : Fin c), b i ≠ 0 ∧
+      (2 : Int)^e ∣ a i s * b k - a k s * b i ∧
+      ¬ (2 : Int)^(e+1) ∣ a i s * b k - a k s * b i := by
+  obtain ⟨B,active,exactThreshold⟩ := exists_activeSupportBlock_of_finite_threshold a b e finite
+  have size := Nat.le_trans (le_fold_max_of_mem _ _ (List.mem_map_of_mem active :
+    (blockColumns c B).length ∈ (activeSupportBlocks a b).map fun C => (blockColumns c C).length)) width
+  have nonempty : (blockColumns c B).length ≠ 0 := by
+    intro empty
+    have bound := threshold_exponent_bound (blockMatrix a B) (blockTarget b B) 0 e (by
+      intro i
+      refine ⟨?_,fun s => ?_⟩
+      · rw [blockTarget_apply]
+        exact unitTarget _
+      · have := s.isLt
+        omega) exactThreshold
+    simp [empty] at bound
+    omega
+  obtain ⟨i,k,s,hi,divisible,fails⟩ := threshold_one_column_residual
+    (blockMatrix a B) (blockTarget b B) (by omega)
+    (fun i => by rw [blockTarget_apply]; exact unitTarget _) e exactThreshold positive
+  refine ⟨coordinate (blockRows r B) i,coordinate (blockRows r B) k,
+    coordinate (blockColumns c B) s, ?_⟩
+  simpa only [blockMatrix_apply,blockTarget_apply] using And.intro hi ⟨divisible,fails⟩
+
 /-- If each active block has at most two sources, a finite exponent
 above one is two and its attaining block contains a signed obstruction. -/
 theorem threshold_two_source_pattern_of_active_blocks (a : Fin r → Fin c → Int) (b : Fin r → Int)

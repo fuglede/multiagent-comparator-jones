@@ -649,6 +649,15 @@ surviving signed pair relations. -/
 def canonicalLowerSignedPairSourceCount (b : Braid) (cutoff : Int) : Nat :=
   TwoPowerCongruence.prunedSignedPairColumnCount (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Largest number of reduced variables in a block meeting the canonical
+target after unit-leaf pruning and signed pair collapse. -/
+def canonicalLowerSignedPairActiveSourceCount (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.prunedSignedPairActiveColumnCount (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
+/-- Largest number of surviving source states represented by one reduced variable. -/
+def canonicalLowerSignedPairMaxClassSize (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.prunedSignedPairMaxClassSize (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
 /-- States in the surviving lower rows, in the original order. -/
 def canonicalLowerPrunedTargets (b : Braid) (cutoff : Int) : List (State b.word) :=
   (TwoPowerCongruence.prunedIndices (lowerMatrix b cutoff) (lowerTarget b cutoff)).1.map
@@ -728,6 +737,18 @@ private theorem lowerMatrix_canonical_target_unique (b : Braid) (cutoff : Int)
     exact bk
   exact coordinates_injective ((ConcreteCube.states_nodup b.word).filter _)
     (IntegralIdempotents.integralSpecialization_canonical_target_unique (source s) (t j) (t k) jt kt pj pk)
+
+/-- With one reduced variable per active block, the largest surviving
+signed pair class bounds the full order of a finite positive obstruction. -/
+theorem canonicalLowerCongruenceThreshold_signedPair_order_bound (b : Braid) (cutoff : Int)
+    (width : canonicalLowerSignedPairActiveSourceCount b cutoff ≤ 1)
+    (e : Nat) (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (positive : 0 < e) :
+    2^e ≤ canonicalLowerSignedPairMaxClassSize b cutoff := by
+  simp only [canonicalLowerSignedPairActiveSourceCount,lowerSaddleMatrix_eq] at width
+  simp only [canonicalLowerSignedPairMaxClassSize,lowerSaddleMatrix_eq]
+  exact TwoPowerCongruence.threshold_order_bound_after_signedPair_collapse
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) width (lowerMatrix_unit b cutoff)
+    (lowerTarget_unit b cutoff) (lowerMatrix_canonical_target_unique b cutoff) e finite positive
 
 private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
     ¬ TwoPowerCongruence.MatrixTwoSourcePattern (lowerMatrix b cutoff) (lowerTarget b cutoff) := by
@@ -1143,6 +1164,29 @@ theorem positive_upper_order_two_of_two_sources_after_leaf_pruning (b : Braid) (
     positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
   have bound := canonicalLowerCongruenceThreshold_pruned_le_one b 2 e width finite
   have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- The positive exceptional order is two if each active block reduces
+to one variable and each signed pair class has at most three sources. -/
+theorem positive_upper_order_two_of_small_signedPair_classes (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (width : canonicalLowerSignedPairActiveSourceCount b 2 ≤ 1)
+    (size : canonicalLowerSignedPairMaxClassSize b 2 ≤ 3) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have bound := Nat.le_trans
+    (canonicalLowerCongruenceThreshold_signedPair_order_bound b 2 width e finite positive) size
+  have one : e = 1 := by
+    suffices ¬ 2 ≤ e by omega
+    intro two
+    have four : 4 ≤ 2^e := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) two
+    omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
 
 /-- Separated pair relations force the positive exceptional order

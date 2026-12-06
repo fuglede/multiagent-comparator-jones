@@ -325,9 +325,10 @@ private def projectToKey (groups : Components) (keys : List Nat)
   ⟨keys.idxOf (chosenIndex groups s),List.idxOf_lt_length_of_mem (valid s)⟩
 
 /-- Reduced variable assigned to an original source column. -/
-def signedPairSourceClass (a : Fin r → Fin c → Int) (b : Fin r → Int) (s : Fin c) :
-    Fin (signedPairColumnCount a b) :=
-  projectToKey (signBlocks a b) (columnKeys (signBlocks a b) c) (chosenIndex_mem a b) s
+def signedPairSourceClass (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    Fin c → Fin (signedPairColumnCount a b) :=
+  let groups := signBlocks a b
+  projectToKey groups (columnKeys groups c) (chosenIndex_mem a b)
 
 /-- The two sources of each zero-target pair use the same reduced
 variable. Their coefficients carry the signs of the chosen copies. -/
@@ -378,17 +379,19 @@ def signedPairCollapseMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int) :
   fun i j => dot (List.finRange c) (a i) (fun s =>
     if indices s = j then swaps s else 0)
 
+private theorem signedPairCollapseMatrix_apply (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (i : Fin r) (k : Fin (signedPairColumnCount a b)) :
+    signedPairCollapseMatrix a b i k = dot (List.finRange c) (a i) (fun s =>
+      if signedPairSourceClass a b s = k then chosenWeight (signBlocks a b) s else 0) := by
+  change dot (List.finRange c) (a i) (fun s =>
+    if tabulate (signedPairSourceClass a b) s = k then tabulate (chosenWeight (signBlocks a b)) s else 0) = _
+  simp only [tabulate_eq]
+
 private theorem dot_signedPairCollapseMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (i : Fin r) (y : Fin (signedPairColumnCount a b) → Int) :
     dot (List.finRange _) (signedPairCollapseMatrix a b i) y =
       dot (List.finRange c) (a i) (fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s)) := by
-  have entry : signedPairCollapseMatrix a b i = fun k => dot (List.finRange c) (a i) (fun s =>
-      if signedPairSourceClass a b s = k then chosenWeight (signBlocks a b) s else 0) := by
-    funext k
-    change dot (List.finRange c) (a i) (fun s =>
-      if tabulate (signedPairSourceClass a b) s = k then tabulate (chosenWeight (signBlocks a b)) s else 0) = _
-    simp only [tabulate_eq]
-  rw [entry]
+  rw [funext (signedPairCollapseMatrix_apply a b i)]
   exact dot_grouped_columns (signedPairSourceClass a b) (a i) (chosenWeight (signBlocks a b)) y
 
 /-- Collapsing the signed pair relations preserves solvability at every
@@ -444,6 +447,89 @@ theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (
   intro j
   rw [signedPairCollapseThreshold,componentThreshold_eq_threshold,← threshold_valid,← threshold_valid]
   exact signedPairCollapse_soluble_iff a b unitMatrix j
+
+/-- Number of original columns represented by a reduced variable. -/
+def signedPairClassSize (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (j : Fin (signedPairColumnCount a b)) : Nat :=
+  ((List.finRange c).map (signedPairSourceClass a b)).count j
+
+/-- Largest number of original columns represented by a reduced variable. -/
+def signedPairMaxClassSize (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let classes := (List.finRange c).map (signedPairSourceClass a b)
+  (((List.finRange (signedPairColumnCount a b)).map fun j => classes.count j).max?).getD 0
+
+theorem signedPairClassSize_le_max (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (j : Fin (signedPairColumnCount a b)) :
+    signedPairClassSize a b j ≤ signedPairMaxClassSize a b :=
+  List.le_max?_getD_of_mem (List.mem_map_of_mem (List.mem_finRange j))
+
+private theorem natAbs_masked_dot_le (xs : List (Fin c)) (f weight : Fin c → Int)
+    (group : Fin c → Fin d) (j : Fin d)
+    (fUnit : ∀ s, (f s).natAbs ≤ 1) (weightUnit : ∀ s, (weight s).natAbs ≤ 1) :
+    (dot xs f (fun s => if group s = j then weight s else 0)).natAbs ≤
+      (xs.filter fun s => group s == j).length := by
+  induction xs with
+  | nil => simp [dot]
+  | cons s xs ih =>
+    change (f s * (if group s = j then weight s else 0) +
+      dot xs f (fun t => if group t = j then weight t else 0)).natAbs ≤ _
+    by_cases same : group s = j
+    · simp only [List.filter_cons,beq_iff_eq,ite_eq_left same,List.length_cons]
+      have entry := Nat.mul_le_mul (fUnit s) (weightUnit s)
+      have bound := Int.natAbs_add_le (f s * weight s)
+        (dot xs f (fun t => if group t = j then weight t else 0))
+      rw [Int.natAbs_mul] at bound
+      omega
+    · simpa only [List.filter_cons,beq_iff_eq,ite_eq_right same,Int.mul_zero,Int.zero_add] using ih
+
+private theorem row_cross_unit (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (i k : Fin r) (s : Fin c) : (a i s * b k - a k s * b i).natAbs ≤ 1 := by
+  have left := Nat.mul_le_mul (unitMatrix i s) (unitTarget k)
+  have right := Nat.mul_le_mul (unitMatrix k s) (unitTarget i)
+  by_cases first : b i = 0
+  · simpa [first,Int.natAbs_mul] using left
+  by_cases second : b k = 0
+  · simpa [second,Int.natAbs_mul] using right
+  by_cases same : i = k
+  · simp [same]
+  by_cases entry : a i s = 0
+  · simpa [entry,Int.natAbs_mul] using right
+  have other : a k s = 0 := Classical.byContradiction fun nonzero =>
+    same (unique i k s first second entry nonzero)
+  simpa [other,Int.natAbs_mul] using left
+
+/-- When active reduced blocks have at most one variable and each original
+source meets at most one nonzero target, its class size bounds the full
+order of a finite positive obstruction. -/
+theorem exists_large_signedPair_class_of_finite (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (width : activeSupportColumnCount (signedPairCollapseMatrix a b) b ≤ 1)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    ∃ j, 2^e ≤ signedPairClassSize a b j := by
+  have collapsed := (componentThreshold_eq_threshold (signedPairCollapseMatrix a b) b).symm.trans
+    ((signedPairCollapseThreshold_eq_threshold a b unitMatrix).trans finite)
+  obtain ⟨i,k,j,_,divisible,fails⟩ :=
+    threshold_one_column_residual_of_active_blocks (signedPairCollapseMatrix a b) b width
+      unitTarget e collapsed positive
+  let residual := signedPairCollapseMatrix a b i j * b k - signedPairCollapseMatrix a b k j * b i
+  have nonzero : residual ≠ 0 := fun h =>
+    fails (show (2 : Int)^(e+1) ∣ residual by rw [h]; exact Int.dvd_zero _)
+  have order : 2^e ≤ residual.natAbs := Nat.le_of_dvd
+    (Nat.pos_of_ne_zero (fun h => nonzero (Int.natAbs_eq_zero.mp h)))
+    (by simpa only [Int.natAbs_pow,show (2 : Int).natAbs = 2 by decide] using
+      Int.natAbs_dvd_natAbs.mpr divisible)
+  refine ⟨j,Nat.le_trans order ?_⟩
+  dsimp only [residual]
+  rw [signedPairCollapseMatrix_apply,signedPairCollapseMatrix_apply,← dot_cross]
+  simpa only [signedPairClassSize,List.count_eq_length_filter,List.filter_map,List.length_map,
+    Function.comp_def] using
+    natAbs_masked_dot_le (List.finRange c) (fun s => a i s * b k - a k s * b i)
+      (chosenWeight (signBlocks a b)) (signedPairSourceClass a b) j
+      (row_cross_unit a b unitMatrix unitTarget unique i k)
+      (fun s => by unfold chosenWeight; split <;> decide)
 
 end Collapse
 

@@ -848,6 +848,95 @@ private theorem dot_single_entry {r c : Nat} (a : Matrix r c) (x : Fin c → Int
   rw [zeroDot]
   simp only [dot,Int.zero_mul,List.map_const',List.sum_replicate_int,Int.mul_zero,Int.add_zero]
 
+/-- Take a cross difference of two dot products with the same weights. -/
+theorem dot_cross (xs : List ι) (a b w : ι → Int) (u v : Int) :
+    dot xs (fun i => a i * v - b i * u) w = dot xs a w * v - dot xs b w * u := by
+  simp only [Int.mul_comm _ v,Int.mul_comm _ u,dot_sub,dot_scale]
+
+private theorem scalarCrossIdentity (p a b t x : Int) :
+    p * (b - a * x) - a * (t - p * x) = p * b - a * t := by
+  simp only [Int.mul_sub]
+  have same : p * (a * x) = a * (p * x) := by ac_rfl
+  omega
+
+private theorem soluble_iff_one_column_residual (j : Nat) (a : Matrix r c) (b : Fin r → Int)
+    (s : Fin c) (sole : ∀ t, t = s) (i : Fin r) (oddPivot : a i s % 2 = 1) :
+    Soluble j (List.finRange r) a b ↔
+      ∀ k, (2 : Int)^j ∣ a i s * b k - a k s * b i := by
+  have scalar (k : Fin r) (x : Fin c → Int) :
+      dot (List.finRange c) (a k) x = a k s * x s :=
+    dot_single_entry a x k s (fun t hn => (hn (sole t)).elim)
+  constructor
+  · rintro ⟨x,eq⟩ k
+    have atRow := eq k (List.mem_finRange k)
+    have atPivot := eq i (List.mem_finRange i)
+    rw [scalar] at atRow atPivot
+    rw [← scalarCrossIdentity (a i s) (a k s) (b k) (b i) (x s)]
+    exact Int.dvd_sub (Int.dvd_mul_of_dvd_right atRow) (Int.dvd_mul_of_dvd_right atPivot)
+  · intro residual
+    let q := inverse (a i s) j
+    let x := q * b i
+    have atPivot : (2 : Int)^j ∣ b i - a i s * x := by
+      have identity : b i - a i s * x = (1 - q * a i s) * b i := by
+        rw [Int.sub_mul,Int.one_mul]
+        congr 1
+        dsimp only [x]
+        ac_rfl
+      rw [identity]
+      exact Int.dvd_mul_of_dvd_left (inverse_spec _ oddPivot j)
+    refine ⟨fun _ => x,fun k _ => ?_⟩
+    rw [scalar,← odd_mul_dvd j _ _ oddPivot]
+    have cross := residual k
+    rw [← scalarCrossIdentity (a i s) (a k s) (b k) (b i) x] at cross
+    simpa only [Int.sub_add_cancel] using
+      (Int.dvd_add cross (Int.dvd_mul_of_dvd_right (b := a k s) atPivot))
+
+/-- In a one-column system with unit targets and finite positive threshold,
+two rows give a cross difference divisible precisely up to that threshold. -/
+theorem threshold_one_column_residual (a : Matrix r c) (b : Fin r → Int) (width : c = 1)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (e : Nat) (finite : threshold r c a b = some e)
+    (positive : 0 < e) :
+    ∃ (i k : Fin r) (s : Fin c), b i ≠ 0 ∧
+      (2 : Int)^e ∣ a i s * b k - a k s * b i ∧
+      ¬ (2 : Int)^(e+1) ∣ a i s * b k - a k s * b i := by
+  classical
+  have nonzero : ∃ i, b i ≠ 0 := by
+    apply Classical.byContradiction
+    intro absent
+    have unlimited := (threshold_none_iff r c a b).mpr
+      ⟨1,fun _ => 0,by decide,fun i _ => by
+        have zero : b i = 0 := Classical.byContradiction fun h => absent ⟨i,h⟩
+        simp [dot,zero,List.map_const',List.sum_replicate_int]⟩
+    rw [unlimited] at finite
+    contradiction
+  obtain ⟨i,hi⟩ := nonzero
+  let s : Fin c := ⟨0,by omega⟩
+  have sole (t : Fin c) : t = s := Fin.ext (by have := t.isLt; change t.val = 0; omega)
+  have atOne := (threshold_valid 1 r c a b).mpr (by rw [finite]; exact positive)
+  obtain ⟨x,eq⟩ := atOne
+  have parity := eq i (List.mem_finRange i)
+  rw [dot_single_entry a x i s (fun t hn => (hn (sole t)).elim),Int.pow_one] at parity
+  have oddPivot : a i s % 2 = 1 := by
+    apply Classical.byContradiction
+    intro notOdd
+    have evenPivot : a i s % 2 = 0 := by
+      have lower := Int.emod_nonneg (a i s) (by decide : (2 : Int) ≠ 0)
+      have upper := Int.emod_lt_of_pos (a i s) (by decide : (0 : Int) < 2)
+      omega
+    have evenProduct : (2 : Int) ∣ a i s * x s :=
+      Int.dvd_mul_of_dvd_left (Int.dvd_iff_emod_eq_zero.mpr evenPivot)
+    have evenTarget : (2 : Int) ∣ b i := by
+      simpa only [Int.sub_add_cancel] using Int.dvd_add parity evenProduct
+    have even := Int.dvd_iff_emod_eq_zero.mp evenTarget
+    have small := unitTarget i
+    omega
+  have endpoint := (threshold_eq_some_iff e r c a b).mp finite
+  have atEnd := (soluble_iff_one_column_residual e a b s sole i oddPivot).mp endpoint.1
+  have afterEnd : ¬ ∀ k, (2 : Int)^(e+1) ∣ a i s * b k - a k s * b i :=
+    fun all => endpoint.2 ((soluble_iff_one_column_residual (e+1) a b s sole i oddPivot).mpr all)
+  obtain ⟨k,hk⟩ := Classical.not_forall.mp afterEnd
+  exact ⟨i,k,s,hi,atEnd k,hk⟩
+
 /-- Grouping weighted columns by a finite index gives the dot product
 of the original row with the pulled-back vector. -/
 theorem dot_grouped_columns (group : Fin c → Fin d) (a scale : Fin c → Int) (y : Fin d → Int) :

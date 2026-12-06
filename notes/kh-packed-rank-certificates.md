@@ -1784,3 +1784,34 @@ threshold one, and four sources coupling two nonzero rows
 with threshold two. The last two examples each reduce to
 one variable. A multi-braid exact-threshold probe reached
 its nine-second limit.
+
+## Order bound for one variable per active block
+
+Suppose each support component meeting a nonzero canonical
+target has at most one variable after pruning and signed pair
+collapse. In a component attaining a finite positive threshold
+`e`, a row with nonzero target has odd coefficient because the
+system is soluble modulo two. Inverting that coefficient modulo
+`2^j` shows that solvability at exponent `j` is equivalent to
+divisibility of every cross difference by `2^j`. One cross
+difference is therefore divisible by `2^e` and fails divisibility
+by `2^(e+1)`.
+[One-column obstruction](../Proofs/TwoPowerCongruenceSolver.lean)
+
+Each surviving source contributes at most one in absolute
+value to this cross difference. This uses the unit bounds
+and the fact that a source meets at most one nonzero canonical
+target. The signed pair class supporting the cross difference
+therefore has at least `2^e` surviving source states. In the
+positive width-four discrepancy, the exceptional order is two
+if each active component reduces to one variable and every
+class has size at most three.
+[Braid order bound](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Lean 4.36.0 checked the affected modules and mirror dependents.
+Kernel replay and axiom checks passed. Bounded Lean evaluations
+checked class sizes two, three, and four, and the direct braid
+counts on a negative stabilization. For the four-source example,
+a Lean proof gives a solution modulo four and a contradiction
+modulo eight. Its only reduced variable represents all four
+surviving sources, attaining the bound.

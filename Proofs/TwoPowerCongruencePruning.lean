@@ -410,6 +410,44 @@ theorem prunedSignedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → 
     (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))
   exact exactCollapse.trans (pruned_threshold_reduced a b)
 
+/-- Largest number of reduced variables in an active block after
+unit-leaf pruning and signed pair collapse. -/
+def prunedSignedPairActiveColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let core := prunedIndices a b
+  let target := b ∘ selected core.1
+  activeSupportColumnCount (signedPairCollapseMatrix (restrictMatrix a core.1 core.2) target) target
+
+/-- Largest number of surviving sources identified into one signed pair class. -/
+def prunedSignedPairMaxClassSize (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let core := prunedIndices a b
+  signedPairMaxClassSize (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+/-- For a unit system whose sources each meet at most one nonzero target,
+one variable per active reduced block bounds the finite positive order
+by the largest surviving signed pair class. -/
+theorem threshold_order_bound_after_signedPair_collapse (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (width : prunedSignedPairActiveColumnCount a b ≤ 1)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    2^e ≤ prunedSignedPairMaxClassSize a b := by
+  let core := prunedIndices a b
+  let restricted := restrictMatrix a core.1 core.2
+  let target := b ∘ selected core.1
+  have uniqueRestricted i k s (bi : target i ≠ 0) (bk : target k ≠ 0)
+      (ai : restricted i s ≠ 0) (ak : restricted k s ≠ 0) : i = k := by
+    have same := unique (selected core.1 i) (selected core.1 k) (selected core.2 s) bi bk ai ak
+    have nd : core.1.Nodup := (peel_nodup (List.finRange r) (List.finRange c) a b
+      (List.nodup_finRange _) (List.nodup_finRange _)).1
+    have indices := congrArg core.1.idxOf same
+    simp only [selected_eq,nd.idxOf_getElem] at indices
+    exact Fin.ext indices
+  obtain ⟨j,bound⟩ := exists_large_signedPair_class_of_finite restricted target width
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))
+    (fun i => unitTarget (selected core.1 i)) uniqueRestricted e
+    ((pruned_threshold_reduced a b).trans finite) positive
+  exact Nat.le_trans bound (signedPairClassSize_le_max restricted target j)
+
 private theorem pruned_soluble_of_soluble (j : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (soluble : Soluble j (List.finRange r) a b) :
     let core := prunedIndices a b
