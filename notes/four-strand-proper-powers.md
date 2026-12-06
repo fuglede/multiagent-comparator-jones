@@ -341,3 +341,34 @@ The finite check runs in the Lean kernel in nine groups split by the
 first two generator indices. The module compiled with Lean 4.36.0.
 Both public theorems use only the Comparator-permitted axioms.
 Targeted kernel replay, task lint, and whitespace checks passed.
+
+## Exact characteristic polynomial for the writhe-one seed
+
+For a normalized writhe-one unit-Jones knot, the three-dimensional
+Burau trace of its writhe-five seed is exactly `-t^2`, coefficient by
+coefficient over the integers. At regular rational parameters its
+characteristic polynomial is `(x + t^2)(x^2 + t^3)`. There is no bound
+on seed length or crossing signs in this result.
+
+Write `t = u^5` and scale the seed matrix by `u^(-8)`, so its fifth
+power is the Burau matrix of the normalized representative. Its three
+characteristic coefficients are `u^(-8) T(u^5)`, `-u^9 T(u^(-5))`,
+and `-u`, where `T` is the standard seed trace. The first two occupy
+distinct exponent classes modulo five. The determinant of the identity
+minus the fifth power is `u^(-5) + 1 + u^5 + u^10` by the small-writhe
+determinant formula.
+
+The fifth Newton sums express this determinant in the three seed
+coefficients. At five times the largest degree of the first two
+coefficients, only their unmixed fifth powers can contribute if that
+degree exceeds two. Their disjoint exponent classes preclude
+cancellation. Thus both reindexed traces have degree at most two.
+The ordinary and reciprocal bounds force the seed trace to be a
+single term in degree two, and the determinant coefficient in degree
+ten forces its coefficient to be minus one. The characteristic
+factorization follows from reciprocity and the seed writhe.
+
+The Laurent degree bounds and matrix identities compiled and passed
+targeted kernel replay at Lean 4.36.0. The residue module still
+compiles. The public trace and characteristic polynomial theorems use
+only Comparator-permitted axioms.

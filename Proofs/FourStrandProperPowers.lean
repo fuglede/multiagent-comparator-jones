@@ -1776,7 +1776,8 @@ private theorem foldedMatrix_fullTwistAt (t : Rat) (ht : t ≠ 0) (s : Sign) :
   rw [foldedBurauWord_fullTwist_basis t ht]
   by_cases same : i=j <;> simp [same, supported]
 
-private theorem evaluate_fullTwistTracePolynomials (t : Rat) (ht : t ≠ 0)
+/-- Integral full twists scale the two Burau trace blocks by their central monomials. -/
+theorem evaluate_fullTwistTracePolynomials (t : Rat) (ht : t ≠ 0)
     (w : BraidWord 3) (m : Int) :
     evaluate t (standardTracePolynomial (addSignedFullTwists m w)) = t^(4*m)*evaluate t (standardTracePolynomial w) ∧
       evaluate t (foldedTracePolynomial (addSignedFullTwists m w)) = t^(6*m)*evaluate t (foldedTracePolynomial w) := by
