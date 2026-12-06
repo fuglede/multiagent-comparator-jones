@@ -15,8 +15,8 @@ Lean proves that the outgoing slice captures the full differential of
 the cycle and that the incoming slice spans the projection of all
 boundaries to \((p,q)\). Acceptance thus forces \((p,q)\) to occur in
 `homologyDegrees`. `findDegreeCycleObstruction` can generate a mask
-for a supplied cycle by column elimination, and Lean proves that each
-returned mask passes the checker.
+for a supplied cycle by column elimination. Lean proves that each returned
+mask passes the checker and that a mask is found whenever one can pass.
 
 `checkDegreeCyclePair` verifies two cycles in one bidegree and requires
 the first functional to vanish on the second cycle. Their classes are

@@ -153,6 +153,21 @@ theorem findDegreeCycleObstruction_verified (b : Braid) (degree : Int × Int) (i
     exact (checkObstruction_correct _ _ _).mpr (findObstruction_sound certificate)
   next => cases found
 
+theorem findDegreeCycleObstruction_isSome (b : Braid) (degree : Int × Int) (indices : List Nat) :
+    (findDegreeCycleObstruction b degree indices).isSome = true ↔
+      ∃ dual, checkDegreeCycle b degree indices dual = true := by
+  constructor
+  · intro found
+    cases result : findDegreeCycleObstruction b degree indices with
+    | none => simp [result] at found
+    | some dual => exact ⟨dual, findDegreeCycleObstruction_verified b degree indices result⟩
+  · rintro ⟨dual, accepted⟩
+    obtain ⟨closed, obstruction⟩ := Bool.and_eq_true_iff.mp accepted
+    have outside := not_inSpan_of_separates ((checkObstruction_correct _ _ _).mp obstruction)
+    have absent : contains (incomingColumns b degree) (degreeMask b degree indices) = false :=
+      Bool.eq_false_iff.mpr (fun hit => outside ((contains_correct _ _).mp hit))
+    simp [findDegreeCycleObstruction, closed, findObstruction_isSome, absent]
+
 private theorem checkedCycle_properties (b : Braid) (degree : Int × Int) (indices : List Nat) (dual : Nat)
     (accepted : checkDegreeCycle b degree indices dual = true) :
     (LinearizedCube.complex b.word).d (degreeCochain b degree indices) = zero ∧
