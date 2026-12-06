@@ -14,17 +14,6 @@ open ResolutionColumnInterval
 open ResolutionComponents (closedEdges)
 open scoped Classical
 
-private theorem cornerRows_map (word : BraidWord n) (base : Bool) :
-    cornerRows word base = word.map (smoothingRow base) := by
-  have mapped : word.map (smoothingRow base) =
-      List.ofFn (fun i : Fin word.length => smoothingRow base word[i.val]) := by
-    change _ = List.ofFn (smoothingRow base ∘ fun i : Fin word.length => word[i.val])
-    rw [← List.map_ofFn, List.ofFn_getElem]
-  rw [cornerRows, ConcreteCube.rows, orientedRows, List.map_ofFn, mapped]
-  congr 1
-  funext i
-  cases h : word[i.val].sign <;> cases base <;> simp [atCrossing, smoothingRow, toRouting, h]
-
 /-- Every crossing is a loop when the corner resolution has one circle. -/
 theorem all_corner_loops_of_circleCount_eq_one (b : Braid) (base : Bool)
     (single : componentCount (cornerRows b.word base) = 1) :

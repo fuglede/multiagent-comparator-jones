@@ -254,34 +254,6 @@ private theorem project_surjective (low : Rows left) (high : Rows right)
       exact ⟨_, lift (c + 1) (by omega), by
         simp [project, collapseSeam, shared, show ¬ c + 1 < left by omega, show c + 1 ≠ left by omega]⟩
 
-private theorem small_count_of_connected (rs : Rows n)
-    (conn : ∀ x ∈ closedVertices n rs.length, Connected (closedEdges rs) (0,0) x) :
-    componentCount rs = 1 := by
-  obtain ⟨b, hb, mark, _⟩ := marked_vertex_unique_block rs
-  have flat := closedComponents_flatten_perm rs
-  have nd := flat.nodup_iff.mpr (closedVertices_nodup n rs.length)
-  have every (a : List Vertex) (ha : a ∈ closedComponents rs) : a = b := by
-    obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ (closedComponents_nonempty ha)
-    have hxGrid := flat.mem_iff.mp (List.mem_flatten.mpr ⟨a, ha, hx⟩)
-    have markGrid : (0,0) ∈ closedVertices n rs.length := by simp [mem_closedVertices]
-    obtain ⟨d, hd, hm, hdx⟩ := (closedComponents_connected rs markGrid).mpr (conn x hxGrid)
-    exact (component_eq_of_mem _ nd ha hd hx hdx).trans (component_eq_of_mem _ nd hd hb hm mark)
-  have one : closedComponents rs = [b] := by
-    cases h : closedComponents rs with
-    | nil => simp [h] at hb
-    | cons a rest =>
-      have ab := every a (by simp [h])
-      subst a
-      rw [h, List.flatten_cons, List.nodup_append] at nd
-      cases rest with
-      | nil => rfl
-      | cons c tail =>
-        have cb := every c (by simp [h])
-        subst c
-        exact (nd.2.2 (0,0) mark (0,0) (by simp [mark]) rfl).elim
-  rw [← closedComponents_length, one]
-  rfl
-
 /-- The overlap of two one-circle resolutions has one circle when
 a cap-and-cup seam joins the two circles into one. -/
 theorem count_overlap_one (low : Rows left) (high : Rows right)
@@ -289,7 +261,7 @@ theorem count_overlap_one (low : Rows left) (high : Rows right)
     (capOne : componentCount (rows .capCup low high) = 1) :
     componentCount (overlapRows low high) = 1 := by
   have one := crossed_count low high lowOne highOne capOne
-  apply small_count_of_connected
+  apply componentCount_eq_one_of_connected_to_mark
   intro v hv
   obtain ⟨x, hx, root⟩ := project_surjective low high (0,0) (by simp [mem_closedVertices])
   obtain ⟨y, hy, dest⟩ := project_surjective low high v hv

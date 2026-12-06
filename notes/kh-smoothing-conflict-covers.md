@@ -134,3 +134,32 @@ crossings at every generator and the same crossing excess.
 The added module, the reduction and its dependent detector passed
 targeted kernel replay with Lean 4.36.0. The axiom audit reported only
 the three Comparator-permitted axioms. Task lint passed.
+
+## Reduction of the unrestricted challenge to all-loop corners
+
+On three or more strands, successive rows of a smoothing share a through
+edge in at least one column. If every pair of adjacent vertices in each
+row were connected, the whole closure would have one circle. Any
+multi-circle smoothing therefore has adjacent vertices in distinct
+circles. Cycle their row to the top and insert a cancelling pair at
+their generator. For the prescribed corner, the first insertion has a
+cap and cup and the second is vertical. The first routing merges the
+two circles relative to the all-vertical insertion, which has the same
+circle count as the original corner.
+
+Iterating gives a Markov-equivalent presentation with one circle at
+either prescribed constant smoothing, while retaining the original
+width once it has at least three strands. A one-circle corner has all
+loops. The singleton reduction then gives an all-loop representative of
+a knot in which every generator occurs at least twice.
+[All-loop presentation](../Proofs/AllLoopRepresentative.lean)
+
+Consequently unrestricted Jones detection is equivalent to detection
+on repeated-generator all-loop words longer than twelve crossings
+whose corner conflict matrix has a nonzero two-by-two minor.
+[Equivalent remaining case](../Proofs/AllLoopCounterexampleReduction.lean)
+
+The two new modules, the reused helper proofs and the dependent detector
+compiled and passed targeted kernel replay with Lean 4.36.0. The axiom
+audit reported only the three Comparator-permitted axioms. Task lint
+passed. The equivalent remaining case is open.
