@@ -209,6 +209,28 @@ private theorem peel_nodup (rows : List (Fin r)) (cols : List (Fin c))
   · rename_i i s _ ih
     exact ih (rowDistinct.erase i) (colDistinct.erase s)
 
+private theorem peel_sizes_le (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (peel rows cols a b).1.length ≤ rows.length ∧ (peel rows cols a b).2.length ≤ cols.length := by
+  fun_induction peel rows cols a b
+  · exact ⟨Nat.le_refl _,Nat.le_refl _⟩
+  · rename_i rows cols i s found ih
+    exact ⟨Nat.le_trans ih.1 (List.erase_sublist (a := i) (l := rows)).length_le,
+      Nat.le_trans ih.2 (List.erase_sublist (a := s) (l := cols)).length_le⟩
+
+private theorem peel_size_lt_of_pivot (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) (i : Fin r) (s : Fin c)
+    (found : leafPivot rows cols a b = some (i,s)) :
+    (peel rows cols a b).1.length + (peel rows cols a b).2.length < rows.length + cols.length := by
+  obtain ⟨hi,hs,_,_⟩ := leafPivot_spec found
+  have smaller := peel_sizes_le (rows.erase i) (cols.erase s) a b
+  rw [peel,found]
+  change (peel (rows.erase i) (cols.erase s) a b).1.length +
+    (peel (rows.erase i) (cols.erase s) a b).2.length < rows.length + cols.length
+  rw [List.length_erase_of_mem hi,List.length_erase_of_mem hs] at smaller
+  have := List.length_pos_of_mem hi
+  omega
+
 private theorem peel_no_pivot (rows : List (Fin r)) (cols : List (Fin c))
     (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     let remaining := peel rows cols a b
@@ -388,6 +410,57 @@ private theorem pruned_threshold_reduced (a : Fin r → Fin c → Int) (b : Fin 
   let core := prunedIndices a b
   exact (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
     (prunedThreshold_eq_threshold a b)
+
+/-- Integer congruence data whose dimensions can change during reduction. -/
+structure CongruenceSystem where
+  rowCount : Nat
+  columnCount : Nat
+  matrix : Fin rowCount → Fin columnCount → Int
+  target : Fin rowCount → Int
+
+namespace CongruenceSystem
+
+def ofMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int) : CongruenceSystem :=
+  let packed := packSystem fun i => (a i,b i)
+  ⟨r,c,packed.1,packed.2⟩
+
+def size (system : CongruenceSystem) : Nat := system.rowCount + system.columnCount
+
+def threshold (system : CongruenceSystem) : Option Nat :=
+  TwoPowerCongruence.threshold system.rowCount system.columnCount system.matrix system.target
+
+theorem threshold_ofMatrix (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (ofMatrix a b).threshold = TwoPowerCongruence.threshold r c a b := by
+  rw [threshold,ofMatrix,packSystem_eq]
+
+def prune (system : CongruenceSystem) : CongruenceSystem :=
+  let core := prunedIndices system.matrix system.target
+  ⟨core.1.length,core.2.length,restrictMatrix system.matrix core.1 core.2,system.target ∘ selected core.1⟩
+
+theorem prune_threshold (system : CongruenceSystem) : system.prune.threshold = system.threshold :=
+  pruned_threshold_reduced system.matrix system.target
+
+theorem prune_size_le (system : CongruenceSystem) : system.prune.size ≤ system.size := by
+  have bounds := peel_sizes_le (List.finRange system.rowCount) (List.finRange system.columnCount)
+    system.matrix system.target
+  simpa only [prune,size,prunedIndices,List.length_finRange] using Nat.add_le_add bounds.1 bounds.2
+
+/-- Whether a unit leaf column or a zero-target unit leaf row can be removed. -/
+def hasUnitLeaf (system : CongruenceSystem) : Bool :=
+  (leafPivot (List.finRange system.rowCount) (List.finRange system.columnCount) system.matrix system.target).isSome
+
+theorem prune_size_lt_of_hasUnitLeaf (system : CongruenceSystem) (found : system.hasUnitLeaf = true) :
+    system.prune.size < system.size := by
+  unfold hasUnitLeaf at found
+  cases pivot : leafPivot (List.finRange system.rowCount) (List.finRange system.columnCount)
+      system.matrix system.target with
+  | none => simp [pivot] at found
+  | some p =>
+    rcases p with ⟨i,s⟩
+    simpa only [prune,size,prunedIndices,List.length_finRange] using
+      peel_size_lt_of_pivot _ _ system.matrix system.target i s pivot
+
+end CongruenceSystem
 
 /-- Peel unit leaves and use the transpose relations to combine rows. -/
 def prunedSignedRowThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=

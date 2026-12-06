@@ -390,6 +390,45 @@ private theorem projection_surjective (a : Fin r → Fin c → Int) (b : Fin r �
   change keys.idxOf (chosenIndex (signBlocks a b) s) = j.val
   rw [found,nd.idxOf_getElem _ lt]
 
+theorem signedPairColumnCount_le (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    signedPairColumnCount a b ≤ c := by
+  have subset : List.Subset (List.finRange (signedPairColumnCount a b))
+      ((List.finRange c).map (signedPairSourceClass a b)) := by
+    intro j _
+    obtain ⟨s,hs⟩ := projection_surjective a b j
+    exact List.mem_map.mpr ⟨s,List.mem_finRange s,hs⟩
+  simpa only [List.length_map,List.length_finRange] using
+    (List.nodup_finRange _).length_le_of_subset subset
+
+/-- A row that identifies two variables at every power of two. -/
+def IsOddPair (v : Fin c → Int) : Prop :=
+  ∃ s t, rowSources v = [s,t] ∧ (v s).natAbs = (v t).natAbs ∧ v s % 2 = 1
+
+theorem signedPairColumnCount_lt_of_zero_oddPair (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    {i : Fin r} (zero : b i = 0) (pair : IsOddPair (a i)) : signedPairColumnCount a b < c := by
+  obtain ⟨s,t,shape,magnitude,odd⟩ := pair
+  have same := signedPairSourceClass_eq_of_zero_pair a b i zero shape magnitude odd
+  have distinct : t ≠ s := by
+    have nd : (rowSources (a i)).Nodup := (List.nodup_finRange c).filter _
+    rw [shape] at nd
+    exact fun h => (List.nodup_cons.mp nd).1 (by simp [h])
+  let rest := (List.finRange c).erase s
+  have subset : List.Subset (List.finRange (signedPairColumnCount a b))
+      (rest.map (signedPairSourceClass a b)) := by
+    intro j _
+    obtain ⟨u,hu⟩ := projection_surjective a b j
+    by_cases removed : u = s
+    · refine List.mem_map.mpr ⟨t,(List.mem_erase_of_ne distinct).mpr (List.mem_finRange t),?_⟩
+      rw [removed,same] at hu
+      exact hu
+    · exact List.mem_map.mpr ⟨u,(List.mem_erase_of_ne removed).mpr (List.mem_finRange u),hu⟩
+  have le := (List.nodup_finRange _).length_le_of_subset subset
+  have length : rest.length = c-1 := by
+    simp only [rest,List.length_erase_of_mem (List.mem_finRange s),List.length_finRange]
+  rw [List.length_finRange,List.length_map,length] at le
+  have := s.isLt
+  omega
+
 private def signedPairLift (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (y : Fin (signedPairColumnCount a b) → Int) : Fin c → Int :=
   fun s => chosenWeight (signBlocks a b) s * y (signedPairSourceClass a b s)
@@ -532,6 +571,13 @@ private abbrev homogeneousTarget (n : Nat) : Fin n → Int := fun _ => 0
 abbrev signedRowCount (a : Fin r → Fin c → Int) : Nat :=
   signedPairColumnCount (transpose a) (homogeneousTarget c)
 
+theorem signedRowCount_le (a : Fin r → Fin c → Int) : signedRowCount a ≤ r :=
+  signedPairColumnCount_le (transpose a) (homogeneousTarget c)
+
+theorem signedRowCount_lt_of_column_oddPair (a : Fin r → Fin c → Int) {s : Fin c}
+    (pair : IsOddPair (fun i => a i s)) : signedRowCount a < r :=
+  signedPairColumnCount_lt_of_zero_oddPair (transpose a) (homogeneousTarget c) (i := s) rfl pair
+
 /-- Combine the equations and targets using the signed relations in
 the homogeneous transpose system. -/
 def signedRowSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
@@ -650,6 +696,18 @@ theorem signedPairCollapseThreshold_eq_threshold (a : Fin r → Fin c → Int) (
     (_unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) :
     signedPairCollapseThreshold a b = threshold r c a b :=
   oddSignedPairCollapseThreshold_eq_threshold a b
+
+/-- Packed system after identifying sources along signed pairs. -/
+def signedColumnSystem (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (Fin r → Fin (signedPairColumnCount a b) → Int) × (Fin r → Int) :=
+  signedPairPackedSystem a b
+
+theorem signedColumnSystem_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let reduced := signedColumnSystem a b
+    threshold _ _ reduced.1 reduced.2 = threshold r c a b := by
+  let reduced := signedColumnSystem a b
+  exact (componentThreshold_eq_threshold reduced.1 reduced.2).symm.trans
+    (oddSignedPairCollapseThreshold_eq_threshold a b)
 
 /-- Combine signed rows and then substitute the signed relations in the
 resulting zero-target equations. -/

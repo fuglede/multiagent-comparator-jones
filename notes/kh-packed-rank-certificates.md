@@ -2017,3 +2017,30 @@ between an odd relation and an even equation. The four braid
 probes retained their exact thresholds. Targeted builds with
 Lean 4.36.0, kernel replay, the axiom audit, and task lint
 passed.
+
+## Repeated sparse reduction
+
+Signed row and column reduction can expose new unit leaves.
+The saturating evaluator repeats all three reductions and
+accepts a pass only when the sum of the row and column
+counts decreases. Lean proves that the terminal system has
+no unit leaf, no odd two-entry column, and no odd two-entry
+row with zero target. The threshold is preserved and a
+second saturation returns the same system.
+[Termination and exactness](../Proofs/TwoPowerCongruenceSaturation.lean)
+
+The braid evaluator applies weighted incidence to the
+terminal system. When the check passes, a modular lift with
+modulus larger than the largest component target weight
+lifts rationally.
+[Saturated braid evaluator and lift](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+A five-row, four-column example fails the one-pass incidence
+check. After column reduction exposes an additional unit
+leaf, saturation leaves a three-row, one-column system
+that passes the check. The terminal target weight is two.
+Lean proves solubility modulo two and failure modulo four.
+The four braid probes retained their thresholds. The
+figure-eight still fails the incidence check at cutoff two.
+The focused Lean 4.36.0 builds, mirror-lift kernel replay,
+axiom audit, and task lint passed.

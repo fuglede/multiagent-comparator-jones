@@ -1,5 +1,5 @@
 import Proofs.KhovanovRankFiveUpperCongruence
-import Proofs.TwoPowerCongruencePruning
+import Proofs.TwoPowerCongruenceSaturation
 import Proofs.KhovanovCanonicalIncomingSigns
 
 /-! A finite certificate that the fixed canonical vector bounds
@@ -664,6 +664,20 @@ theorem canonicalLowerCongruenceThresholdBySignedRowsAndColumns_eq (b : Braid) (
   simp only [canonicalLowerCongruenceThresholdBySignedRowsAndColumns,lowerSaddleMatrix_eq]
   exact TwoPowerCongruence.prunedCombinedSignedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Compute the threshold after exhausting unit leaves and odd signed pairs. -/
+def canonicalLowerSaturatedThreshold (b : Braid) (cutoff : Int) : Option Nat :=
+  TwoPowerCongruence.saturatedThreshold (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerSaturatedThreshold_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerSaturatedThreshold b cutoff = canonicalLowerCongruenceThreshold b cutoff := by
+  simp only [canonicalLowerSaturatedThreshold,lowerSaddleMatrix_eq]
+  exact TwoPowerCongruence.saturatedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+/-- Incidence check on the saturated lower congruence system. -/
+def canonicalLowerSaturatedIncidenceProfile (b : Braid) (cutoff : Int)
+    (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
+  TwoPowerCongruence.saturatedIncidenceProfile (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff) baseExponent
+
 /-- Incidence check and absolute target weight after both signed reductions. -/
 def canonicalLowerCombinedSignedIncidenceProfile (b : Braid) (cutoff : Int)
     (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
@@ -845,6 +859,14 @@ theorem canonicalLowerCongruenceThreshold_combinedSigned_incidence_weight_bound 
     2^e ≤ (canonicalLowerCombinedSignedIncidenceProfile b cutoff (base+1)).maxTargetWeight := by
   simp only [canonicalLowerCombinedSignedIncidenceProfile,lowerSaddleMatrix_eq] at checked ⊢
   exact TwoPowerCongruence.threshold_combinedSigned_incidence_weight_bound_after_pruning
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) base checked e finite started
+
+theorem canonicalLowerCongruenceThreshold_saturated_incidence_weight_bound (b : Braid) (cutoff : Int)
+    (base : Nat) (checked : (canonicalLowerSaturatedIncidenceProfile b cutoff (base+1)).checked = true)
+    (e : Nat) (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (started : base+1 ≤ e) :
+    2^e ≤ (canonicalLowerSaturatedIncidenceProfile b cutoff (base+1)).maxTargetWeight := by
+  simp only [canonicalLowerSaturatedIncidenceProfile,lowerSaddleMatrix_eq] at checked ⊢
+  exact TwoPowerCongruence.threshold_saturated_incidence_weight_bound
     (lowerMatrix b cutoff) (lowerTarget b cutoff) base checked e finite started
 
 private theorem lowerMatrix_no_two_source_pattern (b : Braid) (cutoff : Int) :
@@ -1175,6 +1197,16 @@ theorem rationalCanonicalClassAbove_of_combinedSigned_incidence (b : Braid) (kno
     (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff :=
   rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff base _ weight
     (canonicalLowerCongruenceThreshold_combinedSigned_incidence_weight_bound b cutoff base checked) modular
+
+/-- An incidence check on the saturated system gives a rational lift
+when the modulus exceeds its absolute target weight. -/
+theorem rationalCanonicalClassAbove_of_saturated_incidence (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (base : Nat)
+    (checked : (canonicalLowerSaturatedIncidenceProfile b cutoff (base+1)).checked = true)
+    (weight : (canonicalLowerSaturatedIncidenceProfile b cutoff (base+1)).maxTargetWeight < 2^(base+1))
+    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff :=
+  rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff base _ weight
+    (canonicalLowerCongruenceThreshold_saturated_incidence_weight_bound b cutoff base checked) modular
 
 private theorem rank_five_width_four_filtration_agreement_of_oriented_lift
     (b : Braid) (knot : IsKnot b)
