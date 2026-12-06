@@ -83,6 +83,26 @@ def add (x y : FilteredPage d grade r q) : FilteredPage d grade r q :=
 
 theorem ofCycle_add (x y : PageCycle d grade r q) : ofCycle (x.add y) = add (ofCycle x) (ofCycle y) := rfl
 
+theorem zero_add (x : FilteredPage d grade r q) : add (zero d grade r q) x = x := by
+  refine Quotient.inductionOn x (fun u => ?_)
+  exact congrArg ofCycle (Subtype.ext (Pivot.zero_add u.val))
+
+theorem add_zero (x : FilteredPage d grade r q) : add x (zero d grade r q) = x := by
+  refine Quotient.inductionOn x (fun u => ?_)
+  exact congrArg ofCycle (Subtype.ext (Pivot.add_zero u.val))
+
+theorem add_self (x : FilteredPage d grade r q) : add x x = zero d grade r q := by
+  refine Quotient.inductionOn x (fun u => ?_)
+  exact congrArg ofCycle (Subtype.ext (Pivot.add_self u.val))
+
+theorem add_comm (x y : FilteredPage d grade r q) : add x y = add y x := by
+  refine Quotient.inductionOn₂ x y (fun u v => ?_)
+  exact congrArg ofCycle (Subtype.ext (Pivot.add_comm u.val v.val))
+
+theorem add_assoc (x y z : FilteredPage d grade r q) : add (add x y) z = add x (add y z) := by
+  refine Quotient.inductionOn₃ x y z (fun u v w => ?_)
+  exact congrArg ofCycle (Subtype.ext (Pivot.add_assoc u.val v.val w.val))
+
 theorem ofCycle_eq_iff (x y : PageCycle d grade r q) :
     ofCycle x = ofCycle y ↔ PageRelated x y :=
   ⟨fun eq => Quotient.exact eq, fun same => Quotient.sound same⟩
@@ -98,7 +118,7 @@ def differential (x : FilteredPage d grade r q) : FilteredPage d grade r (q+r) :
       refine ⟨Pivot.add (Pivot.add u.val v.val) (d.d w), close.lower (by omega), ?_⟩
       change Above grade (q+r+1)
         (Pivot.add (Pivot.add (d.d u.val) (d.d v.val)) (d.d (Pivot.add (Pivot.add u.val v.val) (d.d w))))
-      rw [d.map_add, d.map_add, d.square_zero, add_zero, add_self]
+      rw [d.map_add, d.map_add, d.square_zero, Pivot.add_zero, Pivot.add_self]
       exact above_zero _ _)
 
 theorem differential_square (x : FilteredPage d grade r q) :
@@ -111,6 +131,9 @@ theorem differential_add (x y : FilteredPage d grade r q) :
     differential (x.add y) = (differential x).add (differential y) := by
   refine Quotient.inductionOn₂ x y (fun u v => ?_)
   exact congrArg ofCycle (Subtype.ext (d.map_add u.val v.val))
+
+theorem differential_zero : differential (zero d grade r q) = zero d grade r (q+r) :=
+  congrArg ofCycle (Subtype.ext d.map_zero)
 
 end FilteredPage
 
