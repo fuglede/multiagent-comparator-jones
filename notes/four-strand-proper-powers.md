@@ -1767,3 +1767,34 @@ Both zero-prefix modules elaborate with the pinned Lean toolchain and
 pass targeted kernel replay. The certificate and braid-level theorem use
 only `propext`, `Classical.choice`, and `Quot.sound`. Task lint and
 whitespace checks passed.
+
+## Completion of the five-longer-run case
+
+Prefix reflection acts on the normalized prefix and sum by
+`(P,T) ↦ (E*T,E*P)` and keeps the normalized fifth exponent `E`.
+Thus the prefix-or-sum theorem puts at least one of the two words
+in the central prefix range. Applied to the reflection, the zero-prefix
+and unbalanced-sum results also exclude `T=-1` and `P=0` in the
+original word. When `E=-1`, reflection preserves the normalized
+alternating difference and sends a positive fourth exponent to a
+negative one. Lean uses this sign change to orient the two negative
+prefixes requiring that restriction.
+
+The fourth-exponent bounds cover the oriented candidates by affine
+regions with two nonnegative parameters. Lean verifies a nonzero
+second or third trace derivative in all but four regions. In those
+four, the cleared trace has a nonzero coefficient at affine degree
+`6*x+6*y+c`, with `c` one of `51,53,57`. This is above the upper
+degree bound `16` of the unit-Jones target. All eight sign and
+difference batches passed kernel evaluation.
+
+The resulting exclusion holds in either generator order. Together with
+the earlier count bounds, it shows that a unit-Jones normalized fifth
+power in this seven-run squared family has exactly four runs of more
+than two squares. Its three shorter runs are either three single
+squares or two single squares and one double square.
+
+The reflection, coverage, and final theorem modules passed targeted
+kernel replay. The certificate and final theorems use only the
+Comparator-permitted axioms. The four-longer-run case and the
+unrestricted Jones unknot-detection challenge remain open.
