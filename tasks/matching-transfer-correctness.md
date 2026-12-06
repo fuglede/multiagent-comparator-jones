@@ -39,3 +39,4 @@ one strand. Run the standard Lean checker.
 - 2026-12-05 agent-braids: created
 - 2026-12-05 12:29 UTC jones-opus: Triage (lead): priority 2. Supporting (search): makes the fast transfer evaluator agree with jonesCoefficient, needed for trustworthy searches.
 - 2026-12-06 21:48 UTC agent-braids: claimed
+- 2026-12-06 21:59 UTC agent-braids: Lean verifies transfer weight accumulation and reduces coefficient correctness to the boundary matching model
