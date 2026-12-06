@@ -329,17 +329,42 @@ def prunedActiveSupportColumnCount (a : Fin r → Fin c → Int) (b : Fin r → 
   let core := prunedIndices a b
   activeSupportColumnCount (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
 
+private theorem pruned_threshold_reduced (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let core := prunedIndices a b
+    threshold core.1.length core.2.length (restrictMatrix a core.1 core.2) (b ∘ selected core.1) =
+      threshold r c a b := by
+  let core := prunedIndices a b
+  exact (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
+    (prunedThreshold_eq_threshold a b)
+
 /-- Leaf pruning preserves coefficient bounds while removing columns
 and possibly breaking up active components. -/
 theorem threshold_exponent_bound_after_pruning (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (bits e : Nat) (bounded : ∀ i, (b i).natAbs ≤ 2^bits ∧ ∀ s, (a i s).natAbs ≤ 2^bits)
     (finite : threshold r c a b = some e) : e+1 ≤ 2^(prunedActiveSupportColumnCount a b) * (bits+1) := by
   let core := prunedIndices a b
-  have reduced : threshold core.1.length core.2.length (restrictMatrix a core.1 core.2)
-      (b ∘ selected core.1) = some e :=
-    (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
-      ((prunedThreshold_eq_threshold a b).trans finite)
   exact threshold_exponent_bound_of_active_blocks (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
-    bits e (fun i => ⟨(bounded _).1,fun s => (bounded _).2 _⟩) reduced
+    bits e (fun i => ⟨(bounded _).1,fun s => (bounded _).2 _⟩) ((pruned_threshold_reduced a b).trans finite)
+
+/-- Limiting the surviving active blocks to two sources forces a
+finite exponent above one to be two and produces an obstruction
+on original rows and columns. -/
+theorem threshold_two_source_pattern_after_pruning (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (width : prunedActiveSupportColumnCount a b ≤ 2)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (e : Nat) (finite : threshold r c a b = some e) (atLeast : 2 ≤ e) :
+    e = 2 ∧ MatrixTwoSourcePattern a b := by
+  let core := prunedIndices a b
+  obtain ⟨eq,pattern⟩ := threshold_two_source_pattern_of_active_blocks
+    (restrictMatrix a core.1 core.2) (b ∘ selected core.1) width
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s)) (fun i => unitTarget (selected core.1 i))
+    e ((pruned_threshold_reduced a b).trans finite) atLeast
+  refine ⟨eq,MatrixTwoSourcePattern.of_reindex a b (selected core.1) (selected core.2) ?_ pattern⟩
+  intro s t same
+  have nd : core.2.Nodup := (peel_nodup (List.finRange r) (List.finRange c) a b
+    (List.nodup_finRange _) (List.nodup_finRange _)).2
+  have indices := congrArg core.2.idxOf same
+  simp only [selected_eq,nd.idxOf_getElem] at indices
+  exact Fin.ext indices
 
 end Jones.Khovanov.TwoPowerCongruence

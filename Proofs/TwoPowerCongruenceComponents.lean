@@ -1,5 +1,5 @@
 import Proofs.ComponentGraph
-import Proofs.TwoPowerCongruenceSolver
+import Proofs.TwoPowerCongruenceTwoColumns
 
 /-! The bipartite graph of the nonzero matrix entries separates the
 congruence system into independent blocks. Only blocks meeting a
@@ -330,6 +330,33 @@ theorem threshold_exponent_bound_of_active_blocks (a : Fin r → Fin c → Int) 
   have columns : (blockColumns c B).length ≤ activeSupportColumnCount a b :=
     le_fold_max_of_mem _ _ (List.mem_map_of_mem active)
   exact Nat.le_trans bound (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) columns))
+
+/-- If each active block has at most two sources, a finite exponent
+above one is two and its attaining block contains a signed obstruction. -/
+theorem threshold_two_source_pattern_of_active_blocks (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (width : activeSupportColumnCount a b ≤ 2)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (e : Nat) (finite : threshold r c a b = some e) (atLeast : 2 ≤ e) :
+    e = 2 ∧ MatrixTwoSourcePattern a b := by
+  obtain ⟨B,active,exactThreshold⟩ := exists_activeSupportBlock_of_finite_threshold a b e finite
+  have size := Nat.le_trans (le_fold_max_of_mem _ _ (List.mem_map_of_mem active :
+    (blockColumns c B).length ∈ (activeSupportBlocks a b).map fun C => (blockColumns c C).length)) width
+  obtain ⟨exponent,pattern⟩ := threshold_two_source_pattern_of_columns (blockMatrix a B) (blockTarget b B)
+    size (fun i s => by rw [blockMatrix_apply]; exact unitMatrix _ _)
+    (fun i => by rw [blockTarget_apply]; exact unitTarget _) e exactThreshold atLeast
+  let rows := coordinate (blockRows r B)
+  let cols := coordinate (blockColumns c B)
+  have mEq : blockMatrix a B = fun i s => a (rows i) (cols s) := by
+    funext i s
+    exact blockMatrix_apply a B i s
+  have bEq : blockTarget b B = b ∘ rows := funext (blockTarget_apply b B)
+  rw [mEq,bEq] at pattern
+  refine ⟨exponent,MatrixTwoSourcePattern.of_reindex a b rows cols ?_ pattern⟩
+  intro s t same
+  have nd : (blockColumns c B).Nodup := (List.nodup_finRange c).filter _
+  have eq := congrArg (blockColumns c B).idxOf same
+  simp only [cols,coordinate,nd.idxOf_getElem] at eq
+  exact Fin.ext eq
 
 /-- At exponent at least two, a row with overlapping sources lies
 in a component containing a nonzero target. -/
