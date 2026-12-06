@@ -1254,11 +1254,47 @@ class in degree zero. Subtracting two such preimages gives a
 binary boundary, so their two integral classes agree. The
 positive discrepancy therefore has exactly one nonzero class
 killed by two in degree one. The binary basis also excludes
-classes killed by two outside degrees one and two. The degree-one
-two-primary exponent and possible degree-two torsion remain open.
+classes killed by two outside degrees one and two.
 [Integral upper-cut torsion](../Proofs/KhovanovRankFiveUpperCutTorsion.lean)
 
 The affected modules passed targeted builds and kernel replay in
 Lean 4.36.0, using only the permitted axioms. The small checks
 include cancellation on the unknot and an upper-cut class of
 exact order four in the five-generator example.
+
+## Two-primary upper cohomology
+
+A rational contraction of an acyclic upper cut gives a linear
+preimage map for all cycles in that cut. Clearing its matrix
+denominators yields one nonzero integer that annihilates the
+entire integral upper cohomology.
+[Linear preimages](../Proofs/KhovanovRationalAcyclicCut.lean)
+[Uniform annihilator](../Proofs/KhovanovRationalFiltrationScalarComparison.lean)
+
+If every integral cocycle in a homological degree reduces to a
+binary boundary, every class in that degree is divisible by two.
+Any even annihilator can then be halved, eventually giving an
+odd annihilator. The nonzero degree-one class killed by two
+precludes an odd annihilator. Hence the degree-one binary
+generator lifts to an integral upper cocycle. This rules out
+a nonzero class killed by two in degree two, and iteration
+rules out all two-primary torsion outside degree one.
+[Integral lift and degree restriction](../Proofs/KhovanovRankFiveUpperCutTorsion.lean)
+
+The uniform annihilator bounds the powers of two needed to
+kill the two-primary classes. Choose a degree-one class of
+maximal such order. Uniqueness of the class killed by two
+reduces the exponent of any other class after subtracting
+a suitable multiple of this generator. Lean proves that every
+two-primary class is a multiple of the generator and that
+the coefficients giving boundaries are precisely the multiples
+of its order. Thus the two-primary cohomology of the positive
+exceptional upper cut is cyclic in degree one, of order
+\(2^{k+1}\) for some \(k\ge0\). The value of \(k\) and the existence
+of a unit-Jones braid realizing the discrepancy remain open.
+[Cyclic group and its period](../Proofs/KhovanovRankFiveTwoPrimaryUpperCut.lean)
+
+The affected modules passed targeted builds, kernel replay,
+and the permitted-axiom audit in Lean 4.36.0. The small checks
+instantiate the uniform annihilator on the unknot and verify
+the class of order eight in the five-generator example.

@@ -16,6 +16,48 @@ def integralSupportedAbove (cutoff : Int) (z : State word → Int) : Prop :=
 def IntegralBoundsAbove (cutoff : Int) (z : State word → Int) : Prop :=
   ∃ w, integralSupportedAbove cutoff w ∧ integralSpecialization w = z
 
+theorem integralSpecialization_difference (v w : State word → Int) :
+    integralSpecialization (fun t => v t - w t) =
+      fun t => integralSpecialization v t - integralSpecialization w t := by
+  rw [show (fun t => v t - w t) = (fun t => v t + (-1) * w t) from funext (fun t => by omega),
+    integralSpecialization_add,integralSpecialization_scale]
+  funext t
+  change integralSpecialization v t + (-1) * integralSpecialization w t =
+    integralSpecialization v t - integralSpecialization w t
+  omega
+
+theorem IntegralBoundsAbove.mul {cutoff : Int} {z : State word → Int}
+    (bounds : IntegralBoundsAbove cutoff z) (m : Int) :
+    IntegralBoundsAbove cutoff (fun t => m * z t) := by
+  obtain ⟨v,high,hv⟩ := bounds
+  refine ⟨fun t => m * v t,?_,?_⟩
+  · intro t ht
+    change m * v t = 0
+    rw [high t ht,Int.mul_zero]
+  · rw [integralSpecialization_scale,hv]
+
+theorem IntegralBoundsAbove.add {cutoff : Int} {u z : State word → Int}
+    (first : IntegralBoundsAbove cutoff u) (second : IntegralBoundsAbove cutoff z) :
+    IntegralBoundsAbove cutoff (fun t => u t + z t) := by
+  obtain ⟨v,vHigh,hv⟩ := first
+  obtain ⟨w,wHigh,hw⟩ := second
+  refine ⟨fun t => v t + w t,?_,?_⟩
+  · intro t ht
+    change v t + w t = 0
+    rw [vHigh t ht,wHigh t ht,Int.zero_add]
+  · rw [integralSpecialization_add,hv,hw]
+
+theorem IntegralBoundsAbove.sub {cutoff : Int} {u z : State word → Int}
+    (first : IntegralBoundsAbove cutoff u) (second : IntegralBoundsAbove cutoff z) :
+    IntegralBoundsAbove cutoff (fun t => u t - z t) := by
+  obtain ⟨v,vHigh,hv⟩ := first
+  obtain ⟨w,wHigh,hw⟩ := second
+  refine ⟨fun t => v t - w t,?_,?_⟩
+  · intro t ht
+    change v t - w t = 0
+    rw [vHigh t ht,wHigh t ht,Int.sub_self]
+  · rw [integralSpecialization_difference,hv,hw]
+
 /-- Saturation at two of the boundaries of the integral subcomplex
 in quantum filtration at least `cutoff`. -/
 def upperBoundariesSaturatedAtTwo (word : BraidWord n) (cutoff : Int) : Prop :=
@@ -46,10 +88,11 @@ theorem rationalClassAbove_of_odd_integral_cycle (b : Braid) (cutoff : Int) (u :
     rw [vanishes] at odd
     contradiction
 
-private def projectHomological (i : Int) (v : State word → Int) (t : State word) : Int :=
+/-- Retain the component in the specified homological degree. -/
+def projectHomological (i : Int) (v : State word → Int) (t : State word) : Int :=
   if t.bidegree.1 = i then v t else 0
 
-private theorem integralSpecialization_projectHomological (i : Int) (v : State word → Int) :
+theorem integralSpecialization_projectHomological (i : Int) (v : State word → Int) :
     integralSpecialization (projectHomological i v) = projectHomological (i + 1) (integralSpecialization v) := by
   have cast (j : Int) (w : State word → Int) :
       rationalize (projectHomological j w) =
@@ -256,6 +299,55 @@ theorem integral_upper_cycle_boundary_multiple (b : Braid) (cutoff : Int)
         RationalFiltration.scale (a : Rat) (rationalize z) := by
       rw [rationalize_integralSpecialization, show rationalize w = RationalFiltration.scale (a : Rat) v from lift,
         (specializedDifferential b.word).map_scale, boundary]
+    funext t
+    apply Rat.intCast_inj.mp
+    simpa only [Rat.intCast_mul,rationalize,RationalFiltration.scale] using congrFun eq t
+
+/-- Clearing the entries of one rational preimage map gives a
+single nonzero integer that kills every upper-cut cohomology class. -/
+theorem exists_integral_upper_annihilator (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (acyclic : RationalFiltration.AcyclicAbove (fun s : State b.word => s.bidegree.2)
+      (specializedDifferential b.word) cutoff) :
+    ∃ a : Int, a ≠ 0 ∧ ∀ z : State b.word → Int, integralSupportedAbove cutoff z →
+      integralSpecialization z = (fun _ => 0) → IntegralBoundsAbove cutoff (fun t => a * z t) := by
+  obtain ⟨H,stays,preimage⟩ := exists_linear_upper_preimages b knot cutoff acyclic
+  let entries := (states b.word).flatMap (fun s => (states b.word).map (fun t => (s,t)))
+  have complete (p : State b.word × State b.word) : p ∈ entries :=
+    List.mem_flatMap.mpr ⟨p.1,mem_states _,List.mem_map.mpr ⟨p.2,mem_states _,rfl⟩⟩
+  obtain ⟨a,nonzero,M,entry⟩ := integral_multiple entries complete
+    (fun p => H (RationalFiltration.basisVector p.1) p.2)
+  refine ⟨a,nonzero,fun z high closed => ?_⟩
+  let w (t : State b.word) : Int := ((states b.word).map (fun s => z s * M (s,t))).sum
+  have lift : rationalize w = RationalFiltration.scale (a : Rat) (H (rationalize z)) := by
+    rw [← H.map_scale,H.by_columns (states b.word) mem_states (states_nodup _)]
+    funext t
+    change (((states b.word).map (fun s => z s * M (s,t))).sum : Rat) =
+      ((states b.word).map (fun s => ((a : Rat) * (z s : Rat)) * H (RationalFiltration.basisVector s) t)).sum
+    rw [IntegralRank.sum_intCast]
+    apply congrArg List.sum
+    apply List.map_congr_left
+    intro s _
+    have value : (M (s,t) : Rat) = (a : Rat) * H (RationalFiltration.basisVector s) t :=
+      congrFun entry (s,t)
+    rw [Rat.intCast_mul,value,← Rat.mul_assoc,Rat.mul_comm (z s : Rat) (a : Rat)]
+  have highRat : RationalFiltration.Filtered (fun s : State b.word => s.bidegree.2) cutoff (rationalize z) := by
+    intro t ht
+    change (z t : Rat) = 0
+    rw [high t ht,Rat.intCast_zero]
+  have closedRat : specializedDifferential b.word (rationalize z) = RationalFiltration.zero := by
+    rw [← rationalize_integralSpecialization,closed]
+    rfl
+  refine ⟨w,?_,?_⟩
+  · intro t ht
+    apply Rat.intCast_inj.mp
+    have read := congrFun lift t
+    change (w t : Rat) = (a : Rat) * H (rationalize z) t at read
+    rw [stays (rationalize z) t ht,Rat.mul_zero] at read
+    exact read
+  · have eq : rationalize (integralSpecialization w) =
+        RationalFiltration.scale (a : Rat) (rationalize z) := by
+      rw [rationalize_integralSpecialization,lift,(specializedDifferential b.word).map_scale,
+        preimage _ highRat closedRat]
     funext t
     apply Rat.intCast_inj.mp
     simpa only [Rat.intCast_mul,rationalize,RationalFiltration.scale] using congrFun eq t

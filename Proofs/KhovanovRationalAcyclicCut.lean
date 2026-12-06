@@ -388,4 +388,65 @@ theorem rationalClassAbove_of_acyclicBelow_modTwo (b : Braid) (knot : IsKnot b) 
       ⟨preimage, (C.sub_sub_cancel u.val (C.d preimage)).symm⟩
     exact fun eq => canonicalCycle_nonzero b.word (same.trans eq)
 
+open RationalFiltration (Linear Filtered zero add scale)
+
+ /-- On an acyclic rational upper cut, preimages of cycles can be
+chosen by one linear map that stays inside the cut. -/
+theorem exists_linear_upper_preimages (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (acyclic : RationalFiltration.AcyclicAbove (fun s : State b.word => s.bidegree.2)
+      (specializedDifferential b.word) cutoff) :
+    ∃ H : Linear (State b.word),
+      (∀ v, Filtered (fun s => s.bidegree.2) cutoff (H v)) ∧
+      ∀ z, Filtered (fun s => s.bidegree.2) cutoff z →
+        specializedDifferential b.word z = zero → specializedDifferential b.word (H z) = z := by
+  let A := CutState b cutoff true
+  let D := specializedDifferential b.word
+  let includeCut : Linear A (State b.word) := {
+    map := embedCut
+    map_add u v := by
+      funext t
+      by_cases inside : kept b cutoff true t <;> simp [embedCut,inside,add,Rat.zero_add]
+    map_scale a v := by
+      funext t
+      by_cases inside : kept b cutoff true t <;> simp [embedCut,inside,scale,Rat.mul_zero] }
+  let restrictCut : Linear (State b.word) A :=
+    ⟨fun v t => v t.val,fun _ _ => rfl,fun _ _ => rfl⟩
+  let d := restrictCut.comp (D.comp includeCut)
+  have inclHigh (v : A → Rat) : Filtered (fun s : State b.word => s.bidegree.2) cutoff (includeCut v) := by
+    intro t ht
+    exact dite_eq_right (fun test => (Int.not_lt_of_ge (kept_upper.mp test)) ht)
+  have roundtrip (z : State b.word → Rat) (high : Filtered (fun s => s.bidegree.2) cutoff z) :
+      includeCut (restrictCut z) = z :=
+    embedCut_restrict_eq (fun t miss => high t (Int.lt_of_not_ge (fun ge => miss (kept_upper.mpr ge))))
+  have chain (v : A → Rat) : includeCut (d v) = D (includeCut v) :=
+    roundtrip _ (specialized_preserves_quantum b knot cutoff _ (inclHigh v))
+  have square (v : A → Rat) : d (d v) = zero := by
+    change restrictCut (D (includeCut (d v))) = zero
+    rw [chain,specializedDifferential_square,restrictCut.map_zero]
+  have graded : RationalFiltration.Graded (fun _ : A => 0) (fun _ : A => 0) d := by
+    intro levels v supported t outside
+    have eq : v = zero := funext (fun x => supported x outside)
+    rw [eq,d.map_zero]
+    rfl
+  obtain ⟨c,_⟩ := RationalFiltration.exists_graded_contraction (cutStates b cutoff true)
+    cutStates_complete (cutStates_nodup b cutoff true) (fun _ => 0) d square graded
+  let H := includeCut.comp (c.homotopy.comp restrictCut)
+  refine ⟨H,fun v => inclHigh _,?_⟩
+  intro z high closed
+  let v := restrictCut z
+  have vClosed : d v = zero := by
+    change restrictCut (D (includeCut (restrictCut z))) = zero
+    rw [roundtrip z high,closed,restrictCut.map_zero]
+  obtain ⟨w,wHigh,bounds⟩ := acyclic z high closed
+  have reducedBoundary : d (restrictCut w) = v := by
+    change restrictCut (D (includeCut (restrictCut w))) = restrictCut z
+    rw [roundtrip w wHigh,bounds]
+  have proj : c.project v = zero := by
+    rw [← reducedBoundary,c.boundary]
+  have id := c.identity v
+  rw [vClosed, c.homotopy.map_zero,proj,RationalFiltration.add_zero,RationalFiltration.add_zero] at id
+  change D (includeCut (c.homotopy v)) = z
+  rw [← chain,id]
+  exact roundtrip z high
+
 end Jones.Khovanov.RationalBarNatan
