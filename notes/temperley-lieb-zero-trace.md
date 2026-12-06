@@ -353,3 +353,27 @@ and four-cycles. The first five palettes ran together in about twelve
 seconds. The four-cycle runs used separate batches by first sign mask.
 These are execution results and leave the Markov status of the
 signed-pass words open.
+
+## Detection for the five-strand signed-pass family
+
+`FiveStrandSignedPass.lean` proves that every signing of the four passes
+is a knot. Cycling the first pass turns `(a,b)` into `(b, complement a)`.
+Within at most three such rotations, both initial passes begin with
+a positive crossing. This reduces the Jones detection question for
+the 256 pairs of sign masks to the 64 pairs with positive starts.
+
+`FiveStrandSignedPassDetection.lean` certifies the packed Jones filter
+on those 64 pairs. Its 24 survivors share 14 fixed-width Artin replay
+sequences. Each replay reaches either a word of at most eleven crossings
+or a twelve-crossing word with a singleton generator. Collapsing that
+generator reaches the same eleven-crossing detection theorem. The
+replay search used distant-crossing exposures and gave priority to
+shorter words. Only the resulting sequences enter the proof.
+
+The final theorem proves that every word in this family with unit
+Jones coefficients is Markov equivalent to the unknot. Thus the family
+used for the permutation-coloring searches supplies no counterexample.
+The packed filter and replay checks compiled in about ten seconds.
+Targeted kernel replay and the axiom audit passed. The kernel also
+checked exact unit coefficients for `(1, 9)`, proved that word and its
+rotation are unknots, and rejected `(5, 5)` at bracket parameter two.
