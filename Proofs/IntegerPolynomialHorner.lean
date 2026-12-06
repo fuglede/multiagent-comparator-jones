@@ -313,5 +313,97 @@ theorem natAbs_lt_of_leadingDominates {p : HornerPolynomial} {x : Int} {radius :
   simp at point
   omega
 
+private theorem length_addCoefficients (p q : List Int) :
+    (addCoefficients p q).length = max p.length q.length := by
+  induction p generalizing q with
+  | nil => simp [addCoefficients]
+  | cons a p ih =>
+    cases q with
+    | nil => simp [addCoefficients]
+    | cons b q =>
+      simp only [addCoefficients,List.length_cons,ih]
+      omega
+
+private theorem length_mulCoefficients (p q : List Int) :
+    (mulCoefficients p q).length = if p.length=0 then 0 else p.length-1+max 1 q.length := by
+  induction p with
+  | nil => rfl
+  | cons a p ih =>
+    change (addCoefficients (scaleCoefficients a q) (0::mulCoefficients p q)).length = _
+    rw [length_addCoefficients]
+    simp only [scaleCoefficients,List.length_map,List.length_cons,ih]
+    by_cases empty : p.length=0 <;> simp [empty] <;> omega
+
+/-- Coefficient lengths for the polynomial operations, including any
+trailing zero coefficients. -/
+theorem coefficients_length_add (p q : HornerPolynomial) :
+    (p+q).coefficients.length = max p.coefficients.length q.coefficients.length :=
+  length_addCoefficients ..
+
+theorem coefficients_length_sub (p q : HornerPolynomial) :
+    (p-q).coefficients.length = max p.coefficients.length q.coefficients.length := by
+  change (addCoefficients p.coefficients (scaleCoefficients (-1) q.coefficients)).length = _
+  rw [length_addCoefficients]
+  simp [scaleCoefficients]
+
+theorem coefficients_length_mul (p q : HornerPolynomial) :
+    (p*q).coefficients.length = if p.coefficients.length=0 then 0
+      else p.coefficients.length-1+max 1 q.coefficients.length := length_mulCoefficients ..
+
+private def differenceQuotient (r : Int) : List Int → List Int
+  | [] => []
+  | [_] => []
+  | _::b::rest => evaluate r (b::rest) :: differenceQuotient r (b::rest)
+
+private theorem differenceQuotient_length (r : Int) (p : List Int) :
+    (differenceQuotient r p).length = p.length-1 := by
+  induction p with
+  | nil => rfl
+  | cons a p ih => cases p <;> simp_all [differenceQuotient]
+
+private theorem evaluate_sub (x r : Int) (p : List Int) :
+    evaluate x p-evaluate r p = (x-r)*evaluate x (differenceQuotient r p) := by
+  induction p with
+  | nil => simp [evaluate,differenceQuotient]
+  | cons a p ih =>
+    cases p with
+    | nil => simp [evaluate,differenceQuotient]
+    | cons b rest =>
+      change (a+x*evaluate x (b::rest))-(a+r*evaluate r (b::rest)) =
+        (x-r)*(evaluate r (b::rest)+x*evaluate x (differenceQuotient r (b::rest)))
+      calc
+        _ = (x-r)*evaluate r (b::rest)+x*(evaluate x (b::rest)-evaluate r (b::rest)) := by grind only
+        _ = _ := by rw [ih]; grind only
+
+private theorem eval_zero_of_interval (n : Nat) (p : List Int) (start : Int) (size : p.length ≤ n)
+    (zeros : ∀ i : Nat, i<n → evaluate (start+i) p=0) (x : Int) : evaluate x p=0 := by
+  induction n generalizing p start with
+  | zero =>
+    have empty : p=[] := List.length_eq_zero_iff.mp (by omega)
+    simp [empty,evaluate]
+  | succ n ih =>
+    let q := differenceQuotient start p
+    have qSize : q.length ≤ n := by rw [show q.length = p.length-1 from differenceQuotient_length ..]; omega
+    have first : evaluate start p=0 := by simpa using zeros 0 (by omega)
+    have tail (i : Nat) (hi : i<n) : evaluate (start+1+i) q=0 := by
+      have atNext := zeros (i+1) (by omega)
+      have next : start+1+(i : Int)=start+((i+1 : Nat) : Int) := by omega
+      have diff := evaluate_sub (start+1+i) start p
+      rw [next,atNext,first,Int.sub_self] at diff
+      have qZero := (Int.mul_eq_zero.mp diff.symm).resolve_left (by omega)
+      simpa only [← next] using qZero
+    have zero := ih q (start+1) qSize tail
+    have diff := evaluate_sub x start p
+    change evaluate x p-evaluate start p = (x-start)*evaluate x q at diff
+    simpa [first,zero] using diff
+
+/-- A polynomial that vanishes at as many consecutive integers as it
+has stored coefficients vanishes at every integer. -/
+theorem eval_eq_zero_of_initial (p : HornerPolynomial) (n : Nat) (size : p.coefficients.length ≤ n)
+    (zeros : ∀ i : Nat, i<n → p.eval i=0) (x : Int) : p.eval x=0 := by
+  apply eval_zero_of_interval n p.coefficients 0 size _ x
+  intro i hi
+  simpa [eval] using zeros i hi
+
 end HornerPolynomial
 end Jones

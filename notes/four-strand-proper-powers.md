@@ -1608,9 +1608,8 @@ lint, and whitespace checks passed.
 
 Write `B` and `F` for the normalized second and sixth exponents and
 `z` for the normalized alternating difference. For first-generator
-sum zero, the normalized third exponent is `-1-B`. The third-order
-transfer calculation in scratch gives the factor `6912*B*(B+1)`
-times the quadratic
+sum zero, the normalized third exponent is `-1-B`. Lean proves that
+the scaled third trace derivative is `6912*B*(B+1)` times the quadratic
 `-72*B^2+4*M*B-P`, where `M = 8*F^2-(30-4*z)*F-11-14*z` and
 `P = (F+1)*((26+12*z)*F+13+28*z)`.
 
@@ -1621,7 +1620,18 @@ strictly between consecutive squares starting at `M-30` or `M-43`,
 according to `z`. For `3 ≤ |F| < 1000`, the exact integer-root
 enumerator rejects all roots that meet the longer-run bounds.
 
-The stored third-order transfer reuses the value and first two
-derivatives from the existing second-order transfer. Lean verifies
-that it commutes with coefficient specialization. The symbolic
-trace factorization for the seven runs still needs a kernel proof.
+The stored transfer agrees with the nested-jet Burau derivative. To
+check the factorization, Lean computes coefficient lengths of eight
+and six in `B` and `F`. It checks the identity at the corresponding
+grid of consecutive integers for both common signs and both values
+of `z`. The consecutive-root theorem extends the equality to every
+integer pair. This avoids kernel reduction of the full symbolic
+matrix product.
+
+A unit-Jones candidate has zero third trace derivative. In the zero
+row, `B` and `B+1` are both nonzero by the longer-run bounds, so this
+would give a root of the excluded quadratic. The first-fourth
+representative `(0,3)` therefore has normalized first-generator sum
+two. Its sum-two row and the representatives `(0,4)` and `(1,4)`
+remain open. Targeted elaboration, kernel replay, the permitted-axiom
+audit, task lint, and whitespace checks passed.

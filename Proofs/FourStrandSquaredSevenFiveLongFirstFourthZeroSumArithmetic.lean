@@ -20,6 +20,15 @@ def fiveLongFirstFourthZeroSumQuadratic [Add K] [Sub K] [Mul K]
     (k : Int → K) (z : Int) (b f : K) : K :=
   k (-72)*b*b+k 4*(slope k z f)*b-constant k z f
 
+/-- Coefficient specialization of the zero-sum quadratic. -/
+theorem map_fiveLongFirstFourthZeroSumQuadratic [Add A] [Sub A] [Mul A] [Add K] [Sub K] [Mul K]
+    (map : A → K) (cA : Int → A) (cK : Int → K) (map_const : ∀ n, map (cA n) = cK n)
+    (map_add : ∀ x y, map (x+y) = map x+map y) (map_sub : ∀ x y, map (x-y) = map x-map y)
+    (map_mul : ∀ x y, map (x*y) = map x*map y) (z : Int) (b f : A) :
+    map (fiveLongFirstFourthZeroSumQuadratic cA z b f) =
+      fiveLongFirstFourthZeroSumQuadratic cK z (map b) (map f) := by
+  simp only [fiveLongFirstFourthZeroSumQuadratic,slope,constant,map_const,map_add,map_sub,map_mul]
+
 private theorem no_between_squares (lo n : Int) (pos : 0 ≤ lo)
     (lower : lo*lo < n*n) (upper : n*n < (lo+1)*(lo+1)) : False := by
   let r : Int := n.natAbs
