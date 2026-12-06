@@ -131,10 +131,6 @@ private theorem erasedRowDot_zero {cols : List (Fin c)} {s : Fin c}
   rw [List.map_congr_left allZero]
   simp [List.map_const', List.sum_replicate_int]
 
-private theorem dvds_iff_of_unit {z : Int} (isUnit : z = 1 ∨ z = -1) (m x : Int) :
-    (m ∣ z * x) ↔ m ∣ x := by
-  rcases isUnit with rfl | rfl <;> simp [Int.neg_one_mul,Int.dvd_neg]
-
 private theorem leafColumn_remove {rows : List (Fin r)} {cols : List (Fin c)}
     {a : Fin r → Fin c → Int} {b : Fin r → Int} {i : Fin r} {s : Fin c}
     (m : Int) (rowDistinct : rows.Nodup) (colDistinct : cols.Nodup) (hs : s ∈ cols)
@@ -159,31 +155,60 @@ private theorem leafColumn_remove {rows : List (Fin r)} {cols : List (Fin c)}
       · simp [y,negative,Int.neg_one_mul]
     · simpa [zero k hk same] using sol k ((List.mem_erase_of_ne same).mpr hk)
 
+private def affineTarget (a : Fin r → Fin c → Int) (b : Fin r → Int) (i : Fin r) (s : Fin c) : Fin r → Int :=
+  let value := a i s * b i
+  fun k => b k - a k s * value
+
+private theorem unit_involution {z : Int} (isUnit : z = 1 ∨ z = -1) (x : Int) : z * (z*x) = x := by
+  rcases isUnit with rfl | rfl <;> simp
+
+private theorem leafRow_remove {rows : List (Fin r)} {cols : List (Fin c)}
+    {a : Fin r → Fin c → Int} {b : Fin r → Int} {i : Fin r} {s : Fin c}
+    (m : Int) (colDistinct : cols.Nodup) (hi : i ∈ rows) (hs : s ∈ cols)
+    (isUnit : a i s = 1 ∨ a i s = -1) (zero : ∀ t ∈ cols, t ≠ s → a i t = 0) :
+    Equations m rows cols a b ↔ Equations m (rows.erase i) (cols.erase s) a (affineTarget a b i s) := by
+  let value := a i s * b i
+  constructor
+  · rintro ⟨x,sol⟩
+    have pivot := sol i hi
+    rw [residual_split hs,erasedRowDot_zero colDistinct x zero,Int.sub_zero] at pivot
+    have pivotScaled := Int.dvd_mul_of_dvd_right (b := a i s) pivot
+    rw [Int.mul_sub,unit_involution isUnit] at pivotScaled
+    have delta : m ∣ x s - value := by
+      change m ∣ value - x s at pivotScaled
+      simpa only [Int.neg_sub] using Int.dvd_neg.mpr pivotScaled
+    refine ⟨x,fun k hk => ?_⟩
+    have before := sol k (List.mem_of_mem_erase hk)
+    rw [residual_split hs] at before
+    have after := Int.dvd_add before (Int.dvd_mul_of_dvd_right (b := a k s) delta)
+    change m ∣ b k - a k s * value - dot (cols.erase s) (a k) x
+    rw [Int.mul_sub] at after
+    rwa [show b k - dot (cols.erase s) (a k) x - a k s * x s + (a k s * x s - a k s * value) =
+      b k - a k s * value - dot (cols.erase s) (a k) x by omega] at after
+  · rintro ⟨x,sol⟩
+    let y : Fin c → Int := fun t => if t = s then value else x t
+    refine ⟨y,fun k hk => ?_⟩
+    rw [residual_split hs,dot_erase_set colDistinct]
+    by_cases same : k = i
+    · subst k
+      rw [erasedRowDot_zero colDistinct x zero,Int.sub_zero]
+      change m ∣ b i - a i s * (if s = s then a i s * b i else x s)
+      rw [ite_eq_left rfl,unit_involution isUnit,Int.sub_self]
+      exact Int.dvd_zero _
+    · have eq := sol k ((List.mem_erase_of_ne same).mpr hk)
+      simp only [y,ite_true,affineTarget] at eq ⊢
+      change m ∣ b k - dot (cols.erase s) (a k) x - a k s * (a i s * b i)
+      rwa [show b k - a k s * (a i s * b i) - dot (cols.erase s) (a k) x =
+        b k - dot (cols.erase s) (a k) x - a k s * (a i s * b i) by omega] at eq
+
 private theorem zeroLeafRow_remove {rows : List (Fin r)} {cols : List (Fin c)}
     {a : Fin r → Fin c → Int} {b : Fin r → Int} {i : Fin r} {s : Fin c}
     (m : Int) (colDistinct : cols.Nodup) (hi : i ∈ rows) (hs : s ∈ cols)
     (isUnit : a i s = 1 ∨ a i s = -1) (targetZero : b i = 0)
     (zero : ∀ t ∈ cols, t ≠ s → a i t = 0) :
     Equations m rows cols a b ↔ Equations m (rows.erase i) (cols.erase s) a b := by
-  constructor
-  · rintro ⟨x,sol⟩
-    have pivot := sol i hi
-    rw [residual_split hs, targetZero, erasedRowDot_zero colDistinct x zero,
-      Int.sub_zero, Int.zero_sub, Int.dvd_neg] at pivot
-    have xDiv := (dvds_iff_of_unit isUnit m (x s)).mp pivot
-    refine ⟨x,fun k hk => ?_⟩
-    have reduced := sol k (List.mem_of_mem_erase hk)
-    rw [residual_split hs] at reduced
-    have sum := Int.dvd_add reduced (Int.dvd_mul_of_dvd_right (b := a k s) xDiv)
-    simpa only [Int.sub_add_cancel] using sum
-  · rintro ⟨x,sol⟩
-    let y : Fin c → Int := fun t => if t = s then 0 else x t
-    refine ⟨y,fun k hk => ?_⟩
-    rw [residual_split hs,dot_erase_set colDistinct]
-    by_cases same : k = i
-    · subst k
-      simp [y,targetZero,erasedRowDot_zero colDistinct x zero]
-    · simpa [y] using sol k ((List.mem_erase_of_ne same).mpr hk)
+  simpa only [affineTarget,targetZero,Int.mul_zero,Int.sub_zero] using
+    leafRow_remove (b := b) m colDistinct hi hs isUnit zero
 
 private def peel (rows : List (Fin r)) (cols : List (Fin c))
     (a : Fin r → Fin c → Int) (b : Fin r → Int) : List (Fin r) × List (Fin c) :=
@@ -258,6 +283,75 @@ private theorem peel_no_pivot (rows : List (Fin r)) (cols : List (Fin c))
   fun_induction peel rows cols a b
   · assumption
   · assumption
+
+private def peelAffine (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) : (List (Fin r) × List (Fin c)) × (Fin r → Int) :=
+  match _h : leafPivot rows cols a (fun _ => 0) with
+  | none => ((rows,cols),b)
+  | some (i,s) => peelAffine (rows.erase i) (cols.erase s) a (tabulate (affineTarget a b i s))
+termination_by rows.length
+decreasing_by
+  have hi := (leafPivot_spec _h).1
+  have positive := List.length_pos_of_mem hi
+  rw [List.length_erase_of_mem hi]
+  omega
+
+private theorem peelAffine_indices (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (peelAffine rows cols a b).1 = peel rows cols a (fun _ => 0) := by
+  fun_induction peelAffine rows cols a b
+  · rename_i rows cols stopped
+    rw [peel,stopped]
+  · rename_i rows cols i s found ih
+    rw [peel,found]
+    exact ih
+
+private theorem leafAffine_remove {rows : List (Fin r)} {cols : List (Fin c)}
+    {a : Fin r → Fin c → Int} {i : Fin r} {s : Fin c}
+    (m : Int) (b : Fin r → Int) (rowDistinct : rows.Nodup) (colDistinct : cols.Nodup)
+    (found : leafPivot rows cols a (fun _ => 0) = some (i,s)) :
+    Equations m rows cols a b ↔ Equations m (rows.erase i) (cols.erase s) a (tabulate (affineTarget a b i s)) := by
+  obtain ⟨hi,hs,sign,column | ⟨_,row⟩⟩ := leafPivot_spec found
+  · have unchanged (k : Fin r) (hk : k ∈ rows.erase i) : tabulate (affineTarget a b i s) k = b k := by
+      have ne : k ≠ i := fun same => rowDistinct.not_mem_erase (same ▸ hk)
+      simp only [tabulate_eq,affineTarget,column k (List.mem_of_mem_erase hk) ne,Int.zero_mul,Int.sub_zero]
+    refine (leafColumn_remove m rowDistinct colDistinct hs sign column).trans ?_
+    constructor <;> rintro ⟨x,sol⟩ <;> refine ⟨x,fun k hk => ?_⟩
+    · rw [unchanged k hk]
+      exact sol k hk
+    · simpa only [unchanged k hk] using sol k hk
+  · rw [show tabulate (affineTarget a b i s) = affineTarget a b i s from funext (tabulate_eq _)]
+    exact leafRow_remove m colDistinct hi hs sign row
+
+private theorem peelAffine_valid (m : Int) (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (rowDistinct : rows.Nodup) (colDistinct : cols.Nodup) :
+    let core := peelAffine rows cols a b
+    Equations m rows cols a b ↔ Equations m core.1.1 core.1.2 a core.2 := by
+  fun_induction peelAffine rows cols a b
+  · rfl
+  · rename_i rows cols b i s found ih
+    exact (leafAffine_remove m b rowDistinct colDistinct found).trans
+      (ih (rowDistinct.erase i) (colDistinct.erase s))
+
+private theorem peelAffine_scale (rows : List (Fin r)) (cols : List (Fin c))
+    (a : Fin r → Fin c → Int) (b : Fin r → Int) (factor : Int) :
+    peelAffine rows cols a (fun i => factor * b i) =
+      ((peelAffine rows cols a b).1,fun i => factor * (peelAffine rows cols a b).2 i) := by
+  fun_induction peelAffine rows cols a b
+  · rename_i rows cols stopped
+    rw [peelAffine,stopped]
+  · rename_i rows cols b i s found ih
+    conv => lhs; rw [peelAffine,found]
+    have scale : tabulate (affineTarget a (fun i => factor * b i) i s) =
+        fun k => factor * tabulate (affineTarget a b i s) k := by
+      funext k
+      simp only [tabulate_eq,affineTarget,Int.mul_sub]
+      have commute : a k s * (a i s * (factor * b i)) = factor * (a k s * (a i s * b i)) := by ac_rfl
+      rw [commute]
+    change peelAffine (rows.erase i) (cols.erase s) a (tabulate (affineTarget a (fun i => factor * b i) i s)) = _
+    rw [scale]
+    exact ih
 
 private def selected (xs : List α) : Fin xs.length → α :=
   let values := xs.toArray
@@ -493,6 +587,50 @@ theorem prune_size_lt_of_hasUnitLeaf (system : CongruenceSystem) (found : system
     rcases p with ⟨i,s⟩
     simpa only [prune,size,prunedIndices,List.length_finRange] using
       peel_size_lt_of_pivot _ _ system.matrix system.target i s pivot
+
+private def packAffineSystem (a : Fin r → Fin c → Int)
+    (core : (List (Fin r) × List (Fin c)) × (Fin r → Int)) : CongruenceSystem :=
+  ⟨core.1.1.length,core.1.2.length,restrictMatrix a core.1.1 core.1.2,core.2 ∘ selected core.1.1⟩
+
+/-- Remove unit leaves, substituting a row's forced value even when its target is nonzero. -/
+def pruneAffine (system : CongruenceSystem) : CongruenceSystem :=
+  packAffineSystem system.matrix (peelAffine (List.finRange system.rowCount) (List.finRange system.columnCount)
+    system.matrix system.target)
+
+/-- Affine leaf substitution preserves solvability at every power of two. -/
+theorem pruneAffine_threshold (system : CongruenceSystem) : system.pruneAffine.threshold = system.threshold := by
+  apply eq_of_allows_iff
+  intro j
+  let rs := List.finRange system.rowCount
+  let cs := List.finRange system.columnCount
+  let core := peelAffine rs cs system.matrix system.target
+  have nd : core.1.2.Nodup := by
+    change (peelAffine rs cs system.matrix system.target).1.2.Nodup
+    rw [peelAffine_indices]
+    exact (peel_nodup rs cs system.matrix (fun _ => 0) (List.nodup_finRange _) (List.nodup_finRange _)).2
+  change Allows (TwoPowerCongruence.threshold core.1.1.length core.1.2.length
+      (restrictMatrix system.matrix core.1.1 core.1.2) (core.2 ∘ selected core.1.1)) j ↔
+    Allows (TwoPowerCongruence.threshold system.rowCount system.columnCount system.matrix system.target) j
+  rw [← threshold_valid,← threshold_valid]
+  exact ((peelAffine_valid ((2 : Int)^j) rs cs system.matrix system.target
+    (List.nodup_finRange _) (List.nodup_finRange _)).trans
+      (reindex j core.1.1 core.1.2 system.matrix core.2 nd)).symm
+
+theorem pruneAffine_size_le (system : CongruenceSystem) : system.pruneAffine.size ≤ system.size := by
+  let rs := List.finRange system.rowCount
+  let cs := List.finRange system.columnCount
+  change (peelAffine rs cs system.matrix system.target).1.1.length +
+    (peelAffine rs cs system.matrix system.target).1.2.length ≤ system.rowCount + system.columnCount
+  rw [peelAffine_indices]
+  have bounds := peel_sizes_le rs cs system.matrix (fun _ => 0)
+  simpa only [rs,cs,List.length_finRange] using Nat.add_le_add bounds.1 bounds.2
+
+theorem pruneAffine_scaleTarget (system : CongruenceSystem) (factor : Int) :
+    (system.scaleTarget factor).pruneAffine = system.pruneAffine.scaleTarget factor := by
+  cases system with
+  | mk r c a b =>
+    simp only [pruneAffine,scaleTarget,peelAffine_scale]
+    rfl
 
 end CongruenceSystem
 

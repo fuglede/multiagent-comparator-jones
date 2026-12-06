@@ -215,6 +215,27 @@ theorem saturate_rationallySoluble_iff (system : CongruenceSystem) :
   · rwa [← saturate_scaleTarget _ nonzero,saturate_threshold] at eq
   · rwa [← saturate_scaleTarget _ nonzero,saturate_threshold]
 
+/-- Affine leaf substitution preserves rational solvability as well as congruences. -/
+theorem pruneAffine_rationallySoluble_iff (system : CongruenceSystem) :
+    system.pruneAffine.RationallySoluble ↔ system.RationallySoluble := by
+  rw [rationallySoluble_iff_exists_scaled_threshold,rationallySoluble_iff_exists_scaled_threshold]
+  simp only [← pruneAffine_scaleTarget,pruneAffine_threshold]
+
+/-- Weighted incidence after substituting every surviving unit leaf. -/
+def affineIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
+  let reduced := system.saturate.pruneAffine
+  activeIncidenceProfile reduced.matrix reduced.target baseExponent
+
+theorem threshold_affine_incidence_weight_bound (system : CongruenceSystem) (base : Nat)
+    (checked : (system.affineIncidenceProfile (base+1)).checked = true)
+    (e : Nat) (finite : system.threshold = some e) (started : base+1 ≤ e) :
+    2^e ≤ (system.affineIncidenceProfile (base+1)).maxTargetWeight := by
+  let reduced := system.saturate.pruneAffine
+  have reducedThreshold : reduced.threshold = some e :=
+    (pruneAffine_threshold system.saturate).trans ((saturate_threshold system).trans finite)
+  exact threshold_checked_incidence_weight_bound_of_active_blocks
+    reduced.matrix reduced.target base checked e reducedThreshold started
+
 end CongruenceSystem
 
 /-- Exact threshold after exhausting unit leaves and odd signed pairs. -/

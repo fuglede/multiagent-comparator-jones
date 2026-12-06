@@ -721,6 +721,11 @@ theorem canonicalLowerSaturatedThreshold_eq (b : Braid) (cutoff : Int) :
   simp only [canonicalLowerSaturatedThreshold,lowerSaddleMatrix_eq]
   exact TwoPowerCongruence.saturatedThreshold_eq_threshold (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Incidence profile after substituting the unit leaves of the saturated lower system. -/
+def canonicalLowerAffineIncidenceProfile (b : Braid) (cutoff : Int)
+    (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
+  (canonicalLowerSystem b cutoff).affineIncidenceProfile baseExponent
+
 /-- Incidence check on the saturated lower congruence system. -/
 def canonicalLowerSaturatedIncidenceProfile (b : Braid) (cutoff : Int)
     (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
@@ -1313,6 +1318,21 @@ theorem rationalCanonicalClassAbove_of_saturated_incidence (b : Braid) (knot : I
   rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff base _ weight
     (canonicalLowerCongruenceThreshold_saturated_incidence_weight_bound b cutoff base checked) modular
 
+/-- A lower congruence lifts rationally if the affine incidence check passes
+and its modulus exceeds the reduced target weight. -/
+theorem rationalCanonicalClassAbove_of_affine_incidence (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (base : Nat)
+    (checked : (canonicalLowerAffineIncidenceProfile b cutoff (base+1)).checked = true)
+    (weight : (canonicalLowerAffineIncidenceProfile b cutoff (base+1)).maxTargetWeight < 2^(base+1))
+    (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff := by
+  apply rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff base _ weight _ modular
+  intro e finite started
+  have systemThreshold : (canonicalLowerSystem b cutoff).threshold = canonicalLowerCongruenceThreshold b cutoff := by
+    rw [canonicalLowerSystem_eq,TwoPowerCongruence.CongruenceSystem.threshold_ofMatrix,lowerSaddleMatrix_eq]
+    rfl
+  exact TwoPowerCongruence.CongruenceSystem.threshold_affine_incidence_weight_bound
+    (canonicalLowerSystem b cutoff) base checked e (systemThreshold.trans finite) started
+
 private theorem rank_five_width_four_filtration_agreement_of_oriented_lift
     (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
@@ -1401,6 +1421,23 @@ theorem rank_five_width_four_filtration_agreement_of_signedPair_incidence
     orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
   exact rationalCanonicalClassAbove_of_signedPair_incidence c knotC 2 0 incidence
     (by change (canonicalLowerSignedPairIncidenceProfile c 2 1).maxTargets < 2; omega)
+    ((canonicalAboveModTwoPower_one_iff c knotC 2).mpr binary)
+
+/-- The affine incidence checks in both orientations certify filtration
+agreement for a unit-Jones knot of rank five and diagonal width at most four. -/
+theorem rank_five_width_four_filtration_agreement_of_affine_incidence
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (checked : ∀ c, (c = b ∨ c = MirrorCube.mirror b) →
+      (canonicalLowerAffineIncidenceProfile c 2 1).checked = true ∧
+      (canonicalLowerAffineIncidenceProfile c 2 1).maxTargetWeight < 2) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  apply rank_five_width_four_filtration_agreement_of_oriented_lift b knot unit rank ten lo bounds
+  intro c knotC orientation binary
+  obtain ⟨incidence,weight⟩ := checked c orientation
+  exact rationalCanonicalClassAbove_of_affine_incidence c knotC 2 0 incidence weight
     ((canonicalAboveModTwoPower_one_iff c knotC 2).mpr binary)
 
 /-- In the positive scalar discrepancy, the computed threshold is

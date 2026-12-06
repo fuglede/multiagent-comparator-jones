@@ -2198,3 +2198,38 @@ its separating functional at cutoff 65. The proof of the
 positive-braid level independently gives rational level 64
 for that word. The short witness replays, kernel checks,
 axiom audit, and task lint passed.
+
+## Substitution at a unit row with nonzero target
+
+A unit row with a single source forces that source to equal
+the target times the unit coefficient, modulo every power
+of two. Substituting that value shifts the other targets
+and removes the row and source without changing the
+surviving matrix entries. For a unit leaf column, those
+target shifts vanish on the surviving rows. Lean proves
+that repeated substitution preserves the exact threshold
+and commutes with scaling the target. It therefore also
+preserves rational solvability.
+[Affine pruning](../Proofs/TwoPowerCongruencePruning.lean) ·
+[Exactness and the incidence bound](../Proofs/TwoPowerCongruenceSaturation.lean)
+
+Applying the weighted incidence test after these
+substitutions gives a rational lift whenever a congruence
+solves at a modulus larger than the maximum active target
+weight. At cutoff two, passing the mod-two incidence test
+with weight below two in both orientations certifies
+binary and rational filtration agreement for the rank-five
+unit-Jones case of diagonal width at most four and
+unreduced rational rank ten.
+[Braid lift and rank-five criterion](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+The checked four-row example has one column with every
+coefficient one and target entries `1, 1, -1, -1`.
+The earlier incidence test fails. Substitution leaves no
+columns and target entries `0, -2, -2`. The new check
+passes with maximum active weight two, and Lean proves
+the exact threshold is one. With all targets one, the same
+shape has a rational solution and no finite threshold.
+The figure-eight probe still fails the affine incidence
+test at cutoff two. Focused builds, kernel replay, the
+axiom audit, and task lint passed.
