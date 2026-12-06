@@ -472,6 +472,261 @@ theorem writhe_eq_unknotSign_of_unitJones_signedPower_of_prime_power_divisor
   · exact writhe_eq_unknotSign_of_unitJones_signedPower_of_divisor w m n 27 positive
       (by decide) factor27 (by decide) (by decide) (by decide) knot unit
 
+private theorem gcd_five_of_emod_ne_zero {e : Int} (nonzero : e % 5 ≠ 0) :
+    Int.gcd 5 e = 1 := by
+  have reduced : Int.gcd 5 e = Int.gcd 5 (e % 5) := by
+    calc
+      Int.gcd 5 e = Int.gcd 5 (e % 5+(e / 5)*5) :=
+        congrArg (Int.gcd 5) (Int.emod_add_ediv_mul e 5).symm
+      _ = Int.gcd 5 (e % 5) := Int.gcd_add_mul_right_right ..
+  rw [reduced]
+  have residues : e % 5 = 1 ∨ e % 5 = 2 ∨ e % 5 = 3 ∨ e % 5 = 4 := by omega
+  rcases residues with h | h | h | h <;> rw [h] <;> decide
+
+private theorem not_dvd_twistIndex_of_unitJones_signedPower
+    (w : BraidWord 3) (m : Int) (n d : Nat) (positive : 0 < n) (large : 1 < d) (factor : d ∣ n)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    ¬ (d : Int) ∣ m := by
+  intro dividesM
+  let correction := 2*m*(2-foldedTraceAtMinusOneInt (List.replicate n w).flatten)
+  have dividesCorrection : (d : Int) ∣ correction :=
+    Int.dvd_trans (Int.dvd_trans dividesM (Int.dvd_mul_left 2 m)) (Int.dvd_mul_right ..)
+  have castDvd : (d : Int) ∣ (n : Int) := Int.natCast_dvd_natCast.mpr factor
+  have impossible := Int.dvd_coe_gcd castDvd dividesCorrection
+  rw [show Int.gcd (n : Int) correction = 1 from
+    unitJones_signedFullTwist_power_gcd_eq_one w m n positive knot unit] at impossible
+  have bound := Int.le_of_dvd (by decide : (0 : Int) < 1) impossible
+  omega
+
+/-- If the power exponent is a multiple of five, the twist index modulo
+five determines the total writhe of a unit-Jones knot closure. -/
+theorem writhe_eq_twistResidue_of_unitJones_signedPower_of_five_dvd
+    (w : BraidWord 3) (m : Int) (n : Nat) (positive : 0 < n) (factor : 5 ∣ n)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    writhe (addSignedFullTwists m (List.replicate n w).flatten) = 2*(m % 5)-5 := by
+  let power := (List.replicate n w).flatten
+  let wr := writhe (addSignedFullTwists m power)
+  let k := (wr+1)/2
+  let r := m % 5
+  let e : Int := if r = 1 then 2 else 2-r
+  have castDvd : (5 : Int) ∣ (n : Int) := Int.natCast_dvd_natCast.mpr factor
+  have rNonzero : r ≠ 0 := by
+    have := not_dvd_twistIndex_of_unitJones_signedPower w m n 5 positive (by decide) factor knot unit
+    dsimp [r]
+    omega
+  have residues : r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 := by dsimp [r] at *; omega
+  have degreeStandard (i : Int) (bounds : -1 ≤ i ∧ i ≤ 1) : (e-4*m+i) % 5 ≠ 0 := by
+    dsimp only [e]
+    rcases residues with h | h | h | h <;> rw [h] <;> dsimp only [r] at h <;> omega
+  have degreeFolded : (e-6*m) % 5 ≠ 0 := by
+    dsimp only [e]
+    rcases residues with h | h | h | h <;> rw [h] <;> dsimp only [r] at h <;> omega
+  have std (i : Int) (bounds : -1 ≤ i ∧ i ≤ 1) :
+      (5 : Int) ∣ coefficient (standardTracePolynomial power) (e-4*m+i) := by
+    exact dvd_cancel_coprime_factor (gcd_five_of_emod_ne_zero (degreeStandard i bounds))
+      (Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive (e-4*m+i)).1)
+  have fold : (5 : Int) ∣ coefficient (foldedTracePolynomial power) (e-6*m) :=
+    dvd_cancel_coprime_factor (gcd_five_of_emod_ne_zero degreeFolded)
+      (Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive (e-6*m)).2)
+  have constant : coefficient [(-2,1),(-1,1),(0,1),(1,1),(2,1)] e = 1 := by
+    dsimp only [e]
+    rcases residues with h | h | h | h <;> rw [h] <;> decide +kernel
+  have eq := unitJones_signedFullTwist_trace_coefficient power m e knot unit
+  rw [constant] at eq
+  have zero := std 0 (by decide)
+  rw [Int.add_zero] at zero
+  have monomial : e = -k ∨ e = 1-k := by
+    by_cases first : e = -k
+    · exact .inl first
+    by_cases second : e = 1-k
+    · exact .inr second
+    change 1 + coefficient (standardTracePolynomial power) (e-4*m+1) +
+      coefficient (standardTracePolynomial power) (e-4*m) +
+      coefficient (standardTracePolynomial power) (e-4*m-1) +
+      coefficient (foldedTracePolynomial power) (e-6*m) =
+      (if e = -k then 1 else 0)+(if e = 1-k then 1 else 0) at eq
+    rw [ite_eq_right first, ite_eq_right second] at eq
+    have plus := std 1 (by decide)
+    have minus := std (-1) (by decide)
+    rw [Int.add_neg_eq_sub] at minus
+    omega
+  have wrOdd : wr % 2 = 1 := writhe_odd_of_fourKnot (addSignedFullTwists m power) knot
+  have wrCast : (5 : Int) ∣ wr-12*m := by
+    change (5 : Int) ∣ writhe (addSignedFullTwists m (List.replicate n w).flatten)-12*m
+    rw [writhe_signedFullTwist_replicate, Int.add_sub_cancel]
+    exact Int.dvd_trans castDvd (Int.dvd_mul_right ..)
+  have kEq : wr = 2*k-1 := by dsimp [k]; omega
+  change wr = 2*r-5
+  dsimp only [e] at monomial
+  rcases residues with h | h | h | h <;> rw [h] at monomial ⊢ <;>
+    dsimp only [r] at h <;> omega
+
+private theorem gcd_three_of_emod_ne_zero {e : Int} (nonzero : e % 3 ≠ 0) :
+    Int.gcd 3 e = 1 := by
+  calc
+    Int.gcd 3 e = Int.gcd 3 (e % 3+(e / 3)*3) :=
+      congrArg (Int.gcd 3) (Int.emod_add_ediv_mul e 3).symm
+    _ = Int.gcd 3 (e % 3) := Int.gcd_add_mul_right_right ..
+    _ = 1 := by
+      have residues : e % 3 = 1 ∨ e % 3 = 2 := by omega
+      rcases residues with h | h <;> rw [h] <;> decide
+
+private theorem fixedBlock_coefficient (e : Int) :
+    coefficient [(-2,1),(-1,1),(0,1),(1,1),(2,1)] e =
+      if -2 ≤ e ∧ e ≤ 2 then 1 else 0 := by
+  by_cases inside : -2 ≤ e ∧ e ≤ 2
+  · have degrees : e = -2 ∨ e = -1 ∨ e = 0 ∨ e = 1 ∨ e = 2 := by omega
+    rcases degrees with h | h | h | h | h <;> rw [h] <;> decide
+  · simp [coefficient, inside, show e ≠ -2 by omega, show e ≠ -1 by omega,
+      show e ≠ 0 by omega, show e ≠ 1 by omega, show e ≠ 2 by omega]
+
+/-- If three divides the power exponent, folded trace reciprocity forces
+a unit-Jones knot closure after signed full twists to have writhe three
+or minus three. -/
+theorem writhe_eq_three_or_negThree_of_unitJones_signedPower_of_three_dvd
+    (w : BraidWord 3) (m : Int) (n : Nat) (positive : 0 < n) (factor : 3 ∣ n)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let wr := writhe (addSignedFullTwists m (List.replicate n w).flatten)
+    wr = 3 ∨ wr = -3 := by
+  let power := (List.replicate n w).flatten
+  let wr := writhe (addSignedFullTwists m power)
+  let k := (wr+1)/2
+  let p (x : Int) := coefficient (standardTracePolynomial power) (x-4*m)
+  let q (x : Int) := coefficient (foldedTracePolynomial power) (x-6*m)
+  let base (x : Int) : Int := if -2 ≤ x ∧ x ≤ 2 then 1 else 0
+  let rhs (x : Int) : Int := (if x = -k then 1 else 0)+(if x = 1-k then 1 else 0)
+  have traceEq (x : Int) : base x+p (x+1)+p x+p (x-1)+q x = rhs x := by
+    have eq := unitJones_signedFullTwist_trace_coefficient power m x knot unit
+    rw [fixedBlock_coefficient] at eq
+    simpa only [base, p, q, rhs, k, wr, show x+1-4*m = x-4*m+1 by omega,
+      show x-1-4*m = x-4*m-1 by omega] using eq
+  have castDvd : (3 : Int) ∣ (n : Int) := Int.natCast_dvd_natCast.mpr factor
+  have wrOdd : wr % 2 = 1 := writhe_odd_of_fourKnot (addSignedFullTwists m power) knot
+  have wrDiv : (3 : Int) ∣ wr := by
+    change (3 : Int) ∣ writhe (addSignedFullTwists m (List.replicate n w).flatten)
+    rw [writhe_signedFullTwist_replicate]
+    exact Int.dvd_add (Int.dvd_trans castDvd (Int.dvd_mul_right ..)) (by omega)
+  have kEq : wr = 2*k-1 := by dsimp [k]; omega
+  have kMod : k % 3 = 2 := by omega
+  have mMod : m % 3 = 1 ∨ m % 3 = 2 := by
+    have := not_dvd_twistIndex_of_unitJones_signedPower w m n 3 positive (by decide) factor knot unit
+    omega
+  have pZero (x : Int) (off : (x-4*m) % 3 ≠ 0) : (3 : Int) ∣ p x :=
+    dvd_cancel_coprime_factor (gcd_three_of_emod_ne_zero off)
+      (Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive (x-4*m)).1)
+  have qZero (x : Int) (off : x % 3 ≠ 0) : (3 : Int) ∣ q x :=
+    dvd_cancel_coprime_factor (gcd_three_of_emod_ne_zero (show (x-6*m) % 3 ≠ 0 by omega))
+      (Int.dvd_trans castDvd (power_dvd_eulerTraceCoefficients w n positive (x-6*m)).2)
+  have rhsHere (x : Int) (multiple : x % 3 = 0) : rhs x = 0 := by
+    dsimp [rhs]
+    split <;> split <;> omega
+  have reflects (x : Int) : q (wr-x) = -q x := by
+    have total : wr = writhe power+12*m := writhe_signedFullTwist m power
+    have powerOdd : writhe power % 2 = 1 := by omega
+    dsimp only [q]
+    rw [show wr-x-6*m = writhe power-(x-6*m) by omega]
+    exact foldedTracePolynomial_coefficient_at_reflection power (x-6*m) powerOdd
+  have paired (a b : Int) (aMod : a % 3 = 0)
+      (pair : ∀ x : Int, x % 3 = 0 →
+        (3 : Int) ∣ q x - ((if x = a then 1 else 0)-(if x = b then 1 else 0))) :
+      a = b ∨ wr-a = b := by
+    by_cases same : a = b
+    · exact .inl same
+    by_cases opposite : wr-a = b
+    · exact .inr opposite
+    have first := pair a aMod
+    have reflected := pair (wr-a) (by omega)
+    rw [ite_eq_left rfl, ite_eq_right same] at first
+    rw [ite_eq_right (show wr-a ≠ a by omega), ite_eq_right opposite, reflects] at reflected
+    omega
+  rcases mMod with one | two
+  · have pair (x : Int) (multiple : x % 3 = 0) :
+        (3 : Int) ∣ q x - ((if x = -3 then 1 else 0)-(if x = -k-1 then 1 else 0)) := by
+      have here := traceEq x
+      have other := traceEq (x+1)
+      rw [show x+1+1 = x+2 by omega, Int.add_sub_cancel] at other
+      have baseDiff : base (x+1)-base x = if x = -3 then 1 else 0 := by
+        dsimp [base]
+        split <;> split <;> split <;> omega
+      have otherRhs : rhs (x+1) = if x = -k-1 then 1 else 0 := by
+        dsimp [rhs]
+        split <;> split <;> split <;> omega
+      rw [rhsHere x multiple] at here
+      rw [otherRhs] at other
+      have x0 := pZero x (by omega)
+      have x1 := pZero (x-1) (by omega)
+      have x2 := pZero (x+2) (by omega)
+      have folded := qZero (x+1) (by omega)
+      omega
+    have ends := paired (-3) (-k-1) (by decide) pair
+    change wr = 3 ∨ wr = -3
+    omega
+  · have pair (x : Int) (multiple : x % 3 = 0) :
+        (3 : Int) ∣ q x - ((if x = 3 then 1 else 0)-(if x = 2-k then 1 else 0)) := by
+      have here := traceEq x
+      have other := traceEq (x-1)
+      rw [Int.sub_add_cancel, show x-1-1 = x-2 by omega] at other
+      have baseDiff : base (x-1)-base x = if x = 3 then 1 else 0 := by
+        dsimp [base]
+        split <;> split <;> split <;> omega
+      have otherRhs : rhs (x-1) = if x = 2-k then 1 else 0 := by
+        dsimp [rhs]
+        split <;> split <;> split <;> omega
+      rw [rhsHere x multiple] at here
+      rw [otherRhs] at other
+      have x0 := pZero x (by omega)
+      have x1 := pZero (x+1) (by omega)
+      have x2 := pZero (x-2) (by omega)
+      have folded := qZero (x-1) (by omega)
+      omega
+    have ends := paired 3 (2-k) (by decide) pair
+    change wr = 3 ∨ wr = -3
+    omega
+
+private theorem coprime15_of_not_dvd_three_and_five (n : Nat)
+    (notThree : ¬ 3 ∣ n) (notFive : ¬ 5 ∣ n) : n.Coprime 15 := by
+  have three : n.Coprime 3 := by
+    change n.gcd 3 = 1
+    rw [Nat.gcd_comm, Nat.gcd_rec]
+    have residues : n % 3 = 1 ∨ n % 3 = 2 := by omega
+    rcases residues with h | h <;> rw [h] <;> decide
+  have five : n.Coprime 5 := by
+    change n.gcd 5 = 1
+    rw [Nat.gcd_comm, Nat.gcd_rec]
+    have residues : n % 5 = 1 ∨ n % 5 = 2 ∨ n % 5 = 3 ∨ n % 5 = 4 := by omega
+    rcases residues with h | h | h | h <;> rw [h] <;> decide
+  exact Nat.coprime_mul_iff_right.mpr ⟨three, five⟩
+
+/-- A signed full twist of a proper power can have unit Jones only at
+writhe between minus three and three. -/
+theorem writhe_bound_of_unitJones_signedProperPower
+    (w : BraidWord 3) (m : Int) (n : Nat) (proper : 1 < n)
+    (knot : IsKnot ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩)
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists m (List.replicate n w).flatten⟩ = oneCoefficient) :
+    let wr := writhe (addSignedFullTwists m (List.replicate n w).flatten)
+    (-3 ≤ wr ∧ wr ≤ 3) := by
+  have positive : 0 < n := by omega
+  by_cases three : 3 ∣ n
+  · have wr := writhe_eq_three_or_negThree_of_unitJones_signedPower_of_three_dvd
+      w m n positive three knot unit
+    dsimp at wr ⊢
+    omega
+  by_cases five : 5 ∣ n
+  · have wr := writhe_eq_twistResidue_of_unitJones_signedPower_of_five_dvd
+      w m n positive five knot unit
+    have nonzero := not_dvd_twistIndex_of_unitJones_signedPower w m n 5 positive (by decide)
+      five knot unit
+    dsimp
+    omega
+  have wr := writhe_eq_unknotSign_of_unitJones_signedPower_of_coprime_divisor
+    w m n n positive proper (Nat.dvd_refl n) (coprime15_of_not_dvd_three_and_five n three five)
+    knot unit
+  dsimp at wr ⊢
+  split at wr <;> omega
+
 end LaurentCoefficients
 
 end Jones.TL₄

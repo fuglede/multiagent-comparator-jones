@@ -168,3 +168,36 @@ this change. Targeted kernel replay also passed for the unchanged
 five public coefficient and writhe theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`. Task lint and whitespace checks
 passed.
+
+## Writhe bound for every proper power
+
+Lean proves that the total writhe of a unit-Jones knot that is a signed
+full twist of a proper power on four strands lies between minus three
+and three. This holds for every exponent greater than one.
+
+When five divides the exponent, write `r = m % 5`. The first derivative
+congruence excludes `r = 0`. Use the coefficient in degree 2 if
+`r = 1` and degree `2-r` otherwise. The three shifted standard
+trace coefficients and the folded trace coefficient vanish modulo
+five. The constant block forces that degree to occur on the right,
+giving total writhe `2*r-5`.
+
+When three divides the exponent, the twist index is one or two modulo
+three. In degrees divisible by three, compare the unit-Jones
+coefficient equation with its adjacent degree in the standard trace
+shift. The surviving standard trace coefficient cancels. Modulo three
+the shifted folded trace has coefficients of the difference of two
+monomials. Their degrees are `-3` and `-k-1` in the first case, or
+`3` and `2-k` in the second, with `k = (writhe+1)/2`. If the
+degrees coincide, their equality fixes the writhe at three or minus
+three. Otherwise the folded trace has nonzero coefficients exactly at
+those two degrees modulo three. Its odd-writhe reciprocity forces their
+sum to equal the writhe, again giving three or minus three. If neither
+prime divides the exponent, the coprime-divisor theorem already
+applies with the exponent itself.
+
+The changed modules compiled and passed targeted kernel replay on the
+pinned Lean 4.36.0 toolchain. The coefficient reciprocity, the two
+prime-divisor results, and the general bound use only `propext`,
+`Classical.choice`, and `Quot.sound`. Task lint and whitespace
+checks passed.

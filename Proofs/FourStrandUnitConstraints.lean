@@ -1032,6 +1032,16 @@ private theorem foldedTracePolynomial_reciprocal (w : BraidWord 3) :
     evaluate_foldedTracePolynomial _ hi, Rat.inv_inv, foldedBurauTrace_reciprocal _ ht,
     negative_zpow, parity_eq_minusOnePow, show evaluate t [] = 0 from rfl, Rat.zero_add]
 
+/-- At odd writhe the folded trace coefficients are antisymmetric under
+reflection about half the writhe. -/
+theorem foldedTracePolynomial_coefficient_at_reflection (w : BraidWord 3) (e : Int)
+    (odd : writhe w % 2 = 1) :
+    coefficient (foldedTracePolynomial w) (writhe w-e) = -coefficient (foldedTracePolynomial w) e := by
+  have eq := congrFun (foldedTracePolynomial_reciprocal w) (writhe w-e)
+  rw [coefficient_addShift, show writhe w-e-writhe w = (-1)*e by omega,
+      coefficient_rescale _ _ (by decide)] at eq
+  simpa [coefficient, parity, odd, Int.neg_mul, Int.one_mul] using eq
+
 private theorem derivativeAtMinusOne_rescale_neg (p : Polynomial) :
     derivativeAtMinusOne (rescale (-1) p) = -derivativeAtMinusOne p := by
   have ht : (-1 : Rat) ≠ 0 := by decide

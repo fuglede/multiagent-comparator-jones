@@ -735,7 +735,8 @@ private theorem traceSlopeDifference_signedTwist (m : Int) (w : BraidWord 3) :
 private theorem writhe_append (u v : BraidWord 3) : writhe (u++v) = writhe u + writhe v := by
   simp [writhe, List.map_append, List.sum_append]
 
-private theorem writhe_signedFullTwist (m : Int) (w : BraidWord 3) :
+/-- A signed four-strand full twist contributes twelve times its index to writhe. -/
+theorem writhe_signedFullTwist (m : Int) (w : BraidWord 3) :
     writhe (addSignedFullTwists m w) = writhe w+12*m := by
   cases m with
   | ofNat m => exact writhe_addPositiveFullTwists m w
