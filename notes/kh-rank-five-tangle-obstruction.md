@@ -68,3 +68,32 @@ homologies and supplying the instanton and tangle comparison maps
 remain geometric inputs. Targeted builds, kernel replays, and the
 axiom audit passed. Small Lean examples give ranks five and eight
 for exponents \(1,3\), and unreduced rank ten for exponents \(2,3\).
+
+## Bidegrees and the computed braid table
+
+The [graded cone calculation](../Proofs/KhovanovTangleModuleGrading.lean)
+uses multiplication by \(H\) of quantum degree \(-2\), with the
+source of the \(H^d\) cone shifted by \((-1,-2d)\). Lean shows that
+a homogeneous class is characterized by support of its finite cone
+coordinates in the corresponding bidegree. In the reduced cone a
+cyclic summand of exponent \(a\) generated in \((i,q)\) contributes
+\((i-1,q-2a)\) and \((i,q)\).
+[Kotelskiy–Watson–Zibrowius, Proposition 3.9](https://arxiv.org/pdf/1910.14584#page=24)
+
+In the unreduced normalization the receiving copy gets quantum shift
+\(+1\). The normalized \(H^2\) table is the two marked shifts of
+the reduced table with a pair removed for every exponent-one summand.
+For a summand generated in \((i,q)\), the removed degrees are
+\((i-1,q-1)\) and \((i,q-1)\). Lean checks the table comparison with
+multiplicity.
+
+When the reduced cone is identified with the concrete braid normal
+form, the width \(w\) of its \(q-2i\) grading bounds every exponent
+by \(2a\le w+2\). A reduced table of size at most five and unreduced
+cone rank at least ten then force exactly two exponents, both at
+least two. Width at most two forces both to be two. Width at most
+four allows only two and three. The comparison with the concrete
+braid table remains an explicit hypothesis. Targeted builds, kernel
+replays, and the axiom audit passed. Small Lean examples checked the
+unknot, the missing pair at exponent one, and a model with exponents
+two and three.
