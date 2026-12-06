@@ -28,9 +28,11 @@ def addSignedFullTwists : Int → BraidWord 3 → BraidWord 3
 private theorem positiveFullTwists_succ_eq (n : Nat) (w : BraidWord 3) :
     addPositiveFullTwists (n+1) w = positiveFullTwist ++ addPositiveFullTwists n w := rfl
 
-private theorem ofWord_addSignedFullTwists_succ (m : Int) (w : BraidWord 3) :
+/-- Increasing the signed twist index prepends one positive full twist
+in the Artin quotient. -/
+theorem ofWord_addSignedFullTwists_succ (m : Int) (w : BraidWord 3) :
     ofWord (addSignedFullTwists (m+1) w) =
-      ofWord positiveFullTwist * ofWord (addSignedFullTwists m w) := by
+      ofWord (addPositiveFullTwists 1 []) * ofWord (addSignedFullTwists m w) := by
   cases m with
   | ofNat n =>
     change ofWord (addPositiveFullTwists (n+1) w) =
@@ -54,7 +56,8 @@ private theorem ofWord_addSignedFullTwists_add (m : Int) (d : Nat) (w : BraidWor
   | zero => simp [addPositiveFullTwists]
   | succ d ih =>
     rw [Int.natCast_succ, ← Int.add_assoc, ofWord_addSignedFullTwists_succ, ih,
-      positiveFullTwists_succ_eq, ArtinWord.ofWord_append]
+      positiveFullTwists_succ_eq d (addSignedFullTwists m w), ArtinWord.ofWord_append]
+    rfl
 
 theorem addSignedFullTwists_isKnot_iff (m : Int) (w : BraidWord 3) :
     IsKnot ⟨3,addSignedFullTwists m w⟩ ↔ IsKnot ⟨3,w⟩ := by

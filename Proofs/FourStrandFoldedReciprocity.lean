@@ -51,6 +51,20 @@ private theorem trace_foldedMatrix (t ti : Rat) (w : BraidWord 3) :
   simp [Matrix.trace, applyColumn, supported]
   grind
 
+/-- The folded block expressed as a two-by-two matrix in the
+parallel and nested basis. -/
+def foldedBurauMatrix (t ti : Rat) (w : BraidWord 3) : Matrix Rat := foldedMatrix t ti w
+
+@[simp] theorem foldedBurauMatrix_nil (t ti : Rat) :
+    foldedBurauMatrix t ti [] = 1 := rfl
+
+theorem foldedBurauMatrix_cons (t ti : Rat) (c : Crossing 3) (w : BraidWord 3) :
+    foldedBurauMatrix t ti (c::w) = crossingMatrix t ti (foldCrossing c)*foldedBurauMatrix t ti w :=
+  rfl
+
+theorem foldedBurauMatrix_trace (t ti : Rat) (w : BraidWord 3) :
+    (foldedBurauMatrix t ti w).trace = foldedBurauTrace t ti w := trace_foldedMatrix t ti w
+
 private def reciprocityMatrix (t : Rat) : Matrix Rat := ⟨-t,t+1,-(t+1),1⟩
 
 private def reciprocityAdjugate (t : Rat) : Matrix Rat := ⟨1,-(t+1),t+1,-t⟩
