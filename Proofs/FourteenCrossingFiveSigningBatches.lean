@@ -57,4 +57,32 @@ theorem checkFivePackedOrderWith_of_signing_slices
   apply checkFivePackedOrderWith_of_signing_batches partition
   simpa only [List.all_map, Function.comp_def] using checks
 
+/-- Apply the remaining sign checks only to the selected part of the unfiltered list. -/
+def checkFiveSigningInputSlice (hints : List LoweringHint) (covered : BraidWord 4 → Bool)
+    (r : List Nat) (slice : Nat × Nat) : Bool :=
+  packedRejectsAllAtTwo Strands5.packedModel (decodeIndices 4 r)
+    ((((signingsWithSlots 4 r hints).drop slice.1).take slice.2).filter
+      (fun w => !covered w && fiveSigningChecks hints w))
+
+/-- The initial signing list may be partitioned before applying the costly sign and residue checks. -/
+theorem checkFivePackedOrderWith_of_signing_input_slices
+    {hints : List Nat → List LoweringHint} {covered : BraidWord 4 → Bool}
+    {r : List Nat} {sizes : List Nat}
+    (enough : (signingsWithSlots 4 r (hints r)).length ≤ sizes.sum)
+    (checks : (consecutiveSlices 0 sizes).all (checkFiveSigningInputSlice (hints r) covered r) = true) :
+    checkFivePackedOrderWith hints covered r = true := by
+  let source := signingsWithSlots 4 r (hints r)
+  let slices := consecutiveSlices 0 sizes
+  let blocks := slices.map (fun slice => (source.drop slice.1).take slice.2)
+  let keep := fun w => !covered w && fiveSigningChecks (hints r) w
+  have partition := consecutiveSlices_flatten source 0 sizes
+  rw [List.drop_zero, List.take_of_length_le enough] at partition
+  apply checkFivePackedOrderWith_of_signing_batches (batches := blocks.map (List.filter keep))
+  · rw [← List.filter_flatten]
+    change blocks.flatten = source at partition
+    rw [partition, signedCandidatesWithSlots_five_eq, List.filter_filter]
+  · simp only [blocks, List.all_map, Function.comp_def]
+    change slices.all (checkFiveSigningInputSlice (hints r) covered r) = true
+    exact checks
+
 end Jones.FourteenCrossing

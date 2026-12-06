@@ -78,11 +78,14 @@ private theorem hintSlots_pass {w : BraidWord n} {hints : List LoweringHint}
   rw [BraidReduction.signsAtSlots_correct _ _ _ _ _ _ computed]
   exact List.all_eq_true.mp pass h listed
 
+/-- Generate the signings after applying the slot constraints, before the remaining checks. -/
+def signingsWithSlots (n : Nat) (r : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
+  let order := decodeIndices n r
+  signingsAvoidingSlots order (hintSlots order.length hints)
+
 private def signingInputsWithSlots (n : Nat) (r : List Nat) (hints : List LoweringHint) :
     List (BraidWord n) :=
-  let order := decodeIndices n r
-  let words := signingsAvoidingSlots order (hintSlots order.length hints)
-  words.filter fun w => signingChecks w hints
+  (signingsWithSlots n r hints).filter fun w => signingChecks w hints
 
 private theorem mem_signingInputsWithSlots {r : List Nat} {hints : List LoweringHint}
     {w : BraidWord n} (member : w ∈ signedCandidates n r hints) :
@@ -98,6 +101,13 @@ private theorem mem_signingInputsWithSlots {r : List Nat} {hints : List Lowering
 /-- Apply the sign constraints of the hints while generating the signings. -/
 def signedCandidatesWithSlots (n : Nat) (r : List Nat) (hints : List LoweringHint) : List (BraidWord n) :=
   (signingInputsWithSlots n r hints).filter fun w => matchingTest ⟨n,w⟩
+
+/-- The sign checks applied after slot pruning for five-strand words. -/
+def fiveSigningChecks (hints : List LoweringHint) (w : BraidWord 4) : Bool := signingChecks w hints
+
+theorem signedCandidatesWithSlots_five_eq (r : List Nat) (hints : List LoweringHint) :
+    signedCandidatesWithSlots 4 r hints = (signingsWithSlots 4 r hints).filter (fiveSigningChecks hints) := by
+  simp [signedCandidatesWithSlots, signingInputsWithSlots, matchingTest] <;> rfl
 
 theorem mem_signedCandidatesWithSlots_of_mem {r : List Nat} {hints : List LoweringHint}
     {w : BraidWord n} (member : w ∈ signedCandidates n r hints) :
