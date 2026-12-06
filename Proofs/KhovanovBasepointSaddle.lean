@@ -123,7 +123,7 @@ theorem sum_map_mul (xs : List α) (a : Int) (f : α → Int) :
     (xs.map f).sum * a = (xs.map fun x => f x * a).sum := by
   simp only [Int.mul_comm _ a, mul_sum_map]
 
-private theorem sum_sub_map (xs : List α) (f g : α → Int) :
+theorem sum_sub_map (xs : List α) (f g : α → Int) :
     (xs.map fun x => f x - g x).sum = (xs.map f).sum - (xs.map g).sum := by
   induction xs with
   | nil => rfl

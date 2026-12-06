@@ -23,7 +23,7 @@ private theorem sum_filter (xs : List α) (p : α → Bool) (f : α → Int) :
   | nil => rfl
   | cons x rest ih => cases h : p x <;> simp [h, ih]
 
-private theorem int_sum_perm (f : α → Int) {xs ys : List α} (perm : xs.Perm ys) :
+theorem int_sum_perm (f : α → Int) {xs ys : List α} (perm : xs.Perm ys) :
     (xs.map f).sum = (ys.map f).sum := by
   induction perm with
   | nil => rfl

@@ -170,5 +170,23 @@ to the marked-X inclusion. The unreduced correction restricts to the
 reduced first Bar–Natan differential. Thus an accepted packed
 first-differential certificate now proves that the integral unreduced
 homology has a nonzero class of order two. A rank-five exclusion still
-needs the characteristic-zero rank calculation and the rank comparison
-through universal coefficients.
+needs the characteristic-zero lower bound for the braid.
+
+The [mod-two splitting](../Proofs/KhovanovUnreducedSplitting.lean)
+constructs the inverse maps between unreduced homology and two copies
+of reduced homology. The [integral rank comparison](../Proofs/KhovanovIntegralRankComparison.lean)
+uses a Bockstein lift to extend any independent mod-two boundary
+family by one independent integral boundary. An even integral linear
+relation can be divided by two until it gives a nonzero mod-two
+relation, which proves independence of the lifted family.
+
+The [boundary rank theorem](../Proofs/KhovanovBoundaryRank.lean)
+turns each pivot from the existing reduction into an independent
+boundary and transports two copies to the unreduced cube. It bounds
+the size of an independent integral family by its coordinate count.
+If an accepted first-differential certificate accompanies `r`
+integral cocycles independent modulo boundaries, the result is
+`r + 2 ≤ 2 * reduced mod-two rank`. In particular, ten such cocycles
+exclude reduced mod-two rank five. The remaining geometric input is
+the construction of ten independent characteristic-zero classes under
+the rank-five hypotheses.

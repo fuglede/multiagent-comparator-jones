@@ -13,7 +13,7 @@ open BasepointSaddle (sum_add_map mul_sum_map sum_map_mul)
 
 variable {n : Nat} {word : BraidWord n}
 
-private def parity (a : Int) : Bool := a % 2 == 1
+def parity (a : Int) : Bool := a % 2 == 1
 
 private theorem parity_add (a b : Int) : parity (a+b) = (parity a ^^ parity b) := by
   have ha : a % 2 = 0 ∨ a % 2 = 1 := by omega
@@ -22,14 +22,14 @@ private theorem parity_add (a b : Int) : parity (a+b) = (parity a ^^ parity b) :
   rw [Int.add_emod]
   rcases ha with ha | ha <;> rcases hb with hb | hb <;> rw [ha, hb] <;> decide
 
-private theorem parity_mul (a b : Int) : parity (a*b) = (parity a && parity b) := by
+theorem parity_mul (a b : Int) : parity (a*b) = (parity a && parity b) := by
   have ha : a % 2 = 0 ∨ a % 2 = 1 := by omega
   have hb : b % 2 = 0 ∨ b % 2 = 1 := by omega
   unfold parity
   rw [Int.mul_emod]
   rcases ha with ha | ha <;> rcases hb with hb | hb <;> rw [ha, hb] <;> decide
 
-private theorem parity_sum (xs : List α) (f : α → Int) :
+theorem parity_sum (xs : List α) (f : α → Int) :
     parity (xs.map f).sum = sum xs (fun x => parity (f x)) := by
   induction xs with
   | nil => rfl
@@ -126,14 +126,14 @@ theorem integralRaise_twice (v : State word → Int) (t : State word) :
     integralRaise (fun s => 2 * v s) t = 2 * integralRaise v t := by
   simp only [integralRaise, mul_sum_map, Int.mul_assoc]
 
-private theorem eq_twice_of_modTwo_zero {v : State word → Int} (vanishes : modTwo v = zero) :
-    v = fun t => 2 * (v t / 2) := by
-  funext t
-  have even := congrFun vanishes t
-  change ((v t % 2 == 1) = false) at even
-  have neitherOne : v t % 2 ≠ 1 :=
+theorem eq_twice_of_parity_false {a : Int} (even : parity a = false) : a = 2 * (a / 2) := by
+  change ((a % 2 == 1) = false) at even
+  have neitherOne : a % 2 ≠ 1 :=
     fun h => Bool.false_ne_true (even.symm.trans (beq_iff_eq.mpr h))
   omega
+
+private theorem eq_twice_of_modTwo_zero {v : State word → Int} (vanishes : modTwo v = zero) :
+    v = fun t => 2 * (v t / 2) := funext (fun t => eq_twice_of_parity_false (congrFun vanishes t))
 
 /-- A lift of a mod-two cycle has even signed differential. Its half is
 the cochain used in computing the first Bockstein. -/
@@ -250,9 +250,9 @@ theorem modTwo_add (u v : State word → Int) :
   funext t
   exact parity_add (u t) (v t)
 
-private def binaryLift (v : Vector (State word)) : State word → Int := fun t => if v t then 1 else 0
+def binaryLift (v : Vector (State word)) : State word → Int := fun t => if v t then 1 else 0
 
-private theorem modTwo_binaryLift (v : Vector (State word)) : modTwo (binaryLift v) = v := by
+theorem modTwo_binaryLift (v : Vector (State word)) : modTwo (binaryLift v) = v := by
   funext t
   unfold modTwo binaryLift
   cases v t <;> decide
