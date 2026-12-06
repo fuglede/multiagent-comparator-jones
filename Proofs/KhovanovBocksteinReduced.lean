@@ -124,6 +124,22 @@ theorem correction_eq_bockstein_commutator (h : (complex word).Homology) :
   change y.val = add (add x.val y.val) x.val
   rw [add_comm x.val y.val, add_assoc, add_self, add_zero]
 
+/-- Nonvanishing of the first reduced differential forces the actual
+unreduced first Bockstein to be nonzero. -/
+theorem bockstein_nonzero_of_firstDifferential (h : (LinearizedCube.complex word).Homology)
+    (nonzero : BarNatanConjugation.firstDifferential h ≠ (LinearizedCube.complex word).zeroClass) :
+    ∃ z, bockstein word z ≠ (complex word).zeroClass := by
+  apply Classical.byContradiction
+  intro none
+  have zero (u : (complex word).Homology) : bockstein word u = (complex word).zeroClass :=
+    Classical.byContradiction (fun notZero => none ⟨u, notZero⟩)
+  have vanishes : correctionOnHomology word (includeHomology word h) = (complex word).zeroClass := by
+    rw [correction_eq_bockstein_commutator, zero (raiseOnHomology word (includeHomology word h)),
+      zero (includeHomology word h), raiseOnHomology_zero]
+    rfl
+  rw [include_firstDifferential, ← includeHomology_zero] at vanishes
+  exact nonzero (includeHomology_injective vanishes)
+
 end Jones.Khovanov.UnreducedCube
 
 namespace Jones.Khovanov.Reduction
@@ -133,12 +149,9 @@ first Bockstein on the actual unreduced braid cube. -/
 theorem unreduced_bockstein_nonzero_of_checkFirstDifferential (b : Braid) (degree : Int × Int)
     (source target : List Nat) (dual : Nat)
     (accepted : checkFirstDifferential b degree source target dual = true) :
-    ∃ h, UnreducedCube.bockstein b.word h ≠ (UnreducedCube.complex b.word).zeroClass :=
-  bockstein_nonzero_of_checkFirstDifferential b degree source target dual accepted
-    (UnreducedCube.complex b.word) (UnreducedCube.includeHomology b.word)
-    UnreducedCube.includeHomology_injective (UnreducedCube.includeHomology_zero b.word)
-    (UnreducedCube.bockstein b.word) (UnreducedCube.raiseOnHomology b.word) (UnreducedCube.correctionOnHomology b.word)
-    UnreducedCube.raiseOnHomology_zero UnreducedCube.correction_eq_bockstein_commutator UnreducedCube.include_firstDifferential
+    ∃ h, UnreducedCube.bockstein b.word h ≠ (UnreducedCube.complex b.word).zeroClass := by
+  obtain ⟨h, _, nonzero⟩ := checkFirstDifferential_sound b degree source target dual accepted
+  exact UnreducedCube.bockstein_nonzero_of_firstDifferential h nonzero
 
 /-- A packed first-differential witness certifies a nonzero integral
 unreduced homology class killed by two, expressed by its cocycle and

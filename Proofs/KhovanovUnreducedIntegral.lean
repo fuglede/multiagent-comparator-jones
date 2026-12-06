@@ -142,7 +142,7 @@ theorem signedDifferential_eq_twice_of_cycle (v : State word → Int)
     signedDifferential v = fun t => 2 * (signedDifferential v t / 2) :=
   eq_twice_of_modTwo_zero ((modTwo_signedDifferential v).trans cycle)
 
-private theorem sum_const_zero (xs : List α) : (xs.map fun _ => (0 : Int)).sum = 0 := by
+theorem sum_const_zero (xs : List α) : (xs.map fun _ => (0 : Int)).sum = 0 := by
   induction xs with
   | nil => rfl
   | cons x rest ih => simpa only [List.map_cons, List.sum_cons, Int.zero_add] using ih

@@ -126,6 +126,89 @@ theorem integralCombination_addCases {α : Type} {a b : Nat}
   rw [UnreducedCube.int_sum_perm _ (finRange_add_perm a b), List.map_append, List.sum_append]
   simp only [List.map_map, Function.comp_def, Fin.addCases_left, Fin.addCases_right]
 
+private theorem differential_combination {α : Type} {k : Nat} (d : (α → Int) → α → Int)
+    (mapZero : d (fun _ => 0) = fun _ => 0)
+    (mapAdd : ∀ u v, d (fun t => u t + v t) = fun t => d u t + d v t)
+    (mapScale : ∀ (a : Int) v, d (fun t => a * v t) = fun t => a * d v t)
+    (f : Fin k → α → Int) (c : Fin k → Int) :
+    d (integralCombination f c) = integralCombination (fun i => d (f i)) c := by
+  have linear (indices : List (Fin k)) :
+      d (fun x => (indices.map fun i => c i * f i x).sum) =
+        fun x => (indices.map fun i => c i * d (f i) x).sum := by
+    induction indices with
+    | nil => exact mapZero
+    | cons i rest ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [mapAdd, mapScale, ih]
+  exact linear _
+
+/-- Integral cocycles which are independent modulo integral boundaries.
+An independent family in rational homology gives such representatives
+after clearing denominators. -/
+def IndependentCycleRepresentatives {α : Type} (d : (α → Int) → α → Int) {r : Nat}
+    (cycles : Fin r → α → Int) : Prop :=
+  (∀ i, d (cycles i) = fun _ => 0) ∧
+    ∀ c w, d w = integralCombination cycles c → c = fun _ => 0
+
+/-- Independent integral boundary directions and independent homology
+representatives use at least twice the number of boundary directions plus
+the number of homology representatives in the chain basis. -/
+theorem boundary_rank_bound {α : Type} [DecidableEq α] (basis : List α) (complete : ∀ t, t ∈ basis)
+    (d : (α → Int) → α → Int) (squareZero : ∀ v, d (d v) = fun _ => 0)
+    (mapZero : d (fun _ => 0) = fun _ => 0)
+    (mapAdd : ∀ u v, d (fun t => u t + v t) = fun t => d u t + d v t)
+    (mapScale : ∀ (a : Int) v, d (fun t => a * v t) = fun t => a * d v t)
+    {k r : Nat} (preimages : Fin k → α → Int) (independent : IntegralIndependent (fun i => d (preimages i)))
+    (cycles : Fin r → α → Int) (classes : IndependentCycleRepresentatives d cycles) :
+    r + 2*k ≤ basis.length := by
+  have combine {j : Nat} (f : Fin j → α → Int) (c : Fin j → Int) :
+      d (integralCombination f c) = integralCombination (fun i => d (f i)) c :=
+    differential_combination d mapZero mapAdd mapScale f c
+  let boundaries (i : Fin k) := d (preimages i)
+  let family : Fin ((k+k)+r) → α → Int := Fin.addCases (Fin.addCases boundaries preimages) cycles
+  have full : IntegralIndependent family := by
+    intro coeff rel
+    let blocks := fun i : Fin (k+k) => coeff (Fin.castAdd r i)
+    let a := fun i : Fin k => blocks (Fin.castAdd k i)
+    let b := fun i : Fin k => blocks (Fin.natAdd k i)
+    let c := fun i : Fin r => coeff (Fin.natAdd (k+k) i)
+    change integralCombination (Fin.addCases (Fin.addCases boundaries preimages) cycles) coeff = _ at rel
+    rw [integralCombination_addCases, integralCombination_addCases] at rel
+    change (fun x => (integralCombination boundaries a x + integralCombination preimages b x) +
+      integralCombination cycles c x) = (fun _ => 0) at rel
+    have derived := congrArg d rel
+    rw [mapAdd, mapAdd, combine,
+      combine, combine, mapZero] at derived
+    have boundaryClosed : (fun i => d (boundaries i)) = fun _ _ => 0 := by
+      funext i
+      exact squareZero (preimages i)
+    have cyclesClosed : (fun i => d (cycles i)) = fun _ _ => 0 := funext classes.1
+    rw [boundaryClosed, cyclesClosed] at derived
+    have zeroFamily {j : Nat} (d : Fin j → Int) :
+        integralCombination (fun (_ : Fin j) (_ : α) => 0) d = (fun _ : α => 0) := by
+      funext t
+      have h := congrFun (integralCombination_zero (fun _ : Fin j => fun _ : α => 0)) t
+      simpa [integralCombination] using h
+    rw [zeroFamily, zeroFamily] at derived
+    have zeroB : b = fun _ => 0 := independent b (by simpa using derived)
+    rw [zeroB, integralCombination_zero] at rel
+    have cycleIsBoundary : d (fun x => -1 * integralCombination preimages a x) =
+        integralCombination cycles c := by
+      rw [mapScale, combine]
+      funext x
+      have atX := congrFun rel x
+      change (integralCombination boundaries a x + 0) + integralCombination cycles c x = 0 at atX
+      change -1 * integralCombination boundaries a x = integralCombination cycles c x
+      omega
+    have zeroC := classes.2 c _ cycleIsBoundary
+    rw [zeroC, integralCombination_zero] at rel
+    have zeroA : a = fun _ => 0 := independent a (by simpa using rel)
+    funext j
+    refine Fin.addCases (fun i => ?_) (fun i => congrFun zeroC i) j
+    exact Fin.addCases (fun i' => congrFun zeroA i') (fun i' => congrFun zeroB i') i
+  have count := integralIndependent_length_le basis family (fun _ t outside => (outside (complete t)).elim) full
+  omega
+
 end Jones.Khovanov.IntegralRank
 
 namespace Jones.Khovanov.UnreducedCube
@@ -176,82 +259,33 @@ theorem independent_doubled_boundaries {k : Nat} (preimages : Fin k → Pivot.Ve
   funext i
   exact Fin.addCases (fun j => congrFun l j) (fun j => congrFun r j) i
 
-private theorem signedDifferential_combination {k : Nat} (f : Fin k → State word → Int) (c : Fin k → Int) :
-    signedDifferential (integralCombination f c) = integralCombination (fun i => signedDifferential (f i)) c := by
-  have linear (indices : List (Fin k)) :
-      signedDifferential (fun x => (indices.map fun i => c i * f i x).sum) =
-        fun x => (indices.map fun i => c i * signedDifferential (f i) x).sum := by
-    induction indices with
-    | nil => exact signedDifferential_zero word
-    | cons i rest ih =>
-      simp only [List.map_cons, List.sum_cons]
-      rw [signedDifferential_add, signedDifferential_scale, ih]
-  exact linear _
+abbrev IndependentCycleRepresentatives (word : BraidWord n) {r : Nat} (cycles : Fin r → State word → Int) :=
+  IntegralRank.IndependentCycleRepresentatives signedDifferential cycles
 
-/-- Integral cocycles which are independent modulo integral boundaries.
-An independent family in rational homology gives such representatives
-after clearing denominators. -/
-def IndependentCycleRepresentatives (word : BraidWord n) {r : Nat} (cycles : Fin r → State word → Int) : Prop :=
-  (∀ i, signedDifferential (cycles i) = fun _ => 0) ∧
-    ∀ c w, signedDifferential w = integralCombination cycles c → c = fun _ => 0
-
-/-- Independent integral boundary directions and independent homology
-representatives use at least twice the number of boundary directions plus
-the number of homology representatives in the chain basis. -/
 theorem boundary_rank_bound_of_independent_cycles {k r : Nat} (preimages : Fin k → State word → Int)
     (independent : IntegralIndependent (fun i => signedDifferential (preimages i)))
     (cycles : Fin r → State word → Int) (classes : IndependentCycleRepresentatives word cycles) :
-    r + 2*k ≤ (states word).length := by
-  let boundaries (i : Fin k) := signedDifferential (preimages i)
-  let family : Fin ((k+k)+r) → State word → Int := Fin.addCases (Fin.addCases boundaries preimages) cycles
-  have full : IntegralIndependent family := by
-    intro coeff rel
-    let blocks := fun i : Fin (k+k) => coeff (Fin.castAdd r i)
-    let a := fun i : Fin k => blocks (Fin.castAdd k i)
-    let b := fun i : Fin k => blocks (Fin.natAdd k i)
-    let c := fun i : Fin r => coeff (Fin.natAdd (k+k) i)
-    change integralCombination (Fin.addCases (Fin.addCases boundaries preimages) cycles) coeff = _ at rel
-    rw [integralCombination_addCases, integralCombination_addCases] at rel
-    change (fun x => (integralCombination boundaries a x + integralCombination preimages b x) +
-      integralCombination cycles c x) = (fun _ => 0) at rel
-    have derived := congrArg signedDifferential rel
-    rw [signedDifferential_add, signedDifferential_add, signedDifferential_combination,
-      signedDifferential_combination, signedDifferential_combination, signedDifferential_zero] at derived
-    have boundaryClosed : (fun i => signedDifferential (boundaries i)) = fun _ _ => 0 := by
-      funext i
-      exact signedDifferential_square (preimages i)
-    have cyclesClosed : (fun i => signedDifferential (cycles i)) = fun _ _ => 0 := funext classes.1
-    rw [boundaryClosed, cyclesClosed] at derived
-    have zeroFamily {j : Nat} (d : Fin j → Int) :
-        integralCombination (fun (_ : Fin j) (_ : State word) => 0) d = (fun _ : State word => 0) := by
-      funext t
-      have h := congrFun (integralCombination_zero (fun _ : Fin j => fun _ : State word => 0)) t
-      simpa [integralCombination] using h
-    rw [zeroFamily, zeroFamily] at derived
-    have zeroB : b = fun _ => 0 := independent b (by simpa using derived)
-    rw [zeroB, integralCombination_zero] at rel
-    have cycleIsBoundary : signedDifferential (fun x => -1 * integralCombination preimages a x) =
-        integralCombination cycles c := by
-      rw [signedDifferential_scale, signedDifferential_combination]
-      funext x
-      have atX := congrFun rel x
-      change (integralCombination boundaries a x + 0) + integralCombination cycles c x = 0 at atX
-      change -1 * integralCombination boundaries a x = integralCombination cycles c x
-      omega
-    have zeroC := classes.2 c _ cycleIsBoundary
-    rw [zeroC, integralCombination_zero] at rel
-    have zeroA : a = fun _ => 0 := independent a (by simpa using rel)
-    funext j
-    refine Fin.addCases (fun i => ?_) (fun i => congrFun zeroC i) j
-    exact Fin.addCases (fun i' => congrFun zeroA i') (fun i' => congrFun zeroB i') i
-  have count := integralIndependent_length_le (states word) family (fun _ t outside => (outside (mem_states t)).elim) full
-  omega
+    r + 2*k ≤ (states word).length :=
+  boundary_rank_bound (states word) mem_states signedDifferential signedDifferential_square
+    (signedDifferential_zero word) signedDifferential_add signedDifferential_scale preimages independent cycles classes
 
 end Jones.Khovanov.UnreducedCube
 
 namespace Jones.Khovanov.Reduction
 
 open IntegralRank
+
+/-- A nonzero Bockstein gives an integral boundary family larger than
+the two copies of the reduced pivot family. -/
+theorem integral_boundaries_of_bockstein (b : Braid) (h : (UnreducedCube.complex b.word).Homology)
+    (nonzero : UnreducedCube.bockstein b.word h ≠ (UnreducedCube.complex b.word).zeroClass) :
+    ∃ lifts : Fin (2 * (reduce (ofBraid b)).pivots + 1) → UnreducedCube.State b.word → Int,
+      IntegralIndependent (fun i => UnreducedCube.signedDifferential (lifts i)) := by
+  obtain ⟨p, independent⟩ := independent_boundaries_of_reduce (ofBraid b)
+  obtain ⟨q, doubled⟩ := UnreducedCube.independent_doubled_boundaries p independent
+  have size : 2 * (reduce (ofBraid b)).pivots = (reduce (ofBraid b)).pivots + (reduce (ofBraid b)).pivots := by omega
+  rw [size]
+  exact UnreducedCube.integral_boundary_growth_of_bockstein q doubled h nonzero
 
 /-- The first-differential witness gives an independent integral
 boundary family larger than the two copies of the reduced pivot family. -/
@@ -260,22 +294,18 @@ theorem integral_boundaries_of_checkFirstDifferential (b : Braid) (degree : Int 
     (accepted : checkFirstDifferential b degree source target dual = true) :
     ∃ lifts : Fin (2 * (reduce (ofBraid b)).pivots + 1) → UnreducedCube.State b.word → Int,
       IntegralIndependent (fun i => UnreducedCube.signedDifferential (lifts i)) := by
-  obtain ⟨p, independent⟩ := independent_boundaries_of_reduce (ofBraid b)
-  obtain ⟨q, doubled⟩ := UnreducedCube.independent_doubled_boundaries p independent
-  have size : 2 * (reduce (ofBraid b)).pivots = (reduce (ofBraid b)).pivots + (reduce (ofBraid b)).pivots := by omega
-  rw [size]
-  exact integral_boundary_growth_of_checkFirstDifferential b degree source target dual accepted q doubled
+  obtain ⟨h, nonzero⟩ := unreduced_bockstein_nonzero_of_checkFirstDifferential b degree source target dual accepted
+  exact integral_boundaries_of_bockstein b h nonzero
 
-/-- An accepted first differential leaves two fewer characteristic-zero
+/-- A nonzero Bockstein leaves two fewer characteristic-zero
 homology dimensions than the doubled mod-two rank. The lower bound on
 the characteristic-zero side is measured by independent cocycles. -/
-theorem rational_rank_deficit_of_checkFirstDifferential (b : Braid) (degree : Int × Int)
-    (source target : List Nat) (dual : Nat)
-    (accepted : checkFirstDifferential b degree source target dual = true)
+theorem rational_rank_deficit_of_bockstein (b : Braid) (h : (UnreducedCube.complex b.word).Homology)
+    (nonzero : UnreducedCube.bockstein b.word h ≠ (UnreducedCube.complex b.word).zeroClass)
     {r : Nat} (cycles : Fin r → UnreducedCube.State b.word → Int)
     (classes : UnreducedCube.IndependentCycleRepresentatives b.word cycles) :
     r + 2 ≤ 2 * (homologyDegrees b).length := by
-  obtain ⟨lifts, independent⟩ := integral_boundaries_of_checkFirstDifferential b degree source target dual accepted
+  obtain ⟨lifts, independent⟩ := integral_boundaries_of_bockstein b h nonzero
   have upper := UnreducedCube.boundary_rank_bound_of_independent_cycles lifts independent cycles classes
   have size := (reduce (ofBraid b)).basisSize
   have terminal : (reduce (ofBraid b)).terminal.nodes.length = (homologyDegrees b).length := by
@@ -284,6 +314,15 @@ theorem rational_rank_deficit_of_checkFirstDifferential (b : Braid) (degree : In
   rw [terminal, original] at size
   rw [UnreducedCube.states_length] at upper
   omega
+
+theorem rational_rank_deficit_of_checkFirstDifferential (b : Braid) (degree : Int × Int)
+    (source target : List Nat) (dual : Nat)
+    (accepted : checkFirstDifferential b degree source target dual = true)
+    {r : Nat} (cycles : Fin r → UnreducedCube.State b.word → Int)
+    (classes : UnreducedCube.IndependentCycleRepresentatives b.word cycles) :
+    r + 2 ≤ 2 * (homologyDegrees b).length := by
+  obtain ⟨h, nonzero⟩ := unreduced_bockstein_nonzero_of_checkFirstDifferential b degree source target dual accepted
+  exact rational_rank_deficit_of_bockstein b h nonzero cycles classes
 
 /-- Ten independent characteristic-zero classes and an accepted first
 differential exclude reduced mod-two rank five. The classes are supplied
