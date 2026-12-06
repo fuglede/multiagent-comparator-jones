@@ -21,18 +21,6 @@ def Entry.inLeading (e : Entry total) (component : IsLeadingComponent grade step
     (gap : grade e.target - grade e.source = step) : Entry leading :=
   ⟨e.source,e.target,e.distinct, by rw [component, ite_eq_left gap]; exact e.nonzero⟩
 
-theorem Entry.reduced_basis_entry {d : Complex α} (e : Entry d) (s t : e.Surviving) :
-    e.reduced.d (basis s) t =
-      (d.d (basis s.val) t.val ^^ (d.d (basis s.val) e.target && d.d (basis e.source) t.val)) := by
-  have extended : e.extend (basis s) = basis s.val := by
-    funext a
-    by_cases keep : a ≠ e.source ∧ a ≠ e.target
-    · simp [Entry.extend, basis, keep, Subtype.ext_iff]
-    · have ne : s.val ≠ a := fun eq => keep (eq ▸ s.property)
-      simp [Entry.extend, basis, keep, ne]
-  rw [e.reduced_apply, extended]
-  rfl
-
 /-- Taking the leading component commutes with cancellation at a pivot
 of minimum filtration increase. -/
 theorem Entry.reduced_isLeadingComponent (e : Entry total)

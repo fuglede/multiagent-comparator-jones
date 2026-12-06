@@ -7,24 +7,41 @@ namespace Jones.Khovanov.Pivot
 
 variable {α : Type} [DecidableEq α]
 
-private def entryAt (d : Complex α) (s t : α) : Option (Entry d) :=
+private def entryAtUsing (d : Complex α) (coeff : α → α → Bool)
+    (correct : ∀ s t, coeff s t = d.d (basis s) t) (s t : α) : Option (Entry d) :=
   if distinct : s ≠ t then
-    if nonzero : d.d (basis s) t = true then some ⟨s,t,distinct,nonzero⟩ else none
+    if nonzero : coeff s t = true then some ⟨s,t,distinct,(correct s t).symm.trans nonzero⟩ else none
   else none
 
+private def entriesUsing (nodes : List α) (d : Complex α) (coeff : α → α → Bool)
+    (correct : ∀ s t, coeff s t = d.d (basis s) t) : List (Entry d) :=
+  nodes.flatMap fun s => nodes.filterMap (entryAtUsing d coeff correct s)
+
 private def entries (nodes : List α) (d : Complex α) : List (Entry d) :=
-  nodes.flatMap fun s => nodes.filterMap (entryAt d s)
+  entriesUsing nodes d (fun s t => d.d (basis s) t) (fun _ _ => rfl)
 
 /-- Scan both indices of the matrix and choose a nonzero entry of minimum quantum increase. -/
 def minimumEntry (nodes : List α) (d : Complex α) (quantum : α → Int) : Option (Entry d) :=
   (entries nodes d).minOn? fun e => quantum e.target - quantum e.source
+
+/-- Search for the same pivot using a supplied coefficient lookup. -/
+def minimumEntryUsing (nodes : List α) (d : Complex α) (quantum : α → Int) (coeff : α → α → Bool)
+    (correct : ∀ s t, coeff s t = d.d (basis s) t) : Option (Entry d) :=
+  (entriesUsing nodes d coeff correct).minOn? fun e => quantum e.target - quantum e.source
+
+theorem minimumEntryUsing_eq (nodes : List α) (d : Complex α) (quantum : α → Int) (coeff : α → α → Bool)
+    (correct : ∀ s t, coeff s t = d.d (basis s) t) :
+    minimumEntryUsing nodes d quantum coeff correct = minimumEntry nodes d quantum := by
+  have same : coeff = fun s t => d.d (basis s) t := funext (fun s => funext (correct s))
+  subst coeff
+  rfl
 
 private theorem entry_mem {nodes : List α} {d : Complex α} (complete : ∀ a, a ∈ nodes)
     {s t : α} (distinct : s ≠ t) (nonzero : d.d (basis s) t = true) :
     (⟨s,t,distinct,nonzero⟩ : Entry d) ∈ entries nodes d := by
   apply List.mem_flatMap.mpr
   refine ⟨s, complete s, List.mem_filterMap.mpr ⟨t, complete t, ?_⟩⟩
-  simp [entryAt, distinct, nonzero]
+  simp [entryAtUsing, distinct, nonzero]
 
 /-- Every nonzero entry is at least as large in quantum increase as the selected entry. -/
 theorem minimumEntry_bound {nodes : List α} {d : Complex α} {quantum : α → Int}

@@ -1,6 +1,7 @@
 import Proofs.KhovanovReduction
 import Proofs.KhovanovFilteredPairing
 import Proofs.KhovanovFilteredPage
+import Proofs.KhovanovColumnCache
 import Proofs.BarNatanFilteredComplex
 
 /-! Lift the ordinary pivot sequence to the filtered Bar–Natan complex. -/
@@ -58,6 +59,7 @@ structure FilteredModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Compl
       fromOriginal (Quotient.mk _ v)
   pageRank_iff : ∀ {r q : Int} {n : Nat}, 0 < r →
     (HasPageRank d (quantum c) r q n ↔ HasPageRank transferred (quantum ordinary.terminal) r q n)
+  cachedColumns : Unit → ColumnCache ordinary.terminal.nodes transferred
 
 private def LeadingAgrees {c : FiniteComplex} {ordinary : NormalForm c} {d : Complex c.Index}
     (model : FilteredModel ordinary d) : Prop :=
@@ -71,7 +73,7 @@ private abbrev LeadingModel {c : FiniteComplex} (ordinary : NormalForm c) (d : C
 private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length ≤ fuel)
     (d : Complex c.Index) (keepOrdinary : Preserves (quantum c) c.differential)
     (keepDeformed : Preserves (quantum c) d) (agree : Agree (quantum c) c.differential d)
-    (shift : RaisesDegree (homological c) d) :
+    (shift : RaisesDegree (homological c) d) (columns : Unit → ColumnCache c.nodes d) :
     LeadingModel (reduceWithin fuel c bound) d := by
   match hf : c.findPivot with
   | none =>
@@ -95,7 +97,8 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
               lower_chain := fun _ => rfl
               lower_above := fun h => h
               lower_representative := fun _ => rfl
-              pageRank_iff := fun _ => Iff.rfl }, ?_⟩
+              pageRank_iff := fun _ => Iff.rfl
+              cachedColumns := columns }, ?_⟩
       exact fun _ _ _ _ => rfl
     · rename_i other found
       have contra := hf.symm.trans found
@@ -114,6 +117,7 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
         (e.reduced_preserves same keepOrdinary) (lifted.reduced_preserves same keepDeformed)
         (e.reduced_agree same keepOrdinary keepDeformed agree)
         (lifted.reduced_raises_degree adjacent shift)
+        (fun _ => (columns ()).cancel c.complete lifted)
       let tail := tailWithLeading.val
       have gap : quantum c lifted.target - quantum c lifted.source ≤ 0 := by
         change quantum c e.target - quantum c e.source ≤ 0
@@ -151,7 +155,8 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                     ((congrArg lifted.retract v.property).trans lifted.retract_zero)⟩
                 pageRank_iff := fun {r q n} positive =>
                   (lifted.pageRank_cancel_iff (r := r) (q := q) gap keep positive n).trans
-                    (tail.pageRank_iff positive) }, ?_⟩
+                    (tail.pageRank_iff positive)
+                cachedColumns := tail.cachedColumns }, ?_⟩
         intro q v above t grade
         have ordinaryKeep : RaisesFiltration (quantum c) 0 c.differential := fun hv => by
           simpa only [Int.add_zero] using keepOrdinary hv
@@ -183,7 +188,8 @@ def filteredModel (c : FiniteComplex) (d : Complex c.Index)
     (keepOrdinary : Preserves (quantum c) c.differential) (keepDeformed : Preserves (quantum c) d)
     (agree : Agree (quantum c) c.differential d) (shift : RaisesDegree (homological c) d) :
     FilteredModel (reduce c) d :=
-  (modelWithin _ c (Nat.le_refl _) d keepOrdinary keepDeformed agree shift).val
+  (modelWithin _ c (Nat.le_refl _) d keepOrdinary keepDeformed agree shift
+    (fun _ => ColumnCache.ofCoefficients c.complete (fun s t => d.d (basis s) t) (fun _ _ => rfl))).val
 
 theorem monomial_raises_homological (b : Braid) :
     RaisesDegree (fun s : ConcreteCube.State b.word => s.bidegree.1) (monomialComplex b.word) := by
@@ -209,11 +215,48 @@ theorem monomial_raises_homological (b : Braid) :
       rw [support s no, Bool.false_and]
     · rw [Bool.eq_false_iff.mpr nonzero, Bool.and_false])
 
+open BarNatanConcreteSaddles Linearization in
+private def braidCorrectionEntry {n : Nat} {word : BraidWord n} (s t : ConcreteCube.State word) : Bool :=
+  if t.bidegree = (s.bidegree.1+1, s.bidegree.2+2) then
+    sum (List.finRange word.length) (fun i => edgeCoefficient correctionRule i s t)
+  else false
+
+open BarNatanConcreteSaddles in
+private theorem braidCorrectionEntry_correct {n : Nat} {word : BraidWord n} (s t : ConcreteCube.State word) :
+    braidCorrectionEntry s t = extendWith correctionRule (basis s) t := by
+  unfold braidCorrectionEntry
+  split
+  · have delta : basis s = (fun a => s == a) := by
+      funext a
+      by_cases same : s = a <;> simp [basis, same]
+    exact (extendWith_basis_coefficient correctionRule s t).symm.trans
+      (congrArg (fun v => extendWith correctionRule v t) delta.symm)
+  · rename_i wrong
+    have support : supportedIn ConcreteCube.State.bidegree s.bidegree (basis s) :=
+      fun a different => decide_eq_false (fun eq : s = a => different (eq ▸ rfl))
+    exact (correction_supported support t wrong).symm
+
+open BarNatanConcreteSaddles in
+private def braidMonomialColumns (b : Braid) : ColumnCache (ofBraid b).nodes
+    (show Complex (ofBraid b).Index from monomialComplex b.word) := by
+  let c := ofBraid b
+  refine ColumnCache.ofCoefficients c.complete (fun s t => c.coefficient s t ^^ braidCorrectionEntry s t) ?_
+  intro s t
+  have ordinary := c.coefficient_eq s t
+  have correction := braidCorrectionEntry_correct s t
+  have entry := congrFun (extendWith_deformed (basis s)) t
+  calc
+    _ = (c.differential.d (basis s) t ^^ braidCorrectionEntry s t) :=
+      congrArg (fun x => x ^^ braidCorrectionEntry s t) ordinary
+    _ = (c.differential.d (basis s) t ^^ extendWith correctionRule (basis s) t) :=
+      congrArg (fun x => c.differential.d (basis s) t ^^ x) correction
+    _ = _ := entry.symm
+
 /-- The transferred Bar–Natan differential on the certified ordinary
 homology basis. It increases quantum filtration by at least two. -/
 def braidFilteredModel (b : Braid) : FilteredModel (braidNormalForm b)
     (show Complex (ofBraid b).Index from monomialComplex b.word) :=
-  filteredModel (ofBraid b) (monomialComplex b.word) (fun h => ordinary_filtered h)
+  (modelWithin _ (ofBraid b) (Nat.le_refl _) (monomialComplex b.word) (fun h => ordinary_filtered h)
     (fun h => monomial_filtered h) (by
       intro q v h t near
       change (LinearizedCube.complex b.word).d v t = (monomialComplex b.word).d v t
@@ -223,7 +266,7 @@ def braidFilteredModel (b : Braid) : FilteredModel (braidNormalForm b)
       have atTerm := congrFun sum t
       change (monomialComplex b.word).d v t = (((LinearizedCube.complex b.word).d v t) ^^
         BarNatanConcreteSaddles.extendWith BarNatanConcreteSaddles.correctionRule v t) at atTerm
-      rw [atTerm, correction, Bool.xor_false]) (monomial_raises_homological b)
+      rw [atTerm, correction, Bool.xor_false]) (monomial_raises_homological b) (fun _ => braidMonomialColumns b)).val
 
 /-- At the lowest quantum degree of an ordinary cycle, filtered reduction
 gives its ordinary homology coordinates. -/
@@ -232,8 +275,8 @@ theorem braidFilteredModel_lower_leading (b : Braid) {q : Int}
     (t : (braidNormalForm b).terminal.Index) (grade : quantum (braidNormalForm b).terminal t = q) :
     (braidFilteredModel b).lowerVector v.val t =
       (braidNormalForm b).homologyCoordinates (Quotient.mk _ v) t := by
-  unfold braidFilteredModel filteredModel
-  exact (modelWithin _ _ _ _ _ _ _ _).property v above t grade
+  unfold braidFilteredModel
+  exact (modelWithin _ _ _ _ _ _ _ _ _).property v above t grade
 
 /-- The transferred knot complex has one canonical homology coefficient. -/
 def transferredCoefficient (b : Braid) : (braidFilteredModel b).transferred.Homology → Bool :=

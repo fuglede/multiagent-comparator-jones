@@ -228,14 +228,6 @@ theorem cache_correct [DecidableEq α] (nodes : List α) (entry : α → α → 
   rw [lookup_map_present nodes _ (complete s), Option.getD_some,
     lookup_map_present nodes _ (complete t), Option.getD_some]
 
-private theorem extend_basis_of_survivor (c : FiniteComplex) (e : Entry c.differential)
-    (s : e.Surviving) : e.extend (basis s) = basis s.val := by
-  funext t
-  by_cases ht : t ≠ e.source ∧ t ≠ e.target
-  · simp [Entry.extend, basis, ht, Subtype.ext_iff]
-  · have ne : s.val ≠ t := fun h => ht (h ▸ s.property)
-    simp [Entry.extend, basis, ht, ne]
-
 private theorem pivot_degree (c : FiniteComplex) (e : Entry c.differential) :
     c.degree e.target = up (c.degree e.source) :=
   c.degree_of_nonzero ((c.coefficient_eq e.source e.target).trans e.nonzero)
@@ -247,9 +239,8 @@ private def updatedEntry (c : FiniteComplex) (e : Entry c.differential)
 private theorem updatedEntry_correct (c : FiniteComplex) (e : Entry c.differential)
     (s t : e.Surviving) :
     updatedEntry c e s t = e.reduced.d (basis s) t := by
-  rw [e.reduced_apply, extend_basis_of_survivor c e]
-  unfold updatedEntry
-  simp only [Entry.restrict, add, scale, c.coefficient_eq]
+  rw [e.reduced_basis_entry]
+  simp only [updatedEntry, c.coefficient_eq]
 
 /-- Take the certified pivot step and cache the rank-one matrix update on
 the retained basis. -/

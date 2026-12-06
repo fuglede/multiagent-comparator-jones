@@ -358,5 +358,18 @@ theorem reduced_apply (w : Vector e.Surviving) :
   simp only [e.restrict_add, e.restrict_h, add_zero]
   simp [h, d.map_scale]
 
+/-- The Schur update on the retained matrix entries. -/
+theorem reduced_basis_entry (s t : e.Surviving) :
+    e.reduced.d (basis s) t =
+      (d.d (basis s.val) t.val ^^ (d.d (basis s.val) e.target && d.d (basis e.source) t.val)) := by
+  have extended : e.extend (basis s) = basis s.val := by
+    funext a
+    by_cases keep : a ≠ e.source ∧ a ≠ e.target
+    · simp [Entry.extend, basis, keep, Subtype.ext_iff]
+    · have ne : s.val ≠ a := fun eq => keep (eq ▸ s.property)
+      simp [Entry.extend, basis, keep, ne]
+  rw [e.reduced_apply, extended]
+  rfl
+
 end Entry
 end Jones.Khovanov.Pivot
