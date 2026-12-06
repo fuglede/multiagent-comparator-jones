@@ -322,20 +322,20 @@ theorem integral_upper_cycle_boundary_multiple (b : Braid) (cutoff : Int)
     apply Rat.intCast_inj.mp
     simpa only [Rat.intCast_mul,rationalize,RationalFiltration.scale] using congrFun eq t
 
-/-- Clearing the entries of one rational preimage map gives a
-single nonzero integer that kills every upper-cut cohomology class. -/
-theorem exists_integral_upper_annihilator (b : Braid) (knot : IsKnot b) (cutoff : Int)
-    (acyclic : RationalFiltration.AcyclicAbove (fun s : State b.word => s.bidegree.2)
-      (specializedDifferential b.word) cutoff) :
-    ∃ a : Int, a ≠ 0 ∧ ∀ z : State b.word → Int, integralSupportedAbove cutoff z →
-      integralSpecialization z = (fun _ => 0) → IntegralBoundsAbove cutoff (fun t => a * z t) := by
-  obtain ⟨H,stays,preimage⟩ := exists_linear_upper_preimages b knot cutoff acyclic
+/-- Clearing a single rational preimage map bounds the denominators
+needed for every integral vector that is a rational upper boundary. -/
+theorem exists_integral_upper_boundary_denominator (b : Braid) (knot : IsKnot b) (cutoff : Int) :
+    ∃ a : Int, a ≠ 0 ∧ ∀ z : State b.word → Int,
+      (∃ w : State b.word → Rat, RationalFiltration.Filtered (fun s => s.bidegree.2) cutoff w ∧
+        specializedDifferential b.word w = rationalize z) →
+      IntegralBoundsAbove cutoff (fun t => a * z t) := by
+  obtain ⟨H,stays,preimage⟩ := exists_linear_upper_boundary_preimages b knot cutoff
   let entries := (states b.word).flatMap (fun s => (states b.word).map (fun t => (s,t)))
   have complete (p : State b.word × State b.word) : p ∈ entries :=
     List.mem_flatMap.mpr ⟨p.1,mem_states _,List.mem_map.mpr ⟨p.2,mem_states _,rfl⟩⟩
   obtain ⟨a,nonzero,M,entry⟩ := integral_multiple entries complete
     (fun p => H (RationalFiltration.basisVector p.1) p.2)
-  refine ⟨a,nonzero,fun z high closed => ?_⟩
+  refine ⟨a,nonzero,fun z ⟨p,pHigh,boundary⟩ => ?_⟩
   let w (t : State b.word) : Int := ((states b.word).map (fun s => z s * M (s,t))).sum
   have lift : rationalize w = RationalFiltration.scale (a : Rat) (H (rationalize z)) := by
     rw [← H.map_scale,H.by_columns (states b.word) mem_states (states_nodup _)]
@@ -349,13 +349,9 @@ theorem exists_integral_upper_annihilator (b : Braid) (knot : IsKnot b) (cutoff 
     have value : (M (s,t) : Rat) = (a : Rat) * H (RationalFiltration.basisVector s) t :=
       congrFun entry (s,t)
     rw [Rat.intCast_mul,value,← Rat.mul_assoc,Rat.mul_comm (z s : Rat) (a : Rat)]
-  have highRat : RationalFiltration.Filtered (fun s : State b.word => s.bidegree.2) cutoff (rationalize z) := by
-    intro t ht
-    change (z t : Rat) = 0
-    rw [high t ht,Rat.intCast_zero]
-  have closedRat : specializedDifferential b.word (rationalize z) = RationalFiltration.zero := by
-    rw [← rationalize_integralSpecialization,closed]
-    rfl
+  have preimageZ : specializedDifferential b.word (H (rationalize z)) = rationalize z := by
+    rw [← boundary]
+    exact preimage p pHigh
   refine ⟨w,?_,?_⟩
   · intro t ht
     apply Rat.intCast_inj.mp
@@ -366,10 +362,45 @@ theorem exists_integral_upper_annihilator (b : Braid) (knot : IsKnot b) (cutoff 
   · have eq : rationalize (integralSpecialization w) =
         RationalFiltration.scale (a : Rat) (rationalize z) := by
       rw [rationalize_integralSpecialization,lift,(specializedDifferential b.word).map_scale,
-        preimage _ highRat closedRat]
+        preimageZ]
     funext t
     apply Rat.intCast_inj.mp
     simpa only [Rat.intCast_mul,rationalize,RationalFiltration.scale] using congrFun eq t
+
+/-- A single nonzero integer annihilates the torsion in the integral
+cohomology of any upper cut. -/
+theorem exists_integral_upper_torsion_annihilator (b : Braid) (knot : IsKnot b) (cutoff : Int) :
+    ∃ a : Int, a ≠ 0 ∧ ∀ z : State b.word → Int,
+      (∃ m : Int, m ≠ 0 ∧ IntegralBoundsAbove cutoff (fun t => m * z t)) →
+      IntegralBoundsAbove cutoff (fun t => a * z t) := by
+  obtain ⟨a,nonzero,clear⟩ := exists_integral_upper_boundary_denominator b knot cutoff
+  refine ⟨a,nonzero,fun z ⟨m,nonzeroM,v,high,boundary⟩ => clear z ?_⟩
+  let scale := (1 : Rat) / (m : Rat)
+  have nonzeroRat : (m : Rat) ≠ 0 := fun h => nonzeroM (Rat.intCast_inj.mp h)
+  refine ⟨RationalFiltration.scale scale (rationalize v),fun t ht => ?_,?_⟩
+  · change scale * (v t : Rat) = 0
+    rw [high t ht,Rat.intCast_zero,Rat.mul_zero]
+  · have eq : specializedDifferential b.word (rationalize v) =
+        RationalFiltration.scale (m : Rat) (rationalize z) := by
+      rw [← rationalize_integralSpecialization,boundary]
+      funext t
+      exact Rat.intCast_mul m (z t)
+    rw [(specializedDifferential b.word).map_scale,eq]
+    funext t
+    change scale * ((m : Rat) * (z t : Rat)) = (z t : Rat)
+    rw [← Rat.mul_assoc,show scale * (m : Rat) = 1 from Rat.div_mul_cancel nonzeroRat,Rat.one_mul]
+
+/-- On an acyclic rational upper cut, the common denominator
+annihilates every integral cohomology class. -/
+theorem exists_integral_upper_annihilator (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (acyclic : RationalFiltration.AcyclicAbove (fun s : State b.word => s.bidegree.2)
+      (specializedDifferential b.word) cutoff) :
+    ∃ a : Int, a ≠ 0 ∧ ∀ z : State b.word → Int, integralSupportedAbove cutoff z →
+      integralSpecialization z = (fun _ => 0) → IntegralBoundsAbove cutoff (fun t => a * z t) := by
+  obtain ⟨a,nonzero,kill⟩ := exists_integral_upper_torsion_annihilator b knot cutoff
+  refine ⟨a,nonzero,fun z high closed => kill z ?_⟩
+  obtain ⟨m,mNonzero,w,wHigh,bounds⟩ := integral_upper_cycle_boundary_multiple b cutoff acyclic z high closed
+  exact ⟨m,mNonzero,w,wHigh,bounds⟩
 
 private theorem modTwoClassAbove_of_low_boundary (b : Braid) (knot : IsKnot b) (cutoff : Int)
     (v : Pivot.Vector (State b.word))

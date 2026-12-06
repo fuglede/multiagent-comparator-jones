@@ -390,15 +390,14 @@ theorem rationalClassAbove_of_acyclicBelow_modTwo (b : Braid) (knot : IsKnot b) 
 
 open RationalFiltration (Linear Filtered zero add scale)
 
- /-- On an acyclic rational upper cut, preimages of cycles can be
-chosen by one linear map that stays inside the cut. -/
-theorem exists_linear_upper_preimages (b : Braid) (knot : IsKnot b) (cutoff : Int)
-    (acyclic : RationalFiltration.AcyclicAbove (fun s : State b.word => s.bidegree.2)
-      (specializedDifferential b.word) cutoff) :
+/-- The rational upper cut admits a linear right inverse on its
+boundary space, defined on all cochains and valued in the cut. -/
+theorem exists_linear_upper_boundary_preimages (b : Braid) (knot : IsKnot b) (cutoff : Int) :
     ∃ H : Linear (State b.word),
       (∀ v, Filtered (fun s => s.bidegree.2) cutoff (H v)) ∧
-      ∀ z, Filtered (fun s => s.bidegree.2) cutoff z →
-        specializedDifferential b.word z = zero → specializedDifferential b.word (H z) = z := by
+      ∀ w, Filtered (fun s => s.bidegree.2) cutoff w →
+        specializedDifferential b.word (H (specializedDifferential b.word w)) =
+          specializedDifferential b.word w := by
   let A := CutState b cutoff true
   let D := specializedDifferential b.word
   let includeCut : Linear A (State b.word) := {
@@ -432,15 +431,18 @@ theorem exists_linear_upper_preimages (b : Braid) (knot : IsKnot b) (cutoff : In
     cutStates_complete (cutStates_nodup b cutoff true) (fun _ => 0) d square graded
   let H := includeCut.comp (c.homotopy.comp restrictCut)
   refine ⟨H,fun v => inclHigh _,?_⟩
-  intro z high closed
+  intro w wHigh
+  let z := D w
+  have high : Filtered (fun s => s.bidegree.2) cutoff z :=
+    specialized_preserves_quantum b knot cutoff w wHigh
+  have closed : D z = zero := specializedDifferential_square w
   let v := restrictCut z
   have vClosed : d v = zero := by
     change restrictCut (D (includeCut (restrictCut z))) = zero
     rw [roundtrip z high,closed,restrictCut.map_zero]
-  obtain ⟨w,wHigh,bounds⟩ := acyclic z high closed
   have reducedBoundary : d (restrictCut w) = v := by
     change restrictCut (D (includeCut (restrictCut w))) = restrictCut z
-    rw [roundtrip w wHigh,bounds]
+    rw [roundtrip w wHigh]
   have proj : c.project v = zero := by
     rw [← reducedBoundary,c.boundary]
   have id := c.identity v
@@ -448,5 +450,20 @@ theorem exists_linear_upper_preimages (b : Braid) (knot : IsKnot b) (cutoff : In
   change D (includeCut (c.homotopy v)) = z
   rw [← chain,id]
   exact roundtrip z high
+
+/-- On an acyclic rational upper cut, preimages of cycles can be
+chosen by one linear map that stays inside the cut. -/
+theorem exists_linear_upper_preimages (b : Braid) (knot : IsKnot b) (cutoff : Int)
+    (acyclic : RationalFiltration.AcyclicAbove (fun s : State b.word => s.bidegree.2)
+      (specializedDifferential b.word) cutoff) :
+    ∃ H : Linear (State b.word),
+      (∀ v, Filtered (fun s => s.bidegree.2) cutoff (H v)) ∧
+      ∀ z, Filtered (fun s => s.bidegree.2) cutoff z →
+        specializedDifferential b.word z = zero → specializedDifferential b.word (H z) = z := by
+  obtain ⟨H,stays,preimage⟩ := exists_linear_upper_boundary_preimages b knot cutoff
+  refine ⟨H,stays,fun z high closed => ?_⟩
+  obtain ⟨w,wHigh,bounds⟩ := acyclic z high closed
+  rw [← bounds]
+  exact preimage w wHigh
 
 end Jones.Khovanov.RationalBarNatan
