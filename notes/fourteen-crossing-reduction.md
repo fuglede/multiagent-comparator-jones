@@ -149,5 +149,11 @@ rejects the whole batch. The cover and global reduction were checked with
 Lean 4.36.0 and depend on `propext`, `Classical.choice`, and `Quot.sound`.
 
 The individual band catalog now includes 42 further checked replays across
-`[2,6,4,2]`, `[3,2,6,3]`, and `[3,3,6,2]`. The remaining two profile-wide
-covers require their complete unsigned and signed batch checks.
+`[2,6,4,2]`, `[3,2,6,3]`, and `[3,3,6,2]`. The `[3,3,6,2]` profile-wide cover still requires its complete signed batch checks.
+
+The `[2,6,4,2]` cover checks all 383 unsigned orders. Its 99 cyclic lowerings
+leave 284 orders, with 458 Artin replays and 22 band replays for the 480
+surviving signings. The stem table is checked in five batches according to
+its two-generator prefix, then reused when verifying the full order list.
+Lean 4.36.0 checked the cover and the global reduction with
+`propext`, `Classical.choice`, and `Quot.sound`.

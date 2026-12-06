@@ -11,6 +11,7 @@ import Proofs.FourteenCrossingProfiles.Five2372OrderCover
 import Proofs.FourteenCrossingProfiles.Five2444EmptyCover
 import Proofs.FourteenCrossingProfiles.Five2462OrderCover
 import Proofs.FourteenCrossingProfiles.Five2633OrderCover
+import Proofs.FourteenCrossingProfiles.Five2642OrderCover
 import Proofs.FourteenCrossingProfiles.Five2732OrderCover
 import Proofs.FourteenCrossingProfiles.Five2822OrderCover
 import Proofs.FourteenCrossingProfiles.Five3245OrderCover
@@ -147,6 +148,8 @@ private def fiveCasesAfterLowering : List (FiveProfileCertificate (ordersAfterCy
     cover_after_cyclic_lowering (cyclicExclusions_subset 4) Five3632.covered⟩,
   ⟨[2,4,6,2],Five2462.hints,Five2462.hints_checked,
     cover_after_cyclic_lowering (cyclicExclusions_subset 4) Five2462.covered⟩,
+  ⟨[2,6,4,2],Five2642.hints,Five2642.hints_checked,
+    cover_after_cyclic_lowering exclusions2642_subset Five2642.covered⟩,
   ⟨[3,2,6,3],Five3263.hints,Five3263.hints_checked,
     cover_after_cyclic_lowering exclusions3263_subset Five3263.covered⟩
 ]
