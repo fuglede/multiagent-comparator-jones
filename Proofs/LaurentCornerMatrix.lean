@@ -116,6 +116,12 @@ private theorem applyColumn_burauMatrix [CommRing K] (t ti : K) (w : BraidWord 3
   | nil => exact applyColumn_identity v
   | cons c w ih => rw [burauMatrix,applyColumn_mul,ih,applyColumn_burauGenerator,burauWord]
 
+/-- Applying the matrix of one crossing recovers the Burau column update. -/
+theorem burauMatrix_singleton_apply [CommRing K] (t ti : K) (c : Crossing 3) (v : Column3 K) :
+    applyColumn (burauMatrix t ti [c]) v = burauGenerator t ti c v := by
+  rw [applyColumn_burauMatrix]
+  rfl
+
 theorem burauMatrix_trace [CommRing K] (t ti : K) (w : BraidWord 3) :
     trace (burauMatrix t ti w) = standardBurauTrace t ti w := by
   simp only [trace,standardBurauTrace, ← applyColumn_burauMatrix,applyColumn_basis]

@@ -970,4 +970,34 @@ choice zero or one are fixed. An executable Lean scan found no surviving
 patterns after the area and four-entry band tests. The candidate
 certificate also solves the area equation for the fifth exponent when
 the sixth is nonzero. Its full kernel check reached the time limit, so
-the short-prefix classification remains computational evidence.
+that initial calculation supplied computational evidence.
+
+### Seven runs with at most one long run
+
+The new modular trace evaluates the standard Burau representation at
+`u = 2` in `Fin 65537`. Since `2^32 = 1` there, the Laurent evaluation
+depends on exponents modulo 32. The trace required by unit Jones is
+`-u²`, which specializes to the residue 65533. The evaluator stores the
+matrix after each run and uses the diagonal action of the two squared
+kernel generators. Lean proves equality with the Burau specialization
+for every list of squared runs.
+
+When six exponents belong to `[-2,-1,1,2]`, the difference condition
+fixes the remaining exponent. The area equation eliminates many
+completions before the modular test. Prefix duality exchanges each of
+the first three positions with one of the next three, leaving the last
+position fixed. Thus Lean checks positions one, two, three, and seven.
+The position-seven check also covers the case where every run is short.
+All four finite checks reduce in the kernel. A coverage theorem and
+the cyclic reduction handle arbitrary representatives, and mirroring
+transfers the result to the other reference.
+
+`Proofs/FourStrandSquaredSevenDetection.lean` proves Jones detection
+through six nonempty alternating squared runs, and through seven when
+at most one run contains more than two squares. This completes the
+short-prefix case of the earlier scan as part of the larger result.
+
+The finite certificate built and replayed independently in about 74
+seconds each. The modular evaluator and the detection wrappers also
+passed kernel replay. The permitted-axiom audit, task lint, and
+whitespace checks passed.
