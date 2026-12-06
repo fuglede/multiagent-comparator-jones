@@ -1,0 +1,177 @@
+import Proofs.IntegerLaurentRing
+import Proofs.FourStrandTrace
+
+/-!
+# Leading coefficients of three-dimensional Laurent transfers
+
+A transfer can have a single nonzero coefficient at its upper degree
+bound. When the distinguished output and input match, such transfers
+compose with a single leading coefficient. This permits an unbounded
+word length without expanding the matrix product into paths.
+-/
+
+namespace Jones.LaurentCornerMatrix
+
+open Lean.Grind SparseLaurent TL₄
+
+abbrev Matrix (K : Type) := Fin 3 → Fin 3 → K
+
+def mul [CommRing K] (a b : Matrix K) : Matrix K :=
+  fun i j => a i 0*b 0 j+a i 1*b 1 j+a i 2*b 2 j
+
+def trace [CommRing K] (a : Matrix K) : K := a 0 0+a 1 1+a 2 2
+
+def identity [CommRing K] : Matrix K := fun i j => if i = j then 1 else 0
+
+def scale [CommRing K] (c : K) (a : Matrix K) : Matrix K := fun i j => c*a i j
+
+def diagonal [CommRing K] (weights : Fin 3 → K) : Matrix K :=
+  fun i j => if i = j then weights i else 0
+
+theorem mul_assoc [CommRing K] (a b c : Matrix K) : mul (mul a b) c = mul a (mul b c) := by
+  funext i j
+  simp only [mul]
+  grind only
+
+theorem trace_mul_comm [CommRing K] (a b : Matrix K) : trace (mul a b) = trace (mul b a) := by
+  simp only [trace,mul]
+  grind only
+
+theorem identity_mul [CommRing K] (a : Matrix K) : mul identity a = a := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> simp [mul,identity] <;> grind
+
+theorem mul_identity [CommRing K] (a : Matrix K) : mul a identity = a := by
+  funext i j
+  rcases fin_three j with rfl | rfl | rfl <;> simp [mul,identity] <;> grind
+
+theorem diagonal_mul [CommRing K] (d : Fin 3 → K) (a : Matrix K) (i j : Fin 3) :
+    mul (diagonal d) a i j = d i*a i j := by
+  rcases fin_three i with rfl | rfl | rfl <;> simp [mul,diagonal] <;> grind
+
+theorem mul_diagonal [CommRing K] (a : Matrix K) (d : Fin 3 → K) (i j : Fin 3) :
+    mul a (diagonal d) i j = a i j*d j := by
+  rcases fin_three j with rfl | rfl | rfl <;> simp [mul,diagonal] <;> grind
+
+theorem scale_mul_left [CommRing K] (c : K) (a b : Matrix K) :
+    mul (scale c a) b = scale c (mul a b) := by
+  funext i j
+  simp only [scale,mul]
+  grind only
+
+theorem scale_mul_right [CommRing K] (c : K) (a b : Matrix K) :
+    mul a (scale c b) = scale c (mul a b) := by
+  funext i j
+  simp only [scale,mul]
+  grind only
+
+theorem trace_scale [CommRing K] (c : K) (a : Matrix K) : trace (scale c a) = c*trace a := by
+  simp only [trace,scale]
+  grind only
+
+def eval (t : Parameter) (a : Matrix Laurent) : Matrix Rat := fun i j => (a i j).val t
+
+theorem eval_mul (t : Parameter) (a b : Matrix Laurent) : eval t (mul a b) = mul (eval t a) (eval t b) := rfl
+
+theorem eval_trace (t : Parameter) (a : Matrix Laurent) : (trace a).val t = trace (eval t a) := rfl
+
+/-- A matrix whose only nonzero entry at degree `degree` is at `(row,col)`. -/
+structure Corner (a : Matrix Laurent) (degree : Int) (row col : Fin 3) : Prop where
+  bound : ∀ i j, DegreeLE (a i j) degree
+  off : ∀ i j, i ≠ row ∨ j ≠ col → laurentCoefficient (a i j) degree = 0
+  nonzero : laurentCoefficient (a row col) degree ≠ 0
+
+private theorem matrix_product_coefficient {a b : Matrix Laurent} {d e : Int}
+    (ha : ∀ i j, DegreeLE (a i j) d) (hb : ∀ i j, DegreeLE (b i j) e) (i j : Fin 3) :
+    laurentCoefficient (mul a b i j) (d+e) =
+      laurentCoefficient (a i 0) d*laurentCoefficient (b 0 j) e+
+      laurentCoefficient (a i 1) d*laurentCoefficient (b 1 j) e+
+      laurentCoefficient (a i 2) d*laurentCoefficient (b 2 j) e := by
+  simp only [mul,laurentCoefficient_add,
+    laurentCoefficient_mul_at_or_above (ha i _) (hb _ j) (Int.le_refl (d+e)),ite_true]
+
+/-- Corner transfers compose at the sum of their degrees when their
+middle indices agree. -/
+theorem Corner.mul {a b : Matrix Laurent} {d e : Int} {i j k : Fin 3}
+    (ha : Corner a d i j) (hb : Corner b e j k) : Corner (mul a b) (d+e) i k := by
+  constructor
+  · intro l m
+    exact ((ha.bound l 0).mul (hb.bound 0 m)).add
+      ((ha.bound l 1).mul (hb.bound 1 m)) |>.add ((ha.bound l 2).mul (hb.bound 2 m))
+  · intro l m outside
+    rw [matrix_product_coefficient ha.bound hb.bound]
+    rcases outside with lne | mne
+    · rw [ha.off _ _ (.inl lne),ha.off _ _ (.inl lne),ha.off _ _ (.inl lne)]
+      simp
+    · rw [hb.off _ _ (.inr mne),hb.off _ _ (.inr mne),hb.off _ _ (.inr mne)]
+      simp
+  · rw [matrix_product_coefficient ha.bound hb.bound]
+    rcases fin_three j with rfl | rfl | rfl
+    · rw [ha.off i 1 (.inr (by decide)),ha.off i 2 (.inr (by decide))]
+      simpa using Int.mul_ne_zero ha.nonzero hb.nonzero
+    · rw [ha.off i 0 (.inr (by decide)),ha.off i 2 (.inr (by decide))]
+      simpa using Int.mul_ne_zero ha.nonzero hb.nonzero
+    · rw [ha.off i 0 (.inr (by decide)),ha.off i 1 (.inr (by decide))]
+      simpa using Int.mul_ne_zero ha.nonzero hb.nonzero
+
+/-- The diagonal corner contributes a nonzero leading trace coefficient. -/
+theorem Corner.trace {a : Matrix Laurent} {d : Int} {i : Fin 3} (ha : Corner a d i i) :
+    DegreeLE (trace a) d ∧ laurentCoefficient (trace a) d ≠ 0 := by
+  refine ⟨((ha.bound 0 0).add (ha.bound 1 1)).add (ha.bound 2 2),?_⟩
+  simp only [LaurentCornerMatrix.trace,laurentCoefficient_add]
+  rcases fin_three i with rfl | rfl | rfl
+  · rw [ha.off 1 1 (.inr (by decide)),ha.off 2 2 (.inr (by decide))]
+    simpa using ha.nonzero
+  · rw [ha.off 0 0 (.inr (by decide)),ha.off 2 2 (.inr (by decide))]
+    simpa using ha.nonzero
+  · rw [ha.off 0 0 (.inr (by decide)),ha.off 1 1 (.inr (by decide))]
+    simpa using ha.nonzero
+
+private theorem monomial_bound (d : Int) : DegreeLE (monomial d) d :=
+  degreeLE_ofPolynomial fun term mem => by simp at mem; simp [mem]
+
+private theorem monomial_coefficient (d : Int) : laurentCoefficient (monomial d) d = 1 := by
+  simp [monomial,laurentCoefficient_ofPolynomial,coefficient]
+
+/-- Weighting the rows and columns by monomials isolates a corner when
+one row and one column beat their alternatives by the edge's degree range. -/
+theorem corner_of_diagonal_weights
+    (a : Matrix Laurent) (left right : Fin 3 → Int) (i j : Fin 3) (upper d : Int)
+    (bounded : ∀ l m, DegreeLE (a l m) upper)
+    (cornerBound : DegreeLE (a i j) d) (cornerCoeff : laurentCoefficient (a i j) d ≠ 0)
+    (leftGap : ∀ l, l ≠ i → left l+upper < left i+d)
+    (rightGap : ∀ m, m ≠ j → right m+upper < right j+d)
+    (leftMax : ∀ l, left l ≤ left i) (rightMax : ∀ m, right m ≤ right j) :
+    Corner (mul (mul (diagonal (fun l => monomial (left l))) a)
+      (diagonal (fun m => monomial (right m)))) (left i+d+right j) i j := by
+  have entry (l m : Fin 3) :
+      DegreeLE (monomial (left l)*a l m*monomial (right m)) (left l+upper+right m) :=
+    ((monomial_bound _).mul (bounded l m)).mul (monomial_bound _)
+  have outside (l m : Fin 3) (h : l ≠ i ∨ m ≠ j) :
+      left l+upper+right m < left i+d+right j := by
+    rcases h with lne | mne
+    · have := leftGap l lne
+      have := rightMax m
+      omega
+    · have := rightGap m mne
+      have := leftMax l
+      omega
+  constructor
+  · intro l m
+    rw [mul_diagonal,diagonal_mul]
+    by_cases li : l = i <;> by_cases mj : m = j
+    · subst l; subst m
+      exact ((monomial_bound _).mul cornerBound).mul (monomial_bound _)
+    · exact (entry l m).mono (by have := outside l m (.inr mj); omega)
+    · exact (entry l m).mono (by have := outside l m (.inl li); omega)
+    · exact (entry l m).mono (by have := outside l m (.inl li); omega)
+  · intro l m h
+    rw [mul_diagonal,diagonal_mul]
+    exact entry l m _ (outside l m h)
+  · rw [mul_diagonal,diagonal_mul,
+      laurentCoefficient_mul_at_or_above ((monomial_bound _).mul cornerBound) (monomial_bound _) (Int.le_refl _),
+      ite_eq_left rfl,monomial_coefficient,
+      laurentCoefficient_mul_at_or_above (monomial_bound _) cornerBound (Int.le_refl _)]
+    simpa [monomial_coefficient] using cornerCoeff
+
+end Jones.LaurentCornerMatrix

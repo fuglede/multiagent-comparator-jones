@@ -538,3 +538,30 @@ handles both product orders at the negative reference using the
 mirrored generators. The three changed proof modules passed targeted
 Lean kernel replay. The new detection and trace statements use only
 Comparator-permitted axioms.
+
+### Arbitrarily many large alternating runs
+
+`Proofs/FourStrandLongKernelRuns.lean` excludes alternating factors
+of arbitrary length when every run has exponent of absolute value
+at least six. It covers both writhe signs with the corresponding
+kernel generators. For a factor starting with `Y` and ending with
+`X`, the proof requires opposite signs on those two runs.
+
+At `t = -u`, each run acts diagonally in its own cleared eigenbasis.
+The ordinary transitions have maximum Laurent degrees three and two.
+Each outer corner lies within two degrees of its transition bound.
+The reference transition has maximum degree four and its nonzero
+outer corners have degree two or four. The two same-index outer
+corners vanish on the reference transition from the `X` basis to
+the `Y` basis, which accounts for the endpoint condition.
+
+Splitting each run's power between its two adjacent matrices gives
+each half a degree gap of at least three. Every transfer therefore
+has a single nonzero coefficient at its leading degree. These
+coefficients multiply along the selected indices and yield a
+nonzero leading trace coefficient. For `m` runs its degree is at
+least `6*m+2`. After clearing the same denominators, the required
+trace has degree at most `2*m+2`. The argument uses induction on
+the number of runs, with fixed-size checks only for the bridge
+entries and changes of basis. The three new modules passed targeted
+Lean kernel replay and an axiom audit.

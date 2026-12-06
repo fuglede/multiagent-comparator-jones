@@ -1,0 +1,325 @@
+import Proofs.LaurentCornerMatrix
+import Proofs.FourStrandCyclicFoldKernel
+
+/-!
+# Laurent transfers between the two folding-kernel eigenbases
+
+The parameter `u` is the negative of the standard Burau parameter.
+Both changes of basis are cleared by `1-u`. The ordinary transitions
+have degree range at most two above any of their four outer corners.
+Each nonzero outer corner of the reference transition has degree two
+or four.
+-/
+
+namespace Jones.TL₄.FoldKernelTransfer
+
+open Lean.Grind SparseLaurent LaurentCornerMatrix
+
+private abbrev RawMatrix := Matrix Polynomial
+
+private def rawMul (p q : Polynomial) : Polynomial :=
+  q.foldl (fun acc (d,c) => addShift acc p d c) []
+
+private theorem evaluate_rawMul (t : Parameter) (p q : Polynomial) :
+    evaluate t.val (rawMul p q) = evaluate t.val p*evaluate t.val q := by
+  have loop (acc : Polynomial) (v : Polynomial) :
+      evaluate t.val (v.foldl (fun a (d,c) => addShift a p d c) acc) =
+        evaluate t.val acc+evaluate t.val p*evaluate t.val v := by
+    induction v generalizing acc with
+    | nil => simp [evaluate,Rat.mul_zero,Rat.add_zero]
+    | cons term v ih =>
+      obtain ⟨d,c⟩ := term
+      rw [List.foldl_cons,ih,evaluate_addShift _ t.property]
+      change _ = _ + _ * ((c:Rat)*t.val^d+evaluate t.val v)
+      grind only
+  rw [rawMul,loop]
+  change 0+_ = _
+  exact Rat.zero_add _
+
+private def rawAdd (p q : Polynomial) : Polynomial := addShift p q 0 1
+
+private theorem lift_add (p q : Polynomial) : ofPolynomial (rawAdd p q) = ofPolynomial p+ofPolynomial q := by
+  apply ext_value
+  intro t
+  change evaluate t.val (addShift p q 0 1) = evaluate t.val p+evaluate t.val q
+  rw [evaluate_addShift _ t.property]
+  simp [Rat.one_mul]
+
+private theorem lift_mul (p q : Polynomial) : ofPolynomial (rawMul p q) = ofPolynomial p*ofPolynomial q :=
+  ext_value fun t => evaluate_rawMul t p q
+
+private def rawId : RawMatrix := fun i j => if i = j then [(0,1)] else []
+
+private def rawMatMul (a b : RawMatrix) : RawMatrix := fun i j =>
+  rawAdd (rawAdd (rawMul (a i 0) (b 0 j)) (rawMul (a i 1) (b 1 j))) (rawMul (a i 2) (b 2 j))
+
+private def liftMatrix (a : RawMatrix) : Matrix Laurent := fun i j => ofPolynomial (a i j)
+
+private theorem liftMatrix_mul (a b : RawMatrix) :
+    liftMatrix (rawMatMul a b) = mul (liftMatrix a) (liftMatrix b) := by
+  funext i j
+  simp [liftMatrix,rawMatMul,LaurentCornerMatrix.mul,lift_add,lift_mul]
+
+private theorem liftMatrix_id : liftMatrix rawId = identity := by
+  funext i j
+  by_cases eq : i = j
+  · simp [liftMatrix,rawId,identity,eq,show ofPolynomial [(0,1)] = 1 from monomial_zero]
+  · simp [liftMatrix,rawId,identity,eq,show ofPolynomial [] = 0 from rfl]
+
+private def rawGen (c : Crossing 3) : RawMatrix := fun i j =>
+  if i ≠ c.index then rawId i j
+  else if c.sign = .positive then
+    if i = j then [(1,1)] else if j.val+1 = i.val then [(1,-1)] else if i.val+1 = j.val then [(0,1)] else []
+  else if i = j then [(-1,1)] else if j.val+1 = i.val then [(0,1)] else if i.val+1 = j.val then [(-1,-1)] else []
+
+private def rawWord (w : BraidWord 3) : RawMatrix := w.foldr (fun c m => rawMatMul (rawGen c) m) rawId
+
+/-- The Burau matrix over the integer Laurent ring at formal parameter `-u`. -/
+def wordMatrix (w : BraidWord 3) : Matrix Laurent := liftMatrix (rawWord w)
+
+@[simp] theorem wordMatrix_nil : wordMatrix [] = identity := liftMatrix_id
+
+private theorem wordMatrix_cons (c : Crossing 3) (w : BraidWord 3) :
+    wordMatrix (c::w) = mul (liftMatrix (rawGen c)) (wordMatrix w) := liftMatrix_mul _ _
+
+theorem wordMatrix_append (p q : BraidWord 3) : wordMatrix (p++q) = mul (wordMatrix p) (wordMatrix q) := by
+  induction p with
+  | nil => simp [identity_mul]
+  | cons c p ih => rw [List.cons_append,wordMatrix_cons,ih,wordMatrix_cons,mul_assoc]
+
+private def action (m : Matrix Rat) (v : Column3 Rat) : Column3 Rat :=
+  fun i => m i 0*v 0+m i 1*v 1+m i 2*v 2
+
+private theorem action_mul (a b : Matrix Rat) (v : Column3 Rat) :
+    action (mul a b) v = action a (action b v) := by
+  funext i
+  simp only [action,mul]
+  grind only
+
+private theorem action_identity (v : Column3 Rat) : action identity v = v := by
+  funext i
+  rcases fin_three i with rfl | rfl | rfl <;> simp [action,identity] <;> grind
+
+private theorem action_basis (m : Matrix Rat) (j : Fin 3) : action m (supported j 1) = fun i => m i j := by
+  funext i
+  rcases fin_three j with rfl | rfl | rfl <;> simp [action,supported,Rat.mul_one,Rat.mul_zero,Rat.zero_add,Rat.add_zero]
+
+private theorem action_gen (t : Parameter) (c : Crossing 3) (v : Column3 Rat) :
+    action (eval t (liftMatrix (rawGen c))) v = burauGenerator (-t.val) (-t.val⁻¹) c v := by
+  funext i
+  obtain ⟨j,s⟩ := c
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> cases s <;>
+    simp [action,eval,liftMatrix,rawGen,rawId,ofPolynomial,evaluate,burauGenerator,
+      Rat.zpow_zero,Rat.zpow_one,Field.zpow_neg_one] <;> grind
+
+private theorem action_word (t : Parameter) (w : BraidWord 3) (v : Column3 Rat) :
+    action (eval t (wordMatrix w)) v = burauWord (-t.val) (-t.val⁻¹) w v := by
+  induction w with
+  | nil =>
+    rw [wordMatrix_nil]
+    have idEval : eval t identity = identity := by
+      funext i j
+      by_cases eq : i = j <;> simp [eval,identity,eq] <;> rfl
+    rw [idEval]
+    exact action_identity v
+  | cons c w ih => rw [wordMatrix_cons,eval_mul,action_mul,ih,action_gen,burauWord]
+
+/-- Evaluating the trace recovers the standard rational Burau trace. -/
+theorem wordMatrix_trace (t : Parameter) (w : BraidWord 3) :
+    (trace (wordMatrix w)).val t = standardBurauTrace (-t.val) (-t.val⁻¹) w := by
+  rw [eval_trace]
+  simp only [trace,standardBurauTrace, ← action_word,action_basis]
+
+private def rawBasis (dir : Int) : RawMatrix := fun i j =>
+  if i = j then [(0,1),(1,-1)]
+  else if j = 1 then (if i = 0 then [(0,dir)] else [(1,-dir)]) else []
+
+/-- The eigenbasis of the first generator, cleared by `1-u`. -/
+def basis : Matrix Laurent := liftMatrix (rawBasis 1)
+
+/-- The inverse eigenbasis, cleared by `1-u`. -/
+def dualBasis : Matrix Laurent := liftMatrix (rawBasis (-1))
+
+/-- The common denominator used for the cleared basis and its inverse. -/
+def denominator : Laurent := ofPolynomial [(0,1),(1,-1)]
+
+private def rawBridge (s : Sign) : RawMatrix :=
+  rawMatMul (rawMatMul (rawBasis (-1)) (rawGen ⟨1,s⟩)) (rawBasis 1)
+
+/-- Transition from the first basis to the second, or back, with both denominators cleared. -/
+def bridge (s : Sign) : Matrix Laurent := liftMatrix (rawBridge s)
+
+theorem bridge_eq (s : Sign) : bridge s = mul (mul dualBasis (wordMatrix [⟨1,s⟩])) basis := by
+  simp [bridge,rawBridge,liftMatrix_mul,dualBasis,basis,wordMatrix_cons,mul_identity]
+
+/-- The outer basis indices are the possible preferred directions for
+nonzero powers of either generator. -/
+def OutsideIndex (i : Fin 3) : Prop := i = 0 ∨ i = 2
+
+private def bridgeBound : Sign → Int
+  | .positive => 3
+  | .negative => 2
+
+private def bridgeDegree (s : Sign) (i j : Fin 3) : Int :=
+  if s = .positive then if i = 2 ∧ j = 0 then 3 else 1
+  else if i = 0 ∧ j = 2 then 0 else 2
+
+private theorem bridge_degree_bound (s : Sign) (i j : Fin 3) : DegreeLE (bridge s i j) (bridgeBound s) := by
+  apply degreeLE_ofPolynomial
+  cases s <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;>
+    decide +kernel
+
+private theorem bridge_degree_corner (s : Sign) {i j : Fin 3} (hi : OutsideIndex i) (hj : OutsideIndex j) :
+    DegreeLE (bridge s i j) (bridgeDegree s i j) ∧
+      laurentCoefficient (bridge s i j) (bridgeDegree s i j) ≠ 0 := by
+  constructor
+  · apply degreeLE_ofPolynomial
+    cases s <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide +kernel
+  · change laurentCoefficient (ofPolynomial (rawBridge s i j)) _ ≠ 0
+    rw [laurentCoefficient_ofPolynomial]
+    cases s <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide +kernel
+
+/-- An ordinary transfer's outer corner is within two of the upper degree bound. -/
+theorem bridge_bounds (s : Sign) {i j : Fin 3} (hi : OutsideIndex i) (hj : OutsideIndex j) :
+    ∃ upper d : Int, 0 ≤ d ∧ upper ≤ d+2 ∧
+      (∀ a b, DegreeLE (bridge s a b) upper) ∧ DegreeLE (bridge s i j) d ∧
+      laurentCoefficient (bridge s i j) d ≠ 0 := by
+  refine ⟨bridgeBound s,bridgeDegree s i j,?_,?_,bridge_degree_bound s,(bridge_degree_corner s hi hj).1,
+    (bridge_degree_corner s hi hj).2⟩
+  all_goals cases s <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide
+
+private def rawRunBasis (second : Bool) : RawMatrix :=
+  if second then rawMatMul (rawWord [⟨1,.positive⟩]) (rawBasis 1) else rawBasis 1
+
+private def rawRunDualBasis (second : Bool) : RawMatrix :=
+  if second then rawMatMul (rawBasis (-1)) (rawWord [⟨1,.negative⟩]) else rawBasis (-1)
+
+def runBasis (second : Bool) : Matrix Laurent := liftMatrix (rawRunBasis second)
+
+def runDualBasis (second : Bool) : Matrix Laurent := liftMatrix (rawRunDualBasis second)
+
+/-- The factor left by multiplying a cleared change of basis and its cleared inverse. -/
+def basisFactor : Laurent := denominator*denominator
+
+private theorem basisFactor_sparse : basisFactor = ofPolynomial [(0,1),(1,-2),(2,1)] := by
+  have h : rawMul [(0,1),(1,-1)] [(0,1),(1,-1)] = [(0,1),(1,-2),(2,1)] := by decide +kernel
+  rw [basisFactor,denominator,← lift_mul,h]
+
+theorem basisFactor_bound : DegreeLE basisFactor 2 := by
+  rw [basisFactor_sparse]
+  exact degreeLE_ofPolynomial (by decide)
+
+/-- Cleared basis changes cancel up to their common scalar. -/
+theorem runBasis_cancel (second : Bool) : mul (runBasis second) (runDualBasis second) = scale basisFactor identity := by
+  rw [runBasis,runDualBasis,← liftMatrix_mul,basisFactor_sparse]
+  let scaledIdentity : RawMatrix := fun i j => if i = j then [(0,1),(1,-2),(2,1)] else []
+  have lifted : liftMatrix scaledIdentity = scale (ofPolynomial [(0,1),(1,-2),(2,1)]) identity := by
+    funext i j
+    by_cases same : i = j <;> simp [liftMatrix,scaledIdentity,scale,identity,same,Semiring.mul_one,
+      Semiring.mul_zero,show ofPolynomial [] = 0 from rfl]
+  rw [← lifted]
+  congr 1
+  funext i j
+  cases second <;> rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;>
+    decide +kernel
+
+/-- For alternating consecutive generators, the positive bridge goes
+from the first basis to the second and the negative bridge goes back. -/
+theorem runBridge (second next : Bool) (different : second ≠ next) :
+    mul (runDualBasis second) (runBasis next) = bridge (if second then .negative else .positive) := by
+  cases second <;> cases next <;>
+    simp_all [runDualBasis,runBasis,rawRunDualBasis,rawRunBasis,liftMatrix_mul,bridge_eq,basis,dualBasis,
+      wordMatrix,mul_assoc]
+
+private def rawReferenceBridge (last first : Bool) : RawMatrix :=
+  rawMatMul (rawRunDualBasis last)
+    (rawMatMul (rawWord (fifthPowerReferenceSeed .positive)) (rawRunBasis first))
+
+/-- The transition through the reference word between the indicated bases. -/
+def referenceBridge (last first : Bool) : Matrix Laurent := liftMatrix (rawReferenceBridge last first)
+
+theorem runReferenceBridge (last first : Bool) :
+    mul (runDualBasis last) (mul (wordMatrix (fifthPowerReferenceSeed .positive)) (runBasis first)) =
+      referenceBridge last first := by
+  simp [referenceBridge,rawReferenceBridge,liftMatrix_mul,runDualBasis,runBasis,wordMatrix]
+
+private def referenceDegree (last first : Bool) (i j : Fin 3) : Int :=
+  if last = first ∧ i = j ∧ i = (if last then 0 else 2) then 2 else 4
+
+private theorem reference_degree_bound (last first : Bool) (i j : Fin 3) :
+    DegreeLE (referenceBridge last first i j) 4 := by
+  apply degreeLE_ofPolynomial
+  cases last <;> cases first <;> rcases fin_three i with rfl | rfl | rfl <;>
+    rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- The only outer corners that vanish are the equal-index entries when the
+reference closes the first basis to the second. Every other outer corner
+has degree two or four. -/
+theorem reference_bounds (last first : Bool) {i j : Fin 3} (hi : OutsideIndex i) (hj : OutsideIndex j)
+    (allowed : last = false ∧ first = true → i ≠ j) :
+    ∃ d : Int, 2 ≤ d ∧ 4 ≤ d+2 ∧
+      (∀ a b, DegreeLE (referenceBridge last first a b) 4) ∧
+      DegreeLE (referenceBridge last first i j) d ∧
+      laurentCoefficient (referenceBridge last first i j) d ≠ 0 := by
+  refine ⟨referenceDegree last first i j,?_,?_,reference_degree_bound last first,?_,?_⟩
+  · cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide
+  · cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide
+  · apply degreeLE_ofPolynomial
+    cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide +kernel
+  · change laurentCoefficient (ofPolynomial (rawReferenceBridge last first i j)) _ ≠ 0
+    rw [laurentCoefficient_ofPolynomial]
+    cases last <;> cases first <;> rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
+      first | exact False.elim (allowed ⟨rfl,rfl⟩ rfl) | decide +kernel
+
+/-- The coefficient of the exponent in each direction of the diagonal representation. -/
+def direction (s : Sign) (i : Fin 3) : Int :=
+  s.exponent * (if i = 0 then -1 else if i = 2 then 1 else 0)
+
+def diagonalPower (s : Sign) (n : Nat) : Matrix Laurent :=
+  diagonal (fun i => monomial (direction s i*n))
+
+/-- A signed power adds its exponents on the diagonal. -/
+theorem diagonalPower_add (s : Sign) (n m : Nat) :
+    mul (diagonalPower s n) (diagonalPower s m) = diagonalPower s (n+m) := by
+  funext i j
+  rw [diagonalPower,diagonal_mul]
+  by_cases same : i = j
+  · subst j
+    simp only [diagonalPower,diagonal,ite_true]
+    rw [← monomial_add,Int.natCast_add,Int.mul_add]
+  · simp [diagonalPower,diagonal,same,Semiring.mul_zero]
+
+def kernelWord (second : Bool) (s : Sign) : BraidWord 3 :=
+  if second then foldKernelSecondWord s else foldKernelFirstWord s
+
+private def rawDiagonal (s : Sign) : RawMatrix := fun i j =>
+  if i = j then [(direction s i,1)] else []
+
+private theorem lift_rawDiagonal (s : Sign) : liftMatrix (rawDiagonal s) = diagonalPower s 1 := by
+  funext i j
+  by_cases same : i = j <;> simp [liftMatrix,rawDiagonal,diagonalPower,diagonal,same,monomial,
+    show ofPolynomial [] = 0 from rfl]
+
+private theorem onePower_basis (second : Bool) (s : Sign) :
+    mul (wordMatrix (kernelWord second s)) (runBasis second) = mul (runBasis second) (diagonalPower s 1) := by
+  rw [wordMatrix,runBasis,← lift_rawDiagonal,← liftMatrix_mul,← liftMatrix_mul]
+  congr 1
+  funext i j
+  cases second <;> cases s <;> rcases fin_three i with rfl | rfl | rfl <;>
+    rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+
+/-- A kernel power acts diagonally in the corresponding cleared basis. -/
+theorem power_basis (second : Bool) (s : Sign) (n : Nat) :
+    mul (wordMatrix (List.replicate n (kernelWord second s)).flatten) (runBasis second) =
+      mul (runBasis second) (diagonalPower s n) := by
+  induction n with
+  | zero =>
+    have zeroDiag : diagonalPower s 0 = identity := by
+      funext i j
+      by_cases same : i = j <;> simp [diagonalPower,diagonal,identity,same,monomial_zero]
+    simp [zeroDiag,identity_mul,mul_identity]
+  | succ n ih =>
+    rw [List.replicate_succ,List.flatten_cons,wordMatrix_append,mul_assoc,ih,← mul_assoc,onePower_basis,
+      mul_assoc,diagonalPower_add,Nat.add_comm 1 n]
+
+end Jones.TL₄.FoldKernelTransfer
