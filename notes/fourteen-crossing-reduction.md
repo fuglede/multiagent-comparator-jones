@@ -323,3 +323,19 @@ reduction now leaves 13 five-strand profiles.
 
 The initial profile enumeration has its own checked module. The
 reduction imports its theorem alongside the per-profile certificates.
+
+## Profile `[5,4,3,2]`
+
+Lean covers the unsigned orders with 230 symmetric cyclic lowerings and
+144 retained orders. The 214 Artin and 46 band shortenings cover every
+signing that survives the packed Jones test. The indexed unsigned checks
+reuse 448 checked three-generator stems and five last traces. The
+reduction now leaves 12 five-strand profiles.
+
+## Profile `[4,2,5,3]`
+
+Lean covers the unsigned orders with 205 symmetric cyclic lowerings and
+52 retained orders. The 104 Artin shortenings cover every signing that
+survives the packed Jones test. The indexed unsigned checks reuse 28
+checked three-generator stems and 48 last traces. The reduction now
+leaves 11 five-strand profiles.
