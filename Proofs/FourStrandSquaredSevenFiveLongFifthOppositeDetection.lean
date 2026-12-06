@@ -2,10 +2,23 @@ import Proofs.FourStrandSquaredSevenFiveLongFifthBalanced
 import Proofs.FourStrandSquaredSevenFiveLongFifthOpposite
 import Proofs.FourStrandSquaredSevenFiveLongFifthProfiles
 import Proofs.FourStrandSquaredSevenFiveLongFifthMinusOne
+import Proofs.FourStrandSquaredSevenFiveLongFifthSumOneTrace
 
 /-! Opposite single squares in positions one and five leave only normalized sum one. -/
 
 namespace Jones.TL₄.FoldKernelTransfer
+
+open Lean.Grind
+attribute [local instance] Lean.Grind.Ring.intCast
+
+private theorem opposite_second_fourth_product (s b d : Int) (short : s=1 ∨ s= -1)
+    (profile : (-s).sign=s.sign*b.sign*d.sign) : b*d < 0 := by
+  apply Int.neg_of_sign_eq_neg_one
+  rw [Int.sign_mul]
+  rcases short with rfl | rfl
+  · simpa [Int.mul_assoc] using profile.symm
+  · change (1:Int) = (-1)*b.sign*d.sign at profile
+    grind only
 
 /-- With opposite signs at the first and fifth single squares, the
 normalized fourth and sixth exponents must sum to one. -/
@@ -78,16 +91,9 @@ theorem squared_first_seven_unitJones_fiveLong_first_fifth_opposite_sum_one
   have bSign : B*D < 0 := by
     change (s*b.signedCopies)*(s*d.signedCopies)<0
     rw [product]
-    apply Int.neg_of_sign_eq_neg_one
-    rw [Int.sign_mul]
+    apply opposite_second_fourth_product s _ _ short
     change e.signedCopies= -s at opposite
-    have eq : (-s).sign = s.sign*(b.signedCopies.sign*d.signedCopies.sign) := by
-      simpa only [opposite,show a.signedCopies=s from rfl,Int.mul_assoc] using eProfile
-    change s=1 ∨ s= -1 at short
-    rcases short with hs | hs
-    · simpa [hs] using eq.symm
-    · simp [hs] at eq
-      omega
+    simpa only [opposite,show a.signedCopies=s from rfl] using eProfile
   have bgSign : 0 < B*G := by
     change 0 < (s*b.signedCopies)*(s*g.signedCopies)
     rwa [product]
@@ -115,5 +121,112 @@ theorem squared_first_seven_unitJones_fiveLong_first_fifth_opposite_sum_one
       simp [ha,hb,hc,hd,he,hf,hg]
     rw [listed,signedSquaredRunThirdScaled_eq_transfer] at thirdZero
     exact (Int.ne_of_gt (fiveLongFifthMinusOne_traceThird_pos s Z p D short zCases negative root)) thirdZero
+
+/-- The first and fifth single squares cannot have opposite signs in a
+unit-Jones candidate with five longer runs. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_fiveLong_first_fifth_opposite
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (bounds : ∀ k : Fin 7, let r := (#v[a,b,c,d,e,f,g])[k.val]
+      if k = 0 ∨ k = 4 then r.copies = 1 else 3 ≤ r.copies)
+    (opposite : e.signedCopies = -a.signedCopies) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  intro unit
+  let s := a.signedCopies
+  let C := s*c.signedCopies
+  let D := s*d.signedCopies
+  let x := a.signedCopies+c.signedCopies+e.signedCopies
+  let z := x+g.signedCopies-(b.signedCopies+d.signedCopies+f.signedCopies)
+  let Z := if s=1 then z else 1-z
+  let shift := firstFifthSumOneShift s Z
+  let B := s*b.signedCopies
+  let F := s*f.signedCopies
+  let G := s*g.signedCopies
+  have short : s=1 ∨ s= -1 := a.signedCopies_of_single_square (bounds 0)
+  have square : s*s=1 := by rcases short with hs | hs <;> rw [hs] <;> decide
+  have reflect (n : Int) : s*(s*n)=n := by rw [← Int.mul_assoc,square,Int.one_mul]
+  have product (n m : Int) : (s*n)*(s*m)=n*m := by
+    calc
+      _ = (s*s)*(n*m) := by ac_rfl
+      _ = n*m := by rw [square,Int.one_mul]
+  have sumOne := squared_first_seven_unitJones_fiveLong_first_fifth_opposite_sum_one
+    v a b c d e f g ha hb hc hd he hf hg positive factor bounds opposite unit
+  change s*(d.signedCopies+f.signedCopies)=1 at sumOne
+  have total : d.signedCopies+f.signedCopies=s := by
+    have twice := congrArg (s*·) sumOne
+    rwa [reflect,Int.mul_one] at twice
+  have fValue : F=1-D := by rw [Int.mul_add] at sumOne; change D+F=1 at sumOne; omega
+  have ⟨area,diff⟩ := squared_first_seven_run_moments v a b c d e f g ha hb hc hd he hf hg factor unit
+  change z=0 ∨ z=1 at diff
+  have normalizedDiff : Z=0 ∨ Z=1 := by rcases short with hs | hs <;> simp [Z,hs] <;> omega
+  have shiftValue : shift=s*z := by rcases short with hs | hs <;> simp [shift,firstFifthSumOneShift,Z,hs] <;> omega
+  have xValue : x=c.signedCopies := by dsimp [x,s]; rw [opposite]; omega
+  have bRaw : b.signedCopies= -d.signedCopies-c.signedCopies := by
+    change s*b.signedCopies+(s+c.signedCopies)*d.signedCopies+x*f.signedCopies=0 at area
+    rw [xValue] at area
+    have eq : s*(b.signedCopies+d.signedCopies+c.signedCopies)=0 := by
+      rw [← total]
+      grind only
+    have inner := (Int.mul_eq_zero.mp eq).resolve_left (by omega : s ≠ 0)
+    omega
+  have bValue : B= -D-C := by dsimp only [B,D,C]; rw [bRaw,Int.mul_sub,Int.mul_neg]
+  have gValue : G=1-D-2*C+shift := by
+    have gRaw : g.signedCopies=z+s-d.signedCopies-2*c.signedCopies := by
+      dsimp only [z]
+      rw [xValue,show b.signedCopies+d.signedCopies+f.signedCopies=b.signedCopies+s by omega,bRaw]
+      omega
+    dsimp only [G]
+    rw [gRaw,shiftValue]
+    simp only [Int.mul_sub,Int.mul_add,square,D,C]
+    grind only
+  have ⟨_,eProfile,bgProfile⟩ := squared_first_seven_unitJones_fiveLong_fifth_profile
+    v a b c d e f g ha hb hc hd he hf hg positive factor true bounds unit
+  have bSign : B*D < 0 := by
+    change (s*b.signedCopies)*(s*d.signedCopies) < 0
+    rw [product]
+    apply opposite_second_fourth_product s _ _ short
+    simpa only [opposite,show a.signedCopies=s from rfl] using eProfile
+  have gSign : 0 < B*G := by change 0 < (s*b.signedCopies)*(s*g.signedCopies); rwa [product]
+  have cLong := c.scaled_signedCopies_long s short (bounds 2)
+  have dLong := d.scaled_signedCopies_long s short (bounds 3)
+  have fLong : F ≤ -3 ∨ 3 ≤ F := f.scaled_signedCopies_long s short (bounds 5)
+  have gLong : G ≤ -3 ∨ 3 ≤ G := g.scaled_signedCopies_long s short (bounds 6)
+  rw [fValue] at fLong
+  rw [gValue] at gLong gSign
+  rw [bValue] at bSign gSign
+  let double (r : KernelRun) : KernelRun := {r with copies := 2*r.copies}
+  have alt : Alternating (double a) [double b,double c,double d,double e,double f,double g] :=
+    .next (by simp [double,ha,hb]) (.next (by simp [double,hb,hc])
+      (.next (by simp [double,hc,hd]) (.next (by simp [double,hd,he])
+        (.next (by simp [double,he,hf]) (.next (by simp [double,hf,hg]) .last)))))
+  have doubledExponent (r : KernelRun) : r.sign.exponent*((double r).copies:Int)=2*r.signedCopies := by
+    simp only [double,Int.natCast_mul,KernelRun.signedCopies]
+    grind only
+  have bRecover : b.signedCopies=s*(-D-C) := by rw [← bValue]; exact (reflect _).symm
+  have fRecover : f.signedCopies=s*(1-D) := by rw [← fValue]; exact (reflect _).symm
+  have gRecover : g.signedCopies=s*(1-D-2*C+shift) := by rw [← gValue]; exact (reflect _).symm
+  have exponents : [double a,double b,double c,double d,double e,double f,double g].map
+      (fun r => r.sign.exponent*(r.copies:Int)) =
+      [2*s,2*s*(-D-C),2*s*C,2*s*D,-2*s,2*s*(1-D),2*s*(1-D-2*C+shift)] := by
+    simp only [List.map_cons,List.map_nil,List.cons.injEq,and_true]
+    rw [doubledExponent a,doubledExponent b,doubledExponent c,doubledExponent d,doubledExponent e,
+      doubledExponent f,doubledExponent g]
+    change 2*s=2*s ∧ _
+    rw [show 2*s*(-D-C)=2*b.signedCopies by rw [Int.mul_assoc,← bRecover],
+      show 2*s*C=2*c.signedCopies by rw [Int.mul_assoc,reflect],
+      show 2*s*D=2*d.signedCopies by rw [Int.mul_assoc,reflect],
+      show (-2)*s=2*e.signedCopies by rw [opposite]; grind only,
+      show 2*s*(1-D)=2*f.signedCopies by rw [Int.mul_assoc,← fRecover],
+      show 2*s*(1-D-2*C+shift)=2*g.signedCopies by rw [Int.mul_assoc,← gRecover]]
+    exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  have target := wordMatrix_trace_target _ (squaredKernel_standardTrace_of_unitJones v
+    (kernelRunLetters [a,b,c,d,e,f,g]) factor unit)
+  change LaurentCornerMatrix.trace (wordMatrix (squaredRunsSeed [a,b,c,d,e,f,g])) = _ at target
+  rw [squaredRunsSeed_eq_kernelRunsSeed] at target
+  exact firstFifthOppositeSumOne_trace_ne s Z C D short normalizedDiff cLong dLong fLong bSign
+    gLong gSign (double a) (double b) (double c) (double d) (double e) (double f) (double g) ha alt exponents target
 
 end Jones.TL₄.FoldKernelTransfer

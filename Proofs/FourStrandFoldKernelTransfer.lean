@@ -442,6 +442,23 @@ theorem referenceBridgeCoefficient_eq (last first : Bool) (i j : Fin 3) (degree 
   rw [referenceBridgeCoefficient,referenceBridgeEntry_eq]
   exact (congrFun (laurentCoefficient_ofPolynomial _) degree).symm
 
+/-- The sparse Laurent entry of the cleared bridge between eigenbases. -/
+def bridgePolynomial (s : Sign) (i j : Fin 3) : Polynomial := bridgeEntry s i j
+
+theorem bridgePolynomial_eq (s : Sign) (i j : Fin 3) :
+    ofPolynomial (bridgePolynomial s i j) = bridge s i j := by
+  rw [bridgePolynomial,bridgeEntry_eq]
+  rfl
+
+/-- The sparse Laurent entry of the cleared reference bridge. -/
+def referenceBridgePolynomial (last first : Bool) (i j : Fin 3) : Polynomial :=
+  referenceBridgeEntry last first i j
+
+theorem referenceBridgePolynomial_eq (last first : Bool) (i j : Fin 3) :
+    ofPolynomial (referenceBridgePolynomial last first i j) = referenceBridge last first i j := by
+  rw [referenceBridgePolynomial,referenceBridgeEntry_eq]
+  rfl
+
 private def twoCopyAllowance (second next : Bool) (s h : Sign) (d : Int) (i j : Fin 3) : Int :=
   d+(1-direction s i)*(2-(incomingCopies second s:Int))+(1-direction h j)*(incomingCopies next h:Int)
 

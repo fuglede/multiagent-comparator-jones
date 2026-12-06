@@ -1699,3 +1699,35 @@ The eight new modules passed targeted elaboration, kernel replay, the
 permitted-axiom audit, task lint and whitespace checks. The sum-one row
 with `E=-1`, the nonzero-sum rows with `E=1` at `(0,4)`, and the nonzero-sum
 rows at `(1,4)` remain open.
+
+## Exact Laurent coefficients at the first-fifth positions
+
+The cleared trace is a sparse Laurent polynomial whose exponents are affine
+in two integer parameters. Lean proves that specializing this polynomial
+recovers the exact Burau trace times the common basis factor for each run.
+A coefficient whose exponent has larger intercept and weakly larger slopes
+than every competing exponent stays nonzero throughout a nonnegative
+parameter region, including its boundary.
+
+For opposite first-fifth single squares, the sum-one row has a selected
+coefficient of minus one above degree 16 in every sign region. For equal
+single squares, coefficient-sign certificates for the second derivative
+leave only normalized sum minus one or minus two. The latter requires
+`Z=0` and first-generator prefix including the fifth run at least five.
+The exact trace certificates find a coefficient outside the prescribed
+range in each remaining region. One region uses the reciprocal trace.
+
+Lean therefore excludes the first-fifth positions `(0,4)` and their
+prefix reflection `(1,5)`. The second and fifth positions `(1,4)` are the
+sole position pair left with exactly five longer runs. For that pair, if
+the normalized prefix sum `P` lies outside `[-3,1]`, the normalized sum `T`
+of the fourth and sixth exponents is restricted as follows.
+
+- When the normalized fifth exponent is `1`, `T` is `-1`, `1`, or `-3`.
+- When the normalized fifth exponent is `-1`, `T` is `1` or `2`. The sum
+  `2` also requires `Z=1` and `P ≤ -4`.
+
+The position theorem and the prefix-or-sum theorem elaborate with the
+pinned toolchain and use only the permitted axioms. Targeted kernel replay,
+task lint, and whitespace checks passed. The unrestricted Jones
+unknot-detection challenge remains open.

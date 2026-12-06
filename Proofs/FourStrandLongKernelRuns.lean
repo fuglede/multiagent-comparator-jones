@@ -262,6 +262,11 @@ private theorem target_trace (w : BraidWord 3)
   simp only [Rat.pow_succ]
   grind only
 
+/-- A word with the prescribed standard trace has the target Laurent trace. -/
+theorem wordMatrix_trace_target (w : BraidWord 3)
+    (standard : coefficient (standardTracePolynomial w) = coefficient [(2,-1)]) :
+    trace (wordMatrix w) = -(monomial 2) := target_trace w standard
+
 private theorem trace_ne_of_closing (w : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
     (alt : Alternating first rest) (terminal : ClosingLeading w (finalRun first rest) first)
     (large : ∀ s ∈ first::rest, 3 ≤ s.copies) :
