@@ -632,3 +632,38 @@ and the public rank and vanishing theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`. A small Lean instantiation
 with exponents one and three checks ranks five and eight and a
 nonzero first correction under the same comparison hypothesis.
+
+## Finite filtered decomposition of the polynomial complex
+
+The [filtration-slice presentation](../Proofs/KhovanovRationalBarNatanSlices.lean)
+rewrites the polynomial complex as a finite family of slices of the
+signed differential at H = 1. The weight of a state is its quantum
+degree divided by two with integer division. In the slice at weight
+p, the coordinate at a state of weight w records its coefficient
+of H^(w − p). The ordinary differential preserves state weight and
+the H correction raises it by one. Lean proves that the reindexing
+and its inverse are chain maps, and that multiplication by H shifts
+the slices. The induced homology comparison is an H-equivariant
+rational linear bijection. [Chain equivalence](../Proofs/KhovanovRationalSliceComplex.lean)
+
+For a nonzero differential choose an entry with least weight gap
+g. The rational pivot homotopy lowers the filtration by g and the
+differential raises it by at least g. Each projection, inclusion,
+and retraction in the split therefore preserves the filtration.
+The complement retains the homological grading and removes two
+basis coordinates. Lean proves termination of the iteration on
+the concrete finite braid basis. [Filtered split](../Proofs/KhovanovRationalFilteredPivot.lean) ·
+[Termination](../Proofs/KhovanovRationalFilteredDecomposition.lean)
+
+For the removed pair the polynomial differential is the pivot
+coefficient times H^g from the source to the target. Its homology
+is read from the g target coefficients below order g, where H
+acts by the truncated shift. This includes gap zero, for which
+the pair is acyclic. The remaining assembly is to combine the
+pair homologies with the polynomial free summands at termination
+and identify the number of free summands for knot closures. [Cyclic homology of a pivot pair](../Proofs/KhovanovRationalPivotPairHomology.lean)
+
+Targeted Lean 4.36.0 builds and kernel replays passed. The axiom
+audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
+A Lean example with a pivot of gap two checks that H sends a
+nonzero constant coordinate to the linear coordinate.
