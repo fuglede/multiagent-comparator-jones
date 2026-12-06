@@ -640,6 +640,20 @@ def checkCanonicalLowerPrunedZeroTargetSingleSourceRows (b : Braid) (cutoff : In
     canonicalVectorValue b.word t != 0 ||
       decide ((sources.filter fun s => integralSpecialization (integralBasis s) t != 0).length ≤ 1)
 
+/-- Check that the surviving zero-target rows have at most two
+sources and their components separate the nonzero canonical rows. -/
+def checkCanonicalLowerPrunedSeparatedZeroTargetPairs (b : Braid) (cutoff : Int) : Bool :=
+  TwoPowerCongruence.checkPrunedSeparatedZeroTargetPairs (lowerMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerCongruenceThreshold_none_of_pruned_separated_zero_target_pairs (b : Braid) (cutoff : Int)
+    (checked : checkCanonicalLowerPrunedSeparatedZeroTargetPairs b cutoff = true)
+    (four : TwoPowerCongruence.Allows (canonicalLowerCongruenceThreshold b cutoff) 2) :
+    canonicalLowerCongruenceThreshold b cutoff = none :=
+  TwoPowerCongruence.threshold_none_of_checkPrunedSeparatedZeroTargetPairs
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) checked (lowerMatrix_unit b cutoff)
+    (fun i nonzero => by have bound := lowerTarget_unit b cutoff i; omega)
+    ((TwoPowerCongruence.threshold_valid 2 ..).mpr four)
+
 private theorem canonicalLowerPruned_no_zero_target_overlap (b : Braid) (cutoff : Int)
     (checked : checkCanonicalLowerPrunedZeroTargetSingleSourceRows b cutoff = true) :
     ∀ t ∈ canonicalLowerPrunedTargets b cutoff, canonicalVector b.word t = 0 →
@@ -927,6 +941,17 @@ theorem rationalCanonicalClassAbove_of_pruned_zero_target_single_sources (b : Br
     canonicalLowerCongruenceThreshold_pruned_zero_target_overlap b cutoff e finite positive
   exact distinct (canonicalLowerPruned_no_zero_target_overlap b cutoff checked t ht zero s hs u hu first second)
 
+/-- With separated zero-target relations, a mod-four canonical lift
+above the cutoff yields a rational lift above the same cutoff. -/
+theorem rationalCanonicalClassAbove_of_pruned_separated_zero_target_pairs (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (checked : checkCanonicalLowerPrunedSeparatedZeroTargetPairs b cutoff = true)
+    (four : canonicalAboveModTwoPower b cutoff 2) : rationalCanonicalClassAbove b cutoff := by
+  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff 1).mp four
+  have none := canonicalLowerCongruenceThreshold_none_of_pruned_separated_zero_target_pairs b cutoff checked
+    ((canonicalLowerCongruenceThreshold_spec b knot cutoff 2).mp lower)
+  obtain ⟨z,high,closed,odd⟩ := (canonicalLowerCongruenceThreshold_none_iff b knot cutoff).mp none
+  exact rationalClassAbove_of_odd_integral_cycle b cutoff z closed high odd
+
 /-- In the narrow rank-five setting, verifying the sparse zero-target
 condition at cutoff two in both orientations yields filtration agreement. -/
 theorem rank_five_width_four_filtration_agreement_of_pruned_zero_target_single_sources
@@ -1038,6 +1063,28 @@ theorem positive_upper_order_two_of_two_sources_after_leaf_pruning (b : Braid) (
   obtain ⟨e,g,finite,positive,cycle,period⟩ :=
     positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
   have bound := canonicalLowerCongruenceThreshold_pruned_le_one b 2 e width finite
+  have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- Separated pair relations force the positive exceptional order
+to be two, regardless of the total number of surviving sources. -/
+theorem positive_upper_order_two_of_pruned_separated_zero_target_pairs (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (checked : checkCanonicalLowerPrunedSeparatedZeroTargetPairs b 2 = true) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have below : ¬ 2 ≤ e := by
+    intro two
+    have none := canonicalLowerCongruenceThreshold_none_of_pruned_separated_zero_target_pairs b 2 checked
+      (by simpa only [finite,TwoPowerCongruence.Allows] using two)
+    rw [finite] at none
+    contradiction
   have one : e = 1 := by omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
 

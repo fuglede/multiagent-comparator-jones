@@ -1680,3 +1680,37 @@ audit found only permitted axioms. A three-row unit system
 with target `(1,1,0)` gives threshold one and exhibits the
 surviving overlap. The cutoff check was also exercised on
 a negative stabilization and its mirror.
+
+## Separated zero-target pair relations
+
+A zero-target row with two unit entries relates two source
+variables up to sign. Map mod-four residues zero and two to
+zero, one to one, and three to minus one. This rounding
+commutes with sign changes, preserves parity, and satisfies
+each homogeneous equation with at most two source entries
+exactly.
+
+Suppose each component linked by zero-target equations meets
+at most one nonzero row. Retain the rounded variables in the
+regions touching a chosen nonzero row and set all others to
+zero. This preserves the homogeneous equations and makes the
+other nonzero rows vanish. The chosen row evaluates to an
+odd integer because its target is odd. Rescaling and summing
+these separate solutions gives an exact solution with common
+odd denominator.
+[Separated pair lifting](../Proofs/TwoPowerCongruenceZeroRelations.lean)
+
+The executable check applies this criterion to the matrix
+after leaf pruning. It lifts a mod-four canonical class to
+the rational filtration at the same cutoff. Under the
+positive rank-five width-four exceptional hypotheses, passing
+the check forces the two-primary order to be two, with no
+bound on the number of sources.
+[Braid applications](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds, kernel replay, and axiom audits
+passed. A separated three-source system has a checked lift
+with odd denominator three. A four-source example coupling
+two nonzero targets has threshold two. A signed cycle with
+inconsistent signs passes the support check and has threshold
+one, illustrating the role of solvability modulo four.
