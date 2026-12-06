@@ -8,6 +8,7 @@ import Proofs.FourteenCrossingProfiles.FiveFrontier3344.Routes
 import Proofs.FourteenCrossingProfiles.FiveFrontier5423.Routes
 import Proofs.FourteenCrossingProfiles.FiveFrontier2543.Routes
 import Proofs.FourteenCrossingProfiles.FiveFrontier5333.Routes
+import Proofs.FourteenCrossingProfiles.FiveFrontier5522.Routes
 
 /-! Register both cyclic and symmetric lowering certificates. -/
 
@@ -18,7 +19,7 @@ open AdjacentProjection
 def fiveFrontierRoutes : List (List SymmetricCyclicRoute) := [
   FiveFrontier3254.routes, FiveFrontier4334.routes, FiveFrontier2453.routes,
   FiveFrontier5243.routes, FiveFrontier3344.routes, FiveFrontier5423.routes,
-  FiveFrontier2543.routes, FiveFrontier5333.routes
+  FiveFrontier2543.routes, FiveFrontier5333.routes, FiveFrontier5522.routes
 ]
 
 private theorem fiveFrontierRoutes_checked :
@@ -26,7 +27,8 @@ private theorem fiveFrontierRoutes_checked :
   simp only [fiveFrontierRoutes, List.flatten_cons, List.flatten_nil, List.all_append, List.all_nil,
     FiveFrontier3254.routes_checked, FiveFrontier4334.routes_checked, FiveFrontier2453.routes_checked,
     FiveFrontier5243.routes_checked, FiveFrontier3344.routes_checked,
-    FiveFrontier5423.routes_checked, FiveFrontier2543.routes_checked, FiveFrontier5333.routes_checked]
+    FiveFrontier5423.routes_checked, FiveFrontier2543.routes_checked, FiveFrontier5333.routes_checked,
+    FiveFrontier5522.routes_checked]
   rfl
 
 def fiveFrontierOrderExclusions : List (List Nat) :=

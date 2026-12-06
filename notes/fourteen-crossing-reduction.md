@@ -304,3 +304,11 @@ signings that survive the packed Jones test. The unsigned checks reuse
 checks that its enumerated orders equal the rows named by a list of
 valid indices into the combined order table. The reduction now leaves
 15 five-strand profiles.
+
+## Profile `[5,5,2,2]`
+
+Lean covers the unsigned orders with 153 symmetric cyclic lowerings and
+100 retained orders. The 17 Artin and four band shortenings cover every
+signing that survives the packed Jones test. The indexed unsigned checks
+reuse 434 checked three-generator stems and two last traces. The
+reduction now leaves 14 five-strand profiles.

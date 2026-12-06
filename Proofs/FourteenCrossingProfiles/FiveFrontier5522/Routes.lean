@@ -1,0 +1,22 @@
+import Proofs.FourteenCrossingProfiles.FiveFrontier5522.RouteChecks0
+import Proofs.FourteenCrossingProfiles.FiveFrontier5522.RouteChecks1
+import Proofs.FourteenCrossingProfiles.FiveFrontier5522.RouteChecks2
+
+namespace Jones.FourteenCrossing.FiveFrontier5522
+
+open AdjacentProjection
+
+def routes : List SymmetricCyclicRoute := routes0 ++ routes1 ++ routes2 ++ routes3 ++ routes4 ++ routes5
+
+theorem routes_checked : routes.all (SymmetricCyclicRoute.check 4) = true := by
+  simp only [routes, List.all_append, routes0_checked, routes1_checked, routes2_checked, routes3_checked, routes4_checked, routes5_checked]
+  rfl
+
+def exclusions : List (List Nat) := routes.map SymmetricCyclicRoute.source
+
+theorem not_minimum_of_exclusion (w : BraidWord 4) (listed : unsigned w ∈ exclusions)
+    (knot : IsKnot ⟨4,w⟩) (unit : jonesCoefficient ⟨4,w⟩ = oneCoefficient) :
+    ¬ IsLeastDetectionOrder w :=
+  not_minimum_of_symmetricCyclicRoutes w listed routes_checked knot unit
+
+end Jones.FourteenCrossing.FiveFrontier5522
