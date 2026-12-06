@@ -637,4 +637,71 @@ theorem markedTrace_exteriorFox_eq_borderedDeterminant (a : K) (w : BraidWord n)
     exact (minor_filledRows (foxMatrix K w) s [] _ List.nodup_range).symm
   simp only [filled, markedSum_partialRows a (foxMatrix K w) n n (Nat.le_refl n), borderedFoxDeterminant]
 
+section IntegerCast
+
+attribute [local instance] Ring.intCast
+
+private theorem wedgeRow_cast (r : Row Int) (f : List Nat → Int) (cols : List Nat) :
+    (Int.cast (wedgeRow r f cols) : K) =
+      wedgeRow (fun j => Int.cast (r j)) (fun js => Int.cast (f js)) cols := by
+  induction cols generalizing f with
+  | nil => exact Ring.intCast_zero
+  | cons j cols ih =>
+    simp only [wedgeRow, Ring.intCast_sub, Ring.intCast_mul, ih]
+
+private theorem minor_cast (rows : List (Row Int)) (cols : List Nat) :
+    (Int.cast (minor rows cols) : K) = minor (rows.map (fun r j => Int.cast (r j))) cols := by
+  induction rows generalizing cols with
+  | nil =>
+    cases cols <;> first | exact Ring.intCast_zero | exact Ring.intCast_one
+  | cons r rs ih =>
+    change (Int.cast (wedgeRow r (minor rs) cols) : K) =
+      wedgeRow (fun j => Int.cast (r j)) (minor (rs.map (fun row j => Int.cast (row j)))) cols
+    rw [wedgeRow_cast, funext ih]
+
+private theorem identityRows_cast (j k : Nat) :
+    (Int.cast (identityRows Int j k) : K) = identityRows K j k := by
+  unfold identityRows
+  split <;> simp only [Ring.intCast_one, Ring.intCast_zero]
+
+private theorem foxRows_cast (sign : Sign) (i : Nat) (rows : Nat → Row Int) (j k : Nat) :
+    (Int.cast (foxRows sign i rows j k) : K) = foxRows sign i (fun r c => Int.cast (rows r c)) j k := by
+  unfold foxRows foxCrossing
+  split
+  · simp only [Ring.intCast_add, Ring.intCast_mul, Ring.intCast_sub]
+    split <;> simp only [Ring.intCast_one, Ring.intCast_neg]
+  · rfl
+
+private theorem foxMatrixFrom_cast (w : BraidWord n) (rows : Nat → Row Int) (j k : Nat) :
+    (Int.cast (foxMatrixFrom w rows j k) : K) =
+      foxMatrixFrom w (fun r c => Int.cast (rows r c)) j k := by
+  induction w generalizing j k with
+  | nil => rfl
+  | cons c w ih =>
+    change (Int.cast (foxRows c.sign c.index.val (foxMatrixFrom w rows) j k) : K) =
+      foxRows c.sign c.index.val (foxMatrixFrom w (fun r c => Int.cast (rows r c))) j k
+    rw [foxRows_cast, funext (fun j => funext (ih j))]
+
+/-- Computing the determinant after casting the integral matrix gives
+the same result as casting the integral determinant. -/
+theorem borderedFoxDeterminant_cast (w : BraidWord n) :
+    (Int.cast (borderedFoxDeterminant Int w) : K) = borderedFoxDeterminant K w := by
+  unfold borderedFoxDeterminant
+  rw [minor_cast, List.map_map]
+  congr 1
+  apply List.map_congr_left
+  intro j _
+  funext k
+  have matrix : (Int.cast (foxMatrix Int w j k) : K) = foxMatrix K w j k := by
+    unfold foxMatrix
+    rw [foxMatrixFrom_cast, funext (fun j => funext (identityRows_cast j))]
+  change (Int.cast (borderedRows Int (foxMatrix Int w) j k) : K) =
+    borderedRows K (foxMatrix K w) j k
+  unfold borderedRows
+  split
+  · exact matrix
+  · simp only [differenceRow, Ring.intCast_sub, identityRows_cast, matrix]
+
+end IntegerCast
+
 end Jones.TemperleyLiebZero.Tensor

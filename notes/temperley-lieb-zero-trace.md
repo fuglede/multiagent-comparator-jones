@@ -181,8 +181,7 @@ signs. The marked trace is the bordered determinant times `a^n`, where
 `weightedEval_eq_borderedFoxDeterminant` combines this with writhe
 normalization over any zero-loop coefficient ring. In particular,
 `borderedFoxDeterminant_ne_zero_mod_seventeen_of_unitJones` gives a
-necessary condition for unit Jones at every width. The integral signed
-comparison to the knot's integer specialization remains to be made.
+necessary condition for unit Jones at every width.
 
 Three changed modules passed kernel replay in the four-submission
 preview. The audited theorems use only `propext`, `Classical.choice`, and
@@ -190,3 +189,22 @@ preview. The audited theorems use only `propext`, `Classical.choice`, and
 both stabilizations, both Hopf links, both trefoils, the figure-eight
 knot, and the specialized comparison to the pruned evaluator. The
 thirty-four earlier examples passed again.
+
+## Integral Fox determinant at minus one
+
+`FoxIntegralDeterminant.lean` evaluates in the ring obtained by adjoining
+first `i` and then a square root of `i` to the integers. Projection to the
+constant integer coordinate sends the eighth-root weights to the earlier
+integer Jones weights. The bordered determinant commutes with integer
+casting.
+
+For any braid, its integer Jones evaluation is the integral bordered
+determinant multiplied by the projected scalar phase. For a knot, the
+writhe and the gap count have the same parity. The scalar is exactly
+`(-1)^((writhe + gaps)/2)`. Consequently the integral bordered Fox
+determinant of every unit-Jones knot is either `1` or `-1` at arbitrary
+braid width.
+
+The quadratic ring, cast comparison, and integral determinant theorem
+passed kernel replay. The integral comparison passed seven small
+examples, and the four audited theorems use only the permitted axioms.
