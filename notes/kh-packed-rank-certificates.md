@@ -759,8 +759,49 @@ at the positive Euler endpoints and end at the negative ones.
 This uses the concrete rank hypotheses and the unit Jones condition.
 
 The theorem records the Euler coefficients and the polynomial
-summands from the same pivot decomposition. A comparison from its
-degree table to a homogeneous basis of the ordinary rational
-homology is a separate step. Targeted Lean 4.36.0 kernel replays,
+summands from the same pivot decomposition. Targeted Lean 4.36.0 kernel replays,
 the permitted-axiom audit, and the five-entry example with
 quantum path (0) to (4) to (8) passed.
+
+## Homogeneous rational bases and width two
+
+[Leading specialization](../Proofs/KhovanovRationalLeadingPivot.lean)
+takes the weight-preserving part of the filtered maps. It respects
+composition. A gap-zero pivot contracts in the leading complex by
+the projected homotopy. Once a positive-gap pivot is reached, the
+leading differential is zero, and the remaining basis is
+partitioned into the positive-gap pairs and the free generators.
+The same pivot sequence therefore gives the polynomial cyclic
+summands and the degree table of ordinary rational homology.
+
+[Homogeneous homology coordinates](../Proofs/KhovanovRationalHomogeneousBasis.lean)
+include homogeneous representatives for each basis vector and read
+every homogeneous class in its own coordinates. Membership in the
+table is equivalent to existence of a nonzero class in that
+bidegree. The leading differential in the concrete cube is the
+signed ordinary reduced differential. For a knot, the already
+verified even quantum grading identifies the half-degree
+construction with the original quantum degree.
+
+At H = 1, every pivot pair contracts. The mod-two canonical class
+has homological degree zero. The integral differential at H = 1
+has boundary lattice saturated at two, by the mod-two independent
+boundaries and the rational rank bound. A lift of the canonical
+class followed by projection to degree zero gives a nonzero class
+over the rationals. The single free polynomial summand thus has
+homological degree zero. [Free summand comparison](../Proofs/KhovanovRationalBarNatanFreeRank.lean)
+
+[The rational width-two theorem](../Proofs/KhovanovRankFiveRationalDegrees.lean)
+assumes unit Jones and rational reduced and unreduced ranks five
+and ten. If the ordinary rational support lies in a diagonal
+interval of length two, both torsion exponents are two. The
+homogeneous rational basis is one of the same two reflected tables
+used in the mod-two argument, with free quantum degree eight or
+minus eight. The proof uses the actual rational support in place
+of a comparison with the mod-two degree table. Rational parity
+purity also suffices for rank one when the Jones polynomial is one.
+
+Targeted Lean 4.36.0 builds, kernel replays, and an audit using
+only the permitted axioms passed. The audit checks homogeneous
+support and its absence on a one-coordinate zero differential
+and applies the concrete homogeneous basis theorem to the unknot.

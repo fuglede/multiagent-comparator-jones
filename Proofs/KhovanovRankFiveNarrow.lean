@@ -10,10 +10,12 @@ namespace Jones.Khovanov.Reduction
 
 open Pivot BarNatanConjugation
 
-private def edgeStart (p : QuantumPair) : Int :=
+/-- The quantum endpoint of the pair with positive Euler sign. -/
+def edgeStart (p : QuantumPair) : Int :=
   if p.source.1 % 2 = 0 then p.source.2 else p.target.2
 
-private def edgeEnd (p : QuantumPair) : Int :=
+/-- The quantum endpoint of the pair with negative Euler sign. -/
+def edgeEnd (p : QuantumPair) : Int :=
   if p.source.1 % 2 = 0 then p.target.2 else p.source.2
 
 private theorem edge_not_loop (p : QuantumPair) : edgeStart p ≠ edgeEnd p := by
@@ -93,7 +95,8 @@ private theorem pair_in_two_diagonals (p : QuantumPair) (lo : Int)
 def positiveNarrowTable : BigradedBasis := [(-4,0),(-3,4),(-2,4),(-1,8),(0,8)]
 def negativeNarrowTable : BigradedBasis := [(0,-8),(1,-8),(2,-4),(3,-4),(4,0)]
 
-private theorem directed_pairs_shape (s lo : Int) (p r : QuantumPair)
+/-- Two gap-four pairs on adjacent diagonals give the narrow tables when their directed path runs from zero to the survivor. -/
+theorem directed_pairs_shape (s lo : Int) (p r : QuantumPair)
     (pLow : p.source.2 - 2*p.source.1 = lo) (rLow : r.source.2 - 2*r.source.1 = lo)
     (pGap : p.target.2 = p.source.2 + 4) (rGap : r.target.2 = r.source.2 + 4)
     (survivor : lo ≤ s ∧ s ≤ lo+2) (nonzero : s ≠ 0)

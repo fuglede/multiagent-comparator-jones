@@ -1,6 +1,7 @@
 import Proofs.KhovanovRationalBarNatanFreeRank
 import Proofs.KhovanovRationalHomologyDimension
 import Proofs.LaurentAtOne
+import Proofs.KhovanovRankFiveNarrow
 
 /-! The two rational torsion pairs in the rank-five, rank-ten case
 satisfy the signed degree constraints coming from unit Jones. -/
@@ -151,6 +152,56 @@ private theorem quantum_path_of_nonzero_level {powers : Fin 2 → Nat} (grades :
   rw [unitCoefficient] at atQ
   omega
 
+/-- The rational rank-five pivot constraints with their homogeneous
+basis of ordinary reduced homology. -/
+theorem rank_five_rational_pivot_degrees_with_basis (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (reducedRank : (reducedComplex b.word).HasRank 5)
+    (unreducedRank : (unreducedComplex b.word).HasRank 10) :
+    ∃ (powers : Fin 2 → Nat) (grades : PolynomialPivotDegrees 1 powers) (h s : Int),
+      Nonempty (CyclicHomologyComparison b.word powers) ∧
+      Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word) ConcreteCube.State.bidegree grades.table) ∧
+      (∀ i, 2 ≤ powers i) ∧
+      grades.free = [(h,s)] ∧ h = 0 ∧
+      (∀ q, rankEulerCoefficient grades.table q = oneCoefficient q) ∧
+      s = 2 * (paritySign (grades.source 0).1 * (powers 0 : Int) +
+        paritySign (grades.source 1).1 * (powers 1 : Int)) ∧
+      (s = 0 → powers 0 = powers 1 ∧ (grades.source 0).2 = (grades.source 1).2 ∧
+        paritySign (grades.source 0).1 = -paritySign (grades.source 1).1) ∧
+      (s ≠ 0 →
+        (grades.positiveEnd 0 = 0 ∧ grades.negativeEnd 0 = grades.positiveEnd 1 ∧ grades.negativeEnd 1 = s) ∨
+        (grades.positiveEnd 1 = 0 ∧ grades.negativeEnd 1 = grades.positiveEnd 0 ∧ grades.negativeEnd 0 = s)) := by
+  obtain ⟨m,powers,grades,euler,basis,⟨s,free⟩,positive,⟨comparison⟩⟩ := exists_cyclicHomologyComparison_with_basis b knot
+  have reducedEq := Complex.rank_eq (comparison.reducedCoordinates_of_positive positive) reducedRank
+  have two : m = 2 := by omega
+  subst m
+  have unreducedEq := Complex.rank_eq comparison.unreducedCoordinates unreducedRank
+  have balance := TangleModule.coneRank_two_balance positive
+  rw [unreducedEq, TangleModule.coneRank_one positive, reducedEq] at balance
+  have noFirstOrder : (List.ofFn powers).count 1 = 0 := by omega
+  have enough (i : Fin 2) : 2 ≤ powers i := by
+    have notOne : powers i ≠ 1 :=
+      fun equal => (List.count_eq_zero.mp noFirstOrder) (List.mem_ofFn.mpr ⟨i,equal⟩)
+    have := positive i
+    omega
+  have unitEuler (q : Int) : rankEulerCoefficient grades.table q = oneCoefficient q :=
+    (euler q).trans (congrFun ((jonesCoefficient_eq_one_iff b).mp unit) q)
+  have moment := weighted_degree_table_of_unit grades.table unitEuler id
+  rw [table_of_two grades free] at moment
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Int.add_zero, id,
+    PolynomialPivotDegrees.target, paritySign_successor] at moment
+  have evenSign : paritySign 0 = 1 := by simp [paritySign]
+  rw [evenSign, Int.one_mul] at moment
+  have sEq : s = 2 * (paritySign (grades.source 0).1 * (powers 0 : Int) +
+      paritySign (grades.source 1).1 * (powers 1 : Int)) := by
+    by_cases first : (grades.source 0).1 % 2 = 0 <;> by_cases second : (grades.source 1).1 % 2 = 0 <;>
+      simp [paritySign, first, second] at moment ⊢ <;> omega
+  refine ⟨powers,grades,0,s,⟨comparison⟩,basis,enough,free,rfl,unitEuler,sEq,?_,?_⟩
+  · intro zero
+    rw [zero] at free sEq
+    exact equal_pairs_of_zero_level grades positive 0 free rfl unitEuler sEq
+  · intro nonzero
+    exact quantum_path_of_nonzero_level grades positive 0 s free rfl nonzero unitEuler
+
 /-- At reduced rational rank five and unreduced rational rank ten,
 unit Jones constrains the degrees and orders of the two torsion pairs.
 If the free generator has quantum degree zero, the pairs have the
@@ -169,44 +220,85 @@ theorem rank_five_rational_pivot_degrees (b : Braid) (knot : IsKnot b)
       (s ≠ 0 →
         (grades.positiveEnd 0 = 0 ∧ grades.negativeEnd 0 = grades.positiveEnd 1 ∧ grades.negativeEnd 1 = s) ∨
         (grades.positiveEnd 1 = 0 ∧ grades.negativeEnd 1 = grades.positiveEnd 0 ∧ grades.negativeEnd 0 = s)) := by
-  obtain ⟨m,powers,grades,euler,positive,⟨comparison⟩⟩ := exists_cyclicHomologyComparison_with_grading b knot
-  have reducedEq := Complex.rank_eq (comparison.reducedCoordinates_of_positive positive) reducedRank
-  have two : m = 2 := by omega
-  subst m
-  have unreducedEq := Complex.rank_eq comparison.unreducedCoordinates unreducedRank
-  have balance := TangleModule.coneRank_two_balance positive
-  rw [unreducedEq, TangleModule.coneRank_one positive, reducedEq] at balance
-  have noFirstOrder : (List.ofFn powers).count 1 = 0 := by omega
-  have enough (i : Fin 2) : 2 ≤ powers i := by
-    have notOne : powers i ≠ 1 :=
-      fun equal => (List.count_eq_zero.mp noFirstOrder) (List.mem_ofFn.mpr ⟨i,equal⟩)
-    have := positive i
+  obtain ⟨powers,grades,h,s,comparison,_,enough,free,rfl,euler,moment,zeroLevel,path⟩ :=
+    rank_five_rational_pivot_degrees_with_basis b knot unit reducedRank unreducedRank
+  exact ⟨powers,grades,0,s,comparison,enough,free,rfl,euler,moment,zeroLevel,path⟩
+
+/-- At rational rank five and unreduced rank ten, two neighboring
+ordinary rational diagonals force the narrow homogeneous tables
+and two exponent-two pairs for a unit-Jones knot. -/
+theorem rank_five_rational_width_two (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (reducedRank : (reducedComplex b.word).HasRank 5)
+    (unreducedRank : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (narrow : ∀ q, (reducedComplex b.word).HasNonzeroClassInDegree ConcreteCube.State.bidegree q →
+      lo ≤ q.2 - 2 * q.1 ∧ q.2 - 2 * q.1 ≤ lo + 2) :
+    ∃ (powers : Fin 2 → Nat) (grades : PolynomialPivotDegrees 1 powers) (s : Int),
+      Nonempty (CyclicHomologyComparison b.word powers) ∧ (∀ i, powers i = 2) ∧ grades.free = [(0,s)] ∧
+      ((s = 8 ∧ Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word)
+        ConcreteCube.State.bidegree Reduction.positiveNarrowTable)) ∨
+      (s = -8 ∧ Nonempty (RationalHomology.HomogeneousHomologyBasis (reducedComplex b.word)
+        ConcreteCube.State.bidegree Reduction.negativeNarrowTable))) := by
+  obtain ⟨powers,grades,_,s,comparison,⟨basis⟩,enough,free,rfl,_,_,zeroLevel,path⟩ :=
+    rank_five_rational_pivot_degrees_with_basis b knot unit reducedRank unreducedRank
+  have within (q : Int × Int) (member : q ∈ grades.table) :
+      lo ≤ q.2 - 2 * q.1 ∧ q.2 - 2 * q.1 ≤ lo + 2 :=
+    narrow q ((basis.mem_table_iff q).mp member)
+  have bothEnds (i : Fin 2) : grades.source i ∈ grades.table ∧ grades.target i ∈ grades.table := by
+    rw [table_of_two grades free]
+    cases i using Fin.cases with
+    | zero => simp
+    | succ i =>
+      have eq : i = 0 := Fin.ext (by have := i.isLt; omega)
+      subst i
+      simp
+  have bounds (i : Fin 2) : powers i = 2 ∧ (grades.source i).2 - 2 * (grades.source i).1 = lo := by
+    have low := (within _ (bothEnds i).1).1
+    have high := (within _ (bothEnds i).2).2
+    have minimum := enough i
+    change (grades.source i).2 + 2 * (powers i : Int) - 2 * ((grades.source i).1 + 1) ≤ lo + 2 at high
     omega
-  obtain ⟨⟨h,s⟩,free⟩ := List.length_eq_one_iff.mp grades.free_length
-  have unitEuler (q : Int) : rankEulerCoefficient grades.table q = oneCoefficient q :=
-    (euler q).trans (congrFun ((jonesCoefficient_eq_one_iff b).mp unit) q)
-  have parity := weighted_degree_table_of_unit grades.table unitEuler (fun _ => 1)
-  have hEven : h % 2 = 0 := by
-    rw [table_of_two grades free] at parity
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Int.mul_one,
-      PolynomialPivotDegrees.target, paritySign_successor, Int.add_zero] at parity
-    unfold paritySign at parity
-    split at parity <;> omega
-  have moment := weighted_degree_table_of_unit grades.table unitEuler id
-  rw [table_of_two grades free] at moment
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Int.add_zero, id,
-    PolynomialPivotDegrees.target, paritySign_successor] at moment
-  have evenSign : paritySign h = 1 := by simp [paritySign, hEven]
-  rw [evenSign, Int.one_mul] at moment
-  have sEq : s = 2 * (paritySign (grades.source 0).1 * (powers 0 : Int) +
-      paritySign (grades.source 1).1 * (powers 1 : Int)) := by
-    by_cases first : (grades.source 0).1 % 2 = 0 <;> by_cases second : (grades.source 1).1 % 2 = 0 <;>
-      simp [paritySign, first, second] at moment ⊢ <;> omega
-  refine ⟨powers,grades,h,s,⟨comparison⟩,enough,free,hEven,unitEuler,sEq,?_,?_⟩
-  · intro zero
-    rw [zero] at free sEq
-    exact equal_pairs_of_zero_level grades positive h free hEven unitEuler sEq
-  · intro nonzero
-    exact quantum_path_of_nonzero_level grades positive h s free hEven nonzero unitEuler
+  have nonzero : s ≠ 0 := by
+    intro eq
+    obtain ⟨_,quantum,signs⟩ := zeroLevel eq
+    have hEq : (grades.source 0).1 = (grades.source 1).1 := by
+      have first := (bounds 0).2
+      have second := (bounds 1).2
+      omega
+    rw [hEq] at signs
+    exact paritySign_nonzero (grades.source 1).1 (by omega)
+  let pair (i : Fin 2) : Pivot.QuantumPair :=
+    ⟨grades.source i, grades.target i, rfl, by
+      change (grades.source i).2 + 2 ≤ (grades.source i).2 + 2 * (powers i : Int)
+      have := enough i
+      omega⟩
+  have rise (i : Fin 2) : (pair i).target.2 = (pair i).source.2 + 4 := by
+    change (grades.source i).2 + 2 * (powers i : Int) = (grades.source i).2 + 4
+    rw [(bounds i).1]
+    omega
+  have freeWithin : lo ≤ s ∧ s ≤ lo + 2 := by
+    have inTable : ((0 : Int),s) ∈ grades.table := by rw [table_of_two grades free]; simp
+    simpa using within (0,s) inTable
+  have shape (i j : Fin 2) (start : Reduction.edgeStart (pair i) = 0)
+      (join : Reduction.edgeEnd (pair i) = Reduction.edgeStart (pair j)) (finish : Reduction.edgeEnd (pair j) = s) :
+      (s = 8 ∧ [(0,s),(pair i).source,(pair i).target,(pair j).source,(pair j).target].Perm Reduction.positiveNarrowTable) ∨
+      (s = -8 ∧ [(0,s),(pair i).source,(pair i).target,(pair j).source,(pair j).target].Perm Reduction.negativeNarrowTable) :=
+    Reduction.directed_pairs_shape s lo (pair i) (pair j) (bounds i).2 (bounds j).2 (rise i) (rise j)
+      freeWithin nonzero start join finish
+  have tableShape : (s = 8 ∧ grades.table.Perm Reduction.positiveNarrowTable) ∨
+      (s = -8 ∧ grades.table.Perm Reduction.negativeNarrowTable) := by
+    have perm : grades.table.Perm [(0,s),(pair 1).source,(pair 1).target,(pair 0).source,(pair 0).target] := by
+      rw [table_of_two grades free]
+      exact (List.perm_append_comm (l₁ := [grades.source 0, grades.target 0])
+        (l₂ := [grades.source 1, grades.target 1])).cons (0,s)
+    rcases path nonzero with ⟨start,join,finish⟩ | ⟨start,join,finish⟩
+    · simpa only [table_of_two grades free] using shape 0 1 start join finish
+    · rcases shape 1 0 start join finish with ⟨q,h⟩ | ⟨q,h⟩
+      · exact .inl ⟨q, perm.trans h⟩
+      · exact .inr ⟨q, perm.trans h⟩
+  refine ⟨powers,grades,s,comparison,fun i => (bounds i).1,free,?_⟩
+  rcases tableShape with ⟨q,h⟩ | ⟨q,h⟩
+  · exact .inl ⟨q,⟨basis.permuteTable h⟩⟩
+  · exact .inr ⟨q,⟨basis.permuteTable h⟩⟩
+
 
 end Jones.Khovanov.RationalBarNatan
