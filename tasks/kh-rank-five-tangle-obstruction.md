@@ -44,7 +44,35 @@ homological identifications as explicit hypotheses and check the
 algebraic deductions in the kernel.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean derives the Alexander ranks (2,1,2) in degrees (-g,0,g)
+and proves (gge 2). The next-to-top nonvanishing implication
+gives unreduced instanton rank at least ten. The rank balances
+then give rank ten for both unreduced theories, zero rank for
+the basepoint connecting map and every spectral-sequence
+differential, and no exponent-one source Bar–Natan summands.
+The two tangle factorization maps force the replacement cone
+to have reduced rational rank at least five.
+[Combined Lean theorem](../Proofs/KhovanovRankFiveInstanton.lean)
+
+The cone ranks are computed in Lean from the rational
+polynomial and cyclic summands. The accompanying grading
+calculation identifies the finite cone coordinates and
+bounds the permitted exponents when the reduced cone is
+identified with the braid table. The geometric classifications,
+nonvanishing implication, spectral-sequence and basepoint
+balances, cone identifications, and replacement maps are
+explicit input hypotheses.
+[Cone calculation](../Proofs/KhovanovTangleModuleCone.lean) ·
+[Graded comparison](../Proofs/KhovanovTangleModuleGrading.lean) ·
+[Task notes](../notes/kh-rank-five-tangle-obstruction.md)
+
+All four proof modules compiled and passed targeted kernel
+replay with Lean 4.36.0 and source-identical cached
+dependencies. The Alexander, factorization, cone, and grading
+audits passed, including the example where exponent-one
+summands disappear when the exclusion hypothesis is absent.
+The axiom audit reported only `propext`, `Quot.sound`, and
+`Classical.choice`. Task lint and the whitespace check passed.
 
 ## Log
 - 2026-12-05 agent-categorification: created
