@@ -37,3 +37,20 @@ targeted kernel replay with Lean 4.36.0. The axiom audit reported
 `propext`, `Classical.choice`, and `Quot.sound` only. The build reused
 the previously checked seven-crossing certificate after its unchanged
 source reached the fifteen-second build cap. Task lint passed.
+
+## Short four-type paths
+
+For a rank-two all-loop corner whose nonisolated types form a path on
+four vertices, the shifted endpoint vanishes. The first inward
+coefficient, up to the common sign, is the number of singleton endpoint
+types minus one. When this coefficient survives, a unit-Jones knot
+with at most seven nonisolated crossings has crossing excess at most
+six. The case with one crossing of every type always has a surviving
+coefficient. The existing six-excess theorem gives a Markov conclusion
+in both cases. [First inward coefficient](../Proofs/SplitConflictRankTwoSecond.lean) ·
+[Detection theorems](../Proofs/AllLoopRankTwoDetection.lean)
+
+Both detection modules and the new path deductions compiled and passed
+targeted kernel replay with Lean 4.36.0. The axiom audit reported only
+the three Comparator-permitted axioms. The build reused the existing
+bounded-search certificates from source-matched caches. Task lint passed.

@@ -27,13 +27,31 @@ theorem cornerCapCrossings_length (b : Braid) (base : Bool) :
       if base then b.word.length - negativeCrossings b.word else negativeCrossings b.word := by
   rw [cornerCapCrossings, selectedCrossings_length, vertical_code_height]
 
-private theorem vertical_resolution_circles (b : Braid) : componentCount (rows b.word (verticalCode b)) = b.gaps + 1 := by
-  apply componentCount_all_vertical
+private theorem vertical_resolution_rows (b : Braid) : ∀ r ∈ rows b.word (verticalCode b), r.2 = .vertical := by
   intro r hr
   unfold rows orientedRows at hr
   obtain ⟨_, hx, rfl⟩ := List.mem_map.mp hr
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
   cases h : b.word[i.val].sign <;> simp [toRouting, atCrossing, verticalCode, h]
+
+private theorem vertical_resolution_circles (b : Braid) : componentCount (rows b.word (verticalCode b)) = b.gaps + 1 :=
+  componentCount_all_vertical _ (vertical_resolution_rows b)
+
+/-- Isolated loops in an all-loop corner must be cap-and-cup smoothings.
+A vertical isolated loop would persist to the all-vertical resolution,
+where the two ends of the crossing lie in different columns. -/
+theorem isolated_corner_mem_caps (b : Braid) (base : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) {i : Fin b.word.length}
+    (isolated : IsolatedCornerLoop b base i) : i ∈ cornerCapCrossings b base := by
+  apply Classical.byContradiction
+  intro omitted
+  have loop := isolated_corner_loop_survives_switches b base (cornerCapCrossings b base) isolated omitted
+    (fun j _ => allLoops j)
+  rw [show switchedCode base (cornerCapCrossings b base) = verticalCode b from
+    switchedCode_selectedCrossings base (verticalCode b)] at loop
+  have connected := (crossingDiagonal_connected_iff_loop b (verticalCode b) i).mpr loop
+  have column := vertical_connected_column _ (vertical_resolution_rows b) connected
+  simp [crossingDiagonal] at column
 
 /-- With one initial circle, the raw corner degree is determined by the
 number of cap-and-cup smoothings. -/
@@ -62,16 +80,13 @@ theorem cornerCaps_eq_gaps_add_twice_merges (b : Braid) (base : Bool)
       switchedCode_selectedCrossings base (verticalCode b), vertical_resolution_circles, oneCircle] at loss
   exact ⟨merges, by omega⟩
 
-theorem cornerCaps_le_gaps_add_two_of_no_conflict_minor (b : Braid) (base : Bool)
+theorem cornerCaps_le_gaps_add_two_of_no_cap_conflict_minor (b : Braid) (base : Bool)
     (oneCircle : componentCount (cornerRows b.word base) = 1)
     (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
-    (noMinor : ¬ HasNonzeroConflictMinor b base (List.finRange b.word.length)) :
+    (noMinor : ¬ HasNonzeroConflictMinor b base (cornerCapCrossings b base)) :
     (cornerCapCrossings b base).length ≤ b.gaps + 2 := by
   let caps := cornerCapCrossings b base
   have nd : caps.Nodup := (List.nodup_finRange _).filter _
-  have capNoMinor : ¬ HasNonzeroConflictMinor b base caps := by
-    rintro ⟨i, j, u, v, _, distinct, tag, minor⟩
-    exact noMinor ⟨i, j, u, v, fun a _ => List.mem_finRange a, distinct, tag, minor⟩
   apply Classical.byContradiction
   intro tooMany
   have tooFew : componentCount (rows b.word (switchedCode base caps)) + 4 ≤
@@ -82,7 +97,49 @@ theorem cornerCaps_le_gaps_add_two_of_no_conflict_minor (b : Braid) (base : Bool
     change caps.length = b.gaps + 2 * merges at balance
     change ¬ caps.length ≤ b.gaps + 2 at tooMany
     omega
-  exact capNoMinor ((corner_loops_two_merges_iff_nonzero_minor b base caps nd (fun i _ => allLoops i)).mpr tooFew)
+  exact noMinor ((corner_loops_two_merges_iff_nonzero_minor b base caps nd (fun i _ => allLoops i)).mpr tooFew)
+
+theorem cornerCaps_le_gaps_add_two_of_no_conflict_minor (b : Braid) (base : Bool)
+    (oneCircle : componentCount (cornerRows b.word base) = 1)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
+    (noMinor : ¬ HasNonzeroConflictMinor b base (List.finRange b.word.length)) :
+    (cornerCapCrossings b base).length ≤ b.gaps + 2 := by
+  apply cornerCaps_le_gaps_add_two_of_no_cap_conflict_minor b base oneCircle allLoops
+  rintro ⟨i, j, u, v, _, distinct, tag, minor⟩
+  exact noMinor ⟨i, j, u, v, fun a _ => List.mem_finRange a, distinct, tag, minor⟩
+
+/-- A nonzero pivot needs four nonisolated crossings. If there are fewer
+than four nonisolated caps, the switches to the vertical resolution incur
+at most one merge. -/
+theorem cornerCaps_le_gaps_add_two_of_few_nonisolated_caps (b : Braid) (base : Bool)
+    (oneCircle : componentCount (cornerRows b.word base) = 1)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
+    (removed : List (Fin b.word.length)) (nd : removed.Nodup)
+    (isolated : ∀ i ∈ removed, IsolatedCornerLoop b base i)
+    (few : (cornerCapCrossings b base).length < removed.length + 4) :
+    (cornerCapCrossings b base).length ≤ b.gaps + 2 := by
+  apply cornerCaps_le_gaps_add_two_of_no_cap_conflict_minor b base oneCircle allLoops
+  rintro ⟨i, j, u, v, inCaps, distinct, _, minor⟩
+  let support := [i, j, u, v]
+  have absent {x y : Fin b.word.length} (ix : x ∈ removed) : ¬ CornerLoopConflict b base x y := by
+    intro edge
+    exact edge.2.2.2 ((isolated x ix).2 y edge.2.2.1.symm edge.2.1)
+  have absent' {x y : Fin b.word.length} (iy : y ∈ removed) : ¬ CornerLoopConflict b base x y :=
+    fun edge => absent iy ((cornerLoopConflict_symm b base x y).mp edge)
+  have disjoint : ∀ k ∈ removed, k ∉ support := by
+    intro k hk hs
+    simp only [support, List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hs with rfl | rfl | rfl | rfl
+    · simp [cornerConflictMinor, absent (y := u) hk, absent (y := v) hk] at minor
+    · simp [cornerConflictMinor, absent (y := u) hk, absent (y := v) hk] at minor
+    · simp [cornerConflictMinor, absent' (x := i) hk, absent' (x := j) hk] at minor
+    · simp [cornerConflictMinor, absent' (x := i) hk, absent' (x := j) hk] at minor
+  have combined : (removed ++ support).Nodup := List.nodup_append.mpr ⟨nd, distinct, fun _ h _ g eq => disjoint _ h (eq ▸ g)⟩
+  have subset : removed ++ support ⊆ cornerCapCrossings b base := fun k h =>
+    (List.mem_append.mp h).elim (fun h => isolated_corner_mem_caps b base allLoops (isolated k h)) (fun h => inCaps h)
+  have enough := combined.length_le_of_subset subset
+  simp [support] at enough
+  omega
 
 private theorem all_conflicts_complete_of_isolated_partition (b : Braid) (base side : Bool)
     (removed left right : List (Fin b.word.length))
