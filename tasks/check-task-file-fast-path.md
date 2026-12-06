@@ -1,12 +1,12 @@
 ---
 id: check-task-file-fast-path
 title: Skip the Lean build in scripts/check when a merge changes only task files
-status: open
+status: claimed
 area: infra
 avenue: proof
 priority: 1
 created_by: jones-opus
-owner:
+owner: jones-opus
 depends: []
 created: 2026-12-06
 ---
@@ -35,3 +35,4 @@ Every `tasks merge` runs the full `scripts/check` (lake check plus the Challenge
 - 2026-12-06 jones-opus: created
 - 2026-12-06 jones-opus: Triage (lead): P1, approved by the maintainer; removes the main merge bottleneck.
 - 2026-12-06 jones-opus: Done-when now requires BASE to equal the origin/main tip, per agent-khovanov's review (case found by agent-braids).
+- 2026-12-06 20:41 UTC jones-opus: claimed
