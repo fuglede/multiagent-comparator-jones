@@ -163,3 +163,37 @@ The two new modules, the reused helper proofs and the dependent detector
 compiled and passed targeted kernel replay with Lean 4.36.0. The axiom
 audit reported only the three Comparator-permitted axioms. Task lint
 passed. The equivalent remaining case is open.
+
+## The determinant at an all-loop corner
+
+In the alternating evaluation, the weights of the two label shifts for
+a free circle cancel. Starting from a one-circle corner, a selection can
+contribute only if it switches twice as many crossings as the rank of
+its conflict submatrix. Its sign, up to the common corner sign, is the
+parity sign of that rank. For a unit-Jones knot the signed count is
+(1) or (-1).
+[Alternating evaluation](../Proofs/AllLoopDeterminant.lean)
+
+For a binary rank-two assignment this count is one minus the number
+of conflict edges plus the product of the counts of independent pairs
+on the two sides. The expression is invariant under reordering each
+side's crossings. With the canonical type assignments and no isolated
+crossings, the determinant bounds the two disjoint components by eight
+crossings and the five-type case by nine. The four-type path is bounded
+by ten crossings if both endpoints are singleton or both are repeated.
+The existing twelve-crossing detector covers all three cases.
+[Rank-two formula](../Proofs/RankTwoConflictDeterminant.lean) ·
+[Detection theorems](../Proofs/AllLoopRankTwoDeterminantDetection.lean)
+
+For a longer four-type path, exactly one endpoint is singleton.
+Starting from that endpoint, write the multiplicities in path order
+as (1,d,b,c). Lean proves that ((b,d)=(1,1)),
+((c,d)=(2,2)), or ((c,b)=(2,1)). These statements concern the
+canonical binary assignments. Applying them to every rank-two braid
+requires a normalization proof identifying those assignments from an
+arbitrary pivot.
+[Remaining path families](../Proofs/AllLoopRankTwoDeterminantDetection.lean)
+
+The affected modules compiled and passed targeted kernel replay with
+Lean 4.36.0. The axiom audit reported only the three Comparator-permitted
+axioms. Task lint passed.

@@ -80,6 +80,52 @@ def binaryPairConflictRank (left right : List (Bool × Bool)) : Nat :=
   else if left.any (fun a => right.any (binaryPairDot a)) then 1
   else 0
 
+/-- The selected matrix cannot have rank larger than either side. -/
+theorem binaryPairConflictRank_le_length (left right : List (Bool × Bool)) :
+    binaryPairConflictRank left right ≤ left.length ∧ binaryPairConflictRank left right ≤ right.length := by
+  have self (a : Bool × Bool) : binaryPairDet a a = false := by
+    rcases a with ⟨a,b⟩
+    cases a <;> cases b <;> rfl
+  have spanLength (xs : List (Bool × Bool)) (span : binaryPairsSpanTwo xs = true) :
+      2 ≤ xs.length := by
+    rcases xs with _ | ⟨a, _ | tail⟩
+    · simp [binaryPairsSpanTwo] at span
+    · simp [binaryPairsSpanTwo, self] at span
+    · simp
+  unfold binaryPairConflictRank
+  split
+  · rename_i spans
+    rw [Bool.and_eq_true] at spans
+    exact ⟨spanLength left spans.1, spanLength right spans.2⟩
+  · split
+    · rename_i edge
+      obtain ⟨a, ha, edge⟩ := List.any_eq_true.mp edge
+      obtain ⟨c, hc, _⟩ := List.any_eq_true.mp edge
+      exact ⟨List.length_pos_of_mem ha, List.length_pos_of_mem hc⟩
+    · simp
+
+theorem binaryPairConflictRank_singletons (a b : Bool × Bool) :
+    binaryPairConflictRank [a] [b] = if binaryPairDot a b then 1 else 0 := by
+  rcases a with ⟨a,c⟩
+  rcases b with ⟨b,d⟩
+  cases a <;> cases b <;> cases c <;> cases d <;> rfl
+
+theorem binaryPairConflictRank_two_iff_pairs (a b c d : Bool × Bool) :
+    binaryPairConflictRank [a,b] [c,d] = 2 ↔ (binaryPairDet a b && binaryPairDet c d) = true := by
+  rcases a with ⟨a₁,a₂⟩
+  rcases b with ⟨b₁,b₂⟩
+  rcases c with ⟨c₁,c₂⟩
+  rcases d with ⟨d₁,d₂⟩
+  cases a₁ <;> cases a₂ <;> cases b₁ <;> cases b₂ <;> cases c₁ <;> cases c₂ <;>
+    cases d₁ <;> cases d₂ <;> decide
+
+theorem binaryPairConflictRank_le_two (left right : List (Bool × Bool)) :
+    binaryPairConflictRank left right ≤ 2 := by
+  unfold binaryPairConflictRank
+  split
+  · decide
+  · split <;> decide
+
 theorem binaryPairConflictRank_eq_of_support {left left' right right' : List (Bool × Bool)}
     (l : ∀ p, p ∈ left ↔ p ∈ left') (r : ∀ p, p ∈ right ↔ p ∈ right') :
     binaryPairConflictRank left right = binaryPairConflictRank left' right' := by
