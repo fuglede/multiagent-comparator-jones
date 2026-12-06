@@ -7,6 +7,7 @@ import Proofs.ThirteenCrossingProfile32224
 import Proofs.ThirteenCrossingProfile52222
 import Proofs.ThirteenCrossingHintedProfiles.Profile22252
 import Proofs.ThirteenCrossingHintedProfiles.Profile23242
+import Proofs.ThirteenCrossingHintedProfiles.Profile24232
 import Proofs.ThirteenCrossingHintedProfiles.Profile25222
 import Proofs.ThirteenCrossingHintedProfiles.Profile283
 import Proofs.ThirteenCrossingHintedProfiles.Profile292
@@ -88,6 +89,7 @@ open HintedProfiles in
 private def sixStrandCovers : List SixStrandCover :=
   [⟨[2,2,2,5,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover22252⟩,
    ⟨[2,3,2,4,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover23242⟩,
+   ⟨[2,4,2,3,2], hints24232, hints24232_checked, cover24232⟩,
    ⟨[2,5,2,2,2], profileLoweringHints 5, profileLoweringHints_checked 5, cover25222⟩,
    ⟨[3,2,2,3,3], hints32233, hints32233_checked, cover32233⟩,
    ⟨[3,2,3,2,3], hints32323, hints32323_checked, cover32323⟩,
