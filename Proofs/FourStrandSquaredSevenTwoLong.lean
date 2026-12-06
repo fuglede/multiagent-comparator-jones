@@ -790,6 +790,15 @@ theorem sevenSquaredTraceTest17_congr {w r : Fin 7 → Int}
 /-- The trace test modulo 65537 for the first-to-first order. -/
 abbrev sevenSquaredTraceTest65537 (w : Fin 7 → Int) : Bool := traceTest w
 
+/-- The trace test modulo 65537 using one stored power per run. -/
+def sevenSquaredTraceTest65537Table (w : Fin 7 → Int) : Bool :=
+  modularSquaredRunTraceTable65537 (runs w) == 65533
+
+/-- The two trace evaluators implement the same test. -/
+theorem sevenSquaredTraceTest65537Table_eq (w : Fin 7 → Int) :
+    sevenSquaredTraceTest65537Table w = sevenSquaredTraceTest65537 w :=
+  congrArg (· == (65533 : Fin 65537)) (modularSquaredRunTraceTable65537_eq (runs w))
+
 /-- The two modular trace tests for a signed seven-run shape. -/
 def sevenSquaredTraceTests (w : Fin 7 → Int) : Bool := traceTest17 w && traceTest w
 
@@ -820,6 +829,23 @@ theorem sevenSquaredNecessaryTests_congr {w r : Fin 7 → Int}
   unfold sevenSquaredNecessaryTests traceTest
   rw [traceTest17_eq,traceTest17_eq,same_residue17 w r residues4,same_residue w r residues,clipped]
 
+private theorem sevenSquaredRuns_decode
+    (a b c d e f g : KernelRun) (w : Fin 7 → Int)
+    (exponents : [w 0,w 1,w 2,w 3,w 4,w 5,w 6]=
+      [a.signedCopies,b.signedCopies,c.signedCopies,d.signedCopies,e.signedCopies,f.signedCopies,g.signedCopies])
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies) : runs w = [a,b,c,d,e,f,g] := by
+  simp only [List.cons.injEq,and_true] at exponents
+  rcases exponents with ⟨a₀,b₀,c₀,d₀,e₀,f₀,g₀⟩
+  have recover (r : KernelRun) (side : Bool) (orient : r.second=side) (mem : r ∈ [a,b,c,d,e,f,g]) :
+      runOf side r.signedCopies=r := by
+    rw [← orient]
+    exact runOf_recovers r (positive r mem)
+  simp only [runs,a₀,b₀,c₀,d₀,e₀,f₀,g₀]
+  rw [recover a _ ha (by simp),recover b _ hb (by simp),recover c _ hc (by simp),
+    recover d _ hd (by simp),recover e _ he (by simp),recover f _ hf (by simp),recover g _ hg (by simp)]
+
 /-- A unit-Jones first-to-first seed passes all of the seven-run tests. -/
 theorem sevenSquaredNecessaryTests_of_unitJones
     (v : BraidWord 3) (a b c d e f g : KernelRun) (w : Fin 7 → Int)
@@ -831,19 +857,36 @@ theorem sevenSquaredNecessaryTests_of_unitJones
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
     (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
     sevenSquaredNecessaryTests w=true := by
-  simp only [List.cons.injEq,and_true] at exponents
-  rcases exponents with ⟨a₀,b₀,c₀,d₀,e₀,f₀,g₀⟩
-  have recover (r : KernelRun) (side : Bool) (orient : r.second=side) (mem : r ∈ [a,b,c,d,e,f,g]) :
-      runOf side r.signedCopies=r := by
-    rw [← orient]
-    exact runOf_recovers r (positive r mem)
-  have decoded : runs w=[a,b,c,d,e,f,g] := by
-    simp only [runs,a₀,b₀,c₀,d₀,e₀,f₀,g₀]
-    rw [recover a _ ha (by simp),recover b _ hb (by simp),recover c _ hc (by simp),
-      recover d _ hd (by simp),recover e _ he (by simp),recover f _ hf (by simp),recover g _ hg (by simp)]
+  have decoded := sevenSquaredRuns_decode a b c d e f g w exponents ha hb hc hd he hf hg positive
   have h₁ := modularSquaredRunTrace17_of_unitJones v [a,b,c,d,e,f,g] factor unit
   have h₂ := modularSquaredRunTrace_of_unitJones v [a,b,c,d,e,f,g] factor unit
   have h₃ := passesBands_of_unit v a b c d e f g ha hb hc hd he hf hg positive factor unit
   simpa [sevenSquaredNecessaryTests,traceTest17_eq,traceTest,decoded,h₁,h₂] using h₃
+
+/-- Test the trace at `u=4` modulo 257 for a first-to-first seed. -/
+def sevenSquaredTraceTest257 (w : Fin 7 → Int) : Bool :=
+  modularSquaredRunTrace257 (runs w) == 241
+
+/-- The trace test modulo 257 has period four in each squared exponent. -/
+theorem sevenSquaredTraceTest257_congr {w r : Fin 7 → Int}
+    (residues : ∀ h, w h%4 = r h%4) : sevenSquaredTraceTest257 w = sevenSquaredTraceTest257 r := by
+  unfold sevenSquaredTraceTest257
+  apply congrArg (fun t : Fin 257 => t == 241)
+  apply modularSquaredRunTrace257_congr
+  simp only [runs,List.map_cons,List.map_nil,runOf_side,runOf_signed,residues]
+
+/-- Unit Jones implies the trace test modulo 257 for a first-to-first seed. -/
+theorem sevenSquaredTraceTest257_of_unitJones
+    (v : BraidWord 3) (a b c d e f g : KernelRun) (w : Fin 7 → Int)
+    (exponents : [w 0,w 1,w 2,w 3,w 4,w 5,w 6]=
+      [a.signedCopies,b.signedCopies,c.signedCopies,d.signedCopies,e.signedCopies,f.signedCopies,g.signedCopies])
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    sevenSquaredTraceTest257 w = true := by
+  have decoded := sevenSquaredRuns_decode a b c d e f g w exponents ha hb hc hd he hf hg positive
+  simp [sevenSquaredTraceTest257,decoded,modularSquaredRunTrace257_of_unitJones v _ factor unit]
 
 end Jones.TL₄.FoldKernelTransfer

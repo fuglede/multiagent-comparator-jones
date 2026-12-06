@@ -496,4 +496,187 @@ theorem sevenSquaredThreeCurves_cover (i j k : Fin 7) (ij : i.val < j.val) (jk :
   rw [point,← evalR] at matched
   exact ⟨tValue.trans (congrArg (f.denominator*·) point),Int.emod_eq_zero_of_dvd ⟨_,rValue⟩,matched⟩
 
+private theorem residue_add {a b c d m : Int} (left : a%m=c%m) (right : b%m=d%m) :
+    (a+b)%m=(c+d)%m := by
+  rw [Int.add_emod a b,Int.add_emod c d,left,right]
+
+private theorem residue_mul {a b c d m : Int} (left : a%m=c%m) (right : b%m=d%m) :
+    (a*b)%m=(c*d)%m := by
+  rw [Int.mul_emod a b,Int.mul_emod c d,left,right]
+
+private theorem residue_sub {a b c d m : Int} (left : a%m=c%m) (right : b%m=d%m) :
+    (a-b)%m=(c-d)%m := by
+  rw [Int.sub_emod a b,Int.sub_emod c d,left,right]
+
+private theorem balance_residue {w r : Shape} {m : Int} (same : ∀ h, w h%m=r h%m) :
+    balance w%m=balance r%m :=
+  residue_add (residue_sub (residue_add (residue_sub (residue_add (residue_sub (same 0) (same 1))
+    (same 2)) (same 3)) (same 4)) (same 5)) (same 6)
+
+private theorem area_residue {w r : Shape} {m : Int} (same : ∀ h, w h%m=r h%m) :
+    area w%m=area r%m :=
+  residue_add (residue_add (residue_mul (same 0) (same 1))
+    (residue_mul (residue_add (same 0) (same 2)) (same 3)))
+    (residue_mul (residue_add (residue_add (same 0) (same 2)) (same 4)) (same 5))
+
+private theorem fillThree_residue (i j k : Fin 7) (p : Shape) (z : Int) {x y u v m : Int}
+    (hx : x%m=u%m) (hy : y%m=v%m) (h : Fin 7) :
+    fillThree i j k p z x y h % m = fillThree i j k p z u v h % m := by
+  by_cases hk : h=k
+  · simp only [fillThree,replace,hk,ite_true]
+    exact residue_add (residue_add (residue_mul rfl hx) (residue_mul rfl hy)) rfl
+  · by_cases hj : h=j
+    · subst h
+      simpa [fillThree,replace,hk] using hy
+    · by_cases hi : h=i
+      · subst h
+        simpa [fillThree,replace,hk,hj] using hx
+      · simp [fillThree,replace,hk,hj,hi]
+
+private def residueAreaTrace4 (w : Shape) : Bool :=
+  area w % 4 == 0 && modularForwardSevenTrace17Packed (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) == 13 &&
+    sevenSquaredTraceTest257 w
+
+private theorem fillThree_template_residue (i j k : Fin 7) {p q : Shape} (z x y : Int)
+    {m : Int} (same : ∀ h, p h%m=q h%m) (h : Fin 7) :
+    fillThree i j k p z x y h % m = fillThree i j k q z x y h % m := by
+  have replaceSame {a b : Shape} (h : Fin 7) (e : Int) (equal : ∀ n, a n%m=b n%m) (n : Fin 7) :
+      replace a h e n % m = replace b h e n % m := by
+    by_cases hn : n=h <;> simp [replace,hn,equal]
+  have offsets : offsetThree i j k p z % m = offsetThree i j k q z % m :=
+    residue_mul rfl (residue_sub rfl (balance_residue
+      (replaceSame k 0 (replaceSame j 0 (replaceSame i 0 same)))))
+  by_cases hk : h=k
+  · simp only [fillThree,replace,hk,ite_true]
+    exact residue_add rfl offsets
+  · by_cases hj : h=j
+    · subst h
+      simp [fillThree,replace,hk]
+    · by_cases hi : h=i
+      · subst h
+        simp [fillThree,replace,hk,hj]
+      · simp [fillThree,replace,hk,hj,hi,same]
+
+private theorem residueAreaTrace4_congr {w r : Shape} (same : ∀ h, w h%4=r h%4) :
+    residueAreaTrace4 w = residueAreaTrace4 r := by
+  unfold residueAreaTrace4
+  rw [area_residue same,sevenSquaredTraceTest257_congr same]
+  simp only [modularForwardSevenTrace17Packed_eq]
+  have trace := sevenSquaredTraceTest17_congr same
+  change (modularForwardSevenTrace17 (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) == 13) =
+    (modularForwardSevenTrace17 (r 0) (r 1) (r 2) (r 3) (r 4) (r 5) (r 6) == 13) at trace
+  rw [trace]
+
+private def residueAreaTrace65537 (w : Shape) : Bool :=
+  area w % 16 == 0 && sevenSquaredTraceTest65537Table (fun h => w h % 16)
+
+private def acceptsResiduePair (i j k : Fin 7) (p : Shape) (z : Int) : Bool :=
+  (List.range 4).any fun x => (List.range 4).any fun y =>
+    residueAreaTrace4 (fillThree i j k p z x y) &&
+      (List.range 4).any fun u => (List.range 4).any fun v =>
+        residueAreaTrace65537 (fillThree i j k p z ((x:Int)+4*u) ((y:Int)+4*v))
+
+/-- Reject the template when neither alternating difference admits a
+pair of residues consistent with the area and modular trace tests. -/
+def sevenThreeLongResidueTemplate (i j k : Fin 7) (p : Shape) : Bool :=
+  ([0,1] : List Int).all fun z => !(acceptsResiduePair i j k p z)
+
+/-- Reject the template using only the tests of period four. -/
+def sevenThreeLongModFourTemplate (i j k : Fin 7) (p : Shape) : Bool :=
+  ([0,1] : List Int).all fun z => !((List.range 4).any fun x => (List.range 4).any fun y =>
+    residueAreaTrace4 (fillThree i j k p z x y))
+
+/-- A certificate modulo four supplies the full residue certificate.
+Only the fixed exponents modulo four enter the smaller check. -/
+theorem sevenThreeLongResidueTemplate_of_modFour (i j k : Fin 7) (p : Shape)
+    (checked : sevenThreeLongModFourTemplate i j k (fun h => p h%4) = true) :
+    sevenThreeLongResidueTemplate i j k p = true := by
+  apply List.all_eq_true.mpr
+  intro z mem
+  have shortCheck := List.all_eq_true.mp checked z mem
+  cases passes : acceptsResiduePair i j k p z
+  · rfl
+  · obtain ⟨x,hx,xPass⟩ := List.any_eq_true.mp passes
+    obtain ⟨y,hy,yPass⟩ := List.any_eq_true.mp xPass
+    have smallPass := (Bool.and_eq_true_iff.mp yPass).1
+    rw [residueAreaTrace4_congr (fillThree_template_residue i j k z x y
+      (by intro h; rw [Int.emod_emod]))] at smallPass
+    have witness : ((List.range 4).any fun x => (List.range 4).any fun y =>
+      residueAreaTrace4 (fillThree i j k (fun h => p h%4) z x y)) = true :=
+      List.any_eq_true.mpr ⟨x,hx,List.any_eq_true.mpr ⟨y,hy,smallPass⟩⟩
+    simp [witness] at shortCheck
+
+private theorem fourResidueLift (t : Int) :
+    ∃ x ∈ List.range 4, ∃ u ∈ List.range 4, (x:Int)=t%4 ∧ (x:Int)+4*u=t%16 := by
+  let x := (t%4).toNat
+  let u := (t%16/4).toNat
+  refine ⟨x,List.mem_range.mpr ?_,u,List.mem_range.mpr ?_,?_,?_⟩ <;>
+    dsimp [x,u] <;> omega
+
+private theorem acceptsResiduePair_of_area_trace (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (w : Shape) (areaZero : area w = 0) (traces : sevenSquaredTraceTests w = true)
+    (trace257 : sevenSquaredTraceTest257 w = true) :
+    acceptsResiduePair i j k (sevenSquaredThreeTemplate i j k w) (balance w) = true := by
+  have different {s t : Fin 7} (order : s.val < t.val) : s ≠ t := by
+    intro eq
+    simp [eq] at order
+  let p := sevenSquaredThreeTemplate i j k w
+  let z := balance w
+  have reconstruct : fillThree i j k p z (w i) (w j) = w := by
+    rw [fillThree_template,fillThree_recovers w i j k (different ij) (different (Nat.lt_trans ij jk)) (different jk)]
+  obtain ⟨x,hx,u,hu,x4,x16⟩ := fourResidueLift (w i)
+  obtain ⟨y,hy,v,hv,y4,y16⟩ := fourResidueLift (w j)
+  let small := fillThree i j k p z x y
+  let full := fillThree i j k p z ((x:Int)+4*u) ((y:Int)+4*v)
+  have sameSmall (h : Fin 7) : w h%4 = small h%4 := by
+    rw [← reconstruct]
+    exact fillThree_residue i j k p z (by rw [x4,Int.emod_emod]) (by rw [y4,Int.emod_emod]) h
+  have sameFull (h : Fin 7) : w h%16 = full h%16 := by
+    rw [← reconstruct]
+    exact fillThree_residue i j k p z (by rw [x16,Int.emod_emod]) (by rw [y16,Int.emod_emod]) h
+  have smallPass : residueAreaTrace4 small = true := by
+    have trace17 := (Bool.and_eq_true_iff.mp traces).1
+    change sevenSquaredTraceTest17 w = true at trace17
+    rw [sevenSquaredTraceTest17_congr sameSmall] at trace17
+    have congrArea := area_residue sameSmall
+    rw [areaZero,Int.zero_emod] at congrArea
+    rw [sevenSquaredTraceTest257_congr sameSmall] at trace257
+    refine Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨by simp [← congrArea],?_⟩,trace257⟩
+    rwa [modularForwardSevenTrace17Packed_eq]
+  have fullPass : residueAreaTrace65537 full = true := by
+    rw [sevenSquaredTraceTests_congr (r := fun h => full h % 16)
+      (by intro h; simpa using sameFull h)] at traces
+    have trace65537 := (Bool.and_eq_true_iff.mp traces).2
+    have congrArea := area_residue sameFull
+    rw [areaZero,Int.zero_emod] at congrArea
+    simpa [residueAreaTrace65537,← congrArea,sevenSquaredTraceTest65537Table_eq] using trace65537
+  exact List.any_eq_true.mpr ⟨x,hx,List.any_eq_true.mpr ⟨y,hy,Bool.and_eq_true_iff.mpr
+    ⟨smallPass,List.any_eq_true.mpr ⟨u,hu,List.any_eq_true.mpr ⟨v,hv,fullPass⟩⟩⟩⟩⟩
+
+/-- Unit Jones leaves a modular residue pair for the actual short template. -/
+theorem sevenThreeLongResidueTemplate_of_unitJones
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ r ∈ [a,b,c,d,e,f,g], 0 < r.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g]))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    sevenThreeLongResidueTemplate i j k (sevenSquaredThreeTemplate i j k (sevenSquaredSignedExponents a b c d e f g)) = false := by
+  let w := sevenSquaredSignedExponents a b c d e f g
+  obtain ⟨zero,difference⟩ := squared_first_seven_run_moments v a b c d e f g ha hb hc hd he hf hg factor unit
+  have diff : balance w = 0 ∨ balance w = 1 := by
+    change a.signedCopies-b.signedCopies+c.signedCopies-d.signedCopies+e.signedCopies-f.signedCopies+g.signedCopies=0 ∨
+      a.signedCopies-b.signedCopies+c.signedCopies-d.signedCopies+e.signedCopies-f.signedCopies+g.signedCopies=1
+    omega
+  have traces := sevenSquaredTraceTests_of_necessary
+    (sevenSquaredNecessaryTests_of_unitJones v a b c d e f g w rfl ha hb hc hd he hf hg positive factor unit)
+  have trace257 := sevenSquaredTraceTest257_of_unitJones v a b c d e f g w rfl
+    ha hb hc hd he hf hg positive factor unit
+  have possible := acceptsResiduePair_of_area_trace i j k ij jk w zero traces trace257
+  apply List.all_eq_false.mpr
+  refine ⟨balance w,by simpa using diff,?_⟩
+  change ¬ (!(acceptsResiduePair i j k (sevenSquaredThreeTemplate i j k w) (balance w))) = true
+  simp [possible]
+
 end Jones.TL₄.FoldKernelTransfer

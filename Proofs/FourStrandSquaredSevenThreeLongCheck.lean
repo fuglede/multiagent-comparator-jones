@@ -592,4 +592,57 @@ theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_
   exact normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_three_long_template_with_constant_blocks
     v a b c d e f g ha hb hc hd he hf hg positive i j k ij jk p_checked long factor
 
+/-- A slice whose templates are rejected by the area and modular trace tests. -/
+def sevenThreeLongResidueSlice (i j k : Fin 7) : Bool :=
+  (sevenSquaredExponentTemplates (sevenSquaredThreeChoices i j k)).all (sevenThreeLongResidueTemplate i j k)
+
+private def sevenThreeLongModFourChoices (i j k h : Fin 7) : List Int :=
+  if h=i ∨ h=j ∨ h=k then [0] else [1,2,3]
+
+/-- Check the area and both period-four traces on the short exponent residues. -/
+def sevenThreeLongModFourSlice (i j k : Fin 7) : Bool :=
+  (sevenSquaredExponentTemplates (sevenThreeLongModFourChoices i j k)).all
+    (sevenThreeLongModFourTemplate i j k)
+
+/-- The 81 residue templates cover the 256 signed templates. -/
+theorem sevenThreeLongResidueSlice_of_modFour (i j k : Fin 7)
+    (verified : sevenThreeLongModFourSlice i j k = true) : sevenThreeLongResidueSlice i j k = true := by
+  apply List.all_eq_true.mpr
+  intro p mem
+  apply sevenThreeLongResidueTemplate_of_modFour
+  apply List.all_eq_true.mp verified _
+  apply mem_sevenSquaredExponentTemplates
+  intro h
+  have choice := sevenSquaredExponentTemplates_mem mem h
+  by_cases free : h=i ∨ h=j ∨ h=k
+  · have zero : p h = 0 := by simpa [sevenSquaredThreeChoices,free] using choice
+    simp [sevenThreeLongModFourChoices,free,zero]
+  · have values : p h = -2 ∨ p h = -1 ∨ p h = 1 ∨ p h = 2 := by
+      simpa [sevenSquaredThreeChoices,free] using choice
+    rcases values with value | value | value | value <;>
+      simp [sevenThreeLongModFourChoices,free,value]
+
+/-- A checked residue slice excludes unit Jones for every nonempty
+first-to-first seed with short exponents outside the three given positions. -/
+theorem normalized_fifthPower_not_unitJones_of_seven_squared_runs_of_residue_slice
+    (v : BraidWord 3) (a b c d e f g : KernelRun)
+    (ha : a.second = false) (hb : b.second = true) (hc : c.second = false)
+    (hd : d.second = true) (he : e.second = false) (hf : f.second = true) (hg : g.second = false)
+    (positive : ∀ s ∈ [a,b,c,d,e,f,g], 0 < s.copies)
+    (i j k : Fin 7) (ij : i.val < j.val) (jk : j.val < k.val)
+    (verified : sevenThreeLongResidueSlice i j k = true)
+    (short : ∀ h, h≠i → h≠j → h≠k → (sevenSquaredSignedExponents a b c d e f g h).natAbs ≤ 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed [a,b,c,d,e,f,g])) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  intro unit
+  let w := sevenSquaredSignedExponents a b c d e f g
+  let p := sevenSquaredThreeTemplate i j k w
+  have p_mem := sevenSquaredThreeTemplate_mem i j k w
+    (sevenSquaredSignedExponents_nonzero a b c d e f g positive) short
+  have rejected := List.all_eq_true.mp verified p p_mem
+  have possible := sevenThreeLongResidueTemplate_of_unitJones v a b c d e f g ha hb hc hd he hf hg
+    positive i j k ij jk factor unit
+  rw [possible] at rejected
+  contradiction
+
 end Jones.TL₄.FoldKernelTransfer

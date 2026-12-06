@@ -1260,3 +1260,24 @@ to the previously checked first-to-first slices `(0,2,4)` and `(1,3,5)`.
 The earlier cycle proof for the `(0,2,6)` representative uses the same
 lemmas. The three affected modules passed kernel replay and the
 permitted-axiom audit.
+
+Lean proves that the trace at `u=4` modulo 257 must be `241` for a
+unit-Jones normalized fifth power. This trace depends on each squared
+run exponent modulo four, as does the trace at `u=2` modulo seventeen.
+The residue checker inserts the alternating difference after choosing
+the two free residues. It tests the area equation and both period-four
+traces, and can lift passing pairs to modulo sixteen for the trace
+modulo 65537. Lean checks the stored power tables and proves that the
+modulo-65537 table transfer equals the original transfer.
+
+The larger enumeration exceeded the local test limit. For positions
+`(0,1,6)` and `(0,5,6)`, the two period-four traces and the area modulo
+four suffice. Reducing the four short exponents modulo four gives 81
+templates per slice. Lean proves these cover all 256 signed templates.
+The two reduced certificates compiled in about 17 seconds each and
+passed the permitted-axiom audit.
+
+The resulting first-to-first exclusions apply whenever the four other
+runs are nonempty with at most two squares each. There is no lower
+bound on the three selected lengths beyond nonemptiness. Four of the
+nineteen representative triples are now certified.

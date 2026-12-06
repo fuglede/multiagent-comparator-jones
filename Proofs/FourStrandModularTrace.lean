@@ -306,6 +306,102 @@ theorem modularSquaredRunTrace_congr {runs other : List KernelRun}
   unfold modularSquaredRunTrace
   rw [storedSquaredRuns_residue runs,storedSquaredRuns_residue other,reps]
 
+
+private def identity65537 : StoredMatrix Residue := #v[#v[1,0,0],#v[0,1,0],#v[0,0,1]]
+
+private def powers65537First : Vector (StoredMatrix Residue) 16 :=
+  #v[#v[#v[1,0,0],#v[0,1,0],#v[0,0,1]],
+    #v[#v[49153,49153,0],#v[0,1,0],#v[0,65535,4]],
+    #v[#v[61441,45057,0],#v[0,1,0],#v[0,65527,16]],
+    #v[#v[64513,44033,0],#v[0,1,0],#v[0,65495,64]],
+    #v[#v[65281,43777,0],#v[0,1,0],#v[0,65367,256]],
+    #v[#v[65473,43713,0],#v[0,1,0],#v[0,64855,1024]],
+    #v[#v[65521,43697,0],#v[0,1,0],#v[0,62807,4096]],
+    #v[#v[65533,43693,0],#v[0,1,0],#v[0,54615,16384]],
+    #v[#v[65536,43692,0],#v[0,1,0],#v[0,21847,65536]],
+    #v[#v[16384,60076,0],#v[0,1,0],#v[0,21849,65533]],
+    #v[#v[4096,64172,0],#v[0,1,0],#v[0,21857,65521]],
+    #v[#v[1024,65196,0],#v[0,1,0],#v[0,21889,65473]],
+    #v[#v[256,65452,0],#v[0,1,0],#v[0,22017,65281]],
+    #v[#v[64,65516,0],#v[0,1,0],#v[0,22529,64513]],
+    #v[#v[16,65532,0],#v[0,1,0],#v[0,24577,61441]],
+    #v[#v[4,65536,0],#v[0,1,0],#v[0,32769,49153]]]
+
+private def powers65537Second : Vector (StoredMatrix Residue) 16 :=
+  #v[#v[#v[1,0,0],#v[0,1,0],#v[0,0,1]],
+    #v[#v[32769,8192,57345],#v[65534,16386,49155],#v[65535,1,3]],
+    #v[#v[40961,10240,55297],#v[16373,20486,45067],#v[65527,5,11]],
+    #v[#v[43009,10752,54785],#v[20437,21526,44075],#v[65495,21,43]],
+    #v[#v[43521,10880,54657],#v[21333,21846,43947],#v[65367,85,171]],
+    #v[#v[43649,10912,54625],#v[21077,22166,44395],#v[64855,341,683]],
+    #v[#v[43681,10920,54617],#v[19093,23206,46427],#v[62807,1365,2731]],
+    #v[#v[43689,10922,54615],#v[10917,27306,54615],#v[54615,5461,10923]],
+    #v[#v[43691,43691,21846],#v[43690,43691,21845],#v[21847,21845,43691]],
+    #v[#v[10923,35499,30038],#v[43693,27306,38227],#v[21849,21844,43689]],
+    #v[#v[2731,33451,32086],#v[27317,23206,42315],#v[21857,21840,43681]],
+    #v[#v[683,32939,32598],#v[23253,22166,43307],#v[21889,21824,43649]],
+    #v[#v[171,32811,32726],#v[22357,21846,43435],#v[22017,21760,43521]],
+    #v[#v[43,32779,32758],#v[22613,21526,42987],#v[22529,21504,43009]],
+    #v[#v[11,32771,32766],#v[24597,20486,40955],#v[24577,20480,40961]],
+    #v[#v[3,32769,32768],#v[32773,16386,32767],#v[32769,16384,32769]]]
+
+private def reference65537 : StoredMatrix Residue := #v[#v[65533,2,2],#v[65533,2,65535],#v[0,2,65535]]
+
+private def powers65537 (side : Bool) : Vector (StoredMatrix Residue) 16 :=
+  if side then powers65537Second else powers65537First
+
+private theorem powers65537_eq (side : Bool) (n : Fin 16) :
+    (powers65537 side)[n.val] = storedSquaredRun ⟨side,.positive,n.val⟩ identity65537 := by
+  cases side <;> revert n <;> decide +kernel
+
+private def modularTableProduct {n : Nat} [NeZero n] (a b : StoredMatrix (Fin n)) : StoredMatrix (Fin n) :=
+  Vector.ofFn fun i : Fin 3 => Vector.ofFn fun j : Fin 3 =>
+    Fin.ofNat n (a[i.val][0].val*b[0][j.val].val + a[i.val][1].val*b[1][j.val].val +
+      a[i.val][2].val*b[2][j.val].val)
+
+private theorem modularTableProduct_eq {n : Nat} [NeZero n] (a b : StoredMatrix (Fin n)) :
+    unpack (modularTableProduct a b) = mul (unpack a) (unpack b) := by
+  funext i j
+  apply Fin.ext
+  simp only [modularTableProduct,unpack,mul,Vector.getElem_ofFn,Fin.ofNat,Fin.val_mul,Fin.val_add]
+  simp [Nat.mod_add_mod,Nat.add_mod_mod]
+
+private def tableRun65537 (r : KernelRun) (m : StoredMatrix Residue) : StoredMatrix Residue :=
+  let n := Fin.ofNat 16 (r.signedCopies%16).toNat
+  modularTableProduct (powers65537 r.second)[n.val] m
+
+private theorem tableRun65537_eq (r : KernelRun) (m : StoredMatrix Residue) :
+    unpack (tableRun65537 r m) = unpack (storedSquaredRun r m) := by
+  have unpackIdentity : unpack identity65537 = identity := by
+    funext i j
+    rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> rfl
+  have range : (r.signedCopies%16).toNat < 16 := by omega
+  unfold tableRun65537
+  rw [modularTableProduct_eq,powers65537_eq]
+  simp only [Fin.ofNat,Nat.mod_eq_of_lt range]
+  change mul (unpack (storedSquaredRun (residueRun r) identity65537)) (unpack m) = _
+  rw [← storedSquaredRun_residue r identity65537, unpack_storedSquaredRun,
+    unpackIdentity, mul_identity, unpack_storedSquaredRun]
+
+/-- The trace modulo 65537 using one stored power per squared run. -/
+def modularSquaredRunTraceTable65537 (runs : List KernelRun) : Fin 65537 :=
+  LaurentCornerMatrix.trace (unpack (runs.foldr tableRun65537 reference65537))
+
+/-- Stored powers compute the same modular trace as the run transfer. -/
+theorem modularSquaredRunTraceTable65537_eq (runs : List KernelRun) :
+    modularSquaredRunTraceTable65537 runs = modularSquaredRunTrace runs := by
+  have same (rs : List KernelRun) : rs.foldr tableRun65537 reference65537 = storedSquaredRuns rs := by
+    induction rs with
+    | nil => decide +kernel
+    | cons r rs ih =>
+      change tableRun65537 r (rs.foldr tableRun65537 reference65537) = storedSquaredRun r (storedSquaredRuns rs)
+      rw [ih]
+      have eq := tableRun65537_eq r (storedSquaredRuns rs)
+      apply Vector.ext; intro i hi
+      apply Vector.ext; intro j hj
+      exact congrFun (congrFun eq ⟨i,hi⟩) ⟨j,hj⟩
+  simp only [modularSquaredRunTraceTable65537,modularSquaredRunTrace,same]
+
 private abbrev SmallResidue := Fin 17
 
 private def smallMatrix := burauMatrix (2 : SmallResidue) 9
@@ -324,18 +420,24 @@ private theorem smallRun_cycle (side : Bool) (s : Sign) : smallMatrix (smallRun 
   rw [smallMatrix,← unpack_storedWord]
   cases side <;> cases s <;> revert i j <;> decide +kernel
 
-private theorem smallRun_period (side : Bool) (s : Sign) (n : Nat) :
-    smallMatrix (smallRun side s (n%4)) = smallMatrix (smallRun side s n) := by
-  have cancel (k m : Nat) : smallMatrix (smallRun side s (m+4*k)) = smallMatrix (smallRun side s m) := by
+private theorem smallRun_period_of_matrix_cycle [CommRing K] (t ti : K) (side : Bool) (s : Sign)
+    (cycle : burauMatrix t ti (smallRun side s 4) = identity) (n : Nat) :
+    burauMatrix t ti (smallRun side s (n%4)) = burauMatrix t ti (smallRun side s n) := by
+  have cancel (k m : Nat) : burauMatrix t ti (smallRun side s (m+4*k)) =
+      burauMatrix t ti (smallRun side s m) := by
     induction k with
     | zero => simp
     | succ k ih =>
       rw [show m+4*(k+1)=m+4*k+4 by omega,smallRun_append]
-      have append : smallMatrix (smallRun side s (m+4*k) ++ smallRun side s 4) =
-          mul (smallMatrix (smallRun side s (m+4*k))) (smallMatrix (smallRun side s 4)) :=
+      have append : burauMatrix t ti (smallRun side s (m+4*k) ++ smallRun side s 4) =
+          mul (burauMatrix t ti (smallRun side s (m+4*k))) (burauMatrix t ti (smallRun side s 4)) :=
         burauMatrix_append _ _ _ _
-      rw [append,ih,smallRun_cycle,mul_identity]
+      rw [append,ih,cycle,mul_identity]
   simpa only [Nat.mod_add_div] using (cancel (n/4) (n%4)).symm
+
+private theorem smallRun_period (side : Bool) (s : Sign) (n : Nat) :
+    smallMatrix (smallRun side s (n%4)) = smallMatrix (smallRun side s n) :=
+  smallRun_period_of_matrix_cycle (2 : SmallResidue) 9 side s (smallRun_cycle side s) n
 
 private def smallIdentity : StoredMatrix SmallResidue := #v[#v[1,0,0],#v[0,1,0],#v[0,0,1]]
 
@@ -417,6 +519,100 @@ private theorem smallRunIndex_eq (s : Sign) (n : Nat) :
     omega
   · change (4-n%4)%4 = ((-1)*(n:Int)%4).toNat
     omega
+
+private abbrev Residue257 := Fin 257
+
+private def powers257 (side : Bool) : Vector (StoredMatrix Residue257) 4 :=
+  if side then
+    #v[#v[#v[1,0,0],#v[0,1,0],#v[0,0,1]],
+      #v[#v[193,12,245],#v[242,52,221],#v[245,3,13]],
+      #v[#v[205,77,180],#v[98,103,153],#v[53,51,205]],
+      #v[#v[13,65,192],#v[113,52,189],#v[65,48,193]]]
+  else
+    #v[#v[#v[1,0,0],#v[0,1,0],#v[0,0,1]],
+      #v[#v[241,209,0],#v[0,1,0],#v[0,245,16]],
+      #v[#v[256,206,0],#v[0,1,0],#v[0,53,256]],
+      #v[#v[16,254,0],#v[0,1,0],#v[0,65,241]]]
+
+private def reference257 : StoredMatrix Residue257 := #v[#v[241,4,12],#v[241,4,253],#v[0,4,253]]
+
+private theorem runCycle257 (side : Bool) (s : Sign) :
+    burauMatrix (4 : Residue257) 193 (smallRun side s 4) = identity := by
+  funext i j
+  change (burauMatrix (4 : Residue257) 193 (smallRun side s 4)) i j = _
+  rw [← unpack_storedWord]
+  cases side <;> cases s <;> revert i j <;> decide +kernel
+
+private theorem powers257_eq (side : Bool) (s : Sign) (n : Fin 4) :
+    unpack (powers257 side)[(if s = .positive then n else -n).val] =
+      burauMatrix (4 : Residue257) 193 (smallRun side s n.val) := by
+  funext i j
+  rw [← unpack_storedWord]
+  cases side <;> cases s <;> revert n i j <;> decide +kernel
+
+private def runResidue257 (r : KernelRun) : Bool × Int := (r.second,r.signedCopies % 4)
+
+private def tableStep257 (r : Bool × Int) (m : StoredMatrix Residue257) : StoredMatrix Residue257 :=
+  modularTableProduct (powers257 r.1)[(Fin.ofNat 4 r.2.toNat).val] m
+
+private theorem tableStep257_eq (r : KernelRun) (m : StoredMatrix Residue257) :
+    unpack (tableStep257 (runResidue257 r) m) = mul
+      (burauMatrix (4 : Residue257) 193 ({r with copies := 2*r.copies} : KernelRun).word) (unpack m) := by
+  have range : (r.signedCopies%4).toNat < 4 := by omega
+  have index := smallRunIndex_eq r.sign r.copies
+  change (if r.sign=.positive then Fin.ofNat 4 r.copies else -Fin.ofNat 4 r.copies).val =
+    (r.signedCopies%4).toNat at index
+  have finIndex : Fin.ofNat 4 (r.signedCopies%4).toNat =
+      (if r.sign=.positive then Fin.ofNat 4 r.copies else -Fin.ofNat 4 r.copies) := by
+    apply Fin.ext
+    change (r.signedCopies%4).toNat % 4 = _
+    rw [Nat.mod_eq_of_lt range,index]
+  unfold tableStep257
+  rw [modularTableProduct_eq]
+  change mul (unpack (powers257 r.second)[(Fin.ofNat 4 (r.signedCopies%4).toNat).val]) (unpack m) = _
+  have entry := congrArg (fun n : Fin 4 => (powers257 r.second)[n.val]) finIndex
+  rw [entry,powers257_eq]
+  exact congrArg (fun a => mul a (unpack m))
+    (smallRun_period_of_matrix_cycle (4 : Residue257) 193 r.second r.sign (runCycle257 r.second r.sign) r.copies)
+
+private theorem tableRuns257_eq (runs : List KernelRun) :
+    unpack ((runs.map runResidue257).foldr tableStep257 reference257) =
+      burauMatrix (4 : Residue257) 193 (squaredRunsSeed runs) := by
+  induction runs with
+  | nil =>
+    funext i j
+    rw [← unpack_storedWord]
+    revert i j
+    decide +kernel
+  | cons r rs ih =>
+    rw [squaredRunsSeed_eq_kernelRunsSeed] at ih ⊢
+    simp only [kernelRunsSeed,List.map_cons,kernelRunsWord,List.append_assoc,List.foldr_cons] at ih ⊢
+    rw [tableStep257_eq,ih]
+    simp only [burauMatrix_append]
+
+/-- The trace at `u=4` modulo 257. The squared runs have period four. -/
+def modularSquaredRunTrace257 (runs : List KernelRun) : Fin 257 :=
+  LaurentCornerMatrix.trace (unpack ((runs.map runResidue257).foldr tableStep257 reference257))
+
+/-- Unit Jones forces the trace at `u=4` modulo 257 to equal `-16`. -/
+theorem modularSquaredRunTrace257_of_unitJones (v : BraidWord 3) (runs : List KernelRun)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (squaredRunsSeed runs))
+    (unit : jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ = oneCoefficient) :
+    modularSquaredRunTrace257 runs = 241 := by
+  have checked := modularStandardTrace_of_squaredRun_unitJones (4 : Residue257) 8
+    (by decide) (by decide +kernel) v runs factor unit
+  rw [modularSquaredRunTrace257,tableRuns257_eq,burauMatrix_trace]
+  unfold modularStandardTrace at checked
+  rw [storedBurauTrace_eq] at checked
+  exact checked
+
+/-- The trace modulo 257 depends only on the generator and exponent residue. -/
+theorem modularSquaredRunTrace257_congr {runs other : List KernelRun}
+    (same : runs.map (fun r => (r.second,r.signedCopies%4)) = other.map (fun r => (r.second,r.signedCopies%4))) :
+    modularSquaredRunTrace257 runs = modularSquaredRunTrace257 other := by
+  unfold modularSquaredRunTrace257
+  change runs.map runResidue257 = other.map runResidue257 at same
+  rw [same]
 
 private theorem smallRunProduct_residue (r : KernelRun) :
     smallRunProduct r = fun m => smallProduct
