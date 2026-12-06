@@ -35,6 +35,40 @@ private theorem mem_chosenStates {word : BraidWord n} {rows : List (State word)}
   obtain ⟨valid, equal⟩ := List.getElem?_eq_some_iff.mp atIndex
   exact equal ▸ List.getElem_mem valid
 
+private theorem chosenStates_nodup {word : BraidWord n} (rows : List (State word)) (indices : List Nat)
+    (rowDistinct : rows.Nodup) (indexDistinct : indices.Nodup) : (chosenStates rows indices).Nodup := by
+  apply List.pairwise_filterMap.mpr
+  apply indexDistinct.imp
+  intro i j different s atI t atJ same
+  obtain ⟨validI, rfl⟩ := List.getElem?_eq_some_iff.mp atI
+  obtain ⟨validJ, rfl⟩ := List.getElem?_eq_some_iff.mp atJ
+  apply different
+  have index := congrArg rows.idxOf same
+  rwa [rowDistinct.idxOf_getElem i validI, rowDistinct.idxOf_getElem j validJ] at index
+
+private def maskIndices (v : BitVec width) : List Nat :=
+  (List.range width).filter v.getLsbD
+
+private theorem pack_chosenStates_maskIndices {word : BraidWord n} (rows : List (State word))
+    (nd : rows.Nodup) (mask : BitVec rows.length) :
+    pack rows (coefficient (chosenStates rows (maskIndices mask))) = mask := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro j valid
+  rw [pack_bit _ _ valid, coefficient_count,
+    (chosenStates_nodup rows (maskIndices mask) nd (List.nodup_range.filter _)).count]
+  have selected : rows[j] ∈ chosenStates rows (maskIndices mask) ↔ mask.getLsbD j = true := by
+    constructor
+    · intro present
+      obtain ⟨i, member, atI⟩ := List.mem_filterMap.mp present
+      obtain ⟨validI, same⟩ := List.getElem?_eq_some_iff.mp atI
+      have index := congrArg rows.idxOf same
+      rw [nd.idxOf_getElem i validI, nd.idxOf_getElem j valid] at index
+      exact index ▸ (List.mem_filter.mp member).2
+    · intro bit
+      exact List.mem_filterMap.mpr ⟨j, List.mem_filter.mpr ⟨List.mem_range.mpr valid, bit⟩,
+        List.getElem?_eq_some_iff.mpr ⟨valid, rfl⟩⟩
+  cases bit : mask.getLsbD j <;> simp [selected, bit]
+
 /-- Pack the ordinary column by visiting its actual outputs. -/
 private def ordinaryColumn {word : BraidWord n} (rows : List (State word)) (s : State word) :
     BitVec rows.length :=
@@ -52,6 +86,14 @@ private def outgoingImage {word : BraidWord n} (rows chosen : List (State word))
     BitVec rows.length :=
   chosen.foldr (fun s rest => ordinaryColumn rows s ^^^ rest) 0
 
+private theorem coefficient_cons_basis {word : BraidWord n} (s : State word) (rest : List (State word)) :
+    coefficient (s :: rest) = add (basis s) (coefficient rest) := by
+  funext t
+  have bit : (s == t) = decide (s = t) := by
+    apply Bool.eq_iff_iff.mpr
+    simp
+  simp [coefficient, add, basis, bit]
+
 private theorem outgoingImage_eq {word : BraidWord n} (rows chosen : List (State word))
     (nd : rows.Nodup) :
     outgoingImage rows chosen = pack rows ((LinearizedCube.complex word).d (coefficient chosen)) := by
@@ -59,14 +101,8 @@ private theorem outgoingImage_eq {word : BraidWord n} (rows chosen : List (State
   induction chosen with
   | nil => exact ((congrArg (pack rows) d.map_zero).trans (pack_zero rows)).symm
   | cons s rest ih =>
-    have step : coefficient (s :: rest) = add (basis s) (coefficient rest) := by
-      funext t
-      have bit : (s == t) = decide (s = t) := by
-        apply Bool.eq_iff_iff.mpr
-        simp
-      simp [coefficient, add, basis, bit]
     change (ordinaryColumn rows s ^^^ outgoingImage rows rest) = pack rows (d.d (coefficient (s :: rest)))
-    rw [step, d.map_add, pack_add, ordinaryColumn_eq _ nd, ih]
+    rw [coefficient_cons_basis, d.map_add, pack_add, ordinaryColumn_eq _ nd, ih]
 
 private theorem coefficient_supported {word : BraidWord n} {degree : Int × Int}
     (chosen : List (State word)) (support : ∀ t ∈ chosen, t.bidegree = degree) :
@@ -83,6 +119,125 @@ private theorem basis_supported {word : BraidWord n} (s : State word) :
   intro t outside
   have different : s ≠ t := fun equal => outside (congrArg State.bidegree equal.symm)
   simp [basis, different]
+
+private def packedDifferentialGraph {word : BraidWord n} (rows above : List (State word)) :
+    List (BitVec (rows.length + above.length)) :=
+  rows.zipIdx.map fun (s, i) => BitVec.twoPow rows.length i ++ ordinaryColumn above s
+
+private theorem mem_packedDifferentialGraph {word : BraidWord n} (rows above : List (State word))
+    (nd : rows.Nodup) (entry : BitVec (rows.length + above.length)) :
+    entry ∈ packedDifferentialGraph rows above ↔
+      ∃ s ∈ rows, pack rows (basis s) ++ ordinaryColumn above s = entry := by
+  constructor
+  · intro present
+    obtain ⟨⟨s, i⟩, selected, rfl⟩ := List.mem_map.mp present
+    obtain ⟨valid, rfl⟩ := List.getElem?_eq_some_iff.mp (List.mk_mem_zipIdx_iff_getElem?.mp selected)
+    exact ⟨rows[i], List.getElem_mem valid, by rw [pack_basis_index rows nd valid]⟩
+  · rintro ⟨s, present, rfl⟩
+    obtain ⟨i, valid, rfl⟩ := List.mem_iff_getElem.mp present
+    rw [pack_basis_index rows nd valid]
+    exact List.mem_map.mpr ⟨(rows[i], i), List.mk_mem_zipIdx_iff_getElem?.mpr
+      (List.getElem?_eq_some_iff.mpr ⟨valid, rfl⟩), rfl⟩
+
+private theorem coefficient_filter_supported {word : BraidWord n} (degree : Int × Int)
+    (z : Pivot.Vector (State word)) (graded : supportedIn State.bidegree degree z) :
+    coefficient ((bidegreeStates word degree).filter z) = z := by
+  funext t
+  let rows := bidegreeStates word degree
+  have nd : (rows.filter z).Nodup := (bidegreeStates_nodup word degree).filter _
+  rw [coefficient_count, nd.count]
+  by_cases selected : t.bidegree = degree
+  · have member : t ∈ rows := (mem_bidegreeStates t degree).mpr selected
+    cases bit : z t <;> simp [List.mem_filter, member, bit]
+  · have absent : t ∉ rows.filter z := fun h => selected
+      ((mem_bidegreeStates t degree).mp (List.mem_filter.mp h).1)
+    simp [absent, graded t selected]
+
+private theorem packedDifferentialGraph_span {word : BraidWord n} (degree : Int × Int)
+    (entry : BitVec ((bidegreeStates word degree).length + (bidegreeStates word (degree.1+1, degree.2)).length)) :
+    InSpan (packedDifferentialGraph (bidegreeStates word degree) (bidegreeStates word (degree.1+1, degree.2))) entry ↔
+      ∃ z, supportedIn State.bidegree degree z ∧
+        pack (bidegreeStates word degree) z ++
+          pack (bidegreeStates word (degree.1+1, degree.2)) ((LinearizedCube.complex word).d z) = entry := by
+  let rows := bidegreeStates word degree
+  let above := bidegreeStates word (degree.1+1, degree.2)
+  let d := LinearizedCube.complex word
+  let graph := packedDifferentialGraph rows above
+  let encode : Pivot.Vector (State word) → BitVec (rows.length + above.length) :=
+    fun z => pack rows z ++ pack above (d.d z)
+  have zeroEncoded : encode zero = 0 := by simp [encode, d.map_zero, pack_zero]
+  have addEncoded (u v : Pivot.Vector (State word)) : encode (add u v) = encode u ^^^ encode v := by
+    simp [encode, d.map_add, pack_add]
+  have column (s : State word) (selected : s ∈ rows) : encode (basis s) ∈ graph := by
+    apply (mem_packedDifferentialGraph rows above (bidegreeStates_nodup _ _) _).mpr
+    exact ⟨s, selected, by rw [ordinaryColumn_eq _ (bidegreeStates_nodup _ _)]⟩
+  change InSpan graph entry ↔ ∃ z, supportedIn State.bidegree degree z ∧ encode z = entry
+  constructor
+  · intro span
+    induction span with
+    | zero => exact ⟨zero, fun _ _ => rfl, zeroEncoded⟩
+    | add present _ ih =>
+      obtain ⟨s, selected, rfl⟩ := (mem_packedDifferentialGraph rows above (bidegreeStates_nodup _ _) _).mp present
+      obtain ⟨z, graded, rfl⟩ := ih
+      have grade := (mem_bidegreeStates s degree).mp selected
+      refine ⟨add (basis s) z, (grade ▸ basis_supported s).add graded, ?_⟩
+      rw [ordinaryColumn_eq _ (bidegreeStates_nodup _ _), addEncoded]
+  · rintro ⟨z, graded, rfl⟩
+    have spanOfSelected (selected : List (State word)) (subset : selected ⊆ rows) :
+        InSpan graph (encode (coefficient selected)) := by
+      induction selected with
+      | nil => simpa [show coefficient ([] : List (State word)) = zero from rfl, zeroEncoded] using
+          (InSpan.zero (columns := graph))
+      | cons s rest ih =>
+        rw [coefficient_cons_basis, addEncoded]
+        exact InSpan.add (column s (subset List.mem_cons_self))
+          (ih (fun _ member => subset (List.mem_cons_of_mem _ member)))
+    rw [← coefficient_filter_supported degree z graded]
+    exact spanOfSelected (rows.filter z) (fun _ member => (List.mem_filter.mp member).1)
+
+private theorem pack_outgoing_eq_zero {word : BraidWord n} (degree : Int × Int) {z : Pivot.Vector (State word)}
+    (graded : supportedIn State.bidegree degree z) :
+    pack (bidegreeStates word (degree.1+1, degree.2)) ((LinearizedCube.complex word).d z) = 0 ↔
+      (LinearizedCube.complex word).d z = zero := by
+  let above := bidegreeStates word (degree.1+1, degree.2)
+  rw [← pack_zero above]
+  constructor
+  · intro packedZero
+    funext t
+    by_cases inGrade : t.bidegree = (degree.1+1, degree.2)
+    · exact (pack_eq_iff _ _ _).mp packedZero t ((mem_bidegreeStates t _).mpr inGrade)
+    · exact LinearizedCube.complex_bidegree graded t inGrade
+  · exact congrArg (pack above)
+
+private def degreeKernelGenerators {word : BraidWord n} (degree : Int × Int) :
+    List (BitVec ((bidegreeStates word degree).length + (bidegreeStates word (degree.1+1, degree.2)).length)) :=
+  let rows := bidegreeStates word degree
+  let above := bidegreeStates word (degree.1+1, degree.2)
+  zeroRowGenerators (List.range above.length) (packedDifferentialGraph rows above)
+
+private theorem degreeKernelGenerators_span {word : BraidWord n} (degree : Int × Int)
+    (entry : BitVec ((bidegreeStates word degree).length + (bidegreeStates word (degree.1+1, degree.2)).length)) :
+    InSpan (degreeKernelGenerators degree) entry ↔
+      ∃ z, supportedIn State.bidegree degree z ∧ (LinearizedCube.complex word).d z = zero ∧
+        pack (bidegreeStates word degree) z ++ (0 : BitVec (bidegreeStates word (degree.1+1, degree.2)).length) = entry := by
+  let rows := bidegreeStates word degree
+  let above := bidegreeStates word (degree.1+1, degree.2)
+  change InSpan (zeroRowGenerators (List.range above.length) (packedDifferentialGraph rows above)) entry ↔ _
+  rw [zeroRowGenerators_correct, packedDifferentialGraph_span degree entry]
+  constructor
+  · rintro ⟨⟨z, graded, packed⟩, zeroRows⟩
+    have packedZero : pack above ((LinearizedCube.complex word).d z) = 0 := by
+      apply BitVec.eq_of_getLsbD_eq
+      intro i valid
+      have bit := zeroRows i (List.mem_range.mpr valid)
+      rw [← packed, BitVec.getLsbD_append, ite_eq_left valid] at bit
+      simpa using bit
+    exact ⟨z, graded, (pack_outgoing_eq_zero degree graded).mp packedZero, packedZero ▸ packed⟩
+  · rintro ⟨z, graded, closed, rfl⟩
+    refine ⟨⟨z, graded, by rw [closed, pack_zero]⟩, ?_⟩
+    intro i member
+    rw [BitVec.getLsbD_append, ite_eq_left (List.mem_range.mp member)]
+    exact BitVec.getLsbD_zero
 
 private theorem ordinary_boundary_projection {word : BraidWord n} (degree : Int × Int)
     (target : BitVec (bidegreeStates word degree).length) :
@@ -137,14 +292,8 @@ private theorem degreeCycleClosed_correct (b : Braid) (degree : Int × Int) (ind
   let chosen := chosenStates (bidegreeStates b.word degree) indices
   let image := (LinearizedCube.complex b.word).d (degreeCochain b degree indices)
   change (outgoingImage above chosen == 0) = true ↔ image = zero
-  rw [beq_iff_eq, outgoingImage_eq above chosen (bidegreeStates_nodup _ _), ← pack_zero above]
-  constructor
-  · intro packedZero
-    funext t
-    by_cases inGrade : t.bidegree = (degree.1+1, degree.2)
-    · exact (pack_eq_iff _ _ _).mp packedZero t ((mem_bidegreeStates t _).mpr inGrade)
-    · exact LinearizedCube.complex_bidegree (degreeCochain_supported b degree indices) t inGrade
-  · exact congrArg (pack above)
+  rw [beq_iff_eq, outgoingImage_eq above chosen (bidegreeStates_nodup _ _)]
+  exact pack_outgoing_eq_zero degree (degreeCochain_supported b degree indices)
 
 private def incomingColumns (b : Braid) (degree : Int × Int) :
     List (BitVec (bidegreeStates b.word degree).length) :=
@@ -251,6 +400,91 @@ theorem findDegreeCycleObstruction_correct (b : Braid) (degree : Int × Int) (in
       exact notBoundary span
     simp [findDegreeCycleObstruction, closed, findObstruction_isSome, absent]
 
+/-- Find a nonzero ordinary homology class in one bidegree by eliminating the
+outgoing rows while keeping the source coordinates, then testing the resulting
+kernel generators against the incoming columns. -/
+def findDegreeCycle (b : Braid) (degree : Int × Int) : Option (List Nat × Nat) :=
+  let rows := bidegreeStates b.word degree
+  let above := bidegreeStates b.word (degree.1+1, degree.2)
+  let incoming := incomingColumns b degree
+  (degreeKernelGenerators (word := b.word) degree).findSome? fun entry =>
+    let mask := entry.extractLsb' above.length rows.length
+    (findObstruction incoming mask).map fun dual => (maskIndices mask, dual.toNat)
+
+private theorem supported_eq_of_pack_eq {word : BraidWord n} (degree : Int × Int) {v z : Pivot.Vector (State word)}
+    (vGraded : supportedIn State.bidegree degree v) (zGraded : supportedIn State.bidegree degree z)
+    (packed : pack (bidegreeStates word degree) v = pack (bidegreeStates word degree) z) : v = z := by
+  funext t
+  by_cases inGrade : t.bidegree = degree
+  · exact (pack_eq_iff _ _ _).mp packed t ((mem_bidegreeStates t _).mpr inGrade)
+  · exact (vGraded t inGrade).trans (zGraded t inGrade).symm
+
+theorem findDegreeCycle_verified (b : Braid) (degree : Int × Int) {indices : List Nat} {dual : Nat}
+    (found : findDegreeCycle b degree = some (indices, dual)) :
+    checkDegreeCycle b degree indices dual = true := by
+  let rows := bidegreeStates b.word degree
+  let above := bidegreeStates b.word (degree.1+1, degree.2)
+  obtain ⟨entry, present, foundMask⟩ := List.exists_of_findSome?_eq_some found
+  let mask : BitVec rows.length := entry.extractLsb' above.length rows.length
+  change (findObstruction (incomingColumns b degree) mask).map
+    (fun d => (maskIndices mask, d.toNat)) = some (indices, dual) at foundMask
+  obtain ⟨d, separates, equal⟩ := Option.map_eq_some_iff.mp foundMask
+  cases equal
+  obtain ⟨z, graded, closed, packed⟩ := (degreeKernelGenerators_span degree entry).mp (InSpan.column present)
+  have zPacked : pack rows z = mask := by
+    have high := congrArg (fun v => BitVec.extractLsb' above.length rows.length v) packed
+    simpa only [BitVec.extractLsb'_append_eq_left] using high
+  have iPacked : pack rows (degreeCochain b degree (maskIndices mask)) = mask :=
+    pack_chosenStates_maskIndices rows (bidegreeStates_nodup _ _) mask
+  have same := supported_eq_of_pack_eq degree (degreeCochain_supported b degree _) graded (iPacked.trans zPacked.symm)
+  have tested := (degreeCycleClosed_correct b degree (maskIndices mask)).mpr (same.symm ▸ closed)
+  rw [checkDegreeCycle, tested, Bool.true_and, degreeMask_eq, iPacked, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+  exact (checkObstruction_correct _ _ _).mpr (findObstruction_sound separates)
+
+/-- The search succeeds exactly when the bidegree contains a non-boundary cycle. -/
+theorem findDegreeCycle_correct (b : Braid) (degree : Int × Int) :
+    (findDegreeCycle b degree).isSome = true ↔
+      ∃ (z : (LinearizedCube.complex b.word).Cycle), supportedIn State.bidegree degree z.val ∧
+        ¬ ∃ w, (LinearizedCube.complex b.word).d w = z.val := by
+  let rows := bidegreeStates b.word degree
+  let above := bidegreeStates b.word (degree.1+1, degree.2)
+  let high := fun (entry : BitVec (rows.length + above.length)) => entry.extractLsb' above.length rows.length
+  constructor
+  · intro found
+    cases result : findDegreeCycle b degree with
+    | none => simp [result] at found
+    | some witness =>
+      have accepted := findDegreeCycle_verified b degree (show findDegreeCycle b degree = some (witness.1, witness.2) from result)
+      obtain ⟨closed, supported, notBoundary⟩ := checkedCycle_properties b degree witness.1 witness.2 accepted
+      exact ⟨⟨degreeCochain b degree witness.1, closed⟩, supported, notBoundary⟩
+  · rintro ⟨z, graded, notBoundary⟩
+    cases result : findDegreeCycle b degree with
+    | some => rfl
+    | none =>
+      exfalso
+      have allFail := List.findSome?_eq_none_iff.mp result
+      have boundaries {entry} (span : InSpan (degreeKernelGenerators (word := b.word) degree) entry) :
+          InSpan (incomingColumns b degree) (high entry) := by
+        induction span with
+        | zero =>
+          rw [show high (0 : BitVec (rows.length + above.length)) = 0 from BitVec.extractLsb'_zero]
+          exact InSpan.zero
+        | @add column rest present _ ih =>
+          have failed := congrArg Option.isSome (allFail _ present)
+          change ((findObstruction (incomingColumns b degree) (high _)).map _).isSome = false at failed
+          simp only [Option.isSome_map, findObstruction_isSome] at failed
+          have hit : contains (incomingColumns b degree) (high column) = true := by
+            cases test : contains (incomingColumns b degree) (high column) <;> simp [test] at failed ⊢
+          change InSpan _ (BitVec.extractLsb' above.length rows.length (column ^^^ rest))
+          rw [BitVec.extractLsb'_xor]
+          exact ((contains_correct _ _).mp hit).xor ih
+      have inKernel := (degreeKernelGenerators_span degree (pack rows z.val ++ (0 : BitVec above.length))).mpr
+        ⟨z.val, graded, z.property, rfl⟩
+      have packedBoundary := boundaries inKernel
+      rw [show high (pack rows z.val ++ (0 : BitVec above.length)) = pack rows z.val from
+        BitVec.extractLsb'_append_eq_left] at packedBoundary
+      exact notBoundary ((incomingColumns_span_iff b degree graded).mp packedBoundary)
+
 theorem checkDegreeCycle_sound (b : Braid) (degree : Int × Int) (indices : List Nat) (dual : Nat)
     (accepted : checkDegreeCycle b degree indices dual = true) :
     ∃ (cycle : (LinearizedCube.complex b.word).Cycle), supportedIn State.bidegree degree cycle.val ∧
@@ -299,6 +533,36 @@ theorem checkDegreeCycle_mem (b : Braid) (degree : Int × Int) (indices : List N
     (accepted : checkDegreeCycle b degree indices dual = true) : degree ∈ homologyDegrees b := by
   obtain ⟨z, support, notBoundary⟩ := checkDegreeCycle_sound b degree indices dual accepted
   exact bidegree_mem_of_cycle b degree z support notBoundary
+
+/-- The packed search succeeds exactly on the bidegrees of the normal-form table. -/
+theorem findDegreeCycle_isSome (b : Braid) (degree : Int × Int) :
+    (findDegreeCycle b degree).isSome = true ↔ degree ∈ homologyDegrees b := by
+  rw [findDegreeCycle_correct]
+  constructor
+  · rintro ⟨z, graded, notBoundary⟩
+    exact bidegree_mem_of_cycle b degree z graded notBoundary
+  · intro member
+    let r := braidNormalForm b
+    obtain ⟨t, _, atDegree⟩ := List.mem_map.mp member
+    let h := r.classOfCoordinates (basis t)
+    have coordinates : r.homologyCoordinates h = basis t := r.homologyCoordinates_classOfCoordinates _
+    have supported : supportedIn r.terminal.degree degree (r.homologyCoordinates h) := by
+      rw [coordinates]
+      intro s outside
+      have different : t ≠ s := fun equal => outside (equal ▸ atDegree)
+      simp [basis, different]
+    obtain ⟨z, represents, zGraded⟩ := (r.homologyCoordinates_degree (q := degree)).mp supported
+    refine ⟨z, zGraded, ?_⟩
+    rintro ⟨w, boundary⟩
+    have trivial : h = (ofBraid b).differential.zeroClass := by
+      rw [← represents]
+      apply Quotient.sound
+      refine ⟨w, ?_⟩
+      change (LinearizedCube.complex b.word).d w = add z.val zero
+      rwa [add_zero]
+    rw [trivial, r.zeroClass_coordinates] at coordinates
+    have equal := congrFun coordinates t
+    simp [basis, zero] at equal
 
 /-- Check two independent classes in the same bidegree. The first dual
 mask also vanishes on the second cycle. -/

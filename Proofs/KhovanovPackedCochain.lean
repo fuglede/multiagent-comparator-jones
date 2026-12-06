@@ -37,6 +37,21 @@ theorem pack_add (rows : List α) (u v : Vector α) :
   intro i hi
   simp [pack,add,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
 
+theorem pack_basis_index [DecidableEq α] (rows : List α) (nd : rows.Nodup) {i : Nat}
+    (valid : i < rows.length) : pack rows (basis rows[i]) = BitVec.twoPow rows.length i := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro j hj
+  rw [pack_bit _ _ hj, BitVec.getLsbD_twoPow]
+  have same : rows[i] = rows[j] ↔ i = j := by
+    constructor
+    · intro equal
+      have indices := congrArg rows.idxOf equal
+      rwa [nd.idxOf_getElem i valid, nd.idxOf_getElem j hj] at indices
+    · intro equal
+      subst j
+      rfl
+  simp [basis, valid, same]
+
 def projectedColumns {α : Type} [DecidableEq α] (d : Complex α) (rows sources : List α) :
     List (BitVec rows.length) := sources.map fun s => pack rows (d.d (basis s))
 

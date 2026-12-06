@@ -19,6 +19,16 @@ for a supplied cochain by column elimination. Lean proves that the finder
 succeeds exactly when the cochain is closed and is outside the boundary
 image. Each returned mask passes the checker.
 
+`findDegreeCycle` searches a specified bidegree from the braid alone.
+It appends each outgoing column to the singleton bit mask of its source
+state. Elimination sets the outgoing bits to zero while retaining the
+source coordinates. Lean proves that the resulting columns span the
+graph of every cycle in the bidegree. The finder tests each projected
+generator against the incoming span and returns a cycle and a mask as
+soon as one survives. If every generator belongs to the boundary span,
+so does every cycle. Lean proves that the search returns a certificate
+exactly when the bidegree occurs in `homologyDegrees`.
+
 `checkDegreeCyclePair` verifies two cycles in one bidegree and requires
 the first functional to vanish on the second cycle. Their classes are
 distinct and nonzero, hence independent over \(\mathbb F_2\).
@@ -32,5 +42,7 @@ three-component unlink. It rejects the doubled trefoil index, an empty
 unknot bidegree, and the same unlink class supplied twice. On the
 positive stabilization of the unknot, the finder accepts the cycle in
 \((0,0)\) and rejects both ends of the nonzero differential in quantum
-degree two. The certificate soundness and completeness lemmas use only
-Comparator-permitted axioms.
+degree two. The bidegree search recovers the positive trefoil's
+three-state cycle in \((2,6)\) and a singleton in \((3,8)\). The
+certificate soundness and completeness lemmas use only Comparator-permitted
+axioms.

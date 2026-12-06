@@ -98,6 +98,59 @@ private theorem clearColumns_span (row : Nat) (pivot : BitVec width) (columns : 
       exact InSpan.zero
     · exact InSpan.column ((mem_clearColumns _ _ _ _).mpr ⟨member,zero⟩)
 
+/-- Restrict the span to vectors whose bits at the given rows are zero. -/
+def zeroRowGenerators : List Nat → List (BitVec width) → List (BitVec width)
+  | [], columns => columns
+  | row :: rest, columns =>
+    match columns.find? (fun v => v.getLsbD row) with
+    | none => zeroRowGenerators rest columns
+    | some pivot => zeroRowGenerators rest (clearColumns row pivot columns)
+
+private theorem InSpan.row_zero {columns : List (BitVec width)} {v : BitVec width} {row : Nat}
+    (span : InSpan columns v) (columnsZero : ∀ c ∈ columns, c.getLsbD row = false) :
+    v.getLsbD row = false := by
+  induction span with
+  | zero => simp
+  | add member _ ih => simp [BitVec.getLsbD_xor, columnsZero _ member, ih]
+
+theorem zeroRowGenerators_correct (rows : List Nat) (columns : List (BitVec width)) (v : BitVec width) :
+    InSpan (zeroRowGenerators rows columns) v ↔
+      InSpan columns v ∧ ∀ row ∈ rows, v.getLsbD row = false := by
+  induction rows generalizing columns with
+  | nil => simp [zeroRowGenerators]
+  | cons row rest ih =>
+    unfold zeroRowGenerators
+    cases found : columns.find? (fun c => c.getLsbD row) with
+    | none =>
+      rw [ih]
+      have allZero (c : BitVec width) (member : c ∈ columns) : c.getLsbD row = false :=
+        Bool.eq_false_iff.mpr (List.find?_eq_none.mp found c member)
+      exact ⟨fun ⟨span, zeroRest⟩ => ⟨span, fun i member =>
+        (List.mem_cons.mp member).elim (fun equal => equal ▸ span.row_zero allZero) (zeroRest i)⟩,
+        fun ⟨span, zeroAll⟩ => ⟨span, fun i member => zeroAll i (List.mem_cons_of_mem _ member)⟩⟩
+    | some pivot =>
+      rw [ih]
+      have member := List.mem_of_find?_eq_some found
+      have pivotBit := List.find?_some found
+      have allZero (c : BitVec width) (selected : c ∈ clearColumns row pivot columns) :
+          c.getLsbD row = false := by
+        obtain ⟨x, _, rfl⟩ := List.mem_map.mp ((mem_clearColumns _ _ _ _).mp selected).1
+        cases bit : x.getLsbD row <;> simp [clearRow, bit, pivotBit, BitVec.getLsbD_xor]
+      have span_iff : InSpan (clearColumns row pivot columns) v ↔
+          InSpan columns v ∧ v.getLsbD row = false := by
+        constructor
+        · intro span
+          have atRow := span.row_zero allZero
+          have adjust : clearRow row pivot v = v := by simp [clearRow, atRow]
+          exact ⟨(clearRow_span row member).mp
+            (adjust.symm ▸ (clearColumns_span row pivot columns v).mp span), atRow⟩
+        · rintro ⟨span, atRow⟩
+          have adjusted := (clearRow_span row member).mpr span
+          apply (clearColumns_span row pivot columns v).mpr
+          simpa [clearRow, atRow] using adjusted
+      rw [span_iff]
+      simp [and_assoc]
+
 /-- Eliminate each row in turn, using a packed xor to clear a row from
 each other column and from the target. Drop zero columns and stop as
 soon as the target becomes zero. -/
