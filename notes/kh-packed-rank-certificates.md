@@ -296,3 +296,29 @@ the packed checker. This implies integral unreduced 2-torsion and
 bounds the unreduced rational rank by eight. The conditional unknot
 theorem follows because the instanton comparisons give ten independent
 rational classes for a nontrivial candidate.
+
+## Equality of the reduced rational and mod-two bidegrees
+
+The [scalar comparison](../Proofs/KhovanovHomologyScalarComparison.lean)
+proves that integral lifts of independent mod-two classes remain
+independent. If an integral relation is a boundary, its coefficients
+reduce to zero modulo two. Saturation at two makes the halved relation
+a boundary as well. Descent on the absolute value of each coefficient
+proves it is zero. Clearing a common denominator for the coefficients
+and boundary preimage transfers this independence to the rationals.
+
+The [homogeneous comparison](../Proofs/KhovanovHomogeneousScalarComparison.lean)
+lifts the computed reduced mod-two basis through the signed cube in
+its original bidegrees. The rational rank bound shows that the lifts
+span rational homology, since any class outside their span would add
+an independent vector. Projection to a single bidegree gives a span
+relation involving only basis classes in that bidegree. Consequently
+equality of total reduced ranks implies equality in every bidegree,
+including multiplicity.
+
+For a nontrivial unit-Jones knot of reduced mod-two rank at most five,
+the [reduced instanton comparison](../Proofs/KhovanovInstantonFirstDifferential.lean)
+supplies the total rank equality. The bidegree conclusion uses this
+explicit geometric input. Targeted kernel replays passed, and the axiom
+audit reported only the permitted Lean axioms. A small Lean example
+instantiates the basis theorem for the one-strand unknot.

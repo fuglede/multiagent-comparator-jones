@@ -2,7 +2,7 @@ import Proofs.KhovanovBraidFilteredComparison
 import Proofs.KhovanovRankFiveInstanton
 import Proofs.KhovanovSmallRank
 import Proofs.KhovanovPackedFirstSearch
-import Proofs.KhovanovTwoPrimarySaturation
+import Proofs.KhovanovHomogeneousScalarComparison
 
 /-! The rank-five argument on the concrete braid complexes, with the
 instanton and Alexander comparisons expressed as geometric inputs. -/
@@ -79,6 +79,17 @@ theorem rank_five_of_reduced_comparison (b : Braid) (knot : IsKnot b)
     data.eulerAtOne [] (by simp) atMost (rankEulerCoefficient data.alexanderBasis = oneCoefficient)
     data.rankOneDetects data.rankThreeTrefoil (fun _ => rfl) data.rankFiveClassification
   exact ⟨data.basisRank.trans rank, by omega, alexander⟩
+
+/-- The reduced comparison already forces the full reduced rational
+bidegree table to agree with its mod-two counterpart. -/
+theorem reduced_bidegrees_agree_of_small_instanton_comparison (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)
+    (small : (homologyDegrees b).length ≤ 5) (data : ReducedInstComparison b) :
+    HasRationalBasisInComputedDegrees b := by
+  obtain ⟨alexanderRank, modTwoRank, _⟩ := rank_five_of_reduced_comparison b knot unit nontrivial small data
+  obtain ⟨cycles, independent⟩ := data.reducedClasses
+  have rank := data.basisRank.symm.trans alexanderRank
+  exact hasRationalBasisInComputedDegrees_of_rational_rank b cycles independent (by omega)
 
 theorem ranks_of_small_instanton_comparisons (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (nontrivial : ¬ IsUnknot b)
