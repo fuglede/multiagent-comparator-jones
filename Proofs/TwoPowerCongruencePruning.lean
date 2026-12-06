@@ -389,6 +389,27 @@ private theorem pruned_threshold_reduced (a : Fin r → Fin c → Int) (b : Fin 
   exact (componentThreshold_eq_threshold (restrictMatrix a core.1 core.2) (b ∘ selected core.1)).symm.trans
     (prunedThreshold_eq_threshold a b)
 
+/-- Largest number of surviving nonzero entries in an active column. -/
+def prunedActiveMaxColumnSupport (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let core := prunedIndices a b
+  activeSupportMaxColumnSupport (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+/-- Largest number of surviving nonzero targets in one support component. -/
+def prunedActiveSupportTargetCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let core := prunedIndices a b
+  activeSupportTargetCount (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+theorem threshold_incidence_order_bound_after_pruning (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (incidence : prunedActiveMaxColumnSupport a b ≤ 2)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    2^e ≤ prunedActiveSupportTargetCount a b := by
+  let core := prunedIndices a b
+  exact threshold_incidence_order_bound_of_active_blocks
+    (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s)) (fun i => unitTarget (selected core.1 i))
+    incidence e ((pruned_threshold_reduced a b).trans finite) positive
+
 /-- Number of variables after both unit-leaf pruning and collapsing
 the surviving signed pair relations. -/
 def prunedSignedPairColumnCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=

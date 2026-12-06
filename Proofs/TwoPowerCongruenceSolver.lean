@@ -181,7 +181,7 @@ private def solveAux (fuel j : Nat) (rows : List (Fin r)) (a : Matrix r c) (b : 
       let q := inverse (a i s) (j+1)
       liftPivot rows a b i s q (solveAux fuel (j+1) remaining (pivotMatrix m a i s q) (pivotTarget m a b i s q))
 
-private theorem dot_comm (xs : List ι) (a b : ι → Int) : dot xs a b = dot xs b a := by
+theorem dot_comm (xs : List ι) (a b : ι → Int) : dot xs a b = dot xs b a := by
   unfold dot
   rw [List.map_congr_left (fun i _ => Int.mul_comm (a i) (b i))]
 
@@ -249,7 +249,7 @@ private theorem update_dot (xs : List (Fin n)) (nd : xs.Nodup) (i : Fin n) (hi :
   rw [update_same,Int.mul_add,equal]
   omega
 
-private theorem even_multiple_iff (m x : Int) : (2 * m ∣ 2 * x) ↔ m ∣ x := by
+theorem even_multiple_iff (m x : Int) : (2 * m ∣ 2 * x) ↔ m ∣ x := by
   constructor
   · rintro ⟨k,hk⟩
     exact ⟨k,(Int.mul_eq_mul_left_iff (by decide : (2 : Int) ≠ 0)).mp (by
@@ -476,6 +476,46 @@ theorem dot_mod_right (xs : List ι) (m : Int) (a x y : ι → Int)
     (congruent : ∀ i ∈ xs, m ∣ x i - y i) : m ∣ dot xs a x - dot xs a y := by
   rw [dot_comm xs a x,dot_comm xs a y]
   exact dot_mod xs m x y a congruent
+
+private theorem dot_transpose (rows : List ι) (cols : List κ) (a : ι → κ → Int)
+    (w : ι → Int) (x : κ → Int) :
+    dot rows w (fun i => dot cols (a i) x) =
+      dot cols (fun s => dot rows w (fun i => a i s)) x := by
+  induction rows with
+  | nil => simp [dot,List.map_const',List.sum_replicate_int]
+  | cons i rows ih =>
+    change w i * dot cols (a i) x + dot rows w (fun i => dot cols (a i) x) =
+      dot cols (fun s => w i * a i s + dot rows w (fun k => a k s)) x
+    rw [dot_add,dot_scale,ih]
+
+/-- Every functional that annihilates the columns modulo the given power
+of two also annihilates a soluble target. -/
+theorem soluble_pairing_dvd (j : Nat) (rows : List (Fin r)) (a : Matrix r c)
+    (b : Fin r → Int) (soluble : Soluble j rows a b) (w : Fin r → Int)
+    (annihilates : ∀ s, (2 : Int)^j ∣ dot rows w (fun i => a i s)) :
+    (2 : Int)^j ∣ dot rows w b := by
+  obtain ⟨x,rowsEq⟩ := soluble
+  have difference := dot_mod_right rows ((2 : Int)^j) w b (fun i => dot (List.finRange c) (a i) x) rowsEq
+  have image : (2 : Int)^j ∣ dot rows w (fun i => dot (List.finRange c) (a i) x) := by
+    rw [dot_transpose]
+    exact dot_divisible _ _ _ _ (fun s _ => annihilates s)
+  simpa only [Int.sub_add_cancel] using Int.dvd_add difference image
+
+/-- The solver gives the converse to the annihilator test over the
+integers modulo a power of two. -/
+theorem soluble_iff_annihilator_dvd (j : Nat) (a : Matrix r c) (b : Fin r → Int) :
+    Soluble j (List.finRange r) a b ↔
+      ∀ w : Fin r → Int, (∀ s, (2 : Int)^j ∣ dot (List.finRange r) w (fun i => a i s)) →
+        (2 : Int)^j ∣ dot (List.finRange r) w b := by
+  refine ⟨fun h => soluble_pairing_dvd j _ a b h,fun h => ?_⟩
+  have valid := solve_valid j r c a b
+  cases certificate : solve j r c a b with
+  | inl x =>
+    rw [certificate] at valid
+    exact ⟨x,valid⟩
+  | inr w =>
+    rw [certificate] at valid
+    exact (valid.2 (h w valid.1)).elim
 
 private theorem odd_mul_dvd (j : Nat) (a z : Int) (ha : a % 2 = 1) :
     ((2 : Int)^j ∣ a * z) ↔ (2 : Int)^j ∣ z := by

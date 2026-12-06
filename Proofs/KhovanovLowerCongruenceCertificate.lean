@@ -720,6 +720,25 @@ canonical target after removing unit leaf pivots. -/
 def canonicalLowerPrunedActiveSourceCount (b : Braid) (cutoff : Int) : Nat :=
   TwoPowerCongruence.prunedActiveSupportColumnCount (lowerMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Maximum number of surviving targets reached by a source in an active block. -/
+def canonicalLowerPrunedActiveMaxColumnSupport (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.prunedActiveMaxColumnSupport (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
+/-- Maximum number of surviving nonzero canonical coordinates in one
+support component. -/
+def canonicalLowerPrunedActiveTargetCount (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.prunedActiveSupportTargetCount (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
+theorem canonicalLowerCongruenceThreshold_pruned_incidence_order_bound (b : Braid) (cutoff : Int)
+    (incidence : canonicalLowerPrunedActiveMaxColumnSupport b cutoff ≤ 2)
+    (e : Nat) (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (positive : 0 < e) :
+    2^e ≤ canonicalLowerPrunedActiveTargetCount b cutoff := by
+  simp only [canonicalLowerPrunedActiveMaxColumnSupport,lowerSaddleMatrix_eq] at incidence
+  simp only [canonicalLowerPrunedActiveTargetCount,lowerSaddleMatrix_eq]
+  exact TwoPowerCongruence.threshold_incidence_order_bound_after_pruning
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) (lowerMatrix_unit b cutoff) (lowerTarget_unit b cutoff)
+    incidence e finite positive
+
 theorem canonicalLowerCongruenceThreshold_pruned_exponent_bound (b : Braid) (cutoff : Int) (e : Nat)
     (finite : canonicalLowerCongruenceThreshold b cutoff = some e) :
     e+1 ≤ 2^(canonicalLowerPrunedActiveSourceCount b cutoff) := by
@@ -1039,6 +1058,24 @@ theorem rationalCanonicalClassAbove_of_pruned_balanced_separated_zero_target_pai
   obtain ⟨z,high,closed,odd⟩ := (canonicalLowerCongruenceThreshold_none_iff b knot cutoff).mp none
   exact rationalClassAbove_of_odd_integral_cycle b cutoff z closed high odd
 
+/-- A congruence lift also lifts rationally if each source reaches at most
+two surviving targets and the modulus exceeds the target count per block. -/
+theorem rationalCanonicalClassAbove_of_pruned_incidence (b : Braid) (knot : IsKnot b)
+    (cutoff : Int) (k : Nat) (incidence : canonicalLowerPrunedActiveMaxColumnSupport b cutoff ≤ 2)
+    (count : canonicalLowerPrunedActiveTargetCount b cutoff < 2^(k+1))
+    (modular : canonicalAboveModTwoPower b cutoff (k+1)) : rationalCanonicalClassAbove b cutoff := by
+  apply Classical.byContradiction
+  intro excluded
+  obtain ⟨e,finite⟩ := canonicalLowerCongruenceThreshold_finite_of_rational_exclusion b knot cutoff excluded
+  have lower := (canonicalAboveModTwoPower_iff_lowerBoundary b knot cutoff k).mp modular
+  have exponent : k+1 ≤ e := by
+    simpa only [finite,TwoPowerCongruence.Allows] using
+      (canonicalLowerCongruenceThreshold_spec b knot cutoff (k+1)).mp lower
+  have bound := canonicalLowerCongruenceThreshold_pruned_incidence_order_bound b cutoff incidence e finite
+    (by omega)
+  have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) exponent
+  exact (Nat.not_le_of_lt count) (Nat.le_trans compare bound)
+
 private theorem rank_five_width_four_filtration_agreement_of_oriented_lift
     (b : Braid) (knot : IsKnot b)
     (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
@@ -1088,6 +1125,25 @@ theorem rank_five_width_four_filtration_agreement_of_pruned_balanced_separated_z
   have checkedC : checkCanonicalLowerPrunedBalancedSeparatedZeroTargetPairs c 2 = true :=
     orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
   exact rationalCanonicalClassAbove_of_pruned_balanced_separated_zero_target_pairs c knotC 2 checkedC binary
+
+/-- For narrow rank five within diagonal width four, the two incidence
+counts at cutoff two in each orientation certify filtration agreement. -/
+theorem rank_five_width_four_filtration_agreement_of_pruned_incidence
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (checked : canonicalLowerPrunedActiveMaxColumnSupport b 2 ≤ 2 ∧ canonicalLowerPrunedActiveTargetCount b 2 ≤ 1)
+    (checkedMirror : canonicalLowerPrunedActiveMaxColumnSupport (MirrorCube.mirror b) 2 ≤ 2 ∧
+      canonicalLowerPrunedActiveTargetCount (MirrorCube.mirror b) 2 ≤ 1) :
+    ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p := by
+  apply rank_five_width_four_filtration_agreement_of_oriented_lift b knot unit rank ten lo bounds
+  intro c knotC orientation binary
+  obtain ⟨incidence,count⟩ : canonicalLowerPrunedActiveMaxColumnSupport c 2 ≤ 2 ∧
+      canonicalLowerPrunedActiveTargetCount c 2 ≤ 1 :=
+    orientation.elim (fun h => h.symm ▸ checked) (fun h => h.symm ▸ checkedMirror)
+  exact rationalCanonicalClassAbove_of_pruned_incidence c knotC 2 0 incidence (by omega)
+    ((canonicalAboveModTwoPower_one_iff c knotC 2).mpr binary)
 
 /-- In the positive scalar discrepancy, the computed threshold is
 the exponent of the cyclic two-primary upper cohomology. -/
@@ -1179,6 +1235,30 @@ theorem positive_upper_order_two_of_two_sources_after_leaf_pruning (b : Braid) (
     positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
   have bound := canonicalLowerCongruenceThreshold_pruned_le_one b 2 e width finite
   have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- The positive exceptional order is two if sources in active blocks
+reach at most two targets and each such block has at most three
+nonzero canonical coordinates. -/
+theorem positive_upper_order_two_of_pruned_incidence (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (incidence : canonicalLowerPrunedActiveMaxColumnSupport b 2 ≤ 2)
+    (count : canonicalLowerPrunedActiveTargetCount b 2 ≤ 3) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have bound := Nat.le_trans
+    (canonicalLowerCongruenceThreshold_pruned_incidence_order_bound b 2 incidence e finite positive) count
+  have one : e = 1 := by
+    suffices ¬ 2 ≤ e by omega
+    intro two
+    have four : 4 ≤ 2^e := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) two
+    omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
 
 /-- The positive exceptional order is two if each active block reduces

@@ -1876,3 +1876,42 @@ trefoil at cutoff zero, no finite threshold for the stabilized
 cancellation and figure-eight at cutoff zero, and threshold
 zero for the figure-eight at cutoff two. Targeted builds,
 kernel replay, permitted-axiom checks, and task lint passed.
+
+## Incidence bounds from nonzero canonical coordinates
+
+Suppose each surviving source in an active support component
+reaches at most two target states. A modular left annihilator
+then satisfies at most two-term homogeneous equations. At
+modulus at least four, rounding its odd residues to signed
+units and its even residues to zero gives an exact integral
+left annihilator. Subtracting that integral vector and
+dividing by two gives a modular annihilator at the preceding
+exponent. Iterating reduces the problem to mod-two
+solvability and the pairings with integral annihilators whose
+entries are zero or signed units.
+[Incidence criterion](../Proofs/TwoPowerCongruenceZeroRelations.lean)
+
+A finite positive threshold `e` therefore has an exact
+annihilator detecting failure at exponent `e+1`. Its target
+pairing is a nonzero multiple of `2^e`. Unit canonical
+coordinates bound the absolute pairing by their nonzero
+count in the component attaining the threshold. This bounds
+the order regardless of the component's number of sources.
+At most three such coordinates force order two in the
+positive width-four discrepancy. A congruence lift with
+modulus greater than the target count lifts rationally.
+In particular, at most one nonzero canonical coordinate per
+active component suffices for binary-to-rational agreement
+in the narrow rank-five setting when the checks hold at
+cutoff two in both orientations.
+[Braid applications](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Lean proves threshold two for a six-source path with four
+nonzero target rows, which attains the bound. Bounded
+evaluations check that two disconnected paths have two
+nonzero targets per component, and that a wider zero-target
+component does not enter the incidence check. The four-case
+braid probe completed. The figure-eight at cutoff two has
+active column support four, so it lies outside the incidence
+hypothesis there. Builds with Lean 4.36.0, kernel replay,
+permitted-axiom checks, and task lint passed.

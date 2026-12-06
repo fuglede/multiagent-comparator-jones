@@ -328,6 +328,44 @@ private theorem le_fold_max_of_mem (ns : List Nat) (k : Nat) (member : k ∈ ns)
     · exact Nat.le_max_left ..
     · exact Nat.le_trans (ih rest) (Nat.le_max_right ..)
 
+/-- Number of nonzero coordinates of a finite integer vector. -/
+def nonzeroCount (v : Fin n → Int) : Nat :=
+  ((List.finRange n).filter fun i => v i != 0).length
+
+/-- Largest number of nonzero entries in any column. -/
+def maxColumnSupport (a : Fin r → Fin c → Int) : Nat :=
+  ((List.finRange c).map fun s => nonzeroCount (fun i => a i s)).foldr max 0
+
+theorem nonzeroCount_column_le_max (a : Fin r → Fin c → Int) (s : Fin c) :
+    nonzeroCount (fun i => a i s) ≤ maxColumnSupport a :=
+  le_fold_max_of_mem _ _ (List.mem_map_of_mem (List.mem_finRange s))
+
+/-- Largest number of nonzero entries in a column in an active block. -/
+def activeSupportMaxColumnSupport (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  ((activeSupportBlocks a b).map fun B => maxColumnSupport (blockMatrix a B)).foldr max 0
+
+theorem maxColumnSupport_block_le_active (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    {B : List Vertex} (active : B ∈ activeSupportBlocks a b) :
+    maxColumnSupport (blockMatrix a B) ≤ activeSupportMaxColumnSupport a b :=
+  le_fold_max_of_mem _ _ (List.mem_map_of_mem active)
+
+/-- Largest number of nonzero target coordinates in one support component. -/
+def activeSupportTargetCount (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  ((activeSupportBlocks a b).map fun B => nonzeroCount (blockTarget b B)).foldr max 0
+
+theorem nonzeroCount_blockTarget_le_active (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    {B : List Vertex} (active : B ∈ activeSupportBlocks a b) :
+    nonzeroCount (blockTarget b B) ≤ activeSupportTargetCount a b :=
+  le_fold_max_of_mem _ _ (List.mem_map_of_mem active)
+
+theorem blockSystem_unit (a : Fin r → Fin c → Int) (b : Fin r → Int) (B : List Vertex)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1) :
+    (∀ i s, (blockMatrix a B i s).natAbs ≤ 1) ∧ (∀ i, (blockTarget b B i).natAbs ≤ 1) := by
+  refine ⟨fun i s => ?_,fun i => ?_⟩
+  · rw [blockMatrix_apply]
+    exact unitMatrix _ _
+  · rw [blockTarget_apply]
+    exact unitTarget _
 /-- The finite exponent bound depends only on the largest active
 block, even if the full system has many more columns. -/
 theorem threshold_exponent_bound_of_active_blocks (a : Fin r → Fin c → Int) (b : Fin r → Int)
