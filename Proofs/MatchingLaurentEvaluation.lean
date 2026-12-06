@@ -147,4 +147,79 @@ theorem matchingPolynomial_correct (model : Model n (Fin size))
     List.map_map, Function.comp_def, model.componentCount_eq]
   rfl
 
+private def nextStates (model : Model n (Fin size)) (c : Crossing n)
+    (states : List (Fin size)) : List (Fin size) :=
+  (states ++ states.map (fun m => (model.appendSmoothing m (c.index,true)).2)).eraseDups
+
+private def sparseTrace (model : Model n (Fin size)) :
+    BraidWord n → List (Fin size) → List (Fin size × Polynomial)
+  | [], states => states.map fun m => (m, loopPolynomial (model.closes m - 1))
+  | c :: w, states =>
+    let tail := sparseTrace model w (nextStates model c states)
+    states.map fun m =>
+      let (loops,target) := model.appendSmoothing m (c.index,true)
+      (m, addShift (addShift [] ((tail.lookup m).getD []) c.sign.exponent 1)
+        (timesLoopPower ((tail.lookup target).getD []) loops) (-c.sign.exponent) 1)
+
+private theorem lookup_map_state (f : Fin size → Polynomial) (states : List (Fin size))
+    (m : Fin size) (member : m ∈ states) :
+    ((states.map fun j => (j, f j)).lookup m).getD [] = f m := by
+  induction states with
+  | nil => simp at member
+  | cons j states ih =>
+    by_cases same : m = j
+    · subst j
+      simp
+    · have off : (m == j) = false := Bool.eq_false_iff.mpr (fun equal => same (beq_iff_eq.mp equal))
+      simpa only [List.map_cons, List.lookup, off] using
+        ih ((List.mem_cons.mp member).resolve_left same)
+
+private theorem sparseTrace_eq (model : Model n (Fin size)) (w : BraidWord n)
+    (states : List (Fin size)) (m : Fin size) (member : m ∈ states) :
+    ((sparseTrace model w states).lookup m).getD [] = (trace model w)[m.val]! := by
+  induction w generalizing states m with
+  | nil => simp only [sparseTrace, lookup_map_state _ _ _ member, trace, List.foldr_nil, lookup_ofFn]
+  | cons c w ih =>
+    have vertical : m ∈ nextStates model c states :=
+      List.mem_eraseDups.mpr (List.mem_append_left _ member)
+    have cup : (model.appendSmoothing m (c.index,true)).2 ∈ nextStates model c states :=
+      List.mem_eraseDups.mpr (List.mem_append_right _ (List.mem_map_of_mem member))
+    simp only [sparseTrace, lookup_map_state _ _ _ member, trace, List.foldr_cons, transfer,
+      lookup_ofFn, ih _ _ vertical, ih _ _ cup]
+
+/-- Compute the exact polynomial using only matching states reachable from the identity. -/
+def matchingPolynomialSparse (model : Model n (Fin size)) (w : BraidWord n) : Polynomial :=
+  let poly := ((sparseTrace model w [model.identity]).lookup model.identity).getD []
+  addShift [] poly (-3 * Khovanov.writhe w) (Khovanov.paritySign (Khovanov.writhe w))
+
+theorem matchingPolynomialSparse_eq (model : Model n (Fin size)) (w : BraidWord n) :
+    matchingPolynomialSparse model w = matchingPolynomial model w := by
+  rw [matchingPolynomialSparse, matchingPolynomial,
+    sparseTrace_eq model w [model.identity] model.identity List.mem_cons_self]
+
+/-- Compare the full matching polynomial with one on its stored exponents and zero. -/
+def matchingUnitTest (model : Model n (Fin size)) (w : BraidWord n) : Bool :=
+  let poly := matchingPolynomialSparse model w
+  (0 :: poly.map Prod.fst).all fun e => decide (coefficient poly e = oneCoefficient e)
+
+theorem matchingUnitTest_eq_true_iff (model : Model n (Fin size))
+    (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
+    (positive : ∀ m, 0 < model.closes m) (w : BraidWord n) :
+    matchingUnitTest model w = true ↔ jonesCoefficient ⟨n,w⟩ = oneCoefficient := by
+  unfold matchingUnitTest
+  rw [matchingPolynomialSparse_eq, List.all_eq_true]
+  constructor
+  · intro checked
+    funext e
+    by_cases listed : e ∈ 0 :: (matchingPolynomial model w).map Prod.fst
+    · exact (matchingPolynomial_correct model vertical positive w e).symm.trans
+        (of_decide_eq_true (checked e listed))
+    · simp only [List.mem_cons, not_or] at listed
+      rw [← matchingPolynomial_correct model vertical positive w e,
+        coefficient_eq_zero_of_absent _ e listed.2]
+      simp [oneCoefficient, listed.1]
+  · intro unit e _
+    apply decide_eq_true
+    rw [matchingPolynomial_correct model vertical positive w e, unit]
+
 end Jones.BoundaryMatchingTransfer
