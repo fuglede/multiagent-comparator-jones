@@ -201,6 +201,48 @@ theorem rank_five_narrow_shape_of_first_zero (b : Braid) (knot : IsKnot b)
   · exact .inl ⟨perm, by simpa only [h] using level⟩
   · exact .inr ⟨perm, by simpa only [h] using level⟩
 
+/-- The first differential is nonzero if the writhe bounds exclude both
+narrow rank-five canonical levels. -/
+theorem firstDifferential_nonzero_of_narrow_writhe (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5) (lo : Int)
+    (narrow : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+2)
+    (lower : -7 ≤ writhe b.word - b.gaps) (upper : writhe b.word + b.gaps ≤ 7) :
+    ∃ h : (ofBraid b).differential.Homology, firstDifferential h ≠ (ofBraid b).differential.zeroClass := by
+  apply Classical.byContradiction
+  intro noWitness
+  have vanishes (h : (ofBraid b).differential.Homology) :
+      firstDifferential h = (ofBraid b).differential.zeroClass :=
+    Classical.byContradiction fun nonzero => noWitness ⟨h, nonzero⟩
+  rcases rank_five_narrow_shape_of_first_zero b knot unit rank lo narrow vanishes with ⟨_, level⟩ | ⟨_, level⟩
+  · have bound := canonical_classAbove_le_writhe_add_gaps b ((level 8).mpr (Int.le_refl 8))
+    omega
+  · have bound := (level _).mp (canonical_above_writhe_sub_gaps b knot)
+    omega
+
+theorem firstDifferential_certificate_of_narrow_writhe (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5) (lo : Int)
+    (narrow : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+2)
+    (lower : -7 ≤ writhe b.word - b.gaps) (upper : writhe b.word + b.gaps ≤ 7) :
+    ∃ certificate, findAnyFirstDifferential b = some certificate ∧
+      checkFirstDifferential b certificate.degree certificate.source certificate.target certificate.dual = true := by
+  cases found : findAnyFirstDifferential b with
+  | none =>
+    obtain ⟨h, nonzero⟩ := firstDifferential_nonzero_of_narrow_writhe b knot unit rank lo narrow lower upper
+    exact (nonzero ((findAnyFirstDifferential_eq_none_iff b).mp found h)).elim
+  | some certificate => exact ⟨certificate, rfl, findAnyFirstDifferential_verified b found⟩
+
+/-- In the narrow rank-five writhe interval, unreduced rational homology
+has room for at most eight independent classes. -/
+theorem unreduced_rational_rank_le_eight_of_narrow_writhe (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5) (lo : Int)
+    (narrow : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+2)
+    (lower : -7 ≤ writhe b.word - b.gaps) (upper : writhe b.word + b.gaps ≤ 7)
+    {r : Nat} (cycles : Fin r → UnreducedCube.State b.word → Rat)
+    (classes : UnreducedCube.IndependentRationalCycles b.word cycles) : r ≤ 8 := by
+  obtain ⟨h, nonzero⟩ := firstDifferential_nonzero_of_narrow_writhe b knot unit rank lo narrow lower upper
+  have deficit := rational_rank_deficit_of_firstDifferential b h nonzero cycles classes
+  omega
+
 /-- The instanton comparisons force one of the two narrow rank-five tables
 for every nontrivial unit-Jones candidate of reduced mod-two rank at most five. -/
 theorem rank_five_narrow_shape_of_instanton_comparisons (b : Braid) (knot : IsKnot b)
@@ -226,11 +268,11 @@ theorem unknot_of_unit_jones_narrow_of_instanton_comparisons (b : Braid) (knot :
     (unreduced : SmallRank.UnreducedInstComparison b reduced.alexanderBasis) : IsUnknot b := by
   apply Classical.byContradiction
   intro nontrivial
-  rcases rank_five_narrow_shape_of_instanton_comparisons b knot unit nontrivial small lo narrow
-      reduced unreduced with ⟨_, level⟩ | ⟨_, level⟩
-  · have bound := canonical_classAbove_le_writhe_add_gaps b ((level 8).mpr (Int.le_refl 8))
-    omega
-  · have bound := (level _).mp (canonical_above_writhe_sub_gaps b knot)
-    omega
+  obtain ⟨rank, _, ten, _⟩ :=
+    SmallRank.ranks_of_small_instanton_comparisons b knot unit nontrivial small reduced unreduced
+  obtain ⟨cycles, independent⟩ := unreduced.unreducedClasses
+  have bound := unreduced_rational_rank_le_eight_of_narrow_writhe b knot unit rank lo narrow lower upper
+    cycles independent
+  omega
 
 end Jones.Khovanov.Reduction

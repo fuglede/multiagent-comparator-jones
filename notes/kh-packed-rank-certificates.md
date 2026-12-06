@@ -288,3 +288,11 @@ rank at most five that has this diagonal width is an unknot whenever
 is the braid writhe. The existing writhe inequalities constrain the
 canonical level to the interval between these bounds. The kernel replay
 passed, and the axiom audit reported only the standard Lean axioms.
+
+At exactly reduced mod-two rank five, the diagonal and writhe bounds
+force the first differential to be nonzero using the braid complexes
+alone. The complete search therefore returns a certificate that passes
+the packed checker. This implies integral unreduced 2-torsion and
+bounds the unreduced rational rank by eight. The conditional unknot
+theorem follows because the instanton comparisons give ten independent
+rational classes for a nontrivial candidate.
