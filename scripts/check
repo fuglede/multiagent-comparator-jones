@@ -13,14 +13,15 @@ if [[ $# == 1 ]]; then
     echo 'The base has a solution. Keep Solution.lean in the verified tree.' >&2
     exit 1
   fi
-  # Fast path: a delta confined to task files cannot change a Lean result, and a base on
-  # origin/main already passed this check. Lint the tasks and skip the Lean build.
+  # Fast path: a delta confined to task files cannot change a Lean result, and the tip of
+  # origin/main already passed this check (an older ancestor need not have). Lint the tasks
+  # and skip the Lean build.
   changed=$(git diff --name-only --no-renames "$1" HEAD)
   if [[ -z $(git status --porcelain --untracked-files=all) ]] \
-      && git merge-base --is-ancestor "$1" refs/remotes/origin/main 2>/dev/null \
+      && [[ $(git rev-parse "$1^{commit}") == $(git rev-parse -q --verify refs/remotes/origin/main) ]] \
       && [[ -n $changed ]] && ! grep -qvE '^tasks/[^/]+\.md$' <<<"$changed"; then
     ./scripts/tasks lint
-    echo "Only task files changed since ${1:0:12}, which is on origin/main; skipped the Lean build."
+    echo "Only task files changed since ${1:0:12}, the fetched origin/main tip; skipped the Lean build."
     exit 0
   fi
 fi
