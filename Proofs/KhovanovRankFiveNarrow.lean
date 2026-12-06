@@ -1,6 +1,7 @@
 import Proofs.KhovanovInstantonFirstDifferential
 import Proofs.BarNatanRankFiveMinor
 import Proofs.KhovanovSecondPageRank
+import Proofs.KhovanovBarNatanPages
 
 /-! Rank-five unit Jones tables in diagonal intervals of widths two
 and four when the first Bar–Natan differential vanishes. -/
@@ -446,6 +447,50 @@ theorem rank_five_width_four_rank_after_second (b : Braid) (knot : IsKnot b)
     exact .inl ⟨.inl zero, by simpa [four] using after⟩
   · exact .inl ⟨.inr eight, by simpa [four] using after⟩
   · exact .inr ⟨other, by simpa [six] using after⟩
+
+/-- The page tables at quantum cutoffs four, six, and eight have the
+predicted ranks for a unit-Jones knot at rank five and diagonal width
+at most four. The rank has stabilized by cutoff eight. -/
+theorem rank_five_width_four_page_lengths (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (homologyDegrees b).length = 5)
+    (lo : Int) (bounds : ∀ g ∈ homologyDegrees b, lo ≤ g.2 - 2*g.1 ∧ g.2 - 2*g.1 ≤ lo+4)
+    (vanishes : ∀ h : (ofBraid b).differential.Homology, firstDifferential h = (ofBraid b).differential.zeroClass) :
+    (barNatanPageDegreeTable b 4).length = 5 ∧
+      (barNatanPageDegreeTable b 6).length = rankAfterSecondDifferential b ∧
+      ∀ cutoff : Int, 8 ≤ cutoff → (barNatanPageDegreeTable b cutoff).length = 1 := by
+  let c := (braidNormalForm b).terminal
+  let m := braidFilteredModel b
+  let quantum (a : c.Index) := (c.degree a).2
+  have size : c.nodes.length = 5 := by simpa [homologyDegrees, FiniteComplex.degreeTable, c] using rank
+  obtain ⟨_,_,r,_,_,intervals,firstFour,shape⟩ :=
+    rank_five_width_four_pivots b knot unit rank lo bounds vanishes
+  obtain ⟨e,f,selected,selectedNext,firstEnds,secondEnds⟩ := selectedPivotIntervals_entries b intervals
+  have firstGap : quantum e.target - quantum e.source = 4 :=
+    (congrArg (fun x : Int × Int => x.2 - x.1) firstEnds).trans firstFour
+  have secondGap : quantum f.target.val - quantum f.source.val = r.target.2 - r.source.2 :=
+    congrArg (fun x : Int × Int => x.2 - x.1) secondEnds
+  have secondCases : r.target.2 - r.source.2 = 4 ∨ r.target.2 - r.source.2 = 6 := by omega
+  have table (cutoff : Int) : (barNatanPageDegreeTable b cutoff).length =
+      if 4 < cutoff then if r.target.2 - r.source.2 < cutoff then 1 else 3 else 5 := by
+    change (if cutoff ≤ 2 then c.degreeTable else pageDegreeTable c.nodes.length c.nodes m.transferred c.degree cutoff).length = _
+    by_cases small : cutoff ≤ 2
+    · rw [ite_eq_left small, ite_eq_right (by omega : ¬ 4 < cutoff)]
+      simpa [FiniteComplex.degreeTable] using size
+    · rw [ite_eq_right small, size, pageDegreeTable_length_of_five c.nodup c.complete size selected selectedNext cutoff]
+      change (if quantum e.target - quantum e.source < cutoff then
+        if quantum f.target.val - quantum f.source.val < cutoff then 1 else 3 else 5) = _
+      rw [firstGap, secondGap]
+  have count := countLeadingPivots_of_five c.nodup c.complete size selected selectedNext firstGap
+  have calculated : rankAfterSecondDifferential b = 5 - 2 * (if r.target.2 - r.source.2 = 4 then 2 else 1) := by
+    change c.nodes.length - 2 * countLeadingPivots c.nodes.length c.nodes m.transferred quantum 4 = _
+    rw [size, count, secondGap]
+  refine ⟨by simpa using table 4, ?_, ?_⟩
+  · rw [table 6, calculated]
+    rcases secondCases with four | six
+    · simp [four]
+    · simp [six]
+  · intro cutoff high
+    rw [table cutoff, ite_eq_left (by omega : 4 < cutoff), ite_eq_left (by omega : r.target.2 - r.source.2 < cutoff)]
 
 /-- If three classes survive the second differential in this width
 range, the remaining transferred complex has a nonzero differential

@@ -1,5 +1,6 @@
 import Proofs.KhovanovReduction
 import Proofs.KhovanovFilteredPairing
+import Proofs.KhovanovFilteredPage
 import Proofs.BarNatanFilteredComplex
 
 /-! Lift the ordinary pivot sequence to the filtered Bar–Natan complex. -/
@@ -55,6 +56,8 @@ structure FilteredModel {c : FiniteComplex} (ordinary : NormalForm c) (d : Compl
   lower_representative : ∀ v : d.Cycle,
     Quotient.mk _ ⟨lowerVector v.val, by rw [← lower_chain, v.property, lower_zero]⟩ =
       fromOriginal (Quotient.mk _ v)
+  pageRank_iff : ∀ {r q : Int} {n : Nat}, 0 < r →
+    (HasPageRank d (quantum c) r q n ↔ HasPageRank transferred (quantum ordinary.terminal) r q n)
 
 private def LeadingAgrees {c : FiniteComplex} {ordinary : NormalForm c} {d : Complex c.Index}
     (model : FilteredModel ordinary d) : Prop :=
@@ -91,7 +94,8 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
               lower_zero := rfl
               lower_chain := fun _ => rfl
               lower_above := fun h => h
-              lower_representative := fun _ => rfl }, ?_⟩
+              lower_representative := fun _ => rfl
+              pageRank_iff := fun _ => Iff.rfl }, ?_⟩
       exact fun _ _ _ _ => rfl
     · rename_i other found
       have contra := hf.symm.trans found
@@ -144,7 +148,10 @@ private def modelWithin (fuel : Nat) (c : FiniteComplex) (bound : c.nodes.length
                 lower_above := fun h => tail.lower_above (lifted.retract_above gap keep h)
                 lower_representative := fun v => tail.lower_representative
                   ⟨lifted.retract v.val, (lifted.retract_chain v.val).symm.trans
-                    ((congrArg lifted.retract v.property).trans lifted.retract_zero)⟩ }, ?_⟩
+                    ((congrArg lifted.retract v.property).trans lifted.retract_zero)⟩
+                pageRank_iff := fun {r q n} positive =>
+                  (lifted.pageRank_cancel_iff (r := r) (q := q) gap keep positive n).trans
+                    (tail.pageRank_iff positive) }, ?_⟩
         intro q v above t grade
         have ordinaryKeep : RaisesFiltration (quantum c) 0 c.differential := fun hv => by
           simpa only [Int.add_zero] using keepOrdinary hv

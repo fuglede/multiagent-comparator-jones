@@ -65,4 +65,13 @@ theorem minimumEntry_none {nodes : List α} {d : Complex α} {quantum : α → I
     rw [missing] at some
     contradiction
 
+/-- A basis with at most one element has no distinct pivot indices. -/
+theorem minimumEntry_none_of_short (nodes : List α) (nd : nodes.Nodup) (complete : ∀ a, a ∈ nodes)
+    (size : nodes.length ≤ 1) (d : Complex α) (grade : α → Int) : minimumEntry nodes d grade = none := by
+  cases found : minimumEntry nodes d grade with
+  | none => rfl
+  | some e =>
+    have impossible := e.remaining_length nodes nd (complete e.source) (complete e.target)
+    omega
+
 end Jones.Khovanov.Pivot

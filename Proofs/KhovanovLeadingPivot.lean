@@ -137,12 +137,11 @@ private theorem binaryVectors_nodup (n : Nat) : (binaryVectors n).Nodup := by
     obtain ⟨v,_,rfl⟩ := List.mem_map.mp hb
     exact Bool.false_ne_true (congrFun eq 0)
 
-omit [DecidableEq α] in
-/-- The number of coordinates in a binary homology basis is unique. -/
-theorem HasHomologyRank.unique {d : Complex α} {m n : Nat}
-    (left : HasHomologyRank d m) (right : HasHomologyRank d n) : m = n := by
-  obtain ⟨readM, ⟨injM, ontoM⟩, _⟩ := left
-  obtain ⟨readN, ⟨injN, ontoN⟩, _⟩ := right
+/-- Two bijective binary coordinate maps on the same type have the
+same number of coordinates. -/
+theorem binary_dimension_unique {β : Type} {m n : Nat} {readM : β → Vector (Fin m)} {readN : β → Vector (Fin n)}
+    (injM : Function.Injective readM) (ontoM : Function.Surjective readM)
+    (injN : Function.Injective readN) (ontoN : Function.Surjective readN) : m = n := by
   let decode (a : Vector (Fin m)) := (ontoM a).choose
   let convert (a : Vector (Fin m)) := readN (decode a)
   have roundtrip (a : Vector (Fin m)) : readM (decode a) = a := (ontoM a).choose_spec
@@ -167,6 +166,14 @@ theorem HasHomologyRank.unique {d : Complex α} {m n : Nat}
   have length := perm.length_eq
   rw [List.length_map, binaryVectors_length, binaryVectors_length] at length
   exact (Nat.pow_right_inj (by decide : 1 < 2)).mp length
+
+omit [DecidableEq α] in
+/-- The number of coordinates in a binary homology basis is unique. -/
+theorem HasHomologyRank.unique {d : Complex α} {m n : Nat}
+    (left : HasHomologyRank d m) (right : HasHomologyRank d n) : m = n := by
+  obtain ⟨_, ⟨injM, ontoM⟩, _⟩ := left
+  obtain ⟨_, ⟨injN, ontoN⟩, _⟩ := right
+  exact binary_dimension_unique injM ontoM injN ontoN
 
 theorem Entry.homologyRank_of_reduced (e : Entry d) {rank : Nat} (reduced : HasHomologyRank e.reduced rank) :
     HasHomologyRank d rank := by
@@ -301,12 +308,7 @@ theorem countLeadingPivots_of_five {nodes : List α} (nd : nodes.Nodup) (complet
   have lastSize := f.remaining_length rest restNd (restComplete f.source) (restComplete f.target)
   change rest.length + 2 = nodes.length at restSize
   change last.length + 2 = rest.length at lastSize
-  have noThird : minimumEntry last f.reduced (fun a => grade a.val.val) = none := by
-    cases found : minimumEntry last f.reduced (fun a => grade a.val.val) with
-    | none => rfl
-    | some g =>
-      have impossible := g.remaining_length last lastNd (lastComplete g.source) (lastComplete g.target)
-      omega
+  have noThird := minimumEntry_none_of_short last lastNd lastComplete (by omega) f.reduced (fun a => grade a.val.val)
   change minimumEntry (f.remaining (e.remaining nodes)) f.reduced (fun a => grade a.val.val) = none at noThird
   by_cases next : grade f.target.val - grade f.source.val = step
   · simp [countLeadingPivots, first, second, noThird, gap, next]

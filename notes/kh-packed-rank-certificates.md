@@ -380,3 +380,36 @@ quantum increase six.
 Lean's kernel checked the executable rank on the one-strand unknot
 and tested the pivot count on three five-coordinate models with
 respectively two, one, and zero pivots of increase four.
+
+## Filtered page ranks at arbitrary quantum cutoffs
+
+The [page quotient](../Proofs/KhovanovFilteredPage.lean) at cutoff
+\(r\) and quantum degree \(q\) uses cochains in filtration \(q\)
+whose differential lies at \(q+r\) or above. Two representatives
+agree when their difference equals a boundary from filtration
+\(q-r+1\), modulo filtration \(q+1\). Lean checks that the induced
+differential is additive and square zero.
+
+Canceling a minimum pivot of increase \(k<r\) induces inverse maps
+on the quotients. The chain homotopy lowers filtration by at most
+\(k\), so its boundary term is already zero on the page and its
+other term lands above \(q\). If the remaining differential has
+no entries below increase \(r\), the quotient has coordinates
+exactly in quantum degree \(q\). This proves the
+[page table algorithm](../Proofs/KhovanovPageNormalForm.lean).
+
+The [concrete braid version](../Proofs/KhovanovBarNatanPages.lean)
+reuses the ordinary cancellation sequence and computes the unique
+rank in each quantum degree of every positive-cutoff quotient.
+Cutoffs one and two return the ordinary table directly. The
+[rank-five width-four calculation](../Proofs/KhovanovRankFiveNarrow.lean)
+gives rank five at cutoff four and the previously computed rank
+after the second differential at cutoff six. All cutoffs from
+eight onward have rank one. This application assumes vanishing
+of the first differential.
+
+The targeted kernel replays and permitted-axiom audit passed. Small
+Lean checks covered the two signed trefoils at cutoff two, the
+one-strand unknot at cutoff eight, and a five-coordinate complex
+with pivot increases four and six. A deeper concrete trefoil
+evaluation was stopped at the smoke-test time limit.
