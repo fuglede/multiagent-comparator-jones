@@ -594,3 +594,22 @@ uses the mirrored generators.
 
 The four changed modules passed targeted Lean kernel replay and an
 axiom audit. Task lint and whitespace checks passed.
+
+### All endpoint orientations
+
+The endpoint condition can be removed for alternating factors with
+at least three runs of at least three copies each. In the case where
+cycling the initial `Y` run leaves a terminal `X` run of magnitude
+one or two, absorb that short run into the reference word. The four
+resulting closing matrices satisfy the same entrywise degree bounds
+for the asymmetric split. Their selected leading coefficients are
+nonzero, and the degree comparison needs only the long middle runs.
+This covers every difference `q-p` between the same-sign endpoint
+exponents.
+
+The unified Lean theorem gives a trace obstruction for every sign
+pattern and endpoint orientation with three or more runs. The
+closure theorem also covers one and two runs by the earlier Artin
+and trace arguments. The mirror transports both results to the
+negative reference. The three changed modules passed targeted
+kernel replay, the Comparator axiom audit, and task lint.

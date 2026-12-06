@@ -400,4 +400,42 @@ theorem reference_leading_bounds (last first : Bool) (s h : Sign)
     fun i j => (degreeLE_rawUpper _).mono (reference_allowance last first s h i j compatible),corner.1,corner.2⟩
   cases last <;> cases first <;> cases s <;> cases h <;> decide
 
+/-- The positive reference preceded by a first-generator power. -/
+def firstRemainderWord (s : Sign) (n : Nat) : BraidWord 3 :=
+  (List.replicate n (foldKernelFirstWord s)).flatten ++ fifthPowerReferenceSeed .positive
+
+private def rawRemainderBridge (s : Sign) (n : Nat) : RawMatrix :=
+  rawMatMul
+    (rawMatMul (rawRunDualBasis true) (rawWord (List.replicate n (foldKernelFirstWord s)).flatten))
+    (rawMatMul (rawWord (fifthPowerReferenceSeed .positive)) (rawRunBasis false))
+
+/-- The closing transition absorbs the residual first-generator run. -/
+def remainderBridge (s : Sign) (n : Nat) : Matrix Laurent := liftMatrix (rawRemainderBridge s n)
+
+theorem remainderBridge_eq (s : Sign) (n : Nat) :
+    mul (runDualBasis true) (mul (wordMatrix (firstRemainderWord s n)) (runBasis false)) =
+      remainderBridge s n := by
+  rw [firstRemainderWord,wordMatrix_append]
+  simp [remainderBridge,rawRemainderBridge,liftMatrix_mul,runDualBasis,runBasis,wordMatrix,mul_assoc]
+
+private def remainderDegree (s : Sign) (n : Nat) (i j : Fin 3) : Int := rawUpper (rawRemainderBridge s n i j)
+
+/-- Closing through a residual exponent of magnitude one or two obeys
+the same split bounds as the ordinary reference transfer. -/
+theorem remainder_leading_bounds (tail : Sign) (n : Nat) (short : n = 1 ∨ n = 2) (s h : Sign) :
+    let a := remainderBridge tail n
+    ∃ d : Int, 2 ≤ d ∧ (∀ i j, DegreeLE (a i j) (transferAllowance true false s h d i j)) ∧
+      DegreeLE (a (preferredIndex s) (preferredIndex h)) d ∧
+      laurentCoefficient (a (preferredIndex s) (preferredIndex h)) d ≠ 0 := by
+  let d := remainderDegree tail n (preferredIndex s) (preferredIndex h)
+  refine ⟨d,?_,?_,degreeLE_rawUpper _,?_⟩
+  · rcases short with rfl | rfl <;> cases tail <;> cases s <;> cases h <;> decide +kernel
+  · intro i j
+    apply (degreeLE_rawUpper _).mono
+    rcases short with rfl | rfl <;> cases tail <;> cases s <;> cases h <;>
+      rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;> decide +kernel
+  · change laurentCoefficient (ofPolynomial (rawRemainderBridge tail n (preferredIndex s) (preferredIndex h))) d ≠ 0
+    rw [laurentCoefficient_ofPolynomial]
+    rcases short with rfl | rfl <;> cases tail <;> cases s <;> cases h <;> decide +kernel
+
 end Jones.TL₄.FoldKernelTransfer

@@ -40,6 +40,12 @@ def kernelRunsWord : List KernelRun → BraidWord 3
   | [] => []
   | r::rest => r.word ++ kernelRunsWord rest
 
+theorem kernelRunsWord_append (u v : List KernelRun) :
+    kernelRunsWord (u++v) = kernelRunsWord u++kernelRunsWord v := by
+  induction u with
+  | nil => rfl
+  | cons r u ih => rw [List.cons_append,kernelRunsWord,ih,kernelRunsWord,List.append_assoc]
+
 def kernelRunsSeed (runs : List KernelRun) : BraidWord 3 :=
   kernelRunsWord runs ++ fifthPowerReferenceSeed .positive
 
@@ -71,19 +77,15 @@ private def exit (r : KernelRun) : Matrix Laurent := mul (diagonalPower r.sign (
 
 private def transfer (r s : KernelRun) : Matrix Laurent := mul (exit r) (enter s)
 
-private def closing (r first : KernelRun) : Matrix Laurent :=
-  mul (exit r) (mul (wordMatrix (fifthPowerReferenceSeed .positive)) (enter first))
+private def closing (w : BraidWord 3) (r first : KernelRun) : Matrix Laurent :=
+  mul (exit r) (mul (wordMatrix w) (enter first))
 
-private def cycleProduct (first : KernelRun) (current : KernelRun) : List KernelRun → Matrix Laurent
-  | [] => closing current first
-  | next::rest => mul (transfer current next) (cycleProduct first next rest)
+private def cycleProduct (w : BraidWord 3) (first : KernelRun) (current : KernelRun) : List KernelRun → Matrix Laurent
+  | [] => closing w current first
+  | next::rest => mul (transfer current next) (cycleProduct w first next rest)
 
 private theorem selected_weight (s : Sign) (n : Nat) : direction s (preferred s)*(n:Int) = n := by
   simp [preferred_direction,Int.one_mul]
-
-private theorem weight_nonpreferred (s : Sign) (i : Fin 3) (n : Nat) (hne : i ≠ preferred s) :
-    direction s i*(n:Int) ≤ 0 :=
-  Int.mul_nonpos_of_nonpos_of_nonneg (other_direction s i hne) (by omega)
 
 private theorem weight_direction_le_one (s : Sign) (i : Fin 3) : direction s i ≤ 1 := by
   by_cases same : i = preferred s
@@ -133,16 +135,33 @@ private theorem transfer_leading_row (r s : KernelRun) (different : r.second ≠
   rw [form] at leading
   exact ⟨_,by omega,leading⟩
 
+private def ClosingLeading (w : BraidWord 3) (r first : KernelRun) : Prop :=
+  ∃ d : Int, (rightCopies r:Int)+(leftCopies first:Int)+2 ≤ d ∧
+    LeadingRow (closing w r first) d (preferred r.sign) (preferred first.sign)
+
 private theorem closing_leading_row (r first : KernelRun) (compatible : CompatibleEndpoints first r)
-    (large : 3 ≤ r.copies) :
-    ∃ d : Int, (rightCopies r:Int)+(leftCopies first:Int)+2 ≤ d ∧
-      LeadingRow (closing r first) d (preferred r.sign) (preferred first.sign) := by
+    (large : 3 ≤ r.copies) : ClosingLeading (fifthPowerReferenceSeed .positive) r first := by
   obtain ⟨d,lower,bounds,corner,nonzero⟩ := reference_leading_bounds r.second first.second r.sign first.sign compatible
   have leading := weighted_leading_row (referenceBridge r.second first.second) r first d large bounds corner nonzero
   have form : mul (mul (diagonalPower r.sign (rightCopies r)) (referenceBridge r.second first.second))
-      (diagonalPower first.sign (leftCopies first)) = closing r first := by
+      (diagonalPower first.sign (leftCopies first)) = closing (fifthPowerReferenceSeed .positive) r first := by
     rw [← runReferenceBridge]
     simp [closing,exit,enter,mul_assoc]
+  rw [form] at leading
+  exact ⟨_,by omega,leading⟩
+
+private theorem remainder_closing_leading_row (r first : KernelRun) (s : Sign) (n : Nat)
+    (short : n = 1 ∨ n = 2) (last : r.second = true) (start : first.second = false)
+    (large : 3 ≤ r.copies) : ClosingLeading (firstRemainderWord s n) r first := by
+  obtain ⟨d,lower,bounds,corner,nonzero⟩ := remainder_leading_bounds s n short r.sign first.sign
+  have actualBounds (i j : Fin 3) : DegreeLE (remainderBridge s n i j)
+      (transferAllowance r.second first.second r.sign first.sign d i j) := by
+    simpa only [last,start] using bounds i j
+  have leading := weighted_leading_row (remainderBridge s n) r first d large actualBounds corner nonzero
+  have form : mul (mul (diagonalPower r.sign (rightCopies r)) (remainderBridge s n))
+      (diagonalPower first.sign (leftCopies first)) = closing (firstRemainderWord s n) r first := by
+    rw [← remainderBridge_eq]
+    simp [closing,exit,enter,mul_assoc,last,start]
   rw [form] at leading
   exact ⟨_,by omega,leading⟩
 
@@ -160,19 +179,19 @@ private theorem copiesSum_lower (runs : List KernelRun) (large : ∀ r ∈ runs,
     simp only [List.length_cons,Int.natCast_add,Int.natCast_one,copiesSum]
     omega
 
-private theorem cycleProduct_leading_row (first r : KernelRun) (rest : List KernelRun)
-    (alt : Alternating r rest) (compatible : CompatibleEndpoints first (finalRun r rest))
+private theorem cycleProduct_leading_row (w : BraidWord 3) (first r : KernelRun) (rest : List KernelRun)
+    (alt : Alternating r rest) (terminal : ClosingLeading w (finalRun r rest) first)
     (large : ∀ s ∈ r::rest, 3 ≤ s.copies) :
     ∃ d : Int, (rightCopies r:Int)+copiesSum rest+(leftCopies first:Int)+2 ≤ d ∧
-      LeadingRow (cycleProduct first r rest) d (preferred r.sign) (preferred first.sign) := by
+      LeadingRow (cycleProduct w first r rest) d (preferred r.sign) (preferred first.sign) := by
   induction alt with
   | @last r =>
-    have endpoint : CompatibleEndpoints first r := compatible
-    simpa [cycleProduct,copiesSum] using closing_leading_row r first endpoint (large r (by simp))
+    have leading : ClosingLeading w r first := terminal
+    simpa [cycleProduct,copiesSum,ClosingLeading] using leading
   | @next r s rest diff _ ih =>
     have largeS := large s (by simp)
     obtain ⟨d,lower,loc⟩ := transfer_leading_row r s diff (large r (by simp))
-    obtain ⟨e,below,tail⟩ := ih compatible (fun a mem => large a (List.mem_cons_of_mem _ mem))
+    obtain ⟨e,below,tail⟩ := ih terminal (fun a mem => large a (List.mem_cons_of_mem _ mem))
     refine ⟨d+e,?_,loc.mul tail⟩
     have halves := halves_sum s largeS
     simp only [copiesSum]
@@ -182,15 +201,15 @@ private def runBlocks : List KernelRun → Matrix Laurent
   | [] => identity
   | r::rest => mul (mul (enter r) (exit r)) (runBlocks rest)
 
-private theorem traceProduct_form (first r : KernelRun) (rest : List KernelRun) :
-    cycleProduct first r rest = mul (exit r)
-      (mul (runBlocks rest) (mul (wordMatrix (fifthPowerReferenceSeed .positive)) (enter first))) := by
+private theorem traceProduct_form (w : BraidWord 3) (first r : KernelRun) (rest : List KernelRun) :
+    cycleProduct w first r rest = mul (exit r)
+      (mul (runBlocks rest) (mul (wordMatrix w) (enter first))) := by
   induction rest generalizing r with
   | nil => simp [cycleProduct,runBlocks,identity_mul,closing]
   | cons s rest ih => simp [cycleProduct,runBlocks,transfer,ih,mul_assoc]
 
-private theorem traceProduct_trace (first : KernelRun) (rest : List KernelRun) :
-    trace (cycleProduct first first rest) = trace (mul (runBlocks (first::rest)) (wordMatrix (fifthPowerReferenceSeed .positive))) := by
+private theorem traceProduct_trace (w : BraidWord 3) (first : KernelRun) (rest : List KernelRun) :
+    trace (cycleProduct w first first rest) = trace (mul (runBlocks (first::rest)) (wordMatrix w)) := by
   rw [traceProduct_form]
   rw [← mul_assoc (runBlocks rest), ← mul_assoc (exit first)]
   rw [trace_mul_comm _ (enter first)]
@@ -220,10 +239,11 @@ private theorem runBlocks_eq (runs : List KernelRun) (large : ∀ r ∈ runs, 3 
     simp only [scale]
     grind only
 
-private theorem traceProduct_scaled (first : KernelRun) (rest : List KernelRun)
+private theorem traceProduct_scaled (w : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
     (large : ∀ r ∈ first::rest, 3 ≤ r.copies) :
-    trace (cycleProduct first first rest) = basisFactor^(first::rest).length*trace (wordMatrix (kernelRunsSeed (first::rest))) := by
-  rw [traceProduct_trace,runBlocks_eq _ large,scale_mul_left,trace_scale,kernelRunsSeed,wordMatrix_append]
+    trace (cycleProduct w first first rest) =
+      basisFactor^(first::rest).length*trace (wordMatrix (kernelRunsWord (first::rest)++w)) := by
+  rw [traceProduct_trace,runBlocks_eq _ large,scale_mul_left,trace_scale,wordMatrix_append]
 
 private theorem target_trace (w : BraidWord 3)
     (standard : coefficient (standardTracePolynomial w) = coefficient [(2,-1)]) :
@@ -238,15 +258,12 @@ private theorem target_trace (w : BraidWord 3)
   simp only [Rat.pow_succ]
   grind only
 
-/-- No alternating product with compatible endpoints and at least three
-copies in each run has the standard trace required of a unit-Jones
-normalized fifth power. -/
-theorem kernelRunsSeed_trace_ne_of_three_le (first : KernelRun) (rest : List KernelRun)
-    (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
+private theorem trace_ne_of_closing (w : BraidWord 3) (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (terminal : ClosingLeading w (finalRun first rest) first)
     (large : ∀ s ∈ first::rest, 3 ≤ s.copies) :
-    coefficient (standardTracePolynomial (kernelRunsSeed (first::rest))) ≠ coefficient [(2,-1)] := by
+    coefficient (standardTracePolynomial (kernelRunsWord (first::rest)++w)) ≠ coefficient [(2,-1)] := by
   intro standard
-  obtain ⟨d,lower,corner⟩ := cycleProduct_leading_row first first rest alt compatible large
+  obtain ⟨d,lower,corner⟩ := cycleProduct_leading_row w first first rest alt terminal large
   have halves := halves_sum first (large first (by simp))
   have copies := copiesSum_lower (first::rest) large
   simp only [copiesSum,List.length_cons,Int.natCast_add,Int.natCast_one] at copies
@@ -259,8 +276,37 @@ theorem kernelRunsSeed_trace_ne_of_three_le (first : KernelRun) (rest : List Ker
     simp only [List.length_cons,Int.natCast_add,Int.natCast_one]
     omega
   have leading := corner.trace.2
-  rw [traceProduct_scaled _ _ large,target_trace _ standard] at leading
+  rw [traceProduct_scaled _ _ _ large,target_trace _ standard] at leading
   exact leading (limit d higher)
+
+private theorem finalRun_mem (first : KernelRun) (rest : List KernelRun) : finalRun first rest ∈ first::rest := by
+  induction rest generalizing first with
+  | nil => simp [finalRun]
+  | cons r rest ih => exact List.mem_cons_of_mem _ (ih r)
+
+/-- No alternating product with compatible endpoints and at least three
+copies in each run has the standard trace required of a unit-Jones
+normalized fifth power. -/
+theorem kernelRunsSeed_trace_ne_of_three_le (first : KernelRun) (rest : List KernelRun)
+    (alt : Alternating first rest) (compatible : CompatibleEndpoints first (finalRun first rest))
+    (large : ∀ s ∈ first::rest, 3 ≤ s.copies) :
+    coefficient (standardTracePolynomial (kernelRunsSeed (first::rest))) ≠ coefficient [(2,-1)] := by
+  exact trace_ne_of_closing (fifthPowerReferenceSeed .positive) first rest alt
+    (closing_leading_row _ first compatible (large _ (finalRun_mem first rest))) large
+
+/-- A terminal first-generator run of magnitude one or two can be
+absorbed into the closing transition when the long part starts with the
+first generator and ends with the second. -/
+theorem kernelRunsSeed_shortEnd_trace_ne (first : KernelRun) (rest : List KernelRun) (s : Sign) (n : Nat)
+    (alt : Alternating first rest) (start : first.second = false) (last : (finalRun first rest).second = true)
+    (large : ∀ r ∈ first::rest, 3 ≤ r.copies) (short : n = 1 ∨ n = 2) :
+    coefficient (standardTracePolynomial (kernelRunsSeed ((first::rest)++[⟨false,s,n⟩]))) ≠ coefficient [(2,-1)] := by
+  have obstruction := trace_ne_of_closing (firstRemainderWord s n) first rest alt
+    (remainder_closing_leading_row _ first s n short last start (large _ (finalRun_mem first rest))) large
+  have form : kernelRunsSeed ((first::rest)++[⟨false,s,n⟩]) = kernelRunsWord (first::rest)++firstRemainderWord s n := by
+    rw [kernelRunsSeed,kernelRunsWord_append,List.append_assoc]
+    simp [kernelRunsWord,KernelRun.word,kernelWord,firstRemainderWord]
+  rwa [form]
 
 private theorem secondPower_generated (s : Sign) (n : Nat) :
     GeneratedFoldKernel (ArtinWord.ofWord (List.replicate n (foldKernelSecondWord s)).flatten) := by
@@ -285,6 +331,19 @@ private theorem runs_generated (runs : List KernelRun) : GeneratedFoldKernel (Ar
     rw [kernelRunsWord,ArtinWord.ofWord_append]
     exact .mul r.generated ih
 
+private theorem not_unit_of_run_trace (v : BraidWord 3) (runs : List KernelRun)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (kernelRunsSeed runs))
+    (obstruction : coefficient (standardTracePolynomial (kernelRunsSeed runs)) ≠ coefficient [(2,-1)]) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
+  let seed := kernelRunsSeed runs
+  have cyclic : ArtinWord.Cyclic (ArtinWord.ofWord v) (ArtinWord.ofWord seed) := factor ▸ .refl _
+  have move := signedFullTwist_power_markov_of_cyclic cyclic (-2) 5
+  intro unit
+  have seedUnit := (jonesCoefficient_markov move).symm.trans unit
+  have trace := (normalized_fifthPower_unitJones_iff_standardTrace_of_kernel_factor
+    .positive seed (runs_generated runs) (ArtinWord.ofWord_append _ _)).mp seedUnit
+  exact obstruction trace
+
 /-- The trace obstruction also excludes any Artin representative of such
 an alternating factor from the positive unit-Jones normalized fifth powers. -/
 theorem normalized_fifthPower_not_unitJones_of_three_plus_kernel_runs
@@ -293,14 +352,18 @@ theorem normalized_fifthPower_not_unitJones_of_three_plus_kernel_runs
     (large : ∀ s ∈ first::rest, 3 ≤ s.copies)
     (factor : ArtinWord.ofWord v = ArtinWord.ofWord (kernelRunsSeed (first::rest))) :
     jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient := by
-  let seed := kernelRunsSeed (first::rest)
-  have cyclic : ArtinWord.Cyclic (ArtinWord.ofWord v) (ArtinWord.ofWord seed) := factor ▸ .refl _
-  have move := signedFullTwist_power_markov_of_cyclic cyclic (-2) 5
-  intro unit
-  have seedUnit := (jonesCoefficient_markov move).symm.trans unit
-  have trace := (normalized_fifthPower_unitJones_iff_standardTrace_of_kernel_factor
-    .positive seed (runs_generated (first::rest)) (ArtinWord.ofWord_append _ _)).mp seedUnit
-  exact kernelRunsSeed_trace_ne_of_three_le first rest alt compatible large trace
+  exact not_unit_of_run_trace v (first::rest) factor
+    (kernelRunsSeed_trace_ne_of_three_le first rest alt compatible large)
+
+/-- The short terminal run obstruction is invariant under choosing a
+representative of the same Artin class. -/
+theorem normalized_fifthPower_not_unitJones_of_short_final_run
+    (v : BraidWord 3) (first : KernelRun) (rest : List KernelRun) (s : Sign) (n : Nat)
+    (alt : Alternating first rest) (start : first.second = false) (last : (finalRun first rest).second = true)
+    (large : ∀ r ∈ first::rest, 3 ≤ r.copies) (short : n = 1 ∨ n = 2)
+    (factor : ArtinWord.ofWord v = ArtinWord.ofWord (kernelRunsSeed ((first::rest)++[⟨false,s,n⟩]))) :
+    jonesCoefficient ⟨3,addSignedFullTwists (-2) (List.replicate 5 v).flatten⟩ ≠ oneCoefficient :=
+  not_unit_of_run_trace v _ factor (kernelRunsSeed_shortEnd_trace_ne first rest s n alt start last large short)
 
 /-- Mirroring a negative normalized fifth power preserves unit Jones and
 turns its seed into the one used for positive normalized powers. -/
