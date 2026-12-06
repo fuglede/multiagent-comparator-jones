@@ -743,4 +743,177 @@ theorem checkFirstDifferential_sound (b : Braid) (degree : Int × Int) (source t
   rw [add_zero, show z.val = degreeCochain b degree source from rfl, correctionEq] at boundary
   exact boundary
 
+private theorem degreeMask_maskIndices (b : Braid) (degree : Int × Int)
+    (mask : BitVec (bidegreeStates b.word degree).length) :
+    degreeMask b degree (maskIndices mask) = mask := by
+  rw [degreeMask_eq]
+  exact pack_chosenStates_maskIndices _ (bidegreeStates_nodup _ _) _
+
+private theorem degreeCochain_maskIndices_pack (b : Braid) (degree : Int × Int)
+    {v : Pivot.Vector (State b.word)} (graded : supportedIn State.bidegree degree v) :
+    degreeCochain b degree (maskIndices (pack (bidegreeStates b.word degree) v)) = v := by
+  apply supported_eq_of_pack_eq degree (degreeCochain_supported b degree _) graded
+  rw [← degreeMask_eq, degreeMask_maskIndices]
+
+private def kernelSourceMask (b : Braid) (degree : Int × Int)
+    (entry : BitVec ((bidegreeStates b.word degree).length +
+      (bidegreeStates b.word (degree.1+1, degree.2)).length)) :
+    BitVec (bidegreeStates b.word degree).length :=
+  entry.extractLsb' (bidegreeStates b.word (degree.1+1, degree.2)).length (bidegreeStates b.word degree).length
+
+private theorem kernelSourceMask_append (b : Braid) (degree : Int × Int)
+    (source : BitVec (bidegreeStates b.word degree).length) :
+    kernelSourceMask b degree
+      (source ++ (0 : BitVec (bidegreeStates b.word (degree.1+1, degree.2)).length)) = source :=
+  BitVec.extractLsb'_append_eq_left
+
+private def firstImageMask (b : Braid) (degree : Int × Int)
+    (source : BitVec (bidegreeStates b.word degree).length) :
+    BitVec (bidegreeStates b.word (correctionDegree degree)).length :=
+  packedCorrection b degree (maskIndices source)
+
+private theorem firstImageMask_pack (b : Braid) (degree : Int × Int)
+    {v : Pivot.Vector (State b.word)} (graded : supportedIn State.bidegree degree v) :
+    firstImageMask b degree (pack (bidegreeStates b.word degree) v) =
+      pack (bidegreeStates b.word (correctionDegree degree)) (BarNatanConjugation.correction v) := by
+  rw [firstImageMask, packedCorrection_eq, degreeCochain_maskIndices_pack b degree graded]
+
+private theorem firstImageMask_zero (b : Braid) (degree : Int × Int) :
+    firstImageMask b degree 0 = 0 := by
+  rw [← pack_zero (bidegreeStates b.word degree), firstImageMask_pack b degree (v := zero) (fun _ _ => rfl),
+    BarNatanConjugation.correction_zero, pack_zero]
+
+private theorem firstImageMask_xor (b : Braid) (degree : Int × Int)
+    (u v : BitVec (bidegreeStates b.word degree).length) :
+    firstImageMask b degree (u ^^^ v) = firstImageMask b degree u ^^^ firstImageMask b degree v := by
+  let x := degreeCochain b degree (maskIndices u)
+  let y := degreeCochain b degree (maskIndices v)
+  have xPacked : pack (bidegreeStates b.word degree) x = u := by
+    change pack (bidegreeStates b.word degree) (degreeCochain b degree (maskIndices u)) = u
+    rw [← degreeMask_eq, degreeMask_maskIndices]
+  have yPacked : pack (bidegreeStates b.word degree) y = v := by
+    change pack (bidegreeStates b.word degree) (degreeCochain b degree (maskIndices v)) = v
+    rw [← degreeMask_eq, degreeMask_maskIndices]
+  have xGraded := degreeCochain_supported b degree (maskIndices u)
+  have yGraded := degreeCochain_supported b degree (maskIndices v)
+  have xyPacked : pack (bidegreeStates b.word degree) (add x y) = u ^^^ v := by rw [pack_add, xPacked, yPacked]
+  rw [← xyPacked, ← xPacked, ← yPacked, firstImageMask_pack b degree (xGraded.add yGraded),
+    firstImageMask_pack b degree xGraded, firstImageMask_pack b degree yGraded,
+    BarNatanConjugation.correction_add, pack_add]
+
+/-- Find a nonzero first filtered differential in one source bidegree.
+Test the correction on generators for the ordinary cycle space and
+return a separating functional for the first image outside the target boundary span. -/
+def findFirstDifferential (b : Braid) (degree : Int × Int) : Option (List Nat × List Nat × Nat) :=
+  let incoming := incomingColumns b (correctionDegree degree)
+  let isBoundary := prepareContains incoming
+  (degreeKernelGenerators (word := b.word) degree).findSome? fun entry =>
+    let source := kernelSourceMask b degree entry
+    let target := firstImageMask b degree source
+    if isBoundary target then none else
+      (findObstruction incoming target).map fun dual => (maskIndices source, maskIndices target, dual.toNat)
+
+theorem findFirstDifferential_verified (b : Braid) (degree : Int × Int) {source target : List Nat} {dual : Nat}
+    (found : findFirstDifferential b degree = some (source, target, dual)) :
+    checkFirstDifferential b degree source target dual = true := by
+  let d := LinearizedCube.complex b.word
+  let targetDegree := correctionDegree degree
+  let targetRows := bidegreeStates b.word targetDegree
+  let incoming := incomingColumns b targetDegree
+  obtain ⟨entry, present, picked⟩ := List.exists_of_findSome?_eq_some found
+  let sourceMask := kernelSourceMask b degree entry
+  let targetMask := firstImageMask b degree sourceMask
+  change (if prepareContains incoming targetMask then none else
+    (findObstruction incoming targetMask).map fun m =>
+      (maskIndices sourceMask, maskIndices targetMask, m.toNat)) = some (source, target, dual) at picked
+  split at picked
+  next => cases picked
+  next =>
+    obtain ⟨m, separates, same⟩ := Option.map_eq_some_iff.mp picked
+    obtain ⟨sameSource, sameRest⟩ := Prod.mk.inj same
+    obtain ⟨sameTarget, sameDual⟩ := Prod.mk.inj sameRest
+    subst source target dual
+    obtain ⟨z, graded, closed, packed⟩ := (degreeKernelGenerators_span degree entry).mp (InSpan.column present)
+    have sourcePacked : pack (bidegreeStates b.word degree) z = sourceMask := by
+      change _ = kernelSourceMask b degree entry
+      rw [← packed, kernelSourceMask_append]
+    have sourceEq : degreeCochain b degree (maskIndices sourceMask) = z := by
+      rw [← sourcePacked, degreeCochain_maskIndices_pack b degree graded]
+    have targetPacked : pack targetRows (BarNatanConjugation.correction z) = targetMask := by
+      change _ = firstImageMask b degree sourceMask
+      rw [← sourcePacked, firstImageMask_pack b degree graded]
+    have targetEq : degreeCochain b targetDegree (maskIndices targetMask) = BarNatanConjugation.correction z := by
+      rw [← targetPacked]
+      exact degreeCochain_maskIndices_pack b targetDegree (BarNatanConcreteSaddles.correction_supported graded)
+    have targetClosed : d.d (BarNatanConjugation.correction z) = zero :=
+      (BarNatanConjugation.correction_commutes z).trans
+        ((congrArg BarNatanConjugation.correction closed).trans BarNatanConjugation.correction_zero)
+    simp only [checkFirstDifferential, Bool.and_eq_true, beq_iff_eq]
+    refine ⟨⟨(degreeCycleClosed_correct b degree _).mpr (sourceEq.symm ▸ closed), ?_⟩, ?_⟩
+    · rw [degreeMask_maskIndices]
+      rfl
+    · rw [checkDegreeCycle, (degreeCycleClosed_correct b targetDegree _).mpr (targetEq.symm ▸ targetClosed),
+        Bool.true_and, degreeMask_maskIndices, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+      exact (checkObstruction_correct _ _ _).mpr (findObstruction_sound separates)
+
+/-- The search succeeds exactly when the first differential is nonzero
+on the indicated bidegree. -/
+theorem findFirstDifferential_correct (b : Braid) (degree : Int × Int) :
+    (findFirstDifferential b degree).isSome = true ↔
+      ∃ h : (ofBraid b).differential.Homology, (ofBraid b).hasDegree degree h ∧
+        BarNatanConjugation.firstDifferential h ≠ (ofBraid b).differential.zeroClass := by
+  let d := LinearizedCube.complex b.word
+  let targetDegree := correctionDegree degree
+  let incoming := incomingColumns b targetDegree
+  let image := fun entry => firstImageMask b degree (kernelSourceMask b degree entry)
+  constructor
+  · intro found
+    cases result : findFirstDifferential b degree with
+    | none => simp [result] at found
+    | some witness =>
+      obtain ⟨source, target, dual⟩ := witness
+      exact checkFirstDifferential_sound b degree source target dual (findFirstDifferential_verified b degree result)
+  · rintro ⟨h, ⟨z, rfl, graded⟩, nonzero⟩
+    cases result : findFirstDifferential b degree with
+    | some => rfl
+    | none =>
+      exfalso
+      have allFail := List.findSome?_eq_none_iff.mp result
+      have boundaries {entry} (span : InSpan (degreeKernelGenerators (word := b.word) degree) entry) :
+          InSpan incoming (image entry) := by
+        induction span with
+        | zero =>
+          change InSpan incoming (firstImageMask b degree (kernelSourceMask b degree 0))
+          have sourceZero : kernelSourceMask b degree 0 = 0 := BitVec.extractLsb'_zero
+          rw [sourceZero, firstImageMask_zero]
+          exact InSpan.zero
+        | @add column rest present _ ih =>
+          have failed := congrArg Option.isSome (allFail _ present)
+          change (if prepareContains incoming (image column) then none else
+            ((findObstruction incoming (image column)).map _)).isSome = false at failed
+          rw [prepareContains_eq] at failed
+          have hit : contains incoming (image column) = true := by
+            cases test : contains incoming (image column) <;>
+              simp [test, findObstruction_isSome] at failed ⊢
+          change InSpan incoming (firstImageMask b degree
+            ((column ^^^ rest).extractLsb' (bidegreeStates b.word (degree.1+1, degree.2)).length
+              (bidegreeStates b.word degree).length))
+          rw [BitVec.extractLsb'_xor, firstImageMask_xor]
+          exact ((contains_correct _ _).mp hit).xor ih
+      have inKernel := (degreeKernelGenerators_span degree
+        (pack (bidegreeStates b.word degree) z.val ++
+          (0 : BitVec (bidegreeStates b.word (degree.1+1, degree.2)).length))).mpr
+          ⟨z.val, graded, z.property, rfl⟩
+      have packedBoundary := boundaries inKernel
+      change InSpan incoming (firstImageMask b degree (kernelSourceMask b degree _)) at packedBoundary
+      rw [kernelSourceMask_append, firstImageMask_pack b degree graded] at packedBoundary
+      obtain ⟨w, boundary⟩ :=
+        (incomingColumns_span_iff b targetDegree (BarNatanConcreteSaddles.correction_supported graded)).mp packedBoundary
+      apply nonzero
+      apply Quotient.sound
+      refine ⟨w, ?_⟩
+      change d.d w = add (BarNatanConjugation.correction z.val) zero
+      rw [add_zero]
+      exact boundary
+
 end Jones.Khovanov.Reduction

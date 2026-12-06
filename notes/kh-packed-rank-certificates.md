@@ -72,3 +72,12 @@ transferred Bar–Natan differential is the direct first differential
 in ordinary homology coordinates. Lean proves both directions of the
 nonvanishing comparison. The trefoil certificate yields a nonzero
 transferred entry without evaluating the transferred differential.
+
+`findFirstDifferential` computes the first correction on source cycle
+generators and tests the images against a single prepared span of
+ordinary boundaries in the target bidegree. Linearity shows that if all
+the generators map into this span, so does every source cycle. Lean
+proves that the search returns a checked certificate exactly when the
+first differential is nonzero on this bidegree. The kernel tests recover
+witnesses for the positive and negative trefoils and return none in
+bidegree (0, 0) for the positive trefoil and the unknot.
