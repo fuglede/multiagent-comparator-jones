@@ -373,6 +373,33 @@ theorem threshold_one_column_residual_of_active_blocks (a : Fin r → Fin c → 
     coordinate (blockColumns c B) s, ?_⟩
   simpa only [blockMatrix_apply,blockTarget_apply] using And.intro hi ⟨divisible,fails⟩
 
+/-- The two-column obstruction can be read on the rows and columns of
+an active component attaining the finite threshold. -/
+theorem threshold_small_column_obstruction_of_active_blocks (a : Fin r → Fin c → Int)
+    (b : Fin r → Int) (width : activeSupportColumnCount a b ≤ 2)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (e : Nat) (finite : threshold r c a b = some e)
+    (positive : 0 < e) : SmallColumnObstruction a b e := by
+  obtain ⟨B,active,exactThreshold⟩ := exists_activeSupportBlock_of_finite_threshold a b e finite
+  have size := Nat.le_trans (le_fold_max_of_mem _ _ (List.mem_map_of_mem active :
+    (blockColumns c B).length ∈ (activeSupportBlocks a b).map fun C => (blockColumns c C).length)) width
+  let row := coordinate (blockRows r B)
+  let col := coordinate (blockColumns c B)
+  have distinct (s t : Fin (blockColumns c B).length) (ne : s ≠ t) : col s ≠ col t := by
+    intro same
+    have nd : (blockColumns c B).Nodup := (List.nodup_finRange c).filter _
+    have eq := congrArg (blockColumns c B).idxOf same
+    simp only [col,coordinate,nd.idxOf_getElem] at eq
+    exact ne (Fin.ext eq)
+  rcases threshold_small_column_obstruction (blockMatrix a B) (blockTarget b B) size
+      (fun i => by rw [blockTarget_apply]; exact unitTarget _) e exactThreshold positive with
+      ⟨i,k,s,hi,nonzero,divides⟩ | ⟨i,j,k,s,t,hi,ne,nonzero,divides⟩
+  · refine .inl ⟨row i,row k,col s,?_⟩
+    simpa only [blockTarget_apply,blockMatrix_apply] using And.intro hi ⟨nonzero,divides⟩
+  · refine .inr ⟨row i,row j,row k,col s,col t,?_,distinct s t ne,?_⟩
+    · simpa only [blockTarget_apply] using hi
+    · simpa only [augmentedTwoColumnMinor,blockTarget_apply,blockMatrix_apply] using
+        And.intro nonzero divides
+
 /-- If each active block has at most two sources, a finite exponent
 above one is two and its attaining block contains a signed obstruction. -/
 theorem threshold_two_source_pattern_of_active_blocks (a : Fin r → Fin c → Int) (b : Fin r → Int)

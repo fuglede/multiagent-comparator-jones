@@ -153,7 +153,7 @@ private theorem dot_comm (xs : List ι) (a b : ι → Int) : dot xs a b = dot xs
   unfold dot
   rw [List.map_congr_left (fun i _ => Int.mul_comm (a i) (b i))]
 
-private theorem dot_sub (xs : List ι) (a b w : ι → Int) :
+theorem dot_sub (xs : List ι) (a b w : ι → Int) :
     dot xs (fun i => a i - b i) w = dot xs a w - dot xs b w := by
   induction xs with
   | nil => simp [dot]
@@ -163,7 +163,7 @@ private theorem dot_sub (xs : List ι) (a b w : ι → Int) :
     rw [Int.sub_mul,ih]
     omega
 
-private theorem dot_scale (xs : List ι) (t : Int) (a b : ι → Int) :
+theorem dot_scale (xs : List ι) (t : Int) (a b : ι → Int) :
     dot xs (fun i => t * a i) b = t * dot xs a b := by
   induction xs with
   | nil => simp [dot]
@@ -435,6 +435,10 @@ theorem dot_add_right (xs : List ι) (a x y : ι → Int) :
       (a i * x i + dot xs a x) + (a i * y i + dot xs a y)
     rw [Int.mul_add,ih]
     omega
+
+theorem dot_add (xs : List ι) (a b w : ι → Int) :
+    dot xs (fun i => a i + b i) w = dot xs a w + dot xs b w := by
+  rw [dot_comm, dot_add_right, dot_comm xs w a, dot_comm xs w b]
 
 theorem dot_mod_right (xs : List ι) (m : Int) (a x y : ι → Int)
     (congruent : ∀ i ∈ xs, m ∣ x i - y i) : m ∣ dot xs a x - dot xs a y := by
@@ -891,14 +895,10 @@ private theorem soluble_iff_one_column_residual (j : Nat) (a : Matrix r c) (b : 
     simpa only [Int.sub_add_cancel] using
       (Int.dvd_add cross (Int.dvd_mul_of_dvd_right (b := a k s) atPivot))
 
-/-- In a one-column system with unit targets and finite positive threshold,
-two rows give a cross difference divisible precisely up to that threshold. -/
-theorem threshold_one_column_residual (a : Matrix r c) (b : Fin r → Int) (width : c = 1)
+private theorem threshold_positive_unit_pivot (a : Matrix r c) (b : Fin r → Int)
     (unitTarget : ∀ i, (b i).natAbs ≤ 1) (e : Nat) (finite : threshold r c a b = some e)
     (positive : 0 < e) :
-    ∃ (i k : Fin r) (s : Fin c), b i ≠ 0 ∧
-      (2 : Int)^e ∣ a i s * b k - a k s * b i ∧
-      ¬ (2 : Int)^(e+1) ∣ a i s * b k - a k s * b i := by
+    ∃ (i : Fin r) (s : Fin c), b i ≠ 0 ∧ a i s % 2 = 1 := by
   classical
   have nonzero : ∃ i, b i ≠ 0 := by
     apply Classical.byContradiction
@@ -910,32 +910,203 @@ theorem threshold_one_column_residual (a : Matrix r c) (b : Fin r → Int) (widt
     rw [unlimited] at finite
     contradiction
   obtain ⟨i,hi⟩ := nonzero
-  let s : Fin c := ⟨0,by omega⟩
-  have sole (t : Fin c) : t = s := Fin.ext (by have := t.isLt; change t.val = 0; omega)
+  suffices ∃ s, a i s % 2 = 1 by
+    obtain ⟨s,hs⟩ := this
+    exact ⟨i,s,hi,hs⟩
+  apply Classical.byContradiction
+  intro absent
   have atOne := (threshold_valid 1 r c a b).mpr (by rw [finite]; exact positive)
   obtain ⟨x,eq⟩ := atOne
   have parity := eq i (List.mem_finRange i)
-  rw [dot_single_entry a x i s (fun t hn => (hn (sole t)).elim),Int.pow_one] at parity
-  have oddPivot : a i s % 2 = 1 := by
-    apply Classical.byContradiction
-    intro notOdd
-    have evenPivot : a i s % 2 = 0 := by
-      have lower := Int.emod_nonneg (a i s) (by decide : (2 : Int) ≠ 0)
-      have upper := Int.emod_lt_of_pos (a i s) (by decide : (0 : Int) < 2)
-      omega
-    have evenProduct : (2 : Int) ∣ a i s * x s :=
-      Int.dvd_mul_of_dvd_left (Int.dvd_iff_emod_eq_zero.mpr evenPivot)
-    have evenTarget : (2 : Int) ∣ b i := by
-      simpa only [Int.sub_add_cancel] using Int.dvd_add parity evenProduct
-    have even := Int.dvd_iff_emod_eq_zero.mp evenTarget
-    have small := unitTarget i
-    omega
+  have evenDot : (2 : Int) ∣ dot (List.finRange c) (a i) x := by
+    apply dot_divisible
+    intro s _
+    have even := even_of_not_odd (a i s) (fun h => absent ⟨s,beq_iff_eq.mp h⟩)
+    exact ⟨a i s / 2,even⟩
+  have evenTarget : (2 : Int) ∣ b i := by
+    simpa only [Int.pow_one,Int.sub_add_cancel] using Int.dvd_add parity evenDot
+  have even := Int.dvd_iff_emod_eq_zero.mp evenTarget
+  have small := unitTarget i
+  omega
+
+/-- In a one-column system with unit targets and finite positive threshold,
+two rows give a cross difference divisible precisely up to that threshold. -/
+theorem threshold_one_column_residual (a : Matrix r c) (b : Fin r → Int) (width : c = 1)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (e : Nat) (finite : threshold r c a b = some e)
+    (positive : 0 < e) :
+    ∃ (i k : Fin r) (s : Fin c), b i ≠ 0 ∧
+      (2 : Int)^e ∣ a i s * b k - a k s * b i ∧
+      ¬ (2 : Int)^(e+1) ∣ a i s * b k - a k s * b i := by
+  obtain ⟨i,s,hi,oddPivot⟩ := threshold_positive_unit_pivot a b unitTarget e finite positive
+  have sole (t : Fin c) : t = s := Fin.ext (by have := t.isLt; have := s.isLt; omega)
   have endpoint := (threshold_eq_some_iff e r c a b).mp finite
   have atEnd := (soluble_iff_one_column_residual e a b s sole i oddPivot).mp endpoint.1
   have afterEnd : ¬ ∀ k, (2 : Int)^(e+1) ∣ a i s * b k - a k s * b i :=
     fun all => endpoint.2 ((soluble_iff_one_column_residual (e+1) a b s sole i oddPivot).mpr all)
   obtain ⟨k,hk⟩ := Classical.not_forall.mp afterEnd
   exact ⟨i,k,s,hi,atEnd k,hk⟩
+
+private theorem scalar_endpoint_witness (a : Matrix r 1) (b : Fin r → Int) (e : Nat)
+    (atEnd : Soluble e (List.finRange r) a b)
+    (afterEnd : ¬ Soluble (e+1) (List.finRange r) a b) :
+    (∃ i, b i ≠ 0 ∧ (2 : Int)^e ∣ b i) ∨
+      ∃ i k, a i 0 * b k - a k 0 * b i ≠ 0 ∧ (2 : Int)^e ∣ a i 0 * b k - a k 0 * b i := by
+  classical
+  have sole (t : Fin 1) : t = 0 := Subsingleton.elim _ _
+  by_cases pivot : ∃ i, a i 0 % 2 = 1
+  · obtain ⟨i,oddPivot⟩ := pivot
+    have all := (soluble_iff_one_column_residual e a b 0 sole i oddPivot).mp atEnd
+    have fails : ¬ ∀ k, (2 : Int)^(e+1) ∣ a i 0 * b k - a k 0 * b i :=
+      fun h => afterEnd ((soluble_iff_one_column_residual (e+1) a b 0 sole i oddPivot).mpr h)
+    obtain ⟨k,hk⟩ := Classical.not_forall.mp fails
+    exact .inr ⟨i,k,fun h => hk (h ▸ Int.dvd_zero _),all k⟩
+  have ea (i : Fin r) (s : Fin 1) : a i s = 2 * (a i s / 2) := by
+    rw [sole s]
+    exact even_of_not_odd _ (fun h => pivot ⟨i,beq_iff_eq.mp h⟩)
+  by_cases oddTarget : ∃ i, b i % 2 = 1
+  · obtain ⟨i,hi⟩ := oddTarget
+    cases e with
+    | zero => exact .inl ⟨i,by omega,by simp⟩
+    | succ j =>
+      obtain ⟨x,hx⟩ := atEnd
+      have lower : (2 : Int) ∣ (2 : Int)^(j+1) :=
+        ⟨(2 : Int)^j,by rw [Int.pow_succ,Int.mul_comm]⟩
+      have evenResidual := Int.dvd_trans lower (hx i (List.mem_finRange i))
+      have evenDot : (2 : Int) ∣ dot (List.finRange 1) (a i) x :=
+        dot_divisible _ _ _ _ (fun s _ => ⟨_,ea i s⟩)
+      have even : (2 : Int) ∣ b i := by
+        simpa only [Int.sub_add_cancel] using Int.dvd_add evenResidual evenDot
+      exact False.elim (by have := Int.dvd_iff_emod_eq_zero.mp even; omega)
+  have eb (i : Fin r) : b i = 2 * (b i / 2) :=
+    even_of_not_odd _ (fun h => oddTarget ⟨i,beq_iff_eq.mp h⟩)
+  have reduce (j : Nat) :=
+    even_soluble_iff (rows := List.finRange r) j (fun i _ => ea i) (fun i _ => eb i)
+  cases e with
+  | zero => exact (afterEnd ((reduce 0).mpr (zero_soluble ..))).elim
+  | succ j =>
+    have atHalf := (reduce j).mp atEnd
+    have afterHalf : ¬ Soluble (j+1) (List.finRange r)
+        (fun i s => a i s / 2) (fun i => b i / 2) := fun h => afterEnd ((reduce (j+1)).mpr h)
+    rcases scalar_endpoint_witness (fun i s => a i s / 2) (fun i => b i / 2) j atHalf afterHalf with
+      ⟨i,nonzero,divides⟩ | ⟨i,k,nonzero,divides⟩
+    · refine .inl ⟨i,?_,?_⟩
+      · rw [eb i]
+        exact Int.mul_ne_zero (by decide) nonzero
+      · conv => rhs; rw [eb i]
+        rw [Int.pow_succ,Int.mul_comm ((2 : Int)^j) 2,even_multiple_iff]
+        exact divides
+    · let d := a i 0 / 2 * (b k / 2) - a k 0 / 2 * (b i / 2)
+      have scaled : a i 0 * b k - a k 0 * b i = 2 * (2 * d) := by
+        conv => lhs; rw [ea i 0,ea k 0,eb i,eb k]
+        simp only [d,Int.mul_sub]
+        congr 1 <;> ac_rfl
+      refine .inr ⟨i,k,?_⟩
+      rw [scaled,Int.pow_succ,Int.mul_comm ((2 : Int)^j) 2,even_multiple_iff]
+      exact ⟨Int.mul_ne_zero (by decide) (Int.mul_ne_zero (by decide) nonzero),
+        Int.dvd_mul_of_dvd_right divides⟩
+termination_by e
+
+/-- The determinant of the selected two coefficient columns and the target
+column on three rows, with its sign fixed by the displayed expansion. -/
+def augmentedTwoColumnMinor (a : Matrix r c) (b : Fin r → Int)
+    (i j k : Fin r) (s t : Fin c) : Int :=
+  a j t * (a i s * b k - a k s * b i) -
+    a k t * (a i s * b j - a j s * b i) +
+    a i t * (a k s * b j - a j s * b k)
+
+/-- Integer obstruction of degree at most two in the coefficient columns. -/
+def SmallColumnObstruction (a : Matrix r c) (b : Fin r → Int) (e : Nat) : Prop :=
+  (∃ i k s, b i ≠ 0 ∧
+    a i s * b k - a k s * b i ≠ 0 ∧ (2 : Int)^e ∣ a i s * b k - a k s * b i) ∨
+  ∃ i j k s t, b i ≠ 0 ∧ s ≠ t ∧
+    augmentedTwoColumnMinor a b i j k s t ≠ 0 ∧
+    (2 : Int)^e ∣ augmentedTwoColumnMinor a b i j k s t
+
+private theorem soluble_iff_two_column_cross (j : Nat) (a : Matrix r c) (b : Fin r → Int)
+    (i : Fin r) (s t : Fin c) (allColumns : ∀ u, u = s ∨ u = t)
+    (oddPivot : a i s % 2 = 1) :
+    Soluble j (List.finRange r) a b ↔ Soluble j (List.finRange r)
+      (c := 1) (fun k _ => a i s * a k t - a k s * a i t) (fun k => a i s * b k - a k s * b i) := by
+  let d k := a i s * a k t - a k s * a i t
+  let z k := a i s * b k - a k s * b i
+  have scalar (k : Fin r) (x : Fin c → Int) :
+      ((2 : Int)^j ∣ (eliminateRow a b i s k).2 -
+        dot (List.finRange c) (eliminateRow a b i s k).1 x) ↔
+        (2 : Int)^j ∣ z k - d k * x t := by
+    obtain ⟨factor,oddFactor,hz,hd⟩ := eliminateRow_spec a b i s k
+    have off (u : Fin c) (hu : u ≠ t) : (eliminateRow a b i s k).1 u = 0 := by
+      obtain same | same := allColumns u
+      · rw [same]
+        have product : factor * (eliminateRow a b i s k).1 s = 0 := by
+          simpa only [Int.mul_comm (a k s) (a i s),Int.sub_self] using (hd s).symm
+        exact (Int.mul_eq_zero.mp product).resolve_left (by omega)
+      · exact (hu same).elim
+    rw [dot_single_entry (fun _ : Fin 1 => (eliminateRow a b i s k).1) x 0 t off]
+    change _ ↔ (2 : Int)^j ∣ (a i s * b k - a k s * b i) - (a i s * a k t - a k s * a i t) * x t
+    rw [hz,hd t,Int.mul_assoc,← Int.mul_sub,odd_mul_dvd _ _ _ oddFactor]
+  have eval (k : Fin r) (x : Fin 1 → Int) :
+      dot (List.finRange 1) (fun _ => d k) x = d k * x 0 := by
+    change d k * x 0 + 0 = _
+    exact Int.add_zero _
+  change _ ↔ Soluble j (List.finRange r) (fun k _ => d k) z
+  rw [elimination_soluble a b j i (List.mem_finRange i) s oddPivot]
+  constructor
+  · rintro ⟨x,h⟩
+    refine ⟨fun _ => x t,fun k hk => ?_⟩
+    rw [eval]
+    by_cases same : k = i
+    · subst k
+      simp [d,z]
+    · exact (scalar k x).mp (h k ((List.mem_erase_of_ne same).mpr hk))
+  · rintro ⟨x,h⟩
+    refine ⟨fun _ => x 0,fun k hk => (scalar k (fun _ => x 0)).mpr ?_⟩
+    simpa only [eval] using h k (List.mem_of_mem_erase hk)
+
+private theorem cross_minor_identity (a : Matrix r c) (b : Fin r → Int)
+    (i j k : Fin r) (s t : Fin c) :
+    (a i s * a j t - a j s * a i t) * (a i s * b k - a k s * b i) -
+      (a i s * a k t - a k s * a i t) * (a i s * b j - a j s * b i) =
+        a i s * augmentedTwoColumnMinor a b i j k s t := by
+  simp only [augmentedTwoColumnMinor,Int.mul_sub,Int.sub_mul,Int.mul_add]
+  simp only [Int.mul_comm,Int.mul_left_comm]
+  omega
+
+/-- A finite positive threshold on at most two variables is certified
+by a nonzero cross difference or augmented minor divisible by its order. -/
+theorem threshold_small_column_obstruction (a : Matrix r c) (b : Fin r → Int) (width : c ≤ 2)
+    (unitTarget : ∀ i, (b i).natAbs ≤ 1) (e : Nat) (finite : threshold r c a b = some e)
+    (positive : 0 < e) : SmallColumnObstruction a b e := by
+  obtain ⟨i,s,hi,oddPivot⟩ := threshold_positive_unit_pivot a b unitTarget e finite positive
+  by_cases single : c = 1
+  · obtain ⟨k,l,t,hk,divides,fails⟩ := threshold_one_column_residual a b single unitTarget e finite positive
+    exact .inl ⟨k,l,t,hk,fun h => fails (h ▸ Int.dvd_zero _),divides⟩
+  have two : c = 2 := by have := s.isLt; omega
+  let t : Fin c := ⟨1 - s.val,by omega⟩
+  have different : s ≠ t := fun h => by
+    have same := congrArg Fin.val h
+    have := s.isLt
+    change s.val = 1 - s.val at same
+    omega
+  have allColumns (u : Fin c) : u = s ∨ u = t := by
+    by_cases same : u = s
+    · exact .inl same
+    · have diff : u.val ≠ s.val := fun h => same (Fin.ext h)
+      have := u.isLt
+      have := s.isLt
+      exact .inr (Fin.ext (by change u.val = 1 - s.val; omega))
+  let d : Matrix r 1 := fun k _ => a i s * a k t - a k s * a i t
+  let z := fun k => a i s * b k - a k s * b i
+  have reduced (j : Nat) : Soluble j (List.finRange r) a b ↔ Soluble j (List.finRange r) d z :=
+    soluble_iff_two_column_cross j a b i s t allColumns oddPivot
+  have endpoint := (threshold_eq_some_iff e r c a b).mp finite
+  rcases scalar_endpoint_witness d z e ((reduced e).mp endpoint.1)
+      (fun h => endpoint.2 ((reduced (e+1)).mpr h)) with ⟨k,nonzero,divides⟩ | ⟨j,k,nonzero,divides⟩
+  · exact .inl ⟨i,k,s,hi,nonzero,divides⟩
+  · have identity : d j 0 * z k - d k 0 * z j = a i s * augmentedTwoColumnMinor a b i j k s t :=
+      cross_minor_identity a b i j k s t
+    rw [identity] at nonzero divides
+    exact .inr ⟨i,j,k,s,t,hi,different,fun h => nonzero (by rw [h,Int.mul_zero]),
+      (odd_mul_dvd _ _ _ oddPivot).mp divides⟩
 
 /-- Grouping weighted columns by a finite index gives the dot product
 of the original row with the pulled-back vector. -/

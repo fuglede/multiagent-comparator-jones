@@ -658,6 +658,11 @@ def canonicalLowerSignedPairActiveSourceCount (b : Braid) (cutoff : Int) : Nat :
 def canonicalLowerSignedPairMaxClassSize (b : Braid) (cutoff : Int) : Nat :=
   TwoPowerCongruence.prunedSignedPairMaxClassSize (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
 
+/-- Order bound from the signed pair class sizes for at most two
+variables per active reduced component. -/
+def canonicalLowerSignedPairTwoColumnOrderBound (b : Braid) (cutoff : Int) : Nat :=
+  TwoPowerCongruence.prunedSignedPairTwoColumnOrderBound (lowerSaddleMatrix b cutoff) (lowerTarget b cutoff)
+
 /-- States in the surviving lower rows, in the original order. -/
 def canonicalLowerPrunedTargets (b : Braid) (cutoff : Int) : List (State b.word) :=
   (TwoPowerCongruence.prunedIndices (lowerMatrix b cutoff) (lowerTarget b cutoff)).1.map
@@ -747,6 +752,16 @@ theorem canonicalLowerCongruenceThreshold_signedPair_order_bound (b : Braid) (cu
   simp only [canonicalLowerSignedPairActiveSourceCount,lowerSaddleMatrix_eq] at width
   simp only [canonicalLowerSignedPairMaxClassSize,lowerSaddleMatrix_eq]
   exact TwoPowerCongruence.threshold_order_bound_after_signedPair_collapse
+    (lowerMatrix b cutoff) (lowerTarget b cutoff) width (lowerMatrix_unit b cutoff)
+    (lowerTarget_unit b cutoff) (lowerMatrix_canonical_target_unique b cutoff) e finite positive
+
+theorem canonicalLowerCongruenceThreshold_signedPair_two_column_order_bound (b : Braid) (cutoff : Int)
+    (width : canonicalLowerSignedPairActiveSourceCount b cutoff ≤ 2)
+    (e : Nat) (finite : canonicalLowerCongruenceThreshold b cutoff = some e) (positive : 0 < e) :
+    2^e ≤ canonicalLowerSignedPairTwoColumnOrderBound b cutoff := by
+  simp only [canonicalLowerSignedPairActiveSourceCount,lowerSaddleMatrix_eq] at width
+  simp only [canonicalLowerSignedPairTwoColumnOrderBound,lowerSaddleMatrix_eq]
+  exact TwoPowerCongruence.threshold_order_bound_for_two_columns_after_signedPair_collapse
     (lowerMatrix b cutoff) (lowerTarget b cutoff) width (lowerMatrix_unit b cutoff)
     (lowerTarget_unit b cutoff) (lowerMatrix_canonical_target_unique b cutoff) e finite positive
 
@@ -1188,6 +1203,24 @@ theorem positive_upper_order_two_of_small_signedPair_classes (b : Braid) (knot :
     have four : 4 ≤ 2^e := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) two
     omega
   exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
+
+/-- With at most two reduced variables in each active component, the
+signed pair class sizes bound the exceptional two-primary order. -/
+theorem positive_upper_order_bound_for_two_signedPair_columns (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (width : canonicalLowerSignedPairActiveSourceCount b 2 ≤ 2) :
+    ∃ (e : Nat) (g : State b.word → Int), 0 < e ∧
+      2^e ≤ canonicalLowerSignedPairTwoColumnOrderBound b 2 ∧ IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ (2 : Int)^e ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  exact ⟨e,g,positive,
+    canonicalLowerCongruenceThreshold_signedPair_two_column_order_bound b 2 width e finite positive,
+    cycle,period⟩
 
 /-- Separated pair relations force the positive exceptional order
 to be two, regardless of the total number of surviving sources. -/

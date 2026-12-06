@@ -464,23 +464,34 @@ theorem signedPairClassSize_le_max (a : Fin r → Fin c → Int) (b : Fin r → 
   List.le_max?_getD_of_mem (List.mem_map_of_mem (List.mem_finRange j))
 
 private theorem natAbs_masked_dot_le (xs : List (Fin c)) (f weight : Fin c → Int)
-    (group : Fin c → Fin d) (j : Fin d)
-    (fUnit : ∀ s, (f s).natAbs ≤ 1) (weightUnit : ∀ s, (weight s).natAbs ≤ 1) :
+    (group : Fin c → Fin d) (j : Fin d) (m : Nat)
+    (fBound : ∀ s, (f s).natAbs ≤ m) (weightUnit : ∀ s, (weight s).natAbs ≤ 1) :
     (dot xs f (fun s => if group s = j then weight s else 0)).natAbs ≤
-      (xs.filter fun s => group s == j).length := by
+      m * (xs.filter fun s => group s == j).length := by
   induction xs with
   | nil => simp [dot]
   | cons s xs ih =>
     change (f s * (if group s = j then weight s else 0) +
       dot xs f (fun t => if group t = j then weight t else 0)).natAbs ≤ _
     by_cases same : group s = j
-    · simp only [List.filter_cons,beq_iff_eq,ite_eq_left same,List.length_cons]
-      have entry := Nat.mul_le_mul (fUnit s) (weightUnit s)
+    · simp only [List.filter_cons,beq_iff_eq,ite_eq_left same,List.length_cons,Nat.mul_add,Nat.mul_one]
+      have entry := Nat.mul_le_mul (fBound s) (weightUnit s)
+      rw [Nat.mul_one] at entry
       have bound := Int.natAbs_add_le (f s * weight s)
         (dot xs f (fun t => if group t = j then weight t else 0))
       rw [Int.natAbs_mul] at bound
       omega
     · simpa only [List.filter_cons,beq_iff_eq,ite_eq_right same,Int.mul_zero,Int.zero_add] using ih
+
+private theorem signedPair_dot_le (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (j : Fin (signedPairColumnCount a b)) (f : Fin c → Int) (m : Nat)
+    (bounded : ∀ s, (f s).natAbs ≤ m) :
+    (dot (List.finRange c) f (fun s =>
+      if signedPairSourceClass a b s = j then chosenWeight (signBlocks a b) s else 0)).natAbs ≤
+      m * signedPairClassSize a b j := by
+  simpa only [signedPairClassSize,List.count_eq_length_filter,List.filter_map,List.length_map,
+    Function.comp_def] using natAbs_masked_dot_le (List.finRange c) f (chosenWeight (signBlocks a b))
+      (signedPairSourceClass a b) j m bounded (fun s => by unfold chosenWeight; split <;> decide)
 
 private theorem row_cross_unit (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
@@ -500,6 +511,22 @@ private theorem row_cross_unit (a : Fin r → Fin c → Int) (b : Fin r → Int)
     same (unique i k s first second entry nonzero)
   simpa [other,Int.natAbs_mul] using left
 
+private theorem signedPair_cross_le (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (i k : Fin r) (s : Fin (signedPairColumnCount a b)) :
+    (signedPairCollapseMatrix a b i s * b k - signedPairCollapseMatrix a b k s * b i).natAbs ≤
+      signedPairClassSize a b s := by
+  rw [signedPairCollapseMatrix_apply,signedPairCollapseMatrix_apply,← dot_cross]
+  simpa only [Nat.one_mul] using signedPair_dot_le a b s (fun t => a i t * b k - a k t * b i) 1
+    (row_cross_unit a b unitMatrix unitTarget unique i k)
+
+private theorem order_le_natAbs {e : Nat} {n : Int} (nonzero : n ≠ 0) (divides : (2 : Int)^e ∣ n) :
+    2^e ≤ n.natAbs := Nat.le_of_dvd
+  (Nat.pos_of_ne_zero (fun h => nonzero (Int.natAbs_eq_zero.mp h)))
+  (by simpa only [Int.natAbs_pow,show (2 : Int).natAbs = 2 by decide] using
+    Int.natAbs_dvd_natAbs.mpr divides)
+
 /-- When active reduced blocks have at most one variable and each original
 source meets at most one nonzero target, its class size bounds the full
 order of a finite positive obstruction. -/
@@ -517,19 +544,108 @@ theorem exists_large_signedPair_class_of_finite (a : Fin r → Fin c → Int) (b
   let residual := signedPairCollapseMatrix a b i j * b k - signedPairCollapseMatrix a b k j * b i
   have nonzero : residual ≠ 0 := fun h =>
     fails (show (2 : Int)^(e+1) ∣ residual by rw [h]; exact Int.dvd_zero _)
-  have order : 2^e ≤ residual.natAbs := Nat.le_of_dvd
-    (Nat.pos_of_ne_zero (fun h => nonzero (Int.natAbs_eq_zero.mp h)))
-    (by simpa only [Int.natAbs_pow,show (2 : Int).natAbs = 2 by decide] using
-      Int.natAbs_dvd_natAbs.mpr divisible)
-  refine ⟨j,Nat.le_trans order ?_⟩
-  dsimp only [residual]
-  rw [signedPairCollapseMatrix_apply,signedPairCollapseMatrix_apply,← dot_cross]
-  simpa only [signedPairClassSize,List.count_eq_length_filter,List.filter_map,List.length_map,
-    Function.comp_def] using
-    natAbs_masked_dot_le (List.finRange c) (fun s => a i s * b k - a k s * b i)
-      (chosenWeight (signBlocks a b)) (signedPairSourceClass a b) j
-      (row_cross_unit a b unitMatrix unitTarget unique i k)
-      (fun s => by unfold chosenWeight; split <;> decide)
+  exact ⟨j,Nat.le_trans (order_le_natAbs nonzero divisible)
+    (signedPair_cross_le a b unitMatrix unitTarget unique i k j)⟩
+
+private theorem signedPair_minor_le (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (i j k : Fin r) (s t : Fin (signedPairColumnCount a b)) (hi : b i ≠ 0) :
+    (augmentedTwoColumnMinor (signedPairCollapseMatrix a b) b i j k s t).natAbs ≤
+      2 * signedPairClassSize a b s * signedPairClassSize a b t := by
+  let p n := signedPairCollapseMatrix a b n s
+  let cross n l := p n * b l - p l * b n
+  let u v := a j v * cross i k
+  let v w := a k w * cross i j
+  let w z := a i z * cross k j
+  let weight z := if signedPairSourceClass a b z = t then chosenWeight (signBlocks a b) z else 0
+  have linear : augmentedTwoColumnMinor (signedPairCollapseMatrix a b) b i j k s t =
+      dot (List.finRange c) (fun z => u z - v z + w z) weight := by
+    change signedPairCollapseMatrix a b j t * cross i k -
+      signedPairCollapseMatrix a b k t * cross i j +
+      signedPairCollapseMatrix a b i t * cross k j = _
+    rw [signedPairCollapseMatrix_apply a b j t,signedPairCollapseMatrix_apply a b k t,
+      signedPairCollapseMatrix_apply a b i t]
+    simp only [u,v,w,dot_add,dot_cross,Int.mul_comm _ (cross k j),dot_scale,weight]
+  have termBound (l n m : Fin r) (z : Fin c) : (a l z * cross n m).natAbs ≤ signedPairClassSize a b s := by
+    rw [Int.natAbs_mul]
+    simpa only [Nat.one_mul] using Nat.mul_le_mul (unitMatrix l z)
+      (signedPair_cross_le a b unitMatrix unitTarget unique n m s)
+  have vanishes (z : Fin c) : u z = 0 ∨ v z = 0 ∨ w z = 0 := by
+    by_cases hj : a j z = 0
+    · exact .inl (by simp [u,hj])
+    by_cases hk : a k z = 0
+    · exact .inr (.inl (by simp [v,hk]))
+    by_cases h : a i z = 0
+    · exact .inr (.inr (by simp [w,h]))
+    by_cases ij : i = j
+    · exact .inr (.inl (by simp [v,cross,← ij]))
+    by_cases ik : i = k
+    · exact .inl (by simp [u,cross,← ik])
+    have bj : b j = 0 := Classical.byContradiction fun present => ij (unique i j z hi present h hj)
+    have bk : b k = 0 := Classical.byContradiction fun present => ik (unique i k z hi present h hk)
+    exact .inr (.inr (by simp [w,cross,bj,bk]))
+  rw [linear]
+  apply signedPair_dot_le
+  intro z
+  have h₁ := termBound j i k z
+  have h₂ := termBound k i j z
+  have h₃ := termBound i k j z
+  change (u z).natAbs ≤ _ at h₁
+  change (v z).natAbs ≤ _ at h₂
+  change (w z).natAbs ≤ _ at h₃
+  have sum := Nat.le_trans (Int.natAbs_add_le (u z - v z) (w z))
+    (Nat.add_le_add_right (Int.natAbs_sub_le (u z) (v z)) _)
+  rcases vanishes z with eq | eq | eq <;> simp only [eq,Int.natAbs_zero] at sum <;> omega
+
+/-- In an active block with at most two reduced variables, a finite positive
+order is bounded by one class size or twice the product of two class sizes. -/
+theorem signedPair_class_bounds_of_finite (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (width : activeSupportColumnCount (signedPairCollapseMatrix a b) b ≤ 2)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    (∃ s, 2^e ≤ signedPairClassSize a b s) ∨
+      ∃ s t, s ≠ t ∧ 2^e ≤ 2 * signedPairClassSize a b s * signedPairClassSize a b t := by
+  have collapsed := (componentThreshold_eq_threshold (signedPairCollapseMatrix a b) b).symm.trans
+    ((signedPairCollapseThreshold_eq_threshold a b unitMatrix).trans finite)
+  rcases threshold_small_column_obstruction_of_active_blocks (signedPairCollapseMatrix a b) b width
+      unitTarget e collapsed positive with ⟨i,k,s,_,nonzero,divides⟩ | ⟨i,j,k,s,t,hi,ne,nonzero,divides⟩
+  · exact .inl ⟨s,Nat.le_trans (order_le_natAbs nonzero divides)
+      (signedPair_cross_le a b unitMatrix unitTarget unique i k s)⟩
+  · exact .inr ⟨s,t,ne,Nat.le_trans (order_le_natAbs nonzero divides)
+      (signedPair_minor_le a b unitMatrix unitTarget unique i j k s t hi)⟩
+
+/-- The largest single class size or twice the largest product of
+distinct class sizes, whichever is greater. -/
+def signedPairTwoColumnOrderBound (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let indices := List.finRange (signedPairColumnCount a b)
+  let classes := (List.finRange c).map (signedPairSourceClass a b)
+  let size := tabulate fun s => classes.count s
+  let localMaximum s :=
+    (((indices.filter (· != s)).map fun t => 2 * size s * size t).max?).getD 0
+  max (signedPairMaxClassSize a b) (((indices.map localMaximum).max?).getD 0)
+
+theorem signedPair_two_column_order_bound (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (width : activeSupportColumnCount (signedPairCollapseMatrix a b) b ≤ 2)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    2^e ≤ signedPairTwoColumnOrderBound a b := by
+  unfold signedPairTwoColumnOrderBound
+  dsimp only
+  rcases signedPair_class_bounds_of_finite a b width unitMatrix unitTarget unique e finite positive with
+    ⟨s,bound⟩ | ⟨s,t,ne,bound⟩
+  · exact Nat.le_trans bound (Nat.le_trans (signedPairClassSize_le_max a b s) (Nat.le_max_left ..))
+  · apply Nat.le_trans bound
+    apply Nat.le_trans _ (Nat.le_max_right ..)
+    refine Nat.le_trans ?_ (List.le_max?_getD_of_mem (List.mem_map_of_mem (List.mem_finRange s)))
+    have member : t ∈ (List.finRange (signedPairColumnCount a b)).filter (· != s) :=
+      List.mem_filter.mpr ⟨List.mem_finRange t,bne_iff_ne.mpr (Ne.symm ne)⟩
+    simpa only [tabulate_eq,signedPairClassSize] using
+      List.le_max?_getD_of_mem (k := 0) (List.mem_map_of_mem
+      (f := fun k => 2 * tabulate (signedPairClassSize a b) s * tabulate (signedPairClassSize a b) k)
+      member)
 
 end Collapse
 

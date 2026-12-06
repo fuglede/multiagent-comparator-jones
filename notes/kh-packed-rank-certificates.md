@@ -1815,3 +1815,36 @@ counts on a negative stabilization. For the four-source example,
 a Lean proof gives a solution modulo four and a contradiction
 modulo eight. Its only reduced variable represents all four
 surviving sources, attaining the bound.
+
+## Order bound for two variables per active block
+
+For a finite positive threshold, choose a row with nonzero
+target and an odd entry. Eliminate that column and keep the
+cross products with the pivot row. The remaining scalar
+system gives a nonzero target entry or cross difference
+divisible by the full order. The latter factors as the odd
+pivot times a determinant of the original two coefficient
+columns and the target column. Its divisibility therefore
+passes to the determinant. The scalar argument also covers
+the case where all remaining coefficients are even.
+[Two-column obstruction](../Proofs/TwoPowerCongruenceSolver.lean)
+
+A cross difference has absolute value at most the size of one
+signed pair class. For the determinant, expand along the
+second reduced column and consider one surviving source at
+a time. Each of the three contributions is bounded by the
+first class size, and at least one vanishes. If the source
+meets all three rows, only one of those rows can have nonzero
+canonical target, so the third cross difference is zero.
+This gives twice the product of the two distinct class sizes.
+Taking the largest of the single and paired bounds gives an
+executable order bound for the positive width-four discrepancy.
+[Braid order bound](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Targeted Lean 4.36.0 builds, kernel replay, and axiom checks
+passed. Lean proofs give threshold two for both a three-source
+example and a four-source example with even eliminated
+coefficients. The class bound evaluates to four for the
+three-source example, attaining the bound, and eight for the
+four-source example. A bounded run of the existing exact
+threshold evaluator timed out on the three-source example.

@@ -422,6 +422,22 @@ def prunedSignedPairMaxClassSize (a : Fin r → Fin c → Int) (b : Fin r → In
   let core := prunedIndices a b
   signedPairMaxClassSize (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
 
+private theorem pruned_target_unique (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k) :
+    let core := prunedIndices a b
+    let restricted := restrictMatrix a core.1 core.2
+    let target := b ∘ selected core.1
+    ∀ i k s, target i ≠ 0 → target k ≠ 0 → restricted i s ≠ 0 → restricted k s ≠ 0 → i = k := by
+  let core := prunedIndices a b
+  dsimp only
+  intro i k s bi bk ai ak
+  have same := unique (selected core.1 i) (selected core.1 k) (selected core.2 s) bi bk ai ak
+  have nd : core.1.Nodup := (peel_nodup (List.finRange r) (List.finRange c) a b
+    (List.nodup_finRange _) (List.nodup_finRange _)).1
+  have indices := congrArg core.1.idxOf same
+  simp only [selected_eq,nd.idxOf_getElem] at indices
+  exact Fin.ext indices
+
 /-- For a unit system whose sources each meet at most one nonzero target,
 one variable per active reduced block bounds the finite positive order
 by the largest surviving signed pair class. -/
@@ -434,19 +450,29 @@ theorem threshold_order_bound_after_signedPair_collapse (a : Fin r → Fin c →
   let core := prunedIndices a b
   let restricted := restrictMatrix a core.1 core.2
   let target := b ∘ selected core.1
-  have uniqueRestricted i k s (bi : target i ≠ 0) (bk : target k ≠ 0)
-      (ai : restricted i s ≠ 0) (ak : restricted k s ≠ 0) : i = k := by
-    have same := unique (selected core.1 i) (selected core.1 k) (selected core.2 s) bi bk ai ak
-    have nd : core.1.Nodup := (peel_nodup (List.finRange r) (List.finRange c) a b
-      (List.nodup_finRange _) (List.nodup_finRange _)).1
-    have indices := congrArg core.1.idxOf same
-    simp only [selected_eq,nd.idxOf_getElem] at indices
-    exact Fin.ext indices
   obtain ⟨j,bound⟩ := exists_large_signedPair_class_of_finite restricted target width
     (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))
-    (fun i => unitTarget (selected core.1 i)) uniqueRestricted e
+    (fun i => unitTarget (selected core.1 i)) (pruned_target_unique a b unique) e
     ((pruned_threshold_reduced a b).trans finite) positive
   exact Nat.le_trans bound (signedPairClassSize_le_max restricted target j)
+
+/-- The two-column order bound on the signed pair classes of the pruned system. -/
+def prunedSignedPairTwoColumnOrderBound (a : Fin r → Fin c → Int) (b : Fin r → Int) : Nat :=
+  let core := prunedIndices a b
+  signedPairTwoColumnOrderBound (restrictMatrix a core.1 core.2) (b ∘ selected core.1)
+
+theorem threshold_order_bound_for_two_columns_after_signedPair_collapse
+    (a : Fin r → Fin c → Int) (b : Fin r → Int)
+    (width : prunedSignedPairActiveColumnCount a b ≤ 2)
+    (unitMatrix : ∀ i s, (a i s).natAbs ≤ 1) (unitTarget : ∀ i, (b i).natAbs ≤ 1)
+    (unique : ∀ i k s, b i ≠ 0 → b k ≠ 0 → a i s ≠ 0 → a k s ≠ 0 → i = k)
+    (e : Nat) (finite : threshold r c a b = some e) (positive : 0 < e) :
+    2^e ≤ prunedSignedPairTwoColumnOrderBound a b := by
+  let core := prunedIndices a b
+  exact signedPair_two_column_order_bound (restrictMatrix a core.1 core.2) (b ∘ selected core.1) width
+    (fun i s => unitMatrix (selected core.1 i) (selected core.2 s))
+    (fun i => unitTarget (selected core.1 i)) (pruned_target_unique a b unique) e
+    ((pruned_threshold_reduced a b).trans finite) positive
 
 private theorem pruned_soluble_of_soluble (j : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (soluble : Soluble j (List.finRange r) a b) :
