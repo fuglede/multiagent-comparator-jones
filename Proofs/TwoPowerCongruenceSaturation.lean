@@ -128,47 +128,111 @@ private theorem saturated_of_stalled (system : CongruenceSystem)
     change system.rowCount + signedPairColumnCount system.matrix system.target < system.rowCount + system.columnCount
     omega
 
-/-- Apply complete reduction passes while the combined dimension decreases. -/
-def saturate (system : CongruenceSystem) : CongruenceSystem :=
-  let next := system.reductionPass
-  if _decreases : next.size < system.size then saturate next else system
+private def saturateWith (reduce : CongruenceSystem → CongruenceSystem) (system : CongruenceSystem) :
+    CongruenceSystem :=
+  let next := reduce system
+  if _decreases : next.size < system.size then saturateWith reduce next else system
 termination_by system.size
 
-theorem saturate_threshold (system : CongruenceSystem) : system.saturate.threshold = system.threshold := by
-  fun_induction saturate system
+private theorem saturateWith_threshold (reduce : CongruenceSystem → CongruenceSystem)
+    (preserves : ∀ system, (reduce system).threshold = system.threshold) (system : CongruenceSystem) :
+    (saturateWith reduce system).threshold = system.threshold := by
+  fun_induction saturateWith reduce system
   · rename_i system next decreases ih
-    exact ih.trans (reductionPass_threshold system)
+    exact ih.trans (preserves system)
   · rfl
 
-theorem saturate_isSaturated (system : CongruenceSystem) : system.saturate.IsSaturated := by
-  fun_induction saturate system
-  · assumption
+private theorem saturateWith_stalled (reduce : CongruenceSystem → CongruenceSystem) (system : CongruenceSystem) :
+    ¬ (reduce (saturateWith reduce system)).size < (saturateWith reduce system).size := by
+  fun_induction saturateWith reduce system <;> assumption
+
+private theorem saturateWith_idempotent (reduce : CongruenceSystem → CongruenceSystem) (system : CongruenceSystem) :
+    saturateWith reduce (saturateWith reduce system) = saturateWith reduce system := by
+  conv => lhs; rw [saturateWith]
+  exact dite_eq_right (saturateWith_stalled reduce system)
+
+private theorem saturateWith_smaller_or_equal (reduce : CongruenceSystem → CongruenceSystem)
+    (system : CongruenceSystem) :
+    (saturateWith reduce system).size < system.size ∨ saturateWith reduce system = system := by
+  fun_induction saturateWith reduce system
+  · rename_i system next decreases ih
+    refine .inl ?_
+    rcases ih with smaller | eq
+    · exact Nat.lt_trans smaller decreases
+    · simpa only [eq] using decreases
+  · exact .inr rfl
+
+private theorem saturateWith_scaleTarget (reduce : CongruenceSystem → CongruenceSystem)
+    (system : CongruenceSystem) (factor : Int)
+    (scale : ∀ system, reduce (system.scaleTarget factor) = (reduce system).scaleTarget factor) :
+    saturateWith reduce (system.scaleTarget factor) = (saturateWith reduce system).scaleTarget factor := by
+  fun_induction saturateWith reduce system
+  · rename_i system next decreases ih
+    have scaledDecreases : (reduce (system.scaleTarget factor)).size < (system.scaleTarget factor).size := by
+      rw [scale,size_scaleTarget,size_scaleTarget]
+      exact decreases
+    conv => lhs; rw [saturateWith,dite_eq_left scaledDecreases,scale]
+    exact ih
   · rename_i system next stalled
-    exact saturated_of_stalled system stalled
+    have scaledStalled : ¬ (reduce (system.scaleTarget factor)).size < (system.scaleTarget factor).size := by
+      rw [scale,size_scaleTarget,size_scaleTarget]
+      exact stalled
+    conv => lhs; rw [saturateWith,dite_eq_right scaledStalled]
 
-private theorem saturate_stalled (system : CongruenceSystem) :
-    ¬ system.saturate.reductionPass.size < system.saturate.size := by
-  fun_induction saturate system <;> assumption
+/-- Apply complete reduction passes while the combined dimension decreases. -/
+def saturate (system : CongruenceSystem) : CongruenceSystem := saturateWith reductionPass system
 
-theorem saturate_idempotent (system : CongruenceSystem) : system.saturate.saturate = system.saturate := by
-  conv => lhs; rw [saturate]
-  exact dite_eq_right (saturate_stalled system)
+theorem saturate_threshold (system : CongruenceSystem) : system.saturate.threshold = system.threshold :=
+  saturateWith_threshold reductionPass reductionPass_threshold system
+
+theorem saturate_isSaturated (system : CongruenceSystem) : system.saturate.IsSaturated :=
+  saturated_of_stalled system.saturate (saturateWith_stalled reductionPass system)
+
+theorem saturate_idempotent (system : CongruenceSystem) : system.saturate.saturate = system.saturate :=
+  saturateWith_idempotent reductionPass system
 
 /-- Saturation commutes with multiplying the target by a nonzero integer. -/
 theorem saturate_scaleTarget (system : CongruenceSystem) {factor : Int} (nonzero : factor ≠ 0) :
-    (system.scaleTarget factor).saturate = system.saturate.scaleTarget factor := by
-  fun_induction saturate system
-  · rename_i system next decreases ih
-    have scaledDecreases : (system.scaleTarget factor).reductionPass.size < (system.scaleTarget factor).size := by
-      rw [reductionPass_scaleTarget _ nonzero,size_scaleTarget,size_scaleTarget]
-      exact decreases
-    conv => lhs; rw [saturate,dite_eq_left scaledDecreases,reductionPass_scaleTarget _ nonzero]
-    exact ih
-  · rename_i system next stalled
-    have scaledStalled : ¬ (system.scaleTarget factor).reductionPass.size < (system.scaleTarget factor).size := by
-      rw [reductionPass_scaleTarget _ nonzero,size_scaleTarget,size_scaleTarget]
-      exact stalled
-    conv => lhs; rw [saturate,dite_eq_right scaledStalled]
+    (system.scaleTarget factor).saturate = system.saturate.scaleTarget factor :=
+  saturateWith_scaleTarget reductionPass system factor (fun system => reductionPass_scaleTarget system nonzero)
+
+private def affinePass (system : CongruenceSystem) : CongruenceSystem := system.saturate.pruneAffine
+
+/-- Alternate signed reductions and unit-leaf substitution until neither reduces the system. -/
+def saturateAffine (system : CongruenceSystem) : CongruenceSystem := saturateWith affinePass system
+
+theorem saturateAffine_threshold (system : CongruenceSystem) : system.saturateAffine.threshold = system.threshold :=
+  saturateWith_threshold affinePass (fun system => system.saturate.pruneAffine_threshold.trans system.saturate_threshold)
+    system
+
+theorem saturateAffine_idempotent (system : CongruenceSystem) :
+    system.saturateAffine.saturateAffine = system.saturateAffine :=
+  saturateWith_idempotent affinePass system
+
+theorem saturateAffine_scaleTarget (system : CongruenceSystem) {factor : Int} (nonzero : factor ≠ 0) :
+    (system.scaleTarget factor).saturateAffine = system.saturateAffine.scaleTarget factor := by
+  apply saturateWith_scaleTarget affinePass system factor
+  intro system
+  simp only [affinePass,saturate_scaleTarget _ nonzero,pruneAffine_scaleTarget]
+
+/-- The terminal system has no applicable signed pairs or unit leaves, including nonzero-target rows. -/
+theorem saturateAffine_isSaturated (system : CongruenceSystem) :
+    system.saturateAffine.IsSaturated ∧ system.saturateAffine.hasAffineUnitLeaf = false := by
+  let terminal := system.saturateAffine
+  have stalled : ¬ (affinePass terminal).size < terminal.size := saturateWith_stalled affinePass system
+  have same : terminal.saturate = terminal :=
+    (saturateWith_smaller_or_equal reductionPass terminal).resolve_left (fun smaller =>
+      stalled (Nat.lt_of_le_of_lt terminal.saturate.pruneAffine_size_le smaller))
+  have signed := terminal.saturate_isSaturated
+  rw [same] at signed
+  refine ⟨signed,?_⟩
+  cases found : terminal.hasAffineUnitLeaf with
+  | false => rfl
+  | true =>
+    apply False.elim
+    apply stalled
+    rw [affinePass,same]
+    exact terminal.pruneAffine_size_lt_of_hasAffineUnitLeaf found
 
 /-- The system has a rational solution, given by a common denominator and integer numerators. -/
 def RationallySoluble (system : CongruenceSystem) : Prop :=
@@ -221,20 +285,60 @@ theorem pruneAffine_rationallySoluble_iff (system : CongruenceSystem) :
   rw [rationallySoluble_iff_exists_scaled_threshold,rationallySoluble_iff_exists_scaled_threshold]
   simp only [← pruneAffine_scaleTarget,pruneAffine_threshold]
 
-/-- Weighted incidence after substituting every surviving unit leaf. -/
+/-- Alternating affine and signed reductions preserve rational solvability. -/
+theorem saturateAffine_rationallySoluble_iff (system : CongruenceSystem) :
+    system.saturateAffine.RationallySoluble ↔ system.RationallySoluble := by
+  rw [rationallySoluble_iff_exists_scaled_threshold,rationallySoluble_iff_exists_scaled_threshold]
+  apply exists_congr
+  intro factor
+  constructor <;> rintro ⟨nonzero,eq⟩ <;> refine ⟨nonzero,?_⟩
+  · rwa [← saturateAffine_scaleTarget _ nonzero,saturateAffine_threshold] at eq
+  · rwa [← saturateAffine_scaleTarget _ nonzero,saturateAffine_threshold]
+
+/-- Use the checked profile with the smaller target weight before or after repeating affine passes. -/
 def affineIncidenceProfile (system : CongruenceSystem) (baseExponent : Nat) : IncidenceProfile :=
-  let reduced := system.saturate.pruneAffine
-  activeIncidenceProfile reduced.matrix reduced.target baseExponent
+  let first := system.saturate.pruneAffine
+  let final := first.saturateAffine
+  let before := activeIncidenceProfile first.matrix first.target baseExponent
+  let after := activeIncidenceProfile final.matrix final.target baseExponent
+  if after.checked = true ∧ (before.checked = false ∨ after.maxTargetWeight < before.maxTargetWeight) then
+    after
+  else before
+
+/-- Repeating the passes preserves a successful first check and can lower its weight. -/
+theorem affineIncidenceProfile_le_of_checked (system : CongruenceSystem) (baseExponent : Nat)
+    (checked : (activeIncidenceProfile system.saturate.pruneAffine.matrix
+      system.saturate.pruneAffine.target baseExponent).checked = true) :
+    let before := activeIncidenceProfile system.saturate.pruneAffine.matrix
+      system.saturate.pruneAffine.target baseExponent
+    (system.affineIncidenceProfile baseExponent).checked = true ∧
+      (system.affineIncidenceProfile baseExponent).maxTargetWeight ≤ before.maxTargetWeight := by
+  dsimp only [affineIncidenceProfile]
+  split
+  · rename_i improve
+    refine ⟨improve.1,Nat.le_of_lt (improve.2.resolve_left ?_)⟩
+    rw [checked]
+    decide
+  · exact ⟨checked,Nat.le_refl _⟩
 
 theorem threshold_affine_incidence_weight_bound (system : CongruenceSystem) (base : Nat)
     (checked : (system.affineIncidenceProfile (base+1)).checked = true)
     (e : Nat) (finite : system.threshold = some e) (started : base+1 ≤ e) :
     2^e ≤ (system.affineIncidenceProfile (base+1)).maxTargetWeight := by
-  let reduced := system.saturate.pruneAffine
-  have reducedThreshold : reduced.threshold = some e :=
+  let first := system.saturate.pruneAffine
+  let final := first.saturateAffine
+  have firstThreshold : first.threshold = some e :=
     (pruneAffine_threshold system.saturate).trans ((saturate_threshold system).trans finite)
-  exact threshold_checked_incidence_weight_bound_of_active_blocks
-    reduced.matrix reduced.target base checked e reducedThreshold started
+  dsimp only [affineIncidenceProfile] at checked ⊢
+  split
+  · rename_i improve
+    exact threshold_checked_incidence_weight_bound_of_active_blocks
+      final.matrix final.target base improve.1 e (first.saturateAffine_threshold.trans firstThreshold) started
+  · rename_i keep
+    have firstChecked : (activeIncidenceProfile first.matrix first.target (base+1)).checked = true := by
+      simpa only [keep,ite_false] using checked
+    exact threshold_checked_incidence_weight_bound_of_active_blocks
+      first.matrix first.target base firstChecked e firstThreshold started
 
 end CongruenceSystem
 

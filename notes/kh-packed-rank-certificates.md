@@ -2233,3 +2233,36 @@ shape has a rational solution and no finite threshold.
 The figure-eight probe still fails the affine incidence
 test at cutoff two. Focused builds, kernel replay, the
 axiom audit, and task lint passed.
+
+## Alternating substitution and signed reduction
+
+Substitution can turn a two-entry equation into a
+zero-target signed relation. Identifying that pair can
+then expose new unit rows. The new saturation alternates
+these operations while the sum of the row and column
+counts decreases. Lean proves that it preserves the exact
+threshold and rational solvability. The terminal system
+admits neither unit leaf substitution nor either signed
+pair reduction.
+[Alternating reduction](../Proofs/TwoPowerCongruenceSaturation.lean)
+
+The affine incidence checker compares the first-pass and
+terminal profiles. It keeps a successful first-pass check
+unless the terminal check passes with a smaller absolute
+target weight. Lean proves preservation of the first-pass
+bound. The rank-five filtration criterion uses this
+improved checker in both orientations.
+
+In the seven-row check, substituting `x = 1` makes the
+relations `y - z = 0` and `y + z = 0` available. The first
+pass leaves a six-row, three-column system whose mod-two
+incidence test fails. The later passes expose unit rows,
+remove all columns, and leave target weight zero. Lean
+also checks the original integer solution `x = u = 1`
+and `y = z = 0`. In a four-row example, the new mod-four
+check passes with target weight two. A related inconsistent
+system retains exact threshold one.
+
+Focused builds, kernel replay, the permitted-axiom audit,
+and task lint passed. The previous braid replays and the
+long positive-braid probe also passed.

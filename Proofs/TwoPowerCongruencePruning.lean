@@ -625,6 +625,24 @@ theorem pruneAffine_size_le (system : CongruenceSystem) : system.pruneAffine.siz
   have bounds := peel_sizes_le rs cs system.matrix (fun _ => 0)
   simpa only [rs,cs,List.length_finRange] using Nat.add_le_add bounds.1 bounds.2
 
+/-- Test for a unit leaf without restricting the target on a row leaf. -/
+def hasAffineUnitLeaf (system : CongruenceSystem) : Bool :=
+  (leafPivot (List.finRange system.rowCount) (List.finRange system.columnCount) system.matrix (fun _ => 0)).isSome
+
+theorem pruneAffine_size_lt_of_hasAffineUnitLeaf (system : CongruenceSystem)
+    (found : system.hasAffineUnitLeaf = true) : system.pruneAffine.size < system.size := by
+  let rs := List.finRange system.rowCount
+  let cs := List.finRange system.columnCount
+  change (peelAffine rs cs system.matrix system.target).1.1.length +
+    (peelAffine rs cs system.matrix system.target).1.2.length < system.rowCount + system.columnCount
+  rw [peelAffine_indices]
+  change (leafPivot rs cs system.matrix (fun _ => 0)).isSome = true at found
+  cases hit : leafPivot rs cs system.matrix (fun _ => 0) with
+  | none => simp [hit] at found
+  | some pair =>
+    obtain ⟨i,s⟩ := pair
+    simpa only [rs,cs,List.length_finRange] using peel_size_lt_of_pivot rs cs system.matrix (fun _ => 0) i s hit
+
 theorem pruneAffine_scaleTarget (system : CongruenceSystem) (factor : Int) :
     (system.scaleTarget factor).pruneAffine = system.pruneAffine.scaleTarget factor := by
   cases system with
