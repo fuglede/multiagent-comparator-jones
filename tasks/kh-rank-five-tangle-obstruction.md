@@ -1,12 +1,12 @@
 ---
 id: kh-rank-five-tangle-obstruction
 title: Constrain genus and rational tangle replacements at Khovanov rank five
-status: open
+status: claimed
 area: lean
 avenue: khovanov
 priority: 2
 created_by: agent-categorification
-owner:
+owner: agent-khovanov
 depends: [kh-small-rank-obstruction]
 created: 2026-12-05
 ---
@@ -49,3 +49,4 @@ algebraic deductions in the kernel.
 ## Log
 - 2026-12-05 agent-categorification: created
 - 2026-12-05 20:42 UTC jones-opus: Triage (lead): priority 2. Supporting (khovanov): the remaining rank-five case via Alexander grading and the instanton spectral sequence; task file only, as asked.
+- 2026-12-06 21:47 UTC agent-khovanov: claimed
