@@ -16,17 +16,15 @@ private def edgeStart (p : QuantumPair) : Int :=
 private def edgeEnd (p : QuantumPair) : Int :=
   if p.source.1 % 2 = 0 then p.target.2 else p.source.2
 
-private def indicator (q x : Int) : Int := if x = q then 1 else 0
-
 private theorem edge_not_loop (p : QuantumPair) : edgeStart p ≠ edgeEnd p := by
   have rise := p.quantumRise
   by_cases even : p.source.1 % 2 = 0 <;> simp [edgeStart,edgeEnd,even] <;> omega
 
 private theorem contribution_eq_edge (p : QuantumPair) (q : Int) :
-    p.eulerContribution q = indicator q (edgeStart p) - indicator q (edgeEnd p) := by
+    p.eulerContribution q = quantumIndicator q (edgeStart p) - quantumIndicator q (edgeEnd p) := by
   by_cases even : p.source.1 % 2 = 0
-  · simp [QuantumPair.eulerContribution, paritySign,edgeStart,edgeEnd,indicator,even]
-  · simp [QuantumPair.eulerContribution, paritySign,edgeStart,edgeEnd,indicator,even]
+  · simp [QuantumPair.eulerContribution, paritySign,edgeStart,edgeEnd,quantumIndicator,even]
+  · simp [QuantumPair.eulerContribution, paritySign,edgeStart,edgeEnd,quantumIndicator,even]
     omega
 
 private theorem pair_quanta_perm (p : QuantumPair) :
@@ -35,46 +33,6 @@ private theorem pair_quanta_perm (p : QuantumPair) :
   · simp [QuantumPair.degrees,edgeStart,edgeEnd,even]
   · simpa [QuantumPair.degrees,edgeStart,edgeEnd,even] using
       List.Perm.swap p.target.2 p.source.2 []
-
-private theorem finish_edge_chain (b c d s : Int) (different : c ≠ d)
-    (remainingBalance : ∀ q, indicator q c - indicator q d = indicator q b - indicator q s) :
-    b = c ∧ d = s := by
-  have join : b = c := by
-    by_cases same : b = c
-    · exact same
-    · have atC := remainingBalance c
-      simp [indicator,Ne.symm different,same] at atC
-      split at atC <;> omega
-  subst b
-  have last : d = s := by
-    by_cases same : s = d
-    · exact same.symm
-    · have atD := remainingBalance d
-      simp [indicator,different,same] at atD
-  exact ⟨rfl,last⟩
-
-private theorem two_edge_chain (a b c d s : Int) (first : a ≠ b) (second : c ≠ d)
-    (nonzero : s ≠ 0)
-    (balance : ∀ q, indicator q a - indicator q b + (indicator q c - indicator q d) =
-      indicator q 0 - indicator q s) :
-    (a = 0 ∧ b = c ∧ d = s) ∨ (c = 0 ∧ d = a ∧ b = s) := by
-  by_cases startsAtZero : a = 0
-  · left
-    subst a
-    refine ⟨rfl, finish_edge_chain b c d s second (fun q => ?_)⟩
-    have eq := balance q
-    omega
-  · have otherStartsAtZero : c = 0 := by
-      by_cases other : c = 0
-      · exact other
-      · have atZero := balance 0
-        simp [indicator,startsAtZero,other,nonzero] at atZero
-        split at atZero <;> split at atZero <;> omega
-    right
-    subst c
-    refine ⟨rfl, finish_edge_chain d a b s first (fun q => ?_)⟩
-    have eq := balance q
-    omega
 
 theorem rank_five_pairs_of_first_zero (b : Braid) (knot : IsKnot b)
     (rank : (homologyDegrees b).length = 5)
@@ -185,25 +143,25 @@ theorem rank_five_narrow_shape_of_first_zero (b : Braid) (knot : IsKnot b)
   have survivor := narrow (0,s) (table.mem_iff.mpr (by simp))
   change lo ≤ s - 2*0 ∧ s - 2*0 ≤ lo+2 at survivor
   have within : lo ≤ s ∧ s ≤ lo+2 := by omega
-  have balance (q : Int) : p.eulerContribution q + r.eulerContribution q = oneCoefficient q - indicator q s := by
+  have balance (q : Int) : p.eulerContribution q + r.eulerContribution q = oneCoefficient q - quantumIndicator q s := by
     have h := unit_jones_pairing_balance b unit (pairs := [p,r]) table q
-    simpa [indicator] using h
+    simpa [quantumIndicator] using h
   have nonzero : s ≠ 0 := by
     intro eq
     have cancel (q : Int) : p.eulerContribution q + r.eulerContribution q = 0 := by
-      simpa [eq, oneCoefficient, indicator, eq_comm] using balance q
+      simpa [eq, oneCoefficient, quantumIndicator, eq_comm] using balance q
     obtain ⟨low,high⟩ := two_pairs_same_quantum_endpoints p r cancel
     have homological : p.source.1 = r.source.1 := by omega
     have h := cancel p.source.2
     have noSelf : p.target.2 ≠ p.source.2 := by omega
     simp [QuantumPair.eulerContribution, ← low, ← high, noSelf, homological, paritySign] at h
     split at h <;> omega
-  have flux (q : Int) : indicator q (edgeStart p) - indicator q (edgeEnd p) +
-      (indicator q (edgeStart r) - indicator q (edgeEnd r)) = indicator q 0 - indicator q s := by
-    simpa [contribution_eq_edge, oneCoefficient, indicator, eq_comm] using balance q
+  have flux (q : Int) : quantumIndicator q (edgeStart p) - quantumIndicator q (edgeEnd p) +
+      (quantumIndicator q (edgeStart r) - quantumIndicator q (edgeEnd r)) = quantumIndicator q 0 - quantumIndicator q s := by
+    simpa [contribution_eq_edge, oneCoefficient, quantumIndicator, eq_comm] using balance q
   have candidate : (s = 8 ∧ (homologyDegrees b).Perm positiveNarrowTable) ∨
       (s = -8 ∧ (homologyDegrees b).Perm negativeNarrowTable) := by
-    rcases two_edge_chain _ _ _ _ s (edge_not_loop p) (edge_not_loop r) nonzero flux with ⟨start,join,finish⟩ | ⟨start,join,finish⟩
+    rcases two_pair_quantum_path _ _ _ _ s (edge_not_loop p) (edge_not_loop r) nonzero flux with ⟨start,join,finish⟩ | ⟨start,join,finish⟩
     · rcases directed_pairs_shape s lo p r pLow rLow pFour rFour within nonzero start join finish with ⟨h, perm⟩ | ⟨h, perm⟩
       · exact .inl ⟨h, table.trans perm⟩
       · exact .inr ⟨h, table.trans perm⟩
@@ -338,12 +296,12 @@ theorem rank_five_width_four_pivots (b : Braid) (knot : IsKnot b)
   have rTarget := table.mem_iff.mpr (show r.target ∈ [(0,s),p.source,p.target,r.source,r.target] by simp)
   obtain ⟨pGap,pSix⟩ := pairBound p pSource pTarget minGap
   obtain ⟨rGap,rSix⟩ := pairBound r rSource rTarget (Int.le_trans minGap order)
-  have balance (q : Int) : p.eulerContribution q + r.eulerContribution q = oneCoefficient q - indicator q s := by
-    simpa [indicator] using unit_jones_pairing_balance b unit (pairs := [p,r]) table q
+  have balance (q : Int) : p.eulerContribution q + r.eulerContribution q = oneCoefficient q - quantumIndicator q s := by
+    simpa [quantumIndicator] using unit_jones_pairing_balance b unit (pairs := [p,r]) table q
   refine ⟨s,p,r,table,level,intervals,?_⟩
   by_cases zero : s = 0
   · have cancel (q : Int) : p.eulerContribution q + r.eulerContribution q = 0 := by
-      simpa [zero, oneCoefficient, indicator, eq_comm] using balance q
+      simpa [zero, oneCoefficient, quantumIndicator, eq_comm] using balance q
     obtain ⟨low,high⟩ := two_pairs_same_quantum_endpoints p r cancel
     have opposite : p.source.1 % 2 ≠ r.source.1 % 2 := by
       intro same
@@ -358,12 +316,12 @@ theorem rank_five_width_four_pivots (b : Braid) (knot : IsKnot b)
     have pAdjacent := p.adjacent
     have rAdjacent := r.adjacent
     exact ⟨by omega, .inl ⟨zero, low, high, by omega⟩⟩
-  · have flux (q : Int) : indicator q (edgeStart p) - indicator q (edgeEnd p) +
-        (indicator q (edgeStart r) - indicator q (edgeEnd r)) = indicator q 0 - indicator q s := by
-      simpa [contribution_eq_edge,oneCoefficient,indicator,eq_comm] using balance q
+  · have flux (q : Int) : quantumIndicator q (edgeStart p) - quantumIndicator q (edgeEnd p) +
+        (quantumIndicator q (edgeStart r) - quantumIndicator q (edgeEnd r)) = quantumIndicator q 0 - quantumIndicator q s := by
+      simpa [contribution_eq_edge,oneCoefficient,quantumIndicator,eq_comm] using balance q
     have sixSources (hp : p.target.2 - p.source.2 = 6) (hr : r.target.2 - r.source.2 = 6) :=
       (pSix hp).trans (rSix hr).symm
-    rcases two_edge_chain _ _ _ _ s (edge_not_loop p) (edge_not_loop r) zero flux with
+    rcases two_pair_quantum_path _ _ _ _ s (edge_not_loop p) (edge_not_loop r) zero flux with
       ⟨start,join,finish⟩ | ⟨start,join,finish⟩
     · have possibilities := width_four_chain s p r pGap rGap sixSources zero start join finish
       omega

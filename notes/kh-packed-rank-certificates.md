@@ -734,3 +734,33 @@ closures. Lean 4.36.0 kernel replays passed, and the rank-five and
 basepoint theorems use only `propext`, `Classical.choice`, and
 `Quot.sound`. Small checks cover the zero-dimensional rank bound
 and the basepoint inclusion followed by projection on the unknot.
+
+## Signed degrees of the rational rank-five pairs
+
+The [graded pivot records](../Proofs/KhovanovRationalPivotEuler.lean)
+retain the degrees of the free generators and the source of each
+positive-gap pivot. A pivot of exponent (a) has target one
+homological degree higher and (2a) quantum degrees higher. The
+degree record has the original signed Euler coefficients because
+the discarded unit pairs cancel within a quantum degree. For a
+knot the even quantum grading identifies twice the slice weight
+with the actual quantum degree. [Knot grading comparison](../Proofs/KhovanovRationalBarNatanFreeRank.lean)
+
+For a unit-Jones knot with concrete rational ranks five and ten,
+the [two-pair theorem](../Proofs/KhovanovRankFiveRationalDegrees.lean)
+gives two exponents (a_0,a_1 ge 2). The free pivot survivor has
+even homological degree, and its quantum degree is
+(s = 2(epsilon_0 a_0+epsilon_1 a_1)), where the signs are
+the Euler signs at the two sources. If (s=0), the two pairs have
+equal exponents, the same quantum endpoints, and opposite
+homological parity. Otherwise the two signed pairs form a directed
+path from quantum degree zero to (s). The directed edges start
+at the positive Euler endpoints and end at the negative ones.
+This uses the concrete rank hypotheses and the unit Jones condition.
+
+The theorem records the Euler coefficients and the polynomial
+summands from the same pivot decomposition. A comparison from its
+degree table to a homogeneous basis of the ordinary rational
+homology is a separate step. Targeted Lean 4.36.0 kernel replays,
+the permitted-axiom audit, and the five-entry example with
+quantum path (0) to (4) to (8) passed.
