@@ -722,7 +722,8 @@ theorem packedUnitAtTwoForModelSparse_eq (model : Model n (Fin size))
   simp only [packedUnitAtTwoForModelSparse, packedUnitAtTwoForModel,
     sparseBatchTrace_eq model order words [model.identity] model.identity (by simp)]
 
-private theorem mem_packedUnitAtTwoForModelSparse_iff (model : Model n (Fin size))
+/-- A signing survives the sparse packed check exactly when its scalar residues agree. -/
+theorem mem_packedUnitAtTwoForModelSparse_iff (model : Model n (Fin size))
     (loopsBound : ∀ m i, (model.appendSmoothing m (i,true)).1 ≤ 1)
     (loopEndpoint : ∀ m i, (model.appendSmoothing m (i,true)).1 ≠ 0 →
       (model.appendSmoothing m (i,true)).2 = m)

@@ -1,0 +1,15 @@
+import Proofs.ThirteenCrossingHintedProfiles.Profile32332Batch9LastBefore
+import Proofs.ThirteenCrossingHintedProfiles.Profile32332Batch9LastAfter
+
+namespace Jones.ThirteenCrossing.HintedProfiles
+
+theorem rows32332_9_last_covered :
+    (((rows32332_9.drop 1).map Prod.fst).all fun r =>
+      (signedPackedCandidates6WithSlots r (hints32332 r)).all finish32332) = true := by
+  let r := (rows32332_9.map Prod.fst)[1]!
+  change ((signedPackedCandidates6WithSlots r (hints32332 r)).all finish32332 && true) = true
+  rw [Bool.and_true]
+  exact signedPackedCandidates6WithSlots_all_of_parts r (hints32332 r) 64 finish32332
+    rows32332_9_last_covered_before rows32332_9_last_covered_after
+
+end Jones.ThirteenCrossing.HintedProfiles

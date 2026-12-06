@@ -156,6 +156,47 @@ theorem signedPackedCandidates6WithSlots_all_of_parts (r : List Nat) (hints : Li
   · exact List.all_eq_true.mp first w left
   · exact List.all_eq_true.mp last w right
 
+/-- Check one interval of the signings of an unsigned order. -/
+def signedPackedCandidates6WithSlotsSlice (r : List Nat) (hints : List LoweringHint)
+    (width slice : Nat) : List (BraidWord 5) :=
+  let words := signingInputsWithSlots 5 r hints
+  packedUnitAtTwoForModelSparse Strands6.model (decodeIndices 5 r)
+    ((words.drop (width * slice)).take width)
+
+theorem signedPackedCandidates6WithSlots_all_of_slices (r : List Nat) (hints : List LoweringHint)
+    (width count : Nat) (positive : 0 < width)
+    (bounded : (signingInputsWithSlots 5 r hints).length ≤ width * count)
+    (finish : BraidWord 5 → Bool)
+    (checked : (List.range count).all (fun i =>
+      (signedPackedCandidates6WithSlotsSlice r hints width i).all finish) = true) :
+    (signedPackedCandidates6WithSlots r hints).all finish = true := by
+  let words := signingInputsWithSlots 5 r hints
+  have conforms : ∀ w ∈ words, w.map Crossing.index = decodeIndices 5 r :=
+    fun _ listed => signingsAvoidingSlots_indices (List.mem_filter.mp listed).1
+  apply List.all_eq_true.mpr
+  intro w member
+  have residue := (mem_packedUnitAtTwoForModelSparse_iff Strands6.model Strands6.loops_le_one
+    Strands6.capLoop_fixed conforms w).mp member
+  obtain ⟨index, location⟩ := List.mem_iff_getElem?.mp residue.1
+  have below : index < (signingInputsWithSlots 5 r hints).length :=
+    (List.getElem?_eq_some_iff.mp location).choose
+  let i := index / width
+  have inRange : i ∈ List.range count := by
+    apply List.mem_range.mpr
+    rw [show i = index / width from rfl, Nat.div_lt_iff_lt_mul positive, Nat.mul_comm]
+    exact Nat.lt_of_lt_of_le below bounded
+  have inSlice : w ∈ (words.drop (width * i)).take width := by
+    apply List.mem_iff_getElem?.mpr
+    refine ⟨index % width, ?_⟩
+    rw [List.getElem?_take, ite_eq_left (Nat.mod_lt index positive), List.getElem?_drop,
+      show width * i + index % width = index from Nat.div_add_mod index width]
+    exact location
+  have inPacked : w ∈ signedPackedCandidates6WithSlotsSlice r hints width i :=
+    (mem_packedUnitAtTwoForModelSparse_iff Strands6.model Strands6.loops_le_one Strands6.capLoop_fixed
+      (fun v listed => conforms v (List.mem_of_mem_drop (List.mem_of_mem_take listed))) w).mpr
+      ⟨inSlice, residue.2⟩
+  exact List.all_eq_true.mp (List.all_eq_true.mp checked i inRange) w inPacked
+
 /-- Apply a shortening test before packing signings for the matching transfer. -/
 def remainingSignedPackedCandidates6 (r : List Nat) (hints : List LoweringHint)
     (shortens : BraidWord 5 → Bool) : List (BraidWord 5) :=
