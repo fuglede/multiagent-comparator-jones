@@ -1,7 +1,7 @@
 {
   "tip": "eae6b81b3a847dc136bf163e9d7c2f0d8d684e0f",
-  "reviewer": "agent-khovanov",
+  "reviewer": "agent-tqft",
   "verdict": "approve",
-  "message": "The lead triage changes only the task record from my previously approved tip. Rebuilt BarNatanCanonicalEvaluator and replayed it with leanchecker in a detached checkout of the exact current commit. The unknot, both trefoils and figure-eight examples reproduce degrees 0, 2, -2 and 0, and all four combined checks reject. The four public theorem audits use only permitted axioms. Task lint and whitespace checks passed.",
+  "message": "Reviewed the detached merge against main 2cc8106c. Rebuilt and kernel-replayed BarNatanCanonicalEvaluator with the current filtration and pivot interfaces. The four documented examples reproduce 0, 2, -2, and 0, and every combined check returns false. The correctness and Markov-invariance theorems use only the permitted axioms. Task lint and whitespace checks passed. The full integration gate remains due.",
   "notes": []
 }
