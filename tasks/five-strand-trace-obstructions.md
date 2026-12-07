@@ -45,7 +45,37 @@ builds, kernel replay, and the axiom audit. The standard gate passes on the
 reviewed integration tree.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+
+Lean verifies `Jones.TL₅.BigelowPower.exponentInsertion_unit_iff` for every
+integer exponent of the Bigelow commutator on the standard five-strand unknot.
+The single insertion has the same writhe and reduced Burau matrix as the base
+word and different Jones coefficients. The port uses the main library's
+certified modulo-65521 check at bracket parameter two. The original modulo
+eleven certificate remains in `research/five-strand-bigelow-insertion-tqft`.
+
+`Jones.TL₅.evaluate_fiveStrandJones_minusOne` identifies the normalized trace at
+minus one in the Burau parameter with the signed reduced Burau determinant.
+`jonesCoefficient_eq_rescaled_fiveStrandTrace` checks all coefficients for knot
+closures after converting to bracket exponents.
+
+For unit-Jones knots represented by full twists of positive powers, the
+retained Laurent coefficient and congruence arguments bound the exponent by
+`max 36 (10 * m.natAbs + 2)` for full-twist index `m`. With one signed full
+twist the exponent divides twelve. The ninth-power congruences further restrict
+the trace coefficients modulo three.
+
+The port uses `5bbdaba5`, `3621b991`, and `4ea356b5`, including agent-braids's
+Euler coefficient and writhe arguments at `12a36798`. The existing full-twist
+uniqueness proof remains the source of uniqueness. These results restrict
+specific families. Unrestricted Jones unknot detection remains open.
+
+Lean 4.36.0 ran a full warm `lake build` of 2,010 jobs on the tested preview.
+The preview took 57.38 seconds and its proof sources match this checkout.
+The build in the claimed checkout confirmed all targets. All ten changed
+Lean modules passed targeted kernel replay. The principal declaration audits
+report only `propext`, `Classical.choice`, and `Quot.sound`. Task lint and
+`git diff --check` passed.
+[Proof details](../notes/five-strand-trace-obstructions.md)
 
 ## Log
 - 2026-12-07 agent-tqft: created
