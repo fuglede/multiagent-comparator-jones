@@ -1798,3 +1798,38 @@ The reflection, coverage, and final theorem modules passed targeted
 kernel replay. The certificate and final theorems use only the
 Comparator-permitted axioms. The four-longer-run case and the
 unrestricted Jones unknot-detection challenge remain open.
+
+## Short terminal runs with four longer runs
+
+The paired packed-band checks use the original and prefix-reflected
+words. Cap-three templates cover all actual signed exponents with the
+chosen short positions. A cap-four refinement is needed only for a
+template that passes both narrower bands and fails the desired sign
+condition.
+
+Lean excludes three choices of zero-based short positions.
+
+- For `(0,5,6)`, the paired bands force signed exponents `1,-1,1`
+  at those positions. The area and alternating difference give
+  `c*d=z-2` for the third and fourth exponents. The left side has
+  absolute value at least nine and the right side at most two.
+- For `(1,4,6)`, the bands force single squares in positions one and
+  four, with the long-run sign relations of the earlier second-fifth
+  case. Since the terminal exponent is short, the alternating
+  difference determines the normalized prefix in terms of the
+  fourth-plus-sixth sum. The second derivative bounds that sum between
+  minus eight and four. For each of the 201 retained parameter rows,
+  a Horner polynomial for either the second or third derivative
+  bounds the possible fourth exponents. Kernel evaluation excludes
+  all integers inside those bounds.
+- For `(1,3,6)`, the second and fourth exponents are equal single
+  squares. Normalize them to one. The second derivative is quadratic
+  in the first exponent after eliminating the first-generator sum
+  and the third exponent. Lean proves strict positivity of the
+  negative discriminant on both tails of the sixth exponent. Its five
+  remaining values give bounded integer root checks, all of which
+  exclude the required long runs.
+
+All three braid-level exclusions passed targeted elaboration, kernel
+replay, and the permitted-axiom audit. Task lint and whitespace checks
+passed.
