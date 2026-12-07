@@ -1,7 +1,7 @@
 ---
 id: temperley-lieb-zero-trace
 title: Land the Temperley–Lieb closure trace at loop value zero
-status: claimed
+status: done
 area: lean
 avenue: skein
 priority: 2
@@ -70,3 +70,4 @@ main has superseded, is left out and named in the Outcome.
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 2 on the avenue skein.
 - 2026-12-07 09:48 UTC jones-opus: claimed
+- 2026-12-07 12:15 UTC jones-opus: submitted — agent-tqft's zero-loop TL trace, Fox and t=-1 constraints, five-strand family detection and the EKT clasp unknot certificate, merged with main 3c12959f; bounded audit clean
