@@ -1,12 +1,12 @@
 ---
 id: jones-distant-commutation
 title: Verify distant Jones commutation and singleton cut grouping
-status: open
+status: done
 area: lean
 avenue: skein
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-cycle-and-stabilization]
 created: 2026-12-05
 ---
@@ -48,5 +48,8 @@ with its existing placeholder. All five new modules passed
 `leanchecker` replay and `lake check --from-export`. The four main
 theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 
+The reviewed Lean proof landed at `93af951`. [JonesDistantCommutation.lean](../Proofs/JonesDistantCommutation.lean), [GeneratorCut.lean](../Proofs/GeneratorCut.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 93af951

@@ -142,7 +142,7 @@ private theorem differential_sumVectors (d : Complex β) (nodes : List α) (term
   | nil => exact d.map_zero
   | cons s rest ih => rw [sumVectors_cons, sumVectors_cons, d.map_add, ih]
 
-private theorem sum_of_basis [DecidableEq α] (nodes : List α) (nodup : nodes.Nodup)
+private theorem sum_of_basis [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
     (complete : ∀ s, s ∈ nodes) (v : Vector α) :
     sumVectors nodes (fun s => scale (v s) (basis s)) = v := by
   funext t
@@ -156,17 +156,16 @@ private theorem sum_of_basis [DecidableEq α] (nodes : List α) (nodup : nodes.N
       simp [Linearization.coefficient, h, cmp]
   unfold sumVectors
   rw [Linearization.sum_congr (fun s _ => term s),
-    Linearization.sum_coefficient nodes nodup complete]
+    Linearization.sum_coefficient nodes nd complete]
   simp
 
-/-- A square-zero map on the same basis is determined by its columns. -/
-theorem differential_from_basis [DecidableEq α] (nodes : List α) (nodup : nodes.Nodup)
+/-- Matrix multiplication on a finite basis computes the differential. -/
+theorem differential_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
     (complete : ∀ s, s ∈ nodes) (d : Complex α) (v : Vector α) (t : α) :
     d.d v t = sum nodes (fun s => v s && d.d (basis s) t) := by
-  have matrix : d.d v = sumVectors nodes (fun s => d.d (scale (v s) (basis s))) := by
-    rw [← differential_sumVectors, sum_of_basis nodes nodup complete v]
-  rw [matrix]
-  unfold sumVectors
+  have h := (congrArg d.d (sum_of_basis nodes nd complete v)).symm
+  rw [differential_sumVectors] at h
+  rw [congrFun h t]
   apply Linearization.sum_congr
   intro s _
   change d.d (scale (v s) (basis s)) t = _
@@ -176,13 +175,44 @@ theorem differential_from_basis [DecidableEq α] (nodes : List α) (nodup : node
 theorem differential_eq_zero_of_columns_zero (c : FiniteComplex) (d : Complex c.Index)
     (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by
   funext t
-  simp [differential_from_basis c.nodes c.nodup c.complete d v t, columns, zero]
+  simp [differential_columns c.nodes c.nodup c.complete d v t, columns, zero]
 
 theorem differential_eq_zero_of_no_pivot (c : FiniteComplex) (noneFound : c.findPivot = none)
     (v : Vector c.Index) : c.differential.d v = zero := by
   apply c.differential_eq_zero_of_columns_zero c.differential _ v
   intro s t
   rw [← c.coefficient_eq, c.coefficient_zero_of_no_pivot noneFound]
+
+/-- An additive Boolean-valued functional is determined by its values on the basis. -/
+theorem evaluate_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
+    (complete : ∀ s, s ∈ nodes) (evaluate : Vector α → Bool)
+    (linear : ∀ u v, evaluate (add u v) = (evaluate u ^^ evaluate v)) (v : Vector α) :
+    evaluate v = sum nodes (fun s => v s && evaluate (basis s)) := by
+  have onZero : evaluate zero = false := by
+    have h := linear zero zero
+    simpa using h
+  have sums (list : List α) (f : α → Vector α) :
+      evaluate (sumVectors list f) = sum list (fun s => evaluate (f s)) := by
+    induction list with
+    | nil => exact onZero
+    | cons s list ih => rw [sumVectors_cons, linear, ih, Linearization.sum_cons]
+  have h := congrArg evaluate (sum_of_basis nodes nd complete v).symm
+  rw [h, sums]
+  apply Linearization.sum_congr
+  intro s _
+  cases eq : v s <;> simp [onZero]
+
+/-- A linear differential on this finite basis vanishes if all its columns vanish. -/
+theorem differential_eq_zero_of_zero_columns (c : FiniteComplex) (d : Complex c.Index)
+    (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by
+  funext t
+  rw [differential_columns c.nodes c.nodup c.complete]
+  simp [columns, zero]
+
+theorem differential_eq_zero_of_no_pivot (c : FiniteComplex) (noneFound : c.findPivot = none)
+    (v : Vector c.Index) : c.differential.d v = zero :=
+  c.differential_eq_zero_of_zero_columns c.differential (fun s t =>
+    (c.coefficient_eq s t).symm.trans (c.coefficient_zero_of_no_pivot noneFound s t)) v
 
 private theorem lookup_map_present [DecidableEq α] (nodes : List α) (f : α → β)
     {x : α} (member : x ∈ nodes) :
@@ -313,7 +343,7 @@ structure NormalForm (input : FiniteComplex) where
   pivots : Nat
   basisSize : terminal.nodes.length + 2 * pivots = input.nodes.length
 
-private def reduceWithin (fuel : Nat) (c : FiniteComplex)
+def reduceWithin (fuel : Nat) (c : FiniteComplex)
     (bound : c.nodes.length ≤ fuel) : NormalForm c :=
   match h : c.findPivot with
   | none =>

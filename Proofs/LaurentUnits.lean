@@ -11,15 +11,6 @@ This holds for term lists containing duplicate or canceling degrees.
 
 namespace Jones.SparseLaurent
 
-private theorem nodup_eraseDups (ds : List Int) : ds.eraseDups.Nodup := by
-  cases ds with
-  | nil => simp
-  | cons d ds =>
-    rw [List.eraseDups_cons, List.nodup_cons]
-    exact ⟨by simp, nodup_eraseDups _⟩
-termination_by ds.length
-decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le _ _)
-
 private def support (p : Polynomial) : List Int :=
   (p.map Prod.fst).eraseDups.filter (fun d => coefficient p d != 0)
 

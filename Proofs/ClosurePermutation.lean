@@ -1,6 +1,6 @@
 import Proofs.DirectedCutComponents
 import Proofs.ResolutionComponents
-import Proofs.ComponentGraph
+import Proofs.GraphComponentProjection
 import Init.Data.List.Nat.Range
 import Init.Data.List.Nat.TakeDrop
 
@@ -16,7 +16,8 @@ open ComponentGraph
 def swap (i x : Nat) : Nat :=
   if x = i then i + 1 else if x = i + 1 then i else x
 
-private theorem swap_involutive (i x : Nat) : swap i (swap i x) = x := by
+/-- Swapping adjacent columns twice fixes every column. -/
+theorem swap_involutive (i x : Nat) : swap i (swap i x) = x := by
   by_cases h : x = i
   · subst x
     simp [swap]
@@ -32,13 +33,15 @@ private theorem swap_valid (i : Fin n) (x : Nat) (hx : x < n + 1) :
 def follow (indices : List (Fin n)) (x : Nat) : Nat :=
   indices.foldl (fun c i => swap i.val c) x
 
-private theorem follow_valid (indices : List (Fin n)) (x : Nat) (hx : x < n + 1) :
+/-- A strand in the braid remains within its range of columns. -/
+theorem follow_valid (indices : List (Fin n)) (x : Nat) (hx : x < n + 1) :
     follow indices x < n + 1 := by
   induction indices generalizing x with
   | nil => exact hx
   | cons i indices ih => exact ih _ (swap_valid i x hx)
 
-private theorem follow_reverse (indices : List (Fin n)) (x : Nat) :
+/-- Reading the transpositions in reverse undoes the strand permutation. -/
+theorem follow_reverse (indices : List (Fin n)) (x : Nat) :
     follow indices.reverse (follow indices x) = x := by
   induction indices generalizing x with
   | nil => rfl
@@ -173,6 +176,20 @@ private def cycleEdges (indices : List (Fin n)) : List Edge :=
 /-- The components of the permutation graph are its cycles. -/
 def SameCycle (indices : List (Fin n)) (x y : Nat) : Prop :=
   Connected (cycleEdges indices) (0, x) (0, y)
+
+/-- A predicate preserved by the strand permutation is constant on each cycle. -/
+theorem SameCycle.invariant {indices : List (Fin n)} {x y : Nat} {p : Nat → Prop}
+    (h : SameCycle indices x y) (step : ∀ a, p (follow indices a) ↔ p a) : p x ↔ p y := by
+  have preserve {a b : Vertex} (h : Connected (cycleEdges indices) a b) : p a.2 ↔ p b.2 := by
+    induction h with
+    | refl => rfl
+    | symm _ ih => exact ih.symm
+    | trans _ _ left right => exact left.trans right
+    | edge hv =>
+      obtain ⟨v, _, eq⟩ := List.mem_map.mp hv
+      cases eq
+      exact (step v).symm
+  exact preserve h
 
 private theorem connected_projects (indices : List (Fin n)) {v w : Vertex}
     (h : Connected (graphEdges indices) v w) : SameCycle indices (bottom indices v) (bottom indices w) := by
@@ -325,6 +342,16 @@ def cycleRepresentatives (indices : List (Fin n)) : List Nat :=
 /-- Count the cycles by their least columns. -/
 def cycleCount (indices : List (Fin n)) : Nat :=
   (cycleRepresentatives indices).length
+
+@[simp] theorem cycleCount_cancel (i : Fin n) (indices : List (Fin n)) :
+    cycleCount (i :: i :: indices) = cycleCount indices := by
+  have edges : cycleEdges (i :: i :: indices) = cycleEdges indices := by
+    unfold cycleEdges
+    apply List.map_congr_left
+    intro x _
+    change ((0,x),(0, follow indices (swap i.val (swap i.val x)))) = ((0,x),(0,follow indices x))
+    rw [swap_involutive]
+  simp only [cycleCount, cycleRepresentatives, sharesCycle, cycleComponents, edges]
 
 private theorem mem_cycleRepresentatives (indices : List (Fin n)) (x : Nat) :
     x ∈ cycleRepresentatives indices ↔ x < n + 1 ∧ IsCycleMinimum indices x := by
@@ -553,6 +580,59 @@ private theorem cycleGraphCount_cons (i : Fin n) (indices : List (Fin n)) :
       graphComponentCount vs (cycleEdges (i :: indices))
   rw [hCountOld, hCountNew]
   exact (swap_componentCount vs f a b nodup (cycleVertices_map indices) ha hb ne).symm
+
+private theorem cycleCount_eq_cycleGraphCount (indices : List (Fin n)) :
+    cycleCount indices = graphComponentCount (closedVertices n 0) (cycleEdges indices) := by
+  rw [← components_length_eq_cycleCount]
+  change graphComponentCount (vertices indices) (graphEdges indices) = _
+  let project (v : Vertex) : Vertex := (0,bottom indices v)
+  refine graphComponentCount_eq_of_projection _ _ _ _ (grid_nodup _ _) (closedVertices_nodup _ _)
+    (graphEdge_valid indices) (cycleEdges_valid indices) project ?_ ?_ ?_ ?_ ?_
+  · intro v hv
+    have col := (mem_grid.mp hv).2
+    exact mem_closedVertices.mpr ⟨Nat.zero_le _,Nat.le_of_lt_succ (follow_valid _ _ col)⟩
+  · rintro ⟨r,c⟩ hv
+    obtain ⟨row,col⟩ := mem_closedVertices.mp hv
+    have zero : r = 0 := by omega
+    subst r
+    exact ⟨(indices.length,c),mem_grid.mpr ⟨by dsimp; omega,by omega⟩,by
+      simp [project,(bottom_at_ends indices c).1]⟩
+  · rintro ⟨r,c⟩ hx ⟨s,d⟩ hy same
+    have eq := congrArg Prod.snd same
+    have ⟨hr,hc⟩ := mem_grid.mp hx
+    have ⟨hs,hd⟩ := mem_grid.mp hy
+    have x := vertex_to_bottom indices r c (by omega) hc
+    have y := vertex_to_bottom indices s d (by omega) hd
+    change bottom indices (r,c) = bottom indices (s,d) at eq
+    rw [eq] at x
+    exact x.trans y.symm
+  · intro e he
+    exact connected_projects indices (.edge he)
+  · intro e he
+    obtain ⟨c,hc,rfl⟩ := List.mem_map.mp he
+    have col := List.mem_range.mp hc
+    refine ⟨(indices.length,c),mem_grid.mpr ⟨by dsimp; omega,col⟩,
+      (indices.length,follow indices c),mem_grid.mpr ⟨by dsimp; omega,follow_valid _ _ col⟩,
+      by simp [project,(bottom_at_ends indices c).1],
+      by simp [project,(bottom_at_ends indices (follow indices c)).1],?_⟩
+    exact cycle_lifts indices (Connected.edge (List.mem_map.mpr ⟨c,hc,rfl⟩))
+
+/-- Inserting an initial transposition changes the cycle count by one. -/
+theorem cycleCount_cons_changes_one (i : Fin n) (indices : List (Fin n)) :
+    cycleCount (i :: indices) + 1 = cycleCount indices ∨
+      cycleCount indices + 1 = cycleCount (i :: indices) := by
+  rw [cycleCount_eq_cycleGraphCount,cycleCount_eq_cycleGraphCount]
+  exact cycleGraphCount_cons i indices
+
+/-- Equal permutations have equal cycle counts. -/
+theorem cycleCount_eq_of_follow_eq {u v : List (Fin n)} (same : ∀ c, follow u c = follow v c) :
+    cycleCount u = cycleCount v := by
+  rw [cycleCount_eq_cycleGraphCount,cycleCount_eq_cycleGraphCount]
+  simp only [cycleEdges,same]
+
+theorem cycleCount_positive (indices : List (Fin n)) : 0 < cycleCount indices := by
+  obtain ⟨_,mem,_⟩ := exists_minimum_in_cycle indices (x := 0) (by omega)
+  exact List.length_pos_of_mem mem
 
 private theorem cycleGraphCount_parity (indices : List (Fin n)) :
     graphComponentCount (closedVertices n 0) (cycleEdges indices) % 2 =

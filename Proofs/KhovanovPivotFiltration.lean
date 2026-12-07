@@ -25,7 +25,7 @@ theorem differential_filtered [DecidableEq α] (nodes : List α) (nd : nodes.Nod
     (rises : ∀ s t, d.d (basis s) t = true → degree s + shift ≤ degree t)
     {q : Int} {v : Vector α} (hv : FilteredIn degree q v) : FilteredIn degree (q+shift) (d.d v) := by
   intro t below
-  rw [Reduction.FiniteComplex.differential_from_basis nodes nd complete d v t]
+  rw [Reduction.FiniteComplex.differential_columns nodes nd complete d v t]
   rw [Linearization.sum_congr (g := fun _ => false), Linearization.sum_false]
   intro s _
   by_cases hs : degree s < q

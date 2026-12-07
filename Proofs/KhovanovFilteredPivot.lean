@@ -1,187 +1,199 @@
-import Proofs.KhovanovPivotFiltration
+import Proofs.KhovanovPivot
 
-/-!
-# Transfer a filtered deformation through the ordinary pivots
+/-! A pivot within one filtration degree preserves agreement on the first two layers. -/
 
-Every ordinary pivot joins two generators of the same quantum degree.
-It is a valid pivot for the deformation as well. The two rank-one
-matrix updates continue to agree through quantum shift one.
--/
+namespace Jones.Khovanov.Pivot
 
-namespace Jones.Khovanov.Reduction
+variable {α : Type}
 
-open Pivot
+/-- Cochains supported at levels at least `q`. -/
+def Above (grade : α → Int) (q : Int) (v : Vector α) : Prop :=
+  ∀ a, grade a < q → v a = false
 
-/-- A degree-one differential that agrees with the ordinary differential
-up to strictly quantum-raising terms of shift at least two. -/
-structure Deformation (c : FiniteComplex) where
-  total : Complex c.Index
-  columns : Matrix c.Index
-  columns_correct : ∀ s t, readEntry columns s t = total.d (basis s) t
-  homological : ∀ s t, total.d (basis s) t = true → (c.degree t).1 = (c.degree s).1 + 1
-  leading : ∀ s t, (c.degree t).2 < (c.degree s).2 + 2 →
-    total.d (basis s) t = c.coefficient s t
+/-- The subspaces of the filtration are preserved by the differential. -/
+abbrev Preserves (grade : α → Int) (d : Complex α) : Prop :=
+  ∀ {q v}, Above grade q v → Above grade q (d.d v)
 
-namespace Deformation
+/-- The differential increases a filtration by at least the given amount. -/
+abbrev RaisesFiltration (grade : α → Int) (step : Int) (d : Complex α) : Prop :=
+  ∀ {q v}, Above grade q v → Above grade (q + step) (d.d v)
 
-variable {c : FiniteComplex} (deformation : Deformation c)
+/-- The two differential operators agree in the first two filtration layers. -/
+abbrev Agree (grade : α → Int) (d₀ d₁ : Complex α) : Prop :=
+  ∀ {q v}, Above grade q v → ∀ a, grade a < q + 2 → d₀.d v a = d₁.d v a
 
-def coefficient (s t : c.Index) : Bool := readEntry deformation.columns s t
+abbrev RaisesDegree (grade : α → Int) (d : Complex α) : Prop :=
+  ∀ {p v}, supportedIn grade p v → supportedIn grade (p + 1) (d.d v)
 
-theorem coefficient_eq (s t : c.Index) :
-    deformation.coefficient s t = deformation.total.d (basis s) t :=
-  deformation.columns_correct s t
+namespace Complex
 
-private theorem ordinary_zero_below (s t : c.Index) (below : (c.degree t).2 < (c.degree s).2) :
-    c.coefficient s t = false := by
-  apply Bool.eq_false_iff.mpr
-  intro h
-  have same := congrArg Prod.snd (c.degree_of_nonzero h)
-  change (c.degree t).2 = (c.degree s).2 at same
-  omega
+def zeroClass (d : Complex α) : d.Homology := Quotient.mk _ ⟨zero, d.map_zero⟩
 
-theorem zero_below (s t : c.Index) (below : (c.degree t).2 < (c.degree s).2) :
-    deformation.total.d (basis s) t = false := by
-  rw [deformation.leading s t (by omega), ordinary_zero_below s t below]
+/-- This homology class admits a cycle in the specified degree. -/
+def classInDegree (d : Complex α) (grade : α → Int) (p : Int) (h : d.Homology) : Prop :=
+  ∃ v : d.Cycle, supportedIn grade p v.val ∧ Quotient.mk _ v = h
 
-private theorem filtered {q : Int} {v : Vector c.Index}
-    (hv : FilteredIn (fun s => (c.degree s).2) q v) :
-    FilteredIn (fun s => (c.degree s).2) q (deformation.total.d v) := by
-  have next := differential_filtered c.nodes c.nodup c.complete deformation.total
-    (fun s => (c.degree s).2) 0 (fun s t nonzero => by
-      by_cases h : (c.degree s).2 ≤ (c.degree t).2
-      · simpa using h
-      · have zero := deformation.zero_below s t (by omega)
-        rw [zero] at nonzero
-        contradiction) hv
-  simpa using next
+/-- This homology class admits a cycle at or above the specified filtration level. -/
+def classAbove (d : Complex α) (grade : α → Int) (q : Int) (h : d.Homology) : Prop :=
+  ∃ v : d.Cycle, Above grade q v.val ∧ Quotient.mk _ v = h
 
-private theorem pivot_quantum (e : Entry c.differential) :
-    (c.degree e.target).2 = (c.degree e.source).2 := by
-  have h := congrArg Prod.snd (c.degree_of_nonzero ((c.coefficient_eq _ _).trans e.nonzero))
-  exact h
+end Complex
 
-private theorem pivot_homological (e : Entry c.differential) :
-    (c.degree e.target).1 = (c.degree e.source).1 + 1 :=
-  congrArg Prod.fst (c.degree_of_nonzero ((c.coefficient_eq _ _).trans e.nonzero))
+theorem basis_above [DecidableEq α] (grade : α → Int) (a : α) :
+    Above grade (grade a) (basis a) := by
+  intro b lt
+  have ne : a ≠ b := fun eq => (Int.lt_irrefl _) (eq ▸ lt)
+  simp [basis, ne]
 
-/-- The deformation has the same nonzero coefficient at each ordinary pivot. -/
-def liftPivot (e : Entry c.differential) : Entry deformation.total where
-  source := e.source
-  target := e.target
-  distinct := e.distinct
-  nonzero := by
-    rw [deformation.leading _ _ (by have same := pivot_quantum e; omega), c.coefficient_eq]
-    exact e.nonzero
+namespace Entry
 
-private theorem cross_leading (e : Entry c.differential) (s t : c.Index)
-    (near : (c.degree t).2 < (c.degree s).2 + 2) :
-    (deformation.total.d (basis s) e.target && deformation.total.d (basis e.source) t) =
-      (c.coefficient s e.target && c.coefficient e.source t) := by
-  have same := pivot_quantum e
-  by_cases incoming : (c.degree e.target).2 < (c.degree s).2 + 2
-  · rw [deformation.leading s e.target incoming]
-    by_cases outgoing : (c.degree t).2 < (c.degree e.source).2 + 2
-    · rw [deformation.leading e.source t outgoing]
-    · have h := ordinary_zero_below s e.target (by omega)
-      simp [h]
-  · have below : (c.degree t).2 < (c.degree e.source).2 := by omega
-    rw [deformation.zero_below e.source t below, ordinary_zero_below e.source t below]
-    simp
+variable [DecidableEq α] {d₀ d₁ : Complex α} (e : Entry d₀) {grade : α → Int}
 
-private def update (e : Entry c.differential) (s t : e.Surviving) : Bool :=
-  deformation.coefficient s.val t.val ^^
-    (deformation.coefficient s.val e.target && deformation.coefficient e.source t.val)
+/-- The pivot on the associated graded also occurs in the filtered differential. -/
+def onFiltered (same : grade e.source = grade e.target) (agree : Agree grade d₀ d₁) : Entry d₁ :=
+  ⟨e.source, e.target, e.distinct, by
+    rw [← agree (basis_above grade e.source) e.target (by omega)]
+    exact e.nonzero⟩
 
-private theorem update_correct (e : Entry c.differential) (s t : e.Surviving) :
-    deformation.update e s t = (deformation.liftPivot e).reduced.d (basis s) t := by
-  unfold update
-  simp only [deformation.coefficient_eq]
-  exact ((deformation.liftPivot e).reduced_coefficient s t).symm
+private theorem extend_above {q : Int} {v : Vector e.Surviving}
+    (support : Above (fun a : e.Surviving => grade a.val) q v) : Above grade q (e.extend v) := by
+  intro a below
+  unfold extend
+  split
+  · exact support _ below
+  · rfl
 
-/-- Cancel the same pivot in both complexes. The filtration and its
-leading differential are preserved by the two matrix updates. -/
-def remove (e : Entry c.differential) : Deformation (c.remove e) where
-  total := (deformation.liftPivot e).reduced
-  columns := FiniteComplex.cache (c.remove e).nodes (deformation.update e)
-  columns_correct := fun s t =>
-    (FiniteComplex.cache_correct _ _ (c.remove e).complete s t).trans (deformation.update_correct e s t)
-  homological := by
-    intro s t h
-    change (c.degree t.val).1 = (c.degree s.val).1 + 1
-    have matrix := ((deformation.liftPivot e).reduced_coefficient s t).symm.trans h
-    by_cases direct : deformation.total.d (basis s.val) t.val = true
-    · exact deformation.homological s.val t.val direct
-    · have absent : deformation.total.d (basis s.val) t.val = false := Bool.eq_false_iff.mpr direct
-      rw [absent, Bool.false_xor, Bool.and_eq_true] at matrix
-      have inDegree := deformation.homological s.val e.target matrix.1
-      have outDegree := deformation.homological e.source t.val matrix.2
-      have pivot := pivot_homological e
-      omega
-  leading := by
-    intro s t near
-    refine ((deformation.liftPivot e).reduced_coefficient s t).trans ?_
-    change (deformation.total.d (basis s.val) t.val ^^
-      (deformation.total.d (basis s.val) e.target && deformation.total.d (basis e.source) t.val)) =
-        (c.remove e).coefficient s t
-    rw [deformation.leading s.val t.val near, deformation.cross_leading e s.val t.val near]
-    exact (c.remove_coefficient e s t).symm
+/-- Canceling a pivot within one filtration level preserves the filtration. -/
+theorem reduced_preserves (same : grade e.source = grade e.target) (keep : Preserves grade d₀) :
+    Preserves (fun a : e.Surviving => grade a.val) e.reduced := by
+  intro q v support a below
+  change grade a.val < q at below
+  have input := e.extend_above support
+  rw [e.reduced_apply]
+  change ((d₀.d (e.extend v) a.val) ^^
+    (d₀.d (e.extend v) e.target && d₀.d (basis e.source) a.val)) = false
+  rw [keep input a.val below, Bool.false_xor]
+  by_cases targetBelow : grade e.target < q
+  · rw [keep input e.target targetBelow, Bool.false_and]
+  · have aBelow : grade a.val < grade e.source := by omega
+    rw [keep (basis_above grade e.source) a.val aBelow, Bool.and_false]
 
-/-- A comparison of the deformed homologies along an ordinary pivot path. -/
-structure Transfer {c : FiniteComplex} (initial : Deformation c) (terminal : FiniteComplex) where
-  result : Deformation terminal
-  lift : result.total.Homology → initial.total.Homology
-  lower : initial.total.Homology → result.total.Homology
-  lift_lower : ∀ h, lift (lower h) = h
-  lower_lift : ∀ h, lower (lift h) = h
-  lift_filtered : ∀ {q h}, result.total.classFiltered (fun s => (terminal.degree s).2) q h →
-    initial.total.classFiltered (fun s => (c.degree s).2) q (lift h)
-  lower_filtered : ∀ {q h}, initial.total.classFiltered (fun s => (c.degree s).2) q h →
-    result.total.classFiltered (fun s => (terminal.degree s).2) q (lower h)
-  lower_homological : ∀ (weight : Int) {q h},
-    initial.total.classFiltered (fun s => weight * (c.degree s).1) q h →
-    result.total.classFiltered (fun s => weight * (terminal.degree s).1) q (lower h)
-  lower_zero : lower initial.total.zeroClass = result.total.zeroClass
+/-- A pivot of minimum filtration increase preserves that lower bound. -/
+theorem reduced_raises_filtration {step : Int}
+    (gap : grade e.target - grade e.source ≤ step) (shift : RaisesFiltration grade step d₀) :
+    RaisesFiltration (fun a : e.Surviving => grade a.val) step e.reduced := by
+  intro q v support a below
+  change grade a.val < q + step at below
+  have input := e.extend_above support
+  rw [e.reduced_apply]
+  change ((d₀.d (e.extend v) a.val) ^^
+    (d₀.d (e.extend v) e.target && d₀.d (basis e.source) a.val)) = false
+  rw [shift input a.val below, Bool.false_xor]
+  by_cases targetBelow : grade e.target < q + step
+  · rw [shift input e.target targetBelow, Bool.false_and]
+  · have aBelow : grade a.val < grade e.source + step := by omega
+    rw [shift (basis_above grade e.source) a.val aBelow, Bool.and_false]
 
-/-- Follow the original exact reducer's pivots on the filtered deformation. -/
-def transfer {initial terminal : FiniteComplex} : (path : PivotPath initial terminal) →
-    (deformation : Deformation initial) → Transfer deformation terminal
-  | .refl _, deformation => ⟨deformation, id, id, fun _ => rfl, fun _ => rfl,
-      fun h => h, fun h => h, fun _ {_ _} h => h, rfl⟩
-  | .step e tail, deformation =>
-    let pivot := deformation.liftPivot e
-    let rest := transfer tail (deformation.remove e)
-    { result := rest.result
-      lift := fun x => pivot.onHomology (rest.lift x)
-      lower := fun x => rest.lower (pivot.fromHomology x)
-      lift_lower := fun x =>
-        (congrArg pivot.onHomology (rest.lift_lower (pivot.fromHomology x))).trans
-          (pivot.onHomology_fromHomology x)
-      lower_lift := fun x =>
-        (congrArg rest.lower (pivot.fromHomology_onHomology (rest.lift x))).trans (rest.lower_lift x)
-      lift_filtered := fun h => pivot.onHomology_filtered (fun s => (initial.degree s).2) 0
-        (by rw [Int.add_zero]; exact pivot_quantum e)
-        (fun h => by simpa only [Int.add_zero] using deformation.filtered h) (rest.lift_filtered h)
-      lower_filtered := fun h => rest.lower_filtered (pivot.fromHomology_filtered (fun s => (initial.degree s).2) 0
-        (by rw [Int.add_zero]; exact pivot_quantum e)
-        (fun h => by simpa only [Int.add_zero] using deformation.filtered h) h)
-      lower_homological := fun weight {_ _} h => rest.lower_homological weight
-        (pivot.fromHomology_homologicalFiltered (fun s => (initial.degree s).1)
-          initial.nodes initial.nodup initial.complete deformation.homological weight h)
-      lower_zero := (congrArg rest.lower pivot.fromHomology_zero).trans rest.lower_zero }
-termination_by structural path => path
+private theorem h_lowers_filtration {q step : Int} {v : Vector α}
+    (gap : grade e.target - grade e.source ≤ step) (support : Above grade (q + step) v) :
+    Above grade q (e.h v) := by
+  intro a below
+  by_cases eq : a = e.source
+  · subst a
+    have targetBelow : grade e.target < q + step := by omega
+    simp [Entry.h, scale, support _ targetBelow]
+  · simp [Entry.h, scale, basis, Ne.symm eq]
 
-/-- Once the ordinary differential vanishes, every nonzero surviving
-entry joins adjacent homological degrees and raises quantum degree by
-at least two. -/
-theorem rising_of_ordinary_zero (ordinaryZero : ∀ v, c.differential.d v = zero)
-    {s t : c.Index} (nonzero : deformation.total.d (basis s) t = true) :
-    (c.degree t).1 = (c.degree s).1 + 1 ∧ (c.degree s).2 + 2 ≤ (c.degree t).2 := by
-  refine ⟨deformation.homological s t nonzero, ?_⟩
-  by_cases near : (c.degree t).2 < (c.degree s).2 + 2
-  · rw [deformation.leading s t near, c.coefficient_eq, ordinaryZero] at nonzero
-    contradiction
-  · omega
+private theorem project_above {q step : Int} {v : Vector α}
+    (gap : grade e.target - grade e.source ≤ step) (shift : RaisesFiltration grade step d₀)
+    (support : Above grade q v) : Above grade q (e.project v) := by
+  have hl : Above grade (q - step) (e.h v) := e.h_lowers_filtration gap
+    (by simpa only [Int.sub_add_cancel] using support)
+  have left : Above grade q (d₀.d (e.h v)) := by simpa only [Int.sub_add_cancel] using shift hl
+  have right : Above grade q (e.h (d₀.d v)) := e.h_lowers_filtration gap (shift support)
+  intro a below
+  simp [Entry.project, add, support a below, left a below, right a below]
 
-end Deformation
-end Jones.Khovanov.Reduction
+theorem retract_above {q step : Int} {v : Vector α}
+    (gap : grade e.target - grade e.source ≤ step) (shift : RaisesFiltration grade step d₀)
+    (support : Above grade q v) : Above (fun a : e.Surviving => grade a.val) q (e.retract v) :=
+  fun a ha => e.project_above gap shift support a.val ha
+
+/-- Cancellation at the least available filtration increase induces a filtered map on homology. -/
+theorem fromHomology_above {step q : Int} (gap : grade e.target - grade e.source ≤ step)
+    (shift : RaisesFiltration grade step d₀) {h : d₀.Homology} (support : d₀.classAbove grade q h) :
+    e.reduced.classAbove (fun a : e.Surviving => grade a.val) q (e.fromHomology h) := by
+  obtain ⟨u, hu, rfl⟩ := support
+  refine ⟨⟨e.retract u.val, ?_⟩, fun a ha => e.project_above gap shift hu a.val ha, rfl⟩
+  rw [← e.retract_chain, u.property, e.retract_zero]
+
+theorem onHomology_above {step q : Int} (gap : grade e.target - grade e.source ≤ step)
+    (shift : RaisesFiltration grade step d₀) {h : e.reduced.Homology}
+    (support : e.reduced.classAbove (fun a : e.Surviving => grade a.val) q h) :
+    d₀.classAbove grade q (e.onHomology h) := by
+  obtain ⟨u, hu, rfl⟩ := support
+  refine ⟨⟨e.inclusion u.val, ?_⟩, e.project_above gap shift (e.extend_above hu), rfl⟩
+  rw [← e.include_chain, u.property, e.inclusion_zero]
+
+theorem classAbove_cancel_iff {step q : Int} (gap : grade e.target - grade e.source ≤ step)
+    (shift : RaisesFiltration grade step d₀) (h : d₀.Homology) :
+    d₀.classAbove grade q h ↔ e.reduced.classAbove (fun a : e.Surviving => grade a.val) q (e.fromHomology h) := by
+  refine ⟨e.fromHomology_above gap shift, fun support => ?_⟩
+  have lifted := e.onHomology_above gap shift support
+  rw [e.onHomology_fromHomology] at lifted
+  exact lifted
+
+/-- Cancellation of a pair in adjacent chain degrees retains the degree-one differential. -/
+theorem reduced_raises_degree (adjacent : grade e.target = grade e.source + 1)
+    (shift : RaisesDegree grade d₀) : RaisesDegree (fun a : e.Surviving => grade a.val) e.reduced := by
+  intro p v hv
+  have undo (q : Int) : (q - 1) + 1 = q := by omega
+  have undo' (q : Int) : (q + 1) - 1 = q := by omega
+  have back : grade e.source = grade e.target - 1 := by omega
+  have included := e.inclusion_supported grade (· + 1) (· - 1) undo undo' back shift hv
+  exact e.retract_supported grade (· + 1) (· - 1) undo undo' back shift (shift included)
+
+theorem fromHomology_zeroClass : e.fromHomology d₀.zeroClass = e.reduced.zeroClass := by
+  apply congrArg (Quotient.mk _)
+  exact Subtype.ext e.retract_zero
+
+theorem fromHomology_degree (adjacent : grade e.target = grade e.source + 1)
+    (shift : RaisesDegree grade d₀) {p : Int} {h : d₀.Homology}
+    (support : d₀.classInDegree grade p h) :
+    e.reduced.classInDegree (fun a : e.Surviving => grade a.val) p (e.fromHomology h) := by
+  obtain ⟨u, hu, rfl⟩ := support
+  have undo (q : Int) : (q - 1) + 1 = q := by omega
+  have undo' (q : Int) : (q + 1) - 1 = q := by omega
+  have back : grade e.source = grade e.target - 1 := by omega
+  refine ⟨⟨e.retract u.val, ?_⟩, e.retract_supported grade (· + 1) (· - 1) undo undo' back shift hu, rfl⟩
+  rw [← e.retract_chain, u.property, e.retract_zero]
+
+/-- After canceling the same pivot in both complexes, the new differentials
+still agree in the first two filtration layers. -/
+theorem reduced_agree (same : grade e.source = grade e.target)
+    (keep₀ : Preserves grade d₀) (keep₁ : Preserves grade d₁) (agree : Agree grade d₀ d₁) :
+    Agree (fun a : e.Surviving => grade a.val) e.reduced (e.onFiltered same agree).reduced := by
+  intro q v support a below
+  let e₁ := e.onFiltered same agree
+  have input := e.extend_above support
+  change grade a.val < q + 2 at below
+  calc
+    e.reduced.d v a = _ := congrFun (e.reduced_apply v) a
+    _ = e₁.restrict (add (d₁.d (e₁.extend v)) (scale (d₁.d (e₁.extend v) e₁.target) (d₁.d (basis e₁.source)))) a := by
+      change ((d₀.d (e.extend v) a.val) ^^ (d₀.d (e.extend v) e.target && d₀.d (basis e.source) a.val)) =
+        ((d₁.d (e.extend v) a.val) ^^ (d₁.d (e.extend v) e.target && d₁.d (basis e.source) a.val))
+      rw [agree input a.val below]
+      by_cases targetBelow : grade e.target < q
+      · simp [keep₀ input e.target targetBelow, keep₁ input e.target targetBelow]
+      by_cases targetNear : grade e.target < q + 2
+      · have aNear : grade a.val < grade e.source + 2 := by omega
+        rw [agree input e.target targetNear, agree (basis_above grade e.source) a.val aNear]
+      · have aBelow : grade a.val < grade e.source := by omega
+        rw [keep₀ (basis_above grade e.source) a.val aBelow,
+          keep₁ (basis_above grade e.source) a.val aBelow]
+        simp
+    _ = _ := (congrFun (e₁.reduced_apply v) a).symm
+
+end Entry
+
+end Jones.Khovanov.Pivot

@@ -1,4 +1,4 @@
-import Proofs.KhovanovFilteredPivot
+import Proofs.KhovanovDeformationTransfer
 import Init.Data.List.MinMaxOn
 
 /-!
@@ -98,7 +98,7 @@ private theorem zero_of_no_pivot (noneFound : c.minimumPivot = none) (v : Vector
     rw [noneFound] at existsEntry
     contradiction
   funext t
-  simp [FiniteComplex.differential_from_basis c.nodes c.nodup c.complete c.total v t, columns, zero]
+  simp [FiniteComplex.differential_columns c.nodes c.nodup c.complete c.total v t, columns, zero]
 
 private def update (e : Entry c.total) (s t : e.Surviving) : Bool :=
   c.coefficient s.val t.val ^^ (c.coefficient s.val e.target && c.coefficient e.source t.val)

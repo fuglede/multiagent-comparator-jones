@@ -91,7 +91,7 @@ private theorem labelings_degree_count (cs : Components) (q : Int) :
       simp only [hWeight, labelWeight, Bool.false_eq_true, ite_false, ite_true, Int.sub_neg]
       rw [ih, ih]
 
-private theorem closedComponents_nodup (rows : ResolvedRows n) :
+theorem closedComponents_nodup (rows : ResolvedRows n) :
     (closedComponents rows).Nodup := by
   have hn := (closedComponents_flatten_perm rows).nodup_iff.mpr (closedVertices_nodup _ _)
   refine List.Pairwise.imp_of_mem ?_ (List.pairwise_flatten.mp hn).2
@@ -100,7 +100,8 @@ private theorem closedComponents_nodup (rows : ResolvedRows n) :
   obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil a (closedComponents_nonempty ha)
   exact separate v hv v hv rfl
 
-private theorem markedCount_closedComponents (rows : ResolvedRows n) :
+/-- Exactly one closed circle contains the reduction mark. -/
+theorem markedCount_closedComponents (rows : ResolvedRows n) :
     (closedComponents rows).countP (·.contains mark) = 1 := by
   let cs := closedComponents rows
   obtain ⟨c, hc, hm, only⟩ := marked_vertex_unique_block rows
@@ -146,10 +147,9 @@ private theorem eq_of_same_circle {l : Labeling} (nd : (l.map Prod.fst).Nodup)
   subst j
   exact hpi.symm.trans hqj
 
-theorem vertexColor_of_circle (rows : ResolvedRows n) {l : Labeling}
-    (hl : l ∈ labelings (closedComponents rows)) {p : List Vertex × Bool}
+theorem vertexColor_of_circle_of_projection (rows : ResolvedRows n) {l : Labeling}
+    (hProjection : l.map Prod.fst = closedComponents rows) {p : List Vertex × Bool}
     (hp : p ∈ l) {v : Vertex} (hv : v ∈ p.1) : vertexColor l v = p.2 := by
-  have hProjection := ((mem_labelings_iff _ _).mp hl).1
   have nd : (l.map Prod.fst).Nodup := hProjection ▸ closedComponents_nodup rows
   have hFlat := (closedComponents_flatten_perm rows).nodup_iff.mpr (closedVertices_nodup _ _)
   apply Bool.eq_iff_iff.mpr
@@ -163,6 +163,11 @@ theorem vertexColor_of_circle (rows : ResolvedRows n) {l : Labeling}
     simpa only [eq_of_same_circle nd hp hq he] using hx
   · intro hx
     exact ⟨p, hp, Bool.and_eq_true_iff.mpr ⟨List.contains_iff_mem.mpr hv, hx⟩⟩
+
+theorem vertexColor_of_circle (rows : ResolvedRows n) {l : Labeling}
+    (hl : l ∈ labelings (closedComponents rows)) {p : List Vertex × Bool}
+    (hp : p ∈ l) {v : Vertex} (hv : v ∈ p.1) : vertexColor l v = p.2 :=
+  vertexColor_of_circle_of_projection rows ((mem_labelings_iff _ _).mp hl).1 hp hv
 
 /-- Encoding a labeled resolution assigns the same label to all vertices on a circle. -/
 theorem vertexColor_constant (rows : ResolvedRows n) {l : Labeling}
@@ -217,10 +222,9 @@ theorem readColor_mem (rows : ResolvedRows n) {color : Vertex → Bool}
   have path := (closedComponents_connected rows hcGrid).mp ⟨c, hc, head, hm⟩
   exact (constant path).trans marked
 
-theorem readColor_vertexColor (rows : ResolvedRows n) {l : Labeling}
-    (hl : l ∈ labelings (closedComponents rows)) :
+theorem readColor_vertexColor_of_projection (rows : ResolvedRows n) {l : Labeling}
+    (hp : l.map Prod.fst = closedComponents rows) :
     readColor (closedComponents rows) (vertexColor l) = l := by
-  have hp := ((mem_labelings_iff _ _).mp hl).1
   unfold readColor
   rw [← hp, List.map_map]
   calc
@@ -229,8 +233,13 @@ theorem readColor_vertexColor (rows : ResolvedRows n) {l : Labeling}
       intro p h
       have hc : p.1 ∈ closedComponents rows := hp ▸ List.mem_map_of_mem h
       have head := headD_mem_of_ne_nil (closedComponents_nonempty hc)
-      exact Prod.ext rfl (vertexColor_of_circle rows hl h head)
+      exact Prod.ext rfl (vertexColor_of_circle_of_projection rows hp h head)
     _ = l := List.map_id l
+
+theorem readColor_vertexColor (rows : ResolvedRows n) {l : Labeling}
+    (hl : l ∈ labelings (closedComponents rows)) :
+    readColor (closedComponents rows) (vertexColor l) = l :=
+  readColor_vertexColor_of_projection rows ((mem_labelings_iff _ _).mp hl).1
 
 theorem vertexColor_readColor (rows : ResolvedRows n) {color : Vertex → Bool}
     (constant : ∀ {x y}, Connected (closedEdges rows) x y → color x = color y)

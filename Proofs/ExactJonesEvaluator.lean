@@ -1,4 +1,5 @@
-import Proofs.SparseLaurent
+import Proofs.LaurentAtOne
+import Proofs.KhovanovEuler
 import Std.Data.HashMap
 
 /-!
@@ -51,16 +52,37 @@ theorem referencePolynomial_correct (b : Braid) (e : Int) :
   rw [h]
   rfl
 
+private theorem valueAtOne_foldResolved (states : List (List (Fin n × Routing) × Int))
+    (p : Polynomial) :
+    valueAtOne (states.foldl addResolved p) =
+      valueAtOne p + (states.map fun (rows, _) => (-2 : Int) ^ (componentCount rows - 1)).sum := by
+  induction states generalizing p with
+  | nil => simp
+  | cons state states ih =>
+    obtain ⟨rows, exp⟩ := state
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih, addResolved, valueAtOne_addShift,
+      valueAtOne_loopPolynomial, Int.one_mul, Int.add_assoc]
+
+/-- Evaluation of the exact state sum at one, before reducing its
+sum of loop weights using the routing relation. -/
+theorem referencePolynomial_valueAtOne (b : Braid) :
+    valueAtOne (referencePolynomial b) =
+      Khovanov.paritySign (Khovanov.writhe b.word) *
+        ((bracketStates b.word).map fun (rows, _) => (-2 : Int) ^ (componentCount rows - 1)).sum := by
+  simp only [referencePolynomial, normalize, valueAtOne_addShift, valueAtOne_foldResolved, valueAtOne_nil, Int.zero_add]
+  rfl
+
 /-- On `n` strands, endpoints `0,…,n-1` are on the top boundary and
 `n,…,2n-1` on the current boundary. Each entry is its endpoint's partner. -/
-private abbrev Matching := Array Nat
+abbrev Matching := Array Nat
 
-private def identityMatching (n : Nat) : Matching :=
+/-- Pair the top and current endpoints in each column. -/
+def identityMatching (n : Nat) : Matching :=
   (List.range n).toArray.map (· + n) ++ (List.range n).toArray
 
 /-- Cap the two current endpoints and replace them by the new cup. A cap
 on existing partners closes a loop. Otherwise their partners are joined. -/
-private def addCup (matching : Matching) (n i : Nat) : Matching × Bool :=
+def addCup (matching : Matching) (n i : Nat) : Matching × Bool :=
   let a := n+i
   let b := a+1
   let p := matching[a]!
@@ -70,31 +92,44 @@ private def addCup (matching : Matching) (n i : Nat) : Matching × Bool :=
     let matching := (matching.set! p q).set! q p
     ((matching.set! a b).set! b a, false)
 
+/-- Each pair initially carries the index of its smaller endpoint. -/
+def matchingLabels (matching : Matching) : Array Nat :=
+  matching.mapIdx (fun i partner => min i partner)
+
+/-- Merge the labels at the ends of one closure edge. -/
+def mergeClosureColumn (n : Nat) (labels : Array Nat) (i : Nat) : Array Nat :=
+  let top := labels[i]!
+  let bottom := labels[n+i]!
+  if top = bottom then labels
+  else labels.map (fun label => if label = bottom then top else label)
+
 /-- The labels initially identify the matching edges. Each closure edge
 merges two labels, leaving one distinct label per closed component. -/
-private def closureCircles (matching : Matching) (n : Nat) : Nat :=
-  let labels := matching.mapIdx (fun i partner => min i partner)
-  let labels := (List.range n).foldl (fun labels i =>
-    let top := labels[i]!
-    let bottom := labels[n+i]!
-    if top = bottom then labels
-    else labels.map (fun label => if label = bottom then top else label)) labels
+def closureCircles (matching : Matching) (n : Nat) : Nat :=
+  let labels := (List.range n).foldl (mergeClosureColumn n) (matchingLabels matching)
   labels.toList.eraseDups.length
 
-private abbrev Transfer := Std.HashMap Matching Polynomial
+/-- Laurent weights indexed by their current boundary matching. -/
+abbrev Transfer := Std.HashMap Matching Polynomial
 
-private def addState (states : Transfer) (matching : Matching) (p : Polynomial) (shift : Int) :
+/-- Add a shifted Laurent weight to the indicated matching. -/
+def addState (states : Transfer) (matching : Matching) (p : Polynomial) (shift : Int) :
     Transfer :=
   let p := addShift (states.getD matching []) p shift 1
   if p.isEmpty then states.erase matching else states.insert matching p
 
-private def transferCrossing (states : Transfer) (c : Crossing gaps) : Transfer :=
-  states.toList.foldl (fun next (matching, p) =>
-    let s := c.sign.exponent
-    let next := addState next matching p s
-    let (cupped, loopClosed) := addCup matching (gaps+1) c.index.val
-    let cupWeight := if loopClosed then timesLoop p else p
-    addState next cupped cupWeight (-s)) ∅
+/-- Accumulate the two smoothing contributions of a single matching. -/
+def transferEntry (c : Crossing gaps) (next : Transfer) (entry : Matching × Polynomial) : Transfer :=
+  let (matching,p) := entry
+  let s := c.sign.exponent
+  let next := addState next matching p s
+  let (cupped, loopClosed) := addCup matching (gaps+1) c.index.val
+  let cupWeight := if loopClosed then timesLoop p else p
+  addState next cupped cupWeight (-s)
+
+/-- Accumulate the two smoothing contributions of every current matching. -/
+def transferCrossing (states : Transfer) (c : Crossing gaps) : Transfer :=
+  states.toList.foldl (transferEntry c) ∅
 
 /-- Evaluate via the two local smoothing operators on boundary matchings.
 Terms sharing a matching are combined before advancing the next row. -/

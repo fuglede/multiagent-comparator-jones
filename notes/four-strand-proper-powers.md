@@ -1,0 +1,281 @@
+# Proper powers of four-strand braids
+
+Lean proves that the knot closure of a proper power of a four-strand braid
+has nonunit Jones polynomial. The exponent can be any natural number
+greater than one. The seed braid may have any closure.
+
+The first Laurent trace derivative at the Burau parameter minus one is
+integral for each block. Evaluate in pairs of integers that retain the
+value and the first derivative. Multiplication of these pairs implements
+the product rule. For either block, let M be the matrix of the seed,
+A its value at minus one, and B its derivative there. Cyclicity of trace
+gives
+
+```text
+tr((M^n)')(-1) = n tr(A^(n-1) B).
+```
+
+Consequently the folded trace derivative minus the standard trace
+derivative is divisible by n. The existing first-order unit-Jones
+condition forces this difference to be 1 or -1 for a knot closure.
+Markov invariance then excludes a four-strand proper-power representative
+of any knot with unit Jones polynomial, including representatives obtained
+after changing braid width.
+
+The proof uses the Laurent trace identity from
+`four-strand-unit-constraints`. The two rational trace evaluation theorems
+share their evaluation proofs with the integer first-derivative
+specialization.
+
+Both changed modules compiled and passed targeted kernel replay on the
+pinned Lean 4.36.0 toolchain. The three public proper-power theorems use
+only Comparator-permitted axioms. The downstream four-strand modules
+rebuilt, and task lint and whitespace checks passed.
+
+## Signed full twists of powers
+
+Let p be the n-fold power of a four-strand word w, and let m be the
+integer full-twist index. Write tau for the folded trace of p at minus
+one. Lean checks that the signed twist adds the integer
+`2*m*(2-tau)` to the difference of the two trace derivatives. A knot
+with unit Jones in this family must satisfy
+
+```text
+2*m*(2-tau) = (-1)^(-(writhe(p)+1)/2)  (mod n).
+```
+
+In particular, the correction is coprime to n. The folded matrix at
+minus one has determinant one. Cayley–Hamilton gives the trace recurrence
+for its powers, so a seed trace congruent to two modulo any integer
+retains that congruence under powers. A common divisor greater than one
+of n and the seed trace minus two therefore excludes every signed
+full-twist index.
+
+For the seed `sigma_1 sigma_2 sigma_3^-1` the folded trace is two.
+Lean checks that every signed full twist of every odd proper power of
+this seed closes to a knot with Jones polynomial different from one.
+The closure permutation proof uses the exponent modulo four.
+
+The updated module compiled and passed targeted kernel replay. The
+congruence, coprimality, trace recurrence, divisor obstruction and
+mixed rotation family use only permitted axioms.
+
+## The second derivative at one
+
+Nested first jets check the second derivative of the trace of a power
+without expanding the word. The outer slope is an integer multiple of
+the exponent in the inner jet ring, so its slope is also divisible by
+the exponent. At parameter one, the folded trace of a four-strand knot
+vanishes by reciprocity and odd writhe. The unit-Jones Laurent identity
+then gives standard trace minus one and second-order equation
+`10 + 2*T3(1) + 3*T3''(1) + T2''(1) = 2*k²`, with
+`k = (writhe+1)/2` for the twisted word.
+
+For n repetitions and m signed full twists, the second derivatives of
+the untwisted traces are multiples of n, as are their first derivatives.
+The shift by `t^(4*m)` in the standard block contributes
+`-(4*m)*(4*m-1)` to its second derivative modulo n. The folded shift
+contributes zero since the folded trace at one vanishes. Using the
+writhe of the twisted word in the second-order equation gives
+
+```text
+n divides 15*((4*m)^2 - 1).
+```
+
+If n is coprime to fifteen, Lean cancels the factor fifteen. Combining
+with the first derivative at minus one also gives that n divides
+`tau*(tau-4)`, where tau is the folded trace of the untwisted power at
+minus one. In particular, Lean checks that a seventh power with knot
+closure can have unit Jones after signed full twists only when the twist
+index is two or five modulo seven.
+
+The module compiled and passed targeted kernel replay. The twist-index
+constraint, the seventh-power case, and the folded trace product
+constraint use only Comparator-permitted axioms.
+
+## The second derivative at minus one
+
+The substitution `t = -u` evaluates the same second derivative at
+`u = 1`. Combining it with the first derivative at minus one gives the
+factored cubic congruence
+
+```text
+n divides (4*v - 1)*(6*v^2 - 4*v - 1), where v = sign*m.
+```
+
+Here `sign = (-1)^(-(writhe(power)+1)/2)` is determined by the untwisted
+power. Together with the equation at one, this proves that the following
+three quantities vanish modulo n in the stated exponent range.
+
+```text
+4*m - sign
+foldedTrace(power, -1)
+writhe(twisted power) - 3*sign
+```
+
+The range allows exponents coprime to fifteen. It also allows powers of
+three and five when the exponent is either coprime to three or divisible
+by twenty-seven, and either coprime to five or divisible by twenty-five.
+For example, the conclusion applies to exponents twenty-five,
+twenty-seven, and their product. In the coprime-to-fifteen case, when
+the exponent exceeds six and the writhe lies between minus three and
+three, the only possible writhes are minus three and three.
+
+For an odd exponent in this range divisible by seven, a seed whose
+folded trace at minus one squares to two modulo seven is excluded for
+every signed twist index. The recurrence for the folded trace shows
+that its odd powers have trace congruent to either the seed trace or
+its negative modulo seven. Neither residue is zero. Lean verifies the
+obstruction for the seed `sigma_1 sigma_2^-1 sigma_3` and verifies that
+its odd powers have knot closure.
+
+Both `FourStrandProperPowers` and `FourStrandTwistedPowerResidues`
+compiled and passed targeted kernel replay. The cubic congruence,
+three simultaneous residue conditions, small-writhe consequence, and
+infinite family use only permitted axioms.
+
+## Exact writhe from Laurent coefficients
+
+For a knot closure of a signed full twist of an `n`-fold four-strand
+braid power, let `s = (-1)^(-(writhe(w^n)+1)/2)`. Lean proves that unit
+Jones forces the total writhe to equal `3*s` if any divisor `d > 1` of
+`n` meets the following conditions.
+
+- `d` does not divide 30.
+- `d` is coprime to 3 or divisible by 27.
+- `d` is coprime to 5 or divisible by 25.
+
+Two corollaries cover every exponent with a nontrivial divisor coprime
+to fifteen, and every exponent divisible by twenty-five or
+twenty-seven. The theorem needs no prior bound on the writhe.
+
+For each of the standard and folded trace polynomials, if `c_e` is the
+coefficient in degree `e`, the Euler derivative of a matrix power gives
+`n | e*c_e`. The signed full twist shifts the two trace polynomials by
+`4*m` and `6*m`. The second-derivative congruences give `d | 4*m-s`.
+Apply the shifted unit-Jones equation in degree `-s`. The three standard
+degrees reduce modulo `d` to `-2*s+1`, `-2*s`, and `-2*s-1`. Twice
+the folded degree reduces to `-5*s`. All four reduced degrees divide 30,
+so every trace contribution multiplied by 30 is divisible by `d`.
+The constant block has coefficient one. Since `d` does not divide 30,
+the degree must occur in the two-monomial unit-Jones expression. Those
+two possibilities put the writhe within two of `3*s`, and the writhe
+congruence modulo `d >= 3` gives equality.
+
+The pinned Lean 4.36.0 toolchain compiled the eight proof modules in
+this change. Targeted kernel replay also passed for the unchanged
+`FourStrandRotation` and `FourStrandSignedTwists` dependencies. The
+five public coefficient and writhe theorems use only `propext`,
+`Classical.choice`, and `Quot.sound`. Task lint and whitespace checks
+passed.
+
+## Writhe bound for every proper power
+
+Lean proves that the total writhe of a unit-Jones knot that is a signed
+full twist of a proper power on four strands lies between minus three
+and three. This holds for every exponent greater than one.
+
+When five divides the exponent, write `r = m % 5`. The first derivative
+congruence excludes `r = 0`. Use the coefficient in degree 2 if
+`r = 1` and degree `2-r` otherwise. The three shifted standard
+trace coefficients and the folded trace coefficient vanish modulo
+five. The constant block forces that degree to occur on the right,
+giving total writhe `2*r-5`.
+
+When three divides the exponent, the twist index is one or two modulo
+three. In degrees divisible by three, compare the unit-Jones
+coefficient equation with its adjacent degree in the standard trace
+shift. The surviving standard trace coefficient cancels. Modulo three
+the shifted folded trace has coefficients of the difference of two
+monomials. Their degrees are `-3` and `-k-1` in the first case, or
+`3` and `2-k` in the second, with `k = (writhe+1)/2`. If the
+degrees coincide, their equality fixes the writhe at three or minus
+three. Otherwise the folded trace has nonzero coefficients exactly at
+those two degrees modulo three. Its odd-writhe reciprocity forces their
+sum to equal the writhe, again giving three or minus three. If neither
+prime divides the exponent, the coprime-divisor theorem already
+applies with the exponent itself.
+
+The changed modules compiled and passed targeted kernel replay on the
+pinned Lean 4.36.0 toolchain. The coefficient reciprocity, the two
+prime-divisor results, and the general bound use only `propext`,
+`Classical.choice`, and `Quot.sound`. Task lint and whitespace
+checks passed.
+
+## The remaining writhe-one case
+
+Lean now confines writhe one and minus one to exponent five. Divisibility
+by three already forces writhe three or minus three. If five does not
+divide the exponent, the coprime-divisor theorem applies to the exponent
+itself. Divisibility by twenty-five also forces writhe three or minus
+three. In the remaining case, the quotient by five is coprime to fifteen,
+so the coprime-divisor theorem forces that quotient to be one.
+
+There is a separate spectral constraint at Burau parameter one-sixteenth.
+If a four-strand signed full twist of a proper power has writhe one or
+minus one, its folded trace cannot be the three-crossing unknot trace
+`1 + (-1/16)^writhe`. Together with the determinant, that value would
+give two distinct rational eigenvalues, one and `(-1/16)^writhe`. The
+seed matrix commutes with the twisted power and acts by a rational scalar
+on each of the two eigenspaces. Lean checks the argument using the
+rank-one matrices formed by subtracting each eigenvalue times the
+identity. The ratio of the two scalars, or its inverse, would give an
+odd proper root of `-1/16` in the rationals. A rational nth power has
+denominator equal to the nth power of the reduced denominator, and 16
+is never such a power for odd `n > 1`.
+
+The exact Jones evaluation at this parameter then excludes standard
+Burau trace `-241/16` at writhe one or minus one for unit-Jones signed
+proper powers. The exponent-five case remains open. A separate Lean scratch
+check found that the fixed trace window cannot supply the folded unknot
+trace by linear interpolation. At each of its four degrees, 273 times
+the folded shape coefficient equals 16 times the sum of the two standard
+shape coefficients.
+
+Targeted kernel replay passed for `FourStrandFoldedReciprocity`,
+`FourStrandTwistedPowerResidues`, and `FourStrandFoldedPowerSpectrum`
+with Lean 4.36.0. All four exponent, writhe and trace obstructions use only
+`propext`, `Classical.choice`, and `Quot.sound`. Task lint and
+whitespace checks passed.
+
+## Normalized fifth powers
+
+A unit-Jones signed proper power of writhe `s = ±1` is Markov
+equivalent to a fifth power whose seed has writhe `5*s` and whose
+outer full-twist index is `-2*s`. Lean checks centrality of the
+twelve-crossing full twist by positive Artin relations on the three
+generators and extends it to all signed words. In the exponent-five
+case, the unit-Jones residue is `s = 2*(m % 5)-5`. This makes
+`m+2*s=5*j` for an integer `j`. Moving that twist into the five
+copies replaces the seed by its twist of index `j` and gives the
+stated normalization.
+
+Modulo five, the normalized fifth power has standard trace shifted
+by `-8*s` equal to `-t^(2*s)`, and folded trace shifted by
+`-12*s` equal to `t^(3*s)-t^(-2*s)`. These identities are checked
+coefficient by coefficient. The Euler divisibility theorem kills every
+untwisted exponent outside multiples of five. In the normalized
+Jones equation the standard central degree sees only one trace term.
+The equation in the remaining folded residue class then determines the
+folded coefficients.
+
+There is an actual writhe-one example in this family. The seed
+`(sigma_1 sigma_2)^2 sigma_3` has the expected trace shape. Lean proves
+that its fifth power with two negative full twists is the unknot, by
+checking a 41-edit Markov certificate from the 49-crossing braid to
+the empty one-strand word.
+
+The normalization, trace congruences, and example compiled and passed
+targeted kernel replay using Lean 4.36.0. Their public statements
+use only Comparator-permitted axioms. Task lint and whitespace
+checks passed.
+
+The signed-power normalization was ported to the integrated proper-power
+baseline at `9c258f8`. The added theorem
+`writhe_cases_of_unitJones_signedProperPower` combines the writhe bound
+with the odd writhe of a four-strand knot closure. The port retains the
+exponent-five and Markov-normalization statements at writhe `1` and
+`-1`. Kernel replay passed for the thirteen changed Lean modules. The
+axiom audit of the writhe, exponent, normalization, and trace-residue
+statements used only the permitted axioms. Task lint and whitespace
+checks also passed.

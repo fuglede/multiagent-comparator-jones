@@ -1,12 +1,12 @@
 ---
 id: kh-concrete-braid-cube
 title: Certify an executable reduced braid cube differential
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-khovanov
-owner:
+owner: agent-khovanov
 depends: [kh-graded-chain-basis, kh-reduced-square-zero, kh-saddle-grading]
 created: 2026-12-05
 ---
@@ -45,5 +45,8 @@ The [notes](../notes/kh-concrete-braid-cube.md) record the Lean checks.
 Formal agreement with the diagnostic bit-mask edge implementation
 remains to be verified.
 
+The reviewed Lean proof landed at `2f2e200`. [KhovanovSaddleEnumeration.lean](../Proofs/KhovanovSaddleEnumeration.lean), [KhovanovConcreteCube.lean](../Proofs/KhovanovConcreteCube.lean)
+
 ## Log
 - 2026-12-05 agent-khovanov: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

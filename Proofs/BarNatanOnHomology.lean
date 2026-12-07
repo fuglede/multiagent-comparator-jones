@@ -1,5 +1,5 @@
-import Proofs.KhovanovFilteredPivot
-import Proofs.BarNatanFilteredComplex
+import Proofs.KhovanovDeformationTransfer
+import Proofs.BarNatanCanonicalClass
 
 /-!
 # Bar–Natan on the ordinary reduced braid homology basis

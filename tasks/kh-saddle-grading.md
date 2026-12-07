@@ -1,12 +1,12 @@
 ---
 id: kh-saddle-grading
 title: Prove quantum grading and marked-label preservation at a braid saddle
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: []
 created: 2026-12-05
 ---
@@ -44,5 +44,8 @@ Targeted builds, kernel replays, and the axiom audit passed. The
 [notes](../notes/kh-saddle-grading.md) record the proof, the checks,
 and the application to the executable cube under review.
 
+The reviewed Lean proof landed at `5b0bda3`. [BraidSaddleGrading.lean](../Proofs/BraidSaddleGrading.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 5b0bda3

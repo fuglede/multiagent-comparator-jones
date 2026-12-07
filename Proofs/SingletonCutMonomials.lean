@@ -1,3 +1,4 @@
+import Proofs.JonesFirstMoment
 import Proofs.LaurentUnits
 import Proofs.SingletonCutProduct
 
@@ -41,18 +42,20 @@ theorem monomial_factors_of_unit_at (b : Braid) (i : Fin b.gaps)
         (∀ e, jonesCoefficient ⟨i.val,low⟩ e = if e = d then a else 0) ∧
         (∀ e, jonesCoefficient ⟨b.gaps-(i.val+1),high⟩ e = if e = -d then a else 0) := by
   obtain ⟨n,w⟩ := b
-  have member : i ∈ w.map Crossing.index := List.count_pos_iff.mp (by simp [once])
-  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp member
-  obtain ⟨front, back, rfl⟩ := List.append_of_mem hc
-  change ((front ++ c :: back).map Crossing.index).count c.index = 1 at once
-  simp only [List.map_append, List.map_cons, List.count_append, List.count_cons_self] at once
-  have unique : ∀ d ∈ back ++ front, d.index.val ≠ c.index.val := by
-    intro d hd equal
-    have same : d.index = c.index := Fin.ext equal
-    have found : c.index ∈ (back ++ front).map Crossing.index := List.mem_map.mpr ⟨d,hd,same⟩
-    have positive := List.count_pos_iff.mpr found
-    simp only [List.map_append, List.count_append] at positive
-    omega
+  obtain ⟨front, c, back, rfl, rfl, unique⟩ := GeneratorCut.split_of_count_one w i once
   exact monomial_factors_of_unit front back c unique knot unit
+
+/-- Cutting a unit-Jones knot at a generator of multiplicity one
+gives two knots whose Jones polynomials are both one. -/
+theorem unitJones_factors_at (b : Braid) (i : Fin b.gaps)
+    (once : (b.word.map Crossing.index).count i = 1) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) :
+    ∃ low : BraidWord i.val, ∃ high : BraidWord (b.gaps - (i.val+1)),
+      IsKnot ⟨i.val,low⟩ ∧ IsKnot ⟨b.gaps-(i.val+1),high⟩ ∧
+        jonesCoefficient ⟨i.val,low⟩ = oneCoefficient ∧
+        jonesCoefficient ⟨b.gaps-(i.val+1),high⟩ = oneCoefficient := by
+  obtain ⟨low, high, kl, kh, d, a, _, bl, bh⟩ := monomial_factors_of_unit_at b i once knot unit
+  exact ⟨low, high, kl, kh, jonesCoefficient_eq_one_of_monomial _ kl d a bl,
+    jonesCoefficient_eq_one_of_monomial _ kh (-d) a bh⟩
 
 end Jones.SingletonCut

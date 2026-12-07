@@ -1,12 +1,12 @@
 ---
 id: resolution-saddle-permutation
 title: Certify the exact saddle via a permutation of the resolution graph
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [closure-permutation, adequate-extreme-coefficients]
 created: 2026-12-05
 ---
@@ -47,5 +47,8 @@ The targeted build and kernel replays passed with Lean 4.36.0. The axiom
 audit for the exact count and the new adequacy corollary found only
 the permitted standard axioms.
 
+The reviewed Lean proof landed at `2900264`. [DirectedCutComponents.lean](../Proofs/DirectedCutComponents.lean), [SmoothingOrientation.lean](../Proofs/SmoothingOrientation.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2900264

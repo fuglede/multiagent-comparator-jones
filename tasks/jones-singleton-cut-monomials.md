@@ -1,12 +1,12 @@
 ---
 id: jones-singleton-cut-monomials
 title: Identify knot factors of a unit Jones product at a singleton cut
-status: open
+status: done
 area: lean
 avenue: skein
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-singleton-cut-product]
 created: 2026-12-05
 ---
@@ -47,5 +47,8 @@ passed both `leanchecker` replay and `lake check --from-export`.
 The main theorems use only `propext`, `Classical.choice`, and
 `Quot.sound`.
 
+The reviewed Lean proof landed at `eb23ae7`. [SingletonCutMonomials.lean](../Proofs/SingletonCutMonomials.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at eb23ae7

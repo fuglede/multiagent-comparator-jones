@@ -13,10 +13,11 @@ namespace Jones.SmoothingBlockReduction
 
 open ComponentGraph ResolutionComponents
 
-private def connectedCheck (vertices : List Vertex) (edges : List Edge) (x y : Vertex) : Bool :=
+/-- Compute whether two vertices lie in the same component of a finite graph. -/
+def connectedCheck (vertices : List Vertex) (edges : List Edge) (x y : Vertex) : Bool :=
   (edges.foldl joinComponents (singletons vertices)).any fun b => b.contains x && b.contains y
 
-private theorem connectedCheck_spec (vertices : List Vertex) (edges : List Edge)
+theorem connectedCheck_spec (vertices : List Vertex) (edges : List Edge)
     (nodup : vertices.Nodup) (valid : ∀ e ∈ edges, e.1 ∈ vertices ∧ e.2 ∈ vertices)
     {x y : Vertex} (hx : x ∈ vertices) :
     connectedCheck vertices edges x y = true ↔ Connected edges x y := by
