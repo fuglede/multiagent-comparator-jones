@@ -254,24 +254,6 @@ private theorem allows_thresholdList (es : List (Option Nat)) (j : Nat) :
     rw [List.foldr_cons,allows_minimumThreshold,ih]
     simp
 
-theorem eq_of_allows_iff {a b : Option Nat} (agree : ∀ j, Allows a j ↔ Allows b j) : a = b := by
-  cases a with
-  | none =>
-    cases b with
-    | none => rfl
-    | some k =>
-      have impossible : k+1 ≤ k := (agree (k+1)).mp trivial
-      omega
-  | some k =>
-    cases b with
-    | none =>
-      have impossible : k+1 ≤ k := (agree (k+1)).mpr trivial
-      omega
-    | some l =>
-      have kl : k ≤ l := (agree k).mp (Nat.le_refl k)
-      have lk : l ≤ k := (agree l).mpr (Nat.le_refl l)
-      rw [Nat.le_antisymm kl lk]
-
 /-- Compute the threshold by solving only support components that
 meet a nonzero right-hand side. -/
 def componentThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
@@ -289,6 +271,16 @@ theorem componentThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r
   · intro h k hk
     obtain ⟨B,active,rfl⟩ := List.mem_map.mp hk
     exact (threshold_valid j ..).mp (h B active)
+
+/-- Compute the threshold by contracting odd pivots in each active component first. -/
+def componentOddPairThreshold (a : Fin r → Fin c → Int) (b : Fin r → Int) : Option Nat :=
+  ((activeSupportBlocks a b).map fun B =>
+    (contractOddPairColumns (blockMatrix a B) (blockTarget b B)).threshold).foldr minimumThreshold none
+
+theorem componentOddPairThreshold_eq_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    componentOddPairThreshold a b = threshold r c a b := by
+  rw [← componentThreshold_eq_threshold a b]
+  simp only [componentOddPairThreshold,componentThreshold,contractOddPairColumns_threshold]
 
 private theorem minimum_is_operand (a b : Option Nat) :
     minimumThreshold a b = a ∨ minimumThreshold a b = b := by

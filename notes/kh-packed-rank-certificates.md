@@ -2431,3 +2431,32 @@ forces order two in the positive discrepancy.
 
 Focused builds, kernel replay, the permitted-axiom audit, task lint,
 and the earlier sparse-reduction checks passed.
+
+## Exact thresholds from odd column contractions
+
+An odd pivot has an inverse modulo every power of two. A solution
+of the residual equations lifts by correcting the pivot variable
+with that inverse. Lean proves equivalence at each modulus and
+hence equality of thresholds. The executable lower evaluator first
+exhausts duplicate-column reductions, then takes odd sparse pivots
+inside each active component and runs the existing exact solver on
+its remaining equations.
+
+When odd contraction clears a block's matrix and its threshold is
+`e`, some residual target is divisible by `2^e` and fails the next
+power of two. Its integral row functional annihilates the original
+block columns and has that same target pairing. A rank-five
+width-four discrepancy has an active block attaining the exact
+exceptional exponent. It yields this residual witness or leaves a
+nonzero column whose support has size at least three or whose
+entries are all even.
+[Exact residual witness](../Proofs/TwoPowerCongruenceSolver.lean) ·
+[Rank-five statement](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Lean checks the exact witness for the unequal three-row example at
+exponent one. The evaluator gives exponent twelve on the same
+family with `v = 4096`. The even singleton `2x = 1` is left in the
+system and has exponent zero. At cutoff two the figure-eight and
+its mirror, and the negative trefoil, give exponent zero. The
+positive trefoil has unbounded threshold at that cut. Focused builds,
+kernel replay, the permitted-axiom audit, and task lint passed.

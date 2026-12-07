@@ -776,6 +776,48 @@ theorem active_pair_contraction_obstruction (system : CongruenceSystem) (j : Nat
     exact missing ⟨s,contractPairColumns_support_of_nonzero (blockMatrix system.matrix B)
       (blockTarget system.target B) i hi s nonzero⟩
 
+/-- Use only odd pivots when contracting a support component. -/
+def contractOddSupportBlock (system : CongruenceSystem) (B : List Vertex) :
+    PairContraction (blockRows system.rowCount B).length (blockColumns system.columnCount B).length :=
+  contractOddPairColumns (blockMatrix system.matrix B) (blockTarget system.target B)
+
+/-- An active block attains the exact finite threshold. Odd contractions either
+exhibit it in a residual target or leave a nonzero column that is dense or even. -/
+theorem active_odd_pair_contraction_exact_obstruction (system : CongruenceSystem) (e : Nat)
+    (finite : system.threshold = some e) :
+    ∃ B ∈ activeSupportBlocks system.matrix system.target,
+      let block := system.supportBlock B
+      let final := system.contractOddSupportBlock B
+      block.threshold = some e ∧
+        ((∃ i ∈ final.rows, (2 : Int)^e ∣ final.target i ∧ ¬ (2 : Int)^(e+1) ∣ final.target i ∧
+            ∃ w, RationalValid (List.finRange block.rowCount) block.matrix block.target (.inr w) ∧
+              dot (List.finRange block.rowCount) w block.target = final.target i) ∨
+          ∃ s, (∃ i ∈ final.rows, final.matrix i s ≠ 0) ∧
+            (3 ≤ (final.rows.filter (fun i => final.matrix i s != 0)).length ∨
+              ∀ i ∈ final.rows, final.matrix i s % 2 = 0)) := by
+  obtain ⟨B,active,endpoint⟩ := exists_activeSupportBlock_of_finite_threshold system.matrix system.target e finite
+  let final := system.contractOddSupportBlock B
+  refine ⟨B,active,endpoint,?_⟩
+  by_cases checked : final.hasZeroMatrix = true
+  · left
+    exact contractOddPairColumns_exact_residual _ _ e endpoint checked
+  · right
+    have remains : ∃ s, ∃ i ∈ final.rows, final.matrix i s ≠ 0 := by
+      apply Classical.byContradiction
+      intro missing
+      apply checked
+      apply final.hasZeroMatrix_iff.mpr
+      intro i hi s
+      exact Classical.byContradiction fun nonzero => missing ⟨s,i,hi,nonzero⟩
+    obtain ⟨s,i,hi,nonzero⟩ := remains
+    refine ⟨s,⟨i,hi,nonzero⟩,?_⟩
+    by_cases small : (final.rows.filter (fun k => final.matrix k s != 0)).length ≤ 2
+    · exact Or.inr (contractOddPairColumns_even_of_small_support (blockMatrix system.matrix B)
+        (blockTarget system.target B) s small)
+    · left
+      change 3 ≤ (final.rows.filter (fun k => final.matrix k s != 0)).length
+      omega
+
 end CongruenceSystem
 
 /-- Exact threshold after exhausting unit leaves and odd signed pairs. -/

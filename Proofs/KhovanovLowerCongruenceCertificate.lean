@@ -700,6 +700,23 @@ private theorem canonicalLowerSystem_eq (b : Braid) (cutoff : Int) :
     TwoPowerCongruence.CongruenceSystem.ofMatrix,TwoPowerCongruence.packSystem_eq]
   rfl
 
+theorem canonicalLowerSystem_threshold (b : Braid) (cutoff : Int) :
+    (canonicalLowerSystem b cutoff).threshold = canonicalLowerCongruenceThreshold b cutoff := by
+  rw [canonicalLowerSystem_eq,TwoPowerCongruence.CongruenceSystem.threshold_ofMatrix,lowerSaddleMatrix_eq]
+  rfl
+
+/-- Compute the exact lower threshold after duplicate-column saturation
+and odd pair contractions in each active component. -/
+def canonicalLowerCongruenceThresholdByOddPairContractions (b : Braid) (cutoff : Int) : Option Nat :=
+  let system := (canonicalLowerSystem b cutoff).saturateDuplicateColumns
+  TwoPowerCongruence.componentOddPairThreshold system.matrix system.target
+
+theorem canonicalLowerCongruenceThresholdByOddPairContractions_eq (b : Braid) (cutoff : Int) :
+    canonicalLowerCongruenceThresholdByOddPairContractions b cutoff = canonicalLowerCongruenceThreshold b cutoff := by
+  rw [canonicalLowerCongruenceThresholdByOddPairContractions,TwoPowerCongruence.componentOddPairThreshold_eq_threshold]
+  exact (canonicalLowerSystem b cutoff).saturateDuplicateColumns_threshold.trans
+    (canonicalLowerSystem_threshold b cutoff)
+
 /-- The saturated lower matrix and target, with their reduced dimensions. -/
 def canonicalLowerSaturatedSystem (b : Braid) (cutoff : Int) : TwoPowerCongruence.CongruenceSystem :=
   let input := canonicalLowerSystem b cutoff
@@ -1340,11 +1357,8 @@ theorem rationalCanonicalClassAbove_of_affine_incidence (b : Braid) (knot : IsKn
     (modular : canonicalAboveModTwoPower b cutoff (base+1)) : rationalCanonicalClassAbove b cutoff := by
   apply rationalCanonicalClassAbove_of_lower_order_bound b knot cutoff base _ weight _ modular
   intro e finite started
-  have systemThreshold : (canonicalLowerSystem b cutoff).threshold = canonicalLowerCongruenceThreshold b cutoff := by
-    rw [canonicalLowerSystem_eq,TwoPowerCongruence.CongruenceSystem.threshold_ofMatrix,lowerSaddleMatrix_eq]
-    rfl
   exact TwoPowerCongruence.CongruenceSystem.threshold_affine_incidence_weight_bound
-    (canonicalLowerSystem b cutoff) base checked e (systemThreshold.trans finite) started
+    (canonicalLowerSystem b cutoff) base checked e ((canonicalLowerSystem_threshold b cutoff).trans finite) started
 
 /-- A lower congruence lifts rationally when the normalized incidence check passes
 and its target weight is below the modulus. -/
@@ -1582,6 +1596,38 @@ theorem rank_five_width_four_discrepancy_active_contraction_obstruction
   have above := (rationalCanonicalClassAbove_iff c knotC 2).mp lift
   rw [level] at above
   omega
+
+/-- At the exceptional order, an active block has an exact residual witness
+or retains a dense or even column after all odd sparse pivots are exhausted. -/
+theorem rank_five_width_four_discrepancy_active_odd_contraction_obstruction
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (discrepancy : ¬ ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p) :
+    ∃ (c : Braid), IsKnot c ∧ (c = b ∨ c = MirrorCube.mirror b) ∧
+      ∃ (e : Nat) (g : State c.word → Int), canonicalLowerCongruenceThreshold c 2 = some e ∧
+        0 < e ∧ IntegralUpperCycleInDegree 2 1 g ∧
+        (∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ (2 : Int)^e ∣ m) ∧
+        let system := (canonicalLowerSystem c 2).saturateDuplicateColumns
+        ∃ B ∈ TwoPowerCongruence.activeSupportBlocks system.matrix system.target,
+          let block := system.supportBlock B
+          let final := system.contractOddSupportBlock B
+          block.threshold = some e ∧
+            ((∃ i ∈ final.rows, (2 : Int)^e ∣ final.target i ∧ ¬ (2 : Int)^(e+1) ∣ final.target i ∧
+                ∃ w, TwoPowerCongruence.RationalValid (List.finRange block.rowCount) block.matrix block.target (.inr w) ∧
+                  TwoPowerCongruence.dot (List.finRange block.rowCount) w block.target = final.target i) ∨
+              ∃ s, (∃ i ∈ final.rows, final.matrix i s ≠ 0) ∧
+                (3 ≤ (final.rows.filter (fun i => final.matrix i s != 0)).length ∨
+                  ∀ i ∈ final.rows, final.matrix i s % 2 = 0)) := by
+  obtain ⟨c,knotC,orientation,unitC,tenC,table,level,binary,_,_⟩ :=
+    (rank_five_width_four_discrepancy_iff_positive_orientation b knot unit rank ten lo bounds).mp discrepancy
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold c knotC unitC table tenC binary level
+  refine ⟨c,knotC,orientation,e,g,finite,positive,cycle,period,?_⟩
+  exact (canonicalLowerSystem c 2).saturateDuplicateColumns.active_odd_pair_contraction_exact_obstruction e
+    ((canonicalLowerSystem c 2).saturateDuplicateColumns_threshold.trans
+      ((canonicalLowerSystem_threshold c 2).trans finite))
 
 /-- If the active contraction check passes at modulus four, a positive
 rank-five discrepancy has exceptional order two. -/

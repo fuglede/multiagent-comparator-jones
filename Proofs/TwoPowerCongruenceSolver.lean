@@ -683,12 +683,42 @@ private theorem elimination_residual (a : Matrix r c) (b : Fin r → Int) (i : F
   simp only [cols, Int.mul_sub] at dots ⊢
   omega
 
+private theorem soluble_of_pivot_cross {rows : List (Fin r)} (a : Matrix r c) (b : Fin r → Int)
+    (j : Nat) (i : Fin r) (s : Fin c) (ha : a i s % 2 = 1) (x : Fin c → Int)
+    (cross : ∀ k ∈ rows.erase i, (2 : Int)^j ∣
+      a i s * (b k - dot (List.finRange c) (a k) x) - a k s * (b i - dot (List.finRange c) (a i) x)) :
+    Soluble j rows a b := by
+  let cols := List.finRange c
+  let m := (2 : Int)^j
+  let res (k : Fin r) := b k - dot cols (a k) x
+  let q := inverse (a i s) j
+  refine ⟨update x s (x s + q * res i), fun k hk => ?_⟩
+  rw [update_dot _ (List.nodup_finRange _) _ (List.mem_finRange s), ← Int.sub_sub]
+  change m ∣ res k - a k s * (q * res i)
+  have inv := inverse_spec (a i s) ha j
+  have corr : m ∣ res i - a i s * (q * res i) := by
+    have eq : res i - a i s * (q * res i) = (1 - q * a i s) * res i := by
+      rw [Int.sub_mul, Int.one_mul]
+      congr 1
+      ac_rfl
+    rw [eq]
+    exact Int.dvd_mul_of_dvd_left inv
+  by_cases same : k = i
+  · simpa only [same] using corr
+  · have reduced := cross k ((List.mem_erase_of_ne same).mpr hk)
+    change m ∣ a i s * res k - a k s * res i at reduced
+    rw [← odd_mul_dvd j _ _ ha]
+    have sum := Int.dvd_add reduced (Int.dvd_mul_of_dvd_right (b := a k s) corr)
+    have products : a k s * (a i s * (q * res i)) = a i s * (a k s * (q * res i)) := by ac_rfl
+    simp only [Int.mul_sub, products] at sum ⊢
+    rwa [show a i s * res k - a k s * res i +
+        (a k s * res i - a i s * (a k s * (q * res i))) =
+      a i s * res k - a i s * (a k s * (q * res i)) by omega] at sum
+
 private theorem elimination_soluble {rows : List (Fin r)} (a : Matrix r c) (b : Fin r → Int)
     (j : Nat) (i : Fin r) (hi : i ∈ rows) (s : Fin c) (ha : a i s % 2 = 1) :
     Soluble j rows a b ↔ Soluble j (rows.erase i) (fun k => (eliminateRow a b i s k).1)
       (fun k => (eliminateRow a b i s k).2) := by
-  let cols := List.finRange c
-  let m := (2 : Int)^j
   constructor
   · rintro ⟨x, h⟩
     refine ⟨x, fun k hk => ?_⟩
@@ -698,35 +728,14 @@ private theorem elimination_soluble {rows : List (Fin r)} (a : Matrix r c) (b : 
     rw [← odd_mul_dvd j d _ hd, ← residual]
     exact Int.dvd_sub (Int.dvd_mul_of_dvd_right (h k (List.mem_of_mem_erase hk)))
       (Int.dvd_mul_of_dvd_right (h i hi))
-  · rintro ⟨x, h⟩
-    let res (k : Fin r) := b k - dot cols (a k) x
-    let q := inverse (a i s) j
-    refine ⟨update x s (x s + q * res i), fun k hk => ?_⟩
-    rw [update_dot _ (List.nodup_finRange _) _ (List.mem_finRange s), ← Int.sub_sub]
-    change m ∣ res k - a k s * (q * res i)
-    have inv := inverse_spec (a i s) ha j
-    have corr : m ∣ res i - a i s * (q * res i) := by
-      have eq : res i - a i s * (q * res i) = (1 - q * a i s) * res i := by
-        rw [Int.sub_mul, Int.one_mul]
-        congr 1
-        ac_rfl
-      rw [eq]
-      exact Int.dvd_mul_of_dvd_left inv
-    by_cases same : k = i
-    · simpa only [same] using corr
-    · obtain ⟨d,hd,hb,entries⟩ := eliminateRow_spec a b i s k
-      have reduced : m ∣ a i s * res k - a k s * res i := by
-        have residual := elimination_residual a b i s k x d 1 hb entries
-        simp only [Int.one_mul] at residual
-        rw [residual]
-        exact Int.dvd_mul_of_dvd_right (h k ((List.mem_erase_of_ne same).mpr hk))
-      rw [← odd_mul_dvd j _ _ ha]
-      have sum := Int.dvd_add reduced (Int.dvd_mul_of_dvd_right (b := a k s) corr)
-      have products : a k s * (a i s * (q * res i)) = a i s * (a k s * (q * res i)) := by ac_rfl
-      simp only [Int.mul_sub, products] at sum ⊢
-      rwa [show a i s * res k - a k s * res i +
-          (a k s * res i - a i s * (a k s * (q * res i))) =
-        a i s * res k - a i s * (a k s * (q * res i)) by omega] at sum
+  · rintro ⟨x,h⟩
+    apply soluble_of_pivot_cross a b j i s ha x
+    intro k hk
+    obtain ⟨d,hd,hb,entries⟩ := eliminateRow_spec a b i s k
+    have residual := elimination_residual a b i s k x d 1 hb entries
+    simp only [Int.one_mul] at residual
+    rw [residual]
+    exact Int.dvd_mul_of_dvd_right (h k hk)
 
 private def allZero (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : Bool :=
   let cols := List.finRange c
@@ -829,6 +838,24 @@ value. An unbounded threshold permits every exponent. -/
 def Allows : Option Nat → Nat → Prop
   | none, _ => True
   | some k, j => j ≤ k
+
+theorem eq_of_allows_iff {a b : Option Nat} (agree : ∀ j, Allows a j ↔ Allows b j) : a = b := by
+  cases a with
+  | none =>
+    cases b with
+    | none => rfl
+    | some k =>
+      have impossible : k+1 ≤ k := (agree (k+1)).mp trivial
+      omega
+  | some k =>
+    cases b with
+    | none =>
+      have impossible : k+1 ≤ k := (agree (k+1)).mpr trivial
+      omega
+    | some l =>
+      have kl : k ≤ l := (agree k).mp (Nat.le_refl k)
+      have lk : l ≤ k := (agree l).mpr (Nat.le_refl l)
+      rw [Nat.le_antisymm kl lk]
 
 private theorem allows_map_succ (bound : Option Nat) (j : Nat) :
     Allows (bound.map Nat.succ) (j+1) ↔ Allows bound j := by
@@ -1528,6 +1555,22 @@ private theorem rationalRow_residual (a : Matrix r c) (b : Fin r → Int)
   rw [commute,commute]
   omega
 
+private theorem rationalRow_cross_residual (a : Matrix r c) (b : Fin r → Int)
+    (i : Fin r) (s : Fin c) (k : Fin r) (x : Fin c → Int) (m : Int) :
+    let residual (t : Fin r) := m * b t - dot (List.finRange c) (a t) x
+    a i s * residual k - a k s * residual i =
+      (Int.gcd (a i s) (a k s) : Int) *
+        (m * (rationalRow a b i s k).2 - dot (List.finRange c) (rationalRow a b i s k).1 x) := by
+  let p := a i s
+  let q := a k s
+  let d : Int := Int.gcd p q
+  have left : d * (p / d) = p := Int.mul_ediv_cancel' (Int.gcd_dvd_left p q)
+  have right : d * (q / d) = q := Int.mul_ediv_cancel' (Int.gcd_dvd_right p q)
+  rw [rationalRow_residual]
+  change let residual (t : Fin r) := m * b t - dot (List.finRange c) (a t) x
+    p * residual k - q * residual i = d * ((p / d) * residual k - (q / d) * residual i)
+  simp only [Int.mul_sub,← Int.mul_assoc,left,right]
+
 private def liftRationalPivot (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int)
     (i : Fin r) (s : Fin c) : RationalCertificate r c → RationalCertificate r c
   | .inl (m,x) =>
@@ -1551,18 +1594,9 @@ private theorem rationalPivot_primal {rows : List (Fin r)} {a : Matrix r c} {b :
     by_cases same : k = i
     · subst k
       exact Int.sub_self _
-    · let f := a k s
-      let g : Int := Int.gcd p f
-      let u := p / g
-      let v := f / g
-      have row := solution k ((List.mem_erase_of_ne same).mpr hk)
-      have combined := rationalRow_residual a b i s k x m
-      simp only [row,Int.sub_self] at combined
-      have canceled : u * residual k - v * residual i = 0 := combined.symm
-      have left : g * u = p := Int.mul_ediv_cancel' (Int.gcd_dvd_left p f)
-      have right : g * v = f := Int.mul_ediv_cancel' (Int.gcd_dvd_right p f)
-      change p * residual k - f * residual i = 0
-      rw [← left,← right,Int.mul_assoc,Int.mul_assoc,← Int.mul_sub,canceled,Int.mul_zero]
+    · have row := solution k ((List.mem_erase_of_ne same).mpr hk)
+      have combined := rationalRow_cross_residual a b i s k x m
+      simpa only [row,Int.sub_self,Int.mul_zero] using combined
   change dot (List.finRange c) (a k) (update (fun t => p * x t) s (p * x s + residual i)) = (p * m) * b k
   rw [update_dot _ (List.nodup_finRange _) _ (List.mem_finRange s),dot_scale_right,Int.mul_assoc]
   simp only [residual,Int.mul_sub] at crosses ⊢
@@ -1662,27 +1696,25 @@ structure PairContraction (r c : Nat) where
   matrix : Fin r → Fin c → Int
   target : Fin r → Int
 
-private def pairPivot (rows : List (Fin r)) (a : Matrix r c) : Option (Fin r × Fin c) :=
+private def pairPivot (eligible : Int → Bool) (rows : List (Fin r)) (a : Matrix r c) : Option (Fin r × Fin c) :=
   (List.finRange c).findSome? fun s =>
-    match rows.filter (fun i => a i s != 0) with
-    | [i] | [i,_] => some (i,s)
-    | _ => none
+    let support := rows.filter (fun i => a i s != 0)
+    if support.length ≤ 2 then (support.find? fun i => eligible (a i s)).map (fun i => (i,s)) else none
 
-private theorem pairPivot_some {rows : List (Fin r)} {a : Matrix r c} {i : Fin r} {s : Fin c}
-    (found : pairPivot rows a = some (i,s)) :
-    i ∈ rows ∧ a i s ≠ 0 ∧ (rows.filter (fun k => a k s != 0)).length ≤ 2 := by
+private theorem pairPivot_some {eligible : Int → Bool} {rows : List (Fin r)} {a : Matrix r c}
+    {i : Fin r} {s : Fin c} (found : pairPivot eligible rows a = some (i,s)) :
+    i ∈ rows ∧ a i s ≠ 0 ∧ (rows.filter (fun k => a k s != 0)).length ≤ 2 ∧ eligible (a i s) = true := by
   obtain ⟨t,_,hit⟩ := List.exists_of_findSome?_eq_some found
+  dsimp only at hit
   split at hit
-  · rename_i filtered
-    cases hit
-    have member : i ∈ rows.filter (fun l => a l s != 0) := by simp [filtered]
-    have includes := List.mem_filter.mp member
-    exact ⟨includes.1,by simpa using includes.2,by simp [filtered]⟩
-  · rename_i filtered
-    cases hit
-    have member : i ∈ rows.filter (fun l => a l s != 0) := by simp [filtered]
-    have includes := List.mem_filter.mp member
-    exact ⟨includes.1,by simpa using includes.2,by simp [filtered]⟩
+  · rename_i small
+    cases picked : (rows.filter (fun k => a k t != 0)).find? (fun k => eligible (a k t)) with
+    | none => simp [picked] at hit
+    | some row =>
+      simp only [picked,Option.map_some,Option.some.injEq,Prod.mk.injEq] at hit
+      obtain ⟨rfl,rfl⟩ := hit
+      have member := List.mem_filter.mp (List.mem_of_find?_eq_some picked)
+      exact ⟨member.1,by simpa using member.2,small,List.find?_some (p := fun k : Fin r => eligible (a k t)) picked⟩
   · contradiction
 
 private def pairPivotRow (a : Matrix r c) (b : Fin r → Int)
@@ -1722,6 +1754,24 @@ private theorem contractPairStep_soluble {rows : List (Fin r)} (a : Matrix r c) 
     rw [eq]
     exact Int.dvd_sub (Int.dvd_mul_of_dvd_right row) (Int.dvd_mul_of_dvd_right (sol i hi))
 
+private theorem contractPairStep_soluble_iff_of_odd {rows : List (Fin r)} (a : Matrix r c) (b : Fin r → Int)
+    (i : Fin r) (s : Fin c) (hi : i ∈ rows) (j : Nat) (oddPivot : a i s % 2 = 1) :
+    Soluble j rows a b ↔ Soluble j (rows.erase i) (contractPairStep a b i s).1 (contractPairStep a b i s).2 := by
+  refine ⟨contractPairStep_soluble a b i s hi j,?_⟩
+  rw [contractPairStep_eq]
+  rintro ⟨x,sol⟩
+  apply soluble_of_pivot_cross a b j i s oddPivot x
+  intro k hk
+  have row := sol k hk
+  by_cases zero : a k s = 0
+  · simp only [pairPivotRow,zero,ite_true] at row
+    simpa only [zero,Int.zero_mul,Int.sub_zero] using Int.dvd_mul_of_dvd_right (b := a i s) row
+  · simp only [pairPivotRow,zero,ite_false] at row
+    have combined := rationalRow_cross_residual a b i s k x 1
+    simp only [Int.one_mul] at combined
+    rw [combined]
+    exact Int.dvd_mul_of_dvd_right row
+
 private theorem contractPairStep_rational_iff {rows : List (Fin r)} (a : Matrix r c) (b : Fin r → Int)
     (i : Fin r) (s : Fin c) (hi : i ∈ rows) (pivot : a i s ≠ 0) :
     (∃ m x, RationalValid (rows.erase i) (contractPairStep a b i s).1 (contractPairStep a b i s).2 (.inl (m,x))) ↔
@@ -1751,12 +1801,12 @@ private theorem contractPairStep_rational_iff {rows : List (Fin r)} (a : Matrix 
       simp only [row,eq i hi,Int.sub_self,Int.mul_zero] at residual
       exact (Int.sub_eq_zero.mp residual).symm
 
-private def contractPairAux (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : PairContraction r c :=
-  match _h : pairPivot rows a with
+private def contractPairAux (eligible : Int → Bool) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) : PairContraction r c :=
+  match _h : pairPivot eligible rows a with
   | none => ⟨rows,a,b⟩
   | some (i,s) =>
     let next := contractPairStep a b i s
-    contractPairAux (rows.erase i) next.1 next.2
+    contractPairAux eligible (rows.erase i) next.1 next.2
 termination_by rows.length
 decreasing_by
   have hi := (pairPivot_some _h).1
@@ -1764,20 +1814,20 @@ decreasing_by
   have := List.length_pos_of_mem hi
   omega
 
-private theorem contractPairAux_soluble (j : Nat) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+private theorem contractPairAux_soluble (eligible : Int → Bool) (j : Nat) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
     Soluble j rows a b →
-      let final := contractPairAux rows a b
+      let final := contractPairAux eligible rows a b
       Soluble j final.rows final.matrix final.target := by
-  fun_induction contractPairAux rows a b
+  fun_induction contractPairAux eligible rows a b
   · exact id
   · rename_i rows a b i s found next ih
     exact fun h => ih (contractPairStep_soluble a b i s (pairPivot_some found).1 j h)
 
-private theorem contractPairAux_rational_iff (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
-    (let final := contractPairAux rows a b
+private theorem contractPairAux_rational_iff (eligible : Int → Bool) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    (let final := contractPairAux eligible rows a b
      ∃ m x, RationalValid final.rows final.matrix final.target (.inl (m,x))) ↔
       ∃ m x, RationalValid rows a b (.inl (m,x)) := by
-  fun_induction contractPairAux rows a b
+  fun_induction contractPairAux eligible rows a b
   · rfl
   · rename_i rows a b i s found next ih
     obtain ⟨member,nonzero,_⟩ := pairPivot_some found
@@ -1786,19 +1836,54 @@ private theorem contractPairAux_rational_iff (rows : List (Fin r)) (a : Matrix r
 /-- Contract singleton and two-entry columns using integer row combinations. -/
 def contractPairColumns (a : Fin r → Fin c → Int) (b : Fin r → Int) : PairContraction r c :=
   let input := packSystem fun i => (a i,b i)
-  contractPairAux (List.finRange r) input.1 input.2
+  contractPairAux (fun _ => true) (List.finRange r) input.1 input.2
 
 theorem contractPairColumns_soluble (j : Nat) (a : Fin r → Fin c → Int) (b : Fin r → Int)
     (soluble : Soluble j (List.finRange r) a b) :
     let final := contractPairColumns a b
     Soluble j final.rows final.matrix final.target := by
-  simpa only [contractPairColumns,packSystem_eq] using contractPairAux_soluble j (List.finRange r) a b soluble
+  simpa only [contractPairColumns,packSystem_eq] using contractPairAux_soluble (fun _ => true) j (List.finRange r) a b soluble
 
 theorem contractPairColumns_rational_iff (a : Fin r → Fin c → Int) (b : Fin r → Int) :
     (let final := contractPairColumns a b
      ∃ m x, RationalValid final.rows final.matrix final.target (.inl (m,x))) ↔
       ∃ m x, RationalValid (List.finRange r) a b (.inl (m,x)) := by
-  simpa only [contractPairColumns,packSystem_eq] using contractPairAux_rational_iff (List.finRange r) a b
+  simpa only [contractPairColumns,packSystem_eq] using contractPairAux_rational_iff (fun _ => true) (List.finRange r) a b
+
+private theorem contractOddPairAux_soluble_iff (j : Nat) (rows : List (Fin r))
+    (a : Matrix r c) (b : Fin r → Int) :
+    (let final := contractPairAux odd rows a b
+     Soluble j final.rows final.matrix final.target) ↔ Soluble j rows a b := by
+  fun_induction contractPairAux odd rows a b
+  · rfl
+  · rename_i rows a b i s found next ih
+    obtain ⟨member,_,_,accepted⟩ := pairPivot_some found
+    exact ih.trans (contractPairStep_soluble_iff_of_odd a b i s member j (beq_iff_eq.mp accepted)).symm
+
+/-- Contract singleton and two-entry columns using only odd pivots. -/
+def contractOddPairColumns (a : Fin r → Fin c → Int) (b : Fin r → Int) : PairContraction r c :=
+  let input := packSystem fun i => (a i,b i)
+  contractPairAux odd (List.finRange r) input.1 input.2
+
+/-- Odd pivots preserve solvability at every power of two. -/
+theorem contractOddPairColumns_soluble_iff (a : Fin r → Fin c → Int) (b : Fin r → Int) (j : Nat) :
+    (let final := contractOddPairColumns a b
+     Soluble j final.rows final.matrix final.target) ↔ Soluble j (List.finRange r) a b := by
+  simpa only [contractOddPairColumns,packSystem_eq] using contractOddPairAux_soluble_iff j (List.finRange r) a b
+
+/-- The greatest soluble exponent of the remaining equations. -/
+def PairContraction.threshold (final : PairContraction r c) : Option Nat :=
+  thresholdAux final.rows final.matrix final.target
+
+theorem contractOddPairColumns_threshold (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    (contractOddPairColumns a b).threshold = threshold r c a b := by
+  apply eq_of_allows_iff
+  intro j
+  change Allows (thresholdAux (contractOddPairColumns a b).rows
+    (contractOddPairColumns a b).matrix (contractOddPairColumns a b).target) j ↔
+    Allows (threshold r c a b) j
+  rw [← thresholdAux_valid,← threshold_valid]
+  exact contractOddPairColumns_soluble_iff a b j
 
 private def pairPivotFactors (a : Matrix r c) (i : Fin r) (s : Fin c) (k : Fin r) : Int × Int :=
   if a k s = 0 then (1,0) else rationalFactors (a i s) (a k s)
@@ -1835,12 +1920,12 @@ private theorem dot_select_row {rows : List (Fin r)} (nd : rows.Nodup) {i : Fin 
   rw [tail]
   simp [dot,List.map_const',List.sum_replicate_int]
 
-private theorem contractPairAux_row_functional (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+private theorem contractPairAux_row_functional (eligible : Int → Bool) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
     rows.Nodup →
-      let final := contractPairAux rows a b
+      let final := contractPairAux eligible rows a b
       ∀ i ∈ final.rows, ∃ w : Fin r → Int,
         (∀ s, dot rows w (fun k => a k s) = final.matrix i s) ∧ dot rows w b = final.target i := by
-  fun_induction contractPairAux rows a b
+  fun_induction contractPairAux eligible rows a b
   · intro nd
     dsimp only
     intro i hi
@@ -1863,7 +1948,7 @@ theorem contractPairColumns_row_functional (a : Fin r → Fin c → Int) (b : Fi
       (∀ s, dot (List.finRange r) w (fun k => a k s) = final.matrix i s) ∧
         dot (List.finRange r) w b = final.target i := by
   simpa only [contractPairColumns,packSystem_eq] using
-    contractPairAux_row_functional (List.finRange r) a b (List.nodup_finRange r)
+    contractPairAux_row_functional (fun _ => true) (List.finRange r) a b (List.nodup_finRange r)
 
 private theorem countP_or_le_add (rows : List ι) (p q : ι → Bool) :
     rows.countP (fun k => p k || q k) ≤ rows.countP p + rows.countP q := by
@@ -1916,33 +2001,35 @@ private theorem contractPairStep_support_le {rows : List (Fin r)} (a : Matrix r 
       simpa [List.countP_cons,original,removed,remaining] using perm.countP_eq original
     omega
 
-private theorem pairPivot_none_of_support {rows : List (Fin r)} {a : Matrix r c}
-    (absent : pairPivot rows a = none) (s : Fin c)
-    (bounded : rows.countP (fun k => a k s != 0) ≤ 2) : ∀ i ∈ rows, a i s = 0 := by
+private theorem pairPivot_none_of_support {eligible : Int → Bool} {rows : List (Fin r)} {a : Matrix r c}
+    (absent : pairPivot eligible rows a = none) (s : Fin c)
+    (bounded : rows.countP (fun k => a k s != 0) ≤ 2) :
+    ∀ i ∈ rows, a i s ≠ 0 → eligible (a i s) = false := by
   have candidate := List.findSome?_eq_none_iff.mp absent s (List.mem_finRange s)
   rw [List.countP_eq_length_filter] at bounded
-  have empty : rows.filter (fun k => a k s != 0) = [] := by
-    cases filtered : rows.filter (fun k => a k s != 0) with
-    | nil => rfl
-    | cons i rest =>
-      cases rest with
-      | nil => simp [filtered] at candidate
-      | cons k rest =>
-        cases rest with
-        | nil => simp [filtered] at candidate
-        | cons l rest => simp [filtered] at bounded
-  simpa using List.filter_eq_nil_iff.mp empty
+  dsimp only at candidate
+  rw [ite_eq_left bounded,Option.map_eq_none_iff] at candidate
+  intro i hi nonzero
+  have member : i ∈ rows.filter (fun k => a k s != 0) :=
+    List.mem_filter.mpr ⟨hi,by simpa using nonzero⟩
+  exact Bool.eq_false_iff.mpr (List.find?_eq_none.mp candidate i member)
 
 private theorem contractPairAux_zero_of_support (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
     (∀ s, rows.countP (fun i => a i s != 0) ≤ 2) →
-      let final := contractPairAux rows a b
+      let final := contractPairAux (fun _ => true) rows a b
       ∀ i ∈ final.rows, ∀ s, final.matrix i s = 0 := by
-  fun_induction contractPairAux rows a b
+  fun_induction contractPairAux (fun _ => true) rows a b
   · rename_i rows a b absent
-    exact fun bounded i hi s => pairPivot_none_of_support absent s (bounded s) i hi
+    intro bounded
+    dsimp only
+    intro i hi s
+    apply Classical.byContradiction
+    intro nonzero
+    have noCandidate := pairPivot_none_of_support absent s (bounded s) i hi nonzero
+    contradiction
   · rename_i rows a b i s found next ih
     intro bounded
-    obtain ⟨hi,pivot,pair⟩ := pairPivot_some found
+    obtain ⟨hi,pivot,pair,_⟩ := pairPivot_some found
     exact ih fun t => Nat.le_trans (contractPairStep_support_le a b i s hi pivot pair t) (bounded t)
 
 /-- Contracting a sparse column does not increase any remaining column's support.
@@ -1955,10 +2042,10 @@ theorem contractPairColumns_zero_of_support (a : Fin r → Fin c → Int) (b : F
     contractPairAux_zero_of_support (List.finRange r) a b (fun s => by
       simpa only [List.countP_eq_length_filter] using bounded s)
 
-private theorem contractPairAux_stalled (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
-    let final := contractPairAux rows a b
-    pairPivot final.rows final.matrix = none := by
-  fun_induction contractPairAux rows a b <;> assumption
+private theorem contractPairAux_stalled (eligible : Int → Bool) (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    let final := contractPairAux eligible rows a b
+    pairPivot eligible final.rows final.matrix = none := by
+  fun_induction contractPairAux eligible rows a b <;> assumption
 
 /-- Every nonzero column left by contraction has at least three surviving entries. -/
 theorem contractPairColumns_support_of_nonzero (a : Fin r → Fin c → Int) (b : Fin r → Int) :
@@ -1966,8 +2053,8 @@ theorem contractPairColumns_support_of_nonzero (a : Fin r → Fin c → Int) (b 
     ∀ i ∈ final.rows, ∀ s, final.matrix i s ≠ 0 →
       3 ≤ (final.rows.filter (fun k => final.matrix k s != 0)).length := by
   let final := contractPairColumns a b
-  have stalled : pairPivot final.rows final.matrix = none := by
-    simpa only [final,contractPairColumns,packSystem_eq] using contractPairAux_stalled (List.finRange r) a b
+  have stalled : pairPivot (fun _ => true) final.rows final.matrix = none := by
+    simpa only [final,contractPairColumns,packSystem_eq] using contractPairAux_stalled (fun _ => true) (List.finRange r) a b
   change ∀ i ∈ final.rows, ∀ s, final.matrix i s ≠ 0 →
     3 ≤ (final.rows.filter (fun k => final.matrix k s != 0)).length
   intro i hi s nonzero
@@ -1976,7 +2063,8 @@ theorem contractPairColumns_support_of_nonzero (a : Fin r → Fin c → Int) (b 
   have support : final.rows.countP (fun k => final.matrix k s != 0) ≤ 2 := by
     rw [List.countP_eq_length_filter]
     omega
-  exact nonzero (pairPivot_none_of_support stalled s support i hi)
+  have noCandidate := pairPivot_none_of_support stalled s support i hi nonzero
+  contradiction
 
 /-- Whether all remaining equations have zero coefficients. -/
 def PairContraction.hasZeroMatrix (final : PairContraction r c) : Bool :=
@@ -1985,6 +2073,76 @@ def PairContraction.hasZeroMatrix (final : PairContraction r c) : Bool :=
 theorem PairContraction.hasZeroMatrix_iff (final : PairContraction r c) :
     final.hasZeroMatrix = true ↔ ∀ i ∈ final.rows, ∀ s, final.matrix i s = 0 := by
   simp [PairContraction.hasZeroMatrix,List.all_eq_true]
+
+/-- With zero coefficients, the residual target entries are the complete congruence test. -/
+theorem PairContraction.soluble_iff_targetDvd (final : PairContraction r c) (j : Nat)
+    (checked : final.hasZeroMatrix = true) :
+    Soluble j final.rows final.matrix final.target ↔ ∀ i ∈ final.rows, (2 : Int)^j ∣ final.target i := by
+  have zero := final.hasZeroMatrix_iff.mp checked
+  have dotZero (i : Fin r) (hi : i ∈ final.rows) (x : Fin c → Int) :
+      dot (List.finRange c) (final.matrix i) x = 0 := by
+    rw [dot_congr (List.finRange c) _ (fun _ => 0) x (fun s _ => zero i hi s)]
+    simp [dot,List.map_const',List.sum_replicate_int]
+  constructor
+  · rintro ⟨x,rows⟩ i hi
+    simpa only [dotZero i hi x,Int.sub_zero] using rows i hi
+  · intro rows
+    exact ⟨fun _ => 0,fun i hi => by rw [dotZero i hi,Int.sub_zero]; exact rows i hi⟩
+
+/-- If odd contractions clear the matrix, a finite threshold is attained by
+one residual row and by its integral functional on the original equations. -/
+theorem contractOddPairColumns_exact_residual (a : Fin r → Fin c → Int) (b : Fin r → Int) (e : Nat)
+    (finite : threshold r c a b = some e) (checked : (contractOddPairColumns a b).hasZeroMatrix = true) :
+    let final := contractOddPairColumns a b
+    ∃ i ∈ final.rows, (2 : Int)^e ∣ final.target i ∧ ¬ (2 : Int)^(e+1) ∣ final.target i ∧
+      ∃ w, RationalValid (List.finRange r) a b (.inr w) ∧ dot (List.finRange r) w b = final.target i := by
+  let final := contractOddPairColumns a b
+  have endpoint := (threshold_eq_some_iff e r c a b).mp finite
+  have divides := (final.soluble_iff_targetDvd e checked).mp
+    ((contractOddPairColumns_soluble_iff a b e).mpr endpoint.1)
+  have found : ∃ i ∈ final.rows, ¬ (2 : Int)^(e+1) ∣ final.target i := by
+    apply Classical.byContradiction
+    intro missing
+    apply endpoint.2
+    apply (contractOddPairColumns_soluble_iff a b (e+1)).mp
+    apply (final.soluble_iff_targetDvd (e+1) checked).mpr
+    intro i hi
+    exact Classical.byContradiction fun h => missing ⟨i,hi,h⟩
+  obtain ⟨i,hi,fails⟩ := found
+  have transport := contractPairAux_row_functional odd (List.finRange r) a b (List.nodup_finRange r)
+  have witness : ∃ w : Fin r → Int,
+      (∀ s, dot (List.finRange r) w (fun k => a k s) = final.matrix i s) ∧
+        dot (List.finRange r) w b = final.target i := by
+    simpa only [final,contractOddPairColumns,packSystem_eq] using transport i
+      (by simpa only [final,contractOddPairColumns,packSystem_eq] using hi)
+  obtain ⟨w,columns,target⟩ := witness
+  have kills (s : Fin c) : dot (List.finRange r) w (fun k => a k s) = 0 :=
+    (columns s).trans (final.hasZeroMatrix_iff.mp checked i hi s)
+  refine ⟨i,hi,divides i hi,fails,w,⟨kills,?_⟩,target⟩
+  intro zero
+  rw [← target,zero] at fails
+  exact fails (Int.dvd_zero _)
+
+/-- A column left by odd contraction is even whenever it has at most two nonzero entries. -/
+theorem contractOddPairColumns_even_of_small_support (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let final := contractOddPairColumns a b
+    ∀ s, (final.rows.filter (fun i => final.matrix i s != 0)).length ≤ 2 →
+      ∀ i ∈ final.rows, final.matrix i s % 2 = 0 := by
+  let final := contractOddPairColumns a b
+  have stalled : pairPivot odd final.rows final.matrix = none := by
+    simpa only [final,contractOddPairColumns,packSystem_eq] using contractPairAux_stalled odd (List.finRange r) a b
+  change ∀ s, (final.rows.filter (fun i => final.matrix i s != 0)).length ≤ 2 →
+    ∀ i ∈ final.rows, final.matrix i s % 2 = 0
+  intro s small i hi
+  by_cases zero : final.matrix i s = 0
+  · simp [zero]
+  · have bounded : final.rows.countP (fun k => final.matrix k s != 0) ≤ 2 := by
+      simpa only [List.countP_eq_length_filter] using small
+    have noCandidate := pairPivot_none_of_support stalled s bounded i hi zero
+    have notOdd : final.matrix i s % 2 ≠ 1 := by
+      intro one
+      simp [odd,one] at noCandidate
+    omega
 
 /-- The largest absolute target value after the column contractions. -/
 def PairContraction.maxTargetWeight (final : PairContraction r c) : Nat :=
@@ -2024,13 +2182,8 @@ theorem contractPairColumns_nonzero_residual (a : Fin r → Fin c → Int) (b : 
     change dot (List.finRange c) (final.matrix i) (fun _ => 0) = 1 * final.target i
     simp [targetZero,dot,List.map_const',List.sum_replicate_int]
   obtain ⟨i,hi,nonzero⟩ := found
-  obtain ⟨x,rows⟩ := contractPairColumns_soluble j a b soluble
-  have dotZero : dot (List.finRange c) (final.matrix i) x = 0 := by
-    rw [dot_congr (List.finRange c) _ (fun _ => 0) x (fun s _ => zero i hi s)]
-    simp [dot,List.map_const',List.sum_replicate_int]
-  have divides := rows i hi
-  change (2 : Int)^j ∣ final.target i - dot (List.finRange c) (final.matrix i) x at divides
-  rw [dotZero,Int.sub_zero] at divides
+  have divides := (final.soluble_iff_targetDvd j checked).mp
+    (contractPairColumns_soluble j a b soluble) i hi
   obtain ⟨w,columns,target⟩ := contractPairColumns_row_functional a b i hi
   have kills (s : Fin c) : dot (List.finRange r) w (fun k => a k s) = 0 :=
     (columns s).trans (zero i hi s)
