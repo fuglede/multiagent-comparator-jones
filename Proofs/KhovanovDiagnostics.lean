@@ -1,4 +1,4 @@
-import Statement
+import Proofs.KhovanovConcreteCube
 import Std.Data.HashMap
 
 /-!
@@ -11,24 +11,6 @@ coordinate of a differential column is represented by a bit.
 namespace Jones.Khovanov.Diagnostics
 
 abbrev Degree := Int × Int
-
-/-- The actual vertex sets used internally by the statement's component counter. -/
-private def circleVertices (rows : List (Fin n × Routing)) : List (List Vertex) :=
-  let columns := List.range (n + 1)
-  let singletons := (List.range (rows.length + 1)).flatMap fun row =>
-    columns.map fun col => [(row, col)]
-  let edges := rows.zipIdx.flatMap fun ((i, routing), row) => rowEdges row i routing
-  let closure := columns.map fun col => ((rows.length, col), (0, col))
-  (edges ++ closure).foldl joinComponents singletons
-
-example (rows : List (Fin n × Routing)) :
-    (circleVertices rows).length = componentCount rows := rfl
-
-private def smoothing (c : Crossing n) (one : Bool) : Fin n × Routing :=
-  let vertical := match c.sign with
-    | .positive => !one
-    | .negative => one
-  (c.index, if vertical then .vertical else .capCup)
 
 private structure Resolution where
   circles : Array (List Vertex)
@@ -50,16 +32,21 @@ private structure Cube where
   degrees : Array Degree
 
 private def makeCube (b : Braid) : Except String Cube := do
-  let indexed := b.word.zipIdx
+  let resolutions := (ConcreteCube.resolutionComponents b.word).toArray
+  let indices := List.finRange b.word.length
   let negatives := b.word.countP fun c => c.sign == .negative
   let writhe := (b.word.map fun c => c.sign.exponent).sum
   let mut states := #[]
   let mut degrees := #[]
-  for state in [:(1 <<< b.word.length)] do
-    let height := indexed.countP fun (_, i) => state.testBit i
+  unless resolutions.size == (1 <<< b.word.length) do
+    throw "The number of resolutions does not match the cube dimension."
+  for state in [:resolutions.size] do
+    let (bits, components) := resolutions[state]!
+    unless indices.all (fun i => bits i == state.testBit i.val) do
+      throw "The resolution order does not match the crossing bits."
+    let height := indices.countP bits
     let i : Int := (height : Int) - negatives
-    let rows := indexed.map fun (c, row) => smoothing c (state.testBit row)
-    let circles := (circleVertices rows).toArray
+    let circles := components.toArray
     let some marked := circles.findIdx? (·.contains (0, 0))
       | throw "A resolution lacks the marked circle."
     let mut basis := {}
@@ -150,27 +137,31 @@ private def differential (cube : Cube) (crossings : Nat) :
             columns := columns.modify sourceId (·.push targetId)
   return columns
 
-private def columnBits (column : Array Nat) : Nat :=
-  column.foldl (fun bits index => bits ^^^ (1 <<< index)) 0
-
 private def homologyRanks (degrees : Array Degree) (columns : Array (Array Nat)) :
     Except String (List (Degree × Nat)) := do
-  let bits := columns.map columnBits
+  let mut chain : Std.HashMap Degree Nat := {}
+  let mut localIndices := #[]
+  for degree in degrees do
+    let next := chain.getD degree 0
+    chain := chain.insert degree (next + 1)
+    localIndices := localIndices.push next
+  -- The grading check during differential construction puts a column's
+  -- targets in one block. The same holds for the second differential.
+  let bits := columns.map fun column =>
+    column.foldl (fun mask index => mask ^^^ (1 <<< localIndices[index]!)) 0
   for column in columns do
     unless column.foldl (fun sum i => sum ^^^ bits[i]!) 0 == 0 do
       throw "The computed differential does not square to zero."
-  let mut chain : Std.HashMap Degree Nat := {}
   let mut outgoing : Std.HashMap Degree Nat := {}
-  let mut pivots := Array.replicate columns.size 0
+  let mut pivots : Std.HashMap (Degree × Nat) Nat := {}
   for i in [:degrees.size] do
     let degree := degrees[i]!
-    chain := chain.insert degree (chain.getD degree 0 + 1)
     let mut col := bits[i]!
     while col != 0 do
-      let pivot := col.log2
-      let previous := pivots[pivot]!
+      let pivot := (degree, col.log2)
+      let previous := pivots.getD pivot 0
       if previous == 0 then
-        pivots := pivots.set! pivot col
+        pivots := pivots.insert pivot col
         outgoing := outgoing.insert degree (outgoing.getD degree 0 + 1)
         break
       col := col ^^^ previous

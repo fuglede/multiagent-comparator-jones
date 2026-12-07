@@ -7,8 +7,9 @@ open ComponentGraph ResolutionComponents ChainBasis BraidFaceQuotient
 open FourTailFaces SmoothingOrientation CutPermutation
 
 /-- Connectivity test on the circles already computed by the closure fold. -/
-def sameCircle (rows : ResolvedRows n) (x y : Vertex) : Bool :=
-  (closedComponents rows).any fun c => c.contains x && c.contains y
+def sameCircle (rows : ResolvedRows n) : Vertex → Vertex → Bool :=
+  let circles := closedComponents rows
+  fun x y => circles.any fun c => c.contains x && c.contains y
 
 theorem sameCircle_iff_connected (rows : ResolvedRows n) {x y : Vertex}
     (hx : x ∈ closedVertices n rows.length) :
@@ -19,14 +20,19 @@ theorem sameCircle_iff_connected (rows : ResolvedRows n) {x y : Vertex}
 /-- Apply a local coefficient rule, keeping the labels of unaffected circles. -/
 def allowedWith (rule : Bool → Bool → Bool → Bool → Bool → Bool)
     (rows : ResolvedRows n) (u v : Vertex)
-    (input output : Vertex → Bool) : Bool :=
-  rule (sameCircle rows u v) (input u) (input v) (output u) (output v) &&
-    (closedVertices n rows.length).all (fun x =>
-      sameCircle rows u x || sameCircle rows v x || (input x == output x))
+    (input : Vertex → Bool) : (Vertex → Bool) → Bool :=
+  let same := sameCircle rows
+  let split := same u v
+  let left := input u
+  let right := input v
+  let vertices := closedVertices n rows.length
+  fun output =>
+    rule split left right (output u) (output v) &&
+      vertices.all (fun x => same u x || same v x || (input x == output x))
 
 /-- The nonzero saddle test for the ordinary Frobenius coefficient. -/
-def allowed (rows : ResolvedRows n) (u v : Vertex) (input output : Vertex → Bool) : Bool :=
-  allowedWith saddleRule rows u v input output
+def allowed (rows : ResolvedRows n) (u v : Vertex) (input : Vertex → Bool) : (Vertex → Bool) → Bool :=
+  allowedWith saddleRule rows u v input
 
 theorem allowedWith_iff (rule : Bool → Bool → Bool → Bool → Bool → Bool)
     (rows : ResolvedRows n) {u v : Vertex}
@@ -75,7 +81,8 @@ theorem allowed_iff (rows : ResolvedRows n) {u v : Vertex}
 /-- Enumerate exactly those enhanced target resolutions that pass the saddle test. -/
 def edgeLabels (rows next : ResolvedRows n) (u v : Vertex) (input : Vertex → Bool) :
     List Labeling :=
-  (labelings (closedComponents next)).filter fun l => allowed rows u v input (vertexColor l)
+  let test := allowed rows u v input
+  (labelings (closedComponents next)).filter fun l => test (vertexColor l)
 
 def edgeColors (rows next : ResolvedRows n) (u v : Vertex) (input : Vertex → Bool) :
     List (Vertex → Bool) :=
