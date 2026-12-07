@@ -31,3 +31,7 @@ not determine whether a braid closes to the unknot.
 Both modules compiled and passed targeted kernel replay on Lean 4.36.0.
 The six public theorems use only `propext`, `Classical.choice`, and
 `Quot.sound`. Task lint and whitespace checks passed.
+
+## Landed statements (Lean-verified)
+
+The identity above is `Jones.TL₄.unitJones_burauDeterminant_factorized`. The strict inequality outside the writhe window is `Jones.TL₄.unitJones_burauDeterminant_lt_normalization_of_large_writhe`. The characterization `D = N ↔ −3 ≤ writhe ≤ 3` at rational `t > 1` is `Jones.TL₄.unitJones_burauDeterminant_eq_normalization_iff`. These landed as part of `four-strand-power-writhe`, which supersedes `research/four-strand-determinant-factorization`. For the audit, see the section with the same title in `four-strand-proper-powers.md`.

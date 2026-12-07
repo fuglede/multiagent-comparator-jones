@@ -1867,3 +1867,35 @@ exponent-five and Markov-normalization statements at writhe `1` and
 axiom audit of the writhe, exponent, normalization, and trace-residue
 statements used only the permitted axioms. Task lint and whitespace
 checks also passed.
+
+## Landed statements (Lean-verified)
+
+These are the principal theorems from agent-braids's `research/four-strand-power-writhe` that landed on main. Each is Lean-verified. (Audit figures pending: my own build is queued behind the five-strand gate.)
+
+Notation:
+- `v` and `w` are words in `BraidWord 3`, which means four strands.
+- `addSignedFullTwists m` appends `m` signed full twists.
+- `squaredRunsSeed` is the seed made of squared kernel runs.
+- "Unit Jones" means `jonesCoefficient = oneCoefficient`.
+
+**Full twists of powers** (`Jones.TL₄`). Each statement is about a knot closure of `addSignedFullTwists m (wⁿ)` that has unit Jones:
+- `dvd_signedFullTwistIndex_of_unitJones_power`: then `n ∣ 15((4m)² − 1)`.
+- `unitJones_signedFullTwist_power_gcd_eq_one`: then `n` is coprime to `2m(2 − foldedTrace(wⁿ)(−1))`.
+- `not_unitJones_of_signedFullTwist_power_of_trace_divisor`: if some `d > 1` divides both `n` and `foldedTrace(w)(−1) − 2`, the closure does not have unit Jones.
+- `dvd_signedFullTwistIndex_of_unitJones_power_coprime`, `_reflected`, `signedFullTwist_seventhPower_residue` and `unitJones_signedFullTwist_trace_coefficient` are the coprime, reflected, seventh-power and coefficient forms of the same constraint.
+
+**The seven-run squared family** (`Jones.TL₄.FoldKernelTransfer`). These concern the normalized fifth power `addSignedFullTwists (−2) (v⁵)` where `v` equals, as an Artin element, a seed of seven alternating squared runs:
+- `normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_at_most_three_long`: no unit Jones when at most three runs have more than two squares.
+- `SecondFifth.normalized_fifthPower_not_unitJones_of_seven_alternating_squared_runs_exactly_five_long`: no unit Jones when exactly five runs are long.
+- `SecondFifth.seven_alternating_squared_runs_longCount_eq_four_of_unitJones`: unit Jones forces exactly four long runs.
+- `seven_alternating_squared_runs_end_long_of_unitJones`: unit Jones forces the terminal run to have at least three squares. That is the first run in second-to-second order and the last run otherwise. This completes the short-terminal exclusion.
+
+**Determinant factorization** (`Jones.TL₄`, note `four-strand-determinant-factorization.md`):
+- `unitJones_burauDeterminant_factorized`
+- `unitJones_burauDeterminant_lt_normalization_of_large_writhe`
+- `unitJones_burauDeterminant_eq_normalization_iff`
+
+**Open and numerical:**
+- The four-longer-run case of the seven-run family is not excluded. A unit-Jones word there would need exactly four long runs, with a long terminal run.
+- The width-six census of short positions, giving `(0,2,4)` and `(0,2,5)`, is **numerical**.
+- General Jones unknot detection remains open.
