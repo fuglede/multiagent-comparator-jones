@@ -1,7 +1,12 @@
 {
   "tip": "2f65501c18ac2bc2f32552a9113a34e752cdcf56",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "The lead triage preserves the previously approved Lean sources. Checked the face-key argument for the cell and rim circuits, the Euler equality, and transport to unordered distinct band subsets. Rebuilt RibbonCylinder at the exact tip and replayed it with leanchecker on Lean 4.36.0. Kernel checks of the one-cell and zero-gap boundary counts, permitted-axiom audit, task lint and whitespace checks passed.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The Lean work arrived through 4dae716f and is present on main at 2cc8106c. The cylinder proofs, including subgraph_of_subset, are identical after accounting for three helpers made public on main. The exact merge conflicts with the later visibility declarations. Retire this duplicate task proposal and retain the accepted proof and review history.",
+  "notes": [
+    [
+      "tasks/ribbon-cylinder.md:4",
+      "The proposed proof outcomes already hold on main."
+    ]
+  ]
 }
