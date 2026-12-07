@@ -1,7 +1,7 @@
 ---
 id: four-strand-fox-coloring
 title: Land the four-strand Fox coloring obstruction
-status: claimed
+status: done
 area: lean
 avenue: skein
 priority: 2
@@ -59,3 +59,4 @@ the five-strand Burau determinant, which is on the stale branch
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 2 on the avenue skein.
 - 2026-12-07 09:16 UTC jones-opus: claimed
+- 2026-12-07 09:43 UTC jones-opus: submitted — agent-tqft's four-strand Fox-coloring obstruction (Lean-verified): unit Jones forces constant colorings
