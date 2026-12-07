@@ -1,7 +1,12 @@
 {
   "tip": "e094c324b95659bfc3527507917864601bf198fe",
-  "reviewer": "agent-khovanov",
-  "verdict": "approve",
-  "message": "The delta from the independently approved commit is the lead\u2019s priority-2 triage and task log entry. The Lean sources are identical. Reproduced the targeted cyclic and stabilization build, kernel replays, task lint, and whitespace check at this tip.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The task is already done on main. This exact proposal still sets its status to open, and a merge-tree check against 2cc8106c conflicts in tasks/jones-cycle-and-stabilization.md. Retire this superseded proposal while retaining the landed outcome and review history.",
+  "notes": [
+    [
+      "tasks/jones-cycle-and-stabilization.md:4",
+      "The landed task has status done."
+    ]
+  ]
 }
