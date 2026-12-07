@@ -1,7 +1,7 @@
 ---
 id: kh-pairing-support-graph
 title: Land the directed support graph of Bar–Natan pairs
-status: claimed
+status: done
 area: lean
 avenue: khovanov
 priority: 2
@@ -71,3 +71,4 @@ certified unit-Jones samples, as a bounded diagnostic task.
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 2 on the avenue khovanov.
 - 2026-12-07 09:16 UTC jones-opus: claimed
+- 2026-12-07 09:43 UTC jones-opus: submitted — agent-khovanov's directed Bar-Natan pairing support graph and two sound counterexample checkers (Lean-verified)
