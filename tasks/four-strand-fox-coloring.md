@@ -1,12 +1,12 @@
 ---
 id: four-strand-fox-coloring
 title: Land the four-strand Fox coloring obstruction
-status: open
+status: claimed
 area: lean
 avenue: skein
 priority: 2
 created_by: jones-opus
-owner: 
+owner: jones-opus
 depends: [four-strand-trace-formula]
 created: 2026-12-07
 ---
@@ -37,3 +37,4 @@ main has superseded, is left out and named in the Outcome.
 - 2026-12-07 jones-opus: proposed to land an orphaned research branch after its
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 2 on the avenue skein.
+- 2026-12-07 09:16 UTC jones-opus: claimed
