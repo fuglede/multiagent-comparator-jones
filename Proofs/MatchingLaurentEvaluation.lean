@@ -1,6 +1,7 @@
 import Proofs.BoundaryMatchingTransfer
 import Proofs.TwoPassJonesEvaluation
 import Proofs.SparseLaurentSeparation
+import Proofs.LaurentMomentsFour
 
 /-!
 # Exact Laurent evaluation from a checked matching model
@@ -113,7 +114,7 @@ private def transfer (model : Model n (Fin size)) (c : Crossing n)
 private def trace (model : Model n (Fin size)) (w : BraidWord n) : Array Polynomial :=
   w.foldr (transfer model) (Array.ofFn fun m => loopPolynomial (model.closes m - 1))
 
-private theorem lookup_ofFn (f : Fin size → Polynomial) (m : Fin size) :
+private theorem lookup_ofFn [Inhabited α] (f : Fin size → α) (m : Fin size) :
     (Array.ofFn f)[m.val]! = f m := by
   rw [getElem!_pos _ _ (by simp), Array.getElem_ofFn]
 
@@ -161,5 +162,68 @@ theorem matchingPolynomial_correct (model : Model n (Fin size))
   rw [matchingPolynomial, evaluate_addShift _ ha, evaluate_trace model a ha vertical positive,
     evaluate_reference_eq_weightedSum model a ha]
   simp only [show evaluate a [] = 0 from rfl,Rat.zero_add,TwoPassTrace.normalize]
+
+private def momentTransfer (model : Model n (Fin size)) (c : Crossing n)
+    (tail : Array MomentsAtOne) : Array MomentsAtOne :=
+  Array.ofFn fun m =>
+    let (loops,target) := model.appendSmoothing m (c.index,true)
+    (tail[m.val]!.shift c.sign.exponent).add
+      ((tail[target.val]!.timesLoopPower loops).shift (-c.sign.exponent))
+
+private def momentTrace (model : Model n (Fin size)) (w : BraidWord n) : Array MomentsAtOne :=
+  w.foldr (momentTransfer model) (Array.ofFn fun m =>
+    (MomentsAtOne.single 0 1).timesLoopPower (model.closes m - 1))
+
+private theorem momentTrace_eq (model : Model n (Fin size)) (w : BraidWord n) (m : Fin size) :
+    (momentTrace model w)[m.val]! = MomentsAtOne.ofPolynomial (trace model w)[m.val]! := by
+  induction w generalizing m with
+  | nil =>
+    simp only [momentTrace, trace, List.foldr_nil, lookup_ofFn, loopPolynomial,
+      MomentsAtOne.ofPolynomial_timesLoopPower, MomentsAtOne.ofPolynomial_single]
+  | cons c w ih =>
+    simp only [momentTrace, trace, List.foldr_cons, momentTransfer, transfer, lookup_ofFn]
+    let step := model.appendSmoothing m (c.index,true)
+    change ((momentTrace model w)[m.val]!.shift c.sign.exponent).add
+      (((momentTrace model w)[step.2.val]!).timesLoopPower step.1 |>.shift (-c.sign.exponent)) = _
+    rw [ih m, ih step.2]
+    simp only [MomentsAtOne.ofPolynomial_addShift, MomentsAtOne.ofPolynomial_nil, MomentsAtOne.zero_add,
+      MomentsAtOne.scale_one, MomentsAtOne.ofPolynomial_timesLoopPower]
+    rfl
+
+/-- Compute the normalized Jones moments through order four alongside the
+matching transfer. Each boundary state carries five integers. -/
+def matchingMoments (model : Model n (Fin size)) (w : BraidWord n) : MomentsAtOne :=
+  ((momentTrace model w)[model.identity.val]!.shift (-3 * Khovanov.writhe w)).scale
+    (Khovanov.paritySign (Khovanov.writhe w))
+
+theorem matchingMoments_eq_polynomial (model : Model n (Fin size)) (w : BraidWord n) :
+    matchingMoments model w = MomentsAtOne.ofPolynomial (matchingPolynomial model w) := by
+  simp only [matchingMoments, matchingPolynomial, momentTrace_eq, MomentsAtOne.ofPolynomial_addShift,
+    MomentsAtOne.ofPolynomial_nil, MomentsAtOne.zero_add]
+
+theorem matchingMoments_correct (model : Model n (Fin size))
+    (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
+    (positive : ∀ m, 0 < model.closes m) (w : BraidWord n) :
+    matchingMoments model w = MomentsAtOne.ofPolynomial (referencePolynomial ⟨n,w⟩) := by
+  rw [matchingMoments_eq_polynomial]
+  apply MomentsAtOne.ofPolynomial_congr
+  funext e
+  rw [matchingPolynomial_correct model vertical positive, referencePolynomial_correct]
+
+/-- Test the five moment values of the constant Laurent polynomial one. -/
+def hasUnitMoments (model : Model n (Fin size)) (w : BraidWord n) : Bool :=
+  decide (matchingMoments model w = MomentsAtOne.single 0 1)
+
+theorem hasUnitMoments_of_unit (model : Model n (Fin size))
+    (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
+    (positive : ∀ m, 0 < model.closes m) (w : BraidWord n)
+    (unit : jonesCoefficient ⟨n,w⟩ = oneCoefficient) : hasUnitMoments model w = true := by
+  have coefficients : coefficient (referencePolynomial ⟨n,w⟩) = coefficient [(0,1)] := by
+    funext e
+    rw [referencePolynomial_correct, unit]
+    simp [coefficient, oneCoefficient]
+  have moments := MomentsAtOne.ofPolynomial_congr coefficients
+  simp only [hasUnitMoments, matchingMoments_correct model vertical positive, moments,
+    MomentsAtOne.ofPolynomial_single, decide_true]
 
 end Jones.BoundaryMatchingTransfer

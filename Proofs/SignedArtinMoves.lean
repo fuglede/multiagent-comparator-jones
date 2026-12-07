@@ -87,7 +87,7 @@ theorem inverse_append_cancel (word : BraidWord n) : inverse word ++ word ≈ₐ
       cancel_pair_rev (inverse tail) tail c :
       (inverse tail ++ [flipCrossing c]) ++ (c :: tail) ≈ₐ inverse tail ++ tail).trans ih
 
-private theorem Equivalent.invert {x y : BraidWord n} (h : x ≈ₐ y) :
+theorem Equivalent.invert {x y : BraidWord n} (h : x ≈ₐ y) :
     inverse x ≈ₐ inverse y := by
   calc
     inverse x ≈ₐ inverse x ++ (y ++ inverse y) := by
@@ -163,12 +163,20 @@ theorem slide_adjacent (i j : Fin n) (s : Sign) (adjacent : i.val + 1 = j.val) :
     [⟨j, .positive⟩, ⟨i, .positive⟩, ⟨j, s⟩] ≈ₐ [⟨i, s⟩, ⟨j, .positive⟩, ⟨i, .positive⟩] := by
   exact braid_signed_right j i .positive s (.inr adjacent)
 
+/-- Transfer a conjugated crossing between adjacent generators. -/
+theorem conjugate_signed_adjacent (i j : Fin n) (s t : Sign)
+    (adjacent : i.val + 1 = j.val ∨ j.val + 1 = i.val) :
+    [⟨j,s⟩,⟨i,t⟩,⟨j,s.flip⟩] ≈ₐ [⟨i,s.flip⟩,⟨j,t⟩,⟨i,s⟩] := by
+  cases s <;> cases t
+  · exact (braid_mixed i j adjacent).symm
+  · exact (braid_mixed i j adjacent).invert.symm
+  · exact braid_mixed j i adjacent.symm
+  · exact (braid_mixed j i adjacent.symm).invert
+
 /-- Move a signed crossing between adjacent generators by conjugation. -/
 theorem conjugate_adjacent (i j : Fin n) (s : Sign) (adjacent : i.val + 1 = j.val) :
-    [⟨j, .positive⟩, ⟨i, s⟩, ⟨j, .negative⟩] ≈ₐ [⟨i, .negative⟩, ⟨j, s⟩, ⟨i, .positive⟩] := by
-  cases s
-  · exact (braid_mixed i j (.inl adjacent)).symm
-  · exact (braid_mixed i j (.inl adjacent)).invert.symm
+    [⟨j, .positive⟩, ⟨i, s⟩, ⟨j, .negative⟩] ≈ₐ [⟨i, .negative⟩, ⟨j, s⟩, ⟨i, .positive⟩] :=
+  conjugate_signed_adjacent i j .positive s (.inl adjacent)
 
 /-- When applicable, a length-three Artin rewrite with the specified signs. -/
 def braidReplacement (i j : Fin n) (left middle right : Sign)
@@ -182,5 +190,16 @@ def braidReplacement (i j : Fin n) (left middle right : Sign)
   | .negative, .negative, .positive => some ⟨[p j, m i, m j], (braid_mixed i j adjacent).invert⟩
   | .positive, .negative, .negative => some ⟨[m j, m i, p j], (braid_mixed j i adjacent.symm).invert.symm⟩
   | _, _, _ => none
+
+/-- The signed braid relation reverses the order of the three marked
+crossings whenever the signs do not alternate. -/
+theorem braid_of_non_alternating (i j : Fin n) (l m r : Sign)
+    (adjacent : i.val+1 = j.val ∨ j.val+1 = i.val)
+    (allowed : (!(l == r && l != m)) = true) :
+    [⟨i,l⟩,⟨j,m⟩,⟨i,r⟩] ≈ₐ [⟨j,r⟩,⟨i,m⟩,⟨j,l⟩] := by
+  cases l <;> cases m <;> cases r <;>
+    first
+    | exact (braidReplacement i j _ _ _ adjacent).get (by rfl) |>.property
+    | contradiction
 
 end Jones.SignedArtin

@@ -241,7 +241,8 @@ theorem repeated_neighbor_of_double (b : Braid) (knot : IsKnot b) (i : Fin b.gap
     fun h => none ⟨j, adjacent, h⟩
   omega
 
-private theorem generator_mem_of_isKnot (b : Braid) (knot : IsKnot b) (i : Fin b.gaps) :
+/-- Every gap of a braid with knot closure is used by a crossing. -/
+theorem generator_mem_of_isKnot (b : Braid) (knot : IsKnot b) (i : Fin b.gaps) :
     i ∈ b.word.map Crossing.index := by
   apply Classical.byContradiction
   intro missing
