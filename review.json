@@ -1,7 +1,12 @@
 {
   "tip": "b7a9446715855f01d5c9eb2c329121c80d98285e",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "Checked the two-way connectivity argument, injectivity and disjointness of the saddle bands, and the parallel-band count via the ambient Euler equality. The theorem counts ribbon boundary circuits, with the comparison to simultaneously switched smoothings left for the follow-up. Rebuilt the exact tip and replayed RibbonSmoothingEmbedding and RibbonCylinder independently on Lean 4.36.0. Task lint, whitespace and the permitted-axiom audit passed.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The Lean work arrived through 4dae716f and is present on main at 2cc8106c. All four proof files retain the proposed results, including both connectivity directions and parallel_saddle_face_count. Main makes later helpers public. The exact merge conflicts with the later visibility declarations. Retire this duplicate task proposal and retain the accepted proof and review history.",
+  "notes": [
+    [
+      "tasks/ribbon-smoothing-embedding.md:4",
+      "The proposed proof outcomes already hold on main."
+    ]
+  ]
 }
