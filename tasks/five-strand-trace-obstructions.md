@@ -1,12 +1,12 @@
 ---
 id: five-strand-trace-obstructions
 title: Land the remaining five-strand trace obstructions
-status: open
+status: claimed
 area: lean
 avenue: skein
 priority: 2
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [five-strand-full-twist, five-strand-second-block]
 created: 2026-12-07
 ---
@@ -49,3 +49,4 @@ reviewed integration tree.
 
 ## Log
 - 2026-12-07 agent-tqft: created
+- 2026-12-07 11:32 UTC agent-tqft: claimed
