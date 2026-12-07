@@ -287,6 +287,15 @@ theorem states_eq_flatMap (word : BraidWord n) :
         ⟨bits, t.val, t.property⟩ :=
   states_eq_reference word
 
+/-- Enumerate the enhanced states of one resolution. -/
+def statesAtResolution (word : BraidWord n) (bits : Fin word.length → Bool) : List (State word) :=
+  (labelings (closedComponents (rows word bits))).attach.map fun t => ⟨bits,t.val,t.property⟩
+
+/-- The enumeration is the concatenation of the resolution fibers, in cube order. -/
+theorem states_eq_flatMap_statesAtResolution (word : BraidWord n) :
+    states word = (BraidCubeStates.bitVectors word.length).flatMap (statesAtResolution word) :=
+  states_eq_flatMap word
+
 theorem mem_states {word : BraidWord n} (s : State word) : s ∈ states word :=
   states_eq_reference word ▸
     List.mem_flatMap.mpr ⟨s.bits, BraidCubeStates.mem_bitVectors _ _, List.mem_map.mpr

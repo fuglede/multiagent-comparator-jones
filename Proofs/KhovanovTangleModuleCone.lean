@@ -354,14 +354,14 @@ theorem coneClass_hasBidegree_iff {d : Nat} (degrees : SummandDegrees m) (q : In
     exact ⟨coneRepresentative (homologyCoordinates h), homologyOfCoordinates_coordinates h,
       coneRepresentative_homogeneous homogeneous⟩
 
-private def torsionSlots (powers : Fin m → Nat) (d : Nat) : List (TorsionSlot powers d) :=
+def torsionSlots (powers : Fin m → Nat) (d : Nat) : List (TorsionSlot powers d) :=
   (List.finRange m).flatMap (fun i => (List.finRange (min d (powers i))).map (Sigma.mk i))
 
-private theorem torsionSlots_mem (d : Nat) (s : TorsionSlot powers d) : s ∈ torsionSlots powers d := by
+theorem torsionSlots_mem (d : Nat) (s : TorsionSlot powers d) : s ∈ torsionSlots powers d := by
   obtain ⟨i,k⟩ := s
   exact List.mem_flatMap.mpr ⟨i, List.mem_finRange i, List.mem_map_of_mem (List.mem_finRange k)⟩
 
-private theorem torsionSlots_nodup (d : Nat) : (torsionSlots powers d).Nodup := by
+theorem torsionSlots_nodup (d : Nat) : (torsionSlots powers d).Nodup := by
   unfold torsionSlots
   apply List.pairwise_flatMap.mpr
   constructor

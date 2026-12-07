@@ -71,6 +71,18 @@ def extendWith (rule : Bool → Bool → Bool → Bool → Bool → Bool)
     (v : Vector (State word)) (t : State word) : Bool :=
   sum (states word) fun s => sum (List.finRange word.length) fun i => v s && edgeCoefficient rule i s t
 
+/-- Read one basis coefficient directly from the local edges incident
+to its source. -/
+theorem extendWith_basis_coefficient (rule : Bool → Bool → Bool → Bool → Bool → Bool) (s t : State word) :
+    extendWith rule (fun a => s == a) t = sum (List.finRange word.length) (fun i => edgeCoefficient rule i s t) := by
+  unfold extendWith
+  calc
+    _ = sum (states word) (fun a => (s == a) && sum (List.finRange word.length) (fun i => edgeCoefficient rule i a t)) := by
+      apply sum_congr
+      intro a _
+      rw [sum_and_left]
+    _ = _ := sum_delta _ (states_nodup word) s (mem_states s) _
+
 theorem extendWith_ordinary (v : Vector (State word)) :
     extendWith saddleRule v = extend (states word) (cubeSteps word).differential v := by
   funext t

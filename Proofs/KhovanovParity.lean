@@ -122,4 +122,41 @@ theorem isUnknot_of_jones_unit_of_parityPure
   apply length_eq_one_of_parityPure_unit pure
   exact eulerMatch.trans ((jonesCoefficient_eq_one_iff b).1 unit)
 
+/-- The contribution of a single quantum degree to a given coefficient. -/
+def quantumIndicator (q a : Int) : Int := if a = q then 1 else 0
+
+private theorem finish_quantum_path (b c d s : Int) (distinct : c ≠ d)
+    (balance : ∀ q, quantumIndicator q c - quantumIndicator q d = quantumIndicator q b - quantumIndicator q s) : b = c ∧ d = s := by
+  have eq : b = c := by
+    apply Classical.byContradiction
+    intro different
+    have atC := balance c
+    simp [quantumIndicator,Ne.symm distinct,different] at atC
+    split at atC <;> omega
+  subst b
+  refine ⟨rfl, ?_⟩
+  apply Classical.byContradiction
+  intro different
+  have atD := balance d
+  simp [quantumIndicator] at atD
+  exact different atD.symm
+
+/-- Two nontrivial directed pairs whose signed Euler contributions
+sum to a difference of two distinct degrees form a path between them. -/
+theorem two_pair_quantum_path (a b c d s : Int) (first : a ≠ b) (second : c ≠ d) (nonzero : s ≠ 0)
+    (balance : ∀ q, quantumIndicator q a - quantumIndicator q b + (quantumIndicator q c - quantumIndicator q d) =
+      quantumIndicator q 0 - quantumIndicator q s) :
+    (a = 0 ∧ b = c ∧ d = s) ∨ (c = 0 ∧ d = a ∧ b = s) := by
+  by_cases start : a = 0
+  · subst a
+    exact .inl ⟨rfl, finish_quantum_path b c d s second (fun q => by have h := balance q; omega)⟩
+  · have other : c = 0 := by
+      apply Classical.byContradiction
+      intro notAtZero
+      have atZero := balance 0
+      simp [quantumIndicator,start,notAtZero,nonzero] at atZero
+      split at atZero <;> split at atZero <;> omega
+    subst c
+    exact .inr ⟨rfl, finish_quantum_path d a b s first (fun q => by have h := balance q; omega)⟩
+
 end Jones.Khovanov

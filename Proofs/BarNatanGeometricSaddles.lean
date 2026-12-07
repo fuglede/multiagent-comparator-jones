@@ -26,7 +26,7 @@ theorem connected_sources_after_switch (old : List (SmoothRow n)) {r : Nat} {i :
   · exact ⟨fun h => (b.separate ((cut _ _).mp h)).elim,
       fun h => (h ((joined _ _).mpr b.connected_join)).elim⟩
 
-private theorem outside_cut_iff (b : Bridge) {edges : List Edge}
+theorem outside_cut_iff (b : Bridge) {edges : List Edge}
     (rel : (∀ x y, Connected edges x y ↔ Connected b.edges x y) ∨
       (∀ x y, Connected edges x y ↔ Connected b.joined x y)) (x : Vertex) :
     outsideSaddle edges b.a b.b x ↔ ¬b.Affected x := by

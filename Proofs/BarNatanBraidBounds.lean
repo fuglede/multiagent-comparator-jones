@@ -114,7 +114,7 @@ private theorem canonical_count (word : BraidWord n) : componentCount (rows word
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp ha
   rfl
 
-private theorem canonical_resolution_degree {w : BraidWord n} (s : State w)
+theorem canonical_resolution_degree {w : BraidWord n} (s : State w)
     (bits : s.bits = (canonical w).bits) :
     writhe w - n ≤ s.bidegree.2 ∧ s.bidegree.2 ≤ writhe w + n := by
   have count : componentCount (rows w s.bits) = n + 1 := by rw [bits, canonical_count]
@@ -191,7 +191,8 @@ theorem canonical_filtration_bounds (b : Braid) (knot : IsKnot b) :
   exact ⟨level, (support _).mp (canonical_above_writhe_sub_gaps b knot),
     canonical_classAbove_le_writhe_add_gaps b ((support _).mpr (Int.le_refl level)), support⟩
 
-private def endState (w : BraidWord n) (filled : Bool) : State w := by
+/-- The oriented resolution with every unmarked circle labeled alike. -/
+def endState (w : BraidWord n) (filled : Bool) : State w := by
   let bits := (canonical w).bits
   let cs := closedComponents (rows w bits)
   refine ⟨bits, cs.map (fun c => (c, filled || c.contains mark)), ?_⟩
@@ -200,10 +201,10 @@ private def endState (w : BraidWord n) (filled : Bool) : State w := by
   obtain ⟨c,_,rfl⟩ := List.mem_map.mp hp
   simp [marked]
 
-private theorem end_homological (w : BraidWord n) (filled : Bool) :
+theorem end_homological (w : BraidWord n) (filled : Bool) :
     (endState w filled).bidegree.1 = 0 := canonical_homological_degree w
 
-private theorem full_quantum (w : BraidWord n) :
+theorem full_quantum (w : BraidWord n) :
     (endState w true).bidegree.2 = writhe w - n := by
   let rs := rows w (canonical w).bits
   have count : (endState w true).labels.countP Prod.snd = n + 1 := by
@@ -215,7 +216,7 @@ private theorem full_quantum (w : BraidWord n) :
     labelDegree_eq_of_resolution rs (endState w true).valid, canonical_count, count]
   omega
 
-private theorem free_quantum (w : BraidWord n) :
+theorem free_quantum (w : BraidWord n) :
     (endState w false).bidegree.2 = writhe w + n := by
   let rs := rows w (canonical w).bits
   have count : (endState w false).labels.countP Prod.snd = 1 := by
@@ -232,7 +233,7 @@ private theorem end_color (w : BraidWord n) (filled : Bool)
     (endState w filled).color x = (filled || c.contains mark) := by
   exact vertexColor_of_circle _ (endState w filled).valid (List.mem_map_of_mem hc) hx
 
-private theorem full_coefficient (w : BraidWord n) :
+theorem full_coefficient (w : BraidWord n) :
     BarNatanBasisChange.coefficient (canonical w).labels (endState w true).labels = true := by
   apply (BarNatanEdgeTensor.coefficient_eq_true_iff _ (canonical w).valid (endState w true).valid).mpr
   intro x
@@ -245,7 +246,7 @@ private theorem full_coefficient (w : BraidWord n) :
   · rw [vertexColor_outside rs (canonical w).valid hx, vertexColor_outside rs (endState w true).valid hx]
     rfl
 
-private theorem free_coefficient (w : BraidWord n) :
+theorem free_coefficient (w : BraidWord n) :
     BarNatanBasisChange.coefficient (endState w false).labels (canonical w).labels = true := by
   apply (BarNatanEdgeTensor.coefficient_eq_true_iff _ (endState w false).valid (canonical w).valid).mpr
   intro x
@@ -279,7 +280,7 @@ private theorem differential_zero_at_homological_zero {b : Braid}
   have outside : t.bidegree.1 ≠ s.bidegree.1 + 1 := by have := nonnegative s; omega
   rw [monomial_raises_homological b (basis_homological s) t outside, Bool.and_false]
 
-private theorem positive_homological (b : Braid) (positive : ∀ c ∈ b.word, c.sign = .positive)
+theorem positive_homological (b : Braid) (positive : ∀ c ∈ b.word, c.sign = .positive)
     (s : State b.word) : 0 ≤ s.bidegree.1 := by
   have neg : negativeCrossings b.word = 0 := by
     unfold negativeCrossings
@@ -289,7 +290,7 @@ private theorem positive_homological (b : Braid) (positive : ∀ c ∈ b.word, c
   unfold homologicalDegree
   omega
 
-private theorem negative_homological (b : Braid) (negative : ∀ c ∈ b.word, c.sign = .negative)
+theorem negative_homological (b : Braid) (negative : ∀ c ∈ b.word, c.sign = .negative)
     (s : State b.word) : s.bidegree.1 ≤ 0 := by
   have neg : negativeCrossings b.word = b.word.length := by
     unfold negativeCrossings
