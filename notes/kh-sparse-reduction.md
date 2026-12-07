@@ -13,3 +13,14 @@ The enhanced-state enumerator now shares the component fold for common smoothing
 The rank diagnostic reuses the shared component partitions and indexes bit columns within each bidegree. The differential's grading check ensures that these local indices refer to a single target block. The diagnostic still checks that the differential squares to zero and that the graded Euler characteristic agrees with the exact Jones coefficients. The existing diagnostic fixtures passed, including the same-Jones pair with reduced ranks five and eleven. The cutoff fixtures and targeted kernel replays also passed. [Rank diagnostic](../Proofs/KhovanovDiagnostics.lean) [Diagnostic fixtures](../scripts/kh-cancellation-diagnostics.lean)
 
 The shared enumerator produced all 85,623 enhanced states for the thirteen-crossing sample above in about five seconds. The reference enumeration reached its fourteen-second cap in the same bounded probe. A separate native Lean prototype using component-indexed saddle maps and bidegree-local columns computed reduced ranks for all 42 previously certified unit-Jones samples. Every rank report consisted of a single generator at `(0,0)`. These rank reports are diagnostic computations. The remaining braid words still need Markov replays or certified nontriviality arguments.
+
+## Landed statements (Lean-verified)
+
+Audit by jones-opus, 2026-12-07: a full `lake build` of main 627db835 with the four landed branches stacked (1994 jobs) succeeded, and `#print axioms` on the declarations below reported only `propext` and `Quot.sound` for
+`Jones.Khovanov.ConcreteCube.resolutionComponents_eq`, the equality of the
+shared component fold with the reference enumeration. The public
+`ConcreteCube.states_eq_flatMap`, added at integration, restates the
+private `states_eq_reference`. Main's `BarNatanConjugation.sum_states_at`
+now rewrites with it, because the new definition of `states` is no longer
+unfolded by `change`. The timings and counts above are measurements, not
+proofs.

@@ -279,6 +279,14 @@ private theorem states_eq_reference (word : BraidWord n) : states word = referen
     congr 1
   exact compare _ _ (resolutionComponents_eq word)
 
+/-- The shared enumeration lists the same states as the explicit fiber
+over each bit vector, in cube order. -/
+theorem states_eq_flatMap (word : BraidWord n) :
+    states word = (BraidCubeStates.bitVectors word.length).flatMap fun bits =>
+      (labelings (closedComponents (rows word bits))).attach.map fun t =>
+        ⟨bits, t.val, t.property⟩ :=
+  states_eq_reference word
+
 theorem mem_states {word : BraidWord n} (s : State word) : s ∈ states word :=
   states_eq_reference word ▸
     List.mem_flatMap.mpr ⟨s.bits, BraidCubeStates.mem_bitVectors _ _, List.mem_map.mpr
