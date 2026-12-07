@@ -2,6 +2,7 @@ import Proofs.FourStrandUnitConstraints
 import Proofs.FourStrandSignedTwists
 import Proofs.SingletonWidthReduction
 import Proofs.LaurentTraceDerivatives
+import Proofs.FifthLaurentTrace
 
 /-!
 # Proper powers of four-strand braids
@@ -819,10 +820,10 @@ theorem unitJones_signedFullTwist_power_gcd_eq_one (w : BraidWord 3) (m : Int)
       exact Int.dvd_neg.mp dvdSign
   exact Nat.eq_one_of_dvd_one (Int.ofNat_dvd.mp dvdOne)
 
-private def foldedDet (A : SqMatrix Pairing Int) : Int :=
+private def foldedDet [CommRing K] (A : SqMatrix Pairing K) : K :=
   A .parallel .parallel*A .nested .nested - A .parallel .nested*A .nested .parallel
 
-private theorem foldedDet_mul (A B : SqMatrix Pairing Int) :
+private theorem foldedDet_mul [CommRing K] (A B : SqMatrix Pairing K) :
     foldedDet (matrixMul foldedBasis A B) = foldedDet A * foldedDet B := by
   simp only [foldedDet, matrixMul, foldedBasis, sumOver, List.foldr_cons, List.foldr_nil]
   grind
@@ -1677,6 +1678,16 @@ theorem dvd_signedFullTwistIndex_of_unitJones_power_reflected (w : BraidWord 3)
   rw [eq]
   exact combined
 
+private theorem generic_matrixPositivePower_eq {I K : Type} [CommRing K] (indices : List I) (A : SqMatrix I K) (j : Nat) :
+    MatrixTraceDerivatives.matrixPositivePower indices A j = matrixPositivePower indices A j := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    change MatrixTraceDerivatives.matrixMul indices A
+      (MatrixTraceDerivatives.matrixPositivePower indices A j) = matrixMul indices A (matrixPositivePower indices A j)
+    rw [ih]
+    rfl
+
 /-- Each trace coefficient of a positive braid power, multiplied by its
 Laurent degree, is divisible by the power exponent. -/
 theorem power_dvd_eulerTraceCoefficients (w : BraidWord 3) (n : Nat) (positive : 0 < n) (e : Int) :
@@ -1691,27 +1702,105 @@ theorem power_dvd_eulerTraceCoefficients (w : BraidWord 3) (n : Nat) (positive :
     have sameEval (p : Polynomial) : SparseLaurent.weightedEval eulerJet p = weightedEval eulerJet p := rfl
     have sameTrace {I K : Type} [CommRing K] (indices : List I) (A : SqMatrix I K) :
         MatrixTraceDerivatives.matrixTrace indices A = matrixTrace indices A := rfl
-    have samePower {I K : Type} [CommRing K] (indices : List I) (A : SqMatrix I K) (j : Nat) :
-        MatrixTraceDerivatives.matrixPositivePower indices A j = matrixPositivePower indices A j := by
-      induction j with
-      | zero => rfl
-      | succ j ih =>
-        change MatrixTraceDerivatives.matrixMul indices A
-          (MatrixTraceDerivatives.matrixPositivePower indices A j) = matrixMul indices A (matrixPositivePower indices A j)
-        rw [ih]
-        rfl
     have standard : SparseLaurent.weightedEval eulerJet (standardTracePolynomial power) =
         MatrixTraceDerivatives.matrixTrace standardBasis
           (MatrixTraceDerivatives.matrixPositivePower standardBasis (standardMatrix (eulerJet 1) (eulerJet (-1)) w) n) := by
-      rw [sameEval, samePower, sameTrace, ← standardMatrix_replicate]
+      rw [sameEval, generic_matrixPositivePower_eq, sameTrace, ← standardMatrix_replicate]
       exact evaluation.1
     have folded : SparseLaurent.weightedEval eulerJet (foldedTracePolynomial power) =
         MatrixTraceDerivatives.matrixTrace foldedBasis
           (MatrixTraceDerivatives.matrixPositivePower foldedBasis (foldedMatrix (eulerJet 1) (eulerJet (-1)) w) n) := by
-      rw [sameEval, samePower, sameTrace, ← foldedMatrix_replicate]
+      rw [sameEval, generic_matrixPositivePower_eq, sameTrace, ← foldedMatrix_replicate]
       exact evaluation.2
     exact ⟨dvd_eulerCoefficient_of_trace_power _ _ _ n standard e,
       dvd_eulerCoefficient_of_trace_power _ _ _ n folded e⟩
+
+/-- At Laurent degree `5*e`, each trace coefficient of a fifth power
+is congruent modulo five to the corresponding seed coefficient in degree `e`. -/
+theorem fifthPower_traceCoefficients_congruence (w : BraidWord 3) (e : Int) :
+    let power := (List.replicate 5 w).flatten
+    ((5 : Int) ∣ coefficient (standardTracePolynomial power) (5*e)-
+      coefficient (standardTracePolynomial w) e) ∧
+    ((5 : Int) ∣ coefficient (foldedTracePolynomial power) (5*e)-
+      coefficient (foldedTracePolynomial w) e) := by
+  let power := (List.replicate 5 w).flatten
+  have evaluation (v : BraidWord 3) :
+      ofPolynomial (standardTracePolynomial v) =
+        matrixTrace standardBasis (standardMatrix (monomial 1) (monomial (-1)) v) ∧
+      ofPolynomial (foldedTracePolynomial v) =
+        matrixTrace foldedBasis (foldedMatrix (monomial 1) (monomial (-1)) v) := by
+    have weighted := weightedTraceMatrices monomial monomial_zero monomial_add v
+    rw [←weightedEval_monomial, ←weightedEval_monomial]
+    exact weighted
+  constructor
+  · apply dvd_coefficient_sub_of_fifth_factor
+    obtain ⟨r,trace⟩ := MatrixTraceDerivatives.matrixTrace_fifth_factor_fin3
+      (standardMatrix (monomial 1) (monomial (-1)) w)
+    change MatrixTraceDerivatives.matrixTrace standardBasis
+      (MatrixTraceDerivatives.matrixPositivePower standardBasis
+        (standardMatrix (monomial 1) (monomial (-1)) w) 4) =
+      _+5*r at trace
+    rw [generic_matrixPositivePower_eq] at trace
+    change matrixTrace standardBasis (matrixPositivePower standardBasis
+      (standardMatrix (monomial 1) (monomial (-1)) w) 4) =
+      (matrixTrace standardBasis (standardMatrix (monomial 1) (monomial (-1)) w))^5+5*r at trace
+    rw [← standardMatrix_replicate, ←(evaluation power).1, ←(evaluation w).1] at trace
+    exact ⟨r,trace⟩
+  · apply dvd_coefficient_sub_of_fifth_factor
+    obtain ⟨r,trace⟩ := MatrixTraceDerivatives.matrixTrace_fifth_factor_pairing
+      (foldedMatrix (monomial 1) (monomial (-1)) w)
+    change MatrixTraceDerivatives.matrixTrace foldedBasis
+      (MatrixTraceDerivatives.matrixPositivePower foldedBasis
+        (foldedMatrix (monomial 1) (monomial (-1)) w) 4) =
+      _+5*r at trace
+    rw [generic_matrixPositivePower_eq] at trace
+    change matrixTrace foldedBasis (matrixPositivePower foldedBasis
+      (foldedMatrix (monomial 1) (monomial (-1)) w) 4) =
+      (matrixTrace foldedBasis (foldedMatrix (monomial 1) (monomial (-1)) w))^5+5*r at trace
+    rw [← foldedMatrix_replicate, ←(evaluation power).2, ←(evaluation w).2] at trace
+    exact ⟨r,trace⟩
+
+private theorem foldedDet_laurent (w : BraidWord 3) :
+    foldedDet (foldedMatrix (monomial 1) (monomial (-1)) w) =
+      Int.cast (minusOneSign (writhe w))*monomial (writhe w) := by
+  induction w with
+  | nil =>
+    rw [show writhe ([] : BraidWord 3) = 0 by rfl,monomial_zero]
+    simp [foldedDet,foldedMatrix,foldedBurauWord,supported,minusOneSign] <;> grind only
+  | cons c w ih =>
+    change foldedDet (foldedMatrix (monomial 1) (monomial (-1)) ([c]++w)) = _
+    rw [foldedMatrix_append,foldedDet_mul,ih,
+      show writhe (c::w) = c.sign.exponent+writhe w by rfl,monomial_add,minusOneSign_add,Ring.intCast_mul]
+    have single : foldedDet (foldedMatrix (monomial 1) (monomial (-1)) [c]) =
+        Int.cast (minusOneSign c.sign.exponent)*monomial c.sign.exponent := by
+      obtain ⟨i,sign⟩ := c
+      rcases fin_three i with rfl | rfl | rfl <;> cases sign <;>
+        simp [foldedDet,foldedMatrix,foldedBurauWord,burauGenerator2,foldCrossing,supported,Sign.exponent,
+          minusOneSign] <;> grind only
+    rw [single]
+    grind only
+
+/-- The folded Laurent trace of a fifth power is the quadratic Newton
+polynomial of the seed trace, with determinant `(-t)^writhe`. -/
+theorem foldedTracePolynomial_five_eq (w : BraidWord 3) :
+    let s := ofPolynomial (foldedTracePolynomial w)
+    let d := (Int.cast (parity w) : Laurent)*monomial (writhe w)
+    ofPolynomial (foldedTracePolynomial (List.replicate 5 w).flatten) =
+      s^5-5*(s^3*d)+5*(s*d^2) := by
+  let a := foldedMatrix (monomial 1) (monomial (-1)) w
+  have evaluation (v : BraidWord 3) : ofPolynomial (foldedTracePolynomial v) =
+      matrixTrace foldedBasis (foldedMatrix (monomial 1) (monomial (-1)) v) := by
+    rw [← SparseLaurent.weightedEval_monomial]
+    exact (weightedTraceMatrices monomial monomial_zero monomial_add v).2
+  have power := MatrixTraceDerivatives.matrixTrace_fifth_pairing a
+  change MatrixTraceDerivatives.matrixTrace foldedBasis
+    (MatrixTraceDerivatives.matrixPositivePower foldedBasis a 4) =
+    (matrixTrace foldedBasis a)^5-5*((matrixTrace foldedBasis a)^3*foldedDet a)+
+      5*(matrixTrace foldedBasis a*(foldedDet a)^2) at power
+  rw [generic_matrixPositivePower_eq] at power
+  change matrixTrace foldedBasis (matrixPositivePower foldedBasis a 4) = _ at power
+  rw [← foldedMatrix_replicate,foldedDet_laurent,← evaluation,← evaluation] at power
+  exact power
 
 private theorem standardMatrix_fullTwistAt (t : Rat) (ht : t ≠ 0) (s : Sign) :
     standardMatrix t t⁻¹ (signedFullTwistBasisWord s) = oneMatrix (t^(4*s.exponent)) := by
@@ -1729,7 +1818,8 @@ private theorem foldedMatrix_fullTwistAt (t : Rat) (ht : t ≠ 0) (s : Sign) :
   rw [foldedBurauWord_fullTwist_basis t ht]
   by_cases same : i=j <;> simp [same, supported]
 
-private theorem evaluate_fullTwistTracePolynomials (t : Rat) (ht : t ≠ 0)
+/-- Integral full twists scale the two Burau trace blocks by their central monomials. -/
+theorem evaluate_fullTwistTracePolynomials (t : Rat) (ht : t ≠ 0)
     (w : BraidWord 3) (m : Int) :
     evaluate t (standardTracePolynomial (addSignedFullTwists m w)) = t^(4*m)*evaluate t (standardTracePolynomial w) ∧
       evaluate t (foldedTracePolynomial (addSignedFullTwists m w)) = t^(6*m)*evaluate t (foldedTracePolynomial w) := by

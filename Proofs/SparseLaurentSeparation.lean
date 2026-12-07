@@ -134,10 +134,10 @@ theorem integerSamples_nonzero (len : Nat) (a : Rat) (h : a ∈ integerSamples l
     have := Rat.natCast_inj.mp (show ((n + 1 : Nat) : Rat) = ((0 : Nat) : Rat) from he)
     omega
 
-/-- Equality of every nonzero rational evaluation forces exact coefficient
-equality, including for sparse lists with repeated exponents. -/
-theorem coefficient_eq_of_evaluations (p q : Polynomial)
-    (equal : ∀ a : Rat, a ≠ 0 → evaluate a p = evaluate a q) :
+/-- The positive rational parameters separate Laurent coefficient functions,
+including for sparse lists with repeated exponents. -/
+theorem coefficient_eq_of_positive_evaluations (p q : Polynomial)
+    (equal : ∀ a : Rat, 0 < a → evaluate a p = evaluate a q) :
     coefficient p = coefficient q := by
   let keys := 0 :: (p ++ q).map Prod.fst
   let lo := keys.min (by simp [keys])
@@ -159,6 +159,13 @@ theorem coefficient_eq_of_evaluations (p q : Polynomial)
     (support p (fun term ht => List.mem_append_left _ ht))
     (support q (fun term ht => List.mem_append_right _ ht))
   intro a ha
-  exact equal _ (integerSamples_nonzero len a ha)
+  obtain ⟨n,_,rfl⟩ := List.mem_map.mp ha
+  exact equal _ (Rat.natCast_pos.mpr (by omega))
+
+/-- The nonzero rational parameters separate Laurent coefficient functions. -/
+theorem coefficient_eq_of_evaluations (p q : Polynomial)
+    (equal : ∀ a : Rat, a ≠ 0 → evaluate a p = evaluate a q) :
+    coefficient p = coefficient q :=
+  coefficient_eq_of_positive_evaluations p q (fun a pos => equal a (Rat.ne_of_gt pos))
 
 end Jones.SparseLaurent

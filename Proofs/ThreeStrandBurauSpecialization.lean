@@ -234,6 +234,14 @@ private theorem castMatrix_atMinusOne (w : BraidWord 2) :
     unfold BurauNormalForm.atMinusOne
     rw [reducedBurau_generator _ _ _ c, reducedBurau_generator _ _ _ c, castMatrix_crossingMatrix]
 
+/-- The trace of the integral Burau specialization agrees with the
+rational specialization at minus one. -/
+theorem cast_atMinusOne_trace (w : BraidWord 2) :
+    ((BurauNormalForm.atMinusOne (ofWord w)).trace : Rat) =
+      (reducedBurau (-1 : Rat) (-1) (by decide +kernel) (ofWord w)).trace := by
+  rw [← castMatrix_atMinusOne]
+  simp [castMatrix,Matrix.trace,Rat.intCast_add]
+
 private theorem atMinusOne_eq_one (w : BraidWord 2) (k : Int) (hk : writhe w = 2 * k)
     (mono : ∀ e, coefficient (bracketTracePolynomial w) e = coefficient [(-k, 1)] e) :
     BurauNormalForm.burauClosureSquareAtMinusOne (ofWord w) = 1 := by

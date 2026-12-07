@@ -472,6 +472,66 @@ private theorem lower_block : evaluate (blocks [false]) = h * second⁻¹ := by
   rw [second_eq, inv_mul_rev, inv_inv, ← mul_assoc, h_commutes r, mul_assoc]
   rw [h_eq_s_mul_s, mul_assoc s s, mul_inv, mul_one]
 
+/-- A run of upper blocks is an ordinary positive generator power. -/
+theorem evaluate_uniform_upper_blocks (k : Nat) :
+    evaluate (blocks (List.replicate k true)) = ofWord (List.replicate k ⟨0,.positive⟩) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [List.replicate_succ,List.replicate_succ,
+      show blocks (true :: List.replicate k true) = blocks [true] ++ blocks (List.replicate k true) from rfl,
+      evaluate_append,upper_block,ih,ArtinWord.ofWord_cons]
+    rfl
+
+/-- Each lower block contributes a full twist and a negative generator. -/
+theorem fullTwists_uniform_lower_blocks (d : Int) (k : Nat) :
+    fullTwists d * evaluate (blocks (List.replicate k false)) =
+      fullTwists (d+(k : Int)) * ofWord (List.replicate k ⟨1,.negative⟩) := by
+  induction k generalizing d with
+  | zero => exact (mul_one _).trans (by rw [Int.natCast_zero,Int.add_zero]; exact (mul_one _).symm)
+  | succ k ih =>
+    rw [List.replicate_succ,List.replicate_succ,
+      show blocks (false :: List.replicate k false) = blocks [false] ++ blocks (List.replicate k false) from rfl,
+      evaluate_append,lower_block,ArtinWord.ofWord_cons]
+    calc
+      _ = second⁻¹ * (fullTwists (d+1) * evaluate (blocks (List.replicate k false))) := by
+        rw [← mul_assoc,← mul_assoc,← fullTwists_add_one,fullTwists_commutes (d+1) second⁻¹,mul_assoc]
+      _ = _ := by
+        rw [ih (d+1),← mul_assoc,← fullTwists_commutes (d+1+(k : Int)) second⁻¹,mul_assoc,
+          show d+1+(k : Int) = d+((k+1 : Nat) : Int) by omega]
+        rfl
+
+/-- The two generators of the same sign are cyclically equivalent
+in the same full-twist coset. -/
+theorem fullTwists_same_sign_generators_cyclic (d : Int) (sign : Sign) :
+    Cyclic (fullTwists d * generator 0 sign) (fullTwists d * generator 1 sign) := by
+  let x := generator (0 : Fin 2) sign
+  let y := generator (1 : Fin 2) sign
+  let f := fullTwists d
+  have swap : s*x = y*s := by
+    cases sign
+    · exact s_first
+    · change s*first⁻¹ = second⁻¹*s
+      calc
+        s*first⁻¹ = (second⁻¹*second)*(s*first⁻¹) := by rw [inv_mul,one_mul]
+        _ = second⁻¹*((second*s)*first⁻¹) := by simp only [mul_assoc]
+        _ = second⁻¹*((s*first)*first⁻¹) := by rw [s_first]
+        _ = second⁻¹*s := by rw [mul_assoc s first,mul_inv,mul_one]
+  have source : (f*s)*(x*s⁻¹) = f*y := by
+    calc
+      (f*s)*(x*s⁻¹) = (f*(s*x))*s⁻¹ := by simp only [mul_assoc]
+      _ = (f*(y*s))*s⁻¹ := by rw [swap]
+      _ = f*y := by rw [mul_assoc f,mul_assoc y,mul_inv,mul_one]
+  have target : (x*s⁻¹)*(f*s) = f*x := by
+    calc
+      (x*s⁻¹)*(f*s) = x*((s⁻¹*f)*s) := by simp only [mul_assoc]
+      _ = x*((f*s⁻¹)*s) := by rw [fullTwists_commutes d s⁻¹]
+      _ = x*f := by rw [mul_assoc f,inv_mul,mul_one]
+      _ = f*x := (fullTwists_commutes d x).symm
+  have move := Cyclic.cycle (f*s) (x*s⁻¹)
+  rw [source,target] at move
+  exact move.symm
+
 private theorem mixed_blocks_value (d : Int) :
     fullTwists d * evaluate (blocks [true, false]) = fullTwists (d + 1) * (first * second⁻¹) := by
   rw [show blocks [true, false] = blocks [true] ++ blocks [false] from rfl,

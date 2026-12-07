@@ -118,6 +118,27 @@ theorem jonesAtOne_of_isKnot {b : Braid} (knot : IsKnot b) : jonesAtOne b = 1 :=
   rw [jonesAtOne_eq_components,(isKnot_iff_closureCount b).mp knot]
   rfl
 
+/-- The Jones value at one is one exactly for a knot closure. -/
+theorem jonesAtOne_eq_one_iff_isKnot (b : Braid) : jonesAtOne b = 1 ↔ IsKnot b := by
+  constructor
+  · intro value
+    rw [jonesAtOne_eq_components] at value
+    have power : (2 : Nat)^(closureCount (b.word.map Crossing.index)-1) = 2^0 := by
+      have absolute := congrArg Int.natAbs value
+      rw [Int.natAbs_pow,show (-2 : Int).natAbs = 2 by decide,show (1 : Int).natAbs = 1 by decide] at absolute
+      simpa only [Nat.pow_zero] using absolute
+    have exponent := (Nat.pow_right_inj (by decide : 1 < 2)).mp power
+    have positive := closureCount_positive (b.word.map Crossing.index)
+    exact (isKnot_iff_closureCount b).mpr (by omega)
+  · exact jonesAtOne_of_isKnot
+
+/-- A braid with unit Jones polynomial has one component. -/
+theorem isKnot_of_unitJones {b : Braid} (unit : jonesCoefficient b = oneCoefficient) : IsKnot b := by
+  apply (jonesAtOne_eq_one_iff_isKnot b).mp
+  have same := jonesAtOne_congr
+    (unit.trans (jonesCoefficient_eq_one_of_isUnknot (.refl unknot)).symm)
+  exact same.trans jonesAtOne_unknot
+
 open Classical in
 private noncomputable def knotMoment (b : Braid) : Int :=
   if IsKnot b then jonesFirstMoment b else 0

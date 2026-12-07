@@ -1,4 +1,5 @@
 import Proofs.FourStrandUnitConstraints
+import Proofs.FifthPowerLaurentDeterminant
 
 /-!
 # Reciprocity of the standard four-strand Burau characteristic polynomial
@@ -224,6 +225,90 @@ private theorem det_wordMat (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) :
   | cons c w ih =>
     rw [wordMat, det_generator_mul t ht, ih,
       show writhe (c :: w) = c.sign.exponent + writhe w from rfl, Rat.zpow_add neg]
+
+private theorem wordMat_append (t ti : Rat) (u v : BraidWord 3) :
+    wordMat t ti (u ++ v) = mulMatrix (wordMat t ti u) (wordMat t ti v) := by
+  induction u with
+  | nil => exact (identity_mul_matrix _).symm
+  | cons c u ih =>
+    simp only [List.cons_append,wordMat,ih,matrix_mul_assoc]
+
+private def fifthMatrix (m : M₃) : M₃ :=
+  mulMatrix m (mulMatrix m (mulMatrix m (mulMatrix m m)))
+
+private theorem wordMat_fifth (t ti : Rat) (w : BraidWord 3) :
+    wordMat t ti (List.replicate 5 w).flatten = fifthMatrix (wordMat t ti w) := by
+  simp only [List.replicate_succ,List.replicate_zero,List.flatten_cons,List.flatten_nil,
+    wordMat_append,wordMat,matrix_mul_identity,fifthMatrix]
+
+private theorem trace_fifthMatrix (m : M₃) :
+    traceMatrix (fifthMatrix m) = MatrixTraceDerivatives.fifthPowerSum
+      (traceMatrix m) (traceMatrix (wedge₃ m)) (det₃ m) := by
+  simp [fifthMatrix,mulMatrix,applyMatrix,dot3,traceMatrix,wedge₃,cross3,det₃,
+    MatrixTraceDerivatives.fifthPowerSum]
+  grind only
+
+private theorem wedge_wedge (m : M₃) : wedge₃ (wedge₃ m) = scaleMatrix (det₃ m) m := by
+  funext i j
+  rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;>
+    simp [wedge₃,cross3,scaleMatrix,det₃,dot3] <;> grind only
+
+private theorem det_wedge (m : M₃) : det₃ (wedge₃ m) = (det₃ m)^2 := by
+  rw [det₃,wedge_wedge]
+  simp [dot3,scaleMatrix,det₃,wedge₃,cross3]
+  grind only
+
+/-- The standard Burau trace of a fifth power is the fifth Newton
+sum of the seed characteristic coefficients. -/
+theorem standardBurauTrace_five (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) :
+    standardBurauTrace t t⁻¹ (List.replicate 5 w).flatten = MatrixTraceDerivatives.fifthPowerSum
+      (standardBurauTrace t t⁻¹ w) (standardBurauSecondCoefficient t t⁻¹ w) ((-t)^writhe w) := by
+  rw [← trace_wordMat t t⁻¹ (List.replicate 5 w).flatten,wordMat_fifth,trace_fifthMatrix,
+    trace_wordMat,det_wordMat t ht]
+  rfl
+
+/-- The determinant of the identity minus a scalar times the fifth
+Burau power depends only on the three seed characteristic coefficients.
+The scalar in the power is `q^5`. -/
+theorem standardBurau_fifthDeterminant (t : Rat) (ht : t ≠ 0) (w : BraidWord 3) (q : Rat) :
+    let power := (List.replicate 5 w).flatten
+    1-q^5*standardBurauTrace t t⁻¹ power+q^10*standardBurauSecondCoefficient t t⁻¹ power
+      -q^15*(-t)^writhe power = MatrixTraceDerivatives.fifthDeterminant
+      (q*standardBurauTrace t t⁻¹ w) (q^2*standardBurauSecondCoefficient t t⁻¹ w)
+      (q^3*(-t)^writhe w) := by
+  let m := wordMat t t⁻¹ w
+  let a := traceMatrix m
+  let b := traceMatrix (wedge₃ m)
+  let d := det₃ m
+  let power := (List.replicate 5 w).flatten
+  have trace : standardBurauTrace t t⁻¹ power = MatrixTraceDerivatives.fifthPowerSum a b d := by
+    rw [standardBurauTrace_five t ht, ← trace_wordMat t t⁻¹ w,← det_wordMat t ht w]
+    rfl
+  have second : standardBurauSecondCoefficient t t⁻¹ power =
+      MatrixTraceDerivatives.fifthPowerSum b (a*d) (d^2) := by
+    unfold standardBurauSecondCoefficient
+    rw [wordMat_fifth,show wedge₃ (fifthMatrix m) = fifthMatrix (wedge₃ m) by
+      simp only [fifthMatrix,wedge_mul],trace_fifthMatrix,wedge_wedge,det_wedge,trace_scale]
+    rw [Rat.mul_comm (det₃ m)]
+  have wpower : writhe power = 5*writhe w := by
+    have append (u v : BraidWord 3) : writhe (u++v) = writhe u+writhe v := by simp [writhe]
+    dsimp only [power]
+    simp only [List.replicate_succ,List.replicate_zero,List.flatten_cons,List.flatten_nil,append]
+    change writhe w+(writhe w+(writhe w+(writhe w+(writhe w+0)))) = 5*writhe w
+    omega
+  have determinant : (-t)^writhe power = d^5 := by
+    have h : -t ≠ 0 := by grind
+    change (-t)^writhe power = (det₃ (wordMat t t⁻¹ w))^5
+    rw [det_wordMat t ht,wpower,Int.mul_comm]
+    simp only [show ∀ x : Int, x*5 = x+x+x+x+x by omega,Rat.zpow_add h,Rat.pow_succ,
+      Rat.pow_zero,Rat.one_mul]
+  change 1-q^5*standardBurauTrace t t⁻¹ power+q^10*standardBurauSecondCoefficient t t⁻¹ power-
+    q^15*(-t)^writhe power = MatrixTraceDerivatives.fifthDeterminant
+      (q*standardBurauTrace t t⁻¹ w) (q^2*standardBurauSecondCoefficient t t⁻¹ w) (q^3*(-t)^writhe w)
+  rw [trace,second,determinant,← trace_wordMat t t⁻¹ w,← det_wordMat t ht w]
+  change _ = MatrixTraceDerivatives.fifthDeterminant (q*a) (q^2*b) (q^3*d)
+  simp only [MatrixTraceDerivatives.fifthDeterminant,MatrixTraceDerivatives.fifthPowerSum]
+  grind only
 
 private theorem det_scaled_eye_sub (x : Rat) (m : M₃) :
     det₃ (fun i j => x*identityMatrix i j-m i j) = x^3-traceMatrix m*x^2+traceMatrix (wedge₃ m)*x-det₃ m := by

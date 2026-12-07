@@ -124,6 +124,29 @@ private theorem fullTwist_values (d : Int) :
       · rw [atFour_mul, ih.2, negMatrix, negScalar, Matrix.scalar_mul,
           ← Rat.zpow_add (by decide +kernel : (64 : Rat) ≠ 0), step]
 
+/-- The reduced Burau matrix of a three-strand full twist power at
+parameter four is scalar. -/
+theorem atFour_fullTwists (d : Int) : atFour (fullTwists d) = Matrix.scalar (64^d) :=
+  (fullTwist_values d).2
+
+/-- The braid writhe of a full twist power on three strands. -/
+theorem writhe_fullTwists (d : Int) : writhe (fullTwists d) = 6*d := by
+  cases d with
+  | ofNat k =>
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [show Int.ofNat (k+1) = Int.ofNat k+1 by rfl,fullTwists_add_one,writhe_mul,ih]
+      change 6*Int.ofNat k+6 = 6*(Int.ofNat k+1)
+      omega
+  | negSucc k =>
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [show Int.negSucc (k+1) = Int.negSucc k-1 by omega,fullTwists_sub_one,writhe_mul,ih]
+      change 6*Int.negSucc k+(-6) = 6*(Int.negSucc k-1)
+      omega
+
 private theorem burauClosureAtFour_withTwists (d : Int) (w : GroupWord) :
     burauClosureAtFour (fullTwists d * w) =
       (64 : Rat) ^ d * (-2 : Rat) ^ writhe w * (17 / 4 + (64 : Rat) ^ d * (atFour w).trace) := by
@@ -146,6 +169,13 @@ private theorem pow64_mono (x y : Int) (hxy : x ≤ y) : (64 : Rat) ^ x ≤ (64 
       exact Rat.le_trans ih (Rat.le_of_lt (pow64_strict _))
   have eq : x + ((y - x).toNat : Int) = y := by omega
   simpa only [eq] using aux (y - x).toNat
+
+/-- At parameter four the three-strand full twist eigenvalue grows
+strictly with its integral exponent. -/
+theorem pow64_lt_of_lt {x y : Int} (less : x < y) : (64 : Rat)^x < (64 : Rat)^y := by
+  have strict := pow64_strict x
+  have mono := pow64_mono (x+1) y (by omega)
+  grind only
 
 private theorem eq_zero_of_between (d : Int) (lo : (1 / 64 : Rat) < (64 : Rat) ^ d)
     (hi : (64 : Rat) ^ d < 64) : d = 0 := by

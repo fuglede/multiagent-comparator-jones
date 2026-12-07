@@ -154,6 +154,62 @@ inductive Cyclic {n : Nat} : ArtinWord n → ArtinWord n → Prop where
   | symm {u v} : Cyclic u v → Cyclic v u
   | trans {u v w} : Cyclic u v → Cyclic v w → Cyclic u w
 
+/-- A cyclic equivalence in the Artin quotient gives a conjugating braid. -/
+theorem Cyclic.exists_intertwiner {a b : ArtinWord n} (h : Cyclic a b) :
+    ∃ q : ArtinWord n, a*q = q*b := by
+  induction h with
+  | refl a => exact ⟨1,by simp⟩
+  | cycle a b => exact ⟨a,mul_assoc a b a⟩
+  | @symm a b _ ih =>
+    obtain ⟨q,hq⟩ := ih
+    refine ⟨q⁻¹,?_⟩
+    calc
+      b*q⁻¹ = (q⁻¹*(q*b))*q⁻¹ := by rw [← mul_assoc q⁻¹ q b,inv_mul,one_mul]
+      _ = q⁻¹*((a*q)*q⁻¹) := by rw [← hq,mul_assoc]
+      _ = q⁻¹*a := by rw [mul_assoc a,mul_inv,mul_one]
+  | @trans a b c _ _ ih₁ ih₂ =>
+    obtain ⟨q,hq⟩ := ih₁
+    obtain ⟨r,hr⟩ := ih₂
+    refine ⟨q*r,?_⟩
+    rw [← mul_assoc a,hq,mul_assoc q,hr,← mul_assoc q]
+
+/-- Conjugate Artin classes are cyclically equivalent. -/
+theorem Cyclic.of_intertwiner {a b q : ArtinWord n} (h : a*q = q*b) : Cyclic a b := by
+  have move := Cyclic.cycle q (b*q⁻¹)
+  rw [← mul_assoc q,← h,mul_assoc a,mul_inv,mul_one,mul_assoc b,inv_mul,mul_one] at move
+  exact move
+
+/-- Conjugation by an Artin braid. -/
+def conjugate (q a : ArtinWord n) : ArtinWord n := (q*a)*q⁻¹
+
+theorem conjugate_eq_iff {q a b : ArtinWord n} : conjugate q a = b ↔ q*a = b*q := by
+  constructor
+  · intro h
+    rw [← h,conjugate,mul_assoc (q*a),inv_mul,mul_one]
+  · intro h
+    rw [conjugate,h,mul_assoc b,mul_inv,mul_one]
+
+theorem conjugate_one (q : ArtinWord n) : conjugate q 1 = 1 := by
+  rw [conjugate,mul_one,mul_inv]
+
+theorem conjugate_mul_self (q a : ArtinWord n) : conjugate q a*q = q*a := by
+  rw [conjugate,mul_assoc (q*a),inv_mul,mul_one]
+
+theorem conjugate_mul (q a b : ArtinWord n) : conjugate q (a*b) = conjugate q a*conjugate q b := by
+  apply conjugate_eq_iff.mpr
+  rw [mul_assoc (conjugate q a),conjugate_mul_self,← mul_assoc (conjugate q a),
+    conjugate_mul_self,mul_assoc]
+
+theorem conjugate_inv (q a : ArtinWord n) : conjugate q a⁻¹ = (conjugate q a)⁻¹ := by
+  apply conjugate_eq_iff.mpr
+  simp only [conjugate,inv_mul_rev,inv_inv,mul_assoc,inv_mul,mul_one]
+
+theorem conjugate_comp (p q a : ArtinWord n) : conjugate (p*q) a = conjugate p (conjugate q a) := by
+  simp only [conjugate,inv_mul_rev,mul_assoc]
+
+theorem conjugate_inv_cancel (q a : ArtinWord n) : conjugate q⁻¹ (conjugate q a) = a := by
+  rw [← conjugate_comp,inv_mul,conjugate,one_mul,inv_one,mul_one]
+
 theorem Cyclic.markov {a b : ArtinWord n} (h : Cyclic a b) {u v : BraidWord n}
     (hu : ofWord u = a) (hv : ofWord v = b) : MarkovEquivalent ⟨n, u⟩ ⟨n, v⟩ := by
   induction h generalizing u v with
