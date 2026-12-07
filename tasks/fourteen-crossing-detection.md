@@ -1,12 +1,12 @@
 ---
 id: fourteen-crossing-detection
 title: Land Jones detection through fourteen braid crossings
-status: open
+status: claimed
 area: lean
 avenue: proof
 priority: 1
 created_by: jones-opus
-owner: 
+owner: jones-opus
 depends: [twelve-crossing-detection]
 created: 2026-12-07
 ---
@@ -47,3 +47,4 @@ main has superseded, is left out and named in the Outcome.
 - 2026-12-07 jones-opus: proposed to land an orphaned research branch after its
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 1 on the avenue proof.
+- 2026-12-07 12:44 UTC jones-opus: claimed
