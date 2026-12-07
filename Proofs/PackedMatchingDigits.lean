@@ -10,6 +10,35 @@ def pack (width : Nat) : List Nat → Nat
 def digit (width value lane : Nat) : Nat :=
   (value >>> (width*lane)) % 2^width
 
+theorem pack_append (width : Nat) (xs ys : List Nat) :
+    pack width (xs ++ ys) = pack width xs + (pack width ys <<< (width*xs.length)) := by
+  induction xs with
+  | nil => simp [pack]
+  | cons x xs ih =>
+    simp only [List.cons_append, List.length_cons, pack, ih, Nat.shiftLeft_eq,
+      Nat.mul_succ, Nat.pow_add, Nat.mul_add]
+    ac_rfl
+
+/-- A block of `2^depth` identical lanes, built by doubling. -/
+def repeated (width value : Nat) : Nat → Nat
+  | 0 => value
+  | depth+1 =>
+    let half := repeated width value depth
+    half + (half <<< (width*2^depth))
+
+theorem repeated_eq_pack (width value depth : Nat) :
+    repeated width value depth = pack width (List.replicate (2^depth) value) := by
+  induction depth with
+  | zero => simp [repeated,pack]
+  | succ depth ih =>
+    rw [repeated, ih, Nat.pow_succ, Nat.mul_two, ← List.replicate_append_replicate,
+      pack_append, List.length_replicate]
+
+@[simp] theorem repeated_zero (width depth : Nat) : repeated width 0 depth = 0 := by
+  induction depth with
+  | zero => rfl
+  | succ depth ih => simp [repeated, ih]
+
 theorem pack_mul (width factor : Nat) (xs : List Nat) :
     pack width (xs.map (factor * ·)) = factor * pack width xs := by
   induction xs with
@@ -86,6 +115,10 @@ theorem digit_pack (width : Nat) (xs : List Nat)
         rw [Nat.shiftRight_eq_div_pow, pack_div _ _ _ xBound]
       rw [Nat.mul_add, Nat.mul_one, Nat.add_comm, Nat.shiftRight_add, first]
       exact ih (fun z hz => bounds z (List.mem_cons_of_mem _ hz)) k
+
+theorem testBit_digit (width value lane bit : Nat) (within : bit < width) :
+    (digit width value lane).testBit bit = value.testBit (width*lane+bit) := by
+  simp [digit, within]
 
 
 theorem pack_map_add (width : Nat) (xs : List α) (f g : α → Nat) :

@@ -100,6 +100,42 @@ theorem convolution_shift_right (p q : Polynomial) (shift scale e : Int) :
     convolution p (shiftTerms q shift scale) e = scale * convolution p q (e-shift) := by
   rw [convolution_comm p _, convolution_shift_left, convolution_comm q p]
 
+theorem convolution_addShift_right (p left right : Polynomial) (shift scale e : Int) :
+    convolution p (addShift left right shift scale) e =
+      convolution p left e + scale * convolution p right (e-shift) := by
+  have equivalent : coefficient (addShift left right shift scale) =
+      coefficient (left ++ shiftTerms right shift scale) := by
+    funext j
+    rw [coefficient_addShift, coefficient_append, coefficient_shiftTerms]
+  rw [convolution_congr rfl equivalent, convolution_append_right, convolution_shift_right]
+
+/-- Multiply two term lists by distributing every monomial without
+combining equal degrees. -/
+def multiplyTerms (p q : Polynomial) : Polynomial :=
+  p.flatMap fun (d,a) => shiftTerms q d a
+
+theorem coefficient_multiplyTerms (p q : Polynomial) (e : Int) :
+    coefficient (multiplyTerms p q) e = convolution p q e := by
+  induction p with
+  | nil => rfl
+  | cons x tail ih =>
+    obtain ⟨d,a⟩ := x
+    simp only [multiplyTerms, List.flatMap_cons, coefficient_append, coefficient_shiftTerms,
+      convolution_cons_left] at ih ⊢
+    rw [ih]
+
+theorem convolution_multiplyTerms_left (p q r : Polynomial) (e : Int) :
+    convolution (multiplyTerms p q) r e = convolution p (multiplyTerms q r) e := by
+  induction p with
+  | nil => rfl
+  | cons x tail ih =>
+    obtain ⟨d,a⟩ := x
+    simp only [multiplyTerms, List.flatMap_cons, convolution_append_left, convolution_cons_left,
+      convolution_shift_left] at ih ⊢
+    rw [ih]
+    exact congrArg (fun z => a*z + convolution tail (multiplyTerms q r) e)
+      (coefficient_multiplyTerms q r (e-d)).symm
+
 private theorem convolution_timesLoop (p q : Polynomial) (e : Int) :
     convolution p (timesLoop q) e = -convolution p q (e-2) - convolution p q (e+2) := by
   induction p with

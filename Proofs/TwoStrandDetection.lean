@@ -203,6 +203,21 @@ private theorem positive_below (n : Nat) (e : Int) (h : e < 2 - 6 * (↑(n+1) : 
     simp [oneCoefficient]
     omega
 
+private theorem positive_above (n : Nat) (e : Int) (h : 0 < e) :
+    coefficient (power .positive (n+1)) e = 0 := by
+  induction n generalizing e with
+  | zero =>
+    rw [coefficient_unit_positive]
+    simp [oneCoefficient, show e ≠ 0 by omega]
+  | succ n ih =>
+    rw [power_succ,coefficient_cons,writhe_power]
+    change -coefficient (power .positive (n+1)) (e+2*1) -
+      oneCoefficient (e+6*((↑(n+1) : Int)*1)+4*1) = 0
+    simp only [Int.mul_one]
+    rw [ih _ (by omega)]
+    simp [oneCoefficient]
+    omega
+
 private theorem positive_extreme (n : Nat) :
     coefficient (power .positive (n+2)) (2 - 6 * (↑(n+2) : Int)) = -1 := by
   rw [power_succ, coefficient_cons, writhe_power]
@@ -307,6 +322,43 @@ private theorem normal_form (w : BraidWord 1) : ∃ s n, WordReduction w (power 
         subst i
         rfl
     exact ⟨t, k, (h.cons c).trans (hc ▸ hk)⟩
+
+/-- A lowest nonzero exponent below `-2` for a two-strand
+braid is congruent to two modulo six in the bracket variable. -/
+theorem least_negative_exponent_mod_six (w : BraidWord 1) {e : Int} (negative : e < -2)
+    (nonzero : jonesCoefficient ⟨1,w⟩ e ≠ 0)
+    (lowest : ∀ f < e, jonesCoefficient ⟨1,w⟩ f = 0) : e % 6 = 2 := by
+  obtain ⟨sign,n,reduce⟩ := normal_form w
+  rw [jones_eq,reduce.coefficient_eq] at nonzero
+  have vanish (f : Int) (before : f < e) : coefficient (power sign n) f = 0 := by
+    rw [← reduce.coefficient_eq,← jones_eq]
+    exact lowest f before
+  cases n with
+  | zero =>
+    change coefficient [] e ≠ 0 at nonzero
+    rw [coefficient_nil] at nonzero
+    simp [oneCoefficient, show e-2 ≠ 0 by omega, show e+2 ≠ 0 by omega] at nonzero
+  | succ n =>
+    cases sign with
+    | negative =>
+      rw [coefficient_mirror_power,positive_above n (-e) (by omega)] at nonzero
+      contradiction
+    | positive =>
+      cases n with
+      | zero =>
+        rw [coefficient_unit_positive] at nonzero
+        simp [oneCoefficient, show e ≠ 0 by omega] at nonzero
+      | succ n =>
+        let bottom := 2-6*(↑(n+2) : Int)
+        have lower : bottom ≤ e := Int.le_of_not_gt (fun below => nonzero (positive_below (n+1) e below))
+        have upper : e ≤ bottom := Int.le_of_not_gt (fun below => by
+          have first := vanish bottom below
+          rw [positive_extreme n] at first
+          contradiction)
+        have same := Int.le_antisymm upper lower
+        rw [same]
+        dsimp [bottom]
+        omega
 
 /-- A two-strand braid with unit Jones coefficients reduces by Artin
 moves to a single signed crossing. -/

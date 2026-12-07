@@ -177,6 +177,10 @@ private def cycleEdges (indices : List (Fin n)) : List Edge :=
 def SameCycle (indices : List (Fin n)) (x y : Nat) : Prop :=
   Connected (cycleEdges indices) (0, x) (0, y)
 
+theorem sameCycle_follow (indices : List (Fin n)) {x : Nat} (hx : x < n+1) :
+    SameCycle indices x (follow indices x) :=
+  Connected.edge (List.mem_map.mpr ⟨x,List.mem_range.mpr hx,rfl⟩)
+
 /-- A predicate preserved by the strand permutation is constant on each cycle. -/
 theorem SameCycle.invariant {indices : List (Fin n)} {x y : Nat} {p : Nat → Prop}
     (h : SameCycle indices x y) (step : ∀ a, p (follow indices a) ↔ p a) : p x ↔ p y := by
@@ -616,6 +620,13 @@ private theorem cycleCount_eq_cycleGraphCount (indices : List (Fin n)) :
       by simp [project,(bottom_at_ends indices c).1],
       by simp [project,(bottom_at_ends indices (follow indices c)).1],?_⟩
     exact cycle_lifts indices (Connected.edge (List.mem_map.mpr ⟨c,hc,rfl⟩))
+
+/-- Count cycles with one component join per edge of the strand permutation. -/
+def cycleCountByUnion (indices : List (Fin n)) : Nat :=
+  graphComponentCount (closedVertices n 0) (cycleEdges indices)
+
+theorem cycleCountByUnion_eq (indices : List (Fin n)) : cycleCountByUnion indices = cycleCount indices :=
+  (cycleCount_eq_cycleGraphCount indices).symm
 
 /-- Inserting an initial transposition changes the cycle count by one. -/
 theorem cycleCount_cons_changes_one (i : Fin n) (indices : List (Fin n)) :

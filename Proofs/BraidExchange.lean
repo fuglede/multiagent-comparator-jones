@@ -197,6 +197,21 @@ theorem exchange (a b : BraidWord (n+1)) (s : Sign)
       simpa only [List.append_assoc] using
         (MarkovEquivalent.step (.cycle b ([y] ++ a ++ [x])))
 
+/-- Exchange a rightmost pair while retaining the cut of the input word. -/
+theorem exchange_in_context (front middle back : BraidWord (n+1)) (s : Sign)
+    (bound : ∀ c ∈ middle ++ (back ++ front), c.index.val < n) :
+    ⟨n+1,front ++ ⟨Fin.last n,s⟩ :: (middle ++ ⟨Fin.last n,s.flip⟩ :: back)⟩ ≈ₘ
+    ⟨n+1,front ++ ⟨Fin.last n,s.flip⟩ :: (middle ++ ⟨Fin.last n,s⟩ :: back)⟩ := by
+  let before := [letter (Fin.last n) s] ++ middle ++ [letter (Fin.last n) s.flip] ++ back
+  let after := [letter (Fin.last n) s.flip] ++ middle ++ [letter (Fin.last n) s] ++ back
+  have move := exchange middle (back ++ front) s
+    (fun c h => bound c (List.mem_append_left _ h))
+    (fun c h => bound c (List.mem_append_right _ h))
+  have cycled : ⟨n+1,before ++ front⟩ ≈ₘ ⟨n+1,after ++ front⟩ := by
+    simpa only [before,after,letter,List.append_assoc] using move
+  simpa only [before,after,letter,List.append_assoc,List.singleton_append,List.cons_append,List.nil_append] using
+    (MarkovEquivalent.step (.cycle front before)).trans (cycled.trans (.step (.cycle after front)))
+
 /-- Replay an exchange at two zero-based positions in the input word. -/
 def exchangeAt (w : BraidWord (n+1)) (first second : Nat) :
     Option {target : BraidWord (n+1) // ⟨n+1,w⟩ ≈ₘ ⟨n+1,target⟩} := do
@@ -208,25 +223,15 @@ def exchangeAt (w : BraidWord (n+1)) (first second : Nat) :
   let opposite : Crossing (n+1) := ⟨Fin.last n,c.sign.flip⟩
   if shape : w = front ++ [outer] ++ middle ++ [opposite] ++ back then
     if bound : ((middle ++ back ++ front).all fun d => d.index.val < n) = true then
-      let within := List.all_eq_true.mp bound
+      have within : ∀ d ∈ middle ++ (back ++ front), d.index.val < n := by
+        intro d member
+        apply of_decide_eq_true (List.all_eq_true.mp bound d _)
+        rwa [List.append_assoc]
       let changed := [opposite] ++ middle ++ [outer] ++ back
       some ⟨front ++ changed, by
-        have firstCycle : ⟨n+1,w⟩ ≈ₘ ⟨n+1,([outer] ++ middle ++ [opposite] ++ back) ++ front⟩ := by
-          rw [shape]
-          simpa only [List.append_assoc] using
-            (MarkovEquivalent.step (.cycle front ([outer] ++ middle ++ [opposite] ++ back)))
-        have aBound (d) (hd : d ∈ middle) : d.index.val < n :=
-          of_decide_eq_true (within d (List.mem_append_left _ (List.mem_append_left _ hd)))
-        have bBound (d) (hd : d ∈ back ++ front) : d.index.val < n := by
-          apply of_decide_eq_true (within d _)
-          rw [List.append_assoc]
-          exact List.mem_append_right middle hd
-        have moved := exchange middle (back ++ front) c.sign aBound bBound
-        have lastCycle := MarkovEquivalent.step (.cycle changed front)
-        exact firstCycle.trans ((by
-          simpa only [outer, opposite, changed, List.append_assoc] using moved :
-            ⟨n+1,([outer] ++ middle ++ [opposite] ++ back) ++ front⟩ ≈ₘ
-              ⟨n+1,changed ++ front⟩).trans lastCycle)⟩
+        rw [shape]
+        simpa only [outer,opposite,changed,List.append_assoc,List.singleton_append,List.cons_append,List.nil_append] using
+          exchange_in_context front middle back c.sign within⟩
     else none
   else none
 

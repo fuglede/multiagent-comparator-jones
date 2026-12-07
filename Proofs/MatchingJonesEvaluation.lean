@@ -2,6 +2,7 @@ import Proofs.PackedMatchingArithmetic
 import Proofs.MatchingTable5
 import Proofs.BoundaryMatchingTransfer
 import Proofs.TwoPassJonesEvaluation
+import Proofs.FiniteRingSum
 
 /-!
 # Jones evaluation through a verified matching model
@@ -667,5 +668,394 @@ theorem mem_packedUnitAtTwoFor_of_unitAtTwo {order : List (Fin 4)} {words : List
     exact Nat.lt_trans (PackedMatchingArithmetic.residue_small _) (by decide +kernel))]
   rw [List.getElem?_map,row]
   exact beq_iff_eq.mpr (congrArg PackedMatchingArithmetic.residue (beq_iff_eq.mp unit))
+
+/-! The exact trace can also be evaluated by joining two reusable halves. -/
+
+open FiniteRingSum
+
+private def pairAtTwo (left : Vector Int size) (right : Array Int) : Int :=
+  sumOver (List.finRange size) (fun i => left.get i * right[i.val]!)
+
+private def addEntry (v : Vector Int size) (i : Fin size) (value : Int) : Vector Int size :=
+  v.set i.val (v.get i + value) i.isLt
+
+private theorem pairAtTwo_addEntry (left : Vector Int size) (right : Array Int)
+    (i : Fin size) (value : Int) :
+    pairAtTwo (addEntry left i value) right = pairAtTwo left right + value * right[i.val]! := by
+  have entry (j : Fin size) : (addEntry left i value).get j * right[j.val]! =
+      left.get j * right[j.val]! + (if j = i then value * right[j.val]! else 0) := by
+    change (addEntry left i value)[j.val] * _ = _
+    rw [addEntry, Vector.getElem_set]
+    by_cases same : j = i
+    · subst j
+      simp [Int.add_mul]
+    · have different : i.val ≠ j.val := fun h => same (Fin.ext h.symm)
+      simp [different,same] <;> rfl
+  simp only [pairAtTwo, entry, sumOver_add, sumOver_single _ i _ (List.nodup_finRange size),
+    List.mem_finRange, ite_true]
+
+private def pushFrom (model : Model n (Fin size)) (c : Crossing n) (left : Vector Int size)
+    (total : Vector Int size) (source : Fin size) : Vector Int size :=
+  let (loops, target) := model.appendSmoothing source (c.index, true)
+  addEntry (addEntry total source (16 * left.get source)) target (scaledCup c.sign loops * left.get source)
+
+private theorem pairAtTwo_pushFrom (model : Model n (Fin size)) (c : Crossing n)
+    (left total : Vector Int size) (right : Array Int) (source : Fin size) :
+    pairAtTwo (pushFrom model c left total source) right =
+      pairAtTwo total right + left.get source * (vectorStep model c right)[source.val]! := by
+  simp only [pushFrom, vectorStep, pairAtTwo_addEntry, lookup_ofFn]
+  grind
+
+private def forwardStep (model : Model n (Fin size)) (left : Vector Int size) (c : Crossing n) :
+    Vector Int size :=
+  (List.finRange size).foldl (pushFrom model c left) (Vector.replicate size 0)
+
+private theorem pairAtTwo_forwardStep (model : Model n (Fin size)) (c : Crossing n)
+    (left : Vector Int size) (right : Array Int) :
+    pairAtTwo (forwardStep model left c) right = pairAtTwo left (vectorStep model c right) := by
+  have fold (indices : List (Fin size)) (total : Vector Int size) :
+      pairAtTwo (indices.foldl (pushFrom model c left) total) right =
+        pairAtTwo total right + sumOver indices (fun i => left.get i * (vectorStep model c right)[i.val]!) := by
+    induction indices generalizing total with
+    | nil => simp [sumOver]
+    | cons i indices ih =>
+      simp only [List.foldl_cons, ih, pairAtTwo_pushFrom, sumOver, List.foldr_cons, Int.add_assoc]
+  have zero : pairAtTwo (Vector.replicate size 0) right = 0 := by
+    have entry (i : Fin size) : (Vector.replicate size (0 : Int)).get i = 0 := by
+      change (Vector.replicate size (0 : Int))[i.val] = 0
+      simp
+    simp only [pairAtTwo, entry, Int.zero_mul, sumOver_zero]
+  rw [forwardStep, fold, zero, Int.zero_add]
+  rfl
+
+private def initialForward (m : Fin size) : Vector Int size :=
+  Vector.ofFn fun i => if i = m then 1 else 0
+
+private theorem pairAtTwo_initial (m : Fin size) (right : Array Int) :
+    pairAtTwo (initialForward m) right = right[m.val]! := by
+  have entry (i : Fin size) : (initialForward m).get i * right[i.val]! = if i = m then right[i.val]! else 0 := by
+    change (initialForward m)[i.val] * _ = _
+    rw [initialForward, Vector.getElem_ofFn]
+    split <;> simp
+  simp only [pairAtTwo, entry, sumOver_single _ m _ (List.nodup_finRange size), List.mem_finRange, ite_true]
+
+private theorem pairAtTwo_forwardWord (model : Model n (Fin size)) (u v : BraidWord n)
+    (left : Vector Int size) :
+    pairAtTwo (u.foldl (forwardStep model) left) (traceVector model v) =
+      pairAtTwo left (traceVector model (u ++ v)) := by
+  induction u generalizing left with
+  | nil => rfl
+  | cons c u ih =>
+    rw [List.foldl_cons, ih, pairAtTwo_forwardStep]
+    rfl
+
+/-- Reusable prefix values and normalization factor at bracket parameter two. -/
+def prefixAtTwo (model : Model n (Fin size)) (w : BraidWord n) : Vector Int size × Int :=
+  (w.foldl (forwardStep model) (initialForward model.identity), denominator w)
+
+/-- Reusable suffix values and normalization factor at bracket parameter two. -/
+def suffixAtTwo (model : Model n (Fin size)) (w : BraidWord n) : Array Int × Int :=
+  (traceVector model w, denominator w)
+
+/-- The unit test after a prefix and suffix have been computed independently. -/
+def unitAtTwoFromHalves (gaps : Nat) (left : Vector Int size × Int) (right : Array Int × Int) : Bool :=
+  pairAtTwo left.1 right.1 == -17 * (4 : Int)^gaps * (left.2 * right.2)
+
+theorem unitAtTwoFromHalves_correct (model : Model n (Fin size)) (u v : BraidWord n) :
+    unitAtTwoFromHalves n (prefixAtTwo model u) (suffixAtTwo model v) = unitAtTwo model (u ++ v) := by
+  have scale : denominator (u ++ v) = denominator u * denominator v := by
+    simp only [denominator, List.map_append, List.prod_append]
+  simp only [unitAtTwoFromHalves, prefixAtTwo, suffixAtTwo, pairAtTwo_forwardWord, pairAtTwo_initial,
+    unitAtTwo, scale]
+
+open PackedDigits PackedMatchingArithmetic
+
+-- Each lane sums 42 products of two residues smaller than 2^128.
+private abbrev halfLaneWidth : Nat := 262
+
+private def suffixLanes (suffixes : List α) (values : α → Array Int) : Array Nat :=
+  Array.ofFn fun i : Fin 42 => pack halfLaneWidth (suffixes.map fun s => residue (values s)[i.val]!)
+
+private def halfPair (left : Vector Int 42) (right : Array Int) (indices : List (Fin 42)) : Nat :=
+  indices.foldr (fun i total => residue (left.get i) * residue right[i.val]! + total) 0
+
+private def halfPairs (left : Vector Int 42) (rightLanes : Array Nat) (indices : List (Fin 42)) : Nat :=
+  indices.foldr (fun i total => residue (left.get i) * rightLanes[i.val]! + total) 0
+
+private theorem halfPairs_pack (left : Vector Int 42) (suffixes : List α) (values : α → Array Int)
+    (indices : List (Fin 42)) :
+    halfPairs left (suffixLanes suffixes values) indices =
+      pack halfLaneWidth (suffixes.map fun s => halfPair left (values s) indices) := by
+  induction indices with
+  | nil =>
+    change 0 = pack halfLaneWidth (suffixes.map fun _ => 0)
+    induction suffixes with
+    | nil => rfl
+    | cons s suffixes ih => simp only [List.map_cons, pack, ← ih, Nat.mul_zero, Nat.add_zero]
+  | cons i indices ih =>
+    have lane : (suffixLanes suffixes values)[i.val]! =
+        pack halfLaneWidth (suffixes.map fun s => residue (values s)[i.val]!) := by
+      rw [suffixLanes, getElem!_pos _ _ (by simp), Array.getElem_ofFn]
+    simp only [halfPair, halfPairs, List.foldr_cons] at ih ⊢
+    rw [lane, ← pack_mul, List.map_map, ih, pack_map_add]
+    rfl
+
+private theorem halfPair_bound (left : Vector Int 42) (right : Array Int)
+    (indices : List (Fin 42)) : halfPair left right indices ≤ indices.length * (payload*payload) := by
+  induction indices with
+  | nil => simp [halfPair]
+  | cons i rest ih =>
+    have mulBound : residue (left.get i) * residue right[i.val]! ≤ payload*payload :=
+      Nat.mul_le_mul (Nat.le_of_lt (residue_small _)) (Nat.le_of_lt (residue_small _))
+    change residue (left.get i) * residue right[i.val]! + halfPair left right rest ≤ _
+    rw [List.length_cons, Nat.succ_mul, Nat.add_comm (rest.length * (payload*payload))]
+    exact Nat.add_le_add mulBound ih
+
+private theorem halfPair_mod (left : Vector Int 42) (right : Array Int)
+    (indices : List (Fin 42)) : halfPair left right indices % payload =
+      residue (sumOver indices fun i => left.get i * right[i.val]!) := by
+  induction indices with
+  | nil => rfl
+  | cons i rest ih =>
+    let tail := sumOver rest fun j => left.get j * right[j.val]!
+    have add := residue_linear 1 1 (left.get i * right[i.val]!) tail
+    change ((residue (left.get i)*residue right[i.val]! + halfPair left right rest) % payload) =
+      residue (left.get i * right[i.val]! + tail)
+    rw [Nat.add_mod, residue_mul, ih]
+    simpa only [Nat.one_mul, Int.ofNat_one, Int.one_mul] using add
+
+private theorem halfPairs_digit {suffixes : List α} {values : α → Array Int}
+    (left : Vector Int 42) {j : Nat} {s : α} (atIndex : suffixes[j]? = some s) :
+    digit halfLaneWidth (halfPairs left (suffixLanes suffixes values) (List.finRange 42)) j % payload =
+      residue (pairAtTwo left (values s)) := by
+  rw [halfPairs_pack, digit_pack, List.getElem?_map, atIndex]
+  · exact halfPair_mod left (values s) _
+  · intro digitValue member
+    obtain ⟨s',_,rfl⟩ := List.mem_map.mp member
+    exact Nat.lt_of_le_of_lt (halfPair_bound _ _ _) (by decide +kernel)
+
+/-- Screen the product of two word lists by packing the suffixes into independent residues. -/
+def packedUnitAtTwoPairs (model : Model n (Fin 42)) (prefixes suffixes : List (BraidWord n)) :
+    List (BraidWord n × BraidWord n) :=
+  let right := suffixes.map fun w => (w,suffixAtTwo model w)
+  let packed := suffixLanes right (fun s => s.2.1)
+  prefixes.flatMap fun u =>
+    let left := prefixAtTwo model u
+    let v := halfPairs left.1 packed (List.finRange 42)
+    right.zipIdx.filterMap fun ((w,b),j) =>
+      if digit halfLaneWidth v j % payload == residue (-17 * (4 : Int)^n * (left.2*b.2)) then
+        some (u,w)
+      else none
+
+/-- Every pair with unit evaluation at bracket parameter two survives the packed screen. -/
+theorem mem_packedUnitAtTwoPairs_of_unitAtTwo (model : Model n (Fin 42))
+    {prefixes suffixes : List (BraidWord n)} {u v : BraidWord n}
+    (up : u ∈ prefixes) (vp : v ∈ suffixes) (unit : unitAtTwo model (u ++ v) = true) :
+    (u,v) ∈ packedUnitAtTwoPairs model prefixes suffixes := by
+  let right := suffixes.map fun w => (w,suffixAtTwo model w)
+  let left := prefixAtTwo model u
+  obtain ⟨j,atIndex⟩ := List.mem_iff_getElem?.mp (List.mem_map_of_mem (f := fun w => (w,suffixAtTwo model w)) vp)
+  have pairAt : right[j]? = some (v,suffixAtTwo model v) := atIndex
+  have split := unitAtTwoFromHalves_correct model u v
+  rw [unit] at split
+  have expected : pairAtTwo left.1 (suffixAtTwo model v).1 =
+      -17 * (4 : Int)^n * (left.2*(suffixAtTwo model v).2) := beq_iff_eq.mp split
+  apply List.mem_flatMap.mpr
+  refine ⟨u,up,List.mem_filterMap.mpr ⟨((v,suffixAtTwo model v),j), List.mk_mem_zipIdx_iff_getElem?.mpr pairAt,?_⟩⟩
+  change (if digit halfLaneWidth (halfPairs left.1 (suffixLanes right (fun s => s.2.1)) (List.finRange 42)) j % payload ==
+      residue (-17 * (4 : Int)^n * (left.2*(suffixAtTwo model v).2)) then some (u,v) else none) = some (u,v)
+  rw [halfPairs_digit left.1 pairAt, expected]
+  simp
+
+/-! Batch all signings of the same order without building the individual words. -/
+
+private def choiceSign (p : Bool) : Sign := if p then .positive else .negative
+
+private def signingCube : List (Fin 4) → List (BraidWord 4)
+  | [] => [[]]
+  | i :: order =>
+    let tail := signingCube order
+    (tail.map (⟨i,.positive⟩ :: ·)) ++ (tail.map (⟨i,.negative⟩ :: ·))
+
+private theorem signingCube_length (order : List (Fin 4)) : (signingCube order).length = 2^order.length := by
+  induction order with
+  | nil => rfl
+  | cons i order ih =>
+    simp only [signingCube, List.length_append, List.length_map, List.length_cons, ih, Nat.pow_succ,
+      Nat.mul_two]
+
+private def joinCube (depth lower upper : Nat) : Nat := lower + (upper <<< (laneWidth*2^depth))
+
+private theorem signingCube_lanes (i : Fin 4) (order : List (Fin 4)) (f : BraidWord 4 → Nat) :
+    lanes (signingCube (i::order)) f = joinCube order.length
+      (lanes (signingCube order) fun w => f (⟨i,.positive⟩ :: w))
+      (lanes (signingCube order) fun w => f (⟨i,.negative⟩ :: w)) := by
+  simp only [lanes, signingCube, List.map_append, List.map_map, Function.comp_def, pack_append,
+    List.length_map, signingCube_length, joinCube]
+
+private def cubeStep (full guards : Nat) (p : Bool) (loops direct cap : Nat) : Nat :=
+  let positive := if p then full else 0
+  let negative := if !p then full else 0
+  if loops = 0 then nonLoop positive negative direct cap
+  else PackedMatchingArithmetic.loop guards positive negative direct
+
+private theorem cubeStep_correct (i : Fin 4) (m : Fin 42) (order : List (Fin 4)) (p : Bool) :
+    let target := Strands5.model.appendSmoothing m (i,true)
+    let ws := signingCube order
+    cubeStep (repeated laneWidth (payload-1) order.length) (repeated laneWidth payload order.length)
+      p target.1 (lanes ws (fun w => residue (traceValue Strands5.model m w)))
+      (lanes ws (fun w => residue (traceValue Strands5.model target.2 w))) =
+    lanes ws fun w => residue (traceValue Strands5.model m (⟨i,choiceSign p⟩ :: w)) := by
+  let target := Strands5.model.appendSmoothing m (i,true)
+  let ws := signingCube order
+  have size : ws.length = 2^order.length := signingCube_length order
+  have masks (flag : Bool) : (if flag then repeated laneWidth (payload-1) order.length else 0) =
+      lanes ws (fun _ => mask flag) := by
+    cases flag <;> simp [mask, lanes_const_of_length ws order.length _ size]
+  have guards := lanes_const_of_length ws order.length payload size
+  let entry (k : Fin 42) (w : BraidWord 4) := residue (traceValue Strands5.model k w)
+  have small (k : Fin 42) : ∀ w ∈ ws, entry k w < payload := fun w _ => residue_small _
+  change cubeStep (repeated laneWidth (payload-1) order.length) (repeated laneWidth payload order.length)
+    p target.1 (lanes ws (entry m)) (lanes ws (entry target.2)) =
+      lanes ws (fun w => entry m (⟨i,choiceSign p⟩ :: w))
+  unfold cubeStep
+  rw [masks, masks, ← guards]
+  by_cases zero : target.1 = 0
+  · rw [ite_eq_left zero, nonLoop_correct _ _ _ _ (small m) (small target.2)]
+    unfold lanes
+    apply congrArg (pack laneWidth)
+    apply List.map_congr_left
+    intro w _
+    unfold entry
+    rw [nonLoopDigit_residue, traceValue_cons]
+    change residue _ = residue (16 * traceValue Strands5.model m w +
+      scaledCup (choiceSign p) target.1 * traceValue Strands5.model target.2 w)
+    rw [zero]
+    cases p <;> rfl
+  · have one : target.1 = 1 := by
+      have bound := Strands5.loops_le_one m i
+      change target.1 ≤ 1 at bound
+      omega
+    have same : target.2 = m := capLoop_target m i zero
+    rw [ite_eq_right zero, loop_correct _ _ _ (small m)]
+    unfold lanes
+    apply congrArg (pack laneWidth)
+    apply List.map_congr_left
+    intro w _
+    unfold entry
+    rw [loopDigit_residue, traceValue_cons]
+    change residue _ = residue (16 * traceValue Strands5.model m w +
+      scaledCup (choiceSign p) target.1 * traceValue Strands5.model target.2 w)
+    rw [one, same]
+    congr 1
+    cases p <;> simp [scaledCup, choiceSign] <;> omega
+
+private def cubeTrace : List (Fin 4) → Array Nat
+  | [] => Array.ofFn fun m => residue (scaledClose 4 (Strands5.model.closes m))
+  | i :: order =>
+    let tail := cubeTrace order
+    let full := repeated laneWidth (payload-1) order.length
+    let guards := repeated laneWidth payload order.length
+    Array.ofFn fun m =>
+      let (loops,target) := Strands5.model.appendSmoothing m (i,true)
+      joinCube order.length (cubeStep full guards true loops tail[m.val]! tail[target.val]!)
+        (cubeStep full guards false loops tail[m.val]! tail[target.val]!)
+
+private theorem cubeTrace_correct (order : List (Fin 4)) (m : Fin 42) :
+    (cubeTrace order)[m.val]! = lanes (signingCube order) (fun w => residue (traceValue Strands5.model m w)) := by
+  induction order generalizing m with
+  | nil => simp [cubeTrace, signingCube, lanes, pack, traceValue, traceVector]
+  | cons i order ih =>
+    simp only [cubeTrace, batchLookup, ih, signingCube_lanes]
+    rw [cubeStep_correct i m order true, cubeStep_correct i m order false]
+    rfl
+
+private def unitNumerator (w : BraidWord 4) : Int := -17 * (4 : Int)^4 * denominator w
+
+private def cubeTargets : Nat → Nat
+  | 0 => residue (unitNumerator [])
+  | depth+1 =>
+    let tail := cubeTargets depth
+    let full := repeated laneWidth (payload-1) depth
+    let guards := repeated laneWidth payload depth
+    joinCube depth (scaleNegative 64 guards full tail) (scaleNegative 4 guards full tail)
+
+private theorem unitNumerator_cons (c : Crossing 4) (w : BraidWord 4) :
+    unitNumerator (c :: w) = (if c.sign = .positive then -64 else -4) * unitNumerator w := by
+  cases h : c.sign <;> simp [unitNumerator, denominator, h] <;> omega
+
+private theorem cubeTargets_correct (order : List (Fin 4)) :
+    cubeTargets order.length = lanes (signingCube order) (fun w => residue (unitNumerator w)) := by
+  induction order with
+  | nil => simp [cubeTargets, signingCube, lanes, pack]
+  | cons i order ih =>
+    simp only [List.length_cons, cubeTargets, ih, signingCube_lanes]
+    have size := signingCube_length order
+    rw [← lanes_const_of_length (signingCube order) order.length payload size,
+      ← lanes_const_of_length (signingCube order) order.length (payload-1) size,
+      scaleNegative_correct _ _ _ (by decide), scaleNegative_correct _ _ _ (by decide)]
+    simp [unitNumerator_cons]
+
+/-- Number the signings in crossing order, with the first sign the highest bit
+and a negative crossing contributing one. -/
+def signingIndex : BraidWord 4 → Nat
+  | [] => 0
+  | c :: w => (if c.sign = .positive then 0 else 2^w.length) + signingIndex w
+
+theorem signingIndex_lt (w : BraidWord 4) : signingIndex w < 2^w.length := by
+  induction w with
+  | nil => decide
+  | cons c w ih =>
+    cases h : c.sign <;> simp only [signingIndex, h, List.length_cons, Nat.pow_succ, Nat.mul_two,
+      ite_true, ite_false, Nat.zero_add, reduceCtorEq] <;> omega
+
+private theorem signingCube_getElem?_index (w : BraidWord 4) :
+    (signingCube (w.map Crossing.index))[signingIndex w]? = some w := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    obtain ⟨index,s⟩ := c
+    have length : (signingCube (w.map Crossing.index)).length = 2^w.length := by
+      rw [signingCube_length, List.length_map]
+    cases s
+    · simp only [signingIndex, List.map_cons, signingCube, ite_true, Nat.zero_add]
+      rw [List.getElem?_append_left (by simpa only [List.length_map,length] using signingIndex_lt w),
+        List.getElem?_map, ih]
+      rfl
+    · simp only [signingIndex, List.map_cons, signingCube, reduceCtorEq, ite_false]
+      rw [List.getElem?_append_right (by simp [length]), List.length_map, length, Nat.add_sub_cancel_left,
+        List.getElem?_map, ih]
+      rfl
+
+theorem eq_of_signingIndex_eq {u v : BraidWord 4}
+    (sameOrder : u.map Crossing.index = v.map Crossing.index)
+    (sameIndex : signingIndex u = signingIndex v) : u = v := by
+  have lookup := signingCube_getElem?_index u
+  rw [sameOrder, sameIndex, signingCube_getElem?_index v] at lookup
+  exact (Option.some.inj lookup).symm
+
+/-- Screen the whole sign cube of an unsigned order, with one guard bit per signing. -/
+def unitAtTwoCube (order : List (Fin 4)) : Nat :=
+  equalLanes order.length (cubeTrace order)[Strands5.model.identity.val]! (cubeTargets order.length)
+
+/-- The guard bit of a signing passing the exact Jones evaluation must be set. -/
+theorem testBit_unitAtTwoCube_of_unitAtTwo {order : List (Fin 4)} {w : BraidWord 4}
+    (conforms : w.map Crossing.index = order) (unit : unitAtTwo Strands5.model w = true) :
+    (unitAtTwoCube order).testBit (laneWidth * signingIndex w + payloadWidth) = true := by
+  have atIndex : (signingCube order)[signingIndex w]? = some w := by
+    rw [← conforms]
+    exact signingCube_getElem?_index w
+  let trace (v : BraidWord 4) := residue (traceValue Strands5.model Strands5.model.identity v)
+  let target (v : BraidWord 4) := residue (unitNumerator v)
+  have equal : trace w = target w := congrArg residue (beq_iff_eq.mp unit)
+  rw [unitAtTwoCube, cubeTrace_correct, cubeTargets_correct]
+  change (equalLanes order.length (lanes (signingCube order) trace)
+    (lanes (signingCube order) target)).testBit (laneWidth * signingIndex w + payloadWidth) = true
+  rw [equalLanes_correct _ _ _ _ (signingCube_length order)
+    (fun v _ => residue_small _) (fun v _ => residue_small _)]
+  rw [testBit_guard_lane _ _ (fun v _ => by split <;> decide +kernel) atIndex]
+  change (if trace w = target w then payload else 0).testBit payloadWidth = true
+  rw [ite_eq_left equal]
+  exact Nat.testBit_two_pow_self
 
 end Jones.BoundaryMatchingTransfer

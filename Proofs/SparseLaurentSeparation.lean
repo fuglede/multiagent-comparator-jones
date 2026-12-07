@@ -31,7 +31,7 @@ private theorem laurentValue_exponents (a : Rat) (p : Int → Int) (lo : Int) (l
   | zero => rfl
   | succ len ih => rw [Evaluation.laurentValue, exponents, List.map_cons, List.sum_cons, ← ih]
 
-private theorem coefficient_eq_zero_of_absent (p : Polynomial) (e : Int)
+theorem coefficient_eq_zero_of_absent (p : Polynomial) (e : Int)
     (h : e ∉ p.map Prod.fst) : coefficient p e = 0 := by
   induction p with
   | nil => rfl

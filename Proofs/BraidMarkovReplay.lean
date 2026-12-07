@@ -119,4 +119,8 @@ theorem checkUnknot_sound {source : Braid} {edits : List Edit}
   | nil => exact move
   | cons c _ => exact Fin.elim0 c.index
 
+/-- Compute the result of one checked edit, retaining its Markov equivalence proof. -/
+def applyEdit (source : Braid) (edit : Edit) : Option {target : Braid // MarkovEquivalent source target} :=
+  (perform source edit).map fun reached => ⟨reached.target,reached.sound⟩
+
 end Jones.BraidMarkovReplay
