@@ -1683,3 +1683,44 @@ triangle trims. A cyclic triangle that remains forces at least
 The seven changed Lean proof modules passed targeted kernel replay,
 and the audited theorems use only the permitted axioms. The bounded
 curl and bigon surveys passed again.
+
+## Full loop trace for outer triples
+
+`TemperleyLiebLoopTrace.lean` proves a right reduction for cap words
+which retains the number of isolated circles. The reduced word
+either misses the outer generator or uses it once. In the first
+case the narrower closure gains one free circle. In the second
+case the single cap closes at the narrower width. Recursing on
+width gives the exact circle count of the closed smoothing graph.
+
+The resulting outer sandwich formula replaces
+`E * widen(x) * E` by `delta^k * E * widen(x')`, where
+`delta = -A^2 - A^(-2)`, and computes both `k` and `x'`.
+It yields an exact narrower-trace expression for all eight choices
+of cap and through smoothings at three outer crossings. The
+`TemperleyLiebLoopJones.lean` state sum proves the normalized
+coefficient formula for every choice of the three signs. Having
+unit Jones polynomial is equivalent to the resulting bracket
+being the single monomial at degree three times the writhe, with
+the writhe parity sign.
+
+`GaussBraidCyclicTriangleTrace.lean` applies this formula to a cyclic
+triangle in a knot braid. It uses the marked cyclic cut and, for
+a left outer generator, horizontal reflection. The three
+intervening blocks then belong to the narrower braid group.
+The first two marked signs are opposite.
+
+The bounded Lean checks agreed with the smoothing graph on 1,799
+cap words and with every reference coefficient in the support
+window on 1,128 signed outer triples. The reflected six-crossing
+minimum-width example also matched. Separate kernel examples
+checked a doubled cap, a neighboring cap sandwich, and the
+mixed-sign coefficient formula. The five changed proof modules
+passed targeted kernel replay. The axiom audit found only the
+permitted axioms. The formula expresses the unit-Jones condition
+as a narrower-trace identity. Excluding that identity for
+nontrivial knots remains open.
+
+```sh
+lake env lean --run scripts/check-outer-triple-trace.lean
+```

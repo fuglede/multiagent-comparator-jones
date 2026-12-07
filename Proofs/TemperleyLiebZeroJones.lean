@@ -20,41 +20,6 @@ open StabilizationSmoothing (Rows)
 
 attribute [local instance] Lean.Grind.Ring.intCast
 
-private def smoothingOfRow (r : Fin n × Routing) : Smoothing n :=
-  (r.1, match r.2 with | .capCup => true | _ => false)
-
-private theorem smoothingRows_of_rows (rows : Rows n) (valid : ∀ r ∈ rows, r.2 ≠ .crossed) :
-    smoothingRows (rows.map smoothingOfRow) = rows := by
-  induction rows with
-  | nil => rfl
-  | cons r rs ih =>
-    obtain ⟨i, route⟩ := r
-    have tail := ih (fun row mem => valid row (List.mem_cons_of_mem _ mem))
-    have head := valid (i,route) List.mem_cons_self
-    cases route
-    · exact (head rfl).elim
-    · exact congrArg ((i,Routing.vertical) :: ·) tail
-    · exact congrArg ((i,Routing.capCup) :: ·) tail
-
-private theorem bracketStates_smoothing {w : BraidWord n} {state : Rows n × Int}
-    (mem : state ∈ bracketStates w) : ∀ r ∈ state.1, r.2 ≠ .crossed := by
-  induction w generalizing state with
-  | nil =>
-    simp only [bracketStates, List.mem_singleton] at mem
-    subst state
-    simp
-  | cons c w ih =>
-    obtain ⟨p,hp,h⟩ := List.mem_flatMap.mp mem
-    obtain ⟨rows,e⟩ := p
-    have valid := ih hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl
-    all_goals
-      intro r hr
-      rcases List.mem_cons.mp hr with rfl | rest
-      · intro clash; cases clash
-      · exact valid r rest
-
 private def addState (p : Polynomial) (state : Rows n × Int) : Polynomial :=
   addShift p (loopPolynomial (componentCount state.1 - 1)) state.2 1
 

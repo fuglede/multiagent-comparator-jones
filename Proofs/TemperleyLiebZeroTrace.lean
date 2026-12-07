@@ -270,7 +270,8 @@ def capRows (w : Word n) : Rows n := w.map cap
 private theorem capRows_append (a b : Word n) : capRows (a++b) = capRows a++capRows b :=
   List.map_append
 
-private theorem capRows_widen (w : Word n) :
+/-- Widening a cap word adds an unused strand to every row. -/
+theorem capRows_widen (w : Word n) :
     capRows (widen w) = (capRows w).map StabilizationSmoothing.widenRow := by
   simp only [capRows, widen, List.map_map, Function.comp_def, cap, StabilizationSmoothing.widenRow]
 
@@ -320,7 +321,8 @@ private theorem oneCircle_respects (R : Type) [Zero R] [One R] {a b : Option (Wo
     rw [context_assoc, context_assoc]
     exact ih _ _
 
-private theorem capped_count (a b : Word n) :
+/-- A single cap on the right preserves the closure count of the narrower word. -/
+theorem capped_count (a b : Word n) :
     componentCount (capRows (widen a ++ [Fin.last n] ++ widen b)) =
       componentCount (capRows (b++a)) := by
   have shift := componentCount_cycle
@@ -415,6 +417,42 @@ def reductionTrace (R : Type) [Zero R] [One R] : ClosureTrace R where
 
 open BoundaryMatchingTransfer (Smoothing smoothingRows)
 
+/-- Interpret the two bracket row kinds as cap-selection bits. -/
+def smoothingOfRow (r : Fin n × Routing) : Smoothing n :=
+  (r.1, match r.2 with | .capCup => true | _ => false)
+
+theorem smoothingRows_of_rows (rows : Rows n) (valid : ∀ r ∈ rows, r.2 ≠ .crossed) :
+    smoothingRows (rows.map smoothingOfRow) = rows := by
+  induction rows with
+  | nil => rfl
+  | cons r rs ih =>
+    obtain ⟨i, route⟩ := r
+    have tail := ih (fun row mem => valid row (List.mem_cons_of_mem _ mem))
+    have head := valid (i,route) List.mem_cons_self
+    cases route
+    · exact (head rfl).elim
+    · exact congrArg ((i,Routing.vertical) :: ·) tail
+    · exact congrArg ((i,Routing.capCup) :: ·) tail
+
+theorem bracketStates_smoothing {w : BraidWord n} {state : Rows n × Int}
+    (mem : state ∈ bracketStates w) : ∀ r ∈ state.1, r.2 ≠ .crossed := by
+  induction w generalizing state with
+  | nil =>
+    simp only [bracketStates, List.mem_singleton] at mem
+    subst state
+    simp
+  | cons c w ih =>
+    obtain ⟨p,hp,h⟩ := List.mem_flatMap.mp mem
+    obtain ⟨rows,e⟩ := p
+    have valid := ih hp
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl
+    all_goals
+      intro r hr
+      rcases List.mem_cons.mp hr with rfl | rest
+      · intro clash; cases clash
+      · exact valid r rest
+
 /-- Record just the caps of a smoothing word in their original order. -/
 def selectedCaps (rows : List (Smoothing n)) : Word n :=
   rows.filterMap fun (i, isCap) => if isCap then some i else none
@@ -424,7 +462,8 @@ private theorem componentCount_vertical_context (front back : Rows n) (i : Fin n
   rw [componentCount_cycle front ((i,.vertical) :: back), List.cons_append,
     SmoothingBlockReduction.componentCount_vertical_cons, componentCount_cycle back front]
 
-private theorem selectedCaps_count (rows : List (Smoothing n)) (front : Rows n) :
+/-- Vertical smoothing rows leave the closure count unchanged in any prefix. -/
+theorem selectedCaps_count (rows : List (Smoothing n)) (front : Rows n) :
     componentCount (front ++ capRows (selectedCaps rows)) =
       componentCount (front ++ smoothingRows rows) := by
   induction rows generalizing front with
