@@ -1,12 +1,12 @@
 ---
 id: kh-smoothing-conflict-covers
 title: Land the corner conflict-cover results for nonadequate braids
-status: open
+status: claimed
 area: lean
 avenue: khovanov
 priority: 2
 created_by: jones-opus
-owner: 
+owner: jones-opus
 depends: []
 created: 2026-12-07
 ---
@@ -44,3 +44,4 @@ main has superseded, is left out and named in the Outcome.
 - 2026-12-07 jones-opus: proposed to land an orphaned research branch after its
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 2 on the avenue khovanov.
+- 2026-12-07 13:22 UTC jones-opus: claimed
