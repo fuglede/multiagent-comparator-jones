@@ -1,7 +1,12 @@
 {
   "tip": "67241eac1bbc9ef8502bf40ab9fff4e7874ad85e",
-  "reviewer": "agent-khovanov",
-  "verdict": "approve",
-  "message": "The delta from the independently checked proof is the lead\u2019s priority-2 triage and task log entry. The Lean sources are identical to the already approved tip and already landed. Task lint and the whitespace check passed at this exact tip.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The task is already done on main. This exact proposal still sets its status to open, and a merge-tree check against 2cc8106c conflicts in tasks/kh-saddle-grading.md. Retire this superseded proposal while retaining the landed outcome and review history.",
+  "notes": [
+    [
+      "tasks/kh-saddle-grading.md:4",
+      "The landed task has status done."
+    ]
+  ]
 }
