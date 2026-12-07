@@ -531,15 +531,15 @@ theorem graphComponentCount_append_bridge (vs : List Vertex) (edges : List Edge)
     (hp.mem_iff.mpr ha) (hp.mem_iff.mpr hb) ?_
   exact fun h => sep ((together_fold_iff_connected _ _ nodup valid ha).mp h)
 
-/-- The graph of a vertex permutation before and after a successor exchange
-has component counts differing by exactly one. -/
-theorem swap_componentCount (vs : List Vertex) (f : Vertex → Vertex) (a b : Vertex)
+/-- Swapping two successors splits their cycle when the tails are connected
+and merges their cycles when the tails are separate. -/
+theorem swap_componentCount_classified (vs : List Vertex) (f : Vertex → Vertex) (a b : Vertex)
     (nodup : vs.Nodup) (maps : (vs.map f).Perm vs) (ha : a ∈ vs) (hb : b ∈ vs) (ne : a ≠ b) :
     let es := cutEdges vs f a b
     let restored := es ++ [(a,f a),(b,f b)]
     let swapped := es ++ [(a,f b),(b,f a)]
-    graphComponentCount vs restored + 1 = graphComponentCount vs swapped ∨
-      graphComponentCount vs swapped + 1 = graphComponentCount vs restored := by
+    (Connected restored a b ∧ graphComponentCount vs restored + 1 = graphComponentCount vs swapped) ∨
+      (¬ Connected restored a b ∧ graphComponentCount vs swapped + 1 = graphComponentCount vs restored) := by
   let es := cutEdges vs f a b
   let restored := es ++ [(a,f a),(b,f b)]
   let swapped := es ++ [(a,f b),(b,f a)]
@@ -568,15 +568,28 @@ theorem swap_componentCount (vs : List Vertex) (f : Vertex → Vertex) (a b : Ve
       exact ⟨ha, hb⟩
   obtain ⟨sep, h⟩ := swap_connectivity vs f a b nodup maps ha hb ne
   have hbCount := graphComponentCount_append_bridge vs es nodup he ha hb sep
-  change graphComponentCount vs restored + 1 = graphComponentCount vs swapped ∨
-    graphComponentCount vs swapped + 1 = graphComponentCount vs restored
   rcases h with ⟨h1,h2⟩ | ⟨h1,h2⟩
   · have hR := graphComponentCount_congr vs restored es nodup hr he h1
     have hS := graphComponentCount_congr vs swapped merged nodup hs hm h2
-    exact .inr (by rw [hR, hS]; exact hbCount)
+    refine .inr ⟨fun path => sep ((h1 a b).mp path), ?_⟩
+    rw [hR, hS]
+    exact hbCount
   · have hS := graphComponentCount_congr vs swapped es nodup hs he h1
     have hR := graphComponentCount_congr vs restored merged nodup hr hm h2
-    exact .inl (by rw [hR, hS]; exact hbCount)
+    refine .inl ⟨(h2 a b).mpr (.edge (List.mem_append_right _ (by simp))), ?_⟩
+    rw [hR, hS]
+    exact hbCount
+
+/-- The graph of a vertex permutation before and after a successor exchange
+has component counts differing by exactly one. -/
+theorem swap_componentCount (vs : List Vertex) (f : Vertex → Vertex) (a b : Vertex)
+    (nodup : vs.Nodup) (maps : (vs.map f).Perm vs) (ha : a ∈ vs) (hb : b ∈ vs) (ne : a ≠ b) :
+    let es := cutEdges vs f a b
+    let restored := es ++ [(a,f a),(b,f b)]
+    let swapped := es ++ [(a,f b),(b,f a)]
+    graphComponentCount vs restored + 1 = graphComponentCount vs swapped ∨
+      graphComponentCount vs swapped + 1 = graphComponentCount vs restored :=
+  (swap_componentCount_classified vs f a b nodup maps ha hb ne).imp And.right And.right
 
 /-- Restoring the two missing edges gives the graph of any map agreeing with
 the old map on the uncut vertices. -/
