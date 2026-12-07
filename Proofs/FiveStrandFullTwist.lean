@@ -244,6 +244,22 @@ private theorem unitJones_fullTwistTraceShift (w : BraidWord 4) (knot : IsKnot �
   rw [writhe_fullTwistInsertion, show (writhe w+20*m)/2 = writhe w/2+10*m by omega] at equation
   exact equation
 
+/-- The coefficient of the normalized trace equation after a full twist. -/
+theorem unitJones_fullTwist_trace_coefficient (w : BraidWord 4) (knot : IsKnot ⟨4,w⟩)
+    (m e : Int) (unit : jonesCoefficient ⟨4,fullTwistInsertion w m⟩ = oneCoefficient) :
+    coefficient [(-2,1),(0,1),(2,1)] e +
+      coefficient (burauTracePolynomial w) (e-5*m+1) +
+      coefficient (burauTracePolynomial w) (e-5*m-1) +
+      coefficient (oneThroughTracePolynomial w) (e-8*m) =
+        if e = -(writhe w/2+10*m) then 1 else 0 := by
+  have eq := congrFun (unitJones_fullTwistTraceShift w knot m unit) e
+  simp only [fullTwistTraceShift, burauFullTwistTerm, coefficient_addShift, Int.one_mul,
+    show ∀ k, coefficient [] k = 0 from fun _ => rfl, Int.zero_add,
+    show ∀ j k : Int, coefficient [(j,1)] k = (if k = j then 1 else 0) by
+      intro j k
+      simp [coefficient]] at eq
+  simpa only [constantTerm, Int.sub_eq_add_neg, Int.neg_neg, Int.add_assoc] using eq
+
 /-- Specialize the unit-Jones full-twist equation to a commutative ring. -/
 theorem unitJones_fullTwistTraceConstraintInRing {K : Type} [CommRing K] [Inhabited K]
     (weight : Int → K) (weightZero : weight 0 = 1)
