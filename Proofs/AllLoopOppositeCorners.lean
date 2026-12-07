@@ -9,17 +9,6 @@ namespace Jones.Khovanov.Adequacy
 open ConcreteCube
 open scoped Classical
 
-private theorem rankFrom_snoc (b : Braid) (base : Bool) (left seen tail : List (Fin b.word.length))
-    (i : Fin b.word.length) :
-    cornerConflictRankFrom b base left seen (tail ++ [i]) =
-      cornerConflictRankFrom b base left seen tail +
-        (if CornerConflictColumnSpan b base left (seen ++ tail) i then 0 else 1) := by
-  induction tail generalizing seen with
-  | nil => simp [cornerConflictRankFrom]
-  | cons j rest ih =>
-    simp only [List.cons_append, cornerConflictRankFrom, ih, List.append_assoc, List.nil_append]
-    omega
-
 /-- Deleting a column changes the rank by one exactly when that column
 lies outside the span of the surviving columns. -/
 theorem cornerConflictRank_erase_right (b : Braid) (base side : Bool)
@@ -34,7 +23,8 @@ theorem cornerConflictRank_erase_right (b : Braid) (base side : Bool)
     (List.perm_cons_erase hi).trans (List.perm_append_comm (l₁ := [i]))
   rw [cornerConflictRank_eq_of_side_perms b base side (List.Perm.refl left) order nd leftSide rightSide]
   unfold cornerConflictRank
-  rw [rankFrom_snoc, List.nil_append]
+  rw [cornerConflictRankFrom_append, List.nil_append]
+  simp [cornerConflictRankFrom]
 
 private theorem whole_switch_code (b : Braid) (base : Bool) :
     switchedCode base (List.finRange b.word.length) = fun _ => !base := by

@@ -278,3 +278,22 @@ not a binary linear functional of the first two row bits on all rows.
 The affected modules passed targeted Lean 4.36.0 builds and kernel
 replay. The axiom audit reported only Comparator-permitted axioms.
 Task lint passed.
+
+## Exact sums at the opposite endpoint
+
+Removing `m` rows and columns lowers the conflict rank by at most
+`m`. For a retained selection of rank `s`, write `cost = m+s` and
+`free = N-m-2*s`. For losses up to two past the full conflict rank,
+Lean computes the normalized coefficient by summing signed weights
+`1`, `free`, and the number of unordered pairs of free circles,
+according as `loss-cost` is zero, one, or two. All other terms are
+zero. For rank three, any contribution to these three coefficients
+omits at most five crossings. All three sums vanish in a
+repeated-generator unit-Jones candidate longer than sixteen crossings.
+[Submatrix rank bound](../Proofs/SplitConflictRank.lean) ·
+[Coefficient formula](../Proofs/AllLoopFarCoefficient.lean) ·
+[Rank-three vanishing sums](../Proofs/AllLoopRankThree.lean)
+
+The affected modules, the rank-two calculation, and the final reduction
+passed targeted Lean 4.36.0 builds and kernel replay. The axiom audit
+reported only Comparator-permitted axioms. Task lint passed.

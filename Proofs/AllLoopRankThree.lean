@@ -1,3 +1,4 @@
+import Proofs.AllLoopFarCoefficient
 import Proofs.AllLoopOppositeCorners
 import Proofs.AllLoopRankTwoNormalForm
 
@@ -79,7 +80,6 @@ theorem rank_three_counterexample_conflict_types (b : Braid) (knot : IsKnot b) (
     obtain ⟨k,hk,trueEntry⟩ := conflict_column_has_entry_of_multiple b base s allLoops multiple (List.erase_subset hj)
     rw [dots k hk j (List.erase_subset hj)] at trueEntry
     simp [row,col,different j hj,zero,binaryTripleDot,binaryPairDot] at trueEntry
-
   · intro t
     apply Classical.byContradiction
     intro linear
@@ -102,5 +102,28 @@ theorem rank_three_counterexample_conflict_types (b : Braid) (knot : IsKnot b) (
     cases t with
     | mk a d =>
       cases a <;> cases d <;> simp [used, rows, cornerConflictRowPair, binaryPairDot, xorSum]
+
+/-- A rank-three unit-Jones candidate longer than sixteen crossings has
+vanishing near-endpoint sums over selections omitting at most five crossings. -/
+theorem rank_three_near_selection_sums_zero (b : Braid) (knot : IsKnot b) (base side : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
+    (multiple : ∀ i : Fin b.gaps, (b.word.map Crossing.index).count i ≥ 2)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (rank : cornerConflictRank b base (cornerLoopSide b base side) (cornerLoopSide b base (!side)) = 3)
+    (long : 16 < b.word.length) (loss : Nat) (near : loss ≤ 5) :
+    sumOverSubsets (fun a => sumOverSubsets (fun c =>
+      nearInwardSelectionWeight b.word.length loss (a.length+c.length) (cornerConflictRank b base a c))
+      (cornerLoopSide b base (!side))) (cornerLoopSide b base side) = 0 := by
+  have coefficient := all_loop_inward_coefficient_eq_near_sum b knot base side allLoops loss (by omega)
+  have inward : ((b.word.length-loss : Nat) : Int) = (b.word.length : Int)-loss := by omega
+  have zero := rank_three_far_coefficients_zero b knot base side allLoops multiple unit rank long loss near
+  rw [inwardQuantum, inward, coefficient] at zero
+  rcases Int.mul_eq_zero.mp zero with sign | sum
+  · rcases Int.mul_eq_zero.mp sign with a | c
+    · unfold cornerSign paritySign at a
+      split at a <;> split at a <;> contradiction
+    · unfold paritySign at c
+      split at c <;> contradiction
+  · exact sum
 
 end Jones.Khovanov.Adequacy
