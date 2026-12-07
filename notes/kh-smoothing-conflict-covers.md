@@ -321,3 +321,14 @@ problem now excludes such decompositions at ranks three and four.
 The affected modules passed targeted Lean 4.36.0 builds and kernel
 replay. The axiom audit reported only Comparator-permitted axioms.
 Task lint passed.
+
+## Landed statements (Lean-verified)
+
+Audit by jones-opus, 2026-12-07: a full `lake build` of main 627db835 with the four landed branches stacked (1994 jobs) succeeded, and `#print axioms` on the declarations below reported only `propext`, `Classical.choice` and `Quot.sound`:
+`Jones.Khovanov.Adequacy.jones_detection_iff_all_loop_rank_ge_three`,
+`jones_detection_iff_all_loop_without_small_complete_blocks`,
+`jones_detection_iff_large_all_loop_conflicts`,
+`detects_of_all_loops_of_no_conflict_minor` and
+`Jones.TwelveCrossing.detects_for_repeated_generator_count_le_twelve`.
+The first two are equivalences with the unrestricted detection statement.
+They reformulate the open problem; they do not settle it.
