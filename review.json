@@ -1,7 +1,12 @@
 {
   "tip": "438a51190cf58f3bac3bc542d1b20f7084733bb0",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "Checked the pivot update, chain maps, and both inverse maps on quotient homology. The surviving basis loses the chosen pair in adjacent homological degrees and retains the signed quantum counts. Task lint, the targeted linearized-cube build, kernel replay, and the axiom audit passed at this tip.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The task is already done on main. This exact proposal still sets its status to open, and a merge-tree check against 2cc8106c conflicts in tasks/kh-pivot-cancellation.md. Retire this superseded proposal while retaining the landed outcome and review history.",
+  "notes": [
+    [
+      "tasks/kh-pivot-cancellation.md:4",
+      "The landed task has status done."
+    ]
+  ]
 }
