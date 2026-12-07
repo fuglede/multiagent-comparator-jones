@@ -5,7 +5,8 @@ namespace Jones.Khovanov.Pivot.Entry
 
 variable {α : Type} [DecidableEq α] {d : Complex α} (e : Entry d)
 
-private def survivingIndex (a : α) : Option e.Surviving :=
+/-- Restrict an index to the coordinates retained by the pivot. -/
+def survivingIndex (a : α) : Option e.Surviving :=
   if h : a ≠ e.source ∧ a ≠ e.target then some ⟨a, h⟩ else none
 
 /-- After a pivot, keep the surviving basis indices in their original order. -/
