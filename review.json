@@ -1,7 +1,12 @@
 {
   "tip": "b665abf5a69fc2d7102bde6e12aa5f18a045ef49",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "Checked the common-refinement argument, the equivalence with pairwise compatibility on distinct switches, and the isolated-loop sign pairing. The consequence for unit Jones assumes endpoint degree zero. Rebuilt CornerIsolatedLoop and AdequateSecondSum from the captured tip with Lean 4.36.0, replayed all six touched Lean modules, and checked task lint and whitespace. The six audited declarations use only Comparator-permitted axioms.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The exact tip conflicts with main at 2cc8106c in BarNatanFilteredComplex. The smoothing port at 18dc710c generalizes the switching argument to arbitrary smoothings while retaining maximal_switches_iff_independent and corner_endpoint_coeff_eq_independent_sum at constant corners. Record the overlap in the outcome of the claimed smoothing port, then retire the overlapping proposal when its replacement lands.",
+  "notes": [
+    [
+      "Proofs/BarNatanFilteredComplex.lean:1",
+      "Reconcile the current filtration interface through kh-smoothing-conflict-covers."
+    ]
+  ]
 }
