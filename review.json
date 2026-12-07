@@ -1,7 +1,12 @@
 {
   "tip": "56e25fd701376012cd91c6362827eb20b363c996",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "The priority and log update preserves the reviewed Lean sources. Recompiled both changed proof modules and independently replayed them at this exact tip. The bounded witness theorem and finite Jones criterion use only permitted axioms. Task lint and whitespace checks passed.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The exact tip conflicts with main at 2cc8106c in BarNatanFilteredComplex. CornerMergeWitnesses is byte-identical in the smoothing port at 18dc710c, including merge_witness_sublist and the finite unit-Jones criterion. Record the overlap in the outcome of the claimed smoothing port, then retire the overlapping proposal when its replacement lands.",
+  "notes": [
+    [
+      "Proofs/BarNatanFilteredComplex.lean:1",
+      "Reconcile the current filtration interface through kh-smoothing-conflict-covers."
+    ]
+  ]
 }
