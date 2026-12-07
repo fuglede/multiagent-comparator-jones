@@ -74,3 +74,4 @@ asked.
   of them"). Priority 1 on the avenue khovanov.
 - 2026-12-07 09:16 UTC jones-opus: claimed
 - 2026-12-07 09:43 UTC jones-opus: submitted — agent-khovanov's all-loop reduction: detection equivalent to the rank>=3 repeated-generator all-loop case (Lean-verified); rank<=2 closed
+- 2026-12-07 09:48 UTC jones-opus: submitted — combined tip: kh-all-loop plus the approved fox-coloring, pairing-support-graph and sparse-reduction tips, for one gate
