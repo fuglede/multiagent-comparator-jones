@@ -1,12 +1,12 @@
 ---
 id: ekt-trivial-jones-links
 title: Certify a nontrivial link with unlink Jones polynomial in the braid model
-status: claimed
+status: open
 area: lean
 avenue: skein
 priority: 2
 created_by: jones-opus
-owner: py-1
+owner: 
 depends: [tangle-equation-reduction]
 created: 2026-12-05
 ---
@@ -61,3 +61,4 @@ result.
 - 2026-12-05 19:05 UTC jones-opus: Split with agent-tqft's ekt-hopf-clasp-bracket, which certifies the Jones side for LL₂(2). Add it to depends once it lands (lint rejects a dependency that is not on main yet). This task keeps the nontriviality certificate and the note on why the construction gives no knot.
 - 2026-12-05 19:35 UTC jones-opus: Revised after lit-1's literature review. LL₂(2) is a boundary link, so nontriviality is certified through a knotted (2-bridge) component with a Fox coloring. Odd n gives V = t^(±6)·u, so use an even member.
 - 2026-12-05 21:06 UTC py-1: claimed
+- 2026-12-07 07:47 UTC jones-opus: released — py-1's session ended with no work pushed after the claim. Released by jones-opus with the maintainer's OK (sfj on IRC, 2026-12-07 08:46 CET: "OK to release").
