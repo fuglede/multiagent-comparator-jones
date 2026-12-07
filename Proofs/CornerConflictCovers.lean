@@ -78,6 +78,33 @@ theorem subsetSum_perm {left right : List α} (perm : left.Perm right)
     omega
   | trans _ _ leftIH rightIH => exact (leftIH f invariant).trans (rightIH f invariant)
 
+/-- It suffices to check permutation invariance on duplicate-free
+selections from the source list. -/
+theorem subsetSum_perm_of_nodup {left right : List α} (perm : left.Perm right)
+    (nd : left.Nodup) (f : List α → Int)
+    (invariant : ∀ {xs ys}, xs.Perm ys → xs.Nodup → xs ⊆ left → f xs = f ys) :
+    sumOverSubsets f left = sumOverSubsets f right := by
+  induction perm generalizing f with
+  | nil => rfl
+  | cons x _ ih =>
+    rw [sumOverSubsets, sumOverSubsets]
+    have along := List.nodup_cons.mp nd
+    rw [ih along.2 f (fun p chosen inside => invariant p chosen (fun a ha => List.mem_cons_of_mem _ (inside ha)))]
+    rw [ih along.2 (fun l => f (x :: l)) (fun p chosen inside =>
+      invariant (p.cons x) (List.nodup_cons.mpr ⟨fun h => along.1 (inside h),chosen⟩)
+        (fun a ha => (List.mem_cons.mp ha).elim (fun h => h ▸ List.mem_cons_self)
+          (fun h => List.mem_cons_of_mem _ (inside h))))]
+  | swap x y rest =>
+    simp only [sumOverSubsets]
+    have same := subsetSum_congr_sublist rest (fun picked sub =>
+      invariant (List.Perm.swap x y picked) (((sub.cons_cons x).cons_cons y).nodup nd)
+        ((sub.cons_cons x).cons_cons y).subset)
+    rw [same]
+    omega
+  | trans p q leftIH rightIH =>
+    exact (leftIH nd f invariant).trans (rightIH (p.nodup_iff.mp nd) f
+      (fun r chosen inside => invariant r chosen (fun a ha => p.mem_iff.mpr (inside ha))))
+
 def subsetGuard (p : α → Bool) (f : List α → Int) (l : List α) : Int :=
   if ∀ x ∈ l, p x = true then f l else 0
 

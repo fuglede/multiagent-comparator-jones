@@ -118,12 +118,42 @@ private def entryAt (c : FiniteComplex) (s t : c.Index) : Option (Entry c.differ
       (c.coefficient_eq s t).symm.trans h⟩
   else none
 
+private theorem mem_of_lookup_true [DecidableEq α] {column : List (α × Bool)} {t : α}
+    (hit : (column.lookup t).getD false = true) : (t,true) ∈ column := by
+  cases found : column.lookup t with
+  | none => simp [found] at hit
+  | some value =>
+    simp only [found, Option.getD_some] at hit
+    subst value
+    obtain ⟨before,after,split,_⟩ := List.lookup_eq_some_iff.mp found
+    rw [split]
+    exact List.mem_append_right before List.mem_cons_self
+
 /-- Select the first nonzero coefficient in basis order. -/
 def findPivot (c : FiniteComplex) : Option (Entry c.differential) :=
-  c.nodes.findSome? fun s => c.nodes.findSome? (c.entryAt s)
+  c.nodes.findSome? fun s =>
+    if ((c.columns.lookup s).getD []).any Prod.snd then c.nodes.findSome? (c.entryAt s)
+    else none
+
+private theorem findPivot_eq_scan (c : FiniteComplex) :
+    c.findPivot = (c.nodes.findSome? fun s => c.nodes.findSome? (c.entryAt s)) := by
+  unfold findPivot
+  congr 1
+  funext s
+  split
+  · rfl
+  next empty =>
+    symm
+    apply List.findSome?_eq_none_iff.mpr
+    intro t _
+    have zero : c.coefficient s t ≠ true := by
+      intro hit
+      exact empty (List.any_eq_true.mpr ⟨(t,true), mem_of_lookup_true hit, rfl⟩)
+    simp [entryAt, zero]
 
 private theorem coefficient_zero_of_no_pivot (c : FiniteComplex)
     (noneFound : c.findPivot = none) (s t : c.Index) : c.coefficient s t = false := by
+  rw [findPivot_eq_scan] at noneFound
   have noneInRow := List.findSome?_eq_none_iff.mp noneFound s (c.complete s)
   have noEntry := List.findSome?_eq_none_iff.mp noneInRow t (c.complete t)
   cases hz : c.coefficient s t
@@ -176,12 +206,6 @@ theorem differential_eq_zero_of_columns_zero (c : FiniteComplex) (d : Complex c.
     (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by
   funext t
   simp [differential_columns c.nodes c.nodup c.complete d v t, columns, zero]
-
-theorem differential_eq_zero_of_no_pivot (c : FiniteComplex) (noneFound : c.findPivot = none)
-    (v : Vector c.Index) : c.differential.d v = zero := by
-  apply c.differential_eq_zero_of_columns_zero c.differential _ v
-  intro s t
-  rw [← c.coefficient_eq, c.coefficient_zero_of_no_pivot noneFound]
 
 /-- An additive Boolean-valued functional is determined by its values on the basis. -/
 theorem evaluate_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
@@ -239,6 +263,26 @@ theorem cache_correct [DecidableEq α] (nodes : List α) (entry : α → α → 
   rw [lookup_map_present nodes _ (complete s), Option.getD_some,
     lookup_map_present nodes _ (complete t), Option.getD_some]
 
+private def sparseColumn [DecidableEq α] (support : List α) (entry : α → Bool) : List (α × Bool) :=
+  (support.eraseDups.filter entry).map fun t => (t,true)
+
+private theorem lookup_sparseColumn [DecidableEq α] (support : List α) (entry : α → Bool)
+    (t : α) (complete : entry t = true → t ∈ support) :
+    ((sparseColumn support entry).lookup t).getD false = entry t := by
+  unfold sparseColumn
+  by_cases hit : entry t = true
+  · have member : t ∈ support.eraseDups.filter entry :=
+      List.mem_filter.mpr ⟨List.mem_eraseDups.mpr (complete hit), hit⟩
+    rw [lookup_map_present _ _ member, Option.getD_some, hit]
+  · have miss : ((support.eraseDups.filter entry).map fun t => (t,true)).lookup t = none := by
+      apply List.lookup_eq_none_iff.mpr
+      intro pair member
+      obtain ⟨x, selected, rfl⟩ := List.mem_map.mp member
+      apply bne_iff_ne.mpr
+      intro same
+      exact hit (same ▸ (List.mem_filter.mp selected).2)
+    rw [miss, Option.getD_none, Bool.eq_false_iff.mpr hit]
+
 private theorem pivot_degree (c : FiniteComplex) (e : Entry c.differential) :
     c.degree e.target = up (c.degree e.source) :=
   c.degree_of_nonzero ((c.coefficient_eq e.source e.target).trans e.nonzero)
@@ -253,6 +297,76 @@ private theorem updatedEntry_correct (c : FiniteComplex) (e : Entry c.differenti
   rw [e.reduced_coefficient]
   unfold updatedEntry
   simp only [c.coefficient_eq]
+
+private def updateColumn (c : FiniteComplex) (e : Entry c.differential)
+    (pivot column : List (c.Index × Bool)) : List (e.Surviving × Bool) :=
+  let correction := if (column.lookup e.target).getD false then pivot else []
+  let support := e.remaining (column.map Prod.fst ++ correction.map Prod.fst)
+  sparseColumn support fun t =>
+    (column.lookup t.val).getD false ^^ (correction.lookup t.val).getD false
+
+private theorem lookup_updateColumn (c : FiniteComplex) (e : Entry c.differential)
+    (pivot column : List (c.Index × Bool)) (t : e.Surviving) :
+    (@List.lookup e.Surviving Bool instBEqOfDecidableEq t (updateColumn c e pivot column)).getD false =
+      ((column.lookup t.val).getD false ^^
+        ((column.lookup e.target).getD false && (pivot.lookup t.val).getD false)) := by
+  let correction := if (column.lookup e.target).getD false then pivot else []
+  let support := e.remaining (column.map Prod.fst ++ correction.map Prod.fst)
+  let patched (v : e.Surviving) :=
+    (column.lookup v.val).getD false ^^ (correction.lookup v.val).getD false
+  have complete (nonzero : patched t = true) : t ∈ support := by
+    apply (e.mem_remaining _ t).mpr
+    rw [List.mem_append]
+    by_cases left : (column.lookup t.val).getD false = true
+    · exact .inl (List.mem_map_of_mem (mem_of_lookup_true left))
+    · have right := Bool.eq_false_iff.mpr left
+      simp only [patched, right, Bool.false_xor] at nonzero
+      exact .inr (List.mem_map_of_mem (mem_of_lookup_true nonzero))
+  erw [lookup_sparseColumn support patched t complete]
+  cases add : (column.lookup e.target).getD false <;> simp [patched, correction, add]
+
+private def updateMatrix (c : FiniteComplex) (e : Entry c.differential) : Matrix e.Surviving :=
+  let pivot := (c.columns.lookup e.source).getD []
+  c.columns.filterMap fun (s,column) =>
+    (e.survivingIndex s).map fun x => (x, updateColumn c e pivot column)
+
+private theorem lookup_survivingColumns (c : FiniteComplex) (e : Entry c.differential)
+    (mapColumn : List (c.Index × Bool) → List (e.Surviving × Bool))
+    (columns : Matrix c.Index) (s : e.Surviving) :
+    @List.lookup e.Surviving (List (e.Surviving × Bool)) instBEqOfDecidableEq s
+      (columns.filterMap fun (key,column) => (e.survivingIndex key).map fun x => (x,mapColumn column)) =
+      (columns.lookup s.val).map mapColumn := by
+  letI : BEq e.Surviving := instBEqOfDecidableEq
+  induction columns with
+  | nil => rfl
+  | cons row rest ih =>
+    obtain ⟨key,column⟩ := row
+    by_cases same : s.val = key
+    · subst key
+      simp [Entry.survivingIndex, s.property]
+    · have off : (s.val == key) = false := Bool.eq_false_iff.mpr (fun equal => same (beq_iff_eq.mp equal))
+      by_cases retained : key ≠ e.source ∧ key ≠ e.target
+      · have offSubtype : (s == (⟨key,retained⟩ : e.Surviving)) = false :=
+          Bool.eq_false_iff.mpr (fun equal => same (congrArg Subtype.val (beq_iff_eq.mp equal)))
+        simpa [Entry.survivingIndex, retained, List.lookup_cons, off, offSubtype] using ih
+      · simpa [Entry.survivingIndex, retained, List.lookup_cons, off] using ih
+
+private theorem updateMatrix_correct (c : FiniteComplex) (e : Entry c.differential)
+    (s t : e.Surviving) : readEntry (updateMatrix c e) s t = updatedEntry c e s t := by
+  letI : BEq e.Surviving := instBEqOfDecidableEq
+  let patched := updateColumn c e ((c.columns.lookup e.source).getD [])
+  have lookup := lookup_survivingColumns c e patched c.columns s
+  calc
+    readEntry (updateMatrix c e) s t =
+        ((((c.columns.lookup s.val).map patched).getD []).lookup t).getD false :=
+      congrArg (fun col : Option (List (e.Surviving × Bool)) => ((col.getD []).lookup t).getD false) lookup
+    _ = updatedEntry c e s t := by
+      simp only [updatedEntry, FiniteComplex.coefficient, readEntry]
+      cases found : c.columns.lookup s.val with
+      | none => simp
+      | some column =>
+        simp only [Option.map_some, Option.getD_some]
+        exact lookup_updateColumn c e _ column t
 
 /-- Take the certified pivot step and cache the rank-one matrix update on
 the retained basis. -/
@@ -270,10 +384,8 @@ def remove (c : FiniteComplex) (e : Entry c.differential) : FiniteComplex where
       rw [pivot_degree c e, down_up]
     have included := e.inclusion_supported c.degree up down up_down down_up adjacent c.shift hv
     exact e.retract_supported c.degree up down up_down down_up adjacent c.shift (c.shift included)
-  columns := cache (e.remaining c.nodes) (updatedEntry c e)
-  columns_correct := fun s t =>
-    (cache_correct _ _ (fun a => (e.mem_remaining c.nodes a).mpr (c.complete a.val)) s t).trans
-      (updatedEntry_correct c e s t)
+  columns := updateMatrix c e
+  columns_correct := fun s t => (updateMatrix_correct c e s t).trans (updatedEntry_correct c e s t)
 
 theorem remove_length (c : FiniteComplex) (e : Entry c.differential) :
     (c.remove e).nodes.length + 2 = c.nodes.length :=
@@ -473,20 +585,27 @@ end NormalForm
 
 open ConcreteCube
 
-def ofBraid (b : Braid) : FiniteComplex where
-  Index := State b.word
-  indexDecEq := inferInstance
-  nodes := states b.word
-  complete := mem_states
-  nodup := states_nodup b.word
-  differential := LinearizedCube.complex b.word
-  degree := State.bidegree
-  shift := LinearizedCube.complex_bidegree
-  columns := FiniteComplex.cache (states b.word)
-    (fun s => let images := LinearizedCube.differential b.word s
-              fun t => Linearization.coefficient images t)
-  columns_correct := fun s t =>
-    (FiniteComplex.cache_correct _ _ mem_states s t).trans (LinearizedCube.basis_coefficient b.word s t).symm
+def ofBraid (b : Braid) : FiniteComplex :=
+  let nodes := states b.word
+  let outgoing := LinearizedCube.differential b.word
+  { Index := State b.word
+    indexDecEq := inferInstance
+    nodes := nodes
+    complete := mem_states
+    nodup := states_nodup b.word
+    differential := LinearizedCube.complex b.word
+    degree := State.bidegree
+    shift := LinearizedCube.complex_bidegree
+    columns := nodes.map fun s =>
+      let images := outgoing s
+      (s, FiniteComplex.sparseColumn images (Linearization.coefficient images))
+    columns_correct := by
+      intro s t
+      unfold readEntry
+      rw [FiniteComplex.lookup_map_present _ _ (mem_states s), Option.getD_some,
+        FiniteComplex.lookup_sparseColumn, LinearizedCube.basis_coefficient]
+      intro nonzero
+      exact LinearizedCube.nonzero_mem_differential nonzero }
 
 def braidNormalForm (b : Braid) : NormalForm (ofBraid b) :=
   reduce (ofBraid b)

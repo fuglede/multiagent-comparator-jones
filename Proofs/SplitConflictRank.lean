@@ -28,6 +28,48 @@ noncomputable def cornerConflictRankFrom (b : Braid) (base : Bool) (left : List 
 noncomputable def cornerConflictRank (b : Braid) (base : Bool) (left right : List (Fin b.word.length)) : Nat :=
   cornerConflictRankFrom b base left [] right
 
+theorem cornerConflictRankFrom_append (b : Braid) (base : Bool)
+    (left seen initial added : List (Fin b.word.length)) :
+    cornerConflictRankFrom b base left seen (initial ++ added) =
+      cornerConflictRankFrom b base left seen initial +
+        cornerConflictRankFrom b base left (seen ++ initial) added := by
+  induction initial generalizing seen with
+  | nil => simp [cornerConflictRankFrom]
+  | cons j rest ih =>
+    simp only [List.cons_append, cornerConflictRankFrom, ih, List.append_assoc, List.nil_append]
+    omega
+
+/-- Already-spanned columns add nothing to the rank scan. -/
+theorem rankFrom_zero_of_spanned (b : Braid) (base : Bool) (left basis available pending : List (Fin b.word.length))
+    (kept : basis ⊆ available) (spanned : ∀ x ∈ pending, CornerConflictColumnSpan b base left basis x) :
+    cornerConflictRankFrom b base left available pending = 0 := by
+  induction pending generalizing available with
+  | nil => rfl
+  | cons x rest ih =>
+    obtain ⟨used, subset, equal⟩ := spanned x List.mem_cons_self
+    have span : CornerConflictColumnSpan b base left available x := ⟨used, fun _ h => kept (subset h), equal⟩
+    rw [cornerConflictRankFrom, ite_eq_left span, Nat.zero_add]
+    exact ih _ (fun _ h => List.mem_append_left _ (kept h)) (fun y h => spanned y (List.mem_cons_of_mem _ h))
+
+private theorem cornerConflictRankFrom_le_length (b : Braid) (base : Bool)
+    (left seen cols : List (Fin b.word.length)) :
+    cornerConflictRankFrom b base left seen cols ≤ cols.length := by
+  induction cols generalizing seen with
+  | nil => simp [cornerConflictRankFrom]
+  | cons j rest ih =>
+    have remaining := ih (seen ++ [j])
+    rw [cornerConflictRankFrom, List.length_cons]
+    split <;> omega
+
+private theorem cornerConflictRank_append_bounds (b : Braid) (base : Bool)
+    (left right added : List (Fin b.word.length)) :
+    cornerConflictRank b base left right ≤ cornerConflictRank b base left (right ++ added) ∧
+      cornerConflictRank b base left (right ++ added) ≤ cornerConflictRank b base left right + added.length := by
+  unfold cornerConflictRank
+  rw [cornerConflictRankFrom_append]
+  have cap := cornerConflictRankFrom_le_length b base left ([] ++ right) added
+  omega
+
 theorem cornerConflictEntry_eq_split_xor (b : Braid) (base : Bool) {i j : Fin b.word.length}
     (hi : CornerLoop b base i) (hj : CornerLoop b base j) (ne : i ≠ j) :
     cornerConflictEntry b base i j =
@@ -225,6 +267,46 @@ theorem cornerConflictRank_eq_of_side_perms (b : Braid) (base side : Bool)
   have second := corner_loop_switch_count_eq_conflict_rank b base side otherLeft otherRight (order.nodup_iff.mp nd)
     (fun i hi => leftSide i (leftPerm.mem_iff.mpr hi)) (fun j hj => rightSide j (rightPerm.mem_iff.mpr hj))
   rw [switched_of_perm base order, order.length_eq] at first
+  omega
+
+/-- Transposing a realizable loop conflict matrix leaves its rank unchanged. -/
+theorem cornerConflictRank_transpose (b : Braid) (base side : Bool)
+    {left right : List (Fin b.word.length)} (nd : (left ++ right).Nodup)
+    (leftSide : ∀ i ∈ left, CornerLoop b base i ∧ crossingTag b base i = side)
+    (rightSide : ∀ j ∈ right, CornerLoop b base j ∧ crossingTag b base j = !side) :
+    cornerConflictRank b base right left = cornerConflictRank b base left right := by
+  have swap : (left ++ right).Perm (right ++ left) := List.perm_append_comm
+  have count := corner_loop_switch_count_eq_conflict_rank b base side left right nd leftSide rightSide
+  have flipped := corner_loop_switch_count_eq_conflict_rank b base (!side) right left (swap.nodup_iff.mp nd)
+    rightSide (fun i hi => by simpa using leftSide i hi)
+  rw [switched_of_perm base swap, swap.length_eq] at count
+  omega
+
+/-- Deleting rows and columns cannot increase the rank or decrease it by
+more than the total number of deleted indices. -/
+theorem cornerConflictRank_sublist_bounds (b : Braid) (base side : Bool)
+    {left right a c : List (Fin b.word.length)} (nd : (left ++ right).Nodup)
+    (leftSide : ∀ i ∈ left, CornerLoop b base i ∧ crossingTag b base i = side)
+    (rightSide : ∀ j ∈ right, CornerLoop b base j ∧ crossingTag b base j = !side)
+    (la : a.Sublist left) (rc : c.Sublist right) :
+    cornerConflictRank b base a c ≤ cornerConflictRank b base left right ∧
+      cornerConflictRank b base left right ≤ cornerConflictRank b base a c +
+        (left.length + right.length - (a.length + c.length)) := by
+  obtain ⟨moreLeft, lp⟩ := la.exists_perm_append
+  obtain ⟨moreRight, rp⟩ := rc.exists_perm_append
+  have lSize := lp.length_eq
+  have rSize := rp.length_eq
+  simp only [List.length_append] at lSize rSize
+  have ordered := cornerConflictRank_eq_of_side_perms b base side lp rp nd leftSide rightSide
+  have transFull := cornerConflictRank_transpose b base side ((lp.append rp).nodup_iff.mp nd)
+    (fun i hi => leftSide i (lp.mem_iff.mpr hi)) (fun j hj => rightSide j (rp.mem_iff.mpr hj))
+  have addLeft := cornerConflictRank_append_bounds b base (c ++ moreRight) a moreLeft
+  have addRight := cornerConflictRank_append_bounds b base a c moreRight
+  rw [transFull, ← ordered] at addLeft
+  have transMiddle := cornerConflictRank_transpose b base side
+    (((List.Perm.refl a).append rp).nodup_iff.mp ((la.append (List.Sublist.refl right)).nodup nd))
+    (fun i hi => leftSide i (la.subset hi)) (fun j hj => rightSide j (rp.mem_iff.mpr hj))
+  rw [transMiddle] at addLeft
   omega
 
 end Jones.Khovanov.Adequacy

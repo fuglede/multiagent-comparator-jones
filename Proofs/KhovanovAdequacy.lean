@@ -1,3 +1,5 @@
+import Proofs.KhovanovConcreteCube
+import Proofs.MinimalBraid
 import Proofs.KhovanovEuler
 import Proofs.JonesCoefficientSupport
 import Proofs.ClosurePermutation
@@ -198,7 +200,7 @@ private theorem resolve_ofFn (word : BraidWord n) (bits : Fin word.length → Bo
     change _ :: resolve word (List.ofFn fun i => bits i.succ) = _ :: ConcreteCube.rows word _
     rw [tail]
     cases hs : c.sign <;> cases hb : bits 0 <;>
-      simp [ConcreteCube.atCrossing, SmoothingOrientation.toRouting, hs, hb]
+      simp [ConcreteCube.atCrossing, SmoothingOrientation.toRouting, smoothingRow, hs, hb]
 
 theorem freeCircles_ofFn (b : Braid) (bits : Fin b.word.length → Bool) :
     freeCircles b (List.ofFn bits) = componentCount (ConcreteCube.rows b.word bits) - 1 := by
@@ -322,7 +324,6 @@ theorem isAdequateAt_of_smoothing_counts (b : Braid) (base : Bool)
   rw [resolve_constant, smoothing]
   rw [smoothing] at positive
   omega
-
 
 theorem ofFn_const_eq_replicate (len : Nat) (base : Bool) :
     List.ofFn (fun _ : Fin len => base) = List.replicate len base := by
@@ -958,7 +959,9 @@ private theorem resolve_uniform (word : BraidWord n) (base : Bool)
   | cons c word ih =>
     have h := uniform c List.mem_cons_self
     have tail := ih (fun d hd => uniform d (List.mem_cons_of_mem _ hd))
-    rw [List.length_cons, List.replicate_succ, resolve, tail, h]
+    rw [List.length_cons, List.replicate_succ, resolve, tail]
+    unfold smoothingRow
+    rw [h]
     cases base <;> rfl
 
 private theorem freeCircles_uniform (b : Braid) (base : Bool)

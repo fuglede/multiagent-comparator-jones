@@ -13,16 +13,16 @@ open DirectedCutComponents (graphComponentCount)
 def smoothingTag (b : Braid) (bits : Fin b.word.length → Bool) (i : Fin b.word.length) : Bool :=
   switchTag b.word[i.val].index.val (atCrossing b.word bits i).2
 
-private def smoothingRow (b : Braid) (bits : Fin b.word.length → Bool) (i : Fin b.word.length) :
+private def smoothingRowIndex (b : Braid) (bits : Fin b.word.length → Bool) (i : Fin b.word.length) :
     Fin (orientedRows b.word bits).length := i.cast (orientedRows_length _ _).symm
 
 private theorem smoothingRow_injective (b : Braid) (bits : Fin b.word.length → Bool) :
-    Function.Injective (smoothingRow b bits) :=
+    Function.Injective (smoothingRowIndex b bits) :=
   fun _ _ h => Fin.ext (congrArg (fun r => r.val) h)
 
 private theorem smoothingRow_at (b : Braid) (bits : Fin b.word.length → Bool) (i : Fin b.word.length) :
-    (orientedRows b.word bits)[(smoothingRow b bits i).val] = atCrossing b.word bits i :=
-  Option.some.inj ((List.getElem?_eq_getElem (smoothingRow b bits i).isLt).symm.trans (rowAt_spec _ _ i))
+    (orientedRows b.word bits)[(smoothingRowIndex b bits i).val] = atCrossing b.word bits i :=
+  Option.some.inj ((List.getElem?_eq_getElem (smoothingRowIndex b bits i).isLt).symm.trans (rowAt_spec _ _ i))
 
 private theorem atCrossing_flipped (b : Braid) (bits : Fin b.word.length → Bool)
     (chosen : List (Fin b.word.length)) (i : Fin b.word.length) :
@@ -41,16 +41,16 @@ theorem smoothingTag_switched_of_mem (b : Braid) (bits : Fin b.word.length → B
 
 private theorem flippedRows_smoothing (b : Braid) (bits : Fin b.word.length → Bool)
     (chosen : List (Fin b.word.length)) :
-    flippedRows (orientedRows b.word bits) (chosen.map (smoothingRow b bits)) =
+    flippedRows (orientedRows b.word bits) (chosen.map (smoothingRowIndex b bits)) =
       orientedRows b.word (switchedCodeFrom bits chosen) := by
   apply List.ext_getElem?
   intro k
   by_cases hk : k < b.word.length
   · let i : Fin b.word.length := ⟨k, hk⟩
-    let r := smoothingRow b bits i
-    change (flippedRows (orientedRows b.word bits) (chosen.map (smoothingRow b bits)))[r.val]? =
+    let r := smoothingRowIndex b bits i
+    change (flippedRows (orientedRows b.word bits) (chosen.map (smoothingRowIndex b bits)))[r.val]? =
       (orientedRows b.word (switchedCodeFrom bits chosen))[i.val]?
-    have contains : (chosen.map (smoothingRow b bits)).contains r = chosen.contains i := by
+    have contains : (chosen.map (smoothingRowIndex b bits)).contains r = chosen.contains i := by
       apply Bool.eq_iff_iff.mpr
       simp only [List.contains_iff_mem, List.mem_map]
       exact ⟨fun ⟨j, hj, eq⟩ => (smoothingRow_injective b bits eq) ▸ hj, fun hi => ⟨i, hi, rfl⟩⟩
@@ -63,12 +63,12 @@ theorem same_side_loops_split_from (b : Braid) (bits : Fin b.word.length → Boo
     (same : ∀ i ∈ chosen, smoothingTag b bits i = side)
     (loops : ∀ i ∈ chosen, LoopAt b bits i) : MaximalSwitchesFrom b bits chosen := by
   let rs := orientedRows b.word bits
-  let selected := chosen.map (smoothingRow b bits)
+  let selected := chosen.map (smoothingRowIndex b bits)
   have distinct : selected.Nodup := List.pairwise_map.mpr (nd.imp
     (fun ne eq => ne (smoothingRow_injective b bits eq)))
   have oneSide (r : Fin rs.length) (hr : r ∈ selected) : saddleTag rs r = side := by
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hr
-    change saddleTag (orientedRows b.word bits) (smoothingRow b bits i) = side
+    change saddleTag (orientedRows b.word bits) (smoothingRowIndex b bits i) = side
     rw [saddleTag, smoothingRow_at]
     exact same i hi
   have connected (r : Fin rs.length) (hr : r ∈ selected) :
@@ -76,13 +76,13 @@ theorem same_side_loops_split_from (b : Braid) (bits : Fin b.word.length → Boo
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hr
     have h := (BraidSaddleConnectivity.source_connected_iff_diagonal rs (rowAt_spec b.word bits i)).mp (loops i hi)
     change Connected (closedEdges (routed (orientedRows b.word bits)))
-      (diagonalCorner (orientedRows b.word bits) (smoothingRow b bits i) false)
-      (diagonalCorner (orientedRows b.word bits) (smoothingRow b bits i) true)
+      (diagonalCorner (orientedRows b.word bits) (smoothingRowIndex b bits i) false)
+      (diagonalCorner (orientedRows b.word bits) (smoothingRowIndex b bits i) true)
     rw [diagonalCorner, diagonalCorner, smoothingRow_at]
-    simpa [BraidSaddleConnectivity.graph, atCrossing, smoothingRow] using h
+    simpa [BraidSaddleConnectivity.graph, atCrossing, smoothingRowIndex] using h
   have count := same_side_loop_switch_count rs distinct side oneSide connected
-  change componentCount (routed (flippedRows (orientedRows b.word bits) (chosen.map (smoothingRow b bits)))) =
-    componentCount (rows b.word bits) + (chosen.map (smoothingRow b bits)).length at count
+  change componentCount (routed (flippedRows (orientedRows b.word bits) (chosen.map (smoothingRowIndex b bits)))) =
+    componentCount (rows b.word bits) + (chosen.map (smoothingRowIndex b bits)).length at count
   rw [flippedRows_smoothing, List.length_map] at count
   exact count
 
@@ -107,24 +107,24 @@ theorem same_side_switch_count_from (b : Braid) (bits : Fin b.word.length → Bo
       2 * graphComponentCount (closedVertices b.gaps b.word.length)
         (closedEdges (rows b.word bits) ++ chosen.map (crossingDiagonal b)) + chosen.length := by
   let rs := orientedRows b.word bits
-  let selected := chosen.map (smoothingRow b bits)
+  let selected := chosen.map (smoothingRowIndex b bits)
   have distinct : selected.Nodup := List.pairwise_map.mpr (nd.imp
     (fun ne eq => ne (smoothingRow_injective b bits eq)))
   have oneSide (r : Fin rs.length) (hr : r ∈ selected) : saddleTag rs r = side := by
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hr
-    change saddleTag (orientedRows b.word bits) (smoothingRow b bits i) = side
+    change saddleTag (orientedRows b.word bits) (smoothingRowIndex b bits i) = side
     rw [saddleTag, smoothingRow_at]
     exact same i hi
-  have diagonal (i : Fin b.word.length) : saddleDiagonal rs (smoothingRow b bits i) = crossingDiagonal b i := by
-    change saddleDiagonal (orientedRows b.word bits) (smoothingRow b bits i) = _
+  have diagonal (i : Fin b.word.length) : saddleDiagonal rs (smoothingRowIndex b bits i) = crossingDiagonal b i := by
+    change saddleDiagonal (orientedRows b.word bits) (smoothingRowIndex b bits i) = _
     rw [saddleDiagonal, diagonalCorner, diagonalCorner, smoothingRow_at]
     rfl
   have count := same_side_switch_count rs distinct side oneSide
-  change componentCount (routed (flippedRows (orientedRows b.word bits) (chosen.map (smoothingRow b bits)))) +
+  change componentCount (routed (flippedRows (orientedRows b.word bits) (chosen.map (smoothingRowIndex b bits)))) +
       componentCount (rows b.word bits) =
     2 * graphComponentCount (closedVertices b.gaps (orientedRows b.word bits).length)
-      (closedEdges (rows b.word bits) ++ (chosen.map (smoothingRow b bits)).map (saddleDiagonal rs)) +
-      (chosen.map (smoothingRow b bits)).length at count
+      (closedEdges (rows b.word bits) ++ (chosen.map (smoothingRowIndex b bits)).map (saddleDiagonal rs)) +
+      (chosen.map (smoothingRowIndex b bits)).length at count
   simpa only [flippedRows_smoothing, orientedRows_length, List.length_map, List.map_map, Function.comp_def,
     diagonal, rows, routed] using count
 

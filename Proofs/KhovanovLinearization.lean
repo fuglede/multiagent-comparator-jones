@@ -59,14 +59,6 @@ theorem sum_filter (xs : List α) (p f : α → Bool) :
   | nil => rfl
   | cons a xs ih => cases h : p a <;> simp [h, ih]
 
-theorem sum_perm {xs ys : List α} (perm : xs.Perm ys) (f : α → Bool) :
-    sum xs f = sum ys f := by
-  induction perm with
-  | nil => rfl
-  | cons _ _ ih => simp [ih]
-  | swap => simp [Bool.xor_left_comm]
-  | trans _ _ left right => exact left.trans right
-
 theorem sum_xor (xs : List α) (f g : α → Bool) :
     sum xs (fun x => f x ^^ g x) = (sum xs f ^^ sum xs g) := by
   induction xs with

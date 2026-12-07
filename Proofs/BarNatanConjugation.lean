@@ -222,6 +222,7 @@ theorem sum_states_at (bits : Fin w.length → Bool) (f : State w → Bool) :
     letI := Classical.propDecidable
     sum (states w) (fun s => decide (s.bits = bits) && f s) = sum (fiber w bits) f := by
   classical
+  rw [states_eq_flatMap]
   change sum ((BraidCubeStates.bitVectors w.length).flatMap (fiber w)) _ = _
   rw [sum_flatMap, ← sum_delta _ (BraidCubeStates.bitVectors_nodup _) bits
     (BraidCubeStates.mem_bitVectors _ _) (fun b => sum (fiber w b) f)]

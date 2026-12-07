@@ -212,7 +212,8 @@ private theorem crossed_edge_in_joined (low : Rows left) (high : Rows right) (e 
       exact old (has_row_edge _ hr' hRow')
   · exact old (has_closure _ hc)
 
-private theorem closed_connected_of_count_one (rows : Rows n) (single : componentCount rows = 1)
+/-- A closed diagram with one component connects every pair of its vertices. -/
+theorem closed_connected_of_count_one (rows : Rows n) (single : componentCount rows = 1)
     {x y : Vertex} (hx : x ∈ closedVertices n rows.length) (hy : y ∈ closedVertices n rows.length) :
     Connected (closedEdges rows) x y := by
   obtain ⟨b, singleton⟩ := List.length_eq_one_iff.mp ((closedComponents_length rows).trans single)

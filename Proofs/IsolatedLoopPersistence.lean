@@ -87,6 +87,25 @@ theorem isolated_corner_loop_survives_switches (b : Braid) (base : Bool)
       simp [switchedCode, toggle]
     simpa only [LoopsCompatible, singleton, LoopAt] using compatible
 
+/-- Each selected isolated corner loop splits one circle after all the
+other selected crossings have been switched. -/
+theorem circleCount_switch_isolated_append (b : Braid) (base : Bool)
+    (removed chosen : List (Fin b.word.length)) (nd : (removed ++ chosen).Nodup)
+    (isolated : ∀ i ∈ removed, IsolatedCornerLoop b base i)
+    (loops : ∀ i ∈ removed ++ chosen, CornerLoop b base i) :
+    componentCount (rows b.word (switchedCode base (removed ++ chosen))) =
+      componentCount (rows b.word (switchedCode base chosen)) + removed.length := by
+  induction removed with
+  | nil => simp
+  | cons i removed ih =>
+    have ndTail := (List.nodup_cons.mp nd).2
+    have fresh := (List.nodup_cons.mp nd).1
+    have tailLoops (j) (hj : j ∈ removed ++ chosen) := loops j (List.mem_cons_of_mem _ hj)
+    have split := (toggle_splits_iff b.word (switchedCode base (removed ++ chosen)) i).mpr
+      (isolated_corner_loop_survives_switches b base (removed ++ chosen) (isolated i List.mem_cons_self) fresh tailLoops)
+    rw [List.cons_append, switchedCode_cons base (removed ++ chosen) i fresh, ← split,
+      ih ndTail (fun j hj => isolated j (List.mem_cons_of_mem _ hj)) tailLoops, List.length_cons, Nat.add_assoc]
+
 /-- If every crossing is an isolated loop, the opposite corner is adequate. -/
 theorem opposite_adequate_of_all_isolated_loops (b : Braid) (base : Bool)
     (isolated : ∀ i : Fin b.word.length, IsolatedCornerLoop b base i) : IsAdequateAt b (!base) := by

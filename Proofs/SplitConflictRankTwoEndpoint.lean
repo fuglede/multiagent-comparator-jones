@@ -144,12 +144,33 @@ private def binaryPairSupportFromFlags (first second third : Bool) : List (Bool 
 def binaryPairNonzeroSupport (xs : List (Bool × Bool)) : List (Bool × Bool) :=
   binaryPairSupportFromFlags (xs.contains (true, false)) (xs.contains (false, true)) (xs.contains (true, true))
 
-private theorem mem_binaryPairNonzeroSupport (xs : List (Bool × Bool)) (p : Bool × Bool) :
+/-- Membership in the support records a nonzero type present in the list. -/
+theorem mem_binaryPairNonzeroSupport (xs : List (Bool × Bool)) (p : Bool × Bool) :
     p ∈ binaryPairNonzeroSupport xs ↔ p ∈ xs ∧ p ≠ (false, false) := by
   obtain ⟨a, b⟩ := p
   cases a <;> cases b <;>
     simp [binaryPairNonzeroSupport, binaryPairSupportFromFlags, List.mem_append, List.mem_cons,
       List.not_mem_nil] <;> split <;> simp_all
+
+/-- Occupied nonzero types are listed without multiplicity. -/
+theorem binaryPairNonzeroSupport_nodup (xs : List (Bool × Bool)) : (binaryPairNonzeroSupport xs).Nodup := by
+  unfold binaryPairNonzeroSupport
+  cases xs.contains (true, false) <;> cases xs.contains (false, true) <;>
+    cases xs.contains (true, true) <;> decide
+
+/-- Two or more nonzero types occupy one of the three pairs or the full triple. -/
+theorem binaryPairNonzeroSupport_cases (xs : List (Bool × Bool)) (two : 2 ≤ (binaryPairNonzeroSupport xs).length) :
+    let a := xs.count (true,false)
+    let b := xs.count (false,true)
+    let c := xs.count (true,true)
+    (0 < a ∧ 0 < b ∧ c = 0) ∨ (a = 0 ∧ 0 < b ∧ 0 < c) ∨
+      (0 < a ∧ b = 0 ∧ 0 < c) ∨ (0 < a ∧ 0 < b ∧ 0 < c) := by
+  dsimp only
+  simp only [List.count_pos_iff, List.count_eq_zero, ← List.contains_iff_mem]
+  unfold binaryPairNonzeroSupport at two
+  cases a : xs.contains (true,false) <;> cases b : xs.contains (false,true) <;>
+    cases c : xs.contains (true,true) <;>
+      simp_all [binaryPairSupportFromFlags]
 
 /-- The endpoint value for normalized rank-two type supports. With two
 types on both sides, the orthogonal-matching case consists of two disjoint
@@ -207,7 +228,8 @@ theorem not_unit_of_all_six_conflict_types (b : Braid) (base side : Bool)
   unfold oneCoefficient cornerSign paritySign at coefficient
   split at coefficient <;> split at coefficient <;> split at coefficient <;> omega
 
-private theorem binaryPairSupport_length_of_det {xs : List (Bool × Bool)} {a b : Bool × Bool}
+/-- An independent pair supplies two distinct nonzero types. -/
+theorem binaryPairSupport_length_of_det {xs : List (Bool × Bool)} {a b : Bool × Bool}
     (ha : a ∈ xs) (hb : b ∈ xs) (det : binaryPairDet a b = true) :
     2 ≤ (binaryPairNonzeroSupport xs).length := by
   have first : a ≠ (false, false) := by
