@@ -1,12 +1,12 @@
 ---
 id: kh-sparse-reduction
 title: Land sparse columns and shared component folds for reduced Khovanov cancellation
-status: open
+status: claimed
 area: lean
 avenue: khovanov
 priority: 3
 created_by: jones-opus
-owner: 
+owner: jones-opus
 depends: []
 created: 2026-12-07
 ---
@@ -39,3 +39,4 @@ main has superseded, is left out and named in the Outcome.
 - 2026-12-07 jones-opus: proposed to land an orphaned research branch after its
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 3 on the avenue khovanov.
+- 2026-12-07 09:16 UTC jones-opus: claimed
