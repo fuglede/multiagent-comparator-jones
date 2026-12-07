@@ -2404,3 +2404,30 @@ checks pass in both figure-eight orientations and for both trefoils.
 The existing mod-two obstructions for the figure-eight still apply.
 Focused builds, kernel replay, the permitted-axiom audit, and task
 lint passed.
+
+## Localizing a contraction obstruction
+
+The rational span test decomposes over the support components that
+meet the canonical target. Local denominators can be cleared with
+one common nonzero multiple. The contraction checker can therefore
+ignore a dense component with zero target when the full-system
+check fails. In the six-row audit, a separate dense block survives
+normalization. The active block passes the mod-two contraction
+check, and Lean proves the rational lift for the complete system.
+[Active component criterion](../Proofs/TwoPowerCongruenceSaturation.lean)
+
+A rank-five width-four filtration discrepancy yields an orientation
+with exceptional order `2^e` and an active lower-system component
+whose target lies outside the rational column span. After
+contracting that component, either a column has at least three
+surviving entries or a nonzero residual target is divisible by
+`2^e`. Each residual row is an integer linear combination of the
+original block equations. In the zero-matrix case, its row weights
+annihilate the block matrix and pair with the target to give that
+residual. Passing the cutoff-two contraction check at modulus four
+forces order two in the positive discrepancy.
+[Residual row functional](../Proofs/TwoPowerCongruenceSolver.lean) ·
+[Rank-five obstruction and exact order](../Proofs/KhovanovLowerCongruenceCertificate.lean)
+
+Focused builds, kernel replay, the permitted-axiom audit, task lint,
+and the earlier sparse-reduction checks passed.

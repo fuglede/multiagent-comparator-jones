@@ -1800,6 +1800,71 @@ theorem contractPairColumns_rational_iff (a : Fin r → Fin c → Int) (b : Fin 
       ∃ m x, RationalValid (List.finRange r) a b (.inl (m,x)) := by
   simpa only [contractPairColumns,packSystem_eq] using contractPairAux_rational_iff (List.finRange r) a b
 
+private def pairPivotFactors (a : Matrix r c) (i : Fin r) (s : Fin c) (k : Fin r) : Int × Int :=
+  if a k s = 0 then (1,0) else rationalFactors (a i s) (a k s)
+
+private def liftPairPivotFunctional (rows : List (Fin r)) (a : Matrix r c)
+    (i : Fin r) (s : Fin c) (w : Fin r → Int) : Fin r → Int :=
+  let factors := pairPivotFactors a i s
+  update (fun k => (factors k).1 * w k) i (-dot (rows.erase i) w (fun k => (factors k).2))
+
+private theorem contractPairStep_pairing {rows : List (Fin r)} (a : Matrix r c)
+    (nd : rows.Nodup) {i : Fin r} (hi : i ∈ rows) (s : Fin c) (w z : Fin r → Int) :
+    dot rows (liftPairPivotFunctional rows a i s w) z = dot (rows.erase i) w (contractPairStep a z i s).2 := by
+  rw [contractPairStep_eq]
+  unfold liftPairPivotFunctional
+  rw [rationalPivot_pairing nd hi]
+  congr 1
+  funext k
+  by_cases zero : a k s = 0
+  · simp [pairPivotFactors,pairPivotRow,zero]
+  · simp [pairPivotFactors,pairPivotRow,zero,rationalRow]
+
+private theorem contractPairStep_target_of_column (a : Matrix r c) (b : Fin r → Int)
+    (i : Fin r) (s t : Fin c) :
+    (contractPairStep a (fun k => a k t) i s).2 = fun k => (contractPairStep a b i s).1 k t := by
+  rw [contractPairStep_eq,contractPairStep_eq]
+  funext k
+  by_cases zero : a k s = 0 <;> simp [pairPivotRow,zero,rationalRow]
+
+private theorem dot_select_row {rows : List (Fin r)} (nd : rows.Nodup) {i : Fin r} (hi : i ∈ rows)
+    (z : Fin r → Int) : dot rows (fun k => if k = i then 1 else 0) z = z i := by
+  rw [dot_erase rows i hi]
+  have tail := dot_congr (rows.erase i) (fun k => if k = i then 1 else 0) (fun _ => 0) z
+    (fun k hk => by simp [erased_ne nd hk])
+  rw [tail]
+  simp [dot,List.map_const',List.sum_replicate_int]
+
+private theorem contractPairAux_row_functional (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    rows.Nodup →
+      let final := contractPairAux rows a b
+      ∀ i ∈ final.rows, ∃ w : Fin r → Int,
+        (∀ s, dot rows w (fun k => a k s) = final.matrix i s) ∧ dot rows w b = final.target i := by
+  fun_induction contractPairAux rows a b
+  · intro nd
+    dsimp only
+    intro i hi
+    exact ⟨fun k => if k = i then 1 else 0,fun s => dot_select_row nd hi _,dot_select_row nd hi _⟩
+  · rename_i rows a b i s found next ih
+    intro nd
+    dsimp only
+    intro j hj
+    obtain ⟨w,columns,target⟩ := ih (nd.erase i) j hj
+    have pivot := (pairPivot_some found).1
+    refine ⟨liftPairPivotFunctional rows a i s w, fun t => ?_, ?_⟩
+    · rw [contractPairStep_pairing a nd pivot s,contractPairStep_target_of_column a b]
+      exact columns t
+    · exact (contractPairStep_pairing a nd pivot s w b).trans target
+
+/-- Each residual row is an integer linear combination of the original equations. -/
+theorem contractPairColumns_row_functional (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let final := contractPairColumns a b
+    ∀ i ∈ final.rows, ∃ w : Fin r → Int,
+      (∀ s, dot (List.finRange r) w (fun k => a k s) = final.matrix i s) ∧
+        dot (List.finRange r) w b = final.target i := by
+  simpa only [contractPairColumns,packSystem_eq] using
+    contractPairAux_row_functional (List.finRange r) a b (List.nodup_finRange r)
+
 private theorem countP_or_le_add (rows : List ι) (p q : ι → Bool) :
     rows.countP (fun k => p k || q k) ≤ rows.countP p + rows.countP q := by
   induction rows with
@@ -1890,6 +1955,29 @@ theorem contractPairColumns_zero_of_support (a : Fin r → Fin c → Int) (b : F
     contractPairAux_zero_of_support (List.finRange r) a b (fun s => by
       simpa only [List.countP_eq_length_filter] using bounded s)
 
+private theorem contractPairAux_stalled (rows : List (Fin r)) (a : Matrix r c) (b : Fin r → Int) :
+    let final := contractPairAux rows a b
+    pairPivot final.rows final.matrix = none := by
+  fun_induction contractPairAux rows a b <;> assumption
+
+/-- Every nonzero column left by contraction has at least three surviving entries. -/
+theorem contractPairColumns_support_of_nonzero (a : Fin r → Fin c → Int) (b : Fin r → Int) :
+    let final := contractPairColumns a b
+    ∀ i ∈ final.rows, ∀ s, final.matrix i s ≠ 0 →
+      3 ≤ (final.rows.filter (fun k => final.matrix k s != 0)).length := by
+  let final := contractPairColumns a b
+  have stalled : pairPivot final.rows final.matrix = none := by
+    simpa only [final,contractPairColumns,packSystem_eq] using contractPairAux_stalled (List.finRange r) a b
+  change ∀ i ∈ final.rows, ∀ s, final.matrix i s ≠ 0 →
+    3 ≤ (final.rows.filter (fun k => final.matrix k s != 0)).length
+  intro i hi s nonzero
+  apply Nat.le_of_not_gt
+  intro small
+  have support : final.rows.countP (fun k => final.matrix k s != 0) ≤ 2 := by
+    rw [List.countP_eq_length_filter]
+    omega
+  exact nonzero (pairPivot_none_of_support stalled s support i hi)
+
 /-- Whether all remaining equations have zero coefficients. -/
 def PairContraction.hasZeroMatrix (final : PairContraction r c) : Bool :=
   final.rows.all fun i => (List.finRange c).all fun s => final.matrix i s == 0
@@ -1914,13 +2002,16 @@ private theorem target_le_pairContraction_weight (final : PairContraction r c) {
       · exact Nat.le_trans (ih inside) (Nat.le_max_right ..)
   exact le_fold_max (List.mem_map_of_mem member)
 
-/-- When contraction leaves zero coefficients, a rationally insoluble system has
-an integral residual target large enough to account for every soluble modulus. -/
-theorem contractPairColumns_weight_bound (a : Fin r → Fin c → Int) (b : Fin r → Int) (j : Nat)
+/-- If contraction leaves zero coefficients and the target is rationally excluded,
+a nonzero residual target is divisible by every originally soluble modulus. -/
+theorem contractPairColumns_nonzero_residual (a : Fin r → Fin c → Int) (b : Fin r → Int) (j : Nat)
     (soluble : Soluble j (List.finRange r) a b)
     (excluded : ¬ ∃ m x, RationalValid (List.finRange r) a b (.inl (m,x)))
     (checked : (contractPairColumns a b).hasZeroMatrix = true) :
-    2^j ≤ (contractPairColumns a b).maxTargetWeight := by
+    let final := contractPairColumns a b
+    ∃ i ∈ final.rows, final.target i ≠ 0 ∧ (2 : Int)^j ∣ final.target i ∧
+      ∃ w, RationalValid (List.finRange r) a b (.inr w) ∧
+        dot (List.finRange r) w b = final.target i := by
   let final := contractPairColumns a b
   have zero := final.hasZeroMatrix_iff.mp checked
   have found : ∃ i ∈ final.rows, final.target i ≠ 0 := by
@@ -1940,6 +2031,20 @@ theorem contractPairColumns_weight_bound (a : Fin r → Fin c → Int) (b : Fin 
   have divides := rows i hi
   change (2 : Int)^j ∣ final.target i - dot (List.finRange c) (final.matrix i) x at divides
   rw [dotZero,Int.sub_zero] at divides
+  obtain ⟨w,columns,target⟩ := contractPairColumns_row_functional a b i hi
+  have kills (s : Fin c) : dot (List.finRange r) w (fun k => a k s) = 0 :=
+    (columns s).trans (zero i hi s)
+  exact ⟨i,hi,nonzero,divides,w,⟨kills,fun h => nonzero (target.symm.trans h)⟩,target⟩
+
+/-- When contraction leaves zero coefficients, a rationally insoluble system has
+an integral residual target large enough to account for every soluble modulus. -/
+theorem contractPairColumns_weight_bound (a : Fin r → Fin c → Int) (b : Fin r → Int) (j : Nat)
+    (soluble : Soluble j (List.finRange r) a b)
+    (excluded : ¬ ∃ m x, RationalValid (List.finRange r) a b (.inl (m,x)))
+    (checked : (contractPairColumns a b).hasZeroMatrix = true) :
+    2^j ≤ (contractPairColumns a b).maxTargetWeight := by
+  let final := contractPairColumns a b
+  obtain ⟨i,hi,nonzero,divides,_⟩ := contractPairColumns_nonzero_residual a b j soluble excluded checked
   have absDivides : (2 : Nat)^j ∣ (final.target i).natAbs := by
     simpa only [Int.natAbs_pow,show (2 : Int).natAbs = 2 from rfl] using Int.natAbs_dvd_natAbs.mpr divides
   have positive : 0 < (final.target i).natAbs := Nat.pos_of_ne_zero (fun h => nonzero (Int.natAbs_eq_zero.mp h))

@@ -269,6 +269,99 @@ private theorem rationallySoluble_iff_exists_scaled_threshold (system : Congruen
     refine ⟨m * factor,x,Int.mul_ne_zero mNonzero nonzero,fun i => ?_⟩
     simpa only [scaleTarget,Int.mul_assoc] using eq i (List.mem_finRange i)
 
+/-- Restrict an integer system to one component of its support graph. -/
+def supportBlock (system : CongruenceSystem) (B : List Vertex) : CongruenceSystem :=
+  ⟨(blockRows system.rowCount B).length,(blockColumns system.columnCount B).length,
+    blockMatrix system.matrix B,blockTarget system.target B⟩
+
+private theorem supportBlock_scaleTarget (system : CongruenceSystem) (B : List Vertex) (factor : Int) :
+    (system.scaleTarget factor).supportBlock B = (system.supportBlock B).scaleTarget factor := rfl
+
+private theorem activeSupportBlocks_scaleTarget (system : CongruenceSystem) {factor : Int}
+    (nonzero : factor ≠ 0) :
+    activeSupportBlocks (system.scaleTarget factor).matrix (system.scaleTarget factor).target =
+      activeSupportBlocks system.matrix system.target := by
+  have same : (fun i : Fin system.rowCount => (factor * system.target i) != 0) =
+      (fun i => system.target i != 0) := by
+    funext i
+    apply Bool.eq_iff_iff.mpr
+    simp [Int.mul_eq_zero,nonzero]
+  simp only [scaleTarget,activeSupportBlocks,same]
+
+private theorem threshold_none_iff_soluble_every_exponent (system : CongruenceSystem) :
+    system.threshold = none ↔
+      ∀ j, Soluble j (List.finRange system.rowCount) system.matrix system.target := by
+  constructor
+  · intro unbounded j
+    have allowed : Allows system.threshold j := by simp [unbounded,Allows]
+    exact (threshold_valid j _ _ _ _).mpr allowed
+  · intro soluble
+    cases h : system.threshold with
+    | none => rfl
+    | some e =>
+      have allowed : Allows system.threshold (e+1) := (threshold_valid (e+1) _ _ _ _).mp (soluble (e+1))
+      rw [h] at allowed
+      exact (Nat.not_succ_le_self e allowed).elim
+
+private theorem scaleTarget_threshold_none (system : CongruenceSystem) (factor : Int)
+    (unbounded : system.threshold = none) : (system.scaleTarget factor).threshold = none := by
+  obtain ⟨m,x,odd,eq⟩ := (threshold_none_iff _ _ _ _).mp unbounded
+  apply (threshold_none_iff _ _ _ _).mpr
+  refine ⟨m,fun s => factor * x s,odd,fun i hi => ?_⟩
+  change dot (List.finRange system.columnCount) (system.matrix i) (fun s => factor * x s) =
+    m * (factor * system.target i)
+  rw [dot_scale_right,eq i hi]
+  ac_rfl
+
+private theorem scaleTarget_scaleTarget (system : CongruenceSystem) (first next : Int) :
+    (system.scaleTarget first).scaleTarget next = system.scaleTarget (next * first) := by
+  cases system
+  simp only [scaleTarget,Int.mul_assoc]
+
+private theorem exists_common_block_factor (system : CongruenceSystem) (blocks : List (List Vertex))
+    (localSoluble : ∀ B ∈ blocks, (system.supportBlock B).RationallySoluble) :
+    ∃ factor : Int, factor ≠ 0 ∧ ∀ B ∈ blocks, ((system.supportBlock B).scaleTarget factor).threshold = none := by
+  induction blocks with
+  | nil => exact ⟨1,by decide,by simp⟩
+  | cons B rest ih =>
+    obtain ⟨m,hm,first⟩ := (rationallySoluble_iff_exists_scaled_threshold _).mp
+      (localSoluble B List.mem_cons_self)
+    obtain ⟨n,hn,tail⟩ := ih (fun C hC => localSoluble C (List.mem_cons_of_mem _ hC))
+    refine ⟨n*m,Int.mul_ne_zero hn hm,fun C hC => ?_⟩
+    rcases List.mem_cons.mp hC with rfl | inTail
+    · simpa only [scaleTarget_scaleTarget] using scaleTarget_threshold_none _ n first
+    · simpa only [scaleTarget_scaleTarget,Int.mul_comm m n] using
+        scaleTarget_threshold_none _ m (tail C inTail)
+
+/-- The rational column-span test decomposes over the components meeting the target. -/
+theorem rationallySoluble_iff_activeSupportBlocks (system : CongruenceSystem) :
+    system.RationallySoluble ↔
+      ∀ B ∈ activeSupportBlocks system.matrix system.target, (system.supportBlock B).RationallySoluble := by
+  constructor
+  · intro rationale B active
+    obtain ⟨factor,nonzero,unbounded⟩ := (rationallySoluble_iff_exists_scaled_threshold system).mp rationale
+    apply (rationallySoluble_iff_exists_scaled_threshold _).mpr
+    refine ⟨factor,nonzero,(threshold_none_iff_soluble_every_exponent _).mpr fun j => ?_⟩
+    let scaled := system.scaleTarget factor
+    have scaledActive : B ∈ activeSupportBlocks scaled.matrix scaled.target := by
+      rwa [activeSupportBlocks_scaleTarget system nonzero]
+    have soluble := (threshold_none_iff_soluble_every_exponent scaled).mp unbounded j
+    have localSoluble := (soluble_iff_activeSupportBlocks scaled.matrix scaled.target j).mp soluble B scaledActive
+    rw [← supportBlock_scaleTarget]
+    exact localSoluble
+  · intro localSoluble
+    obtain ⟨factor,nonzero,unbounded⟩ := exists_common_block_factor system _ localSoluble
+    apply (rationallySoluble_iff_exists_scaled_threshold system).mpr
+    refine ⟨factor,nonzero,(threshold_none_iff_soluble_every_exponent _).mpr fun j => ?_⟩
+    let scaled := system.scaleTarget factor
+    apply (soluble_iff_activeSupportBlocks scaled.matrix scaled.target j).mpr
+    intro B active
+    have originalActive : B ∈ activeSupportBlocks system.matrix system.target :=
+      activeSupportBlocks_scaleTarget system nonzero ▸ active
+    have localResult := (threshold_none_iff_soluble_every_exponent _).mp (unbounded B originalActive) j
+    rw [← supportBlock_scaleTarget] at localResult
+    exact localResult
+
 /-- The sparse reductions preserve the rational column span test for the target. -/
 theorem saturate_rationallySoluble_iff (system : CongruenceSystem) :
     system.saturate.RationallySoluble ↔ system.RationallySoluble := by
@@ -615,6 +708,73 @@ theorem rationallySoluble_of_normalized_incidence (system : CongruenceSystem) (b
     have bound := threshold_normalized_incidence_weight_bound system base checked excluded e endpoint started
     have compare := Nat.pow_le_pow_right (by decide : 0 < (2 : Nat)) started
     exact (Nat.not_le_of_lt weight) (Nat.le_trans compare bound)
+
+/-- Contract the columns of one support component. -/
+def contractSupportBlock (system : CongruenceSystem) (B : List Vertex) :
+    PairContraction (blockRows system.rowCount B).length (blockColumns system.columnCount B).length :=
+  contractPairColumns (blockMatrix system.matrix B) (blockTarget system.target B)
+
+/-- Check the contracted target bounds only in components meeting the target. -/
+def checkActivePairContractions (system : CongruenceSystem) (j : Nat) : Bool :=
+  (activeSupportBlocks system.matrix system.target).all fun B =>
+    let final := system.contractSupportBlock B
+    final.hasZeroMatrix && decide (final.maxTargetWeight < 2^j)
+
+/-- Successful contraction checks on all active components lift a congruence rationally. -/
+theorem rationallySoluble_of_checkActivePairContractions (system : CongruenceSystem) (j : Nat)
+    (soluble : Soluble j (List.finRange system.rowCount) system.matrix system.target)
+    (checked : system.checkActivePairContractions j = true) : system.RationallySoluble := by
+  apply system.rationallySoluble_iff_activeSupportBlocks.mpr
+  intro B active
+  have localSoluble := (soluble_iff_activeSupportBlocks system.matrix system.target j).mp soluble B active
+  have localChecked := List.all_eq_true.mp checked B active
+  have tests := Bool.and_eq_true_iff.mp localChecked
+  have solution := rationallySoluble_of_pairContraction (blockMatrix system.matrix B)
+    (blockTarget system.target B) j localSoluble tests.1 (of_decide_eq_true tests.2)
+  simpa only [RationalValid,RationallySoluble,supportBlock,List.mem_finRange,true_implies] using solution
+
+/-- A rational obstruction occurs in an active component. After contraction,
+that component has a column with at least three surviving entries or a nonzero
+residual target divisible by the original modulus. -/
+theorem active_pair_contraction_obstruction (system : CongruenceSystem) (j : Nat)
+    (soluble : Soluble j (List.finRange system.rowCount) system.matrix system.target)
+    (excluded : ¬ system.RationallySoluble) :
+    ∃ B ∈ activeSupportBlocks system.matrix system.target,
+      ¬ (system.supportBlock B).RationallySoluble ∧
+      let block := system.supportBlock B
+      let final := system.contractSupportBlock B
+      (∃ s, 3 ≤ (final.rows.filter (fun i => final.matrix i s != 0)).length) ∨
+        ∃ i ∈ final.rows, final.target i ≠ 0 ∧ (2 : Int)^j ∣ final.target i ∧
+          ∃ w, RationalValid (List.finRange block.rowCount) block.matrix block.target (.inr w) ∧
+            dot (List.finRange block.rowCount) w block.target = final.target i := by
+  have found : ∃ B ∈ activeSupportBlocks system.matrix system.target,
+      ¬ (system.supportBlock B).RationallySoluble := by
+    apply Classical.byContradiction
+    intro missing
+    apply excluded
+    apply system.rationallySoluble_iff_activeSupportBlocks.mpr
+    intro B active
+    exact Classical.byContradiction fun h => missing ⟨B,active,h⟩
+  obtain ⟨B,active,localExcluded⟩ := found
+  let final := system.contractSupportBlock B
+  refine ⟨B,active,localExcluded,?_⟩
+  by_cases checked : final.hasZeroMatrix = true
+  · right
+    have localSoluble := (soluble_iff_activeSupportBlocks system.matrix system.target j).mp soluble B active
+    have rawExcluded : ¬ ∃ m x, RationalValid (List.finRange (blockRows system.rowCount B).length)
+        (blockMatrix system.matrix B) (blockTarget system.target B) (.inl (m,x)) := by
+      simpa only [RationalValid,RationallySoluble,supportBlock,List.mem_finRange,true_implies] using localExcluded
+    exact contractPairColumns_nonzero_residual _ _ j localSoluble rawExcluded checked
+  · left
+    apply Classical.byContradiction
+    intro missing
+    apply checked
+    apply final.hasZeroMatrix_iff.mpr
+    intro i hi s
+    apply Classical.byContradiction
+    intro nonzero
+    exact missing ⟨s,contractPairColumns_support_of_nonzero (blockMatrix system.matrix B)
+      (blockTarget system.target B) i hi s nonzero⟩
 
 end CongruenceSystem
 

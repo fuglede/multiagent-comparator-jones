@@ -731,11 +731,13 @@ def canonicalLowerNormalizedIncidenceProfile (b : Braid) (cutoff : Int)
     (baseExponent : Nat) : TwoPowerCongruence.IncidenceProfile :=
   (canonicalLowerSystem b cutoff).normalizedIncidenceProfile baseExponent
 
-/-- Compare the modulus with the targets left by contracting sparse columns of the lower system. -/
+/-- Compare the modulus with the targets left by contracting sparse columns,
+checking active components separately if the full system fails the test. -/
 def checkCanonicalLowerPairContraction (b : Braid) (cutoff : Int) (exponent : Nat) : Bool :=
   let system := (canonicalLowerSystem b cutoff).saturateNormalizedColumns
   let final := TwoPowerCongruence.contractPairColumns system.matrix system.target
-  final.hasZeroMatrix && decide (final.maxTargetWeight < 2^exponent)
+  (final.hasZeroMatrix && decide (final.maxTargetWeight < 2^exponent)) ||
+    system.checkActivePairContractions exponent
 
 /-- Incidence check on the saturated lower congruence system. -/
 def canonicalLowerSaturatedIncidenceProfile (b : Braid) (cutoff : Int)
@@ -1371,13 +1373,16 @@ theorem rationalCanonicalClassAbove_of_pair_contraction (b : Braid) (knot : IsKn
     (TwoPowerCongruence.threshold_valid _ _ _ _ _).mp input
   have reduced := (TwoPowerCongruence.threshold_valid (base+1) _ _ system.matrix system.target).mpr
     (original.saturateNormalizedColumns_allows (base+1) allowed)
-  change (final.hasZeroMatrix && decide (final.maxTargetWeight < 2^(base+1))) = true at checked
-  have tests := Bool.and_eq_true_iff.mp checked
-  have solution := TwoPowerCongruence.rationallySoluble_of_pairContraction system.matrix system.target
-    (base+1) reduced tests.1 (of_decide_eq_true tests.2)
+  change ((final.hasZeroMatrix && decide (final.maxTargetWeight < 2^(base+1))) ||
+    system.checkActivePairContractions (base+1)) = true at checked
   have rational : system.RationallySoluble := by
-    simpa only [TwoPowerCongruence.CongruenceSystem.RationallySoluble,TwoPowerCongruence.RationalValid,
-      List.mem_finRange,true_implies] using solution
+    rcases Bool.or_eq_true_iff.mp checked with whole | blocks
+    · have tests := Bool.and_eq_true_iff.mp whole
+      have solution := TwoPowerCongruence.rationallySoluble_of_pairContraction system.matrix system.target
+        (base+1) reduced tests.1 (of_decide_eq_true tests.2)
+      simpa only [TwoPowerCongruence.CongruenceSystem.RationallySoluble,TwoPowerCongruence.RationalValid,
+        List.mem_finRange,true_implies] using solution
+    · exact system.rationallySoluble_of_checkActivePairContractions (base+1) reduced blocks
   exact (rationalCanonicalClassAbove_iff_lower_solution b knot cutoff).mpr
     (original.saturateNormalizedColumns_rationallySoluble_iff.mp rational)
 
@@ -1535,6 +1540,75 @@ theorem positive_upper_order_of_congruenceThreshold (b : Braid) (knot : IsKnot b
   have computed := (canonicalLowerCongruenceThreshold_eq_some_iff b knot 2 (k+1)).mpr
     ⟨(profile (k+1)).mpr (Nat.le_refl _), fun h => (Nat.not_succ_le_self (k+1)) ((profile (k+2)).mp h)⟩
   exact ⟨k+1,g,computed,by omega,cycle,period⟩
+
+/-- A rank-five filtration discrepancy has an active lower block with a
+surviving dense column or a residual divisible by its exceptional order. -/
+theorem rank_five_width_four_discrepancy_active_contraction_obstruction
+    (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient) (rank : (Reduction.homologyDegrees b).length = 5)
+    (ten : (unreducedComplex b.word).HasRank 10) (lo : Int)
+    (bounds : ∀ g ∈ Reduction.homologyDegrees b, lo ≤ g.2 - 2 * g.1 ∧ g.2 - 2 * g.1 ≤ lo + 4)
+    (discrepancy : ¬ ∀ p, Reduction.canonicalClassAbove b p ↔ rationalCanonicalClassAbove b p) :
+    ∃ (c : Braid), IsKnot c ∧ (c = b ∨ c = MirrorCube.mirror b) ∧
+      ∃ (e : Nat) (g : State c.word → Int), canonicalLowerCongruenceThreshold c 2 = some e ∧
+        0 < e ∧ IntegralUpperCycleInDegree 2 1 g ∧
+        (∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ (2 : Int)^e ∣ m) ∧
+        let system := (canonicalLowerSystem c 2).saturateNormalizedColumns
+        ∃ B ∈ TwoPowerCongruence.activeSupportBlocks system.matrix system.target,
+          ¬ (system.supportBlock B).RationallySoluble ∧
+          let block := system.supportBlock B
+          let final := system.contractSupportBlock B
+          (∃ s, 3 ≤ (final.rows.filter (fun i => final.matrix i s != 0)).length) ∨
+            ∃ i ∈ final.rows, final.target i ≠ 0 ∧ (2 : Int)^e ∣ final.target i ∧
+              ∃ w, TwoPowerCongruence.RationalValid (List.finRange block.rowCount) block.matrix block.target (.inr w) ∧
+                TwoPowerCongruence.dot (List.finRange block.rowCount) w block.target = final.target i := by
+  obtain ⟨c,knotC,orientation,unitC,tenC,table,level,binary,_,_⟩ :=
+    (rank_five_width_four_discrepancy_iff_positive_orientation b knot unit rank ten lo bounds).mp discrepancy
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold c knotC unitC table tenC binary level
+  refine ⟨c,knotC,orientation,e,g,finite,positive,cycle,period,?_⟩
+  let original := canonicalLowerSystem c 2
+  let system := original.saturateNormalizedColumns
+  have lower := ((canonicalLowerCongruenceThreshold_eq_some_iff c knotC 2 e).mp finite).1
+  have input := (canonicalLowerBoundaryModTwoPower_iff_lower_system c knotC 2 e).mp lower
+  have allowed : TwoPowerCongruence.Allows original.threshold e :=
+    (TwoPowerCongruence.threshold_valid _ _ _ _ _).mp input
+  have reduced := (TwoPowerCongruence.threshold_valid e _ _ system.matrix system.target).mpr
+    (original.saturateNormalizedColumns_allows e allowed)
+  apply system.active_pair_contraction_obstruction e reduced
+  intro solution
+  have lift := (rationalCanonicalClassAbove_iff_lower_solution c knotC 2).mpr
+    (original.saturateNormalizedColumns_rationallySoluble_iff.mp solution)
+  have above := (rationalCanonicalClassAbove_iff c knotC 2).mp lift
+  rw [level] at above
+  omega
+
+/-- If the active contraction check passes at modulus four, a positive
+rank-five discrepancy has exceptional order two. -/
+theorem positive_upper_order_two_of_pair_contraction (b : Braid) (knot : IsKnot b)
+    (unit : jonesCoefficient b = oneCoefficient)
+    (table : (Reduction.homologyDegrees b).Perm Reduction.positiveAmbiguousWidthFourTable)
+    (ten : (unreducedComplex b.word).HasRank 10)
+    (binary : ∀ p, Reduction.canonicalClassAbove b p ↔ p ≤ 2)
+    (rational : rationalCanonicalLevel b knot = 0)
+    (checked : checkCanonicalLowerPairContraction b 2 2 = true) :
+    ∃ g : State b.word → Int, IntegralUpperCycleInDegree 2 1 g ∧
+      ∀ m : Int, IntegralBoundsAbove 2 (fun t => m * g t) ↔ 2 ∣ m := by
+  obtain ⟨e,g,finite,positive,cycle,period⟩ :=
+    positive_upper_order_of_congruenceThreshold b knot unit table ten binary rational
+  have atMost : e ≤ 1 := by
+    apply Nat.le_of_not_gt
+    intro large
+    have lower := (canonicalLowerCongruenceThreshold_spec b knot 2 2).mpr (by
+      rw [finite]
+      exact large)
+    have modular := (canonicalAboveModTwoPower_iff_lowerBoundary b knot 2 1).mpr lower
+    have lift := rationalCanonicalClassAbove_of_pair_contraction b knot 2 1 checked modular
+    have above := (rationalCanonicalClassAbove_iff b knot 2).mp lift
+    rw [rational] at above
+    omega
+  have one : e = 1 := by omega
+  exact ⟨g,cycle,by simpa only [one,Int.pow_one] using period⟩
 
 /-- Single-source lower rows force order two in the positive
 width-four discrepancy. -/
