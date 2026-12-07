@@ -1776,7 +1776,7 @@ These are the principal theorems that landed on main. Each is Lean-verified. `#p
 
 These are finite families. Their proofs combine kernel-checked coverage and Jones filters with Markov replay certificates, and the search that found the replays is not part of the proof.
 
-**Outer-triple skein**, for the words `outerTripleBraidWord a b c s t u`, which put outer crossings of signs `s`, `t` and `u` between the blocks `a`, `b` and `c`:
+**Outer-triple skein**, for the words `outerTripleBraidWord a b c s t u`, whose three crossings on the outermost generator, with signs `s`, `t` and `u`, alternate with the widened words `a`, `b` and `c`:
 - `Jones.OuterTripleSkein.eighth_unit_of_seven`: if seven of the eight signings have unit Jones, so does the eighth.
 - `Jones.OuterTripleSkein.nonunit_on_each_last_sign_of_inner_knot`: if the inner closure of `a ++ b ++ c` is a knot, then for each last sign `u`, some choice of `s` and `t` gives a signing without unit Jones.
 
