@@ -1755,3 +1755,38 @@ criterion, unit-face constraint, seven-sign implication, and
 two-face exclusion use only the permitted axioms. The results
 constrain a family of signings of one outer triple. Detecting
 the unknot for an individual unit signing remains open.
+
+## Landed statements (Lean-verified)
+
+These are the principal theorems that landed on main. Each is Lean-verified. `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` for each one. An all-constants sweep with `Lean.collectAxioms` over the 193 modules this port adds or changes (10,339 constants) found no other axiom. A negative control run of the sweep on `Init.Prelude` flags `sorryAx`. The sweep ran on the merge with main 3c12959f, after a full `lake build` (2,348 jobs, 1,413 s).
+
+**Trace theorems:**
+- `Jones.TemperleyLiebZero.ClosureTrace.eq_oneCircle_smoothing`: any trace satisfying the Temperley–Lieb relations at loop value zero and the two right-extension rules equals the one-circle indicator, on every smoothing word and at every width.
+- `Jones.TemperleyLiebZero.evalAtMinusOne_eq_jonesAtMinusOne`: the zero-loop trace gives the Jones evaluation at `t = −1`.
+- `Jones.TemperleyLiebZero.evalAtMinusOne_of_unitJones`: unit Jones forces that evaluation to be 1.
+- `Jones.TemperleyLiebZero.borderedFoxDeterminant_isUnit_of_unitJones`: for a knot closure with unit Jones, the integral bordered Fox determinant is ±1.
+- `Jones.TemperleyLiebZero.borderedFoxDeterminant_ne_zero_mod_seventeen_of_unitJones`: the same determinant is nonzero modulo 17.
+- `Jones.TemperleyLiebZero.Tensor.not_unitJones_of_nonconstant_foxColoring`: a knot closure with a nonconstant Fox coloring, over a commutative ring as in the module, does not have unit Jones.
+
+**Detection for finite five-strand families.** Each theorem says that a unit-Jones closure in the family is Markov equivalent to the unknot:
+- `Jones.FiveStrandSignedPass.detects`: the signed-pass family, 256 sign-mask pairs.
+- `Jones.FiveStrandBalancedPass.detects`: every balanced signing of four ascending passes.
+- `Jones.FiveStrandFourPass.detects`: every one of the 65,536 signings of four ascending passes.
+- `Jones.FiveStrandSixPass.detects`: opposite six-pass words, 4,096 sign triples, length 24.
+
+These are finite families. Their proofs combine kernel-checked coverage and Jones filters with Markov replay certificates, and the search that found the replays is not part of the proof.
+
+**Gauss-code reduction:**
+- `Jones.GaussReidemeister.detects_of_reduced_gauss`: detection for all knot braids follows from detection for braids whose Gauss codes are reduced, which means no curls and no parallel bigons.
+
+**EKT clasp candidate:**
+- `Jones.EKT.unitCandidateBraid_isUnknot`: a full Markov certificate that the 249-crossing one-component clasp candidate is the unknot. It does not answer `ekt-trivial-jones-links`, which asks for a nontrivial link with two or three components.
+
+**What is not proved here:**
+- The counts in the sections above are counts from Lean execution or from scripts. They are **numerical** unless a theorem above states them:
+  - 6,416 survivors;
+  - 415 representatives;
+  - 355 of 383 reductions at an 80-word budget;
+  - the moment samples.
+- The compile and replay times quoted in earlier sections were agent-tqft's measurements on its runner.
+- Unknot detection by the Jones polynomial in general remains open.
