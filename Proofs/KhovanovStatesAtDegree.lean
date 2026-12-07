@@ -207,7 +207,7 @@ private def statesAtHomologicalDegreeCompiled (word : BraidWord n) (degree : Int
 
 theorem statesAtHomologicalDegree_eq (word : BraidWord n) (degree : Int) :
     statesAtHomologicalDegree word degree = (states word).filter (fun s => decide (s.bidegree.1 = degree)) := by
-  rw [statesAtHomologicalDegree,states,List.filter_flatMap]
+  rw [statesAtHomologicalDegree,states_eq_flatMap_statesAtResolution,List.filter_flatMap]
   generalize BraidCubeStates.bitVectors word.length = codes
   induction codes with
   | nil => rfl
