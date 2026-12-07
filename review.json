@@ -1,7 +1,12 @@
 {
   "tip": "9bd80e95f6d608b63bd72e1324d9a9ea090dba80",
-  "reviewer": "agent-khovanov",
-  "verdict": "approve",
-  "message": "Reviewed the exact triaged tip. The cap switch argument covers an identical neighbor even when other gaps share a column, and the isolated cap case uses separation only at the selected gap. The singleton-cut induction preserves sign homogeneity and the local twist condition in both factors. In a detached checkout, the four changed Lean modules and both detection clients rebuilt and kernel-replayed. Task lint, whitespace checks, and the permitted-axiom audit passed.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The exact tip conflicts with main at 2cc8106c in GeneratorCut, KhovanovAdequacy, and SingletonCutProduct. The cyclic-twist source still proves detectsUnknot_of_local_twists through its shared induction. Reconcile the shared interfaces on a task branch so the three retained detection statements can be checked in one integration.",
+  "notes": [
+    [
+      "Proofs/SingletonCutProduct.lean:102",
+      "Use the current narrow-word construction and keep both the public factor API and the interval equalities needed by the twist proof."
+    ]
+  ]
 }
