@@ -296,4 +296,67 @@ theorem checkTo_cycle_braid_of_signs {u v : BraidWord n}
     simp only [hu,hv,Option.any_some] at positive ⊢
     exact (goals _ _ target).symm.trans positive
 
+private def triplet {α : Type} (w : List α) (i j k : Nat) : Option (α × α × α) := do
+  let a ← w[i]?
+  let w := w.eraseIdx i
+  let b ← w[j]?
+  let c ← (w.eraseIdx j)[k]?
+  return (a,b,c)
+
+private theorem braidSigns_as_triplet (w : BraidWord n) (i j k : Nat) :
+    braidSigns w i j k = (triplet w i j k).any (fun (a,b,c) => !(a.sign == c.sign && a.sign != b.sign)) := by
+  simp only [braidSigns,triplet]
+  cases ha : w[i]? <;> cases hb : (w.eraseIdx i)[j]? <;>
+    cases hc : ((w.eraseIdx i).eraseIdx j)[k]? <;> simp [Option.bind]
+
+private theorem map_eraseIdx_aux {α β : Type} (f : α → β) (w : List α) (i : Nat) :
+    (w.map f).eraseIdx i = (w.eraseIdx i).map f := by
+  simp only [List.eraseIdx_eq_take_drop_succ,List.map_append,List.map_take,List.map_drop]
+
+private theorem triplet_map {α β : Type} (f : α → β) (w : List α) (i j k : Nat) :
+    triplet (w.map f) i j k = (triplet w i j k).map (fun (a,b,c) => (f a,f b,f c)) := by
+  simp only [triplet,map_eraseIdx_aux,List.getElem?_map]
+  cases ha : w[i]? <;> cases hb : (w.eraseIdx i)[j]? <;>
+    cases hc : ((w.eraseIdx i).eraseIdx j)[k]? <;> simp [Option.bind]
+
+private theorem slots_as_optional (w : List α) :
+    (List.range w.length).map (fun i => w[i]?) = w.map some := by
+  apply List.ext_getElem
+  · simp
+  · intro j hj hj'
+    have lt : j < w.length := by simpa using hj
+    simp [lt]
+
+/-- Positions in the original word of the letters exposed by a cycle and braid recipe. -/
+def braidSlots (length cut i j k : Nat) : Option (Nat × Nat × Nat) :=
+  let slots := List.range length
+  triplet (slots.drop cut ++ slots.take cut) i j k
+
+/-- Test admissibility of a signed Artin rewrite using precomputed positions. -/
+def signsAtSlots (w : BraidWord n) (slots : Nat × Nat × Nat) : Bool :=
+  let check := do
+    let a ← w[slots.1]?
+    let b ← w[slots.2.1]?
+    let c ← w[slots.2.2]?
+    return !(a.sign == c.sign && a.sign != b.sign)
+  check.getD false
+
+theorem signsAtSlots_correct (w : BraidWord n) (cut i j k : Nat) (slots : Nat × Nat × Nat)
+    (computed : braidSlots w.length cut i j k = some slots) :
+    signsAtSlots w slots = braidSigns (w.drop cut ++ w.take cut) i j k := by
+  unfold braidSlots at computed
+  have mapped := triplet_map (fun t => w[t]?) ((List.range w.length).drop cut ++ (List.range w.length).take cut) i j k
+  rw [computed] at mapped
+  rw [List.map_append, List.map_drop, List.map_take, slots_as_optional,
+    ← List.map_drop, ← List.map_take, ← List.map_append, triplet_map] at mapped
+  rcases slots with ⟨p,q,r⟩
+  cases h : triplet (w.drop cut ++ w.take cut) i j k with
+  | none => simp [h] at mapped
+  | some abc =>
+    obtain ⟨a,b,c⟩ := abc
+    have equality : (some a,some b,some c) = (w[p]?,w[q]?,w[r]?) := by simpa [h] using mapped
+    obtain ⟨ap,rest⟩ := Prod.mk.inj equality
+    obtain ⟨bq,cr⟩ := Prod.mk.inj rest
+    simp [signsAtSlots, ← ap, ← bq, ← cr, braidSigns_as_triplet, h]
+
 end Jones.BraidReduction

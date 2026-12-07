@@ -166,7 +166,8 @@ theorem monomialClass_coefficient (b : Braid) (knot : IsKnot b)
   unfold toMonomial toIdempotent
   exact mapHomology_inverse _ _ h
 
-private theorem changeCube_homological {p : Int} {v : Vector (State w)}
+/-- The monomial basis change stays within a single cube resolution. -/
+theorem changeCube_homological {p : Int} {v : Vector (State w)}
     (h : supportedIn (fun s => s.bidegree.1) p v) :
     supportedIn (fun s => s.bidegree.1) p (changeCube v) := by
   intro t outside
