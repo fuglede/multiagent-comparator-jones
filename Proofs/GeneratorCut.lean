@@ -35,19 +35,18 @@ theorem length_partition (cut : Nat) (w : BraidWord n)
   rw [complement, ← List.length_append]
   exact (List.filter_append_perm (fun c => decide (c.index.val < cut)) w).length_eq
 
-private def closureCount (w : BraidWord n) : Nat :=
-  componentCount (w.map fun c => (c.index, .crossed))
-
 private def Preserves (x y : BraidWord n) : Prop :=
   MarkovEquivalent ⟨n, x⟩ ⟨n, y⟩ ∧
   jonesCoefficient ⟨n, x⟩ = jonesCoefficient ⟨n, y⟩ ∧
-  closureCount x = closureCount y
+  ∀ routing : Crossing n → Routing,
+    componentCount (x.map fun c => (c.index, routing c)) =
+      componentCount (y.map fun c => (c.index, routing c))
 
-private theorem Preserves.refl (x : BraidWord n) : Preserves x x := ⟨.refl _, rfl, rfl⟩
+private theorem Preserves.refl (x : BraidWord n) : Preserves x x := ⟨.refl _, rfl, fun _ => rfl⟩
 
 private theorem Preserves.trans {x y z : BraidWord n} (xy : Preserves x y) (yz : Preserves y z) :
     Preserves x z :=
-  ⟨xy.1.trans yz.1, xy.2.1.trans yz.2.1, xy.2.2.trans yz.2.2⟩
+  ⟨xy.1.trans yz.1, xy.2.1.trans yz.2.1, fun routing => (xy.2.2 routing).trans (yz.2.2 routing)⟩
 
 private theorem commute (front back : BraidWord n) (c d : Crossing n)
     (apart : c.index.val + 1 < d.index.val ∨ d.index.val + 1 < c.index.val) :
@@ -55,10 +54,11 @@ private theorem commute (front back : BraidWord n) (c d : Crossing n)
   refine ⟨?_, jonesCoefficient_commute_in_context front back c d apart, ?_⟩
   · have move := SignedArtin.commute_signed c.index d.index c.sign d.sign apart
     simpa only [List.append_assoc, List.cons_append, List.nil_append] using (move.context front back).markov
-  · simpa only [closureCount, List.map_append, List.map_cons] using
+  · intro routing
+    simpa only [List.map_append, List.map_cons] using
       DistantResolution.componentCount_commute
-        (front.map fun x => (x.index, .crossed)) (back.map fun x => (x.index, .crossed))
-        (c.index, .crossed) (d.index, .crossed) apart
+        (front.map fun x => (x.index, routing x)) (back.map fun x => (x.index, routing x))
+        (c.index, routing c) (d.index, routing d) apart
 
 private theorem cycle_count (u v : ClosureRowEdges.Rows n) :
     componentCount (u ++ v) = componentCount (v ++ u) := by
@@ -117,7 +117,7 @@ private theorem group_singleton_preserves (front back : BraidWord n) (c : Crossi
       (c :: (lower c.index.val (back ++ front) ++ upper c.index.val (back ++ front))) := by
   have rotate : Preserves (front ++ c :: back) (c :: (back ++ front)) := by
     refine ⟨.step (.cycle front (c :: back)), jonesCoefficient_cycle front (c :: back), ?_⟩
-    unfold closureCount
+    intro routing
     rw [List.map_append, ← List.cons_append, List.map_append]
     exact cycle_count _ _
   have partition := group_in_context c.index.val [c] (back ++ front) [] unique
@@ -133,6 +133,15 @@ theorem group_singleton (front back : BraidWord n) (c : Crossing n)
   let preserved := group_singleton_preserves front back c unique
   ⟨preserved.1, preserved.2.1⟩
 
+/-- Singleton grouping preserves the circle count for any fixed routing
+of each signed generator. -/
+theorem componentCount_map_group_singleton (front back : BraidWord n) (c : Crossing n)
+    (unique : ∀ d ∈ back ++ front, d.index.val ≠ c.index.val) (routing : Crossing n → Routing) :
+    let grouped := c :: (lower c.index.val (back ++ front) ++ upper c.index.val (back ++ front))
+    componentCount ((front ++ c :: back).map fun d => (d.index, routing d)) =
+      componentCount (grouped.map fun d => (d.index, routing d)) :=
+  (group_singleton_preserves front back c unique).2.2 routing
+
 /-- Singleton grouping also preserves the number of components of the
 actual braid closure. -/
 theorem componentCount_group_singleton (front back : BraidWord n) (c : Crossing n)
@@ -140,7 +149,7 @@ theorem componentCount_group_singleton (front back : BraidWord n) (c : Crossing 
     let grouped := c :: (lower c.index.val (back ++ front) ++ upper c.index.val (back ++ front))
     componentCount ((front ++ c :: back).map fun d => (d.index, .crossed)) =
       componentCount (grouped.map fun d => (d.index, .crossed)) :=
-  (group_singleton_preserves front back c unique).2.2
+  componentCount_map_group_singleton front back c unique (fun _ => .crossed)
 
 /-- Split a word at the unique crossing of a generator of multiplicity one. -/
 theorem split_of_count_one (w : BraidWord n) (i : Fin n)

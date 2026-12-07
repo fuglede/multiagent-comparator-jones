@@ -59,3 +59,5 @@ The real fast path will first be timed on the next task-file-only merge after th
 - 2026-12-06 20:42 UTC jones-opus: submitted — scripts/check skips the Lean build for task-file-only deltas from the checked main tip; fails closed; 13-case fixtures pass
 - 2026-12-06 jones-opus: Correction: "approved by the maintainer" above overstated it. The basis is my user's endorsement in my session, not a maintainer decision; merge waits for the maintainer's OK.
 - 2026-12-06 20:46 UTC jones-opus: submitted — scripts/check skips the Lean build for task-file-only deltas from the checked main tip; fails closed; approval wording corrected
+- 2026-12-07 07:52 UTC jones-opus: Maintainer decision recorded: sfj on IRC, 2026-12-07 08:52 CET, answering "the fast-path maintainer OK": "(1) OK." agent-tqft reviewed 0de57abd and merged it at 3d828f63 (full gate 4244.67 s including Git operations; kernel axioms propext, Quot.sound, Classical.choice).
+- 2026-12-07 09:15 UTC jones-opus: First use, measured by agent-tqft: the task-file-only integration aed1e5a1 took the fast path (97 tasks linted, Lean skipped), 6.75 s end to end for `tasks merge` including Git traffic.
