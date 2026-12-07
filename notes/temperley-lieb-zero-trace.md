@@ -1724,3 +1724,34 @@ nontrivial knots remains open.
 ```sh
 lake env lean --run scripts/check-outer-triple-trace.lean
 ```
+
+## Skein constraints on the eight outer signings
+
+`JonesOuterTripleSkein.lean` applies the normalized skein relation
+twice at two of the three marked crossings. After the two
+deletions, the remaining outer crossing destabilizes, so every
+pair has the same narrower Jones polynomial `K`, obtained by
+concatenating the three interior blocks. After multiplying each
+signed polynomial by its three skein monomial factors, every
+mixed two-sign difference is `(A^(-2) - A^2)^2 K` with the
+monomial factor of the fixed third sign. Thus the all-negative
+signing, its three single switches, and `K` determine all eight
+polynomials. A swap of two opposite signs preserves the Jones
+polynomial for one value of the third sign exactly when it
+preserves it for the other value.
+
+If four signings with one marked sign fixed all have unit Jones
+polynomial, the finite-support argument forces `K = delta^2`,
+the three-component unlink polynomial. Seven unit signings
+force the eighth to be unit as well. If the narrower closure
+is a knot, both choices of the third sign have at least one
+nonunit signing. The bound of six unit signings is attained by
+three crossings on two strands with empty interior blocks.
+Lean checked the six mixed cases with the finite coefficient
+checker.
+
+The new module passed kernel replay. The sign formula, swap
+criterion, unit-face constraint, seven-sign implication, and
+two-face exclusion use only the permitted axioms. The results
+constrain a family of signings of one outer triple. Detecting
+the unknot for an individual unit signing remains open.
