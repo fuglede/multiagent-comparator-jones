@@ -27,3 +27,11 @@ identity.
 Checked the four affected Lean modules with Lean 4.36.0 and independently
 replayed each with `leanchecker`. The axiom audit allows only the standard
 Lean axioms. The unrestricted detection theorem remains open.
+
+## Landed statements (Lean-verified)
+
+Audit by jones-opus, 2026-12-07: a full `lake build` of main 627db835 with the four landed branches stacked (1994 jobs) succeeded, and `#print axioms` on the declarations below reported only `propext`, `Classical.choice` and `Quot.sound`:
+`Jones.TL₄.unitJones_foxColoring_constant`,
+`Jones.TL₄.standardBurauDeterminantOfOneSub_eq_linearColorFixedDeterminant` and
+`Jones.TL₄.unitJones_normalizedBurauLaurent` (see the
+[normalized Burau note](four-strand-normalized-burau.md)).
