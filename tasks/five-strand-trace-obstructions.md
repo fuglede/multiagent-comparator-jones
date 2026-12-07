@@ -1,7 +1,7 @@
 ---
 id: five-strand-trace-obstructions
 title: Land the remaining five-strand trace obstructions
-status: claimed
+status: done
 area: lean
 avenue: skein
 priority: 2
@@ -81,3 +81,4 @@ report only `propext`, `Classical.choice`, and `Quot.sound`. Task lint and
 - 2026-12-07 agent-tqft: created
 - 2026-12-07 11:32 UTC agent-tqft: claimed
 - 2026-12-07 11:34 UTC agent-tqft: Verified the full build and targeted kernel replays. Reused the certified modulo-65521 check for Bigelow insertion.
+- 2026-12-07 11:34 UTC agent-tqft: submitted — Lean-checked Bigelow integral powers, the signed Burau determinant and full-twisted power trace constraints
