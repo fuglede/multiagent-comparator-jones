@@ -1,4 +1,5 @@
 import Proofs.FiveStrandOneThrough
+import Proofs.ArtinWord
 import Proofs.SparseLaurentRingEvaluation
 
 /-!
@@ -233,5 +234,81 @@ theorem unitJones_traceConstraintAtBurau (t : Rat) (ht : t ≠ 0) (w : BraidWord
   rw [← formula]
   rw [evaluate_congr t (congrFun (unitJones_reducedTracePolynomial w knot unit))]
   simp [evaluate, Rat.add_zero]
+
+theorem evaluate_burauTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 4) :
+    evaluate t (burauTracePolynomial w) = standardBurauTrace4 t t⁻¹ w := by
+  simpa only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] using
+    weightedEval_burauTracePolynomial (fun e => t^e) (Rat.zpow_zero _) (Rat.zpow_add ht) w
+
+theorem evaluate_oneThroughTracePolynomial (t : Rat) (ht : t ≠ 0) (w : BraidWord 4) :
+    evaluate t (oneThroughTracePolynomial w) = oneThroughLaurentTrace t t⁻¹ w := by
+  simpa only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] using
+    weightedEval_oneThroughTracePolynomial (fun e => t^e) (Rat.zpow_zero _) (Rat.zpow_add ht) w
+
+private theorem evaluate_polynomialBasis {n : Nat} (t : Rat) (i j : Fin n) :
+    evaluate t (polynomialBasis i j) = if j = i then 1 else 0 := by
+  simpa only [weightedEval_eq_evaluate] using
+    weightedEval_polynomialBasis (fun e => t^e) (Rat.zpow_zero _) i j
+
+/-- A signed central full twist on five strands.
+The positive word is the product of the four adjacent generators repeated
+five times. -/
+def fiveStrandFullTwist (s : Sign) : BraidWord 4 :=
+  let positive := (List.replicate 5 ((List.finRange 4).map fun i => ⟨i,.positive⟩)).flatten
+  match s with
+  | .positive => positive
+  | .negative => ArtinWord.inverseWord positive
+
+/-- Each signed full twist contributes twenty signed crossings. -/
+theorem fiveStrandFullTwist_writhe (s : Sign) :
+    writhe (fiveStrandFullTwist s) = 20 * s.exponent := by
+  cases s <;> decide +kernel
+
+private def scaledBasis {n : Nat} (e : Int) (i j : Fin n) : Polynomial :=
+  if j = i then [(e, 1)] else []
+
+private theorem evaluate_scaledBasis {n : Nat} (t : Rat) (e : Int) (i j : Fin n) :
+    evaluate t (scaledBasis e i j) = t^e * (if j = i then 1 else 0) := by
+  by_cases same : j = i <;>
+    simp [scaledBasis, same, evaluate, Rat.one_mul, Rat.mul_one, Rat.mul_zero, Rat.add_zero]
+
+private theorem burauPolynomial_fullTwist (s : Sign) (i j : Fin 4) :
+    burauPolynomialWord (fiveStrandFullTwist s) (polynomialBasis i) j =
+      scaledBasis (5*s.exponent) i j := by
+  cases s <;> rcases fin_four i with rfl | rfl | rfl | rfl <;>
+    rcases fin_four j with rfl | rfl | rfl | rfl <;> decide +kernel
+
+/-- The full twist multiplies the reduced Burau basis by `t^(5*s)`. -/
+theorem burauWord4_fullTwist_basis (t : Rat) (ht : t ≠ 0) (s : Sign) (i j : Fin 4) :
+    burauWord4 t t⁻¹ (fiveStrandFullTwist s) (supported i 1) j =
+      t^(5*s.exponent)*supported i 1 j := by
+  have basis : (fun k => evaluate t (polynomialBasis i k)) = supported i 1 := by
+    funext k
+    exact evaluate_polynomialBasis t i k
+  have entry := congrFun (weightedEval_burauPolynomialWord (fun e => t^e) (Rat.zpow_add ht)
+    (fiveStrandFullTwist s) (polynomialBasis i)) j
+  simp only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] at entry
+  rw [basis, burauPolynomial_fullTwist, evaluate_scaledBasis] at entry
+  exact entry.symm
+
+private theorem finFive (i : Fin 5) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
+
+private theorem throughPolynomial_fullTwist (s : Sign) (i j : Fin 5) :
+    ((fiveStrandFullTwist s).foldl throughPolynomialGenerator (polynomialBasis i)) j =
+      scaledBasis (8*s.exponent) i j := by
+  cases s <;> rcases finFive i with rfl | rfl | rfl | rfl | rfl <;>
+    rcases finFive j with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
+
+/-- The full twist multiplies the one-through basis by `t^(8*s)`. -/
+theorem oneThroughLaurent_fullTwist_basis (t : Rat) (ht : t ≠ 0) (s : Sign) (i j : Fin 5) :
+    (oneThroughLaurentApplyRow t t⁻¹ (oneThroughBasisRow i) (fiveStrandFullTwist s))[j.val]! =
+      t^(8*s.exponent)*((oneThroughBasisRow (K := Rat) i)[j.val]!) := by
+  have initial (k : Fin 5) : ((oneThroughBasisRow (K := Rat) i)[k.val]!) = evaluate t (polynomialBasis i k) := by
+    rw [oneThroughBasisRow_entry, evaluate_polynomialBasis]
+  have entry := weightedEval_throughPolynomialWord (fun e => t^e) (Rat.zpow_zero _) (Rat.zpow_add ht)
+    (fiveStrandFullTwist s) (polynomialBasis i) (oneThroughBasisRow i) (fun k =>
+      (initial k).trans (weightedEval_eq_evaluate _ _).symm) j
+  simp only [weightedEval_eq_evaluate, Rat.zpow_one, Field.zpow_neg_one] at entry
+  rw [← entry, throughPolynomial_fullTwist, evaluate_scaledBasis, oneThroughBasisRow_entry]
 
 end Jones.TL₅
