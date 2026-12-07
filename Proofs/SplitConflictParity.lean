@@ -29,7 +29,7 @@ private theorem xorSum_pair (xs : List α) (f g : α → Bool) :
   | nil => rfl
   | cons x xs ih => simp only [xorSum, xor_interchange (f x) (xorSum f xs), ih]
 
-private theorem xorSum_zero (xs : List α) : xorSum (fun _ => false) xs = false := by
+theorem xorSum_zero (xs : List α) : xorSum (fun _ => false) xs = false := by
   induction xs with
   | nil => rfl
   | cons x xs ih => simp only [xorSum, Bool.false_xor, ih]

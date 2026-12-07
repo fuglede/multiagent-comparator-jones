@@ -297,3 +297,27 @@ repeated-generator unit-Jones candidate longer than sixteen crossings.
 The affected modules, the rank-two calculation, and the final reduction
 passed targeted Lean 4.36.0 builds and kernel replay. The axiom audit
 reported only Comparator-permitted axioms. Task lint passed.
+
+## Disconnected conflict components
+
+A permutation of either side preserves the determinant sum. When the
+matrix has no edges between two blocks, Lean adds the two ranks and
+factors the determinant as the product of the two block determinants.
+For a unit-Jones knot, each factor has absolute value one. A complete
+bipartite component with side sizes `a` and `c` has determinant `1-a*c`.
+If both sides are nonempty, they therefore have sizes one and two in
+some order. In particular a column whose nonempty neighborhood has no
+other column neighbors must have exactly two neighbors.
+[Block factorization and complete component sizes](../Proofs/AllLoopConflictComponents.lean)
+
+If all components are nonempty complete bipartite graphs, each block
+contributes three crossings and one to the rank. The total crossing
+count is then three times the conflict rank. The twelve-crossing theorem
+covers rank at most four in this family. The equivalent unrestricted
+problem now excludes such decompositions at ranks three and four.
+[Detection for complete components](../Proofs/AllLoopCompleteConflictBlocks.lean) ·
+[Updated remaining case](../Proofs/AllLoopCounterexampleReduction.lean)
+
+The affected modules passed targeted Lean 4.36.0 builds and kernel
+replay. The axiom audit reported only Comparator-permitted axioms.
+Task lint passed.

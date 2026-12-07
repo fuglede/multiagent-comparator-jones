@@ -39,6 +39,18 @@ theorem cornerConflictRankFrom_append (b : Braid) (base : Bool)
     simp only [List.cons_append, cornerConflictRankFrom, ih, List.append_assoc, List.nil_append]
     omega
 
+/-- Already-spanned columns add nothing to the rank scan. -/
+theorem rankFrom_zero_of_spanned (b : Braid) (base : Bool) (left basis available pending : List (Fin b.word.length))
+    (kept : basis ⊆ available) (spanned : ∀ x ∈ pending, CornerConflictColumnSpan b base left basis x) :
+    cornerConflictRankFrom b base left available pending = 0 := by
+  induction pending generalizing available with
+  | nil => rfl
+  | cons x rest ih =>
+    obtain ⟨used, subset, equal⟩ := spanned x List.mem_cons_self
+    have span : CornerConflictColumnSpan b base left available x := ⟨used, fun _ h => kept (subset h), equal⟩
+    rw [cornerConflictRankFrom, ite_eq_left span, Nat.zero_add]
+    exact ih _ (fun _ h => List.mem_append_left _ (kept h)) (fun y h => spanned y (List.mem_cons_of_mem _ h))
+
 private theorem cornerConflictRankFrom_le_length (b : Braid) (base : Bool)
     (left seen cols : List (Fin b.word.length)) :
     cornerConflictRankFrom b base left seen cols ≤ cols.length := by

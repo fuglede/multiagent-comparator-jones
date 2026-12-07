@@ -170,17 +170,6 @@ private theorem perm_with_prefix {α : Type} [DecidableEq α] (first all : List 
     exact ⟨fun h => ⟨subset h, h⟩, And.right⟩
   exact (picked.append_right _).trans (List.filter_append_perm present all)
 
-private theorem rankFrom_zero_of_spanned (b : Braid) (base : Bool) (left basis available pending : List (Fin b.word.length))
-    (kept : basis ⊆ available) (spanned : ∀ x ∈ pending, CornerConflictColumnSpan b base left basis x) :
-    cornerConflictRankFrom b base left available pending = 0 := by
-  induction pending generalizing available with
-  | nil => rfl
-  | cons x rest ih =>
-    obtain ⟨used, subset, equal⟩ := spanned x List.mem_cons_self
-    have span : CornerConflictColumnSpan b base left available x := ⟨used, fun _ h => kept (subset h), equal⟩
-    rw [cornerConflictRankFrom, ite_eq_left span, Nat.zero_add]
-    exact ih _ (fun _ h => List.mem_append_left _ (kept h)) (fun y h => spanned y (List.mem_cons_of_mem _ h))
-
 private theorem rank_cons_pivot (b : Braid) (base : Bool) (left tail : List (Fin b.word.length))
     {i j u v : Fin b.word.length} (hi : i ∈ left) (hj : j ∈ left)
     (pivot : cornerConflictMinor b base i j u v = true) :

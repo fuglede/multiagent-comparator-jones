@@ -1,3 +1,4 @@
+import Proofs.AllLoopCompleteConflictBlocks
 import Proofs.AllLoopRepresentative
 import Proofs.AllLoopRankOneDetection
 import Proofs.AllLoopRankTwoNormalForm
@@ -89,5 +90,33 @@ theorem jones_detection_iff_all_loop_rank_ge_three (base side : Bool) :
     by_cases rank : cornerConflictRank b base (cornerLoopSide b base side) (cornerLoopSide b base (!side)) = 2
     · exact detects_of_all_loop_rank_two_repeated b knot base side loops repeats rank unit
     · exact detects b knot unit loops repeats long (by omega)
+
+/-- In the remaining rank-three and rank-four cases the conflict matrix
+cannot be reordered into nonempty complete bipartite components. -/
+theorem jones_detection_iff_all_loop_without_small_complete_blocks (base side : Bool) :
+    (∀ b : Braid, IsKnot b → jonesCoefficient b = oneCoefficient → IsUnknot b) ↔
+    (∀ b : Braid, IsKnot b → jonesCoefficient b = oneCoefficient →
+      (∀ j : Fin b.word.length, CornerLoop b base j) →
+      (∀ i : Fin b.gaps, (b.word.map Crossing.index).count i ≥ 2) →
+      12 < b.word.length →
+      3 ≤ cornerConflictRank b base (cornerLoopSide b base side) (cornerLoopSide b base (!side)) →
+      (cornerConflictRank b base (cornerLoopSide b base side) (cornerLoopSide b base (!side)) ≤ 4 →
+        ¬ ∃ left right, (cornerLoopSide b base side).Perm left ∧
+          (cornerLoopSide b base (!side)).Perm right ∧ CompleteConflictBlocks b base left right) →
+      IsUnknot b) := by
+  constructor
+  · exact fun detects b knot unit _ _ _ _ _ => detects b knot unit
+  · intro detects
+    apply (jones_detection_iff_all_loop_rank_ge_three base side).mpr
+    intro b knot unit loops repeats long rank
+    apply Classical.byContradiction
+    intro nontrivial
+    apply nontrivial (detects b knot unit loops repeats long rank _)
+    rintro small ⟨left, right, lp, rp, blocks⟩
+    have nd := (all_loops_side_partition b base side loops).nodup_iff.mpr (List.nodup_finRange _)
+    have reorder := cornerConflictRank_eq_of_side_perms b base side lp rp nd
+      (fun _ => mem_cornerLoopSide.mp) (fun _ => mem_cornerLoopSide.mp)
+    exact nontrivial (detects_of_all_loop_complete_conflict_blocks b knot base side loops unit lp rp blocks
+      (reorder ▸ small))
 
 end Jones.Khovanov.Adequacy
