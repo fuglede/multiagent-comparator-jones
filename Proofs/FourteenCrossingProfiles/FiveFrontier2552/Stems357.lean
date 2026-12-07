@@ -1,0 +1,12 @@
+import Proofs.FourteenCrossingProfiles.FiveFrontier2552.Cache
+
+namespace Jones.FourteenCrossing.FiveFrontier2552
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem stems357_checked :
+    checkFiveStemOrders profile (exclusions ++ kept) (357, 7) = true := by
+  rw [checkFiveStemOrders, ThirteenCrossing.ordersFromReflectedLastSeeds, fiveStemBatch, cachedStems_eq, cachedTraces_eq]
+  decide +kernel
+
+end Jones.FourteenCrossing.FiveFrontier2552

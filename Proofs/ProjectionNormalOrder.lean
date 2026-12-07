@@ -145,4 +145,12 @@ theorem leastNormal (w : BraidWord n) :
   obtain ⟨v,later,equal,normalV,leastV⟩ := minimizeNormal u normal
   exact ⟨v,move.markov.trans later,equal.trans perm.length_eq,normalV,leastV⟩
 
+/-- Adding one gap extends the prescribed order by its adjacent projection. -/
+theorem normalOrder_add_gap (k : Nat) (w : List Nat) :
+    normalOrder (k+2) w = extendTrace k (normalOrder (k+1) w) (unsignedAdjacentTrace (k+1) w) := by
+  have lower : assembleWords (fun i => w.count i) (fun i => [unsignedAdjacentTrace i w]) (k+1) =
+      [normalOrder (k+1) w] := prescribedOrders_eq w (k+1)
+  rw [normalOrder,prescribedOrders,assembleWords,lower]
+  rfl
+
 end Jones.AdjacentProjection

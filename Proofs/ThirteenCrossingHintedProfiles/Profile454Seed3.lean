@@ -1,0 +1,11 @@
+import Proofs.ThirteenCrossingHintedProfiles.Profile454Seeds
+
+namespace Jones.ThirteenCrossing.HintedProfiles
+
+set_option maxHeartbeats 1500000 in
+set_option maxRecDepth 8192 in
+theorem ordersFromSeed454_3 : ordersFromReflectedLastSeeds 3 [4, 5, 4] seeds454_3 =
+    (orders454.drop 36).take 23 := by
+  decide +kernel
+
+end Jones.ThirteenCrossing.HintedProfiles

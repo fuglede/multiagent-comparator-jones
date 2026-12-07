@@ -39,20 +39,21 @@ private theorem uniform_of_signs (w : BraidWord n) (i : Fin n) (s : Sign)
   · simp [signs c hc same]
   · simp [same]
 
-private def checkEnd (w : BraidWord n) (i j : Fin n) : Bool :=
-  let is := w.map Crossing.index
+private def checkEndOnIndices (is : List (Fin n)) (w : BraidWord n) (i j : Fin n) : Bool :=
   if is.count i = 2 ∧ is.count j ≤ 3 then
     [Sign.positive,.negative].any fun s =>
       uniform w i s && (is.count j != 2 || uniform w j s.flip)
   else true
+
+private def checkEnd (w : BraidWord n) (i j : Fin n) : Bool :=
+  checkEndOnIndices (w.map Crossing.index) w i j
 
 private theorem checkEnd_of_constraints (w : BraidWord n) (i j : Fin n)
     (constraints : ShortBoundarySigns ⟨n,w⟩)
     (adjacent : i.val+1 = j.val ∨ j.val+1 = i.val)
     (unique : ∀ k : Fin n, i.val+1 = k.val ∨ k.val+1 = i.val → k = j) :
     checkEnd w i j = true := by
-  unfold checkEnd
-  dsimp only
+  unfold checkEnd checkEndOnIndices
   split
   next conditions =>
     obtain ⟨s,signI,signJ⟩ := constraints i j adjacent unique conditions.1 conditions.2
@@ -69,6 +70,126 @@ def checkEnds (w : BraidWord n) : Bool :=
     checkEnd w ⟨0,by omega⟩ ⟨1,by omega⟩ &&
       checkEnd w ⟨n-1,by omega⟩ ⟨n-2,by omega⟩
   else true
+
+private theorem checkEnd_perm {u v : BraidWord n} (same : u.Perm v) (i j : Fin n) :
+    checkEnd u i j = checkEnd v i j := by
+  have counts (k : Fin n) := (same.map Crossing.index).count_eq k
+  simp only [checkEnd, checkEndOnIndices, uniform, counts, same.all_eq]
+
+/-- The boundary sign test uses only the multiset of signed crossings. -/
+theorem checkEnds_perm {u v : BraidWord n} (same : u.Perm v) : checkEnds u = checkEnds v := by
+  unfold checkEnds
+  split
+  · simp only [checkEnd_perm same]
+  · rfl
+
+private theorem uniform_mirror (w : BraidWord n) (i : Fin n) (s : Sign) :
+    uniform (w.map Crossing.mirror) i s.flip = uniform w i s := by
+  simp only [uniform,List.all_map]
+  apply List.all_congr rfl
+  rintro ⟨j,t⟩
+  cases s <;> cases t <;> rfl
+
+private theorem checkEnd_mirror (w : BraidWord n) (i j : Fin n) :
+    checkEnd (w.map Crossing.mirror) i j = checkEnd w i j := by
+  have indices : (w.map Crossing.mirror).map Crossing.index = w.map Crossing.index :=
+    Braid.indices_mirror ⟨n,w⟩
+  have pos (k : Fin n) := uniform_mirror w k .negative
+  have neg (k : Fin n) := uniform_mirror w k .positive
+  simp only [Sign.flip] at pos neg
+  simp only [checkEnd,checkEndOnIndices,indices,List.any_cons,List.any_nil,Bool.or_false,Sign.flip,pos,neg]
+  rw [Bool.or_comm]
+
+/-- Mirroring flips both signs in every boundary sign constraint. -/
+theorem checkEnds_mirror (w : BraidWord n) : checkEnds (w.map Crossing.mirror) = checkEnds w := by
+  unfold checkEnds
+  split
+  · simp only [checkEnd_mirror]
+  · rfl
+
+open HorizontalReflection in
+private theorem checkEnd_reflect (w : BraidWord n) (i j : Fin n) :
+    checkEnd (w.map reflectCrossing) i.rev j.rev = checkEnd w i j := by
+  have counts (k : Fin n) :
+      ((w.map reflectCrossing).map Crossing.index).count k.rev = (w.map Crossing.index).count k := by
+    simp only [List.count_eq_countP,List.map_map,List.countP_map]
+    apply List.countP_congr
+    intro c _
+    by_cases same : c.index = k <;> simp [reflectCrossing,same]
+  have signs (k : Fin n) (s : Sign) :
+      uniform (w.map reflectCrossing) k.rev s = uniform w k s := by
+    simp only [uniform,List.all_map]
+    apply List.all_congr rfl
+    intro c
+    have same : (c.index.rev != k.rev) = (c.index != k) := by
+      apply Bool.eq_iff_iff.mpr
+      simp [bne_iff_ne]
+    change (c.index.rev != k.rev || c.sign == s) = _
+    rw [same]
+  simp only [checkEnd,checkEndOnIndices,counts,signs]
+
+/-- Horizontal reflection exchanges the left and right boundary sign tests. -/
+theorem checkEnds_reflect (w : BraidWord n) :
+    checkEnds (w.map HorizontalReflection.reflectCrossing) = checkEnds w := by
+  by_cases width : 2 ≤ n
+  · let left : Fin n := ⟨0,by omega⟩
+    let next : Fin n := ⟨1,by omega⟩
+    let right : Fin n := ⟨n-1,by omega⟩
+    let prev : Fin n := ⟨n-2,by omega⟩
+    have outer : left.rev = right := Fin.ext (by simp [left,right,Fin.val_rev])
+    have inner : next.rev = prev := Fin.ext (by simp [next,prev,Fin.val_rev])
+    have otherOuter : right.rev = left := by rw [← outer,Fin.rev_rev]
+    have otherInner : prev.rev = next := by rw [← inner,Fin.rev_rev]
+    simp only [checkEnds,dite_eq_left width]
+    let v := w.map HorizontalReflection.reflectCrossing
+    change (checkEnd v left next && checkEnd v right prev) =
+      (checkEnd w left next && checkEnd w right prev)
+    have leftEq := checkEnd_reflect w right prev
+    have rightEq := checkEnd_reflect w left next
+    rw [otherOuter,otherInner] at leftEq
+    rw [outer,inner] at rightEq
+    rw [leftEq,rightEq,Bool.and_comm]
+  · simp [checkEnds,width]
+
+/-- Boundary sign checks pass when neither outer generator occurs twice. -/
+theorem checkEnds_of_outer_counts_ne_two (w : BraidWord n) (width : 2 ≤ n)
+    (low : (w.map Crossing.index).count ⟨0,by omega⟩ ≠ 2)
+    (high : (w.map Crossing.index).count ⟨n-1,by omega⟩ ≠ 2) : checkEnds w = true := by
+  simp [checkEnds,width,checkEnd,checkEndOnIndices,low,high]
+
+/-- Check the boundary signs visible in a subword, with the original generator counts. -/
+def checkPartialEnds (indices : List (Fin n)) (w : BraidWord n) : Bool :=
+  if width : 2 ≤ n then
+    checkEndOnIndices indices w ⟨0,by omega⟩ ⟨1,by omega⟩ &&
+      checkEndOnIndices indices w ⟨n-1,by omega⟩ ⟨n-2,by omega⟩
+  else true
+
+private theorem checkEnd_drop (w : BraidWord n) (i j : Fin n) (cut : Nat)
+    (accepted : checkEnd w i j = true) :
+    checkEndOnIndices (w.map Crossing.index) (w.drop cut) i j = true := by
+  have inherits (k : Fin n) (s : Sign) (pass : uniform w k s = true) :
+      uniform (w.drop cut) k s = true :=
+    List.all_eq_true.mpr (fun c found => List.all_eq_true.mp pass c (List.mem_of_mem_drop found))
+  unfold checkEnd checkEndOnIndices at accepted
+  unfold checkEndOnIndices
+  by_cases condition : (w.map Crossing.index).count i = 2 ∧ (w.map Crossing.index).count j ≤ 3
+  · rw [ite_eq_left condition] at accepted ⊢
+    obtain ⟨s,listed,valid⟩ := List.any_eq_true.mp accepted
+    obtain ⟨left,right⟩ := Bool.and_eq_true_iff.mp valid
+    apply List.any_eq_true.mpr
+    refine ⟨s,listed,Bool.and_eq_true_iff.mpr ⟨inherits i s left,?_⟩⟩
+    rcases Bool.or_eq_true_iff.mp right with count | sign
+    · exact Bool.or_eq_true_iff.mpr (.inl count)
+    · exact Bool.or_eq_true_iff.mpr (.inr (inherits j s.flip sign))
+  · rw [ite_eq_right condition]
+
+theorem checkPartialEnds_drop (w : BraidWord n) (cut : Nat) (accepted : checkEnds w = true) :
+    checkPartialEnds (w.map Crossing.index) (w.drop cut) = true := by
+  by_cases width : 2 ≤ n
+  · simp only [checkEnds,dite_eq_left width,Bool.and_eq_true] at accepted
+    simp only [checkPartialEnds,dite_eq_left width,Bool.and_eq_true]
+    exact ⟨checkEnd_drop w _ _ cut accepted.1,checkEnd_drop w _ _ cut accepted.2⟩
+  · simp [checkPartialEnds,width]
 
 theorem checkEnds_of_constraints (w : BraidWord n) (constraints : ShortBoundarySigns ⟨n,w⟩) :
     checkEnds w = true := by

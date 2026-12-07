@@ -1,0 +1,90 @@
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Orders
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch0
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch1
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch2
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch3
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch4
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch5
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch6
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch7
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch8
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch9
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch10
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch11
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch12
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch13
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch14
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch15
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch16
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch17
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch18
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch19
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch20
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch21
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch22
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch23
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch24
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch25
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch26
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch27
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch28
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch29
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch30
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch31
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch32
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch33
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch34
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch35
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch36
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch37
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch38
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch39
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch40
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch41
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch42
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch43
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch44
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch45
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch46
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch47
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch48
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch49
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch50
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch51
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch52
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch53
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch54
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch55
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch56
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch57
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch58
+import Proofs.ThirteenCrossingHintedProfiles.Profile463Batch59
+
+namespace Jones.ThirteenCrossing.HintedProfiles
+
+set_option maxRecDepth 8192 in
+private theorem candidates_checked :
+    (orders463.all fun r => (signedPackedCandidates4WithSlots r (hints463 r)).all
+      finish463) = true := by
+  simp only [orders463, rows463, List.map_flatten, List.all_flatten, List.map_cons,
+    List.map_nil, List.all_cons, List.all_nil, rows463_0_covered, rows463_1_covered, rows463_2_covered, rows463_3_covered,
+    rows463_4_covered, rows463_5_covered, rows463_6_covered, rows463_7_covered,
+    rows463_8_covered, rows463_9_covered, rows463_10_covered, rows463_11_covered,
+    rows463_12_covered, rows463_13_covered, rows463_14_covered, rows463_15_covered,
+    rows463_16_covered, rows463_17_covered, rows463_18_covered, rows463_19_covered,
+    rows463_20_covered, rows463_21_covered, rows463_22_covered, rows463_23_covered,
+    rows463_24_covered, rows463_25_covered, rows463_26_covered, rows463_27_covered,
+    rows463_28_covered, rows463_29_covered, rows463_30_covered, rows463_31_covered,
+    rows463_32_covered, rows463_33_covered, rows463_34_covered, rows463_35_covered,
+    rows463_36_covered, rows463_37_covered, rows463_38_covered, rows463_39_covered,
+    rows463_40_covered, rows463_41_covered, rows463_42_covered, rows463_43_covered,
+    rows463_44_covered, rows463_45_covered, rows463_46_covered, rows463_47_covered,
+    rows463_48_covered, rows463_49_covered, rows463_50_covered, rows463_51_covered,
+    rows463_52_covered, rows463_53_covered, rows463_54_covered, rows463_55_covered,
+    rows463_56_covered, rows463_57_covered, rows463_58_covered, rows463_59_covered, Bool.and_self]
+
+theorem cover463 : OrdersCoveredWithHints 3 (ordersFor 3 [4, 6, 3]) hints463 := by
+  rw [orders463_exact]
+  exact ordersCovered_of_fourStrandSlotCheck _ _ _ candidates_checked finish463_sound
+
+end Jones.ThirteenCrossing.HintedProfiles

@@ -77,14 +77,14 @@ def unsignedCycle (position : Nat) (w : List Nat) : Option (List Nat) :=
 private theorem pull_lift (position : Nat) (w : BraidWord n) (i : Nat) (rest : List Nat)
     (accepted : pullIndex position (unsigned w) = some (i,rest)) :
     ∃ c : Crossing n, ∃ tail : BraidWord n, c.index.val = i ∧ unsigned tail = rest ∧
-      (c :: tail).Perm w ∧ Equivalent w (c :: tail) := by
+      (c :: tail).Perm w ∧ Equivalent w (c :: tail) ∧ (position ≠ 0 → tail.head? = w.head?) := by
   induction position generalizing w i rest with
   | zero =>
     cases w with
     | nil => simp [unsigned,pullIndex] at accepted
     | cons c tail =>
       have eq : (c.index.val,unsigned tail) = (i,rest) := Option.some.inj accepted
-      exact ⟨c,tail,congrArg Prod.fst eq,congrArg Prod.snd eq,.refl _,.refl _⟩
+      exact ⟨c,tail,congrArg Prod.fst eq,congrArg Prod.snd eq,.refl _,.refl _,fun h => (h rfl).elim⟩
   | succ k ih =>
     cases w with
     | nil => simp [unsigned,pullIndex] at accepted
@@ -102,7 +102,7 @@ private theorem pull_lift (position : Nat) (w : BraidWord n) (i : Nat) (rest : L
           else none) = some (i,rest) at accepted
         split at accepted
         next apart =>
-          obtain ⟨a,ws,val,remaining,perm,move⟩ := ih tail d rem pulled
+          obtain ⟨a,ws,val,remaining,perm,move,_⟩ := ih tail d rem pulled
           have eq := Option.some.inj accepted
           obtain rfl := congrArg Prod.fst eq
           obtain rfl := congrArg Prod.snd eq
@@ -113,9 +113,31 @@ private theorem pull_lift (position : Nat) (w : BraidWord n) (i : Nat) (rest : L
             exact (commute_signed _ _ _ _ far).context [] ws
           have start : Equivalent (c :: tail) (c :: a :: ws) := by
             simpa only [List.append_nil,List.singleton_append] using move.context [c] []
-          refine ⟨a,c :: ws,val,by change c.index.val :: unsigned ws = _; rw [remaining],?_,start.trans swap⟩
+          refine ⟨a,c :: ws,val,by change c.index.val :: unsigned ws = _; rw [remaining],?_,
+            start.trans swap,fun _ => rfl⟩
           exact (List.Perm.swap c a ws).trans (perm.cons c)
         next no => simp at accepted
+
+private theorem unsignedCycle_lift (w : BraidWord n) (position : Nat) (order : List Nat)
+    (accepted : unsignedCycle position (unsigned w) = some order) :
+    ∃ word : BraidWord n, unsigned word = order ∧ word.Perm w ∧
+      MarkovEquivalent ⟨n,w⟩ ⟨n,word⟩ ∧ (position ≠ 0 → word.head? = w.head?) := by
+  cases h : pullIndex position (unsigned w) with
+  | none => simp [unsignedCycle,h] at accepted
+  | some pair =>
+    obtain ⟨i,rest⟩ := pair
+    have eq : rest ++ [i] = order := by simpa [unsignedCycle,h] using accepted
+    obtain ⟨c,tail,val,remaining,perm,move,head⟩ := pull_lift position w i rest h
+    refine ⟨tail ++ [c],?_,?_,move.markov.trans (.step (.cycle [c] tail)),?_⟩
+    · have widens : unsigned (tail ++ [c]) = unsigned tail ++ [c.index.val] := by simp [unsigned]
+      exact widens.trans (by rwa [remaining,val])
+    · exact (List.perm_append_comm (l₁ := tail) (l₂ := [c])).trans perm
+    · intro positive
+      cases w with
+      | nil => simp [unsigned,pullIndex] at h
+      | cons a rest =>
+        rw [List.head?_append,head positive]
+        rfl
 
 /-- An accepted unsigned cycle lifts to a signed Markov equivalence
 that preserves the multiset of signed crossings. -/
@@ -123,16 +145,8 @@ theorem unsignedCycle_sound (w : BraidWord n) (position : Nat) (order : List Nat
     (accepted : unsignedCycle position (unsigned w) = some order) :
     ∃ word : BraidWord n, unsigned word = order ∧ word.Perm w ∧
       MarkovEquivalent ⟨n,w⟩ ⟨n,word⟩ := by
-  cases h : pullIndex position (unsigned w) with
-  | none => simp [unsignedCycle,h] at accepted
-  | some pair =>
-    obtain ⟨i,rest⟩ := pair
-    have eq : rest ++ [i] = order := by simpa [unsignedCycle,h] using accepted
-    obtain ⟨c,tail,val,remaining,perm,move⟩ := pull_lift position w i rest h
-    refine ⟨tail ++ [c],?_,?_,move.markov.trans (.step (.cycle [c] tail))⟩
-    · have widens : unsigned (tail ++ [c]) = unsigned tail ++ [c.index.val] := by simp [unsigned]
-      exact widens.trans (by rwa [remaining,val])
-    · exact (List.perm_append_comm (l₁ := tail) (l₂ := [c])).trans perm
+  obtain ⟨word,indices,perm,move,_⟩ := unsignedCycle_lift w position order accepted
+  exact ⟨word,indices,perm,move⟩
 
 /-- Replay a list of positions, each in the word produced by the
 previous cycle. -/
@@ -158,5 +172,103 @@ theorem replayCycles_sound (edits : List Nat) (w : BraidWord n) (order : List Na
         simpa [replayCycles,cycle,indexMiddle] using accepted
       obtain ⟨word,indices,perm,move⟩ := ih middle later
       exact ⟨word,indices,perm.trans permMiddle,moveMiddle.trans move⟩
+
+/-- Move the last crossing back through a distant prefix, retaining the first crossing.
+The position counts how many crossings to leave in front of it after the first. -/
+def undoUnsignedCycle (position : Nat) : List Nat → Option (List Nat)
+  | [] => none
+  | a :: tail => do
+    let c ← tail.getLast?
+    let pre := tail.dropLast.take position
+    let post := tail.dropLast.drop position
+    if (a :: pre).all (fun d => decide (d+1 < c ∨ c+1 < d)) then
+      some (a :: (pre ++ c :: post))
+    else none
+
+theorem undoUnsignedCycle_sound (w : BraidWord n) (position : Nat) (order : List Nat)
+    (accepted : undoUnsignedCycle position (unsigned w) = some order) :
+    ∃ word : BraidWord n, unsigned word = order ∧ word.Perm w ∧ word.head? = w.head? ∧
+      MarkovEquivalent ⟨n,w⟩ ⟨n,word⟩ := by
+  cases w with
+  | nil => simp [unsigned,undoUnsignedCycle] at accepted
+  | cons a tail =>
+    cases last : tail.getLast? with
+    | none =>
+      have empty := List.getLast?_eq_none_iff.mp last
+      simp [unsigned,undoUnsignedCycle,empty] at accepted
+    | some c =>
+      obtain ⟨mid,rfl⟩ := List.getLast?_eq_some_iff.mp last
+      let pre := a :: mid.take position
+      let post := mid.drop position
+      have source : a :: (mid ++ [c]) = (pre ++ post) ++ [c] := by
+        simp only [pre,post,List.cons_append,List.take_append_drop]
+      have evaluated : undoUnsignedCycle position (unsigned (a :: (mid ++ [c]))) =
+          (if (unsigned pre).all (fun d => decide (d+1 < c.index.val ∨ c.index.val+1 < d)) then
+            some (unsigned (pre ++ c :: post)) else none) := by
+        simp only [undoUnsignedCycle,unsigned,List.map_cons,List.map_append,List.map_nil,
+          List.getLast?_concat,List.dropLast_concat,List.map_take,List.map_drop,
+          pre,post,List.cons_append]
+        rfl
+      rw [evaluated] at accepted
+      split at accepted
+      · rename_i apart
+        have far (d : Crossing n) (listed : d ∈ pre) :
+            d.index.val+1 < c.index.val ∨ c.index.val+1 < d.index.val :=
+          of_decide_eq_true (List.all_eq_true.mp apart _ (List.mem_map_of_mem listed))
+        have commute : Equivalent (c :: (pre ++ post)) (pre ++ c :: post) := by
+          have move := SignedBraidStairs.commute_words [c] pre
+            (fun x hx d hd => by
+              obtain rfl := List.mem_singleton.mp hx
+              exact (far d hd).symm)
+          simpa only [List.nil_append,List.singleton_append,List.cons_append,List.append_assoc]
+            using move.context [] post
+        refine ⟨pre ++ c :: post,Option.some.inj accepted,?_,by simp [pre],?_⟩
+        · rw [source]
+          exact List.perm_middle.trans (List.perm_append_comm (l₁ := [c]) (l₂ := pre ++ post))
+        · rw [source]
+          exact (.step (.cycle (pre ++ post) [c]) : MarkovEquivalent _ ⟨n,c :: (pre ++ post)⟩).trans
+            commute.markov
+      · simp at accepted
+
+inductive HeadCycle where
+  /-- Cycle the crossing at this zero-based position in the tail to the end. -/
+  | expose (position : Nat)
+  /-- Insert the last crossing back at this zero-based position in the tail. -/
+  | insert (position : Nat)
+
+def HeadCycle.apply : HeadCycle → List Nat → Option (List Nat)
+  | .expose position => unsignedCycle (position+1)
+  | .insert position => undoUnsignedCycle position
+
+theorem HeadCycle.sound (step : HeadCycle) (w : BraidWord n) (order : List Nat)
+    (accepted : step.apply (unsigned w) = some order) :
+    ∃ word : BraidWord n, unsigned word = order ∧ word.Perm w ∧ word.head? = w.head? ∧
+      MarkovEquivalent ⟨n,w⟩ ⟨n,word⟩ := by
+  cases step with
+  | expose position =>
+    obtain ⟨word,indices,perm,move,head⟩ := unsignedCycle_lift w (position+1) order accepted
+    exact ⟨word,indices,perm,head (Nat.succ_ne_zero _),move⟩
+  | insert position => exact undoUnsignedCycle_sound w position order accepted
+
+/-- Replay head-preserving cycles in the given order. -/
+def replayHeadCycles : List HeadCycle → List Nat → Option (List Nat)
+  | [], w => some w
+  | step :: rest, w => (step.apply w).bind (replayHeadCycles rest)
+
+theorem replayHeadCycles_sound (edits : List HeadCycle) (w : BraidWord n) (order : List Nat)
+    (accepted : replayHeadCycles edits (unsigned w) = some order) :
+    ∃ word : BraidWord n, unsigned word = order ∧ word.Perm w ∧ word.head? = w.head? ∧
+      MarkovEquivalent ⟨n,w⟩ ⟨n,word⟩ := by
+  induction edits generalizing w with
+  | nil => exact ⟨w,Option.some.inj accepted,.refl _,rfl,.refl _⟩
+  | cons step rest ih =>
+    cases cycle : step.apply (unsigned w) with
+    | none => simp [replayHeadCycles,cycle] at accepted
+    | some next =>
+      obtain ⟨middle,indices,perm,head,move⟩ := step.sound w next cycle
+      have later : replayHeadCycles rest (unsigned middle) = some order := by
+        simpa [replayHeadCycles,cycle,indices] using accepted
+      obtain ⟨word,indices',perm',head',move'⟩ := ih middle later
+      exact ⟨word,indices',perm'.trans perm,head'.trans head,move.trans move'⟩
 
 end Jones.AdjacentProjection

@@ -1,0 +1,9 @@
+import Proofs.FourteenCrossingProfiles.Five6233OrderInputs
+
+namespace Jones.FourteenCrossing.Five6233
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem rejects9 : (batchOrders 9).all rejects = true := by decide +kernel
+
+end Jones.FourteenCrossing.Five6233

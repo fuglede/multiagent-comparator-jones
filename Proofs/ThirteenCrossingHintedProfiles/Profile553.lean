@@ -1,0 +1,107 @@
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Orders
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch0
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch1
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch2
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch3
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch4
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch5
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch6
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch7
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch8
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch9
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch10
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch11
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch12
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch13
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch14
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch15
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch16
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch17
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch18
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch19
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch20
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch21
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch22
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch23
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch24
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch25
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch26
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch27
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch28
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch29
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch30
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch31
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch32
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch33
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch34
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch35
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch36
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch37
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch38
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch39
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch40
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch41
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch42
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch43
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch44
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch45
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch46
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch47
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch48
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch49
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch50
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch51
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch52
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch53
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch54
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch55
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch56
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch57
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch58
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch59
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch60
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch61
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch62
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch63
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch64
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch65
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch66
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch67
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch68
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch69
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch70
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch71
+import Proofs.ThirteenCrossingHintedProfiles.Profile553Batch72
+
+namespace Jones.ThirteenCrossing.HintedProfiles
+
+set_option maxRecDepth 8192 in
+private theorem candidates_checked :
+    (orders553.all fun r => (signedPackedCandidates4WithSlots r (hints553 r)).all
+      finish553) = true := by
+  simp only [orders553, rows553, List.map_flatten, List.all_flatten, List.map_cons,
+    List.map_nil, List.all_cons, List.all_nil, rows553_0_covered, rows553_1_covered, rows553_2_covered, rows553_3_covered,
+    rows553_4_covered, rows553_5_covered, rows553_6_covered, rows553_7_covered,
+    rows553_8_covered, rows553_9_covered, rows553_10_covered, rows553_11_covered,
+    rows553_12_covered, rows553_13_covered, rows553_14_covered, rows553_15_covered,
+    rows553_16_covered, rows553_17_covered, rows553_18_covered, rows553_19_covered,
+    rows553_20_covered, rows553_21_covered, rows553_22_covered, rows553_23_covered,
+    rows553_24_covered, rows553_25_covered, rows553_26_covered, rows553_27_covered,
+    rows553_28_covered, rows553_29_covered, rows553_30_covered, rows553_31_covered,
+    rows553_32_covered, rows553_33_covered, rows553_34_covered, rows553_35_covered,
+    rows553_36_covered, rows553_37_covered, rows553_38_covered, rows553_39_covered,
+    rows553_40_covered, rows553_41_covered, rows553_42_covered, rows553_43_covered,
+    rows553_44_covered, rows553_45_covered, rows553_46_covered, rows553_47_covered,
+    rows553_48_covered, rows553_49_covered, rows553_50_covered, rows553_51_covered,
+    rows553_52_covered, rows553_53_covered, rows553_54_covered, rows553_55_covered,
+    rows553_56_covered, rows553_57_covered, rows553_58_covered, rows553_59_covered,
+    rows553_60_covered, rows553_61_covered, rows553_62_covered, rows553_63_covered,
+    rows553_64_covered, rows553_65_covered, rows553_66_covered, rows553_67_covered,
+    rows553_68_covered, rows553_69_covered, rows553_70_covered, rows553_71_covered,
+    rows553_72_covered, Bool.and_self]
+
+theorem cover553 : OrdersCoveredWithHints 3 (ordersFor 3 [5, 5, 3]) hints553 := by
+  rw [orders553_exact]
+  exact ordersCovered_of_fourStrandSlotCheck _ _ _ candidates_checked finish553_sound
+
+end Jones.ThirteenCrossing.HintedProfiles

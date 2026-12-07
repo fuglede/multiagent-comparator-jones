@@ -129,7 +129,7 @@ private theorem trace_replicate (k length : Nat) :
   | succ length ih =>
     simp [trace_cons,List.replicate_succ,ih]
 
-private theorem extend_top (k : Nat) (w : List Nat) (bits : List Bool)
+theorem adjacentTrace_extend_top (k : Nat) (w : List Nat) (bits : List Bool)
     (bound : ∀ i ∈ w, i < k+1) (count : w.count k = bits.count false) :
     unsignedAdjacentTrace (k+1) (extendTrace k w bits) = bits := by
   induction w generalizing bits with
@@ -180,7 +180,7 @@ theorem firstTrace_of_extensions (count : Nat) (first second third : List Bool)
   change unsignedAdjacentTrace 1 (extendTrace 1 lower second) = first
   rw [← low_filter 2 (extendTrace 1 lower second) 1 (by decide),
     extend_lower 1 lower second lowerBound]
-  exact extend_top 0 seed first seedBound (by simp [seed, countEq])
+  exact adjacentTrace_extend_top 0 seed first seedBound (by simp [seed, countEq])
 
 /-- Enumerate possible words from the multiplicities and lists of
 allowed adjacent traces. The trace list is indexed by the upper gap. -/
@@ -225,7 +225,7 @@ theorem assembly_cover (counts : Nat → Nat) (allowed : Nat → List (List Bool
         let bits := unsignedAdjacentTrace (k+1) w
         let v := extendTrace k u bits
         have accepted : bits ∈ allowed (k+1) := traces _ (by omega) (by omega)
-        have top : unsignedAdjacentTrace (k+1) v = bits := extend_top k u bits under (by
+        have top : unsignedAdjacentTrace (k+1) v = bits := adjacentTrace_extend_top k u bits under (by
           rw [countsU k (by omega), (trace_counts k w).1, multiplicity k (by omega)])
         have restricted : v.filter (· < k+1) = u := extend_lower k u bits under
         refine ⟨v,List.mem_flatMap.mpr ⟨u,listed,List.mem_map_of_mem accepted⟩,extend_bounded k u bits under,?_,?_⟩
@@ -243,5 +243,88 @@ theorem assembly_cover (counts : Nat → Nat) (allowed : Nat → List (List Bool
             exact top
           · have lt : i < k+1 := by omega
             rw [← low_filter (k+1) v i lt,restricted,tracesU i positive lt,low_filter (k+1) w i lt]
+
+/-- Assembly never introduces a gap outside the requested width. -/
+theorem assembleWords_bounded (counts : Nat → Nat) (allowed : Nat → List (List Bool))
+    (n : Nat) {w : List Nat} (member : w ∈ assembleWords counts allowed n) :
+    ∀ i ∈ w, i < n := by
+  induction n generalizing w with
+  | zero =>
+    have empty : w = [] := List.mem_singleton.mp member
+    simp [empty]
+  | succ n ih =>
+    cases n with
+    | zero =>
+      obtain rfl := List.mem_singleton.mp member
+      intro i hi
+      exact (List.eq_of_mem_replicate hi) ▸ Nat.zero_lt_succ 0
+    | succ k =>
+      obtain ⟨prior,listed,extension⟩ := List.mem_flatMap.mp member
+      obtain ⟨trace,_,rfl⟩ := List.mem_map.mp extension
+      exact extend_bounded k prior trace (ih listed)
+
+/-- Extending at gap `k+1` preserves each lower adjacent projection. -/
+theorem adjacentTrace_extend_below (k j : Nat) (lower : j ≤ k) (w : List Nat) (bits : List Bool) :
+    unsignedAdjacentTrace j (extendTrace k w bits) = unsignedAdjacentTrace j w := by
+  have discarded (length : Nat) : unsignedAdjacentTrace j (List.replicate length (k+1)) = [] := by
+    induction length with
+    | zero => rfl
+    | succ length ih =>
+      simp [List.replicate_succ,trace_cons,ih,show k+1 ≠ j by omega,show k+1+1 ≠ j by omega]
+  induction w generalizing bits with
+  | nil => exact discarded _
+  | cons i w ih =>
+    unfold extendTrace
+    split
+    · simp only [trace_append,discarded,List.nil_append,trace_cons,ih]
+    · simp only [trace_cons,ih]
+
+/-- The two counts of an adjacent projection are the counts of its gaps. -/
+theorem adjacentTrace_counts (k : Nat) (w : List Nat) :
+    (unsignedAdjacentTrace (k+1) w).count false = w.count k ∧
+    (unsignedAdjacentTrace (k+1) w).count true = w.count (k+1) := trace_counts k w
+
+/-- Well-sized prescribed projections produce exactly the prescribed counts
+and no adjacent projections outside the supplied trace lists. -/
+theorem assembly_counts_and_traces (counts : Nat → Nat) (allowed : Nat → List (List Bool))
+    (sized : ∀ k, 0 < k → ∀ bits ∈ allowed k,
+      bits.count false = counts (k-1) ∧ bits.count true = counts k)
+    (n : Nat) {w : List Nat} (listed : w ∈ assembleWords counts allowed n) :
+    (∀ i < n, w.count i = counts i) ∧
+    ∀ k, 0 < k → k < n → unsignedAdjacentTrace k w ∈ allowed k := by
+  induction n generalizing w with
+  | zero => exact ⟨by omega,by omega⟩
+  | succ n ih =>
+    cases n with
+    | zero =>
+      obtain rfl := List.mem_singleton.mp listed
+      refine ⟨?_,by omega⟩
+      intro i bound
+      have eq : i = 0 := by omega
+      subst i
+      simp
+    | succ k =>
+      obtain ⟨stem,member,ways⟩ := List.mem_flatMap.mp listed
+      obtain ⟨bits,allowedBits,rfl⟩ := List.mem_map.mp ways
+      have within := assembleWords_bounded counts allowed (k+1) member
+      obtain ⟨countsStem,tracesStem⟩ := ih member
+      obtain ⟨low,high⟩ := sized (k+1) (by omega) bits allowedBits
+      have top : unsignedAdjacentTrace (k+1) (extendTrace k stem bits) = bits :=
+        adjacentTrace_extend_top k stem bits within (by rw [countsStem k (by omega),low]; rfl)
+      constructor
+      · intro i bound
+        by_cases last : i = k+1
+        · subst i
+          rw [← (trace_counts k (extendTrace k stem bits)).2,top,high]
+        · have kept : (decide (i < k+1)) = true := decide_eq_true (by omega)
+          rw [← List.count_filter (p := fun j => decide (j < k+1))
+              (l := extendTrace k stem bits) kept, extend_lower k stem bits within]
+          exact countsStem i (by omega)
+      · intro i positive bound
+        by_cases last : i = k+1
+        · subst i
+          rwa [top]
+        · rw [adjacentTrace_extend_below k i (by omega)]
+          exact tracesStem i positive (by omega)
 
 end Jones.OverlapPartition

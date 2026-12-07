@@ -94,5 +94,57 @@ theorem toModel_loops_le_one (table : MatchingTable) (n k : Nat)
   change (table[m.val]!.caps[i.val]!).1.toNat ≤ 1
   cases (table[m.val]!.caps[i.val]!).1 <;> decide
 
+/-- Verify that each cap transition recording a loop stays in its current state. -/
+def checkFixedCapLoops (table : MatchingTable) : Bool :=
+  table.toList.zipIdx.all fun row => row.1.caps.toList.all fun entry =>
+    !entry.1 || entry.2 == row.2
+
+theorem toModel_fixedCapLoops (table : MatchingTable) (n k : Nat)
+    (start : table.checkIdentity n k = true)
+    (rows : ∀ m : Fin (k+1), table.checkRow n m = true)
+    (size : table.size = k+1) (checked : table.checkFixedCapLoops = true)
+    (m : Fin (k+1)) (i : Fin n)
+    (loops : ((table.toModel n k start rows).appendSmoothing m (i,true)).1 ≠ 0) :
+    ((table.toModel n k start rows).appendSmoothing m (i,true)).2 = m := by
+  let row := table[m.val]!
+  let entry := row.caps[i.val]!
+  change entry.1.toNat ≠ 0 at loops
+  change Fin.ofNat (k+1) entry.2 = m
+  have inTable : m.val < table.size := by rw [size]; exact m.isLt
+  have indexed : (row,m.val) ∈ table.toList.zipIdx := by
+    rw [List.mk_mem_zipIdx_iff_getElem?, Array.getElem?_toList]
+    simp [row, getElem?_pos, getElem!_pos, inTable]
+  have keep : ∀ cap ∈ row.caps.toList, (!cap.1 || cap.2 == m.val) = true :=
+    List.all_eq_true.mp (List.all_eq_true.mp checked _ indexed)
+  have valid : i.val < row.caps.size := by
+    by_cases outside : i.val < row.caps.size
+    · exact outside
+    simp [entry, getElem!_neg, outside] at loops
+    cases loops
+  have listed : entry ∈ row.caps.toList := by
+    have bound : i.val < row.caps.toList.length := valid
+    simpa only [entry, getElem!_pos, valid, Array.getElem_toList] using List.getElem_mem bound
+  have stays := keep entry listed
+  have target : entry.2 = m.val := by
+    cases loop : entry.1 <;> simp_all
+  apply Fin.ext
+  change entry.2 % (k+1) = m.val
+  rw [target,Nat.mod_eq_of_lt m.isLt]
+
+/-- A closure count must be positive for the unweighted polynomial evaluation. -/
+def checkPositiveClosures (table : MatchingTable) : Bool :=
+  table.toList.all fun row => 0 < row.circles
+
+theorem toModel_closes_positive (table : MatchingTable) (n k : Nat)
+    (start : table.checkIdentity n k = true)
+    (rows : ∀ m : Fin (k+1), table.checkRow n m = true)
+    (size : table.size = k+1) (checked : table.checkPositiveClosures = true) (m : Fin (k+1)) :
+    0 < (table.toModel n k start rows).closes m := by
+  have bound : m.val < table.size := by rw [size]; exact m.isLt
+  have member : table[m.val]! ∈ table.toList := by
+    have listBound : m.val < table.toList.length := bound
+    simpa only [getElem!_pos, bound, Array.getElem_toList] using List.getElem_mem listBound
+  exact of_decide_eq_true (List.all_eq_true.mp checked _ member)
+
 end MatchingTable
 end Jones.BoundaryMatchingTransfer

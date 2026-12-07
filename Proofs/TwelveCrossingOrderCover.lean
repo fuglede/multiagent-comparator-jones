@@ -20,6 +20,41 @@ private theorem mem_wordsOn (alphabet : List α) (w : List α) (within : ∀ a �
     exact List.mem_flatMap.mpr ⟨w,ih (fun b mem => within b (List.mem_cons_of_mem _ mem)),
       List.mem_map.mpr ⟨a,within a List.mem_cons_self,rfl⟩⟩
 
+/-- Give each generator two occurrences and add the supplied extra crossings. -/
+def profileFor (extra : List (Fin n)) : List Nat :=
+  (List.finRange n).map fun i => 2 + extra.count i
+
+/-- Candidate multiplicity profiles with a fixed number of extra crossings. -/
+def multiplicityProfiles (n excess : Nat) : List (List Nat) :=
+  ((wordsOn (List.finRange n) excess).map profileFor).eraseDups
+
+theorem mem_multiplicityProfiles (extra : List (Fin n)) (size : extra.length = excess) :
+    profileFor extra ∈ multiplicityProfiles n excess := by
+  apply List.mem_eraseDups.mpr
+  exact List.mem_map_of_mem (by
+    simpa only [size] using mem_wordsOn (List.finRange n) extra (fun x _ => List.mem_finRange x))
+
+private theorem length_of_mem_wordsOn {alphabet : List α} {k : Nat} {w : List α}
+    (listed : w ∈ wordsOn alphabet k) : w.length = k := by
+  induction k generalizing w with
+  | zero =>
+    simp [wordsOn] at listed
+    simp [listed]
+  | succ k ih =>
+    obtain ⟨tail, tailListed, consListed⟩ := List.mem_flatMap.mp listed
+    obtain ⟨letter, _, rfl⟩ := List.mem_map.mp consListed
+    simp [ih tailListed]
+
+theorem exists_extra_of_mem_multiplicityProfiles {n excess : Nat} {p : List Nat}
+    (listed : p ∈ multiplicityProfiles n excess) :
+    ∃ extra : List (Fin n), extra.length = excess ∧ profileFor extra = p := by
+  obtain ⟨extra, member, eq⟩ := List.mem_map.mp (List.mem_eraseDups.mp listed)
+  exact ⟨extra, length_of_mem_wordsOn member, eq⟩
+
+theorem profileFor_get (extra : List (Fin n)) (i : Fin n) :
+    (profileFor extra)[i.val]?.getD 0 = 2 + extra.count i := by
+  simp [profileFor]
+
 private def profile (extra : List (Fin 4)) : List Nat :=
   (List.finRange 4).map fun i => 2 + extra.count i
 
@@ -44,11 +79,14 @@ private theorem trace_length (w : List Bool) : w.count false + w.count true = w.
   | nil => rfl
   | cons b w ih => cases b <;> simp <;> omega
 
-private theorem trace_member (w : BraidWord 4) (split : Nat) (inside : 0 < split ∧ split < 4)
+/-- Adjacent projections that remain after the cyclic separation test. -/
+abbrev unseparatedTraceOrders (lo hi : Nat) : List (List Bool) := traceOrders lo hi
+
+theorem unseparatedTraceOrders_member (w : BraidWord n) (split : Nat) (inside : 0 < split ∧ split < n)
     (lo hi : Nat) (low : (w.map Crossing.index).count ⟨split-1,by omega⟩ = lo)
     (high : (w.map Crossing.index).count ⟨split,inside.2⟩ = hi)
     (unseparated : ¬ SeparatedAt split w) :
-    unsignedAdjacentTrace split (unsigned w) ∈ traceOrders lo hi := by
+    unsignedAdjacentTrace split (unsigned w) ∈ unseparatedTraceOrders lo hi := by
   let trace := adjacentTrace split w
   rw [unsigned,← adjacentTrace_eq_unsigned]
   have lowCount : trace.count false = lo :=
@@ -201,6 +239,45 @@ theorem ordersForTraceBlock_append_second (p : List Nat) (first : List Bool)
       ordersForTraceBlock p [first] seconds thirds ++ ordersForTraceBlock p [first] more thirds := by
   simp [ordersForTraceBlock, List.flatMap_append]
 
+private theorem extendTrace_bounded {width k : Nat} (high : k+1 < width)
+    {w : List Nat} (bounded : ∀ i ∈ w, i < width) (trace : List Bool) :
+    ∀ i ∈ extendTrace k w trace, i < width := by
+  induction w generalizing trace with
+  | nil =>
+    intro i member
+    change i ∈ List.replicate (trace.count true) (k+1) at member
+    exact (List.eq_of_mem_replicate member) ▸ high
+  | cons a w ih =>
+    have tail (rest : List Bool) : ∀ i ∈ a :: extendTrace k w rest, i < width := by
+      intro i member
+      rcases List.mem_cons.mp member with rfl | retained
+      · exact bounded _ List.mem_cons_self
+      · exact ih (fun j hm => bounded j (List.mem_cons_of_mem _ hm)) rest i retained
+    intro i member
+    unfold extendTrace at member
+    split at member
+    · rcases List.mem_append.mp member with new | old
+      · exact (List.eq_of_mem_replicate new) ▸ high
+      · exact tail _ i old
+    · exact tail _ i member
+
+theorem ordersForTraceBlock_filter_reversalFour (p : List Nat)
+    (firsts seconds thirds : List (List Bool)) :
+    (ordersForTraceBlock p firsts seconds thirds).filter (reversalMinimum 4) =
+      (ordersForTraceBlock p firsts seconds thirds).filter reversalMinimumFour := by
+  apply List.filter_congr
+  intro w member
+  apply (reversalMinimumFour_eq w ?_).symm
+  unfold ordersForTraceBlock at member
+  obtain ⟨first,_,firstBatch⟩ := List.mem_flatMap.mp member
+  obtain ⟨second,_,secondBatch⟩ := List.mem_flatMap.mp firstBatch
+  unfold ordersForExtensions at secondBatch
+  obtain ⟨third,_,rfl⟩ := List.mem_map.mp (List.mem_filter.mp secondBatch).1
+  refine extendTrace_bounded (k := 2) (by decide)
+    (extendTrace_bounded (k := 1) (by decide) (extendTrace_bounded (k := 0) (by decide) ?_ first) second) third
+  intro i listed
+  exact (List.eq_of_mem_replicate listed) ▸ (by decide : 0 < 4)
+
 private theorem ordersForTraceBlock_eq_nil_of_short_first (p : List Nat) (first : List Bool)
     (seconds thirds : List (List Bool)) (countEq : first.count false = multiplicity p 0)
     (short : initialZeroRunIsMaximal first = false) : ordersForTraceBlock p [first] seconds thirds = [] := by
@@ -279,7 +356,7 @@ theorem member_unsignedOrders (w : BraidWord 4) (extra : List (Fin 4)) (extraSiz
   have traces (k : Nat) (positive : 0 < k) (inside : k < 4) :
       unsignedAdjacentTrace k (unsigned w) ∈
         traceOrders (multiplicity (profile extra) (k-1)) (multiplicity (profile extra) k) :=
-    trace_member _ _ ⟨positive,inside⟩ _ _
+    unseparatedTraceOrders_member _ _ ⟨positive,inside⟩ _ _
       ((count_unsigned w ⟨k-1,by omega⟩).symm.trans (count _ (by omega)))
       ((count_unsigned w ⟨k,inside⟩).symm.trans (count _ inside)) (unseparated _ positive inside)
   have connected : ClosurePermutation.cycleCount (decodeIndices 4 (unsigned w)) = 1 := by
@@ -341,5 +418,21 @@ theorem reduce_twelve_to_orders
     ⟨w,size,order,_,rest⟩
   · exact .inl done
   · exact .inr ⟨w,size,order,rest⟩
+
+theorem unseparatedTraceOrders_counts {lo hi : Nat} {trace : List Bool}
+    (listed : trace ∈ unseparatedTraceOrders lo hi) : trace.count false = lo ∧ trace.count true = hi := by
+  unfold unseparatedTraceOrders traceOrders at listed
+  have tested := (List.mem_filter.mp listed).2
+  simp only [Bool.and_eq_true,beq_iff_eq] at tested
+  exact tested.1
+
+theorem unseparatedTraceOrders_not_sorted {lo hi : Nat} {trace : List Bool}
+    (listed : trace ∈ unseparatedTraceOrders lo hi) (positive : 0 < trace.length) :
+    ¬ trace.Pairwise (fun a b => a = false ∨ b = true) := by
+  unfold unseparatedTraceOrders traceOrders at listed
+  have tested := (List.mem_filter.mp listed).2
+  simp only [Bool.and_eq_true] at tested
+  have atZero := List.all_eq_true.mp tested.2 0 (List.mem_range.mpr positive)
+  simpa only [List.drop_zero,List.take_zero,List.append_nil,Bool.not_eq_true',decide_eq_false_iff_not] using atZero
 
 end Jones.TwelveCrossing

@@ -179,6 +179,40 @@ theorem flype (a b : BraidWord (n+1)) (s : Sign) (signs : List Sign)
       simpa only [qForm, List.append_assoc, List.append_nil, List.cons_append, List.nil_append] using
         (cancel.context (a ++ [x] ++ b ++ P) []).markov
 
+/-- An outer power conjugated by a braid on the other strands. -/
+def conjugatedOuterPower (u : BraidWord n) (signs : List Sign) : BraidWord (n+1) :=
+  inverse (u.map Crossing.widen) ++ power (Fin.last n) signs ++ u.map Crossing.widen
+
+/-- A flype can use independently conjugated outer powers at its two sites. -/
+theorem flype_conjugated (u v x y : BraidWord n) (s : Sign) (signs : List Sign) :
+    ⟨n+1, conjugatedOuterPower u signs ++ x.map Crossing.widen ++
+      conjugatedOuterPower v [s] ++ y.map Crossing.widen⟩ ≈ₘ
+    ⟨n+1, conjugatedOuterPower u [s] ++ x.map Crossing.widen ++
+      conjugatedOuterPower v signs ++ y.map Crossing.widen⟩ := by
+  let U := u.map Crossing.widen
+  let V := v.map Crossing.widen
+  let X := x.map Crossing.widen
+  let Y := y.map Crossing.widen
+  let A := (v ++ y ++ inverse u).map Crossing.widen
+  let B := (u ++ x ++ inverse v).map Crossing.widen
+  let P := power (Fin.last n) signs
+  let S := [letter (Fin.last n) s]
+  have widenedBound (word : BraidWord n) (c : Crossing (n+1))
+      (member : c ∈ word.map Crossing.widen) : c.index.val < n := by
+    obtain ⟨d, _, rfl⟩ := List.mem_map.mp member
+    exact d.index.isLt
+  change ⟨n+1, (inverse U ++ P ++ U) ++ X ++ (inverse V ++ S ++ V) ++ Y⟩ ≈ₘ
+    ⟨n+1, (inverse U ++ S ++ U) ++ X ++ (inverse V ++ P ++ V) ++ Y⟩
+  calc
+    _ ≈ₘ ⟨n+1, A ++ P ++ B ++ S⟩ := by
+      simpa only [A, B, U, V, X, Y, List.map_append, ← inverse_map_widen, List.append_assoc] using
+        MarkovEquivalent.step (.cycle (inverse U ++ P ++ U ++ X ++ inverse V ++ S) (V ++ Y))
+    _ ≈ₘ ⟨n+1, A ++ S ++ B ++ P⟩ :=
+      flype A B s signs (widenedBound _) (widenedBound _)
+    _ ≈ₘ _ := by
+      simpa only [A, B, U, V, X, Y, List.map_append, ← inverse_map_widen, List.append_assoc] using
+        MarkovEquivalent.step (.cycle (V ++ Y) (inverse U ++ S ++ U ++ X ++ inverse V ++ P))
+
 /-- Exchange a pair of opposite rightmost crossings separated by words
 using only the smaller braid group. -/
 theorem exchange (a b : BraidWord (n+1)) (s : Sign)

@@ -177,6 +177,11 @@ private def cycleEdges (indices : List (Fin n)) : List Edge :=
 def SameCycle (indices : List (Fin n)) (x y : Nat) : Prop :=
   Connected (cycleEdges indices) (0, x) (0, y)
 
+/-- Following a valid column once stays in the same permutation cycle. -/
+theorem SameCycle.follow_step (indices : List (Fin n)) {x : Nat} (valid : x < n+1) :
+    SameCycle indices x (follow indices x) :=
+  .edge (List.mem_map.mpr ⟨x, List.mem_range.mpr valid, rfl⟩)
+
 /-- A predicate preserved by the strand permutation is constant on each cycle. -/
 theorem SameCycle.invariant {indices : List (Fin n)} {x y : Nat} {p : Nat → Prop}
     (h : SameCycle indices x y) (step : ∀ a, p (follow indices a) ↔ p a) : p x ↔ p y := by

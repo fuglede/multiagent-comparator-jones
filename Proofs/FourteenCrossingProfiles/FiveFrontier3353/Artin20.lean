@@ -1,0 +1,48 @@
+import Proofs.FourteenCrossingProfileBatches
+
+namespace Jones.FourteenCrossing.FiveFrontier3353
+
+open AdjacentProjection ThirteenCrossing
+
+private def p (i : Fin 4) : Crossing 4 := ⟨i,.positive⟩
+private def m (i : Fin 4) : Crossing 4 := ⟨i,.negative⟩
+
+def paths20 : ShorteningTable 4 := [
+  ([p 0, p 0, m 1, m 0, p 2, m 3, m 2, m 2, p 1, m 3, p 2, p 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, m 1, m 0, m 2, m 3, m 2, m 2, p 1, m 3, p 2, p 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, p 1, m 0, p 2, m 3, m 2, m 2, m 1, m 3, p 2, p 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, m 1, m 0, p 2, m 3, m 2, m 2, m 1, m 3, p 2, p 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, m 1, m 0, m 2, m 3, m 2, m 2, m 1, m 3, p 2, p 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, m 1, p 0, p 2, p 3, m 2, m 2, p 1, p 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, p 1, m 0, m 2, m 3, m 2, m 2, p 1, p 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, p 1, p 0, m 2, m 3, m 2, m 2, m 1, p 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, p 1, p 0, p 2, p 3, m 2, m 2, p 1, m 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, m 1, m 0, p 2, p 3, m 2, m 2, p 1, m 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, p 1, m 0, p 2, m 3, m 2, m 2, p 1, m 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, m 1, m 0, p 2, p 3, m 2, m 2, m 1, m 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, p 1, p 0, p 2, m 3, m 2, m 2, m 1, m 3, m 2, m 2, m 1, p 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, m 1, m 0, m 2, m 3, p 2, p 2, m 1, m 3, p 2, p 2, p 1, m 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]]),
+  ([p 0, p 0, p 1, m 0, m 2, p 3, p 2, p 2, p 1, p 3, m 2, m 2, p 1, m 3], [.fixed 4 [.cycle 3, .braid 1 1 1],
+    .fixed 4 [.cycle 10, .cancel 0 3]])
+]
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem paths20_checked : checkReplayTableFor shorteningTarget paths20 = true := by
+  decide +kernel
+
+end Jones.FourteenCrossing.FiveFrontier3353

@@ -1,0 +1,38 @@
+import Proofs.FourteenCrossingProfiles.FiveFrontier3452.Inputs
+import Proofs.FourteenCrossingFiveSigningBatches
+
+namespace Jones.FourteenCrossing.FiveFrontier3452.Signings266Inputs
+
+open AdjacentProjection ThirteenCrossing
+
+def order : List Nat := [0, 0, 1, 0, 2, 3, 2, 2, 1, 1, 2, 1, 3, 2]
+
+theorem order_eq : kept[266]! = order := by decide +kernel
+
+def codes : List Nat :=
+  [14799236799403, 14799236799484, 14799661952203, 14799661952284, 14802723524836, 14803148677636,
+   14830617852532, 14831043005332, 14834104577884, 14834104643413, 14834104643494, 14834529730684,
+   14834529737245, 14834529789652, 14834529796213, 14834529796294, 15081666276835, 15081666276916,
+   15082091429635, 15082091429716, 15113047329964, 15113472482764, 15116534120845, 15116534120926,
+   15116959267084, 15116959273645, 15116959273726, 15116959331965, 15116959332775, 17341102621171,
+   17341102621252, 17341527773971, 17341527774052, 17375965098364, 17375965157413, 17375970406132,
+   17375970465181, 17375970465262, 17376395617981, 17376395618062, 17376395624542, 17623532098603,
+   17623532098684, 17623532157004, 17623957251403, 17623957251484, 17658394634845, 17658394687333,
+   17658394693894, 17658399942613, 17658399942694, 17658400001662, 17658400007494, 17658825095413,
+   17658825095494, 17658825101974, 17658825160294]
+
+def listed (w : BraidWord 4) : Bool := codes.contains (replayWordCode w)
+
+theorem codes_checked : replayCodes.lookup order = some codes := by decide +kernel
+
+def cachedHints : List LoweringHint := []
+
+theorem hints_checked : hints order = cachedHints := by rfl
+
+def words : List (BraidWord 4) := signingsWithSlots 4 order cachedHints
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem words_bounded : words.length ≤ 2048 := by decide +kernel
+
+end Jones.FourteenCrossing.FiveFrontier3452.Signings266Inputs

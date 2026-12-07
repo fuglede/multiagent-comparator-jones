@@ -1,0 +1,11 @@
+import Proofs.FourteenCrossingProfiles.FiveFrontier3533.Inputs
+
+namespace Jones.FourteenCrossing.FiveFrontier3533
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem signings54_checked :
+    ((kept.drop 54).take 2).all (FiveBandCases.checkOrder hints replayCodes) = true := by
+  decide +kernel
+
+end Jones.FourteenCrossing.FiveFrontier3533

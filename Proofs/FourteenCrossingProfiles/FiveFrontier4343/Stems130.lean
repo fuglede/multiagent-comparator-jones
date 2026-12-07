@@ -1,0 +1,14 @@
+import Proofs.FourteenCrossingProfiles.FiveFrontier4343.StemIndices
+
+namespace Jones.FourteenCrossing.FiveFrontier4343
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem stems130_checked :
+    checkFiveStemOrderIndices profile (exclusions ++ kept).toArray (130, 5)
+      (stemIndices (130, 5)) = true := by
+  rw [checkFiveStemOrderIndices, ThirteenCrossing.ordersFromReflectedLastSeeds, fiveStemBatch,
+    cachedStems_eq, cachedTraces_eq]
+  decide +kernel
+
+end Jones.FourteenCrossing.FiveFrontier4343

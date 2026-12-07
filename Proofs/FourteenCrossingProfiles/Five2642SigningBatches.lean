@@ -1,0 +1,177 @@
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck0
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck2
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck4
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck6
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck8
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck10
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck12
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck14
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck16
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck18
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck20
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck22
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck24
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck26
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck28
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck30
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck32
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck34
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck36
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck38
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck40
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck42
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck44
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck46
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck48
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck50
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck52
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck54
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck56
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck58
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck60
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck62
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck64
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck66
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck68
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck70
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck72
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck74
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck76
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck78
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck80
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck82
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck84
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck86
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck88
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck90
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck92
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck94
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck96
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck98
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck100
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck102
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck104
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck106
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck108
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck110
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck112
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck114
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck116
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck118
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck120
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck122
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck124
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck126
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck128
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck130
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck132
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck134
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck136
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck138
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck140
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck142
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck144
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck146
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck148
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck150
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck152
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck154
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck156
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck158
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck160
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck162
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck164
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck166
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck168
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck170
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck172
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck174
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck176
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck178
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck180
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck182
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck184
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck186
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck188
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck190
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck192
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck194
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck196
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck198
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck200
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck202
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck204
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck206
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck208
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck210
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck212
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck214
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck216
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck218
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck220
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck222
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck224
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck226
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck228
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck230
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck232
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck234
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck236
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck238
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck240
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck242
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck244
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck246
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck248
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck250
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck252
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck254
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck256
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck258
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck260
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck262
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck264
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck266
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck268
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck270
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck272
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck274
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck276
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck278
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck280
+import Proofs.FourteenCrossingProfiles.Five2642OrderCheck282
+
+/-! Completeness of the signed checks across the retained orders. -/
+
+namespace Jones.FourteenCrossing.Five2642
+
+open ThirteenCrossing
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+private theorem batchesChecked : offsets.all (fun offset => (batchOrders offset).all rejects) = true := by
+  simp only [offsets, List.all_cons, List.all_nil, Bool.and_eq_true]
+  exact ⟨rejects0, rejects2, rejects4, rejects6, rejects8, rejects10, rejects12, rejects14, rejects16,
+    rejects18, rejects20, rejects22, rejects24, rejects26, rejects28, rejects30, rejects32, rejects34,
+    rejects36, rejects38, rejects40, rejects42, rejects44, rejects46, rejects48, rejects50, rejects52,
+    rejects54, rejects56, rejects58, rejects60, rejects62, rejects64, rejects66, rejects68, rejects70,
+    rejects72, rejects74, rejects76, rejects78, rejects80, rejects82, rejects84, rejects86, rejects88,
+    rejects90, rejects92, rejects94, rejects96, rejects98, rejects100, rejects102, rejects104,
+    rejects106, rejects108, rejects110, rejects112, rejects114, rejects116, rejects118, rejects120,
+    rejects122, rejects124, rejects126, rejects128, rejects130, rejects132, rejects134, rejects136,
+    rejects138, rejects140, rejects142, rejects144, rejects146, rejects148, rejects150, rejects152,
+    rejects154, rejects156, rejects158, rejects160, rejects162, rejects164, rejects166, rejects168,
+    rejects170, rejects172, rejects174, rejects176, rejects178, rejects180, rejects182, rejects184,
+    rejects186, rejects188, rejects190, rejects192, rejects194, rejects196, rejects198, rejects200,
+    rejects202, rejects204, rejects206, rejects208, rejects210, rejects212, rejects214, rejects216,
+    rejects218, rejects220, rejects222, rejects224, rejects226, rejects228, rejects230, rejects232,
+    rejects234, rejects236, rejects238, rejects240, rejects242, rejects244, rejects246, rejects248,
+    rejects250, rejects252, rejects254, rejects256, rejects258, rejects260, rejects262, rejects264,
+    rejects266, rejects268, rejects270, rejects272, rejects274, rejects276, rejects278, rejects280,
+    rejects282, True.intro⟩
+
+theorem allBatchesChecked (offset : Nat) (listed : offset ∈ offsets) :
+    (batchOrders offset).all rejects = true :=
+  List.all_eq_true.mp batchesChecked offset listed
+
+end Jones.FourteenCrossing.Five2642

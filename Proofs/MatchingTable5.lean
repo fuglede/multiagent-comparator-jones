@@ -1,4 +1,4 @@
-import Proofs.MatchingTable
+import Proofs.PackedMatchingTable
 
 /-!
 # Verified boundary matching table on 5 strands
@@ -64,11 +64,36 @@ def model : Model 4 (Fin (41+1)) := table.toModel 4 41 identityChecked rowsCheck
 theorem closes_le (m : Fin (41+1)) : model.closes m ≤ 5 :=
   table.toModel_closes_le 4 41 identityChecked rowsChecked m
 
+theorem closes_positive (m : Fin 42) : 0 < model.closes m :=
+  table.toModel_closes_positive 4 41 identityChecked rowsChecked (by decide +kernel) (by decide +kernel) m
+
 theorem vertical (m : Fin (41+1)) (i : Fin 4) : model.appendSmoothing m (i, false) = (0, m) :=
   table.toModel_vertical 4 41 identityChecked rowsChecked m i
 
 theorem loops_le_one (m : Fin (41+1)) (i : Fin 4) :
     (model.appendSmoothing m (i, true)).1 ≤ 1 :=
   table.toModel_loops_le_one 4 41 identityChecked rowsChecked m i
+
+theorem capLoop_fixed (m : Fin 42) (i : Fin 4)
+    (loops : (model.appendSmoothing m (i,true)).1 ≠ 0) :
+    (model.appendSmoothing m (i,true)).2 = m :=
+  table.toModel_fixedCapLoops 4 41 identityChecked rowsChecked (by decide +kernel) (by decide +kernel) m i loops
+
+
+-- Each cap digit has one loop bit and six bits for the target state.
+private def packedTable : PackedMatchingTable where
+  capWidth := 7
+  closureWidth := 3
+  caps := 0x613a9ce9546526853e94f29026c097425be7125c0c5091947611584e873984351066417e9a53f9499ea63c91da47321ca23cdcf246a70f2228699c663118c28430b2f28b4a405648a3e5300a297c9de271c95d254631c23703108c3ed8f8e687450c106d92432198226018bae2ab0aa8544c22650982111e90f0f443500d3c705821268a0e301cb0c28482901c305031018202
+  closures := 0x94922c92c925249249249b6db6dc925
+
+private theorem checkedPackedTable : packedTable.check 4 table = true := by decide +kernel
+
+/-- The matching model with binary-digit lookup for transitions and closure counts. -/
+def packedModel : Model 4 (Fin 42) :=
+  packedTable.toModel 4 41 table identityChecked rowsChecked (by decide +kernel) checkedPackedTable
+
+theorem packedModel_eq : packedModel = model :=
+  packedTable.toModel_eq 4 41 table identityChecked rowsChecked (by decide +kernel) checkedPackedTable
 
 end Jones.BoundaryMatchingTransfer.Strands5

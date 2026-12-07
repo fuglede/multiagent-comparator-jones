@@ -155,4 +155,104 @@ theorem loopDigit_residue (positive : Bool) (x : Int) :
       using residue_linear factor 0 (-x) 0
   cases positive <;> exact fact
 
+/-- Compare two packed vectors without extracting a digit for each lane. The
+guard bit is set precisely when adding the payload mask to a nonzero XOR digit. -/
+def allDifferent (xs : List α) (a b : Nat) : Bool :=
+  let guards := lanes xs (fun _ => payload)
+  (((a ^^^ b) + lanes xs (fun _ => payload-1)) &&& guards) == guards
+
+private theorem lanes_eq_pointwise (xs : List α) (a b : α → Nat)
+    (boundA : ∀ x ∈ xs, a x < 2^laneWidth) (boundB : ∀ x ∈ xs, b x < 2^laneWidth)
+    (equal : lanes xs a = lanes xs b) : ∀ x ∈ xs, a x = b x := by
+  induction xs with
+  | nil => simp
+  | cons y ys ih =>
+    intro x member
+    have aBound := boundA y List.mem_cons_self
+    have bBound := boundB y List.mem_cons_self
+    rcases List.mem_cons.mp member with rfl | inTail
+    · have low := congrArg (· % 2^laneWidth) equal
+      change pack laneWidth (a x :: ys.map a) % 2^laneWidth =
+        pack laneWidth (b x :: ys.map b) % 2^laneWidth at low
+      rwa [pack_mod _ _ _ aBound, pack_mod _ _ _ bBound] at low
+    · have high := congrArg (· / 2^laneWidth) equal
+      change pack laneWidth (a y :: ys.map a) / 2^laneWidth =
+        pack laneWidth (b y :: ys.map b) / 2^laneWidth at high
+      rw [pack_div _ _ _ aBound, pack_div _ _ _ bBound] at high
+      exact ih (fun z hz => boundA z (List.mem_cons_of_mem _ hz))
+        (fun z hz => boundB z (List.mem_cons_of_mem _ hz)) high x inTail
+
+theorem allDifferent_sound (xs : List α) (a b : α → Nat)
+    (boundA : ∀ x ∈ xs, a x < payload) (boundB : ∀ x ∈ xs, b x < payload)
+    (different : allDifferent xs (lanes xs a) (lanes xs b) = true) :
+    ∀ x ∈ xs, a x ≠ b x := by
+  have xorEq : lanes xs a ^^^ lanes xs b = lanes xs (fun x => a x ^^^ b x) :=
+    pack_map_bitwise laneWidth xs bne rfl a b
+      (fun x h => Nat.lt_trans (boundA x h) payloadSmall)
+      (fun x h => Nat.lt_trans (boundB x h) payloadSmall)
+  have sumSmall (x : α) (member : x ∈ xs) : (a x ^^^ b x) + (payload-1) < 2^laneWidth := by
+    have diff : (a x ^^^ b x) < payload := Nat.xor_lt_two_pow (boundA x member) (boundB x member)
+    have width : 2*payload < 2^laneWidth := by decide +kernel
+    omega
+  let flags := fun x => ((a x ^^^ b x) + (payload-1)) &&& payload
+  have flagSmall (x : α) : flags x < 2^laneWidth := Nat.and_lt_two_pow _ payloadSmall
+  have equal : lanes xs flags = lanes xs (fun _ => payload) := by
+    have represented := beq_iff_eq.mp different
+    change (((lanes xs a ^^^ lanes xs b) + lanes xs (fun _ => payload-1)) &&&
+      lanes xs (fun _ => payload)) = lanes xs (fun _ => payload) at represented
+    rw [xorEq, show lanes xs (fun x => a x ^^^ b x) + lanes xs (fun _ => payload-1) =
+      lanes xs (fun x => (a x ^^^ b x) + (payload-1)) from pack_map_add _ _ _ _,
+      lanes_and xs _ _ sumSmall (fun _ _ => payloadSmall)] at represented
+    exact represented
+  intro x member same
+  have flagEq := lanes_eq_pointwise xs flags (fun _ => payload)
+    (fun y _ => flagSmall y) (fun _ _ => payloadSmall) equal x member
+  have impossible : ((payload-1) &&& payload) ≠ payload := by decide +kernel
+  change (((a x ^^^ b x) + (payload-1)) &&& payload) = payload at flagEq
+  rw [same,Nat.xor_self,Nat.zero_add] at flagEq
+  exact impossible flagEq
+
+theorem allDifferent_complete (xs : List α) (a b : α → Nat)
+    (boundA : ∀ x ∈ xs, a x < payload) (boundB : ∀ x ∈ xs, b x < payload)
+    (different : ∀ x ∈ xs, a x ≠ b x) : allDifferent xs (lanes xs a) (lanes xs b) = true := by
+  have xorEq : lanes xs a ^^^ lanes xs b = lanes xs (fun x => a x ^^^ b x) :=
+    pack_map_bitwise laneWidth xs bne rfl a b
+      (fun x h => Nat.lt_trans (boundA x h) payloadSmall)
+      (fun x h => Nat.lt_trans (boundB x h) payloadSmall)
+  have sumSmall (x : α) (member : x ∈ xs) : (a x ^^^ b x) + (payload-1) < 2^laneWidth := by
+    have diff : (a x ^^^ b x) < payload := Nat.xor_lt_two_pow (boundA x member) (boundB x member)
+    have width : 2*payload < 2^laneWidth := by decide +kernel
+    omega
+  unfold allDifferent
+  apply beq_iff_eq.mpr
+  rw [xorEq, show lanes xs (fun x => a x ^^^ b x) + lanes xs (fun _ => payload-1) =
+    lanes xs (fun x => (a x ^^^ b x) + (payload-1)) from pack_map_add _ _ _ _,
+    lanes_and xs _ _ sumSmall (fun _ _ => payloadSmall)]
+  unfold lanes
+  congr 1
+  apply List.map_congr_left
+  intro x member
+  have nonzero : 0 < (a x ^^^ b x) := by
+    apply Nat.pos_of_ne_zero
+    intro zero
+    have same := congrArg (· ^^^ b x) zero
+    rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] at same
+    exact different x member same
+  have bounded : (a x ^^^ b x) < payload := Nat.xor_lt_two_pow (boundA x member) (boundB x member)
+  have set : ((a x ^^^ b x) + (payload-1)).testBit payloadWidth = true :=
+    Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt
+      (by
+        change payload ≤ _
+        omega) (by
+        change _ < 2 * payload
+        omega)
+  apply Nat.eq_of_testBit_eq
+  intro bit
+  rw [Nat.testBit_and]
+  change (_ && (2^payloadWidth).testBit bit) = (2^payloadWidth).testBit bit
+  by_cases same : payloadWidth = bit
+  · subst bit
+    simp [set]
+  · simp [Nat.testBit_two_pow_of_ne same]
+
 end Jones.BoundaryMatchingTransfer.PackedMatchingArithmetic
