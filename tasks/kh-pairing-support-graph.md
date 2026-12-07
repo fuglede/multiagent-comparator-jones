@@ -53,8 +53,9 @@ without conflicts.
   `not_isUnknot_of_checkBlockedPairingGrade`. Acceptance yields
   `Challenge.HasCounterexample`.
 
-**Not found:** no braid is accepted by either checker. The examples in the
-note are synthetic degree tables.
+**Not found, and not proved:** none of the diagnostic runs produced a braid
+that either checker accepts. No theorem says that no braid is accepted.
+The examples in the note are synthetic degree tables.
 
 This does not subsume the approved proposals kh-pairing-euler-balance
 (cutoff balance and the rank-five equal-interval theorem) or
