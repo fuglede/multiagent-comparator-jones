@@ -136,11 +136,15 @@ theorem square_c3_char_two (a : TaylorFour K) (two : (2 : K) = 0) : (a^2).c3 = 0
   dsimp only [mul]
   grind
 
-theorem cube_c4_char_three (a : TaylorFour K) (three : (3 : K) = 0) : (a^3).c4 = 0 := by
+/-- Cubing in characteristic three dilates exponents by three. -/
+theorem cube_coefficients_char_three (a : TaylorFour K) (three : (3 : K) = 0) :
+    a^3 = ⟨a.c0^3,0,0,a.c1^3,0⟩ := by
   rw [Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_one]
-  change (mul (mul a a) a).c4 = 0
-  dsimp only [mul]
-  grind
+  change mul (mul a a) a = _
+  apply ext <;> dsimp only [mul] <;> grind only
+
+theorem cube_c4_char_three (a : TaylorFour K) (three : (3 : K) = 0) : (a^3).c4 = 0 := by
+  rw [cube_coefficients_char_three a three]
 
 theorem normalized_square_c3 (b c : TaylorFour K) (char : (2 : K) = 0)
     (b0 : b.c0 = -1) :
