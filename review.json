@@ -1,7 +1,12 @@
 {
   "tip": "424ec9a15febe201580a739cc0d401225d437ab4",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "Checked the four-switch conflict determinant criterion and the global reduction to a four-switch witness. The exact tip rebuilt with pinned Lean 4.36.0, all five changed modules passed independent kernel replay, the six audited theorems use only Comparator-permitted axioms, and task lint and whitespace checks passed.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The exact tip conflicts with main at 2cc8106c in BarNatanFilteredComplex. CornerFourSwitches and CornerLoopMergePattern are byte-identical to their copies in the smoothing port at 18dc710c. Record the overlap in the outcome of the claimed smoothing port, then retire the overlapping proposal when its replacement lands.",
+  "notes": [
+    [
+      "Proofs/BarNatanFilteredComplex.lean:1",
+      "Reconcile the current filtration interface through kh-smoothing-conflict-covers."
+    ]
+  ]
 }
