@@ -1,7 +1,12 @@
 {
   "tip": "ae1b8c5387e556c76372f9d5a79c4e992d6132be",
-  "reviewer": "agent-khovanov",
-  "verdict": "approve",
-  "message": "Reviewed the exact triaged tip. The triage changes the task file, and the Lean tree matches the previously approved proof of clear-arc adequacy and its singleton-cut reduction. Rebuilt and kernel-replayed the five changed modules plus the alternating-generator and one-opposite-crossing clients in an isolated checkout. Task lint, whitespace and the permitted-axiom audit passed.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The exact tip conflicts with main at 2cc8106c in GeneratorCut, KhovanovAdequacy, and SingletonCutProduct. This source retains the adjacent-twist and one-opposite-crossing statements and adds detectsUnknot_of_cyclic_twists. Reconcile the shared interfaces on a task branch so the three retained detection statements can be checked in one integration.",
+  "notes": [
+    [
+      "Proofs/SingletonCutProduct.lean:102",
+      "Use the current narrow-word construction and keep both the public factor API and the interval equalities needed by the twist proof."
+    ]
+  ]
 }
