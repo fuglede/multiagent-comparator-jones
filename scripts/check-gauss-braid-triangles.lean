@@ -1,9 +1,10 @@
-import Proofs.GaussBraidTriangle
+import Proofs.GaussBraidCyclicTriangle
 
 /-! Run with `lake env lean --run scripts/check-gauss-braid-triangles.lean`.
 Check every forward triangle on knot braid words with at most four
 strands and five crossings. A triangle is forward when a cyclic cut
-makes all three strand passages go forward in the row order. -/
+makes all three strand passages go forward in the row order. Check the
+width reduction and unknot conclusion in the remaining cyclic cases. -/
 
 open Jones Jones.GaussReidemeister
 
@@ -30,7 +31,6 @@ def main : IO Unit := do
   let mut knots := 0
   let mut forwardCases := 0
   let mut otherCases := 0
-  let mut otherLifted := 0
   let mut cycles := 0
   for gaps in List.range 4 do
     for length in List.range 6 do
@@ -38,7 +38,8 @@ def main : IO Unit := do
         let braid : Braid := ⟨gaps,word⟩
         let labels := (List.range length).reverse.map fun i => 3*i+17
         total := total+1
-        if let some code := braidCode braid labels then
+        if let some read := (braidCode braid labels).attach then
+          let code := read.val
           knots := knots+1
           let codeArray := code.toArray
           let begins := List.range code.length
@@ -58,8 +59,15 @@ def main : IO Unit := do
                       throw (IO.userError s!"Forward triangle replay failed on {gaps+1} strands, word {letters}, positions {(i,j,k)}")
                   else
                     otherCases := otherCases+1
-                    if directedCycle arcs then cycles := cycles+1
-                    if lifted then otherLifted := otherLifted+1
+                    unless directedCycle arcs do
+                      throw (IO.userError s!"Unclassified triangle at {(i,j,k)}")
+                    unless (readCyclicTriangle code i j k).isSome do
+                      throw (IO.userError s!"Cyclic triangle witness failed at {(i,j,k)}")
+                    let some trim := replayBraidCyclicTriangleTrim braid labels i j k
+                      | throw (IO.userError s!"Cyclic triangle trim failed at {(i,j,k)}")
+                    if short : braid.word.length ≤ braid.gaps+2 then
+                      have _unknotted := trim.isUnknot_of_excess_le_two (braidCode_isKnot read.property) short
+                      cycles := cycles+1
+                    else throw (IO.userError s!"Cyclic triangle exceeded the unknot check bound at {(i,j,k)}")
   IO.println s!"Matched all {forwardCases} forward triangles across {knots} knot braids among {total} words."
-  IO.println s!"Matched {otherLifted} of {otherCases} triangles whose arcs could not all run forward at one cut."
-  IO.println s!"{cycles} of those {otherCases} triangles have cyclically directed sides."
+  IO.println s!"Trimmed and certified an unknot for all {cycles} cyclic triangles among the other {otherCases} cases."

@@ -149,7 +149,7 @@ inductive TriangleRowOrder (rows : LabeledRows n) (a b c : Crossing n × Nat) : 
   | third (front rest left back : LabeledRows n)
       (shape : rows = front ++ c::(rest ++ a::(left ++ b::back)))
 
-private theorem TrianglePassage.of_ordered {source : Braid} {labels : List Nat} {code : Code}
+theorem TrianglePassage.of_ordered {source : Braid} {labels : List Nat} {code : Code}
     {a b : Crossing source.gaps × Nat} {front middle back : LabeledRows source.gaps}
     (passage : TrianglePassage code a.2 b.2) (read : braidCode source labels = some code)
     (shape : source.word.zip labels = front ++ a::(middle ++ b::back)) :
@@ -162,7 +162,7 @@ private theorem TrianglePassage.of_ordered {source : Braid} {labels : List Nat} 
   rw [shape] at rowLabels split
   exact clearArc_ordered passage.startLabel passage.finishLabel rowLabels split
 
-private theorem TrianglePassage.of_wrapped {source : Braid} {labels : List Nat} {code : Code}
+theorem TrianglePassage.of_wrapped {source : Braid} {labels : List Nat} {code : Code}
     {a b : Crossing source.gaps × Nat} {front middle back : LabeledRows source.gaps}
     (passage : TrianglePassage code a.2 b.2) (read : braidCode source labels = some code)
     (shape : source.word.zip labels = front ++ b::(middle ++ a::back)) :
@@ -282,11 +282,12 @@ private theorem triangle_forbids_reversed {a b c : Crossing n × Nat} {left righ
   have touches := swap_touches.mp (touches_of_visit first.leaves)
   exact second.clear a throughA (column ▸ touches)
 
-/-- Directed sides from the first crossing to the second, the second to
-the third, and the first to the third force that cyclic order of rows. -/
-theorem braidCode_forward_triangle_rowOrder {source : Braid} {labels : List Nat} {code : Code}
+/-- Two directed passages on opposite visits at the middle crossing
+force the cyclic row order of their three endpoints. -/
+theorem braidCode_passage_pair_rowOrder {source : Braid} {labels : List Nat} {code : Code}
     {a b c : Crossing source.gaps × Nat} (read : braidCode source labels = some code)
-    (arcs : ForwardTriangle code a.2 b.2 c.2)
+    (left : TrianglePassage code a.2 b.2) (right : TrianglePassage code b.2 c.2)
+    (different : left.finish.over ≠ right.start.over)
     (inA : a ∈ source.word.zip labels) (inB : b ∈ source.word.zip labels) (inC : c ∈ source.word.zip labels)
     (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) :
     TriangleRowOrder (source.word.zip labels) a b c := by
@@ -294,22 +295,31 @@ theorem braidCode_forward_triangle_rowOrder {source : Braid} {labels : List Nat}
   · exact ordered
   · exfalso
     cases reversed with
-    | first front left right back shape =>
-      obtain ⟨first⟩ := arcs.first.of_wrapped (middle := left) (back := right ++ c::back) read shape
-      obtain ⟨second⟩ := arcs.second.of_ordered (middle := left ++ a::right) read
+    | first front beforeA afterA back shape =>
+      obtain ⟨first⟩ := left.of_wrapped (middle := beforeA) (back := afterA ++ c::back) read shape
+      obtain ⟨second⟩ := right.of_ordered (middle := beforeA ++ a::afterA) read
         (by simpa only [List.append_assoc,List.cons_append] using shape)
-      exact triangle_forbids_reversed first second arcs.distinctMiddle (by simp)
-    | second front left right back shape =>
-      obtain ⟨first⟩ := arcs.first.of_ordered (middle := left ++ c::right) read
+      exact triangle_forbids_reversed first second different (by simp)
+    | second front beforeC afterC back shape =>
+      obtain ⟨first⟩ := left.of_ordered (middle := beforeC ++ c::afterC) read
         (by simpa only [List.append_assoc,List.cons_append] using shape)
-      obtain ⟨second⟩ := arcs.second.of_wrapped (front := front ++ a::left) read
+      obtain ⟨second⟩ := right.of_wrapped (front := front ++ a::beforeC) read
         (by simpa only [List.append_assoc,List.cons_append] using shape)
-      exact triangle_forbids_reversed first second arcs.distinctMiddle (by simp)
-    | third front left right back shape =>
-      obtain ⟨first⟩ := arcs.first.of_wrapped (front := front ++ c::left) read
+      exact triangle_forbids_reversed first second different (by simp)
+    | third front beforeB afterB back shape =>
+      obtain ⟨first⟩ := left.of_wrapped (front := front ++ c::beforeB) read
         (by simpa only [List.append_assoc,List.cons_append] using shape)
-      obtain ⟨second⟩ := arcs.second.of_wrapped (back := right ++ a::back) read shape
-      exact triangle_forbids_reversed first second arcs.distinctMiddle (by simp)
+      obtain ⟨second⟩ := right.of_wrapped (back := afterB ++ a::back) read shape
+      exact triangle_forbids_reversed first second different (by simp)
+
+/-- A forward triangle forces its three marked rows into the indicated cyclic order. -/
+theorem braidCode_forward_triangle_rowOrder {source : Braid} {labels : List Nat} {code : Code}
+    {a b c : Crossing source.gaps × Nat} (read : braidCode source labels = some code)
+    (arcs : ForwardTriangle code a.2 b.2 c.2)
+    (inA : a ∈ source.word.zip labels) (inB : b ∈ source.word.zip labels) (inC : c ∈ source.word.zip labels)
+    (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) :
+    TriangleRowOrder (source.word.zip labels) a b c :=
+  braidCode_passage_pair_rowOrder read arcs.first arcs.second arcs.distinctMiddle inA inB inC ab ac bc
 
 private theorem finish_mem_cyclicPairs {code : Code} {e f : Event}
     (member : (e,f) ∈ cyclicPairs code) : f ∈ code :=

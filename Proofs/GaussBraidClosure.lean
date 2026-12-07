@@ -64,6 +64,15 @@ theorem visitAt_eq_singleton (entry : Crossing n × Nat) (column : Nat) {event :
     · rename_i right
       simp [right] at member
 
+theorem visitAt_positive_eq {entry : Crossing n × Nat} {column : Nat} {event : Event}
+    (visit : visitAt entry column = [event]) : event.positive = (entry.1.sign == .positive) := by
+  unfold visitAt at visit
+  split at visit
+  · exact (congrArg Event.positive (List.singleton_inj.mp visit)).symm
+  · split at visit
+    · exact (congrArg Event.positive (List.singleton_inj.mp visit)).symm
+    · contradiction
+
 theorem visitAt_over_eq {entry : Crossing n × Nat} {column : Nat} {event : Event}
     (visit : visitAt entry column = [event]) :
     event.over = if column = entry.1.index.val then !(entry.1.sign == .positive)

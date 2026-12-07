@@ -41,8 +41,18 @@ private def port (e : Event) (outgoing : Bool) : Nat :=
   if e.over then (if outgoing then 2 else 0)
   else if e.positive == outgoing then 1 else 3
 
-private def turn (arrive : Event) (incomingPort : Bool) (depart : Event) (outgoingPort : Bool) : Nat :=
+/-- Clockwise quarter-turn count between two incident crossing ports. -/
+def turn (arrive : Event) (incomingPort : Bool) (depart : Event) (outgoingPort : Bool) : Nat :=
   (4 + port depart outgoingPort - port arrive incomingPort) % 4
+
+theorem turn_forward_switch {enter exit : Event} (sign : enter.positive = exit.positive)
+    (passes : enter.over ≠ exit.over) :
+    turn enter false exit true = if enter.over == enter.positive then 1 else 3 := by
+  obtain ⟨i,u,p⟩ := enter
+  obtain ⟨j,v,q⟩ := exit
+  change p = q at sign
+  subst q
+  cases u <;> cases v <;> cases p <;> simp [turn,port] at passes ⊢
 
 private def corner (n : Nat) : Bool := n == 1 || n == 3
 

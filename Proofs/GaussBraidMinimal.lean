@@ -1,5 +1,6 @@
 import Proofs.GaussBraidCurl
 import Proofs.GaussBraidBigonWidth
+import Proofs.GaussBraidCyclicTriangle
 
 /-! Simultaneous width and crossing minimization gives necessary local
 conditions on a braid representative of any Jones counterexample. -/
@@ -15,6 +16,9 @@ structure ReducedGaussBraid (braid : Braid) : Prop where
   bigon_bound : ∀ {labels : List Nat} {code edited : Code} {c d : Nat},
     braidCode braid labels = some code → (Move.bigon c d).apply code = some edited →
       bigonSameDirection code c d = false ∧ 2*braid.gaps+2+braid.gaps%2 ≤ braid.word.length
+  cyclic_triangle_bound : ∀ {labels : List Nat} {code : Code}, braidCode braid labels = some code →
+    CheckedCyclicTriangle code → 2*braid.gaps+2-braid.gaps%2 ≤ braid.word.length
+  cyclic_trim_free : ∀ labels top bottom middle, replayBraidCyclicTriangleTrim braid labels top bottom middle = none
 
 private theorem braid_minimizer (allowed : Braid → Prop) (measure : Braid → Nat)
     (existsBraid : ∃ braid, allowed braid) :
@@ -47,7 +51,7 @@ theorem exists_reduced_gauss (source : Braid) (knot : IsKnot source) :
     intro b reachable equal
     exact length b ⟨move.trans reachable,equal.trans sameWidth⟩
   refine ⟨target,move,SingletonCut.isKnot_of_markov move knot,
-    ⟨SingletonCut.no_singletons_of_minimal_width target minimalWidth,?_,?_⟩⟩
+    ⟨SingletonCut.no_singletons_of_minimal_width target minimalWidth,?_,?_,?_,?_⟩⟩
   · intro labels code read label
     cases checked : (Move.curl label).apply code with
     | none => rfl
@@ -61,6 +65,16 @@ theorem exists_reduced_gauss (source : Braid) (knot : IsKnot source) :
     | true =>
       obtain ⟨shorter,same,short,relation⟩ := braidCode_parallel_bigon_markov_reduce read checked parallel
       have impossible := minimalLength shorter relation same
+      omega
+
+  · intro labels code read triangle
+    exact braidCode_cyclic_triangle_length_of_minimal read triangle.sides triangle.distinct minimalWidth
+  · intro labels top bottom middle
+    cases attempt : replayBraidCyclicTriangleTrim target labels top bottom middle with
+    | none => rfl
+    | some trim =>
+      have bound := minimalWidth trim.target trim.markov
+      have drop := trim.width
       omega
 
 /-- Jones detection on the locally reduced representatives implies

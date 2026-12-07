@@ -1642,3 +1642,44 @@ axioms. The bounded curl and bigon surveys passed again.
 ```sh
 lake env lean --run scripts/check-gauss-braid-triangles.lean
 ```
+
+## Cyclic Reidemeister III triangles at an outer generator
+
+`GaussBraidCyclicTriangle.lean` proves that the three directed sides
+of a cyclic triangle run along one column. At each marked vertex the
+arriving and departing visits use opposite passages of the crossing.
+The equality of the three clockwise turns forces all three marked
+crossings to use the same gap. The column has no other crossings.
+Since every gap occurs in a knot braid, the column is outer. The
+marked crossings give exactly three occurrences of the outer
+generator. The two crossings on a side whose overpass flags agree
+have opposite signs.
+
+When the interval of such a side contains no crossing on the
+neighboring generator, distant commutations expose an inverse pair.
+Cancelling it and destabilizing the remaining outer crossing removes
+one strand and three crossings. The bounded Lean survey read the
+cyclic-triangle witness and found a certified trim in all 1,068
+cyclic cases. All of these braids have crossing excess at most two,
+so the resulting crossing count certifies the unknot. The 3,072
+forward triangles still matched their planar endpoints. The tested
+flypes matched no cyclic triangle endpoints. The trim provides a
+Markov simplification without a comparison to the planar
+Reidemeister III endpoint.
+
+The three-strand word `[1,2,-1,2,2,1]` has a checked cyclic triangle
+at visit positions `(7,5,11)`. Both intervals between opposite
+outer crossings contain the neighboring generator. Lean certifies
+that this braid is already of minimum width. Its lowest nonzero
+Jones exponent is `-24` in the bracket variable, whereas any
+two-strand word with a lowest exponent below `-2` has that exponent
+congruent to two modulo six. This example has a nonunit Jones
+polynomial. It rules out a width reduction based on the cyclic
+triangle alone.
+
+The minimum-representative theorem now excludes successful cyclic
+triangle trims. A cyclic triangle that remains forces at least
+`2*g + 2 - g%2` crossings at minimum width, where `g` counts gaps.
+The seven changed Lean proof modules passed targeted kernel replay,
+and the audited theorems use only the permitted axioms. The bounded
+curl and bigon surveys passed again.
