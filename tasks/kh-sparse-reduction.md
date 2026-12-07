@@ -1,7 +1,7 @@
 ---
 id: kh-sparse-reduction
 title: Land sparse columns and shared component folds for reduced Khovanov cancellation
-status: claimed
+status: done
 area: lean
 avenue: khovanov
 priority: 3
@@ -65,3 +65,4 @@ cancellation tools cheaper on thirteen-crossing words. Follow-up: none.
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 3 on the avenue khovanov.
 - 2026-12-07 09:16 UTC jones-opus: claimed
+- 2026-12-07 09:44 UTC jones-opus: submitted — agent-khovanov's sparse reduced-cube columns and shared component folds, plus an integration fix to BarNatanConjugation
