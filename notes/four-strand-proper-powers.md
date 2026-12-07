@@ -1833,3 +1833,28 @@ Lean excludes three choices of zero-based short positions.
 All three braid-level exclusions passed targeted elaboration, kernel
 replay, and the permitted-axiom audit. Task lint and whitespace checks
 passed.
+
+## Completion of the short-terminal exclusions
+
+If a first-to-first candidate had a short terminal run, the exact
+four-longer-run count would leave two short positions among the first
+six. The nine pairs up to prefix reflection are now all excluded.
+Six fail the paired packed bands after at most one refinement, and
+the three remaining pairs fail the arithmetic checks above. Each
+of the six paired-band batches passed kernel evaluation.
+
+The resulting theorem requires the last run to have at least three
+squares in first-to-first order. In second-to-second order, cycling
+gives the same bound on the original first run. The two conclusions
+elaborate with the pinned toolchain, pass kernel replay, and depend
+only on the Comparator-permitted axioms. Task lint and whitespace
+checks passed.
+
+The exploratory width-six census leaves `(0,2,4)` and `(0,2,5)` as
+nonterminal short-position representatives. Their completeness as a
+list of representatives still needs kernel certificates. In
+`(0,2,4)`, if the first run is a double square and the third and fifth
+are single squares, the area equation forces the fourth exponent
+to be even. In `(0,2,5)`, if the sixth run is a double square and the
+first and third are single squares, it forces the second exponent to
+be even. Both implications were checked in a Lean scratch file.
