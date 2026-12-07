@@ -116,6 +116,7 @@ private theorem sum_statesAt (bits : Fin word.length → Bool) (f : State word �
     letI := Classical.propDecidable
     sum (states word) (fun s => decide (bits = s.bits) && f s) = sum (statesAt word bits) f := by
   classical
+  rw [states_eq_flatMap]
   change sum ((BraidCubeStates.bitVectors word.length).flatMap (statesAt word)) _ = _
   rw [sum_flatMap, ← Linearization.sum_decide_eq _ (BraidCubeStates.bitVectors_nodup _)
     bits (BraidCubeStates.mem_bitVectors _ _) (fun bs => sum (statesAt word bs) f)]
