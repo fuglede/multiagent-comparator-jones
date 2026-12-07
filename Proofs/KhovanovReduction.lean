@@ -278,14 +278,6 @@ private theorem lookup_sparseColumn [DecidableEq α] (support : List α) (entry 
       exact hit (same ▸ (List.mem_filter.mp selected).2)
     rw [miss, Option.getD_none, Bool.eq_false_iff.mpr hit]
 
-private theorem extend_basis_of_survivor (c : FiniteComplex) (e : Entry c.differential)
-    (s : e.Surviving) : e.extend (basis s) = basis s.val := by
-  funext t
-  by_cases ht : t ≠ e.source ∧ t ≠ e.target
-  · simp [Entry.extend, basis, ht, Subtype.ext_iff]
-  · have ne : s.val ≠ t := fun h => ht (h ▸ s.property)
-    simp [Entry.extend, basis, ht, ne]
-
 private theorem pivot_degree (c : FiniteComplex) (e : Entry c.differential) :
     c.degree e.target = up (c.degree e.source) :=
   c.degree_of_nonzero ((c.coefficient_eq e.source e.target).trans e.nonzero)
