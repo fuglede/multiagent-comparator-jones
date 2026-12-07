@@ -1,12 +1,12 @@
 ---
 id: kh-filtered-basepoint
 title: Prove filtered basepoint independence for reduced Bar–Natan cubes
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-filtered-degree-pairing]
 created: 2026-12-05
 ---
@@ -51,5 +51,8 @@ use only Comparator-permitted axioms. The
 [notes](../notes/kh-filtered-basepoint.md) describe the checks and the
 remaining work to transport the braid cube through a change of cut.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanBasepointCube.lean](../Proofs/BarNatanBasepointCube.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

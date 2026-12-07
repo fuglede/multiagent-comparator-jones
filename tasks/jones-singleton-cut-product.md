@@ -1,12 +1,12 @@
 ---
 id: jones-singleton-cut-product
 title: Factor Jones coefficients at a singleton generator
-status: open
+status: done
 area: lean
 avenue: skein
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-distant-commutation]
 created: 2026-12-05
 ---
@@ -46,5 +46,8 @@ with its existing placeholder. All six new modules passed both
 `leanchecker` replay and `lake check --from-export`. The main theorems
 use only `propext`, `Classical.choice`, and `Quot.sound`.
 
+The reviewed Lean proof landed at `93af951`. [SingletonCutProduct.lean](../Proofs/SingletonCutProduct.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 93af951

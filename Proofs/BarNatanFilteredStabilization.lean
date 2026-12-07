@@ -131,7 +131,7 @@ private theorem restrict_filtered (w : BraidWord n) {q : Int}
   rw [vertical_quantum_positive]
   simpa using below
 
-private theorem extend_filtered (w : BraidWord n) {q : Int} {v : Vector (State w)}
+theorem extendMonomial_filtered (w : BraidWord n) {q : Int} {v : Vector (State w)}
     (h : quantumFiltered q v) : quantumFiltered q (extendMonomial w v) := by
   intro t below
   let d := recover w .positive t
@@ -274,7 +274,7 @@ theorem canonical_positive_stabilization (b : Braid) (knot : IsKnot b) (q : Int)
       rw [extendZero, basisChange_zero]⟩
     have h := (coefficient_on_cycle b v).symm.trans
       ((congrArg (monomialCoefficient b) rep).trans (monomialCoefficient_class _ true))
-    exact ⟨raised,extend_filtered b.word hv,
+    exact ⟨raised,extendMonomial_filtered b.word hv,
       class_of_coefficient_one (rightBraid b .positive) ((rightBraid_knot b _).mpr knot) raised
         ((extendMonomial_canonical b v.val).trans h)⟩
 

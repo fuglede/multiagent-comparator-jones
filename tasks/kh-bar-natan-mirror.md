@@ -1,12 +1,12 @@
 ---
 id: kh-bar-natan-mirror
 title: Prove mirror duality of the canonical Bar–Natan filtration
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-canonical-braid-bounds]
 created: 2026-12-05
 ---
@@ -56,5 +56,8 @@ The theorem compares the two explicit presentations. Applying the
 rank consequence from a topological mirror equivalence additionally
 requires filtered Markov invariance.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanMirrorFiltration.lean](../Proofs/BarNatanMirrorFiltration.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

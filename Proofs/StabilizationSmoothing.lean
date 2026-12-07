@@ -395,6 +395,34 @@ theorem componentCount_stabilize_crossed (rows : Rows n) :
     (fun _ h => by simpa only [len] using closedEdges_endpoints h)
     (fun _ _ => ⟨fun h => h.map id _ _ crossCap, fun h => h.map id _ _ capCross⟩)
 
+private theorem totalWeight_rightExtension (rows : Rows n) (cup : Bool) (source target : Vertex → Bool)
+    (targetColored : CutPermutation.Coloring (closedEdges rows) target)
+    (labels : ∀ x ∈ closedVertices (n+1) (rows.length+1), source x = target (projection n rows.length cup x)) :
+    totalWeight (closedComponents (rightExtension rows cup)) source =
+      totalWeight (componentsOf (targetVertices n rows.length cup) (closedEdges rows)) target := by
+  let es := closedEdges (rightExtension rows cup)
+  let fs := closedEdges rows
+  let xs := closedVertices (n+1) (rows.length+1)
+  let ys := targetVertices n rows.length cup
+  let f := projection n rows.length cup
+  have ex (e : Edge) (he : e ∈ es) : e.1 ∈ xs ∧ e.2 ∈ xs := by
+    simpa only [es, xs, extension_length] using closedEdges_endpoints he
+  have ey (e : Edge) (he : e ∈ fs) : e.1 ∈ ys ∧ e.2 ∈ ys :=
+    ⟨(target_mem ..).mpr (.inl (closedEdges_endpoints he).1), (target_mem ..).mpr (.inl (closedEdges_endpoints he).2)⟩
+  have liftEdge (e : Edge) (he : e ∈ fs) : Connected es e.1 e.2 := by
+    obtain ⟨x,hx,y,hy,eqx,eqy,path⟩ := target_edges_lift rows cup e he
+    rw [← eqx, ← eqy]
+    exact (connected_projection rows cup x hx).symm.trans
+      (path.trans (connected_projection rows cup y hy))
+  have rel (x : Vertex) (hx : x ∈ xs) (y : Vertex) (hy : y ∈ xs) :
+      Connected es x y ↔ Connected fs (f x) (f y) :=
+    ⟨fun h => h.map f es fs (extension_to_target_edges rows cup),
+      fun h => (connected_projection rows cup x hx).trans
+        ((h.map id fs es liftEdge).trans (connected_projection rows cup y hy).symm)⟩
+  rw [closedComponents, extension_length]
+  exact totalWeight_projection xs ys es fs (closedVertices_nodup _ _) (target_nodup _ _ _)
+    ex ey f (projection_vertices _ _ _) (projection_onto _ _ _) rel source target targetColored labels
+
 /-- In the vertical stabilization the old circle weights are retained
 and the new free circle contributes one additional label weight. -/
 theorem totalWeight_stabilize_vertical (rows : Rows n) (oldColor newColor : Vertex → Bool) (extra : Bool)
@@ -403,26 +431,11 @@ theorem totalWeight_stabilize_vertical (rows : Rows n) (oldColor newColor : Vert
       if x.2 = n+1 then extra else if x.1 = rows.length+1 then oldColor (0,x.2) else oldColor x) :
     totalWeight (closedComponents (rows.map widenRow ++ [(Fin.last n, .vertical)])) newColor =
       totalWeight (closedComponents rows) oldColor + labelWeight extra := by
-  let es := closedEdges (rightExtension rows false)
   let fs := closedEdges rows
   let xs := closedVertices (n+1) (rows.length+1)
   let ys := targetVertices n rows.length false
   let f := projection n rows.length false
   let targetColor : Vertex → Bool := fun x => if x.2 = n+1 then extra else oldColor x
-  have ex (e : Edge) (he : e ∈ es) : e.1 ∈ xs ∧ e.2 ∈ xs := by
-    simpa only [es, xs, extension_length] using closedEdges_endpoints he
-  have ey (e : Edge) (he : e ∈ fs) : e.1 ∈ ys ∧ e.2 ∈ ys :=
-    ⟨(target_mem ..).mpr (.inl (closedEdges_endpoints he).1), (target_mem ..).mpr (.inl (closedEdges_endpoints he).2)⟩
-  have liftEdge (e : Edge) (he : e ∈ fs) : Connected es e.1 e.2 := by
-    obtain ⟨x,hx,y,hy,eqx,eqy,path⟩ := target_edges_lift rows false e he
-    rw [← eqx, ← eqy]
-    exact (connected_projection rows false x hx).symm.trans
-      (path.trans (connected_projection rows false y hy))
-  have rel (x : Vertex) (hx : x ∈ xs) (y : Vertex) (hy : y ∈ xs) :
-      Connected es x y ↔ Connected fs (f x) (f y) :=
-    ⟨fun h => h.map f es fs (extension_to_target_edges rows false),
-      fun h => (connected_projection rows false x hx).trans
-        ((h.map id fs es liftEdge).trans (connected_projection rows false y hy).symm)⟩
   have targetSame {x : Vertex} (hx : x ∈ closedVertices n rows.length) : targetColor x = oldColor x := by
     have hc := (mem_closedVertices.mp hx).2
     exact ite_eq_right (by omega)
@@ -442,8 +455,7 @@ theorem totalWeight_stabilize_vertical (rows : Rows n) (oldColor newColor : Vert
     by_cases h : x.2 = n+1
     · simp [targetColor, f, projection, targetColumn, h]
     · by_cases hb : x.1 = rows.length+1 <;> simp [targetColor, f, projection, h, hb]
-  have weight := totalWeight_projection xs ys es fs (closedVertices_nodup _ _) (target_nodup _ _ _)
-    ex ey f (projection_vertices _ _ _) (projection_onto _ _ _) rel newColor targetColor targetColored target
+  have weight := totalWeight_rightExtension rows false newColor targetColor targetColored target
   have separated : componentsOf ys fs = closedComponents rows ++ [[(0,n+1)]] := by
     simp only [componentsOf, ys, fs, targetVertices, Bool.false_eq_true, ite_false, singletons,
       List.map_append, List.map_cons, List.map_nil]
@@ -457,8 +469,8 @@ theorem totalWeight_stabilize_vertical (rows : Rows n) (oldColor newColor : Vert
       exact ⟨fun eq => by have h := congrArg Prod.snd eq; dsimp at h; omega,
         fun eq => by have h := congrArg Prod.snd eq; dsimp at h; omega⟩
   rw [separated] at weight
-  change totalWeight (componentsOf (closedVertices (n+1) (rightExtension rows false).length) es) newColor = _
-  rw [extension_length, weight, totalWeight, List.map_append, List.sum_append]
+  change totalWeight (closedComponents (rightExtension rows false)) newColor = _
+  rw [weight, totalWeight, List.map_append, List.sum_append]
   have old : (List.map (blockWeight targetColor) (closedComponents rows)) =
       List.map (blockWeight oldColor) (closedComponents rows) := by
     apply List.map_congr_left
@@ -468,5 +480,20 @@ theorem totalWeight_stabilize_vertical (rows : Rows n) (oldColor newColor : Vert
     exact congrArg labelWeight (targetSame grid)
   rw [old]
   simp [totalWeight, blockWeight, targetColor]
+
+/-- The cap-cup resolution retains exactly the old circle weights. -/
+theorem totalWeight_stabilize_capCup (rows : Rows n) (oldColor newColor : Vertex → Bool)
+    (oldColored : CutPermutation.Coloring (closedEdges rows) oldColor)
+    (labels : ∀ x ∈ closedVertices (n+1) (rows.length+1), newColor x =
+      if x.2 = n+1 then oldColor (0,n) else if x.1 = rows.length+1 then oldColor (0,x.2) else oldColor x) :
+    totalWeight (closedComponents (rows.map widenRow ++ [(Fin.last n, .capCup)])) newColor =
+      totalWeight (closedComponents rows) oldColor := by
+  apply (totalWeight_rightExtension rows true newColor oldColor oldColored ?_).trans
+  · simp [targetVertices, closedComponents, componentsOf]
+  · intro x member
+    rw [labels x member]
+    by_cases column : x.2 = n+1
+    · simp [projection, targetColumn, column]
+    · by_cases bottom : x.1 = rows.length+1 <;> simp [projection, column, bottom]
 
 end Jones.StabilizationSmoothing

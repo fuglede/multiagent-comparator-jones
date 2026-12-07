@@ -4,14 +4,24 @@ namespace Jones.TwelveCrossing.PackedProfiles.P3243
 
 open AdjacentProjection
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 2000000
 set_option maxRecDepth 8192
 
-theorem batch0_checked : CheckedSigningEntries (batch0.map Prod.fst) :=
-  CheckedSigningEntries.of_signings (rows := batch0)
-    (by decide +kernel)
-    (by decide +kernel)
-    (by decide +kernel)
-    (by decide +kernel)
+private theorem signings0 :
+    batch0.all signingsChecked = true := by
+  decide +kernel
+
+private theorem matching0 :
+    batch0.all unreplayedChecked = true := by
+  decide +kernel
+
+theorem coverage3243Batch0 : signedCover (batch0.map Prod.fst) :=
+  signedCover_of_checkedUnreplayed signings0 matching0
+
+theorem hintsBatch0 : (batch0.map Prod.fst).all hintsChecked = true := by
+  decide +kernel
+
+theorem replayBatch0 : (batch0.map Prod.fst).all replayWordsChecked = true := by
+  decide +kernel
 
 end Jones.TwelveCrossing.PackedProfiles.P3243

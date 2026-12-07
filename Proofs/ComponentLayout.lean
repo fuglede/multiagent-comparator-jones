@@ -79,6 +79,27 @@ theorem LayoutEq.length_eq {cs ds : Components} (h : LayoutEq cs ds) : cs.length
 theorem LayoutEq.of_perm {cs ds : Components} (h : cs.Perm ds) : LayoutEq cs ds :=
   h.map bag
 
+theorem LayoutEq.cons {a b : List Vertex} {cs ds : Components}
+    (head : a.Perm b) (tail : LayoutEq cs ds) : LayoutEq (a :: cs) (b :: ds) := by
+  change (bag a :: layout cs).Perm (bag b :: layout ds)
+  rw [bag_eq head]
+  exact List.Perm.cons _ tail
+
+/-- Permutations within corresponding components preserve the layout. -/
+theorem LayoutEq.of_componentMap {cs : Components} {f g : List Vertex → List Vertex}
+    (h : ∀ c ∈ cs, (f c).Perm (g c)) : LayoutEq (cs.map f) (cs.map g) := by
+  apply List.Perm.of_eq
+  simp only [layout,List.map_map,Function.comp_def]
+  exact List.map_inj_left.mpr (fun c hc => bag_eq (h c hc))
+
+/-- Equivalent layouts have the same vertices, with multiplicity. -/
+theorem LayoutEq.flatten_perm {cs ds : Components} (h : LayoutEq cs ds) :
+    cs.flatten.Perm ds.flatten := by
+  apply Quotient.exact (s := bagSetoid)
+  change bag cs.flatten = bag ds.flatten
+  rw [bag_flatten,bag_flatten]
+  exact bagSum_perm h
+
 theorem LayoutEq.append {a b c d : Components} (h : LayoutEq a b) (k : LayoutEq c d) :
     LayoutEq (a ++ c) (b ++ d) := by
   simpa only [LayoutEq, layout, List.map_append] using List.Perm.append h k
@@ -129,18 +150,24 @@ theorem LayoutEq.advance (n r : Nat) (i : Fin n) (route : Routing)
     LayoutEq (advance n r i route cs) (advance n r i route ds) :=
   ((h.append (.refl _)).fold _).project _
 
-private def bagMap (f : Vertex → Vertex) (c : Bag) : Bag :=
-  Quotient.liftOn c (fun vs => bag (vs.map f)) (fun _ _ h => bag_eq (List.Perm.map f h))
+private theorem LayoutEq.map_components (f : List Vertex → List Vertex)
+    (preserves : ∀ {a b}, a.Perm b → (f a).Perm (f b)) {cs ds : Components} (h : LayoutEq cs ds) :
+    LayoutEq (cs.map f) (ds.map f) := by
+  let bagMap (b : Bag) : Bag := Quotient.liftOn b (fun c => bag (f c)) (fun _ _ hp => bag_eq (preserves hp))
+  have map_layout (a : Components) : layout (a.map f) = (layout a).map bagMap := by
+    simp only [layout,List.map_map]
+    rfl
+  change (layout (cs.map f)).Perm (layout (ds.map f))
+  rw [map_layout,map_layout]
+  exact List.Perm.map bagMap h
 
 theorem LayoutEq.map_vertices (f : Vertex → Vertex) {cs ds : Components} (h : LayoutEq cs ds) :
-    LayoutEq (cs.map (List.map f)) (ds.map (List.map f)) := by
-  have map_layout (a : Components) :
-      layout (a.map (List.map f)) = (layout a).map (bagMap f) := by
-    simp only [layout, List.map_map]
-    rfl
-  change (layout (cs.map (List.map f))).Perm (layout (ds.map (List.map f)))
-  rw [map_layout, map_layout]
-  exact List.Perm.map (bagMap f) h
+    LayoutEq (cs.map (List.map f)) (ds.map (List.map f)) :=
+  h.map_components _ (List.Perm.map f)
+
+theorem LayoutEq.flatMap_vertices (f : Vertex → List Vertex) {cs ds : Components} (h : LayoutEq cs ds) :
+    LayoutEq (cs.map (List.flatMap f)) (ds.map (List.flatMap f)) :=
+  h.map_components _ (List.Perm.flatMap_right f)
 
 /-- Adding already completed components has no effect on a row transition. -/
 theorem advance_append_empty (n r : Nat) (i : Fin n) (route : Routing)

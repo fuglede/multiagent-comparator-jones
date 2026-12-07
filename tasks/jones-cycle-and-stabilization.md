@@ -1,12 +1,12 @@
 ---
 id: jones-cycle-and-stabilization
 title: Verify cyclic and stabilization invariance of Jones coefficients
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [closure-permutation]
 created: 2026-12-05
 ---
@@ -37,5 +37,8 @@ The targeted build, task lint, and kernel replay of all six new proof
 modules passed. The three coefficient theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+The reviewed Lean proof landed at `c27c8f9`. [JonesHorizontalReflection.lean](../Proofs/JonesHorizontalReflection.lean)
+
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at c27c8f9

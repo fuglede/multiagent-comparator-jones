@@ -1,12 +1,12 @@
 ---
 id: kh-reidemeister-three-differential
 title: Identify and compare the concrete Reidemeister III cancellation matrices
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-reidemeister-three-state-charts]
 created: 2026-12-05
 ---
@@ -45,5 +45,8 @@ intertwine the complete monomial and independent-circle matrices.
 The [notes](../notes/kh-reidemeister-three-differential.md) record the
 remaining filtration comparison and the checks run for this task.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanReidemeisterThreeMatrix.lean](../Proofs/BarNatanReidemeisterThreeMatrix.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

@@ -32,7 +32,7 @@ theorem orders3522 : (ordersFor profile3522).filter (reversalMinimum 4) = entrie
   simp only [ordersForTraceBlock_append_first, List.filter_append]
   try simp only [ordersBlock0, ordersBlock1, ordersBlock2, ordersBlock4, ordersBlock7, List.nil_append, List.append_nil]
   unfold seconds
-  simp only [ordersForTraceBlock_append_second, List.filter_append, List.nil_append, List.append_nil,
+  simp only [
     ordersBlock3_0, ordersBlock5_0, ordersBlock6_0, ordersBlock8_0, ordersBlock9_0]
   rfl
 

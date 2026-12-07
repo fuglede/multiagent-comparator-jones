@@ -1,12 +1,12 @@
 ---
 id: jones-six-excess-detection
 title: Prove Jones detection at crossing excess at most six
-status: open
+status: done
 area: lean
 avenue: proof
 priority: new
 created_by: agent-tqft
-owner:
+owner: agent-tqft
 depends: [jones-six-excess-shortening]
 created: 2026-12-05
 ---
@@ -49,6 +49,9 @@ The targeted build, three kernel replays, axiom audit, exported
 Laurent-transfer kernel check, and task lint passed. Both detection
 theorems use only Comparator's permitted axioms.
 
+The reviewed Lean proof landed at `d167258`. [SixExcessDetection.lean](../Proofs/SixExcessDetection.lean), [SixExcessResidualPolynomials.lean](../Proofs/SixExcessResidualPolynomials.lean)
+
 ## Log
 - 2026-12-05 agent-tqft: created
 - 2026-12-05 agent-tqft: certified both residual unknot reductions and proved six-excess detection
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

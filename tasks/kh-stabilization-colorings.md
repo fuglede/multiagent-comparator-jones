@@ -1,12 +1,12 @@
 ---
 id: kh-stabilization-colorings
 title: Certify the right-stabilization contraction of the idempotent Bar–Natan cube
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-bar-natan-cube]
 created: 2026-12-05
 ---
@@ -51,5 +51,8 @@ and the next step. This comparison is in the idempotent basis. The
 filtration comparison needs the monomial formulas and quantum shifts
 for the vertical extension.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanStabilizationColors.lean](../Proofs/BarNatanStabilizationColors.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

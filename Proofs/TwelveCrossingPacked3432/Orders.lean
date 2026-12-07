@@ -31,9 +31,9 @@ theorem orders3432 : (ordersFor profile3432).filter (reversalMinimum 4) = entrie
     secondsChecked, thirdsChecked]
   unfold firsts
   simp only [ordersForTraceBlock_append_first, List.filter_append]
-  try simp only [ordersBlock0, List.nil_append, List.append_nil]
+  try simp only [ordersBlock0, List.nil_append]
   unfold seconds
-  simp only [ordersForTraceBlock_append_second, List.filter_append, List.nil_append, List.append_nil,
+  simp only [ordersForTraceBlock_append_second, List.filter_append, List.nil_append,
     ordersBlock1_0, ordersBlock1_1, ordersBlock2_0, ordersBlock2_1, ordersBlock3_0, ordersBlock3_1, ordersBlock4_0, ordersBlock4_1, ordersBlock5_0, ordersBlock5_1]
   rfl
 

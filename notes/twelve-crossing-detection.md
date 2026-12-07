@@ -1,5 +1,9 @@
 # Twelve-crossing Jones detection
 
+Lean proves that a knot closure with unit Jones polynomial is an unknot if it has a braid word of length at most twelve, at any width. The assembled theorem passed kernel replay with `propext`, `Classical.choice`, and `Quot.sound`. [Detection theorem](../Proofs/TwelveCrossingDetection.lean)
+
+## Width and separated cases
+
 `Proofs/TwelveCrossingReduction.lean` uses eleven-crossing detection as
 a premise to reduce twelve crossings to five strands. Every generator
 must occur at least twice, with four additional occurrences distributed
@@ -28,8 +32,8 @@ representative. It retains the full unit Jones hypothesis.
 
 The first 64 orders have 16 survivors under the integer evaluation.
 A bounded shortening search found reductions for eight of them.
-These are run results. The exhaustive signed check and the claims for
-the outstanding representatives remain open.
+These were run results. The exhaustive signed check and the claims for
+the outstanding representatives were pending at that stage.
 
 `unitAtTwoMod17_of_unitAtTwo` establishes a second necessary test.
 After one closure loop is removed, terms with an additional loop
@@ -110,10 +114,9 @@ The updated unsigned executable still returns 1,677 orders across
 35 profiles. Exact evaluation of the first 64 orders returned 16
 signed survivors. All 16 appear in the separately checked replay
 catalog of 3,927 words. This comparison used compiled Lean. The
-general signed coverage theorem still requires a kernel certificate.
+general signed coverage theorem still required a kernel certificate at that stage.
 
-The exhaustive twelve-crossing cover remains open. Its task definition
-depends on integration of the eleven-crossing theorem.
+The task definition depended on integration of the eleven-crossing theorem.
 
 ## Batched signings and the combined profile reduction
 
@@ -168,3 +171,17 @@ The reversal-filtered certificates for `[2, 3, 5, 2]` and `[2, 5, 3, 2]` cover 3
 ## Profiles with four crossings of the first generator
 
 The reversal-filtered covers for `[4, 4, 2, 2]` and `[4, 3, 3, 2]` contain 38 and 48 orders. Lean verifies the signed covers and the 24 and 104 replay entries. Six profiles remain in the combined twelve-crossing reduction. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
+
+## Pruning first projections by their leading zero run
+
+A symmetry-minimal order starts with a run of generator zero at least as long as every run in the cyclic first adjacent projection. Lean proves `ordersFor_eq_traceBlock_maximalRun`, which preserves the exact order list after filtering the first projections by this condition. The profiles `[3, 2, 5, 2]` and `[3, 2, 4, 3]` each use one first projection out of the three in the earlier enumeration.
+
+Each profile has 46 reversal-minimal orders. The certificates check 154 and 256 Markov replay entries, respectively. Lean verifies the combined reduction to four remaining profiles with only the permitted axioms. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
+
+## Profiles with four or five crossings of the second generator
+
+The certificates for `[3, 5, 2, 2]` and `[3, 4, 3, 2]` cover 66 and 121 reversal-minimal orders, respectively. Lean verifies the signed covers and the 14 and 316 replay entries. The combined reduction has two remaining profiles. [Remaining profiles](../Proofs/TwelveCrossingRemainingProfiles.lean)
+
+## Completion of the signed cover
+
+The final two profiles are `[3, 3, 3, 3]`, with 80 reversal-minimal orders and 356 replay entries, and `[2, 4, 4, 2]`, with 77 orders and 489 replay entries. Their order and signing batches check with the same verified filters and replay catalog. `remainingReversalProfiles_eq_nil` verifies that the complete list of 35 profiles has been covered. [Profile assembly](../Proofs/TwelveCrossingRemainingProfiles.lean)

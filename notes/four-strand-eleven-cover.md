@@ -85,6 +85,3 @@ enumeration. The final theorem combines the resulting cover with the
 It proves detection for all knot braids of word length at most eleven.
 The final axiom audit reports only `propext`, `Classical.choice`, and
 `Quot.sound`.
-
-The follow-up at twelve crossings is tracked in
-[the twelve-crossing notes](twelve-crossing-detection.md).

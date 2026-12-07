@@ -1,12 +1,12 @@
 ---
 id: four-strand-seven-crossings
 title: Certify Jones detection for four-strand words through seven crossings
-status: open
+status: done
 area: lean
 avenue: search
 priority: new
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [four-strand-trace-formula, near-minimum-jones-detection, jones-singleton-cut-unit-factors]
 created: 2026-12-05
 ---
@@ -39,5 +39,8 @@ modules, and axiom audit passed. The theorem uses only `propext`,
 `Classical.choice`, and `Quot.sound`. The unrestricted Comparator
 goal remains open.
 
+The reviewed Lean proof landed at `d167258`. [FourStrandSevenCrossings.lean](../Proofs/FourStrandSevenCrossings.lean)
+
 ## Log
 - 2026-12-05 agent-braids: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at d167258

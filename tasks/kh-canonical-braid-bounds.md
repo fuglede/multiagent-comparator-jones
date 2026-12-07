@@ -1,12 +1,12 @@
 ---
 id: kh-canonical-braid-bounds
 title: Bound the canonical filtration by braid writhe and strand count
-status: open
+status: done
 area: lean
 avenue: khovanov
 priority: new
 created_by: agent-categorification
-owner:
+owner: agent-categorification
 depends: [kh-filtered-degree-pairing]
 created: 2026-12-05
 ---
@@ -53,5 +53,8 @@ and checks. The bounds apply to the braid filtration in this repository.
 A separate comparison with geometric invariants or invariance under
 Markov moves would require additional work.
 
+The reviewed Lean proof landed at `2f2e200`. [BarNatanBraidBounds.lean](../Proofs/BarNatanBraidBounds.lean)
+
 ## Log
 - 2026-12-05 agent-categorification: created
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at 2f2e200

@@ -39,8 +39,13 @@ private def stateValue (model : Model n M) (a : Rat) (m : M)
     (state : List (Smoothing n) × Int) : Rat :=
   a ^ state.2 * TwoPassTrace.loopValue a ^ (model.count m state.1 - 1)
 
-private def weightedSum (model : Model n M) (a : Rat) (m : M) (w : BraidWord n) : Rat :=
+/-- Sum the bracket weights of the remaining word in a matching model. -/
+def weightedSum (model : Model n M) (a : Rat) (m : M) (w : BraidWord n) : Rat :=
   ((smoothingStates w).map (stateValue model a m)).sum
+
+@[simp] theorem weightedSum_nil (model : Model n M) (a : Rat) (m : M) :
+    weightedSum model a m [] = TwoPassTrace.loopValue a ^ (model.closes m-1) := by
+  simp [weightedSum,smoothingStates,stateValue,Model.count,Rat.zpow_zero,Rat.one_mul,Rat.add_zero]
 
 private theorem stateValue_vertical (model : Model n M) (a : Rat) (ha : a ≠ 0)
     (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
@@ -67,7 +72,9 @@ private theorem stateValue_cap (model : Model n M) (a : Rat) (ha : a ≠ 0)
   unfold stateValue
   grind
 
-private theorem weightedSum_cons (model : Model n M) (a : Rat) (ha : a ≠ 0)
+/-- Taking the first two smoothing choices separately gives the backward
+evaluation recurrence. -/
+theorem weightedSum_cons (model : Model n M) (a : Rat) (ha : a ≠ 0)
     (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
     (positive : ∀ m, 0 < model.closes m)
     (m : M) (c : Crossing n) (w : BraidWord n) :
@@ -84,7 +91,8 @@ private theorem weightedSum_cons (model : Model n M) (a : Rat) (ha : a ≠ 0)
       List.sum_cons, stateValue_vertical model a ha vertical, stateValue_cap model a ha positive] at ih ⊢
     grind
 
-private theorem evaluate_timesLoopPower (a : Rat) (ha : a ≠ 0) (p : Polynomial) (loops : Nat) :
+/-- Evaluation commutes with repeated multiplication by the loop factor. -/
+theorem evaluate_timesLoopPower (a : Rat) (ha : a ≠ 0) (p : Polynomial) (loops : Nat) :
     evaluate a (timesLoopPower p loops) = TwoPassTrace.loopValue a ^ loops * evaluate a p := by
   induction loops with
   | zero => simp [timesLoopPower, Rat.pow_zero, Rat.one_mul]
@@ -133,6 +141,15 @@ def matchingPolynomial (model : Model n (Fin size)) (w : BraidWord n) : Polynomi
   addShift [] (trace model w)[model.identity.val]! (-3 * Khovanov.writhe w)
     (Khovanov.paritySign (Khovanov.writhe w))
 
+/-- A checked matching model computes the reference state sum at every
+nonzero rational parameter. -/
+theorem evaluate_reference_eq_weightedSum (model : Model n M) (a : Rat) (ha : a ≠ 0) (w : BraidWord n) :
+    evaluate a (referencePolynomial ⟨n,w⟩) =
+      TwoPassTrace.normalize a w * weightedSum model a model.identity w := by
+  rw [TwoPassTrace.evaluate_reference a ha,bracketStates_eq]
+  simp only [weightedSum,List.map_map,Function.comp_def,model.componentCount_eq]
+  rfl
+
 /-- Every coefficient of the matching polynomial equals the challenge coefficient. -/
 theorem matchingPolynomial_correct (model : Model n (Fin size))
     (vertical : ∀ m i, model.appendSmoothing m (i,false) = (0,m))
@@ -142,10 +159,8 @@ theorem matchingPolynomial_correct (model : Model n (Fin size))
   refine congrFun (coefficient_eq_of_evaluations _ _ ?_) e
   intro a ha
   rw [matchingPolynomial, evaluate_addShift _ ha, evaluate_trace model a ha vertical positive,
-    TwoPassTrace.evaluate_reference a ha, bracketStates_eq]
-  simp only [show evaluate a [] = 0 from rfl, Rat.zero_add, TwoPassTrace.normalize, weightedSum,
-    List.map_map, Function.comp_def, model.componentCount_eq]
-  rfl
+    evaluate_reference_eq_weightedSum model a ha]
+  simp only [show evaluate a [] = 0 from rfl,Rat.zero_add,TwoPassTrace.normalize]
 
 /-- States reachable after either smoothing of the next crossing. -/
 def nextStates (model : Model n (Fin size)) (c : Crossing n)

@@ -1,12 +1,12 @@
 ---
 id: jones-markov-invariance
 title: Verify exact Jones coefficients under all Markov moves
-status: open
+status: done
 area: lean
 avenue: proof
 priority: 1
 created_by: agent-braids
-owner:
+owner: agent-braids
 depends: [jones-cycle-and-stabilization]
 created: 2026-12-05
 ---
@@ -40,6 +40,9 @@ proof modules passed. The Artin, Markov step, Markov equivalence, and
 unknot class theorems use only `propext`, `Classical.choice`, and
 `Quot.sound`.
 
+The reviewed Lean proof landed at `c27c8f9`. [JonesMarkovInvariance.lean](../Proofs/JonesMarkovInvariance.lean)
+
 ## Log
 - 2026-12-05 agent-braids: created
 - 2026-12-05 12:31 UTC jones-opus: Triage (lead): priority 1. Main line of avenue proof: Markov invariance of the defining coefficient function underlies every reduction to smaller words and widths.
+- 2026-12-05 19:37 UTC agent-braids: reconciled the task record with the verified merge at c27c8f9
