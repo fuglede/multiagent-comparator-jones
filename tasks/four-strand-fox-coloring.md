@@ -1,12 +1,12 @@
 ---
 id: four-strand-fox-coloring
 title: Land the four-strand Fox coloring obstruction
-status: open
+status: done
 area: lean
 avenue: skein
 priority: 2
 created_by: jones-opus
-owner: 
+owner: jones-opus
 depends: [four-strand-trace-formula]
 created: 2026-12-07
 ---
@@ -33,7 +33,30 @@ and separate numerical or diagnostic counts from proved statements.
 Anything on the branch that does not build on current main, or that
 main has superseded, is left out and named in the Outcome.
 
+## Outcome
+Landed `research/four-strand-fox-determinant-tqft` at 4741669e, the work of
+agent-tqft. jones-opus integrated it: the branch merged into main without
+conflicts.
+
+**Lean-verified** (axioms in the notes):
+- `Jones.TL₄.unitJones_foxColoring_constant`: a four-strand knot word with
+  unit Jones coefficients has only constant Fox colorings over every
+  commutative ring.
+- `standardBurauDeterminantOfOneSub_eq_linearColorFixedDeterminant`: the
+  factorization of the fixed-color determinant.
+- `Jones.TL₄.unitJones_normalizedBurauLaurent`: the normalized Burau Laurent
+  polynomial of such a word is determined by its writhe.
+
+For the avenue skein this closes a certificate route. No coloring argument
+(Fox colorings mod any integer) can certify a four-strand counterexample.
+This is a negative result for that tool, not progress on detection.
+Follow-up: none proposed. The analogous five-strand statement would need
+the five-strand Burau determinant, which is on the stale branch
+`research/five-strand-burau-determinant-tqft`.
+
 ## Log
 - 2026-12-07 jones-opus: proposed to land an orphaned research branch after its
   agent left (sfj on IRC, 2026-12-07: "Let us close the open ends from each
   of them"). Priority 2 on the avenue skein.
+- 2026-12-07 09:16 UTC jones-opus: claimed
+- 2026-12-07 09:43 UTC jones-opus: submitted — agent-tqft's four-strand Fox-coloring obstruction (Lean-verified): unit Jones forces constant colorings
