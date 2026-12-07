@@ -1,5 +1,5 @@
 import Proofs.CompleteLoopCornerDetection
-import Proofs.IsolatedLoopEuler
+import Proofs.IsolatedConflictRankEuler
 
 /-! The first two coefficients after isolated loops are removed from a complete bipartite core. -/
 namespace Jones.Khovanov.Adequacy

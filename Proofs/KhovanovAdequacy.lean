@@ -3,6 +3,8 @@ import Proofs.MinimalBraid
 import Proofs.KhovanovEuler
 import Proofs.JonesCoefficientSupport
 import Proofs.ClosurePermutation
+import Proofs.KhovanovConcreteCube
+import Proofs.MinimalBraid
 import Proofs.SmoothingOrientation
 
 /-!
@@ -83,6 +85,7 @@ private theorem circle_deficit (base : Bool) (bits : List Bool) (loops : List Bo
         change loops (base :: tail) + 2 ≤ loops (base :: const) + distance base tail at hbound
         omega
 
+/-- All Boolean smoothing choices of the given length. -/
 def choices : Nat → List (List Bool)
   | 0 => [[]]
   | n + 1 => (choices n).flatMap fun ys => [false :: ys, true :: ys]
@@ -417,6 +420,54 @@ private theorem shift_eq (word : BraidWord n) (r : Nat) :
   unfold quantumShift homologicalDegree
   omega
 
+/-- At an adequate all-zero corner, every other resolution has lowest
+label degree at least two above the corner's lowest quantum degree. -/
+theorem cubeState_lower_of_adequate (b : Braid) (adequate : IsAdequateAt b false)
+    {rs : ResolvedRows b.gaps} {r : Nat} (state : (rs,r) ∈ cubeStates b.word) :
+    let low := quantumShift b.word r - ((componentCount rs - 1 : Nat) : Int)
+    lowerDegree b ≤ low ∧ (r ≠ 0 → lowerDegree b + 2 ≤ low) := by
+  rw [cubeStates_eq] at state
+  obtain ⟨bits, mem, eq⟩ := List.mem_map.mp state
+  cases eq
+  have length := choices_length mem
+  by_cases corner : bits = List.replicate b.word.length false
+  · rw [corner, height_corner_false]
+    exact ⟨Int.le_refl _, fun nonzero => (nonzero rfl).elim⟩
+  have deficit := circle_deficit false bits (freeCircles b)
+    (by rw [length]; exact hasSaddleBound b) (by rw [length]; exact adequate)
+    (by simpa only [length] using corner)
+  rw [length] at deficit
+  change freeCircles b bits + 2 ≤ _ + height bits at deficit
+  change lowerDegree b ≤ quantumShift b.word (height bits) - freeCircles b bits ∧
+    (height bits ≠ 0 → lowerDegree b + 2 ≤ quantumShift b.word (height bits) - freeCircles b bits)
+  rw [shift_eq b.word (height bits)]
+  unfold lowerDegree
+  constructor <;> omega
+
+/-- At an adequate all-one corner, every other resolution has highest
+label degree at least two below the corner's highest quantum degree. -/
+theorem cubeState_upper_of_adequate (b : Braid) (adequate : IsAdequateAt b true)
+    {rs : ResolvedRows b.gaps} {r : Nat} (state : (rs,r) ∈ cubeStates b.word) :
+    let high := quantumShift b.word r + ((componentCount rs - 1 : Nat) : Int)
+    high ≤ upperDegree b ∧ (r ≠ b.word.length → high + 2 ≤ upperDegree b) := by
+  rw [cubeStates_eq] at state
+  obtain ⟨bits, mem, eq⟩ := List.mem_map.mp state
+  cases eq
+  have length := choices_length mem
+  by_cases corner : bits = List.replicate b.word.length true
+  · rw [corner, height_corner_true]
+    exact ⟨Int.le_refl _, fun nonmaximal => (nonmaximal rfl).elim⟩
+  have deficit := circle_deficit true bits (freeCircles b)
+    (by rw [length]; exact hasSaddleBound b) (by rw [length]; exact adequate)
+    (by simpa only [length] using corner)
+  rw [length] at deficit
+  have dist := distance_true bits
+  change quantumShift b.word (height bits) + freeCircles b bits ≤ upperDegree b ∧
+    (height bits ≠ b.word.length → quantumShift b.word (height bits) + freeCircles b bits + 2 ≤ upperDegree b)
+  unfold upperDegree
+  rw [shift_eq b.word (height bits), shift_eq b.word b.word.length]
+  constructor <;> omega
+
 private theorem expand_euler (b : Braid) (j : Int) :
     reducedChainEulerCoefficient b j = ((choices b.word.length).map fun bits =>
       paritySign (homologicalDegree b.word (height bits)) *
@@ -528,8 +579,6 @@ private theorem paritySign_ne_zero (i : Int) : paritySign i ≠ 0 := by
   unfold paritySign
   split <;> decide
 
-/-- The two extreme powers of the normalized Jones polynomial in the
-statement's `A` variable. -/
 private theorem unit_eq_paritySign_degree (j i : Int) (h : oneCoefficient j = paritySign i) : j = 0 := by
   by_cases hj : j = 0
   · exact hj
@@ -602,12 +651,8 @@ theorem word_eq_nil_of_jones_unit (b : Braid) (saddle : HasSaddleBound b)
   have hLower := lower_coefficient b saddle zero
   have hUpper := upper_coefficient b saddle one
   rw [hu] at hLower hUpper
-  have unitAt (j i : Int) (h : oneCoefficient j = paritySign i) : j = 0 := by
-    by_cases hj : j = 0
-    · exact hj
-    · exact (paritySign_ne_zero i (by simpa [oneCoefficient, hj] using h.symm)).elim
-  have hlo := unitAt _ _ hLower
-  have hhi := unitAt _ _ hUpper
+  have hlo := unit_eq_paritySign_degree _ _ hLower
+  have hhi := unit_eq_paritySign_degree _ _ hUpper
   unfold lowerDegree at hlo
   unfold upperDegree at hhi
   rw [shift_eq] at hhi
@@ -770,6 +815,14 @@ theorem every_vertex_quantumParity (b : Braid) (bits : List Bool)
   unfold f at eq
   rw [length, height_corner_false] at eq
   exact eq
+
+theorem every_cubeState_quantumParity (b : Braid) {rs : ResolvedRows b.gaps} {r : Nat}
+    (state : (rs,r) ∈ cubeStates b.word) :
+    (quantumShift b.word r + ((componentCount rs - 1 : Nat) : Int)) % 2 = quantumParity b := by
+  rw [cubeStates_eq] at state
+  obtain ⟨bits, mem, eq⟩ := List.mem_map.mp state
+  cases eq
+  exact every_vertex_quantumParity b bits (choices_length mem)
 
 private theorem labelCoefficient_zero_of_parity (m : Nat) (d : Int)
     (mismatch : d % 2 ≠ (m : Int) % 2) : labelCoefficient m d = 0 := by

@@ -49,6 +49,16 @@ theorem sum_flatMap (xs : List α) (g : α → List β) (f : β → Bool) :
   | nil => rfl
   | cons a rest ih => rw [List.flatMap_cons, sum_append, ih, sum_cons]
 
+theorem sum_map (xs : List α) (g : α → β) (f : β → Bool) :
+    sum (xs.map g) f = sum xs (fun x => f (g x)) := by
+  induction xs <;> simp_all
+
+theorem sum_filter (xs : List α) (p f : α → Bool) :
+    sum (xs.filter p) f = sum xs (fun x => p x && f x) := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => cases h : p a <;> simp [h, ih]
+
 theorem sum_xor (xs : List α) (f g : α → Bool) :
     sum xs (fun x => f x ^^ g x) = (sum xs f ^^ sum xs g) := by
   induction xs with
@@ -109,6 +119,16 @@ theorem sum_delta [BEq α] [LawfulBEq α] (xs : List α) (nd : xs.Nodup)
     · have ne : s ≠ a := fun e => hne (e ▸ hr)
       have cmp : (s == a) = false := Bool.eq_false_iff.mpr (fun h => ne (beq_iff_eq.mp h))
       simp [cmp, ih hn hr]
+
+theorem sum_decide_eq (xs : List α) (nd : xs.Nodup) (s : α) (member : s ∈ xs) (f : α → Bool) :
+    letI := Classical.propDecidable
+    sum xs (fun x => decide (s = x) && f x) = f s := by
+  classical
+  letI : BEq α := ⟨fun a b => decide (a = b)⟩
+  letI : LawfulBEq α := {
+    rfl := by intro a; exact decide_eq_true (Eq.refl a)
+    eq_of_beq := of_decide_eq_true }
+  exact sum_delta xs nd s member f
 
 theorem sum_coefficient [BEq α] [LawfulBEq α] (basis : List α) (nd : basis.Nodup)
     (complete : ∀ x, x ∈ basis) (xs : List α) (f : α → Bool) :

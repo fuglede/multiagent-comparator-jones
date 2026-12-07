@@ -92,7 +92,7 @@ theorem coefficient_eq (c : FiniteComplex) (s t : c.Index) :
     c.coefficient s t = c.differential.d (basis s) t :=
   c.columns_correct s t
 
-private theorem basis_supported [DecidableEq α] (grade : α → γ) (s : α) :
+theorem basis_supported [DecidableEq α] (grade : α → γ) (s : α) :
     supportedIn grade (grade s) (basis s) := by
   intro t h
   have ne : s ≠ t := fun ht => h (congrArg grade ht.symm)
@@ -202,6 +202,11 @@ theorem differential_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodu
   rw [d.map_scale]
   rfl
 
+theorem differential_eq_zero_of_columns_zero (c : FiniteComplex) (d : Complex c.Index)
+    (columns : ∀ s t, d.d (basis s) t = false) (v : Vector c.Index) : d.d v = zero := by
+  funext t
+  simp [differential_columns c.nodes c.nodup c.complete d v t, columns, zero]
+
 /-- An additive Boolean-valued functional is determined by its values on the basis. -/
 theorem evaluate_columns [DecidableEq α] (nodes : List α) (nd : nodes.Nodup)
     (complete : ∀ s, s ∈ nodes) (evaluate : Vector α → Bool)
@@ -278,14 +283,6 @@ private theorem lookup_sparseColumn [DecidableEq α] (support : List α) (entry 
       exact hit (same ▸ (List.mem_filter.mp selected).2)
     rw [miss, Option.getD_none, Bool.eq_false_iff.mpr hit]
 
-private theorem extend_basis_of_survivor (c : FiniteComplex) (e : Entry c.differential)
-    (s : e.Surviving) : e.extend (basis s) = basis s.val := by
-  funext t
-  by_cases ht : t ≠ e.source ∧ t ≠ e.target
-  · simp [Entry.extend, basis, ht, Subtype.ext_iff]
-  · have ne : s.val ≠ t := fun h => ht (h ▸ s.property)
-    simp [Entry.extend, basis, ht, ne]
-
 private theorem pivot_degree (c : FiniteComplex) (e : Entry c.differential) :
     c.degree e.target = up (c.degree e.source) :=
   c.degree_of_nonzero ((c.coefficient_eq e.source e.target).trans e.nonzero)
@@ -297,9 +294,9 @@ private def updatedEntry (c : FiniteComplex) (e : Entry c.differential)
 private theorem updatedEntry_correct (c : FiniteComplex) (e : Entry c.differential)
     (s t : e.Surviving) :
     updatedEntry c e s t = e.reduced.d (basis s) t := by
-  rw [e.reduced_apply, extend_basis_of_survivor c e]
+  rw [e.reduced_coefficient]
   unfold updatedEntry
-  simp only [Entry.restrict, add, scale, c.coefficient_eq]
+  simp only [c.coefficient_eq]
 
 private def updateColumn (c : FiniteComplex) (e : Entry c.differential)
     (pivot column : List (c.Index × Bool)) : List (e.Surviving × Bool) :=
@@ -394,6 +391,11 @@ theorem remove_length (c : FiniteComplex) (e : Entry c.differential) :
     (c.remove e).nodes.length + 2 = c.nodes.length :=
   e.remaining_length c.nodes c.nodup (c.complete e.source) (c.complete e.target)
 
+theorem remove_coefficient (c : FiniteComplex) (e : Entry c.differential) (s t : e.Surviving) :
+    (c.remove e).coefficient s t = (c.coefficient s.val t.val ^^
+      (c.coefficient s.val e.target && c.coefficient e.source t.val)) :=
+  (c.remove e).coefficient_eq s t |>.trans (updatedEntry_correct c e s t).symm
+
 theorem remove_euler (c : FiniteComplex) (e : Entry c.differential) (q : Int) :
     rankEulerCoefficient (c.remove e).degreeTable q = rankEulerCoefficient c.degreeTable q :=
   e.remaining_euler c.nodes c.nodup (c.complete e.source) (c.complete e.target)
@@ -427,10 +429,17 @@ theorem fromHomology_preserves_degree (c : FiniteComplex) (e : Entry c.different
 
 end FiniteComplex
 
+/-- The sequence of pivots used to reach a reduced finite complex. -/
+inductive PivotPath : FiniteComplex → FiniteComplex → Type 1 where
+  | refl (c : FiniteComplex) : PivotPath c c
+  | step {c rest : FiniteComplex} (e : Entry c.differential) (tail : PivotPath (c.remove e) rest) :
+      PivotPath c rest
+
 /-- A zero-differential complex equipped with the graded homology
 comparison and Euler certificate for the original complex. -/
 structure NormalForm (input : FiniteComplex) where
   terminal : FiniteComplex
+  path : PivotPath input terminal
   zeroDifferential : ∀ v, terminal.differential.d v = zero
   lift : terminal.differential.Homology → input.differential.Homology
   lower : input.differential.Homology → terminal.differential.Homology
@@ -451,6 +460,7 @@ def reduceWithin (fuel : Nat) (c : FiniteComplex)
   match h : c.findPivot with
   | none =>
     { terminal := c
+      path := .refl c
       zeroDifferential := c.differential_eq_zero_of_no_pivot h
       lift := id
       lower := id
@@ -469,6 +479,7 @@ def reduceWithin (fuel : Nat) (c : FiniteComplex)
     | k + 1 =>
       let tail := reduceWithin k (c.remove e) (by have size := c.remove_length e; omega)
       { terminal := tail.terminal
+        path := .step e tail.path
         zeroDifferential := tail.zeroDifferential
         lift := fun x => e.onHomology (tail.lift x)
         lower := fun x => tail.lower (e.fromHomology x)

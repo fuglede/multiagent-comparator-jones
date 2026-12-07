@@ -13,12 +13,9 @@ namespace Jones.Khovanov.BarNatanBasisChange
 open ComponentGraph ResolutionComponents ChainBasis ConcreteCube Pivot
 open Linearization (sum sum_swap sum_and_left sum_and_right sum_congr sum_coefficient)
 
-private theorem sum_labeling_attach (cs : Components) (f : Labeling → Bool) :
+theorem sum_labeling_attach (cs : Components) (f : Labeling → Bool) :
     sum (labelings cs).attach (fun l => f l.val) = sum (labelings cs) f := by
-  have mapSum {α : Type} (xs : List α) (g : α → Labeling) :
-      sum (xs.map g) f = sum xs (fun x => f (g x)) := by
-    induction xs <;> simp_all
-  rw [← mapSum]
+  rw [← Linearization.sum_map]
   simp only [show (labelings cs).attach.map Subtype.val = labelings cs from
     (List.attach_map_val (f := id) (l := labelings cs)).trans (List.map_id _)]
 
@@ -80,5 +77,10 @@ theorem changeCube_add {word : BraidWord n} (u v : Vector (State word)) :
     changeCube (add u v) = add (changeCube u) (changeCube v) := by
   funext t
   simp only [changeCube, changeResolution, add, Bool.and_xor_distrib_right, Linearization.sum_xor]
+
+@[simp] theorem changeCube_zero (word : BraidWord n) :
+    changeCube (zero : Vector (State word)) = zero := by
+  funext t
+  simp [changeCube, changeResolution, zero]
 
 end Jones.Khovanov.BarNatanBasisChange

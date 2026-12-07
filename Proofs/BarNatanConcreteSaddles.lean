@@ -56,7 +56,7 @@ theorem deformed_expansion (i : Fin word.length) (s t : State word)
   rw [ordinary]
   simp only [localCoefficient, allowedWith, deformedRule_expansion, Bool.and_xor_distrib_right]
 
-private theorem localCoefficient_iff (rule : Bool → Bool → Bool → Bool → Bool → Bool)
+theorem localCoefficient_iff (rule : Bool → Bool → Bool → Bool → Bool → Bool)
     (i : Fin word.length) (s t : State word) :
     localCoefficient rule i s t = true ↔
       (∀ x, BraidFaceQuotient.outsideSaddle (graph (orientedRows word s.bits))
@@ -67,7 +67,7 @@ private theorem localCoefficient_iff (rule : Bool → Bool → Bool → Bool →
     (fun x hx => (s.padding x (by simpa [rows] using hx)).trans
       (t.padding x (by simpa [rows] using hx)).symm)
 
-private theorem orientedRows_raised (i : Fin word.length) (s t : State word)
+theorem orientedRows_raised (i : Fin word.length) (s t : State word)
     (enabled : s.bits i = false) (raised : t.bits = raise s.bits i) :
     orientedRows word t.bits = (orientedRows word s.bits).set i.val
       ((atCrossing word s.bits i).1, !(atCrossing word s.bits i).2) := by

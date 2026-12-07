@@ -71,6 +71,17 @@ def extendWith (rule : Bool → Bool → Bool → Bool → Bool → Bool)
     (v : Vector (State word)) (t : State word) : Bool :=
   sum (states word) fun s => sum (List.finRange word.length) fun i => v s && edgeCoefficient rule i s t
 
+theorem extendWith_basis [DecidableEq (State word)]
+    (rule : Bool → Bool → Bool → Bool → Bool → Bool) (s t : State word) :
+    extendWith rule (basis s) t = sum (List.finRange word.length) (fun i => edgeCoefficient rule i s t) := by
+  unfold extendWith
+  have entry (a : State word) : basis s a = coefficient [s] a := by
+    apply Bool.eq_iff_iff.mpr
+    simp [basis, coefficient]
+  simp only [sum_and_left, entry]
+  rw [sum_coefficient (states word) (states_nodup word) mem_states]
+  simp
+
 theorem extendWith_ordinary (v : Vector (State word)) :
     extendWith saddleRule v = extend (states word) (cubeSteps word).differential v := by
   funext t
