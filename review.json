@@ -1,7 +1,12 @@
 {
   "tip": "1a479b350016c48e38be86b39f37414ca04f4d00",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "The lead triage changes only the task priority and log. The previously checked finite saddle enumeration, square-zero transfer, bidegree, and Euler basis comparison are unchanged. Task lint, the targeted build, and kernel replay passed at the current tip.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The task is already done on main. This exact proposal still sets its status to open, and a merge-tree check against 2cc8106c conflicts in tasks/kh-concrete-braid-cube.md. Retire this superseded proposal while retaining the landed outcome and review history.",
+  "notes": [
+    [
+      "tasks/kh-concrete-braid-cube.md:4",
+      "The landed task has status done."
+    ]
+  ]
 }
