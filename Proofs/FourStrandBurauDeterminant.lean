@@ -11,6 +11,10 @@ vanishes at `t = -1`, so the direct argument uses regular rational parameters.
 
 For a unit-Jones knot, the two loop-weighted trace equations at reciprocal
 parameters eliminate the folded trace and determine `det (I - B)` from writhe.
+
+For the linear coloring action, the geometric sum of the four position
+weights relates the reduced Burau determinant to a matrix of fixed-color
+equations. This matrix is defined even when the geometric sum vanishes.
 -/
 
 namespace Jones.TL₄
@@ -19,7 +23,7 @@ open Lean.Grind
 
 private abbrev M₃ := Fin 3 → Column3 Rat
 
-private def dot3 (a b : Column3 Rat) : Rat := a 0*b 0+a 1*b 1+a 2*b 2
+private def dot3 {K : Type} [CommRing K] (a b : Column3 K) : K := a 0*b 0+a 1*b 1+a 2*b 2
 private def applyMatrix (m : M₃) (u : Column3 Rat) : Column3 Rat := fun i => dot3 (m i) u
 private def mulMatrix (m n : M₃) : M₃ := fun i j => applyMatrix m (fun k => n k j) i
 private def identityMatrix : M₃ := fun i j => if i = j then 1 else 0
@@ -75,10 +79,10 @@ private theorem scale_scale (q r : Rat) (m : M₃) : scaleMatrix q (scaleMatrix 
   funext i j
   simp [scaleMatrix, Rat.mul_assoc]
 
-private def cross3 (u v : Column3 Rat) (i : Fin 3) : Rat :=
+private def cross3 {K : Type} [CommRing K] (u v : Column3 K) (i : Fin 3) : K :=
   if i = 0 then u 1*v 2-u 2*v 1 else if i = 1 then u 2*v 0-u 0*v 2 else u 0*v 1-u 1*v 0
 
-private def wedge₃ (m : M₃) (i j : Fin 3) : Rat :=
+private def wedge₃ {K : Type} [CommRing K] (m : Fin 3 → Column3 K) (i j : Fin 3) : K :=
   if j = 0 then cross3 (fun k => m k 1) (fun k => m k 2) i
   else if j = 1 then cross3 (fun k => m k 2) (fun k => m k 0) i
   else cross3 (fun k => m k 0) (fun k => m k 1) i
@@ -204,7 +208,7 @@ theorem standardBurauSecondCoefficient_reciprocal (t : Rat) (ht : t ≠ 0) (hne 
   have traceEq : traceMatrix a = z*traceMatrix b := by grind
   simpa only [a,b,z,standardBurauSecondCoefficient,trace_wordMat] using traceEq
 
-private def det₃ (m : M₃) : Rat := dot3 (fun i => m i 0) (fun i => wedge₃ m i 0)
+private def det₃ {K : Type} [CommRing K] (m : Fin 3 → Column3 K) : K := dot3 (fun i => m i 0) (fun i => wedge₃ m i 0)
 
 private theorem det_generator_mul (t : Rat) (ht : t ≠ 0) (c : Crossing 3) (m : M₃) :
     det₃ (mulMatrix (genMat t t⁻¹ c) m) = (-t)^c.sign.exponent * det₃ m := by
@@ -601,5 +605,324 @@ theorem unitJones_burauDeterminant_unknot_formula_iff_small_writhe
     exact Rat.mul_pos (by decide) (Rat.zpow_pos (by decide))
   · rintro ⟨low, high⟩ t ht regular
     exact unitJones_burauDeterminant_of_small_writhe t ht regular w knot unit low high
+
+
+section LinearColoring
+
+/-- One step of linear coloring on the four ordered strand positions.
+At `t = ti = -1` this is the usual Fox coloring step. -/
+def linearColorCrossing {K : Type} [CommRing K] (t ti : K) (c : Crossing 3)
+    (u : Fin 4 → K) : Fin 4 → K := fun j =>
+  let left : Fin 4 := c.index.castSucc
+  let right : Fin 4 := c.index.succ
+  if j = left then
+    match c.sign with
+    | .positive => (1-t)*u left+t*u right
+    | .negative => u right
+  else if j = right then
+    match c.sign with
+    | .positive => u left
+    | .negative => ti*u left+(1-ti)*u right
+  else u j
+
+/-- Apply the local coloring equations in the order of the braid word. -/
+def linearColorWord {K : Type} [CommRing K] (t ti : K) :
+    BraidWord 3 → (Fin 4 → K) → Fin 4 → K
+  | [], u => u
+  | c::w, u => linearColorWord t ti w (linearColorCrossing t ti c u)
+
+/-- Successive differences of the four colors. -/
+def colorDifferences {K : Type} [CommRing K] (u : Fin 4 → K) : Column3 K := fun i =>
+  u i.castSucc-u i.succ
+
+private theorem colorDifferences_crossing (t ti : Rat) (c : Crossing 3) (u : Fin 4 → Rat) :
+    colorDifferences (linearColorCrossing t ti c u) =
+      applyMatrix (transposeMatrix (genMat t ti c)) (colorDifferences u) := by
+  funext i
+  obtain ⟨index, sign⟩ := c
+  rcases fin_three i with rfl | rfl | rfl <;>
+    rcases fin_three index with rfl | rfl | rfl <;> cases sign <;>
+    simp [colorDifferences, linearColorCrossing, applyMatrix, transposeMatrix, dot3,
+      genMat, burauGenerator, supported, Fin.castSucc, Fin.succ, Fin.castAdd] <;> grind
+
+private theorem transpose_mul (a b : M₃) :
+    transposeMatrix (mulMatrix a b) = mulMatrix (transposeMatrix b) (transposeMatrix a) := by
+  funext i j
+  simp only [transposeMatrix, mulMatrix, applyMatrix, dot3]
+  grind
+
+private theorem transpose_identity : transposeMatrix identityMatrix = identityMatrix := by
+  funext i j
+  simp [transposeMatrix, identityMatrix, eq_comm]
+
+private theorem colorDifferences_word (t ti : Rat) (w : BraidWord 3) (u : Fin 4 → Rat) :
+    colorDifferences (linearColorWord t ti w u) =
+      applyMatrix (transposeMatrix (wordMat t ti w)) (colorDifferences u) := by
+  induction w generalizing u with
+  | nil => simp only [linearColorWord, wordMat, transpose_identity, apply_identity]
+  | cons c w ih =>
+    rw [linearColorWord, ih, colorDifferences_crossing, wordMat, transpose_mul, apply_matrix_mul]
+
+private def colorWeight (t : Rat) (u : Fin 4 → Rat) : Rat :=
+  u 0+t*u 1+t*t*u 2+t*t*t*u 3
+
+private theorem colorWeight_crossing (t ti : Rat) (inv : t*ti = 1) (c : Crossing 3)
+    (u : Fin 4 → Rat) : colorWeight t (linearColorCrossing t ti c u) = colorWeight t u := by
+  obtain ⟨index, sign⟩ := c
+  rcases fin_three index with rfl | rfl | rfl <;> cases sign <;>
+    simp [colorWeight, linearColorCrossing, Fin.castSucc, Fin.succ, Fin.castAdd] <;> grind
+
+private theorem colorWeight_word (t ti : Rat) (inv : t*ti = 1) (w : BraidWord 3)
+    (u : Fin 4 → Rat) : colorWeight t (linearColorWord t ti w u) = colorWeight t u := by
+  induction w generalizing u with
+  | nil => rfl
+  | cons c w ih => rw [linearColorWord, ih, colorWeight_crossing t ti inv]
+
+private theorem colorWeight_in_differences (t : Rat) (u : Fin 4 → Rat) :
+    colorWeight t u = colorDifferences u 0+(1+t)*colorDifferences u 1+
+      (1+t+t*t)*colorDifferences u 2+(1+t)*(1+t*t)*u 3 := by
+  simp [colorWeight, colorDifferences, Fin.castSucc, Fin.succ, Fin.castAdd]
+  grind
+
+/-- Reconstruct four colors from their three differences and a zero last color. -/
+def colorsFromDifferences {K : Type} [CommRing K] (d : Column3 K) (j : Fin 4) : K :=
+  if j = 0 then d 0+d 1+d 2 else if j = 1 then d 1+d 2 else if j = 2 then d 2 else 0
+
+private theorem colorDifferences_fromDifferences (d : Column3 Rat) :
+    colorDifferences (colorsFromDifferences d) = d := by
+  funext i
+  rcases fin_three i with rfl | rfl | rfl <;>
+    simp [colorDifferences, colorsFromDifferences, Fin.castSucc, Fin.succ, Fin.castAdd] <;> grind
+
+private def differenceFixedRows (t ti : Rat) (w : BraidWord 3) : M₃ := fun i j =>
+  identityMatrix i j-transposeMatrix (wordMat t ti w) i j
+
+/-- Matrix of three fixed-color equations after setting the last initial
+color to zero. The first equation fixes the last color. The next two fix
+the last two consecutive differences. -/
+def linearColorFixedMatrix {K : Type} [CommRing K] (t ti : K) (w : BraidWord 3) :
+    Fin 3 → Column3 K := fun i j =>
+  let initial := supported j 1
+  let final := linearColorWord t ti w (colorsFromDifferences initial)
+  if i = 0 then final 3 else initial i-colorDifferences final i
+
+private theorem colorFixedMatrix_other (t ti : Rat) (w : BraidWord 3) (i j : Fin 3)
+    (hi : i ≠ 0) : linearColorFixedMatrix t ti w i j = differenceFixedRows t ti w i j := by
+  simp only [linearColorFixedMatrix, ite_eq_right hi, colorDifferences_word,
+    colorDifferences_fromDifferences, apply_supported, differenceFixedRows,
+    identityMatrix, supported]
+
+private theorem differenceFixedRows_first (t ti : Rat) (inv : t*ti = 1) (w : BraidWord 3)
+    (j : Fin 3) :
+    differenceFixedRows t ti w 0 j =
+      (1+t)*(1+t*t)*linearColorFixedMatrix t ti w 0 j
+        -(1+t)*differenceFixedRows t ti w 1 j
+        -(1+t+t*t)*differenceFixedRows t ti w 2 j := by
+  have preserve := colorWeight_word t ti inv w (colorsFromDifferences (supported j 1))
+  rw [colorWeight_in_differences, colorWeight_in_differences, colorDifferences_word,
+    colorDifferences_fromDifferences, apply_supported] at preserve
+  simp only [colorsFromDifferences, show (3 : Fin 4) ≠ 0 by decide,
+    show (3 : Fin 4) ≠ 1 by decide, show (3 : Fin 4) ≠ 2 by decide,
+    ite_false, Rat.mul_zero, Rat.add_zero, supported] at preserve
+  simp only [differenceFixedRows, linearColorFixedMatrix, identityMatrix]
+  grind
+
+private theorem differenceFixedRows_det (t ti : Rat) (inv : t*ti = 1) (w : BraidWord 3) :
+    det₃ (differenceFixedRows t ti w) =
+      (1+t)*(1+t*t)*det₃ (linearColorFixedMatrix t ti w) := by
+  simp only [det₃, dot3, wedge₃, cross3,
+    show (1 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 0 by decide,
+    show (2 : Fin 3) ≠ 1 by decide, ite_false]
+  rw [differenceFixedRows_first t ti inv w 0, differenceFixedRows_first t ti inv w 1,
+    differenceFixedRows_first t ti inv w 2]
+  simp only [colorFixedMatrix_other t ti w 1 _ (by decide),
+    colorFixedMatrix_other t ti w 2 _ (by decide)]
+  grind
+
+/-- Determinant of the three fixed-color equations on differences. -/
+def linearColorFixedDeterminant {K : Type} [CommRing K] (t ti : K) (w : BraidWord 3) : K :=
+  det₃ (linearColorFixedMatrix t ti w)
+
+/-- The reduced Burau determinant is the fixed-color determinant multiplied by
+the geometric sum of the four position weights. The matrix of color equations is
+defined directly at the singular specialization `t = -1`. -/
+theorem standardBurauDeterminantOfOneSub_eq_linearColorFixedDeterminant
+    (t ti : Rat) (inv : t*ti = 1) (w : BraidWord 3) :
+    standardBurauDeterminantOfOneSub t ti w =
+      (1+t)*(1+t*t)*linearColorFixedDeterminant t ti w := by
+  rw [linearColorFixedDeterminant, ← differenceFixedRows_det t ti inv w]
+  simp [standardBurauDeterminantOfOneSub, standardBurauCharacteristicValue,
+    differenceFixedRows, det₃, dot3, wedge₃, cross3, transposeMatrix, identityMatrix]
+  grind
+
+section IntegerSpecialization
+
+attribute [local instance] Ring.intCast
+
+private theorem linearColorCrossing_cast {K : Type} [CommRing K] (t ti : Int) (c : Crossing 3)
+    (u : Fin 4 → Int) (j : Fin 4) :
+    (IntCast.intCast (linearColorCrossing t ti c u j) : K) =
+      linearColorCrossing (IntCast.intCast t : K) (IntCast.intCast ti : K) c (fun i => (IntCast.intCast (u i) : K)) j := by
+  unfold linearColorCrossing
+  dsimp only
+  split
+  · cases c.sign <;> simp [Ring.intCast_add, Ring.intCast_sub, Ring.intCast_mul, Ring.intCast_one]
+  · split
+    · cases c.sign <;> simp [Ring.intCast_add, Ring.intCast_sub, Ring.intCast_mul, Ring.intCast_one]
+    · rfl
+
+private theorem linearColorWord_cast {K : Type} [CommRing K] (t ti : Int) (w : BraidWord 3)
+    (u : Fin 4 → Int) :
+    (fun j => (IntCast.intCast (linearColorWord t ti w u j) : K)) =
+      linearColorWord (IntCast.intCast t : K) (IntCast.intCast ti : K) w (fun i => (IntCast.intCast (u i) : K)) := by
+  induction w generalizing u with
+  | nil => rfl
+  | cons c w ih =>
+    rw [linearColorWord, linearColorWord, ih]
+    exact congrArg (linearColorWord (IntCast.intCast t : K) (IntCast.intCast ti : K) w)
+      (funext (linearColorCrossing_cast t ti c u))
+
+private theorem basis_color_cast {K : Type} [CommRing K] (j : Fin 3) :
+    (fun i => (IntCast.intCast (colorsFromDifferences (supported j (1 : Int)) i) : K)) =
+      colorsFromDifferences (supported j 1) := by
+  have supported_cast (i : Fin 3) :
+      (IntCast.intCast (supported j (1 : Int) i) : K) = supported j 1 i := by
+    unfold supported
+    split <;> simp [Ring.intCast_zero, Ring.intCast_one]
+  funext i
+  unfold colorsFromDifferences
+  split
+  · simp only [Ring.intCast_add, supported_cast]
+  · split
+    · simp only [Ring.intCast_add, supported_cast]
+    · split
+      · exact supported_cast _
+      · simp [Ring.intCast_zero]
+
+private theorem linearColorFixedMatrix_cast {K : Type} [CommRing K]
+    (t ti : Int) (w : BraidWord 3) (i j : Fin 3) :
+    (IntCast.intCast (linearColorFixedMatrix t ti w i j) : K) =
+      linearColorFixedMatrix (IntCast.intCast t : K) (IntCast.intCast ti : K) w i j := by
+  have final (k : Fin 4) :
+      (IntCast.intCast (linearColorWord t ti w (colorsFromDifferences (supported j 1)) k) : K) =
+        linearColorWord (IntCast.intCast t : K) (IntCast.intCast ti : K) w (colorsFromDifferences (supported j 1)) k := by
+    have h := linearColorWord_cast (K := K) t ti w (colorsFromDifferences (supported j 1))
+    rw [basis_color_cast] at h
+    exact congrFun h k
+  unfold linearColorFixedMatrix
+  dsimp only
+  split
+  · exact final _
+  · simp only [Ring.intCast_sub, colorDifferences, final]
+    unfold supported
+    split <;> simp [Ring.intCast_zero, Ring.intCast_one]
+
+/-- The integral fixed-color determinant specializes to any commutative ring. -/
+theorem linearColorFixedDeterminant_cast {K : Type} [CommRing K] (t ti : Int) (w : BraidWord 3) :
+    (IntCast.intCast (linearColorFixedDeterminant t ti w) : K) =
+      linearColorFixedDeterminant (IntCast.intCast t : K) (IntCast.intCast ti : K) w := by
+  simp only [linearColorFixedDeterminant, det₃, dot3, wedge₃, cross3,
+    show (1 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 0 by decide,
+    show (2 : Fin 3) ≠ 1 by decide, show (0 : Fin 3) ≠ 1 by decide,
+    ite_true, ite_false, Ring.intCast_add, Ring.intCast_mul,
+    Ring.intCast_sub, linearColorFixedMatrix_cast]
+
+end IntegerSpecialization
+
+private theorem linearColorWord_add_scaled {K : Type} [CommRing K] (t ti : K)
+    (w : BraidWord 3) (u v : Fin 4 → K) (scale : K) :
+    linearColorWord t ti w (fun i => u i+scale*v i) = fun j =>
+      linearColorWord t ti w u j+scale*linearColorWord t ti w v j := by
+  induction w generalizing u v with
+  | nil => rfl
+  | cons c w ih =>
+    have step : linearColorCrossing t ti c (fun i => u i+scale*v i) =
+        fun j => linearColorCrossing t ti c u j+scale*linearColorCrossing t ti c v j := by
+      funext j
+      unfold linearColorCrossing
+      dsimp only
+      split
+      · cases c.sign <;> grind
+      · split
+        · cases c.sign <;> grind
+        · rfl
+    simp only [linearColorWord, step, ih]
+
+private theorem linearColorWord_constant {K : Type} [CommRing K] (t ti a : K) (w : BraidWord 3) :
+    linearColorWord t ti w (fun _ => a) = fun _ => a := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    have step : linearColorCrossing t ti c (fun _ => a) = fun _ => a := by
+      funext j
+      unfold linearColorCrossing
+      dsimp only
+      split
+      · cases c.sign <;> grind
+      · split
+        · cases c.sign <;> grind
+        · rfl
+    rw [linearColorWord, step, ih]
+
+private theorem cofactor_equations {K : Type} [CommRing K] (m : Fin 3 → Column3 K)
+    (d : Column3 K) (i : Fin 3) :
+    det₃ m*d i = wedge₃ m 0 i*dot3 (m 0) d+
+      wedge₃ m 1 i*dot3 (m 1) d+wedge₃ m 2 i*dot3 (m 2) d := by
+  rcases fin_three i with rfl | rfl | rfl <;> simp [det₃, wedge₃, cross3, dot3] <;> grind
+
+/-- A fixed-color matrix with determinant `1` or `-1` forces every fixed
+coloring to be constant over the coefficient ring. -/
+theorem linearColorWord_eq_const_of_fixedDeterminant {K : Type} [CommRing K]
+    (t ti : K) (w : BraidWord 3) (u : Fin 4 → K)
+    (fixed : linearColorWord t ti w u = u)
+    (determinant : linearColorFixedDeterminant t ti w = 1 ∨
+      linearColorFixedDeterminant t ti w = -1) :
+    ∀ j, u j = u 3 := by
+  let d := colorDifferences u
+  let basis : Fin 3 → Fin 4 → K := fun j => colorsFromDifferences (supported j 1)
+  have coordinates : u = fun j => u 3+d 0*basis 0 j+d 1*basis 1 j+d 2*basis 2 j := by
+    funext j
+    have choices : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
+    rcases choices with rfl | rfl | rfl | rfl <;>
+      simp [basis, colorsFromDifferences, d, colorDifferences, supported,
+        Fin.castSucc, Fin.succ, Fin.castAdd] <;> grind
+  have final (j : Fin 4) :
+      u j = u 3+d 0*linearColorWord t ti w (basis 0) j+
+        d 1*linearColorWord t ti w (basis 1) j+d 2*linearColorWord t ti w (basis 2) j := by
+    have h := congrArg (linearColorWord t ti w) coordinates
+    rw [fixed, linearColorWord_add_scaled, linearColorWord_add_scaled,
+      linearColorWord_add_scaled, linearColorWord_constant] at h
+    exact congrFun h j
+  let m := linearColorFixedMatrix t ti w
+  have rows (i : Fin 3) : dot3 (m i) d = 0 := by
+    by_cases first : i = 0
+    · subst i
+      have h := final 3
+      change linearColorWord t ti w (basis 0) 3*d 0+
+        linearColorWord t ti w (basis 1) 3*d 1+linearColorWord t ti w (basis 2) 3*d 2 = 0
+      clear final coordinates fixed determinant
+      grind only
+    · have hleft := final i.castSucc
+      have hright := final i.succ
+      have hi : d i = u i.castSucc-u i.succ := rfl
+      have initial : d 0*supported 0 1 i+d 1*supported 1 1 i+d 2*supported 2 1 i = d i := by
+        rcases fin_three i with rfl | rfl | rfl <;> simp [supported] <;> grind
+      have entry (j : Fin 3) : m i j = supported j 1 i-
+          (linearColorWord t ti w (basis j) i.castSucc-
+            linearColorWord t ti w (basis j) i.succ) := ite_eq_right first
+      simp only [dot3, entry]
+      clear final coordinates fixed determinant
+      grind only
+  have zero (i : Fin 3) : d i = 0 := by
+    have h := cofactor_equations m d i
+    simp only [rows 0, rows 1, rows 2, Semiring.mul_zero, AddCommMonoid.zero_add] at h
+    change linearColorFixedDeterminant t ti w*d i = 0 at h
+    rcases determinant with hd | hd <;> rw [hd] at h <;> grind
+  intro j
+  have h := congrFun coordinates j
+  simp only [zero 0, zero 1, zero 2, Semiring.zero_mul, AddCommMonoid.add_zero] at h
+  exact h
+
+end LinearColoring
 
 end Jones.TL₄

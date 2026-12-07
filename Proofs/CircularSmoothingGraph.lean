@@ -239,6 +239,11 @@ def wrapVertex (m : Nat) (v : Vertex) : Vertex := moveRow (wrap m) v
 /-- Move a vertex one cut forward around a closure with `m` rows. -/
 def afterCut (m : Nat) (v : Vertex) : Vertex := moveRow (rotate m) (wrapVertex m v)
 
+/-- Moving a cut past the first row decreases each interior row index by one. -/
+theorem afterCut_inner_succ {m r : Nat} (hr : r + 1 < m) (c : Nat) :
+    afterCut m (r + 1,c) = (r,c) := by
+  simp [afterCut, wrapVertex, moveRow, wrap, rotate, Nat.ne_of_lt hr]
+
 /-- Move a vertex back to the preceding cut. -/
 def beforeCut (m : Nat) (v : Vertex) : Vertex := moveRow (advance m) (wrapVertex m v)
 
