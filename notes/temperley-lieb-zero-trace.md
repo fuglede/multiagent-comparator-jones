@@ -1766,7 +1766,7 @@ These are the principal theorems that landed on main. Each is Lean-verified. `#p
 - `Jones.TemperleyLiebZero.evalAtMinusOne_of_unitJones`: unit Jones forces that evaluation to be 1.
 - `Jones.TemperleyLiebZero.borderedFoxDeterminant_isUnit_of_unitJones`: for a knot closure with unit Jones, the integral bordered Fox determinant is ±1.
 - `Jones.TemperleyLiebZero.borderedFoxDeterminant_ne_zero_mod_seventeen_of_unitJones`: the same determinant is nonzero modulo 17.
-- `Jones.TemperleyLiebZero.Tensor.not_unitJones_of_nonconstant_foxColoring`: a knot closure with a nonconstant Fox coloring, over a commutative ring as in the module, does not have unit Jones.
+- `Jones.TemperleyLiebZero.Tensor.not_unitJones_of_nonconstant_foxColoring`: a knot closure with a nonconstant Fox coloring over any commutative ring does not have unit Jones.
 
 **Detection for finite five-strand families.** Each theorem says that a unit-Jones closure in the family is Markov equivalent to the unknot:
 - `Jones.FiveStrandSignedPass.detects`: the signed-pass family, 256 sign-mask pairs.
@@ -1777,7 +1777,11 @@ These are the principal theorems that landed on main. Each is Lean-verified. `#p
 These are finite families. Their proofs combine kernel-checked coverage and Jones filters with Markov replay certificates, and the search that found the replays is not part of the proof.
 
 **Gauss-code reduction:**
-- `Jones.GaussReidemeister.detects_of_reduced_gauss`: detection for all knot braids follows from detection for braids whose Gauss codes are reduced, which means no curls and no parallel bigons.
+- `Jones.GaussReidemeister.detects_of_reduced_gauss`: detection for all knot braids follows from detection for braids satisfying `ReducedGaussBraid`. That condition means:
+  - no generator occurs exactly once;
+  - the Gauss code has no curl;
+  - every bigon is antiparallel and the word has at least `2·gaps + 2 + gaps mod 2` crossings;
+  - a checked cyclic triangle forces at least `2·gaps + 2 − gaps mod 2` crossings.
 
 **EKT clasp candidate:**
 - `Jones.EKT.unitCandidateBraid_isUnknot`: a full Markov certificate that the 249-crossing one-component clasp candidate is the unknot. It does not answer `ekt-trivial-jones-links`, which asks for a nontrivial link with two or three components.
