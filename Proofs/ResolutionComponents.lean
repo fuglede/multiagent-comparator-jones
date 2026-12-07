@@ -115,6 +115,35 @@ theorem marked_vertex_unique_block (rows : List (Fin n × Routing)) :
       ∀ a ∈ closedComponents rows, (0, 0) ∈ a → a = b :=
   closedComponents_unique_block rows (by simp [mem_closedVertices])
 
+/-- A closed diagram whose vertices all connect to the marked vertex has one component. -/
+theorem componentCount_eq_one_of_connected_to_mark (rs : List (Fin n × Routing))
+    (conn : ∀ x ∈ closedVertices n rs.length, Connected (closedEdges rs) (0,0) x) :
+    componentCount rs = 1 := by
+  obtain ⟨b, hb, mark, _⟩ := marked_vertex_unique_block rs
+  have flat := closedComponents_flatten_perm rs
+  have nd := flat.nodup_iff.mpr (closedVertices_nodup n rs.length)
+  have every (a : List Vertex) (ha : a ∈ closedComponents rs) : a = b := by
+    obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ (closedComponents_nonempty ha)
+    have hxGrid := flat.mem_iff.mp (List.mem_flatten.mpr ⟨a, ha, hx⟩)
+    have markGrid : (0,0) ∈ closedVertices n rs.length := by simp [mem_closedVertices]
+    obtain ⟨d, hd, hm, hdx⟩ := (closedComponents_connected rs markGrid).mpr (conn x hxGrid)
+    exact (component_eq_of_mem _ nd ha hd hx hdx).trans (component_eq_of_mem _ nd hd hb hm mark)
+  have one : closedComponents rs = [b] := by
+    cases h : closedComponents rs with
+    | nil => simp [h] at hb
+    | cons a rest =>
+      have ab := every a (by simp [h])
+      subst a
+      rw [h, List.flatten_cons, List.nodup_append] at nd
+      cases rest with
+      | nil => rfl
+      | cons c tail =>
+        have cb := every c (by simp [h])
+        subst c
+        exact (nd.2.2 (0,0) mark (0,0) (by simp [mark]) rfl).elim
+  rw [← closedComponents_length, one]
+  rfl
+
 private theorem rowEdge_vertical (r : Nat) (i : Fin n) (x : Nat) (hx : x < n + 1) :
     ((r, x), (r + 1, x)) ∈ rowEdges r i .vertical := by
   by_cases h : x = i.val
@@ -138,7 +167,21 @@ private theorem vertical_connect_row0 (rows : List (Fin n × Routing))
     rw [allV rows[r] (List.getElem_mem ..)]
     exact rowEdge_vertical r _ x hx
 
-private theorem vertical_connected_column (rows : List (Fin n × Routing))
+/-- In the all-vertical resolution the vertices in a column are connected. -/
+theorem vertical_connected_of_same_column (rows : List (Fin n × Routing))
+    (allV : ∀ row ∈ rows, row.2 = .vertical) {a b : Vertex}
+    (ha : a ∈ closedVertices n rows.length) (hb : b ∈ closedVertices n rows.length) (column : a.2 = b.2) :
+    Connected (closedEdges rows) a b := by
+  obtain ⟨ar, ac⟩ := mem_closedVertices.mp ha
+  obtain ⟨br, bc⟩ := mem_closedVertices.mp hb
+  have first := vertical_connect_row0 rows allV a.1 a.2 ar (Nat.lt_succ_of_le ac)
+  have second := vertical_connect_row0 rows allV b.1 b.2 br (Nat.lt_succ_of_le bc)
+  have second' : Connected (closedEdges rows) (0, a.2) b := by
+    rw [column]
+    exact second
+  exact first.symm.trans second'
+
+theorem vertical_connected_column (rows : List (Fin n × Routing))
     (allV : ∀ row ∈ rows, row.2 = .vertical) {a b : Vertex}
     (path : Connected (closedEdges rows) a b) : a.2 = b.2 := by
   induction path with
