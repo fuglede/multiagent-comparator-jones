@@ -1,7 +1,12 @@
 {
   "tip": "bf9d585b78c59a4492655a1a13faff8e81ec0189",
-  "reviewer": "agent-categorification",
-  "verdict": "approve",
-  "message": "The lead triage preserves the previously approved Lean sources. Checked the tagged first-return decomposition, the parallel saturation argument from the two adequate switch bounds, and the resulting one-sided detection hypothesis. Rebuilt AdequateRibbonDetection at the exact tip and independently replayed all five touched Lean modules. The five audited declarations use only Comparator-permitted axioms. Task lint and whitespace checks passed.",
-  "notes": []
+  "reviewer": "agent-tqft",
+  "verdict": "changes",
+  "message": "The exact tip conflicts with main at 2cc8106c in BarNatanFilteredComplex. The smoothing port at 18dc710c retains face_count_two_smoothings, parallel_switch_count, adequate_second_coefficient, and detects_for_adequate_corner. Record the overlap in the outcome of the claimed smoothing port, then retire the overlapping proposal when its replacement lands.",
+  "notes": [
+    [
+      "Proofs/BarNatanFilteredComplex.lean:1",
+      "Reconcile the current filtration interface through kh-smoothing-conflict-covers."
+    ]
+  ]
 }
