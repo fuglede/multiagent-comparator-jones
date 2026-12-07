@@ -227,4 +227,17 @@ theorem cornerConflictRank_eq_of_side_perms (b : Braid) (base side : Bool)
   rw [switched_of_perm base order, order.length_eq] at first
   omega
 
+/-- Transposing a realizable loop conflict matrix leaves its rank unchanged. -/
+theorem cornerConflictRank_transpose (b : Braid) (base side : Bool)
+    {left right : List (Fin b.word.length)} (nd : (left ++ right).Nodup)
+    (leftSide : ∀ i ∈ left, CornerLoop b base i ∧ crossingTag b base i = side)
+    (rightSide : ∀ j ∈ right, CornerLoop b base j ∧ crossingTag b base j = !side) :
+    cornerConflictRank b base right left = cornerConflictRank b base left right := by
+  have swap : (left ++ right).Perm (right ++ left) := List.perm_append_comm
+  have count := corner_loop_switch_count_eq_conflict_rank b base side left right nd leftSide rightSide
+  have flipped := corner_loop_switch_count_eq_conflict_rank b base (!side) right left (swap.nodup_iff.mp nd)
+    rightSide (fun i hi => by simpa using leftSide i hi)
+  rw [switched_of_perm base swap, swap.length_eq] at count
+  omega
+
 end Jones.Khovanov.Adequacy

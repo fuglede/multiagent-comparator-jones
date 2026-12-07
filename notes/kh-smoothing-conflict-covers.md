@@ -250,3 +250,31 @@ rank at least three.
 The affected modules passed targeted Lean 4.36.0 builds and kernel
 replay. The axiom audit reported only Comparator-permitted axioms.
 Task lint passed.
+
+## Constraints at rank three
+
+If `N` is the crossing count and `r` is the conflict rank at an
+all-loop knot corner, the difference between the two raw quantum
+endpoints is `2*(N-r)`. For a repeated-generator unit-Jones knot, a
+surviving coefficient at inward offset `N-loss` requires `loss = 3*k`,
+`r ≤ loss`, and `N ≤ 4*(r+k)`. The all-loop corner then has `2*k`
+vertical smoothings. In particular, at rank three and length greater
+than sixteen, the six coefficients at offsets `N` down through `N-5`
+vanish and there are at least four vertical smoothings.
+[Inward coefficient and vertical bounds](../Proofs/AllLoopInwardBounds.lean)
+
+Switching every crossing except one counts the circles next to the
+opposite corner. Comparing with the count at the opposite corner
+shows that the remaining switch is a loop exactly when deleting its
+column lowers the conflict rank. A nontrivial unit-Jones knot has
+such a loop. Exchange the sides when necessary to put it on the
+column side. At rank three, the essential column is the unique column
+of type `(0,0,1)` in suitable coordinates. Every other column has one
+of the three nonzero types with third bit zero. The third row bit is
+not a binary linear functional of the first two row bits on all rows.
+[Opposite corner and rank](../Proofs/AllLoopOppositeCorners.lean) ·
+[Rank-three conflict types](../Proofs/AllLoopRankThree.lean)
+
+The affected modules passed targeted Lean 4.36.0 builds and kernel
+replay. The axiom audit reported only Comparator-permitted axioms.
+Task lint passed.

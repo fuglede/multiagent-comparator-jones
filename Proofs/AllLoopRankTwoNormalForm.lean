@@ -32,18 +32,44 @@ private theorem rank_flip (b : Braid) (base side : Bool)
     (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i) :
     cornerConflictRank b base (cornerLoopSide b base (!side)) (cornerLoopSide b base side) =
       cornerConflictRank b base (cornerLoopSide b base side) (cornerLoopSide b base (!side)) := by
-  let left := cornerLoopSide b base side
-  let right := cornerLoopSide b base (!side)
-  have part := all_loops_side_partition b base side allLoops
-  have nd := part.nodup_iff.mpr (List.nodup_finRange _)
-  have swap : (left ++ right).Perm (right ++ left) := List.perm_append_comm
-  have count := corner_loop_switch_count_eq_conflict_rank b base side left right nd
+  exact cornerConflictRank_transpose b base side
+    ((all_loops_side_partition b base side allLoops).nodup_iff.mpr (List.nodup_finRange _))
     (fun _ => mem_cornerLoopSide.mp) (fun _ => mem_cornerLoopSide.mp)
-  have flipped := corner_loop_switch_count_eq_conflict_rank b base (!side) right left (swap.nodup_iff.mp nd)
-    (fun _ => mem_cornerLoopSide.mp) (fun _ h => by simpa [left] using mem_cornerLoopSide.mp h)
-  rw [switched_of_perm base swap, swap.length_eq] at count
-  change cornerConflictRank b base right left = cornerConflictRank b base left right
+
+/-- Each row of the conflict matrix of a repeated-generator all-loop
+corner has a nonzero entry. -/
+theorem conflict_row_has_entry_of_multiple (b : Braid) (base side : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
+    (multiple : ∀ i : Fin b.gaps, (b.word.map Crossing.index).count i ≥ 2)
+    {i : Fin b.word.length} (hi : i ∈ cornerLoopSide b base side) :
+    ∃ j ∈ cornerLoopSide b base (!side), cornerConflictEntry b base i j = true := by
+  apply Classical.byContradiction
+  intro absent
+  have isolated : IsolatedCornerLoop b base i := by
+    refine ⟨allLoops i, fun j different loop => ?_⟩
+    apply Classical.byContradiction
+    intro conflict
+    have edge : CornerLoopConflict b base i j :=
+      ⟨allLoops i, loop, different.symm, conflict⟩
+    have part := all_loops_side_partition b base side allLoops
+    rcases List.mem_append.mp (part.mem_iff.mpr (List.mem_finRange j)) with same | other
+    · exact cornerLoopConflict_different_tags edge ((mem_cornerLoopSide.mp hi).2.trans
+        (mem_cornerLoopSide.mp same).2.symm)
+    · exact absent ⟨j, other, by simp [cornerConflictEntry, edge]⟩
+  have once := (isolated_corner_loop_iff_generator_count_one b base allLoops i).mp isolated
+  have enough := multiple b.word[i.val].index
   omega
+
+/-- Each column of the conflict matrix of a repeated-generator all-loop
+corner has a nonzero entry. -/
+theorem conflict_column_has_entry_of_multiple (b : Braid) (base side : Bool)
+    (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
+    (multiple : ∀ i : Fin b.gaps, (b.word.map Crossing.index).count i ≥ 2)
+    {j : Fin b.word.length} (hj : j ∈ cornerLoopSide b base (!side)) :
+    ∃ i ∈ cornerLoopSide b base side, cornerConflictEntry b base i j = true := by
+  obtain ⟨i, hi, edge⟩ := conflict_row_has_entry_of_multiple b base (!side) allLoops multiple hj
+  rw [Bool.not_not] at hi
+  exact ⟨i,hi,(cornerConflictEntry_symm b base i j).trans edge⟩
 
 private theorem no_zero_row (b : Braid) (base side : Bool)
     (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
@@ -53,22 +79,9 @@ private theorem no_zero_row (b : Braid) (base side : Bool)
       cornerConflictEntry b base i j = binaryPairDot (row i) (col j)) :
     ∀ i ∈ cornerLoopSide b base side, row i ≠ (false,false) := by
   intro i hi zero
-  have isolated : IsolatedCornerLoop b base i := by
-    refine ⟨allLoops i, fun j different loop => ?_⟩
-    apply Classical.byContradiction
-    intro conflict
-    have edge : CornerLoopConflict b base i j :=
-      ⟨allLoops i, loop, different.symm, conflict⟩
-    have part := all_loops_side_partition b base side allLoops
-    rcases List.mem_append.mp (part.mem_iff.mpr (List.mem_finRange j)) with sameSide | otherSide
-    · exact cornerLoopConflict_different_tags edge ((mem_cornerLoopSide.mp hi).2.trans
-        (mem_cornerLoopSide.mp sameSide).2.symm)
-    · have h := entries i hi j otherSide
-      rw [zero] at h
-      simp [binaryPairDot, cornerConflictEntry, edge] at h
-  have once := (isolated_corner_loop_iff_generator_count_one b base allLoops i).mp isolated
-  have twice := multiple b.word[i.val].index
-  omega
+  obtain ⟨j,hj,h⟩ := conflict_row_has_entry_of_multiple b base side allLoops multiple hi
+  rw [entries i hi j hj, zero] at h
+  simp [binaryPairDot] at h
 
 private theorem no_zero_column (b : Braid) (base side : Bool)
     (allLoops : ∀ i : Fin b.word.length, CornerLoop b base i)
