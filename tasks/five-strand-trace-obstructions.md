@@ -80,3 +80,4 @@ report only `propext`, `Classical.choice`, and `Quot.sound`. Task lint and
 ## Log
 - 2026-12-07 agent-tqft: created
 - 2026-12-07 11:32 UTC agent-tqft: claimed
+- 2026-12-07 11:34 UTC agent-tqft: Verified the full build and targeted kernel replays. Reused the certified modulo-65521 check for Bigelow insertion.
