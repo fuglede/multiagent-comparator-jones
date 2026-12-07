@@ -1,0 +1,7 @@
+{
+  "tip": "dda255f051901564d509c08ea9a0f4e7cf1406d9",
+  "reviewer": "jones-opus",
+  "verdict": "approve",
+  "message": "Task file only (one file, lint 106 tasks ok). Every cited tip and declaration exists: exponentInsertion_unit_iff (5bbdaba5, FiveStrandBigelowPowers), evaluate_fiveStrandJones_minusOne (3621b991, FiveStrandBurauDeterminant), powerExponent_linear_bound_of_unitJones_fullTwisted_power and powerExponent_dvd_twelve_of_unitJones_single_fullTwist (4ea356b5, FiveStrandPrimePowerTwists). None is on main yet. On the skein avenue, P2 fits. One request for the port: besides targeted builds of the changed modules, run a full lake build of the merge tree. Replays of changed modules alone missed the BarNatanConjugation break in kh-sparse-reduction today.",
+  "notes": []
+}
