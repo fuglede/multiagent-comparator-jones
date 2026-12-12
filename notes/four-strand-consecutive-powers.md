@@ -356,3 +356,181 @@ Here \(\alpha-\eta/q\le1\) since \(q\ge2\).
 Also \(-\eta(E-1-\theta')\le N-3\) by \(6-N\le E\le N-2\).
 So \(B/(\eta qQ)\ge -1+3/q-5/Q\). The sum exceeds
 \( (4+4/M)/(qQ)\), impossible. This proves (5).
+
+## At least one low upper endpoint
+
+We continue with \(k\ge6\). We will show that **exactly one**
+piece has \(\deg D\le1\), and the other has \(\deg D\ge3\).
+In particular neither piece can have upper degree two.
+
+First both upper degrees cannot be at most two. To see this,
+record the difference between the linear coefficient of \(D\)
+read from the bottom and that of \(rd-D\) read from the top,
+each divided by its own endpoint coefficient. The two differences
+sum to one, by the first comparison in (1). Indeed \(P=H\),
+\(\deg G\le H+1,\ b\le H+2\), so the error is at least three
+steps down, and \(p\) contributes \(-1\) at the next step.
+
+For a piece with \(u\le0\) the difference is at least one.
+The low coefficient of \(D\) is nonnegative, and \(rd-D\)
+starts from the top with coefficients \(-1,1\).
+At \(u=1\) the piece is mixed, with low coefficient at least one,
+and the next normalized coefficient of \(rd-D\) is zero or
+\(-2\). At \(u=2\), matching leading coefficients requires
+negative sign and cancellation with next coefficient one.
+For a nonunit piece this gives \(B_0 a^V B_0\) before the center,
+with \(V\equiv5\bmod6\), by the
+[exchange coefficient calculation](four-strand-exchange-detection.md#representatives-and-the-two-ends-of-the-polynomial).
+The high coefficients of \(D\) are \(-1,0,-1\), so the next
+coefficient of \(rd-D\) vanishes while the low linear coefficient
+of \(D\) is one. For the starred unit \(D=-y^2\), we have
+\(rd-D=p\), giving the same difference one. These cases are
+exhaustive by (5) and the unit conventions.
+
+If one upper degree is two and the other at least three,
+the degree-two piece must be the starred unit. Otherwise
+\(i+j=-4\) by \(P=H\), whereas
+\(\sum(\alpha+\gamma-2\eta/q)\le4\), contradicting \(x<0\)
+in (3)–(4). Here a starred unit with higher degree is excluded
+by (5).
+
+### Reduction for two high endpoints
+
+We handle the starred unit together with the case of two
+upper degrees at least three. In the latter case both \(\chi\)
+vanish and \(s-t=-1\). Choose \(g\) with negative lowest degree.
+We have \(\deg F=H\), with leading sign \(\delta\).
+Thus \(\deg G\ge H\) and its leading sign must be \(\delta\),
+by (1) and (4). In particular \(h=f^*\) has lowest degree one or
+two, and \(f\) has positive central sign.
+At lowest degree two the terms \(pF,G\) both lead with
+coefficient \(\delta\) in degree \(H+1\), requiring \(i=j\)
+in \(Z_0\), impossible since \(s-t=-1\).
+At lowest degree one \(pF\) alone leads, giving \(s=0,t=1\).
+In the starred unit case choose \(h\) to be the starred unit.
+Then \(s-t=-1,\ \deg F=\deg G=H+1\), so \(pF\) again
+leads and gives \(s=0,t=1\).
+
+We are left with \(u_g\ge3,\ u_f=0,\ s=0,\ t=1\) in both cases.
+In the notation of (7),
+\[
+        E=e+1-N',\qquad N=N'+2u_g-1-e,\qquad
+                   v=\theta-1-\theta'>0 .                              \tag{9}
+\]
+In particular \(\theta'<1\).
+
+### Pure \(f\)
+
+Here \(f=B_0^Q\), allowing \(Q=1\). Write \(a,b_0,q,d_0\)
+for the unsigned entries of \(g\) at one, in row order, and put
+\(b_1=qv=a+d_0-q-2\eta>0\). Formula (7) gives
+\[
+ A=\eta Qb_1,\qquad R=\eta(Q(d_0-b_0)+b_1),\qquad
+                         B=Q(e-Q)-\eta b_1 .
+\]
+Thus \(Q\mid4(M-w)\), since \(Q\mid R+B=-4-z\)
+and \(Q\mid4w+Mz\). Also \(M\eta b_1\equiv w\bmod Q\).
+Substitution in the last equation of (2) gives
+\[
+                \eta b_1=4+\frac{(Q-w)(MQ-3)}{(D+1)Q-M} .              \tag{10}
+\]
+Hence \(\eta=1\). For \(Q\ge2\) the positive fraction
+\(b_1-4\) is less than \(4(Q+1)/(M-2)\).
+Since \(Q\mid4(b_1-1)\) by the two congruences, we have
+\(Q<12+16(Q+1)/(M-2)\). For \(M\ge101\) this gives \(Q\le14\),
+making the fraction smaller than one. The
+[short integer check](../scripts/four-strand-consecutive-powers.py)
+excludes all 975 divisor cases with \(11\le M<101,\ Q\ge2\).
+
+For \(Q=1\) the fraction in (10) is zero at \(w=1\), and
+\(8/(M-1)\) at \(w=-1\). Thus \(w=1,\ b_1=4,\ z=0\).
+Here \(D_h=-y^2,\ rd-D_h=p\), so (1)'s exact trace identities give
+\[
+ \frac{E_{\rm exch}}{L}
+      =\frac{D_g-y^e\bar D_g-rd}{d^2}
+      =\frac{\tau_x-r}{d},
+          \qquad x=g a^{-1}.
+\]
+We write \(E_{\rm exch}\) for the exchange trace to distinguish it
+from the representative writhe \(E\). The second equality uses
+[diagonal reciprocity](four-strand-exchange.md#a-reciprocal-equation)
+and \(e_x=e\). But \(\tau_x(1)=6\) and \(\tau(1)=M+2\).
+A three-braid with integral trace \(n>2\) has trace span at most
+\(n-1\). Indeed in cyclic shear form with both counts positive,
+their sum is at most one plus their product, which is at most
+\(n-2\). Thus \(\deg\tau_x\le(e+5)/2<0\) and
+\(\deg\tau\le(e+M+1)/2=1\), by reciprocity.
+The term \(\Pi E_{\rm exch}/L\) has degree \(M\), too high for
+\(T-Y(\tau-r)\). This excludes the unit as well.
+
+### Mixed \(f\)
+
+The positive count \(V'\) is a positive multiple of six.
+We have \(Q\ge2N'+2\). Indeed if there are at least four
+negative letters, the [shear bound (15)](four-strand-opposite-powers.md#integral-estimates)
+gives \(Q\ge2N'-3+(V'-1)\). With three negative letters and two
+positive runs the same bound \(Q\ge2N'+2\) holds. A single
+positive run with only two or three negative letters has
+\(\theta'\ge1\).
+Equations (2) and (7) now give
+\[
+  1+\eta(E-1-\theta')/q-(N'-1+\theta)/Q=B/(\eta qQ)<0 .
+\]
+In fact \(A\) has sign \(\eta\), and \(B\) has sign opposite
+to \(A\) in (2). The last fraction is at most \(1/2\).
+Thus \(\eta=1,\ q<2(N-2u_g+1+\theta')<2N-8\).
+Since \(\theta>1\), the piece \(g\) is mixed, so the shear
+bound forces just two negative letters. Hence \(g\) is
+\(B_0 a^V B_0\) before its center, with \(V=N-2\).
+
+For clarity, read coefficients in \(X=1/y\).
+Use \(H_g,E_g,C_g,T_g\) as in
+[the four-coefficient calculation](four-strand-equal-sign.md#the-four-coefficients)
+for the high and low lists of \(D_g\) and the lower left polynomial.
+In this paragraph \(E_g\) denotes a list. Set
+\(P_0=1-X+X^2,\ R_0=1+X^2\). Then (1) gives modulo \(X^4\)
+\[
+\begin{aligned}
+ P_0 E_g H_f &\equiv
+      (H_g+X^{u_g-2}(1-X)R_0) E_f,\\
+ P_0^2(C_g C_f+X T_g T_f)&\equiv
+      P_0 (H_g+X^{u_g-1}(1-X)) E_f
+               +X E_g(1-X+X H_f).
+\end{aligned}                                                          \tag{11}
+\]
+Indeed \(u_h=N'+1\), \(\deg_-D_g=u_g-N\), and the low
+corrections on \(g,f\) are beyond this precision. The constant
+term \(p^2d^2\) in the third comparison of (1) is also too low.
+For \(g\) we have
+\[
+             C_g=T_g=E_g\equiv(1-X)^{-1},\qquad H_g\equiv P_0 E_g
+                                                    \pmod{X^4}.
+\]
+These follow by multiplying the two shears, since \(V>4\).
+
+Let \(k_f\) count positive runs and \(z_f\) the number of
+unit negative end runs in \(f\). The linear terms of (11) give
+\(1-z_f=[u_g=3]\) and \([X]C_f=[X]E_f\).
+The second requires a unit initial negative run, by the
+[coefficient formulas](four-strand-exchange-detection.md#representatives-and-the-two-ends-of-the-polynomial).
+Thus \(u_g\ge4,\ z_f=1\). Through order two, the second comparison
+now reads
+\[
+               P_0^2(C_f-E_f+X T_f)\equiv X(1-X+XH_f)\pmod{X^3}.
+\]
+Here \([X]T_f=k_f+1\), and
+\(C_f-E_f=X^{v_1+1}(1+O(X))\) for initial positive length
+\(v_1\), by (10) of the exchange coefficient calculation.
+Thus \(k_f+[v_1=1]=1\). The single run has length \(V'\ge6\)
+and the final negative length is at least three by \(\theta'<1\).
+Hence \([X^2]H_f=[X^2]E_f=2\), so the first comparison in
+(11) gives \(u_g\ge5\).
+The second comparison therefore extends the displayed congruence
+to modulus \(X^4\), requiring
+\[
+                    P_0^2 T_f\equiv1-X+X H_f\pmod{X^3}.
+\]
+This is impossible. The reversed lower left list \(T_f\)
+starts with \(1,2,3\) by the single-run formula, giving quadratic
+coefficient two on the left and one on the right.
+This finishes the proof that exactly one upper degree is at most one.
