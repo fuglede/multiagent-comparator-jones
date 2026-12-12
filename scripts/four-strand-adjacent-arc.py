@@ -24,17 +24,24 @@ def bar(poly):
     return {-i: a for i, a in poly.items()}
 
 
-def divide(poly, divisor):
-    """Exact division by a Laurent polynomial with unit top coefficient."""
+def quotient_if_exact(poly, divisor):
+    """Return None for a nonzero remainder. Require a unit top coefficient."""
     assert abs(divisor[max(divisor)]) == 1
     quotient = {}
     lower = min(poly, default=0) - min(divisor)
     while poly:
         k = max(poly) - max(divisor)
-        assert k >= lower, "nonzero remainder"
+        if k < lower:
+            return None
         term = {k: poly[max(poly)] * divisor[max(divisor)]}
         quotient = add(quotient, term)
         poly = add(poly, mul({0: -1}, divisor, term))
+    return quotient
+
+
+def divide(poly, divisor):
+    quotient = quotient_if_exact(poly, divisor)
+    assert quotient is not None, "nonzero remainder"
     return quotient
 
 
@@ -42,7 +49,7 @@ def standard_trace(w, folded):
     """The unique three-dimensional trace required by unit Jones."""
     s = {1: -1, -1: -1}
     r = (w+1)//2
-    rhs = {-r: (-1)**r, 1-r: -(-1)**r}
+    rhs = {-r: (-1)**(r % 2), 1-r: -(-1)**(r % 2)}
     return divide(add(rhs, {0: 1}, mul({0: -1}, add(folded, s, mul(s, s)))),
                   add(s, {0: 1}))
 

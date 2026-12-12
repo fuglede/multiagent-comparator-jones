@@ -10,8 +10,10 @@ Together with the [disjoint](four-strand-one-pair.md) and
 [adjacent](four-strand-adjacent-arc.md) cases, this raises the minimum
 number of interior intersections in a four-braid counterexample to **two**
 for every arc joining opposite points of the permutation cycle. For
-consecutive points the previous bound is one. These geometric bounds
-are unconditional. No injectivity of Burau is needed.
+consecutive points the previous bound is one. The
+[middle-power theorem](four-strand-middle-power.md#one-crossing-in-a-three-puncture-disk)
+excludes one crossing in a disk containing just the three endpoints.
+These geometric bounds are unconditional. No injectivity of Burau is needed.
 
 ## Place the two arcs
 
