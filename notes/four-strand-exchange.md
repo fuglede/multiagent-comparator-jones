@@ -22,8 +22,10 @@ The [extreme coefficient argument](four-strand-exchange-detection.md)
 uses this obstruction to prove detection for **all** these exchange
 braids, with no bound on either piece.
 
-The main calculation uses just three derivatives of an identity in
-two Laurent polynomials. Write \(e_g,e_h\) for exponent sums,
+The [Lean proof](../Proofs/FourStrandExchangeObstruction.lean)
+of (1) and (4) uses only two derivatives of the original trace.
+The reciprocal form below also gives a way to reconstruct the partner
+Laurent polynomial. Write \(e_g,e_h\) for exponent sums,
 \(w=e_g+e_h\) and \(\tau_g,\tau_h\) for the integral matrix traces.
 By the [writhe bound](four-strand-unitary-obstruction.md), we can take
 \(w=1,3,5\) after mirroring. Cyclically permute to swap the two pieces
@@ -43,6 +45,34 @@ Then
 The same equation holds with the pieces exchanged. Both \(\lambda\)
 and \(\eta_g\) are unchanged by arbitrary powers of \(a\) on either
 side of \(g\).
+
+## What is checked in Lean
+
+[FourStrandExchangeTrace](../Proofs/FourStrandExchangeTrace.lean)
+proves the exchange pairing directly from the two Burau traces over
+an arbitrary commutative ring with invertible \(t\). No division by
+\(1+t\) occurs. Thus one may substitute \(t=-\exp(x+y)\) with
+\(x^2=y^2=0\) over the integers. The mixed coefficient \(xy\) gives
+the second derivative, without a factorial denominator.
+
+In the namespace `Jones.TL₄.Exchange`, `unitJones_equations`
+starts from the challenge's knot and coefficient predicates for
+`word g h`. With \(\sigma=(-1)^{(1-w)/2}\) it gives (4) and
+\[
+        \tau_g+\tau_h=4+w\sigma+e_g\mu+e_h\lambda-\lambda\mu.
+\]
+The key simplification is that for either piece the first derivative
+of its two-dimensional matrix at \(t=-\exp z,\ z=0\) satisfies
+\(2M'=eM+HM-MH\), with \(H\) having rows \((0,1),(-1,1)\).
+It suffices to check this on the four letters and apply the product
+rule. Second derivatives of the pieces drop out of the pairing.
+Eliminating \(\tau_h\) gives `unitJones_cubic` for **every** writhe
+of a knot closure, with
+\[
+                  \Phi_w(u)=u^3-wu^2-w\sigma u+\sigma.
+\]
+The formal result needs no prior writhe bound. The tangle reductions,
+finite reconstruction and unrestricted detection use paper arguments.
 
 ## The two tangles
 
