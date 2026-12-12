@@ -15,6 +15,9 @@ finitely many braid conjugacy classes, hence only finitely many knots,
 at any such bound. As in the [half-twist discussion](four-strand-half-twist-fold.md),
 we keep the faithfulness claim separate. The [detection result for
 \(k=1\)](four-strand-shared-crossing.md) needs no such assumption.
+The [converse](four-strand-bounded-arcs-converse.md) shows that
+finiteness of **braid classes** at every bound would itself imply
+faithfulness, even if required just for the half-twist fold.
 
 This is a finiteness statement with \(k\) fixed. It supplies neither
 a universal bound on \(i(\beta)\) nor detection for every \(k\).
