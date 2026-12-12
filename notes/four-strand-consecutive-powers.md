@@ -534,3 +534,130 @@ This is impossible. The reversed lower left list \(T_f\)
 starts with \(1,2,3\) by the single-run formula, giving quadratic
 coefficient two on the left and one on the right.
 This finishes the proof that exactly one upper degree is at most one.
+
+## The remaining outside powers
+
+Label the pieces so \(u_g=1-j_0\le1,\ u_h\ge3\), and set
+\(h=f^*\). Both \(\chi\) vanish. The matching top coefficients
+of \(J,pN_0\) force \(\eta=1\) on \(g\). Write \(\nu\) for the
+sign on \(f\), and keep \(N,N',q,Q\) as in (7).
+We have
+\[
+  H=2+u_h,\qquad s-t=j_0,\qquad
+  E=2-2j_0-N,\qquad E'=2-j_0-N-e .
+\]
+Use (7) for positive \(\nu\). For general \(\nu\) replace \(Q\)
+by \(\nu Q\) in the signed denominators (including in
+\(\theta'=\alpha'+\gamma'-2\nu/Q\) and \(\Delta_0=1/q-\nu/Q\)).
+The unsigned diagonal ratios do not change. By (4), \(v>0\).
+
+Now \(F\) has top degree \(H-1\) and coefficient
+\(\delta(1+[j_0=0])\). By (5), \(u_f\ge-1\). Comparing \(F,G\)
+in (1), we get just the following possibilities:
+\[
+\begin{array}{c|c|c|c}
+ u_f&\nu&s&t\\\hline
+ -1&1&j_0+1&1\\
+ 1&1&j_0&0\\
+ \ge2&\pm1&j_0&0\quad(j_0\ge1)
+\end{array}                                                           \tag{12}
+\]
+Indeed for \(u_f=-1,0\), \(G\) has degree \(H+1,H\) respectively
+and must have leading sign \(\delta\) by (4), giving \(\nu=1\).
+At \(-1\) it leads in the third comparison of (1). At zero its
+coefficient adds to that of \(pF\), giving a normalized coefficient
+\(2+[j_0=0]\), which would require both \(j_0>0\) and \(i=j\)
+at degree \(H\), incompatible with \(s=j_0,\ t=0\).
+For \(u_f=1\), negative \(\nu\) would make \(G\) lower than \(F\).
+For \(u_f\ge2\), the two leading coefficients in \(F-G\) must
+cancel since otherwise \(j_0=0\) gives the wrong sign. In both
+cases \(pF\) leads in the third comparison, giving the last two rows.
+
+## The row \(u_f=-1\)
+
+Here \(V'\ge5\) since the central sign is positive, \(Q\ge N'\ge7\)
+and \(N=N'+4-j_0-e\). Write
+\[
+       X_1=\frac{N+j_0-2+\theta'}q,\qquad
+       X_2=\frac{N'+2+j_0+\theta}Q .
+\]
+Since \(A=qQv>0\), the congruence in (2) gives \(z\ge0\), and
+\[
+ \frac{29}{11}v\le\frac{R}{qQ}
+   =(1-\alpha+\gamma')(1+j_0+\gamma-\alpha')+\Delta_0^2
+   <X_1+X_2-1\le 1+j_0/q+(j_0+4)/Q .                                  \tag{13}
+\]
+Here \(R/A\ge(D-1)/M\). Thus \(j_0\le2\). Indeed \(v\ge j_0-2\),
+and for \(j_0\ge5\) this fails even with \(q=1\).
+At \(j_0=3,4\), \(V\ge7-j_0\), so use \(q\ge9-j_0\).
+It follows that \(N\ge19\) and \(v<3/4\).
+
+Let \(k_g,k_f\) count positive runs and \(z_f\) the unit negative
+end runs of \(f\). Write \(I_g,L_g,I_f,L_f\) for initial and final
+negative lengths, both equal to the full length for a pure power.
+The linear terms in the first and third comparisons of (1) give
+\[
+   z_f=k_g+[j_0\ge1],\qquad
+             k_f=[I_g=1]+[I_f=1]+[j_0=0].                             \tag{14}
+\]
+In detail, for \(J\) compare \(k_g+k_f-z_f\) with
+\(-1+[j_0=0]+k_f\). For \(p^2Z_0\) the large outside slot gives
+\(k_g+k_f-[I_g=1]-[I_f=1]\), while the smaller slot is at
+least two degrees down. The right side has \(k_g-1\) from
+\(G\) and \(1+[j_0=0]\) from \(pF\).
+Here \(u_h=N'+2\), so no boundary terms enter.
+
+* At \(j_0=2\), \(g\) is mixed with \(V\ge5\).
+  Thus \(k_g=1,z_f=2\). A unit initial run on \(g\) gives
+  \(\theta\ge5/6\), contradicting \(v<3/4\).
+  Otherwise \(\alpha<1/2,\ \gamma'>1/2\), so the middle
+  expression of (13) exceeds two. But
+  \(1+2/19+6/7<2\).
+* At \(j_0=1\), if \(g\) is pure then \(z_f=1\) and (14)
+  requires \(f=B_0 a^{V'}B_0^j\) before the center.
+  Since \(\theta'<1\), the formula
+  \(\theta'=V'(j+1)/((V'+1)j+1)\) gives \(j\ge V'\).
+  Hence \(X_1<1,\ X_2\le14/31\), whereas
+  \(R/(qQ)>1-1/N\).
+* Still at \(j_0=1\), if \(g\) is mixed, then \(V\ge6\),
+  \(k_g=1,z_f=2\). For \(I_g=1\), we have \(k_f=2\).
+  If also \(L_g=1\), then \(\theta=2-4/N\) contradicts
+  \(v<3/4\). Otherwise
+  \[
+        X_1\le (V+4)/(2V+3)\le2/3,\qquad
+        X_2\le (V'+J'+5)/(2V'J'-3V'+2)\le13/17 ,
+  \]
+  where \(J'\ge3\) counts the negative letters and we used
+  [the two-run shear bound](four-strand-opposite-powers.md#integral-estimates).
+  This contradicts \(R/(qQ)>1/2\) by \(\gamma'>1/2\).
+  For \(I_g\ge2\) we have \(k_f=1,\ \alpha'=\gamma'=1-1/Q\).
+  Thus \(R/(qQ)>(3/2-1/Q)(1+1/Q)\), while
+  \(X_1+X_2-1\le20/35+5/7\) since \(q\ge2N-3\).
+
+Finally \(j_0=0\) gives \(V\ge1,\ k_g=z_f\ge1,\ N\ge21\).
+For \(k_g=2\), \(V\ge7,\ k_f\ge2,\ N'\ge8,\ N\ge22\).
+Then \(X_2\le12/17\). If the negative count \(J_g\) of \(g\)
+is at least four, the two-run bound gives
+\(q\ge2VJ_g-3V+2\ge5N-18\), so \(X_1\le22/92\).
+For \(J_g=3\) it gives \(q\ge3N-7\), so \(X_1\le22/59\),
+but now both final runs are unit and \(R/(qQ)>1/4\).
+Both alternatives violate (13).
+
+Thus \(k_g=1,\ z_f=1,\ \theta'<3/2\). If both ends on \(g\)
+are unit then \(k_f\ge2,\ N\ge22,\ \theta=2-4/N\).
+Now \(R/(qQ)<X_2\le12/17\), too small for (13) since
+\(v>1/2-4/22\). Otherwise \(q\ge2N-3\), giving
+\(X_1<(N-1/2)/(2N-3)\).
+For \(k_f\ge2\), \(J'\ge4,\ N\ge23\), and
+\[
+                  Q\ge2V'J'-3V'+3 .
+\]
+Indeed the two-run bound used \(J'-1\) for the product of the
+negative counts on the two sides of each positive letter.
+At least one letter has both counts at least two since
+\(z_f=1\) and there are two or more runs. This gains at least
+one. Hence \(X_1+X_2\le22.5/43+13/28<1\).
+For \(k_f=1\), (14) gives \(I_g,I_f\ge2,\ L_f=1\).
+Thus \(R/(qQ)>1/2\) by \(\alpha,\alpha'<1/2,\ \gamma'>1/2\).
+But \(X_2\le(V'+I_f+5)/((V'+1)I_f+1)\le12/13\).
+This exhausts the first row of (12).
