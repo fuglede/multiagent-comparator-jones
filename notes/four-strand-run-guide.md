@@ -17,6 +17,9 @@ The [two matrix derivatives](four-strand-cube-abelian.md)
 recover all twelve coordinates of the abelianized kernel. With
 that extra information, four of the five classes reduce to
 one integer each up to conjugacy in the resulting quotient.
+For these four classes the [lifting theorem](four-strand-cube-lifting.md)
+shows that every admissible folded three-braid has knot lifts
+agreeing with Jones one to any prescribed finite order at this root.
 
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
@@ -117,7 +120,7 @@ To reproduce the finite checks from the repository root, run
 set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
-            consecutive-powers cube-classes cube-abelian
+            consecutive-powers cube-classes cube-abelian cube-lifting
 do
     python3 "scripts/four-strand-$name.py"
 done
