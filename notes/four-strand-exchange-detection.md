@@ -8,8 +8,8 @@ Suppose a braid is conjugate to
 \]
 If its closure is a knot with Jones polynomial one, the knot is trivial.
 This also covers the other exchange sign by cyclic permutation.
-For [two crossings of equal sign](four-strand-equal-sign.md) there
-is a separate obstruction using the extreme degrees of both pieces.
+The [two-crossing theorem](four-strand-two-crossings.md) includes
+two crossings of equal sign using a separate trace argument.
 
 The proof uses the [two-tangle equation and integer obstruction](four-strand-exchange.md).
 The extreme degrees force the central powers of the two three-braids

@@ -1,5 +1,9 @@
 # Two occurrences of the last generator with equal signs
 
+The [two-crossing theorem](four-strand-two-crossings.md) now gives
+detection in full for both sign choices. The trace identities and
+coefficient formulas used for the equal signs are derived here.
+
 The [exchange theorem](four-strand-exchange-detection.md) deals with
 opposite signs. Here is a different obstruction for equal signs.
 Use \(a,b,c\) in order, and mirror the whole word if necessary to
