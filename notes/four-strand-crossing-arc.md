@@ -9,10 +9,9 @@ to a word of length at most eleven. In particular the knot is trivial.
 Together with the [disjoint](four-strand-one-pair.md) and
 [adjacent](four-strand-adjacent-arc.md) cases, this raises the minimum
 number of interior intersections in a four-braid counterexample to **two**
-for every arc joining opposite points of the permutation cycle. For
-consecutive points the previous bound is one. The
-[middle-power theorem](four-strand-middle-power.md#one-crossing-in-a-three-puncture-disk)
-excludes one crossing in a disk containing just the three endpoints.
+for every arc joining opposite points of the permutation cycle. The
+[shared-endpoint theorem](four-strand-shared-crossing.md)
+gives the same bound for consecutive points of the cycle.
 These geometric bounds are unconditional. No injectivity of Burau is needed.
 
 ## Place the two arcs

@@ -133,20 +133,21 @@ EXPECTED = [
 ]
 
 
+def burau_column(word, j):
+    """Column j (one-based) in the standard reduced Burau representation."""
+    x = [{} for _ in range(5)]
+    x[j] = {0: 1}
+    for letter in reversed(word):
+        i = abs(letter)
+        if letter > 0:
+            x[i] = add(mul({1: -1}, x[i-1]), mul({1: 1}, x[i]), x[i+1])
+        else:
+            x[i] = add(x[i-1], mul({-1: 1}, x[i]), mul({-1: -1}, x[i+1]))
+    return x[1:-1]
+
+
 def burau_trace(word):
-    """Direct column action on all three basis vectors."""
-    tr = {}
-    for j in range(3):
-        x = [{} for _ in range(5)]
-        x[j+1] = {0: 1}
-        for letter in reversed(word):
-            i = abs(letter)
-            if letter > 0:
-                x[i] = add(mul({1: -1}, x[i-1]), mul({1: 1}, x[i]), x[i+1])
-            else:
-                x[i] = add(x[i-1], mul({-1: 1}, x[i]), mul({-1: -1}, x[i+1]))
-        tr = add(tr, x[j+1])
-    return tr
+    return add(*(burau_column(word, j)[j-1] for j in (1, 2, 3)))
 
 
 def check_representative(w, m, ell, word):

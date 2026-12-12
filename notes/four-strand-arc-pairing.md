@@ -18,6 +18,10 @@ below use the [column convention](four-strand-trace-formula.md).
   at writhe minus five by mirroring.
 
 These are paper proofs. The second uses a short integer certificate.
+For a geometric condition at any writhe, the
+[one-crossing results](four-strand-shared-crossing.md)
+show unconditionally that every arc of a four-braid counterexample
+has at least two interior intersections with its image.
 
 ## Detecting a signed monomial
 
