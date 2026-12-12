@@ -8,6 +8,9 @@ a knot with Jones polynomial one. If some embedded arc between two
 punctures can be made disjoint from its image under \(\beta\), including
 their endpoints, the knot is trivial.
 
+The [adjacent-arc theorem](four-strand-adjacent-arc.md) extends
+this to arcs sharing an endpoint with their images.
+
 Assuming the Burau faithfulness result claimed in
 [Bharathram, Birman and Brendle, v2](https://arxiv.org/abs/2607.05283v2),
 either of these hypotheses also suffices.
