@@ -21,6 +21,10 @@ with arbitrary outside powers, positive internal run lengths, and
 \(\sum v_i\ge4\). It also allows central twists. The two degree tests
 below the theorem are read after the sign choice for \(c\).
 
+The [alternating representative argument](four-strand-equal-sign-alternating.md)
+also handles short positive runs when both central powers vanish.
+It classifies the possible unit-Jones knots in that case.
+
 The key is to eliminate a three-braid trace by reciprocity. This
 determines the relative displacement of the pieces up to two choices.
 A comparison of four coefficients then gives the contradiction.
