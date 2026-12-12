@@ -27,6 +27,8 @@ It classifies the possible unit-Jones knots in that case.
 The [reflection and determinant argument](four-strand-equal-sign-interior.md)
 gives detection with arbitrary central powers whenever both degree
 intervals contain 2 strictly, including endpoints at 1 or 3.
+The [unit-entry result](four-strand-equal-sign-unit-entry.md)
+covers a monomial on either side, with the other piece unrestricted.
 
 The key is to eliminate a three-braid trace by reciprocity. This
 determines the relative displacement of the pieces up to two choices.
