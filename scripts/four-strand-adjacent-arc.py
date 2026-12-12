@@ -38,17 +38,22 @@ def divide(poly, divisor):
     return quotient
 
 
+def standard_trace(w, folded):
+    """The unique three-dimensional trace required by unit Jones."""
+    s = {1: -1, -1: -1}
+    r = (w+1)//2
+    rhs = {-r: (-1)**r, 1-r: -(-1)**r}
+    return divide(add(rhs, {0: 1}, mul({0: -1}, add(folded, s, mul(s, s)))),
+                  add(s, {0: 1}))
+
+
 def data(w, m):
     k = w-2-6*m
     eps = (-1)**(m % 2)
     a = k+1
     geometric = divide(add({a: 1}, {0: -1}), {1: 1, 0: -1})
     folded = mul({3*m: eps}, add({a: 1}, {1: 1}, mul({1: -1}, geometric)))
-    s = {1: -1, -1: -1}
-    r = (w+1)//2
-    rhs = {-r: (-1)**r, 1-r: -(-1)**r}
-    standard = divide(add(rhs, {0: 1}, mul({0: -1}, add(folded, s, mul(s, s)))),
-                      add(s, {0: 1}))
+    standard = standard_trace(w, folded)
     f = divide(mul({-2*m: 1, -2*m-2: -1}, standard), {0: 1, 1: 1})
     assert -11 <= k <= 5 and -9 <= min(f) <= max(f) <= 2
     return k, eps, f
@@ -121,10 +126,8 @@ EXPECTED = [
 ]
 
 
-def check_representative(w, m, ell, word):
-    """Direct column action for a recovered representative, before shortening."""
-    assert sum(1 if i > 0 else -1 for i in word) == w
-    _, _, f = data(w, m)
+def burau_trace(word):
+    """Direct column action on all three basis vectors."""
     tr = {}
     for j in range(3):
         x = [{} for _ in range(5)]
@@ -136,6 +139,13 @@ def check_representative(w, m, ell, word):
             else:
                 x[i] = add(x[i-1], mul({-1: 1}, x[i]), mul({-1: -1}, x[i+1]))
         tr = add(tr, x[j+1])
+    return tr
+
+
+def check_representative(w, m, ell, word):
+    assert sum(1 if i > 0 else -1 for i in word) == w
+    _, _, f = data(w, m)
+    tr = burau_trace(word)
     assert mul({-2*m: 1, -2*m-2: -1}, tr) == mul({0: 1, 1: 1}, f), (w, m, ell, word)
 
 

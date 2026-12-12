@@ -17,6 +17,8 @@ not use Burau faithfulness.
 The [arc pairing bounds](four-strand-arc-pairing.md) give an
 algebraic test for the two arc configurations and an unconditional
 lower bound at writhe five.
+The [one-crossing theorem](four-strand-crossing-arc.md) also handles
+one interior intersection when all four endpoints are distinct.
 
 ## Normalize the arcs
 
