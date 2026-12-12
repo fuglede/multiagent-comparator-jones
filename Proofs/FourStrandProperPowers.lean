@@ -23,12 +23,13 @@ attribute [local instance] Lean.Grind.Ring.intCast
 
 attribute [local instance] Lean.Grind.Semiring.natCast
 
-private structure FirstJet (K : Type) where
+structure FirstJet (K : Type) where
   value : K
   slope : K
   deriving DecidableEq
 
-private abbrev Jet := FirstJet Int
+abbrev FirstJet.Jet := FirstJet Int
+open FirstJet
 private abbrev SecondJet := FirstJet Jet
 
 private def jetPow [CommRing K] (a : FirstJet K) : Nat → FirstJet K
@@ -40,7 +41,7 @@ private def jetPow [CommRing K] (a : FirstJet K) : Nat → FirstJet K
 private theorem jet_ext {a b : FirstJet K} (value : a.value = b.value) (slope : a.slope = b.slope) :
     a = b := by cases a; cases b; congr
 
-private instance [CommRing K] : CommRing (FirstJet K) where
+instance [CommRing K] : CommRing (FirstJet K) where
   add a b := ⟨a.value + b.value, a.slope + b.slope⟩
   mul a b := ⟨a.value * b.value, a.value * b.slope + a.slope * b.value⟩
   neg a := ⟨-a.value, -a.slope⟩
@@ -322,7 +323,7 @@ private theorem cast_minusOneSign (n : Int) : (minusOneSign n : Rat) = (-1 : Rat
             Rat.zpow_one, Rat.one_mul]
     simp [minusOneSign, even, power]
 
-private def monomialJet (e : Int) : Jet := ⟨minusOneSign e, e*minusOneSign (e-1)⟩
+def FirstJet.monomialJet (e : Int) : Jet := ⟨minusOneSign e, e*minusOneSign (e-1)⟩
 
 private def laurentJet (p : Polynomial) : Jet :=
   sumOver p (fun (e, c) => (Int.cast (R := Jet) c) * monomialJet e)
@@ -368,6 +369,17 @@ private theorem trace_jet (w : BraidWord 3) :
     laurentJet (standardTracePolynomial w) = standardBurauTrace (monomialJet 1) (monomialJet (-1)) w ∧
       laurentJet (foldedTracePolynomial w) = foldedBurauTrace (monomialJet 1) (monomialJet (-1)) w :=
   evaluate_tracePolynomials_by laurentJet monomialJet rfl laurentJet_shift rfl rfl w
+
+/-- The signed unit slope in integer coordinates, for further first-order obstructions. -/
+theorem FirstJet.unitJones_slope (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩)
+    (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient) :
+    (foldedBurauTrace (monomialJet 1) (monomialJet (-1)) w).slope -
+      (standardBurauTrace (monomialJet 1) (monomialJet (-1)) w).slope =
+      if (-((writhe w+1)/2)) % 2 = 0 then 1 else -1 := by
+  rw [← (trace_jet w).1, ← (trace_jet w).2]
+  apply Rat.intCast_inj.mp
+  rw [Rat.intCast_sub, laurentJet_slope, laurentJet_slope]
+  exact (unitJones_traceDerivativesAtMinusOne w knot unit).trans (cast_minusOneSign _).symm
 
 private def standardBasis : List (Fin 3) := [0, 1, 2]
 private def foldedBasis : List Pairing := [.parallel, .nested]
