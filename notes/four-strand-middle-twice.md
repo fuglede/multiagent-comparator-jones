@@ -7,6 +7,8 @@ closure is a knot with unit Jones polynomial, it is trivial.
 Together with the [end-generator theorem](four-strand-two-crossings.md),
 a counterexample on four strands would require at least three
 occurrences of **every** generator in **every** conjugate word.
+The [two-run theorem](four-strand-middle-powers.md) allows both
+middle occurrences to be replaced by arbitrary signed powers.
 
 Write \(a,b,c\) in order, and \(A,B,C\) for the inverses.
 With no \(b\) the permutation preserves the two sides. With one,
