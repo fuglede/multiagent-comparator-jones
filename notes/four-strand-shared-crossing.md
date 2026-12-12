@@ -125,6 +125,15 @@ on the unit circle. This sign condition holds even on the arc
 where the Hermitian form is indefinite. The greatest exponent in a
 nonzero norm \(f f^*\) is the span of \(f\).
 
+[FourStrandArcGram](../Proofs/FourStrandArcGram.lean) checks (3)
+after clearing the denominator. The theorem
+`Jones.TL₄.ArcGram.gram_norm` works over any commutative ring with
+parameters \(t,t_i\) satisfying \(t t_i=1\), using \(t=-y\).
+In particular one can take the Laurent ring itself. The companion
+`second_eq` checks (2) over the rationals for \(t\ne0,-1\) using
+the existing Cayley–Hamilton theorem. Both use the actual word
+action on columns, without assumptions on the closure.
+
 ## Bound the remaining shift
 
 By the [disk calculation](four-strand-one-pair.md#the-disk-stabilizer),
