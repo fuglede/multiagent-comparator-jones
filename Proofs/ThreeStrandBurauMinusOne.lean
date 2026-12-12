@@ -265,4 +265,25 @@ theorem exists_small_trace_form (w : BraidWord 2)
     · subst steps
       exact ⟨d + 1, .inr (.inr (move.trans (mixed_blocks_form d false true (by decide))))⟩
 
+/-- The zero-trace class is a half twist up to conjugacy and central powers. -/
+theorem exists_zero_trace_form (w : BraidWord 2) (zero : absoluteTrace (ofWord w) = 0) :
+    ∃ d : Int, Cyclic (ofWord w) (fullTwists d * s) := by
+  obtain ⟨d, shape, move⟩ := exists_cyclic_form w
+  rw [absoluteTrace_cyclic move, absoluteTrace_fullTwists] at zero
+  cases shape with
+  | empty => exact absurd zero (by decide)
+  | single a =>
+    cases a with
+    | orderTwo =>
+      exact ⟨d, by simpa only [Shape.factors, evaluate, Factor.value, ArtinWord.mul_one] using move⟩
+    | orderThree => exact absurd zero (by decide)
+    | orderThreeInv => exact absurd zero (by decide)
+  | paired steps =>
+    rw [Shape.factors, absoluteTrace_blocks] at zero
+    have bounds := Matrix.shear_bounds steps
+    have := bounds.diag₁
+    have := bounds.diag₂
+    unfold Matrix.trace at zero
+    omega
+
 end Jones.BurauNormalForm

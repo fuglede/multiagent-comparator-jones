@@ -110,6 +110,11 @@ corresponding explicit trace constraint at fixed `q=4`.
 
 ## Bigelow
 
+The [half-twist fold argument](four-strand-half-twist-fold.md)
+uses the quotient at minus one to put every generic four-strand
+Burau kernel element in the kernel of folding directly. It also
+discusses the [2026 faithfulness preprint](https://arxiv.org/abs/2607.05283v2).
+
 **Equifaithfulness of the Laurent representations. Proof with a
 stated gap.** Bigelow's proposition in §1 and proof in §3 identify the
 standard reduced Burau representation as the `(3,1)` summand and

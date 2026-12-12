@@ -285,6 +285,11 @@ mirroring to positive writhe. Parabolic exponents refer to conjugacy to
 | 3 | 2 | −3 | primitive |
 | 5 | none | none | primitive |
 
+The [half-twist fold reduction](four-strand-half-twist-fold.md)
+identifies the elliptic case with four-strand Burau faithfulness.
+It gives detection in that case using the external faithfulness result
+specified there.
+
 Torsion follows from the free product description above. For the
 parabolic calculation allow \(0\le \theta<\pi/2\), so the Hermitian
 forms are still positive. Now \(v<\sqrt2\) and

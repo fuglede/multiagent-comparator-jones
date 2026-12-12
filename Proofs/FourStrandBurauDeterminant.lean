@@ -840,4 +840,59 @@ theorem linearColorWord_eq_const_of_fixedDeterminant {K : Type} [CommRing K]
 
 end LinearColoring
 
+/-! ## The fourth power when the folded trace vanishes -/
+
+private theorem characteristic_column (m : M₃) (v : Column3 Rat) (j : Fin 3) :
+    applyMatrix m (applyMatrix m (applyMatrix m v)) j -
+      traceMatrix m * applyMatrix m (applyMatrix m v) j +
+      traceMatrix (wedge₃ m) * applyMatrix m v j - det₃ m * v j = 0 := by
+  rcases fin_three j with rfl | rfl | rfl <;>
+    simp [traceMatrix,applyMatrix,dot3,wedge₃,cross3,det₃] <;> grind
+
+private theorem unitJones_standard_trace_zero_fold (t : Rat) (ht : t ≠ 0)
+    (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient)
+    (hw : writhe w = 3) (fold : foldedBurauTrace t t⁻¹ w = 0) :
+    standardBurauTrace t t⁻¹ w = -t := by
+  have eq := unit_loop_identity t ht w knot unit
+  dsimp only at eq
+  have inv : t*t⁻¹ = 1 := Rat.mul_inv_cancel _ ht
+  have i2 : t^(-2 : Int) = t⁻¹*t⁻¹ := by
+    rw [show (-2 : Int) = -1 + -1 by decide, Rat.zpow_add ht, Field.zpow_neg_one]
+  rw [show -((writhe w+1)/2) = -2 by omega, i2, fold] at eq
+  have nz := weight_nonzero t ht
+  grind
+
+/-- At writhe three, unit Jones and a zero folded trace force the fourth
+power of the standard Burau action to be scalar on every column. -/
+theorem unitJones_burau_fourth_of_zero_fold (t : Rat) (ht : t ≠ 0) (hne : t ≠ -1)
+    (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient)
+    (hw : writhe w = 3) (fold : foldedBurauTrace t t⁻¹ w = 0)
+    (v : Column3 Rat) (j : Fin 3) :
+    let b := burauWord t t⁻¹ w
+    b (b (b (b v))) j = t^4*v j := by
+  have first := unitJones_standard_trace_zero_fold t ht w knot unit hw fold
+  have pow : (-t)^writhe w = -(t^3) := by
+    rw [hw, show (3 : Int) = ((3 : Nat) : Int) by rfl, Rat.zpow_natCast]
+    grind
+  have inv : t*t⁻¹ = 1 := Rat.mul_inv_cancel _ ht
+  have foldInv : foldedBurauTrace t⁻¹ (t⁻¹)⁻¹ w = 0 := by
+    rw [Rat.inv_inv]
+    have := foldedBurauTrace_reciprocal t ht w
+    have nz : (-t)^writhe w ≠ 0 := by rw [pow]; grind
+    grind
+  have reciprocal := unitJones_standard_trace_zero_fold t⁻¹ (by grind)
+    w knot unit hw foldInv
+  rw [Rat.inv_inv] at reciprocal
+  have second := standardBurauSecondCoefficient_reciprocal t ht hne w
+  have determinant := det_wordMat t ht w
+  rw [reciprocal, pow] at second
+  rw [pow] at determinant
+  have eq (z : Column3 Rat) := characteristic_column (wordMat t t⁻¹ w) z j
+  unfold standardBurauSecondCoefficient at second
+  simp only [apply_wordMat,trace_wordMat,first,second,determinant] at eq
+  have e₁ := eq v
+  have e₂ := eq (burauWord t t⁻¹ w v)
+  dsimp only
+  grind
+
 end Jones.TL₄

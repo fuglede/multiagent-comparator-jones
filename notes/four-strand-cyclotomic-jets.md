@@ -19,6 +19,8 @@ all selected derivative orders. The nonzero coefficient rules out
 accidental equality of Laurent polynomials. This strengthens the
 [connected-sum construction](jones-vanishing-jets.md) for this question.
 That construction also gives a group statement for arbitrary jets.
+For exact equality with the same folded braid, see the
+[fourth-power criterion](four-strand-half-twist-fold.md).
 
 First we give explicit words with the polynomial properties. We then
 use a normal subgroup to obtain the geometric properties. The latter
