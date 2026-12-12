@@ -8,6 +8,12 @@ end chosen by a half turn of the punctured disk.
 
 ## What a counterexample would require
 
+The [cube-root classification](four-strand-cube-classes.md)
+applies to **every four-braid**, regardless of the run counts.
+Modulo cubes of the generators it gives five conjugacy classes
+after mirroring. The first derivative fixes signed sums of the
+inserted cubes in each class.
+
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
   arbitrary length between the two occurrences. It combines
@@ -107,7 +113,7 @@ To reproduce the finite checks from the repository root, run
 set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
-            consecutive-powers
+            consecutive-powers cube-classes
 do
     python3 "scripts/four-strand-$name.py"
 done
