@@ -25,6 +25,8 @@ In fact the existence of a counterexample **within this class** is
 equivalent to nonfaithfulness, by the converse construction below.
 This equivalence is specific to a sector of the four-braid problem.
 It gives no faithfulness criterion for the full unknot question.
+The [finite-test criterion](four-strand-finite-tests.md) gives a
+corresponding equivalence for specializations and derivatives.
 
 ## From one integer to the generic trace
 

@@ -21,6 +21,9 @@ accidental equality of Laurent polynomials. This strengthens the
 That construction also gives a group statement for arbitrary jets.
 For exact equality with the same folded braid, see the
 [fourth-power criterion](four-strand-half-twist-fold.md).
+The [finite-test criterion](four-strand-finite-tests.md) covers
+arbitrary sets of reciprocal pairs and gives a quadratic length
+bound for simultaneous examples including 2 and its reciprocal.
 
 First we give explicit words with the polynomial properties. We then
 use a normal subgroup to obtain the geometric properties. The latter

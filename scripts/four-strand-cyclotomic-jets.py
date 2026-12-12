@@ -105,9 +105,48 @@ def check(r, m, ell, sign):
     print(f"r={r}, M={m}, L={ell}, sign={sign:+}, leading coefficient {actual}")
 
 
+def divide(p, divisor):
+    """Exact Laurent division over the integers, with remainder required to vanish."""
+    low, high = min(p), max(divisor)
+    remainder = dict(p)
+    quotient = {}
+    for j in range(max(p)-high, low-1, -1):
+        coeff, rem = divmod(remainder.get(j+high, 0), divisor[high])
+        assert rem == 0
+        if coeff:
+            quotient[j] = coeff
+            for i, c in divisor.items():
+                remainder[i+j] = remainder.get(i+j, 0) - coeff*c
+    assert not any(remainder.values())
+    return quotient
+
+
+def check_joint():
+    # One balanced construction from notes/four-strand-finite-tests.md.
+    psi = [-1]*3 + [-2]*2 + [-3, 2] + [3]*4 + [-2, 3, 2, 1, 2, 3, 3, 2, -1, -2, -3, -3]
+    bigelow = comm([1, 2]*3, inv(psi)+[2]+psi)
+    roots = comm([1, 2]*6, [3]*6)
+    w = comm(bigelow, roots)
+    for _ in range(2):
+        w = comm(w, [1]+w+[-1])
+    word = [1, 2, 3]+w
+    assert len(word) == 4567
+    assert trace(word, 2) == {}
+    p = mul({1: 1, 2: 1, 3: 1}, add(trace(word, 3), {1: 1}))
+    diff = divide(p, {0: 1, 1: 1})
+    assert diff
+    q = diff
+    for _ in range(3):
+        q = divide(q, {0: -1, 6: 1})
+        q = divide(q, {0: 2, 1: -5, 2: 2})
+    assert q
+    print(f"Joint test: {len(word)} letters, nonzero V-1 supported on [{min(diff)}, {max(diff)}].")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     for args in [(1, 2, 1), (2, 6, 1), (3, 4, 2), (4, 6, 1), (5, 2, 1)]:
         for direction in (1, -1):
             check(*args, direction)
+    check_joint()
