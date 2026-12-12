@@ -44,7 +44,9 @@ These conditions characterize agreement with the Jones trace
 target in value and first derivative at a single root. They leave
 all higher derivatives and the full Laurent identity to be tested.
 There is no run bound, restriction to a particular fold, or bound
-on the conjugating braids. The earlier
+on the conjugating braids. The [abelianization of the kernel](four-strand-cube-abelian.md)
+refines four of these rows to one integer each modulo its commutator
+subgroup. The earlier
 [prefix test](four-strand-cube-derivative.md) has the advantage
 of using only three-braid matrices modulo three in its setting.
 
