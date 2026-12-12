@@ -45,17 +45,17 @@ def block (t ti : K) : BraidWord 2 → Block K
 def Block.trace (m : Block K) : K := m.a+m.d
 def Block.first (m : Block K) (t : K) : K := (1+t)*m.a-m.c
 
-private def act (m : Block K) (v : Column3 K) (i : Fin 3) : K :=
+def act (m : Block K) (v : Column3 K) (i : Fin 3) : K :=
   if i.val = 0 then m.a*v 0+m.b*v 1+m.x*v 2 else
   if i.val = 1 then m.c*v 0+m.d*v 1+m.y*v 2 else v 2
 
-private def foldAct (m : Block K) (v : Column2 K) : Column2 K
+def foldAct (m : Block K) (v : Column2 K) : Column2 K
   | .parallel => m.a*v .parallel + m.b*v .nested
   | .nested => m.c*v .parallel + m.d*v .nested
 
 private theorem indices (i : Fin 2) : i = 0 ∨ i = 1 := by omega
 
-private theorem left_standard (t ti : K) (g : BraidWord 2) (w : BraidWord 3) (v : Column3 K) :
+theorem left_standard (t ti : K) (g : BraidWord 2) (w : BraidWord 3) (v : Column3 K) :
     burauWord t ti (g.map Crossing.widen ++ w) v =
     act (block t ti g) (burauWord t ti w v) := by
   induction g with
@@ -69,7 +69,7 @@ private theorem left_standard (t ti : K) (g : BraidWord 2) (w : BraidWord 3) (v 
     rcases indices i with rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;>
       cases s <;> simp [step, act, Crossing.widen, burauGenerator] <;> grind
 
-private theorem left_folded (t ti : K) (g : BraidWord 2) (w : BraidWord 3) (v : Column2 K) :
+theorem left_folded (t ti : K) (g : BraidWord 2) (w : BraidWord 3) (v : Column2 K) :
     foldedBurauWord t ti (g.map Crossing.widen ++ w) v =
     foldAct (block t ti g) (foldedBurauWord t ti w v) := by
   induction g with
@@ -83,7 +83,7 @@ private theorem left_folded (t ti : K) (g : BraidWord 2) (w : BraidWord 3) (v : 
     rcases indices i with rfl | rfl <;> cases j <;> cases s <;>
       simp [step, foldAct, Crossing.widen, foldCrossing, burauGenerator2] <;> grind
 
-private theorem fixed (t ti : K) (inv : t*ti = 1) (g : BraidWord 2) :
+theorem fixed (t ti : K) (inv : t*ti = 1) (g : BraidWord 2) :
     let m := block t ti g
     m.a+(1+t)*m.b+(1+t+t*t)*m.x = 1 ∧
     m.c+(1+t)*m.d+(1+t+t*t)*m.y = 1+t := by

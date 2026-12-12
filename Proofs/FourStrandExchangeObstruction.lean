@@ -173,6 +173,65 @@ private theorem extract_middle (i : Bool) (g h : BraidWord 2) :
   simp only [middle, slope_add, slope_mul, val_add, val_mul, a, b, c, d]
   grind only
 
+/-- Constant term and twice the two first derivatives of the shifted trace. -/
+def moments (a : SecondJet) (v d : Int) : Prop :=
+  a.value.value = v ∧ 2*a.value.slope = d ∧ 2*a.slope.value = d
+
+theorem trace_moments (g : BraidWord 2) :
+    moments (weight 1 + weight (-1) + (block (weight 1) (weight (-1)) g).trace)
+      (integralTrace g-2) (exponent g * integralTrace g) := by
+  rw [show weight 1 = t by decide +kernel, show weight (-1) = ti by decide +kernel]
+  exact ⟨(pieces false g).2.1, (pieces false g).2.2.2, (pieces true g).2.2.2⟩
+
+def pairA (g h : BraidWord 2) : Int :=
+  signedEntry h*(integralTrace g-2)+signedEntry g*(integralTrace h-2)
+
+def pairB (g h : BraidWord 2) : Int :=
+  4-integralTrace g-integralTrace h+exponent g*signedEntry h+
+    exponent h*signedEntry g-signedEntry g*signedEntry h
+
+private theorem extract_other (a b c : SecondJet) :
+    val (left a b c) = 0 ∧ slope true (left a b c) = val b := by
+  have h : t+ti+2 = (⟨⟨0,0⟩,⟨0,-2⟩⟩ : SecondJet) := by decide +kernel
+  have j : 1+t = (⟨⟨0,-1⟩,⟨-1,-1⟩⟩ : SecondJet) := by decide +kernel
+  unfold left
+  rw [h, j]
+  simp only [slope_add, slope_sub, slope_mul, val_mul, val_add, val_sub]
+  simp only [val, slope, ite_true]
+  grind only
+
+/-- The exchange trace times 1+t+t² in the second jet ring. This identity
+does not require the exchange word itself to close to a knot. -/
+theorem pairing_jet (g h : BraidWord 2) :
+    let m := block (weight 1) (weight (-1))
+    let p := pairing (weight 1) (weight (-1)) (m g) (m h)
+    p.value.value = 0 ∧ p.value.slope = pairA g h ∧ p.slope.value = pairA g h ∧
+      p.slope.slope = (exponent g + exponent h + 2)*pairA g h + 2*pairB g h := by
+  rw [show weight 1 = t by decide +kernel, show weight (-1) = ti by decide +kernel]
+  dsimp only [pairing]
+  rw [Lean.Grind.Semiring.mul_assoc (t+ti+2), Lean.Grind.Semiring.mul_assoc ((1+t)*(1+t))]
+  let a := first g*first h
+  let b := middle g h
+  let c := shift g*shift h
+  change val (left a b c) = 0 ∧ slope false (left a b c) = pairA g h ∧
+    slope true (left a b c) = pairA g h ∧
+    mixed (left a b c) = (exponent g + exponent h + 2)*pairA g h + 2*pairB g h
+  have vb : val b = pairA g h := by
+    simp only [b, middle, val_add, val_mul, (pieces false g).1, (pieces false g).2.1,
+      (pieces false h).1, (pieces false h).2.1, pairA]
+    grind only
+  have va : val a = signedEntry g*signedEntry h := by
+    rw [show a = first g*first h from rfl, val_mul, (pieces false g).1, (pieces false h).1]
+  obtain ⟨z, r⟩ := extract_other a b c
+  obtain ⟨l, d⟩ := extract_left a b c
+  refine ⟨z,l.trans vb,r.trans vb,?_⟩
+  rw [d, va, vb]
+  have u := extract_middle false g h
+  have v := extract_middle true g h
+  rw [show middle g h = b from rfl, vb] at u v
+  unfold c pairB
+  grind only
+
 private theorem raw_equations (g h : BraidWord 2) (knot : IsKnot ⟨3,word g h⟩)
     (unit : jonesCoefficient ⟨3,word g h⟩ = oneCoefficient) :
     let w := exponent g+exponent h

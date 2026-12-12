@@ -33,14 +33,14 @@ def coeff (t ti : K) : List Sign → K
   | .positive :: l => 1-t*coeff t ti l
   | .negative :: l => ti-ti*coeff t ti l
 
-private def row3 (t x : K) (i : Fin 3) (v : Column3 K) : Column3 K := fun j =>
+def row3 (t x : K) (i : Fin 3) (v : Column3 K) : Column3 K := fun j =>
   if j = i then
     let a := if j.val = 0 then 0 else if j.val = 1 then v 0 else v 1
     let b := if j.val = 2 then 0 else if j.val = 1 then v 2 else v 1
     v j+x*(t*a-(1+t)*v j+b)
   else v j
 
-private def row2 (t x : K) (i : Fin 3) (v : Column2 K) : Column2 K :=
+def row2 (t x : K) (i : Fin 3) (v : Column2 K) : Column2 K :=
   if i.val = 1 then
     fun j => match j with
       | .parallel => v .parallel
@@ -50,7 +50,7 @@ private def row2 (t x : K) (i : Fin 3) (v : Column2 K) : Column2 K :=
       | .parallel => v .parallel+x*(v .nested-(1+t)*v .parallel)
       | .nested => v .nested
 
-private theorem standard_run (t ti : K) (inv : t*ti = 1) (i : Fin 3)
+theorem standard_run (t ti : K) (inv : t*ti = 1) (i : Fin 3)
     (l : List Sign) (w : BraidWord 3) (v : Column3 K) :
     burauWord t ti (run i l ++ w) v = row3 t (coeff t ti l) i (burauWord t ti w v) := by
   induction l with
@@ -64,7 +64,7 @@ private theorem standard_run (t ti : K) (inv : t*ti = 1) (i : Fin 3)
     rcases fin_three i with rfl | rfl | rfl <;> rcases fin_three j with rfl | rfl | rfl <;>
       cases s <;> simp [burauGenerator, row3, coeff] <;> grind only
 
-private theorem folded_run (t ti : K) (inv : t*ti = 1) (i : Fin 3)
+theorem folded_run (t ti : K) (inv : t*ti = 1) (i : Fin 3)
     (l : List Sign) (w : BraidWord 3) (v : Column2 K) :
     foldedBurauWord t ti (run i l ++ w) v =
     row2 t (coeff t ti l) i (foldedBurauWord t ti w v) := by
@@ -185,6 +185,13 @@ private theorem eval_coeff (i : Bool) (l : List Sign) :
     cases s <;>
       simp only [coeff, Sign.exponent, deriv_sub, deriv_mul, deriv_one, deriv_t, deriv_ti,
         val_sub, val_mul, val_t, val_ti, val_one, ih.1, ih.2] <;> grind only
+
+theorem coeff_moments (l : List Sign) :
+    Exchange.moments (coeff (Exchange.weight 1) (Exchange.weight (-1)) l)
+      (exponent l) (exponent l*(exponent l-1)) := by
+  rw [show Exchange.weight 1 = t by decide +kernel,
+    show Exchange.weight (-1) = ti by decide +kernel]
+  exact ⟨(eval_coeff false l).1, (eval_coeff false l).2, (eval_coeff true l).2⟩
 
 def det (p u m r v n : Int) : Int :=
   m*n*(p*r*(u+v)+u*v*(p+r))-(m+n)*(p+r)*(u+v)
