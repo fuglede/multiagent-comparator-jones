@@ -193,3 +193,155 @@ But \(e=2u-q+v+j\ge5\), so
               q\le 5+v+j < 5+j+q/2 .
 \]
 This contradicts \(q>4j\) for \(j\ge7\), completing the proof.
+
+## At least one interval starts at or above two
+
+**Proposition (paper proof).** Suppose both absolute entries are
+at least two and at least one of \(l_g,l_h\) is at least two.
+Then the knot is trivial.
+
+Use \(x=\alpha_g+\gamma_h,\ z=\gamma_g+\alpha_h,\
+\Delta=\eta_g/q+\eta_h/Q\), as in (12) of the positive-power proof.
+In particular
+\[
+  A_*=2-I-J'-\theta_g-\theta_h,\qquad
+  R_*-A_*=(x+J')(z+I)-(1+\Delta)^2.                                   \tag{9}
+\]
+Again \(I+J'\ge-1\) forces \(A_*<0\).
+
+A useful observation is that
+\[
+    I\ge1,\quad J'\le-2,\quad \text{and either } I\le5
+                                         \text{ or }J'<-2              \tag{10}
+\]
+is impossible. Put \(c_0=-2-J'\ge0,\ \xi=1/q+1/Q\).
+Then \(2-x,z\ge\xi\) and \(1+\Delta\ge1-\xi\). Hence by (9)
+\[
+ A_*-R_*\ge(c_0+\xi)(I+\xi)+(1-\xi)^2
+            =c_0 I+1+(I+c_0-2)\xi+2\xi^2 .
+\]
+This is positive. By (2) we must have \(A_*<0\), so
+\(A_*-R_*\le -A_*/5\le(I-c_0)/5\). For \(c_0>0\) this
+is impossible. For \(c_0=0\) the lower bound is at least
+\(7/8\) for \(I=1\) and strictly greater than one for \(I\ge2\).
+Thus (10) is excluded for \(I\le5\). For larger \(I\) with
+\(J'=-2\) we will bound \(I\) separately.
+
+### Just one such interval
+
+Take \(l_g<2,\ l_h\ge2\), using the
+[coefficient table and degree comparison](four-strand-one-long-power.md#a-lower-degree-at-or-above-two)
+with
+\[
+      s=\deg G_g-u_g,\quad t=l_h-\min\deg G_h,\quad
+      b=\max(0,-t),\quad m=s+b,\quad I+J'=s-t-1.
+\]
+Only the change from \(V_0\) to \(\tau\) differs. The degrees
+of the terms of \(p d V_0\), relative to \(U\), are at most
+\(\max(-1,m)\), with the two potentially leading terms having
+degrees \(-1,m\) and coefficients \(-\delta,-\eta_g\).
+This follows from \(e=U+l_g+l_h+s-t-3\) as before.
+By (3) the corresponding degrees for \(d^2\tau\) are
+\(0,m+1\), with signs reversed. Also \(N_0\) has relative
+degree \(s-t-1\).
+
+If \(m\ge0\), then \(d^2\tau\) leads above both \(S,N_0\).
+Thus
+\[
+      \eta_h=-1,\qquad I=1+m,\quad J'=-2-\max(0,t).
+\]
+By (10) we need \(t\le0,\ m\ge5\).
+But then \(t<0\) by the negative sign, \(1\le b\le2\),
+\(s\ge3\), and \(\eta_g=1\) by matching leading coefficients.
+Equation (17) of the positive-power proof applies verbatim,
+giving \(\psi_g-s\ge0\). This contradicts the shear bound
+\(s-\psi_g\ge2\) for \(s\ge3\).
+
+Suppose \(m=-1\). Then \(s<0\) and the coefficient at \(U\)
+of \(d^2\tau\), divided by \(\delta\), is \(1+\eta_h\).
+If \(t\ge0\), the sign \(\eta_h\) is positive by the table,
+so \(pZ_0\) would lead with negative normalized coefficient.
+Otherwise \(s=-2,\ t=-1\), and the coefficient vanishes.
+Thus \(I=0,\ J'=-2\). But \(A_*=4-\theta_g-\theta_h>0\)
+using (2) to exclude zero, while
+\(R_*-A_*=(x-2)z-(1+\Delta)^2<0\).
+
+It remains to consider \(m=-2\). Then \(s=-2,\ u_g=2\),
+and \(g\) has the loss-two form with \(q=N\ge7\), sign
+negative and both diagonal ratios \(1-1/q\). The leading
+coefficient match requires \(t>0,\ \eta_h=1\). Thus
+\(\psi_g=-2=s\), and \(f=a Z\,\operatorname{mirror}(h)\,a\)
+has upper degree \(2-t\) and satisfies \(t-\psi_f=0\),
+by \(\psi_g+\psi_h=s-t\). The equality cases after (13) of
+the positive-power proof give just
+\[
+         t=1,\ f=B_0^i a B_0^j\ (i,j\ge1),\qquad
+         t=2,\ f=B_0^Q .
+\]
+For \(t=1\) the two ratios on \(f\) are at most \(2/3\).
+For \(t=2\) both equal \(1/Q\).
+
+Here \(S\) and \(d^2\tau\) agree through the first two
+coefficients. Indeed in \(d^2\tau/(\delta y^U)\) the direct
+product contributes \((1-X)^2 H_g H_h/P\) by (1) and (3),
+and the reciprocal \(D_g\) term adds \(X\) modulo \(X^2\).
+All other terms are lower since \(l_g\le-5,\ U\ge8\).
+Hence \(I\le-2\). Since \(I+J'=-3-t\), this means
+\(I=-2,\ J'=-1-t\). Now \(A_*>0\) requires
+\[
+              (2-z)(1+t-x)>(1+1/Q-1/q)^2 .
+\]
+Reflection complements the two ratios on \(f\), so for \(t=1\)
+both factors are at most \(2/3+1/7<1-1/7\). For \(t=2\)
+the left side is \(\xi(1+\xi)\), smaller than the right
+by \(1-3/q+(1-4/q)/Q>0\).
+
+### Both intervals start at or above two
+
+For each piece let \(t_g=l_g-\min\deg G_g\), and similarly
+on \(h\). Both high coefficients are unchanged.
+The two low coefficients divided by their signs must have
+product one. In particular neither \(t_g\) nor \(t_h\) can be
+zero, as addition at degree two would double a coefficient.
+A negative \(t_g\) requires negative sign, with \(t_g=-1\)
+for a mixed piece with one positive run, or \(t_g=-2\) for
+a pure piece. In both cases the negative count is at least seven.
+We have
+\[
+    e=U+l_g+l_h-3-t_g-t_h,\qquad
+    I+J'=-1-t_g-t_h,\qquad \psi_g+\psi_h=-t_g-t_h .
+\]
+To read the high terms in (1), combine the three terms
+involving \(y^e\) as
+\[
+                    -p y^e(\bar G_g+\bar G_h-y^{-2}).
+\]
+
+If both changes are positive, then \(\delta=1\) and
+the parenthesis starts with \(y^{-2}\) at infinity.
+So \(d^2\tau\) leads at \(U+1\) with coefficient one,
+impossible since \(pZ_0\) would have negative normalized
+coefficient. If both changes are negative, then
+\(\delta=1\) and the parenthesis starts with \(-y^{-2}\).
+Thus \(I=1-t_g-t_h\le5,\ J'=-2\), excluded by (10).
+
+Finally take \(t_g=-b<0,\ t_h=t>0\).
+Here \(\eta_g=-1,\ \eta_h=1\) and the parenthesis becomes
+\(\bar G_g+\bar D_h\), starting with terms
+\(-y^{-2-b},y^{-2-t}\) respectively.
+For \(t>b\), \(d^2\tau\) leads at \(U+1\) with coefficient
+\(-1=\delta\), again impossible. For \(t<b\), we have
+\(b=2,\ t=1\), so it leads at \(U+2\) with coefficient one,
+forcing \(I=2,\ J'=-2\), excluded by (10).
+
+For \(t=b\), (4) holds. Thus \(g\) cannot be pure since
+\(4/q\le4/7\). With a single positive run and at least
+seven negative letters we have \(q\ge2N-3\), \(N\ge8\),
+\(\psi_g=1-B_{1,g}/(q-1)\le1\), and \(\psi_g>-2\) by
+\(T_g\le2q-2,\ e_g=N+4\). But then
+\[
+      \theta_g+\theta_h
+        =2+(N+2+\psi_g)/q-(N'+4+\psi_h)/Q
+        \le2+(N+3)/(2N-3)<3 .
+\]
+This contradiction proves the proposition.
