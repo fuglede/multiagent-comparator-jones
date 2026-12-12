@@ -1,0 +1,91 @@
+# Four-braid detection by occurrences and powers
+
+This guide concerns the four-strand part of [the challenge](../Challenge.lean).
+Write \(a,b,c\) in order. A run is a consecutive block of one generator,
+with the word read cyclically and powers combined where possible.
+All the restrictions below apply to every conjugate word, with either
+end chosen by a half turn of the punctured disk.
+
+## What a counterexample would require
+
+* **Each generator occurs at least three times**, counting both signs.
+  The [end-generator theorem](four-strand-two-crossings.md) allows
+  arbitrary length between the two occurrences. It combines
+  [exchange detection](four-strand-exchange-detection.md) for opposite
+  signs with a separate reciprocal argument for equal signs.
+* **The middle generator has at least three cyclic runs.**
+  The [two-run proof](four-strand-middle-powers.md) handles
+  \(a^p c^u b^m a^r c^v b^n\) for six arbitrary integer powers.
+  The earlier [tangle-chain proof](jones-four-run-reduction.md)
+  also covers this class. The trace approach gives explicit
+  integer equations and a classification of the reductions.
+* **The end exponents have gcd one.** More generally the
+  [power quotient test](four-strand-power-quotient.md) applies when
+  killing all \(d\)-th powers of conjugate generators puts the image
+  into the form \(g c^n\) up to conjugacy. At writhe five this is
+  impossible at order five and at all orders at least seven.
+* **In two end runs the distribution of twists is rigid.** For
+  \(g c^m h c^n\) with \(g,h\) arbitrary three-braids, fix
+  \(g,h,m+n\). If two distinct unordered splits yield knots with unit
+  Jones polynomial, [every split gives the unknot](four-strand-twist-splits.md).
+  The [opposite-power argument](four-strand-opposite-powers.md)
+  excludes counterexamples when \(mn<0,\ |m|,|n|\ge2\) and
+  \(\max(|m|,|n|)\ge5\).
+
+### Which two end powers remain?
+
+Suppose \(|m|\ge|n|\ge2\), mirroring to positive writhe.
+The [writhe bound](four-strand-unitary-obstruction.md), the power
+quotient test at **both** orders, and the large opposite-power result
+leave at most the following signed pairs. A row is a necessary
+condition only.
+
+| Writhe | Same sign \((m,n)\) | Opposite signs \((m,n)\) |
+|---|---|---|
+| 1 | \(\pm(k,k-1),\ k\ge3\) | \(\pm(3,-2),\ \pm(4,-3)\) |
+| 3 | \((-3,-2),(4,3),(-5,-4)\) | \((3,-2),(4,-3)\) |
+| 5 | \((3,2),(-4,-3)\) | \((-3,2),(-4,3)\) |
+
+For example, at writhe three the signed residue must be one in
+both directions unless the modulus is four. Thus when \(k=|m|\ge6\)
+only \((k,1-k)\) passes the two quotient tests. At writhe one and
+\(k\ge7\), a surviving same-sign pair requires the reduced
+three-braid trace of \(gh\) to have span at least \(2k-4\), with
+an explicit polynomial if equality holds.
+
+The case of a unit power against a longer power is separate.
+At \(|m|\ge7,\ |n|=1\) the quotient test leaves writhe one,
+or writhe three with \(n=1\). These notes also leave general
+four-braids with many runs and the unrestricted strand problem open.
+
+## Verification level
+
+The detection and rigidity arguments here are **paper proofs**.
+They use finite exact calculations where indicated. The following
+parts of the arithmetic have Lean proofs starting from the knot and
+Jones coefficient predicates, with no bound on writhe.
+
+| Module | Result |
+|---|---|
+| [Exchange trace](../Proofs/FourStrandExchangeTrace.lean) | The division-free trace pairing for two opposite end crossings |
+| [Exchange obstruction](../Proofs/FourStrandExchangeObstruction.lean) | Two integral identities and a cubic divisibility condition for exchange words |
+| [Middle powers](../Proofs/FourStrandMiddlePowers.lean) | The trace factorization, both integer equations and the cubic divisibility test for two middle runs |
+
+The common cubic, with \(\epsilon=-(-1)^{(w+1)/2}\), is
+\[
+                  X^3-wX^2-w\epsilon X+\epsilon .
+\]
+For the middle runs their product \(mn\) divides its value at
+\(m+n\). The [end-twist interpolation](four-strand-twist-splits.md#interpolation-and-the-two-derivatives)
+gives the same divisibility for two arbitrary end powers on paper.
+
+To reproduce the finite checks from the repository root, run
+
+```sh
+set -e
+for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
+            equal-sign-exterior two-crossings middle-powers power-quotient twist-splits
+do
+    python3 "scripts/four-strand-$name.py"
+done
+```

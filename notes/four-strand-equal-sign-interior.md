@@ -235,8 +235,9 @@ If \(\epsilon=-1\), substitution in (11) and (12) gives
      (q-2)(t+2)=2qH-\sigma,\qquad
      (6m-6)(Q-1)=(M-t-2)(q-1)+\delta .
 \]
-Here \(t+2\ge3,\ m\ge3,\ q=6m+5-w-M\le6m\). This would require
-\((6m-6)(2M-4)\le(M-3)(6m-1)+8\), impossible for \(M\ge9\).
+Here \(t+2\ge3,\ m\ge3,\ q=6m+5-w-M\le6m+1\), using
+\(w\ge-5,\ M\ge9\). This would require
+\((6m-6)(2M-4)\le(M-3)6m+8\), impossible for \(M\ge9\).
 
 Suppose now \(\epsilon=1\), and put \(c_0=q+2-e_g=2(1-l_g)\).
 We claim \(c_0\ge6\). If \(l_g=1\), (13) fails since \(l_h=3-M\).
