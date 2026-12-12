@@ -251,6 +251,10 @@ obstructions to surjectivity even in a more restricted target group.
 
 ## Only two lines to recognize
 
+The [pair-preserving factor theorem](four-strand-pair-half-twist.md)
+applies this criterion to an infinite family with an arbitrary
+four-braid conjugator.
+
 In the nonrotation case, call a line *geometric* if it is spanned
 by \(C e_1\) for the Burau matrix \(C\) of some braid. These lines
 correspond to moving the first standard arc by braids. The following
