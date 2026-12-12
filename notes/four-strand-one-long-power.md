@@ -383,3 +383,94 @@ is \(\eta\) by reciprocity.
 
 This proves detection for all the zero and unit entries under the
 hypotheses of this note.
+
+## Both intervals contain two strictly
+
+Suppose now that both entries have absolute value at least two
+and both intervals of \(D\) contain degree two in their interiors.
+Use \(g,h\) for the normalized pieces and \(a^i,a^{i'}\)
+for the outside slots, with \(i\ge i'\). Write
+\([l_g,u_g],[l_h,u_h]\) for the two intervals and \(U=u_g+u_h\).
+Use \(q,Q\) for the absolute entries, \(\eta_g,\eta_h\)
+for the central signs, \(\delta=\eta_g\eta_h\), and
+\(\theta_g,\theta_h\) for the normalized trace parameters in (8).
+
+By (2), \(U+l_g+l_h=e+3\), so \(i+i'=-3\). Therefore
+\[
+                 \frac{A}{\delta qQ}=3-\theta_g-\theta_h<0.            \tag{10}
+\]
+To see the strict inequality, if the left side were positive the
+[determinant square](four-strand-twist-splits.md#interpolation-and-the-two-derivatives)
+would imply
+\[
+ \frac56\le R/A\le \frac{3-\theta_g-\theta_h}4
+                              -\frac{\eta_g}q-\frac{\eta_h}Q\le\frac34 .
+\]
+The last step uses that each unsigned diagonal entry is at least one.
+In particular \(\theta_g,\theta_h>1\), and the leading sign of
+\(\tau\) is \(-\delta\).
+
+We can discard the case where either piece is a power of \(b\)
+up to outside powers. In particular no piece here has absolute
+entry two, since that would require \(Z B_0^2=a b^2 a\).
+More generally the normalized piece \(Z B_0 a^v B_0\) equals
+\(a b^{v+2} a\) by its integral matrix and writhe.
+Such a piece gives the earlier reduction to two long powers.
+
+Compare the coefficient of degree \(U-1\) in (3), divided by
+\(-\delta\). It is
+\[
+                        1+\eta_g[l_g=1]+\eta_h[l_h=1] .
+\]
+No term lies higher. At most one low endpoint can be one since
+\(l_g+l_h=e+3-U\le-7\). The leading sign of \(p d V_0\)
+must be \(\delta\), so this coefficient must vanish. Place
+\(l_h=1,\ \eta_h=-1\), by interchanging and reversing the pieces
+if necessary. The negative letter count in \(h\) is \(2\bmod6\).
+The count two has just been excluded. A pure power with count
+at least eight has \(\theta_h=4/Q\le1/2\), so \(h\) is mixed
+and \(u_h\ge9\).
+
+Write \(k_g,k_h\) for the numbers of positive runs and \(z_g,z_h\)
+for the numbers of unit negative end runs, zero for pure pieces.
+Use the [high and low lists](four-strand-equal-sign.md#the-four-coefficients)
+\(H_g,E_g,C_g,T_g\) and likewise on \(h\).
+Here \(\deg\tau=\deg V_0\le U-4\), so \(d^2\tau=N_0+S-pZ_0\)
+of degree at most \(U-2\) forces \(i=-1,\ i'=-2\):
+\(S,N_0,pZ_0\) have respective degrees \(U,U-1,U+i+1\).
+The next coefficient gives
+\[
+                         [L_g=1]+[I_h=1]=1,                           \tag{11}
+\]
+where \(L_g,I_h\) are the final and initial negative lengths.
+Indeed the two lists to compare are
+\(H_g H_h+X E_g E_h\) and \(P(C_g T_h+X T_g C_h)\).
+For a mixed piece \([X](C_g-H_g)=[L_g=1]\),
+and for a pure piece of length at least three both sides are zero.
+Use the reversed formula for \(h\).
+
+Through the quadratic term, the two comparisons (2) and (3) give
+\[
+\begin{aligned}
+ (H_g+\eta_g X^{u_g-2})H_h &\equiv E_g(E_h-X),\\
+ -p d V_0/(\delta y^{U-1})&\equiv(1-X)H_g H_h-P E_g
+                                                    \pmod{X^3}.
+\end{aligned}
+\]
+The linear term of the first gives
+\(z_g+z_h=3+\eta_g[u_g=3]\).
+The linear term of the second, after substituting the first, is
+\(k_h-1-\eta_g[u_g=3]\) and cannot be positive.
+Now (11) gives \(z_g+z_h\le3\), so \(u_g\ge4,\ k_h=1\).
+Thus \(z_g=2,\ z_h=1\). In particular \(h\) has a single
+positive run between negative lengths one and \(j_1\ge7\).
+The positive length \(v\) satisfies \(v>j_1-3\) since
+\(\theta_h=(v(j_1+1)+4)/((v+1)j_1+1)>1\).
+Hence both quadratic coefficients of \(H_h,E_h\) are two.
+
+The second comparison now has zero linear term and quadratic
+coefficient \(1-\eta_g[u_g=4]\) by substitution. This forces
+\(u_g=4,\ \eta_g=1\). The first comparison then gives
+\([X^2](H_g-E_g)=-k_g\), impossible by
+[the bound (18)](four-strand-consecutive-powers.md#coefficients-for-mixed-g)
+since both ends on \(g\) are unit.
