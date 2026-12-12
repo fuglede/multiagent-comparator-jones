@@ -4,20 +4,21 @@
 four-strand braid group, and let
 \(g,h\) be arbitrary three-braids on \(a,b\). Consider
 \[
-                        g c^{-n} h c,\qquad n\ge7.
+                        g c^{-n} h c,\qquad n\ge6.
 \]
 If the closure is a knot with unit Jones polynomial, it is the
 unknot. The same holds for the mirror.
 
 Assume the Jones and knot hypotheses.
-The [power quotient test](four-strand-power-quotient.md) gives
+The [power quotient test](four-strand-power-quotient.md) and,
+at six, the [cube-root derivative](four-strand-cube-derivative.md) give
 \(w\in\{1,3,-1\}\) without changing the displayed signs.
 
 ## The change in the trace comparison
 
 Use the notation of the [positive-power proof](four-strand-one-long-power.md#the-two-traces).
 Equations (1)–(5) there are algebraic, so put \(k=-n\),
-\(e=n+w-1\ge5\). In particular
+\(e=n+w-1\ge4\). In particular
 \[
  \begin{aligned}
  G_gG_h&=y^{e+3}\overline{G_gG_h},\qquad G_g=D_g+y^2,\\
@@ -48,7 +49,47 @@ up to outside powers of \(a\), we have the unknot.
 For \(j=1\) destabilize,
 and for \(|j|\ge2\) use \(c^{-n} b^j c=c^{1-n} b c^j b^{-1}\)
 and the two large-power results in the
-[guide](four-strand-run-guide.md).
+[guide](four-strand-run-guide.md). When \(n=6,\ -5\le j\le-2\),
+the power quotient test at five excludes every case except
+\(j=-4\). We handle this exception next.
+
+### A fourth inverse power when \(n=6\)
+
+Take \(g=B_0^4\), moving all outside powers onto the other piece
+\(h\), where \(B_0=b^{-1}\). The integral trace of \(h\) is
+\(-e-1\) by (5) of the positive-power proof with \(\lambda=-4\),
+and \(A=4(e+3)\). Thus \(e=4\) fails \(A\equiv\epsilon\bmod5\).
+In the remaining cases the upper right entry of \(M_h(1)\)
+is \((R+e+3)/4\), since multiplying by \(B_0^4\) adds four
+times that entry to the trace. Equation (2) gives
+\[
+   \begin{array}{c|c|c|c}
+     e&A&R&(R+e+3)/4\\ \hline
+     6&36&43&13\\
+     8&44&53&16
+   \end{array}
+\]
+The special feature of this power is
+\[
+ G_g=y^2+1+y^{-1}+y^{-2}+y^{-4}=y^{-2}\bar G_g.
+\]
+Cancel it from (1), giving \(G_h=y^{e+5}\bar G_h\).
+Since the exponent sum of \(h\) is \(e+4\), we have
+\[
+       \operatorname{tr} M_h=(y^{e+3}-y^2)/d=-y^2[e+1]_y .
+\]
+Apply the [quadratic form reduction](four-strand-one-long-power.md#the-noncentral-negative-crossing)
+with \(r_0=e-1=5,7\). The span \(r_0+1\) and absolute
+trace \(r_0+2\) force cyclic shear counts \(1,r_0\).
+For the word \(a^{r_0}B_0\), the center has exponent one.
+The form \(F(x,y)=x^2-r_0xy-r_0y^2\) must represent
+the positive entry 13 or 16 respectively, with a primitive pair.
+But the smallest two reduced values at \(y=1\) are
+\(r_0+4,2r_0+9\), strictly straddling the target, and
+\(y\ge2\) gives at least \(4(r_0+4)\).
+For \(a B_0^{r_0}\) the center would have exponent
+\((r_0+2)/3\), forcing \(r_0=7\). The target for the form
+is now \(-16\), forcing \(y=1,\ x(7-x)=9\), impossible.
 
 ## Both intervals contain two strictly
 
@@ -192,9 +233,9 @@ Then (4) and \(\theta_g=2-4/q\) require
         \frac{2(u-3)}{q+1}=\psi_h=\frac{2(j-1)}{(v+1)j}.
 \]
 In particular \(v+1=(q+1)(j-1)/(2j)\).
-But \(e=2u-q+v+j\ge5\), so
+But \(e=2u-q+v+j\ge4\), so
 \[
-              q\le 5+v+j < 5+j+q/2 .
+              q\le 6+v+j < 6+j+q/2 .
 \]
 This contradicts \(q>4j\) for \(j\ge7\), completing the proof.
 
@@ -215,8 +256,8 @@ Again \(I+J'\ge-1\) forces \(A_*<0\).
 
 A useful observation is that
 \[
-    I\ge1,\quad J'\le-2,\quad \text{and either } I\le5
-                                         \text{ or }J'<-2              \tag{10}
+    I\ge1,\quad J'\le-2,\quad
+    (I\le4\ \text{or }J'<-2\ \text{or }x\le3/2)                       \tag{10}
 \]
 is impossible. Put \(c_0=-2-J'\ge0,\ \xi=1/q+1/Q\).
 Then \(2-x,z\ge\xi\) and \(1+\Delta\ge1-\xi\). Hence by (9)
@@ -225,11 +266,11 @@ Then \(2-x,z\ge\xi\) and \(1+\Delta\ge1-\xi\). Hence by (9)
             =c_0 I+1+(I+c_0-2)\xi+2\xi^2 .
 \]
 This is positive. By (2) we must have \(A_*<0\), so
-\(A_*-R_*\le -A_*/5\le(I-c_0)/5\). For \(c_0>0\) this
+\(A_*-R_*\le -A_*/4\le(I-c_0)/4\). For \(c_0>0\) this
 is impossible. For \(c_0=0\) the lower bound is at least
 \(7/8\) for \(I=1\) and strictly greater than one for \(I\ge2\).
-Thus (10) is excluded for \(I\le5\). For larger \(I\) with
-\(J'=-2\) we will bound \(I\) separately.
+This excludes \(I\le4\). Also \(x\le3/2\) gives
+\(A_*-R_*\ge I/2\) directly.
 
 ### Just one such interval
 
@@ -254,12 +295,13 @@ Thus
 \[
       \eta_h=-1,\qquad I=1+m,\quad J'=-2-\max(0,t).
 \]
-By (10) we need \(t\le0,\ m\ge5\).
+By (10) we need \(t\le0,\ m\ge4\).
 But then \(t<0\) by the negative sign, \(1\le b\le2\),
-\(s\ge3\), and \(\eta_g=1\) by matching leading coefficients.
+\(s\ge2\), and \(\eta_g=1\) by matching leading coefficients.
 Equation (17) of the positive-power proof applies verbatim,
-giving \(\psi_g-s\ge0\). This contradicts the shear bound
-\(s-\psi_g\ge2\) for \(s\ge3\).
+giving \(\psi_g-s\ge0\). This contradicts the shear bounds
+following (13) there, which give \(s-\psi_g>0\) for \(s\ge2\)
+after removing the pure powers \(B_0^q\).
 
 Suppose \(m=-1\). Then \(s<0\) and the coefficient at \(U\)
 of \(d^2\tau\), divided by \(\delta\), is \(1+\eta_h\).
@@ -327,7 +369,8 @@ So \(d^2\tau\) leads at \(U+1\) with coefficient one,
 impossible since \(pZ_0\) would have negative normalized
 coefficient. If both changes are negative, then
 \(\delta=1\) and the parenthesis starts with \(-y^{-2}\).
-Thus \(I=1-t_g-t_h\le5,\ J'=-2\), excluded by (10).
+Thus \(I=1-t_g-t_h\le5,\ J'=-2\), excluded by (10) since
+at five both pieces are pure and \(x\le1\).
 
 Finally take \(t_g=-b<0,\ t_h=t>0\).
 Here \(\eta_g=-1,\ \eta_h=1\) and the parenthesis becomes
@@ -394,7 +437,7 @@ Here the pure \(B_0^q\) was already removed. Write \(V,J_1\)
 for the counts on \(g\). Then \(V\equiv2-s\bmod6\).
 We have
 \[
-                 e=1-s-N+u_h+l_h,\qquad u_h\ge7 .
+                 e=1-s-N+u_h+l_h,\qquad u_h\ge6 .
 \]
 In fact \(N\ge3\), and \(N\ge8\) for \(s=2\).
 Use \(k_g,k_h\) for the positive run counts and \(z_g,z_h\)
@@ -415,7 +458,7 @@ starting terms of each series.
 Indeed these follow by multiplication by \(yd/p\), and the
 term from \(-p y^{e-2}\) starts at relative degree
 \(l_h-N-1\le-3\). The error in (3) misses the displayed
-range since \(\deg(d^2\tau)\le U+2,\ n\ge7\).
+range since \(\deg(d^2\tau)\le U+2,\ n\ge6\).
 The degree of \(N_0\) relative to \(U\) is \(s-1\).
 
 ### Excluding \(l_h=1\)
@@ -425,9 +468,11 @@ Thus \(\eta_h=-1,\ I=s,\ J'=-1\). As before \(J_1'\ge8\).
 For a pure \(h\), (2) and (9) give the contradiction
 \[
  (1-1/Q)^2-(3+1/Q)/Q
-       \le A_*-R_*\le -A_*/5\le3/10
+       \le A_*-R_*\le -A_*/4\le3/8
 \]
 since \(Q\ge8,\ \theta_h=4/Q,\ x,z\le1+1/Q\).
+The lower bound equals \(3/8\) at eight and increases.
+The upper bound is strict since \(\theta_g<2\) at positive sign.
 
 For mixed \(h\), \(\psi_h<1\), so \(s=1\) by (11)
 since \(s=2\) gives \(B_{1,g}\ge5\).
@@ -477,7 +522,7 @@ to (2).
 Now \(s=1\). The table and \(A_*<0\) require
 \[
               l_h=0,\quad\eta_h=-1,\quad
-              I=J'=0,\quad N'=N+e\ge N+5 .
+              I=J'=0,\quad N'=N+e\ge N+4 .
 \]
 Indeed the normalized coefficient at \(U\) is
 \(1+\eta_h[l_h=0]\), which must vanish. Then both \(S,N_0\)
@@ -560,15 +605,21 @@ Thus in the first order we have two large opposite powers of
 the **first** generator. In the other order we instead obtain
 \(a^{-1} b a^{v'+1}=b a B_0 a^{v'}\).
 The [opposite-power theorem](four-strand-opposite-powers.md)
-applies in the first order since \(n\ge7,\ v'\ge6\).
+applies in the first order since \(n\ge6,\ v'\ge5\).
 In the second order we have two positive powers \(1,v'\)
 of the first generator and \(w=\pm1\), exactly the
-[positive single-crossing theorem](four-strand-one-long-power.md).
+[positive single-crossing theorem](four-strand-one-long-power.md)
+when \(v'\ge6\). At \(v'=5\) the intervening piece \(B_0\)
+is a noncentral negative crossing and \(w=-1\). The
+[noncentral proof](four-strand-one-long-power.md#the-noncentral-negative-crossing)
+applies directly since its parameter is \(5+2=7\) and
+the formulas \(A=e_{\rm new},\ R=e_{\rm new}+1\) there follow
+from the algebraic identities with \(e_{\rm new}=-7\).
 This proves triviality in both orders.
 
 ## Small entries
 
-Put \(m=n-1\ge6\), so \(e=m+w\).
+Put \(m=n-1\ge5\), so \(e=m+w\).
 Use the signed entries \(\lambda,\mu\) and traces of the
 [positive-power calculation](four-strand-one-long-power.md#a-zero-lower-left-entry),
 including outside powers in the signed traces.
@@ -582,7 +633,10 @@ As in that calculation
 \]
 Since \(4|\mu|\ge m-1\), we have \(j=1\). Otherwise
 \((10m-4)(m-1)\le4(m^2+1)\), impossible.
-Also \(Q=|\mu|\ge2\), so \(e>9\), since for \(e\le9\)
+For \(m=5\) the possible right sides are \(-26,-14,-6\),
+so the only integral possibility is \(\mu=1\), reducing to
+\(b\) or requiring \(\lambda=1\) by the odd unit argument below.
+Otherwise \(Q=|\mu|\ge2\), so \(e>9\), since for \(e\le9\)
 the right side has magnitude at most \(4m+1\).
 Thus \(\mu=-Q\) and the signed trace of \(h\) is
 \[
@@ -639,7 +693,21 @@ reciprocity gives
 \]
 where \(h\) includes all outside powers. Thus the integral
 upper right entry of \(h\) is \(2e+1\), since left multiplication
-by \(B_0\) adds it to the trace. Set \(r_0=e-4\ge1\).
+by \(B_0\) adds it to the trace. Set \(r_0=e-4\ge0\).
+At zero the trace is \(-y^2(1+y)\), so \(h\) is conjugate
+to \(Z B_0\). Indeed the nonscalar parabolic matrix is conjugate
+up to sign to an integral lower shear by taking its primitive
+eigenvector to the second basis vector. Its braid lift is thus
+conjugate to \(Z^j B_0^a\), and comparing
+\((-y^3)^j(1+y^{-a})\) gives \(j=a=1\).
+For first row \((x,y)\) of the conjugator the upper right condition
+is \(y^2=9\), using \(y\) locally as an integer.
+Right multiplication by powers of \(B_0\) changes \(x\) by
+multiples of \(y\). Thus the row reduces up to sign to
+\((1,3)\) or \((1,-3)\), precisely the two rows in the
+positive-target case below with \(r_0=0\).
+
+Take \(r_0\ge1\).
 The absolute trace \(r_0+2\) and span \(r_0+1\) require cyclic
 shear counts \(1,r_0\), as in that proof. The central sign
 is negative.
@@ -732,17 +800,18 @@ If \(H>0\), the sign there is \(-\eta\), impossible.
 Indeed the leading sign of \(G_h\) is \(\eta\) even for \(u<2\),
 by reciprocity with its unchanged low end. Thus \(H=0\),
 requiring \(u=2,\ \eta=-1\) and loss two. Now \(Q\ge7\),
-\(s=e+Q\ge12,\ \alpha=\gamma=1-1/Q\), and
+\(s=e+Q\ge12\) by divisibility by six,
+\(\alpha=\gamma=1-1/Q\), and
 \(G_h=-(1+X+\cdots+X^{Q-2})\).
 In \((y^{-2}-r+2)G_h-p\) the top two terms cancel,
 leaving leading term \(-X\). Therefore (14) gives
 \(I=-4,\ J'=3-s\). But in (13) this yields
 \[
-              R/(\eta Q)\ge3s-13>(6/5)(s+1)=(6/5)A/(\eta Q),
+              R/(\eta Q)\ge3s-13>(5/4)(s+1)=(5/4)A/(\eta Q),
 \]
 contrary to (2).
 
-For \(s\le-6\), \(F\ge11,\ H=u\ge9\). If \(L_0\le0\),
+For \(s\le-6\), \(F\ge10,\ H=u\ge8\). If \(L_0\le0\),
 then \(l=L_0\) and (14) has degree at most \(H+2\).
 Thus \(I\le1-s,\ J'\ge0\), giving
 \(A/(\eta Q)\le-5,\ R/(\eta Q)\ge-9/4\), impossible.

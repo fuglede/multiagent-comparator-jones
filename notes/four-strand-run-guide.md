@@ -30,10 +30,10 @@ end chosen by a half turn of the punctured disk.
   rules out either exponent divisible by three. More generally
   it gives two tests modulo three and nine for any number of
   cube powers interspersed with just one other end run.
-* **With just two end runs, neither can have more than six
+* **With just two end runs, neither can have more than five
   crossings.** This holds even with arbitrary three-braids
   between the runs. In particular a counterexample with an end run
-  of length seven or more must use at least three runs of that
+  of length six or more must use at least three runs of that
   generator.
 * **In two end runs the distribution of twists is rigid.** For
   \(g c^m h c^n\) with \(g,h\) arbitrary three-braids, fix
@@ -49,7 +49,7 @@ end chosen by a half turn of the punctured disk.
   together with the cube-root derivative proves detection for
   \(mn>0,\ |n|=1,\ |m|\ge6\). The
   [opposite single-crossing proof](four-strand-opposite-crossing.md)
-  gives detection for \(mn<0,\ |n|=1,\ |m|\ge7\).
+  gives detection for \(mn<0,\ |n|=1,\ |m|\ge6\).
 
 ### Which two end powers remain?
 
@@ -73,9 +73,7 @@ both directions unless the modulus is four. When \(k=|m|\ge6\)
 only \((k,1-k)\) passes the two quotient tests, and the opposite-power
 theorem gives the unknot in that case.
 
-When \(|n|=1\), it remains to consider \(2\le |m|\le6\).
-At length six, the only rows left are \((6,-1),(-6,1)\)
-at writhe one and \((-6,1)\) at writhe three.
+When \(|n|=1\), it remains to consider \(2\le |m|\le5\).
 These notes also leave general
 four-braids with many runs and the unrestricted strand problem open.
 
