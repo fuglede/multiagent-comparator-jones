@@ -24,6 +24,9 @@ below the theorem are read after the sign choice for \(c\).
 The [alternating representative argument](four-strand-equal-sign-alternating.md)
 also handles short positive runs when both central powers vanish.
 It classifies the possible unit-Jones knots in that case.
+The [reflection and determinant argument](four-strand-equal-sign-interior.md)
+gives detection with arbitrary central powers whenever both degree
+intervals contain 2 strictly, including endpoints at 1 or 3.
 
 The key is to eliminate a three-braid trace by reciprocity. This
 determines the relative displacement of the pieces up to two choices.
@@ -218,6 +221,5 @@ Thus both central exponents are one, making
 \(\epsilon_g\epsilon_h=1\). This contradicts \(\rho=-1\) and
 proves the theorem.
 
-For the equal-sign case the proof leaves open pieces that fail one
-of the degree inequalities. Equations (1), (2) and (5) still hold
-there, with the original definition of \(i,k\) before (3).
+Equations (1), (2) and (5) still hold when one of the degree
+inequalities fails, with the original definition of \(i,k\) before (3).
