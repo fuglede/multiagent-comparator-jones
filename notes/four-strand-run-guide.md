@@ -24,6 +24,11 @@ end chosen by a half turn of the punctured disk.
   killing all \(d\)-th powers of conjugate generators puts the image
   into the form \(g c^n\) up to conjugacy. At writhe five this is
   impossible at order five and at all orders at least seven.
+* **With just two end runs, neither can have more than six
+  crossings.** This holds even with arbitrary three-braids
+  between the runs. In particular a counterexample with an end run
+  of length seven or more must use at least three runs of that
+  generator.
 * **In two end runs the distribution of twists is rigid.** For
   \(g c^m h c^n\) with \(g,h\) arbitrary three-braids, fix
   \(g,h,m+n\). If two distinct unordered splits yield knots with unit
@@ -34,9 +39,11 @@ end chosen by a half turn of the punctured disk.
   [same-sign argument](four-strand-consecutive-powers.md)
   rules out Jones one entirely when \(mn>0,\ |m|,|n|\ge2\)
   and \(\max(|m|,|n|)\ge6\). The
-  [single-crossing argument](four-strand-one-long-power.md)
+  [positive single-crossing argument](four-strand-one-long-power.md)
   proves detection for \(mn>0,\ |n|=1,\ |m|\ge7\), also for
-  \(|m|=6\) except at writhe \(-5\operatorname{sgn}(m)\).
+  \(|m|=6\) except at writhe \(-5\operatorname{sgn}(m)\). The
+  [opposite single-crossing proof](four-strand-opposite-crossing.md)
+  gives detection for \(mn<0,\ |n|=1,\ |m|\ge7\).
 
 ### Which two end powers remain?
 
@@ -60,9 +67,10 @@ both directions unless the modulus is four. When \(k=|m|\ge6\)
 only \((k,1-k)\) passes the two quotient tests, and the opposite-power
 theorem gives the unknot in that case.
 
-In particular for \(|m|\ge7,\ |n|=1\), only **opposite signs**
-remain. At positive writhe these require writhe one,
-or writhe three with \(n=1\). These notes also leave general
+When \(|n|=1\), it remains to consider \(2\le |m|\le6\).
+At length six, the quotient and single-crossing results leave
+only \((-6,-1)\) at writhe five and \((6,-1),(-6,1)\)
+subject to the quotient test. These notes also leave general
 four-braids with many runs and the unrestricted strand problem open.
 
 ## Verification level

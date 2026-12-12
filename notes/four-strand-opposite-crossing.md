@@ -1,11 +1,15 @@
 # One long negative power and one positive crossing
 
-Use \(a,b,c\) in order in the four-strand braid group, and let
+**Theorem (paper proof).** Use \(a,b,c\) in order in the
+four-strand braid group, and let
 \(g,h\) be arbitrary three-braids on \(a,b\). Consider
 \[
                         g c^{-n} h c,\qquad n\ge7.
 \]
-Assume the closure is a knot with unit Jones polynomial.
+If the closure is a knot with unit Jones polynomial, it is the
+unknot. The same holds for the mirror.
+
+Assume the Jones and knot hypotheses.
 The [power quotient test](four-strand-power-quotient.md) gives
 \(w\in\{1,3,-1\}\) without changing the displayed signs.
 
@@ -688,3 +692,68 @@ The two trace multiplications give
 Conjugating the second piece by a power of \(b\) does not
 change this trace. But now \(e=17,\ n\ge17\), so
 \(\tau-\tau_*\) has span at most 15, again too short.
+
+### One unit with nonzero even central exponent
+
+Finally let \(g=Z^j B_0\) with \(j\ne0\) even,
+\(s=3j,\ F=e-s\), and use the notation \(l,u,L_0,H\)
+for the normalized other piece \(h\) as in the zero case.
+Write \(\eta\) for its sign and \(\alpha,\gamma,\theta\)
+for its two diagonal ratios and trace parameter. Use \(Q\ge2\).
+By the [unit-entry formulas](four-strand-one-long-power.md#an-arbitrary-nonzero-even-central-exponent),
+\(G_h\) is reciprocal with \(H+L_0=F+2\), and
+\[
+ \begin{aligned}
+ I+J'&=1-s+H-u-l+L_0,\\
+ A/(\eta Q)&=2-I-J'-\theta,\qquad
+ R/(\eta Q)=(I+\alpha)(J'+\gamma)-(1+\eta/Q)^2 .
+ \end{aligned}                                                         \tag{13}
+\]
+In (9) of that calculation, write
+\(V_0-\tau=d V_0+(yV_0-\tau)\) and substitute its first line.
+We get
+\[
+ \begin{aligned}
+  p d V_0&=y^{-1}(1-y^s)G_h+p(y^{s-1}-y^{1+F}),\\
+  p^2Z_0&=\eta y^{s+u+I+1}P^2(T_h+X^{I-J'}C_h)\\
+    &=\left(y^2+r-2+(y^{-2}-r+2)y^s\right)G_h
+         -p y^s-p^2 y^{F+2}+p d^2(yV_0-\tau).
+ \end{aligned}                                                         \tag{14}
+\]
+Here \(r=y+y^{-1}\). The last error has degree at most
+\(\max(5,4+\deg\tau-n)\) by (3), and the first line gives
+\[
+        \deg\tau\le\max(H+\max(0,s)-2,s-1,F+1).
+\]
+
+For \(s\ge6\), the possible top degree on the last line is
+\(s+H+1\), since \(F+4=H+L_0+2\le H+6\).
+If \(H>0\), the sign there is \(-\eta\), impossible.
+Indeed the leading sign of \(G_h\) is \(\eta\) even for \(u<2\),
+by reciprocity with its unchanged low end. Thus \(H=0\),
+requiring \(u=2,\ \eta=-1\) and loss two. Now \(Q\ge7\),
+\(s=e+Q\ge12,\ \alpha=\gamma=1-1/Q\), and
+\(G_h=-(1+X+\cdots+X^{Q-2})\).
+In \((y^{-2}-r+2)G_h-p\) the top two terms cancel,
+leaving leading term \(-X\). Therefore (14) gives
+\(I=-4,\ J'=3-s\). But in (13) this yields
+\[
+              R/(\eta Q)\ge3s-13>(6/5)(s+1)=(6/5)A/(\eta Q),
+\]
+contrary to (2).
+
+For \(s\le-6\), \(F\ge11,\ H=u\ge9\). If \(L_0\le0\),
+then \(l=L_0\) and (14) has degree at most \(H+2\).
+Thus \(I\le1-s,\ J'\ge0\), giving
+\(A/(\eta Q)\le-5,\ R/(\eta Q)\ge-9/4\), impossible.
+If \(L_0>0\), the term \(-p^2y^{F+2}\) leads, forcing
+\(\eta=-1,\ I=1+L_0-s,\ J'=-l\).
+For \(L_0=1\) we have \(l=1\). Divide (14) by \(-p^2 y^{F+2}\).
+The term \(y^2 G_h\) gives \([X]T_h=1\), so there is at most
+one positive run. But reciprocity of \(G_h\) requires
+\(k_h+1-z_h=k_h-1\). Both ends being unit now forces
+\(Z B_0 a^v B_0\), already reduced to a power of \(b\).
+The value \(L_0=2\) is impossible by the negative leading sign
+and reciprocity. For \(L_0\ge3\), the same division gives
+\([X]T_h=0\), impossible for \(Q\ge2\).
+This exhausts the unit cases and proves the theorem.
