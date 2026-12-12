@@ -1,5 +1,11 @@
 # Two-pass form for interleaved doubled braids
 
+The [arbitrary-width reduction](jones-sparse-generators.md) now
+gives a paper proof of detection for doubled braids, including
+the case of a single exceptional generator described there.
+The [integer recurrence](../Proofs/TwoPassContinuant.lean) checks
+the coefficient condition for increasing passes in Lean.
+
 Keep the signed subword on each single generator and each adjacent
 pair. These projections determine the word up to distant
 commutations. To prove this, take the first crossing of one word.

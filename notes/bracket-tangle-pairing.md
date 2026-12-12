@@ -1,5 +1,9 @@
 # Two-strand bracket pairing
 
+The [Hermitian form argument](jones-tangle-tree.md) specializes
+this pairing to the unit circle and applies it to unknot detection
+for chains and certain branching trees of algebraic tangles.
+
 Use $R = \mathbf Z[A,A^{-1}]$ and $\delta = -A^2-A^{-2}$. Write $I$ for the
 two vertical arcs and $E$ for the cap and cup. A crossingless state contributes
 a monomial times a power of $\delta$ to its open matching. Only internal
