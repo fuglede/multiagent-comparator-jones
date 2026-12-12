@@ -106,7 +106,13 @@ and the two leading terms agree.
 
 We may interchange the pieces by reversing the word and cycling,
 also reversing both pieces. This preserves the knot type up to
-reversing orientation and preserves the diagonal data. We can
+reversing orientation and preserves the diagonal data. We may
+also order the two outside slots independently in polynomial
+and integral comparisons. Indeed the interpolation formula is
+symmetric in the two powers of \(c\), so for these comparisons
+we may reverse and restore their order by swapping the powers.
+When using a braid reduction we keep the actual order of the powers.
+We can
 absorb outside powers of \(a\) into the other piece since \(a\)
 commutes with \(c\). If a piece becomes \(b^q\) after this operation,
 then \(q=1\) gives a destabilization by \(c^k b c=b c b^k\).
@@ -710,3 +716,91 @@ Now (4) gives \(R=83\). But at one the diagonal entries
 before the centers are \(63,32\) and \(23,2\), respectively.
 Substitution in (12), in either relative order, gives
 \(R=0\) or \(651\).
+
+## Both upper degrees at most two
+
+Use the notation of (12) and set \(s_g=\deg G_g-u_g\) and
+similarly for \(h\). Both lowest degrees are unchanged by adding
+\(y^2\), and (2) gives
+\[
+           I+J'=s_g+s_h-1,\qquad
+                   (\psi_g-s_g)+(\psi_h-s_h)=0 .                       \tag{14}
+\]
+The second equality follows from (5). Neither piece can have
+upper degree two with positive sign, since doubling the leading
+coefficient is impossible. At upper degree two with negative sign,
+the loss is one or two and the leading coefficient after cancellation
+is \(-1\). These assertions include absolute entry two, for which
+the uncorrected upper degree is a multiple of three.
+
+### Both upper degrees strictly below two
+
+The linear comparison in (2) is
+\[
+                k_g+k_h=\eta_g[u_g=1]+\eta_h[u_h=1].
+\]
+An upper degree one requires a mixed word. Therefore every mixed
+piece has upper degree one, positive sign and one positive run.
+On such a piece \(s_g-\psi_g=B_{1,g}/(q+1)\ge0\), with
+equality only if the positive length is one.
+On a pure piece with positive sign we may discard \(B_0^q\)
+by the reduction to two long powers. Otherwise
+\(s_g\ge8,\ s_g-\psi_g=(s_g-2)(q-1)/(q+1)>0\).
+For a pure piece with negative sign and \(u_g<2\) one has
+\(u_g\le-3,\ \psi_g=(2u_g-6)/(q-1)<0\).
+Thus (14) forces both pieces to be \(B_0^i a B_0^j\)
+with positive \(i,j\), without center.
+
+Now \(U=2\), the top degree of \(N_0\) is three, and
+in (3) the terms of degree one from \(dS/y^2\) and \(y\)
+cancel, so \(\deg(d^2\tau)\le0\).
+Comparison of \(S+N_0-pZ_0\) gives \(I=1,J'=0\),
+then \(4-[I_g=1]-[L_h=1]=3\) from the next coefficient.
+Indeed the left side is \([X](P C_g T_h)+1\),
+the right side \([X](E_g E_h)+1\).
+Thus the single outside \(a^{-1}\), between \(h\) and \(g\)
+after commuting past \(c\), is separated from one of the positive
+\(a\)'s by exactly one \(B_0\). Replace \(a B_0 a^{-1}\)
+by \(B_0 a^{-1} b\), or \(a^{-1}B_0 a\) by \(b a^{-1} B_0\).
+There are now just two occurrences of the first generator.
+Apply [two-crossing detection](four-strand-two-crossings.md).
+
+### At least one upper degree two
+
+If both are two, (3) gives \(d^2\tau\) of degree \(U-1\)
+and leading coefficient \(\delta\), whereas
+\(\deg N_0\le U-3\). Thus \(I=0,\ J'\le-3\)
+and the linear comparison gives \(L_g,I_h\ge2\) as in
+the case of a degree-two piece paired with an interior interval.
+Both pieces must therefore have loss one, one positive run
+of length at least five and exactly one unit negative end.
+Hence \(J'=-3,\ q,Q\ge13\), and both normalized traces
+exceed \(5/6\). By (4) and (12),
+\[
+ (1+\Delta)^2+(3-x)z=A_*-R_*
+             \le(5-5/3+1/169)/7<(1-2/13)^2 ,
+\]
+which is impossible.
+
+Finally take \(u_g=2,\ u_h<2\). The leading comparison in
+(2) forces \(\eta_h=1\). For \(g\) we claim \(\psi_g-s_g<1\).
+Indeed if \(s_g=-1\) we need \(k_g+1-z_g=1\), so there are
+just two types. For a single positive run with longer negative end
+\(j\ge2\) we have \(\psi_g=-2/j\). For two positive runs \(v,v'\)
+with both ends unit and internal negative length \(j\), substitution
+gives
+\[
+                  1+\psi_g=(j-1)(v+v'+1)/(q-1)<1 ,
+\]
+using \(q=j(v+1)(v'+1)+v+v'+2\).
+At loss two the form \(B_0 a^v B_0\) gives \(\psi_g=-2\).
+By (14), \(s_h-\psi_h<1\). The estimates following (13)
+exclude \(s_h\ge2\), after removing the pure power \(B_0^Q\).
+Thus \(u_h=1\).
+
+Now (3) gives \(d^2\tau\) of degree \(U-1=2\)
+with coefficient \(\delta\). So \(A_*>0\) by the leading sign.
+This requires \(s_g=-2\), since \(s_g=-1\) would give
+\(I+J'=-1\). Again \(\deg N_0=U-2\), so \(I=0,\ J'=-2\)
+and the linear comparison requires \(L_g\ge2\), contrary to
+the loss-two form.
