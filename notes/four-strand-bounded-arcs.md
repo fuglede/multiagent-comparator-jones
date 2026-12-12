@@ -22,6 +22,9 @@ faithfulness, even if required just for the half-twist fold.
 This is a finiteness statement with \(k\) fixed. It supplies neither
 a universal bound on \(i(\beta)\) nor detection for every \(k\).
 The proof uses no enumeration.
+An [effective version](four-strand-arc-algorithm.md) recovers a
+finite list of representatives for each fixed placement. It includes
+code for recognizing stabilizer words and computing degree bounds.
 
 ## Normalize the pair and bound the fold
 
