@@ -9,6 +9,8 @@ and to the mirror. There is no bound on the other letters.
 In particular any four-braid counterexample has at least three
 occurrences of **each** end generator in **every** conjugate word.
 A full half turn of the punctured disk interchanges the end generators.
+The [middle-generator proof](four-strand-middle-twice.md) extends
+the same conclusion to the remaining generator by a parity argument.
 
 With no last crossing the permutation fixes the last strand. With one,
 cycle and destabilize, then apply [three-strand detection](three-strand-automatic-detection.md).
