@@ -13,6 +13,10 @@ cannot be shared since the permutation is a four-cycle. Here we prove
 the remaining case, a single common endpoint and one crossing.
 The argument uses no Burau faithfulness conjecture or theorem.
 
+The [bounded-intersection theorem](four-strand-bounded-arcs.md)
+uses the same norm to prove finiteness of the possible matrices
+up to braid conjugation at every fixed intersection bound.
+
 The new step is a **Gram determinant**. The Jones trace and one
 arc pairing determine the squared norm of an integral Laurent polynomial.
 That polynomial measures how the stabilizer of the arc acts between
