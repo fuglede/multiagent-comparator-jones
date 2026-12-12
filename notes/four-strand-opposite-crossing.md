@@ -561,3 +561,130 @@ In the second order we have two positive powers \(1,v'\)
 of the first generator and \(w=\pm1\), exactly the
 [positive single-crossing theorem](four-strand-one-long-power.md).
 This proves triviality in both orders.
+
+## Small entries
+
+Put \(m=n-1\ge6\), so \(e=m+w\).
+Use the signed entries \(\lambda,\mu\) and traces of the
+[positive-power calculation](four-strand-one-long-power.md#a-zero-lower-left-entry),
+including outside powers in the signed traces.
+
+### Zero
+
+For \(\lambda=0\) take \(g=Z^j\), with \(j\) odd by (2).
+As in that calculation
+\[
+  A=-4\mu,\qquad ((6j-8)m-4)\mu=m(e-9)+\epsilon .
+\]
+Since \(4|\mu|\ge m-1\), we have \(j=1\). Otherwise
+\((10m-4)(m-1)\le4(m^2+1)\), impossible.
+Also \(Q=|\mu|\ge2\), so \(e>9\), since for \(e\le9\)
+the right side has magnitude at most \(4m+1\).
+Thus \(\mu=-Q\) and the signed trace of \(h\) is
+\[
+             -R-2=-4Q-2-(4Q-\epsilon)/m .
+\]
+
+Write \(l,u\) for the endpoints of normalized \(D_h\), and
+\(L_0,H\) for those of \(G_h\). Its sign is positive.
+Since \(G_g=y^2-y^3+y^4\), \(G_h\) is reciprocal with
+\(H+L_0=e-3\). Thus \(H=u\ge5\).
+The outside exponent on \(h\) is \(e-6-l-u=-3-(l-L_0)\),
+so the signed trace above requires \(l-L_0\ge2\).
+Hence \(L_0=2,\ l\ge4\), giving zero next coefficient at the
+low end of \(G_h\), and by reciprocity at the top too.
+Therefore \(h\) before the center is \(B_0^2\) or
+\(B_0 a^v B_0\), by the high linear coefficient formula.
+Both have trace \(2Q-2\). Thus \(Q\mid R\), contradicting
+\(m R=4nQ-\epsilon\).
+
+### Two units
+
+Write a unit piece \(g=Z^j B_0\) after moving outside powers,
+with \(\lambda=-(-1)^j\). The exponent one reduces to \(b\).
+For any other odd exponent, (5) of the positive-power proof
+requires \(\mu=1\). Thus two units must have like signs.
+With exponents \(j,l\) and outside powers \(i,i'\),
+the [two-unit formulas](four-strand-one-long-power.md#two-unit-entries)
+give
+\[
+      3(j+l)=e+1,\qquad i+i'=-e,\qquad R=(i+2)(i'+2)-4.
+\]
+At signed entries one, \(A=e-8\), so \(m\mid w-8-\epsilon\),
+forcing \(m=8,\ w=\pm1\), impossible modulo three.
+At signed entries minus one we have \(A=e\), so \(m\mid w-\epsilon\),
+giving \(w=\pm1,\ R=e+1\). Thus \((e-6)^2-40\) is a square.
+The even factor pairs of 40 give \(e=13,17\) in range.
+Only \(e=17\) works modulo three, and
+\(\{i,i'\}=\{-4,-13\}\). Then (1) gives
+\[
+             d^2\tau=y^{16}+y^3-p(y^{15}+y^6).
+\]
+Thus \(\tau-\tau_*\) has span at most 14. This is impossible
+since it is nonzero and divisible by \([n]_y\) with \(n\ge17\).
+Here and below divisibility follows at the nontrivial \(n\)-th
+roots directly from interpolation.
+
+### One unit without center
+
+Take \(g=B_0\). Again \(A=e,\ w=\pm1,\ R=e+1\).
+As in the [positive-power proof](four-strand-one-long-power.md#the-noncentral-negative-crossing),
+reciprocity gives
+\[
+         \operatorname{tr} M_h=(y^e-y^2)/d=-y^2[e-2]_y ,
+\]
+where \(h\) includes all outside powers. Thus the integral
+upper right entry of \(h\) is \(2e+1\), since left multiplication
+by \(B_0\) adds it to the trace. Set \(r_0=e-4\ge1\).
+The absolute trace \(r_0+2\) and span \(r_0+1\) require cyclic
+shear counts \(1,r_0\), as in that proof. The central sign
+is negative.
+
+For the cyclic word \(a B_0^{r_0}\) the central exponent is
+\((r_0+2)/3\) by writhe, so \(r_0\equiv1\bmod6\).
+For \(a^{r_0} B_0\) the exponent is one. With
+\[
+        F(x,y)=x^2-r_0xy-r_0 y^2
+\]
+the upper right entry condition for the first row \((x,y)\)
+of the conjugator is respectively
+\[
+             F(x,y)=-(2r_0+9),\qquad F(y,-x)=2r_0+9.
+\]
+Use the same reduction by the matrix \(C\) in the positive-power
+proof, replacing its parameter by \(r_0\). In the second equation
+the action on the pair \((y,-x)\) is by \(C^{-1}\) when the
+conjugator is multiplied on the right by the cyclic word.
+
+For positive target the reduced pair has second coordinate one,
+since \((r_0+4)2^2>2r_0+9\). The two possible first coordinates
+are \(-3,r_0+3\). Returning to the original row gives up to sign
+\((1,3)\) or \((1,-r_0-3)\). Thus \(h\) is, up to conjugation by
+a power of \(b\),
+\[
+             Z a^{r_0+3} B_0 a^{-3}=a^{e+1} b a^{-1}
+                  \quad\text{or its reversal}.
+\]
+Indeed a common first row means the two conjugators differ by
+a lower shear on the left, and writhe fixes the central lift.
+Both give the unknot by the
+[same rational tangle closure](four-strand-one-long-power.md#the-noncentral-negative-crossing):
+the boxes on the first strand have exponents \(e+1,-1\),
+those on the fourth have exponents \(1,-n\), each with one
+middle crossing. Boundary powers of \(b\) preserve rationality.
+
+For negative target we can assume \(r_0\ge7\), since at
+\(r_0=1\) the two cyclic words coincide. Reduction gives
+\(0\le x\le r_0 y,\ r_0 y^2\le2r_0+9\), so \(y=1\).
+Then \((x-1)(r_0-x-1)=10\). Only \(r_0=13\) has the
+required residue, with \(x=2,11\). For completeness set
+\(P_x=a B_0^{x-1}\), which has first row \((x,1)\).
+The two trace multiplications give
+\[
+ \operatorname{tr} M_{B_0 Z^5 P_x a B_0^{13} P_x^{-1}}
+       = y^3+y^4+2\sum_{d_0=5}^{12}y^{d_0}+y^{13}+y^{14}
+         \qquad (x=2,11).
+\]
+Conjugating the second piece by a power of \(b\) does not
+change this trace. But now \(e=17,\ n\ge17\), so
+\(\tau-\tau_*\) has span at most 15, again too short.
