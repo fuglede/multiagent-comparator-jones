@@ -32,6 +32,8 @@ covers a monomial on either side, with the other piece unrestricted.
 The [exterior interval proof](four-strand-equal-sign-exterior.md)
 handles one interval missing 2 and one containing it strictly
 when the product of the corrected polynomials has span at least 18.
+The [endpoint proof](four-strand-equal-sign-endpoints.md) completes
+detection for that span range without restrictions on the intervals.
 
 The key is to eliminate a three-braid trace by reciprocity. This
 determines the relative displacement of the pieces up to two choices.
