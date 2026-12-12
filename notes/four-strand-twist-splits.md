@@ -28,6 +28,8 @@ powers in the three-braid group, must have at least this length.
 Each letter increases the available degree interval by at most
 one, and a central power only multiplies the trace by a monomial.
 The trace is nonzero under these hypotheses by the congruences below.
+The [opposite-power proof](four-strand-opposite-powers.md) now
+excludes the first case outright, even for \(k=5,6\).
 
 ## Interpolation and the two derivatives
 
