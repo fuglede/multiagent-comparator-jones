@@ -345,3 +345,219 @@ seven negative letters we have \(q\ge2N-3\), \(N\ge8\),
         \le2+(N+3)/(2N-3)<3 .
 \]
 This contradiction proves the proposition.
+
+## Finishing the nonunit entries
+
+**Proposition (paper proof).** Suppose both absolute entries are
+at least two. Then the knot is trivial.
+
+It remains to consider \(l_g,l_h<2\) with \(u_g\le2\).
+Put \(s=\deg G_g-u_g\) and similarly \(s_h\).
+If \(u_h\le2\), then
+\[
+        e=(2u_g-N+s)+(2u_h-N'+s_h)-3\le1
+\]
+since \(s\le2-u_g\) and likewise on \(h\). Thus \(u_h>2\)
+and \(s_h=0\). We have \(I+J'=s-1\).
+
+At \(u_g=2\), doubling the top coefficient is impossible,
+so \(\eta_g=-1,\ s=-1,-2\). For \(s=-1\) we have
+\(A_*=4-\theta_g-\theta_h>0\), whereas the arithmetic
+mean bound gives \(R/A\le(2-I-J')/4=1\), contradicting (2).
+For \(s=-2\) we have \(q=N\ge7\), both ratios on \(g\)
+equal \(1-1/q\), and \(A_*>0\). Now \(d^2\tau\) leads
+at \(U\) with coefficient \(\delta\) from \(dS/y^2\)
+by (1) and (3), since \(l_g\le-5,\ l_h\le1\).
+Thus \(I<0\), giving \(I=-1,\ J'=-2\).
+By (2) and (9),
+\[
+                    (2-x)(1-z)>(1+\Delta)^2 .
+\]
+This requires \(\alpha_h<1/q\), so \(Q>q\). But the left
+side is at most \((1+1/q)/q<(1-2/q)^2\).
+
+### Below two
+
+Now \(s=2-u_g>0\). The leading comparison gives \(\eta_g=1\).
+The [distance bound](four-strand-one-long-power.md#below-two)
+applies since (4)–(5) of that note are unchanged. Thus
+\[
+   s\le2,\qquad A_*<0,\qquad
+   \psi_h=s-\psi_g=\frac{(s-1)(q-1)+B_{1,g}}{q+1}\ge0,
+       \qquad B_{1,g}=T_g-N-1.                                        \tag{11}
+\]
+Here the pure \(B_0^q\) was already removed. Write \(V,J_1\)
+for the counts on \(g\). Then \(V\equiv2-s\bmod6\).
+We have
+\[
+                 e=1-s-N+u_h+l_h,\qquad u_h\ge7 .
+\]
+In fact \(N\ge3\), and \(N\ge8\) for \(s=2\).
+Use \(k_g,k_h\) for the positive run counts and \(z_g,z_h\)
+for the numbers of unit negative ends. We use \(I_g,L_g\)
+for the initial and final negative lengths, and likewise on \(h\).
+
+To read \(d^2\tau\) from (1), here are the only contributions
+at or above \(U-1\), with degrees measured relative to \(U\)
+and coefficients divided by \(\delta\). The entries list the
+starting terms of each series.
+
+| From \(p d V_0\) | Relative degree in \(d^2\tau\) | Series starting there |
+|---|---|---|
+| \(dS/y^2\) | \(0\) | \((1-X)^2 H_g H_h/P\) |
+| \(D_h/y\) | \(s-2\) | \(-(1-X)H_h/P\) |
+| \(-p y^e\bar D_g\) | \(s-1+l_h\) | \(\eta_h(1-X)E_g\) |
+
+Indeed these follow by multiplication by \(yd/p\), and the
+term from \(-p y^{e-2}\) starts at relative degree
+\(l_h-N-1\le-3\). The error in (3) misses the displayed
+range since \(\deg(d^2\tau)\le U+2,\ n\ge7\).
+The degree of \(N_0\) relative to \(U\) is \(s-1\).
+
+### Excluding \(l_h=1\)
+
+In this case \(d^2\tau\) leads at \(U+s\), above \(S,N_0\).
+Thus \(\eta_h=-1,\ I=s,\ J'=-1\). As before \(J_1'\ge8\).
+For a pure \(h\), (2) and (9) give the contradiction
+\[
+ (1-1/Q)^2-(3+1/Q)/Q
+       \le A_*-R_*\le -A_*/5\le3/10
+\]
+since \(Q\ge8,\ \theta_h=4/Q,\ x,z\le1+1/Q\).
+
+For mixed \(h\), \(\psi_h<1\), so \(s=1\) by (11)
+since \(s=2\) gives \(B_{1,g}\ge5\).
+The linear term of the corrected product gives
+\(k_g+z_h=3\). The next comparison gives
+\[
+                          k_h+1=[I_g=1]+[L_h=1].
+\]
+Indeed at \(U\) the normalized coefficient of \(d^2\tau\)
+is \(2-k_g\) by the table. Both \(S,N_0\) start at \(U\),
+so \(k_g=[X](P C_g T_h)\).
+Thus \(k_h=z_h=1,\ k_g=2\). Write \(V=v_1+v_2\ge7\).
+Both ends of \(g\) cannot be unit since that would give
+\[
+                B_{1,g}-(q+1)=j(v_1v_2-2)-4\ge0
+\]
+for internal negative length \(j\), contrary to (11).
+Thus \(J_1\ge4\), and
+\[
+     q\ge J_1+V(J_1-1)+(V-1)(J_1-2)=2VJ_1-3V+2 .
+\]
+But \(\theta_g+\theta_h>2\) now implies
+\[
+        1<(N-1+\psi_h)/q+(N'-\psi_h)/Q
+                    \le11/37+9/15 ,
+\]
+using \(N/q\le(7+4)/(5\cdot7+2)\) and \(Q\ge2N'-3\).
+
+### Lower degrees at most zero
+
+Take \(s=2\) first. Then \(\psi_h>1\), so \(h\) is pure.
+The sign must be negative, since with positive sign we
+would have \(\psi_h=(Q+2-u_h-l_h)/(Q+1)<1\).
+If \(l_h=0\), the table gives \(d^2\tau\) leading at \(U+1\)
+with normalized coefficient \(-1\). Then \(pZ_0\) would
+start with coefficient \(2\delta\), impossible since
+\(I+J'=1\). For \(l_h<0\), \(N_0\) leads alone, so
+\(I=1,\ J'=0\). The first two comparisons in
+\[
+                 (1+X^2 H_g)H_h\equiv E_g E_h\pmod{X^3}
+\]
+give \(k_g=1,\ [X^2]E_g=1\), forcing both ends of \(g\)
+to be unit. Thus \(x=z=1-\Delta,\ \Delta=1/q-1/Q\).
+But \(A_*-R_*=5\Delta-1<0\) since \(q\ge8\), contrary
+to (2).
+
+Now \(s=1\). The table and \(A_*<0\) require
+\[
+              l_h=0,\quad\eta_h=-1,\quad
+              I=J'=0,\quad N'=N+e\ge N+5 .
+\]
+Indeed the normalized coefficient at \(U\) is
+\(1+\eta_h[l_h=0]\), which must vanish. Then both \(S,N_0\)
+lead there. We have \(\theta_g+\theta_h>2\), and
+\[
+                        k_g+z_h=2,\qquad k_h+1=z_g+z_h .                \tag{12}
+\]
+The first is the linear corrected product comparison.
+For the second, the table gives \(k_h+1-z_g-z_h\) at
+\(U-1\). But this coefficient is zero from
+\[
+         H_g H_h+E_g E_h-P(C_g T_h+T_g C_h)
+\]
+by the linear formulas.
+
+A pure \(h\) gives \(Q=N'\ge9\) by \(Q\equiv3\bmod6\)
+and (12) gives \(z_g=1\). But then
+\(\theta_g+\theta_h\le3/2+4/9<2\).
+For mixed \(h\), \(k_g=2\) would require both ends on \(g\)
+unit by (12), which contradicts (11) exactly as above.
+Thus \(k_g=z_h=1,\ z_g=k_h\).
+If \(z_g=2\) then \(q=N\equiv3\bmod6\).
+At \(q=3\) we would have \(\theta_g=2/3,\ \psi_h=0\).
+But two positive runs and one unit end on \(h\) require
+\(J_1'\ge9\) by \(J_1'\equiv3\bmod6\).
+Hence \(Q\ge2V'J_1'-3V'+2\ge3N'-6\), giving
+\(\theta_h=1+(N'-2)/Q\le4/3\).
+For \(q\ge9\) both diagonal ratios on \(g\) would be
+\(1-1/q\). Thus (2) and (9) give
+\[
+  (1-1/q)^2+(1-1/q)(\alpha_h+\gamma_h)
+        \le xz<(1+1/q-1/Q)^2 .
+\]
+This implies \(\alpha_h+\gamma_h<4/(q-1)\le1/2\), contrary
+to the unit negative end on \(h\).
+
+### An unbounded family of reductions
+
+Both pieces now have a single positive run and just one unit
+negative end. Write \(v,v'\) for the positive lengths and
+\(j,j'\ge2\) for the longer negative lengths. By (11),
+\[
+            \frac{(v-1)j}{(v+1)j+2}=\frac{2(j'-2)}{(v'+1)j'} .
+\]
+For \(v\ge7\), the left side is at least \(2/3\), forcing
+\(v'=1,\ j'=v+1-(v-1)/(j+1)\), contrary to \(N'>N\).
+Thus \(v=1,\ j'=2\), and
+\[
+      q=2j+1,\quad Q=2v'+3,\quad A=(Q-q)/2=e=v'-j+1
+\]
+by (9). In particular \(n-1\mid w-\epsilon\) by (2),
+so \(w=\pm1,\ R=e+1\).
+
+Arrange \(g=B_0^j a B_0\) by reversal. There are two
+possibilities for \(h\), namely \(Z B_0^2 a^{v'} B_0\)
+and its reversal. Substituting the diagonal pairs
+\((2,j+1)\) and \((v'+1,2v'+1)\) or \((2v'+1,v'+1)\)
+in (9) gives \(R=0\) or \((j-1)v'\), respectively.
+Thus we need the reversal and
+\((j-2)(v'+1)=0\), giving \(j=2,\ v'=e+1\).
+
+In the original braid both outside powers are \(a^{-1}\).
+We may take the displayed orientations with the long negative
+power after \(g\) or after \(h\), since the comparison did not
+choose its location. For the first order use
+\[
+  g a^{-1}=B_0^3 a^{-1}b,\qquad
+  h a^{-1}=B_0 a^{v'+1} b^2
+\]
+by the braid relation and \(Z B_0^2=a b^2 a\). Then
+\[
+  g a^{-1} c^{-n} h a^{-1} c
+     = B_0^3 c^{-1} a^{-1} B_0^n a^{v'+1} c b^2 c
+\]
+using \(b c^{-n} B_0=c^{-1} B_0^n c\).
+For the other order replace \(c^{-n}\) in this calculation
+by \(c\), leaving the final \(c^{-n}\) in place.
+Now \(a^{-1}B_0^n a^{v'+1}=b a^{-n} B_0 a^{v'}\).
+Thus in the first order we have two large opposite powers of
+the **first** generator. In the other order we instead obtain
+\(a^{-1} b a^{v'+1}=b a B_0 a^{v'}\).
+The [opposite-power theorem](four-strand-opposite-powers.md)
+applies in the first order since \(n\ge7,\ v'\ge6\).
+In the second order we have two positive powers \(1,v'\)
+of the first generator and \(w=\pm1\), exactly the
+[positive single-crossing theorem](four-strand-one-long-power.md).
+This proves triviality in both orders.
