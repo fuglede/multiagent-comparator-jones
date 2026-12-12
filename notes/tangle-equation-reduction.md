@@ -1,5 +1,10 @@
 # Extracting knot candidates from framed tangle equations
 
+The [rational filling test](jones-rational-fillings.md) bounds the
+number of possible unit Jones slopes by two unless boundary operations
+give a monomial multiple of the horizontal bracket. This is precisely
+the exceptional bracket considered below, up to framing normalization.
+
 Use Sikora's horizontal convention. The bracket basis is the horizontal
 matching $\langle 0\rangle$ followed by the side cap-cup matching
 $\langle\infty\rangle$. Numerator closure joins the two top ends and the

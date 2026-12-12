@@ -71,6 +71,34 @@ def vertical_data(n):
     return F(1, n), F(n**4 - 5*n*n + 4, 12*n**3), F(n*n-1, 12)
 
 
+def bridge():
+    """Checkerboard state sum. Vertices 0,1 are the boundary poles."""
+    edges = [(0, 2), (0, 2), (2, 1), (0, 3), (3, 1), (2, 3)]
+    out = [{}, {}]
+    for mask in range(1 << len(edges)):
+        components = list(range(4))
+        for i, (a, b) in enumerate(edges):
+            if mask & (1 << i):
+                left, right = components[a], components[b]
+                components = [left if j == right else j for j in components]
+        index = int(components[0] != components[1])
+        loops = 2*len(set(components)) - 4 + mask.bit_count() - 1 - index
+        assert loops >= 0
+        value = {len(edges) - 2*mask.bit_count(): 1}
+        for _ in range(loops):
+            value = mul(value, DELTA)
+        out[index] = add(out[index], value)
+    return tuple(out)
+
+
+def jet(p, residue):
+    """Expand p(A) / i^(residue/2) for A = exp((iπ+h)/4)."""
+    assert all((i-residue) % 4 == 0 for i in p)
+    terms = {i: (-c if (i-residue) % 8 else c) for i, c in p.items()}
+    return tuple(sum(c*F(i, 4)**j for i, c in terms.items()) / scale
+                 for j, scale in enumerate((1, 1, 2)))
+
+
 def check(name, tangles, k):
     d2, actual = measure(*tangles)
     assert (d2, actual) == (1, k), (name, d2, actual, k)
@@ -102,6 +130,18 @@ def main():
     check("rational filling", [u], 0)
     check("two trees", [x, y], 24*24//2)
     check("three trees", [x, x, y], 48*24//2)
+
+    # Normalize the six-crossing bridge and check the filling quadratic.
+    b = bridge()
+    assert jet(b[0], 0) == (13, -11, F(27, 2))
+    assert jet(b[1], 2) == (11, F(11, 2), F(67, 8))
+    for k in (1, -5, 2):
+        b = shift(b[::-1], k)
+    assert jet(b[0], 0) == (-1, -21, F(15, 2))
+    assert jet(b[1], 2) == (0, -48, -48)
+    for n in (-1, 0, 1):
+        check(f"bridge n={n}", [b, reciprocal(n)], 360+1920*n+2256*n*n)
+    check("two bridges", [b, b[::-1]], 360+360+2*48**2)
 
 
 if __name__ == "__main__":

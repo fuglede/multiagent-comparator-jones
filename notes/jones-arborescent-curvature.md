@@ -10,6 +10,10 @@ The bound is attained by the pretzel with slopes \(-1/2,1/3,1/5\).
 In particular, unit Jones detects the unknot in this class, with no
 bounds on the branching, twist sizes or rational denominators.
 
+The [rational filling test](jones-rational-fillings.md) allows
+additional four-ended pieces in the same induction and gives a
+finite candidate rule for fillings of an arbitrary tangle.
+
 For \(V_K(t)=\sum_j v_j t^j\) the coefficient is the integer
 \[
  \kappa(K)=\left(\sum_j j(-1)^j v_j\right)^2
@@ -356,5 +360,5 @@ splits into two unknots and \(f(x\oplus x)=47\), giving 576.
 
 The obstruction to extending this proof is explicit. For general
 four-ended pieces the algebraic factorization behind (3) still holds.
-Outside the arborescent class we lack a sign theorem for the two
-factors \(f+1\) and a base estimate for pieces with no useful cut.
+For arbitrary pieces we lack a sign theorem for the two factors
+\(f+1\) and a base estimate for pieces with no useful cut.
