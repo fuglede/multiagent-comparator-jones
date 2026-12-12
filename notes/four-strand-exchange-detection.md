@@ -186,7 +186,7 @@ leading coefficient of \(J_g\) by dividing by \(-\epsilon\).
   & s &\text{normalized leading coefficient}\\\hline
  u>2 &0&1\\
  u=2,\ \epsilon=1 &0&2\\
- u=2,\ \epsilon=-1 &-1&-(1+H_1)\\
+ u=2,\ \epsilon=-1 &-1&1+H_1\\
  u<2 &2-u&\epsilon
 \end{array}
 \]
@@ -221,13 +221,15 @@ which is impossible. The lower equality thus gives
 At either end the two normalized coefficients in the table must
 multiply to one by (12).
 
-No entry with \(u=2\) can occur. A coefficient two is excluded, and
-a negative coefficient would require the other \(s\) to be positive
-or \(-1\). Both pieces would have \(u\le2\), so \(\Sigma t=0\) and
-\(\Sigma(l+u)\le-4\), contradicting (14). Likewise \(l=-1\) would
-force both \(l\ge-1\), hence \(\Sigma s=0\) and
-\(\Sigma(l+u)\ge8\). In the equality case \(w=5\), both \(l=-1\)
-would give \(\Sigma t=-2\), also impossible.
+No entry with \(u=2\) can occur. A coefficient two is excluded.
+In the cancellation case the coefficient of \(y\) in \(J_g\)
+is \(1+H_1\), so \(H_1=0\). By (8) the word is \(B a^v B\)
+before the center. At one both unsigned diagonal entries are
+\(v+1=q-1\), and the central sign is negative. Thus
+\(\tau_g-2=-2q\) and \(q\mid\eta_g\), impossible by (1)
+since \(\Phi_w(\lambda)\equiv\pm1\bmod q\).
+The case \(l=-1\) follows by the same calculation on the mirror,
+since mirroring preserves \(\eta_g\) and \(q\).
 
 All differences are now nonnegative. They cannot both be ones at
 the same end. Two upper ones would give both \(u=1\) and contradict

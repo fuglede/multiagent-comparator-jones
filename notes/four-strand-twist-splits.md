@@ -231,10 +231,27 @@ then both \(l\ge-2\), both \(u\ge4\), and the left minimum
                \sum(l+u)=e+3-\sum s=e+1+\sum t .
 \]
 The two normalized leading coefficients multiply to one at
-each end. As in the exchange proof this excludes \(u=2\)
-and \(l=-1\). A coefficient two cannot be matched and a negative
-coefficient would force both pieces to be on the same side,
-contrary to the degree sums. All corrections are now nonnegative
+each end. We exclude \(u=2\) or \(l=-1\) as follows.
+Mirror if necessary so \(u_g=2\), and write \(e'\) for the
+possibly mirrored \(e\). Equation (4) still holds with \(e'\)
+and the original \(c_0\), since mirroring negates both lower
+left entries and preserves \(\eta_g\). A coefficient two
+cannot be matched. As in the exchange proof, cancellation
+requires negative central sign and word \(B_0 a^v B_0\) before
+the center. Thus \(q=v+2=N,\ \lambda=q,\ \eta_g=-2q(q-1)\)
+since the representative writhe is \(4-N\). By (4),
+\[
+        \mu=q-\frac{q^2-e'q-c_0}{2(q-1)} .
+\]
+For \(e'=-2\) this is impossible modulo \(q-1\), since
+\(q\ge9\) and the numerator is \((q+1)^2\).
+For \(e'=0,2\) we get \(\mu=(q+e'-1)/2\).
+The correction \(s_g=-1\) requires a correction of three on
+the other piece. An upper correction would give \(u_h=-1\),
+contradicting \(\sum(l+u)=e'+1\). A lower one gives \(l_h=2\)
+and \(\sum(l+u)=e'+4\), hence \(M'=N+e'-4\).
+But \(|\mu|<M'\), contradicting the shear bound.
+All corrections are now nonnegative
 and sum to two. Two upper ones would give both \(u=1\), and
 two lower ones both \(l=0\), again impossible.
 
