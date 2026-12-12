@@ -15,6 +15,12 @@ factoring the second term of the trace at \(t=-1\). Together the
 first two terms force a unit crossing or a pair of canceling full
 twists, once the case \(|m|=|n|=1\) is set aside.
 
+The topological conclusion also follows from the earlier
+[tangle-chain proof](jones-four-run-reduction.md#constructing-the-chain)
+by the two occupied slots case, after splitting when necessary.
+The trace proof here gives a separate arithmetic classification
+and a Lean derivation of the two integer constraints.
+
 ## Two equations at the integral point
 
 Mirror to positive writhe \(w=1,3,5\) by the
