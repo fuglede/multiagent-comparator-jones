@@ -25,6 +25,10 @@ T₃(t) = [δ (−1)^w A^(2w) − (δ⁴ − 3δ² + 1) − T₂(t)] / (δ² −
 The denominator is positive over the rational parameters in the
 theorem. The identity `δ² − 1 = (A² − A⁻²)² + 3` proves positivity.
 
+The [cyclotomic construction](four-strand-cyclotomic-jets.md) uses
+the trace formula to produce hyperbolic braid-index-four knots
+matching any prescribed finite root-of-unity jets of the unknot.
+
 ## Derivation
 
 The boundary of a four-strand smoothing has four through strands, one

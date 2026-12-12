@@ -9,7 +9,9 @@ with either prescribed sign of \(c\). In particular, even knowing
 an arbitrarily long fixed list of derivatives at \(-1\), including
 the determinant, cannot detect the unknot. These examples have
 provably nonconstant Jones polynomial. The construction uses connected
-sums and does not address the corresponding question for prime knots.
+sums. The [four-braid commutator construction](four-strand-cyclotomic-jets.md)
+also settles the question for prime knots, even for simultaneous finite
+jets at any finite collection of roots of unity.
 
 There is also a cancellation statement. For every determinant-one
 knot \(K\) and every \(N\ge1\), there exists a knot \(J\) such that
