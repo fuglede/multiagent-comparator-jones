@@ -60,6 +60,29 @@ Subtract \(w/2\) times the degree-five equation from degree six.
 This gives \(w\sigma=MS+(mn+1)PQ-mn(e_4+e_2)\).
 Use \(e_2=PQ+pr+uv\) to obtain (6).
 
+### The exchange cubic reappears
+
+Multiply (6) by \(M\), then eliminate \(MPQ\) with (5). This gives
+\[
+  mn\big(prQ+uvP-M(pr+uv+pruv)\big)
+               = M^3-wM^2+w\sigma M-\sigma .
+\]
+Thus the product of the middle powers divides the same
+[cubic](four-strand-exchange.md) that occurs for a pair of three-braid
+pieces in an exchange presentation. In particular at \(w=1\)
+the polynomial factors as \((M-1)^2(M+1)\).
+
+The [Lean module](../Proofs/FourStrandMiddlePowers.lean) proves
+the trace factorization after removing a common factor of \(-(1+t)\)
+by polynomial expansion. It uses no division by a loop value.
+In the namespace `Jones.TL₄.MiddlePowers`, `unitJones_equations`
+derives (5) and (6) from the knot and coefficient hypotheses by
+evaluating in two square-zero variables, and `unitJones_dvd` proves
+the cubic divisibility above. The sign named `Exchange.epsilon`
+in Lean is \(-\sigma\). These identities hold at arbitrary writhe.
+The classification and the topological reductions below are paper
+arguments.
+
 ## A bound with two unit exceptions
 
 If \(mn=0\), (5) already forces \(|M|=1\), yielding the

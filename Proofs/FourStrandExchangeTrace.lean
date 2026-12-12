@@ -160,7 +160,7 @@ section Specialization
 variable (f : Int → K) (zero : f 0 = 1) (add : ∀ i j, f (i+j) = f i * f j)
 include zero add
 
-private theorem unit_trace (v : BraidWord 3) (knot : IsKnot ⟨3,v⟩)
+theorem unit_trace (v : BraidWord 3) (knot : IsKnot ⟨3,v⟩)
     (unit : jonesCoefficient ⟨3,v⟩ = oneCoefficient) :
     let k := (writhe v+1)/2
     let s := f 1+f (-1)

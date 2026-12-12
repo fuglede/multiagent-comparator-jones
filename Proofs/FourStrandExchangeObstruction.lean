@@ -29,7 +29,7 @@ private theorem writhe_word (g h : BraidWord 2) :
   simp [writhe, word, exponent, List.map_map, Function.comp_def, Crossing.widen, Sign.exponent]
   grind
 
-private theorem odd (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) :
+theorem odd (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) :
     writhe w = 2*((writhe w+1)/2)-1 := by
   have p := ClosurePermutation.word_length_parity_of_isKnot ⟨3,w⟩ knot
   change w.length % 2 = 3 % 2 at p
@@ -47,10 +47,10 @@ private theorem sign_add (a b : Int) : sign (a+b) = sign a * sign b := by
   split <;> split <;> split <;> omega
 
 /-- Two independent square-zero variables, with t = -exp(x+y). -/
-private def weight (e : Int) : SecondJet :=
+def weight (e : Int) : SecondJet :=
   ⟨⟨sign e, e*sign e⟩, ⟨e*sign e, e*e*sign e⟩⟩
 
-private theorem weight_add (a b : Int) : weight (a+b) = weight a * weight b := by
+theorem weight_add (a b : Int) : weight (a+b) = weight a * weight b := by
   let s := sign a
   let t := sign b
   unfold weight
