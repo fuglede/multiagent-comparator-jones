@@ -248,3 +248,80 @@ of basis are geometric. It would be unsafe to identify all integral
 isometries with Burau matrices. See
 [Lee on Salter's question](https://arxiv.org/abs/2412.11853) for
 obstructions to surjectivity even in a more restricted target group.
+
+## Only two lines to recognize
+
+In the nonrotation case, call a line *geometric* if it is spanned
+by \(C e_1\) for the Burau matrix \(C\) of some braid. These lines
+correspond to moving the first standard arc by braids. The following
+four conditions are equivalent.
+
+1. The plane \(N\) contains a geometric line.
+2. One of the lines \(R e,R Je\) from the integral basis is geometric.
+3. Both are geometric.
+4. Some braid conjugate with matrix \(D\) satisfies the one Laurent test
+   \[
+                          (1+t)D_{11}-D_{21}=0.                  \tag{4}
+   \]
+
+In fact any integral vector of \(h\)-norm one in \(N\) is a signed
+monomial multiple of \(e\) or \(Je\). If its coordinates are
+\(r_1,r_2\), the constant coefficient of \(r_1^*r_1+r_2^*r_2=1\)
+is the sum of squares of all their integral coefficients. This also
+shows that the unordered pair of lines is intrinsic. The matrix \(B\)
+interchanges them, proving the equivalence of 1–3. Each is orthogonal
+to its image, giving (4) after moving a geometric vector to \(e_1\).
+
+Conversely let \(y=C e_1\) and \(D=C^{-1}BC\) as in (4). Then
+\(h(y,By)=0\) and \(h(y,B^{-1}y)=0\). By (1),
+\[
+           B+t^{w-u} B^{-1}=-(t^u+t^{w-2u})P .
+\]
+Thus \(h(y,Py)=h(Py,Py)=0\). This forces \(Py=0\) by (3), so \(y\in N\).
+
+**Conditional detection.** In either negative parabolic row of the
+Jones table, (4) suffices to prove that the knot is trivial assuming
+the four-strand faithfulness result claimed in
+[Bharathram, Birman and Brendle, v2](https://arxiv.org/abs/2607.05283v2).
+Indeed \(D^2 e_1=-t^{w-2} e_1\). Since \(D^2\) preserves the
+orthogonal complement too, it commutes with the first Burau generator.
+Under faithfulness the square of the conjugate braid commutes with
+\(\sigma_1\). A pseudo-Anosov square cannot commute with this
+nonperiodic reducible element, by
+[González-Meneses and Wiest, proof of Proposition 4.2](https://www.numdam.org/article/ASENS_2004_4_37_5_729_0.pdf#page=7).
+This excludes a pseudo-Anosov braid since its square would be
+pseudo-Anosov as well. Periodicity is impossible by the parabolic
+fold. The reducible case gives the stated model braid and trivial
+closure. Conversely each model passes (4) in the displayed coordinates.
+This characterizes **reducibility** under faithfulness. It leaves open
+whether there are pseudo-Anosov realizations and what their closures are.
+
+### Independent Lean proof of commutation
+
+[FourStrandBurauDeterminant](../Proofs/FourStrandBurauDeterminant.lean)
+supplies the reciprocal Cayley–Hamilton identity and the two parabolic
+trace calculations.
+[FourStrandParabolicFold](../Proofs/FourStrandParabolicFold.lean)
+proves **unitJones_commute** from the challenge knot and unit coefficient
+hypotheses, the folded trace row and (4) on positive rational parameters.
+The conclusion holds on every column at every nonzero rational parameter.
+The theorem takes a word in the chosen coordinates, so it can be applied
+to the conjugate directly.
+
+The proof avoids the integral classification. Write \(d=t^{w-2}\)
+and use the pairing \(u^t G(t)v\) between the reciprocal and forward
+parameters. For \(x=B e_1,\ y=(B^2+dI)e_1\) and their reciprocal
+counterparts \(x',y'\), Cayley–Hamilton and invariance give
+\[
+             \begin{pmatrix}x'^t\\y'^t\end{pmatrix}
+             G(t)[x,y]=\begin{pmatrix}1+t&0\\0&0\end{pmatrix}.
+\]
+All vectors are in their respective first-root orthogonal planes.
+At \(t\ne0,-1\) rational the plane pairing is nondegenerate. Hence
+one pair of columns is dependent, so \(y=0\) or \(y'=0\). The theorem
+**reciprocal_zeros** interpolates using one zero in each reciprocal
+pair, which gives the square identity even at \(-1\). Commutation
+then follows from the rank-one formula for the first generator.
+No braid faithfulness hypothesis is used in Lean. The circle argument,
+integral classification and passage from matrices to knots above are
+paper arguments.

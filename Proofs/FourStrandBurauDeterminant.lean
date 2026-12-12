@@ -849,6 +849,37 @@ private theorem characteristic_column (m : M₃) (v : Column3 Rat) (j : Fin 3) :
   rcases fin_three j with rfl | rfl | rfl <;>
     simp [traceMatrix,applyMatrix,dot3,wedge₃,cross3,det₃] <;> grind
 
+/-- Cayley–Hamilton on any column, using only the two reciprocal traces
+and the writhe as coefficients. -/
+theorem standardBurau_cayleyHamilton (t : Rat) (ht : t ≠ 0) (hne : t ≠ -1)
+    (w : BraidWord 3) (v : Column3 Rat) (j : Fin 3) :
+    let b := burauWord t t⁻¹ w
+    b (b (b v)) j - standardBurauTrace t t⁻¹ w * b (b v) j +
+      ((-t)^writhe w * standardBurauTrace t⁻¹ t w) * b v j - (-t)^writhe w * v j = 0 := by
+  have eq := characteristic_column (wordMat t t⁻¹ w) v j
+  have second := standardBurauSecondCoefficient_reciprocal t ht hne w
+  unfold standardBurauSecondCoefficient at second
+  simpa only [apply_wordMat, trace_wordMat, second, det_wordMat t ht] using eq
+
+/-- The two negative parabolic folds in the four-braid table force
+the same standard trace at either parameter. -/
+theorem unitJones_standardTrace_parabolic (t : Rat) (ht : t ≠ 0)
+    (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient)
+    (fold : (writhe w = 3 ∧ foldedBurauTrace t t⁻¹ w = t^3-1) ∨
+      (writhe w = 1 ∧ foldedBurauTrace t t⁻¹ w = t^3-(t⁻¹)^2)) :
+    standardBurauTrace t t⁻¹ w = -(t^2) := by
+  have eq := unit_loop_identity t ht w knot unit
+  dsimp only at eq
+  have inv : t*t⁻¹ = 1 := Rat.mul_inv_cancel _ ht
+  have nz := weight_nonzero t ht
+  rcases fold with ⟨hw,hf⟩ | ⟨hw,hf⟩
+  · have i2 : t^(-2 : Int) = t⁻¹*t⁻¹ := by
+      rw [show (-2 : Int) = -1 + -1 by decide, Rat.zpow_add ht, Field.zpow_neg_one]
+    rw [show -((writhe w+1)/2) = -2 by omega, i2, hf] at eq
+    grind
+  · rw [show -((writhe w+1)/2) = -1 by omega, Field.zpow_neg_one, hf] at eq
+    grind
+
 private theorem unitJones_standard_trace_zero_fold (t : Rat) (ht : t ≠ 0)
     (w : BraidWord 3) (knot : IsKnot ⟨3,w⟩) (unit : jonesCoefficient ⟨3,w⟩ = oneCoefficient)
     (hw : writhe w = 3) (fold : foldedBurauTrace t t⁻¹ w = 0) :
