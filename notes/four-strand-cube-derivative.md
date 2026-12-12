@@ -3,7 +3,7 @@
 Write \(a,b,c\) in order in the four-strand braid group.
 All three-braid pieces below lie in \(\langle a,b\rangle\).
 
-**Theorem (paper proof).** Suppose \(g c^m h c^n\) closes to
+**Theorem (Lean and paper proofs).** Suppose \(g c^m h c^n\) closes to
 a knot with unit Jones polynomial and absolute writhe five.
 Neither \(m\) nor \(n\) can be divisible by three.
 
@@ -19,6 +19,36 @@ At a primitive cube root the remaining three-braid matrix is
 forced to be scalar, so its trace derivative comes from the
 determinant alone. This makes the first derivative of the full
 trace computable from a few discrete values on the pieces.
+
+## What Lean checks
+
+The theorem
+[`unitJones_no_cubes`](../Proofs/FourStrandCubeObstruction.lean)
+in namespace `Jones.TL₄.CubeRoot` takes the challenge's knot
+and Jones coefficient predicates for two arbitrary three-braids
+and two arbitrary lists of crossing signs. It covers both writhe
+signs. The several-run extension (1) below is a paper proof.
+
+The [matrix lemma](../Proofs/FourStrandCubeMatrices.lean)
+checks closure of an explicit 24-element set under the four signed
+three-braid generators at the cube root. In this set trace \(-2\)
+forces the scalar matrix, and for **any** factorization into two
+three-braids the exchange pairing \(p_0=(1+t+t^2)E\) then has
+only seven possibilities. The [first derivative](../Proofs/FourStrandCubeJet.lean)
+is computed over the Eisenstein integers with a square-zero variable.
+It clears the two signed geometric sums by multiplying by \((1+t)^2\).
+In particular no Laurent degree bounds enter the Lean proof.
+
+For comparison with the calculation below, at writhe \(-5\)
+and \(3\mid m\) write \(p_0=a+b\omega\). The Lean calculation
+gives
+\[
+        m a=4(m+n+11),\qquad m b=2(m+n+11)-6(n+5).
+\]
+The seven pairs leave just \(n=-5,\ m=-3,-12\), which violate
+the [integral cubic](../Proofs/FourStrandEndObstruction.lean).
+The same cubic gives \(n\equiv1\bmod3\) at the outset.
+Thus this proof also avoids the general power quotient test.
 
 ## Several powers and a single residual power
 

@@ -83,8 +83,8 @@ four-braids with many runs and the unrestricted strand problem open.
 
 The detection and rigidity arguments here are **paper proofs**.
 They use finite exact calculations where indicated. The following
-parts of the arithmetic have Lean proofs starting from the knot and
-Jones coefficient predicates, with no bound on writhe.
+results have Lean proofs starting from the knot and Jones coefficient
+predicates. Only the last row assumes a specific writhe.
 
 | Module | Result |
 |---|---|
@@ -93,6 +93,7 @@ Jones coefficient predicates, with no bound on writhe.
 | [Middle powers](../Proofs/FourStrandMiddlePowers.lean) | The trace factorization, both integer equations and the cubic divisibility test for two middle runs |
 | [End powers](../Proofs/FourStrandEndPowers.lean) | Division-free interpolation for two arbitrary end powers and the determinant square identity |
 | [End obstruction](../Proofs/FourStrandEndObstruction.lean) | Both integer equations, the cubic, the consecutive-power parameter, the square test and the sign bound |
+| [Cube-root obstruction](../Proofs/FourStrandCubeObstruction.lean) | At writhe \(5\) or \(-5\), neither of two end exponents is divisible by three |
 
 The common cubic, with \(\epsilon=-(-1)^{(w+1)/2}\), is
 \[
