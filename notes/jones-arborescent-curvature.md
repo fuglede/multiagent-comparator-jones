@@ -330,12 +330,16 @@ also proves nontriviality, so the bound is sharp.
 
 ## Checks and scope
 
-[The Lean module](../Proofs/TangleSecondOrder.lean) checks the scalar
+[TangleSecondOrder](../Proofs/TangleSecondOrder.lean) checks the scalar
 jet algebra, including the generators, simultaneous normalization at
 zero, (1), (3), the three bounds for the tree induction and the
-correction of 288. The hypotheses on the columns in these theorems
-come from the diagram argument. The rational estimates, analytic
-specialization and topology are paper proofs. There is no claim of
+correction of 288. [TangleRationalBound](../Proofs/TangleRationalBound.lean)
+checks (5) given the cubic log relation, its induction step for (4),
+the lower bound from (7) given the scalar estimates, and the two small
+values by rational arithmetic. The hypotheses on the columns come from
+the diagram argument. The Taylor expansions, the height variance bound,
+the identification of the small triples and the topology are paper
+proofs. There is no claim of
 a Lean proof of the general braid statement in Challenge.lean.
 
 Run the [independent bracket checks](../scripts/tangle-second-order.py)
