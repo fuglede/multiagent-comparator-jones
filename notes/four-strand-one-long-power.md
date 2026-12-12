@@ -804,3 +804,193 @@ This requires \(s_g=-2\), since \(s_g=-1\) would give
 \(I+J'=-1\). Again \(\deg N_0=U-2\), so \(I=0,\ J'=-2\)
 and the linear comparison requires \(L_g\ge2\), contrary to
 the loss-two form.
+
+## A lower degree at or above two
+
+Place \(l_h\ge2\). Both intervals cannot start this high by (2),
+since \(e+3<0\). Put
+\[
+  u=u_g,\qquad v=u_h,\qquad s=\deg G_g-u,\qquad
+  t=l_h-\min\deg G_h,\qquad b=\max(0,-t),\qquad m=s+b .
+\]
+Thus \(l_h=2+\max(0,t),\ v=l_h+N'\).
+The high coefficient of \(G_g\) divided by \(\eta_g\) must
+equal the low coefficient of \(G_h\) divided by \(\eta_h\).
+Use the following table for the two ratios, applying the right
+column when reading from the bottom.
+
+| High condition on \(g\) | Ratio | Low condition on \(h\) |
+|---|---|---|
+| \(u<2\) | sign of the piece | \(l_h>2\) |
+| \(u>2\) | 1 | |
+| \(u=2,\ \eta_g=1\) | 2 | \(l_h=2,\ \eta_h=1\) |
+| \(u=2,\ \eta_g=-1\) | first surviving coefficient after removing the sign | \(l_h=2,\ \eta_h=-1\) |
+
+In the last row on the right, the negative count in \(h\) is
+\(1\bmod6\), hence at least seven. The loss \(b\) is one
+with ratio \(k_h\) when mixed, two with ratio one when pure.
+On the left use the same loss table as before.
+
+By (2), (5) and (12),
+\[
+ \begin{aligned}
+ e&=2u+2l_h-N+N'+s-t-3,\\
+ I+J'&=s-t-1,\qquad \psi_g+\psi_h=s-t,\\
+ R_*-A_*&=(x+J')(z+I)-(1+\Delta)^2 .
+ \end{aligned}                                                         \tag{15}
+\]
+The following degree comparison is useful because \(m\) can be
+large in either direction relative to the uncorrected product.
+Relative to \(U\), \(N_0\) has degree \(s-t-1\). In (3) the
+degrees of \(dS/y^2\) and \(-p y^e\bar D_g\) are
+\(-1,m\) relative to \(U\), with coefficients
+\(-\delta,-\eta_g\). The other terms are strictly below their
+maximum. In fact the two direct terms have relative degrees
+\(-1-u,-1-v\), the other reciprocal term \(s-t-2+l_g<m\),
+and \(U+m\ge4\) since \(u+s\ge0,\ v\ge4\).
+The comparison transfers to \(d^2\tau\) with reversed sign
+by (1), since \(d/p\) has leading coefficient \(-1\).
+In particular for \(m\ge0\), \(A_*\) has sign \(\eta_h\).
+
+### Nonpositive \(m\)
+
+If \(m=0\) and \(t\le0\), then \(I+J'=-1\), so
+\(A_*<0,\ \eta_h=-1\). At degree \(U\) the coefficient of
+\(pZ_0=S+N_0-d^2\tau\) divided by \(\delta\) is then two,
+impossible with \(I+J'\) odd.
+
+If \(m<0\), write \(s=-a_0\), where \(1\le a_0\le2\).
+Here \(u=2,\ \eta_g=-1,\ N\ge7\), and \(\deg N_0\le U-2\).
+The leading term forces \(I=0,\ J'=-1-a_0-t\).
+At degree \(U-1\) the coefficient of \(d^2\tau\) divided
+by \(\delta\) is
+\[
+              1+\eta_h[m=-1]=1-[L_g=1]-[I_h=1].
+\]
+The first expression uses (3), the second uses \(S+N_0-pZ_0\).
+If \(t\ge0\), the table gives \(\eta_h=1\). Thus \(m=-2\)
+and \(L_g\ge2\), impossible since loss two has both ends unit.
+If \(t<0\), we have \(s=-2,\ t=-1\), hence \(J'=-2\)
+and \(\theta_g=2\). Now \(A_*=2-\theta_h>0\) by (6).
+But \(q\ge7,\ Q\ge13\), so
+\[
+ (1-1/7-1/13)^2
+ \le (1+\Delta)^2+(2-x)z=A_*-R_*
+ \le (2+1/91)/7 ,
+\]
+a contradiction. This leaves \(m=0,\ t>0\) for later.
+
+### Positive \(m\)
+
+Here \(d^2\tau\) leads strictly above \(S,N_0\).
+Thus \(\eta_h=-1,\ I=m,\ J'=-1-\max(0,t)\), and \(A_*<0\).
+We need
+\[
+                    (x+J')(z+I)>(1+\Delta)^2                           \tag{16}
+\]
+by (6) and (15). This is impossible for \(t>0\) since \(x<2\).
+Also \(t=0\) would give positive sign. Hence \(t=-b<0,\ l_h=2\).
+Write \(V',J_1'\) for the positive and negative counts on \(h\).
+We have
+\[
+                    \psi_g-s=b-1+B_{1,h}/(Q-1)\ge0.                   \tag{17}
+\]
+For a pure piece the right side is zero since \(b=2\).
+
+If \(s>0\), the table forces \(\eta_g=1\).
+The estimates after (13) give \(\psi_g-s\le0\), with equality
+only when \(u=1\) and the positive count on \(g\) is one,
+after discarding \(B_0^q\). So \(I=1+b\).
+On \(g\) both ratios are at most \(1/2+1/(2q)\), by direct
+multiplication of \(B_0^i a B_0^j\).
+A pure \(h\) would then give \(x\le2/3+1/7<1\).
+Otherwise (17) gives \(V'=1\), and the same ratio bound holds
+on \(h\). Now \(Q\ge13,\ N=N'+4+b-e\ge17,\ q\ge17\).
+Thus (16) fails since
+\[
+ (x-1)(z+2)\le4(1/34+1/26)<(1-1/13)^2 .
+\]
+
+Take \(s\le0\). We have \(u\ge2,\ N=N'+2u+1+I-e\ge N'+10\).
+If \(h\) is pure, \(I\le2,\ Q\ge7\), so (16) fails again:
+\[
+ (x-1)(z+I)\le(3+1/7)/7<(1-1/7-1/17)^2 .
+\]
+Thus \(b=1,\ s=0,\ I=1,\ J'=-1\).
+At \(u=2\) the table would give \(\eta_g=1\) and \(k_h=2\).
+At \(u>2\) it gives \(k_h=1\). We deal with these two possibilities
+together at first.
+
+At degree \(U\) the coefficient of \(d^2\tau\) normalized by
+\(\delta\) is \(-(k_g-1)\), from \(-d y^e\bar D_g\).
+Hence \(pZ_0\) has normalized coefficient \(k_g+1\), since both
+\(S,N_0\) start here. Equivalently
+\[
+                       [I_g=1]+[L_h=1]=k_h .                          \tag{18}
+\]
+Put \(\rho=B_{1,h}/(Q-1)=\psi_g\). Substituting (17) into
+\(\theta_g+\theta_h>2\) gives
+\[
+            1<\eta_g\frac{N'+4-e-\rho}{q}
+                     +\frac{N'+3-\rho}{Q}.                            \tag{19}
+\]
+Since \(N'\ge8,\ Q\ge 2N'-3\), the second fraction is less
+than one. Also \(\rho<2\) since the two diagonal entries
+on \(h\) are at most \(Q-1\). Thus \(\eta_g=1\) and \(g\)
+is mixed, since a positive pure piece has \(\theta_g=0\).
+
+If \(V'=1\), we have \(k_h=1\). With \(I_g\ge2\),
+\(x-1\le 1/(2Q)\) and (16) fails. Otherwise \(L_h\ge2\)
+by (18). Thus \(\gamma_h=(1+I_h)/Q\le6/17\), using
+\(I_h\ge5\) for \(L_h=2\) and \(\gamma_h<1/3\) for larger
+\(L_h\). Also
+\(\alpha_h+\gamma_h=(N'+1)/Q\le9/13\).
+But now
+\[
+  (x-1)(z+1)\le\gamma_h(2+9/13-\gamma_h)
+      \le(2+9/13-6/17)6/17<(1-1/13)^2 ,
+\]
+again impossible.
+
+Suppose \(V'\ge2\). We have \(Q\ge3N'-8\), since for
+\(V'\ge2,\ J_1'\ge4\) the shear bound
+\(2N'-3+(V'-1)(J_1'-3)\) differs from \(3N'-8\) by
+\((V'-2)(J_1'-4)\). Thus \(q<3N-8\) by (19), since
+\[
+           (N-2)/(3N-8)+(N'+3)/(3N'-8)
+                    \le17/49+12/19<1 .
+\]
+This excludes \(V\ge2,\ J_1\ge4\) on \(g\), by the same bound.
+For \(V=1\) we must have \(u>2,\ k_h=1\).
+When \(u>2\) the linear term in (2) gives
+\[
+          3-z_g-z_h+[u=3]=[X^2]E_h=3-z_h .
+\]
+Thus \(V=1\) implies \(z_g=0\) since \(u\ne3\). But then
+\(q=J_1+I_g L_g\ge3N-7\).
+
+It remains to consider \(J_1=2,3\).
+For \(J_1=3\), two positive runs give
+\(q\ge2N-3+V-1\ge3N-8\) from the product of their lengths.
+Thus there is one run and \(q=2N-3\). Now (19) gives
+\(Q<2(N'+3)\), whereas
+\[
+     \frac{N'-3}{2(N'+3)}
+       <\rho=\frac{8-2u}{2N-2}\le\frac{2}{N-1}.
+\]
+Here \(B_{1,h}\ge(V'-1)(J_1'-1)\ge N'-3\).
+This is impossible for \(N'\ge9,\ N\ge N'+10\).
+
+For \(J_1=2\), \(q=N,\ \rho=(6-2u)/(N+1)>0\), so
+\(u=2,\ k_h=2\). In this case \(B_{1,h}\ge N'+3\).
+Indeed the trace of the two-run shear word contains the extra
+term \(v_1 v_2 j(J_1'-j)\), for internal negative length \(j\).
+Consequently
+\[
+             B_{1,h}\ge V'(J_1'-1)\ge V'+J_1'+3 .
+\]
+But \(\rho=2/(N+1)\), so (19) requires
+\[
+          \rho<(2+\rho)/N<(N'+3-\rho)/Q<\rho .
+\]
+This finishes the positive \(m\) case.
