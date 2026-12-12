@@ -95,4 +95,34 @@ theorem trace_factor (t ti : K) (inv : t*ti = 1) (g h : BraidWord 2) (m n : List
 
 end Formula
 
+private theorem det_one (g : BraidWord 2) :
+    let m := block (-1 : Int) (-1) g
+    m.a*m.d-m.b*m.c = 1 := by
+  induction g with
+  | nil => decide +kernel
+  | cons l g ih =>
+    obtain ⟨i,s⟩ := l
+    dsimp only at ih
+    by_cases idx : i.val = 0 <;> cases s <;>
+      simp only [block, step, idx, ite_true, ite_false] <;> grind only
+
+def diagonalDiff (g : BraidWord 2) : Int :=
+  let m := block (-1 : Int) (-1) g
+  m.a-m.d
+
+/-- The square omitted by the arithmetic mean inequality in the sign test.
+This division-free identity includes pieces with zero lower left entry. -/
+theorem trace_square (g h : BraidWord 2) :
+    let x := signedEntry h * diagonalDiff g - signedEntry g * diagonalDiff h
+    let a := pairA g h
+    x^2 = a*(a+4*(signedEntry g+signedEntry h)) -
+      4*(signedEntry g*signedEntry h)*(integralTrace (g ++ h)-2) := by
+  have f := det_one g
+  have j := det_one h
+  dsimp only at f j
+  dsimp only [pairA, signedEntry, diagonalDiff, integralTrace]
+  rw [trace_append]
+  unfold Block.trace product
+  grind only
+
 end Jones.TL₄.EndPowers

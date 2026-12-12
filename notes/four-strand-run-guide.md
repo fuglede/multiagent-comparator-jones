@@ -74,14 +74,16 @@ Jones coefficient predicates, with no bound on writhe.
 | [Exchange trace](../Proofs/FourStrandExchangeTrace.lean) | The division-free trace pairing for two opposite end crossings |
 | [Exchange obstruction](../Proofs/FourStrandExchangeObstruction.lean) | Two integral identities and a cubic divisibility condition for exchange words |
 | [Middle powers](../Proofs/FourStrandMiddlePowers.lean) | The trace factorization, both integer equations and the cubic divisibility test for two middle runs |
+| [End powers](../Proofs/FourStrandEndPowers.lean) | Division-free interpolation for two arbitrary end powers and the determinant square identity |
+| [End obstruction](../Proofs/FourStrandEndObstruction.lean) | Both integer equations, the cubic, the consecutive-power parameter, the square test and the sign bound |
 
 The common cubic, with \(\epsilon=-(-1)^{(w+1)/2}\), is
 \[
                   X^3-wX^2-w\epsilon X+\epsilon .
 \]
-For the middle runs their product \(mn\) divides its value at
-\(m+n\). The [end-twist interpolation](four-strand-twist-splits.md#interpolation-and-the-two-derivatives)
-gives the same divisibility for two arbitrary end powers on paper.
+For two middle runs or two end runs their product \(mn\) divides
+its value at \(m+n\). The [end-twist interpolation](four-strand-twist-splits.md#interpolation-and-the-two-derivatives)
+also gives a quadratic residue condition on the intervening pieces.
 
 To reproduce the finite checks from the repository root, run
 

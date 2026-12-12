@@ -33,6 +33,15 @@ excludes the first case outright, even for \(k=5,6\).
 
 ## Interpolation and the two derivatives
 
+The [Lean interpolation](../Proofs/FourStrandEndPowers.lean) and
+[integer consequences](../Proofs/FourStrandEndObstruction.lean)
+allow each power to be an arbitrary list of signs on the last
+generator. The first equation is checked over a commutative ring
+after multiplication by \(1+t+t^2\), writing
+\((y^m-1)(y^n-1)/L=t[m]_y[n]_y\) with signed geometric sums.
+The derivative equations start from the knot and Jones coefficient
+predicates and require no writhe bound.
+
 Set \(r=y+y^{-1},\ d=1-y,\ p=r-1,\ L=2-r,\ H=1-r\).
 Write \(E\) for the [loop-restored exchange trace](four-strand-exchange.md#a-reciprocal-equation)
 of \(g c h c^{-1}\) and \(U=\tau-r\).
@@ -108,6 +117,21 @@ appears for arbitrary three-braid pieces:
       M^3-wM^2-w\epsilon M+\epsilon
             =-mn\big((mn+1)A+MB+\epsilon\big).
 \]
+
+There is a second elimination that works even for zero lower left
+entries. Let \(d_g\) be the top left minus bottom right entry of the
+integral matrix of \(g\), likewise \(d_h\), and set
+\(X=\mu d_g-\lambda d_h\). Expanding the determinant-one identities
+gives \(X^2=A(A+4(\lambda+\mu))-4\lambda\mu R\). Thus
+\[
+        MX^2=MA(A+4(\lambda+\mu))-4\lambda\mu(DA+\epsilon).
+\]
+This is `unitJones_square` in the Lean proof. In particular every
+odd prime dividing \(A\) and coprime to \(M\lambda\mu\) must
+admit \(-M\lambda\mu\epsilon\) as a quadratic residue. For
+\(M\ge0,\ A\lambda\mu>0\), retaining just the sign of the square
+gives the [sign bound](four-strand-consecutive-powers.md#a-forced-sign-for-the-leading-coefficient)
+used for large consecutive powers.
 
 In the constant case (3), write \(c_0=1-e\in\{1,-1\}\).
 The table gives \(\tau(1)=2+c_0\) and \(U(1)=c_0\).

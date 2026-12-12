@@ -25,6 +25,12 @@ proof uses two more coefficients and the sizes of positive shear
 matrices. The only finite check, in (10) and (15), runs with
 `python3 scripts/four-strand-consecutive-powers.py`.
 
+The [Lean interpolation](../Proofs/FourStrandEndPowers.lean) works
+without division. The [Lean arithmetic](../Proofs/FourStrandEndObstruction.lean)
+checks (2) as `unitJones_consecutive` and the integer inequality
+behind (4) as `unitJones_sign_bound`. The endpoint and shear arguments
+in the theorem are paper proofs.
+
 ## Setup and two initial exclusions
 
 Consider a four-braid
@@ -192,6 +198,14 @@ Consequently \(x/4-\Delta\le7/4\). But if \(x>0\), (2) and
                   2\le(D-1)/M\le R/A\le x/4-\Delta .
 \]
 Thus \(x<0\), proving (4) by the sign property of the trace.
+Equivalently, writing \(\lambda,\mu\) for the signed entries
+(negated lower left entries), \(\lambda\mu=\delta Q\).
+In the case \(x>0\) the Lean bound says
+\[
+       4(D-1)A\lambda\mu\le MA(A+4(\lambda+\mu)).
+\]
+Dividing by \(4MA\lambda\mu>0\) gives the same contradiction
+since \((\lambda+\mu)/(\lambda\mu)=-\Delta\).
 
 We always have \(b\le\max(4,\deg F,\deg G)\) by the second
 difference in (1). In particular, if
