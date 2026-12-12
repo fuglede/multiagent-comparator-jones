@@ -6,12 +6,12 @@ is represented by
                         g c^k h c,\qquad g,h\in\langle a,b\rangle ,
 \]
 where \(a,b,c\) are the positive four-braid generators.
-If \(k\ge6\) and writhe \(w\in\{1,3,-1\}\), the knot is
+If \(k\ge6\), the knot is
 the unknot. For two negative powers apply this to the mirror.
-This writhe condition
-is automatic for \(k\ge7\) by the
-[power quotient test](four-strand-power-quotient.md). At six it
-leaves out the exceptional possibility \(w=-5\).
+In the proof we use \(w\in\{1,3,-1\}\). This follows for
+\(k\ge7\) by the [power quotient test](four-strand-power-quotient.md).
+At six the [cube-root derivative](four-strand-cube-derivative.md)
+excludes the exceptional possibility \(w=-5\).
 
 We use an exact reciprocal equation which removes the large exponent.
 In particular the Jones equation forces the following **two** traces

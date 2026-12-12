@@ -24,6 +24,12 @@ end chosen by a half turn of the punctured disk.
   killing all \(d\)-th powers of conjugate generators puts the image
   into the form \(g c^n\) up to conjugacy. At writhe five this is
   impossible at order five and at all orders at least seven.
+* **At absolute writhe five, a pair of end runs must have
+  magnitudes \((2,1)\) or \((4,1)\).** The
+  [cube-root derivative](four-strand-cube-derivative.md)
+  rules out either exponent divisible by three. More generally
+  it gives two tests modulo three and nine for any number of
+  cube powers interspersed with just one other end run.
 * **With just two end runs, neither can have more than six
   crossings.** This holds even with arbitrary three-braids
   between the runs. In particular a counterexample with an end run
@@ -40,8 +46,8 @@ end chosen by a half turn of the punctured disk.
   rules out Jones one entirely when \(mn>0,\ |m|,|n|\ge2\)
   and \(\max(|m|,|n|)\ge6\). The
   [positive single-crossing argument](four-strand-one-long-power.md)
-  proves detection for \(mn>0,\ |n|=1,\ |m|\ge7\), also for
-  \(|m|=6\) except at writhe \(-5\operatorname{sgn}(m)\). The
+  together with the cube-root derivative proves detection for
+  \(mn>0,\ |n|=1,\ |m|\ge6\). The
   [opposite single-crossing proof](four-strand-opposite-crossing.md)
   gives detection for \(mn<0,\ |n|=1,\ |m|\ge7\).
 
@@ -49,7 +55,7 @@ end chosen by a half turn of the punctured disk.
 
 Suppose \(|m|\ge|n|\ge2\), mirroring to positive writhe.
 The [writhe bound](four-strand-unitary-obstruction.md), the power
-quotient test at **both** orders, and the two large-power results
+quotient test at **both** orders, the cube-root derivative and the two large-power results
 leave at most the following signed pairs. A row is a necessary
 condition only.
 
@@ -57,9 +63,9 @@ condition only.
 |---|---|---|
 | 1 | \(\pm(3,2),\ \pm(4,3),\ \pm(5,4)\) | \(\pm(3,-2),\ \pm(4,-3)\) |
 | 3 | \((-3,-2),(4,3),(-5,-4)\) | \((3,-2),(4,-3)\) |
-| 5 | \((3,2),(-4,-3)\) | \((-3,2),(-4,3)\) |
+| 5 | none | none |
 
-In particular there are only **ten signed pairs** and 19 possible
+In particular there are only **ten signed pairs** and 15 possible
 combinations of pair and writhe, allowing arbitrary three-braids
 on either side.
 For example, at writhe three the signed residue must be one in
@@ -68,9 +74,9 @@ only \((k,1-k)\) passes the two quotient tests, and the opposite-power
 theorem gives the unknot in that case.
 
 When \(|n|=1\), it remains to consider \(2\le |m|\le6\).
-At length six, the quotient and single-crossing results leave
-only \((-6,-1)\) at writhe five and \((6,-1),(-6,1)\)
-subject to the quotient test. These notes also leave general
+At length six, the only rows left are \((6,-1),(-6,1)\)
+at writhe one and \((-6,1)\) at writhe three.
+These notes also leave general
 four-braids with many runs and the unrestricted strand problem open.
 
 ## Verification level
