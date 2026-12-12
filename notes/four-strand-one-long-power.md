@@ -270,3 +270,116 @@ is a boundary half twist on the twist box, and the middle crossing
 another boundary half twist. This works independently of the signs.
 Powers of \(b\) at either boundary preserve rationality. Apply
 [detection for a chain of rational tangles](jones-tangle-tree.md).
+
+### An arbitrary nonzero even central exponent
+
+It remains to consider \(g=Z^j B_0\) with \(j\ne0\) even
+and the other absolute entry \(Q\ge2\).
+Set \(s=3j,\ n=s-e\) and use the above notation
+\(l,u,H,L_0,\eta\) for the normalized other piece \(h\).
+Write the word as \(g a^i c^k h a^{i'} c\).
+Use \(I=i+1,\ J'=i'+1\), taking \(I\ge J'\) by reversal.
+Let \(\alpha,\gamma\) be the two diagonal entries of \(h\)
+at one divided by \(\eta Q\), and \(\theta=\alpha+\gamma-2\eta/Q\).
+Then \(1/Q\le\alpha,\gamma\le1-1/Q\), \(0\le\theta\le2\).
+
+Since \(G_g=y^{s-1}+y^2\), we have \(H+L_0=2-n\) by (2).
+Put \(\beta=H-u,\ \xi=l-L_0\). The writhe and the
+[integral product calculation](four-strand-consecutive-powers.md#a-forced-sign-for-the-leading-coefficient)
+give
+\[
+  I+J'=1-s+\beta-\xi,\quad
+  \frac{A}{\eta Q}=2-I-J'-\theta,\quad
+  \frac{R}{\eta Q}=(I+\alpha)(J'+\gamma)-(1+\eta/Q)^2 .                \tag{8}
+\]
+
+Here the two polynomial comparisons are particularly simple.
+Use \(Z_0\) as in the
+[two-power calculation](four-strand-opposite-powers.md#a-relation-independent-of-the-twist-size),
+so \(d^2\tau=S+N_0-pZ_0\).
+The high and low lists of the lower left polynomial of \(h\)
+are \(C_h,T_h\), respectively, with central sign removed.
+Those of \(g\) both equal one since the lower left polynomial
+is \(y^s\). Thus with \(X=1/y,\ P=1-X+X^2\),
+\[
+ \begin{aligned}
+ p d V_0 &= y^{-1}(1-y^s)G_h+p(y^{s-1}-y^{1-n}),\\
+ p^2Z_0 &= \eta y^{s+u+I+1}P^2(T_h+X^{I-J'}C_h)\\
+        &=(y^{s-2}+y^2)G_h-p^2y^s-p y^{2-n}+p d^2(V_0-\tau).
+ \end{aligned}                                                         \tag{9}
+\]
+Indeed \(N_0=yG_h-y^{1-n}\) by (2), and the rest follows from (3).
+By (1) the final error in (9) has degree at most
+\[
+             \max(4,H+\max(0,s),s+1,3-n)-k .
+\]
+
+**Positive \(s\).** Here \(s\ge6,\ n\ge10,\ L_0=l<0\).
+So \(\xi=0\) and the sign of the leading coefficient of \(G_h\)
+is \(\eta\) by reciprocity.
+
+* If \(H\ge5\), then \(u=H\) and the second equation of (9)
+  forces \(I=-3,\ J'=4-s\), hence \(s\ge12\).
+  But by (8),
+  \[
+       R/(\eta Q)\ge (2+1/Q)(s-5+1/Q)-(1+1/Q)^2
+                  >s+1\ge A/(\eta Q),
+  \]
+  contrary to (6).
+* At \(H=4\), \(u=4\). The coefficient at degree \(s+2\)
+  on the right is \(\eta-1\). If \(\eta=-1\) this requires
+  \(I=J'\), impossible since \(I+J'=1-s\) is odd. Otherwise
+  \(J'\le I\le-4\), so \(s\ge12\) and
+  \(R/(\eta Q)\ge3(s-6)-9/4>s+1\), again impossible.
+* At \(H\le3\), the term \(-p^2 y^s\) leads. Thus
+  \(\eta=-1,\ I=1-u,\ J'=H-s\). We cannot have \(u<2\),
+  since then \(G_h\) would have positive leading coefficient.
+  If \(u=2\), then \(H\le1\) by cancellation. The linear
+  comparison of (9) after dividing by \(-y^{s+2}P^2\)
+  gives \([X]T_h=0\), impossible since \(h\) is mixed.
+  Indeed for a mixed piece with \(b\) positive runs and last
+  negative length \(j_1\) we have
+  \([X]T_h=b+1-[j_1=1]\).
+  At \(u=3\) we have \(H=3\) and the two linear comparisons
+  in (2) and (9) give
+  \[
+                       1-z-1=0,\qquad [X]T_h+[s=6]=1 ,
+  \]
+  where \(z\) counts unit negative end runs. The first subtracts
+  the low linear coefficient of \(D_h\) from its high one
+  and includes the correction at degree two. Thus \(z=0\)
+  and \(h\) must be pure with \(s\ge12\). Here \(Q=n+4\),
+  \(\alpha=\gamma=1/Q\), so
+  \(R/(\eta Q)=2s-7-(s-3)/Q>s+1\), impossible.
+
+**Negative \(s\).** Here \(s\le-6\). Compare the degrees
+\(H+2,\ 3-n=H+L_0+1\) on the last line of (9).
+
+* If \(L_0\le1\), then \(\xi=0\) and \(I\le1-s+\beta\).
+  Hence \(J'\ge0,\ I+J'\ge5\).
+  In (8) we have \(A/(\eta Q)\le-3\) but
+  \(R/(\eta Q)\ge-9/4\), contrary to (6).
+* If \(L_0=2\), the lowest coefficient of \(G_h\) is positive.
+  Indeed \(l\ge2\), with no cancellation at two.
+  The leading coefficient then has sign \(\eta=1\).
+  But \(-p y^{2-n}\) leads on the last line of (9).
+* Otherwise \(l=2,\ \eta=-1,\ H=u\). The negative count in
+  the alternating word is \(1\bmod6\), hence at least seven.
+  Thus \(H\ge9\), and \(L_0=3\) for a mixed word, four for a pure
+  one, by the low coefficient formula. The leading comparison
+  gives \(I=L_0-s=H+2L_0-2-e\ge17,\ J'=-1\).
+  Dividing the second comparison by \(-p y^{2-n}\) now gives
+  \[
+                         P T_h\equiv1\bmod X^{L_0-1}.
+  \]
+  A pure power has \(T_h=1+X+X^2+\cdots\), violating the
+  quadratic term. In the mixed case \([X]T_h=1\) requires
+  a single positive run with final negative length one,
+  giving \(\gamma>1/2\). But then
+  \[
+        |R|/Q\le(I+1)/2+1<(5/6)(I-3)\le (5/6)|A|/Q ,
+  \]
+  contrary to (6).
+
+This proves detection for all the zero and unit entries under the
+hypotheses of this note.
