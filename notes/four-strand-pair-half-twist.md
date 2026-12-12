@@ -1,5 +1,9 @@
 # A pair-preserving braid times a conjugate of the half twist
 
+The [one-disk extension](four-strand-one-pair.md) also handles factors
+preserving a single two-puncture disk and gives an unconditional
+disjoint-arc theorem.
+
 Write \(a=\sigma_1,\ b=\sigma_2,\ c=\sigma_3\) in \(B_4\),
 and let \(\Delta=bacbac\) be the Garside half twist.
 It reverses the punctures, interchanges \(a,c\) by conjugation and
