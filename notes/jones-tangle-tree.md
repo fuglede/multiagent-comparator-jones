@@ -1,5 +1,9 @@
 # An indefinite bracket form for algebraic tangles
 
+The [second-order cut identity](jones-arborescent-curvature.md)
+now gives detection for all arborescent knots. The argument below
+also gives a finite-angle modulus bound for two chains.
+
 The Jones polynomial detects the unknot among **knots obtained by a
 chain of rational tangle additions and arbitrary intervening boundary
 twists**. Here a chain may have any length and the rational slopes

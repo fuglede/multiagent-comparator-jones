@@ -1,5 +1,9 @@
 # A denominator test for branching tangle trees
 
+For detection without a residue hypothesis, see the
+[second-order argument](jones-arborescent-curvature.md).
+The test below gives a separate obstruction at a root of unity.
+
 Use the [operations and notation of the indefinite bracket form](jones-tangle-tree.md).
 In particular, write an algebraic tangle by adding two children at each
 node and allowing arbitrary boundary operations on the outputs. A leaf
