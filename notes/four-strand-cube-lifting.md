@@ -42,6 +42,10 @@ gives knots whose Jones difference has *exactly* order \(r\) there,
 for every \(r\ge1\). These are nontrivial since their Jones polynomial
 differs from one. The braids depend on the requested precision.
 There is no assertion of a single braid realizing an infinite series.
+For the exceptional folded value \(-2\), the
+[norm and primitivity tests](four-strand-cube-scalar.md)
+decide finite lifting in the quotient by the commutator subgroup
+of the cube kernel.
 
 ## Starting the lift
 

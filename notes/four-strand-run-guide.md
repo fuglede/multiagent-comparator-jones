@@ -20,6 +20,10 @@ one integer each up to conjugacy in the resulting quotient.
 For these four classes the [lifting theorem](four-strand-cube-lifting.md)
 shows that every admissible folded three-braid has knot lifts
 agreeing with Jones one to any prescribed finite order at this root.
+The [scalar folded class](four-strand-cube-scalar.md) has two more
+tests on the four pairs. An equality of norms and a gcd of one
+characterize which classes modulo the commutator subgroup of the
+cube kernel can attain every finite precision.
 
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
@@ -120,7 +124,7 @@ To reproduce the finite checks from the repository root, run
 set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
-            consecutive-powers cube-classes cube-abelian cube-lifting
+            consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar
 do
     python3 "scripts/four-strand-$name.py"
 done
