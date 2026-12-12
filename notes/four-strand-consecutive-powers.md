@@ -1,4 +1,31 @@
-# Positive consecutive end powers
+# Two large end powers of the same sign
+
+**Theorem (paper proof with a short divisor check).** Let \(a,b,c\)
+be the standard positive generators of the four-strand braid group.
+Suppose \(g,h\) are arbitrary three-braids on \(a,b\), and
+\(m,n\) have the same sign, with
+\(\min(|m|,|n|)\ge2,\ \max(|m|,|n|)\ge6\).
+If \(g c^m h c^n\) closes to a knot, its Jones polynomial
+is different from one.
+
+The [power quotient test](four-strand-power-quotient.md) at both
+orders reduces the problem, after mirroring and cycling, to the
+positive consecutive powers below with writhe \(1\) or \(-1\).
+Indeed writhe five in absolute value is impossible even at order
+six, since the other order would have to be five. At positive
+writhe three the signed residue must be one in both directions
+at orders \(k,k-1\) for \(k\ge6\), impossible with the same sign.
+At writhe one the two magnitudes must be consecutive.
+
+The main idea is to read the sign of a three-braid trace at one
+and compare it with the sign at infinity. The comparison forces
+the two polynomials from the exchange formula into three rows
+of possible degrees and outside powers in (12). The rest of the
+proof uses two more coefficients and the sizes of positive shear
+matrices. The only finite check, in (10) and (15), runs with
+`python3 scripts/four-strand-consecutive-powers.py`.
+
+## Setup and two initial exclusions
 
 Consider a four-braid
 \[
@@ -9,17 +36,13 @@ where \(g,h\) are arbitrary three-braids on \(a,b\). Assume the writhe
 for two positive end powers \(k,k-1\) once \(k\ge6\), by the
 [power quotient test](four-strand-power-quotient.md) at both orders.
 
-Here are two exclusions (paper proofs). The Jones polynomial of
+The first part works also at \(k=5\) for these two writhes.
+The Jones polynomial of
 a knot in this class cannot be one if
 
 * either lower left entry in the integral three-braid matrices vanishes, or
 * both diagonal polynomials \(D_g,D_h\) have minimum degree at most
   \(-1\) and maximum degree at least three.
-
-The argument gives a more general sign obstruction. The leading
-coefficient of the product trace of two three-braids can be read in
-two ways, from the Jones equation near infinity and from an integral
-inequality at one.
 
 ## Two estimates at infinity
 
@@ -115,26 +138,15 @@ In particular \(\deg(rd-D_h)\ge1\) and
 Thus \(b\le\max(H+2,P)\) by the trace identity.
 By (1), \(P=H\). Also
 \[
-                 G=(1+y^{-c_0})(N_0+y^e d^2)
+                 G=(1+y^{c_0})N_0+(1+y^{-c_0})y^e d^2
 \]
-has degree \(H-1\). The error bound in (1) is at most \(H-2\).
-If \(H=5\), then \(c_0=3\) and \(\deg(rd-D_h)=1\), so
-\(\deg D_h=2\) and \(\deg(pF)=7\), impossible in (1).
-Otherwise the third comparison requires \(\deg(pF)=H-1\)
-with leading coefficient opposite to that of \(G\).
-Equivalently
-\[
-               \deg(rd-D_h)=2+\deg(D_h-d).
-\]
-This requires \(\deg D_h=1\) with leading coefficient \(-1\),
-and the next coefficient of \(D_h\) must vanish since \(J\)
-has leading coefficient of absolute value one. A unit entry
-does not have this endpoint. For a nonunit piece,
-[the coefficient formula (8)](four-strand-exchange-detection.md#representatives-and-the-two-ends-of-the-polynomial)
-forces \(B_0 a^v B_0\) before the center. The negative central sign
-and upper degree one imply \(v\equiv4\bmod6\).
-Hence \(|\mu|=v+2\) is even, a contradiction.
-
+has degree \(H-1+c_0\ge H+2\). But \(\deg F\le H+1\)
+and \(\deg(pd^2(\tau-1))\le H+2\). By the second comparison
+in (1), we must have \(c_0=3\). This forces \(M=9,w=-1,\mu=1\).
+In that case \(D_h\) is a monomial of degree \(l_h\), say.
+Since \(P=e+3-c_0-l_h\) and \(P=H\ge5\), we have \(l_h<0\).
+Then \(\deg F=c_0+2\), while \(H=c_0+3\), so the third
+comparison cannot cancel the term of degree \(H+2\) in \(G\).
 
 ## A forced sign for the leading coefficient
 
@@ -454,11 +466,11 @@ Here \(D_h=-y^2,\ rd-D_h=p\), so (1)'s exact trace identities give
 We write \(E_{\rm exch}\) for the exchange trace to distinguish it
 from the representative writhe \(E\). The second equality uses
 [diagonal reciprocity](four-strand-exchange.md#a-reciprocal-equation)
-and \(e_x=e\). But \(\tau_x(1)=6\) and \(\tau(1)=M+2\).
+and \(e_x=e-1\). But \(\tau_x(1)=6\) and \(\tau(1)=M+2\).
 A three-braid with integral trace \(n>2\) has trace span at most
 \(n-1\). Indeed in cyclic shear form with both counts positive,
 their sum is at most one plus their product, which is at most
-\(n-2\). Thus \(\deg\tau_x\le(e+5)/2<0\) and
+\(n-2\). Thus \(\deg\tau_x\le(e+4)/2<0\) and
 \(\deg\tau\le(e+M+1)/2=1\), by reciprocity.
 The term \(\Pi E_{\rm exch}/L\) has degree \(M\), too high for
 \(T-Y(\tau-r)\). This excludes the unit as well.
@@ -819,3 +831,94 @@ by \(Q\ge2N'-3\).
   For \(J_g=3,\ a_0\ge2\) both ends are unit,
   so \(v\ge\theta>1-2/q\), whereas \(X_1\le10/14\).
   This completes the exclusion when \(a_0\ge1\).
+
+## Equal outside powers
+
+Only \(a_0=0,\ u_g=u_f=1,\ \nu=1\) remains, with \(i=j=-1\).
+Thus \(N=N'-e\ge N'+10\) and both positive counts are
+\(1\bmod6\). We have
+\[
+  \theta>\theta',\qquad
+  \frac{29}{11}(\theta-\theta')\le
+   (\gamma'-\alpha)(\gamma-\alpha')+(1/q-1/Q)^2
+    <\frac{N-2+\theta'}q+\frac{N'-2+\theta}Q-1.                       \tag{19}
+\]
+Equation (16) gives \(k_g=z_f-[N'=3]\).
+
+### One positive run on \(g\)
+
+Write \(g=B_0^I a^V B_0^L\) before the center.
+The quadratic comparison of \(pN_0,J\) gives
+\[
+ H_{2,f}-E_{2,f}=[V=1]+[N'=3]-[N'=4].
+\]
+Indeed \(1+H_{1,g}-E_{2,g}=[V=1]\), and the factor
+\(P_0 E_g\) has zero linear coefficient.
+
+For \(N'=3\), \(f=B_0 a B_0\) gives \(H_{2,f}-E_{2,f}=1\)
+so \(V\ge7\). If at least one of \(I,L\) is one,
+then \(\theta\ge7/8\), while \(\theta'=\alpha'=\gamma'=2/3\).
+The middle expression of (19) is at most \(2/9+1/9\),
+too small. Otherwise \(X_1\le(V+4-4/3)/(4V+4)<1/3\),
+and \(X_2=(1+\theta)/3\le2/3\).
+
+For \(N'\ge4\), \(z_f=1,\ \theta'<3/2\).
+Both \(I,L\) cannot be one. This would give
+\(\theta=2-4/N\), but the middle expression of (19) is at most
+\(1/N+1/Q^2\) since \(\alpha=\gamma=1-1/N\), \(Q\ge5\).
+Thus \(q\ge2N-3\). If \(Q\ge2N'+3\), then
+\[
+ X_1+X_2<\frac{N-1/2}{2N-3}+\frac{N'}{2N'+3}<1 .
+\]
+This covers two or more positive runs on \(f\) by the shear bound,
+as \(V'\ge7\) and there are at least four negative letters.
+
+For a single positive run on \(f\), call its longer negative
+length \(j\ge2\). The left side of the quadratic comparison is
+\([j\ge3]-[V'\ge2]\) by the single-run formulas.
+Thus \(V'\ge7\) requires \(j\ge3\), giving the same
+\(Q\ge2N'+3\). If \(V'=1\), both \(j=2\) and \(j\ge3\)
+force \(V=1\). Now \(\theta'=(Q+1)/(2Q)>1/2\).
+Both \(I,L\ge2\) give \(\theta\le1/2\). A unit end gives
+\(q=2N-3>2N'-3=Q\), hence \(\theta=(q+1)/(2q)<\theta'\).
+This exhausts the single-run case.
+
+### Two positive runs on \(g\)
+
+Here \(z_f=2,\ V\ge7,\ q\ge3N-7\).
+If \(f\) has at least two positive runs then \(V'\ge7\) and
+\(Q\ge3N'-7\). Since \(N'\ge10,\ N\ge20\),
+\(X_1+X_2\le20/53+10/23<1\). Thus \(f=B_0 a^{V'} B_0\)
+before its center, with \(Q=N'=V'+2\ge9\).
+Then \(\theta>\theta'=2-4/Q>3/2\) forces
+\[
+                       g=B_0 a^v B_0^j a^{v'} B_0
+\]
+before the center. Put \(V=v+v'\). The quadratic comparison
+gives \(E_{2,g}=3\) since \(H_{1,f}=0,\ H_{2,f}=E_{2,f}=1\)
+and \(H_{1,g}=1\). The shear product gives
+\[
+        E_{2,g}=1+[v\ge2]+[v'\ge2]+[j\ge2].
+\]
+For example, in the notation of (10) of the exchange proof the
+upper left list is \(1+X s_{v'}+X s_v C_{\rm tail}\) with
+\([X]C_{\rm tail}=1+[j\ge2]\) on \(B_0^j a^{v'} B_0\).
+The unit initial run makes the low list agree with the upper
+left list through degree two.
+
+Multiplying at one in (7) gives
+\[
+\begin{gathered}
+ q=j(v+1)(v'+1)+V+2,\qquad A=4q-Q(j(V+2)+4),\\
+ R=j(V+2-Q),\qquad R+B=2j(V+2)-Q(N+j)+8 .
+\end{gathered}
+\]
+If \(j\le3\), then \(R+B\le-3N+8\), whereas
+\(z=(R-wM)/D\le N/10+1\) and \(R+B=-4-z\).
+This is impossible for \(N\ge19\). Thus \(j\ge4\).
+The quadratic comparison now forces one of \(v,v'\) to be one,
+so \(q=2jV+V+2\). But
+\[
+                 \frac{4q}{j(V+2)+4}<8+4/j\le9\le Q ,
+\]
+contradicting \(A>0\). This finishes the exclusion for \(k\ge6\).

@@ -30,28 +30,32 @@ end chosen by a half turn of the punctured disk.
   Jones polynomial, [every split gives the unknot](four-strand-twist-splits.md).
   The [opposite-power argument](four-strand-opposite-powers.md)
   excludes counterexamples when \(mn<0,\ |m|,|n|\ge2\) and
-  \(\max(|m|,|n|)\ge5\).
+  \(\max(|m|,|n|)\ge5\). The
+  [same-sign argument](four-strand-consecutive-powers.md)
+  rules out Jones one entirely when \(mn>0,\ |m|,|n|\ge2\)
+  and \(\max(|m|,|n|)\ge6\).
 
 ### Which two end powers remain?
 
 Suppose \(|m|\ge|n|\ge2\), mirroring to positive writhe.
 The [writhe bound](four-strand-unitary-obstruction.md), the power
-quotient test at **both** orders, and the large opposite-power result
+quotient test at **both** orders, and the two large-power results
 leave at most the following signed pairs. A row is a necessary
 condition only.
 
 | Writhe | Same sign \((m,n)\) | Opposite signs \((m,n)\) |
 |---|---|---|
-| 1 | \(\pm(k,k-1),\ k\ge3\) | \(\pm(3,-2),\ \pm(4,-3)\) |
+| 1 | \(\pm(3,2),\ \pm(4,3),\ \pm(5,4)\) | \(\pm(3,-2),\ \pm(4,-3)\) |
 | 3 | \((-3,-2),(4,3),(-5,-4)\) | \((3,-2),(4,-3)\) |
 | 5 | \((3,2),(-4,-3)\) | \((-3,2),(-4,3)\) |
 
+In particular there are only **ten signed pairs** and 19 possible
+combinations of pair and writhe, allowing arbitrary three-braids
+on either side.
 For example, at writhe three the signed residue must be one in
-both directions unless the modulus is four. Thus when \(k=|m|\ge6\)
-only \((k,1-k)\) passes the two quotient tests. At writhe one and
-\(k\ge7\), a surviving same-sign pair requires the reduced
-three-braid trace of \(gh\) to have span at least \(2k-4\), with
-an explicit polynomial if equality holds.
+both directions unless the modulus is four. When \(k=|m|\ge6\)
+only \((k,1-k)\) passes the two quotient tests, and the opposite-power
+theorem gives the unknot in that case.
 
 The case of a unit power against a longer power is separate.
 At \(|m|\ge7,\ |n|=1\) the quotient test leaves writhe one,
@@ -84,7 +88,8 @@ To reproduce the finite checks from the repository root, run
 ```sh
 set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
-            equal-sign-exterior two-crossings middle-powers power-quotient twist-splits
+            equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
+            consecutive-powers
 do
     python3 "scripts/four-strand-$name.py"
 done
