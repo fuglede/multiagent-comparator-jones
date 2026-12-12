@@ -1,11 +1,14 @@
 # One long power and one crossing
 
-Consider a knot with unit Jones polynomial represented by
+**Theorem (paper proof).** Suppose a knot with unit Jones polynomial
+is represented by
 \[
                         g c^k h c,\qquad g,h\in\langle a,b\rangle ,
 \]
 where \(a,b,c\) are the positive four-braid generators.
-We take \(k\ge6\) and writhe \(w=1,3,-1\). This writhe condition
+If \(k\ge6\) and writhe \(w\in\{1,3,-1\}\), the knot is
+the unknot. For two negative powers apply this to the mirror.
+This writhe condition
 is automatic for \(k\ge7\) by the
 [power quotient test](four-strand-power-quotient.md). At six it
 leaves out the exceptional possibility \(w=-5\).
@@ -112,8 +115,7 @@ and integral comparisons. Indeed the interpolation formula is
 symmetric in the two powers of \(c\), so for these comparisons
 we may reverse and restore their order by swapping the powers.
 When using a braid reduction we keep the actual order of the powers.
-We can
-absorb outside powers of \(a\) into the other piece since \(a\)
+We can absorb outside powers of \(a\) into the other piece since \(a\)
 commutes with \(c\). If a piece becomes \(b^q\) after this operation,
 then \(q=1\) gives a destabilization by \(c^k b c=b c b^k\).
 For \(|q|\ge2\) use
@@ -994,3 +996,94 @@ But \(\rho=2/(N+1)\), so (19) requires
           \rho<(2+\rho)/N<(N'+3-\rho)/Q<\rho .
 \]
 This finishes the positive \(m\) case.
+
+### The last case, \(m=0,\ t>0\)
+
+Here \(s=0\). The coefficient table gives
+\[
+           u>2,\quad \eta_h=1,\quad l_h=2+t,\quad A_*>0 .
+\]
+First \(t\le2\). To see this put
+\(f=a Z\,\operatorname{mirror}(h)\,a\), using the
+[reflection formulas](four-strand-equal-sign-interior.md#conventions-and-reflection).
+Its upper degree is \(2-t\), its sign positive and
+\(\psi_f=-\psi_h\). Hence
+\[
+                  -\psi_g=t-\psi_f
+                     =\frac{(t-1)(Q-1)+B_{1,f}}{Q+1} .                \tag{20}
+\]
+The right side is at least two for \(t\ge3\), by the same
+estimate as after (13). But \(\psi_g>-2\) since
+\(T_g^{\rm abs}\le2q-2,\ |l_g+u-4|\le N-2,\ N\le q\),
+where \(T_g^{\rm abs}\) is the unsigned integral trace
+of the normalized piece.
+
+Now \(S\) and \(d^2\tau\) both lead at \(U\) with coefficient
+\(\delta\), and \(\deg N_0=U-1-t\). Thus \(I<0\), forcing
+\(I=-1,\ J'=-t\). Dividing by \(\delta y^U\), (3) gives
+\[
+            d^2\tau/(\delta y^U)\equiv (1-X)E_g+X\pmod{X^2}.
+\]
+Indeed the reciprocal \(D_g\) term contributes the first
+summand and \(dS/y^2\) the second. Consequently the coefficient
+at \(U-1\) in \(pZ_0\), normalized by \(\delta\), gives
+\[
+   1+[t=1]=[X](H_g H_h)-k_g=[t=1]-\eta_g[u=3].
+\]
+The last equality uses the linear term in (2). Therefore
+\[
+        u=3,\quad\eta_g=-1,\quad N=N'+7+t-e,\quad
+        \Delta=1/Q-1/q .
+\]
+
+**Distance two.** For mixed \(f\) the positive count is a
+positive multiple of six, so (20) gives \(\psi_g<-1\).
+This forces the negative count in \(g\) to be two.
+Indeed for \(J_1\ge3\) one has \(2q-T_g^{\rm abs}\ge N\).
+Expand the integral shears as in the
+[lower bound on the entry](four-strand-exchange-detection.md#representatives-and-the-two-ends-of-the-polynomial).
+The constant contribution to twice the entry minus the trace
+is \(2J_1-2\). For each nonempty selection of positive runs
+the multiplier, apart from the selected lengths and the intervening
+negative lengths, is \(2ij-i-j\) where \(i,j\) are the total
+negative lengths before and after the selection. This is nonnegative
+and for a single run at least \(J_1-2\). The bound follows,
+giving \(\psi_g=(q-T_g^{\rm abs}+2-N)/(q-1)>-1\).
+
+Thus either \(f\) is pure or \(g\) has just two negative letters.
+In the first case both diagonal ratios on \(h\) are \(1-1/Q\)
+by reflection. In the second both ratios on \(g\) are \(1-1/q\).
+Hence \(x,z\ge1-\xi\), where \(\xi=1/Q\) or \(1/q\), respectively.
+Since \(x<2,\ q\ge N\ge15\), we have
+\[
+ \begin{aligned}
+ A_*-R_*&=(1+\Delta)^2-(2-x)(1-z)\\
+        &\ge(1+1/Q-1/q)^2-(1+\xi)\xi\\
+        &\ge 1-3/q\ \ge 4/5.
+ \end{aligned}
+\]
+This violates (4), which gives \(A_*-R_*\le(5+1/30)/7\).
+
+**Distance one.** Now \(I=J'=-1\), so the arithmetic mean
+bound in (12) gives
+\[
+     \frac56\le R/A\le \frac{A_*}4-\Delta
+                         =1-\frac{x+z+2\Delta}{4}.
+\]
+Thus
+\[
+            \theta_g+\alpha_h+\gamma_h+2/Q\le2/3.                     \tag{21}
+\]
+We have \(Q\ge3\) since the negative count on \(h\) is
+\(3\bmod6\). The linear term already compared gives
+\(z_g+z_h=1+k_h\). A unit negative end contributes more
+than \(1/2\) to the corresponding diagonal ratio by the adjacent
+positive shear. Two unit ends would violate (21), so \(h\)
+is pure and \(z_g=1\). Then \(Q\ge9\) by (21) and the congruence.
+Now \(\psi_h=-4/(Q+1)\), so (15) gives
+\[
+       T_g^{\rm abs}=2q+1-N-4(q-1)/(Q+1).
+\]
+Since \(z_g=1\) implies \(J_1\ge3\), we have \(q\ge2N-3\).
+Thus \(\theta_g=(T_g^{\rm abs}+2)/q>3/2-4/(Q+1)>2/3\).
+This final contradiction completes the proof.

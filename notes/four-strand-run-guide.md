@@ -33,7 +33,10 @@ end chosen by a half turn of the punctured disk.
   \(\max(|m|,|n|)\ge5\). The
   [same-sign argument](four-strand-consecutive-powers.md)
   rules out Jones one entirely when \(mn>0,\ |m|,|n|\ge2\)
-  and \(\max(|m|,|n|)\ge6\).
+  and \(\max(|m|,|n|)\ge6\). The
+  [single-crossing argument](four-strand-one-long-power.md)
+  proves detection for \(mn>0,\ |n|=1,\ |m|\ge7\), also for
+  \(|m|=6\) except at writhe \(-5\operatorname{sgn}(m)\).
 
 ### Which two end powers remain?
 
@@ -57,8 +60,8 @@ both directions unless the modulus is four. When \(k=|m|\ge6\)
 only \((k,1-k)\) passes the two quotient tests, and the opposite-power
 theorem gives the unknot in that case.
 
-The case of a unit power against a longer power is separate.
-At \(|m|\ge7,\ |n|=1\) the quotient test leaves writhe one,
+In particular for \(|m|\ge7,\ |n|=1\), only **opposite signs**
+remain. At positive writhe these require writhe one,
 or writhe three with \(n=1\). These notes also leave general
 four-braids with many runs and the unrestricted strand problem open.
 

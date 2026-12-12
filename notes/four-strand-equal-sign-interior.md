@@ -82,9 +82,11 @@ only on the original braid. Thus in either description
 
 Here are checks on the transformation.
 
-* We have \(D_{g^\dagger}=y^4\bar D_g,\ c_{g^\dagger}=y^4\bar c_g\)
+* We have \(D_{g^\dagger}=y^4\bar D_g,\ c_{g^\dagger}=y^5\bar c_g\)
   for \(c_g=(M_g)_{21}\), since mirroring sends both to \(-y\)
-  times the reciprocal. The two outside powers leave them unchanged.
+  times the reciprocal. The two outside powers preserve \(D\),
+  and the right power of \(a\) multiplies \(c\) by \(y\).
+  The extra factor cancels between \(c\) and \(\bar c\) in (5).
   Thus \(l^\dagger=4-u,\ u^\dagger=4-l,\ e_g^\dagger=8-e_g\).
   The sign is unchanged and the two unsigned diagonal entries become
   \(q-a,q-d\). They are already in the required residue ranges, so no
