@@ -18,6 +18,10 @@ absolute value, the other cases reduce effectively to finitely many
 knot diagrams. In particular one need not bound the number of central
 twists, or even the determinant of the other piece, in advance.
 
+The [extreme coefficient argument](four-strand-exchange-detection.md)
+uses this obstruction to prove detection for **all** these exchange
+braids, with no bound on either piece.
+
 The main calculation uses just three derivatives of an identity in
 two Laurent polynomials. Write \(e_g,e_h\) for exponent sums,
 \(w=e_g+e_h\) and \(\tau_g,\tau_h\) for the integral matrix traces.
