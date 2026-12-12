@@ -17,8 +17,8 @@ three strands, then the following restrictions hold.
 | \(w\) | allowed \(n\bmod d\) |
 |---|---|
 | 1 | \(1,-1\) |
-| 3 | \(1\), also \(-1\) if \(d=4\) |
-| 5 | \((d,n\bmod d)=(2,1),(3,2),(4,1),(4,3),(6,5)\) only |
+| 3 | \(1\) |
+| 5 | \((d,n\bmod d)=(2,1),(3,2),(6,5)\) only |
 
 The exponent and writhe in this table are signed **after** mirroring.
 The hypothesis is a word identity in the quotient. There is no
@@ -30,8 +30,8 @@ erase those runs to get the required identity. Some consequences are
 
 * The exponents of all the end runs have gcd one. This holds for
   either end of every conjugate word, by a half turn of the disk.
-* At writhe five the other runs cannot have common divisor five
-  or any common divisor greater than six, regardless of \(n\).
+* At writhe five the other runs cannot have common divisor four,
+  five or any common divisor greater than six, regardless of \(n\).
 * In a presentation \(g_1 c^m g_2 c^n\) with both \(g_i\)
   arbitrary three-braids and \(|m|\ge|n|\ge2\), writhe one or three
   forces \(|m|=|n|+1\). Writhe five forces \(|m|\le6\).
@@ -96,6 +96,8 @@ Direct expansion gives
 At a primitive \(d\)-th root the scalar can vanish only for
 \(d=4,6\). Otherwise this gives the first two rows immediately.
 At \(d=4\) use the root of order two, which forces \(n\) odd.
+The [fixed-line determinant derivative](four-strand-fourth-classes.md#a-single-end-run-modulo-fourth-powers)
+then excludes \(n=-1\bmod4\) for writhe three.
 At \(d=6\) use orders two and three together to get precisely
 the required restrictions.
 
@@ -138,7 +140,10 @@ Such an identity would persist modulo \(y^7-1\).
 
 The [certificate](../scripts/four-strand-power-quotient.py) adds
 the coefficients in each residue class for \(2\le d\le52\),
-\(0\le n<d\), and verifies the displayed table. In particular
+\(0\le n<d\), and leaves the displayed table together with
+\((4,1),(4,3)\). The
+[fixed-line determinant derivative](four-strand-fourth-classes.md#a-single-end-run-modulo-fourth-powers)
+excludes both fourth-order cases. In particular
 there is no solution for \(d=7\), excluding every \(d>52\) as
 well. It also checks the factorizations for the other two writhes
 with \(z\) an independent variable. Run

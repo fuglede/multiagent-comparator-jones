@@ -25,6 +25,11 @@ tests on the four pairs. An equality of norms and a gcd of one
 characterize which classes modulo the commutator subgroup of the
 cube kernel can attain every finite precision.
 
+The [fourth-power quotient](four-strand-fourth-group.md) is infinite.
+The Jones value and Alexander determinant derivative leave
+[two conjugacy classes per writhe](four-strand-fourth-classes.md)
+in this quotient, again without any run bound.
+
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
   arbitrary length between the two occurrences. It combines
@@ -40,9 +45,11 @@ cube kernel can attain every finite precision.
   [power quotient test](four-strand-power-quotient.md) applies when
   killing all \(d\)-th powers of conjugate generators puts the image
   into the form \(g c^n\) up to conjugacy. At writhe five this is
-  impossible at order five and at all orders at least seven.
+  impossible at orders four and five and at all orders at least seven.
 * **At absolute writhe five, a pair of end runs must have
-  magnitudes \((2,1)\) or \((4,1)\).** The
+  magnitudes \((2,1)\).** The
+  [fourth-root derivative](four-strand-fourth-classes.md#a-single-end-run-modulo-fourth-powers)
+  rules out either exponent divisible by four. The
   [cube-root derivative](four-strand-cube-derivative.md)
   rules out either exponent divisible by three. More generally
   it gives two tests modulo three and nine for any number of
@@ -79,14 +86,14 @@ condition only.
 | Writhe | Same sign \((m,n)\) | Opposite signs \((m,n)\) |
 |---|---|---|
 | 1 | \(\pm(3,2),\ \pm(4,3),\ \pm(5,4)\) | \(\pm(3,-2),\ \pm(4,-3)\) |
-| 3 | \((-3,-2),(4,3),(-5,-4)\) | \((3,-2),(4,-3)\) |
+| 3 | \((-3,-2)\) | \((3,-2),(4,-3)\) |
 | 5 | none | none |
 
-In particular there are only **ten signed pairs** and 15 possible
+In particular there are only **ten signed pairs** and 13 possible
 combinations of pair and writhe, allowing arbitrary three-braids
 on either side.
 For example, at writhe three the signed residue must be one in
-both directions unless the modulus is four. When \(k=|m|\ge6\)
+both directions. When \(k=|m|\ge6\)
 only \((k,1-k)\) passes the two quotient tests, and the opposite-power
 theorem gives the unknot in that case.
 
@@ -124,7 +131,8 @@ To reproduce the finite checks from the repository root, run
 set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
-            consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar
+            consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar \
+            fourth-group fourth-classes
 do
     python3 "scripts/four-strand-$name.py"
 done
