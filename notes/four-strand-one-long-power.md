@@ -474,3 +474,239 @@ coefficient \(1-\eta_g[u_g=4]\) by substitution. This forces
 \([X^2](H_g-E_g)=-k_g\), impossible by
 [the bound (18)](four-strand-consecutive-powers.md#coefficients-for-mixed-g)
 since both ends on \(g\) are unit.
+
+## One upper endpoint at or below two, the other interval interior
+
+Assume \(u_g\le2,\ l_h<2<u_h\). Keep the notation \(q,Q,\delta\)
+above, \(N,N'\) for the alternating lengths, \(U=u_g+u_h\),
+and write
+\[
+  x=\alpha_g+\gamma_h,\qquad z=\gamma_g+\alpha_h,\qquad
+  \Delta=\eta_g/q+\eta_h/Q .
+\]
+Here \(\alpha,\gamma\) on each piece are the two unsigned diagonal
+ratios. For \(I=i+1\ge J'=i'+1\), the two integral formulas are
+\[
+ \begin{aligned}
+ A_*:=A/(\delta qQ)&=2-I-J'-\theta_g-\theta_h,\\
+ R_*:=R/(\delta qQ)&=(x+J'-1)(z+I-1)-\Delta^2 .
+ \end{aligned}                                                         \tag{12}
+\]
+As before, when \(I+J'\ge-1\) these are both negative, since
+positive \(A_*\) would imply \(R/A\le(2-I-J')/4\).
+Write \(s=\deg G_g-u_g\). Then \(I+J'=s-1\) by (2).
+
+### At two
+
+At \(u_g=2\), the leading coefficient match in (2) forces
+\(\eta_g=-1,\ s=-b,\ b=1,2\), with the first surviving
+normalized coefficient one. Now \(A_*=3+b-\theta_g-\theta_h>0\)
+using (6) to exclude zero. The top term in (3) comes from
+\(d S/y^2\), since \(e=U+l_g+l_h-3-b\) and \(l_g\le-5\).
+Hence \(d^2\tau\) has top degree \(U-1\) and coefficient \(\delta\).
+In \(d^2\tau=S+N_0-pZ_0\) the term \(N_0\) has degree \(U-1-b\).
+The leading term forces \(I=0,\ J'=-1-b\) and the next
+coefficient gives
+\[
+                            L_g,I_h\ge2
+\]
+by the same lists as in (11). As before we have removed \(Q=2\).
+Consequently \(b=1\), with \(g=B_0 a^v B_0^j\) before the
+center, \(v\equiv5\bmod6,\ j\ge2\). Indeed the normalized
+next high coefficient of \(D_g\) is \(k_g+1-z_g\).
+Hence \(q\ge13\) and \(\theta_g>5/6\).
+But (4) and (12) require
+\[
+ (1+\Delta)^2+(2-x)z=A_*-R_*
+             \le(4-\theta_g-\theta_h+1/(qQ))/M .
+\]
+At \(Q\ge5\) this fails since
+\((1-1/13-1/5)^2>(4-5/6+1/65)/7\).
+For \(Q=3,4\) the restriction \(I_h\ge2\) forces
+\(h=Z B_0^Q\), with \(\theta_h=4/Q\).
+Use \((1-1/13-1/3)^2>(4-5/6-1+1/39)/7\).
+
+### Below two
+
+Here \(s=2-u_g\ge1\). The leading comparison in (2) forces
+\(\eta_g=1\), and \(A_*,R_*<0\).
+For either piece with unsigned trace \(T\), absolute entry \(q\)
+and central sign \(\eta\), write
+\[
+       \psi=\frac{q-T-\eta(l+u-4)}{q+\eta},\qquad B_1=T-N-1 ,
+\]
+using that piece's length \(N\).
+Divide (5) by \((\lambda-1)(\mu-1)\) to obtain
+\(\psi_g+\psi_h=i+i'+3=s\). Indeed the contribution of the
+first piece is \(\psi_g-1-i\) and similarly for the second.
+Thus
+\[
+                 \psi_h=\frac{(s-1)(q-1)+B_{1,g}}{q+1}.               \tag{13}
+\]
+
+We recall the simple [shear estimates](four-strand-equal-sign-exterior.md#a-bound-on-the-missed-distance).
+For a mixed piece with positive and negative counts \(V,J_1\),
+\(B_1\ge(V-1)(J_1-1)\).
+A mixed interior piece has \(\psi_h<1\) since
+\(|l_h+u_h-4|\le N'-2\). A pure interior piece has
+\(\psi_h<2\) by substitution, using \(3\le u_h\le Q+1\)
+and \(Q\ge3\).
+Thus \(s\le2\). Indeed for \(s\ge3\) a pure \(g\) would need
+\(s\ge8\) by its central sign, giving
+\(\psi_h=(s-2)(q-1)/(q+1)\ge2\).
+For mixed \(g\), \(V\ge8-s\) when \(3\le s\le7\).
+Then \((s-3)(q-1)+B_{1,g}\ge4\) by \(q\ge V+2\),
+also immediate for \(s\ge8\). This contradicts (13).
+
+Put \(T_0=2+u_h\). The top degrees of \(S,N_0\) are
+\(T_0-s,T_0-1\). If \(l_h=1\), (3) gives \(d^2\tau\)
+of degree \(T_0-1\) with coefficient one, coming from
+\(-p y^e\bar D_g\) after division by \(p d\).
+Thus \(\delta=-1\), and \(pZ_0=S+N_0-d^2\tau\)
+would have normalized leading coefficient \(2+[s=1]\).
+At \(s=2\) this requires \(I=J'\), impossible by their odd sum.
+At \(s=1\) the coefficient three is impossible.
+Hence \(l_h\le0\), and (3) gives \(\deg(d^2\tau)\le T_0-2\).
+The leading comparison now gives \(I=s-1,\ J'=0\).
+
+### Distance two
+
+A pure \(g=B_0^q\) has already been handled.
+Thus \(V\ge6\) is divisible by six, and \(B_{1,g}\ge5\).
+By (13), \(\psi_h>1\), so \(h\) is pure. In fact
+\(u_h\ge6,\ Q\ge6\), since \(u_h=3\) gives \(\psi_h=0\).
+Compare
+\[
+          (1+X^2 H_g)H_h\equiv E_g(E_h+\eta_h X^{2-l_h})
+                                                         \pmod{X^3}
+\]
+from (2). The linear term gives \(k_g=1\) and the quadratic gives
+\(E_{2,g}=1-\eta_h[l_h=0]\).
+If \(l_h=0\), then \(\eta_h=-1\), and (3) gives
+\(d^2\tau\) leading at degree \(T_0-2\) with coefficient one.
+At this degree \(S,N_0\) have normalized coefficients one and
+one, respectively (the latter from \(k_g=1\)). Thus \(pZ_0\)
+would have normalized coefficient three. Its actual coefficient is
+\([X](P C_g T_h)+1=3-[I_g=1]\), so \(I_g\ge2\).
+Thus \(L_g=1\) by \(E_{2,g}=2\).
+Write \(j=I_g\), so \(q=(V+1)j+1\), and \(Q=u_h\ge9\)
+since the central sign is negative. Substitution in (13) gives
+\[
+        \frac{2Q-6}{Q-1}=\frac{2Vj}{q+1},\qquad
+               Q-N=(j-2)(V/(j+2)-1).
+\]
+Since \(e=Q-N-1\le-4\), we have \(j\ge5\).
+But (12) gives
+\[
+       0<R_*-A_*=x(z+1)-(1+\Delta)^2
+          \le(1/5+1/9)(2+1/9)-(1-1/9)^2<0 .
+\]
+If \(l_h<0\), then both ends on \(g\) are unit since
+\(E_{2,g}=1\). Thus \(\theta_g=2-4/q,\ q\ge8\).
+Now \(-A_*\ge1/2\), whereas
+\[
+ R_*=(1/Q-1/q)(1+1/Q-1/q)-(1/q+\eta_h/Q)^2
+                  \ge -1/8-(1/8+1/6)^2 .
+\]
+This violates (6).
+
+### Distance one
+
+At \(u_g=1\) the coefficient at degree \(U-1\) in (3),
+divided by \(-\delta\), is \(1+\eta_h[l_h=0]\).
+By (6) and \(A_*<0\), it cannot be positive. Thus
+\[
+       l_h=0,\qquad \eta_h=-1,\qquad N=N'-e\ge N'+4.
+\]
+We have \(Q\ge3\), and \(\theta_g+\theta_h>2\).
+The linear term of (2) gives
+\[
+                        k_g+z_h=2-[u_h=3].
+\]
+If \(u_h=3\) then \(h=Z B_0^3\), giving
+\(\theta_h=4/3,\ \psi_h=0\). By (13) the positive count on \(g\)
+is one, so \(\theta_g\le(N-1)/(2N-3)<2/3\), impossible.
+For \(u_h>3\), (3) gives modulo \(X^2\)
+\[
+ -p d V_0/(\delta y^{U-1})\equiv (1-X)H_g H_h-X H_h-P E_g .
+\]
+Thus \(k_h+1\le z_g+z_h\) since the constant term vanishes.
+
+For mixed \(h\), if \(k_g=2\), we have \(z_h=0,\ z_g=2\)
+and \(k_h=1\). Before its center write
+\(g=B_0 a^v B_0^j a^{v'} B_0\). Since \(v+v'\equiv1\bmod6\),
+\(v v'\ge6\). Then
+\[
+           B_{1,g}-(q+1)=j(v v'-2)-4\ge0,
+\]
+contradicting (13) since \(\psi_h<1\).
+
+If \(h\) is pure, \(Q=u_h\ge9,\ k_g=2\).
+Now \(\theta_g>2-4/Q>3/2\), again giving the displayed
+two-run form of \(g\). Put \(V=v+v'\). The quadratic comparison
+in (2) reads
+\[
+     (1+X H_g)H_h\equiv E_g(E_h-X^2)\pmod{X^3},
+\]
+so \(E_{2,g}=3\) since \(H_{1,g}=1\).
+The [two-run formulas](four-strand-consecutive-powers.md#two-positive-runs-on-g)
+give
+\[
+ \begin{aligned}
+ q&=j(v+1)(v'+1)+V+2,\qquad A=4q-Q(j(V+2)+4)>0,\\
+ R&=j(V+2-Q),\qquad 3=1+[v\ge2]+[v'\ge2]+[j\ge2].
+ \end{aligned}
+\]
+If \(j\ge4\), one positive length is one, so
+\(4q/(j(V+2)+4)<8+4/j\le9\), impossible.
+Thus \(j\le3\). But (13) gives
+\(4(q+1)=(Q-1)(j(V+3)+V+7)\), so
+\[
+       A=(Q-j-1)V+Q(j+3)-3j-11>5V,\qquad R<3V ,
+\]
+contrary to (6).
+
+If \(k_g=1\), then \(z_h=1,\ z_g\ge k_h\ge1\).
+Both ends on \(g\) cannot be unit. Indeed then
+\(\alpha_g=\gamma_g=1-1/q,\ \theta_g=2-4/q,\ q=N\ge9\).
+From (12),
+\[
+     R_*=(\gamma_h-1/q)(\alpha_h-1/q)-(1/q-1/Q)^2 .
+\]
+At \(q\ge15\), \(-R_*\le1/q+1/q^2\) if \(Q\ge q\),
+and \(-R_*\le1/Q^2\) otherwise. But
+\(-A_*=\theta_h-4/q>1/2-4/15\) by the unit end on \(h\).
+This violates (6) since \(Q\ge5\).
+The only smaller possibility \(q=9\) has \(N'\le5\),
+so \(h\) has one positive run of length one or two,
+with \(5\le Q\le7\) and \(\theta_h>1\), also impossible.
+
+So both pieces have one positive run and one unit negative end.
+Write \(v,v'\) for the positive lengths, \(j,j'\ge2\) for
+the longer negative lengths. Equations (13) and (12) require
+\[
+   \frac{(v-1)j}{(v+1)j+2}=\frac{2(j'-2)}{(v'+1)j'},\qquad
+   \frac{v(j+1)}{(v+1)j+1}+\frac{v'(j'+1)+4}{(v'+1)j'+1}>2 .
+\]
+At \(v=1\) we get \(j'=2\), and the inequality becomes
+\(1/q>1/Q\), contrary to \(q=2N-3>2N'-3=Q\).
+Thus \(v\ge7\), and the first left side is at least \(2/3\).
+Consequently
+\[
+                        v'=1,\qquad j'=v+1-\frac{v-1}{j+1}.
+\]
+For \(j\ge3,\ v\ge13\), we have \(\theta_g<4/3\) and
+\(j'\ge11\). At \(v\ge19\) this gives \(j'\ge15\)
+and \(\theta_h=1/2+4.5/(2j'+1)<2/3\).
+At \(v=13\), \(\theta_g\le52/43,\ \theta_h\le16/23\).
+For \(j\ge3,\ v=7\), integrality forces \(j=5,\ j'=7\),
+again giving \(\theta_g+\theta_h<2\).
+
+Finally \(j=2,\ v=6m+1\) gives \(j'=4m+2,\ e=-2m\),
+\(q=12m+5,\ Q=8m+5\) and \(A=18m\).
+Thus \(M=2m+w\) divides \(9w+\epsilon\).
+Since \(M\ge7\) is odd this forces \(M=13,w=3,m=5\).
+Now (4) gives \(R=83\). But at one the diagonal entries
+before the centers are \(63,32\) and \(23,2\), respectively.
+Substitution in (12), in either relative order, gives
+\(R=0\) or \(651\).
