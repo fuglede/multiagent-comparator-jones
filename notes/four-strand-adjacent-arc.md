@@ -14,6 +14,10 @@ even after minimizing intersections. Two common endpoints are impossible
 because a four-cycle preserves no two-element subset. The proof does
 not use Burau faithfulness.
 
+The [arc pairing bounds](four-strand-arc-pairing.md) give an
+algebraic test for the two arc configurations and an unconditional
+lower bound at writhe five.
+
 ## Normalize the arcs
 
 Write \(a=\sigma_1,\ b=\sigma_2,\ c=\sigma_3,\ \omega=b a^2 b,\ U=c\omega\)
