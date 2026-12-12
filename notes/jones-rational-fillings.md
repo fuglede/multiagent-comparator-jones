@@ -19,6 +19,11 @@ below can be used alongside rational tangles in the
 We give an example with a six-crossing checkerboard graph. The test
 only needs two Taylor coefficients beyond the classical column.
 
+The [vanishing jet construction](jones-vanishing-jets.md) uses the
+same filling formula with a negative-index piece. It produces every
+possible determinant-one curvature and cancels any fixed finite jet
+at minus one by connected sums.
+
 ## Normalizing the filling line
 
 Use the [bracket coordinates and pairing](jones-arborescent-curvature.md#bracket-coordinates-at-determinant-one)

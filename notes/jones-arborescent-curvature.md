@@ -358,7 +358,8 @@ and \(f(x)=f(y)=23\). The fillings in (3) for \(x,y\) are unknots,
 so \(\kappa=288\) for their gluing. For \(x+x,y\) the first filling
 splits into two unknots and \(f(x\oplus x)=47\), giving 576.
 
-The obstruction to extending this proof is explicit. For general
-four-ended pieces the algebraic factorization behind (3) still holds.
-For arbitrary pieces we lack a sign theorem for the two factors
-\(f+1\) and a base estimate for pieces with no useful cut.
+For general four-ended pieces the algebraic factorization behind (3)
+still holds. Its correction can be negative, even when both rational
+fillings have monomial brackets. The [negative example and cancellation
+construction](jones-vanishing-jets.md) show that no fixed finite number
+of derivatives at minus one suffices for arbitrary knots.
