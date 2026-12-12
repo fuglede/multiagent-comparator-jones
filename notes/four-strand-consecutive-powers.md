@@ -195,3 +195,164 @@ polynomials reach at least three at the top and at most \(-1\)
 at the bottom. Now \(P=H,\ \deg G=H-1,\ \deg F=H\ge6\),
 and \(F\) has leading coefficient \(\delta\). By (1),
 \(pd^2\tau\) has the same leading term. This contradicts (4).
+
+## Bounding the other end
+
+For \(k\ge6\) we can remove the condition on the low degrees
+from the argument for \(P=H\). In fact
+\[
+  \boxed{\quad L_0:=\sum(\deg_-D_g-\deg_-(D_g-d))\le2,\qquad P=H .\quad}     \tag{5}
+\]
+In particular **each** polynomial starts at degree at most two.
+For this last assertion, once \(P=H\) we have
+\(\sum(\deg(rd-D_g)+\deg_-D_g)=e+3<0\), so at least one piece
+has negative lowest degree and contributes zero to \(L_0\).
+A lowest degree greater than two on the other would violate (5).
+
+Here are details. In the rest of the proof use \(a_g\) for the
+degree change denoted by \(s\) in (4), reserving \(s,t\) for
+\(i+1,-j-1\). Take \(i\ge j\) by reversal. Then
+\[
+ \deg(p^2 Z_0)=u_g+u_h+s+1,\qquad
+          P=u_g+u_h+s-t+1-\sum\chi .
+\]
+This follows from the endpoints of the lower left polynomials, as
+in [the outside-power calculation](four-strand-opposite-powers.md#two-exact-outside-powers).
+Both summands in \(Z_0\) have leading sign \(\delta\). We may
+interchange the pieces by also reversing them to keep \(i\ge j\).
+The order of the two end powers is immaterial in interpolation.
+
+### Large displacement
+
+Suppose \(L_0\ge4\). Then \(G\) alone leads on the right in the
+third comparison of (1). Indeed if \(H=P\), then
+\(\deg G=H-1+L_0\ge H+3\), while \(\deg(pF)\le H+3\),
+with equality only when both \(\deg D\)'s are two. That exception
+is impossible since at least one lowest degree is negative and
+the other could contribute at most two to \(L_0\).
+If \(H\ne P\), the first comparison forces
+\(b\ge\max(H,P)+k-1\), so \(b=\deg G\) since
+\(\deg F\le H+2\). In either case
+\[
+     t=L_0-1-\sum\chi,\qquad
+     s\ge a_g+a_h+\min(L_0-2,k-2)\ge0 .
+\]
+Now \(e=\sum(u+\deg_-(D_g-d))+s-1\).
+Consequently one piece, say \(g\), has \(\deg_-D_g<0\).
+The other, \(h=f^*\), has lowest degree \(L_0\) and its
+representative interval starts at \(t+1\). Here star is the
+[normalized mirror](four-strand-opposite-powers.md#representatives-and-the-zero-case).
+Thus \(u_f=-t,\ t\ge3\), as a starred unit with lowest degree
+at least four starts at \(3j+2\) for \(j\ge1\) (its actual
+monomial degree). The central sign of \(f\) is positive, since
+\(G\) has leading sign \(\delta\) while \(D_h-d\) starts with
+coefficient \(-1\). Also \(a_h=0\). Writing \(m=\min(t,k-1)\)
+gives
+\[
+                    s\ge m-2,\qquad u_g\ge m-s                        \tag{6}
+\]
+by \(a_g\ge-1,\ u_g+a_g\ge1\).
+
+For local estimates write \(q,Q\) for the absolute entries of
+\(g,f\), \(N,N'\) for their lengths and \(\eta,1\) for their
+central signs. Use primes on the diagonal ratios for \(f\), and set
+\[
+ \theta=\alpha+\gamma-2\eta/q,\quad
+ \theta'=\alpha'+\gamma'-2/Q,\quad
+ v=s-t+\theta-\theta',\qquad \Delta_0=\eta/q-1/Q .
+\]
+Thus \(\theta,\theta'\in[0,2]\) except for \(\theta=4\)
+when \(q=1,\eta=-1\). By
+[the integral multiplication (13)](four-strand-opposite-powers.md#integral-estimates)
+with \(E=2u_g-N,\ E'=-2t-N'\),
+\[
+\begin{aligned}
+ A/(\eta qQ)&=v,\\
+ R/(\eta qQ)&=(t-\alpha+\gamma')(s-\alpha'+\gamma)+\Delta_0^2,\\
+ B/(\eta qQ)&=1+\eta(E+s-t-\theta')/q+(E'-s+t-\theta)/Q .
+\end{aligned}                                                         \tag{7}
+\]
+In particular \(v>0\) by (2), since \(s,t\ge1\).
+
+We give an elementary size bound for (7).
+From \(R+B=-4-z\) we have
+\[
+                (R+B)/(\eta qQ)=-v/M-(4-4w/M)/(\eta qQ).
+\]
+In the middle line of (7) the two factors are at least
+\(t-1+1/Q,\ s-1+1/q\). For the last line use
+\[
+ -\eta(E+s-t-\theta')\le
+ N+\max(s+t+2-2m,s-t-2)
+\]
+by (6) for the positive sign, and \(E\le N-2\) for the
+negative sign. Using \(N\le q,\ N'\le Q\) we obtain
+\[
+ (s-1)(t-1)
+   <1+\frac{s+3-2m}{q}+\frac{t+1+\theta}{Q}
+                              +\frac{7}{2qQ}.                         \tag{8}
+\]
+For \(\eta=1\) we may drop the last fraction altogether.
+
+* If \(t\ge5\) and \(s\ge5\), the right side is at most
+  \(1+\max(0,s-7)+t+5+7/2\), already too small at \(5,5\)
+  and increasingly so thereafter. If \(s\le4\), then
+  \(u_g\ge1\) by (6), so \(q\ge2,\ \theta\le2\).
+  Since \(v>0\), only \(s=4,t=5\) can occur, impossible
+  in (8) even with \(Q=1\).
+* At \(t=4\), \(f\) is mixed with positive letter count
+  \(V'\ge2\) since \(u_f=-4\) and its sign is positive.
+  Thus \(Q\ge4\). If \(s=2\) then \(q\ge2\) and \(v\le0\).
+  For \(s\ge3\), the right side is at most
+  \(1+\max(0,s-5)+9/4+7/8<3(s-1)\).
+* At \(t=3\) we have \(V'\ge3,\ Q\ge5\).
+  Again \(s=1\) would give \(v\le0\).
+  For \(s\ge3\), (8) fails since
+  \(1+s-3+8/5+7/10<2(s-1)\).
+  If \(s=2\), then \(u_g\ge1\) and \(\theta'<1\).
+  Thus \(Q\ge7\), since a single run flanked by two single
+  letters would have \(\theta'=2V'/(V'+2)>1\), and at
+  least three negative letters give \(Q\ge3+2V'\) by
+  [the shear bound](four-strand-exchange-detection.md#representatives-and-the-two-ends-of-the-polynomial).
+  Now the right side of (8) is at most \(1+6/7\).
+
+### Displacement three
+
+It remains to exclude \(L_0=3\). Now \(P=H\) by (1).
+Again \(g\) has negative lowest degree and \(h=f^*\) has lowest
+degree three. Such an \(h\) cannot be a unit, so \(u_f=-2\),
+\(u_h\ge5\), and both changes \(\chi\) vanish.
+We have \(s-t=a_g-1\). If \(u_g=2\), matching leading
+coefficients of \(pN_0,J\) requires a cancellation on \(g\)
+with next coefficient of absolute value one. As in the
+[exchange argument](four-strand-exchange-detection.md#matching-degrees-for-the-remaining-inputs),
+this gives \(a_g=-1,\ \theta=2\) from \(B_0 a^V B_0\) with
+negative central sign. But (4) requires
+\(s-t+\theta-\theta'>0\), impossible since \(\theta'\ge0\)
+even with negative sign on \(f\) (use that sign in \(\theta'\)).
+
+Otherwise \(\deg(pF)\le H+1\), so \(G\) of degree \(H+2\)
+again leads. Thus \(t=2,\ s=1+a_g\), the sign on \(f\)
+is positive, and (7) holds. We have \(V'\ge4,\ Q\ge6\),
+and \(Q\gamma'\ge V'+1\ge5\) by shear multiplication.
+
+If \(u_g\le1\), the leading comparison of \(J,pN_0\) gives
+\(\eta=1,\ u_g=3-s\). For \(s\ge3\) use the positive-sign
+estimate in (8) with \(m=3\), valid here by \(u_g=3-s\).
+It would require \(s-1<1+(s-3)/q+5/6\).
+For \(s=2\), the second line of (7) is at least
+\(1+\gamma'+1-\alpha'\ge1+6/Q\).
+The last line is at least \(-1-6/Q\) since \(E=2-N\).
+This contradicts \(R+B<0\) by (2) and \(v>0\).
+
+Finally \(u_g\ge3\) gives \(s=1\). Since \(v>0\), the second
+factor in (7) exceeds the first plus \(2\Delta_0\).
+Consequently
+\[
+        R/(\eta qQ)>(2-\alpha+\gamma'+\Delta_0)^2
+                  \ge (1+4/Q)^2 .
+\]
+Here \(\alpha-\eta/q\le1\) since \(q\ge2\).
+Also \(-\eta(E-1-\theta')\le N-3\) by \(6-N\le E\le N-2\).
+So \(B/(\eta qQ)\ge -1+3/q-5/Q\). The sum exceeds
+\( (4+4/M)/(qQ)\), impossible. This proves (5).
