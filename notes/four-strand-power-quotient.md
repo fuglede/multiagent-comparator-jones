@@ -40,6 +40,9 @@ erase those runs to get the required identity. Some consequences are
 
 The same test applies after deleting powers of arbitrary conjugate
 half twists, including twists involving the other generators.
+The [twist-splitting theorem](four-strand-twist-splits.md) combines
+the two orders \(|m|,|n|\) with a rigidity argument to bound their
+size in terms of the trace of \(g_1 g_2\).
 
 ## Eliminating the unknown three-braid
 
