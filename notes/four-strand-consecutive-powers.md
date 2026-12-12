@@ -661,3 +661,161 @@ For \(k_f=1\), (14) gives \(I_g,I_f\ge2,\ L_f=1\).
 Thus \(R/(qQ)>1/2\) by \(\alpha,\alpha'<1/2,\ \gamma'>1/2\).
 But \(X_2\le(V'+I_f+5)/((V'+1)I_f+1)\le12/13\).
 This exhausts the first row of (12).
+
+## The two rows with \(t=0\)
+
+Put \(a_0=j_0=s\) in these rows. For convenience write
+\(R_*=R/(\nu qQ)\) and reuse \(X_1,X_2\) as follows:
+\[
+\begin{gathered}
+ v=a_0+\theta-\theta'>0,\quad
+ R_*=(\gamma'-\alpha)(a_0+\gamma-\alpha')+(1/q-\nu/Q)^2,\\
+ X_1=(N+a_0-2+\theta')/q,\qquad
+ X_2=\nu(N'-2u_f+a_0+\theta)/Q,\qquad
+ -B/(\nu qQ)=X_1+X_2-1 .
+\end{gathered}
+\]
+Thus \(R_*\ge(29/11)v\), and \(X_1+X_2-1\ge(7/4)v\)
+even for \(\nu=-1\). Indeed
+\(-B/A=(D+1)/M+(4-3w/M)/A\) and \(|A|\ge4\).
+When \(\nu=1\) we also have \(R_*<X_1+X_2-1\).
+Here \(Q\ge3\), and \(Q\ge4\) for \(u_f\ge2\).
+
+### Pure \(g\)
+
+A pure piece requires \(a_0\equiv1\bmod6\).
+Since \(R_*\le a_0+1+(1+1/3)^2\) and \(v\ge a_0-2\),
+we have \(a_0=1,\ g=B_0^N\).
+Write \(b_2=\nu Q(1-\theta')\) and use \(b',d'\) for the unsigned
+right column of \(f\) at one. Then
+\[
+ A=N b_2,\qquad R=\nu N(d'-b')-b_2,\qquad B=b_2-N(N+e).
+\]
+As in (10), \(N\mid4(M-w),\ Mb_2\equiv-w\bmod N\), and
+\[
+             b_2=-4+\frac{(N+w)(MN+3)}{(D+1)N+M} .                   \tag{15}
+\]
+For \(N\ge2\) and \(M<101\), the same
+[975 divisor cases](../scripts/four-strand-consecutive-powers.py)
+give no solutions. For \(M\ge101\) the fraction is positive and
+lies between \(4(N-1)/(M+3/M+4/N)\) and \(4.08(N+1)/M\).
+It cannot be three, as this would give \(0.72M<N<0.78M\),
+so \(5<4(M-w)/N<6\). Thus \(b_2+1\ne0\).
+Now \(N\mid4(b_2+1)\) gives \(N\le12+16.32(N+1)/M\),
+hence \(N\le14\), making the fraction smaller than one.
+
+For \(N=1\) the fraction is zero at \(w=-1\) and
+\(8/(M+1)\) at \(w=1\). Thus \(w=-1,\ b_2=-4,\ z=0\).
+This time \(D_g=y^{-1},\ rd-D_g=-yp\), giving
+\[
+          E_{\rm exch}/L=y(r-\tau_x)/d,\qquad x=h a^{-1}.
+\]
+Indeed \(i=0,\ j=-1\) in the original outside slots, and
+\(e_x=e+1\). Thus \(A=2-\tau_x(1)\), so again \(\tau_x(1)=6\),
+while \(\tau(1)=2-M\). By the same shear argument as for the
+starred unit, \(\deg\tau_x\le(e+1+5)/2,\ \deg\tau\le(e+M-3)/2\),
+using absolute trace for the latter. The degree \(M+1\) of
+\(\Pi E_{\rm exch}/L\) is again impossible.
+
+### Coefficients for mixed \(g\)
+
+Now \(a_0\le3\). At \(a_0\ge5\) this follows by comparing
+\((29/11)(a_0-2)\) with \(a_0+1+(1/3+1/3)^2\).
+At \(a_0=4\), \(V\ge3,\ q\ge5\). For \(u_f=1\) the square
+in \(R_*\) is at most \(1/9\), and otherwise at most
+\((1/5+1/4)^2\), again impossible. In particular for
+\(a_0\ge1\) the positive letter count satisfies \(V\ge7-a_0\),
+as \(u_g=1-a_0\) and the central sign is positive.
+
+Write \(n=u_h=1-\deg_-D_f\), so \(n=N'\) for \(u_f=1\).
+Use \(E_{2,g},H_{2,g}\) for the quadratic coefficients at the
+low and high ends of \(D_g\), and similarly on \(f\).
+Comparing the linear terms in \(pN_0,J\) gives
+\[
+           z_f=k_g+[a_0\ge1]+\nu[n=3].                               \tag{16}
+\]
+Indeed \(P_0 E_g H_f\) has linear coefficient \(k_g+k_f-z_f\).
+The normalized high list for \(rd-D_g\) is
+\((1-X)R_0+X^{1+a_0}H_g\), and for \(rd-D_h\) it is
+\(E_f-\nu X^{n-2}(1-X)R_0\). For \(a_0\ge1\), the third
+comparison in (1) also gives
+\[
+             z_f=[I_g=1]+[I_f=1]+[u_f=1].                            \tag{17}
+\]
+Indeed the linear coefficient on the left is
+\(k_g+k_f-[I_g=1]-[I_f=1]+[a_0=1]\).
+On the right the terms \(pF,G,p^2d^2\) give
+\(k_f-2+[a_0=1],\ 1+[u_f=1],\ -\nu[n=3]\).
+These formulas also apply to a pure \(f\) of length at least four
+with \(k_f=z_f=0\), which (16) excludes.
+
+We will use
+\[
+                    H_{2,f}-E_{2,f}\ge1-k_f\qquad (z_f=2).            \tag{18}
+\]
+In the [positive matrix calculation (10)](four-strand-exchange-detection.md#representatives-and-the-two-ends-of-the-polynomial),
+the difference of the two lists is
+\((1-X)(C-U-P_{22}/X)\). Here \(C-U\) starts in degree at
+least two with nonnegative coefficients. For a single initial
+and final negative letter, \(P_{22}/X\) starts with \(X\) and
+its quadratic coefficient is at most \(k_f\). To see this,
+strip the final \(a^v B_0\). The expression is
+\(X s_v C_{\rm prev}+X^v (P_{\rm prev})_{22}\), with
+\(s_v=1+\cdots+X^{v-1}\), where the preceding lower left list
+has linear coefficient \(k_f-1\). The second term contributes
+at order two only for \(v=1\) with preceding word \(B_0\).
+This proves (18).
+
+### A positive outside difference
+
+Suppose \(a_0\ge1\). First treat the ordinary coefficient comparison,
+meaning \(n\ge4\) and excluding \(n=4,\nu=-1\).
+By (16) we have \(k_g=1,\ z_f=2\). The quadratic comparison
+in \(pN_0,J\), using the lists above, gives
+\[
+       E_{2,g}+H_{2,f}-E_{2,f}=1+[a_0=1]-k_f-\nu[n=4].
+\]
+Hence \(E_{2,g}\le[a_0=1]\) by (18).
+But \(E_{2,g}=1+[I_g\ge2]+[L_g\ge2]\).
+Thus \(a_0=1,\ I_g=L_g=1,\ \theta\ge3/2\).
+This requires \(v\ge1/2\), while \(R_*\le2/q+(1/q+1/Q)^2\)
+with \(q\ge8,\ Q\ge3\), a contradiction.
+At \(n=3,\nu=1\), (16) alone is impossible.
+
+It remains to consider \(n=3,4,\ \nu=-1\). Here \(u_f\ge2\),
+and the central exponent of \(f\) is positive and odd because
+its low degree is \(1-n\), with at least two negative letters.
+Thus the negative count \(J'\ge n+2\ge5\) and
+\[
+                X_2=(N'-2(n-1)-a_0-\theta)/Q<1/2
+\]
+by \(Q\ge2N'-3\).
+
+* For \(z_f=1\), (16) gives \(n=3,\ k_g=1\).
+  We have \(Q\ge9,\ \theta'\le3/2+1/(2Q)\) since
+  \(I_f Q\alpha'\le Q-1,\ L_f Q\gamma'\le Q-1\).
+  At \(a_0\ge2\), \(v\ge2-\theta'\ge4/9\), whereas
+  \(X_1\le1+a_0/q\). More precisely for \(a_0=2\),
+  \(q\ge7,\ X_1\le1+\theta'/7\), giving
+  \(X_1+X_2-1<7v/4\). For \(a_0=3\) use \(q\ge6\)
+  and \(v\ge3-\theta'\).
+  At \(a_0=1\), two unit ends on \(g\) give
+  \(\theta\ge3/2,\ X_1\le1+1/8\), again impossible.
+  Otherwise \(X_1\le(N+1)/(2N-3)\le2/3\), since \(N\ge9\).
+  Hence \(v<2/21,\ \theta<2/3\), forcing both negative ends
+  of \(g\) to have length at least two. But then
+  \(X_1\le(V+5)/(4V+4)<1/2\) by the single-run formula.
+* For \(z_f=2\), \(f\) must have at least two positive runs.
+  Thus \(Q\ge2V'J'-3V'+2\), giving \(X_2<1/3\)
+  for \(V'\ge2,\ J'\ge5\). If \(k_g=1\), (17) gives \(I_g=1\).
+  At \(a_0\ge2\), \(\theta\ge4/5\) contradicts
+  \(X_1+X_2-1< a_0/q+1/3\), since \(q\ge6\).
+  At \(a_0=1\) two unit ends give \(v\ge1/2\) and
+  \(X_1\le1+1/8\). Otherwise \(X_1\le2/3\), again impossible.
+  Finally \(k_g=2\) gives
+  \(X_1\le (V+J_g+a_0)/(2VJ_g-3V+2)\), where \(J_g\)
+  counts negative letters. This is at most \(1/2\) if
+  \(J_g\ge4\) or \(a_0=1\), using \(V\ge7-a_0\).
+  For \(J_g=3,\ a_0\ge2\) both ends are unit,
+  so \(v\ge\theta>1-2/q\), whereas \(X_1\le10/14\).
+  This completes the exclusion when \(a_0\ge1\).
