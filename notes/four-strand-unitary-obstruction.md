@@ -289,6 +289,10 @@ The [half-twist fold reduction](four-strand-half-twist-fold.md)
 identifies the elliptic case with four-strand Burau faithfulness.
 It gives detection in that case using the external faithfulness result
 specified there.
+The [integral Burau classification](four-strand-burau-lattice.md)
+gives an isometric normal form for the two negative parabolic cases.
+Every other remaining case must have spectral radius greater than one
+somewhere on the unit circle.
 
 Torsion follows from the free product description above. For the
 parabolic calculation allow \(0\le \theta<\pi/2\), so the Hermitian
