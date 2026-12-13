@@ -19,7 +19,9 @@ algebraic test still needs a tangle realizing it.
   all but finitely many parameters. The [crossing circle
   theorem](jones-parallel-circles.md) also handles partial
   support by polynomial reductions. No line meeting the
-  counterexample test is known here.
+  counterexample test is known here. A [reliability polynomial](jones-reliability.md)
+  excludes spanning lines for braid diagrams at every width
+  and for arbitrary diagrams up to genus two.
 * **A decision procedure for each canonical genus bound.**
   The [unknot parameters](jones-unknot-loci.md) of any fixed
   twist family form an effective finite union of rational

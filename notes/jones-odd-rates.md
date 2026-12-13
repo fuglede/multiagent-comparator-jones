@@ -31,6 +31,11 @@ one base point to rule out the entire line. It applies also
 to any direction within an affine family, including every
 nonzero binary combination of a saturated basis of directions.
 
+The [reliability argument](jones-reliability.md) strengthens
+this to the basis of **all** moving labels for closed braid
+diagrams, active rank at most four, or series-parallel
+active graph.
+
 ## A positive integer for a binary configuration
 
 For a set \(O\) of distinct nonzero binary columns spanning

@@ -95,8 +95,11 @@ The [crossing circle theorem](notes/jones-parallel-circles.md)
 adds a test for a disproof. A Jones-one line moving a spanning set
 of distinct binary crossing labels would give nontrivial knots at
 all but finitely many parameters. Its [odd-rate labels](notes/jones-odd-rates.md)
-must fail to span after division by the gcd. No such line has
-been found.
+must fail to span after division by the gcd. The
+[reliability obstruction](notes/jones-reliability.md) rules out
+spanning lines for all braid diagrams and all diagrams of
+Seifert genus at most two. No such line has been found.
+
 The highest priority for review is the behavior of exceptional
 Dehn fillings in the topological recursion. The [Lean module](Proofs/JonesUnknotLoci.lean)
 checks slope arithmetic. The full decision algorithm has not been
