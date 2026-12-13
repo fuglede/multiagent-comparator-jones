@@ -148,6 +148,14 @@ def self_test():
     poly, target = expansion(omega, base, rates)
     assert identity(poly, rates, target)
     assert not reduce_columns(poly, rates)[2]
+    # Rank three of four, with the opposite pair forced by the second jet.
+    omega, base = flow["from_braid"](5, [1, 2, 1, -3, -2, 4, -3, 4])
+    rates = {1: 0, 5: 1, 8: -1, 10: 1}
+    poly, target = expansion(omega, base, rates)
+    assert identity(poly, rates, target)
+    assert odd_coefficient(poly, rates, len(omega)) == (3, 0)
+    steps, _, rest = reduce_columns(poly, rates)
+    assert steps == [("merge", 10, 8, 0), ("invisible", 5)] and not rest
     # Formal tests of the reduction only. No knot realization assumed.
     unit = {frozenset(): one}
     formal = {**unit, frozenset([1]): one, frozenset([2, 3]): {0: -1}}

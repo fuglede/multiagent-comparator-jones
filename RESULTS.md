@@ -98,7 +98,10 @@ all but finitely many parameters. Its [odd-rate labels](notes/jones-odd-rates.md
 must fail to span after division by the gcd. The
 [reliability obstruction](notes/jones-reliability.md) rules out
 spanning lines for all braid diagrams and all diagrams of
-Seifert genus at most two. No such line has been found.
+Seifert genus at most two. In braid diagrams of genus at
+least two, [moving rank one below full](notes/jones-braid-defect-one.md)
+forces a pair of opposite rates that can be removed from
+the polynomial calculation.
 
 The highest priority for review is the behavior of exceptional
 Dehn fillings in the topological recursion. The [Lean module](Proofs/JonesUnknotLoci.lean)

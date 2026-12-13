@@ -18,7 +18,9 @@ counterexamples](jones-parallel-circles.md) in both cases.
 It places no such restriction on isolated solutions or on
 arbitrary lines with fixed labels cutting out a nonzero cycle
 space. For the latter we give a conditional version using
-a smoothing.
+a smoothing. For braid diagrams [one dimension short](jones-braid-defect-one.md),
+a further coefficient forces a pair of opposite rates with
+identical polynomial columns when the genus is at least two.
 
 ## The graph of active labels
 
