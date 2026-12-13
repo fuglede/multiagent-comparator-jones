@@ -54,7 +54,9 @@ variable, using a finite residue field to prevent cancellation.
 
 For [three intersections](jones-periodic-three.md) the stronger
 equivalence already holds at every \(n\ge4\), with
-no divisibility condition.
+no divisibility condition. The [prime power extension](jones-periodic-sparse-spectra.md)
+at higher widths trades a restriction on the number of nonzero
+eigenvalues for much smaller period thresholds.
 
 At the [determinant evaluation](jones-annular-determinant.md),
 condition (1) at a single power forces the core annular polynomial
