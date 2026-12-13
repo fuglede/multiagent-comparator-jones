@@ -8,6 +8,7 @@ See notes/jones-parallel-circles.md. No search over twist parameters.
 """
 
 import argparse
+from math import gcd
 from pathlib import Path
 import runpy
 
@@ -56,6 +57,47 @@ def identity(poly, rates, target):
     return groups == {0: target}
 
 
+def odd_coefficient(poly, rates, rank):
+    """Return the odd rank and [h^(rank-d)] P(1+h,-1)."""
+    divisor = gcd(*rates.values())
+    odd = {x for x in rates if (rates[x]//divisor) % 2}
+    d = len(flow["echelon"](odd)[0])
+    total = 0
+    for sites, f in poly.items():
+        sign = (-1)**len(sites & odd)
+        for k, v in f.items():
+            choose = 1
+            for j in range(rank-d):
+                choose = choose*(k-j)//(j+1)
+            total += sign * v * choose
+    return d, total
+
+
+def check_smoothing(width, braid, select):
+    """Compare the leading coefficient to a direct link determinant."""
+    omega, base = flow["from_braid"](width, braid)
+    rows = flow["interlacement"](flow["gauss_word"](width, braid))
+    basis = flow["echelon"](rows)[0]
+    labels = [flow["restrict"](row, basis) for row in rows]
+    odd = sorted({labels[j] for j in select} - {0})
+    rates = {i: (3 if i in odd else 2) for i in base}
+    poly, _ = expansion(omega, base, rates)
+    d, value = odd_coefficient(poly, rates, len(omega))
+    weight = 0
+    for mask in range(1 << len(odd)):
+        subset = [x for j, x in enumerate(odd) if mask >> j & 1]
+        if len(flow["echelon"](subset)[0]) == d:
+            weight += (-2)**(len(subset)-d)
+    assert weight > 0
+    for order in (odd, odd[::-1]):
+        keep = flow["echelon"](order)[0]
+        omit = [labels.index(order[i]) for i in keep]
+        resolved = [a for i, a in enumerate(braid) if i not in omit]
+        tl = flow["tl"]
+        z = tl["evaluate"](tl["closure"](resolved, width), 0)
+        assert value**2 == 4**d * weight**2 * sum(a*a for a in z)
+
+
 def reduce_columns(poly, rates):
     rates = {i: a for i, a in rates.items() if a}
     steps = []
@@ -84,6 +126,11 @@ def reduce_columns(poly, rates):
 
 
 def self_test():
+    check_smoothing(2, [1]*3, [0, 1, 2])
+    check_smoothing(2, [1, 1, -1], [1])
+    check_smoothing(3, [1, -2]*2, [0])
+    check_smoothing(3, [1, 1, 1, -2, 1, -2], [0, 2, 5])
+    check_smoothing(4, [1, -2, 3]*3, [0, 1, 3, 5, 6])
     for width, braid in [(2, [1, 1, -1]), (3, [1, -2]*2),
                          (3, [1, 1, 1, -2, 1, -2])]:
         omega, base = flow["from_braid"](width, braid)
@@ -139,6 +186,10 @@ def main():
     rates = dict(zip(labels, args.rates))
     poly, target = expansion(omega, base, rates)
     valid = identity(poly, rates, target)
+    d, leading = odd_coefficient(poly, rates, len(omega))
+    assert not valid or not leading
+    print("Primitive odd-rate rank", d, "of", len(omega))
+    print("Odd-rate obstruction coefficient", leading)
     print("Jones one on the whole line", valid)
     steps, reduced, remaining = reduce_columns(poly, rates)
     assert valid == identity(reduced, remaining, target)
