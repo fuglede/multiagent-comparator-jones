@@ -25,7 +25,8 @@ algebraic test still needs a tangle realizing it.
   [handcuff graph](jones-handcuff.md) with vanishing bracket in
   color two would give nontrivial Jones-one ribbon knots with
   Alexander polynomial one. Its two loops must have linking number
-  zero. No such graph has been found here.
+  zero. The [fusion argument](jones-handcuff-rational.md) excludes
+  rational exterior tangles. No such graph has been found here.
 * **Arbitrary knots.** The [Torelli normal form](jones-torelli.md)
   puts every determinant-one knot with at most \(m\) bridges on two
   fixed elementary matchings, using the braid Torelli group on

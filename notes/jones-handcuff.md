@@ -41,7 +41,8 @@ this **single fixed coloring detects splitting of handcuff
 graphs**. The implication proved here runs from a nonsplit zero
 to a counterexample. No such zero is claimed. In fact a
 necessary condition is that the two loops have linking number
-zero.
+zero. The [rational tangle theorem](jones-handcuff-rational.md)
+excludes all rational exteriors, even with local knots added.
 
 ## A pattern in the graph neighborhood
 
