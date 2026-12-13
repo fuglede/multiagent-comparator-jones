@@ -9,7 +9,7 @@ A sum is horizontal. The remaining operations are ["turn",piece] and
 
 import argparse
 from fractions import Fraction
-from math import gcd
+from math import gcd, isqrt
 import json
 
 
@@ -46,19 +46,21 @@ def join(left, right):
 cap = (0, 0), (0, 0)
 
 
-def rational(r):
-    if r == "inf":
-        return cap
+def digits(r):
     r = Fraction(r)
-    powers = []
     while True:
         m = round(r)
-        powers.append(m)
+        yield m
         if r == m:
             break
         r = 1/(m-r)
+
+
+def rational(r):
+    if r == "inf":
+        return cap
     data = cap
-    for m in reversed(powers):
+    for m in reversed(list(digits(r))):
         data = twist(turn(data), m)
     return data
 
@@ -86,6 +88,62 @@ def invariants(data):
     return norm2, area
 
 
+def at_slope(data, slope):
+    """Move the tangle-side slope to infinity (test-side label has opposite sign)."""
+    if slope != "inf":
+        for m in digits(slope):
+            data = turn(twist(data, -m))
+    return data
+
+
+def undo(slope, powers):
+    for m in reversed(powers):
+        if slope == 0:
+            slope = "inf"
+        elif slope == "inf":
+            slope = Fraction(-m)
+        else:
+            slope = -1/slope-m
+    return slope
+
+
+def locate(data):
+    """The unique possible slope on the tangle side, or None.
+
+    The bounded final step only tests reduced fractions with denominator
+    below 40. An answer is a zero at i, not necessarily a generic zero.
+    """
+    powers = []
+    while True:
+        n, g = invariants(data)
+        if n == 0:
+            return undo("inf", powers)
+        if 100*g*g > 361*n:
+            return None
+        (x, y), (a, b) = data
+        # Round Re(Y/X) to center it in [-1/2,1/2].
+        m = round(Fraction(b*x-a*y, n))
+        data = twist(data, m)
+        if n < 16:
+            break
+        data = turn(data)
+        assert invariants(data)[0] < n
+        powers.append(m)
+
+    (x, y), (a, b) = data
+    for q in range(1, isqrt(100*n)+1):
+        bound = (q+38)//2
+        for p in range(-bound, bound+1):
+            if gcd(p, q) != 1:
+                continue
+            # |p X + q Y| <= 1.9 q and Y = -i(B+C).
+            if 100*((p*x+q*(y+b))**2+(p*y-q*(x+a))**2) > 361*q*q:
+                continue
+            if at_slope(data, Fraction(p, q))[0] == (0, 0):
+                return undo(Fraction(p, q)-m, powers)
+    return None
+
+
 def small_rationals():
     """The entire finite base of the estimates after translation and reflection."""
     count = 0
@@ -105,6 +163,16 @@ def small_rationals():
 def self_test():
     count = small_rationals()
     assert count == 23
+    for r in ["inf", -5, 0, "1/2", "-3/4", "83/134", "-257/31", "987/1597"]:
+        slope = "inf" if r == "inf" else Fraction(r)
+        data = rational(r)
+        assert locate(data) == slope
+        assert at_slope(data, slope) == cap
+    # A test of the affine action with a nonzero even C at the zero.
+    data = ((0, 0), (2, -2))
+    for m in reversed(list(digits("13/29"))):
+        data = twist(turn(data), m)
+    assert locate(data) == Fraction(13, 29)
     x = evaluate(["sum", "1/2", "1/3"])
     assert invariants(x) == (136, 28)
     assert invariants(turn(x))[0] > 0
@@ -118,6 +186,7 @@ def self_test():
         assert w == z
         n, g = invariants(z)
         assert n > 0 and g > 0 and 100*g*g > 361*n
+        assert locate(z) is None
     print(f"Gaussian checks passed, including {count} small fractions.")
 
 
@@ -134,6 +203,7 @@ if __name__ == "__main__":
         print("B, C:", data)
         print("N squared, G:", n, g)
         print("Nonzero middle scalar at i:", n > 0)
-        print("All slopes excluded by area alone:", g > 0 and 100*g*g > 361*n)
+        print("All slopes excluded by area alone:", 100*g*g > 361*n)
+        print("Specialized zero, tangle-side slope:", locate(data))
     else:
         parser.print_help()

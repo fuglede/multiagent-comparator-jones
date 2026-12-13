@@ -1,0 +1,176 @@
+# At most one zero slope, detectable at a single specialization
+
+For **any** two-string tangle the middle fusion channel of
+its color-two bracket can vanish generically at **at most
+one** rational slope. In fact already its value at \(t=i\)
+can vanish at most once. There is a descent to find this
+candidate in logarithmically many coordinate changes, followed
+by a bounded calculation. The generic polynomial must still
+be tested at the candidate.
+
+This sharpens the [three-vector bound](jones-handcuff-slopes.md)
+using arithmetic of actual tangles. Consequently **two zeros
+cannot be used to construct a counterexample**. The criterion
+of [one nonsplit zero](jones-handcuff.md) remains open. A single
+generic zero with nonzero color-four channel would suffice.
+
+## Regularity and parity for arbitrary tangles
+
+Use \(h=t+t^{-1}\), \(d=h+1\), \(e=h^2+h-1\) and the raw
+bracket of the blackboard-framed two-strand cables with \(f_2\).
+Use the **ordinary diagram trace** in this section, so a
+color-two circle has value \(d\). Denote the two-input two-output
+channel scalars by \(u_0,u_1,u_2\). The raw colored crossing and
+its inverse, identity and the turnback on the two cables have
+the following scalars in order of increasing intermediate color.
+\[
+ \begin{array}{c|ccc}
+        &0&2&4\\ \hline
+   R    &t^2&-t&t^{-1}\\
+   R^{-1}&t^{-2}&-t^{-1}&t\\
+   I    &1&1&1\\
+   E    &d&0&0
+ \end{array}
+\]
+For \(R\) this restores the highest-channel scalar \(A^4=t^{-1}\)
+in the [half-twist formula](jones-handcuff-sums.md#multiplication-and-the-two-ends-of-the-degree-range).
+Thus there is the skein identity
+\[
+                     R-R^{-1}=(t-t^{-1})(E-I).                  \tag{1}
+\]
+The three orthogonal channels span the endomorphism space, so
+checking there suffices.
+
+Every colored two-string diagram, allowing closed components
+as well, is a Laurent linear combination of \(I,E,R\).
+Indeed order and traverse the components from chosen ends or
+base points. Switch crossings to make earlier visits overpasses,
+using (1) at each switch. Both resolutions have fewer crossings,
+so induction applies. The resulting descending diagram has only
+separated trivial circles and elementary arcs with at most one
+crossing between them, up to framing. One sees this by separating
+successive components in height and straightening each descending
+arc. The inverse crossing reduces by (1), a circle costs \(d\)
+and a unit framing twist costs \(t^{\pm2}\).
+
+It follows that \(u_0,u_1,u_2\) and \((u_1-u_2)/h\) are
+integral Laurent polynomials in \(t\), since the last expression
+is \(-1\) on \(R\) and zero on \(E,I\). Moreover
+\[
+                              u_0(i)=\pm1.
+\]
+To see this, switching a crossing in any closed diagram at
+\(t=i\) leaves its value unchanged. Glue (1) against the rest,
+whose scalars we denote by \(w_j\). The two traces are
+\(d w_0\) and \(w_0+d w_1+e w_2\), equal at \(i\) since
+\(w_1=w_2,\ d=1,\ e=-1\) there. Unlink by crossing changes
+and use the framing rule. Now close the original tangle against
+\(E\) to evaluate \(d u_0\).
+
+Thus the Gaussian data
+\[
+         B=(u_1/u_0)(i),\qquad C=((u_1-u_2)/(h u_0))(i)
+\]
+of the [affine test](jones-handcuff-gaussian.md) always exist
+and are Gaussian integers. For a crossing change in the open
+tangle, (1) shows that the three raw data \(u_0,u_1,(u_1-u_2)/h\)
+change by multiples of \(2i\) at \(i\), even after division
+by \(h\) in the last expression. Indeed the two resolutions
+themselves satisfy the Laurent integrality just proved. Reduce
+modulo \(2\mathbb Z[i]\) and change to the elementary arcs.
+Since framing factors and \(u_0(i)\) are signs, this gives
+\[
+       (B,C)\equiv
+       \begin{cases}
+           (0,0)&\text{caps},\\
+           (1,0)&\text{identity pairing},\\
+           (i,1)&\text{crossed pairing}.
+       \end{cases}                                               \tag{2}
+\]
+In particular **\(B=0\) implies \(C\in2\mathbb Z[i]\)**.
+The modulus here is 2 itself. Reduction just modulo \(1+i\)
+would lose the needed gap.
+
+## The gap
+
+Use the tangle-side slope convention. A test at \(w\) moves
+\(w\) to infinity, then tests \(u_1\) there. Relative to the
+reflected test vectors \(Y_r\) of the
+[earlier note](jones-handcuff-slopes.md) this labels a finite
+test by \(w=-r\). Indeed transposing the word in the diagonal
+translation and symmetric turn reverses its order. Relative
+to the inverse word this reverses every translation sign, which
+is conjugation by slope negation. Infinity is unchanged.
+
+Suppose a specialized zero has been moved to infinity. In
+the [affine coordinates](jones-handcuff-gaussian.md#excluding-every-slope-by-one-inequality)
+we have \(X=B=0,\ Y=-iC\). Under (3) there, any change testing
+a different slope has \(q\ne0\) and first coordinate
+\[
+                            X'=-iuq C+\alpha .
+\]
+The two-sided [translation estimate](jones-handcuff-gaussian.md#a-uniform-translation-estimate)
+is
+\[
+               0.45 |q|\le|\alpha|\le1.9 |q|.
+\]
+If \(C=0\) use the lower bound. Otherwise \(|C|\ge2\) by (2),
+so use the upper bound. In either case
+\[
+                             |X'|\ge |q|/10>0 .                   \tag{3}
+\]
+This proves uniqueness. In particular the second-zero alternative
+left by the degree proof is excluded even for non-arborescent
+tangles.
+
+## Locating the only possible slope
+
+Given the data in any coordinates, let
+\(N=|X|\) and \(G=\operatorname{Im}(\overline X Y)\).
+If \(N=0\), return infinity in these coordinates. If
+\(|G|>1.9N\), return no candidate. Indeed a finite candidate
+\(p/q\) with \(q>0\) in lowest terms must satisfy
+\[
+             |pX+qY|\le1.9q,\qquad q\le10N.                     \tag{4}
+\]
+The first follows from the translation bound applied in the
+forward direction, taking imaginary parts after division by
+\(qX\) for the area test. The second follows from (3) for the
+inverse change, with the same absolute off-diagonal entry.
+
+Apply \(R^m\) with \(m\) nearest to \(\operatorname{Re}(Y/X)\).
+This centers that real part in \([-1/2,1/2]\), leaving \(N,G\)
+unchanged. If \(N\ge4\), turn by \(F\) and repeat. The new
+norm is bounded by
+\[
+                 N'\le1+|Y_{\rm centered}|
+                         \le1+\sqrt{N^2/4+1.9^2}<N .
+\]
+For \(N\ge6\) the last bound is even below \(4N/5\). Since
+\(N^2\) is integral this takes \(O(1+\log(1+N))\) coordinate
+changes, counting an integer twist power as one change.
+
+At \(0<N<4\), use (4) in centered coordinates. We have
+\(q<40\), and
+\[
+                      |p|\le q/2+1.9q/N\le q/2+19.
+\]
+Only a bounded set of reduced fractions remains regardless of
+the input. Test the first Gaussian coordinate by applying the
+Euclidean algorithm to each remaining slope, then undo the
+centering and turns on any successful slope. The test only
+uses exact integers and fractions. The [Lean inequalities](../Proofs/JonesHandcuffSlope.lean)
+verify the gap and norm decrease given the analytic bounds,
+with the skein and affine steps proved on paper.
+
+~~~sh
+python3 -S scripts/jones-handcuff-gaussian.py --self-test
+python3 -S scripts/jones-handcuff-gaussian.py '"987/1597"'
+python3 -S scripts/jones-handcuff-gaussian.py '["sum","1/2","1/3"]'
+~~~
+
+The [script](../scripts/jones-handcuff-gaussian.py) exposes the
+function **locate** also for data given directly as two integer
+pairs. The examples return \(987/1597\) and no candidate,
+respectively. The first is a split example. Finding a specialized
+zero does not establish a generic zero or nonsplitting.

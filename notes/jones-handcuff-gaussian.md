@@ -19,10 +19,11 @@ the doubled connector into a connected sum. Each single-lobe
 pattern is trivial by retracting the clear root disk, regardless
 of knotting of its bands.
 
-For a **general** two-string tangle whose three scalars satisfy
-the regularity condition below, one strict inequality at \(t=i\)
-will exclude **every** rational handcuff attachment. This part
-does not require a tangle decomposition.
+For a **general** two-string tangle one strict inequality at
+\(t=i\) will exclude **every** rational handcuff attachment.
+The [regularity and parity argument](jones-handcuff-unique.md)
+verifies the input condition below and gives a stronger test
+which leaves at most one candidate for any tangle.
 
 The proof below is on paper with a
 [Lean verification of the gluing estimates](../Proofs/JonesHandcuffGaussian.lean)

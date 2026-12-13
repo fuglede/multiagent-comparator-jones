@@ -1,5 +1,10 @@
 # At most two zero slopes for any two-string tangle
 
+**Update.** The [Gaussian gap theorem](jones-handcuff-unique.md)
+sharpens the bound to one for actual tangles, and finds the only
+candidate. Thus the two-zero hypothesis below is impossible. The
+independence statement here still applies to arbitrary vectors.
+
 Fix a four-ended tangle \(T\) consisting of two arcs. Use color
 two on each arc. We impose **no rationality condition on \(T\)**.
 

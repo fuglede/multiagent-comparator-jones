@@ -29,9 +29,8 @@ algebraic test still needs a tangle realizing it.
   every arborescent exterior tangle. It gives a sufficient inequality
   for more general tangles as well.
   A fixed two-string tangle has
-  [at most two zero slopes](jones-handcuff-slopes.md), and two
-  would suffice for a counterexample. No such graph has been
-  found here.
+  [at most one zero slope](jones-handcuff-unique.md), located
+  by a Euclidean descent. No nonsplit zero has been found here.
 * **Arbitrary knots.** The [Torelli normal form](jones-torelli.md)
   puts every determinant-one knot with at most \(m\) bridges on two
   fixed elementary matchings, using the braid Torelli group on

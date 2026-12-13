@@ -43,9 +43,9 @@ to a counterexample. No such zero is claimed. In fact a
 necessary condition is that the two loops have linking number
 zero. The [Gaussian test](jones-handcuff-gaussian.md) excludes
 all arborescent exteriors, even with local knots added.
-For an [arbitrary two-string tangle](jones-handcuff-slopes.md)
-at most two rational tests can vanish. Two would already suffice
-for a counterexample.
+For an [arbitrary two-string tangle](jones-handcuff-unique.md)
+at most one rational test can vanish. A single nonsplit zero
+would suffice for a counterexample.
 
 ## A pattern in the graph neighborhood
 
