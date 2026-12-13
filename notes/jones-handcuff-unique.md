@@ -174,3 +174,62 @@ function **locate** also for data given directly as two integer
 pairs. The examples return \(987/1597\) and no candidate,
 respectively. The first is a split example. Finding a specialized
 zero does not establish a generic zero or nonsplitting.
+
+## From a diagram to the full polynomial test
+
+The [diagram evaluator](../scripts/jones-handcuff-tangle.py)
+takes **one** arbitrary two-string tangle. Starting with two
+inputs, read the events in order. Integers are signed Artin
+generators on the current strands. A cup inserts two adjacent
+strands at the specified position, a cap joins and removes
+two. Positions start at 1. End with two outputs. A separate
+pairing calculation rejects any closed component.
+
+Double every strand in the blackboard framing. Use the ordinary
+bracket in \(q=A^{-2}\), \(t=q^2\), with loop
+\(\delta=-q-q^{-1}\). At a positive doubled crossing use
+generators \(2,1,3,2\) on the four local strands, each acting
+by \(I+qE_j\), with total phase \(q^{-2}\). Invert \(q\)
+for negative crossings. This uses the
+[ordinary matching operations](../scripts/jones-periodic-three.py).
+The contraction cost can grow exponentially with the maximum
+number of live strands.
+
+It suffices to project the four **outer** pairs. Every strand
+of the original tangle reaches the boundary, and a projector
+travels along a doubled arc by isotopy. Of the ordinary planar
+matchings on the eight outer ends only three avoid a turn
+within a pair. With zero-based indices around the boundary
+their partner lists are
+\[
+  I=(7,6,5,4,3,2,1,0),\quad E=(3,2,1,0,7,6,5,4),\quad
+  M=(7,2,1,4,3,6,5,0).
+\]
+Projecting leaves their three coefficients unchanged because
+every correction has a turn at a boundary pair. Write the
+coefficients as \(a,b,\delta c\). For a single positive doubled
+crossing direct smoothing gives \((t^{-1},t,-\delta)\).
+Comparison with \(I,E,R\) in the table above gives
+\[
+           u_0=a+d(b+c),\qquad u_1=a+hc,\qquad u_2=a.
+\]
+Thus \(c\) is Laurent in \(t\), and \((B,C)=(a,c)/u_0\)
+at \(i\). After locating the only candidate, apply the
+[generic matrices](jones-handcuff-sums.md#multiplication-and-the-two-ends-of-the-degree-range)
+to move that slope to infinity, testing the middle polynomial
+for exact vanishing. Clearing \(dh\) at each turn is legitimate
+**only in the generic calculation**, since \(h(i)=0\).
+
+~~~sh
+python3 -S scripts/jones-handcuff-tangle.py --self-test
+python3 -S scripts/jones-handcuff-tangle.py '[["cup",2],1,1,3,["cap",2]]'
+python3 -S scripts/jones-handcuff-tangle.py '[["cup",2],1,1,-3,-3,-3,["cap",2]]'
+~~~
+
+The two diagrams have respectively a generic zero at \(2/3\)
+and no specialized zero. The self-test also includes the
+zero-framed parallel of the sum of the \((2,3)\) and \((2,-5)\)
+torus knots. Its specialized data are \((1,0)\), yet its
+candidate at 0 **fails** the full polynomial test. For a generic
+zero, a nonzero color-four channel certifies nonsplitting.
+If both channels vanish the topology still has to be checked.
