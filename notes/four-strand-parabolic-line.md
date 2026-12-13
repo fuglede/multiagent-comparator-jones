@@ -32,6 +32,8 @@ Jones polynomial one. Drop all zero powers.
 * If \(e=0\) and the indices belong to any three consecutive
   integers, the knot is trivial. For \(e=1\) the same holds for
   either \(\{-1,0,1\}\) or \(\{0,1,2\}\).
+  The [three-index extension](four-strand-parabolic-window.md)
+  proves the reflection case for any three consecutive integers.
 * Suppose all cyclic jumps \(i_{j+1}-i_j\) have absolute value
   at least two. Call a position monotone when the jumps just
   before and after it have the same sign. There must be a monotone
