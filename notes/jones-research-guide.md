@@ -26,7 +26,10 @@ algebraic test still needs a tangle realizing it.
   color two would give nontrivial Jones-one ribbon knots with
   Alexander polynomial one. Its two loops must have linking number
   zero. The [fusion argument](jones-handcuff-rational.md) excludes
-  rational exterior tangles. No such graph has been found here.
+  rational exterior tangles. A fixed two-string tangle has
+  [at most two zero slopes](jones-handcuff-slopes.md), and two
+  would suffice for a counterexample. No such graph has been
+  found here.
 * **Arbitrary knots.** The [Torelli normal form](jones-torelli.md)
   puts every determinant-one knot with at most \(m\) bridges on two
   fixed elementary matchings, using the braid Torelli group on
