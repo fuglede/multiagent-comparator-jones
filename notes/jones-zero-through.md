@@ -25,6 +25,8 @@ Neither connectedness nor any condition on the **closure** of
 the input in (1) is required. Failure of any assertion produces
 nontrivial Jones-one knots for **every** \(n>1\), including two.
 The assertions themselves are unresolved here.
+They are also equivalent to detection for
+[one full twist on a three-bridge sphere of the unknot](jones-triple-twist.md#one-twist-on-an-unknot-bridge-sphere).
 
 ## An injective cut prevents a twist from fixing a tangle
 

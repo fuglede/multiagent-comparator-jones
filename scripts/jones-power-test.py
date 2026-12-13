@@ -28,6 +28,22 @@ def permutation(n, word):
     return p
 
 
+def arrange(first, pairs, order):
+    """Move adjacent pairs to the given order, optionally swapping ends."""
+    labels = [x for x in pairs]
+    word = []
+    for i, x in enumerate(order):
+        j = next(j for j in range(i, len(labels)) if x in labels[j])
+        while j > i:
+            a = first+2*(j-1)
+            word.extend((a+1, a, a+2, a+1))
+            labels[j-1], labels[j] = labels[j], labels[j-1]
+            j -= 1
+        if labels[i][0] != x:
+            word.append(first+2*i)
+    return tuple(word)
+
+
 def cycle_length(p):
     i = p[0]
     count = 1

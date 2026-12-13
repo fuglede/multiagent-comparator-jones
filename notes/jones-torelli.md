@@ -239,6 +239,8 @@ The full question is whether (1) can equal one for a nontrivial
 closure. For **projective equality of tangles** instead, the
 [one-sign theorem](jones-positive-boundary-twists.md) applies
 to a product of triple factors of the same sign at three bridges.
+For a single triple factor in the knot question see the
+[coherent exclusion and mixed reduction](jones-triple-twist.md).
 
 ## Constructive checks
 

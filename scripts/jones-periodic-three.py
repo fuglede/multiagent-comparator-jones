@@ -167,11 +167,32 @@ def face_rank(start, moves):
     return rank
 
 
+def from_12(start, moves):
+    prepare = ((5, 4), (), (5, 4, 3, 2, 1), (2, 1), (2, 1, 3, 2))[start]
+    return prepare+tuple(moves)
+
+
 def twist_word(start, moves):
     """Apply one triple twist to this tangle, then undo its preparation from 12."""
-    prepare = ((5, 4), (), (5, 4, 3, 2, 1), (2, 1), (2, 1, 3, 2))[start]
-    word = prepare+tuple(moves)
+    word = from_12(start, moves)
     return word+(1, 2)*3+tl["inverse"](word)
+
+
+def bridge_word(start, moves, n=1):
+    """Choose the complementary tangle with three through strings."""
+    word = (4, 5)+from_12(start, moves)
+    top = set(tl["permutation"](6, word)[:3])
+    pairs = [(0, 1), (2, 3), (4, 5)]
+    # Assign input pairs 12, 34, 56 to the paired, single and empty slots.
+    # The single slot must receive end 4 on the top face.
+    order = [{0: 4, 1: (3 if i in top else 2), 2: 0}[len({i, j} & top)]
+             for i, j in pairs]
+    h = tl["arrange"](1, pairs, order)+word
+    labels = tl["permutation"](6, h)
+    assert set(labels[:3]) == {0, 1, 3}
+    assert face_rank(3, h) == 3   # S = 22
+    z = (1, 2)*3
+    return h+(z if n >= 0 else tl["inverse"](z))*abs(n)+tl["inverse"](h)
 
 
 def face_test(start, moves):
@@ -188,8 +209,11 @@ def face_test(start, moves):
     assert vector(1, word) == [{}, {6: 1}, {}, {}, {}]
     assert face_rank(1, word) == 3
     assert lift_values(1, word)["proper periods"] == "all"
-    return {**out, "result": "nontrivial Jones-one knot at every proper period",
-            "closure start": "12", "closure word": word}
+    bridge = bridge_word(start, moves)
+    assert vector(0, bridge) == [{6: 1}, {}, {}, {}, {}]
+    return {**out, "result": "nontrivial Jones-one knots",
+            "periodic": {"start": "12", "word": word, "proper periods": "all"},
+            "three bridges": {"start": "11", "word": bridge, "close against": "22"}}
 
 
 def check_four_ends(start, moves):
@@ -412,6 +436,10 @@ def check_faces():
             assert (after == [{}, {6: 1}, {}, {}, {}]) == (not before[4])
             unchanged = not any(tl["multiply"](*meridians(1, word)[i:i+2]) for i in (0, 3))
             assert unchanged == (face_rank(start, moves) == 2)
+            if not before[4]:
+                for n in (1, -2):
+                    bridge = bridge_word(start, moves, n)
+                    assert vector(0, bridge) == [{6*n: 1}, {}, {}, {}, {}]
 
 
 def self_test():

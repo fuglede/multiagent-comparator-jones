@@ -15,6 +15,7 @@ from pathlib import Path
 import runpy
 
 rational = runpy.run_path(str(Path(__file__).with_name("jones-rational-kernel.py")))
+arrange = rational["tl"]["arrange"]
 inv, perm = rational["inverse"], rational["tl"]["permutation"]
 
 
@@ -82,22 +83,6 @@ def flatten(first, last):
 
 def from_braid(m, word):
     return inv(flatten(1, 2*m)) + word + flatten(2, 2*m-1)
-
-
-def arrange(first, pairs, order):
-    """Move adjacent pairs to the given order, optionally swapping ends."""
-    labels = [x for x in pairs]
-    word = []
-    for i, x in enumerate(order):
-        j = next(j for j in range(i, len(labels)) if x in labels[j])
-        while j > i:
-            a = first+2*(j-1)
-            word.extend((a+1, a, a+2, a+1))
-            labels[j-1], labels[j] = labels[j], labels[j-1]
-            j -= 1
-        if labels[i][0] != x:
-            word.append(first+2*i)
-    return tuple(word)
 
 
 def align(m, word):
