@@ -108,6 +108,11 @@ two-by-two matrix.
   [six tests on one copy](jones-singular-powers.md) decide if
   powers with a free closing braid can be unbounded. The double
   pairing excludes the unbounded case for rational tangles.
+* If the [same braid goes into every gap](jones-periodic-gap.md),
+  with \(a\ne0\), only periods two and three can work. Each
+  solution set is a finite union of points and lines. At three
+  a line for a rational tangle would already give a projective
+  bracket collision. The proof uses a cubic over a function field.
 * At every odd width at least three, a [stack of eight layers](jones-one-through-stacks.md)
   with one geometrically through string and incompressible faces
   gives a nontrivial knot whenever connected, with arbitrary
