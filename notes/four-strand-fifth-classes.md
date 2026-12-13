@@ -1,4 +1,8 @@
-# Writhe five requires at least three end runs modulo fifth powers
+# Writhe five requires at least four runs of each generator modulo fifth powers
+
+We give two finite image arguments. The first handles two end runs
+over a small field, and the [second](#three-runs-by-conjugates-in-the-kernel-of-folding)
+excludes three runs of any generator.
 
 **Theorem (paper proof with an exact finite field certificate).**
 Let a four-braid close to a knot with unit Jones polynomial.
@@ -94,4 +98,80 @@ Run the certificate with
 
 ```sh
 python3 scripts/four-strand-fifth-classes.py
+```
+
+## Three runs by conjugates in the kernel of folding
+
+**Stronger theorem.** At absolute writhe five the image cannot
+even be conjugate in \(\Gamma_5\) to
+\[
+                        g c^m h c^n k c^l                              \tag{3}
+\]
+with \(g,h,k\) arbitrary three-braids. Equivalently, set
+\(x=c a^{-1}\). Up to conjugation, writing the image as a
+product of powers of three-braid conjugates of \(x\) followed by
+an element of the three-strand subgroup requires **at least four**
+such powers.
+
+To see the equivalence, replace each \(c^m\) by \(x^m a^m\)
+and move all three-braid factors to the right, conjugating the
+powers as they pass. Conversely expand each conjugate power, collect
+the three-braid words between end powers and cycle the last piece
+to the start. In particular any representative needs at least four
+runs of each end generator with exponent nonzero modulo five.
+The middle generator has the same lower bound. After removing
+fifth powers, between successive middle runs all \(a,c\) letters
+commute, so each gap needs at most one \(c\) run. With no middle
+letters at all, combine the entire word in the commuting subgroup.
+
+Here is a second certificate which proves the stronger result
+directly. Keep the same generators and trace convention, but use
+\[
+                  y=110,\qquad P=\Phi_5(110)=147753211
+\]
+over \(\mathbb F_P\). Again the script checks primality,
+the order of \(y\) and the matrix fifth powers. In the standard
+three-dimensional block put \(H=\langle A,B\rangle,\ X=C A^{-1}\).
+We obtain the following small sets by closure under the two generators.
+
+* \(H\) has order 600. Writhe modulo five is determined by the
+  determinant, and the script tracks this residue and inverses
+  with every element. The subgroup \(H_0\) of residue zero has
+  order 120.
+* The orbit \(\mathcal X\) of \(X\) under \(H\)-conjugation has
+  120 elements. Every one of these comes from a word folding to
+  the identity.
+* Conjugation by \(A\) splits \(H_0\) into ten singletons and
+  22 orbits of size five.
+
+Now the standard matrix in (3) has the form
+\(U^m V^n W^l G\) for \(U,V,W\in\mathcal X,\ G\in H_0\)
+and its folded matrix is just the upper left two-by-two block
+of \(G\). We can take all three exponents nonzero modulo five.
+Any nonzero residue splits into two nonzero residues, so shortenings
+can be padded using identical neighboring conjugates. The empty
+product is also \(X X X^3\). Cycling the first factor to the end
+and moving \(G\) past it replaces \(U\) by \(GUG^{-1}\), still in
+\(\mathcal X\). Thus only 24 cyclic triples of residues are needed.
+Conjugate by \(H\) to make \(U=X\). Finally \(A\) centralizes
+\(X\), so use just the 32 orbit representatives for \(G\),
+allowing \(V,W\) to vary freely.
+
+For each triple, the [exact check](../scripts/four-strand-fifth-triples.py)
+pairs the entries of the matrices \(X^m V^n\) against the transposed
+entries of \(W^l G\). The forbidden dot product in each column is
+\[
+                 \frac{(1-y)(-y)^{-3}-(s^2+s-1)-G_{11}-G_{22}}{s+1}.
+\]
+The denominator is invertible. No column attains its target.
+The optional NumPy path uses signed 64-bit integers for the
+matrix products, with every dot product at most \(9(P-1)^2<2^{63}\).
+The standard-library path uses arbitrary-precision integers.
+Both compute the same finite pairings.
+
+Run either implementation with
+
+```sh
+python3 scripts/four-strand-fifth-triples.py
+python3 -S scripts/four-strand-fifth-triples.py
 ```

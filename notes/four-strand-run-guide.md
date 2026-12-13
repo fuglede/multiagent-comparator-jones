@@ -46,10 +46,10 @@ in this quotient, again without any run bound.
   killing all \(d\)-th powers of conjugate generators puts the image
   into the form \(g c^n\) up to conjugacy. At writhe five this is
   impossible at orders four and five and at all orders at least seven.
-* **At absolute writhe five each end has at least three runs
-  with exponents nonzero modulo five.** The
+* **At absolute writhe five each generator has at least four
+  runs with exponents nonzero modulo five.** The
   [finite field proof](four-strand-fifth-classes.md) excludes
-  every pair, even up to conjugacy modulo fifth powers.
+  even three runs, up to conjugacy modulo fifth powers.
   At least two runs must also survive modulo four by the
   [fourth-root derivative](four-strand-fourth-classes.md#a-single-end-run-modulo-fourth-powers).
   The [cube-root derivative](four-strand-cube-derivative.md)
@@ -135,7 +135,7 @@ set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
             consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar \
-            fourth-group fourth-classes fifth-classes
+            fourth-group fourth-classes fifth-classes fifth-triples
 do
     python3 "scripts/four-strand-$name.py"
 done
