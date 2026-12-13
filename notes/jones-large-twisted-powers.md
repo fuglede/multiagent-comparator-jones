@@ -266,3 +266,54 @@ within higher blocks. The proof does not identify this finite
 trace test with membership of a braid power in the common kernel.
 At width five that identification is available by the separate
 [Wronskian argument](five-strand-wronskian.md).
+
+## Smaller tests and Lean verification
+
+In the [finite test](#the-finite-test) one may replace the step
+\(N\) by its radical \(R=\prod_{p\mid N}p\). The powers tested
+are coprime to \(N\) in either case. The proof with \(R\)-th
+powers in place of \(N\)-th powers works because the coprimality
+conditions are identical. In fact one can test \(1+R\ell\) for
+**any** consecutive range of as many \(\ell\)'s as list entries.
+The distinct values \(\lambda\) are nonzero, so shifting the
+Vandermonde multiplies each column by a unit. Negative exponents
+can be replaced by positive opposites for the vanishing test.
+Under \(q\mapsto q^{-1}\) the spectrum is inverted by the cap
+pairing, as in the [five-strand duality argument](five-strand-wronskian.md#orders-and-reciprocal-spectra).
+The argument uses the gluing Gram matrix on the corresponding
+state space, with zero when gluing loses free ends. The extra
+entry \(t^r\) also inverts.
+
+When \(N\) is a power of a prime \(p\), put \(P(z)=\prod(1-xz)\)
+for each list including the extra entry in block one.
+The condition is simply \(P\in\mathbb C(q)[z^p]\).
+Indeed for \(P=\sum c_i z^i\) Newton's identities read
+\[
+             k c_k=-\sum_{j=1}^k c_{k-j}\sum_x x^j .
+\]
+If all the traces through the list length vanish away from
+multiples of \(p\), induction gives the same vanishing for the
+coefficients. The converse follows by solving for the last power
+sum, at **all** orders. It even suffices to check positive powers
+not divisible by \(p\) up to half the list length, rounded down.
+The list length is divisible by \(p\) since
+\((1+X)^N\equiv1+X^N\bmod p\) and the first list has length \(N\).
+By reciprocity \(c_{d-i}(q)=c_d(q)c_i(q^{-1})\) for a list of
+length \(d\), so the lower half of the coefficient tests implies
+the upper half.
+
+Two Lean modules cover the finite algebra on arbitrary eigenvalue
+lists.
+
+* [JonesPowerGroups](../Proofs/JonesPowerGroups.lean), theorem
+  `finite_progression`, proves each group sum vanishes from the
+  initial \(1+N\ell\) tests under multiplicative cancellation.
+  It eliminates one unwanted eigenvalue power at a time and
+  permits repetitions in the list.
+* [JonesPowerSums](../Proofs/JonesPowerSums.lean) proves Newton's
+  identity `newton` in a commutative ring and `finite_test` under
+  cancellation by positive integers. The step \(p\) here can
+  be any natural number.
+
+The representations, cyclotomic step, duality shortening,
+Wronskian argument, and topological conclusions are paper proofs.
