@@ -19,7 +19,9 @@ algebraic test still needs a tangle realizing it.
   for \(g>0\). Its support in independent weights is precisely
   the bridgeless edge sets. Two geometric erasures on the
   signed Gauss word suffice for detection if they leave
-  interlacement rank at most two.
+  interlacement rank at most two. The [subspace expansion](jones-subspace.md)
+  gives closed coefficients, a genus bound on isolated
+  solutions and a necessary even multiplicity test for families.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The

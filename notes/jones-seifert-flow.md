@@ -15,7 +15,8 @@ polynomials have degree at most \(2g\) in the squared loop
 value. Their constant terms have a prescribed sign and a
 combinatorial interpretation. This gives another way to approach
 [the twist loci](jones-twist-loci.md), including individual
-Jones-one points.
+Jones-one points. A [second formula](jones-subspace.md) gives
+explicit coefficients by summing over binary subspaces.
 
 The use of a signed interlacement graph for the Jones polynomial
 has precedent in [Traldi and Zulli](https://arxiv.org/abs/0808.3392)
