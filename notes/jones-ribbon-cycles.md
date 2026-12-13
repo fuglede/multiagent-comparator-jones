@@ -360,6 +360,10 @@ presence of a self-piercing gives \(s=1\), where the linear
 coefficient is always zero. Neither difficulty is excluded
 by the reduction to ribbon knots.
 
+The [loopless cut version](jones-ribbon-cuts.md) deals with
+individual piercings in place of leaves. It has a new exceptional
+case, two cuts whose chosen sides cover the disk.
+
 ## Small checks
 
 ~~~sh
