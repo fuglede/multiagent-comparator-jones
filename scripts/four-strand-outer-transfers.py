@@ -59,6 +59,25 @@ def trace(rows):
     return add(*(row[i] for i, row in enumerate(rows)))
 
 
+def check_reversal(word, m, l, denominator):
+    """Verify both off-diagonal ratios and their derivative in the fold."""
+    matrix = burau(word, 3)
+    den = {0: 1, 1: -1}
+    x, h, z = [add(row[0], times(den, row[1]), shift(row[2], 1, -1)) for row in matrix]
+    h1 = add(times(den, matrix[0][0]), shift(matrix[1][0], 0, -1))
+    h2 = add(times(den, matrix[2][2]), shift(matrix[1][2], 1))
+    assert h1 == shift(h2, m)
+    numerator = {l-i: v for i, v in denominator.items()}
+    factor = times(numerator, {0: 1, 2: 1})
+    assert times(denominator, add(times(den, x), shift(h, 0, -1))) == shift(
+        times(factor, matrix[1][2]), m)
+    assert times(denominator, add(times(den, z), shift(h, 1))) == times(factor, matrix[1][0])
+    (p, _), (r, s) = [[sum(f.values()) for f in row] for row in burau(word, 2)]
+    value = sum(denominator.values())
+    derivative = sum(i*v for i, v in denominator.items())
+    assert (p-s)*value == r*((m+2*l)*value - 4*derivative)
+
+
 def polynomial_test(word, fold, writhe):
     matrix = burau(word, 3)
     den = {0: 1, 1: -1}
@@ -205,6 +224,10 @@ def self_test():
     assert 0 in analyze("abc")["Jones one"]
     assert analyze("abcabc")["Jones one"] == []
     assert analyze("b")["Jones one"] == [-1, 1]
+    check_reversal("aCb", 2, -1, {0: 1})
+    check_reversal(expand("av"), 3, -3, {0: 1})
+    # Equal nonunit Jones. This case genuinely needs a denominator.
+    check_reversal("abacBBaaccb", 1, 3, {0: 1, 1: 1, 2: 2, 3: 1})
 
     tl = runpy.run_path(str(Path(__file__).with_name("jones-power-test.py")))
 
