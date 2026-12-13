@@ -37,6 +37,28 @@ def cycle_length(p):
     return count
 
 
+def linking(p, word):
+    """Pairwise linking numbers of b^N, indexed by cyclic distance."""
+    n = len(p)
+    position = [0] * n
+    j = 0
+    for i in range(n):
+        position[j] = i
+        j = p[j]
+    strands = list(range(n))
+    totals = [0] * (n // 2 + 1)
+    for c in word:
+        i = abs(c) - 1
+        a, b = strands[i:i + 2]
+        d = abs(position[a] - position[b])
+        totals[min(d, n - d)] += 1 if c > 0 else -1
+        strands[i], strands[i + 1] = b, a
+    for h in range(1, (n + 1) // 2):
+        assert totals[h] % 2 == 0
+        totals[h] //= 2
+    return totals[1:]
+
+
 def states(n, j):
     """Match each closing endpoint to the last available opening endpoint."""
     for closes in combinations(range(n), j):
@@ -162,12 +184,17 @@ def free_action(n, word, repeats=1):
 def check(n, word):
     if n < 2 or any(not 1 <= abs(c) < n for c in word):
         raise ValueError("use at least two strands and indices from 1 to strands-1")
-    if cycle_length(permutation(n, word)) != n:
+    p = permutation(n, word)
+    if cycle_length(p) != n:
         return {"result": "fails large-power test", "reason": "permutation has multiple cycles"}
     w = sum(1 if i > 0 else -1 for i in word)
     r, rem = divmod(w, n - 1)
     if rem or gcd(r, n) != 1:
         return {"result": "fails large-power test", "reason": "base writhe", "writhe": w}
+    for h, value in enumerate(linking(p, word), 1):
+        if value != r:
+            return {"result": "fails large-power test", "reason": "linking number",
+                    "distance": h, "actual": value, "expected": r}
 
     checked = {}
     for j in range(1, n // 2 + 1):
@@ -210,7 +237,15 @@ def self_test():
             size = comb(n, j) - comb(n, j - 1)
             shift = 2 * j * (n - j + 1)
             assert dict(traces(n, j, rot, (n,)))[n] == {shift: size}
-    assert check(4, (1, 2, 2, 2, 3, -2, -2))["block"] == 1
+    base = (1, 2, 2, 2, 3, -2, -2)
+    assert check(4, base)["reason"] == "linking number"
+    for n, word in [(4, base), (5, rotation(5) + (1, 1, -3, -3)),
+                    (6, rotation(6) + (1, 1, 3, 3, -2, -2))]:
+        total = 0
+        for j, lk in enumerate(linking(permutation(n, word), word), 1):
+            trace = dict(traces(n, j, word, (1,)))[1]
+            total += sum(e * c for e, c in trace.items())
+            assert total == -2 * lk
     # Insertion from Proofs/FiveStrandBigelowInsertion.lean. Both Burau
     # traces pass. The other block must distinguish the insertion.
     u = (-3, 2, 1, 1, 2, 4, 4, 4, 3, 2)

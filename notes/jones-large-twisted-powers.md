@@ -330,8 +330,8 @@ python3 -S scripts/jones-power-test.py 4 1 2 2 2 3 -2 -2
 python3 -S scripts/jones-power-test.py --self-test
 ```
 
-The first base passes and is periodic. The second fails in block
-one at \(k=1\), even though this base itself closes to an unknot
+The first base passes and is periodic. The second fails the [linking test](jones-power-linking.md) at
+distance one, even though this base itself closes to an unknot
 by destabilizing the conjugated third crossing. A failed test
 rules out the **large twisted powers**. It makes no claim about
 a small exponent.
