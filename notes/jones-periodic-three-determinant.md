@@ -165,3 +165,21 @@ monic division after a monomial shift.
 Finally if \(1-b+c=0\), the eigenvalues are \(1,c\).
 Then \(c^n=-(t+t^{-1})a^n\). The two simple zeros of
 \(t+t^{-1}\) force \(a=c=0\) and thus \(b=1\).
+
+## Lean verification
+
+[Lean](../Proofs/JonesPeriodicDeterminant.lean) proves
+`Jones.Periodic.scalar_zero` directly from the integer recurrence,
+(5), and \(p\mid x\). Its proof even works for arbitrary \(p\ge2\).
+After extracting \(y-2x=\pm1\), change the signs of both \(x,y\)
+if needed, allowing either sign on the right. For \(p\ge3\) the
+checked quadratic expansion is
+\[
+ P_p(1+2x,x^2)-2x^p =
+                  1+2px+p(2p-3)x^2+O(x^3)
+\]
+with integral remainder. Substituting \(x=ph\) gives
+\(1+p^2 h(2+ps)\) for an integer \(s\). The negative target is
+impossible modulo \(p\), and the positive target forces \(h=0\).
+The doubled-tangle identity and the derivation of the arithmetic
+hypotheses are paper proofs.

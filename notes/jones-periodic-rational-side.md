@@ -214,3 +214,11 @@ on fixed examples by computing the scalar before the basis change
 on all five crossingless states, then comparing with the
 two-dimensional braid matrices. These checks are independent of
 the general proof.
+
+[Lean](../Proofs/JonesPeriodicSpan.lean) checks the general exclusion
+at \(l\ge2\) by tracking both Laurent coefficients of the lower row,
+their values at one, and their common support interval. With row
+\((x,z)\) just before the last inverse lower shear, \(P_V\) is
+\(x+y^{-1}z\). The theorem `incompatible` rules out (3) for
+any shift and sign and any modulus \(p>1\). The reduction to this
+shear word, the tangle arguments and the small cases are paper proofs.
