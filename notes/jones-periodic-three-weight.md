@@ -191,3 +191,31 @@ cancel. Thus \(a=\mu=0\) and \(\lambda=1\), as required.
 
 In particular the [period checker](../scripts/jones-periodic-three.py)
 needs just the base data and the two small trace recurrences.
+
+## Lean verification of the first-weight obstruction
+
+[The Lean module](../Proofs/JonesPeriodicWeight.lean) gives an
+alternative to the root argument for \(p\ge5\). Set
+\(E=uY\,d/dY\), \(D=C_0^m\) and \(h=-(p-3)/2\) in the residue field.
+The two possible sources of each monomial in (4) imply
+\(F+EF=0\) by (5). Write \(F=D+hD^2+D^3 Q\).
+First \(D\mid ED\), by reduction of this last differential equation
+modulo \(D\). Then \(D^2\mid D+ED\), by using \(D\mid ED\) in
+the quadratic term. Since \(\deg ED\le\deg D\), we have \(ED=-D\).
+Substitution gives \(D^2(-h+D(EQ-2Q))=0\), impossible since
+\(D\) has positive degree and \(h\) is a nonzero constant.
+
+The checked statements use a commutative ring with polynomial
+degree and derivation rules as explicit hypotheses.
+
+* `first_weight` proves the Euler equation from the two integer
+  systems for the sources of a list of terms.
+* `no_large_prime` combines this with the degree argument.
+* `no_power` excludes a nonzero \(p\)-th power in the Euler equation.
+* `odd_factor` excludes (6) directly from the quadratic trace
+  recurrence, including the factor \(B_0\) and the linear coefficient.
+
+The construction of the weighted reductions from (1), their
+polynomial interpretation, and the knot implications are paper
+proofs. The module checks the algebraic contradictions at those
+reductions.
