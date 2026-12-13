@@ -30,6 +30,11 @@ The Jones value and Alexander determinant derivative leave
 [two conjugacy classes per writhe](four-strand-fourth-classes.md)
 in this quotient, again without any run bound.
 
+At absolute writhe five the [fifth-root spectrum](four-strand-fifth-spectrum.md)
+forces the folded matrix to equal \(-I\) at every primitive fifth
+root of \(y=-t\). In particular the integral fold at \(t=-1\) is
+\(-I\) modulo five and its trace is \(-2\) modulo 25.
+
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
   arbitrary length between the two occurrences. It combines
@@ -135,7 +140,7 @@ set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
             consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar \
-            fourth-group fourth-classes fifth-classes fifth-triples
+            fourth-group fourth-classes fifth-classes fifth-triples fifth-spectrum
 do
     python3 "scripts/four-strand-$name.py"
 done
