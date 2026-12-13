@@ -347,3 +347,15 @@ It derives the required writhe arithmetic and concludes that
 both spreads vanish. The construction of the data and the
 Wronskian estimates are paper proofs. The matrix and braid
 conclusions above are also outside this Lean statement.
+
+## Nonperiodic bases
+
+The [general nontriviality bound](jones-large-twisted-powers.md#certifying-nontriviality)
+also applies here for every \(n>150\). Indeed the zero-spread
+Burau spectrum of \(b\) has the nontrivial fifth roots times
+\(t^{w/4}\). The reduced denominator of \(w/4\) divides five,
+since continuation around zero preserves this spectrum and thus
+multiplies the phases by a fifth root. Hence \(r=w/4\) is integral
+and \(nr+5m=\epsilon\) in the original signs. Consequently any
+nonperiodic base passing (1) at \(n>150\) already gives a
+counterexample of braid index five.
