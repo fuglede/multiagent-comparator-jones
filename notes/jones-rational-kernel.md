@@ -151,6 +151,18 @@ less than \(d\). The substitution takes \((y_i)_s\) to
 already used. Hence no new cancellation occurs. This proves
 the required distinction without trying successive fillings.
 
+**Lean scope.** [JonesRationalKernel.lean](../Proofs/JonesRationalKernel.lean)
+proves this word separation directly for the equivalence generated
+by free cancellations and insertions. In the source label each
+\(x_i\) untagged and \(y_i\) tagged with the same index, and
+give \(a\) a separate untagged index. The theorem
+`Jones.RationalKernel.separates` handles two words in one
+exponent interval, by decoding the displaced letters at heights
+below its lower end. The theorem `Jones.RationalKernel.survives`
+computes the interval and twist count for a single word.
+The identifications of the groups, the topology and the Jones
+representation argument remain paper proofs.
+
 The two rational tangles have projectively equal bracket. The
 [finite closure theorem](jones-rational-tangle-detection.md)
 therefore gives the asserted knots. Undoing the preparation
