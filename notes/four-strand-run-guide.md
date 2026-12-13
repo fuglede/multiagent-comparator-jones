@@ -47,6 +47,11 @@ The Jones value and Alexander determinant derivative leave
 [two conjugacy classes per writhe](four-strand-fourth-classes.md)
 in this quotient, again without any run bound.
 
+* **In the three parabolic folded cases, at least five alternating
+  blocks are needed.** The [disk stabilizer normal form](four-strand-parabolic-blocks.md)
+  covers every braid in those cases. A block can contain arbitrarily
+  many signed powers. The [Lean coefficient argument](../Proofs/FourStrandParabolicBlocks.lean)
+  rules out simultaneous cancellation at both ends for three blocks.
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
   arbitrary length between the two occurrences. It combines
