@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""All proper cyclic lifts giving a Jones-one knot, for one six-end tangle.
+"""Find all Jones-one and all trivial proper cyclic lifts of one six-end tangle.
 
 Number ends clockwise from top left (1,2,3 across top, 4,5,6 right to
 left across bottom). Apply signed adjacent twists in the supplied order,
@@ -92,6 +92,73 @@ def minus_one(poly):
     return sum(v*(-1)**(i % 2) for i, v in poly.items())
 
 
+def meridians(start, moves):
+    """Images of the six ordered boundary meridians in the tangle group."""
+    images = [None]*6
+    label = 0
+    for i, j in enumerate(basis[start]):
+        if i < j:
+            label += 1
+            images[i], images[j] = (label,), (-label,)
+    multiply, inverse = tl["multiply"], tl["inverse"]
+    for c in moves:
+        i = abs(c)-1
+        x, y = images[i:i+2]
+        if c > 0:
+            images[i], images[i+1] = y, multiply(inverse(y), x, y)
+        else:
+            images[i], images[i+1] = multiply(x, y, inverse(x)), x
+    assert not multiply(*images)
+    return images
+
+
+def subgroup_rank(words):
+    """Fold a bouquet of labeled loops, maintaining both edge orientations."""
+    parent = [0]
+    outgoing = [{}]
+
+    def find(v):
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+
+    def edge(v, letter, w):
+        # A conflicting label forces identification of the two targets.
+        pending = [(v, letter, w)]
+        while pending:
+            v, letter, w = pending.pop()
+            v, w = find(v), find(w)
+            existing = find(outgoing[v].setdefault(letter, w))
+            if existing != w:
+                parent[w] = existing
+                pending.extend((existing, key, z) for key, z in outgoing[w].items())
+                outgoing[w].clear()
+
+    for word in words:
+        v = 0
+        for i, letter in enumerate(word):
+            w = 0
+            if i+1 < len(word):
+                w = len(parent)
+                parent.append(w)
+                outgoing.append({})
+            edge(v, letter, w)
+            edge(w, -letter, v)
+            v = w
+    half_edges = sum(map(len, outgoing))
+    vertices = sum(i == p for i, p in enumerate(parent))
+    assert half_edges % 2 == 0
+    return half_edges//2 - vertices + 1
+
+
+def face_rank(start, moves):
+    images = meridians(start, moves)
+    rank = subgroup_rank(images[:3])
+    assert rank == subgroup_rank(images[3:]) and rank in (2, 3)
+    return rank
+
+
 def check_four_ends(start, moves):
     """Split off final moves on the separate triples if all others use ends 1..4."""
     split = max((i+1 for i, g in enumerate(moves) if abs(g) == 3), default=0)
@@ -116,9 +183,11 @@ def periods(start, moves):
     result = lift_values(start, moves)
     if result["proper periods"]:
         test = check_four_ends(start, moves)
-        if test is not None:
-            result.update(test)
-            result["unknot periods"] = result["proper periods"] if test["split"] else []
+        if test is None:
+            rank = face_rank(start, moves)
+            test = {"split": rank == 2, "face rank": rank}
+        result.update(test)
+        result["unknot periods"] = result["proper periods"] if test["split"] else []
     else:
         result["unknot periods"] = []
     return result
@@ -246,12 +315,33 @@ def check_blocks():
         assert [add(times(delta, u), v, a), add(times(delta, w), z)] == column(word, 2)
         test = check_four_ends(3, moves)
         assert test["split"] == (not a and times(u, z) == times(v, w))
+        for start in range(5):
+            assert check_four_ends(start, moves)["split"] == (face_rank(start, moves) == 2)
     assert check_four_ends(3, (4, 3)) is None
     assert periods(3, (-1, -2))["unknot periods"] == "all"
     assert not check_four_ends(3, (3,))["split"]
 
 
+def check_faces():
+    # A generating triple with a redundant conjugate, and one with no redundancy.
+    assert subgroup_rank([(1,), (2, -1, -2), (2,)]) == 2
+    assert subgroup_rank([(1,), (2, -1, -2), (3,)]) == 3
+    assert subgroup_rank([(1, 2), (-2, -1), (), (1, 2, 1, 2)]) == 1
+    assert subgroup_rank([(), ()]) == 0
+    for start in range(5):
+        for moves in ((1, -2, 3, 4, -5, -3), (4, 3, 2, -1, 3, -5, 2, -3)):
+            images = meridians(start, moves)
+            assert subgroup_rank(images) == 3
+            assert meridians(start, moves+tl["inverse"](moves)) == meridians(start, ())
+            assert face_rank(start, moves) == face_rank(start, tuple(-x for x in moves))
+    assert face_rank(4, (4, 3)) == 2
+    assert face_rank(4, (5, 3)) == 3
+    result = periods(1, (4, 3, 4, -3, -4, -3))
+    assert result["face rank"] == 2 and result["unknot periods"] == "all"
+
+
 def self_test():
+    check_faces()
     check_blocks()
     check_side_word()
     check_triples()
@@ -271,7 +361,7 @@ def self_test():
         if "a" in original:
             for field in ("a", "b", "c"):
                 assert original[field] == {-i: x for i, x in mirror[field].items()}
-    print("Triple twists, side attachments, winding, determinant and mirror checks passed.")
+    print("Face ranks, four ends, triple twists, side attachments, winding, determinant and mirrors passed.")
 
 
 def main():
