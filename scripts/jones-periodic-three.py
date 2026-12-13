@@ -14,6 +14,7 @@ at position 2, both rows read left to right. See notes/jones-periodic-three.md.
 
 import argparse
 import json
+from math import factorial
 from pathlib import Path
 import runpy
 
@@ -309,6 +310,37 @@ def check_triples():
             assert (dot(a, -1), dot(b, -1), dot(c, -1)) == (0, 24, 24)
 
 
+def check_higher_orders():
+    # Euler derivatives at q=i, with no floating-point evaluation.
+    def jet(poly, degree):
+        return tuple(sum(c*i**degree*(-1)**((i//2) % 2)
+                         for i, c in poly.items() if i % 2 == r) for r in (0, 1))
+
+    inv = tl["inverse"]
+    z = (1, 2)*6
+    g = (2, 3)+z+(-3, -2)
+    dd = times(delta, delta)
+    for r in range(1, 4):
+        # Conjugators g and its mirror. The second exponent is twice the first.
+        pair = (g, tuple(-x for x in g))
+        word = ()
+        square = 0
+        for k, h in enumerate(pair, 1):
+            p = vector(1, h)[4]
+            assert all(jet(p, l) == (0, 0) for l in range(r))
+            u, v = jet(p, r)
+            assert u*u+v*v == (factorial(r)*12**r)**2
+            square += k*12**(2*r)
+            word += h+z*k+inv(h)
+        x, y, v, w, a = vector(1, word)
+        # Pair against m_12 and remove the common q^36.
+        pairing = add(a, times(delta, add(x, w)), times(dd, y), v)
+        change = sub(shift(pairing, -36), dd)
+        assert all(jet(change, l) == (0, 0) for l in range(2*r+1))
+        assert jet(change, 2*r+1) == (24*(-1)**r*factorial(2*r+1)*square, 0)
+        g = g+z+inv(g)+inv(z)
+
+
 def check_side_word():
     j = (1, 2)*3
     # Compare as products in the four-strand group, before acting on diagrams.
@@ -383,6 +415,7 @@ def check_faces():
 
 
 def self_test():
+    check_higher_orders()
     check_faces()
     check_blocks()
     check_side_word()
