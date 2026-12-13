@@ -416,3 +416,11 @@ exponent \(k\). Empty lists encode zero. The tail parameter is
   function to the unknot's. The reduction of general parabolic folds
   to these indexed words and the short-word corollary are outside
   the Lean statements.
+
+## Further restriction
+
+The [three-state expansion](four-strand-parabolic-spacing.md)
+sharpens the extreme term test above. If every jump has magnitude
+at least three, a solution requires nearby groups of monotone unit
+powers of the same sign, for **both** signs. In particular jumps
+all of magnitude at least four are impossible.
