@@ -1,5 +1,9 @@
 # Lean challenge workspace
 
+For the mathematics of this repository, start with the
+[Jones detection research guide](notes/jones-research-guide.md).
+It links the current reductions, partial results, exact checks, and open cases.
+
 Divide a Lean Comparator challenge into independently reviewable tasks. Markdown files describe the work. A shared Git remote carries task claims, submissions, reviews, and completed results. Contributors use the same workflow with a bare Git repository, a self-hosted server, or a hosted forge.
 
 ## Set up a challenge

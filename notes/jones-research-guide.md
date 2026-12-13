@@ -1,0 +1,162 @@
+# Jones detection research guide
+
+**Status.** The [general question](../Challenge.lean) is open here.
+There is no certified nontrivial knot with Jones polynomial one
+and no proof of detection in all braid groups. This guide connects
+several routes through the notes and gives the precise gaps between
+the partial results and a solution.
+
+The mathematical results linked below are paper arguments unless a
+Lean statement is identified. A test that gives Jones one still needs
+a topological argument for nontriviality. A matrix satisfying an
+algebraic test still needs a tangle realizing it.
+
+## Where the full question enters
+
+* **Arbitrary knots.** The [Torelli normal form](jones-torelli.md)
+  puts every determinant-one knot with at most \(m\) bridges on two
+  fixed elementary matchings, using the braid Torelli group on
+  \(2m-1\) ends. It preserves the bridge bound. One may use products
+  of conjugates of squared full twists on three and five ends.
+  At three bridges only triples are needed. Both signs and
+  arbitrarily many different conjugators have to be allowed.
+* **A fixed tangle target.** Fix any rational \(m\)-string tangle
+  \(R\), \(m\ge2\). Detection is [equivalent](jones-rational-tangle-detection.md)
+  to recognizing \(R\) among **all** tangles by its bracket up
+  to a signed monomial. Any failure yields a counterexample at
+  any prescribed rotational period \(n>1\) using a fixed list of
+  \(m(m-1)\) closures. Restricting the competing tangles to rational
+  ones gives a smaller problem.
+* **A possible disproof.** A noncentral braid acting by a scalar
+  on [one specified Jones block](jones-rational-kernel.md) at any
+  width \(N\ge4\) would give counterexamples through rational
+  tangles. Use one free end for odd \(N\) and two for even \(N\).
+  The converse implication from a knot counterexample to a braid
+  kernel element is not established in general.
+
+## One coefficient on six ends
+
+The [six-end reduction](jones-zero-through.md) gives a concrete
+way to pursue a disproof. Write a rational three-string tangle
+as a boundary braid applied to a crossingless matching. Use three
+top and three bottom ends. Compute just the coefficient \(a\)
+of the matching with three straight through strands.
+
+* If \(a=0\) and the top three meridians generate a subgroup
+  of rank **three** in the tangle exterior, the construction
+  gives nontrivial Jones-one knots. The [rank algorithm](jones-periodic-face-rank.md)
+  uses folding in a free group. The [bridge twist version](jones-triple-twist.md#one-twist-on-an-unknot-bridge-sphere)
+  would even give ordinary three-bridge counterexamples.
+* Proving the rank is always **two** when \(a=0\) would establish
+  projective bracket injectivity for rational three-string tangles
+  and detection for their cyclic closures at every period \(n\ge4\).
+  This implication is still open. In a [four-moving-end class](jones-periodic-four-ends.md)
+  the corresponding question is equivalent to four-strand Burau
+  faithfulness.
+* For [one rational side attachment](jones-periodic-rational-side.md)
+  and for [arbitrary words in a side crossing and a triple twist](jones-periodic-side-words.md),
+  detection holds at **every** period greater than one.
+
+Test an input in execution order with the following commands.
+The first tests the coefficient and face, even when the ordinary
+closure is disconnected. The second computes all proper periods.
+
+~~~sh
+python3 -S scripts/jones-periodic-three.py --face --start 12 4 3 4
+python3 -S scripts/jones-periodic-three.py --start 12 3 2 -3 -2
+~~~
+
+## Why one period can control the base
+
+A radial cut of an annular knot gives a tangle. Stacking \(n\)
+copies and closing is its cyclic lift. Bracket block traces of
+the \(n\)-th powers give the [annular bracket](jones-periodic-traces.md#the-annular-trace).
+The core polynomial is just \(z\), one essential circle.
+
+| Hypothesis on a Jones-one lift | What follows |
+|---|---|
+| Any proper period | [Winding congruences](jones-periodic-annulus.md) exclude even winding and all ordinary proper braid powers at even width. |
+| Three intersections | The [prime weight proof](jones-periodic-three-weight.md) gives the core polynomial for all lifts as soon as \(n\ge4\). The set of proper Jones-one knot periods can only be empty, \(\{2\}\), \(\{3\}\), or all. Formal scalar solutions exist at two and three. |
+| Odd width \(2r+1\) | The [annular determinant norm](jones-annular-determinant.md) gives all quotient determinants and a polynomial identity at \(t=-1\). Core specialization forces the block powers to stabilize after \(r\) copies for \(r\ge1\). |
+| Few nonzero eigenvalues | The [prime power extension](jones-periodic-sparse-spectra.md) recovers the full base spectra if some prime power divisor of \(n\ge4\) exceeds \(r\). |
+| Arbitrary odd width, sufficiently long period | The [Wronskian argument](jones-periodic-traces.md) forces the lift's entire annular bracket to be the core polynomial. A separate divisibility criterion forces the base spectra. |
+
+The [disk argument](jones-periodic-traces.md#repeated-tangles-and-annular-jones-detection)
+shows why the missing geometric step matters. A trivial proper
+lift forces the pattern to be an actual core. A noncore pattern
+whose block spectra equal those of a core would disprove detection.
+
+## Allowing braids between layers
+
+At width three, write \(M\) for the other bracket block, a
+two-by-two matrix.
+
+* If \(a=0\), [all closing braids](jones-zero-through-closures.md)
+  giving Jones one can be found from four Laurent coefficients.
+  With \(\det M\ne0\) one successful braid would suffice for a
+  disproof by varying the central power. The [power bound](jones-zero-through-powers.md)
+  permits a different braid at every repetition. These tests
+  exclude the clipped five-braid commutator examples in those notes.
+* If also \(\det M=0\) and the reflected double has the pairing
+  of a matching, the [Farey graph calculation](jones-rank-one-farey.md)
+  separates every gap independently in a stack. The single-braid
+  case would force a nontriviality certificate upon repetition.
+  The example obtained from Lee's matrix realizes the algebraic
+  case only. A [short group argument](jones-burau-deviating-rank.md)
+  concerns the rank of Lee's deviating subgroup.
+* If \(a\ne0\) but \(a\) vanishes at **Jones variable \(t=-1\)**,
+  [six tests on one copy](jones-singular-powers.md) decide if
+  powers with a free closing braid can be unbounded. The double
+  pairing excludes the unbounded case for rational tangles.
+* At every odd width at least three, a [stack of eight layers](jones-one-through-stacks.md)
+  with one geometrically through string and incompressible faces
+  gives a nontrivial knot whenever connected, with arbitrary
+  braids in the gaps. The layers need not repeat.
+
+## Words of twists and ordinary braids
+
+The [twist locus algorithm](jones-twist-loci.md) gives all
+Jones-one exponent tuples on a **fixed** template of full twists
+as a finite union of integral affine lattices. It does not bound
+template length. At six ends the [two-circle length theorem](jones-two-triple-length.md)
+does so for arbitrary words in squared twists about two circles
+with distinct partitions, except when every word works.
+The [orbit descent](jones-two-triple-orbit.md) treats the
+coefficient-zero and stabilizer questions even for single twists.
+
+Further tests use [one sign on a bracket ray](jones-positive-boundary-twists.md),
+[additive derivatives](jones-triple-product.md), [returns to a fixed triple](jones-triple-returns.md),
+and [large twists at arbitrary width](jones-width-shell.md).
+The return theorem detects all nonidentity elements in a free
+subgroup that normally generates the relevant three-bridge group.
+The closing polynomial can change under conjugation, so normal
+generation alone does not suffice.
+
+For ordinary braids see the [four-strand guide](four-strand-run-guide.md),
+[full-twisted powers](jones-large-twisted-powers.md), and
+[several repeated pieces](jones-repeated-pieces.md).
+The four-strand results include the [half-twist centralizer](four-strand-centralizer.md),
+[parabolic windows](four-strand-parabolic-window.md),
+[separated indices](four-strand-parabolic-gaps.md), and
+[arbitrary triple twists before a signed Coxeter word](four-strand-triple-coxeter.md).
+
+## Verification boundary
+
+The Lean modules prove specific algebraic steps. For example
+[prime weights](../Proofs/JonesPeriodicWeight.lean) checks the
+contradictions after reduction, [two signatures](../Proofs/JonesSingularNorm.lean)
+checks the norm inequality, and [annular winding](../Proofs/JonesAnnularWinding.lean)
+checks the integer congruence argument. The linked notes specify
+the remaining inputs. None is a Comparator proof of the general
+statement.
+
+These short exact checks use fixed examples and require only
+Python's standard library.
+
+~~~sh
+python3 -S scripts/jones-periodic-three.py --self-test
+python3 -S scripts/jones-annular-determinant.py --self-test
+python3 -S scripts/jones-rank-one-farey.py --self-test
+python3 -S scripts/jones-singular-powers.py --self-test
+python3 -S scripts/jones-zero-through-powers.py
+~~~
