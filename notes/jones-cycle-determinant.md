@@ -5,6 +5,10 @@ with any number of layers. Here is a second detection theorem. It
 works even when different shortest cycles cancel in the expansion
 at \(+1\).
 
+The [ribbon version](jones-ribbon-cycles.md) allows arbitrary band
+knotting. It derives another determinant formula from a Seifert
+matrix and gives examples with Alexander polynomial one.
+
 **Theorem (paper proof).** Suppose every twist power is even,
 there is a directed cycle, and the shortest cycle length \(s\)
 is at least two. If the products of twist powers on all shortest

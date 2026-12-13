@@ -13,6 +13,12 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **Ribbon knots.** A knot summed with its mirror reduces detection
+  to [a star of disks and bands](jones-ribbon-cycles.md). The first
+  possible Jones difference is a sum on directed cycles. Changing
+  the order of the bands can isolate individual products while
+  preserving the Alexander polynomial. The original order can have
+  cancellations and self-piercings require more than the linear term.
 * **Arbitrary knots.** The [Torelli normal form](jones-torelli.md)
   puts every determinant-one knot with at most \(m\) bridges on two
   fixed elementary matchings, using the braid Torelli group on
