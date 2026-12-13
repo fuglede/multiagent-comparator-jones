@@ -13,6 +13,13 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **A counterexample test for a single polynomial identity.**
+  A Jones-one line of antiparallel twist totals that moves
+  a spanning set of binary labels gives nontrivial knots at
+  all but finitely many parameters. The [crossing circle
+  theorem](jones-parallel-circles.md) also handles partial
+  support by polynomial reductions. No line meeting the
+  counterexample test is known here.
 * **A decision procedure for each canonical genus bound.**
   The [unknot parameters](jones-unknot-loci.md) of any fixed
   twist family form an effective finite union of rational

@@ -227,7 +227,10 @@ the totals determine the knot type.
 
 Consequently any counterexample outside (4) persists along
 a line even after any finite list of exceptional parameters
-is excluded. The tests do **not** preclude a family all of
+is excluded. For a line moving a spanning set of labels the
+[crossing circle argument](jones-parallel-circles.md) now
+forces nontriviality at all but finitely many parameters.
+In general the tests do **not** preclude a family all of
 whose knots are unknots. Nor does an infinite list of parameters
 mean infinitely many distinct knot types.
 

@@ -28,6 +28,10 @@ decomposition and can have very large finite branching.
 No search over a presumed range of twist lengths, or bound
 on canonical genus for the general detection problem, is used.
 
+For algebraically split twisting circles the [parallel circle
+theorem](jones-parallel-circles.md) gives a stronger description
+of maximal families and a polynomial counterexample criterion.
+
 ## Arithmetic of slopes
 
 [Lean](../Proofs/JonesUnknotLoci.lean) checks the shear
