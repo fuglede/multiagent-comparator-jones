@@ -174,3 +174,5 @@ The product assumption is used in (2). For deeper trees a turn
 of a product can acquire new leading cancellations in individual
 channels. The argument does not assume that such a turned product
 still has the degree profile of a rational tangle.
+The [Gaussian specialization](jones-handcuff-gaussian.md)
+handles arbitrary depths using a different estimate.

@@ -25,9 +25,9 @@ algebraic test still needs a tangle realizing it.
   [handcuff graph](jones-handcuff.md) with vanishing bracket in
   color two would give nontrivial Jones-one ribbon knots with
   Alexander polynomial one. Its two loops must have linking number
-  zero. The [fusion argument](jones-handcuff-rational.md) excludes
-  rational exterior tangles, and a [two-sided degree comparison](jones-handcuff-sums.md)
-  excludes sums of proper rational tangles with any boundary change.
+  zero. The [Gaussian test](jones-handcuff-gaussian.md) excludes
+  every arborescent exterior tangle. It gives a sufficient inequality
+  for more general tangles as well.
   A fixed two-string tangle has
   [at most two zero slopes](jones-handcuff-slopes.md), and two
   would suffice for a counterexample. No such graph has been

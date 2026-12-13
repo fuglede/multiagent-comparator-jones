@@ -41,8 +41,8 @@ this **single fixed coloring detects splitting of handcuff
 graphs**. The implication proved here runs from a nonsplit zero
 to a counterexample. No such zero is claimed. In fact a
 necessary condition is that the two loops have linking number
-zero. The [rational tangle theorem](jones-handcuff-rational.md)
-excludes all rational exteriors, even with local knots added.
+zero. The [Gaussian test](jones-handcuff-gaussian.md) excludes
+all arborescent exteriors, even with local knots added.
 For an [arbitrary two-string tangle](jones-handcuff-slopes.md)
 at most two rational tests can vanish. Two would already suffice
 for a counterexample.
