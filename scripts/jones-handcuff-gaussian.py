@@ -9,7 +9,7 @@ A sum is horizontal. The remaining operations are ["turn",piece] and
 
 import argparse
 from fractions import Fraction
-from math import gcd, isqrt
+from math import gcd
 import json
 
 
@@ -107,12 +107,22 @@ def undo(slope, powers):
     return slope
 
 
-def locate(data):
-    """The unique possible slope on the tangle side, or None.
+def residues(data):
+    return tuple(tuple(entry % 4 for entry in coord) for coord in data)
 
-    The bounded final step only tests reduced fractions with denominator
-    below 40. An answer is a zero at i, not necessarily a generic zero.
+
+pairings = {residues(twist(turn(cap), m)) for m in range(4)}
+pairings.update([cap, ((2, 2), (0, 2))])
+
+
+def locate(data):
+    """Find the unique zero at i for actual tangle data.
+
+    Every successful step decreases the squared norm. A specialized
+    zero still needs the generic test.
     """
+    if residues(data) not in pairings:
+        raise ValueError("impossible tangle data modulo four")
     powers = []
     while True:
         n, g = invariants(data)
@@ -123,25 +133,10 @@ def locate(data):
         (x, y), (a, b) = data
         # Round Re(Y/X) to center it in [-1/2,1/2].
         m = round(Fraction(b*x-a*y, n))
-        data = twist(data, m)
-        if n < 16:
-            break
-        data = turn(data)
-        assert invariants(data)[0] < n
+        data = turn(twist(data, m))
+        if invariants(data)[0] >= n:
+            return None
         powers.append(m)
-
-    (x, y), (a, b) = data
-    for q in range(1, isqrt(100*n)+1):
-        bound = (q+38)//2
-        for p in range(-bound, bound+1):
-            if gcd(p, q) != 1:
-                continue
-            # |p X + q Y| <= 1.9 q and Y = -i(B+C).
-            if 100*((p*x+q*(y+b))**2+(p*y-q*(x+a))**2) > 361*q*q:
-                continue
-            if at_slope(data, Fraction(p, q))[0] == (0, 0):
-                return undo(Fraction(p, q)-m, powers)
-    return None
 
 
 def small_rationals():
@@ -154,6 +149,7 @@ def small_rationals():
             n, g = invariants(rational(Fraction(p, q)))
             a = 10*g+5*n
             assert 10000*n >= 282**2 and a >= 0
+            assert n >= 16 or q == 2
             if q % 2:
                 assert n >= 16 and (5*a)**2 >= 42**2*n
             count += 1
@@ -168,11 +164,17 @@ def self_test():
         data = rational(r)
         assert locate(data) == slope
         assert at_slope(data, slope) == cap
-    # A test of the affine action with a nonzero even C at the zero.
-    data = ((0, 0), (2, -2))
-    for m in reversed(list(digits("13/29"))):
-        data = twist(turn(data), m)
-    assert locate(data) == Fraction(13, 29)
+    for r in ["-3/2", "5/2", "13/29", "-6", "0"]:
+        for c in [(4, -4), (4, 0), (0, 0)]:
+            data = ((0, 0), c)
+            for m in reversed(list(digits(r))):
+                data = twist(turn(data), m)
+            assert locate(data) == Fraction(r)
+    assert locate(((-3, 0), (0, 0))) is None
+    assert len(pairings) == 6
+    for x in pairings:
+        assert residues(turn(x)) in pairings
+        assert residues(twist(x, 1)) in pairings
     x = evaluate(["sum", "1/2", "1/3"])
     assert invariants(x) == (136, 28)
     assert invariants(turn(x))[0] > 0

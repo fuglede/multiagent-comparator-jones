@@ -4,8 +4,8 @@ For **any** two-string tangle the middle fusion channel of
 its color-two bracket can vanish generically at **at most
 one** rational slope. In fact already its value at \(t=i\)
 can vanish at most once. There is a descent to find this
-candidate in logarithmically many coordinate changes, followed
-by a bounded calculation. The generic polynomial must still
+candidate in logarithmically many coordinate changes, with no
+search over slopes. The generic polynomial must still
 be tested at the candidate.
 
 This sharpens the [three-vector bound](jones-handcuff-slopes.md)
@@ -87,9 +87,29 @@ Since framing factors and \(u_0(i)\) are signs, this gives
            (i,1)&\text{crossed pairing}.
        \end{cases}                                               \tag{2}
 \]
-In particular **\(B=0\) implies \(C\in2\mathbb Z[i]\)**.
-The modulus here is 2 itself. Reduction just modulo \(1+i\)
-would lose the needed gap.
+
+One more bit gives a stronger result. At \(i\), \(u_0\) is
+**unchanged** by switching any crossing, by the closed trace
+calculation. Thus the change of \((B,C)\) modulo four is
+\(2i\) times the difference of the two resolved pairs in
+(2). Signs from the normalizing units do not matter in this
+difference modulo two. For a self-crossing both resolutions
+have the same pairing, even when a circle is produced, so
+the change is zero modulo four. At a crossing between the two
+arcs the resolutions have the other two endpoint pairings.
+Starting with the elementary tangles gives the full table
+\[
+\begin{array}{c|c|c}
+ &\text{change mod }4 &\text{possible } (B,C)\bmod 4\\ \hline
+ \text{caps}&(2+2i,2i)&(0,0),\ (2+2i,2i)\\
+ \text{identity}&(2,2i)&(1,0),\ (-1,2i)\\
+ \text{crossed}&(2i,0)&(i,1),\ (-i,1).
+\end{array}                                                     \tag{2a}
+\]
+Framing factors cancel in the normalized pair. In particular
+**\(B=0\) implies \(C\in4\mathbb Z[i]\)**. For a through
+pairing the two possible residues are exactly the appropriate
+integer twists modulo four.
 
 ## The gap
 
@@ -114,10 +134,10 @@ is
 \[
                0.45 |q|\le|\alpha|\le1.9 |q|.
 \]
-If \(C=0\) use the lower bound. Otherwise \(|C|\ge2\) by (2),
+If \(C=0\) use the lower bound. Otherwise \(|C|\ge4\) by (2a),
 so use the upper bound. In either case
 \[
-                             |X'|\ge |q|/10>0 .                   \tag{3}
+        |X'|\ge 0.45|q|>0,\qquad |X'|\ge 2.1|q|\quad(C\ne0).                   \tag{3}
 \]
 This proves uniqueness. In particular the second-zero alternative
 left by the degree proof is excluded even for non-arborescent
@@ -131,7 +151,7 @@ If \(N=0\), return infinity in these coordinates. If
 \(|G|>1.9N\), return no candidate. Indeed a finite candidate
 \(p/q\) with \(q>0\) in lowest terms must satisfy
 \[
-             |pX+qY|\le1.9q,\qquad q\le10N.                     \tag{4}
+             |pX+qY|\le1.9q,\qquad 9q\le20N.                     \tag{4}
 \]
 The first follows from the translation bound applied in the
 forward direction, taking imaginary parts after division by
@@ -150,18 +170,31 @@ For \(N\ge6\) the last bound is even below \(4N/5\). Since
 \(N^2\) is integral this takes \(O(1+\log(1+N))\) coordinate
 changes, counting an integer twist power as one change.
 
-At \(0<N<4\), use (4) in centered coordinates. We have
-\(q<40\), and
-\[
-                      |p|\le q/2+1.9q/N\le q/2+19.
-\]
-Only a bounded set of reduced fractions remains regardless of
-the input. Test the first Gaussian coordinate by applying the
-Euclidean algorithm to each remaining slope, then undo the
-centering and turns on any successful slope. The test only
-uses exact integers and fractions. The [Lean inequalities](../Proofs/JonesHandcuffSlope.lean)
-verify the gap and norm decrease given the analytic bounds,
-with the skein and affine steps proved on paper.
+In fact **the same step works down to zero**. If the norm
+fails to decrease, return no candidate. To see why, assume a
+zero exists with \(0<N<4\). At the zero write the data as
+\((0,C_0)\).
+
+* If \(C_0\ne0\), (3) gives \(q=1\). After removing the
+  integer slope the data are \(F(0,C_1)=(1-C_1,C_1)\)
+  with \(C_1\) a unit multiple of \(C_0\). Here
+  \(|Y/X|=1/|1-C_1|\le1/3\), so the centering removes exactly
+  that integer and the turn gives norm zero.
+* If \(C_0=0\), the data are those of the rational tangle of
+  the candidate slope. For \(q\ge9\), (3) gives \(N>4\).
+  The [small rational check](../scripts/jones-handcuff-gaussian.py)
+  already needed for the arborescent bounds gives \(N\ge4\)
+  for \(3\le q\le8\). At \(q=1\) centering gives the identity
+  and the turn reaches zero. At \(q=2\), the data for \(1/2\)
+  are \((2+2i,-2i)\) and \(\operatorname{Re}(Y/X)=-1/2\).
+  Either nearest integer centers the slope at \(1/2\) or
+  \(-1/2\), so the turn gives an integer of norm 1.
+
+Undo the recorded coordinate changes on the returned infinity
+to obtain the slope in the original coordinates. The algorithm
+uses only exact integers and fractions. The [Lean inequalities](../Proofs/JonesHandcuffSlope.lean)
+verify the gap and large-norm decrease given the analytic bounds.
+The skein argument and small-norm reduction are on paper.
 
 ~~~sh
 python3 -S scripts/jones-handcuff-gaussian.py --self-test

@@ -3,9 +3,9 @@ import Init.Grind
 /-!
 # Uniqueness and descent for Gaussian handcuff tests
 
-The input translation estimate and the parity of the second coordinate
-at a zero are from notes/jones-handcuff-unique.md. The second coordinate
-is written as (2a,2b). The variables q, n, z, c are norms.
+The input translation estimate and the residues of the coordinates
+are from notes/jones-handcuff-unique.md. The variables q, n, z, c
+are norms.
 -/
 
 namespace Jones.HandcuffSlope
@@ -24,6 +24,13 @@ theorem even_norm (a b : Int) :
   have he : (2*a)*(2*a)+(2*b)*(2*b) = 4*(a*a+b*b) := by grind
   omega
 
+theorem four_norm (a b : Int) :
+    (4*a)*(4*a)+(4*b)*(4*b) = 0 ∨
+    16 ≤ (4*a)*(4*a)+(4*b)*(4*b) := by
+  have he : (4*a)*(4*a)+(4*b)*(4*b) = 4*((2*a)*(2*a)+(2*b)*(2*b)) := by grind
+  have := even_norm a b
+  omega
+
 variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R]
   [IsLinearOrder R] [OrderedRing R]
 
@@ -34,6 +41,18 @@ theorem gap {n q z c : R} (hq : 0 < q)
     (parity : c = 0 ∨ 2 ≤ c) (h1 : z ≤ n+q*c) (h2 : q*c ≤ n+z) :
     0 < n ∧ q ≤ 10*n := by
   rcases parity with h|h
+  · rw [h] at h1
+    grind
+  · have := mul_le_mul_of_nonneg_left h (show 0 ≤ q by grind)
+    grind
+
+/-- In the nonzero case a slope of denominator at least two
+cannot be a candidate below norm four. -/
+theorem sharp_gap {n q z c : R} (hq : 0 < q)
+    (lo : 9*q ≤ 20*z) (hi : 10*z ≤ 19*q)
+    (res : c = 0 ∨ 4 ≤ c) (h1 : z ≤ n+q*c) (h2 : q*c ≤ n+z) :
+    9*q ≤ 20*n ∧ (c ≠ 0 → 21*q ≤ 10*n ∧ (n < 4 → q < 2)) := by
+  rcases res with h|h
   · rw [h] at h1
     grind
   · have := mul_le_mul_of_nonneg_left h (show 0 ≤ q by grind)
