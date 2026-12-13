@@ -24,8 +24,8 @@ in a one-dimensional space and a constant one-variable
 Laurent expression has no nonconstant term. Thus a
 [polynomial reduction](jones-parallel-circles.md) is always
 available. The [full-rank case](jones-reliability.md) is already
-impossible. The theorem concerns the polynomial and does not
-assert an isotopy for arbitrarily placed boxes.
+impossible. The [geometric proof](jones-braid-pair-slide.md) also
+transfers these twists by isotopy in the stated braid setup.
 
 ## The one surviving cycle
 

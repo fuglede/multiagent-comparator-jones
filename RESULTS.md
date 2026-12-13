@@ -100,8 +100,8 @@ must fail to span after division by the gcd. The
 spanning lines for all braid diagrams and all diagrams of
 Seifert genus at most two. In braid diagrams of genus at
 least two, [moving rank one below full](notes/jones-braid-defect-one.md)
-forces a pair of opposite rates that can be removed from
-the polynomial calculation.
+forces a pair of opposite rates that can be
+[removed by isotopy](notes/jones-braid-pair-slide.md).
 
 The highest priority for review is the behavior of exceptional
 Dehn fillings in the topological recursion. The [Lean module](Proofs/JonesUnknotLoci.lean)
