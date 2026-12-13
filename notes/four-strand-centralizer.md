@@ -22,17 +22,34 @@ There are \(r\ge1\) copies of \(K\). Put
 Here \(w\) is the writhe. Let \(C\) count cyclic sign changes in
 \((n_1,\ldots,n_{r-1},p)\), when \(p\ne0\).
 
-**Theorem (paper proof with a small exact boundary check).**
-Suppose \(|p|\ge2\).
-If (1) is a knot braid of Jones polynomial one, its knot is trivial.
-No Burau faithfulness input is needed. The proof is entirely by
-hand when
+**Theorem (paper proof with exact boundary certificates).**
+If a four-braid is conjugate to \(a^h c^k X\) where \(X\) commutes
+with \(\Delta\), and its closure is a knot of Jones polynomial
+one, then the knot is trivial. **There are no restrictions on
+\(h,k,X\) beyond commutation of \(X\) with the half twist.**
+Equivalently one can use \(a^d X\), since \(a^h c^k=a^{h-k}L^k\).
+No Burau faithfulness input is needed.
+
+Here is how the proof divides after putting the braid in (1).
+
+* For \(|p|\ge2\) use the proof below and the
+  [single-power calculation](four-strand-centralizer-single.md).
+* For \(p=0\) or opposite signs use the
+  [balanced case](four-strand-centralizer-balanced.md).
+* This leaves one outside crossing, which we can take to be \(a\).
+  For internal powers of both signs use the
+  [two recursions](four-strand-centralizer-mixed.md) and their
+  [coefficient comparison](four-strand-centralizer-defects.md).
+  For internal powers of one sign use the
+  [last cases and conjugacy certificates](four-strand-centralizer-positive.md).
+
+For \(|p|\ge2\) the general degree argument applies when
 \[
                        D=2A+|p|-r+C>5 .                             \tag{2}
 \]
 This holds automatically for \(r\ge6\) and \(|p|\ge2\).
 
-The argument first compares the extreme coefficients of two different
+This part compares the extreme coefficients of two different
 two-dimensional representations on the centralizer. If neither
 outside power vanishes, only a single type of word remains, which
 destabilizes. For a vanishing outside power a comparison **one
