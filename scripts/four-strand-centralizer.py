@@ -105,6 +105,33 @@ def test(params):
     return values == "all" or 0 in values
 
 
+def check_single_crossing():
+    # Test the reductions in four-strand-centralizer-defects.md on fixed
+    # lengths. All words in the first table have the same outer factors.
+    for j in (1, 2, 4):
+        examples = [((1,)+(-1,)*(j-1)+(-2,)+(1,)*(j-1)+(2,), -1-j, "b")]
+        if j == 1:
+            examples.append(((1, -1, 3), -3, "B"))
+        else:
+            examples.append(((1,)+(-1,)*j+(2,)+(1,)*(j-2)+(2,), -2-j, "B"))
+        for ns, e, middle in examples:
+            y = "b"*j + "CA" + middle + L + "B"*(j-1)
+            reduced = "Bac" + y + "acBCA"
+            assert burau(braid(ns, e, 0, 0), 3) == burau(reduced, 3)
+            assert transfer["analyze"]("a"+reduced)["Jones one"] == [0, 1]
+    # Each expression for the integral fold is quadratic in j after fixing
+    # an end length and w. Three values check the polynomial identity.
+    for w in (-3, -1, 1, 3):
+        for j in (1, 2, 3):
+            for l, k in [(2, j+6-w), (j+6-w, 2)]:
+                ns = (1, 2)+(1,)*(l-2)+(-1,)*j+(1,)*(k-1)+(2,)
+                word = braid(ns, -l-k, 0, 0)
+                reduced = "BBac"+"B"*(l-2)+L+"b"*(j+1)+L+"B"*(k-1)+"acBCA"
+                assert burau(word, 3) == burau(reduced, 3)
+                (a, _), (c, d) = [[sum(p.values()) for p in row] for row in burau(word, 2)]
+                assert 7*(2-a-c-d)+c == -12*j*j-(3-w)*(12*j+8)
+
+
 if __name__ == "__main__":
     cases = list(small())
     assert len(cases) == 62
@@ -116,4 +143,5 @@ if __name__ == "__main__":
     # Longer mixed examples of the extreme and next-coefficient formulas.
     for ns in [(1, 1, -1, 1), (2, -2, 1, 3, 1, -1), (-1, -1, 2, 1)]:
         test((ns, -2, 2, 1))
-    print("Checked both block expansions and the 62 boundary cases. Seven survive.")
+    check_single_crossing()
+    print("Checked block expansions, 62 boundary cases and mixed-list reductions.")
