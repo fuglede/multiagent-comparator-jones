@@ -13,6 +13,12 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **A sign bound for individual diagrams.** Every diagram of
+  positive Seifert genus \(g\) with Jones one must have at least
+  \(\lceil(g+1)/2\rceil\) crossings of each sign. The
+  [HOMFLY reconstruction](jones-homfly-lift.md) also makes
+  Jones and HOMFLY detection equivalent for canonical genus
+  at most two.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs
