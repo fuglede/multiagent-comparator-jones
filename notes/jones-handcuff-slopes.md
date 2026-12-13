@@ -23,6 +23,9 @@ These are sufficient conditions. The nonsplit zero criterion
 also applies if a tangle has only the color-zero coefficient
 but has no separating disk of the required slope.
 
+For [sums of proper rational tangles](jones-handcuff-sums.md)
+the number of zero slopes is always zero.
+
 ## The family of test vectors
 
 Use the reflected bilinear gluing form of the

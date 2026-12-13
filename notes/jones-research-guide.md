@@ -26,7 +26,9 @@ algebraic test still needs a tangle realizing it.
   color two would give nontrivial Jones-one ribbon knots with
   Alexander polynomial one. Its two loops must have linking number
   zero. The [fusion argument](jones-handcuff-rational.md) excludes
-  rational exterior tangles. A fixed two-string tangle has
+  rational exterior tangles, and a [two-sided degree comparison](jones-handcuff-sums.md)
+  excludes sums of proper rational tangles with any boundary change.
+  A fixed two-string tangle has
   [at most two zero slopes](jones-handcuff-slopes.md), and two
   would suffice for a counterexample. No such graph has been
   found here.
