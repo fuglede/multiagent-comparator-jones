@@ -20,6 +20,10 @@ A noncore example in the second condition would disprove
 unknot detection by the [periodic disk argument](jones-periodic-traces.md#repeated-tangles-and-annular-jones-detection).
 This theorem does not prove that the base is a core.
 The periods left by the argument are \(2,3,5,6,7\).
+For **all** periods greater than one the separate
+[determinant calculation](jones-periodic-three-determinant.md)
+forces vanishing of the scalar at \(-1\) and a single-copy
+order bound on the period.
 
 ## The equation over the Jones variable
 
