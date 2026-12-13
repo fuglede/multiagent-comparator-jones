@@ -13,6 +13,14 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **A decision procedure for each canonical genus bound.**
+  The [unknot parameters](jones-unknot-loci.md) of any fixed
+  twist family form an effective finite union of rational
+  affine spaces on the integer lattice. Comparing with the
+  Jones-one locus decides the question throughout the
+  family. A finite generator argument covers every diagram
+  up to a specified diagram genus. This is a paper algorithm,
+  with no uniform stopping genus.
 * **An exact binary reduction for all diagrams.** The
   [Seifert graph formula](jones-seifert-flow.md) uses an alternating
   form in dimension \(2g\) and at most \(6g-3\) signed totals

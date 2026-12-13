@@ -1,5 +1,9 @@
 # Solving for all twist exponents at once
 
+For twists along disjoint disks, the [unknot locus](jones-unknot-loci.md)
+also has an effective affine description. The comparison decides
+Jones detection on the whole parameter space.
+
 Fix a knot diagram and finitely many places for full twists.
 At each place one can surround an arbitrary number of strands,
 in any orientations. The disks can also be given by boundary
