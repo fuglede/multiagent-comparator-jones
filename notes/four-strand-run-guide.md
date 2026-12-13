@@ -18,6 +18,13 @@ excludes that scalar case by conjugating the standard matrix and
 checking 20 orbits. This is a paper proof with exact certificates
 and [Lean checks of the scalar inequalities](four-strand-fifth-axis.md#verification-boundary).
 
+At each fixed writhe and integral folded trace the
+[unknot classification](four-strand-unknot-classes.md) gives a
+finite list of braid conjugacy classes. A unit-Jones knot outside
+the list would be a counterexample. At writhe three each listed
+class admits a positive destabilization, and one minus the trace
+must be the primitive norm \(x^2-xy+y^2\).
+
 The [cube-root classification](four-strand-cube-classes.md)
 applies to **every four-braid**, regardless of the run counts.
 Modulo cubes of the generators it leaves four conjugacy classes
