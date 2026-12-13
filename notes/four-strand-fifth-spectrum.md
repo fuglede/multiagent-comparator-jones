@@ -187,5 +187,5 @@ so \(2+\operatorname{tr}A=\det(I+A)\) is divisible by 25.
 
 Run `python3 scripts/four-strand-fifth-spectrum.py` for an independent
 check of the tables and the folded reduction by exact arithmetic.
-The scalar case is still a necessary condition, with the full
-three-dimensional matrix left to determine.
+The [geometric reduction](four-strand-fifth-axis.md) uses the
+standard three-dimensional matrix to rule out the scalar case.

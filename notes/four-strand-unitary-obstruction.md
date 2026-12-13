@@ -122,8 +122,10 @@ gives just two possible normalized Alexander polynomials. Dividing
 \(\det(I-B)\) by \((1+t)(1+t^2)t^{(w-3)/2}\) gives one for
 \(|w|=1,3\) and \(1-(2-s)^2(2+s)\) for \(|w|=5\), by direct substitution.
 In particular the latter would certify a nontrivial knot.
-This argument leaves existence at writhe five and detection in the
-unit Alexander case unresolved.
+The subsequent [fifth-root reduction](four-strand-fifth-axis.md)
+excludes writhe five outright. Thus the unit Alexander case is the
+remaining detection problem on four strands. The intermediate
+restrictions below use independent arguments.
 
 [FourStrandUnitaryObstruction.lean](../Proofs/FourStrandUnitaryObstruction.lean)
 checks the discriminant and folded inequalities from scalar spectral data

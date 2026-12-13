@@ -8,16 +8,25 @@ end chosen by a half turn of the punctured disk.
 
 ## What a counterexample would require
 
+**A four-braid with knot closure and Jones polynomial one has
+absolute writhe one or three. Its Alexander and HOMFLY-PT polynomials
+are both one.** The [writhe bound](four-strand-unitary-obstruction.md)
+excludes absolute writhe at least seven. The
+[fifth-root spectrum](four-strand-fifth-spectrum.md) forces a scalar
+fold at writhe five. The [geometric reduction](four-strand-fifth-axis.md)
+excludes that scalar case by conjugating the standard matrix and
+checking 20 orbits. This is a paper proof with exact certificates.
+
 The [cube-root classification](four-strand-cube-classes.md)
 applies to **every four-braid**, regardless of the run counts.
-Modulo cubes of the generators it gives five conjugacy classes
-after mirroring. The first derivative fixes signed sums of the
+Modulo cubes of the generators it leaves four conjugacy classes
+after mirroring and imposing the writhe bound above. The first derivative fixes signed sums of the
 inserted cubes in each class.
 The [two matrix derivatives](four-strand-cube-abelian.md)
 recover all twelve coordinates of the abelianized kernel. With
-that extra information, four of the five classes reduce to
+that extra information, three of the four classes reduce to
 one integer each up to conjugacy in the resulting quotient.
-For these four classes the [lifting theorem](four-strand-cube-lifting.md)
+For these three classes the [lifting theorem](four-strand-cube-lifting.md)
 shows that every admissible folded three-braid has knot lifts
 agreeing with Jones one to any prescribed finite order at this root.
 The [scalar folded class](four-strand-cube-scalar.md) has two more
@@ -29,11 +38,6 @@ The [fourth-power quotient](four-strand-fourth-group.md) is infinite.
 The Jones value and Alexander determinant derivative leave
 [two conjugacy classes per writhe](four-strand-fourth-classes.md)
 in this quotient, again without any run bound.
-
-At absolute writhe five the [fifth-root spectrum](four-strand-fifth-spectrum.md)
-forces the folded matrix to equal \(-I\) at every primitive fifth
-root of \(y=-t\). In particular the integral fold at \(t=-1\) is
-\(-I\) modulo five and its trace is \(-2\) modulo 25.
 
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
@@ -49,17 +53,7 @@ root of \(y=-t\). In particular the integral fold at \(t=-1\) is
 * **The end exponents have gcd one.** More generally the
   [power quotient test](four-strand-power-quotient.md) applies when
   killing all \(d\)-th powers of conjugate generators puts the image
-  into the form \(g c^n\) up to conjugacy. At writhe five this is
-  impossible at orders four and five and at all orders at least seven.
-* **At absolute writhe five each generator has at least four
-  runs with exponents nonzero modulo five.** The
-  [finite field proof](four-strand-fifth-classes.md) excludes
-  even three runs, up to conjugacy modulo fifth powers.
-  At least two runs must also survive modulo four by the
-  [fourth-root derivative](four-strand-fourth-classes.md#a-single-end-run-modulo-fourth-powers).
-  The [cube-root derivative](four-strand-cube-derivative.md)
-  gives two tests modulo three and nine for any number of
-  cube powers interspersed with just one other end run.
+  into the form \(g c^n\) up to conjugacy.
 * **With just two end runs, neither can have more than five
   crossings.** This holds even with arbitrary three-braids
   between the runs. In particular a counterexample with an end run
@@ -93,7 +87,6 @@ condition only.
 |---|---|---|
 | 1 | \(\pm(3,2),\ \pm(4,3),\ \pm(5,4)\) | \(\pm(3,-2),\ \pm(4,-3)\) |
 | 3 | \((-3,-2)\) | \((3,-2),(4,-3)\) |
-| 5 | none | none |
 
 In particular there are only **ten signed pairs** and 13 possible
 combinations of pair and writhe, allowing arbitrary three-braids
@@ -109,6 +102,13 @@ These notes also leave general
 four-braids with many runs and the unrestricted strand problem open.
 
 ## Verification level
+
+The earlier [three-run check](four-strand-fifth-classes.md) and
+the writhe-five Lean results below give independent restrictions
+on the case now excluded by the geometric proof. In particular,
+the [Taylor lifting theorem](four-strand-cube-lifting.md) shows that
+arbitrarily many derivatives at the cube root can miss a genuine
+obstruction at the fifth root.
 
 The detection and rigidity arguments here are **paper proofs**.
 They use finite exact calculations where indicated. The following
@@ -140,7 +140,7 @@ set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
             consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar \
-            fourth-group fourth-classes fifth-classes fifth-triples fifth-spectrum
+            fourth-group fourth-classes fifth-classes fifth-triples fifth-spectrum fifth-axis
 do
     python3 "scripts/four-strand-$name.py"
 done

@@ -74,7 +74,7 @@ def product(g, h):
     return a*e + b*k, a*f + b*l, c*e + d*k, c*f + d*l
 
 
-def fold_image():
+def full_image():
     generators = [(y, one, zero, one), (one, zero, -y, y)]
     todo = [(one, zero, zero, one)]
     seen = set(todo)
@@ -86,11 +86,11 @@ def fold_image():
                 todo.append(h)
                 assert len(seen) <= 600
     assert len(seen) == 600
-    return [g for g in todo if g[0]*g[3] - g[1]*g[2] == one]
+    return todo
 
 
 def main():
-    group = fold_image()
+    group = [g for g in full_image() if g[0]*g[3] - g[1]*g[2] == one]
     reduced = {tuple(x.residue() for x in g) for g in group}
     assert len(group) == len(reduced) == 120
     counts = Counter(g[0] + g[3] for g in group)
