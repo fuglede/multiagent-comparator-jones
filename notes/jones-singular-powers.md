@@ -1,0 +1,302 @@
+# Three-string powers singular at the determinant evaluation
+
+Let \(T\) be a three-string tangle without closed components. Stack
+\(n\) copies, insert **any three-braid** and close. Here we allow the
+three-through coefficient \(a\) to be generically **nonzero** and
+require only
+\[
+                        a(1)=0,\qquad y=-t .
+\]
+Thus the condition is at Jones variable \(t=-1\). Together with
+[the case of identically zero coefficient](jones-zero-through-powers.md)
+this handles all tangles singular at this one evaluation. Throughout
+this note assume \(a\ne0\) in the Laurent ring.
+
+**Theorem (paper proof).** There is an effective dichotomy.
+
+* In the bounded case all knot closures with Jones polynomial one
+  have \(n\le N\) as in (3) below, with the braid allowed to depend
+  on \(n\). For each \(n\) a five-term equation yields all the braids.
+* Otherwise a test on **one copy** succeeds for at least one of six
+  braids. Every positive multiple of six then gives a knot with
+  Jones polynomial one. For each such \(n\ge12\) the resulting knot
+  is **nontrivial**.
+
+The second case would disprove unknot detection. The proof gives a
+criterion for it, with no assertion that a tangle realizing it exists.
+The [double obstruction](#no-unbounded-case-for-rational-tangles) excludes
+the second case for **all rational tangles**.
+
+For the topological assertion, the permutation matching of \(T\)
+has one through string, as shown below. Both faces are incompressible
+by \(a\ne0\), so use the [stack theorem](jones-one-through-stacks.md)
+as soon as \(n\ge8\).
+
+## Coordinates and the five terms
+
+As in the [completion algorithm](jones-zero-through-closures.md),
+remove the common parity \(q^r\) from both blocks, for \(q=A^{-2}\),
+and conjugate the two-dimensional block by
+\(\operatorname{diag}(1,q^{-1})\) to get \(M\). Use
+\[
+ L=\begin{pmatrix}y&1\\0&1\end{pmatrix},\qquad
+ R=\begin{pmatrix}1&0\\-y&y\end{pmatrix},\qquad
+ Z=(LR)^3=-y^3 I,\quad z=-y^3,\quad S=-y-y^{-1}.
+\]
+The three-through coefficient of an unphased braid is one.
+At \(y=-1\) the three-through coefficient of the tangle is zero
+or a sign according as its matching has one or three through strings.
+The latter is impossible by reduction modulo two from \(a(1)=0\).
+The [doubled-tangle identity](jones-periodic-three-determinant.md)
+gives \(\det M(1)=0\).
+
+For \(n\ge2\) it is necessary that
+\(\lvert\operatorname{tr}M(1)\rvert=1\), by the rank-one power
+identity at 1 and the unit value required there. Otherwise take
+\(N=1\). If it holds, change the common sign and conjugate by a
+braid \(U\) to get \(M(1)=E_{11}\), as in the
+[power calculation](jones-zero-through-powers.md#put-every-power-in-the-same-coordinates).
+Put \(F=\operatorname{tr}M+Sa\). Multiply **both** blocks by
+\(y^{-e}\) for \(e=-F'(-1)/F(-1)\), and reuse \(M,a\) for the result.
+These phases normalize the exponent of the closure. Indeed after
+conjugation the permutation matching has output cap 12 and input cap
+23 by reduction modulo two. Hence \(F(-1)=\pm1\), and the exponent
+follows by the zero derivative of a knot polynomial at \(t=1\).
+The cyclic orientations of the single copy are compatible under
+repetition, so the omitted writhe and crossing phases simply repeat.
+In particular \(\operatorname{tr}(M^n)+S a^n\) now has derivative
+zero at \(y=-1\) for every \(n\).
+
+By the upper left entry test at 1 all remaining braids in these
+coordinates have form \(G Z^h\), with \(G=R^iL^j\), or
+\(U^{-1}G Z^h U\) in the original coordinates. All give knots.
+The \(i+j\) signed crossings on opposite ends contribute correction
+\(y^{-i-j}\). The mixed full twist correction is \(z^{-h}\), by the
+[triple twist calculation](jones-triple-twist.md), cancelling the
+central action in the matrix block. Evaluating at \(y=1\) fixes
+the sign of the desired monomial. The exact test is
+\[
+             \operatorname{tr}(M^n G)+S a^n z^{-h}=y^{i+j}.       \tag{1}
+\]
+To solve it at fixed \(n\), multiply by \((y-1)^2\) and substitute
+\(h=2k+d\), \(d=0,1\). To the four terms with slopes
+\(1,y^i,y^j,y^{i+j}\) add the fifth
+\[
+                      (y-1)^2 S a^n z^{-d} y^{-6k}.
+\]
+Apply [the lattice algorithm](jones-twist-loci.md#solving-the-equation)
+in \(i,j,k\). For \(n=1\) one may instead need distinct left and right
+operations \(U,V\) taking \(M(1)\) to \(E_{11}\). If its entries
+are not primitive there is no solution. Otherwise normalize \(UMV,a\)
+by the same derivative formula, and use \(V G Z^h U\) for the
+original braid. This covers the trace obstruction case as well.
+
+## The six tests
+
+Set \(c=\det M\). In the normalized power coordinates require
+\[
+    \operatorname{tr}M=1+c,\qquad c=\epsilon y^\ell a,\qquad
+    \operatorname{tr}(M G)=y^{i+j}+c(\operatorname{tr}G-y^{i+j}),    \tag{2}
+\]
+with \(\epsilon=\pm1\), \(\ell\in\mathbb Z\), and one of the pairs below.
+
+| \((i,j)\) | \(b\) |
+|---|---:|
+| \((1,-1),(-1,1)\) | 0 |
+| \((1,3),(3,1)\) | 1 |
+| \((-1,-3),(-3,-1)\) | \(-1\) |
+
+Let \(D\) be the largest minus smallest exponent among **all** entries
+of \(M\) together and put \(r=\min(\operatorname{ord}_1 a,\operatorname{ord}_1 c)\)
+with order \(+\infty\) for zero. Set
+\[
+               N=\max\{14,D,\lfloor(50D+22)/r\rfloor\}.            \tag{3}
+\]
+For \(n>N\) the exact list of solutions of (1) consists of the
+pairs passing (2), subject to
+\[
+                        (\epsilon y^\ell)^n z^{h+b}=1.            \tag{4}
+\]
+Sufficiency holds for **all** positive \(n\). The characteristic
+roots in (2) are \(1,c\), distinct at 1. Thus by the recurrence,
+\(\operatorname{tr}(M^nG)=y^{i+j}+c^n(\operatorname{tr}G-y^{i+j})\).
+The last parenthesis is \(-Sz^b\) in the table by multiplication.
+Now use (4). In particular \(6\mid n\) allows \(h=-b-n\ell/3\).
+
+## Necessity above the bound
+
+Write \(\lambda,\mu\) for the eigenvalues with values 1 and 0
+at one, and \(P=(M-\mu I)/(\lambda-\mu)\). If (1) holds,
+\[
+       f=\lambda^n\operatorname{tr}(PG)-y^{i+j}
+          =-\mu^n\operatorname{tr}((I-P)G)-S a^n z^{-h}
+\]
+vanishes to order at least \(nr\) at one. This includes \(c=0\),
+with \(\mu=0\). The [five-column Wronskian bound](jones-zero-through-powers.md#a-wronskian-at-one-point)
+applied to the **left** expression gives \(nr\le50D+22\) unless
+\(f=0\) identically. Indeed shifting the common matrix by a monomial
+only shifts the target power by a multiple of \(n\), and the argument
+from (4) there through the norm estimate needs just the order of \(f\).
+Likewise the [local lifting test](jones-zero-through-powers.md#a-short-independent-test-by-lifting-the-first-few-coefficients)
+still excludes all \(nr\) above the tested jet length whenever its
+residue and Jacobian conditions hold.
+
+Take \(n>N\). We have the two identities
+\[
+ \lambda^n\operatorname{tr}(PG)=y^{i+j},\qquad
+ \mu^n\operatorname{tr}((I-P)G)=-S a^n z^{-h}.                     \tag{5}
+\]
+In particular \(\mu\ne0\). If the roots are quadratic conjugates,
+conjugating the first equation contradicts the second at \(y=1\).
+Hence both roots are rational in \(y\) and Laurent by integrality.
+After the shift putting the entries in degrees \(0,\ldots,D\),
+both roots are polynomials of degree at most \(D\), by their monic
+equation and growth at infinity. At any finite nonzero root of
+\(\lambda\), the pole order of \(\operatorname{tr}(PG)\) is at most
+\(D\) from the denominator \(\lambda-\mu\). Since \(n>D\), the
+first identity excludes all such roots. Undoing the shift,
+\(\lambda\) is a monomial with coefficient one.
+
+At \(y=-1\) the matching gives \(\det M(-1)=0\), so \(\mu(-1)=0\).
+The derivative of \(\lambda^2+\mu^2+S a^2\) there is zero, forcing
+\(\lambda'=0\) there. Thus \(\lambda=1,\ \mu=c\) and the matrix
+trace identities in (2) follow from (5).
+
+With \([j]=(y^j-1)/(y-1)\) we have
+\[
+  \operatorname{tr}G-y^{i+j}
+   =1-(y^2-y+1)[i][j]=-S(a/c)^n z^{-h}.                           \tag{6}
+\]
+Since \(S\) has only simple zeros and \(n>1\), \(a/c\) is Laurent.
+Multiplying (6) by \((y-1)^2\) gives a nonzero Laurent polynomial
+with at most \(3+3\cdot4=15\) terms on the left. At a finite nonzero
+point its vanishing order is at most 14, by taking Euler derivatives
+and using the Vandermonde determinant on the exponents. Thus \(n>14\)
+forces \(a/c\) to be a monomial. Evaluation at a primitive sixth root
+of unity makes the left side of (6) and \(-S\) both one. The rational
+monomial coefficient therefore has modulus one, proving the remaining
+unit condition in (2).
+
+Finally at one, \(1-ij=\pm2\). The six possible pairs are precisely
+the table. Substituting their values into (6) yields (4), finishing
+the proof.
+
+
+## No unbounded case for rational tangles
+
+In fact (2) is impossible for a rational three-string tangle.
+Use only its first two equalities. There is a stronger test for
+arbitrary tangles. Let \(W\) be the bracket pairing of \(T\) with
+itself, gluing it to its mirror at corresponding ends, with one
+circle worth one. If those two equalities hold then
+\[
+             \frac{W-1}{S+1} = a a^* + f f^*,\qquad
+             f\in\mathbb Z[y^{\pm1}],\quad f^*(y)=f(y^{-1}).       \tag{7}
+\]
+Moreover the **constant coefficient** on the left must be at
+least five. For rational tangles \(W=\delta^2=S+2\), since the
+boundary homeomorphism cancels against its reflection and the
+double of the original matching is the three-component unlink.
+This gives constant coefficient one and proves the exclusion.
+
+Here is the argument. On the unit circle let
+\[
+ H=\begin{pmatrix}\delta&q^{-1}\\q&\delta\end{pmatrix},\qquad
+ K=qH=\begin{pmatrix}y-1&1\\-y&y-1\end{pmatrix},\qquad
+ \det H=S+1,\qquad \delta=-q-q^{-1}.
+\]
+The [gluing formula](jones-periodic-three-determinant.md#a-doubled-tangle-and-its-colorings)
+in our basis is
+\[
+ W=S|a|^2+\operatorname{tr}(M^\dagger M),\qquad
+ M^\dagger=H^{-1}M^*H
+\]
+where the star on a matrix includes transpose. The phases have
+modulus one, and the conjugating braids preserve the pairing.
+Write \(N=M-I\). The trace condition says \(\det N=0\). Since
+\(|c|=|a|\) and \(\operatorname{tr}N=c-1\), we have
+\[
+  W-1-(S+1)|a|^2 =
+                  \operatorname{tr}(N^\dagger N)-|\operatorname{tr}N|^2.
+                                                                    \tag{8}
+\]
+To see why the two arcs of the unit circle work together, use a
+basis with form \(\operatorname{diag}(1,\sigma)\), up to a global
+sign, where \(\sigma\) is the sign of \(S+1\).
+If \(N=\left(\begin{smallmatrix}x&u\\v&w\end{smallmatrix}\right)\),
+the right side is
+\(\sigma(|u|^2+|v|^2)-2\operatorname{Re}(x\bar w)\).
+Since \(xw=uv\), multiplying by \(\sigma\) makes it nonnegative.
+Thus even on the indefinite arc \((W-1)/(S+1)\ge |a|^2\).
+[Lean](../Proofs/JonesSingularNorm.lean) checks this pointwise
+inequality in real coordinates for either sign.
+
+For (7), in the original basis factor \(N=u v^{\mathsf T}\)
+over the integral Laurent ring. Take a nonzero column, divide
+out the gcd of its entries, and all other columns are integral
+multiples by unique factorization. The zero matrix is immediate.
+By expansion, for any Hermitian \(H\) of size two,
+\[
+  (u^*Hu)(v^{\mathsf T}\operatorname{adj}(H)\bar v)
+       -\det H\,|v^{\mathsf T}u|^2
+                         =|\det(Hu,\bar v)|^2 .
+\]
+This is (8) multiplied by \(S+1\). On the right we may replace
+\(H\) by \(K\), so the determinant there is an integral Laurent
+polynomial \(g\) in \(y\).
+
+Since the gluing pairing is regular everywhere on the unit circle
+by its diagram definition, (8) multiplied by \(S+1\) shows that
+\(g\) vanishes at both roots of \(S+1\).
+Divide \(g\) by \(S+1\), a unit times the monic \(y^2-y+1\),
+to obtain an integral Laurent \(f\). Equation (8) gives (7).
+
+Finally \(W(1)=0\) by the double at the determinant evaluation,
+and \(W(-1)=4\) by the matching. Thus \(f(1)=\pm1\), in particular
+its coefficient square sum is at least one. Also the derivative
+of \(1+c+Sa\) at \(-1\) is zero, so
+\((\epsilon(-1)^\ell+2)a'(-1)=0\). The nonzero \(a\) has a double
+root at \(-1\). Its coefficient square sum is even by \(a(1)=0\),
+and cannot be two, since a binomial has only simple nonzero
+roots. This proves the claimed lower bound by taking constant
+coefficients in (7).
+
+
+## Two examples with all braids and powers determined
+
+Start with the matching 12 in the
+[six-end convention](../scripts/jones-periodic-three.py) and apply
+in order \(g,(\sigma_1\sigma_2)^6,g^{-1}\). The entries of \(g\)
+give generator indices in execution order. In both examples
+\(U=V=I,\ r=1\).
+
+* For \(g=(2,4,3)\) there is **no** solution. The local lifting
+  test with prime 11 and four coefficients excludes \(n>4\).
+  The five-term equation excludes \(1\le n\le4\).
+* For \(g=(2,3)\) solutions occur **only at \(n=1\)**. In order
+  \(i,j,h\) they are \((0,j,0),(i,-1,0)\), and four isolated
+  points \((2,0,-1),(1,1,-1),(-1,-3,1),(-2,-2,1)\).
+  Here the normalized \(M\) has top row \(1,B\) and bottom
+  row \(0,c\). Thus
+  \[
+    f=y^j[i]\left(1-y-\frac{y B}{1-c}\right).
+  \]
+  The parenthesis has order one at 1. For \(i\ne0\) the order
+  of \(f\) is exactly one, so \(n\le1\). For \(i=0\) we have
+  \(f=0\) identically with remaining equation
+  \(c^n=-Sa^n z^{-h}\), impossible for \(n>1\) by the simple
+  zeros of \(S\). The single-copy list comes from the same
+  five-term equation.
+
+The [script](../scripts/jones-singular-powers.py) checks these
+lists and tests the exceptional branch on a synthetic matrix
+pair, with no assertion of geometric realizability. Run
+
+~~~sh
+python3 -S scripts/jones-singular-powers.py --self-test
+python3 -S scripts/jones-singular-powers.py --power 1 2 3 1 2 1 2 1 2 1 2 1 2 1 2 -3 -2
+~~~
+
+The analytic and topological arguments are paper proofs. The
+calculations use exact arithmetic and the pointwise inequality
+has the separate Lean check above.
