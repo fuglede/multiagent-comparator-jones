@@ -44,7 +44,7 @@ unchanged. If \(a(-1)=0\), then
 \[
                    \dot c'(-1)=\dot c(-1)+12\sum_j k_j h_j.        \tag{1}
 \]
-If a cyclic lift of \(T'\) of period four or at least eight is a
+If a cyclic lift of \(T'\) of period at least four is a
 Jones-one knot, then \(a(-1)=0\) and the right side of (1) is zero.
 Indeed the [three-intersection theorem](jones-periodic-three.md)
 forces \(c'=a'=0\) identically. Thus for \(\dot c(-1)=0\) and
@@ -182,7 +182,7 @@ minus one in the order \(a,b,c\) are
 \]
 Thus both the scalar derivative and the derivative of \(1-b+c\)
 vanish, but the signed squares give \(12(1+1)\), excluding
-period four and all periods at least eight. Here both \(e_j=-1\),
+every period at least four. Here both \(e_j=-1\),
 so (3) also excludes every period containing an odd prime.
 
 Run `python3 -S scripts/jones-periodic-three.py --self-test`

@@ -43,7 +43,7 @@ at each face, joined by one strand. The lift is then a connected
 sum of rational knots and Jones one implies triviality, as
 [in the converse there](jones-periodic-four-ends.md#a-unique-disk-boundary-on-the-first-four-ends).
 
-In particular for \(n=4\) or \(n\ge8\), a counterexample in
+In particular for \(n\ge4\), a counterexample in
 this family is equivalent to the following single-copy test,
 using the normalized block entries in the three-intersection theorem.
 
@@ -140,7 +140,7 @@ on this orbit remains open here. The general rank-one block
 condition above allows other bracket vectors.
 
 The [zero-through reduction](jones-zero-through.md) shows that
-every failure of detection at period four or at least eight in
+every failure of detection at period at least four in
 this family yields a projective collision, possibly on a different
 tangle. In fact one only needs the zero through coefficient and
 face rank three to construct one.

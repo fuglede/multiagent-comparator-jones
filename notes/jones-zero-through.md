@@ -14,7 +14,7 @@ with boundary points fixed when comparing tangles.
    its fundamental group in the exterior has free rank two.
 2. The generic projective bracket distinguishes rational
    three-string tangles.
-3. At any one fixed \(n=4\) or \(n\ge8\), Jones detects the
+3. At any one fixed \(n\ge4\), Jones detects the
    unknot among cyclic closures of \(n\) copies of rational
    three-string tangles.
 

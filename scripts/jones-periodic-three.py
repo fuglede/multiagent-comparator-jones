@@ -266,13 +266,13 @@ def lift_values(start, moves):
     if not a and not c and b == one:
         out["proper periods"] = "all"
         return out
-    # All n >= 8 and n=4 were settled by the three-intersection theorem.
+    # The prime weight argument (notes/jones-periodic-three-weight.md) settles n >= 4.
     last, now, scalar = {0: 2}, b, a
-    for n in range(2, 8):
+    for n in (2, 3):
         last, now, scalar = now, sub(times(b, now), times(c, last)), times(a, scalar)
         if add(now, shift(scalar, 1), shift(scalar, -1)) == one:
-            assert n != 4
             out["proper periods"].append(n)
+    assert len(out["proper periods"]) <= 1
     return out
 
 

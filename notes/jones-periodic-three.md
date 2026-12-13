@@ -6,7 +6,7 @@ tangles of arbitrary complexity are allowed. Let \(D_n\) denote
 the cyclic lift in the [annular theorem](jones-periodic-annulus.md).
 
 **Theorem (paper proof).** Suppose \(D_n\) is a knot and
-\(n=4\) or \(n\ge8\). The following are equivalent.
+\(n\ge4\). The following are equivalent.
 
 1. \(V_{D_n}=1\).
 2. The two normalized bracket matrices of one copy have
@@ -19,7 +19,8 @@ whether all lifts have trivial annular bracket in this range.
 A noncore example in the second condition would disprove
 unknot detection by the [periodic disk argument](jones-periodic-traces.md#repeated-tangles-and-annular-jones-detection).
 This theorem does not prove that the base is a core.
-The periods left by the argument are \(2,3,5,6,7\).
+The [prime weight proof](jones-periodic-three-weight.md) covers the
+whole range uniformly. Only periods two and three remain.
 For **all** periods greater than one the separate
 [determinant calculation](jones-periodic-three-determinant.md)
 forces vanishing of the scalar at \(-1\) and a single-copy
@@ -52,6 +53,11 @@ Write \(S=t+t^{-1}\). The Jones-one equation is
 Conversely \(a=c=0,\ b=1\) gives the core bracket by the
 annular expansion and forces winding one by specialization,
 so it remains to deduce these three values.
+
+The [scalar theorem](jones-periodic-three-weight.md#scalar-theorem)
+applies directly to (1) at every \(n\ge4\). The independent proofs
+below cover multiples of four and \(n\ge8\). The final restrictions
+on five and seven record what the earlier method alone gives.
 
 ## The scalar vanishes at periods divisible by four
 
@@ -229,7 +235,7 @@ python3 -S scripts/jones-periodic-three.py --self-test
 
 It returns all \(n>1\) yielding **knots with Jones polynomial one**
 using the theorem above, the determinant test, and the quadratic
-trace recurrence through seven. The polynomials are given by
+trace recurrence at two and three. The polynomials are given by
 exponent-coefficient maps in \(t\). The first example passes for
 every period by the side-crossing cancellation. The second fails
 already at \(a(-1)=-2\). The [rational side theorem](jones-periodic-rational-side.md)

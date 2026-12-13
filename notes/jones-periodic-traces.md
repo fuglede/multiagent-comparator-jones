@@ -53,7 +53,7 @@ only compares leading terms at the two ends of the Laurent
 variable, using a finite residue field to prevent cancellation.
 
 For [three intersections](jones-periodic-three.md) the stronger
-equivalence already holds at \(n=4\) and every \(n\ge8\), with
+equivalence already holds at every \(n\ge4\), with
 no divisibility condition.
 
 **Topological test.** At any period \(n>1\) the lifted knot is

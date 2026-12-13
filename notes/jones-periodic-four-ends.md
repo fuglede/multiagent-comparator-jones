@@ -22,7 +22,7 @@ first three ends. Set
 polynomial one for any \(n>1\). Then
 
 * \(D_n\) is trivial **if and only if** \(k=1\) as a braid.
-* If \(n=4\) or \(n\ge8\), then \(k\) has **identity generic reduced
+* If \(n\ge4\), then \(k\) has **identity generic reduced
   Burau matrix**.
 
 Thus a counterexample at one of these latter periods would supply an explicit
