@@ -73,6 +73,10 @@ single hypothesis of winding one.
    upper bound on the period. For \(r=1\) one recovers the contact
    at \(-1\) in the [three-string determinant argument](jones-periodic-three-determinant.md)
    when the scalar vanishes at that evaluation.
+   At \(+1\) the [linking formula](jones-annular-linking.md)
+   also gives the first possible coefficient of the difference
+   for periods divisible by \(r\), or by any number of copies
+   reducing the matching to one through string.
 
 ## A tensor at zero loop value
 
