@@ -6,6 +6,10 @@ first possible difference at 1 can nevertheless be certified without
 a bracket computation. The main point is a **noncancellation lemma
 for a single cycle in any order along the knot**.
 
+The [second test at minus one](jones-cycle-determinant.md) gives
+strict positivity for many cycles together, and explains why all
+the knots constructed here are ribbon.
+
 ## Diagrams
 
 Take one or more layers of the following tangle of width \(W=2r+1\)

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check shortest cycle weights against full Jones polynomials on fixed examples.
 
-See notes/jones-annular-cycles.md. The weight command takes the consecutive
+See notes/jones-annular-cycles.md and notes/jones-cycle-determinant.md.
+The weight command takes the consecutive
 vertex labels of a directed cycle in the order of travel along the knot.
 It uses one representative per orbit of proper three-edge-colorings and is
 intended for short cycles. Nonvanishing itself needs no enumeration.
@@ -36,6 +37,19 @@ def weight(order):
 tl = runpy.run_path(str(Path(__file__).with_name("jones-power-test.py")))
 
 
+def word(w, j, a, m, side, turns=0):
+    """Optional initial pure twist on the first two outputs if a = 1."""
+    assert 1 <= j <= w//2 and 1 <= a <= w//2 and side in (-1, 1)
+    assert not turns or a == 1
+    p = 2*w-2*j  # bottom point 2j+1, clockwise and one-based
+    initial = (1 if turns > 0 else -1,)*(2*abs(turns))
+    slide = initial + tuple(side*i for i in range(2*a, p-1))
+    twist = (p-1, p) * (3*abs(m))
+    if m < 0:
+        twist = tl["inverse"](twist)
+    return slide+twist+tl["inverse"](slide)
+
+
 def layer(r, edges):
     """Act on a matching around the entire boundary in clockwise order."""
     w = 2*r+1
@@ -46,14 +60,9 @@ def layer(r, edges):
     for i in range(w+1, 2*w, 2):
         state.extend((i+1, i))
     vector = {tuple(state): {0: 1}}
-    for j, a, m, side in edges:
-        assert 1 <= j <= r and 1 <= a <= r and side in (-1, 1)
-        p = 2*w-2*j  # bottom point 2j+1, clockwise and one-based
-        slide = tuple(side*i for i in range(2*a, p-1))
-        twist = (p-1, p) * (3*abs(m))
-        if m < 0:
-            twist = tl["inverse"](twist)
-        for c in slide+twist+tl["inverse"](slide):
+    for edge in edges:
+        m = edge[2]
+        for c in word(w, *edge):
             step = {x: tl["cap"](x, abs(c)-1) for x in vector}
             vector = tl["advance"](vector, step, 1 if c > 0 else -1)
         vector = {x: {k-6*m: v for k, v in f.items()} for x, f in vector.items()}
@@ -120,6 +129,64 @@ def jones(r, layers):
     return {k//2: v for k, v in poly.items()}
 
 
+def fox_entry(r, edge):
+    """Twist once on this disk, read the marked input response."""
+    w = 2*r+1
+    j, a, _, *path = edge
+    x = [0]*(2*w)
+    x[2*a-1] = x[2*a] = 1
+    y = list(x)
+    for c in word(w, j, a, 1, *path):
+        i = abs(c)-1
+        u, v = y[i:i+2]
+        y[i:i+2] = [v, 2*v-u] if c > 0 else [2*u-v, u]
+    d = 2*w-2*j-1
+    entry = y[d]
+    assert entry % 4 == 2
+    x[d] = x[d+1] = entry
+    assert x == y
+    return entry
+
+
+def square(r, layers, selected=()):
+    """Square determinant after adding the selected even edges once."""
+    det = runpy.run_path(str(Path(__file__).with_name(
+        "jones-annular-determinant.py")))["determinant"]
+    size = r*len(layers)
+    matrix = [[0]*size for _ in range(size)]
+    for i, layer_edges in enumerate(layers):
+        for k, edge in enumerate(layer_edges):
+            if edge[2] % 2 or (i, k) in selected:
+                row = matrix[i*r+edge[0]-1]
+                col = ((i+1)*r+edge[1]-1) % size
+                row[:] = [-v for v in row]
+                row[col] += fox_entry(r, edge)
+    for i, row in enumerate(matrix):
+        row[i] -= 1
+    return det(matrix)**2
+
+
+def check_minus(r, layers, selections, expected):
+    """Compare the predicted first coefficient of V(-exp(x))-1."""
+    n = len(selections[0])
+    total = 0
+    for selected in selections:
+        assert len(selected) == n
+        factor = 1
+        for i, k in selected:
+            m = layers[i][k][2]
+            assert m % 2 == 0
+            factor *= 3*m//2
+        total += factor*(square(r, layers, selected)-1)
+    assert total == expected, total
+    f = jones(r, layers)
+    f[0] = f.get(0, 0)-1
+    for i in range(n+1):
+        m = sum(c*(-1 if k % 2 else 1)*k**i for k, c in f.items())
+        assert m == (factorial(i)*total if i == n else 0), (i, m, total)
+    return f
+
+
 def check(r, layers, degree=None, leading=None, even=False):
     f = jones(r, layers)
     if degree is None:
@@ -149,6 +216,14 @@ def self_test():
     check(2, [edge, [(2, 1, -2, 1), (2, 1, 1, -1)]], 2, -6)
     check(3, [[(3, 1, 2, 1), (2, 3, -2, -1), (1, 2, 2, 1)]], 3, 48, even=True)
     check(3, [[(1, 3, 1, -1), (2, 1, 1, 1), (3, 2, 1, -1)]], 3, 6)
+    check_minus(1, [[(1, 1, 2, -1, 1)]]*2, [[(0, 0), (1, 0)]], 11016)
+    check_minus(1, [[(1, 1, 1, 1)], loop, [(1, 1, 1, -1, 1)]], [[(1, 0)]], 1584)
+    check_minus(2, [edge+[(2, 1, 2, 1), (2, 1, 5, 1), (2, 1, 1, 1, 1)]], [[]], 80)
+    # The two shortest cycles contribute opposite signs at +1.
+    arrows = [(1, 3), (3, 2), (2, 1), (3, 4), (4, 1)]
+    f = check_minus(4, [[(j, a, 2, 1) for j, a in arrows]],
+                    [[(0, 0), (0, 1), (0, 2)], [(0, 0), (0, 3), (0, 4)]], 2592)
+    assert all(sum(c*k**i for k, c in f.items()) == 0 for i in range(4))
     print("Shortest cycle checks passed.")
 
 
