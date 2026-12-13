@@ -52,6 +52,11 @@ in this quotient, again without any run bound.
   covers every braid in those cases. A block can contain arbitrarily
   many signed powers. The [Lean coefficient argument](../Proofs/FourStrandParabolicBlocks.lean)
   rules out simultaneous cancellation at both ends for three blocks.
+  The [integer line formulation](four-strand-parabolic-line.md) gives
+  an exact vanishing equation in the same three cases. Any reduced
+  solution with a four-cycle and at least two indexed powers would
+  be a counterexample. Two and three powers are excluded, as are
+  arbitrary lengths on the indicated three consecutive indices.
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
   arbitrary length between the two occurrences. It combines
