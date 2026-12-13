@@ -34,6 +34,9 @@ Jones polynomial one. Drop all zero powers.
   either \(\{-1,0,1\}\) or \(\{0,1,2\}\).
   The [three-index extension](four-strand-parabolic-window.md)
   proves the reflection case for any three consecutive integers.
+  The [gap argument](four-strand-parabolic-gaps.md) covers any two
+  integers at arbitrary distance for both tails, and additional
+  reflected words with two central and two far indices.
 * Suppose all cyclic jumps \(i_{j+1}-i_j\) have absolute value
   at least two. Call a position monotone when the jumps just
   before and after it have the same sign. There must be a monotone
