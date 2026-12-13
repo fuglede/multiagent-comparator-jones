@@ -56,7 +56,23 @@ in this quotient, again without any run bound.
   an exact vanishing equation in the same three cases. Any reduced
   solution with a four-cycle and at least two indexed powers would
   be a counterexample. Two and three powers are excluded, as are
-  arbitrary lengths on the indicated three consecutive indices.
+  arbitrary lengths on the indicated three consecutive indices. The
+  [spacing obstruction](four-strand-parabolic-spacing.md) forces two
+  distinct groups of cancellations in each direction if all jumps
+  are at least three. In particular jumps of size at least four
+  throughout are impossible.
+* **The commutator with any half twist conjugate to the Garside
+  half twist is nontrivial and cannot be a power of a primitive
+  in the free kernel of folding.** The
+  [commutator test](four-strand-commutator.md) recognizes the double
+  coset in the [centralizer theorem](four-strand-centralizer.md).
+  This gives detection for an arbitrary outer power times any braid
+  commuting with the half twist.
+* **Redistributing opposite twists at the ends has at most two
+  Jones-one parameters unless all parameters work.** The
+  [transfer theorem](four-strand-outer-transfers.md) classifies the
+  latter matrices. Two successes already give a
+  [reversal symmetry](four-strand-transfer-reversal.md).
 * **Each generator occurs at least three times**, counting both signs.
   The [end-generator theorem](four-strand-two-crossings.md) allows
   arbitrary length between the two occurrences. It combines
@@ -158,8 +174,11 @@ set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
             consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar \
-            fourth-group fourth-classes fifth-classes fifth-triples fifth-spectrum fifth-axis
+            fourth-group fourth-classes fifth-classes fifth-triples fifth-spectrum fifth-axis \
+            centralizer centralizer-positive
 do
     python3 "scripts/four-strand-$name.py"
 done
+python3 -S scripts/four-strand-commutator.py --self-test
+python3 -S scripts/four-strand-outer-transfers.py --self-test
 ```
