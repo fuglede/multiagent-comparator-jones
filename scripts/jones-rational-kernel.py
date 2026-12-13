@@ -5,6 +5,7 @@ All words are signed Artin indices in execution order. With m strings
 use a braid on 2m-1 ends (last end fixed). With --even start one
 strand lower. With --tangle use a braid on all 2m ends applied to
 the adjacent matching instead.
+With --face, test the three distinguished ends on such a tangle.
 The program never enumerates braid words. See notes/jones-rational-kernel.md.
 """
 
@@ -176,6 +177,20 @@ def solve(m, braid, tangle=False, even=False):
     return out
 
 
+def triple(m, braid):
+    """Does the image of the adjacent matching have a visible top cap?"""
+    vector = bracket(adjacent(m), braid)
+    if any(min(state[:3]) >= 3 for state in vector):
+        return {"result": "nonzero three-end part"}
+    r = rank(images(m, braid)[:3])
+    if r == 2:
+        return {"result": "cap disk", "triple rank": r}
+    assert r == 3
+    result = solve(m, braid+(1, 2)*3+inverse(braid), tangle=True)
+    assert "closure word" in result
+    return {**result, "triple rank": r}
+
+
 def self_test():
     for m in (3, 4, 5):
         initial = adjacent(m)
@@ -186,6 +201,8 @@ def self_test():
         assert promote(m, tuple(range(1, 2*m-2))*(2*m-2)) is None
         assert moved_pair(m, promote(m, (1, 1))) is not None
         assert solve(m, (1, 1), True)["result"] == "unchanged tangle"
+        assert triple(m, (2, 4, -5, 1))["result"] == "cap disk"
+        assert triple(m, (2, 4, 3))["result"] == "nonzero three-end part"
         for j in range(2, m+1):
             assert ray(bracket(initial, shuffle(m, j)), nested)
         for word in ((1, 1), (2, 2), (2*m-2,)*2, (2, 3, 3, -2)):
@@ -217,6 +234,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--tangle", action="store_true")
     mode.add_argument("--even", action="store_true")
+    mode.add_argument("--face", action="store_true")
     parser.add_argument("moves", type=int, nargs="*")
     args = parser.parse_args()
     if args.self_test:
@@ -225,10 +243,12 @@ def main():
     m = args.strings
     if m < 3:
         parser.error("use at least three strings")
-    limit = 2*m-2+int(args.tangle)-int(args.even)
+    limit = 2*m-2+int(args.tangle or args.face)-int(args.even)
     if any(not 1 <= abs(x) <= limit for x in args.moves):
         parser.error(f"use signed indices 1 through {limit}")
-    print(json.dumps(solve(m, tuple(args.moves), args.tangle, args.even), indent=2))
+    braid = tuple(args.moves)
+    result = triple(m, braid) if args.face else solve(m, braid, args.tangle, args.even)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

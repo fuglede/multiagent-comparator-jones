@@ -6,6 +6,7 @@ left across bottom). Apply signed adjacent twists in the supplied order,
 working outwards from a crossingless diagram. For instance
     python3 -S scripts/jones-periodic-three.py --start through 2 -1
     python3 -S scripts/jones-periodic-three.py --start 12 3 2 -3 -2
+    python3 -S scripts/jones-periodic-three.py --face --start 12 4 3 4
 
 '12' means the top arc begins at position 1 and the bottom arc begins
 at position 2, both rows read left to right. See notes/jones-periodic-three.md.
@@ -163,6 +164,31 @@ def face_rank(start, moves):
     rank = subgroup_rank(images[:3])
     assert rank == subgroup_rank(images[3:]) and rank in (2, 3)
     return rank
+
+
+def twist_word(start, moves):
+    """Apply one triple twist to this tangle, then undo its preparation from 12."""
+    prepare = ((5, 4), (), (5, 4, 3, 2, 1), (2, 1), (2, 1, 3, 2))[start]
+    word = prepare+tuple(moves)
+    return word+(1, 2)*3+tl["inverse"](word)
+
+
+def face_test(start, moves):
+    """Test the single straight coefficient even for a disconnected closure."""
+    a = vector(start, moves)[4]
+    if a:
+        return {"through in q": a, "result": "nonzero through coefficient"}
+    rank = face_rank(start, moves)
+    out = {"through in q": {}, "face rank": rank}
+    if rank == 2:
+        return {**out, "result": "split tangle"}
+    word = twist_word(start, moves)
+    # Verify both the bracket and the nontriviality of the new example.
+    assert vector(1, word) == [{}, {6: 1}, {}, {}, {}]
+    assert face_rank(1, word) == 3
+    assert lift_values(1, word)["proper periods"] == "all"
+    return {**out, "result": "nontrivial Jones-one knot at every proper period",
+            "closure start": "12", "closure word": word}
 
 
 def check_four_ends(start, moves):
@@ -344,6 +370,16 @@ def check_faces():
     assert face_rank(4, (5, 3)) == 3
     result = periods(1, (4, 3, 4, -3, -4, -3))
     assert result["face rank"] == 2 and result["unknot periods"] == "all"
+    assert face_test(0, ())["result"] == "split tangle"  # disconnected closure
+    assert face_test(4, ())["through in q"] == one
+    for start in range(5):
+        for moves in ((), (3, 2, 1, -4, 3), (4, 3, 4, -3, -4, -3)):
+            word = twist_word(start, moves)
+            before = vector(start, moves)
+            after = vector(1, word)
+            assert (after == [{}, {6: 1}, {}, {}, {}]) == (not before[4])
+            unchanged = not any(tl["multiply"](*meridians(1, word)[i:i+2]) for i in (0, 3))
+            assert unchanged == (face_rank(start, moves) == 2)
 
 
 def self_test():
@@ -373,6 +409,8 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--face", action="store_true",
+                        help="test the through coefficient and construct a twist if it vanishes")
     parser.add_argument("--start", choices=names, default="through")
     parser.add_argument("twists", type=int, nargs="*")
     args = parser.parse_args()
@@ -381,7 +419,8 @@ def main():
         return
     if any(abs(x) not in caps for x in args.twists):
         parser.error("use signed indices 1 through 5")
-    print(json.dumps(periods(names.index(args.start), args.twists), indent=2))
+    test = face_test if args.face else periods
+    print(json.dumps(test(names.index(args.start), args.twists), indent=2))
 
 
 if __name__ == "__main__":

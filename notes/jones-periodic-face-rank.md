@@ -138,3 +138,9 @@ proportional to \(m_{12}\), the rank test is **exactly** a test
 of distinctness from \(m_{12}\). Projective bracket injectivity
 on this orbit remains open here. The general rank-one block
 condition above allows other bracket vectors.
+
+The [zero-through reduction](jones-zero-through.md) shows that
+every failure of detection at period four or at least eight in
+this family yields a projective collision, possibly on a different
+tangle. In fact one only needs the zero through coefficient and
+face rank three to construct one.
