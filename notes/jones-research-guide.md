@@ -13,6 +13,11 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **Detection through six distinct crossing labels.**
+  The [octahedron proof](jones-six-labels.md) shows that a
+  counterexample must have at least seven different nonzero
+  interlacement rows in every diagram, even after geometric
+  erasures. The number of crossings per row is unrestricted.
 * **A counterexample test for a single polynomial identity.**
   A Jones-one line of antiparallel twist totals that moves
   a spanning set of binary labels gives nontrivial knots at

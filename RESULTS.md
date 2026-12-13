@@ -34,6 +34,14 @@ the last small-denominator cases. Natural extensions give
 and [detection with knotted parallel strands](notes/jones-parallel-curvature.md)
 under two low-order tests on the companions.
 
+The [six-label theorem](notes/jones-six-labels.md) extends
+the detection argument to every diagram with at most six
+distinct nonzero interlacement rows, with arbitrary multiplicities.
+The extra case is an octahedral projection. Its proof uses
+[exact identities](scripts/jones-octahedron.py) in independent
+Laurent variables. This would make a natural second part of
+the paper.
+
 ## 2. What Jones one forces for a four-braid
 
 A four-braid closing to a knot with Jones polynomial one has
