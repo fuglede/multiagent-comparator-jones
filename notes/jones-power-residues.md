@@ -29,6 +29,11 @@ divides \(N-1\) or \(N+1\)**. In particular
 For \(d=2^a\ge8\) in this assertion, even \(2d\mid N-1\)
 or \(2d\mid N+1\).
 
+The [annular argument](jones-periodic-annulus.md) strengthens
+the ordinary-power conclusion. The width must be odd and
+\(2pd\) must divide one of \(N-1,N+1\) for every \(d=p^a\mid n\).
+It also covers patterns running both ways around a rotation axis.
+
 This complements the [Wronskian theorem](jones-large-twisted-powers.md).
 It gives a much lower threshold for many exponents. The price is
 that the extra block information is in characteristic \(p\).
