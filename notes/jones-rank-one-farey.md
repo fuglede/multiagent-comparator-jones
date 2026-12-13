@@ -259,3 +259,45 @@ cap, so the corresponding vector line is standard. This contradicts
 either incident label in the single-braid case. The claims on
 nontriviality follow by absorbing the braid and applying the stated
 disk results.
+
+## Exact tests, including a nonstandard component
+
+The [checker](../scripts/jones-rank-one-farey.py) factors the
+matrix by a Laurent gcd, verifies both norms, and solves each gap
+independently. For example,
+
+~~~sh
+python3 -S scripts/jones-rank-one-farey.py '[["12",[2,1,-2]],["21",[4,4,-5]]]'
+python3 -S scripts/jones-rank-one-farey.py --self-test
+~~~
+
+There really are nonstandard components in this algebraic graph.
+For an explicit certificate take the 40 factors in
+[Lee's proof of Theorem 1.1](https://arxiv.org/pdf/2405.16607v3#page=32).
+In [his Definition 4.8](https://arxiv.org/pdf/2405.16607v3#page=20),
+set \(t=-y\) and conjugate by \(\operatorname{diag}(1,-\Phi)\)
+with \(\Phi=1-y-y^{-1}\). The factor of parameter \(r\)
+becomes
+\[
+             \begin{pmatrix}-y-r^2&-\Phi r\\r&-y^{-1}-r^2\end{pmatrix}.
+\]
+Use adjugates for inverses and clear common rational scalars.
+The resulting matrix \(Q\) has determinant one and preserves
+\(\operatorname{diag}(1,\Phi)\). Set
+\[
+        E=\begin{pmatrix}1&-1\\0&y-1\end{pmatrix},\qquad A=E Q E^{-1}.
+\]
+Indeed \(E^*K E=(y-1)\operatorname{diag}(1,\Phi)\).
+The script checks by integral arithmetic that \(A\) is Laurent,
+preserves \(K\), and has expansion
+\[
+    A=I+(y-1)^2\begin{pmatrix}120&-60\\900&-120\end{pmatrix}
+                                  +O((y-1)^3).
+\]
+Thus \(A\) is a nonidentity label. Using the first and second
+columns as \(u,v\) in (1) gives **only** the identity projective
+closing braid, while pairing the first column with a standard
+vector gives the empty list. This supplies tests of all three
+outcomes together with the matching examples. Realizing this
+matrix by a tangle remains a separate problem. See also the
+[rank observation for Lee's group](jones-burau-deviating-rank.md).

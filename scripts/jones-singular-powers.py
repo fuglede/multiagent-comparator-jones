@@ -23,7 +23,8 @@ def rational(start, moves):
     x, y, z, h, a = three["vector"](start, moves)
     raw = [[add(a, mul(x, delta), y), add(x, mul(y, delta))],
            [add(mul(z, delta), h), add(a, z, mul(h, delta))]]
-    r = next(iter(a), 0) % 2
+    r = next((k+i-j for i, row in enumerate(raw)
+              for j, f in enumerate(row) for k in f), next(iter(a), 0)) % 2
     assert all(k % 2 == r for k in a)
     assert all((k+i-j) % 2 == r for i, row in enumerate(raw)
                for j, f in enumerate(row) for k in f)
@@ -110,15 +111,11 @@ def fixed(a, m, n):
         n //= 2
         if n:
             a, m = mul(a, a), times(m, m)
-    e, four = base["equation"](block)
+    four = base["trace_terms"](block)
     den2 = mul(base["den"], base["den"])
-    terms = {u+(0,): f for u, f in four.items()}
-    xy = (1, 1, 0)
     # The target uses the exponent of the full trace, already normalized.
-    if e:
-        terms[xy] = add(terms.get(xy, {}), sub(shift(den2, e), den2))
-        if not terms[xy]:
-            del terms[xy]
+    four[1, 1] = sub(four[1, 1], den2)
+    terms = {u+(0,): f for u, f in four.items() if f}
     ans = []
     for d in (0, 1):
         terms[0, 0, -6] = shift(mul(mul(s, alpha), den2), -3*d, (-1)**d)

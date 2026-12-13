@@ -143,17 +143,22 @@ def normalize(m):
     return m, left, right
 
 
+def trace_terms(m):
+    """Coefficients of (y-1)^2 tr(M R^i L^j), before subtracting the target."""
+    # Coefficients in X=y^i, Y=y^j of (y-1)R^i and (y-1)L^j.
+    r = [[[den, {}], [y, {}]], [[{}, {}], [{1: -1}, den]]]
+    l = [[[{}, {0: -1}], [{}, den]], [[den, one], [{}, {}]]]
+    return {(i, j): trace(times(times(m, r[i]), l[j]))
+            for i in (0, 1) for j in (0, 1)}
+
+
 def equation(m):
     """Four Laurent coefficients of the complete two-power test."""
     p = trace(m)
     at = sum(v*(-1)**(k % 2) for k, v in p.items())
     assert abs(at) == 1
     exponent = at*sum(k*v*(-1)**(k % 2) for k, v in p.items())
-    # Coefficients in X=y^i, Y=y^j of (y-1)R^i and (y-1)L^j.
-    r = [[[den, {}], [y, {}]], [[{}, {}], [{1: -1}, den]]]
-    l = [[[{}, {0: -1}], [{}, den]], [[den, one], [{}, {}]]]
-    terms = {(i, j): trace(times(times(m, r[i]), l[j]))
-             for i in (0, 1) for j in (0, 1)}
+    terms = trace_terms(m)
     terms[1, 1] = sub(terms[1, 1], shift(mul(den, den), exponent))
     return exponent, {s: f for s, f in terms.items() if f}
 
