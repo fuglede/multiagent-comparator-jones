@@ -357,3 +357,7 @@ For exponents with a [large prime divisor](jones-power-residues.md)
 there is a second, independent writhe argument. Its threshold for
 a prime divisor is just \(N+1\), and it bounds ordinary powers by
 \(\operatorname{lcm}(N-1,N+1)\) without a large-divisor assumption.
+
+At [six and seven strands](jones-small-power-blocks.md) the test
+forces additional full-twist matrix identities by combining the
+linking calculation with a signature bound.
