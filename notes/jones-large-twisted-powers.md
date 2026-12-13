@@ -317,3 +317,38 @@ lists.
 
 The representations, cyclotomic step, duality shortening,
 Wronskian argument, and topological conclusions are paper proofs.
+
+## Checking one base braid
+
+The [exact checker](../scripts/jones-power-test.py) takes the width
+and signed, one-based Artin indices in multiplication order. For
+example,
+
+```sh
+python3 -S scripts/jones-power-test.py 5 1 2 3 4
+python3 -S scripts/jones-power-test.py 4 1 2 2 2 3 -2 -2
+python3 -S scripts/jones-power-test.py --self-test
+```
+
+The first base passes and is periodic. The second fails in block
+one at \(k=1\), even though this base itself closes to an unknot
+by destabilizing the conjugated third crossing. A failed test
+rules out the **large twisted powers**. It makes no claim about
+a small exponent.
+
+The script uses sparse Laurent arithmetic and the shortened tests.
+For a passing base it compares \(b^N\) with \(F^r\) on the free
+generators using the [faithful Artin action, §1.3](https://www.numdam.org/article/AMBP_2011__18_1_15_0.pdf#page=10).
+If they differ, it gives the first differing generator and a
+power and twist for independent verification. This power only
+needs to exceed \((N-1)(N(N-1)+1)\), by (7) and the all-exponent
+sufficiency of (1),(2). The bound \(H_N\) is used for necessity.
+Block dimensions and free word sizes can grow quickly, so the
+checker is intended for individual inputs.
+
+The self-test checks both signs of rotation up to conjugacy and
+all nontrivial full-twist traces in widths two through seven.
+It also checks the [Bigelow insertion](../Proofs/FiveStrandBigelowInsertion.lean).
+Both Burau tests pass on that input and the first test of the
+other block fails with leading term \(-q^{72}\). These are
+implementation checks separate from the proofs.
