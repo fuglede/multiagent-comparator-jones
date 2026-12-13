@@ -52,6 +52,10 @@ assuming any of the other lifts are connected. This second proof
 only compares leading terms at the two ends of the Laurent
 variable, using a finite residue field to prevent cancellation.
 
+For [three intersections](jones-periodic-three.md) the stronger
+equivalence already holds at \(n=4\) and every \(n\ge8\), with
+no divisibility condition.
+
 **Topological test.** At any period \(n>1\) the lifted knot is
 trivial exactly when \(D\) is a core in the solid torus, meaning
 isotopic to a core in the complement of the axis. To see the
