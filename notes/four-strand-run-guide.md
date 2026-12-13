@@ -15,13 +15,14 @@ excludes absolute writhe at least seven. The
 [fifth-root spectrum](four-strand-fifth-spectrum.md) forces a scalar
 fold at writhe five. The [geometric reduction](four-strand-fifth-axis.md)
 excludes that scalar case by conjugating the standard matrix and
-checking 20 orbits. This is a paper proof with exact certificates.
+checking 20 orbits. This is a paper proof with exact certificates
+and [Lean checks of the scalar inequalities](four-strand-fifth-axis.md#verification-boundary).
 
 The [cube-root classification](four-strand-cube-classes.md)
 applies to **every four-braid**, regardless of the run counts.
 Modulo cubes of the generators it leaves four conjugacy classes
-after mirroring and imposing the writhe bound above. The first derivative fixes signed sums of the
-inserted cubes in each class.
+after mirroring and imposing the writhe bound above. The first
+derivative fixes signed sums of the inserted cubes in each class.
 The [two matrix derivatives](four-strand-cube-abelian.md)
 recover all twelve coordinates of the abelianized kernel. With
 that extra information, three of the four classes reduce to

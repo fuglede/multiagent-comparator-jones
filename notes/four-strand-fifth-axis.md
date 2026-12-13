@@ -329,7 +329,20 @@ python3 -S scripts/four-strand-fifth-axis.py
 ```
 
 These use integer and rational operations in the Python standard
-library. The covering and conjugation arguments are paper proofs.
-The calculation does not assume faithfulness of the Burau
+library. Two parts of the proof also have Lean checks over an
+arbitrary linearly ordered commutative ring.
+
+* [FourStrandFifthCover](../Proofs/FourStrandFifthCover.lean)
+  proves `tetrahedron_cover` from the four nearest-point inequalities,
+  the barycentric and projection data, and the two transverse Gram
+  inequalities. It uses a direct estimate on \(t+1/t\) with denominators
+  cleared.
+* [FourStrandFifthAxis](../Proofs/FourStrandFifthAxis.lean)
+  proves `overlap_bound`, `isotropic_coordinates` and `axis_bounds`.
+  These give the squared overlap bound, the imaginary cross term
+  estimate and (5)–(6) from the scalar data.
+
+The geometric inputs, braid-level argument and passage to the finite
+certificate remain paper proofs. The calculation does not assume faithfulness of the Burau
 representation, a presentation of its fifth-root image, or the
 earlier [three-run check](four-strand-fifth-classes.md).
