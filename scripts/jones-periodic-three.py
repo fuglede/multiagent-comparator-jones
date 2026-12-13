@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""All proper cyclic lifts giving a Jones-one knot, for one six-end tangle.
+
+Number ends clockwise from top left (1,2,3 across top, 4,5,6 right to
+left across bottom). Apply signed adjacent twists in the supplied order,
+working outwards from a crossingless diagram. For instance
+    python3 -S scripts/jones-periodic-three.py --start through 2 -1
+    python3 -S scripts/jones-periodic-three.py --start 12 3 2 -3 -2
+
+'12' means the top arc begins at position 1 and the bottom arc begins
+at position 2, both rows read left to right. See notes/jones-periodic-three.md.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import runpy
+
+here = Path(__file__).parent
+tl = runpy.run_path(str(here / "jones-power-test.py"))
+basis = list(tl["states"](6, 3))
+names = ("11", "12", "21", "22", "through")
+assert basis == [(1, 0, 3, 2, 5, 4), (1, 0, 5, 4, 3, 2), (3, 2, 1, 0, 5, 4),
+                 (5, 2, 1, 4, 3, 0), (5, 4, 3, 2, 1, 0)]
+caps = {i: [basis.index(tl["cap"](s, i-1)) for s in basis] for i in range(1, 6)}
+one = {0: 1}
+delta = {-1: -1, 1: -1}  # variable q = A^-2, t = q^2
+
+
+def add(*terms):
+    out = {}
+    for term in terms:
+        tl["add_shift"](out, term)
+    return out
+
+
+def shift(poly, k, sign=1):
+    return {i+k: sign*c for i, c in poly.items()}
+
+
+def times(f, g):
+    return add(*(shift(f, i, c) for i, c in g.items()))
+
+
+def sub(f, g):
+    return add(f, shift(g, 0, -1))
+
+
+def oriented(start, moves):
+    # The final cyclic closure pairs positions i,5-i. Follow original
+    # endpoint labels to orient a single component and count its winding.
+    labels = list(range(6))
+    crossings = []
+    for move in moves:
+        i = abs(move)-1
+        x, y = labels[i:i+2]
+        crossings.append((x, y, 1 if move > 0 else -1))
+        labels[i:i+2] = [y, x]
+    close = {x: y for x, y in zip(labels, labels[::-1])}
+    direction = {}
+    x = 0
+    while x not in direction:
+        y = basis[start][x]
+        direction[x], direction[y] = 1, -1
+        x = close[y]
+    if len(direction) < 6:
+        return None
+    winding = abs(sum(direction[x] for x in labels[:3]))
+    w = sum(direction[x]*direction[y]*s for x, y, s in crossings)
+    return winding, w
+
+
+def vector(start, moves):
+    out = {start: one}
+    for move in moves:
+        out = tl["advance"](out, caps[abs(move)], 1 if move > 0 else -1)
+    return [out.get(i, {}) for i in range(5)]
+
+
+def blocks(start, moves, w):
+    exponent = sum(1 if i > 0 else -1 for i in moves)
+    x, y, z, h, a = [shift(poly, (3*w-exponent)//2, (-1)**(w % 2))
+                      for poly in vector(start, moves)]
+    left, right = add(a, times(x, delta), y), add(a, z, times(h, delta))
+    b = add(left, right)
+    c = sub(times(left, right), times(add(x, times(y, delta)), add(times(z, delta), h)))
+    assert all(i % 2 == 0 for f in (a, b, c) for i in f)
+    return tuple({i//2: v for i, v in f.items()} for f in (a, b, c))
+
+
+def minus_one(poly):
+    return sum(v*(-1)**(i % 2) for i, v in poly.items())
+
+
+def periods(start, moves):
+    data = oriented(start, moves)
+    if data is None:
+        return {"proper periods": [], "reason": "disconnected base"}
+    winding, w = data
+    a, b, c = blocks(start, moves, w)
+    out = {"winding": winding, "a": a, "b": b, "c": c, "proper periods": []}
+    assert minus_one(c) == minus_one(a)**2
+    if winding != 1:
+        return out
+    assert (sum(a.values()), sum(b.values()), sum(c.values())) == (0, 1, 0)
+    if minus_one(a) or minus_one(b) != 1:
+        return out
+    if not a and not c and b == one:
+        out["proper periods"] = "all"
+        return out
+    # All n >= 8 and n=4 were settled by the three-intersection theorem.
+    last, now, scalar = {0: 2}, b, a
+    for n in range(2, 8):
+        last, now, scalar = now, sub(times(b, now), times(c, last)), times(a, scalar)
+        if add(now, shift(scalar, 1), shift(scalar, -1)) == one:
+            assert n != 4
+            out["proper periods"].append(n)
+    return out
+
+
+def check_side(word):
+    # Check (3) on the five crossingless states before changing to
+    # two-dimensional block coordinates. word is in braid product order.
+    braids = runpy.run_path(str(here / "four-strand-outer-transfers.py"))
+    m = braids["burau"](word, 2)
+    l = sum(m[1][0].values())
+    assert l >= 0
+    y = {1: 1}
+    p = add(m[1][0], times(sub(one, y), m[1][1]))
+    target = add(times({0: 1, 1: -1, 2: 1}, {i: 1 for i in range(l)}),
+                 times(sub(one, y), {1: 1, -1: 1}))
+    if l == 0:
+        assert max(p)-min(p) == 1
+    else:
+        assert max(p)-min(p) <= l
+    expected = {2*i: v*(-1)**(i % 2) for i, v in sub(target, p).items()}
+    moves = [{"a": 1, "b": 2, "A": -1, "B": -2}[x] for x in reversed(word)]
+    _, _, _, h, a = vector(4, moves)
+    twist = {2*i+1: (-1)**i for i in range(l)}
+    through = add(times(add(twist, delta), a), h)
+    observed = shift(times(sub(times(delta, delta), one), through), 1)
+    assert observed == expected
+
+
+def self_test():
+    for word in ("", "aa", "B", "aBa", "BB", "BBaB", "aBaaBBaaBB",
+                 "abababb", "ababababababBa"):
+        check_side(word)
+    assert periods(1, ())["proper periods"] == "all"
+    assert periods(2, ())["proper periods"] == "all"
+    assert periods(0, ())["proper periods"] == []
+    assert periods(4, (1, 2))["winding"] == 3
+    assert periods(4, (-2, -3, 1, 2))["proper periods"] == "all"
+    for start, moves in ((1, (3, 2, -3, -2)), (4, (1, -2, 3, 4, 5, 1)),
+                         (2, (2, 3, 2, -4, 5, 3)), (4, (2, 3, 3, 3, -4, -1, 5))):
+        original = periods(start, moves)
+        mirror = periods(start, [-x for x in moves])
+        assert original["proper periods"] == mirror["proper periods"]
+        if "a" in original:
+            for field in ("a", "b", "c"):
+                assert original[field] == {-i: x for i, x in mirror[field].items()}
+    print("Side attachments, winding, determinant and mirror checks passed.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--start", choices=names, default="through")
+    parser.add_argument("twists", type=int, nargs="*")
+    args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return
+    if any(abs(x) not in caps for x in args.twists):
+        parser.error("use signed indices 1 through 5")
+    print(json.dumps(periods(names.index(args.start), args.twists), indent=2))
+
+
+if __name__ == "__main__":
+    main()

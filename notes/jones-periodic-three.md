@@ -213,3 +213,25 @@ has span at most \(C\), and at each zero of either \(c\) or
        \qquad H_0\le 2H_0/p+2 ,
 \]
 where \(C\le H_0\). This contradicts \(H_0\ge p\), proving (5).
+
+## Testing one tangle
+
+The [checker](../scripts/jones-periodic-three.py) takes an initial
+crossingless matching and signed boundary twists on its six ends,
+read from the starting matching outwards. Number the ends clockwise
+starting at top left. For instance,
+
+```sh
+python3 -S scripts/jones-periodic-three.py --start through -2 -3 1 2
+python3 -S scripts/jones-periodic-three.py --start through 1 -2 3 4 5 1
+python3 -S scripts/jones-periodic-three.py --self-test
+```
+
+It returns all \(n>1\) yielding **knots with Jones polynomial one**
+using the theorem above, the determinant test, and the quadratic
+trace recurrence through seven. The polynomials are given by
+exponent-coefficient maps in \(t\). The first example passes for
+every period by the side-crossing cancellation. The second fails
+already at \(a(-1)=-2\). The [rational side theorem](jones-periodic-rational-side.md)
+gives an actual unknot conclusion for one family. More generally
+the test gives no isotopy decision.
