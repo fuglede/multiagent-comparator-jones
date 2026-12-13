@@ -16,12 +16,11 @@ import runpy
 ops = runpy.run_path(str(Path(__file__).with_name("jones-handcuff-tangle.py")))
 tl, mul, delta = [ops[k] for k in ("tl", "mul", "delta")]
 g = ops["gauss"]
-identity = tuple(range(7, -1, -1))
 
 
-def closure(events):
+def closure(events, strands=4):
     # q = A^(-2), ignoring the monomial A phases of crossings only.
-    v = {identity: {0: 1}}
+    v = {tuple(reversed(range(2*strands))): {0: 1}}
     for e in events:
         if isinstance(e, int):
             step = {x: tl["cap"](x, abs(e)-1) for x in v}
@@ -31,10 +30,10 @@ def closure(events):
             v = ops["insert_turn"](v, j-1, op == "cup")
     out = {}
     for x, f in v.items():
-        assert len(x) == 8
+        assert len(x) == 2*strands
         loops = 0
-        # The four trace arcs join ends in reverse boundary order.
-        for _ in range(4):
+        # The trace arcs join ends in reverse boundary order.
+        for _ in range(strands):
             x, loop = ops["cap"](x, len(x)//2-1)
             loops += int(loop)
         assert loops

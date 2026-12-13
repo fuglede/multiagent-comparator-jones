@@ -160,7 +160,12 @@ two-by-two matrix.
 The [twist locus algorithm](jones-twist-loci.md) gives all
 Jones-one exponent tuples on a **fixed** template of full twists
 as a finite union of integral affine lattices. It does not bound
-template length. At six ends the [two-circle length theorem](jones-two-triple-length.md)
+template length. At the crossings of any knot diagram the
+[symmetric matrix](jones-crossing-rank.md) has rank twice
+the genus of the diagram's Seifert surface. For antiparallel
+twists every solution lattice has codimension at least that
+genus, with a stronger bound depending on signature.
+At six ends the [two-circle length theorem](jones-two-triple-length.md)
 does so for arbitrary words in squared twists about two circles
 with distinct partitions, except when every word works.
 The [orbit descent](jones-two-triple-orbit.md) treats the
