@@ -202,8 +202,8 @@ def normalize(m, word):
     return {"result": "Torelli representative", "bridges": m, "word": output}
 
 
-def closed_ray(m, word):
-    """Bracket of the bridge closure, up to a signed monomial."""
+def closed_bracket(m, word):
+    """Bracket of the bridge closure, crossing phases removed."""
     cover = tuple([2*m-1]+[(i ^ 1)+1 for i in range(2*m-2)]+[0])
     out = {}
     add = rational["tl"]["add_shift"]
@@ -223,6 +223,12 @@ def closed_ray(m, word):
             add(tmp, p, -1, -1)
             p = tmp
         add(out, p)
+    return out
+
+
+def closed_ray(m, word):
+    """Bracket of the bridge closure, up to a signed monomial."""
+    out = closed_bracket(m, word)
     lo = min(out)
     sign = 1 if out[lo] > 0 else -1
     return {i-lo: sign*c for i, c in out.items()}
