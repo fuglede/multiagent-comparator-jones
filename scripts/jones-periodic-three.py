@@ -176,7 +176,28 @@ def check_triples():
             assert (dot(a, -1), dot(b, -1), dot(c, -1)) == (0, 24, 24)
 
 
+def check_side_word():
+    j = (1, 2)*3
+    # Compare as products in the four-strand group, before acting on diagrams.
+    assert tl["free_action"](4, (j+(3,))*2) == tl["free_action"](4, (1, 2, 3)*4+(1, 1))
+
+    def coords(start, moves):
+        _, _, _, h, a = vector(start, moves)
+        return shift(h, 0, -1), add(times(a, delta), h)
+
+    # Verify both projective generators directly in the Laurent variable q.
+    # The common factor of K in these coordinates is q².
+    d = {4: 1, 2: -1, 0: 1}
+    for start in range(5):
+        z, w = coords(start, ())
+        assert coords(start, (3,)) == (z, shift(w, 2, -1))
+        top = add(times(d, z), times({4: 1, 2: -1}, w))
+        bottom = sub(times(sub({-2: 1}, d), z), times(d, w))
+        assert coords(start, (3,)+j) == (shift(top, 2), shift(bottom, 2))
+
+
 def self_test():
+    check_side_word()
     check_triples()
     for word in ("", "aa", "B", "aBa", "BB", "BBaB", "aBaaBBaaBB",
                  "abababb", "ababababababBa"):

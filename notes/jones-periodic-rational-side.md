@@ -222,3 +222,7 @@ their values at one, and their common support interval. With row
 \(x+y^{-1}z\). The theorem `incompatible` rules out (3) for
 any shift and sign and any modulus \(p>1\). The reduction to this
 shear word, the tangle arguments and the small cases are paper proofs.
+
+For arbitrary sequences of side crossings interspersed with
+ordinary full twists on a triple, see the
+[side word theorem](jones-periodic-side-words.md).
