@@ -13,6 +13,13 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **An exact binary reduction for all diagrams.** The
+  [Seifert graph formula](jones-seifert-flow.md) uses an alternating
+  form in dimension \(2g\) and at most \(6g-3\) signed totals
+  for \(g>0\). Its support in independent weights is precisely
+  the bridgeless edge sets. Two geometric erasures on the
+  signed Gauss word suffice for detection if they leave
+  interlacement rank at most two.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The
