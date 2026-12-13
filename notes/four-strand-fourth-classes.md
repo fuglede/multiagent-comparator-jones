@@ -220,6 +220,8 @@ in every representative. Together with the
 [cube obstruction](four-strand-cube-derivative.md) and the other
 [power quotient tests](four-strand-power-quotient.md), a two-run
 counterexample there must have absolute exponents **two and one**.
+The [fifth-root argument](four-strand-fifth-classes.md) eliminates
+even that last case, and applies modulo all conjugates of fifth powers.
 
 ## A second proof in Lean via colorings
 

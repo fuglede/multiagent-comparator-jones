@@ -46,13 +46,14 @@ in this quotient, again without any run bound.
   killing all \(d\)-th powers of conjugate generators puts the image
   into the form \(g c^n\) up to conjugacy. At writhe five this is
   impossible at orders four and five and at all orders at least seven.
-* **At absolute writhe five, a pair of end runs must have
-  magnitudes \((2,1)\).** The
-  [fourth-root derivative](four-strand-fourth-classes.md#a-single-end-run-modulo-fourth-powers)
-  rules out either exponent divisible by four. The
-  [cube-root derivative](four-strand-cube-derivative.md)
-  rules out either exponent divisible by three. More generally
-  it gives two tests modulo three and nine for any number of
+* **At absolute writhe five each end has at least three runs
+  with exponents nonzero modulo five.** The
+  [finite field proof](four-strand-fifth-classes.md) excludes
+  every pair, even up to conjugacy modulo fifth powers.
+  At least two runs must also survive modulo four by the
+  [fourth-root derivative](four-strand-fourth-classes.md#a-single-end-run-modulo-fourth-powers).
+  The [cube-root derivative](four-strand-cube-derivative.md)
+  gives two tests modulo three and nine for any number of
   cube powers interspersed with just one other end run.
 * **With just two end runs, neither can have more than five
   crossings.** This holds even with arbitrary three-braids
@@ -97,7 +98,8 @@ both directions. When \(k=|m|\ge6\)
 only \((k,1-k)\) passes the two quotient tests, and the opposite-power
 theorem gives the unknot in that case.
 
-When \(|n|=1\), it remains to consider \(2\le |m|\le5\).
+When \(|n|=1\), it remains to consider \(2\le |m|\le5\)
+at absolute writhe one or three.
 These notes also leave general
 four-braids with many runs and the unrestricted strand problem open.
 
@@ -133,7 +135,7 @@ set -e
 for name in exchange equal-sign equal-sign-interior equal-sign-unit-entry \
             equal-sign-exterior two-crossings middle-powers power-quotient twist-splits \
             consecutive-powers cube-classes cube-abelian cube-lifting cube-scalar \
-            fourth-group fourth-classes
+            fourth-group fourth-classes fifth-classes
 do
     python3 "scripts/four-strand-$name.py"
 done
