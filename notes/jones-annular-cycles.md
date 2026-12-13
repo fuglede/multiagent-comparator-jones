@@ -218,6 +218,15 @@ special case of coincident cyclic orders,
 [the linking calculation](jones-annular-linking.md#the-seam-order-and-the-two-multipliers).
 In general even the magnitude can change.
 
+[JonesCycleWeight.lean](../Proofs/JonesCycleWeight.lean) checks the
+signed sum congruence for **any** list of alternating pairs, and
+the odd-sum test after common factors are removed. It fixes the
+first two colors by permutation symmetry. Given the first and
+current colors, the parity of the signed sum of continuations is
+one exactly when these colors differ, by induction on the number
+of remaining edges. The input to the Lean theorem is the signed
+coloring model. The geometric and tensor steps above are on paper.
+
 ## All cyclic repetitions
 
 Use \(n\) identical layers. Suppose the base graph after merging
