@@ -362,6 +362,62 @@ exactly \(d\), forcing \(d=1\). But a nonzero homogeneous
 linear part cannot vanish in the other two directions. This
 contradiction proves the lemma.
 
+## A second proof and its Lean boundary
+
+The [Lean module](../Proofs/JonesCubicPoles.lean) checks a second
+argument using the same three branches. It avoids the determinant
+of multiplication and its degree. Instead it proves that **every
+common divisor of \(x-a\) and \(y-b\) is a unit**, for nonzero
+scalars \(a,b\). A point with coordinates \(a,b\) would yield a
+common nonunit by factoring \(x-a\) in the kernel of evaluation.
+As above, the quotient by any such irreducible factor is a field,
+now because \(x=a\ne0\) leaves a quadratic equation for \(y\).
+
+Here are the model inputs to the module.
+
+* Use \(R=D\) and take the scalar predicate to mean membership
+  in \(k\). The three places use the pole orders from the formal
+  substitutions above, taking zero to have order at most every
+  integer. They are defined on every element, since the maps to
+  the formal Laurent field are injective. For example any kernel
+  would meet \(k[s]\) nontrivially by the monic cubic and the
+  domain property, whereas \(1/h\) is transcendental over \(k\).
+  The coordinate having order \(-2\) is called \(x,y,z\)
+  respectively at the three places.
+* The normal forms start with \(ax+by+cz\), including constants.
+  At each total degree \(m\ge2\) allow the three monomials
+  \(y^{m-1}z,\ z^{m-1}x,\ x^{m-1}y\) with scalar coefficients.
+  These span by degree reduction. In the top homogeneous part
+  set \(z=-x-y\). The three displayed monomials are each
+  nonzero on just one of the three directions at infinity,
+  different for each. Subtract multiples matching the three
+  directional values, then lower the degree using \(xyz=r\).
+  This supplies the hypothesis called **span**.
+
+From these inputs Lean proves the following steps.
+
+1. An element having all pole orders at most one is affine
+   linear. In each higher layer the coefficient of maximal
+   pole order in each direction must vanish. If at least two
+   pole orders are at most zero, the element is scalar.
+2. If the pole orders \(a,b,c\) of a nonzero element have
+   sum at most one, multiplication by positive powers of
+   \(x,y,z\) achieves the bounds in step 1. The proof of
+   **balance** chooses the powers by division by three with
+   a correction in the three permutations of residue pattern
+   \((2,2,0)\). Hence the original element is a unit and
+   \(a-b\equiv0\bmod3\).
+3. Suppose \(x-a=fg,\ y-b=fh\) and \(f\) is a nonunit.
+   The two products have pole triples \((0,1,1),(1,0,1)\).
+   Since the pole sum of \(f\) is at least two, both \(g,h\)
+   have pole sum at most zero. Step 2 forces their first two
+   pole orders to agree modulo three. Subtracting the product
+   triples contradicts this.
+
+The checked theorem is **Triangle.no_common_nonunit**. The model
+inputs, the passage from a rational section to a common factor
+and the application to tangles remain paper arguments.
+
 ## Exact checks
 
 The [implementation](../scripts/jones-periodic-gap.py) compares
