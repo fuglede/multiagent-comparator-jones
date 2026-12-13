@@ -22,3 +22,11 @@ on the left modulo `n`. The monomial on the right has exponent
 The main declarations in `Proofs/FiveStrandTwistedProperPowers.lean` were
 compiled and kernel replayed with Lean 4.36.0. Their axiom dependencies
 are limited to `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Large exponents
+
+The [Wronskian argument](five-strand-wronskian.md) gives a
+uniform reduction for \(n>150\), with no restriction on \(m\).
+Unit Jones then holds exactly when the fifth power of the
+twisted braid agrees with one signed full twist in both
+nontrivial Jones blocks.
