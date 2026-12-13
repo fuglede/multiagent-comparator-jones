@@ -30,7 +30,13 @@ algebraic test still needs a tangle realizing it.
   for more general tangles as well.
   A fixed two-string tangle has
   [at most one zero slope](jones-handcuff-unique.md), located
-  by a Euclidean descent. No nonsplit zero has been found here.
+  by a Euclidean descent and tested from a
+  [diagram](../scripts/jones-handcuff-tangle.py).
+  For the [parallel of a knotted arc](jones-handcuff-parallel.md)
+  the entire family reduces to one identity involving the
+  normalized colored Jones polynomials in dimensions 3 and 5.
+  No nontrivial semi-adequate companion satisfies it.
+  No nonsplit zero has been found here.
 * **Arbitrary knots.** The [Torelli normal form](jones-torelli.md)
   puts every determinant-one knot with at most \(m\) bridges on two
   fixed elementary matchings, using the braid Torelli group on
