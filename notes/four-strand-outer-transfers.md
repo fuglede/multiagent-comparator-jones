@@ -288,3 +288,22 @@ the specified shear direction. The self-test includes an independent
 comparison against the [Temperley–Lieb evaluator](../scripts/jones-power-test.py)
 on fixed examples. It also checks inversion of parameter under
 mirroring and cyclic reductions in both types of tail.
+
+## Lean verification
+
+[FourStrandOuterTransfers](../Proofs/FourStrandOuterTransfers.lean)
+defines the transfer by an arbitrary list of signs and works over
+a commutative ring with multiplicative weights on the integers.
+Write \(z\) for the corresponding power of \(-t\),
+\(s=t+t^{-1}\), \(H_i=(1+t)D_i\).
+Starting with the actual knot and Jones coefficient predicates,
+`pair` proves \((s+1)(z-1)(zH_2-H_1)=0\).
+With a further successful transfer of phase \(r\),
+`triple` proves
+\[
+             (s+1)(z-1)(r-1)(z-r)H_i=0,\qquad i=1,2 .
+\]
+This form keeps the exceptional specializations visible. In a Laurent
+domain at three distinct exponents the multiplier is nonzero.
+The converse using permutations, the matrix classification, and the
+group and knot arguments are paper proofs.
