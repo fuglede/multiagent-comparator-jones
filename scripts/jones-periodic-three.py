@@ -142,7 +142,42 @@ def check_side(word):
     assert observed == expected
 
 
+def check_triples():
+    def top_at_one(v, moves):
+        return sum(c*sum(vector(j, moves)[4].values()) for j, c in enumerate(v))
+
+    p = (2, 1, 1, 2, 3)
+    representatives = ((), (3,), (3, 2, 4, 3), (3, 4, 5, 2, 3, 4, 1, 2, 3))
+    assert [top_at_one(p, tl["inverse"](g)) for g in representatives] == [3, -1, 1, -3]
+
+    def dot(f, t):
+        return sum(i*c*t**(i % 2) for i, c in f.items())
+
+    for data in ((((2, 3), 1), ((2, -3), 1)),
+                 (((2, 3), 2), ((2, 4, 3), -1)),
+                 (((2, 2, 3), -2), ((2, -3), -2))):
+        moves = ()
+        square = linear = 0
+        for g, k in data:
+            twist = (1, 2)*6
+            moves += g+(twist if k > 0 else tl["inverse"](twist))*abs(k)+tl["inverse"](g)
+            moved = vector(1, g)[4]
+            e = sum(moved.values())*top_at_one(p, tl["inverse"](g))
+            # At q=-i, all exponents of the through coefficient agree
+            # modulo 2. Remove one phase to compute its squared modulus.
+            h = sum(c*(-1)**((i//2) % 2) for i, c in moved.items())**2
+            assert abs(e) <= 1 and (h-e) % 2 == 0
+            square += k*h
+            linear += k*e
+        a, b, c = blocks(1, moves, oriented(1, moves)[1])
+        assert dot(c, -1) == 12*square
+        assert dot(a, 1) == -2*linear
+        if data[0] == ((2, 3), 1):
+            assert (dot(a, -1), dot(b, -1), dot(c, -1)) == (0, 24, 24)
+
+
 def self_test():
+    check_triples()
     for word in ("", "aa", "B", "aBa", "BB", "BBaB", "aBaaBBaaBB",
                  "abababb", "ababababababBa"):
         check_side(word)
@@ -159,7 +194,7 @@ def self_test():
         if "a" in original:
             for field in ("a", "b", "c"):
                 assert original[field] == {-i: x for i, x in mirror[field].items()}
-    print("Side attachments, winding, determinant and mirror checks passed.")
+    print("Triple twists, side attachments, winding, determinant and mirror checks passed.")
 
 
 def main():
