@@ -74,18 +74,31 @@ The \(i+j\) signed crossings on opposite ends contribute correction
 \(y^{-i-j}\). The mixed full twist correction is \(z^{-h}\), by the
 [triple twist calculation](jones-triple-twist.md), cancelling the
 central action in the matrix block. Evaluating at \(y=1\) fixes
-the sign of the desired monomial. The exact test is
+the sign of the desired monomial. There is also a writhe
+correction **inside** the tangle, since the orientations of
+the two outer cap strings can change. Let \(u=i\bmod 2\),
+\(v=j\bmod 2\), \(m=\min(n,2)\). Put
 \[
-             \operatorname{tr}(M^n G)+S a^n z^{-h}=y^{i+j}.       \tag{1}
+       Q=\operatorname{tr}(M^m R^u L^v)+S a^m,\qquad
+       d=-Q'(-1)/Q(-1)-u-v .
 \]
-To solve it at fixed \(n\), multiply by \((y-1)^2\) and substitute
-\(h=2k+d\), \(d=0,1\). To the four terms with slopes
-\(1,y^i,y^j,y^{i+j}\) add the fifth
+Then \(3\mid d\) and this correction is constant within each
+parity for all \(n\ge2\) by the
+[outer cap argument](jones-zero-through-powers.md#put-every-power-in-the-same-coordinates).
+For \(m=2\) the term \(S a^m\) makes no contribution to the
+value or derivative since \(a(-1)=0\). The exact test is
 \[
-                      (y-1)^2 S a^n z^{-d} y^{-6k}.
+             \operatorname{tr}(M^n G)+S a^n z^{-h}=y^{i+j+d}.     \tag{1}
+\]
+To solve it at fixed \(n\), fix the two parities, multiply by
+\((y-1)^2\) and substitute \(h=2k+w\), \(w=0,1\).
+To the four terms with slopes \(1,y^i,y^j,y^{i+j}\) add the fifth
+\[
+                      (y-1)^2 S a^n z^{-w} y^{-6k}.
 \]
 Apply [the lattice algorithm](jones-twist-loci.md#solving-the-equation)
-in \(i,j,k\). For \(n=1\) one may instead need distinct left and right
+in \(i,j,k\) and restrict the outputs to the chosen parities.
+For \(n=1\) one may instead need distinct left and right
 operations \(U,V\) taking \(M(1)\) to \(E_{11}\). If its entries
 are not primitive there is no solution. Otherwise normalize \(UMV,a\)
 by the same derivative formula, and use \(V G Z^h U\) for the
@@ -121,14 +134,17 @@ Sufficiency holds for **all** positive \(n\). The characteristic
 roots in (2) are \(1,c\), distinct at 1. Thus by the recurrence,
 \(\operatorname{tr}(M^nG)=y^{i+j}+c^n(\operatorname{tr}G-y^{i+j})\).
 The last parenthesis is \(-Sz^b\) in the table by multiplication.
-Now use (4). In particular \(6\mid n\) allows \(h=-b-n\ell/3\).
+Now (4) makes the raw expression on the left of (1) a monomial,
+so the knot has Jones one by value and derivative at \(t=1\).
+This also forces \(d=0\) for the corresponding completion.
+In particular \(6\mid n\) allows \(h=-b-n\ell/3\).
 
 ## Necessity above the bound
 
 Write \(\lambda,\mu\) for the eigenvalues with values 1 and 0
 at one, and \(P=(M-\mu I)/(\lambda-\mu)\). If (1) holds,
 \[
-       f=\lambda^n\operatorname{tr}(PG)-y^{i+j}
+       f=\lambda^n\operatorname{tr}(PG)-y^{i+j+d}
           =-\mu^n\operatorname{tr}((I-P)G)-S a^n z^{-h}
 \]
 vanishes to order at least \(nr\) at one. This includes \(c=0\),
@@ -143,7 +159,7 @@ residue and Jacobian conditions hold.
 
 Take \(n>N\). We have the two identities
 \[
- \lambda^n\operatorname{tr}(PG)=y^{i+j},\qquad
+ \lambda^n\operatorname{tr}(PG)=y^{i+j+d},\qquad
  \mu^n\operatorname{tr}((I-P)G)=-S a^n z^{-h}.                     \tag{5}
 \]
 In particular \(\mu\ne0\). If the roots are quadratic conjugates,
@@ -159,28 +175,33 @@ first identity excludes all such roots. Undoing the shift,
 
 At \(y=-1\) the matching gives \(\det M(-1)=0\), so \(\mu(-1)=0\).
 The derivative of \(\lambda^2+\mu^2+S a^2\) there is zero, forcing
-\(\lambda'=0\) there. Thus \(\lambda=1,\ \mu=c\) and the matrix
-trace identities in (2) follow from (5).
+\(\lambda'=0\) there. Thus \(\lambda=1,\ \mu=c\) by the
+two-copy closure. We still need to show that \(d=0\).
 
 With \([j]=(y^j-1)/(y-1)\) we have
 \[
-  \operatorname{tr}G-y^{i+j}
-   =1-(y^2-y+1)[i][j]=-S(a/c)^n z^{-h}.                           \tag{6}
+  \operatorname{tr}G-y^{i+j+d}
+   =1-(y^2-y+1)[i][j]+y^{i+j}(1-y^d)=-S(a/c)^n z^{-h}.            \tag{6}
 \]
 Since \(S\) has only simple zeros and \(n>1\), \(a/c\) is Laurent.
 Multiplying (6) by \((y-1)^2\) gives a nonzero Laurent polynomial
-with at most \(3+3\cdot4=15\) terms on the left. At a finite nonzero
-point its vanishing order is at most 14, by taking Euler derivatives
-and using the Vandermonde determinant on the exponents. Thus \(n>14\)
-forces \(a/c\) to be a monomial. Evaluation at a primitive sixth root
-of unity makes the left side of (6) and \(-S\) both one. The rational
-monomial coefficient therefore has modulus one, proving the remaining
-unit condition in (2).
+with at most \(3+3+4+3=13\) terms on the left, using
+\(\operatorname{tr}G=y^i+y^j-y[i][j]\). At a finite nonzero
+point its vanishing order is at most 12 by the Vandermonde
+determinant on the exponents and Euler differentiation. Thus
+\(n>14\) forces \(a/c\) to be a monomial. Its rational coefficient
+has integral \(n\)-th power by the coefficients in (6). At a
+primitive sixth root of unity the left side has modulus at most
+three and \(-S=1\). The coefficient therefore has modulus one.
 
 Finally at one, \(1-ij=\pm2\). The six possible pairs are precisely
-the table. Substituting their values into (6) yields (4), finishing
-the proof.
-
+the table. For each, the left side of (6) equals
+\(-S z^b+y^{i+j}(1-y^d)\). Thus \(S\) divides \(1-y^d\), so
+\(4\mid d\). If \(d\ne0\) then \(|d|\ge12\) since \(3\mid d\).
+But \((1-y^d)/S\) has \(|d|/2\) nonzero terms by geometric
+division, while (6) expresses it as a difference of two monomials
+up to a unit. Hence \(d=0\). Substitution into (5) gives the
+remaining matrix trace identity in (2), and (6) gives (4).
 
 ## No unbounded case for rational tangles
 
@@ -270,23 +291,66 @@ in order \(g,(\sigma_1\sigma_2)^6,g^{-1}\). The entries of \(g\)
 give generator indices in execution order. In both examples
 \(U=V=I,\ r=1\).
 
-* For \(g=(2,4,3)\) there is **no** solution. The local lifting
-  test with prime 11 and four coefficients excludes \(n>4\).
-  The five-term equation excludes \(1\le n\le4\).
-* For \(g=(2,3)\) solutions occur **only at \(n=1\)**. In order
-  \(i,j,h\) they are \((0,j,0),(i,-1,0)\), and four isolated
-  points \((2,0,-1),(1,1,-1),(-1,-3,1),(-2,-2,1)\).
-  Here the normalized \(M\) has top row \(1,B\) and bottom
-  row \(0,c\). Thus
-  \[
-    f=y^j[i]\left(1-y-\frac{y B}{1-c}\right).
-  \]
-  The parenthesis has order one at 1. For \(i\ne0\) the order
-  of \(f\) is exactly one, so \(n\le1\). For \(i=0\) we have
-  \(f=0\) identically with remaining equation
-  \(c^n=-Sa^n z^{-h}\), impossible for \(n>1\) by the simple
-  zeros of \(S\). The single-copy list comes from the same
-  five-term equation.
+Both examples have solutions **only at \(n=1\)**, and all their
+Jones-one closures are unknots. Write \(s=0\) for \(g=(2,3)\)
+and \(s=1\) for \(g=(2,4,3)\). In coordinates \(i-s,j,h\)
+the answers are the two lines and four points
+\[
+   (0,j,0),\quad (i',-1,0),\quad
+   (2,0,-1),\quad(1,1,-1),\quad(-1,-3,1),\quad(-2,-2,1).
+\]
+In fact the two lists must be translates. The extra 4 in
+\(g\) commutes with 2, and initially acts on a cap. Its inverse
+at the end shifts the bottom braid by \(R^{-1}\).
+
+**Orientation check.** At \(s=1\) the offsets in order
+\(00,10,01,11\) are \(0,12,12,12\) at one copy and
+\(0,12,12,24\) at all higher powers. Omitting these shifts
+would incorrectly discard **all** the one-copy solutions here.
+The local lifting test with prime 11 and four coefficients,
+including both nonzero offsets for higher powers, excludes
+\(n>4\). The five-term equations settle powers 1 through 4.
+
+For \(s=0\) the corresponding offsets are \(0,-12,0,0\)
+and \(0,-12,0,-12\). The normalized \(M\) has top row \(1,B\)
+and bottom row \(0,c\). Thus
+\[
+       f=y^j\left(1-y^{i+d}-\frac{y[i]B}{1-c}\right).
+\]
+At 1 its first derivative is \(-12i-d\), since \(B'(1)=11\).
+For \(n\ge2\) we therefore need \(i=0\) or \(i=1\). At zero
+\(f=0\) identically with remaining equation
+\(c^n=-Sa^n z^{-h}\), impossible by the simple zeros of \(S\).
+At one \(f\) has order two by direct expansion, so \(n\le2\).
+The five-term equations exclude two and give the stated list at one.
+
+**Triviality.** By the translation take \(s=0\). For the two
+lines, transfer the gap and the preparation of the triple
+twist to the complementary matching of three straight strands.
+In execution order this applies
+\((\sigma_2^{-i},\sigma_1^{-j},\sigma_2,\sigma_3)\) to that
+matching. If \(i=0\), the last two of the three upper meridians
+are inverses. If \(j=-1\), the upper triple after the last
+three moves is formed from the previous ends \(2,3,4\).
+Those lie in the subgroup generated by the initial second and
+third meridians. In either case the
+[rank test](jones-periodic-face-rank.md) gives a cap disk,
+so the triple twist preserves this tangle. Removing the
+twist leaves the elementary matching with powers on the caps
+and hence the unknot.
+
+For the four points, start with the three meridian generators
+of matching 12 and propagate by the
+[boundary action](jones-periodic-face-rank.md#computing-the-rank)
+through the whole word including the gap. If the outputs are
+\(x_1,\ldots,x_6\), impose \(x_i x_{7-i}=1\) for \(1\le i\le3\).
+These are the relations from the complementary matching by
+van Kampen. In the order of the four points the shortest
+cyclically reduced relator has length \(2,2,4,6\), respectively.
+Each contains the third generator exactly once. Eliminating
+it leaves a relation of length two containing each remaining
+generator once. Thus the group is cyclic and hence infinite
+cyclic by abelianization. This [characterizes the unknot](https://stanford.edu/~sfh/knot.pdf#page=68).
 
 The [script](../scripts/jones-singular-powers.py) checks these
 lists and tests the exceptional branch on a synthetic matrix

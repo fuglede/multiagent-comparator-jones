@@ -72,6 +72,10 @@ def local_test(normal, p=11, r=4):
     """All residue classes of jets, with a Jacobian at the trivial solution."""
     assert p > r+1 and all(p % i for i in range(2, p))
     assert base["integral"](normal) == [[1, 0], [0, 0]]
+    # In a normalized power M^n with n >= 2 the omitted through
+    # contribution has a double zero at -1, even in the singular case.
+    offsets = set(base["offsets"](times(normal, normal)).values())
+    assert 0 in offsets
 
     def reduce(f):
         return {k: a % p for k, a in f.items() if k <= r and a % p}
@@ -97,9 +101,9 @@ def local_test(normal, p=11, r=4):
     unit = [product(proj, x) for x in m]
     central = [reduce(dict(enumerate(jet({k: 1}, r)))) for k in range(2*p)]
 
-    def residual(n, i, j):
+    def residual(n, i, j, correction=0):
         g = product(right[i], left[j])
-        return reduce(base["sub"](trace(product(unit[n], g)), central[i+j]))
+        return reduce(base["sub"](trace(product(unit[n], g)), central[(i+j+correction) % p]))
 
     # Lagrange derivative at 0 on nodes 0,...,r+1. The constant value is zero.
     assert not residual(0, 0, 0)
@@ -120,15 +124,16 @@ def local_test(normal, p=11, r=4):
         return False, cols
     pivot = next(i for i, a in enumerate(slope) if a)
     a, b = [i for i in range(3) if i != pivot]
-    for i in range(p):
-        for j in range(p):
-            u = [0, 0, 0]
-            u[a], u[b] = i, j
-            u[pivot] = -(i*slope[a]+j*slope[b])*pow(slope[pivot], -1, p) % p
-            value = residual(*u)
-            assert not value.get(1)
-            if (i or j) and not value:
-                return False, cols
+    for correction in offsets:
+        for i in range(p):
+            for j in range(p):
+                u = [0, 0, 0]
+                u[a], u[b] = i, j
+                u[pivot] = (correction-i*slope[a]-j*slope[b])*pow(slope[pivot], -1, p) % p
+                value = residual(*u, correction)
+                assert not value.get(1)
+                if (correction or i or j) and not value:
+                    return False, cols
     return True, cols
 
 
@@ -144,6 +149,7 @@ def certificate():
             print(f"cup {s}, cap {r}: integral trace zero")
             continue
         normal = conjugate(m)
+        assert set(base["offsets"](times(normal, normal)).values()) == {0}
         ok, columns = local_test(normal)
         assert ok
         d = minor(columns, (0, 1, 2)) % 11

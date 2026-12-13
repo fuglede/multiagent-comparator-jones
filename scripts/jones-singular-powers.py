@@ -101,6 +101,28 @@ def bounds(a, m):
     return d, r, max(14, d, (50*d+22)//r)
 
 
+def tilt_bound(m):
+    """Order bound in the triangular case, including nonzero writhe offsets."""
+    if m[0][0] != one or m[1][0]:
+        return None
+    c, b = m[1][1], m[0][1]
+    tilt = sub(mul(sub(one, base["y"]), sub(one, c)), shift(b, 1))
+    if not tilt:
+        return None
+    bound = order(tilt)
+    slope = powers["jet"](tilt, 1)[1]
+    for (u, _), e in base["offsets"](times(m, m)).items():
+        if not e or not slope or e % slope or (e//slope) % 2 != u:
+            continue
+        i = e//slope
+        f = mul(mul(sub(one, {i+e: 1}), base["den"]), sub(one, c))
+        f = sub(f, shift(mul(sub({i: 1}, one), b), 1))
+        if not f:
+            return None
+        bound = max(bound, order(f)-1)
+    return bound
+
+
 def fixed(a, m, n):
     """The five terms at n, with h split into two parity classes."""
     assert n > 0
@@ -114,24 +136,27 @@ def fixed(a, m, n):
     four = base["trace_terms"](block)
     den2 = mul(base["den"], base["den"])
     # The target uses the exponent of the full trace, already normalized.
-    four[1, 1] = sub(four[1, 1], den2)
-    terms = {u+(0,): f for u, f in four.items() if f}
+    table = base["offsets"](block, mul(s, alpha))
     ans = []
-    for d in (0, 1):
-        terms[0, 0, -6] = shift(mul(mul(s, alpha), den2), -3*d, (-1)**d)
-        for hit in loci["solve"](3, terms):
-            reduced = {}
-            for slope, f in terms.items():
-                key = tuple(loci["dot"](slope, u) for u in hit["basis"])
-                base["tl"]["add_shift"](reduced.setdefault(key, {}), f,
-                                        loci["dot"](slope, hit["origin"]))
-            assert not any(reduced.values())
-            i, j, k = hit["origin"]
-            h = 2*k+d
-            assert add(trace(times(block, closing(i, j))),
-                       shift(mul(s, alpha), -3*h, (-1)**(h % 2))) == {i+j: 1}
-            ans.append({"origin": (i, j, h),
-                        "basis": [(x, y, 2*z) for x, y, z in hit["basis"]]})
+    for e in sorted(set(table.values())):
+        terms = {u+(0,): f for u, f in four.items() if f}
+        terms[1, 1, 0] = sub(four[1, 1], shift(den2, e))
+        for d in (0, 1):
+            terms[0, 0, -6] = shift(mul(mul(s, alpha), den2), -3*d, (-1)**d)
+            for hit in loci["solve"](3, {k: v for k, v in terms.items() if v}):
+                reduced = {}
+                for slope, f in terms.items():
+                    key = tuple(loci["dot"](slope, u) for u in hit["basis"])
+                    base["tl"]["add_shift"](reduced.setdefault(key, {}), f,
+                                            loci["dot"](slope, hit["origin"]))
+                assert not any(reduced.values())
+                i, j, k = hit["origin"]
+                h = 2*k+d
+                assert add(trace(times(block, closing(i, j))),
+                           shift(mul(s, alpha), -3*h, (-1)**(h % 2))) == {i+j+e: 1}
+                converted = {"origin": (i, j, h),
+                             "basis": [(x, y, 2*z) for x, y, z in hit["basis"]]}
+                ans.extend(base["parities"](converted, table, e))
     return ans
 
 
@@ -148,10 +173,10 @@ def analyze(a, m, n=None):
         if repeated:
             d, r, bound = bounds(a, m)
             out.update(D=d, r=r, N=bound, unbounded=unbounded(a, m))
-            tilt = sub(mul(sub(one, base["y"]), sub(one, m[1][1])), shift(m[0][1], 1))
-            if m[0][0] == one and not m[1][0] and tilt:
+            tilt = tilt_bound(m)
+            if tilt is not None:
                 assert not out["unbounded"]
-                out.update(tilt_order=order(tilt), N=max(1, order(tilt)//r))
+                out.update(tilt_order=tilt, N=max(1, tilt//r))
             elif powers["local_test"](m)[0]:
                 assert not out["unbounded"]
                 out.update(local_prime=11, N=max(1, 4//r))
@@ -168,20 +193,52 @@ def analyze(a, m, n=None):
     return out
 
 
+def cyclic_certificate(word):
+    """Prove the group cyclic by two eliminations in the bridge presentation."""
+    mul_free = base["tl"]["multiply"]
+    def cyclic(w):
+        while w and w[-1] == -w[0]:
+            w = w[1:-1]
+        return w
+    x = three["meridians"](1, word)
+    rels = [cyclic(mul_free(x[i], x[5-i])) for i in range(3)]
+    short = min(rels, key=len)
+    assert sum(abs(a) == 3 for a in short) == 1
+    j = next(i for i, a in enumerate(short) if abs(a) == 3)
+    rhs = short[j+1:]+short[:j]
+    if short[j] > 0:
+        rhs = inv(rhs)
+    def reduce(w):
+        return cyclic(mul_free(*(rhs if a == 3 else inv(rhs) if a == -3 else (a,)
+                                 for a in w)))
+    assert any(sorted(map(abs, reduce(w))) == [1, 2] for w in rels)
+
+
 def self_test():
+    points = ((2, 0, -1), (1, 1, -1), (-1, -3, 1), (-2, -2, 1))
     for g in ((2, 3), (2, 4, 3)):
-        a, m = rational(1, g+(1, 2)*6+inv(g))
+        word = g+(1, 2)*6+inv(g)
+        a, m = rational(1, word)
         out = analyze(a, m, 1)
         assert not out["unbounded"] and not out["U"] and not out["V"]
+        delta_i = int(4 in g)
+        lines = {h["origin"]: h["basis"] for h in out["lattices"] if h["basis"]}
+        assert lines == {(delta_i, 0, 0): [(0, -1, 0)], (0, -1, 0): [(1, 0, 0)]}
+        assert {h["origin"] for h in out["lattices"] if not h["basis"]} == {
+            (i+delta_i, j, h) for i, j, h in points}
+        for i, j, h in points:
+            gap = power((2,), i+delta_i)+power((1,), j)+power((1, 2)*3, h)
+            moves = word+gap[::-1]
+            winding, writhe = three["oriented"](1, moves)
+            alpha, b, _ = three["blocks"](1, moves, writhe)
+            assert winding == 1 and add(b, mul(alpha, {1: 1, -1: 1})) == one
+            if not delta_i:
+                cyclic_certificate(moves)
         if g == (2, 3):
-            assert out["N"] == out["tilt_order"] == 1
-            lines = {h["origin"]: h["basis"] for h in out["lattices"] if h["basis"]}
-            assert lines == {(0, 0, 0): [(0, -1, 0)], (0, -1, 0): [(1, 0, 0)]}
-            assert {h["origin"] for h in out["lattices"] if not h["basis"]} == {
-                (2, 0, -1), (1, 1, -1), (-1, -3, 1), (-2, -2, 1)}
+            assert out["N"] == out["tilt_order"] == 2
         else:
             assert out["N"] == 4 and out["local_prime"] == 11
-            assert all(not analyze(a, m, n)["lattices"] for n in range(1, 5))
+        assert all(not analyze(a, m, n)["lattices"] for n in range(2, out["N"]+1))
 
     # A purely algebraic pair, not claimed to come from a tangle.
     a = mul({2: 1, 0: -1}, {2: 1, 0: -1})

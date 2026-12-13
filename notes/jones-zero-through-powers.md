@@ -57,7 +57,7 @@ We may modify \(M\) by that conjugation for the following step.
 Then the power completion test after dropping the free central
 factor reads
 \[
-                \operatorname{tr}(M^n R^i L^j)=y^{ne+i+j}.          \tag{2}
+                \operatorname{tr}(M^n R^i L^j)=y^{ne+i+j+b}.        \tag{2}
 \]
 Here \(L,R\) are the matrices of the first and second generators
 and \(e=-p'(-1)/p(-1)\) for \(p=\operatorname{tr} M\). In fact
@@ -66,11 +66,27 @@ with output cap 12 and input cap 23. Between copies these two
 types meet so the composite again has one through string and no
 closed component. The orientation for the single-copy closure is
 compatible under repetition, and the signed writhe and the omitted
-phase exponents multiply by \(n\). Thus the same correction as in
-the [single-copy equation](jones-zero-through-closures.md#all-pairs-and-all-central-powers)
-has exponent \(ne\) before the closing powers. The phase sign in
-(2) is fixed at \(y=1\). Equivalently replace \(M\) by \(y^{-e}M\)
-for all powers and set \(e=0\).
+phase exponents multiply by \(n\) **before the closing powers**.
+The sign in (2) is fixed at \(y=1\). Equivalently replace \(M\)
+by \(y^{-e}M\) for all powers and set \(e=0\).
+
+The integer \(b\) accounts for orientation changes inside the
+tangle caused by **odd** closing powers. With the unshifted
+matrix it is
+\[
+        b=e_{i\bmod 2,j\bmod 2}(M^2)-2e,
+\]
+using the [four offsets](jones-zero-through-closures.md#all-pairs-and-all-central-powers).
+Indeed when \(n\ge2\) the only strings affected are the two
+outer cap strings, in distinct copies. Close the stack by following
+its unique through string in the forward direction. Each outer cap
+can have its orientation reversed by the corresponding odd power,
+and no internal connection is changed. Thus the writhe change
+inside the stack is already the one for two copies. It changes
+the exponent by a multiple of three. In fact the normalization
+changes by a power of \(A^3\) from this internal writhe, and this
+power must also be a signed power of \(y=-A^{-4}\). In particular
+\(3\mid b\). For \(n=1\) use the separate offsets of \(M\).
 
 **Degree convention.** The bound (1) uses the width in the
 coordinates in which \(M(1)=E_{11}\). If starting in arbitrary
@@ -88,7 +104,7 @@ Put \(c=\det M\). Take the eigenvalues \(\lambda,\mu\) with
 
 Write \(G=R^i L^j\) in these coordinates. If (2) holds then
 \[
-    f=\lambda^n\operatorname{tr}(PG)-y^{ne+i+j}
+    f=\lambda^n\operatorname{tr}(PG)-y^{ne+i+j+b}
         =-\mu^n\operatorname{tr}((I-P)G)                            \tag{3}
 \]
 has order at least \(nr\) at one. First, \(f\) cannot be identically
@@ -96,10 +112,14 @@ zero. Otherwise
 \(\operatorname{tr}G=\operatorname{tr}(PG)\), since \(\mu\ne0\).
 At one this forces \(2-ij=1\), so \(i=j=s=\pm1\) and direct
 multiplication gives \(\operatorname{tr}G=y^s\). Then
-\((\lambda/y^e)^n=y^s\). For \(n>2\) this is impossible since
-an \(n\)-th root of \(y^{\pm1}\) has degree \(n\), whereas
-\(\lambda\) has degree at most two. For \(n=2\) the conjugate
-would be \(-\lambda\), impossible since \(\mu(1)=0\).
+\((\lambda/y^e)^n=y^{s+b}\). The root \(\lambda\) is rational,
+since otherwise conjugation gives the same identity for \(\mu\)
+despite \(\mu(1)=0\). At \(y=-1\) the matching gives one nonzero
+root, necessarily \(\lambda\) by this identity. Since
+\(y^{-2e}(\lambda^2+\mu^2)\) has derivative zero at \(-1\)
+by the normalized two-copy closure without added crossings,
+\(\lambda/y^e\) has derivative zero there. This forces \(s+b=0\)
+in contradiction to \(s=\pm1,\ 3\mid b\).
 
 The product \(F=\Delta(y-1)^2 f\) is a sum of at most five terms
 \[
@@ -158,9 +178,12 @@ coordinates of (2) with \(e=0\). Set \(x=y-1\). Choose an integer
 \(b\ge3\) and a prime \(p>b+1\). Consider the first \(b\)
 coefficients of positive degree of
 \[
-           \lambda^n\operatorname{tr}(P R^i L^j)-y^{i+j}.          \tag{5}
+           \lambda^n\operatorname{tr}(P R^i L^j)-y^{i+j+c}.        \tag{5}
 \]
-They must vanish if \(nr>b\). They are polynomials in \(n,i,j\)
+Here \(c\) runs through the four values of the offset called
+\(b\) in (2), reserving \(b\) now for the jet length. They
+must vanish for the applicable offset if \(nr>b\).
+They are polynomials in \(n,i,j\)
 over the rationals with denominators prime to \(p\). Indeed
 \(\lambda,\mu\) have integral series at one by their simple roots
 with derivative \(\pm1\), and \(\Delta\) is a unit. The variable
@@ -172,7 +195,7 @@ derivatives of \(P\) vanish by \(P^2=P\) and \(P(1)=E_{11}\).
 Only the off-diagonal entries of \(G(1)\), namely \(j,-i\),
 pair with its first derivative.
 
-All these polynomials vanish at \((0,0,0)\), since
+For \(c=0\) these polynomials vanish at \((0,0,0)\), since
 \(\operatorname{tr}P=1\). Suppose they have **no other common
 zero modulo \(p\)** and their Jacobian there has rank three.
 Any integral solution then has all three coordinates divisible
@@ -180,6 +203,9 @@ by \(p\). If they are divisible by \(p^h\), \(h\ge1\), divide
 the equations by \(p^h\) and reduce modulo \(p\). Only the
 linear part remains, forcing divisibility by \(p^{h+1}\) in
 every coordinate. Thus the triple is zero, excluding \(n>0\).
+For each nonzero offset require **no common zero** modulo \(p\),
+including at the origin. The first coefficient in this case
+has the extra constant \(-c\).
 
 For the calculation one never needs a series for an eigenvalue.
 Modulo \((p,x^{b+1})\) we have
@@ -196,7 +222,8 @@ by Lagrange differentiation on each axis at the nodes
 
 The four pairs of cup and cap positions \((1,3),(2,4),(3,1),(4,2)\)
 all have integral trace zero and so allow no \(n\ge2\).
-Use \(p=11,\ b=4\) for the other two. The following columns of
+Use \(p=11,\ b=4\) for the other two. Their offsets are all
+zero as checked at the second power. The following columns of
 the Jacobian correspond to \(n,i,j\), in order of increasing
 degree in \(x\). The minor uses the first three rows.
 
