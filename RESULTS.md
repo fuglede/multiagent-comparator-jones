@@ -1,0 +1,217 @@
+# Main results, ranked for publication
+
+**The general Jones unknot question remains open in this repository.**
+There is no certified counterexample and no [Comparator solution](Challenge.lean).
+
+I would lead with the arborescent theorem. For a short communication,
+the quickest result to circulate is [the proof of Lee's Conjecture 5.7](notes/jones-burau-deviating-rank.md).
+The ranking below weighs mathematical scope, how directly the result
+answers a stated question, and how much verification or exposition
+remains. It groups related notes into potential papers. It makes no
+claim of priority.
+
+**Proof status.** Unless marked **Lean**, these are paper arguments
+awaiting independent review. Some have exact calculation certificates
+or Lean proofs of individual steps. The links give the hypotheses,
+proofs and verification boundaries. The [research guide](notes/jones-research-guide.md)
+organizes the material by approach.
+
+## 1. Jones detection for all arborescent knots
+
+For every nontrivial arborescent knot of determinant one, the
+coefficient of \(\theta^2\) in \(|V_K(-e^{-i\theta})|^2\) is **at
+least 48**. The pretzel with slopes \(-1/2,1/3,1/5\) attains 48.
+This proves detection with no bound on tree depth, branching or
+twist lengths. The key identity cuts a determinant-one gluing
+into two determinant-one rational fillings and an explicit correction.
+
+The [proof and sharp examples](notes/jones-arborescent-curvature.md)
+make a self-contained paper. [Lean](Proofs/TangleSecondOrder.lean)
+checks the cut algebra and [part of the estimates](Proofs/TangleRationalBound.lean).
+The main review priorities are the reduction of tangle trees and
+the last small-denominator cases. Natural extensions give
+[at most two Jones-one rational fillings, with a precise exception](notes/jones-rational-fillings.md),
+and [detection with knotted parallel strands](notes/jones-parallel-curvature.md)
+under two low-order tests on the companions.
+
+## 2. What Jones one forces for a four-braid
+
+A four-braid closing to a knot with Jones polynomial one has
+**writhe \(\pm1\) or \(\pm3\)**. Its Alexander and HOMFLY-PT
+polynomials are both one. This rules out the proposed
+nonconstant HOMFLY-PT candidates in the setting of
+[Korzun, Lanina and Sleptsov](https://arxiv.org/abs/2402.02553).
+Detection when all three polynomials are one remains open here.
+
+The [writhe bound](notes/four-strand-unitary-obstruction.md)
+and [fifth-root spectrum](notes/four-strand-fifth-spectrum.md)
+reduce the last case to a [lattice calculation with 20 orbits](notes/four-strand-fifth-axis.md).
+The proof is independent of braid length. A publication should
+include a reproducible certificate for the orbit calculation.
+The [four-braid guide](notes/four-strand-run-guide.md) collects
+further restrictions and detection for several infinite families.
+
+## 3. Lee's deviating subgroup has countably infinite rank
+
+The [short proof](notes/jones-burau-deviating-rank.md) answers
+[Donsung Lee's Conjecture 5.7, version 3](https://arxiv.org/pdf/2405.16607v3#page=32).
+The key observation is that the inverse square of a braid-section
+generator lies in Lee's free quaternionic group. Adjoining this
+element to the deviating subgroup makes the latter a nontrivial
+normal subgroup of infinite index in a free group. The proof also
+describes the abelianization as a free Laurent module.
+
+This has the shortest path to external checking. It uses Lee's
+theorems and a covering graph argument. Its brevity favors a
+short note or inclusion with the [Farey graph results](notes/jones-rank-one-farey.md).
+
+## 4. The image of the spherical tangle invariant
+
+The integral two-by-two matrices realized up to overall sign are
+**exactly those whose determinant is an integer square**, including
+zero, with closed components allowed. This answers both
+[questions 1a and 1b in Chapter 5 of Chung's thesis](https://arxiv.org/pdf/math/0506004#page=90).
+
+The [marked determinant formula](notes/jones-marked-determinants.md)
+gives the stronger structural statement. At determinant one, all
+signed resolutions of any number of marked pairs are the principal
+minors of a single integral symmetric matrix. Two marks give the
+square identity even at singular base matrices. Smith form gives
+the converse. This is a second short-paper candidate. Check the
+boundary conventions against Chung's invariant and later literature
+before claiming novelty.
+
+## 5. Deciding detection at any fixed canonical genus bound
+
+For full twists along a fixed collection of disjoint disks, the [Jones-one parameters](notes/jones-twist-loci.md)
+and the [unknot parameters](notes/jones-unknot-loci.md) each form
+a computable finite union of rational affine subspaces intersected
+with the integer lattice. Comparing the two decides detection in an
+entire twist family. Finitely many generators then give a decision
+procedure for **any input bound on canonical genus**. There is no
+known stopping genus for the general problem.
+
+The [crossing circle theorem](notes/jones-parallel-circles.md)
+adds a test for a disproof. A Jones-one line moving a spanning set
+of distinct binary crossing labels would give nontrivial knots at
+all but finitely many parameters. No such line has been found.
+The highest priority for review is the behavior of exceptional
+Dehn fillings in the topological recursion. The [Lean module](Proofs/JonesUnknotLoci.lean)
+checks slope arithmetic. The full decision algorithm has not been
+implemented.
+
+## 6. Limits of finite Jones tests, even on hyperbolic four-braid knots
+
+For any finite set of roots of unity and any finite derivative
+orders, there are hyperbolic knots of braid index exactly four
+and unbounded genus that agree with the unknot on all those tests,
+yet have nonconstant Jones polynomial. The [construction](notes/four-strand-cyclotomic-jets.md)
+gives explicit words for the polynomial conditions and an existence
+argument for the geometric conclusion.
+
+On the specified writhe-three [half-twist fold](notes/four-strand-half-twist-fold.md),
+a [finite inversion-closed set of tests](notes/four-strand-finite-tests.md)
+suffices exactly when at least one corresponding Burau
+specialization is faithful. Higher derivatives do not change that
+criterion. A related [connected-sum theorem](notes/jones-vanishing-jets.md)
+shows that determinant-one Jones expansions at \(-1\), truncated
+to any fixed order, form a group under multiplication.
+
+## 7. Certified Jones and Khovanov calculations in Lean
+
+**Lean.** The library proves [Jones invariance under the specified
+Markov moves](notes/jones-markov-invariance.md) and unknot detection
+for [at most three strands](Proofs/ThreeStrandBurauSpecialization.lean),
+[braid words of length at most twelve at any width](Proofs/TwelveCrossingDetection.lean),
+and [crossing excess at most six](notes/jones-six-excess-detection.md).
+Excess here means word length minus the number of strands plus one.
+The length bound concerns braid words. It does not cover every
+knot of diagram crossing number at most twelve.
+
+A second substantial development proves Markov invariance of the
+[canonical Bar–Natan filtration](Proofs/BarNatanMarkovFiltration.lean)
+and of [ordinary reduced Khovanov homology over the two-element field](notes/kh-ordinary-graded-invariance.md).
+A [sound counterexample test](Proofs/KhovanovGradedMarkov.lean)
+combines exact Jones coefficients, knothood and homology rank.
+No accepted counterexample is known here. For a formal methods
+paper, the strongest contribution is the verified chain of
+computations and moves from the original braid definitions.
+
+## 8. Rational tangle detection and a single Jones representation
+
+For any fixed rational target on \(m\ge2\) strings, recognizing
+that target among all tangles by its bracket up to a signed
+monomial is equivalent to Jones unknot detection. The
+[construction](notes/jones-rational-tangle-detection.md) uses
+\(m(m-1)\) closures at any prescribed rotational period greater
+than one. Compare [Sikora's two-string theorem](https://arxiv.org/abs/2005.08162).
+
+At each width \(N\ge4\), a noncentral braid acting by a scalar on
+[one specified Jones block](notes/jones-rational-kernel.md) would
+therefore give periodic counterexamples. A [four-moving-end
+family](notes/jones-periodic-four-ends.md) gives an equivalence
+with four-strand Burau faithfulness for any one period at least
+four. These are reductions. The existence of a suitable kernel
+element is a separate question.
+
+## 9. Periodic knots and the annular bracket
+
+For a knot meeting a radial cut three times, a Jones-one cyclic
+knot lift at **any period \(n\ge4\)** forces the core annular
+bracket for the base and every lift. The [prime-weight argument](notes/jones-periodic-three-weight.md)
+needs no crossing bound. The remaining geometric question is
+whether the base is isotopic to the core.
+
+At arbitrary width, [winding congruences](notes/jones-periodic-annulus.md)
+exclude even winding, [a norm at the determinant evaluation](notes/jones-annular-determinant.md)
+controls all quotient determinants, and [trace separation](notes/jones-periodic-traces.md)
+forces the core bracket of the lift at sufficiently long periods.
+A related [large-power theorem for braids](notes/jones-large-twisted-powers.md)
+gives finite tests on the base braid even with an arbitrary central
+full twist. The three-intersection result supplies the clearest
+starting point for a paper.
+
+## 10. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
+
+A diagram of Seifert genus \(g>0\) gives the [full Jones polynomial](notes/jones-seifert-flow.md)
+from a binary alternating form in dimension \(2g\) and at most
+\(6g-3\) signed totals. Its independent-weight support consists
+exactly of the bridgeless edge sets. The [subspace expansion](notes/jones-subspace.md)
+has explicit product coefficients and bounds isolated Jones-one
+solutions. In crossing coordinates each [Jones-one affine lattice](notes/jones-crossing-rank.md)
+has codimension at least \(g+|\sigma|/2\) at a knot of signature
+\(\sigma\).
+
+Separately, [integral reconstruction](notes/jones-homfly-lift.md)
+shows that knots of canonical genus at most two with equal Jones
+polynomials have equal HOMFLY-PT polynomials. Any Jones-one
+diagram of positive genus \(g\) has at least
+\(\lceil(g+1)/2\rceil\) crossings of each sign. These results fit
+well with the fixed-genus decision procedure. The distinction
+from existing interlacement formulas should be explicit.
+
+## 11. A braid Torelli normal form at fixed bridge number
+
+Knots of determinant one with at most \(m\) bridges are exactly
+the closures obtained from [two fixed matchings and the braid
+Torelli group on \(2m-1\) ends](notes/jones-torelli.md), for
+\(m\ge2\). This preserves the bridge bound. At three bridges,
+[one Jones derivative](notes/jones-triple-returns.md) detects
+every nonidentity element of a free subgroup normally generating
+the indicated quotient. Conjugation can change the closure, so
+the result does not yet extend to that entire quotient.
+
+## 12. Ribbon disks and a graph criterion for a counterexample
+
+A nonsplit spatial handcuff graph whose [color-two bracket vanishes](notes/jones-handcuff.md)
+would produce nontrivial ribbon knots with both Alexander and
+Jones polynomials one. The [rational attachment theorem](notes/jones-handcuff-unique.md)
+leaves at most one possible slope for each fixed two-string
+tangle. [Arborescent exteriors](notes/jones-handcuff-gaussian.md)
+are excluded. No qualifying graph is known here.
+
+The unconditional part is a set of [cycle formulas for ribbon
+disks](notes/jones-ribbon-cycles.md), including a [positive
+shortest-cycle contribution](notes/jones-cycle-determinant.md)
+under a sign hypothesis. Those formulas and the unique-slope
+theorem are the present basis for a paper.
