@@ -39,6 +39,8 @@ algebraic test still needs a tangle realizing it.
   interlacement rank at most two. The [subspace expansion](jones-subspace.md)
   gives closed coefficients, a genus bound on isolated
   solutions and a necessary even multiplicity test for families.
+  [Independent labels](jones-independent-labels.md) with nonzero
+  signed totals rule out Jones one in genera one through three.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The

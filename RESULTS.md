@@ -186,7 +186,9 @@ from a binary alternating form in dimension \(2g\) and at most
 \(6g-3\) signed totals. Its independent-weight support consists
 exactly of the bridgeless edge sets. The [subspace expansion](notes/jones-subspace.md)
 has explicit product coefficients and bounds isolated Jones-one
-solutions. In crossing coordinates each [Jones-one affine lattice](notes/jones-crossing-rank.md)
+solutions. [Independent labels](notes/jones-independent-labels.md)
+with nonzero signed totals rule out Jones one through genus three.
+In crossing coordinates each [Jones-one affine lattice](notes/jones-crossing-rank.md)
 has codimension at least \(g+|\sigma|/2\) at a knot of signature
 \(\sigma\).
 
