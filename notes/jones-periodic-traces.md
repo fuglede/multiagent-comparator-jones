@@ -56,6 +56,11 @@ For [three intersections](jones-periodic-three.md) the stronger
 equivalence already holds at every \(n\ge4\), with
 no divisibility condition.
 
+At the [determinant evaluation](jones-annular-determinant.md),
+condition (1) at a single power forces the core annular polynomial
+on the base and stabilization of its specialized block matrices
+after just \(r\) copies for \(r\ge1\).
+
 **Topological test.** At any period \(n>1\) the lifted knot is
 trivial exactly when \(D\) is a core in the solid torus, meaning
 isotopic to a core in the complement of the axis. To see the
