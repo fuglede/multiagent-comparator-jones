@@ -27,6 +27,8 @@ in (1) use matrix order, with the rightmost crossing acting first.
 of \(T\) has nonzero determinant as a Laurent polynomial, finding
 **one pair** would disprove unknot detection. For that pair at most
 one \(h\) gives the unknot, and all \(h\) give Jones one.
+The [repetition bound](jones-zero-through-powers.md) also handles
+all positive powers of \(T\) with an arbitrary closing braid.
 
 As an application we exclude every completion in a family made
 from [Bigelow's five-strand example](../Proofs/FiveStrandBigelowInsertion.lean),
