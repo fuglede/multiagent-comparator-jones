@@ -221,6 +221,40 @@ in every representative. Together with the
 [power quotient tests](four-strand-power-quotient.md), a two-run
 counterexample there must have absolute exponents **two and one**.
 
+## A second proof in Lean via colorings
+
+The [Lean obstruction](../Proofs/FourStrandFourthObstruction.lean)
+proves the two-run fourth-power conclusions from the knot and Jones
+coefficient predicates, for both signs of each writhe. It also
+allows any word with the same linear coloring action at the root
+as \(g c^n h\) for three-braids \(g,h\), with the corresponding
+writhe congruence in the writhe-three test. This proof uses neither
+the quotient presentation nor the conjugacy classification above.
+
+In detail, [specialization](../Proofs/FourStrandColorSpecialization.lean)
+transfers the Laurent formula for the determinant \(D_{\rm col}\)
+of the three fixed-color equations to any commutative ring.
+At \(t=-i\) its required values for \(w=5,-5\) are \(7i,-7\),
+respectively. The [single-run identity](../Proofs/FourStrandColorRun.lean)
+with \(m\) the two-dimensional matrix of \(gh\) gives
+\[
+        (1+t+t^2)D_{\rm col}=[n]_{-t}(1-\operatorname{tr}m+\det m).
+\]
+Here \([n]_i\) cycles through \(0,1,1+i,i\). The
+[Gaussian norm proof](../Proofs/FourStrandFourthNorm.lean)
+uses the energy \(|x-y|^2+|x-iy|^2\) preserved on each column
+\((x,y)^t\) to bound both trace coordinates by two in absolute
+value. The determinant is a Gaussian unit. Consequently neither
+\(7\) nor \(7i\) is possible on the right, using parity for
+the factor \(1+i\). At writhe three the wrong odd residue
+would force trace three.
+
+The declarations in namespace `Jones.TL₄.FourthRoot` are
+`unitJones_no_single`, `unitJones_no_fourths`,
+`unitJones_single_three` and `unitJones_fourths_three`.
+All four new modules were replayed with `leanchecker`.
+The axiom audits list only `propext`, `Classical.choice` and `Quot.sound`.
+
 Run the exact checks with
 
 ```sh

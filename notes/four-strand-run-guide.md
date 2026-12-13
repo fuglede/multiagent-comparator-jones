@@ -106,7 +106,7 @@ four-braids with many runs and the unrestricted strand problem open.
 The detection and rigidity arguments here are **paper proofs**.
 They use finite exact calculations where indicated. The following
 results have Lean proofs starting from the knot and Jones coefficient
-predicates. Only the last row assumes a specific writhe.
+predicates. The last two rows assume specific writhes.
 
 | Module | Result |
 |---|---|
@@ -116,6 +116,7 @@ predicates. Only the last row assumes a specific writhe.
 | [End powers](../Proofs/FourStrandEndPowers.lean) | Division-free interpolation for two arbitrary end powers and the determinant square identity |
 | [End obstruction](../Proofs/FourStrandEndObstruction.lean) | Both integer equations, the cubic, the consecutive-power parameter, the square test and the sign bound |
 | [Cube-root obstruction](../Proofs/FourStrandCubeObstruction.lean) | At writhe \(5\) or \(-5\), neither of two end exponents is divisible by three |
+| [Fourth-root obstruction](../Proofs/FourStrandFourthObstruction.lean) | At writhe \(\pm5\), neither end exponent is divisible by four. At writhe \(\pm3\), removing a fourth-power end run fixes the other residue |
 
 The common cubic, with \(\epsilon=-(-1)^{(w+1)/2}\), is
 \[
