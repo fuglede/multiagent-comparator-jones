@@ -35,6 +35,11 @@ require the spectral hypotheses above. The
 [unrestricted large-period result](jones-periodic-traces.md)
 has no such hypotheses.
 
+Even when these period tests miss, the
+[coefficient and order calculation](jones-periodic-content.md#one-candidate-from-two-copies)
+gives **at most one candidate** for \(n>\max(1,\max J)\) outside
+the core case, computed from the first two copies.
+
 ## The equation
 
 Write \(b,c\) for the trace and second elementary symmetric function
