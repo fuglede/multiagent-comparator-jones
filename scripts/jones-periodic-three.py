@@ -92,7 +92,39 @@ def minus_one(poly):
     return sum(v*(-1)**(i % 2) for i, v in poly.items())
 
 
+def check_four_ends(start, moves):
+    """Split off final moves on the separate triples if all others use ends 1..4."""
+    split = max((i+1 for i, g in enumerate(moves) if abs(g) == 3), default=0)
+    if any(abs(g) > 3 for g in moves[:split]):
+        return None
+    # A cap at 56 stays in place. Otherwise convert the initial matching
+    # to the 22 input by a rotation on three adjacent ends.
+    if start in (0, 2):
+        return {"split": True}
+    prefix = {1: (-1, -2), 3: (), 4: (3, 2)}[start]
+    sequence = prefix+tuple(moves[:split])
+    helper = runpy.run_path(str(here / "four-strand-outer-transfers.py"))
+    inv = helper["inv"]
+    g = "".join(("abc" if x > 0 else "ABC")[abs(x)-1] for x in reversed(sequence))
+    h = inv(g.translate(str.maketrans("cC", "aA"))) + g
+    k = h+"b"+inv(h)+"B"
+    reduced = "".join(helper["free_kernel"](k))
+    return {"split": not reduced, "k in u,v": reduced}
+
+
 def periods(start, moves):
+    result = lift_values(start, moves)
+    if result["proper periods"]:
+        test = check_four_ends(start, moves)
+        if test is not None:
+            result.update(test)
+            result["unknot periods"] = result["proper periods"] if test["split"] else []
+    else:
+        result["unknot periods"] = []
+    return result
+
+
+def lift_values(start, moves):
     data = oriented(start, moves)
     if data is None:
         return {"proper periods": [], "reason": "disconnected base"}
@@ -196,7 +228,31 @@ def check_side_word():
         assert coords(start, (3,)+j) == (shift(top, 2), shift(bottom, 2))
 
 
+def check_blocks():
+    helper = runpy.run_path(str(here / "four-strand-outer-transfers.py"))
+
+    def column(word, size):
+        # Convert the y=-q² Burau convention to the cap basis.
+        return [{2*i+1-j: v*(-1)**(i % 2) for i, v in row[1].items()}
+                for j, row in enumerate(helper["burau"](word, size))]
+
+    assert vector(3, (-1, -2)) == [{}, {-1: 1}, {}, {}, {}]
+    assert vector(3, (3, 2)) == [{}, {}, {}, {}, {1: 1}]
+    for word in ("", "b", "c", "acBBac", "aBBcCaBC", "bCCabbA", "cbcbABaC"):
+        moves = tuple({"a": 1, "b": 2, "c": 3, "A": -1, "B": -2, "C": -3}[x]
+                      for x in reversed(word))
+        u, v, w, z, a = vector(3, moves)
+        assert [v, z, a] == column(word, 3)
+        assert [add(times(delta, u), v, a), add(times(delta, w), z)] == column(word, 2)
+        test = check_four_ends(3, moves)
+        assert test["split"] == (not a and times(u, z) == times(v, w))
+    assert check_four_ends(3, (4, 3)) is None
+    assert periods(3, (-1, -2))["unknot periods"] == "all"
+    assert not check_four_ends(3, (3,))["split"]
+
+
 def self_test():
+    check_blocks()
     check_side_word()
     check_triples()
     for word in ("", "aa", "B", "aBa", "BB", "BBaB", "aBaaBBaaBB",

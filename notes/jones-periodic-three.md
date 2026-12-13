@@ -233,5 +233,6 @@ trace recurrence through seven. The polynomials are given by
 exponent-coefficient maps in \(t\). The first example passes for
 every period by the side-crossing cancellation. The second fails
 already at \(a(-1)=-2\). The [rational side theorem](jones-periodic-rational-side.md)
-gives an actual unknot conclusion for one family. More generally
-the test gives no isotopy decision.
+gives an actual unknot conclusion for one family. For
+[four moving ends](jones-periodic-four-ends.md) the checker
+also decides triviality by a free-group commutator calculation.
