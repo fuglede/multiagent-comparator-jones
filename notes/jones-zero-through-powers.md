@@ -21,6 +21,8 @@ and \(n\ge2\), then
 This makes the problem of finding **all** such powers and braids
 effective. The [single-copy criterion](jones-zero-through-closures.md#when-a-solution-would-certify-nontrivial-knots)
 on \(T^n\) still means any success gives counterexamples.
+At \(n\ge8\) every connected completion is nontrivial by
+the [stack argument](jones-one-through-stacks.md).
 
 When \(\det M=0\) identically, for any \(n\ge2\) take the same
 braid list as for \(n=1\) if \(\operatorname{tr} M\) is a signed
