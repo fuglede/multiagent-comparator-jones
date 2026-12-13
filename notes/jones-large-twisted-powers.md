@@ -352,3 +352,8 @@ It also checks the [Bigelow insertion](../Proofs/FiveStrandBigelowInsertion.lean
 Both Burau tests pass on that input and the first test of the
 other block fails with leading term \(-q^{72}\). These are
 implementation checks separate from the proofs.
+
+For exponents with a [large prime divisor](jones-power-residues.md)
+there is a second, independent writhe argument. Its threshold for
+a prime divisor is just \(N+1\), and it bounds ordinary powers by
+\(\operatorname{lcm}(N-1,N+1)\) without a large-divisor assumption.
