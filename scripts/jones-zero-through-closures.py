@@ -7,6 +7,7 @@ so the rightmost acts first. See notes/jones-zero-through-closures.md.
 """
 
 import argparse
+from itertools import product
 from math import gcd
 from pathlib import Path
 import json
@@ -152,12 +153,38 @@ def trace_terms(m):
             for i in (0, 1) for j in (0, 1)}
 
 
-def equation(m):
+def offsets(m, scalar=None):
+    """Target exponent minus i+j, for all four orientation choices.
+
+    The omitted writhe of the tangle can change when a cap is reversed.
+    Adding two crossings on that cap preserves the internal orientations.
+    """
+    out = {}
+    for i, j in product(range(2), repeat=2):
+        extra = braid((2,)*i+(1,)*j)
+        p = add(trace(times(m, extra)), scalar or {})
+        v, d = minus_one_jet(p)
+        assert abs(v) == 1
+        out[i, j] = v*d-i-j
+    return out
+
+
+def parities(hit, table, exponent):
+    """Intersect a solution lattice with the permitted parities of i,j."""
+    origin, basis = hit["origin"], hit["basis"]
+    pieces = []
+    for bits in product(range(2), repeat=len(basis)):
+        point = tuple(a+loci["dot"](bits, column) for a, column in
+                      zip(origin, zip(*basis) if basis else [()]*len(origin), strict=True))
+        if table[point[0] % 2, point[1] % 2] == exponent:
+            pieces.append(dict(origin=point, basis=[tuple(2*x for x in u) for u in basis]))
+    return [hit] if len(pieces) == 2**len(basis) else pieces
+
+
+def equation(m, exponent=None):
     """Four Laurent coefficients of the complete two-power test."""
-    p = trace(m)
-    at = sum(v*(-1)**(k % 2) for k, v in p.items())
-    assert abs(at) == 1
-    exponent = at*sum(k*v*(-1)**(k % 2) for k, v in p.items())
+    if exponent is None:
+        exponent = offsets(m)[0, 0]
     terms = trace_terms(m)
     terms[1, 1] = sub(terms[1, 1], shift(mul(den, den), exponent))
     return exponent, {s: f for s, f in terms.items() if f}
@@ -173,17 +200,24 @@ def solve(through, raw):
     if data is None:
         return {**out, "result": "no primitive entry", "lattices": []}
     normal, left, right = data
-    e, terms = equation(normal)
-    hits = loci["solve"](2, terms)
+    table = offsets(normal)
+    hits = []
+    for e in sorted(set(table.values())):
+        _, terms = equation(normal, e)
+        for hit in loci["solve"](2, terms):
+            hits.extend(parities(hit, table, e))
     for h in hits:
+        i, j = h["origin"]
+        e = table[i % 2, j % 2]
+        _, terms = equation(normal, e)
         reduced = {}
         for slope, f in terms.items():
             key = tuple(loci["dot"](slope, u) for u in h["basis"])
             tl["add_shift"](reduced.setdefault(key, {}), f, loci["dot"](slope, h["origin"]))
         assert not any(reduced.values())
-        i, j = h["origin"]
         assert trace(times(normal, braid(power((2,), i)+power((1,), j)))) == {e+i+j: 1}
-    return {**out, "result": "all completions", "trace_exponent": e,
+    return {**out, "result": "all completions", "trace_exponent": table[0, 0],
+            "offsets_by_parity": {f"{i}{j}": v for (i, j), v in table.items()},
             "matrix_order": "V sigma2^i sigma1^j U (sigma1 sigma2)^(3k)",
             "U": left, "V": right, "lattices": hits}
 
@@ -207,6 +241,7 @@ def grid(cup, cap):
     assert not empty
     base = convert(base)
     normal, left, right = normalize(base)
+    assert len(set(offsets(normal).values())) == 1
     exponent, constant = equation(normal)
     assert not constant
     out = {}

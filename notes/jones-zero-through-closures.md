@@ -13,14 +13,15 @@ there are fixed three-braids \(U,V\) such that the complete list is
            V \sigma_2^i \sigma_1^j U Z^h,\qquad
            Z=(\sigma_1\sigma_2)^3,\quad h\in\mathbb Z .             \tag{1}
 \]
-The possible pairs \((i,j)\) are either
+For each fixed pair of parities \(u,v\) write
+\((i,j)=(u+2I,v+2J)\). The possible pairs \((I,J)\) are either
 
 * at most four points,
 * one or two coordinate lines,
 * one line of slope \(1\) or \(-1\), or
 * the entire plane.
 
-One four-term Laurent equation determines which pairs work. Products
+One four-term Laurent equation per parity determines which pairs work. Products
 in (1) use matrix order, with the rightmost crossing acting first.
 
 **Counterexample criterion.** If the two-dimensional block \(B\)
@@ -96,13 +97,19 @@ be inserted on either three-strand face. The orientations are
 mixed, and it preserves the normalized polynomial by the
 [triple twist formula](jones-triple-twist.md#two-channels-and-two-evaluations).
 
-Put \(p(y)=\operatorname{tr}N(y)\) and \(e=-p'(-1)/p(-1)\).
-Here \(p(-1)=\pm1\). This is the exponent of the raw monomial
-required at \(i=j=0\), even if the actual polynomial has several
-terms. Indeed the correction is a fixed signed power of \(q\)
-and is a signed power of \(y\) by integrality of knot degrees.
-The zero derivative of the normalized polynomial determines
-that power at \(y=-1\). The complete condition is
+Reversing the orientation of a cap string can also change the
+writhe **inside** the tangle. Use
+\[
+     p_{uv}(y)=\operatorname{tr}(N R^u L^v),\qquad
+     e_{uv}=-p_{uv}'(-1)/p_{uv}(-1)-u-v,\qquad u,v\in\{0,1\}.
+\]
+Here \(p_{uv}(-1)=\pm1\). The correction is a signed power
+of \(y\) by integrality of knot degrees. Its exponent follows
+from the zero derivative of the normalized polynomial at \(y=-1\).
+Increasing either power by two preserves all the orientations
+inside the tangle, so within this parity the only further
+correction is that of the extra crossings above. The condition
+with \(e=e_{i\bmod 2,j\bmod 2}\) is
 \[
                \operatorname{tr}(N R^i L^j)=y^{e+i+j}.            \tag{2}
 \]
@@ -114,7 +121,7 @@ Write \(X=y^i,\ Y=y^j\). Multiply (2) by \((y-1)^2\) and use
  \qquad
  (y-1)L^j=\begin{pmatrix}(y-1)Y&Y-1\\0&y-1\end{pmatrix}.
 \]
-This gives a single equation with slopes \(1,X,Y,XY\).
+This gives an equation with slopes \(1,X,Y,XY\) per parity.
 The [affine lattice algorithm](jones-twist-loci.md#solving-the-equation)
 finds all solutions. For the stated bound on their shapes,
 if any pair is a solution translate it to the origin by
@@ -124,7 +131,9 @@ becomes
                  A(X-1)+B'(Y-1)+C(X-1)(Y-1)=0 .
 \]
 Use the [two-variable bound](jones-twist-loci.md#a-sharper-result-for-two-mixed-triples)
-with the indeterminate \(t^{-3}\) there replaced by \(y\).
+with the indeterminate \(t^{-3}\) there replaced by \(y^2\)
+after fixing the parities. When the four offsets agree, the
+same classification applies on the whole plane using \(y\).
 The proof uses only a formal expansion in the logarithm of
 that indeterminate. In the degenerate cases, factoring out
 \(X-1\) or \(Y-1\) gives the coordinate lines or the full plane.
@@ -196,6 +205,9 @@ follows by restricting to the two four-strand summands.
 
 For fixed cap positions the matrices \(U,V\) and exponent \(e\)
 in (2) may be taken from the empty word for all \(k,l\).
+The empty word has equal offsets on the four parities, checked
+in the script. The first-derivative comparison below therefore
+gives equal offsets for the entire commutator family.
 
 1. The parity removed in forming \(M\) is fixed, since the total
    crossing exponent of the commutator is zero and its permutation

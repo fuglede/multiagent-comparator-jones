@@ -34,7 +34,7 @@ unless one of the following holds.
 Thus for rational tangles at period three, either there are only
 finitely many solutions, or one already has a separate construction
 of counterexamples. More precisely, for either period there are
-at most \(2\binom{(p+1)^2+1}{2}^3\) isolated points outside the
+at most \(8\binom{(p+1)^2+1}{2}^3\) isolated points outside the
 lines. These are bounds on braids. No tangle realizing a counterexample
 is asserted. The argument for the second alternative uses a cubic
 equation over the rational function field.
@@ -69,12 +69,24 @@ the original coordinates. The normalized tangle has the pairing
 with an output cap at 12 and input cap at 23. Thus all these
 closures are knots, including the repetitions, with winding one.
 The free powers on each cap join opposite orientations, and the
-central twist has mixed orientations. Cutting within the gap gives
-the completed blocks
+central twist has mixed orientations. **Internal orientations
+can change when either power is odd.** For \(u,v\in\{0,1\}\) put
 \[
-      \alpha=y^{-i-j} z^{-h} a,\qquad
-      N=y^{-i-j} L^j M R^i,\qquad
-      b=\operatorname{tr}N,\qquad c=\det N=y^{-i-j}\det M .         \tag{1}
+ F_{uv}=\operatorname{tr}(M R^u L^v)+Sa,\qquad
+ e_{uv}=-F_{uv}'(-1)/F_{uv}(-1)-u-v .
+\]
+The four numbers need not agree. Use \(e=e_{i\bmod 2,j\bmod 2}\).
+Increasing either power by two preserves all the strand orientations
+inside the tangle, and just adds two opposite-orientation crossings,
+so increases the required exponent by two. The central twist
+contributes the mixed phase \(z^{-h}\) cancelling its matrix
+scalar. The derivative gives the exponent on each initial parity
+choice, and evaluation at \(y=1\) fixes the sign. Thus cutting
+within the gap gives the completed blocks
+\[
+      \alpha=y^{-i-j-e} z^{-h} a,\qquad
+      N=y^{-i-j-e} L^j M R^i,\qquad
+      b=\operatorname{tr}N,\qquad c=\det N=y^{-i-j-2e}\det M .      \tag{1}
 \]
 In particular \(N(1)=E_{11}\) still. Composing copies repeats
 the normalizing factor since the orientations at the seam agree.
@@ -87,6 +99,7 @@ Test
 A hit requires \(c\ne0\), since otherwise at an end where \(\alpha\)
 grows the degree of \(1-S\alpha^p\) would be 1 modulo \(p\).
 Also \(p\mid a\) by [prime reduction](jones-periodic-three-weight.md#start-with-one-prime).
+On each parity choice absorb \(y^{-e}\) into **both** \(M,a\).
 With \(g=y-1,\ d=y^2-y+1\), write \(M=\left(\begin{smallmatrix}m&u\\v&w\end{smallmatrix}\right)\).
 The four coefficients in \(b=T_{00}+T_{10}y^{-i}+T_{01}y^{-j}
 +T_{11}y^{-i-j}\) are
@@ -107,8 +120,8 @@ exponent slopes come from the \((p+1)\)-by-\((p+1)\) grid in
 \(y^{-i},y^{-j}\) and one additional term from \(\alpha^p\).
 Run the [affine lattice algorithm](jones-twist-loci.md#solving-the-equation).
 Each branch equates the leading degrees of a pair of terms and
-lowers the dimension. There are at most three steps and two
-parities, giving the bound above. To classify all infinite outputs
+lowers the dimension. There are at most three steps and eight
+joint parities, giving the bound above. To classify all infinite outputs
 it suffices to classify lines, since every positive-dimensional
 integral affine lattice contains a line in each of its directions.
 
@@ -117,7 +130,7 @@ integral affine lattice contains a line in each of its directions.
 Translate any solution on a line to the origin by using its
 \((\alpha,N)\) in place of \((a,M)\). Formula (1) is compatible
 with this translation. Write the step as \((I,J,H)\), doubling
-it if necessary to make \(H\) even. Replace \(y\) raised to the
+it if necessary to make all three entries even. Replace \(y\) raised to the
 line parameter by an independent variable \(X\). Then
 \[
  \begin{split}
@@ -348,3 +361,22 @@ lowers the degree. Thus at some branch the pole order is
 exactly \(d\), forcing \(d=1\). But a nonzero homogeneous
 linear part cannot vanish in the other two directions. This
 contradiction proves the lemma.
+
+## Exact checks
+
+The [implementation](../scripts/jones-periodic-gap.py) compares
+the normalized completed matrices with a direct calculation on
+six boundary points, including opposite choices of the two cap
+orientations. It verifies the cleared equations against matrix
+powers and the line calculation on formal matrices at both
+periods. The latter are algebraic fixtures only.
+
+~~~sh
+python3 -S scripts/jones-periodic-gap.py --self-test
+python3 -S scripts/jones-periodic-gap.py 2 3 1 2 1 2 1 2 1 2 1 2 1 2 -3 -2
+~~~
+
+The second input fails the prime conditions at both periods,
+even with a free repeated gap. It illustrates the need to keep
+the four offsets. In order \(00,10,01,11\) they are
+\(0,-12,0,0\).
