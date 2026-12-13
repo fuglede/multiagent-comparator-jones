@@ -28,6 +28,11 @@ The assertions themselves are unresolved here.
 They are also equivalent to detection for
 [one full twist on a three-bridge sphere of the unknot](jones-triple-twist.md#one-twist-on-an-unknot-bridge-sphere).
 
+For general three-string tangles with \(a=0\), the
+[braid completion algorithm](jones-zero-through-closures.md)
+finds every three-braid closure giving Jones one. A solution
+with nonzero two-dimensional determinant would disprove detection.
+
 ## An injective cut prevents a twist from fixing a tangle
 
 Here is a general observation. Take a rational \(w\)-string
