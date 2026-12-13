@@ -13,6 +13,9 @@ bounds on the branching, twist sizes or rational denominators.
 The [rational filling test](jones-rational-fillings.md) allows
 additional four-ended pieces in the same induction and gives a
 finite candidate rule for fillings of an arbitrary tangle.
+The [parallel insertion formula](jones-parallel-curvature.md)
+extends detection to trees with many knotted parallel pieces,
+including ones that admit a trivial rational filling.
 
 For \(V_K(t)=\sum_j v_j t^j\) the coefficient is the integer
 \[

@@ -13,6 +13,13 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **Ordinary knots with knotted parallel pairs.**
+  [The insertion formula](jones-parallel-curvature.md) gives
+  detection in tangle trees with arbitrarily many such pairs
+  under two low-order tests on each companion. For any
+  determinant-one knot the interactions between marked pairs
+  are controlled by [one symmetric integral matrix](jones-marked-determinants.md).
+  Its principal minors give every marked resolution at minus one.
 * **Ribbon knots.** A knot summed with its mirror reduces detection
   to [a star of disks and bands](jones-ribbon-cycles.md). The first
   possible Jones difference is a sum on directed cycles. Changing
