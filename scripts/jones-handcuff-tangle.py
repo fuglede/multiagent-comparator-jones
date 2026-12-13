@@ -129,16 +129,23 @@ def data(triple):
     return tuple(gauss["mul"](unit, evaluate_i(f)) for f in (a, c))
 
 
-def test_channels(triple, slope):
+def turn(u):
+    a, b, c = u
+    return (mul(h, add(a, mul(d, b), mul(e, c))),
+            add(mul(h, a), mul(d, mul(add(h, {0: -1}), b)), shift(mul(e, c), 0, -1)),
+            add(mul(h, a), shift(mul(d, b), 0, -1), c))
+
+
+def twist(u, m):
+    return u[0], shift(u[1], -m, -1 if m % 2 else 1), shift(u[2], -3*m)
+
+
+def move_to_infinity(u, slope):
     """Move the slope to infinity, ignoring common nonzero factors."""
-    u = channels(triple)
     if slope == "inf":
         return u
     for m in gauss["digits"](slope):
-        a, b, c = u[0], shift(u[1], m, -1 if m % 2 else 1), shift(u[2], 3*m)
-        u = (mul(h, add(a, mul(d, b), mul(e, c))),
-             add(mul(h, a), mul(d, mul(add(h, {0: -1}), b)), shift(mul(e, c), 0, -1)),
-             add(mul(h, a), shift(mul(d, b), 0, -1), c))
+        u = turn(twist(u, -m))
     return u
 
 
@@ -149,12 +156,21 @@ def analyze(events):
     report = {"B": values[0], "C": values[1], "candidate": None, "zero": None}
     if slope is not None:
         report["candidate"] = str(slope)
-        u = test_channels(triple, slope)
+        u = move_to_infinity(channels(triple), slope)
         assert u[0] and evaluate_i(u[1]) == (0, 0)
         if not u[1]:
             report["zero"] = str(slope)
             report["nonzero_color_four"] = bool(u[2])
     return report
+
+
+def cable(m):
+    """Parallel of the zero-framed (2,m) torus knot, m odd."""
+    if m % 2 == 0:
+        raise ValueError("two-strand torus knot needs an odd exponent")
+    s = 1 if m > 0 else -1
+    return ([["cup", 3], ["cup", 4]]+[s*i for i in [2, 1, 3, 2]]*abs(m)
+            + [["cap", 4], ["cap", 3]]+[-s]*(2*abs(m)))
 
 
 def self_test():
@@ -172,11 +188,6 @@ def self_test():
         y = gauss["rational"](Fraction(-1, n))
         assert data(doubled(word)) == gauss["turn"](gauss["join"](x, y))
         assert analyze(word)["zero"] == ("2/3" if n == 1 else None)
-
-    def cable(m):
-        s = 1 if m > 0 else -1
-        return ([["cup", 3], ["cup", 4]]+[s*i for i in [2, 1, 3, 2]]*abs(m)
-                + [["cap", 4], ["cap", 3]]+[-s]*(2*abs(m)))
 
     # A true specialized zero, rejected by the generic calculation.
     example = analyze(cable(3)+cable(-5))

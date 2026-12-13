@@ -36,6 +36,10 @@ algebraic test still needs a tangle realizing it.
   the entire family reduces to one identity involving the
   normalized colored Jones polynomials in dimensions 3 and 5.
   No nontrivial semi-adequate companion satisfies it.
+  Even [varying a second rational attachment](jones-handcuff-attachments.md)
+  leaves finitely many slopes up to translation for unit first
+  Gaussian coordinate, except for a projective integer twist.
+  This excludes all nontrivial adequate companions in that family.
   No nonsplit zero has been found here.
 * **Arbitrary knots.** The [Torelli normal form](jones-torelli.md)
   puts every determinant-one knot with at most \(m\) bridges on two
