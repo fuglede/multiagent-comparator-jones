@@ -38,6 +38,9 @@ to a common divisor of the power and full-twist index by absorbing
 both into the base braid. This strengthens the earlier
 [ordinary power bound](jones-power-residues.md) and complements
 the separate [large twisted power theorem](jones-large-twisted-powers.md).
+For [long repetitions of arbitrary tangles](jones-periodic-traces.md)
+one can force equality with the core over the integers and in some
+cases recover the full spectra on a single copy.
 
 The method uses the state orbits underlying classical periodicity
 congruences such as [Murasugi's Theorems 1 and 2](https://msp.org/pjm/1988/131-2/pjm-v131-n2-p09-s.pdf#page=2).

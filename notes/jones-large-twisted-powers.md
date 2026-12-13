@@ -10,6 +10,14 @@ Suppose \(\beta=F^m b^n\) closes to a knot, where \(F\) is the
 positive full twist. Thus \(b\) induces an \(N\)-cycle and
 \(\gcd(n,N)=1\). There is **no** bound on \(m\) or the word length.
 
+The [sharper splitting lemma](jones-ratio-wronskian.md) permits
+replacing \(4(L-1)(L-2)D^4\) in this cutoff by
+\(2(L-1)(L-2)(2D^2-1)\). Indeed each eigenvalue ratio has
+degree at most \(D^2\), and the rest of the proof uses only
+the second part of the cutoff. For ordinary powers the
+[annular method](jones-periodic-annulus.md) gives a much smaller
+arithmetic bound and excludes every proper power at even width.
+
 Write \(M_j\) for the [Temperley–Lieb blocks](jones-powers-blocks.md)
 in the variable \(q=A^{-2}\), \(t=q^2\), with \(M_1\) reduced
 Burau and \(b_{N,j}=\binom Nj-\binom N{j-1}\) the block sizes.
