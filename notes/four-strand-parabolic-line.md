@@ -2,8 +2,8 @@
 
 This gives a group and Laurent polynomial formulation of the entire
 parabolic part of the four-strand detection problem. It also proves
-detection in two families of arbitrary length. All results in this
-note are paper proofs.
+detection in two families of arbitrary length. The presentation and detection arguments are paper proofs. The
+[moment obstructions](#lean-verification) have Lean proofs.
 
 Use the [parabolic table and generators](four-strand-parabolic-blocks.md).
 After mirroring and conjugation the fold is \(Z^e a^q\), with
@@ -73,7 +73,7 @@ of punctures and every \(a_i\) preserves the pairs individually.
 A four-cycle requires \(N+e\) odd. For \(e=1\), conjugating by a
 power of \(v\) changes \(N\) by any even integer, so take \(N=0\).
 For \(e=0\) the first derivative below forces \(N=\pm1\), and
-conjugation by \(\Delta\) fixes the positive choice up to sign.
+conjugation by \(\Delta\) lets us take \(N=1\).
 
 ## One scalar for every distance
 
@@ -393,3 +393,26 @@ to decide vanishing of the right side of (4) on reduced words of
 length at least four with a four-cycle. A solution of that equation
 would certify a counterexample without a Burau faithfulness
 assumption.
+
+## Lean verification
+
+All three modules below work in `Jones.TL₄.Line`. A signed list encodes
+the index \(i\) by its sum, and a second signed list encodes the
+exponent \(k\). Empty lists encode zero. The tail parameter is
+`false` for \(v\) and `true` for \(\Delta\).
+
+* [LineAction](../Proofs/FourStrandLineAction.lean) defines the
+  concrete word (1) and proves the rank-one formula, its effect on
+  trace, and the two tail actions over a commutative ring.
+* [LineJet](../Proofs/FourStrandLineJet.lean) uses \(y=\exp(x+z)\)
+  with \(x^2=z^2=0\). A three-term difference recurrence for the
+  pairings gives the needed part of (3) without dividing by
+  \(1-y\). The theorem `trace_jet` computes the first two
+  logarithmic derivatives for arbitrary lists of powers.
+* [LineObstruction](../Proofs/FourStrandLineObstruction.lean)
+  proves (5) in `unitJones_translation` and (6), (8) together in
+  `unitJones_reflection`. Both start with the indicated sum of
+  exponents, the knot predicate, and equality of the Jones coefficient
+  function to the unknot's. The reduction of general parabolic folds
+  to these indexed words and the short-word corollary are outside
+  the Lean statements.
