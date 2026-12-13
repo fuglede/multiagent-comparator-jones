@@ -119,7 +119,7 @@ def advance(vector, step, sign):
 def traces(n, j, word, exponents):
     """Yield the requested power traces in increasing order."""
     basis = list(states(n, j))
-    assert len(basis) == comb(n, j) - comb(n, j - 1)
+    assert len(basis) == comb(n, j) - (comb(n, j - 1) if j else 0)
     index = {x: i for i, x in enumerate(basis)}
     caps = {i: tuple(index.get(cap(x, i)) for x in basis)
             for i in {abs(c) - 1 for c in word}}
@@ -233,8 +233,8 @@ def self_test():
         conjugator = (1, -2) if n >= 3 else (1,)
         for word in (rot, conjugator + inverse(rot) + inverse(conjugator)):
             assert check(n, word)["result"] == "periodic"
-        for j in range(1, n // 2 + 1):
-            size = comb(n, j) - comb(n, j - 1)
+        for j in range(n // 2 + 1):
+            size = comb(n, j) - (comb(n, j - 1) if j else 0)
             shift = 2 * j * (n - j + 1)
             assert dict(traces(n, j, rot, (n,)))[n] == {shift: size}
     base = (1, 2, 2, 2, 3, -2, -2)
