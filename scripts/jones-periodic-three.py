@@ -100,6 +100,12 @@ def meridians(start, moves):
         if i < j:
             label += 1
             images[i], images[j] = (label,), (-label,)
+    return boundary_action(images, moves)
+
+
+def boundary_action(initial, moves):
+    """Apply the meridian changes on a punctured sphere, in execution order."""
+    images = list(initial)
     multiply, inverse = tl["multiply"], tl["inverse"]
     for c in moves:
         i = abs(c)-1
