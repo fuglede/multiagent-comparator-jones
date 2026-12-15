@@ -146,6 +146,9 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
     diamonds = sum(v*(v-1)//2 for v in multiplicity.values())
     loss = (90 if p <= 1 else 42)*diamonds
     assert fifth-6*fourth <= -66*t-12*z+24*L-12*e-loss+R
+    if diamonds:
+        # A diamond with fewer than four marks gives a larger loss.
+        assert fifth-6*fourth <= R-6*t-30*diamonds-48
     assert fifth < 6*fourth
     return fourth, fifth
 
@@ -155,7 +158,7 @@ def prepare(word, signs, info, overlaps=None, reduction=None):
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
-    if any(len(G[i] & G[j]) > 1 for i, j in edges) and two_trees["elimination"](G) is None:
+    if not two_trees["locally_forest"](G):
         return None
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)

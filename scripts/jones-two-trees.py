@@ -38,8 +38,28 @@ def elimination(graph):
     return order if len(order) == len(ns) else None
 
 
+def locally_forest(graph):
+    """Test whether every open neighborhood induces a forest."""
+    for row in graph:
+        if len(row) < 3:
+            continue
+        unseen = set(row)
+        while unseen:
+            stack = [(unseen.pop(), None)]
+            while stack:
+                v, parent = stack.pop()
+                for u in row & graph[v]:
+                    if u == parent:
+                        continue
+                    if u not in unseen:
+                        return False
+                    unseen.remove(u)
+                    stack.append((u, v))
+    return True
+
+
 def five_vertex_terms(ns, pentagons):
-    """All two-connected selections on five vertices, on a 2-degenerate graph."""
+    """Two-connected selections on five vertices when neighborhoods are forests."""
     value = 0
     for ring in pentagons:
         chords = sum(ring[i-2] in ns[v] for i, v in enumerate(ring))

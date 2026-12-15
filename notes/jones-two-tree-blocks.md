@@ -607,6 +607,5 @@ the fifteen-triangle example. The
 [Lean file](../Proofs/JonesPartialTwoTrees.lean)
 checks the arithmetic for adding triangles and the
 bounds used in the proof. The result is a paper
-theorem. Graphs with a \(K_4\) minor and diagrams
-with other negative neighborhoods require further
-arguments.
+theorem. The [forest neighborhood argument](jones-forest-neighborhoods.md)
+extends detection to further graphs with a \(K_4\) minor.

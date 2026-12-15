@@ -209,6 +209,12 @@ algebraic test still needs a tangle realizing it.
   separate the contribution of each added triangle.
   A [five-entry recursion](jones-two-tree-blocks.md#summing-the-full-polynomial)
   gives the full polynomial for clique labels.
+  The [forest neighborhood theorem](jones-forest-neighborhoods.md)
+  subsumes both graph conditions. Every remaining
+  counterexample in this sign class must contain a
+  wheel on pairs, with a triangular rim allowed. The
+  proof splits the rank into two incidence counts and
+  bounds short paths through triangles by Fibonacci numbers.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

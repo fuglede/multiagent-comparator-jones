@@ -126,23 +126,30 @@ For arbitrary positive diagrams the
 [bound \(v_3\ge4v_2\)](notes/jones-sparse-negative.md) holds
 with a complete equality classification.
 
-## 6. Jones detection for partial 2-trees on pairs
+## 6. Jones detection when the graph on pairs contains no wheel
 
 Suppose each negative crossing interlaces just two crossings,
 both positive. Form a graph on the distinct pairs that occur
 as these neighborhoods, joining two pairs when their members
-interlace. **If this graph has no \(K_4\) minor, the Jones
-polynomial detects the unknot.** The graph can be disconnected.
-Arbitrarily many triangles can share an edge. There are no
-restrictions on the other positive crossings. The test works
-before cancellations. Repeatedly remove a vertex of degree
-at most two, joining its two neighbors if it has two.
-The hypothesis holds exactly when this empties the graph.
+interlace. **If the neighbors of each vertex induce a forest,
+the Jones polynomial detects the unknot.** Equivalently the
+graph has no cycle with an additional vertex joined to all
+its vertices. The graph may be disconnected, and arbitrarily
+many triangles may share an edge. There are no restrictions
+on the other positive crossings. The test works before
+cancellations. The two endpoint orders in a chord diagram
+show that any remaining counterexample in this sign class
+requires a \(K_4\) or an induced wheel with four rim vertices.
 
-The [paper proof](notes/jones-partial-two-trees.md) combines
-the positive comparison in §5, five Jones coefficients and
-the determinant. The [block estimates](notes/jones-two-tree-blocks.md)
-bound the effect of adding a triangle along an existing edge.
+The [paper proof](notes/jones-forest-neighborhoods.md) combines
+the positive comparison in §5, five Jones coefficients and the
+determinant. The excess of cycle rank over the triangle count
+splits into two cycle ranks. A Fibonacci bound on induced
+paths controls the short cycles when this excess is one.
+The [examples and checks](scripts/jones-forest-neighborhoods.py)
+include classical diagrams with a \(K_4\) minor and triangles
+sharing edges. [Lean](Proofs/JonesForestNeighborhoods.lean)
+checks the induction given the path decomposition.
 The main review priorities are the reductions of signed
 diagrams, the Taylor terms for intersecting cycles and
 the determinant argument at a shared vertex. I would
@@ -150,9 +157,12 @@ develop this as a separate paper after the positive comparison.
 The [diagram checker](scripts/jones-sparse-cycles.py) implements
 the test. The Lean files check individual steps.
 
-The [earlier theorem](notes/jones-pair-twins.md) also proves
-detection whenever no two triangles share an edge, regardless
-of minors. The [full polynomial algorithm](scripts/jones-two-trees.py)
+The proof includes the cases of
+[edge-disjoint triangles](notes/jones-pair-twins.md) and
+[partial 2-trees](notes/jones-partial-two-trees.md).
+The [block estimates](notes/jones-two-tree-blocks.md)
+bound the effect of adding a triangle along an edge.
+The [full polynomial algorithm](scripts/jones-two-trees.py)
 uses five entries per edge for a partial 2-tree with labels
 supported on cliques. The [checks](scripts/jones-partial-two-trees.py)
 include both signs of effective length and repeated labels
@@ -173,7 +183,7 @@ if it shares an edge with an existing triangle. A
 [37-crossing example](scripts/jones-overlapping-pairs.py)
 has \(V(e^h)=1-210h^5+O(h^6)\).
 
-**Sharpness.** Under either graph hypothesis, if the full
+**Sharpness.** Under the forest hypothesis, if the full
 interlacement graph is connected and the graph on pairs
 has **one through fourteen triangles**,
 the first five coefficients of \(V(e^h)-1\) suffice. A

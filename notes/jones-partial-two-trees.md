@@ -14,6 +14,9 @@ most two, first joining its two neighbors if there are
 two. Repeat. The test succeeds if it empties the graph.
 The hypothesis is on the original diagram. There is no
 condition on the other positive crossings.
+The [forest neighborhood theorem](jones-forest-neighborhoods.md)
+extends both conclusions below to graphs containing
+no wheel as a subgraph, including some with \(K_4\) minors.
 
 This allows arbitrarily many triangles to share an edge.
 It includes, for instance, every graph formed from an

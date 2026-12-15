@@ -3,6 +3,7 @@
 
 Use a knot braid or --gauss and crossing names with writhe signs on both visits.
 The order and coefficient are for V(exp(h))-1 on each connected summand.
+The forest test for the graph on pairs is in notes/jones-forest-neighborhoods.md.
 """
 from fractions import Fraction
 from math import factorial
