@@ -375,6 +375,11 @@ if other interlacement summands are present.
 
 ## Complete graphs and checks
 
+The [fifth coefficient theorem](jones-complete-pairs.md) proves
+detection for every complete graph on at least three pairs with
+mutually noninterlacing outside positives. The examples below
+also have a prescribed top term.
+
 For every \(n\ge7\), take a complete graph on \(n\) pairs
 with one outside positive crossing seeing every pair.
 Begin with the list \(0,1,\ldots,n-1\) for the \(x_i\).

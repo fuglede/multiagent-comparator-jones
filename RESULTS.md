@@ -174,6 +174,17 @@ the table of possible short polynomials and the inequalities.
 The [examples](scripts/jones-pair-octahedron.py) reach the
 boundary with up to 90 crossings.
 
+For [a complete graph on any number of pairs](notes/jones-complete-pairs.md)
+with at least three vertices, assume only that the outside
+positives are mutually noninterlacing. If the second and third
+coefficients vanish, **the fifth coefficient is strictly negative**.
+The fourth is positive through 25 pairs. At 26 it can vanish,
+and at 47 it can vanish even without opposite-sign equal rows.
+The proof uses fourth moments of independent draws of vertices.
+[Lean](Proofs/JonesCompletePairs.lean) checks the inequalities
+and [a separate character product](scripts/jones-complete-pairs.py)
+confirms both examples.
+
 The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,
 at most one piece per connected interlacement summand can
