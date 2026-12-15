@@ -117,6 +117,14 @@ also tests the six-crossing case. Review should focus on the
 orientation conventions and the passage from equality to the
 pretzel projection.
 
+The [comparison of two derivatives](notes/jones-sparse-negative.md)
+gives the sharp inequality \(v_3\ge4v_2\) for positive diagrams
+and classifies equality. If each negative crossing meets just
+two crossings, both positive, group these neighbors into pairs.
+The same inequality holds when the graph on pairs is
+triangle-free. Each triangle can cost four. When the pairs have
+no edges between them, the two derivatives detect the unknot.
+
 ## 6. The image of the spherical tangle invariant
 
 The integral two-by-two matrices realized up to overall sign are

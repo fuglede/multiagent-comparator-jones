@@ -364,6 +364,11 @@ the small case of the conjecture.
 
 ## Checks and scope
 
+The [comparison with the quadratic invariant](jones-sparse-negative.md)
+applies the same directed counts to positive diagrams and to
+arbitrarily many negatives each meeting just two positives and
+no negatives.
+
 The [checker](../scripts/jones-two-negative-minimum.py) takes
 a braid or a Gauss word with writhe signs on both visits.
 It reconstructs the checkerboard bits by the edge equations

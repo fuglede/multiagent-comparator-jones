@@ -152,6 +152,12 @@ algebraic test still needs a tangle realizing it.
   [minimum of the third Jones invariant](jones-two-negative-minimum.md)
   is \(p-p^2/2\). The equality classification gives the pretzel
   diagrams in Stoimenow's Conjecture 7.1.
+  The [sharp comparison with the quadratic invariant](jones-sparse-negative.md)
+  proves \(v_3\ge4v_2\) on positive diagrams. When every negative
+  crossing meets just two positive crossings and no negatives,
+  this comparison extends with an explicit triangle correction.
+  Without triangles, Jones one reduces to a tree or a graph with
+  just one cycle per connected component after erasures.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

@@ -37,6 +37,8 @@ counts how often this must happen. It follows that in this
 class **every counterexample** needs all of the following.
 
 * At least \(g+1\) crossings of the exceptional sign.
+* At least four crossings interlacing each negative crossing,
+  by the [two-derivative test](jones-sparse-negative.md).
 * At least four distinct labels of the other sign that
   occur just once each.
 * A positive graph with the specific interleaving described
