@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test the triangle-free and one-triangle cases for sparse negatives.
+"""Test sparse negatives via cycle traces and the order-five obstructions.
 
 Use a knot braid or --gauss and crossing names with writhe signs on both visits.
 The order and coefficient are for V(exp(h))-1 on each connected summand.
@@ -9,7 +9,8 @@ from math import factorial
 from pathlib import Path
 from runpy import run_path
 
-triangle = run_path(str(Path(__file__).with_name("jones-sparse-triangle.py")))
+many = run_path(str(Path(__file__).with_name("jones-many-triangles.py")))
+triangle = many["triangle"]
 sparse = triangle["sparse"]
 flow, two = sparse["flow"], sparse["two"]
 
@@ -44,7 +45,9 @@ def summand(word, signs):
         return dict(info, order=3, coefficient=-3*info["v3"]//2)
     if info["triangles"] == 1:
         return triangle["detect"](word, signs, info)
-    if info["triangles"] or not info["edges"]:
+    if info["triangles"]:
+        return many["detect"](word, signs, info)
+    if not info["edges"]:
         return info
     cycle = cycle_lengths(info)
     r = len(cycle)
@@ -148,7 +151,10 @@ def self_test():
     assert data["summands"][0]["coefficient"] == 2**19-2
     data = analyze(*triangle["example"]())
     assert data["summands"][0]["coefficient"] == -96
-    print("Verified tree lengths, cycle traces, a branch, erasures and the order-19 example.")
+    data = analyze(*many["example"](2))
+    part, = data["summands"]
+    assert (part["triangles"], part["order"], part["coefficient"]) == (4, 5, -240)
+    print("Verified trees, cycle traces, erasures and the examples with one and four triangles.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Check the many-triangle obstruction of notes/jones-many-triangles.md.
+
+For input diagrams use jones-sparse-cycles.py, which handles erasures.
+"""
+from collections import Counter
+from fractions import Fraction
+from itertools import combinations
+from math import factorial
+from pathlib import Path
+from runpy import run_path
+
+triangle = run_path(str(Path(__file__).with_name("jones-sparse-triangle.py")))
+sparse, cycles = triangle["sparse"], triangle["cycles"]
+
+
+def graph(edges, n):
+    ns = [set() for _ in range(n)]
+    for i, j in edges:
+        ns[i].add(j)
+        ns[j].add(i)
+    return ns
+
+
+def sides(path):
+    return [tuple(sorted((i, j))) for i, j in zip(path, path[1:]+path[:1])]
+
+
+def local(lengths, k):
+    """Coefficients (2), allowing any number of copies of the triangle."""
+    b = sum(lengths)-2*k
+    assert b >= max(1, k) and b % 2 == 1
+    numerator = (-324-(6+3*b)**2-sum(max(1, a)**2 for a in lengths)
+                 +6*(k*k-k % 2))
+    assert numerator % 4 == 0
+    return 3*b-9, numerator//4
+
+
+def coefficients(edges, sets, x):
+    """Compute (c4, c5) after reduction to cliques, and check (7) and (9)."""
+    ns = graph(edges, len(x))
+    marks = [v-1 for v in x]
+    triangles = list(cycles(ns, 3))
+    t = len(triangles)
+    assert t == len(edges)-len(x) == sum(marks) > 0 and set(marks) <= {0, 1}
+    in_tri = {e for tri in triangles for e in sides(tri)}
+    assert len(in_tri) == 3*t
+    lengths = Counter(e for s in sets for e in combinations(sorted(s), 2))
+    triples = Counter(tuple(sorted(s)) for s in sets if len(s) == 3)
+    assert set(lengths) <= set(edges) and all(2 <= len(s) <= 3 for s in sets)
+    assert all(v % 2 == 1 for v in lengths.values())
+    B = Counter(i for tri in triangles for i in tri)
+    d = [sum(marks[j] for j in js) for js in ns]
+    fourth = fifth = z = e = 0
+    for tri in triangles:
+        w = sum(marks[i] for i in tri)
+        k = triples[tuple(sorted(tri))]
+        a = [lengths[edge] for edge in sides(tri)]
+        b = sum(a)-2*k
+        u4, u5 = local(a, k)
+        fourth += u4+12*w
+        fifth += u5+12*w*w+(78+6*b)*w
+        z += (0, 2, 3, 3)[w]
+        fifth -= 48*w
+    for i, j in edges:
+        inside = (i, j) in in_tri
+        if marks[i] and marks[j]:
+            e += int(not inside)
+            fourth -= 12
+            fifth -= 84
+        a = lengths[i, j]
+        if a:
+            cost = 3*(a*a-1)//4
+            fourth += cost
+            fifth += (2-a+2*(marks[i]+marks[j]))*cost
+            if inside:
+                fifth -= 8*cost//3
+    fifth += 12*sum(B[i]+v-(B[i]-v)**2 for i, v in enumerate(d))
+    fourth_cycles = 0
+    fifth_cycles = 30*sum(1 for _ in cycles(ns, 5))
+    for square in cycles(ns, 4):
+        fourth_cycles += 18
+        fifth_cycles += 24+36*sum(marks[i] for i in square)
+        fifth_cycles -= sum(3*lengths[edge]+36*(edge in in_tri) for edge in sides(square))
+    fourth += fourth_cycles
+    fifth += fifth_cycles
+    p = sum(marks[i] for i in B)
+    L = sum(min(B[i], d[i]) for i in B)
+    assert L <= min(3*t, z+2*t-p+min(e, p))
+    R = fifth_cycles-6*fourth_cycles
+    assert fifth-6*fourth <= -66*t-12*z+24*L-12*e+R < 0
+    return fourth, fifth
+
+
+def detect(word, signs, info):
+    """Return the input unchanged for diagrams outside the theorem."""
+    t, edges = info["triangles"], list(info["edges"])
+    pairs = [(i-1, j-1) for i, j in info["pairs"]]
+    if t < 1 or info["cycle_rank"] != t+1 or len(edges) != len(pairs)+t:
+        return info
+    G = graph(edges, len(pairs))
+    if any(len(G[i] & G[j]) > 1 for i, j in edges):
+        return info
+    assert not info["outside_nonedges"] and not info["length_cost"]
+    ns, _, _ = sparse["two"]["directed"](word, signs)
+    J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)
+    blocks = list(sparse["components"](J, ns))
+    if any(len(b) > 4 for b in blocks):
+        return info
+    x = [-d//2 for d in info["D"]]
+    support = {j: tuple(i for i, (u, _) in enumerate(pairs) if u in ns[j]) for j in J}
+    sets = []
+    for block in blocks:
+        if len(block) == 1:
+            sets.append(support[next(iter(block))])
+            continue
+        i, = set().union(*(support[j] for j in block))
+        attached = {j for j in block if support[j]}
+        assert len(block) in (3, 4) and len(attached) in (2, 3)
+        assert any((v in ns[u]) == (len(block) == 3) for u, v in combinations(attached, 2))
+        edge = (i, len(x))
+        edges.append(edge)
+        x.append(2)
+        if len(attached) == 3:
+            sets.append(edge)
+    fourth, fifth = coefficients(edges, sets, x)
+    return dict(info, result="Jones differs from one", order=4 if fourth else 5,
+                coefficient=fourth or fifth, fourth=fourth, fifth=fifth,
+                extra_leaves=len(x)-len(pairs))
+
+
+def example(k=1):
+    """2k triangles at a single vertex of a cycle of length 4k+2."""
+    assert k >= 1
+    r = 4*k+2
+    n = r+4*k
+    first = [0]
+    chi = [0]*n
+    b = [2+8*k]+[2]*(r-1)+[3]*(4*k)
+    for i in range(2*k):
+        u, v, z = r+2*i, r+2*i+1, n+i
+        first = [u, v]+first+[z, u, v, z]
+        if i < k:
+            b[u] = 1
+            j = 4*i+3
+            chi[j] = b[j] = 1
+    base = first+[r-1]+[x for i in range(1, r) for x in (i, i-1)]
+    return sparse["expand"](base, chi, b)
+
+
+def check_series():
+    Taylor = triangle["Taylor"]
+    X = Taylor([Fraction(-1, factorial(i)) for i in range(6)])
+    q = 2-X-X**-1
+    C = (1-X**2)/q
+    H = C+X**2
+    B = (q-1)*C
+    L = H*(1-X**-2)
+    Z = H+B*X**2
+    Z2 = H+B*X**4
+    P, g = B*X**2/Z, X**2-1
+    path = P*(1-P)*L*g**2/(1+P*g)**2
+    assert path.c == [0]*4+[-12, -84]
+    assert (L*path).c == [0]*5+[-24]
+    for lengths in [(0, 0, 5), (1, 3, 5), (3, 3, 3), (3, 5, 7), (0, 0, 1, 5)]:
+        A = sum(lengths)
+        r = len(lengths)
+        term = (q-2)*(q*C**2*X**-4)**(lengths.count(0)//2)
+        for a in lengths:
+            if a:
+                term *= C*X**(-2-2*a)*(1-X**a)
+        T = L**r+term
+        marker = g/(1+P*g)*((1-2*P)*L**r+(1-P)*term)
+        if r == 4:
+            assert T.c == [0]*4+[18, 24-3*A]
+            assert marker.c == [0]*5+[36]
+            continue
+        for k in range(min(lengths)+1):
+            delta = (X**(-2*A)*(X**(4*k)-1)
+                     +(q-2)*sum(X**(-A-a)*(X**(2*k)-1) for a in lengths)
+                     +(q-2)*(q-4)*X**-A*(X**k-1))
+            restore = P**3*Z**3*X**-12*delta/(q-1)**2
+            assert (Z2/Z**2*(1+T)+restore).c == [1, 0, 0, 0, *local(lengths, k)]
+            assert (marker+restore*g).c == [0]*4+[12, 90+6*(A-2*k)]
+    for a in (3, 7):
+        cost = 3*(a*a-1)//4
+        gamma = Z*X**-4*(X**(-2*a)-X**-2+(q-2)*(X**-a-X**-1))/(q-1)
+        assert (P**2*gamma).c == [0]*4+[cost, (2-a)*cost]
+        assert (P*(1-P)*L**2*gamma).c == [0]*5+[-8*cost//3]
+
+
+def self_test():
+    check_series()
+    flow = sparse["flow"]
+
+    def compare(word, signs):
+        info = detect(word, signs, sparse["analyze"](word, signs))
+        poly = flow["evaluate"](*flow["binary_data"](word, signs))
+        for d, coeff in enumerate([1, 0, 0, 0, info["fourth"], info["fifth"]]):
+            assert sum(c*i**d for i, c in poly.items()) == factorial(d)*coeff
+        return info["fourth"], info["fifth"]
+
+    # Two triangles meet at a vertex and both share an edge with a square.
+    base = [0, 3, 4, 1, 6, 0, 4, 6, 5, 2, 7, 1, 5, 7, 3, 2]
+    assert compare(*sparse["expand"](base, [0]*6, [5, 5, 4, 2, 1, 3])) == (30, 48)
+    # A triangle on a square, with three copies of a three-element set.
+    # All four square edges have positive odd length.
+    square = [(0, 1), (1, 2), (2, 3), (0, 3)]
+    edges = square+[(0, 4), (1, 4)]
+    sets = square[1:]+[(0, 1, 4)]*3
+    result = coefficients(edges, sets, [2, 1, 1, 1, 1])
+    # The binary form here has only the five alpha-beta edges.
+    rows = [1 << ((i+5) % 10) for i in range(10)]
+    totals = Counter(sum(1 << i for i in s) for s in sets)
+    for i, bi in enumerate([6, 8, 4, 4, 5]):
+        totals[1 << i] = -bi
+        totals[1 << (i+5)] = 2
+    poly = flow["evaluate"](rows, totals)
+    for d, coeff in enumerate([1, 0, 0, 0, *result]):
+        assert sum(c*i**d for i, c in poly.items()) == factorial(d)*coeff
+    for k in (1, 2, 4):
+        word, signs = example(k)
+        info = detect(word, signs, sparse["analyze"](word, signs))
+        assert (info["fourth"], info["fifth"]) == (0, -12*k*(k+8))
+    print("Verified local series, two full binary sums and the examples with 2, 4 and 8 triangles.")
+
+
+if __name__ == "__main__":
+    self_test()

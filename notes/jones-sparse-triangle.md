@@ -27,6 +27,9 @@ this gives detection whenever the graph on pairs has at
 most one triangle in each reduced connected summand.
 In particular one triangle in the original graph suffices,
 since erasures can only remove pairs and their edges.
+The [many-triangle calculation](jones-many-triangles.md)
+extends the centered expansion below to an unbounded
+number of edge-disjoint triangles at cycle rank \(t+1\).
 
 We first treat the case where \(J\) has no edges.
 The [last reduction](#interlacing-positives-outside-the-pairs)

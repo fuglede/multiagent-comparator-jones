@@ -173,6 +173,11 @@ algebraic test still needs a tangle realizing it.
   [count of missed triples](jones-sparse-triangle.md#interlacing-positives-outside-the-pairs)
   bounds how many connected groups of extra positive
   crossings can meet the pairs.
+  With [arbitrarily many edge-disjoint triangles](jones-many-triangles.md)
+  the fourth and fifth coefficients together also exclude
+  the upper cycle rank on a reduced connected summand
+  with connected graph on pairs and outside components
+  of size at most four.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

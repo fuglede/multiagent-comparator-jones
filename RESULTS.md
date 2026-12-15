@@ -157,6 +157,15 @@ has \(V(e^h)=1-96h^5+O(h^6)\). The
 [series check](scripts/jones-sparse-triangle.py) verifies the
 local Taylor coefficients and compares with full state sums.
 
+The [many-triangle theorem](notes/jones-many-triangles.md)
+excludes the upper cycle rank \(t+1\) for any positive
+number \(t\) of edge-disjoint triangles when the graph on
+pairs is connected and every component of outside positives
+has size at most four, on a reduced connected summand.
+It proves \(c_5-6c_4<0\) when the lower coefficients vanish,
+where \(c_j=[h^j]V(e^h)\). Examples with \(2k\) triangles
+first differ from one by \(-12k(k+8)h^5\).
+
 ## 6. The image of the spherical tangle invariant
 
 The integral two-by-two matrices realized up to overall sign are

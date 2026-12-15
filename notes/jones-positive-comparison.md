@@ -451,6 +451,11 @@ All \(x_i\) must then be one or two, except possibly one
 zero or three. At \(\rho=t+1\) even that exception is
 impossible. The identity gives the same restriction on
 every reduced connected summand, by Jones multiplicativity.
+For \(t\ge1\) edge-disjoint triangles, the
+[fourth and fifth coefficients](jones-many-triangles.md)
+exclude this upper rank when \(G\) is connected and
+the components of \(J\) have size at most four on a
+reduced connected summand.
 
 ## Checks
 
