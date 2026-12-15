@@ -98,7 +98,26 @@ This has the shortest path to external checking. It uses Lee's
 theorems and a covering graph argument. Its brevity favors a
 short note or inclusion with the [Farey graph results](notes/jones-rank-one-farey.md).
 
-## 5. The image of the spherical tangle invariant
+## 5. Stoimenow's minimum for diagrams with two negative crossings
+
+For every even \(p\ge4\), the minimum of the degree-three
+Jones invariant \(v_3\) over knot diagrams with \(p\) positive
+crossings and two negative crossings is **\(p-p^2/2\)**.
+The minimizers are exactly the pretzel diagrams
+\((a_1,\ldots,a_k,2)\) with \(a_i\in\{1,3\}\) and \(\sum a_i=p\).
+The [paper proof](notes/jones-two-negative-minimum.md) answers
+[Stoimenow's Conjecture 7.1](https://arxiv.org/pdf/math/9803073#page=23).
+
+This is a short-paper candidate. It uses Fiedler's Gauss diagram
+formula, two counts of directed paths, and the plane embedding
+condition for equality. [Lean](Proofs/JonesTwoNegativeMinimum.lean)
+checks the inequalities from eight crossings on and the numerical
+equality conditions. The [checker](scripts/jones-two-negative-minimum.py)
+also tests the six-crossing case. Review should focus on the
+orientation conventions and the passage from equality to the
+pretzel projection.
+
+## 6. The image of the spherical tangle invariant
 
 The integral two-by-two matrices realized up to overall sign are
 **exactly those whose determinant is an integer square**, including
@@ -110,11 +129,11 @@ gives the stronger structural statement. At determinant one, all
 signed resolutions of any number of marked pairs are the principal
 minors of a single integral symmetric matrix. Two marks give the
 square identity even at singular base matrices. Smith form gives
-the converse. This is a second short-paper candidate. Check the
+the converse. This is another short-paper candidate. Check the
 boundary conventions against Chung's invariant and later literature
 before claiming novelty.
 
-## 6. Classification of the largest constant Jones twist families
+## 7. Classification of the largest constant Jones twist families
 
 Allow independent antiparallel full twists at every crossing of
 any \(c\)-crossing knot diagram of diagram genus \(g\).
@@ -153,7 +172,7 @@ the local pole algebra and the final dimension implication.
 The main points for review are the two specialized state sums
 and the passage from the resulting groups to geometric cancellations.
 
-## 7. Deciding detection at any fixed canonical genus bound
+## 8. Deciding detection at any fixed canonical genus bound
 
 For full twists along a fixed collection of disjoint disks, the [Jones-one parameters](notes/jones-twist-loci.md)
 and the [unknot parameters](notes/jones-unknot-loci.md) each form
@@ -192,7 +211,7 @@ Dehn fillings in the topological recursion. The [Lean module](Proofs/JonesUnknot
 checks slope arithmetic. The full decision algorithm has not been
 implemented.
 
-## 8. Limits of finite Jones tests, even on hyperbolic four-braid knots
+## 9. Limits of finite Jones tests, even on hyperbolic four-braid knots
 
 For any finite set of roots of unity and any finite derivative
 orders, there are hyperbolic knots of braid index exactly four
@@ -233,7 +252,7 @@ a [complete coefficient table](notes/jones-theta-gap.md#complete-coefficient-tab
 that covers \(L=2,4\) as well and gives the highest term
 \(t^{14L+16}\) for all these knots.
 
-## 9. Certified Jones and Khovanov calculations in Lean
+## 10. Certified Jones and Khovanov calculations in Lean
 
 **Lean on main.** The library proves [Jones invariance under the specified
 Markov moves](notes/jones-markov-invariance.md) and unknot detection
@@ -272,7 +291,7 @@ No accepted counterexample is known here. For a formal methods
 paper, the strongest contribution is the verified chain of
 computations and moves from the original braid definitions.
 
-## 10. Sharp knot determinant bounds from sums of squares
+## 11. Sharp knot determinant bounds from sums of squares
 
 Take a genus \(g>0\) Seifert surface whose symmetrized Seifert
 matrix has nonzero diagonal and is diagonally dominant within
@@ -413,14 +432,14 @@ four blocks, **\(|V_K(-1)|\ge(g+1)^2\)**. A chain of blocks
 attains equality in every positive even genus, while matching
 the first two terms of the unknot at zero.
 One [four-block junction](notes/jones-theta-gap.md) suffices
-to allow determinant one, as in result 8.
+to allow determinant one, as in result 9.
 
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used
 only in the genus-six extension.
 
-## 11. Rational tangle detection and a single Jones representation
+## 12. Rational tangle detection and a single Jones representation
 
 For any fixed rational target on \(m\ge2\) strings, recognizing
 that target among all tangles by its bracket up to a signed
@@ -444,7 +463,7 @@ family is equivalent to triviality of the common kernel of
 the four- and five-dimensional representations in the trace
 formula. The threshold is independent of the full-twist count.
 
-## 12. Periodic knots and the annular bracket
+## 13. Periodic knots and the annular bracket
 
 For a knot meeting a radial cut three times, a Jones-one cyclic
 knot lift at **any period \(n\ge4\)** forces the core annular
@@ -461,7 +480,7 @@ gives finite tests on the base braid even with an arbitrary central
 full twist. The three-intersection result supplies the clearest
 starting point for a paper.
 
-## 13. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
+## 14. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
 
 A diagram of Seifert genus \(g>0\) gives the [full Jones polynomial](notes/jones-seifert-flow.md)
 from a binary alternating form in dimension \(2g\) and at most
@@ -482,7 +501,7 @@ diagram of positive genus \(g\) has at least
 well with the fixed-genus decision procedure. The distinction
 from existing interlacement formulas should be explicit.
 
-## 14. A braid Torelli normal form at fixed bridge number
+## 15. A braid Torelli normal form at fixed bridge number
 
 Knots of determinant one with at most \(m\) bridges are exactly
 the closures obtained from [two fixed matchings and the braid
@@ -493,7 +512,7 @@ every nonidentity element of a free subgroup normally generating
 the indicated quotient. Conjugation can change the closure, so
 the result does not yet extend to that entire quotient.
 
-## 15. Ribbon disks and a graph criterion for a counterexample
+## 16. Ribbon disks and a graph criterion for a counterexample
 
 A nonsplit spatial handcuff graph whose [color-two bracket vanishes](notes/jones-handcuff.md)
 would produce nontrivial ribbon knots with both Alexander and

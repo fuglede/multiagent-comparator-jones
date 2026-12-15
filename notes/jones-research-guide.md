@@ -147,6 +147,11 @@ algebraic test still needs a tangle realizing it.
   [HOMFLY reconstruction](jones-homfly-lift.md) also makes
   Jones and HOMFLY detection equivalent for canonical genus
   at most two.
+* **Extremal third derivative.** With two negative crossings
+  and an even number \(p\ge4\) of positive crossings, the
+  [minimum of the third Jones invariant](jones-two-negative-minimum.md)
+  is \(p-p^2/2\). The equality classification gives the pretzel
+  diagrams in Stoimenow's Conjecture 7.1.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs
