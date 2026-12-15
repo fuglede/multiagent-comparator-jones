@@ -56,12 +56,15 @@ def check_graphs():
         assert check(word) == (k, 0)
 
 
+def octahedron():
+    edges = [(1, 2), (3, 4), (5, 1), (0, 3), (2, 5), (4, 0)]
+    return [v for i, edge in enumerate(edges, 6) for v in [i, *edge, i]]
+
+
 def check_classical():
-    octahedron = [v for i, edge in enumerate([(1, 2), (3, 4), (5, 1), (0, 3), (2, 5), (4, 0)], 6)
-                  for v in [i, *edge, i]]
     for shape, base, lengths, size in [
             ("K4", [4, 0, 1, 4, 5, 2, 3, 5, 0, 1, 2, 3], [1, 3, 5, 7], 26),
-            ("octahedron", octahedron, [4, 4, 6, 6, 8, 8], 54)]:
+            ("octahedron", octahedron(), [4, 4, 6, 6, 8, 8], 54)]:
         word, signs = cycles["sparse"]["expand"](base, [0]*len(lengths), lengths)
         data = cycles["analyze"](word, signs)
         info, = data["summands"]

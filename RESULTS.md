@@ -135,11 +135,15 @@ interlace. **If this graph has neither a four-clique nor an
 induced octahedron, the Jones polynomial detects the unknot.**
 An octahedron has all edges on six vertices except three
 disjoint pairs. **Detection also holds with at most four distinct
-neighborhoods**, including the four-clique itself.
+neighborhoods**, including the four-clique itself. The octahedron
+as the entire graph is also settled. Thus a counterexample in
+this class must contain one of the two configurations as a
+proper induced subgraph.
 
 The [two-obstruction theorem](notes/jones-triangle-obstructions.md)
-shows that on circle graphs this is equivalent to independence
-of the triangle boundaries in the binary cycle space. In fact,
+shows that on circle graphs the absence of both configurations
+is equivalent to independence of the triangle boundaries in
+the binary cycle space. In fact,
 one can successively remove triangles having an edge used only
 once. If this gets stuck, the chord word gives one of the two
 forbidden graphs. Without four-cliques, the octahedra generate
@@ -160,6 +164,15 @@ handles arbitrary outside positives for the four-clique, and gives
 an infinite family of complete graphs with both low coefficients
 zero and known leading term. [Lean](Proofs/JonesPairDegree.lean)
 checks the numerical estimates.
+
+For the [octahedron](notes/jones-pair-octahedron.md) the outside
+positives are again arbitrary. A polynomial remainder of degree
+at most seven restricts the span of each positive component.
+At equality a chain of twins forces the additional rank needed
+for strictness. [Lean](Proofs/JonesPairOctahedron.lean) verifies
+the table of possible short polynomials and the inequalities.
+The [examples](scripts/jones-pair-octahedron.py) reach the
+boundary with up to 90 crossings.
 
 The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,

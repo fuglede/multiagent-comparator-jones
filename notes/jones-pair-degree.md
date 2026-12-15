@@ -21,7 +21,8 @@ strictly more negative neighbors than outside neighbors plus
 its internal edge bit. In a diagram with vanishing second and
 third coefficients this last inequality is automatic for an
 octahedron on the pairs with mutually noninterlacing outside
-positives.
+positives. A [sharper span estimate](jones-pair-octahedron.md)
+extends the octahedron result to arbitrary outside positives.
 
 ## Two bounds for a positive diagram
 

@@ -127,9 +127,9 @@ induced graphs directly. Both obstructions already occur on
 classical diagrams with \(c_2=c_3=0\). The examples have 26 and
 54 crossings respectively, and each has one fewer independent
 cycle than triangles. The [degree and fourth coefficient
-tests](jones-pair-degree.md) detect both examples and cover
-the four-clique as the whole graph on pairs with arbitrary
-outside crossings.
+tests](jones-pair-degree.md) and the [positive span estimate](jones-pair-octahedron.md)
+detect both configurations whenever they form the whole graph
+on pairs, with arbitrary outside positives.
 
 ~~~sh
 python3 -S scripts/jones-triangle-obstructions.py

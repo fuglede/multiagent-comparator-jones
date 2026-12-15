@@ -8,7 +8,39 @@ sparse = run_path(str(Path(__file__).with_name("jones-sparse-negative.py")))
 flow = sparse["flow"]
 
 
-def positive_degree(word, block, ns, over):
+def short_positive(v, u, h):
+    """Coefficients of t^(-h) V modulo (1-t)^4 (1+t+t^2) (1+t^2)."""
+    d = 2*(1-v-u)
+    a, b = d//2, (v+d)//2
+    # R0 = -v + d(t-1) + (t-1)^2 (a+bt).
+    R = [-v-d+a, d-2*a+b, a-2*b, b]
+    P = [1]+[0]*7
+    for j, weight in [(0, 1), (1, -1), (3, -1), (4, 1)]:
+        for i, x in enumerate(R):
+            P[i+j] += weight*x
+    tail = [-3, 4, -5, 6, -5, 4, -3, 1]
+    for _ in range(h):
+        P = [x-P[0]*y for x, y in zip(P[1:]+[0], tail)]
+    return P
+
+
+def span_bound(v, h, c, r, gap):
+    """Use the positive comparison and notes/jones-pair-octahedron.md."""
+    if gap is None or gap > 2 or v > 8:
+        return 3 if v == 1 else 4
+    assert 0 <= gap and 1 <= h <= v
+    width = 8
+    for u in range(gap+1):
+        P = short_positive(v, u, h)
+        if P[0] != 1 or P[1] > 0:
+            continue
+        if P[1] == 0 and c == 4*h and r != h:
+            continue
+        width = min(width, max(i for i, x in enumerate(P) if x))
+    return width
+
+
+def positive_degree(word, block, ns, over, gap=None):
     """Lower bound for the degree and upper bound for the loss in (1)."""
     names = {u: i for i, u in enumerate(sorted(block))}
     c = len(block)
@@ -19,7 +51,8 @@ def positive_degree(word, block, ns, over):
     # Use the induced directions for the positive diagram after smoothing.
     mixed = sum(i < j and over[i] != over[j] for i in block for j in block & ns[i])
     assert mixed % 2 == 0 and 1 <= mixed//2 and c <= mixed+2
-    loss = 0 if r == 0 or mixed == 2 else min(c-r-4, mixed-3)
+    width = span_bound(mixed//2, h, c, r, gap)
+    loss = 0 if r == 0 else c-r-width
     assert loss >= 0
     return c+h-r-loss, loss
 
@@ -77,8 +110,12 @@ def detect(word, signs, info):
     attachments = []
     lower = 2*n
     exact = True
+    gap = None
+    if info["v2"] == info["v3"] == 0:
+        # Bound each u_B by the remaining budget in the variation identity.
+        gap = info["triangles"]+1-info["cycle_rank"]-info["length_cost"]
     for block in sparse["components"](outside-isolates, ns):
-        degree, loss = positive_degree(word, block, ns, over)
+        degree, loss = positive_degree(word, block, ns, over, gap)
         lower += degree
         exact = exact and not loss
         for i, (u, _) in enumerate(pairs):
