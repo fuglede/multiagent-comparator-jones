@@ -84,6 +84,9 @@ algebraic test still needs a tangle realizing it.
   For a [cycle of squares](jones-cycle-squares.md) with arbitrary
   signed lengths a two-by-two matrix product gives the full
   polynomial and a necessary equality of two lengths for Jones one.
+  The [path expansion](jones-cycle-arcs.md) rules out sufficiently
+  long shortest paths, and gives determinant-one examples matching
+  the first \(k\) derivatives at one with at most \(12k+8\) crossings.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

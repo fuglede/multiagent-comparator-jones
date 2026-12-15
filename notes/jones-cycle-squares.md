@@ -29,6 +29,10 @@ one orientation and sometimes detects a knot even when an
 entire end of the Jones polynomial begins like the unknot.
 We give an exact two-by-two matrix formula with no length
 restrictions.
+The [path expansion](jones-cycle-arcs.md) gives a separate
+test for the remaining cases. Jones one requires at least
+three vertices where a private length differs from the
+negative of the central length.
 
 ## The transfer
 

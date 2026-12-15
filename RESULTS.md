@@ -170,6 +170,14 @@ criterion. A related [connected-sum theorem](notes/jones-vanishing-jets.md)
 shows that determinant-one Jones expansions at \(-1\), truncated
 to any fixed order, form a group under multiplication.
 
+For the determinant and derivatives at \(+1\), an explicit
+[cycle construction](notes/jones-cycle-arcs.md) uses at most
+**\(12k+8\) crossings** for every \(k\ge2\). It gives knots with
+\[
+        V_K(-1)=1,\qquad V_K(e^z)=1+3(-2)^k z^{k+1}+O(z^{k+2}).
+\]
+All twist strings have length two or four.
+
 Even at **bounded canonical genus**, the determinant and an
 arbitrarily long initial segment of the Jones polynomial can
 agree with the unknot. For every even \(L\ge2\), a
@@ -308,7 +316,9 @@ require a triple of signed half-lengths \((a,-a,-b)\) at
 some vertex with unequal private lengths, up to permutation
 and negation, with \(0<a\le b\). In particular detection holds
 for equal private lengths at each vertex, including singular
-determinant blocks.
+determinant blocks. The [path test](notes/jones-cycle-arcs.md#the-path-test)
+also gives detection with arbitrary triples at two vertices
+when the other vertices have triples \((n,-n,-n)\).
 
 With [one negative crossing class](notes/jones-one-negative-class.md)
 of size \(b\), the lowest Jones degree is
