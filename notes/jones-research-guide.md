@@ -81,6 +81,9 @@ algebraic test still needs a tangle realizing it.
   signs on both sides, [squares along the edges of a graph](jones-square-detours.md)
   give a determinant bound and an expansion at one whose
   first possible correction is indexed by the shortest cycles.
+  For a [cycle of squares](jones-cycle-squares.md) with arbitrary
+  signed lengths a two-by-two matrix product gives the full
+  polynomial and a necessary equality of two lengths for Jones one.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

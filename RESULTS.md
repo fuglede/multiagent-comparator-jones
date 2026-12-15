@@ -302,6 +302,10 @@ conditions. With opposite weights on the new vertices, the
 shortest cycles give the first possible correction at \(t=1\).
 For a single cycle of length \(r\) a closed formula proves
 that the correction has order exactly \(r\).
+A [two-by-two transfer](notes/jones-cycle-squares.md) handles
+all \(3r\) lengths independently on a cycle. Jones one would
+require a triple of signed half-lengths \((a,-a,-b)\) at
+some vertex, up to permutation and negation, with \(0<a\le b\).
 
 With [one negative crossing class](notes/jones-one-negative-class.md)
 of size \(b\), the lowest Jones degree is

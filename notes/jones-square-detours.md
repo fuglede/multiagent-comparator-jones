@@ -6,6 +6,9 @@ both sides where **every neighbor sum is zero** and the
 give a determinant bound for a family of these graphs. For
 a cycle the full polynomial has a closed form. The order of
 its first difference from one at \(t=1\) is the cycle length.
+For [independent signed lengths on a cycle](jones-cycle-squares.md),
+comparison of the first two degrees at both ends forces an
+exact tie at some vertex for Jones one.
 
 ## Construction and results
 
