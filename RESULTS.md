@@ -42,8 +42,11 @@ The extra case is an octahedral projection. Its proof uses
 Laurent variables. The [genus-two extension](notes/jones-genus-two-blocks.md)
 also proves detection when the diagram's Seifert surface has
 genus two and its Seifert graph has several cyclic blocks.
-Any remaining genus-two example reduces to one block with
-seven to nine labels and just two possible odd-edge graphs.
+The [affine classification](notes/jones-genus-two.md) extends
+detection through seven labels in diagram genus two. Beyond
+that bound only the four-spoke wheel and \(K_5\) minus an
+edge remain, with [44 families of Jones-one lengths](notes/jones-genus-two-families.txt)
+between them.
 
 ## 2. What Jones one forces for a four-braid
 
