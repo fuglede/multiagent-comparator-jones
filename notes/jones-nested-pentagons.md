@@ -6,7 +6,9 @@
 consideration. Thus in the sign class where each negative
 crossing interlaces just two crossings, both positive, any
 counterexample with independent triangles on the neighborhood
-pairs needs period **7, 8 or 9**.
+pairs needs period **7, 8 or 9**. The
+[repeated square argument](jones-period-nine.md) further
+excludes nine.
 
 The hypotheses used below are those of the exceptional atom \(Q\)
 in the [clique separator reduction](jones-clique-separators.md).

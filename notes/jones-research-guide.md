@@ -242,7 +242,10 @@ algebraic test still needs a tangle realizing it.
   with only periods 7 through 10 to study. For period ten,
   [nested angular intervals](jones-nested-pentagons.md) force
   two fixed vertices on each family of pentagons and give
-  a strict coefficient bound.
+  a strict coefficient bound. At period nine,
+  [the common neighbors of a repeated pair](jones-period-nine.md)
+  give the extra terms needed when three patterns use the same
+  square. This leaves periods seven and eight.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

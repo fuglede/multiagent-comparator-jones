@@ -203,9 +203,11 @@ length using edge weights one and two.
 The [geometric checks](scripts/jones-chord-period.py)
 compare this length with a spanning tree calculation.
 The [nested pentagon proof](notes/jones-nested-pentagons.md)
-excludes period ten, leaving only 7, 8 and 9. Its
-[92-crossing example](scripts/jones-nested-pentagons.py)
-has two pentagons differing in one chord.
+excludes period ten. The [period nine proof](notes/jones-period-nine.md)
+handles the overlap between different patterns, leaving
+**only periods seven and eight**. In the
+[82-crossing example](scripts/jones-period-nine.py)
+six pentagons use one square in three different ways.
 The main review priorities are the reductions of signed
 diagrams, the Taylor terms for intersecting cycles and
 the determinant argument at a shared vertex. I would
