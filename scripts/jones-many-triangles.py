@@ -174,6 +174,13 @@ def score(ns, square):
     return square*holes+two_trees["five_vertex_terms"](ns, cycles(ns, 5))
 
 
+def triangle_edge_rank(ns):
+    """Cycle rank after discarding all edges belonging to no triangle."""
+    rows = [{j for j in row if not row.isdisjoint(ns[j])} for row in ns]
+    components = sum(1 for _ in sparse["components"](range(len(ns)), rows))
+    return sum(map(len, rows))//2 - len(ns) + components
+
+
 def block_savings(ns, square):
     """Yield (s-1, L(u)-R) in blocks with at least two basis triangles."""
     for edges in triangle_pieces(ns):
@@ -211,6 +218,10 @@ def applies(ns):
     if rank > t+1:
         return True  # Excluded before the fourth coefficient by the rank bound.
     if rank == t+1:
+        # A nonbridge outside every triangle leaves a triangle basis
+        # on deletion. The short path bounds in jones-cycle-edge.md apply.
+        if triangle_edge_rank(ns) == t:
+            return True
         q = sum((l := len(ns[i] & ns[j]))*(l-1)//2 for i, j in index)
         return score(ns, 60) < 48+6*t+30*q
     # A triangle basis gives integer heights. Plane parity controls all

@@ -228,7 +228,11 @@ algebraic test still needs a tangle realizing it.
   short cycle conditions when the triangles form a cycle basis.
   Integer heights bound the length of induced cycles by six.
   Plane parity limits the number of pentagons that can use
-  the same pair of nonadjacent vertices.
+  the same pair of nonadjacent vertices. The
+  [cycle edge argument](jones-cycle-edge.md) extends detection
+  to a triangle basis on just the edges belonging to triangles.
+  With independent triangles, the remaining case has one extra
+  cycle and every nonbridge lies in a triangle.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

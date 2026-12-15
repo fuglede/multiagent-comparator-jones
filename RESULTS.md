@@ -135,7 +135,8 @@ interlace. **The Jones polynomial detects the unknot if
 any of the following tests succeeds.**
 
 1. The neighbors of each vertex induce a forest.
-2. The triangles form a basis of the binary cycle space.
+2. After deleting every edge that belongs to no triangle,
+   the triangles form a basis of the binary cycle space.
 3. The triangles are independent in the binary cycle space,
    each induced square has a hub adjacent to all four vertices,
    and there are no induced pentagons.
@@ -162,6 +163,15 @@ the number of induced pentagons by twice the number of squares.
 The [interval checks and 95-crossing example](scripts/jones-chord-heights.py)
 verify the exceptional pentagon configuration. [Lean](Proofs/JonesChordHeights.lean)
 checks the parity deductions and final inequality.
+
+The [cycle edge argument](notes/jones-cycle-edge.md) extends
+this to test 2. At most one extra independent cycle can survive
+the first two coefficient tests on a connected summand. If it
+uses an edge outside all triangles, deleting that edge reduces
+the count of short cycles to a bound on paths between two vertices.
+The [checks](scripts/jones-cycle-edge.py) include two full
+Jones sums and [Lean](Proofs/JonesCycleEdge.lean) verifies the
+numerical bounds.
 
 The [wheel block argument](notes/jones-wheel-blocks.md) covers
 four-spoke wheels and gives a more general test by counting

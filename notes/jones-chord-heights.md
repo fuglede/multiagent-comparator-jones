@@ -12,6 +12,8 @@ of crossings, components, wheels, or triangles sharing an edge.
 In particular we can remove **both** short cycle tests of the
 [wheel block theorem](jones-wheel-blocks.md) at cycle rank \(\rho\)
 equal to the triangle count \(t\).
+The [cycle edge argument](jones-cycle-edge.md) extends this
+to a triangle basis after deleting all edges outside triangles.
 
 For connected interlacement with a wheel, vanishing of the first five
 coefficients of \(V(e^h)-1\) still requires **at least 37 triangles**.

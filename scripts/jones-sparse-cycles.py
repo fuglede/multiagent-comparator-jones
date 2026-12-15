@@ -4,7 +4,7 @@
 Use a knot braid or --gauss and crossing names with writhe signs on both visits.
 The order and coefficient are for V(exp(h))-1 on each connected summand.
 For the graph tests see notes/jones-forest-neighborhoods.md,
-notes/jones-chord-heights.md and notes/jones-wheel-blocks.md.
+notes/jones-cycle-edge.md and notes/jones-wheel-blocks.md.
 On larger blocks a determinant divisor can certify a difference at order at least six.
 """
 from fractions import Fraction
