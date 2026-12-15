@@ -77,7 +77,10 @@ algebraic test still needs a tangle realizing it.
   arbitrary genus. For overlapping dependencies the
   [fourth Jones moment](jones-four-moments.md) also gives
   detection when the negative paths in a positive tree are
-  all at most as long as every positive path.
+  all at most as long as every positive path. With both
+  signs on both sides, [squares along the edges of a graph](jones-square-detours.md)
+  give a determinant bound and an expansion at one whose
+  first possible correction is indexed by the shortest cycles.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

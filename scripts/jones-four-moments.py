@@ -11,6 +11,29 @@ base = run_path(str(Path(__file__).with_name("jones-common-divisor.py")))
 flow = base["flow"]
 
 
+def square_bound(graph, weights, vertices):
+    """Recognize the construction in jones-square-detours.md, including general b_v."""
+    hubs = {i for i in vertices if len(graph[i]) >= 4}
+    private = set(vertices)-hubs
+    if not hubs or not private:
+        return None
+    if any(len(graph[i]) != 2 or len(graph[i] & hubs) != 1 for i in private):
+        return None
+    for v in hubs:
+        neighbors = graph[v] & hubs
+        inside = graph[v] & private
+        if len(inside) != len(neighbors):
+            return None
+        # Along v -- w_e -- v_e -- w, recover v_e and the opposite hub w.
+        copies = {next(iter(graph[i] & private)) for i in inside}
+        if {next(iter(graph[i] & hubs)) for i in copies} != neighbors:
+            return None
+        values = {weights[i] for i in copies}
+        if len(values) != 1 or -len(neighbors)*weights[v] in values:
+            return None
+    return 3**(len(private)//2)
+
+
 def component(graph, weights, left, right):
     s = {i: sum(weights[j] for j in graph[i]) for i in left+right}
     t = c = r = 0
@@ -24,7 +47,11 @@ def component(graph, weights, left, right):
         left, right = right, left
     u = sum(weights[i]*weights[k]*sum(weights[j] for j in graph[i] & graph[k])**2
             for i in left for k in left)
-    return dict(T=t, S=c, R=r, U=u)
+    info = dict(T=t, S=c, R=r, U=u)
+    bound = square_bound(graph, weights, left+right)
+    if bound:
+        info["determinant_bound"] = bound
+    return info
 
 
 def analyze(word, lengths):
@@ -39,7 +66,8 @@ def analyze(word, lengths):
              for left, right in base["components"](graph)]
     t, c, r, u = (sum(p[k] for p in parts) for k in ("T", "S", "R", "U"))
     moments = [0, -6*t, -18*c, -48*r+108*(u+t*t)-6*t]
-    detected = any(p["T"] or p["S"] or 4*p["R"] != 9*p["U"] for p in parts)
+    detected = any(p["T"] or p["S"] or 4*p["R"] != 9*p["U"] or "determinant_bound" in p
+                   for p in parts)
     return dict(components=parts, moments=moments,
                 result="Jones differs from one" if detected else "inconclusive")
 
@@ -90,7 +118,23 @@ def self_test():
     # Two components with opposite second moments.
     word = flow["gauss_word"](3, [1, -2]*2)
     assert compare(word+[4+i for i in word], [1]*4+[1, -1]*2)[1] == 0
-    print("Verified four moments on knots, paths, a rectangle, joined squares and a connected sum.")
+    sq = run_path(str(Path(__file__).with_name("jones-square-detours.py")))
+    cycle = sq["cycle"](list(range(8)))
+    assert compare(*twist_word(cycle, [1, 1, -1, -1]*2)) == [0, 0, 0, -864]
+    word, values = sq["detours"]([1]*6, [list(range(6))])
+    info = analyze(*twist_word(word, values))
+    assert info["moments"] == [0]*4 and info["components"][0]["determinant_bound"] == 3**6
+    assert info["result"] == "Jones differs from one"
+    for b in (-2, -3, 1):
+        info = analyze(*twist_word(word, [1]*6+[b]*12))
+        assert ("determinant_bound" in info["components"][0]) == (b != -2)
+    for w in (1, -1):
+        pieces = [[0, 1, 2, 3], [0, 4, 5, 6]]
+        word, values = sq["detours"]([1]*6+[w], pieces)
+        info = analyze(*twist_word(word, values))
+        assert info["moments"] == [0, 0, 0, 432*(1+w)]
+        assert info["components"][0]["determinant_bound"] == 3**8
+    print("Verified four moments including overlapping cycles, opposite signs and the square bound.")
 
 
 if __name__ == "__main__":

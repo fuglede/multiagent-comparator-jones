@@ -33,7 +33,7 @@ for \(V_K\ne1\).
 There is no restriction on overlapping circuits. In particular
 **constant path length** gives detection regardless of the signs
 on \(R\), even with gcd two. We also obtain tests with mixed
-signs on both sides.
+signs on both sides, including a [four-cycle test](#zero-neighbor-sums-on-both-sides).
 
 ## Formulas for the moments
 
@@ -184,6 +184,55 @@ moments vanish in this case, the fourth is at least \(108U>0\).
 For a point interval, the product vanishes on the positive
 columns and is a square times \(n_jd_j\) elsewhere.
 
+## Zero neighbor sums on both sides
+
+Suppose \(s_v=0\) at **every** vertex of a component. This
+requires both signs on each side. Call a four-cycle positive
+if the product of its four vertex weights is positive. Then
+\[
+           M_4=108\left(4\sum_{C:\,|C|=4}\prod_{v\in C}n_v
+                         -\sum_{ij}n_i^2 n_j^2\right),           \tag{6}
+\]
+and all lower moments of positive order vanish.
+
+Indeed \(T=S=R_4=0\). Expand \(U\) as a sum over two rows
+and two columns. The terms with equal rows sum to zero
+by the row condition. Those with equal columns sum to
+zero by the column condition. Their intersection contributes
+the edge sum and must be subtracted once. The remaining
+terms give four copies per four-cycle. This proves (6).
+
+**Mixed-sign criterion.** Suppose no two positive four-cycles
+share an edge. Then \(M_4\le0\), strictly unless all edges
+belong to positive four-cycles, there are no negative four-cycles
+and opposite vertices of each square have equal absolute weights.
+In particular a component with no four-cycles suffices for
+detection. For the inequality, on a positive square the sum of
+the four squared edge products dominates four times the vertex
+product by arithmetic-geometric mean. Equality requires all
+four absolute edge products equal. Use edge-disjointness to
+sum this bound in (6).
+
+There is a detection theorem even allowing equality. Suppose
+in addition every positive square has **two adjacent vertices
+of degree two** in the component. Then \(V_K\ne1\). Indeed
+at equality each square has one degree-two vertex in each
+part. It cannot have both vertices of a part of degree two,
+since they would have identical neighborhoods. The degree-two
+vertices have weights opposite to the other vertices of
+their respective parts by the neighbor sum at their adjacent
+degree-two partner.
+
+Keep the edge between the two higher-degree vertices in
+each square. The resulting graph on the higher-degree
+vertices is simple and has minimum degree at least two,
+since each degree is halved. This is precisely the
+[square construction](jones-square-detours.md) in reverse.
+Its determinant bound (1) excludes Jones one. For a cycle
+of length six or more in that construction the fourth
+moment vanishes, so this last step is essential for the
+criterion.
+
 ## Overlapping cycles and a strictly fourth-order example
 
 Take a polygon with a simple set of noncrossing edges including
@@ -220,10 +269,13 @@ contributes zero in total, and no edge weight vanishes.
 
 ## Checks
 
-The [checker](../scripts/jones-four-moments.py) computes (1)
-and tests (2) component by component. It compares with direct
+The [checker](../scripts/jones-four-moments.py) computes (1),
+tests (2) component by component and recognizes the square
+construction for the determinant bound. It compares with direct
 binary state sums, including mixed signs, a full rectangle,
-the joined squares and a connected sum.
+the joined squares and a connected sum. It also checks two
+four-cycles with a common vertex in the square construction,
+including cancellation of their contributions in (6).
 
 ~~~sh
 python3 -S scripts/jones-four-moments.py --self-test

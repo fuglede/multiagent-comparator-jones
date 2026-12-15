@@ -293,6 +293,16 @@ path. For [quadrangulated polygons](notes/jones-four-moments.md#overlapping-cycl
 the first difference from the unknot at \(t=1\) can occur
 at precisely the fourth derivative.
 
+With both signs on both sides, [zero neighbor sums](notes/jones-four-moments.md#zero-neighbor-sums-on-both-sides)
+reduce the fourth moment to a count of weighted four-cycles.
+For a [square on every edge](notes/jones-square-detours.md)
+of a bipartite graph with \(m\) edges and minimum degree two,
+the determinant is at least \(3^m\) under the stated weight
+conditions. With opposite weights on the new vertices, the
+shortest cycles give the first possible correction at \(t=1\).
+For a single cycle of length \(r\) a closed formula proves
+that the correction has order exactly \(r\).
+
 With [one negative crossing class](notes/jones-one-negative-class.md)
 of size \(b\), the lowest Jones degree is
 \(\min(g,g-1+k-b)\). Here \(k\) is a shortest path distance
