@@ -96,6 +96,9 @@ algebraic test still needs a tangle realizing it.
   For [polygon dissections](jones-polygon.md) the exact
   recursion on faces gives detection under either of two
   conditions on the dissection, with either sign at every vertex.
+  A [second derivative formula](jones-polygon-second.md)
+forces exponentially long twists for a Jones-one candidate
+in the family where the first derivative cancels.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

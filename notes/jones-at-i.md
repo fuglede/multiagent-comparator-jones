@@ -36,6 +36,9 @@ a half times the girth.
 The [incidence graph formula](jones-polygon.md) gives
 detection for every polygon dissection with an odd number
 of bounded faces, or with at most one triangular end face.
+The [real second logarithmic derivative](jones-polygon-second.md#separating-the-weights-from-the-graph)
+compares a weighted edge sum with the second derivative of
+the graph polynomial, for arbitrary even totals.
 
 ## The two parts of the derivative
 

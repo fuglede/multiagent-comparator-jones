@@ -316,6 +316,15 @@ The derivation from the Jones polynomial is a paper proof.
 The same method gives examples with both parts of the
 derivative zero outside these hypotheses.
 
+On a triangulation with \(t\) initial zigzag faces and \(s\)
+pairs of triangles added as in the [second derivative proof](notes/jones-polygon-second.md),
+Jones one would force a half-length larger than \(2^{(s+t)/2}\)
+in magnitude among ten specified vertices of its incidence graph.
+The proof uses the real second logarithmic derivative at \(\mathrm i\).
+In this family, twists of length two can simultaneously match
+the first four derivatives at \(1\) and the value and first
+derivative at \(\mathrm i\) of the unknot.
+
 For even totals the [first four Jones moments](notes/jones-four-moments.md)
 give a second test with **overlapping circuits**. When one
 side is positive, the other side represents paths in a tree

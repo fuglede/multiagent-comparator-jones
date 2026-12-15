@@ -24,6 +24,9 @@ Even half-lengths outside \(G\) in that component are unrestricted.
 We give an exact formula even outside these cases. There are
 [infinite families](#why-the-derivative-can-vanish) with an
 even number of faces where both parts of the derivative vanish.
+The [second derivative](jones-polygon-second.md) gives an
+exponential lower bound on twist lengths for a Jones-one
+candidate in that family.
 
 ## Incidence graphs and cycle rank
 
