@@ -223,7 +223,12 @@ algebraic test still needs a tangle realizing it.
   basis, the key is to allow a triangle step to reuse
   all three vertices. The [wheel count](jones-wheel-blocks.md#how-many-triangles-are-needed-with-a-wheel)
   bounds how many triangles are needed for cancellation
-  through the fifth Jones coefficient.
+  through the fifth Jones coefficient. The
+  [chord height proof](jones-chord-heights.md) removes both
+  short cycle conditions when the triangles form a cycle basis.
+  Integer heights bound the length of induced cycles by six.
+  Plane parity limits the number of pentagons that can use
+  the same pair of nonadjacent vertices.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

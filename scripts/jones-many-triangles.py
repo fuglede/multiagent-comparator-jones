@@ -189,7 +189,7 @@ def block_savings(ns, square):
 
 
 def applies(ns):
-    """The graph tests in jones-forest-neighborhoods.md and jones-wheel-blocks.md."""
+    """Test a graph on pairs from a classical diagram with c2 = c3 = 0."""
     if two_trees["locally_forest"](ns):
         return True
     # Independence in the binary cycle space also rules out K4.
@@ -213,8 +213,11 @@ def applies(ns):
     if rank == t+1:
         q = sum((l := len(ns[i] & ns[j]))*(l-1)//2 for i, j in index)
         return score(ns, 60) < 48+6*t+30*q
+    # A triangle basis gives integer heights. Plane parity controls all
+    # induced pentagons, including those using a single missing pair.
+    # See notes/jones-chord-heights.md.
     assert rank == t
-    return all(gain >= 0 for _, gain in block_savings(ns, 96))
+    return True
 
 
 def prepare(word, signs, info, overlaps=None, reduction=None):

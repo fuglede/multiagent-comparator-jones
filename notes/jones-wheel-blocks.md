@@ -12,6 +12,9 @@ conditions on \(G\).
    vertices.
 3. There is no induced pentagon.
 
+The [chord height argument](jones-chord-heights.md) removes
+conditions 2 and 3 when the triangles span the cycle space.
+
 All tests are before cancellations. The other positive
 crossings and the number of components of \(G\) are
 unrestricted. The [fourteen-triangle corollary](jones-forest-neighborhoods.md)

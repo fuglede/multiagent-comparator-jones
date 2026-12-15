@@ -141,6 +141,8 @@ def detect(word, signs, info):
     if any(len(ns[i] & ns[j]) > 1 for i, j in enlarged[0]):
         if many["two_trees"]["elimination"](ns) is None:
             assert t >= 20
+            if not many["two_trees"]["locally_forest"](ns):
+                assert t >= 37
             divisors = large_block_divisors(ns, enlarged[1], labels)
             assert divisors
             return dict(result, result="Jones differs from one", order_at_least=6,

@@ -132,10 +132,11 @@ Suppose each negative crossing interlaces just two crossings,
 both positive. Form a graph on the distinct pairs that occur
 as these neighborhoods, joining two pairs when their members
 interlace. **The Jones polynomial detects the unknot if
-either of the following tests succeeds.**
+any of the following tests succeeds.**
 
 1. The neighbors of each vertex induce a forest.
-2. The triangles are independent in the binary cycle space,
+2. The triangles form a basis of the binary cycle space.
+3. The triangles are independent in the binary cycle space,
    each induced square has a hub adjacent to all four vertices,
    and there are no induced pentagons.
 
@@ -153,12 +154,21 @@ include classical diagrams with a \(K_4\) minor and triangles
 sharing edges. [Lean](Proofs/JonesForestNeighborhoods.lean)
 checks the induction given the path decomposition.
 
-The [second proof](notes/jones-wheel-blocks.md) covers
+The [chord height proof](notes/jones-chord-heights.md) puts an
+integer height on a circle graph with a triangle basis. Every
+induced cycle then has length at most six. For a diagram with
+vanishing second and third coefficients, plane parity bounds
+the number of induced pentagons by twice the number of squares.
+The [interval checks and 95-crossing example](scripts/jones-chord-heights.py)
+verify the exceptional pentagon configuration. [Lean](Proofs/JonesChordHeights.lean)
+checks the parity deductions and final inequality.
+
+The [wheel block argument](notes/jones-wheel-blocks.md) covers
 four-spoke wheels and gives a more general test by counting
 graphs on four and five vertices. It pairs additions that
 reuse one edge with additions that reuse three in a block
-whose triangles form a cycle basis. When the second test
-succeeds and the first fails, with connected interlacement,
+whose triangles form a cycle basis. When the second or third
+test succeeds and the first fails, with connected interlacement,
 vanishing through degree five [requires at least 37 triangles](notes/jones-wheel-blocks.md#how-many-triangles-are-needed-with-a-wheel).
 Each four-spoke wheel contributes at least 102 to the
 lower bound on eight times the triangle count.
