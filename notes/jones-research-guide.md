@@ -64,7 +64,7 @@ algebraic test still needs a tangle realizing it.
   solutions and a necessary even multiplicity test for families.
   [Independent labels](jones-independent-signs.md) with nonzero
   signed totals rule out Jones one in genera one through five.
-  At any positive genus this case requires at least four labels
+  At any positive genus this case requires at least five labels
   of each sign and failure of a positive definite matrix test.
   For [positive semidefinite blocks](jones-independent-lattices.md)
   the genus must be at least eight plus the rank of the

@@ -165,21 +165,19 @@ They cannot both be zero, since (2) and (4) give
 \]
 and \(64>5^2\). If their sum is eight, assume after
 exchange that \(q=r,\ p=r+8\). The same inequality gives
-\(r\le13\), since \(64^{14}>5^{36}\). Also \(r\ge4\)
+\(r\le13\), since \(64^{14}>5^{36}\). Also \(r\ge5\)
 by the [one-sign restriction](jones-independent-signs.md#three-and-four-labels-of-one-sign-in-any-genus).
 
 Here are the upper bounds just from the two central
 binomials in (4), with the correction at size seven.
 They follow by testing \(0\le j\le\lfloor m/2\rfloor\).
 
-| \(r\) | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| \(b\) at size \(r\) | 1 | 1 | 1 | 1 | 2 | 2 | 3 | 3 | 3 | 4 |
-| \(a\) at size \(r+8\) | 3 | 4 | 4 | 5 | 5 | 5 | 6 | 6 | 6 | 7 |
+| \(r\) | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| \(b\) at size \(r\) | 1 | 1 | 1 | 2 | 2 | 3 | 3 | 3 | 4 |
+| \(a\) at size \(r+8\) | 4 | 4 | 5 | 5 | 5 | 6 | 6 | 6 | 7 |
 
 From six on, \(a+b<r\), contradicting (2).
-For \(r=4\), the four labels must form a three-leaf
-star and give a positive definite block, so \(b=0\).
 
 For \(r=5\) we must have \(b=1,\ a=4\). Here \(g=9\).
 On five labels the right side of the

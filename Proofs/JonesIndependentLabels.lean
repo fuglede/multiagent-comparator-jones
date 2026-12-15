@@ -72,10 +72,28 @@ theorem cyclicSide (c f e r : Nat) (hc : 2 ≤ c) (size : e+f+c ≤ 4)
     c = 2 ∧ f = 2 ∧ e = 0 ∧ r = 2 := by
   omega
 
-/-- The exceptional star comparison at order -1. -/
-theorem smallStar (center extra : Int) (upper : center ≤ 1) (nonneg : 0 ≤ extra)
-    (coeff : -1 = -center+extra) : center = 1 ∧ extra = 0 := by
+/-- If a unique short row met all three leaves, the next
+coefficient could not be low enough. -/
+theorem fullRow (g pairs adds center : Int) (hp : pairs ≤ 2*g-5)
+    (ha : 0 ≤ adds) (hc : center ≤ 1) :
+    -2*g < 1-4-center+adds-pairs := by
   omega
+
+/-- The star comparison at order -1. -/
+theorem smallStar (center extra : Int) (upper : center ≤ 1) (nonneg : 0 ≤ extra)
+    (coeff : 1-center+extra ≤ 0) : center = 1 ∧ extra = 0 := by
+  omega
+
+/-- Pair the removal of the center with keeping it, first for
+the star alone and then after the addition of an isolated vertex.
+The right sides have constant terms two and zero. -/
+theorem starCancellation {R : Type} [CommRing R] (z w : R)
+    (h : z*w = 1-z+z^2) :
+    let a := 1-z+z^2
+    w-z^2*w^3 = a*(1-z)*(1+a) ∧
+    -(z^2*w^2)+z^4*w^4 = -(z*a^2*(1-z)*(1+a)) := by
+  dsimp only
+  grind
 
 /-- Center diagonal c, one distinguished short leaf b, inner
 diagonal i and tip t. The two other short leaves have diagonal 2. -/

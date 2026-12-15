@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Small one-sign graph identities in notes/jones-independent-signs.md.
 
-Only the induced graph on one sign, and one new vertex, enter the
-classification. There is no enumeration of signed lengths or diagrams.
+The checks use small induced graphs and their local extensions.
+There is no enumeration of signed lengths or diagrams.
 """
 
 from functools import lru_cache
 from itertools import combinations_with_replacement
+from math import comb
 
 
 def rank(rows):
@@ -67,25 +68,45 @@ TABLE = {
 }
 
 
-def check_exception():
-    # The small star and all one-vertex additions to its center's side.
+def coefficient(rows, width, order):
+    """Coefficient of z^order after substituting D = -(1-z)^2/z."""
+    return (-1)**abs(order)*sum(x*comb(2*k, k+order)
+                               for k, x in enumerate(polynomial(rows, width))
+                               if abs(order) <= k)
+
+
+def star_extensions(count):
+    """Adjoin exactly count vertices, allowing edges between new vertices."""
+    for width in range(3, 4+count):
+        for center in range(7, 1 << width, 8):
+            for rows in combinations_with_replacement(range(1 << width),
+                                                       count+3-width):
+                yield (center,)+rows, width
+
+
+def check_star():
     assert polynomial((7,), 3) == (1, -1, 0, 0)
     assert [polynomial((7, x), 3) for x in (0, 1, 3, 7)] == [
         (1, -2, 1, 0, 0), (1, -1, 0, 0), (1, 0, -2, 1), (1, 1, -5, 4, -1)]
-    # The six-vertex exception. The four short/long neighbors have rows
-    # 1,1,1,3. Removal of the main center leaves three isolated vertices
-    # and a single edge.
-    rows = (1, 1, 1, 3)
-    assert polynomial(rows, 2) == (1, -1, 0, 0, 0)
-    assert [polynomial(r, w)[4:] for r, w in (
-        ((0, 0, 0, 1), 1), ((1, 1, 1, 1), 1),
-        ((1, 1, 3), 2), ((1, 1, 1), 2))] == [(1,), (0,), (), (0,)]
-    for new in range(4):
-        assert polynomial(rows+(new,), 2)[4:] == (0, 0)
-    # Each new column can meet at most one of the first three rows.
-    for new in (0, 1, 2, 4, 8, 9, 10, 12):
-        assert not any(polynomial((15, 8, new), 4)[4:])
-
+    # Retain or remove the short center.
+    assert [coefficient((7,), 3, j)-coefficient((), 3, j-2)
+            for j in (-2, -1, 0)] == [0, 0, 2]
+    for rows, width in star_extensions(1):
+        hits = sum((x & 7).bit_count() for x in rows[1:])
+        assert -coefficient(rows, width, -4) == (hits == 3)
+        assert -coefficient(rows, width, -3) == (0, 0, 1, -4)[hits]
+        if hits <= 1:
+            paired = -coefficient(rows, width, -2)+coefficient(rows[1:], width, -4)
+            assert paired == (rows[0] == 15)
+    for rows, width in star_extensions(2):
+        hits = [(x & 7).bit_count() for x in rows[1:]]
+        if hits.count(3) <= 1:
+            assert coefficient(rows, width, -5) in (0, -(3 in hits))
+        if all(j <= 1 for j in hits):
+            assert coefficient(rows, width, -4) == 0
+    for rows, width in star_extensions(3):
+        if rank(rows) == 1 and all((x & 7).bit_count() <= 1 for x in rows[1:]):
+            assert coefficient(rows, width, -6) == 0
 
 def det(matrix):
     if not matrix:
@@ -120,6 +141,6 @@ def check_matrices():
 if __name__ == "__main__":
     for shape, expected in TABLE.items():
         assert list(survivors(*shape)) == expected
-    check_exception()
+    check_star()
     check_matrices()
-    print("Verified the one-sign tables, exceptional extensions and determinant bounds.")
+    print("Verified the one-sign tables, star cancellations and determinant bounds.")

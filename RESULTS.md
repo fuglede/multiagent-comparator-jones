@@ -260,7 +260,7 @@ has explicit product coefficients and bounds isolated Jones-one
 solutions. [Independent labels](notes/jones-independent-signs.md)
 with nonzero signed totals rule out Jones one in genera one
 through five. At any positive genus, a counterexample
-in this class needs at least four labels of each sign. The
+in this class needs at least five labels of each sign. The
 proof uses two complementary spanning trees to build an integral
 determinant and compares it with the outer Jones coefficients.
 If the [two sign blocks are positive semidefinite](notes/jones-independent-lattices.md),

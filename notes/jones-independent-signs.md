@@ -13,15 +13,14 @@ at least nine distinct nonzero rows after erasures, and one
 of diagram genus five needs at least eleven, if the erasures
 leave that genus. At any positive genus we also give a
 determinant criterion and prove that Jones one would require
-at least **four labels of each sign**. A class of size four
-must form a three-leaf star in the graph defined below.
+at least **five labels of each sign**.
 When both sign blocks are positive semidefinite, the
 [lattice argument](jones-independent-lattices.md) extends
 detection through genus eight.
 
 The method compares two features of that graph. A Laurent
 coefficient near one end sees the labels of just one sign
-and their one-vertex extensions. The determinant sees the
+and a few nearby subsets. The determinant sees the
 two induced graphs as diagonal blocks of an integral matrix.
 For positive definite blocks the edges between signs can
 only increase the absolute determinant.
@@ -163,7 +162,7 @@ If \(P\) consists of two adjacent vertices then \(G_P=1-D\)
 and \(d=1\). Leading orders force \(m(P)=g-1\), hence \(g\)
 is odd, while the leading signs require it even.
 
-For \(3\le p\) and \(g\le5\), the right side of (3) has
+For \(3\le p\) and \(g<2p\), the right side of (3) has
 order at least one, whereas \(1-d<0\). Comparing the two
 lowest possible coefficients gives
 \[
@@ -261,40 +260,94 @@ at least
 \]
 contradicting (6).
 
-These are all bipartite graphs on three and four vertices
-other than the three-leaf star. This proves the asserted
-sign restrictions. In genus four the sizes must be \(4,4\).
-In genus five they are \(5,5\) or \(4,6\). In the latter
-case the four use color sizes \(3,1\), so the six have
-sizes \(4,2\) by (1).
+**A three-leaf star.** This is the last bipartite graph
+on three or four vertices. Call a vertex short if \(m_i=2\).
+Use the center as a row and the leaves as columns. Here
+\(d=3,\ G_P=w\). For an added row meeting \(j\) leaves,
+(5) and leaf deletion give
+
+| \(j\) | \(G\) |
+| ---: | --- |
+| 0 | \(w^2\) |
+| 1 | \(w\) |
+| 2 | \(w+w^2-w^3\) |
+| 3 | \(w+w^2-w^4\) |
+
+An added column gives \(w\) if attached and \(w^2\) otherwise.
+The lowest possible order is \(-2\). Its coefficient counts
+short rows meeting all three leaves. If nonzero, it must be
+one by (6). Call that row \(y\).
+
+At order \(-1\) the contributions of the original star and
+the addition of \(y\) are \(1\) and \(-4\). Removing the
+center costs at most one unit of this coefficient. Other
+single toggles give zero or positive contributions.
+A pair can contribute only for two short additions keeping
+rectangular rank one, to reach degree five. In rank one
+the non-isolated graph is complete bipartite. If still a
+star, the polynomial has degree at most three including
+isolates. Otherwise the pair contains \(y\), giving
+\(K_{2,3}\) with an isolate or \(K_{2,4}\), each contributing
+\(-1\). There are at most \(2g-5\) such pairs. Three or more
+toggles cannot contribute. We get a lower bound
+\(1-4-1-(2g-5)=1-2g\), contradicting (6).
+
+Thus there is no such \(y\), and the same calculation at
+order \(-1\) gives
+\[
+   1-[\text{center short}]
+        +\#\{\text{short rows meeting two leaves}\}\ge0 .
+\]
+If nonzero this would have to be \(-1\) by (6). So the
+center is short and every short outside row meets at most
+one leaf.
+
+Now compare **constant terms**. Pair the original star with
+the removal of its center. Together they give
+\(w-z^2 w^3=2+O(z)\). For each short outside vertex pair
+its addition with the simultaneous removal of the center.
+
+* If isolated from \(P\), the pair gives
+  \(-z^2 w^2+z^4 w^4\), with constant term zero.
+* A column joined to the center gives \(-z^2 w+z^4 w^4\),
+  with constant term one.
+* A row meeting one leaf gives \(-z^2 w+z^4 w^3\),
+  with constant term zero.
+
+A longer addition alone can contribute only for a row of
+length four meeting all three leaves, giving \(+1\).
+Removing a leaf lowers \(h\) to two, so neither that removal
+nor its combination with one more toggle contributes.
+Two additions require both vertices short to reach the
+constant term. They give a forest with at most three
+components or a four-cycle with attached leaves. Indeed
+a cycle requires one new vertex of each color, joined to
+each other and respectively to a leaf and the center.
+Either way the degree is at most three. Three toggles
+require three short additions keeping rectangular rank
+one. Since no new row can meet all leaves, this gives a
+star with at most three isolates, of degree at most four.
+Larger sets are excluded by the toggle bound. So the
+constant term is at least two, impossible by (6).
+
+This proves the five-label minimum for **each** sign in
+any genus.
 
 ## Remaining graphs through genus five
 
-**Five or six vertices.** A cycle requires two vertices
-in the smaller color, now also the maximum. Use them as
-columns. Let \(c\ge2\) count common neighbors, \(f\) rows
-with just one entry, and \(e\) zero rows. The polynomial
-is \(w^e G_{K_{2,c}}\). For the binary rectangular matrix
+We need only treat genus five, with five labels on each
+side. A cycle on five vertices of one sign requires color
+sizes three and two. Use the smaller color as columns.
+Let \(c\ge2\) count common neighbors, \(f\) rows with just
+one entry, and \(e\) zero rows. The polynomial is
+\(w^e G_{K_{2,c}}\). For the binary rectangular matrix
 let \(r\) be its rank, so \(d=e+f+c+2-r\). We have \(r=1\)
-if \(f=0\), otherwise \(r=2\). By (5) the first test of
-(4) fails unless \(f\ge2\). Thus the only case to check
-is six vertices with \(f=c=2,\ e=0\). Here \(d=4\) and
-\([D^3]G_P=1\).
-
-In this case deleting any row preserves rank two. The two
-common rows are equal and either single row together with
-a common row spans. For a one-vertex extension to contribute
-at \(D^5\), its rectangular rank must stay two. Deleting any
-row still preserves rank, including the new row if one was
-added. Thus no term of degree five can omit a row, by
-monotonicity of \(h\). The allowable column omissions are
-exactly the subsets of columns individually essential for
-rank. Indeed each omission has to drop rank by one, and
-columns outside the span of all the others are independent
-modulo the remaining columns. Summing over those omissions
-gives either zero or the sign of the full seven vertices,
-\(-1\). This contradicts the second test of (4). Thus **both
-signs induce forests**.
+if \(f=0\) and \(r=2\) if \(f=1\), the only other option.
+Thus (5) has nonzero top coefficient after multiplication
+by \(w^e\), since \(e+c+1=d\). This contradicts (4).
+So **both signs induce forests**. The same argument applies
+to a sign class of size five whenever \(g\le9\), since
+\(m(P)\ge10\).
 
 ## Definite and singular blocks
 
@@ -306,41 +359,25 @@ positive definiteness.
 
 Paths have positive definite matrices, with successive
 leading minors \(2,3,\ldots\) by the tridiagonal recurrence.
-There can be at most one vertex of degree at least three
-in a connected component. Two would need six vertices
-with color sizes \(3,3\) or more than six vertices. A
-degree-three fork has arms of lengths \(a,b,c\ge1\)
-with \(a+b+c\le5\). Eliminating the three paths leaves
+With at most five vertices per sign there is at most one
+vertex of degree at least three. A degree-three fork has
+arms of lengths \(a,b,c\ge1\) with \(a+b+c\le4\).
+Eliminating the three paths leaves
 \[
                  2-\frac{a}{a+1}-\frac{b}{b+1}-\frac{c}{c+1}>0 ,
 \]
-since the largest sum subtracted occurs for \(2,2,1\).
-The maximum degree is at most four by the color sizes.
-This leaves two exceptions.
+since the largest sum subtracted occurs for \(2,1,1\).
+The four-leaf star is positive semidefinite of corank one.
+Eliminating the leaves gives \(2-4/2=0\) at the center.
+Increasing any star diagonal makes it positive definite.
 
-* A four-leaf star, possibly with an isolated vertex.
-  The star block is positive
-  semidefinite of corank one. Eliminating the leaves gives
-  \(2-4/2=0\) at the center. Increasing any star diagonal
-  makes it positive definite.
-* A four-leaf star with an extra vertex on one
-  arm. Call the degree-four vertex the center and the
-  distance-two vertex the tip. If any of the five vertices
-  other than the tip has diagonal at least four, the block
-  is positive definite. Indeed set the increased entry to
-  four and the rest to two. The determinants for an increase
-  at a short leaf, the long arm's inner vertex and the center
-  are \(4,12,44\), respectively. The block away from the
-  center is positive definite, so the positive determinant
-  suffices.
-
-Suppose first both blocks are positive semidefinite, with at
-least one singular. A singular block \(X\) here has corank
-one and rank modulo two at most two, by the star description.
-Thus its adjugate is divisible by four. In fact every minor
-of order \(j\ge2\) is divisible by \(2^{j-2}\), by reducing
-rows modulo two and factoring twos from dependent rows.
-Apply the same observation to \(Y\) if singular.
+It remains to consider at least one singular block. A
+singular \(X\) here has corank one and rank modulo two
+equal to two, by the star description. Thus its adjugate
+is divisible by four. In fact every minor of order \(j\ge2\)
+is divisible by \(2^{j-2}\), by reducing rows modulo two
+and factoring twos from dependent rows. Apply the same
+observation to \(Y\) if singular.
 
 Multiply \(H,H^t\) by a variable \(s\) in (2). After removing
 the overall sign \((-1)^{|N|}\) the resulting determinant is
@@ -366,74 +403,7 @@ complementary minor on the two sides is even since the
 singular blocks have size at least five. Again the absolute
 determinant exceeds one. This handles all semidefinite cases.
 
-## The exceptional six-vertex tree
-
-There remains only genus five with the small sign class
-\(P\) a three-leaf star and the other \(N\) the six-vertex
-exception.
-Assume the center and all four neighbors in \(N\) have
-\(m_i=2\), leaving the tip unrestricted. Use the four
-neighbors in \(N\) as rows, with the three short leaves
-first. The columns are the center and tip. In \(P\) there
-is one row, the center, and three columns, the leaves.
-
-First use (3) at \(P\), where \(d=3,\ G_P=1-D\).
-Adding a new row meeting \(j\) leaves of \(P\) gives the
-following polynomials by deleting leaves and using (5).
-
-| \(j\) | \(G\) |
-| ---: | --- |
-| 0 | \(1-2D+D^2\) |
-| 1 | \(1-D\) |
-| 2 | \(1-2D^2+D^3\) |
-| 3 | \(1+D-5D^2+4D^3-D^4\) |
-
-An extra column just adds a leaf or an isolated vertex, so
-has degree at most two. The second test of (4) excludes
-any new row of length two meeting all three leaves, since
-its contribution would be \(-1\) and there is no positive
-one.
-
-Next compare order \(-1\). A double addition could contribute
-only through degree five. That would require binary matrix
-rank one on the six vertices. Its nonzero rows then coincide,
-so any added row must be zero because the full three-leaf
-pattern is already excluded at length two. This leaves a
-star with at most two isolated vertices and degree at most
-three. Other double toggles cannot attain degree five.
-There is no degree-four term from an allowed single addition
-of length two. Removing the center gives \((1-D)^3\) and
-removing a leaf gives \(1-D\). Consequently (3) requires
-\[
- -1=-[m_{\rm center\ of\ }P=2]
-           +\#\{\text{added rows of length two with }j=2\}.
-\]
-In particular **each of the four rows in \(N\) meets at
-most one leaf of \(P\)**.
-
-The first three rows in \(N\) all have internal pattern \((1,0)\).
-Their full rows must be distinct by nonsingularity of (1).
-It follows that any leaf of \(P\) is adjacent to at most
-one of those three rows.
-
-Finally mirror to use (3) at \(N\), where \(d=4\) and
-again \(G_N=1-D\). Adding the row of \(P\) with any
-pattern toward the center and tip gives degree at most
-three. So does adding a column meeting at most one of the
-first three rows and possibly the fourth. Indeed each
-such addition either gives a forest with at most two
-components or creates a unique four-cycle with trees
-attached. Removing the tip, the inner vertex of its
-arm, or any of the three short leaves gives degree at most
-three. Removing the center gives three isolated vertices
-and one edge, with polynomial \((1-D)^4\).
-
-Now the term of order \(-2\) comes **only** from removing
-the center, and is \(-1\). Indeed the single toggles
-just listed have no degree five terms. For two or more
-toggles the cost is at least four and the degree at most
-\(g=5\). The right side has order at least \(12-5=7\).
-This contradiction finishes the proof.
+This finishes the genus-five proof.
 
 ## Verification
 
@@ -442,13 +412,12 @@ python3 -S scripts/jones-independent-signs.py
 ~~~
 
 The [optional cross-check](../scripts/jones-independent-signs.py)
-uses subset ranks on one sign at a time, one-vertex
-extensions and small integral determinants. It also checks
-the exceptional polynomials. The proof above does not
-depend on this calculation. There is no search over twist
-lengths.
+uses subset ranks on small graphs, including extensions of
+the star by up to three vertices, and integral determinants.
+The proof above does not depend on this calculation. There
+is no search over twist lengths.
 
 [Lean](../Proofs/JonesIndependentLabels.lean) checks (5) after
 clearing the denominator, some exponent and sign arithmetic,
-and the exceptional determinant values. The structural proof
+and the star cancellations. The structural proof
 is on paper.
