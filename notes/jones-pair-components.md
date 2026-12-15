@@ -17,6 +17,8 @@ class. The graph \(G\) may be disconnected.
 **If \(J\) has no edges, the only restriction on the
 graph on pairs is condition 1.** There is no bound on
 the number of pairs an isolated vertex of \(J\) can meet.
+The [overlap theorem](jones-overlapping-pairs.md)
+removes condition 3 altogether.
 
 The [determinant proof](jones-triangle-determinant.md)
 settles the connected case when each component of \(J\)
@@ -384,6 +386,5 @@ python3 -S scripts/jones-sparse-cycles.py --self-test
 arithmetic of (2)–(4) and the last inequalities. The
 diagram reductions, the rank argument for extra
 coordinates and the color expansions are paper proofs.
-Outside components larger than four, a vertex in a
-nontrivial outside component meeting two pairs, and
-triangles with common edges are outside the theorem.
+For a vertex in a nontrivial outside component meeting
+two pairs see the [additional color identities](jones-overlapping-pairs.md#the-two-color-identities).

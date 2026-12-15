@@ -29,29 +29,35 @@ def sides(path):
 def local(lengths, k):
     """Coefficients (2), allowing any number of copies of the triangle."""
     b = sum(lengths)-2*k
-    assert b >= max(1, k) and b % 2 == 1
-    numerator = (-324-(6+3*b)**2-sum(max(1, a)**2 for a in lengths)
+    assert (b >= max(1, k) or (b == -1 and not k)) and b % 2 == 1
+    numerator = (-324-(6+3*b)**2-sum(max(1, abs(a))**2 for a in lengths)
                  +6*(k*k-k % 2))
     assert numerator % 4 == 0
     return 3*b-9, numerator//4
 
 
-def coefficients(edges, sets, x, correction=0):
+def coefficients(edges, sets, x, correction=0, subtract=None):
     """Compute (c4, c5) after reduction to cliques at either cycle rank.
 
     At lower rank the marks include one -1 or 2 (see jones-triangle-tree.md).
     A missing edge with a triple can require a fifth-order correction.
+    An overlap can subtract one label on an edge, or make a diamond
+    (see jones-overlapping-pairs.md).
     """
     ns = graph(edges, len(x))
     marks = [v-1 for v in x]
-    triangles = list(cycles(ns, 3))
+    triangles = [tuple(tri) for tri in cycles(ns, 3)]
     t = len(triangles)
     assert 0 < t and len(edges)-len(x) == sum(marks) in (t-1, t)
     assert sum(r*(r+1) for r in marks) == 2*t
     upper = sum(marks) == t
-    in_tri = {e for tri in triangles for e in sides(tri)}
-    assert len(in_tri) == 3*t
+    multiplicity = Counter(e for tri in triangles for e in sides(tri))
+    shared = [e for e, v in multiplicity.items() if v > 1]
+    assert not shared or (not upper and len(multiplicity) == 3*t-1)
+    in_tri = set(multiplicity)
     lengths = Counter(e for s in sets for e in combinations(sorted(s), 2))
+    if subtract is not None:
+        lengths[subtract] -= 1
     triples = Counter(tuple(sorted(s)) for s in sets if len(s) == 3)
     assert set(lengths) <= set(edges) and all(2 <= len(s) <= 3 for s in sets)
     assert all(v % 2 == 1 for v in lengths.values())
@@ -61,11 +67,13 @@ def coefficients(edges, sets, x, correction=0):
     fourth, fifth = (-12, -102) if 3 in x else (0, 0)
     z = e = 0
     long_edge_gain = 0
+    effective = {}
     for tri in triangles:
         w = sum(marks[i] for i in tri)
         k = triples[tuple(sorted(tri))]
         a = [lengths[edge] for edge in sides(tri)]
         b = sum(a)-2*k
+        effective[tri] = b
         u4, u5 = local(a, k)
         fourth += u4+12*w
         fifth += u5+12*w*w+(78+6*b)*w
@@ -84,12 +92,20 @@ def coefficients(edges, sets, x, correction=0):
             fourth += cost
             fifth += (2-a+2*(marks[i]+marks[j]))*cost
             long_edge_gain += (4+a-2*(marks[i]+marks[j]))*cost
-            if inside:
-                fifth -= 8*cost//3
-                long_edge_gain += 8*cost//3
+            returns = multiplicity[i, j]
+            fifth -= returns*8*cost//3
+            long_edge_gain += returns*8*cost//3
     fifth += 12*sum(B[i]+sum(marks[j]**2 for j in ns[i])-(B[i]-v)**2
                     for i, v in enumerate(d))
     if not upper:
+        if shared:
+            edge, = shared
+            left, right = [tri for tri in triangles if edge in sides(tri)]
+            w = sum(marks[i] for i in set(left) | set(right))
+            fourth += 6
+            # Undo two single-corner terms (-24 each), then add the
+            # square, its diagonal and the triple corrections.
+            fifth += 48-96-9*(effective[left]+effective[right])+12*w
         assert not correction and (3 in x or fifth < 6*fourth)
         return fourth, fifth
     fourth_cycles = 0
@@ -108,8 +124,8 @@ def coefficients(edges, sets, x, correction=0):
     return fourth, fifth
 
 
-def prepare(word, signs, info):
-    """Absorb small outside components as leaves or paths of length three."""
+def prepare(word, signs, info, overlaps=None):
+    """Absorb small outside components. Collect the overlap when requested."""
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
@@ -130,7 +146,11 @@ def prepare(word, signs, info):
                 sets.append(s)
             continue
         if any(len(support[j]) > 1 for j in block):
-            return None
+            if overlaps is None:
+                return None
+            assert not overlaps
+            overlaps.append(overlap(block, ns, support, edges, sets, x))
+            continue
         parents = set().union(*(support[j] for j in block))
         if len(parents) == 2:
             i, j = sorted(parents)
@@ -150,7 +170,41 @@ def prepare(word, signs, info):
         x.append(2)
         if len(attached) == 3:
             sets.append(edge)
+    if overlaps:
+        i, j, p, subtract = overlaps[0]
+        if subtract and (i, j) not in edges:
+            # The other occurrence is an isolated outside crossing.
+            sets.remove((i, j))
+            overlaps[0] = (i, j, p, False)
     return edges, sets, x
+
+
+def overlap(block, ns, support, edges, sets, x):
+    """Replace the sole overlapping component by a vertex with x=3."""
+    i, j = sorted({s for z in block if len(support[z]) > 1 for s in support[z]})
+    common = [z for z in block if {i, j} <= set(support[z])]
+    p = len(x)
+    x.append(3)
+    edges.extend([(i, p), (j, p)])
+    if len(common) == 1:
+        sets.extend([(i, p), (j, p)])
+        return i, j, p, True
+    if len(common) == 2 and len(block) == 4 and common[1] in ns[common[0]]:
+        sets.append((i, p))
+        return i, j, p, False
+    # Two common twins, opposite in the square.
+    u, v = next((u, v) for u, v in combinations(common, 2)
+                if (v in ns[u]) == (len(block) == 3))
+    rest = block-{u, v}
+    extra = set().union(*(support[z] for z in rest))-{i, j}
+    if extra:
+        k, = extra
+        assert len(rest) == 2 and all(support[z] == (k,) for z in rest)
+        edges.extend([(p, p+1), (k, p+1)])
+        x.append(2)
+    else:
+        sets.extend((*support[z], p) for z in rest if support[z])
+    return i, j, p, False
 
 
 def detect(word, signs, info):

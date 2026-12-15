@@ -66,11 +66,22 @@ def detect(word, signs, info):
     connected = info["cycle_rank"] == len(info["edges"])-len(info["pairs"])+1
     if connected and info["cycle_rank"] == t+1:
         return many["detect"](word, signs, info)
-    data = many["prepare"](word, signs, info)
+    overlaps = []
+    data = many["prepare"](word, signs, info, overlaps)
     if data is None:
         return info
     edges, sets, x = data
     enlarged = promote(edges, sets, x)
+    if overlaps:
+        i, j, p, subtract = overlaps[0]
+        ns = many["graph"](enlarged[0], len(enlarged[2]))
+        diamond = j in ns[i] and len(ns[i] & ns[j]) == 2
+        assert x[p] == 3 and not enlarged[3]
+        fourth, fifth = many["coefficients"](*enlarged, subtract=(i, j) if subtract else None)
+        assert fifth < 6*fourth
+        return dict(info, result="Jones differs from one", overlap=[i, j], diamond=diamond,
+                    subtracted_label=subtract, fourth=fourth, fifth=fifth,
+                    order=4 if fourth else 5, coefficient=fourth or fifth)
     fourth, fifth = many["coefficients"](*enlarged)
     labels = enlarged[2]
     new_paths = len(edges)-len(info["edges"])-(len(x)-len(info["pairs"]))

@@ -132,17 +132,19 @@ one, on each connected summand the graph on pairs has
 [at most one more independent cycle than triangles](notes/jones-positive-comparison.md#a-cycle-rank-obstruction).
 The proof also bounds the number of negative crossings per pair.
 
-The [component argument](notes/jones-pair-components.md)
-proves **Jones detection for edge-disjoint triangles** if
-the graph on outside positive crossings has components
-of size at most four and each nonisolated outside crossing
-meets at most one pair. This includes independent outside
-positives, with no restriction on how many pairs each
-can meet. There is no connectivity assumption on the
-graph on pairs. The proof combines determinant divisibility
-with the Taylor coefficients described below and handles
-the connectors between components by exact sums and
-one local correction.
+The [overlap theorem](notes/jones-overlapping-pairs.md)
+proves **Jones detection when the triangles on pairs
+are edge-disjoint and each component of the graph on
+outside positives has at most four vertices**. There is
+no connectivity assumption or restriction on the number
+of pairs an outside positive meets. Both conditions
+can be checked before erasure. The
+[component argument](notes/jones-pair-components.md)
+handles joins between components. If a nonisolated outside
+vertex meets two pairs, one substitution suffices, even
+when it creates two triangles sharing an edge. A
+[37-crossing example](scripts/jones-overlapping-pairs.py)
+in this last case has \(V(e^h)=1-210h^5+O(h^6)\).
 
 The [cycle calculation](notes/jones-sparse-cycles.md) and
 [one-triangle theorem](notes/jones-sparse-triangle.md)
@@ -178,11 +180,11 @@ It proves \(c_5-6c_4<0\) when the lower coefficients vanish,
 where \(c_j=[h^j]V(e^h)\). Examples with \(2k\) triangles
 first differ from one by \(-12k(k+8)h^5\).
 
-At the remaining rank, also require each component of
-outside positives with edges to meet just one pair.
-The [determinant cut](notes/jones-triangle-determinant.md)
-then **proves detection for arbitrarily many edge-disjoint
-triangles**. At a shared vertex, two branches whose first
+At the remaining rank, the
+[determinant cut](notes/jones-triangle-determinant.md)
+settles the case of arbitrarily many triangles when each
+component of outside positives with edges meets just one
+pair. At a shared vertex, two branches whose first
 entries have a common divisor force it into the determinant
 of the entire knot. This bounds the number of branches that
 can contribute positively to the fifth-order estimate.

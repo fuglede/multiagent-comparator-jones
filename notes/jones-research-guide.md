@@ -192,10 +192,12 @@ algebraic test still needs a tangle realizing it.
   same hypotheses.
   The [component argument](jones-pair-components.md)
   removes connectivity and allows a square of outside
-  positives to join two pairs. Its hypotheses can be
-  checked before erasure. In particular with independent
-  outside positives it suffices that the graph on pairs
-  have no two triangles sharing an edge.
+  positives to join two pairs. The
+  [overlap theorem](jones-overlapping-pairs.md)
+  removes the remaining attachment restriction. It
+  suffices that each component on outside positives
+  have size at most four and that no two triangles on
+  pairs share an edge. Both tests work before erasure.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs
