@@ -7,6 +7,8 @@ For the graph tests see notes/jones-clique-separators.md
 and notes/jones-wheel-blocks.md.
 With dependent triangles the degree test in notes/jones-pair-degree.md
 can return a degree or lower bound without computing the Taylor order.
+On trees of cliques, positive_real_zero lists the zero-based pair indices
+forcing a real root above one. See notes/jones-clique-bouquets.md.
 On larger blocks a determinant divisor can certify a difference at order at least six.
 """
 from fractions import Fraction

@@ -6,6 +6,7 @@ from runpy import run_path
 
 sparse = run_path(str(Path(__file__).with_name("jones-sparse-negative.py")))
 trees = run_path(str(Path(__file__).with_name("jones-complete-trees.py")))
+bouquets = run_path(str(Path(__file__).with_name("jones-clique-bouquets.py")))
 flow = sparse["flow"]
 
 
@@ -126,6 +127,8 @@ def detect(word, signs, info):
     result = dict(info, degree_margins=margins)
     if gap is not None:
         result.update(trees["detect"](pairs, ns, outside, info, sparse["components"]))
+        if outside == isolates:
+            result.update(bouquets["detect"](info, neighbors, sparse["components"]))
     tied = {i for i, w in enumerate(margins) if w == 0}
     if min(margins) >= 0 and not tied.intersection(attachments):
         # If common isolates add new conflicts, the graph in (4) may

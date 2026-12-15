@@ -192,6 +192,17 @@ for both coefficients under the two low-order equations.
 A [39-crossing example](scripts/jones-complete-trees.py) with
 an attached square has \(V(e^h)=1-576h^5+O(h^6)\).
 
+The [bouquet theorem](notes/jones-clique-bouquets.md) covers
+arbitrarily many four-cliques, triangles and edges sharing
+one vertex. Here the outside positives must be mutually
+noninterlacing and each must see a clique. The proof combines
+the two low coefficients with a sign test on \(t>1\) and a
+calculation of the highest degree. The sign test works even
+when the cliques attach at different vertices. It finds a real
+zero on a [60-crossing diagram](scripts/jones-clique-bouquets.py)
+with \(V(e^h)=1-984h^5+O(h^6)\). [Lean](Proofs/JonesCliqueBouquets.lean)
+checks the numerical bounds and cases.
+
 The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,
 at most one piece per connected interlacement summand can

@@ -269,6 +269,11 @@ algebraic test still needs a tangle realizing it.
   The [leaf recursion](jones-complete-trees.md) allows trees
   at the vertices of the complete graph, including arbitrarily
   long chains of interlacing outside positives.
+  The [positive real zero test](jones-clique-bouquets.md)
+  works on trees of cliques of size at most four with
+  mutually noninterlacing outside positives on clique supports.
+  Combining it with the top powers gives detection whenever
+  the cliques all meet at one vertex.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs
