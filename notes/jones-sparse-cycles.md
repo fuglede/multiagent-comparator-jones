@@ -14,6 +14,9 @@ component. We sum the Jones polynomial on that graph using
 two-dimensional matrices. This gives both a fourth-order
 obstruction and examples for which the first difference from
 one has arbitrarily high order at \(t=1\).
+With [one triangle](jones-sparse-triangle.md) and no edges
+among the positives outside the pairs, the first five
+derivatives suffice on each reduced connected summand.
 
 ## The reduced diagrams and the answer
 
