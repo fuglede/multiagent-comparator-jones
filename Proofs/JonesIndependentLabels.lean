@@ -174,6 +174,52 @@ theorem latticeRank (p q g r : Nat) (size : p+q = 2*g)
     r+8 ≤ g := by
   omega
 
+/-! Integral Gram matrices in notes/jones-independent-squares.md. -/
+
+/-- In the dual spaces of a perfect pairing, mutually orthogonal
+row spans have total dimension at most k. -/
+theorem minBorder (k a b : Nat) (orth : (k-a)+(k-b) ≤ k) :
+    k ≤ a+b := by
+  omega
+
+/-- Count odd bordered determinants and use the two independent
+binary kernel directions of each tight component. -/
+theorem degreeBound (p q g a b k D : Int)
+    (labels : p+q = 2*g) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (sizeA : 4*a ≤ p) (sizeB : 4*b ≤ q)
+    (kernelA : 2*a ≤ q) (kernelB : 2*b ≤ p)
+    (hk : k ≤ a+b) (odd : D % 2 = 1)
+    (count : (p-k+1)*(q-k+1) ≤ D) :
+    (p-(a+b)+1)*(q-(a+b)+1) ≤ D ∧ 2*g+1 ≤ D := by
+  have h₁ := Int.mul_le_mul_of_nonneg_right
+    (show p-(a+b)+1 ≤ p-k+1 by omega) (show 0 ≤ q-k+1 by omega)
+  have h₂ := Int.mul_le_mul_of_nonneg_left
+    (show q-(a+b)+1 ≤ q-k+1 by omega) (show 0 ≤ p-(a+b)+1 by omega)
+  have lower : (p-(a+b)+1)*(q-(a+b)+1) ≤ D := by omega
+  refine ⟨lower, ?_⟩
+  by_cases zero : a+b = 0
+  · rw [zero, Int.sub_zero, Int.sub_zero] at lower
+    have expand : (p+1)*(q+1) = p*q+p+q+1 := by grind
+    have := Int.mul_nonneg (show 0 ≤ p by omega) (show 0 ≤ q by omega)
+    omega
+  · have expand : (p-(a+b)+1)*(q-(a+b)+1) =
+        2*(p+q-2*(a+b))+(p-(a+b)-1)*(q-(a+b)-1) := by grind
+    have := Int.mul_nonneg (show 0 ≤ p-(a+b)-1 by omega)
+      (show 0 ≤ q-(a+b)-1 by omega)
+    omega
+
+/-- Leading principal determinants for the path realizing equality. -/
+theorem pathDeterminant (d : Nat → Int) (zero : d 0 = 1) (one : d 1 = 2)
+    (recurrence : ∀ j, d (j+2) = 2*d (j+1) - d j) (n : Nat) :
+    d n = (n : Int)+1 := by
+  suffices d n = (n : Int)+1 ∧ d (n+1) = (n : Int)+2 from this.1
+  induction n with
+  | zero => exact ⟨zero, one⟩
+  | succ n ih =>
+    have := recurrence n
+    change d (n+1) = ((n+1 : Nat) : Int)+1 ∧ d (n+2) = ((n+1 : Nat) : Int)+2
+    omega
+
 theorem exponents (g r n k : Int)
     (rank : n = 2*r+k) :
     (2*g-n)+k-2*g = -2*r := by

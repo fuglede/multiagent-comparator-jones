@@ -70,6 +70,11 @@ algebraic test still needs a tangle realizing it.
   For [positive semidefinite blocks](jones-independent-lattices.md)
   the genus must be at least eight plus the rank of the
   matrix between the signs, hence at least nine.
+  If both are Gram matrices of integral vectors, the
+  [sum of squares proof](jones-independent-squares.md)
+  excludes determinant one in every genus. It gives the sharp
+  bound \(|V_K(-1)|\ge2g+1\) whenever each absolute signed total
+  dominates the same-sign degree in the inverse interlacement graph.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The

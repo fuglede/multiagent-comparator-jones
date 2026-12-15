@@ -9,7 +9,9 @@ There are at most \(6g-3\) such labels when \(g>0\).
 for actual unknot detection regardless of their multiplicities.
 For independent labels with nonzero totals, the
 [local sign argument](jones-independent-six.md) excludes Jones
-one in genera one through six.
+one in genera one through six. A
+[sharp determinant bound](jones-independent-squares.md)
+applies in every genus under a local degree condition.
 The [canonical genus theorem](jones-genus-two-cover.md) also
 gives detection at binary rank at most four. The same
 formula evaluates arbitrary antiparallel full twists at every

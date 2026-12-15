@@ -209,7 +209,33 @@ No accepted counterexample is known here. For a formal methods
 paper, the strongest contribution is the verified chain of
 computations and moves from the original braid definitions.
 
-## 9. Rational tangle detection and a single Jones representation
+## 9. A sharp determinant bound for independent crossing labels
+
+Take a diagram of Seifert genus \(g>0\) whose distinct nonzero
+binary interlacement rows are independent, each with nonzero
+signed total. Invert the interlacement matrix on representatives.
+If each label has at most as many same-sign neighbors in this
+graph as the absolute value of its signed total, then
+**\(|V_K(-1)|\ge 2g+1\)**. A planar fan realizes equality in
+every genus. The [sum of squares proof](notes/jones-independent-squares.md)
+counts odd determinants. It also excludes determinant one whenever
+both sign blocks are Gram matrices of integral vectors, even if
+the degree condition fails.
+
+Within the same independent-label class, with no degree condition,
+[local Laurent coefficients](notes/jones-independent-six.md)
+exclude Jones one through genus six. A counterexample needs
+[at least five labels of each sign](notes/jones-independent-signs.md)
+in every genus and at least six of each through genus ten.
+If the [two sign blocks are positive semidefinite](notes/jones-independent-lattices.md),
+even unimodular lattices force genus at least nine.
+
+I would lead this paper with the sharp bound. Review should
+focus on the two-tree construction, the realization of equality
+and the [finite tables](scripts/jones-independent-six.py) used
+only in the genus-six extension.
+
+## 10. Rational tangle detection and a single Jones representation
 
 For any fixed rational target on \(m\ge2\) strings, recognizing
 that target among all tangles by its bracket up to a signed
@@ -233,7 +259,7 @@ family is equivalent to triviality of the common kernel of
 the four- and five-dimensional representations in the trace
 formula. The threshold is independent of the full-twist count.
 
-## 10. Periodic knots and the annular bracket
+## 11. Periodic knots and the annular bracket
 
 For a knot meeting a radial cut three times, a Jones-one cyclic
 knot lift at **any period \(n\ge4\)** forces the core annular
@@ -250,25 +276,15 @@ gives finite tests on the base braid even with an arbitrary central
 full twist. The three-intersection result supplies the clearest
 starting point for a paper.
 
-## 11. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
+## 12. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
 
 A diagram of Seifert genus \(g>0\) gives the [full Jones polynomial](notes/jones-seifert-flow.md)
 from a binary alternating form in dimension \(2g\) and at most
 \(6g-3\) signed totals. Its independent-weight support consists
 exactly of the bridgeless edge sets. The [subspace expansion](notes/jones-subspace.md)
 has explicit product coefficients and bounds isolated Jones-one
-solutions. [Independent labels](notes/jones-independent-six.md)
-with nonzero signed totals rule out Jones one in genera one
-through six. A counterexample in this class needs
-[at least five labels of each sign](notes/jones-independent-signs.md)
-in every positive genus and at least six of each through genus
-ten. The proof compares an integral determinant from two
-complementary spanning trees with the outer Jones coefficients.
-The [genus-six checks](scripts/jones-independent-six.py) use
-local coefficient tables.
-If the [two sign blocks are positive semidefinite](notes/jones-independent-lattices.md),
-even unimodular lattices give a lower bound of nine on
-the genus of such a counterexample.
+solutions. The independent case gives the
+[two-tree determinant formula](notes/jones-independent-signs.md).
 In crossing coordinates each [Jones-one affine lattice](notes/jones-crossing-rank.md)
 has codimension at least \(g+|\sigma|/2\) at a knot of signature
 \(\sigma\).
@@ -281,7 +297,7 @@ diagram of positive genus \(g\) has at least
 well with the fixed-genus decision procedure. The distinction
 from existing interlacement formulas should be explicit.
 
-## 12. A braid Torelli normal form at fixed bridge number
+## 13. A braid Torelli normal form at fixed bridge number
 
 Knots of determinant one with at most \(m\) bridges are exactly
 the closures obtained from [two fixed matchings and the braid
@@ -292,7 +308,7 @@ every nonidentity element of a free subgroup normally generating
 the indicated quotient. Conjugation can change the closure, so
 the result does not yet extend to that entire quotient.
 
-## 13. Ribbon disks and a graph criterion for a counterexample
+## 14. Ribbon disks and a graph criterion for a counterexample
 
 A nonsplit spatial handcuff graph whose [color-two bracket vanishes](notes/jones-handcuff.md)
 would produce nontrivial ribbon knots with both Alexander and

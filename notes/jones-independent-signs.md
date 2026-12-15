@@ -19,6 +19,9 @@ When both sign blocks are positive semidefinite, the
 detection through genus eight.
 The [local coefficient tables](jones-independent-six.md)
 give detection through genus six even for indefinite blocks.
+When both blocks are Gram matrices of integral vectors, the
+[sum of squares argument](jones-independent-squares.md)
+excludes determinant one in every genus.
 
 The method compares two features of that graph. A Laurent
 coefficient near one end sees the labels of just one sign

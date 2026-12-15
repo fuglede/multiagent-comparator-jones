@@ -31,11 +31,11 @@ graphs to be forests. The [genus-five proof](jones-independent-signs.md)
 and [genus-six extension](jones-independent-six.md) also handle
 indefinite blocks through genus six.
 
-For instance the semidefinite hypothesis holds whenever
-every label \(i\) has at most \(2|n_i|\) neighbors of
-the same sign. This follows by adding the nonnegative
-two-variable forms \((x_i\pm x_j)^2\) for the signed
-edges and using the remaining nonnegative diagonal.
+For blocks that are Gram matrices of integral vectors, the
+[sum of squares proof](jones-independent-squares.md) excludes
+determinant one in every genus. It gives the sharp bound
+\(|V_K(-1)|\ge 2g+1\) if every label \(i\) has at most
+\(2|n_i|\) neighbors of the same sign.
 
 ## A rank constraint and two lattices
 
