@@ -3,7 +3,8 @@
 
 Use a knot braid or --gauss and crossing names with writhe signs on both visits.
 The order and coefficient are for V(exp(h))-1 on each connected summand.
-The forest test for the graph on pairs is in notes/jones-forest-neighborhoods.md.
+For the graph tests see notes/jones-forest-neighborhoods.md and jones-wheel-blocks.md.
+On larger blocks a determinant divisor can certify a difference at order at least six.
 """
 from fractions import Fraction
 from math import factorial

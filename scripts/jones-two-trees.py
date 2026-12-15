@@ -59,11 +59,13 @@ def locally_forest(graph):
 
 
 def five_vertex_terms(ns, pentagons):
-    """Two-connected selections on five vertices when neighborhoods are forests."""
+    """Two-connected selections on five vertices of a K4-free graph."""
     value = 0
     for ring in pentagons:
         chords = sum(ring[i-2] in ns[v] for i, v in enumerate(ring))
-        value += (30, -6, -18)[chords]
+        # A wheel with four rim vertices has four spanning pentagons
+        # with three chords and two pairs with three common neighbors.
+        value += (30, -6, -18, -18)[chords]
     # The two possible types with no spanning pentagon have centers
     # with at least three common neighbors. A K2,3 with a single
     # additional edge between leaves has two spanning pentagons.

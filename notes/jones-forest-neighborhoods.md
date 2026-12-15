@@ -29,6 +29,8 @@ vertices precede \(x\) in the second order, and
 of \(u\) therefore precedes \(u\) in the first order.
 It also precedes \(v\) in both orders, so is adjacent
 to \(v\). Shortest length now forces a square.
+The [wheel block argument](jones-wheel-blocks.md)
+handles many of the remaining graphs with such a square.
 
 The theorem includes both the [partial 2-tree theorem](jones-partial-two-trees.md)
 and the [edge-disjoint triangle theorem](jones-pair-twins.md).

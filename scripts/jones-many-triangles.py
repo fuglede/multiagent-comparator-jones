@@ -123,11 +123,6 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
             # square, its diagonal and the triple corrections.
             fifth += 48-96-9*(b1+b2)+12*w
     higher = two_trees["five_vertex_terms"](ns, cycles(ns, 5))
-    if not upper:
-        assert higher <= 0
-        fifth += higher
-        assert not correction and (3 in x or fifth < 6*fourth)
-        return fourth, fifth
     fourth_cycles = 0
     fifth_cycles = correction+higher
     for square in cycles(ns, 4):
@@ -138,6 +133,9 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
         fifth_cycles -= sum(3*lengths[edge] for edge in sides(square))
     fourth += fourth_cycles
     fifth += fifth_cycles
+    if not upper:
+        assert not correction and (3 in x or fifth < 6*fourth)
+        return fourth, fifth
     p = sum(marks[i] for i in B)
     L = sum(min(B[i], d[i]) for i in B)
     duplicates = 3*t-len(in_tri)
@@ -153,12 +151,71 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
     return fourth, fifth
 
 
+def triangle_pieces(ns):
+    """Components of edge-triangle incidence, including isolated edges."""
+    unseen = {(u, v) for u, row in enumerate(ns) for v in row if u < v}
+    while unseen:
+        stack = [unseen.pop()]
+        edges = []
+        while stack:
+            i, j = stack.pop()
+            edges.append((i, j))
+            for k in ns[i] & ns[j]:
+                for v in (i, j):
+                    e = (v, k) if v < k else (k, v)
+                    if e in unseen:
+                        unseen.remove(e)
+                        stack.append(e)
+        yield edges
+
+
+def score(ns, square):
+    holes = sum(c[2] not in ns[c[0]] and c[3] not in ns[c[1]] for c in cycles(ns, 4))
+    return square*holes+two_trees["five_vertex_terms"](ns, cycles(ns, 5))
+
+
+def applies(ns):
+    """The graph tests in jones-forest-neighborhoods.md and jones-wheel-blocks.md."""
+    if two_trees["locally_forest"](ns):
+        return True
+    # Independence in the binary cycle space also rules out K4.
+    index = {(u, v): k for k, (u, v) in enumerate(
+        (i, j) for i, row in enumerate(ns) for j in row if i < j)}
+    basis = {}
+    for tri in cycles(ns, 3):
+        row = sum(1 << index[e] for e in sides(tri))
+        while row:
+            pivot = row.bit_length()-1
+            if pivot not in basis:
+                basis[pivot] = row
+                break
+            row ^= basis[pivot]
+        else:
+            return False
+    t = len(basis)
+    rank = len(index)-len(ns)+sum(1 for _ in sparse["components"](range(len(ns)), ns))
+    if rank > t+1:
+        return True  # Excluded before the fourth coefficient by the rank bound.
+    if rank == t+1:
+        q = sum((l := len(ns[i] & ns[j]))*(l-1)//2 for i, j in index)
+        return score(ns, 60) < 48+6*t+30*q
+    assert rank == t
+    for edges in triangle_pieces(ns):
+        if len(edges) < 4:
+            continue
+        relabel = {v: i for i, v in enumerate(sorted(set().union(*edges)))}
+        block = graph([(relabel[u], relabel[v]) for u, v in edges], len(relabel))
+        if score(block, 96) > 0:
+            return False
+    return True
+
+
 def prepare(word, signs, info, overlaps=None, reduction=None):
     """Absorb outside components. Collect the new pairs and exceptional cases."""
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
-    if not two_trees["locally_forest"](G):
+    if not applies(G):
         return None
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)

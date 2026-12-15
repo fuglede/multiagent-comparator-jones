@@ -21,7 +21,7 @@ def promote(edges, sets, x):
     missing = Counter()
     retained = []
     triples = Counter()
-    extra = set()
+    extra = Counter()
     duplicates = Counter()
     for s in sets:
         pairs = set(combinations(sorted(s), 2))
@@ -51,6 +51,13 @@ def promote(edges, sets, x):
             raise ValueError("unexpected support with multiple missing pairs")
     edges, x = edges[:], x[:]
     correction = 6*len(extra)
+    if extra:
+        ns = many["graph"](edges, len(x))
+        for (u, v, w), k in extra.items():
+            # The two centered edges to another common neighbor survive
+            # precisely if it is nonadjacent to the third vertex.
+            others = (ns[u] & ns[v]) - ns[w] - {w}
+            correction += 6*k*len(others)
     if triples:
         assert not extra
         (s, k), = triples.items()
@@ -130,6 +137,12 @@ def detect(word, signs, info):
     assert 3 in labels and t >= 15 and not enlarged[3]
     ns = many["graph"](enlarged[0], len(labels))
     if any(len(ns[i] & ns[j]) > 1 for i, j in enlarged[0]):
+        if many["two_trees"]["elimination"](ns) is None:
+            assert t >= 20
+            divisors = large_block_divisors(ns, enlarged[1], labels)
+            assert divisors
+            return dict(result, result="Jones differs from one", order_at_least=6,
+                        determinant_divisors=divisors)
         # A block with a shared edge needs two boundary colors.
         poly = many["two_trees"]["polynomial"](*enlarged[:3])
         det = abs(sum(c*(-1 if i % 2 else 1) for i, c in poly.items()))
@@ -147,6 +160,61 @@ def detect(word, signs, info):
     order, coefficient = first_term(poly)
     assert order >= 6
     return dict(result, result="Jones differs from one", order=order, coefficient=coefficient)
+
+
+def large_block_divisors(ns, sets, x):
+    """Recognize the four determinant obstructions with arbitrary large blocks."""
+    pieces = list(many["triangle_pieces"](ns))
+    vertices = [set().union(*edges) for edges in pieces]
+    incident = [[] for _ in x]
+    for k, block in enumerate(vertices):
+        for v in block:
+            incident[v].append(k)
+    lengths = Counter(e for s in sets for e in combinations(sorted(s), 2))
+    triples = Counter(tuple(sorted(s)) for s in sets if len(s) == 3)
+    root = x.index(3)
+    stack = [(root, None)]
+    seen = {root}
+    order = []
+    while stack:
+        v, parent = stack.pop()
+        for k in incident[v]:
+            if k != parent:
+                order.append((v, k))
+                children = vertices[k]-{v}
+                if not seen.isdisjoint(children):
+                    raise ValueError("the pieces do not form a tree of blocks")
+                seen.update(children)
+                stack.extend((j, k) for j in children)
+    assert len(order) == len(pieces) and len(seen) == len(ns)
+
+    children = [[] for _ in x]
+    factors = set()
+    for v, k in reversed(order):
+        block = vertices[k]
+        other = block-{v}
+        kind = "other"
+        if len(block) == 2:
+            j, = other
+            if lengths[pieces[k][0]] <= 1:
+                if not children[j]:
+                    kind = "plain" if x[j] == 1 else "mark"
+                elif x[j] == 1 and children[j] == ["A1"]:
+                    kind = "U1"
+        elif len(block) == 3 and all(x[j] == 1 for j in other):
+            size = sum(lengths[e] for e in pieces[k])-2*triples[tuple(sorted(block))]
+            if size == 1 and all(children[j] in ([], ["mark"]) for j in other):
+                marks = sum(bool(children[j]) for j in other)
+                kind = "A"+str(marks)
+                if marks != 1:
+                    factors.add(7 if not marks else 37)
+        if kind != "plain":
+            children[v].append(kind)
+    for row in children:
+        for kind, p in determinant["first"].items():
+            if row.count(kind) >= 2:
+                factors.add(abs(p))
+    return sorted(factors)
 
 
 def verify_divisors(poly, certificate):
@@ -348,7 +416,11 @@ def compare(edges, sets, x):
     poly = flow["evaluate"](rows, totals)
     triangles = sum(1 for _ in many["cycles"](many["graph"](edges, n), 3))
     if len(enlarged[0])-len(enlarged[2])+1 == triangles:
-        assert polynomial(*enlarged[:3]) == poly
+        ns = many["graph"](enlarged[0], len(enlarged[2]))
+        if all(len(piece) <= 3 for piece in many["triangle_pieces"](ns)):
+            assert polynomial(*enlarged[:3]) == poly
+        elif many["two_trees"]["elimination"](ns) is not None:
+            assert many["two_trees"]["polynomial"](*enlarged[:3]) == poly
     for d, coeff in enumerate([1, 0, 0, 0, *coefficients]):
         assert sum(c*i**d for i, c in poly.items()) == factorial(d)*coeff
     return coefficients

@@ -215,6 +215,13 @@ algebraic test still needs a tangle realizing it.
   wheel on pairs, with a triangular rim allowed. The
   proof splits the rank into two incidence counts and
   bounds short paths through triangles by Fibonacci numbers.
+  The [wheel block argument](jones-wheel-blocks.md)
+  also handles independent triangles when every induced
+  square has a hub and there are no induced pentagons.
+  A more general test uses induced subgraph counts on
+  four and five vertices. In a block with a triangle
+  basis, the key is to allow a triangle step to reuse
+  all three vertices.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

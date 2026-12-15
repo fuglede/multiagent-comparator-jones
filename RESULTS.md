@@ -126,22 +126,24 @@ For arbitrary positive diagrams the
 [bound \(v_3\ge4v_2\)](notes/jones-sparse-negative.md) holds
 with a complete equality classification.
 
-## 6. Jones detection when the graph on pairs contains no wheel
+## 6. Jones detection from the graph on negative crossing neighborhoods
 
 Suppose each negative crossing interlaces just two crossings,
 both positive. Form a graph on the distinct pairs that occur
 as these neighborhoods, joining two pairs when their members
-interlace. **If the neighbors of each vertex induce a forest,
-the Jones polynomial detects the unknot.** Equivalently the
-graph has no cycle with an additional vertex joined to all
-its vertices. The graph may be disconnected, and arbitrarily
-many triangles may share an edge. There are no restrictions
-on the other positive crossings. The test works before
-cancellations. The two endpoint orders in a chord diagram
-show that any remaining counterexample in this sign class
-requires a \(K_4\) or an induced wheel with four rim vertices.
+interlace. **The Jones polynomial detects the unknot if
+either of the following tests succeeds.**
 
-The [paper proof](notes/jones-forest-neighborhoods.md) combines
+1. The neighbors of each vertex induce a forest.
+2. The triangles are independent in the binary cycle space,
+   each induced square has a hub adjacent to all four vertices,
+   and there are no induced pentagons.
+
+The graph may be disconnected, and arbitrarily many triangles
+may share an edge. The tests work before cancellations, with
+no restrictions on the other positive crossings.
+
+The [forest neighborhood proof](notes/jones-forest-neighborhoods.md) combines
 the positive comparison in §5, five Jones coefficients and the
 determinant. The excess of cycle rank over the triangle count
 splits into two cycle ranks. A Fibonacci bound on induced
@@ -150,12 +152,27 @@ The [examples and checks](scripts/jones-forest-neighborhoods.py)
 include classical diagrams with a \(K_4\) minor and triangles
 sharing edges. [Lean](Proofs/JonesForestNeighborhoods.lean)
 checks the induction given the path decomposition.
+
+The [second proof](notes/jones-wheel-blocks.md) covers
+four-spoke wheels and gives a more general test by counting
+graphs on four and five vertices. It pairs additions that
+reuse one edge with additions that reuse three in a block
+whose triangles form a cycle basis. When the second test
+succeeds and the first fails, with connected interlacement,
+the first five coefficients suffice through **nineteen**
+triangles. [Lean](Proofs/JonesWheelBlocks.lean) checks the
+local bounds and [exact sums](scripts/jones-wheel-blocks.py)
+verify the new wheel and label contributions.
+
+Any remaining counterexample in this sign class requires
+a \(K_4\) or an induced wheel with four rim vertices, by
+the two endpoint orders in a chord diagram.
 The main review priorities are the reductions of signed
 diagrams, the Taylor terms for intersecting cycles and
 the determinant argument at a shared vertex. I would
 develop this as a separate paper after the positive comparison.
 The [diagram checker](scripts/jones-sparse-cycles.py) implements
-the test. The Lean files check individual steps.
+both tests. The Lean files check individual steps.
 
 The proof includes the cases of
 [edge-disjoint triangles](notes/jones-pair-twins.md) and
@@ -183,7 +200,7 @@ if it shares an edge with an existing triangle. A
 [37-crossing example](scripts/jones-overlapping-pairs.py)
 has \(V(e^h)=1-210h^5+O(h^6)\).
 
-**Sharpness.** Under the forest hypothesis, if the full
+**Sharpness.** Under either test, if the full
 interlacement graph is connected and the graph on pairs
 has **one through fourteen triangles**,
 the first five coefficients of \(V(e^h)-1\) suffice. A
