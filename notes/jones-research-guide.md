@@ -35,6 +35,8 @@ algebraic test still needs a tangle realizing it.
   When the moving labels span, a [cycle space test](jones-cycle-directions.md)
   and a fourth-root calculation force
   [at least \(g+2\) equations among moving totals](jones-near-dimension.md).
+  At [maximal binary rank](jones-maximal-parity.md) the
+  lower bound rises to \(g+3\).
 * **A counterexample test for a single polynomial identity.**
   A Jones-one line of antiparallel twist totals that moves
   a spanning set of binary labels gives nontrivial knots at
@@ -106,8 +108,8 @@ algebraic test still needs a tangle realizing it.
   recursion on faces gives detection under either of two
   conditions on the dissection, with either sign at every vertex.
   A [second derivative formula](jones-polygon-second.md)
-forces exponentially long twists for a Jones-one candidate
-in the family where the first derivative cancels.
+  forces exponentially long twists for a Jones-one candidate
+  in the family where the first derivative cancels.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

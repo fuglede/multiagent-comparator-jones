@@ -83,4 +83,74 @@ theorem somePair (s : List (Int × Int)) (zero : (choices s).sum = 0) :
     · obtain ⟨p, hp, eq⟩ := ih h
       exact ⟨p, List.mem_cons_of_mem _ hp, eq⟩
 
+/-! ## Paired character sums
+
+See notes/jones-maximal-parity.md, equation (3). Project the two
+sign vectors in a pair to the span of paired differences. Multiply
+both projections by one denominator to get integer vectors. -/
+
+def distance (a : List (Int × Int)) : Int :=
+  (a.map (fun p => (p.1-p.2)^2)).sum
+
+def energy (a : List (Int × Int)) : Int :=
+  (a.map (fun p => p.1^2+p.2^2)).sum
+
+theorem parallelogramBound (a : List (Int × Int)) : distance a ≤ 2*energy a := by
+  induction a with
+  | nil => simp [distance, energy]
+  | cons p t ih =>
+    have h := Int.sq_nonneg (p.1+p.2)
+    simp only [distance, energy, List.map_cons, List.sum_cons] at ih ⊢
+    grind
+
+/-- Each paired difference has at least two changed entries.
+The square of the common denominator is s. -/
+structure PairData (s : Int) where
+  projected : List (Int × Int)
+  flips : Int
+  lower : 2 ≤ flips
+  dist : distance projected = 4*s*flips
+
+def totalEnergy {s : Int} (a : List (PairData s)) : Int :=
+  (a.map (fun p => energy p.projected)).sum
+
+theorem energyBound {s : Int} (hs : 0 < s) (a : List (PairData s)) :
+    4*s*(a.length : Int) ≤ totalEnergy a := by
+  induction a with
+  | nil => simp [totalEnergy]
+  | cons p t ih =>
+    have h := parallelogramBound p.projected
+    rw [p.dist] at h
+    have := Int.mul_le_mul_of_nonneg_left p.lower (show 0 ≤ 4*s by omega)
+    rw [List.length_cons, Int.natCast_add, Int.natCast_one, Int.mul_add]
+    simp only [totalEnergy, List.map_cons, List.sum_cons] at ih ⊢
+    omega
+
+/-- Orthogonality gives total energy equal to 2*s*length*rank.
+For rank at most two this forces equality for every pair. -/
+theorem twoFlips {s : Int} (hs : 0 < s) (a : List (PairData s))
+    (trace : totalEnergy a ≤ 4*s*(a.length : Int)) :
+    ∀ p ∈ a, p.flips = 2 := by
+  induction a with
+  | nil => simp
+  | cons p t ih =>
+    have h := parallelogramBound p.projected
+    rw [p.dist] at h
+    have hp := Int.mul_le_mul_of_nonneg_left p.lower (show 0 ≤ 4*s by omega)
+    have ht := energyBound hs t
+    rw [List.length_cons, Int.natCast_add, Int.natCast_one, Int.mul_add] at trace
+    change energy p.projected + totalEnergy t ≤ _ at trace
+    intro q hq
+    rcases List.mem_cons.mp hq with rfl | hq
+    · apply Classical.byContradiction
+      intro ne
+      have lo : 3 ≤ q.flips := by have := q.lower; omega
+      have := Int.mul_le_mul_of_nonneg_left lo (show 0 ≤ 4*s by omega)
+      omega
+    · exact ih (by omega) q hq
+
+theorem nextCase (g b h k : Nat) (next : b = g+2) (miss : 2*g < b+k)
+    (iso : k ≤ g) (span : k ≤ h) (extra : k = g → h+3 ≤ b) :
+    k+1 = g := by omega
+
 end Jones.NearDimension

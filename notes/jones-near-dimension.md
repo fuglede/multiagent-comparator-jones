@@ -27,6 +27,12 @@ excludes the remaining parity rank. The proof does not assume
 that the target polynomial is one. Smaller spanning families
 remain a possible route to a counterexample.
 
+The [paired sign argument](jones-maximal-parity.md) sharpens
+this when the direction image modulo two has dimension \(g\).
+In that case there are at least \(h+3\ge g+3\) equations,
+where \(h\) counts the distinct nonzero restrictions below.
+At \(b=g+2\) it follows that \(k=g-1\).
+
 There is also a [genus-four corollary](#the-opposite-smoothing)
 for diagrams in which the state opposite to the oriented
 smoothing has just one circle.

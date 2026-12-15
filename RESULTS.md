@@ -137,7 +137,9 @@ In fact there must be at least \(g+2\) independent equations
 among the moving totals alone. The extra gap uses a
 [nonvanishing theorem for graph reliability](notes/jones-cycle-directions.md)
 and a [Gauss sum calculation](notes/jones-near-dimension.md#a-product-on-each-coset-at-the-fourth-root)
-at the fourth root of unity. With one circle in the opposite
+at the fourth root of unity. When the binary image of the
+directions has dimension \(g\), [a pairing argument](notes/jones-maximal-parity.md)
+forces at least \(g+3\) equations. With one circle in the opposite
 smoothing, the proof excludes spanning constant lines through
 genus four.
 

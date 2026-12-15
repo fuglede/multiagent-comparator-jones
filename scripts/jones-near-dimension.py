@@ -107,6 +107,8 @@ def check(rows, directions=None):
         reasons.append("directions include the entire binary cycle space")
     if b < g+2:
         reasons.append("too few equations among the moving totals")
+    if k == g and b < h+3:
+        reasons.append("maximal parity rank requires three further equations")
     parity = sum((len(group) % 2) << i for i, group in enumerate(groups))
     if not nil and rank(label_basis+[parity]) == len(label_basis):
         reasons.append("the original interlacement matrix must be nilpotent modulo two")
@@ -117,6 +119,17 @@ def check(rows, directions=None):
 def self_test():
     assert set(saturation([[2, 2, 0], [3, 3, 16]])) == {3, 4}
     assert rank(saturation([[3, 3, 16], [6, 6, 32], [8, 8, 0]])) == 2
+
+    # The distance bound for sign cancellations can attain equality.
+    # T = 1+4 over F_2. The frequencies are (u,u,v,-v).
+    fibers = {}
+    for d in range(8):
+        x = tuple((-1)**((d & i).bit_count()) for i in [1, 2, 4, 7])
+        fibers.setdefault((x[0]+x[1], x[2]-x[3]), []).append(x)
+    assert len(fibers) == 4
+    for x, y in fibers.values():
+        assert x[0]*x[2] == -y[0]*y[2]
+        assert sum(a != b for a, b in zip(x, y)) == 2
 
     def example(n, braid, directions=None):
         word = flow["gauss_word"](n, braid)
@@ -137,6 +150,7 @@ def self_test():
     assert any("cycle space" in s for s in one["reasons"])
     two = example(3, [1, 2, -1, 2], [[2, 2, 0, 0]])
     assert two["k"] == two["h"] == 1 and two["nilpotent"]
+    assert any("maximal parity" in s for s in two["reasons"])
     lower = example(5, [1, 2, 1, -3, -2, 4, -3, 4],
                     [[1, 0, 0, -1, 0, 1, 0, 0]])
     assert lower["result"] == "moving labels do not span"
