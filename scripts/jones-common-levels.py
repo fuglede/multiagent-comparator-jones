@@ -24,18 +24,19 @@ def circuits(ns, weight, k):
         yield from extend([i], k)
 
 
-def check(word, k, compulsory):
+def check(word, k, compulsory, levels=None):
     ns = geometry["chord_graph"](word)
     geometry["check"](word, k)
     assert many["excess_atom"](ns) == ns
     assert geometry["triangle_rank"](ns) == len(list(many["cycles"](ns, 3)))
     _, (cell,) = geometry["faces"](word, ns)
     weight = geometry["geometric_lengths"](word, ns, cell)
-    # The examples have h(i) = i mod k, including the duplicate at k.
-    assert all((i+w-j) % k == 0 for (i, j), w in weight.items())
+    if levels is None:
+        levels = [i % k for i in range(len(ns))]
+    assert all((levels[i]+w-levels[j]) % k == 0 for (i, j), w in weight.items())
     rings = list(circuits(ns, weight, k))
     assert set.intersection(*(set(r) for r in rings)) == compulsory
-    assert set.intersection(*({i % k for i in r} for r in rings)) == compulsory
+    assert set.intersection(*({levels[i] for i in r} for r in rings)) == compulsory
     components = many["sparse"]["components"]
     assert many["connected_neighborhoods"](ns) == (not compulsory)
     for i, row in enumerate(ns):

@@ -13,7 +13,8 @@ triangles. In a counterexample to Jones detection, all the
 enclosing cycles of the exceptional atom must pass through a
 common vertex. Its neighborhood has exactly two components.
 Splitting the vertex accordingly gives a connected graph with
-a triangle basis.
+a triangle basis. The [one- and two-block proof](jones-independent-triangles.md)
+uses this to finish detection with independent triangles.
 
 We prove the structural statement first. Use the
 [period theorem](jones-chord-period.md) on a connected circle

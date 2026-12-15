@@ -289,40 +289,13 @@ def applies(ns, first=None, reduction=None):
             row ^= basis[pivot]
         else:
             return False
-    t = len(basis)
-    rank = len(index)-len(ns)+sum(1 for _ in sparse["components"](range(len(ns)), ns))
-    if rank > t+1:
-        return True  # Excluded before the fourth coefficient by the rank bound.
-    if rank == t+1:
-        # A nonbridge outside every triangle leaves a triangle basis
-        # on deletion. The short path bounds in jones-cycle-edge.md apply.
-        if triangle_edge_rank(ns) == t:
-            return True
-        if first is not None:
-            period = chord_period(ns, first)
-            if reduction is not None:
-                reduction["chord_period"] = period
-            # The nested pentagon and repeated square estimates cover
-            # periods ten and nine respectively.
-            if period == 6 or period >= 9:
-                return True
-        atom = excess_atom(ns)
-        if two_trees["locally_forest"](atom):
-            return True
-        if len(atom) < len(ns) and triangle_edge_rank(atom) == sum(
-                1 for _ in cycles(atom, 3)):
-            return True
-        # With one cycle modulo triangles and no remaining bridges,
-        # connected neighborhoods let each level be skipped. See
-        # jones-common-levels.md. This works without computing the period.
-        if connected_neighborhoods(atom):
-            return True
-        q = sum((l := len(ns[i] & ns[j]))*(l-1)//2 for i, j in index)
-        return score(ns, 60) < 48+6*t+30*q
-    # A triangle basis gives integer heights. Plane parity controls all
-    # induced pentagons, including those using a single missing pair.
-    # See notes/jones-chord-heights.md.
-    assert rank == t
+    # Triangle independence suffices by notes/jones-independent-triangles.md.
+    # Keep reporting the period when the edges in triangles have one
+    # extra cycle. No separator search or five-set score is needed here.
+    if first is not None and reduction is not None:
+        rank = len(index)-len(ns)+sum(1 for _ in sparse["components"](range(len(ns)), ns))
+        if rank == len(basis)+1 and triangle_edge_rank(ns) == rank:
+            reduction["chord_period"] = chord_period(ns, first)
     return True
 
 

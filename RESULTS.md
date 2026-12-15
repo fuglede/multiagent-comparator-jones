@@ -126,32 +126,26 @@ For arbitrary positive diagrams the
 [bound \(v_3\ge4v_2\)](notes/jones-sparse-negative.md) holds
 with a complete equality classification.
 
-## 6. Jones detection from the graph on negative crossing neighborhoods
+## 6. Jones detection from independent triangles
 
 Suppose each negative crossing interlaces just two crossings,
 both positive. Form a graph on the distinct pairs that occur
 as these neighborhoods, joining two pairs when their members
-interlace. Split the graph into connected components, then
-recursively along separating cliques, retaining the clique on
-each side. **The Jones polynomial detects the unknot if each
-piece passes at least one of the following tests.**
+interlace. **If the triangles are independent in the binary
+cycle space, the Jones polynomial detects the unknot.** Equivalently,
+every nonempty selection of triangles must have an edge used
+an odd number of times.
 
-1. The neighbors of each vertex induce a forest.
-2. After deleting every edge that belongs to no triangle,
-   the triangles form a basis of the binary cycle space.
-3. The triangles are independent in the binary cycle space,
-   each induced square has a hub adjacent to all four vertices,
-   and there are no induced pentagons.
-4. The triangles are independent in the binary cycle space
-   and the neighbors of each vertex induce a connected graph.
+The [proof](notes/jones-independent-triangles.md) allows
+arbitrarily many triangles to share an edge. It uses the original
+diagram before cancellations, with no restriction on the other
+positive crossings. The [diagram checker](scripts/jones-sparse-cycles.py)
+tests independence by binary elimination and computes the coefficients.
 
-Different pieces may pass different tests. The
-[clique separator proof](notes/jones-clique-separators.md)
+The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,
 at most one piece per connected interlacement summand can
-carry an extra independent cycle. Arbitrarily many triangles
-may share an edge. The tests work before cancellations, with
-no restrictions on the other positive crossings.
+carry a cycle independent of all triangles.
 
 The [forest neighborhood proof](notes/jones-forest-neighborhoods.md) combines
 the positive comparison in §5, five Jones coefficients and the
@@ -173,13 +167,12 @@ verify the exceptional pentagon configuration. [Lean](Proofs/JonesChordHeights.l
 checks the parity deductions and final inequality.
 
 The [cycle edge argument](notes/jones-cycle-edge.md) extends
-this to test 2. At most one extra independent cycle can survive
-the first two coefficient tests on a connected summand. If it
-uses an edge outside all triangles, deleting that edge reduces
-the count of short cycles to a bound on paths between two vertices.
-The [checks](scripts/jones-cycle-edge.py) include two full
-Jones sums and [Lean](Proofs/JonesCycleEdge.lean) verifies the
-numerical bounds.
+this to a triangle basis on the edges that belong to triangles.
+If an extra cycle uses an edge outside all triangles, deleting
+that edge reduces the count of short cycles to a bound on paths
+between two vertices. The [checks](scripts/jones-cycle-edge.py)
+include two full Jones sums and [Lean](Proofs/JonesCycleEdge.lean)
+verifies the numerical bounds.
 
 The [wheel block argument](notes/jones-wheel-blocks.md) covers
 four-spoke wheels and gives a more general test by counting
@@ -194,37 +187,35 @@ lower bound on eight times the triangle count.
 local bounds and [exact sums](scripts/jones-wheel-blocks.py)
 verify the new wheel and label contributions.
 
-Any remaining counterexample in this sign class requires
-a \(K_4\) or an induced wheel with four rim vertices, by
-the two endpoint orders in a chord diagram.
-With independent triangles, the [region theorem](notes/jones-chord-period.md)
-gives a stronger restriction. In the exceptional piece exactly
-one bounded region of the chord arrangement lies outside every
-triangle. All induced cycles enclosing it have the same total
-length using edge weights one and two.
+The [region theorem](notes/jones-chord-period.md) handles
+the geometry of the extra cycle. In the exceptional piece
+exactly one bounded region of the chord arrangement lies
+outside every triangle. All induced cycles enclosing it have
+the same total length using edge weights one and two.
 The [geometric checks](scripts/jones-chord-period.py)
 compare this length with a spanning tree calculation.
 The [nested pentagon proof](notes/jones-nested-pentagons.md)
 excludes period ten. The [period nine proof](notes/jones-period-nine.md)
-handles the overlap between different patterns, leaving
-**only periods seven and eight**. In the
+handles the overlap between different patterns. In the
 [82-crossing example](scripts/jones-period-nine.py)
 six pentagons use one square in three different ways.
-The [common level proof](notes/jones-common-levels.md) gives
-test 4. In any remaining case **all enclosing cycles pass through
-one vertex**. Splitting it according to the two components of
-its neighborhood gives a connected graph with a triangle basis.
-The [72-crossing example](scripts/jones-common-levels.py)
-attains both short cycle bounds when every level can be skipped.
+
+The [common level proof](notes/jones-common-levels.md)
+reduces periods seven and eight to enclosing cycles through
+one vertex. Splitting it gives a connected graph with a
+triangle basis. The [final path count](notes/jones-independent-triangles.md)
+bounds the short cycles in the resulting one or two blocks.
+The [five classical examples](scripts/jones-independent-triangles.py)
+include twelve enclosing pentagons in a 76-crossing diagram.
+[Lean](Proofs/JonesIndependentTriangles.lean) checks the main
+inequalities. The proof leaves the case of dependent triangles
+open, including graphs containing a \(K_4\).
+
 The main review priorities are the reductions of signed
-diagrams, the Taylor terms for intersecting cycles and
-the determinant argument at a shared vertex. I would
-develop this as a separate paper after the positive comparison.
-The [diagram checker](scripts/jones-sparse-cycles.py) tests
-the graph conditions and computes the coefficients.
-The [separator examples](scripts/jones-clique-separators.py)
-include a 95-crossing diagram in which the full graph fails
-all three structural tests and the pieces pass.
+diagrams, the Taylor terms for intersecting cycles, the
+determinant argument at a shared vertex and the passage from
+chord intervals to path counts. I would develop this as a
+separate paper after the positive comparison.
 
 The proof includes the cases of
 [edge-disjoint triangles](notes/jones-pair-twins.md) and
@@ -252,7 +243,7 @@ if it shares an edge with an existing triangle. A
 [37-crossing example](scripts/jones-overlapping-pairs.py)
 has \(V(e^h)=1-210h^5+O(h^6)\).
 
-**Sharpness.** Under either test, if the full
+**Sharpness.** With independent triangles, if the full
 interlacement graph is connected and the graph on pairs
 has **one through fourteen triangles**,
 the first five coefficients of \(V(e^h)-1\) suffice. A

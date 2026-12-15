@@ -248,7 +248,11 @@ algebraic test still needs a tangle realizing it.
   square. In the remaining periods seven and eight the
   [common level argument](jones-common-levels.md) forces every
   enclosing cycle through a single vertex. Splitting it gives
-  a connected graph with a triangle basis.
+  a connected graph with a triangle basis. The
+  [path estimates for one or two blocks](jones-independent-triangles.md)
+  complete detection with independent triangles. The
+  [checker](../scripts/jones-independent-triangles.py) gives
+  classical diagrams realizing all five cases.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs
