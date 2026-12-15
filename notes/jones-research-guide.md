@@ -62,8 +62,10 @@ algebraic test still needs a tangle realizing it.
   The [subspace expansion](jones-subspace.md)
   gives closed coefficients, a genus bound on isolated
   solutions and a necessary even multiplicity test for families.
-  [Independent labels](jones-independent-labels.md) with nonzero
-  signed totals rule out Jones one in genera one through three.
+  [Independent labels](jones-independent-signs.md) with nonzero
+  signed totals rule out Jones one in genera one through five.
+  At any positive genus this case requires at least four labels
+  of each sign and failure of a positive definite matrix test.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The

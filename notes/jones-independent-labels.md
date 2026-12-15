@@ -6,6 +6,10 @@ labels of a knot diagram are linearly independent in the
 signed totals are nonzero. If the diagram genus is \(1,2\)
 or \(3\), then the Jones polynomial is **different from one**.
 
+The [sign and determinant argument](jones-independent-signs.md)
+extends this result through genus five and gives a restriction
+at every genus.
+
 In particular this applies in genus three with six independent
 labels of arbitrary nonzero totals, including a diagram after
 the [geometric erasures](jones-seifert-flow.md#simplifying-the-actual-knot)

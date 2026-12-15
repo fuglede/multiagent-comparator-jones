@@ -1,9 +1,11 @@
 import Init.Grind
 
 /-!
-# The independent-label tests through genus three
+# Independent crossing label tests
 
 See notes/jones-independent-labels.md for the two-variable lift.
+See notes/jones-independent-signs.md for the sign graphs and the
+genus-five argument.
 The state formula, complementary nullities and Laurent limits
 are paper arguments.
 -/
@@ -29,6 +31,61 @@ theorem jones (t s : R) (h : t*s = 1) :
   grind
 
 end
+
+/-- The two-color subgraph formula, with the factor D cleared. -/
+theorem twoRows {R : Type} [CommRing R] (D z : R) :
+    let w := 1-D
+    D * (w^2+z-1) + (w^2-1)*(z-1) = D * (w*(1+w-z)) := by
+  dsimp only
+  grind
+
+/-- Polynomial coefficients of the complete bipartite graphs with
+two rows and two or three columns. -/
+theorem commonNeighbors {R : Type} [CommRing R] (D : R) :
+    let w := 1-D
+    w*(1+w-w^2) = 1-2*D^2+D^3 ∧
+    w*(1+w-w^3) = 1+D-5*D^2+4*D^3-D^4 := by
+  dsimp only
+  grind
+
+/-- When a sign has no internal edges, equality in the next
+coefficient forces every other vertex to be isolated from it. -/
+theorem independentSide (p g c : Int) (next : -p-c = -2*g) :
+    c = 2*g-p := by
+  omega
+
+theorem adjacentPair (k g : Int) (order : 2*k = g-1)
+    (sign : g % 2 = 0) : False := by
+  omega
+
+/-- A set of k toggles costs at least 2k orders and raises the
+degree by at most k. -/
+theorem toggleBound (d k cost degree : Int) (h : 2*k ≤ cost)
+    (e : degree ≤ d+k) : k-d ≤ cost-degree := by
+  omega
+
+/-- Four common-neighbor rows are not needed. Two are enough
+to force either the full degree or the six-vertex case. -/
+theorem cyclicSide (c f e r : Nat) (hc : 2 ≤ c) (size : e+f+c ≤ 4)
+    (rank : (f = 0 ∧ r = 1) ∨ (0 < f ∧ r = 2))
+    (loss : e+c+1 < e+f+c+2-r) :
+    c = 2 ∧ f = 2 ∧ e = 0 ∧ r = 2 := by
+  omega
+
+/-- The exceptional star comparison at order -1. -/
+theorem smallStar (center extra : Int) (upper : center ≤ 1) (nonneg : 0 ≤ extra)
+    (coeff : -1 = -center+extra) : center = 1 ∧ extra = 0 := by
+  omega
+
+/-- Center diagonal c, one distinguished short leaf b, inner
+diagonal i and tip t. The two other short leaves have diagonal 2. -/
+def longStar (c b i t : Int) : Int :=
+  4 * (b*(c-1)-1)*(i*t-1) - 4*b*t
+
+theorem raisedDiagonal :
+    longStar 2 4 2 2 = 4 ∧ longStar 2 2 4 2 = 12 ∧
+    longStar 4 2 2 2 = 44 := by
+  decide +kernel
 
 theorem exponents (g r n k : Int)
     (rank : n = 2*r+k) :

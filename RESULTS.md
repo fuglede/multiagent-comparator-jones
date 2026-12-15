@@ -257,8 +257,12 @@ from a binary alternating form in dimension \(2g\) and at most
 \(6g-3\) signed totals. Its independent-weight support consists
 exactly of the bridgeless edge sets. The [subspace expansion](notes/jones-subspace.md)
 has explicit product coefficients and bounds isolated Jones-one
-solutions. [Independent labels](notes/jones-independent-labels.md)
-with nonzero signed totals rule out Jones one through genus three.
+solutions. [Independent labels](notes/jones-independent-signs.md)
+with nonzero signed totals rule out Jones one in genera one
+through five. At any positive genus, a counterexample
+in this class needs at least four labels of each sign. The
+proof uses two complementary spanning trees to build an integral
+determinant and compares it with the outer Jones coefficients.
 In crossing coordinates each [Jones-one affine lattice](notes/jones-crossing-rank.md)
 has codimension at least \(g+|\sigma|/2\) at a knot of signature
 \(\sigma\).
