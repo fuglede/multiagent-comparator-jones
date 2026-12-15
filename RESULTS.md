@@ -131,6 +131,13 @@ by two each time. The signed lengths in each deleted class must
 sum to zero. A [checker](scripts/jones-maximal-dimension.py)
 decides constancy for a proposed family in this dimension.
 
+[One dimension below equality](notes/jones-near-dimension.md)
+a family moving a spanning set of binary labels must move
+every label, have nilpotent interlacement matrix modulo two
+and have diagram genus at least five. For diagrams with one
+circle in the opposite smoothing the proof excludes spanning
+lines of any fixed Jones polynomial through genus four.
+
 This is a candidate for a separate short paper. The proof uses
 the second derivative at \(1\), the signs at \(\mathrm i\) and
 the determinant at \(-1\). [Lean](Proofs/JonesMaximalDimension.lean)

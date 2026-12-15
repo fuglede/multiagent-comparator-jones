@@ -21,6 +21,9 @@ space. For the latter we give a conditional version using
 a smoothing. For braid diagrams [one dimension short](jones-braid-defect-one.md),
 a further coefficient forces a pair of opposite rates with
 identical polynomial columns when the genus is at least two.
+If the opposite state has one circle, the [two-part
+factorization](jones-near-dimension.md#a-nilpotence-condition-on-the-original-diagram)
+extends the exclusion of spanning lines through genus four.
 
 ## The graph of active labels
 

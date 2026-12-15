@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Restrictions on spanning constant Jones families in any diagram.
+
+Use signed braid letters after a width, or a signed Gauss word (--gauss).
+Optional --directions is a JSON list of full twist vectors in crossing
+order. Assumes a classical knot. See notes/jones-near-dimension.md.
+"""
+import argparse
+from fractions import Fraction
+import json
+from pathlib import Path
+from runpy import run_path
+
+flow = run_path(str(Path(__file__).with_name("jones-seifert-flow.py")))
+
+
+def rank(rows):
+    return len(flow["echelon"](rows)[0])
+
+
+def nilpotent(rows):
+    """Repeatedly square, stopping at an exponent at least the matrix size."""
+    exponent = 1
+    while exponent < len(rows):
+        rows = [flow["apply"](rows, row) for row in rows]  # symmetric matrix
+        exponent *= 2
+    return not any(rows)
+
+
+def saturation(directions):
+    """A rational row basis with odd denominators, independent modulo two."""
+    basis = {}
+    for direction in directions:
+        row = list(map(Fraction, direction))
+        for p, vec in basis.items():
+            row = [x-row[p]*y for x, y in zip(row, vec)]
+        if not any(row):
+            continue
+        while all(x.numerator % 2 == 0 for x in row):
+            row = [x/2 for x in row]
+        p = next(j for j, x in enumerate(row) if x.numerator % 2)
+        basis[p] = [x/row[p] for x in row]
+    assert all(x.denominator % 2 for vec in basis.values() for x in vec)
+    return [sum((x.numerator % 2) << j for j, x in enumerate(vec)) for vec in basis.values()]
+
+
+def block_ranks(rows):
+    """Group binary basis vectors that occur together in some column."""
+    indices = flow["echelon"](rows)[0]
+    groups = [{i} for i in range(len(indices))]
+    lift = run_path(str(Path(__file__).with_name("jones-checkerboard-lift.py")))
+    inverse = lift["binary_inverse"]([flow["restrict"](rows[j], indices) for j in indices])
+    for row in set(rows):
+        col = flow["apply"](inverse, flow["restrict"](row, indices))
+        support = {i for i in range(len(indices)) if col >> i & 1}
+        if support:
+            merged = set().union(*(s for s in groups if s & support))
+            groups = [s for s in groups if not s & support]+[merged]
+    return sorted(map(len, groups))
+
+
+def check(rows, directions=None):
+    if any(row.bit_count() % 2 for row in rows):
+        raise ValueError("the rows of a classical knot have even weight")
+    c = len(rows)
+    g = rank(rows)//2
+    if g == 0:
+        return dict(genus=0, result="unknot by erasure")
+    reps = list(dict.fromkeys(row for row in rows if row))
+    n = len(reps)
+    blocks = block_ranks(rows)
+    nil = nilpotent(rows)
+    circles = 1+c-rank([row ^ (1 << i) for i, row in enumerate(rows)])
+    info = dict(crossings=c, labels=n, genus=g, opposite_circles=circles,
+                block_ranks=blocks, nilpotent=nil)
+    if max(blocks) <= 4:
+        info["spanning_families"] = "excluded in every dimension"
+    elif not nil:
+        info["spanning_families"] = f"codimension at least {g+2}"
+    else:
+        info["spanning_families"] = f"codimension at least {g+1}"
+    if directions is None:
+        return info
+    if not isinstance(directions, list) or not all(
+            isinstance(d, list) and len(d) == c and all(type(x) is int for x in d)
+            for d in directions):
+        raise ValueError("expected a JSON list of integer directions, one entry per site")
+    groups = [[i for i, r in enumerate(rows) if r == a] for a in reps]
+    proj = [[sum(d[i] for i in group) for group in groups] for d in directions]
+    active = [i for i in range(n) if any(d[i] for d in proj)]
+    codim = c-len(saturation(directions))
+    label_basis = saturation(proj)
+    info.update(codimension=codim, moving=len(active), projected_dimension=len(label_basis))
+    if rank([reps[i] for i in active]) < 2*g:
+        return dict(info, result="moving labels do not span")
+    indices = [group[0] for group in groups]
+    projected = [flow["restrict"](row, indices) for row in reps]
+    patterns = [flow["apply"](label_basis, row) for row in projected]
+    k = rank(patterns)
+    h = len({patterns[i] for i in active}-{0})
+    b = len(active)-len(label_basis)
+    info.update(k=k, h=h)
+    reasons = []
+    if max(blocks) <= 4:
+        reasons.append("all reliability factors have rank at most four")
+    if k > g or h >= b:
+        reasons.append("isotropy or the strict bound on distinct nonzero restrictions fails")
+    if codim <= g+1:
+        if codim != g+1 or len(active) != n or len(label_basis) != n-g-1:
+            reasons.append("wrong dimension or an inactive label at the dimension bound")
+        if k != g-1:
+            reasons.append("the parity image must have dimension g-1")
+        if not nil:
+            reasons.append("the original interlacement matrix must be nilpotent modulo two")
+    info.update(reasons=reasons, result="Jones polynomial varies" if reasons else "inconclusive")
+    return info
+
+
+def self_test():
+    assert set(saturation([[2, 2, 0], [3, 3, 16]])) == {3, 4}
+    assert rank(saturation([[3, 3, 16], [6, 6, 32], [8, 8, 0]])) == 2
+
+    def example(n, braid, directions=None):
+        word = flow["gauss_word"](n, braid)
+        rows = flow["interlacement"](word)
+        data = check(rows, directions)
+        omega, totals = flow["binary_data"](word, [1 if i > 0 else -1 for i in braid])
+        assert data["opposite_circles"] == len(omega)+1-rank(omega)
+        assert sum(data["block_ranks"]) == len(omega)
+        if directions and data.get("result") == "Jones polynomial varies" and len(braid) <= 8:
+            base = flow["evaluate"](omega, totals)
+            assert any(flow["evaluate"](*flow["binary_data"](
+                word, [(1 if b > 0 else -1)+2*a for b, a in zip(braid, d)])) != base
+                       for d in directions)
+        return data
+
+    one = example(2, [1]*3, [[1]*3])
+    assert one["k"] == one["h"] == 0 and not one["nilpotent"]
+    two = example(3, [1, 2, -1, 2], [[2, 2, 0, 0]])
+    assert two["k"] == two["h"] == 1 and two["nilpotent"]
+    lower = example(5, [1, 2, 1, -3, -2, 4, -3, 4],
+                    [[1, 0, 0, -1, 0, 1, 0, 0]])
+    assert lower["result"] == "moving labels do not span"
+    # One opposite circle need not imply nilpotence.
+    wide = example(3, [1, 2]*7, [[1]*14]+[[int(i == j) for i in range(14)] for j in range(6)])
+    assert wide["block_ranks"] == [6, 6] and wide["opposite_circles"] == 1
+    assert not wide["nilpotent"] and any("nilpotent" in s for s in wide["reasons"])
+    print("Verified saturation, parity ranks, opposite circles and spanning obstructions.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--gauss", action="store_true")
+    parser.add_argument("--directions", help="JSON list of integer twist vectors")
+    parser.add_argument("diagram", nargs="*", type=int)
+    args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return
+    if not args.diagram:
+        parser.print_help()
+        return
+    try:
+        if args.gauss:
+            word = [abs(x)-1 for x in args.diagram]
+            if sorted(word) != [i for i in range(len(word)//2) for _ in range(2)]:
+                raise ValueError("use consecutive nonzero names occurring twice")
+        else:
+            width, *braid = args.diagram
+            word = flow["gauss_word"](width, braid)
+        directions = json.loads(args.directions) if args.directions else None
+        print(json.dumps(check(flow["interlacement"](word), directions), indent=2))
+    except ValueError as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
