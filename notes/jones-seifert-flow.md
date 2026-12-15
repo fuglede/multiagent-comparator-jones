@@ -35,6 +35,9 @@ The [two lowest Laurent orders](jones-signed-flats.md) give
 detection results when the negative labels support an
 isotropic space, or when one side of the tree graph has a
 single sign and the other has disjoint circuits.
+[One negative class](jones-one-negative-class.md) gives an
+exact lowest degree and coefficient by shortest paths, with
+no rank or parity hypothesis.
 
 The use of a signed interlacement graph for the Jones polynomial
 has precedent in [Traldi and Zulli](https://arxiv.org/abs/0808.3392)

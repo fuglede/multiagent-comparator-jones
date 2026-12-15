@@ -97,6 +97,10 @@ algebraic test still needs a tangle realizing it.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The
+  [single negative class theorem](jones-one-negative-class.md)
+  raises this to \(g+1\) negative crossings for a counterexample
+  with one negative class, and gives the lowest coefficient
+  by counting shortest paths. The
   [HOMFLY reconstruction](jones-homfly-lift.md) also makes
   Jones and HOMFLY detection equivalent for canonical genus
   at most two.

@@ -268,6 +268,15 @@ diagram after erasing isolated crossings and opposite pairs
 of equal rows. The coefficient argument also handles some
 diagrams with odd totals.
 
+With [one negative crossing class](notes/jones-one-negative-class.md)
+of size \(b\), the lowest Jones degree is
+\(\min(g,g-1+k-b)\). Here \(k\) is a shortest path distance
+in the Seifert graph after contracting all but one negative
+edge and deleting the last. For a counterexample the shortest
+vertex path must be unique, \(g\) odd and \(b=g-1+k\ge g+1\).
+The next coefficient forces at least four distinct positive
+labels of multiplicity one, even for a singular binary form.
+
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used

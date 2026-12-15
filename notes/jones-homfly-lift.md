@@ -19,6 +19,9 @@ Jones polynomial one,
 \]
 One can improve this using the canonical genus or even the
 actual HOMFLY degree of the knot, as below.
+When the negative crossings all belong to
+[one interlacement class](jones-one-negative-class.md),
+a counterexample would require at least \(g+1\) such crossings.
 
 We give an integral formula with [an implementation](../scripts/jones-homfly-lift.py).
 The [Lean module](../Proofs/JonesHomflyLift.lean) checks the
