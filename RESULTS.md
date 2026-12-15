@@ -139,7 +139,8 @@ among the moving totals alone. The extra gap uses a
 and a [pairing argument in a Gauss sum](notes/jones-maximal-parity.md)
 at the fourth root of unity. With one circle in the opposite
 smoothing, the proof excludes spanning constant lines through
-genus four.
+genus four. The [spanning family checker](scripts/jones-near-dimension.py)
+applies these tests separately to the graph factors.
 
 This is a candidate for a separate short paper. The proof uses
 the second derivative at \(1\), the signs at \(\mathrm i\) and

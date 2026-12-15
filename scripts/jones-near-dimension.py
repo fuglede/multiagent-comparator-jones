@@ -44,20 +44,35 @@ def saturation(directions):
     return [sum((x.numerator % 2) << j for j, x in enumerate(vec)) for vec in basis.values()]
 
 
-def block_ranks(rows):
-    """Group binary basis vectors that occur together in some column."""
-    indices = flow["echelon"](rows)[0]
-    groups = [{i} for i in range(len(indices))]
-    lift = run_path(str(Path(__file__).with_name("jones-checkerboard-lift.py")))
-    inverse = lift["binary_inverse"]([flow["restrict"](rows[j], indices) for j in indices])
-    for row in set(rows):
-        col = flow["apply"](inverse, flow["restrict"](row, indices))
-        support = {i for i in range(len(indices)) if col >> i & 1}
-        if support:
-            merged = set().union(*(s for s in groups if s & support))
-            groups = [s for s in groups if not s & support]+[merged]
-    return sorted(map(len, groups))
-
+def reliability_factors(labels, directions=None):
+    """Split the column system by fundamental cycles and check each factor."""
+    rows = [flow["apply"](labels, 1 << j) for j in range(max(labels).bit_length())]
+    cycles = flow["kernel"](rows, len(labels))
+    groups = [{i} for i in range(len(labels))]
+    for cycle in cycles:
+        support = {i for i in range(len(labels)) if cycle >> i & 1}
+        merged = set().union(*(s for s in groups if s & support))
+        groups = [s for s in groups if not s & support]+[merged]
+    factors = []
+    for group in groups:
+        ids = sorted(group)
+        code = [flow["restrict"](cycle, ids) for cycle in cycles]
+        code = [word for word in code if word]
+        r = len(ids)-len(code)
+        data = dict(rank=r, cycle_rank=len(code))
+        if directions is not None:
+            local = saturation([[d[i] for i in ids] for d in directions])
+            data["missing"] = rank(code+local)-len(local)
+        if r <= 4:
+            data["test"] = "rank at most four"
+        elif len(code) <= 2:
+            data["test"] = "series-parallel by cycle rank"
+        elif directions is not None and data["missing"] <= 1:
+            data["test"] = "cycle hyperplane"
+        else:
+            data["test"] = "inconclusive"
+        factors.append(data)
+    return sorted(factors, key=lambda x: (x["rank"], x["cycle_rank"]))
 
 def check(rows, directions=None):
     if any(row.bit_count() % 2 for row in rows):
@@ -68,12 +83,12 @@ def check(rows, directions=None):
         return dict(genus=0, result="unknot by erasure")
     reps = list(dict.fromkeys(row for row in rows if row))
     n = len(reps)
-    blocks = block_ranks(rows)
+    factors = reliability_factors(reps)
     nil = nilpotent(rows)
     circles = 1+c-rank([row ^ (1 << i) for i, row in enumerate(rows)])
     info = dict(crossings=c, labels=n, genus=g, opposite_circles=circles,
-                block_ranks=blocks, nilpotent=nil)
-    if max(blocks) <= 4:
+                block_ranks=[f["rank"] for f in factors], factors=factors, nilpotent=nil)
+    if all(f["test"] != "inconclusive" for f in factors):
         info["spanning_families"] = "excluded in every dimension"
     else:
         info["spanning_families"] = f"codimension at least {g+3} among moving totals"
@@ -91,6 +106,8 @@ def check(rows, directions=None):
     info.update(codimension=codim, moving=len(active), projected_dimension=len(label_basis))
     if rank([reps[i] for i in active]) < 2*g:
         return dict(info, result="moving labels do not span")
+    moving = reliability_factors([reps[i] for i in active],
+                                 [[d[i] for i in active] for d in proj])
     indices = [group[0] for group in groups]
     projected = [flow["restrict"](row, indices) for row in reps]
     patterns = [flow["apply"](label_basis, row) for row in projected]
@@ -98,10 +115,11 @@ def check(rows, directions=None):
     h = len({patterns[i] for i in active}-{0})
     b = len(active)-len(label_basis)
     missing = b+k-2*g
-    info.update(k=k, h=h, moving_codimension=b, missing_cycle_dimensions=missing)
+    info.update(k=k, h=h, moving_codimension=b, missing_cycle_dimensions=missing,
+                moving_factors=moving)
     reasons = []
-    if max(blocks) <= 4:
-        reasons.append("all reliability factors have rank at most four")
+    if all(f["test"] != "inconclusive" for f in moving):
+        reasons.append("all moving reliability factors are nonzero")
     if k > g or h >= b:
         reasons.append("isotropy or the strict bound on distinct nonzero restrictions fails")
     if missing <= 1:
@@ -120,6 +138,17 @@ def check(rows, directions=None):
 def self_test():
     assert set(saturation([[2, 2, 0], [3, 3, 16]])) == {3, 4}
     assert rank(saturation([[3, 3, 16], [6, 6, 32], [8, 8, 0]])) == 2
+
+    # Two copies of K4 with two edges subdivided. In each factor the
+    # directions span a cycle hyperplane, with the parameters shared.
+    labels = [1, 2, 4, 3, 8, 13, 16, 22]
+    copy = [v << 5 for v in labels]
+    a = [1, 1, 0, 1, 0, 0, 0, 0]
+    b = [1, 0, 1, 0, 1, 1, 0, 0]
+    d = [2, 2, 2, 2, 2, 2, 2, 4]
+    factors = reliability_factors(labels+copy, [a+a, b+b, d+d])
+    assert factors == [dict(rank=5, cycle_rank=3, missing=1, test="cycle hyperplane")]*2
+    assert reliability_factors(labels, [d])[0]["test"] == "inconclusive"
 
     # The distance bound for sign cancellations can attain equality.
     # T = 1+4 over F_2. The frequencies are (u,u,v,-v).
@@ -161,6 +190,7 @@ def self_test():
     # One opposite circle need not imply nilpotence.
     wide = example(3, [1, 2]*7, [[1]*14]+[[int(i == j) for i in range(14)] for j in range(6)])
     assert wide["block_ranks"] == [6, 6] and wide["opposite_circles"] == 1
+    assert wide["spanning_families"] == "excluded in every dimension"
     assert not wide["nilpotent"] and any("nilpotent" in s for s in wide["reasons"])
     print("Verified saturation, parity ranks, opposite circles and spanning obstructions.")
 

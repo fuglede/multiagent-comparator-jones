@@ -236,12 +236,24 @@ opposite circles by \(1+\operatorname{nullity}(I+A_0)\).
 This is the nullity formula above by the isomorphism of
 kernels of \(I+UV\) and \(I+VU\) under multiplication by
 \(V\) and \(U\). To find direct factors of the label
-configuration, take basis coordinates and join indices
-occurring together in the support of a label. The resulting
-coordinate blocks are independent. If each has size at
-most four, every spanning subset splits into spanning
-factors of rank at most four, so the script excludes
-spanning families in every dimension.
+configuration, compute a basis of the dependency space by
+binary elimination. Join indices occurring together in a
+basis word. Every dependency then splits into dependencies
+on the resulting blocks, so their spans form a direct sum.
+Spanning is tested separately in each block. Hence reliability
+is the product of the block expressions, even if they share
+parameters.
+
+The script proves nonvanishing for any block of rank at
+most four or cycle rank at most two. The latter is
+[series-parallel](jones-reliability.md#series-and-parallel-operations).
+Indeed repeatedly remove leaves, suppress degree-two vertices
+and merge parallel edges. None of these increases cycle rank.
+A remaining simple connected graph of minimum degree three
+would have at least four vertices and cycle rank at least
+\(3v/2-v+1\ge3\). Both rank and cycle rank are nonincreasing
+under restriction, so the two tests on all labels suffice
+to exclude every spanning family if each block passes one.
 
 With a proposed list of integer directions, the checker
 projects to the totals and computes \(k,h\). It performs
@@ -250,11 +262,14 @@ residual row by powers of two before taking an odd pivot.
 Clearing the remaining odd denominators gives integral
 vectors with independent reductions modulo two. Their
 number is the rational rank, so they span the required
-saturated reduction. The test only reports nonconstancy
-when a necessary condition fails. It tests the block size
-and binary cycle space criteria for reliability.
-The full [braid obstruction](jones-reliability.md) already
-excludes all spanning families on usual braid projections.
+saturated reduction. In this case recompute the blocks on
+the moving labels and saturate the projection to each block
+separately. For local directions \(L'\) and cycle space \(C'\)
+the number of missing cycle dimensions is
+\(\dim(C'+L')-\dim L'\). The [cycle hyperplane test](jones-cycle-hyperplane.md)
+applies when this is at most one. A product of nonzero
+Laurent polynomials is nonzero. A test failure on one block
+leaves this product argument inconclusive.
 
 ~~~sh
 python3 -S scripts/jones-near-dimension.py --self-test
@@ -266,7 +281,9 @@ The last diagram has one opposite circle but the original
 matrix is not nilpotent. Tests compare the circle count
 with \(\Omega\), include directions whose reduction before
 saturation loses rank, and check small variations against
-Jones polynomials.
+Jones polynomials. Two copies of a subdivided \(K_4\) share
+parameters in the last graph test. They miss four cycle
+dimensions together but just one on each projection.
 
 [Lean](../Proofs/JonesNearDimension.lean) checks the dimension
 arithmetic and equality in the constant term estimate. It
