@@ -26,7 +26,9 @@ has **determinant zero**, at every parameter. In particular:
 
 Thus a [spanning Jones-one line](jones-parallel-circles.md)
 would require both odd and even nonzero rates after making the
-direction primitive. The test only needs one smoothing at
+direction primitive. The [expansion at the sign character](jones-odd-components.md)
+also excludes odd rank \(2g-1\) for spanning lines and
+restricts odd rank \(2g-2\). The test here only needs one smoothing at
 one base point to rule out the entire line. It applies also
 to any direction within an affine family, including every
 nonzero binary combination of a saturated basis of directions.

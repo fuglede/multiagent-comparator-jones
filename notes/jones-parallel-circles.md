@@ -44,6 +44,8 @@ This is conditional. No such line is known here.
 The [odd-rate obstruction](jones-odd-rates.md) excludes
 any such line for which the labels of odd rate already
 span, and gives a determinant test for the remaining lines.
+For spanning lines [the next coefficients](jones-odd-components.md)
+force the odd rates to miss at least two dimensions.
 The [reliability proof](jones-reliability.md) excludes spanning
 lines on all closed braid diagrams and on all diagrams of
 Seifert genus at most two.

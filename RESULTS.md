@@ -127,8 +127,10 @@ known stopping genus for the general problem.
 The [crossing circle theorem](notes/jones-parallel-circles.md)
 adds a test for a disproof. A Jones-one line moving a spanning set
 of distinct binary crossing labels would give nontrivial knots at
-all but finitely many parameters. Its [odd-rate labels](notes/jones-odd-rates.md)
-must fail to span after division by the gcd. The
+all but finitely many parameters. After division by the gcd,
+its [odd-rate labels](notes/jones-odd-components.md) must miss at
+least two dimensions. If they miss exactly two, all three sums
+of rates between odd components must vanish. The
 [reliability obstruction](notes/jones-reliability.md) rules out
 spanning lines for all braid diagrams and all diagrams of
 Seifert genus at most two. In braid diagrams of genus at
