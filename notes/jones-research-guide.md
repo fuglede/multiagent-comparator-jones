@@ -42,6 +42,8 @@ algebraic test still needs a tangle realizing it.
   under a condition on the vertex sums. A [spanning tree
   formula](jones-odd-cactus.md) adds cycles meeting at
   vertices with alternating squares along each cycle.
+  The [two-terminal formula](jones-odd-networks.md) treats
+  networks with arbitrary overlaps between cycles.
 * **A decision procedure for each canonical genus bound.**
   The [unknot parameters](jones-unknot-loci.md) of any fixed
   twist family form an effective finite union of rational

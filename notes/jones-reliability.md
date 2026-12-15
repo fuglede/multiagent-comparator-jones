@@ -249,6 +249,9 @@ and for each zero-total pair at most two vertices on
 each side have nonzero sums toward the other side.
 The [cactus extension](jones-odd-cactus.md) allows cycles
 meeting at vertices under a square condition on their edges.
+The [network formula](jones-odd-networks.md) allows arbitrary
+overlaps for two-terminal attachments with one signed tree
+test on the first-order weights.
 For a nonspanning line the same conclusion applies if the
 basis smoothing has nonzero determinant. The obstruction
 uses the coefficient at the determinant evaluation and so

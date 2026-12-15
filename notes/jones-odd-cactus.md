@@ -312,6 +312,8 @@ with an additional bridge, and a four-cycle with two links
 of length two. The orders are respectively 16, 16, 18 and
 12. These examples test the formula. The general proof
 and its topological application are on paper.
+Under a different [two-terminal hypothesis](jones-odd-networks.md)
+one can allow arbitrary overlaps between cycles.
 
 ~~~sh
 python3 -S scripts/jones-odd-cactus.py

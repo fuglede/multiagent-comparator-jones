@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Check the first surviving degree in notes/jones-odd-cactus.md.
+"""Check notes/jones-odd-cactus.md and notes/jones-odd-networks.md.
 
 Direct edge inclusion and exclusion with a partition on the live vertices.
 The computation does not use tree costs, component matrices or planarity.
 """
 
 from collections import Counter
-from itertools import product
+from itertools import combinations, product
+from math import factorial
 
 
 def connected(edges):
@@ -80,6 +81,31 @@ def triangle(k, left, right, base, short=False):
     ]
 
 
+def networks():
+    def tetrahedron(u, v, i):
+        return [(u, i, 1), (v, i+1, 1)] + square((u, i), (v, i+1))
+
+    def second(u, v, i):
+        return [(u, i, 1), (u, v, 2), (i, v, -2)]
+
+    def coefficient(edges, degree, target):
+        assert moments(connected(edges), degree) == [0]*degree + [factorial(degree)*target]
+
+    # Every edge of K4 becomes a tetrahedron, including edges on
+    # several cycles. K4 has 16 spanning trees.
+    edges = [e for i, (u, v) in enumerate(combinations(range(4), 2))
+             for e in tetrahedron(u, v, 4+2*i)]
+    coefficient(edges, 12, 4**6*(-4)**3*16)
+    # All four levels. The successive tree factors are 2, 4 and 48.
+    edges = ([(0, 1, 1), (0, 2, 4), (1, 2, -2)]
+             + second(2, 3, 6) + second(0, 3, 7)
+             + tetrahedron(2, 4, 8) + tetrahedron(3, 5, 10) + tetrahedron(4, 5, 12))
+    coefficient(edges, 11, -2*((-2)**2*4**3)*2*4*48)
+    # A zero signed tree sum raises the order on this triangle.
+    coefficient([(0, 1, 4), (1, 2, 4), (0, 2, -2)], 3, 16)
+    print("Network orders and coefficients agree at 12, 11 and 3.")
+
+
 def main():
     # The same two vertices in both attachment pairs.
     pair = (0, 1)
@@ -106,6 +132,7 @@ def main():
         ((0, 3), square((8, 9), (0, 1), -6)),
     ]
     check("two successive links", four, [4], 12)
+    networks()
 
 
 if __name__ == "__main__":

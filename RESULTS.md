@@ -136,8 +136,12 @@ three odd components, and this bound is sharp. For
 the exact order is a sum of ones, twos and fours under a
 condition on vertex sums. A [spanning tree formula](notes/jones-odd-cactus.md)
 extends this result to cycles meeting at single vertices
-when each interaction on a cycle is an alternating square. The
-[reliability obstruction](notes/jones-reliability.md) rules out
+when each interaction on a cycle is an alternating square.
+For [two-terminal networks](notes/jones-odd-networks.md),
+minimum spanning trees give the first possible coefficient
+even with overlapping cycles.
+
+The [reliability obstruction](notes/jones-reliability.md) rules out
 spanning lines for all braid diagrams and all diagrams of
 Seifert genus at most two. In braid diagrams of genus at
 least two, [moving rank one below full](notes/jones-braid-defect-one.md)
