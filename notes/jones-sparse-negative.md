@@ -16,6 +16,8 @@ of crossings in the Gauss word.
   four-cycles and isolated vertices in the interlacement graph.
   This sharp comparison is in the setting of
   [Stoimenow, §7](https://www.numdam.org/item/ASNSP_2003_5_2_2_237_0.pdf#page=34).
+  For connected interlacement there is a stronger
+  [sharp bound \(v_3\ge8v_2-4\)](jones-positive-comparison.md).
 * Suppose every negative crossing is adjacent to exactly
   two positive crossings and to no other crossings. Its two
   neighbors form a pair. The distinct pairs are disjoint.
@@ -24,6 +26,9 @@ of crossings in the Gauss word.
   graph \(G\). If \(G\) has no triangles, **(1) still holds**.
   More generally we will prove \(v_3\ge4v_2-4t(G)\), where
   \(t(G)\) counts triangles.
+  The [cycle rank obstruction](jones-positive-comparison.md#a-cycle-rank-obstruction)
+  bounds the number of independent cycles by \(t(G)+1\)
+  for Jones one on each connected summand.
 * **If \(G\) has no edges, Jones one implies the unknot.**
   In fact \(v_2=v_3=0\) suffices. This allows arbitrarily
   many negative classes and arbitrarily many crossings per

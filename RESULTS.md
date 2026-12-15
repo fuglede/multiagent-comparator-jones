@@ -117,19 +117,28 @@ also tests the six-crossing case. Review should focus on the
 orientation conventions and the passage from equality to the
 pretzel projection.
 
-The [comparison of two derivatives](notes/jones-sparse-negative.md)
-gives the sharp inequality \(v_3\ge4v_2\) for positive diagrams
-and classifies equality. If each negative crossing meets just
-two crossings, both positive, group these neighbors into pairs.
-The same inequality holds when the graph on pairs is
-triangle-free. Each triangle can cost four.
+The [sharp comparison for positive diagrams](notes/jones-positive-comparison.md)
+gives **\(v_3\ge8v_2-4\)** for connected interlacement,
+in particular for prime positive knots. Equality is attained
+at every positive integer \(v_2\). This proof uses smoothing
+and a parity count, with [Lean checks of the local arithmetic](Proofs/JonesPositiveComparison.lean).
+For arbitrary positive diagrams the
+[bound \(v_3\ge4v_2\)](notes/jones-sparse-negative.md) holds
+with a complete equality classification.
+
+If each negative crossing interlaces just two crossings,
+both positive, group these neighbors into pairs. For Jones
+one, on each connected summand the graph on pairs has
+[at most one more independent cycle than triangles](notes/jones-positive-comparison.md#a-cycle-rank-obstruction).
+The proof also bounds the number of negative crossings per pair.
 
 The [cycle calculation](notes/jones-sparse-cycles.md) and
 [one-triangle theorem](notes/jones-sparse-triangle.md)
 **prove detection if the graph on pairs has at most one
 triangle** in each reduced connected summand.
-In the triangle-free case the two derivatives force a tree or a single cycle with
-trees attached on each reduced connected summand. A fourth-order
+In the triangle-free case the two derivatives force a tree
+or a single cycle with trees attached on each reduced
+connected summand. A fourth-order
 formula and a cycle trace exclude all but arborescent unknots.
 The same calculation gives nontrivial knots whose Jones
 polynomials first differ from one at any prescribed order

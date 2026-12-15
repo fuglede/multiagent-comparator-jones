@@ -68,9 +68,11 @@ def analyze(word, signs):
     seen = {j: {i for i, (u, _) in enumerate(pairs) if u in ns[j]} for j in J}
     missing = sum(v not in G[u] for js in seen.values() for u, v in combinations(js, 2))
     variation = []
+    outside_blocks = 0
     for comp in components(J, ns):
         if len(comp) == 1:
             continue
+        outside_blocks += 1
         for i in set().union(*(seen[j] for j in comp)):
             u, _ = pairs[i]
             mark = {j: (1 if j in out[u] else -1) if i in seen[j] else 0 for j in comp}
@@ -78,8 +80,21 @@ def analyze(word, signs):
             assert weight >= 4
             variation.append(weight)
     assert 2*missing+sum(variation) == slack
+    # Sum (10) of jones-positive-comparison.md over connected summands.
+    # An outside component having no incidence is a summand by itself.
+    blocks = sum(len(c) > 1 for c in components(pos | neg, ns))
+    graph_blocks = sum(1 for _ in components(range(len(G)), G))
+    rank = m-len(G)+graph_blocks
+    x = [-d//2 for d in D]
+    cost = sum((k-1)*(k-2)//2 for k in x)
+    positive = third-4*mixed+4*outside_blocks
+    join = 4*(len(variation)-outside_blocks-graph_blocks+blocks)+2*missing
+    assert positive >= 0 and join >= 0
+    bound = 8*v2+4*(rank-t-blocks+cost)
+    assert v3-bound == positive+sum(w-4 for w in variation)+join >= 0
     data = dict(v2=v2, v3=v3, negative_lengths=[counts[p] for p in pairs],
                 pairs=[[u+1, v+1] for u, v in pairs], edges=edges, triangles=t,
+                components=blocks, cycle_rank=rank, length_cost=cost, v3_lower_bound=bound,
                 D=D, positive_gap=third-2*mixed, missed_triples=slack,
                 outside_nonedges=missing, component_variations=sorted(variation),
                 result=values["result"])
@@ -148,6 +163,10 @@ def self_test():
     assert data["shape"] == "unicyclic" and poly != {0: 1}
     data, _ = compare(*expand([0, 1, 2, 3]*2, [0]*3, [3]*3))
     assert data["triangles"] == 1 and data["v2"] == 0 and data["v3"] == -4
+    assert data["v3_lower_bound"] == -4
+    # Two components, one with no pairs.
+    data, _ = compare([0, 1, 2]*2+[3, 4, 5]*2, [1]*5+[-1])
+    assert data["components"] == 2 and data["v3_lower_bound"] == 4
     print("Verified positive diagrams, erasure, a tree, a cycle and the triangle correction.")
 
 

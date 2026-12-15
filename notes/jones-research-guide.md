@@ -153,9 +153,15 @@ algebraic test still needs a tangle realizing it.
   is \(p-p^2/2\). The equality classification gives the pretzel
   diagrams in Stoimenow's Conjecture 7.1.
   The [sharp comparison with the quadratic invariant](jones-sparse-negative.md)
-  proves \(v_3\ge4v_2\) on positive diagrams. When every negative
+  proves \(v_3\ge4v_2\) on positive diagrams. On a
+  [connected interlacement graph](jones-positive-comparison.md)
+  the sharp bound is \(v_3\ge8v_2-4\), with equality for every
+  positive integer \(v_2\). When every negative
   crossing meets just two positive crossings and no negatives,
   this comparison extends with an explicit triangle correction.
+  Jones one forces the cycle rank of the graph on pairs to
+  be at most one more than its number of triangles on each
+  connected summand.
   Without triangles, [Jones detects the unknot](jones-sparse-cycles.md).
   After erasures the two derivatives reduce each connected
   component to at most one cycle. A fourth-order calculation
