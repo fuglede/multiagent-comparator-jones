@@ -265,6 +265,12 @@ def block_savings(ns, square):
         yield s-1, 13*(u//2)+30*(u % 2)-score(block, square)
 
 
+def connected_neighborhoods(ns):
+    """Every nonempty open neighborhood induces a connected subgraph."""
+    components = sparse["components"]
+    return all(sum(1 for _ in components(row, ns)) <= 1 for row in ns)
+
+
 def applies(ns, first=None, reduction=None):
     """Test a graph on pairs from a classical diagram with c2 = c3 = 0."""
     if two_trees["locally_forest"](ns):
@@ -305,6 +311,11 @@ def applies(ns, first=None, reduction=None):
             return True
         if len(atom) < len(ns) and triangle_edge_rank(atom) == sum(
                 1 for _ in cycles(atom, 3)):
+            return True
+        # With one cycle modulo triangles and no remaining bridges,
+        # connected neighborhoods let each level be skipped. See
+        # jones-common-levels.md. This works without computing the period.
+        if connected_neighborhoods(atom):
             return True
         q = sum((l := len(ns[i] & ns[j]))*(l-1)//2 for i, j in index)
         return score(ns, 60) < 48+6*t+30*q

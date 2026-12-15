@@ -142,6 +142,8 @@ piece passes at least one of the following tests.**
 3. The triangles are independent in the binary cycle space,
    each induced square has a hub adjacent to all four vertices,
    and there are no induced pentagons.
+4. The triangles are independent in the binary cycle space
+   and the neighbors of each vertex induce a connected graph.
 
 Different pieces may pass different tests. The
 [clique separator proof](notes/jones-clique-separators.md)
@@ -208,6 +210,12 @@ handles the overlap between different patterns, leaving
 **only periods seven and eight**. In the
 [82-crossing example](scripts/jones-period-nine.py)
 six pentagons use one square in three different ways.
+The [common level proof](notes/jones-common-levels.md) gives
+test 4. In any remaining case **all enclosing cycles pass through
+one vertex**. Splitting it according to the two components of
+its neighborhood gives a connected graph with a triangle basis.
+The [72-crossing example](scripts/jones-common-levels.py)
+attains both short cycle bounds when every level can be skipped.
 The main review priorities are the reductions of signed
 diagrams, the Taylor terms for intersecting cycles and
 the determinant argument at a shared vertex. I would

@@ -20,6 +20,9 @@ different tests.
    every induced square has a hub adjacent to all four vertices,
    and there are no induced pentagons.
 
+The [common level argument](jones-common-levels.md) adds a
+fourth test, independent triangles and connected neighborhoods.
+
 All data come from the original diagram. There is no restriction
 on the other positive crossings. The splitting is a proof about
 the contributions to the first five coefficients. It requires
