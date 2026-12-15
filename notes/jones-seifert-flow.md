@@ -31,6 +31,10 @@ signed evaluation at \(-1\) from a \(2g\)-row determinant
 directly from the crossing word, even for dependent labels.
 [Common divisors of the totals](jones-common-divisor.md) give
 further trace and rank obstructions for individual knots.
+The [two lowest Laurent orders](jones-signed-flats.md) give
+detection results when the negative labels support an
+isotropic space, or when one side of the tree graph has a
+single sign and the other has disjoint circuits.
 
 The use of a signed interlacement graph for the Jones polynomial
 has precedent in [Traldi and Zulli](https://arxiv.org/abs/0808.3392)

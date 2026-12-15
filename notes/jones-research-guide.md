@@ -70,6 +70,11 @@ algebraic test still needs a tangle realizing it.
   the totals gives \(d-1\) vanishing trace conditions for Jones
   one, or excludes determinant one outright if the opposite
   smoothing has more than one circle.
+  [Two Laurent coefficients](jones-signed-flats.md) give tests
+  for smaller divisors. For example, with all totals even,
+  a single sign on one side of the interlacement graph and
+  disjoint minimal dependencies on the other suffice in
+  arbitrary genus.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

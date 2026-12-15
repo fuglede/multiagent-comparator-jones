@@ -259,6 +259,15 @@ suffice for detection in every genus. The other side may have
 arbitrary signs. The first trace already distinguishes a
 [family with determinant one](notes/jones-common-divisor.md#a-determinant-one-family).
 
+For **all even totals**, including gcd two, a
+[two-coefficient argument](notes/jones-signed-flats.md)
+proves detection if one side of the interlacement graph has a
+single sign and the minimal dependencies on the other side
+are pairwise disjoint. Both statements use the nonempty
+diagram after erasing isolated crossings and opposite pairs
+of equal rows. The coefficient argument also handles some
+diagrams with odd totals.
+
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used

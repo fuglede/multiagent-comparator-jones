@@ -117,6 +117,14 @@ def test_component(graph, signed, left, right, weights):
     return info
 
 
+def pairing_graph(omega, totals):
+    inverse = lift["binary_inverse"](omega)
+    graph = [{j for j, y in enumerate(totals)
+              if (flow["apply"](inverse, x) & y).bit_count() % 2} for x in totals]
+    assert all(graph) and len({frozenset(row) for row in graph}) == len(graph)
+    return graph
+
+
 def analyze(word, lengths):
     omega, totals = reduced_data(word, lengths)
     b = len(omega)-rank(omega)
@@ -127,10 +135,7 @@ def analyze(word, lengths):
     if b:
         return dict(info, determinant_divisor=d**b,
                     result="Jones differs from one" if d > 1 else "inconclusive")
-    inverse = lift["binary_inverse"](omega)
-    graph = [{j for j, y in enumerate(totals)
-              if (flow["apply"](inverse, x) & y).bit_count() % 2} for x in totals]
-    assert all(graph) and len({frozenset(row) for row in graph}) == len(graph)
+    graph = pairing_graph(omega, totals)
     signed = lift["sign_graph"](graph)
     parts = [test_component(graph, signed, left, right, list(totals.values()))
              for left, right in components(graph)]
@@ -183,8 +188,8 @@ def self_test():
     print("Verified braid and path examples, two trace orders, mixed divisors and erasures.")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def command_line(analyze, self_test, description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--gauss", action="store_true")
     parser.add_argument("--lengths", help="comma-separated odd signed lengths in crossing order")
@@ -214,4 +219,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    command_line(analyze, self_test, __doc__)

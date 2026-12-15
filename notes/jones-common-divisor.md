@@ -332,3 +332,6 @@ These are sufficient tests for detection. A zero trace list
 alone gives no criterion for the unknot, and the case of
 primitive totals on a connected graph is outside the
 common-divisor argument.
+The [two lowest Laurent orders](jones-signed-flats.md)
+give a separate test for one side of a single sign, including
+cases with gcd one and two.
