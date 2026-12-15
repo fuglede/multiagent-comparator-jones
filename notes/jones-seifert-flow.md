@@ -8,8 +8,8 @@ There are at most \(6g-3\) such labels when \(g>0\).
 [At most seven distinct labels](jones-seven-labels.md) suffice
 for actual unknot detection regardless of their multiplicities.
 For independent labels with nonzero totals, the
-[sign argument](jones-independent-signs.md) excludes Jones
-one in genera one through five.
+[local sign argument](jones-independent-six.md) excludes Jones
+one in genera one through six.
 The [canonical genus theorem](jones-genus-two-cover.md) also
 gives detection at binary rank at most four. The same
 formula evaluates arbitrary antiparallel full twists at every

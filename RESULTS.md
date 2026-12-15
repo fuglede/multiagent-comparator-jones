@@ -257,12 +257,15 @@ from a binary alternating form in dimension \(2g\) and at most
 \(6g-3\) signed totals. Its independent-weight support consists
 exactly of the bridgeless edge sets. The [subspace expansion](notes/jones-subspace.md)
 has explicit product coefficients and bounds isolated Jones-one
-solutions. [Independent labels](notes/jones-independent-signs.md)
+solutions. [Independent labels](notes/jones-independent-six.md)
 with nonzero signed totals rule out Jones one in genera one
-through five. At any positive genus, a counterexample
-in this class needs at least five labels of each sign. The
-proof uses two complementary spanning trees to build an integral
-determinant and compares it with the outer Jones coefficients.
+through six. A counterexample in this class needs
+[at least five labels of each sign](notes/jones-independent-signs.md)
+in every positive genus and at least six of each through genus
+ten. The proof compares an integral determinant from two
+complementary spanning trees with the outer Jones coefficients.
+The [genus-six checks](scripts/jones-independent-six.py) use
+local coefficient tables.
 If the [two sign blocks are positive semidefinite](notes/jones-independent-lattices.md),
 even unimodular lattices give a lower bound of nine on
 the genus of such a counterexample.

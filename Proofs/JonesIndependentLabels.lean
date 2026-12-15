@@ -4,8 +4,8 @@ import Init.Grind
 # Independent crossing label tests
 
 See notes/jones-independent-labels.md for the two-variable lift.
-See notes/jones-independent-signs.md for the sign graphs and the
-genus-five argument.
+See notes/jones-independent-signs.md and notes/jones-independent-six.md
+for the sign graphs and the genus-five and genus-six arguments.
 The state formula, complementary nullities and Laurent limits
 are paper arguments.
 -/
@@ -104,6 +104,38 @@ theorem raisedDiagonal :
     longStar 2 4 2 2 = 4 ∧ longStar 2 2 4 2 = 12 ∧
     longStar 4 2 2 2 = 44 := by
   decide +kernel
+
+/-! Combining the local tests in notes/jones-independent-six.md. -/
+
+/-- Every contributing pair in the first test includes a row
+meeting all but one column. -/
+theorem forcedRow (rows pairs : Nat) (support : rows = 0 → pairs = 0)
+    (value : rows + pairs = 1) : rows = 1 ∧ pairs = 0 := by
+  omega
+
+/-- The four terms toggling the center and forced row in the
+five-leaf star. Multiply by z to clear the surviving pole. -/
+theorem fiveLeaves {R : Type} [CommRing R] (z w : R)
+    (h : z*w = 1-z+z^2) :
+    z * (w - z^2*w^5 - z^2*(w+w^2-w^5) + z^4*w^2) =
+      1-2*z+2*z^2-z^3-z^4+2*z^5-2*z^6+z^7 := by
+  grind
+
+/-- Two isolated additions cannot absorb the positive constant. -/
+theorem groupedConstant (b rows cols rest : Int) (width : 4 ≤ b)
+    (hr : rows ≤ 1) (hc : cols ≤ 1) (h : 0 ≤ rest) :
+    0 < -2+(b+1)-rows-cols+rest := by
+  omega
+
+/-- A five-label side has total length at least ten. The strict
+order bounds on both sides therefore exclude genus at most five,
+and in genus six force an equal split. -/
+theorem sizes (p q g m n : Nat) (labels : p+q = 2*g)
+    (hp : 5 ≤ p) (hq : 5 ≤ q) (mp : 2*p ≤ m) (nq : 2*q ≤ n)
+    (left : p = 5 → m < g) (right : q = 5 → n < g)
+    (small : g ≤ 10) :
+    6 ≤ p ∧ 6 ≤ q ∧ (g = 6 → p = 6 ∧ q = 6) := by
+  omega
 
 /-! Finite bounds in notes/jones-independent-lattices.md. -/
 

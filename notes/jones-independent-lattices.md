@@ -27,8 +27,9 @@ In particular these sign blocks exclude Jones one through
 genus eight. At genus nine they would require a split
 \(9+9\) with \(r=1\). This result allows singular blocks
 of arbitrary corank and does not require the two induced
-graphs to be forests. The separate [genus-five proof](jones-independent-signs.md)
-also handles indefinite blocks through genus five.
+graphs to be forests. The [genus-five proof](jones-independent-signs.md)
+and [genus-six extension](jones-independent-six.md) also handle
+indefinite blocks through genus six.
 
 For instance the semidefinite hypothesis holds whenever
 every label \(i\) has at most \(2|n_i|\) neighbors of

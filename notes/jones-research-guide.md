@@ -62,10 +62,11 @@ algebraic test still needs a tangle realizing it.
   The [subspace expansion](jones-subspace.md)
   gives closed coefficients, a genus bound on isolated
   solutions and a necessary even multiplicity test for families.
-  [Independent labels](jones-independent-signs.md) with nonzero
-  signed totals rule out Jones one in genera one through five.
-  At any positive genus this case requires at least five labels
-  of each sign and failure of a positive definite matrix test.
+  [Independent labels](jones-independent-six.md) with nonzero
+  signed totals rule out Jones one in genera one through six.
+  A counterexample in this class requires
+  [at least five labels of each sign](jones-independent-signs.md)
+  at any positive genus and at least six of each through genus ten.
   For [positive semidefinite blocks](jones-independent-lattices.md)
   the genus must be at least eight plus the rank of the
   matrix between the signs, hence at least nine.

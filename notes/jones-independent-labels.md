@@ -8,7 +8,8 @@ or \(3\), then the Jones polynomial is **different from one**.
 
 The [sign and determinant argument](jones-independent-signs.md)
 extends this result through genus five and gives a restriction
-at every genus.
+at every genus. The [local coefficient tables](jones-independent-six.md)
+extend detection through genus six.
 
 In particular this applies in genus three with six independent
 labels of arbitrary nonzero totals, including a diagram after

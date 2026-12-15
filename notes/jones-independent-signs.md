@@ -17,6 +17,8 @@ at least **five labels of each sign**.
 When both sign blocks are positive semidefinite, the
 [lattice argument](jones-independent-lattices.md) extends
 detection through genus eight.
+The [local coefficient tables](jones-independent-six.md)
+give detection through genus six even for indefinite blocks.
 
 The method compares two features of that graph. A Laurent
 coefficient near one end sees the labels of just one sign
