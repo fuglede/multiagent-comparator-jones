@@ -20,9 +20,10 @@ algebraic test still needs a tangle realizing it.
   an [affine classification of all Jones-one lengths](jones-genus-two.md)
   on the remaining graphs and cyclic subgroup certificates
   for double branched covers.
-* **Detection through six distinct crossing labels.**
-  The [octahedron proof](jones-six-labels.md) shows that a
-  counterexample must have at least seven different nonzero
+* **Detection through seven distinct crossing labels.**
+  The [octahedron proof](jones-six-labels.md) and its
+  [seven-label extension](jones-seven-labels.md) force a
+  counterexample to have at least eight different nonzero
   interlacement rows in every diagram, even after geometric
   erasures. The number of crossings per row is unrestricted.
 * **A counterexample test for a single polynomial identity.**

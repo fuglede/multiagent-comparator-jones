@@ -10,9 +10,9 @@ there are **at most six distinct nonzero rows**, then
 The number of occurrences of each row, the signs and the
 total crossing number are unrestricted. The test applies
 also after any [geometric erasures](jones-seifert-flow.md#simplifying-the-actual-knot).
-In particular, a counterexample needs at least seven distinct
-nonzero crossing labels in every diagram. The bound counts distinct rows. Their binary rank can be
-smaller.
+The [seven-label extension](jones-seven-labels.md) improves
+the necessary minimum to eight in every diagram. The bound
+counts distinct rows. Their binary rank can be smaller.
 
 We use the [arborescent detection theorem](jones-arborescent-curvature.md)
 for closures obtained by tree operations on rational tangles.

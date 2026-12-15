@@ -5,7 +5,7 @@ dimension \(2g\). The data needed for its **entire ordinary
 Jones polynomial** are an alternating form on this space and
 one signed integer for each distinct nonzero crossing label.
 There are at most \(6g-3\) such labels when \(g>0\).
-[At most six distinct labels](jones-six-labels.md) suffice
+[At most seven distinct labels](jones-seven-labels.md) suffice
 for actual unknot detection regardless of their multiplicities.
 The [canonical genus theorem](jones-genus-two-cover.md) also
 gives detection at binary rank at most four. The same

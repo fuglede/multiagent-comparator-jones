@@ -41,13 +41,16 @@ The extra case is an octahedral projection. Its proof uses
 [exact identities](scripts/jones-octahedron.py) in independent
 Laurent variables.
 
-## 2. Jones detection in canonical genus at most two
+## 2. Jones detection through canonical genus two and through seven labels
 
-The [genus-two proof](notes/jones-genus-two-cover.md) shows that
-**a counterexample needs interlacement rank at least six in
-every diagram**. It covers every knot admitting a diagram for
-which Seifert's algorithm gives genus at most two. The crossing
-number is unrestricted.
+**Every diagram of a counterexample needs interlacement rank
+at least six and at least eight distinct nonzero rows.**
+The [genus-two proof](notes/jones-genus-two-cover.md) covers
+every knot admitting a diagram for which Seifert's algorithm
+gives genus at most two. The [seven-label theorem](notes/jones-seven-labels.md)
+also handles diagrams of higher genus by comparing coefficients
+at opposite ends of the state sum. Both allow unbounded
+crossing numbers.
 
 The [block argument](notes/jones-genus-two-blocks.md) reduces
 the problem to planar graphs on five vertices. The
