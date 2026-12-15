@@ -89,8 +89,27 @@ theorem atRoot (j k : Int) (b : j = 0 ∨ j = 1) (c : k = 0 ∨ k = 1) :
   rcases b with b | b <;> rcases c with c | c <;> subst j k <;> decide
 
 theorem combine (a b c : Int) (n : 0 ≤ a) (m : 0 ≤ b) (paired : a = c) :
-    -13*a-91*b-169*c ≤ -44*(a+b+c) ∧
-    6*a-48*b-55*c ≤ -18*(a+b+c) := by omega
+    -13*a-91*b-169*c ≤ -44*(a+b+c)-13*c-30*b ∧
+    6*a-48*b-55*c ≤ -18*(a+b+c)-13*c-30*b ∧
+    -27*a-69*b-111*c ≤ -24*(a+b+c)-13*c-30*b ∧
+    -57*a-129*b-201*c ≤ -33*(a+b+c)-13*c-30*b := by omega
+
+def saving (u : Int) := 13*(u/2)+30*(u%2)
+
+theorem savings (b c u : Int) (m : 0 ≤ b) (n : 0 ≤ c) (reuse : u = 2*c+b) :
+    0 ≤ saving u ∧ saving u ≤ 13*c+30*b ∧ saving u ≤ 30*u := by
+  unfold saving
+  omega
+
+theorem block (m n s u : Int) (rank : m-n+1 = s) (cycles : u = 3*s-2*m+n) :
+    u = s-n+2 ∧ 3*s-m = s-1+u := by omega
+
+theorem withWheels (t f wheels loss : Int)
+    (shared : 3 ≤ f) (present : 1 ≤ wheels) (nonneg : 0 ≤ loss)
+    (one : wheels = 1 → loss = saving 1)
+    (score : 82+26*f+102*wheels+loss ≤ 8*t) : 37 ≤ t := by
+  unfold saving at *
+  omega
 
 theorem threshold (t s : Int) (wheelInBlock : 3 ≤ s) (few : t ≤ 19) :
     8*t-82-26*s < 0 := by omega

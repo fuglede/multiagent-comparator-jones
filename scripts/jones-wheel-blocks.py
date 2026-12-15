@@ -49,6 +49,7 @@ def check_table():
     total = sum(-(-2)**n*c//32*m for (n, c), m in counts.items())
     assert total == two["five_vertex_terms"](ns, many["cycles"](ns, 5)) == -192
     assert many["score"](ns, 96) == -96
+    assert list(many["block_savings"](ns, 90)) == [(3, 132)]
 
 
 def check_graphs():
@@ -66,6 +67,8 @@ def check_graphs():
         assert len(list(many["triangle_pieces"](ns))) == 1
         assert len(edges)-len(ns)+1 == 4*k
         assert many["score"](ns, 96) <= -96*k
+        (extra, gain), = many["block_savings"](ns, 90)
+        assert extra == 4*k-1 and gain >= 102*k+13*(k//2)+30*(k % 2)
     # A redundant path between opposite rim vertices puts the graph at upper rank.
     assert many["applies"](many["graph"](wheel+[(0, 5), (2, 5)], 6))
 

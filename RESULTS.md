@@ -159,8 +159,10 @@ graphs on four and five vertices. It pairs additions that
 reuse one edge with additions that reuse three in a block
 whose triangles form a cycle basis. When the second test
 succeeds and the first fails, with connected interlacement,
-the first five coefficients suffice through **nineteen**
-triangles. [Lean](Proofs/JonesWheelBlocks.lean) checks the
+vanishing through degree five [requires at least 37 triangles](notes/jones-wheel-blocks.md#how-many-triangles-are-needed-with-a-wheel).
+Each four-spoke wheel contributes at least 102 to the
+lower bound on eight times the triangle count.
+[Lean](Proofs/JonesWheelBlocks.lean) checks the
 local bounds and [exact sums](scripts/jones-wheel-blocks.py)
 verify the new wheel and label contributions.
 

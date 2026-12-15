@@ -174,6 +174,20 @@ def score(ns, square):
     return square*holes+two_trees["five_vertex_terms"](ns, cycles(ns, 5))
 
 
+def block_savings(ns, square):
+    """Yield (s-1, L(u)-R) in blocks with at least two basis triangles."""
+    for edges in triangle_pieces(ns):
+        if len(edges) < 4:
+            continue
+        relabel = {v: i for i, v in enumerate(sorted(set().union(*edges)))}
+        n = len(relabel)
+        s = len(edges)-n+1
+        u = s-n+2
+        assert u >= 0
+        block = graph([(relabel[i], relabel[j]) for i, j in edges], n)
+        yield s-1, 13*(u//2)+30*(u % 2)-score(block, square)
+
+
 def applies(ns):
     """The graph tests in jones-forest-neighborhoods.md and jones-wheel-blocks.md."""
     if two_trees["locally_forest"](ns):
@@ -200,14 +214,7 @@ def applies(ns):
         q = sum((l := len(ns[i] & ns[j]))*(l-1)//2 for i, j in index)
         return score(ns, 60) < 48+6*t+30*q
     assert rank == t
-    for edges in triangle_pieces(ns):
-        if len(edges) < 4:
-            continue
-        relabel = {v: i for i, v in enumerate(sorted(set().union(*edges)))}
-        block = graph([(relabel[u], relabel[v]) for u, v in edges], len(relabel))
-        if score(block, 96) > 0:
-            return False
-    return True
+    return all(gain >= 0 for _, gain in block_savings(ns, 96))
 
 
 def prepare(word, signs, info, overlaps=None, reduction=None):

@@ -130,7 +130,9 @@ def detect(word, signs, info):
             result["exceptional_pair"] = (info["pairs"]+twins)[x.index(3)]
         else:
             result["exceptional_star"] = True
-        assert 3*fifth-19*fourth <= 3*(8*t-82)
+        ns = many["graph"](enlarged[0], len(labels))
+        loss = sum(26*f+gain for f, gain in many["block_savings"](ns, 90))
+        assert 3*fifth-19*fourth <= 3*(8*t-82-loss)
     if fourth or fifth:
         return dict(result, result="Jones differs from one", order=4 if fourth else 5,
                     coefficient=fourth or fifth)

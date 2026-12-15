@@ -20,6 +20,8 @@ through fourteen triangles, some coefficient of
 \(V(e^h)-1\) through degree five is nonzero. The same
 [fifteen-triangle example](jones-triangle-tree.md#fifteen-triangles-suffice-for-cancellation)
 has no induced cycle longer than a triangle.
+With a wheel present and connected interlacement, the
+[bound improves to thirty-six triangles](#how-many-triangles-are-needed-with-a-wheel).
 
 This handles four-spoke wheels, including many in the
 same block. For example start with a four-spoke wheel
@@ -77,8 +79,16 @@ suffice on this summand.
 
 * If \(\rho\ge t+2\) no further test is required.
 * If \(\rho=t+1\) require \(R_{60}<48+6t+30q\).
-* If \(\rho=t\) require \(R_{96}\le0\) in **each**
-  block, counting only the vertices and edges there.
+* If \(\rho=t\) use the following test in **each**
+  block \(Q\), with \(s\) triangles on \(n\) vertices.
+  Set
+  \[
+       u=s-n+2,\qquad
+       L(u)=13\lfloor u/2\rfloor+30(u\bmod 2).
+  \]
+  Require \(R_{96}(Q)\le L(u)\). We will see that
+  \(u\) is the sum of the cycle ranks of the neighborhoods
+  in this block. In particular it is nonnegative.
 
 A block means a maximal 2-connected subgraph or a
 bridge. Each square with a common neighbor gives a
@@ -178,9 +188,10 @@ with the following changes.
   \(ij\). This preserves independence and creates
   no induced squares or pentagons. Any new terms in
   the five-vertex table are nonpositive. If it
-  enlarges a block, its \(R_{96}\) therefore still
-  meets the required bound. The possible subtracted
-  label is on \(ij\) alone. Here \(r_o=2\) is at the
+  enlarges a block, \(s,n\) both increase by one so
+  the required bound on \(R_{96}\) still holds. The
+  possible subtracted label is on \(ij\) alone.
+  Here \(r_o=2\) is at the
   new tip, which lies on no induced square. Even if
   the length of \(ij\) is \(-1\), (1) is at most 63.
 
@@ -225,12 +236,32 @@ follows by walking in its neighborhood, and edges
 of the block connect these walks. Thus in a block
 of \(s\) triangles there are at least \(s-1\) diamonds.
 
+More precisely, if \(m\) counts the block edges,
+then \(m=n+s-1\). With \(m_e\) the number of triangles
+on edge \(e\), we have for a block with triangles
+\[
+       \sum_e\binom{m_e}2 \ge \sum_e(m_e-1)
+                           =3s-m=s-1+u .
+\]
+The sum of neighborhood ranks in this block is
+\(3s-2m+n=u\) by connectivity of the neighborhoods.
+For a bridge \(u=0\). Since \(L(u)\le30u\), the
+additional \(u\) diamonds cover \(R_{60}(Q)\)
+whenever the block meets the lower rank test.
+
 In the case of a redundant link remove the interior
 of a path on the cycle of links. The path has length
 two with nonadjacent endpoints, or length three.
 The rest is a connected graph with a triangle basis
-whose blocks satisfy \(R_{96}\le0\). It contributes
-at most zero to \(R_{60}\). For the
+whose blocks meet the lower rank test. Write
+\(R_{\rm new}\) for the part of \(R_{60}\) involving
+at least one of the removed vertices. We may use
+\(R_{\rm new}\) in place of \(R_{60}\) in (3) if
+we replace \(q\) there by
+\(\sum_{Q:\,s\ge1}(s-1)\), by the preceding count.
+This sum is at least one since we started with
+shared edges, and we may still retain all the length
+savings. For the
 [case of two missing edges](jones-pair-components.md#two-missing-edges)
 we choose one of the two new paths. There is only
 one new hole, the pentagon running along both paths
@@ -286,9 +317,9 @@ of (1), since \(ux,xv\) then have positive lengths.
 The second part costs at most 24 for each nonadjacent
 pair of common neighbors. We therefore have
 \[
-           R_{60}-H+C\le 60c-36\binom c2+30P\le84+30P .          \tag{5}
+           R_{\rm new}-H+C\le 60c-36\binom c2+30P\le84+30P .          \tag{5}
 \]
-If \(P=0\), use \(48+6t+30q\ge90\).
+If \(P=0\), use \(48+6t+30\ge90\).
 
 When \(u,v\) are in one block with \(s\) triangles
 and \(P>0\), count the cycle rank on the union of
@@ -302,8 +333,9 @@ endpoint has degree at least two in the block.
 If \(c>0\), each exclusive side has a vertex and
 needs an edge toward the common part, again at
 least two further edges. Thus \(s\ge c+P+1\),
-and \(q\ge s-1\). If \(c=0\), use \(30P\) in
-(5), and otherwise use \(84+30P\). Both are
+with at least \(s-1\) in the replacement for \(q\).
+If \(c=0\), use \(30P\) in (5), and otherwise
+use \(84+30P\). Both are
 strictly below \(48+6s+30(s-1)\).
 
 In different blocks, take the fixed route through
@@ -337,8 +369,10 @@ Assume the final rank is \(t\). Work within a block
 bounds used in the [2-tree proof](jones-two-tree-blocks.md).
 Here are the changes in the argument. Each induced
 square and each 2-connected selection on five vertices
-lies inside one block. By the test on \(R_{96}\) we
-can drop their **combined** contribution there.
+lies inside one block. By the test on \(R_{96}\)
+their combined contribution is at most \(L(u)\).
+We set this aside until the reuse steps have
+been counted.
 
 Use the same vertex charges with
 \[
@@ -506,6 +540,24 @@ the bounds suffice individually, using \(-33\)
 per ordinary triangle beyond the first and \(-24\)
 in the overlap case.
 
+### Keeping the savings
+
+Relative to the bounds just stated, each type-two
+step saves at least 30 and each pair of types one
+and three saves at least 13. For example in root
+blocks for \(\mathcal E\) those differences are
+\(48-18\) and \(49-36\). The other rows give at
+least as much. Since an initial triangle and all
+the new-vertex steps account for \(n-2\) triangles,
+\[
+                 u=n_1+n_2+n_3=2n_3+n_2 .
+\]
+Consequently the saving is at least
+\(13n_3+30n_2\ge L(u)\). This absorbs all the
+terms set aside from the table and (1), within
+the same block. It is also possible to keep the
+net saving, as we do below for \(\mathcal E\).
+
 ## Completion at the lower rank
 
 We spell out the remaining points needed to carry
@@ -534,13 +586,17 @@ over the proof.
   therefore give \(\mathcal D<0\) in these cases.
 * At \(r_o=2\) without the overlap, let \(f\) count
   triangles beyond the first in each block having
-  triangles. For \(\mathcal E\) we have the original
+  triangles. For \(\mathcal E\) we have the estimate
   \[
-                          \mathcal E\le 8t-82-26f .
+   \mathcal E\le 8t-82-26f+
+            \sum_Q\big(R_{90}(Q)-L(u_Q)\big).                   \tag{8}
   \]
   Indeed the initial triangle gives at most eight
   and additional ones at most \(-18\) on average
-  in each block. When the original graph fails
+  in each block, with the extra saving just proved.
+  The square bound for \(\mathcal E\) uses 90 in
+  place of 96 by (1), so every summand is nonpositive.
+  When the original graph fails
   the forest test we have \(f\ge3\), since a cycle
   in a neighborhood gives at least four triangles
   in one block. The bound is strictly negative
@@ -571,11 +627,46 @@ the original bounds. Hence
 finishing detection.
 
 In particular, for a connected interlacement graph
-failing the forest test but meeting the new tests,
+failing the forest test but meeting the more general
+tests with counts,
 the first five coefficients suffice through **nineteen**
 triangles. In the case where the overlap adds a
 triangle, the strict bound for \(\mathcal D\) is
 independent of the count.
+
+## How many triangles are needed with a wheel?
+
+Under conditions 1–3 of the theorem, with connected
+interlacement and at least one wheel, **vanishing
+through degree five requires at least 37 triangles**.
+More precisely let \(W\) be the number of induced
+four-spoke wheels. With such vanishing we must be
+in (8), and
+\[
+              8t\ge82+26f+102W+\sum_Q L(u_Q).                   \tag{9}
+\]
+Indeed \(s_4\le W\) and \(Y\le-192W\) because
+there are no induced pentagons. Hence \(R_{90}\)
+is at most \(-102W\). All the counts on the right
+of (9) may be taken on the original graph since
+only tree links were added in this case.
+
+By the [two endpoint orders](jones-forest-neighborhoods.md)
+each induced cycle in a neighborhood is a square
+under independence of triangles. The argument applies
+after restricting the two orders to the vertices
+of that cycle. Every cycle is a binary sum of induced
+cycles by splitting along chords. Thus \(W\ge1\)
+and if \(W=1\) there is exactly one unit of cycle
+rank in all the neighborhoods together. Indeed each
+such square identifies its wheel and its unique hub.
+Neighborhood ranks add across blocks, so in this
+case \(\sum_Q L(u_Q)=30\).
+Together with \(f\ge3\), (9) gives
+\(8t\ge82+78+102+30=292\). For \(W\ge2\) even
+\(82+78+204\) suffices. This proves the claimed
+bound. No sharpness is asserted for diagrams with
+a wheel.
 
 ## Example and checks
 
