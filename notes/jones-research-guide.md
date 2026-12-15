@@ -266,6 +266,9 @@ algebraic test still needs a tangle realizing it.
   with mutually noninterlacing outside positives, a fourth-moment
   estimate gives a negative fifth coefficient when the second
   and third vanish and there are at least three pairs.
+  The [leaf recursion](jones-complete-trees.md) allows trees
+  at the vertices of the complete graph, including arbitrarily
+  long chains of interlacing outside positives.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

@@ -5,7 +5,7 @@ from pathlib import Path
 from runpy import run_path
 
 sparse = run_path(str(Path(__file__).with_name("jones-sparse-negative.py")))
-complete = run_path(str(Path(__file__).with_name("jones-complete-pairs.py")))
+trees = run_path(str(Path(__file__).with_name("jones-complete-trees.py")))
 flow = sparse["flow"]
 
 
@@ -124,11 +124,8 @@ def detect(word, signs, info):
                 margins[i] -= loss
                 attachments.append(i)
     result = dict(info, degree_margins=margins)
-    if (gap is not None and n >= 3 and len(info["edges"]) == n*(n-1)//2
-            and outside == isolates):
-        fourth, fifth = complete["coefficients"]([-d//2 for d in info["D"]], neighbors)
-        result.update(result="Jones differs from one", fourth=fourth, fifth=fifth,
-                      order=4 if fourth else 5, coefficient=fourth or fifth)
+    if gap is not None:
+        result.update(trees["detect"](pairs, ns, outside, info, sparse["components"]))
     tied = {i for i, w in enumerate(margins) if w == 0}
     if min(margins) >= 0 and not tied.intersection(attachments):
         # If common isolates add new conflicts, the graph in (4) may
@@ -143,6 +140,9 @@ def detect(word, signs, info):
                 return result
     if n == 4 and len(info["edges"]) == 6 and gap is not None and attachments:
         fourth = four_clique([-d//2 for d in info["D"]], neighbors, attachments)
+        if "fourth" in result:
+            assert result["fourth"] == fourth
+            return result
         return dict(result, result="Jones differs from one", order=4,
                     fourth=fourth, coefficient=fourth)
     return result

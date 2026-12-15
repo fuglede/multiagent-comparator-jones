@@ -21,7 +21,9 @@ on the triangle boundaries. Indeed the triangles at a fixed
 vertex form a basis for the cycle space, by their private
 opposite edges and their count. The [four-clique proof](jones-pair-degree.md)
 also allows the outside positives to interlace one another
-when \(n=4\).
+when \(n=4\). The [tree extension](jones-complete-trees.md)
+allows positive chains of unbounded length at every vertex
+for all \(n\).
 
 The proof uses the symmetry of small sets of nonzero colors.
 After subtracting a reference case the fifth coefficient

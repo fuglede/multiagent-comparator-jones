@@ -11,11 +11,10 @@ from pathlib import Path
 from runpy import run_path
 
 
-def coefficients(x, neighbors):
-    """Equations (2) and (3). neighbors[i] contains outside names seeing pair i."""
+def core_terms(x, neighbors):
+    """Right sides of (2) and (3), also used with different moments on trees."""
     n = len(x)
     assert n >= 3 and len(neighbors) == n
-    assert sum(x) == comb(n, 2) and sum(j*(j-1) for j in x) == 2*comb(n, 3)
     fourth = 6*comb(n+1, 4)-2*(sum(j**3 for j in x)-comb(n, 2)**2)
     fifth = -sum(j**3*(j-1) for j in x)-10*comb(n, 3)-12*comb(n, 4)
     lengths = {}
@@ -33,6 +32,14 @@ def coefficients(x, neighbors):
         fourth += 3*(b-1)
         fifth += (3*(b-1)*(2*(x[i]+x[j]+x[k])-4*n+3)
                   -9*(b*b-1)//4+3*(triple*triple-triple % 2)//2)
+    return fourth, fifth
+
+
+def coefficients(x, neighbors):
+    """Equations (2) and (3). neighbors[i] contains outside names seeing pair i."""
+    n = len(x)
+    assert sum(x) == comb(n, 2) and sum(j*(j-1) for j in x) == 2*comb(n, 3)
+    fourth, fifth = core_terms(x, neighbors)
     # Clear the denominator in (7).
     assert 960*fifth <= (-28*sum(j**4 for j in x)
                          -n*(n-1)*(160*(n-2)*(3*n+1)-120*(2*n-1)-87*n*(n-1))) < 0

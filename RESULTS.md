@@ -185,6 +185,13 @@ The proof uses fourth moments of independent draws of vertices.
 and [a separate character product](scripts/jones-complete-pairs.py)
 confirms both examples.
 
+The [tree extension](notes/jones-complete-trees.md) allows
+interlacing outside positives, including chains of arbitrary
+length attached to the complete graph. It gives exact formulas
+for both coefficients under the two low-order equations.
+A [39-crossing example](scripts/jones-complete-trees.py) with
+an attached square has \(V(e^h)=1-576h^5+O(h^6)\).
+
 The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,
 at most one piece per connected interlacement summand can
