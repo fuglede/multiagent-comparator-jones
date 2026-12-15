@@ -239,7 +239,10 @@ algebraic test still needs a tangle realizing it.
   [region theorem](jones-chord-period.md) identifies cycles
   modulo triangles with the bounded faces outside all chord
   triangles. With one such face the graph has cyclic levels
-  and only periods 7 through 10 remain for detection.
+  with only periods 7 through 10 to study. For period ten,
+  [nested angular intervals](jones-nested-pentagons.md) force
+  two fixed vertices on each family of pentagons and give
+  a strict coefficient bound.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

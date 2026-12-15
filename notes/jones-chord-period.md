@@ -4,7 +4,9 @@ Here is a circle graph method for the
 [remaining atom](jones-clique-separators.md#one-atom-carries-the-excess).
 It gives a common integer length to the induced cycles that survive
 modulo triangles. For the Jones obstruction, with independent
-triangles, only the periods **7, 8, 9 and 10** need further study.
+triangles, this reduces the analysis to periods 7, 8, 9 and 10.
+The [nested pentagon bound](jones-nested-pentagons.md) also
+settles period ten.
 
 The first two results are about circle graphs. They do not assume
 that the circle word is realizable by a plane curve with the given

@@ -296,7 +296,8 @@ def applies(ns, first=None, reduction=None):
             period = chord_period(ns, first)
             if reduction is not None:
                 reduction["chord_period"] = period
-            if period == 6 or period > 10:
+            # Period ten is covered by the nested pentagon estimate.
+            if period == 6 or period >= 10:
                 return True
         atom = excess_atom(ns)
         if two_trees["locally_forest"](atom):

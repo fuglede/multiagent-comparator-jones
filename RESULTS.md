@@ -199,9 +199,13 @@ With independent triangles, the [region theorem](notes/jones-chord-period.md)
 gives a stronger restriction. In the exceptional piece exactly
 one bounded region of the chord arrangement lies outside every
 triangle. All induced cycles enclosing it have the same total
-length using edge weights one and two. Only lengths 7 through
-10 can still matter. The [geometric checks](scripts/jones-chord-period.py)
+length using edge weights one and two.
+The [geometric checks](scripts/jones-chord-period.py)
 compare this length with a spanning tree calculation.
+The [nested pentagon proof](notes/jones-nested-pentagons.md)
+excludes period ten, leaving only 7, 8 and 9. Its
+[92-crossing example](scripts/jones-nested-pentagons.py)
+has two pentagons differing in one chord.
 The main review priorities are the reductions of signed
 diagrams, the Taylor terms for intersecting cycles and
 the determinant argument at a shared vertex. I would
