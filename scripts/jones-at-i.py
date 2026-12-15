@@ -140,11 +140,55 @@ def blocks(graph):
     return parts.values()
 
 
+def incidence(graph):
+    """Return P for subdivisions of series-parallel graphs by two.
+
+    On merging parallel edges the amount added to the expected nullity
+    is the product of their parameters. Series reduction just multiplies.
+    """
+    start = next(iter(graph))
+    color, queue = {start: 0}, [start]
+    for i in queue:
+        for j in graph[i]:
+            if j not in color:
+                color[j] = 1-color[i]
+                queue.append(j)
+    if any(len(graph[v]) != 2 for v in graph if color[v] == 1):
+        if any(len(graph[v]) != 2 for v in graph if color[v] == 0):
+            return None
+        color = {v: 1-c for v, c in color.items()}
+    reduced = {v: {} for v in graph if color[v] == 0}
+
+    def insert(u, v, p):
+        q = reduced[u].get(v, 0)
+        reduced[u][v] = reduced[v][u] = p+q-p*q
+        return p*q
+
+    value = 0
+    for v in graph:
+        if color[v] == 1:
+            value += insert(*graph[v], 2)
+    queue = [v for v in reduced if len(reduced[v]) <= 2]
+    for v in queue:
+        if v not in reduced:
+            continue
+        edges = reduced.pop(v)
+        for w in edges:
+            del reduced[w][v]
+        if len(edges) == 2:
+            (x, p), (y, q) = edges.items()
+            value += insert(x, y, p*q)
+        queue.extend(w for w in edges if len(reduced[w]) <= 2)
+    return None if reduced else value
+
+
 def graph_value(graph):
     """K=P+|V|-|E|, with P additive under joining at vertices."""
     value = len(graph)-sum(map(len, graph.values()))//2
     for part in blocks(graph):
         p = parallel(part)
+        if p is None:
+            p = incidence(part)
         if p is None:
             k = square_value(part)
             if k is None:
@@ -326,12 +370,46 @@ def self_test():
     signs[4:6] = [1, -3]
     data = analyze(word, signs)
     part, = data["components"]
-    assert part == dict(value=1, real=0, imaginary=None,
-                        imaginary_mod=dict(cycles={6: 3, 8: 2}, modulus=64, residue=24))
+    assert part == dict(value=1, real=0, imaginary=24)
     assert data["result"] == "Jones differs from one"
     omega, totals = base["reduced_data"](word, signs)
     graph = dict(enumerate(base["pairing_graph"](omega, totals)))
-    assert rank_check(graph) % 64 == 24
+    assert rank_check(graph) == 24
+    assert congruence(graph) == dict(cycles={6: 3, 8: 2}, modulus=64, residue=24)
+    # One triangle and a square. The two shortest cycles contribute
+    # 8+16, their union contributes -32.
+    edges = [(i, (i+1) % 5, 1) for i in range(5)]+[(0, 2, 1)]
+    word, signs = moments["polygon"](5, edges, 1)
+    omega, totals = base["reduced_data"](word, signs)
+    graph = dict(enumerate(base["pairing_graph"](omega, totals)))
+    assert incidence(graph) == -8 and rank_check(graph) == -36
+    # A zigzag of t triangles. Attach pairs of leaves, keeping exactly
+    # two odd vertices, until the imaginary derivative vanishes.
+    for t in (4, 6, 8):
+        edges = [(x, y) for x in range(t+2) for y in (x+1, x+2) if y < t+2]
+        u, v, w = 1, 0, 2
+        f = 2*(3*t+2-2*(-2)**t)//9
+        for i in range((t-f)//2):
+            a = t+2+2*i
+            edges.extend([(u, a), (v, a), (w, a+1), (v, a+1)])
+            u, v, w = w, a+1, v
+        n = a+2
+        graph = [set() for _ in range(n+len(edges))]
+        for j, (x, y) in enumerate(edges, n):
+            graph[j].update([x, y])
+            graph[x].add(j)
+            graph[y].add(j)
+        assert [x for x in range(n) if len(graph[x]) % 2] == sorted([u, t])
+        weights = [1]*len(graph)
+        weights[u] = -1
+        assert component(graph, weights, range(len(graph))) == dict(value=1, real=0, imaginary=0)
+        assert sum(weights[x]+weights[y] for x, y in edges) > 0
+    # Neither part of the cube has degree two. Use the congruence.
+    cube = [{i ^ d for d in (1, 2, 4)} for i in range(8)]
+    data = component(cube, [1]*8, range(8))
+    assert data["imaginary"] is None
+    assert data["imaginary_mod"] == dict(cycles={4: 6}, modulus=16, residue=8)
+    rank_check(dict(enumerate(cube)))
     chords = cycle["sq"]["cycle"](list(range(8)))
     for weights in [[1]*8, [-1, 2, 1, 1]*2, [1, 1, 3, -1, 2, 3, 2, 1]]:
         word, signs = moments["twist_word"](chords, weights)
@@ -344,7 +422,7 @@ def self_test():
         r = len(triples)
         if all(n % 2 for n, p, q in triples):
             assert abs(im) >= 2**(r//2+1)-2*r
-    print("Verified the derivative at i, short-cycle congruence and sharpness on parallel paths.")
+    print("Verified the derivative at i, short cycles, parallel paths and polygon dissections.")
 
 
 if __name__ == "__main__":

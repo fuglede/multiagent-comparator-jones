@@ -306,6 +306,16 @@ to equal \(\sum_{|C|<3g}2^{|C|/2}\) modulo \(2^{\lceil3g/2\rceil}\)
 if Jones is one. The sum is over simple cycles and can be
 computed in polynomial time.
 
+On the [incidence graph of a polygon dissection](notes/jones-polygon.md)
+either an **odd number of bounded faces** or **at most one
+triangular end face** suffices for detection. A triangular end
+face shares only one edge with the other bounded faces.
+The signs on both sides are arbitrary. [Lean](Proofs/JonesPolygon.lean)
+proves the bounds for the recursive sums on face trees.
+The derivation from the Jones polynomial is a paper proof.
+The same method gives examples with both parts of the
+derivative zero outside these hypotheses.
+
 For even totals the [first four Jones moments](notes/jones-four-moments.md)
 give a second test with **overlapping circuits**. When one
 side is positive, the other side represents paths in a tree

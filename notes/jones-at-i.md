@@ -33,6 +33,9 @@ is at least \(2^{l+1}-4l\).
 For arbitrary graphs with cycles a [sharp congruence](#a-short-cycle-congruence-for-every-bipartite-graph)
 uses just degrees and counts of cycles shorter than one and
 a half times the girth.
+The [incidence graph formula](jones-polygon.md) gives
+detection for every polygon dissection with an odd number
+of bounded faces, or with at most one triangular end face.
 
 ## The two parts of the derivative
 
@@ -417,8 +420,9 @@ cycles of a spanning forest to find blocks. It merges the
 edges of each fundamental cycle. A simple cycle cannot cross
 the resulting partition because it is a binary sum of
 fundamental cycles and is minimal on its support. Within
-a block the checker tries the parallel-path formula, then
-the cactus formula, then removal of private squares. It
+a block the checker tries the parallel-path formula, the
+[series and parallel rules](jones-polygon.md#computing-the-formula-on-knot-diagrams)
+for incidence graphs, the cactus formula and removal of private squares. It
 recognizes only some presentations of (7), protecting a
 marked edge from later removals. When needed it tries again
 after deleting twins and isolates. An unrecognized imaginary

@@ -93,6 +93,9 @@ algebraic test still needs a tangle realizing it.
   parallel paths and squares attached to cacti. A sharp
   congruence for arbitrary graphs uses cycles shorter than
   one and a half times the girth.
+  For [polygon dissections](jones-polygon.md) the exact
+  recursion on faces gives detection under either of two
+  conditions on the dissection, with either sign at every vertex.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires
