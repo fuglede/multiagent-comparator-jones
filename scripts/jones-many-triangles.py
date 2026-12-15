@@ -60,6 +60,7 @@ def coefficients(edges, sets, x, correction=0):
     # One value x=3 replaces three scalar factors at x=2.
     fourth, fifth = (-12, -102) if 3 in x else (0, 0)
     z = e = 0
+    long_edge_gain = 0
     for tri in triangles:
         w = sum(marks[i] for i in tri)
         k = triples[tuple(sorted(tri))]
@@ -82,8 +83,10 @@ def coefficients(edges, sets, x, correction=0):
             cost = 3*(a*a-1)//4
             fourth += cost
             fifth += (2-a+2*(marks[i]+marks[j]))*cost
+            long_edge_gain += (4+a-2*(marks[i]+marks[j]))*cost
             if inside:
                 fifth -= 8*cost//3
+                long_edge_gain += 8*cost//3
     fifth += 12*sum(B[i]+sum(marks[j]**2 for j in ns[i])-(B[i]-v)**2
                     for i, v in enumerate(d))
     if not upper:
@@ -100,13 +103,13 @@ def coefficients(edges, sets, x, correction=0):
     p = sum(marks[i] for i in B)
     L = sum(min(B[i], d[i]) for i in B)
     assert L <= min(3*t, z+2*t-p+min(e, p))
-    R = fifth_cycles-6*fourth_cycles
+    R = fifth_cycles-6*fourth_cycles-long_edge_gain
     assert fifth-6*fourth <= -66*t-12*z+24*L-12*e+R < 0
     return fourth, fifth
 
 
 def prepare(word, signs, info):
-    """Absorb outside components meeting just one pair as extra leaves."""
+    """Absorb small outside components as leaves or paths of length three."""
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
@@ -122,11 +125,22 @@ def prepare(word, signs, info):
     sets = []
     for block in blocks:
         if len(block) == 1:
-            sets.append(support[next(iter(block))])
+            s = support[next(iter(block))]
+            if len(s) > 1:  # singleton labels already contribute to D
+                sets.append(s)
             continue
-        parents = set().union(*(support[j] for j in block))
-        if len(parents) != 1:
+        if any(len(support[j]) > 1 for j in block):
             return None
+        parents = set().union(*(support[j] for j in block))
+        if len(parents) == 2:
+            i, j = sorted(parents)
+            p = len(x)
+            assert len(block) == 4
+            assert all((v in ns[u]) == (support[u] != support[v])
+                       for u, v in combinations(block, 2))
+            edges.extend([(i, p), (p, p+1), (j, p+1)])
+            x.extend([2, 2])
+            continue
         i, = parents
         attached = {j for j in block if support[j]}
         assert len(block) in (3, 4) and len(attached) in (2, 3)

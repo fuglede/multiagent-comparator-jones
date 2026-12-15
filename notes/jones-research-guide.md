@@ -190,6 +190,12 @@ algebraic test still needs a tangle realizing it.
   branch contributions to the fifth-order bound. This
   proves detection for all triangle counts under the
   same hypotheses.
+  The [component argument](jones-pair-components.md)
+  removes connectivity and allows a square of outside
+  positives to join two pairs. Its hypotheses can be
+  checked before erasure. In particular with independent
+  outside positives it suffices that the graph on pairs
+  have no two triangles sharing an edge.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

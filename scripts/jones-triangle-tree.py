@@ -16,26 +16,42 @@ sparse = many["sparse"]
 
 
 def promote(edges, sets, x):
-    """Replace each two copies of a missing edge by a path via a mark.
-
-    Only used with G connected or all sets of size at most two.
-    """
+    """Join components via paths and stars, with a possible triple correction."""
     es = set(edges)
     missing = Counter()
     retained = []
-    correction = 0
+    triples = Counter()
     for s in sets:
         pairs = set(combinations(sorted(s), 2))
         absent = pairs-es
         if not absent:
             retained.append(s)
             continue
-        assert len(absent) == 1
+        assert len(s) <= 3
         missing.update(absent)
         if len(s) == 3:
-            correction = 6
+            triples[tuple(sorted(s))] += 1
             retained.extend(sorted(pairs-absent))
     edges, x = edges[:], x[:]
+    correction = 0
+    if triples:
+        (s, k), = triples.items()
+        assert k in (1, 2)
+        pairs = set(combinations(s, 2))
+        present = pairs & es
+        if not present:
+            # One copy would give all seven nonzero columns on three rows.
+            assert k == 2
+            edges.extend((i, len(x)) for i in s)
+            x.append(3)
+            missing.subtract({edge: 2 for edge in pairs})
+        elif len(present) == 1:
+            (v, w), = present
+            ns = many["graph"](edges, len(x))
+            a = sum(v in label and w in label for label in retained)
+            correction = 3*k*(a-1)+6*k*len(ns[v] & ns[w])
+        else:
+            correction = 6
     for (i, j), count in missing.items():
         assert count % 2 == 0
         for _ in range(count//2):
@@ -45,7 +61,7 @@ def promote(edges, sets, x):
 
 
 def detect(word, signs, info):
-    """Called for several triangles on a reduced summand with c2=c3=0."""
+    """Called for a connected interlacement graph with triangles and c2=c3=0."""
     t = info["triangles"]
     connected = info["cycle_rank"] == len(info["edges"])-len(info["pairs"])+1
     if connected and info["cycle_rank"] == t+1:
@@ -54,21 +70,25 @@ def detect(word, signs, info):
     if data is None:
         return info
     edges, sets, x = data
-    if not connected and any(len(s) > 2 for s in sets):
-        return info
     enlarged = promote(edges, sets, x)
     fourth, fifth = many["coefficients"](*enlarged)
+    labels = enlarged[2]
+    new_paths = len(edges)-len(info["edges"])-(len(x)-len(info["pairs"]))
     result = dict(info, fourth=fourth, fifth=fifth,
-                  extra_leaves=len(x)-len(info["pairs"]), new_marks=len(enlarged[2])-len(x))
-    if 3 in x:
-        result["exceptional_pair"] = info["pairs"][x.index(3)]
+                  extra_leaves=len(x)-len(info["pairs"])-2*new_paths, extra_paths=new_paths,
+                  new_marks=labels[len(x):].count(2))
+    if 3 in labels:
+        if 3 in x:
+            result["exceptional_pair"] = info["pairs"][x.index(3)]
+        else:
+            result["exceptional_star"] = True
         assert 3*fifth-19*fourth <= 3*(8*t-82)
     if fourth or fifth:
         return dict(result, result="Jones differs from one", order=4 if fourth else 5,
                     coefficient=fourth or fifth)
-    assert 3 in x and t >= 15 and not enlarged[3]
-    blocks = rooted_blocks(enlarged[0], len(enlarged[2]), x.index(3))
-    certificate = determinant["bounds"](blocks, enlarged[1], enlarged[2], 0)
+    assert 3 in labels and t >= 15 and not enlarged[3]
+    blocks = rooted_blocks(enlarged[0], len(labels), labels.index(3))
+    certificate = determinant["bounds"](blocks, enlarged[1], labels, 0)
     assert certificate["divisors"]
     result["determinant_divisors"] = certificate["divisors"]
     poly = polynomial(*enlarged[:3])

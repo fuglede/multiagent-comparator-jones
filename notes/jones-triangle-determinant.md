@@ -22,6 +22,10 @@ degree five at one together with the determinant suffice.
 The connected case includes arbitrary independent \(J\)
 and a connected graph on pairs with arbitrarily many
 triangles through one vertex.
+The [component argument](jones-pair-components.md)
+removes the restriction on disconnected graphs and
+includes a square in \(J\) meeting two pairs at disjoint
+subsets of its vertices.
 
 Use this on [reduced summands](jones-sparse-negative.md#the-remaining-graphs).
 The [triangle-free theorem](jones-sparse-cycles.md) detects

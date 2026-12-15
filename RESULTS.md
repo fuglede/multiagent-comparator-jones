@@ -132,6 +132,18 @@ one, on each connected summand the graph on pairs has
 [at most one more independent cycle than triangles](notes/jones-positive-comparison.md#a-cycle-rank-obstruction).
 The proof also bounds the number of negative crossings per pair.
 
+The [component argument](notes/jones-pair-components.md)
+proves **Jones detection for edge-disjoint triangles** if
+the graph on outside positive crossings has components
+of size at most four and each nonisolated outside crossing
+meets at most one pair. This includes independent outside
+positives, with no restriction on how many pairs each
+can meet. There is no connectivity assumption on the
+graph on pairs. The proof combines determinant divisibility
+with the Taylor coefficients described below and handles
+the connectors between components by exact sums and
+one local correction.
+
 The [cycle calculation](notes/jones-sparse-cycles.md) and
 [one-triangle theorem](notes/jones-sparse-triangle.md)
 **prove detection if the graph on pairs has at most one

@@ -70,6 +70,7 @@ def analyze(word, signs):
            for i, s in enumerate(signs)):
         raise ValueError("each negative crossing must meet exactly two positives and no negatives")
     original = len(signs)
+    original_word, original_signs, original_ns = word, signs, ns
     while True:
         rows = flow["interlacement"](word)
         keep = set(range(len(signs)))
@@ -94,6 +95,17 @@ def analyze(word, signs):
         result = "Jones differs from one"
     elif "inconclusive" in results:
         result = "inconclusive"
+        # Erasing a last negative can leave two new outside vertices.
+        # Keep the original pairs with signed lengths for an additional test.
+        if original != len(signs):
+            for block in sparse["components"](range(original), original_ns):
+                w, s = restrict(original_word, original_signs, block)
+                info = sparse["analyze"](w, s)
+                if info["triangles"] and not (info["v2"] or info["v3"]):
+                    proof = tree["detect"](w, s, info)
+                    if proof["result"] == "Jones differs from one":
+                        return dict(result=proof["result"], erased=original-len(signs),
+                                    summands=pieces, before_erasure=proof)
     return dict(result=result, erased=original-len(signs), summands=pieces)
 
 
