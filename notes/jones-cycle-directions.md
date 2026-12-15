@@ -32,6 +32,9 @@ of the moving labels cannot occur as the set of odd rates.
 Together with the fourth-root argument this forces at
 least **\(g+2\) independent equations among the moving
 totals alone** for a diagram of genus \(g>0\).
+The [hyperplane extension](jones-cycle-hyperplane.md) lets
+the directions miss one dimension of the cycle space and
+raises the bound to \(g+3\).
 
 ## A binary formulation
 

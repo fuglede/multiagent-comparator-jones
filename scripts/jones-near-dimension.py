@@ -76,7 +76,7 @@ def check(rows, directions=None):
     if max(blocks) <= 4:
         info["spanning_families"] = "excluded in every dimension"
     else:
-        info["spanning_families"] = f"codimension at least {g+2} among moving totals"
+        info["spanning_families"] = f"codimension at least {g+3} among moving totals"
     if directions is None:
         return info
     if not isinstance(directions, list) or not all(
@@ -97,15 +97,16 @@ def check(rows, directions=None):
     k = rank(patterns)
     h = len({patterns[i] for i in active}-{0})
     b = len(active)-len(label_basis)
-    info.update(k=k, h=h, moving_codimension=b)
+    missing = b+k-2*g
+    info.update(k=k, h=h, moving_codimension=b, missing_cycle_dimensions=missing)
     reasons = []
     if max(blocks) <= 4:
         reasons.append("all reliability factors have rank at most four")
     if k > g or h >= b:
         reasons.append("isotropy or the strict bound on distinct nonzero restrictions fails")
-    if b+k == 2*g:
-        reasons.append("directions include the entire binary cycle space")
-    if b < g+2:
+    if missing <= 1:
+        reasons.append("directions miss at most one dimension of the binary cycle space")
+    if b < g+3:
         reasons.append("too few equations among the moving totals")
     if k == g and b < h+3:
         reasons.append("maximal parity rank requires three further equations")
@@ -147,7 +148,10 @@ def self_test():
 
     one = example(2, [1]*3, [[1]*3])
     assert one["k"] == one["h"] == 0 and not one["nilpotent"]
-    assert any("cycle space" in s for s in one["reasons"])
+    assert one["missing_cycle_dimensions"] == 0
+    hyperplane = example(2, [1]*3, [[1, 2, 1]])
+    assert hyperplane["missing_cycle_dimensions"] == 1
+    assert any("cycle space" in s for s in hyperplane["reasons"])
     two = example(3, [1, 2, -1, 2], [[2, 2, 0, 0]])
     assert two["k"] == two["h"] == 1 and two["nilpotent"]
     assert any("maximal parity" in s for s in two["reasons"])

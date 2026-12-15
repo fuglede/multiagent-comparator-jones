@@ -27,6 +27,9 @@ extends the exclusion of spanning lines through genus four.
 In several parameters the [cycle space theorem](jones-cycle-directions.md)
 excludes all spanning families whose rates are independent
 outside every spanning tree of the moving graph.
+The [hyperplane extension](jones-cycle-hyperplane.md)
+also applies whenever the possible vectors of rate parities
+miss at most one dimension of the cycle space.
 
 ## The graph of active labels
 

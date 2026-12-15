@@ -50,7 +50,7 @@ geometric cancellation.
 
 For families moving a spanning set of labels, the
 [codimension gap](jones-near-dimension.md) lowers the bound
-to \(c-g-2\) in positive genus. There are at least \(g+2\)
+to \(c-g-3\) in positive genus. There are at least \(g+3\)
 independent rational equations among the moving totals alone.
 
 ### Consequences

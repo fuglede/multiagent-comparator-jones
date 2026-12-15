@@ -12,26 +12,21 @@ Jones-one identity would give a
 
 **Theorem (paper).** Suppose a fixed Jones polynomial occurs
 on a spanning affine family. Then **among the moving
-totals alone** there are at least \(g+2\) independent
+totals alone** there are at least \(g+3\) independent
 rational affine equations. In particular, if \(p\) distinct
-labels move, the projected dimension is at most \(p-g-2\)
+labels move, the projected dimension is at most \(p-g-3\)
 and the dimension in all crossing coordinates is at most
-\(c-g-2\).
+\(c-g-3\).
 
 The [sharp dimension bound](jones-maximal-dimension.md) for
 arbitrary families is \(c-g\). The extra gap for spanning
-families comes from two independent arguments. At the fourth
-root of unity the Gauss sum factors on certain binary cosets.
-At the determinant evaluation the [cycle space test](jones-cycle-directions.md)
-excludes the remaining parity rank. The proof does not assume
+families comes from two arguments. At the fourth root of
+unity the [paired terms of a Gauss sum](jones-maximal-parity.md)
+give the bound at maximal binary rank. At the determinant
+evaluation the [cycle hyperplane test](jones-cycle-hyperplane.md)
+handles all smaller ranks. The proof does not assume
 that the target polynomial is one. Smaller spanning families
 remain a possible route to a counterexample.
-
-The [paired sign argument](jones-maximal-parity.md) sharpens
-this when the direction image modulo two has dimension \(g\).
-In that case there are at least \(h+3\ge g+3\) equations,
-where \(h\) counts the distinct nonzero restrictions below.
-At \(b=g+2\) it follows that \(k=g-1\).
 
 There is also a [genus-four corollary](#the-opposite-smoothing)
 for diagrams in which the state opposite to the oriented
@@ -96,8 +91,9 @@ Putting the bounds together gives
 \[
                         2g-b<k\le h<b,\qquad k\le g .
 \]
-Thus \(b\ge g+1\). If \(b=g+1\) then \(k=h=g\).
-We exclude that case next.
+Thus \(b\ge g+1\). First we give a shorter argument for
+\(b\ge g+2\), using a product when \(k=h=g\). Then we
+combine the two extensions to prove the stated bound.
 
 ## A product on each coset at the fourth root
 
@@ -176,9 +172,22 @@ arrow within \(T\) is the cycle arrow, since any other
 would shorten the cycle. This includes cycles of length
 one and two. Thus at each \(j\in T\) the labels of
 \(C_j\) disagree on \(u_T\), a contradiction. This proves
-\(b\ge g+2\). The dimension bound in all crossing coordinates
-follows since the kernel of projection onto the moving
-totals has dimension \(c-p\).
+\(b\ge g+2\).
+
+## The third equation beyond the genus bound
+
+The [cycle hyperplane theorem](jones-cycle-hyperplane.md)
+strengthens \(2g-b<k\) to \(2g+2\le b+k\). Indeed the
+cycle space has dimension \(p-2g\) and its intersection
+with \(L\) has dimension \(p-b-k\). Missing at most one
+dimension would give nonzero reliability.
+
+If \(k<g\), this already gives \(b\ge g+3\). If \(k=g\),
+the [paired character argument](jones-maximal-parity.md)
+gives \(b\ge h+3\ge g+3\) even if the characters have
+dependencies. This proves the theorem. The bound in all
+crossing coordinates follows since the kernel of projection
+onto the moving totals has dimension \(c-p\).
 
 ## The opposite smoothing
 

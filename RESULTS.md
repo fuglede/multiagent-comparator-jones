@@ -132,14 +132,12 @@ sum to zero. A [checker](scripts/jones-maximal-dimension.py)
 decides constancy for a proposed family in this dimension.
 
 When the moving labels span all \(2g\) binary dimensions,
-[the upper bound drops to \(c-g-2\)](notes/jones-near-dimension.md).
-In fact there must be at least \(g+2\) independent equations
+[the upper bound drops to \(c-g-3\)](notes/jones-near-dimension.md).
+In fact there must be at least \(g+3\) independent equations
 among the moving totals alone. The extra gap uses a
-[nonvanishing theorem for graph reliability](notes/jones-cycle-directions.md)
-and a [Gauss sum calculation](notes/jones-near-dimension.md#a-product-on-each-coset-at-the-fourth-root)
-at the fourth root of unity. When the binary image of the
-directions has dimension \(g\), [a pairing argument](notes/jones-maximal-parity.md)
-forces at least \(g+3\) equations. With one circle in the opposite
+[nonvanishing theorem for graph reliability](notes/jones-cycle-hyperplane.md)
+and a [pairing argument in a Gauss sum](notes/jones-maximal-parity.md)
+at the fourth root of unity. With one circle in the opposite
 smoothing, the proof excludes spanning constant lines through
 genus four.
 
@@ -149,6 +147,8 @@ the determinant at \(-1\). [Lean](Proofs/JonesMaximalDimension.lean)
 checks character independence and portions of the linear algebra.
 A [second Lean file](Proofs/JonesNearDimension.lean) checks
 the dimension count and parts of the Gauss sum calculation.
+The [cycle space file](Proofs/JonesCycleHyperplane.lean) checks
+the local pole algebra and the final dimension implication.
 The main points for review are the two specialized state sums
 and the passage from the resulting groups to geometric cancellations.
 

@@ -18,6 +18,8 @@ In particular at \(b=g+2\) the only remaining possibility
 is \(k=g-1\). In this last case \(L\) meets the cycle space
 of the moving graph in a hyperplane, since its intersection
 has dimension \(p-b-k=p-2g-1\).
+The [cycle hyperplane theorem](jones-cycle-hyperplane.md)
+excludes that possibility, so \(b\ge g+3\) in all cases.
 
 The proof uses the mean squared distance between paired sign
 vectors. This handles linear dependencies among the \(\phi\)'s,
