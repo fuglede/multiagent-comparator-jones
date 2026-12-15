@@ -22,6 +22,10 @@ specializations as in [HOMFLY reconstruction](jones-homfly-lift.md).
 Everything here follows from the ordinary binary Jones formula.
 We do not need to identify the expression with a link invariant
 away from the two specializations.
+The [common-divisor argument](jones-common-divisor.md)
+extends the lift to dependent labels when the complementary
+smoothing has one circle, giving a factor of degree \(d+1\)
+for a common divisor \(d\ge2\) of the signed totals.
 
 ## A formal lift of the ordinary Jones expression
 

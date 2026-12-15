@@ -23,6 +23,9 @@ unsigned support and signed totals. For example, on a repeated
 braid projection of arbitrary width it gives a lower bound of
 \(4^g\) for certain twists of either sign. No knot recognition
 or search over parameters enters the argument.
+When the totals have a [common divisor](jones-common-divisor.md),
+the same tree representation gives vanishing trace tests for
+Jones one, including for knots of determinant one.
 
 ## Construction from the crossing word
 

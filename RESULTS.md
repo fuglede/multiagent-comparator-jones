@@ -249,6 +249,16 @@ give an [exponential bound on repeated braid projections](notes/jones-checkerboa
 with twists of arbitrary sign, absolute length one in the
 last round and sufficiently large absolute lengths elsewhere.
 
+For individual diagrams where the signed totals share a divisor
+\(d\ge2\), the [common-divisor theorem](notes/jones-common-divisor.md)
+gives **\(d-1\) vanishing traces** required by Jones one. When
+the opposite smoothing has multiple circles, even determinant one
+is impossible. In the one-circle case, \(d\ge3\) and a single
+sign on one side of the checkerboard tree's bipartite graph
+suffice for detection in every genus. The other side may have
+arbitrary signs. The first trace already distinguishes a
+[family with determinant one](notes/jones-common-divisor.md#a-determinant-one-family).
+
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used

@@ -66,6 +66,10 @@ algebraic test still needs a tangle realizing it.
   signed value at \(-1\) as a \(2g\)-row determinant from
   the crossing word alone. It yields local inequalities on
   twist lengths that also work for dependent labels.
+  A [common divisor](jones-common-divisor.md) \(d\ge2\) of
+  the totals gives \(d-1\) vanishing trace conditions for Jones
+  one, or excludes determinant one outright if the opposite
+  smoothing has more than one circle.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires
