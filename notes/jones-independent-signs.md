@@ -22,6 +22,8 @@ give detection through genus six even for indefinite blocks.
 When both blocks are Gram matrices of integral vectors, the
 [sum of squares argument](jones-independent-squares.md)
 excludes determinant one in every genus.
+An [integral lift](jones-checkerboard-lift.md) extends the
+determinant formula to dependent labels.
 
 The method compares two features of that graph. A Laurent
 coefficient near one end sees the labels of just one sign

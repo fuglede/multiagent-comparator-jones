@@ -62,6 +62,10 @@ algebraic test still needs a tangle realizing it.
   The [subspace expansion](jones-subspace.md)
   gives closed coefficients, a genus bound on isolated
   solutions and a necessary even multiplicity test for families.
+  The [integral lift](jones-checkerboard-lift.md) gives the
+  signed value at \(-1\) as a \(2g\)-row determinant from
+  the crossing word alone. It yields local inequalities on
+  twist lengths that also work for dependent labels.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

@@ -26,6 +26,9 @@ combinatorial interpretation. This gives another way to approach
 [the twist loci](jones-twist-loci.md), including individual
 Jones-one points. A [second formula](jones-subspace.md) gives
 explicit coefficients by summing over binary subspaces.
+An [integral lift](jones-checkerboard-lift.md) recovers the
+signed evaluation at \(-1\) from a \(2g\)-row determinant
+directly from the crossing word, even for dependent labels.
 
 The use of a signed interlacement graph for the Jones polynomial
 has precedent in [Traldi and Zulli](https://arxiv.org/abs/0808.3392)

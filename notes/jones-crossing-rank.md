@@ -43,6 +43,10 @@ the general question.
 
 ## A matrix from the oriented smoothings
 
+The [integral lift](jones-checkerboard-lift.md) reduces the
+determinant to \(2g\) coordinates and recovers its entries
+up to signs of coordinates from the binary crossing data.
+
 Use the black checkerboard graph. Let \(B\) be its reduced
 oriented incidence matrix, \(r\) its row count. The diagram
 is connected so \(B\) has rank \(r\). Set

@@ -241,6 +241,14 @@ in every genus and at least six of each through genus ten.
 If the [two sign blocks are positive semidefinite](notes/jones-independent-lattices.md),
 even unimodular lattices force genus at least nine.
 
+For arbitrary diagrams the [integral lift](notes/jones-checkerboard-lift.md)
+recovers a \(2g\)-row determinant for the signed Jones evaluation
+at \(-1\) from the crossing word. The same matrix formula works
+throughout the antiparallel twist family. Its local inequalities
+give an [exponential bound on repeated braid projections](notes/jones-checkerboard-lift.md#a-family-of-arbitrary-width)
+with twists of arbitrary sign, absolute length one in the
+last round and sufficiently large absolute lengths elsewhere.
+
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used
