@@ -114,4 +114,32 @@ theorem shortfall (r e f trace extra : Int) (gap : 2 ≤ e+f)
     (bound : trace ≤ 2*r-e-f) (rest : extra ≤ 1) :
     trace+extra < 2*r := by omega
 
+section Runs
+
+open Lean.Grind
+attribute [local instance] Lean.Grind.Semiring.natCast
+variable {K : Type} [CommRing K]
+
+/-- Action of W T / D at a double tie. -/
+def step (h x : K) (z : K × K) : K × K :=
+  (z.1+h*(1-x)*z.2, x*z.2)
+
+theorem compose (h x y : K) (z : K × K) :
+    step h x (step h y z) = step h (x*y) z := by
+  apply Prod.ext <;> simp only [step] <;> grind
+
+theorem edge (h x : K) :
+    step h x (1, 1) = (1+h*(1-x), x) ∧ step h x (h, -1) = (h*x, -x) := by
+  constructor <;> apply Prod.ext <;> simp only [step] <;> grind
+
+theorem shortRun (r k h : Int) (len : 0 ≤ k)
+    (score : 2*k ≤ h ∧ (k = 0 → h = 0)) :
+    r-1+h ≠ r := by omega
+
+theorem margin (r m e f low : Int) (active : 1 ≤ e+f)
+    (removed : 1 ≤ m) (bound : low ≤ 2*(r-m)-e-f+m) :
+    low ≤ 2*r-2 := by omega
+
+end Runs
+
 end Jones.CycleSquares

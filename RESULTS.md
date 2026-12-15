@@ -305,7 +305,10 @@ that the correction has order exactly \(r\).
 A [two-by-two transfer](notes/jones-cycle-squares.md) handles
 all \(3r\) lengths independently on a cycle. Jones one would
 require a triple of signed half-lengths \((a,-a,-b)\) at
-some vertex, up to permutation and negation, with \(0<a\le b\).
+some vertex with unequal private lengths, up to permutation
+and negation, with \(0<a\le b\). In particular detection holds
+for equal private lengths at each vertex, including singular
+determinant blocks.
 
 With [one negative crossing class](notes/jones-one-negative-class.md)
 of size \(b\), the lowest Jones degree is

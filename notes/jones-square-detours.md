@@ -8,7 +8,10 @@ a cycle the full polynomial has a closed form. The order of
 its first difference from one at \(t=1\) is the cycle length.
 For [independent signed lengths on a cycle](jones-cycle-squares.md),
 comparison of the first two degrees at both ends forces an
-exact tie at some vertex for Jones one.
+exact tie at some vertex with unequal private lengths for
+Jones one. In particular the cycle case with common private
+weight \(b_v\) no longer needs \(b_v+\deg(v)n_v\ne0\) for
+detection.
 
 ## Construction and results
 

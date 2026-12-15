@@ -11,17 +11,18 @@ next edges, respectively. All \(3r\) numbers may be varied
 independently through nonzero integers.
 
 **Theorem (paper).** If the Jones polynomial is one, then
-at some vertex the three half-lengths, up to permutation and
-simultaneous negation, have the form
+at some vertex \(p_i\ne q_i\) and the three half-lengths,
+up to permutation and simultaneous negation, have the form
 \[
                         (a,-a,-b),\qquad 0<a\le b .             \tag{1}
 \]
 In other words, the magnitude of the lone sign must tie the
-smaller magnitude of the other sign. The result uses neither
-uniformity among the private copies nor any nonsingularity
-condition on the integral matrices. For example, it covers
-arbitrary mixtures of triples \((n,-2n,-2n)\), where the
-local matrices in the earlier determinant bound are singular.
+smaller magnitude of the other sign. In particular there is
+**detection whenever the two private lengths agree at each
+vertex**, with no restrictions on signs or sizes. This includes
+mixtures of triples \((n,-2n,-2n)\), where the local matrices
+in the earlier determinant bound are singular, with triples
+\((n,-n,-n)\), where the fourth moment can vanish.
 
 There is also a **one-sided** test below. It allows ties of
 one orientation and sometimes detects a knot even when an
@@ -220,7 +221,71 @@ use \(k^+\ge n+p\) and \(k^-\ge-p-q\). Consequently
        (H^+-L^+)+(H^--L^-)\ \ge\ 2r-(r+2)=r-2>0 .
 \]
 At least one direction passes the one-sided test. This
-proves the theorem.
+proves the theorem when all ties are excluded. We now explain
+why vertices with equal private lengths do not need that
+exclusion.
+
+## Removing runs of equal private lengths at a tie
+
+The only tied triple with \(p=q\) in the current direction
+is \((n,-n,-n)\), \(n>0\). Call this a double tie. Its matrix
+has an exact triangular form. Set
+\[
+     F=1+(D-2)t^{-2n}+t^{-4n},\qquad x=1-F/D .
+\]
+Then
+\[
+     WT/D=\begin{pmatrix}1&h(1-x)\\0&x\end{pmatrix}.
+\]
+These triangular matrices multiply by multiplying their
+parameters \(x\). If the whole cycle consists of double ties,
+\(A=D^r(1+\prod x_i)\) has leading coefficient two, while
+\(L<r\). Thus \(V\ne1\).
+
+Otherwise delete all \(m\) double ties in this direction.
+Between two remaining vertices a run of \(j\) deleted ones
+changes the intervening \(W\) in the trace, after extracting
+\(D^j\), to
+\[
+    \begin{pmatrix}1+h(1-X)& hX\\X&-X\end{pmatrix},
+    \qquad X=\prod_{\text{run}} x_i
+            =1-jt^{-1}+O(t^{-2}) .
+\]
+The four degrees and leading signs are unchanged. Only the
+00 edge entry changes its leading magnitude, to \(1+j\).
+Compute \(H\) on the shortened cycle and add \(m\) for the
+factor \(D^m\). Keep \(L\) from the original triples.
+
+Suppose all remaining vertices are untied. With just one
+remaining vertex, the four additions to \(2w\) after its
+edge penalty are \(0,1,1,[n>0]\). The same maximum argument
+works, but \(H=r\) is impossible. The local maximum contributes
+zero if \(k=0\) and at least two otherwise, whereas \(r-m=1\).
+With two or more remaining vertices the proof of (4) applies
+unchanged, with no weight lost at a deleted vertex since
+its \(k\) is zero.
+
+For (5) again suppose the leading coefficient is one and
+\(H=r\). There is a unique maximum. Every edge representing
+a nonempty run must see at least one incident one bit, since
+otherwise the leading magnitude is greater than one. In that
+maximum the change of edge factors contributes \(-m\) at the
+next degree, and \(D^m\) contributes \(2m\).
+
+Could a change counted in (6) gain a multiplier \(1+j\) on
+an edge? None can expose a new 00 edge. The favorable changes
+from an empty choice or singleton only add bits. The change
+from 11 to 00 requires both neighboring bits to be one.
+All the negative contributions can still be discarded. For
+\(m>0\) there is at least one active bit, so \(e+f\ge1\)
+and the new bound is
+\[
+        [t^{r-1}]A\ \le\ 2(r-m)-e-f+m\ \le\ 2r-2.
+\]
+This proves the same one-sided test after the deletions. The
+comparison of the two ends still works because (4) holds
+with the original \(k_i\). Thus if \(V=1\) there must be
+a tie with unequal private lengths, as claimed.
 
 ## Checks and boundaries
 
@@ -228,7 +293,8 @@ The [script](../scripts/jones-cycle-squares.py) computes (2)
 by matrix multiplication. It can also compute \(H,L\) and
 the signed multiplicity at \(H\) using only integer operations,
 keeping the best score and signed count for each initial and
-current bit. An orientation with ties may have cancellation
+current bit. It first removes runs of double ties.
+An orientation with remaining ties may have cancellation
 at \(H\). Pass a double dash before any negative initial
 entries. The script compares (2) to block contraction at
 cycle lengths four and six and also to the direct binary
@@ -247,8 +313,9 @@ In the displayed direction there are no ties, \(H=10\) and
 
 [Lean](../Proofs/JonesCycleSquares.lean) checks the description
 of ties, strict improvement, equality of local bonuses, the
-three bounds in (6), and the arithmetic of the degree and
-coefficient inequalities. The transfer and the passage from
+three bounds in (6), the triangular composition rule and the
+arithmetic of the degree and coefficient inequalities. The
+transfer and the passage from
 local changes to cyclic choices are paper arguments.
 The theorem gives a necessary condition. It makes no claim
 that ties produce a knot with Jones polynomial one.

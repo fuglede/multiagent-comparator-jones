@@ -62,10 +62,18 @@ def local(n, p, q):
 
 
 def endpoint(triples):
-    """Extremal trace exponent and signed multiplicity by a two-state recursion."""
-    r, gain, bonus, extra, tied = len(triples), 0, 0, 0, []
+    """Contract double ties, then compute the highest score and signed multiplicity."""
+    r = len(triples)
+    extra = 2*sum(p+q+max(n, 0) for n, p, q in triples)+r//2+1
+    active = [i for i, (n, p, q) in enumerate(triples) if not (n > 0 and p == q == -n)]
+    removed = r-len(active)
+    if removed == r:
+        return dict(bound=r, coefficient=2, extra=extra, ties=[], removed=r)
+    gain, bonus, tied = 0, 0, []
     paths = {(a, a): (0, 1) for a in range(2)}
-    for i, (n, p, q) in enumerate(triples):
+    for j, i in enumerate(active):
+        n, p, q = triples[i]
+        run = (i-active[j-1]-1) % r
         choices = local(n, p, q)
         k = max(c[2] for c in choices)
         options = [c for c in choices if c[2] == k]
@@ -73,13 +81,14 @@ def endpoint(triples):
             tied.append(i)
         gain += k
         bonus += options[0][3]
-        extra += p+q+max(n, 0)
         new = {}
         for (start, prev), (score, count) in paths.items():
             for a, b, weight, inc in choices:
                 degree = score+2*weight+inc-a*prev
                 key = (start, b)
                 contribution = -count if a*prev else count
+                if not (a or prev):
+                    contribution *= run+1
                 if key not in new or new[key][0] < degree:
                     new[key] = (degree, contribution)
                 elif new[key][0] == degree:
@@ -90,7 +99,7 @@ def endpoint(triples):
     if not tied:
         assert high >= 2*gain and leading != 0
         assert (leading > 0) == ((bonus-high) % 2 == 0)
-    return dict(bound=high, coefficient=leading, extra=2*extra+r//2+1, ties=tied)
+    return dict(bound=high+removed, coefficient=leading, extra=extra, ties=tied, removed=removed)
 
 
 def mirror(triples):
@@ -99,6 +108,11 @@ def mirror(triples):
 
 def self_test():
     samples = [[(1, -1, -1)]*4, [(1, 3, 5)]*4, [(1, -2, -2)]*4,
+               [(1, -1, -1)]*3+[(-1, -1, -1)],
+               [(1, -1, -1)]*3+[(1, 3, 4)],
+               [(1, -1, -1), (2, -1, -3), (1, -2, -2), (1, -2, -2)],
+               [(1, -1, -1), (-2, 4, 4), (3, -3, -3), (-1, 1, 1)],
+               [(1, -1, -1), (-2, -1, -1), (2, -2, -2), (1, -2, -2)],
                [(3, -1, -1), (-4, 1, 1), (1, 1, -2), (-2, -1, 1)],
                [(1, 1, -1), (-1, 1, -1), (-1, 1, -3), (2, -3, -1)],
                [(2, -1, -3), (1, -2, -2), (1, -2, -2)]*2,
@@ -118,9 +132,9 @@ def self_test():
             assert max(extra) == info["extra"]
             assert max(first) <= h and first.get(h, 0) == info["coefficient"]
             if not info["ties"] and info["coefficient"] == 1 and h == len(direction):
-                assert first.get(h-1, 0) < 2*h
+                assert first.get(h-1, 0) <= 2*h-2
     sharp = ([(1, 1, -1)]+[(1, -2, -2)]*4)*2
-    assert endpoint(sharp) == dict(bound=10, coefficient=1, extra=-38, ties=[])
+    assert endpoint(sharp) == dict(bound=10, coefficient=1, extra=-38, ties=[], removed=0)
     first, _ = split(sharp)
     assert first[10] == 1 and first[9] == 18
     value = evaluate(sharp)
