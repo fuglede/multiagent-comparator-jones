@@ -87,6 +87,43 @@ theorem raisedDiagonal :
     longStar 4 2 2 2 = 44 := by
   decide +kernel
 
+/-! Finite bounds in notes/jones-independent-lattices.md. -/
+
+private def factorial : Nat → Nat
+  | 0 => 1
+  | k+1 => (k+1) * factorial k
+
+private def choose (n k : Nat) : Nat :=
+  factorial n / (factorial k * factorial (n-k))
+
+/-- In the range tested, j never exceeds either color size. The
+exception for 7 and 2 uses the separate binary column argument. -/
+def nullBound (m : Nat) : Nat :=
+  let candidates := (List.range (m/2+1)).filter fun j =>
+    decide (4^j ≤ choose (m/2) j * choose ((m+1)/2) j) &&
+      !(m == 7 && j == 2)
+  candidates.foldl Nat.max 0
+
+theorem nullTable :
+    ([4,5,6,7,8,9,10,11,12,13] : List Nat).map nullBound =
+      [1,1,1,1,2,2,3,3,3,4] ∧
+    ([12,13,14,15,16,17,18,19,20,21] : List Nat).map nullBound =
+      [3,4,4,5,5,5,6,6,6,7] := by
+  decide +kernel
+
+theorem lastCounts :
+    (64 : Nat)^14 > 5^36 ∧ 3*5 < 4^2 ∧ 5*(4^4/5) < 4^4 := by
+  decide +kernel
+
+/-- Once the two smallest sums are excluded, the rank congruences
+give the genus bound. -/
+theorem latticeRank (p q g r : Nat) (size : p+q = 2*g)
+    (left : r ≤ p) (right : r ≤ q)
+    (u : (p-r)%8 = 0) (v : (q-r)%8 = 0)
+    (nonzero : p+q ≠ 2*r) (eight : p+q ≠ 2*r+8) :
+    r+8 ≤ g := by
+  omega
+
 theorem exponents (g r n k : Int)
     (rank : n = 2*r+k) :
     (2*g-n)+k-2*g = -2*r := by

@@ -66,6 +66,9 @@ algebraic test still needs a tangle realizing it.
   signed totals rule out Jones one in genera one through five.
   At any positive genus this case requires at least four labels
   of each sign and failure of a positive definite matrix test.
+  For [positive semidefinite blocks](jones-independent-lattices.md)
+  the genus must be at least eight plus the rank of the
+  matrix between the signs, hence at least nine.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The

@@ -15,6 +15,9 @@ leave that genus. At any positive genus we also give a
 determinant criterion and prove that Jones one would require
 at least **four labels of each sign**. A class of size four
 must form a three-leaf star in the graph defined below.
+When both sign blocks are positive semidefinite, the
+[lattice argument](jones-independent-lattices.md) extends
+detection through genus eight.
 
 The method compares two features of that graph. A Laurent
 coefficient near one end sees the labels of just one sign

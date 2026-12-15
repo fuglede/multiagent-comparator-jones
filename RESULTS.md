@@ -263,6 +263,9 @@ through five. At any positive genus, a counterexample
 in this class needs at least four labels of each sign. The
 proof uses two complementary spanning trees to build an integral
 determinant and compares it with the outer Jones coefficients.
+If the [two sign blocks are positive semidefinite](notes/jones-independent-lattices.md),
+even unimodular lattices give a lower bound of nine on
+the genus of such a counterexample.
 In crossing coordinates each [Jones-one affine lattice](notes/jones-crossing-rank.md)
 has codimension at least \(g+|\sigma|/2\) at a knot of signature
 \(\sigma\).
