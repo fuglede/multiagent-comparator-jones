@@ -26,6 +26,12 @@ algebraic test still needs a tangle realizing it.
   counterexample to have at least eight different nonzero
   interlacement rows in every diagram, even after geometric
   erasures. The number of crossings per row is unrestricted.
+* **A sharp dimension theorem for twist families.** For a
+  diagram of genus \(g\) with \(c\) crossings, a constant Jones
+  family of dimension \(c-g\) in the antiparallel twist counts
+  [consists entirely of unknots](jones-maximal-dimension.md).
+  Its \(g\) equations come from successive cancellations of
+  crossings with identical interlacement rows.
 * **A counterexample test for a single polynomial identity.**
   A Jones-one line of antiparallel twist totals that moves
   a spanning set of binary labels gives nontrivial knots at

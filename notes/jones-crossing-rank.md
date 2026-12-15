@@ -41,6 +41,11 @@ twist sizes or the nesting of the diagram. They give no bound
 on how many distinct diagrams one needs to consider to decide
 the general question.
 
+The [equality classification](jones-maximal-dimension.md)
+shows that every constant Jones family of dimension \(c-g\)
+consists entirely of unknots. It gives the defining equations
+from the interlacement matrix.
+
 ## A matrix from the oriented smoothings
 
 The [integral lift](jones-checkerboard-lift.md) reduces the

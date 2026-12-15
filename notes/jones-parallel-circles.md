@@ -253,6 +253,9 @@ is then contained in a finite union of proper affine spaces.
 The argument with a generic direction also shows directly
 that maximal unknot spaces for these sites have this simple
 form. This does not address isolated points.
+At the [dimension bound](jones-maximal-dimension.md), the
+Jones polynomial itself forces the zero sums on disjoint
+subsets, and the geometric reductions always succeed.
 
 ## Fixed examples
 

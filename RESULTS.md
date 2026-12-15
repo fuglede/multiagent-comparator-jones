@@ -114,7 +114,31 @@ the converse. This is a second short-paper candidate. Check the
 boundary conventions against Chung's invariant and later literature
 before claiming novelty.
 
-## 6. Deciding detection at any fixed canonical genus bound
+## 6. Classification of the largest constant Jones twist families
+
+Allow independent antiparallel full twists at every crossing of
+any \(c\)-crossing knot diagram of diagram genus \(g\).
+An affine family with a fixed Jones polynomial has dimension
+at most \(c-g\). **At equality every member is the unknot.**
+For any prescribed polynomial, tuples giving nontrivial knots
+in a box of radius \(B\) therefore number \(O((1+B)^{c-g-1})\)
+on each fixed diagram of positive genus.
+
+The [classification](notes/jones-maximal-dimension.md) gives
+exactly the families attaining equality. Successively delete
+whole classes of equal interlacement rows, lowering binary rank
+by two each time. The signed lengths in each deleted class must
+sum to zero. A [checker](scripts/jones-maximal-dimension.py)
+decides constancy for a proposed family in this dimension.
+
+This is a candidate for a separate short paper. The proof uses
+the second derivative at \(1\), the signs at \(\mathrm i\) and
+the determinant at \(-1\). [Lean](Proofs/JonesMaximalDimension.lean)
+checks character independence and portions of the linear algebra.
+The main points for review are the two specialized state sums
+and the passage from the resulting groups to geometric cancellations.
+
+## 7. Deciding detection at any fixed canonical genus bound
 
 For full twists along a fixed collection of disjoint disks, the [Jones-one parameters](notes/jones-twist-loci.md)
 and the [unknot parameters](notes/jones-unknot-loci.md) each form
@@ -153,7 +177,7 @@ Dehn fillings in the topological recursion. The [Lean module](Proofs/JonesUnknot
 checks slope arithmetic. The full decision algorithm has not been
 implemented.
 
-## 7. Limits of finite Jones tests, even on hyperbolic four-braid knots
+## 8. Limits of finite Jones tests, even on hyperbolic four-braid knots
 
 For any finite set of roots of unity and any finite derivative
 orders, there are hyperbolic knots of braid index exactly four
@@ -194,7 +218,7 @@ a [complete coefficient table](notes/jones-theta-gap.md#complete-coefficient-tab
 that covers \(L=2,4\) as well and gives the highest term
 \(t^{14L+16}\) for all these knots.
 
-## 8. Certified Jones and Khovanov calculations in Lean
+## 9. Certified Jones and Khovanov calculations in Lean
 
 **Lean on main.** The library proves [Jones invariance under the specified
 Markov moves](notes/jones-markov-invariance.md) and unknot detection
@@ -233,7 +257,7 @@ No accepted counterexample is known here. For a formal methods
 paper, the strongest contribution is the verified chain of
 computations and moves from the original braid definitions.
 
-## 9. Sharp knot determinant bounds from sums of squares
+## 10. Sharp knot determinant bounds from sums of squares
 
 Take a genus \(g>0\) Seifert surface whose symmetrized Seifert
 matrix has nonzero diagonal and is diagonally dominant within
@@ -374,14 +398,14 @@ four blocks, **\(|V_K(-1)|\ge(g+1)^2\)**. A chain of blocks
 attains equality in every positive even genus, while matching
 the first two terms of the unknot at zero.
 One [four-block junction](notes/jones-theta-gap.md) suffices
-to allow determinant one, as in result 7.
+to allow determinant one, as in result 8.
 
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used
 only in the genus-six extension.
 
-## 10. Rational tangle detection and a single Jones representation
+## 11. Rational tangle detection and a single Jones representation
 
 For any fixed rational target on \(m\ge2\) strings, recognizing
 that target among all tangles by its bracket up to a signed
@@ -405,7 +429,7 @@ family is equivalent to triviality of the common kernel of
 the four- and five-dimensional representations in the trace
 formula. The threshold is independent of the full-twist count.
 
-## 11. Periodic knots and the annular bracket
+## 12. Periodic knots and the annular bracket
 
 For a knot meeting a radial cut three times, a Jones-one cyclic
 knot lift at **any period \(n\ge4\)** forces the core annular
@@ -422,7 +446,7 @@ gives finite tests on the base braid even with an arbitrary central
 full twist. The three-intersection result supplies the clearest
 starting point for a paper.
 
-## 12. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
+## 13. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
 
 A diagram of Seifert genus \(g>0\) gives the [full Jones polynomial](notes/jones-seifert-flow.md)
 from a binary alternating form in dimension \(2g\) and at most
@@ -443,7 +467,7 @@ diagram of positive genus \(g\) has at least
 well with the fixed-genus decision procedure. The distinction
 from existing interlacement formulas should be explicit.
 
-## 13. A braid Torelli normal form at fixed bridge number
+## 14. A braid Torelli normal form at fixed bridge number
 
 Knots of determinant one with at most \(m\) bridges are exactly
 the closures obtained from [two fixed matchings and the braid
@@ -454,7 +478,7 @@ every nonidentity element of a free subgroup normally generating
 the indicated quotient. Conjugation can change the closure, so
 the result does not yet extend to that entire quotient.
 
-## 14. Ribbon disks and a graph criterion for a counterexample
+## 15. Ribbon disks and a graph criterion for a counterexample
 
 A nonsplit spatial handcuff graph whose [color-two bracket vanishes](notes/jones-handcuff.md)
 would produce nontrivial ribbon knots with both Alexander and
