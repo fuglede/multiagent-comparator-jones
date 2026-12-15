@@ -41,6 +41,9 @@ restrictions for mixed signs. For even totals the
 [fourth Jones moment](jones-four-moments.md) combines the
 second trace with weighted lengths of tree paths, giving
 detection results even when the common divisor is just two.
+The [derivative at \(\mathrm i\)](jones-at-i.md) gives further
+tests on the graph of odd half-lengths in that case, including
+trees, cycles and arbitrary numbers of parallel paths.
 
 ## The tree and its paths
 

@@ -33,6 +33,9 @@ The [path expansion](jones-cycle-arcs.md) gives a separate
 test for the remaining cases. Jones one requires at least
 three vertices where a private length differs from the
 negative of the central length.
+The [derivative at the fourth root of unity](jones-at-i.md#squares-on-a-cactus)
+excludes all odd central half-lengths for \(r\ge6\), even
+with arbitrary private half-lengths.
 
 ## The transfer
 

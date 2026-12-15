@@ -87,6 +87,10 @@ algebraic test still needs a tangle realizing it.
   The [path expansion](jones-cycle-arcs.md) rules out sufficiently
   long shortest paths, and gives determinant-one examples matching
   the first \(k\) derivatives at one with at most \(12k+8\) crossings.
+  At [the fourth root of unity](jones-at-i.md), the imaginary
+  part of the logarithmic derivative depends only on the graph
+  of odd half-lengths. The block formulas cover trees, cycles,
+  parallel paths and squares attached to cacti.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

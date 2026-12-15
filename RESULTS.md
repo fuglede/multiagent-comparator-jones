@@ -292,6 +292,15 @@ diagram after erasing isolated crossings and opposite pairs
 of equal rows. The coefficient argument also handles some
 diagrams with odd totals.
 
+For even totals the [derivative at \(\mathrm i\)](notes/jones-at-i.md)
+gives detection from the parities of the half-lengths alone.
+Within one component, keep just the odd half-lengths and
+remove isolates and pairs of vertices with identical neighborhoods.
+A nonempty connected tree, a cycle of length at least six or
+two vertices joined by three or more internally disjoint paths
+suffice. The proof gives an additive graph invariant for the
+imaginary part of the logarithmic derivative.
+
 For even totals the [first four Jones moments](notes/jones-four-moments.md)
 give a second test with **overlapping circuits**. When one
 side is positive, the other side represents paths in a tree
@@ -319,6 +328,8 @@ for equal private lengths at each vertex, including singular
 determinant blocks. The [path test](notes/jones-cycle-arcs.md#the-path-test)
 also gives detection with arbitrary triples at two vertices
 when the other vertices have triples \((n,-n,-n)\).
+For \(r\ge6\), [all central half-lengths odd](notes/jones-at-i.md#squares-on-a-cactus)
+also suffice, with arbitrary nonzero private half-lengths.
 
 With [one negative crossing class](notes/jones-one-negative-class.md)
 of size \(b\), the lowest Jones degree is
