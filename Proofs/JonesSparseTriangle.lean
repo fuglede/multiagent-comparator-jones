@@ -87,4 +87,55 @@ theorem fifth (base lengths extra paths vertex : Int)
     base+lengths+extra+paths+vertex < 0 := by
   omega
 
+/-- Cut edges and changes of sign inside the marked subset of an
+outside component. The last two hypotheses use balance and the plane
+condition as explained after (10). -/
+structure Incidence where
+  cut : Nat
+  changes : Nat
+  even : cut % 2 = 0
+  whole : cut = 0 → 2 ≤ changes
+  two : cut = 2 → 1 ≤ changes
+
+def variation (a : Incidence) := a.cut + 2*a.changes
+
+theorem incidenceBound (a : Incidence) : 4 ≤ variation a := by
+  obtain ⟨cut, changes, even, whole, two⟩ := a
+  simp only [variation]
+  omega
+
+theorem incidenceSum (xs : List Incidence) :
+    4*xs.length ≤ (xs.map variation).sum := by
+  induction xs with
+  | nil => simp
+  | cons a xs ih =>
+    have := incidenceBound a
+    rw [List.length_cons, List.map_cons, List.sum_cons]
+    omega
+
+theorem oneComponent (xs : List Incidence) (gap lengths N : Nat)
+    (present : 0 < xs.length)
+    (count : gap+lengths+2*N+(xs.map variation).sum = 4) :
+    xs.length = 1 ∧ gap = 0 ∧ lengths = 0 ∧ N = 0 ∧ (xs.map variation).sum = 4 := by
+  have := incidenceSum xs
+  omega
+
+/-- The new leaf has x=2, with a nonpositive signed length. -/
+theorem leafLength (size attached χ : Int)
+    (shape : (size = 3 ∧ χ = 1) ∨ (size = 4 ∧ χ = 0))
+    (meets : attached = 2 ∨ attached = 3) :
+    let b := attached-size
+    let a := attached-2
+    b ≤ 0 ∧ (a = 0 ∨ a = 1) ∧ 2+a+χ-b = 2*2 := by
+  dsimp only
+  omega
+
+/-- Re-enter (1) with an additional vertex and edge. -/
+theorem extraLeaf (xs : List Int) (m : Int) (v2 : xs.sum = m-1)
+    (allZero : (xs.map cost).sum = 0) :
+    (2::xs).sum = m+1 ∧ ((2::xs).map cost).sum = 2 := by
+  rw [List.sum_cons, List.map_cons, List.sum_cons, allZero]
+  have : cost 2 = 2 := by decide
+  omega
+
 end Jones.SparseTriangle

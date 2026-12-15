@@ -124,9 +124,11 @@ two crossings, both positive, group these neighbors into pairs.
 The same inequality holds when the graph on pairs is
 triangle-free. Each triangle can cost four.
 
-The [full Jones calculation](notes/jones-sparse-cycles.md)
-**proves detection for the entire triangle-free case**. At
-equality the derivatives force a tree or a single cycle with
+The [cycle calculation](notes/jones-sparse-cycles.md) and
+[one-triangle theorem](notes/jones-sparse-triangle.md)
+**prove detection if the graph on pairs has at most one
+triangle** in each reduced connected summand.
+In the triangle-free case the two derivatives force a tree or a single cycle with
 trees attached on each reduced connected summand. A fourth-order
 formula and a cycle trace exclude all but arborescent unknots.
 The same calculation gives nontrivial knots whose Jones
@@ -136,10 +138,12 @@ uses the arborescent result in §1. [Lean](Proofs/JonesSparseCycles.lean)
 checks the local matrix identities and the
 [checker](scripts/jones-sparse-cycles.py) implements the test.
 
-With [exactly one triangle](notes/jones-sparse-triangle.md),
-assume the positives outside the pairs do not interlace
-one another. On a reduced connected summand the first five
-derivatives suffice for detection. A 28-crossing example
+With exactly one triangle, the first five derivatives suffice
+on a reduced connected summand. Each pair meeting an
+[interlacing group of outside positives](notes/jones-sparse-triangle.md#interlacing-positives-outside-the-pairs)
+costs at least four in the triple count. At equality the
+only possible group becomes one extra leaf in the binary
+formula. A 28-crossing example
 has \(V(e^h)=1-96h^5+O(h^6)\). The
 [series check](scripts/jones-sparse-triangle.py) verifies the
 local Taylor coefficients and compares with full state sums.

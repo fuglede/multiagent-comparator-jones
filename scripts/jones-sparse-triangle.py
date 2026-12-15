@@ -35,7 +35,7 @@ def cycles(ns, length):
 
 
 def coefficients(edges, sets, x):
-    """Assume the two equations (1) on an independent J with one triangle."""
+    """Assume the two equations (1), including after the extra leaf reduction."""
     ns = [set() for _ in x]
     for i, j in edges:
         ns[i].add(j)
@@ -94,10 +94,26 @@ def detect(word, signs, info):
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)
-    if any(ns[i] & J for i in J):
-        return info
-    sets = [tuple(i for i, (u, _) in enumerate(pairs) if u in ns[j]) for j in J]
-    k, value = coefficients(info["edges"], sets, [-d//2 for d in info["D"]])
+    support = {j: tuple(i for i, (u, _) in enumerate(pairs) if u in ns[j]) for j in J}
+    edges = list(info["edges"])
+    x = [-d//2 for d in info["D"]]
+    blocks = [b for b in sparse["components"](J, ns) if len(b) > 1]
+    sets = [support[j] for j in J if not ns[j] & J]
+    if blocks:
+        block, = blocks
+        assert info["component_variations"] == [4] and not info["positive_gap"]
+        i, = set().union(*(support[j] for j in block))
+        attached = {j for j in block if support[j]}
+        assert len(block) in (3, 4) and len(attached) in (2, 3)
+        assert any((v in ns[u]) == (len(block) == 3) for u, v in combinations(attached, 2))
+        # Two attached members become the pair at the additional leaf.
+        p = len(pairs)
+        edges.append((i, p))
+        x.append(2)
+        if len(attached) == 3:
+            sets.append((i, p))
+        info = dict(info, extra_leaf=dict(parent=i, size=len(block), attached=len(attached)))
+    k, value = coefficients(edges, sets, x)
     return dict(info, result="Jones differs from one", order=k, coefficient=value)
 
 
@@ -225,6 +241,17 @@ def self_test():
     data = detect(word, signs, sparse["analyze"](word, signs))
     assert (data["order"], data["coefficient"]) == (5, -96)
     compare(flow["evaluate"](*flow["binary_data"](word, signs)), 5, -96)
+    # Triangle and square, each seeing the old pair at two or three vertices.
+    for size, attached, patch in [(3, 2, [8, 6, 7, 8, 2, 6, 7]),
+                                  (3, 3, [6, 7, 8, 2, 6, 7, 8]),
+                                  (4, 2, [8, 9, 6, 7, 9, 8, 2, 7, 6]),
+                                  (4, 3, [9, 6, 7, 9, 8, 2, 7, 6, 8])]:
+        base = [3, 0, 1, 3, 4]+patch+[0, 4, 5, 1, 2, 5]
+        word, signs = sparse["expand"](base, [0]*3, [4, 4, 6+attached])
+        data = detect(word, signs, sparse["analyze"](word, signs))
+        assert data["extra_leaf"] == dict(parent=2, size=size, attached=attached)
+        assert (data["order"], data["coefficient"]) == (5, -138)
+        compare(flow["evaluate"](*flow["binary_data"](word, signs)), 5, -138)
     tri = [(0, 1), (0, 2), (1, 2)]
     tail = tri+[(2, 3)]
     binary(tri, [(0, 1)], [2, 1, 0])
@@ -233,7 +260,7 @@ def self_test():
     binary(tail, [(0, 1, 2), (0, 2, 3), (0, 3), (0, 2)], [1]*4)
     binary(tail+[(3, 4)], [(0, 1, 2), (3, 4)]+[(2, 3)]*3+[(0, 4)]*2, [1]*5)
     check_series()
-    print("Verified the Taylor table, a classical order-five example and both cases of (1).")
+    print("Verified the Taylor table, both cases of (1) and all four extra leaf reductions.")
 
 
 if __name__ == "__main__":

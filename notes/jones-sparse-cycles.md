@@ -14,9 +14,8 @@ component. We sum the Jones polynomial on that graph using
 two-dimensional matrices. This gives both a fourth-order
 obstruction and examples for which the first difference from
 one has arbitrarily high order at \(t=1\).
-With [one triangle](jones-sparse-triangle.md) and no edges
-among the positives outside the pairs, the first five
-derivatives suffice on each reduced connected summand.
+With [exactly one triangle](jones-sparse-triangle.md) on a
+reduced connected summand, the first five derivatives suffice.
 
 ## The reduced diagrams and the answer
 
@@ -353,7 +352,7 @@ classical knot braid or a signed Gauss word. On a connected
 summand it reports the order and leading coefficient of
 \(V(e^h)-1\) when nonzero. After erasures it renumbers crossings
 locally in each summand. It can return an inconclusive result
-outside the triangle-free hypothesis.
+with two or more triangles on one reduced connected summand.
 
 ~~~sh
 python3 -S scripts/jones-sparse-cycles.py --self-test

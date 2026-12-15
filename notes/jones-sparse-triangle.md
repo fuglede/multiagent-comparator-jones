@@ -8,9 +8,8 @@ to obtain a simple graph \(G\). Let \(J\) consist of all
 positive crossings outside the pairs.
 
 **Theorem (paper).** Suppose the interlacement graph is
-connected, there are no opposite-sign equal rows, \(G\)
-has exactly one triangle, and no two members of \(J\)
-interlace. Write
+connected, there are no opposite-sign equal rows, and \(G\)
+has exactly one triangle. Write
 \[
                         V_K(e^h)=1+\sum_{j\ge2} c_j h^j .
 \]
@@ -22,9 +21,16 @@ The theorem allows all the lengths to vary. A member of
 diagram, first erase nugatory crossings and opposite-sign
 equal rows, and separate connected summands as in the
 [reduction](jones-sparse-negative.md#the-remaining-graphs).
-The hypotheses on \(G,J\) are tested **after** these steps.
-The [triangle-free theorem](jones-sparse-cycles.md)
-places no restriction on \(J\).
+The hypotheses are tested **after** these steps. Together
+with the [triangle-free theorem](jones-sparse-cycles.md)
+this gives detection whenever the graph on pairs has at
+most one triangle in each reduced connected summand.
+In particular one triangle in the original graph suffices,
+since erasures can only remove pairs and their edges.
+
+We first treat the case where \(J\) has no edges.
+The [last reduction](#interlacing-positives-outside-the-pairs)
+then extends the calculation to arbitrary \(J\).
 
 ## The two ways to pay for a triangle
 
@@ -455,7 +461,150 @@ more. The remaining contributions cannot reach zero.
   \(c_5\le-102-72+60+24+18<0\). Otherwise contact is
   impossible and \(c_5\le-102+24+24+18<0\).
 
-This proves the theorem.
+This proves the assertion when \(J\) has no edges.
+
+## Interlacing positives outside the pairs
+
+We now allow arbitrary edges in \(J\). We first sharpen the
+[triple inequality](jones-sparse-negative.md#several-negative-classes)
+for **any** number \(t\) of triangles of \(G\). For each pair
+\(H_i\) fix one member \(u_i\). Mark a vertex \(z\) in \(J\)
+by \(s_i(z)=1\) if \(u_i\to z\), by \(-1\) if \(z\to u_i\),
+and by zero for nonadjacency. For a component \(B\) of \(J\) put
+\[
+             L_i(B)=\sum_{yz\in E(B)}|s_i(y)-s_i(z)|.
+\]
+As before, \(S_z\) is the set of pairs that \(z\) sees,
+\(N\) counts all nonedges in these sets with multiplicity,
+and \(x_i=(2\deg(i)+l_i+\chi_i-b_i)/2\).
+The full derivative identities are
+\[
+\begin{split}
+ v_2&=v_2(J)+\sum_i x_i-m,\\
+ v_3-4v_2+4t&=v_3(J)-4v_2(J)+2\sum_i x_i(x_i-1)
+                            +2N+\sum_{i,B}L_i(B).               \tag{10}
+\end{split}
+\]
+Indeed the missed forks centered in \(J\) with both
+ends in pairs contribute \(2N\) as before. On an edge of
+\(J\) with just one end seeing a given pair, the two
+opposite directions to that pair give exactly one missed
+fork. If both see it there are two triangles. Both were
+counted at the pair when the two marks agree, and neither
+was counted when the marks are opposite. These are all
+remaining missed triples.
+
+**Each incidence between a pair and a component with an
+edge costs at least four.** That is, \(L_i(B)\ge4\)
+whenever \(B\) has an edge and at least one nonzero mark.
+To prove this, take the set \(S\) of vertices with nonzero
+mark in \(B\). The cut of \(S\) has even size by balance
+of \(J\). If it is empty, \(S=B\). The marks cannot all
+agree, since starting at the overpass of \(u_i\) would
+then give identical first-visit types throughout \(B\).
+Its edges would all run forward in first-visit order,
+contradicting balance. Thus the cut between signs has
+at least two edges, each costing two.
+
+If the cut of \(S\) has size two, both edges end at
+the same outside vertex \(w\). Indeed \(w\) is not
+adjacent to \(u_i\), and their common neighbors outside
+\(J\) occur in whole pairs. Hence the number of neighbors
+of \(w\) in \(S\) is even by the plane test. The cut has
+one edge each way by balance. Let \(y,z\) be the two
+ends inside \(S\). Their marks must be opposite. Start
+at the overpass of \(w\), so the visits of \(y,z\)
+between the two visits to \(w\) have opposite types.
+The two visits to \(u_i\) lie on one side of \(w\)
+and enclose one visit each of \(y,z\), which again
+have opposite types. Thus if \(S\) is connected there
+is a sign change along a path in \(S\), paying the
+remaining two. In fact \(S\) is connected, since every
+component of \(S\) needs a positive even number of cut
+edges. Larger cuts already cost at least four.
+
+### Only one component can have an edge
+
+Take \(t=1\) and \(v_2=v_3=0\). Since all terms on the
+right of the second identity in (10) are nonnegative,
+at most one incidence just described can occur. By
+connectivity every component of \(J\) has to meet a
+pair. Thus if there is any edge in \(J\), exactly one
+component \(B\) has edges, it meets just one pair \(H_i\),
+and it uses all four in (10). In particular
+
+* \(N=0\), every \(x_j\) is zero or one and \(G\) is
+  connected, since all other components of \(J\) see
+  cliques of pairs,
+* \(v_3(J)=4v_2(J)\), so \(B\) is a triangle or a
+  four-cycle by [positive equality](jones-sparse-negative.md#counting-on-a-positive-subword),
+* \(v_2(J)=1\), hence \(\sum_j x_j=m-1\).
+
+Write \(S\) for the vertices of \(B\) seeing \(H_i\).
+As above, any vertex of \(B\) outside \(S\) sees evenly
+many members of \(S\). Thus in a triangle \(S\) has two
+or three members. In a square it is an opposite pair,
+three members or the full square. The last case is
+impossible by the [checkerboard bits](jones-two-negative-minimum.md#planarity-rules-out-the-longer-cycles).
+Two adjacent square vertices have two common neighbors,
+the members of \(H_i\), and need different bits. But each
+has \(2+\chi_i\) common neighbors with \(u_i\), so both
+would need the same bit relative to \(u_i\).
+
+### A new leaf in the binary calculation
+
+Choose two vertices of \(S\) as a new pair \(H_p\),
+opposite in the square. They form a leaf \(p\) joined
+to \(i\) in the enlarged graph. Every other member
+of \(B\) sees both members of \(H_p\). Exactly
+\(a=|S|-2\) of them also see \(H_i\). Count these as
+extra positives on \(ip\). The remaining \(k=|B|-|S|\)
+have neighborhood just \(H_p\). They are positive, so
+use the **signed length \(b_p=-k\)** in the color formula.
+No sign of an actual crossing has changed. In all four
+possibilities
+\[
+            x_p=(2+a+\chi_p+k)/2=2,\qquad
+                   \chi_p={\bf1}_{|B|=3}.
+\]
+The old \(x_j\)'s stay fixed because the two new pair
+members move from \(l_i\) into \(2\deg(i)\).
+There is still one triangle, the new edge count is
+\(m+1\), and the sum of the \(x\)'s is \(m+1\).
+We have obtained exactly case 1 of (1).
+
+We verify that the color formula really applies, including
+when \(k=0\). Use one member of each pair as \(\alpha_j\)
+and the row supported on the two members of \(H_j\)
+as \(\beta_j\). If \(k>0\), a positive crossing supplies
+\(\beta_p\) directly. If \(k=0\), the component was a
+triangle, so \(\beta_p\) is the sum of its two new pair
+rows. In both cases the pairing matrix on these rows
+has blocks \(G,I;I,0\) with the enlarged \(G\). Indeed
+pairing a row with a crossing reads that crossing's
+entry in the row, and \(\beta_p\) pairs to zero with
+itself by alternation. All remaining rows are in their
+span by the displayed neighborhoods. Thus the basis,
+inverse matrix and outer product calculation of the
+[cycle formula](jones-sparse-cycles.md#summing-out-one-coordinate-per-pair)
+hold also for this basis.
+
+For \(k>0\) the auxiliary graph is bipartite as before.
+For \(k=0\) use the old \(\beta_j\)'s and one member of
+each old pair as part of a crossing basis, completed by
+two members of \(B\). The new \(\beta_p\) is a sum of
+these last two basis labels. The third member of \(B\)
+has label \(\beta_p+\beta_i\), so these two basis labels
+and \(\beta_i\) lie on the same side of the bipartition.
+Replacing one by their sum is a basis change within one
+side. The form still pairs only opposite sides and each
+crossing label still uses only one side, as required.
+
+All steps from (2) onward use just this binary description,
+the edge parities and the two equations (1). In particular
+the sign of \(b_p\) is unrestricted there. The strict fifth
+coefficient bound applies, completing the proof without any
+restriction on \(J\).
 
 ## A sharp example and checks
 
@@ -484,7 +633,9 @@ the [one-triangle calculation](../scripts/jones-sparse-triangle.py)
 after erasures. The latter file also checks the series table
 by exact rational arithmetic through degree five. It compares
 the results with complete binary sums on the example and on
-small forms exercising both cases of (1). The extra forms
+four diagrams covering all extra leaf cases. Each of the
+latter has \(V(e^h)=1-138h^5+O(h^6)\). Further tests use
+small forms exercising both cases of (1). These extra forms
 are algebraic tests with no need for a plane realization.
 
 ~~~sh
@@ -494,5 +645,7 @@ python3 -S scripts/jones-sparse-cycles.py --self-test
 
 [Lean](../Proofs/JonesSparseTriangle.lean) checks the integer
 consequences of (1), the row factorization, the implications
-of the fourth-order budget and the final strict bound.
+of the fourth-order budget and the final strict bound. It
+also checks the incidence estimate given the cut conditions,
+the length at the new leaf and the return to (1).
 The subgraph expansion and the topology remain paper arguments.

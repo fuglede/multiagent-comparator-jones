@@ -63,9 +63,25 @@ def analyze(word, signs):
     assert 2*v2 == mixed-sum(D)-2*m
     slack = v3-4*v2+4*t-(third-2*mixed)-sum(d*(d+2)//2 for d in D)
     assert slack >= 0
+    # Equation (10) of jones-sparse-triangle.md. Each incidence with
+    # a nontrivial component of J costs at least four missed triples.
+    seen = {j: {i for i, (u, _) in enumerate(pairs) if u in ns[j]} for j in J}
+    missing = sum(v not in G[u] for js in seen.values() for u, v in combinations(js, 2))
+    variation = []
+    for comp in components(J, ns):
+        if len(comp) == 1:
+            continue
+        for i in set().union(*(seen[j] for j in comp)):
+            u, _ = pairs[i]
+            mark = {j: (1 if j in out[u] else -1) if i in seen[j] else 0 for j in comp}
+            weight = sum(abs(mark[j]-mark[k]) for j in comp for k in out[j] & comp)
+            assert weight >= 4
+            variation.append(weight)
+    assert 2*missing+sum(variation) == slack
     data = dict(v2=v2, v3=v3, negative_lengths=[counts[p] for p in pairs],
                 pairs=[[u+1, v+1] for u, v in pairs], edges=edges, triangles=t,
                 D=D, positive_gap=third-2*mixed, missed_triples=slack,
+                outside_nonedges=missing, component_variations=sorted(variation),
                 result=values["result"])
     if t or v2 or v3:
         return data
@@ -78,8 +94,7 @@ def analyze(word, signs):
             tuple(sorted(ns[j])) not in counts for j in J):
         assert D.count(-2) == m and m in (len(G)-1, len(G))
         assert not third
-        decoration = Counter(tuple(i for i, (u, _) in enumerate(pairs) if u in ns[j])
-                             for j in J)
+        decoration = Counter(tuple(sorted(seen[j])) for j in J)
         assert set(decoration) <= set(edges)
         data.update(shape="tree" if m < len(G) else "unicyclic",
                     edge_lengths=[decoration[e] for e in edges])

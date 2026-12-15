@@ -161,10 +161,12 @@ algebraic test still needs a tangle realizing it.
   component to at most one cycle. A fourth-order calculation
   and a trace formula settle these graphs, with examples of
   exact order \(r\ge4\) at one using at most \(4r+3\) crossings.
-  With [one triangle](jones-sparse-triangle.md) and no edges
-  among positives outside the pairs, the fifth coefficient
-  is strictly negative when the first four vanish on a
-  reduced connected summand.
+  With [exactly one triangle](jones-sparse-triangle.md)
+  the fifth coefficient is strictly negative when the first
+  four vanish on a reduced connected summand. The
+  [count of missed triples](jones-sparse-triangle.md#interlacing-positives-outside-the-pairs)
+  bounds how many connected groups of extra positive
+  crossings can meet the pairs.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

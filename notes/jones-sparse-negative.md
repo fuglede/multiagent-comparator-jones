@@ -38,6 +38,9 @@ of crossings in the Gauss word.
   to a choice of one vertex in the tree case.
   The [full Jones calculation](jones-sparse-cycles.md)
   completes detection in this entire triangle-free case.
+  With [exactly one triangle](jones-sparse-triangle.md) the
+  first five derivatives suffice on a reduced connected
+  summand.
 
 ## Counting on a positive subword
 
@@ -233,6 +236,10 @@ In particular
  v_3(J)-4v_2(J)+\sum_i D_i(D_i+2)/2\ \ge\ 0 .                   \tag{5}
 \]
 The evenness of \(D_i\) is essential in the last step.
+In fact, each pair meeting a connected component of \(J\)
+with at least one edge adds at least four to the right
+side, once for each such component. See the
+[exact count of missed triples](jones-sparse-triangle.md#interlacing-positives-outside-the-pairs).
 
 ## The remaining graphs
 
