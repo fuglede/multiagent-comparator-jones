@@ -30,6 +30,9 @@ at vertices. Different pieces can cancel in the derivative,
 so use the total within one original component. In the last
 case the absolute imaginary part of the logarithmic derivative
 is at least \(2^{l+1}-4l\).
+For arbitrary graphs with cycles a [sharp congruence](#a-short-cycle-congruence-for-every-bipartite-graph)
+uses just degrees and counts of cycles shorter than one and
+a half times the girth.
 
 ## The two parts of the derivative
 
@@ -258,6 +261,155 @@ The surviving odd graph then consists of trees and squares
 joined at vertices, possibly with isolated vertices, so
 (5) applies directly.
 
+## A short-cycle congruence for every bipartite graph
+
+**Theorem (paper).** Let \(G\) be any finite simple bipartite graph
+with girth \(2g\). Then
+\[
+  \boxed{\quad P(G)\equiv
+      \sum_{C:\ |C|<3g} 2^{|C|/2}
+                  \pmod {2^{\lceil 3g/2\rceil}}.\quad}           \tag{8}
+\]
+Count each simple cycle once, with no restriction on overlaps.
+Equivalently, if Jones is one, the integer
+\[
+             |E(G)|-\#\{v:\deg_G(v)\text{ odd}\}                \tag{9}
+\]
+must agree with this sum to the indicated modulus, by (1).
+In particular (9) must be divisible by \(2^g\), and the quotient
+must have the parity of the number of shortest cycles. This
+applies within each original component to its entire odd graph,
+also after any permitted twin deletions. The modulus in (8) is
+best possible in every girth.
+
+For example, take the [incidence graph of a triangulated pentagon](jones-four-moments.md#overlapping-cycles-and-a-strictly-fourth-order-example).
+There are fourteen edges and two odd degrees. Three triangles
+and two quadrilaterals in the pentagon give all the cycles of
+length six and eight in the graph. Then (9) is twelve while
+\(P\equiv 3\cdot8+2\cdot16\equiv24\bmod32\).
+Thus the imaginary part in (1) is \(24\bmod64\).
+This works for **every** choice of odd half-lengths, including
+opposite weights at the odd-degree vertices giving real part zero.
+
+### Expansion over edge sets
+
+Use a fixed ambient vertex set and define
+\[
+  a(F)=\sum_{A\subseteq F}(-1)^{|F|-|A|}P(A),\qquad
+  P(G)=\sum_{F\subseteq E(G)}a(F).
+\]
+Here \(P(A)\) uses the graph with edge set \(A\). Isolates
+can be discarded since their contribution to \(P\) is zero.
+If \(F\) splits into nonempty edge sets on vertex sets meeting
+in at most one vertex, then \(a(F)=0\). Indeed (2) splits
+every term of the alternating sum into two parts, each
+independent of all choices in the other set. Also \(a\)
+vanishes for forests. For a cycle \(C\), every proper subset
+is a forest, so \(a(C)=2^{|C|/2}\).
+
+We bound the other coefficients. For a cyclic block \(F\)
+on parts \(L,R\), write \(m=|F|\) and let \(\Delta_R\)
+be the largest degree on \(R\). We claim
+\[
+                  2^{|R|+\Delta_R-2}\mid a(F),                  \tag{10}
+\]
+and likewise on \(L\). Work on the support of \(F\), which
+has minimum degree two. In the definition of \(P\), the edge
+and vertex counts and each even-degree indicator depend on
+strictly fewer than all \(m\) edges. So only the logarithmic
+derivative contributes to \(a(F)\). Its denominator is
+\(Z_A(2)=(-1)^{|A|}\), cancelling the alternating sign.
+Consequently
+\[
+               a(F)=(-1)^m\left.\frac d{dD}
+                         \sum_{A\subseteq F} Z_A(D)\right|_{D=2}.
+\]
+
+At \(D=2^j\), summing over \(A\) replaces each edge sign by
+one plus that sign, twice the indicator of orthogonality.
+Fix colors on \(L\). For \(v\in R\) write \(r_v\) for the
+dimension spanned by the colors of its neighbors. The sum
+of \(f\) over all allowed colors at \(v\) is
+\(2^{1-r_v}-1\). Group the assignments on \(L\) by the
+kernel of the linear map sending the coordinate vectors of
+\(\mathbb F_2^L\) to their colors. For each kernel of
+codimension \(b\), the ranks \(r_v\) and number \(h\) of
+zero colors on \(L\) are fixed. Its contribution to
+\(\sum_A Z_A(D)\) is
+\[
+     2^m (2/D-1)^h(2/D)^{|L|-h}
+       \prod_{i=0}^{b-1}(D-2^i)\prod_{v\in R}(2^{1-r_v}-1).
+\]
+Indeed the first product counts injections from the quotient.
+As before this proves a rational identity in \(D\).
+
+For \(b=0\) the derivative vanishes since \(h=|L|\ge2\).
+For \(b=1\) a neighbor of any nonzero color has \(r_v=1\),
+so its factor vanishes identically. For \(b\ge2\) the product
+has a factor \(D-2\). Thus a nonzero derivative requires
+\(h=0\) and every \(r_v\ge2\). Differentiating the product
+at two leaves exactly \(b-2\) factors of two, one from
+each \(2-2^i\) with \(i\ge2\). The resulting term has
+two-adic valuation
+\[
+        m+b-2-\sum_v(r_v-1)
+           = |R|+b-2+\sum_v(\deg_F v-r_v).
+\]
+Since \(r_v\le b\), the deficiency from just one vertex of
+degree \(\Delta_R\) suffices for (10).
+
+### Why the cutoff is sharp
+
+A cyclic block other than a cycle contains three internally
+disjoint paths between two distinct vertices. Indeed, take
+a cycle and a chord if one exists. Otherwise some component
+outside the cycle attaches at two or more vertices, giving
+the third path. Each pair of paths makes a cycle of length
+at least \(2g\). Adding the three inequalities gives total
+path length at least \(3g\), hence \(|L|+|R|\ge3g-1\).
+Also \(\Delta_L+\Delta_R\ge5\).
+The two exponents in (10) thus sum to at least \(3g\),
+so one is at least \(\lceil 3g/2\rceil\).
+This leaves precisely the cycle terms of (8) modulo that
+power of two.
+
+For three paths all of length \(g\ge2\), (6) gives
+\[
+                P=3\cdot 2^g-2^{\lceil 3g/2\rceil}.
+\]
+The three cycles contribute just the first term. This
+proves sharpness.
+
+### Counting the short cycles
+
+The congruence uses polynomially many operations. To count
+walks from a fixed root without immediate reversals, extend
+the counts by one edge, then subtract the extensions ending
+in a reversal. At an endpoint \(v\) the latter are the counts
+two steps earlier times \(\deg v-1\), or times \(\deg v\)
+at step two. The first positive return length over all roots
+equals the girth. Indeed any such return contains a cycle.
+It suffices to go up to the number of vertices, cutting
+the upper limit to strictly less than \(3/2\) times each
+return length found.
+
+Of the length \(k\) returns, remove those reversing across
+the join between last and first steps. Write \(w_k(v)\) for
+all length \(k\) returns at \(v\) without immediate reversals,
+and \(t_k\) for the total removed over all roots. Then
+\[
+         t_2=0,\qquad
+         t_k=t_{k-2}+\sum_v(\deg v-2)w_{k-2}(v)
+                    \quad(k=4,6,\ldots).
+\]
+Indeed an inner return can be extended at both ends by the
+same edge in \(\deg v-2\) ways with one more possibility if
+its two end edges coincide. Any remaining closed walk with
+a repeated vertex splits into two positive returns, each
+containing a cycle. Thus below twice the girth all remaining
+walks are simple cycles. Divide their number by \(2k\) for
+the starting point and direction.
+
 ## Checks
 
 The [checker](../scripts/jones-at-i.py) uses fundamental
@@ -270,8 +422,9 @@ the cactus formula, then removal of private squares. It
 recognizes only some presentations of (7), protecting a
 marked edge from later removals. When needed it tries again
 after deleting twins and isolates. An unrecognized imaginary
-part is reported as null. The value and real derivative in
-(1) are still tested.
+part is reported as null, together with the residue from
+(8) on the graph after twin deletion. The value and real
+derivative in (1) are still tested.
 
 ~~~sh
 python3 -S scripts/jones-at-i.py --self-test
@@ -279,10 +432,12 @@ python3 -S scripts/jones-at-i.py --gauss $(python3 -S scripts/jones-cycle-arcs.p
 ~~~
 
 The tests compare the graph formulas with the defining
-rank sum on small graphs, then compare both parts of the
+rank sum on small graphs, including the pentagon and the
+sharp cases of (8) for \(g=2,3,4,5\), then compare both parts of the
 derivative with full Jones polynomials on knot diagrams.
 [Lean](../Proofs/JonesAtI.lean) checks the scalar identities
 in the joining and path recurrences, the product bounds and
-the exponential inequality in the last test. The color model,
+the exponential inequality in the square test, as well as
+the inequalities giving (10) and the cutoff. The color model,
 the derivative calculation and the graph results are paper
 arguments.

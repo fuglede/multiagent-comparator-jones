@@ -74,4 +74,23 @@ theorem squareBound (j e l power : Int) (hj : 0 ≤ j ∧ j ≤ 2*l)
     (he : 0 ≤ e ∧ e ≤ 2*l) (big : 2*l < power) :
     0 < j-e+power ∧ j-e-power < 0 := by omega
 
+/-- The valuation from a kernel of codimension b. There are r vertices
+on the right, and loss is the sum of their local rank deficiencies. -/
+theorem valuation (r b d loss : Nat) (hb : 2 ≤ b) (hd : d ≤ loss+b) :
+    r+d-2 ≤ r+(b-2)+loss := by omega
+
+/-- A cycle and a second path between two of its vertices cover at
+least 3g-1 vertices if the girth is 2g. -/
+theorem ear (x y z g n : Nat) (c : 2*g ≤ x+y) (a : 2*g ≤ y+z)
+    (b : 2*g ≤ z+x) (size : x+y+z ≤ n+1) : 3*g ≤ n+1 := by omega
+
+/-- A cyclic block other than a cycle has at least one degree
+greater than two. Use the valuation on each side. -/
+theorem cutoff (l r d e g a : Nat) (size : 3*g ≤ l+r+1)
+    (degree : 5 ≤ d+e) (left : l+d-2 ≤ a) (right : r+e-2 ≤ a) :
+    (3*g+1)/2 ≤ a := by omega
+
+theorem sharp (g : Nat) :
+    3*((g+1)/2) - g%2 = (3*g+1)/2 := by omega
+
 end Jones.AtI

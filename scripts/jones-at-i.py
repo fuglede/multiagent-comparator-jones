@@ -2,7 +2,7 @@
 """Check Jones at i from the even crossing totals of a classical knot.
 
 Input a braid width and signed generators or a signed Gauss word (--gauss).
-The imaginary derivative test recognizes blocks made from paths and squares.
+Use exact block formulas when available and a short-cycle congruence otherwise.
 See notes/jones-at-i.md.
 """
 from math import prod
@@ -178,12 +178,68 @@ def imaginary(graph):
     return None
 
 
+def short_cycles(graph):
+    """Count unoriented cycles shorter than 3/2 times the girth.
+
+    Start from each vertex and count walks without immediate reversals.
+    Stop as soon as the first return gives the needed cutoff. A forest
+    has no return within the number of vertices.
+    """
+    limit = len(graph)
+    closed = [0]*(limit+1)
+    extension = [0]*(limit+1)
+    for root in graph:
+        prev, cur = {root: 1}, {v: 1 for v in graph[root]}
+        length = 2
+        while length <= limit and cur:
+            nxt = {}
+            for v, count in cur.items():
+                for w in graph[v]:
+                    nxt[w] = nxt.get(w, 0)+count
+            for w, count in prev.items():
+                bad = (len(graph[w])-(length > 2))*count
+                if bad:
+                    nxt[w] -= bad
+                    if not nxt[w]:
+                        del nxt[w]
+            count = nxt.get(root, 0)
+            if count:
+                assert length % 2 == 0
+                limit = min(limit, 3*length//2-1)
+                closed[length] += count
+                extension[length] += count*(len(graph[root])-2)
+            prev, cur = cur, nxt
+            length += 1
+    cycles = {}
+    tails = 0
+    for length in range(4, limit+1, 2):
+        tails += extension[length-2]
+        count, rem = divmod(closed[length]-tails, 2*length)
+        assert rem == 0 and count >= 0
+        if count:
+            cycles[length] = count
+    return cycles
+
+
+def congruence(graph):
+    """Give the residue of the imaginary logarithmic derivative."""
+    cycles = short_cycles(graph)
+    girth = min(cycles)
+    modulus = 2**(1+(3*girth+3)//4)
+    target = sum(map(len, graph.values()))//2-sum(len(row) % 2 for row in graph.values())
+    p = sum(n*2**(l//2) for l, n in cycles.items())
+    return dict(cycles=cycles, modulus=modulus, residue=2*(p-target) % modulus)
+
+
 def component(graph, weights, vertices):
     active = {i for i in vertices if weights[i] % 2}
     odd = {i: graph[i] & active for i in active}
     count = sum(map(len, odd.values()))//2
     real = 2*sum(weights[i] for i in vertices if len(graph[i] & active) % 2)
-    return dict(value=(-1)**count, real=real, imaginary=imaginary(odd))
+    data = dict(value=(-1)**count, real=real, imaginary=imaginary(odd))
+    if data["imaginary"] is None:
+        data["imaginary_mod"] = congruence(erase_twins(odd))
+    return data
 
 
 def analyze(word, lengths):
@@ -195,7 +251,8 @@ def analyze(word, lengths):
     graph = base["pairing_graph"](omega, totals)
     weights = [m//2 for m in totals.values()]
     parts = [component(graph, weights, left+right) for left, right in base["components"](graph)]
-    detected = any(p["value"] != 1 or p["real"] or p["imaginary"] for p in parts)
+    detected = any(p["value"] != 1 or p["real"] or p["imaginary"] or
+                   p.get("imaginary_mod", {}).get("residue") for p in parts)
     return dict(components=parts, result="Jones differs from one" if detected else "inconclusive")
 
 
@@ -210,7 +267,12 @@ def rank_check(graph):
         value += term
         imag -= r*term
     assert value == (-1)**(sum(map(len, graph.values()))//2)
-    assert imaginary(graph) == value*imag
+    exact = imaginary(graph)
+    assert exact is None or exact == value*imag
+    if short_cycles(graph):
+        test = congruence(graph)
+        assert value*imag % test["modulus"] == test["residue"]
+    return value*imag
 
 
 def self_test():
@@ -243,16 +305,33 @@ def self_test():
             graph[i].add(j)
             graph[j].add(i)
     rank_check(graph)
-    for lengths in [[1, 3, 3], [3, 3, 3, 3], [1, 3, 5, 3], [2, 2, 2], [2, 4, 4], [2, 4, 4, 4]]:
+    for lengths in [[1, 3, 3], [3, 3, 3, 3], [1, 3, 5, 3], [2, 4, 4], [2, 4, 4, 4],
+                    [2]*3, [3]*3, [4]*3, [5]*3]:
         graph = {0: set(), 1: set()}
         for l in lengths:
             path = [0]+list(range(len(graph), len(graph)+l-1))+[1]
             for i, j in zip(path, path[1:]):
                 graph.setdefault(i, set()).add(j)
                 graph.setdefault(j, set()).add(i)
-        rank_check(graph)
+        im = rank_check(graph)
+        if len(set(lengths)) == 1 and len(lengths) == 3:
+            g = lengths[0]
+            assert short_cycles(graph) == {2*g: 3}
+            assert im == 2*(3*2**g-(3*g-2))-congruence(graph)["modulus"]
         if lengths.count(2) <= 1:
             assert imaginary(graph) != 0
+    # A triangulated pentagon. Three triangles and two quadrilaterals.
+    edges = [(i, (i+1) % 5, 1) for i in range(5)]+[(0, 2, 1), (0, 3, -1)]
+    word, signs = moments["polygon"](5, edges, 1)
+    signs[4:6] = [1, -3]
+    data = analyze(word, signs)
+    part, = data["components"]
+    assert part == dict(value=1, real=0, imaginary=None,
+                        imaginary_mod=dict(cycles={6: 3, 8: 2}, modulus=64, residue=24))
+    assert data["result"] == "Jones differs from one"
+    omega, totals = base["reduced_data"](word, signs)
+    graph = dict(enumerate(base["pairing_graph"](omega, totals)))
+    assert rank_check(graph) % 64 == 24
     chords = cycle["sq"]["cycle"](list(range(8)))
     for weights in [[1]*8, [-1, 2, 1, 1]*2, [1, 1, 3, -1, 2, 3, 2, 1]]:
         word, signs = moments["twist_word"](chords, weights)
@@ -265,7 +344,7 @@ def self_test():
         r = len(triples)
         if all(n % 2 for n, p, q in triples):
             assert abs(im) >= 2**(r//2+1)-2*r
-    print("Verified the derivative at i on trees, cycles, parallel paths, squares and twist diagrams.")
+    print("Verified the derivative at i, short-cycle congruence and sharpness on parallel paths.")
 
 
 if __name__ == "__main__":

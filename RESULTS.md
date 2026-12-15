@@ -300,6 +300,11 @@ A nonempty connected tree, a cycle of length at least six or
 two vertices joined by three or more internally disjoint paths
 suffice. The proof gives an additive graph invariant for the
 imaginary part of the logarithmic derivative.
+For any such graph of girth \(2g\), [a sharp congruence](notes/jones-at-i.md#a-short-cycle-congruence-for-every-bipartite-graph)
+requires the edge count minus the number of odd-degree vertices
+to equal \(\sum_{|C|<3g}2^{|C|/2}\) modulo \(2^{\lceil3g/2\rceil}\)
+if Jones is one. The sum is over simple cycles and can be
+computed in polynomial time.
 
 For even totals the [first four Jones moments](notes/jones-four-moments.md)
 give a second test with **overlapping circuits**. When one

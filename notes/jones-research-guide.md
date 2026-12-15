@@ -90,7 +90,9 @@ algebraic test still needs a tangle realizing it.
   At [the fourth root of unity](jones-at-i.md), the imaginary
   part of the logarithmic derivative depends only on the graph
   of odd half-lengths. The block formulas cover trees, cycles,
-  parallel paths and squares attached to cacti.
+  parallel paths and squares attached to cacti. A sharp
+  congruence for arbitrary graphs uses cycles shorter than
+  one and a half times the girth.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires
