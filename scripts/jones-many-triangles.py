@@ -181,6 +181,46 @@ def triangle_edge_rank(ns):
     return sum(map(len, rows))//2 - len(ns) + components
 
 
+def excess_atom(ns):
+    """Keep the one piece with rank t+1 across each clique separator.
+
+    Requires independent triangles and rank t+1. The pieces inherit
+    these edge and triangle counts additively after subtracting their
+    common clique. No separator can have more than three vertices.
+    """
+    def retain(parts, sep):
+        for part in parts:
+            vertices = part | sep
+            names = {v: i for i, v in enumerate(sorted(vertices))}
+            rows = [{names[j] for j in ns[i] & vertices} for i in names]
+            rank = sum(map(len, rows))//2-len(rows)+1
+            if rank > sum(1 for _ in cycles(rows, 3)):
+                return rows
+        raise AssertionError("no piece with an extra cycle")
+
+    def cliques():
+        for i in range(len(ns)):
+            yield {i}
+        for i, row in enumerate(ns):
+            for j in row:
+                if i < j:
+                    yield {i, j}
+        for tri in cycles(ns, 3):
+            yield set(tri)
+
+    components = sparse["components"]
+    ns = retain(components(range(len(ns)), ns), set())
+    while True:
+        vertices = set(range(len(ns)))
+        for sep in cliques():
+            parts = list(components(vertices-sep, ns))
+            if len(parts) > 1:
+                ns = retain(parts, sep)
+                break
+        else:
+            return ns
+
+
 def block_savings(ns, square):
     """Yield (s-1, L(u)-R) in blocks with at least two basis triangles."""
     for edges in triangle_pieces(ns):
@@ -221,6 +261,12 @@ def applies(ns):
         # A nonbridge outside every triangle leaves a triangle basis
         # on deletion. The short path bounds in jones-cycle-edge.md apply.
         if triangle_edge_rank(ns) == t:
+            return True
+        atom = excess_atom(ns)
+        if two_trees["locally_forest"](atom):
+            return True
+        if len(atom) < len(ns) and triangle_edge_rank(atom) == sum(
+                1 for _ in cycles(atom, 3)):
             return True
         q = sum((l := len(ns[i] & ns[j]))*(l-1)//2 for i, j in index)
         return score(ns, 60) < 48+6*t+30*q

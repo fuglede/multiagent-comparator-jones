@@ -231,8 +231,11 @@ algebraic test still needs a tangle realizing it.
   the same pair of nonadjacent vertices. The
   [cycle edge argument](jones-cycle-edge.md) extends detection
   to a triangle basis on just the edges belonging to triangles.
-  With independent triangles, the remaining case has one extra
-  cycle and every nonbridge lies in a triangle.
+  The [clique separator proof](jones-clique-separators.md)
+  allows different tests on different pieces. With independent
+  triangles the remaining case has one atom with an extra cycle,
+  a wheel and every edge in a triangle. Its chord order must
+  also satisfy a bipartiteness test.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

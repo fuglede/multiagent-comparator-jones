@@ -131,8 +131,10 @@ with a complete equality classification.
 Suppose each negative crossing interlaces just two crossings,
 both positive. Form a graph on the distinct pairs that occur
 as these neighborhoods, joining two pairs when their members
-interlace. **The Jones polynomial detects the unknot if
-any of the following tests succeeds.**
+interlace. Split the graph into connected components, then
+recursively along separating cliques, retaining the clique on
+each side. **The Jones polynomial detects the unknot if each
+piece passes at least one of the following tests.**
 
 1. The neighbors of each vertex induce a forest.
 2. After deleting every edge that belongs to no triangle,
@@ -141,7 +143,11 @@ any of the following tests succeeds.**
    each induced square has a hub adjacent to all four vertices,
    and there are no induced pentagons.
 
-The graph may be disconnected, and arbitrarily many triangles
+Different pieces may pass different tests. The
+[clique separator proof](notes/jones-clique-separators.md)
+shows why, when the second and third coefficients vanish,
+at most one piece per connected interlacement summand can
+carry an extra independent cycle. Arbitrarily many triangles
 may share an edge. The tests work before cancellations, with
 no restrictions on the other positive crossings.
 
@@ -177,8 +183,8 @@ The [wheel block argument](notes/jones-wheel-blocks.md) covers
 four-spoke wheels and gives a more general test by counting
 graphs on four and five vertices. It pairs additions that
 reuse one edge with additions that reuse three in a block
-whose triangles form a cycle basis. When the second or third
-test succeeds and the first fails, with connected interlacement,
+whose triangles form a cycle basis. Under the theorem with
+connected interlacement and a wheel,
 vanishing through degree five [requires at least 37 triangles](notes/jones-wheel-blocks.md#how-many-triangles-are-needed-with-a-wheel).
 Each four-spoke wheel contributes at least 102 to the
 lower bound on eight times the triangle count.
@@ -193,8 +199,11 @@ The main review priorities are the reductions of signed
 diagrams, the Taylor terms for intersecting cycles and
 the determinant argument at a shared vertex. I would
 develop this as a separate paper after the positive comparison.
-The [diagram checker](scripts/jones-sparse-cycles.py) implements
-both tests. The Lean files check individual steps.
+The [diagram checker](scripts/jones-sparse-cycles.py) tests
+the graph conditions and computes the coefficients.
+The [separator examples](scripts/jones-clique-separators.py)
+include a 95-crossing diagram in which the full graph fails
+all three structural tests and the pieces pass.
 
 The proof includes the cases of
 [edge-disjoint triangles](notes/jones-pair-twins.md) and
