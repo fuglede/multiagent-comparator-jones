@@ -73,6 +73,9 @@ blocks, then
 This bound is attained in every positive even genus, including
 with \(E=0\) and \([t]V_K=0\). Thus the determinant can be
 essential even after (1) and (2) give no obstruction.
+With [four blocks on one circle](jones-theta-gap.md) there
+are examples of determinant one with an arbitrarily long
+initial Jones gap, all at diagram genus fourteen.
 
 ## Leading order
 

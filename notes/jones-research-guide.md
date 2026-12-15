@@ -105,7 +105,10 @@ algebraic test still needs a tangle realizing it.
   the shortest cycles can be combined when their sites do
   not alternate on a shared circle. The remaining balanced
   case gives a sharp determinant bound under a local condition
-  on trivalent vertices. The
+  on trivalent vertices. A [junction of four blocks](jones-theta-gap.md)
+  gives nontrivial knots of determinant one and diagram genus
+  fourteen agreeing with the unknot through any prescribed
+  degree at zero. The
   [HOMFLY reconstruction](jones-homfly-lift.md) also makes
   Jones and HOMFLY detection equivalent for canonical genus
   at most two.

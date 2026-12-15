@@ -170,6 +170,18 @@ criterion. A related [connected-sum theorem](notes/jones-vanishing-jets.md)
 shows that determinant-one Jones expansions at \(-1\), truncated
 to any fixed order, form a group under multiplication.
 
+Even at **bounded canonical genus**, the determinant and an
+arbitrarily long initial segment of the Jones polynomial can
+agree with the unknot. For every even \(L\ge6\), a
+[genus-fourteen construction](notes/jones-theta-gap.md) gives
+\[
+        V_K(-1)=1,\qquad V_K(t)=1-t^{3L-4}+O(t^{3L-3}),
+        \qquad V_K''(1)=-192.
+\]
+The gap follows from a binary rank test on the long paths of
+fourteen theta blocks. The first nonconstant term comes from a
+unique triple of blocks.
+
 ## 8. Certified Jones and Khovanov calculations in Lean
 
 **Lean on main.** The library proves [Jones invariance under the specified
@@ -286,6 +298,8 @@ remaining case, if all \(b\ge2\) and no circle is trivalent in
 four blocks, **\(|V_K(-1)|\ge(g+1)^2\)**. A chain of blocks
 attains equality in every positive even genus, while matching
 the first two terms of the unknot at zero.
+One [four-block junction](notes/jones-theta-gap.md) suffices
+to allow determinant one, as in result 7.
 
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
