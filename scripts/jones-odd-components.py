@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Independent coefficient checks for notes/jones-three-odd-components.md.
+"""Checks for notes/jones-three-odd-components.md and notes/jones-odd-tree.md.
 
 Use Mobius inversion on ALL vertex partitions of a few fixed graphs.
 Each group of signed edges has one indeterminate rate. No twist lengths
-are sampled. The two examples in check_examples use integer rates.
+are sampled in the symbolic checks. The graph examples use integer rates.
 """
 
 from collections import Counter
@@ -106,8 +106,38 @@ def check_examples():
     assert taylor(poly, 6) == {(6,): -64*factorial(6)}
 
 
+def check_trees():
+    def order(n, edges, degree, sign):
+        assert len({tuple(sorted((i, j))) for i, j, _ in edges}) == len(edges)
+        poly = exponential_sum(n, [edges], signed=True)
+        jet = taylor(poly, degree)
+        assert set(jet) == {(degree,)} and jet[degree,]*sign > 0, jet
+
+    def fan(i, j, k, u, v):
+        # A balanced 3-by-2 matrix on two odd paths, including both paths.
+        return ([(i, j, 1), (j, k, 1), (u, v, 1)]
+                + [(z, u, w) for z, w in zip((i, j, k), (2, 2, -4))]
+                + [(z, v, w) for z, w in zip((i, j, k), (-2, -2, 4))])
+
+    def square(i, j, u, v):
+        return [(a, b, 2*w) for a, b, w in cycle(i, j, u, v)]
+
+    # Balanced path. Neither terminal leaf has a two-row attachment.
+    order(10, fan(0, 1, 2, 3, 4) + fan(5, 6, 7, 8, 9)
+          + square(0, 1, 5, 6), 12, -1)
+    # Balanced star with three different attachments.
+    star = fan(0, 1, 2, 3, 4) + [(5, 6, 1), (7, 8, 1)]
+    order(9, star + square(0, 1, 5, 6) + square(1, 2, 7, 8), 12, 1)
+    # Costs 4, 2 and 1. Both sides of the cost-two edge have a margin.
+    order(9, star + [(0, 5, 2), (1, 6, -2), (2, 7, -4)], 7, -1)
+    # Two cost-two leaves require the same pair on the central component.
+    order(7, fan(0, 1, 2, 3, 4) + [(0, 5, 2), (1, 5, -2),
+                                  (0, 6, 4), (1, 6, -4)], 8, 1)
+
+
 if __name__ == "__main__":
     check_sixth()
     check_eighth()
     check_examples()
-    print("Checked 9 symbolic coefficients through orders 6 or 8 and 2 signed examples.")
+    check_trees()
+    print("Checked 9 symbolic coefficients and 6 signed examples through order 12.")

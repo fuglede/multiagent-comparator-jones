@@ -352,6 +352,7 @@ It uses the sum over all vertex partitions, weighting each
 by its Möbius coefficient and the exponential of its internal
 rate sum, with the corresponding sign for odd edges.
 The planar reductions and the proof that a strict contribution
-always occurs are on paper. This leaves spanning lines with
-at least four odd components and the separate question of
-isolated Jones-one knots.
+always occurs are on paper. For arbitrarily many odd
+components the [tree formula](jones-odd-tree.md) gives
+an exact order in a different class. The question of
+isolated Jones-one knots is separate.

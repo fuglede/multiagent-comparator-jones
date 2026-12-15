@@ -37,7 +37,9 @@ algebraic test still needs a tangle realizing it.
   and for arbitrary diagrams up to genus two.
   In every genus [expanding at the sign character](jones-three-odd-components.md)
   rules out spanning lines whose odd rates miss at most
-  two dimensions.
+  two dimensions. An [exact order formula](jones-odd-tree.md)
+  also handles trees of odd components of unbounded size
+  under a condition on the vertex sums.
 * **A decision procedure for each canonical genus bound.**
   The [unknot parameters](jones-unknot-loci.md) of any fixed
   twist family form an effective finite union of rational

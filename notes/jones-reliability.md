@@ -243,6 +243,10 @@ The [expansion at the sign character](jones-odd-components.md)
 and the [three-component proof](jones-three-odd-components.md)
 further force at least four components on the odd rates after
 dividing out the gcd.
+The [tree formula](jones-odd-tree.md) excludes arbitrarily
+many odd components when their adjacency graph is a tree
+and for each zero-total pair at most two vertices on
+each side have nonzero sums toward the other side.
 For a nonspanning line the same conclusion applies if the
 basis smoothing has nonzero determinant. The obstruction
 uses the coefficient at the determinant evaluation and so
