@@ -95,6 +95,8 @@ def detect(word, signs, info):
     reduction = {}
     data = many["prepare"](word, signs, info, overlaps, reduction)
     if data is None:
+        if "triangle_obstruction" in reduction:
+            return dict(info, triangle_obstruction=reduction["triangle_obstruction"])
         return info
     edges, sets, x = data
     enlarged = promote(edges, sets, x)

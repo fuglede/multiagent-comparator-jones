@@ -12,6 +12,9 @@ Equivalently, every nonempty selection of triangles must have
 an edge used an odd number of times. There is no bound on
 the number of triangles through an edge, the cycle rank, or
 the number of positive crossings outside the pairs.
+The [two-obstruction theorem](jones-triangle-obstructions.md)
+gives an equivalent test, absence of a four-clique and of an
+induced octahedron.
 
 ## Reduction to one or two vertices
 

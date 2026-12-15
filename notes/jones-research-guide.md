@@ -252,7 +252,10 @@ algebraic test still needs a tangle realizing it.
   [path estimates for one or two blocks](jones-independent-triangles.md)
   complete detection with independent triangles. The
   [checker](../scripts/jones-independent-triangles.py) gives
-  classical diagrams realizing all five cases.
+  classical diagrams realizing all five cases. The
+  [two-obstruction theorem](jones-triangle-obstructions.md)
+  shows that any remaining counterexample in this sign class
+  must have a four-clique or an induced octahedron on the pairs.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

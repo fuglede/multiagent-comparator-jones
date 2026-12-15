@@ -271,30 +271,86 @@ def connected_neighborhoods(ns):
     return all(sum(1 for _ in components(row, ns)) <= 1 for row in ns)
 
 
-def applies(ns, first=None, reduction=None):
+def triangle_remainder(ns):
+    """Return (triangle count, triangles left after removing free edges).
+
+    Only a triangle with an edge used once is removed. An edge reaches
+    count one at most once. Its XOR then names the sole incident triangle.
+    """
+    triangles = list(cycles(ns, 3))
+    counts = Counter()
+    indices = Counter()
+    for i, tri in enumerate(triangles):
+        for edge in sides(tri):
+            counts[edge] += 1
+            indices[edge] ^= i
+    stack = [edge for edge, count in counts.items() if count == 1]
+    while stack:
+        edge = stack.pop()
+        if not counts[edge]:
+            continue
+        i = indices[edge]
+        for side in sides(triangles[i]):
+            counts[side] -= 1
+            indices[side] ^= i
+            if counts[side] == 1:
+                stack.append(side)
+        triangles[i] = None
+    return len(triangles), [tri for tri in triangles if tri is not None]
+
+
+def triangle_obstruction(ns, word, remainder):
+    """Find a K4 or induced octahedron as in jones-triangle-obstructions.md."""
+    ends = {v: [] for tri in remainder for v in tri}
+    for i, v in enumerate(word):
+        if v in ends:
+            ends[v].append(i)
+    length = len(word)
+    _, x, start = min(((j-i) % length, v, j)
+                      for v, (u, w) in ends.items() for i, j in [(u, w), (w, u)])
+    # start is the first endpoint of x on the complementary (outside) arc.
+    order = {v: min((p-start) % length for p in pos) for v, pos in ends.items()}
+    marked = {v: set() for v in ends}
+    for tri in remainder:
+        if x in tri:
+            u, v = (z for z in tri if z != x)
+            marked[u].add(v)
+            marked[v].add(u)
+    a = min((v for v in ends if marked[v]), key=order.get)
+    b, d = sorted(marked[a], key=order.get)[:2]
+    if b in ns[d]:
+        return [x, a, b, d]
+    c = min(marked[b]-{a}, key=order.get)
+    if a in ns[c]:
+        return [x, a, b, c]
+    y = next(z for tri in remainder if a in tri and d in tri and x not in tri
+             for z in tri if z not in (a, d))
+    if x in ns[y]:
+        return [x, y, a, d]
+    assert d in ns[c] and {a, b, c, d} <= ns[y]
+    return [x, y, a, c, b, d]
+
+
+def applies(ns, first=None, reduction=None, word=None):
     """Test a graph on pairs from a classical diagram with c2 = c3 = 0."""
     if two_trees["locally_forest"](ns):
         return True
-    # Independence in the binary cycle space also rules out K4.
-    index = {(u, v): k for k, (u, v) in enumerate(
-        (i, j) for i, row in enumerate(ns) for j in row if i < j)}
-    basis = {}
-    for tri in cycles(ns, 3):
-        row = sum(1 << index[e] for e in sides(tri))
-        while row:
-            pivot = row.bit_length()-1
-            if pivot not in basis:
-                basis[pivot] = row
-                break
-            row ^= basis[pivot]
-        else:
-            return False
+    t, remainder = triangle_remainder(ns)
+    if remainder:
+        if reduction is not None and word is not None:
+            witness = triangle_obstruction(ns, word, remainder)
+            reduction["triangle_obstruction"] = {
+                "graph": "K4" if len(witness) == 4 else "octahedron",
+                "vertices": witness,
+            }
+        return False
     # Triangle independence suffices by notes/jones-independent-triangles.md.
     # Keep reporting the period when the edges in triangles have one
     # extra cycle. No separator search or five-set score is needed here.
     if first is not None and reduction is not None:
-        rank = len(index)-len(ns)+sum(1 for _ in sparse["components"](range(len(ns)), ns))
-        if rank == len(basis)+1 and triangle_edge_rank(ns) == rank:
+        rank = sum(map(len, ns))//2-len(ns)+sum(
+            1 for _ in sparse["components"](range(len(ns)), ns))
+        if rank == t+1 and triangle_edge_rank(ns) == rank:
             reduction["chord_period"] = chord_period(ns, first)
     return True
 
@@ -304,10 +360,12 @@ def prepare(word, signs, info, overlaps=None, reduction=None):
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
+    names = {u: i for i, (u, _) in enumerate(pairs)}
+    representatives = [names[x] for x in word if x in names]
     positions = {}
-    for i, x in enumerate(word):
+    for i, x in enumerate(representatives):
         positions.setdefault(x, i)
-    if not applies(G, [positions[u] for u, _ in pairs], reduction):
+    if not applies(G, [positions[i] for i in range(len(G))], reduction, representatives):
         return None
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)

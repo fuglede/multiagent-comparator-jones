@@ -126,21 +126,31 @@ For arbitrary positive diagrams the
 [bound \(v_3\ge4v_2\)](notes/jones-sparse-negative.md) holds
 with a complete equality classification.
 
-## 6. Jones detection from independent triangles
+## 6. Jones detection without a four-clique or an octahedron on pairs
 
 Suppose each negative crossing interlaces just two crossings,
 both positive. Form a graph on the distinct pairs that occur
 as these neighborhoods, joining two pairs when their members
-interlace. **If the triangles are independent in the binary
-cycle space, the Jones polynomial detects the unknot.** Equivalently,
-every nonempty selection of triangles must have an edge used
-an odd number of times.
+interlace. **If this graph has neither a four-clique nor an
+induced octahedron, the Jones polynomial detects the unknot.**
+An octahedron has all edges on six vertices except three
+disjoint pairs.
+
+The [two-obstruction theorem](notes/jones-triangle-obstructions.md)
+shows that on circle graphs this is equivalent to independence
+of the triangle boundaries in the binary cycle space. In fact,
+one can successively remove triangles having an edge used only
+once. If this gets stuck, the chord word gives one of the two
+forbidden graphs. Without four-cliques, the octahedra generate
+all integral relations on the triangle boundaries.
 
 The [proof](notes/jones-independent-triangles.md) allows
 arbitrarily many triangles to share an edge. It uses the original
 diagram before cancellations, with no restriction on the other
 positive crossings. The [diagram checker](scripts/jones-sparse-cycles.py)
-tests independence by binary elimination and computes the coefficients.
+uses this deletion test and computes the coefficients. The
+[26- and 54-crossing examples](scripts/jones-triangle-obstructions.py)
+realize both obstructions with vanishing second and third coefficients.
 
 The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,
