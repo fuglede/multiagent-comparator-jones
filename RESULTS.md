@@ -122,8 +122,19 @@ gives the sharp inequality \(v_3\ge4v_2\) for positive diagrams
 and classifies equality. If each negative crossing meets just
 two crossings, both positive, group these neighbors into pairs.
 The same inequality holds when the graph on pairs is
-triangle-free. Each triangle can cost four. When the pairs have
-no edges between them, the two derivatives detect the unknot.
+triangle-free. Each triangle can cost four.
+
+The [full Jones calculation](notes/jones-sparse-cycles.md)
+**proves detection for the entire triangle-free case**. At
+equality the derivatives force a tree or a single cycle with
+trees attached on each reduced connected summand. A fourth-order
+formula and a cycle trace exclude all but arborescent unknots.
+The same calculation gives nontrivial knots whose Jones
+polynomials first differ from one at any prescribed order
+\(r\ge4\), with at most \(4r+3\) crossings. This extension
+uses the arborescent result in §1. [Lean](Proofs/JonesSparseCycles.lean)
+checks the local matrix identities and the
+[checker](scripts/jones-sparse-cycles.py) implements the test.
 
 ## 6. The image of the spherical tangle invariant
 

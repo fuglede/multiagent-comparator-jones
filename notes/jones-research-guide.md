@@ -156,8 +156,11 @@ algebraic test still needs a tangle realizing it.
   proves \(v_3\ge4v_2\) on positive diagrams. When every negative
   crossing meets just two positive crossings and no negatives,
   this comparison extends with an explicit triangle correction.
-  Without triangles, Jones one reduces to a tree or a graph with
-  just one cycle per connected component after erasures.
+  Without triangles, [Jones detects the unknot](jones-sparse-cycles.md).
+  After erasures the two derivatives reduce each connected
+  component to at most one cycle. A fourth-order calculation
+  and a trace formula settle these graphs, with examples of
+  exact order \(r\ge4\) at one using at most \(4r+3\) crossings.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

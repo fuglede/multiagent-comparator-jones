@@ -36,6 +36,8 @@ of crossings in the Gauss word.
   erasures. The tree or cycle has one vertex per negative
   class, and the proof prescribes all negative lengths up
   to a choice of one vertex in the tree case.
+  The [full Jones calculation](jones-sparse-cycles.md)
+  completes detection in this entire triangle-free case.
 
 ## Counting on a positive subword
 
