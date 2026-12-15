@@ -284,6 +284,15 @@ diagram after erasing isolated crossings and opposite pairs
 of equal rows. The coefficient argument also handles some
 diagrams with odd totals.
 
+For even totals the [first four Jones moments](notes/jones-four-moments.md)
+give a second test with **overlapping circuits**. When one
+side is positive, the other side represents paths in a tree
+weighted by the positive half-totals. Detection follows if
+every negative path is at most as long as every positive
+path. For [quadrangulated polygons](notes/jones-four-moments.md#overlapping-cycles-and-a-strictly-fourth-order-example)
+the first difference from the unknot at \(t=1\) can occur
+at precisely the fourth derivative.
+
 With [one negative crossing class](notes/jones-one-negative-class.md)
 of size \(b\), the lowest Jones degree is
 \(\min(g,g-1+k-b)\). Here \(k\) is a shortest path distance

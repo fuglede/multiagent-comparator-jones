@@ -39,6 +39,9 @@ least three. Here the gcd can be **one or two**. In particular
 the second condition allows arbitrary sign patterns on \(R\)
 when all totals are even. Theorem 2 below is a separate test
 that does not require the negative labels to be on one side.
+For even totals and overlapping circuits,
+[four Jones moments](jones-four-moments.md) give another test
+using weighted path lengths.
 When the negative crossings constitute
 [a single label](jones-one-negative-class.md), a shortest
 path argument works even if the positive columns span that

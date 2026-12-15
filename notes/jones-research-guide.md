@@ -74,7 +74,10 @@ algebraic test still needs a tangle realizing it.
   for smaller divisors. For example, with all totals even,
   a single sign on one side of the interlacement graph and
   disjoint minimal dependencies on the other suffice in
-  arbitrary genus.
+  arbitrary genus. For overlapping dependencies the
+  [fourth Jones moment](jones-four-moments.md) also gives
+  detection when the negative paths in a positive tree are
+  all at most as long as every positive path.
   [Independent labels](jones-independent-six.md) with nonzero
   signed totals rule out Jones one in genera one through six.
   A counterexample in this class requires

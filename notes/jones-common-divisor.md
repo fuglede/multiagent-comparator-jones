@@ -37,7 +37,10 @@ polynomial stays constant under twists.
 In the one-circle case each component may use its **own** common
 divisor, even when the totals over the whole diagram have gcd one.
 The [inertia bound](#how-many-of-each-sign) below gives further
-restrictions for mixed signs.
+restrictions for mixed signs. For even totals the
+[fourth Jones moment](jones-four-moments.md) combines the
+second trace with weighted lengths of tree paths, giving
+detection results even when the common divisor is just two.
 
 ## The tree and its paths
 
