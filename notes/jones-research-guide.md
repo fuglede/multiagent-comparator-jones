@@ -201,6 +201,14 @@ algebraic test still needs a tangle realizing it.
   This test works before erasure. On a connected
   interlacement graph with at least one such triangle
   the sharp fourteen-triangle threshold still applies.
+  The [partial 2-tree theorem](jones-partial-two-trees.md)
+  proves detection and the same threshold whenever
+  the graph on pairs has no \(K_4\) minor, allowing
+  arbitrarily many triangles through an edge. The
+  [block estimates](jones-two-tree-blocks.md)
+  separate the contribution of each added triangle.
+  A [five-entry recursion](jones-two-tree-blocks.md#summing-the-full-polynomial)
+  gives the full polynomial for clique labels.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

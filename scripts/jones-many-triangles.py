@@ -11,6 +11,7 @@ from pathlib import Path
 from runpy import run_path
 
 triangle = run_path(str(Path(__file__).with_name("jones-sparse-triangle.py")))
+two_trees = run_path(str(Path(__file__).with_name("jones-two-trees.py")))
 sparse, cycles = triangle["sparse"], triangle["cycles"]
 
 
@@ -40,7 +41,8 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
     """Compute (c4, c5) after reduction to cliques at either cycle rank.
 
     At lower rank the marks include one -1 or 2 (see jones-triangle-tree.md).
-    A missing edge with a triple can require a fifth-order correction.
+    A missing edge in a triple or four-set can require a fifth-order
+    correction. The shared-edge terms are in jones-partial-two-trees.md.
     An overlap can subtract one label on an edge, or make a diamond
     (see jones-overlapping-pairs.md).
     The seven-vertex component of jones-pair-twins.md is attached at seven.
@@ -58,13 +60,17 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
     upper = sum(marks) == t
     multiplicity = Counter(e for tri in triangles for e in sides(tri))
     shared = [e for e, v in multiplicity.items() if v > 1]
-    assert not shared or (not upper and len(multiplicity) == 3*t-1)
     in_tri = set(multiplicity)
-    lengths = Counter(e for s in sets for e in combinations(sorted(s), 2))
+    labels = Counter()
+    for s, m in Counter(sets).items():
+        labels[tuple(sorted(s))] += m
+    lengths = Counter()
+    for s, m in labels.items():
+        for pair in combinations(sorted(s), 2):
+            lengths[pair] += m
     if subtract is not None:
         lengths[subtract] -= 1
-    triples = Counter(tuple(sorted(s)) for s in sets if len(s) == 3)
-    assert set(lengths) <= set(edges) and all(2 <= len(s) <= 3 for s in sets)
+    assert set(lengths) <= set(edges) and all(2 <= len(s) <= 3 for s in labels)
     assert all(v % 2 == 1 for v in lengths.values())
     B = Counter(i for tri in triangles for i in tri)
     d = [sum(marks[j] for j in js) for js in ns]
@@ -79,10 +85,10 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
     effective = {}
     for tri in triangles:
         w = sum(marks[i] for i in tri)
-        k = triples[tuple(sorted(tri))]
+        k = labels[tuple(sorted(tri))]
         a = [lengths[edge] for edge in sides(tri)]
         b = sum(a)-2*k
-        effective[tri] = b
+        effective[frozenset(tri)] = b
         u4, u5 = local(a, k)
         fourth += u4+12*w
         fifth += u5+12*w*w+(78+6*b)*w
@@ -106,30 +112,41 @@ def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
             long_edge_gain += returns*8*cost//3
     fifth += 12*sum(B[i]+sum(marks[j]**2 for j in ns[i])-(B[i]-v)**2
                     for i, v in enumerate(d))
-    if not upper:
-        if shared:
-            edge, = shared
-            left, right = [tri for tri in triangles if edge in sides(tri)]
-            w = sum(marks[i] for i in set(left) | set(right))
+    for i, j in shared:
+        for u, v in combinations(ns[i] & ns[j], 2):
+            assert u not in ns[v]
+            b1 = effective[frozenset((i, j, u))]
+            b2 = effective[frozenset((i, j, v))]
+            w = marks[i]+marks[j]+marks[u]+marks[v]
             fourth += 6
             # Undo two single-corner terms (-24 each), then add the
             # square, its diagonal and the triple corrections.
-            fifth += 48-96-9*(effective[left]+effective[right])+12*w
+            fifth += 48-96-9*(b1+b2)+12*w
+    higher = two_trees["five_vertex_terms"](ns, cycles(ns, 5))
+    if not upper:
+        assert higher <= 0
+        fifth += higher
         assert not correction and (3 in x or fifth < 6*fourth)
         return fourth, fifth
     fourth_cycles = 0
-    fifth_cycles = correction+30*sum(1 for _ in cycles(ns, 5))
+    fifth_cycles = correction+higher
     for square in cycles(ns, 4):
+        if square[2] in ns[square[0]] or square[3] in ns[square[1]]:
+            continue
         fourth_cycles += 18
         fifth_cycles += 24+36*sum(marks[i] for i in square)
-        fifth_cycles -= sum(3*lengths[edge]+36*(edge in in_tri) for edge in sides(square))
+        fifth_cycles -= sum(3*lengths[edge] for edge in sides(square))
     fourth += fourth_cycles
     fifth += fifth_cycles
     p = sum(marks[i] for i in B)
     L = sum(min(B[i], d[i]) for i in B)
-    assert L <= min(3*t, z+2*t-p+min(e, p))
+    duplicates = 3*t-len(in_tri)
+    assert L <= min(3*t, z+2*t+duplicates-p+min(e, p))
     R = fifth_cycles-6*fourth_cycles-long_edge_gain
-    assert fifth-6*fourth <= -66*t-12*z+24*L-12*e+R < 0
+    diamonds = sum(v*(v-1)//2 for v in multiplicity.values())
+    loss = (90 if p <= 1 else 42)*diamonds
+    assert fifth-6*fourth <= -66*t-12*z+24*L-12*e-loss+R
+    assert fifth < 6*fourth
     return fourth, fifth
 
 
@@ -138,7 +155,7 @@ def prepare(word, signs, info, overlaps=None, reduction=None):
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
-    if any(len(G[i] & G[j]) > 1 for i, j in edges):
+    if any(len(G[i] & G[j]) > 1 for i, j in edges) and two_trees["elimination"](G) is None:
         return None
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)

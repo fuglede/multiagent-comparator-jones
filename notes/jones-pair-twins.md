@@ -13,6 +13,9 @@ of triangles or the size and attachments of the graph
 \(J\) induced on the other positive crossings. The graph
 on pairs may be disconnected. The condition on \(G\)
 can be tested before erasing opposite-sign twists.
+The [partial 2-tree theorem](jones-partial-two-trees.md)
+allows triangles to share edges when \(G\) has no
+\(K_4\) minor.
 
 The [previous theorem](jones-overlapping-pairs.md) assumed
 each component of \(J\) had at most four vertices. Here
@@ -511,6 +514,5 @@ python3 -S scripts/jones-sparse-cycles.py --self-test
 
 [Lean](../Proofs/JonesPairTwins.lean) checks local
 arithmetic in the reductions and the final bound.
-The theorem is a paper proof. It leaves open triangles
-sharing an edge in the original graph and diagrams
-where the negative crossings have other neighborhoods.
+The theorem is a paper proof. For shared edges see
+the [2-tree block estimates](jones-two-tree-blocks.md).

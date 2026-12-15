@@ -16,25 +16,43 @@ sparse = many["sparse"]
 
 
 def promote(edges, sets, x):
-    """Join components via paths and stars, with a possible triple correction."""
+    """Join components via paths and stars. Separate the missing-pair corrections."""
     es = set(edges)
     missing = Counter()
     retained = []
     triples = Counter()
+    extra = set()
+    duplicates = Counter()
     for s in sets:
         pairs = set(combinations(sorted(s), 2))
         absent = pairs-es
         if not absent:
             retained.append(s)
             continue
-        assert len(s) <= 3
         missing.update(absent)
-        if len(s) == 3:
+        if len(absent) == 1:
+            # Each missing triple contributes six, counted once even
+            # when repeated. A four-set also restores two true triples.
+            (u, v), = absent
+            rest = sorted(set(s)-{u, v})
+            assert len(rest) <= 2
+            extra.update((u, v, w) for w in rest)
+            if len(rest) == 2:
+                # The two triples use the edge on rest twice. Subtract
+                # its duplicate below, after collecting all labels.
+                retained.extend([tuple(sorted([u]+rest)), tuple(sorted([v]+rest))])
+                duplicates[tuple(rest)] += 1
+            else:
+                retained.extend(sorted(pairs-absent))
+        elif len(s) == 3:
             triples[tuple(sorted(s))] += 1
             retained.extend(sorted(pairs-absent))
+        else:
+            raise ValueError("unexpected support with multiple missing pairs")
     edges, x = edges[:], x[:]
-    correction = 0
+    correction = 6*len(extra)
     if triples:
+        assert not extra
         (s, k), = triples.items()
         assert k in (1, 2)
         pairs = set(combinations(s, 2))
@@ -51,12 +69,15 @@ def promote(edges, sets, x):
             a = sum(v in label and w in label for label in retained)
             correction = 3*k*(a-1)+6*k*len(ns[v] & ns[w])
         else:
-            correction = 6
+            raise ValueError("unexpected nonclique triple")
     for (i, j), count in missing.items():
         assert count % 2 == 0
         for _ in range(count//2):
             edges.extend([(i, len(x)), (j, len(x))])
             x.append(2)
+    if duplicates:
+        retained = Counter(retained)
+        retained.subtract(duplicates)
     return edges, retained, x, correction
 
 
@@ -81,7 +102,7 @@ def detect(word, signs, info):
     if overlaps:
         i, j, p, subtract = overlaps[0]
         ns = many["graph"](enlarged[0], len(enlarged[2]))
-        diamond = j in ns[i] and len(ns[i] & ns[j]) == 2
+        diamond = j in ns[i] and len(ns[i] & ns[j]) >= 2
         assert x[p] == 3 and not enlarged[3]
         fourth, fifth = many["coefficients"](*enlarged, subtract=(i, j) if subtract else None)
         assert fifth < 6*fourth
@@ -107,6 +128,16 @@ def detect(word, signs, info):
         return dict(result, result="Jones differs from one", order=4 if fourth else 5,
                     coefficient=fourth or fifth)
     assert 3 in labels and t >= 15 and not enlarged[3]
+    ns = many["graph"](enlarged[0], len(labels))
+    if any(len(ns[i] & ns[j]) > 1 for i, j in enlarged[0]):
+        # A block with a shared edge needs two boundary colors.
+        poly = many["two_trees"]["polynomial"](*enlarged[:3])
+        det = abs(sum(c*(-1 if i % 2 else 1) for i, c in poly.items()))
+        assert det > 1
+        order, coefficient = first_term(poly)
+        assert order >= 6
+        return dict(result, result="Jones differs from one", order=order,
+                    coefficient=coefficient, determinant=det)
     blocks = rooted_blocks(enlarged[0], len(labels), labels.index(3))
     certificate = determinant["bounds"](blocks, enlarged[1], labels, 0)
     assert certificate["divisors"]
