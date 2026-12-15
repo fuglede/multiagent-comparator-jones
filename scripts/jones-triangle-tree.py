@@ -11,6 +11,7 @@ from pathlib import Path
 from runpy import run_path
 
 many = run_path(str(Path(__file__).with_name("jones-many-triangles.py")))
+determinant = run_path(str(Path(__file__).with_name("jones-triangle-determinant.py")))
 sparse = many["sparse"]
 
 
@@ -66,13 +67,20 @@ def detect(word, signs, info):
         return dict(result, result="Jones differs from one", order=4 if fourth else 5,
                     coefficient=fourth or fifth)
     assert 3 in x and t >= 15 and not enlarged[3]
+    blocks = rooted_blocks(enlarged[0], len(enlarged[2]), x.index(3))
+    certificate = determinant["bounds"](blocks, enlarged[1], enlarged[2], 0)
+    assert certificate["divisors"]
+    result["determinant_divisors"] = certificate["divisors"]
     poly = polynomial(*enlarged[:3])
-    if poly != {0: 1}:
-        order, coefficient = first_term(poly)
-        assert order >= 6
-        return dict(result, result="Jones differs from one", order=order, coefficient=coefficient)
-    result["jones_one"] = True
-    return result
+    verify_divisors(poly, certificate)
+    order, coefficient = first_term(poly)
+    assert order >= 6
+    return dict(result, result="Jones differs from one", order=order, coefficient=coefficient)
+
+
+def verify_divisors(poly, certificate):
+    value = sum(c*(-1 if i % 2 else 1) for i, c in poly.items())
+    assert all(value % d == 0 for d in certificate["divisors"])
 
 
 flow = sparse["flow"]
@@ -146,18 +154,12 @@ def divide(poly):
     return result
 
 
-def polynomial(edges, sets, x):
-    """Exact V(t) on a tree of bridges and triangles, with clique labels."""
-    n = len(x)
+def rooted_blocks(edges, n, root=0):
+    """List the blocks in parent-first order, with the parent first in each."""
     ns = many["graph"](edges, n)
-    lengths = Counter(e for s in sets for e in combinations(sorted(s), 2))
-    triples = Counter(tuple(sorted(s)) for s in sets if len(s) == 3)
-    incidence = Counter(i for s in sets for i in s)
-    assert set(lengths) <= set(edges)
-    # List the blocks in parent-first order.
     blocks = []
-    order = [0]
-    seen = {0}
+    order = [root]
+    seen = {root}
     for i in order:
         for j in sorted(ns[i]):
             if j in seen:
@@ -169,6 +171,18 @@ def polynomial(edges, sets, x):
             seen.update(block)
             order.extend(block[1:])
     assert len(seen) == n and sum(1 if len(b) == 2 else 3 for b in blocks) == len(edges)
+    return blocks
+
+
+def polynomial(edges, sets, x):
+    """Exact V(t) on a tree of bridges and triangles, with clique labels."""
+    n = len(x)
+    ns = many["graph"](edges, n)
+    lengths = Counter(e for s in sets for e in combinations(sorted(s), 2))
+    triples = Counter(tuple(sorted(s)) for s in sets if len(s) == 3)
+    incidence = Counter(i for s in sets for i in s)
+    assert set(lengths) <= set(edges)
+    blocks = rooted_blocks(edges, n)
 
     def length(i, j):
         return lengths[tuple(sorted((i, j)))]

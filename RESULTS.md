@@ -166,14 +166,24 @@ It proves \(c_5-6c_4<0\) when the lower coefficients vanish,
 where \(c_j=[h^j]V(e^h)\). Examples with \(2k\) triangles
 first differ from one by \(-12k(k+8)h^5\).
 
-At the remaining rank, the [tree of triangles proof](notes/jones-triangle-tree.md)
-gives a **sharp threshold of fourteen triangles** for
-detection by the first five coefficients. Here each
-component of outside positives with edges must also meet
-just one pair. A possible Jones-one diagram with more
-triangles needs a specific exceptional length at exactly
-one pair. A [325-crossing example](scripts/jones-fifteen-triangles.py)
+At the remaining rank, also require each component of
+outside positives with edges to meet just one pair.
+The [determinant cut](notes/jones-triangle-determinant.md)
+then **proves detection for arbitrarily many edge-disjoint
+triangles**. At a shared vertex, two branches whose first
+entries have a common divisor force it into the determinant
+of the entire knot. This bounds the number of branches that
+can contribute positively to the fifth-order estimate.
+[Lean](Proofs/JonesTriangleDeterminant.lean) checks the
+cut arithmetic and the local bounds.
+
+Using only the first five coefficients, the
+[tree of triangles proof](notes/jones-triangle-tree.md)
+gives a sharp threshold of fourteen triangles.
+A [325-crossing example](scripts/jones-fifteen-triangles.py)
 with fifteen triangles has \(V(e^h)=1+2226h^6+O(h^7)\).
+The [branch checker](scripts/jones-triangle-determinant.py)
+finds factors 7 and 37 in its determinant.
 The [full polynomial recursion](notes/jones-triangle-tree.md#the-full-polynomial-of-a-tree-of-triangles)
 uses two entries at each vertex. [Lean](Proofs/JonesTriangleTree.lean)
 checks the local bounds and the arithmetic of the threshold.

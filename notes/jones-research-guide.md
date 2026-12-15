@@ -185,6 +185,11 @@ algebraic test still needs a tangle realizing it.
   at fifteen. A single exceptional length is necessary
   to survive both tests. The remaining graph admits
   [exact summation over each branch](jones-triangle-tree.md#the-full-polynomial-of-a-tree-of-triangles).
+  [Cutting at a vertex](jones-triangle-determinant.md)
+  shows that determinant one permits at most two positive
+  branch contributions to the fifth-order bound. This
+  proves detection for all triangle counts under the
+  same hypotheses.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

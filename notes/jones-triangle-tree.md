@@ -41,9 +41,10 @@ edge-disjoint triangles** under these hypotheses, and for
 arbitrarily many such triangles if \(x_i\ne3\) for every
 \(i\). The number fourteen is sharp. A
 [fifteen-triangle diagram](#fifteen-triangles-suffice-for-cancellation)
-first differs at order six. A necessary length in a
-Jones-one diagram is thus
+first differs at order six. Surviving this test requires
 \(b_i=2\deg(i)+l_i+\chi_i-6\) at one distinguished pair.
+Adding the [determinant test](jones-triangle-determinant.md)
+settles this last case for arbitrarily many triangles.
 The [one-triangle theorem](jones-sparse-triangle.md) allows
 arbitrary \(J\) and disconnected \(G\).
 
@@ -639,8 +640,8 @@ operations per block. Clear \(X-1\) once at each site
 using \((X-1)H=X+X^3,\ (X-1)C=X+X^2\), then divide
 out the accumulated factors at the root. The
 [implementation](../scripts/jones-triangle-tree.py)
-does this for the surviving diagrams. A computed unit
-polynomial would still require a topological analysis.
+does this for the diagrams passing the coefficient test
+and verifies the predicted divisors of the determinant.
 
 ## Checks and boundaries
 
@@ -659,12 +660,11 @@ python3 -S scripts/jones-sparse-cycles.py --self-test
 [Lean](../Proofs/JonesTriangleTree.lean) checks the length
 alternatives, the local interaction inequalities, the
 block bounds, and the arithmetic of the congruence and
-the threshold. The diagram
-arguments and the coefficient calculation are on paper.
+the threshold. The diagram arguments and the coefficient
+calculation are on paper.
 
-For \(t\ge15\) the exact recursion can still decide
-whether any given diagram has unit polynomial. A uniform
-detection theorem for this remaining case is open here.
+For \(t\ge15\) the [determinant cut](jones-triangle-determinant.md)
+uses the same recursion at \(X=1\) to prove detection.
 Components of \(J\) with edges meeting several pairs
 or having more than four vertices and
 triangles sharing edges require additional arguments.

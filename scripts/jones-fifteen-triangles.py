@@ -88,6 +88,7 @@ def self_test():
     assert result["erased"] == 0
     part, = result["summands"]
     assert (part["order"], part["coefficient"]) == (6, 2226)
+    assert {7, 37} <= set(part["determinant_divisors"])
     print("Verified 325 crossings, 15 triangles and V(exp(h)) = 1 + 2226 h^6 + O(h^7).")
 
 
