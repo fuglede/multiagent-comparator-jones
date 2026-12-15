@@ -256,6 +256,11 @@ algebraic test still needs a tangle realizing it.
   [two-obstruction theorem](jones-triangle-obstructions.md)
   shows that any remaining counterexample in this sign class
   must have a four-clique or an induced octahedron on the pairs.
+  The [degree bound](jones-pair-degree.md) and a fourth-order
+  calculation exclude the four-clique as the whole graph on
+  pairs. This proves detection with at most four distinct negative
+  neighborhoods. The same bound handles an octahedron when
+  each outside component has at most four crossings.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

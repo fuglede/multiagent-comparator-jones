@@ -126,7 +126,7 @@ For arbitrary positive diagrams the
 [bound \(v_3\ge4v_2\)](notes/jones-sparse-negative.md) holds
 with a complete equality classification.
 
-## 6. Jones detection without a four-clique or an octahedron on pairs
+## 6. Jones detection with few neighbors at each negative crossing
 
 Suppose each negative crossing interlaces just two crossings,
 both positive. Form a graph on the distinct pairs that occur
@@ -134,7 +134,8 @@ as these neighborhoods, joining two pairs when their members
 interlace. **If this graph has neither a four-clique nor an
 induced octahedron, the Jones polynomial detects the unknot.**
 An octahedron has all edges on six vertices except three
-disjoint pairs.
+disjoint pairs. **Detection also holds with at most four distinct
+neighborhoods**, including the four-clique itself.
 
 The [two-obstruction theorem](notes/jones-triangle-obstructions.md)
 shows that on circle graphs this is equivalent to independence
@@ -151,6 +152,14 @@ positive crossings. The [diagram checker](scripts/jones-sparse-cycles.py)
 uses this deletion test and computes the coefficients. The
 [26- and 54-crossing examples](scripts/jones-triangle-obstructions.py)
 realize both obstructions with vanishing second and third coefficients.
+
+The [degree bound](notes/jones-pair-degree.md) detects both examples.
+At 26 crossings the leading terms cancel, but the fourth coefficient
+is 30. At 54 crossings the leading term is \(t^{12}\). The proof
+handles arbitrary outside positives for the four-clique, and gives
+an infinite family of complete graphs with both low coefficients
+zero and known leading term. [Lean](Proofs/JonesPairDegree.lean)
+checks the numerical estimates.
 
 The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,

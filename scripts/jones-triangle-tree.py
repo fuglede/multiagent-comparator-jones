@@ -11,6 +11,7 @@ from pathlib import Path
 from runpy import run_path
 
 many = run_path(str(Path(__file__).with_name("jones-many-triangles.py")))
+degree = run_path(str(Path(__file__).with_name("jones-pair-degree.py")))
 determinant = run_path(str(Path(__file__).with_name("jones-triangle-determinant.py")))
 sparse = many["sparse"]
 
@@ -96,7 +97,7 @@ def detect(word, signs, info):
     data = many["prepare"](word, signs, info, overlaps, reduction)
     if data is None:
         if "triangle_obstruction" in reduction:
-            return dict(info, triangle_obstruction=reduction["triangle_obstruction"])
+            return degree["detect"](word, signs, dict(info, **reduction))
         return info
     edges, sets, x = data
     enlarged = promote(edges, sets, x)

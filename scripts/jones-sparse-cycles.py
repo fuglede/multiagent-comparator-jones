@@ -5,6 +5,8 @@ Use a knot braid or --gauss and crossing names with writhe signs on both visits.
 The order and coefficient are for V(exp(h))-1 on each connected summand.
 For the graph tests see notes/jones-clique-separators.md
 and notes/jones-wheel-blocks.md.
+With dependent triangles the degree test in notes/jones-pair-degree.md
+can return a degree or lower bound without computing the Taylor order.
 On larger blocks a determinant divisor can certify a difference at order at least six.
 """
 from fractions import Fraction

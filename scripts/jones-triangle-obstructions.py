@@ -67,6 +67,11 @@ def check_classical():
         info, = data["summands"]
         assert len(signs) == size and data["erased"] == 0
         assert info["v2"] == info["v3"] == 0
+        assert data["result"] == "Jones differs from one"
+        if shape == "K4":
+            assert info["degree_factor"] == 0 and info["fourth"] == 30
+        else:
+            assert min(info["degree_margins"]) == 2 and info["degree"] == 12
         witness = info["triangle_obstruction"]
         assert witness["graph"] == shape
         check_witness(many["graph"](info["edges"], len(info["pairs"])), witness["vertices"])

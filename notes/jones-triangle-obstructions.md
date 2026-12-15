@@ -126,7 +126,10 @@ the deletion rule with binary elimination and check the returned
 induced graphs directly. Both obstructions already occur on
 classical diagrams with \(c_2=c_3=0\). The examples have 26 and
 54 crossings respectively, and each has one fewer independent
-cycle than triangles.
+cycle than triangles. The [degree and fourth coefficient
+tests](jones-pair-degree.md) detect both examples and cover
+the four-clique as the whole graph on pairs with arbitrary
+outside crossings.
 
 ~~~sh
 python3 -S scripts/jones-triangle-obstructions.py
