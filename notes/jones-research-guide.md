@@ -194,10 +194,13 @@ algebraic test still needs a tangle realizing it.
   removes connectivity and allows a square of outside
   positives to join two pairs. The
   [overlap theorem](jones-overlapping-pairs.md)
-  removes the remaining attachment restriction. It
-  suffices that each component on outside positives
-  have size at most four and that no two triangles on
-  pairs share an edge. Both tests work before erasure.
+  removes the remaining attachment restriction. Finally
+  the [twin reduction](jones-pair-twins.md) removes
+  the size bound on outside components. Thus **it
+  suffices that no two triangles on pairs share an edge**.
+  This test works before erasure. On a connected
+  interlacement graph with at least one such triangle
+  the sharp fourteen-triangle threshold still applies.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

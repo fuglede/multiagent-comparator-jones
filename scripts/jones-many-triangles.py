@@ -36,20 +36,25 @@ def local(lengths, k):
     return 3*b-9, numerator//4
 
 
-def coefficients(edges, sets, x, correction=0, subtract=None):
+def coefficients(edges, sets, x, correction=0, subtract=None, seven=None):
     """Compute (c4, c5) after reduction to cliques at either cycle rank.
 
     At lower rank the marks include one -1 or 2 (see jones-triangle-tree.md).
     A missing edge with a triple can require a fifth-order correction.
     An overlap can subtract one label on an edge, or make a diamond
     (see jones-overlapping-pairs.md).
+    The seven-vertex component of jones-pair-twins.md is attached at seven.
     """
     ns = graph(edges, len(x))
     marks = [v-1 for v in x]
     triangles = [tuple(tri) for tri in cycles(ns, 3)]
     t = len(triangles)
-    assert 0 < t and len(edges)-len(x) == sum(marks) in (t-1, t)
-    assert sum(r*(r+1) for r in marks) == 2*t
+    if seven is None:
+        assert 0 < t and len(edges)-len(x) == sum(marks) in (t-1, t)
+        assert sum(r*(r+1) for r in marks) == 2*t
+    else:
+        assert len(edges)-len(x) == t-1 and set(marks) <= {0, 1}
+        assert sum(marks) == t-4 and not correction and subtract is None
     upper = sum(marks) == t
     multiplicity = Counter(e for tri in triangles for e in sides(tri))
     shared = [e for e, v in multiplicity.items() if v > 1]
@@ -65,6 +70,10 @@ def coefficients(edges, sets, x, correction=0, subtract=None):
     d = [sum(marks[j] for j in js) for js in ns]
     # One value x=3 replaces three scalar factors at x=2.
     fourth, fifth = (-12, -102) if 3 in x else (0, 0)
+    if seven is not None:
+        r = marks[seven]
+        fourth -= 36+24*r
+        fifth += -294-216*r+48*(B[seven]-d[seven])
     z = e = 0
     long_edge_gain = 0
     effective = {}
@@ -124,8 +133,8 @@ def coefficients(edges, sets, x, correction=0, subtract=None):
     return fourth, fifth
 
 
-def prepare(word, signs, info, overlaps=None):
-    """Absorb small outside components. Collect the overlap when requested."""
+def prepare(word, signs, info, overlaps=None, reduction=None):
+    """Absorb outside components. Collect the new pairs and exceptional cases."""
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
@@ -134,11 +143,13 @@ def prepare(word, signs, info, overlaps=None):
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)
     blocks = list(sparse["components"](J, ns))
-    if any(len(b) > 4 for b in blocks):
-        return None
     x = [-d//2 for d in info["D"]]
     support = {j: tuple(i for i, (u, _) in enumerate(pairs) if u in ns[j]) for j in J}
     sets = []
+    if any(len(b) > 4 for b in blocks):
+        if reduction is None:
+            return None
+        blocks = shrink(blocks, ns, support, edges, x, reduction)
     for block in blocks:
         if len(block) == 1:
             s = support[next(iter(block))]
@@ -177,6 +188,63 @@ def prepare(word, signs, info, overlaps=None):
             sets.remove((i, j))
             overlaps[0] = (i, j, p, False)
     return edges, sets, x
+
+
+def shrink(blocks, ns, support, edges, x, reduction):
+    """Promote twins meeting at most one pair, using the original crossing names."""
+    small = []
+    reduction["twins"] = []
+    while blocks:
+        block = blocks.pop()
+        if len(block) <= 4:
+            small.append(block)
+            continue
+        # Equal open or closed neighborhoods detect both types of twins.
+        pair = None
+        for closed in (False, True):
+            seen = {}
+            for u in sorted(block):
+                if len(support[u]) > 1:
+                    continue
+                key = frozenset(ns[u] | {u} if closed else ns[u])
+                if key in seen:
+                    pair = (seen[key], u)
+                    break
+                seen[key] = u
+            if pair:
+                break
+        if pair is None:
+            assert "seven" not in reduction
+            reduction["seven"] = seven_attachment(block, ns, support)
+            continue
+        u, v = pair
+        p = len(x)
+        assert support[u] == support[v] and len(ns[u]) % 2 == 0
+        x.append(len(ns[u])//2)
+        edges.extend((j, p) for j in support[u])
+        reduction["twins"].append([u+1, v+1])
+        rest = block-{u, v}
+        for j in rest & ns[u]:
+            support[j] += (p,)
+        blocks.extend(sparse["components"](rest, ns))
+    return small
+
+
+def seven_attachment(block, ns, support):
+    """Check the exceptional graph and return its sole attachment."""
+    assert len(block) == 7
+    parent, = set().union(*(support[j] for j in block))
+    linked = {j for j in block if support[j]}
+    w, d = [j for j in block if len(ns[j] & block) == 2]
+    y, = ns[w] & linked
+    a, = ns[d] & linked
+    z, = (ns[w] & block)-linked
+    b, = (ns[d] & block)-linked
+    c, = block-{w, d, y, z, a, b}
+    assert linked == {w, d, y, a}
+    assert ns[y] & block == ns[z] & block == {w, a, b, c}
+    assert ns[a] & block == ns[b] & block == {d, y, z, c}
+    return parent
 
 
 def overlap(block, ns, support, edges, sets, x):

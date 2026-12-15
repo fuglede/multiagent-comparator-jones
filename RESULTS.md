@@ -126,83 +126,79 @@ For arbitrary positive diagrams the
 [bound \(v_3\ge4v_2\)](notes/jones-sparse-negative.md) holds
 with a complete equality classification.
 
-If each negative crossing interlaces just two crossings,
-both positive, group these neighbors into pairs. For Jones
-one, on each connected summand the graph on pairs has
-[at most one more independent cycle than triangles](notes/jones-positive-comparison.md#a-cycle-rank-obstruction).
-The proof also bounds the number of negative crossings per pair.
+## 6. Jones detection for edge-disjoint triangles on pairs
 
-The [overlap theorem](notes/jones-overlapping-pairs.md)
-proves **Jones detection when the triangles on pairs
-are edge-disjoint and each component of the graph on
-outside positives has at most four vertices**. There is
-no connectivity assumption or restriction on the number
-of pairs an outside positive meets. Both conditions
-can be checked before erasure. The
-[component argument](notes/jones-pair-components.md)
+Suppose each negative crossing interlaces just two crossings,
+both positive. Form a graph on the distinct pairs that occur
+as these neighborhoods, joining two pairs when their members
+interlace. **If no two triangles in this graph share an edge,
+the Jones polynomial detects the unknot.** This test works
+before any cancellations. The graph can be disconnected,
+with arbitrarily many triangles meeting at a vertex. There
+are no restrictions on the other positive crossings.
+
+The [paper proof](notes/jones-pair-twins.md) combines the
+positive comparison in §5, five Jones coefficients and the
+determinant. The main review priorities are the reductions
+of signed diagrams, the Taylor terms for intersecting cycles
+and the determinant argument at a shared vertex. I would
+develop this as a separate paper after the positive comparison.
+The [diagram checker](scripts/jones-sparse-cycles.py) implements
+the test. The Lean files check individual steps.
+
+**Reducing the diagram.** Jones one forces the graph on pairs
+to have [at most one more independent cycle than triangles](notes/jones-positive-comparison.md#a-cycle-rank-obstruction)
+on each connected interlacement summand. A
+[directed cut argument](notes/jones-pair-twins.md#a-sharper-variation-bound)
+then reduces the graph on the other positive crossings to
+components of size at most four or one explicit seven-vertex
+case. The [component argument](notes/jones-pair-components.md)
 handles joins between components. If a nonisolated outside
-vertex meets two pairs, one substitution suffices, even
-when it creates two triangles sharing an edge. A
+crossing still meets two pairs, the
+[overlap calculation](notes/jones-overlapping-pairs.md)
+handles the extra triangle created by the substitution, even
+if it shares an edge with an existing triangle. A
 [37-crossing example](scripts/jones-overlapping-pairs.py)
-in this last case has \(V(e^h)=1-210h^5+O(h^6)\).
+has \(V(e^h)=1-210h^5+O(h^6)\).
 
-The [cycle calculation](notes/jones-sparse-cycles.md) and
-[one-triangle theorem](notes/jones-sparse-triangle.md)
-**prove detection if the graph on pairs has at most one
-triangle** in each reduced connected summand.
-In the triangle-free case the two derivatives force a tree
-or a single cycle with trees attached on each reduced
-connected summand. A fourth-order
-formula and a cycle trace exclude all but arborescent unknots.
-The same calculation gives nontrivial knots whose Jones
-polynomials first differ from one at any prescribed order
-\(r\ge4\), with at most \(4r+3\) crossings. This extension
-uses the arborescent result in §1. [Lean](Proofs/JonesSparseCycles.lean)
-checks the local matrix identities and the
-[checker](scripts/jones-sparse-cycles.py) implements the test.
-
-With exactly one triangle, the first five derivatives suffice
-on a reduced connected summand. Each pair meeting an
-[interlacing group of outside positives](notes/jones-sparse-triangle.md#interlacing-positives-outside-the-pairs)
-costs at least four in the triple count. At equality the
-only possible group becomes one extra leaf in the binary
-formula. A 28-crossing example
-has \(V(e^h)=1-96h^5+O(h^6)\). The
-[series check](scripts/jones-sparse-triangle.py) verifies the
-local Taylor coefficients and compares with full state sums.
-
-The [many-triangle theorem](notes/jones-many-triangles.md)
-excludes the upper cycle rank \(t+1\) for any positive
-number \(t\) of edge-disjoint triangles when the graph on
-pairs is connected and every component of outside positives
-has size at most four, on a reduced connected summand.
-It proves \(c_5-6c_4<0\) when the lower coefficients vanish,
-where \(c_j=[h^j]V(e^h)\). Examples with \(2k\) triangles
-first differ from one by \(-12k(k+8)h^5\).
-
-At the remaining rank, the
-[determinant cut](notes/jones-triangle-determinant.md)
-settles the case of arbitrarily many triangles when each
-component of outside positives with edges meets just one
-pair. At a shared vertex, two branches whose first
-entries have a common divisor force it into the determinant
-of the entire knot. This bounds the number of branches that
-can contribute positively to the fifth-order estimate.
-[Lean](Proofs/JonesTriangleDeterminant.lean) checks the
-cut arithmetic and the local bounds.
-
-Using only the first five coefficients, the
-[tree of triangles proof](notes/jones-triangle-tree.md)
-gives a sharp threshold of fourteen triangles.
-A [325-crossing example](scripts/jones-fifteen-triangles.py)
+**Sharpness.** If the full interlacement graph is connected
+and the graph on pairs has **one through fourteen triangles**,
+the first five coefficients of \(V(e^h)-1\) suffice. A
+[325-crossing example](scripts/jones-fifteen-triangles.py)
 with fifteen triangles has \(V(e^h)=1+2226h^6+O(h^7)\).
 The [branch checker](scripts/jones-triangle-determinant.py)
 finds factors 7 and 37 in its determinant.
-The [full polynomial recursion](notes/jones-triangle-tree.md#the-full-polynomial-of-a-tree-of-triangles)
-uses two entries at each vertex. [Lean](Proofs/JonesTriangleTree.lean)
-checks the local bounds and the arithmetic of the threshold.
 
-## 6. The image of the spherical tangle invariant
+**Coefficient and determinant proofs.** In the triangle-free
+case the two derivatives force a tree or a single cycle with
+trees attached on each reduced connected summand. The
+[cycle calculation](notes/jones-sparse-cycles.md) uses a
+fourth-order formula and a cycle trace to exclude all but
+arborescent unknots. It gives nontrivial knots whose Jones
+polynomials first differ from one at any prescribed order
+\(r\ge4\), with at most \(4r+3\) crossings. This argument
+uses the arborescent result in §1.
+
+With [one triangle](notes/jones-sparse-triangle.md) the fifth
+coefficient is strictly negative when the first four vanish.
+For \(t\ge1\) triangles after the reductions, the
+[upper rank argument](notes/jones-many-triangles.md) handles
+cycle rank \(t+1\). It proves \(c_5-6c_4<0\) when the lower
+coefficients vanish, where \(c_j=[h^j]V(e^h)\). Examples with
+\(2k\) triangles first differ from one by \(-12k(k+8)h^5\).
+
+At rank \(t\), the [tree of triangles proof](notes/jones-triangle-tree.md)
+gives the sharp threshold and a full polynomial recursion with
+two entries at each vertex. The
+[determinant cut](notes/jones-triangle-determinant.md) finishes
+the proof for arbitrarily many triangles. At a shared vertex,
+two branches whose first entries have a common divisor force
+it into the determinant of the entire knot. This bounds the
+number of branches that can contribute positively to the
+fifth-order estimate. [Lean](Proofs/JonesTriangleDeterminant.lean)
+checks the cut arithmetic and the local bounds.
+
+## 7. The image of the spherical tangle invariant
 
 The integral two-by-two matrices realized up to overall sign are
 **exactly those whose determinant is an integer square**, including
@@ -218,7 +214,7 @@ the converse. This is another short-paper candidate. Check the
 boundary conventions against Chung's invariant and later literature
 before claiming novelty.
 
-## 7. Classification of the largest constant Jones twist families
+## 8. Classification of the largest constant Jones twist families
 
 Allow independent antiparallel full twists at every crossing of
 any \(c\)-crossing knot diagram of diagram genus \(g\).
@@ -257,7 +253,7 @@ the local pole algebra and the final dimension implication.
 The main points for review are the two specialized state sums
 and the passage from the resulting groups to geometric cancellations.
 
-## 8. Deciding detection at any fixed canonical genus bound
+## 9. Deciding detection at any fixed canonical genus bound
 
 For full twists along a fixed collection of disjoint disks, the [Jones-one parameters](notes/jones-twist-loci.md)
 and the [unknot parameters](notes/jones-unknot-loci.md) each form
@@ -296,7 +292,7 @@ Dehn fillings in the topological recursion. The [Lean module](Proofs/JonesUnknot
 checks slope arithmetic. The full decision algorithm has not been
 implemented.
 
-## 9. Limits of finite Jones tests, even on hyperbolic four-braid knots
+## 10. Limits of finite Jones tests, even on hyperbolic four-braid knots
 
 For any finite set of roots of unity and any finite derivative
 orders, there are hyperbolic knots of braid index exactly four
@@ -337,7 +333,7 @@ a [complete coefficient table](notes/jones-theta-gap.md#complete-coefficient-tab
 that covers \(L=2,4\) as well and gives the highest term
 \(t^{14L+16}\) for all these knots.
 
-## 10. Certified Jones and Khovanov calculations in Lean
+## 11. Certified Jones and Khovanov calculations in Lean
 
 **Lean on main.** The library proves [Jones invariance under the specified
 Markov moves](notes/jones-markov-invariance.md) and unknot detection
@@ -376,7 +372,7 @@ No accepted counterexample is known here. For a formal methods
 paper, the strongest contribution is the verified chain of
 computations and moves from the original braid definitions.
 
-## 11. Sharp knot determinant bounds from sums of squares
+## 12. Sharp knot determinant bounds from sums of squares
 
 Take a genus \(g>0\) Seifert surface whose symmetrized Seifert
 matrix has nonzero diagonal and is diagonally dominant within
@@ -524,7 +520,7 @@ focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used
 only in the genus-six extension.
 
-## 12. Rational tangle detection and a single Jones representation
+## 13. Rational tangle detection and a single Jones representation
 
 For any fixed rational target on \(m\ge2\) strings, recognizing
 that target among all tangles by its bracket up to a signed
@@ -548,7 +544,7 @@ family is equivalent to triviality of the common kernel of
 the four- and five-dimensional representations in the trace
 formula. The threshold is independent of the full-twist count.
 
-## 13. Periodic knots and the annular bracket
+## 14. Periodic knots and the annular bracket
 
 For a knot meeting a radial cut three times, a Jones-one cyclic
 knot lift at **any period \(n\ge4\)** forces the core annular
@@ -565,7 +561,7 @@ gives finite tests on the base braid even with an arbitrary central
 full twist. The three-intersection result supplies the clearest
 starting point for a paper.
 
-## 14. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
+## 15. Binary formulas, twist bounds and low-genus HOMFLY reconstruction
 
 A diagram of Seifert genus \(g>0\) gives the [full Jones polynomial](notes/jones-seifert-flow.md)
 from a binary alternating form in dimension \(2g\) and at most
@@ -586,7 +582,7 @@ diagram of positive genus \(g\) has at least
 well with the fixed-genus decision procedure. The distinction
 from existing interlacement formulas should be explicit.
 
-## 15. A braid Torelli normal form at fixed bridge number
+## 16. A braid Torelli normal form at fixed bridge number
 
 Knots of determinant one with at most \(m\) bridges are exactly
 the closures obtained from [two fixed matchings and the braid
@@ -597,7 +593,7 @@ every nonidentity element of a free subgroup normally generating
 the indicated quotient. Conjugation can change the closure, so
 the result does not yet extend to that entire quotient.
 
-## 16. Ribbon disks and a graph criterion for a counterexample
+## 17. Ribbon disks and a graph criterion for a counterexample
 
 A nonsplit spatial handcuff graph whose [color-two bracket vanishes](notes/jones-handcuff.md)
 would produce nontrivial ribbon knots with both Alexander and

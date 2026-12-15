@@ -15,6 +15,8 @@ has to be connected. The conditions apply to the original
 diagram, before erasing opposite-sign twists. In particular
 there is **no restriction on how many pairs an outside
 positive crossing interlaces**.
+The [twin reduction](jones-pair-twins.md) now removes
+the size bound in condition 2.
 
 The [component argument](jones-pair-components.md)
 proves this with the additional hypothesis that every
@@ -574,6 +576,5 @@ python3 -S scripts/jones-sparse-cycles.py --self-test
 the local arithmetic, the charge bounds and the last
 inequalities. The graph reductions, the color identities
 and the derivation of the Taylor terms remain on paper.
-The theorem still assumes small components of \(J\)
-and forbids shared edges among triangles in the
-original \(G\).
+For larger components of \(J\) see the
+[directed cut argument](jones-pair-twins.md#a-sharper-variation-bound).

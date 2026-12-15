@@ -63,15 +63,21 @@ def promote(edges, sets, x):
 def detect(word, signs, info):
     """Called for a connected interlacement graph with triangles and c2=c3=0."""
     t = info["triangles"]
-    connected = info["cycle_rank"] == len(info["edges"])-len(info["pairs"])+1
-    if connected and info["cycle_rank"] == t+1:
-        return many["detect"](word, signs, info)
     overlaps = []
-    data = many["prepare"](word, signs, info, overlaps)
+    reduction = {}
+    data = many["prepare"](word, signs, info, overlaps, reduction)
     if data is None:
         return info
     edges, sets, x = data
     enlarged = promote(edges, sets, x)
+    if reduction:
+        info = dict(info, **reduction)
+    if "seven" in reduction:
+        assert not overlaps
+        fourth, fifth = many["coefficients"](*enlarged, seven=reduction["seven"])
+        assert fifth < 6*fourth
+        return dict(info, result="Jones differs from one", fourth=fourth, fifth=fifth,
+                    order=4 if fourth else 5, coefficient=fourth or fifth)
     if overlaps:
         i, j, p, subtract = overlaps[0]
         ns = many["graph"](enlarged[0], len(enlarged[2]))
@@ -84,13 +90,16 @@ def detect(word, signs, info):
                     order=4 if fourth else 5, coefficient=fourth or fifth)
     fourth, fifth = many["coefficients"](*enlarged)
     labels = enlarged[2]
-    new_paths = len(edges)-len(info["edges"])-(len(x)-len(info["pairs"]))
+    twins = reduction.get("twins", [])
+    first = len(info["pairs"])+len(twins)
+    new_vertices = len(x)-first
+    new_paths = sum(j >= first for _, j in edges)-new_vertices
     result = dict(info, fourth=fourth, fifth=fifth,
-                  extra_leaves=len(x)-len(info["pairs"])-2*new_paths, extra_paths=new_paths,
+                  extra_leaves=new_vertices-2*new_paths, extra_paths=new_paths,
                   new_marks=labels[len(x):].count(2))
     if 3 in labels:
         if 3 in x:
-            result["exceptional_pair"] = info["pairs"][x.index(3)]
+            result["exceptional_pair"] = (info["pairs"]+twins)[x.index(3)]
         else:
             result["exceptional_star"] = True
         assert 3*fifth-19*fourth <= 3*(8*t-82)
