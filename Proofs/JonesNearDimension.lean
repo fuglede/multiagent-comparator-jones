@@ -1,7 +1,7 @@
 import Init.Grind
 
 /-!
-# Spanning families one dimension below the Jones bound
+# The codimension gap for spanning Jones families
 
 See notes/jones-near-dimension.md for the Gauss sum and the graph argument.
 Here we verify the dimension count, equality in the constant term estimate
@@ -11,15 +11,15 @@ and the sign expansion of the product on a coset.
 namespace Jones.NearDimension
 open Lean.Grind
 
-/-- p moving totals out of n. The projection to these totals has
-codimension b. There are h distinct nonzero restrictions of rank k. -/
-theorem dimensions (p n b g h k : Nat) (active : p ≤ n)
-    (bound : n-p+b ≤ g+1) (span : 2*g ≤ k+b) (isotropic : k ≤ g)
-    (generators : k ≤ h) (strict : h < b) :
-    p = n ∧ b = g+1 ∧ (k = g ∨ k+1 = g) ∧ h ≤ g := by omega
+/-- The direction lattice cannot contain the full cycle space
+after reduction modulo two. -/
+theorem cycleDimension (p b g k : Nat) (miss : p-b-k < p-2*g) :
+    2*g < b+k := by omega
 
-theorem kernelDimension (n g k : Nat) (small : k+1 = g) :
-    n-(g+1)-k = n-2*g := by omega
+theorem dimensions (b g h k : Nat) (bound : b ≤ g+1)
+    (miss : 2*g < k+b) (isotropic : k ≤ g)
+    (generators : k ≤ h) (strict : h < b) :
+    b = g+1 ∧ k = g ∧ h = g := by omega
 
 /-- Each vector in D contributes -1 or 1 to the constant term
 when the exponent vanishes, and 0 otherwise. The origin contributes 1. -/

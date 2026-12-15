@@ -48,10 +48,10 @@ The evaluation at \(\mathrm i\) forces the disjoint groups
 of (1). The determinant at \(-1\) orders those groups for
 geometric cancellation.
 
-For families moving a spanning set of labels,
-[one dimension below equality](jones-near-dimension.md)
-forces nilpotence of the interlacement matrix modulo two
-and genus at least five.
+For families moving a spanning set of labels, the
+[codimension gap](jones-near-dimension.md) lowers the bound
+to \(c-g-2\) in positive genus. There are at least \(g+2\)
+independent rational equations among the moving totals alone.
 
 ### Consequences
 

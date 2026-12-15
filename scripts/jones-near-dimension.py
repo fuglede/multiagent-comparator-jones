@@ -75,10 +75,8 @@ def check(rows, directions=None):
                 block_ranks=blocks, nilpotent=nil)
     if max(blocks) <= 4:
         info["spanning_families"] = "excluded in every dimension"
-    elif not nil:
-        info["spanning_families"] = f"codimension at least {g+2}"
     else:
-        info["spanning_families"] = f"codimension at least {g+1}"
+        info["spanning_families"] = f"codimension at least {g+2} among moving totals"
     if directions is None:
         return info
     if not isinstance(directions, list) or not all(
@@ -99,19 +97,19 @@ def check(rows, directions=None):
     k = rank(patterns)
     h = len({patterns[i] for i in active}-{0})
     b = len(active)-len(label_basis)
-    info.update(k=k, h=h)
+    info.update(k=k, h=h, moving_codimension=b)
     reasons = []
     if max(blocks) <= 4:
         reasons.append("all reliability factors have rank at most four")
     if k > g or h >= b:
         reasons.append("isotropy or the strict bound on distinct nonzero restrictions fails")
-    if codim <= g+1:
-        if codim != g+1 or len(active) != n or len(label_basis) != n-g-1:
-            reasons.append("wrong dimension or an inactive label at the dimension bound")
-        if k != g-1:
-            reasons.append("the parity image must have dimension g-1")
-        if not nil:
-            reasons.append("the original interlacement matrix must be nilpotent modulo two")
+    if b+k == 2*g:
+        reasons.append("directions include the entire binary cycle space")
+    if b < g+2:
+        reasons.append("too few equations among the moving totals")
+    parity = sum((len(group) % 2) << i for i, group in enumerate(groups))
+    if not nil and rank(label_basis+[parity]) == len(label_basis):
+        reasons.append("the original interlacement matrix must be nilpotent modulo two")
     info.update(reasons=reasons, result="Jones polynomial varies" if reasons else "inconclusive")
     return info
 
@@ -136,6 +134,7 @@ def self_test():
 
     one = example(2, [1]*3, [[1]*3])
     assert one["k"] == one["h"] == 0 and not one["nilpotent"]
+    assert any("cycle space" in s for s in one["reasons"])
     two = example(3, [1, 2, -1, 2], [[2, 2, 0, 0]])
     assert two["k"] == two["h"] == 1 and two["nilpotent"]
     lower = example(5, [1, 2, 1, -3, -2, 4, -3, 4],

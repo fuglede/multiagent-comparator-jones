@@ -32,9 +32,9 @@ algebraic test still needs a tangle realizing it.
   [consists entirely of unknots](jones-maximal-dimension.md).
   Its \(g\) equations come from successive cancellations of
   crossings with identical interlacement rows.
-  A [spanning family one dimension below this](jones-near-dimension.md)
-  would require a nilpotent binary interlacement matrix and
-  genus at least five.
+  When the moving labels span, a [cycle space test](jones-cycle-directions.md)
+  and a fourth-root calculation force
+  [at least \(g+2\) equations among moving totals](jones-near-dimension.md).
 * **A counterexample test for a single polynomial identity.**
   A Jones-one line of antiparallel twist totals that moves
   a spanning set of binary labels gives nontrivial knots at

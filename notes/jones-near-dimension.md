@@ -1,4 +1,4 @@
-# Spanning families one dimension below the Jones bound
+# A codimension gap for spanning Jones twist families
 
 Take a diagram of positive diagram genus \(g\) with \(c\)
 crossings. Use independent antiparallel twist counts at
@@ -11,30 +11,25 @@ Jones-one identity would give a
 [counterexample to unknot detection](jones-parallel-circles.md).
 
 **Theorem (paper).** Suppose a fixed Jones polynomial occurs
-on a spanning affine family of dimension at least \(c-g-1\).
-Then all the following hold.
+on a spanning affine family. Then **among the moving
+totals alone** there are at least \(g+2\) independent
+rational affine equations. In particular, if \(p\) distinct
+labels move, the projected dimension is at most \(p-g-2\)
+and the dimension in all crossing coordinates is at most
+\(c-g-2\).
 
-1. The dimension is exactly \(c-g-1\), and **every distinct
-   nonzero label moves**.
-2. On the \(n\) distinct nonzero label totals the projected
-   dimension is \(n-g-1\). Take the saturated lattice of
-   integral full twist directions in this projection and
-   reduce it modulo two to obtain \(L\). The binary sums
-   \(\sum_i x_i\lambda_i\) for \(x\in L\) span **exactly
-   \(g-1\) dimensions**. In particular every binary dependence
-   among the labels occurs as the odd entries of a direction.
-3. The full interlacement matrix on the \(c\) crossings
-   is **nilpotent over the binary field**. The state opposite
-   to the oriented smoothing has just one circle.
-4. **\(g\ge5\)**. In the two parts given by the checkerboard
-   tree at least one must fail the all-terminal reliability
-   test, even though each has rank just \(g\).
+The [sharp dimension bound](jones-maximal-dimension.md) for
+arbitrary families is \(c-g\). The extra gap for spanning
+families comes from two independent arguments. At the fourth
+root of unity the Gauss sum factors on certain binary cosets.
+At the determinant evaluation the [cycle space test](jones-cycle-directions.md)
+excludes the remaining parity rank. The proof does not assume
+that the target polynomial is one. Smaller spanning families
+remain a possible route to a counterexample.
 
-Thus spanning families require codimension at least \(g+2\)
-if the full interlacement matrix is not nilpotent modulo two
-or the genus is at most four. The proof does not assume
-that the target polynomial is one. It leaves open smaller
-families and the case in which the moving labels do not span.
+There is also a [genus-four corollary](#the-opposite-smoothing)
+for diagrams in which the state opposite to the oriented
+smoothing has just one circle.
 
 ## Directions and sign classes
 
@@ -43,8 +38,8 @@ and its notation for the binary space \(H\), the nondegenerate
 alternating form \(J\), the quadratic refinement \(q_m\)
 and the coordinate labels. First project onto just the
 \(p\) moving totals, and denote the rational direction space
-there by \(W\), of codimension \(b\le g+1\).
-Indeed projection discards at most \(c-p\) dimensions.
+there by \(W\), of codimension \(b\).
+
 Use changes \(2a_i\) in signed totals for a full twist
 direction \(a\). As in that proof we can saturate the
 direction lattice by Laurent interpolation.
@@ -84,23 +79,33 @@ would give precisely the forbidden zero-sum description
 of \(W\). The argument uses (6) and (7) there only in the
 moving coordinates and allows any fixed inactive totals.
 
-It follows that \(b=g+1\). The dimension before projection
-is at most \(c-n+(p-b)\), since the inactive totals are
-fixed as well. This forces \(p=n\) and proves assertion 1
-and the dimension in assertion 2. There remain two
-possibilities for \(k\), namely \(g\) and \(g-1\).
+The [nonvanishing argument for the cycle space](jones-cycle-directions.md#application-to-jones-families)
+gives the strict inequality \(2g-b<k\), using the reliability
+identity at the determinant evaluation. Indeed if \(k=2g-b\)
+then the directions in \(L\) include every binary dependence
+among the moving labels. Their coordinates on the complement
+of any label basis are then independent. This contradicts
+the required vanishing of the reliability expression.
+Putting the bounds together gives
+\[
+                        2g-b<k\le h<b,\qquad k\le g .
+\]
+Thus \(b\ge g+1\). If \(b=g+1\) then \(k=h=g\).
+We exclude that case next.
 
 ## A product on each coset at the fourth root
 
-Suppose \(k=g\). Then \(D=D^\perp\) for \(J\), and \(h=g\).
+Suppose \(b=g+1\), so \(D=D^\perp\) for \(J\)
+and \(h=k=g\).
+
 Write \(\phi_1,\ldots,\phi_g\) for the distinct nonzero
 restrictions, which form a basis, and \(C_j\) for the
 labels with restriction \(\phi_j\). Write \(C_0\) for
 those restricting to zero. For an integer vector \(z\)
 on the labels use \([z]\) for its restriction as a linear
-functional to \(W\cap\mathbb Z^n\). Define the exponent
+functional to \(W\cap\mathbb Z^p\). Define the exponent
 \[
-               w(v)=[(\lambda_i(v))_{i=1}^n],
+               w(v)=[(\lambda_i(v))_{i=1}^p],
 \]
 where the bits are lifted to the integers. With monomials
 \(Y^w\) in a basis of the direction lattice, (5) of the
@@ -112,8 +117,10 @@ maximum dimension proof gives
 Indeed insert one formal variable per direction in the
 crossing state formula, at one representative per label.
 Interpolation gives constancy in all these variables.
-Each coordinate read as one at \(v\) contributes its
+Each moving coordinate read as one at \(v\) contributes its
 variable exactly once in the binary sum at \(D_{\rm loop}=2\).
+Use the base lengths on all labels in \(q_m\), including
+the ones that stay fixed.
 
 If \(w(v)=w(v')\), reduction modulo two of the equality
 on every integral direction shows that \(v+v'\) is orthogonal
@@ -163,52 +170,48 @@ arrow within \(T\) is the cycle arrow, since any other
 would shorten the cycle. This includes cycles of length
 one and two. Thus at each \(j\in T\) the labels of
 \(C_j\) disagree on \(u_T\), a contradiction. This proves
-\(k=g-1\). The kernel of the map \(x\mapsto\sum x_i\lambda_i\)
-on \(L\) now has dimension \(n-2g\). This is the entire
-space of dependencies, finishing assertion 2.
+\(b\ge g+2\). The dimension bound in all crossing coordinates
+follows since the kernel of projection onto the moving
+totals has dimension \(c-p\).
 
-## A nilpotence condition on the original diagram
+## The opposite smoothing
 
-The original direction space on the \(c\) sites has
-dimension \(c-g-1\) and its projection has dimension
-\(n-g-1\). It is therefore the whole inverse image of
-\(W\). The vector of the original label multiplicities
-modulo two is a dependence, since every binary cycle has
-even length. By assertion 2 it lifts to an integral direction
-on totals. Distribute each rate over the corresponding
-original crossings with **every rate odd**, possible by
-parity, and use odd rates on any zero labels as well.
-
-Let \(A_0\) be the interlacement matrix on all \(c\)
-crossings. For the [integral determinant lift](jones-checkerboard-lift.md)
-\(M\) and site columns \(C\), constancy along this
-direction \(a\) implies
+For any integer direction \(a\) preserving the Jones polynomial,
+the determinant lift gives a separate check on the full
+interlacement matrix \(A_0\) on the \(c\) crossings.
+With \(M\) the [integral determinant lift](jones-checkerboard-lift.md)
+and \(C\) its site columns, we have
 \[
         \det(I+z\, C^t M^{-1} C\operatorname{diag}(a))=1
 \]
-as a polynomial, by evaluating at every \(z=2s\).
-The denominators are odd, so reducing the polynomial
-modulo two gives \(\det(I+z A_0)=1\). Thus \(A_0\)
-is nilpotent. In particular \(I+A_0\) is invertible.
-Equivalently \(\Omega=J+\sum\lambda_i\lambda_i^t\) is
-nonsingular, counting all occurrences now, by interchanging
-the factors in the determinant. This gives one opposite
-smoothing circle by the [boundary formula](jones-seifert-flow.md#the-space-and-the-two-forms).
+as a polynomial by evaluating at every \(z=2s\). The
+denominators are odd, so \(A_0\operatorname{diag}(a)\)
+is nilpotent modulo two. In particular if all rates are
+odd, \(I+A_0\) must be invertible. This is equivalent to
+nonsingularity of \(\Omega=J+\sum\lambda_i\lambda_i^t\),
+counting all occurrences, by interchanging the factors
+in the determinant. This gives one opposite smoothing
+circle by the [boundary formula](jones-seifert-flow.md#the-space-and-the-two-forms).
 
-Finally take a direction moving every label, avoiding
-finitely many proper hyperplanes. By the
-[reliability theorem](jones-reliability.md#the-graph-of-active-labels)
-its spanning-set sum must vanish. With one opposite circle
-the [tree description](jones-common-divisor.md#the-tree-and-its-paths)
+It suffices that the saturated directions on all distinct
+nonzero labels, with zeros on the fixed labels, include the
+vector of label multiplicities modulo two. Lift a direction
+with these parities to one odd rate per occurrence. Put one
+on all but the last site of each label and assign the remainder
+to that site. Give every zero label rate one. Constancy survives
+this lift because the polynomial depends only on the totals
+for nonzero labels.
+
+For **any diagram with one opposite circle**, the
+[tree description](jones-common-divisor.md#the-tree-and-its-paths)
 splits the labels into two complementary spaces of rank
 \(g\) each. Spanning is independent on the two parts, so
-the reliability sum factors. One part must have zero
+the [reliability sum](jones-reliability.md#the-graph-of-active-labels)
+for a spanning direction factors. One part must have zero
 reliability, impossible for rank at most four by
 [nonvanishing through rank four](jones-reliability.md#nonvanishing-through-rank-four).
-This proves assertion 4. In fact for diagrams with just
-one opposite circle the same factorization excludes
-**any** spanning constant line through genus four, using
-the two restricted parts of the moving set.
+This excludes every spanning constant line through genus
+four in that setting.
 
 ## Checks and scope
 
@@ -233,8 +236,8 @@ Clearing the remaining odd denominators gives integral
 vectors with independent reductions modulo two. Their
 number is the rational rank, so they span the required
 saturated reduction. The test only reports nonconstancy
-when a necessary condition fails. In particular it uses
-only the block size part of the reliability argument.
+when a necessary condition fails. It tests the block size
+and binary cycle space criteria for reliability.
 The full [braid obstruction](jones-reliability.md) already
 excludes all spanning families on usual braid projections.
 

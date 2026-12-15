@@ -131,17 +131,22 @@ by two each time. The signed lengths in each deleted class must
 sum to zero. A [checker](scripts/jones-maximal-dimension.py)
 decides constancy for a proposed family in this dimension.
 
-[One dimension below equality](notes/jones-near-dimension.md)
-a family moving a spanning set of binary labels must move
-every label, have nilpotent interlacement matrix modulo two
-and have diagram genus at least five. For diagrams with one
-circle in the opposite smoothing the proof excludes spanning
-lines of any fixed Jones polynomial through genus four.
+When the moving labels span all \(2g\) binary dimensions,
+[the upper bound drops to \(c-g-2\)](notes/jones-near-dimension.md).
+In fact there must be at least \(g+2\) independent equations
+among the moving totals alone. The extra gap uses a
+[nonvanishing theorem for graph reliability](notes/jones-cycle-directions.md)
+and a [Gauss sum calculation](notes/jones-near-dimension.md#a-product-on-each-coset-at-the-fourth-root)
+at the fourth root of unity. With one circle in the opposite
+smoothing, the proof excludes spanning constant lines through
+genus four.
 
 This is a candidate for a separate short paper. The proof uses
 the second derivative at \(1\), the signs at \(\mathrm i\) and
 the determinant at \(-1\). [Lean](Proofs/JonesMaximalDimension.lean)
 checks character independence and portions of the linear algebra.
+A [second Lean file](Proofs/JonesNearDimension.lean) checks
+the dimension count and parts of the Gauss sum calculation.
 The main points for review are the two specialized state sums
 and the passage from the resulting groups to geometric cancellations.
 

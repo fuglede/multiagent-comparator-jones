@@ -22,8 +22,11 @@ a smoothing. For braid diagrams [one dimension short](jones-braid-defect-one.md)
 a further coefficient forces a pair of opposite rates with
 identical polynomial columns when the genus is at least two.
 If the opposite state has one circle, the [two-part
-factorization](jones-near-dimension.md#a-nilpotence-condition-on-the-original-diagram)
+factorization](jones-near-dimension.md#the-opposite-smoothing)
 extends the exclusion of spanning lines through genus four.
+In several parameters the [cycle space theorem](jones-cycle-directions.md)
+excludes all spanning families whose rates are independent
+outside every spanning tree of the moving graph.
 
 ## The graph of active labels
 
