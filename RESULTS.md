@@ -39,8 +39,11 @@ the detection argument to every diagram with at most six
 distinct nonzero interlacement rows, with arbitrary multiplicities.
 The extra case is an octahedral projection. Its proof uses
 [exact identities](scripts/jones-octahedron.py) in independent
-Laurent variables. This would make a natural second part of
-the paper.
+Laurent variables. The [genus-two extension](notes/jones-genus-two-blocks.md)
+also proves detection when the diagram's Seifert surface has
+genus two and its Seifert graph has several cyclic blocks.
+Any remaining genus-two example reduces to one block with
+seven to nine labels and just two possible odd-edge graphs.
 
 ## 2. What Jones one forces for a four-braid
 

@@ -18,6 +18,10 @@ algebraic test still needs a tangle realizing it.
   counterexample must have at least seven different nonzero
   interlacement rows in every diagram, even after geometric
   erasures. The number of crossings per row is unrestricted.
+  In genus two, [the block argument](jones-genus-two-blocks.md)
+  leaves one cyclic Seifert block. The odd edges in its
+  simplified dual must form a pentagon or two triangles
+  with one common vertex.
 * **A counterexample test for a single polynomial identity.**
   A Jones-one line of antiparallel twist totals that moves
   a spanning set of binary labels gives nontrivial knots at
