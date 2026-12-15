@@ -100,7 +100,12 @@ algebraic test still needs a tangle realizing it.
   [single negative class theorem](jones-one-negative-class.md)
   raises this to \(g+1\) negative crossings for a counterexample
   with one negative class, and gives the lowest coefficient
-  by counting shortest paths. The
+  by counting shortest paths. For
+  [classes in distinct cyclic blocks](jones-negative-blocks.md)
+  the shortest cycles can be combined when their sites do
+  not alternate on a shared circle. The remaining balanced
+  case gives a sharp determinant bound under a local condition
+  on trivalent vertices. The
   [HOMFLY reconstruction](jones-homfly-lift.md) also makes
   Jones and HOMFLY detection equivalent for canonical genus
   at most two.

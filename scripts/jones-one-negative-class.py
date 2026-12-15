@@ -199,8 +199,8 @@ def self_test():
     print("Verified braid closures, two shortest paths, a parallel step and the genus-five exception.")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def command_line(analyze, self_test, description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--gauss", action="store_true")
     parser.add_argument("--mirror", action="store_true")
@@ -231,4 +231,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    command_line(analyze, self_test, __doc__)

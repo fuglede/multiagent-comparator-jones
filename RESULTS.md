@@ -277,6 +277,16 @@ vertex path must be unique, \(g\) odd and \(b=g-1+k\ge g+1\).
 The next coefficient forces at least four distinct positive
 labels of multiplicity one, even for a singular binary form.
 
+For [negative classes in distinct Seifert blocks](notes/jones-negative-blocks.md),
+compatible shortest cycles give the lowest degree and coefficient
+for any number of classes. Under the path uniqueness hypotheses
+there, Jones one would force every block to consist of three paths
+with signed lengths \(-b,b,l\), where \(l\ge b+2\). In this
+remaining case, if all \(b\ge2\) and no circle is trivalent in
+four blocks, **\(|V_K(-1)|\ge(g+1)^2\)**. A chain of blocks
+attains equality in every positive even genus, while matching
+the first two terms of the unknot at zero.
+
 I would lead this paper with the matrix theorem. Review should
 focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used

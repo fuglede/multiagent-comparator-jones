@@ -26,6 +26,9 @@ or search over parameters enters the argument.
 When the totals have a [common divisor](jones-common-divisor.md),
 the same tree representation gives vanishing trace tests for
 Jones one, including for knots of determinant one.
+For [balanced theta blocks](jones-negative-blocks.md#the-determinant-on-the-theta-blocks)
+the lift gives a sharp square bound even when the first two
+Laurent coefficients agree with those of the unknot.
 
 ## Construction from the crossing word
 

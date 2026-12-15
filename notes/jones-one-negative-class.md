@@ -49,6 +49,9 @@ obstructions here use only two Laurent coefficients. They
 allow singular \(\Omega\), overlapping cycles and unit lengths
 of either sign. Compare the [flat tests](jones-signed-flats.md)
 and the [general sign bound](jones-homfly-lift.md#the-sign-bound).
+For [multiple negative classes](jones-negative-blocks.md),
+compatibility at the shared Seifert circles gives an extension
+and a sharp determinant estimate in the balanced case.
 
 ## The path and the circles
 
