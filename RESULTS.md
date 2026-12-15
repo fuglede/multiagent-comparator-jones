@@ -209,11 +209,22 @@ No accepted counterexample is known here. For a formal methods
 paper, the strongest contribution is the verified chain of
 computations and moves from the original braid definitions.
 
-## 9. A sharp determinant bound for independent crossing labels
+## 9. Sharp knot determinant bounds from sums of squares
 
-Take a diagram of Seifert genus \(g>0\) whose distinct nonzero
-binary interlacement rows are independent, each with nonzero
-signed total. Invert the interlacement matrix on representatives.
+Take a genus \(g>0\) Seifert surface whose symmetrized Seifert
+matrix has nonzero diagonal and is diagonally dominant within
+each sign. The [component counting argument](notes/jones-seifert-squares.md)
+shows that determinant one requires both signs to split entirely
+into pairs, with equality in the dominance condition. If there
+are no such pair components, the sharp lower bound for
+\(|V_K(-1)|\) is **\(2g-1\)**, with two exceptions. It is
+three in genus one and nine in genus six. The entries between
+signs are unrestricted.
+
+There is a second bound for a diagram of Seifert genus \(g>0\)
+whose distinct nonzero binary interlacement rows are independent,
+each with nonzero signed total. Invert the interlacement matrix
+on representatives.
 If each label has at most as many same-sign neighbors in this
 graph as the absolute value of its signed total, then
 **\(|V_K(-1)|\ge 2g+1\)**. A planar fan realizes equality in
@@ -230,8 +241,8 @@ in every genus and at least six of each through genus ten.
 If the [two sign blocks are positive semidefinite](notes/jones-independent-lattices.md),
 even unimodular lattices force genus at least nine.
 
-I would lead this paper with the sharp bound. Review should
-focus on the two-tree construction, the realization of equality
+I would lead this paper with the matrix theorem. Review should
+focus on the two-tree construction, the realizations of equality
 and the [finite tables](scripts/jones-independent-six.py) used
 only in the genus-six extension.
 

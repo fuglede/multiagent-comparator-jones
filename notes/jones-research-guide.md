@@ -75,6 +75,12 @@ algebraic test still needs a tangle realizing it.
   excludes determinant one in every genus. It gives the sharp
   bound \(|V_K(-1)|\ge2g+1\) whenever each absolute signed total
   dominates the same-sign degree in the inverse interlacement graph.
+* **A determinant test without crossing-label hypotheses.**
+  For a [symmetrized Seifert matrix](jones-seifert-squares.md)
+  with nonzero diagonal and diagonal dominance within each
+  sign, determinant one forces every component within a sign
+  to be a pair attaining equality in the dominance condition.
+  Excluding such pairs gives sharp lower bounds in every genus.
 * **A sign bound for individual diagrams.** Every diagram of
   positive Seifert genus \(g\) with Jones one must have at least
   \(\lceil(g+1)/2\rceil\) crossings of each sign. The

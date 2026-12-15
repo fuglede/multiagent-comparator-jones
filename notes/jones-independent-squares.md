@@ -30,6 +30,11 @@ The matrices can be singular. This strengthens the
 [semidefinite criterion](jones-independent-lattices.md) for this
 class, and uses no bound on the genus.
 
+For a [symmetrized Seifert matrix](jones-seifert-squares.md)
+the same counting method gives sharp bounds without the
+independence hypothesis. The degree condition is then imposed
+directly on the matrix, with different extremal values.
+
 ## A sum of integer squares
 
 Recall the [two-tree determinant formula](jones-independent-signs.md#the-determinant-test-at-any-genus).
