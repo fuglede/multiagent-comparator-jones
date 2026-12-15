@@ -240,8 +240,9 @@ In any spanning line still capable of a constant polynomial,
 the active graph must have a component of rank at least five
 outside the series-parallel class. In particular \(g\ge3\).
 The [expansion at the sign character](jones-odd-components.md)
-further forces at least three components on the odd rates,
-with zero total between every pair if there are exactly three.
+and the [three-component proof](jones-three-odd-components.md)
+further force at least four components on the odd rates after
+dividing out the gcd.
 For a nonspanning line the same conclusion applies if the
 basis smoothing has nonzero determinant. The obstruction
 uses the coefficient at the determinant evaluation and so

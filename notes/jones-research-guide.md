@@ -35,9 +35,9 @@ algebraic test still needs a tangle realizing it.
   counterexample test is known here. A [reliability polynomial](jones-reliability.md)
   excludes spanning lines for braid diagrams at every width
   and for arbitrary diagrams up to genus two.
-  In every genus [expanding at the sign character](jones-odd-components.md)
+  In every genus [expanding at the sign character](jones-three-odd-components.md)
   rules out spanning lines whose odd rates miss at most
-  one dimension.
+  two dimensions.
 * **A decision procedure for each canonical genus bound.**
   The [unknot parameters](jones-unknot-loci.md) of any fixed
   twist family form an effective finite union of rational

@@ -128,9 +128,10 @@ The [crossing circle theorem](notes/jones-parallel-circles.md)
 adds a test for a disproof. A Jones-one line moving a spanning set
 of distinct binary crossing labels would give nontrivial knots at
 all but finitely many parameters. After division by the gcd,
-its [odd-rate labels](notes/jones-odd-components.md) must miss at
-least two dimensions. If they miss exactly two, all three sums
-of rates between odd components must vanish. The
+its [odd-rate labels](notes/jones-three-odd-components.md) must
+miss at least three dimensions. The proof bounds the order of
+vanishing of a graph polynomial at \(-1\) by eight for up to
+three odd components, and this bound is sharp. The
 [reliability obstruction](notes/jones-reliability.md) rules out
 spanning lines for all braid diagrams and all diagrams of
 Seifert genus at most two. In braid diagrams of genus at

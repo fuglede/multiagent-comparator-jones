@@ -52,5 +52,40 @@ theorem fifthOrder (a b x y : R) (h : x+y = 0) :
     -a*x^4-b*y^4 = -(a+b)*x^4 := by
   grind
 
+/-! The three-component case with zero aggregates. -/
+
+/-- Two source components each split in two. -/
+theorem twoMargins (r u s v : R) :
+    (r+u)*(s+v)-s*r = r*v+u*s+u*v := by
+  grind
+
+/-- The two alternatives forced by planarity when a component
+splits in three and the matrices to the two others have zero total. -/
+def sixth (a b c x y z : R) : R :=
+  -(x^4*b*c + y^4*a*c + z^4*a*b)
+
+theorem sixthOrder (a b c x y z : R) (hr : a+b+c = 0) (hx : x+y+z = 0) :
+    (x = 0 → sixth a b c x y z = y^4*a^2) ∧
+    (a = 0 → sixth a b c x y z = x^4*b^2) := by
+  unfold sixth
+  grind
+
+/-- Diagonal contribution of the discrete partition on a triple. -/
+theorem tripleFourth (x y z : R) (h : x+y+z = 0) :
+    (x^2+y^2+z^2)^2 = 2*(x^4+y^4+z^4) := by
+  grind
+
+/-- Twice the leading coefficient when one of the vectors misses
+the first of three indices. -/
+theorem eighthOrder (y z a b c : R) (h : y+z = 0) :
+    (y^4+z^4)*(a^4+b^4+c^4) - 2*(y^4*b^4+z^4*c^4) = 2*y^4*a^4 := by
+  grind
+
+/-- In the four-part calculation, contraction of the required
+edge leaves this triangle. -/
+theorem contractedTree (a b c : R) (h : a+b+c = 0) :
+    a*b*(a*c+b*c) + a*c*(b*c) = 0 := by
+  grind
+
 end
 end Jones.OddComponents

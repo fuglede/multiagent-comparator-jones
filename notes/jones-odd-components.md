@@ -209,6 +209,9 @@ This contradicts connectivity and simplicity.
 The argument so far leaves three odd components with all
 three aggregates zero, and four or more odd components.
 It places no bound on the rates or the sizes of the components.
+For the planar graphs arising from Jones twists the
+[degree-eight argument](jones-three-odd-components.md)
+settles the remaining three-component case.
 
 [Lean](../Proofs/JonesOddComponents.lean) checks the local
 polynomial identities for the reciprocal weights, four-cycle,
