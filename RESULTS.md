@@ -134,7 +134,9 @@ vanishing of a graph polynomial at \(-1\) by eight for up to
 three odd components, and this bound is sharp. For
 [trees of odd components](notes/jones-odd-tree.md) of any size,
 the exact order is a sum of ones, twos and fours under a
-condition on vertex sums. The
+condition on vertex sums. A [spanning tree formula](notes/jones-odd-cactus.md)
+extends this result to cycles meeting at single vertices
+when each interaction on a cycle is an alternating square. The
 [reliability obstruction](notes/jones-reliability.md) rules out
 spanning lines for all braid diagrams and all diagrams of
 Seifert genus at most two. In braid diagrams of genus at

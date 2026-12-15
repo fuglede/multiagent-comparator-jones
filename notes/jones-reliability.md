@@ -247,6 +247,8 @@ The [tree formula](jones-odd-tree.md) excludes arbitrarily
 many odd components when their adjacency graph is a tree
 and for each zero-total pair at most two vertices on
 each side have nonzero sums toward the other side.
+The [cactus extension](jones-odd-cactus.md) allows cycles
+meeting at vertices under a square condition on their edges.
 For a nonspanning line the same conclusion applies if the
 basis smoothing has nonzero determinant. The obstruction
 uses the coefficient at the determinant evaluation and so

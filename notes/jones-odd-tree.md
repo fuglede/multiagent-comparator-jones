@@ -325,8 +325,11 @@ cuts give legitimate partitions of the original vertices
 with the extra leaf parts separate as required. The resulting
 term in (6) is strict. This proves the theorem.
 
-The remaining graph problem includes cycles of odd components
-and cost-two margins with larger support. The argument
+The [cactus formula](jones-odd-cactus.md) allows cycles
+meeting at single nodes, with a square of alternating rates
+at each interaction along a cycle. The remaining graph
+problem includes overlapping cycles and cost-two margins
+with larger support. The argument
 addresses constant twist lines. It gives no conclusion about
 an isolated parameter on such a line.
 
