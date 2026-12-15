@@ -94,6 +94,14 @@ nonsingular \(J\), necessary for a knot. The first two columns
 of the table below give the nine possibilities after these
 tests. A dash means all lengths are even.
 
+As an independent check, the script pairs the four ports of
+each medial vertex and traces the actual circuits. It verifies
+all 128 smoothing counts and recomputes the allowed parities
+before taking symmetries. Odd boxes join opposite ports and
+even boxes use the matching other than \(E\). In a one-component
+trace the two ends of each \(E\) pair must have opposite
+orientations.
+
 ## Extreme coefficients from opposite ends
 
 Set \(X=-t,\ D=2-X-X^{-1}\), \(Q_j=1+D+\cdots+D^{j-1}\),

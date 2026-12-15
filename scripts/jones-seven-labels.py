@@ -63,6 +63,60 @@ def patterns():
                 yield s, parity
 
 
+def check_ports(cases):
+    """Reconstruct smoothing circles and knot orientations directly
+    in the medial projection, independently of the two-form test.
+    """
+    # Cyclic edge orders. The two parallel copies have opposite orders.
+    rot = ((0, 1, 2, 3), (1, 0, 5, 4), (2, 4, 6), (3, 6, 5))
+    exterior = {}
+    for v, order in enumerate(rot):
+        for j, i in enumerate(order):
+            for side in (-1, 1):
+                exterior[i, v, side] = order[(j+side) % len(order)], v, -side
+    assert all(exterior[q] == p for p, q in exterior.items())
+
+    def smooth(p, selected):
+        i, v, side = p
+        return i, sum(EDGES[i])-v if selected else v, -side
+
+    def oriented_knot(s, parity):
+        p = next(iter(exterior))
+        incoming = set()
+        while p not in incoming:
+            incoming.add(p)
+            i, v, side = p
+            if parity[i]:
+                p = exterior[i, sum(EDGES[i])-v, side]
+            else:
+                p = exterior[smooth(p, 1-((s >> i) & 1))]
+        return len(incoming) == 14 and all(
+            smooth(p, (s >> p[0]) & 1) not in incoming for p in incoming)
+
+    for s in range(FULL+1):
+        left = set(exterior)
+        count = 0
+        while left:
+            count += 1
+            p = next(iter(left))
+            while p in left:
+                left.remove(p)
+                q = smooth(p, (s >> p[0]) & 1)
+                left.remove(q)
+                p = exterior[q]
+        assert count == B[s]
+        if count != 2:
+            continue
+        links = [i for i in range(7) if B[s ^ (1 << i)] == 1]
+        if len(links) < 3:
+            continue
+        for odd in (0, 1):
+            parity = tuple(int(odd and i in links) for i in range(7))
+            images = [(sum(((s >> i) & 1) << p[i] for i in range(7)),
+                       tuple(parity[p.index(i)] for i in range(7))) for p in symmetries()]
+            assert oriented_knot(s, parity) == (min(images) in cases)
+
+
 def clean(p):
     return {z: {h: c for h, c in a.items() if c}
             for z, a in p.items() if any(a.values())}
@@ -174,6 +228,7 @@ if __name__ == "__main__":
         raise RuntimeError("run with assertions enabled")
     cases = list(patterns())
     assert len(cases) == 9
+    check_ports(cases)
     for s, parity in cases:
         counts = check(s, parity)
         print(s, "".join(str(i) for i, x in enumerate(parity) if x) or "-",
