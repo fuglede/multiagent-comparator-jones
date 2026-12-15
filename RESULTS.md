@@ -172,7 +172,7 @@ to any fixed order, form a group under multiplication.
 
 ## 8. Certified Jones and Khovanov calculations in Lean
 
-**Lean.** The library proves [Jones invariance under the specified
+**Lean on main.** The library proves [Jones invariance under the specified
 Markov moves](notes/jones-markov-invariance.md) and unknot detection
 for [at most three strands](Proofs/ThreeStrandBurauSpecialization.lean),
 [braid words of length at most twelve at any width](Proofs/TwelveCrossingDetection.lean),
@@ -181,7 +181,26 @@ Excess here means word length minus the number of strands plus one.
 The length bound concerns braid words. It does not cover every
 knot of diagram crossing number at most twelve.
 
-A second substantial development proves Markov invariance of the
+**Fourteen crossings on a separate branch.** The
+[Lean theorem at commit 55a567bb](https://github.com/fuglede/multiagent-comparator-jones/blob/55a567bb2bde6918983e260e9f17dcdd2ede08df/Proofs/FourteenCrossingDetection.lean)
+extends the word-length bound to **fourteen** at any width.
+The [certificate notes](https://github.com/fuglede/multiagent-comparator-jones/blob/55a567bb2bde6918983e260e9f17dcdd2ede08df/notes/fourteen-crossing-reduction.md)
+report kernel replay and an audit using only the three permitted
+axioms. The [integration record](tasks/fourteen-crossing-detection.md)
+identifies conflicts with the twelve-crossing files on main.
+Integration and kernel replay on main remain open.
+
+On five strands, Lean excludes [all proper powers with knot
+closure](Proofs/FiveStrandProperPowers.lean) from the Jones-one
+class. For a power of exponent \(n>0\) with \(m\) full twists,
+[Jones one requires](notes/five-strand-twisted-proper-powers.md)
+\(\gcd(n,|m|)=1\) and \(n\mid 6-150m^2\). The [Bigelow
+insertion theorem](notes/five-strand-trace-obstructions.md)
+shows that appending any nonzero integral power of the indicated
+Burau kernel commutator to the standard five-strand unknot braid
+changes its Jones polynomial.
+
+The homology library proves Markov invariance of the
 [canonical Bar–Natan filtration](Proofs/BarNatanMarkovFiltration.lean)
 and of [ordinary reduced Khovanov homology over the two-element field](notes/kh-ordinary-graded-invariance.md).
 A [sound counterexample test](Proofs/KhovanovGradedMarkov.lean)
@@ -206,6 +225,13 @@ family](notes/jones-periodic-four-ends.md) gives an equivalence
 with four-strand Burau faithfulness for any one period at least
 four. These are reductions. The existence of a suitable kernel
 element is a separate question.
+
+For [five-strand powers with arbitrary full twists](notes/five-strand-wronskian.md),
+a Wronskian estimate gives an equivalence at **each fixed
+exponent \(n>150\) coprime to five**. Detection in that
+family is equivalent to triviality of the common kernel of
+the four- and five-dimensional representations in the trace
+formula. The threshold is independent of the full-twist count.
 
 ## 10. Periodic knots and the annular bracket
 
