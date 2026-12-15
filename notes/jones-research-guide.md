@@ -178,6 +178,13 @@ algebraic test still needs a tangle realizing it.
   the upper cycle rank on a reduced connected summand
   with connected graph on pairs and outside components
   of size at most four.
+  At the [lower cycle rank](jones-triangle-tree.md),
+  also require each outside component with edges to meet
+  just one pair. The first five coefficients then suffice
+  through fourteen triangles, with an order-six example
+  at fifteen. A single exceptional length is necessary
+  to survive both tests. The remaining graph admits
+  [exact summation over each branch](jones-triangle-tree.md#the-full-polynomial-of-a-tree-of-triangles).
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

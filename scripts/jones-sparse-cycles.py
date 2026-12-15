@@ -9,7 +9,8 @@ from math import factorial
 from pathlib import Path
 from runpy import run_path
 
-many = run_path(str(Path(__file__).with_name("jones-many-triangles.py")))
+tree = run_path(str(Path(__file__).with_name("jones-triangle-tree.py")))
+many = tree["many"]
 triangle = many["triangle"]
 sparse = triangle["sparse"]
 flow, two = sparse["flow"], sparse["two"]
@@ -46,7 +47,7 @@ def summand(word, signs):
     if info["triangles"] == 1:
         return triangle["detect"](word, signs, info)
     if info["triangles"]:
-        return many["detect"](word, signs, info)
+        return tree["detect"](word, signs, info)
     if not info["edges"]:
         return info
     cycle = cycle_lengths(info)
@@ -154,7 +155,10 @@ def self_test():
     data = analyze(*many["example"](2))
     part, = data["summands"]
     assert (part["triangles"], part["order"], part["coefficient"]) == (4, 5, -240)
-    print("Verified trees, cycle traces, erasures and the examples with one and four triangles.")
+    data = analyze(*tree["example"]())
+    part, = data["summands"]
+    assert (part["triangles"], part["fourth"], part["fifth"]) == (2, 12, -36)
+    print("Verified trees, cycle traces, erasures and examples with one, two and four triangles.")
 
 
 if __name__ == "__main__":

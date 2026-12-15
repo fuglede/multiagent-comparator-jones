@@ -36,13 +36,19 @@ def local(lengths, k):
     return 3*b-9, numerator//4
 
 
-def coefficients(edges, sets, x):
-    """Compute (c4, c5) after reduction to cliques, and check (7) and (9)."""
+def coefficients(edges, sets, x, correction=0):
+    """Compute (c4, c5) after reduction to cliques at either cycle rank.
+
+    At lower rank the marks include one -1 or 2 (see jones-triangle-tree.md).
+    A missing edge with a triple can require a fifth-order correction.
+    """
     ns = graph(edges, len(x))
     marks = [v-1 for v in x]
     triangles = list(cycles(ns, 3))
     t = len(triangles)
-    assert t == len(edges)-len(x) == sum(marks) > 0 and set(marks) <= {0, 1}
+    assert 0 < t and len(edges)-len(x) == sum(marks) in (t-1, t)
+    assert sum(r*(r+1) for r in marks) == 2*t
+    upper = sum(marks) == t
     in_tri = {e for tri in triangles for e in sides(tri)}
     assert len(in_tri) == 3*t
     lengths = Counter(e for s in sets for e in combinations(sorted(s), 2))
@@ -51,7 +57,9 @@ def coefficients(edges, sets, x):
     assert all(v % 2 == 1 for v in lengths.values())
     B = Counter(i for tri in triangles for i in tri)
     d = [sum(marks[j] for j in js) for js in ns]
-    fourth = fifth = z = e = 0
+    # One value x=3 replaces three scalar factors at x=2.
+    fourth, fifth = (-12, -102) if 3 in x else (0, 0)
+    z = e = 0
     for tri in triangles:
         w = sum(marks[i] for i in tri)
         k = triples[tuple(sorted(tri))]
@@ -60,14 +68,15 @@ def coefficients(edges, sets, x):
         u4, u5 = local(a, k)
         fourth += u4+12*w
         fifth += u5+12*w*w+(78+6*b)*w
-        z += (0, 2, 3, 3)[w]
+        if upper:
+            z += (0, 2, 3, 3)[w]
         fifth -= 48*w
     for i, j in edges:
         inside = (i, j) in in_tri
         if marks[i] and marks[j]:
             e += int(not inside)
-            fourth -= 12
-            fifth -= 84
+            fourth -= 12*marks[i]*marks[j]
+            fifth -= 12*marks[i]*marks[j]*(5+marks[i]+marks[j])
         a = lengths[i, j]
         if a:
             cost = 3*(a*a-1)//4
@@ -75,9 +84,13 @@ def coefficients(edges, sets, x):
             fifth += (2-a+2*(marks[i]+marks[j]))*cost
             if inside:
                 fifth -= 8*cost//3
-    fifth += 12*sum(B[i]+v-(B[i]-v)**2 for i, v in enumerate(d))
+    fifth += 12*sum(B[i]+sum(marks[j]**2 for j in ns[i])-(B[i]-v)**2
+                    for i, v in enumerate(d))
+    if not upper:
+        assert not correction and (3 in x or fifth < 6*fourth)
+        return fourth, fifth
     fourth_cycles = 0
-    fifth_cycles = 30*sum(1 for _ in cycles(ns, 5))
+    fifth_cycles = correction+30*sum(1 for _ in cycles(ns, 5))
     for square in cycles(ns, 4):
         fourth_cycles += 18
         fifth_cycles += 24+36*sum(marks[i] for i in square)
@@ -92,21 +105,18 @@ def coefficients(edges, sets, x):
     return fourth, fifth
 
 
-def detect(word, signs, info):
-    """Return the input unchanged for diagrams outside the theorem."""
-    t, edges = info["triangles"], list(info["edges"])
+def prepare(word, signs, info):
+    """Absorb outside components meeting just one pair as extra leaves."""
+    edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
-    if t < 1 or info["cycle_rank"] != t+1 or len(edges) != len(pairs)+t:
-        return info
     G = graph(edges, len(pairs))
     if any(len(G[i] & G[j]) > 1 for i, j in edges):
-        return info
-    assert not info["outside_nonedges"] and not info["length_cost"]
+        return None
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)
     blocks = list(sparse["components"](J, ns))
     if any(len(b) > 4 for b in blocks):
-        return info
+        return None
     x = [-d//2 for d in info["D"]]
     support = {j: tuple(i for i, (u, _) in enumerate(pairs) if u in ns[j]) for j in J}
     sets = []
@@ -114,7 +124,10 @@ def detect(word, signs, info):
         if len(block) == 1:
             sets.append(support[next(iter(block))])
             continue
-        i, = set().union(*(support[j] for j in block))
+        parents = set().union(*(support[j] for j in block))
+        if len(parents) != 1:
+            return None
+        i, = parents
         attached = {j for j in block if support[j]}
         assert len(block) in (3, 4) and len(attached) in (2, 3)
         assert any((v in ns[u]) == (len(block) == 3) for u, v in combinations(attached, 2))
@@ -123,10 +136,22 @@ def detect(word, signs, info):
         x.append(2)
         if len(attached) == 3:
             sets.append(edge)
-    fourth, fifth = coefficients(edges, sets, x)
+    return edges, sets, x
+
+
+def detect(word, signs, info):
+    """Return the input unchanged for diagrams outside the upper-rank theorem."""
+    t = info["triangles"]
+    if t < 1 or info["cycle_rank"] != t+1 or len(info["edges"]) != len(info["pairs"])+t:
+        return info
+    data = prepare(word, signs, info)
+    if data is None:
+        return info
+    assert not info["outside_nonedges"] and not info["length_cost"]
+    fourth, fifth = coefficients(*data)
     return dict(info, result="Jones differs from one", order=4 if fourth else 5,
                 coefficient=fourth or fifth, fourth=fourth, fifth=fifth,
-                extra_leaves=len(x)-len(pairs))
+                extra_leaves=len(data[2])-len(info["pairs"]))
 
 
 def example(k=1):

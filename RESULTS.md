@@ -166,6 +166,18 @@ It proves \(c_5-6c_4<0\) when the lower coefficients vanish,
 where \(c_j=[h^j]V(e^h)\). Examples with \(2k\) triangles
 first differ from one by \(-12k(k+8)h^5\).
 
+At the remaining rank, the [tree of triangles proof](notes/jones-triangle-tree.md)
+gives a **sharp threshold of fourteen triangles** for
+detection by the first five coefficients. Here each
+component of outside positives with edges must also meet
+just one pair. A possible Jones-one diagram with more
+triangles needs a specific exceptional length at exactly
+one pair. A [325-crossing example](scripts/jones-fifteen-triangles.py)
+with fifteen triangles has \(V(e^h)=1+2226h^6+O(h^7)\).
+The [full polynomial recursion](notes/jones-triangle-tree.md#the-full-polynomial-of-a-tree-of-triangles)
+uses two entries at each vertex. [Lean](Proofs/JonesTriangleTree.lean)
+checks the local bounds and the arithmetic of the threshold.
+
 ## 6. The image of the spherical tangle invariant
 
 The integral two-by-two matrices realized up to overall sign are

@@ -27,6 +27,10 @@ In particular Jones one requires **\(\rho=t\)** under
 these hypotheses. Indeed edge-disjoint triangles give
 \(\rho\ge t\), and the [cycle rank bound](jones-positive-comparison.md#a-cycle-rank-obstruction)
 already gives \(\rho\le t+1\).
+The [lower rank proof](jones-triangle-tree.md) then
+gives a sharp threshold of fourteen triangles for
+detection by the first five coefficients when each
+component of \(J\) with edges meets just one pair.
 
 The number of triangles through a vertex, the lengths and
 the number of components in \(J\) are unrestricted. For
