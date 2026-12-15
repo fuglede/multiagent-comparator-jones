@@ -19,6 +19,7 @@ def check_pentagon():
     assert len(signs) == 95
     info, = cycles["analyze"](word, signs)["summands"]
     assert info["triangles"] == 9 and info["cycle_rank"] == 10
+    assert info["chord_period"] == 10
     assert (info["fourth"], info["fifth"]) == (96, 36)
     ns = many["graph"](info["edges"], 14)
     assert not many["two_trees"]["locally_forest"](ns)

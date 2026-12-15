@@ -195,6 +195,13 @@ verify the new wheel and label contributions.
 Any remaining counterexample in this sign class requires
 a \(K_4\) or an induced wheel with four rim vertices, by
 the two endpoint orders in a chord diagram.
+With independent triangles, the [region theorem](notes/jones-chord-period.md)
+gives a stronger restriction. In the exceptional piece exactly
+one bounded region of the chord arrangement lies outside every
+triangle. All induced cycles enclosing it have the same total
+length using edge weights one and two. Only lengths 7 through
+10 can still matter. The [geometric checks](scripts/jones-chord-period.py)
+compare this length with a spanning tree calculation.
 The main review priorities are the reductions of signed
 diagrams, the Taylor terms for intersecting cycles and
 the determinant argument at a shared vertex. I would

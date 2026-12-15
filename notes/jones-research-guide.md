@@ -235,7 +235,11 @@ algebraic test still needs a tangle realizing it.
   allows different tests on different pieces. With independent
   triangles the remaining case has one atom with an extra cycle,
   a wheel and every edge in a triangle. Its chord order must
-  also satisfy a bipartiteness test.
+  also satisfy a bipartiteness test. The
+  [region theorem](jones-chord-period.md) identifies cycles
+  modulo triangles with the bounded faces outside all chord
+  triangles. With one such face the graph has cyclic levels
+  and only periods 7 through 10 remain for detection.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

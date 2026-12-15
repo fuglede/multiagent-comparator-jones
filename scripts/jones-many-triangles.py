@@ -6,7 +6,7 @@ For input diagrams use jones-sparse-cycles.py, which handles erasures.
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations
-from math import factorial
+from math import factorial, gcd
 from pathlib import Path
 from runpy import run_path
 
@@ -181,6 +181,36 @@ def triangle_edge_rank(ns):
     return sum(map(len, rows))//2 - len(ns) + components
 
 
+def chord_period(ns, first):
+    """Period of the sole cycle modulo triangles, from a spanning forest.
+
+    Requires a K4-free circle graph where the edges in triangles have
+    one cycle beyond their triangle span. See jones-chord-period.md.
+    """
+    potential = {}
+    delta = 0
+    for root in range(len(ns)):
+        if root in potential:
+            continue
+        potential[root] = 0
+        stack = [root]
+        while stack:
+            i = stack.pop()
+            for j in ns[i]:
+                z = next(iter(ns[i] & ns[j]), None)
+                if z is None:
+                    continue
+                a, b = first[i], first[j]
+                step = 1 + (min(a, b) < first[z] < max(a, b))
+                value = potential[i] + (step if a < b else -step)
+                if j in potential:
+                    delta = gcd(delta, value-potential[j])
+                else:
+                    potential[j] = value
+                    stack.append(j)
+    return 6+delta
+
+
 def excess_atom(ns):
     """Keep the one piece with rank t+1 across each clique separator.
 
@@ -235,7 +265,7 @@ def block_savings(ns, square):
         yield s-1, 13*(u//2)+30*(u % 2)-score(block, square)
 
 
-def applies(ns):
+def applies(ns, first=None, reduction=None):
     """Test a graph on pairs from a classical diagram with c2 = c3 = 0."""
     if two_trees["locally_forest"](ns):
         return True
@@ -262,6 +292,12 @@ def applies(ns):
         # on deletion. The short path bounds in jones-cycle-edge.md apply.
         if triangle_edge_rank(ns) == t:
             return True
+        if first is not None:
+            period = chord_period(ns, first)
+            if reduction is not None:
+                reduction["chord_period"] = period
+            if period == 6 or period > 10:
+                return True
         atom = excess_atom(ns)
         if two_trees["locally_forest"](atom):
             return True
@@ -282,7 +318,10 @@ def prepare(word, signs, info, overlaps=None, reduction=None):
     edges = list(info["edges"])
     pairs = [(i-1, j-1) for i, j in info["pairs"]]
     G = graph(edges, len(pairs))
-    if not applies(G):
+    positions = {}
+    for i, x in enumerate(word):
+        positions.setdefault(x, i)
+    if not applies(G, [positions[u] for u, _ in pairs], reduction):
         return None
     ns, _, _ = sparse["two"]["directed"](word, signs)
     J = {i for i, s in enumerate(signs) if s > 0}.difference(*pairs)
