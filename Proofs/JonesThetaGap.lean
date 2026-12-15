@@ -72,4 +72,25 @@ theorem larger (L n : Int) (length : 6 ≤ L) (size : 4 ≤ n) :
   have bound := Int.mul_le_mul_of_nonneg_right size (show 0 ≤ L-2 by omega)
   omega
 
+/-- In the leaf contraction p independent pairings remove p
+dimensions on the remaining side and contribute rank 2p. -/
+theorem leaf (u v p r h k : Int)
+    (before : 2*h = 2*(u+v)-(2*p+r))
+    (after : 2*k = 2*(v-p)-r) : h = u+k := by omega
+
+/-- Numerator bands of radius 42 have disjoint support at stride 88. -/
+theorem bands (s t i j : Int)
+    (lo : -42 ≤ i) (hi : i ≤ 42) (lo' : -42 ≤ j) (hi' : j ≤ 42)
+    (same : 88*s+i = 88*t+j) : s = t ∧ i = j := by omega
+
+theorem lowerTable (s i L : Int) (size : 3 < s) (base : 2 < 2*s+i)
+    (long : 2 ≤ L) : 3*L-4 < s*L+i := by
+  have h := Int.mul_nonneg (show 0 ≤ s-3 by omega) (show 0 ≤ L-2 by omega)
+  grind
+
+theorem upperTable (s i L : Int) (size : s < 14) (base : 2*s+i < 44)
+    (long : 2 ≤ L) : s*L+i < 14*L+16 := by
+  have h := Int.mul_nonneg (show 0 ≤ 14-s by omega) (show 0 ≤ L-2 by omega)
+  grind
+
 end Jones.ThetaGap

@@ -37,7 +37,9 @@ isotropic space, or when one side of the tree graph has a
 single sign and the other has disjoint circuits.
 [One negative class](jones-one-negative-class.md) gives an
 exact lowest degree and coefficient by shortest paths, with
-no rank or parity hypothesis.
+no rank or parity hypothesis. [Removing leaf blocks](jones-block-contraction.md)
+computes the full state sum with small tables when the blocks
+have low cycle rank and few remain after successive removals.
 
 The use of a signed interlacement graph for the Jones polynomial
 has precedent in [Traldi and Zulli](https://arxiv.org/abs/0808.3392)

@@ -2,7 +2,8 @@
 """The determinant-one family with a long initial gap in the Jones polynomial.
 
 See notes/jones-theta-gap.md. --gauss prints a signed Gauss word, with
-both visits carrying the writhe sign. No full state sum is used.
+both visits carrying the writhe sign. --certificate reproduces the
+two-variable coefficient table by leaf contraction.
 """
 import argparse
 from collections import defaultdict
@@ -37,8 +38,8 @@ def follow(rotation):
 
 
 def junction(length):
-    if length < 4 or length % 2:
-        raise ValueError("use an even path length at least four")
+    if length < 2 or length % 2:
+        raise ValueError("use a positive even path length")
     rotation, signs, roots = [], [], []
 
     def block():
@@ -131,6 +132,63 @@ def evaluate_triple(omega, triple):
     return coeff
 
 
+def certificate():
+    """Recover the coefficients in the common long variable by packing."""
+    contract = run_path(str(Path(__file__).with_name("jones-block-contraction.py")))
+    word, signs = junction(4)
+    stride = 88
+    # One odd signed twist per long path takes its total from 4 to 88.
+    lengths = [stride-3 if i % 8 == 4 else m for i, m in enumerate(signs)]
+    value, stats = contract["evaluate"](word, lengths)
+    assert stats["core_product"] == 625
+    # Pack in X=-t, so D is the loop polynomial used by the binary checker.
+    packed = {i: (-v if i % 2 else v) for i, v in value.items()}
+    for _ in range(g):
+        packed = flow["mul"](packed, flow["loop_squared"])
+    rows = defaultdict(dict)
+    for i, v in packed.items():
+        s = (i+stride//2)//stride
+        j = i-stride*s
+        assert 0 <= s <= g and abs(j) <= 3*g
+        rows[s][j] = v
+    for s, poly in rows.items():
+        for _ in range(g):
+            poly = flow["divide_loop_squared"](poly)
+        rows[s] = {i: (-v if i % 2 else v) for i, v in poly.items()}
+    return dict(rows)
+
+
+def display(rows):
+    lines = ["# long-variable degree, lowest t exponent, then coefficients in ascending t order"]
+    for s, row in sorted(rows.items()):
+        lines.append(" ".join(map(str, [s, min(row)]+[row.get(i, 0)
+                                                       for i in range(min(row), max(row)+1)])))
+    return "\n".join(lines)+"\n"
+
+
+def check_table():
+    rows = certificate()
+    path = Path(__file__).resolve().parents[1]/"notes"/"jones-theta-gap-coefficients.txt"
+    assert path.read_text() == display(rows)
+    assert rows[0] == {0: 1} and 1 not in rows and 2 not in rows
+    assert min(rows[3]) == -4 and rows[3][-4] == -1
+    assert max(rows[14]) == 16 and rows[14][16] == 1
+    for s, row in rows.items():
+        if s > 3:
+            assert 2*s+min(row) > 2
+        if s < 14:
+            assert 2*s+max(row) < 44
+    contract = run_path(str(Path(__file__).with_name("jones-block-contraction.py")))
+    for length in (2, 4, 6, 8):
+        value, stats = contract["evaluate"](*junction(length))
+        recovered = {}
+        for s, row in rows.items():
+            recovered = flow["add"](recovered, flow["shift"](row, s*length, 1))
+        assert value == recovered and stats["core_product"] == 625
+        assert lift["minus_one"](value) == 1
+        assert sum(i*(i-1)*v for i, v in value.items()) == -192
+
+
 def self_test():
     for length in (4, 6, 12):
         word, signs = junction(length)
@@ -159,16 +217,20 @@ def self_test():
     coeff = evaluate_triple(omega, (10, 11, 13))
     # D^14 has lowest exponent -14 and leading coefficient one.
     assert min(coeff) == -18 and coeff[-18] == -1
-    print("Verified the genus-14 junction, determinant one, trace 32 and the unique leading triple.")
+    check_table()
+    print("Verified determinant one, trace 32, the leading triple and the full two-variable table.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--gauss", type=int, metavar="L", help="even common length at least four")
+    parser.add_argument("--gauss", type=int, metavar="L", help="positive even common length")
+    parser.add_argument("--certificate", action="store_true", help="print the two-variable table")
     args = parser.parse_args()
     if args.self_test:
         self_test()
+    elif args.certificate:
+        print(display(certificate()), end="")
     elif args.gauss is not None:
         word, signs = junction(args.gauss)
         print(*((i+1)*signs[i] for i in word))

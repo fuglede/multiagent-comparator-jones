@@ -1,6 +1,6 @@
 # Determinant one and an arbitrarily long initial Jones gap
 
-**Theorem (paper).** For every even \(L\ge6\) there is a knot
+**Theorem.** For every even \(L\ge2\) there is a knot
 \(K_L\) with a diagram of Seifert genus **fourteen** such that
 \[
  \boxed{\quad V_{K_L}(-1)=1,\qquad
@@ -8,7 +8,11 @@
            V_{K_L}''(1)=-192 .\quad}                            \tag{1}
 \]
 In particular these are infinitely many distinct nontrivial
-knots. There are no negative exponents. Testing the determinant
+knots. There are no negative exponents, and the highest term
+is \(t^{14L+16}\). We prove (1) on paper for \(L\ge6\).
+An exact calculation with a single coefficient table also
+gives (1) at \(L=2,4\) and the highest term for all \(L\).
+Testing the determinant
 and any prescribed finite initial segment of the Jones polynomial
 can miss a nontrivial knot even at bounded canonical genus.
 
@@ -25,7 +29,7 @@ general balanced theta blocks as well.
 Use fourteen theta blocks numbered \(0,\ldots,13\). Each has
 three paths \(N,P,L\) of signed lengths \(-2,2,L\), respectively.
 The letter \(L\) at a circle denotes the incident site of the
-long path. Make four arms with the following block orders,
+variable path, even when \(L=2\). Make four arms with the following block orders,
 from the center out.
 \[
     (0,1,2,3,4),\qquad (5,6,7,8,9),\qquad (10,11),\qquad(12,13).
@@ -94,7 +98,10 @@ Apply the [integral lift](jones-checkerboard-lift.md), using
 the \(P,L\) labels as coordinate columns. By the
 [theta block reduction](jones-negative-blocks.md#the-determinant-on-the-theta-blocks)
 the signed value at \(-1\) is the square of a determinant
-\(p(z)\) of size fourteen. Its diagonal can be made \(2z\)
+\(p(z)\) of size fourteen. This reduction uses only cancellation
+of the two opposite signed lengths and orthogonality of the
+\(x_i\), both valid also at the tie \(L=2\).
+Its diagonal can be made \(2z\)
 by row signs and its off-diagonal entries lift \(B\).
 
 We check the signs of its cycles. Denote the signed lift
@@ -145,12 +152,11 @@ in (1). Both the determinant and derivative calculations allow
 the long lengths to vary independently through positive even
 integers.
 
-
 ## Cancellation in the long variables
 
 This step works for any collection of \(g\) theta blocks of
 signed lengths \(-b_i,b_i,L_i\) with the shortest cycles
-\(x_i\) pairwise orthogonal for \(\Omega\). Use (3) for
+\(x_i=N_i+P_i\) pairwise orthogonal for \(\Omega\). Use (3) for
 \(\Omega\), with no invertibility assumption. Keep \(X=-t\),
 \(D=(1+t)^2/t\). Give the long labels independent weights
 \(w_i\), retaining \(X^{-b_i}\) and \(X^{b_i}\) for the other
@@ -261,7 +267,53 @@ Thus the leading coefficient in (6) survives.
 
 Finally \(w_i=X^L=t^L\). By (5) every set of size at least
 four has order at least \(4(L-2)>3L-4\) for \(L\ge6\).
-This proves (1).
+This proves (1) for those lengths.
+
+## Complete coefficient table
+
+Set all long weights equal to a single variable \(w\).
+The [table](jones-theta-gap-coefficients.txt) gives the
+entire polynomial in the form
+\[
+          V_{K_L}(t)=\sum_{s=0}^{14} t^{sL} K_s(t),
+          \qquad K_s=\sum_{|S|=s} K_S.
+\]
+Each line gives \(s\), the lowest exponent in \(K_s\), then
+the coefficients in increasing order with no gaps. Missing
+lines represent zero polynomials.
+
+Here is how to recover all rows from one calculation. In
+\(D^{14}\sum_s w^s K_s(t)\), every coefficient of \(w^s\)
+has exponents between \(-42\) and \(42\). Indeed the
+fourteen pairs of short weights contribute exponents between
+\(-28\) and \(28\), and \(0\le h(U)\le14\) by (3). Thus
+the substitution \(w=t^{88}\) separates the rows into disjoint
+intervals centered at \(88s\). The binary data do not change
+with even \(L\). In the word for \(L=4\), giving one crossing
+on each variable path signed length 85 and the other three
+length one realizes this substitution.
+
+Compute the numerator by [removing leaf blocks](jones-block-contraction.md),
+leaving four blocks and 625 table combinations. Split the
+numerator into the intervals above. After shifting each
+interval back, division by \(D^{14}\) is exact in every row,
+as checked by Laurent polynomial division. This recovers the
+table without an assumption about divisibility or interpolation
+of the normalized expression.
+
+We have \(K_0=1,\ K_1=K_2=0\). The lowest term of \(K_3\)
+is \(-t^{-4}\), and the highest of \(K_{14}\) is \(t^{16}\).
+The other nonzero rows satisfy the respective strict bounds
+\[
+ \begin{aligned}
+ 2s+\min\deg K_s &>2 &&(s>3),\\
+ 2s+\max\deg K_s &<44 &&(s<14).
+ \end{aligned}
+\]
+These compare the terms at \(L=2\). Increasing \(L\)
+only widens both margins since the slopes are \(s\).
+This proves the two endpoint assertions for every positive
+even \(L\).
 
 ## Verification
 
@@ -269,14 +321,18 @@ The [checker](../scripts/jones-theta-gap.py) constructs
 oriented Gauss words, recovers (3) from interlacement, checks
 the determinant and trace, and verifies the column test and
 (6) directly. Only three of the fourteen blocks need a
-state expansion for this check.
+state expansion for this check. The same script regenerates
+the full table, checks the row bounds and compares with full
+calculations from the original words at \(L=2,4,6,8\).
 
 ~~~sh
 python3 -S scripts/jones-theta-gap.py --self-test
+python3 -S scripts/jones-theta-gap.py --certificate
 python3 -S scripts/jones-theta-gap.py --gauss 6
 ~~~
 
 [Lean](../Proofs/JonesThetaGap.lean) checks the determinant
-recurrence values, the alternating sum for the triple, and
-the order inequalities. The diagram, the form calculation
-and the general column test are paper arguments.
+recurrence values, the alternating sum for the triple, the
+separation of the intervals and the order inequalities. The
+diagram, the form calculation and the general column test
+are paper arguments. The coefficient table is checked in Python.

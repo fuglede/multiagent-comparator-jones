@@ -108,7 +108,9 @@ algebraic test still needs a tangle realizing it.
   on trivalent vertices. A [junction of four blocks](jones-theta-gap.md)
   gives nontrivial knots of determinant one and diagram genus
   fourteen agreeing with the unknot through any prescribed
-  degree at zero. The
+  degree at zero. [Removing leaf blocks](jones-block-contraction.md)
+  computes the entire family with a single polynomial calculation.
+  The
   [HOMFLY reconstruction](jones-homfly-lift.md) also makes
   Jones and HOMFLY detection equivalent for canonical genus
   at most two.

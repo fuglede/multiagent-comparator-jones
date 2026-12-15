@@ -172,7 +172,7 @@ to any fixed order, form a group under multiplication.
 
 Even at **bounded canonical genus**, the determinant and an
 arbitrarily long initial segment of the Jones polynomial can
-agree with the unknot. For every even \(L\ge6\), a
+agree with the unknot. For every even \(L\ge2\), a
 [genus-fourteen construction](notes/jones-theta-gap.md) gives
 \[
         V_K(-1)=1,\qquad V_K(t)=1-t^{3L-4}+O(t^{3L-3}),
@@ -180,7 +180,11 @@ agree with the unknot. For every even \(L\ge6\), a
 \]
 The gap follows from a binary rank test on the long paths of
 fourteen theta blocks. The first nonconstant term comes from a
-unique triple of blocks.
+unique triple of blocks. The proof for \(L\ge6\) is on paper.
+[Removing leaf blocks](notes/jones-block-contraction.md) gives
+a [complete coefficient table](notes/jones-theta-gap.md#complete-coefficient-table)
+that covers \(L=2,4\) as well and gives the highest term
+\(t^{14L+16}\) for all these knots.
 
 ## 8. Certified Jones and Khovanov calculations in Lean
 
