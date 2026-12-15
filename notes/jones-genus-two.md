@@ -14,8 +14,9 @@ The full table contains 69 rows, including the 25 used to prove
 detection for projections with a degree-two vertex. Every row has
 a free parameter. In particular there are **no isolated Jones-one
 points** with every label nonzero in these seven graph types.
-The table concerns the polynomial. A family still needs an
-unknot argument to establish detection.
+The [branched cover argument](jones-genus-two-cover.md) proves
+that all 44 remaining families consist of unknots. Together
+these results give detection in canonical genus at most two.
 
 The approach uses the [binary formula](jones-seifert-flow.md) and
 the planar dual. For comparison, [Stoimenow's classification](https://arxiv.org/abs/math/0303012)

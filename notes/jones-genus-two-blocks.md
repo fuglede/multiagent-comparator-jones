@@ -304,7 +304,9 @@ planarity. A missing triangle leaves three vertices with
 identical adjacency rows and hence a singular reduced form.
 A missing square or pentagon gives the two graphs stated.
 This reduces the remaining question to two kinds of parity
-data with unbounded signed lengths.
+data with unbounded signed lengths. The [affine calculation](jones-genus-two.md)
+and [branched cover certificates](jones-genus-two-cover.md)
+finish these cases.
 
 ## Reproducing the algebra
 

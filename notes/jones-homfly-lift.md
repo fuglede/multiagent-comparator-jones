@@ -6,8 +6,9 @@ algorithm surface over all diagrams of the knot.
 **Theorem.** Two knots of canonical genus at most two with
 the same ordinary Jones polynomial have the same HOMFLY
 polynomial. In particular **Jones detection and HOMFLY
-detection are equivalent in this class**. This does not by
-itself establish either detection assertion.
+detection are equivalent in this class**. The separate
+[canonical genus proof](jones-genus-two-cover.md) establishes
+Jones detection in this class, and hence both assertions.
 
 There is also a sign restriction, including for **isolated**
 solutions of the [crossing twist problem](jones-crossing-rank.md).

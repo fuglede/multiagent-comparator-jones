@@ -13,15 +13,18 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **Detection in canonical genus at most two.** The
+  [genus-two proof](jones-genus-two-cover.md) forces every
+  diagram of a counterexample to have interlacement rank
+  at least six. It combines the [block argument](jones-genus-two-blocks.md),
+  an [affine classification of all Jones-one lengths](jones-genus-two.md)
+  on the remaining graphs and cyclic subgroup certificates
+  for double branched covers.
 * **Detection through six distinct crossing labels.**
   The [octahedron proof](jones-six-labels.md) shows that a
   counterexample must have at least seven different nonzero
   interlacement rows in every diagram, even after geometric
   erasures. The number of crossings per row is unrestricted.
-  In genus two, [the block argument](jones-genus-two-blocks.md)
-  leaves one cyclic Seifert block. The [affine calculation](jones-genus-two.md)
-  also handles seven labels in this genus. Only 44 families
-  on two projection shapes still require a topological check.
 * **A counterexample test for a single polynomial identity.**
   A Jones-one line of antiparallel twist totals that moves
   a spanning set of binary labels gives nontrivial knots at
@@ -45,7 +48,8 @@ algebraic test still needs a tangle realizing it.
   for \(g>0\). Its support in independent weights is precisely
   the bridgeless edge sets. Two geometric erasures on the
   signed Gauss word suffice for detection if they leave
-  interlacement rank at most two. The [subspace expansion](jones-subspace.md)
+  interlacement rank at most four, by the genus-two proof.
+  The [subspace expansion](jones-subspace.md)
   gives closed coefficients, a genus bound on isolated
   solutions and a necessary even multiplicity test for families.
   [Independent labels](jones-independent-labels.md) with nonzero
