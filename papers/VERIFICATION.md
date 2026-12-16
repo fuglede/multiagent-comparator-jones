@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 218 geometric declarations. The report is
+The same axiom check covers 235 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -312,6 +312,15 @@ integral shear across the middle disk by an isotopy relative to the
 outside sphere. The second map has the reflected offset. This gives
 [`Three.AllClosures.slide`](../topology/ArborescentTopology/SlideRule.lean)
 for both signs, with arbitrary input placements.
+
+The [vertical pairing](../topology/ArborescentTopology/Caps.lean)
+is exactly the sum of two opposed caps. [`cap_rays`](../topology/ArborescentTopology/CapCone.lean)
+straightens one cap into two radii by an isotopy fixing the whole
+boundary. [`Three.cut_at_vertical` and `Three.replace_arc`](../topology/ArborescentTopology/SplitAt.lean)
+identify the closed arc on either side of the cut and the effect of
+replacing the arc by two radii. To finish the splitting step one must
+still deduce a relative isotopy for the arc from the ambient isotopy
+of its radial closure.
 
 ## Where the mathematical argument enters
 

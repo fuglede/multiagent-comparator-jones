@@ -32,3 +32,9 @@ import ArborescentTopology.Adjust
 import ArborescentTopology.SumGlue
 import ArborescentTopology.Slide
 import ArborescentTopology.SlideRule
+import ArborescentTopology.CapChart
+import ArborescentTopology.Caps
+import ArborescentTopology.Recenter
+import ArborescentTopology.CapCone
+import ArborescentTopology.LongArc
+import ArborescentTopology.SplitAt
