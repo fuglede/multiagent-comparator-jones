@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 636 geometric declarations. The report is
+The same axiom check covers 643 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -775,6 +775,18 @@ classes. Homotopy lifting supplies a potential on a contractible domain.
 shows that on path-connected, locally path-connected spaces, two
 cocycles give the same homomorphism on Mathlib's fundamental group
 exactly when their difference has a global potential.
+
+## Additive cocycles under sewing
+
+[`exact_sewn`](../topology/ArborescentTopology/Descent.lean) checks
+exactness of a cocycle on the sewn space by checking both restrictions
+when the seam is connected. The potentials can differ by only a constant
+on the seam. Conversely [`sew`](../topology/ArborescentTopology/SewPeriods.lean)
+constructs a global cocycle with prescribed classes on the two pieces
+when their restrictions differ by a potential on the gluing space.
+[Local primitives](../topology/ArborescentTopology/SeamPotentials.lean)
+are adjusted at each point before passage to the quotient. This avoids
+assuming that a path crosses the seam only finitely often.
 
 ## Where the mathematical argument enters
 

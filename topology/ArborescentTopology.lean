@@ -161,3 +161,6 @@ import ArborescentTopology.SheetSpace
 import ArborescentTopology.SheetCover
 import ArborescentTopology.Integrals
 import ArborescentTopology.ZeroPeriods
+import ArborescentTopology.Descent
+import ArborescentTopology.SeamPotentials
+import ArborescentTopology.SewPeriods

@@ -644,6 +644,13 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Periods.exact_of_zero
 #print axioms Periods.exact_iff
 #print axioms Periods.same_character
+#print axioms Periods.nearby
+#print axioms Periods.sewn_local
+#print axioms Periods.exact_sewn
+#print axioms Periods.local_patches
+#print axioms Periods.sew_same
+#print axioms Periods.sew
+#print axioms Periods.overlap
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
