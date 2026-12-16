@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Build the geometric proofs with the pinned Mathlib and check their axioms.
+set -euo pipefail
+cd "$(dirname "$0")/../topology"
+lake build ArborescentTopology:leanArts
+audit=.lake/TopologyAudit.lean
+cat > "$audit" <<'LEAN'
+import ArborescentTopology
+
+open Jones.Arborescent.Pillow.Geometry
+#print axioms periods
+#print axioms proj_eq
+#print axioms projection
+#print axioms closed_orbit
+#print axioms boundaryT2
+#print axioms near_iff
+#print axioms continuous_of_estimate
+#print axioms drawing
+#print axioms drawing_marked
+#print axioms starts_at
+#print axioms face_quotient
+#print axioms boundaryCompact
+#print axioms face_eq
+LEAN
+lake env lean -DwarningAsError=true "$audit" | tee .lake/topology-axioms.txt
+expected=$(grep -c '^#print axioms ' "$audit")
+if [[ $(wc -l < .lake/topology-axioms.txt) -ne $expected ]]; then
+    echo "Expected $expected geometric theorem reports" >&2
+    exit 1
+fi
+if grep -Ev "does not depend on any axioms|depends on axioms: \\[(propext|Classical\\.choice|Quot\\.sound)(, (propext|Classical\\.choice|Quot\\.sound))*\\]$" .lake/topology-axioms.txt; then
+    echo "Unexpected proof dependency" >&2
+    exit 1
+fi
+printf 'Verified dependencies of %d geometric declarations.\n' "$expected"
