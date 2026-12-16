@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 452 geometric declarations. Run the scripts in this order
+and audits 473 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -59,6 +59,10 @@ smoothings in the three-sphere for a single cycle. The
 Laurent bracket. [The main theorem](../Proofs/ConwayMain.lean) derives
 the marked drawing, its bounds, the equality cases for the charged
 cost and the stability estimates directly from the input expressions.
+[The projection theorem](../topology/ArborescentTopology/Spherical.lean)
+constructs a regular projection for every closed diagram, with exactly
+one double point per crossing ball. The bound applies to each capped
+piece after shortening.
 [The finiteness proof](../Proofs/ConwayForest.lean) retains the edge
 matrices and the marked-point translations. The Section 8
 [common moments and distinctness](../Proofs/ConwayFamilyJets.lean)

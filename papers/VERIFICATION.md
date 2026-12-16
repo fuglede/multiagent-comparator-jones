@@ -84,7 +84,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 452 geometric declarations. The report is
+The same axiom check covers 473 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -539,6 +539,28 @@ constructs that chart from the coordinates of the two arcs.
 [`thread_time`](../topology/ArborescentTopology/TileProjection.lean)
 rules out additional intersections, including self-intersections.
 
+## Closing the projection in the round three-sphere
+
+The [projection](../topology/ArborescentTopology/HemisphereView.lean)
+drops the height coordinate of a point on the round three-sphere
+and normalizes the remaining vector to the square bipyramid. The
+latter is already homeomorphic to the round two-sphere by `radial`.
+[`frame`](../topology/ArborescentTopology/Perspective.lean) adjusts
+the horizontal radius in each height slice by a ball homeomorphism
+fixing the boundary. [`showAt_view`](../topology/ArborescentTopology/Outlook.lean)
+then identifies the projection with that of the open diagram up to
+a planar homeomorphism on each face. `clean_close` excludes any new
+double points where the faces meet.
+
+[`closed_projection` and `presented_projection`](../topology/ArborescentTopology/Spherical.lean)
+prove avoidance of the two poles, the exact number of multiple values,
+absence of triple fibres and a two-branch chart at each crossing.
+[`minimum`](../topology/ArborescentTopology/Minimum.lean) proves
+attainment of the minimum over ambiently isotopic representatives
+with these projection conditions. `closed_bound` bounds this minimum
+by the shortened cost for an uncut diagram. `project_pieces` applies
+the construction to every capped piece at arbitrary depth.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -555,10 +577,8 @@ rules out additional intersections, including self-intersections.
   the two collars. It computes the translation, including the contribution
   of each turn, and agrees with the recharted gluing on the full quotient.
   This step uses the shortening construction in `Assembly.Edge.draw`.
-* To turn the ball counts into a global crossing bound one still
-  needs projections introducing no additional crossings and the
-  subadditivity step that combines shortened diagrams after vertical
-  cuts. The branch proof works directly on subsets of the ball. It
+* The global bound still needs the subadditivity step that combines
+  the projections of the capped pieces after vertical cuts. The branch proof works directly on subsets of the ball. It
   avoids having to recognize an abstract space of attached collars.
   General markings still use the mapping class group description
   in Farb–Margalit §2.2.5.

@@ -101,3 +101,9 @@ import ArborescentTopology.Regular
 import ArborescentTopology.TileProjection
 import ArborescentTopology.TileChart
 import ArborescentTopology.ProjectionCount
+import ArborescentTopology.SquareMap
+import ArborescentTopology.HemisphereView
+import ArborescentTopology.Perspective
+import ArborescentTopology.Outlook
+import ArborescentTopology.Spherical
+import ArborescentTopology.Minimum
