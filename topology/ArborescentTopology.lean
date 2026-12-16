@@ -27,3 +27,8 @@ import ArborescentTopology.Shrink
 import ArborescentTopology.Alexander
 import ArborescentTopology.Reparam
 import ArborescentTopology.Neutral
+import ArborescentTopology.EndShear
+import ArborescentTopology.Adjust
+import ArborescentTopology.SumGlue
+import ArborescentTopology.Slide
+import ArborescentTopology.SlideRule

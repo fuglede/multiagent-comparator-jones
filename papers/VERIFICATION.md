@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 205 geometric declarations. The report is
+The same axiom check covers 218 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -303,13 +303,23 @@ turns a boundary-fixing homeomorphism of the ball into an isotopy
 relative to the boundary. [`Three.AllClosures.neutral`](../topology/ArborescentTopology/Neutral.lean)
 uses this on the straight ends to remove a horizontal summand.
 
+A [shear supported on one disk](../topology/ArborescentTopology/EndShear.lean)
+is joined to the original affine shear through maps with constant
+marked values. [`Collared.extend`](../topology/ArborescentTopology/Adjust.lean)
+lets the boundary map change while retaining the whole tangle image.
+[`SumBall.slide`](../topology/ArborescentTopology/Slide.lean) moves any
+integral shear across the middle disk by an isotopy relative to the
+outside sphere. The second map has the reflected offset. This gives
+[`Three.AllClosures.slide`](../topology/ArborescentTopology/SlideRule.lean)
+for both signs, with arbitrary input placements.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
 
 * The paper relates a geometric tangle diagram to the two matching
   states, the actual writhe and the normalized Jones polynomial. A
-  formal proof of the slide and splitting rules in
+  formal proof of the splitting rule in
   `Raw.Moves.Circle` is still needed. The bracket identities for these
   moves establish their algebraic effect.
 
