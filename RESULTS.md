@@ -64,15 +64,29 @@ The [cut formula and rational estimates](notes/jones-arborescent-curvature.md)
 also give \(\kappa\ge48\) for nontrivial determinant-one examples.
 A sum over paths controls the length of the edge maps in the
 Conway tree. [Direct bracket checks](scripts/jones-crossing-bound.py)
-test the reconstruction. [Lean](papers/VERIFICATION.md) checks the
-cut, triple estimates, [bounded words](Proofs/ConwayAssembly.lean),
-[marked boundary maps](Proofs/ConwayWordPath.lean), [continuity across the
-folds](Proofs/ConwayContinuity.lean), [disk coordinates](Proofs/ConwayDisk.lean), tree inequalities
-and level-one shapes. It also checks the [connector homology](Proofs/ConwayPants.lean),
-[comparison of two fillings](Proofs/ConwayTwoFillings.lean) and
-[wheel contractions](Proofs/SeifertTensor.lean). The models use explicit
-geometric and invariant inputs. The identifications with actual knots
-and manifolds are paper arguments.
+test the reconstruction.
+
+**Lean status.** [The detection proof](Proofs/ConwayCircle.lean) takes
+two arbitrary Conway expressions whose normalized Laurent bracket is
+coefficientwise equal to 1. It reduces their closure to a crossingless
+circle in an explicit move calculus. [The converse](Proofs/ConwayExact.lean)
+proves that a reduction exists exactly when the bracket is a signed
+monomial. [The main calculation](Proofs/ConwayMain.lean) constructs
+a marked drawing from the input, proves the bounds and characterizes
+equality for the charged cost. The [tensor calculation](Proofs/ConwayConnected.lean)
+and [finite list of marked forests](Proofs/ConwayForest.lean) cover
+the corresponding statements for the combinatorial models.
+[Both sharp comparison constants](Proofs/ConwaySharp.lean) are
+attained in these models. The [splice proof](Proofs/ConwayRawSplice.lean)
+now constructs both rational caps and charts at any integral unit cut.
+
+[The proof map](papers/VERIFICATION.md) distinguishes these statements
+from the [marked boundary maps](Proofs/ConwayWordPath.lean) and
+[connector homology](Proofs/ConwayPants.lean). The passage to ambient
+isotopy, the minimum crossing number, the identification with
+topological invariants and the realization of graph homology spheres
+remain paper arguments. There is no formal implication here for
+arbitrary braid closures.
 
 [Exact calculations](scripts/jones-conway-splice.py)
 also check the four-fibre splice. Extensions give

@@ -38,12 +38,23 @@ Run the standalone Lean check with the toolchain pinned in
 bash scripts/check-arborescent
 ```
 
-It builds the manuscript modules and rechecks only changed files and
-their dependents on later runs. It prints a dependency audit for 135
-selected theorems. [The proof map](VERIFICATION.md) explains the
-inputs to the formal statements, including the geometric steps which
-remain paper arguments. None of Theorems A through D has a complete
-formal proof about knots or three-manifolds.
+The script compiles 65 standalone modules, rebuilds changed files and
+their dependents on later runs, and audits 278 named statements.
+
+[The detection theorem](../Proofs/ConwayCircle.lean) starts with
+coefficientwise equality to 1. Its conclusion is a derivation by
+explicit Conway moves ending at a crossingless circle. The
+[converse](../Proofs/ConwayExact.lean) checks those moves on the full
+Laurent bracket. [The main theorem](../Proofs/ConwayMain.lean) derives
+the marked drawing, its bounds, the equality cases for the charged
+cost and the stability estimates directly from the input expressions.
+[The finiteness proof](../Proofs/ConwayForest.lean) retains the edge
+matrices and the marked-point translations.
+
+[The proof map](VERIFICATION.md) gives the precise remaining gaps.
+Theorems A through D still rely on paper arguments about ambient
+isotopy, minimum crossing number, covering spaces, realization of
+graph manifolds and the identification of the model invariants.
 
 The following three checks need only the Python standard library.
 They use a fixed list of diagrams.

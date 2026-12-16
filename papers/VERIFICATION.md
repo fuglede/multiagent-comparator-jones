@@ -2,22 +2,38 @@
 
 [Working draft](../output/pdf/jones-arborescent.pdf) · [Source](jones-arborescent.tex) · [Examples and PDF build](README.md)
 
-**The formal proofs cover algebra, boundary maps and specified models of
-covering spaces and invariants.** Theorems A through D about knots and
-manifolds also use topological arguments in the paper. For the crossing
-bound start with `Assembly.main` and `Pillow.Path.original`. For the splice
-and normalization start with `Boundary.splice`, `TwoFillings.splice` and
-`LMO.Tensor.seifert`. The hypotheses of these statements matter as much as
-their conclusions.
+**Lean proves detection, the drawing bounds, and finiteness for
+explicit combinatorial models.** It does not yet prove Theorems A–D
+as statements about ambient isotopy classes or homeomorphism classes.
+The distinction is in the types of the conclusions.
+
+* [`Raw.Moves.jones_one`](../Proofs/ConwayCircle.lean) starts with
+  two expressions, a framing integer and coefficientwise equality to 1.
+  Its output is a derivation ending at the crossingless circle.
+* [`Raw.main`](../Proofs/ConwayMain.lean) starts with the coefficient
+  list in \(t\), its equality to the bracket after substitution, and
+  the condition \(V(-1)=\pm1\). It returns a reduction trace, a marked
+  picture, both score comparisons, the equality and level-one
+  classifications, the drawing words and the remainder estimates.
+* [`Catalogue.finite_level`](../Proofs/ConwayForest.lean) and
+  [`LMO.finite_connected`](../Proofs/ConwayConnected.lean) give a
+  finite list of ordered marked forests for each sublevel set.
+* [`Raw.Splice.arbitrary`](../Proofs/ConwayRawSplice.lean) constructs
+  both caps and charts at an arbitrary integral unit cut. The conclusion
+  about the splice uses the geometric filling data specified in `Data`.
+
+None of these conclusions is `Jones.IsUnknot` in
+[`Statement.lean`](../Statement.lean), which requires Markov equivalence
+of braids. The [general challenge](../Challenge.lean) is separate.
 
 ## Reproduction
 
 Run `bash scripts/check-arborescent` from the repository root with the
 [pinned Lean](../lean-toolchain). The [script](../scripts/check-arborescent)
-uses only Lean's standard distribution. It compiles 29 modules on first
+uses only Lean's standard distribution. It compiles 65 modules on first
 use, then rebuilds files whose source, imports or toolchain have changed.
 It leaves the main Lake build alone. On every run it checks the number
-of reports and the transitive axiom dependencies of 135 named statements.
+of reports and the transitive axiom dependencies of 278 named statements.
 The allowed dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 In particular, `sorryAx` and additional postulates fail the check.
 The generated files are `.lake/arborescent/PaperAudit.lean` and
@@ -28,7 +44,78 @@ Start by reading the definitions and the types of the statements above.
 Most names below are in `Jones.Arborescent`. The two older tangle files use
 `Jones.TL₂.SecondOrder`.
 
-## Proof map
+## From a Laurent polynomial to a marked drawing
+
+1. **Input and bracket.** An [`Expr`](../Proofs/ConwayExpression.lean)
+   starts from a horizontal matching. The constructors are a quarter
+   turn, either half twist, and horizontal sum. Take the numerator of
+   the sum of two arbitrary expressions. [`Laurent.bracket`](../Proofs/ConwayBracket.lean)
+   uses \((A^{-1},A)\), \((A,A^{-1})\), and the loop
+   \(-A^2-A^{-2}\). [`Laurent.coeff`](../Proofs/ConwayLaurent.lean)
+   sums all contributions to a coefficient, including cancellations.
+   [`Laurent.Good`](../Proofs/ConwayLaurentPhase.lean) tracks the
+   exponent residue and the exponential phase through every operation.
+   [`Represents.invariants`](../Proofs/ConwayCoefficients.lean)
+   identifies the determinant up to sign and the curvature computed
+   directly from the three signed moments in \(t\).
+   [`Laurent.raw_comparison`](../Proofs/ConwayFraming.lean) supplies a
+   compatible framing and expansion when none is specified. The
+   geometric choice of oriented writhe is outside this calculation.
+2. **Caps and estimates.** The [signed rational orbit](../Proofs/ConwayOrbit.lean)
+   is closed under every generator. The [integrality proof](../Proofs/ConwayPhaseLattice.lean)
+   and [cut identity](../Proofs/ConwayRawCut.lean) work before normalizing
+   the constant columns. [Support](../Proofs/ConwaySupport.lean) and
+   [Euclidean descent](../Proofs/ConwayDescent.lean) now supply the
+   witnesses used in the ordinary estimate. [Integral slots](../Proofs/ConwayIntegralSlots.lean)
+   and the [signed \(2,3,q\) family](../Proofs/ConwayRawExceptional.lean)
+   handle the other cases. [`Raw.computed_cap`](../Proofs/ConwayRawTriple.lean)
+   takes three rational columns and a unit closure. It constructs the
+   triple estimate. [`Raw.evaluate`](../Proofs/ConwayRawDetect.lean)
+   also proves both comparisons directly for unreduced expressions
+   with a rational partner, using [`node_score`](../Proofs/ConwayRawNode.lean).
+3. **Reduction and assembly.** [`expose`](../Proofs/ConwayReroot.lean)
+   finds a small leaf, a terminal pair, a triple or an internal edge.
+   [`absorb` and `separate`](../Proofs/ConwayPrune.lean) verify the
+   change in curvature and the determinant conditions. The number of
+   sums decreases on every recursive call. [`Built`](../Proofs/ConwayPorts.lean)
+   records the original matrix of each internal edge, with translation
+   indexed by its address. [`produce`](../Proofs/ConwayProduce.lean)
+   constructs the two sides. [`assemble`](../Proofs/ConwayRawCrossing.lean)
+   returns the picture and its association to the input. The quantified
+   translations allow all choices. Identifying which translations come
+   from the original marked balls is a geometric step.
+4. **Exact detection in this calculus.** Read [`Move`](../Proofs/ConwayMoves.lean),
+   [`Root`](../Proofs/ConwayReroot.lean) and [`Circle`](../Proofs/ConwayCircle.lean).
+   The rational base case is proved by word reduction. No move tests a
+   slope, determinant or polynomial. The unique terminal pair consists
+   of a horizontal and a vertical matching. [Convolution](../Proofs/ConwayConvolution.lean)
+   and [`Move.action`](../Proofs/ConwayMoveAction.lean) check the converse
+   on all coefficients. [`Moves.exact_result`](../Proofs/ConwayExact.lean)
+   proves equivalence of a circle derivation, a signed monomial bracket,
+   determinant one with zero curvature, and determinant one with
+   curvature below 48. In particular it works for arbitrary depth
+   and either hand of every crossing.
+5. **Independent coefficient calculation.** [`LMO.fox_all`](../Proofs/ConwayAnnulus.lean)
+   computes the centred Fox sums for all positive first windings.
+   [`LMO.connected`](../Proofs/ConwayConnected.lean) uses just the
+   three winding numbers at each node, the wheel contraction and the
+   successive splice pairings. It does not read a Jones coefficient or
+   the stored vertex level. `connected_eq` identifies its value with
+   the integral recursive level. [`Examples.lower_sharp` and `Good.upper`](../Proofs/ConwaySharp.lean)
+   give the \(2,3,5\) example with \((L,\kappa)=(1,48)\) and the
+   Section 8 construction with \((L,\kappa)=(n,288n)\) for any
+   nonempty list of \(n\) hands.
+6. **Finite sets.** For a drawing of cost \(d\), the
+   [matrix bound](../Proofs/ConwayCatalogue.lean) is \(2^d\), even
+   with arbitrarily many free turns. Its [encoding](../Proofs/ConwayFinite.lean)
+   has length at most \(12d\). [`Catalogue.recover`](../Proofs/ConwayForest.lean)
+   proves that the code determines the forest, including all shifted
+   leaf slopes, ordered branches, edge matrices and translation bits.
+   Empty components and parentheses between summands are discarded.
+   Theorems `finite_level`, `finite_jones` and `finite_stable` produce
+   finite lists without running the enumeration.
+
+## Proof map for individual steps
 
 | Manuscript | Lean statements | What the statements establish |
 | --- | --- | --- |
@@ -50,12 +137,13 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
 
 ### From diagrams to marked trees
 
-* The paper supplies the bracket interpretation of the two matchings,
-  isotopy invariance, rational tangle classification, reduction of integral
-  and infinite leaves, and the conversion of a knot to a reduced tree.
-  `Assembly.Picture` records a reduced presentation with the incidence
-  information and the actual translation of each gluing after balanced
-  collar twists. A frame has one triple of shifts with sum zero.
+* The paper relates a geometric tangle diagram to the two matching
+  states, the actual writhe and the normalized Jones polynomial. A
+  formal proof that every move preserves the ambient isotopy class of
+  the input, including the boundary markings in a re-rooting and the
+  topology of the split at infinity, is still needed. The bracket
+  identities for these moves establish their algebraic effect.
+
 * `Assembly.main` constructs words for that data. It counts a unit shear
   as one crossing and a turn or residual half turn as zero. For any one
   edge, `Pillow.Path.original` starts a step earlier, with the old map and
@@ -74,23 +162,19 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
   polar coordinates by rays inside the polygon and passes from the
   boundary isotopy to gluing of tangle balls. General markings use the
   pillowcase description in Farb–Margalit §2.2.5.
-* The scores of a `Tree.Presentation` are defined recursively using the
-  two splice laws. The paper identifies them with the curvature and
-  the connected LMO coefficient by cutting actual tangles. The proof of
-  Proposition 4.2 gives the equivalent sum over unordered paths. Lean uses
-  the recursion directly. Its units are \(m/12\) and \(C(P)/288\).
-* `Triple.Cap` accepts scalar data for the vanishing, ordinary or signed
-  cases. `Box.compare` constructs the ordinary case from jets with exponent
-  and descent witnesses, the reciprocal-denominator range and the signed
-  determinant equation. The paper constructs those witnesses for rational
-  tangles and reduces the remaining slopes to the signed family. Lean
-  does not classify an arbitrary topological tangle or derive its
-  particular cap from a diagram automatically.
+* Lean now derives the curvature of a presentation from the source
+  expression and its connected level from the tensor recursion.
+  The paper identifies this latter evaluation with the connected LMO
+  coefficient of the branched cover. Proposition 4.2 gives an equivalent
+  expansion over unordered paths. Lean uses the recursion directly
+  in units of \(m/12\) and \(C(P)/288\).
+
 * At equality Lean forces isolated \(2,3,5\) triples of curvature 48.
   At level one it forces one \(2,3,5\) triple or a single edge with two
   \(2,3\) leaf pairs, allowing empty summands. Identification with
   \(T(3,5)\), the Poincaré sphere and trefoil splices is geometric.
-  The converse crossing equality uses [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
+  The cost equality in `Raw.main` concerns the charged budget. To
+  pass to equality for minimal crossing number the paper uses [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
   The stability proof only uses subadditivity. The paper counts internal
   exceptional vertices using (4.4). Lean charges their loss to the
   outward index at each step, including the case of a zero denominator.
@@ -107,12 +191,16 @@ and the integers. `Pants.join` proves the peripheral interchange for two
 such exteriors using just the signed unit pairing and the gluing
 matrix. The product and its involution are constructed in the text.
 
-**Two fillings.** Read `TwoFillings.Input` for the precise assumptions.
-The paper identifies the two diagrams with a single band twist, gives
-the common writhe correction, and uses unimodularity to produce integral
-duals of the traversal functional. Lean constructs the inverse change
-of basis. It assumes signature is invariant under integral congruence.
-It uses [Mullins's formula in Eisermann (1)](https://msp.org/gt/2009/13-2/gt-v13-n2-p01-p.pdf#page=3)
+**Two fillings.** The earlier `TwoFillings.Input` accepted a signature
+functional invariant under congruence. [`Band.invariant`](../Proofs/ConwaySignature.lean)
+now proves this for signature defined by maximal ranks of definite
+restrictions. [`Raw.Splice.Data.input`](../Proofs/ConwayRawSplice.lean)
+symmetrizes the two pairings and derives both dual witnesses from
+perfectness. The remaining geometric inputs include the change of
+linking by a single band twist, perfectness for these fillings, the
+common writhe offset and the two invariant formulas.
+
+The proof uses [Mullins's formula in Eisermann (1)](https://msp.org/gt/2009/13-2/gt-v13-n2-p01-p.pdf#page=3)
 twice and the [surgery formula in Lidman–Sivek (2.1)](https://arxiv.org/pdf/1507.04705#page=4)
 with one coefficient shared with the reference. It derives that coefficient
 as −48. The reference column comes from the words in `Exceptional.base`.
@@ -150,8 +238,9 @@ or splice evaluations to fix the Seifert scale.
 **Remaining paper arguments.** These include the identification of the
 abstract surfaces and covering spaces with the diagrams, the topological
 surgery and invariant theorems cited above, realization of graph homology
-spheres, finiteness of diagrams of bounded size and the primeness and
-polynomial argument in Section 8. The [fixed examples](README.md#verification)
+spheres and the passage from a marked forest to a homeomorphism
+class. In Section 8 primeness, the full polynomial formula, distinctness
+and the span calculation remain paper arguments. The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
 
 ## Before submission
