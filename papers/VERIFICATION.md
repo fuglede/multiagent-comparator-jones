@@ -88,7 +88,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 483 geometric declarations. The report is
+The same axiom check covers 496 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -577,6 +577,19 @@ condition for equality, or an explicit vertical decomposition with
 two nontrivial sides and curvature at least 96. In particular
 `crossing_bound` proves the minimum projection inequality for
 curvature below 96 without a primeness hypothesis.
+
+## Carrying a summand through a marking
+
+[`turn_attach`](../topology/ArborescentTopology/KnottedCap.lean) shows
+that adjoining the vertical tangle on either side of any collared tangle
+and turning the result gives a tangle with one straight horizontal
+strand. [`room` and `commute`](../topology/ArborescentTopology/SupportedJoin.lean)
+place the change to the other strand in a single quadrant.
+[`protected_marking`](../topology/ArborescentTopology/Protected.lean)
+uses shears supported off that quadrant and an integral offset to
+handle any determinant-one matrix. [`move_attachment`](../topology/ArborescentTopology/OneStrand.lean)
+gives the resulting relative isotopy for every marking. Its output
+retains the side of attachment and any change of the four marks.
 
 ## Where the mathematical argument enters
 

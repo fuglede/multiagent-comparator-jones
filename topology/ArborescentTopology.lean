@@ -110,3 +110,9 @@ import ArborescentTopology.Minimum
 import ArborescentTopology.Erase
 import ArborescentTopology.Pruned
 import ArborescentTopology.FirstBound
+import ArborescentTopology.Quadrant
+import ArborescentTopology.SupportedJoin
+import ArborescentTopology.Protected
+import ArborescentTopology.Interchange
+import ArborescentTopology.OneStrand
+import ArborescentTopology.KnottedCap

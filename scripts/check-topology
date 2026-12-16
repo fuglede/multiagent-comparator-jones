@@ -491,6 +491,19 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.projection_plan
 #print axioms Screen.first_bound
 #print axioms Screen.crossing_bound
+#print axioms Insertion.slice_sign
+#print axioms Insertion.right_side
+#print axioms Insertion.room
+#print axioms Insertion.commute
+#print axioms Insertion.protect_of_motion
+#print axioms Insertion.protect_bottom
+#print axioms Insertion.protected_marking
+#print axioms Insertion.flip_slice
+#print axioms Insertion.flip_attach
+#print axioms Insertion.OneStrand.shift
+#print axioms Insertion.move_attachment
+#print axioms Insertion.tie_cap
+#print axioms Insertion.turn_attach
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
