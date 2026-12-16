@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 804 geometric declarations. The report is
+The same axiom check covers 827 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -920,6 +920,21 @@ charts modeled on real three-space, and the branched projection to
 the round sphere for the given presentation. `integral_first` combines
 these charts with the trivial abelianization and the peripheral
 exchange for a connected presentation at unit determinant.
+
+## Local form of the covering involution
+
+[`Axis`](../topology/ArborescentTopology/Axis.lean) asks for arbitrarily
+small embedded solid cylinders centered at each fixed point, with the
+involution acting by the half-turn around the central interval.
+The [two local models](../topology/ArborescentTopology/AxisModels.lean)
+use the solid torus and the product of a torus with a real interval.
+The [paired collars](../topology/ArborescentTopology/DeckBands.lean)
+and the [annular sum](../topology/ArborescentTopology/AnnularAxes.lean)
+preserve this symmetry. Relative isotopies now transport the
+projection while retaining the same deck map and port by definition.
+[`Charts.standard_cover`](../topology/ArborescentTopology/BranchCharts.lean)
+proves the local form at every branch point of the closed three-manifold
+cover of any presented link.
 
 ## Where the mathematical argument enters
 

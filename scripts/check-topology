@@ -812,6 +812,29 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Charts.manifold
 #print axioms Charts.branched_manifold
 #print axioms Charts.integral_first
+#print axioms Charts.subband_param
+#print axioms Charts.Collar.pull_param
+#print axioms Charts.centerBox_near
+#print axioms Charts.axis_zero
+#print axioms Charts.Axis.push
+#print axioms Charts.Axis.pull
+#print axioms Charts.Axis.local_map
+#print axioms Charts.product_axis
+#print axioms Charts.axis_torus
+#print axioms Charts.axis_solid
+#print axioms Charts.band_reflect
+#print axioms Charts.part_reflect
+#print axioms Charts.Interface.mirror_put
+#print axioms Charts.pattern_mirror
+#print axioms Charts.mirror_outside
+#print axioms Charts.cylinder_mirror
+#print axioms Charts.joined_symmetry
+#print axioms Charts.Axial.sum
+#print axioms Charts.Axial.mark
+#print axioms Charts.Axial.move
+#print axioms Charts.diagram_axial
+#print axioms Charts.Axial.close
+#print axioms Charts.standard_cover
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

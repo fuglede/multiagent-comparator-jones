@@ -35,7 +35,7 @@ def sum (U : Piece A) (V : Piece B) : Piece (join A B) :=
   ⟨(attachments U.cover V.cover).Space,horizontal_sum U.cover V.cover⟩
 
 def move (U : Piece A) (h : Relative A B) : Piece B :=
-  ⟨U.X,(U.cover.relative h).choose⟩
+  ⟨U.X,U.cover.moved h.choose h.choose_spec.2.2 (h.choose_spec.2.1 1)⟩
 
 theorem placed {x : Raw.Expr} (a : Placed join x A) : Nonempty (Piece A) := by
   induction x generalizing A with

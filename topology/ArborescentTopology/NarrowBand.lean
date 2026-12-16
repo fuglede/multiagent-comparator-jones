@@ -53,8 +53,8 @@ theorem compress {U : Set I} (u : U ∈ 𝓝 (1:I)) :
   apply k
   exact ⟨show a.val < b + (1-b)*z by linarith [mul_nonneg d.le z.prop.1],(f z).prop.2⟩
 
-theorem subband {U : Set Band} (h : ∀ t, U ∈ 𝓝 (atWall t)) :
-    ∃ f : Band → Band, IsEmbedding f ∧ (∀ t, f (atWall t) = atWall t) ∧
+theorem subband_param {U : Set Band} (h : ∀ t, U ∈ 𝓝 (atWall t)) :
+    ∃ f : Band → Band, (∃ h : I → I, f = Prod.map h id) ∧ IsEmbedding f ∧ (∀ t, f (atWall t) = atWall t) ∧
       (∀ t, Set.range f ∈ 𝓝 (atWall t)) ∧ ∀ x, f x ∈ U := by
   have a : ({1} : Set I) ×ˢ (Set.univ : Set Torus) ⊆ interior U := by
     rintro ⟨s,t⟩ ⟨e,_⟩
@@ -63,7 +63,7 @@ theorem subband {U : Set Band} (h : ∀ t, U ∈ 𝓝 (atWall t)) :
   obtain ⟨V,W,v,_,b,c,d⟩ :=
     generalized_tube_lemma isCompact_singleton isCompact_univ isOpen_interior a
   obtain ⟨f,p,e,k,l⟩ := compress (v.mem_nhds (b rfl))
-  refine ⟨Prod.map f id,p.prodMap IsEmbedding.id,fun t => Prod.ext e rfl,?_,?_⟩
+  refine ⟨Prod.map f id,⟨_,rfl⟩,p.prodMap IsEmbedding.id,fun t => Prod.ext e rfl,?_,?_⟩
   · intro t
     filter_upwards [continuous_fst.continuousAt.eventually (show ∀ᶠ s in 𝓝 (atWall t).1,
       s ∈ Set.range f from k)] with z j
@@ -71,6 +71,12 @@ theorem subband {U : Set Band} (h : ∀ t, U ∈ 𝓝 (atWall t)) :
     exact ⟨(y,z.2),Prod.ext g rfl⟩
   intro x
   exact interior_subset (d ⟨l ⟨_,rfl⟩,c trivial⟩)
+
+theorem subband {U : Set Band} (h : ∀ t, U ∈ 𝓝 (atWall t)) :
+    ∃ f : Band → Band, IsEmbedding f ∧ (∀ t, f (atWall t) = atWall t) ∧
+      (∀ t, Set.range f ∈ 𝓝 (atWall t)) ∧ ∀ x, f x ∈ U := by
+  obtain ⟨f,_,k⟩ := subband_param h
+  exact ⟨f,k⟩
 
 namespace Collar
 
@@ -83,16 +89,17 @@ theorem push (p : Collar i) {f : X → Y} (h : IsEmbedding f) (a : ∀ t, f (i t
   rw [← a]
   exact near_comp h (by rw [a];exact b t) (p.near _)
 
-theorem pull (p : Collar j) {f : X → Y} (h : IsEmbedding f) (a : ∀ t, f (i t) = j t)
-    (b : ∀ t, Set.range f ∈ 𝓝 (j t)) : Nonempty (Collar i) := by
+theorem pull_param (p : Collar j) {f : X → Y} (h : IsEmbedding f) (a : ∀ t, f (i t) = j t)
+    (b : ∀ t, Set.range f ∈ 𝓝 (j t)) :
+    ∃ (q : Collar i) (g : I → I), ∀ z, f (q.put z) = p.put (Prod.map g id z) := by
   have k (t) : p.put ⁻¹' Set.range f ∈ 𝓝 (atWall t) := by
     apply p.embed.continuous.continuousAt
     rw [atWall,p.wall];exact b t
-  obtain ⟨g,u,e,t,w⟩ := subband k
+  obtain ⟨g,⟨g₀,hg⟩,u,e,t,w⟩ := subband_param k
   choose v r using w
   have m : f ∘ v = p.put ∘ g := funext r
   have l : IsEmbedding (f ∘ v) := m.symm ▸ p.embed.comp u
-  refine ⟨⟨v,IsEmbedding.of_comp (h.continuous_iff.mpr l.continuous) h.continuous l,?_,?_⟩⟩
+  refine ⟨⟨v,IsEmbedding.of_comp (h.continuous_iff.mpr l.continuous) h.continuous l,?_,?_⟩,g₀,fun z => (r z).trans (by rw [hg])⟩
   · intro z
     apply h.injective
     rw [a,show f (v (1,z)) = _ from r (atWall z),e,atWall,p.wall]
@@ -104,6 +111,11 @@ theorem pull (p : Collar j) {f : X → Y} (h : IsEmbedding f) (a : ∀ t, f (i t
     y ∈ Set.range (f ∘ v) from n)] with x k
   obtain ⟨y,d⟩ := k
   exact ⟨y,h.injective d⟩
+
+theorem pull (p : Collar j) {f : X → Y} (h : IsEmbedding f) (a : ∀ t, f (i t) = j t)
+    (b : ∀ t, Set.range f ∈ 𝓝 (j t)) : Nonempty (Collar i) := by
+  obtain ⟨q,_⟩ := p.pull_param h a b
+  exact ⟨q⟩
 
 end Collar
 

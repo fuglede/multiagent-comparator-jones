@@ -30,9 +30,7 @@ theorem Bordered.mark {C : TangleCover X A} (p : Bordered C.port) (g : M.Marking
   p.reparametrize (rechart g h).symm
 
 theorem Bordered.move {U : Piece A} (p : Bordered U.cover.port) (h : Ball.Relative A B) :
-    Bordered (U.move h).cover.port := by
-  change Bordered (U.cover.relative h).choose.port
-  rwa [(U.cover.relative h).choose_spec]
+    Bordered (U.move h).cover.port := p
 
 theorem diagram_bordered (d : Diagram) : Bordered (Piece.diagram d).cover.port := by
   induction d with

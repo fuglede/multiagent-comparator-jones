@@ -15,9 +15,7 @@ open Raw Ball SumBall
 variable {A B : Set Ball} {U : Piece A} {x : V}
 
 theorem Profile.move (p : Profile U.cover.port x) (h : Relative A B) :
-    Profile (U.move h).cover.port x := by
-  change Profile (U.cover.relative h).choose.port x
-  rwa [(U.cover.relative h).choose_spec]
+    Profile (U.move h).cover.port x := p
 
 theorem Profile.marked (p : Profile U.cover.port x) (m : M) (k : V) (h : m.det = 1) :
     Profile (U.mark m k h).cover.port (m.act x) :=

@@ -205,3 +205,8 @@ import ArborescentTopology.NarrowBand
 import ArborescentTopology.AnnulusCharts
 import ArborescentTopology.TorusCharts
 import ArborescentTopology.ClosedManifold
+import ArborescentTopology.Axis
+import ArborescentTopology.AxisModels
+import ArborescentTopology.DeckBands
+import ArborescentTopology.AnnularAxes
+import ArborescentTopology.BranchCharts
