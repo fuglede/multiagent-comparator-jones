@@ -30,6 +30,7 @@ modules=(
     ConwayMain
     ConwaySpecialize ConwayMultiplicity
     ConwayDistinct ConwayGrade ConwayFamilyJets
+    ConwayEnds ConwayFirstEnds ConwaySpan
 )
 for module in "${modules[@]}"; do
     source="Proofs/$module.lean"
@@ -78,6 +79,7 @@ import Proofs.ConwayFraming
 import Proofs.ConwayMain
 import Proofs.ConwayMultiplicity
 import Proofs.ConwayFamilyJets
+import Proofs.ConwaySpan
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
@@ -373,6 +375,15 @@ open Jones.Arborescent
 #print axioms Raw.FamilyPoly.jet_all
 #print axioms Raw.FamilyPoly.different
 #print axioms Raw.FamilyPoly.multiplicity
+#print axioms Raw.FamilyPoly.Ends.prod
+#print axioms Raw.FamilyPoly.Ends.coeff
+#print axioms Raw.FamilyPoly.first_den
+#print axioms Raw.FamilyPoly.first_x
+#print axioms Raw.FamilyPoly.first_y
+#print axioms Raw.FamilyPoly.repeated_ends
+#print axioms Raw.FamilyPoly.closed_ends
+#print axioms Raw.FamilyPoly.framed_ends
+#print axioms Raw.FamilyPoly.span
 LEAN
 lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
 expected=$(grep -c '^#print axioms ' "$audit")
