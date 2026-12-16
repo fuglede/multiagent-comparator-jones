@@ -30,10 +30,10 @@ of braids. The [general challenge](../Challenge.lean) is separate.
 
 Run `bash scripts/check-arborescent` from the repository root with the
 [pinned Lean](../lean-toolchain). The [script](../scripts/check-arborescent)
-uses only Lean's standard distribution. It compiles 65 modules on first
+uses only Lean's standard distribution. It compiles 73 modules on first
 use, then rebuilds files whose source, imports or toolchain have changed.
 It leaves the main Lake build alone. On every run it checks the number
-of reports and the transitive axiom dependencies of 278 named statements.
+of reports and the transitive axiom dependencies of 303 named statements.
 The allowed dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 In particular, `sorryAx` and additional postulates fail the check.
 The generated files are `.lake/arborescent/PaperAudit.lean` and
@@ -114,6 +114,23 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    Empty components and parentheses between summands are discarded.
    Theorems `finite_level`, `finite_jones` and `finite_stable` produce
    finite lists without running the enumeration.
+7. **Section 8 for every positive integer.** The
+   [specialization rules](../Proofs/ConwaySpecialize.lean) and
+   [factorization](../Proofs/ConwayMultiplicity.lean) derive the
+   cleared polynomial formula from the two actual crossing words for
+   each nonzero rational \(A\). The framing in
+   [`FamilyPoly.writhe`](../Proofs/ConwayDistinct.lean) cancels the
+   denominator monomials. The special value \(A=2\) separates the
+   \(n+1\) hand counts by strict growth of a squared factor.
+   [`represent`](../Proofs/ConwayGrade.lean) verifies conversion to
+   the variable \(t\). [`multiplicity`](../Proofs/ConwayFamilyJets.lean)
+   proves the signed moments \(1,0,-288n\), distinctness, input cost
+   \(11(n+1)\), and model level \(n\) together for the same lists.
+   The [endpoint calculation](../Proofs/ConwayEnds.lean) starts from
+   [one summand](../Proofs/ConwayFirstEnds.lean) and proves exact
+   [span \(7n+6\)](../Proofs/ConwaySpan.lean) at \(p=n\). This last
+   argument verifies the two nonzero coefficients and vanishing
+   outside the interval directly.
 
 ## Proof map for individual steps
 
@@ -239,8 +256,9 @@ or splice evaluations to fix the Seifert scale.
 abstract surfaces and covering spaces with the diagrams, the topological
 surgery and invariant theorems cited above, realization of graph homology
 spheres and the passage from a marked forest to a homeomorphism
-class. In Section 8 primeness, the full polynomial formula, distinctness
-and the span calculation remain paper arguments. The [fixed examples](README.md#verification)
+class. Section 8 still uses geometry to justify the Jones normalization
+of the oriented knot, primeness, irreducibility and the span bound
+on minimum crossing number. The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
 
 ## Before submission

@@ -59,6 +59,10 @@ prime arborescent knots with distinct Jones polynomials, all
 equal to \(1-144n(t+1)^2\) through order two at \(-1\).
 One of these knots has Jones span \(7n+6\), so the linear
 growth in the crossing bound is necessary even for prime knots.
+The [common jets and distinctness](Proofs/ConwayFamilyJets.lean)
+and [exact span](Proofs/ConwaySpan.lean) are proved in Lean for all
+positive \(n\) in the framed polynomial model. Primeness and the
+identification of the oriented knot normalization are paper arguments.
 
 The [cut formula and rational estimates](notes/jones-arborescent-curvature.md)
 also give \(\kappa\ge48\) for nontrivial determinant-one examples.

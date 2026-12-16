@@ -38,8 +38,8 @@ Run the standalone Lean check with the toolchain pinned in
 bash scripts/check-arborescent
 ```
 
-The script compiles 65 standalone modules, rebuilds changed files and
-their dependents on later runs, and audits 278 named statements.
+The script compiles 73 standalone modules, rebuilds changed files and
+their dependents on later runs, and audits 303 named statements.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
 coefficientwise equality to 1. Its conclusion is a derivation by
@@ -49,7 +49,10 @@ Laurent bracket. [The main theorem](../Proofs/ConwayMain.lean) derives
 the marked drawing, its bounds, the equality cases for the charged
 cost and the stability estimates directly from the input expressions.
 [The finiteness proof](../Proofs/ConwayForest.lean) retains the edge
-matrices and the marked-point translations.
+matrices and the marked-point translations. The Section 8
+[common moments and distinctness](../Proofs/ConwayFamilyJets.lean)
+and [span](../Proofs/ConwaySpan.lean) now hold for all positive integers
+in the framed polynomial model.
 
 [The proof map](VERIFICATION.md) gives the precise remaining gaps.
 Theorems A through D still rely on paper arguments about ambient
