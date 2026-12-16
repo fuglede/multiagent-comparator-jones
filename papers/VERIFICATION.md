@@ -65,7 +65,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 282 geometric declarations. The report is
+The same axiom check covers 301 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -373,6 +373,20 @@ realizes diagrams built from crossings, planar matchings, marked turns,
 translations and sums. A signed monomial for the associated expression
 implies an ambient isotopy for this realization. The local count agrees
 with the number of crossing balls.
+
+## Components of a smoothing
+
+[`Partition.components`](../topology/ArborescentTopology/Components.lean)
+counts the distinct Mathlib sets `connectedComponentIn A x` for points of
+a compact subset decomposed into finitely many disjoint compact connected
+pieces. [`Smooth.sum`](../topology/ArborescentTopology/Smooth.lean)
+proves that joining two smoothings adds one internal component exactly
+when both matchings are vertical. The [seam calculation](../topology/ArborescentTopology/SeamLoop.lean)
+separates that component from both surviving caps and the outer boundary.
+[`Smooth.components`](../topology/ArborescentTopology/CloseParts.lean)
+counts the components of the reflected closure in the round three-sphere.
+Besides the internal components, there are two for equal matchings and
+one for opposite matchings.
 
 ## Where the mathematical argument enters
 

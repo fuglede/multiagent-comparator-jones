@@ -56,3 +56,8 @@ import ArborescentTopology.Tile
 import ArborescentTopology.TileBox
 import ArborescentTopology.Concrete
 import ArborescentTopology.Diagram
+import ArborescentTopology.Components
+import ArborescentTopology.Pieces
+import ArborescentTopology.SeamLoop
+import ArborescentTopology.Smooth
+import ArborescentTopology.CloseParts

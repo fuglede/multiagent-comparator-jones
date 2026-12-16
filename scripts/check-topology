@@ -290,6 +290,25 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Diagram.cost
 #print axioms Diagram.placed
 #print axioms Diagram.signed_monomial
+#print axioms Resolution.parts_add
+#print axioms Resolution.Partition.components
+#print axioms Resolution.physical_piece
+#print axioms Resolution.caps_apart
+#print axioms Resolution.horizontal_strands
+#print axioms Resolution.inner_piece
+#print axioms Resolution.inner_interior
+#print axioms Resolution.outer_disjoint
+#print axioms Resolution.outer_relative
+#print axioms Resolution.vertical_loop
+#print axioms Resolution.basic_join
+#print axioms Resolution.Smooth.sum
+#print axioms Resolution.Smooth.flip
+#print axioms Resolution.Smooth.turn
+#print axioms Resolution.mixed
+#print axioms Resolution.doubled
+#print axioms Resolution.base_closure
+#print axioms Resolution.Smooth.close
+#print axioms Resolution.Smooth.components
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
