@@ -79,7 +79,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 371 geometric declarations. The report is
+The same axiom check covers 385 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -462,6 +462,22 @@ with being homeomorphic to the additive circle. The
 [presentation theorem](../topology/ArborescentTopology/Presented.lean)
 derives this test from connectedness of the input subset and uses the
 oriented state sum of the given diagram.
+
+## From any marked expression to crossing balls
+
+[`diagram_of_placement`](../topology/ArborescentTopology/DrawInput.lean)
+expands any placement of the original expression, replacing each
+signed twist by a sum with a crossing ball. The result is isotopic
+relative to the full outside sphere. `draw_presentation` counts exactly
+one crossing ball per original twist. [`evaluate_draw`](../topology/ArborescentTopology/DrawBracket.lean)
+identifies its state sum with the bracket of the original expression.
+[`mutations`](../topology/ArborescentTopology/Translations.lean)
+proves that changing the integral offsets at arbitrary nodes preserves
+the single-cycle property, oriented writhe and polynomial. A balanced
+set of four boundary arrows is fixed or reversed in its entirety by
+each such change. The proof makes no isotopy claim about mutations.
+`original_coefficients` combines these statements for any connected
+closure of two placements.
 
 ## Where the mathematical argument enters
 

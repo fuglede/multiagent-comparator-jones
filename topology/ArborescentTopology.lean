@@ -79,3 +79,6 @@ import ArborescentTopology.Knot
 import ArborescentTopology.Detached
 import ArborescentTopology.Connected
 import ArborescentTopology.Presented
+import ArborescentTopology.Translations
+import ArborescentTopology.DrawInput
+import ArborescentTopology.DrawBracket
