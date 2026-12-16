@@ -16,6 +16,7 @@ modules=(
     ConwayPants ConwaySections
     ConwayContinuity ConwayDisk
     ConwayOrbit ConwayPhaseLattice ConwayRawCut
+    ConwaySupport ConwayDescent ConwayIntegralSlots ConwayRawExceptional ConwayRawTriple
 )
 for module in "${modules[@]}"; do
     source="Proofs/$module.lean"
@@ -50,6 +51,7 @@ import Proofs.ConwayWordPath
 import Proofs.ConwaySections
 import Proofs.ConwayDisk
 import Proofs.ConwayRawCut
+import Proofs.ConwayRawTriple
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
@@ -200,6 +202,18 @@ open Jones.Arborescent
 #print axioms Raw.same_cut
 #print axioms Raw.rational_cap
 #print axioms Raw.cut
+#print axioms Raw.Positive.support
+#print axioms Raw.Rational.exponents
+#print axioms Raw.Rational.descent
+#print axioms Raw.Rational.data
+#print axioms Raw.Rational.integer
+#print axioms Raw.small_cap
+#print axioms Raw.transfer_six
+#print axioms Raw.forced
+#print axioms Raw.family
+#print axioms Raw.general_case
+#print axioms Raw.estimate
+#print axioms Raw.computed_cap
 LEAN
 lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
 expected=$(grep -c '^#print axioms ' "$audit")
