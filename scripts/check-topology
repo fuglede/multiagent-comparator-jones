@@ -442,6 +442,24 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.put_view
 #print axioms Screen.put_thin
 #print axioms Screen.seam
+#print axioms Patch.first_formula
+#print axioms Screen.Transverse.double
+#print axioms Screen.doubles_image
+#print axioms Screen.Clean.doubles_union
+#print axioms Screen.Clean.binary
+#print axioms Screen.Regular.image
+#print axioms Screen.Regular.sum
+#print axioms Screen.Regular.rotate
+#print axioms Screen.Regular.translate
+#print axioms Screen.Regular.reflect_input
+#print axioms Screen.thread_thin
+#print axioms Screen.thread_equal
+#print axioms Screen.middle_xy
+#print axioms Screen.tile_transverse
+#print axioms Screen.tile_doubles
+#print axioms Screen.tile_regular
+#print axioms Screen.horizontal_regular
+#print axioms Screen.open_projection
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

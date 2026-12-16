@@ -84,7 +84,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 434 geometric declarations. The report is
+The same axiom check covers 452 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -527,6 +527,17 @@ computes the resulting planar homeomorphisms and the common height
 factor of one third. The operation preserves the height bound.
 The theorem `seam` shows that two points from opposite sides
 with identical projections are the same point in the ball.
+
+[`Screen.open_projection`](../topology/ArborescentTopology/ProjectionCount.lean)
+constructs a relative isotopy from every open diagram to a set in
+the ball whose projection has exactly `d.count` double points.
+[`Regular`](../topology/ArborescentTopology/Regular.lean) uses the
+cardinality of the actual set of multiple values, excludes triple
+fibres and requires two continuous lifted branches over opposite
+diagonals in a single plane chart. [`tile_transverse`](../topology/ArborescentTopology/TileChart.lean)
+constructs that chart from the coordinates of the two arcs.
+[`thread_time`](../topology/ArborescentTopology/TileProjection.lean)
+rules out additional intersections, including self-intersections.
 
 ## Where the mathematical argument enters
 

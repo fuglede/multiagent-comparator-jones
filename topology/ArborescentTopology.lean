@@ -96,3 +96,8 @@ import ArborescentTopology.Symmetries
 import ArborescentTopology.Fibrewise
 import ArborescentTopology.Clearance
 import ArborescentTopology.Halves
+import ArborescentTopology.DoublePoints
+import ArborescentTopology.Regular
+import ArborescentTopology.TileProjection
+import ArborescentTopology.TileChart
+import ArborescentTopology.ProjectionCount

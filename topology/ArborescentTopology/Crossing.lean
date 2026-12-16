@@ -93,7 +93,7 @@ theorem track_other (inv : Bool) (t : I) :
   rw [track, track, e, ← endpoint_polar, ← polar_opposite, rotate_polar,
     rotate_polar, ← polar_opposite, add_right_comm]
 
-private theorem first_formula (inv : Bool) (t : I) :
+theorem first_formula (inv : Bool) (t : I) :
     let w := |1 - 2 * (t : ℝ)|
     let c := Disk.clip ((w : ℝ) - 1/2)
     (track inv false t).val = ((2/3 : ℝ) *
