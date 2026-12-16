@@ -107,3 +107,6 @@ import ArborescentTopology.Perspective
 import ArborescentTopology.Outlook
 import ArborescentTopology.Spherical
 import ArborescentTopology.Minimum
+import ArborescentTopology.Erase
+import ArborescentTopology.Pruned
+import ArborescentTopology.FirstBound

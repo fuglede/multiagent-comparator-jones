@@ -46,6 +46,10 @@ A–D still require paper arguments.
   the condition \(V(-1)=\pm1\). It returns a reduction trace, a marked
   picture, both score comparisons, the equality and level-one
   classifications, the drawing words and the remainder estimates.
+* [`Screen.crossing_bound`](../topology/ArborescentTopology/FirstBound.lean)
+  proves \(24c\le5\kappa\) for the minimum spherical projection count
+  if the oriented state sum gives determinant one and either
+  \(\kappa<96\) or no vertical cut has two nontrivial capped sides.
 * [`Redraw.diagram_bound`](../topology/ArborescentTopology/ForestDraw.lean)
   carries the reduction through the original embedded tangles. It
   bounds the sum of crossing ball counts of the capped pieces obtained
@@ -84,7 +88,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 473 geometric declarations. The report is
+The same axiom check covers 483 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -561,6 +565,19 @@ with these projection conditions. `closed_bound` bounds this minimum
 by the shortened cost for an uncut diagram. `project_pieces` applies
 the construction to every capped piece at arbitrary depth.
 
+## Vertical cuts with an unknotted side
+
+[`erase_left` and `erase_right`](../topology/ArborescentTopology/Erase.lean)
+give ambient isotopies removing either unknotted capped side.
+[`prune`](../topology/ArborescentTopology/Pruned.lean) retains only cuts
+whose two capped sides are nontrivial. Each retained side costs at
+least one unit of the tree level. [`first_bound`](../topology/ArborescentTopology/FirstBound.lean)
+therefore gives either the two projection bounds with the necessary
+condition for equality, or an explicit vertical decomposition with
+two nontrivial sides and curvature at least 96. In particular
+`crossing_bound` proves the minimum projection inequality for
+curvature below 96 without a primeness hypothesis.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -578,7 +595,8 @@ the construction to every capped piece at arbitrary depth.
   of each turn, and agrees with the recharted gluing on the full quotient.
   This step uses the shortening construction in `Assembly.Edge.draw`.
 * The global bound still needs the subadditivity step that combines
-  the projections of the capped pieces after vertical cuts. The branch proof works directly on subsets of the ball. It
+  the projections across a cut with two nontrivial sides.
+  The branch proof works directly on subsets of the ball. It
   avoids having to recognize an abstract space of attached collars.
   General markings still use the mapping class group description
   in Farb–Margalit §2.2.5.

@@ -481,6 +481,16 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.minimum
 #print axioms Screen.closed_bound
 #print axioms Screen.project_pieces
+#print axioms Screen.unknot_mirror
+#print axioms Screen.erase_left
+#print axioms Screen.erase_right
+#print axioms Screen.Plan.extend
+#print axioms Screen.positive
+#print axioms Screen.prune
+#print axioms Screen.Plan.alternative
+#print axioms Screen.projection_plan
+#print axioms Screen.first_bound
+#print axioms Screen.crossing_bound
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
