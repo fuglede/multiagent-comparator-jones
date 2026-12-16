@@ -1071,6 +1071,43 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Ribbon.rest_meets
 #print axioms Ribbon.local_knot
 #print axioms Ribbon.band_intersection
+#print axioms Alexander.move_continuous
+#print axioms Alexander.move_add
+#print axioms Alexander.lift_route
+#print axioms Alexander.projects
+#print axioms Alexander.joined_iff
+#print axioms Alexander.loop_lifts
+#print axioms Alexander.commutator_image
+#print axioms Alexander.connected_lift
+#print axioms Alexander.all_deck
+#print axioms Alexander.Generator.image
+#print axioms Alexander.Generator.connected
+#print axioms Alexander.Generator.deck_group
+#print axioms Alexander.onto_everywhere
+#print axioms Alexander.trace_onto
+#print axioms Alexander.generator
+#print axioms Alexander.exterior
+#print axioms Alexander.relabel_continuous
+#print axioms Alexander.relabel_bijective
+#print axioms Alexander.compare
+#print axioms Alexander.same
+#print axioms Alexander.loop_onto
+#print axioms Alexander.induced_onto
+#print axioms Alexander.unit_value
+#print axioms Alexander.integer_bijective
+#print axioms Alexander.period_change
+#print axioms Alexander.unmarked
+#print axioms Alexander.scaled_closed
+#print axioms Alexander.scaled_integral
+#print axioms Alexander.residue_move
+#print axioms Alexander.residue_iff
+#print axioms Alexander.residue_local
+#print axioms Alexander.residue_onto
+#print axioms Alexander.on_path
+#print axioms Alexander.all_periods
+#print axioms Alexander.components
+#print axioms Alexander.trace_index
+#print axioms Alexander.weights
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

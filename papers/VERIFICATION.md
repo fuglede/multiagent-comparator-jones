@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1063 geometric declarations. The report is
+The same axiom check covers 1100 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1069,7 +1069,24 @@ of the curvature difference by 288 directly from the diagrams.
 The identification of each multiple with the Alexander coefficient
 still needs the surgery argument.
 
-[SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
+**Infinite cyclic cover.** [CyclicLift](../topology/ArborescentTopology/CyclicLift.lean)
+and [CyclicExterior](../topology/ArborescentTopology/CyclicExterior.lean)
+construct the connected cover associated to integral abelianization for
+every primitive diagram exterior. The image of its fundamental group is
+the commutator subgroup. Every deck transformation is a unique translation
+by an integer. The monodromy of a peripheral loop is the determinant of
+its slope and the primitive column.
+[CyclicChoice](../topology/ArborescentTopology/CyclicChoice.lean)
+lifts homeomorphisms of the unmarked exterior, intertwining the deck
+actions up to reversal. [CyclicComponents](../topology/ArborescentTopology/CyclicComponents.lean)
+classifies the components after multiplying the period by any integer.
+[CyclicWinding](../topology/ArborescentTopology/CyclicWinding.lean)
+computes the restrictions of the period in a horizontal sum. For
+denominators `a,b`, the absolute winding numbers on the two pieces and
+their common annulus are `|b|, |a|, |ab|`. The Alexander module and the
+coefficient comparison remain to be computed.
+
+**Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
 diagram for both fillings. It identifies the entire inverse image of
 the knot in that ball with the two edges of the embedded
