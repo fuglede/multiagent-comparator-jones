@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 768 geometric declarations. The report is
+The same axiom check covers 804 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -757,8 +757,9 @@ exterior.
 now apply at arbitrary depth. [Connectedness](../topology/ArborescentTopology/ConnectedCover.lean)
 uses the fact that a nonempty clopen subset of the total space maps
 onto the connected base and hence contains every singleton fiber.
-These constructions do not yet prove the manifold charts, uniqueness
-of the branched cover or the full homology-sphere assertion.
+The chart construction below verifies the manifold property.
+Uniqueness of the branched cover and the full homology-sphere
+assertion require further work.
 
 ## Additive periods and the fundamental group
 
@@ -898,6 +899,28 @@ of a connected unit-determinant presentation. This establishes the
 peripheral identification used by the paper. Evaluating a topological
 invariant of the splice is a further step.
 
+## Three-manifold charts
+
+[Local charts](../topology/ArborescentTopology/LocalModel.lean) use
+Mathlib's `OpenPartialHomeomorph` and `ChartedSpace`.
+A [product collar](../topology/ArborescentTopology/SolidCollar.lean)
+starts on the solid torus. Two [half solid tori](../topology/ArborescentTopology/HalfSolid.lean)
+meet exactly along the required annulus and together give a
+standard solid torus with the specified boundary marking.
+[Paired collars](../topology/ArborescentTopology/PairedBands.lean)
+embed in each sewn space. [Shrinking the collar](../topology/ArborescentTopology/NarrowBand.lean)
+inside that neighborhood transports the solid-torus model across
+the [annular seam](../topology/ArborescentTopology/AnnulusCharts.lean),
+including both rim circles. The [last gluing](../topology/ArborescentTopology/TorusCharts.lean)
+has a torus times an open interval around its seam.
+
+[`Charts.branched_manifold`](../topology/ArborescentTopology/ClosedManifold.lean)
+provides the connected compact Hausdorff second-countable total space,
+charts modeled on real three-space, and the branched projection to
+the round sphere for the given presentation. `integral_first` combines
+these charts with the trivial abelianization and the peripheral
+exchange for a connected presentation at unit determinant.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -936,10 +959,12 @@ invariant of the splice is a further step.
 
 ### From coverings to surgery and LMO data
 
-**Peripheral data.** For an arbitrary tangle the input to
-`Boundary.recover` consists of three squared filling orders. The paper
-gets these from the determinant of a branched cover. Lean verifies the
-rational meridian and the reflection for the numerator pairing. In the product model of Section 7.2, `Pants.cyclic` instead
+**Peripheral data.** The arithmetic `Boundary.recover` takes three
+squared filling orders as input. For the constructed covers the
+period and chart proofs above give the exterior inclusion, the
+rational meridian and all primitive filling orders directly on
+abelianized fundamental groups. In the product model of Section 7.2,
+`Pants.cyclic` instead
 constructs inverse maps between the quotient by two meridian relations
 and the integers. `Pants.join` proves the peripheral interchange for two
 such exteriors using just the signed unit pairing and the gluing

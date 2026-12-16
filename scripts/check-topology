@@ -776,6 +776,42 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Periods.splice
 #print axioms Periods.marked_splice
 #print axioms Periods.cover_splice
+#print axioms Charts.charted
+#print axioms Charts.local_chart
+#print axioms Charts.Around.pull
+#print axioms Charts.Around.push
+#print axioms Charts.torus_chart
+#print axioms Charts.inside_solid
+#print axioms Charts.band_embedding
+#print axioms Charts.outer_shell
+#print axioms Charts.solid_bordered
+#print axioms Charts.part_embedding
+#print axioms Charts.part_onto
+#print axioms Charts.part_meet
+#print axioms Charts.combine_embedding
+#print axioms Charts.combine_onto
+#print axioms Charts.combine_boundary
+#print axioms Charts.Interface.embedding
+#print axioms Charts.Interface.near
+#print axioms Charts.Interface.away
+#print axioms Charts.subband
+#print axioms Charts.Collar.push
+#print axioms Charts.Collar.pull
+#print axioms Charts.pattern_embedding
+#print axioms Charts.pattern_near
+#print axioms Charts.outside_collar
+#print axioms Charts.put_outside
+#print axioms Charts.joined_collar
+#print axioms Charts.Bordered.sum
+#print axioms Charts.cylinder_embedding
+#print axioms Charts.cylinder_chart
+#print axioms Charts.Bordered.close
+#print axioms Charts.Bordered.mark
+#print axioms Charts.diagram_bordered
+#print axioms Charts.Bordered.manifold
+#print axioms Charts.manifold
+#print axioms Charts.branched_manifold
+#print axioms Charts.integral_first
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

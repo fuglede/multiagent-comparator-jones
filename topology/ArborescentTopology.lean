@@ -196,3 +196,12 @@ import ArborescentTopology.RationalFills
 import ArborescentTopology.FillingOrders
 import ArborescentTopology.SpliceFrames
 import ArborescentTopology.GeometricSplice
+import ArborescentTopology.ChartImports
+import ArborescentTopology.LocalModel
+import ArborescentTopology.SolidCollar
+import ArborescentTopology.HalfSolid
+import ArborescentTopology.PairedBands
+import ArborescentTopology.NarrowBand
+import ArborescentTopology.AnnulusCharts
+import ArborescentTopology.TorusCharts
+import ArborescentTopology.ClosedManifold
