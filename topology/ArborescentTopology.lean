@@ -38,3 +38,9 @@ import ArborescentTopology.Recenter
 import ArborescentTopology.CapCone
 import ArborescentTopology.LongArc
 import ArborescentTopology.SplitAt
+import ArborescentTopology.ShrinkData
+import ArborescentTopology.ShrinkLimit
+import ArborescentTopology.IntervalMove
+import ArborescentTopology.Relevel
+import ArborescentTopology.CoreQuotient
+import ArborescentTopology.CoreShrink

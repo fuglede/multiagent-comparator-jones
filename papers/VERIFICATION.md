@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 235 geometric declarations. The report is
+The same axiom check covers 251 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -321,6 +321,16 @@ identify the closed arc on either side of the cut and the effect of
 replacing the arc by two radii. To finish the splitting step one must
 still deduce a relative isotopy for the arc from the ambient isotopy
 of its radial closure.
+
+A [shrinking sequence](../topology/ArborescentTopology/ShrinkData.lean)
+gives a [quotient comparison](../topology/ArborescentTopology/ShrinkLimit.lean)
+for a single exceptional fibre. The comparison fixes a designated
+boundary pointwise and takes the marked subset to its quotient image.
+[`SumBall.relative_rays`](../topology/ArborescentTopology/CoreShrink.lean)
+uses this to straighten an arc with radial ends given contractions
+of the inner balls by homeomorphisms preserving the arc. It includes
+the step that localizes those contractions to arbitrarily small
+neighborhoods of the inner ball.
 
 ## Where the mathematical argument enters
 
