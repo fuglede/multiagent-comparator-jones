@@ -182,3 +182,10 @@ import ArborescentTopology.AllCharacters
 import ArborescentTopology.AbelianImports
 import ArborescentTopology.PeriodChange
 import ArborescentTopology.CyclicFirst
+import ArborescentTopology.ExtensionImports
+import ArborescentTopology.LocalExtension
+import ArborescentTopology.ExtendSides
+import ArborescentTopology.ExtendSewn
+import ArborescentTopology.CoverExtension
+import ArborescentTopology.LocalContractions
+import ArborescentTopology.CoverFirst

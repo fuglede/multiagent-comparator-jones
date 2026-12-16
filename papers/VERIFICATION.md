@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 709 geometric declarations. The report is
+The same axiom check covers 733 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -758,7 +758,7 @@ now apply at arbitrary depth. [Connectedness](../topology/ArborescentTopology/Co
 uses the fact that a nonempty clopen subset of the total space maps
 onto the connected base and hence contains every singleton fiber.
 These constructions do not yet prove the manifold charts, uniqueness
-of the branched cover or the filling orders in homology.
+of the branched cover or the full homology-sphere assertion.
 
 ## Additive periods and the fundamental group
 
@@ -823,6 +823,7 @@ identifies that kernel with the kernel of multiplication by the
 oriented state sum at −1. In the unit case both columns are
 automatically primitive and `unit_exact` proves that every closed
 additive cocycle on the constructed branched cover has a potential.
+
 ## Comparison with the abelianized fundamental group
 
 [`Small.all_characters`](../topology/ArborescentTopology/AllCharacters.lean)
@@ -836,8 +837,30 @@ and uses Mathlib subpaths to recover the character by integration.
 commutes with this comparison. [`Cyclic.abelianization`](../topology/ArborescentTopology/CyclicFirst.lean)
 applies it to the universal abelian quotient of Mathlib's fundamental
 group and constructs an isomorphism with `ZMod n.natAbs`, including
-the infinite cyclic case at zero. Applying the comparison requires
-verification of the local topological hypotheses on the sewn covers.
+the infinite cyclic case at zero.
+
+## Local topology and the first abelian quotient of the covers
+
+[Local extension](../topology/ArborescentTopology/LocalExtension.lean)
+starts with Mathlib's Tietze extension theorem on real intervals.
+The [two-sided extension](../topology/ArborescentTopology/ExtendSides.lean)
+uses a continuous function separating the pieces, obtained from
+[distances in the base](../topology/ArborescentTopology/ExtendSewn.lean).
+Maps extend first on the common zero set and then on both sides.
+This yields local extension for [each constructed cover](../topology/ArborescentTopology/CoverExtension.lean).
+[Based local contractions](../topology/ArborescentTopology/LocalContractions.lean)
+give local path connectedness and kill small loops, including at the seam.
+
+[`piece_first` and `cover_first`](../topology/ArborescentTopology/CoverFirst.lean)
+identify the abelianized fundamental group as infinite cyclic for
+each primitive piece and cyclic of order `|V(−1)|` for the closed
+cover when the two columns are primitive and the value is nonzero.
+The zero value gives the infinite cyclic group. At unit determinant,
+`determinant_one` packages the actual branched cover, covering of
+the complement, local contractibility, path connectedness and trivial
+abelianization at every base point. Here the abelianization is defined
+directly using Mathlib's fundamental group. An identification with
+singular homology and a computation of the higher groups remain separate.
 
 ## Where the mathematical argument enters
 
