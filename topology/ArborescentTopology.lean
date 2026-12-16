@@ -3,3 +3,4 @@ import ArborescentTopology.Faces
 import ArborescentTopology.Sphere
 import ArborescentTopology.FromJones
 import ArborescentTopology.Annuli
+import ArborescentTopology.Crossing
