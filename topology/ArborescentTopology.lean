@@ -169,3 +169,9 @@ import ArborescentTopology.TorusPeriods
 import ArborescentTopology.CirclePeriods
 import ArborescentTopology.RestrictRow
 import ArborescentTopology.SumPeriods
+import ArborescentTopology.Primitive
+import ArborescentTopology.Profile
+import ArborescentTopology.SumProfile
+import ArborescentTopology.DiagramProfile
+import ArborescentTopology.FillingProfile
+import ArborescentTopology.CoverDeterminant

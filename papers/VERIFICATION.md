@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 667 geometric declarations. The report is
+The same axiom check covers 690 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -802,6 +802,29 @@ translation. [`horizontal_boundary`](../topology/ArborescentTopology/SumPeriods.
 identifies the common longitude and adds the meridian periods. The
 two half-meridians on the internal annulus have opposite signs in
 this calculation.
+
+## From primitive columns to the determinant
+
+A [profile](../topology/ArborescentTopology/Profile.lean) for a marked
+cover with primitive column `(q,p)` says that its cocycle classes
+with values in any abelian group are in bijection with elements `g`
+of that group, via the boundary periods `(−pg,qg)`.
+[`Profile.sum`](../topology/ArborescentTopology/SumProfile.lean) proves
+this for a primitive sum using Bézout and sewing. The [induction](../topology/ArborescentTopology/DiagramProfile.lean)
+applies to arbitrary marked placements and to the constructed
+diagram covers. The vertical piece uses the quarter-turn of the
+standard solid torus so that its boundary parametrization is explicit.
+
+[`filling_cyclic`](../topology/ArborescentTopology/FillingProfile.lean)
+proves that gluing two such pieces restricts the parameter to the
+kernel of multiplication by the column pairing. For connected
+presentations [`diagram_cyclic`](../topology/ArborescentTopology/CoverDeterminant.lean)
+identifies that kernel with the kernel of multiplication by the
+oriented state sum at −1. In the unit case both columns are
+automatically primitive and `unit_exact` proves that every closed
+additive cocycle on the constructed branched cover has a potential.
+The converse passage from arbitrary fundamental group characters
+to cocycles is needed to deduce the abelianization from this calculation.
 
 ## Where the mathematical argument enters
 

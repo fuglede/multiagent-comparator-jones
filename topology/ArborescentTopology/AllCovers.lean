@@ -53,11 +53,14 @@ theorem placed {x : Raw.Expr} (a : Placed join x A) : Nonempty (Piece A) := by
     obtain ⟨E⟩ := jh d
     exact ⟨(C.sum E).mark _ _ (by decide)⟩
 
+theorem vertical_step : Relative (action M.turn ⟨0,0⟩ flat) Screen.vertical := by
+  have e : slope (M.turn.act ⟨1,0⟩) = Screen.vertical := slope_sign (Or.inr rfl)
+  rw [show action M.turn ⟨0,0⟩ flat = Screen.vertical from
+    (action_slope _ _ _ (by decide)).trans e]
+  exact .refl _
+
 def vertical : Piece Screen.vertical :=
-  ⟨Solid,by
-    have e : slope (M.turn.act ⟨1,0⟩) = Screen.vertical := slope_sign (Or.inr rfl)
-    rw [← e]
-    exact (slope_cover ⟨M.turn,⟨0,0⟩⟩ (by decide)).choose⟩
+  (horizontal.mark M.turn ⟨0,0⟩ (by decide)).move vertical_step
 
 def tile (b : Bool) : Piece (crossing b) :=
   (horizontal.mark _ ⟨0,0⟩ (Redraw.twist_det (exponent b))).move (single_crossing b)
