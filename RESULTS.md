@@ -73,7 +73,11 @@ test the reconstruction.
 **Lean status.** [The detection proof](Proofs/ConwayCircle.lean) takes
 two arbitrary Conway expressions whose normalized Laurent bracket is
 coefficientwise equal to 1. It reduces their closure to a crossingless
-circle in an explicit move calculus. [The converse](Proofs/ConwayExact.lean)
+circle in an explicit move calculus. [The geometric proof](topology/ArborescentTopology/Detection.lean)
+realizes that reduction by an ambient isotopy to a great circle in
+the round three-sphere, for every allowed marking and at arbitrary
+depth. At determinant one, a placed closure that is not ambiently
+unknotted has curvature at least 48. [The converse](Proofs/ConwayExact.lean)
 proves that a reduction exists exactly when the bracket is a signed
 monomial. [The main calculation](Proofs/ConwayMain.lean) constructs
 a marked drawing from the input, proves the bounds and characterizes
@@ -86,9 +90,9 @@ now constructs both rational caps and charts at any integral unit cut.
 
 [The proof map](papers/VERIFICATION.md) distinguishes these statements
 from the [marked boundary maps](Proofs/ConwayWordPath.lean) and
-[connector homology](Proofs/ConwayPants.lean). The passage to ambient
-isotopy, the minimum crossing number, the identification with
-topological invariants and the realization of graph homology spheres
+[connector homology](Proofs/ConwayPants.lean). The identification of the
+expression bracket with the Jones invariant of the embedded knot,
+the minimum crossing bound, the identification with LMO and the realization of graph homology spheres
 remain paper arguments. There is no formal implication here for
 arbitrary braid closures.
 

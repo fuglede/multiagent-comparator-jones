@@ -44,3 +44,11 @@ import ArborescentTopology.IntervalMove
 import ArborescentTopology.Relevel
 import ArborescentTopology.CoreQuotient
 import ArborescentTopology.CoreShrink
+import ArborescentTopology.Spokes
+import ArborescentTopology.Squeeze
+import ArborescentTopology.Align
+import ArborescentTopology.Compactify
+import ArborescentTopology.ArcModel
+import ArborescentTopology.LiftArc
+import ArborescentTopology.ArcStraight
+import ArborescentTopology.Detection

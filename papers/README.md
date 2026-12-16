@@ -31,19 +31,26 @@ cp tmp/pdfs/jones-arborescent.pdf output/pdf/jones-arborescent.pdf
 
 ## Verification
 
-Run the standalone Lean check with the toolchain pinned in
+Run both Lean checks with the toolchain pinned in
 [`lean-toolchain`](../lean-toolchain).
 
 ```sh
 bash scripts/check-arborescent
+bash scripts/check-topology
 ```
 
-The script compiles 73 standalone modules, rebuilds changed files and
+The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
+The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
+and audits 271 geometric declarations. Run the scripts in this order
+on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
 coefficientwise equality to 1. Its conclusion is a derivation by
-explicit Conway moves ending at a crossingless circle. The
+explicit Conway moves ending at a crossingless circle.
+[The geometric theorem](../topology/ArborescentTopology/Detection.lean)
+turns this into an ambient isotopy of the round three-sphere for
+every placement, with no restriction on expression depth. The
 [converse](../Proofs/ConwayExact.lean) checks those moves on the full
 Laurent bracket. [The main theorem](../Proofs/ConwayMain.lean) derives
 the marked drawing, its bounds, the equality cases for the charged
@@ -55,9 +62,9 @@ and [span](../Proofs/ConwaySpan.lean) now hold for all positive integers
 in the framed polynomial model.
 
 [The proof map](VERIFICATION.md) gives the precise remaining gaps.
-Theorems A through D still rely on paper arguments about ambient
-isotopy, minimum crossing number, covering spaces, realization of
-graph manifolds and the identification of the model invariants.
+Theorems A through D still rely on paper arguments about the Jones
+invariant of the embedded knot, minimum crossing number, covering
+spaces, realization of graph manifolds and the LMO invariant.
 
 The following three checks need only the Python standard library.
 They use a fixed list of diagrams.

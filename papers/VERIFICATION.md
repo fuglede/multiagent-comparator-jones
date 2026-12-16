@@ -2,15 +2,23 @@
 
 [Working draft](../output/pdf/jones-arborescent.pdf) · [Source](jones-arborescent.tex) · [Examples and PDF build](README.md)
 
-**Lean proves detection, the drawing bounds, and finiteness for
-explicit combinatorial models.** It also proves the marked sphere,
-local crossings and collar replacements in Lemma 5.1 using Mathlib.
-For closures of two rational inputs the conclusion now reaches an
-ambient isotopy to the great circle in the round three-sphere.
-It does not yet prove Theorems A–D
-as statements about ambient isotopy classes or homeomorphism classes.
-The distinction is in the types of the conclusions.
+**Lean proves ambient unknot detection for every marked placement
+of two arbitrary Conway expressions whose normalized bracket equals 1.**
+The inputs allow sums at any depth. The conclusion is an isotopy of
+the round three-sphere to a great circle. The identification of the
+expression bracket with a knot invariant, the global drawing bounds
+for minimum crossing number and the manifold statements of Theorems
+A–D still require paper arguments.
 
+* [`Three.arborescent_jones_one`](../topology/ArborescentTopology/Detection.lean)
+  takes coefficientwise equality to 1, a framing integer and two
+  [placements](../topology/ArborescentTopology/Placed.lean). It uses
+  the concrete [horizontal sum](../topology/ArborescentTopology/Joining.lean)
+  and the reflected numerator pairing. `realized_jones_one` also
+  constructs placements. `signed_monomial` needs only a signed
+  monomial for the unnormalized bracket. `nontrivial_gap` proves
+  \(\kappa\ge48\) if the input coefficients give determinant one
+  and the placed closure is not ambiently unknotted.
 * [`Three.rational_jones_one`](../topology/ArborescentTopology/RationalClosure.lean)
   takes the same coefficient equality as `Raw.Moves.jones_one` below
   and requires both expressions to be rational boxes. Its target is an
@@ -57,7 +65,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 251 geometric declarations. The report is
+The same axiom check covers 271 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -318,9 +326,9 @@ is exactly the sum of two opposed caps. [`cap_rays`](../topology/ArborescentTopo
 straightens one cap into two radii by an isotopy fixing the whole
 boundary. [`Three.cut_at_vertical` and `Three.replace_arc`](../topology/ArborescentTopology/SplitAt.lean)
 identify the closed arc on either side of the cut and the effect of
-replacing the arc by two radii. To finish the splitting step one must
-still deduce a relative isotopy for the arc from the ambient isotopy
-of its radial closure.
+replacing the arc by two radii.
+
+## Splitting at a vertical tangle
 
 A [shrinking sequence](../topology/ArborescentTopology/ShrinkData.lean)
 gives a [quotient comparison](../topology/ArborescentTopology/ShrinkLimit.lean)
@@ -332,15 +340,35 @@ of the inner balls by homeomorphisms preserving the arc. It includes
 the step that localizes those contractions to arbitrarily small
 neighborhoods of the inner ball.
 
+[One-point compactification](../topology/ArborescentTopology/ArcModel.lean)
+identifies the proper arc in the open ball with its radial closure
+minus the point at infinity. Given an ambient unknotting, rotate
+the resulting standard circle to put that point at a pole. The
+[latitude maps](../topology/ArborescentTopology/Squeeze.lean) contract
+each compact set away from that pole into any neighborhood of the
+opposite pole. They preserve the circle and fix a neighborhood of
+infinity. Their [lifts](../topology/ArborescentTopology/LiftArc.lean)
+therefore fix an entire outer shell. [`Three.straight_arc`](../topology/ArborescentTopology/ArcStraight.lean)
+combines these contractions with the shrinking lemma to obtain an
+isotopy of the ball relative to the boundary.
+
+[`Three.AllClosures.split`](../topology/ArborescentTopology/Detection.lean)
+uses that isotopy on one side of the cut. The remaining closure is
+unknotted by the other induction hypothesis. `Three.circle_sound`
+now handles all six constructors of `Raw.Moves.Circle`. In particular
+there is no hypothesis asserting that a move preserves knot type, or
+that the sum of two unknots is unknotted.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
 
 * The paper relates a geometric tangle diagram to the two matching
-  states, the actual writhe and the normalized Jones polynomial. A
-  formal proof of the splitting rule in
-  `Raw.Moves.Circle` is still needed. The bracket identities for these
-  moves establish their algebraic effect.
+  states, the actual writhe and the normalized Jones polynomial.
+  The ambient detection theorem starts with the expression bracket.
+  Its implication goes from coefficients to isotopy. The converse in
+  `Moves.exact_result` starts with a move derivation, so it does not
+  provide invariance under arbitrary ambient isotopies.
 
 * `Assembly.main` constructs words for that data. It counts a unit shear
   as one crossing and a turn or residual half turn as zero. For any one
