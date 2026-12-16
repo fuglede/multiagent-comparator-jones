@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 643 geometric declarations. The report is
+The same axiom check covers 667 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -787,6 +787,21 @@ when their restrictions differ by a potential on the gluing space.
 [Local primitives](../topology/ArborescentTopology/SeamPotentials.lean)
 are adjusted at each point before passage to the quotient. This avoids
 assuming that a path crosses the seam only finitely often.
+
+## Boundary periods
+
+[`Periods.Row`](../topology/ArborescentTopology/TorusPeriods.lean)
+classifies closed additive cocycles on the actual boundary torus
+modulo potentials by two periods. The proof lifts to the plane and
+constructs every pair using the [circle cover](../topology/ArborescentTopology/Unwind.lean).
+On a [solid torus](../topology/ArborescentTopology/CirclePeriods.lean)
+the meridian period vanishes and the longitude period is arbitrary.
+[Changing the marking](../topology/ArborescentTopology/RestrictRow.lean)
+acts on the periods by the integral matrix, independently of the
+translation. [`horizontal_boundary`](../topology/ArborescentTopology/SumPeriods.lean)
+identifies the common longitude and adds the meridian periods. The
+two half-meridians on the internal annulus have opposite signs in
+this calculation.
 
 ## Where the mathematical argument enters
 

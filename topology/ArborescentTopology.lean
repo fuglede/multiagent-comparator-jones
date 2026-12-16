@@ -164,3 +164,8 @@ import ArborescentTopology.ZeroPeriods
 import ArborescentTopology.Descent
 import ArborescentTopology.SeamPotentials
 import ArborescentTopology.SewPeriods
+import ArborescentTopology.Unwind
+import ArborescentTopology.TorusPeriods
+import ArborescentTopology.CirclePeriods
+import ArborescentTopology.RestrictRow
+import ArborescentTopology.SumPeriods
