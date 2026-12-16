@@ -16,20 +16,25 @@ or Lean proofs of individual steps. The links give the hypotheses,
 proofs and verification boundaries. The [research guide](notes/jones-research-guide.md)
 organizes the material by approach.
 
-## 1. Jones detection for all arborescent knots
+## 1. A sharp Jones bound on crossing number for arborescent knots
 
-For every nontrivial arborescent knot of determinant one, the
-coefficient of \(\theta^2\) in \(|V_K(-e^{-i\theta})|^2\) is **at
-least 48**. The pretzel with slopes \(-1/2,1/3,1/5\) attains 48.
-This proves detection with no bound on tree depth, branching or
-twist lengths. The key identity cuts a determinant-one gluing
-into two determinant-one rational fillings and an explicit correction.
+For every arborescent knot of determinant one, let \(\kappa\) be
+the coefficient of \(\theta^2\) in \(|V_K(-e^{-i\theta})|^2\).
+The [crossing number bound](notes/jones-crossing-bound.md) gives
+\(c(K)\le 5\kappa/24\), with equality exactly for sums of copies
+of \(T(3,5)\) and its mirror, including the unknot. Thus the Jones
+polynomial detects the unknot in the entire arborescent class.
+At determinant one even a bound on \(\kappa\) leaves only finitely
+many arborescent knots.
 
-The [proof and sharp examples](notes/jones-arborescent-curvature.md)
-make a self-contained paper. [Lean](Proofs/TangleSecondOrder.lean)
+The [cut formula and rational estimates](notes/jones-arborescent-curvature.md)
+also give \(\kappa\ge48\) for nontrivial determinant-one examples.
+A sum over paths controls the length of the edge maps in the
+Conway tree. [Direct bracket checks](scripts/jones-crossing-bound.py)
+test the reconstruction. [Lean](Proofs/TangleSecondOrder.lean)
 checks the cut algebra and [part of the estimates](Proofs/TangleRationalBound.lean).
-The main review priorities are the reduction of tangle trees and
-the last small-denominator cases. Natural extensions give
+The main review priorities are the isotopies at the three slots,
+shortening the edge maps and the rational estimates. Extensions give
 [at most two Jones-one rational fillings, with a precise exception](notes/jones-rational-fillings.md),
 and [detection with knotted parallel strands](notes/jones-parallel-curvature.md)
 under two low-order tests on the companions.

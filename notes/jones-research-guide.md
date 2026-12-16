@@ -13,6 +13,11 @@ algebraic test still needs a tangle realizing it.
 
 ## Where the full question enters
 
+* **Arborescent knots.** The [cut formula](jones-arborescent-curvature.md)
+  proves detection and a sharp gap at determinant one.
+  The [path expansion](jones-crossing-bound.md) strengthens this to
+  \(c(K)\le 5\kappa(K)/24\) at determinant one, giving finiteness
+  even with just the first three Taylor coefficients fixed.
 * **Detection in canonical genus at most two.** The
   [genus-two proof](jones-genus-two-cover.md) forces every
   diagram of a counterexample to have interlacement rank

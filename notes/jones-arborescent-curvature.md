@@ -10,6 +10,10 @@ The bound is attained by the pretzel with slopes \(-1/2,1/3,1/5\).
 In particular, unit Jones detects the unknot in this class, with no
 bounds on the branching, twist sizes or rational denominators.
 
+The [crossing number theorem](jones-crossing-bound.md) expands
+the cut identity over all paths in the tree. It gives the sharp
+bound \(c(K)\le5\kappa(K)/24\) at determinant one.
+
 The [rational filling test](jones-rational-fillings.md) allows
 additional four-ended pieces in the same induction and gives a
 finite candidate rule for fillings of an arbitrary tangle.
