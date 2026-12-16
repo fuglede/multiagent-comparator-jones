@@ -16,7 +16,7 @@ or Lean proofs of individual steps. The links give the hypotheses,
 proofs and verification boundaries. The [research guide](notes/jones-research-guide.md)
 organizes the material by approach.
 
-## 1. A sharp Jones bound on crossing number for arborescent knots
+## 1. Jones bounds on crossing number and finiteness for graph homology spheres
 
 For every arborescent knot of determinant one, let \(\kappa\) be
 the coefficient of \(\theta^2\) in \(|V_K(-e^{-i\theta})|^2\).
@@ -27,6 +27,18 @@ polynomial detects the unknot in the entire arborescent class.
 At determinant one even a bound on \(\kappa\) leaves only finitely
 many arborescent knots.
 
+The [branched-cover theorem](notes/jones-conway-splice.md) compares
+this coefficient with \(L=2\lambda_2\), using the connected LMO
+coefficient in [Massuyeau and Moussard (4.1)](https://arxiv.org/pdf/2001.03358#page=12).
+For determinant-one arborescent knots,
+\(48L(\Sigma_2 K)\le\kappa(K)\le288L(\Sigma_2 K)\), sharply.
+On graph manifold integral homology spheres, \(L\) is a nonnegative
+integer with **finite sublevel sets**. Its smallest positive value
+occurs precisely on the Poincaré sphere up to orientation and
+standard splices of two trefoils, allowing either handedness.
+For arbitrary determinant-one knots, \(\kappa-288L\) adds across
+Conway spheres with canonical rational caps.
+
 The [cut formula and rational estimates](notes/jones-arborescent-curvature.md)
 also give \(\kappa\ge48\) for nontrivial determinant-one examples.
 A sum over paths controls the length of the edge maps in the
@@ -34,7 +46,9 @@ Conway tree. [Direct bracket checks](scripts/jones-crossing-bound.py)
 test the reconstruction. [Lean](Proofs/TangleSecondOrder.lean)
 checks the cut algebra and [part of the estimates](Proofs/TangleRationalBound.lean).
 The main review priorities are the isotopies at the three slots,
-shortening the edge maps and the rational estimates. Extensions give
+shortening the edge maps, the rational estimates and the surgery
+normalization. [Exact calculations](scripts/jones-conway-splice.py)
+check the latter on a four-fibre splice. Extensions give
 [at most two Jones-one rational fillings, with a precise exception](notes/jones-rational-fillings.md),
 and [detection with knotted parallel strands](notes/jones-parallel-curvature.md)
 under two low-order tests on the companions.

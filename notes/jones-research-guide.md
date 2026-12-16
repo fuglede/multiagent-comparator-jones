@@ -18,6 +18,9 @@ algebraic test still needs a tangle realizing it.
   The [path expansion](jones-crossing-bound.md) strengthens this to
   \(c(K)\le 5\kappa(K)/24\) at determinant one, giving finiteness
   even with just the first three Taylor coefficients fixed.
+  The [comparison with the LMO series](jones-conway-splice.md)
+  bounds the crossing number from the double branched cover and
+  gives finiteness for graph manifold integral homology spheres.
 * **Detection in canonical genus at most two.** The
   [genus-two proof](jones-genus-two-cover.md) forces every
   diagram of a counterexample to have interlacement rank
