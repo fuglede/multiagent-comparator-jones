@@ -189,3 +189,8 @@ import ArborescentTopology.ExtendSewn
 import ArborescentTopology.CoverExtension
 import ArborescentTopology.LocalContractions
 import ArborescentTopology.CoverFirst
+import ArborescentTopology.BoundaryLoops
+import ArborescentTopology.TorusBasis
+import ArborescentTopology.Longitude
+import ArborescentTopology.RationalFills
+import ArborescentTopology.FillingOrders

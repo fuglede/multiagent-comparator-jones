@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 733 geometric declarations. The report is
+The same axiom check covers 758 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -861,6 +861,27 @@ the complement, local contractibility, path connectedness and trivial
 abelianization at every base point. Here the abelianization is defined
 directly using Mathlib's fundamental group. An identification with
 singular homology and a computation of the higher groups remain separate.
+
+## Preferred longitude and filling orders
+
+The [induced map](../topology/ArborescentTopology/BoundaryLoops.lean)
+on abelianized fundamental groups uses Mathlib's fundamental group map.
+Straight lines from any point of the plane to its integral translates
+define the [torus basis](../topology/ArborescentTopology/TorusBasis.lean).
+The affine lifts act on this basis by their exact integral matrices.
+For an exterior with primitive column `x`, [`Profile.coordinates`](../topology/ArborescentTopology/Longitude.lean)
+identifies inclusion of a slope `d` with `det(d,x)` in a choice of
+integer coordinate. Thus the kernel consists precisely of the multiples
+of `x`, and a determinant-one companion gives a generator.
+
+[Solid tori](../topology/ArborescentTopology/RationalFills.lean)
+are constructed for all primitive slopes. The core is an embedded
+circle and removing the open solid-torus neighborhood leaves the
+image of the original piece. [`diagram_fillings`](../topology/ArborescentTopology/FillingOrders.lean)
+proves that filling along a primitive `d` gives the cyclic group of
+order `|det(d,x)|` with zero denoting the infinite cyclic group.
+[`primitive_filling`](../topology/ArborescentTopology/FillingOrders.lean)
+constructs a filling with trivial abelianization for every such exterior.
 
 ## Where the mathematical argument enters
 
