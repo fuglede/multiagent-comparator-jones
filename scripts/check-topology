@@ -835,6 +835,22 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Charts.diagram_axial
 #print axioms Charts.Axial.close
 #print axioms Charts.standard_cover
+#print axioms Comparison.ball_exact
+#print axioms Comparison.round_exact
+#print axioms Comparison.constant_difference
+#print axioms Comparison.adjusted_agree
+#print axioms Comparison.extend_closed
+#print axioms Comparison.round_potential
+#print axioms Comparison.labeling
+#print axioms Comparison.record_row
+#print axioms Comparison.complement_open
+#print axioms Comparison.Colors.separate
+#print axioms Comparison.Colors.point
+#print axioms Comparison.Colors.local_potential
+#print axioms Comparison.Colors.closed
+#print axioms Comparison.Colors.continuous
+#print axioms Comparison.Colors.select_label
+#print axioms Comparison.Colors.equivalent
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

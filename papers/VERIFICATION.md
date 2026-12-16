@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 827 geometric declarations. The report is
+The same axiom check covers 843 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -935,6 +935,18 @@ projection while retaining the same deck map and port by definition.
 [`Charts.standard_cover`](../topology/ArborescentTopology/BranchCharts.lean)
 proves the local form at every branch point of the closed three-manifold
 cover of any presented link.
+
+[SphereExact](../topology/ArborescentTopology/SphereExact.lean) proves
+that every closed additive cocycle on the round three-sphere admits a
+potential. [DensePeriods](../topology/ArborescentTopology/DensePeriods.lean)
+extends this to cocycles on an open subset with local potentials at
+the missing points and arbitrarily small connected approaches there.
+[Colors](../topology/ArborescentTopology/Colors.lean) assigns a mod-two
+transition cocycle to each double cover on its unbranched part.
+[MatchColors](../topology/ArborescentTopology/MatchColors.lean) constructs
+an equivariant homeomorphism over the base once the difference of these
+cocycles admits a potential on the complement. This includes continuity
+at the branch locus.
 
 ## Where the mathematical argument enters
 

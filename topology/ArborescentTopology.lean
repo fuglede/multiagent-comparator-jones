@@ -210,3 +210,8 @@ import ArborescentTopology.AxisModels
 import ArborescentTopology.DeckBands
 import ArborescentTopology.AnnularAxes
 import ArborescentTopology.BranchCharts
+import ArborescentTopology.SphereExact
+import ArborescentTopology.DensePeriods
+import ArborescentTopology.Colors
+import ArborescentTopology.LocalColors
+import ArborescentTopology.MatchColors
