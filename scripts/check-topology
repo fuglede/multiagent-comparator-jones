@@ -29,6 +29,25 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms mark_injective
 #print axioms marked_iff
 #print axioms sphere_mark
+#print axioms Isotopy.cylinder
+#print axioms Isotopy.cylinder_start
+#print axioms Isotopy.cylinder_free
+#print axioms Isotopy.cylinder_end
+#print axioms Isotopy.cylinder_fixed
+#print axioms Gluing.left_end
+#print axioms Gluing.right_end
+#print axioms Gluing.change
+#print axioms Gluing.reglue
+#print axioms Gluing.reglue_on_parts
+#print axioms Gluing.reglue_on_strand
+#print axioms Box.family_start
+#print axioms Box.family_end
+#print axioms Box.family_marks
+#print axioms Box.simultaneous
+#print axioms from_picture
+#print axioms preserved
+#print axioms drawing_bound
+#print axioms from_jones
 LEAN
 lake env lean -DwarningAsError=true "$audit" | tee .lake/topology-axioms.txt
 expected=$(grep -c '^#print axioms ' "$audit")
