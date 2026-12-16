@@ -39,7 +39,7 @@ bash scripts/check-arborescent
 ```
 
 It builds the manuscript modules and rechecks only changed files and
-their dependents on later runs. It prints a dependency audit for 61
+their dependents on later runs. It prints a dependency audit for 135
 selected theorems. [The proof map](VERIFICATION.md) explains the
 inputs to the formal statements, including the geometric steps which
 remain paper arguments. None of Theorems A through D has a complete
@@ -66,21 +66,26 @@ python3 -S scripts/jones-conway-splice.py
   Laurent polynomial for all 18 examples in Section 8 with
   \(n\in\{1,2,4,7\}\).
 
-## Review priorities
+## Guide to the geometric arguments
 
-1. In Lemma 5.1 check that the collar isotopies and the half turns
-   realize the marked maps whose words Lean constructs.
-2. In Lemma 6.1 check the orientation of the surgery line and its
-   calibration on the trefoil exterior.
-3. In Lemma 7.1 check the connected degree-two normalization against
-   equations (27) and (29) of Bar-Natan and Lawrence and Example 4.5
-   of Massuyeau and Moussard. The draft uses twice the coefficient
-   in equation (4.1) of the latter paper.
-4. In Proposition 8.1 check that the annuli for the horizontal sums
-   lift to meridional annuli. This is used to prove primeness.
-5. Before submission, a human author must check the full proof, priority
-   and sources. The draft includes an AI disclosure and makes no
-   authorship or independent-review attestation.
+1. Lemma 5.1 gives a deformation from a shear to a single half
+   twist. Lean computes the offset of each balanced collar, the maps
+   on the pillowcase, their inverses and the joint estimate across
+   the folds. It checks the disk coordinates and the central half turn.
+2. Lemma 6.1 compares just two fillings. The symmetrized forms are
+   integrally congruent. The surgery sign and scaling cancel against
+   a single trefoil calculation.
+3. Theorem D and Lemma 7.1 use a direct tensor calculation. The
+   alternative lens and four-fibre calibration gives the same constants.
+   The [verification guide](VERIFICATION.md) records the differing values
+   on pages 8 and 15 of the cited preprint and the matching calculation.
+4. Section 7.2 constructs the covering involution of a connector.
+   Its homology presentation and the normalized meridian and fibre
+   coordinates for both hands in Proposition 8.1 are checked in Lean.
+   The geometric argument for the meridional annuli is in Section 8.
+
+The manuscript includes an AI disclosure. No independent review or
+authorship attestation is recorded.
 
 The [results index](../RESULTS.md) places the draft among the other
 research directions. The original notes give further detail on

@@ -179,8 +179,8 @@ Consequently $\kk(K)-288\Li(Y_K)$ adds under these cuts.
 \end{theorem}
 
 Mullins \cite{Mul} relates the first derivative at $-1$ to the
-Casson--Walker invariant. Applying this relation in a vertical
-twist family identifies a first-order tangle invariant with
+Casson--Walker invariant. Comparing two fillings which differ by one
+crossing change identifies a first-order tangle invariant with
 $12a_2(M)$. The second-order gluing law then matches the splicing
 formula of Massuyeau and Moussard \cite[Example 4.5]{MM}.
 The signs of the corrections for arbitrary tangles need not be
@@ -482,10 +482,19 @@ $F(3,4,5)>7/72\ge56l/Q^2$. If $q_1=2$ and $q_2\ge5$, use
 $F(2,5,7)>7/96\ge56l/Q^2$.
 
 This leaves $(2,3,|6n+1|)$, with $n$ a nonzero integer.
-For fixed sign of $QE$, reduction modulo each denominator in
-\eqref{unit} determines its numerator modulo that denominator.
-Integral shifts of total zero preserve \eqref{tripleformula}, and
-mirroring preserves $\kk$. We may thus take the slopes
+Here is an explicit choice of shifts. For two lists $p_i,p'_i$
+with the same signed denominators and the same determinant
+$\eps=\sum_i p_i q_jq_k=\sum_i p'_i q_jq_k=\pm1$, set
+$d_i=p_jq_k+q_jp_k$ and define $d'_i$ similarly. Then
+\[
+ n_i=\eps(p'_i d_i-p_i d'_i),\qquad
+ p_i+n_iq_i=p'_i,\qquad \sum_i n_i=0.
+\]
+Indeed $\eps=q_i d_i+p_iq_jq_k$, and the terms in the sum cancel
+in pairs. This also works for a zero denominator. Integral shifts
+of total zero preserve \eqref{tripleformula}, and mirroring preserves
+$\kk$. Choosing $6n+1$ as signed denominator, we may thus take
+
 \[
                      -1/2,\quad 1/3,\quad n/(6n+1).
 \]
@@ -655,15 +664,78 @@ charged the same number of crossings.
 The knot has a diagram with at most $\sum_v A_v$ crossings.
 \end{lemma}
 \begin{proof}
-We first keep track of the markings at both ends of each edge.
-Fix the untwisted numerator pairing as the reference gluing. The
-remaining map preserves orientation on the four-pointed sphere.
-In the model $(\R^2/\Z^2)/\{\pm1\}$ its mapping class has an
-affine representative, with linear part in $\PSL$ and translation
-by a half-period \cite[\S2.2.5]{FM}. The latter datum records one
-of four permutations in the kernel of the action on slopes.
-We compute the linear part first and retain the permutation when
-drawing the diagram.
+We give the boundary maps explicitly because dropping a permutation
+of the four marked points can change a knot by mutation.
+
+\smallskip\noindent\emph{The cost of a shear.}
+Use the pillowcase $\R^2/(z\sim\pm z+2k,\ k\in\Z^2)$, with branch
+points at the integral points. The front and back of the unit square
+are represented by $(u,v)$ and $(-u,v)$ respectively. Equivalently
+take $0\le u\le1$, $v$ modulo two, and fold each end circle by
+$v\sim-v$. A quarter turn is $(u,v)\mapsto(v,1-u)$ on the front,
+with the same picture on the back. A right half twist has affine
+representative $(u,v)\mapsto(u,v+u)$. Here we choose the sense of
+the vertical coordinate so that the twist acts by $T$ of
+Section~\ref{brackets}.
+
+To verify the last assertion, set
+\[
+  \rho(u)=\max(0,\min(1,3u-1)),\quad
+  f_t(u)=(1-t)u+t\rho(u),\qquad F_t(u,v)=(u,v+f_t(u)).
+\]
+For $0\le t\le1$ the end values $0,1$ respect the folds and give
+the same permutation of the corners. The inverse subtracts $f_t$.
+The forward and inverse families are jointly $5$-Lipschitz for the
+quotient sup metric.
+Here are details at the folds. Take representatives at sup distance
+at most $\delta$, with time difference at most $\delta$, and move
+both by the same deck map to put the first in the strip. For
+$\delta\ge1$ use the diameter bound one. Within the strip the
+displacement changes by at most $3\delta+\delta$. If the second
+point lies across a fold, reflect it into the strip. The two
+distances to the fold sum to at most $\delta$, so the absolute deviations from
+the common end displacement sum to at most
+$3\delta$. Reflect back, using a period of two at the right end.
+This gives the bound including the original vertical separation.
+Turns and integral translations are isometries, so a word of cost
+$k$ and its inverse have joint bound $5^k$.
+
+At $t=1$ the map is supported in the disk $u\ge1/3$. We give
+piecewise linear coordinates to identify the twist. Put
+$r=3(1-u)/2$ and take $-1\le v\le1$. In each quadrant put
+\[
+ c=1-2|v|,\quad w=|c|,\quad b=\max(0,r+w-1),\qquad
+ |X|=w+b,\quad |Y|=r-b
+\]
+with signs of nonzero $X,Y$ those of $c,v$ respectively. This fills the
+diamond $|X|+2|Y|\le2$. Indeed $b=\max(0,|X|+|Y|-1)$ recovers
+$r,w$, and the signs give exactly the identifications $-1\sim1$
+and, at $r=0$, $v\sim-v$. The formulas agree on the quadrant
+boundaries. The marked points are $(\pm1,0)$. Translation by
+one in $v$ acts by central inversion.
+
+The inner disk $r\le1/2$ is thus turned through $\pi$. On the
+outer annulus use polar coordinates $(r,\pi v)$, extending the
+change of coordinates over the inner disk linearly on rays from
+its centre. Indeed the inner disk is the convex polygon
+$|Y|\le1/2$, $|X|+2|Y|\le3/2$, and the boundary identification
+respects antipodes. The angle increases by $\pi\rho(1-2r/3)$,
+falling from $\pi$ to zero on the annulus. This is a single half
+twist interchanging the two right endpoints.
+Applying the same isotopy to each letter
+and using the inverse for negative letters realizes a whole affine
+word at the cost of one crossing per shear. An isotopy with fixed
+marked images changes no gluing, by interpolation in a boundary
+collar disjoint from the rest of the diagram.
+
+\smallskip\noindent\emph{Markings on both sides.}
+Take $J(u,v)=(1-u,v)$ as the untwisted numerator pairing.
+After removing this reference reflection the edge preserves
+orientation. Its map has the form $z\mapsto gz+r$, $r\in\Z^2$,
+up to isotopy. For edges built from the diagram this follows
+from the preceding formulas. For arbitrary markings it is the
+pillowcase description of the mapping class group
+\cite[\S2.2.5]{FM}.
 
 Write $g\in\SL$ for a lift of the linear part from the primed
 chart to the unprimed chart. In the reverse direction it is
@@ -677,24 +749,34 @@ Equivalently, a turn or a twist transfers by the adjoint, and
 reversing a word reverses the order of its letters. Thus up to
 independent signs the incoming columns are $u=gw'$ and $u'=g^*w$.
 
-At any vertex one may change $p_i$ to $p_i+n_iq_i$ provided
-$\sum n_i=0$. Insert opposite twists on the two parallel arcs
-joining consecutive boxes, absorbing one into each boundary collar.
-The changes $(1,-1,0)$ and $(0,1,-1)$ generate all such triples.
-A twist on either side has the same column action $T_0$ by
-\eqref{sum}. We keep the twists on the sides where they were
-inserted, including when a box is nonrational. The outgoing column
-towards slot $i$ changes by $T_0^{n_j+n_k}=T_0^{-n_i}$. In
-particular, for shifts $a,b$ chosen at the two ends of an edge,
-the new matrix $G=T_0^a g T_0^b$ satisfies
+At a vertex change $p_i$ to $p_i+n_iq_i$ with $\sum_i n_i=0$.
+Here are the translations as well as the linear parts of the
+collar changes. Left and right twists act by $JF_t^{-1}J$ and
+$F_t$, so opposite twists inserted at the facing ends of consecutive
+boxes cancel. Write their exponents at slot $i$ as $L_i,R_i$.
+Take
 \[
-    G T_0^{-b} w'=T_0^a u,\qquad
-    G^*T_0^{-a} w=T_0^b u'
+      (L_i,R_i)_{i=1}^3=((0,n_1),(-n_1,n_1+n_2),(-n_1-n_2,0)).
 \]
-up to the original signs. This verifies simultaneous compatibility
-of the choices in all the vertex charts.
+Then $L_i+R_i=n_i$ and $R_i+L_{i+1}=0$ cyclically. The incoming
+and outgoing maps at time zero are
+\[
+ I_i(u,v)=(u,v+n_i u-L_i),\qquad
+ O_i(u,v)=JI_iJ(u,v)=(u,v-n_i u+R_i).
+\]
+Indeed the two other boxes retain just $L_{i+1},R_{i+2}$ after
+cancellation. No twist passes through a nonrational box.
+For an old edge map $E$ the new one is $E'=I_i E O_{i'}^{-1}$.
+Thus $E'O_{i'}=I_i E$ on the whole boundary, with linear part
+$G=T_0^{n_i}gT_0^{n_{i'}}$ for $E'$. In particular
+\[
+    G T_0^{-n_{i'}} w'=T_0^{n_i} u,\qquad
+    G^*T_0^{-n_i} w=T_0^{n_{i'}} u'
+\]
+up to the original signs.
 
-Write $w_i=(c_i,d_i)\tr$. We claim we can arrange
+\smallskip\noindent\emph{Shortening the words.}
+Write $w_i=(c_i,d_i)\tr$. We can arrange
 \begin{equation}\label{small}
        \max(q_i,|p_i|,c_i,|d_i|)\le M_{v,i},\qquad
             |p_i|<q_i\ \text{if }q_i\ge2.
@@ -744,19 +826,17 @@ in absolute value by $M_{v',i'}$ and $M_{v,i}$ respectively.
 Writing $g=(gF)F^{-1}$ costs at most their sum, since inversion
 preserves the cost of a word.
 
-Finally compare the marked gluing obtained from the collars with
-the word just constructed. In doubled coordinates on the four
-branch points their actions are $z\mapsto gz+r$ and $z\mapsto gz+r'$
-modulo two. Here $r'$ includes the translations of the generators
-in the word. Postcompose by $r-r'$ modulo two. The two maps now
-agree on slopes and on marked points, hence give the same mapping
-class. The four possible corrections are realized by the identity
-and the three half turns of the box. A half turn about the normal rotates
-the picture, and one about an in-plane axis reflects the picture
-and switches all crossings. Neither operation adds crossings.
-Omitting the map could change the knot by mutation. Root the tree
-and perform these operations on the entire child diagrams before
-joining them. This realizes the asserted bound.
+Finally let $r,r'$ be the translations of $E'$ and the shortened
+affine word respectively, including the offsets of all quarter
+turns. Postcompose by $r-r'$ modulo two. The two lifts now differ
+by a constant in $2\Z^2$, so the maps agree at \emph{every} point
+of the pillowcase. Translations by $(1,0)$ and $(0,1)$ interchange
+front and back and reflect the corresponding coordinate in the
+unit square. These are half turns of the box about axes in its plane,
+so each reflects the diagram and switches all crossings. Their
+product rotates the picture through $\pi$. All four corrections
+are free. Root the tree and perform the operations on the entire
+child diagrams before joining them. This realizes the asserted bound.
 \end{proof}
 
 \subsection{Estimating the total length}
@@ -858,56 +938,89 @@ It is obtained from the infinite cyclic cover for the abelianization
 $H_1(M_X)=\Z$, whose generator is unique up to sign. Write
 $a_2(M_X)=\Delta_J''(1)/2$.
 
+We first identify the longitude in the original coordinates.
+On the branched double cover of the boundary, the meridians of
+the horizontal and vertical boxes lift from the arcs of their
+matchings to the two coordinate curves of the torus. More precisely,
+a bridge disk of a trivial strand lifts to a disk whose boundary
+is the inverse image of the arc on the sphere. The affine lifts of
+Section~\ref{crossings} therefore give meridian $(q,p)\tr$ for
+a rational box of slope $p/q$, by applying a word to the horizontal
+box. The reference gluing $J$ acts up to deck sign by $D_0$.
+
+Write $x_0=(q,p)\tr$ and let $i$ be the row giving the map on
+$H_1$ from the boundary into $M_X$, in any choice of generator.
+Filling along $z$ kills $iz$, so
+\[
+           |iz|=|P_0(x_0,D_0z)|=|\det(z,x_0)|
+\]
+for primitive $z$, with zero denoting infinite homology. Taking
+$z=e_1,e_2,e_1+e_2$ determines $i=\pm(p,-q)$, including when
+one entry vanishes. The primitive kernel generator is precisely
+$x_0$. Thus the meridian of the rational substitute is the preferred
+longitude of the exterior it replaces.
+
 \begin{lemma}\label{casson}
 For every such tangle, $m(X)=12a_2(M_X)$.
 \end{lemma}
 \begin{proof}
-Normalize $x_0=e_1$ and use the knots $K_n$ of \eqref{fill}.
-Since $G_n=1+(a_1+n m)h+O(h^2)$ and $dt/dh=1$ at zero, we have
+Normalize $x_0=e_1$ and compare just $K_0$ and $K_2$ in
+\eqref{fill}. For $n=0,2$ we have
 \begin{equation}\label{slope}
-                     V'_{K_n}(-1)/V_{K_n}(-1)=nm+O(1).
+      \frac{V'_{K_n}(-1)}{V_{K_n}(-1)}=d+nm
 \end{equation}
-For completeness, the monomial phase relating $G_n$ to the Jones
-polynomial is fixed for each parity of $n$. By the parity rule $X$
-has the same endpoint pairing as the horizontal tangle. Comparing
-the two closures in \eqref{fill}, orient the filling strands identically
-in both knots. All their writhe cancels. Relative orientations in
-$X$ depend only on the pairing of the filling, hence on parity.
-The phase from the chosen representative of $x$ is fixed as well.
+with the same $d$. Indeed $G_n=1+(a_1+nm)h+O(h^2)$ and
+$dt/dh=1$ at zero. The denominator knot in \eqref{fill} is an
+unknot. By the parity rule $X$ has the horizontal endpoint pairing.
+Orient the filling strands identically in numerator and denominator,
+so that their writhe cancels. The pairings for $n=0,2$ agree, hence
+the orientations in $X$ can be chosen the same in both calculations.
+The remaining monomial phase is fixed.
 
-The signatures $\sigma(K_n)$ are bounded. The two strands in the
-vertical twist box have opposite orientations since the top ends
-pair outside, as do the bottom ends. Oriented smoothing gives at
-least $|n|-1$ small Seifert circles within the box for $|n|\ge1$.
-Thus Seifert's algorithm gives bounded genus, which bounds signature.
+In fact the two symmetrized Seifert forms are integrally congruent.
+Draw $K_0$ with a cancelling pair of crossings in the twist box.
+Changing one gives $K_2$. Oriented smoothing is unchanged, so the
+Seifert surfaces have the same disks and band cores and differ
+by a full twist in one band. Let $p$ count signed passages of a
+cycle along this band. Each passage of one cycle and one of the
+push-off of another acquire one full turn relative to each other,
+contributing their product of signs to the change in linking,
+up to the fixed twist sign $\eps$. Thus the symmetrized forms
+satisfy $B=A+2\eps\,p\otimes p$ on the same integral lattice.
 
-By the Montesinos trick \cite[\S5]{McC}, the meridians of the
-filling tori upstairs are $\mu+n\eta$ in a fixed basis up to a
-uniform sign convention for twists. Here $\mu$ corresponds to
-infinity and $\eta$ to the horizontal tangle. Each of these filling
-slopes $\mu+n\eta$ generates $H_1(M_X)$ after inclusion, since
-each filled manifold is an integral homology sphere. Hence $\eta$
-maps to zero and is the preferred longitude. In particular $Y_{K_n}$
-is $1/(\pm n)$ surgery on the core in $Y_{K_0}$ for $n\ne0$.
+Both forms are even and unimodular, since their absolute determinants
+are the knot determinants. Take integral vectors $w,u$ dual to $p$
+under $A,B$ respectively. Evaluating $B(u,w)$ gives
+\[
+    p(w)=p(u)(1+2\eps p(w)),\qquad
+    (1+2\eps p(w))(1-2\eps p(u))=1.
+\]
+The first factor is $1$ modulo four since $p(w)=A(w,w)$ is even.
+Hence $p(w)=0$. The map $Pz=z+\eps p(z)w$ has inverse obtained by
+changing the sign, and $A(Pz,Pz')=B(z,z')$. In particular the
+signatures are equal.
 
-By Mullins's formula \cite[Theorem 5.1]{Mul}, in the convention of
-\cite[(1)]{Eis}, the invariant of a double cover is
-$\sigma(K)/4-V'_K(-1)/(6V_K(-1))$. Restrict to $n=2j$.
-By the fixed phase for even $n$, the logarithmic derivative in
-\eqref{slope} is exactly $d+2jm$, with $d$ independent of $j$.
-Both $d$ and $m$ are integers, the latter by $b_0=0$ and the
-Laurent form of $e^{-h/2}b$. Clearing a factor of twelve and using
-the Casson surgery formula \cite[(2.1)]{LS} gives
+The filling slopes upstairs are $D_0(n,1)\tr=\mu+n\eta$, with
+$\mu=(0,-1)\tr$ and $\eta=e_1$ the longitude found above. Thus
+$Y_{K_2}$ is $1/(\pm2)$ surgery on the core in $Y_{K_0}$, as in
+the Montesinos trick \cite[\S5]{McC}. The sign is common to all
+$X$ since the ordered basis and the orientation of the covering
+torus come from the same marked ball. Reversing the lift negates
+both basis vectors.
+
+Write $W$ for the invariant in Mullins's formula
+\cite[Theorem 5.1]{Mul}, with the convention of \cite[(1)]{Eis}.
+Then $12W(Y_K)=3\sigma(K)-2V'_K(-1)/V_K(-1)$. Subtracting and
+using the Casson surgery formula \cite[(2.1)]{LS} gives
 \begin{equation}\label{line}
-        3\sigma(K_{2j})-2(d+2jm)=c+a_2(M_X)g(j).
+    -4m=12\big(W(Y_{K_2})-W(Y_{K_0})\big)=\gamma a_2(M_X).
 \end{equation}
-Here $c$ is the value at $j=0$. The function $g$ is independent
-of $X$. Indeed the ordered slopes in the oriented chart of the
-filling ball fix the surgery sign before specifying $X$, and the
-conversion from the normalization of \cite{LS} to that of
-\cite{Eis} is a single constant. We will eliminate $g$.
+The single constant $\gamma$ absorbs the surgery sign and conversion
+of the invariant on integral homology spheres.
 
-Use $X_0=(-1/2)+(1/3)$ as reference. Equation~\eqref{index} gives
+Use $X_0=(-1/2)+(1/3)$ as reference, transferring by $T^{-6}S$
+and choosing the sign so the initial column is $e_1$.
+Equation~\eqref{index} gives
 $m(X_0)=12$. More generally a sum of two rational boxes of coprime
 denominators $a,b>0$ lifts to two solid tori meeting in an annulus.
 Its core wraps $a,b$ times respectively, since the lift of the side
@@ -928,22 +1041,24 @@ Consequently
 \begin{equation}\label{fox}
                    a_2=(a^2-1)(b^2-1)/24 .
 \end{equation}
-In particular the reference has $a_2=1$. Subtract $a_2(M_X)$
-times its equation \eqref{line} from that for $X$. Boundedness
-of both signatures forces the coefficient
-$-4(m-12a_2(M_X))$ of $j$ to vanish.
+In particular the reference has $a_2=1$. Hence \eqref{line}
+gives $\gamma=-48$ and $m=12a_2(M_X)$ for every $X$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{splice}]
-In the common boundary torus the meridian of the rational replacement
-of $Y$ is the homological longitude of $M_Y$. Indeed in the marking
-where the column is horizontal this is the longitude just identified.
-The horizontal meridians on the two sides coincide in the numerator
-pairing, as is also seen by closing two horizontal tangles to the
-unlink. Undo the marking change. The same holds for $X$.
-It follows that the two capped covers with their filling cores
-recover $Y_K$ by standard splicing, with the orientations of the
-cores chosen to match signs. Lemmas~\ref{cut} and \ref{casson} give
+Allow a gluing word with matrix $g$ on the $Y$ side, writing
+$x,y$ for the initial columns with signs chosen so $P_0(x,gy)=1$.
+From $Y$ to $X$ the actual homology map is $G=D_0g$ up to deck
+sign, with inverse $D_0g^*$. The meridians of the capping cores
+are $\mu_X=Gy$ and $\mu_Y=G^{-1}x$. Thus
+\[
+ \det(\mu_X,x)=\det(\mu_Y,y)=1,\qquad
+ G(a\mu_Y+b y)=b\mu_X+a x.
+\]
+By the kernel calculation the map interchanges meridian and
+longitude. This is the standard splice, after orienting the cores
+consistently. Lemmas~\ref{cut} and \ref{casson} give
+
 \begin{equation}\label{jksplice}
    \kk(K)-\kk(K_X)-\kk(K_Y)=288\,a_2(M_X)a_2(M_Y).
 \end{equation}
@@ -952,8 +1067,24 @@ On the other hand, the standard splice formula
 \begin{equation}\label{lmosplice}
  \Li(Y_K)-\Li(Y_{K_X})-\Li(Y_{K_Y})=a_2(M_X)a_2(M_Y).
 \end{equation}
-Indeed the correction for $\lambda_2$ is the product of the
-second derivatives divided by eight. This proves both claims.
+Here is a check of the coefficient directly from the pairing in
+\cite[Theorem 3.1]{MM}. Write $a_i$ for the two Alexander coefficients,
+$L_i$ for the two cap values of $\Li$, $b_2=1/48$ and
+$h_i=b_2-a_i/2$. In the wheeled knot expansion
+\cite[Lemmas 4.8 and 4.9]{MM} the two-wheel has coefficient $h_i$
+and the connected closed diagram $D$ of \cite[(4.1)]{MM} has
+coefficient $L_i/2-2b_2h_i$. For the standard splice the diagonal
+strut operators disappear and the leg scaling is a sign.
+Only the two-wheels can pair across the cut in internal degree
+four. Both bijections give $D$, as checked below. Including the
+universal factor $\langle\Omega,\Omega\rangle$ gives
+\[
+  \Li(Y_K)/2=2b_2^2+\sum_i(L_i/2-2b_2 h_i)+2h_1h_2
+            =(L_1+L_2+a_1a_2)/2 .
+\]
+This proves \eqref{lmosplice} with the same normalization as
+Lemma~\ref{seifert}. Subtracting $288$ times \eqref{lmosplice}
+from \eqref{jksplice} finishes the proof.
 \end{proof}
 
 \begin{example}
@@ -969,10 +1100,9 @@ differ by $120$.
 \section{Finiteness for graph homology spheres}\label{graph}
 
 \subsection{Seifert pieces}
-We extract the coefficient needed for a rational triple. We include
-the normalization argument to keep the numerical comparison independent
-of a choice of generator for trivalent diagrams. For related explicit
-perturbative coefficients see \cite[\S5]{Mar}.
+We compute the connected coefficient directly and then check its
+scale on a four-fibre splice. For related explicit perturbative
+coefficients see \cite[\S5]{Mar}.
 
 \begin{lemma}\label{seifert}
 For an integral homology sphere $Y$ fibred over the sphere with three
@@ -985,48 +1115,74 @@ exceptional multiplicities $q_1,q_2,q_3$, one has
 More generally suppose there are $r$ fibres in the Seifert
 description, allowing multiplicity one. Put
 $Q=\prod_i q_i$, $U=\sum_i q_i^{-2}$ and $U_4=\sum_i q_i^{-4}$.
-We first show that for universal constants $C,\alpha,\beta$,
+We will obtain
 \begin{equation}\label{universal}
-   \Li=C+Q^2\{\alpha(r-2-U)^2+\beta(r-2-U_4)\}.
+   \Li=C+Q^2\{\alpha(r-2-U)^2+\beta(r-2-U_4)\},
+   \quad \alpha=\beta=\tfrac1{1152},\quad C=-2\alpha .
 \end{equation}
-Write $e$ for the inverse rational Euler number, so $e^2=Q^2$.
-In the notation of Bar-Natan and Lawrence \cite[(27), (29)]{BL},
-our $q_i$ are their $p_i$. Up to a theta exponential and the
-universal factor $\langle\Omega,\Omega\rangle^{-1}$, the series
-pairs the exponential of $e/2$ times a strut with
-$\Omega_x^{2-r}\prod_i\Omega_{x/q_i}$. Write $w_2,w_4$ for
-the coefficients of the single wheels $\omega_2,\omega_4$ in
-$\log\Omega$ and put $u=2-r+U$, $v=2-r+U_4$. The input through
-internal degree four is
+Write $e$ for the inverse rational Euler number, so $e^2=Q^2$
+by the homology order formula. In Bar-Natan and Lawrence
+\cite[(27), (29)]{BL}, our $q_i$ are their $p_i$. Apart from a
+theta exponential and $\langle\Omega,\Omega\rangle^{-1}$, the
+series pairs the exponential of $e/2$ times a strut with
+$\Omega_x^{2-r}\prod_i\Omega_{x/q_i}$. Write $u=2-r+U$,
+$v=2-r+U_4$. By leg scaling the latter input through internal
+degree four is
 \[
-   1+w_2u\,\omega_2+w_4v\,\omega_4+
-                 \tfrac12 w_2^2u^2\,\omega_2\sqcup\omega_2 .
+  1+b_2u\,\omega_2+b_4v\,\omega_4+
+               \tfrac12 b_2^2u^2\,\omega_2\sqcup\omega_2,
+ \qquad b_2=\tfrac1{48},\quad b_4=-\tfrac1{5760},
 \]
-This follows by multiplying the leg scalings for each wheel.
-Both degree-four terms have four legs and require precisely two
-struts. Write $c_4,c_{22}$ for their connected contraction
-coefficients in the basis of \cite[(4.1)]{MM}, including the
-strut symmetry factors and leaving out $e^2$. Products of
-positive-degree closed diagrams are disconnected. In particular
-the theta exponential and the subtraction of the square in the
-logarithm contribute nothing to the connected projection in
-degree four. Doubling that projection therefore gives
-\[
-          C+e^2\big(c_{22}w_2^2u^2+2c_4w_4v\big),
-\]
-where $C$ comes from the universal factor. This is
-\eqref{universal} with $\alpha=c_{22}w_2^2$, $\beta=-2c_4w_4$.
+using \cite[(3.1), (3.2)]{MM}. Only connected terms with four
+trivalent vertices contribute to $\Li$. In particular the theta
+exponential and the square subtracted by the logarithm have no
+effect. Each matching of four legs occurs with factor $e^2$ since
+$2^2\,2!$ bijections cancel the two strut symmetries and factorial.
 
-Two lens space evaluations suffice to eliminate two constants.
+We give the contraction calculation. In this degree the connected
+closed space is spanned by $D$, two bigons joined by two edges in
+the planar cyclic orders of \cite[(4.1)]{MM}. A loop vanishes by
+antisymmetry, a double edge forces this graph, and the tetrahedron
+reduces to it by IHX. Put the alternating tensor $\eps_{ijk}$ at
+each vertex, in cyclic order, contracting each edge with the
+identity metric in three dimensions. Antisymmetry and the Jacobi
+identity give a weight on the quotient. Reading each wheel in the
+order (spoke, incoming rim, outgoing rim) gives
+\[
+  W_2(i,j)=-2\delta_{ij},\qquad
+  W_4(i,j,k,l)=\delta_{ij}\delta_{kl}+\delta_{il}\delta_{jk}.
+\]
+Thus $D$ has weight $\sum_{i,j} W_2(i,j)W_2(j,i)=12$.
+Pairing the spokes of the four-wheel in the three ways gives
+weights $12,6,12$, a total of $\tfrac52 D$. For two two-wheels
+each of the two matchings between wheels has weight $12$.
+The remaining matching closes each wheel separately and must be
+discarded \emph{before} evaluation. The connected contribution
+is therefore $2D$. The same two bijections give coefficient
+$2b_2^2$ in $\langle\Omega,\Omega\rangle$.\footnote{The unnumbered
+display after Figure~3 on p.~8 of \arxiv{2001.03358v2} prints
+$1/24$ here. The proof of Proposition~4.4 on p.~15 uses
+$2b_2^2=1/1152$, as does the direct contraction above.}
+
+Taking the inverse universal factor into account and doubling the
+projection gives
+\[
+     \Li=-4b_2^2+e^2(2b_2^2u^2+5b_4v)
+         =\frac{-2+Q^2(u^2-v)}{1152}.
+\]
+This proves \eqref{universal}. For $r=3$ its numerator expands to
+$2\prod_i(q_i^2-1)$, as required.
+
+\smallskip\noindent\emph{A second normalization check.}
+Leave $\alpha,\beta,C$ undetermined in \eqref{universal}.
 For $r=2$ choose coprime multiplicities $(2,3)$ and $(5,7)$.
 In each case B\'ezout gives Seifert data of homology order one,
-and the resulting genus-one splitting gives $S^3$. Thus
+and the genus-one splitting gives $S^3$. Thus
 \[
   0=C+\frac{169\alpha-97\beta}{36}
    =C+\frac{5476\alpha-3026\beta}{1225}.
 \]
-It follows that $\alpha=\beta$, $C=-2\alpha$. Expanding
-\eqref{universal} for $r=3$ now gives $2\alpha\prod_i(q_i^2-1)$.
+It follows that $\alpha=\beta$, $C=-2\alpha$.
 
 For the scale, consider the cyclic closure of
 \[
@@ -1107,25 +1263,65 @@ Here the projection surjects on the fundamental group of the underlying
 surface, by lifting loops away from the exceptional values and closing
 up along fibres.
 
-Remove neighbourhoods of the exceptional fibres, leaving products of
-planar surfaces with circles, with solid tori to glue back. Decompose
-the surfaces into pairs of pants, allowing disks and annuli for the
-small cases. A pair of pants times a circle covers the three-slot
-connector of Figure~\ref{connector}. To see this reflect a planar
-pair of pants across a line meeting all three boundary circles and
-conjugate the circle coordinate. For a disk the quotient is the
-trivial tangle ball. Removing two disjoint invariant subdisks centred
-on the reflection axis removes two such balls, leaving the three
-pairs of arcs between the boundary spheres. On the boundary tori
-the involution acts by negation in centred product coordinates.
-A disk supplies a rational box and an annulus is absorbed in an edge.
-After fixing the basic orientation-reversing gluing, every remaining
-torus matrix is realized by lifts of quarter turns and twists on the
-four-pointed sphere, since these give the generators of $\SL$ up
-to the deck involution. Torus maps are determined up to isotopy
-by their homology actions. The quotient along a tree therefore gives
-an arborescent link in $S^3$, and determinant one makes it a knot.
-Connected sums downstairs realize connected sums upstairs.
+Remove neighbourhoods of the exceptional fibres. If a closed
+piece has no exceptional fibres, remove one ordinary fibre as well.
+The remaining oriented circle bundles are products since their
+bases now have boundary. Decompose the planar surfaces into pairs
+of pants, allowing disks and annuli for the small cases.
+
+For the product of a disk with a circle, write the disk as a
+rectangle and use $(x,s,v)\mapsto(x,-s,-v)$, with $|s|\le1$ and $v$ modulo two.
+The quotient in the last two coordinates is a disk branched at
+two points, by the diamond coordinates of Lemma~\ref{draw} with
+$r=|s|$ and representatives $s\ge0$. Taking the product with the
+$x$ interval gives a ball with two trivial strands. Remove two
+small invariant rectangular subdisks along the reflection axis
+with disjoint $x$ intervals, times the circle. Downstairs this
+removes two such balls along the two strands. The three remaining
+pairs of arcs give the connector of Figure~\ref{connector}.
+In particular the annulus above a twice-marked end disk has
+core the circle fibre. Each boundary involution is negation in
+centred product coordinates. The same construction with one hole
+gives the annular product, which can be absorbed in an edge.
+
+In the product model take coherent oriented section curves
+$d_1,d_2,d_3$ and a common fibre $f$. Thus $\sum d_i=0$.
+Choose the sense of $f$ so that a box of slope $p_i/q_i$ kills
+$q_i d_i+p_i f$. This works at all three slots. Indeed the horizontal
+bridge lifts to a section and the vertical bridge to a fibre,
+and all three charts are read from the incoming boxes, with the
+same boundary orientation reversal. Simultaneous reversal of the
+two curves on a torus changes no slope.
+
+For clarity, the relation matrix after eliminating $d_3$, with
+meridians as columns, is
+\[
+ R=\begin{pmatrix}q_1&0&-q_3\\0&q_2&-q_3\\p_1&p_2&p_3\end{pmatrix},
+ \qquad
+ \xi=(-p_1q_2,-q_1p_2,q_1q_2).
+\]
+Its determinant is the signed expression in \eqref{det}. If some third cap makes
+it a unit, the first two columns freely generate $\ker\xi$ and
+$\xi$ identifies the quotient with $\Z$, since
+$\xi R=(0,0,\det R)$. On a new cap of slope $p/q$ the value is
+$q(p_1q_2+q_1p_2)+p q_1q_2$. This recovers the horizontal sum
+and numerator pairing without a determinant formula for covers.
+The same presentation with $\sum d_i=0$ for any number of
+slots gives homology order $|Q\sum p_i/q_i|$ for nonzero
+denominators, justifying the Euler number used above.
+
+A solid torus supplies a rational box. For every other gluing
+compose the reference reflection with our affine lifts of turns
+and twists. They realize every determinant-minus-one matrix since
+the orientation-preserving generators give $\SL$ and one can
+choose either lift. Torus maps with the same homology action are
+isotopic, so choosing the equivariant representative preserves
+the manifold. The boundary maps descend to the very words used in
+Lemma~\ref{draw}. Joining punctured balls along a tree gives $S^3$
+by filling from the leaves. The branch locus is therefore an
+arborescent link, and determinant one makes it a knot. Connected
+sums downstairs realize connected sums upstairs, since a ball
+meeting a strand in a trivial arc has branched cover a ball.
 
 \begin{proof}[Proof of Theorem~\ref{proper}]
 Use such a presentation. Equation~\eqref{compare} proves integrality
@@ -1152,8 +1348,10 @@ $m=x+y\ge2$. Thus both are leaves, with
 $(b^2-1)(c^2-1)=24$, giving $2,3$ in some order. Now $l_v=0$
 forces $a=1$.
 
-Both capped knots are unknots, so the
-filling cores lie in $S^3$. Each exterior consists of two solid tori
+By the shifts of Section~\ref{rational}, the slopes at each end
+are $-t/2,t/3,0$ for $t=\pm1$, with the last slot facing the cut.
+Both capped knots are unknots, so the filling cores lie in $S^3$.
+Each exterior consists of two solid tori
 meeting in an annulus of winding numbers two and three. The filling
 has distance one from the fibre and extends the fibration over a
 regular fibre. The core is isotopic to a regular fibre on the
@@ -1195,6 +1393,12 @@ $\kk=288n$ and $\Li=n$.
 
 In the cover each $X$ is a trefoil exterior with meridian the
 denominator cap slope, as in the proof of Theorem~\ref{proper}.
+One can check the slopes for both hands explicitly. The matrix
+$T_0^{-6t}S_0$ sends the column $(6,-t)\tr$, the cap $e_1$ and the
+regular fibre $e_2$ to $(-t,0)\tr,(0,-1)\tr,(1,-6t)\tr$
+respectively. Thus the meridian of the filled core is vertical
+and has distance one from the fibre.
+
 The twice-marked side disk lifts to an annulus. To identify its
 core, cap the side pair by a trivial arc in the denominator
 filling. Its bridge disk lifts to a meridian disk of the filling
@@ -1257,16 +1461,18 @@ references, writing the manuscript, producing the diagrams, and
 writing and running the computational tests and Lean proofs.
 This unsigned draft makes no claim of independent human verification.
 
-The accompanying Lean files check the algebra of the cut, the
-arithmetic of shortening marked gluing words, the triple estimates
-from local coefficient data, and the assembly of bounded words for
-whole trees. They include the classification at level one and the
-two stability inequalities. They also check the calibration in
-Sections~\ref{top} and \ref{graph} given the indicated surgery and
-diagrammatic inputs. The identification with knots and manifolds,
-including the isotopies, is a mathematical argument in the text.
-The file \texttt{papers/VERIFICATION.md} lists the formal statements,
-their hypotheses and the checks on examples.
+The Lean files check the cut calculation, the local estimates,
+the assembly of bounded gluing words and the level-one and stability
+bounds. They check the maps on the pillowcase quotient, including
+the inverse family, the estimates across the folds and the diamond
+coordinates of the disk.
+For the covers they check the connector homology and peripheral bases,
+the integral congruence, the comparison of two fillings and the
+wheel contractions. The identification of these models with knots,
+surfaces and manifolds, the use of the cited topological invariant
+formulas and the realization of graph homology spheres are paper
+arguments. The file \texttt{papers/VERIFICATION.md} lists the formal
+statements, their inputs and the checks on examples.
 
 \begin{thebibliography}{LPZ}
 \bibitem[AKS]{floer}

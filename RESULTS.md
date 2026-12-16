@@ -65,11 +65,16 @@ also give \(\kappa\ge48\) for nontrivial determinant-one examples.
 A sum over paths controls the length of the edge maps in the
 Conway tree. [Direct bracket checks](scripts/jones-crossing-bound.py)
 test the reconstruction. [Lean](papers/VERIFICATION.md) checks the
-cut and triple calculations, [assembly of bounded marked words](Proofs/ConwayAssembly.lean),
-the tree inequalities and level-one shapes, and the surgery and
-[LMO calibrations](Proofs/SeifertCalibration.lean) under explicit inputs.
-The identifications with actual diagrams and manifolds remain paper
-arguments. [Exact calculations](scripts/jones-conway-splice.py)
+cut, triple estimates, [bounded words](Proofs/ConwayAssembly.lean),
+[marked boundary maps](Proofs/ConwayWordPath.lean), [continuity across the
+folds](Proofs/ConwayContinuity.lean), [disk coordinates](Proofs/ConwayDisk.lean), tree inequalities
+and level-one shapes. It also checks the [connector homology](Proofs/ConwayPants.lean),
+[comparison of two fillings](Proofs/ConwayTwoFillings.lean) and
+[wheel contractions](Proofs/SeifertTensor.lean). The models use explicit
+geometric and invariant inputs. The identifications with actual knots
+and manifolds are paper arguments.
+
+[Exact calculations](scripts/jones-conway-splice.py)
 also check the four-fibre splice. Extensions give
 [at most two Jones-one rational fillings, with a precise exception](notes/jones-rational-fillings.md),
 and [detection with knotted parallel strands](notes/jones-parallel-curvature.md)
