@@ -698,6 +698,25 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Periods.diagram_cyclic
 #print axioms Periods.unit_columns
 #print axioms Periods.unit_exact
+#print axioms Periods.Weight.ofPaths_loop
+#print axioms Periods.Small.read_path
+#print axioms Periods.Small.read_tail
+#print axioms Periods.Small.closed
+#print axioms Periods.short_paths
+#print axioms Periods.Small.accumulated
+#print axioms Periods.Small.recover
+#print axioms Periods.Small.all_characters
+#print axioms Periods.integral_map
+#print axioms Periods.Traces.map
+#print axioms Periods.class_onto
+#print axioms Periods.evaluate_class
+#print axioms Periods.evaluate_map
+#print axioms Periods.same_evaluation
+#print axioms Periods.Small.all_evaluations
+#print axioms Periods.Profile.cyclic
+#print axioms Periods.Generates.cyclic
+#print axioms Periods.Cyclic.generator
+#print axioms Periods.Cyclic.abelianization
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

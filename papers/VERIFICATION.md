@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 690 geometric declarations. The report is
+The same axiom check covers 709 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -823,8 +823,21 @@ identifies that kernel with the kernel of multiplication by the
 oriented state sum at −1. In the unit case both columns are
 automatically primitive and `unit_exact` proves that every closed
 additive cocycle on the constructed branched cover has a potential.
-The converse passage from arbitrary fundamental group characters
-to cocycles is needed to deduce the abelianization from this calculation.
+## Comparison with the abelianized fundamental group
+
+[`Small.all_characters`](../topology/ArborescentTopology/AllCharacters.lean)
+represents every character by a cocycle on a path-connected, locally
+path-connected space in which sufficiently small based loops contract
+in the ambient space. It constructs increments from
+[paths between arbitrary endpoints](../topology/ArborescentTopology/LoopValue.lean),
+proves that they [locally admit potentials](../topology/ArborescentTopology/SmallLoops.lean),
+and uses Mathlib subpaths to recover the character by integration.
+[Change of coefficients](../topology/ArborescentTopology/PeriodChange.lean)
+commutes with this comparison. [`Cyclic.abelianization`](../topology/ArborescentTopology/CyclicFirst.lean)
+applies it to the universal abelian quotient of Mathlib's fundamental
+group and constructs an isomorphism with `ZMod n.natAbs`, including
+the infinite cyclic case at zero. Applying the comparison requires
+verification of the local topological hypotheses on the sewn covers.
 
 ## Where the mathematical argument enters
 
