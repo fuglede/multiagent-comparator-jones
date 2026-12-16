@@ -9,3 +9,5 @@ import ArborescentTopology.Intervals
 import ArborescentTopology.Paste
 import ArborescentTopology.Straighten
 import ArborescentTopology.RationalClosure
+import ArborescentTopology.Swap
+import ArborescentTopology.Placed

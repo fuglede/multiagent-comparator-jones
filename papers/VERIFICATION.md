@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 133 geometric declarations. The report is
+The same axiom check covers 148 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -253,6 +253,22 @@ and maps. The namespace is still `Jones.Arborescent.Pillow.Geometry`.
 The polynomial input is still computed by the expression bracket. The
 proof assumes no general recognition or rational classification theorem.
 It does not establish Jones invariance for arbitrary diagrams.
+
+## Keeping track of translations
+
+For any two subsets of the ball, [`Three.transfer`](../topology/ArborescentTopology/Transfer.lean)
+moves an affine operation \(g\) across the gluing by the map \(Jg^{-1}J\).
+A right shear of exponent \(n\) becomes a left shear with offset
+\((0,-n)\). For \(n=1\) the two shears send the origin to different
+marked values. [`Three.numerator_swap`](../topology/ArborescentTopology/Swap.lean)
+exchanges the balls by an ambient isotopy.
+
+[`Placed`](../topology/ArborescentTopology/Placed.lean) retains arbitrary
+integral offsets. Its `move_iff` proves that every elementary `Move`
+preserves the full set of possible placements. The `AllClosures` lemmas
+prove the swap, cap, turn and signed twist steps for these choices.
+The operation at a sum is a parameter in these statements. The proof
+does not identify the two shears as marked maps.
 
 ## Where the mathematical argument enters
 

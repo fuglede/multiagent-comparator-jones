@@ -141,6 +141,21 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Three.unit_closure
 #print axioms Three.rational_determinant
 #print axioms Three.rational_jones_one
+#print axioms marking_path
+#print axioms Three.transfer
+#print axioms Three.transfer_shear
+#print axioms Three.transferred_origin
+#print axioms Three.exchange_hem
+#print axioms Three.numerator_swap
+#print axioms Placed.exists_input
+#print axioms Placed.translate
+#print axioms Placed.rational_iff
+#print axioms Placed.move_iff
+#print axioms Three.AllClosures.swap
+#print axioms Three.AllClosures.cap
+#print axioms Three.AllClosures.turn
+#print axioms Three.AllClosures.twist
+#print axioms Three.all_rational
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
