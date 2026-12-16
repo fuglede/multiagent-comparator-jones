@@ -21,7 +21,7 @@ abbrev Round := {p : Space // squares p = 1}
 def scale (p : Space) (r : ℝ) : Space := ((p.1.1 / r, p.1.2 / r), p.2 / r)
 def radius (p : Space) : ℝ := Real.sqrt (squares p)
 
-private theorem squares_nonneg (p : Space) : 0 ≤ squares p :=
+theorem squares_nonneg (p : Space) : 0 ≤ squares p :=
   add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
 
 private theorem squares_pos (p : Pyramid) : 0 < squares p.val := by
@@ -54,7 +54,7 @@ private theorem gauge_scale (p : Space) {r : ℝ} (h : 0 < r) :
     gauge (scale p r) = gauge p / r := by
   simp only [scale, gauge, abs_div, abs_of_pos h, max_div_div_right h.le, add_div]
 
-private theorem squares_scale (p : Space) (r : ℝ) :
+theorem squares_scale (p : Space) (r : ℝ) :
     squares (scale p r) = squares p / r ^ 2 := by
   simp only [scale, squares, div_pow, add_div]
 

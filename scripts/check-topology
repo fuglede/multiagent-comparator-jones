@@ -88,6 +88,29 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms drawing_steps
 #print axioms drawn_all
 #print axioms marked_bound
+#print axioms Ball.pt_quotient
+#print axioms Ball.pt_eq
+#print axioms Ball.boundary
+#print axioms Ball.act_continuous
+#print axioms Ball.extend
+#print axioms lines_sign
+#print axioms affine_lines
+#print axioms horizontal_lines
+#print axioms horizontal_embedding
+#print axioms affine_corners
+#print axioms Ball.Relative.symm
+#print axioms Ball.Relative.trans
+#print axioms Ball.mapped_relative
+#print axioms Ball.drawing_relative
+#print axioms Ball.read_word
+#print axioms Ball.rational_slope
+#print axioms Ball.equal_slope
+#print axioms Ball.pair_embedding
+#print axioms Ball.pair_range
+#print axioms Ball.pair_boundary
+#print axioms Ball.rational_arcs
+#print axioms Ball.slope_arcs
+#print axioms Ball.rational_move
 LEAN
 lake env lean -DwarningAsError=true "$audit" | tee .lake/topology-axioms.txt
 expected=$(grep -c '^#print axioms ' "$audit")

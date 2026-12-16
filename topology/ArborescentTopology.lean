@@ -5,3 +5,4 @@ import ArborescentTopology.FromJones
 import ArborescentTopology.Annuli
 import ArborescentTopology.Crossing
 import ArborescentTopology.Steps
+import ArborescentTopology.Intervals
