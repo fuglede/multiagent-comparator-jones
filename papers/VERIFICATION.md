@@ -52,6 +52,10 @@ require paper arguments.
   state sum gives determinant one. It gives the necessary tree
   condition for equality, the curvature gap for a nontrivial knot
   and \(2c\le63L\) for the tree level.
+* [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
+  gives the signed pretzel decomposition at either lower equality.
+  [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
+  gives a connected embedded remainder bounded by both deficits.
 * [`Redraw.diagram_bound`](../topology/ArborescentTopology/ForestDraw.lean)
   carries the reduction through the original embedded tangles. It
   bounds the sum of crossing ball counts of the capped pieces obtained
@@ -90,7 +94,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 543 geometric declarations. The report is
+The same axiom check covers 557 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -658,6 +662,33 @@ At curvature 48, `first_gap` gives a single signed pretzel up to ambient
 isotopy. [`ten_tiles`](../topology/ArborescentTopology/TenTiles.lean)
 gives both signs connected presentations and projections with ten
 crossings, determinant one and curvature 48.
+
+## Stability for the embedded remainder
+
+[`Trimming.reopen`](../topology/ArborescentTopology/OpenAgain.lean)
+holds a trivial strand aside when shortening a vertically closed piece.
+It then removes that strand at either end of the shortened tangle.
+This makes it possible to glue the shortened pieces together.
+The endpoint pairing test proves that a vertical sum is connected if
+and only if both capped sides are connected.
+
+[`Trim`](../topology/ArborescentTopology/CutTrees.lean) records two
+matching trees of actual vertical cuts. Each leaf keeps its ambient
+isotopy class or replaces a signed pretzel by an unknot. The index
+counts the replacements. [`Capped.trim`](../topology/ArborescentTopology/CombineCuts.lean)
+assembles one drawing with cost bounded by the score of the stripped
+forest. When nothing is removed we can take the original knot itself.
+
+[`stability`](../topology/ArborescentTopology/Stability.lean) gives an
+embedded circle \(J\), a Conway diagram for it, and both bounds
+\(4c(J)\le 5\kappa-24c(K)\) and \(4c(J)\le 5(\kappa-48L)\).
+Here \(L\) is the connected forest evaluation. `finite_remainders`
+gives finiteness up to ambient isotopy when either deficit is bounded.
+If no iterated vertical cut exposes a signed pretzel, including the
+uncut knot itself, `no_factor` gives \(28c(K)\le5\kappa\).
+The matching trees keep the parenthesization of the sums. Comparing
+arbitrary connected sum presentations still requires the corresponding
+topological arguments.
 
 ## Where the mathematical argument enters
 

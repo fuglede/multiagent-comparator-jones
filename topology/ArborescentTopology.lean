@@ -133,3 +133,7 @@ import ArborescentTopology.FiniteKnots
 import ArborescentTopology.Permute
 import ArborescentTopology.SignedFactors
 import ArborescentTopology.TenTiles
+import ArborescentTopology.OpenAgain
+import ArborescentTopology.CutTrees
+import ArborescentTopology.CombineCuts
+import ArborescentTopology.Stability

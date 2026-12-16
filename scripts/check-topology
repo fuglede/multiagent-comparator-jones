@@ -551,6 +551,20 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Extremal.equality
 #print axioms Extremal.first_gap
 #print axioms Extremal.ten_tiles
+#print axioms Trimming.reopen
+#print axioms Trimming.joint
+#print axioms Trimming.Cut.connected_iff
+#print axioms Trimming.Trim.index
+#print axioms Trimming.Trim.connected
+#print axioms Trimming.first_cut
+#print axioms Trimming.OpenResult.joined
+#print axioms Trimming.Capped.trim
+#print axioms Trimming.trim
+#print axioms Trimming.replacement
+#print axioms Trimming.realize
+#print axioms Trimming.stability
+#print axioms Trimming.no_factor
+#print axioms Trimming.finite_remainders
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
