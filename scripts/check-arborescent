@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 build=.lake/arborescent
 mkdir -p "$build/Proofs"
 export LEAN_PATH="$build"
-for module in ConwayWords ConwayEdge ConwayMarking TangleSecondOrder SeifertWheels SeifertCalibration ConwaySurgery ConwayVertex ConwayTree ConwayTriple ConwayConnector; do
+for module in ConwayWords ConwayEdge ConwayMarking TangleSecondOrder TangleRationalBound SeifertWheels SeifertCalibration ConwaySurgery ConwayVertex ConwayTree ConwayTriple ConwayConnector; do
     source="Proofs/$module.lean"
     out="$build/Proofs/$module.olean"
     rebuild=false
@@ -25,11 +25,20 @@ done
 audit="$build/PaperAudit.lean"
 cat > "$audit" <<'LEAN'
 import Proofs.ConwayMarking
+import Proofs.TangleRationalBound
 import Proofs.ConwaySurgery
 import Proofs.ConwayConnector
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
+#print axioms M.Word.cat_move
+#print axioms M.Word.rev_move
+#print axioms M.Word.congr_move
+#print axioms M.correct_marks
+#print axioms V.collar_edge
+#print axioms Jones.TL₂.SecondOrder.cut
+#print axioms Jones.TL₂.SecondOrder.cubic_step
+#print axioms Jones.TL₂.SecondOrder.small_triples
 #print axioms V.mark
 #print axioms V.shifted_connector
 #print axioms V.draw_edge

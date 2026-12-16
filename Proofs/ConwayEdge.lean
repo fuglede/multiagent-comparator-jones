@@ -115,25 +115,97 @@ theorem edge (g : M) (w w' : V) (k k' : Nat) (hd : g.det = 1)
   have z := a.cat b.rev
   rwa [cancel g B detB] at z
 
-/-- The four possible translations by half-periods, specified by their
-two coordinates. A final translation has no crossing cost. -/
+/-- Half-period coordinates are doubled integers. Translation parts are
+read modulo two. The input word and output word can move the origin. -/
+def plus (x y : V) : V := ⟨x.q+y.q,x.p+y.p⟩
+def modTwo (x y : V) := x.q%2 = y.q%2 ∧ x.p%2 = y.p%2
+
+theorem Word.unimodular (w : Word) : w.val.det = 1 := by
+  induction w with
+  | empty | S | T => decide
+  | cat x y i j => rw [val,det_mul,i,j]; decide
+  | rev w ih => simp only [val,det,inv] at *; grind
+
+/-- s and t are the actual displacements of the two generators.
+Any choices of lifts to integer pairs work. -/
+def Word.offset (s t : V) : Word → V
+  | .empty => ⟨0,0⟩
+  | .S => s
+  | .T => t
+  | .cat u v => plus (u.val.act (offset s t v)) (offset s t u)
+  | .rev u => (u.val.inv.act (offset s t u)).sign (-1)
+
+def Word.move (s t : V) (w : Word) (x : V) : V :=
+  plus (w.val.act x) (offset s t w)
+
+theorem Word.cat_move (s t : V) (u v : Word) (x : V) :
+    move s t (cat u v) x = move s t u (move s t v x) := by
+  apply V.eq <;> simp only [move,offset,val,mul,act,plus] <;> grind
+
+theorem Word.rev_move (s t : V) (w : Word) (x : V) :
+    move s t (rev w) (move s t w x) = x ∧ move s t w (move s t (rev w) x) = x := by
+  have h := unimodular w
+  unfold det at h
+  constructor <;> apply V.eq <;>
+    simp only [move,offset,val,inv,act,plus,V.sign] <;> grind
+
+theorem Word.congr_move (s t : V) (w : Word) {x y : V} (h : modTwo x y) :
+    modTwo (move s t w x) (move s t w y) := by
+  unfold modTwo at h
+  have a : x.q = y.q + 2*(x.q/2-y.q/2) := by omega
+  have b : x.p = y.p + 2*(x.p/2-y.p/2) := by omega
+  have aux (c d f : Int) :
+      (c*x.q+d*x.p+f)%2 = (c*y.q+d*y.p+f)%2 := by
+    have e : c*x.q+d*x.p+f = c*y.q+d*y.p+f + 2*(c*(x.q/2-y.q/2)+d*(x.p/2-y.p/2)) := by
+      conv => lhs; rw [a,b]
+      grind
+    omega
+  exact ⟨aux w.val.a w.val.b (offset s t w).q,aux w.val.c w.val.d (offset s t w).p⟩
+
 structure Marking where
   linearPart : M
-  offset : Bool × Bool
+  offset : V
+
+def Marking.move (g : Marking) (x : V) := plus (g.linearPart.act x) g.offset
 
 structure Drawing where
   word : Word
   halfTurn : Bool × Bool
 
-def Drawing.action (a : Drawing) : Marking := ⟨a.word.val, a.halfTurn⟩
+def bit (x : Bool) : Int := if x then 1 else 0
+def translation (v : Bool × Bool) : V := ⟨bit v.1,bit v.2⟩
 
-theorem marked_edge (g : Marking) (w w' : V) (k k' : Nat) (hd : g.linearPart.det = 1)
+def Drawing.move (s t : V) (d : Drawing) (x : V) :=
+  plus (Word.move s t d.word x) (translation d.halfTurn)
+
+/-- Exact equality of the linear lifts and agreement on every branch
+point. This retains the permutation, even if the replacement word
+alone moved the marked points differently from the given gluing. -/
+def Drawing.realizes (s t : V) (d : Drawing) (g : Marking) :=
+  d.word.val = g.linearPart ∧ ∀ x : V, modTwo (move s t d x) (g.move x)
+
+private theorem parity (a b : Int) :
+    ∃ r : Bool, ∀ z : Int, (z+a+bit r)%2 = (z+b)%2 := by
+  by_cases e : a%2 = b%2
+  · exact ⟨false,fun z => by simp [bit]; omega⟩
+  exact ⟨true,fun z => by simp [bit]; omega⟩
+
+theorem correct_marks (g : Marking) (s t : V) (w : Word) (e : w.val = g.linearPart) :
+    ∃ r, Drawing.realizes s t ⟨w,r⟩ g := by
+  obtain ⟨a,ha⟩ := parity (Word.offset s t w).q g.offset.q
+  obtain ⟨b,hb⟩ := parity (Word.offset s t w).p g.offset.p
+  refine ⟨(a,b),e,fun x => ?_⟩
+  simp only [modTwo,Drawing.move,Word.move,Marking.move,plus,translation,e]
+  exact ⟨ha _,hb _⟩
+
+theorem marked_edge (g : Marking) (s t w w' : V) (k k' : Nat) (hd : g.linearPart.det = 1)
     (hu : (g.linearPart.act w').Fits k) (hw : w.Fits k)
     (hu' : (g.linearPart.adj.act w).Fits k') (hw' : w'.Fits k')
     (unit : w'.pair (g.linearPart.adj.act w) = 1 ∨ w'.pair (g.linearPart.adj.act w) = -1) :
-    ∃ a : Drawing, a.action = g ∧ a.word.cost ≤ k+k' := by
+    ∃ a : Drawing, Drawing.realizes s t a g ∧ a.word.cost ≤ k+k' := by
   obtain ⟨z,hz,hcost⟩ := edge _ w w' k k' hd hu hw hu' hw' unit
-  exact ⟨⟨z,g.offset⟩,by simp [Drawing.action,hz],hcost⟩
+  obtain ⟨r,h⟩ := correct_marks g s t z hz
+  exact ⟨⟨z,r⟩,h,hcost⟩
 
 end M
 end Jones.Arborescent

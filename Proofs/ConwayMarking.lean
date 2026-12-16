@@ -212,14 +212,14 @@ theorem leaf (x y : V) (good : x.Good y) (hx : 2 ≤ x.q) (hu : UnitVal (x.pair 
 
 /-- Two local slot certificates suffice for an internal marked edge.
 Only projective (sign-ambiguous) equality is needed at either end. -/
-theorem draw_edge (g : M.Marking) (x w x' w' : V) (hd : g.linearPart.det = 1)
+theorem draw_edge (g : M.Marking) (s t x w x' w' : V) (hd : g.linearPart.det = 1)
     (hx : 0 ≤ x.q) (hx' : 0 ≤ x'.q)
     (h : x.Good w) (h' : x'.Good w') (unit : UnitVal (x'.pair w'))
     (e : g.linearPart.act w' = x ∨ g.linearPart.act w' = x.sign (-1))
     (e' : g.linearPart.adj.act w = x' ∨ g.linearPart.adj.act w = x'.sign (-1)) :
-    ∃ d : M.Drawing, d.action = g ∧
+    ∃ d : M.Drawing, M.Drawing.realizes s t d g ∧
       d.word.cost ≤ (max x.q w.q).toNat + (max x'.q w'.q).toNat := by
-  apply M.marked_edge g w w' _ _ hd
+  apply M.marked_edge g s t w w' _ _ hd
   · rw [Int.toNat_of_nonneg (by omega)]
     rcases e with t|t
     · rw [t]; exact h.1
@@ -233,5 +233,32 @@ theorem draw_edge (g : M.Marking) (x w x' w' : V) (hd : g.linearPart.det = 1)
   · rw [Int.toNat_of_nonneg (by omega)]
     exact h'.2.1
   · rcases e' with t|t <;> rw [t] <;> simp only [UnitVal,pair,sign] at * <;> grind
+
+def Projective (x y : V) := x = y ∨ x = y.sign (-1)
+
+theorem Projective.shift_both {x y : V} (h : Projective x y) (k : Int) :
+    Projective (x.shift k) (y.shift k) := by
+  rcases h with rfl|e
+  · exact .inl rfl
+  · right
+    rw [e]
+    apply eq <;> simp only [shift,sign] <;> grind
+
+/-- Feed the two locally normalized slots into the edge theorem. The
+translation is the actual one after inserting the twists, whatever
+their sides. No equality of the old and new offsets is required. -/
+theorem collar_edge (s t r : V) (g : M) (x w x' w' : V) (a b : Int)
+    (hd : g.det = 1) (hx : 0 ≤ x.q) (hx' : 0 ≤ x'.q)
+    (h : (x.shift a).Good (w.shift (-a)))
+    (h' : (x'.shift b).Good (w'.shift (-b)))
+    (unit : UnitVal (x'.pair w'))
+    (e : Projective (g.act w') x) (e' : Projective (g.adj.act w) x') :
+    let G := ((M.twist a).mul g).mul (M.twist b)
+    ∃ d : M.Drawing, M.Drawing.realizes s t d ⟨G,r⟩ ∧
+      d.word.cost ≤ (max x.q w.q).toNat + (max x'.q w'.q).toNat := by
+  obtain ⟨p,q,u⟩ := M.remark g w w' a b
+  exact draw_edge ⟨_,r⟩ s t (x.shift a) (w.shift (-a)) (x'.shift b) (w'.shift (-b))
+    (u.trans hd) hx hx' h h' (by rwa [pair_shift])
+    (p.symm ▸ e.shift_both a) (q.symm ▸ e'.shift_both b)
 
 end Jones.Arborescent.V
