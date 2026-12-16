@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Check only the standalone Lean files supporting this manuscript.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+build=.lake/arborescent
+mkdir -p "$build/Proofs"
+export LEAN_PATH="$build"
+for module in ConwayWords ConwayEdge ConwayMarking; do
+    echo "Checking Proofs.$module"
+    lean -DwarningAsError=true -o "$build/Proofs/$module.olean" "Proofs/$module.lean"
+done
+audit="$build/PaperAudit.lean"
+cat > "$audit" <<'LEAN'
+import Proofs.ConwayMarking
+open Jones.Arborescent
+#print axioms M.short
+#print axioms M.remark
+#print axioms V.mark
+#print axioms V.shifted_connector
+#print axioms V.draw_edge
+#print axioms V.leaf
+LEAN
+lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
+if grep -Eq 'sorryAx|ofReduceBool|admitAx' "$build/axioms.txt"; then
+    echo "Unexpected proof dependency" >&2
+    exit 1
+fi
