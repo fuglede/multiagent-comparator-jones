@@ -7,3 +7,5 @@ import ArborescentTopology.Crossing
 import ArborescentTopology.Steps
 import ArborescentTopology.Intervals
 import ArborescentTopology.Paste
+import ArborescentTopology.Straighten
+import ArborescentTopology.RationalClosure

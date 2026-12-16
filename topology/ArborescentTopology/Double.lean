@@ -59,7 +59,7 @@ private theorem coord_eq {u v : I} (h : coord u = coord v) : u = v := by
 theorem height_nonneg (u v : I) : 0 ≤ height u v :=
   sub_nonneg.mpr (max_le (coord_bound u) (coord_bound v))
 
-private theorem abs_coord_eq (u : I) : |coord u| = 1 ↔ (u : ℝ) = 0 ∨ (u : ℝ) = 1 := by
+theorem abs_coord_eq (u : I) : |coord u| = 1 ↔ (u : ℝ) = 0 ∨ (u : ℝ) = 1 := by
   unfold coord
   rw [abs_eq (by exact zero_le_one : (0 : ℝ) ≤ 1)]
   constructor <;> rintro (h | h) <;> [right; left; right; left] <;> linarith

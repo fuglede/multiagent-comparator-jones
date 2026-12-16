@@ -5,10 +5,17 @@
 **Lean proves detection, the drawing bounds, and finiteness for
 explicit combinatorial models.** It also proves the marked sphere,
 local crossings and collar replacements in Lemma 5.1 using Mathlib.
+For closures of two rational inputs the conclusion now reaches an
+ambient isotopy to the great circle in the round three-sphere.
 It does not yet prove Theorems A–D
 as statements about ambient isotopy classes or homeomorphism classes.
 The distinction is in the types of the conclusions.
 
+* [`Three.rational_jones_one`](../topology/ArborescentTopology/RationalClosure.lean)
+  takes the same coefficient equality as `Raw.Moves.jones_one` below
+  and requires both expressions to be rational boxes. Its target is an
+  isotopy of the round three-sphere. In fact `Three.rational_determinant`
+  needs only the matching coefficient expansion and \(V(-1)=\pm1\).
 * [`Raw.Moves.jones_one`](../Proofs/ConwayCircle.lean) starts with
   two expressions, a framing integer and coefficientwise equality to 1.
   Its output is a derivation ending at the crossingless circle.
@@ -50,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 80 geometric declarations. The report is
+The same axiom check covers 133 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -205,6 +212,48 @@ Every space carries its Mathlib topology.
    [`from_jones`](../topology/ArborescentTopology/FromJones.lean) applies
    the construction to the picture and its reduced remainder.
 
+## Rational tangles and their closures
+
+The proof of the rational base case constructs all the following spaces
+and maps. The namespace is still `Jones.Arborescent.Pillow.Geometry`.
+
+1. The [closed round three-ball](../topology/ArborescentTopology/Ball.lean)
+   uses radial coordinates with the marked boundary above. The
+   [horizontal matching](../topology/ArborescentTopology/Slope.lean)
+   is the projection of all horizontal lines through the integer lattice.
+   Push both intervals in to radius \(1/2\) and join their endpoints to
+   the boundary radially. [`Ball.rational_arcs`](../topology/ArborescentTopology/Intervals.lean)
+   proves that both intervals together embed, with exactly the four
+   marked endpoints on the boundary.
+2. [`Ball.rational`](../topology/ArborescentTopology/Rational.lean)
+   reads the original turns and signed twists of a rational expression.
+   [`Ball.mapped_relative`](../topology/ArborescentTopology/Relative.lean)
+   tapers the angular isotopy to the identity on the outer sphere.
+   Affine action sends the whole matching to the integral lines of
+   the specified slope. [`Ball.equal_slope`](../topology/ArborescentTopology/Rational.lean)
+   proves the sufficiency of equality up to sign by an ambient
+   isotopy fixing the entire boundary for every time.
+3. [`Three.hem_eq`](../topology/ArborescentTopology/Hemispheres.lean)
+   identifies exactly where the two balls meet in a polyhedral
+   [three-sphere](../topology/ArborescentTopology/ThreeSphere.lean).
+   The [pasting theorem](../topology/ArborescentTopology/Paste.lean)
+   checks compatible ambient motions there. The second ball uses
+   [the reference reflection](../topology/ArborescentTopology/Pairing.lean)
+   \(J(u,v)=(1-u,v)\), producing the sign in the numerator pairing.
+4. [`linear_path`](../topology/ArborescentTopology/Linear.lean)
+   constructs an isotopy from the identity to each determinant-one
+   linear boundary map. Here marks can move. A unit pair of directions
+   thus reduces to [the horizontal and vertical matchings](../topology/ArborescentTopology/Standard.lean).
+   [`Three.round_reference`](../topology/ArborescentTopology/Straighten.lean)
+   straightens their closure to the round equator. The final conclusion
+   [`Three.Unknotted`](../topology/ArborescentTopology/RationalClosure.lean)
+   requires a jointly continuous family of homeomorphisms and inverses
+   starting at the identity and carrying the subset to that circle.
+
+The polynomial input is still computed by the expression bracket. The
+proof assumes no general recognition or rational classification theorem.
+It does not establish Jones invariance for arbitrary diagrams.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -223,7 +272,8 @@ Every space carries its Mathlib topology.
   of each turn, and agrees with the recharted gluing on the full quotient.
   This step uses the shortening construction in `Assembly.Edge.draw`.
 * To turn the local costs into a global crossing bound one still
-  needs a realization of the connector and leaf tangles in balls,
+  needs a realization of the connectors and their attachments to the
+  rational tangles in balls,
   identification of the collared gluing with the input knot, and a
   projection that introduces no additional crossings. The gluing
   theorem quantifies over the outer pieces and their attaching maps.
