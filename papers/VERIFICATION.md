@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 622 geometric declarations. The report is
+The same axiom check covers 636 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -759,6 +759,22 @@ uses the fact that a nonempty clopen subset of the total space maps
 onto the connected base and hence contains every singleton fiber.
 These constructions do not yet prove the manifold charts, uniqueness
 of the branched cover or the filling orders in homology.
+
+## Additive periods and the fundamental group
+
+A [cocycle](../topology/ArborescentTopology/Cochains.lean) with values
+in any abelian group assigns increments near the diagonal, locally
+given by differences of a function. These increments define the
+[topology](../topology/ArborescentTopology/SheetSpace.lean) on a
+[translation cover](../topology/ArborescentTopology/SheetCover.lean).
+A continuous section is equivalent to a global potential.
+[`Periods.integral`](../topology/ArborescentTopology/Integrals.lean)
+uses Mathlib monodromy to integrate the cocycle on path homotopy
+classes. Homotopy lifting supplies a potential on a contractible domain.
+[`Periods.same_character`](../topology/ArborescentTopology/ZeroPeriods.lean)
+shows that on path-connected, locally path-connected spaces, two
+cocycles give the same homomorphism on Mathlib's fundamental group
+exactly when their difference has a global potential.
 
 ## Where the mathematical argument enters
 

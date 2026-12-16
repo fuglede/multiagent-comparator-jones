@@ -630,6 +630,20 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Branched.Piece.diagram
 #print axioms Branched.closure_connected
 #print axioms Branched.constructed
+#print axioms Periods.Closed.pullback
+#print axioms Periods.Potential.unique
+#print axioms Periods.Sheet.potential
+#print axioms Periods.Sheet.cover
+#print axioms Periods.Closed.contract
+#print axioms Periods.Closed.path
+#print axioms Periods.integral_trans
+#print axioms Periods.integral_pull
+#print axioms Periods.integral_sub
+#print axioms Periods.character
+#print axioms Periods.Exact.vanish
+#print axioms Periods.exact_of_zero
+#print axioms Periods.exact_iff
+#print axioms Periods.same_character
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

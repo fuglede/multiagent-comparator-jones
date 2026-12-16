@@ -155,3 +155,9 @@ import ArborescentTopology.AnnularPort
 import ArborescentTopology.AnnularJoin
 import ArborescentTopology.ConnectedCover
 import ArborescentTopology.AllCovers
+import ArborescentTopology.LiftImports
+import ArborescentTopology.Cochains
+import ArborescentTopology.SheetSpace
+import ArborescentTopology.SheetCover
+import ArborescentTopology.Integrals
+import ArborescentTopology.ZeroPeriods
