@@ -221,3 +221,8 @@ import ArborescentTopology.AxisNeighborhood
 import ArborescentTopology.LocalPeriod
 import ArborescentTopology.BranchPeriod
 import ArborescentTopology.CoverComparison
+import ArborescentTopology.FiniteCovers
+import ArborescentTopology.DoubleDisk
+import ArborescentTopology.DoubleSphere
+import ArborescentTopology.UnknotCover
+import ArborescentTopology.ZeroCover

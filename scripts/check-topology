@@ -883,6 +883,36 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Comparison.lift_pair
 #print axioms Comparison.presented
 #print axioms Comparison.isotopic
+#print axioms Comparison.Sample.manifold
+#print axioms Comparison.finite_of_ambient
+#print axioms Comparison.finite_curvature
+#print axioms Comparison.finite_jets
+#print axioms Comparison.finite_connected
+#print axioms Comparison.angle_pair
+#print axioms Comparison.angle_onto
+#print axioms Comparison.radialDisk_onto
+#print axioms Comparison.radialDisk_eq
+#print axioms Comparison.double_apply
+#print axioms Comparison.double_continuous
+#print axioms Comparison.double_onto
+#print axioms Comparison.double_norm
+#print axioms Comparison.double_eq
+#print axioms Comparison.ProductSphere.equal
+#print axioms Comparison.ProductSphere.equator
+#print axioms Comparison.ProductSphere.project_continuous
+#print axioms Comparison.ProductSphere.project_onto
+#print axioms Comparison.ProductSphere.project_orbit
+#print axioms Comparison.ProductSphere.fixed_iff
+#print axioms Comparison.ProductSphere.cover
+#print axioms Comparison.ProductSphere.tube_embedding
+#print axioms Comparison.ProductSphere.tube_inside
+#print axioms Comparison.ProductSphere.solid_axis
+#print axioms Comparison.ProductSphere.standard
+#print axioms Comparison.sphere_of_unknot
+#print axioms Comparison.sphere_of_one
+#print axioms Comparison.trivial_of_zero
+#print axioms Comparison.sphere_of_zero
+#print axioms Comparison.zero_cover
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 875 geometric declarations. The report is
+The same axiom check covers 905 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -959,6 +959,21 @@ deduces uniqueness over the round three-sphere and lifts homeomorphisms
 of pairs. In particular any two presentations of ambient isotopic
 links give homeomorphic total spaces. This proof includes disconnected
 branch sets and requires no primitivity assumption.
+
+[FiniteCovers](../topology/ArborescentTopology/FiniteCovers.lean)
+constructs finite sets of diagram representatives for bounded curvature
+or fixed Taylor coefficients under the unit condition, and for bounded
+connected tensor evaluation of a traced forest. Their closed three-manifolds
+exhaust the corresponding standard covers up to homeomorphism.
+[DoubleSphere](../topology/ArborescentTopology/DoubleSphere.lean) and
+[UnknotCover](../topology/ArborescentTopology/UnknotCover.lean) construct
+the cover of the great circle by doubling the angle in one of two disks
+whose product has boundary a three-sphere.
+[ZeroCover](../topology/ArborescentTopology/ZeroCover.lean) proves that
+every such cover is homeomorphic to the round three-sphere if the
+connected tensor evaluation vanishes, or if the oriented state sum of
+a connected presentation is one. The tensor evaluation here is still
+attached to a traced forest.
 
 ## Where the mathematical argument enters
 
