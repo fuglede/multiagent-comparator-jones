@@ -10,6 +10,7 @@ modules=(
     SeifertWheels SeifertCalibration ConwaySurgery ConwayVertex ConwayTree
     ConwayTriple ConwayConnector ConwayJets ConwayClosure ConwayExceptional
     ConwayAssembly ConwayStability
+    SeifertTensor
 )
 for module in "${modules[@]}"; do
     source="Proofs/$module.lean"
@@ -38,6 +39,7 @@ import Proofs.ConwayClosure
 import Proofs.ConwayExceptional
 import Proofs.ConwayAssembly
 import Proofs.ConwayStability
+import Proofs.SeifertTensor
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
@@ -100,6 +102,15 @@ open Jones.Arborescent
 #print axioms Stability.split
 #print axioms Stability.remainder
 #print axioms Stability.deficits
+#print axioms LMO.Tensor.antisymmetry
+#print axioms LMO.Tensor.jacobi
+#print axioms LMO.Tensor.trace_two
+#print axioms LMO.Tensor.trace_four
+#print axioms LMO.Tensor.contractions
+#print axioms LMO.Tensor.constants
+#print axioms LMO.Tensor.direct
+#print axioms LMO.Tensor.seifert
+#print axioms LMO.Tensor.splice
 LEAN
 lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
 expected=$(grep -c '^#print axioms ' "$audit")
