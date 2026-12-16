@@ -6,10 +6,15 @@
 of two arbitrary Conway expressions whose normalized bracket equals 1.**
 The inputs allow sums at any depth. The conclusion is an isotopy of
 the round three-sphere to a great circle. The identification of the
-expression bracket with a knot invariant, the global drawing bounds
+state sum with an ambient knot invariant, the global drawing bounds
 for minimum crossing number and the manifold statements of Theorems
 A–D still require paper arguments.
 
+* [`Diagram.jones_one`](../topology/ArborescentTopology/StateSum.lean)
+  starts from the Kauffman state sum of crossing balls, using actual
+  connected components of subsets of the round three-sphere. It works
+  with any integer framing. `Diagram.nontrivial_gap` gives the curvature
+  bound from these coefficients and the determinant condition.
 * [`Three.arborescent_jones_one`](../topology/ArborescentTopology/Detection.lean)
   takes coefficientwise equality to 1, a framing integer and two
   [placements](../topology/ArborescentTopology/Placed.lean). It uses
@@ -65,7 +70,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 301 geometric declarations. The report is
+The same axiom check covers 313 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -388,14 +393,28 @@ counts the components of the reflected closure in the round three-sphere.
 Besides the internal components, there are two for equal matchings and
 one for opposite matchings.
 
+## From all smoothings to the bracket
+
+A [state](../topology/ArborescentTopology/States.lean) chooses one of
+the two planar matchings independently at every crossing. Lean proves
+that there are \(2^c\) choices for \(c\) crossing balls and that the
+resolved diagram has no crossing balls. The [state sum](../topology/ArborescentTopology/StateSum.lean)
+uses only these choices, their local powers of \(A\), and the number
+of connected components of the smoothed subset in the round sphere.
+Each component after the first supplies a factor \(-A^2-A^{-2}\).
+[`open_expansion`](../topology/ArborescentTopology/OpenStates.lean)
+proves the two open channels by testing against arbitrary integer
+functions on exponents. `stateSum_coeff` and `normalized_coeff` identify
+every coefficient of the closed sum before and after the framing shift.
+In particular, `monomial_detection` uses no normalization.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
 
-* The paper relates a geometric tangle diagram to the two matching
-  states, the actual writhe and the normalized Jones polynomial.
-  The ambient detection theorem starts with the expression bracket.
-  Its implication goes from coefficients to isotopy. The converse in
+* The choice of oriented writhe and Jones invariance under changes
+  of diagram require further arguments. The detection result goes
+  from state-sum coefficients to isotopy. The converse in
   `Moves.exact_result` starts with a move derivation, so it does not
   provide invariance under arbitrary ambient isotopies.
 
