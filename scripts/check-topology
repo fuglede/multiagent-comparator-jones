@@ -111,6 +111,18 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Ball.rational_arcs
 #print axioms Ball.slope_arcs
 #print axioms Ball.rational_move
+#print axioms Three.round_iff
+#print axioms Three.round
+#print axioms Three.round_equator
+#print axioms Three.Measure.lift
+#print axioms Three.hem_embedding
+#print axioms Three.hem_eq
+#print axioms Three.stitch_quotient
+#print axioms Ambient.transport
+#print axioms Three.paste_hem
+#print axioms Three.together
+#print axioms Three.link_motion
+#print axioms Three.link_relative
 LEAN
 lake env lean -DwarningAsError=true "$audit" | tee .lake/topology-axioms.txt
 expected=$(grep -c '^#print axioms ' "$audit")
