@@ -126,3 +126,7 @@ import ArborescentTopology.BudgetClose
 import ArborescentTopology.JoinClosures
 import ArborescentTopology.Whole
 import ArborescentTopology.ProjectionTheorem
+import ArborescentTopology.FiniteOrbit
+import ArborescentTopology.FiniteCaps
+import ArborescentTopology.FinitePictures
+import ArborescentTopology.FiniteKnots

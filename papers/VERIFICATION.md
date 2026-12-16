@@ -90,7 +90,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 520 geometric declarations. The report is
+The same axiom check covers 532 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -616,6 +616,28 @@ does not require a separate crossing-number theorem for arbitrary
 connected sums. [`trace_projection` and `reduction_bound`](../topology/ArborescentTopology/ProjectionTheorem.lean)
 pass to a regular projection in the round sphere and then to the
 minimum. The deficit bounds here concern the remaining drawing words.
+
+## Finiteness of the knot classes
+
+Even with a fixed tile count there can be arbitrarily many changes
+of marking, turns, and sums with a zero-tile diagram.
+[FiniteOrbit](../topology/ArborescentTopology/FiniteOrbit.lean)
+reduces the action of the turns and translations to a finite orbit.
+For an open tangle without a closed component,
+[FinitePictures](../topology/ArborescentTopology/FinitePictures.lean)
+reduces the zero-tile case to a horizontal or vertical pair.
+A vertical pair can cap one end of the other tangle. After rotation
+only one strand carries the remaining tangle, and
+[`single_cap`](../topology/ArborescentTopology/FiniteCaps.lean)
+shows that further caps need no new representatives.
+
+[`Listing.finite_open` and `finite_closed`](../topology/ArborescentTopology/FiniteKnots.lean)
+then give finite sets of representatives up to relative and ambient
+isotopy, respectively. In particular `finite_curvature` covers the
+connected determinant-one presentations below any curvature bound.
+`finite_jets` fixes the constant, linear and quadratic terms of the
+formal Laurent expansion at −1. The proof allows negative exponents.
+`finite_level` also applies to a level bound with a certified cost.
 
 ## Where the mathematical argument enters
 
