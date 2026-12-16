@@ -3,7 +3,9 @@
 [Working draft](../output/pdf/jones-arborescent.pdf) · [Source](jones-arborescent.tex) · [Examples and PDF build](README.md)
 
 **Lean proves detection, the drawing bounds, and finiteness for
-explicit combinatorial models.** It does not yet prove Theorems A–D
+explicit combinatorial models.** It also proves the marked sphere,
+local crossings and collar replacements in Lemma 5.1 using Mathlib.
+It does not yet prove Theorems A–D
 as statements about ambient isotopy classes or homeomorphism classes.
 The distinction is in the types of the conclusions.
 
@@ -15,6 +17,10 @@ The distinction is in the types of the conclusions.
   the condition \(V(-1)=\pm1\). It returns a reduction trace, a marked
   picture, both score comparisons, the equality and level-one
   classifications, the drawing words and the remainder estimates.
+* [`Geometry.marked_bound`](../topology/ArborescentTopology/Steps.lean)
+  carries these data through actual homeomorphisms of the collared
+  spaces. It verifies one transverse crossing for each shear in the
+  chosen words. The total is a count of the local contributions.
 * [`Catalogue.finite_level`](../Proofs/ConwayForest.lean) and
   [`LMO.finite_connected`](../Proofs/ConwayConnected.lean) give a
   finite list of ordered marked forests for each sublevel set.
@@ -38,6 +44,14 @@ The allowed dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 In particular, `sorryAx` and additional postulates fail the check.
 The generated files are `.lake/arborescent/PaperAudit.lean` and
 `.lake/arborescent/axioms.txt`.
+
+Run `bash scripts/check-topology` from the same directory for the geometric
+proofs. This [second script](../scripts/check-topology) builds the
+[separate Lake package](../topology/lakefile.toml), which imports the
+original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
+to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
+The same axiom check covers 80 geometric declarations. The report is
+`topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
 Start by reading the definitions and the types of the statements above.
@@ -150,6 +164,47 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
 | Theorem D and Lemma 7.1 | [`LMO.Tensor.contractions`, `constants`, `seifert`, `splice`](../Proofs/SeifertTensor.lean), [`LMO.Params.universal`](../Proofs/SeifertWheels.lean), [`LMO.Params.normalized`](../Proofs/SeifertCalibration.lean) | Alternating tensors evaluate every matching of the relevant wheels. The connected projection gives both formulas. A second derivation of the Seifert constants uses two lens evaluations and one splice. |
 | Sections 3, 7 and 8 | [`Pants.cyclic`, `cap`, `exterior`, `join`](../Proofs/ConwayPants.lean), [`Sections.change`, `family`, `extremal`, `regular`, `trefoil`](../Proofs/ConwaySections.lean) | The meridian relations give an explicit integral quotient and the order relation for any further filling. Balanced twists put each signed exceptional triple in the displayed form and give the peripheral coordinates for either trefoil hand. |
 
+## The geometric part of Lemma 5.1
+
+The following statements live in `Jones.Arborescent.Pillow.Geometry`.
+Every space carries its Mathlib topology.
+
+1. [`projection` and `boundaryT2`](../topology/ArborescentTopology/Base.lean)
+   prove that the projection from the real plane is open and the quotient
+   is Hausdorff. The [two closed faces](../topology/ArborescentTopology/Faces.lean)
+   have exactly their perimeters in common. A [square bipyramid](../topology/ArborescentTopology/Double.lean)
+   and radial projection give [`sphere` and `sphere_mark`](../topology/ArborescentTopology/Sphere.lean),
+   a homeomorphism with \(x^2+y^2+z^2=1\) taking the four distinct
+   corners to \((\pm1/\sqrt{2},\pm1/\sqrt{2},0)\).
+2. [`drawing`](../topology/ArborescentTopology/Drawing.lean)
+   converts the distance estimates at the folds into a jointly
+   continuous family of homeomorphisms with jointly continuous inverses.
+   Its initial map is the given affine marking. The images of all
+   four corners are stationary.
+3. [`Patch.chart`](../topology/ArborescentTopology/Patch.lean)
+   identifies the closed region \(u\ge 1/3\) with the planar diamond.
+   [`Patch.ring_eq`](../topology/ArborescentTopology/Annuli.lean) describes
+   the fold using Mathlib's additive circle. The [ray extension](../topology/ArborescentTopology/Rays.lean)
+   gives [polar coordinates](../topology/ArborescentTopology/Polar.lean)
+   on the entire disk. [`Patch.ambient_ends`](../topology/ArborescentTopology/Ambient.lean)
+   identifies the terminal shear and its inverse with the two senses
+   of this ambient half twist.
+4. [`Patch.crossing_unique` and `Patch.linear_crossing`](../topology/ArborescentTopology/Crossing.lean)
+   compute the projection of two disjoint embedded arcs in the
+   cylinder. Their only double point occurs at time \(1/2\), with
+   slopes \(\pm4/3\) and heights \(\pm1/3\). [`Patch.single` and `word_steps`](../topology/ArborescentTopology/Steps.lean)
+   use these tracks in the cylinder homeomorphism and apply it to
+   the precise generators used by the word calculation.
+5. [`Gluing.reglue`](../topology/ArborescentTopology/Gluing.lean)
+   constructs a homeomorphism between the quotients glued at the
+   two ends of the isotopy. The [collar interpolation](../topology/ArborescentTopology/Cylinder.lean)
+   fixes both exterior pieces and the four connecting strands pointwise.
+   [`Box.simultaneous`](../topology/ArborescentTopology/Simultaneous.lean)
+   does this on any discrete family of collars. [`from_picture`](../topology/ArborescentTopology/Attachments.lean)
+   records every marked edge map and rational leaf meridian in order.
+   [`from_jones`](../topology/ArborescentTopology/FromJones.lean) applies
+   the construction to the picture and its reduced remainder.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -167,18 +222,14 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
   the two collars. It computes the translation, including the contribution
   of each turn, and agrees with the recharted gluing on the full quotient.
   This step uses the shortening construction in `Assembly.Edge.draw`.
-* The quotient identifies points related by a sign and even integral
-  translations. The model uses ordered rings with a choice of representatives
-  modulo two. For real coordinates one can use the integer part of half
-  the first coordinate. The relation `Near` uses pairs of representatives
-  within a given distance in the sup norm. Each letter of cost one
-  multiplies the bound by five, even across a fold. The forward and
-  inverse estimates descend without a continuous choice of lifts.
-  `Disk` uses twice the angular variable to avoid division. The paper
-  identifies the real quotient with the four-pointed sphere, extends
-  polar coordinates by rays inside the polygon and passes from the
-  boundary isotopy to gluing of tangle balls. General markings use the
-  pillowcase description in Farb–Margalit §2.2.5.
+* To turn the local costs into a global crossing bound one still
+  needs a realization of the connector and leaf tangles in balls,
+  identification of the collared gluing with the input knot, and a
+  projection that introduces no additional crossings. The gluing
+  theorem quantifies over the outer pieces and their attaching maps.
+  It does not identify those spaces with the pieces of the knot.
+  General markings still use the mapping class group description
+  in Farb–Margalit §2.2.5.
 * Lean now derives the curvature of a presentation from the source
   expression and its connected level from the tensor recursion.
   The paper identifies this latter evaluation with the connected LMO

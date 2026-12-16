@@ -83,6 +83,11 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Patch.disjoint_arcs
 #print axioms Patch.crossing_unique
 #print axioms Patch.linear_crossing
+#print axioms Patch.single
+#print axioms word_steps
+#print axioms drawing_steps
+#print axioms drawn_all
+#print axioms marked_bound
 LEAN
 lake env lean -DwarningAsError=true "$audit" | tee .lake/topology-axioms.txt
 expected=$(grep -c '^#print axioms ' "$audit")
