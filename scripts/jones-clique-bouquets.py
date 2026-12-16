@@ -5,9 +5,11 @@ from math import factorial
 from pathlib import Path
 from runpy import run_path
 
+nested = run_path(str(Path(__file__).with_name("jones-nested-cliques.py")))
+
 
 def blocks(n, edges, components):
-    """Recognize a connected tree of cliques of size at most four."""
+    """Recognize a connected tree of cliques."""
     ns = [set() for _ in range(n)]
     for i, j in edges:
         ns[i].add(j)
@@ -17,7 +19,7 @@ def blocks(n, edges, components):
     parts = set()
     for i, j in edges:
         group = (ns[i] & ns[j]) | {i, j}
-        if len(group) > 4 or any(not group-{k} <= ns[k] for k in group):
+        if any(not group-{k} <= ns[k] for k in group):
             return None
         parts.add(tuple(sorted(group)))
     # The incidence graph is connected, and is a tree precisely at equality.
@@ -50,28 +52,18 @@ def detect(info, neighbors, components):
     ns, parts = data
     x = [-d//2 for d in info["D"]]
     y = [len(row)-a for row, a in zip(ns, x)]
-    witness = None
-    for i, v in enumerate(y):
-        if v < 0:
-            witness = [i]
-            break
-        if v == 0:
-            tied = sorted(j for j in ns[i] if y[j] == 0)
-            ones = sorted(j for j in ns[i] if y[j] == 1)
-            if tied or len(ones) >= 2:
-                witness = [i]+(tied[:1] or ones[:2])
-                break
-    if witness:
-        return dict(result="Jones differs from one", positive_real_zero=witness)
+    result = nested["detect"](ns, parts, y, neighbors)
+    if "positive_real_zero" in result or any(len(g) > 4 for g in parts):
+        return result
     common = set(parts[0]).intersection(*parts[1:])
     if not common or not any(len(g) == 4 for g in parts):
-        return {}
+        return result
     center = min(common)
     private = [sorted(set(g)-{center}) for g in parts]
     orders = [loss(p, y, neighbors) for p in private]
     proof = dict(center=center, private=private, degree_losses=orders,
                  center_exponent=2*y[center])
-    result = dict(result="Jones differs from one", clique_bouquet=proof)
+    result.update(result="Jones differs from one", clique_bouquet=proof)
     total, active = sum(orders), 2*y[center]
     degree = 2*len(ns)-min(total, active)
     if total > active:
@@ -163,6 +155,8 @@ def check_diagrams(cycles):
             a, b = mul(a, v), mul(b, w)
         poly = divide(add(a, shift(b, 2*center)), {1: 1, 0: 1})
         assert poly != {0: 1}
+        if "lowest_degree" in proof:
+            assert (min(poly), poly[min(poly)]) == (proof["lowest_degree"], proof["lowest_coefficient"])
         if witness:
             assert proof["positive_real_zero"] == witness
             assert poly[max(poly)] < 0

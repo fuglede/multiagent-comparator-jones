@@ -203,6 +203,16 @@ zero on a [60-crossing diagram](scripts/jones-clique-bouquets.py)
 with \(V(e^h)=1-984h^5+O(h^6)\). [Lean](Proofs/JonesCliqueBouquets.lean)
 checks the numerical bounds and cases.
 
+For [trees of cliques](notes/jones-nested-cliques.md) with
+independent outside positives, a real-zero test and the lowest
+Jones term give detection for several families of nested
+supports. Clique size and depth of attachment are unbounded.
+The [forest extension](notes/jones-clique-support-forests.md)
+allows overlapping supports and gives the exact span \(31r-1\)
+on a chain of \(r\) four-cliques with \(41r+2\) crossings.
+The [checker](scripts/jones-nested-cliques.py) recovers both
+end terms independently by gluing two-by-two matrices.
+
 The [clique separator reduction](notes/jones-clique-separators.md)
 shows why, when the second and third coefficients vanish,
 at most one piece per connected interlacement summand can

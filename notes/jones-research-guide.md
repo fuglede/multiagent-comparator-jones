@@ -274,6 +274,9 @@ algebraic test still needs a tangle realizing it.
   mutually noninterlacing outside positives on clique supports.
   Combining it with the top powers gives detection whenever
   the cliques all meet at one vertex.
+  At the opposite end of the polynomial, [nested supports](jones-nested-cliques.md)
+  and [overlaps along forests](jones-clique-support-forests.md)
+  allow arbitrarily large cliques attached at different vertices.
 * **Ordinary knots with knotted parallel pairs.**
   [The insertion formula](jones-parallel-curvature.md) gives
   detection in tangle trees with arbitrarily many such pairs

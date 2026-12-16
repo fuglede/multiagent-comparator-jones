@@ -9,6 +9,8 @@ With dependent triangles the degree test in notes/jones-pair-degree.md
 can return a degree or lower bound without computing the Taylor order.
 On trees of cliques, positive_real_zero lists the zero-based pair indices
 forcing a real root above one. See notes/jones-clique-bouquets.md.
+With nested supports, lowest_degree and lowest_coefficient give the
+bottom term as in notes/jones-nested-cliques.md.
 On larger blocks a determinant divisor can certify a difference at order at least six.
 """
 from fractions import Fraction
