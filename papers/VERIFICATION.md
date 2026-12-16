@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 148 geometric declarations. The report is
+The same axiom check covers 166 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -269,6 +269,15 @@ preserves the full set of possible placements. The `AllClosures` lemmas
 prove the swap, cap, turn and signed twist steps for these choices.
 The operation at a sum is a parameter in these statements. The proof
 does not identify the two shears as marked maps.
+
+[Horizontal sum](../topology/ArborescentTopology/Joining.lean) now has
+a concrete implementation. [The two end disks](../topology/ArborescentTopology/EndDisks.lean)
+are exchanged by the reflection used in the numerator pairing.
+The [slice coordinates](../topology/ArborescentTopology/Slice.lean)
+identify the ball with an interval of disks with their rims identified.
+`embed_embedding`, `embed_onto` and `embed_meet` verify that the two
+subballs cover the ball and meet precisely in the middle disk. `ends`
+checks both the surviving marks and the two pairs identified there.
 
 ## Where the mathematical argument enters
 

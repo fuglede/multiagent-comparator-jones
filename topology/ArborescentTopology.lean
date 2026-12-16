@@ -11,3 +11,7 @@ import ArborescentTopology.Straighten
 import ArborescentTopology.RationalClosure
 import ArborescentTopology.Swap
 import ArborescentTopology.Placed
+import ArborescentTopology.EndDisks
+import ArborescentTopology.Wedge
+import ArborescentTopology.Slice
+import ArborescentTopology.Joining

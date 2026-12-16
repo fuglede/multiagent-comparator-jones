@@ -156,6 +156,24 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Three.AllClosures.turn
 #print axioms Three.AllClosures.twist
 #print axioms Three.all_rational
+#print axioms SumBall.disk_eq
+#print axioms SumBall.disk_continuous
+#print axioms SumBall.disk_onto
+#print axioms SumBall.reflect_disk
+#print axioms SumBall.disk_mark
+#print axioms SumBall.wedge_homeo
+#print axioms SumBall.slice_end
+#print axioms SumBall.slice_eq
+#print axioms SumBall.slice_quotient
+#print axioms SumBall.slice_boundary
+#print axioms SumBall.reflect_slice
+#print axioms SumBall.embed_embedding
+#print axioms SumBall.embed_onto
+#print axioms SumBall.embed_inner
+#print axioms SumBall.embed_outer
+#print axioms SumBall.embed_meet
+#print axioms SumBall.seam_embedding
+#print axioms SumBall.ends
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
