@@ -913,6 +913,42 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Comparison.trivial_of_zero
 #print axioms Comparison.sphere_of_zero
 #print axioms Comparison.zero_cover
+#print axioms Periods.zero_exact
+#print axioms Periods.row_zero
+#print axioms Periods.Traces.nonexact
+#print axioms Periods.HasKernel.mark
+#print axioms Periods.nonzero_sewn
+#print axioms Periods.sum_kernel
+#print axioms Periods.kernel_left
+#print axioms Periods.kernel_right
+#print axioms Periods.filling_kernel
+#print axioms Periods.Primitive.coprime_sum
+#print axioms Periods.common_class
+#print axioms Periods.common_kernel
+#print axioms Periods.diagram_kernel
+#print axioms Periods.Cyclic.obstruction
+#print axioms Periods.pairing_obstruction
+#print axioms Periods.pairing_unit
+#print axioms Periods.obstruction
+#print axioms Periods.unit_iff_vanishes
+#print axioms Periods.of_trivial_first
+#print axioms Periods.unit_iff_first
+#print axioms Periods.Vanishes.transfer
+#print axioms Periods.Cyclic.transfer
+#print axioms Periods.total_first
+#print axioms Periods.total_unit_iff
+#print axioms Periods.standard_unit_iff
+#print axioms Periods.unit_invariant
+#print axioms Periods.determinant_invariant
+#print axioms Periods.unit_isotopic
+#print axioms Periods.records_vec
+#print axioms Periods.odd_pair
+#print axioms Periods.pairing_circle
+#print axioms Periods.vanishes_iff
+#print axioms Periods.knot_iff
+#print axioms Periods.sphere_knot
+#print axioms Periods.unknot_unit
+#print axioms Periods.branch_bound
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

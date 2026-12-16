@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 905 geometric declarations. The report is
+The same axiom check covers 941 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -974,6 +974,23 @@ every such cover is homeomorphic to the round three-sphere if the
 connected tensor evaluation vanishes, or if the oriented state sum of
 a connected presentation is one. The tensor evaluation here is still
 attached to a traced forest.
+
+[RelativeClass](../topology/ArborescentTopology/RelativeClass.lean) and
+[CommonDivisor](../topology/ArborescentTopology/CommonDivisor.lean)
+construct nonzero cyclic-coefficient classes restricting trivially to the
+boundary at nonprimitive nodes. They survive filling and give the
+[converse determinant test](../topology/ArborescentTopology/UnitObstruction.lean).
+[CoverTransport](../topology/ArborescentTopology/CoverTransport.lean)
+proves invariance of the unit condition under changes of diagram, even
+without primitivity assumptions. For primitive halves it also proves
+invariance of the absolute determinant under homeomorphism of covers.
+[KnotCriterion](../topology/ArborescentTopology/KnotCriterion.lean)
+proves that the abelianization of the fundamental group of any standard
+cover of a presented link is trivial exactly when the link is a single
+circle with determinant one. [BranchBound](../topology/ArborescentTopology/BranchBound.lean)
+starts with trivial abelianization and constructs a shorter presentation
+of the same branched cover with at most 63/2 times the tree level in
+crossings. This uses a branch presentation as input.
 
 ## Where the mathematical argument enters
 

@@ -226,3 +226,9 @@ import ArborescentTopology.DoubleDisk
 import ArborescentTopology.DoubleSphere
 import ArborescentTopology.UnknotCover
 import ArborescentTopology.ZeroCover
+import ArborescentTopology.RelativeClass
+import ArborescentTopology.CommonDivisor
+import ArborescentTopology.UnitObstruction
+import ArborescentTopology.CoverTransport
+import ArborescentTopology.KnotCriterion
+import ArborescentTopology.BranchBound
