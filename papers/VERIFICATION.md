@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 188 geometric declarations. The report is
+The same axiom check covers 205 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -295,13 +295,21 @@ For every `Raw.Root` derivation it constructs target placements and an
 ambient isotopy of their numerator closures. The target markings can
 depend on the input placements.
 
+Every placement agrees with the horizontal tangle outside a closed
+subset of the open ball. [`placed_collared`](../topology/ArborescentTopology/Collared.lean)
+proves this by induction and obtains uniform control both in slice and
+in radial coordinates. [Alexander's trick](../topology/ArborescentTopology/Alexander.lean)
+turns a boundary-fixing homeomorphism of the ball into an isotopy
+relative to the boundary. [`Three.AllClosures.neutral`](../topology/ArborescentTopology/Neutral.lean)
+uses this on the straight ends to remove a horizontal summand.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
 
 * The paper relates a geometric tangle diagram to the two matching
   states, the actual writhe and the normalized Jones polynomial. A
-  formal proof of the neutral, slide and splitting rules in
+  formal proof of the slide and splitting rules in
   `Raw.Moves.Circle` is still needed. The bracket identities for these
   moves establish their algebraic effect.
 

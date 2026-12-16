@@ -22,3 +22,8 @@ import ArborescentTopology.Reassociate
 import ArborescentTopology.ChangeRoot
 import ArborescentTopology.Stretch
 import ArborescentTopology.Strands
+import ArborescentTopology.Collared
+import ArborescentTopology.Shrink
+import ArborescentTopology.Alexander
+import ArborescentTopology.Reparam
+import ArborescentTopology.Neutral
