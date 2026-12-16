@@ -12,6 +12,7 @@ modules=(
     ConwayAssembly ConwayStability
     SeifertTensor
     ConwayPeripheral SeifertBand ConwayTwoFillings
+    ConwayPillow ConwayCollar ConwayIsotopy ConwayWordPath
 )
 for module in "${modules[@]}"; do
     source="Proofs/$module.lean"
@@ -42,6 +43,7 @@ import Proofs.ConwayAssembly
 import Proofs.ConwayStability
 import Proofs.SeifertTensor
 import Proofs.ConwayTwoFillings
+import Proofs.ConwayWordPath
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
@@ -125,6 +127,27 @@ open Jones.Arborescent
 #print axioms TwoFillings.scale
 #print axioms TwoFillings.index
 #print axioms TwoFillings.splice
+#print axioms Pillow.equivariant
+#print axioms Pillow.full_lift
+#print axioms Pillow.full
+#print axioms Pillow.quarter
+#print axioms Pillow.flips
+#print axioms Pillow.insert
+#print axioms Pillow.balanced
+#print axioms Pillow.cycle
+#print axioms Pillow.commute
+#print axioms Pillow.original_edge
+#print axioms Pillow.Strip.uniform
+#print axioms Pillow.Strip.seams
+#print axioms Pillow.Strip.supported
+#print axioms Pillow.Strip.reversible
+#print axioms Pillow.Strip.start
+#print axioms Pillow.Strip.left_start
+#print axioms Pillow.Strip.cancel
+#print axioms Pillow.Path.reversible
+#print axioms Pillow.Path.marked
+#print axioms Pillow.Path.realizes
+#print axioms Pillow.Path.original
 LEAN
 lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
 expected=$(grep -c '^#print axioms ' "$audit")
