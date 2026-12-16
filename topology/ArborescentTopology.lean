@@ -70,3 +70,9 @@ import ArborescentTopology.Oriented
 import ArborescentTopology.Signs
 import ArborescentTopology.ArrowMaps
 import ArborescentTopology.Normalized
+import ArborescentTopology.Segments
+import ArborescentTopology.Circuits
+import ArborescentTopology.Paired
+import ArborescentTopology.ArcWiring
+import ArborescentTopology.ArcSum
+import ArborescentTopology.Knot

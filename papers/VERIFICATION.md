@@ -73,7 +73,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 342 geometric declarations. The report is
+The same axiom check covers 359 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -429,6 +429,22 @@ sum even though the orientation can be reversed.
 [`oriented_expansion`](../topology/ArborescentTopology/Normalized.lean)
 proves that after the writhe correction all exponents are multiples of
 four. It gives the full coefficient list in \(t=A^{-4}\).
+
+## From paths to an embedded knot
+
+[`Diagram.wired`](../topology/ArborescentTopology/ArcSum.lean)
+constructs disjoint injective Mathlib paths with the stated endpoints
+for every tangle passing the no-internal-cycle test. In particular
+[`wired_crossing`](../topology/ArborescentTopology/ArcWiring.lean)
+uses the strands in the ball itself. The [path gluing](../topology/ArborescentTopology/Paired.lean)
+tracks the only possible intersections at the seam.
+[`Segment.circuit`](../topology/ArborescentTopology/Circuits.lean)
+identifies the union of two paths meeting only at their endpoints
+with \(\mathbb R/2\mathbb Z\).
+[`Diagram.knot_embedding`](../topology/ArborescentTopology/Knot.lean)
+gives an embedding of that circle into the round three-sphere with
+image equal to the closure. `unit_circle` derives the circle conclusion
+from state-sum coefficients and unit determinant.
 
 ## Where the mathematical argument enters
 
