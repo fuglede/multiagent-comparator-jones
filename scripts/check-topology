@@ -407,6 +407,25 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Diagram.Series.different
 #print axioms Diagram.Series.span
 #print axioms Diagram.Series.family
+#print axioms Redraw.outer_twist
+#print axioms Redraw.balanced
+#print axioms Redraw.balanced_closure
+#print axioms Redraw.word_placed
+#print axioms Redraw.Draws.diagram
+#print axioms Redraw.Draws.edge
+#print axioms Redraw.leaf
+#print axioms Redraw.BranchForm.attach
+#print axioms Redraw.branch
+#print axioms Redraw.base
+#print axioms Redraw.triple
+#print axioms Redraw.edge_matrix
+#print axioms Redraw.edge
+#print axioms Redraw.wind_motion
+#print axioms Redraw.vertical_leaf
+#print axioms Redraw.realize_trace
+#print axioms Redraw.ClosedDraw.presentation
+#print axioms Redraw.realized_bound
+#print axioms Redraw.diagram_bound
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

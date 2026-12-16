@@ -46,6 +46,11 @@ A–D still require paper arguments.
   the condition \(V(-1)=\pm1\). It returns a reduction trace, a marked
   picture, both score comparisons, the equality and level-one
   classifications, the drawing words and the remainder estimates.
+* [`Redraw.diagram_bound`](../topology/ArborescentTopology/ForestDraw.lean)
+  carries the reduction through the original embedded tangles. It
+  bounds the sum of crossing ball counts of the capped pieces obtained
+  by vertical cuts. With no vertical cut it produces a single diagram
+  of the original knot up to ambient isotopy.
 * [`Geometry.marked_bound`](../topology/ArborescentTopology/Steps.lean)
   carries these data through actual homeomorphisms of the collared
   spaces. It verifies one transverse crossing for each shear in the
@@ -79,7 +84,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 399 geometric declarations. The report is
+The same axiom check covers 418 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -485,6 +490,29 @@ each such change. The proof makes no isotopy claim about mutations.
 `original_coefficients` combines these statements for any connected
 closure of two placements.
 
+## Shortening the embedded tangles
+
+[`Redraw.balanced`](../topology/ArborescentTopology/Rebalance.lean)
+proves relative isotopy when three balanced twists are distributed
+at a sum. The twist on the left input contributes an offset on the
+right input. [`word_placed`](../topology/ArborescentTopology/WordAction.lean)
+permits the offset required by the original placement after the
+linear part has been shortened. [`branch`](../topology/ArborescentTopology/BranchDraw.lean)
+realizes each open plan with exactly the specified number of crossing
+balls, leaving one map at the root. [`edge`](../topology/ArborescentTopology/TerminalDraw.lean)
+uses the reflected transfer to compose these maps with the correct
+adjoint and charge the middle edge just once. [`wind_motion`](../topology/ArborescentTopology/IntegralLeaf.lean)
+absorbs an integral leaf by ambient isotopy.
+
+[`realize_trace`](../topology/ArborescentTopology/ForestDraw.lean)
+handles every trace constructor. At a vertical cut its conclusion
+retains the two actual subsets of the ball and the isotopy to their
+joint vertical closure. Each capped side gets its own recursive
+realization. Elsewhere the output `ClosedDraw` consists of a pair of
+diagrams, a single ambient isotopy and the exact sum of their
+crossing ball counts. In `diagram_bound` these counts sum to at most
+\(5\kappa/24\) and \(63L/2\) across the cut pieces.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -501,13 +529,11 @@ closure of two placements.
   the two collars. It computes the translation, including the contribution
   of each turn, and agrees with the recharted gluing on the full quotient.
   This step uses the shortening construction in `Assembly.Edge.draw`.
-* To turn the local costs into a global crossing bound one still
-  needs a realization of the connectors and their attachments to the
-  rational tangles in balls,
-  identification of the collared gluing with the input knot, and a
-  projection that introduces no additional crossings. The gluing
-  theorem quantifies over the outer pieces and their attaching maps.
-  It does not identify those spaces with the pieces of the knot.
+* To turn the ball counts into a global crossing bound one still
+  needs projections introducing no additional crossings and the
+  subadditivity step that combines shortened diagrams after vertical
+  cuts. The branch proof works directly on subsets of the ball. It
+  avoids having to recognize an abstract space of attached collars.
   General markings still use the mapping class group description
   in Farb–Margalit §2.2.5.
 * Lean now derives the curvature of a presentation from the source

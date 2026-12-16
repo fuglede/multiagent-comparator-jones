@@ -84,3 +84,9 @@ import ArborescentTopology.DrawInput
 import ArborescentTopology.DrawBracket
 import ArborescentTopology.Series
 import ArborescentTopology.SeriesKnots
+import ArborescentTopology.Rebalance
+import ArborescentTopology.WordAction
+import ArborescentTopology.BranchDraw
+import ArborescentTopology.TerminalDraw
+import ArborescentTopology.IntegralLeaf
+import ArborescentTopology.ForestDraw
