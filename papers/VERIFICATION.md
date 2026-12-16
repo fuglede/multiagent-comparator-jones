@@ -94,7 +94,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 557 geometric declarations. The report is
+The same axiom check covers 581 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -689,6 +689,27 @@ uncut knot itself, `no_factor` gives \(28c(K)\le5\kappa\).
 The matching trees keep the parenthesization of the sums. Comparing
 arbitrary connected sum presentations still requires the corresponding
 topological arguments.
+
+## Boundary and horizontal double covers
+
+[`BranchMap`](../topology/ArborescentTopology/BranchMap.lean) is a
+quotient by a continuous involution with a specified fixed locus
+downstairs. The fibers have cardinality one over that locus and two
+elsewhere. For compact Hausdorff total spaces and Hausdorff bases,
+separation of the two sheets gives Mathlib's `IsCoveringMapOn` off
+the branch set and `IsCoveringMap` on the restricted complement.
+
+[`pillow`](../topology/ArborescentTopology/TorusCover.lean) uses two
+copies of Mathlib's additive circle of period two. The four branch
+values are exactly the marked corners of the pillowcase.
+[`horizontal`](../topology/ArborescentTopology/Solid.lean) uses
+the [meridian disk](../topology/ArborescentTopology/BridgeDisk.lean)
+times this circle. Reflection on the disk and negation on the circle
+have quotient the original round ball, branched over the two
+horizontal strands. [`wall_fibre` and `wall_range`](../topology/ArborescentTopology/SolidWall.lean)
+identify its whole boundary restriction with the pillowcase map.
+The [rim parameter](../topology/ArborescentTopology/RimLoop.lean)
+is the first torus coordinate on each meridian disk.
 
 ## Where the mathematical argument enters
 
