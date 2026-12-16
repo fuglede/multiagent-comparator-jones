@@ -232,3 +232,11 @@ import ArborescentTopology.UnitObstruction
 import ArborescentTopology.CoverTransport
 import ArborescentTopology.KnotCriterion
 import ArborescentTopology.BranchBound
+import ArborescentTopology.JonesDerivative
+import ArborescentTopology.EvenPartner
+import ArborescentTopology.ExteriorChart
+import ArborescentTopology.NormalizeExterior
+import ArborescentTopology.EvenCaps
+import ArborescentTopology.TwiceLongitude
+import ArborescentTopology.SeifertStates
+import ArborescentTopology.SurgeryPair

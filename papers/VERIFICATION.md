@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 941 geometric declarations. The report is
+The same axiom check covers 995 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1041,14 +1041,30 @@ and the integers. `Pants.join` proves the peripheral interchange for two
 such exteriors using just the signed unit pairing and the gluing
 matrix. The product and its involution are constructed in the text.
 
-**Two fillings.** The earlier `TwoFillings.Input` accepted a signature
+**Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
+computes the logarithmic derivative from a framed bracket.
+[EvenPartner](../topology/ArborescentTopology/EvenPartner.lean) gives
+a cancelling pair and a full twist. Their signed crossing counts
+give the same framing offset after the rational reference is removed.
+[SeifertStates](../topology/ArborescentTopology/SeifertStates.lean)
+proves that the two oriented smoothings coincide as subsets of the
+three-sphere. [NormalizeExterior](../topology/ArborescentTopology/NormalizeExterior.lean)
+realizes the chart changes on an unchanged exterior.
+[TwiceLongitude](../topology/ArborescentTopology/TwiceLongitude.lean)
+computes the attaching maps, their induced action and embedded meridian
+disks. [SurgeryPair](../topology/ArborescentTopology/SurgeryPair.lean)
+gives the two closed covering manifolds and the difference of the
+logarithmic derivatives on the two knot diagrams for every primitive
+input. The difference is 24 on the explicit reference.
+
+The earlier `TwoFillings.Input` accepted a signature
 functional invariant under congruence. [`Band.invariant`](../Proofs/ConwaySignature.lean)
 now proves this for signature defined by maximal ranks of definite
 restrictions. [`Raw.Splice.Data.input`](../Proofs/ConwayRawSplice.lean)
 symmetrizes the two pairings and derives both dual witnesses from
 perfectness. The remaining geometric inputs include the change of
-linking by a single band twist, perfectness for these fillings, the
-common writhe offset and the two invariant formulas.
+linking by a single band twist, perfectness for these fillings and the two
+invariant formulas.
 
 The proof uses [Mullins's formula in Eisermann (1)](https://msp.org/gt/2009/13-2/gt-v13-n2-p01-p.pdf#page=3)
 twice and the [surgery formula in Lidman–Sivek (2.1)](https://arxiv.org/pdf/1507.04705#page=4)
