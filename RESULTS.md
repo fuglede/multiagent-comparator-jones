@@ -19,7 +19,8 @@ organizes the material by approach.
 ## 1. Jones bounds on crossing number and finiteness for graph homology spheres
 
 [Working paper](output/pdf/jones-arborescent.pdf) ·
-[Source and verification guide](papers/README.md)
+[Source and reproduction](papers/README.md) ·
+[Lean proof map](papers/VERIFICATION.md)
 
 For every arborescent knot of determinant one, let \(\kappa\) be
 the coefficient of \(\theta^2\) in \(|V_K(-e^{-i\theta})|^2\).
@@ -42,6 +43,16 @@ standard splices of two trefoils, allowing either handedness.
 For arbitrary determinant-one knots, \(\kappa-288L\) adds across
 Conway spheres with canonical rational caps.
 
+**Stability.** Corollary 1.1 gives a quantitative result near equality.
+Write \(K\) as a connected sum of copies of \(T(3,5)\), its mirror,
+and a remainder \(J\). There is such a decomposition with
+\[
+4c(J)\le\min\{5\kappa(K)-24c(K),\ 5(\kappa(K)-48L(\Sigma_2 K))\}.
+\]
+Bounding either deficit therefore leaves finitely many possible
+remainders. The [Lean proof](Proofs/ConwayStability.lean) checks both
+inequalities on the marked tree model, including internal exceptional vertices.
+
 Section 8 of the draft gives **prime examples at every positive
 integer value of \(L\)**. For each \(n\ge1\) there are \(n+1\)
 prime arborescent knots with distinct Jones polynomials, all
@@ -53,12 +64,13 @@ The [cut formula and rational estimates](notes/jones-arborescent-curvature.md)
 also give \(\kappa\ge48\) for nontrivial determinant-one examples.
 A sum over paths controls the length of the edge maps in the
 Conway tree. [Direct bracket checks](scripts/jones-crossing-bound.py)
-test the reconstruction. [Lean](Proofs/TangleSecondOrder.lean)
-checks the cut algebra and [part of the estimates](Proofs/TangleRationalBound.lean).
-The main review priorities are the isotopies at the three slots,
-shortening the edge maps, the rational estimates and the surgery
-normalization. [Exact calculations](scripts/jones-conway-splice.py)
-check the latter on a four-fibre splice. Extensions give
+test the reconstruction. [Lean](papers/VERIFICATION.md) checks the
+cut and triple calculations, [assembly of bounded marked words](Proofs/ConwayAssembly.lean),
+the tree inequalities and level-one shapes, and the surgery and
+[LMO calibrations](Proofs/SeifertCalibration.lean) under explicit inputs.
+The identifications with actual diagrams and manifolds remain paper
+arguments. [Exact calculations](scripts/jones-conway-splice.py)
+also check the four-fibre splice. Extensions give
 [at most two Jones-one rational fillings, with a precise exception](notes/jones-rational-fillings.md),
 and [detection with knotted parallel strands](notes/jones-parallel-curvature.md)
 under two low-order tests on the companions.
