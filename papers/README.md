@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 385 geometric declarations. Run the scripts in this order
+and audits 399 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -62,8 +62,9 @@ cost and the stability estimates directly from the input expressions.
 [The finiteness proof](../Proofs/ConwayForest.lean) retains the edge
 matrices and the marked-point translations. The Section 8
 [common moments and distinctness](../Proofs/ConwayFamilyJets.lean)
-and [span](../Proofs/ConwaySpan.lean) now hold for all positive integers
-in the framed polynomial model.
+and [span](../Proofs/ConwaySpan.lean) now hold for the oriented state sums
+of the [embedded family](../topology/ArborescentTopology/SeriesKnots.lean)
+for every positive integer.
 
 [The proof map](VERIFICATION.md) gives the precise remaining gaps.
 Theorems A through D still rely on paper arguments about the Jones

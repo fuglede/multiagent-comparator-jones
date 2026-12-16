@@ -82,3 +82,5 @@ import ArborescentTopology.Presented
 import ArborescentTopology.Translations
 import ArborescentTopology.DrawInput
 import ArborescentTopology.DrawBracket
+import ArborescentTopology.Series
+import ArborescentTopology.SeriesKnots

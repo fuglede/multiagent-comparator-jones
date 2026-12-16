@@ -79,7 +79,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 385 geometric declarations. The report is
+The same axiom check covers 399 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -174,6 +174,12 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    [span \(7n+6\)](../Proofs/ConwaySpan.lean) at \(p=n\). This last
    argument verifies the two nonzero coefficients and vanishing
    outside the interval directly.
+   [`Series.computed`](../topology/ArborescentTopology/Series.lean)
+   identifies the chosen framing with the signed crossing count
+   for every sequence of hands. [`Series.family`](../topology/ArborescentTopology/SeriesKnots.lean)
+   proves the circle embeddings, crossing ball counts, signed moments,
+   distinct oriented state sums and the span assertion. Distinguishing
+   ambient knot types by these polynomials still needs invariance.
 
 ## Proof map for individual steps
 
@@ -581,9 +587,8 @@ or splice evaluations to fix the Seifert scale.
 abstract surfaces and covering spaces with the diagrams, the topological
 surgery and invariant theorems cited above, realization of graph homology
 spheres and the passage from a marked forest to a homeomorphism
-class. Section 8 still uses geometry to justify the Jones normalization
-of the oriented knot, primeness, irreducibility and the span bound
-on minimum crossing number. The [fixed examples](README.md#verification)
+class. Section 8 still uses Jones invariance, primeness,
+irreducibility and the span bound on minimum crossing number. The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
 
 ## Before submission
