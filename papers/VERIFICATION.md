@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1013 geometric declarations. The report is
+The same axiom check covers 1063 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1069,14 +1069,29 @@ of the curvature difference by 288 directly from the diagrams.
 The identification of each multiple with the Alexander coefficient
 still needs the surgery argument.
 
+[SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
+the changing tile in the round three-sphere and gives the same exterior
+diagram for both fillings. It identifies the entire inverse image of
+the knot in that ball with the two edges of the embedded
+[band](../topology/ArborescentTopology/CrossingBand.lean).
+[BandPushoff](../topology/ArborescentTopology/BandPushoff.lean) moves the
+core off the band on a specified side with the same end data for both
+fillings. [MixedCrossing](../topology/ArborescentTopology/MixedCrossing.lean)
+finds the unique mixed crossing in the local projection and computes
+the signed area for the two choices.
+[BandLinking](../topology/ArborescentTopology/BandLinking.lean)
+sums these signs over arbitrary lists of oriented visits. Given a common
+exterior contribution to the signed crossing sums, the change in linking
+is the signed product of the traversal numbers.
+
 The earlier `TwoFillings.Input` accepted a signature
 functional invariant under congruence. [`Band.invariant`](../Proofs/ConwaySignature.lean)
 now proves this for signature defined by maximal ranks of definite
 restrictions. [`Raw.Splice.Data.input`](../Proofs/ConwayRawSplice.lean)
 symmetrizes the two pairings and derives both dual witnesses from
-perfectness. The remaining geometric inputs include the change of
-linking by a single band twist, perfectness for these fillings and the two
-invariant formulas.
+perfectness. The remaining inputs include global Seifert surfaces and their
+linking pairings with the common exterior counts, perfectness for these
+fillings and the two invariant formulas.
 
 The proof uses [Mullins's formula in Eisermann (1)](https://msp.org/gt/2009/13-2/gt-v13-n2-p01-p.pdf#page=3)
 twice and the [surgery formula in Lidman–Sivek (2.1)](https://arxiv.org/pdf/1507.04705#page=4)

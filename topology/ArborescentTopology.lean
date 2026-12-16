@@ -243,3 +243,8 @@ import ArborescentTopology.SurgeryPair
 import ArborescentTopology.RationalPartner
 import ArborescentTopology.IntegralResponse
 import ArborescentTopology.DiagramSplice
+import ArborescentTopology.CrossingBand
+import ArborescentTopology.BandPushoff
+import ArborescentTopology.MixedCrossing
+import ArborescentTopology.BandLinking
+import ArborescentTopology.SwitchBall
