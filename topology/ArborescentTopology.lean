@@ -130,3 +130,6 @@ import ArborescentTopology.FiniteOrbit
 import ArborescentTopology.FiniteCaps
 import ArborescentTopology.FinitePictures
 import ArborescentTopology.FiniteKnots
+import ArborescentTopology.Permute
+import ArborescentTopology.SignedFactors
+import ArborescentTopology.TenTiles

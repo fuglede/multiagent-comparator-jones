@@ -90,7 +90,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 532 geometric declarations. The report is
+The same axiom check covers 543 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -639,6 +639,26 @@ connected determinant-one presentations below any curvature bound.
 formal Laurent expansion at −1. The proof allows negative exponents.
 `finite_level` also applies to a level bound with a certified cost.
 
+## Geometric equality cases
+
+[`Extremal.reverse_boxes`](../topology/ArborescentTopology/Permute.lean)
+uses a horizontal flip and its exact transfer across the closing
+sphere. Together with cyclic permutation this orders the three rational
+boxes. For denominators 2, 3 and 5, the unit determinant equation
+forces the numerators to become \((-e,e,e)\) with \(e=\pm1\) after
+integral shifts summing to zero. The balanced isotopy performs those
+shifts simultaneously.
+
+[`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
+starts with a connected presentation whose determinant is one. Equality
+in the crossing bound or the lower bound for the recursive level gives
+a decomposition by vertical cuts into these two signed pretzels and
+unknots. The number of pretzels is exactly the level.
+At curvature 48, `first_gap` gives a single signed pretzel up to ambient
+isotopy. [`ten_tiles`](../topology/ArborescentTopology/TenTiles.lean)
+gives both signs connected presentations and projections with ten
+crossings, determinant one and curvature 48.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -665,7 +685,7 @@ formal Laurent expansion at −1. The proof allows negative exponents.
   expansion over unordered paths. Lean uses the recursion directly
   in units of \(m/12\) and \(C(P)/288\).
 
-* At equality Lean forces isolated \(2,3,5\) triples of curvature 48.
+* At equality Lean realizes the signed pretzel factors geometrically.
   At level one it forces one \(2,3,5\) triple or a single edge with two
   \(2,3\) leaf pairs, allowing empty summands. Identification with
   \(T(3,5)\), the Poincaré sphere and trefoil splices is geometric.
