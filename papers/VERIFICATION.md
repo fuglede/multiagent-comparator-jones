@@ -65,6 +65,10 @@ require paper arguments.
   carries these data through actual homeomorphisms of the collared
   spaces. It verifies one transverse crossing for each shear in the
   chosen words. The total is a count of the local contributions.
+* [`Branched.constructed`](../topology/ArborescentTopology/AllCovers.lean)
+  builds a connected compact Hausdorff space over the round sphere
+  for every Conway presentation. There are two sheets off the knot
+  and one point over each point of the knot.
 * [`Catalogue.finite_level`](../Proofs/ConwayForest.lean) and
   [`LMO.finite_connected`](../Proofs/ConwayConnected.lean) give a
   finite list of ordered marked forests for each sublevel set.
@@ -94,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 598 geometric declarations. The report is
+The same axiom check covers 622 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -729,6 +733,32 @@ reflected partner. `seam_pair` identifies the determinant of the
 two directions in one chart with the symmetric pairing of the
 original columns. The homology calculation for a general filling is
 a separate statement.
+
+## Covers of arbitrary diagrams
+
+[`Ports`](../topology/ArborescentTopology/Sew.lean) sews two compact
+Hausdorff spaces along a pair of embeddings from the same compact
+space. The quotient is [Hausdorff](../topology/ArborescentTopology/HausdorffQuotient.lean).
+[`Match.branched`](../topology/ArborescentTopology/MatchCovers.lean)
+constructs the new quotient map and involution and proves both the
+orbit and fixed point tests across the seam.
+
+For a horizontal sum the gluing space is the
+[annulus](../topology/ArborescentTopology/AnnularPort.lean) covering
+the attaching disk. The two unused annuli form the
+[new parametrized torus](../topology/ArborescentTopology/AnnularJoin.lean).
+For a [numerator closure](../topology/ArborescentTopology/Filling.lean)
+the sewing identifies the two tori by the lift of the reflecting map.
+When the partner is rational, `filling_disk` exhibits the meridian disk
+in the glued space and identifies its exact intersection with the
+exterior.
+
+[`Piece.diagram` and `constructed`](../topology/ArborescentTopology/AllCovers.lean)
+now apply at arbitrary depth. [Connectedness](../topology/ArborescentTopology/ConnectedCover.lean)
+uses the fact that a nonempty clopen subset of the total space maps
+onto the connected base and hence contains every singleton fiber.
+These constructions do not yet prove the manifold charts, uniqueness
+of the branched cover or the filling orders in homology.
 
 ## Where the mathematical argument enters
 

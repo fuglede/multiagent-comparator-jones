@@ -147,3 +147,11 @@ import ArborescentTopology.SolidWall
 import ArborescentTopology.TorusAction
 import ArborescentTopology.TangleCover
 import ArborescentTopology.Meridians
+import ArborescentTopology.HausdorffQuotient
+import ArborescentTopology.Sew
+import ArborescentTopology.MatchCovers
+import ArborescentTopology.Filling
+import ArborescentTopology.AnnularPort
+import ArborescentTopology.AnnularJoin
+import ArborescentTopology.ConnectedCover
+import ArborescentTopology.AllCovers
