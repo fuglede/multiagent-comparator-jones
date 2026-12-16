@@ -3,7 +3,7 @@ import ArborescentTopology.EndDisks
 /-!
 # Concentrating a shear on a single attaching disk
 
-The shift at u varies from n u to n max(0,2u-1). The integer n is
+The shift at u varies from n u to n min(1,max(0,4u-2)). The integer n is
 signed. Both end circles keep their images throughout the isotopy.
 -/
 
@@ -14,7 +14,7 @@ namespace Jones.Arborescent.Pillow.Geometry.SumBall
 open Topology unitInterval Patch
 
 private def distY (n : ℤ) (t : I) (u : ℝ) :=
-  n * (u - (t : ℝ) * min u (1-u))
+  n * ((1 - (t : ℝ)) * u + t * min 1 (max 0 (4*u - 2)))
 
 private theorem distY_zero (n : ℤ) (t : I) : distY n t 0 = 0 := by norm_num [distY]
 private theorem distY_one (n : ℤ) (t : I) : distY n t 1 = n := by norm_num [distY]
@@ -113,6 +113,22 @@ theorem right_fixed (n : ℤ) (d : Diamond) :
   have h : Strip.interval (r / 2) := ⟨by linarith [a.1], by linarith [a.2]⟩
   change motion n 1 (proj (r / 2, angle (sector z))) = proj (r / 2, angle (sector z))
   rw [motion_proj n 1 h]
-  simp [distY, min_eq_left (show r / 2 ≤ 1 - r / 2 by linarith [a.2])]
+  have e : max 0 (4 * (r / 2) - 2) = 0 := max_eq_left (by linarith [a.2])
+  norm_num [distY, e]
+
+theorem right_proj {r : ℝ} (a : Strip.interval r) (v : ℝ) :
+    (right 1).atTime 1 (proj (position true r, v)) =
+      proj (position true r, v + Strip.rho (column r)) := by
+  have h : Strip.interval (position true r) := by
+    change Strip.interval (1 - r / 2)
+    constructor <;> linarith [a.1, a.2]
+  change motion 1 1 (proj (position true r, v)) = _
+  rw [motion_proj _ _ h]
+  have e : distY 1 1 (position true r) = Strip.rho (column r) := by
+    have z : ((1 : I) : ℝ) = 1 := rfl
+    simp only [distY, z, position, ite_true, Int.cast_one, Strip.rho, column, max_def, min_def]
+    unfold Strip.interval at a
+    grind
+  rw [e]
 
 end Jones.Arborescent.Pillow.Geometry.SumBall

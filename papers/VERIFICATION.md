@@ -65,7 +65,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 271 geometric declarations. The report is
+The same axiom check covers 282 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -358,6 +358,21 @@ unknotted by the other induction hypothesis. `Three.circle_sound`
 now handles all six constructors of `Raw.Moves.Circle`. In particular
 there is no hypothesis asserting that a move preserves knot type, or
 that the sum of two unknots is unknotted.
+
+## Crossing balls in the expression
+
+The two [crossing strands](../topology/ArborescentTopology/TileBox.lean)
+are the tracks of `Patch.crossing_unique` inserted in the actual ball
+coordinates. [`SumBall.disk_rotate`](../topology/ArborescentTopology/Tile.lean)
+matches the rotating diamond with the terminal sphere marking.
+`twist_crossing` replaces a half twist of any collared tangle by a sum
+with one such crossing. [`single_crossing` and `join_relative`](../topology/ArborescentTopology/Concrete.lean)
+give the base case and the isotopy relative to the outside sphere when
+two tangles are joined. [`Diagram.placed`](../topology/ArborescentTopology/Diagram.lean)
+realizes diagrams built from crossings, planar matchings, marked turns,
+translations and sums. A signed monomial for the associated expression
+implies an ambient isotopy for this realization. The local count agrees
+with the number of crossing balls.
 
 ## Where the mathematical argument enters
 

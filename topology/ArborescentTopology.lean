@@ -52,3 +52,7 @@ import ArborescentTopology.ArcModel
 import ArborescentTopology.LiftArc
 import ArborescentTopology.ArcStraight
 import ArborescentTopology.Detection
+import ArborescentTopology.Tile
+import ArborescentTopology.TileBox
+import ArborescentTopology.Concrete
+import ArborescentTopology.Diagram
