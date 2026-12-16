@@ -1,5 +1,9 @@
 # Crossing number from the Jones polynomial at minus one
 
+The [working paper](../output/pdf/jones-arborescent.pdf) gives a
+standalone proof in Sections 2 through 5 and examples with linear
+growth among prime knots in Section 8.
+
 **Theorem (paper proof).** For every arborescent knot \(K\) of
 determinant one,
 \[

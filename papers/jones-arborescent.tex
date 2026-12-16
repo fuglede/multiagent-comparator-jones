@@ -1,0 +1,1193 @@
+% Build from the repository root. See papers/README.md.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,mathtools,amssymb,graphicx,microtype,xcolor}
+\usepackage[a4paper,textwidth=148mm,textheight=230mm,headsep=6mm]{geometry}
+\definecolor{sea}{HTML}{035F63}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={The Jones polynomial of arborescent knots and finiteness of graph homology spheres}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{cor}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[lemma]{Example}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\ol}{\overline}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\cov}{\Sigma_2}
+\newcommand{\kk}{\kappa}
+\newcommand{\Li}{\mathcal L}
+\newcommand{\SL}{\mathrm{SL}_2(\Z)}
+\newcommand{\PSL}{\mathrm{PSL}_2(\Z)}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Jones bounds and graph homology spheres]{The Jones polynomial of arborescent knots\\
+ and finiteness of graph homology spheres}
+\date{16 December 2026}
+\renewcommand{\datename}{\textit{Working draft,}}
+
+\begin{document}
+\begin{abstract}
+Let $\kk(K)$ be the quadratic coefficient of the squared modulus of
+the Jones polynomial on the unit circle at $-1$. For arborescent
+knots of determinant one we prove the sharp crossing number bound
+$c(K)\le 5\kk(K)/24$. Equality characterizes connected sums of
+the $(3,5)$ torus knot and its mirror. In particular the Jones
+polynomial detects the unknot among arborescent knots.
+For an arbitrary determinant-one knot we compute the change in $\kk$
+under cutting along a Conway sphere. It is the same, up to scale, as
+the change in the connected degree-two part of the LMO invariant of
+the double branched cover. We prove sharp two-sided bounds comparing
+the two invariants for arborescent knots. As a consequence, a single
+finite-type invariant has finite sublevel sets on graph manifold
+integral homology spheres.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+How much of a knot diagram can be recovered from a few terms of its
+Jones polynomial? Let $V_K(t)$ denote the Jones polynomial, normalized
+by $V_{\bigcirc}=1$. Put $D(K)=|V_K(-1)|$ and write
+\[
+ |V_K(-e^{-i\theta})|^2=D(K)^2+\kk(K)\theta^2+O(\theta^4).
+\]
+If $V_K=\sum v_jt^j$, then
+\[
+ \kk(K)=\left(\sum j(-1)^jv_j\right)^2
+            -V_K(-1)\sum j^2(-1)^jv_j .
+\]
+This integer is unchanged by mirroring or a change of framing. It
+adds under connected sum of determinant-one knots. We use $c(K)$
+for the minimal crossing number.
+
+\begin{theorem}\label{main}
+If $K$ is arborescent and $D(K)=1$, then
+\[
+                       c(K)\le \frac5{24}\kk(K).
+\]
+Equality holds precisely for connected sums of copies of $T(3,5)$
+and its mirror, including the empty sum. Every nontrivial such $K$
+satisfies $\kk(K)\ge48$.
+\end{theorem}
+
+Thus only finitely many determinant-one arborescent knots have
+$\kk$ bounded above. In particular, fixing the three coefficients
+through order two at $-1$ with $D=1$ leaves only finitely many
+possibilities for the knot. Taking $V_K=1$ gives unknot detection
+throughout the arborescent class. We use the Conway definition of
+this class, allowing all rational tangles, sums and boundary twists
+and rotations, followed by rational closure. There is no restriction
+on signs, denominators or the depth of the tree.
+
+Stoimenow \cite[Theorem 4.1 and Corollary 4.1]{Sto} proved
+nontriviality of the Jones polynomial for nontrivial semiadequate
+links and for Montesinos links. His Example 4.1 exhibits the
+obstruction to extending that method to the full arborescent class,
+where both extreme coefficients may have absolute value greater
+than one. D\'iaz and Manch\'on \cite[Theorem 14]{DM} prove finiteness
+for pretzel links of fixed Jones span, with no restriction on
+determinant. Theorem~\ref{main} uses local data of the polynomial
+and requires determinant one for the crossing bound.
+
+Our second result concerns the double branched cover $Y_K=\cov(K)$.
+For a closed oriented integral homology sphere $Y$, put
+$\Li(Y)=2\lambda_2(Y)$, with $\lambda_2$ as in
+\cite[(4.1)]{MM}. This is twice the coefficient of the connected
+diagram with four trivalent vertices in the LMO series, in the
+diagram basis used there. In particular the square of the Casson
+invariant is excluded. We use \emph{degree two} for internal
+degree four. This coefficient is independent of orientation.
+
+\begin{theorem}\label{comparison}
+For every arborescent knot of determinant one,
+\[
+                 48\Li(Y_K)\le\kk(K)\le288\Li(Y_K).
+\]
+Both constants are sharp. Equality on the left holds exactly for
+the knots in the equality case of Theorem~\ref{main}.
+\end{theorem}
+
+A graph homology sphere here is an integral homology three-sphere
+whose prime summands are graph manifolds. We allow $S^3$. By a
+standard splice we mean the union of two knot exteriors identifying
+each meridian with the opposite preferred longitude.
+
+\begin{theorem}\label{proper}
+On graph homology spheres $\Li$ is a nonnegative integer and
+each sublevel set is finite up to homeomorphism. The zero set
+consists of $S^3$. The level $\Li=1$ consists of the Poincar\'e
+sphere up to orientation and the standard splices of two trefoils
+of either handedness. Every graph homology sphere $Y$ admits an
+arborescent branch presentation with at most $63\Li(Y)/2$ crossings.
+\end{theorem}
+
+Bar-Natan and Lawrence \cite[Theorem 7]{BL} use the full LMO invariant
+to separate Seifert fibred integral homology spheres. Theorem~\ref{proper}
+uses one coefficient on a larger class and gives a finiteness result.
+Already at its first positive value this coefficient fails to separate
+manifolds. The distinction between branch sets and covers also matters.
+The knots $T(3,7)$ and $P(2,-3,-7)$ have the same oriented double
+cover \cite{floer}, but their values of $\kk$ are $96$ and $216$.
+
+\subsection*{Method and relation to earlier work}
+The bracket of a tangle has two coordinates. Their ratio for rational
+tangles is closely related to deformed rational numbers, as discussed
+by Sikora \cite{Sik}. We use both coordinates. The determinant-one
+condition lets us replace either side of a Conway sphere by a
+canonical rational tangle, the unique one with the same projective
+column at $-1$. Write $K_X,K_Y$ for the two capped knots and
+$M_X,M_Y$ for the double covers of the tangle balls. Each $M$ is
+a knot exterior in a homology sphere. Write $a_2(M)=\Delta''(1)/2$
+for its normalized Alexander polynomial.
+
+\begin{theorem}\label{splice}
+For an arbitrary determinant-one knot cut into two tangles as above,
+\[
+ \kk(K)-\kk(K_X)-\kk(K_Y)=288\,a_2(M_X)a_2(M_Y).
+\]
+Consequently $\kk(K)-288\Li(Y_K)$ adds under these cuts.
+\end{theorem}
+
+Mullins \cite{Mul} relates the first derivative at $-1$ to the
+Casson--Walker invariant. Applying this relation in a vertical
+twist family identifies a first-order tangle invariant with
+$12a_2(M)$. The second-order gluing law then matches the splicing
+formula of Massuyeau and Moussard \cite[Example 4.5]{MM}.
+The signs of the corrections for arbitrary tangles need not be
+positive. On an arborescent tree, however, they expand into
+nonnegative terms indexed by paths. Their weights control both
+the number of pieces and the complexity of the maps gluing them.
+
+Sections~\ref{brackets}--\ref{crossings} prove Theorem~\ref{main}
+without three-manifold invariants. The local estimates are chosen
+to give the sharp comparison of Theorem~\ref{comparison} as well.
+Section~\ref{top} identifies the topological splice term and
+Section~\ref{graph} proves the two remaining theorems.
+Section~\ref{prime} constructs prime examples realizing every
+positive integer value of $\Li$. Their crossing numbers grow
+linearly in $\kk$, and the multiplicities of their second-order
+Jones jets are unbounded.
+
+\section{The bracket at determinant one}\label{brackets}
+
+\subsection{Two coordinates}
+We use the Kauffman bracket \cite{Kau} with a single circle valued
+at one. A two-string tangle has horizontal and vertical planar
+matchings as basis. Set
+\[
+ A=e^{(i\pi+h)/4},\quad t=A^{-4}=-e^{-h},\quad
+ s=e^{h/2}-e^{-h/2},\quad \delta=-A^2-A^{-2}=-is.
+\]
+We specialize to $h=i\theta$, so $s=i\theta+O(\theta^3)$.
+After removing a common monomial phase write the two bracket entries
+as $(a,ib)$ and use the column $x=(a,b)\tr$. A phase throughout is
+a monomial of unit modulus on the arc, including possible constant
+factors of unit modulus. Such factors have no effect on $\kk$.
+
+We may take $a$ and $e^{-h/2}b$ to be integral Laurent polynomials
+in $e^h$. Indeed, switching one smoothing changes the crossing weight
+exponent by two modulo four. If the matching stays the same, the
+number of internal circles changes by one, contributing a second
+change of two. If the matching changes, the circle count is unchanged.
+These alternatives follow by following the arcs in the planar state.
+Thus the exponents in the two entries lie in residues $e,e+2$
+modulo four. Removing $A^e$ gives the assertion. Consequently the
+column at zero is integral and the Taylor coefficients in $s$ are real.
+
+Let $e_1,e_2$ denote the horizontal and vertical columns up to phase.
+A quarter turn $S$ and the horizontal half twist $T$ of bracket
+$(A^{-1},A)$ act, after removing phases, by
+\[
+ S(a,b)=(b,-a),\qquad T(a,b)=(e^{-h/2}a,\ a+e^{h/2}b).
+\]
+At zero they generate $\SL$. In our convention the rational tangle
+of slope $p/q$ has column $\pm(q,p)\tr$ at zero, with $p,q$
+coprime. We allow infinity and use $q\ge0$. We use rational tangle
+classification and invariance under flips as in \cite{KL}.
+
+Write $x\oplus y$ for horizontal addition, where $y=(c,d)\tr$.
+Let $P$ denote the numerator closure of the sum divided by $i$.
+The two matching rules give
+\begin{align}
+ x\oplus y&=(ac,ad+bc+sbd)\tr,\label{sum}\\
+ P(x,y)&=ad+bc+s(bd-ac)=x\tr H y,\qquad
+ H=\begin{pmatrix}-s&1\\1&s\end{pmatrix}.\label{pair}
+\end{align}
+Both $a$ and $\beta=a+sb$ multiply under addition. Closing against
+$e_2$ gives $\beta$. The writhe normalization is a phase, so
+$|P_0|$ is the determinant, with subscripts denoting coefficients in $s$.
+
+At zero modulo two the three endpoint pairings have columns
+$(1,0),(0,1),(1,1)$ for horizontal, vertical and diagonal.
+To see this send $A$ to one in characteristic two. The loop value
+is zero and crossing changes are invisible. Crossing changes suffice
+to make a descending tangle with the prescribed pairing, and to split
+off any closed components. A closed component gives zero for the
+tangle column. In particular a closure of odd determinant is a knot.
+
+\subsection{The boundary invariant}
+Put
+\[
+ f(x)=2(a_0b_1-a_1b_0)-a_0^2-b_0^2,\qquad m(x)=(f(x)+1)/2.
+\]
+The limit on the unit arc of
+$(|\beta|^2-(1+s^2)|a|^2)/s^2$ is $f(x)$, by conjugation
+$s\mapsto-s$. Thus $f$ is independent of phase. Substituting
+$S,T$ shows invariance under changes of marking, so $m=0$ for
+rational tangles. From \eqref{sum}, with $h_x=a_0^2$ and $h_y=c_0^2$,
+\begin{equation}\label{index}
+ m(x\oplus y)=h_x m(y)+h_y m(x)+\tfrac12(h_x-1)(h_y-1).
+\end{equation}
+
+\begin{lemma}[Cut formula]\label{cut}
+Suppose $K$ has determinant one and is the numerator closure of
+$X+Y$. Replace $Y$ by a rational tangle with its same column at
+zero to form $K_X$, and similarly form $K_Y$. Then the capped
+knots have determinant one and
+\[
+               \kk(K)=\kk(K_X)+\kk(K_Y)+2m(x)m(y).
+\]
+\end{lemma}
+\begin{proof}
+Both columns at zero are primitive. Arrange $P_0=1$ by choice of
+sign. The matrix
+\[
+ g=\begin{pmatrix}d_0&c_0\\-b_0&a_0\end{pmatrix}
+\]
+sends $x_0$ to $e_1$, and $H_0^{-1}(g^{-1})\tr H_0$
+sends $y_0$ to $e_2$. Factor $g$ in $S_0,T_0$ and lift each
+letter to the corresponding boundary operation. Both generators
+satisfy $M\tr H=HM$. Applying the inverse operation to the second
+column at each step preserves $P$ and realizes this simultaneous
+normalization. Do the same for the rational substitutes. They are
+now horizontal and vertical by classification, so the two capped
+brackets are $P(x,e_2),P(e_1,y)$ up to phase. Both have unit
+determinant. Here $x,y$ denote the transformed columns.
+
+In these coordinates,
+\[
+ P(x,y)-P(x,e_2)P(e_1,y)=(1+s^2)bc=b_1c_1s^2+O(s^3).
+\]
+The series $1+us+vs^2+O(s^3)$ contributes $u^2-2v$ to $\kk$.
+Since $m(x)=b_1$ and $m(y)=-c_1$, the formula follows.
+\end{proof}
+
+\subsection{A line of fillings}
+If $x_0$ is primitive, normalize it to $e_1$. Write
+\[
+ a=1+a_1s+a_2s^2+O(s^3),\qquad b=ms+b_2s^2+O(s^3).
+\]
+The determinant-one rational partners are exactly the slopes $1/n$,
+$n\in\Z$, with $n=0$ representing infinity. Let $K_n$ be the
+corresponding knots. A representative of the partner is
+\[
+ y_n=-ST^{-n}e_1
+    =\left(\frac{e^{nh/2}-e^{-nh/2}}s,\ e^{nh/2}\right)\tr.
+\]
+The closure with $e_1$ is an unknot. Division by its bracket gives
+\begin{equation}\label{fill}
+ G_n=\frac{P(x,y_n)}{P(e_1,y_n)}
+      =a+sb+(1+s^2)b\,\frac{e^{nh}-1}{s}.
+\end{equation}
+Expanding at zero gives
+\begin{equation}\label{quad}
+ \kk(K_n)=a_1^2-2(a_2+m)+2(a_1m-b_2)n+m(m-1)n^2.
+\end{equation}
+We will use both the linear term in $G_n$ and the quadratic dependence
+of $\kk$ on the surgery parameter.
+
+\begin{cor}\label{finitecaps}
+A tangle admitting a determinant-one rational filling has at most
+two rational fillings of Jones polynomial one, unless its normalized
+bracket is a monomial phase times the horizontal matching. In the
+latter case every determinant-one rational filling has Jones polynomial
+one.
+\end{cor}
+\begin{proof}
+Lemma~\ref{casson} below gives $m\in12\Z$, so $m\ne0$ gives a genuine quadratic.
+If $m=0$, a unit Jones filling forces $G_n=e^{a_1h}$ by its
+value and derivative at zero. If $b$ first has a nonzero term
+of order $r$, the coefficient of order $r$ in \eqref{fill} is
+affine in $n$ with nonzero slope. This leaves at most one possibility.
+If $b=0$, the same condition reduces to $a=e^{a_1h}$.
+Conversely a monomial Jones polynomial of a knot equals one since
+$V(1)=1$ and $V'(1)=0$, which also follow from the skein relation.
+\end{proof}
+
+\section{The estimate for a cyclic triple}\label{rational}
+
+Consider the numerator closure of three rational tangles of slopes
+$p_i/q_i$, $q_i\ge2$. Assume it has determinant one. By \eqref{sum}
+and \eqref{pair},
+\begin{equation}\label{unit}
+ Q=q_1q_2q_3,\quad E=\sum_i p_i/q_i,\quad QE=\pm1 .
+\end{equation}
+In particular the denominators are pairwise coprime. Set
+\[
+            l(q_1,q_2,q_3)=\frac{\prod_i(q_i^2-1)}{576}.
+\]
+At least two $q_i$ are odd and at least two are prime to three,
+so the numerator is divisible by $8^2\cdot3^2=576$. The meaning of
+this integer in the double cover will be established in
+Section~\ref{graph}.
+
+\begin{prop}\label{triple}
+For such a triple,
+\[
+                 48l(q_1,q_2,q_3)\le\kk<288l(q_1,q_2,q_3).
+\]
+Equality on the left holds precisely for the multiplicities $2,3,5$.
+\end{prop}
+
+\subsection{Single rational boxes}
+For a rational tangle of finite slope $\tau=p/q$ define $R=\beta/a$
+and real numbers $C,\ell,W$ by
+\[
+ \log R=\tau h+C h^2+\ell h^3+O(h^4),\qquad
+ |a|^2=q^2(1-W\theta^2+O(\theta^4)).
+\]
+The logarithm vanishes at zero. The identity $f=-1$ gives
+$C=(1-q^{-2})/2$ by comparing $|R|^2$ to order two.
+A horizontal twist multiplies $R$ by $e^h$ and preserves $|a|$
+on the unit arc. Hence $\ell,W$ are invariant under integral shifts.
+
+\begin{lemma}\label{rationalbounds}
+One has $|\ell|\le q/12$ and $0\le W\le(q-1)^2/4$.
+For a nonzero signed integer $d$, the values at slope $1/d$ are
+\[
+             \ell=\frac{d^4-5d^2+4}{12d^3},\qquad
+             W=\frac{d^2-1}{12}.
+\]
+\end{lemma}
+\begin{proof}
+Suppose $p\ne0$. Rotation gives $R_S=1-s^2/(R-1)$.
+Using $(e^u-1)^{-1}=u^{-1}-1/2+u/12+O(u^3)$ and
+$s^2=h^2+h^4/12+O(h^6)$, one obtains
+\[
+ R_S=1-\frac h\tau+\left(\frac C{\tau^2}+\frac12\right)h^2
+  +\left(\frac{\ell}{\tau^2}-\frac{C^2}{\tau^3}
+              -\frac{\tau}{12}-\frac1{12\tau}\right)h^3+O(h^4).
+\]
+Taking the logarithm and substituting for $C$ gives
+\begin{equation}\label{rotation}
+       q^2\ell-p^2\ell_S
+       =\frac{q^4+p^4-5q^2p^2+3}{12pq}.
+\end{equation}
+For $q=1$ the log is $ph$. Otherwise shift to $1\le |p|\le q/2$.
+The numerator in \eqref{rotation} has absolute value at most $q^4$,
+using $p^4+3\le5q^2p^2$ and $5q^2p^2\le5q^4/4$.
+If $|p|=1$ the rotated slope is integral, which gives the formula
+for $\ell$ and the bound. Otherwise induction on the denominator
+gives
+\[
+                  12q^2|\ell|\le q^3/|p|+|p|^3\le5q^3/8.
+\]
+
+For $W$ shift to $0<p<q$, the integral case being immediate.
+In coordinates $(a,c)=(a,e^{-h/2}b)$ the operations $T,ST^{-1}S$
+have representatives
+\[
+ (a,c)\longmapsto(a,a+zc),\qquad
+ (a,c)\longmapsto(a+zc,zc),\qquad z=e^h,
+\]
+up to phase. At $z=1$ one reaches $(q,p)$ from $(1,1)$ by reversing
+the subtractive Euclidean algorithm in at most $q-1$ steps. The
+initial pair $(1,1)$ represents a crossing in these coordinates.
+By rational tangle classification this construction represents
+the given slope. Up to phase $a$ is therefore a polynomial of
+degree at most $q-1$ with nonnegative coefficients summing to $q$.
+After dividing them by $q$, regard the coefficients as probabilities
+on the exponents. The characteristic function times its conjugate
+has quadratic coefficient minus the variance, so $W$ is that
+variance. Comparing with the mean square distance from $(q-1)/2$
+gives the bound. At slope $1/d$ with $d>0$ the polynomial is
+$1+z+\cdots+z^{d-1}$, giving the uniform variance. Mirroring
+preserves the variance and negates $\ell$.
+\end{proof}
+
+\subsection{Expansion of the closure}
+Write $U=\sum_i q_i^{-2}$, $L_3=\sum_i\ell_i$, $W_*=\sum_i W_i$.
+Let $P$ denote the phase-adjusted numerator bracket of the triple.
+For $d=-s^2=4\sin^2(\theta/2)$ and $r=1-d$ the two multiplicative
+characters in \eqref{sum} give
+\[
+             sP=\prod_i\beta_i-r\prod_i a_i.
+\]
+Write $\prod_i R_i=B e^{i\phi}$, with $B>0$ near zero. Then
+\[
+ B=1-(3-U)\theta^2/2+O(\theta^4),\qquad
+ \phi=E\theta-L_3\theta^3+O(\theta^5),
+\]
+and
+\[
+ |P|^2=\frac{\prod_i|a_i|^2}{d}
+        \big((r-B)^2+2rB(1-\cos\phi)\big).
+\]
+The expression in parentheses has quadratic coefficient $E^2$ and
+quartic coefficient
+$(1-U)^2/4-2EL_3-E^4/12-(5-U)E^2/2$.
+Since $d=\theta^2-\theta^4/12+O(\theta^6)$ and $Q^2E^2=1$,
+\begin{equation}\label{tripleformula}
+ \kk=\frac{Q^2(1-U)^2}4-2Q^2 E L_3-\frac{5-U}2
+                   +\frac1{12}-\frac1{12Q^2}-W_*.
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{triple}]
+Sort the $q_i$ increasingly. They are at least $2,3,5$ respectively.
+In particular $U<1$. By Lemma~\ref{rationalbounds},
+\[
+ \frac{\kk}{Q^2}\le\frac14+\sum_{j<k}\frac1{6q_jq_k}
+   \le\frac{11}{36}<\frac8{25}
+   \le\frac12\prod_i(1-q_i^{-2})=\frac{288l}{Q^2}.
+\]
+For the lower bound we have
+\[
+ \frac{\kk}{Q^2}\ge F(q_1,q_2,q_3):=
+ \frac{(1-U)^2}4
+ -\sum_{j<k}\left(\frac1{6q_jq_k}+\frac1{4q_j^2q_k^2}\right)
+ -\frac5{2Q^2}.
+\]
+This increases in each variable. If $q_1\ge3$, then
+$F(3,4,5)>1/12\ge48l/Q^2$. If $q_1=2$ and $q_2\ge5$, use
+$F(2,5,7)>1/16\ge48l/Q^2$.
+
+This leaves $(2,3,|6n+1|)$, with $n$ a nonzero integer.
+For fixed sign of $QE$, reduction modulo each denominator in
+\eqref{unit} determines its numerator modulo that denominator.
+Integral shifts of total zero preserve \eqref{tripleformula}, and
+mirroring preserves $\kk$. We may thus take the slopes
+\[
+                     -1/2,\quad 1/3,\quad n/(6n+1).
+\]
+The last is the image of $1/(-n)$ under $ST^{-6}$, with slope map
+$\tau\mapsto 1/(6-\tau)$. Transfer the word to the sum of the first
+two boxes. The adjoint $T^{-6}S$ takes its column $(6,-1)\tr$
+to $(-1,0)\tr$. By \eqref{index} the index of the resulting
+tangle is $m=12$, so \eqref{quad} gives leading coefficient $132$
+in $n$. At $n=0$ the closure is rational of determinant one, hence
+trivial. At $n=1$, substituting the values from
+Lemma~\ref{rationalbounds} for $d=-2,3,7$ into
+\eqref{tripleformula} gives $216$. It follows that
+\[
+ \kk=132n^2+84n,\qquad l=(3n^2+n)/2,\qquad
+ \kk-48l=60n(n+1).
+\]
+This is nonnegative, with equality only at $n=-1$ among the allowed
+parameters.
+\end{proof}
+
+\section{Cutting a Conway tree}\label{paths}
+
+\subsection{Local data}
+View a rationally closed expression as an unrooted tree. At a sum
+the two children and the outside tangle form three boxes joined
+cyclically in a numerator closure, as in Figure~\ref{connector}.
+They give the three slots at a vertex. One may take any slot as
+the outside by cycling the boxes. Each internal edge records the
+operations on the boundary between two sums. A leaf is a rational
+tangle, with the operations on that edge absorbed. By vertices we
+mean the trivalent vertices, excluding the leaves.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[page=1,width=.91\linewidth]{tmp/pdfs/jones-figures.pdf}
+\caption{A cyclic numerator closure and the corresponding vertex.
+The three incident tangles are arbitrary. Taking $Z$ as outside
+gives the outgoing tangle $X+Y$.}\label{connector}
+\end{figure}
+
+An integral leaf is a row of twists that can be absorbed in the
+edge between the other slots, removing the vertex. An infinity
+leaf gives a connected sum of the two remaining denominator
+closures. This can be seen by cutting the two joining arcs between
+the boxes after the outer ends have been capped. Knothood excludes
+extra components. Each factor is again rationally closed and has
+determinant one by multiplicativity. Repeat on each factor.
+With no vertex the knot is rational of determinant one, hence
+trivial. Thus it suffices to study a tree with at least one vertex
+in which every leaf denominator is at least two. Call this a reduced
+tree. No claim of uniqueness or incompressibility of the cuts is
+needed.
+
+At a vertex $v$ write $u_i=(q_i,p_i)\tr$, $q_i\ge0$, for the
+column at zero entering slot $i$. Use signs as convenient.
+With $\{i,j,k\}=\{1,2,3\}$ the outgoing column towards slot $i$ is
+\[
+             w_i=(q_jq_k,p_jq_k+q_jp_k)\tr .
+\]
+In particular
+\begin{equation}\label{det}
+ P_0(u_i,w_i)=p_1q_2q_3+q_1p_2q_3+q_1q_2p_3=\eps,\quad \eps=\pm1.
+\end{equation}
+All the columns are primitive, the denominators are pairwise coprime
+and a zero denominator forces both others to be one. Write
+\[
+     h_i=q_i^2,\qquad B_{v,i}=\tfrac12(h_j-1)(h_k-1).
+\]
+Every $B_{v,i}$ is either zero or a positive multiple of 12. Indeed,
+for coprime denominators at least one is odd and at least one is
+prime to three. The case of a zero denominator follows from
+\eqref{det}. If $m_i$ denotes the incoming index at slot $i$,
+\eqref{index} gives outgoing index
+\begin{equation}\label{propagate}
+                        B_{v,i}+h_jm_k+h_km_j.
+\end{equation}
+
+\begin{lemma}\label{positive}
+In a reduced tree each index across an internal edge is at least 12
+in either direction.
+\end{lemma}
+\begin{proof}
+Induct from each end. Two rational leaves give $B_{v,i}\ge12$.
+With one leaf the coefficient of the other incoming index is at
+least four. With two internal branches at least one of the two
+coefficients is nonzero.
+\end{proof}
+
+\subsection{Expansion over paths}
+Let $\kk_v$ be the value for the triple of rational tangles of columns
+$u_i$ at $v$ and $l_v=l(q_1,q_2,q_3)$. Both vanish when some $q_i$
+is zero or one, by \eqref{det} and the reduction above. Thus
+\[
+                     48l_v\le\kk_v\le288l_v
+\]
+always, with strict upper inequality when $l_v>0$.
+
+For an unordered pair of distinct vertices $x,y$, take their path
+$P$. At the ends write $B_x(P),B_y(P)$ for the values of $B$ in
+the slots pointing along the path. At an interior vertex $v$ take
+$h_v(P)$ from the unique slot \emph{off} the path. Define
+\begin{equation}\label{weights}
+ C(P)=2B_x(P)B_y(P)\prod_{v\in P^\circ} h_v(P),
+                  \qquad C_*=\sum_P C(P).
+\end{equation}
+These terms are nonnegative multiples of $288$. A zero off-path
+denominator can make a particular path invisible.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[page=2,width=.9\linewidth]{tmp/pdfs/jones-figures.pdf}
+\caption{The path from $x$ to $y$ contributes $2\cdot12\cdot96\,q^2r^2$.
+The small boxes show the incoming denominators off the path.}\label{tree}
+\end{figure}
+
+\begin{prop}\label{pathsprop}
+The curvature is given by
+\[
+                         \kk(K)=\sum_v\kk_v+C_*.
+\]
+In a reduced tree,
+\begin{equation}\label{ends}
+     \sum_{(v,i)\ {\rm internal}} B_{v,i}m_i=C_*,
+     \qquad
+     \sum_{(v,i)\ {\rm internal}} B_{v,i}\le C_*/12 .
+\end{equation}
+An internal slot is an incidence of an internal edge with a vertex.
+\end{prop}
+\begin{proof}
+Prove the expansion before reducing, allowing any rational leaf.
+Cut one internal edge using Lemma~\ref{cut}. Each cap replaces the
+opposite branch by a rational tangle of the same column at zero.
+All remaining columns at zero are therefore unchanged. Keep both
+smaller trees as they are, even if a new cap is integral or infinite.
+Induction on the number of vertices supplies the vertex contributions
+and the paths lying on either side. The cut correction is twice
+the product of the two incoming indices. Expanding each index by
+\eqref{propagate} yields exactly the paths crossing this cut. The
+first term ends a path and either of the other two continues it,
+multiplying by the square denominator of the unused branch. Rational
+leaves have index zero. This proves the expansion.
+
+For the first identity in \eqref{ends}, expand $m_i$ in each summand.
+Each path occurs once from either end with half its weight.
+Lemma~\ref{positive} gives the inequality. The proof also shows that
+each internal edge in a reduced tree lies on a positive path, since
+the sum over paths crossing it is at least $288$.
+\end{proof}
+
+\section{Shortening the gluing maps}\label{crossings}
+
+For a reduced tree write
+\[
+  M_{v,i}=\max(q_i,q_jq_k),\qquad
+  A_v=\sum_{i\ {\rm leaf}}q_i+\sum_{i\ {\rm internal}}M_{v,i}.
+\]
+In particular a leaf and a neighbouring internal edge need not be
+charged the same number of crossings.
+
+\begin{lemma}\label{draw}
+The knot has a diagram with at most $\sum_v A_v$ crossings.
+\end{lemma}
+\begin{proof}
+First change the markings at each vertex by
+$p_i\mapsto p_i+n_iq_i$ with $\sum_i n_i=0$. Such changes preserve
+the knot. Between any two consecutive boxes insert cancelling
+twists, absorbing one into either box. A twist can act at either
+end, with the same effect on columns. One may leave it where
+inserted, or move it across the box by a flype, retaining the flip
+of the box \cite{KL}. The changes are in the three collars of the
+vertex. The outgoing column in direction $i$ changes by $T_0^{-n_i}$
+and the edge word acquires the compensating twist. Thus the changes
+do not affect the data in other vertex charts.
+
+Write $w_i=(c_i,d_i)\tr$. We can arrange
+\begin{equation}\label{small}
+       \max(q_i,|p_i|,c_i,|d_i|)\le M_{v,i},\qquad
+            |p_i|<q_i\ \text{if }q_i\ge2.
+\end{equation}
+If all denominators are at least two, first take positive residues
+below their denominators. The sum of fractions is then
+$N+\eps/(q_1q_2q_3)$, where $N$ is one or two. Subtract one at
+$N$ slots. The net shifts sum to zero. If exactly two denominators
+are at least two, set the integral numerator to zero and take the
+first remaining numerator positive below its denominator. Equation
+\eqref{det} places the other one strictly between minus its denominator
+and zero. With just one denominator at least two, set the other two
+numerators to zero, leaving $\eps$ at that slot. When all denominators
+are one, use just one nonzero numerator $\eps$. Finally, with a zero
+denominator set the two integral numerators to zero, absorbing the
+balancing twist at infinity. For $q_i\ge2$ we have $c_i\ge1$ and
+$q_i d_i+p_i c_i=\eps$, whence $|d_i|\le c_i$. The remaining cases
+of \eqref{small} follow directly from the choices.
+
+A rational leaf now needs at most $q_i$ crossings by the subtractive
+Euclidean algorithm, using a mirror if necessary. For an internal
+edge suppress the slot indices and use primes at the other end.
+Write $g$ for the projective matrix of the edge word, from the
+primed chart to the unprimed one. With $D_0=\operatorname{diag}(1,-1)$,
+\[
+ u=g w',\qquad u'=g^*w,\qquad
+ g^*=H_0g\tr H_0=D_0g^{-1}D_0
+\]
+up to signs. Indeed an empty edge gives the numerator pairing
+and transfer takes the adjoint. This can equally be tested against
+every pair of rational inputs. Thus $g$ sends the basis
+$(w',D_0u')$ to $(u,D_0w)$ projectively, column by column.
+Both determinants have absolute value one by \eqref{det}. Choose
+the signs for determinant one in both bases. The map between them
+is $g$ in $\PSL$, since the signs on the images now agree.
+
+An integral determinant-one matrix with largest absolute entry $M$
+can be written using at most $M$ unit shears, with quarter turns
+free. If no entry is zero, the two products in its determinant have
+the same sign. The absolute columns are comparable coordinatewise,
+as strict opposite inequalities give absolute determinant greater
+than one. Subtract the smaller column from the larger, choosing
+the sign to cancel. The absolute maximum drops. Indeed a row tie
+would have value one by unimodularity, and the maximum exceeds one
+since an all-unit matrix has even determinant. With a zero entry
+only a triangular shear remains up to quarter turns and sign.
+This proves the assertion. Both kinds of shear cost one crossing,
+using $T$ or its conjugate by $S$ and their inverses. Applying
+this to the two bases in \eqref{small} costs at most
+$M_{v,i}+M_{v',i'}$ on the edge.
+
+There is one more marking issue. The action on slopes of the
+orientation-preserving mapping class group of a sphere with four
+marked points has kernel the Klein four group
+\cite[\S2.2.5]{FM}. These elements are the identity and the three
+half turns of the box. Our slope coordinates give this action, as
+one sees by acting on rational tangles. Retain the actual residual
+half turn after replacing each word. Turning a whole box over in
+space costs no crossings, including for a nonrational box. Deleting
+the half turn instead could change the knot. Root the tree anywhere
+and apply the new edge words to the child diagrams before joining
+them. This realizes the asserted bound.
+\end{proof}
+
+\subsection{Estimating the total length}
+Call a denominator large when it is at least two. Classify each
+vertex by its number of large denominators. For any two large
+denominators at a vertex,
+\begin{equation}\label{pairbound}
+                 B_{v,i}\ge (q_jq_k)^2/3\ge 2q_jq_k,
+\end{equation}
+since the smaller is at least two and the larger at least three.
+
+\emph{Three large denominators.}
+We have $l_v\ge Q^2/900$ and $\sum q_i\le Q/3$, using the lower
+limits $2,3,5$. Since $Q\ge30$ this gives
+\[
+        A_v\le\sum_i q_i+\sum_{i\ {\rm internal}}q_jq_k
+                   \le 10l_v+\tfrac12\sum_{i\ {\rm internal}}B_{v,i}.
+\]
+
+\emph{Two large denominators.}
+Write them as $q,r$. The unit slot $i$ is internal. Then
+\[
+             A_v\le qr+2\max(q,r)\le2qr\le B_{v,i}.
+\]
+
+\emph{No large denominator.}
+Here $A_v\le3$ and all slots are internal. In the tree of internal
+edges the number of vertices of degree three is the number of ends
+minus two when there are at least two vertices. Each end has two
+rational leaves and therefore contributes at least 12 to the sum
+of internal $B_{v,i}$. Thus the total cost of vertices with no
+large denominator is at most one quarter of that sum. This case is
+absent for a single vertex.
+
+\emph{One large denominator.}
+Let it be $q$. The two unit slots are internal. Mark this vertex on
+every path passing through these two slots, so the factor in
+\eqref{weights} there is $q^2$. If a given path has $s\ge1$ marks of
+weights $h_1,\ldots,h_s$, allocate to mark $a$ the amount
+\[
+                            C(P)\bigg/\prod_{b\ne a} h_b .
+\]
+The total allocated is at most $C(P)$ since each $h_b\ge4$ and
+$s/4^{s-1}\le1$. Every vertex of the present type is marked on
+some positive path. Expand the two incoming indices at the unit
+slots by \eqref{propagate}. By Lemma~\ref{positive} both are
+positive, so concatenate a positive term from each. Each endpoint
+factor is at least 12, and all nonzero factors still present after
+division are positive integers. The allocation at the vertex is
+at least $288q^2$. Consequently
+\[
+             \sum_{\text{one large}} A_v
+                  \le\sum_{\text{one large}}3q
+                  \le\tfrac32\sum_{\text{one large}}q^2
+                  \le C_*/192.
+\]
+
+Combining these estimates with \eqref{ends} proves
+\begin{equation}\label{cost}
+ c(K)\le10\sum_v l_v+\tfrac54\sum_{(v,i)\ {\rm internal}}B_{v,i}
+              +C_*/192\le10\sum_v l_v+\tfrac7{64}C_*.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Propositions~\ref{triple} and \ref{pathsprop}, the right hand side
+of \eqref{cost} is at most $5\kk(K)/24$, strictly so when $C_*>0$.
+A reduced tree with an internal edge has $C_*\ge288$. A single
+vertex has $\kk\ge48$, and equality in the crossing bound is possible
+only for the multiplicities $2,3,5$. The slopes in this case
+are $-1/2,1/3,1/5$ up to mirror, integral shifts of sum zero and
+permutation, by \eqref{det}. A permutation of three rational boxes
+is realized by cycling and reversing the boxes, since rational
+tangles are invariant under flips. The resulting pretzel is
+$T(3,5)$ up to mirror \cite[p.~20]{CK}, of crossing number ten.
+
+For the connected sums removed earlier, $\kk$ adds and crossing
+number is subadditive. Any strict factor gives strictness in the
+sum. Conversely crossing number adds on sums of torus knots,
+including mirrors \cite{Diao}, proving the equality claim.
+\end{proof}
+
+\section{Conway spheres and standard splicing}\label{top}
+
+If a tangle $X$ has primitive column at zero, it admits a
+determinant-one rational filling by B\'ezout. Its double branched
+cover $M_X$ is thus a knot exterior in an integral homology sphere.
+Indeed the order of the first homology of a double branched cover
+is the determinant, and a rational ball lifts to a solid torus.
+Let $J$ be the filling core. Its symmetric Alexander polynomial
+$\Delta_J$, normalized at one, depends only on the unmarked exterior.
+It is obtained from the infinite cyclic cover for the abelianization
+$H_1(M_X)=\Z$, whose generator is unique up to sign. Write
+$a_2(M_X)=\Delta_J''(1)/2$.
+
+\begin{lemma}\label{casson}
+For every such tangle, $m(X)=12a_2(M_X)$.
+\end{lemma}
+\begin{proof}
+Normalize $x_0=e_1$ and use the knots $K_n$ of \eqref{fill}.
+Since $G_n=1+(a_1+n m)h+O(h^2)$ and $dt/dh=1$ at zero, we have
+\begin{equation}\label{slope}
+                     V'_{K_n}(-1)/V_{K_n}(-1)=nm+O(1).
+\end{equation}
+For completeness, the monomial phase relating $G_n$ to the Jones
+polynomial is fixed for each parity of $n$. By the parity rule $X$
+has the same endpoint pairing as the horizontal tangle. Comparing
+the two closures in \eqref{fill}, orient the filling strands identically
+in both knots. All their writhe cancels. Relative orientations in
+$X$ depend only on the pairing of the filling, hence on parity.
+The phase from the chosen representative of $x$ is fixed as well.
+
+The signatures $\sigma(K_n)$ are bounded. The two strands in the
+vertical twist box have opposite orientations since the top ends
+pair outside, as do the bottom ends. Oriented smoothing gives at
+least $|n|-1$ small Seifert circles within the box for $|n|\ge1$.
+Thus Seifert's algorithm gives bounded genus, which bounds signature.
+
+By the Montesinos trick \cite[\S5]{McC}, the meridians of the
+filling tori upstairs are $\mu+n\eta$ in a fixed basis up to a
+uniform sign convention for twists. Here $\mu$ corresponds to
+infinity and $\eta$ to the horizontal tangle. Each of these filling
+slopes $\mu+n\eta$ generates $H_1(M_X)$ after inclusion, since
+each filled manifold is an integral homology sphere. Hence $\eta$
+maps to zero and is the preferred longitude. In particular $Y_{K_n}$
+is $1/(\pm n)$ surgery on the core in $Y_{K_0}$ for $n\ne0$.
+
+By Mullins's formula \cite[Theorem 5.1]{Mul}, in the convention of
+\cite[(1)]{Eis}, the Walker invariant of a double cover is
+$\sigma(K)/4-V'_K(-1)/(6V_K(-1))$. By \eqref{slope} the Casson
+invariant of $Y_{K_n}$ is therefore a fixed nonzero multiple of
+$nm$ plus a bounded term. By the Casson surgery formula
+\cite[(2.1)]{LS} it is the Casson invariant of $Y_{K_0}$ plus
+$\pm n a_2(M_X)$. All convention changes here are uniform. The
+oriented chart of the filling ball fixes the intersection sign of
+the ordered slopes before specifying $X$, and the Jones variable
+and Walker normalization are fixed throughout. Comparing leading
+terms gives $m=C a_2(M_X)$ with a single constant $C$.
+
+We determine even the sign by taking $X=(-1/2)+(1/3)$.
+Equation~\eqref{index} gives $m=12$. The cover is the union of
+two solid tori meeting along an annulus. Its core wraps two and
+three times respectively. Indeed the lift of the side pair has
+slope infinity, at distance $q$ from the meridian of a rational
+tangle of slope $p/q$. The group thus has presentation
+$\langle u,v\mid u^2=v^3\rangle$. Abelianizing by
+$u\mapsto t^3,v\mapsto t^2$ and taking the Fox derivative in $u$
+gives $(1+t^3)(t-1)/(t^2-1)$ up to units. The symmetric polynomial
+$t-1+t^{-1}$ gives $a_2=1$. Hence $C=12$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{splice}]
+In the common boundary torus the meridian of the rational replacement
+of $Y$ is the homological longitude of $M_Y$. Indeed in the marking
+where the column is horizontal this is the longitude just identified.
+The horizontal meridians on the two sides coincide in the numerator
+pairing, as is also seen by closing two horizontal tangles to the
+unlink. Undo the marking change. The same holds for $X$.
+It follows that the two capped covers with their filling cores
+recover $Y_K$ by standard splicing, with the orientations of the
+cores chosen to match signs. Lemmas~\ref{cut} and \ref{casson} give
+\begin{equation}\label{jksplice}
+   \kk(K)-\kk(K_X)-\kk(K_Y)=288\,a_2(M_X)a_2(M_Y).
+\end{equation}
+On the other hand, the standard splice formula
+\cite[Example 4.5]{MM} gives
+\begin{equation}\label{lmosplice}
+ \Li(Y_K)-\Li(Y_{K_X})-\Li(Y_{K_Y})=a_2(M_X)a_2(M_Y).
+\end{equation}
+Indeed the correction for $\lambda_2$ is the product of the
+second derivatives divided by eight. This proves both claims.
+\end{proof}
+
+\begin{example}
+The value of the difference depends on the branching involution.
+The oriented manifold $\Sigma(2,3,7)$ is the double cover branched
+over $T(3,7)$ and also over $P(2,-3,-7)$ \cite{floer}.
+For the former the Jones polynomial is $t^6(1+t^2-t^8)$ up to
+inversion, giving $\kk=96$. The latter has $\kk=216$ by
+\eqref{tripleformula}. Thus their differences $\kk-288\Li$
+differ by $120$.
+\end{example}
+
+\section{Finiteness for graph homology spheres}\label{graph}
+
+\subsection{Seifert pieces}
+We extract the coefficient needed for a rational triple. We include
+the normalization argument to keep the numerical comparison independent
+of a choice of generator for trivalent diagrams. For related explicit
+perturbative coefficients see \cite[\S5]{Mar}.
+
+\begin{lemma}\label{seifert}
+For an integral homology sphere $Y$ fibred over the sphere with three
+exceptional multiplicities $q_1,q_2,q_3$, one has
+\[
+               \Li(Y)=\frac{(q_1^2-1)(q_2^2-1)(q_3^2-1)}{576}.
+\]
+\end{lemma}
+\begin{proof}
+More generally suppose there are $r$ fibres in the Seifert
+description, allowing multiplicity one. Put
+$Q=\prod_i q_i$, $U=\sum_i q_i^{-2}$ and $U_4=\sum_i q_i^{-4}$.
+We first show that for universal constants $C,\alpha,\beta$,
+\begin{equation}\label{universal}
+   \Li=C+Q^2\{\alpha(r-2-U)^2+\beta(r-2-U_4)\}.
+\end{equation}
+Indeed, in the Seifert formula of Bar-Natan and Lawrence
+\cite[(27), (29)]{BL} the wheel input is
+$\Omega_x^{2-r}\prod_i\Omega_{x/q_i}$. Its logarithm is a sum
+of even wheels. In internal degree four only a pair of 2-wheels
+or a single 4-wheel is possible. Their coefficients are constant
+multiples of $(2-r+U)^2$ and $2-r+U_4$, respectively.
+Contracting four legs uses two inverse Euler numbers, giving $Q^2$
+by the homology sphere condition. Taking the connected part keeps
+the connected contractions. The exponential in the theta graph
+contributes only in internal degree two to the logarithm.
+The remaining factor involving $\langle\Omega,\Omega\rangle$ gives
+a universal constant. This proves \eqref{universal}.
+
+With $r=2$ the homology sphere is $S^3$. Varying the coprime
+multiplicities gives
+\[
+       0=C+2\alpha+(\alpha-\beta)(q_1^2/q_2^2+q_2^2/q_1^2).
+\]
+Thus $\alpha=\beta$, $C=-2\alpha$. For $r=3$ this gives
+$2\alpha\prod_i(q_i^2-1)$.
+
+For the scale, consider the cyclic closure of
+\[
+                      -1/2,\quad 1/3,\quad 3/5,\quad -3/7 .
+\]
+Their sum is $1/210$. The cover of a cyclic sum is obtained by
+filling the product of a punctured sphere with a circle, with
+regular fibre slope infinity in each boundary chart. Inserting a
+rational box of slope $p_i/q_i$ gives a solid torus whose meridian
+has distance $q_i$ from that fibre. Thus the four multiplicities
+are $2,3,5,7$. Cutting between the first two and last two boxes
+and using the canonical caps gives triples $(2,3,35)$ and
+$(6,5,7)$ by the denominator product in \eqref{sum}. The values
+of $a_2$ for the two tangle covers are $1,48$ by \eqref{index}
+and Lemma~\ref{casson}. Substituting these three lists of
+multiplicities in \eqref{universal} and using \eqref{lmosplice} gives
+\[
+               48=(194688-58752-80640)\alpha=55296\alpha .
+\]
+Hence $\alpha=1/1152$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{comparison}]
+The cover of a capped vertex with a zero or unit denominator is
+$S^3$. For the other vertices use Lemma~\ref{seifert}. Equations
+\eqref{jksplice} and \eqref{lmosplice} show that the same cuts
+as in Proposition~\ref{pathsprop} give
+\begin{equation}\label{compare}
+          \kk(K)=\sum_v\kk_v+C_*,
+          \qquad \Li(Y_K)=\sum_v l_v+C_*/288 .
+\end{equation}
+Proposition~\ref{triple} now proves the inequalities. Both sides
+add over the initial connected sums since the connected part of
+the LMO invariant adds. The lower equality requires $C_*=0$ and
+equality at every vertex, giving just the sums in Theorem~\ref{main}.
+The upper equality holds precisely when every $l_v$ vanishes.
+
+For an example attaining the upper bound take the sum $U$ of slopes
+$-1/2,1/3$ and put $X=T^{-6}S U$. Then $x_0=\pm e_1$ and
+$m(X)=12$. Glue $X$ to $SX$ by the numerator pairing.
+The two capped knots are unknots, since the denominator closure of
+$X$ removes the outer twists and gives the numerator closure of $U$.
+The correction is $2\cdot12^2=288$. Hence $\kk=288$ and $\Li=1$.
+\end{proof}
+
+\subsection{Realizing the covers}
+We recall why every graph homology sphere is the double cover of an
+arborescent knot, as used in \cite[discussion of Corollary 1.6]{LPZ}.
+Work prime by prime. Each cutting torus separates, so the graph is a
+tree. A Seifert piece has orientable base of genus zero. Otherwise a
+nonzero mod-two cohomology class on the base surface capped along its
+boundary pulls back nontrivially to the piece and vanishes on the
+boundary tori. It extends by zero to the closed manifold, a contradiction.
+Here the projection surjects on the fundamental group of the underlying
+surface, by lifting loops away from the exceptional values and closing
+up along fibres.
+
+Remove neighbourhoods of the exceptional fibres, leaving products of
+planar surfaces with circles, with solid tori to glue back. Decompose
+the surfaces into pairs of pants, allowing disks and annuli for the
+small cases. A pair of pants times a circle covers the three-slot
+connector of Figure~\ref{connector}. To see this reflect a planar
+pair of pants across a line meeting all three boundary circles and
+conjugate the circle coordinate. For a disk the quotient is the
+trivial tangle ball. Removing two disjoint invariant subdisks centred
+on the reflection axis removes two such balls, leaving the three
+pairs of arcs between the boundary spheres. On the boundary tori
+the involution acts by negation in centred product coordinates.
+A disk supplies a rational box and an annulus is absorbed in an edge.
+After fixing the basic orientation-reversing gluing, every remaining
+torus matrix is realized by lifts of quarter turns and twists on the
+four-pointed sphere, since these give the generators of $\SL$ up
+to the deck involution. Torus maps are determined up to isotopy
+by their homology actions. The quotient along a tree therefore gives
+an arborescent link in $S^3$, and determinant one makes it a knot.
+Connected sums downstairs realize connected sums upstairs.
+
+\begin{proof}[Proof of Theorem~\ref{proper}]
+Use such a presentation. Equation~\eqref{compare} proves integrality
+and nonnegativity because every $l_v$ is integral and every path
+weight is a multiple of $288$. Moreover \eqref{cost} gives
+\[
+             c(K)\le10\sum_v l_v+\tfrac7{64}C_*
+                        \le\tfrac{63}{2}\Li(Y_K),
+\]
+also after summing over the initial connected sums. Thus only $S^3$
+has value zero. A bounded crossing number gives only finitely many
+knot diagrams up to planar isotopy, hence finitely many covers.
+
+Now suppose $\Li=1$. Discard trivial summands. A single vertex forces
+the triple $(2,3,5)$ by Lemma~\ref{seifert}, giving the Poincar\'e
+sphere up to orientation. Otherwise exactly one path has positive
+weight, equal to $288$, and every vertex term is zero. Every edge
+lies on this path by Proposition~\ref{pathsprop}. An interior
+vertex of the path would have a rational leaf off it, multiplying
+the weight by at least four. Thus there are two vertices, each with
+$B=12$ toward the other. The leaf denominators are $2,3$ on each
+side. The incoming denominators on the middle edge are one since
+$l_v=0$ on both sides. Both capped knots are unknots, so the
+filling cores lie in $S^3$. Each exterior consists of two solid tori
+meeting in an annulus of winding numbers two and three. The filling
+has distance one from the fibre and extends the fibration over a
+regular fibre. The core is isotopic to a regular fibre on the
+splitting torus with those winding numbers, hence is a trefoil.
+Conversely \eqref{lmosplice}, or the standard splice formula in
+\cite{MM}, gives $\Li=1$ for any standard splice of two trefoils,
+and Lemma~\ref{seifert} gives the same value for the Poincar\'e
+sphere.
+\end{proof}
+
+\section{Sharp growth on prime knots}\label{prime}
+
+The linear bounds cannot be replaced by sublinear ones by restricting
+to prime knots. The same examples exhibit growing multiplicities
+for the map to the first three Taylor coefficients.
+
+\begin{prop}\label{families}
+For each $n\ge1$ there are $n+1$ prime arborescent knots
+$K_{n,p}$, $0\le p\le n$, with pairwise distinct Jones polynomials and
+\[
+  V_{K_{n,p}}(t)=1-144n(t+1)^2+O((t+1)^3),\quad
+  \Li(Y_{K_{n,p}})=n.
+\]
+Their covers are irreducible graph homology spheres. In particular
+every positive integer occurs on such spheres. Moreover
+\[
+                    7n+6\le c(K_{n,n})\le11(n+1).
+\]
+\end{prop}
+\begin{proof}
+Use $X=T^{-6}S\big((-1/2)+(1/3)\big)$ from the upper equality
+example. Form $Z$ as a horizontal sum of $p$ copies of $X$ and
+$n-p$ copies of its mirror. Take the numerator closure of $Z+SX$.
+Both capped knots are unknots. Indeed $Z$ has horizontal column
+at zero up to sign and its denominator closure splits as the sum of
+the denominator closures of the factors. By \eqref{index} we have
+$m(Z)=12n$, and $m(SX)=12$. The two splice formulas give
+$\kk=288n$ and $\Li=n$.
+
+In the cover each $X$ is a trefoil exterior with meridian the
+denominator cap slope, as in the proof of Theorem~\ref{proper}.
+Horizontal sum glues along the lift of the twice-marked side disk,
+an annulus whose core has precisely that slope. This is the
+meridional annulus construction of the exterior of a connected
+sum. Thus $Y_{K_{n,p}}$ is the standard splice of a trefoil with a
+connected sum of $n$ trefoils, allowing both handednesses. Both
+exteriors are irreducible with incompressible boundary, so their
+torus gluing is irreducible. A composite branch knot would give
+a nontrivial connected sum upstairs, since by the Smith conjecture
+the double branched cover of a nontrivial knot cannot be $S^3$.
+
+Here is an explicit calculation of the polynomials. Put
+$z=-t^{-1}=e^h$ and $s^2=z-2+z^{-1}$. Divide the column of $X$ by
+its denominator bracket $\beta$, a monomial phase. Its first
+coordinate is
+\[
+             U(z)=a/\beta=z^3+z^4-z^7 .
+\]
+For example, using the unscaled crossing $(A^{-1},A)$ in the
+two-matching calculus gives horizontal entry
+$-A^{13}-A+A^{-3}$ and denominator bracket $-A^{-15}$.
+For $Z$ the corresponding coordinate is
+$F_p=U(z)^pU(z^{-1})^{n-p}$ by multiplicativity.
+Using the normalized columns $(U,(1-U)/s)\tr$ and
+$(F_p,(1-F_p)/s)\tr$ in \eqref{pair}, with the first rotated,
+gives up to phase
+\begin{equation}\label{examplepoly}
+ V_{K_{n,p}}(t)=1-\frac{1+s^2}{s^2}(1-U)(1-F_p).
+\end{equation}
+This fixes the phase as well. At $t=1$ both $U$ and $F_p$ equal
+one and $s^2=-4$, so the right side has value one and derivative
+zero. These two conditions characterize the Jones normalization
+among monomial multiples.
+
+At $h=0$ we have $U=1-12h^2+O(h^3)$ and
+$F_p=1-12nh^2+O(h^3)$. This gives the stated jet. The least
+exponent of $F_p$ is $3p-7(n-p)$, strictly increasing in $p$,
+and \eqref{examplepoly} is injective in $F_p$. For $p=n$, the
+extreme exponents of $s^2 V$ in $z$ are $0$ and $7(n+1)+1$.
+Indeed $s^2V=-1+(1+s^2)(U+U^n-U^{n+1})$. Subtracting the span
+of $s^2$ gives Jones span $7n+6$. This bounds crossing number
+from below by the bracket span inequality \cite{Kau}. Each
+copy of $X$ in the displayed construction costs eleven crossings.
+\end{proof}
+
+\begin{thebibliography}{LPZ}
+\bibitem[AKS]{floer}
+A.~Alfieri, S.~Kang and A.~I.~Stipsicz,
+\href{https://doi.org/10.1007/s00208-020-01992-9}{Connected Floer homology of covering involutions},
+\emph{Math. Ann.} \textbf{377} (2020), 1427--1452.
+
+\bibitem[BL]{BL}
+D.~Bar-Natan and R.~Lawrence, A rational surgery formula for the
+LMO invariant, \emph{Israel J. Math.} \textbf{140} (2004), 29--60.
+\arxiv{math/0007045}.
+
+\bibitem[CK]{CK}
+A.~Champanerkar and I.~Kofman,
+\href{https://msp.org/agt/2005/5-1/agt-v5-n1-p01-p.pdf}{On the Mahler measure of Jones polynomials under twisting},
+\emph{Algebr. Geom. Topol.} \textbf{5} (2005), 1--22.
+
+\bibitem[Dia]{Diao}
+Y.~Diao, \href{https://doi.org/10.1142/S0218216504003524}{The additivity of crossing numbers},
+\emph{J. Knot Theory Ramifications} \textbf{13} (2004), 857--866.
+
+\bibitem[DM]{DM}
+R.~D\'iaz and P.~M.~G.~Manch\'on, Pretzel knots up to nine
+crossings. \arxiv{2011.09943}.
+
+\bibitem[Eis]{Eis}
+M.~Eisermann, \href{https://msp.org/gt/2009/13-2/gt-v13-n2-p01-p.pdf}{The Jones polynomial of ribbon links},
+\emph{Geom. Topol.} \textbf{13} (2009), 623--660.
+
+\bibitem[FM]{FM}
+B.~Farb and D.~Margalit, \emph{A Primer on Mapping Class Groups},
+Princeton Mathematical Series 49, Princeton University Press, 2012.
+
+\bibitem[Kau]{Kau}
+L.~H.~Kauffman, State models and the Jones polynomial,
+\emph{Topology} \textbf{26} (1987), 395--407.
+
+\bibitem[KL]{KL}
+L.~H.~Kauffman and S.~Lambropoulou, On the classification of rational
+tangles, \emph{Adv. in Appl. Math.} \textbf{33} (2004), 199--237.
+\arxiv{math/0311499}.
+
+\bibitem[LPZ]{LPZ}
+T.~Lidman, J.~Pinz\'on-Caicedo and R.~Zentner,
+\href{https://doi.org/10.1112/topo.12275}{Toroidal integer homology three-spheres
+have irreducible $\mathrm{SU}(2)$-representations},
+\emph{J. Topol.} (2023). \arxiv{2101.02621}.
+
+\bibitem[LS]{LS}
+T.~Lidman and S.~Sivek, Quasi-alternating links with small determinant.
+\arxiv{1507.04705}.
+
+\bibitem[Mar]{Mar}
+M.~Mari\~no, Chern--Simons theory, matrix integrals, and perturbative
+three-manifold invariants. \arxiv{hep-th/0207096}.
+
+\bibitem[MM]{MM}
+G.~Massuyeau and D.~Moussard,
+\href{https://doi.org/10.4153/S0008414X20000668}{A splicing formula for the LMO invariant},
+\emph{Canad. J. Math.} \textbf{73} (2021), 1743--1770.
+\arxiv{2001.03358}.
+
+\bibitem[McC]{McC}
+D.~McCoy, Non-integer surgery and branched double covers of
+alternating knots. \arxiv{1406.7198}.
+
+\bibitem[Mul]{Mul}
+D.~Mullins, The generalized Casson invariant for 2-fold branched
+covers of $S^3$ and the Jones polynomial,
+\emph{Topology} \textbf{32} (1993), 419--438.
+
+\bibitem[Sik]{Sik}
+A.~S.~Sikora, Tangle equations, the Jones conjecture, slopes of
+surfaces in tangle complements, and $q$-deformed rationals.
+\arxiv{2005.08162}.
+
+\bibitem[Sto]{Sto}
+A.~Stoimenow, Non-triviality of the Jones polynomial and the crossing
+numbers of amphicheiral knots. \arxiv{math/0606255}.
+\end{thebibliography}
+\end{document}

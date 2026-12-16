@@ -18,6 +18,9 @@ organizes the material by approach.
 
 ## 1. Jones bounds on crossing number and finiteness for graph homology spheres
 
+[Working paper](output/pdf/jones-arborescent.pdf) ·
+[Source and verification guide](papers/README.md)
+
 For every arborescent knot of determinant one, let \(\kappa\) be
 the coefficient of \(\theta^2\) in \(|V_K(-e^{-i\theta})|^2\).
 The [crossing number bound](notes/jones-crossing-bound.md) gives
@@ -38,6 +41,13 @@ occurs precisely on the Poincaré sphere up to orientation and
 standard splices of two trefoils, allowing either handedness.
 For arbitrary determinant-one knots, \(\kappa-288L\) adds across
 Conway spheres with canonical rational caps.
+
+Section 8 of the draft gives **prime examples at every positive
+integer value of \(L\)**. For each \(n\ge1\) there are \(n+1\)
+prime arborescent knots with distinct Jones polynomials, all
+equal to \(1-144n(t+1)^2\) through order two at \(-1\).
+One of these knots has Jones span \(7n+6\), so the linear
+growth in the crossing bound is necessary even for prime knots.
 
 The [cut formula and rational estimates](notes/jones-arborescent-curvature.md)
 also give \(\kappa\ge48\) for nontrivial determinant-one examples.

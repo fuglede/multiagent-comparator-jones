@@ -43,6 +43,41 @@ def fox_a2(a, b):
     return F(sum((i-degree//2)**2*c for i, c in enumerate(poly)), 2)
 
 
+def check_prime_family():
+    """Compare raw closures with the normalized polynomial of Section 8."""
+    mul, add, join = (raw[name] for name in ("mul", "add", "join"))
+    mirror = lambda p: {-k: v for k, v in p.items()}
+    x = shift(join(reciprocal(-2), reciprocal(3))[::-1], -6)
+    beta = add(x[0], mul(raw["DELTA"], x[1]))
+    assert beta == {-15: -1} and x[0] == {13: -1, 1: -1, -3: 1}
+    # Work in A, so z = -A^4, t = A^(-4).
+    u = {12: -1, 16: 1, 28: 1}
+    one = {0: 1}
+    s2 = {4: -1, 0: -2, -4: -1}
+    negate = lambda f: {k: -v for k, v in f.items()}
+    for n in (1, 2, 4, 7):
+        seen = set()
+        for p in range(n+1):
+            z, f = raw["ZERO"], one
+            for i in range(n):
+                z = join(z, x if i < p else tuple(map(mirror, x)))
+                f = mul(f, u if i < p else mirror(u))
+            a, b = join(z, x[::-1])
+            bracket = add(mul(raw["DELTA"], a), b)
+            v = mul(bracket, {15*(2*p-n+1): (-1)**(n+1)})
+            correction = mul(add(one, s2), mul(add(one, negate(u)), add(one, negate(f))))
+            assert mul(s2, v) == add(s2, negate(correction))
+            assert all(i % 4 == 0 for i in v)
+            t = {-i//4: c for i, c in v.items()}
+            assert sum(t.values()) == 1 and sum(i*c for i, c in t.items()) == 0
+            signs = {i: (-c if i % 2 else c) for i, c in t.items()}
+            assert sum(signs.values()) == 1 and sum(i*c for i, c in signs.items()) == 0
+            assert sum(i*(i-1)*c for i, c in signs.items()) == -288*n
+            seen.add(tuple(sorted(t.items())))
+        assert len(seen) == n+1 and max(t)-min(t) == 7*n+6
+        print(f"L={n}: {n+1} distinct polynomials, last span {7*n+6}")
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
@@ -76,6 +111,7 @@ def main():
         assert (d2, k, 2*l) == (1, 132*n*n+84*n, 3*n*n+n)
         assert k-48*l == 60*n*(n+1) and k <= 288*l
         print(f"n={n}: kappa={k}, L={l}")
+    check_prime_family()
 
 
 if __name__ == "__main__":

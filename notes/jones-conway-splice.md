@@ -1,5 +1,10 @@
 # The second Jones coefficient and the LMO invariant of the double cover
 
+The [working paper](../output/pdf/jones-arborescent.pdf) combines this
+argument with the crossing estimate. Section 8 constructs prime knots
+realizing every positive value of the invariant on irreducible graph
+homology spheres.
+
 Write \(Y_K=\Sigma_2(K)\) and let
 \[
  L(Y)=2\lambda_2(Y),

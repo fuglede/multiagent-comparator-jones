@@ -35,7 +35,7 @@ Here arborescent has its Conway meaning. Make a finite expression out
 of rational tangles by horizontal sums, quarter turns and half twists
 of adjacent ends, and glue to a rational tangle. This includes vertical
 sums by rotation. See [Sikora, §§2, 5–6](https://arxiv.org/pdf/2005.08162)
-for the conventions and [Kauffman and Lambropoulou](https://arxiv.org/abs/math/0202186)
+for the conventions and [Kauffman and Lambropoulou](https://arxiv.org/abs/math/0311499)
 for rational tangle classification. We use both numerator and denominator
 closures. A rational tangle of reduced slope \(p/q\), \(q\ge0\), is
 called proper here if \(q\ge2\).
