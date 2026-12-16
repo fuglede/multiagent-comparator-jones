@@ -367,6 +367,18 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Diagram.single_circle
 #print axioms Diagram.knot_embedding
 #print axioms Diagram.unit_circle
+#print axioms Diagram.vertical_detached
+#print axioms Diagram.detached
+#print axioms Diagram.detached_closure
+#print axioms Diagram.single_of_connected
+#print axioms Diagram.circle_iff
+#print axioms Diagram.connected_iff
+#print axioms Diagram.Presentation.single
+#print axioms Diagram.Presentation.isKnot
+#print axioms Diagram.Presentation.normalized
+#print axioms Diagram.Presentation.detects
+#print axioms Diagram.Presentation.gap
+#print axioms Diagram.Presentation.below
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

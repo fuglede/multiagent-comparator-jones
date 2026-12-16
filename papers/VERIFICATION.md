@@ -10,6 +10,12 @@ state sum with an ambient knot invariant, the global drawing bounds
 for minimum crossing number and the manifold statements of Theorems
 A–D still require paper arguments.
 
+* [`Diagram.Presentation.detects`](../topology/ArborescentTopology/Presented.lean)
+  starts with a connected subset of the round three-sphere and a Conway
+  diagram ambiently isotopic to it. If the diagram's oriented state sum
+  equals 1, the subset is ambiently isotopic to the great circle.
+  `Presentation.gap` and `Presentation.below` give the curvature gap
+  and its contrapositive for determinant one.
 * [`Diagram.detects`](../topology/ArborescentTopology/Normalized.lean)
   and `Diagram.gap` use the oriented state sum in \(t\) on a single
   cycle. There is no input framing in these results.
@@ -73,7 +79,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 359 geometric declarations. The report is
+The same axiom check covers 371 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -445,6 +451,17 @@ with \(\mathbb R/2\mathbb Z\).
 gives an embedding of that circle into the round three-sphere with
 image equal to the closure. `unit_circle` derives the circle conclusion
 from state-sum coefficients and unit determinant.
+
+The converse uses [`detached`](../topology/ArborescentTopology/Detached.lean)
+to separate a nonempty compact interior piece once a cycle forms
+in a ball. Equal endpoint pairings at the final closure also separate
+the result into two disjoint compact sets. Thus [`connected_iff`
+and `circle_iff`](../topology/ArborescentTopology/Connected.lean)
+identify the single-cycle test both with Mathlib connectedness and
+with being homeomorphic to the additive circle. The
+[presentation theorem](../topology/ArborescentTopology/Presented.lean)
+derives this test from connectedness of the input subset and uses the
+oriented state sum of the given diagram.
 
 ## Where the mathematical argument enters
 

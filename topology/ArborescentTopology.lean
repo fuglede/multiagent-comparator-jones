@@ -76,3 +76,6 @@ import ArborescentTopology.Paired
 import ArborescentTopology.ArcWiring
 import ArborescentTopology.ArcSum
 import ArborescentTopology.Knot
+import ArborescentTopology.Detached
+import ArborescentTopology.Connected
+import ArborescentTopology.Presented
