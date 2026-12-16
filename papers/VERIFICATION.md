@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 758 geometric declarations. The report is
+The same axiom check covers 768 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -882,6 +882,21 @@ proves that filling along a primitive `d` gives the cyclic group of
 order `|det(d,x)|` with zero denoting the infinite cyclic group.
 [`primitive_filling`](../topology/ArborescentTopology/FillingOrders.lean)
 constructs a filling with trivial abelianization for every such exterior.
+
+## The standard splice on the actual torus
+
+[Meridian and longitude frames](../topology/ArborescentTopology/SpliceFrames.lean)
+include the exterior inclusion, a determinant-one basis and a
+solid-torus filling with trivial abelianization. With the sign convention
+of the explicit lift, one reverses both generators on the right.
+[`marked_splice`](../topology/ArborescentTopology/GeometricSplice.lean)
+specifies precisely which points of the two spaces coincide, and
+proves that the induced map of the torus swaps the two integral basis
+coefficients. The result allows every determinant-one matrix and
+every integral offset. `cover_splice` applies this to the actual cut
+of a connected unit-determinant presentation. This establishes the
+peripheral identification used by the paper. Evaluating a topological
+invariant of the splice is a further step.
 
 ## Where the mathematical argument enters
 

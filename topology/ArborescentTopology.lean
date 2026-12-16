@@ -194,3 +194,5 @@ import ArborescentTopology.TorusBasis
 import ArborescentTopology.Longitude
 import ArborescentTopology.RationalFills
 import ArborescentTopology.FillingOrders
+import ArborescentTopology.SpliceFrames
+import ArborescentTopology.GeometricSplice
