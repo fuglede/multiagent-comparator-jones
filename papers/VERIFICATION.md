@@ -10,6 +10,9 @@ state sum with an ambient knot invariant, the global drawing bounds
 for minimum crossing number and the manifold statements of Theorems
 A–D still require paper arguments.
 
+* [`Diagram.detects`](../topology/ArborescentTopology/Normalized.lean)
+  and `Diagram.gap` use the oriented state sum in \(t\) on a single
+  cycle. There is no input framing in these results.
 * [`Diagram.jones_one`](../topology/ArborescentTopology/StateSum.lean)
   starts from the Kauffman state sum of crossing balls, using actual
   connected components of subsets of the round three-sphere. It works
@@ -70,7 +73,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 313 geometric declarations. The report is
+The same axiom check covers 342 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -94,7 +97,7 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    directly from the three signed moments in \(t\).
    [`Laurent.raw_comparison`](../Proofs/ConwayFraming.lean) supplies a
    compatible framing and expansion when none is specified. The
-   geometric choice of oriented writhe is outside this calculation.
+   oriented diagram calculation below makes a specific choice.
 2. **Caps and estimates.** The [signed rational orbit](../Proofs/ConwayOrbit.lean)
    is closed under every generator. The [integrality proof](../Proofs/ConwayPhaseLattice.lean)
    and [cut identity](../Proofs/ConwayRawCut.lean) work before normalizing
@@ -408,12 +411,31 @@ functions on exponents. `stateSum_coeff` and `normalized_coeff` identify
 every coefficient of the closed sum before and after the framing shift.
 In particular, `monomial_detection` uses no normalization.
 
+## Orienting a single cycle
+
+[`Diagram.odd_iff`](../topology/ArborescentTopology/Wiring.lean)
+identifies the parity of the bracket at \(A=1\) with the endpoint
+test for a single cycle. In particular `single_of_represents` derives
+this test from the unit determinant condition. The
+[orientation rules](../topology/ArborescentTopology/Oriented.lean)
+allow arbitrary compatible seam arrows. Lean checks the
+[marked sphere maps](../topology/ArborescentTopology/ArrowMaps.lean),
+including the reversal across the closing seam. The
+[local sign](../topology/ArborescentTopology/Signs.lean) is the sign of
+the determinant of the projected oriented chords in overstrand,
+understrand order. Both chords lie on the straight portions of the
+actual tracks. `writhe_iff` proves existence and uniqueness of the signed
+sum even though the orientation can be reversed.
+[`oriented_expansion`](../topology/ArborescentTopology/Normalized.lean)
+proves that after the writhe correction all exponents are multiples of
+four. It gives the full coefficient list in \(t=A^{-4}\).
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
 
-* The choice of oriented writhe and Jones invariance under changes
-  of diagram require further arguments. The detection result goes
+* Jones invariance under changes of diagram requires a further
+  argument. The detection result goes
   from state-sum coefficients to isotopy. The converse in
   `Moves.exact_result` starts with a move derivation, so it does not
   provide invariance under arbitrary ambient isotopies.

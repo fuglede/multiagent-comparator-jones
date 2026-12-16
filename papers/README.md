@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 313 geometric declarations. Run the scripts in this order
+and audits 342 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -50,7 +50,11 @@ coefficientwise equality to 1. Its conclusion is a derivation by
 explicit Conway moves ending at a crossingless circle.
 [The geometric theorem](../topology/ArborescentTopology/Detection.lean)
 turns this into an ambient isotopy of the round three-sphere for
-every placement, with no restriction on expression depth. The
+every placement, with no restriction on expression depth.
+[The oriented version](../topology/ArborescentTopology/Normalized.lean)
+uses the signed crossing count and the
+[state sum](../topology/ArborescentTopology/StateSum.lean) over
+smoothings in the three-sphere for a single cycle. The
 [converse](../Proofs/ConwayExact.lean) checks those moves on the full
 Laurent bracket. [The main theorem](../Proofs/ConwayMain.lean) derives
 the marked drawing, its bounds, the equality cases for the charged

@@ -321,6 +321,35 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Diagram.jones_one
 #print axioms Diagram.represents
 #print axioms Diagram.nontrivial_gap
+#print axioms Diagram.records
+#print axioms Diagram.odd_iff
+#print axioms Diagram.single_of_represents
+#print axioms Diagram.Wiring.sum_fit
+#print axioms Diagram.Wiring.oriented
+#print axioms Diagram.Wiring.unique
+#print axioms Diagram.signed_reverse
+#print axioms Diagram.orient
+#print axioms Diagram.seam_forced
+#print axioms Diagram.Oriented.determined
+#print axioms Diagram.writhe_iff
+#print axioms Diagram.Flow.overstrand
+#print axioms Diagram.Flow.signed_area
+#print axioms Diagram.Flow.sign_rule
+#print axioms Diagram.track_start
+#print axioms Diagram.track_end
+#print axioms Diagram.spin_mark
+#print axioms Diagram.shift_mark
+#print axioms Diagram.turn_arrow
+#print axioms Diagram.shift_arrow
+#print axioms Diagram.reflection_arrow
+#print axioms Diagram.seam_arrow
+#print axioms Diagram.grade_congruence
+#print axioms Diagram.writhe_grade
+#print axioms Diagram.oriented_expansion
+#print axioms Diagram.oriented_coeff
+#print axioms Diagram.oriented_represents
+#print axioms Diagram.detects
+#print axioms Diagram.gap
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
