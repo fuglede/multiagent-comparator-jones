@@ -240,3 +240,6 @@ import ArborescentTopology.EvenCaps
 import ArborescentTopology.TwiceLongitude
 import ArborescentTopology.SeifertStates
 import ArborescentTopology.SurgeryPair
+import ArborescentTopology.RationalPartner
+import ArborescentTopology.IntegralResponse
+import ArborescentTopology.DiagramSplice

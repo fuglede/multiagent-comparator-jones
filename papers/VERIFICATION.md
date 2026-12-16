@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 995 geometric declarations. The report is
+The same axiom check covers 1013 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1056,6 +1056,18 @@ disks. [SurgeryPair](../topology/ArborescentTopology/SurgeryPair.lean)
 gives the two closed covering manifolds and the difference of the
 logarithmic derivatives on the two knot diagrams for every primitive
 input. The difference is 24 on the explicit reference.
+
+[RationalPartner](../topology/ArborescentTopology/RationalPartner.lean)
+constructs the solid-torus substitute in each of the two capped covers.
+[DiagramSplice](../topology/ArborescentTopology/DiagramSplice.lean)
+proves that twice the difference between the original curvature and
+the sum of the two capped curvatures equals the product of the two
+derivative differences. Each difference is a nonnegative multiple of
+24 by [IntegralResponse](../topology/ArborescentTopology/IntegralResponse.lean),
+independently of the chosen normalizing word. This gives divisibility
+of the curvature difference by 288 directly from the diagrams.
+The identification of each multiple with the Alexander coefficient
+still needs the surgery argument.
 
 The earlier `TwoFillings.Input` accepted a signature
 functional invariant under congruence. [`Band.invariant`](../Proofs/ConwaySignature.lean)

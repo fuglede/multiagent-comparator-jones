@@ -1003,6 +1003,24 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms EvenFillings.reference_column
 #print axioms EvenFillings.reference_vec
 #print axioms EvenFillings.reference_difference
+#print axioms EvenFillings.solid_word
+#print axioms EvenFillings.single_unit
+#print axioms EvenFillings.Substitute.matches
+#print axioms EvenFillings.Substitute.capped
+#print axioms EvenFillings.Substitute.knot
+#print axioms EvenFillings.Substitute.cover
+#print axioms EvenFillings.substitutes
+#print axioms EvenFillings.product_dvd
+#print axioms EvenFillings.product_sign
+#print axioms EvenFillings.integral_index
+#print axioms EvenFillings.response_index
+#print axioms EvenFillings.normalization
+#print axioms EvenFillings.Normalization.difference
+#print axioms EvenFillings.Normalization.independent
+#print axioms EvenFillings.Normalization.nonnegative
+#print axioms EvenFillings.defect_formula
+#print axioms EvenFillings.defect_multiple
+#print axioms EvenFillings.diagram_splice
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
