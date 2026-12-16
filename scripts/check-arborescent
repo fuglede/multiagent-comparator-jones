@@ -5,13 +5,27 @@ cd "$(dirname "$0")/.."
 build=.lake/arborescent
 mkdir -p "$build/Proofs"
 export LEAN_PATH="$build"
-for module in ConwayWords ConwayEdge ConwayMarking; do
-    echo "Checking Proofs.$module"
-    lean -DwarningAsError=true -o "$build/Proofs/$module.olean" "Proofs/$module.lean"
+for module in ConwayWords ConwayEdge ConwayMarking TangleSecondOrder SeifertWheels SeifertCalibration ConwaySurgery; do
+    source="Proofs/$module.lean"
+    out="$build/Proofs/$module.olean"
+    rebuild=false
+    if [[ ! -f $out || $source -nt $out || lean-toolchain -nt $out ]]; then
+        rebuild=true
+    fi
+    while read -r dependency; do
+        if [[ ! -f $build/Proofs/$dependency.olean || $build/Proofs/$dependency.olean -nt $out ]]; then
+            rebuild=true
+        fi
+    done < <(sed -n 's/^import Proofs\.\([A-Za-z0-9_]*\)$/\1/p' "$source")
+    if [[ $rebuild == true ]]; then
+        echo "Checking Proofs.$module"
+        lean -DwarningAsError=true -o "$out" "$source"
+    fi
 done
 audit="$build/PaperAudit.lean"
 cat > "$audit" <<'LEAN'
 import Proofs.ConwayMarking
+import Proofs.ConwaySurgery
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
@@ -19,9 +33,19 @@ open Jones.Arborescent
 #print axioms V.shifted_connector
 #print axioms V.draw_edge
 #print axioms V.leaf
+#print axioms LMO.four_boxes
+#print axioms LMO.fox_jets
+#print axioms LMO.Params.universal
+#print axioms LMO.Params.calibration_counts
+#print axioms LMO.Params.normalized
+#print axioms Surgery.longitude
+#print axioms Surgery.filling
+#print axioms Surgery.index
+#print axioms Surgery.calibration
+#print axioms Surgery.splice
 LEAN
 lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
-if grep -Eq 'sorryAx|ofReduceBool|admitAx' "$build/axioms.txt"; then
+if grep -Ev "does not depend on any axioms|depends on axioms: \\[(propext|Classical\\.choice|Quot\\.sound)(, (propext|Classical\\.choice|Quot\\.sound))*\\]$" "$build/axioms.txt"; then
     echo "Unexpected proof dependency" >&2
     exit 1
 fi
