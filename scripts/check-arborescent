@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 build=.lake/arborescent
 mkdir -p "$build/Proofs"
 export LEAN_PATH="$build"
-for module in ConwayWords ConwayEdge ConwayMarking TangleSecondOrder SeifertWheels SeifertCalibration ConwaySurgery; do
+for module in ConwayWords ConwayEdge ConwayMarking TangleSecondOrder SeifertWheels SeifertCalibration ConwaySurgery ConwayVertex ConwayTree ConwayTriple ConwayConnector; do
     source="Proofs/$module.lean"
     out="$build/Proofs/$module.olean"
     rebuild=false
@@ -26,6 +26,7 @@ audit="$build/PaperAudit.lean"
 cat > "$audit" <<'LEAN'
 import Proofs.ConwayMarking
 import Proofs.ConwaySurgery
+import Proofs.ConwayConnector
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
@@ -43,6 +44,19 @@ open Jones.Arborescent
 #print axioms Surgery.index
 #print axioms Surgery.calibration
 #print axioms Surgery.splice
+#print axioms Tree.Vertex.step
+#print axioms Tree.Branch.budget
+#print axioms Tree.Branch.internal
+#print axioms Tree.Presentation.bounds
+#print axioms Triple.proper
+#print axioms Triple.signed
+#print axioms Triple.Cap.compare
+#print axioms Connector.pair_exact
+#print axioms Connector.triple_exact
+#print axioms Connector.local_data
+#print axioms Connector.pin
+#print axioms Connector.paper
+#print axioms Connector.level_one
 LEAN
 lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
 if grep -Ev "does not depend on any axioms|depends on axioms: \\[(propext|Classical\\.choice|Quot\\.sound)(, (propext|Classical\\.choice|Quot\\.sound))*\\]$" "$build/axioms.txt"; then
