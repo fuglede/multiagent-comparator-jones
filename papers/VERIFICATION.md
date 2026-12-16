@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 843 geometric declarations. The report is
+The same axiom check covers 875 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -947,6 +947,18 @@ transition cocycle to each double cover on its unbranched part.
 an equivariant homeomorphism over the base once the difference of these
 cocycles admits a potential on the complement. This includes continuity
 at the branch locus.
+
+[Spiral](../topology/ArborescentTopology/Spiral.lean) unwinds the
+punctured disk transverse to the branch axis. The punctured neighborhoods
+are connected and the unwound space contracts to a point.
+[BranchPeriod](../topology/ArborescentTopology/BranchPeriod.lean) proves
+that every standard double cover has period one about each axis.
+The difference of two transition cocycles therefore has a local potential
+even at the missing points. [CoverComparison](../topology/ArborescentTopology/CoverComparison.lean)
+deduces uniqueness over the round three-sphere and lifts homeomorphisms
+of pairs. In particular any two presentations of ambient isotopic
+links give homeomorphic total spaces. This proof includes disconnected
+branch sets and requires no primitivity assumption.
 
 ## Where the mathematical argument enters
 

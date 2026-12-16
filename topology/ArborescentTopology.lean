@@ -215,3 +215,9 @@ import ArborescentTopology.DensePeriods
 import ArborescentTopology.Colors
 import ArborescentTopology.LocalColors
 import ArborescentTopology.MatchColors
+import ArborescentTopology.PolarBlock
+import ArborescentTopology.Spiral
+import ArborescentTopology.AxisNeighborhood
+import ArborescentTopology.LocalPeriod
+import ArborescentTopology.BranchPeriod
+import ArborescentTopology.CoverComparison
