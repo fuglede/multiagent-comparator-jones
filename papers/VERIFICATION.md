@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 180 geometric declarations. The report is
+The same axiom check covers 188 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -278,6 +278,11 @@ identify the ball with an interval of disks with their rims identified.
 `embed_embedding`, `embed_onto` and `embed_meet` verify that the two
 subballs cover the ball and meet precisely in the middle disk. `ends`
 checks both the surviving marks and the two pairs identified there.
+A [piecewise linear stretch](../topology/ArborescentTopology/Stretch.lean)
+fixes the whole boundary in the double cone model. In the resulting
+coordinates [`flat_eq`](../topology/ArborescentTopology/Strands.lean)
+identifies the pushed-in horizontal tangle, including the radial ends,
+with the two straight strands through the marked disk points.
 
 [Reassociation](../topology/ArborescentTopology/Reassociate.lean) is
 an ambient isotopy for arbitrary subsets of the three balls. In the

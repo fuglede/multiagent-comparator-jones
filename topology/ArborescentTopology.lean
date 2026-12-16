@@ -20,3 +20,5 @@ import ArborescentTopology.CompactMotion
 import ArborescentTopology.Warp
 import ArborescentTopology.Reassociate
 import ArborescentTopology.ChangeRoot
+import ArborescentTopology.Stretch
+import ArborescentTopology.Strands

@@ -188,6 +188,14 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Three.root_motion
 #print axioms Three.AllClosures.root
 #print axioms Three.AllClosures.of_sum
+#print axioms SumBall.expand_bijective
+#print axioms SumBall.straighten_end
+#print axioms SumBall.straighten_flip
+#print axioms SumBall.lane
+#print axioms SumBall.radial
+#print axioms SumBall.middle
+#print axioms SumBall.flat_iff
+#print axioms SumBall.flat_eq
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
