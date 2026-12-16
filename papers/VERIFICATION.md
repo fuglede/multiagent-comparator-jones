@@ -57,7 +57,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 166 geometric declarations. The report is
+The same axiom check covers 180 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -279,16 +279,26 @@ identify the ball with an interval of disks with their rims identified.
 subballs cover the ball and meet precisely in the middle disk. `ends`
 checks both the surviving marks and the two pairs identified there.
 
+[Reassociation](../topology/ArborescentTopology/Reassociate.lean) is
+an ambient isotopy for arbitrary subsets of the three balls. In the
+closed three-sphere two cuts slide from the quarter and half positions
+to the half and three-quarter positions. Every point on the common rim
+is fixed. Together with the swap this gives the cyclic move.
+[`Three.root_motion`](../topology/ArborescentTopology/ChangeRoot.lean)
+starts with any placements of both expressions under horizontal sum.
+For every `Raw.Root` derivation it constructs target placements and an
+ambient isotopy of their numerator closures. The target markings can
+depend on the input placements.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
 
 * The paper relates a geometric tangle diagram to the two matching
   states, the actual writhe and the normalized Jones polynomial. A
-  formal proof that every move preserves the ambient isotopy class of
-  the input, including the boundary markings in a re-rooting and the
-  topology of the split at infinity, is still needed. The bracket
-  identities for these moves establish their algebraic effect.
+  formal proof of the neutral, slide and splitting rules in
+  `Raw.Moves.Circle` is still needed. The bracket identities for these
+  moves establish their algebraic effect.
 
 * `Assembly.main` constructs words for that data. It counts a unit shear
   as one crossing and a turn or residual half turn as zero. For any one

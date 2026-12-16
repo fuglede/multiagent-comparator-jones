@@ -15,3 +15,8 @@ import ArborescentTopology.EndDisks
 import ArborescentTopology.Wedge
 import ArborescentTopology.Slice
 import ArborescentTopology.Joining
+import ArborescentTopology.Book
+import ArborescentTopology.CompactMotion
+import ArborescentTopology.Warp
+import ArborescentTopology.Reassociate
+import ArborescentTopology.ChangeRoot
