@@ -5,7 +5,13 @@ cd "$(dirname "$0")/.."
 build=.lake/arborescent
 mkdir -p "$build/Proofs"
 export LEAN_PATH="$build"
-for module in ConwayWords ConwayEdge ConwayMarking TangleSecondOrder TangleRationalBound SeifertWheels SeifertCalibration ConwaySurgery ConwayVertex ConwayTree ConwayTriple ConwayConnector ConwayJets ConwayClosure ConwayExceptional ConwayAssembly; do
+modules=(
+    ConwayWords ConwayEdge ConwayMarking TangleSecondOrder TangleRationalBound
+    SeifertWheels SeifertCalibration ConwaySurgery ConwayVertex ConwayTree
+    ConwayTriple ConwayConnector ConwayJets ConwayClosure ConwayExceptional
+    ConwayAssembly ConwayStability
+)
+for module in "${modules[@]}"; do
     source="Proofs/$module.lean"
     out="$build/Proofs/$module.olean"
     rebuild=false
@@ -31,6 +37,7 @@ import Proofs.ConwayConnector
 import Proofs.ConwayClosure
 import Proofs.ConwayExceptional
 import Proofs.ConwayAssembly
+import Proofs.ConwayStability
 open Jones.Arborescent
 #print axioms M.short
 #print axioms M.remark
@@ -86,9 +93,22 @@ open Jones.Arborescent
 #print axioms Assembly.Plan.draw
 #print axioms Assembly.Picture.draw
 #print axioms Assembly.main
+#print axioms Triple.strong
+#print axioms Triple.Cap.gap
+#print axioms Stability.propagate
+#print axioms Stability.branch
+#print axioms Stability.split
+#print axioms Stability.remainder
+#print axioms Stability.deficits
 LEAN
 lean -DwarningAsError=true "$audit" | tee "$build/axioms.txt"
+expected=$(grep -c '^#print axioms ' "$audit")
+if [[ $(wc -l < "$build/axioms.txt") -ne $expected ]]; then
+    echo "Expected $expected theorem reports" >&2
+    exit 1
+fi
 if grep -Ev "does not depend on any axioms|depends on axioms: \\[(propext|Classical\\.choice|Quot\\.sound)(, (propext|Classical\\.choice|Quot\\.sound))*\\]$" "$build/axioms.txt"; then
     echo "Unexpected proof dependency" >&2
     exit 1
 fi
+printf 'Verified dependencies of %d theorems.\n' "$expected"

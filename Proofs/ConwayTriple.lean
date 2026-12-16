@@ -90,7 +90,7 @@ theorem numeric {u d j w l k : Rat} (small : 0 ≤ u ∧ u ≤ 1/3)
     (variance : 0 ≤ w ∧ 4*w ≤ 1/60)
     (level : 2/3 ≤ 576*l ∧ 576*l ≤ 1) (alt : u ≤ 1/4 ∨ 576*l ≤ 3/4)
     (jet : 12*k = 3*(1-u)^2 - 24*j - 6*(5-u)*d + d*(1-d) - 12*w) :
-    48*l < k ∧ k < 288*l := by
+    (48*l < k ∧ k < 288*l) ∧ 56*l ≤ k := by
   have up := sq (show 0 ≤ 1-u by grind) (show 1-u ≤ 1 by grind)
   have dn := sq (show (0:Rat) ≤ 2/3 by decide +kernel) (show 2/3 ≤ 1-u by grind)
   have dd := mul_nonneg recip.1 (show 0 ≤ 1-d by grind)
@@ -110,8 +110,8 @@ structure JetBound (a b c j w l k : Rat) : Prop where
   jet : 12*k = 3*(1-U a b c)^2 - 24*j - 6*(5-U a b c)*D a b c +
     D a b c*(1-D a b c) - 12*w
 
-theorem proper {a b c j w l k : Rat} (h : JetBound a b c j w l k) :
-    48*l < k ∧ k < 288*l := by
+theorem strong {a b c j w l k : Rat} (h : JetBound a b c j w l k) :
+    (48*l < k ∧ k < 288*l) ∧ 56*l ≤ k := by
   obtain ⟨ha,hb,hc⟩ := h.pos
   obtain ⟨u,s,t,d,r⟩ := endpoints ha hb hc h.region
   obtain ⟨lo,hi,z⟩ := level_range u h.level
@@ -124,6 +124,8 @@ theorem proper {a b c j w l k : Rat} (h : JetBound a b c j w l k) :
   have hw := h.variance
   exact numeric ⟨hu,u⟩ ⟨sq_nonneg,d⟩ (by grind) (by grind) ⟨lo,hi⟩ (by grind) h.jet
 
+theorem proper {a b c j w l k : Rat} (h : JetBound a b c j w l k) :
+    48*l < k ∧ k < 288*l := (strong h).1
 
 /-- The exception is a whole signed filling line. Only the leading
 coefficient, the zero filling and the filling at one are needed. -/
@@ -187,5 +189,31 @@ theorem Cap.compare {l k : Int} (h : Cap l k) :
     have := iff.mp he
     subst n
     omega
+
+/-- The only possible loss in the stronger estimate is a level-one
+vertex of curvature 48. Such a vertex may lie inside a larger tree. -/
+theorem Cap.gap {l k : Int} (h : Cap l k) : 56*l ≤ k ∨ (l = 1 ∧ k = 48) := by
+  cases h with
+  | trivial hl hk => omega
+  | ordinary a b c j w r hp eq =>
+    have u := (strong eq).2
+    left
+    apply Classical.byContradiction
+    intro bad
+    have d : (k : Rat) < 56*(l:Rat) := by
+      have := Rat.intCast_lt_intCast.mpr (show k < 56*l by omega)
+      simpa using this
+    have := mul_pos (show 0 < 56*(l:Rat)-k by grind) hp
+    grind
+  | family n d e hn level zero one poly =>
+    have lg : 2*l = 3*n^2+n := by grind
+    have diff : k - 56*l = 8*n*(6*n+7) := by grind
+    by_cases f : n = -1
+    · subst n; omega
+    by_cases u : 0 < n
+    · have := Int.mul_pos u (show 0 < 6*n+7 by omega)
+      grind
+    have := Int.mul_pos (show 0 < -n by omega) (show 0 < -(6*n+7) by omega)
+    grind
 
 end Jones.Arborescent.Triple
