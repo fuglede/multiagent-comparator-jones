@@ -84,7 +84,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 418 geometric declarations. The report is
+The same axiom check covers 434 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -512,6 +512,21 @@ realization. Elsewhere the output `ClosedDraw` consists of a pair of
 diagrams, a single ambient isotopy and the exact sum of their
 crossing ball counts. In `diagram_bound` these counts sum to at most
 \(5\kappa/24\) and \(63L/2\) across the cut pieces.
+
+## Projecting the tangle balls
+
+[`Screen.xy`](../topology/ArborescentTopology/Shadows.lean) is projection
+in a double cone with diamond cross sections. On all eight sectors
+[`turn_view` and `flip_view`](../topology/ArborescentTopology/Symmetries.lean)
+identify the precise action on the projected coordinates and the
+height. For a sum, [`put_relative`](../topology/ArborescentTopology/Clearance.lean)
+uses a vertical compression and a horizontal displacement, both
+fixing the boundary, before embedding the inputs. On a subset satisfying
+the height bound `Thin`, [`put_view`](../topology/ArborescentTopology/Halves.lean)
+computes the resulting planar homeomorphisms and the common height
+factor of one third. The operation preserves the height bound.
+The theorem `seam` shows that two points from opposite sides
+with identical projections are the same point in the ball.
 
 ## Where the mathematical argument enters
 

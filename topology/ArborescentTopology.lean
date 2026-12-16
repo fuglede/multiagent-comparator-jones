@@ -90,3 +90,9 @@ import ArborescentTopology.BranchDraw
 import ArborescentTopology.TerminalDraw
 import ArborescentTopology.IntegralLeaf
 import ArborescentTopology.ForestDraw
+import ArborescentTopology.Shadows
+import ArborescentTopology.Octants
+import ArborescentTopology.Symmetries
+import ArborescentTopology.Fibrewise
+import ArborescentTopology.Clearance
+import ArborescentTopology.Halves
