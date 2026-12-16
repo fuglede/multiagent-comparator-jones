@@ -144,3 +144,6 @@ import ArborescentTopology.BridgeDisk
 import ArborescentTopology.Solid
 import ArborescentTopology.RimLoop
 import ArborescentTopology.SolidWall
+import ArborescentTopology.TorusAction
+import ArborescentTopology.TangleCover
+import ArborescentTopology.Meridians

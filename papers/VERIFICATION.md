@@ -94,7 +94,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 581 geometric declarations. The report is
+The same axiom check covers 598 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -711,6 +711,25 @@ identify its whole boundary restriction with the pillowcase map.
 The [rim parameter](../topology/ArborescentTopology/RimLoop.lean)
 is the first torus coordinate on each meridian disk.
 
+## Rational meridians upstairs
+
+[`lift_line` and `lift_forget`](../topology/ArborescentTopology/TorusAction.lean)
+track the linear part and integral translation of every affine
+marking on the torus. The [boundary parametrization](../topology/ArborescentTopology/TangleCover.lean)
+commutes with the deck involution. Relative isotopies leave it
+unchanged.
+
+[`rational_word`](../topology/ArborescentTopology/Meridians.lean)
+constructs the solid-torus double cover for every rational tangle
+word, including the geometric terminal disk twists. For the word's
+column \((q,p)\), the inverse image of each projected lattice line is
+a single embedded circle of direction \((q,p)\) and bounds a properly
+embedded meridian disk. `seam_line` computes the direction of a
+reflected partner. `seam_pair` identifies the determinant of the
+two directions in one chart with the symmetric pairing of the
+original columns. The homology calculation for a general filling is
+a separate statement.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -751,9 +770,8 @@ is the first torus coordinate on each meridian disk.
 
 **Peripheral data.** For an arbitrary tangle the input to
 `Boundary.recover` consists of three squared filling orders. The paper
-gets these from the determinant of a branched cover and the meridian of
-a rational box. The proof checks the reflection for the numerator
-pairing. In the product model of Section 7.2, `Pants.cyclic` instead
+gets these from the determinant of a branched cover. Lean verifies the
+rational meridian and the reflection for the numerator pairing. In the product model of Section 7.2, `Pants.cyclic` instead
 constructs inverse maps between the quotient by two meridian relations
 and the integers. `Pants.join` proves the peripheral interchange for two
 such exteriors using just the signed unit pairing and the gluing
