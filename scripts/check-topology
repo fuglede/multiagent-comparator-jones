@@ -48,6 +48,23 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms preserved
 #print axioms drawing_bound
 #print axioms from_jones
+#print axioms Patch.polygon_quotient
+#print axioms Patch.pin_eq
+#print axioms Patch.surface_quotient
+#print axioms Patch.closed_region
+#print axioms Patch.chart
+#print axioms Patch.region_iff
+#print axioms Patch.supported
+#print axioms Patch.shear_region
+#print axioms Patch.core
+#print axioms Patch.endpoint_mark
+#print axioms Patch.shear_marks
+#print axioms Patch.phase_quotient
+#print axioms Patch.ring_continuous
+#print axioms Patch.ring_eq
+#print axioms Patch.ring_onto
+#print axioms Patch.ring_shear
+#print axioms Patch.ring_opposite
 LEAN
 lake env lean -DwarningAsError=true "$audit" | tee .lake/topology-axioms.txt
 expected=$(grep -c '^#print axioms ' "$audit")
