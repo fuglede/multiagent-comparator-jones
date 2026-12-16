@@ -6,9 +6,9 @@
 of two arbitrary Conway expressions whose normalized bracket equals 1.**
 The inputs allow sums at any depth. The conclusion is an isotopy of
 the round three-sphere to a great circle. The identification of the
-state sum with an ambient knot invariant, the global drawing bounds
-for minimum crossing number and the manifold statements of Theorems
-A–D still require paper arguments.
+state sum with an ambient knot invariant, sharpness of the minimum
+crossing bound and the manifold statements of Theorems A–D still
+require paper arguments.
 
 * [`Diagram.Presentation.detects`](../topology/ArborescentTopology/Presented.lean)
   starts with a connected subset of the round three-sphere and a Conway
@@ -46,10 +46,12 @@ A–D still require paper arguments.
   the condition \(V(-1)=\pm1\). It returns a reduction trace, a marked
   picture, both score comparisons, the equality and level-one
   classifications, the drawing words and the remainder estimates.
-* [`Screen.crossing_bound`](../topology/ArborescentTopology/FirstBound.lean)
+* [`Screen.global_bound`](../topology/ArborescentTopology/ProjectionTheorem.lean)
   proves \(24c\le5\kappa\) for the minimum spherical projection count
-  if the oriented state sum gives determinant one and either
-  \(\kappa<96\) or no vertical cut has two nontrivial capped sides.
+  of any connected knot with a Conway presentation whose oriented
+  state sum gives determinant one. It gives the necessary tree
+  condition for equality, the curvature gap for a nontrivial knot
+  and \(2c\le63L\) for the tree level.
 * [`Redraw.diagram_bound`](../topology/ArborescentTopology/ForestDraw.lean)
   carries the reduction through the original embedded tangles. It
   bounds the sum of crossing ball counts of the capped pieces obtained
@@ -88,7 +90,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 496 geometric declarations. The report is
+The same axiom check covers 520 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -591,6 +593,30 @@ handle any determinant-one matrix. [`move_attachment`](../topology/ArborescentTo
 gives the resulting relative isotopy for every marking. Its output
 retains the side of attachment and any change of the four marks.
 
+## One shortened diagram for the whole knot
+
+[`Weighted`](../topology/ArborescentTopology/Weighted.lean) keeps track
+of attached strands on the horizontal leaves of an expression.
+[`Budget`](../topology/ArborescentTopology/Budget.lean) records ordinary
+crossing costs and the number of distinguished inputs. With one such
+input the induction must produce an open drawing of its complement.
+[`thread`](../topology/ArborescentTopology/Threading.lean) moves the
+attachment to a leaf. [`peel`](../topology/ArborescentTopology/Peel.lean)
+can therefore clear the integral or vertical leaf at a reduction step.
+The [branch](../topology/ArborescentTopology/BudgetBranch.lean)
+and [closing](../topology/ArborescentTopology/BudgetClose.lean)
+constructions keep the same costs in the presence of attachments.
+
+At a cut, [`one_side`](../topology/ArborescentTopology/JoinClosures.lean)
+holds one tangle aside and shortens the other. The second application
+keeps the first drawing attached. [`single_diagram`](../topology/ArborescentTopology/Whole.lean)
+thus realizes the entire cost by one diagram in the original isotopy
+class. The argument works even when both sides are nontrivial. It
+does not require a separate crossing-number theorem for arbitrary
+connected sums. [`trace_projection` and `reduction_bound`](../topology/ArborescentTopology/ProjectionTheorem.lean)
+pass to a regular projection in the round sphere and then to the
+minimum. The deficit bounds here concern the remaining drawing words.
+
 ## Where the mathematical argument enters
 
 ### From diagrams to marked trees
@@ -607,11 +633,8 @@ retains the side of attachment and any change of the four marks.
   the two collars. It computes the translation, including the contribution
   of each turn, and agrees with the recharted gluing on the full quotient.
   This step uses the shortening construction in `Assembly.Edge.draw`.
-* The global bound still needs the subadditivity step that combines
-  the projections across a cut with two nontrivial sides.
-  The branch proof works directly on subsets of the ball. It
-  avoids having to recognize an abstract space of attached collars.
-  General markings still use the mapping class group description
+* The branch proof works directly on subsets of the ball. General
+  markings outside the explicit affine model still use the mapping class group description
   in Farb–Margalit §2.2.5.
 * Lean now derives the curvature of a presentation from the source
   expression and its connected level from the tensor recursion.

@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 496 geometric declarations. Run the scripts in this order
+and audits 520 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -61,8 +61,10 @@ the marked drawing, its bounds, the equality cases for the charged
 cost and the stability estimates directly from the input expressions.
 [The projection theorem](../topology/ArborescentTopology/Spherical.lean)
 constructs a regular projection for every closed diagram, with exactly
-one double point per crossing ball. The bound applies to each capped
-piece after shortening.
+one double point per crossing ball. The [global crossing bound](../topology/ArborescentTopology/ProjectionTheorem.lean)
+applies to the minimum over the whole ambient isotopy class of a
+connected knot with a determinant-one Conway presentation, including
+arbitrary vertical cuts.
 [The finiteness proof](../Proofs/ConwayForest.lean) retains the edge
 matrices and the marked-point translations. The Section 8
 [common moments and distinctness](../Proofs/ConwayFamilyJets.lean)
@@ -72,7 +74,7 @@ for every positive integer.
 
 [The proof map](VERIFICATION.md) gives the precise remaining gaps.
 Theorems A through D still rely on paper arguments about the Jones
-invariant of the embedded knot, minimum crossing number, covering
+invariant of the embedded knot, sharpness for the minimum crossing count, covering
 spaces, realization of graph manifolds and the LMO invariant.
 
 The following three checks need only the Python standard library.
