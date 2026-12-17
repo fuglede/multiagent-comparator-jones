@@ -23,10 +23,13 @@ theorem atWall_embedding : IsEmbedding atWall :=
   ((show Continuous atWall from continuous_const.prodMk continuous_id).isClosedEmbedding
     fun _ _ e => congrArg Prod.snd e).isEmbedding
 
-theorem uncap (a : Collared A) (d : BranchMap s ρ (closeCap A)) (j : Standard ρ)
+theorem cut_front {K U : Set RoundThree} (a : ∀ x, hemi false x ∈ K ↔ x ∈ A)
+    (o : IsOpen U) (v : ∀ p, hemi false (pt 1 p) ∈ U) (u : ∀ z ∈ U, z ∈ closeCap flat ↔ z ∈ K)
+    (d : BranchMap s ρ K) (j : Standard ρ)
     (l : LocalExtension Y) : ∃ U : Piece A, Axial U.cover ∧ LocalExtension U.X := by
+  have collar := cap_collar o v u d j
   obtain ⟨X,_,_,_,p,τ,i,c,k,q,v,m⟩ := restrict_cap a d
-  obtain ⟨g,f,h,e,u,b,t⟩ := cap_collar a d j
+  obtain ⟨g,f,h,e,u,b,t⟩ := collar
   have P (z) : g z ∈ Set.range i := by
     rw [m]
     exact ⟨_,(e z).symm⟩
@@ -75,5 +78,10 @@ theorem uncap (a : Collared A) (d : BranchMap s ρ (closeCap A)) (j : Standard �
   · obtain ⟨q,rfl⟩ := u
     exact band_near w (W q) t
   exact extend_chart l k (I' z u) t
+
+theorem uncap (a : Collared A) (d : BranchMap s ρ (closeCap A)) (j : Standard ρ)
+    (l : LocalExtension Y) : ∃ U : Piece A, Axial U.cover ∧ LocalExtension U.X := by
+  obtain ⟨U,o,v,u⟩ := common_cap a
+  exact cut_front (hemi_mem a) o (fun p => by rw [hemi_wall];exact v _) u d j l
 
 end Jones.Arborescent.Pillow.Geometry.Comparison

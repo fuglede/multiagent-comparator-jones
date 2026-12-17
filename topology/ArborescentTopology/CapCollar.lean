@@ -15,11 +15,11 @@ attribute [local instance] Branched.two_pos
 open Three Ball SumBall Extremal
 attribute [local irreducible] Ball.pt hem
 
-variable {A : Set Ball}
+variable {K : Set RoundThree}
     {Y : Type} [TopologicalSpace Y] [CompactSpace Y] [T2Space Y]
     {s : Y → RoundThree} {ρ : Y → Y}
 
-theorem standard_band {U : Set RoundThree} (o : IsOpen U) (v : ∀ z, hemi true z ∈ U) :
+theorem standard_band {U : Set RoundThree} (o : IsOpen U) (v : ∀ p, hemi false (pt 1 p) ∈ U) :
     ∃ b : Band → Solid, IsEmbedding b ∧ (∀ t, b (atWall t) = wall t) ∧
       (∀ z, b (reflectBand z) = swap (b z)) ∧ (∀ z, hemi false (solidMap (b z)) ∈ U) ∧
       ∀ t, Set.range (solidMap ∘ b) ∈ 𝓝 (pt 1 (forget t)) := by
@@ -29,7 +29,7 @@ theorem standard_band {U : Set RoundThree} (o : IsOpen U) (v : ∀ z, hemi true 
       (Branched.horizontal.quotient.continuous.comp band_embedding.continuous)
   have a (t) : f (atWall t) ∈ U := by
     change hemi false (solidMap (bandPoint (1,t))) ∈ U
-    rw [band_wall,show solidMap (wall t) = _ from standard.over t,hemi_wall]
+    rw [band_wall,show solidMap (wall t) = _ from standard.over t]
     exact v _
   obtain ⟨g,⟨h,u⟩,k,p,q,m⟩ :=
     subband_param (U := f ⁻¹' U) (fun t => c.continuousAt (o.mem_nhds (a t)))
@@ -51,11 +51,11 @@ theorem standard_band {U : Set RoundThree} (o : IsOpen U) (v : ∀ z, hemi true 
   rw [Set.range_comp solidMap]
   exact d
 
-theorem cap_collar (a : Collared A) (d : BranchMap s ρ (closeCap A)) (j : Standard ρ) :
+theorem cap_collar {U : Set RoundThree} (o : IsOpen U) (v : ∀ p, hemi false (pt 1 p) ∈ U)
+    (u : ∀ z ∈ U, z ∈ closeCap flat ↔ z ∈ K) (d : BranchMap s ρ K) (j : Standard ρ) :
     ∃ (i : Band → Y) (f : Band → Ball), IsEmbedding i ∧
       (∀ z, s (i z) = hemi false (f z)) ∧ (∀ z, i (reflectBand z) = ρ (i z)) ∧
       (∀ t, f (atWall t) = pt 1 (forget t)) ∧ ∀ t, Set.range f ∈ 𝓝 (f (atWall t)) := by
-  obtain ⟨U,o,v,u⟩ := common_cap a
   obtain ⟨b,k,e,t,r,n⟩ := standard_band o v
   obtain ⟨F,m⟩ := Direct.axial_cap (v := ⟨0,1⟩) ⟨0,1,rfl⟩
   let P := filling standard F.cover
@@ -67,11 +67,10 @@ theorem cap_collar (a : Collared A) (d : BranchMap s ρ (closeCap A)) (j : Stand
     (congrArg P.left (t z)).trans (R.deck_left _).symm
   have y (t) : solidMap (b (atWall t)) = pt 1 (forget t) := by
     rw [e];exact standard.over _
-  have g : Continuous (pt 1 ∘ forget) :=
-    edge_embedding.continuous.comp pillow.quotient.continuous
+  have g := (hemi_embed false).continuous.comp edge_embedding.continuous
   obtain ⟨i,p,q,f⟩ := lift_band (colors C) (colors d) (standard_axial.close m) j
-    o u (P.left_embedding.comp k) r h (hemi_embed true).continuous v g
-    (fun z => by rw [w,y];exact hemi_wall _)
+    o u (P.left_embedding.comp k) r h g v pillow.quotient.continuous
+    (fun z => by rw [w,y];rfl)
   exact ⟨i,solidMap ∘ b,p,q,f,y,fun z => by rw [show (solidMap ∘ b) _ = _ from y z];exact n z⟩
 
 end Jones.Arborescent.Pillow.Geometry.Comparison

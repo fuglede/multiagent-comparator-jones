@@ -39,7 +39,7 @@ theorem band_near {X : Type} [TopologicalSpace X] {i : Band → X} (k : IsEmbedd
   obtain ⟨U,u,b⟩ := band_extension.embedded k (mem_of_mem_nhds a) t
   exact ⟨_,inter_mem u a,b.enlarge Set.inter_subset_left⟩
 
-theorem restrict_cap (a : Collared A) (d : BranchMap s ρ (closeCap A)) :
+theorem restrict_cap {K : Set RoundThree} (a : ∀ x, hemi false x ∈ K ↔ x ∈ A) (d : BranchMap s ρ K) :
     ∃ (X : Type) (_ : TopologicalSpace X) (_ : CompactSpace X) (_ : T2Space X)
       (p : X → Ball) (τ : X → X) (i : X → Y),
       BranchMap p τ A ∧ IsEmbedding i ∧ (∀ x, s (i x) = hemi false (p x)) ∧
@@ -67,6 +67,6 @@ theorem restrict_cap (a : Collared A) (d : BranchMap s ρ (closeCap A)) :
     rw [← (hemi_embed false).injective.eq_iff,h,h,d.orbit,
       ← k.injective.eq_iff (a := x) (b := y),← k.injective.eq_iff (a := x) (b := τ y)]
   intro x
-  rw [← hemi_mem a,h,d.fixed,← k.injective.eq_iff]
+  rw [← a,h,d.fixed,← k.injective.eq_iff]
 
 end Jones.Arborescent.Pillow.Geometry.Comparison

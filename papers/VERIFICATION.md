@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2264 geometric declarations. The report is
+The same axiom check covers 2301 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1633,6 +1633,30 @@ every collared vertical cut whose two capped links have Conway
 presentations has an unknotted side, even if the cut is invisible in
 the original presentation. This is the precise scope of
 [PresentedPrime](../topology/ArborescentTopology/FixedCuts.lean).
+
+**Arbitrary separating spheres.**
+[SpherePeriods](../topology/ArborescentTopology/SpherePeriods.lean)
+proves simple connectivity of the two-sphere by gluing two closed
+disks. Consequently the collar comparison needs agreement only near
+the cutting sphere. [CommonSphere](../topology/ArborescentTopology/CommonSphere.lean)
+and [SplitPieces](../topology/ArborescentTopology/SplitPieces.lean)
+construct standard covers of both capped pieces of an arbitrary
+collared vertical cut in a presented link, without requiring Conway
+presentations of the pieces. [CutProduct](../topology/ArborescentTopology/CutProduct.lean)
+proves the free product formula for **any** choices of standard
+covers and basepoints. For each example knot, one of the capped
+links has a simply connected standard cover.
+
+Upstairs, [SphereProduct](../topology/ArborescentTopology/SphereProduct.lean)
+proves the free product formula for a simply connected seam.
+[CutExtension](../topology/ArborescentTopology/CutExtension.lean)
+derives local extension and connectedness of both sides from the
+whole space and seam. [SeparatedSphere](../topology/ArborescentTopology/SeparatedSphere.lean)
+proves that in each example cover, any two closed subsets covering
+the space and intersecting in an embedded two-sphere include a
+simply connected side. No collar or triangulation is assumed here.
+Deducing a ball for tame spheres and an unknot for arbitrary simply
+connected branched covers still requires further topology.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

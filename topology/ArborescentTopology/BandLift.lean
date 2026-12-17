@@ -22,8 +22,8 @@ theorem lift_band (a : Standard τ) (b : Standard ρ)
     (o : IsOpen U) (v : ∀ z ∈ U, z ∈ K ↔ z ∈ L)
     {i : Band → X} (k : IsEmbedding i) (j : ∀ z, r (i z) ∈ U)
     (t : ∀ z, i (reflectBand z) = τ (i z))
-    {p : Ball → S} (l : Continuous p) (m : ∀ z, p z ∈ U)
-    {q : Torus → Ball} (n : Continuous q) (w : ∀ z, r (i (atWall z)) = p (q z)) :
+    {p : Boundary → S} (l : Continuous p) (m : ∀ z, p z ∈ U)
+    {q : Torus → Boundary} (n : Continuous q) (w : ∀ z, r (i (atWall z)) = p (q z)) :
     ∃ d : Band → Y, IsEmbedding d ∧ (∀ z, s (d z) = r (i z)) ∧
       ∀ z, d (reflectBand z) = ρ (d z) := by
   let e := r ∘ i

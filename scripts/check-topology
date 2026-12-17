@@ -2272,6 +2272,43 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.family_fixed
 #print axioms Direct.family_indecomposable
 #print axioms Direct.family_prime
+#print axioms Comparison.diagonal_max
+#print axioms Comparison.dome_equal
+#print axioms Comparison.dome_embed
+#print axioms Comparison.dome_joint
+#print axioms Comparison.dome_spans
+#print axioms Comparison.disk_model
+#print axioms Comparison.disk_extension
+#print axioms Comparison.boundary_extension
+#print axioms Comparison.boundary_paths
+#print axioms Comparison.boundary_simple
+#print axioms Comparison.boundary_exact
+#print axioms Comparison.match_side
+#print axioms Comparison.reflected_side
+#print axioms Comparison.link_pieces
+#print axioms Comparison.front_half
+#print axioms Comparison.cut_sphere
+#print axioms Holonomy.FreeJoin.unit_left
+#print axioms Holonomy.FreeJoin.unit_right
+#print axioms Holonomy.simply_connected_seam
+#print axioms Holonomy.sphere_seam
+#print axioms Holonomy.fixed_sphere
+#print axioms Direct.split_pieces
+#print axioms Direct.simple_summand
+#print axioms Direct.family_simple_summand
+#print axioms Direct.admissible_cap
+#print axioms Direct.cut_covers
+#print axioms Direct.compare_loops
+#print axioms Direct.product_of_cut
+#print axioms Graph.Joint.exchange
+#print axioms Graph.Spans.exchange
+#print axioms Graph.Joint.common
+#print axioms Graph.Joint.cut_extension
+#print axioms Graph.Joint.connected_side
+#print axioms Graph.simple_side
+#print axioms Graph.cover_extension_of_presentation
+#print axioms Graph.family_sphere
+#print axioms Comparison.cut_front
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

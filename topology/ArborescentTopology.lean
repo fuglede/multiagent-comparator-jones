@@ -489,3 +489,12 @@ import ArborescentTopology.FixedLoops
 import ArborescentTopology.TidyGroups
 import ArborescentTopology.FixedCuts
 import ArborescentTopology.SeriesGroups
+import ArborescentTopology.SphereDisks
+import ArborescentTopology.SpherePeriods
+import ArborescentTopology.CommonSphere
+import ArborescentTopology.JoinTransport
+import ArborescentTopology.SphereProduct
+import ArborescentTopology.SplitPieces
+import ArborescentTopology.CutProduct
+import ArborescentTopology.CutExtension
+import ArborescentTopology.SeparatedSphere

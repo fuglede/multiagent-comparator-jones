@@ -1,7 +1,7 @@
-import ArborescentTopology.OpenPeriods
+import ArborescentTopology.SpherePeriods
 
 /-!
-# Matching two sheet labelings on a collar by contraction through a common cap
+# Matching two sheet labelings on a collar by vanishing periods on the cutting sphere
 -/
 
 noncomputable section
@@ -34,13 +34,13 @@ theorem band_exact {c : Cochain Band G} (h : Closed c) (k : Exact (pull c atWall
 
 theorem band_potential {U : Set S} {c : Cochain S G} (h : LocallyClosed U c)
     {e : Band → S} (a : Continuous e) (j : ∀ z, e z ∈ U) (t : ∀ z, e (reflectBand z) = e z)
-    {p : Ball → S} (l : Continuous p) (m : ∀ z, p z ∈ U)
-    {b : Torus → Ball} (k : Continuous b) (w : ∀ z, e (atWall z) = p (b z)) :
+    {p : Boundary → S} (l : Continuous p) (m : ∀ z, p z ∈ U)
+    {b : Torus → Boundary} (k : Continuous b) (w : ∀ z, e (atWall z) = p (b z)) :
     ∃ f, Potential (pull c e) f ∧ ∀ z, f (reflectBand z) = f z := by
   have r : Exact (pull (pull c e) atWall) := by
     change Exact (pull c (e ∘ atWall))
     rw [show e ∘ atWall = p ∘ b from funext w]
-    obtain ⟨v,u⟩ := ball_exact (h.pullback l m)
+    obtain ⟨v,u⟩ := boundary_exact (h.pullback l m)
     exact ⟨_,u.pullback k⟩
   obtain ⟨f,u⟩ := band_exact (h.pullback a j) r
   refine ⟨f,u,fun z => ?_⟩
