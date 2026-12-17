@@ -6055,6 +6055,25 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.Model.Ribbon.HasBands.polynomial
 #print axioms Screen.Bracket.Model.Ribbon.BandProperty.read
 #print axioms Screen.Bracket.Model.Ribbon.BandProperty.lower
+#print axioms Screen.Bracket.Model.Ribbon.Evaluates.matching
+#print axioms Screen.Bracket.Model.Ribbon.gate_cost
+#print axioms Screen.Bracket.Model.Ribbon.gate_costs
+#print axioms Screen.Bracket.Model.Ribbon.Trace.move
+#print axioms Screen.Bracket.Model.Ribbon.Trace.change
+#print axioms Screen.Bracket.Model.Ribbon.Trace.total
+#print axioms Screen.Bracket.Model.Ribbon.full_marks
+#print axioms Screen.Bracket.Model.Ribbon.Trace.drawing
+#print axioms Screen.Bracket.Model.Ribbon.single
+#print axioms Screen.Bracket.Model.Ribbon.Runs.single
+#print axioms Screen.Bracket.Model.Ribbon.switch_cycle
+#print axioms Screen.Bracket.Model.Ribbon.spells
+#print axioms Screen.Bracket.Model.Ribbon.projection_core
+#print axioms Screen.Bracket.Model.Ribbon.Places.inj
+#print axioms Screen.Bracket.Model.Ribbon.Places.full
+#print axioms Screen.Bracket.Model.Ribbon.Places.at
+#print axioms Screen.Bracket.Model.Ribbon.Places.keep
+#print axioms Screen.Bracket.Model.Ribbon.Places.diag_marks
+#print axioms Screen.Bracket.Model.Ribbon.Places.part
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

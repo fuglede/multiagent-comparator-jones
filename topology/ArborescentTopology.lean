@@ -1215,3 +1215,9 @@ import ArborescentTopology.RibbonParity
 import ArborescentTopology.RibbonReversed
 import ArborescentTopology.CableEndpoints
 import ArborescentTopology.CableProjection
+import ArborescentTopology.CableNames
+import ArborescentTopology.CableWeights
+import ArborescentTopology.CableSingle
+import ArborescentTopology.CableCircuit
+import ArborescentTopology.CableSites
+import ArborescentTopology.CableParts

@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6047 geometric declarations. The report is
+The same axiom check covers 6066 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2465,6 +2465,23 @@ The other end needs just one pair. This yields the span lower bound
 assuming the single-projection construction, called `BandProperty`.
 Constructing the drawings and tubular charts from an arbitrary
 regular spherical projection remains open in this proof.
+
+[CableNames](../topology/ArborescentTopology/CableNames.lean)
+and [CableWeights](../topology/ArborescentTopology/CableWeights.lean)
+evaluate a two-component drawing using any bijective naming of
+the incoming edges that agrees with the cyclic successors. The
+argument uses symmetry of the crossing weight to allow either
+order of the two axes.
+[CableSingle](../topology/ArborescentTopology/CableSingle.lean)
+and [CableCircuit](../topology/ArborescentTopology/CableCircuit.lean)
+convert between the positive order of the axes and the convention
+of recording the overpass first.
+[CableSites](../topology/ArborescentTopology/CableSites.lean)
+and [CableParts](../topology/ArborescentTopology/CableParts.lean)
+show that deleting one component leaves exactly one diagonal crossing
+per original crossing. Given its sign and cyclic order, the remaining
+diagram reads the original circuit, including when its direction
+is reversed.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
