@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3007 geometric declarations. The report is
+The same axiom check covers 3037 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1941,6 +1941,19 @@ behind. Thus the region vectors generate all the differences.
 constancy on each region and
 [ExactCount](../topology/ArborescentTopology/ExactCount.lean) deduces
 the count from the rank of the resulting integral span.
+
+[CutCurve](../topology/ArborescentTopology/CutCurve.lean) removes a
+crossing-free open interval from the projected circle. The remaining
+closed interval has one fewer pair of identifications.
+[MergeRooms](../topology/ArborescentTopology/MergeRooms.lean) compares
+the actual regions before and after this deletion.
+[TwoSides](../topology/ArborescentTopology/TwoSides.lean) and
+[ProjectionSides](../topology/ArborescentTopology/ProjectionSides.lean)
+prove that precisely the same two distinct regions touch each point of
+an open strand between crossings. As a special case,
+[Jordan](../topology/ArborescentTopology/Jordan.lean) proves that a
+topological circle separates the sphere into two connected open sets
+with the entire curve as their common frontier.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

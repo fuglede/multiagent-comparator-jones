@@ -640,3 +640,10 @@ import ArborescentTopology.ExactCount
 import ArborescentTopology.FreeTies
 import ArborescentTopology.FreeCircle
 import ArborescentTopology.EulerFaces
+import ArborescentTopology.Rooms
+import ArborescentTopology.MergeRooms
+import ArborescentTopology.CutParameter
+import ArborescentTopology.CutCurve
+import ArborescentTopology.TwoSides
+import ArborescentTopology.Jordan
+import ArborescentTopology.ProjectionSides

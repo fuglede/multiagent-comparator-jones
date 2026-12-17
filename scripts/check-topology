@@ -3015,6 +3015,36 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Projection.low_injective
 #print axioms Screen.Projection.free
 #print axioms Screen.Projection.euler
+#print axioms Screen.Winding.room
+#print axioms Screen.Winding.in_room
+#print axioms Screen.Winding.room_eq
+#print axioms Screen.Winding.rooms_same
+#print axioms Screen.Winding.rooms_count
+#print axioms Screen.Winding.incident_sub
+#print axioms Screen.Winding.incident_mono
+#print axioms Screen.Winding.unaffected
+#print axioms Screen.Winding.incident_count
+#print axioms Screen.Winding.pair_same
+#print axioms Screen.Winding.keep_cont
+#print axioms Screen.Winding.keep_range
+#print axioms Screen.Winding.keep_inj
+#print axioms Screen.Winding.gap_compl
+#print axioms Screen.Winding.gap_mem
+#print axioms Screen.Winding.gap_inj
+#print axioms Screen.Winding.Curve.at_regular
+#print axioms Screen.Winding.Curve.arc_conn
+#print axioms Screen.Winding.Curve.cut
+#print axioms Screen.Winding.Curve.regions
+#print axioms Screen.Winding.Ties.room_count
+#print axioms Screen.Winding.Curve.two
+#print axioms Screen.Winding.Curve.sides_same
+#print axioms Screen.Winding.Curve.incident
+#print axioms Screen.Winding.Curve.adjacent
+#print axioms Screen.Winding.Curve.both
+#print axioms Screen.Winding.entire_border
+#print axioms Screen.Winding.jordan
+#print axioms Screen.Projection.curve_range
+#print axioms Screen.Projection.strand
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
