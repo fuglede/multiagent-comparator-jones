@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3909 geometric declarations. The report is
+The same axiom check covers 3952 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -285,8 +285,11 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    identifies the chosen framing with the signed crossing count
    for every sequence of hands. [`Series.family`](../topology/ArborescentTopology/SeriesKnots.lean)
    proves the circle embeddings, crossing ball counts, signed moments,
-   distinct oriented state sums and the span assertion. Distinguishing
-   ambient knot types by these polynomials still needs invariance.
+   distinct oriented state sums and the span assertion.
+   [SeriesSeparation](../topology/ArborescentTopology/SeriesSeparation.lean)
+   independently proves that the \(n+1\) knots at each fixed \(n>0\)
+   are pairwise distinct even up to mirror. Their standard double
+   covers have pairwise nonisomorphic fundamental groups.
 
    [DirectCover](../topology/ArborescentTopology/DirectCover.lean)
    realizes each twist as a change of boundary chart and proves agreement
@@ -1576,9 +1579,9 @@ identifies the signed triple covers with that explicit surgery.
 proves that a compact Hausdorff space admits a marked presentation
 of tensor level one exactly when it is homeomorphic to this surgery
 or to one of the two remaining splices. Each splice has an
-incompressible torus. This result leaves open the distinction of
-the two splices and the invariance of the tensor under arbitrary
-changes of presentation.
+incompressible torus. [ThreeDistinct](../topology/ArborescentTopology/ThreeDistinct.lean)
+distinguishes all three unoriented models. The invariance of the tensor
+under arbitrary changes of presentation remains open.
 
 **Group of the exceptional cover.** [SewnGenerators](../topology/ArborescentTopology/SewnGenerators.lean)
 proves generation by the two sides of a sewn space, using transport of
@@ -1726,6 +1729,24 @@ derive two generators and one defining relation for both trefoil
 exterior groups. They give the meridian and longitude as explicit
 words in these generators, including the sign and the three turns
 on the partner in the splice.
+
+[HandImages](../topology/ArborescentTopology/HandImages.lean),
+[HandFibers](../topology/ArborescentTopology/HandFibers.lean) and
+[HandRecursion](../topology/ArborescentTopology/HandRecursion.lean)
+count representations with each possible boundary value.
+[AnnularChoices](../topology/ArborescentTopology/AnnularChoices.lean)
+and [SeriesCounts](../topology/ArborescentTopology/SeriesCounts.lean)
+give the recursion on the left exterior. [FillingChoices](../topology/ArborescentTopology/FillingChoices.lean)
+proves that compatible representations of the two exteriors extend
+uniquely. [SpliceChoices](../topology/ArborescentTopology/SpliceChoices.lean)
+shows that every nontrivial representation sends both meridians to
+the same five-cycle. Thus [SeriesSeparation](../topology/ArborescentTopology/SeriesSeparation.lean)
+counts all homomorphisms from the fundamental group of any standard
+double cover of \(K_{n,p}\) into \(A_5\). The result is one plus
+the coefficient above times \(c\) times the number of five-cycles.
+This distinguishes all \(n+1\) cover groups at fixed \(n\), and
+therefore distinguishes the knots under all ambient homeomorphisms.
+At \(n=1\) it distinguishes the two trefoil splices.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

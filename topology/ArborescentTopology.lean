@@ -822,3 +822,12 @@ import ArborescentTopology.HandCounts
 import ArborescentTopology.MovePeripheral
 import ArborescentTopology.PeripheralWords
 import ArborescentTopology.TwoThreeBasis
+import ArborescentTopology.HandImages
+import ArborescentTopology.HandFibers
+import ArborescentTopology.HandRecursion
+import ArborescentTopology.AnnularChoices
+import ArborescentTopology.SeriesCounts
+import ArborescentTopology.SpliceChoices
+import ArborescentTopology.SeriesSeparation
+import ArborescentTopology.FillingChoices
+import ArborescentTopology.ThreeDistinct

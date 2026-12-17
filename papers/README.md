@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 3909 geometric declarations. Run the scripts in this order
+and audits 3952 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -80,7 +80,10 @@ and [span](../Proofs/ConwaySpan.lean) now hold for the oriented state sums
 of the [embedded family](../topology/ArborescentTopology/SeriesKnots.lean)
 for every positive integer. [The splice torus](../topology/ArborescentTopology/SeriesIncompressible.lean)
 in each family cover injects on the full fundamental group. This proves
-nontriviality of all the embedded knots.
+nontriviality of all the embedded knots. For each fixed \(n>0\),
+[the representation count](../topology/ArborescentTopology/SeriesSeparation.lean)
+separates all \(n+1\) branched-cover groups and hence the knots even
+up to mirror. It uses no polynomial invariance theorem.
 
 For primitive arborescent tangle exteriors, the
 [Alexander coefficient](../topology/ArborescentTopology/AlexanderIndex.lean)
