@@ -3821,6 +3821,39 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Weave.Wing.Matches.read
 #print axioms Weave.Wing.ends
 #print axioms Weave.Wing.read
+#print axioms Weave.seats_start
+#print axioms Weave.seats_end
+#print axioms Weave.seats_cross
+#print axioms Weave.run_moving
+#print axioms Weave.run_low
+#print axioms Weave.run_order
+#print axioms Weave.run_height
+#print axioms Weave.run_span
+#print axioms Weave.run_read
+#print axioms Weave.bridge_moving
+#print axioms Weave.bridge_over
+#print axioms Weave.bridge_read
+#print axioms Weave.section_read
+#print axioms Weave.closure_read
+#print axioms Weave.original_torus
+#print axioms Weave.integer_collared
+#print axioms Weave.integer_tile
+#print axioms Weave.integer_next
+#print axioms Weave.tilt_integer
+#print axioms Weave.odd_slopes
+#print axioms Weave.even_slope
+#print axioms Weave.original_signed
+#print axioms Direct.negative_torus
+#print axioms Direct.signed_torus
+#print axioms Direct.factor_torus
+#print axioms Direct.torus_surgery
+#print axioms Direct.torus_iff
+#print axioms Direct.torus_gap
+#print axioms Direct.BallFactors.torus
+#print axioms Direct.TorusSums.group
+#print axioms Direct.torus_sums_iff
+#print axioms Direct.torus_sharp
+#print axioms Direct.torus_comparison
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

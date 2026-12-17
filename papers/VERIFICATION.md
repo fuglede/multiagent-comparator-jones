@@ -7,9 +7,8 @@ state sum equals 1 if and only if the embedded link is ambiently isotopic
 to a great circle in the round three-sphere.** The expressions may have
 arbitrary depth. The identity test is independent of the presentation.
 Lean also proves the sharp crossing bound with equality characterized
-by sums of the two signed extremal pretzels. The identification of
-these pretzels with \(T(3,5)\) up to mirror, general invariance of
-all coefficients and parts of the manifold statements of Theorems A–D
+by connected sums of \(T(3,5)\) and its mirror. Invariance of all
+coefficients and parts of the manifold statements of Theorems A–D
 still require paper arguments.
 
 * [`Diagram.AtOne.jones_one_iff`](../topology/ArborescentTopology/JonesOneIff.lean)
@@ -67,6 +66,13 @@ still require paper arguments.
   state sum gives determinant one. It gives the necessary tree
   condition for equality, the curvature gap for a nontrivial knot
   and \(2c\le63L\) for the tree level.
+* [Torus235](../topology/ArborescentTopology/Torus235.lean) proves that a
+  presented knot has determinant one and curvature 48 exactly when it
+  is \(T(3,5)\) up to mirror. [TorusEquality](../topology/ArborescentTopology/TorusEquality.lean)
+  proves the sharp crossing bound with equality precisely for sums of
+  these torus knots. The torus knot is defined by a homeomorphism of
+  pairs with the explicit curve of winding numbers 3 and 5. The summands
+  need no diagrams, and each summing sphere uses collared ball charts.
 * [ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
   proves that \(24c(K)=5\kappa\) holds exactly for the signed sums
   of the extremal pretzels, including the empty sum. This uses all
@@ -180,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3813 geometric declarations. The report is
+The same axiom check covers 3846 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1179,8 +1185,9 @@ crossings. This uses a branch presentation as input.
   At tensor level one it identifies every cover with a signed
   \(2,3,5\) cover or a splice of two actual trefoil exteriors.
   The signed covers are homeomorphic to the same unit trefoil surgery.
-  The identification of the branch factors with \(T(3,5)\) and of
-  the surgery with other models of the Poincaré sphere remains external.
+  Lean identifies the branch factors with the torus knot up to mirror.
+  Identifying the surgery with other models of the Poincaré sphere
+  remains external.
   The cost equality in `Raw.main` concerns the charged budget. The
   affine transport argument proves the sharp crossing estimate in
   Lean independently of the paper's use of [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
@@ -1694,8 +1701,9 @@ a sum the single-cycle and determinant-one conditions, curvature
 [ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
 upgrades this to \(c=10n\). Both the lower tensor equality and
 crossing equality are equivalent to this geometric sum condition.
-Identifying the factors with \(T(3,5)\) up to mirror and comparing
-with the topological LMO series remain separate steps.
+The [torus knot characterization](../topology/ArborescentTopology/TorusEquality.lean)
+allows \(T(3,5)\) up to mirror in place of each signed pretzel.
+The comparison with the topological LMO series remains open in Lean.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
@@ -2271,6 +2279,18 @@ the order and height conditions for both parametrizations of the
 other two twists. [ReadWings](../topology/ArborescentTopology/ReadWings.lean)
 identifies the tangles in the original coordinates with products
 of three and five positive crossing tiles, relative to their boundaries.
+
+[ReadRuns](../topology/ArborescentTopology/ReadRuns.lean) and
+[ReadClosure](../topology/ArborescentTopology/ReadClosure.lean) identify
+the closed braid on the new pages with the closure of \(X^3YX^5Y\).
+[PretzelSlopes](../topology/ArborescentTopology/PretzelSlopes.lean)
+computes the marked slopes of the original three tangles.
+[Torus235](../topology/ArborescentTopology/Torus235.lean) composes the
+homeomorphisms and uses reflection for the second sign. The reverse
+implication for a presented knot follows from recognition of its standard
+branched cover by the trefoil surgery. [TorusEquality](../topology/ArborescentTopology/TorusEquality.lean)
+uses the fundamental group of the lifted ball decomposition to obtain
+the converse for a sum with any number of factors.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

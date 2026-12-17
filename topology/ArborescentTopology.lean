@@ -808,3 +808,8 @@ import ArborescentTopology.WingOrderTable
 import ArborescentTopology.WingOrders
 import ArborescentTopology.OddSwings
 import ArborescentTopology.ReadWings
+import ArborescentTopology.ReadRuns
+import ArborescentTopology.ReadClosure
+import ArborescentTopology.PretzelSlopes
+import ArborescentTopology.Torus235
+import ArborescentTopology.TorusEquality
