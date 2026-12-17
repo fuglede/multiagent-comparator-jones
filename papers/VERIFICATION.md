@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4374 geometric declarations. The report is
+The same axiom check covers 4433 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1798,6 +1798,22 @@ align strand ends with incoming and outgoing visits, allowing both
 traversal directions on each strand and either height order.
 [CircuitLabels](../topology/ArborescentTopology/CircuitLabels.lean)
 constructs the bijection with labels on the smoothing circuits.
+
+[BasicLabels](../topology/ArborescentTopology/BasicLabels.lean),
+[TileStrands](../topology/ArborescentTopology/TileStrands.lean) and
+[TileLabels](../topology/ArborescentTopology/TileLabels.lean) compare
+the two smoothings of a projected crossing with the horizontal and
+vertical tangle resolutions. They prove existence and uniqueness
+of the labels extending each compatible assignment at the four ends.
+[AssembleLabels](../topology/ArborescentTopology/AssembleLabels.lean)
+glues these comparisons along shared points of the ball boundaries.
+[DrawingLabels](../topology/ArborescentTopology/DrawingLabels.lean)
+and [DrawingSums](../topology/ArborescentTopology/DrawingSums.lean)
+carry the labels and weights through every diagram operation.
+[DrawingClosure](../topology/ArborescentTopology/DrawingClosure.lean)
+then proves that for each state of a single cycle with crossings,
+the number of traversal circuits is exactly the number of connected
+components of the smoothed subset in the round sphere.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

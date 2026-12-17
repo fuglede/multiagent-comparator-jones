@@ -925,3 +925,10 @@ import ArborescentTopology.CrossingNames
 import ArborescentTopology.LabeledGaps
 import ArborescentTopology.TraversalTips
 import ArborescentTopology.CircuitLabels
+import ArborescentTopology.BasicLabels
+import ArborescentTopology.TileStrands
+import ArborescentTopology.TileLabels
+import ArborescentTopology.AssembleLabels
+import ArborescentTopology.DrawingLabels
+import ArborescentTopology.DrawingSums
+import ArborescentTopology.DrawingClosure
