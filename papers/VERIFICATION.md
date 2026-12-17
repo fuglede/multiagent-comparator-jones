@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5516 geometric declarations. The report is
+The same axiom check covers 5565 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2212,6 +2212,27 @@ apply the packing argument successively, starting with the
 alternating difference bound at full order. This reduces the switch
 rule at every order to cancellation for a gathered arc on a single
 component.
+
+[GaussParts](../topology/ArborescentTopology/GaussParts.lean),
+[GaussGates](../topology/ArborescentTopology/GaussGates.lean) and
+[GaussPatch](../topology/ArborescentTopology/GaussPatch.lean)
+cut a marked circuit open at one visit and prove balance at the two
+ends. [GaussJoin](../topology/ArborescentTopology/GaussJoin.lean)
+and [GaussClosure](../topology/ArborescentTopology/GaussClosure.lean)
+recover its signed reading by closure and determine its value at one.
+[GaussExterior](../topology/ArborescentTopology/GaussExterior.lean),
+[GaussRim](../topology/ArborescentTopology/GaussRim.lean) and
+[GaussInsertion](../topology/ArborescentTopology/GaussInsertion.lean)
+prove the insertion identity whenever both visits to every crossing
+in a set form a single consecutive run. This allows unmarked
+components and a circuit with no other visits.
+
+[GaussLocal](../topology/ArborescentTopology/GaussLocal.lean),
+[WindowCore](../topology/ArborescentTopology/WindowCore.lean) and
+[WindowCancel](../topology/ArborescentTopology/WindowCancel.lean)
+cancel the local factor when the run occurs in the pair and in the
+affected component with the same last visit. This leaves the
+cyclic-order condition for a gathered interval.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

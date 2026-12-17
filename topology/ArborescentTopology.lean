@@ -1104,3 +1104,14 @@ import ArborescentTopology.WindowCarry
 import ArborescentTopology.WindowLayers
 import ArborescentTopology.WindowInduction
 import ArborescentTopology.WindowRule
+import ArborescentTopology.GaussParts
+import ArborescentTopology.GaussGates
+import ArborescentTopology.GaussPatch
+import ArborescentTopology.GaussJoin
+import ArborescentTopology.GaussClosure
+import ArborescentTopology.GaussExterior
+import ArborescentTopology.GaussRim
+import ArborescentTopology.GaussInsertion
+import ArborescentTopology.GaussLocal
+import ArborescentTopology.WindowCore
+import ArborescentTopology.WindowCancel
