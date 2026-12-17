@@ -314,3 +314,6 @@ import ArborescentTopology.InsertPants
 import ArborescentTopology.TreeEquivalence
 import ArborescentTopology.PortIsotopy
 import ArborescentTopology.PortTranslations
+import ArborescentTopology.CutObstruction
+import ArborescentTopology.CutPartition
+import ArborescentTopology.CutSides
