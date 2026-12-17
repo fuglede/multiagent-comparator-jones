@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3999 geometric declarations. The report is
+The same axiom check covers 4025 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1812,6 +1812,19 @@ supply stereographic charts about arbitrary poles.
 [RoundCell](../topology/ArborescentTopology/RoundCell.lean) proves that each
 exceptional fibre of a two-point collapse of the round three-sphere
 has a neighborhood basis of open three-cells.
+
+[InsideCell](../topology/ArborescentTopology/InsideCell.lean) and
+[InsideMove](../topology/ArborescentTopology/InsideMove.lean) shrink
+a compact subset inside such a chart, keeping a given point fixed.
+[CellularBall](../topology/ArborescentTopology/CellularBall.lean)
+applies the shrinking limit to a map to the ball with just one exceptional
+fibre. [BallCollapse](../topology/ArborescentTopology/BallCollapse.lean)
+collapses the boundary of the ball to a pole.
+[OneSidedBall](../topology/ArborescentTopology/OneSidedBall.lean) and
+[CollaredSide](../topology/ArborescentTopology/CollaredSide.lean)
+conclude that a compact space with a single parametrized sphere boundary
+and an inner collar is a three-ball if it embeds in the three-sphere
+with open interior. The homeomorphism extends the boundary parametrization.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)

@@ -840,3 +840,9 @@ import ArborescentTopology.EuclideanZoom
 import ArborescentTopology.PoleThree
 import ArborescentTopology.FlatThree
 import ArborescentTopology.RoundCell
+import ArborescentTopology.InsideCell
+import ArborescentTopology.InsideMove
+import ArborescentTopology.CellularBall
+import ArborescentTopology.BallCollapse
+import ArborescentTopology.OneSidedBall
+import ArborescentTopology.CollaredSide
