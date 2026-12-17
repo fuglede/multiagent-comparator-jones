@@ -976,3 +976,9 @@ import ArborescentTopology.LaurentDivision
 import ArborescentTopology.NetworkJets
 import ArborescentTopology.SquaredTests
 import ArborescentTopology.ClaspTests
+import ArborescentTopology.AlternatingEdges
+import ArborescentTopology.KnotsAtOne
+import ArborescentTopology.RationalOrders
+import ArborescentTopology.DifferenceCubes
+import ArborescentTopology.SwitchCubes
+import ArborescentTopology.LinkDifferences

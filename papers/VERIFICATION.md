@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4753 geometric declarations. The report is
+The same axiom check covers 4809 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1931,6 +1931,22 @@ smoothing reduces to a single circle. Agreement of their values
 divided by the squared knot value through one extra order recovers
 the corresponding order of the square. The existence of such
 comparisons under ambient isotopy is a separate geometric problem.
+
+[AlternatingEdges](../topology/ArborescentTopology/AlternatingEdges.lean)
+and [KnotsAtOne](../topology/ArborescentTopology/KnotsAtOne.lean)
+resolve the sign at \(x=1\) for any cyclic diagram. In the two-color
+model the only contributing assignments alternate, and each contributes
+one. The value including the free circle factor is therefore two.
+[RationalOrders](../topology/ArborescentTopology/RationalOrders.lean)
+and [DifferenceCubes](../topology/ArborescentTopology/DifferenceCubes.lean)
+extend the order estimates to quotients with denominators nonzero at
+one. [SwitchCubes](../topology/ArborescentTopology/SwitchCubes.lean)
+and [LinkDifferences](../topology/ArborescentTopology/LinkDifferences.lean)
+give the finite difference estimate for the quotient of a two-component
+link value by the product of the two knot values. Each crossing switch
+may disappear on restriction to a component. Diagram moves are allowed
+at each vertex of the cube. This approach to topological comparison
+is motivated by [Melikhov's finite type argument](https://arxiv.org/abs/2406.09331).
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
