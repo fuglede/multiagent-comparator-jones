@@ -1211,3 +1211,7 @@ import ArborescentTopology.NormalTwist
 import ArborescentTopology.CableTwist
 import ArborescentTopology.CableAffine
 import ArborescentTopology.CableTransport
+import ArborescentTopology.RibbonParity
+import ArborescentTopology.RibbonReversed
+import ArborescentTopology.CableEndpoints
+import ArborescentTopology.CableProjection

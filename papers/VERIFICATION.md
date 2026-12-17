@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6030 geometric declarations. The report is
+The same axiom check covers 6047 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2449,6 +2449,22 @@ matches all the framed parallels by one affine isometry of the
 integers. Thus two adjacent framings match two adjacent framings,
 possibly in reverse order. The proof uses open tubular charts and
 has no smoothness assumption on the isotopy.
+
+[RibbonParity](../topology/ArborescentTopology/RibbonParity.lean)
+pairs each two-color assignment with its complement. At one the
+weights are integral, so a nonempty network cannot have value one.
+[RibbonReversed](../topology/ArborescentTopology/RibbonReversed.lean)
+shows that a reversed matching of the two clasp signs would force
+exactly that value, by the skein identity at the two ends.
+[CableEndpoints](../topology/ArborescentTopology/CableEndpoints.lean)
+and [CableProjection](../topology/ArborescentTopology/CableProjection.lean)
+deduce equality of the projected polynomials for ambiently isotopic
+knots from a condition on each projection separately. One end needs
+drawings of the two closures at each pair of adjacent framings.
+The other end needs just one pair. This yields the span lower bound
+assuming the single-projection construction, called `BandProperty`.
+Constructing the drawings and tubular charts from an arbitrary
+regular spherical projection remains open in this proof.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

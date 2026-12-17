@@ -6038,6 +6038,23 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Cabling.Frame.Matches.integral
 #print axioms Screen.Sampling.Cabling.Frame.affine
 #print axioms Screen.Sampling.Cabling.Frame.adjacent
+#print axioms Screen.Bracket.Model.Ribbon.cost_not
+#print axioms Screen.Bracket.Model.Ribbon.cost_integer
+#print axioms Screen.Bracket.Model.Ribbon.weight_integer
+#print axioms Screen.Bracket.Model.Ribbon.weight_not
+#print axioms Screen.Bracket.Model.Ribbon.nonunit
+#print axioms Screen.Bracket.Model.Ribbon.OpenBand.nonunit
+#print axioms Screen.Bracket.Model.Ribbon.Matched.equal
+#print axioms Screen.Bracket.Model.Ribbon.Matched.squares
+#print axioms Screen.Bracket.Model.Ribbon.OpenBand.same_one
+#print axioms Screen.Bracket.Model.Ribbon.no_swap
+#print axioms Screen.Bracket.Model.Ribbon.aligned
+#print axioms Screen.Bracket.Model.Ribbon.ReadsAt.matching
+#print axioms Screen.Bracket.Model.Ribbon.AdjacentAt.tracks
+#print axioms Screen.Bracket.Model.Ribbon.HasBands.compare
+#print axioms Screen.Bracket.Model.Ribbon.HasBands.polynomial
+#print axioms Screen.Bracket.Model.Ribbon.BandProperty.read
+#print axioms Screen.Bracket.Model.Ribbon.BandProperty.lower
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
