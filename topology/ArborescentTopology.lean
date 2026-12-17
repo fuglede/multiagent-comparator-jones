@@ -748,3 +748,15 @@ import ArborescentTopology.CapUnit
 import ArborescentTopology.CapRim
 import ArborescentTopology.CapReduce
 import ArborescentTopology.OpenSpanning
+import ArborescentTopology.OffChange
+import ArborescentTopology.OffReverse
+import ArborescentTopology.CapGauge
+import ArborescentTopology.CapAlign
+import ArborescentTopology.OpenAlign
+import ArborescentTopology.MotionPair
+import ArborescentTopology.SpanningSum
+import ArborescentTopology.OffParallel
+import ArborescentTopology.OffReference
+import ArborescentTopology.OffDimension
+import ArborescentTopology.SignedDimension
+import ArborescentTopology.ProjectionSharp

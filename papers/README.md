@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 3461 geometric declarations. Run the scripts in this order
+and audits 3501 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -67,7 +67,9 @@ constructs a regular projection for every closed diagram, with exactly
 one double point per crossing ball. The [global crossing bound](../topology/ArborescentTopology/ProjectionTheorem.lean)
 applies to the minimum over the whole ambient isotopy class of a
 connected knot with a determinant-one Conway presentation, including
-arbitrary vertical cuts.
+arbitrary vertical cuts. [The sharpness proof](../topology/ArborescentTopology/ProjectionSharp.lean)
+characterizes equality by signed sums of the two extremal pretzel knots.
+The minimum is exactly \(10n\) for \(n\) such factors, including zero.
 [The finiteness proof](../Proofs/ConwayForest.lean) retains the edge
 matrices and the marked-point translations. The Section 8
 [common moments and distinctness](../Proofs/ConwayFamilyJets.lean)
@@ -86,8 +88,9 @@ without assuming a surgery formula.
 
 [The proof map](VERIFICATION.md) gives the precise remaining gaps.
 Theorems A through D still rely on paper arguments about the Jones
-invariant of the embedded knot, sharpness for the minimum crossing count, the splice formula
-for arbitrary tangles, realization of graph manifolds and the LMO invariant.
+invariant of the embedded knot, identification of the extremal pretzels
+with \(T(3,5)\) up to mirror, the splice formula for arbitrary tangles,
+realization of graph manifolds and the LMO invariant.
 
 The following three checks need only the Python standard library.
 They use a fixed list of diagrams.

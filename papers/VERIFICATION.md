@@ -6,8 +6,10 @@
 state sum equals 1 if and only if the embedded link is ambiently isotopic
 to a great circle in the round three-sphere.** The expressions may have
 arbitrary depth. The identity test is independent of the presentation.
-General invariance of all coefficients, sharpness of the minimum
-crossing bound and parts of the manifold statements of Theorems A–D
+Lean also proves the sharp crossing bound with equality characterized
+by sums of the two signed extremal pretzels. The identification of
+these pretzels with \(T(3,5)\) up to mirror, general invariance of
+all coefficients and parts of the manifold statements of Theorems A–D
 still require paper arguments.
 
 * [`Diagram.AtOne.jones_one_iff`](../topology/ArborescentTopology/JonesOneIff.lean)
@@ -65,6 +67,12 @@ still require paper arguments.
   state sum gives determinant one. It gives the necessary tree
   condition for equality, the curvature gap for a nontrivial knot
   and \(2c\le63L\) for the tree level.
+* [ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
+  proves that \(24c(K)=5\kappa\) holds exactly for the signed sums
+  of the extremal pretzels, including the empty sum. This uses all
+  spherical projections in the definition of `Screen.Projection`
+  over all ambient isotopes. The equality is also equivalent to
+  \(\kappa=48L\) for the traced tensor value in `Direct.projection_comparison`.
 * [SharpMinimum](../topology/ArborescentTopology/SharpMinimum.lean)
   proves both directions of equality when minimizing over **all Conway
   presentations** of the embedded knot. The minimum is \(10n\) for an
@@ -75,9 +83,7 @@ still require paper arguments.
   reductions using economical integral windings.
   [ConwayMinimum](../topology/ArborescentTopology/ConwayMinimum.lean)
   proves that removing any attainable number \(i\) of signed factors
-  from a unit diagram can save at least \(10i\) tiles. The result for
-  unrestricted projections still needs a lower bound of \(10n\) on
-  such projections of signed sums with \(n\ge 2\).
+  from a unit diagram can save at least \(10i\) tiles.
 * [ProjectionHeight](../topology/ArborescentTopology/ProjectionHeight.lean)
   puts a link with an arbitrary crossing-free projection on an
   equatorial sphere using a homogeneous shear.
@@ -101,8 +107,6 @@ still require paper arguments.
   the rank of the double is exactly \(2n\).
 * [DoubleRankBound](../topology/ArborescentTopology/DoubleRankBound.lean)
   improves the lower bound to \(4n+1\) for the same nonempty components.
-  The unrestricted bounds for signed sums with \(n\ge 2\) are
-  \(4n+1\le c(K)\le 10n\).
 * [SeifertRank](../topology/ArborescentTopology/SeifertRank.lean)
   bounds the rank of the double by \(s-1\), where \(s\) counts the
   cycles in the oriented smoothing of an arbitrary projection.
@@ -116,9 +120,12 @@ still require paper arguments.
   dimension \(d\).
 * [EightFactor](../topology/ArborescentTopology/EightFactor.lean)
   proves that either signed extremal factor has unrestricted
-  minimum crossing number **exactly ten**. Extending the representation
-  to dimension \(8n\) for signed sums would give the sharp lower
-  bound for arbitrary \(n\).
+  minimum crossing number **exactly ten**.
+* [SignedDimension](../topology/ArborescentTopology/SignedDimension.lean)
+  constructs the representation in dimension \(8n\) for every signed
+  sum and proves \(10n\le c\) for every projection even without a
+  Conway presentation. For a presented sum, `BallFactors.ten`
+  gives the exact minimum \(c(K)=10n\).
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -173,7 +180,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3461 geometric declarations. The report is
+The same axiom check covers 3501 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -800,6 +807,9 @@ At curvature 48, `first_gap` gives a single signed pretzel up to ambient
 isotopy. [`ten_tiles`](../topology/ArborescentTopology/TenTiles.lean)
 gives both signs connected presentations and projections with ten
 crossings, determinant one and curvature 48.
+[ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
+proves the converse for any number of summands in either the vertical
+cut model or the model with arbitrary ball charts.
 
 ## Stability for the embedded remainder
 
@@ -1171,8 +1181,9 @@ crossings. This uses a branch presentation as input.
   The signed covers are homeomorphic to the same unit trefoil surgery.
   The identification of the branch factors with \(T(3,5)\) and of
   the surgery with other models of the Poincaré sphere remains external.
-  The cost equality in `Raw.main` concerns the charged budget. To
-  pass to equality for minimal crossing number the paper uses [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
+  The cost equality in `Raw.main` concerns the charged budget. The
+  affine transport argument proves the sharp crossing estimate in
+  Lean independently of the paper's use of [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
   The stability proof only uses subadditivity. The paper counts internal
   exceptional vertices using (4.4). Lean charges their loss to the
   outward index at each step, including the case of a zero denominator.
@@ -1680,10 +1691,11 @@ proves the converse for presented links, uniqueness of \(n\) even
 without a presentation, and for every Conway presentation of such
 a sum the single-cycle and determinant-one conditions, curvature
 \(48n\), tensor \(n\) for every trace, and \(c\le 10n\).
-The lower tensor equality is now an equivalence with this geometric
-sum condition. Identifying the factors with \(T(3,5)\) up to mirror,
-the sharp lower bound on minimum crossings and comparison with
-the topological LMO series remain separate steps.
+[ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
+upgrades this to \(c=10n\). Both the lower tensor equality and
+crossing equality are equivalent to this geometric sum condition.
+Identifying the factors with \(T(3,5)\) up to mirror and comparing
+with the topological LMO series remain separate steps.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
@@ -2094,8 +2106,7 @@ proves that any reduction contains a conjugate of the based holonomy.
 [`Vertical.of_group`](../topology/ArborescentTopology/AffineSystem.lean)
 therefore applies the bound directly to representations of the fundamental
 group of the complement of a closed set in the three-sphere.
-For signed sums of \(n\) extremal factors,
-it remains to produce such transport with \(d=8n\).
+The following construction gives \(d=8n\) for signed sums.
 
 **Transport on tangle balls.** [SewAway](../topology/ArborescentTopology/SewAway.lean),
 [OffUnion](../topology/ArborescentTopology/OffUnion.lean) and
@@ -2164,6 +2175,27 @@ lifted punctured sphere is connected. [CapReduce](../topology/ArborescentTopolog
 extends reductions from that sphere to the diameter complement while
 preserving the boundary values exactly. [OpenSpanning](../topology/ArborescentTopology/OpenSpanning.lean)
 therefore preserves the full translation span when the cap is removed.
+
+**Adding the dimensions.** [OffChange](../topology/ArborescentTopology/OffChange.lean)
+and [OffReverse](../topology/ArborescentTopology/OffReverse.lean)
+allow changes of local coordinates and reversal of the generator.
+[CapGauge](../topology/ArborescentTopology/CapGauge.lean),
+[CapAlign](../topology/ArborescentTopology/CapAlign.lean) and
+[OpenAlign](../topology/ArborescentTopology/OpenAlign.lean)
+match the two representations on the punctured sphere using a
+common exponent. [MotionPair](../topology/ArborescentTopology/MotionPair.lean)
+and [SpanningSum](../topology/ArborescentTopology/SpanningSum.lean)
+place the two translation spaces in complementary summands and
+show that every reduction sees both.
+[OffParallel](../topology/ArborescentTopology/OffParallel.lean) and
+[OffReference](../topology/ArborescentTopology/OffReference.lean)
+handle the unknot in dimension zero. [OffDimension](../topology/ArborescentTopology/OffDimension.lean)
+proves additivity of the constructed dimension for arbitrary
+ball charts. [SignedDimension](../topology/ArborescentTopology/SignedDimension.lean)
+gives \(8n\) independent translation directions. Together with
+\(s\ge 2n+1\) and \(8n+s\le c+1\), this proves the required
+\(10n\) lower bound. [ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
+combines it with the upper bound and identifies both equality cases.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

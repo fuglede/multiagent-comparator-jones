@@ -3469,6 +3469,46 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Coloring.at_ends
 #print axioms Screen.Coloring.combine_frames
 #print axioms Screen.Coloring.Spanning.uncap
+#print axioms Screen.Coloring.Away.adjust
+#print axioms Screen.Coloring.Away.push
+#print axioms Screen.Coloring.Match.push
+#print axioms Screen.Coloring.Reduce.adjust
+#print axioms Screen.Coloring.Spanning.adjust
+#print axioms Screen.Coloring.NoFixed.inv
+#print axioms Screen.Coloring.Large.switch
+#print axioms Screen.Coloring.Spanning.switch
+#print axioms Screen.Coloring.linear_mul
+#print axioms Screen.Coloring.NoFixed.center
+#print axioms Screen.Coloring.descend_step
+#print axioms Screen.Coloring.Wound.push
+#print axioms Screen.Coloring.Wound.adjust
+#print axioms Screen.Coloring.based
+#print axioms Screen.Coloring.Based.align
+#print axioms Screen.Coloring.Based.opened
+#print axioms Screen.Coloring.NoFixed.pair
+#print axioms Screen.Coloring.pair_power
+#print axioms Screen.Coloring.Large.pair
+#print axioms Screen.Coloring.Aligned.equal
+#print axioms Screen.Coloring.Aligned.combine
+#print axioms Screen.Coloring.lines_closed
+#print axioms Screen.Coloring.Edges.parallel
+#print axioms Screen.Coloring.Edges.fill_parallel
+#print axioms Screen.Coloring.left_right
+#print axioms Screen.Coloring.bottom_top
+#print axioms Screen.Coloring.reference_transport
+#print axioms Screen.Coloring.neutral_rich
+#print axioms Screen.Coloring.Dimension.transport
+#print axioms Screen.Coloring.Dimension.join
+#print axioms Screen.Coloring.switch_chart
+#print axioms Screen.Coloring.Dimension.add
+#print axioms Direct.BallFactors.dimension
+#print axioms Direct.BallFactors.circle
+#print axioms Direct.BallFactors.ten_lower
+#print axioms Direct.BallFactors.ten
+#print axioms Direct.BallFactors.least
+#print axioms Direct.projection_sharp
+#print axioms Direct.projection_iff_signed
+#print axioms Direct.projection_comparison
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
