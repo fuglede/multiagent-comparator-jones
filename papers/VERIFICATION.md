@@ -78,6 +78,17 @@ still require paper arguments.
   from a unit diagram can save at least \(10i\) tiles. The result for
   unrestricted projections still needs a lower bound of \(10n\) on
   such projections of the signed sums.
+* [ProjectionHeight](../topology/ArborescentTopology/ProjectionHeight.lean)
+  puts a link with an arbitrary crossing-free projection on an
+  equatorial sphere using a homogeneous shear.
+  [HemisphereLift](../topology/ArborescentTopology/HemisphereLift.lean)
+  lifts the radial paths through the branch complement.
+  [EquatorialCover](../topology/ArborescentTopology/EquatorialCover.lean)
+  proves simple connectivity of any compact Hausdorff standard double
+  branched over a connected equatorial set.
+  [ProjectionZero](../topology/ArborescentTopology/ProjectionZero.lean)
+  concludes that the unrestricted minimum crossing number of a connected
+  presented knot is zero exactly for the unknot.
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -132,7 +143,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2663 geometric declarations. The report is
+The same axiom check covers 2684 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.

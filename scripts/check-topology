@@ -2671,6 +2671,27 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.conway_least
 #print axioms Direct.projection_equality
 #print axioms Direct.BallFactors.projection_iff
+#print axioms Screen.radialHeight_scale
+#print axioms Screen.radialHeight_cont
+#print axioms Screen.Projection.injective
+#print axioms Screen.Projection.height
+#print axioms Screen.lower_scale
+#print axioms Screen.Projection.flatten
+#print axioms Screen.Projection.simple
+#print axioms Screen.HasProjection.simple
+#print axioms Screen.zero_unknot
+#print axioms Screen.projection_zero
+#print axioms Screen.crossings_zero_iff
+#print axioms Screen.crossings_positive
+#print axioms Screen.conway_zero_iff
+#print axioms Screen.spherical_lower
+#print axioms Comparison.finish_lift
+#print axioms Comparison.shrink_away
+#print axioms Comparison.hemi_section
+#print axioms Comparison.primitive_joint
+#print axioms Comparison.side_trivial
+#print axioms Comparison.sides_connected
+#print axioms Comparison.equatorial_simple
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

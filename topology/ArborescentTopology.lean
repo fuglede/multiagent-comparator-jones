@@ -565,3 +565,8 @@ import ArborescentTopology.Savings
 import ArborescentTopology.Budgeted
 import ArborescentTopology.ConwayMinimum
 import ArborescentTopology.SharpMinimum
+import ArborescentTopology.ProjectionHeight
+import ArborescentTopology.ProjectionZero
+import ArborescentTopology.HemisphereLift
+import ArborescentTopology.EquatorialSides
+import ArborescentTopology.EquatorialCover

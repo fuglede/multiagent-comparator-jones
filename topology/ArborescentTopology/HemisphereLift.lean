@@ -1,0 +1,95 @@
+import ArborescentTopology.ProjectionHeight
+
+/-!
+# Lifting the closed hemispheres when the branch locus is in the equator
+-/
+
+noncomputable section
+
+namespace Jones.Arborescent.Pillow.Geometry.Comparison
+
+open Topology Filter unitInterval Branched Periods Charts Patch
+
+attribute [local instance] Branched.two_pos
+
+open Three Ball Graph
+attribute [local irreducible] Ball.pt hem
+
+variable {W : Type} [TopologicalSpace W] [CompactSpace W] [T2Space W]
+    {K : Set RoundThree} {r : W → RoundThree} {τ : W → W}
+
+/-- At branch values continuity is forced by compactness and the singleton fibre. -/
+theorem finish_lift {X : Type} [TopologicalSpace X] (h : BranchMap r τ K)
+    {f : X → RoundThree} (c : Continuous f) {g : (f ⁻¹' Kᶜ) → W} (t : Continuous g)
+    (e : ∀ x, r (g x) = f x.val) : ∃ q : X → W, Continuous q ∧ ∀ x, r (q x) = f x := by
+  classical
+  choose v u using h.quotient.surjective
+  let q (x : X) := if k : f x ∈ Kᶜ then g ⟨x,k⟩ else v (f x)
+  have d (x : X) : r (q x) = f x := by
+    unfold q
+    split
+    · exact e _
+    exact u _
+  refine ⟨q,continuous_iff_continuousAt.mpr fun x => ?_,d⟩
+  by_cases a : f x ∈ Kᶜ
+  · have l : ContinuousOn q (f ⁻¹' Kᶜ) := by
+      rw [continuousOn_iff_continuous_domRestrict]
+      refine t.congr fun y => ?_
+      change g y = q y.val
+      unfold q
+      rw [dite_eq_left (show f y.val ∈ Kᶜ from y.prop)]
+    exact l.continuousAt (((complement_open h).preimage c).mem_nhds a)
+  have p := (h.fixed _).mp (show r (q x) ∈ K by rw [d];exact not_not.mp a)
+  intro U m
+  have b : ∀ y, r y = f x → ∀ᶠ z in 𝓝 y, z ∈ U := by
+    intro y w
+    have l := (h.orbit _ _).mp (w.trans (d x).symm)
+    rw [p,or_self] at l
+    rwa [l]
+  have z := nearby h.quotient.continuous.isClosedMap b
+  change ∀ᶠ y in 𝓝 x, q y ∈ U
+  filter_upwards [c.continuousAt.eventually z] with y j
+  exact j _ (d y)
+
+theorem shrink_away (k : ∀ y ∈ K, signedHeight y = 0)
+    (i : Bool) (x : Ball) {t : I} (a : t < 1) : hemi i (Ball.shrink t x) ∉ K := by
+  obtain ⟨⟨u,p⟩,rfl⟩ := pt_onto x
+  intro b
+  have j := k _ b
+  rw [Ball.shrink_pt,signedHeight,hemi,Function.comp_apply,Homeomorph.symm_apply_apply,hem_pt] at j
+  have m : (t:ℝ)*u < 1 := lt_of_le_of_lt (mul_le_of_le_one_right t.prop.1 u.prop.2) a
+  change -Disk.side i (1-(t:ℝ)*u) = 0 at j
+  cases i <;> simp [Disk.side] at j <;> linarith
+
+theorem hemi_section (h : BranchMap r τ K) (k : ∀ y ∈ K, signedHeight y = 0) (i : Bool) :
+    ∃ q : Ball → W, Continuous q ∧ ∀ x, r (q x) = hemi i x := by
+  let U := (hemi i) ⁻¹' Kᶜ
+  let F (z : I × U) := hemi i (Ball.shrink z.1 z.2.val)
+  have c : Continuous F := (hemi_embed i).continuous.comp
+    (Ball.shrink_continuous.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)))
+  have a (z : I × U) : F z ∈ Kᶜ := by
+    rcases (show z.1 ≤ (1:I) from z.1.prop.2).eq_or_lt with e|e
+    · unfold F
+      rw [e,shrink_one]
+      exact z.2.prop
+    exact shrink_away k i _ e
+  let H : C(I × U,↥(Kᶜ)) := ⟨_,c.subtype_mk a⟩
+  let o := pt 0 (mark (false,false))
+  have b : hemi i (Ball.shrink 0 o) ∈ Kᶜ := shrink_away k i o zero_lt_one
+  obtain ⟨v,l⟩ := h.quotient.surjective (hemi i (Ball.shrink 0 o))
+  let p : C(U,↥(r ⁻¹' Kᶜ)) := ContinuousMap.const _ ⟨v,show r v ∈ Kᶜ by rwa [l]⟩
+  have m (x) : H (0,x) = Kᶜ.restrictPreimage r (p x) := by
+    apply Subtype.ext
+    change hemi i (Ball.shrink 0 x.val) = r v
+    rw [l]
+    exact congrArg (hemi i) (Subtype.ext (by simp [Ball.shrink,times]))
+  let G := h.complement.liftHomotopy H p m
+  let g (x : U) := (G (1,x)).val
+  have j : Continuous g := (G.continuous.comp (continuous_const.prodMk continuous_id)).subtype_val
+  apply finish_lift h (hemi_embed i).continuous j
+  intro x
+  have y := congrArg Subtype.val
+    (congrFun (h.complement.liftHomotopy_lifts H p m) (1,x))
+  exact y.trans (congrArg (hemi i) (shrink_one _))
+
+end Jones.Arborescent.Pillow.Geometry.Comparison
