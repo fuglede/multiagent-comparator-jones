@@ -2692,6 +2692,35 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Comparison.side_trivial
 #print axioms Comparison.sides_connected
 #print axioms Comparison.equatorial_simple
+#print axioms Comparison.prescribed_lift
+#print axioms Comparison.Layer.mid_compact
+#print axioms Comparison.Layer.partner_cont
+#print axioms Comparison.Layer.partner_twice
+#print axioms Comparison.Layer.toward_start
+#print axioms Comparison.Layer.toward_end
+#print axioms Comparison.Layer.toward_mid
+#print axioms Comparison.Layer.toward_cont
+#print axioms Comparison.Layer.toward_away
+#print axioms Comparison.Layer.branch_unique
+#print axioms Comparison.Layer.travel
+#print axioms Comparison.Layer.mid_pair
+#print axioms Comparison.Layer.agree_along
+#print axioms Comparison.Layer.Travel.backward
+#print axioms Comparison.Layer.Travel.onto
+#print axioms Comparison.Layer.Travel.constant
+#print axioms Comparison.Layer.above_closed
+#print axioms Comparison.Layer.covers_ends
+#print axioms Comparison.Layer.ends_same
+#print axioms Comparison.Layer.above_connected
+#print axioms Comparison.Layer.Travel.collapsed
+#print axioms Comparison.Layer.Travel.finish
+#print axioms Comparison.Layer.Travel.descend
+#print axioms Comparison.SectionOn.restrict
+#print axioms Comparison.SectionOn.combine
+#print axioms Comparison.descend_section
+#print axioms Comparison.Layer.face_subset
+#print axioms Comparison.Layer.zone_closed
+#print axioms Comparison.Layer.extend
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

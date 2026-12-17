@@ -19,9 +19,10 @@ variable {W : Type} [TopologicalSpace W] [CompactSpace W] [T2Space W]
     {K : Set RoundThree} {r : W → RoundThree} {τ : W → W}
 
 /-- At branch values continuity is forced by compactness and the singleton fibre. -/
-theorem finish_lift {X : Type} [TopologicalSpace X] (h : BranchMap r τ K)
+theorem prescribed_lift {X : Type} [TopologicalSpace X] (h : BranchMap r τ K)
     {f : X → RoundThree} (c : Continuous f) {g : (f ⁻¹' Kᶜ) → W} (t : Continuous g)
-    (e : ∀ x, r (g x) = f x.val) : ∃ q : X → W, Continuous q ∧ ∀ x, r (q x) = f x := by
+    (e : ∀ x, r (g x) = f x.val) : ∃ q : X → W, Continuous q ∧ (∀ x, r (q x) = f x) ∧
+      ∀ x : (f ⁻¹' Kᶜ), q x.val = g x := by
   classical
   choose v u using h.quotient.surjective
   let q (x : X) := if k : f x ∈ Kᶜ then g ⟨x,k⟩ else v (f x)
@@ -30,15 +31,14 @@ theorem finish_lift {X : Type} [TopologicalSpace X] (h : BranchMap r τ K)
     split
     · exact e _
     exact u _
-  refine ⟨q,continuous_iff_continuousAt.mpr fun x => ?_,d⟩
+  have l (y : (f ⁻¹' Kᶜ)) : q y.val = g y := by
+    unfold q
+    rw [dite_eq_left (show f y.val ∈ Kᶜ from y.prop)]
+  refine ⟨q,continuous_iff_continuousAt.mpr fun x => ?_,d,l⟩
   by_cases a : f x ∈ Kᶜ
-  · have l : ContinuousOn q (f ⁻¹' Kᶜ) := by
-      rw [continuousOn_iff_continuous_domRestrict]
-      refine t.congr fun y => ?_
-      change g y = q y.val
-      unfold q
-      rw [dite_eq_left (show f y.val ∈ Kᶜ from y.prop)]
-    exact l.continuousAt (((complement_open h).preimage c).mem_nhds a)
+  · have v : ContinuousOn q (f ⁻¹' Kᶜ) := continuousOn_iff_continuous_domRestrict.mpr
+      (t.congr fun y => (l y).symm)
+    exact v.continuousAt (((complement_open h).preimage c).mem_nhds a)
   have p := (h.fixed _).mp (show r (q x) ∈ K by rw [d];exact not_not.mp a)
   intro U m
   have b : ∀ y, r y = f x → ∀ᶠ z in 𝓝 y, z ∈ U := by
@@ -50,6 +50,12 @@ theorem finish_lift {X : Type} [TopologicalSpace X] (h : BranchMap r τ K)
   change ∀ᶠ y in 𝓝 x, q y ∈ U
   filter_upwards [c.continuousAt.eventually z] with y j
   exact j _ (d y)
+
+theorem finish_lift {X : Type} [TopologicalSpace X] (h : BranchMap r τ K)
+    {f : X → RoundThree} (c : Continuous f) {g : (f ⁻¹' Kᶜ) → W} (t : Continuous g)
+    (e : ∀ x, r (g x) = f x.val) : ∃ q : X → W, Continuous q ∧ ∀ x, r (q x) = f x := by
+  obtain ⟨q,a,b,_⟩ := prescribed_lift h c t e
+  exact ⟨q,a,b⟩
 
 theorem shrink_away (k : ∀ y ∈ K, signedHeight y = 0)
     (i : Bool) (x : Ball) {t : I} (a : t < 1) : hemi i (Ball.shrink t x) ∉ K := by

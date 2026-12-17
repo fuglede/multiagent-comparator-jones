@@ -143,7 +143,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2684 geometric declarations. The report is
+The same axiom check covers 2713 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1819,6 +1819,19 @@ sphere cuts of the cover, and free products of its fundamental group.
 proves the sphere and group equivalence directly for closed three-manifolds
 with a cut system and trivial abelianized fundamental group. It supplies
 a maximal removal with a remainder built from a tree of products.
+
+**Transport between two height graphs.** [BridgeLayer](../topology/ArborescentTopology/BridgeLayer.lean)
+describes vertical intervals with disjoint interiors. The intervals can
+collapse where the overpasses and underpasses join. For a connected
+branch set carried by the two faces, [LayerTravel](../topology/ArborescentTopology/LayerTravel.lean)
+lifts the intervals from the middle surface in the branched double.
+[LayerSupport](../topology/ArborescentTopology/LayerSupport.lean) pulls
+the middle double back to the knot so that a crossing retains both strands.
+[SectionDescent](../topology/ArborescentTopology/SectionDescent.lean)
+uses connectedness of this pullback to prove agreement at the lower face.
+[`Layer.extend`](../topology/ArborescentTopology/SectionLayer.lean)
+extends any section of a covering of the double from the upper face to
+the entire region. This step assumes the two graphs have been supplied.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

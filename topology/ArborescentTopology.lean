@@ -570,3 +570,10 @@ import ArborescentTopology.ProjectionZero
 import ArborescentTopology.HemisphereLift
 import ArborescentTopology.EquatorialSides
 import ArborescentTopology.EquatorialCover
+import ArborescentTopology.BridgeLayer
+import ArborescentTopology.LayerTravel
+import ArborescentTopology.LayerFibres
+import ArborescentTopology.LayerSupport
+import ArborescentTopology.SectionDescent
+import ArborescentTopology.SectionOn
+import ArborescentTopology.SectionLayer
