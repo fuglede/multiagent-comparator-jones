@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5172 geometric declarations. The report is
+The same axiom check covers 5223 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2067,6 +2067,24 @@ making shared edges internal. [OpenMoves](../topology/ArborescentTopology/OpenMo
 and [NetworkWires](../topology/ArborescentTopology/NetworkWires.lean)
 give all three moves, wire contraction and wire reversal for these
 pieces.
+
+[StripGates](../topology/ArborescentTopology/StripGates.lean)
+separates the heights of the two strands from their directions.
+[StripThrough](../topology/ArborescentTopology/StripThrough.lean)
+handles the third move in all six height orders, and
+[StripEnd](../topology/ArborescentTopology/StripEnd.lean) gives
+the two cancellations and the two curls at endpoints.
+[PatchWires](../topology/ArborescentTopology/PatchWires.lean) contracts
+internal edges in a numbered patch. [StripRow](../topology/ArborescentTopology/StripRow.lean)
+describes the exchange at a horizontal cut across two columns.
+[StripStraight](../topology/ArborescentTopology/StripStraight.lean),
+[StripEmpty](../topology/ArborescentTopology/StripEmpty.lean),
+[StripAttach](../topology/ArborescentTopology/StripAttach.lean) and
+[StripJoin](../topology/ArborescentTopology/StripJoin.lean)
+prove the row identities for empty cells, a single attaching end
+and a horizontal segment joining the columns.
+[StripFlip](../topology/ArborescentTopology/StripFlip.lean)
+allows either column to be the first in these identities.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

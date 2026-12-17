@@ -1035,3 +1035,13 @@ import ArborescentTopology.OpenNetwork
 import ArborescentTopology.NetworkAssembly
 import ArborescentTopology.OpenMoves
 import ArborescentTopology.NetworkWires
+import ArborescentTopology.StripGates
+import ArborescentTopology.StripThrough
+import ArborescentTopology.StripEnd
+import ArborescentTopology.PatchWires
+import ArborescentTopology.StripRow
+import ArborescentTopology.StripStraight
+import ArborescentTopology.StripEmpty
+import ArborescentTopology.StripAttach
+import ArborescentTopology.StripJoin
+import ArborescentTopology.StripFlip
