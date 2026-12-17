@@ -859,3 +859,9 @@ import ArborescentTopology.SeriesSide
 import ArborescentTopology.LocalRegluing
 import ArborescentTopology.DiskContact
 import ArborescentTopology.JoinContact
+import ArborescentTopology.ChartOutside
+import ArborescentTopology.FlattenFace
+import ArborescentTopology.ExteriorFace
+import ArborescentTopology.WallCoordinates
+import ArborescentTopology.WallChart
+import ArborescentTopology.SeriesDisk

@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4068 geometric declarations. The report is
+The same axiom check covers 4084 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1862,6 +1862,21 @@ and [JoinContact](../topology/ArborescentTopology/JoinContact.lean)
 prove that a sphere bounds a ball when the two pieces embed in balls
 meeting the equator along a common parametrized disk and all of the
 selected side's contacts with the gluing torus lie inside that disk.
+
+[ChartOutside](../topology/ArborescentTopology/ChartOutside.lean)
+identifies the complement of an open chart ball in the round sphere
+with a closed ball, with the given boundary coordinates.
+[FlattenFace](../topology/ArborescentTopology/FlattenFace.lean)
+and [ExteriorFace](../topology/ArborescentTopology/ExteriorFace.lean)
+flatten one hemisphere to a disk.
+[WallCoordinates](../topology/ArborescentTopology/WallCoordinates.lean)
+and [WallChart](../topology/ArborescentTopology/WallChart.lean)
+use both collars to construct the required ball embedding of a knot exterior
+over any planar chart on the gluing torus.
+[SeriesDisk](../topology/ArborescentTopology/SeriesDisk.lean)
+reduces irreducibility of all the example covers to one surface question.
+Does every compact set in a torus that lifts injectively to the plane lie
+inside an embedded open disk?
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)
