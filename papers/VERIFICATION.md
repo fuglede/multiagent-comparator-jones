@@ -180,7 +180,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3541 geometric declarations. The report is
+The same axiom check covers 3618 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2210,6 +2210,21 @@ the pages, including the case of a cyclic permutation of the endpoints.
 [BraidPairs](../topology/ArborescentTopology/BraidPairs.lean) gives
 a relative isotopy for the tangle with fixed ends and a homeomorphism
 of pairs for a closed braid.
+
+[OpenPage](../topology/ArborescentTopology/OpenPage.lean) gives affine
+coordinates in the open disk. [LineSlide](../topology/ArborescentTopology/LineSlide.lean),
+[HeightSlide](../topology/ArborescentTopology/HeightSlide.lean) and
+[StrandPriority](../topology/ArborescentTopology/StrandPriority.lean) let
+the projected paths vary while a common choice of intermediate heights
+prevents collisions. [StackedTracks](../topology/ArborescentTopology/StackedTracks.lean)
+and [StackedPairs](../topology/ArborescentTopology/StackedPairs.lean)
+relate concatenation to the sum and numerator operations.
+[ThreePins](../topology/ArborescentTopology/ThreePins.lean) specifies the
+two elementary interchanges. [ThreeSwaps](../topology/ArborescentTopology/ThreeSwaps.lean)
+proves the three-strand braid relation by a relative isotopy.
+[TangleClasses](../topology/ArborescentTopology/TangleClasses.lean) and
+[PretzelWord](../topology/ArborescentTopology/PretzelWord.lean) prove that
+the closures of \(X^3YX^5Y\) and \((XY)^5\) are ambiently isotopic.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

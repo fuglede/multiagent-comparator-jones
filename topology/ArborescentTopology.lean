@@ -767,3 +767,13 @@ import ArborescentTopology.MovingPage
 import ArborescentTopology.PageChange
 import ArborescentTopology.MovingTracks
 import ArborescentTopology.BraidPairs
+import ArborescentTopology.OpenPage
+import ArborescentTopology.LineSlide
+import ArborescentTopology.HeightSlide
+import ArborescentTopology.StrandPriority
+import ArborescentTopology.StackedTracks
+import ArborescentTopology.StackedPairs
+import ArborescentTopology.ThreePins
+import ArborescentTopology.ThreeSwaps
+import ArborescentTopology.TangleClasses
+import ArborescentTopology.PretzelWord
