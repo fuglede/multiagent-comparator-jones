@@ -520,3 +520,10 @@ import ArborescentTopology.KnotCounts
 import ArborescentTopology.CutCounts
 import ArborescentTopology.AllSigned
 import ArborescentTopology.FullStability
+import ArborescentTopology.CutCircle
+import ArborescentTopology.PolarRays
+import ArborescentTopology.HemiArcs
+import ArborescentTopology.RestoreBalls
+import ArborescentTopology.VerticalKnotSum
+import ArborescentTopology.BallSum
+import ArborescentTopology.BallFactors

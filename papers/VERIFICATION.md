@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2387 geometric declarations. The report is
+The same axiom check covers 2429 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -770,9 +770,22 @@ Here \(L\) is the connected forest evaluation. `finite_remainders`
 gives finiteness up to ambient isotopy when either deficit is bounded.
 If no iterated vertical cut exposes a signed pretzel, including the
 uncut knot itself, `no_factor` gives \(28c(K)\le5\kappa\).
-The matching trees keep the parenthesization of the sums. Comparing
-arbitrary connected sum presentations still requires the corresponding
-topological arguments.
+The matching trees keep the parenthesization of the sums.
+
+[CutCircle](../topology/ArborescentTopology/CutCircle.lean) splits an
+embedded circle into arcs along a closed cover meeting in two points,
+provided both sides contain points off the seam.
+[PolarRays](../topology/ArborescentTopology/PolarRays.lean)
+puts the two radial closing segments on a diameter.
+[HemiArcs](../topology/ArborescentTopology/HemiArcs.lean) and
+[RestoreBalls](../topology/ArborescentTopology/RestoreBalls.lean)
+then construct the two punctured pairs and restore the summands.
+[BallSum](../topology/ArborescentTopology/BallSum.lean) proves that
+every collared vertical cut of a circle is a connected sum with ball
+charts and radial collars. No diagram of either summand is needed.
+The charts allow either orientation. [BallFactors](../topology/ArborescentTopology/BallFactors.lean)
+gives the equality implication and the matching stability decompositions
+using these actual knot pairs.
 
 ## Boundary and horizontal double covers
 
