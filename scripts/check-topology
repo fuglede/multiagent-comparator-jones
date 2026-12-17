@@ -6158,6 +6158,23 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Cabling.Twists.Spaced.coincide
 #print axioms Screen.Sampling.Cabling.Twists.Spaced.levels
 #print axioms Screen.Sampling.Cabling.Twists.Spaced.priority
+#print axioms Screen.Sampling.travel_linear
+#print axioms Screen.Sampling.local_levels
+#print axioms Screen.Sampling.LinearCross.straight
+#print axioms Screen.Sampling.Drawn.of_linear
+#print axioms Screen.Sampling.Cabling.Twists.strand_shift
+#print axioms Screen.Sampling.Cabling.Twists.Strip.interior
+#print axioms Screen.Sampling.Cabling.Twists.Strip.center
+#print axioms Screen.Sampling.Cabling.Twists.Strip.row
+#print axioms Screen.Sampling.Cabling.Twists.Strip.column
+#print axioms Screen.Sampling.Cabling.Twists.near_center
+#print axioms Screen.Sampling.Cabling.Twists.Strip.cross
+#print axioms Screen.Sampling.Cabling.Twists.Strip.fiber
+#print axioms Screen.Sampling.Cabling.Twists.Spaced.closest
+#print axioms Screen.Sampling.Cabling.Twists.ramp_mono
+#print axioms Screen.Sampling.Cabling.Twists.Near.mono
+#print axioms Screen.Sampling.Cabling.Twists.Strip.rises
+#print axioms Screen.Sampling.Cabling.Twists.Rises.travel
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

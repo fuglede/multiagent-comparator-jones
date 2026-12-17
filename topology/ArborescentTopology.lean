@@ -1244,3 +1244,9 @@ import ArborescentTopology.TwistInterval
 import ArborescentTopology.TwistOffset
 import ArborescentTopology.TwistLinear
 import ArborescentTopology.TwistFibers
+import ArborescentTopology.CableLines
+import ArborescentTopology.CableCharts
+import ArborescentTopology.TwistStrip
+import ArborescentTopology.TwistCharts
+import ArborescentTopology.TwistMonotone
+import ArborescentTopology.TwistTravel

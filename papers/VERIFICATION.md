@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6150 geometric declarations. The report is
+The same axiom check covers 6167 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2521,6 +2521,18 @@ and [TwistFibers](../topology/ArborescentTopology/TwistFibers.lean)
 compute the transverse coordinates. The two lateral positions agree
 exactly at the designated centers, where the depth order gives the
 chosen overpass.
+
+[CableLines](../topology/ArborescentTopology/CableLines.lean)
+and [CableCharts](../topology/ArborescentTopology/CableCharts.lean)
+give the full straight crossing test from local linear formulas and
+strict depth order at the center.
+[TwistStrip](../topology/ArborescentTopology/TwistStrip.lean)
+and [TwistCharts](../topology/ArborescentTopology/TwistCharts.lean)
+prove these formulas for the projected twists in a diagonal strip,
+and classify the fibers there. [TwistMonotone](../topology/ArborescentTopology/TwistMonotone.lean)
+and [TwistTravel](../topology/ArborescentTopology/TwistTravel.lean)
+prove strict travel in a coordinate even at the joins with straight
+portions of the two strands.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
