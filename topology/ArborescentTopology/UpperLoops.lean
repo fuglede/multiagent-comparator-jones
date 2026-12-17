@@ -25,12 +25,12 @@ namespace Layer.Caps
 
 variable {L : Layer K} {C : Caps L} {n : ℕ}
 
-variable (U : C.Upper (n+1)) (S : C.Sheets r false)
+variable (U : C.Seeds (n+1)) (S : C.Sheets r false)
 attribute [local instance] simple_ball
 
 open _root_.Path.Homotopic.Quotient
 
-def Upper.loop (j : Fin n) : Route (S.left (U.sample 0)) (S.left (U.sample 0)) :=
+def Seeds.loop (j : Fin n) : Route (S.left (U.sample 0)) (S.left (U.sample 0)) :=
   let γ := PathConnectedSpace.somePath (U.sample 0) (U.sample j.succ)
   let a := γ.map S.l.continuous
   let b := (γ.map S.u.continuous).cast (U.point S 0) (U.point S j.succ)
@@ -50,7 +50,7 @@ theorem ball_label {q : Ball → W} (a : Continuous q)
   simp only [Function.comp_apply,γ.source,γ.target,m] at e
   exact e.symm
 
-theorem Upper.match_labels
+theorem Seeds.match_labels
     {f g : W → Associated (G ⧸ H) (w.increment s)}
     (a : SectionOn Associated.base f (Set.range S.left))
     (b : SectionOn Associated.base g (Set.range S.right))
@@ -65,7 +65,7 @@ theorem Upper.match_labels
     have u := ball_label w s H S.l.continuous a γ (congrArg Associated.label l)
     have v := ball_label w s H S.u.continuous b γ (congrArg Associated.label m)
     have t := d j
-    simp only [Upper.loop,w.trans,w.inv,w.cast] at t
+    simp only [Seeds.loop,w.trans,w.inv,w.cast] at t
     have e := u.trans (((Associated.coset H _ _).mpr t).trans v.symm)
     have p : (f (S.left (U.sample j.succ))).base = (g (S.right (U.sample j.succ))).base :=
       (a.over _ (Set.mem_range_self _)).trans

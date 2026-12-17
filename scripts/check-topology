@@ -2740,12 +2740,13 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Holonomy.Associated.coset
 #print axioms Comparison.Layer.Caps.Upper.in_part
 #print axioms Comparison.Layer.Caps.Upper.same
-#print axioms Comparison.Layer.Caps.Upper.point
-#print axioms Comparison.Layer.Caps.Upper.combine
+#print axioms Comparison.Layer.Caps.Seeds.point
+#print axioms Comparison.Layer.Caps.Seeds.combine
 #print axioms Comparison.Layer.Caps.ball_label
-#print axioms Comparison.Layer.Caps.Upper.match_labels
-#print axioms Comparison.Layer.Caps.Upper.contains
-#print axioms Comparison.Layer.Caps.Upper.generates
+#print axioms Comparison.Layer.Caps.Seeds.match_labels
+#print axioms Comparison.Layer.Caps.Seeds.contains
+#print axioms Comparison.Layer.Caps.Seeds.generates
+#print axioms Comparison.Layer.Caps.Seeds.generators
 #print axioms Comparison.Layer.Caps.Upper.generators
 #print axioms Comparison.Layer.Caps.Upper.one
 #print axioms Comparison.Layer.Caps.Upper.two
@@ -2862,6 +2863,30 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.KnotCounts.crossings
 #print axioms Direct.BallFactors.rank
 #print axioms Direct.BallFactors.range
+#print axioms Comparison.Agreement.neighborhood
+#print axioms Comparison.Layer.Roof.source_compact
+#print axioms Comparison.Layer.Roof.propagate
+#print axioms Comparison.Layer.Propagation.mem
+#print axioms Comparison.Layer.direction
+#print axioms Comparison.Layer.Propagation.below
+#print axioms Comparison.Layer.Roof.visit_compact
+#print axioms Comparison.Layer.Propagation.open_pairs
+#print axioms Comparison.Layer.Propagation.level
+#print axioms Comparison.Layer.Propagation.top
+#print axioms Comparison.Layer.Propagation.parallel
+#print axioms Comparison.Layer.Roof.visit_side
+#print axioms Comparison.Layer.Roof.visit_mid
+#print axioms Comparison.Layer.Propagation.both
+#print axioms Comparison.Layer.Propagation.opposite
+#print axioms Comparison.Layer.Propagation.upper
+#print axioms Comparison.Layer.Propagation.off
+#print axioms Comparison.Layer.Propagation.across
+#print axioms Comparison.Layer.Propagation.obstruction
+#print axioms Screen.Crossings.upper
+#print axioms Screen.Crossings.under
+#print axioms Screen.Crossings.follows
+#print axioms Screen.Crossings.samples
+#print axioms Screen.Crossings.generators
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

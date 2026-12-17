@@ -606,3 +606,9 @@ import ArborescentTopology.FreeRank
 import ArborescentTopology.FiveRank
 import ArborescentTopology.TraceRank
 import ArborescentTopology.ProjectionRank
+import ArborescentTopology.FibreAgreement
+import ArborescentTopology.Roof
+import ArborescentTopology.Visit
+import ArborescentTopology.VisitPairs
+import ArborescentTopology.Propagation
+import ArborescentTopology.Forcing

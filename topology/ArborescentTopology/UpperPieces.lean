@@ -41,31 +41,51 @@ theorem Upper.in_part (i) : U.sample i ∈ U.part i := (U.conn i).nonempty.choos
 theorem Upper.same {i x} (b : x ∈ U.part i) : S.left x = S.right x :=
   (S.seam _ _).mpr ⟨rfl,(U.cover x).mpr ⟨i,b⟩⟩
 
-theorem Upper.point (i) : S.left (U.sample i) = S.right (U.sample i) :=
-  U.same S (U.in_part i)
 
-variable [CompactSpace W] [T2Space W]
+/-- Samples of the upper branch locus sufficient to force agreement
+of sections of any covering of the double on the full overlap. -/
+structure Seeds (C : Caps L) (n : ℕ) where
+  sample : Fin n → Ball
+  belongs : ∀ i, C.cap false (sample i) ∈ K
+  control : ∀ {W : Type} [TopologicalSpace W] [CompactSpace W] [T2Space W]
+      {r : W → RoundThree} {τ : W → W} (S : C.Sheets r false),
+      BranchMap r τ K → ∀ {E : Type} [TopologicalSpace E] {p : E → W} {f g : W → E},
+      IsCoveringMap p → SectionOn p f (Set.range S.left) → SectionOn p g (Set.range S.right) →
+      (∀ i, f (S.left (sample i)) = g (S.right (sample i))) →
+      ∀ x, C.cap false x ∈ K → f (S.left x) = g (S.right x)
 
-theorem Upper.combine (h : BranchMap r τ K) (c : IsCoveringMap p)
-    (a : SectionOn p f (Set.range S.left)) (b : SectionOn p g (Set.range S.right))
-    (d : ∀ i, f (S.left (U.sample i)) = g (S.right (U.sample i))) :
-    ∃ k, Continuous k ∧ (∀ x, p (k x) = x) ∧ Set.EqOn k f (Set.range S.left) := by
-  have t (i) : Set.EqOn (f ∘ S.left) (g ∘ S.right) (U.part i) := by
+def Upper.seeds : C.Seeds n where
+  sample := U.sample
+  belongs i := (U.cover _).mpr ⟨i,U.in_part i⟩
+  control := by
+    intro W _ _ _ r τ S _ E _ p f g c a b d x h
+    obtain ⟨i,q⟩ := (U.cover _).mp h
     have := isConnected_iff_connectedSpace.mp (U.conn i)
     have m : (f ∘ S.left) ∘ (Subtype.val : U.part i → Ball) = (g ∘ S.right) ∘ Subtype.val := by
       apply c.eq_of_comp_eq
         ((a.cont.comp_continuous S.l.continuous (fun x => Set.mem_range_self x)).comp continuous_subtype_val)
         ((b.cont.comp_continuous S.u.continuous (fun x => Set.mem_range_self x)).comp continuous_subtype_val)
         _ ⟨_,U.in_part i⟩ (d i)
-      funext x
+      funext y
       exact (a.over _ (Set.mem_range_self _)).trans
-        ((U.same S x.prop).trans (b.over _ (Set.mem_range_self _)).symm)
-    exact fun x k => congrFun m ⟨x,k⟩
+        ((U.same S y.prop).trans (b.over _ (Set.mem_range_self _)).symm)
+    exact congrFun m ⟨x,q⟩
+
+variable (U : C.Seeds n)
+
+theorem Seeds.point (i) : S.left (U.sample i) = S.right (U.sample i) :=
+  (S.seam _ _).mpr ⟨rfl,U.belongs i⟩
+
+variable [CompactSpace W] [T2Space W]
+
+theorem Seeds.combine (h : BranchMap r τ K) (c : IsCoveringMap p)
+    (a : SectionOn p f (Set.range S.left)) (b : SectionOn p g (Set.range S.right))
+    (d : ∀ i, f (S.left (U.sample i)) = g (S.right (U.sample i))) :
+    ∃ k, Continuous k ∧ (∀ x, p (k x) = x) ∧ Set.EqOn k f (Set.range S.left) := by
   have j : Set.EqOn f g (Set.range S.left ∩ Set.range S.right) := by
     rintro _ ⟨⟨x,rfl⟩,y,v⟩
     obtain ⟨rfl,m⟩ := (S.seam _ _).mp v.symm
-    obtain ⟨i,q⟩ := (U.cover _).mp m
-    exact (t i q).trans (congrArg g v)
+    exact (U.control S h c a b d _ m).trans (congrArg g v)
   obtain ⟨g',v,l,_⟩ := a.combine b (isCompact_range S.l.continuous).isClosed
     (isCompact_range S.u.continuous).isClosed j
   rw [← S.union] at v

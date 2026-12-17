@@ -154,7 +154,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2854 geometric declarations. The report is
+The same axiom check covers 2879 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1879,6 +1879,22 @@ of its relative interior supply the two portions for any projected
 circle with a positive crossing count. [ProjectionGenerators](../topology/ArborescentTopology/ProjectionGenerators.lean)
 deduces a general rank bound and an upper bound on the number of
 representations into any finite group.
+
+**Agreement at undercrossings.**
+[Roof](../topology/ArborescentTopology/Roof.lean) transports independently
+chosen sections on the two upper sheets of the double.
+[Visit](../topology/ArborescentTopology/Visit.lean) records all their
+continuations to the branch locus. The set where all continuations
+agree is open by
+[FibreAgreement](../topology/ArborescentTopology/FibreAgreement.lean).
+At a point in its closure, [VisitPairs](../topology/ArborescentTopology/VisitPairs.lean)
+finds an agreeing pair from opposite upper sheets and an agreeing pair
+from opposite middle lifts.
+[Propagation](../topology/ArborescentTopology/Propagation.lean) deduces
+that agreement can stop only below a distinct point of disagreement.
+Consequently [Forcing](../topology/ArborescentTopology/Forcing.lean)
+gives \(m-1\) generators for the group of the double from any \(m>0\)
+upper crossing points that force agreement everywhere by this rule.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

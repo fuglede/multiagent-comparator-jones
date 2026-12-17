@@ -25,14 +25,14 @@ namespace Layer.Caps
 
 variable {L : Layer K} {C : Caps L} {n : ℕ}
 
-variable (U : C.Upper (n+1)) (S : C.Sheets r false)
+variable (U : C.Seeds (n+1)) (S : C.Sheets r false)
 attribute [local instance] simple_ball
 
 open _root_.Path.Homotopic.Quotient
 
 variable [CompactSpace W] [T2Space W]
 
-theorem Upper.contains (h : BranchMap r τ K)
+theorem Seeds.contains (h : BranchMap r τ K)
     [LocallyPathConnectedSpace W] {G : Type} [Group G]
     (w : System W G) (s : Periods.Small W) (H : Subgroup G)
     (d : ∀ i, w.val (U.loop S i) ∈ H)
@@ -48,7 +48,7 @@ theorem Upper.contains (h : BranchMap r τ K)
   have y := (Associated.coset H (w.val p) 1).mp (by rw [one_smul];exact e)
   simpa using y
 
-theorem Upper.generates (h : BranchMap r τ K) (j : Standard τ)
+theorem Seeds.generates (h : BranchMap r τ K) (j : Standard τ)
     (H : Subgroup (FundamentalGroup W (S.left (U.sample 0))))
     (d : ∀ i, FundamentalGroup.fromPath (U.loop S i) ∈ H) : H = ⊤ := by
   have := (j.manifold h L.connected.nonempty).paths
@@ -63,9 +63,8 @@ theorem Upper.generates (h : BranchMap r τ K) (j : Standard τ)
   exact t
 
 include U in
-/-- A decomposition of the upper branch locus into at most `n+1` connected
-sets bounds the number of generators of the branched double by `n`. -/
-theorem Upper.generators (h : BranchMap r τ K) (j : Standard τ) (x : W) :
+/-- Agreement forced by `n+1` samples bounds the rank of the branched double by `n`. -/
+theorem Seeds.generators (h : BranchMap r τ K) (j : Standard τ) (x : W) :
     ∃ f : Fin n → FundamentalGroup W x, Subgroup.closure (Set.range f) = ⊤ := by
   have := (j.manifold h L.connected.nonempty).paths
   obtain ⟨B⟩ := C.sheets h false
@@ -79,6 +78,12 @@ theorem Upper.generators (h : BranchMap r τ K) (j : Standard τ) (x : W) :
   intro z
   obtain ⟨y,rfl⟩ := e.surjective z
   exact (Subgroup.eq_top_iff' _).mp d y
+
+/-- A decomposition of the upper branch locus into at most `n+1` connected
+sets bounds the number of generators of the branched double by `n`. -/
+theorem Upper.generators (U : C.Upper (n+1)) (h : BranchMap r τ K) (j : Standard τ) (x : W) :
+    ∃ f : Fin n → FundamentalGroup W x, Subgroup.closure (Set.range f) = ⊤ :=
+  U.seeds.generators h j x
 
 end Layer.Caps
 

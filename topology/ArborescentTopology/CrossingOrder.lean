@@ -22,6 +22,7 @@ structure Crossings (K : Set RoundThree) (n : ℕ) where
   lo : Fin n → K
   above : ∀ i, altitude (lo i).val < altitude (hi i).val
   disjoint : ∀ i j, hi i ≠ lo j
+  distinct : Function.Injective hi
   same : ∀ i, view (hi i).val = view (lo i).val
   pair : ∀ x y : K, view x.val = view y.val → x = y ∨
     ∃ i, (x = hi i ∧ y = lo i) ∨ (x = lo i ∧ y = hi i)
@@ -50,10 +51,12 @@ theorem Projection.list (h : Projection K n) : Nonempty (Crossings K n) := by
     · exact .inl (Subtype.ext a)
     · exact .inr (Subtype.ext a)
     exact (d i (Subtype.ext a)).elim
-  refine ⟨hi,lo,t,?_,fun i => (u i).trans (v i).symm,?_⟩
+  refine ⟨hi,lo,t,?_,?_,fun i => (u i).trans (v i).symm,?_⟩
   · intro i j m
     have a : i = j := e.injective (Subtype.ext ((u i).symm.trans (by rw [m];exact v j)))
     exact d i (by rwa [← a] at m)
+  · intro i j m
+    exact e.injective (Subtype.ext ((u i).symm.trans (by rw [m];exact u j)))
   intro x y w
   by_cases a : x = y
   · exact .inl a
