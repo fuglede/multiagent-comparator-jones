@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5356 geometric declarations. The report is
+The same axiom check covers 5448 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2041,8 +2041,8 @@ two local assertions and a condition at each end. The assertions
 are invariance through the specified order under a switch inside
 nested neighborhoods and under an adjacent planar exchange. The end
 condition asks for arbitrarily close samples reading the prescribed
-diagram up to moves and local knots. These hypotheses remain open in
-general.
+diagram up to moves and local knots. The planar assertion follows
+from the switch rule as proved below.
 
 [GridAttachments](../topology/ArborescentTopology/GridAttachments.lean)
 shows that for an exchange, adjusting the signs at the attaching ends
@@ -2056,7 +2056,7 @@ the row and column conventions, including the adjusted signs.
 [ColumnRule](../topology/ArborescentTopology/ColumnRule.lean)
 reduces the planar assertion to the local switch rule and a single
 diagram identity for two adjacent columns with the adjusted signs.
-The latter identity still needs a derivation by diagram moves.
+The following derivation proves that identity by diagram moves.
 
 [OpenNetwork](../topology/ArborescentTopology/OpenNetwork.lean)
 defines equivalence of diagram pieces by derivations in every
@@ -2141,9 +2141,37 @@ eliminates one endpoint at a time by elementary moves.
 shows that the remaining gates are indexed without repetition
 by the double points. [GridPorts](../topology/ArborescentTopology/GridPorts.lean)
 verifies both directions and the sign at each double point.
-The remaining labeling condition asks that incoming and outgoing
+The labeling condition asks that incoming and outgoing
 names agree with the cyclic order and that components without
 crossings receive one independent name each.
+
+[LastVisit](../topology/ArborescentTopology/LastVisit.lean) and
+[LastOrder](../topology/ArborescentTopology/LastOrder.lean) label
+cuts by the last visit in cyclic order, with a separate label on each
+unmarked component. [GridLeg](../topology/ArborescentTopology/GridLeg.lean),
+[GridPrefix](../topology/ArborescentTopology/GridPrefix.lean) and
+[GridPrefixRank](../topology/ArborescentTopology/GridPrefixRank.lean)
+compute those labels on each directed leg.
+[GridWrap](../topology/ArborescentTopology/GridWrap.lean)
+and [GridSocketNames](../topology/ArborescentTopology/GridSocketNames.lean)
+check the wrap at the end of the circle and both labels of every visit.
+[GridContinuity](../topology/ArborescentTopology/GridContinuity.lean),
+[GridSocketRuns](../topology/ArborescentTopology/GridSocketRuns.lean),
+[GridCourse](../topology/ArborescentTopology/GridCourse.lean) and
+[GridTied](../topology/ArborescentTopology/GridTied.lean)
+verify the wire equations throughout the board.
+
+[LinePropagation](../topology/ArborescentTopology/LinePropagation.lean),
+[GridPropagation](../topology/ArborescentTopology/GridPropagation.lean),
+[GridComponentFlow](../topology/ArborescentTopology/GridComponentFlow.lean)
+and [GridAllPorts](../topology/ArborescentTopology/GridAllPorts.lean)
+prove that any solution of the wire equations is determined by the
+outgoing names and one choice per unmarked circle. This covers the
+unused parts of the grid as well. [GridContraction](../topology/ArborescentTopology/GridContraction.lean)
+proves simultaneous contraction to the Gauss reading and the column
+rule without extra hypotheses. [GridComparison](../topology/ArborescentTopology/GridComparison.lean)
+reduces the continuous comparison to the local switch rule and the
+two end conditions. At order one only the end conditions remain.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
