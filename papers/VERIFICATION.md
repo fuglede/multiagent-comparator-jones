@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4578 geometric declarations. The report is
+The same axiom check covers 4639 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1875,6 +1875,23 @@ defines `Projection.polynomial` for a regular spherical projection
 of any embedded circle, and proves its independence of all those
 choices, its span bound, and its agreement with the Jones state sum
 for Conway diagrams on the projected embeddings above.
+
+[LaurentTests](../topology/ArborescentTopology/LaurentTests.lean)
+and [CircleTests](../topology/ArborescentTopology/CircleTests.lean)
+recover every coefficient by interpolation after setting \(x=-A^{-2}\).
+[ColorTests](../topology/ArborescentTopology/ColorTests.lean) gives each
+edge one of \(M\) colors. Each circuit has a free color choice, so for
+\(M=x+x^{-1}\) the normalized state sum times \(M\) equals a sum of
+products of local crossing weights. [Palette](../topology/ArborescentTopology/Palette.lean)
+constructs infinitely many such tests, also covering the empty list
+of crossings. [CrossingTensor](../topology/ArborescentTopology/CrossingTensor.lean)
+and [TwoCrossings](../topology/ArborescentTopology/TwoCrossings.lean)
+prove the curl and bigon identities with fixed boundary colors.
+[ThreeOperators](../topology/ArborescentTopology/ThreeOperators.lean)
+proves the braid relation on arbitrary functions of three colors.
+[TriangleTensor](../topology/ArborescentTopology/TriangleTensor.lean)
+deduces the six-terminal identity, including all strand directions
+and both hands.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

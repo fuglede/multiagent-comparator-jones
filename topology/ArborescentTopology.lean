@@ -955,3 +955,11 @@ import ArborescentTopology.CircleChange
 import ArborescentTopology.CircleNames
 import ArborescentTopology.CircuitChange
 import ArborescentTopology.SphericalJones
+import ArborescentTopology.LaurentTests
+import ArborescentTopology.CircleTests
+import ArborescentTopology.ColorTests
+import ArborescentTopology.Palette
+import ArborescentTopology.CrossingTensor
+import ArborescentTopology.TwoCrossings
+import ArborescentTopology.ThreeOperators
+import ArborescentTopology.TriangleTensor
