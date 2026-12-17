@@ -305,3 +305,7 @@ import ArborescentTopology.PortUnion
 import ArborescentTopology.CutStrip
 import ArborescentTopology.ExpandPort
 import ArborescentTopology.PantsUnion
+import ArborescentTopology.PortTransfer
+import ArborescentTopology.PortCover
+import ArborescentTopology.ProductTree
+import ArborescentTopology.ProductBranch

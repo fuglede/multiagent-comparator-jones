@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1372 geometric declarations. The report is
+The same axiom check covers 1393 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1062,6 +1062,24 @@ product neighborhood from a given collar and
 [ExpandPort](../topology/ArborescentTopology/ExpandPort.lean)
 absorbs half of the connector into each adjoining piece.
 
+**Trees of products.** [ProductTree](../topology/ArborescentTopology/ProductTree.lean)
+starts with a space assembled from disk and pants products by full
+torus gluings. Its hypotheses describe embeddings and their intersections.
+They include no branch map or diagram. Inner boundary charts use the
+coordinates of the disks removed from the base. In these coordinates
+each incoming change of basis is in SL(2,ℤ). The last gluing uses a
+matrix of determinant −1. All integral offsets are allowed.
+[PortCover](../topology/ArborescentTopology/PortCover.lean) constructs
+covers inductively by turning these matrices into words.
+[ProductBranch](../topology/ArborescentTopology/ProductBranch.lean)
+gives the closed three-manifold charts and a standard branched covering
+of the sphere. Trivial abelianized fundamental group forces a single
+branch circle of determinant one. It gives a second presentation of the
+same covering space with at most 63/2 times the traced tensor level in
+crossings. This leaves the reduction of general graph homology spheres
+to such products, including the role of arbitrary torus homeomorphisms,
+and the identification of the level with the invariant of the space.
+
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.
 [EvenPartner](../topology/ArborescentTopology/EvenPartner.lean) gives
@@ -1251,8 +1269,8 @@ or splice evaluations to fix the Seifert scale.
 
 **Remaining paper arguments.** These include the identification of the
 abstract surfaces and covering spaces with the diagrams, the topological
-surgery and invariant theorems cited above, realization of graph homology
-spheres and the passage from a marked forest to a homeomorphism
+surgery and invariant theorems cited above, reduction of arbitrary graph homology
+spheres to the product gluings above and the passage from a marked forest to a homeomorphism
 class. Section 8 still uses Jones invariance, primeness,
 irreducibility and the span bound on minimum crossing number. The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
