@@ -777,3 +777,11 @@ import ArborescentTopology.ThreePins
 import ArborescentTopology.ThreeSwaps
 import ArborescentTopology.TangleClasses
 import ArborescentTopology.PretzelWord
+import ArborescentTopology.PageAngles
+import ArborescentTopology.BookSphere
+import ArborescentTopology.ThreeOrbit
+import ArborescentTopology.TorusBraid
+import ArborescentTopology.OrbitHeight
+import ArborescentTopology.OrbitSlide
+import ArborescentTopology.OrbitBlocks
+import ArborescentTopology.TorusWord

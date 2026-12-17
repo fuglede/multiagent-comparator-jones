@@ -180,7 +180,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3618 geometric declarations. The report is
+The same axiom check covers 3667 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2225,6 +2225,20 @@ proves the three-strand braid relation by a relative isotopy.
 [TangleClasses](../topology/ArborescentTopology/TangleClasses.lean) and
 [PretzelWord](../topology/ArborescentTopology/PretzelWord.lean) prove that
 the closures of \(X^3YX^5Y\) and \((XY)^5\) are ambiently isotopic.
+
+[PageAngles](../topology/ArborescentTopology/PageAngles.lean) and
+[BookSphere](../topology/ArborescentTopology/BookSphere.lean) identify
+the radius-one-half circle on each page with a meridian of the product
+torus. [ThreeOrbit](../topology/ArborescentTopology/ThreeOrbit.lean)
+and [TorusBraid](../topology/ArborescentTopology/TorusBraid.lean)
+place the \((3,5)\) curve on these circles as a rotating configuration.
+[OrbitHeight](../topology/ArborescentTopology/OrbitHeight.lean),
+[OrbitSlide](../topology/ArborescentTopology/OrbitSlide.lean) and
+[OrbitBlocks](../topology/ArborescentTopology/OrbitBlocks.lean)
+identify each third-turn with two successive elementary interchanges.
+[`word_pair`](../topology/ArborescentTopology/TorusWord.lean) gives a
+homeomorphism of pairs from the closed ten-letter word to the actual torus curve.
+The separate change of coordinates from the pretzel to this word is still needed.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
