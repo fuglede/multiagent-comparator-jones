@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5973 geometric declarations. The report is
+The same axiom check covers 6030 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2425,6 +2425,30 @@ and [CableUnit](../topology/ArborescentTopology/CableUnit.lean)
 therefore prove cable transport if the angular coordinate of the
 transition on a small torus is the meridional angle, up to sign and
 a continuous real correction.
+
+[AngleClass](../topology/ArborescentTopology/AngleClass.lean),
+[AnglePeriods](../topology/ArborescentTopology/AnglePeriods.lean)
+and [AngleUnits](../topology/ArborescentTopology/AngleUnits.lean)
+split a continuous angular coordinate on a torus into its two
+integral periods and a continuous real correction.
+[NormalRadius](../topology/ArborescentTopology/NormalRadius.lean)
+and [NormalPull](../topology/ArborescentTopology/NormalPull.lean)
+compare the periods on loops of variable radius.
+[NormalInverse](../topology/ArborescentTopology/NormalInverse.lean)
+and [NormalUnit](../topology/ArborescentTopology/NormalUnit.lean)
+pull back a small meridian by the inverse transition. Its longitudinal
+degree is zero, so the two meridional degrees multiply to one.
+
+[NormalTwist](../topology/ArborescentTopology/NormalTwist.lean)
+and [CableTwist](../topology/ArborescentTopology/CableTwist.lean)
+extend integral changes of angle over the core of each tube.
+[CableAffine](../topology/ArborescentTopology/CableAffine.lean)
+and [CableTransport](../topology/ArborescentTopology/CableTransport.lean)
+prove that any ambient isotopy of the two cores in the three-sphere
+matches all the framed parallels by one affine isometry of the
+integers. Thus two adjacent framings match two adjacent framings,
+possibly in reverse order. The proof uses open tubular charts and
+has no smoothness assumption on the isotopy.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
