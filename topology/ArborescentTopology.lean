@@ -877,3 +877,7 @@ import ArborescentTopology.TiledNeighborhood
 import ArborescentTopology.VerticalRuns
 import ArborescentTopology.FillPlane
 import ArborescentTopology.ProjectFill
+import ArborescentTopology.ProjectMotion
+import ArborescentTopology.TorusEnclosure
+import ArborescentTopology.DiskEnclosure
+import ArborescentTopology.SeriesIrreducible

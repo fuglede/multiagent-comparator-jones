@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4145 geometric declarations. The report is
+The same axiom check covers 4157 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1508,7 +1508,9 @@ group to the meridian of the first.
 [SphereGroup](../topology/ArborescentTopology/SphereGroup.lean)
 proves simple connectivity of the round three-sphere by gluing trivial
 transport on the two balls. This rules out a spherical cover for any
-member of the family. Irreducibility of the cover remains open in Lean.
+member of the family.
+[SeriesIrreducible](../topology/ArborescentTopology/SeriesIrreducible.lean)
+also proves that every bicollared sphere in such a cover bounds a ball.
 
 [Alternating](../topology/ArborescentTopology/Alternating.lean) and
 [SeamCriterion](../topology/ArborescentTopology/SeamCriterion.lean)
@@ -1836,7 +1838,7 @@ that vanishing first periods force two closed sides with inner collars.
 gives a simply connected such side for each bicollared sphere in
 every example cover. It bounds a ball if the side lies in a single
 open three-cell, or if it embeds in the three-sphere with open interior.
-Proving this last embedding for the examples remains open.
+The disk construction below supplies the embedding for the examples.
 [Schoenflies](../topology/ArborescentTopology/Schoenflies.lean) proves
 the full bicollared sphere theorem in the round three-sphere, carrying
 the equatorial sphere to the given one by an ambient homeomorphism
@@ -1874,9 +1876,8 @@ and [WallChart](../topology/ArborescentTopology/WallChart.lean)
 use both collars to construct the required ball embedding of a knot exterior
 over any planar chart on the gluing torus.
 [SeriesDisk](../topology/ArborescentTopology/SeriesDisk.lean)
-reduces irreducibility of all the example covers to one surface question.
-Does every compact set in a torus that lifts injectively to the plane lie
-inside an embedded open disk?
+reduces irreducibility of all the example covers to the enclosure of
+each injectively lifted compact set in a single torus disk.
 
 [PlaneLifts](../topology/ArborescentTopology/PlaneLifts.lean)
 obtains continuous real lifts of every circle-valued map on a compact
@@ -1905,6 +1906,21 @@ supported in any prescribed neighborhood.
 shows that filling a connected component preserves injectivity of projection
 to the torus. Two translates meeting after filling would have to be nested,
 which boundedness excludes for a nonzero translation.
+
+[ProjectMotion](../topology/ArborescentTopology/ProjectMotion.lean)
+projects the compressions to the torus.
+[TorusEnclosure](../topology/ArborescentTopology/TorusEnclosure.lean)
+treats the finitely many components in turn, keeping the part outside
+each filled set fixed. [DiskEnclosure](../topology/ArborescentTopology/DiskEnclosure.lean)
+uses a dense planar chart in the torus to put the entire compact set
+in one open disk.
+[SeriesIrreducible](../topology/ArborescentTopology/SeriesIrreducible.lean)
+now proves `Brown.family_irreducible` for every compact Hausdorff
+standard double branched cover of every example with \(0\le p\le n\)
+and \(n\ge1\). For any bicollared two-sphere, `family_ball` supplies
+an embedding of the closed round ball with open interior and the
+prescribed boundary parametrization. The argument requires no
+transversality between the sphere and the torus.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)
@@ -2544,8 +2560,8 @@ or splice evaluations to fix the Seifert scale.
 abstract surfaces and covering spaces with the diagrams, the topological
 surgery and invariant theorems cited above, reduction of arbitrary graph homology
 spheres to the product gluings above and the passage from a marked forest to a homeomorphism
-class. Section 8 still uses Jones invariance, primeness,
-irreducibility and the span bound on minimum crossing number. The [fixed examples](README.md#verification)
+class. Section 8 still uses Jones invariance, unrestricted primeness
+and the span bound on minimum crossing number. The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
 
 ## Before submission
