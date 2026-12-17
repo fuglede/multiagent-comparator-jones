@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5727 geometric declarations. The report is
+The same axiom check covers 5757 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2315,6 +2315,22 @@ drawings under arbitrary continuous embedding paths in three-space.
 The planar conditions are only imposed at the endpoints. Extending
 this to arbitrary topological crossing charts and constructing the
 clasped parallels of the knot are additional steps.
+
+[PoleMotion](../topology/ArborescentTopology/PoleMotion.lean)
+and [PolePath](../topology/ArborescentTopology/PolePath.lean)
+use multiplication by a unit quaternion to follow a moving point
+at infinity.
+[PoleShadow](../topology/ArborescentTopology/PoleShadow.lean),
+[PoleRay](../topology/ArborescentTopology/PoleRay.lean) and
+[PoleComplement](../topology/ArborescentTopology/PoleComplement.lean)
+prove that any point in the complement of the initial drawing can
+be joined to infinity there. A small displacement allows a vertical
+ray missing the link.
+[PoleAmbient](../topology/ArborescentTopology/PoleAmbient.lean)
+uses the ambient isotopy to carry this path, giving a pole that
+avoids the link and returns to the original point at infinity.
+This proves the quotient identity in the three-sphere for the
+endpoint drawings with their specified parametrizations.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

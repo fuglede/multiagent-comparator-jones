@@ -1149,3 +1149,9 @@ import ArborescentTopology.StraightUniform
 import ArborescentTopology.StraightSigns
 import ArborescentTopology.StraightReading
 import ArborescentTopology.StraightTransport
+import ArborescentTopology.PoleMotion
+import ArborescentTopology.PolePath
+import ArborescentTopology.PoleShadow
+import ArborescentTopology.PoleRay
+import ArborescentTopology.PoleComplement
+import ArborescentTopology.PoleAmbient

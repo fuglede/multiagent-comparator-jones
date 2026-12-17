@@ -5735,6 +5735,36 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Embedded.drawn
 #print axioms Screen.Sampling.Embedded.invariant
 #print axioms Screen.Sampling.Drawn.unique
+#print axioms Screen.Sampling.leftTurn_norm
+#print axioms Screen.Sampling.leftTurn_self
+#print axioms Screen.Sampling.leftTurn_cancel
+#print axioms Screen.Sampling.toPole_inj
+#print axioms Screen.Sampling.toPole_same
+#print axioms Screen.Sampling.toPole_north
+#print axioms Screen.Sampling.toPole_continuous
+#print axioms Screen.Sampling.north_chart
+#print axioms Screen.Sampling.north_chart_inj
+#print axioms Screen.Sampling.off_pole
+#print axioms Screen.Sampling.Embedded.project
+#print axioms Screen.Sampling.projected_at
+#print axioms Screen.Sampling.Embedded.with_pole
+#print axioms Screen.Sampling.vertical_free
+#print axioms Screen.Sampling.LocalOrder.patch
+#print axioms Screen.Sampling.finite_dense_compl
+#print axioms Screen.Sampling.LocalOrder.dense
+#print axioms Screen.Sampling.ray_pos
+#print axioms Screen.Sampling.ray_embed
+#print axioms Screen.Sampling.ray_continuous
+#print axioms Screen.Sampling.ray_zero
+#print axioms Screen.Sampling.ray_one
+#print axioms Screen.Sampling.north_free
+#print axioms Screen.Sampling.vertical_path
+#print axioms Screen.Sampling.free_perturb
+#print axioms Screen.Sampling.free_join
+#print axioms Screen.Sampling.Drawn.free
+#print axioms Screen.Sampling.Carries.in_space
+#print axioms Screen.Sampling.Carries.joined
+#print axioms Screen.Sampling.Carries.invariant
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
