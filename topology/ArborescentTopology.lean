@@ -885,3 +885,10 @@ import ArborescentTopology.BallRim
 import ArborescentTopology.LiftedCollar
 import ArborescentTopology.RoundCovers
 import ArborescentTopology.SeriesSummand
+import ArborescentTopology.PairedZoom
+import ArborescentTopology.PairedFlat
+import ArborescentTopology.PairedCell
+import ArborescentTopology.PairedShrink
+import ArborescentTopology.PairedCore
+import ArborescentTopology.PairedArc
+import ArborescentTopology.PairedUnknot

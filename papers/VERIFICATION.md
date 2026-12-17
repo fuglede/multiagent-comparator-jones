@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4173 geometric declarations. The report is
+The same axiom check covers 4201 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2020,6 +2020,19 @@ of an example knot in collared ball charts, one summand has a standard
 double cover with total space the round three-sphere. Neither summand
 needs a Conway presentation. Concluding that an arbitrary such summand
 is unknotted still uses the Smith conjecture consequence in Section 8.
+
+[PairedZoom](../topology/ArborescentTopology/PairedZoom.lean) and
+[PairedCell](../topology/ArborescentTopology/PairedCell.lean)
+keep track of a great circle in the two lifts of Brown's construction.
+[PairedArc](../topology/ArborescentTopology/PairedArc.lean) and
+[PairedUnknot](../topology/ArborescentTopology/PairedUnknot.lean)
+prove a relative version for a ball embedded in the round unknot pair.
+If the tangle agrees with the two radial ends near the boundary and
+matches the unknot in the interior, it is isotopic to the straight arc
+relative to the boundary. In particular both arcs in any collared cut
+of the unknot straighten, and both restored summands are homeomorphic
+as pairs to the round unknot. Applying this criterion to the examples
+requires finding the embedding of a summand ball downstairs.
 
 [BallOccurrence](../topology/ArborescentTopology/BallOccurrence.lean)
 rules out any further summand with standard cover group
