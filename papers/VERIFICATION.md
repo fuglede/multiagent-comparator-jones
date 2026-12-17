@@ -180,7 +180,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3695 geometric declarations. The report is
+The same axiom check covers 3777 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2245,8 +2245,21 @@ two charts of the whole three-sphere with different braid axes.
 [TurnedBox](../topology/ArborescentTopology/TurnedBox.lean) compute
 the coordinates of vertical twists in each of the three balls.
 [BoxRays](../topology/ArborescentTopology/BoxRays.lean) relates a point
-in each box to its coordinates on the new page. One must still
-match the three systems of strands under these charts.
+in each box to its coordinates on the new page. [WingProfile](../topology/ArborescentTopology/WingProfile.lean),
+[WingOrder](../topology/ArborescentTopology/WingOrder.lean) and
+[WingClock](../topology/ArborescentTopology/WingClock.lean) give paths
+with strictly monotone time in the two outer boxes.
+[WingRays](../topology/ArborescentTopology/WingRays.lean) and
+[WingMatch](../topology/ArborescentTopology/WingMatch.lean) identify
+their union on the new pages.
+[RoofProfile](../topology/ArborescentTopology/RoofProfile.lean),
+[RoofRays](../topology/ArborescentTopology/RoofRays.lean) and
+[RoofMatch](../topology/ArborescentTopology/RoofMatch.lean)
+do this for the remaining box.
+[QuarterPaths](../topology/ArborescentTopology/QuarterPaths.lean)
+and [PretzelSweep](../topology/ArborescentTopology/PretzelSweep.lean)
+prove that the embedded systems of strands agree under the change
+of axis. Reading off their words on both sides is a separate step.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
