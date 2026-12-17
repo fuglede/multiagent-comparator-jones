@@ -1855,6 +1855,38 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Triangle.generators
 #print axioms Direct.large_triple
 #print axioms Direct.triple_frame
+#print axioms Holonomy.along_map
+#print axioms Holonomy.System.shift
+#print axioms Holonomy.transport_unique
+#print axioms Holonomy.lifted
+#print axioms Holonomy.same_lift
+#print axioms Holonomy.flat_zero
+#print axioms Holonomy.Flat.move
+#print axioms Holonomy.generated_of_simple
+#print axioms Holonomy.generated_restrict
+#print axioms Holonomy.Generated.parts
+#print axioms Holonomy.disk_zero
+#print axioms Holonomy.solid_zero
+#print axioms Holonomy.vertical_agreement
+#print axioms Holonomy.meridian_zero
+#print axioms Holonomy.from_left
+#print axioms Holonomy.simple_of_generated
+#print axioms Direct.simple_cuts
+#print axioms Direct.simple_trace
+#print axioms Direct.trivial_reduction
+#print axioms Direct.simple_unit
+#print axioms Direct.simple_circle
+#print axioms Direct.simple_iff
+#print axioms Direct.monomial_iff
+#print axioms Direct.reduction_iff
+#print axioms Direct.tensor_zero_iff
+#print axioms Direct.zero_curvature_iff
+#print axioms Graph.simple_of_round
+#print axioms Graph.cover_simple_iff
+#print axioms Graph.cover_sphere_iff
+#print axioms Graph.tensor_sphere_iff
+#print axioms Graph.CutSystem.sphere_iff
+#print axioms Graph.ClosedTree.sphere_iff
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1847 geometric declarations. The report is
+The same axiom check covers 1879 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1432,6 +1432,23 @@ and checks the reflected boundary identification. Consequently
 [LargeTriple](../topology/ArborescentTopology/LargeTriple.lean)
 excludes a simply connected standard cover for every reduced rational
 triple, including the signed \((2,3,5)\) triples.
+
+[NormalCircle](../topology/ArborescentTopology/NormalCircle.lean) and
+[VerticalTransport](../topology/ArborescentTopology/VerticalTransport.lean)
+prove that normal generation by the annulus core descends through a
+horizontal sum and implies simple connectivity after vertical filling.
+[SimpleCuts](../topology/ArborescentTopology/SimpleCuts.lean) uses these
+facts at a vertical cut. Induction on the entire marked reduction now
+shows that simple connectivity forces an empty forest.
+[SimpleClassification](../topology/ArborescentTopology/SimpleClassification.lean)
+identifies a signed monomial bracket, a trivial reduction and zero
+connected tensor value with the ambient unknot in both directions.
+[SphereCriterion](../topology/ArborescentTopology/SphereCriterion.lean)
+proves that a standard cover of a presented link is simply connected
+exactly when it is homeomorphic to the round three-sphere, exactly
+when the branch set is an unknot. The equivalence of simple connectivity
+and a spherical homeomorphism type also holds for the stated product
+trees and cut systems without a supplied branch presentation.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

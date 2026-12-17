@@ -399,3 +399,10 @@ import ArborescentTopology.TriangleTriple
 import ArborescentTopology.FillingTest
 import ArborescentTopology.TriangleFilling
 import ArborescentTopology.LargeTriple
+import ArborescentTopology.FlatZero
+import ArborescentTopology.NormalCircle
+import ArborescentTopology.SolidTransport
+import ArborescentTopology.VerticalTransport
+import ArborescentTopology.SimpleCuts
+import ArborescentTopology.SimpleClassification
+import ArborescentTopology.SphereCriterion
