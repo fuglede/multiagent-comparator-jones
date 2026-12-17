@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3952 geometric declarations. The report is
+The same axiom check covers 3968 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1747,6 +1747,17 @@ the coefficient above times \(c\) times the number of five-cycles.
 This distinguishes all \(n+1\) cover groups at fixed \(n\), and
 therefore distinguishes the knots under all ambient homeomorphisms.
 At \(n=1\) it distinguishes the two trefoil splices.
+
+[CycleNumbers](../topology/ArborescentTopology/CycleNumbers.lean)
+counts 60 even permutations and 24 five-cycles. [ScoreGrowth](../topology/ArborescentTopology/ScoreGrowth.lean)
+bounds every cyclic coefficient below by \(6^{n-4}\) for \(n\ge4\).
+The representation count therefore exceeds \(120\cdot 6^{n-4}\).
+A projection with \(k+1\) crossings bounds it above by
+\(60^{\lfloor k/2\rfloor}\). [SeriesCrossings](../topology/ArborescentTopology/SeriesCrossings.lean)
+deduces \(6n/7\le c(K_{n,p})\le11(n+1)\) for every \(0\le p\le n\)
+with \(n>0\). This establishes linear growth independently of Jones
+invariance. The stronger lower bound \(7n+6\) for \(p=n\) in the paper
+still needs the comparison with the span of the polynomial.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

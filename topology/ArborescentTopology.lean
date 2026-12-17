@@ -831,3 +831,6 @@ import ArborescentTopology.SpliceChoices
 import ArborescentTopology.SeriesSeparation
 import ArborescentTopology.FillingChoices
 import ArborescentTopology.ThreeDistinct
+import ArborescentTopology.CycleNumbers
+import ArborescentTopology.ScoreGrowth
+import ArborescentTopology.SeriesCrossings

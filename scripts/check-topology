@@ -3960,6 +3960,22 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.classify_splices
 #print axioms Direct.model_unique
 #print axioms Direct.exactly_three
+#print axioms FiveLetter.order_sym
+#print axioms FiveLetter.order_alt
+#print axioms FiveLetter.pointed_bijective
+#print axioms FiveLetter.cycle_count
+#print axioms FiveLetter.scale_lower
+#print axioms FiveLetter.increase
+#print axioms FiveLetter.decrease
+#print axioms FiveLetter.reach
+#print axioms FiveLetter.full_support
+#print axioms FiveLetter.step_lower
+#print axioms FiveLetter.growth
+#print axioms FiveLetter.tally_growth
+#print axioms FiveLetter.count_lower
+#print axioms FiveLetter.count_upper
+#print axioms FiveLetter.compare_exponents
+#print axioms FiveLetter.linear_crossings
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
