@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1831 geometric declarations. The report is
+The same axiom check covers 1847 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1420,6 +1420,18 @@ them through every reduced nonrational expression, including arbitrary
 markings. [ReducedTorus](../topology/ArborescentTopology/ReducedTorus.lean)
 therefore gives an incompressible torus in every standard cover when
 reduction exposes an edge between two nontrivial branches.
+
+[TriangleTriple](../topology/ArborescentTopology/TriangleTriple.lean)
+constructs a nontrivial representation of the triangle group for every
+triple of orders at least two. The matrices act on complex coordinate
+pairs modulo simultaneous sign. The trace recurrence and Mathlib's
+complex exponential give the power relations.
+[TriangleFilling](../topology/ArborescentTopology/TriangleFilling.lean)
+lifts these actions to the exterior groups by their integral characters
+and checks the reflected boundary identification. Consequently
+[LargeTriple](../topology/ArborescentTopology/LargeTriple.lean)
+excludes a simply connected standard cover for every reduced rational
+triple, including the signed \((2,3,5)\) triples.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
