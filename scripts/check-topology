@@ -1957,6 +1957,36 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.hands_tensor
 #print axioms Direct.level_models_iff
 #print axioms Direct.level_one
+#print axioms Direct.reverse_numerator
+#print axioms Direct.reflect_numerator
+#print axioms Direct.mirror_slope
+#print axioms Direct.reverse_signed
+#print axioms Direct.triple_sign
+#print axioms Direct.triple_first
+#print axioms Direct.mirror_pair
+#print axioms Direct.mirror_action
+#print axioms Direct.hand_wind
+#print axioms Direct.mirror_hand
+#print axioms Direct.mirror_partner
+#print axioms Direct.hands_sign
+#print axioms Direct.preferred_apply
+#print axioms Direct.preferred_on_port
+#print axioms Direct.preferred_exterior
+#print axioms Direct.preferred_profile
+#print axioms Direct.preferred_coordinates
+#print axioms Direct.surgery_apply
+#print axioms Direct.surgery_disk
+#print axioms Direct.meridian_disk
+#print axioms Direct.reglue
+#print axioms Direct.surgery_equivalence
+#print axioms Direct.surgery_cap
+#print axioms Direct.surgery_cover
+#print axioms Direct.signed_surgery
+#print axioms Direct.factor_surgery
+#print axioms Direct.three_models
+#print axioms Direct.two_hands_torus
+#print axioms Direct.tensor_alternatives
+#print axioms Direct.level_one_cover
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1949 geometric declarations. The report is
+The same axiom check covers 1979 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1101,8 +1101,9 @@ crossings. This uses a branch presentation as input.
 * At equality Lean realizes the signed pretzel factors geometrically.
   At tensor level one it identifies every cover with a signed
   \(2,3,5\) cover or a splice of two actual trefoil exteriors.
-  Identifying the branch factors with \(T(3,5)\) and the signed
-  triple cover with the Poincaré sphere still uses the paper.
+  The signed covers are homeomorphic to the same unit trefoil surgery.
+  The identification of the branch factors with \(T(3,5)\) and of
+  the surgery with other models of the Poincaré sphere remains external.
   The cost equality in `Raw.main` concerns the charged budget. To
   pass to equality for minimal crossing number the paper uses [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
   The stability proof only uses subadditivity. The paper counts internal
@@ -1474,10 +1475,25 @@ extends the residual translation across a collar.
 [BothHands](../topology/ArborescentTopology/BothHands.lean) realizes each
 splice by exteriors of actual \(T(2,3)\) curves in the round sphere.
 [LevelModels](../topology/ArborescentTopology/LevelModels.lean) proves
-the converse for each of the six models. This classifies spaces
-**admitting** a presentation of connected tensor value one. It does
-not assert that these six models are distinct, or that the tensor is
-independent of all presentations.
+the converse for each of the six sign choices.
+
+[MirrorTriple](../topology/ArborescentTopology/MirrorTriple.lean) and
+[MirrorHands](../topology/ArborescentTopology/MirrorHands.lean) lift
+reflection to homeomorphisms of the covers.
+[TrefoilSurgery](../topology/ArborescentTopology/TrefoilSurgery.lean)
+constructs the trefoil exterior in the round sphere, identifies its
+preferred longitude by the actual map on abelianized fundamental
+groups, and exhibits the old and new meridian disks of slopes
+\((1,0)\) and \((1,1)\) in the chosen basis.
+[SurgeryCover](../topology/ArborescentTopology/SurgeryCover.lean)
+identifies the signed triple covers with that explicit surgery.
+[ThreeModels](../topology/ArborescentTopology/ThreeModels.lean)
+proves that a compact Hausdorff space admits a marked presentation
+of tensor level one exactly when it is homeomorphic to this surgery
+or to one of the two remaining splices. Each splice has an
+incompressible torus. This result leaves open the distinction of
+the two splices and the invariance of the tensor under arbitrary
+changes of presentation.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

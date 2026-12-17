@@ -418,3 +418,9 @@ import ArborescentTopology.EdgeTranslation
 import ArborescentTopology.LevelTrace
 import ArborescentTopology.BothHands
 import ArborescentTopology.LevelModels
+import ArborescentTopology.MirrorTriple
+import ArborescentTopology.MirrorHands
+import ArborescentTopology.TrefoilSurgery
+import ArborescentTopology.Reparametrize
+import ArborescentTopology.SurgeryCover
+import ArborescentTopology.ThreeModels
