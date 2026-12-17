@@ -1045,3 +1045,8 @@ import ArborescentTopology.StripEmpty
 import ArborescentTopology.StripAttach
 import ArborescentTopology.StripJoin
 import ArborescentTopology.StripFlip
+import ArborescentTopology.RowBoundary
+import ArborescentTopology.PatchExterior
+import ArborescentTopology.RowMove
+import ArborescentTopology.StripScan
+import ArborescentTopology.StripSweep

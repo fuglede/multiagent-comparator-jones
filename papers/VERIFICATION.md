@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5223 geometric declarations. The report is
+The same axiom check covers 5248 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2085,6 +2085,20 @@ prove the row identities for empty cells, a single attaching end
 and a horizontal segment joining the columns.
 [StripFlip](../topology/ArborescentTopology/StripFlip.lean)
 allows either column to be the first in these identities.
+
+[RowBoundary](../topology/ArborescentTopology/RowBoundary.lean)
+puts back the two cuts and the horizontal subdivision.
+[PatchExterior](../topology/ArborescentTopology/PatchExterior.lean)
+and [RowMove](../topology/ArborescentTopology/RowMove.lean)
+certify replacement in a network whose other gates avoid the six
+internal names of that row. [StripScan](../topology/ArborescentTopology/StripScan.lean)
+and [StripSweep](../topology/ArborescentTopology/StripSweep.lean)
+compose the replacements through any finite sequence of rows with
+matching exchanges at adjacent cuts and disjoint internal names.
+This proves the strip identity for the indicated tile networks.
+Applying it to the two readings of a rectangular projection requires
+checking the row conditions and relating the wires to the cyclic
+order of visits.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

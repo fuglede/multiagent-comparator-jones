@@ -5231,6 +5231,31 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.Model.Strip.cap_flip
 #print axioms Screen.Bracket.Model.Strip.base_flip
 #print axioms Screen.Bracket.Model.Strip.Slide.flip
+#print axioms Screen.Bracket.Model.Strip.panel_reduce
+#print axioms Screen.Bracket.Model.Strip.draw_straight
+#print axioms Screen.Bracket.Model.Strip.panel_cap
+#print axioms Screen.Bracket.Model.Strip.panel_base
+#print axioms Screen.Bracket.Model.Strip.Slide.panel_same
+#print axioms Screen.Bracket.Model.Uses.nil
+#print axioms Screen.Bracket.Model.Uses.wire
+#print axioms Screen.Bracket.Model.Uses.append
+#print axioms Screen.Bracket.Model.Uses.tile
+#print axioms Screen.Bracket.Model.Uses.bridge
+#print axioms Screen.Bracket.Model.named_patch
+#print axioms Screen.Bracket.Model.Same.replace
+#print axioms Screen.Bracket.Model.Strip.map_panel
+#print axioms Screen.Bracket.Model.Strip.row_perm
+#print axioms Screen.Bracket.Model.Strip.Lane.Valid.move
+#print axioms Screen.Bracket.Model.Strip.initial_cons
+#print axioms Screen.Bracket.Model.Strip.final_cons
+#print axioms Screen.Bracket.Model.Strip.Both.seam
+#print axioms Screen.Bracket.Model.Strip.Lane.External.bottom
+#print axioms Screen.Bracket.Model.Strip.Lane.External.upper
+#print axioms Screen.Bracket.Model.Strip.Lane.External.gates
+#print axioms Screen.Bracket.Model.Strip.rows_external
+#print axioms Screen.Bracket.Model.Strip.Separate.tail
+#print axioms Screen.Bracket.Model.Strip.Separate.rest
+#print axioms Screen.Bracket.Model.Strip.Chain.move
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
