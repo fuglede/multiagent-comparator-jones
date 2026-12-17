@@ -785,3 +785,8 @@ import ArborescentTopology.OrbitHeight
 import ArborescentTopology.OrbitSlide
 import ArborescentTopology.OrbitBlocks
 import ArborescentTopology.TorusWord
+import ArborescentTopology.CrossPolytope
+import ArborescentTopology.ChangeAxis
+import ArborescentTopology.PretzelPages
+import ArborescentTopology.TurnedBox
+import ArborescentTopology.BoxRays

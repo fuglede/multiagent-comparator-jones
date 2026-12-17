@@ -180,7 +180,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3667 geometric declarations. The report is
+The same axiom check covers 3695 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2238,7 +2238,15 @@ place the \((3,5)\) curve on these circles as a rotating configuration.
 identify each third-turn with two successive elementary interchanges.
 [`word_pair`](../topology/ArborescentTopology/TorusWord.lean) gives a
 homeomorphism of pairs from the closed ten-letter word to the actual torus curve.
-The separate change of coordinates from the pretzel to this word is still needed.
+[CrossPolytope](../topology/ArborescentTopology/CrossPolytope.lean) and
+[ChangeAxis](../topology/ArborescentTopology/ChangeAxis.lean) construct
+two charts of the whole three-sphere with different braid axes.
+[PretzelPages](../topology/ArborescentTopology/PretzelPages.lean) and
+[TurnedBox](../topology/ArborescentTopology/TurnedBox.lean) compute
+the coordinates of vertical twists in each of the three balls.
+[BoxRays](../topology/ArborescentTopology/BoxRays.lean) relates a point
+in each box to its coordinates on the new page. One must still
+match the three systems of strands under these charts.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
