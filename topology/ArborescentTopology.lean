@@ -963,3 +963,8 @@ import ArborescentTopology.CrossingTensor
 import ArborescentTopology.TwoCrossings
 import ArborescentTopology.ThreeOperators
 import ArborescentTopology.TriangleTensor
+import ArborescentTopology.ColorNetworks
+import ArborescentTopology.NetworkCuts
+import ArborescentTopology.NetworkMoves
+import ArborescentTopology.NetworkReadings
+import ArborescentTopology.ProjectionMoves

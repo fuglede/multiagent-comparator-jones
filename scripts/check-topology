@@ -4647,6 +4647,38 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.Model.double_right
 #print axioms Screen.Bracket.Model.Palette.triangle
 #print axioms Screen.Bracket.Model.Palette.three
+#print axioms Screen.Bracket.Model.Gate.oriented_cost
+#print axioms Screen.Bracket.Model.Gate.map_cost
+#print axioms Screen.Bracket.Model.map_weight
+#print axioms Screen.Bracket.Model.total_network
+#print axioms Screen.Bracket.Model.total_visits
+#print axioms Screen.Bracket.Model.total_change
+#print axioms Screen.Bracket.Model.sum_cons
+#print axioms Screen.Bracket.Model.sum_one
+#print axioms Screen.Bracket.Model.sum_two
+#print axioms Screen.Bracket.Model.sum_three
+#print axioms Screen.Bracket.Model.total_split
+#print axioms Screen.Bracket.Model.total_insert
+#print axioms Screen.Bracket.Model.replace
+#print axioms Screen.Bracket.Model.exchange
+#print axioms Screen.Bracket.Model.tied
+#print axioms Screen.Bracket.Model.Palette.curl_insert
+#print axioms Screen.Bracket.Model.Palette.bigon_insert
+#print axioms Screen.Bracket.Model.Palette.triangle_insert
+#print axioms Screen.Bracket.Model.Gate.reverse_cost
+#print axioms Screen.Bracket.Model.reverse_weight
+#print axioms Screen.Bracket.Model.Move.total
+#print axioms Screen.Bracket.Model.Move.equal
+#print axioms Screen.Bracket.Model.Move.relabel
+#print axioms Screen.Bracket.Model.Move.reorient
+#print axioms Screen.Bracket.Model.Move.same_projection
+#print axioms Screen.Bracket.Model.Move.width
+#print axioms Screen.Projection.read
+#print axioms Screen.Projection.reidemeister
+#print axioms Screen.Projection.span_after_moves
+#print axioms Screen.Projection.family_moves
+#print axioms Screen.Projection.ReidemeisterProperty.compare
+#print axioms Screen.Projection.ReidemeisterProperty.lower
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
