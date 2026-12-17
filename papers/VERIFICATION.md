@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2038 geometric declarations. The report is
+The same axiom check covers 2076 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1514,6 +1514,33 @@ proves that the finite-group case at tensor level one is precisely
 this surgery and both splices have infinite group. It also recovers
 the surgery and the group directly from a connected determinant-one
 presentation of curvature 48.
+
+**Finite fundamental groups without a level assumption.**
+[FiniteSplit](../topology/ArborescentTopology/FiniteSplit.lean)
+constructs an element of infinite order in a quotient if neither side
+of a vertical cut has simply connected cover.
+[TriangleCommutator](../topology/ArborescentTopology/TriangleCommutator.lean)
+and [FiniteTriple](../topology/ArborescentTopology/FiniteTriple.lean)
+rule out the hyperbolic triangle cases by an explicit growing
+commutator. Coprimality leaves only the orders \(2,3,5\).
+[FiniteTrace](../topology/ArborescentTopology/FiniteTrace.lean)
+carries this through the reductions, also excluding reduced edges
+by the torus injection. [FiniteCriterion](../topology/ArborescentTopology/FiniteCriterion.lean)
+shows that for any presented branch set the following are equivalent.
+
+* The branch set is ambient isotopic to a signed \((2,3,5)\) factor.
+* The standard cover is homeomorphic to the specified trefoil surgery.
+* Its fundamental group is isomorphic to \(\mathrm{SL}(2,5)\).
+
+[FiniteLevels](../topology/ArborescentTopology/FiniteLevels.lean)
+proves \(|\pi_1 W|=1+119\,\mathrm{LMO.connected}(z)\) for every
+marked trace of a finite-group cover. Thus this tensor is independent
+of the branch set, presentation, markings and trace in that case.
+[FiniteGraph](../topology/ArborescentTopology/FiniteGraph.lean)
+derives the sphere or trefoil surgery alternative from a cut system on
+a closed three-manifold with finite perfect fundamental group and proves
+the converse. The tensor computation still requires comparison with
+the topological LMO series.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

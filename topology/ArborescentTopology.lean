@@ -438,3 +438,15 @@ import ArborescentTopology.BinaryFive
 import ArborescentTopology.BinaryQuotient
 import ArborescentTopology.SurgeryGroup
 import ArborescentTopology.LevelGroups
+import ArborescentTopology.FiniteSplit
+import ArborescentTopology.TriangleAngles
+import ArborescentTopology.TriangleGrowth
+import ArborescentTopology.TriangleCommutator
+import ArborescentTopology.FiniteTriple
+import ArborescentTopology.TriangleDenominators
+import ArborescentTopology.FiniteReduction
+import ArborescentTopology.FiniteTrace
+import ArborescentTopology.PerfectFive
+import ArborescentTopology.FiniteCriterion
+import ArborescentTopology.FiniteLevels
+import ArborescentTopology.FiniteGraph

@@ -2046,6 +2046,44 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.finite_at_one
 #print axioms Direct.toroidal_at_one
 #print axioms Direct.surgery_not_splice
+#print axioms Holonomy.alternating_free
+#print axioms Holonomy.finite_order
+#print axioms Holonomy.finite_split
+#print axioms Holonomy.finite_triple
+#print axioms Triangle.angle_bounds
+#print axioms Triangle.angled_root
+#print axioms Triangle.hyperbolic_trace
+#print axioms Triangle.grows
+#print axioms Triangle.unbounded
+#print axioms Triangle.large_trace
+#print axioms Triangle.commutes_on_points
+#print axioms Triangle.infinite_commutator
+#print axioms Triangle.infinite_actions
+#print axioms Triangle.upper_angle
+#print axioms Triangle.angle_order
+#print axioms Triangle.primitive_pair
+#print axioms Triangle.spherical
+#print axioms Direct.finite_filling
+#print axioms Direct.one_simple_side
+#print axioms Direct.finite_frame
+#print axioms Direct.finite_trace
+#print axioms Direct.finite_tensor
+#print axioms Holonomy.Binary.perfect
+#print axioms Holonomy.five_perfect
+#print axioms Holonomy.finite_at_base
+#print axioms Direct.cover_paths
+#print axioms Direct.finite_order_tensor
+#print axioms Direct.finite_perfect
+#print axioms Direct.factor_group_iff
+#print axioms Direct.factor_iff
+#print axioms Direct.finite_level
+#print axioms Direct.finite_formula
+#print axioms Direct.finite_invariant
+#print axioms Direct.presented_level
+#print axioms Graph.CutSystem.finite_iff
+#print axioms Graph.CutSystem.surgery_iff
+#print axioms Graph.CutSystem.finite_tensor_iff
+#print axioms Graph.ClosedTree.finite_iff
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
