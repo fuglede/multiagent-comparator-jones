@@ -968,3 +968,11 @@ import ArborescentTopology.NetworkCuts
 import ArborescentTopology.NetworkMoves
 import ArborescentTopology.NetworkReadings
 import ArborescentTopology.ProjectionMoves
+import ArborescentTopology.LaurentSums
+import ArborescentTopology.NetworkLaurent
+import ArborescentTopology.LaurentOrders
+import ArborescentTopology.NetworkSkein
+import ArborescentTopology.LaurentDivision
+import ArborescentTopology.NetworkJets
+import ArborescentTopology.SquaredTests
+import ArborescentTopology.ClaspTests

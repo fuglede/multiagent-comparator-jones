@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4671 geometric declarations. The report is
+The same axiom check covers 4753 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1909,6 +1909,28 @@ projection has at least \(7n+6\) crossings. The geometric assertion
 that arbitrary ambiently isotopic projected knots are related by these
 moves (`ReidemeisterProperty`) remains an explicit hypothesis in
 the passage to arbitrary minimum projections.
+
+[LaurentSums](../topology/ArborescentTopology/LaurentSums.lean)
+and [NetworkLaurent](../topology/ArborescentTopology/NetworkLaurent.lean)
+recover integral Laurent functions for arbitrary finite networks,
+including disconnected ones. [LaurentOrders](../topology/ArborescentTopology/LaurentOrders.lean)
+and [LaurentDivision](../topology/ArborescentTopology/LaurentDivision.lean)
+show that all orders at \(x=1\) determine the function. At an integer
+\(z\ge3\), denominators are powers of \(z\), coprime to \(z-1\).
+Divisibility by all powers of \(x-1\) therefore forces the value at
+\(z\) to vanish. [NetworkSkein](../topology/ArborescentTopology/NetworkSkein.lean)
+proves the skein identity and divisibility by \((x-1)^r\) of each
+alternating difference at \(r\) crossings.
+[NetworkJets](../topology/ArborescentTopology/NetworkJets.lean)
+and [SquaredTests](../topology/ArborescentTopology/SquaredTests.lean)
+recover all the projected coefficients from the orders, up to a global
+sign when comparing squares. [ClaspTests](../topology/ArborescentTopology/ClaspTests.lean)
+gives another sufficient condition for transporting coefficients.
+Compare two link diagrams differing at a crossing whose oriented
+smoothing reduces to a single circle. Agreement of their values
+divided by the squared knot value through one extra order recovers
+the corresponding order of the square. The existence of such
+comparisons under ambient isotopy is a separate geometric problem.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
