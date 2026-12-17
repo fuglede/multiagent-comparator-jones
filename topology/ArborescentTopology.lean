@@ -982,3 +982,8 @@ import ArborescentTopology.RationalOrders
 import ArborescentTopology.DifferenceCubes
 import ArborescentTopology.SwitchCubes
 import ArborescentTopology.LinkDifferences
+import ArborescentTopology.ColorBalance
+import ArborescentTopology.ColorSymmetry
+import ArborescentTopology.LocalKnotRatio
+import ArborescentTopology.SwitchTransport
+import ArborescentTopology.ClaspTransport

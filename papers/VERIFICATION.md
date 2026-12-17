@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4809 geometric declarations. The report is
+The same axiom check covers 4839 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1947,6 +1947,21 @@ link value by the product of the two knot values. Each crossing switch
 may disappear on restriction to a component. Diagram moves are allowed
 at each vertex of the cube. This approach to topological comparison
 is motivated by [Melikhov's finite type argument](https://arxiv.org/abs/2406.09331).
+
+[ColorBalance](../topology/ArborescentTopology/ColorBalance.lean)
+and [ColorSymmetry](../topology/ArborescentTopology/ColorSymmetry.lean)
+prove that any two-ended diagram with balanced incidence has a scalar
+multiple of the identity as its boundary tensor. This gives
+[LocalKnotRatio](../topology/ArborescentTopology/LocalKnotRatio.lean),
+which cancels a local knot inserted on one component of the link.
+[SwitchTransport](../topology/ArborescentTopology/SwitchTransport.lean)
+proves that a comparison of cubes by diagram moves, local insertions
+and further crossing switches preserves the alternating difference
+through the prescribed order. [ClaspTransport](../topology/ArborescentTopology/ClaspTransport.lean)
+deduces equality of the projected polynomials if such comparisons
+exist at every order for the two clasp resolutions. This criterion is
+entirely diagrammatic. Realizing the comparisons geometrically is
+still required.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

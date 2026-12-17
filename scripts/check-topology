@@ -4817,6 +4817,36 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.Model.alternate_sub
 #print axioms Screen.Bracket.Model.alternate_bound
 #print axioms Screen.Bracket.Model.PairData.separate
+#print axioms Screen.Bracket.Model.mark_ne
+#print axioms Screen.Bracket.Model.mark_self
+#print axioms Screen.Bracket.Model.Gate.mark
+#print axioms Screen.Bracket.Model.marks
+#print axioms Screen.Bracket.Model.Balanced.color
+#print axioms Screen.Bracket.Model.same_change
+#print axioms Screen.Bracket.Model.Gate.change
+#print axioms Screen.Bracket.Model.weight_change
+#print axioms Screen.Bracket.Model.internal_change
+#print axioms Screen.Bracket.Model.plugs_weight
+#print axioms Screen.Bracket.Model.Single.scalar
+#print axioms Screen.Bracket.Model.Single.capped
+#print axioms Screen.Bracket.Model.Single.contraction
+#print axioms Screen.Bracket.Model.Single.product
+#print axioms Screen.Bracket.Model.TiesIn.product
+#print axioms Screen.Bracket.Model.PairData.split
+#print axioms Screen.Bracket.Model.Local.ratio
+#print axioms Screen.Bracket.Model.Near.difference
+#print axioms Screen.Bracket.Model.Local.agree
+#print axioms Screen.Bracket.Model.Together.near
+#print axioms Screen.Bracket.Model.LocalChange.refl
+#print axioms Screen.Bracket.Model.LocalChange.stable
+#print axioms Screen.Bracket.Model.halves_difference
+#print axioms Screen.Bracket.Model.Compare.bound
+#print axioms Screen.Bracket.Model.Connects.ratio
+#print axioms Screen.Bracket.Model.PairData.square
+#print axioms Screen.Bracket.Model.Connects.squared
+#print axioms Screen.Bracket.Model.Linked.compares
+#print axioms Screen.Bracket.Model.linked_polynomial
+#print axioms Screen.Bracket.Model.linked_width
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
