@@ -1141,3 +1141,11 @@ import ArborescentTopology.MarkMesh
 import ArborescentTopology.MarkCapture
 import ArborescentTopology.MarkMatch
 import ArborescentTopology.MarkReading
+import ArborescentTopology.StraightDrawing
+import ArborescentTopology.StraightOrder
+import ArborescentTopology.StraightExclude
+import ArborescentTopology.StraightCapture
+import ArborescentTopology.StraightUniform
+import ArborescentTopology.StraightSigns
+import ArborescentTopology.StraightReading
+import ArborescentTopology.StraightTransport

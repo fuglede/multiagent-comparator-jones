@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5694 geometric declarations. The report is
+The same axiom check covers 5727 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2294,6 +2294,27 @@ containing the visits to each crossing.
 and [MarkReading](../topology/ArborescentTopology/MarkReading.lean)
 reduce the endpoint condition to testing which pairs of intervals
 produce crossings and with which signs.
+
+[StraightDrawing](../topology/ArborescentTopology/StraightDrawing.lean)
+specifies continuous drawings with a strictly monotone planar
+coordinate locally along each strand and straight horizontal and
+vertical segments near each marked double point.
+[StraightOrder](../topology/ArborescentTopology/StraightOrder.lean),
+[StraightExclude](../topology/ArborescentTopology/StraightExclude.lean)
+and [StraightCapture](../topology/ArborescentTopology/StraightCapture.lean)
+exclude extra crossings along one arc and locate every crossing
+inside its two sampling intervals.
+[StraightUniform](../topology/ArborescentTopology/StraightUniform.lean)
+makes the scale uniform over pairs of source points.
+[StraightSigns](../topology/ArborescentTopology/StraightSigns.lean)
+and [StraightReading](../topology/ArborescentTopology/StraightReading.lean)
+prove the converse and the signed endpoint reading.
+[StraightTransport](../topology/ArborescentTopology/StraightTransport.lean)
+proves invariance of the two-component quotient for such endpoint
+drawings under arbitrary continuous embedding paths in three-space.
+The planar conditions are only imposed at the endpoints. Extending
+this to arbitrary topological crossing charts and constructing the
+clasped parallels of the knot are additional steps.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

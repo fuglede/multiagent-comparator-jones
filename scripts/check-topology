@@ -5702,6 +5702,39 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Faithful.together
 #print axioms Screen.Sampling.regular_samples
 #print axioms Screen.Sampling.SamplesPlan.reads
+#print axioms Screen.Sampling.spans_iff
+#print axioms Screen.Sampling.alongAxis_zero
+#print axioms Screen.Sampling.Travels.inj
+#print axioms Screen.Sampling.Travels.order
+#print axioms Screen.Sampling.Travels.inside
+#print axioms Screen.Sampling.Travels.between
+#print axioms Screen.Sampling.Finer.interval
+#print axioms Screen.Sampling.Hit.weak
+#print axioms Screen.Sampling.inner_times
+#print axioms Screen.Sampling.LocalOrder.excludes
+#print axioms Screen.Sampling.Straight.reversed
+#print axioms Screen.Sampling.Hit.no_step
+#print axioms Screen.Sampling.Misses.off
+#print axioms Screen.Sampling.step_across
+#print axioms Screen.Sampling.Straight.captures
+#print axioms Screen.Sampling.Straight.test
+#print axioms Screen.Sampling.weak_closed
+#print axioms Screen.Sampling.local_step
+#print axioms Screen.Sampling.Drawn.test_near
+#print axioms Screen.Sampling.Drawn.uniform
+#print axioms Screen.Sampling.OnStep.ends
+#print axioms Screen.Sampling.Straight.signs
+#print axioms Screen.Sampling.Drawn.signs
+#print axioms Screen.Sampling.Finer.leg
+#print axioms Screen.Sampling.Hit.positive
+#print axioms Screen.Sampling.Accurate.read
+#print axioms Screen.Sampling.Drawn.samples
+#print axioms Screen.Sampling.Drawn.reads
+#print axioms Screen.Sampling.Drawn.distinct
+#print axioms Screen.Sampling.Drawn.injective
+#print axioms Screen.Sampling.Embedded.drawn
+#print axioms Screen.Sampling.Embedded.invariant
+#print axioms Screen.Sampling.Drawn.unique
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
