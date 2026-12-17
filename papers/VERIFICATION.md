@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6105 geometric declarations. The report is
+The same axiom check covers 6150 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2503,6 +2503,24 @@ deduces both individual component orders from the combined order.
 therefore reduces the required drawings to their geometry, signs
 and order. No network identity or Reidemeister sequence is needed
 as an input to `TubeDrawings.bands`.
+
+[CableCentered](../topology/ArborescentTopology/CableCentered.lean)
+and [CableCenteredPath](../topology/ArborescentTopology/CableCenteredPath.lean)
+move the parallels to opposite sides of the core through embedded
+pairs. [TwistDegree](../topology/ArborescentTopology/TwistDegree.lean)
+reads the integer framing from the change in a real lift.
+[TwistHand](../topology/ArborescentTopology/TwistHand.lean)
+chooses the same initial twists for two adjacent framings, with
+opposite final signs. [TwistSchedule](../topology/ArborescentTopology/TwistSchedule.lean)
+and [TwistInterval](../topology/ArborescentTopology/TwistInterval.lean)
+confine those rotations to disjoint intervals.
+[TwistMeridian](../topology/ArborescentTopology/TwistMeridian.lean),
+[TwistOffset](../topology/ArborescentTopology/TwistOffset.lean),
+[TwistLinear](../topology/ArborescentTopology/TwistLinear.lean)
+and [TwistFibers](../topology/ArborescentTopology/TwistFibers.lean)
+compute the transverse coordinates. The two lateral positions agree
+exactly at the designated centers, where the depth order gives the
+chosen overpass.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
