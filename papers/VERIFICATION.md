@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1459 geometric declarations. The report is
+The same axiom check covers 1483 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1122,6 +1122,19 @@ compact space onto a Hausdorff space with connected fibres. Thus if
 a projection onto a capped base collapses the remaining boundary
 to a point, any nonzero period on the base obstructs the piece.
 This includes the torus base.
+
+[ProjectiveBase](../topology/ArborescentTopology/ProjectiveBase.lean)
+constructs the antipodal quotient of the round sphere and excludes it
+by a mod-two class. [FaceDegree](../topology/ArborescentTopology/FaceDegree.lean)
+lifts a circle-valued map to compute its winding, then extends it over
+a disk when that winding vanishes. [FaceRelation](../topology/ArborescentTopology/FaceRelation.lean)
+chooses a nonzero combination of two edge coordinates that kills the
+winding of an arbitrary attaching map.
+[SurfaceForms](../topology/ArborescentTopology/SurfaceForms.lean)
+therefore forces the capped base to be a sphere given the usual polygon
+presentations (sphere, projective plane or a single face attached to
+a bouquet with at least two circles). Surface classification itself
+is not part of this implication.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.

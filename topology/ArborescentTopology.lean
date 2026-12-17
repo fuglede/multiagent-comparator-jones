@@ -322,3 +322,7 @@ import ArborescentTopology.PortDescent
 import ArborescentTopology.TwistedTube
 import ArborescentTopology.TwistedPeriod
 import ArborescentTopology.BasePeriods
+import ArborescentTopology.ProjectiveBase
+import ArborescentTopology.FaceDegree
+import ArborescentTopology.FaceRelation
+import ArborescentTopology.SurfaceForms
