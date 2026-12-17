@@ -23,6 +23,21 @@ still require paper arguments.
   Section 8 Jones calculation and \(7n+6\le c(K_{n,n})\le 11(n+1)\)
   for every positive \(n\).
 
+* [`Screen.ArborescentKnot.sharp`](../topology/ArborescentTopology/IntrinsicJones.lean)
+  gives Theorem A for a knot admitting a Conway presentation and any
+  Laurent list representing its intrinsic Jones coefficients. The same
+  file proves detection and characterizes curvature 48.
+  [IntrinsicBounds](../topology/ArborescentTopology/IntrinsicBounds.lean)
+  gives finiteness for bounded curvature or fixed jets at determinant one,
+  and a remainder with a crossing bound controlled by the crossing deficit.
+* [`Screen.prime_examples`](../topology/ArborescentTopology/IntrinsicExamples.lean)
+  proves the prime family has \(n+1\) distinct Jones polynomials with the
+  same Taylor coefficients \(1,0,-144n\) at \(-1\). `example_covers`
+  proves irreducibility, the product tree description, trivial
+  abelianized fundamental group and existence of a tensor computation
+  giving \(n\) for any standard cover. Identification of that tensor
+  value with the connected LMO coefficient is still a paper argument.
+
 * [`Diagram.AtOne.jones_one_iff`](../topology/ArborescentTopology/JonesOneIff.lean)
   proves both directions without a connectivity assumption. The parity
   check forces a single cycle in the forward direction. In the converse,
@@ -203,7 +218,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6747 geometric declarations. The report is
+The same axiom check covers 6759 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.

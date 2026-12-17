@@ -6755,6 +6755,18 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.family_distinct
 #print axioms Screen.family_lower
 #print axioms Screen.family_crossings
+#print axioms Screen.ArborescentKnot.jones
+#print axioms Screen.HasJones.agree
+#print axioms Screen.HasJones.data
+#print axioms Screen.ArborescentKnot.sharp
+#print axioms Screen.ArborescentKnot.detects
+#print axioms Screen.ArborescentKnot.torus
+#print axioms Screen.finite_curvature
+#print axioms Screen.finite_jets
+#print axioms Screen.ArborescentKnot.stable
+#print axioms Screen.family_jet
+#print axioms Screen.prime_examples
+#print axioms Screen.example_covers
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

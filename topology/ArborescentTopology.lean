@@ -1390,3 +1390,6 @@ import ArborescentTopology.TrailRephase
 import ArborescentTopology.TrailRegular
 import ArborescentTopology.AmbientJones
 import ArborescentTopology.ConwayJones
+import ArborescentTopology.IntrinsicJones
+import ArborescentTopology.IntrinsicBounds
+import ArborescentTopology.IntrinsicExamples
