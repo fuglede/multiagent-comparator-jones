@@ -326,3 +326,6 @@ import ArborescentTopology.ProjectiveBase
 import ArborescentTopology.FaceDegree
 import ArborescentTopology.FaceRelation
 import ArborescentTopology.SurfaceForms
+import ArborescentTopology.ProjectionCollapse
+import ArborescentTopology.ProjectionExtension
+import ArborescentTopology.FibredRegion

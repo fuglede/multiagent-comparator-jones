@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1483 geometric declarations. The report is
+The same axiom check covers 1493 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1135,6 +1135,20 @@ therefore forces the capped base to be a sphere given the usual polygon
 presentations (sphere, projective plane or a single face attached to
 a bouquet with at least two circles). Surface classification itself
 is not part of this implication.
+
+[ProjectionCollapse](../topology/ArborescentTopology/ProjectionCollapse.lean)
+collapses the boundary circles of a base and proves that composing
+the two projections preserves connected fibres.
+[ProjectionExtension](../topology/ArborescentTopology/ProjectionExtension.lean)
+extends the projection to the whole space by mapping each attached
+piece to its own cap point.
+[FibredRegion](../topology/ArborescentTopology/FibredRegion.lean)
+now proves the spherical conclusion for a region of a closed
+three-manifold with trivial abelianized fundamental group. It allows
+any finite number of boundary tori with disjoint connected complementary
+pieces, one per torus. The inputs include a projection of the central
+region with connected fibres and a polygon presentation of the base
+after collapsing its boundary circles.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.
