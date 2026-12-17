@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1575 geometric declarations. The report is
+The same axiom check covers 1634 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -227,6 +227,22 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    tensor splice calculation and the traced forest both give \(n\).
    Identifying this with an independently defined LMO invariant
    remains open in Lean.
+
+   [BlockBall](../topology/ArborescentTopology/BlockBall.lean)
+   identifies a cylinder, its boundary and its core arc with a round
+   ball, its sphere and a diameter. [HalfTube](../topology/ArborescentTopology/HalfTube.lean)
+   cuts the filling torus into two such cylinders.
+   [RestoreBall](../topology/ArborescentTopology/RestoreBall.lean)
+   recovers the summand pairs by gluing back balls along the annulus
+   and its two end disks. [SphereSum](../topology/ArborescentTopology/SphereSum.lean)
+   identifies the gluing of the punctured pairs with the filled sum
+   and its core. [SeriesSum](../topology/ArborescentTopology/SeriesSum.lean)
+   proves the resulting sphere meets the knot in exactly two points
+   and iterates the construction for every list of hands.
+   [PartnerCap](../topology/ArborescentTopology/PartnerCap.lean) removes
+   the three turns on the partner without changing the core knot.
+   These statements use embedded pairs in the round sphere, without
+   a choice of orientation for the sphere.
 
 ## Proof map for individual steps
 

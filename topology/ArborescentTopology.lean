@@ -344,3 +344,12 @@ import ArborescentTopology.DirectFilling
 import ArborescentTopology.SphereExterior
 import ArborescentTopology.MeridionalAnnuli
 import ArborescentTopology.SeriesCover
+import ArborescentTopology.BlockGauge
+import ArborescentTopology.BlockBall
+import ArborescentTopology.HalfTube
+import ArborescentTopology.PuncturedKnot
+import ArborescentTopology.RestoreBall
+import ArborescentTopology.JoinHalves
+import ArborescentTopology.SphereSum
+import ArborescentTopology.SeriesSum
+import ArborescentTopology.PartnerCap
