@@ -943,3 +943,11 @@ import ArborescentTopology.PlaneSense
 import ArborescentTopology.PlaneParity
 import ArborescentTopology.LocalSense
 import ArborescentTopology.ChartParity
+import ArborescentTopology.AxisSense
+import ArborescentTopology.AxisCharts
+import ArborescentTopology.AxisSwap
+import ArborescentTopology.AxisReading
+import ArborescentTopology.TileCharts
+import ArborescentTopology.HemisphereCharts
+import ArborescentTopology.ReadingSigns
+import ArborescentTopology.DrawingSigns

@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4507 geometric declarations. The report is
+The same axiom check covers 4551 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1829,9 +1829,8 @@ proves coefficientwise equality between the normalized traversal and
 the polynomial computed by the Conway state sum, for the signs
 transported from the tiles. [DrawingSpan](../topology/ArborescentTopology/DrawingSpan.lean)
 gives the resulting span bound for every connected Conway presentation,
-including zero crossings. The predicate `Reads` quantifies over sign
-assignments. Recovering the signs from the projected geometry alone
-and comparing projections under isotopy are separate issues.
+including zero crossings. The predicate `Reads` here allows a choice
+of signs. The next step recovers these signs from the projection itself.
 
 [PlaneSense](../topology/ArborescentTopology/PlaneSense.lean) and
 [PlaneParity](../topology/ArborescentTopology/PlaneParity.lean)
@@ -1841,6 +1840,27 @@ always \(1\) or \(-1\). [LocalSense](../topology/ArborescentTopology/LocalSense.
 allows its calculation on a small circle. [ChartParity](../topology/ArborescentTopology/ChartParity.lean)
 computes it for the projected tile, the two halves, the quarter turn,
 each offset and the two square charts.
+
+[AxisSense](../topology/ArborescentTopology/AxisSense.lean) and
+[AxisCharts](../topology/ArborescentTopology/AxisCharts.lean)
+prove that any two charts aligned with the two directed strands have
+the same degree. [AxisSwap](../topology/ArborescentTopology/AxisSwap.lean)
+computes the degree after orienting and ordering the two axes.
+[AxisReading](../topology/ArborescentTopology/AxisReading.lean)
+constructs a chart at every crossing of a regular projection. Its
+degree and hemisphere determine the sign used by `Sense.normalized`.
+
+[TileCharts](../topology/ArborescentTopology/TileCharts.lean) and
+[HemisphereCharts](../topology/ArborescentTopology/HemisphereCharts.lean)
+track the upper strands and charts through the entire drawing.
+[ReadingSigns](../topology/ArborescentTopology/ReadingSigns.lean)
+identifies the resulting signs with the transported weights.
+[`Bracket.display`](../topology/ArborescentTopology/DrawingSigns.lean)
+produces a regular projection of each connected Conway presentation
+on which every numbering and traversal gives exactly its polynomial.
+`family_support` gives span \(7n+6\) on these projections of \(K_{n,n}\)
+for positive \(n\). Comparison with other projections under ambient
+isotopy is still needed for the corresponding minimum crossing bound.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
