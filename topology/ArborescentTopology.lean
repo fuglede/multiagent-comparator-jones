@@ -542,3 +542,8 @@ import ArborescentTopology.SphereSumGroup
 import ArborescentTopology.BallCriterion
 import ArborescentTopology.BallPrime
 import ArborescentTopology.BallOccurrence
+import ArborescentTopology.StandardManifold
+import ArborescentTopology.RejoinBalls
+import ArborescentTopology.SphereFactors
+import ArborescentTopology.SphereRecognition
+import ArborescentTopology.SphereCriterionSum

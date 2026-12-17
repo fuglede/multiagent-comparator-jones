@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2531 geometric declarations. The report is
+The same axiom check covers 2564 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1728,8 +1728,12 @@ caps each side with a ball. [LiftedSum](../topology/ArborescentTopology/LiftedSu
 proves that a connected sum with radial collars in ball charts lifts to
 a sphere sum of the standard covers. It constructs both summand covers
 from the parent cover and proves the free product formula for arbitrary
-choices of standard covers. The parent cover is compact Hausdorff with
-the local extension property, automatic for a presented parent.
+choices of standard covers. [StandardManifold](../topology/ArborescentTopology/StandardManifold.lean)
+derives the local extension property from Mathlib charts for every
+Hausdorff standard cover. When compact with nonempty branch set, it is
+a closed connected three-manifold. [RejoinBalls](../topology/ArborescentTopology/RejoinBalls.lean)
+constructs a standard cover from the two summand covers, so existence
+passes in both directions.
 [SphereSumGroup](../topology/ArborescentTopology/SphereSumGroup.lean)
 also gives the group formula directly from a sphere sum of spaces
 without reference to knots.
@@ -1745,6 +1749,21 @@ one is unknotted. [BallOccurrence](../topology/ArborescentTopology/BallOccurrenc
 rules out any further summand with standard cover group
 \(\mathrm{SL}(2,5)\) after the complete removal, including iterated
 cuts with no presentation of the intermediate knots.
+
+**Sphere decomposition at the lower equality.**
+[SphereFactors](../topology/ArborescentTopology/SphereFactors.lean)
+defines sphere sums of \(n\) copies of the trefoil surgery, with the
+round three-sphere as the empty case. The definition uses embeddings
+and gluing of balls, independently of any branch presentation.
+[SphereCriterionSum](../topology/ArborescentTopology/SphereCriterionSum.lean)
+proves that a standard cover of a presented knot has this decomposition
+if and only if the knot is a sum of \(n\) signed pretzels in collared
+ball charts. This gives another characterization of lower equality for
+the calculated tensor. Multiplicity is unique even without a diagram.
+[SphereRecognition](../topology/ArborescentTopology/SphereRecognition.lean)
+recognizes these sums on closed three-manifolds with a cut system by the
+fundamental group alone and proves that every marking has exactly the
+tensor level \(n\) on such sums.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

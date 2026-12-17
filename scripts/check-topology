@@ -2539,6 +2539,39 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.KnotCounts.ball_test
 #print axioms Direct.Clean.no_occurrence
 #print axioms Direct.clean_sum
+#print axioms Charts.extension_of_charts
+#print axioms Charts.three_extension
+#print axioms Charts.ClosedThree.extension
+#print axioms Charts.ClosedThree.paths
+#print axioms Charts.ClosedThree.move
+#print axioms Charts.round_manifold
+#print axioms Charts.Axis.euclidean
+#print axioms Charts.Standard.charts
+#print axioms Charts.Standard.extension
+#print axioms Charts.Standard.manifold
+#print axioms Comparison.admissible
+#print axioms Comparison.admit_halves
+#print axioms Comparison.rejoin
+#print axioms Comparison.split_iff
+#print axioms Graph.surgery_manifold
+#print axioms Graph.SphereFactors.manifold
+#print axioms Graph.SphereSum.product
+#print axioms Graph.SphereFactors.group
+#print axioms Graph.SphereFactors.unique
+#print axioms Graph.SphereFactors.invariant
+#print axioms Graph.SphereFactors.tensor
+#print axioms Graph.CutSystem.sphere_factors_iff
+#print axioms Graph.CutSystem.restricted_iff
+#print axioms Graph.CutSystem.sphere_level
+#print axioms Graph.ClosedTree.sphere_factors_iff
+#print axioms Graph.CutSystem.isomorphic
+#print axioms Direct.BallFactors.admissible
+#print axioms Direct.BallFactors.multiplicity
+#print axioms Direct.BallFactors.lift
+#print axioms Direct.sphere_factors_iff
+#print axioms Direct.sphere_group_iff
+#print axioms Direct.sphere_diagram
+#print axioms Direct.sphere_comparison
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
