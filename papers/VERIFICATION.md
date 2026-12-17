@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5014 geometric declarations. The report is
+The same axiom check covers 5089 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2019,6 +2019,30 @@ any list of crossing switches, with deletions on either component.
 [GridResolve](../topology/ArborescentTopology/GridResolve.lean)
 reduces changes of crossing assignments to single switches and gives
 the order bound when enough sites are already unresolved.
+
+[GaussOrder](../topology/ArborescentTopology/GaussOrder.lean)
+and [GaussNames](../topology/ArborescentTopology/GaussNames.lean)
+give invariance under changes preserving the cyclic order on both
+components. [VisitRanks](../topology/ArborescentTopology/VisitRanks.lean),
+[GridPositions](../topology/ArborescentTopology/GridPositions.lean)
+and [GridStretch](../topology/ArborescentTopology/GridStretch.lean)
+apply this to all order-preserving changes of plane coordinates.
+[AdjacentRanks](../topology/ArborescentTopology/AdjacentRanks.lean),
+[GridCoordinates](../topology/ArborescentTopology/GridCoordinates.lean),
+[GridAdjacent](../topology/ArborescentTopology/GridAdjacent.lean) and
+[GridDecompose](../topology/ArborescentTopology/GridDecompose.lean)
+split each vertex replacement into single coordinate changes passing
+at most one other coordinate at a time. [GridContact](../topology/ArborescentTopology/GridContact.lean)
+locates each crossing switch during a pure depth change inside the
+specified neighborhoods. [GridRules](../topology/ArborescentTopology/GridRules.lean)
+and [GridTransport](../topology/ArborescentTopology/GridTransport.lean)
+reduce the comparison along a continuous isotopy in three-space to
+two local assertions and a condition at each end. The assertions
+are invariance through the specified order under a switch inside
+nested neighborhoods and under an adjacent planar exchange. The end
+condition asks for arbitrarily close samples reading the prescribed
+diagram up to moves and local knots. These hypotheses remain open in
+general.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

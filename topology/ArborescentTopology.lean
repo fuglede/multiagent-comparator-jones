@@ -1013,3 +1013,15 @@ import ArborescentTopology.GridNetwork
 import ArborescentTopology.GaussSwitches
 import ArborescentTopology.GridSwitches
 import ArborescentTopology.GridResolve
+import ArborescentTopology.GaussOrder
+import ArborescentTopology.GaussNames
+import ArborescentTopology.VisitRanks
+import ArborescentTopology.GridPositions
+import ArborescentTopology.GridStretch
+import ArborescentTopology.AdjacentRanks
+import ArborescentTopology.GridCoordinates
+import ArborescentTopology.GridAdjacent
+import ArborescentTopology.GridDecompose
+import ArborescentTopology.GridContact
+import ArborescentTopology.GridRules
+import ArborescentTopology.GridTransport
