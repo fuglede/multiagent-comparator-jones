@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5865 geometric declarations. The report is
+The same axiom check covers 5944 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2380,6 +2380,32 @@ construct the band networks from any spherical knot projection
 and recover the knot polynomial given compatible drawings and
 deformations of both closures. Their geometric realization and
 transport through arbitrary ambient isotopies remain to be proved.
+
+[CableCurve](../topology/ArborescentTopology/CableCurve.lean),
+[CablePair](../topology/ArborescentTopology/CablePair.lean) and
+[CableDirection](../topology/ArborescentTopology/CableDirection.lean)
+construct paths of pairs from a fixed knot and an oppositely
+oriented moving companion. Reparametrizing the core induces the
+same orientation change on both circles.
+[CablePush](../topology/ArborescentTopology/CablePush.lean),
+[CableAvoid](../topology/ArborescentTopology/CableAvoid.lean)
+and [CableTransition](../topology/ArborescentTopology/CableTransition.lean)
+treat a companion carried into the positive half of the target tube.
+An injection of the normal plane into that half plane fixes the
+compact companion. Applying it to a contraction onto the core
+gives a path to a straight parallel that avoids the core throughout.
+
+[CableFrame](../topology/ArborescentTopology/CableFrame.lean)
+and [CableOverlap](../topology/ArborescentTopology/CableOverlap.lean)
+recover the new tubular coordinates from an ambient isotopy.
+[CableComplement](../topology/ArborescentTopology/CableComplement.lean),
+[CableFree](../topology/ArborescentTopology/CableFree.lean)
+and [CableCarry](../topology/ArborescentTopology/CableCarry.lean)
+move the projection pole in the complement of the cable.
+[CableShell](../topology/ArborescentTopology/CableShell.lean)
+and [CableBearing](../topology/ArborescentTopology/CableBearing.lean)
+give a sufficient condition for transport using a longitude
+lying on the positive side in the new coordinates.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
