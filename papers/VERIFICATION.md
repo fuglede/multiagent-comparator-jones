@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5757 geometric declarations. The report is
+The same axiom check covers 5811 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2331,6 +2331,26 @@ uses the ambient isotopy to carry this path, giving a pole that
 avoids the link and returns to the original point at infinity.
 This proves the quotient identity in the three-sphere for the
 endpoint drawings with their specified parametrizations.
+
+[EmbeddingPath](../topology/ArborescentTopology/EmbeddingPath.lean)
+uses paths in the space of injective maps to concatenate deformations.
+[CircleLift](../topology/ArborescentTopology/CircleLift.lean)
+and [CirclePath](../topology/ArborescentTopology/CirclePath.lean)
+straighten any reparametrization of a circle to the identity or reversal,
+through injective maps. [PairParameter](../topology/ArborescentTopology/PairParameter.lean)
+and [PairPath](../topology/ArborescentTopology/PairPath.lean)
+recover a permutation and two directions from an ambient isotopy
+of the links as sets. [PairShift](../topology/ArborescentTopology/PairShift.lean)
+and [PlanParameter](../topology/ArborescentTopology/PlanParameter.lean)
+track the effect on the drawing.
+[GaussPermutation](../topology/ArborescentTopology/GaussPermutation.lean),
+[PlanPermutation](../topology/ArborescentTopology/PlanPermutation.lean)
+and [PlanDirections](../topology/ArborescentTopology/PlanDirections.lean)
+verify the network moves for permuting components and reversing
+both orientations. In [AmbientQuotient](../topology/ArborescentTopology/AmbientQuotient.lean),
+the quotient agrees for either the given orientations or the orientation
+obtained by reversing one component. The choice holds simultaneously
+at all nonzero arguments, with denominators cleared.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

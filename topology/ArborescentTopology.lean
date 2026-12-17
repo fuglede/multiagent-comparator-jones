@@ -1155,3 +1155,14 @@ import ArborescentTopology.PoleShadow
 import ArborescentTopology.PoleRay
 import ArborescentTopology.PoleComplement
 import ArborescentTopology.PoleAmbient
+import ArborescentTopology.EmbeddingPath
+import ArborescentTopology.CircleLift
+import ArborescentTopology.CirclePath
+import ArborescentTopology.PairParameter
+import ArborescentTopology.PairPath
+import ArborescentTopology.PairShift
+import ArborescentTopology.PlanParameter
+import ArborescentTopology.GaussPermutation
+import ArborescentTopology.PlanPermutation
+import ArborescentTopology.PlanDirections
+import ArborescentTopology.AmbientQuotient
