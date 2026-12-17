@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6510 geometric declarations. The report is
+The same axiom check covers 6569 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2640,6 +2640,17 @@ construct mutually disjoint replacement arms with prescribed initial speeds and 
 gives the four directed coordinate arms at a crossing.
 [ExitSite](../topology/ArborescentTopology/ExitSite.lean)
 gives two opposite diagonal arms at an ordinary point. These are local planar constructions. Inserting them into the knot by ambient isotopy and regularizing the intervening edges remain separate steps.
+
+[BendInfinity](../topology/ArborescentTopology/BendInfinity.lean)
+extends ambient isotopies of three-space across the point at infinity.
+[BendHeight](../topology/ArborescentTopology/BendHeight.lean)
+matches arbitrary continuous heights above the same marked plane curve with the same overpass choices.
+[BendTurn](../topology/ArborescentTopology/BendTurn.lean)
+and [BendPoint](../topology/ArborescentTopology/BendPoint.lean)
+give planar homeomorphisms carrying one vanishing displacement vector to another, allowing unbounded winding at their common endpoint.
+[BendPeak](../topology/ArborescentTopology/BendPeak.lean)
+and [BendCaps](../topology/ArborescentTopology/BendCaps.lean)
+use these maps to isotope upper and lower caps with two branches per horizontal slice. This step assumes that the arcs have already been given the specified heights and that the portions in the middle slab agree.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

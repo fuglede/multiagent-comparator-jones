@@ -1336,3 +1336,14 @@ import ArborescentTopology.ExitLegs
 import ArborescentTopology.ExitJunction
 import ArborescentTopology.ExitPair
 import ArborescentTopology.ExitSite
+import ArborescentTopology.BendInfinity
+import ArborescentTopology.BendScale
+import ArborescentTopology.BendRatio
+import ArborescentTopology.BendHeight
+import ArborescentTopology.BendSize
+import ArborescentTopology.BendRadius
+import ArborescentTopology.BendTurn
+import ArborescentTopology.BendPoint
+import ArborescentTopology.BendPeak
+import ArborescentTopology.BendLevel
+import ArborescentTopology.BendCaps
