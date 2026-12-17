@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2233 geometric declarations. The report is
+The same axiom check covers 2264 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1617,6 +1617,22 @@ The lower tensor equality is now an equivalence with this geometric
 sum condition. Identifying the factors with \(T(3,5)\) up to mirror,
 the sharp lower bound on minimum crossings and comparison with
 the topological LMO series remain separate steps.
+
+**Free product decompositions of example covers.**
+[FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
+that in a free product a rank-two peripheral subgroup determines
+a unique conjugate factor. [SeamGroups](../topology/ArborescentTopology/SeamGroups.lean)
+and [TidyGroups](../topology/ArborescentTopology/TidyGroups.lean)
+propagate this constraint across annuli and then the closing torus
+of any reduced internal edge. Thus every injection of its cover group
+into a binary free product lands in one conjugate factor.
+[SeriesGroups](../topology/ArborescentTopology/SeriesGroups.lean)
+applies this to every standard cover in Section 8. Its fundamental
+group has no nontrivial free product decomposition. In particular
+every collared vertical cut whose two capped links have Conway
+presentations has an unknotted side, even if the cut is invisible in
+the original presentation. This is the precise scope of
+[PresentedPrime](../topology/ArborescentTopology/FixedCuts.lean).
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

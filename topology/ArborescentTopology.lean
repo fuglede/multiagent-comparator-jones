@@ -481,3 +481,11 @@ import ArborescentTopology.Uncap
 import ArborescentTopology.FiveProduct
 import ArborescentTopology.SumCover
 import ArborescentTopology.SumCriterion
+import ArborescentTopology.CommonImage
+import ArborescentTopology.FixedFactor
+import ArborescentTopology.FixedSeam
+import ArborescentTopology.SeamGroups
+import ArborescentTopology.FixedLoops
+import ArborescentTopology.TidyGroups
+import ArborescentTopology.FixedCuts
+import ArborescentTopology.SeriesGroups

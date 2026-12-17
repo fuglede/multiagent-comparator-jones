@@ -2241,6 +2241,37 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.sum_diagram
 #print axioms Direct.lower_sum_iff
 #print axioms Direct.sum_comparison
+#print axioms Reduced.separate
+#print axioms Reduced.common_image
+#print axioms Reduced.full_factor
+#print axioms Reduced.FixesFactor.of_center
+#print axioms Reduced.FixesFactor.join
+#print axioms Reduced.FixesFactor.equiv
+#print axioms Reduced.FixesFactor.indecomposable
+#print axioms Reduced.shared_factor
+#print axioms Reduced.lattice_factor
+#print axioms Reduced.FixesFactor.seam
+#print axioms Holonomy.based_injection
+#print axioms Holonomy.independent_port
+#print axioms Holonomy.annular_injections
+#print axioms Holonomy.fixed_annulus
+#print axioms Holonomy.fixed_filling
+#print axioms Holonomy.fixed_at
+#print axioms Holonomy.FixedLoops.move
+#print axioms Holonomy.fixed_sum
+#print axioms Holonomy.fixed_close
+#print axioms Direct.SideGroup.side
+#print axioms Direct.prepare_tidy
+#print axioms Direct.tidy_fixed
+#print axioms Direct.tidy_edge
+#print axioms Direct.fixed_edge
+#print axioms Direct.simple_at
+#print axioms Direct.fixed_cut
+#print axioms Direct.uncap_presented
+#print axioms Direct.prime_of_fixed
+#print axioms Direct.family_fixed
+#print axioms Direct.family_indecomposable
+#print axioms Direct.family_prime
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
