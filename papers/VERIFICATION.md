@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3854 geometric declarations. The report is
+The same axiom check covers 3887 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1704,6 +1704,18 @@ crossing equality are equivalent to this geometric sum condition.
 The [torus knot characterization](../topology/ArborescentTopology/TorusEquality.lean)
 allows \(T(3,5)\) up to mirror in place of each signed pretzel.
 The comparison with the topological LMO series remains open in Lean.
+
+**Counting representations in \(A_5\).** [EvenPermutations](../topology/ArborescentTopology/EvenPermutations.lean)
+and [FiveCycle](../topology/ArborescentTopology/FiveCycle.lean)
+study factorizations of a five-cycle into an involution and a three-cycle.
+[FiveChoices](../topology/ArborescentTopology/FiveChoices.lean)
+proves that their number is a positive multiple of five, independent
+of the five-cycle. [FiveLift](../topology/ArborescentTopology/FiveLift.lean)
+and [HandCounts](../topology/ArborescentTopology/HandCounts.lean)
+show that the coefficient of the first residue class in
+\((1+cz)^p(1+cz^{-1})^{n-p}\) modulo \(z^5-1\) determines \(p\)
+at fixed \(n\), where \(c\) is this multiplicity. These are the
+algebraic ingredients for counting representations of the examples.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

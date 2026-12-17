@@ -814,3 +814,8 @@ import ArborescentTopology.PretzelSlopes
 import ArborescentTopology.Torus235
 import ArborescentTopology.TorusEquality
 import ArborescentTopology.TorusOccurrences
+import ArborescentTopology.EvenPermutations
+import ArborescentTopology.FiveCycle
+import ArborescentTopology.FiveChoices
+import ArborescentTopology.FiveLift
+import ArborescentTopology.HandCounts

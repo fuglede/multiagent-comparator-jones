@@ -3862,6 +3862,39 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.TorusRemoval.counts
 #print axioms Direct.KnotCounts.torus_interval
 #print axioms Direct.torus_stability
+#print axioms FiveLetter.parts
+#print axioms FiveLetter.types
+#print axioms FiveLetter.orders
+#print axioms FiveLetter.powers
+#print axioms FiveLetter.fixed_point
+#print axioms FiveLetter.full_cycle
+#print axioms FiveLetter.Full.order
+#print axioms FiveLetter.Full.inv
+#print axioms FiveLetter.Full.six
+#print axioms FiveLetter.Full.transitive
+#print axioms FiveLetter.Full.conj
+#print axioms FiveLetter.uniform
+#print axioms FiveLetter.example_full
+#print axioms FiveLetter.example_solution
+#print axioms FiveLetter.unique_letter
+#print axioms FiveLetter.fixed_iff
+#print axioms FiveLetter.fixed_card
+#print axioms FiveLetter.choices_pos
+#print axioms FiveLetter.choices_dvd
+#print axioms FiveLetter.choices_full
+#print axioms FiveLetter.fifth_expansion
+#print axioms FiveLetter.fifth_lift
+#print axioms FiveLetter.prime_power
+#print axioms FiveLetter.ordinary_power
+#print axioms FiveLetter.first_term
+#print axioms FiveLetter.unit_product
+#print axioms FiveLetter.op_add
+#print axioms FiveLetter.op_smul
+#print axioms FiveLetter.step_commutes
+#print axioms FiveLetter.step_apply
+#print axioms FiveLetter.distinguish
+#print axioms FiveLetter.tally_ne
+#print axioms FiveLetter.tally_inj
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
