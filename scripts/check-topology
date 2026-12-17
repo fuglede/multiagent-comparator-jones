@@ -2177,6 +2177,26 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Holonomy.point_val
 #print axioms Holonomy.switch_around
 #print axioms Holonomy.vertical_product
+#print axioms Holonomy.multiple
+#print axioms Holonomy.hom_count
+#print axioms Holonomy.count_move
+#print axioms Holonomy.count_paths
+#print axioms Holonomy.count_simple
+#print axioms Holonomy.Recognizes.move
+#print axioms Holonomy.Recognizes.simple
+#print axioms Holonomy.Recognizes.join
+#print axioms Direct.filling_paths
+#print axioms Direct.recognize_trivial
+#print axioms Direct.recognize_factor
+#print axioms Direct.recognize_join
+#print axioms Direct.recognize_split
+#print axioms Direct.recognize_trace
+#print axioms Direct.recognize_presentation
+#print axioms Direct.count_formula
+#print axioms Direct.restricted_invariant
+#print axioms Direct.sharp_parts
+#print axioms Direct.restricted_curvature
+#print axioms Direct.lower_equality_iff
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2169 geometric declarations. The report is
+The same axiom check covers 2189 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1579,6 +1579,24 @@ of representation counts. [GroupRestrictions](../topology/ArborescentTopology/Gr
 and [RestrictedTriple](../topology/ArborescentTopology/RestrictedTriple.lean)
 exclude both an injected torus group and a hyperbolic triangle under
 the three properties above, without a finiteness hypothesis.
+
+**Detecting the lower equality by the cover group.**
+[RecognizeTrace](../topology/ArborescentTopology/RecognizeTrace.lean)
+proves that the three restrictions above hold for the standard cover
+exactly when the trace has only empty components and \((2,3,5)\)
+triples. [IntrinsicCounts](../topology/ArborescentTopology/IntrinsicCounts.lean)
+then proves, with \(G=\mathrm{SL}(2,5)\), that
+\[
+  \#\operatorname{Hom}(\pi_1 W,G)
+    = \#\operatorname{End}(G)^{\,\mathrm{LMO.connected}(z)}.
+\]
+[RepresentationCounts](../topology/ArborescentTopology/RepresentationCounts.lean)
+checks that the base is greater than one. This proves independence
+of all marked tensor presentations in this class, including the cases
+of infinite fundamental group. For a connected determinant-one diagram
+and a trace with the computed curvature, the lower equality
+\(\kappa=48\,\mathrm{LMO.connected}(z)\) is equivalent to the three
+group conditions. In this case every trace gives that same equality.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

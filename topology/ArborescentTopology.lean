@@ -466,3 +466,7 @@ import ArborescentTopology.RestrictedTriple
 import ArborescentTopology.RestrictedFrame
 import ArborescentTopology.FreeJoin
 import ArborescentTopology.VerticalProduct
+import ArborescentTopology.RepresentationCounts
+import ArborescentTopology.CoverRecursion
+import ArborescentTopology.RecognizeTrace
+import ArborescentTopology.IntrinsicCounts
