@@ -4265,6 +4265,47 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Brown.family_halves
 #print axioms Brown.family_caps
 #print axioms Brown.cap_transitions
+#print axioms Brown.transfer_flat
+#print axioms Brown.closed_labels
+#print axioms Brown.side_closed_of
+#print axioms Brown.on_side
+#print axioms Brown.at_seam
+#print axioms Brown.seam_embedding
+#print axioms Brown.disk_label
+#print axioms Brown.labels
+#print axioms Brown.one_step
+#print axioms Brown.first_region
+#print axioms Brown.Chain.prepend
+#print axioms Brown.Chain.comp
+#print axioms Brown.Chain.reverse
+#print axioms Brown.Chain.meet
+#print axioms Brown.Chain.marks
+#print axioms Brown.Labels.near
+#print axioms Brown.Labels.cross
+#print axioms Brown.Labels.relative
+#print axioms Brown.orient_hemi
+#print axioms Brown.orient_rim
+#print axioms Brown.orient_body
+#print axioms Brown.orient_equal
+#print axioms Brown.Labels.agree
+#print axioms Brown.Labels.continuous
+#print axioms Brown.Labels.injective
+#print axioms Brown.Labels.embedding
+#print axioms Brown.image_inside
+#print axioms Brown.Labels.near_sheet
+#print axioms Brown.Labels.near_one
+#print axioms Brown.Labels.near_both
+#print axioms Brown.Labels.open_inside
+#print axioms Brown.RoundCap.ends
+#print axioms Brown.orient_pair
+#print axioms Brown.Labels.marked
+#print axioms Brown.separated_straight
+#print axioms Brown.segment_connected
+#print axioms Brown.family_straight
+#print axioms Brown.diameter_unknotted
+#print axioms Brown.restored_unknot
+#print axioms Brown.family_unknot_half
+#print axioms Brown.family_prime_pair
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -73,6 +73,11 @@ still require paper arguments.
   these torus knots. The torus knot is defined by a homeomorphism of
   pairs with the explicit curve of winding numbers 3 and 5. The summands
   need no diagrams, and each summing sphere uses collared ball charts.
+* [SeriesPrime](../topology/ArborescentTopology/SeriesPrime.lean)
+  proves primeness of every Section 8 example. In every collared
+  decomposition into two balls, one of the two arcs is ambiently
+  isotopic to a diameter relative to the boundary of its ball.
+  The summands need no presentations.
 * [ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
   proves that \(24c(K)=5\kappa\) holds exactly for the signed sums
   of the extremal pretzels, including the empty sum. This uses all
@@ -186,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4257 geometric declarations. The report is
+The same axiom check covers 4298 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2018,8 +2023,8 @@ proves that capping this side gives a round three-sphere.
 then proves `Brown.family_round_summand`. In any decomposition
 of an example knot in collared ball charts, one summand has a standard
 double cover with total space the round three-sphere. Neither summand
-needs a Conway presentation. Concluding that an arbitrary such summand
-is unknotted still uses the Smith conjecture consequence in Section 8.
+needs a Conway presentation. The direct proof below proves primeness
+without the general Smith theorem cited in Section 8.
 
 [PairedZoom](../topology/ArborescentTopology/PairedZoom.lean) and
 [PairedCell](../topology/ArborescentTopology/PairedCell.lean)
@@ -2059,6 +2064,25 @@ the neighboring ball goes into a region missing the unknot.
 [TangleCaps](../topology/ArborescentTopology/TangleCaps.lean)
 provides the two unknot caps and their compatible collars for every
 example directly from the computed zero-curvature fillings.
+
+[ClosedLabels](../topology/ArborescentTopology/ClosedLabels.lean) and
+[DiskLabels](../topology/ArborescentTopology/DiskLabels.lean) use path
+transport on the summand ball to choose consistent homeomorphisms
+on its two closed patches. [DiskChain](../topology/ArborescentTopology/DiskChain.lean)
+controls overlaps by cancelling consecutive inverse exchanges.
+[DiskDevelopment](../topology/ArborescentTopology/DiskDevelopment.lean)
+and [DiskOpen](../topology/ArborescentTopology/DiskOpen.lean) assemble
+an embedding of the whole ball with open interior.
+[DiskMarks](../topology/ArborescentTopology/DiskMarks.lean) proves that
+the connected arc in this ball maps into a single capped unknot and
+is its entire preimage. [SeriesPrime](../topology/ArborescentTopology/SeriesPrime.lean)
+applies relative straightening to this embedding. For every \(0\le p\le n\)
+with \(n>0\), `Brown.family_straight` gives a boundary-fixing isotopy
+of one arc to the diameter. `family_unknot_half` gives an ambient
+unknot isotopy after restoring the standard cap. `family_prime_pair`
+allows arbitrary reparametrizations of both restored summands in
+`BallSum` and concludes that one is homeomorphic as a pair to the
+round unknot.
 
 [BallOccurrence](../topology/ArborescentTopology/BallOccurrence.lean)
 rules out any further summand with standard cover group
@@ -2615,7 +2639,7 @@ or splice evaluations to fix the Seifert scale.
 abstract surfaces and covering spaces with the diagrams, the topological
 surgery and invariant theorems cited above, reduction of arbitrary graph homology
 spheres to the product gluings above and the passage from a marked forest to a homeomorphism
-class. Section 8 still uses Jones invariance, unrestricted primeness
+class. Section 8 still uses Jones invariance
 and the span bound on minimum crossing number. The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
 
