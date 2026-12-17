@@ -406,3 +406,8 @@ import ArborescentTopology.VerticalTransport
 import ArborescentTopology.SimpleCuts
 import ArborescentTopology.SimpleClassification
 import ArborescentTopology.SphereCriterion
+import ArborescentTopology.AtOne
+import ArborescentTopology.Companions
+import ArborescentTopology.OrientedFirst
+import ArborescentTopology.JonesOneIff
+import ArborescentTopology.PlacedCriteria

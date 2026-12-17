@@ -1887,6 +1887,45 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Graph.tensor_sphere_iff
 #print axioms Graph.CutSystem.sphere_iff
 #print axioms Graph.ClosedTree.sphere_iff
+#print axioms Diagram.AtOne.slope_add
+#print axioms Diagram.AtOne.slope_times
+#print axioms Diagram.AtOne.total_times
+#print axioms Diagram.AtOne.slope_product
+#print axioms Diagram.AtOne.multiply
+#print axioms Diagram.AtOne.compose_constant
+#print axioms Diagram.AtOne.compose_tangent
+#print axioms Diagram.AtOne.close_constant
+#print axioms Diagram.AtOne.close_tangent
+#print axioms Diagram.AtOne.rotate_companion
+#print axioms Diagram.AtOne.translate_companion
+#print axioms Diagram.AtOne.join_companion
+#print axioms Diagram.AtOne.reverse_companion
+#print axioms Diagram.AtOne.signature_rotate
+#print axioms Diagram.AtOne.signature_join
+#print axioms Diagram.AtOne.signature_close
+#print axioms Diagram.AtOne.exchange
+#print axioms Diagram.AtOne.exchange_turn
+#print axioms Diagram.AtOne.distribute
+#print axioms Diagram.AtOne.transfer_left
+#print axioms Diagram.AtOne.transfer_right
+#print axioms Diagram.AtOne.constant_wiring
+#print axioms Diagram.AtOne.crossing_tangent
+#print axioms Diagram.AtOne.tangent_wiring
+#print axioms Diagram.AtOne.normalized_first
+#print axioms Diagram.AtOne.polynomial_first
+#print axioms Diagram.AtOne.single_shift
+#print axioms Diagram.AtOne.monomial_one
+#print axioms Diagram.AtOne.substitute_back
+#print axioms Diagram.AtOne.oriented_one
+#print axioms Diagram.AtOne.total_readT
+#print axioms Diagram.AtOne.single_of_one
+#print axioms Diagram.AtOne.jones_one_iff
+#print axioms Diagram.AtOne.one_invariant
+#print axioms Diagram.AtOne.one_sphere_iff
+#print axioms Diagram.AtOne.drawn_one_iff
+#print axioms Diagram.AtOne.marked_one_iff
+#print axioms Diagram.AtOne.marked_monomial_iff
+#print axioms Diagram.AtOne.moves_iff
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

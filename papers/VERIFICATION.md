@@ -2,13 +2,26 @@
 
 [Working draft](../output/pdf/jones-arborescent.pdf) · [Source](jones-arborescent.tex) · [Examples and PDF build](README.md)
 
-**Lean proves ambient unknot detection for every marked placement
-of two arbitrary Conway expressions whose normalized bracket equals 1.**
-The inputs allow sums at any depth. The conclusion is an isotopy of
-the round three-sphere to a great circle. The identification of the
-state sum with an ambient knot invariant, sharpness of the minimum
-crossing bound and the manifold statements of Theorems A–D still
-require paper arguments.
+**For every marked Conway presentation, Lean proves that the oriented
+state sum equals 1 if and only if the embedded link is ambiently isotopic
+to a great circle in the round three-sphere.** The expressions may have
+arbitrary depth. The identity test is independent of the presentation.
+General invariance of all coefficients, sharpness of the minimum
+crossing bound and parts of the manifold statements of Theorems A–D
+still require paper arguments.
+
+* [`Diagram.AtOne.jones_one_iff`](../topology/ArborescentTopology/JonesOneIff.lean)
+  proves both directions without a connectivity assumption. The parity
+  check forces a single cycle in the forward direction. In the converse,
+  simple connectivity of the cover forces a trivial reduction. The
+  bracket is then a signed monomial. [OrientedFirst](../topology/ArborescentTopology/OrientedFirst.lean)
+  proves that the oriented polynomial of a single cycle has value 1 and
+  derivative zero at 1, fixing the sign and exponent.
+* [`Diagram.AtOne.marked_one_iff`](../topology/ArborescentTopology/PlacedCriteria.lean)
+  works directly with the original expressions, arbitrary placements and
+  the writhe of the crossing diagram. `moves_iff` also proves that the
+  ambient unknot condition is equivalent to existence of a
+  `Raw.Moves.Circle` derivation.
 
 * [`Diagram.Presentation.detects`](../topology/ArborescentTopology/Presented.lean)
   starts with a connected subset of the round three-sphere and a Conway
@@ -106,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1879 geometric declarations. The report is
+The same axiom check covers 1918 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1063,11 +1076,11 @@ crossings. This uses a branch presentation as input.
 
 ### From diagrams to marked trees
 
-* Jones invariance under changes of diagram requires a further
-  argument. The detection result goes
-  from state-sum coefficients to isotopy. The converse in
-  `Moves.exact_result` starts with a move derivation, so it does not
-  provide invariance under arbitrary ambient isotopies.
+* `Diagram.AtOne.one_invariant` proves that the predicate “the oriented
+  polynomial equals 1” is invariant under ambient isotopy. The proof
+  uses the independently established topological characterization
+  above. Invariance of all coefficients for general pairs of isotopic
+  diagrams remains to be formalized.
 
 * `Assembly.main` constructs words for that data. It counts a unit shear
   as one crossing and a turn or residual half turn as zero. For any one

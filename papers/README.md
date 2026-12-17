@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 1879 geometric declarations. Run the scripts in this order
+and audits 1918 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -54,9 +54,12 @@ every placement, with no restriction on expression depth.
 [The oriented version](../topology/ArborescentTopology/Normalized.lean)
 uses the signed crossing count and the
 [state sum](../topology/ArborescentTopology/StateSum.lean) over
-smoothings in the three-sphere for a single cycle. The
-[converse](../Proofs/ConwayExact.lean) checks those moves on the full
-Laurent bracket. [The main theorem](../Proofs/ConwayMain.lean) derives
+smoothings in the three-sphere for a single cycle.
+[The exact criterion](../topology/ArborescentTopology/JonesOneIff.lean)
+proves that this polynomial equals 1 if and only if the knot is ambiently
+unknotted. [The converse for every marking](../topology/ArborescentTopology/PlacedCriteria.lean)
+uses the fundamental group of the standard branched cover and the
+value and derivative at 1. [The main theorem](../Proofs/ConwayMain.lean) derives
 the marked drawing, its bounds, the equality cases for the charged
 cost and the stability estimates directly from the input expressions.
 [The projection theorem](../topology/ArborescentTopology/Spherical.lean)
@@ -70,7 +73,9 @@ matrices and the marked-point translations. The Section 8
 [common moments and distinctness](../Proofs/ConwayFamilyJets.lean)
 and [span](../Proofs/ConwaySpan.lean) now hold for the oriented state sums
 of the [embedded family](../topology/ArborescentTopology/SeriesKnots.lean)
-for every positive integer.
+for every positive integer. [The splice torus](../topology/ArborescentTopology/SeriesIncompressible.lean)
+in each family cover injects on the full fundamental group. This proves
+nontriviality of all the embedded knots.
 
 For primitive arborescent tangle exteriors, the
 [Alexander coefficient](../topology/ArborescentTopology/AlexanderIndex.lean)
