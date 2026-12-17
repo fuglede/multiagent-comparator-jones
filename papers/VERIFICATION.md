@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4958 geometric declarations. The report is
+The same axiom check covers 5014 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1998,6 +1998,27 @@ such embeddings. The approximations are joined by finitely many
 replacements with the prescribed depth of nested neighborhoods.
 The vertex replacements may change crossings. Their effect on the
 two-component quotient remains to be proved.
+
+[GridHits](../topology/ArborescentTopology/GridHits.lean),
+[GridDoubles](../topology/ArborescentTopology/GridDoubles.lean) and
+[GridFibers](../topology/ArborescentTopology/GridFibers.lean) identify
+the projected double points by strict coordinate inequalities and
+prove the exact two-point fiber formula for each retained sublink.
+[GridVisits](../topology/ArborescentTopology/GridVisits.lean) computes
+their parameter values. [PairOrder](../topology/ArborescentTopology/PairOrder.lean)
+and [PairGauss](../topology/ArborescentTopology/PairGauss.lean) order
+the visits separately on each circle and include the free color of
+each circle without crossings. [GridNetwork](../topology/ArborescentTopology/GridNetwork.lean)
+uses the projected direction determinant and actual heights to
+construct the three networks. The individual knot readings agree
+with the cyclic networks used for the span theorem.
+[GaussSwitches](../topology/ArborescentTopology/GaussSwitches.lean)
+and [GridSwitches](../topology/ArborescentTopology/GridSwitches.lean)
+prove the alternating difference estimate for these networks under
+any list of crossing switches, with deletions on either component.
+[GridResolve](../topology/ArborescentTopology/GridResolve.lean)
+reduces changes of crossing assignments to single switches and gives
+the order bound when enough sites are already unresolved.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

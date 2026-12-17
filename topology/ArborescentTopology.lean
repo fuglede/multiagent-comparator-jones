@@ -1003,3 +1003,13 @@ import ArborescentTopology.MeshPieces
 import ArborescentTopology.GridRealize
 import ArborescentTopology.GridChains
 import ArborescentTopology.GridApproximation
+import ArborescentTopology.GridHits
+import ArborescentTopology.GridDoubles
+import ArborescentTopology.GridFibers
+import ArborescentTopology.GridVisits
+import ArborescentTopology.PairOrder
+import ArborescentTopology.PairGauss
+import ArborescentTopology.GridNetwork
+import ArborescentTopology.GaussSwitches
+import ArborescentTopology.GridSwitches
+import ArborescentTopology.GridResolve
