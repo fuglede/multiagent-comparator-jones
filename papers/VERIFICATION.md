@@ -180,7 +180,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3777 geometric declarations. The report is
+The same axiom check covers 3813 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2259,7 +2259,18 @@ do this for the remaining box.
 [QuarterPaths](../topology/ArborescentTopology/QuarterPaths.lean)
 and [PretzelSweep](../topology/ArborescentTopology/PretzelSweep.lean)
 prove that the embedded systems of strands agree under the change
-of axis. Reading off their words on both sides is a separate step.
+of axis. [WordSpan](../topology/ArborescentTopology/WordSpan.lean),
+[TwoPins](../topology/ArborescentTopology/TwoPins.lean) and
+[ReadSwing](../topology/ArborescentTopology/ReadSwing.lean)
+read a crossing from the strand order and relative heights on an interval.
+[ReadRoof](../topology/ArborescentTopology/ReadRoof.lean) checks the two
+negative crossings. [WingOrderTable](../topology/ArborescentTopology/WingOrderTable.lean),
+[WingOrders](../topology/ArborescentTopology/WingOrders.lean) and
+[OddSwings](../topology/ArborescentTopology/OddSwings.lean) verify
+the order and height conditions for both parametrizations of the
+other two twists. [ReadWings](../topology/ArborescentTopology/ReadWings.lean)
+identifies the tangles in the original coordinates with products
+of three and five positive crossing tiles, relative to their boundaries.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

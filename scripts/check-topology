@@ -3785,6 +3785,42 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Weave.new_corners
 #print axioms Weave.new_trace
 #print axioms Weave.swept_pair
+#print axioms Weave.axis_inj
+#print axioms Weave.axis_bounds
+#print axioms Weave.interval_of_lt
+#print axioms Weave.Interval.mem
+#print axioms Weave.Interval.stack
+#print axioms Weave.Span.mul
+#print axioms Weave.single_span
+#print axioms Weave.Span.full
+#print axioms Weave.duo_moving
+#print axioms Weave.duo_crossing
+#print axioms Weave.duo_start
+#print axioms Weave.duo_end
+#print axioms Weave.rankTwo_inj
+#print axioms Weave.duo_priority
+#print axioms Weave.Span.reorder
+#print axioms Weave.order_two
+#print axioms Weave.vertical_two
+#print axioms Weave.two_reference
+#print axioms Weave.Swing.two
+#print axioms Weave.Roof.root
+#print axioms Weave.Roof.first
+#print axioms Weave.Roof.second
+#print axioms Weave.Roof.ends
+#print axioms Weave.Roof.read
+#print axioms Weave.Wing.Table.turn
+#print axioms Weave.Wing.Table.add
+#print axioms Weave.Wing.Table.div
+#print axioms Weave.Wing.offset_pos
+#print axioms Weave.Wing.base_table
+#print axioms Weave.Wing.clock_order_table
+#print axioms Weave.Wing.track_table
+#print axioms Weave.Wing.pair_table
+#print axioms Weave.Wing.Matches.swing
+#print axioms Weave.Wing.Matches.read
+#print axioms Weave.Wing.ends
+#print axioms Weave.Wing.read
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -800,3 +800,11 @@ import ArborescentTopology.RoofRays
 import ArborescentTopology.RoofMatch
 import ArborescentTopology.QuarterPaths
 import ArborescentTopology.PretzelSweep
+import ArborescentTopology.WordSpan
+import ArborescentTopology.TwoPins
+import ArborescentTopology.ReadSwing
+import ArborescentTopology.ReadRoof
+import ArborescentTopology.WingOrderTable
+import ArborescentTopology.WingOrders
+import ArborescentTopology.OddSwings
+import ArborescentTopology.ReadWings
