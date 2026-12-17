@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5596 geometric declarations. The report is
+The same axiom check covers 5660 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2256,6 +2256,28 @@ For knots, `PairedCables.polynomial` reduces the comparison to
 constructing the two clasp resolutions and the paths between them
 with those readings. Establishing these data for arbitrary ambient
 isotopies in the three-sphere remains open.
+
+[MeshBlocks](../topology/ArborescentTopology/MeshBlocks.lean),
+[MeshTails](../topology/ArborescentTopology/MeshTails.lean)
+and [MeshHeads](../topology/ArborescentTopology/MeshHeads.lean)
+allow each sampled vertex to be replaced by a nonempty block of
+successive vertices. [MeshRefine](../topology/ArborescentTopology/MeshRefine.lean)
+and [MeshRefineHits](../topology/ArborescentTopology/MeshRefineHits.lean)
+prove that no new crossing is introduced when different blocks remain
+separated in each coordinate and short rows run towards the next block.
+[MeshRefineNames](../topology/ArborescentTopology/MeshRefineNames.lean),
+[MeshRefineOrder](../topology/ArborescentTopology/MeshRefineOrder.lean)
+and [MeshRefineMove](../topology/ArborescentTopology/MeshRefineMove.lean)
+identify the signed readings of both components and the whole pair.
+
+[MeshTies](../topology/ArborescentTopology/MeshTies.lean)
+and [MeshSpread](../topology/ArborescentTopology/MeshSpread.lean)
+construct such blocks in any neighborhood of the repeated vertices.
+[MeshRound](../topology/ArborescentTopology/MeshRound.lean) and
+[MeshReading](../topology/ArborescentTopology/MeshReading.lean)
+prove that for a continuous endpoint it suffices to realize the
+prescribed reading to arbitrary accuracy on an unbounded set of
+mesh sizes. The proof fills all the gaps between mesh sizes.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
