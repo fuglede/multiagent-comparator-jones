@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4893 geometric declarations. The report is
+The same axiom check covers 4958 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1978,6 +1978,26 @@ and [GridControl](../topology/ArborescentTopology/GridControl.lean)
 prove the same control in three-space for entire rectangular boxes
 between perturbed samples of adjacent points, uniformly for all
 sufficiently fine meshes.
+
+[GenericSamples](../topology/ArborescentTopology/GenericSamples.lean)
+chooses points with all three coordinates separately injective.
+[GridSteps](../topology/ArborescentTopology/GridSteps.lean) and
+[GridPaths](../topology/ArborescentTopology/GridPaths.lean) connect
+any sufficiently close samples of the two ends of an isotopy by changing
+one vertex at a time. [GridRoute](../topology/ArborescentTopology/GridRoute.lean)
+joins each consecutive pair by a horizontal and a vertical run in
+projection, adjusting depth near their common corner.
+[GridIntersection](../topology/ArborescentTopology/GridIntersection.lean),
+[MeshPieces](../topology/ArborescentTopology/MeshPieces.lean) and
+[GridRealize](../topology/ArborescentTopology/GridRealize.lean) prove
+that this gives a closed embedding of the two source circles into
+three-space. [GridChains](../topology/ArborescentTopology/GridChains.lean)
+and [GridApproximation](../topology/ArborescentTopology/GridApproximation.lean)
+prove uniform approximation of both ends of any continuous family of
+such embeddings. The approximations are joined by finitely many
+replacements with the prescribed depth of nested neighborhoods.
+The vertex replacements may change crossings. Their effect on the
+two-component quotient remains to be proved.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

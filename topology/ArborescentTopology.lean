@@ -994,3 +994,12 @@ import ArborescentTopology.CircleMesh
 import ArborescentTopology.CyclicWindows
 import ArborescentTopology.MotionShells
 import ArborescentTopology.GridControl
+import ArborescentTopology.GenericSamples
+import ArborescentTopology.GridSteps
+import ArborescentTopology.GridPaths
+import ArborescentTopology.GridRoute
+import ArborescentTopology.GridIntersection
+import ArborescentTopology.MeshPieces
+import ArborescentTopology.GridRealize
+import ArborescentTopology.GridChains
+import ArborescentTopology.GridApproximation
