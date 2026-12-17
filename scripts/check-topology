@@ -4055,6 +4055,18 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Brown.pair_glue
 #print axioms Brown.schoenflies
 #print axioms Brown.round_irreducible
+#print axioms Holonomy.label_cosets
+#print axioms Holonomy.simple_primitive
+#print axioms Holonomy.local_integral
+#print axioms Holonomy.projected_labels
+#print axioms Holonomy.restrict_periods
+#print axioms Holonomy.root_phase
+#print axioms Holonomy.residual_phase
+#print axioms Holonomy.real_lift
+#print axioms Holonomy.torus_lift
+#print axioms Brown.Side.extension
+#print axioms Brown.Side.planar
+#print axioms Brown.family_planar
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

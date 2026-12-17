@@ -851,3 +851,8 @@ import ArborescentTopology.WallSides
 import ArborescentTopology.SplitSphere
 import ArborescentTopology.EnclosedSide
 import ArborescentTopology.Schoenflies
+import ArborescentTopology.SubgroupLabel
+import ArborescentTopology.RestrictPeriods
+import ArborescentTopology.SeamLog
+import ArborescentTopology.SideLift
+import ArborescentTopology.SeriesSide

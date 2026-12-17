@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4047 geometric declarations. The report is
+The same axiom check covers 4059 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1841,6 +1841,19 @@ Proving this last embedding for the examples remains open.
 the full bicollared sphere theorem in the round three-sphere, carrying
 the equatorial sphere to the given one by an ambient homeomorphism
 with the prescribed boundary parametrization.
+
+[SubgroupLabel](../topology/ArborescentTopology/SubgroupLabel.lean)
+and [RestrictPeriods](../topology/ArborescentTopology/RestrictPeriods.lean)
+show that all additive periods on a fundamental-group injective subspace
+become exact when restricted to a simply connected side. They compare
+transport along short paths in the two subspaces. No local connectivity
+is needed for their intersection. [SeamLog](../topology/ArborescentTopology/SeamLog.lean)
+gives real lifts of both torus coordinates.
+[SideLift](../topology/ArborescentTopology/SideLift.lean) and
+[SeriesSide](../topology/ArborescentTopology/SeriesSide.lean)
+apply this to the actual splice torus of each example. Its intersection
+with the simply connected side lifts to a compact subset of the plane
+on which the quotient to the torus is injective.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)
