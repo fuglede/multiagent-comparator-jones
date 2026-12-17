@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4319 geometric declarations. The report is
+The same axiom check covers 4374 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1781,6 +1781,23 @@ applies this to the traversal of a spherical projection. For \(p=n\)
 it gives \(7n+6\le c\) for any projection reading the computed
 polynomial. Applying it to a minimum projection still requires
 transport of the two nonzero end coefficients.
+
+[LabelRules](../topology/ArborescentTopology/LabelRules.lean) and
+[LabelCounts](../topology/ArborescentTopology/LabelCounts.lean) compare
+continuous binary labelings across closed seams. A space partitioned
+into \(m\) compact connected pieces has exactly \(2^m\) such labelings.
+[PuncturedStrands](../topology/ArborescentTopology/PuncturedStrands.lean)
+cuts each crossing at the two distinct points above it and imposes
+the smoothing constraints at the strand ends. [TraversalGaps](../topology/ArborescentTopology/TraversalGaps.lean)
+and [LabeledGaps](../topology/ArborescentTopology/LabeledGaps.lean)
+identify the intervals of the parametrized knot and show that their
+binary labels are exactly the continuous labels on the cut knot.
+[CrossingNames](../topology/ArborescentTopology/CrossingNames.lean) and
+[TraversalTips](../topology/ArborescentTopology/TraversalTips.lean)
+align strand ends with incoming and outgoing visits, allowing both
+traversal directions on each strand and either height order.
+[CircuitLabels](../topology/ArborescentTopology/CircuitLabels.lean)
+constructs the bijection with labels on the smoothing circuits.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
