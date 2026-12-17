@@ -2370,6 +2370,31 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.Contains235.group
 #print axioms Direct.occurs_of_spherical
 #print axioms Direct.occurs_iff
+#print axioms Holonomy.FreeJoin.perfect
+#print axioms Direct.knot_counts
+#print axioms Direct.KnotCounts.unique
+#print axioms Direct.KnotCounts.move
+#print axioms Direct.KnotCounts.detect
+#print axioms Direct.KnotCounts.empty
+#print axioms Direct.KnotCounts.single
+#print axioms Direct.cut_presentations
+#print axioms Direct.cut_join
+#print axioms Direct.KnotCounts.add
+#print axioms Direct.KnotCounts.split
+#print axioms Direct.trim_counts
+#print axioms Direct.spherical_le
+#print axioms Direct.no_strip
+#print axioms Direct.FullCut.combine
+#print axioms Direct.FullCut.keep
+#print axioms Direct.FullCut.drop
+#print axioms Direct.full_cut
+#print axioms Direct.full_replacement
+#print axioms Direct.KnotCounts.nonnegative
+#print axioms Direct.KnotCounts.criterion
+#print axioms Direct.KnotCounts.unit
+#print axioms Direct.trim_maximal
+#print axioms Direct.complete_stability
+#print axioms Direct.finite_clean
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

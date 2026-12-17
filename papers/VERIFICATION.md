@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2362 geometric declarations. The report is
+The same axiom check covers 2387 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1689,6 +1689,18 @@ and only if this second count is positive. Allowing nonpresented
 intermediate tangles gives the same occurrence test. This matches
 component groups up to isomorphism and does not assert uniqueness
 of the knot types from their groups.
+
+**Removing every signed factor.** [KnotCounts](../topology/ArborescentTopology/KnotCounts.lean)
+and [CutCounts](../topology/ArborescentTopology/CutCounts.lean) prove
+that both counts add across presented cuts. Replacing a signed pretzel
+by an unknot subtracts one from each count. [AllSigned](../topology/ArborescentTopology/AllSigned.lean)
+selects all spherical triples by their denominators. In
+[FullStability](../topology/ArborescentTopology/FullStability.lean),
+`complete_stability` constructs a determinant-one remainder with both
+deficit bounds and the exact residual component count. No iterated
+collared cut exposes a signed pretzel in the remainder. For every
+presentation of that remainder, \(28c(J)\le 5\kappa(J)\).
+The number removed is maximal among matching trees of presented cuts.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

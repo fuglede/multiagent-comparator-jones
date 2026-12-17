@@ -515,3 +515,8 @@ import ArborescentTopology.TraceFactors
 import ArborescentTopology.TraceCounts
 import ArborescentTopology.SingleFive
 import ArborescentTopology.SignedOccurrence
+import ArborescentTopology.ProductPerfect
+import ArborescentTopology.KnotCounts
+import ArborescentTopology.CutCounts
+import ArborescentTopology.AllSigned
+import ArborescentTopology.FullStability
