@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3037 geometric declarations. The report is
+The same axiom check covers 3084 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1954,6 +1954,17 @@ an open strand between crossings. As a special case,
 [Jordan](../topology/ArborescentTopology/Jordan.lean) proves that a
 topological circle separates the sphere into two connected open sets
 with the entire curve as their common frontier.
+
+[AxesFrame](../topology/ArborescentTopology/AxesFrame.lean) and
+[OrientedFrame](../topology/ArborescentTopology/OrientedFrame.lean)
+place the upper and lower strands on the horizontal and vertical axes
+of a local plane chart, with each coordinate increasing along the knot.
+[FrameNeighborhood](../topology/ArborescentTopology/FrameNeighborhood.lean)
+excludes all other strands on a sufficiently small square.
+[Sectors](../topology/ArborescentTopology/Sectors.lean) and
+[SectorPairs](../topology/ArborescentTopology/SectorPairs.lean) identify
+the two incident regions on each half-axis. Adjacent sectors belong to
+distinct regions. Opposite sectors may belong to the same region.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

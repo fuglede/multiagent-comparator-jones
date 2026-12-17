@@ -647,3 +647,13 @@ import ArborescentTopology.CutCurve
 import ArborescentTopology.TwoSides
 import ArborescentTopology.Jordan
 import ArborescentTopology.ProjectionSides
+import ArborescentTopology.LocalInverse
+import ArborescentTopology.ProjectionSheet
+import ArborescentTopology.OrientPass
+import ArborescentTopology.AxesFrame
+import ArborescentTopology.OrientedFrame
+import ArborescentTopology.FrameNeighborhood
+import ArborescentTopology.Sectors
+import ArborescentTopology.RegularPoint
+import ArborescentTopology.SectorRooms
+import ArborescentTopology.SectorPairs
