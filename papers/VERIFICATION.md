@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5089 geometric declarations. The report is
+The same axiom check covers 5136 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2043,6 +2043,20 @@ nested neighborhoods and under an adjacent planar exchange. The end
 condition asks for arbitrarily close samples reading the prescribed
 diagram up to moves and local knots. These hypotheses remain open in
 general.
+
+[GridAttachments](../topology/ArborescentTopology/GridAttachments.lean)
+shows that for an exchange, adjusting the signs at the attaching ends
+of rows or columns changes only crossings with a common point of the
+three prescribed neighborhoods. [GaussReverse](../topology/ArborescentTopology/GaussReverse.lean)
+reverses both component traversals. [GridRotation](../topology/ArborescentTopology/GridRotation.lean),
+[TurnVisits](../topology/ArborescentTopology/TurnVisits.lean) and
+[TurnNetwork](../topology/ArborescentTopology/TurnNetwork.lean)
+prove that a quarter-turn combined with this reversal interchanges
+the row and column conventions, including the adjusted signs.
+[ColumnRule](../topology/ArborescentTopology/ColumnRule.lean)
+reduces the planar assertion to the local switch rule and a single
+diagram identity for two adjacent columns with the adjusted signs.
+The latter identity still needs a derivation by diagram moves.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
