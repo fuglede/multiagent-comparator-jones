@@ -6074,6 +6074,45 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.Model.Ribbon.Places.keep
 #print axioms Screen.Bracket.Model.Ribbon.Places.diag_marks
 #print axioms Screen.Bracket.Model.Ribbon.Places.part
+#print axioms Screen.Bracket.Model.Ribbon.chain_first
+#print axioms Screen.Bracket.Model.Ribbon.closure_weight
+#print axioms Screen.Bracket.Model.Ribbon.first_weight
+#print axioms Screen.Bracket.Model.Ribbon.draw_next
+#print axioms Screen.Bracket.Model.Ribbon.draw_total
+#print axioms Screen.Bracket.Model.Ribbon.Route.covered
+#print axioms Screen.Bracket.Model.Ribbon.Route.on_row
+#print axioms Screen.Bracket.Model.Ribbon.Route.returning
+#print axioms Screen.Bracket.Model.Ribbon.before_pick
+#print axioms Screen.Bracket.Model.Ribbon.before_full
+#print axioms Screen.Bracket.Model.Ribbon.Route.enter_all
+#print axioms Screen.Bracket.Model.Ribbon.around
+#print axioms Screen.Bracket.Model.Ribbon.owner_at
+#print axioms Screen.Bracket.Model.Ribbon.Places.unique_time
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.surjective
+#print axioms Screen.Bracket.Model.Ribbon.Places.compare
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.step
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.edges
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.trace
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.evaluate
+#print axioms Screen.Bracket.Model.Ribbon.weight_square
+#print axioms Screen.Bracket.Model.Ribbon.weight_original
+#print axioms Screen.Bracket.Model.Ribbon.entering_color
+#print axioms Screen.Bracket.Model.Ribbon.leaving_color
+#print axioms Screen.Bracket.Model.Ribbon.row_weight
+#print axioms Screen.Bracket.Model.Ribbon.all_weights
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.total
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.value
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.evaluates
+#print axioms Screen.Bracket.Model.Ribbon.at_retained
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.hit
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.skip
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.reach_first
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.from_row
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.reach_next
+#print axioms Screen.Bracket.Model.Ribbon.InOrder.runs
+#print axioms Screen.Bracket.Model.Ribbon.WithClasp.reads
+#print axioms Screen.Bracket.Model.Ribbon.TubeDrawings.at
+#print axioms Screen.Bracket.Model.Ribbon.TubeDrawings.bands
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

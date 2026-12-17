@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6066 geometric declarations. The report is
+The same axiom check covers 6105 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2482,6 +2482,27 @@ show that deleting one component leaves exactly one diagonal crossing
 per original crossing. Given its sign and cyclic order, the remaining
 diagram reads the original circuit, including when its direction
 is reversed.
+
+[CableRowSum](../topology/ArborescentTopology/CableRowSum.lean)
+expands an arbitrary row of half twists into a sum over the colors
+between them. [CableRoute](../topology/ArborescentTopology/CableRoute.lean)
+allows the original circuit to have no crossings.
+[CableVisits](../topology/ArborescentTopology/CableVisits.lean),
+[CableEdges](../topology/ArborescentTopology/CableEdges.lean)
+and [CableTrace](../topology/ArborescentTopology/CableTrace.lean)
+name every edge using two encounters at each original visit and one
+at each twist. The two sides of the cable have opposite orientations.
+[CableSquare](../topology/ArborescentTopology/CableSquare.lean)
+and [CableTwistWeights](../topology/ArborescentTopology/CableTwistWeights.lean)
+identify the four factors per crossing and the remaining factors per twist.
+[CableValue](../topology/ArborescentTopology/CableValue.lean)
+then proves equality with the band closure sum.
+[CableRestrict](../topology/ArborescentTopology/CableRestrict.lean)
+deduces both individual component orders from the combined order.
+[CableCriterion](../topology/ArborescentTopology/CableCriterion.lean)
+therefore reduces the required drawings to their geometry, signs
+and order. No network identity or Reidemeister sequence is needed
+as an input to `TubeDrawings.bands`.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
