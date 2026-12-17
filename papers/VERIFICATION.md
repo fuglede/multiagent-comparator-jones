@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6616 geometric declarations. The report is
+The same axiom check covers 6666 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2664,6 +2664,18 @@ proves that any replacement preserving the marked diagram and agreeing off the s
 checks the double points after inserting the star.
 [BendAll](../topology/ArborescentTopology/BendAll.lean)
 proves `Bend.based`, giving simultaneous straight coordinate germs at every crossing and a free diagonal germ while preserving the ambient knot. Regularity of the intervening edges remains to be proved.
+
+[TrailRoute](../topology/ArborescentTopology/TrailRoute.lean)
+describes simple arcs with one-sided diagonal linear germs.
+[TrailTrim](../topology/ArborescentTopology/TrailTrim.lean)
+removes loops at the last intersection along a new segment.
+[TrailOpen](../topology/ArborescentTopology/TrailOpen.lean)
+and [TrailGate](../topology/ArborescentTopology/TrailGate.lean)
+connect two boundary points through an open region with specified approach half-planes and a connected interior path.
+[TrailCorner](../topology/ArborescentTopology/TrailCorner.lean)
+excludes immediate reversals by injectivity.
+[TrailBridge](../topology/ArborescentTopology/TrailBridge.lean)
+gives a connecting arc on any prescribed nondegenerate interval, with a strictly monotone coordinate at each corner and compatible directions at the ends.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

@@ -1361,3 +1361,13 @@ import ArborescentTopology.BendGerm
 import ArborescentTopology.BendSite
 import ArborescentTopology.BendCross
 import ArborescentTopology.BendAll
+import ArborescentTopology.TrailLink
+import ArborescentTopology.TrailRoute
+import ArborescentTopology.TrailAppend
+import ArborescentTopology.TrailTrim
+import ArborescentTopology.TrailOpen
+import ArborescentTopology.TrailGate
+import ArborescentTopology.TrailCross
+import ArborescentTopology.TrailCorner
+import ArborescentTopology.TrailScale
+import ArborescentTopology.TrailBridge
