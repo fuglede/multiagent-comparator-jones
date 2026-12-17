@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5811 geometric declarations. The report is
+The same axiom check covers 5865 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2351,6 +2351,35 @@ both orientations. In [AmbientQuotient](../topology/ArborescentTopology/AmbientQ
 the quotient agrees for either the given orientations or the orientation
 obtained by reversing one component. The choice holds simultaneously
 at all nonzero arguments, with denominators cleared.
+
+[RibbonStrip](../topology/ArborescentTopology/RibbonStrip.lean)
+and [RibbonCross](../topology/ArborescentTopology/RibbonCross.lean)
+compute the two contractions of a crossing of oppositely oriented
+parallels. There are four ordinary crossings in this block.
+[RibbonSum](../topology/ArborescentTopology/RibbonSum.lean),
+[RibbonTile](../topology/ArborescentTopology/RibbonTile.lean),
+[RibbonInput](../topology/ArborescentTopology/RibbonInput.lean)
+and [RibbonStep](../topology/ArborescentTopology/RibbonStep.lean)
+remove one passage at a time in the full coloring sum, allowing
+the other passage through the same crossing to occur anywhere
+else in the circuit. [RibbonCircuit](../topology/ArborescentTopology/RibbonCircuit.lean)
+and [RibbonCut](../topology/ArborescentTopology/RibbonCut.lean)
+propagate the cap from a cut until the circuit is exhausted.
+
+[RibbonNames](../topology/ArborescentTopology/RibbonNames.lean)
+and [RibbonNetwork](../topology/ArborescentTopology/RibbonNetwork.lean)
+identify this contraction with the sum for an explicit list of signed
+gates. [RibbonEnds](../topology/ArborescentTopology/RibbonEnds.lean)
+and [RibbonTurn](../topology/ArborescentTopology/RibbonTurn.lean)
+prove that smoothing the distinguished crossing gives the circle
+value, even with arbitrary additional half twists. This includes
+the crossing-free starting diagram.
+[RibbonRecover](../topology/ArborescentTopology/RibbonRecover.lean)
+and [RibbonProjection](../topology/ArborescentTopology/RibbonProjection.lean)
+construct the band networks from any spherical knot projection
+and recover the knot polynomial given compatible drawings and
+deformations of both closures. Their geometric realization and
+transport through arbitrary ambient isotopies remain to be proved.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
