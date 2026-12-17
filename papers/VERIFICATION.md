@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1261 geometric declarations. The report is
+The same axiom check covers 1298 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1138,7 +1138,18 @@ gives the resulting identity for the deck action of an actual sum. Write
 `G(k) = 1 + … + X^(|k|−1)` and `P(k)` for the characteristic polynomial
 at winding `k`. The two sides satisfy
 `G(nb) G(na) P(n) = G(n) G(nab) P_left(nb) P_right(na)`.
-The normalization and coefficient comparison remain to be checked.
+[AlexanderNormalization](../topology/ArborescentTopology/AlexanderNormalization.lean)
+proves that the polynomial has even degree, is reciprocal and takes value
+one at one. [AlexanderAssembly](../topology/ArborescentTopology/AlexanderAssembly.lean)
+computes its first two formal derivatives for all nonzero windings.
+[AlexanderJet](../topology/ArborescentTopology/AlexanderJet.lean)
+compares them with the first-order Jones column. Here the polynomial
+is defined from the meridian acting on the dual of the abelianized
+commutator subgroup. [SymmetricDelta](../topology/ArborescentTopology/SymmetricDelta.lean)
+centres it by the monomial of half its degree and checks the symmetry
+under inversion. [AlexanderInvariance](../topology/ArborescentTopology/AlexanderInvariance.lean)
+proves independence of all the choices, even for homeomorphic exterior
+spaces with unrelated boundary markings.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

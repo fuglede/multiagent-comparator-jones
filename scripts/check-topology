@@ -1269,6 +1269,43 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Alexander.series_identity
 #print axioms Alexander.series_cancel
 #print axioms Alexander.sum_polynomial
+#print axioms Alexander.first_mul
+#print axioms Alexander.second_mul
+#print axioms Alexander.degree_mul
+#print axioms Alexander.Centred.ne
+#print axioms Alexander.Centred.one
+#print axioms Alexander.Centred.mul
+#print axioms Alexander.Centred.cancel
+#print axioms Alexander.difference_reverse
+#print axioms Alexander.series_reverse
+#print axioms Alexander.series_degree
+#print axioms Alexander.series_derivatives
+#print axioms Alexander.series_jet
+#print axioms Alexander.Normalized.one
+#print axioms Alexander.even_cross
+#print axioms Alexander.sum_value
+#print axioms Alexander.sum_parity
+#print axioms Alexander.normalized_sum
+#print axioms Alexander.horizontal
+#print axioms Alexander.Measures.marked
+#print axioms Alexander.Measures.move
+#print axioms Alexander.Measures.sum
+#print axioms Alexander.amount_sum
+#print axioms Alexander.measured
+#print axioms Alexander.jet
+#print axioms Alexander.real_one
+#print axioms Alexander.Normalized.degree
+#print axioms Alexander.Normalized.symmetric_one
+#print axioms Alexander.Normalized.symmetric_inv
+#print axioms Alexander.Normalized.real_derivatives
+#print axioms Alexander.normalized_delta
+#print axioms Alexander.inverse_matrix
+#print axioms Alexander.inverse_polynomial
+#print axioms Alexander.change_sign
+#print axioms Alexander.exterior_order
+#print axioms Alexander.invariant
+#print axioms Alexander.polynomial
+#print axioms Alexander.delta
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

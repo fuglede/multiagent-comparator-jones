@@ -285,3 +285,10 @@ import ArborescentTopology.ExactPolynomial
 import ArborescentTopology.ShiftPolynomial
 import ArborescentTopology.SewnPolynomial
 import ArborescentTopology.SumPolynomial
+import ArborescentTopology.CentredJet
+import ArborescentTopology.SeriesJet
+import ArborescentTopology.AlexanderNormalization
+import ArborescentTopology.AlexanderAssembly
+import ArborescentTopology.AlexanderJet
+import ArborescentTopology.SymmetricDelta
+import ArborescentTopology.AlexanderInvariance
