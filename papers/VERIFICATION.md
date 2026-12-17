@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5477 geometric declarations. The report is
+The same axiom check covers 5503 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2188,6 +2188,20 @@ prove the exchange simultaneously for all interior resolutions,
 including row exchanges by rotation. The comparison for actual
 heights uses the comparison for switches in the larger set at the
 same number of unresolved sites.
+
+[WindowTrace](../topology/ArborescentTopology/WindowTrace.lean)
+composes the exchanges inside a box.
+[WindowSlide](../topology/ArborescentTopology/WindowSlide.lean),
+[WindowNeighbor](../topology/ArborescentTopology/WindowNeighbor.lean)
+and [WindowPacking](../topology/ArborescentTopology/WindowPacking.lean)
+move a line just below its next larger neighbor in the interval.
+[WindowGather](../topology/ArborescentTopology/WindowGather.lean)
+packs the interval into consecutive rows and consecutive columns
+by induction, with no changes of order inside the interval.
+[WindowCarry](../topology/ArborescentTopology/WindowCarry.lean)
+carries both resolutions of an additional crossing through the
+packing. Its reduction uses a comparison at one more unresolved site
+on a larger interval and local cancellation for the gathered arc.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

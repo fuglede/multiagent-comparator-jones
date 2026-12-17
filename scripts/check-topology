@@ -5485,6 +5485,32 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Along.exchangeY
 #print axioms Screen.Sampling.Along.exchange
 #print axioms Screen.Sampling.ExteriorPass.order
+#print axioms Screen.Sampling.Confined.trans
+#print axioms Screen.Sampling.InBox.refl
+#print axioms Screen.Sampling.TraceIn.ends
+#print axioms Screen.Sampling.TraceIn.fixed
+#print axioms Screen.Sampling.TraceIn.order
+#print axioms Screen.Sampling.TraceIn.compare
+#print axioms Screen.Sampling.InBox.adjust
+#print axioms Screen.Sampling.NextInside.adjust
+#print axioms Screen.Sampling.NextInside.slide
+#print axioms Screen.Sampling.Packed.fixed
+#print axioms Screen.Sampling.Packed.insert
+#print axioms Screen.Sampling.gap_before
+#print axioms Screen.Sampling.NextInside.close
+#print axioms Screen.Sampling.Packed.transfer
+#print axioms Screen.Sampling.UpperBlock.remove
+#print axioms Screen.Sampling.UpperBlock.successor
+#print axioms Screen.Sampling.UpperBlock.transport
+#print axioms Screen.Sampling.UpperBlock.extend
+#print axioms Screen.Sampling.UpperBlock.gather
+#print axioms Screen.Sampling.InBox.gather
+#print axioms Screen.Sampling.InBox.both
+#print axioms Screen.Sampling.BoxControl.gather
+#print axioms Screen.Sampling.split_cube
+#print axioms Screen.Sampling.carry_cube
+#print axioms Screen.Sampling.Sealed.switch
+#print axioms Screen.Sampling.Sealed.reduce
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

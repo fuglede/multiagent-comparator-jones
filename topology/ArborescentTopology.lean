@@ -1095,3 +1095,9 @@ import ArborescentTopology.WindowHeights
 import ArborescentTopology.WindowColumns
 import ArborescentTopology.WindowTurn
 import ArborescentTopology.WindowExchange
+import ArborescentTopology.WindowTrace
+import ArborescentTopology.WindowSlide
+import ArborescentTopology.WindowNeighbor
+import ArborescentTopology.WindowPacking
+import ArborescentTopology.WindowGather
+import ArborescentTopology.WindowCarry
