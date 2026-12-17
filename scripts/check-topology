@@ -6717,6 +6717,44 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Trail.Active.transfer
 #print axioms Screen.Trail.Active.speed
 #print axioms Screen.Trail.Edge.regular
+#print axioms Screen.Trail.direction
+#print axioms Screen.Trail.near_linear
+#print axioms Screen.Trail.collar
+#print axioms Screen.Trail.Advance.trans
+#print axioms Screen.Trail.stay
+#print axioms Screen.Trail.gap
+#print axioms Screen.Trail.sweep
+#print axioms Screen.Trail.circuit
+#print axioms Screen.Trail.limit_cont
+#print axioms Screen.Trail.limit_near
+#print axioms Screen.Trail.constant_heights
+#print axioms Screen.Trail.levelled
+#print axioms Screen.Trail.cut
+#print axioms Screen.Trail.Cut.injective
+#print axioms Screen.Trail.Cut.next
+#print axioms Screen.Trail.Cut.fiber
+#print axioms Screen.Trail.Levelled.local
+#print axioms Screen.Trail.Cut.crossing
+#print axioms Screen.Trail.Cut.run
+#print axioms Screen.Trail.shift_rise
+#print axioms Screen.Trail.shift_fast
+#print axioms Screen.Trail.Cut.regular
+#print axioms Screen.Trail.rotate_range
+#print axioms Screen.Trail.regularization
+#print axioms Screen.Projection.invariant
+#print axioms Screen.Projection.represents
+#print axioms Screen.HasJones.motion
+#print axioms Screen.HasJones.unique
+#print axioms Screen.HasJones.coefficients
+#print axioms Screen.HasProjection.jones
+#print axioms Screen.HasJones.span
+#print axioms Screen.conway_jones
+#print axioms Screen.coefficient_invariant
+#print axioms Screen.span_bound
+#print axioms Screen.family_jones
+#print axioms Screen.family_distinct
+#print axioms Screen.family_lower
+#print axioms Screen.family_crossings
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

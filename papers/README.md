@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 6709 geometric declarations. Run the scripts in this order
+and audits 6747 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -78,7 +78,12 @@ matrices and the marked-point translations. The Section 8
 [common moments and distinctness](../Proofs/ConwayFamilyJets.lean)
 and [span](../Proofs/ConwaySpan.lean) now hold for the oriented state sums
 of the [embedded family](../topology/ArborescentTopology/SeriesKnots.lean)
-for every positive integer. [The splice torus](../topology/ArborescentTopology/SeriesIncompressible.lean)
+for every positive integer.
+[The projection comparison](../topology/ArborescentTopology/AmbientJones.lean)
+proves invariance of all the Jones coefficients for ambiently isotopic
+projected circles. [The family bound](../topology/ArborescentTopology/ConwayJones.lean)
+gives \(7n+6\le c(K_{n,n})\le11(n+1)\) over the entire ambient isotopy
+class. [The splice torus](../topology/ArborescentTopology/SeriesIncompressible.lean)
 in each family cover injects on the full fundamental group. This proves
 nontriviality of all the embedded knots. [The primeness proof](../topology/ArborescentTopology/SeriesPrime.lean)
 straightens one of the two arcs relative to the boundary in every
@@ -96,8 +101,7 @@ gives the curvature correction for a cut between two such diagrams
 without assuming a surgery formula.
 
 [The proof map](VERIFICATION.md) gives the precise remaining gaps.
-Theorems A through D still rely on paper arguments about the Jones
-invariant of the embedded knot, the splice formula for arbitrary
+Theorems A through D still rely on paper arguments about the splice formula for arbitrary
 tangles, realization of graph manifolds and the LMO invariant.
 
 The following three checks need only the Python standard library.

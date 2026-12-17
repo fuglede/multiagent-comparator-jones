@@ -61,8 +61,11 @@ One of these knots has Jones span \(7n+6\), so the linear
 growth in the crossing bound is necessary even for prime knots.
 The [common jets and distinctness](Proofs/ConwayFamilyJets.lean)
 and [exact span](Proofs/ConwaySpan.lean) are proved in Lean for all
-positive \(n\) in the framed polynomial model. Primeness and the
-identification of the oriented knot normalization are paper arguments.
+positive \(n\) in the framed polynomial model. The geometric proofs
+establish [primeness](topology/ArborescentTopology/SeriesPrime.lean),
+the [oriented normalization](topology/ArborescentTopology/SeriesKnots.lean)
+and [\(7n+6\le c(K_{n,n})\le11(n+1)\)](topology/ArborescentTopology/ConwayJones.lean)
+over the entire ambient isotopy class.
 
 The [cut formula and rational estimates](notes/jones-arborescent-curvature.md)
 also give \(\kappa\ge48\) for nontrivial determinant-one examples.
@@ -90,10 +93,13 @@ now constructs both rational caps and charts at any integral unit cut.
 
 [The proof map](papers/VERIFICATION.md) distinguishes these statements
 from the [marked boundary maps](Proofs/ConwayWordPath.lean) and
-[connector homology](Proofs/ConwayPants.lean). The identification of the
-expression bracket with the Jones invariant of the embedded knot,
-the minimum crossing bound, the identification with LMO and the realization of graph homology spheres
-remain paper arguments. There is no formal implication here for
+[connector homology](Proofs/ConwayPants.lean).
+[Projection invariance](topology/ArborescentTopology/AmbientJones.lean)
+identifies every coefficient of the oriented state sum of a connected
+Conway presentation with the Jones coefficient of the embedded knot.
+The [minimum crossing bound and equality classification](topology/ArborescentTopology/TorusEquality.lean)
+are verified. Identification with LMO and realization of arbitrary graph
+homology spheres remain paper arguments. There is no formal implication here for
 arbitrary braid closures.
 
 [Exact calculations](scripts/jones-conway-splice.py)

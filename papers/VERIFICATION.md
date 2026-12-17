@@ -7,9 +7,21 @@ state sum equals 1 if and only if the embedded link is ambiently isotopic
 to a great circle in the round three-sphere.** The expressions may have
 arbitrary depth. The identity test is independent of the presentation.
 Lean also proves the sharp crossing bound with equality characterized
-by connected sums of \(T(3,5)\) and its mirror. Invariance of all
-coefficients and parts of the manifold statements of Theorems A–D
+by connected sums of \(T(3,5)\) and its mirror. The crossing number
+minimizes over all transverse spherical projections in the ambient
+isotopy class. Parts of the manifold statements of Theorems A–D
 still require paper arguments.
+
+* [`Screen.Projection.invariant`](../topology/ArborescentTopology/AmbientJones.lean)
+  proves coefficientwise equality for any two such projections of ambiently
+  isotopic embedded circles. `HasProjection.jones` gives existence and
+  uniqueness of the coefficient function for every circle with a projection.
+  Neither theorem requires a Conway presentation.
+* [`Screen.coefficient_invariant`](../topology/ArborescentTopology/ConwayJones.lean)
+  identifies the coefficients of any two connected Conway presentations of
+  ambiently isotopic knots. `family_jones` and `family_crossings` prove the
+  Section 8 Jones calculation and \(7n+6\le c(K_{n,n})\le 11(n+1)\)
+  for every positive \(n\).
 
 * [`Diagram.AtOne.jones_one_iff`](../topology/ArborescentTopology/JonesOneIff.lean)
   proves both directions without a connectivity assumption. The parity
@@ -191,7 +203,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6709 geometric declarations. The report is
+The same axiom check covers 6747 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -291,6 +303,9 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    for every sequence of hands. [`Series.family`](../topology/ArborescentTopology/SeriesKnots.lean)
    proves the circle embeddings, crossing ball counts, signed moments,
    distinct oriented state sums and the span assertion.
+   [ConwayJones](../topology/ArborescentTopology/ConwayJones.lean)
+   identifies these state sums with the projection-independent knot
+   invariant and proves the crossing bound for a minimum projection.
    [SeriesSeparation](../topology/ArborescentTopology/SeriesSeparation.lean)
    independently proves that the \(n+1\) knots at each fixed \(n>0\)
    are pairwise distinct even up to mirror. Their standard double
@@ -454,7 +469,7 @@ and maps. The namespace is still `Jones.Arborescent.Pillow.Geometry`.
 
 The polynomial input is still computed by the expression bracket. The
 proof assumes no general recognition or rational classification theorem.
-It does not establish Jones invariance for arbitrary diagrams.
+The projection comparison below proves Jones invariance for embedded circles.
 
 ## Keeping track of translations
 
@@ -1170,8 +1185,8 @@ crossings. This uses a branch presentation as input.
 * `Diagram.AtOne.one_invariant` proves that the predicate “the oriented
   polynomial equals 1” is invariant under ambient isotopy. The proof
   uses the independently established topological characterization
-  above. Invariance of all coefficients for general pairs of isotopic
-  diagrams remains to be formalized.
+  above. [AmbientJones](../topology/ArborescentTopology/AmbientJones.lean)
+  gives a separate proof for every coefficient on embedded circles.
 
 * `Assembly.main` constructs words for that data. It counts a unit shear
   as one crossing and a turn or residual half turn as zero. For any one
@@ -1779,8 +1794,8 @@ in \(t\), for every choice of crossing signs.
 [ProjectionSpan](../topology/ArborescentTopology/ProjectionSpan.lean)
 applies this to the traversal of a spherical projection. For \(p=n\)
 it gives \(7n+6\le c\) for any projection reading the computed
-polynomial. Applying it to a minimum projection still requires
-transport of the two nonzero end coefficients.
+polynomial. The ambient comparison below transports both end
+coefficients to a minimum projection.
 
 [LabelRules](../topology/ArborescentTopology/LabelRules.lean) and
 [LabelCounts](../topology/ArborescentTopology/LabelCounts.lean) compare
@@ -1859,8 +1874,8 @@ identifies the resulting signs with the transported weights.
 produces a regular projection of each connected Conway presentation
 on which every numbering and traversal gives exactly its polynomial.
 `family_support` gives span \(7n+6\) on these projections of \(K_{n,n}\)
-for positive \(n\). Comparison with other projections under ambient
-isotopy is still needed for the corresponding minimum crossing bound.
+for positive \(n\). The minimum crossing bound follows from
+`Screen.family_lower` below.
 
 [CircleChange](../topology/ArborescentTopology/CircleChange.lean)
 lifts every change of parameter to a strictly increasing or strictly
@@ -1905,10 +1920,10 @@ relates any two readings of the same regular knot projection.
 [ProjectionMoves](../topology/ArborescentTopology/ProjectionMoves.lean)
 proves coefficientwise invariance for any sequence of those moves.
 For \(K_{n,n}\), every cyclic diagram reachable from the displayed
-projection has at least \(7n+6\) crossings. The geometric assertion
-that arbitrary ambiently isotopic projected knots are related by these
-moves (`ReidemeisterProperty`) remains an explicit hypothesis in
-the passage to arbitrary minimum projections.
+projection has at least \(7n+6\) crossings. The proof of `ReidemeisterProperty` itself,
+which asks for a move sequence between arbitrary projections, is open.
+The argument below proves equality of polynomials directly and does
+not assume this property.
 
 [LaurentSums](../topology/ArborescentTopology/LaurentSums.lean)
 and [NetworkLaurent](../topology/ArborescentTopology/NetworkLaurent.lean)
@@ -1960,8 +1975,8 @@ and further crossing switches preserves the alternating difference
 through the prescribed order. [ClaspTransport](../topology/ArborescentTopology/ClaspTransport.lean)
 deduces equality of the projected polynomials if such comparisons
 exist at every order for the two clasp resolutions. This criterion is
-entirely diagrammatic. Realizing the comparisons geometrically is
-still required.
+entirely diagrammatic. The argument below uses the two-component
+quotient to obtain the geometric comparison.
 
 [MotionBounds](../topology/ArborescentTopology/MotionBounds.lean),
 [NestedArcs](../topology/ArborescentTopology/NestedArcs.lean) and
@@ -2254,8 +2269,8 @@ multiplication for all nonzero arguments, assuming the two endpoint
 readings. There are no hypotheses on intermediate projections.
 For knots, `PairedCables.polynomial` reduces the comparison to
 constructing the two clasp resolutions and the paths between them
-with those readings. Establishing these data for arbitrary ambient
-isotopies in the three-sphere remains open.
+with those readings. The subsequent argument uses transport of
+tubular coordinates along an ambient isotopy of the three-sphere.
 
 [MeshBlocks](../topology/ArborescentTopology/MeshBlocks.lean),
 [MeshTails](../topology/ArborescentTopology/MeshTails.lean)
@@ -2463,8 +2478,8 @@ knots from a condition on each projection separately. One end needs
 drawings of the two closures at each pair of adjacent framings.
 The other end needs just one pair. This yields the span lower bound
 assuming the single-projection construction, called `BandProperty`.
-Constructing the drawings and tubular charts from an arbitrary
-regular spherical projection remains open in this proof.
+The proof below supplies the drawings and tubular charts after a
+common reflection, using `Flatten.Realizes`.
 
 [CableNames](../topology/ArborescentTopology/CableNames.lean)
 and [CableWeights](../topology/ArborescentTopology/CableWeights.lean)
@@ -2566,9 +2581,9 @@ identify the full list of double points.
 constructs the drawings at every pair of adjacent framings from
 a single adapted tubular chart, and [BoardProjection](../topology/ArborescentTopology/BoardProjection.lean)
 proves polynomial invariance for projections admitting these
-coordinates. The remaining geometric step is to realize the signed
-cyclic visits of an arbitrary projection on an ambiently isotopic
-core with those local coordinates.
+coordinates. The construction below realizes the signed cyclic visits
+of an arbitrary projection on an ambiently isotopic core after one
+common reflection.
 
 [PlaneAntipodal](../topology/ArborescentTopology/PlaneAntipodal.lean)
 and [PlaneEssential](../topology/ArborescentTopology/PlaneEssential.lean)
@@ -2596,7 +2611,7 @@ recover exact charts at horizontal and vertical visits and along an unused diago
 [SlopeBoard](../topology/ArborescentTopology/SlopeBoard.lean)
 constructs the open tube from a single such curve.
 [RegularForm.polynomial](../topology/ArborescentTopology/SlopeProjection.lean)
-therefore compares any two ambiently isotopic projections admitting these regular parametrizations with the recorded signs and cyclic visits. Existence for unrestricted spherical projections remains to be proved.
+therefore compares any two ambiently isotopic projections admitting these regular parametrizations with the recorded signs and cyclic visits.
 
 [FlattenMissing](../topology/ArborescentTopology/FlattenMissing.lean)
 and [FlattenPole](../topology/ArborescentTopology/FlattenPole.lean)
@@ -2626,7 +2641,7 @@ check the orientation change on the rear stereographic face by factoring the inv
 and [FlattenCharted](../topology/ArborescentTopology/FlattenCharted.lean)
 prove that every spherical projection has positive local coordinates in the plane after indexing its visits by the recorded crossing signs.
 [FlattenReduction](../topology/ArborescentTopology/FlattenReduction.lean)
-deduces equality and the crossing lower bound from the remaining planar regularization problem.
+deduces equality and the crossing lower bound from planar regularization.
 
 [ExitLast](../topology/ArborescentTopology/ExitLast.lean)
 and [ExitVisible](../topology/ArborescentTopology/ExitVisible.lean)
@@ -2663,7 +2678,7 @@ proves that any replacement preserving the marked diagram and agreeing off the s
 [BendFibers](../topology/ArborescentTopology/BendFibers.lean)
 checks the double points after inserting the star.
 [BendAll](../topology/ArborescentTopology/BendAll.lean)
-proves `Bend.based`, giving simultaneous straight coordinate germs at every crossing and a free diagonal germ while preserving the ambient knot. Regularity of the intervening edges remains to be proved.
+proves `Bend.based`, giving simultaneous straight coordinate germs at every crossing and a free diagonal germ while preserving the ambient knot.
 
 [TrailRoute](../topology/ArborescentTopology/TrailRoute.lean)
 describes simple arcs with one-sided diagonal linear germs.
@@ -2685,6 +2700,20 @@ insert a simple replacement within that region by ambient isotopy.
 [TrailJoins](../topology/ArborescentTopology/TrailJoins.lean)
 and [TrailSpeed](../topology/ArborescentTopology/TrailSpeed.lean)
 derive uniform local speed bounds at each point, including both joins, on one such interval.
+
+[TrailGap](../topology/ArborescentTopology/TrailGap.lean)
+and [TrailCircuit](../topology/ArborescentTopology/TrailCircuit.lean)
+apply the interval replacement finitely many times, preserving earlier speed bounds, the crossing germs and a free base arc.
+[TrailLevel](../topology/ArborescentTopology/TrailLevel.lean)
+gives the crossing visits and base arc locally constant heights.
+[TrailCut](../topology/ArborescentTopology/TrailCut.lean)
+sets the circle origin just after the base arc while preserving all successors.
+[TrailRegular](../topology/ArborescentTopology/TrailRegular.lean)
+proves `Trail.regularization` for all charted planar pictures.
+[AmbientJones](../topology/ArborescentTopology/AmbientJones.lean)
+combines the planar, spherical and cable arguments to prove invariance for every coefficient of a projected circle under ambient isotopy.
+[ConwayJones](../topology/ArborescentTopology/ConwayJones.lean)
+applies this to all connected Conway presentations and to the crossing minima in Section 8.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
@@ -3559,9 +3588,9 @@ or splice evaluations to fix the Seifert scale.
 abstract surfaces and covering spaces with the diagrams, the topological
 surgery and invariant theorems cited above, reduction of arbitrary graph homology
 spheres to the product gluings above and the passage from a marked forest to a homeomorphism
-class. The span bound and invariance under diagram moves are verified.
-Section 8 still needs a geometric comparison for arbitrary projections
-related by ambient isotopy. The [fixed examples](README.md#verification)
+class. The geometric comparison of arbitrary spherical projections
+of ambiently isotopic circles and the Section 8 span bound are verified.
+The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
 
 ## Before submission

@@ -1381,3 +1381,12 @@ import ArborescentTopology.TrailIsotope
 import ArborescentTopology.TrailJoins
 import ArborescentTopology.TrailRise
 import ArborescentTopology.TrailSpeed
+import ArborescentTopology.TrailAnchor
+import ArborescentTopology.TrailGap
+import ArborescentTopology.TrailCircuit
+import ArborescentTopology.TrailLevel
+import ArborescentTopology.TrailCut
+import ArborescentTopology.TrailRephase
+import ArborescentTopology.TrailRegular
+import ArborescentTopology.AmbientJones
+import ArborescentTopology.ConwayJones
