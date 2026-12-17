@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1705 geometric declarations. The report is
+The same axiom check covers 1749 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1377,6 +1377,16 @@ covers of tangles isotopic relative to the boundary to the given
 arborescent diagrams. It matches the filled space to the cover of the
 knot, checks the exchange of meridians and longitudes, and derives the
 same correction from the two unmarked spaces.
+
+**Fundamental groups.** [GluedLoops](../topology/ArborescentTopology/GluedLoops.lean)
+extends compatible representations of the two fundamental groups over a closed
+gluing. It uses path transport in discrete principal covers, with a choice of
+trivializations that agree along the seam. Under the local extension and
+connectivity hypotheses, [Amalgamation](../topology/ArborescentTopology/Amalgamation.lean)
+uses Mathlib's group pushout to prove that both pieces inject on fundamental
+groups whenever the seam injects into both.
+[IncompressibleSeam](../topology/ArborescentTopology/IncompressibleSeam.lean)
+specializes this to annular sums and torus fillings.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
