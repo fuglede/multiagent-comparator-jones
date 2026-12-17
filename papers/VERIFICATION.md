@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4839 geometric declarations. The report is
+The same axiom check covers 4893 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1962,6 +1962,22 @@ deduces equality of the projected polynomials if such comparisons
 exist at every order for the two clasp resolutions. This criterion is
 entirely diagrammatic. Realizing the comparisons geometrically is
 still required.
+
+[MotionBounds](../topology/ArborescentTopology/MotionBounds.lean),
+[NestedArcs](../topology/ArborescentTopology/NestedArcs.lean) and
+[MotionTime](../topology/ArborescentTopology/MotionTime.lean) give
+uniform control along a continuous family of embeddings of two circles
+in a metric space. For any prescribed finite depth, a small ball
+meets the curve only in a specified parameter interval whose image
+lies in the next larger ball. The estimates allow small perturbations
+and nearby times. [CircleMesh](../topology/ArborescentTopology/CircleMesh.lean)
+and [CyclicWindows](../topology/ArborescentTopology/CyclicWindows.lean)
+identify the sampled intervals as consecutive runs with one entry
+and one exit. [MotionShells](../topology/ArborescentTopology/MotionShells.lean)
+and [GridControl](../topology/ArborescentTopology/GridControl.lean)
+prove the same control in three-space for entire rectangular boxes
+between perturbed samples of adjacent points, uniformly for all
+sufficiently fine meshes.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

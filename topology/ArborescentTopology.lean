@@ -987,3 +987,10 @@ import ArborescentTopology.ColorSymmetry
 import ArborescentTopology.LocalKnotRatio
 import ArborescentTopology.SwitchTransport
 import ArborescentTopology.ClaspTransport
+import ArborescentTopology.MotionBounds
+import ArborescentTopology.NestedArcs
+import ArborescentTopology.MotionTime
+import ArborescentTopology.CircleMesh
+import ArborescentTopology.CyclicWindows
+import ArborescentTopology.MotionShells
+import ArborescentTopology.GridControl
