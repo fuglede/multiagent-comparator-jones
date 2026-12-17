@@ -411,3 +411,10 @@ import ArborescentTopology.Companions
 import ArborescentTopology.OrientedFirst
 import ArborescentTopology.JonesOneIff
 import ArborescentTopology.PlacedCriteria
+import ArborescentTopology.TrefoilChart
+import ArborescentTopology.TrefoilBranch
+import ArborescentTopology.LevelEdge
+import ArborescentTopology.EdgeTranslation
+import ArborescentTopology.LevelTrace
+import ArborescentTopology.BothHands
+import ArborescentTopology.LevelModels

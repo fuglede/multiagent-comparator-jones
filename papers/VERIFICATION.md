@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1918 geometric declarations. The report is
+The same axiom check covers 1949 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1099,11 +1099,10 @@ crossings. This uses a branch presentation as input.
   in units of \(m/12\) and \(C(P)/288\).
 
 * At equality Lean realizes the signed pretzel factors geometrically.
-  At level one it forces one \(2,3,5\) triple or a single edge with two
-  \(2,3\) leaf pairs, allowing empty summands. Identification with
-  \(T(3,5)\), the Poincaré sphere and trefoil splices in the general
-  equality case still uses the paper. The explicit family of trefoil
-  splices is verified above.
+  At tensor level one it identifies every cover with a signed
+  \(2,3,5\) cover or a splice of two actual trefoil exteriors.
+  Identifying the branch factors with \(T(3,5)\) and the signed
+  triple cover with the Poincaré sphere still uses the paper.
   The cost equality in `Raw.main` concerns the charged budget. To
   pass to equality for minimal crossing number the paper uses [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
   The stability proof only uses subadditivity. The paper counts internal
@@ -1462,6 +1461,23 @@ exactly when it is homeomorphic to the round three-sphere, exactly
 when the branch set is an unknot. The equivalence of simple connectivity
 and a spherical homeomorphism type also holds for the stated product
 trees and cut systems without a supplied branch presentation.
+
+**Tensor level one.** [LevelTrace](../topology/ArborescentTopology/LevelTrace.lean)
+reduces any standard cover of a marked closure at level one to one
+of two signed triple covers or four ordered choices of trefoil hands.
+The reduction discards only summands with a proved ambient unknot
+isotopy. [TrefoilChart](../topology/ArborescentTopology/TrefoilChart.lean)
+tracks both peripheral directions through the balanced twists.
+[LevelEdge](../topology/ArborescentTopology/LevelEdge.lean) proves that the
+seam exchanges these directions. [EdgeTranslation](../topology/ArborescentTopology/EdgeTranslation.lean)
+extends the residual translation across a collar.
+[BothHands](../topology/ArborescentTopology/BothHands.lean) realizes each
+splice by exteriors of actual \(T(2,3)\) curves in the round sphere.
+[LevelModels](../topology/ArborescentTopology/LevelModels.lean) proves
+the converse for each of the six models. This classifies spaces
+**admitting** a presentation of connected tensor value one. It does
+not assert that these six models are distinct, or that the tensor is
+independent of all presentations.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

@@ -1926,6 +1926,37 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Diagram.AtOne.marked_one_iff
 #print axioms Diagram.AtOne.marked_monomial_iff
 #print axioms Diagram.AtOne.moves_iff
+#print axioms Direct.pair_slopes
+#print axioms Direct.pair_unwind
+#print axioms Direct.hand_mark
+#print axioms Direct.hand_shifts
+#print axioms Direct.hand_sorted
+#print axioms Direct.hand_boxes
+#print axioms Direct.built_leaf
+#print axioms Direct.HandForm.pre
+#print axioms Direct.trefoil_branch
+#print axioms Direct.exchange_matrix
+#print axioms Direct.hand_exchange
+#print axioms Direct.signed_turn
+#print axioms Direct.hand_edge
+#print axioms Direct.filling_change
+#print axioms Direct.displaced
+#print axioms Direct.change_turn
+#print axioms Direct.displaced_splice
+#print axioms Direct.signed_place
+#print axioms Direct.triple_model
+#print axioms Direct.first_trace
+#print axioms Direct.level_trace
+#print axioms Direct.level_presented
+#print axioms Direct.rotated_hand
+#print axioms Direct.hands_trace
+#print axioms Direct.other_exterior
+#print axioms Direct.two_trefoils
+#print axioms Direct.tensor_of_factor
+#print axioms Direct.triple_tensor
+#print axioms Direct.hands_tensor
+#print axioms Direct.level_models_iff
+#print axioms Direct.level_one
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
