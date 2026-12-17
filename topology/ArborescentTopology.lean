@@ -450,3 +450,7 @@ import ArborescentTopology.PerfectFive
 import ArborescentTopology.FiniteCriterion
 import ArborescentTopology.FiniteLevels
 import ArborescentTopology.FiniteGraph
+import ArborescentTopology.TraceWinds
+import ArborescentTopology.Jet235
+import ArborescentTopology.TraceCurvature
+import ArborescentTopology.GapConverse

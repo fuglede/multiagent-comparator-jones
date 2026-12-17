@@ -2084,6 +2084,23 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Graph.CutSystem.surgery_iff
 #print axioms Graph.CutSystem.finite_tensor_iff
 #print axioms Graph.ClosedTree.finite_iff
+#print axioms Direct.trivial_parts
+#print axioms Direct.finite_parts
+#print axioms Direct.winding_col
+#print axioms Direct.trace_wind
+#print axioms Direct.jet_ordered
+#print axioms Direct.jet_second
+#print axioms Direct.jet_signs
+#print axioms Direct.jet_permuted
+#print axioms Direct.jet_denominator
+#print axioms Direct.jet_triple
+#print axioms Direct.parts_curvature
+#print axioms Direct.parts_presented
+#print axioms Direct.finite_curvature
+#print axioms Direct.finite_order_curvature
+#print axioms Direct.gap_iff
+#print axioms Direct.gap_group_iff
+#print axioms Direct.gap_invariant
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

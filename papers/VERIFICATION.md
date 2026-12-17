@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2076 geometric declarations. The report is
+The same axiom check covers 2093 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1541,6 +1541,21 @@ derives the sphere or trefoil surgery alternative from a cut system on
 a closed three-manifold with finite perfect fundamental group and proves
 the converse. The tensor computation still requires comparison with
 the topological LMO series.
+
+**The converse at curvature 48.** [TraceWinds](../topology/ArborescentTopology/TraceWinds.lean)
+expresses the winding action as an integer power of a permutation of
+jet columns. [Jet235](../topology/ArborescentTopology/Jet235.lean)
+evaluates the rational triple in all orders and signs.
+[TraceCurvature](../topology/ArborescentTopology/TraceCurvature.lean)
+proves \(\kappa=48\,\mathrm{LMO.connected}(z)\) for any
+determinant-one knot presentation whose trace has only \((2,3,5)\)
+triples and empty components. No vertex curvature is assumed.
+[GapConverse](../topology/ArborescentTopology/GapConverse.lean) proves
+that for **every** Conway presentation of a given link, being connected
+with determinant one and curvature 48 is equivalent to being a signed
+\((2,3,5)\) factor. This test is invariant under ambient isotopy.
+The argument uses the fundamental group of the standard cover and
+does not require general Jones invariance.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
