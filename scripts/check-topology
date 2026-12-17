@@ -4033,6 +4033,28 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Brown.one_sided
 #print axioms Brown.CollaredSide.collapse
 #print axioms Brown.CollaredSide.ball
+#print axioms Brown.mid_embedding
+#print axioms Brown.mid_iff
+#print axioms Brown.tag_apply
+#print axioms Brown.jump_in
+#print axioms Brown.jump_closed
+#print axioms Brown.wall_colors
+#print axioms Brown.split
+#print axioms Brown.side_collar
+#print axioms Brown.Side.built
+#print axioms Brown.Side.open_inside
+#print axioms Brown.Bicollared.embedding
+#print axioms Brown.Bicollared.divide
+#print axioms Brown.Bicollared.simple
+#print axioms Brown.Side.fills
+#print axioms Brown.Side.in_sphere
+#print axioms Brown.Side.in_cell
+#print axioms Brown.family_side
+#print axioms Brown.round_vanish
+#print axioms Brown.seam_standard
+#print axioms Brown.pair_glue
+#print axioms Brown.schoenflies
+#print axioms Brown.round_irreducible
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -846,3 +846,8 @@ import ArborescentTopology.CellularBall
 import ArborescentTopology.BallCollapse
 import ArborescentTopology.OneSidedBall
 import ArborescentTopology.CollaredSide
+import ArborescentTopology.WallPeriod
+import ArborescentTopology.WallSides
+import ArborescentTopology.SplitSphere
+import ArborescentTopology.EnclosedSide
+import ArborescentTopology.Schoenflies

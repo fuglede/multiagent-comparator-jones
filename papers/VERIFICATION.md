@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4025 geometric declarations. The report is
+The same axiom check covers 4047 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1796,8 +1796,9 @@ whole space and seam. [SeparatedSphere](../topology/ArborescentTopology/Separate
 proves that in each example cover, any two closed subsets covering
 the space and intersecting in an embedded two-sphere include a
 simply connected side. No collar or triangulation is assumed here.
-Deducing a ball for tame spheres and an unknot for arbitrary simply
-connected branched covers still requires further topology.
+The collar and ball criteria below apply to bicollared spheres.
+An unknot conclusion from a simply connected branched cover of an
+arbitrary summand still requires further topology.
 
 **Shrinkage for collared spheres.** [LiftCollapse](../topology/ArborescentTopology/LiftCollapse.lean)
 and [TwoFibres](../topology/ArborescentTopology/TwoFibres.lean) prove the
@@ -1825,6 +1826,21 @@ collapses the boundary of the ball to a pole.
 conclude that a compact space with a single parametrized sphere boundary
 and an inner collar is a three-ball if it embeds in the three-sphere
 with open interior. The homeomorphism extends the boundary parametrization.
+
+[WallPeriod](../topology/ArborescentTopology/WallPeriod.lean)
+constructs the integer jump across an embedded sphere with a product
+neighborhood. [WallSides](../topology/ArborescentTopology/WallSides.lean)
+and [SplitSphere](../topology/ArborescentTopology/SplitSphere.lean) prove
+that vanishing first periods force two closed sides with inner collars.
+[EnclosedSide](../topology/ArborescentTopology/EnclosedSide.lean)
+gives a simply connected such side for each bicollared sphere in
+every example cover. It bounds a ball if the side lies in a single
+open three-cell, or if it embeds in the three-sphere with open interior.
+Proving this last embedding for the examples remains open.
+[Schoenflies](../topology/ArborescentTopology/Schoenflies.lean) proves
+the full bicollared sphere theorem in the round three-sphere, carrying
+the equatorial sphere to the given one by an ambient homeomorphism
+with the prescribed boundary parametrization.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)
