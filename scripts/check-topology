@@ -3460,6 +3460,15 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Coloring.cap_near
 #print axioms Screen.Coloring.cap_regular
 #print axioms Screen.Coloring.Wound.unit
+#print axioms Screen.Coloring.fringe_start
+#print axioms Screen.Coloring.fringe_connected
+#print axioms Screen.Coloring.rim_coord
+#print axioms Screen.Coloring.projectRim_cont
+#print axioms Screen.Coloring.Wound.rim
+#print axioms Screen.Coloring.Wound.extend
+#print axioms Screen.Coloring.at_ends
+#print axioms Screen.Coloring.combine_frames
+#print axioms Screen.Coloring.Spanning.uncap
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

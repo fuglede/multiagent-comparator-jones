@@ -173,7 +173,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3452 geometric declarations. The report is
+The same axiom check covers 3461 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2158,6 +2158,12 @@ modulo any modulus other than 1 in a spanning representation.
 [CapUnit](../topology/ArborescentTopology/CapUnit.lean) unwind the
 diameter complement in the capping ball. Its generator has exponent
 1 or −1, independently of the ball chart.
+
+[CapRim](../topology/ArborescentTopology/CapRim.lean) proves that the
+lifted punctured sphere is connected. [CapReduce](../topology/ArborescentTopology/CapReduce.lean)
+extends reductions from that sphere to the diameter complement while
+preserving the boundary values exactly. [OpenSpanning](../topology/ArborescentTopology/OpenSpanning.lean)
+therefore preserves the full translation span when the cap is removed.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

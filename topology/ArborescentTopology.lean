@@ -745,3 +745,6 @@ import ArborescentTopology.MeridianUnit
 import ArborescentTopology.CapWinding
 import ArborescentTopology.CapPeriod
 import ArborescentTopology.CapUnit
+import ArborescentTopology.CapRim
+import ArborescentTopology.CapReduce
+import ArborescentTopology.OpenSpanning
