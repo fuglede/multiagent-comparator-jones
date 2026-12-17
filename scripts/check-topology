@@ -1525,6 +1525,30 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Comparison.marked
 #print axioms Comparison.relative
 #print axioms Comparison.diagram_port
+#print axioms Alexander.Meridian.map
+#print axioms Alexander.Meridian.unit
+#print axioms Alexander.derived_value
+#print axioms Alexander.module_class_map
+#print axioms Alexander.action_class
+#print axioms Alexander.module_commutes
+#print axioms Alexander.dual_commutes
+#print axioms Alexander.HasOrder.map
+#print axioms Alexander.HasOrder.unique
+#print axioms Alexander.loop_equivalence
+#print axioms Alexander.all_orders
+#print axioms Alexander.OrderOf.unique
+#print axioms Alexander.OrderOf.transport
+#print axioms Alexander.diagram_order
+#print axioms Alexander.tangle_order
+#print axioms Alexander.HasCoefficient.unique
+#print axioms Alexander.HasCoefficient.transport
+#print axioms Alexander.diagram_coefficient
+#print axioms Alexander.exterior_coefficient
+#print axioms Alexander.exterior_index
+#print axioms Alexander.port_profile
+#print axioms Alexander.exterior_profile
+#print axioms Alexander.exterior_splice
+#print axioms Alexander.presentation_splice
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

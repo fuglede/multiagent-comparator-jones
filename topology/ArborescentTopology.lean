@@ -335,3 +335,7 @@ import ArborescentTopology.CutRealization
 import ArborescentTopology.RestrictCover
 import ArborescentTopology.PortSign
 import ArborescentTopology.TangleComparison
+import ArborescentTopology.GroupOrder
+import ArborescentTopology.IntrinsicOrder
+import ArborescentTopology.ExteriorIndex
+import ArborescentTopology.ExteriorSplice

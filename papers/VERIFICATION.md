@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1517 geometric declarations. The report is
+The same axiom check covers 1541 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1308,6 +1308,18 @@ with 288 times the correction in the degree-four wheel pairing.
 This proof uses the actual exterior groups and requires no surgery or
 signature input. The identification of the wheel pairing with the
 connected LMO coefficient of the manifold still uses the paper.
+
+[GroupOrder](../topology/ArborescentTopology/GroupOrder.lean) and
+[IntrinsicOrder](../topology/ArborescentTopology/IntrinsicOrder.lean)
+give the same order polynomial at every basepoint and for every loop
+generating the abelianization. [ExteriorIndex](../topology/ArborescentTopology/ExteriorIndex.lean)
+defines the coefficient for a space without any chosen diagram or
+marking. [ExteriorSplice](../topology/ArborescentTopology/ExteriorSplice.lean)
+proves the splice statement for any two compact Hausdorff standard
+covers of tangles isotopic relative to the boundary to the given
+arborescent diagrams. It matches the filled space to the cover of the
+knot, checks the exchange of meridians and longitudes, and derives the
+same correction from the two unmarked spaces.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
