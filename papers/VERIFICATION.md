@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1408 geometric declarations. The report is
+The same axiom check covers 1418 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1069,6 +1069,11 @@ They include no branch map or diagram. Inner boundary charts use the
 coordinates of the disks removed from the base. In these coordinates
 each incoming change of basis is in SL(2,ℤ). The last gluing uses a
 matrix of determinant −1. All integral offsets are allowed.
+[PortIsotopy](../topology/ArborescentTopology/PortIsotopy.lean) extends
+a boundary isotopy across a collar. [PortTranslations](../topology/ArborescentTopology/PortTranslations.lean)
+also allows a translation by any point of the torus. Thus gluings
+isotopic to these affine maps suffice. Producing the isotopy from an
+arbitrary homeomorphism still needs a mapping class theorem.
 [PortCover](../topology/ArborescentTopology/PortCover.lean) constructs
 covers inductively by turning these matrices into words.
 [ProductBranch](../topology/ArborescentTopology/ProductBranch.lean)

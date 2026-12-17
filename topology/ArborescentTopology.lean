@@ -312,3 +312,5 @@ import ArborescentTopology.ProductBranch
 import ArborescentTopology.DetachPorts
 import ArborescentTopology.InsertPants
 import ArborescentTopology.TreeEquivalence
+import ArborescentTopology.PortIsotopy
+import ArborescentTopology.PortTranslations
