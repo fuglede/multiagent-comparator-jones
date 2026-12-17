@@ -69,6 +69,14 @@ require paper arguments.
   builds a connected compact Hausdorff space over the round sphere
   for every Conway presentation. There are two sheets off the knot
   and one point over each point of the knot.
+* [`Graph.CutSystem.branch`](../topology/ArborescentTopology/CutRealization.lean)
+  starts from torus gluings and trivial abelianized fundamental group.
+  It derives a determinant-one knot presentation of the space with a
+  diagram of at most 63/2 times the traced tensor level in crossings.
+* [`Alexander.diagram_splice`](../topology/ArborescentTopology/AlexanderSplice.lean)
+  identifies the curvature correction for an arborescent diagram cut
+  with 288 times the product of the Alexander coefficients of the
+  actual exterior groups.
 * [`Catalogue.finite_level`](../Proofs/ConwayForest.lean) and
   [`LMO.finite_connected`](../Proofs/ConwayConnected.lean) give a
   finite list of ordered marked forests for each sublevel set.
@@ -98,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1493 geometric declarations. The report is
+The same axiom check covers 1506 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1149,6 +1157,19 @@ any finite number of boundary tori with disjoint connected complementary
 pieces, one per torus. The inputs include a projection of the central
 region with connected fibres and a polygon presentation of the base
 after collapsing its boundary circles.
+
+**Combining the cuts.** [CutSystem](../topology/ArborescentTopology/CutSystem.lean)
+allows disk, cylinder and pants products, twisted tubes and cuts leaving
+a connected space. The full torus gluings come with isotopies to
+affine maps. Trivial abelianized fundamental group eliminates twisted
+tubes and nonseparating cuts throughout the decomposition.
+[CutRealization](../topology/ArborescentTopology/CutRealization.lean)
+proves that, for such a closed three-manifold, having this cut system
+is equivalent to being a standard double cover of a presented link.
+It constructs a single branch knot and bounds its crossing count in
+terms of the traced level. The remaining geometric input for a general
+graph manifold is the existence of the stated decomposition, including
+the isotopies of torus maps.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.

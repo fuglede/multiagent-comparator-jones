@@ -329,3 +329,6 @@ import ArborescentTopology.SurfaceForms
 import ArborescentTopology.ProjectionCollapse
 import ArborescentTopology.ProjectionExtension
 import ArborescentTopology.FibredRegion
+import ArborescentTopology.PortCylinder
+import ArborescentTopology.CutSystem
+import ArborescentTopology.CutRealization
