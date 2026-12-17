@@ -664,3 +664,7 @@ import ArborescentTopology.DirectedEnds
 import ArborescentTopology.EndFaces
 import ArborescentTopology.AllRegions
 import ArborescentTopology.ProjectionMap
+import ArborescentTopology.FreeSamples
+import ArborescentTopology.FollowEdge
+import ArborescentTopology.Feedback
+import ArborescentTopology.FeedbackRank

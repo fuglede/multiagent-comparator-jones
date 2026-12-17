@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3120 geometric declarations. The report is
+The same axiom check covers 3133 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1975,6 +1975,18 @@ that every complementary region occurs at some corner. For every
 projection of a circle with \(n>0\) crossings,
 [`Projection.planar`](../topology/ArborescentTopology/ProjectionMap.lean)
 assembles these data with the exact count of \(n+2\) regions.
+
+[FreeSamples](../topology/ArborescentTopology/FreeSamples.lean) places
+any finite list of sample points off the undercrossings on the upper
+height graph. [FollowEdge](../topology/ArborescentTopology/FollowEdge.lean)
+propagates agreement along an edge and through a crossing with both
+incoming edges known. Deleting a feedback arc set leaves a source in
+each nonempty induced subgraph. Thus for **every** feedback arc set
+\(S\), [`Feedback.rank`](../topology/ArborescentTopology/FeedbackRank.lean)
+proves \(1+\operatorname{rank}\pi_1(W)\le |S|\) for a standard double
+cover with finitely generated fundamental group. This applies in
+particular to all edges going backwards or staying level in any
+ordering of the crossings.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

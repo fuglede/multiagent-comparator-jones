@@ -3128,6 +3128,19 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.incident_map
 #print axioms Screen.Atlas.planar
 #print axioms Screen.Projection.planar
+#print axioms Screen.Crossings.include_samples
+#print axioms Screen.Crossings.point_seeds
+#print axioms Screen.CircuitOrder.Arc.propagate
+#print axioms Screen.CircuitOrder.Arc.to_end
+#print axioms Screen.Crossings.Follows.both
+#print axioms Screen.Crossings.Follows.total
+#print axioms Screen.Feedback.nonempty
+#print axioms Screen.Feedback.full
+#print axioms Screen.Feedback.select
+#print axioms Screen.Feedback.generates
+#print axioms Screen.Feedback.rank
+#print axioms Screen.feedback_descents
+#print axioms Screen.Projection.descents_rank
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
