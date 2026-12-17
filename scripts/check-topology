@@ -1108,6 +1108,38 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Alexander.components
 #print axioms Alexander.trace_index
 #print axioms Alexander.weights
+#print axioms Alexander.winding
+#print axioms Alexander.Winding.continuous_lane
+#print axioms Alexander.Winding.open_lane
+#print axioms Alexander.Winding.lane_eq
+#print axioms Alexander.Winding.lane_embedding
+#print axioms Alexander.Winding.onto
+#print axioms Alexander.Winding.same_lane
+#print axioms Alexander.Winding.cover_lane
+#print axioms Alexander.Winding.number_lane
+#print axioms Alexander.Winding.near
+#print axioms Alexander.Winding.number_move
+#print axioms Alexander.Winding.number_onto
+#print axioms Alexander.Winding.joined
+#print axioms Alexander.Winding.cast_origin
+#print axioms Alexander.Winding.point
+#print axioms Alexander.Winding.recover
+#print axioms Alexander.Winding.position_lane
+#print axioms Alexander.Winding.exact
+#print axioms Alexander.interval_shrinks
+#print axioms Alexander.diamond_shrinks
+#print axioms Alexander.copy_exact
+#print axioms Alexander.cylinder_exact
+#print axioms Alexander.tube_exact
+#print axioms Alexander.solid_exact
+#print axioms Alexander.include_move
+#print axioms Alexander.include_closed
+#print axioms Alexander.UnionSquare.seam
+#print axioms Alexander.nonzero_trace
+#print axioms Alexander.solid_leaf
+#print axioms Alexander.piece_index
+#print axioms Alexander.sum_indices
+#print axioms Alexander.sum_seam
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

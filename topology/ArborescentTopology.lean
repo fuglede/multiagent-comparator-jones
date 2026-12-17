@@ -254,3 +254,8 @@ import ArborescentTopology.CyclicCompare
 import ArborescentTopology.CyclicChoice
 import ArborescentTopology.CyclicComponents
 import ArborescentTopology.CyclicWinding
+import ArborescentTopology.UnrolledSheet
+import ArborescentTopology.UnrolledIndex
+import ArborescentTopology.UnrolledExact
+import ArborescentTopology.LiftedSeam
+import ArborescentTopology.CyclicPieces

@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1100 geometric declarations. The report is
+The same axiom check covers 1132 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1083,7 +1083,15 @@ classifies the components after multiplying the period by any integer.
 [CyclicWinding](../topology/ArborescentTopology/CyclicWinding.lean)
 computes the restrictions of the period in a horizontal sum. For
 denominators `a,b`, the absolute winding numbers on the two pieces and
-their common annulus are `|b|, |a|, |ab|`. The Alexander module and the
+their common annulus are `|b|, |a|, |ab|`. [UnrolledIndex](../topology/ArborescentTopology/UnrolledIndex.lean)
+labels the components of each lifted cylinder and computes their cyclic
+permutation, including the zero-winding case. At nonzero winding,
+[UnrolledExact](../topology/ArborescentTopology/UnrolledExact.lean)
+proves that every closed additive cocycle on a lifted annulus or
+solid torus is exact. [LiftedSeam](../topology/ArborescentTopology/LiftedSeam.lean)
+identifies the lifted intersection in the actual total space by closed
+embeddings. [CyclicPieces](../topology/ArborescentTopology/CyclicPieces.lean)
+applies this to a horizontal sum. The Alexander module and the
 coefficient comparison remain to be computed.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
