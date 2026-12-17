@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5944 geometric declarations. The report is
+The same axiom check covers 5973 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2406,6 +2406,25 @@ move the projection pole in the complement of the cable.
 and [CableBearing](../topology/ArborescentTopology/CableBearing.lean)
 give a sufficient condition for transport using a longitude
 lying on the positive side in the new coordinates.
+
+[PlaneOverlap](../topology/ArborescentTopology/PlaneOverlap.lean)
+uses a real lift of a circle-valued function to show that two points
+joined in each member of a two-set open cover of the plane are
+joined in the intersection. [PlaneBridge](../topology/ArborescentTopology/PlaneBridge.lean)
+and [PlanePeriod](../topology/ArborescentTopology/PlanePeriod.lean)
+use this to find a horizontal period in an arbitrarily narrow strip
+of a periodic perturbation of the vertical coordinate.
+[CablePeriod](../topology/ArborescentTopology/CablePeriod.lean)
+descends the path to a continuous longitude on the torus.
+[CableRadius](../topology/ArborescentTopology/CableRadius.lean)
+records the longitudinal displacement in a small change of radius.
+The resulting path of circles is injective at every time, including
+when the loop on the torus crosses itself.
+[CableNear](../topology/ArborescentTopology/CableNear.lean)
+and [CableUnit](../topology/ArborescentTopology/CableUnit.lean)
+therefore prove cable transport if the angular coordinate of the
+transition on a small torus is the meridional angle, up to sign and
+a continuous real correction.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

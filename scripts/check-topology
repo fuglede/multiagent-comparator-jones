@@ -5952,6 +5952,35 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Cabling.Transition.continuous_angle
 #print axioms Screen.Sampling.Cabling.Transition.reaches
 #print axioms Screen.Sampling.Cabling.Frame.Matches.longitude
+#print axioms Screen.Sampling.Cabling.component_closure
+#print axioms Screen.Sampling.Cabling.frontier_off
+#print axioms Screen.Sampling.Cabling.join_lifts
+#print axioms Screen.Sampling.Cabling.plane_lifts
+#print axioms Screen.Sampling.Cabling.overlap_paths
+#print axioms Screen.Sampling.Cabling.across_cont
+#print axioms Screen.Sampling.Cabling.back_cont
+#print axioms Screen.Sampling.Cabling.Stable.backwards
+#print axioms Screen.Sampling.Cabling.Stable.join
+#print axioms Screen.Sampling.Cabling.Stable.component
+#print axioms Screen.Sampling.Cabling.meets_left
+#print axioms Screen.Sampling.Cabling.connected_bridge
+#print axioms Screen.Sampling.Cabling.horizontal_period
+#print axioms Screen.Sampling.Cabling.strip_period
+#print axioms Screen.Sampling.Cabling.periodic_strip
+#print axioms Screen.Sampling.Cabling.trace_cont
+#print axioms Screen.Sampling.Cabling.factor_lap
+#print axioms Screen.Sampling.Cabling.bridge_loop
+#print axioms Screen.Sampling.Cabling.DegreeOne.near
+#print axioms Screen.Sampling.Cabling.thread_cont
+#print axioms Screen.Sampling.Cabling.thread_begin
+#print axioms Screen.Sampling.Cabling.thread_end
+#print axioms Screen.Sampling.Cabling.shell_radius
+#print axioms Screen.Sampling.Cabling.thread_inj
+#print axioms Screen.Sampling.Cabling.liftGood_open
+#print axioms Screen.Sampling.Cabling.thread_small
+#print axioms Screen.Sampling.Cabling.UnitMeridian.loop
+#print axioms Screen.Sampling.Cabling.Transition.realize
+#print axioms Screen.Sampling.Cabling.Frame.Matches.unit
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
