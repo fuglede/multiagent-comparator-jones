@@ -3363,6 +3363,43 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Coloring.panel_spans
 #print axioms Screen.Coloring.Edges.jump_near
 #print axioms Screen.Coloring.Edges.exists_transport
+#print axioms Screen.Coloring.on_line
+#print axioms Screen.Coloring.row_near
+#print axioms Screen.Coloring.edge_tip
+#print axioms Screen.Coloring.row_ends
+#print axioms Screen.Coloring.Edges.Rows.seam
+#print axioms Screen.Coloring.Edges.Rows.reads
+#print axioms Screen.Coloring.Edges.Rows.trivial
+#print axioms Screen.Coloring.Edges.Rows.primitive
+#print axioms Screen.Coloring.Edges.Rows.over
+#print axioms Screen.Coloring.Edges.flip_cont
+#print axioms Screen.Coloring.Edges.flip_face
+#print axioms Screen.Coloring.Edges.read_flip
+#print axioms Screen.Coloring.Edges.Yields.reverse
+#print axioms Screen.Coloring.Edges.Yields.of_match
+#print axioms Screen.Coloring.Edges.panel_disk
+#print axioms Screen.Coloring.Edges.same_read
+#print axioms Screen.Coloring.Edges.Yields.agree
+#print axioms Screen.Coloring.Edges.Yields.unique
+#print axioms Screen.Coloring.Edges.Yields.disk_match
+#print axioms Screen.Coloring.sides_away
+#print axioms Screen.Coloring.sew_pair
+#print axioms Screen.Coloring.Edges.Rows.fill
+#print axioms Screen.Coloring.rim_embed
+#print axioms Screen.Coloring.join_joint
+#print axioms Screen.Coloring.join_spans
+#print axioms Screen.Coloring.disk_corners
+#print axioms Screen.Coloring.Filled.meet
+#print axioms Screen.Coloring.Filled.seam
+#print axioms Screen.Coloring.match_disks
+#print axioms Screen.Coloring.Filled.outer_match
+#print axioms Screen.Coloring.Filled.join
+#print axioms Screen.Coloring.split_joint
+#print axioms Screen.Coloring.split_spans
+#print axioms Screen.Coloring.Filled.close
+#print axioms Screen.Coloring.triple
+#print axioms Screen.Coloring.closed_rational
+#print axioms Screen.Coloring.pretzel
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

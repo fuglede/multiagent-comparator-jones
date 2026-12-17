@@ -169,7 +169,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3355 geometric declarations. The report is
+The same axiom check covers 3392 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2105,6 +2105,23 @@ edge of its square model.
 [OffSlope](../topology/ArborescentTopology/OffSlope.lean) extend this
 transport across a rational tangle complement whenever it admits a
 primitive off the two slope arcs on the sphere.
+
+[OffRows](../topology/ArborescentTopology/OffRows.lean),
+[OffTable](../topology/ArborescentTopology/OffTable.lean) and
+[OffPrimitive](../topology/ArborescentTopology/OffPrimitive.lean)
+prove that finite lists of edge equations produce this primitive
+for slopes of numerator 1 or −1.
+[OffReflect](../topology/ArborescentTopology/OffReflect.lean) and
+[OffDisk](../topology/ArborescentTopology/OffDisk.lean) compare the
+transitions on the attaching disks, including the reflection.
+[OffPair](../topology/ArborescentTopology/OffPair.lean),
+[OffFilling](../topology/ArborescentTopology/OffFilling.lean),
+[OffJoin](../topology/ArborescentTopology/OffJoin.lean) and
+[OffClosure](../topology/ArborescentTopology/OffClosure.lean)
+glue the tangle transports and recover the outside labels.
+[`Coloring.pretzel`](../topology/ArborescentTopology/OffPretzel.lean)
+uses the three lists for denominators 2, 3 and 5 on the actual
+knot complement in the round sphere.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
