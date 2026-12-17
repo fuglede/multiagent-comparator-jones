@@ -259,3 +259,10 @@ import ArborescentTopology.UnrolledIndex
 import ArborescentTopology.UnrolledExact
 import ArborescentTopology.LiftedSeam
 import ArborescentTopology.CyclicPieces
+import ArborescentTopology.UnionPatches
+import ArborescentTopology.UnionSew
+import ArborescentTopology.Cohomology
+import ArborescentTopology.Connecting
+import ArborescentTopology.MayerVietoris
+import ArborescentTopology.DeckSequence
+import ArborescentTopology.DeckComponents

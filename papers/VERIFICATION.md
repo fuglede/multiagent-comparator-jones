@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1132 geometric declarations. The report is
+The same axiom check covers 1179 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1091,8 +1091,20 @@ proves that every closed additive cocycle on a lifted annulus or
 solid torus is exact. [LiftedSeam](../topology/ArborescentTopology/LiftedSeam.lean)
 identifies the lifted intersection in the actual total space by closed
 embeddings. [CyclicPieces](../topology/ArborescentTopology/CyclicPieces.lean)
-applies this to a horizontal sum. The Alexander module and the
-coefficient comparison remain to be computed.
+applies this to a horizontal sum.
+
+[Cohomology](../topology/ArborescentTopology/Cohomology.lean) forms the
+rational vector spaces of locally constant functions and of closed
+cocycles modulo exact cocycles. [MayerVietoris](../topology/ArborescentTopology/MayerVietoris.lean)
+proves exactness from degree zero through the restrictions to the pieces
+in degree one, using a connecting map built from differences of primitives
+on the seam. [DeckSequence](../topology/ArborescentTopology/DeckSequence.lean)
+proves that every map in this sequence intertwines the deck action.
+[DeckComponents](../topology/ArborescentTopology/DeckComponents.lean)
+identifies the degree-zero action as the cyclic permutation representation
+and proves independence of the degree-one representation up to inversion
+of the generator. Identifying the latter with the dual Alexander module
+and computing the characteristic polynomial remain open.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
