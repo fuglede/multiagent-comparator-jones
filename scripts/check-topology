@@ -3331,6 +3331,38 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Vertical.complement_contracts
 #print axioms Screen.Vertical.of_system
 #print axioms Screen.Vertical.of_group
+#print axioms Screen.Coloring.Away.localize
+#print axioms Screen.Coloring.match_seam
+#print axioms Screen.Coloring.sew_local
+#print axioms Screen.Coloring.across
+#print axioms Screen.Coloring.sew
+#print axioms Screen.Coloring.Match.refl
+#print axioms Screen.Coloring.Match.symm
+#print axioms Screen.Coloring.Match.trans
+#print axioms Screen.Coloring.Match.restrict
+#print axioms Screen.Coloring.Trivial.restrict
+#print axioms Screen.Coloring.Away.restrict
+#print axioms Screen.Coloring.Trivial.of_match
+#print axioms Screen.Coloring.Trivial.unique
+#print axioms Screen.Coloring.exact_at
+#print axioms Screen.Coloring.exact_away
+#print axioms Screen.Coloring.skin_cont
+#print axioms Screen.Coloring.skin_inj
+#print axioms Screen.Coloring.outer_level
+#print axioms Screen.Coloring.outside_joint
+#print axioms Screen.Coloring.outside_spans
+#print axioms Screen.Coloring.over_slope
+#print axioms Screen.Coloring.panel_cont
+#print axioms Screen.Coloring.panel_eq
+#print axioms Screen.Coloring.panel_embed
+#print axioms Screen.Coloring.border_iff
+#print axioms Screen.Coloring.tips_iff
+#print axioms Screen.Coloring.corners_closed
+#print axioms Screen.Coloring.border_compact
+#print axioms Screen.Coloring.panel_joint
+#print axioms Screen.Coloring.panel_spans
+#print axioms Screen.Coloring.Edges.jump_near
+#print axioms Screen.Coloring.Edges.exists_transport
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

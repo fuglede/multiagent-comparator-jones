@@ -713,3 +713,10 @@ import ArborescentTopology.AffineObstruction
 import ArborescentTopology.AffineLower
 import ArborescentTopology.AffineLoops
 import ArborescentTopology.AffineSystem
+import ArborescentTopology.SewAway
+import ArborescentTopology.OffUnion
+import ArborescentTopology.OffRules
+import ArborescentTopology.OffShell
+import ArborescentTopology.OffSlope
+import ArborescentTopology.OffSquare
+import ArborescentTopology.OffEdges

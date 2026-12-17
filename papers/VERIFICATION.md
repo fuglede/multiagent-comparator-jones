@@ -169,7 +169,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3323 geometric declarations. The report is
+The same axiom check covers 3355 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2092,6 +2092,19 @@ therefore applies the bound directly to representations of the fundamental
 group of the complement of a closed set in the three-sphere.
 For signed sums of \(n\) extremal factors,
 it remains to produce such transport with \(d=8n\).
+
+**Transport on tangle balls.** [SewAway](../topology/ArborescentTopology/SewAway.lean),
+[OffUnion](../topology/ArborescentTopology/OffUnion.lean) and
+[OffRules](../topology/ArborescentTopology/OffRules.lean) glue flat
+group transports on a closed union off a designated closed set.
+[OffSquare](../topology/ArborescentTopology/OffSquare.lean) and
+[OffEdges](../topology/ArborescentTopology/OffEdges.lean) construct
+transport on the four-punctured sphere from one group element per
+edge of its square model.
+[OffShell](../topology/ArborescentTopology/OffShell.lean) and
+[OffSlope](../topology/ArborescentTopology/OffSlope.lean) extend this
+transport across a rational tangle complement whenever it admits a
+primitive off the two slope arcs on the sphere.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
