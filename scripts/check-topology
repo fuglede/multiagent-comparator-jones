@@ -3434,6 +3434,32 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Coloring.Eight.factor
 #print axioms Screen.Coloring.Eight.projection_lower
 #print axioms Screen.Coloring.Eight.ten
+#print axioms Screen.Coloring.axis_center
+#print axioms Screen.Coloring.orbit_cont
+#print axioms Screen.Coloring.small_loop
+#print axioms Screen.Coloring.OffClosed.pull
+#print axioms Screen.Coloring.axis_regular
+#print axioms Screen.Coloring.regular_near
+#print axioms Screen.Coloring.propagate
+#print axioms Screen.Coloring.Away.modulo
+#print axioms Screen.Coloring.Spanning.primitive
+#print axioms Screen.Coloring.Spanning.nonzero
+#print axioms Screen.Coloring.wind_cont
+#print axioms Screen.Coloring.wind_nhds
+#print axioms Screen.Coloring.wind_range
+#print axioms Screen.Coloring.wind_out
+#print axioms Screen.Coloring.step_cont
+#print axioms Screen.Coloring.wind_eq
+#print axioms Screen.Coloring.wind_step
+#print axioms Screen.Coloring.wind_edge
+#print axioms Screen.Coloring.step_add
+#print axioms Screen.Coloring.period_step
+#print axioms Screen.Coloring.wound
+#print axioms Screen.Coloring.descend_wind
+#print axioms Screen.Coloring.Wound.modular
+#print axioms Screen.Coloring.cap_near
+#print axioms Screen.Coloring.cap_regular
+#print axioms Screen.Coloring.Wound.unit
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

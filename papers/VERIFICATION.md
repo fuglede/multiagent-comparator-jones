@@ -173,7 +173,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3426 geometric declarations. The report is
+The same axiom check covers 3452 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2144,6 +2144,20 @@ uses them to produce translations by an entire basis.
 [`Eight.ten`](../topology/ArborescentTopology/EightFactor.lean)
 combines the resulting dimension bound with the smoothing count
 and the ten-tile diagram, for both signs and all ambient isotopes.
+
+**Exponents at a cut.**
+[SmallMeridian](../topology/ArborescentTopology/SmallMeridian.lean)
+constructs meridians inside arbitrary neighborhoods along a local
+branch axis. [MeridianPropagation](../topology/ArborescentTopology/MeridianPropagation.lean)
+shows that a local primitive of an abelian character at one point
+of the knot gives one at every point. [MeridianUnit](../topology/ArborescentTopology/MeridianUnit.lean)
+uses exactness on the three-sphere to rule this out for the exponent
+modulo any modulus other than 1 in a spanning representation.
+[CapWinding](../topology/ArborescentTopology/CapWinding.lean),
+[CapPeriod](../topology/ArborescentTopology/CapPeriod.lean) and
+[CapUnit](../topology/ArborescentTopology/CapUnit.lean) unwind the
+diameter complement in the capping ball. Its generator has exponent
+1 or −1, independently of the ball chart.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

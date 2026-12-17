@@ -739,3 +739,9 @@ import ArborescentTopology.OffReduction
 import ArborescentTopology.OffLarge
 import ArborescentTopology.OffMeridians
 import ArborescentTopology.EightFactor
+import ArborescentTopology.SmallMeridian
+import ArborescentTopology.MeridianPropagation
+import ArborescentTopology.MeridianUnit
+import ArborescentTopology.CapWinding
+import ArborescentTopology.CapPeriod
+import ArborescentTopology.CapUnit
