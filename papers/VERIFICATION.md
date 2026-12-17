@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2189 geometric declarations. The report is
+The same axiom check covers 2233 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1597,6 +1597,26 @@ of infinite fundamental group. For a connected determinant-one diagram
 and a trace with the computed curvature, the lower equality
 \(\kappa=48\,\mathrm{LMO.connected}(z)\) is equivalent to the three
 group conditions. In this case every trace gives that same equality.
+
+**Embedded signed sums.** [BandLift](../topology/ArborescentTopology/BandLift.lean)
+and [CapCollar](../topology/ArborescentTopology/CapCollar.lean)
+match standard covers on an equivariant torus collar by a local period
+comparison. [Uncap](../topology/ArborescentTopology/Uncap.lean)
+cuts a collared tangle out of the cover of its vertical closure even
+when no Conway expression for that tangle is given.
+[SumCover](../topology/ArborescentTopology/SumCover.lean)
+proves that a signed sum with \(n\) factors in the sense of
+[Sum235](../topology/ArborescentTopology/SignedFactors.lean)
+has cover group the free product of \(n\) copies of \(\mathrm{SL}(2,5)\).
+[SumCriterion](../topology/ArborescentTopology/SumCriterion.lean)
+proves the converse for presented links, uniqueness of \(n\) even
+without a presentation, and for every Conway presentation of such
+a sum the single-cycle and determinant-one conditions, curvature
+\(48n\), tensor \(n\) for every trace, and \(c\le 10n\).
+The lower tensor equality is now an equivalence with this geometric
+sum condition. Identifying the factors with \(T(3,5)\) up to mirror,
+the sharp lower bound on minimum crossings and comparison with
+the topological LMO series remain separate steps.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

@@ -470,3 +470,14 @@ import ArborescentTopology.RepresentationCounts
 import ArborescentTopology.CoverRecursion
 import ArborescentTopology.RecognizeTrace
 import ArborescentTopology.IntrinsicCounts
+import ArborescentTopology.LocalComparison
+import ArborescentTopology.OpenPeriods
+import ArborescentTopology.BandPeriods
+import ArborescentTopology.BandLift
+import ArborescentTopology.CommonCap
+import ArborescentTopology.CapCollar
+import ArborescentTopology.HalfCover
+import ArborescentTopology.Uncap
+import ArborescentTopology.FiveProduct
+import ArborescentTopology.SumCover
+import ArborescentTopology.SumCriterion
