@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3887 geometric declarations. The report is
+The same axiom check covers 3909 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1716,6 +1716,16 @@ show that the coefficient of the first residue class in
 \((1+cz)^p(1+cz^{-1})^{n-p}\) modulo \(z^5-1\) determines \(p\)
 at fixed \(n\), where \(c\) is this multiplicity. These are the
 algebraic ingredients for counting representations of the examples.
+
+[MovePeripheral](../topology/ArborescentTopology/MovePeripheral.lean)
+computes the action of an affine change of coordinates on the two
+peripheral loops, including the change of basepoint.
+[PeripheralWords](../topology/ArborescentTopology/PeripheralWords.lean)
+and [TwoThreeBasis](../topology/ArborescentTopology/TwoThreeBasis.lean)
+derive two generators and one defining relation for both trefoil
+exterior groups. They give the meridian and longitude as explicit
+words in these generators, including the sign and the three turns
+on the partner in the splice.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

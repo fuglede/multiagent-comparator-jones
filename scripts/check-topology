@@ -3895,6 +3895,28 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms FiveLetter.distinguish
 #print axioms FiveLetter.tally_ne
 #print axioms FiveLetter.tally_inj
+#print axioms Holonomy.carry_path
+#print axioms Holonomy.carry_natural
+#print axioms Holonomy.carry_integral
+#print axioms Holonomy.carry_lift
+#print axioms Holonomy.port_commute
+#print axioms Holonomy.port_change
+#print axioms Direct.port_turn
+#print axioms Direct.change_three
+#print axioms Direct.change_step
+#print axioms Direct.change_twists
+#print axioms Direct.hand_words
+#print axioms Direct.handed_map
+#print axioms Direct.handed_twice
+#print axioms Direct.handed_flip
+#print axioms Direct.handed_inj
+#print axioms Direct.TwoThreeBasis.ext
+#print axioms Direct.TwoThreeBasis.transfer
+#print axioms Direct.rational_choice
+#print axioms Direct.two_three_basis
+#print axioms Direct.pair_basis
+#print axioms Direct.hand_basis
+#print axioms Direct.partner_basis
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
