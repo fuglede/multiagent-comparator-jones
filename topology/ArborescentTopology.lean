@@ -266,3 +266,8 @@ import ArborescentTopology.Connecting
 import ArborescentTopology.MayerVietoris
 import ArborescentTopology.DeckSequence
 import ArborescentTopology.DeckComponents
+import ArborescentTopology.ContractLift
+import ArborescentTopology.DualPeriods
+import ArborescentTopology.AlexanderModule
+import ArborescentTopology.MeridianAction
+import ArborescentTopology.DiagramAlexander

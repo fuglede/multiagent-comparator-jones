@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1179 geometric declarations. The report is
+The same axiom check covers 1209 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1103,8 +1103,21 @@ proves that every map in this sequence intertwines the deck action.
 [DeckComponents](../topology/ArborescentTopology/DeckComponents.lean)
 identifies the degree-zero action as the cyclic permutation representation
 and proves independence of the degree-one representation up to inversion
-of the generator. Identifying the latter with the dual Alexander module
-and computing the characteristic polynomial remain open.
+of the generator.
+
+[ContractLift](../topology/ArborescentTopology/ContractLift.lean)
+lifts local contractions to the cyclic cover. With this hypothesis,
+[DualPeriods](../topology/ArborescentTopology/DualPeriods.lean)
+identifies its rational degree-one cohomology with the rational characters
+of its abelianized fundamental group. [AlexanderModule](../topology/ArborescentTopology/AlexanderModule.lean)
+identifies that group with the abelianization of the commutator subgroup
+of the exterior group. [MeridianAction](../topology/ArborescentTopology/MeridianAction.lean)
+identifies deck pullback on cohomology with precomposition by conjugation
+on this integral Alexander module. The order of composition of Lean paths
+gives the convention `g ↦ m⁻¹ g m`. [DiagramAlexander](../topology/ArborescentTopology/DiagramAlexander.lean)
+proves the formula for every peripheral slope of every primitive diagram
+exterior. The characteristic polynomial and its coefficient comparison
+are still open.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
