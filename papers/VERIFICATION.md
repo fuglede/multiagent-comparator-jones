@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3164 geometric declarations. The report is
+The same axiom check covers 3194 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2000,6 +2000,21 @@ constructs a maximum packing of directed cuts and a hitting set of the
 same cardinality in every finite weakly connected directed graph.
 The proof follows the strategy of [Moles Gené, Chapter 2](https://diposit.ub.edu/server/api/core/bitstreams/b7139bf9-f491-41c2-9bb9-fbbc50adc354/content#page=22),
 including a proof in Lean of the coloring step omitted there.
+
+**The dual of a projection.** [DualArrows](../topology/ArborescentTopology/DualArrows.lean)
+proves connectivity of the region graph. Initially the two local
+orientations may disagree on an edge. [TwistedBoundary](../topology/ArborescentTopology/TwistedBoundary.lean)
+uses a signed boundary operator that records these discrepancies.
+The Euler count forces its cokernel over the rationals to be nonzero.
+[CrossingSigns](../topology/ArborescentTopology/CrossingSigns.lean) and
+[Coherent](../topology/ArborescentTopology/Coherent.lean) show that
+the cokernel has dimension one and supplies a consistent choice of
+orientations. [DualMap](../topology/ArborescentTopology/DualMap.lean)
+expresses every rational circulation as differences of region potentials.
+[DirectedCycle](../topology/ArborescentTopology/DirectedCycle.lean)
+and [DualFeedback](../topology/ArborescentTopology/DualFeedback.lean)
+use a level set of a potential to show that any set meeting every
+directed cut of the dual is a feedback arc set of the projection.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

@@ -3172,6 +3172,36 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Digraph.Meets.limit
 #print axioms Screen.Digraph.optimum
 #print axioms Screen.Digraph.lucchesi_younger
+#print axioms Screen.PlanarData.regions
+#print axioms Screen.PlanarData.pair
+#print axioms Screen.PlanarData.endpoints
+#print axioms Screen.PlanarData.align
+#print axioms Screen.PlanarData.ends
+#print axioms Screen.PlanarData.constant
+#print axioms Screen.PlanarData.incoming_gradient
+#print axioms Screen.PlanarData.exact_le
+#print axioms Screen.PlanarData.gradient_rank
+#print axioms Screen.PlanarData.lower
+#print axioms Screen.PlanarData.outgoing_single
+#print axioms Screen.PlanarData.incoming_single
+#print axioms Screen.PlanarData.step
+#print axioms Screen.PlanarData.same_sign
+#print axioms Screen.PlanarData.positive_residue
+#print axioms Screen.PlanarData.span_residue
+#print axioms Screen.PlanarData.residue_nonzero
+#print axioms Screen.PlanarData.exact
+#print axioms Screen.PlanarData.coherent
+#print axioms Screen.PlanarData.Coherent.incoming
+#print axioms Screen.PlanarData.Coherent.at_end
+#print axioms Screen.PlanarData.Coherent.kernel
+#print axioms Screen.PlanarData.Coherent.potential
+#print axioms Screen.periodic
+#print axioms Screen.no_source
+#print axioms Screen.incoming_point
+#print axioms Screen.circulation
+#print axioms Screen.PlanarData.Coherent.shore
+#print axioms Screen.PlanarData.Coherent.feedback
+#print axioms Screen.PlanarData.Coherent.rank
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

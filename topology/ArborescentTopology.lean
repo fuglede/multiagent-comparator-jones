@@ -675,3 +675,10 @@ import ArborescentTopology.DicutColor
 import ArborescentTopology.PackDicuts
 import ArborescentTopology.Dijoin
 import ArborescentTopology.LucchesiYounger
+import ArborescentTopology.DualArrows
+import ArborescentTopology.TwistedBoundary
+import ArborescentTopology.CrossingSigns
+import ArborescentTopology.Coherent
+import ArborescentTopology.DualMap
+import ArborescentTopology.DirectedCycle
+import ArborescentTopology.DualFeedback
