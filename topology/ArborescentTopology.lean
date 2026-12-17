@@ -1050,3 +1050,13 @@ import ArborescentTopology.PatchExterior
 import ArborescentTopology.RowMove
 import ArborescentTopology.StripScan
 import ArborescentTopology.StripSweep
+import ArborescentTopology.StripActivity
+import ArborescentTopology.GridTile
+import ArborescentTopology.GridCut
+import ArborescentTopology.GridColumns
+import ArborescentTopology.GridHorizontal
+import ArborescentTopology.GridRowTypes
+import ArborescentTopology.GridRowSlide
+import ArborescentTopology.GridEnumeration
+import ArborescentTopology.GridRowChain
+import ArborescentTopology.GridHeights

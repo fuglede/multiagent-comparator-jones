@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5248 geometric declarations. The report is
+The same axiom check covers 5300 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2099,6 +2099,24 @@ This proves the strip identity for the indicated tile networks.
 Applying it to the two readings of a rectangular projection requires
 checking the row conditions and relating the wires to the cyclic
 order of visits.
+
+[StripActivity](../topology/ArborescentTopology/StripActivity.lean)
+specializes the patch identities to active and inactive strands.
+[GridTile](../topology/ArborescentTopology/GridTile.lean) and
+[GridCut](../topology/ArborescentTopology/GridCut.lean) determine
+the tiles and the vertical strands at each cut from the sample points.
+[GridColumns](../topology/ArborescentTopology/GridColumns.lean),
+[GridHorizontal](../topology/ArborescentTopology/GridHorizontal.lean)
+and [GridRowTypes](../topology/ArborescentTopology/GridRowTypes.lean)
+compute the changed horizontal intersections and prove that the
+other columns are unchanged. [GridRowSlide](../topology/ArborescentTopology/GridRowSlide.lean)
+checks every row of a grid. [GridEnumeration](../topology/ArborescentTopology/GridEnumeration.lean)
+and [GridRowChain](../topology/ArborescentTopology/GridRowChain.lean)
+give matching exchanges in increasing height order, with trivial
+exchanges at both outer cuts. [GridHeights](../topology/ArborescentTopology/GridHeights.lean)
+checks the adjusted crossing choices. To recover the statement about
+the grid readings it remains to supply the exterior wires and to contract
+the subdivided edges to their Gauss names.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
