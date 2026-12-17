@@ -5573,6 +5573,37 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.CoreRun.cancel
 #print axioms Screen.Sampling.OnStrand.empty
 #print axioms Screen.Sampling.OnStrand.sealed
+#print axioms Screen.Sampling.RunIn.of_closed
+#print axioms Screen.Sampling.next_lift
+#print axioms Screen.Sampling.run_between
+#print axioms Screen.Sampling.offset_size
+#print axioms Screen.Sampling.offset_order
+#print axioms Screen.Sampling.visit_offset
+#print axioms Screen.Sampling.offset_value
+#print axioms Screen.Sampling.offset_lift
+#print axioms Screen.Sampling.BothIn.index
+#print axioms Screen.Sampling.Packed.middle
+#print axioms Screen.Sampling.Packed.early
+#print axioms Screen.Sampling.Packed.late
+#print axioms Screen.Sampling.Packed.horizontal
+#print axioms Screen.Sampling.Packed.vertical
+#print axioms Screen.Sampling.Gathered.between
+#print axioms Screen.Sampling.BothIn.position
+#print axioms Screen.Sampling.PositionIn.value
+#print axioms Screen.Sampling.PositionIn.bound
+#print axioms Screen.Sampling.Gathered.interval
+#print axioms Screen.Sampling.OnStrand.both
+#print axioms Screen.Sampling.OnStrand.leg
+#print axioms Screen.Sampling.core_position
+#print axioms Screen.Sampling.Gathered.consecutive
+#print axioms Screen.Sampling.sealed_windows
+#print axioms Screen.Sampling.switch_rule
+#print axioms Screen.Sampling.Steps.transport
+#print axioms Screen.Sampling.Embedded.comparison
+#print axioms Screen.Sampling.Embedded.ratio
+#print axioms Screen.Sampling.Joined.comparison
+#print axioms Screen.Sampling.PairedCables.linked
+#print axioms Screen.Sampling.PairedCables.polynomial
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

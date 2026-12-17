@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5565 geometric declarations. The report is
+The same axiom check covers 5596 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1996,8 +1996,8 @@ and [GridApproximation](../topology/ArborescentTopology/GridApproximation.lean)
 prove uniform approximation of both ends of any continuous family of
 such embeddings. The approximations are joined by finitely many
 replacements with the prescribed depth of nested neighborhoods.
-The vertex replacements may change crossings. Their effect on the
-two-component quotient remains to be proved.
+The vertex replacements may change crossings. The comparison through
+each prescribed order is proved below in WindowTransport.
 
 [GridHits](../topology/ArborescentTopology/GridHits.lean),
 [GridDoubles](../topology/ArborescentTopology/GridDoubles.lean) and
@@ -2041,8 +2041,8 @@ two local assertions and a condition at each end. The assertions
 are invariance through the specified order under a switch inside
 nested neighborhoods and under an adjacent planar exchange. The end
 condition asks for arbitrarily close samples reading the prescribed
-diagram up to moves and local knots. The planar assertion follows
-from the switch rule as proved below.
+diagram up to moves and local knots on every sufficiently fine mesh.
+Both local assertions are proved below.
 
 [GridAttachments](../topology/ArborescentTopology/GridAttachments.lean)
 shows that for an exchange, adjusting the signs at the attaching ends
@@ -2233,6 +2233,29 @@ components and a circuit with no other visits.
 cancel the local factor when the run occurs in the pair and in the
 affected component with the same last visit. This leaves the
 cyclic-order condition for a gathered interval.
+
+[GaussInterval](../topology/ArborescentTopology/GaussInterval.lean)
+recognizes a run by lifting a short interval of the source circle.
+[WindowOffset](../topology/ArborescentTopology/WindowOffset.lean),
+[WindowLegs](../topology/ArborescentTopology/WindowLegs.lean)
+and [WindowBetween](../topology/ArborescentTopology/WindowBetween.lean)
+compute the signed times of visits relative to their nearest sampled
+vertices. The two partial legs at the ends of the interval are
+included in the order check.
+[WindowConsecutive](../topology/ArborescentTopology/WindowConsecutive.lean)
+proves that the gathered crossings form a run, with the same last
+visit in every sublink containing that component.
+
+[WindowTransport](../topology/ArborescentTopology/WindowTransport.lean)
+proves the local switch rule and the comparison of sampled grids
+at every order. For a continuous path of embeddings of two circles
+in three-space, `Embedded.ratio` gives exact equality after cross
+multiplication for all nonzero arguments, assuming the two endpoint
+readings. There are no hypotheses on intermediate projections.
+For knots, `PairedCables.polynomial` reduces the comparison to
+constructing the two clasp resolutions and the paths between them
+with those readings. Establishing these data for arbitrary ambient
+isotopies in the three-sphere remains open.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

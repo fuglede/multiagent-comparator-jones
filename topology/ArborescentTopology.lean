@@ -1115,3 +1115,9 @@ import ArborescentTopology.GaussInsertion
 import ArborescentTopology.GaussLocal
 import ArborescentTopology.WindowCore
 import ArborescentTopology.WindowCancel
+import ArborescentTopology.GaussInterval
+import ArborescentTopology.WindowOffset
+import ArborescentTopology.WindowLegs
+import ArborescentTopology.WindowBetween
+import ArborescentTopology.WindowConsecutive
+import ArborescentTopology.WindowTransport
