@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6167 geometric declarations. The report is
+The same axiom check covers 6208 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2533,6 +2533,22 @@ and classify the fibers there. [TwistMonotone](../topology/ArborescentTopology/T
 and [TwistTravel](../topology/ArborescentTopology/TwistTravel.lean)
 prove strict travel in a coordinate even at the joins with straight
 portions of the two strands.
+
+[TwistSupport](../topology/ArborescentTopology/TwistSupport.lean)
+and [TwistRegular](../topology/ArborescentTopology/TwistRegular.lean)
+extend the coordinate test to the whole parallel by proving that the
+drawing is locally unchanged outside the strip.
+[CableClock](../topology/ArborescentTopology/CableClock.lean)
+cuts the parameter circle before the first crossing.
+[CableSpacing](../topology/ArborescentTopology/CableSpacing.lean),
+[CableTiming](../topology/ArborescentTopology/CableTiming.lean),
+[CableTimes](../topology/ArborescentTopology/CableTimes.lean)
+and [CableClockNext](../topology/ArborescentTopology/CableClockNext.lean)
+prove the cyclic order for all sufficiently small radii. This includes
+the return from the last twist when the core has no crossings.
+[CableMarks](../topology/ArborescentTopology/CableMarks.lean)
+and [CablePoints](../topology/ArborescentTopology/CablePoints.lean)
+construct the signed crossing data with that order.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

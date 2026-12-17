@@ -6175,6 +6175,47 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Cabling.Twists.Near.mono
 #print axioms Screen.Sampling.Cabling.Twists.Strip.rises
 #print axioms Screen.Sampling.Cabling.Twists.Rises.travel
+#print axioms Screen.Sampling.Cabling.Twists.Fits.cont
+#print axioms Screen.Sampling.Cabling.Twists.Fits.off
+#print axioms Screen.Sampling.Cabling.Twists.Fits.initial
+#print axioms Screen.Sampling.Cabling.Twists.origin_cont
+#print axioms Screen.Sampling.Cabling.Twists.source_of
+#print axioms Screen.Sampling.Cabling.Twists.rail_at
+#print axioms Screen.Sampling.Cabling.Twists.rail_cont
+#print axioms Screen.Sampling.Cabling.Twists.normal_small
+#print axioms Screen.Sampling.Cabling.Twists.Fits.strip
+#print axioms Screen.Sampling.Cabling.Twists.travel_of_eq
+#print axioms Screen.Sampling.Cabling.Twists.GoodAt.congr
+#print axioms Screen.Sampling.Cabling.Twists.Fits.regular
+#print axioms Screen.Bracket.Model.Ribbon.route_for
+#print axioms Screen.Bracket.Model.Ribbon.Clock.last
+#print axioms Screen.Bracket.Model.Ribbon.eventually_apart
+#print axioms Screen.Bracket.Model.Ribbon.choose_centers
+#print axioms Screen.Bracket.Model.Ribbon.Clock.timing
+#print axioms Screen.Bracket.Model.Ribbon.Timing.meet
+#print axioms Screen.Bracket.Model.Ribbon.Timing.le
+#print axioms Screen.Bracket.Model.Ribbon.Timing.lt
+#print axioms Screen.Bracket.Model.Ribbon.Timing.increase
+#print axioms Screen.Bracket.Model.Ribbon.Timing.zone
+#print axioms Screen.Bracket.Model.Ribbon.Timing.range
+#print axioms Screen.Bracket.Model.Ribbon.Timing.double
+#print axioms Screen.Bracket.Model.Ribbon.Timing.early
+#print axioms Screen.Bracket.Model.Ribbon.Timing.unique
+#print axioms Screen.Bracket.Model.Ribbon.Timing.right
+#print axioms Screen.Bracket.Model.Ribbon.Timing.follow
+#print axioms Screen.Bracket.Model.Ribbon.Timing.last
+#print axioms Screen.Bracket.Model.Ribbon.Timing.twists
+#print axioms Screen.Bracket.Model.Ribbon.Timing.wraps
+#print axioms Screen.Bracket.Model.Ribbon.Timing.next
+#print axioms Screen.Bracket.Model.Ribbon.Timing.inj
+#print axioms Screen.Bracket.Model.Ribbon.Timing.order
+#print axioms Screen.Bracket.Model.Ribbon.Timing.places
+#print axioms Screen.Bracket.Model.Ribbon.Timing.signs
+#print axioms Screen.Bracket.Model.Ribbon.Timing.squareRow
+#print axioms Screen.Bracket.Model.Ribbon.Timing.squareCol
+#print axioms Screen.Bracket.Model.Ribbon.Timing.rowMark
+#print axioms Screen.Bracket.Model.Ribbon.Timing.columnMark
+#print axioms Screen.Bracket.Model.Ribbon.Timing.strip_cross
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
