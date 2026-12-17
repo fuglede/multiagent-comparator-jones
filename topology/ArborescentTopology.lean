@@ -309,3 +309,6 @@ import ArborescentTopology.PortTransfer
 import ArborescentTopology.PortCover
 import ArborescentTopology.ProductTree
 import ArborescentTopology.ProductBranch
+import ArborescentTopology.DetachPorts
+import ArborescentTopology.InsertPants
+import ArborescentTopology.TreeEquivalence

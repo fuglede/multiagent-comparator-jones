@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1393 geometric declarations. The report is
+The same axiom check covers 1408 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1079,6 +1079,14 @@ same covering space with at most 63/2 times the traced tensor level in
 crossings. This leaves the reduction of general graph homology spheres
 to such products, including the role of arbitrary torus homeomorphisms,
 and the identification of the level with the invariant of the space.
+
+Conversely, [InsertPants](../topology/ArborescentTopology/InsertPants.lean)
+separates the two tori in an annular sum and constructs an embedded
+product between them. [TreeEquivalence](../topology/ArborescentTopology/TreeEquivalence.lean)
+applies this to all diagram constructors. For compact Hausdorff spaces,
+`Graph.tree_iff` proves that admitting the product-tree decomposition
+is equivalent to being a standard double cover of a link with a Conway
+presentation. The homeomorphism version is `Graph.presentation_iff`.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.
