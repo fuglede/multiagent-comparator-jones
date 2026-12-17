@@ -1393,3 +1393,14 @@ import ArborescentTopology.ConwayJones
 import ArborescentTopology.IntrinsicJones
 import ArborescentTopology.IntrinsicBounds
 import ArborescentTopology.IntrinsicExamples
+import ArborescentTopology.RectifyMatrix
+import ArborescentTopology.RectifyLinear
+import ArborescentTopology.RectifyLift
+import ArborescentTopology.RectifyClass
+import ArborescentTopology.RectifyDescent
+import ArborescentTopology.RectifyCell
+import ArborescentTopology.RectifySquare
+import ArborescentTopology.RectifyShrink
+import ArborescentTopology.RectifyAdjust
+import ArborescentTopology.RectifyMotion
+import ArborescentTopology.RectifyFrame

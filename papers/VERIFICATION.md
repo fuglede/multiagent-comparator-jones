@@ -218,7 +218,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6759 geometric declarations. The report is
+The same axiom check covers 6819 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1367,6 +1367,18 @@ It constructs a single branch knot and bounds its crossing count in
 terms of the traced level. The remaining geometric input for a general
 graph manifold is the existence of the stated decomposition, including
 the isotopies of torus maps.
+
+[RectifyMatrix](../topology/ArborescentTopology/RectifyMatrix.lean) and
+[RectifyLinear](../topology/ArborescentTopology/RectifyLinear.lean)
+compute the unique winding matrix of each continuous torus map and
+prove unimodularity for a homeomorphism.
+[RectifyClass](../topology/ArborescentTopology/RectifyClass.lean)
+checks the determinant condition and reduces the converse to a lift
+with periodic displacement. [RectifyDescent](../topology/ArborescentTopology/RectifyDescent.lean)
+descends an equivariant plane isotopy. [RectifyMotion](../topology/ArborescentTopology/RectifyMotion.lean)
+constructs that isotopy by shrinking fundamental squares when the lift
+fixes the two axes pointwise. [RectifyFrame](../topology/ArborescentTopology/RectifyFrame.lean)
+isolates the remaining two straightening steps for the coordinate lines.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.
