@@ -627,3 +627,16 @@ import ArborescentTopology.TiedInterval
 import ArborescentTopology.Regions
 import ArborescentTopology.CircleTies
 import ArborescentTopology.ProjectionFaces
+import ArborescentTopology.FiniteGrid
+import ArborescentTopology.IsolatedZeros
+import ArborescentTopology.FinitePoles
+import ArborescentTopology.BorderDegree
+import ArborescentTopology.RemovePole
+import ArborescentTopology.WindingVector
+import ArborescentTopology.IndexHomotopy
+import ArborescentTopology.FaceIndex
+import ArborescentTopology.FaceSpan
+import ArborescentTopology.ExactCount
+import ArborescentTopology.FreeTies
+import ArborescentTopology.FreeCircle
+import ArborescentTopology.EulerFaces

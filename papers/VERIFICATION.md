@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2955 geometric declarations. The report is
+The same axiom check covers 3007 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1925,6 +1925,22 @@ classes on the curve, with one region reserved for infinity.
 and [CircleTies](../topology/ArborescentTopology/CircleTies.lean)
 measure these classes by integral differences on the \(c\) crossing
 pairs and one more difference at the endpoints of the circuit.
+
+The converse is proved in [EulerFaces](../topology/ArborescentTopology/EulerFaces.lean).
+The number of complementary regions is **exactly** \(c+2\).
+[FreeCircle](../topology/ArborescentTopology/FreeCircle.lean) cuts the
+parametrization away from the crossings.
+[FreeTies](../topology/ArborescentTopology/FreeTies.lean) prescribes
+the \(c+1\) integral differences independently by Tietze extension.
+[FinitePoles](../topology/ArborescentTopology/FinitePoles.lean) extends
+arbitrary angular data on a compact plane set outside a finite set of
+points. [RemovePole](../topology/ArborescentTopology/RemovePole.lean)
+subtracts the winding at each of these points and fills the disk left
+behind. Thus the region vectors generate all the differences.
+[FaceIndex](../topology/ArborescentTopology/FaceIndex.lean) proves
+constancy on each region and
+[ExactCount](../topology/ArborescentTopology/ExactCount.lean) deduces
+the count from the rank of the resulting integral span.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

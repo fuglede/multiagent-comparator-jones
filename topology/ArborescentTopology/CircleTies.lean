@@ -55,17 +55,18 @@ theorem lap_factor {g : I → ℝ} (h : g 0 = g 1) {s t : I} (e : lap s = lap t)
   rw [u,v,h]
 
 /-- The extra pair identifies the two ends of the interval. -/
-theorem circle_ties {X : Type} [TopologicalSpace X] (e : Angle ≃ₜ X)
+theorem circle_marks {X : Type} [TopologicalSpace X] (e : Angle ≃ₜ X)
     {f : X → Boundary} (a : Continuous f) {l r : α → X}
     (b : ∀ i, f (l i) = f (r i)) (d : ∀ x y, f x = f y → x = y ∨
       ∃ i, (x = l i ∧ y = r i) ∨ (x = r i ∧ y = l i)) :
-    Nonempty (Ties (Set.range f) (Option α)) := by
+    ∃ T : Ties (Set.range f) (Option α), T.run = f ∘ e ∘ lap ∧ T.l none = 0 ∧ T.r none = 1 ∧
+      (∀ i, e (lap (T.l (some i))) = l i) ∧ (∀ i, e (lap (T.r (some i))) = r i) := by
   let u := e ∘ lap
   have c := e.surjective.comp lap_onto
   choose L s using fun i => c (l i)
   choose R t using fun i => c (r i)
   have w : Set.range (f ∘ u) = Set.range f := by rw [Set.range_comp,Set.range_eq_univ.mpr c,Set.image_univ]
-  refine ⟨_,a.comp (e.continuous.comp lap_cont),w,fun i => i.elim 0 L,fun i => i.elim 1 R,?_,?_⟩
+  refine ⟨⟨_,a.comp (e.continuous.comp lap_cont),w,fun i => i.elim 0 L,fun i => i.elim 1 R,?_,?_⟩,rfl,rfl,rfl,s,t⟩
   · rintro (_|i)
     · exact congrArg (f ∘ e) lap_ends
     exact (congrArg f (s i)).trans ((b i).trans (congrArg f (t i)).symm)
@@ -75,6 +76,14 @@ theorem circle_ties {X : Type} [TopologicalSpace X] (e : Angle ≃ₜ X)
   · exact v k
   · exact (v (j.trans (s i).symm)).trans ((h (some i)).trans (v ((t i).trans k.symm)))
   exact (v (j.trans (t i).symm)).trans ((h (some i)).symm.trans (v ((s i).trans k.symm)))
+
+theorem circle_ties {X : Type} [TopologicalSpace X] (e : Angle ≃ₜ X)
+    {f : X → Boundary} (a : Continuous f) {l r : α → X}
+    (b : ∀ i, f (l i) = f (r i)) (d : ∀ x y, f x = f y → x = y ∨
+      ∃ i, (x = l i ∧ y = r i) ∨ (x = r i ∧ y = l i)) :
+    Nonempty (Ties (Set.range f) (Option α)) := by
+  obtain ⟨T,_⟩ := circle_marks e a b d
+  exact ⟨T⟩
 
 end Winding
 
