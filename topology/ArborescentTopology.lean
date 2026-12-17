@@ -558,3 +558,10 @@ import ArborescentTopology.SphereRemoval
 import ArborescentTopology.CutRemoval
 import ArborescentTopology.PartialRemoval
 import ArborescentTopology.RemovalInterval
+import ArborescentTopology.RationalDepth
+import ArborescentTopology.Depth235
+import ArborescentTopology.TightTrace
+import ArborescentTopology.Savings
+import ArborescentTopology.Budgeted
+import ArborescentTopology.ConwayMinimum
+import ArborescentTopology.SharpMinimum

@@ -65,6 +65,19 @@ still require paper arguments.
   state sum gives determinant one. It gives the necessary tree
   condition for equality, the curvature gap for a nontrivial knot
   and \(2c\le63L\) for the tree level.
+* [SharpMinimum](../topology/ArborescentTopology/SharpMinimum.lean)
+  proves both directions of equality when minimizing over **all Conway
+  presentations** of the embedded knot. The minimum is \(10n\) for an
+  \(n\)-fold signed sum. [RationalDepth](../topology/ArborescentTopology/RationalDepth.lean)
+  and [Depth235](../topology/ArborescentTopology/Depth235.lean) bound the
+  shear cost of each rational triple by the subtractive Euclidean algorithm.
+  [Budgeted](../topology/ArborescentTopology/Budgeted.lean) constructs
+  reductions using economical integral windings.
+  [ConwayMinimum](../topology/ArborescentTopology/ConwayMinimum.lean)
+  proves that removing any attainable number \(i\) of signed factors
+  from a unit diagram can save at least \(10i\) tiles. The result for
+  unrestricted projections still needs a lower bound of \(10n\) on
+  such projections of the signed sums.
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -119,7 +132,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2621 geometric declarations. The report is
+The same axiom check covers 2663 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
