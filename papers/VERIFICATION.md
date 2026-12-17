@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2516 geometric declarations. The report is
+The same axiom check covers 2531 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1733,6 +1733,18 @@ the local extension property, automatic for a presented parent.
 [SphereSumGroup](../topology/ArborescentTopology/SphereSumGroup.lean)
 also gives the group formula directly from a sphere sum of spaces
 without reference to knots.
+
+[BallCriterion](../topology/ArborescentTopology/BallCriterion.lean)
+proves that on a presented knot, being an \(n\)-fold sum of signed
+pretzels in arbitrary collared ball charts is equivalent to the
+vertical-cut criterion, with the same \(n\).
+[BallPrime](../topology/ArborescentTopology/BallPrime.lean)
+proves that in each such split of an example knot, one summand has a
+simply connected standard cover. If both summands have presentations,
+one is unknotted. [BallOccurrence](../topology/ArborescentTopology/BallOccurrence.lean)
+rules out any further summand with standard cover group
+\(\mathrm{SL}(2,5)\) after the complete removal, including iterated
+cuts with no presentation of the intermediate knots.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

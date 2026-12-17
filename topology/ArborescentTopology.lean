@@ -539,3 +539,6 @@ import ArborescentTopology.SphereExchangeGroup
 import ArborescentTopology.SphereRestore
 import ArborescentTopology.LiftedSum
 import ArborescentTopology.SphereSumGroup
+import ArborescentTopology.BallCriterion
+import ArborescentTopology.BallPrime
+import ArborescentTopology.BallOccurrence

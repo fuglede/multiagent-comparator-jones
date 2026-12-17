@@ -2524,6 +2524,21 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Graph.SphereSum.move
 #print axioms Graph.Restored.group
 #print axioms Graph.SphereSum.group
+#print axioms Direct.BallSum.covers
+#print axioms Direct.BallFactors.group
+#print axioms Direct.ball_factors_iff
+#print axioms Direct.ball_comparison
+#print axioms Direct.BallSum.simple
+#print axioms Direct.simple_summand_test
+#print axioms Direct.ball_prime_iff
+#print axioms Direct.family_summand
+#print axioms Direct.BallOccurrence.factor
+#print axioms Direct.BallOccurrence.group
+#print axioms Direct.ball_occurs
+#print axioms Direct.ball_occurrence_iff
+#print axioms Direct.KnotCounts.ball_test
+#print axioms Direct.Clean.no_occurrence
+#print axioms Direct.clean_sum
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
