@@ -730,3 +730,12 @@ import ArborescentTopology.OffFilling
 import ArborescentTopology.OffJoin
 import ArborescentTopology.OffClosure
 import ArborescentTopology.OffPretzel
+import ArborescentTopology.EightSpace
+import ArborescentTopology.PretzelTables
+import ArborescentTopology.EightLabels
+import ArborescentTopology.EightSpan
+import ArborescentTopology.OffConnected
+import ArborescentTopology.OffReduction
+import ArborescentTopology.OffLarge
+import ArborescentTopology.OffMeridians
+import ArborescentTopology.EightFactor

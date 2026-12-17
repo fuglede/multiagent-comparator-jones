@@ -3400,6 +3400,40 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Coloring.triple
 #print axioms Screen.Coloring.closed_rational
 #print axioms Screen.Coloring.pretzel
+#print axioms Screen.Coloring.Eight.rank
+#print axioms Screen.Coloring.Eight.fixed
+#print axioms Screen.Coloring.equations
+#print axioms Screen.Coloring.Eight.pair
+#print axioms Screen.Coloring.Eight.triple
+#print axioms Screen.Coloring.Eight.five
+#print axioms Screen.Coloring.Eight.transport
+#print axioms Screen.Coloring.Large.conjugate
+#print axioms Screen.Coloring.Eight.shift
+#print axioms Screen.Coloring.Eight.first
+#print axioms Screen.Coloring.Eight.all
+#print axioms Screen.Coloring.Eight.large
+#print axioms Screen.Coloring.connected_access
+#print axioms Screen.Coloring.complement_connected
+#print axioms Screen.Coloring.mid
+#print axioms Screen.Coloring.panel_connected
+#print axioms Screen.Coloring.base_mem
+#print axioms Screen.Coloring.Reduce.restrict
+#print axioms Screen.Coloring.Reduce.of_match
+#print axioms Screen.Coloring.move_base
+#print axioms Screen.Coloring.Reduce.along
+#print axioms Screen.Coloring.change_base
+#print axioms Screen.Coloring.Reduce.large
+#print axioms Screen.Coloring.Rich.represents
+#print axioms Screen.Coloring.Rich.transport
+#print axioms Screen.Coloring.Rich.ambient
+#print axioms Screen.Coloring.bottom_ok
+#print axioms Screen.Coloring.side_ok
+#print axioms Screen.Coloring.reduction_edge
+#print axioms Screen.Coloring.Eight.realizes_rich
+#print axioms Screen.Coloring.Eight.positive
+#print axioms Screen.Coloring.Eight.factor
+#print axioms Screen.Coloring.Eight.projection_lower
+#print axioms Screen.Coloring.Eight.ten
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

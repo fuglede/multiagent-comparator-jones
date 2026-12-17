@@ -77,7 +77,7 @@ still require paper arguments.
   proves that removing any attainable number \(i\) of signed factors
   from a unit diagram can save at least \(10i\) tiles. The result for
   unrestricted projections still needs a lower bound of \(10n\) on
-  such projections of the signed sums.
+  such projections of signed sums with \(n\ge 2\).
 * [ProjectionHeight](../topology/ArborescentTopology/ProjectionHeight.lean)
   puts a link with an arbitrary crossing-free projection on an
   equatorial sphere using a homogeneous shear.
@@ -101,7 +101,7 @@ still require paper arguments.
   the rank of the double is exactly \(2n\).
 * [DoubleRankBound](../topology/ArborescentTopology/DoubleRankBound.lean)
   improves the lower bound to \(4n+1\) for the same nonempty components.
-  The current unrestricted bounds for the signed sums are
+  The unrestricted bounds for signed sums with \(n\ge 2\) are
   \(4n+1\le c(K)\le 10n\).
 * [SeifertRank](../topology/ArborescentTopology/SeifertRank.lean)
   bounds the rank of the double by \(s-1\), where \(s\) counts the
@@ -113,8 +113,12 @@ still require paper arguments.
   [AffineSystem](../topology/ArborescentTopology/AffineSystem.lean)
   give \(d+2n\le c(K)\) when the complement group acts by affine
   transformations with nonzero exponent and translations spanning
-  dimension \(d\). Constructing the representation with \(d=8n\)
-  would give the sharp lower bound for unrestricted projections.
+  dimension \(d\).
+* [EightFactor](../topology/ArborescentTopology/EightFactor.lean)
+  proves that either signed extremal factor has unrestricted
+  minimum crossing number **exactly ten**. Extending the representation
+  to dimension \(8n\) for signed sums would give the sharp lower
+  bound for arbitrary \(n\).
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -169,7 +173,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3392 geometric declarations. The report is
+The same axiom check covers 3426 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2122,6 +2126,24 @@ glue the tangle transports and recover the outside labels.
 [`Coloring.pretzel`](../topology/ArborescentTopology/OffPretzel.lean)
 uses the three lists for denominators 2, 3 and 5 on the actual
 knot complement in the round sphere.
+
+**Ten crossings for a single factor.**
+[PretzelTables](../topology/ArborescentTopology/PretzelTables.lean)
+reduces the tables to three group equations.
+[EightSpace](../topology/ArborescentTopology/EightSpace.lean) and
+[EightLabels](../topology/ArborescentTopology/EightLabels.lean)
+give an explicit rational companion matrix and affine motions
+satisfying all three equations.
+[OffConnected](../topology/ArborescentTopology/OffConnected.lean),
+[OffReduction](../topology/ArborescentTopology/OffReduction.lean),
+[OffLarge](../topology/ArborescentTopology/OffLarge.lean) and
+[OffMeridians](../topology/ArborescentTopology/OffMeridians.lean)
+show that two particular motions must lie in every reduction up to
+a common conjugation. [EightSpan](../topology/ArborescentTopology/EightSpan.lean)
+uses them to produce translations by an entire basis.
+[`Eight.ten`](../topology/ArborescentTopology/EightFactor.lean)
+combines the resulting dimension bound with the smoothing count
+and the ten-tile diagram, for both signs and all ambient isotopes.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
