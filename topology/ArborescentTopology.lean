@@ -1068,3 +1068,7 @@ import ArborescentTopology.GridBorder
 import ArborescentTopology.GridOutside
 import ArborescentTopology.GridBoardMove
 import ArborescentTopology.GridReduction
+import ArborescentTopology.WireLabels
+import ArborescentTopology.WireContraction
+import ArborescentTopology.GridGates
+import ArborescentTopology.GridPorts

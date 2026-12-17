@@ -5343,6 +5343,27 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Columns.read
 #print axioms Screen.Sampling.Columns.together
 #print axioms Screen.Sampling.Contracts.columns
+#print axioms Screen.Bracket.Model.Tied.nil
+#print axioms Screen.Bracket.Model.Tied.append
+#print axioms Screen.Bracket.Model.Tied.one
+#print axioms Screen.Bracket.Model.Tied.wire_cons
+#print axioms Screen.Bracket.Model.Tied.cross_cons
+#print axioms Screen.Bracket.Model.Tied.flat
+#print axioms Screen.Bracket.Model.Tied.map_iff
+#print axioms Screen.Bracket.Model.WireLabels.drop
+#print axioms Screen.Bracket.Model.crossingsOnly_map
+#print axioms Screen.Bracket.Model.move_identify
+#print axioms Screen.Bracket.Model.WireLabels.reduce_aux
+#print axioms Screen.Bracket.Model.WireLabels.reduce
+#print axioms Screen.Sampling.thread_only
+#print axioms Screen.Sampling.gate_only
+#print axioms Screen.Sampling.flat_hits
+#print axioms Screen.Sampling.board_only
+#print axioms Screen.Sampling.active_enum
+#print axioms Screen.Sampling.Hit.forward_bits
+#print axioms Screen.Sampling.drawn_site
+#print axioms Screen.Sampling.Directed.gate
+#print axioms Screen.Sampling.Directed.reduce
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

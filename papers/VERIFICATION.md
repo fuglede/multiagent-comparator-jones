@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5335 geometric declarations. The report is
+The same axiom check covers 5356 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2131,6 +2131,19 @@ proves the exchange for these full networks.
 handles the degenerate case where no third column is available,
 and reduces the column rule to a single contraction statement
 for a fixed grid.
+
+[WireLabels](../topology/ArborescentTopology/WireLabels.lean)
+and [WireContraction](../topology/ArborescentTopology/WireContraction.lean)
+derive simultaneous contraction of all wires when a surjective
+labeling identifies exactly their connected classes. The proof
+eliminates one endpoint at a time by elementary moves.
+[GridGates](../topology/ArborescentTopology/GridGates.lean)
+shows that the remaining gates are indexed without repetition
+by the double points. [GridPorts](../topology/ArborescentTopology/GridPorts.lean)
+verifies both directions and the sign at each double point.
+The remaining labeling condition asks that incoming and outgoing
+names agree with the cyclic order and that components without
+crossings receive one independent name each.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
