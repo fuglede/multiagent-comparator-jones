@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4433 geometric declarations. The report is
+The same axiom check covers 4471 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1814,6 +1814,24 @@ carry the labels and weights through every diagram operation.
 then proves that for each state of a single cycle with crossings,
 the number of traversal circuits is exactly the number of connected
 components of the smoothed subset in the round sphere.
+
+[TraversalArrows](../topology/ArborescentTopology/TraversalArrows.lean)
+and [PortArrows](../topology/ArborescentTopology/PortArrows.lean)
+recover boundary arrows from the orientation of the embedded circle.
+Two pieces meeting in finitely many points cannot contain the same
+one-sided interval at a common endpoint. [WeightedArrows](../topology/ArborescentTopology/WeightedArrows.lean)
+and [JoinedArrows](../topology/ArborescentTopology/JoinedArrows.lean)
+propagate this condition through sums and reparametrizations.
+[TraversalWrithe](../topology/ArborescentTopology/TraversalWrithe.lean)
+proves that the crossing weights of the oriented resolution sum to the
+diagram writhe. [TraversalPolynomial](../topology/ArborescentTopology/TraversalPolynomial.lean)
+proves coefficientwise equality between the normalized traversal and
+the polynomial computed by the Conway state sum, for the signs
+transported from the tiles. [DrawingSpan](../topology/ArborescentTopology/DrawingSpan.lean)
+gives the resulting span bound for every connected Conway presentation,
+including zero crossings. The predicate `Reads` quantifies over sign
+assignments. Recovering the signs from the projected geometry alone
+and comparing projections under isotopy are separate issues.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

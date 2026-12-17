@@ -932,3 +932,10 @@ import ArborescentTopology.AssembleLabels
 import ArborescentTopology.DrawingLabels
 import ArborescentTopology.DrawingSums
 import ArborescentTopology.DrawingClosure
+import ArborescentTopology.TraversalArrows
+import ArborescentTopology.PortArrows
+import ArborescentTopology.WeightedArrows
+import ArborescentTopology.JoinedArrows
+import ArborescentTopology.TraversalWrithe
+import ArborescentTopology.TraversalPolynomial
+import ArborescentTopology.DrawingSpan

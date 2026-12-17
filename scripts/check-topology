@@ -4441,6 +4441,44 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.Drawing.crosses_view
 #print axioms Screen.Bracket.Drawing.labels
 #print axioms Screen.Bracket.Drawing.count
+#print axioms Screen.Bracket.Enters.mono
+#print axioms Screen.Bracket.Enters.opposite
+#print axioms Screen.Bracket.directed_pair
+#print axioms Screen.Bracket.oriented_pair
+#print axioms Screen.Bracket.arc_arrows
+#print axioms Screen.Bracket.basic_arrows
+#print axioms Screen.Bracket.wired_image
+#print axioms Screen.Bracket.Faces.finite
+#print axioms Screen.Bracket.Faces.after
+#print axioms Screen.Bracket.Arrows.incompatible
+#print axioms Screen.Bracket.Arrows.relabel
+#print axioms Screen.Bracket.Runs.ends
+#print axioms Screen.Bracket.Drawing.empty_arrows
+#print axioms Screen.Bracket.Drawing.single_arrows
+#print axioms Screen.Bracket.Drawing.FollowsArrows.rotate
+#print axioms Screen.Bracket.Drawing.FollowsArrows.shift
+#print axioms Screen.Bracket.Drawing.put_outer
+#print axioms Screen.Bracket.Drawing.put_meet
+#print axioms Screen.Bracket.Drawing.FollowsArrows.add
+#print axioms Screen.Bracket.weighted
+#print axioms Screen.Bracket.mating
+#print axioms Screen.Bracket.Reading.weight_pair
+#print axioms Screen.Bracket.Reading.weight_ones
+#print axioms Screen.Bracket.Drawing.arrows
+#print axioms Screen.Bracket.Drawing.read_power
+#print axioms Screen.Bracket.Drawing.evaluation
+#print axioms Screen.Bracket.Drawing.normalized
+#print axioms Screen.Bracket.Drawing.coefficients
+#print axioms Screen.Bracket.Drawing.read
+#print axioms Screen.Bracket.draw_reads
+#print axioms Screen.Bracket.presentation_reads
+#print axioms Screen.Bracket.family_reads
+#print axioms Screen.Bracket.empty_coefficient
+#print axioms Screen.Bracket.empty_reads
+#print axioms Screen.Bracket.realization
+#print axioms Screen.Bracket.drawing_span
+#print axioms Screen.Bracket.drawing_width
+#print axioms Screen.Bracket.family_drawing
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
