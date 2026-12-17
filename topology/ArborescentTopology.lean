@@ -612,3 +612,8 @@ import ArborescentTopology.Visit
 import ArborescentTopology.VisitPairs
 import ArborescentTopology.Propagation
 import ArborescentTopology.Forcing
+import ArborescentTopology.OverOrder
+import ArborescentTopology.OverGaps
+import ArborescentTopology.AlternatingSeeds
+import ArborescentTopology.HalfGenerators
+import ArborescentTopology.DoubleRankBound

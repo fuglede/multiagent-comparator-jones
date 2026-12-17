@@ -98,8 +98,11 @@ still require paper arguments.
 * [ProjectionRank](../topology/ArborescentTopology/ProjectionRank.lean)
   proves \(2n+1\le c(K)\) if the determinant is one and there are
   \(n>0\) nonempty components in the reduced forest. For signed sums
-  the rank of the double is exactly \(2n\). The current unrestricted
-  bounds are \(2n+1\le c(K)\le 10n\).
+  the rank of the double is exactly \(2n\).
+* [DoubleRankBound](../topology/ArborescentTopology/DoubleRankBound.lean)
+  improves the lower bound to \(4n+1\) for the same nonempty components.
+  The current unrestricted bounds for the signed sums are
+  \(4n+1\le c(K)\le 10n\).
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -154,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2879 geometric declarations. The report is
+The same axiom check covers 2897 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1895,6 +1898,18 @@ that agreement can stop only below a distinct point of disagreement.
 Consequently [Forcing](../topology/ArborescentTopology/Forcing.lean)
 gives \(m-1\) generators for the group of the double from any \(m>0\)
 upper crossing points that force agreement everywhere by this rule.
+
+[OverOrder](../topology/ArborescentTopology/OverOrder.lean) orders the
+overcrossings by traversing the actual embedded circle once.
+[OverGaps](../topology/ArborescentTopology/OverGaps.lean) shows that each
+gap whose endpoints disagree about membership in the open set contains
+an undercrossing with a missing overcrossing.
+[AlternatingSeeds](../topology/ArborescentTopology/AlternatingSeeds.lean)
+selects every second overcrossing starting at position zero. Each missing
+overcrossing would give two gaps of this type, all distinct. Their
+undercrossings would require twice as many missing overcrossings as
+exist. Thus [HalfGenerators](../topology/ArborescentTopology/HalfGenerators.lean)
+bounds the rank by \(\lfloor(c-1)/2\rfloor\) for every \(c>0\).
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
