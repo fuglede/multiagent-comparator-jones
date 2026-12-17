@@ -5144,6 +5144,42 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.together_connects
 #print axioms Screen.Sampling.ColumnRule.row
 #print axioms Screen.Sampling.ColumnRule.plane
+#print axioms Screen.Bracket.Model.Gate.compose
+#print axioms Screen.Bracket.Model.Gate.map_id
+#print axioms Screen.Bracket.Model.map_comp
+#print axioms Screen.Bracket.Model.Move.permute
+#print axioms Screen.Bracket.Model.Part.Same.refl
+#print axioms Screen.Bracket.Model.Part.Same.symm
+#print axioms Screen.Bracket.Model.Part.Same.trans
+#print axioms Screen.Bracket.Model.Part.map_map
+#print axioms Screen.Bracket.Model.Part.map_id
+#print axioms Screen.Bracket.Model.Part.enclose_map
+#print axioms Screen.Bracket.Model.Part.Same.map
+#print axioms Screen.Bracket.Model.Part.enclose_plain
+#print axioms Screen.Bracket.Model.Part.Same.rename
+#print axioms Screen.Bracket.Model.Part.join_comm
+#print axioms Screen.Bracket.Model.Part.join_assoc
+#print axioms Screen.Bracket.Model.Part.map_join
+#print axioms Screen.Bracket.Model.Part.enclose_join
+#print axioms Screen.Bracket.Model.Part.Same.join_right
+#print axioms Screen.Bracket.Model.Part.Same.join_left
+#print axioms Screen.Bracket.Model.Part.Same.join
+#print axioms Screen.Bracket.Model.Part.enclose_hide
+#print axioms Screen.Bracket.Model.Part.Same.hide
+#print axioms Screen.Bracket.Model.Part.Gate_oriented_map
+#print axioms Screen.Bracket.Model.Part.Same.one
+#print axioms Screen.Bracket.Model.Part.Same.two
+#print axioms Screen.Bracket.Model.Part.Same.three
+#print axioms Screen.Bracket.Model.Part.Same.perm
+#print axioms Screen.Bracket.Model.Part.Same.join_plain
+#print axioms Screen.Bracket.Model.Part.map_plain
+#print axioms Screen.Bracket.Model.Part.plain_hide
+#print axioms Screen.Bracket.Model.Part.enclose_wire
+#print axioms Screen.Bracket.Model.Part.contract
+#print axioms Screen.Bracket.Model.Part.bind_wire
+#print axioms Screen.Bracket.Model.Part.tie_two
+#print axioms Screen.Bracket.Model.Part.wire_flip
+#print axioms Screen.Bracket.Model.Part.wire_both
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

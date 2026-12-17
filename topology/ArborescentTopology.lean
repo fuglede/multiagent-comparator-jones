@@ -1031,3 +1031,7 @@ import ArborescentTopology.GridRotation
 import ArborescentTopology.TurnVisits
 import ArborescentTopology.TurnNetwork
 import ArborescentTopology.ColumnRule
+import ArborescentTopology.OpenNetwork
+import ArborescentTopology.NetworkAssembly
+import ArborescentTopology.OpenMoves
+import ArborescentTopology.NetworkWires

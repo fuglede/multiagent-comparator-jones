@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5136 geometric declarations. The report is
+The same axiom check covers 5172 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2057,6 +2057,16 @@ the row and column conventions, including the adjusted signs.
 reduces the planar assertion to the local switch rule and a single
 diagram identity for two adjacent columns with the adjusted signs.
 The latter identity still needs a derivation by diagram moves.
+
+[OpenNetwork](../topology/ArborescentTopology/OpenNetwork.lean)
+defines equivalence of diagram pieces by derivations in every
+exterior, allowing the same edge name at multiple boundary points.
+[NetworkAssembly](../topology/ArborescentTopology/NetworkAssembly.lean)
+proves that this relation is preserved under joining pieces and
+making shared edges internal. [OpenMoves](../topology/ArborescentTopology/OpenMoves.lean)
+and [NetworkWires](../topology/ArborescentTopology/NetworkWires.lean)
+give all three moves, wire contraction and wire reversal for these
+pieces.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
