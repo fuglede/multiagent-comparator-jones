@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3846 geometric declarations. The report is
+The same axiom check covers 3854 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1788,6 +1788,15 @@ deficit bounds and the exact residual component count. No iterated
 collared cut exposes a signed pretzel in the remainder. For every
 presentation of that remainder, \(28c(J)\le 5\kappa(J)\).
 The maximum also holds for arbitrary collared ball charts as detailed below.
+
+[TorusOccurrences](../topology/ArborescentTopology/TorusOccurrences.lean)
+gives the stability statement directly for copies of \(T(3,5)\) of
+either handedness. Its summing trees use collared balls. Theorem
+`torus_stability` gives the two deficit bounds, proves that no further
+torus summand occurs in the remainder and proves maximality among
+all such removals. `KnotCounts.torus_interval` realizes every intermediate
+count. In the absence of these torus summands, `no_torus_bound`
+gives \(28c\le 5\kappa\).
 
 **Connected sums in arbitrary ball charts.**
 [DiameterSurface](../topology/ArborescentTopology/DiameterSurface.lean)

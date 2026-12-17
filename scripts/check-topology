@@ -3854,6 +3854,14 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.torus_sums_iff
 #print axioms Direct.torus_sharp
 #print axioms Direct.torus_comparison
+#print axioms Direct.TorusOccurrence.ball
+#print axioms Direct.torus_occurs
+#print axioms Direct.torus_occurrence_iff
+#print axioms Direct.no_torus_bound
+#print axioms Direct.BallRemoval.torus
+#print axioms Direct.TorusRemoval.counts
+#print axioms Direct.KnotCounts.torus_interval
+#print axioms Direct.torus_stability
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
