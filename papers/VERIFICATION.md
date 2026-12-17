@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1506 geometric declarations. The report is
+The same axiom check covers 1517 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1199,6 +1199,16 @@ of the curvature difference by 288 directly from the diagrams.
 For arborescent diagram exteriors the cyclic-cover argument below
 identifies the multiples with Alexander coefficients. The manuscript's
 surgery argument for arbitrary tangles has a wider scope.
+
+**Uniqueness for tangles.** [RestrictCover](../topology/ArborescentTopology/RestrictCover.lean)
+closes two standard covers of the same tangle using a common horizontal
+cap, then restricts the comparison over the sphere to the two exteriors.
+[PortSign](../topology/ArborescentTopology/PortSign.lean)
+resolves the sign on the boundary using pairs of coordinate circles.
+[TangleComparison](../topology/ArborescentTopology/TangleComparison.lean)
+gives an equivariant homeomorphism over the tangle ball preserving the
+entire torus marking. The result also compares covers of tangles
+related by a relative isotopy.
 
 **Infinite cyclic cover.** [CyclicLift](../topology/ArborescentTopology/CyclicLift.lean)
 and [CyclicExterior](../topology/ArborescentTopology/CyclicExterior.lean)

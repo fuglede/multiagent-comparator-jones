@@ -1514,6 +1514,17 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Graph.ClosedTree.system
 #print axioms Graph.system_iff
 #print axioms Graph.CutSystem.branch
+#print axioms Comparison.capped_left
+#print axioms Comparison.capped_over
+#print axioms Comparison.restrict_left
+#print axioms Comparison.over_ball
+#print axioms Comparison.mid_free
+#print axioms Comparison.line_agreement
+#print axioms Comparison.port_agreement
+#print axioms Comparison.on_port
+#print axioms Comparison.marked
+#print axioms Comparison.relative
+#print axioms Comparison.diagram_port
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

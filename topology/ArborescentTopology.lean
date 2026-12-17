@@ -332,3 +332,6 @@ import ArborescentTopology.FibredRegion
 import ArborescentTopology.PortCylinder
 import ArborescentTopology.CutSystem
 import ArborescentTopology.CutRealization
+import ArborescentTopology.RestrictCover
+import ArborescentTopology.PortSign
+import ArborescentTopology.TangleComparison
