@@ -899,3 +899,10 @@ import ArborescentTopology.PillowTiles
 import ArborescentTopology.SmallCell
 import ArborescentTopology.PillowDisks
 import ArborescentTopology.SeriesDisks
+import ArborescentTopology.PairedCollar
+import ArborescentTopology.PairedExterior
+import ArborescentTopology.PairedSwap
+import ArborescentTopology.SeamStrip
+import ArborescentTopology.DiskExchange
+import ArborescentTopology.AcrossDisks
+import ArborescentTopology.TangleCaps

@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4227 geometric declarations. The report is
+The same axiom check covers 4257 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2048,6 +2048,17 @@ its center. [SeriesDisks](../topology/ArborescentTopology/SeriesDisks.lean)
 applies this to the intersection of one summand ball with the Conway
 sphere in every collared decomposition of the Section 8 examples.
 It imposes no transversality condition on the two spheres.
+
+[PairedExterior](../topology/ArborescentTopology/PairedExterior.lean)
+straightens the complement of a chart ball meeting the round unknot in
+a diameter. [PairedSwap](../topology/ArborescentTopology/PairedSwap.lean)
+then exchanges this ball and its exterior by a homeomorphism fixing the
+boundary and respecting both unknot pairs. [AcrossDisks](../topology/ArborescentTopology/AcrossDisks.lean)
+places these exchanges along the disjoint disks. At unmarked disks
+the neighboring ball goes into a region missing the unknot.
+[TangleCaps](../topology/ArborescentTopology/TangleCaps.lean)
+provides the two unknot caps and their compatible collars for every
+example directly from the computed zero-curvature fillings.
 
 [BallOccurrence](../topology/ArborescentTopology/BallOccurrence.lean)
 rules out any further summand with standard cover group
