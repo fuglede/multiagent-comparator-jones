@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1318 geometric declarations. The report is
+The same axiom check covers 1346 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1039,7 +1039,18 @@ abelianized fundamental groups. In the product model of Section 7.2,
 constructs inverse maps between the quotient by two meridian relations
 and the integers. `Pants.join` proves the peripheral interchange for two
 such exteriors using just the signed unit pairing and the gluing
-matrix. The product and its involution are constructed in the text.
+matrix.
+
+**Product connector.** [PantsDisk](../topology/ArborescentTopology/PantsDisk.lean)
+constructs disjoint embedded subdisks strictly inside the meridian disk.
+[PantsProduct](../topology/ArborescentTopology/PantsProduct.lean)
+identifies the annular gluing of two standard torus collars with the
+product of the twice-punctured disk (two open disks removed) and a circle.
+[PantsPorts](../topology/ArborescentTopology/PantsPorts.lean)
+computes all three disjoint boundary embeddings in product coordinates.
+[PantsSymmetry](../topology/ArborescentTopology/PantsSymmetry.lean)
+restricts the solid-torus reflection and branch map to this product.
+The involution is negation in every boundary chart.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.

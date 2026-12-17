@@ -296,3 +296,7 @@ import ArborescentTopology.CalculusImports
 import ArborescentTopology.AlexanderDerivative
 import ArborescentTopology.AlexanderIndex
 import ArborescentTopology.AlexanderSplice
+import ArborescentTopology.PantsDisk
+import ArborescentTopology.PantsProduct
+import ArborescentTopology.PantsPorts
+import ArborescentTopology.PantsSymmetry

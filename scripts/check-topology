@@ -1326,6 +1326,34 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Alexander.normalized
 #print axioms Alexander.a2
 #print axioms Alexander.coefficient
+#print axioms Graph.part_product
+#print axioms Graph.patch_embedding
+#print axioms Graph.patch_cross
+#print axioms Graph.patch_boundary
+#print axioms Graph.hole_norm
+#print axioms Graph.hole_embedding
+#print axioms Graph.hole_disjoint
+#print axioms Graph.hole_inside
+#print axioms Graph.remains_iff
+#print axioms Graph.band_iff
+#print axioms Graph.pattern_range
+#print axioms Graph.include_embedding
+#print axioms Graph.product_bijective
+#print axioms Graph.product_eq
+#print axioms Graph.base_embedding
+#print axioms Graph.inlet_eq
+#print axioms Graph.outlet_eq
+#print axioms Graph.inlet_embedding
+#print axioms Graph.outlet_embedding
+#print axioms Graph.inlets_apart
+#print axioms Graph.outlet_apart
+#print axioms Graph.outlet_left
+#print axioms Graph.outlet_right
+#print axioms Graph.product
+#print axioms Graph.reflection_eq
+#print axioms Graph.reflection_inlet
+#print axioms Graph.reflection_outlet
+#print axioms Graph.connector
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
