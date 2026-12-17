@@ -2603,6 +2603,32 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.BallRemoval.bound
 #print axioms Direct.BallRemoval.maximal
 #print axioms Direct.removal_maximum
+#print axioms Holonomy.FreeJoin.in_subgroup
+#print axioms Holonomy.FreeJoin.interchange
+#print axioms Holonomy.FiveComplement.keep
+#print axioms Holonomy.FiveComplement.discard
+#print axioms Holonomy.FiveComplement.join
+#print axioms Holonomy.FiveComplement.remainder
+#print axioms Holonomy.FiveComplement.summand
+#print axioms Holonomy.FiveSummand.bound
+#print axioms Holonomy.FiveSummand.move
+#print axioms Graph.SphereRemoval.manifolds
+#print axioms Graph.SphereRemoval.group
+#print axioms Graph.Removes.summand
+#print axioms Graph.SphereRemoval.remainder
+#print axioms Graph.CutSystem.counts
+#print axioms Graph.CutSystem.removals
+#print axioms Graph.CutSystem.removal_iff
+#print axioms Graph.CutSystem.removal_one
+#print axioms Graph.CutSystem.residual
+#print axioms Direct.CappedRemoval.combine
+#print axioms Direct.capped_children
+#print axioms Direct.partial_removal
+#print axioms Direct.KnotCounts.partial
+#print axioms Direct.BallRemoval.lift
+#print axioms Direct.CoverCounts.lift
+#print axioms Direct.KnotCounts.interval
+#print axioms Direct.removal_interval
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

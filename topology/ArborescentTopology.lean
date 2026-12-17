@@ -552,3 +552,9 @@ import ArborescentTopology.GroupCounts
 import ArborescentTopology.CountFactors
 import ArborescentTopology.CoverCounts
 import ArborescentTopology.BallCounts
+import ArborescentTopology.Regroup
+import ArborescentTopology.FiveComplement
+import ArborescentTopology.SphereRemoval
+import ArborescentTopology.CutRemoval
+import ArborescentTopology.PartialRemoval
+import ArborescentTopology.RemovalInterval

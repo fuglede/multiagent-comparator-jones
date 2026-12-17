@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2595 geometric declarations. The report is
+The same axiom check covers 2621 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1779,6 +1779,22 @@ greatest possible \(i\) over all matching trees of collared ball sums.
 No diagram is needed on any intermediate knot or on the remainder.
 At this maximum the remainder has no further summand with standard
 cover group \(\mathrm{SL}(2,5)\).
+
+[PartialRemoval](../topology/ArborescentTopology/PartialRemoval.lean)
+constructs a presented remainder at every smaller nonnegative count.
+[SphereRemoval](../topology/ArborescentTopology/SphereRemoval.lean)
+matches trees of arbitrary sphere sums of closed three-manifolds, replacing
+selected surgeries by spheres and keeping the other pieces up to
+homeomorphism. [Regroup](../topology/ArborescentTopology/Regroup.lean)
+and [FiveComplement](../topology/ArborescentTopology/FiveComplement.lean)
+split all the selected groups off together in a single free product.
+[RemovalInterval](../topology/ArborescentTopology/RemovalInterval.lean)
+proves that the attainable counts agree for ball cuts of the knot,
+sphere cuts of the cover, and free products of its fundamental group.
+[CutRemoval](../topology/ArborescentTopology/CutRemoval.lean)
+proves the sphere and group equivalence directly for closed three-manifolds
+with a cut system and trivial abelianized fundamental group. It supplies
+a maximal removal with a remainder built from a tree of products.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
