@@ -711,3 +711,5 @@ import ArborescentTopology.AllLabels
 import ArborescentTopology.RegionSubgroup
 import ArborescentTopology.AffineObstruction
 import ArborescentTopology.AffineLower
+import ArborescentTopology.AffineLoops
+import ArborescentTopology.AffineSystem

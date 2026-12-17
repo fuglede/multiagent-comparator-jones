@@ -3324,6 +3324,13 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.KnotCounts.affine_lower
 #print axioms Direct.BallFactors.affine_lower
 #print axioms Direct.BallFactors.affine_sharp
+#print axioms Screen.Vertical.full_conjugate
+#print axioms Screen.Vertical.contains_loops
+#print axioms Screen.Vertical.extend_flat
+#print axioms Screen.Vertical.based_system
+#print axioms Screen.Vertical.complement_contracts
+#print axioms Screen.Vertical.of_system
+#print axioms Screen.Vertical.of_group
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -108,8 +108,13 @@ still require paper arguments.
   cycles in the oriented smoothing of an arbitrary projection.
   [SumSeifert](../topology/ArborescentTopology/SumSeifert.lean)
   gives \(s\ge 2n+1\) for every projection of an ambient isotope of
-  a signed sum with \(n>0\). A bound \(c-s+1\ge 8n\) would complete
-  the sharp lower bound for unrestricted projections.
+  a signed sum with \(n>0\).
+* [AffineLower](../topology/ArborescentTopology/AffineLower.lean) and
+  [AffineSystem](../topology/ArborescentTopology/AffineSystem.lean)
+  give \(d+2n\le c(K)\) when the complement group acts by affine
+  transformations with nonzero exponent and translations spanning
+  dimension \(d\). Constructing the representation with \(d=8n\)
+  would give the sharp lower bound for unrestricted projections.
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -164,7 +169,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3316 geometric declarations. The report is
+The same axiom check covers 3323 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2080,7 +2085,12 @@ span of dimension \(d\).
 [AffineLower](../topology/ArborescentTopology/AffineLower.lean)
 combines this with the branched double bound to give \(d+2n\le c\)
 for every projection of a knot with \(n>0\) nontrivial components
-in its reduced forest. For signed sums of \(n\) extremal factors,
+in its reduced forest. [AffineLoops](../topology/ArborescentTopology/AffineLoops.lean)
+proves that any reduction contains a conjugate of the based holonomy.
+[`Vertical.of_group`](../topology/ArborescentTopology/AffineSystem.lean)
+therefore applies the bound directly to representations of the fundamental
+group of the complement of a closed set in the three-sphere.
+For signed sums of \(n\) extremal factors,
 it remains to produce such transport with \(d=8n\).
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
