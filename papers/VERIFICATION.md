@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4201 geometric declarations. The report is
+The same axiom check covers 4227 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2033,6 +2033,21 @@ relative to the boundary. In particular both arcs in any collared cut
 of the unknot straighten, and both restored summands are homeomorphic
 as pairs to the round unknot. Applying this criterion to the examples
 requires finding the embedding of a summand ball downstairs.
+
+[PillowMarks](../topology/ArborescentTopology/PillowMarks.lean)
+uses real lifts of both torus coordinates to show that a connected
+compact set whose whole preimage fits in a planar chart contains at
+most one branch value. [PillowBarrier](../topology/ArborescentTopology/PillowBarrier.lean)
+projects the connected complement of a chart to the pillowcase.
+[OuterTiles](../topology/ArborescentTopology/OuterTiles.lean) and
+[PillowDisks](../topology/ArborescentTopology/PillowDisks.lean)
+fill the outermost tiled components away from this connected set and
+shrink each into an open square. They produce finitely many disjoint
+disk charts covering the given set, each with at most one mark at
+its center. [SeriesDisks](../topology/ArborescentTopology/SeriesDisks.lean)
+applies this to the intersection of one summand ball with the Conway
+sphere in every collared decomposition of the Section 8 examples.
+It imposes no transversality condition on the two spheres.
 
 [BallOccurrence](../topology/ArborescentTopology/BallOccurrence.lean)
 rules out any further summand with standard cover group

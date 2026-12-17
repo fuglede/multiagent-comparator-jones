@@ -892,3 +892,10 @@ import ArborescentTopology.PairedShrink
 import ArborescentTopology.PairedCore
 import ArborescentTopology.PairedArc
 import ArborescentTopology.PairedUnknot
+import ArborescentTopology.PillowMarks
+import ArborescentTopology.PillowBarrier
+import ArborescentTopology.OuterTiles
+import ArborescentTopology.PillowTiles
+import ArborescentTopology.SmallCell
+import ArborescentTopology.PillowDisks
+import ArborescentTopology.SeriesDisks
