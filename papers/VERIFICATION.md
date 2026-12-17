@@ -89,6 +89,12 @@ still require paper arguments.
   [ProjectionZero](../topology/ArborescentTopology/ProjectionZero.lean)
   concludes that the unrestricted minimum crossing number of a connected
   presented knot is zero exactly for the unknot.
+* [`Screen.HasProjection.generators`](../topology/ArborescentTopology/ProjectionGenerators.lean)
+  proves that any projection of a knot with \(c>0\) crossings gives
+  \(c-1\) generators for the fundamental group of its standard double.
+  This applies to projections of arbitrary ambient isotopes. The same
+  file proves \(c(K)\ge 3\) for any nontrivial determinant-one knot with
+  a Conway presentation.
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -143,7 +149,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2784 geometric declarations. The report is
+The same axiom check covers 2798 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1858,6 +1864,16 @@ uses bounded Tietze extension and distance to the upper projection to
 separate the two faces. [`Passes.Pieces.generators`](../topology/ArborescentTopology/Passes.lean)
 now takes only the projection, its division into passes and the branched
 double as input.
+
+[CrossingOrder](../topology/ArborescentTopology/CrossingOrder.lean)
+orders the two points in each double fibre by altitude.
+[Overpasses](../topology/ArborescentTopology/Overpasses.lean)
+chooses connected, closed neighborhoods in the knot of the upper
+points that avoid every lower point. Their union and the complement
+of its relative interior supply the two portions for any projected
+circle with a positive crossing count. [ProjectionGenerators](../topology/ArborescentTopology/ProjectionGenerators.lean)
+deduces a general rank bound and an upper bound on the number of
+representations into any finite group.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

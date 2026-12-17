@@ -592,3 +592,6 @@ import ArborescentTopology.HeightPair
 import ArborescentTopology.HeightCaps
 import ArborescentTopology.ExtendHeights
 import ArborescentTopology.Passes
+import ArborescentTopology.CrossingOrder
+import ArborescentTopology.Overpasses
+import ArborescentTopology.ProjectionGenerators
