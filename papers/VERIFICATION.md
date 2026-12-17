@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4298 geometric declarations. The report is
+The same axiom check covers 4319 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1763,8 +1763,24 @@ A projection with \(k+1\) crossings bounds it above by
 \(60^{\lfloor k/2\rfloor}\). [SeriesCrossings](../topology/ArborescentTopology/SeriesCrossings.lean)
 deduces \(6n/7\le c(K_{n,p})\le11(n+1)\) for every \(0\le p\le n\)
 with \(n>0\). This establishes linear growth independently of Jones
-invariance. The stronger lower bound \(7n+6\) for \(p=n\) in the paper
-still needs the comparison with the span of the polynomial.
+invariance.
+
+[StateLoops](../topology/ArborescentTopology/StateLoops.lean)
+describes the circuits of any resolution of a cyclic traversal by
+pairing its edges at the crossings. [TwoResolutions](../topology/ArborescentTopology/TwoResolutions.lean)
+proves that two states on a projection with \(c>0\) crossings, differing
+at \(d\) crossings, have at most \(2c+2-d\) circuits in total.
+Give each circuit one binary label. The labels of both states can
+be recovered from two initial values, the parity of the two label
+changes at each crossing and one further bit at each crossing where
+the states agree. [StateDegrees](../topology/ArborescentTopology/StateDegrees.lean)
+uses this injection to bound the span by \(4c\) in \(A\) and \(c\)
+in \(t\), for every choice of crossing signs.
+[ProjectionSpan](../topology/ArborescentTopology/ProjectionSpan.lean)
+applies this to the traversal of a spherical projection. For \(p=n\)
+it gives \(7n+6\le c\) for any projection reading the computed
+polynomial. Applying it to a minimum projection still requires
+transport of the two nonzero end coefficients.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
@@ -2639,8 +2655,8 @@ or splice evaluations to fix the Seifert scale.
 abstract surfaces and covering spaces with the diagrams, the topological
 surgery and invariant theorems cited above, reduction of arbitrary graph homology
 spheres to the product gluings above and the passage from a marked forest to a homeomorphism
-class. Section 8 still uses Jones invariance
-and the span bound on minimum crossing number. The [fixed examples](README.md#verification)
+class. The span bound is verified for each projection. Section 8 still
+uses Jones invariance to compare different projections. The [fixed examples](README.md#verification)
 provide additional arithmetic tests.
 
 ## Before submission

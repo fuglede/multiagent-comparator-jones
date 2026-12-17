@@ -913,3 +913,7 @@ import ArborescentTopology.DiskDevelopment
 import ArborescentTopology.DiskOpen
 import ArborescentTopology.DiskMarks
 import ArborescentTopology.SeriesPrime
+import ArborescentTopology.StateLoops
+import ArborescentTopology.TwoResolutions
+import ArborescentTopology.StateDegrees
+import ArborescentTopology.ProjectionSpan
