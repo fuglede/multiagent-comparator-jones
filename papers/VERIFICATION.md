@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4471 geometric declarations. The report is
+The same axiom check covers 4507 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1832,6 +1832,15 @@ gives the resulting span bound for every connected Conway presentation,
 including zero crossings. The predicate `Reads` quantifies over sign
 assignments. Recovering the signs from the projected geometry alone
 and comparing projections under isotopy are separate issues.
+
+[PlaneSense](../topology/ArborescentTopology/PlaneSense.lean) and
+[PlaneParity](../topology/ArborescentTopology/PlaneParity.lean)
+construct a planar homeomorphism's degree from the angular displacement
+of ordered pairs of distinct points. This degree is multiplicative and
+always \(1\) or \(-1\). [LocalSense](../topology/ArborescentTopology/LocalSense.lean)
+allows its calculation on a small circle. [ChartParity](../topology/ArborescentTopology/ChartParity.lean)
+computes it for the projected tile, the two halves, the quarter turn,
+each offset and the two square charts.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

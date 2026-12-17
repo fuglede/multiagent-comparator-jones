@@ -939,3 +939,7 @@ import ArborescentTopology.JoinedArrows
 import ArborescentTopology.TraversalWrithe
 import ArborescentTopology.TraversalPolynomial
 import ArborescentTopology.DrawingSpan
+import ArborescentTopology.PlaneSense
+import ArborescentTopology.PlaneParity
+import ArborescentTopology.LocalSense
+import ArborescentTopology.ChartParity

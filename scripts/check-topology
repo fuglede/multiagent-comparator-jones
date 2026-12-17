@@ -4479,6 +4479,42 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.drawing_span
 #print axioms Screen.Bracket.drawing_width
 #print axioms Screen.Bracket.family_drawing
+#print axioms Screen.Sense.shift
+#print axioms Screen.Sense.arg_of
+#print axioms Screen.Sense.delta_cont
+#print axioms Screen.Sense.delta_ne
+#print axioms Screen.Sense.onPairs_cont
+#print axioms Screen.Sense.polar_cont
+#print axioms Screen.Sense.vector_ne
+#print axioms Screen.Sense.base_cont
+#print axioms Screen.Sense.polar_base
+#print axioms Screen.Sense.outward
+#print axioms Screen.Sense.expand_cont
+#print axioms Screen.Sense.expand_zero
+#print axioms Screen.Sense.expand_one
+#print axioms Screen.Sense.degree_exists
+#print axioms Screen.Sense.Degree.unique
+#print axioms Screen.Sense.Degree.trans
+#print axioms Screen.Sense.identity
+#print axioms Screen.Sense.Degree.symm
+#print axioms Screen.Sense.Degree.unit
+#print axioms Screen.Sense.reversed
+#print axioms Screen.Sense.preserved
+#print axioms Screen.Sense.product
+#print axioms Screen.Sense.inverse
+#print axioms Screen.Sense.preserve_by
+#print axioms Screen.Sense.Degree.compare
+#print axioms Screen.Sense.mix_zero
+#print axioms Screen.Sense.mix_one
+#print axioms Screen.Sense.local_test
+#print axioms Screen.Sense.mirror
+#print axioms Screen.Sense.mix_off
+#print axioms Screen.Sense.test
+#print axioms Screen.Sense.half
+#print axioms Screen.Sense.quarter
+#print axioms Screen.Sense.chart
+#print axioms Screen.Sense.widen_parity
+#print axioms Screen.Sense.flip
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
