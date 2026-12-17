@@ -504,3 +504,14 @@ import ArborescentTopology.FixedTriple
 import ArborescentTopology.FrameGroups
 import ArborescentTopology.PrimeTrace
 import ArborescentTopology.PrimeCriterion
+import ArborescentTopology.ConjugateInclusion
+import ArborescentTopology.FactorFamily
+import ArborescentTopology.FactorTransport
+import ArborescentTopology.CombineFactors
+import ArborescentTopology.MaximalFactor
+import ArborescentTopology.FiveFactor
+import ArborescentTopology.TraceIndex
+import ArborescentTopology.TraceFactors
+import ArborescentTopology.TraceCounts
+import ArborescentTopology.SingleFive
+import ArborescentTopology.SignedOccurrence

@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2320 geometric declarations. The report is
+The same axiom check covers 2362 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1671,6 +1671,24 @@ decomposition, and several means such a decomposition exists. For
 determinant-one Conway knots the middle condition is equivalent to a
 nontrivial freely indecomposable fundamental group of the standard
 cover. The criterion does not assume primeness or unique factorization.
+
+**Uniqueness of the component groups.**
+[FactorFamily](../topology/ArborescentTopology/FactorFamily.lean)
+and [CombineFactors](../topology/ArborescentTopology/CombineFactors.lean)
+prove uniqueness up to permutation and group isomorphism by matching
+injections up to conjugacy. [TraceFactors](../topology/ArborescentTopology/TraceFactors.lean)
+gives the family for each trace on the actual fundamental group.
+[TraceCounts](../topology/ArborescentTopology/TraceCounts.lean)
+and [SingleFive](../topology/ArborescentTopology/SingleFive.lean)
+show that the number of nonempty components and the number of finite
+ones depend only on the group. The finite ones are precisely the
+spherical triples and have group \(\mathrm{SL}(2,5)\).
+[SignedOccurrence](../topology/ArborescentTopology/SignedOccurrence.lean)
+proves that a signed pretzel occurs in an iterated collared cut if
+and only if this second count is positive. Allowing nonpresented
+intermediate tangles gives the same occurrence test. This matches
+component groups up to isomorphism and does not assert uniqueness
+of the knot types from their groups.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
