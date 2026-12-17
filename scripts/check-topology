@@ -4559,6 +4559,33 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Bracket.display
 #print axioms Screen.Bracket.family_display
 #print axioms Screen.Bracket.family_support
+#print axioms Screen.Sense.change
+#print axioms Screen.Sense.Change.forward
+#print axioms Screen.Sense.Change.reverse
+#print axioms Screen.Sense.Change.reversed_chart
+#print axioms Screen.Sense.sign_change
+#print axioms Screen.Sense.names
+#print axioms Screen.Sense.Matches.at
+#print axioms Screen.Sense.Matches.sign
+#print axioms Screen.Sense.Matches.index
+#print axioms Screen.Sense.first_after
+#print axioms Screen.Sense.Matches.order
+#print axioms Screen.Bracket.backwards_twice
+#print axioms Screen.Bracket.loops_reverse
+#print axioms Screen.Bracket.polynomial_reverse
+#print axioms Screen.Bracket.commute_inverse
+#print axioms Screen.Bracket.Turn.rename
+#print axioms Screen.Bracket.loops_rename
+#print axioms Screen.Bracket.power_rename
+#print axioms Screen.Bracket.polynomial_rename
+#print axioms Screen.Projection.unique
+#print axioms Screen.Projection.compute
+#print axioms Screen.Projection.span
+#print axioms Screen.Projection.empty
+#print axioms Screen.Projection.displayed
+#print axioms Screen.Projection.conway
+#print axioms Screen.Projection.family
+#print axioms Screen.Projection.family_bound
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4551 geometric declarations. The report is
+The same axiom check covers 4578 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1861,6 +1861,20 @@ on which every numbering and traversal gives exactly its polynomial.
 `family_support` gives span \(7n+6\) on these projections of \(K_{n,n}\)
 for positive \(n\). Comparison with other projections under ambient
 isotopy is still needed for the corresponding minimum crossing bound.
+
+[CircleChange](../topology/ArborescentTopology/CircleChange.lean)
+lifts every change of parameter to a strictly increasing or strictly
+decreasing real function. Reversal changes the two directed axes
+together, preserving the crossing sign. [CircleNames](../topology/ArborescentTopology/CircleNames.lean)
+shows that every other numbering and traversal gives the same
+successor permutation up to conjugation and reversal.
+[CircuitChange](../topology/ArborescentTopology/CircuitChange.lean)
+constructs the corresponding bijections on smoothing circuits.
+Thus [SphericalJones](../topology/ArborescentTopology/SphericalJones.lean)
+defines `Projection.polynomial` for a regular spherical projection
+of any embedded circle, and proves its independence of all those
+choices, its span bound, and its agreement with the Jones state sum
+for Conway diagrams on the projected embeddings above.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

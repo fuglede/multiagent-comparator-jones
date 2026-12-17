@@ -951,3 +951,7 @@ import ArborescentTopology.TileCharts
 import ArborescentTopology.HemisphereCharts
 import ArborescentTopology.ReadingSigns
 import ArborescentTopology.DrawingSigns
+import ArborescentTopology.CircleChange
+import ArborescentTopology.CircleNames
+import ArborescentTopology.CircuitChange
+import ArborescentTopology.SphericalJones
