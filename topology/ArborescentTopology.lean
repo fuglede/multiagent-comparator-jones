@@ -271,3 +271,10 @@ import ArborescentTopology.DualPeriods
 import ArborescentTopology.AlexanderModule
 import ArborescentTopology.MeridianAction
 import ArborescentTopology.DiagramAlexander
+import ArborescentTopology.StaticSheet
+import ArborescentTopology.StaticRestriction
+import ArborescentTopology.StaticAnnulus
+import ArborescentTopology.StaticUnion
+import ArborescentTopology.StaticSum
+import ArborescentTopology.DimensionImports
+import ArborescentTopology.FiniteAlexander

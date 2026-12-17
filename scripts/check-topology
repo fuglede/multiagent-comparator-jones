@@ -1217,6 +1217,37 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Alexander.dualAlexander
 #print axioms Alexander.monodromy
 #print axioms Alexander.operator
+#print axioms Alexander.level_layer
+#print axioms Alexander.layer_level
+#print axioms Alexander.layer_continuous
+#print axioms Alexander.level_constant
+#print axioms Alexander.layer_detection
+#print axioms Alexander.layer_closed
+#print axioms Alexander.components_dual
+#print axioms Alexander.include_zero
+#print axioms Alexander.include_one
+#print axioms Alexander.tube_period
+#print axioms Alexander.belt_bijective
+#print axioms Alexander.static
+#print axioms Alexander.UnionSquare.restrict_kernel
+#print axioms Alexander.UnionSquare.matched
+#print axioms Alexander.UnionSquare.realize_match
+#print axioms Alexander.UnionSquare.keep_left
+#print axioms Alexander.UnionSquare.keep_right
+#print axioms Alexander.left_unit
+#print axioms Alexander.right_unit
+#print axioms Alexander.left_zero
+#print axioms Alexander.right_zero
+#print axioms Alexander.Indexing.finite
+#print axioms Alexander.Indexing.dimension
+#print axioms Alexander.UnionSquare.surjective
+#print axioms Alexander.UnionSquare.finite
+#print axioms Alexander.horizontal_finite
+#print axioms Alexander.undo_mark
+#print axioms Alexander.FinitePiece.marked
+#print axioms Alexander.FinitePiece.sum
+#print axioms Alexander.diagram_finite
+#print axioms Alexander.finite_dual
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

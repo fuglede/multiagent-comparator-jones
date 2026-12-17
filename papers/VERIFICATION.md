@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1209 geometric declarations. The report is
+The same axiom check covers 1240 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1116,8 +1116,19 @@ identifies deck pullback on cohomology with precomposition by conjugation
 on this integral Alexander module. The order of composition of Lean paths
 gives the convention `g ↦ m⁻¹ g m`. [DiagramAlexander](../topology/ArborescentTopology/DiagramAlexander.lean)
 proves the formula for every peripheral slope of every primitive diagram
-exterior. The characteristic polynomial and its coefficient comparison
-are still open.
+exterior.
+
+[StaticRestriction](../topology/ArborescentTopology/StaticRestriction.lean)
+and [StaticAnnulus](../topology/ArborescentTopology/StaticAnnulus.lean)
+handle a zero denominator. The piece of winding zero and its seam then
+have infinitely many components. Restriction to this seam gives an
+isomorphism in degree one, so [StaticSum](../topology/ArborescentTopology/StaticSum.lean)
+reduces the calculation to the other piece. For nonzero winding on both
+sides, the exact sequence has finite-dimensional terms by induction.
+[FiniteAlexander](../topology/ArborescentTopology/FiniteAlexander.lean)
+proves that the rational dual of the Alexander module is finite
+dimensional for every primitive diagram exterior. The characteristic
+polynomial and its coefficient comparison are still open.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
