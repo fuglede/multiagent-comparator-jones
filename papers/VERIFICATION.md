@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1541 geometric declarations. The report is
+The same axiom check covers 1575 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -207,6 +207,26 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    proves the circle embeddings, crossing ball counts, signed moments,
    distinct oriented state sums and the span assertion. Distinguishing
    ambient knot types by these polynomials still needs invariance.
+
+   [DirectCover](../topology/ArborescentTopology/DirectCover.lean)
+   realizes each twist as a change of boundary chart and proves agreement
+   with the crossing diagram on the whole boundary of the cover.
+   [DirectFilling](../topology/ArborescentTopology/DirectFilling.lean)
+   proves the two capped covers are three-spheres.
+   [SphereExterior](../topology/ArborescentTopology/SphereExterior.lean)
+   identifies each space with the exterior of an embedded solid torus
+   in that sphere and gives the full gluing coordinates.
+   [MeridionalAnnuli](../topology/ArborescentTopology/MeridionalAnnuli.lean)
+   constructs meridian disks for every circular slice of both attaching
+   annuli. Each disk meets the filling core exactly at its centre.
+   [Direct.family_cover](../topology/ArborescentTopology/SeriesCover.lean)
+   constructs the standard branched cover of the same embedded knot,
+   with a tree of products, manifold charts, trivial abelianized
+   fundamental group and a standard splice along the specified torus.
+   The two intrinsic Alexander coefficients are \(n\) and 1. The
+   tensor splice calculation and the traced forest both give \(n\).
+   Identifying this with an independently defined LMO invariant
+   remains open in Lean.
 
 ## Proof map for individual steps
 

@@ -339,3 +339,8 @@ import ArborescentTopology.GroupOrder
 import ArborescentTopology.IntrinsicOrder
 import ArborescentTopology.ExteriorIndex
 import ArborescentTopology.ExteriorSplice
+import ArborescentTopology.DirectCover
+import ArborescentTopology.DirectFilling
+import ArborescentTopology.SphereExterior
+import ArborescentTopology.MeridionalAnnuli
+import ArborescentTopology.SeriesCover

@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 1541 geometric declarations. Run the scripts in this order
+and audits 1575 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -121,7 +121,8 @@ python3 -S scripts/jones-conway-splice.py
 4. Section 7.2 constructs the covering involution of a connector.
    Its homology presentation and the normalized meridian and fibre
    coordinates for both hands in Proposition 8.1 are checked in Lean.
-   The geometric argument for the meridional annuli is in Section 8.
+   [MeridionalAnnuli](../topology/ArborescentTopology/MeridionalAnnuli.lean)
+   constructs the filling disks at every level of the attaching annulus.
 
 The manuscript includes an AI disclosure. No independent review or
 authorship attestation is recorded.

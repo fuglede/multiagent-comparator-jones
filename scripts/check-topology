@@ -1549,6 +1549,40 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Alexander.exterior_profile
 #print axioms Alexander.exterior_splice
 #print axioms Alexander.presentation_splice
+#print axioms Direct.placed
+#print axioms Direct.expanded
+#print axioms Direct.axial
+#print axioms Direct.comparison
+#print axioms Direct.profile
+#print axioms Direct.coefficient
+#print axioms Direct.single
+#print axioms Direct.trivial
+#print axioms Direct.marked_cap
+#print axioms Direct.round_filling
+#print axioms Direct.vertical_fill
+#print axioms Direct.horizontal_fill
+#print axioms Direct.Realization.circle
+#print axioms Direct.Realization.on_wall
+#print axioms Direct.Realization.meets
+#print axioms Direct.Realization.complement
+#print axioms Direct.Realization.neighborhood
+#print axioms Direct.Realization.exterior
+#print axioms Direct.realize_filling
+#print axioms Direct.vertical_chart
+#print axioms Direct.horizontal_chart
+#print axioms Direct.vertical_exterior
+#print axioms Direct.horizontal_exterior
+#print axioms Direct.wall_belt
+#print axioms Direct.meridional
+#print axioms Direct.meridional_sum
+#print axioms Direct.bordered
+#print axioms Direct.standard_splice
+#print axioms Direct.left_data
+#print axioms Direct.right_data
+#print axioms Direct.splice_data
+#print axioms Direct.splice_tensor
+#print axioms Direct.inputs
+#print axioms Direct.family_cover
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
