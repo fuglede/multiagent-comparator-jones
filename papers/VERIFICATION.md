@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5660 geometric declarations. The report is
+The same axiom check covers 5694 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2278,6 +2278,22 @@ construct such blocks in any neighborhood of the repeated vertices.
 prove that for a continuous endpoint it suffices to realize the
 prescribed reading to arbitrary accuracy on an unbounded set of
 mesh sizes. The proof fills all the gaps between mesh sizes.
+
+[MarkSpacing](../topology/ArborescentTopology/MarkSpacing.lean)
+and [MarkMotion](../topology/ArborescentTopology/MarkMotion.lean)
+bound changes to the cyclic order of a finite collection of marked
+points. [MarkPlan](../topology/ArborescentTopology/MarkPlan.lean)
+and [MarkRestrict](../topology/ArborescentTopology/MarkRestrict.lean)
+encode the directions of the horizontal and vertical visits and the
+upper strand. Matching these visits in the pair also recovers each
+component reading. [MarkMesh](../topology/ArborescentTopology/MarkMesh.lean)
+and [MarkCapture](../topology/ArborescentTopology/MarkCapture.lean)
+shift a mesh away from every visit and isolate the two intervals
+containing the visits to each crossing.
+[MarkMatch](../topology/ArborescentTopology/MarkMatch.lean)
+and [MarkReading](../topology/ArborescentTopology/MarkReading.lean)
+reduce the endpoint condition to testing which pairs of intervals
+produce crossings and with which signs.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

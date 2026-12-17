@@ -5668,6 +5668,40 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.Blocks.samples
 #print axioms Screen.Sampling.continuous_arc
 #print axioms Screen.Sampling.admits_iff
+#print axioms Screen.Sampling.room_exists
+#print axioms Screen.Sampling.arc_shift_eq
+#print axioms Screen.Sampling.Room.separate
+#print axioms Screen.Sampling.Room.mono
+#print axioms Screen.Sampling.full_lap
+#print axioms Screen.Sampling.Room.motion
+#print axioms Screen.Sampling.Room.weaken
+#print axioms Screen.Sampling.Room.preserves
+#print axioms Screen.Sampling.Plan.sub_inj
+#print axioms Screen.Sampling.Plan.paired_inj
+#print axioms Screen.Sampling.Plan.paired_side
+#print axioms Screen.Sampling.Plan.at_one
+#print axioms Screen.Sampling.Matches.left
+#print axioms Screen.Sampling.Matches.right
+#print axioms Screen.Sampling.Matches.order
+#print axioms Screen.Sampling.Matches.move
+#print axioms Screen.Sampling.Matches.together
+#print axioms Screen.Sampling.OnStep.undo
+#print axioms Screen.Sampling.OnStep.arc
+#print axioms Screen.Sampling.sample_inj
+#print axioms Screen.Sampling.mesh_misses
+#print axioms Screen.Sampling.sample_next
+#print axioms Screen.Sampling.sample_previous
+#print axioms Screen.Sampling.Misses.covers
+#print axioms Screen.Sampling.pointOnStep
+#print axioms Screen.Sampling.step_unique
+#print axioms Screen.Sampling.Misses.captures
+#print axioms Screen.Sampling.Captures.unique
+#print axioms Screen.Sampling.Captures.visitAt
+#print axioms Screen.Sampling.Faithful.bijection
+#print axioms Screen.Sampling.Faithful.matches
+#print axioms Screen.Sampling.Faithful.together
+#print axioms Screen.Sampling.regular_samples
+#print axioms Screen.Sampling.SamplesPlan.reads
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
