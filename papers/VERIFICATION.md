@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6277 geometric declarations. The report is
+The same axiom check covers 6322 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2581,6 +2581,22 @@ prove uniform injectivity of a sufficiently thin planar strip lifted by a contin
 and [CollarAgreement](../topology/ArborescentTopology/CollarAgreement.lean)
 give the open tubular embedding with the prescribed coordinates near the core. [CollarBoard](../topology/ArborescentTopology/CollarBoard.lean)
 deduces standard tubular coordinates from a locally injective planar strip with the specified crossing and travel conditions.
+
+[SlopeSets](../topology/ArborescentTopology/SlopeSets.lean)
+and [SlopeWeights](../topology/ArborescentTopology/SlopeWeights.lean)
+use Mathlib's metric on the additive circle to construct a Lipschitz field. The local requirement is a positive lower bound for the speed of some signed coordinate, permitting corners.
+[SlopeStrip](../topology/ArborescentTopology/SlopeStrip.lean)
+and [SlopeLocal](../topology/ArborescentTopology/SlopeLocal.lean)
+separate nearby transverse fibers by a strict scalar product.
+[SlopeRails](../topology/ArborescentTopology/SlopeRails.lean)
+proves strict coordinate travel on both displaced strands.
+[SlopeCrossings](../topology/ArborescentTopology/SlopeCrossings.lean)
+and [SlopeInterval](../topology/ArborescentTopology/SlopeInterval.lean)
+recover exact charts at horizontal and vertical visits and along an unused diagonal segment.
+[SlopeBoard](../topology/ArborescentTopology/SlopeBoard.lean)
+constructs the open tube from a single such curve.
+[RegularForm.polynomial](../topology/ArborescentTopology/SlopeProjection.lean)
+therefore compares any two ambiently isotopic projections admitting these regular parametrizations with the recorded signs and cyclic visits. Existence for unrestricted spherical projections remains to be proved.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

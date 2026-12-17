@@ -1281,3 +1281,17 @@ import ArborescentTopology.CollarRadius
 import ArborescentTopology.CollarFrame
 import ArborescentTopology.CollarAgreement
 import ArborescentTopology.CollarBoard
+import ArborescentTopology.CircleMetricImports
+import ArborescentTopology.SlopeSets
+import ArborescentTopology.SlopeWeights
+import ArborescentTopology.SlopePerturb
+import ArborescentTopology.SlopeCover
+import ArborescentTopology.SlopeStrip
+import ArborescentTopology.SlopeLocal
+import ArborescentTopology.SlopeOrder
+import ArborescentTopology.SlopeRails
+import ArborescentTopology.SlopeExact
+import ArborescentTopology.SlopeCrossings
+import ArborescentTopology.SlopeInterval
+import ArborescentTopology.SlopeBoard
+import ArborescentTopology.SlopeProjection
