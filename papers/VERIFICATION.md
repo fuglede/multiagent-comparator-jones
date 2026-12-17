@@ -164,7 +164,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3217 geometric declarations. The report is
+The same axiom check covers 3255 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2035,6 +2035,21 @@ at each arrival and proves every feedback arc set meets every orbit.
 [SeifertFeedback](../topology/ArborescentTopology/SeifertFeedback.lean)
 proves that one edge per orbit suffices. Thus the group of a standard
 double has a generating set indexed by \(s-1\) elements.
+
+**Affine region labels.** [CircleWeights](../topology/ArborescentTopology/CircleWeights.lean)
+and [SmoothingChanges](../topology/ArborescentTopology/SmoothingChanges.lean)
+give at least \(s-1\) independent relations on the \(c\) changes of
+a balanced labeling across the oriented smoothing.
+[AffineLabels](../topology/ArborescentTopology/AffineLabels.lean) and
+[InvariantSpan](../topology/ArborescentTopology/InvariantSpan.lean)
+prove that their rational span contains every difference of meridian
+translations and is stable under the common linear part.
+[`Coloring.dehn_bound`](../topology/ArborescentTopology/FullTranslations.lean)
+proves \(d+s\le c+1\) for region assignments satisfying the Dehn
+relations with a nonzero exponent and translations spanning a
+\(d\)-dimensional rational vector space. Applying this bound needs a
+link between representations of the complement and region labels,
+and a representation with \(d=8n\) for signed sums.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

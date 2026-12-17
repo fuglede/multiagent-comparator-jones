@@ -688,3 +688,11 @@ import ArborescentTopology.SeifertCycles
 import ArborescentTopology.SeifertFeedback
 import ArborescentTopology.SeifertRank
 import ArborescentTopology.SumSeifert
+import ArborescentTopology.CircleWeights
+import ArborescentTopology.SmoothingChanges
+import ArborescentTopology.AffineLabels
+import ArborescentTopology.InvariantSpan
+import ArborescentTopology.LinearMotion
+import ArborescentTopology.CyclicQuotient
+import ArborescentTopology.RegionLabels
+import ArborescentTopology.FullTranslations

@@ -3225,6 +3225,44 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.KnotCounts.ambient
 #print axioms Direct.KnotCounts.seifert
 #print axioms Direct.BallFactors.seifert
+#print axioms Screen.Coloring.constant
+#print axioms Screen.Coloring.kernel
+#print axioms Screen.Coloring.incidence_rank
+#print axioms Screen.Coloring.Flow.other
+#print axioms Screen.Coloring.cancellation
+#print axioms Screen.Coloring.Flow.relations
+#print axioms Screen.Coloring.Flow.bound
+#print axioms Screen.Coloring.incoming_ends
+#print axioms Screen.Coloring.flow
+#print axioms Screen.Coloring.jump_label
+#print axioms Screen.Coloring.change
+#print axioms Screen.Coloring.differences_in_image
+#print axioms Screen.Coloring.stable
+#print axioms Screen.Coloring.differences
+#print axioms Screen.Coloring.invariant
+#print axioms Screen.Coloring.invariant_equiv
+#print axioms Screen.Coloring.dimension
+#print axioms Screen.Motion.power_one
+#print axioms Screen.Motion.shift_one
+#print axioms Screen.Motion.power_mul
+#print axioms Screen.Motion.power_inv
+#print axioms Screen.Motion.shift_mul
+#print axioms Screen.Motion.shift_inv
+#print axioms Screen.Motion.power_pow
+#print axioms Screen.Motion.quotient
+#print axioms Screen.Motion.conjugate
+#print axioms Screen.Motion.in_power
+#print axioms Screen.Motion.Residual.mul
+#print axioms Screen.Motion.Residual.inv
+#print axioms Screen.Motion.residual
+#print axioms Screen.Motion.Residual.translation
+#print axioms Screen.Coloring.meridian_rule
+#print axioms Screen.Coloring.generated
+#print axioms Screen.Coloring.powers
+#print axioms Screen.Motion.Full.mono
+#print axioms Screen.Motion.Full.span
+#print axioms Screen.Coloring.shift
+#print axioms Screen.Coloring.dehn_bound
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
