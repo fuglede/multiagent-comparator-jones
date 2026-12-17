@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5448 geometric declarations. The report is
+The same axiom check covers 5477 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2172,6 +2172,22 @@ proves simultaneous contraction to the Gauss reading and the column
 rule without extra hypotheses. [GridComparison](../topology/ArborescentTopology/GridComparison.lean)
 reduces the continuous comparison to the local switch rule and the
 two end conditions. At order one only the end conditions remain.
+
+[WindowSites](../topology/ArborescentTopology/WindowSites.lean)
+distinguishes unresolved crossings whose two legs have all endpoints
+inside a given interval.
+[WindowBox](../topology/ArborescentTopology/WindowBox.lean) and
+[WindowHeights](../topology/ArborescentTopology/WindowHeights.lean)
+bound the extra changes of height needed to exchange one of its
+columns with an exterior column. Each affected leg meets the control
+box, so both endpoints lie in the prescribed larger set.
+[WindowColumns](../topology/ArborescentTopology/WindowColumns.lean),
+[WindowTurn](../topology/ArborescentTopology/WindowTurn.lean) and
+[WindowExchange](../topology/ArborescentTopology/WindowExchange.lean)
+prove the exchange simultaneously for all interior resolutions,
+including row exchanges by rotation. The comparison for actual
+heights uses the comparison for switches in the larger set at the
+same number of unresolved sites.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

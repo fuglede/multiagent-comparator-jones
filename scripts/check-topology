@@ -5456,6 +5456,35 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.SwitchRule.steps
 #print axioms Screen.Sampling.Embedded.transport
 #print axioms Screen.Sampling.Embedded.first
+#print axioms Screen.Sampling.InnerSite.mono
+#print axioms Screen.Sampling.InternalList.mono
+#print axioms Screen.Sampling.ChangesIn.mono
+#print axioms Screen.Sampling.ChangesIn.replace
+#print axioms Screen.Sampling.ChangesIn.mixes
+#print axioms Screen.Sampling.resolve_replace
+#print axioms Screen.Sampling.safe_top
+#print axioms Screen.Sampling.BoundsBox.at_end
+#print axioms Screen.Sampling.BoundsBox.subset
+#print axioms Screen.Sampling.Hit.in_vertical
+#print axioms Screen.Sampling.Hit.in_horizontal
+#print axioms Screen.Sampling.BoundsBox.paired
+#print axioms Screen.Sampling.BoundsBox.between
+#print axioms Screen.Sampling.raised_replace
+#print axioms Screen.Sampling.BoundsBox.raised
+#print axioms Screen.Sampling.pass_heights
+#print axioms Screen.Sampling.Along.pass_eq
+#print axioms Screen.Sampling.Along.exchangeX
+#print axioms Screen.Sampling.Exchange.compare
+#print axioms Screen.Sampling.backTurn_mem
+#print axioms Screen.Sampling.backTurn_rotate
+#print axioms Screen.Sampling.BoundsBox.rotate
+#print axioms Screen.Sampling.inner_turn
+#print axioms Screen.Sampling.ChangesIn.turn
+#print axioms Screen.Sampling.replace_turn
+#print axioms Screen.Sampling.Exchange.unturn
+#print axioms Screen.Sampling.Along.exchangeY
+#print axioms Screen.Sampling.Along.exchange
+#print axioms Screen.Sampling.ExteriorPass.order
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -1089,3 +1089,9 @@ import ArborescentTopology.GridComponentFlow
 import ArborescentTopology.GridAllPorts
 import ArborescentTopology.GridContraction
 import ArborescentTopology.GridComparison
+import ArborescentTopology.WindowSites
+import ArborescentTopology.WindowBox
+import ArborescentTopology.WindowHeights
+import ArborescentTopology.WindowColumns
+import ArborescentTopology.WindowTurn
+import ArborescentTopology.WindowExchange
