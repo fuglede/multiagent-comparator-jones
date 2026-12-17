@@ -143,7 +143,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2742 geometric declarations. The report is
+The same axiom check covers 2784 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1845,6 +1845,19 @@ A cover of the branch locus in the upper cap by \(n+1\) connected sets
 gives \(n\) generators of the fundamental group of any standard branched
 double. [FewBridges](../topology/ArborescentTopology/FewBridges.lean)
 gives simple connectivity for one upper piece and cyclicity for two.
+
+[HeightCoordinates](../topology/ArborescentTopology/HeightCoordinates.lean)
+recovers the missing coordinate on the sphere away from the poles.
+[GraphHeight](../topology/ArborescentTopology/GraphHeight.lean),
+[HeightPair](../topology/ArborescentTopology/HeightPair.lean) and
+[HeightCaps](../topology/ArborescentTopology/HeightCaps.lean)
+construct the region and both balls by interpolation and homogeneous
+shears. For a projection split into two compact portions, each projecting
+injectively and ordered at the double points, [ExtendHeights](../topology/ArborescentTopology/ExtendHeights.lean)
+uses bounded Tietze extension and distance to the upper projection to
+separate the two faces. [`Passes.Pieces.generators`](../topology/ArborescentTopology/Passes.lean)
+now takes only the projection, its division into passes and the branched
+double as input.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

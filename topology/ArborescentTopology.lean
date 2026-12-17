@@ -586,3 +586,9 @@ import ArborescentTopology.UpperPieces
 import ArborescentTopology.UpperLoops
 import ArborescentTopology.UpperGenerators
 import ArborescentTopology.FewBridges
+import ArborescentTopology.HeightCoordinates
+import ArborescentTopology.GraphHeight
+import ArborescentTopology.HeightPair
+import ArborescentTopology.HeightCaps
+import ArborescentTopology.ExtendHeights
+import ArborescentTopology.Passes
