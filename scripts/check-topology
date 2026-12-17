@@ -4113,6 +4113,46 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Brown.Grid.Rect.shrink
 #print axioms Brown.Grid.absorb
 #print axioms Brown.Grid.shrink_tree
+#print axioms Brown.Grid.strip_lt
+#print axioms Brown.Grid.on_grid
+#print axioms Brown.Grid.tile_at
+#print axioms Brown.Grid.strip_lt_le
+#print axioms Brown.Grid.strip_unique
+#print axioms Brown.Grid.strip_three
+#print axioms Brown.Grid.tile_unique
+#print axioms Brown.Grid.core_open
+#print axioms Brown.Grid.core_connected
+#print axioms Brown.Grid.closure_core
+#print axioms Brown.Grid.tile_rect
+#print axioms Brown.Grid.tile_inside
+#print axioms Brown.Grid.tile_dist
+#print axioms Brown.Grid.finite_hits
+#print axioms Brown.Grid.tiled_near
+#print axioms Brown.Grid.Tiled.component
+#print axioms Brown.Grid.compact_component
+#print axioms Brown.Grid.Tiled.finite_components
+#print axioms Brown.Grid.interior_component
+#print axioms Brown.Grid.run_inside
+#print axioms Brown.Grid.in_column
+#print axioms Brown.Grid.in_run
+#print axioms Brown.Grid.column_compact
+#print axioms Brown.Grid.run_rect
+#print axioms Brown.Grid.run_eq
+#print axioms Brown.Grid.cover_no_triple
+#print axioms Brown.Grid.cover_finite
+#print axioms Brown.Grid.cover_union
+#print axioms Brown.Grid.Tiled.shrink
+#print axioms Brown.Grid.connected_rim
+#print axioms Brown.Grid.outside_frame
+#print axioms Brown.Grid.fill
+#print axioms Brown.Grid.avoid_rim
+#print axioms Brown.Grid.Filled.tiled
+#print axioms Brown.Grid.Filled.shrink
+#print axioms Brown.Grid.Filled.minimal
+#print axioms Brown.Grid.Filled.image
+#print axioms Brown.Grid.nesting
+#print axioms Brown.Grid.bounded_shift
+#print axioms Brown.Grid.Filled.inj
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

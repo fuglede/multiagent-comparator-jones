@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4105 geometric declarations. The report is
+The same axiom check covers 4145 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1891,6 +1891,20 @@ and [ShrinkRectangle](../topology/ArborescentTopology/ShrinkRectangle.lean)
 construct homeomorphisms supported in prescribed neighborhoods of a rectangle.
 [ShrinkTree](../topology/ArborescentTopology/ShrinkTree.lean)
 uses them to move a tree of closed rectangles into any dense open set.
+
+[PlaneTiles](../topology/ArborescentTopology/PlaneTiles.lean)
+and [TiledNeighborhood](../topology/ArborescentTopology/TiledNeighborhood.lean)
+enclose any compact plane set in a tiled neighborhood inside a prescribed open set.
+[VerticalRuns](../topology/ArborescentTopology/VerticalRuns.lean)
+covers the tiles with maximal vertical rectangles and proves that no three meet.
+[FillPlane](../topology/ArborescentTopology/FillPlane.lean)
+fills each connected component's bounded complementary regions.
+The result is still tiled and can be compressed by a homeomorphism
+supported in any prescribed neighborhood.
+[ProjectFill](../topology/ArborescentTopology/ProjectFill.lean)
+shows that filling a connected component preserves injectivity of projection
+to the torus. Two translates meeting after filling would have to be nested,
+which boundedness excludes for a nonzero translation.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)

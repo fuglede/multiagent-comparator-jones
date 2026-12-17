@@ -872,3 +872,8 @@ import ArborescentTopology.CollapseInterval
 import ArborescentTopology.MoveCoordinate
 import ArborescentTopology.ShrinkRectangle
 import ArborescentTopology.ShrinkTree
+import ArborescentTopology.PlaneTiles
+import ArborescentTopology.TiledNeighborhood
+import ArborescentTopology.VerticalRuns
+import ArborescentTopology.FillPlane
+import ArborescentTopology.ProjectFill
