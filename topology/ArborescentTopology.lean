@@ -701,3 +701,13 @@ import ArborescentTopology.VerticalCone
 import ArborescentTopology.VerticalPrimitives
 import ArborescentTopology.Hidden
 import ArborescentTopology.VerticalLabels
+import ArborescentTopology.CrossingHeight
+import ArborescentTopology.CrossingBox
+import ArborescentTopology.BoxSides
+import ArborescentTopology.MiddlePatch
+import ArborescentTopology.CrossingRelation
+import ArborescentTopology.MatchLabels
+import ArborescentTopology.AllLabels
+import ArborescentTopology.RegionSubgroup
+import ArborescentTopology.AffineObstruction
+import ArborescentTopology.AffineLower

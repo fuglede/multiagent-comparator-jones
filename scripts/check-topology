@@ -3287,6 +3287,43 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Vertical.Labels.side
 #print axioms Screen.Vertical.Labels.constant
 #print axioms Screen.Vertical.Labels.range
+#print axioms Screen.Vertical.height_embedding
+#print axioms Screen.Vertical.box_nhds
+#print axioms Screen.Vertical.box_center
+#print axioms Screen.Vertical.split_open
+#print axioms Screen.Vertical.middle_near
+#print axioms Screen.Vertical.Middle.away
+#print axioms Screen.Vertical.Middle.top
+#print axioms Screen.Vertical.Middle.bot
+#print axioms Screen.Vertical.box_near
+#print axioms Screen.Vertical.box_inside
+#print axioms Screen.Vertical.FlatOff.window
+#print axioms Screen.Vertical.stripe_connected
+#print axioms Screen.Vertical.stripe_sub
+#print axioms Screen.Vertical.Window.exposed
+#print axioms Screen.Vertical.Window.compare_stripe
+#print axioms Screen.Vertical.quadrants
+#print axioms Screen.Vertical.sector_mono
+#print axioms Screen.Vertical.Window.factor
+#print axioms Screen.Vertical.Labels.relation
+#print axioms Screen.Vertical.Labels.diagram
+#print axioms Screen.Vertical.Labels.fits_visible
+#print axioms Screen.Vertical.Window.mixed
+#print axioms Screen.Vertical.Window.transition
+#print axioms Screen.Vertical.Window.fits
+#print axioms Screen.Vertical.Window.dense
+#print axioms Screen.Vertical.FlatOff.hidden
+#print axioms Screen.Vertical.FlatOff.visible_near
+#print axioms Screen.Vertical.Labels.fits
+#print axioms Screen.Vertical.Labels.unique
+#print axioms Screen.Vertical.Labels.reduces
+#print axioms Screen.Vertical.Labels.region_reduction
+#print axioms Screen.Vertical.Represents.transport
+#print axioms Screen.Vertical.Represents.ambient
+#print axioms Screen.Vertical.Represents.bound
+#print axioms Direct.KnotCounts.affine_lower
+#print axioms Direct.BallFactors.affine_lower
+#print axioms Direct.BallFactors.affine_sharp
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -164,7 +164,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3279 geometric declarations. The report is
+The same axiom check covers 3316 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2047,9 +2047,7 @@ translations and is stable under the common linear part.
 [`Coloring.dehn_bound`](../topology/ArborescentTopology/FullTranslations.lean)
 proves \(d+s\le c+1\) for region assignments satisfying the Dehn
 relations with a nonzero exponent and translations spanning a
-\(d\)-dimensional rational vector space. Applying this bound needs a
-link between representations of the complement and region labels,
-and a representation with \(d=8n\) for signed sums.
+\(d\)-dimensional rational vector space.
 
 **Reading labels in the complement.**
 [Visible](../topology/ArborescentTopology/Visible.lean) and
@@ -2063,6 +2061,27 @@ between the strands at crossings.
 [VerticalLabels](../topology/ArborescentTopology/VerticalLabels.lean)
 compares the two trivializations over each complementary region and
 shows that the transition is constant throughout its cylinder.
+
+[CrossingHeight](../topology/ArborescentTopology/CrossingHeight.lean),
+[CrossingBox](../topology/ArborescentTopology/CrossingBox.lean),
+[BoxSides](../topology/ArborescentTopology/BoxSides.lean) and
+[MiddlePatch](../topology/ArborescentTopology/MiddlePatch.lean)
+construct local trivializations between the strands. The four
+transitions satisfy the [Dehn relation](../topology/ArborescentTopology/CrossingRelation.lean).
+[MatchLabels](../topology/ArborescentTopology/MatchLabels.lean),
+[AllLabels](../topology/ArborescentTopology/AllLabels.lean) and
+[RegionSubgroup](../topology/ArborescentTopology/RegionSubgroup.lean)
+show that the ratios of region labels generate a subgroup to which
+the entire transport reduces.
+[AffineObstruction](../topology/ArborescentTopology/AffineObstruction.lean)
+therefore gives \(d+s\le c+1\) for any affine transport on the
+complement whose reductions all have nonzero exponent and translation
+span of dimension \(d\).
+[AffineLower](../topology/ArborescentTopology/AffineLower.lean)
+combines this with the branched double bound to give \(d+2n\le c\)
+for every projection of a knot with \(n>0\) nontrivial components
+in its reduced forest. For signed sums of \(n\) extremal factors,
+it remains to produce such transport with \(d=8n\).
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
