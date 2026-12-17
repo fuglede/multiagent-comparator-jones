@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4157 geometric declarations. The report is
+The same axiom check covers 4173 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1799,8 +1799,8 @@ proves that in each example cover, any two closed subsets covering
 the space and intersecting in an embedded two-sphere include a
 simply connected side. No collar or triangulation is assumed here.
 The collar and ball criteria below apply to bicollared spheres.
-An unknot conclusion from a simply connected branched cover of an
-arbitrary summand still requires further topology.
+The ball argument below strengthens this conclusion for spheres lifted
+from knot decompositions.
 
 **Shrinkage for collared spheres.** [LiftCollapse](../topology/ArborescentTopology/LiftCollapse.lean)
 and [TwoFibres](../topology/ArborescentTopology/TwoFibres.lean) prove the
@@ -2005,7 +2005,23 @@ vertical-cut criterion, with the same \(n\).
 [BallPrime](../topology/ArborescentTopology/BallPrime.lean)
 proves that in each such split of an example knot, one summand has a
 simply connected standard cover. If both summands have presentations,
-one is unknotted. [BallOccurrence](../topology/ArborescentTopology/BallOccurrence.lean)
+one is unknotted.
+
+[BallRim](../topology/ArborescentTopology/BallRim.lean) and
+[LiftedCollar](../topology/ArborescentTopology/LiftedCollar.lean)
+construct collars for both sides of any such lifted cut.
+The proof of irreducibility identifies the simply connected side
+itself with a closed ball, preserving the boundary map.
+[RoundCovers](../topology/ArborescentTopology/RoundCovers.lean)
+proves that capping this side gives a round three-sphere.
+[SeriesSummand](../topology/ArborescentTopology/SeriesSummand.lean)
+then proves `Brown.family_round_summand`. In any decomposition
+of an example knot in collared ball charts, one summand has a standard
+double cover with total space the round three-sphere. Neither summand
+needs a Conway presentation. Concluding that an arbitrary such summand
+is unknotted still uses the Smith conjecture consequence in Section 8.
+
+[BallOccurrence](../topology/ArborescentTopology/BallOccurrence.lean)
 rules out any further summand with standard cover group
 \(\mathrm{SL}(2,5)\) after the complete removal, including iterated
 cuts with no presentation of the intermediate knots.

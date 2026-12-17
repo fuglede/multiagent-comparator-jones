@@ -56,11 +56,11 @@ theorem Contact.near (d : Contact j i f) (e : Contact j k g)
   exact mem_of_superset (e.fills _ (.inr ⟨_,⟨_,m,rfl⟩,rfl⟩))
     (by rintro _ ⟨q,rfl⟩;exact w q)
 
-theorem contact_ball [CompactSpace X] [CompactSpace Y] [CompactSpace W] [T2Space W]
+theorem contact_chart [CompactSpace X] [CompactSpace Y] [CompactSpace W] [T2Space W]
     {b : Boundary → W} (t : Side b L)
     (d : Contact j i f) (e : Contact j k g)
     (s : Joint i k l r) (z : Spans l r) (u : (l ∘ i) ⁻¹' L ⊆ j '' unit) :
-    BoundsBall b := by
+    ∃ g : L ≃ₜ Ball, ∀ z, g (rimOf t.inside z) = pt 1 z := by
   have a : Function.Surjective (Sum.elim l r) := by
     intro w
     rcases z w with ⟨x,h⟩|⟨y,h⟩
@@ -69,11 +69,24 @@ theorem contact_ball [CompactSpace X] [CompactSpace Y] [CompactSpace W] [T2Space
   let V := Set.range (Sum.elim (hem false ∘ f) (hem true ∘ g))
   have p (x) : hem false (f x) ∈ V := ⟨.inl x,rfl⟩
   have q (y) : hem true (g y) ∈ V := ⟨.inr y,rfl⟩
-  apply t.reglue_ball (s.left.continuous.sumElim s.right.continuous) a
+  have h : ∀ x, Sum.elim l r x ∈ L → V ∈ 𝓝 (Sum.elim (hem false ∘ f) (hem true ∘ g) x) := by
+    rintro (x|x) m
+    · exact d.near e u m false p q
+    exact e.near d (flip_subset s u) m true q p
+  obtain ⟨i,j,o⟩ := t.reglue (s.left.continuous.sumElim s.right.continuous) a
     (((hem_continuous _).comp d.embedding.continuous).sumElim
-      ((hem_continuous _).comp e.embedding.continuous)) (d.eq_on e s u)
-  rintro (x|x) m
-  · exact d.near e u m false p q
-  exact e.near d (flip_subset s u) m true q p
+      ((hem_continuous _).comp e.embedding.continuous)) (d.eq_on e s u) h
+  have := isCompact_iff_compactSpace.mp t.closed.isCompact
+  exact t.collar.ball (round.isEmbedding.comp j)
+    (by rw [Set.image_comp];exact round.isOpenMap _ o)
+
+theorem contact_ball [CompactSpace X] [CompactSpace Y] [CompactSpace W] [T2Space W]
+    {b : Boundary → W} (t : Side b L)
+    (d : Contact j i f) (e : Contact j k g)
+    (s : Joint i k l r) (z : Spans l r) (u : (l ∘ i) ⁻¹' L ⊆ j '' unit) :
+    BoundsBall b := by
+  obtain ⟨a,b⟩ := contact_chart t d e s z u
+  obtain ⟨f,w,_⟩ := t.fills a b
+  exact ⟨f,w⟩
 
 end Jones.Arborescent.Pillow.Geometry.Brown

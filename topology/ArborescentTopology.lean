@@ -881,3 +881,7 @@ import ArborescentTopology.ProjectMotion
 import ArborescentTopology.TorusEnclosure
 import ArborescentTopology.DiskEnclosure
 import ArborescentTopology.SeriesIrreducible
+import ArborescentTopology.BallRim
+import ArborescentTopology.LiftedCollar
+import ArborescentTopology.RoundCovers
+import ArborescentTopology.SeriesSummand
