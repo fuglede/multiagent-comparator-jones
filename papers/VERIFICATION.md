@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3133 geometric declarations. The report is
+The same axiom check covers 3164 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1987,6 +1987,19 @@ proves \(1+\operatorname{rank}\pi_1(W)\le |S|\) for a standard double
 cover with finitely generated fundamental group. This applies in
 particular to all edges going backwards or staying level in any
 ordering of the crossings.
+
+**Packing directed cuts.** [Dicuts](../topology/ArborescentTopology/Dicuts.lean)
+and [Uncross](../topology/ArborescentTopology/Uncross.lean) replace
+crossing shores by their intersection and union without changing
+how often each arc is used. [ShoreOrder](../topology/ArborescentTopology/ShoreOrder.lean)
+and [DicutColor](../topology/ArborescentTopology/DicutColor.lean)
+prove the coloring lemma by assigning distinct scores within a short
+interval to the cuts using each arc.
+[`Digraph.lucchesi_younger`](../topology/ArborescentTopology/LucchesiYounger.lean)
+constructs a maximum packing of directed cuts and a hitting set of the
+same cardinality in every finite weakly connected directed graph.
+The proof follows the strategy of [Moles Gené, Chapter 2](https://diposit.ub.edu/server/api/core/bitstreams/b7139bf9-f491-41c2-9bb9-fbbc50adc354/content#page=22),
+including a proof in Lean of the coloring step omitted there.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

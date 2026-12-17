@@ -668,3 +668,10 @@ import ArborescentTopology.FreeSamples
 import ArborescentTopology.FollowEdge
 import ArborescentTopology.Feedback
 import ArborescentTopology.FeedbackRank
+import ArborescentTopology.Dicuts
+import ArborescentTopology.Uncross
+import ArborescentTopology.ShoreOrder
+import ArborescentTopology.DicutColor
+import ArborescentTopology.PackDicuts
+import ArborescentTopology.Dijoin
+import ArborescentTopology.LucchesiYounger

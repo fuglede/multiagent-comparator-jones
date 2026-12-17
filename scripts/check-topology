@@ -3141,6 +3141,37 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Feedback.rank
 #print axioms Screen.feedback_descents
 #print axioms Screen.Projection.descents_rank
+#print axioms Screen.Digraph.Shore.hit
+#print axioms Screen.Digraph.Cross.inter
+#print axioms Screen.Digraph.Cross.union
+#print axioms Screen.Digraph.Cross.ne
+#print axioms Screen.Digraph.indicator_pair
+#print axioms Screen.Digraph.Cross.gain
+#print axioms Screen.Digraph.sum_replace
+#print axioms Screen.Digraph.improve
+#print axioms Screen.Digraph.uncross
+#print axioms Screen.Digraph.Later.refl
+#print axioms Screen.Digraph.Later.trans
+#print axioms Screen.Digraph.Later.unique
+#print axioms Screen.Digraph.Nested.compare
+#print axioms Screen.Digraph.Nested.score_lt
+#print axioms Screen.Digraph.Nested.score_distinct
+#print axioms Screen.Digraph.usage_eq
+#print axioms Screen.Digraph.Nested.lower
+#print axioms Screen.Digraph.upper
+#print axioms Screen.Digraph.Nested.color
+#print axioms Screen.Digraph.not_limit
+#print axioms Screen.Digraph.usage_zero
+#print axioms Screen.Digraph.Packing.usage_le
+#print axioms Screen.Digraph.usage_pos
+#print axioms Screen.Digraph.Limit.capacity
+#print axioms Screen.Digraph.combine
+#print axioms Screen.Digraph.Limit.drop
+#print axioms Screen.Digraph.Limit.meets
+#print axioms Screen.Digraph.dijoin
+#print axioms Screen.Digraph.Meets.limit
+#print axioms Screen.Digraph.optimum
+#print axioms Screen.Digraph.lucchesi_younger
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
