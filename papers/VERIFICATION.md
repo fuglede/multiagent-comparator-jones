@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6380 geometric declarations. The report is
+The same axiom check covers 6467 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2611,6 +2611,22 @@ has [exactly the same double points and height order](../topology/ArborescentTop
 retains the two labelled visits at each crossing.
 [FlattenComparison](../topology/ArborescentTopology/FlattenComparison.lean)
 proves polynomial equality if both marked pictures can be redrawn in the regular form. Only the common reflection is used in transporting the ambient isotopy between knots. It is never assumed isotopic to the identity.
+
+[ExitChord](../topology/ArborescentTopology/ExitChord.lean)
+expresses the angular separation between two nonzero points in terms of the two bearings of their chord.
+[ExitLog](../topology/ArborescentTopology/ExitLog.lean)
+and [ExitTurns](../topology/ArborescentTopology/ExitTurns.lean)
+show that a continuous real correction of chord angles is symmetric and determines a single rotation for each radially visible point.
+[ExitSweep](../topology/ArborescentTopology/ExitSweep.lean)
+interpolates these rotations without collisions.
+[ExitInverse](../topology/ArborescentTopology/ExitInverse.lean)
+and [ExitRead](../topology/ArborescentTopology/ExitRead.lean)
+check the orientation change on the rear stereographic face by factoring the inverted chord.
+[ExitLocal](../topology/ArborescentTopology/ExitLocal.lean)
+and [FlattenCharted](../topology/ArborescentTopology/FlattenCharted.lean)
+prove that every spherical projection has positive local coordinates in the plane after indexing its visits by the recorded crossing signs.
+[FlattenReduction](../topology/ArborescentTopology/FlattenReduction.lean)
+deduces equality and the crossing lower bound from the remaining planar regularization problem.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
