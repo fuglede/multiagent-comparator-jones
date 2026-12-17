@@ -26,12 +26,13 @@ def boundaryMap (C : TangleCover X A) : C(Torus,X) := ⟨_,C.embedding.continuou
 
 /-- Only the angular generator needs to agree on the seam. The new
 transverse loop goes through both pieces, in path order. -/
-theorem annular_representation (s : LocalExtension X) (t : LocalExtension Y)
+theorem annular_range (s : LocalExtension X) (t : LocalExtension Y)
     (a : AtPort C true →* G) (b : AtPort D false →* G)
     (u : a (around C true) = b (around D false)) :
     ∃ c : AtPort (horizontal_sum C D) false →* G,
       c (across (horizontal_sum C D) false) = b (across D false) * a (across C true) ∧
-      c (around (horizontal_sum C D) false) = a (around C true) := by
+      c (around (horizontal_sum C D) false) = a (around C true) ∧
+      a.range ≤ c.range ∧ b.range ≤ c.range := by
   let P := attachments C D
   have := C.connected
   have := D.connected
@@ -58,10 +59,32 @@ theorem annular_representation (s : LocalExtension X) (t : LocalExtension Y)
     change w.val (p.toPath.map ((rightSide P).comp (boundaryMap D))) = _
     rw [map_comp]
     exact r _
-  refine ⟨w.loops _,?_,?_⟩
+  refine ⟨w.loops _,?_,?_,?_,?_⟩
   · exact (w.product f g h (outer_left C D) (outer_right C D) P.seam).trans
       (congrArg₂ (· * ·) (y _) (x _))
-  exact (w.longitudinal f h (outer_left C D)).trans (x _)
+  · exact (w.longitudinal f h (outer_left C D)).trans (x _)
+  · have j : h (side false start) = P.left (P.l start) :=
+      (outer_left C D start).trans (congrArg (P.left ∘ C.port) (start_same false true))
+    change a.range ≤ (w.loops (h (side false start))).range
+    rw [j]
+    rintro _ ⟨p,rfl⟩
+    exact ⟨FundamentalGroup.map (leftSide P) _ p,l _⟩
+  have j : h (side false start) = P.right (P.r start) :=
+    ((outer_left C D start).trans (congrArg (P.left ∘ C.port) (start_same false true))).trans
+      (P.seam start)
+  change b.range ≤ (w.loops (h (side false start))).range
+  rw [j]
+  rintro _ ⟨p,rfl⟩
+  exact ⟨FundamentalGroup.map (rightSide P) _ p,r _⟩
+
+theorem annular_representation (s : LocalExtension X) (t : LocalExtension Y)
+    (a : AtPort C true →* G) (b : AtPort D false →* G)
+    (u : a (around C true) = b (around D false)) :
+    ∃ c : AtPort (horizontal_sum C D) false →* G,
+      c (across (horizontal_sum C D) false) = b (across D false) * a (across C true) ∧
+      c (around (horizontal_sum C D) false) = a (around C true) := by
+  obtain ⟨w,h,k,_⟩ := annular_range s t a b u
+  exact ⟨w,h,k⟩
 
 omit [CompactSpace X] [T2Space X] in
 theorem port_injective (a : Function.Injective (portMap C false)) :

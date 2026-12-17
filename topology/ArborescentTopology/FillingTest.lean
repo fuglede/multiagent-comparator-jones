@@ -37,14 +37,16 @@ theorem reflected (w : System Y G) (D : TangleCover Y B) (f : C(Torus,Y))
     ((spin.map (side true).continuous).map D.embedding.continuous)
   exact fun t => l (spin t)
 
-/-- Under simple connectivity every representation of the left side that
-agrees with one on the right, with the chart reflection, is trivial. -/
-theorem filling_test (s : LocalExtension X) (t : LocalExtension Y)
-    (k : SimplyConnectedSpace (filling C D).Space)
+/-- Extend across the entire filling, retaining the image of the
+left representation at the chosen point of the seam. -/
+theorem filling_range (s : LocalExtension X) (t : LocalExtension Y)
     (a : AtPort C false →* G) (b : AtPort D true →* G)
     (x : a (across C false) = (b (across D true))⁻¹)
-    (y : a (around C false) = b (around D true)) (p : AtPort C false) :
-    a p = 1 := by
+    (y : a (around C false) = b (around D true)) :
+    let P := filling C D
+    let o := P.left (P.l (side false start))
+    ∃ c : FundamentalGroup P.Space o →* G, ∀ p : AtPort C false,
+      c (FundamentalGroup.map (leftSide P) _ p) = a p := by
   have := C.connected
   have := D.connected
   have := torus_extension.local_paths
@@ -66,8 +68,18 @@ theorem filling_test (s : LocalExtension X) (t : LocalExtension Y)
     obtain ⟨i,l,rfl⟩ := torus_word false q
     simp only [map_mul,map_zpow,f,g,across,around]
   obtain ⟨c,l,_⟩ := extend_loops P s t o a (w.loops (P.r o)) e
-  have d := congrArg (c.loops (P.left (P.l o)))
-    (Subsingleton.elim (FundamentalGroup.map (leftSide P) (P.l o) p) 1)
-  exact (l p.toPath).symm.trans (d.trans (map_one (c.loops (P.left (P.l o)))))
+  exact ⟨c.loops _,fun p => l p.toPath⟩
+
+/-- Under simple connectivity every representation of the left side that
+agrees with one on the right, with the chart reflection, is trivial. -/
+theorem filling_test (s : LocalExtension X) (t : LocalExtension Y)
+    (k : SimplyConnectedSpace (filling C D).Space)
+    (a : AtPort C false →* G) (b : AtPort D true →* G)
+    (x : a (across C false) = (b (across D true))⁻¹)
+    (y : a (around C false) = b (around D true)) (p : AtPort C false) :
+    a p = 1 := by
+  obtain ⟨c,l⟩ := filling_range s t a b x y
+  have d := congrArg c (Subsingleton.elim (FundamentalGroup.map (leftSide (filling C D)) _ p) 1)
+  exact (l p).symm.trans (d.trans (map_one c))
 
 end Jones.Arborescent.Pillow.Geometry.Holonomy

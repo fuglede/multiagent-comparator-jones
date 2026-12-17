@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1979 geometric declarations. The report is
+The same axiom check covers 2038 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1494,6 +1494,26 @@ or to one of the two remaining splices. Each splice has an
 incompressible torus. This result leaves open the distinction of
 the two splices and the invariance of the tensor under arbitrary
 changes of presentation.
+
+**Group of the exceptional cover.** [SewnGenerators](../topology/ArborescentTopology/SewnGenerators.lean)
+proves generation by the two sides of a sewn space, using transport of
+subsets along paths. [BinaryGenerators](../topology/ArborescentTopology/BinaryGenerators.lean)
+applies this to the actual fundamental group of the \(2,3,5\) cover
+and obtains generators satisfying \(a^3=b^5=(ab)^2\).
+[TriangleTable](../topology/ArborescentTopology/TriangleTable.lean) and
+[TriangleOrder](../topology/ArborescentTopology/TriangleOrder.lean)
+bound the order by 120 using twelve cyclic cosets.
+[BinaryFive](../topology/ArborescentTopology/BinaryFive.lean) uses
+Mathlib's transvection induction and order formula for \(\mathrm{SL}(2,5)\).
+[BinaryQuotient](../topology/ArborescentTopology/BinaryQuotient.lean)
+extends these explicit matrices to a surjective representation.
+[SurgeryGroup](../topology/ArborescentTopology/SurgeryGroup.lean)
+therefore proves that the surgery group is isomorphic to \(\mathrm{SL}(2,5)\)
+at every basepoint. [LevelGroups](../topology/ArborescentTopology/LevelGroups.lean)
+proves that the finite-group case at tensor level one is precisely
+this surgery and both splices have infinite group. It also recovers
+the surgery and the group directly from a connected determinant-one
+presentation of curvature 48.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
