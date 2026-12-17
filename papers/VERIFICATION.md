@@ -95,6 +95,11 @@ still require paper arguments.
   This applies to projections of arbitrary ambient isotopes. The same
   file proves \(c(K)\ge 3\) for any nontrivial determinant-one knot with
   a Conway presentation.
+* [ProjectionRank](../topology/ArborescentTopology/ProjectionRank.lean)
+  proves \(2n+1\le c(K)\) if the determinant is one and there are
+  \(n>0\) nonempty components in the reduced forest. For signed sums
+  the rank of the double is exactly \(2n\). The current unrestricted
+  bounds are \(2n+1\le c(K)\le 10n\).
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -149,7 +154,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2798 geometric declarations. The report is
+The same axiom check covers 2854 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1874,6 +1879,25 @@ of its relative interior supply the two portions for any projected
 circle with a positive crossing count. [ProjectionGenerators](../topology/ArborescentTopology/ProjectionGenerators.lean)
 deduces a general rank bound and an upper bound on the number of
 representations into any finite group.
+
+**Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
+and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
+subdivide a generating set into loops labelled in two factors.
+[EdgeSlide](../topology/ArborescentTopology/EdgeSlide.lean) and
+[FoldWalk](../topology/ArborescentTopology/FoldWalk.lean) identify
+vertices joined by a path in one factor with label 1. Each step
+removes an edge while preserving all based loop labels.
+[FoldNormal](../topology/ArborescentTopology/FoldNormal.lean) and
+[FoldedFactors](../topology/ArborescentTopology/FoldedFactors.lean)
+read off separate generating sets for the two factors after termination.
+[`FreeJoin.rank`](../topology/ArborescentTopology/FreeRank.lean) proves
+Grushko additivity for two finitely generated groups, using Mathlib's
+`Group.rank`. [FiveRank](../topology/ArborescentTopology/FiveRank.lean)
+computes the rank for free products of binary icosahedral groups.
+[TraceRank](../topology/ArborescentTopology/TraceRank.lean) gives each
+nonempty component a contribution of at least two by perfectness.
+[ProjectionRank](../topology/ArborescentTopology/ProjectionRank.lean)
+applies this to all projections of any ambient isotope.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

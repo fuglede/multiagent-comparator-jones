@@ -595,3 +595,14 @@ import ArborescentTopology.Passes
 import ArborescentTopology.CrossingOrder
 import ArborescentTopology.Overpasses
 import ArborescentTopology.ProjectionGenerators
+import ArborescentTopology.RankImports
+import ArborescentTopology.LabelledWalk
+import ArborescentTopology.SubdivideWalk
+import ArborescentTopology.EdgeSlide
+import ArborescentTopology.FoldWalk
+import ArborescentTopology.FoldNormal
+import ArborescentTopology.FoldedFactors
+import ArborescentTopology.FreeRank
+import ArborescentTopology.FiveRank
+import ArborescentTopology.TraceRank
+import ArborescentTopology.ProjectionRank
