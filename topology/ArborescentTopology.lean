@@ -454,3 +454,15 @@ import ArborescentTopology.TraceWinds
 import ArborescentTopology.Jet235
 import ArborescentTopology.TraceCurvature
 import ArborescentTopology.GapConverse
+import ArborescentTopology.ReducedWords
+import ArborescentTopology.StraightWords
+import ArborescentTopology.ShortConjugate
+import ArborescentTopology.TorsionPairs
+import ArborescentTopology.FreeFactors
+import ArborescentTopology.AnnularMaps
+import ArborescentTopology.FillingMaps
+import ArborescentTopology.GroupRestrictions
+import ArborescentTopology.RestrictedTriple
+import ArborescentTopology.RestrictedFrame
+import ArborescentTopology.FreeJoin
+import ArborescentTopology.VerticalProduct

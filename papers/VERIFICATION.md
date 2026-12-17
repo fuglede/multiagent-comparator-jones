@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2093 geometric declarations. The report is
+The same axiom check covers 2169 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1556,6 +1556,29 @@ with determinant one and curvature 48 is equivalent to being a signed
 \((2,3,5)\) factor. This test is invariant under ambient isotopy.
 The argument uses the fundamental group of the standard cover and
 does not require general Jones invariance.
+
+**Free products and vertical cuts.**
+[ReducedWords](../topology/ArborescentTopology/ReducedWords.lean),
+[StraightWords](../topology/ArborescentTopology/StraightWords.lean),
+[ShortConjugate](../topology/ArborescentTopology/ShortConjugate.lean)
+and [TorsionPairs](../topology/ArborescentTopology/TorsionPairs.lean)
+use Mathlib's reduced words for a free product. [FreeFactors](../topology/ArborescentTopology/FreeFactors.lean)
+proves that three properties of finite groups pass to free products
+and subgroups. Commuting pairs have an integral relation, centralizers
+of infinite-order elements are abelian, and when \(a,b,ab\) have finite
+order, so does their commutator.
+[AnnularMaps](../topology/ArborescentTopology/AnnularMaps.lean) and
+[FillingMaps](../topology/ArborescentTopology/FillingMaps.lean)
+identify the maps on actual based loops.
+[VerticalProduct](../topology/ArborescentTopology/VerticalProduct.lean)
+proves the free product universal property for the group of the
+vertical filling of a horizontal sum, with factors the two separately
+filled groups. [FreeJoin](../topology/ArborescentTopology/FreeJoin.lean)
+deduces an isomorphism with Mathlib's free product and multiplicativity
+of representation counts. [GroupRestrictions](../topology/ArborescentTopology/GroupRestrictions.lean)
+and [RestrictedTriple](../topology/ArborescentTopology/RestrictedTriple.lean)
+exclude both an injected torus group and a hyperbolic triangle under
+the three properties above, without a finiteness hypothesis.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
