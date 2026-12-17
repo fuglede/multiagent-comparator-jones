@@ -617,3 +617,13 @@ import ArborescentTopology.OverGaps
 import ArborescentTopology.AlternatingSeeds
 import ArborescentTopology.HalfGenerators
 import ArborescentTopology.DoubleRankBound
+import ArborescentTopology.NorthPole
+import ArborescentTopology.PlaneChart
+import ArborescentTopology.Bearing
+import ArborescentTopology.PointDegree
+import ArborescentTopology.SphereLog
+import ArborescentTopology.RegionDegrees
+import ArborescentTopology.TiedInterval
+import ArborescentTopology.Regions
+import ArborescentTopology.CircleTies
+import ArborescentTopology.ProjectionFaces

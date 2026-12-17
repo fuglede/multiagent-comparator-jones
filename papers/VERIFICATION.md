@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2897 geometric declarations. The report is
+The same axiom check covers 2955 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1910,6 +1910,21 @@ overcrossing would give two gaps of this type, all distinct. Their
 undercrossings would require twice as many missing overcrossings as
 exist. Thus [HalfGenerators](../topology/ArborescentTopology/HalfGenerators.lean)
 bounds the rank by \(\lfloor(c-1)/2\rfloor\) for every \(c>0\).
+
+**Regions of a projection.** [ProjectionFaces](../topology/ArborescentTopology/ProjectionFaces.lean)
+bounds the number of connected components of the complement of the
+actual projected curve by \(c+2\). The curve may have arbitrary embedded
+arcs between crossings. [PlaneChart](../topology/ArborescentTopology/PlaneChart.lean)
+and [PointDegree](../topology/ArborescentTopology/PointDegree.lean)
+construct an angular coordinate with any chosen pole and point at infinity.
+[SphereLog](../topology/ArborescentTopology/SphereLog.lean) and
+[RegionDegrees](../topology/ArborescentTopology/RegionDegrees.lean)
+show that different complementary regions give independent winding
+classes on the curve, with one region reserved for infinity.
+[TiedInterval](../topology/ArborescentTopology/TiedInterval.lean)
+and [CircleTies](../topology/ArborescentTopology/CircleTies.lean)
+measure these classes by integral differences on the \(c\) crossing
+pairs and one more difference at the endpoints of the circuit.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
