@@ -2572,6 +2572,37 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.sphere_group_iff
 #print axioms Direct.sphere_diagram
 #print axioms Direct.sphere_comparison
+#print axioms Reduced.Family.side_disjoint
+#print axioms Reduced.Family.on_side
+#print axioms Reduced.Family.side_contains
+#print axioms Reduced.Family.counts
+#print axioms Reduced.GroupCounts.bounds
+#print axioms Reduced.GroupCounts.equiv
+#print axioms Reduced.GroupCounts.unique
+#print axioms Reduced.GroupCounts.move
+#print axioms Reduced.GroupCounts.detect
+#print axioms Reduced.GroupCounts.add
+#print axioms Reduced.GroupCounts.split
+#print axioms Reduced.GroupCounts.empty
+#print axioms Reduced.GroupCounts.single
+#print axioms Reduced.count_products
+#print axioms Reduced.count_join
+#print axioms Reduced.nonzero_fixed
+#print axioms Direct.ComponentGroups.counts
+#print axioms Direct.CoverCounts.admit
+#print axioms Direct.CoverCounts.group
+#print axioms Direct.CoverCounts.unique
+#print axioms Direct.CoverCounts.bounds
+#print axioms Direct.CoverCounts.move
+#print axioms Direct.KnotCounts.cover
+#print axioms Direct.CoverCounts.presented
+#print axioms Direct.CoverCounts.add
+#print axioms Direct.CoverCounts.split
+#print axioms Direct.CoverCounts.occurrence
+#print axioms Direct.BallRemoval.counts
+#print axioms Direct.BallRemoval.bound
+#print axioms Direct.BallRemoval.maximal
+#print axioms Direct.removal_maximum
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

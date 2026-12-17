@@ -547,3 +547,8 @@ import ArborescentTopology.RejoinBalls
 import ArborescentTopology.SphereFactors
 import ArborescentTopology.SphereRecognition
 import ArborescentTopology.SphereCriterionSum
+import ArborescentTopology.SplitFamily
+import ArborescentTopology.GroupCounts
+import ArborescentTopology.CountFactors
+import ArborescentTopology.CoverCounts
+import ArborescentTopology.BallCounts

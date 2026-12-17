@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2564 geometric declarations. The report is
+The same axiom check covers 2595 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1713,7 +1713,7 @@ selects all spherical triples by their denominators. In
 deficit bounds and the exact residual component count. No iterated
 collared cut exposes a signed pretzel in the remainder. For every
 presentation of that remainder, \(28c(J)\le 5\kappa(J)\).
-The number removed is maximal among matching trees of presented cuts.
+The maximum also holds for arbitrary collared ball charts as detailed below.
 
 **Connected sums in arbitrary ball charts.**
 [DiameterSurface](../topology/ArborescentTopology/DiameterSurface.lean)
@@ -1764,6 +1764,21 @@ the calculated tensor. Multiplicity is unique even without a diagram.
 recognizes these sums on closed three-manifolds with a cut system by the
 fundamental group alone and proves that every marking has exactly the
 tensor level \(n\) on such sums.
+
+**Maximal removal without intermediate diagrams.**
+[SplitFamily](../topology/ArborescentTopology/SplitFamily.lean)
+and [GroupCounts](../topology/ArborescentTopology/GroupCounts.lean)
+recover finite factor families on both sides of any binary free product
+and prove additivity of the two counts.
+[CoverCounts](../topology/ArborescentTopology/CoverCounts.lean)
+defines these counts on knots via their standard covers.
+[BallCounts](../topology/ArborescentTopology/BallCounts.lean)
+proves that removing \(i\) signed factors subtracts \(i\) from both
+counts. For every unit presentation the diagram calculation gives the
+greatest possible \(i\) over all matching trees of collared ball sums.
+No diagram is needed on any intermediate knot or on the remainder.
+At this maximum the remainder has no further summand with standard
+cover group \(\mathrm{SL}(2,5)\).
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
