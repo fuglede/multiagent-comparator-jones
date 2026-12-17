@@ -2721,6 +2721,35 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Comparison.Layer.face_subset
 #print axioms Comparison.Layer.zone_closed
 #print axioms Comparison.Layer.extend
+#print axioms Comparison.ball_section
+#print axioms Comparison.lift_ball
+#print axioms Comparison.section_ball
+#print axioms Comparison.section_extend_ball
+#print axioms Comparison.Layer.Caps.side_closed
+#print axioms Comparison.Layer.Caps.side_face
+#print axioms Comparison.Layer.Caps.clear
+#print axioms Comparison.Layer.Caps.off
+#print axioms Comparison.Layer.Caps.sheets
+#print axioms Comparison.Layer.Caps.finish
+#print axioms Holonomy.Associated.base_continuous
+#print axioms Holonomy.Associated.patch_open
+#print axioms Holonomy.Associated.continuous
+#print axioms Holonomy.Associated.cover
+#print axioms Holonomy.Associated.transport
+#print axioms Holonomy.Associated.global
+#print axioms Holonomy.Associated.coset
+#print axioms Comparison.Layer.Caps.Upper.in_part
+#print axioms Comparison.Layer.Caps.Upper.same
+#print axioms Comparison.Layer.Caps.Upper.point
+#print axioms Comparison.Layer.Caps.Upper.combine
+#print axioms Comparison.Layer.Caps.ball_label
+#print axioms Comparison.Layer.Caps.Upper.match_labels
+#print axioms Comparison.Layer.Caps.Upper.contains
+#print axioms Comparison.Layer.Caps.Upper.generates
+#print axioms Comparison.Layer.Caps.Upper.generators
+#print axioms Comparison.Layer.Caps.Upper.one
+#print axioms Comparison.Layer.Caps.Upper.two
+#print axioms Comparison.Layer.Caps.Upper.perfect
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

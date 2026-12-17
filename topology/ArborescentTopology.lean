@@ -577,3 +577,12 @@ import ArborescentTopology.LayerSupport
 import ArborescentTopology.SectionDescent
 import ArborescentTopology.SectionOn
 import ArborescentTopology.SectionLayer
+import ArborescentTopology.LiftBall
+import ArborescentTopology.OutsideBalls
+import ArborescentTopology.SectionDouble
+import ArborescentTopology.AssociatedCover
+import ArborescentTopology.AssociatedTransport
+import ArborescentTopology.UpperPieces
+import ArborescentTopology.UpperLoops
+import ArborescentTopology.UpperGenerators
+import ArborescentTopology.FewBridges

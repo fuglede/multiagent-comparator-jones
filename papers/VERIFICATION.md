@@ -143,7 +143,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2713 geometric declarations. The report is
+The same axiom check covers 2742 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1832,6 +1832,19 @@ uses connectedness of this pullback to prove agreement at the lower face.
 [`Layer.extend`](../topology/ArborescentTopology/SectionLayer.lean)
 extends any section of a covering of the double from the upper face to
 the entire region. This step assumes the two graphs have been supplied.
+
+[OutsideBalls](../topology/ArborescentTopology/OutsideBalls.lean)
+adds two ball embeddings along the outer faces. [SectionDouble](../topology/ArborescentTopology/SectionDouble.lean)
+proves that any covering section over the upper cap in the double extends
+over the whole double. [AssociatedCover](../topology/ArborescentTopology/AssociatedCover.lean)
+and [AssociatedTransport](../topology/ArborescentTopology/AssociatedTransport.lean)
+construct coverings for arbitrary discrete group actions and compute
+transport on their fibres. Applying this to left cosets proves
+[`Upper.generators`](../topology/ArborescentTopology/UpperGenerators.lean).
+A cover of the branch locus in the upper cap by \(n+1\) connected sets
+gives \(n\) generators of the fundamental group of any standard branched
+double. [FewBridges](../topology/ArborescentTopology/FewBridges.lean)
+gives simple connectivity for one upper piece and cyclicity for two.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

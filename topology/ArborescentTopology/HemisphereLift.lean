@@ -67,35 +67,40 @@ theorem shrink_away (k : ∀ y ∈ K, signedHeight y = 0)
   change -Disk.side i (1-(t:ℝ)*u) = 0 at j
   cases i <;> simp [Disk.side] at j <;> linarith
 
-theorem hemi_section (h : BranchMap r τ K) (k : ∀ y ∈ K, signedHeight y = 0) (i : Bool) :
-    ∃ q : Ball → W, Continuous q ∧ ∀ x, r (q x) = hemi i x := by
-  let U := (hemi i) ⁻¹' Kᶜ
-  let F (z : I × U) := hemi i (Ball.shrink z.1 z.2.val)
-  have c : Continuous F := (hemi_embed i).continuous.comp
+theorem ball_section (h : BranchMap r τ K) {q : Ball → RoundThree} (cv : Continuous q)
+    (k : ∀ x : Ball, ∀ {t : I}, t < 1 → q (Ball.shrink t x) ∉ K) :
+    ∃ a : Ball → W, Continuous a ∧ ∀ x, r (a x) = q x := by
+  let U := q ⁻¹' Kᶜ
+  let F (z : I × U) := q (Ball.shrink z.1 z.2.val)
+  have c : Continuous F := cv.comp
     (Ball.shrink_continuous.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)))
   have a (z : I × U) : F z ∈ Kᶜ := by
     rcases (show z.1 ≤ (1:I) from z.1.prop.2).eq_or_lt with e|e
     · unfold F
       rw [e,shrink_one]
       exact z.2.prop
-    exact shrink_away k i _ e
+    exact k _ e
   let H : C(I × U,↥(Kᶜ)) := ⟨_,c.subtype_mk a⟩
   let o := pt 0 (mark (false,false))
-  have b : hemi i (Ball.shrink 0 o) ∈ Kᶜ := shrink_away k i o zero_lt_one
-  obtain ⟨v,l⟩ := h.quotient.surjective (hemi i (Ball.shrink 0 o))
+  have b : q (Ball.shrink 0 o) ∈ Kᶜ := k o zero_lt_one
+  obtain ⟨v,l⟩ := h.quotient.surjective (q (Ball.shrink 0 o))
   let p : C(U,↥(r ⁻¹' Kᶜ)) := ContinuousMap.const _ ⟨v,show r v ∈ Kᶜ by rwa [l]⟩
   have m (x) : H (0,x) = Kᶜ.restrictPreimage r (p x) := by
     apply Subtype.ext
-    change hemi i (Ball.shrink 0 x.val) = r v
+    change q (Ball.shrink 0 x.val) = r v
     rw [l]
-    exact congrArg (hemi i) (Subtype.ext (by simp [Ball.shrink,times]))
+    exact congrArg q (Subtype.ext (by simp [Ball.shrink,times]))
   let G := h.complement.liftHomotopy H p m
   let g (x : U) := (G (1,x)).val
   have j : Continuous g := (G.continuous.comp (continuous_const.prodMk continuous_id)).subtype_val
-  apply finish_lift h (hemi_embed i).continuous j
+  apply finish_lift h cv j
   intro x
   have y := congrArg Subtype.val
     (congrFun (h.complement.liftHomotopy_lifts H p m) (1,x))
-  exact y.trans (congrArg (hemi i) (shrink_one _))
+  exact y.trans (congrArg q (shrink_one _))
+
+theorem hemi_section (h : BranchMap r τ K) (k : ∀ y ∈ K, signedHeight y = 0) (i : Bool) :
+    ∃ q : Ball → W, Continuous q ∧ ∀ x, r (q x) = hemi i x :=
+  ball_section h (hemi_embed i).continuous (fun x _ => shrink_away k i x)
 
 end Jones.Arborescent.Pillow.Geometry.Comparison
