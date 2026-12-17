@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1432 geometric declarations. The report is
+The same axiom check covers 1441 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1102,6 +1102,15 @@ nonzero integral period whenever the cut space is connected.
 closed three-manifold with trivial abelianized fundamental group has
 exactly two connected compact pieces after such a cut. Both pieces
 embed back in the manifold and meet exactly along the given torus.
+
+[PortPeriods](../topology/ArborescentTopology/PortPeriods.lean)
+extends a period class that vanishes on a torus by zero across the
+other piece. Thus vanishing of all periods in the closed space forces
+injectivity of restriction to the torus in each piece.
+[PortDescent](../topology/ArborescentTopology/PortDescent.lean)
+propagates injectivity through a product connector to both incoming
+pieces. It also excludes a nonseparating cut inside a piece whenever
+the remaining boundary lifts to the cut space.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.

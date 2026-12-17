@@ -317,3 +317,5 @@ import ArborescentTopology.PortTranslations
 import ArborescentTopology.CutObstruction
 import ArborescentTopology.CutPartition
 import ArborescentTopology.CutSides
+import ArborescentTopology.PortPeriods
+import ArborescentTopology.PortDescent
