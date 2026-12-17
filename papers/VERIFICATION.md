@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1240 geometric declarations. The report is
+The same axiom check covers 1261 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1127,8 +1127,18 @@ reduces the calculation to the other piece. For nonzero winding on both
 sides, the exact sequence has finite-dimensional terms by induction.
 [FiniteAlexander](../topology/ArborescentTopology/FiniteAlexander.lean)
 proves that the rational dual of the Alexander module is finite
-dimensional for every primitive diagram exterior. The characteristic
-polynomial and its coefficient comparison are still open.
+dimensional for every primitive diagram exterior.
+
+[ExactPolynomial](../topology/ArborescentTopology/ExactPolynomial.lean)
+proves the alternating product formula for characteristic polynomials
+along the five-term exact sequence. [ShiftPolynomial](../topology/ArborescentTopology/ShiftPolynomial.lean)
+calculates the polynomial of a cyclic permutation on `n` components as
+`X^n − 1`. For nonzero winding, [SumPolynomial](../topology/ArborescentTopology/SumPolynomial.lean)
+gives the resulting identity for the deck action of an actual sum. Write
+`G(k) = 1 + … + X^(|k|−1)` and `P(k)` for the characteristic polynomial
+at winding `k`. The two sides satisfy
+`G(nb) G(na) P(n) = G(n) G(nab) P_left(nb) P_right(na)`.
+The normalization and coefficient comparison remain to be checked.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

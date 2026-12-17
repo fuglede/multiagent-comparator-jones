@@ -1248,6 +1248,27 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Alexander.FinitePiece.sum
 #print axioms Alexander.diagram_finite
 #print axioms Alexander.finite_dual
+#print axioms Alexander.split_exact
+#print axioms Alexander.intertwines
+#print axioms Alexander.triangular
+#print axioms Alexander.short_polynomial
+#print axioms Alexander.onto_image
+#print axioms Alexander.restrict_move
+#print axioms Alexander.exact_polynomial
+#print axioms Alexander.rotation_pow
+#print axioms Alexander.rotation_order
+#print axioms Alexander.rotation_faithful
+#print axioms Alexander.shift_polynomial
+#print axioms Alexander.component_polynomial
+#print axioms Alexander.trivial_polynomial
+#print axioms Alexander.sewn_polynomial
+#print axioms Alexander.static_left
+#print axioms Alexander.static_right
+#print axioms Alexander.series_eval
+#print axioms Alexander.series_ne
+#print axioms Alexander.series_identity
+#print axioms Alexander.series_cancel
+#print axioms Alexander.sum_polynomial
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

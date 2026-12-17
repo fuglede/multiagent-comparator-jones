@@ -278,3 +278,10 @@ import ArborescentTopology.StaticUnion
 import ArborescentTopology.StaticSum
 import ArborescentTopology.DimensionImports
 import ArborescentTopology.FiniteAlexander
+import ArborescentTopology.SplitExact
+import ArborescentTopology.PolynomialImports
+import ArborescentTopology.BlockPolynomial
+import ArborescentTopology.ExactPolynomial
+import ArborescentTopology.ShiftPolynomial
+import ArborescentTopology.SewnPolynomial
+import ArborescentTopology.SumPolynomial
