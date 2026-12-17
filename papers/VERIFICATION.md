@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1441 geometric declarations. The report is
+The same axiom check covers 1459 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1111,6 +1111,17 @@ injectivity of restriction to the torus in each piece.
 propagates injectivity through a product connector to both incoming
 pieces. It also excludes a nonseparating cut inside a piece whenever
 the remaining boundary lifts to the cut space.
+
+**Base surfaces.** [TwistedTube](../topology/ArborescentTopology/TwistedTube.lean)
+constructs the circle bundle over a Möbius band with reversal of the
+fibre. [TwistedPeriod](../topology/ArborescentTopology/TwistedPeriod.lean)
+exhibits a nonzero mod-two class which vanishes on its boundary torus.
+[BasePeriods](../topology/ArborescentTopology/BasePeriods.lean)
+proves injectivity of pullback for every continuous surjection of a
+compact space onto a Hausdorff space with connected fibres. Thus if
+a projection onto a capped base collapses the remaining boundary
+to a point, any nonzero period on the base obstructs the piece.
+This includes the torus base.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.

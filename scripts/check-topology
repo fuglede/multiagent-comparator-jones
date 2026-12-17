@@ -1449,6 +1449,24 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Graph.Cut.remaining
 #print axioms Graph.flank_detects
 #print axioms Graph.Junction.detects
+#print axioms Graph.Twisted.twice
+#print axioms Graph.Twisted.invol
+#print axioms Graph.Twisted.continuous_glide
+#print axioms Graph.Twisted.equivalence
+#print axioms Graph.Twisted.project_eq
+#print axioms Graph.Twisted.project_continuous
+#print axioms Graph.Twisted.port_embedding
+#print axioms Graph.Twisted.axis_glide
+#print axioms Graph.Twisted.around_continuous
+#print axioms Graph.Twisted.parity
+#print axioms Graph.Twisted.obstruction
+#print axioms Graph.constant_on_fiber
+#print axioms Graph.descend
+#print axioms Graph.Projection.exact
+#print axioms Graph.Projection.vanishing
+#print axioms Graph.Projection.capped
+#print axioms Graph.circle_nonzero
+#print axioms Graph.torus_nonzero
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

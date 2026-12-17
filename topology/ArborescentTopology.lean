@@ -319,3 +319,6 @@ import ArborescentTopology.CutPartition
 import ArborescentTopology.CutSides
 import ArborescentTopology.PortPeriods
 import ArborescentTopology.PortDescent
+import ArborescentTopology.TwistedTube
+import ArborescentTopology.TwistedPeriod
+import ArborescentTopology.BasePeriods
