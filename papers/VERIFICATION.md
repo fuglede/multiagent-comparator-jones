@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2429 geometric declarations. The report is
+The same axiom check covers 2516 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1714,6 +1714,25 @@ deficit bounds and the exact residual component count. No iterated
 collared cut exposes a signed pretzel in the remainder. For every
 presentation of that remainder, \(28c(J)\le 5\kappa(J)\).
 The number removed is maximal among matching trees of presented cuts.
+
+**Connected sums in arbitrary ball charts.**
+[DiameterSurface](../topology/ArborescentTopology/DiameterSurface.lean)
+puts the double cover of the diameter pair in the product model.
+[SphereBridge](../topology/ArborescentTopology/SphereBridge.lean)
+matches this model on a neighborhood of a two-point cutting sphere.
+[SphereExchange](../topology/ArborescentTopology/SphereExchange.lean)
+exchanges halves of covers and [SphereAxes](../topology/ArborescentTopology/SphereAxes.lean)
+proves that the involution still has the standard local form.
+[SphereRestore](../topology/ArborescentTopology/SphereRestore.lean)
+caps each side with a ball. [LiftedSum](../topology/ArborescentTopology/LiftedSum.lean)
+proves that a connected sum with radial collars in ball charts lifts to
+a sphere sum of the standard covers. It constructs both summand covers
+from the parent cover and proves the free product formula for arbitrary
+choices of standard covers. The parent cover is compact Hausdorff with
+the local extension property, automatic for a presented parent.
+[SphereSumGroup](../topology/ArborescentTopology/SphereSumGroup.lean)
+also gives the group formula directly from a sphere sum of spaces
+without reference to knots.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

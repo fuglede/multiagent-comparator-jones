@@ -527,3 +527,15 @@ import ArborescentTopology.RestoreBalls
 import ArborescentTopology.VerticalKnotSum
 import ArborescentTopology.BallSum
 import ArborescentTopology.BallFactors
+import ArborescentTopology.DiameterSurface
+import ArborescentTopology.LiftSlice
+import ArborescentTopology.SphereBand
+import ArborescentTopology.SphereBridge
+import ArborescentTopology.SphereSides
+import ArborescentTopology.SphereExchange
+import ArborescentTopology.ExchangedBand
+import ArborescentTopology.SphereAxes
+import ArborescentTopology.SphereExchangeGroup
+import ArborescentTopology.SphereRestore
+import ArborescentTopology.LiftedSum
+import ArborescentTopology.SphereSumGroup
