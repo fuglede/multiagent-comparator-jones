@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5300 geometric declarations. The report is
+The same axiom check covers 5335 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2115,8 +2115,22 @@ and [GridRowChain](../topology/ArborescentTopology/GridRowChain.lean)
 give matching exchanges in increasing height order, with trivial
 exchanges at both outer cuts. [GridHeights](../topology/ArborescentTopology/GridHeights.lean)
 checks the adjusted crossing choices. To recover the statement about
-the grid readings it remains to supply the exterior wires and to contract
-the subdivided edges to their Gauss names.
+the grid readings one also needs the exterior wires and contraction
+of the subdivided edges to their Gauss names.
+
+[GridNeighbors](../topology/ArborescentTopology/GridNeighbors.lean)
+splits the ordered list at the exchanged pair. [StripLines](../topology/ArborescentTopology/StripLines.lean)
+and [GridBoard](../topology/ArborescentTopology/GridBoard.lean)
+join neighboring cells by explicit wires. [GridPanel](../topology/ArborescentTopology/GridPanel.lean),
+[GridBorder](../topology/ArborescentTopology/GridBorder.lean) and
+[GridOutside](../topology/ArborescentTopology/GridOutside.lean)
+identify the common exterior and prove separation of names.
+[GridBoardMove](../topology/ArborescentTopology/GridBoardMove.lean)
+proves the exchange for these full networks.
+[GridReduction](../topology/ArborescentTopology/GridReduction.lean)
+handles the degenerate case where no third column is available,
+and reduces the column rule to a single contraction statement
+for a fixed grid.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

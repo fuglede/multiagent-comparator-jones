@@ -5308,6 +5308,41 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.Sampling.choices_free
 #print axioms Screen.Sampling.choices_heights
 #print axioms Screen.Sampling.signed_choices
+#print axioms Screen.Sampling.Columns.split
+#print axioms Screen.Sampling.Sorted.omit_pair
+#print axioms Screen.Sampling.Columns.sorted
+#print axioms Screen.Bracket.Model.Strip.thread_cut
+#print axioms Screen.Bracket.Model.Strip.thread_congr
+#print axioms Screen.Bracket.Model.Strip.thread_uses
+#print axioms Screen.Bracket.Model.Strip.thread_map
+#print axioms Screen.Bracket.Model.Strip.uses_flatMap
+#print axioms Screen.Bracket.Model.Strip.flat_pair
+#print axioms Screen.Bracket.Model.Strip.stack_perm
+#print axioms Screen.Sampling.shift_draw
+#print axioms Screen.Sampling.shift_line
+#print axioms Screen.Sampling.shift_board
+#print axioms Screen.Sampling.line_perm
+#print axioms Screen.Sampling.two_left
+#print axioms Screen.Sampling.two_right
+#print axioms Screen.Sampling.west_names
+#print axioms Screen.Sampling.east_names
+#print axioms Screen.Sampling.Columns.rest
+#print axioms Screen.Sampling.rails_perm
+#print axioms Screen.Sampling.board_perm
+#print axioms Screen.Sampling.border_left
+#print axioms Screen.Sampling.Columns.border_right
+#print axioms Screen.Sampling.inside_inj
+#print axioms Screen.Sampling.left_out
+#print axioms Screen.Sampling.right_out
+#print axioms Screen.Sampling.col_out
+#print axioms Screen.Sampling.row_out
+#print axioms Screen.Sampling.fringe_out
+#print axioms Screen.Sampling.Columns.separate
+#print axioms Screen.Sampling.Columns.grid
+#print axioms Screen.Sampling.no_spare
+#print axioms Screen.Sampling.Columns.read
+#print axioms Screen.Sampling.Columns.together
+#print axioms Screen.Sampling.Contracts.columns
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
