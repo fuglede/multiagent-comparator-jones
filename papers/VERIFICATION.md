@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6234 geometric declarations. The report is
+The same axiom check covers 6277 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2569,6 +2569,18 @@ proves polynomial invariance for projections admitting these
 coordinates. The remaining geometric step is to realize the signed
 cyclic visits of an arbitrary projection on an ambiently isotopic
 core with those local coordinates.
+
+[PlaneAntipodal](../topology/ArborescentTopology/PlaneAntipodal.lean)
+and [PlaneEssential](../topology/ArborescentTopology/PlaneEssential.lean)
+give an elementary winding proof of [invariance of domain in the plane](../topology/ArborescentTopology/PlaneOpen.lean). A continuous injection on a neighborhood sends sufficiently small circles to loops with no real argument about the image of the center.
+[CollarOpen](../topology/ArborescentTopology/CollarOpen.lean)
+applies this to the cylinder. [CollarNear](../topology/ArborescentTopology/CollarNear.lean)
+and [CollarRadius](../topology/ArborescentTopology/CollarRadius.lean)
+prove uniform injectivity of a sufficiently thin planar strip lifted by a continuous height function with embedded core.
+[CollarFrame](../topology/ArborescentTopology/CollarFrame.lean)
+and [CollarAgreement](../topology/ArborescentTopology/CollarAgreement.lean)
+give the open tubular embedding with the prescribed coordinates near the core. [CollarBoard](../topology/ArborescentTopology/CollarBoard.lean)
+deduces standard tubular coordinates from a locally injective planar strip with the specified crossing and travel conditions.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

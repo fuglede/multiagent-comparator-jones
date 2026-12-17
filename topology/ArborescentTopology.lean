@@ -1270,3 +1270,14 @@ import ArborescentTopology.BoardSides
 import ArborescentTopology.BoardFibers
 import ArborescentTopology.BoardDrawn
 import ArborescentTopology.BoardProjection
+import ArborescentTopology.PlaneAntipodal
+import ArborescentTopology.PlaneCircles
+import ArborescentTopology.PlaneEssential
+import ArborescentTopology.PlaneOpen
+import ArborescentTopology.CollarScale
+import ArborescentTopology.CollarOpen
+import ArborescentTopology.CollarNear
+import ArborescentTopology.CollarRadius
+import ArborescentTopology.CollarFrame
+import ArborescentTopology.CollarAgreement
+import ArborescentTopology.CollarBoard
