@@ -657,3 +657,10 @@ import ArborescentTopology.Sectors
 import ArborescentTopology.RegularPoint
 import ArborescentTopology.SectorRooms
 import ArborescentTopology.SectorPairs
+import ArborescentTopology.CyclicStep
+import ArborescentTopology.CyclicArc
+import ArborescentTopology.EdgeVisits
+import ArborescentTopology.DirectedEnds
+import ArborescentTopology.EndFaces
+import ArborescentTopology.AllRegions
+import ArborescentTopology.ProjectionMap

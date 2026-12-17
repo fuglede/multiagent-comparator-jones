@@ -3092,6 +3092,42 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Screen.LocalCrossing.Sectors.col_eq
 #print axioms Screen.LocalCrossing.sample
 #print axioms Screen.LocalCrossing.Sectors.distinct
+#print axioms Screen.CircuitOrder.positive
+#print axioms Screen.CircuitOrder.bounded
+#print axioms Screen.CircuitOrder.value
+#print axioms Screen.CircuitOrder.unique
+#print axioms Screen.CircuitOrder.short
+#print axioms Screen.CircuitOrder.reach
+#print axioms Screen.CircuitOrder.length
+#print axioms Screen.CircuitOrder.subtract
+#print axioms Screen.CircuitOrder.Next.all
+#print axioms Screen.CircuitOrder.cyclic
+#print axioms Screen.CircuitOrder.Next.arc
+#print axioms Screen.CircuitOrder.between
+#print axioms Screen.CircuitOrder.covers
+#print axioms Screen.CircuitOrder.inside
+#print axioms Screen.Crossings.visit_injective
+#print axioms Screen.Crossings.index_injective
+#print axioms Screen.visit_nontrivial
+#print axioms Screen.Crossings.order
+#print axioms Screen.CircuitOrder.Arc.regular
+#print axioms Screen.CircuitOrder.Arc.constant
+#print axioms Screen.LocalCrossing.shifted
+#print axioms Screen.LocalCrossing.coord_rises
+#print axioms Screen.LocalCrossing.Ordered.after
+#print axioms Screen.LocalCrossing.Ordered.before
+#print axioms Screen.atlas
+#print axioms Screen.Atlas.middle
+#print axioms Screen.Atlas.edge
+#print axioms Screen.Atlas.both
+#print axioms Screen.Atlas.match_edge
+#print axioms Screen.incident_mem
+#print axioms Screen.Projection.touches
+#print axioms Screen.Atlas.at_mark
+#print axioms Screen.Atlas.exhaust
+#print axioms Screen.incident_map
+#print axioms Screen.Atlas.planar
+#print axioms Screen.Projection.planar
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

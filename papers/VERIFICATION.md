@@ -157,7 +157,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3084 geometric declarations. The report is
+The same axiom check covers 3120 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1965,6 +1965,16 @@ excludes all other strands on a sufficiently small square.
 [SectorPairs](../topology/ArborescentTopology/SectorPairs.lean) identify
 the two incident regions on each half-axis. Adjacent sectors belong to
 distinct regions. Opposite sectors may belong to the same region.
+
+[CyclicStep](../topology/ArborescentTopology/CyclicStep.lean) and
+[EdgeVisits](../topology/ArborescentTopology/EdgeVisits.lean) order the
+two visits per crossing in one cycle. [EndFaces](../topology/ArborescentTopology/EndFaces.lean)
+matches the pair of regions at both ends of each directed edge.
+[AllRegions](../topology/ArborescentTopology/AllRegions.lean) proves
+that every complementary region occurs at some corner. For every
+projection of a circle with \(n>0\) crossings,
+[`Projection.planar`](../topology/ArborescentTopology/ProjectionMap.lean)
+assembles these data with the exact count of \(n+2\) regions.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
