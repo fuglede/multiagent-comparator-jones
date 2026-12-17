@@ -1260,3 +1260,13 @@ import ArborescentTopology.CableTimes
 import ArborescentTopology.CableClockNext
 import ArborescentTopology.CableMarks
 import ArborescentTopology.CablePoints
+import ArborescentTopology.BoardPatch
+import ArborescentTopology.BoardOverlap
+import ArborescentTopology.BoardUniform
+import ArborescentTopology.BoardMargins
+import ArborescentTopology.BoardBranches
+import ArborescentTopology.BoardCharts
+import ArborescentTopology.BoardSides
+import ArborescentTopology.BoardFibers
+import ArborescentTopology.BoardDrawn
+import ArborescentTopology.BoardProjection

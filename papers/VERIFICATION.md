@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6208 geometric declarations. The report is
+The same axiom check covers 6234 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2549,6 +2549,26 @@ the return from the last twist when the core has no crossings.
 [CableMarks](../topology/ArborescentTopology/CableMarks.lean)
 and [CablePoints](../topology/ArborescentTopology/CablePoints.lean)
 construct the signed crossing data with that order.
+
+[BoardPatch](../topology/ArborescentTopology/BoardPatch.lean)
+describes the local projection of a tubular chart near a crossing.
+[BoardOverlap](../topology/ArborescentTopology/BoardOverlap.lean)
+and [BoardUniform](../topology/ArborescentTopology/BoardUniform.lean)
+use compactness of the product of the core with itself to exclude
+every other coincidence for small normal vectors.
+[BoardBranches](../topology/ArborescentTopology/BoardBranches.lean)
+and [BoardCharts](../topology/ArborescentTopology/BoardCharts.lean)
+verify the four straight crossings over each original crossing.
+[BoardSides](../topology/ArborescentTopology/BoardSides.lean)
+and [BoardFibers](../topology/ArborescentTopology/BoardFibers.lean)
+identify the full list of double points.
+[BoardDrawn](../topology/ArborescentTopology/BoardDrawn.lean)
+constructs the drawings at every pair of adjacent framings from
+a single adapted tubular chart, and [BoardProjection](../topology/ArborescentTopology/BoardProjection.lean)
+proves polynomial invariance for projections admitting these
+coordinates. The remaining geometric step is to realize the signed
+cyclic visits of an arbitrary projection on an ambiently isotopic
+core with those local coordinates.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
