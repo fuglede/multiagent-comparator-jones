@@ -387,3 +387,8 @@ import ArborescentTopology.SphereGroup
 import ArborescentTopology.TorusSubgroup
 import ArborescentTopology.TrefoilGroup
 import ArborescentTopology.SeriesIncompressible
+import ArborescentTopology.Alternating
+import ArborescentTopology.SeamCriterion
+import ArborescentTopology.LargeBoundary
+import ArborescentTopology.TidyCovers
+import ArborescentTopology.ReducedTorus

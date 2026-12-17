@@ -1821,6 +1821,24 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.splice_torus
 #print axioms Direct.family_nontrivial
 #print axioms Direct.family_group
+#print axioms Holonomy.reduced_cons
+#print axioms Holonomy.alternating_word
+#print axioms Holonomy.alternating_power
+#print axioms Holonomy.Independent.embeds
+#print axioms Holonomy.alternating_test
+#print axioms Holonomy.independent_sum
+#print axioms Holonomy.large_independent
+#print axioms Holonomy.injective_independent
+#print axioms Direct.Prepared.independent
+#print axioms Direct.Prepared.mark
+#print axioms Direct.Prepared.sum
+#print axioms Direct.prepare
+#print axioms Direct.big_link
+#print axioms Direct.built_tidy
+#print axioms Direct.built_injection
+#print axioms Direct.reduced_torus
+#print axioms Direct.HasSimpleCover.test
+#print axioms Direct.HasSimpleCover.filling
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

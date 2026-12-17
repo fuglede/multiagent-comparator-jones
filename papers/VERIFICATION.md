@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1813 geometric declarations. The report is
+The same axiom check covers 1831 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1408,6 +1408,18 @@ group to the meridian of the first.
 proves simple connectivity of the round three-sphere by gluing trivial
 transport on the two balls. This rules out a spherical cover for any
 member of the family. Irreducibility of the cover remains open in Lean.
+
+[Alternating](../topology/ArborescentTopology/Alternating.lean) and
+[SeamCriterion](../topology/ArborescentTopology/SeamCriterion.lean)
+apply Mathlib's reduced-word theorem for group pushouts. If each angular
+loop has infinite order and neither transverse loop is a power of its
+angular loop, the outer torus of the annular sum injects. Large rational
+denominators give these conditions by Bézout's identity. Induction in
+[TidyCovers](../topology/ArborescentTopology/TidyCovers.lean) propagates
+them through every reduced nonrational expression, including arbitrary
+markings. [ReducedTorus](../topology/ArborescentTopology/ReducedTorus.lean)
+therefore gives an incompressible torus in every standard cover when
+reduction exposes an edge between two nontrivial branches.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
