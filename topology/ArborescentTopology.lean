@@ -1347,3 +1347,17 @@ import ArborescentTopology.BendPoint
 import ArborescentTopology.BendPeak
 import ArborescentTopology.BendLevel
 import ArborescentTopology.BendCaps
+import ArborescentTopology.BendWindow
+import ArborescentTopology.BendOutside
+import ArborescentTopology.BendBranch
+import ArborescentTopology.BendGlue
+import ArborescentTopology.BendRim
+import ArborescentTopology.BendRaise
+import ArborescentTopology.BendSlices
+import ArborescentTopology.BendReplace
+import ArborescentTopology.BendDraw
+import ArborescentTopology.BendFibers
+import ArborescentTopology.BendGerm
+import ArborescentTopology.BendSite
+import ArborescentTopology.BendCross
+import ArborescentTopology.BendAll

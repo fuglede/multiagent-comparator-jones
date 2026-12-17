@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6569 geometric declarations. The report is
+The same axiom check covers 6616 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2639,7 +2639,7 @@ construct mutually disjoint replacement arms with prescribed initial speeds and 
 [ExitJunction](../topology/ArborescentTopology/ExitJunction.lean)
 gives the four directed coordinate arms at a crossing.
 [ExitSite](../topology/ArborescentTopology/ExitSite.lean)
-gives two opposite diagonal arms at an ordinary point. These are local planar constructions. Inserting them into the knot by ambient isotopy and regularizing the intervening edges remain separate steps.
+gives two opposite diagonal arms at an ordinary point.
 
 [BendInfinity](../topology/ArborescentTopology/BendInfinity.lean)
 extends ambient isotopies of three-space across the point at infinity.
@@ -2651,6 +2651,19 @@ give planar homeomorphisms carrying one vanishing displacement vector to another
 [BendPeak](../topology/ArborescentTopology/BendPeak.lean)
 and [BendCaps](../topology/ArborescentTopology/BendCaps.lean)
 use these maps to isotope upper and lower caps with two branches per horizontal slice. This step assumes that the arcs have already been given the specified heights and that the portions in the middle slab agree.
+
+[BendWindow](../topology/ArborescentTopology/BendWindow.lean)
+and [BendOutside](../topology/ArborescentTopology/BendOutside.lean)
+isolate the visits to a given point and separate a small diamond from the complementary arcs.
+[BendGlue](../topology/ArborescentTopology/BendGlue.lean)
+and [BendRaise](../topology/ArborescentTopology/BendRaise.lean)
+construct continuous cap heights with the required order.
+[BendReplace](../topology/ArborescentTopology/BendReplace.lean)
+proves that any replacement preserving the marked diagram and agreeing off the selected intervals is ambiently isotopic to the original.
+[BendFibers](../topology/ArborescentTopology/BendFibers.lean)
+checks the double points after inserting the star.
+[BendAll](../topology/ArborescentTopology/BendAll.lean)
+proves `Bend.based`, giving simultaneous straight coordinate germs at every crossing and a free diagonal germ while preserving the ambient knot. Regularity of the intervening edges remains to be proved.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
