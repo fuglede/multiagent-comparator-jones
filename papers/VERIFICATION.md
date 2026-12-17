@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4084 geometric declarations. The report is
+The same axiom check covers 4105 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1877,6 +1877,20 @@ over any planar chart on the gluing torus.
 reduces irreducibility of all the example covers to one surface question.
 Does every compact set in a torus that lifts injectively to the plane lie
 inside an embedded open disk?
+
+[PlaneLifts](../topology/ArborescentTopology/PlaneLifts.lean)
+obtains continuous real lifts of every circle-valued map on a compact
+plane set with connected complement.
+[AngleCuts](../topology/ArborescentTopology/AngleCuts.lean)
+uses these lifts to show that in a finite cover by closed connected
+sets without triple intersections, every overlap separates the
+intersection graph. [RectangleLeaf](../topology/ArborescentTopology/RectangleLeaf.lean)
+finds a leaf. [CollapseInterval](../topology/ArborescentTopology/CollapseInterval.lean),
+[MoveCoordinate](../topology/ArborescentTopology/MoveCoordinate.lean)
+and [ShrinkRectangle](../topology/ArborescentTopology/ShrinkRectangle.lean)
+construct homeomorphisms supported in prescribed neighborhoods of a rectangle.
+[ShrinkTree](../topology/ArborescentTopology/ShrinkTree.lean)
+uses them to move a tree of closed rectangles into any dense open set.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)

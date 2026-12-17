@@ -865,3 +865,10 @@ import ArborescentTopology.ExteriorFace
 import ArborescentTopology.WallCoordinates
 import ArborescentTopology.WallChart
 import ArborescentTopology.SeriesDisk
+import ArborescentTopology.PlaneLifts
+import ArborescentTopology.AngleCuts
+import ArborescentTopology.RectangleLeaf
+import ArborescentTopology.CollapseInterval
+import ArborescentTopology.MoveCoordinate
+import ArborescentTopology.ShrinkRectangle
+import ArborescentTopology.ShrinkTree
