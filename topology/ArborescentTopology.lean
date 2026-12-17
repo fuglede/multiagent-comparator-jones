@@ -498,3 +498,9 @@ import ArborescentTopology.SplitPieces
 import ArborescentTopology.CutProduct
 import ArborescentTopology.CutExtension
 import ArborescentTopology.SeparatedSphere
+import ArborescentTopology.TriangleFactor
+import ArborescentTopology.TriangleGenerators
+import ArborescentTopology.FixedTriple
+import ArborescentTopology.FrameGroups
+import ArborescentTopology.PrimeTrace
+import ArborescentTopology.PrimeCriterion

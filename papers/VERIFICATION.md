@@ -119,7 +119,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 2301 geometric declarations. The report is
+The same axiom check covers 2320 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1657,6 +1657,20 @@ the space and intersecting in an embedded two-sphere include a
 simply connected side. No collar or triangulation is assumed here.
 Deducing a ball for tame spheres and an unknot for arbitrary simply
 connected branched covers still requires further topology.
+
+**Detecting a nontrivial vertical decomposition.**
+[TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)
+constructs three generators of the actual cover group for a reduced
+triple. [TriangleFactor](../topology/ArborescentTopology/TriangleFactor.lean)
+shows that their relations at unit determinant force the image in any
+free product into a conjugate factor. [PrimeTrace](../topology/ArborescentTopology/PrimeTrace.lean)
+now treats every reduction. [PrimeCriterion](../topology/ArborescentTopology/PrimeCriterion.lean)
+proves that zero nonempty components means exactly the unknot, one
+means exactly a nontrivial knot without a nontrivial presented vertical
+decomposition, and several means such a decomposition exists. For
+determinant-one Conway knots the middle condition is equivalent to a
+nontrivial freely indecomposable fundamental group of the standard
+cover. The criterion does not assume primeness or unique factorization.
 
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior

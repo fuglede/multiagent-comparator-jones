@@ -2309,6 +2309,25 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Graph.cover_extension_of_presentation
 #print axioms Graph.family_sphere
 #print axioms Comparison.cut_front
+#print axioms Reduced.one_in
+#print axioms Reduced.finite_in
+#print axioms Reduced.finite_pair
+#print axioms Reduced.triangle_commute
+#print axioms Reduced.triangle_factor
+#print axioms Holonomy.solid_span
+#print axioms Holonomy.triangle_generators
+#print axioms Holonomy.FibreTriple.fixed
+#print axioms Holonomy.fixed_triple
+#print axioms Direct.fixed_frame
+#print axioms Direct.components_zero
+#print axioms Direct.no_components
+#print axioms Direct.fixed_unknot
+#print axioms Direct.composite_iff
+#print axioms Direct.not_fixed
+#print axioms Direct.component_test
+#print axioms Direct.composite_splits
+#print axioms Direct.components_criterion
+#print axioms Direct.prime_cover_iff
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '
