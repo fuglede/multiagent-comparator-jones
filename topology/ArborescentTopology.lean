@@ -292,3 +292,7 @@ import ArborescentTopology.AlexanderAssembly
 import ArborescentTopology.AlexanderJet
 import ArborescentTopology.SymmetricDelta
 import ArborescentTopology.AlexanderInvariance
+import ArborescentTopology.CalculusImports
+import ArborescentTopology.AlexanderDerivative
+import ArborescentTopology.AlexanderIndex
+import ArborescentTopology.AlexanderSplice

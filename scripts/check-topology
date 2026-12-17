@@ -1306,6 +1306,26 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Alexander.invariant
 #print axioms Alexander.polynomial
 #print axioms Alexander.delta
+#print axioms Alexander.quotient_derivative
+#print axioms Alexander.quotient_second
+#print axioms Alexander.power_second
+#print axioms Alexander.Normalized.derivatives
+#print axioms Alexander.normalized_eq
+#print axioms Alexander.unmarked_delta
+#print axioms Alexander.unmarked_a2
+#print axioms Alexander.normalized_values
+#print axioms Alexander.index
+#print axioms Alexander.integral
+#print axioms Alexander.two_fillings
+#print axioms Alexander.reference_a2
+#print axioms Alexander.splice
+#print axioms Alexander.diagram_splice
+#print axioms Alexander.coefficient_real
+#print axioms Alexander.coefficient_index
+#print axioms Alexander.tensor_splice
+#print axioms Alexander.normalized
+#print axioms Alexander.a2
+#print axioms Alexander.coefficient
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

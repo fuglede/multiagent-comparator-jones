@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1298 geometric declarations. The report is
+The same axiom check covers 1318 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1066,8 +1066,9 @@ derivative differences. Each difference is a nonnegative multiple of
 24 by [IntegralResponse](../topology/ArborescentTopology/IntegralResponse.lean),
 independently of the chosen normalizing word. This gives divisibility
 of the curvature difference by 288 directly from the diagrams.
-The identification of each multiple with the Alexander coefficient
-still needs the surgery argument.
+For arborescent diagram exteriors the cyclic-cover argument below
+identifies the multiples with Alexander coefficients. The manuscript's
+surgery argument for arbitrary tangles has a wider scope.
 
 **Infinite cyclic cover.** [CyclicLift](../topology/ArborescentTopology/CyclicLift.lean)
 and [CyclicExterior](../topology/ArborescentTopology/CyclicExterior.lean)
@@ -1151,6 +1152,23 @@ under inversion. [AlexanderInvariance](../topology/ArborescentTopology/Alexander
 proves independence of all the choices, even for homeomorphic exterior
 spaces with unrelated boundary markings.
 
+[AlexanderDerivative](../topology/ArborescentTopology/AlexanderDerivative.lean)
+computes the first and second ordinary real derivatives at one.
+[AlexanderIndex](../topology/ArborescentTopology/AlexanderIndex.lean)
+defines `a2` as half the second derivative of the symmetric polynomial.
+It proves that this is a nonnegative integer for these exteriors and
+that every choice of normalizing word gives a difference of logarithmic
+Jones derivatives equal to `24 * a2`. The reference gives `a2 = 1`.
+
+[AlexanderSplice](../topology/ArborescentTopology/AlexanderSplice.lean)
+proves that the curvature correction for the displayed cut is
+`288 * a2(left) * a2(right)` for every connected determinant-one
+presentation by two arborescent diagrams. It identifies the correction
+with 288 times the correction in the degree-four wheel pairing.
+This proof uses the actual exterior groups and requires no surgery or
+signature input. The identification of the wheel pairing with the
+connected LMO coefficient of the manifold still uses the paper.
+
 **Switching band.** [SwitchBall](../topology/ArborescentTopology/SwitchBall.lean) embeds
 the changing tile in the round three-sphere and gives the same exterior
 diagram for both fillings. It identifies the entire inverse image of
@@ -1175,7 +1193,7 @@ perfectness. The remaining inputs include global Seifert surfaces and their
 linking pairings with the common exterior counts, perfectness for these
 fillings and the two invariant formulas.
 
-The proof uses [Mullins's formula in Eisermann (1)](https://msp.org/gt/2009/13-2/gt-v13-n2-p01-p.pdf#page=3)
+For arbitrary tangles the paper uses [Mullins's formula in Eisermann (1)](https://msp.org/gt/2009/13-2/gt-v13-n2-p01-p.pdf#page=3)
 twice and the [surgery formula in Lidman–Sivek (2.1)](https://arxiv.org/pdf/1507.04705#page=4)
 with one coefficient shared with the reference. It derives that coefficient
 as −48. The reference column comes from the words in `Exceptional.base`.

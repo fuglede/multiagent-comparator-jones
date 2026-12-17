@@ -42,7 +42,7 @@ bash scripts/check-topology
 The first script compiles 73 standalone modules, rebuilds changed files and
 their dependents on later runs, and audits 303 named statements.
 The second script uses the [pinned Mathlib package](../topology/lakefile.toml)
-and audits 1298 geometric declarations. Run the scripts in this order
+and audits 1318 geometric declarations. Run the scripts in this order
 on a fresh checkout.
 
 [The detection theorem](../Proofs/ConwayCircle.lean) starts with
@@ -72,10 +72,17 @@ and [span](../Proofs/ConwaySpan.lean) now hold for the oriented state sums
 of the [embedded family](../topology/ArborescentTopology/SeriesKnots.lean)
 for every positive integer.
 
+For primitive arborescent tangle exteriors, the
+[Alexander coefficient](../topology/ArborescentTopology/AlexanderIndex.lean)
+comes from the meridian acting on the rational dual of the abelianized
+commutator subgroup. [The splice proof](../topology/ArborescentTopology/AlexanderSplice.lean)
+gives the curvature correction for a cut between two such diagrams
+without assuming a surgery formula.
+
 [The proof map](VERIFICATION.md) gives the precise remaining gaps.
 Theorems A through D still rely on paper arguments about the Jones
-invariant of the embedded knot, sharpness for the minimum crossing count, covering
-spaces, realization of graph manifolds and the LMO invariant.
+invariant of the embedded knot, sharpness for the minimum crossing count, the splice formula
+for arbitrary tangles, realization of graph manifolds and the LMO invariant.
 
 The following three checks need only the Python standard library.
 They use a fixed list of diagrams.
