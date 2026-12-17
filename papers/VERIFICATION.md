@@ -98,7 +98,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1346 geometric declarations. The report is
+The same axiom check covers 1372 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1051,6 +1051,16 @@ computes all three disjoint boundary embeddings in product coordinates.
 [PantsSymmetry](../topology/ArborescentTopology/PantsSymmetry.lean)
 restricts the solid-torus reflection and branch map to this product.
 The involution is negation in every boundary chart.
+
+[PantsUnion](../topology/ArborescentTopology/PantsUnion.lean)
+starts with two compact pieces with collared tori, each attached along
+a full inner torus of the product. It exhibits the same space as the
+union of two copies of those pieces along the prescribed annuli,
+with the remaining torus parametrized by the two exposed annuli.
+[CutStrip](../topology/ArborescentTopology/CutStrip.lean) cuts a
+product neighborhood from a given collar and
+[ExpandPort](../topology/ArborescentTopology/ExpandPort.lean)
+absorbs half of the connector into each adjoining piece.
 
 **Two fillings.** [JonesDerivative](../topology/ArborescentTopology/JonesDerivative.lean)
 computes the logarithmic derivative from a framed bracket.

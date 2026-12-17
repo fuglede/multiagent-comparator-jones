@@ -300,3 +300,8 @@ import ArborescentTopology.PantsDisk
 import ArborescentTopology.PantsProduct
 import ArborescentTopology.PantsPorts
 import ArborescentTopology.PantsSymmetry
+import ArborescentTopology.PortStrip
+import ArborescentTopology.PortUnion
+import ArborescentTopology.CutStrip
+import ArborescentTopology.ExpandPort
+import ArborescentTopology.PantsUnion
