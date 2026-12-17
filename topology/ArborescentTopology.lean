@@ -760,3 +760,10 @@ import ArborescentTopology.OffReference
 import ArborescentTopology.OffDimension
 import ArborescentTopology.SignedDimension
 import ArborescentTopology.ProjectionSharp
+import ArborescentTopology.PointBump
+import ArborescentTopology.MovingSet
+import ArborescentTopology.PageClearance
+import ArborescentTopology.MovingPage
+import ArborescentTopology.PageChange
+import ArborescentTopology.MovingTracks
+import ArborescentTopology.BraidPairs

@@ -3509,6 +3509,46 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Direct.projection_sharp
 #print axioms Direct.projection_iff_signed
 #print axioms Direct.projection_comparison
+#print axioms Weave.tent_range
+#print axioms Weave.tent_small
+#print axioms Weave.bump_out
+#print axioms Weave.bump_at
+#print axioms Weave.bump_bijective
+#print axioms Weave.bump_in
+#print axioms Weave.slide_relabel
+#print axioms Weave.slide_refl
+#print axioms Weave.slide_out
+#print axioms Weave.Separate.unique
+#print axioms Weave.Separate.single
+#print axioms Weave.Separate.hits
+#print axioms Weave.Separate.inside
+#print axioms Weave.Separate.bijective
+#print axioms Weave.uniform_open
+#print axioms Weave.inside_iff
+#print axioms Weave.interior_dist
+#print axioms Weave.Tracks.clear
+#print axioms Weave.Clear.fixed
+#print axioms Weave.Clear.preserves
+#print axioms Weave.Clear.move_bijective
+#print axioms Weave.Clear.move_rim
+#print axioms Weave.Clear.rim_move
+#print axioms Weave.Tracks.continuous_move
+#print axioms Weave.Pages.rim_iff
+#print axioms Weave.Pages.compose
+#print axioms Weave.Pages.inverse
+#print axioms Weave.Carries.refl
+#print axioms Weave.Carries.symm
+#print axioms Weave.Carries.trans
+#print axioms Weave.Carries.close
+#print axioms Weave.Tracks.nearby
+#print axioms Weave.Deformation.extend
+#print axioms Weave.Pairs.symm
+#print axioms Weave.Pairs.trans
+#print axioms Weave.Pairs.ambient
+#print axioms Weave.trace_image
+#print axioms Weave.Pages.descend
+#print axioms Weave.Carries.strands
+#print axioms Weave.Carries.braids
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

@@ -180,7 +180,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3501 geometric declarations. The report is
+The same axiom check covers 3541 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2196,6 +2196,20 @@ gives \(8n\) independent translation directions. Together with
 \(s\ge 2n+1\) and \(8n+s\le c+1\), this proves the required
 \(10n\) lower bound. [ProjectionSharp](../topology/ArborescentTopology/ProjectionSharp.lean)
 combines it with the upper bound and identifies both equality cases.
+
+**Deformations of braids.** [PointBump](../topology/ArborescentTopology/PointBump.lean)
+and [MovingSet](../topology/ArborescentTopology/MovingSet.lean) construct
+homeomorphisms moving a finite configuration by small displacements.
+[PageClearance](../topology/ArborescentTopology/PageClearance.lean)
+and [MovingPage](../topology/ArborescentTopology/MovingPage.lean) keep
+these motions inside the disk and fix its rim.
+[PageChange](../topology/ArborescentTopology/PageChange.lean)
+and [MovingTracks](../topology/ArborescentTopology/MovingTracks.lean)
+extend arbitrary continuous deformations of distinct strands over
+the pages, including the case of a cyclic permutation of the endpoints.
+[BraidPairs](../topology/ArborescentTopology/BraidPairs.lean) gives
+a relative isotopy for the tangle with fixed ends and a homeomorphism
+of pairs for a closed braid.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)
