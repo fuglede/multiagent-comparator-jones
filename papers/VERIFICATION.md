@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6666 geometric declarations. The report is
+The same axiom check covers 6709 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2676,6 +2676,15 @@ connect two boundary points through an open region with specified approach half-
 excludes immediate reversals by injectivity.
 [TrailBridge](../topology/ArborescentTopology/TrailBridge.lean)
 gives a connecting arc on any prescribed nondegenerate interval, with a strictly monotone coordinate at each corner and compatible directions at the ends.
+
+[TrailFence](../topology/ArborescentTopology/TrailFence.lean)
+separates the interior of a crossing-free subarc from the rest of the projection, with one-sided access to the endpoints.
+[TrailBypass](../topology/ArborescentTopology/TrailBypass.lean)
+and [TrailIsotope](../topology/ArborescentTopology/TrailIsotope.lean)
+insert a simple replacement within that region by ambient isotopy.
+[TrailJoins](../topology/ArborescentTopology/TrailJoins.lean)
+and [TrailSpeed](../topology/ArborescentTopology/TrailSpeed.lean)
+derive uniform local speed bounds at each point, including both joins, on one such interval.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

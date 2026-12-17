@@ -1371,3 +1371,13 @@ import ArborescentTopology.TrailCross
 import ArborescentTopology.TrailCorner
 import ArborescentTopology.TrailScale
 import ArborescentTopology.TrailBridge
+import ArborescentTopology.TrailRegion
+import ArborescentTopology.TrailSides
+import ArborescentTopology.TrailFence
+import ArborescentTopology.TrailBypass
+import ArborescentTopology.TrailWindow
+import ArborescentTopology.TrailEdit
+import ArborescentTopology.TrailIsotope
+import ArborescentTopology.TrailJoins
+import ArborescentTopology.TrailRise
+import ArborescentTopology.TrailSpeed
