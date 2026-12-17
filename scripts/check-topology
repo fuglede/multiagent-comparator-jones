@@ -3976,6 +3976,37 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms FiveLetter.count_upper
 #print axioms FiveLetter.compare_exponents
 #print axioms FiveLetter.linear_crossings
+#print axioms Brown.OntoOpen.range
+#print axioms Brown.Zoom.at_center
+#print axioms Brown.Zoom.center_iff
+#print axioms Brown.Zoom.lift
+#print axioms Brown.lift_eq
+#print axioms Brown.lift_continuous
+#print axioms Brown.lift_open
+#print axioms Brown.one_fibre
+#print axioms Brown.two_fibres
+#print axioms Brown.line_open
+#print axioms Brown.denom_pos
+#print axioms Brown.denom_mono
+#print axioms Brown.line_zooms
+#print axioms Brown.product_zooms
+#print axioms Brown.space_zooms
+#print axioms Brown.pole_iff
+#print axioms Brown.length_sq
+#print axioms Brown.offset_flip
+#print axioms Brown.flip_twice
+#print axioms Brown.flip_length
+#print axioms Brown.to_north
+#print axioms Brown.base_pos
+#print axioms Brown.embed_ne
+#print axioms Brown.project_embed
+#print axioms Brown.embed_project
+#print axioms Brown.flat_chart
+#print axioms Brown.view_open
+#print axioms Brown.view_ne
+#print axioms Brown.view_onto
+#print axioms Brown.puncture
+#print axioms Brown.round_cell
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

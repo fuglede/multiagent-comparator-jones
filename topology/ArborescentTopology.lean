@@ -834,3 +834,9 @@ import ArborescentTopology.ThreeDistinct
 import ArborescentTopology.CycleNumbers
 import ArborescentTopology.ScoreGrowth
 import ArborescentTopology.SeriesCrossings
+import ArborescentTopology.LiftCollapse
+import ArborescentTopology.TwoFibres
+import ArborescentTopology.EuclideanZoom
+import ArborescentTopology.PoleThree
+import ArborescentTopology.FlatThree
+import ArborescentTopology.RoundCell

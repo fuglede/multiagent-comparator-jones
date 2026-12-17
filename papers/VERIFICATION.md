@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3968 geometric declarations. The report is
+The same axiom check covers 3999 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1798,6 +1798,20 @@ the space and intersecting in an embedded two-sphere include a
 simply connected side. No collar or triangulation is assumed here.
 Deducing a ball for tame spheres and an unknot for arbitrary simply
 connected branched covers still requires further topology.
+
+**Shrinkage for collared spheres.** [LiftCollapse](../topology/ArborescentTopology/LiftCollapse.lean)
+and [TwoFibres](../topology/ArborescentTopology/TwoFibres.lean) prove the
+two lifting steps of [Brown's argument, Theorems 3 and 4](https://www.maths.gla.ac.uk/~mpowell/Brown%20Schoenflies.pdf).
+The first lift leaves just one exceptional fibre. The second lift gives
+an open embedding fixing that fibre with image in any prescribed neighborhood.
+[EuclideanZoom](../topology/ArborescentTopology/EuclideanZoom.lean)
+constructs the open embeddings used for compression.
+[PoleThree](../topology/ArborescentTopology/PoleThree.lean)
+and [FlatThree](../topology/ArborescentTopology/FlatThree.lean)
+supply stereographic charts about arbitrary poles.
+[RoundCell](../topology/ArborescentTopology/RoundCell.lean) proves that each
+exceptional fibre of a two-point collapse of the round three-sphere
+has a neighborhood basis of open three-cells.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)
