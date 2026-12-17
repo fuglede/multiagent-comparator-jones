@@ -856,3 +856,6 @@ import ArborescentTopology.RestrictPeriods
 import ArborescentTopology.SeamLog
 import ArborescentTopology.SideLift
 import ArborescentTopology.SeriesSide
+import ArborescentTopology.LocalRegluing
+import ArborescentTopology.DiskContact
+import ArborescentTopology.JoinContact

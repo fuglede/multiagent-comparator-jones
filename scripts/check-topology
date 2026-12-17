@@ -4067,6 +4067,15 @@ open Jones.Arborescent.Pillow.Geometry
 #print axioms Brown.Side.extension
 #print axioms Brown.Side.planar
 #print axioms Brown.family_planar
+#print axioms Brown.covered_near
+#print axioms Brown.Side.reglue
+#print axioms Brown.Side.reglue_ball
+#print axioms Brown.Contact.across
+#print axioms Brown.flip_subset
+#print axioms Brown.Contact.eq_on
+#print axioms Brown.face_near
+#print axioms Brown.Contact.near
+#print axioms Brown.contact_ball
 LEAN
 # Lean can line-wrap a long theorem's axiom list immediately after commas.
 lake env lean -DwarningAsError=true "$audit" | awk '

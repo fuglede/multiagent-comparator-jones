@@ -186,7 +186,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 4059 geometric declarations. The report is
+The same axiom check covers 4068 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -1854,6 +1854,14 @@ gives real lifts of both torus coordinates.
 apply this to the actual splice torus of each example. Its intersection
 with the simply connected side lifts to a compact subset of the plane
 on which the quotient to the torus is injective.
+
+[LocalRegluing](../topology/ArborescentTopology/LocalRegluing.lean)
+allows the gluing to change away from a closed side of the sphere.
+[DiskContact](../topology/ArborescentTopology/DiskContact.lean)
+and [JoinContact](../topology/ArborescentTopology/JoinContact.lean)
+prove that a sphere bounds a ball when the two pieces embed in balls
+meeting the equator along a common parametrized disk and all of the
+selected side's contacts with the gluing torus lie inside that disk.
 
 **Detecting a nontrivial vertical decomposition.**
 [TriangleGenerators](../topology/ArborescentTopology/TriangleGenerators.lean)
