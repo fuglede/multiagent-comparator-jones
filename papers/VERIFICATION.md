@@ -164,7 +164,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3255 geometric declarations. The report is
+The same axiom check covers 3279 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2050,6 +2050,19 @@ relations with a nonzero exponent and translations spanning a
 \(d\)-dimensional rational vector space. Applying this bound needs a
 link between representations of the complement and region labels,
 and a representation with \(d=8n\) for signed sums.
+
+**Reading labels in the complement.**
+[Visible](../topology/ArborescentTopology/Visible.lean) and
+[VerticalCone](../topology/ArborescentTopology/VerticalCone.lean)
+construct open sets visible from the two poles and contract each
+to its pole. [VerticalPrimitives](../topology/ArborescentTopology/VerticalPrimitives.lean)
+trivializes any flat group transport on these sets.
+[Hidden](../topology/ArborescentTopology/Hidden.lean) identifies
+the points of the complement missed by both sets. They lie strictly
+between the strands at crossings.
+[VerticalLabels](../topology/ArborescentTopology/VerticalLabels.lean)
+compares the two trivializations over each complementary region and
+shows that the transition is constant throughout its cylinder.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

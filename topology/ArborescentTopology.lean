@@ -696,3 +696,8 @@ import ArborescentTopology.LinearMotion
 import ArborescentTopology.CyclicQuotient
 import ArborescentTopology.RegionLabels
 import ArborescentTopology.FullTranslations
+import ArborescentTopology.Visible
+import ArborescentTopology.VerticalCone
+import ArborescentTopology.VerticalPrimitives
+import ArborescentTopology.Hidden
+import ArborescentTopology.VerticalLabels
