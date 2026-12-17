@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6322 geometric declarations. The report is
+The same axiom check covers 6380 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2597,6 +2597,20 @@ recover exact charts at horizontal and vertical visits and along an unused diago
 constructs the open tube from a single such curve.
 [RegularForm.polynomial](../topology/ArborescentTopology/SlopeProjection.lean)
 therefore compares any two ambiently isotopic projections admitting these regular parametrizations with the recorded signs and cyclic visits. Existence for unrestricted spherical projections remains to be proved.
+
+[FlattenMissing](../topology/ArborescentTopology/FlattenMissing.lean)
+and [FlattenPole](../topology/ArborescentTopology/FlattenPole.lean)
+locate a free point in the rear face for every spherical knot projection, using only finiteness of the double points.
+[FlattenTilt](../topology/ArborescentTopology/FlattenTilt.lean)
+uses one fixed reflection for the comparison of both knots and moves the free point to the stereographic pole.
+[FlattenShear](../topology/ArborescentTopology/FlattenShear.lean)
+and [FlattenFormula](../topology/ArborescentTopology/FlattenFormula.lean)
+straighten the projection fibers over the compact knot by an ambient isotopy. The resulting [planar picture](../topology/ArborescentTopology/FlattenImage.lean)
+has [exactly the same double points and height order](../topology/ArborescentTopology/FlattenDecode.lean).
+[FlattenMarks](../topology/ArborescentTopology/FlattenMarks.lean)
+retains the two labelled visits at each crossing.
+[FlattenComparison](../topology/ArborescentTopology/FlattenComparison.lean)
+proves polynomial equality if both marked pictures can be redrawn in the regular form. Only the common reflection is used in transporting the ambient isotopy between knots. It is never assumed isotopic to the identity.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves

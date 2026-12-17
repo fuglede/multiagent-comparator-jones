@@ -1295,3 +1295,15 @@ import ArborescentTopology.SlopeCrossings
 import ArborescentTopology.SlopeInterval
 import ArborescentTopology.SlopeBoard
 import ArborescentTopology.SlopeProjection
+import ArborescentTopology.FlattenLift
+import ArborescentTopology.FlattenGap
+import ArborescentTopology.FlattenShear
+import ArborescentTopology.FlattenFormula
+import ArborescentTopology.FlattenMissing
+import ArborescentTopology.FlattenPole
+import ArborescentTopology.FlattenTilt
+import ArborescentTopology.FlattenClear
+import ArborescentTopology.FlattenImage
+import ArborescentTopology.FlattenDecode
+import ArborescentTopology.FlattenMarks
+import ArborescentTopology.FlattenComparison
