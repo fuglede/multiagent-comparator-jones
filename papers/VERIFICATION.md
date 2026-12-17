@@ -106,7 +106,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 1634 geometric declarations. The report is
+The same axiom check covers 1705 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -243,6 +243,25 @@ Most names below are in `Jones.Arborescent`. The two older tangle files use
    the three turns on the partner without changing the core knot.
    These statements use embedded pairs in the round sphere, without
    a choice of orientation for the sphere.
+
+   [FibreExtension](../topology/ArborescentTopology/FibreExtension.lean)
+   extends a change of angular coordinates across a solid torus when
+   it respects the meridian circles. [HandFilling](../topology/ArborescentTopology/HandFilling.lean)
+   undoes the six twists and the turn in each hand while preserving
+   the core knot. [SplitFibre](../topology/ArborescentTopology/SplitFibre.lean)
+   divides every meridian disk into two halves. [ExtendSector](../topology/ArborescentTopology/ExtendSector.lean)
+   uses a collar to absorb each half into an adjacent piece, and
+   [FibreHalves](../topology/ArborescentTopology/FibreHalves.lean)
+   verifies that the enlarged pieces meet along the prescribed torus.
+   [BoxAxes](../topology/ArborescentTopology/BoxAxes.lean) computes both
+   longitude coordinates on it. [FibreKnot](../topology/ArborescentTopology/FibreKnot.lean)
+   carries the core by a homeomorphism of the ambient three-sphere to
+   the curve with angles \((pt,qt)\) on the boundary torus of the
+   product of two disks. Here \(p,q\) are the two rational denominators.
+   For both hands this gives \((2,3)\). [Direct.family_manifold](../topology/ArborescentTopology/TrefoilSplice.lean)
+   proves every compact Hausdorff standard cover in the family is a
+   splice of a trefoil with a connected sum of \(n\) trefoils, allowing
+   mirrors.
 
 ## Proof map for individual steps
 
@@ -1065,7 +1084,9 @@ crossings. This uses a branch presentation as input.
 * At equality Lean realizes the signed pretzel factors geometrically.
   At level one it forces one \(2,3,5\) triple or a single edge with two
   \(2,3\) leaf pairs, allowing empty summands. Identification with
-  \(T(3,5)\), the Poincaré sphere and trefoil splices is geometric.
+  \(T(3,5)\), the Poincaré sphere and trefoil splices in the general
+  equality case still uses the paper. The explicit family of trefoil
+  splices is verified above.
   The cost equality in `Raw.main` concerns the charged budget. To
   pass to equality for minimal crossing number the paper uses [Diao's result on crossing numbers](https://doi.org/10.1142/S0218216504003524).
   The stability proof only uses subadditivity. The paper counts internal

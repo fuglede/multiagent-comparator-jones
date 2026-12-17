@@ -353,3 +353,14 @@ import ArborescentTopology.JoinHalves
 import ArborescentTopology.SphereSum
 import ArborescentTopology.SeriesSum
 import ArborescentTopology.PartnerCap
+import ArborescentTopology.FibreExtension
+import ArborescentTopology.HandFilling
+import ArborescentTopology.SplitFibre
+import ArborescentTopology.TaperBand
+import ArborescentTopology.TaperPort
+import ArborescentTopology.ExtendSector
+import ArborescentTopology.FibreHalves
+import ArborescentTopology.TorusCurve
+import ArborescentTopology.BoxAxes
+import ArborescentTopology.FibreKnot
+import ArborescentTopology.TrefoilSplice
