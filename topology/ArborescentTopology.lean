@@ -1101,3 +1101,6 @@ import ArborescentTopology.WindowNeighbor
 import ArborescentTopology.WindowPacking
 import ArborescentTopology.WindowGather
 import ArborescentTopology.WindowCarry
+import ArborescentTopology.WindowLayers
+import ArborescentTopology.WindowInduction
+import ArborescentTopology.WindowRule

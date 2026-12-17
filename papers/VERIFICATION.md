@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 5503 geometric declarations. The report is
+The same axiom check covers 5516 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2202,6 +2202,16 @@ by induction, with no changes of order inside the interval.
 carries both resolutions of an additional crossing through the
 packing. Its reduction uses a comparison at one more unresolved site
 on a larger interval and local cancellation for the gathered arc.
+
+[WindowLayers](../topology/ArborescentTopology/WindowLayers.lean)
+proves that the nested metric balls control all intermediate legs,
+including edges with a moved endpoint.
+[WindowInduction](../topology/ArborescentTopology/WindowInduction.lean)
+and [WindowRule](../topology/ArborescentTopology/WindowRule.lean)
+apply the packing argument successively, starting with the
+alternating difference bound at full order. This reduces the switch
+rule at every order to cancellation for a gathered arc on a single
+component.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
