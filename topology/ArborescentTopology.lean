@@ -1326,3 +1326,13 @@ import ArborescentTopology.ExitLocal
 import ArborescentTopology.FlattenAxes
 import ArborescentTopology.FlattenCharted
 import ArborescentTopology.FlattenReduction
+import ArborescentTopology.ExitLast
+import ArborescentTopology.ExitVisible
+import ArborescentTopology.ExitRadials
+import ArborescentTopology.ExitSpeed
+import ArborescentTopology.ExitSpokes
+import ArborescentTopology.ExitStar
+import ArborescentTopology.ExitLegs
+import ArborescentTopology.ExitJunction
+import ArborescentTopology.ExitPair
+import ArborescentTopology.ExitSite

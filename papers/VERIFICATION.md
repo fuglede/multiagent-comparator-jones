@@ -191,7 +191,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 6467 geometric declarations. The report is
+The same axiom check covers 6510 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2627,6 +2627,19 @@ and [FlattenCharted](../topology/ArborescentTopology/FlattenCharted.lean)
 prove that every spherical projection has positive local coordinates in the plane after indexing its visits by the recorded crossing signs.
 [FlattenReduction](../topology/ArborescentTopology/FlattenReduction.lean)
 deduces equality and the crossing lower bound from the remaining planar regularization problem.
+
+[ExitLast](../topology/ArborescentTopology/ExitLast.lean)
+and [ExitVisible](../topology/ArborescentTopology/ExitVisible.lean)
+show that the last exits from a small diamond are outermost along the corresponding rays in a crossing chart, even when an arm leaves and reenters the diamond.
+[ExitRadials](../topology/ArborescentTopology/ExitRadials.lean)
+moves these directions simultaneously.
+[ExitSpokes](../topology/ArborescentTopology/ExitSpokes.lean)
+and [ExitStar](../topology/ArborescentTopology/ExitStar.lean)
+construct mutually disjoint replacement arms with prescribed initial speeds and the same endpoints.
+[ExitJunction](../topology/ArborescentTopology/ExitJunction.lean)
+gives the four directed coordinate arms at a crossing.
+[ExitSite](../topology/ArborescentTopology/ExitSite.lean)
+gives two opposite diagonal arms at an ordinary point. These are local planar constructions. Inserting them into the knot by ambient isotopy and regularizing the intervening edges remain separate steps.
 
 **Free product decompositions of example covers.**
 [FixedSeam](../topology/ArborescentTopology/FixedSeam.lean) proves
