@@ -103,6 +103,13 @@ still require paper arguments.
   improves the lower bound to \(4n+1\) for the same nonempty components.
   The current unrestricted bounds for the signed sums are
   \(4n+1\le c(K)\le 10n\).
+* [SeifertRank](../topology/ArborescentTopology/SeifertRank.lean)
+  bounds the rank of the double by \(s-1\), where \(s\) counts the
+  cycles in the oriented smoothing of an arbitrary projection.
+  [SumSeifert](../topology/ArborescentTopology/SumSeifert.lean)
+  gives \(s\ge 2n+1\) for every projection of an ambient isotope of
+  a signed sum with \(n>0\). A bound \(c-s+1\ge 8n\) would complete
+  the sharp lower bound for unrestricted projections.
 * [`Extremal.equality`](../topology/ArborescentTopology/SignedFactors.lean)
   gives the signed pretzel decomposition at either lower equality.
   [`Trimming.stability`](../topology/ArborescentTopology/Stability.lean)
@@ -157,7 +164,7 @@ proofs. This [second script](../scripts/check-topology) builds the
 [separate Lake package](../topology/lakefile.toml), which imports the
 original Lean modules and [pins Mathlib](../topology/lake-manifest.json)
 to v4.36.0. On a fresh checkout Lake needs the pinned dependencies.
-The same axiom check covers 3194 geometric declarations. The report is
+The same axiom check covers 3217 geometric declarations. The report is
 `topology/.lake/topology-axioms.txt`.
 
 A dependency audit cannot tell whether a statement has the right hypotheses.
@@ -2015,6 +2022,19 @@ expresses every rational circulation as differences of region potentials.
 and [DualFeedback](../topology/ArborescentTopology/DualFeedback.lean)
 use a level set of a potential to show that any set meeting every
 directed cut of the dual is a feedback arc set of the projection.
+
+**Oriented smoothing.** [PackedCover](../topology/ArborescentTopology/PackedCover.lean)
+uses a potential increasing by one along every dual edge to show that
+an optimal packing covers all edges. At each crossing the four regions
+form a directed diamond. [DualTurns](../topology/ArborescentTopology/DualTurns.lean)
+shows that a pair of edges meeting at the top or bottom of this diamond
+must belong to the same cut in a nested packing.
+[SeifertCycles](../topology/ArborescentTopology/SeifertCycles.lean)
+defines the oriented smoothing as the permutation switching strands
+at each arrival and proves every feedback arc set meets every orbit.
+[SeifertFeedback](../topology/ArborescentTopology/SeifertFeedback.lean)
+proves that one edge per orbit suffices. Thus the group of a standard
+double has a generating set indexed by \(s-1\) elements.
 
 **Free product rank.** [LabelledWalk](../topology/ArborescentTopology/LabelledWalk.lean)
 and [SubdivideWalk](../topology/ArborescentTopology/SubdivideWalk.lean)

@@ -682,3 +682,9 @@ import ArborescentTopology.Coherent
 import ArborescentTopology.DualMap
 import ArborescentTopology.DirectedCycle
 import ArborescentTopology.DualFeedback
+import ArborescentTopology.PackedCover
+import ArborescentTopology.DualTurns
+import ArborescentTopology.SeifertCycles
+import ArborescentTopology.SeifertFeedback
+import ArborescentTopology.SeifertRank
+import ArborescentTopology.SumSeifert
